@@ -7,6 +7,6 @@
 | 04 | 04.md | commit | carbon | high | testeur | fait | 8 specs + recette (:4111) ; R2B-T6 +2 (`e2e-brand-logo/`, CA5, zéro R2) ; `/_double/delete`, R2AS-5/R2AT-2 (+3 `test-kit`) ; 3×317 E2E verts |
 | 05a | 05.md | fix | — | — | — | fait | 1er passage réel : 181 visuels remis en `pending` (`T9.10`), 42 historiques en échec ; correctif R2B-T5 +2 ; 181 lignes rétablies en SQL (D70) |
 | 05 | 05.md | commit | carbon | medium | integrateur | à faire | Constats 1, 2, 5 et purge du `worker` faits (annexe) ; restent les lectures et le cycle logo par les écrans (sessions membre et backoffice) |
-| F1 | F1.md | fondateur | — | — | fondateur | à faire | Accord avant R2C (vidage Supabase Storage irréversible) |
+| F1 | F1.md | fondateur | — | — | fondateur | fait | 2026-11-28 : « oui aux 2. Je valide la recette » ; aucune trace serveur des écrans depuis la bascule (annexe, case 5) : `05` reste ouverte |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | testeur : carbon · high ; expert-cybersecurite : neon · xhigh |
 | C | cloture.md | cloture | hydrogen | high | testeur | à faire | Clôture documentaire, cases annexe, archivage R2B (carbon si blocage) |
