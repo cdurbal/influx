@@ -23,7 +23,7 @@
 //
 // Inputs: apps/api/.env.local (staging values, D70) loaded by --env-file; the photo pool built by
 // scripts/fake-profiles/build-photo-pool.ts (--pool=<dir>). Nothing is printed of any secret.
-import { randomBytes, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -675,6 +675,7 @@ export type SeededPortfolioRow = {
   width: number | null;
   height: number | null;
   checksum: string | null;
+  primaryTopic?: string | null;
 };
 
 export type SeededBrandLogoRow = {
@@ -718,7 +719,9 @@ export type ReuploadResult = {
   metadataUpdated: number;
 };
 
-function createPostgresReuploadDatabase(sql: postgres.Sql): ReuploadDatabase {
+export function createPostgresReuploadDatabase(
+  sql: postgres.Sql,
+): ReuploadDatabase {
   return {
     async listApprovedPortfolioItems() {
       const rows = await sql<
@@ -732,6 +735,7 @@ function createPostgresReuploadDatabase(sql: postgres.Sql): ReuploadDatabase {
           width: number | null;
           height: number | null;
           checksum: string | null;
+          primary_topic: string | null;
         }[]
       >`
         select a.id::text as account_id,
@@ -742,9 +746,11 @@ function createPostgresReuploadDatabase(sql: postgres.Sql): ReuploadDatabase {
                p.byte_size,
                p.width,
                p.height,
-               p.checksum
+               p.checksum,
+               cp.primary_topic_code as primary_topic
           from identity.accounts a
           join identity.account_roles r on r.account_id = a.id and r.role = 'creator'
+          left join profiles.creator_public_profiles cp on cp.account_id = a.id
           join profiles.portfolio_items p on p.account_id = a.id
          where a.signup_utm_source = ${MARKER}
            and p.state = 'approved'
@@ -759,6 +765,7 @@ function createPostgresReuploadDatabase(sql: postgres.Sql): ReuploadDatabase {
         width: row.width,
         height: row.height,
         checksum: row.checksum,
+        primaryTopic: row.primary_topic,
       }));
     },
 
@@ -801,6 +808,16 @@ function createPostgresReuploadDatabase(sql: postgres.Sql): ReuploadDatabase {
     async updatePortfolioItemMetadata(itemId, image) {
       await sql.begin(async (tx) => {
         const outboxBefore = await outboxCount(tx);
+        const [previous] = await tx<
+          {
+            state: string;
+            decided_by_account_id: string | null;
+            decided_at: Date | null;
+          }[]
+        >`
+          select state::text, decided_by_account_id::text, decided_at
+            from profiles.portfolio_items
+           where id = ${itemId}`;
         await tx`
           update profiles.portfolio_items
              set byte_size = ${image.byteSize},
@@ -808,6 +825,17 @@ function createPostgresReuploadDatabase(sql: postgres.Sql): ReuploadDatabase {
                  height = ${image.height},
                  checksum = ${image.checksum}
            where id = ${itemId}`;
+        if (previous?.state === "approved") {
+          // Changing checksum triggers T9.10 (portfolio_items_rereview_changed -> pending);
+          // restore the approved decision in the same transaction without touching checksum.
+          await tx`
+            update profiles.portfolio_items
+               set state = 'approved',
+                   decided_by_account_id = ${previous.decided_by_account_id},
+                   decided_at = ${previous.decided_at}
+             where id = ${itemId}
+               and state = 'pending'`;
+        }
         if ((await outboxCount(tx)) !== outboxBefore) {
           throw new Error(
             "the outbox grew: nothing may be queued during --reupload-images (rolled back)",
@@ -833,6 +861,10 @@ function createPostgresReuploadDatabase(sql: postgres.Sql): ReuploadDatabase {
       });
     },
   };
+}
+
+function fallbackSeedForEmail(email: string): number {
+  return createHash("sha256").update(email).digest().readUInt32BE(0) || 1;
 }
 
 function groupByAccount<T extends { accountId: string; email: string }>(
@@ -884,12 +916,23 @@ export async function reuploadSeedImages(
       }
       done += 1;
       const creator = creatorByEmail.get(group.email);
-      if (creator === undefined) {
-        tally.failed += group.rows.length;
-        continue;
+      let rng: Rng;
+      let topics: readonly string[];
+      if (creator !== undefined) {
+        rng = initCreatorRng(creator).rng;
+        topics = creator.portfolioTopics;
+      } else {
+        const maxSlot = group.rows.reduce(
+          (max, row, idx) => Math.max(max, row.displayOrder ?? idx + 1),
+          group.rows.length,
+        );
+        const fallbackTopic =
+          group.rows.find((row) => row.primaryTopic != null)?.primaryTopic ??
+          "travel";
+        rng = createRng(fallbackSeedForEmail(group.email));
+        topics = Array.from({ length: maxSlot }, () => fallbackTopic);
       }
-      const { rng } = initCreatorRng(creator);
-      const files = choosePhotos(options.pool, creator.portfolioTopics, rng);
+      const files = choosePhotos(options.pool, topics, rng);
       const images: RenderedImage[] = [];
       for (const file of files) {
         images.push(await renderPortfolioImage(file, rng));
@@ -956,12 +999,16 @@ export async function reuploadSeedImages(
       }
       done += 1;
       const brand = brandByEmail.get(row.email);
-      if (brand === undefined) {
-        tally.failed += 1;
-        continue;
+      let logoSeed: number;
+      let rng: Rng;
+      if (brand !== undefined) {
+        logoSeed = brand.logoSeed;
+        rng = initBrandRng(brand).rng;
+      } else {
+        logoSeed = fallbackSeedForEmail(row.email);
+        rng = createRng(logoSeed);
       }
-      const { rng } = initBrandRng(brand);
-      const logo = await renderLogo(brand.logoSeed, rng);
+      const logo = await renderLogo(logoSeed, rng);
       const differs =
         row.byteSize !== logo.byteSize ||
         row.width !== logo.width ||

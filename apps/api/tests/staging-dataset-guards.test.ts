@@ -34,6 +34,7 @@ import {
   urlOf,
 } from "../scripts/script-guards.ts";
 import {
+  createPostgresReuploadDatabase,
   reuploadSeedImages,
   type ReuploadDatabase,
   type SeededBrandLogoRow,
@@ -494,5 +495,185 @@ describe("R2B-T5: stagingR2() and --reupload-images (RG20, CA22)", () => {
     expect(source).toContain("createObjectStore");
     expect(source).not.toContain("x-upsert");
     expect(source).not.toContain("storage/v1");
+  });
+
+  it("--reupload-images deterministically handles historical seed accounts outside generateCreators/generateBrands", async () => {
+    const double = await startS3Double();
+    doubles.push(double);
+    const store = createObjectStore({
+      endpoint: double.endpoint,
+      accessKeyId: S3_DOUBLE_DEFAULT_ACCESS_KEY_ID,
+      secretAccessKey: S3_DOUBLE_DEFAULT_SECRET_ACCESS_KEY,
+      bucketPrefix: "test-",
+    });
+
+    const tempDir = mkdtempSync(path.join(tmpdir(), "influx-r2b-t5-hist-"));
+    tempDirs.push(tempDir);
+    const photoPath = path.join(tempDir, "sample.jpg");
+    await sharp({
+      create: {
+        width: 720,
+        height: 720,
+        channels: 3,
+        background: { r: 20, g: 140, b: 110 },
+      },
+    })
+      .jpeg({ quality: 85 })
+      .toFile(photoPath);
+    const pool: PhotoPool = new Map([["beauty", [photoPath]]]);
+
+    const creatorAccountId = randomUUID();
+    const brandAccountId = randomUUID();
+    const itemId1 = randomUUID();
+    const itemId2 = randomUUID();
+    const logoId = randomUUID();
+    const portfolioRows: SeededPortfolioRow[] = [
+      {
+        accountId: creatorAccountId,
+        email: "historical.creator@cadaero.ovh",
+        itemId: itemId1,
+        objectKey: `${creatorAccountId}/${itemId1}.webp`,
+        displayOrder: 1,
+        byteSize: 1,
+        width: 1,
+        height: 1,
+        checksum: "stale",
+        primaryTopic: "beauty",
+      },
+      {
+        accountId: creatorAccountId,
+        email: "historical.creator@cadaero.ovh",
+        itemId: itemId2,
+        objectKey: `${creatorAccountId}/${itemId2}.webp`,
+        displayOrder: 2,
+        byteSize: 1,
+        width: 1,
+        height: 1,
+        checksum: "stale",
+        primaryTopic: "beauty",
+      },
+    ];
+    const logoRows: SeededBrandLogoRow[] = [
+      {
+        accountId: brandAccountId,
+        email: "historical.brand@cadaero.ovh",
+        logoId,
+        objectKey: `${brandAccountId}/${logoId}.webp`,
+        byteSize: 1,
+        width: 1,
+        height: 1,
+      },
+    ];
+
+    const db: ReuploadDatabase = {
+      async listApprovedPortfolioItems() {
+        return portfolioRows;
+      },
+      async listActiveBrandLogos() {
+        return logoRows;
+      },
+      async updatePortfolioItemMetadata(itemId, image) {
+        const row = portfolioRows.find((entry) => entry.itemId === itemId);
+        if (row !== undefined) {
+          row.byteSize = image.byteSize;
+          row.width = image.width;
+          row.height = image.height;
+          row.checksum = image.checksum;
+        }
+      },
+      async updateBrandLogoMetadata(id, image) {
+        const row = logoRows.find((entry) => entry.logoId === id);
+        if (row !== undefined) {
+          row.byteSize = image.byteSize;
+          row.width = image.width;
+          row.height = image.height;
+        }
+      },
+    };
+
+    const first = await reuploadSeedImages({
+      pool,
+      store,
+      db,
+      creatorsCount: 1,
+      brandsCount: 1,
+    });
+    expect(first).toEqual({
+      written: 3,
+      skipped: 0,
+      failed: 0,
+      metadataUpdated: 3,
+    });
+
+    const second = await reuploadSeedImages({
+      pool,
+      store,
+      db,
+      creatorsCount: 1,
+      brandsCount: 1,
+    });
+    expect(second).toEqual({
+      written: 0,
+      skipped: 3,
+      failed: 0,
+      metadataUpdated: 0,
+    });
+  });
+
+  it("createPostgresReuploadDatabase restores approved state after T9.10 rereview trigger and rejects outbox growth", async () => {
+    const decidedAt = new Date("2026-11-01T12:00:00.000Z");
+    const adminId = randomUUID();
+    const itemId = randomUUID();
+
+    const runWithOutboxCounts = async (outboxCounts: [number, number]) => {
+      const queries: { sql: string; values: unknown[] }[] = [];
+      let outboxCalls = 0;
+      const fakeTx = (strings: TemplateStringsArray, ...values: unknown[]) => {
+        const sql = strings.join("?").replace(/\s+/g, " ").trim();
+        queries.push({ sql, values });
+        if (sql.includes("from leads.outbox_events")) {
+          const n = outboxCounts[outboxCalls] ?? outboxCounts[1];
+          outboxCalls += 1;
+          return Promise.resolve([{ n }]);
+        }
+        if (sql.includes("select state::text, decided_by_account_id::text")) {
+          return Promise.resolve([
+            {
+              state: "approved",
+              decided_by_account_id: adminId,
+              decided_at: decidedAt,
+            },
+          ]);
+        }
+        return Promise.resolve([]);
+      };
+      const fakeSql = {
+        begin: async (fn: (tx: typeof fakeTx) => Promise<unknown>) =>
+          fn(fakeTx),
+      } as unknown as Parameters<typeof createPostgresReuploadDatabase>[0];
+
+      const db = createPostgresReuploadDatabase(fakeSql);
+      await db.updatePortfolioItemMetadata(itemId, {
+        byteSize: 2048,
+        width: 800,
+        height: 600,
+        checksum: "a".repeat(64),
+      });
+      return queries;
+    };
+
+    const queries = await runWithOutboxCounts([117, 117]);
+    expect(queries.map((q) => q.sql)).toEqual([
+      "select count(*)::int as n from leads.outbox_events",
+      "select state::text, decided_by_account_id::text, decided_at from profiles.portfolio_items where id = ?",
+      "update profiles.portfolio_items set byte_size = ?, width = ?, height = ?, checksum = ? where id = ?",
+      "update profiles.portfolio_items set state = 'approved', decided_by_account_id = ?, decided_at = ? where id = ? and state = 'pending'",
+      "select count(*)::int as n from leads.outbox_events",
+    ]);
+    expect(queries[3]?.values).toEqual([adminId, decidedAt, itemId]);
+
+    await expect(runWithOutboxCounts([117, 118])).rejects.toThrow(
+      "the outbox grew: nothing may be queued during --reupload-images (rolled back)",
+    );
   });
 });
