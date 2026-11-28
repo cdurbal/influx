@@ -1,0 +1,19 @@
+# Exécution du jalon RUC
+| # | Fichier | Type | Modèle | Effort | Agent | État | Note |
+|---|---|---|---|---|---|---|---|
+| F0 | F0.md | fondateur | — | — | fondateur | à faire | Accord de démarrage ; RU-39 couleur des retards (D6) ; fils ; effets écrans BO non migrés ; pile Supabase |
+| A | A.md | arbitrage | opus | xhigh | architecte | à faire | `modele-archi.md` : mapping catalogue→commit (38), jumeaux verbatim + `bo-classes`, fusion C59, RU-20, gardes |
+| B | B.md | arbitrage | opus | high | expert-ux | à faire | `modele-ux.md` : C30 chevron (U-P2), rail et drapeau, C59 colonne et blocs, C62, C67, RU-19 non dessinée |
+| 00 | 00.md | commit | sonnet | medium | expert-ux | à faire | `17b`, `02`, `06a`, `06b` §4/§7, décisions ; réponse F0 ; FR seul (D36) ; aucun EN |
+| 01 | 01.md | commit | sonnet | high | dev-react-node | à faire | Jumeaux C01-C05, C07, C08, C10-C13 (+ badges/Notice selon A) ; `bo-classes` en jetons ; `SHARED_CATALOGUE` flips ; G8 |
+| 02 | 02.md | commit | sonnet | high | dev-react-node | à faire | C18-C23, C26, C27 ; `BoReasonPicker` : motif avant message, corrigible écrit, Échap garde ; identité hors formulaire (U41) |
+| 03 | 03.md | commit | sonnet | high | dev-react-node | à faire | C58, C30, C32, C63 ; lien étiré, j/k/Entrée, page n/m jamais « charger plus » ; chevron U-P2 ; Pager sans voisin (RUBT-10) |
+| 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | C57 coquille : un seul `<nav>`, aucune largeur en JS (RU-19), bande d'environnement, g 1…7 ; E04.1-CA01 à CA12 |
+| 05 | 05.md | commit | opus | high | dev-react-node | à faire | C59 cadre unique (fusion 3 cadres) + C60 ; deux issues, message avant décision ; verrou, échéance (D81), journal INCHANGÉS (I-4) |
+| 06 | 06.md | commit | opus | high | dev-react-node | à faire | C53, C61, C62 ; barre violette 4 px, lecture journalisée UNE fois (I-4) ; BoAmount sans net ; violet hors `apps/web` interdit |
+| 07 | 07.md | commit | sonnet | high | dev-react-node | à faire | C28, C31 `identified` ; violet réservé ; aucune identité hors vue identifiée (D45, D46) ; dépend de RUB-07, RUB-09 |
+| 08 | 08.md | commit | sonnet | high | dev-react-node | à faire | C67 fenêtre trop petite ; RU-20 (page montée masquée) ; seuils en CSS seul, aucun `matchMedia` |
+| U | ux.md | ux | sonnet | high | expert-ux | à faire | `ux-constats.md` : bloquant/jalon/avant prod/plus tard ; coquille, décision, vue identifiée, C67 ; U-P2 soldé |
+| F1 | F1.md | fondateur | — | — | fondateur | à faire | Validation de la coquille et du cadre de décision sur `staging` (`R05` §8) |
+| R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | G8/catalogue, diff serveur vide, journal inchangé, vue identifiée (D45/D46), budget e2e, I-4 |
+| C | cloture.md | cloture | sonnet | medium | testeur | à faire | critère coché ; check + e2e verts ; `21` §8 + `lot3bis-plan.md` ; `lot3bis-plan.md` NON archivé (RUJ, RUK, RUL suivent) |
