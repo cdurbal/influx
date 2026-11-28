@@ -19,7 +19,8 @@
   - `KEO_COLOR_MIX` n'admet `color-mix` que dans les halos ;
   - TK7.3 (`guards.ts`, l. 2203 à 2240) refuse `clamp(` et `vw` dans les tailles sous KEO ;
   - `apps/backoffice/tests/guards.test.ts` (l. 520) refuse `matchMedia` et `@custom-variant` hors de
-    `tokens-backoffice.css`.
+    `tokens-backoffice.css` (exception de RU-20, livrée par `RUC-08` : `matchMedia` dans le seul
+    `src/lib/small-window.ts`, D88).
 
   Le rendu est donc atteignable à l'identique **seulement** si chaque littéral devient un token ou
   se rattache à un token existant. C'est la première tâche du lot (`RUA-01`, `RUA-02`).

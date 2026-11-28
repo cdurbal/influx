@@ -4,7 +4,7 @@
 | F0 | F0.md | fondateur | — | — | fondateur | fait | Réponse du 2026-11-28, mot pour mot : « F0 : 1. Oui, démarrage accordé, sans avancer R2B ni R2C en même temps dans le même dossier. 2. Rouge. 3. Un seul fil. 4. Accordé par principe ; liste fermée issue de A, que je valide avant le commit 00 ; tout effet hors liste arrête le jalon. 5. Pile Supabase locale disponible. 6. Oui, chevron au repos sur toute pastille à menu, membres et backoffice. » |
 | A | A.md | arbitrage | opus | xhigh | architecte | fait | 38 jumeaux : 01×19, 02×10, 03×2, 06×4, 07×3 ; classes BO à part ; C59 par adaptateurs ; RU-20 = D88 ; effets E0-E8, M1-M2 à valider (F0 Q4) |
 | B | B.md | arbitrage | opus | high | expert-ux | fait | Chevron hérité ; Pager écrit si total ; D74 gardée ; C59 : colonne avant dossier, sans lien (RUC) ; zone sans fond, ⬥ ; 7 effets §8 pour F0 Q4 |
-| 00 | 00.md | commit | sonnet | medium | expert-ux | à valider | `17b`, `02`, `06a`, `06b` §4/§7, décisions ; réponse F0 ; FR seul (D36) ; aucun EN |
+| 00 | 00.md | commit | sonnet | medium | expert-ux | fait | Liste F0 Q4 validée (« /jalon-run ruc valider 00 » ; archi §5 corrigée par UX §8) ; D91 ; réponses `06a` §5 ; aucun EN |
 | 01 | 01.md | commit | sonnet | high | dev-react-node | à faire | Jumeaux C01-C05, C07, C08, C10-C13 (+ badges/Notice selon A) ; `bo-classes` en jetons ; `SHARED_CATALOGUE` flips ; G8 |
 | 02 | 02.md | commit | sonnet | high | dev-react-node | à faire | C18-C23, C26, C27 ; `BoReasonPicker` : motif avant message, corrigible écrit, Échap garde ; identité hors formulaire (U41) |
 | 03 | 03.md | commit | sonnet | high | dev-react-node | à faire | C58, C30, C32, C63 ; lien étiré, j/k/Entrée, page n/m jamais « charger plus » ; chevron U-P2 ; Pager sans voisin (RUBT-10) |
@@ -12,7 +12,7 @@
 | 05 | 05.md | commit | opus | high | dev-react-node | à faire | C59 cadre unique (fusion 3 cadres) + C60 ; deux issues, message avant décision ; verrou, échéance (D81), journal INCHANGÉS (I-4) |
 | 06 | 06.md | commit | opus | high | dev-react-node | à faire | C53, C61, C62 ; barre violette 4 px, lecture journalisée UNE fois (I-4) ; BoAmount sans net ; violet hors `apps/web` interdit |
 | 07 | 07.md | commit | sonnet | high | dev-react-node | à faire | C28, C31 `identified` ; violet réservé ; aucune identité hors vue identifiée (D45, D46) ; dépend de RUB-07, RUB-09 |
-| 08 | 08.md | commit | sonnet | high | dev-react-node | à faire | C67 fenêtre trop petite ; RU-20 (page montée masquée) ; seuils en CSS seul, aucun `matchMedia` |
+| 08 | 08.md | commit | sonnet | high | dev-react-node | à faire | C67 fenêtre trop petite ; RU-20 (page montée masquée) ; seuils en CSS ; `matchMedia` dans `small-window.ts` seul (D88) |
 | U | ux.md | ux | sonnet | high | expert-ux | à faire | `ux-constats.md` : bloquant/jalon/avant prod/plus tard ; coquille, décision, vue identifiée, C67 ; U-P2 soldé |
 | F1 | F1.md | fondateur | — | — | fondateur | à faire | Validation de la coquille et du cadre de décision sur `staging` (`R05` §8) |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | G8/catalogue, diff serveur vide, journal inchangé, vue identifiée (D45/D46), budget e2e, I-4 |

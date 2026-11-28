@@ -21,8 +21,8 @@ espaces membres, écrans BO non migrés hors effets listés par A.
    commentaires et blancs écartés (G8, `findSharedCatalogueProblems`) ; seul `*-classes.ts` diffère.
 5. Ni logique métier, ni appel réseau, ni i18n, ni `@influx/contracts` dans un composant ; libellés
    par props ; icônes par `icons.ts` seul ; aucun EN ajouté (D36, `E04`).
-6. Tokens seuls (G3) ; densité et surfaces par les douze jetons `-bo-` de `tokens-backoffice.css`
-   (`17b` §6) et le bloc `[data-theme="keo"]` ; aucune couleur, aucun espacement, aucun rayon en dur.
+6. Tokens seuls (G3) ; densité et surfaces par les jetons `-bo-` de `tokens-backoffice.css`
+   (`17b` §6, D88) et le bloc `[data-theme="keo"]` ; aucune couleur, aucun espacement, aucun rayon en dur.
 7. **Verrou, échéance figée (D81) et journal (ouverture, lecture identifiée) inchangés** : aucun diff
    sur route, service ou `audit.*` ; refonte d'interface seule.
 8. Aucune assertion retirée ni assouplie, aucun plancher baissé ; garde modifiée = nommée, motivée,
@@ -35,8 +35,9 @@ espaces membres, écrans BO non migrés hors effets listés par A.
     imposés, par devise, `—` et non `0,00` (`17b` §4.10) ; données de démonstration synthétiques.
 12. Cadre de décision : deux issues et deux seulement, motif typé obligatoire, message au membre
     montré avant la décision, marqueur d'ouverture journalisée (`17b` §2.5) — comportement conservé.
-13. Un seul `<nav>` et un seul `aria-current="page"` ; aucune largeur lue en JavaScript (RU-20,
-    `bo-small:` en CSS seul) ; aucune entrée sans écran (D74).
+13. Un seul `<nav>` et un seul `aria-current="page"` ; ni longueur, ni `innerWidth`/`innerHeight` en
+    JavaScript ; `matchMedia` dans `src/lib/small-window.ts` seul (RU-20, D88, `02` §21.5 point 8),
+    masquage par `bo-small:` en CSS ; aucune entrée sans écran (D74).
 14. e2e : +20 s au plus pour le jalon (`R05` §7), sauf décision ; éclats ≤ 7 min 30, job ≤ 8 min.
 
 ## Lectures

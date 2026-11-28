@@ -274,8 +274,8 @@ Poste de travail 1440 (conçu à 1280 et 1440 ; identique de 1024 à 1279)
 │ Backoffice                     ├──────────────────────────────────────────────────────────────┤
 │                                │ ⓘ Contrôle par les pairs indisponible — … [· En savoir plus] │
 │  [i] Tableau de bord           ├──────────────────────────────────────────────────────────────┤
-│  [i] Files                  12 │ Comptes › Inscrits                                           │
-│      ⚑ 2 hors délai            │ Inscrits ▮                                                   │
+│  [i] Files             12  ⚑ 2 │ Comptes › Inscrits                                           │
+│                                │ Inscrits ▮                                                   │
 │  [i] Comptes                   │ Filtres en puces                                             │
 │      ▎ Inscrits                │ ┌──────────────────────────────────────────────────────────┐ │
 │        Invitations             │ │ Inscrit          Rôle         Pays  Inscrit le  Synchro. │ │
@@ -295,13 +295,13 @@ Poste de travail 1440 (conçu à 1280 et 1440 ; identique de 1024 à 1279)
 | Élément | Règle |
 |---|---|
 | Points de rupture | *(Arbitrage `chef-de-projet` du 2026-10-28.)* ≥ 1 024 px : ce gabarit. **Entre 1 024 et 1 279 px**, rail identique ; les panneaux latéraux (`spacing-bo-panel-w`) recouvrent la liste au lieu de la pousser ; un tableau trop large défile seul, horizontalement, première colonne collante — jamais la page. **Entre 768 et 1 023 px** : backoffice complet, sans rail ; le même `<nav>` devient une **liste horizontale compacte** sous la bande de tête (`02` §21.5 point 8), qui passe à la ligne sans cacher d'entrée ; contenu pleine largeur, tableaux et panneaux comme entre 1 024 et 1 279 px. Cas visé : une fenêtre en demi-écran sur un poste de 1 920 px. **Sous 768 px** : règle téléphone ci-dessous |
-| Rail | `spacing-bo-rail-w` (15 rem), collant, pleine hauteur, `surface-page`, filet droit `border-default`, défilement propre. En tête : INFLUX et « Backoffice » (lien vers le tableau de bord). Les sept entrées de §1.2, dans cet ordre : icône + libellé `text-sm`, hauteur `spacing-bo-row-h`. Actif : filet gauche 2 px `brand-primary`, surface `nav-item-active-bg`, libellé semi-gras, `aria-current="page"` (`20` §11.8). Compteurs en chiffres tabulaires `text-secondary` ; le hors délai est **écrit** sous l'entrée (« ⚑ 2 hors délai », `bo-sla-overdue-text`). Pied : raccourcis (`?`), se déconnecter |
+| Rail | `spacing-bo-rail-w` (15 rem), collant, pleine hauteur, `surface-page`, filet droit `border-default`, défilement propre. En tête : INFLUX et « Backoffice » (lien vers le tableau de bord). Les sept entrées de §1.2, dans cet ordre : icône + libellé `text-sm`, hauteur `spacing-bo-row-h`. Actif : filet gauche 2 px `brand-primary`, surface `nav-item-active-bg`, libellé semi-gras, `aria-current="page"` (`20` §11.8). Compteurs *(RUC-B §4, 2026-11-28)* **sur la ligne** « Files », à droite : total en chiffres tabulaires `text-secondary`, puis, s'il y a du retard, drapeau 16 px et nombre en `bo-sla-overdue-text` (rouge, D91), suivis du texte caché « hors délai » (lu « 4 hors délai » ; jamais un `aria-label` sur un `span`) ; sous-entrée de file : nombre à droite ; file vide : coche `text-tertiary` et texte caché « vide ». Rendus seulement quand `counters` est servi (absent dans RUC, jamais inventé). Pied : dans le flux du rail, qui défile seul ; « Raccourcis » précédé de la touche `?` (ouvre la liste au clic), puis « Se déconnecter » secondaire |
 | Pas de repli | Le gain (environ 11 rem) ne vaut pas un second gabarit à tester ; un repli mémorisé exigerait un stockage que le front n'a pas (D37) |
 | Bande de tête | §1.4, au-dessus de la seule zone de contenu ; hors production, fond `bo-env-nonprod-bg` et mot en capitales (§4.6) |
-| Second niveau | *(Révisé le 2026-10-29, D74 ; détail : `archives/jalons/sn-fiche.md`.)* Les écrans d'une entrée sont des **sous-entrées du rail**, liste imbriquée dans l'entrée **active seulement** : sans icône, libellé aligné, hauteur `spacing-bo-row-h` ; l'entrée passe à l'état ancêtre (semi-gras, sans surface ni filet, sans `aria-current`), la sous-entrée courante porte surface, filet et `aria-current="page"` ; une fiche (`/inscrits/⟨id⟩`) rend sa sous-entrée courante. Une entrée à un seul écran n'a pas de sous-menu. **Plus aucun lien de section ni onglet de rubrique en tête de contenu** ; le fil d'Ariane « ⟨entrée⟩ › ⟨écran⟩ » reste. Le lien d'une entrée ouvre son premier écran, comme avant : le backoffice n'a pas de page-menu, faute de vue téléphone (F7). De 768 à 1 023 px, les sous-entrées de l'entrée active forment une **seconde ligne** sous la liste horizontale, qui passe à la ligne sans défilement. Files (Lots 2 à 5) : le lien de l'entrée mène au catalogue (§1.3), les files sont ses sous-entrées sous les cinq intitulés de groupe |
+| Second niveau | *(Révisé le 2026-10-29, D74 ; détail : `archives/jalons/sn-fiche.md`.)* Les écrans d'une entrée sont des **sous-entrées du rail**, liste imbriquée dans l'entrée **active seulement** : sans icône, libellé aligné, hauteur `spacing-bo-row-h` ; l'entrée passe à l'état ancêtre (semi-gras, sans surface ni filet, sans `aria-current`), la sous-entrée courante porte surface, filet et `aria-current="page"` ; une fiche (`/inscrits/⟨id⟩`) rend sa sous-entrée courante. Une entrée à un seul écran n'a pas de sous-menu. **Plus aucun lien de section ni onglet de rubrique en tête de contenu** ; le fil d'Ariane « ⟨entrée⟩ › ⟨écran⟩ » reste. Le lien d'une entrée ouvre son premier écran, comme avant : le backoffice n'a pas de page-menu, faute de vue téléphone (F7). De 768 à 1 023 px, les sous-entrées de l'entrée active forment une **seconde ligne** sous la liste horizontale, qui passe à la ligne sans défilement. Files (Lots 2 à 5) : le lien de l'entrée mène au catalogue (§1.3), les files sont ses sous-entrées sous les cinq intitulés de groupe. *(RUC-B §4.3, §4.4)* Un surtitre (`overline`) n'est ni un lien, ni un bouton, ni un titre : il nomme sa liste (`aria-labelledby`) ; un groupe sans sous-entrée n'est pas rendu. Dans RUC, trois groupes sur les files servies, sans déplacer un écran : « Profils et visuels » (profils marque, profils créateur, visuels), « Vérifications » (vérifications créateurs, marques, contestations, identifiants modifiés), « Campagnes et sélections » (campagnes, sélections par l'équipe). « Files » reste replié sur le tableau de bord (D74). De 768 à 1 023 px (non dessiné, RU-19) : surtitres masqués à l'écran mais lus, compteurs après le libellé |
 | Vue identifiée | Barre de 4 px sur la **zone de contenu** concernée (§4.9), jamais sur le rail |
-| Clavier | Lien d'évitement → bande → rail → contenu. `g` puis 1…7 garde **le numéro de §1.2** même quand des entrées sont masquées (`g` puis 3 = Comptes, toujours) ; un numéro sans entrée ne fait rien. Focus au `h1` après navigation. Les blocs du tableau de bord se rejoignent par `b` puis n (§1.6, §4.11 ; arbitrage du 2026-10-28) |
-| Un seul `<nav>` | Un seul élément `<nav>` « Navigation principale », rendu une fois et restylé par le CSS : rail à partir de `lg`, liste horizontale de 768 à 1 023 px (`02` §21.5). Ni détection de largeur en JavaScript, ni second `<nav>` masqué. Les sous-entrées vivent dans ce même `<nav>` (D74) |
+| Clavier | Lien d'évitement → bande → rail → contenu. `g` puis 1…7 garde **le numéro de §1.2** même quand des entrées sont masquées (`g` puis 3 = Comptes, toujours) ; un numéro sans entrée ne fait rien. Focus au `h1` après navigation. Les blocs du tableau de bord se rejoignent par `b` puis n (§1.6, §4.11 ; arbitrage du 2026-10-28). *(RUC)* `g` n'est jamais lu depuis un champ ; `⌘K` n'est ni câblé ni affiché avant la recherche globale (§1.5, D74) ; le fil d'Ariane est un `ol` sans `<nav>`, absent du tableau de bord |
+| Un seul `<nav>` | Un seul élément `<nav>` « Navigation principale », rendu une fois et restylé par le CSS : rail à partir de `lg`, liste horizontale de 768 à 1 023 px (`02` §21.5). Ni détection de largeur en JavaScript pour la navigation (seule exception du backoffice : RU-20, ci-dessous), ni second `<nav>` masqué. Les sous-entrées vivent dans ce même `<nav>` (D74) |
 
 **Entrées visibles au 2026-10-28.** Une entrée apparaît avec son premier écran et ne disparaît plus ;
 le gabarit est conçu et testé pour les sept (arbitrage `chef-de-projet` du 2026-10-28).
@@ -340,7 +340,9 @@ Téléphone 375 — tout écran derrière session
 
 | Règle | Détail |
 |---|---|
-| Contenu | **Aucun contenu métier** quand la fenêtre fait **moins de 768 px de large ou moins de 500 px de haut**, sur tout écran derrière session : bande réduite, écran d'explication, `[□ Se déconnecter]`. Remplace, pour cette période, le « une colonne, sans tableau » de M4 (§7.2). La condition de hauteur couvre le téléphone tenu à l'horizontale, qui dépasse souvent 768 px de large (F7, tranché par le fondateur le 2026-10-29, `20` §11.9). Les deux seuils sont déclarés une seule fois, en CSS (aucune détection en JavaScript), à côté des tokens du backoffice |
+| Contenu | **Aucun contenu métier** quand la fenêtre fait **moins de 768 px de large ou moins de 500 px de haut**, sur tout écran derrière session : bande réduite, écran d'explication, `[□ Se déconnecter]`. Remplace, pour cette période, le « une colonne, sans tableau » de M4 (§7.2). La condition de hauteur couvre le téléphone tenu à l'horizontale, qui dépasse souvent 768 px de large (F7, tranché par le fondateur le 2026-10-29, `20` §11.9). Les deux seuils sont déclarés en CSS, à côté des tokens du backoffice (`bo-small` et `--query-bo-small`, même texte). Aucune longueur ni `innerWidth` / `innerHeight` en JavaScript ; un seul module, `src/lib/small-window.ts`, lit la requête par `matchMedia` *(RU-20, D88, `02` §21.5 point 8)* |
+| Montage *(RU-20, D88)* | Arrivée dans une petite fenêtre : aucune page de travail montée, donc ni lecture ni prise en charge ; taille inconnue : aucune page rendue. Quand la fenêtre rétrécit, une page qui tient un verrou ou une saisie non enregistrée reste montée et masquée, et réapparaît telle quelle ; les autres sont démontées |
+| Composition *(RUC-B §7)* | Bande réduite dans un `header` (mode d'envoi gardé, à la ligne) ; `h1` focalisé au changement de chemin ; sous la phrase de seuil, une phrase `text-tertiary`. Sans page montée : « Aucune page n'est ouverte derrière ce message : rien n'est pris en charge, aucune lecture n'est enregistrée. » Page gardée : « Votre page reste ouverte derrière ce message : votre saisie et votre prise en charge sont conservées, jusqu'à l'heure d'expiration prévue. Agrandissez la fenêtre pour reprendre. » (backoffice en français seul, D36). « Se déconnecter » de 44 px (`size-touch-target`) ; largeur bornée à `--measure-text`, aligné à gauche ; vaut aussi au zoom de page |
 | Pourquoi | (1) D58 n'autorise sur téléphone que deux gestes, qui n'existent pas encore ; (2) les écrans actuels montrent des identités et des actions sensibles, lisibles par-dessus l'épaule dans un lieu public ; (3) les conditions de session sur téléphone ne sont pas fixées (`architecte` + `expert-cybersecurite`, avant le Lot 4) ; (4) aucune version en une colonne à concevoir, tester puis jeter |
 | Connexion | Les écrans de connexion et d'activation du second facteur restent utilisables à toute largeur (formulaires d'une colonne). **Ce masquage est une règle d'écran, pas une mesure de sécurité** : empêcher toute session sur téléphone relève d'`architecte` + `expert-cybersecurite` |
 | Ensuite | Au Lot 4, la conversation et la file de validation reçoivent leur vue téléphone (additif D58, cibles `size-touch-target`) ; tout le reste garde cet écran sous 768 px |
@@ -479,6 +481,18 @@ rédige un motif long voit son verrou disparaître sous lui. **Prolonger** repos
 │    [■ Valider ‹v›]   [⚠ Refuser avec motif ‹r›]        Commentaire interne (facultatif)  │
 └──────────────────────────────────────────────────────────────────────────────────────────┘
 ```
+
+**Cadre unique (C59, RUC-B §5, 2026-11-28) : il remplace la disposition du schéma ci-dessus.**
+
+| Zone | Contenu |
+|---|---|
+| En-tête, pleine largeur, à toute largeur | Confirmation d'enchaînement en premier ; `h1` avec ▮ et son texte caché ; ligne de faits avec l'échéance (hors délai : drapeau et mots, `bo-sla-overdue-text`) ; « Consultation enregistrée » ; rangée d'actions : « Retour à la file », « Je rends la main » ‹l›, « Lever le verrou » (administrateur) ; la réattribution suit, en haut à droite, hors de la colonne (rien n'est rendu tant que le geste n'est pas codé) |
+| Colonne de 352 px (`spacing-bo-panel-w`), collante dès 1 024 px | Bandeaux de verrou et de hors délai, expiration et « Prolonger », confirmations de sortie et de levée (jamais en modale), lecture seule, erreur d'action, rappel des touches ; à la migration de chaque écran, les issues, le motif et le commentaire |
+| Dossier | Les blocs de l'écran, dans leur ordre actuel, décision comprise tant que l'écran n'est pas migré. **Ordre cible** (maquette, appliqué à chaque migration, RUJ) : « À savoir » (alertes) d'abord, puis les blocs de l'écran (blocs ① à ④ du schéma) ; ⑤, la décision, passe dans la colonne ; les saisies de constat restent dans le dossier |
+
+Sous 1 024 px, le lien « Aller à la décision » (44 px, vers `#decision-panel`, qui reçoit le focus) existe **si et
+seulement si la colonne porte les issues** ; la colonne suit alors le dossier. Sinon, c'est le cas de tout RUC, il n'y
+a pas de lien et la colonne précède le dossier.
 
 **Les cinq invariants du gabarit de décision, quelle que soit la file :**
 
@@ -814,6 +828,11 @@ caractères est relié au champ par `aria-describedby`, jamais par la seule coul
 ---
 
 ### 3.3 La recherche de créateurs en vue identifiée
+
+*(RUC-B §6.6, 2026-11-28, livré par `RUC-07` ; remplace la colonne de facettes du schéma.)* Une barre de filtres
+(pastille « Filtres » avec le compte des critères appliqués, une pastille retirable par critère) ouvre un dialogue qui
+garde **toutes** les facettes servies, ordre et textes actuels ; le groupe interne y est posé dans un bloc de vue
+identifiée (§4.9). Rien ne s'applique avant le bouton de recherche actuel.
 
 **Population et tâche.** Commercial, plusieurs fois par jour : trouver les bons créateurs pour une
 campagne — et c'est de là que part la proposition INFLUX.
@@ -1989,6 +2008,17 @@ fiche marque, la conversation.
 à une impression en noir et blanc et à un vidéoprojecteur mal réglé. Une teinte de fond, non. Le
 risque visé est concret : un commercial qui partage son écran avec une marque.
 
+**Trois formes** *(C62, RUC-B §6, 2026-11-28)* :
+
+| Forme | Rendu |
+|---|---|
+| `zone` (recherche identifiée) | Barre de 4 px sur toute la hauteur de la zone de travail ; chapeau « ⬥ VUE IDENTIFIÉE » en capitales, accent, puis les textes actuels. **Aucun fond** |
+| `block` (bloc d'une décision ou d'une fiche) | Barre de 4 px, fond `bo-identified-bg`, 12 × 16, rayon de 12 px du seul côté droit ; chapeau 12 px, ⬥ et texte reçu de l'écran |
+| `mark` (lien qui ouvre une lecture journalisée) | ▮ en `bo-identified-accent` après le libellé, `aria-hidden`, doublé du texte caché « (lecture enregistrée) » ; une infobulle n'en est jamais le seul porteur |
+
+Le glyphe du chapeau est ⬥, jamais l'œil des maquettes (qui dit « consultation enregistrée »). Le violet n'a aucun
+autre emploi : ni action, ni succès, ni alerte, ni rail, ni `apps/web`.
+
 ### 4.10 Affichage d'un montant (`BoAmount`)
 
 | Règle | Détail |
@@ -2109,7 +2139,7 @@ visible par écran.
 | `--spacing-bo-cell-x` | `var(--spacing-3)` *(alias)* | Remplissage horizontal de cellule | — |
 | `--spacing-bo-rail-w` | **`15rem`** *(nouveau)* | Largeur du rail de navigation (§1.7) | Colonne des espaces membres (`size-member-rail`, `17` §8.2) |
 | `--spacing-bo-band-h` | `var(--spacing-8)` *(alias, D73)* | Hauteur de la bande de tête (§1.4, §1.7) | — |
-| `--spacing-bo-panel-w` | **`30rem`** *(nouveau)* | Largeur du panneau latéral (proposition, motif, suspension) | Au-delà, le panneau masque la liste qu'il faut garder visible |
+| `--spacing-bo-panel-w` | **`22rem`** *(D88 ; 30 rem auparavant)* | Largeur du panneau latéral (proposition, motif, suspension) | Au-delà, le panneau masque la liste qu'il faut garder visible |
 | `--size-bo-control` | **`1.75rem`** *(nouveau)* | Hauteur minimale d'un contrôle en ligne de tableau. **28 px ≥ les 24 px exigés par WCAG 2.2 AA (2.5.8)** | **Interdit sur `apps/web`** : les parcours membres restent à `size-touch-target` (2,75 rem), mobile-first |
 
 ### 6.2 Vue identifiée — la seule nouvelle famille de couleur
@@ -2159,6 +2189,10 @@ autre emploi**.
 **Chacun est doublé d'un libellé écrit et d'un glyphe** (`○` · `⚑` · `⚑` + capitales), jamais de la
 seule couleur (`15` CA15).
 
+*(RUC, 2026-11-28 ; F0 Q2, D91.)* Le hors délai est **rouge**, contre l'orange des maquettes. `RUC-04` crée
+`--color-bo-sla-overdue-text`, qui n'est pas encore dans le code, avec `--color-bo-env-nonprod-bg` et
+`--color-bo-env-nonprod-text` (§6.4). `-ontime-` et `-due-` attendent un lecteur et un état servi.
+
 ### 6.4 Alertes, environnement et lignes — six alias
 
 | Token | Valeur | Rôle | Contraste |
@@ -2178,8 +2212,8 @@ seule couleur (`15` CA15).
 
 `apps/backoffice` **importe le même `tokens.css`** que `apps/web` (D4 : Tailwind v4 alimenté
 **uniquement** par le fichier de tokens), **plus** un fichier d'extension
-`apps/backoffice/src/styles/tokens-backoffice.css` contenant **uniquement** les douze tokens
-ci-dessus. Aucune couleur, aucun espacement, aucun rayon en dur ailleurs (`15` RG120, CA78 ;
+`apps/backoffice/src/styles/tokens-backoffice.css` contenant **uniquement** les tokens `-bo-` (ceux de
+cette section, créés avec leur premier lecteur, et ceux ajoutés par les jalons, D88). Aucune couleur, aucun espacement, aucun rayon en dur ailleurs (`15` RG120, CA78 ;
 `CLAUDE.md` §4). **Voir l'écart d'implémentation E1 en §7.3 : ce n'est pas le cas
 aujourd'hui.** *Depuis D73 (2026-10-28, `02` §21.3)* : le `tokens.css` de `packages/ui` (PL-08, `02` §21.3
 point 7) est celui des deux fronts, bloc `[data-theme="keo"]` compris ; l'attribut est posé sur

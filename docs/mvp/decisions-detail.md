@@ -987,3 +987,19 @@
 **Conséquences** : `02` §12.3–12.4, `03` P10 & §6.7, `04` §5.11 & §9.1, `18` T9/T11.1/T17, `21` §0/§2.2/§2.4/§5.8/§6/§7/§8 amendés en `R2A-00` ; skill `env-secrets` et runbooks mis à jour en `R2A-01` (et bloc borné `staging.md` en `R2A-04`)
 
 **Échéance** : `R2A`–`R2C` avant le Lot 4 (`introduction-documents`) ; portes juridiques et `eu` avant `production` (`21` §5.8)
+
+## D91 — Lot 3bis, jalon RUC : composants, coquille et cadres du backoffice (accord de démarrage et arbitrages)
+
+**Sujet** : refonte KEO du backoffice (composants, coquille, cadre unique de décision), comportement serveur constant
+
+**Arbitre** : fondateur (`F0`), `architecte` (`jalons/ruc/modele-archi.md`), `expert-ux` (`jalons/ruc/modele-ux.md`)
+
+**Statut** : **Tranchée le 2026-11-28**, non réalisée (code : `RUC-01` à `RUC-08`)
+
+**Énoncé** :
+(1) **F0, réponse du fondateur du 2026-11-28, mot pour mot : « F0 : 1. Oui, démarrage accordé, sans avancer R2B ni R2C en même temps dans le même dossier. 2. Rouge. 3. Un seul fil. 4. Accordé par principe ; liste fermée issue de A, que je valide avant le commit 00 ; tout effet hors liste arrête le jalon. 5. Pile Supabase locale disponible. 6. Oui, chevron au repos sur toute pastille à menu, membres et backoffice. »**
+(2) **Couleur des retards (`RU-39`)** : rouge, par `--color-bo-sla-overdue-text` (alias de `feedback-error-text`), créé par `RUC-04`.
+(3) **Effets sur les écrans non migrés** : liste fermée de `modele-archi.md` §5, corrigée par `modele-ux.md` §8 (pastille « Filtres » sans chevron comprise), validée par le fondateur par la commande « /jalon-run ruc valider 00 » ; tout effet hors liste arrête le jalon.
+(4) **Choix d'`architecte` et d'`expert-ux`** : écrits dans les deux modèles et reportés dans `17b` et `22-refonte-ux-ui/` (`02a` à `02c`, `06a` §5, `06b` §7) ; `RU-20` reste régie par D88.
+
+**Conséquences** : backoffice en français seul (D36 reste ouverte) ; aucun changement d'API, de base, de droit, de verrou ni de journal.

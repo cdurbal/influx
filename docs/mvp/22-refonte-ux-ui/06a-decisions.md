@@ -13,6 +13,8 @@
 > (colonne « État »), puis les écarts signalés « Revient sur un point validé » et, pour RU-35, les filtres laissés de
 > côté. Le reste de cette liste est ouvert. **Aucun code sans accord explicite distinct.**
 >
+> **D91 (jalon RUC, 2026-11-28)** : couleur des retards de RU-39 **rouge** (F0 Q2) ; chevron au repos (F0 Q6) ; réponses écrites au §5.
+>
 > **D89 (jalon RUB, 2026-11-26 ; F0 « oui a toutes les questions »)** : parts composant de RU-32 (C41), RU-34 (C34) et RU-36 (C41) tranchées, colonne « État » ; RU-02 inchangée.
 >
 > **Tranché le 2026-11-25 (D88 ; F0 « oui partout » de RUA)** : RU-01 et RU-03 à RU-20 (hors RU-02 et RU-14), colonne « État »
@@ -64,7 +66,7 @@
 | **RU-36** | Débordements des maquettes à 375 px | expert-ux | 2, 3, 7 | Pied d'assistant 396 px, barre de recherche recouverte. | « Précédent » réduit à son chevron nommé sous 480 px ; lien raccourci. | oui, sous 480 px | E03-Q9, E07-Q13, E02-Q14 | **Écart accordé** (D87) ; part de C41 tranchée (D89 : « Précédent » en chevron nommé sous 480 px) ; lien raccourci de la recherche à RUH |
 | **RU-37** | Rôle du commercial avant la relation | fondateur | 5b, 18 | Commercial nommé avant toute mise en relation ; phrase « vous propose aux campagnes » (D45). | **Revient sur l'écran 18 validé** : deux options, nommer dès l'attribution (maquette, D45 et D47 à amender) ou « Votre commercial INFLUX » sans nom (recommandé). E18.1-S23 décrit la maquette et suivra le choix. Phrase de 5b corrigée. | oui, écran 18 | E18-Q2, E05b-Q9 | **Tranchée : sans nom** (D87) |
 | **RU-38** | Compte et inscription : règles touchées | fondateur, product-owner | 10, 11, 20 | Raison sociale = nom public, statut modifiable, enregistrement au fil de la saisie, zone de danger, médiation retirée, « Changer » absent, autre adresse. | Nom en lecture seule avec lien ; statut du créateur seul ; `17` et D72 amendés pour le repli validé ; le reste selon les fiches. | oui, écrans 11 et 20 | E20-Q1, E20-Q2, E20-Q3, E20-Q16, E10-Q4, E11-Q4, E11-Q18, E11-Q22 | **Écart accordé** (D87) ; part de l'arbitre à venir |
-| **RU-39** | Gestes des agents | fondateur, product-owner, expert-cybersecurite | 4, 5, 6, 16, 17 | Ordre du dossier, entrée suivante manuelle, raccourcis, code « SÉCU », champs corrigeables, brief tronqué, motifs, brouillon ; retards en orange (maquette) ou en rouge (code, `17b` §6.3) : couleur, fondateur (D6). | Maquette pour l'ordre et l'enchaînement (amender `17b` §2.5, §2.6) ; code et API pour les règles (motif obligatoire, états figés, brief entier). | oui en partie, écrans 4, 5, 17 | E04-Q09, E05-Q01, E05-Q02, E05-Q16, E04-Q08, E04-Q11, E06-Q06, E17-Q01, E17-Q06, E17-Q09 | **Écarts accordés** (D87) ; couleur des retards ouverte |
+| **RU-39** | Gestes des agents | fondateur, product-owner, expert-cybersecurite | 4, 5, 6, 16, 17 | Ordre du dossier, entrée suivante manuelle, raccourcis, code « SÉCU », champs corrigeables, brief tronqué, motifs, brouillon ; retards en orange (maquette) ou en rouge (code, `17b` §6.3) : couleur, fondateur (D6). | Maquette pour l'ordre et l'enchaînement (amender `17b` §2.5, §2.6) ; code et API pour les règles (motif obligatoire, états figés, brief entier). | oui en partie, écrans 4, 5, 17 | E04-Q09, E05-Q01, E05-Q02, E05-Q16, E04-Q08, E04-Q11, E06-Q06, E17-Q01, E17-Q06, E17-Q09 | **Écarts accordés** (D87) ; couleur des retards **rouge** (F0 Q2 de RUC, D91) |
 | **RU-40** | Routes nouvelles | architecte, product-owner | 14, 21 | « Mes vérifications », file des échecs ; code de propriété ouvert par `POST`. | `/compte/verifications` · `/account/verifications` ; `/files/echecs-synchronisation` ; demande ouverte au clic ; « Mes sessions » gardée. | non | E14-Q1, E14-Q2, E21-Q01 | Ouverte |
 | **RU-41** | Administration : rejeu, double validation, invitations internes | product-owner, expert-cybersecurite | 21 | Rejeu en un clic contre motif et aperçu (RG101) ; confirmation sans mot de passe (B-5) ; formulaire interne sans maquette. | Règles de sécurité conservées (D84, B-5), forme des maquettes. | oui, écran 21 | E21-Q03, E21-Q04, E21-Q07, E21-Q18 | **Écart accordé** (D87) ; part de l'arbitre à venir |
 | **RU-42** | Vignettes du portfolio au backoffice | product-owner, expert-cybersecurite | 6 | La lecture d'un visuel est journalisée à la demande (D82, L2G). | Compte et lien, vignettes au geste (**écart à accorder** : vignettes dessinées et validées). | oui, écran 6 | E06-Q13 | **Écart accordé** (D87) ; part de l'arbitre à venir |
@@ -125,3 +127,40 @@
 | testeur | 1 | 0 |
 
 Une question à deux arbitres compte pour chacun.
+
+## 5. Réponses écrites du jalon RUC (2026-11-28)
+
+Écrans du backoffice touchés par RUC. *A*, *B* : `jalons/ruc/modele-archi.md`, `modele-ux.md`. « Maquette » = maquette
+appliquée ; « en vigueur » = règle ou comportement actuel gardé ; « RUJ », « RUK » = contenu d'écran hors RUC, répondu
+à la tâche de spécifications du jalon, existant gardé d'ici là.
+
+| Questions | Réponse |
+|---|---|
+| E04-Q03 | Maquette : surtitres des files servies (B §4.3) ; catalogue de `17b` §1.3 à RUJ |
+| E04-Q06 | En vigueur (CA63) : entrées réservées masquées au commercial |
+| E04-Q09 | Rouge (F0 Q2, D91) |
+| E04-Q12 à Q15, Q17 | RUJ (tableau de bord) |
+| E04-Q16 | RUC n'ajoute aucune heure ; format en vigueur, RUJ |
+| E04-Q18, Q19 | B §4.5, §4.6 |
+| E04-Q01, Q02, Q04, Q05, Q07, Q08 (bloquantes, coquille) | Compteurs absents et identité en vigueur (`me` : e-mail, rôle) jusqu'à RUD (A §7) ; D74 gardée (B §4.4) ; liste horizontale (B §4.7) ; `g` puis 1 à 7 (A §7) |
+| E19-Q03, Q05, Q06, Q07, Q10 | B §7 |
+| E19-Q04, Q08 | En vigueur : mode d'envoi gardé, aucun bandeau ajouté sous le seuil (`expert-cybersecurite` peut rouvrir) |
+| E19-Q09 | Taille inconnue : `wait`, aucune page rendue (A §6) |
+| E19-Q01, Q02 | D87, D88 (RU-20 ; A §0.1, §6) |
+| E05-Q04 | En vigueur : les 8 motifs et le message servis (`15` RG66) |
+| E05-Q06 | RU-23 (D87), appliquée à RUJ |
+| E05-Q08, Q10, Q14, Q15 | RUJ |
+| E05-Q09 | En vigueur : verrou inchangé (fiche RUC, invariant 7) |
+| E05-Q12, Q13, Q17 | B §5.6 (Q12), §4 (Q13, Q17) |
+| E05c-Q02 | B §5.7 |
+| E05c-Q04, Q05, Q10 | RUJ |
+| E05c-Q06, Q09 | En vigueur : conflit et levée inchangés |
+| E05c-Q07 | En vigueur : ordre et focus actuels du panneau de sortie (B §5.7) |
+| E06-Q10 à Q12, Q14 à Q18 ; E17-Q05, Q08, Q10 à Q13 | RUK (RUC livre C61 sans migrer de fiche) |
+| E13-Q09 à Q11 | B §6.6 |
+| E13-Q06 à Q08, Q12 à Q15 | RUK ; `RUC-07` garde facettes, textes et gestes actuels (RU-26) |
+| E16-Q09 | B §3 |
+| E16-Q12 | Maquette : aucune vue en onglets |
+| E16-Q14 | RU-03, RU-11, RU-12 (D88) |
+| E16-Q16 | En vigueur (RU-26) : le lien actuel vers le profil des visuels reste, au-dessus du lien étiré |
+| E16-Q04, Q05, Q07, Q10, Q11, Q13, Q15 | RUJ ; pied : « Page n » sans total servi (B §2.3) |

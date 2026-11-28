@@ -116,13 +116,17 @@ icône et titre, jamais la couleur seule.
 **C58 DenseTable** · E `DenseTableRegion`, `QueueTemplate`, `bo-classes.ts` (U38)
 - Ligne 36 px (**43,7 px** quand une ligne porte une case de 24 px, 21), en-tête 30,2 px, cellules 4 × 12, 14 px, une ligne par cellule, en-tête collant `surface-hover` Manrope 700,
   **première colonne = lien étiré**, pas de colonne « Ouvrir », nombres à droite tabulaires, total au pied.
-- Sous 1 280 : défilement horizontal, première colonne fixe. Cadre seulement hors surface (6, 17).
+- Sous 1 280 : défilement horizontal ; première colonne **toujours** collante, arrimée au seul défilement de la région (RUC-B §3). Cadre seulement hors surface (6, 17).
 - Raccourcis `j`, `k`, `Entrée` ; région nommée et focalisable (X8). États : chargement, vide, filtré, erreur.
 
 **C59 DecisionLayout + DecisionPanel** · E, fusionne trois cadres (`ClaimedEntryFrame`,
-`BrandReviewEntryScreen`, `VerificationEntryScreen`, U36) : dossier sans cadre + colonne 352 px collante
-(rayon 16, 24) dès 1 024 ; sinon après le dossier, lien « Aller à la décision ». Contient verrou,
-échéance, actions, motifs, confirmation, raccourcis. Verrou, échéance figée (D81) et journal inchangés.
+`BrandReviewEntryScreen`, `VerificationEntryScreen`, U36) : trois zones (RUC-B §5). **En-tête** pleine largeur :
+enchaînement, `h1` ▮, ligne de faits avec l'échéance, ligne journalisée, rangée d'actions (« Retour à la file »,
+« Rendre la main », « Lever le verrou », puis la réattribution, hors colonne ; rien n'est rendu sans geste codé).
+**Colonne** 352 px collante (rayon 16, 24) dès 1 024 : verrou, hors délai, expiration, confirmations (jamais en
+modale), motifs, commentaire, raccourcis. **Dossier** sans cadre, dans son ordre actuel. Sous 1 024, le lien
+« Aller à la décision » existe **si et seulement si la colonne porte les issues** : la colonne suit alors le dossier ;
+sinon (tout RUC) aucun lien et la colonne le précède. Verrou, échéance figée (D81) et journal inchangés.
 
 **C60 ReviewChecks** · N : libellé 9,5 rem · valeur · question 12 rem ; une colonne < 1 280 ; modifié : badge
 et ancienne valeur barrée (`<s>` + texte).
@@ -130,14 +134,17 @@ et ancienne valeur barrée (`<s>` + texte).
 **C61 RecordLayout** · N (6, 17) : en-tête (logo 56, `h1`, méta, actions) ; colonne principale ; colonne de
 propriétés 352 px **non collante** (demande du fondateur, 07) dès 1 280 ; dessous sinon.
 
-**C62 IdentifiedView** · E `BoIdentifiedFrame` : barre gauche 4 px violette, chapeau écrit, fond
-`bo-identified-bg`, symbole ▮ doublé d'un texte hors écran (X10). `zone` (13) = toute la zone de travail ;
-`block` (6, 5) ; `mark` sur un lien qui ouvre une lecture journalisée.
+**C62 IdentifiedView** · E `BoIdentifiedFrame`, trois formes (RUC-B §6). `zone` (13) : barre violette de 4 px sur
+toute la hauteur de la zone de travail, chapeau ⬥ « VUE IDENTIFIÉE » et textes actuels, **aucun fond**. `block`
+(6, 5) : barre de 4 px, fond `bo-identified-bg`, 12 × 16, rayon 12 du seul côté droit, chapeau 12 px, ⬥ et texte
+reçu par props. `mark` : ▮ violet après le libellé d'un lien qui ouvre une lecture journalisée, `aria-hidden`,
+doublé d'un texte hors écran reçu par props (X10). Glyphe du chapeau : ⬥, jamais l'œil.
 
 **C63 BatchBar** · N (21) : `surface-raised`, 8 × 16, sélection comptée, action, compte rendu annoncé.
 
 **C67 SmallScreenGuard** · E (`bo-small`, 19) : message seul sous 768 px ou 500 px de haut, **aucune page
-montée derrière** (validé) ; page déjà montée avec verrou, et garde sans `matchMedia` : **RU-20**.
+montée derrière** (validé) ; page déjà montée avec verrou ou saisie : montée et masquée (**RU-20**, D88 ;
+`matchMedia` dans le seul `small-window.ts`, `02` §21.5 point 8).
 
 ## 4. Correspondance des doublons actuels
 

@@ -39,8 +39,8 @@
 | C27 Dialog | `open`, `onClose`, `title`, `size?: "confirm" (30)｜"wide" (34)`, `children`, `actions`, `initialFocus?`, `dismissible?` (faux pendant l'envoi) ; `ShortcutsDialog : groups` | fermé, ouvert, en cours, erreur |
 | C28 FiltersDialog | `open`, `onClose`, `title`, `groups: ReactNode[]`, `internalGroup?` (BO), `activeCount`, `onApply`, `onClear`, `applyLabel` | brouillon, appliqué, en cours ; fermeture sans appliquer : brouillon perdu et dit par la fiche |
 | C29 Announcer | `useAnnouncer(): announce(message)` ; une région par page | — |
-| C30 FilterBar | `label`, `pills: {id,label,active?,onToggle?｜onOpen?,onClear?,expanded?}[]`, `filtersButton?: {count,onOpen}`, `search?: {value,onChange,onSubmit,label}`, `selects?: InlineSelect[]`, `density?: "md"｜"bo"` ; pastille à menu (`onOpen`) : `aria-expanded` et `aria-haspopup` toujours, chevron qui pivote de 180° à l'ouverture ; pastille bascule : `aria-pressed`, sans chevron (RUB-B PT4) | pastille : repos, active, ouverte (non dessinée, RU-27) |
-| C32 Pager | `kind: "pages"｜"cursor"`, `page?`, `hasPrevious`, `hasNext`, `onPrevious`, `onNext`, `summary?`, `total?` | en cours, dernière page, plafond |
+| C30 FilterBar | `label`, `pills: {id,label,active?,onToggle?｜onOpen?,onClear?,expanded?}[]`, `filtersButton?: {count,onOpen}`, `search?: {value,onChange,onSubmit,label}`, `selects?: InlineSelect[]`, `density?: "md"｜"bo"` ; pastille à menu (`onOpen`) : `aria-expanded` et `aria-haspopup` toujours, chevron qui pivote de 180° à l'ouverture ; chevron au repos (D91) ; bascule : `aria-pressed`, sans chevron (RUB-B PT4) ; « Filtres » et critère actif sans chevron | pastille : repos, active, ouverte (non dessinée, RU-27) |
+| C32 Pager | `kind: "pages"｜"cursor"`, `page?`, `hasPrevious`, `hasNext`, `onPrevious`, `onNext`, `summary?`, `total?` ; sans page voisine, ligne seule si `total`, sinon rien | en cours, dernière page, plafond |
 | C33 LogoPlate / Avatar | `src?`, `name`, `size: 32｜40｜48｜56｜64｜120`, `shape: "plate"｜"round"`, `missing?: "initials"｜"dashed"` | image, initiales, absent, erreur de chargement (= initiales) |
 | C56 MemberShell | existant ; `role`, `profileState`, `missingCount?`, `nav`, `identity`, `locale` | chargement, déconnecté, indisponible, CGU en attente (existants) |
 | C57 BoShell | existant ; `counters?: Record<queue,{count,late}>`, `crumbs`, `agent`, `environment` | compteurs chargés, indisponibles, changés |
@@ -82,7 +82,7 @@
 |---|---|---|
 | C53 Timeline | `groups: {day?,items:{time,actor?,text}[]}[]`, `reads?: {summary,items}`, `variant: "bo"｜"brand"` | vide, lectures repliées |
 | C58 DenseTable | `caption`, `columns: {id,label,align?,sticky?,minWidth?}[]`, `rows: {id,href?,cells,tone?,locked?}[]`, `selectable?`, `selected?`, `onSelect?`, `footer?`, `framed?`, `state: "loading"｜"ready"｜"empty"｜"filtered"｜"error"` | cinq ; ligne : survol, focus, verrouillée, hors délai, nouvelle, sélectionnée |
-| C59 DecisionLayout | `dossier`, `panel`, `skipLabel` ; `DecisionPanel : state, deadline, holder, actions, reasons, comment, confirm, shortcuts, next?` | libre, pris par moi, pris par un autre, expiré, refus ouvert, envoi, décidé, périmé, lecture seule |
+| C59 DecisionLayout | `dossier`, `panel`, `skipLabel` (lien seulement si la colonne porte les issues, RUC-B §5.3) ; `DecisionPanel : state, deadline, holder, actions, reasons, comment, confirm, shortcuts, next?` | libre, pris par moi, pris par un autre, expiré, refus ouvert, envoi, décidé, périmé, lecture seule |
 | C60 ReviewChecks | `items: {label,value,meta?,changed?:{before},reasons:string[],near?}[]` | inchangé, modifié, vide |
 | C61 RecordLayout | `header`, `main`, `side`, `sideLabel` | deux colonnes ≥ 1 280 |
 | C62 IdentifiedView | `variant: "zone"｜"block"`, `hat`, `children` ; `IdentifiedMark : label` | — |

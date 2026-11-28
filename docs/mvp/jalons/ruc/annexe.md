@@ -15,7 +15,7 @@ sous `apps/web/e2e/` (les specs `backoffice*` y vivent déjà), sans API ni comp
 | RUC-T5 | unitaire, e2e | `claimed-entry-view.test.ts`, `backoffice-queue.spec.ts` | C59, C60 : deux issues, motif avant décision, ouverture journalisée, verrou et échéance inchangés | +4 ; +2 | 05 |
 | RUC-T6 | unitaire, e2e | `account-brand-view.test.ts`, `account-creator-view.test.ts`, `backoffice.spec.ts` | C53, C61, C62 : lecture journalisée une fois, barre violette 4 px, colonne 352 px | +4 ; +1 | 06 |
 | RUC-T7 | unitaire, e2e | `identified-search-view.test.ts`, `backoffice-identified-search.spec.ts` | C28, C31 `identified` : violet réservé, aucune identité par nom/`alt`/URL hors vue identifiée | +4 ; +1 | 07 |
-| RUC-T8 | unitaire, e2e | `guards.test.ts`, `backoffice.spec.ts` | C67 : garde sans `matchMedia`, aucune page montée à l'arrivée, page montée masquée (RU-20) | +2 ; +1 | 08 |
+| RUC-T8 | unitaire, e2e | `guards.test.ts`, `backoffice.spec.ts` | C67 : `matchMedia` dans `small-window.ts` seul (D88), aucune page montée à l'arrivée, page montée masquée (RU-20) | +2 ; +1 | 08 |
 | RUC-AN2 | e2e | `backoffice*.spec.ts` | `R04` §3 : durée, courbe, propriétés animées ; AN-1 mouvement réduit | 1 par ligne porteuse | 02-08 |
 | RUC-AX | e2e | `backoffice*.spec.ts` | axe 0, aucun débordement : coquille, décision, fiche à 1 024, 1 280, 1 440 et sous 768 | cas étendu | 04-08 |
 
@@ -29,12 +29,12 @@ job ≤ 8 min) : à relever au même run que la clôture.
 - [ ] RU-39 couleur des retards tranchée par le fondateur (orange de la maquette ou rouge `17b` §6.3/D72) ;
       la valeur retenue est celle du jeton `--color-bo-sla-overdue-text`, un seul endroit.
 - [ ] 38 jumeaux `SHARED_CATALOGUE` livrés (`delivered`) et identiques (G8) ; aucun `pending` sans report nommé.
-- [ ] C53, C57-C63, C67 livrés ; `bo-classes.ts` en jetons seuls ; `tokens-backoffice.css` inchangé sauf RU-20 (08).
+- [ ] C53, C57-C63, C67 livrés ; `bo-classes.ts` en jetons seuls ; `tokens-backoffice.css` : alias de `modele-archi` §7 (04, dont `--color-bo-sla-overdue-text`) et RU-20 (08).
 - [ ] Coquille : E04.1-CA01 à CA12 (T4) ; un `<nav>`, un `aria-current` ; `g 1…7` ; bande d'environnement.
 - [ ] Cadre unique de décision (C59) : deux issues, motif avant décision, ouverture journalisée ; verrou,
       échéance figée (D81) et journal inchangés (diff vide route/service/`audit.*`, lu à la clôture).
 - [ ] Vue identifiée (C62) : barre violette, chapeau écrit, lecture journalisée une fois ; violet nulle part ailleurs.
-- [ ] Fenêtre trop petite (C67) : aucune largeur en JavaScript ; message « poste de travail » ; RU-20 (page montée masquée).
+- [ ] Fenêtre trop petite (C67) : aucune longueur en JavaScript, `matchMedia` dans `small-window.ts` seul ; message « poste de travail » ; RU-20 (page montée masquée).
 - [ ] axe 0 (RUC-AX) ; AN-1 à AN-4 ; aucune dépendance ajoutée ; FR seul (aucun EN ajouté, D36).
 - [ ] Planche U validée par `expert-ux` (0 bloquant) ; F1 : coquille et décision validées sur `staging`.
 - [ ] R soldée ; `pnpm check` et `pnpm test:e2e` verts en local ; CI verte ; budget e2e tenu.
@@ -47,8 +47,9 @@ job ≤ 8 min) : à relever au même run que la clôture.
 - **EC-RUC-2** : G8 exige un jumeau **textuellement identique** ; un composant membre importe
   `./nom-classes` — le jumeau importe le sien (`bo-classes` ou `<name>-classes` BO). A tranche la
   forme (jeton de densité dans le même `*-classes` membre, ou classes BO séparées) sans faire diverger le `.tsx`.
-- **EC-RUC-3** : RU-39 couleur des retards est la seule part ouverte (D6, fondateur) ; F0 Q. Le reste
-  de RU-39 est accordé (D87). Par défaut : rouge (`--color-bo-sla-overdue-text` = error, D72, `17b` §6.3).
+- **EC-RUC-3** : couleur des retards tranchée **rouge** (F0 Q2, D91) ; le reste de RU-39 est accordé (D87).
+  `--color-bo-sla-overdue-text` (alias de `feedback-error-text`) n'est pas encore dans le code : `RUC-04`
+  le crée.
 - **EC-RUC-4** : RU-19 (liste horizontale 768-1023 px) **non dessinée** : les maquettes gardent le rail
   (`02a` C57, D88) ; aucun écran à tester pour cette plage au-delà du rail.
 - **EC-RUC-5** : C59 fusionne trois cadres existants (`ClaimedEntryFrame`, `BrandReviewEntryScreen`,

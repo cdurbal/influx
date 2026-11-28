@@ -101,6 +101,7 @@ caractères au plus** (sujet, date, arbitre, l'essentiel du statut) : le reste v
 | D88 | Lot 3bis, jalon RUA : décisions de charte et d'architecture du socle (RU-01 à RU-20) | Tranchée 2026-11-25 (fondateur F0 « oui partout » ; `expert-ux`, `architecte`), non réalisée : tokens, effets sur photo, paliers de titres, seuils, composants à deux implantations, petite fenêtre du backoffice. RU-02 : part du fondateur tranchée, juriste (D34) à venir. RU-27 (états non dessinés) tranchée par F1 : huit familles acceptées. | § D88 |
 | D89 | Lot 3bis, jalon RUB : composants membres et coquille | Tranchée 2026-11-25 (fondateur F0 ; `architecte`, `expert-ux`), réalisée 2026-11-28 : effets sur les écrans actuels, gardes, AP1, AP2, coquille ; en-tête 360 px et F1, 2026-11-27 ; budget e2e de RUB 46,5 s (fix-10b, 2026-11-28). RU-02 : juriste (D34). | § D89 |
 | D90 | Lot 3ter : migration images vers Cloudflare R2 | Tranchée 2026-11-26 (fondateur F0, `architecte`) : R2A–R2C (`23`), SigV4 natif, `s3-double`, `R2_*` (D70), `eu` en prod, sans réplication, `AbortIncompleteMultipartUpload` 1 j ; amende D80, D82. | § D90 |
+| D91 | Lot 3bis, jalon RUC : composants, coquille et cadres du backoffice | Tranchée 2026-11-28 (fondateur F0 ; `architecte`, `expert-ux`), non réalisée : retards en rouge, chevron au repos, effets en liste fermée |
 
 > **Points ouverts de D72 (fiche de la zone de danger, close le 2026-10-28).** Défaut appliqué
 > entre parenthèses. **DZ-1** délai de grâce avant exécution (aucun ; fondateur après avis

@@ -60,6 +60,7 @@
 | `09` CA2-bis, RG4, RG55, RG66 | Brouillon (D86), étapes, public ou interne | D86, RU-31 |
 | `10` RG47, RG50, RG61.1 à RG61.6 ; `11` RG15, RG27, RG33 | Carte, visuels, sélection jointe, fil | RU-34, RU-22, RU-35 |
 | `18` | Familles `E..-T..`, N1 à N3, AN-1 à AN-4 | `05` |
+| `17b` §1.7, §2.5, §3.3, §4.9, §6 ; `02a` C30, C32 ; `02b` C58, C59, C62, C67 ; `02c` ; `20` §11.8 (compteurs). **Amendés par `RUC-00`**, 2026-11-28 | Coquille, cadre de décision, vue identifiée, petite fenêtre, jetons | D91, D88, D87 |
 
 ## 5. Données affichées et non servies
 
@@ -174,3 +175,15 @@ Un écart à une maquette n'existe qu'inscrit ici, avec l'accord du fondateur.
 | 2026-11-27 | E01.0-S03 : lien INFLUX | Rayon de 12 px, absent de la maquette, vu au seul focus (RUB-11-D2) | Forme de l'anneau de focus | Fondateur, F1 de RUB, 2026-11-27 (« 2 accordés »), D89 |
 | 2026-11-27 | E01.0-S11, S12, S14 à S16, 1 280 et 1 440 px : état et pied de la colonne | `aside` « Votre compte » à la place du `contentinfo` ; paragraphes à la place de `b` et `span` ; langue en lien (RUB-11-D3) | `17` §2.3, axe `region` (§3, RU-12) ; même aspect | Fondateur, F1 de RUB, 2026-11-27 (« 2 accordés »), D89 |
 | 2026-11-27 | E01.0-S13, 1 280 et 1 440 px, états neufs : « Compléter mon profil » | `relative` et rayon de 12 px ; cible de 44 px en pseudo-élément (RUB-11-D4) | `20` §11.8 ; même boîte, même aspect | Fondateur, F1 de RUB, 2026-11-27 (« 2 accordés »), D89 |
+| 2026-11-28 | RUC : 38 jumeaux du catalogue partagé (EC-RUC-1) | Répartition par commit : 01 ×19, 02 ×10, 03 ×2, 06 ×4, 07 ×3 ; C04 et C20 sans jumeau | Fermeture des imports (`modele-archi` §1) | `architecte`, RUC-A |
+| 2026-11-28 | RUC : forme des jumeaux (EC-RUC-2) | `.tsx` identique, `*-classes.ts` propre au backoffice ; sélecteurs de motif redessinés, non fusionnés (RUJ, RUK) | G3f, G8 ; brouillons et vues différents (`modele-archi` §0.6, §2) | `architecte`, RUC-A |
+| 2026-11-28 | BO : retards (EC-RUC-3) | Rouge, et non l'orange des maquettes ; jeton créé par `RUC-04` | D72, `17b` §6.3 | Fondateur, F0 Q2 (D91) |
+| 2026-11-28 | BO, 768 à 1 023 px (EC-RUC-4) | Non dessiné : liste horizontale gardée, restylée | RU-19 | Fondateur, D87 (RU-19) |
+| 2026-11-28 | BO : écrans non migrés (EC-RUC-5) | Seuls effets : liste fermée E0 à E8, M1, M2 de `jalons/ruc/modele-archi.md` §5, corrigée par `modele-ux.md` §8 ; tout autre effet arrête le jalon | `08` §1.4 | Fondateur, liste validée par « /jalon-run ruc valider 00 » (F0 Q4, D91) |
+| 2026-11-28 | C32 sans page voisine (EC-RUC-6, RUBT-10) | Ligne seule si `total` est donné ; rendu membre inchangé | Le pied du backoffice dit son volume | Fondateur, liste validée par « /jalon-run ruc valider 00 » (F0 Q4, D91) |
+| 2026-11-28 | C30 : pastille « Filtres » | Sans chevron, alors que toute pastille à menu en porte un au repos | L'entonnoir est son signe (`modele-ux` §1.2) | Fondateur, liste validée par « /jalon-run ruc valider 00 » (F0 Q4, D91) |
+| 2026-11-28 | 4 (coquille) : tableau de bord | « Files » replié, contre la maquette dépliée ; trois surtitres ; aucun écran déplacé d'« Administration » | D74 | Fondateur, liste validée par « /jalon-run ruc valider 00 » (F0 Q4, D91) |
+| 2026-11-28 | 5 : cadre de décision pendant RUC | « Rendre la main », « Lever le verrou » et la ligne de faits dans l'en-tête ; colonne avant le dossier sous 1 024 px, sans « Aller à la décision » | La colonne ne porte pas encore les issues | Fondateur, liste validée par « /jalon-run ruc valider 00 » (F0 Q4, D91) |
+| 2026-11-28 | 13 : vue identifiée | Zone sans fond ; ⬥ et non l'œil ; groupe interne du dialogue dans C62 `block` | `17b` §6.2 ; un glyphe, un sens | Fondateur, liste validée par « /jalon-run ruc valider 00 » (F0 Q4, D91) |
+| 2026-11-28 | 19 : fenêtre trop petite | `--measure-text` et non 30 rem ; seconde phrase quand la page est gardée | Aucune valeur neuve ; la phrase dit vrai (RU-20) | Fondateur, liste validée par « /jalon-run ruc valider 00 » (F0 Q4, D91) |
+| 2026-11-28 | 4 : compteurs du rail | Absents tant qu'aucune lecture transverse n'est servie (RUD-01) | Rien n'est inventé (`modele-archi` §7) | `architecte`, RUC-A |

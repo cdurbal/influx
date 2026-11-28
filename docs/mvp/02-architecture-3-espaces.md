@@ -2654,7 +2654,7 @@ Les groupes ne changent aucune URL : chemins localisés, `memberPageLocale` et r
      main d'un agent perd sa saisie (D87). L'autorisation reste à `apps/api` (`17b` §1.7).
    - Garde (l. 515-538 de `guards.test.ts`) : `matchMedia` dans ce seul fichier ; la valeur de `--query-bo-small`
      égale la requête de `bo-small` (négatif : seuil changé d'un côté). Texte de la règle : `20` §11.8 ; `17b`
-     §1.7 suit en tête de `RUC-08`. **Exception écrite** à « aucune détection de largeur en JavaScript »
+     §1.7 amendé par `RUC-00`. **Exception écrite** à « aucune détection de largeur en JavaScript »
      (point 3), limitée à ce module.
 9. Les entrées des Lots 2 à 5 côté membres viennent de `member-nav.ts` ; **elles sont omises jusqu'à
    leur lot** (arbitrage `chef-de-projet` du 2026-10-28, `expert-ux` d'accord) et leurs libellés

@@ -120,7 +120,9 @@ Variante `text` (sans pilule : `late`, `ok`, `sync`, `st`) : icône 16 + mot, é
 possible (1, 12). Jamais pour un état durable (U46).
 
 **C32 Pager / pied de liste** · E : « Précédent / Suivant », position écrite ; BO : total au pied,
-résumé `lsum` sur une ligne (14 px, écart 4 × 16, chiffres tabulaires).
+résumé `lsum` sur une ligne (14 px, écart 4 × 16, chiffres tabulaires). Sans page voisine (RUBT-10, RUC-B §2) :
+la ligne de position est rendue **si et seulement si `total` est donné** (groupe nommé, aucun bouton, même désactivé) ;
+sans `total`, rien. Un écran ne passe `total` que s'il est servi (sinon « Page n », jamais « n/m » inventé).
 
 **C33 LogoPlate / Avatar** · N : pastille `logo-plate` claire, rayon 12, rembourrage 4 ; 32, 40, 48,
 56 (fiche BO), 64 (téléversement), 120 (héros, rayon 16) ; sans logo : initiales 800. Avatar rond 48
@@ -195,4 +197,4 @@ effacer » à gauche. BO : encadré interne violet.
 **C30 FilterBar** · N : pastilles 40 px (BO 36), 14 px, 16 (BO 12), contour `border-default` ; active :
 contour `text-primary` + `surface-active` 600, × pour retirer ; filet vertical 24 ; membres : une ligne
 défilante ; BO : à la ligne ; recherche BO 15 rem ; `inline-select` sans contour. Compteur de filtres.
-A11y : groupe nommé, défilement au clavier (X8) ; pastille bascule : `aria-pressed`, sans chevron ; pastille à menu (`onOpen`) : `aria-expanded` et `aria-haspopup`, chevron pivoté de 180° à l'ouverture, au repos sans chevron (écart à F8 non appliqué, question au fondateur à l'ouverture de RUC ; RUB-B PT4).
+A11y : groupe nommé, défilement au clavier (X8) ; pastille bascule : `aria-pressed`, sans chevron ; pastille à menu (`onOpen`) : `aria-expanded` et `aria-haspopup`, chevron **au repos** (16 px, `text-secondary`, après le libellé, membres et backoffice ; F0 Q6 de RUC, D91), pivoté de 180° à l'ouverture (`--duration-fast`, instantané sous mouvement réduit). Une liste en ligne (`selects`) porte toujours le sien. Sans chevron : la bascule, la pastille de critère actif sans contrôle et la pastille « Filtres » (entonnoir et compteur). La densité `bo` ne change que hauteur et marge (RUC-B §1).
