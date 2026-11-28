@@ -1,10 +1,10 @@
 # Exécution du jalon RUC
 | # | Fichier | Type | Modèle | Effort | Agent | État | Note |
 |---|---|---|---|---|---|---|---|
-| F0 | F0.md | fondateur | — | — | fondateur | à faire | Accord de démarrage ; RU-39 couleur des retards (D6) ; fils ; effets écrans BO non migrés ; pile Supabase |
-| A | A.md | arbitrage | opus | xhigh | architecte | à faire | `modele-archi.md` : mapping catalogue→commit (38), jumeaux verbatim + `bo-classes`, fusion C59, RU-20, gardes |
+| F0 | F0.md | fondateur | — | — | fondateur | fait | Réponse du 2026-11-28, mot pour mot : « F0 : 1. Oui, démarrage accordé, sans avancer R2B ni R2C en même temps dans le même dossier. 2. Rouge. 3. Un seul fil. 4. Accordé par principe ; liste fermée issue de A, que je valide avant le commit 00 ; tout effet hors liste arrête le jalon. 5. Pile Supabase locale disponible. 6. Oui, chevron au repos sur toute pastille à menu, membres et backoffice. » |
+| A | A.md | arbitrage | opus | xhigh | architecte | fait | 38 jumeaux : 01×19, 02×10, 03×2, 06×4, 07×3 ; classes BO à part ; C59 par adaptateurs ; RU-20 = D88 ; effets E0-E8, M1-M2 à valider (F0 Q4) |
 | B | B.md | arbitrage | opus | high | expert-ux | à faire | `modele-ux.md` : C30 chevron (U-P2), rail et drapeau, C59 colonne et blocs, C62, C67, RU-19 non dessinée |
-| 00 | 00.md | commit | sonnet | medium | expert-ux | à faire | `17b`, `02`, `06a`, `06b` §4/§7, décisions ; réponse F0 ; FR seul (D36) ; aucun EN |
+| 00 | 00.md | commit | sonnet | medium | expert-ux | à valider | `17b`, `02`, `06a`, `06b` §4/§7, décisions ; réponse F0 ; FR seul (D36) ; aucun EN |
 | 01 | 01.md | commit | sonnet | high | dev-react-node | à faire | Jumeaux C01-C05, C07, C08, C10-C13 (+ badges/Notice selon A) ; `bo-classes` en jetons ; `SHARED_CATALOGUE` flips ; G8 |
 | 02 | 02.md | commit | sonnet | high | dev-react-node | à faire | C18-C23, C26, C27 ; `BoReasonPicker` : motif avant message, corrigible écrit, Échap garde ; identité hors formulaire (U41) |
 | 03 | 03.md | commit | sonnet | high | dev-react-node | à faire | C58, C30, C32, C63 ; lien étiré, j/k/Entrée, page n/m jamais « charger plus » ; chevron U-P2 ; Pager sans voisin (RUBT-10) |
