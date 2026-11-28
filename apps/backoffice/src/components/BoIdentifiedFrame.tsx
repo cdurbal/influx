@@ -6,7 +6,7 @@
 // apps/web.
 import type { ReactNode } from "react";
 import { messages } from "@/messages/fr";
-import { DiamondIcon } from "./icons";
+import { DiamondIcon } from "./ui/icons";
 
 const t = messages.identifiedSearch.frame;
 

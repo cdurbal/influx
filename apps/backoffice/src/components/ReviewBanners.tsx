@@ -20,7 +20,7 @@ import {
   SUCCESS_CLASSES,
 } from "./bo-classes";
 import { ErrorNotice } from "./ErrorNotice";
-import { CircleCheckIcon } from "./icons";
+import { CircleCheckIcon } from "./ui/icons";
 import type { Banner, ChainNotice } from "./queue-review-view";
 
 const t = messages.queueReview;

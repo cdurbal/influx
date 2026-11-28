@@ -205,6 +205,10 @@ export default defineConfig({
           cwd: "../backoffice",
           url: `${BACKOFFICE_ORIGIN}/`,
           env: {
+            // RUC-01: the component state board of the backoffice, opened at build time as that of
+            // apps/web; the backoffice reads INFLUX_ENV nowhere else.
+            INFLUX_ENV: "development",
+            INFLUX_STATE_BOARD: "on",
             INFLUX_API_INTERNAL_URL: API_ORIGIN,
             INFLUX_API_INTERNAL_SECRET: BACKOFFICE_SECRET,
           },

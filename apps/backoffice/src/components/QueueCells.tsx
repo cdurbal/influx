@@ -3,7 +3,7 @@
 // the colour only underlines, it never carries the state alone.
 import { messages } from "@/messages/fr";
 import { cn } from "./auth-classes";
-import { CircleIcon, FlagIcon, LockIcon } from "./icons";
+import { CircleIcon, FlagIcon, LockIcon } from "./ui/icons";
 import {
   dueWords,
   isEscalated,

@@ -454,10 +454,14 @@ export const PHOTO_SCRIM_PAIRS: readonly TokenPair[] = contrasts(
 // G3g and G3h: where the role colors live, which pairs of classes never go together (20 §11.3, §11.4)
 // ---------------------------------------------------------------------------------------------
 
-/** The component that alone consumes `role-advertiser` and `role-creator` (G3g; 20 §11.3, F4). */
-export const ROLE_COLOR_COMPONENTS: readonly string[] = [
-  "src/components/member/ui/RoleBadge.tsx",
-];
+/**
+ * The component that alone consumes `role-advertiser` and `role-creator`, one list per front (G3g;
+ * 20 §11.3, F4): the members' badge, and its twin in the backoffice (RUC-01).
+ */
+export const ROLE_COLOR_COMPONENTS = {
+  web: ["src/components/member/ui/RoleBadge.tsx"],
+  backoffice: ["src/components/ui/RoleBadge.tsx"],
+} as const satisfies Readonly<Record<string, readonly string[]>>;
 
 /**
  * Surfaces and the foregrounds that fail AA on them (20 §11.4, consequence 1): tertiary text is
@@ -489,25 +493,25 @@ export const FORBIDDEN_CLASS_PAIRS: ReadonlyArray<{
  * C25, C37, C39, C41, C42, C48, C51, C56 and C68 stay with the members and have no entry.
  */
 export const SHARED_CATALOGUE: readonly SharedCatalogueEntry[] = [
-  { name: "PageFrame", backoffice: "pending" },
-  { name: "PageHeader", backoffice: "pending" },
-  { name: "Section", backoffice: "pending" },
-  { name: "Announcer", backoffice: "pending" },
-  { name: "Button", backoffice: "pending" },
-  { name: "ActionLink", backoffice: "pending" },
-  { name: "InnerPanel", backoffice: "pending" },
-  { name: "CardActions", backoffice: "pending" },
-  { name: "StatusBadge", backoffice: "pending" },
-  { name: "LayerBadge", backoffice: "pending" },
-  { name: "RoleBadge", backoffice: "pending" },
-  { name: "CounterBadge", backoffice: "pending" },
-  { name: "Notice", backoffice: "pending" },
-  { name: "LogoPlate", backoffice: "pending" },
-  { name: "ChipList", backoffice: "pending" },
-  { name: "RowList", backoffice: "pending" },
-  { name: "PropertyList", backoffice: "pending" },
-  { name: "EmptyState", backoffice: "pending" },
-  { name: "Skeleton", backoffice: "pending" },
+  { name: "PageFrame", backoffice: "delivered" },
+  { name: "PageHeader", backoffice: "delivered" },
+  { name: "Section", backoffice: "delivered" },
+  { name: "Announcer", backoffice: "delivered" },
+  { name: "Button", backoffice: "delivered" },
+  { name: "ActionLink", backoffice: "delivered" },
+  { name: "InnerPanel", backoffice: "delivered" },
+  { name: "CardActions", backoffice: "delivered" },
+  { name: "StatusBadge", backoffice: "delivered" },
+  { name: "LayerBadge", backoffice: "delivered" },
+  { name: "RoleBadge", backoffice: "delivered" },
+  { name: "CounterBadge", backoffice: "delivered" },
+  { name: "Notice", backoffice: "delivered" },
+  { name: "LogoPlate", backoffice: "delivered" },
+  { name: "ChipList", backoffice: "delivered" },
+  { name: "RowList", backoffice: "delivered" },
+  { name: "PropertyList", backoffice: "delivered" },
+  { name: "EmptyState", backoffice: "delivered" },
+  { name: "Skeleton", backoffice: "delivered" },
   { name: "Field", backoffice: "pending" },
   { name: "FieldMessage", backoffice: "pending" },
   { name: "ChoiceGroup", backoffice: "pending" },

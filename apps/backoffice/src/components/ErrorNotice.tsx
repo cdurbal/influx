@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { cn, ERROR_CLASSES } from "./auth-classes";
-import { TriangleAlertIcon } from "./icons";
+import { TriangleAlertIcon } from "./ui/icons";
 
 type ErrorNoticeProps = {
   id?: string;

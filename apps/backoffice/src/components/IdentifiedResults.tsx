@@ -23,7 +23,7 @@ import {
 } from "./bo-classes";
 import { DenseTableRegion } from "./DenseTableRegion";
 import { ErrorNotice } from "./ErrorNotice";
-import { BanIcon, ExternalLinkIcon, TriangleAlertIcon } from "./icons";
+import { BanIcon, ExternalLinkIcon, TriangleAlertIcon } from "./ui/icons";
 import {
   criteriaOf,
   emptyHintOf,

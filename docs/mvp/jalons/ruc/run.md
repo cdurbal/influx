@@ -5,7 +5,7 @@
 | A | A.md | arbitrage | opus | xhigh | architecte | fait | 38 jumeaux : 01×19, 02×10, 03×2, 06×4, 07×3 ; classes BO à part ; C59 par adaptateurs ; RU-20 = D88 ; effets E0-E8, M1-M2 à valider (F0 Q4) |
 | B | B.md | arbitrage | opus | high | expert-ux | fait | Chevron hérité ; Pager écrit si total ; D74 gardée ; C59 : colonne avant dossier, sans lien (RUC) ; zone sans fond, ⬥ ; 7 effets §8 pour F0 Q4 |
 | 00 | 00.md | commit | sonnet | medium | expert-ux | fait | Liste F0 Q4 validée (« /jalon-run ruc valider 00 » ; archi §5 corrigée par UX §8) ; D91 ; réponses `06a` §5 ; aucun EN |
-| 01 | 01.md | commit | sonnet | high | dev-react-node | à faire | Jumeaux C01-C05, C07, C08, C10-C13 (+ badges/Notice selon A) ; `bo-classes` en jetons ; `SHARED_CATALOGUE` flips ; G8 |
+| 01 | 01.md | commit | sonnet | high | dev-react-node | fait | 19 jumeaux : .tsx identiques, seules les classes diffèrent (G8b) ; planche BO, G-2 à G-6 ; compteur en retard rouge ; `next.config.ts` : I-4 à poser en R |
 | 02 | 02.md | commit | sonnet | high | dev-react-node | à faire | C18-C23, C26, C27 ; `BoReasonPicker` : motif avant message, corrigible écrit, Échap garde ; identité hors formulaire (U41) |
 | 03 | 03.md | commit | sonnet | high | dev-react-node | à faire | C58, C30, C32, C63 ; lien étiré, j/k/Entrée, page n/m jamais « charger plus » ; chevron U-P2 ; Pager sans voisin (RUBT-10) |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | C57 coquille : un seul `<nav>`, aucune largeur en JS (RU-19), bande d'environnement, g 1…7 ; E04.1-CA01 à CA12 |

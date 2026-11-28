@@ -734,6 +734,8 @@ describe("G8: the KEO charter stays inside the member pages, the vitrine outside
             "ui",
           ),
           uiPackageRoot: UI_ROOT,
+          memberSourceRoot: path.join(WEB_ROOT, "src"),
+          backofficeSourceRoot: path.join(BACKOFFICE_ROOT, "src"),
         },
         SHARED_CATALOGUE,
       ),
@@ -775,7 +777,7 @@ describe("G9: the session read confined to the member shell", () => {
 // consumes them and requires the role written. The detector is self-tested in the test-kit.
 describe("G3g: the role colors are consumed by the role component alone (P7, 12 RG7)", () => {
   it("uses role-advertiser and role-creator nowhere but in RoleBadge, whose label is required", () => {
-    expect(findRoleColorUse(WEB_ROOT, ROLE_COLOR_COMPONENTS)).toEqual([]);
+    expect(findRoleColorUse(WEB_ROOT, ROLE_COLOR_COMPONENTS.web)).toEqual([]);
   });
 });
 

@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { NOINDEX, SECURITY_HEADERS } from "./src/config/security-headers";
+import { stateBoardConfig } from "./src/config/state-board";
 
 export { NOINDEX, SECURITY_HEADERS };
 
@@ -24,6 +25,9 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // The component state board (RUC-01, D88): a page extension, present only in development with the
+  // flag on, absent otherwise (src/config/state-board.ts).
+  ...stateBoardConfig(process.env),
 };
 
 export default nextConfig;

@@ -47,7 +47,7 @@ import {
 } from "./bo-classes";
 import { DenseTableRegion } from "./DenseTableRegion";
 import { ErrorNotice } from "./ErrorNotice";
-import { CircleCheckIcon, FlagIcon } from "./icons";
+import { CircleCheckIcon, FlagIcon } from "./ui/icons";
 import { QueueFilterBar } from "./QueueFilterBar";
 import {
   addressOf,

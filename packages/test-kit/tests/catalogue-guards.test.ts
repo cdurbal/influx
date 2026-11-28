@@ -174,6 +174,8 @@ describe("RUB-T0: G8, the shared catalogue", () => {
     memberDirectory: path.join(root, MEMBER),
     backofficeDirectory: path.join(root, BACKOFFICE),
     uiPackageRoot: path.join(root, UI_PACKAGE),
+    memberSourceRoot: path.join(root, "web/src"),
+    backofficeSourceRoot: path.join(root, "backoffice/src"),
   });
   const MODULE = [
     'import type { ReactNode } from "react";',
@@ -192,8 +194,12 @@ describe("RUB-T0: G8, the shared catalogue", () => {
     exports: { "./tokens.css": "./a.css", "./fonts": "./b.ts" },
   });
 
+  const SECTION_CLASSES = 'export type SectionVariant = "page";\n';
+
   function writeFront(): void {
     write(`${MEMBER}/Section.tsx`, MODULE);
+    write(`${MEMBER}/section-classes.ts`, SECTION_CLASSES);
+    write(`${BACKOFFICE}/section-classes.ts`, SECTION_CLASSES);
     write(`${UI_PACKAGE}/package.json`, MANIFEST);
     write(`${UI_PACKAGE}/src/styles/tokens.css`, ":root {}\n");
     write(`${UI_PACKAGE}/node_modules/dep/Thing.tsx`, "export {};\n");
@@ -291,6 +297,145 @@ describe("RUB-T0: G8, the shared catalogue", () => {
     expect(findSharedCatalogueProblems(ROOTS(), PENDING)).toEqual([
       "the exports of packages/ui in [./Button, ./fonts, ./tokens.css], expected [./fonts, ./tokens.css]",
       "packages/ui/src/Button.tsx: a component in the package of tokens",
+    ]);
+  });
+});
+
+describe("RUC-T0: G8b, what a delivered twin stands on", () => {
+  const MEMBER = "web/src/components/member/ui";
+  const BACKOFFICE = "backoffice/src/components/ui";
+  const ROOTS = () => ({
+    memberDirectory: path.join(root, MEMBER),
+    backofficeDirectory: path.join(root, BACKOFFICE),
+    uiPackageRoot: path.join(root, "packages/ui"),
+    memberSourceRoot: path.join(root, "web/src"),
+    backofficeSourceRoot: path.join(root, "backoffice/src"),
+  });
+  const DELIVERED = [{ name: "Tag", backoffice: "delivered" as const }];
+  const MODULE = [
+    'import { cn } from "@/components/ui/class-names";',
+    'import { FlagIcon } from "@/components/ui/icons";',
+    'import { tagClasses, type TagTone } from "./tag-classes";',
+    'import { passThrough } from "./pass-through";',
+    "export type TagProps = { tone: TagTone };",
+    "export function Tag({ tone }: TagProps) {",
+    "  return <span {...passThrough()} className={cn(tagClasses(tone))}><FlagIcon /></span>;",
+    "}",
+    "",
+  ].join("\n");
+  const classes = (value: string) =>
+    [
+      'import { TITLE } from "./heading-classes";',
+      "const TONES = {",
+      `  calm: { box: "${value}", title: TITLE },`,
+      '  loud: { box: "a, b: {c}", title: TITLE },',
+      "};",
+      "export type TagTone = keyof typeof TONES;",
+      "export const TAG_CLASSES = TITLE;",
+      "export function tagClasses(tone: TagTone): string {",
+      "  return TONES[tone].box;",
+      "}",
+      "",
+    ].join("\n");
+  const CLASS_NAMES = "export function cn() { return ''; }\n";
+  const COMPANION = "export function passThrough() { return {}; }\n";
+  const ICONS = 'export { Flag as FlagIcon } from "lucide-react";\n';
+
+  function writeFronts(): void {
+    for (const folder of [MEMBER, BACKOFFICE]) {
+      write(`${folder}/Tag.tsx`, MODULE);
+      write(`${folder}/pass-through.ts`, COMPANION);
+      write(`${folder}/heading-classes.ts`, 'export const TITLE = "t";\n');
+    }
+    write(`${MEMBER}/tag-classes.ts`, classes("text-md"));
+    write(`${BACKOFFICE}/tag-classes.ts`, classes("text-sm"));
+    write("web/src/components/ui/class-names.ts", CLASS_NAMES);
+    write(`${BACKOFFICE}/class-names.ts`, `// the copy\n${CLASS_NAMES}`);
+    write("web/src/components/ui/icons.ts", ICONS);
+    write(`${BACKOFFICE}/icons.ts`, ICONS);
+    write(
+      "packages/ui/package.json",
+      JSON.stringify({
+        exports: { "./tokens.css": "./a.css", "./fonts": "./b.ts" },
+      }),
+    );
+  }
+  const problems = () => findSharedCatalogueProblems(ROOTS(), DELIVERED);
+
+  it("accepts a twin whose classes differ by their values alone, over identical companions", () => {
+    writeFronts();
+    expect(problems()).toEqual([]);
+  });
+
+  it("detects a companion that differs, one that is absent and a module of classes that is absent", () => {
+    writeFronts();
+    write(
+      `${BACKOFFICE}/pass-through.ts`,
+      "export function passThrough() {}\n",
+    );
+    expect(problems()).toEqual(["pass-through.ts: the two companions differ"]);
+    writeFronts();
+    rmSync(path.join(root, BACKOFFICE, "heading-classes.ts"));
+    expect(problems()).toEqual([
+      "tag-classes.ts of the backoffice: ./heading-classes answers to no module",
+      "heading-classes.ts: absent from the backoffice folder",
+    ]);
+  });
+
+  it("detects a missing exported name, a key in excess and an exported type that differs", () => {
+    writeFronts();
+    write(
+      `${BACKOFFICE}/tag-classes.ts`,
+      classes("text-sm").replace("export const TAG_CLASSES = TITLE;\n", ""),
+    );
+    expect(problems()).toEqual([
+      "tag-classes.ts: the exported names in [TagTone, tagClasses], expected [TAG_CLASSES, TagTone, tagClasses]",
+    ]);
+    write(
+      `${BACKOFFICE}/tag-classes.ts`,
+      classes("text-sm").replace(
+        "const TONES = {",
+        'const TONES = {\n  bo: { box: "x", title: TITLE },',
+      ),
+    );
+    expect(problems()).toEqual([
+      "tag-classes.ts: the keys of TONES in [bo, calm, loud], expected [calm, loud]",
+    ]);
+    write(
+      `${BACKOFFICE}/tag-classes.ts`,
+      classes("text-sm").replace(
+        "export type TagTone = keyof typeof TONES;",
+        'export type TagTone = keyof typeof TONES | "bo";',
+      ),
+    );
+    expect(problems()).toEqual([
+      "tag-classes.ts: the exported type TagTone differs",
+    ]);
+  });
+
+  it("detects an alias bound to another icon or absent, a divergent class-names and an import a twin cannot make", () => {
+    writeFronts();
+    write(
+      `${BACKOFFICE}/icons.ts`,
+      'export { FlagOff as FlagIcon } from "lucide-react";\n',
+    );
+    expect(problems()).toEqual([
+      "FlagIcon: another lucide icon in the backoffice than for the members",
+    ]);
+    write(`${BACKOFFICE}/icons.ts`, "export {};\n");
+    expect(problems()).toEqual([
+      "FlagIcon: absent from the icons of the backoffice",
+    ]);
+    writeFronts();
+    write(`${BACKOFFICE}/class-names.ts`, "export function cn() {}\n");
+    expect(problems()).toEqual(["class-names: the two modules differ"]);
+    writeFronts();
+    write(
+      `${BACKOFFICE}/tag-classes.ts`,
+      `import { messages } from "@/messages/fr";\n${classes("text-sm")}`,
+    );
+    expect(problems()).toEqual([
+      "tag-classes.ts of the backoffice: imports @/messages/fr, which a twin cannot",
     ]);
   });
 });

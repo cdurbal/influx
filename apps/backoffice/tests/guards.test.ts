@@ -7,6 +7,9 @@ import { fileURLToPath } from "node:url";
 import {
   BROWSER_RELAY_CLIENT_FILE,
   findBrowserRelayClientMismatches,
+  findCatalogueProblems,
+  findRoleColorUse,
+  findStateBoardViolations,
   findClassListConflicts,
   findMatches,
   findDynamicSegmentViolations,
@@ -51,6 +54,7 @@ import {
   DANGER_PAIRS,
   KEO_COLOR_MIX,
   PHOTO_EFFECT_READERS,
+  ROLE_COLOR_COMPONENTS,
 } from "@influx/test-kit/charter-data";
 import { compile } from "tailwindcss";
 import { describe, expect, it } from "vitest";
@@ -59,6 +63,13 @@ import {
   contentSecurityPolicy,
   createNonce,
 } from "../src/config/security-headers";
+import { stateBoardConfig } from "../src/config/state-board";
+import {
+  CATALOGUE_DIRECTORY,
+  CATALOGUE_MODULES,
+  STATE_BOARD_FILES,
+  UNCALLED_MODULES,
+} from "./catalogue-data";
 
 const BACKOFFICE_ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -336,10 +347,19 @@ describe("G3i (a), TK7.3 and TK7.5: no inscribed KEO token, no fluid size, no sm
     ).toEqual([]);
   });
 
-  it("paints badge-error-bg nowhere: the backoffice has no badge (TK7.5)", () => {
-    expect(findTokenUseOutside(BACKOFFICE_ROOT, "badge-error-bg", [])).toEqual(
-      [],
-    );
+  // G-4 (RUC-01): the status badge exists in the backoffice (20 §11.8), its error fill confined as
+  // the members' (jalons/ruc/modele-archi.md §9).
+  it("paints badge-error-bg on the error badge alone, never a notice (TK7.5, D72)", () => {
+    const badge = "src/components/ui/status-badge-classes.ts";
+    expect(
+      findTokenUseOutside(BACKOFFICE_ROOT, "badge-error-bg", [badge]),
+    ).toEqual([]);
+    // The reader is seen: another module in its place does not allow it.
+    expect(
+      findTokenUseOutside(BACKOFFICE_ROOT, "badge-error-bg", [
+        "src/components/ui/notice-classes.ts",
+      ]).join("\n"),
+    ).toContain(badge);
   });
 });
 
@@ -756,5 +776,122 @@ describe("TN9: no section-link pills, one <nav> in the backoffice (D74)", () => 
         SHELL_NAV_FILES,
       ),
     ).toEqual([]);
+  });
+});
+
+// RUC-01 (D88; jalons/ruc/modele-archi.md §9, G-2 to G-6): the folder of the twins, what it may
+// import, the role colors and the state board. The twins themselves are held by G8 and G8b, run with
+// the members' guards (apps/web/tests/guards.test.ts).
+const BOARD_FORBIDDEN_MODULES = [
+  "src/components/backoffice-api",
+  "src/components/backoffice-auth",
+  "src/messages/fr",
+];
+
+/** What a module of the folder never imports: labels, contracts, the API, the platform, Next.js. */
+const PURE_FORBIDDEN_IMPORT =
+  /^(?:@\/messages(?:\/|$)|@influx\/(?:contracts|web-platform)(?:\/|$)|next(?:\/|$))|(?:^|\/)backoffice-api$/;
+
+function findImpureImports(
+  sources: ReadonlyArray<{ file: string; source: string }>,
+): string[] {
+  return sources.flatMap(({ file, source }) =>
+    importSpecifiers(source)
+      .filter((specifier) => PURE_FORBIDDEN_IMPORT.test(specifier))
+      .map((specifier) => `${file}: imports ${specifier}`),
+  );
+}
+
+describe("G-2 and G-3: the folder of the backoffice components", () => {
+  const rules = {
+    directory: CATALOGUE_DIRECTORY,
+    expectedModules: CATALOGUE_MODULES,
+    uncalled: UNCALLED_MODULES,
+  };
+
+  it("holds exactly the listed modules, no barrel, and no screen imports an uncalled one", () => {
+    expect(findCatalogueProblems(BACKOFFICE_ROOT, rules)).toEqual([]);
+    expect(
+      findCatalogueProblems(BACKOFFICE_ROOT, {
+        ...rules,
+        expectedModules: CATALOGUE_MODULES.slice(1),
+        uncalled: [],
+      }),
+    ).toHaveLength(1);
+  });
+
+  it("imports neither labels, contracts, the API client, the platform nor Next.js", () => {
+    const sources = SOURCE_FILES.filter((file) =>
+      relative(file).startsWith(`${CATALOGUE_DIRECTORY}/`),
+    ).map((file) => ({
+      file: relative(file),
+      source: readFileSync(file, "utf8"),
+    }));
+    expect(sources.length).toBeGreaterThan(CATALOGUE_MODULES.length);
+    expect(findImpureImports(sources)).toEqual([]);
+    const fake = {
+      file: "src/components/ui/Fake.tsx",
+      source: [
+        'import { messages } from "@/messages/fr";',
+        'import type { Role } from "@influx/contracts";',
+        'import { read } from "../backoffice-api";',
+        'import Link from "next/link";',
+      ].join("\n"),
+    };
+    expect(findImpureImports([fake])).toHaveLength(4);
+  });
+});
+
+describe("G-5 (G3g): the role colors in the role component of the backoffice alone", () => {
+  it("uses them in BU/RoleBadge.tsx alone, whose label is required", () => {
+    expect(
+      findRoleColorUse(BACKOFFICE_ROOT, ROLE_COLOR_COMPONENTS.backoffice),
+    ).toEqual([]);
+    expect(findRoleColorUse(BACKOFFICE_ROOT, []).join("\n")).toContain(
+      "src/components/ui/RoleBadge.tsx",
+    );
+  });
+});
+
+describe("G-6: the component state board of the backoffice", () => {
+  const boardRules = {
+    expectedFiles: STATE_BOARD_FILES,
+    forbiddenPackages: ["@influx/web-platform", "@influx/contracts"],
+    forbiddenModules: BOARD_FORBIDDEN_MODULES,
+  };
+  const configOf = (front: string) =>
+    readFileSync(path.join(front, "src/config/state-board.ts"), "utf8")
+      .replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, "")
+      .replace(/\s+/g, " ")
+      .trim();
+
+  it("holds the listed board files, which read no session, no API and no environment", () => {
+    expect(findStateBoardViolations(BACKOFFICE_ROOT, boardRules)).toEqual([]);
+    expect(
+      findStateBoardViolations(BACKOFFICE_ROOT, {
+        ...boardRules,
+        expectedFiles: STATE_BOARD_FILES.slice(1),
+      }),
+    ).toHaveLength(1);
+  });
+
+  it("is opened by the configuration of apps/web, copied as it is, and by both locks alone", () => {
+    expect(configOf(BACKOFFICE_ROOT)).toBe(configOf(WEB_ROOT));
+    expect(configOf(BACKOFFICE_ROOT)).toContain("INFLUX_STATE_BOARD");
+    expect(
+      stateBoardConfig({
+        INFLUX_ENV: "development",
+        INFLUX_STATE_BOARD: "on",
+      }).pageExtensions,
+    ).toContain("board.tsx");
+    for (const environment of [
+      {},
+      { INFLUX_ENV: "staging", INFLUX_STATE_BOARD: "on" },
+      { INFLUX_ENV: "production", INFLUX_STATE_BOARD: "on" },
+      { INFLUX_ENV: "development" },
+    ]) {
+      expect(stateBoardConfig(environment)).toEqual({});
+    }
+    expect(nextConfig).not.toHaveProperty("pageExtensions");
   });
 });

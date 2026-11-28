@@ -22,7 +22,7 @@ import {
   SearchIcon,
   SettingsIcon,
   UsersRoundIcon,
-} from "./icons";
+} from "./ui/icons";
 import {
   NAV_CLASSES,
   NAV_ICON_CLASSES,

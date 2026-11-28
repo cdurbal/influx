@@ -26,7 +26,7 @@ import {
   type Fact,
 } from "./campaign-review-view";
 import type { ClaimedMode } from "./claimed-entry-view";
-import { FlagIcon } from "./icons";
+import { FlagIcon } from "./ui/icons";
 
 const t = messages.campaignReview;
 

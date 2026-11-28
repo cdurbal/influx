@@ -1,13 +1,10 @@
 // Token-only classes of the backoffice sign-in and empty home (docs/mvp/17b §3.14). Dark theme,
 // workstation register, but the sign-in keeps touch-sized fields (D58: the same screen on a phone).
 // Every value is a token of src/styles/tokens.css (CA22, G3).
+import { cn } from "./ui/class-names";
 
-/** Joins class names and skips falsy values (same helper as apps/web, for the Tailwind lint). */
-export function cn(
-  ...classes: ReadonlyArray<string | false | null | undefined>
-): string {
-  return classes.filter(Boolean).join(" ");
-}
+// The one `cn` of the backoffice, held beside the twins (jalons/ruc/modele-archi.md §2).
+export { cn };
 
 /** A standalone screen; its ground is the header glow of F6 (RK-9), valued under KEO only. */
 export const SCREEN_CLASSES = cn(

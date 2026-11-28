@@ -1882,6 +1882,10 @@ export type SharedCatalogueRoots = {
   backofficeDirectory: string;
   /** `packages/ui`. */
   uiPackageRoot: string;
+  /** `apps/web/src`, where the members' `@/` points. */
+  memberSourceRoot: string;
+  /** `apps/backoffice/src`, where the backoffice's `@/` points. */
+  backofficeSourceRoot: string;
 };
 
 /** What a module of RUB may import to type its properties: React, and its own module of classes. */
@@ -1948,12 +1952,271 @@ function normalizedModule(source: string): string {
   return withoutComments(source).replace(/\s+/g, " ").trim();
 }
 
+/** What a twin may import besides its relative modules: React, and the two modules each front holds. */
+const TWIN_CLASS_NAMES = "@/components/ui/class-names";
+const TWIN_ICONS = "@/components/ui/icons";
+const TWIN_PACKAGES: readonly string[] = ["react", "react-dom"];
+
+/** The module of a relative specifier, a `.ts` or a `.tsx`, or null when no file answers it. */
+function relativeModuleOf(importer: string, specifier: string): string | null {
+  const base = path.resolve(path.dirname(importer), specifier);
+  return [`${base}.ts`, `${base}.tsx`].find((file) => existsSync(file)) ?? null;
+}
+
+/** The names a module exports, as an importer writes them. */
+function exportedNames(source: string): string[] {
+  const declared = [
+    ...source.matchAll(
+      /\bexport\s+(?:async\s+)?(?:const|let|function|class|type|interface)\s+([\w$]+)/g,
+    ),
+  ].map((match) => match[1] ?? "");
+  const listed = [
+    ...source.matchAll(/\bexport\s+(?:type\s+)?\{([^}]*)\}/g),
+  ].flatMap((match) =>
+    (match[1] ?? "")
+      .split(",")
+      .map(
+        (part) =>
+          part
+            .trim()
+            .split(/\s+as\s+/)
+            .pop() ?? "",
+      )
+      .filter((name) => name !== ""),
+  );
+  const byDefault = /\bexport\s+default\b/.test(source) ? ["default"] : [];
+  return [...declared, ...listed, ...byDefault];
+}
+
+/** The text of every `export type X…;` of a source, by name, its blanks reduced. */
+function exportedTypes(source: string): Map<string, string> {
+  const types = new Map<string, string>();
+  for (const start of source.matchAll(/\bexport\s+type\s+([\w$]+)/g)) {
+    let depth = 0;
+    let end = source.length;
+    for (let index = start.index; index < source.length; index += 1) {
+      const character = source.charAt(index);
+      if ("{[(".includes(character)) depth += 1;
+      else if ("}])".includes(character)) depth -= 1;
+      else if (character === ";" && depth === 0) {
+        end = index;
+        break;
+      }
+    }
+    types.set(
+      start[1] ?? "",
+      source.slice(start.index, end).replace(/\s+/g, " "),
+    );
+  }
+  return types;
+}
+
+/** The top-level keys of the object literal declared as `const <name> = {`, or null. */
+function objectKeysOf(source: string, name: string): string[] | null {
+  const start = new RegExp(String.raw`\bconst\s+${name}\b[^=]*=\s*\{`).exec(
+    source,
+  );
+  if (start === null) return null;
+  // Strings are emptied first: a brace, a comma or a colon inside a class list is not syntax.
+  const body = source
+    .slice(start.index + start[0].length)
+    .replace(
+      /"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`/g,
+      (text) => (/^["'][\w-]+["']$/.test(text) ? text : '""'),
+    );
+  const entries: string[] = [];
+  let entry = "";
+  let depth = 0;
+  for (const character of body) {
+    if (depth === 0 && (character === "," || character === "}")) {
+      entries.push(entry.trim());
+      entry = "";
+      if (character === "}") break;
+      continue;
+    }
+    if ("{[(".includes(character)) depth += 1;
+    else if ("}])".includes(character)) depth -= 1;
+    entry += character;
+  }
+  return entries
+    .filter((text) => text !== "")
+    .map((text) => (text.split(":")[0] ?? "").trim().replace(/["']/g, ""))
+    .sort();
+}
+
+/** What differs between a module of classes of the members and its twin of the backoffice. */
+function classModuleProblems(where: string, member: string, twin: string) {
+  const findings = exactSetFinding(
+    `${where}: the exported names`,
+    exportedNames(twin),
+    exportedNames(member),
+  );
+  const twinTypes = exportedTypes(twin);
+  for (const [name, declaration] of exportedTypes(member)) {
+    if (twinTypes.has(name) && twinTypes.get(name) !== declaration) {
+      findings.push(`${where}: the exported type ${name} differs`);
+    }
+  }
+  for (const match of member.matchAll(/\bkeyof\s+typeof\s+([\w$]+)/g)) {
+    const name = match[1] ?? "";
+    const wanted = objectKeysOf(member, name) ?? [];
+    findings.push(
+      ...exactSetFinding(
+        `${where}: the keys of ${name}`,
+        objectKeysOf(twin, name) ?? [],
+        wanted,
+      ),
+    );
+  }
+  return findings;
+}
+
+/** The names a source takes from the icon module of its front. */
+function importedIcons(source: string): string[] {
+  return [
+    ...source.matchAll(
+      /\bimport\s+(?:type\s+)?\{([^}]*)\}\s*from\s*["']@\/components\/ui\/icons["']/g,
+    ),
+  ].flatMap((match) =>
+    (match[1] ?? "")
+      .split(",")
+      .map(
+        (part) =>
+          part
+            .trim()
+            .replace(/^type\s+/, "")
+            .split(/\s+as\s+/)[0] ?? "",
+      )
+      .filter((name) => name !== ""),
+  );
+}
+
+/** The lucide icon behind each alias of an icon module. */
+function iconAliases(file: string): Map<string, string> {
+  if (!existsSync(file)) return new Map();
+  return new Map(
+    [
+      ...withoutComments(readFileSync(file, "utf8")).matchAll(
+        /\b([\w$]+)\s+as\s+([\w$]+)/g,
+      ),
+    ].map((match) => [match[2] ?? "", match[1] ?? ""]),
+  );
+}
+
+/**
+ * G8b, what a delivered twin stands on (jalons/ruc/modele-archi.md §2): from the members' modules of
+ * the delivered entries, the closure of their relative imports. Each `.tsx` and each `.ts` that is
+ * not a module of classes is the same text in the backoffice folder; each `-classes.ts` is there with
+ * the same exported names, the same `export type` and the same keys of the objects a
+ * `keyof typeof` cites; `class-names` is the same; an imported icon alias is the same lucide icon in
+ * both fronts; and neither side imports anything else than React.
+ */
+function twinClosureProblems(
+  roots: SharedCatalogueRoots,
+  delivered: readonly string[],
+): string[] {
+  const findings = new Set<string>();
+  const read = (file: string) => withoutComments(readFileSync(file, "utf8"));
+  const memberIcons = iconAliases(
+    path.join(roots.memberSourceRoot, "components", "ui", "icons.ts"),
+  );
+  const twinIcons = iconAliases(
+    path.join(roots.backofficeSourceRoot, "components", "ui", "icons.ts"),
+  );
+  const queue = delivered
+    .map((name) => path.join(roots.memberDirectory, `${name}.tsx`))
+    .filter((file) => existsSync(file));
+  const seen = new Set<string>();
+  const checkImports = (file: string, source: string, where: string) => {
+    for (const specifier of importSpecifiers(source)) {
+      if (specifier.startsWith("./")) continue;
+      if (specifier === TWIN_ICONS) {
+        for (const alias of importedIcons(source)) {
+          if (!twinIcons.has(alias)) {
+            findings.add(`${alias}: absent from the icons of the backoffice`);
+          } else if (twinIcons.get(alias) !== memberIcons.get(alias)) {
+            findings.add(
+              `${alias}: another lucide icon in the backoffice than for the members`,
+            );
+          }
+        }
+      } else if (specifier === TWIN_CLASS_NAMES) {
+        const member = path.join(
+          roots.memberSourceRoot,
+          "components",
+          "ui",
+          "class-names.ts",
+        );
+        const twin = path.join(roots.backofficeDirectory, "class-names.ts");
+        if (
+          !existsSync(twin) ||
+          !existsSync(member) ||
+          normalizedModule(readFileSync(twin, "utf8")) !==
+            normalizedModule(readFileSync(member, "utf8"))
+        ) {
+          findings.add("class-names: the two modules differ");
+        }
+      } else if (!TWIN_PACKAGES.includes(specifier)) {
+        findings.add(`${where}: imports ${specifier}, which a twin cannot`);
+      }
+    }
+  };
+  for (let file = queue.shift(); file !== undefined; file = queue.shift()) {
+    if (seen.has(file)) continue;
+    seen.add(file);
+    const source = read(file);
+    const local = path.basename(file);
+    checkImports(file, source, `${local} of the members`);
+    for (const specifier of importSpecifiers(source)) {
+      if (!specifier.startsWith("./")) continue;
+      const next = relativeModuleOf(file, specifier);
+      if (next === null) {
+        findings.add(`${local}: ${specifier} answers to no module`);
+      } else {
+        queue.push(next);
+      }
+    }
+    const twin = path.join(roots.backofficeDirectory, local);
+    if (!existsSync(twin)) {
+      // The absent `.tsx` of a delivered entry is already reported by the catalogue.
+      if (!delivered.includes(local.replace(/\.tsx$/, ""))) {
+        findings.add(`${local}: absent from the backoffice folder`);
+      }
+      continue;
+    }
+    const twinSource = read(twin);
+    checkImports(twin, twinSource, `${local} of the backoffice`);
+    for (const specifier of importSpecifiers(twinSource)) {
+      if (
+        specifier.startsWith("./") &&
+        relativeModuleOf(twin, specifier) === null
+      ) {
+        findings.add(
+          `${local} of the backoffice: ${specifier} answers to no module`,
+        );
+      }
+    }
+    if (local.endsWith("-classes.ts")) {
+      for (const finding of classModuleProblems(local, source, twinSource)) {
+        findings.add(finding);
+      }
+    } else if (
+      !delivered.includes(local.replace(/\.tsx$/, "")) &&
+      normalizedModule(readFileSync(twin, "utf8")) !==
+        normalizedModule(readFileSync(file, "utf8"))
+    ) {
+      findings.add(`${local}: the two companions differ`);
+    }
+  }
+  return [...findings];
+}
+
 /**
  * G8, the shared catalogue (RU-18, D88; 02 §21.2): each entry has its module in the member folder,
  * which exports a `<name>Props` typed from React and its own classes alone (no `@influx/contracts`,
  * no module of the front); `pending` means no twin in the backoffice, `delivered` a twin whose text
- * is the same once comments and blanks are set aside; and `packages/ui` exports `./tokens.css` and
- * `./fonts` and holds no `.tsx`.
+ * is the same once comments and blanks are set aside, standing on what G8b checks
+ * (twinClosureProblems); and `packages/ui` exports `./tokens.css` and `./fonts` and holds no `.tsx`.
  */
 export function findSharedCatalogueProblems(
   roots: SharedCatalogueRoots,
@@ -2001,6 +2264,14 @@ export function findSharedCatalogueProblems(
       }
     }
   }
+  findings.push(
+    ...twinClosureProblems(
+      roots,
+      catalogue
+        .filter((entry) => entry.backoffice === "delivered")
+        .map((entry) => entry.name),
+    ),
+  );
   const manifest = JSON.parse(
     readFileSync(path.join(roots.uiPackageRoot, "package.json"), "utf8"),
   ) as { exports?: Record<string, unknown> };

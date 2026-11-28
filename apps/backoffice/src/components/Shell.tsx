@@ -45,7 +45,7 @@ import { SMALL_SECONDARY_CLASSES } from "./bo-classes";
 import { activePlaceOf, navItemsOf, type ActivePlace } from "./bo-nav";
 import { BoNav } from "./BoNav";
 import { ErrorNotice } from "./ErrorNotice";
-import { LogOutIcon } from "./icons";
+import { LogOutIcon } from "./ui/icons";
 import {
   BAND_CLASSES,
   BANNERS_CLASSES,
