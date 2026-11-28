@@ -29,6 +29,12 @@ Identifiant dans le titre du `describe` ou du cas ; planchers relevés dans `app
   - Les 8 visuels et 3 logos absents de R2 sont ceux de comptes hors seed, tous antérieurs au 2026-11-13 (`EC-R2B-2`).
   - **Reste à constater par les écrans** (session membre et backoffice, `23` §8.2 points 3 et 4) : lecture d'un logo et d'un visuel, pièce en file 4 avec `verification.evidence_viewed`, dépôt, remplacement et suppression d'un logo.
   - Relevé du 2026-11-28 à 20:29 UTC, après la réponse `F1` (recette déclarée validée) : depuis la bascule (12:55 UTC), 0 `verification.evidence_viewed`, aucune ligne de logo, de pièce ni de visuel créée ou mise en purge (hors ligne synthétique, supprimée) ; journaux d'`api` lus de 13:02 à 20:29 UTC (deux déploiements, `0bd2493e` puis `f6132554`) : hors `/health`, une seule requête, `GET /v1/bo/me` en `401`. Les points 3 et 4 n'ont donc aucune trace serveur sur `staging`.
+  - Test par les écrans choisi ensuite par le fondateur (« C'est validé A »), sur `f6132554`, 20:30–20:39 UTC (journaux d'`api`, audit, base, R2) :
+    - logo, compte de test hors seed : dépôt (`PUT` 200), suppression (`DELETE` 200, objet absent de R2, ligne en `purging`), nouveau dépôt (`PUT` 200, ligne `in_review`, objet dans R2), lu en file 1 (`200`, `queue.logo_read`) ;
+    - son ancien logo actif du 2026-11-03, présent dans Supabase Storage et absent de R2 (`EC-R2B-2`) : espace marque `200` sans logo (`profiles.logo.object_missing`, 3 fois), file 1 `404` (`queue.logo.object_missing`), aucune `500` (`CA5`) ;
+    - visuel : dépôt (`portfolio.deposited`, objet dans R2), lu dans l'espace créateur (`200`, 3 fois) ;
+    - file 4 : une demande « Compte vérifié » par code, accordée ; **aucune pièce déposée** (0 ligne `evidence_files`, 0 `verification.evidence_viewed`) ;
+    - non observés : pièce d'audience en file 4, visuel dans la recherche marque, visuel ouvert en file 2 ou 3, logo sur une campagne ouverte côté créateur ; purge de la ligne `purging` au passage horaire suivant.
 - [x] Objets historiques de Supabase Storage sur `staging` vérifiés intacts (`CA23` : retour arrière vers `R2A` garanti sans perte)
   - `storage.objects` : 604 avant et après (`brand-logo` 53, `portfolio` 550, `verification-evidence` 1).
 - [x] Validation `F1` du fondateur consignée dans `r2b/run.md`
