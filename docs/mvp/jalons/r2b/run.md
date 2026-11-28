@@ -8,5 +8,7 @@
 | 05a | 05.md | fix | — | — | — | fait | 1er passage réel : 181 visuels remis en `pending` (`T9.10`), 42 historiques en échec ; correctif R2B-T5 +2 ; 181 lignes rétablies en SQL (D70) |
 | 05 | 05.md | commit | carbon | medium | integrateur | fait | Constats 1, 2, 5, purge `worker`, cycle logo et visuel faits ; pièce en file 4 par les écrans non constatée, réserve acceptée par le fondateur |
 | F1 | F1.md | fondateur | — | — | fondateur | fait | 2026-11-28 : « oui aux 2. Je valide la recette » ; aucune trace serveur des écrans depuis la bascule (annexe, case 5) : `05` reste ouverte |
-| R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | testeur : carbon · high ; expert-cybersecurite : neon · xhigh |
+| R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | R2BT 0/2/3/7, R2BS 0/1/0/3 (bloquant/jalon/avant prod/plus tard) ; I-4 : rien pour R2B (`87a52036` → revue RUC) ; jalon : fix-1, fix-2 |
+| fix-1 | fix-1.md | fix | sonnet | high | dev-react-node | à valider | R2BS-1 + R2BT-1 : sélection et UPDATE bornés au marqueur et à `@cadaero.ovh`, `412` relu par GET, `for update`, `metadataUpdated` ; db-test T9.10 réel |
+| fix-2 | fix-2.md | fix | sonnet | medium | testeur | à valider | R2BT-2 : annexe l. 30 et `F1` (« `05` reste ouverte ») corrigés ; budget mesuré : e2e R2B-T6 +3,0 s (CI 46147055932), éclats db 164–202 s |
 | C | cloture.md | cloture | hydrogen | high | testeur | à faire | Clôture documentaire, cases annexe, archivage R2B (carbon si blocage) |
