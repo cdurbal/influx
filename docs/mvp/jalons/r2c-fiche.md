@@ -8,7 +8,7 @@ Achever le décommissionnement propre de Supabase Storage après validation `F1`
 **Hors périmètre :** ouverture effective de l'environnement `production` (Lot 6, portes `21` §5.8), ouverture éventuelle du compartiment `introduction-documents` (Lot 4, arbitrage `D30`).
 
 ## Invariants
-1. Aucun commit de `R2C` n'est engagé avant la validation `F1` du fondateur sur `staging` (`r2b/run.md`).
+1. Aucun commit de `R2C` n'est engagé avant la validation `F1` du fondateur sur `staging` (`archives/jalons/r2b/run.md`).
 2. **Aucune migration SQL ne supprime les lignes de `storage.buckets`** (`23` §2.3 `C1`) : le trigger interne Supabase `protect_buckets_delete` le refuse et les 4 suites `db-tests` de Catégorie B + `03` P10.6 exigent le maintien des 3 lignes `public = false` et des politiques `influx_no_member_access`.
 3. En `01`, la modification de `apps/api/package.json` et `pnpm-lock.yaml` impose l'exécution de la **suite complète** (`pnpm check`, règle D76 sur les dépendances), pas seulement `pnpm check:fast`.
 4. `@supabase/storage-js` est ajouté à `FORBIDDEN_PACKAGES` (`packages/test-kit/src/static/forbidden-packages.ts`), retiré de l'exception `apps/api/eslint.config.mjs` et banni dans `supabase-guards.test.ts` (seul `@supabase/auth-js` dans `src/platform/supabase.ts` demeure autorisé).

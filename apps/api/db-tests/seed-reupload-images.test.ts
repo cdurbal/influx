@@ -1,4 +1,4 @@
-// R2B fix-1 (R2B-T7; jalons/r2b/annexe.md § Revue, R2BS-1, R2BT-1): the database half of
+// R2B fix-1 (R2B-T7; docs/mvp/archives/jalons/r2b/annexe.md § Revue, R2BS-1, R2BT-1): the database half of
 // `db:staging-fake-profiles --reupload-images` against the REAL triggers (T9.10,
 // portfolio_items_rereview_changed, 0242), as the migration role runs it on staging. Two bounds:
 // an account is a seeded one only with the marker AND an address of the seed domain (the marker

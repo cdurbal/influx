@@ -1,4 +1,4 @@
-// R2B-T1 (docs/mvp/jalons/r2b/annexe.md, 23-migration-cloudflare-r2.md RG6-RG9, RG15, RG22):
+// R2B-T1 (docs/mvp/archives/jalons/r2b/annexe.md, 23-migration-cloudflare-r2.md RG6-RG9, RG15, RG22):
 // Unit proof of the native S3 SigV4 adapter in src/platform/storage.ts:
 // - Official AWS SigV4 test vectors matched character-for-character.
 // - PUT / GET / DELETE across all three buckets against startS3Double().

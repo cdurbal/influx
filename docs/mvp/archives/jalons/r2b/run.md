@@ -11,4 +11,4 @@
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | R2BT 0/2/3/7, R2BS 0/1/0/3 (bloquant/jalon/avant prod/plus tard) ; I-4 : rien pour R2B (`87a52036` → revue RUC) ; jalon : fix-1, fix-2 |
 | fix-1 | fix-1.md | fix | sonnet | high | dev-react-node | fait | Validé (« valider fix-1,fix-2 »). Seed = marqueur et `@cadaero.ovh` (listes, UPDATE ; 0 ligne = annulé) ; `412` : base écrite si GET = rendu ; R2B-T7 +4, T5 +2 |
 | fix-2 | fix-2.md | fix | sonnet | medium | testeur | fait | Validé. R2BT-2 soldé ; budget tenu : e2e R2B-T6 +3,0 s (CI 46147055932), étapes db 164–221 s ; seule la pièce en file 4 reste non constatée |
-| C | cloture.md | cloture | hydrogen | high | testeur | à faire | Clôture documentaire, cases annexe, archivage R2B (carbon si blocage) |
+| C | cloture.md | cloture | hydrogen | high | testeur | fait | Cases annexe soldées (CI 46193296743 sur 229c23ef, planchers hausse seule, diff vide) ; reliquat en §8 de 21 ; archivé |

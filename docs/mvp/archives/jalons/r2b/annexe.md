@@ -15,8 +15,10 @@ Identifiant dans le titre du `describe` ou du cas ; planchers relevés dans `app
 **Budget e2e** (mesuré en CI) : **`+3 s` au plus** pour `04` (cumul lot ≤ `+5 s`). **Budget db** : chaque éclat `db` ≤ `7 min 30` (gain attendu sur l'éclat 2 grâce au remplacement des appels réseau Kong/`storage-api` par `startS3Double()` en mémoire). **Mesuré, budget tenu** : e2e `R2B-T6` +3,0 s (1,0 s + 2,0 s, CI `46147055932`) ; éclats `db` (étape de test) 164 et 171 s sur ce run, 221 et 212 s sur `46184307073` (`f6132554`).
 
 ## Critère de fin
-- [ ] `R2B-T1` à `R2B-T6` verts ; aucun plancher `case-floors.ts` abaissé (`CA8`–`CA11`, `CA17`, `CA24`)
-- [ ] `package.json` et `pnpm-lock.yaml` intacts (`@supabase/storage-js` encore présent pour rollback, aucun `@aws-sdk/*` ajouté)
+- [x] `R2B-T1` à `R2B-T6` verts ; aucun plancher `case-floors.ts` abaissé (`CA8`–`CA11`, `CA17`, `CA24`)
+  - CI `46193296743` sur `229c23ef` : `Static checks, unit tests, build`, `Database tests` (1/2, 2/2, fusion) et `Browser journeys` (1/3 à 3/3, fusion) en `success`. Planchers : `git show -U0` des six commits de code R2B : que des hausses (`case-floors.ts` des trois suites), aucune baisse.
+- [x] `package.json` et `pnpm-lock.yaml` intacts (`@supabase/storage-js` encore présent pour rollback, aucun `@aws-sdk/*` ajouté)
+  - `git log b2933f74..HEAD -- package.json pnpm-lock.yaml` : aucun des commits R2B (`3fa279f6` à `50288392`) ni des commits docs R2B.
 - [x] Déploiement Railway `staging` (`api` et `worker`) vert et `staging:check` 100 % vert
   - 2026-11-28 : `api` et `worker` `SUCCESS` sur `0bd2493e` (12:55 UTC) ; `staging:check` : 16 contrôles `OK`.
 - [x] Sur `staging`, `db:staging-fake-profiles -- --pool=<dir> --reupload-images` exécuté **2 fois de suite** : 1er passage peuple les logos des 50 marques et visuels des 100 créateurs sans croissance d'`outbox_events` ; 2e passage affiche `100 % skipped` (`412 PreconditionFailed` réel sur R2, `CA22`)
@@ -41,8 +43,11 @@ Identifiant dans le titre du `describe` ou du cas ; planchers relevés dans `app
   - `storage.objects` : 604 avant et après (`brand-logo` 53, `portfolio` 550, `verification-evidence` 1).
 - [x] Validation `F1` du fondateur consignée dans `r2b/run.md`
   - 2026-11-28, mot pour mot : « oui aux 2. Je valide la recette » (les 2 questions : validation de R2, qui autorise `R2C` à vider les objets Supabase Storage de `staging` ; redépôt à la main des images des comptes hors seed).
-- [ ] Diff vide sur `supabase/`, `packages/contracts/`, `packages/web-platform/`, `apps/web/src/`, `apps/backoffice/src/`
-- [ ] Revue `R` (`testeur` + `expert-cybersecurite`) soldée ; `pnpm check` et `pnpm test:e2e` verts
+- [x] Diff vide sur `supabase/`, `packages/contracts/`, `packages/web-platform/`, `apps/web/src/`, `apps/backoffice/src/`
+  - `git log b2933f74..HEAD -- <ces chemins>` : aucun commit R2B (`3fa279f6` à `50288392`, ni les commits docs R2B) ; les seuls commits cités sont RUB et RUC, hors jalon.
+- [x] Revue `R` (`testeur` + `expert-cybersecurite`) soldée pour le jalon ; `pnpm check` et `pnpm test:e2e` verts
+  - Constats du jalon (`R2BS-1`, `R2BT-1`, `R2BT-2`) soldés par `fix-1` et `fix-2` ; les constats « avant production » et « plus tard » sont transférés en `21` §8 (reliquat R2B).
+  - CI `46193296743` verte sur `229c23ef` (contrôles statiques, tests unitaires, base, parcours navigateur).
 
 ## Écarts, décisions ouvertes, risques
 - **EC-R2B-1 (`supabase-guards.test.ts:92` pendant la fenêtre de réversibilité)** : `supabase-guards.test.ts` assertait simultanément la présence de `@supabase/storage-js` dans `package.json` (`l. 80`) et son import par `src/platform/storage.ts` (`l. 93`). En `R2B-01`, l'assertion d'import passe à `[]` tandis que le paquet reste dans `package.json` jusqu'à `R2C-01`.
@@ -56,7 +61,7 @@ Identifiant dans le titre du `describe` ou du cas ; planchers relevés dans `app
 Passe R (`b2933f74..7cad0fe1`, `01` à `05` et `934c09a5`) : R2BT bloquant 0, jalon 2, avant production 3, plus tard 7 ; R2BS bloquant 0, jalon 1, avant production 0, plus tard 3. `I-4` : aucune attestation exigée pour R2B (seul `87a52036`, RUC, est signalé : à attester dans la revue RUC). Jalon : lignes `fix-1` (R2BS-1, R2BT-1) et `fix-2` (R2BT-2) de `run.md`.
 - R2BS-1, jalon (`fix-1`) : `apps/api/scripts/seed-staging-fake-profiles.ts:755,794`, `--reupload-images` choisit ses comptes par le seul `signup_utm_source`, que tout inscrit peut poser (`apps/web/src/components/auth/signup-form.ts:246`, `packages/contracts/src/signup.ts:112`) : depuis `934c09a5`, un compte marqué inconnu du générateur reçoit une image du pool rétablie `approved` sous la décision d'un agent réel (l. 808-845, repli l. 921-934), ou un `checksum` qui décrit un objet non écrit (`412`, l. 969-974) ; `UPDATE` sans revérification du marqueur, état antérieur lu sans verrou, `internal_comment` non restauré, `metadataUpdated` non affiché (l. 1099-1101). `staging` seul, gravité faible.
 - R2BT-1, jalon (`fix-1`) : `apps/api/tests/staging-dataset-guards.test.ts:623`, le rétablissement `approved` de `934c09a5` n'est prouvé que contre un faux `sql` (texte des requêtes), jamais contre le trigger `profiles.rereview_changed_portfolio_item` (`supabase/migrations/0242_profiles_portfolio_items.sql:578-601`) : aucun cas `db-tests`.
-- R2BT-2, jalon (`fix-2`) : `docs/mvp/jalons/r2b/annexe.md:30`, la puce « Reste à constater par les écrans » est devenue fausse (test par les écrans et réserve, l. 32-38), et `r2b/run.md:10` (`F1`) dit « `05` reste ouverte » alors que `05` est `fait` ; budget mesuré non inscrit : e2e `R2B-T6` +3,0 s (CI `46147055932`), éclats db 164–202 s. Soldé (`fix-2`).
+- R2BT-2, jalon (`fix-2`) : `docs/mvp/archives/jalons/r2b/annexe.md:30`, la puce « Reste à constater par les écrans » est devenue fausse (test par les écrans et réserve, l. 32-38), et `r2b/run.md:10` (`F1`) dit « `05` reste ouverte » alors que `05` est `fait` ; budget mesuré non inscrit : e2e `R2B-T6` +3,0 s (CI `46147055932`), éclats db 164–202 s. Soldé (`fix-2`).
 - R2BT-3, avant production : `apps/web/e2e/verification-creator.spec.ts:423`, axe `color-contrast` intermittent sur `.bg-action-primary-bg` (run `46184307073`, `transition-colors` du bouton probable) → attendre la fin des animations dans `apps/web/e2e/support/axe.ts` avant `axe.run`, noter dans `DS-flaky` (`21` §8).
 - R2BT-4, avant production : `apps/api/src/platform/storage.ts:335-337` traite un `404 NoSuchBucket` en objet absent (la purge efface la ligne sans l'objet) → absent sur `NoSuchKey` ou `404` sans `Code` seulement ; sonde `PUT`/`GET` à l'ouverture de `production`.
 - R2BT-5, avant production : réserve du fondateur sur la file 4 par les écrans (§ Critère de fin, l. 38) → rejouer le parcours d'audience sur `staging` (API réelle ou recette des écrans refondus) en porte de `production`.

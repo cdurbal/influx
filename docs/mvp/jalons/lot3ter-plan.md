@@ -2,7 +2,7 @@
 > 2026-11-26 · Claude Code (`/lot-decoupe`, format D77) · Statut : **à valider par le fondateur** ; aucun code sans accord distinct
 
 Sources : `../23-migration-cloudflare-r2.md` (exigences `RG1` à `RG25`, critères `CA1` à `CA25`, décisions `D90` / `R2-01` à `R2-05`) et audit confronté `../audit-stockage-images-cloudflare.md`.
-Identifiants `R2A` à `R2C` (lot technique hors numérotation entière, comme `RU`, `DS`, `SN`, `RK`) ; fiches `jalons/r2a-fiche.md`, `jalons/r2b-fiche.md`, `jalons/r2c-fiche.md` et annexes `jalons/r2*/annexe.md`.
+Identifiants `R2A` à `R2C` (lot technique hors numérotation entière, comme `RU`, `DS`, `SN`, `RK`) ; fiches `jalons/r2a-fiche.md`, `archives/jalons/r2b-fiche.md`, `jalons/r2c-fiche.md` et annexes `jalons/r2*/annexe.md`.
 **Orthogonalité avec le Lot 3bis (`RUB` en cours) :** zéro fichier de `apps/web/src/`, `apps/backoffice/src/`, `packages/ui/`, `packages/contracts/` ou `packages/web-platform/` modifié.
 
 ## Préalables
@@ -22,7 +22,7 @@ Identifiants `R2A` à `R2C` (lot technique hors numérotation entière, comme `R
 | ID | Objectif (une phrase) | Spécifications (tranches) | Migrations | Écrans | Tests porteurs | Dépend de | Commits estimés | Critère de fin |
 |---|---|---|---|---|---|---|---|---|
 | **R2A** | Amender les spécifications (`D90`), livrer la doublure locale `s3-double`, câbler Playwright `:4111` et valider `R2_*` au démarrage ainsi que dans `staging:check` sans basculer `storage.ts` | `23` §3 (`l. 139-254`), §5.1 (`l. 309-332`), §7.2–7.4 (`l. 520-573`), §8.1 (`l. 640-649`), §9 (`l. 703-717`) | — | — | `s3-double.test`, `artifacts.test` (`T11.1`), `config.test` (`T17`), `staging-check.test`, `database-variables.test` (`T11.4`), `pnpm test:e2e` | `F0` (`R2-01` à `R2-05`) ; `R2_*` posées sur Railway `staging` | 5 | `pnpm check` et `pnpm test:e2e` verts ; Railway `staging` redéployé sans crash ; `staging:check` 100 % vert (`CA12`, `CA13`, `CA15`, `CA16`, `CA20`, `CA21`) |
-| **R2B** | Basculer `ObjectStore` sur le signeur S3 SigV4 natif vers Cloudflare R2, migrer les 5 `db-tests` HTTP et le seed `--reupload-images`, et valider de bout en bout les 3 flux d'images et `storage_purge` sur `staging` | `23` §3.1–3.3 (`l. 141-208`), §4 (`l. 257-304`), §5.2 (`l. 333-361`), §6 (`l. 380-463`), §7.1–7.5 (`l. 472-602`), §8.2–8.3 (`l. 650-680`) | — | — | `storage-r2.test`, 5 `db-tests` S3 + `t9-evidence-unreachable` (`T9`, `D60`), `staging-dataset-guards.test`, 8 specs E2E d'images + `recette-loaders` | `R2A` | 5 | 15 routes + `storage_purge` + `--reupload-images` (2 passages) prouvés sur `staging` ; `F1` validée par le fondateur (`CA1`–`CA11`, `CA17`, `CA22`–`CA24`) |
+| **R2B** ✅ | Basculer `ObjectStore` sur le signeur S3 SigV4 natif vers Cloudflare R2, migrer les 5 `db-tests` HTTP et le seed `--reupload-images`, et valider de bout en bout les 3 flux d'images et `storage_purge` sur `staging` | `23` §3.1–3.3 (`l. 141-208`), §4 (`l. 257-304`), §5.2 (`l. 333-361`), §6 (`l. 380-463`), §7.1–7.5 (`l. 472-602`), §8.2–8.3 (`l. 650-680`) | — | — | `storage-r2.test`, 5 `db-tests` S3 + `t9-evidence-unreachable` (`T9`, `D60`), `staging-dataset-guards.test`, 8 specs E2E d'images + `recette-loaders` | `R2A` | 5 | 15 routes + `storage_purge` + `--reupload-images` (2 passages) prouvés sur `staging` ; `F1` validée par le fondateur (`CA1`–`CA11`, `CA17`, `CA22`–`CA24`) |
 | **R2C** | Retirer `@supabase/storage-js`, verrouiller les gardes statiques, désactiver le protocole S3 Supabase (`L2BS-4`), exclure `storage-api` en CI, vider les objets Supabase de `staging` et attester la revue `I-4` | `23` §2.3 `C1`/`C3` (`l. 130-132`), §4.2 (`l. 269-286`), §7.2–7.5 (`l. 530-605`), §8.2–8.4 (`l. 650-700`) | — (`config.toml` seul) | — | `supabase-guards.test`, `guards.test` (`FORBIDDEN_PACKAGES`), suite `db-tests` Cat. B (`storage.buckets`), `check-security-review.ts` (`I-4`) | `R2B` + `F1` | 5 | `@supabase/storage-js` banni ; `L2BS-4` soldé ; `storage.objects` à `0` sur `staging` ; CI verte ; attestation `security-reviewed:` posée (`CA14`, `CA18`, `CA19`, `CA23`, `CA25`) |
 
 Total : **3 jalons, 15 commits** (hors lignes `F0`, `F1`, `R`, `C`). Ordre séquentiel strict : `R2A` → `R2B` (`+ F1`) → `R2C`. Aucune migration SQL n'est créée (`0001` à `0334` inchangées).
@@ -38,8 +38,8 @@ Total : **3 jalons, 15 commits** (hors lignes `F0`, `F1`, `R`, `C`). Ordre séqu
 | # | Jalon qui le traite |
 |---|---|
 | **`L2BS-4`** (désactiver `[storage.s3_protocol]` dans `supabase/config.toml` et sur Supabase hébergé) | **`R2C-02`** (soldé intégralement et poussé sur `staging`) |
-| **`L2GT-12`** (absence d'hôte de stockage dans les lectures agent et membre) | **`R2B-02`** (couvert sur les routes de lecture et `t9-evidence-unreachable.test.ts` pour `supabase`, `r2.cloudflarestorage.com`, `r2.dev`, `x-amz-`) |
-| **`L2GT-13`** (couverture du compartiment `portfolio` dans la purge E-4) | **`R2B-02`** (`tm1-storage-purge.test.ts` étendu aux 3 compartiments R2 sur `s3-double`) |
+| **`L2GT-12`** (absence d'hôte de stockage dans les lectures agent et membre) | **`R2B-02`** (couvert sur les routes de lecture et `t9-evidence-unreachable.test.ts` pour `supabase`, `r2.cloudflarestorage.com`, `r2.dev`, `x-amz-`) — **soldé** (`R2B-T3`, `R2B-T4`) |
+| **`L2GT-13`** (couverture du compartiment `portfolio` dans la purge E-4) | **`R2B-02`** (`tm1-storage-purge.test.ts` étendu aux 3 compartiments R2 sur `s3-double`) — **soldé** (`R2B-T2`) |
 | **`DS-flaky`** (`brand-profile.spec.ts` / `verification-creator.spec.ts` sous charge) | Surveillé en `R2A-03` et `R2B-04` (budget e2e ≤ +5 s, 3 passes consécutives) |
 | Autres entrées de `21` §8 | Inchangées, à leur échéance propre (Lot 3bis / Lot 4 / Lot 6) |
 
