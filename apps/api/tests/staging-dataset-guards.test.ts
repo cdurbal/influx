@@ -211,6 +211,86 @@ describe("R2B-T5: stagingR2() and --reupload-images (RG20, CA22)", () => {
     vi.stubEnv("R2_BUCKET_PREFIX", "influx-staging-");
   }
 
+  /** One visual and one logo of a seeded account whose rows describe another rendering. */
+  async function rerenderedScenario() {
+    const double = await startS3Double();
+    doubles.push(double);
+    const store = createObjectStore({
+      endpoint: double.endpoint,
+      accessKeyId: S3_DOUBLE_DEFAULT_ACCESS_KEY_ID,
+      secretAccessKey: S3_DOUBLE_DEFAULT_SECRET_ACCESS_KEY,
+      bucketPrefix: "test-",
+    });
+    const tempDir = mkdtempSync(path.join(tmpdir(), "influx-r2b-t5-412-"));
+    tempDirs.push(tempDir);
+    const photoPath = path.join(tempDir, "sample.jpg");
+    await sharp({
+      create: {
+        width: 720,
+        height: 720,
+        channels: 3,
+        background: { r: 60, g: 90, b: 150 },
+      },
+    })
+      .jpeg({ quality: 85 })
+      .toFile(photoPath);
+    const pool: PhotoPool = new Map([["travel", [photoPath]]]);
+
+    const creatorAccountId = randomUUID();
+    const brandAccountId = randomUUID();
+    const itemId = randomUUID();
+    const logoId = randomUUID();
+    const visual: SeededPortfolioRow = {
+      accountId: creatorAccountId,
+      email: "historical.creator@cadaero.ovh",
+      itemId,
+      objectKey: `${creatorAccountId}/${itemId}.webp`,
+      displayOrder: 1,
+      byteSize: 1,
+      width: 1,
+      height: 1,
+      checksum: "stale",
+      primaryTopic: "travel",
+    };
+    const logo: SeededBrandLogoRow = {
+      accountId: brandAccountId,
+      email: "historical.brand@cadaero.ovh",
+      logoId,
+      objectKey: `${brandAccountId}/${logoId}.webp`,
+      byteSize: 1,
+      width: 1,
+      height: 1,
+    };
+    const updates = {
+      portfolio: vi.fn(async () => undefined),
+      logo: vi.fn(async () => undefined),
+    };
+    const database: ReuploadDatabase = {
+      async listApprovedPortfolioItems() {
+        return [visual];
+      },
+      async listActiveBrandLogos() {
+        return [logo];
+      },
+      updatePortfolioItemMetadata: updates.portfolio,
+      updateBrandLogoMetadata: updates.logo,
+    };
+    return {
+      double,
+      store,
+      db: { visual, logo },
+      updates,
+      run: () =>
+        reuploadSeedImages({
+          pool,
+          store,
+          db: database,
+          creatorsCount: 1,
+          brandsCount: 1,
+        }),
+    };
+  }
+
   it("stagingR2() accepts a valid staging R2 configuration", () => {
     stubValidStagingR2();
     expect(stagingR2()).toEqual({
@@ -480,6 +560,70 @@ describe("R2B-T5: stagingR2() and --reupload-images (RG20, CA22)", () => {
     expect(double.objects.size).toBe(0);
   });
 
+  it("--reupload-images writes nothing in the database on a 412 whose stored object is not the rendered one, or cannot be read", async () => {
+    const { double, store, db, updates, run } = await rerenderedScenario();
+    for (const key of [db.visual.objectKey, db.logo.objectKey]) {
+      const bucket = key === db.logo.objectKey ? "brand-logo" : "portfolio";
+      const other = await store.write(
+        bucket,
+        key,
+        new Uint8Array([1, 2, 3]),
+        "image/webp",
+      );
+      expect(other.ok).toBe(true);
+    }
+    const nothingWritten = {
+      written: 0,
+      skipped: 2,
+      failed: 0,
+      metadataUpdated: 0,
+    };
+    expect(await run()).toEqual(nothingWritten);
+
+    const stderr = vi.spyOn(process.stderr, "write").mockReturnValue(true);
+    const refusal = {
+      status: 412,
+      body: "<Error><Code>PreconditionFailed</Code></Error>",
+    };
+    const outage = {
+      status: 503,
+      body: "<Error><Code>ServiceUnavailable</Code></Error>",
+    };
+    // PUT then GET, for the visual then for the logo
+    double.queue(refusal, outage, refusal, outage);
+    expect(await run()).toEqual(nothingWritten);
+    expect(stderr.mock.calls.map(([line]) => String(line))).toEqual([
+      "reupload not verified (portfolio): 503 ServiceUnavailable\n",
+      "reupload not verified (brand-logo): 503 ServiceUnavailable\n",
+    ]);
+    stderr.mockRestore();
+
+    expect(updates.portfolio).not.toHaveBeenCalled();
+    expect(updates.logo).not.toHaveBeenCalled();
+  });
+
+  it("--reupload-images writes the metadata on a 412 whose stored object is the rendered one", async () => {
+    const { updates, run } = await rerenderedScenario();
+    // a first run whose database writes are lost: the objects are in R2, the rows stay stale
+    expect(await run()).toEqual({
+      written: 2,
+      skipped: 0,
+      failed: 0,
+      metadataUpdated: 2,
+    });
+    updates.portfolio.mockClear();
+    updates.logo.mockClear();
+
+    expect(await run()).toEqual({
+      written: 0,
+      skipped: 2,
+      failed: 0,
+      metadataUpdated: 2,
+    });
+    expect(updates.portfolio).toHaveBeenCalledTimes(1);
+    expect(updates.logo).toHaveBeenCalledTimes(1);
+  });
+
   it("seed-staging-fake-profiles.ts uses stagingR2() and createObjectStore without x-upsert or storage/v1", () => {
     const source = readFileSync(
       path.join(
@@ -621,57 +765,45 @@ describe("R2B-T5: stagingR2() and --reupload-images (RG20, CA22)", () => {
   });
 
   it("createPostgresReuploadDatabase restores approved state after T9.10 rereview trigger and rejects outbox growth", async () => {
-    const decidedAt = new Date("2026-11-01T12:00:00.000Z");
-    const adminId = randomUUID();
-    const itemId = randomUUID();
-
+    // The restore itself runs against the real triggers (db-tests/seed-reupload-images.test.ts,
+    // R2B-T7); here, the outbox alone, which no real write of the script can grow.
     const runWithOutboxCounts = async (outboxCounts: [number, number]) => {
-      const queries: { sql: string; values: unknown[] }[] = [];
       let outboxCalls = 0;
-      const fakeTx = (strings: TemplateStringsArray, ...values: unknown[]) => {
+      const fakeTx = (strings: TemplateStringsArray) => {
         const sql = strings.join("?").replace(/\s+/g, " ").trim();
-        queries.push({ sql, values });
         if (sql.includes("from leads.outbox_events")) {
           const n = outboxCounts[outboxCalls] ?? outboxCounts[1];
           outboxCalls += 1;
           return Promise.resolve([{ n }]);
         }
-        if (sql.includes("select state::text, decided_by_account_id::text")) {
+        if (sql.startsWith("select")) {
           return Promise.resolve([
             {
               state: "approved",
-              decided_by_account_id: adminId,
-              decided_at: decidedAt,
+              decided_by_account_id: randomUUID(),
+              decided_at: new Date("2026-11-01T12:00:00.000Z"),
             },
           ]);
         }
-        return Promise.resolve([]);
+        return Promise.resolve([{ state: "pending" }]);
       };
       const fakeSql = {
         begin: async (fn: (tx: typeof fakeTx) => Promise<unknown>) =>
           fn(fakeTx),
       } as unknown as Parameters<typeof createPostgresReuploadDatabase>[0];
 
-      const db = createPostgresReuploadDatabase(fakeSql);
-      await db.updatePortfolioItemMetadata(itemId, {
-        byteSize: 2048,
-        width: 800,
-        height: 600,
-        checksum: "a".repeat(64),
-      });
-      return queries;
+      await createPostgresReuploadDatabase(fakeSql).updatePortfolioItemMetadata(
+        randomUUID(),
+        {
+          byteSize: 2048,
+          width: 800,
+          height: 600,
+          checksum: "a".repeat(64),
+        },
+      );
     };
 
-    const queries = await runWithOutboxCounts([117, 117]);
-    expect(queries.map((q) => q.sql)).toEqual([
-      "select count(*)::int as n from leads.outbox_events",
-      "select state::text, decided_by_account_id::text, decided_at from profiles.portfolio_items where id = ?",
-      "update profiles.portfolio_items set byte_size = ?, width = ?, height = ?, checksum = ? where id = ?",
-      "update profiles.portfolio_items set state = 'approved', decided_by_account_id = ?, decided_at = ? where id = ? and state = 'pending'",
-      "select count(*)::int as n from leads.outbox_events",
-    ]);
-    expect(queries[3]?.values).toEqual([adminId, decidedAt, itemId]);
-
+    await expect(runWithOutboxCounts([117, 117])).resolves.toBeUndefined();
     await expect(runWithOutboxCounts([117, 118])).rejects.toThrow(
       "the outbox grew: nothing may be queued during --reupload-images (rolled back)",
     );

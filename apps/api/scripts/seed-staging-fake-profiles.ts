@@ -11,9 +11,11 @@
 // did). The GoTrue users are created confirmed through the administration API (no message).
 //
 // With `--reupload-images`, reloads active logos and approved portfolio visuals of existing
-// `seed-fake-profiles` accounts from the database, deterministically re-renders each WebP from
-// the same seeds and photo pool, updates dimensions/size/checksum if they differ, and writes to R2
-// with `If-None-Match: "*"` (412 counted as `skipped`), without calling GoTrue or deleting accounts.
+// `seed-fake-profiles` accounts in @cadaero.ovh (any sign-up can pose the marker alone) from the
+// database, deterministically re-renders each WebP from the same seeds and photo pool, and writes
+// it to R2 with `If-None-Match: "*"` (412 counted as `skipped`), without calling GoTrue or deleting
+// accounts. Differing dimensions/size/checksum are updated only when R2 holds the rendered object:
+// just written, or read back identical after a 412.
 //
 // Refused: production; a database without the staging marker; a Supabase URL that is not an https
 // *.supabase.co origin; a non-staging R2 endpoint (.eu. or wrong prefix); an address already used by
@@ -58,6 +60,11 @@ import {
 } from "./script-guards.ts";
 
 const MARKER = "seed-fake-profiles";
+// The marker is posed by any sign-up (?utm_source=): a seeded account also holds an address of
+// the seed domain, which only its owner can sign up with (a code by e-mail).
+const SEED_EMAIL_PATTERN = "%@cadaero.ovh";
+const NO_SEEDED_ROW =
+  "no seeded row to update during --reupload-images (rolled back)";
 const CREATOR_SEED = 20261114;
 const BRAND_SEED = 20261115;
 const DAY = 86_400_000;
@@ -753,6 +760,7 @@ export function createPostgresReuploadDatabase(
           left join profiles.creator_public_profiles cp on cp.account_id = a.id
           join profiles.portfolio_items p on p.account_id = a.id
          where a.signup_utm_source = ${MARKER}
+           and a.email like ${SEED_EMAIL_PATTERN}
            and p.state = 'approved'
          order by a.created_at asc, a.email asc, p.display_order asc nulls last, p.id asc`;
       return rows.map((row) => ({
@@ -792,6 +800,7 @@ export function createPostgresReuploadDatabase(
           join identity.account_roles r on r.account_id = a.id and r.role = 'advertiser'
           join profiles.brand_logo_objects l on l.account_id = a.id
          where a.signup_utm_source = ${MARKER}
+           and a.email like ${SEED_EMAIL_PATTERN}
            and l.state = 'active'
          order by a.created_at asc, a.email asc, l.id asc`;
       return rows.map((row) => ({
@@ -815,26 +824,46 @@ export function createPostgresReuploadDatabase(
             decided_at: Date | null;
           }[]
         >`
-          select state::text, decided_by_account_id::text, decided_at
-            from profiles.portfolio_items
-           where id = ${itemId}`;
-        await tx`
-          update profiles.portfolio_items
+          select p.state::text, p.decided_by_account_id::text, p.decided_at
+            from profiles.portfolio_items p
+            join identity.accounts a on a.id = p.account_id
+           where p.id = ${itemId}
+             and a.signup_utm_source = ${MARKER}
+             and a.email like ${SEED_EMAIL_PATTERN}
+             for update of p`;
+        const [updated] = await tx<{ state: string }[]>`
+          update profiles.portfolio_items p
              set byte_size = ${image.byteSize},
                  width = ${image.width},
                  height = ${image.height},
                  checksum = ${image.checksum}
-           where id = ${itemId}`;
-        if (previous?.state === "approved") {
+            from identity.accounts a
+           where p.id = ${itemId}
+             and a.id = p.account_id
+             and a.signup_utm_source = ${MARKER}
+             and a.email like ${SEED_EMAIL_PATTERN}
+          returning p.state::text`;
+        if (updated === undefined) {
+          throw new Error(NO_SEEDED_ROW);
+        }
+        if (previous?.state === "approved" && updated.state === "pending") {
           // Changing checksum triggers T9.10 (portfolio_items_rereview_changed -> pending);
           // restore the approved decision in the same transaction without touching checksum.
-          await tx`
-            update profiles.portfolio_items
+          const restored = await tx`
+            update profiles.portfolio_items p
                set state = 'approved',
                    decided_by_account_id = ${previous.decided_by_account_id},
                    decided_at = ${previous.decided_at}
-             where id = ${itemId}
-               and state = 'pending'`;
+              from identity.accounts a
+             where p.id = ${itemId}
+               and p.state = 'pending'
+               and a.id = p.account_id
+               and a.signup_utm_source = ${MARKER}
+               and a.email like ${SEED_EMAIL_PATTERN}
+            returning p.id`;
+          if (restored.length === 0) {
+            throw new Error(NO_SEEDED_ROW);
+          }
         }
         if ((await outboxCount(tx)) !== outboxBefore) {
           throw new Error(
@@ -847,12 +876,20 @@ export function createPostgresReuploadDatabase(
     async updateBrandLogoMetadata(logoId, image) {
       await sql.begin(async (tx) => {
         const outboxBefore = await outboxCount(tx);
-        await tx`
-          update profiles.brand_logo_objects
+        const updated = await tx`
+          update profiles.brand_logo_objects l
              set byte_size = ${image.byteSize},
                  width = ${image.width},
                  height = ${image.height}
-           where id = ${logoId}`;
+            from identity.accounts a
+           where l.id = ${logoId}
+             and a.id = l.account_id
+             and a.signup_utm_source = ${MARKER}
+             and a.email like ${SEED_EMAIL_PATTERN}
+          returning l.id`;
+        if (updated.length === 0) {
+          throw new Error(NO_SEEDED_ROW);
+        }
         if ((await outboxCount(tx)) !== outboxBefore) {
           throw new Error(
             "the outbox grew: nothing may be queued during --reupload-images (rolled back)",
@@ -883,6 +920,27 @@ function groupByAccount<T extends { accountId: string; email: string }>(
     group.rows.push(row);
   }
   return [...byAccount.values()];
+}
+
+/**
+ * After a 412: true only when the object already at that key is the rendered one, so that a row
+ * never describes an object R2 does not hold. An object that cannot be read is reported.
+ */
+async function holdsRenderedObject(
+  store: ObjectStore,
+  bucket: StorageBucket,
+  key: string,
+  image: RenderedImage,
+): Promise<boolean> {
+  const outcome = await store.read(bucket, key);
+  if (!outcome.ok) {
+    const code = outcome.errorCode === null ? "" : ` ${outcome.errorCode}`;
+    process.stderr.write(
+      `reupload not verified (${bucket}): ${outcome.status ?? outcome.reason}${code}\n`,
+    );
+    return false;
+  }
+  return outcome.value !== null && image.buffer.equals(outcome.value);
 }
 
 export async function reuploadSeedImages(
@@ -967,7 +1025,15 @@ export async function reuploadSeedImages(
           }
           tally.written += 1;
         } else if (outcome.reason === "rejected" && outcome.status === 412) {
-          if (differs) {
+          if (
+            differs &&
+            (await holdsRenderedObject(
+              options.store,
+              "portfolio",
+              row.objectKey,
+              image,
+            ))
+          ) {
             await options.db.updatePortfolioItemMetadata(row.itemId, image);
             tally.metadataUpdated += 1;
           }
@@ -1030,7 +1096,15 @@ export async function reuploadSeedImages(
         }
         tally.written += 1;
       } else if (outcome.reason === "rejected" && outcome.status === 412) {
-        if (differs) {
+        if (
+          differs &&
+          (await holdsRenderedObject(
+            options.store,
+            "brand-logo",
+            row.objectKey,
+            logo,
+          ))
+        ) {
           await options.db.updateBrandLogoMetadata(row.logoId, logo);
           tally.metadataUpdated += 1;
         }
@@ -1097,7 +1171,7 @@ async function main(): Promise<void> {
         brandsCount: Number(values.brands),
       });
       process.stdout.write(
-        `${dryRun ? "DRY RUN (nothing written): " : ""}reupload images: written ${result.written}, skipped ${result.skipped}, failed ${result.failed}\n`,
+        `${dryRun ? "DRY RUN (nothing written): " : ""}reupload images: written ${result.written}, skipped ${result.skipped}, failed ${result.failed}, metadata updated ${result.metadataUpdated}\n`,
       );
       if (result.failed > 0) {
         process.exitCode = 1;
