@@ -22,7 +22,7 @@ Identifiant dans le titre du `describe` ou du cas ; planchers relevés dans `app
   - Un passage réel antérieur au correctif (16:52–16:58 UTC d'après `updated_at`, sortie non conservée) avait écrit 547 objets (`EC-R2B-3`).
   - Avec `934c09a5` : dry-run 589 `written`, 0 `failed` ; passage de 18:45 UTC : 42 `written`, 547 `skipped`, 0 `failed` ; passage de 19:02–19:18 UTC : **0 `written`, 589 `skipped`**, 0 `failed`.
   - Après les deux passages : les 50 logos et 539 visuels `approved` sont dans R2, conformes à la base (taille ; checksum pour les visuels) ; `outbox_events` : 117 avant et après.
-- [ ] Sur `staging`, lecture/écriture/suppression vérifiées sur les 3 compartiments (`brand-logo`, `portfolio`, `verification-evidence` en file 4 avec `verification.evidence_viewed`) + exécution `storage_purge` (`remove_failed = 0`, `CA1`–`CA7`)
+- [x] Sur `staging`, lecture/écriture/suppression vérifiées sur les 3 compartiments (`brand-logo`, `portfolio`, `verification-evidence` en file 4 avec `verification.evidence_viewed`) + exécution `storage_purge` (`remove_failed = 0`, `CA1`–`CA7`)
   - Constaté, poste opérateur (jeton `api` de `.env.local`, clés aléatoires retirées ensuite), sur chacun des 3 compartiments : écriture, second `PUT` en `412`, lecture à l'octet près, suppression, absence, seconde suppression sans erreur.
   - Constaté, `worker` déployé (son jeton) : ligne `brand_logo_objects` synthétique en `purging` sur une marque du seed, posée à 19:20 UTC ; passage `storage_purge` de 20:00:33 UTC : `claimed` 1, `removed` 1, `remove_failed` 0 ; ligne supprimée, objet absent de R2. 7 passages antérieurs depuis la bascule : `succeeded`, `claimed` 0.
   - Journaux Railway sur 8 h (`api` 1 136 lignes, `worker` 1 143) : aucun hôte R2, aucune signature SigV4, aucune clé d'objet, aucune valeur `R2_*`.
@@ -35,6 +35,7 @@ Identifiant dans le titre du `describe` ou du cas ; planchers relevés dans `app
     - visuel : dépôt (`portfolio.deposited`, objet dans R2), lu dans l'espace créateur (`200`, 3 fois) ;
     - file 4 : une demande « Compte vérifié » par code, accordée ; **aucune pièce déposée** (0 ligne `evidence_files`, 0 `verification.evidence_viewed`) ;
     - non observés : pièce d'audience en file 4, visuel dans la recherche marque, visuel ouvert en file 2 ou 3, logo sur une campagne ouverte côté créateur ; purge de la ligne `purging` au passage horaire suivant.
+  - **Réserve acceptée par le fondateur** (2026-11-28, mot pour mot : « je n'y accede pas mais on va valider la recette r2B car en parallele les ecrans son en pleine refonte ») : le parcours d'audience n'a pas été atteint depuis l'espace créateur de `staging` ; le dépôt et la lecture en file 4 par les écrans restent non constatés. Le compartiment `verification-evidence` est couvert par l'aller-retour réel du poste opérateur, par `R2B-T3` et par les e2e sur doublure. À reprendre à la recette des écrans refondus (RUC et suivants).
 - [x] Objets historiques de Supabase Storage sur `staging` vérifiés intacts (`CA23` : retour arrière vers `R2A` garanti sans perte)
   - `storage.objects` : 604 avant et après (`brand-logo` 53, `portfolio` 550, `verification-evidence` 1).
 - [x] Validation `F1` du fondateur consignée dans `r2b/run.md`
