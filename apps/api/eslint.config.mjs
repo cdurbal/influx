@@ -26,18 +26,13 @@ const DOMAINS = [
 const SUPABASE = {
   regex: "^@supabase/",
   message:
-    "@supabase/auth-js is imported only by src/platform/supabase.ts (02 §13.2), @supabase/storage-js only by src/platform/storage.ts (D80).",
+    "@supabase/auth-js is imported only by src/platform/supabase.ts (02 §13.2); src/platform/storage.ts imports no @supabase/* package (D90).",
 };
-// The two adapters of Supabase: each its own package of it, and nothing else of @supabase/*.
+// The one adapter of Supabase Auth: its own package of it, and nothing else of @supabase/*.
 const SUPABASE_BUT_AUTH = {
   regex: "^@supabase/(?!auth-js$)",
   message:
-    "src/platform/supabase.ts imports @supabase/auth-js only; Storage is src/platform/storage.ts (D80).",
-};
-const SUPABASE_BUT_STORAGE = {
-  regex: "^@supabase/(?!storage-js$)",
-  message:
-    "src/platform/storage.ts imports @supabase/storage-js only; GoTrue is src/platform/supabase.ts (D80).",
+    "src/platform/supabase.ts imports @supabase/auth-js only; Storage is the R2 adapter src/platform/storage.ts (D90).",
 };
 // The native re-encoder is loaded by one file, which a missing binary stops at start (D80).
 const SHARP = {
@@ -258,7 +253,7 @@ export default defineConfig([
   },
   {
     files: ["src/platform/storage.ts"],
-    rules: restrictImports(SUPABASE_BUT_STORAGE, DRIZZLE, POSTGRES, SHARP),
+    rules: restrictImports(SUPABASE, DRIZZLE, POSTGRES, SHARP),
   },
   {
     files: ["src/platform/images.ts"],

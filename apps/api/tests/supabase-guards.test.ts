@@ -1,8 +1,8 @@
 // Static guards of the Supabase Auth adapter (21 §4, J3-B and J3-C rule 1): the two packages of
 // the J3 at their exact versions, forbidden packages absent from the repository, one importer
-// of @supabase/*, and no test helper (TOTP generator included) reachable from src/. From L2B
-// commit 09 (D80, jalons/l2b/stockage.md §1, §2): @supabase/storage-js and sharp, exact versions,
-// one importer each.
+// of @supabase/*, and no test helper (TOTP generator included) reachable from src/. Storage is
+// Cloudflare R2 (D90): @supabase/storage-js is forbidden since R2C, and sharp (exact version) has
+// one importer.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -54,6 +54,7 @@ describe("J3-B: dependencies of the J3", () => {
     );
     expect(forbiddenPackagesIn(witness, "witness")).toEqual([
       "witness: @supabase/supabase-js in dependencies",
+      "witness: @supabase/storage-js in dependencies",
       "witness: @supabase/postgrest-js in devDependencies",
     ]);
     expect(
@@ -67,34 +68,65 @@ describe("J3-B: dependencies of the J3", () => {
     ]);
   });
 
-  it("finds neither @supabase/supabase-js nor @supabase/postgrest-js in the repository", () => {
+  it("rejects @supabase/storage-js in every dependency section of a manifest (R2C, D90)", () => {
+    for (const section of [
+      "dependencies",
+      "devDependencies",
+      "peerDependencies",
+      "optionalDependencies",
+    ]) {
+      const manifest = JSON.stringify({
+        [section]: { "@supabase/storage-js": "2.117.2" },
+      });
+      expect(forbiddenPackagesIn(manifest, "m")).toEqual([
+        `m: @supabase/storage-js in ${section}`,
+      ]);
+    }
+  });
+
+  it("rejects a @supabase/storage-js line of the lockfile (R2C, D90)", () => {
+    expect(
+      forbiddenPackagesInLockfile(
+        "  '@supabase/storage-js@2.117.2':\n    resolution: {}\n",
+        "lock",
+      ),
+    ).toEqual(["lock: @supabase/storage-js"]);
+  });
+
+  it("finds none of the forbidden Supabase packages in the repository", () => {
     expect(findForbiddenPackages(ROOT)).toEqual([]);
   });
 });
 
-describe("D80: Storage and the re-encoder, exact versions (stockage.md §1, §2)", () => {
-  it("declares @supabase/storage-js 2.117.2 and sharp 0.35.5, exact versions", () => {
+describe("R2C (D90): no Supabase Storage client, the re-encoder at its exact version", () => {
+  it("declares no package of @supabase/* but @supabase/auth-js in apps/api", () => {
     const manifest = JSON.parse(
       readFileSync(path.join(API_ROOT, "package.json"), "utf8"),
     ) as { dependencies: Record<string, string> };
-    expect(manifest.dependencies["@supabase/storage-js"]).toBe("2.117.2");
+    expect(
+      Object.keys(manifest.dependencies).filter((name) =>
+        name.startsWith("@supabase/"),
+      ),
+    ).toEqual(["@supabase/auth-js"]);
+  });
+
+  it("declares sharp 0.35.5, exact version", () => {
+    const manifest = JSON.parse(
+      readFileSync(path.join(API_ROOT, "package.json"), "utf8"),
+    ) as { dependencies: Record<string, string> };
     expect(manifest.dependencies["sharp"]).toBe("0.35.5");
   });
 });
 
-describe("J3-C rule 1: one module talks to Supabase Auth, one to Storage, one to sharp", () => {
+describe("J3-C rule 1: one module talks to Supabase Auth, one to sharp", () => {
   it("has src/platform/supabase.ts as the only importer of @supabase/auth-js", () => {
     expect(importersOf(/^@supabase\/auth-js$/)).toEqual([
       "src/platform/supabase.ts",
     ]);
   });
 
-  it("has no importer of @supabase/storage-js (EC-R2B-1: package kept until R2C)", () => {
-    expect(importersOf(/^@supabase\/storage-js$/)).toEqual([]);
-  });
-
-  it("imports no other package of @supabase/*", () => {
-    expect(importersOf(/^@supabase\/(?!auth-js$|storage-js$)/)).toEqual([]);
+  it("imports no other package of @supabase/*, Storage included (storage.ts is the R2 adapter)", () => {
+    expect(importersOf(/^@supabase\/(?!auth-js$)/)).toEqual([]);
   });
 
   it("has src/platform/images.ts as the only importer of sharp", () => {

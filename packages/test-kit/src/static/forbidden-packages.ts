@@ -1,7 +1,8 @@
 // Packages that never enter the repository (docs/mvp/21 §4, J3-B): `@supabase/supabase-js`
 // installs `postgrest-js`, and `postgrest-js` in apps/api is a standing temptation to write
 // `supabase.from(…)`, that is to reach a table without the Postgres roles of D5. Only
-// `@supabase/auth-js` (and `@supabase/storage-js` at Lot 2) are allowed.
+// `@supabase/auth-js` is allowed. `@supabase/storage-js` (Lot 2) was removed at R2C (D90): Storage
+// is Cloudflare R2, signed natively, and no Supabase Storage client may return.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { listSourceFiles } from "./source-files.ts";
@@ -9,6 +10,7 @@ import { listSourceFiles } from "./source-files.ts";
 export const FORBIDDEN_PACKAGES: readonly string[] = [
   "@supabase/supabase-js",
   "@supabase/postgrest-js",
+  "@supabase/storage-js",
 ];
 
 /** A dependency section of a package.json. */

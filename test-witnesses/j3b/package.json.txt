@@ -2,6 +2,7 @@
   "name": "@influx/witness",
   "dependencies": {
     "@supabase/auth-js": "2.117.2",
+    "@supabase/storage-js": "2.117.2",
     "@supabase/supabase-js": "2.117.2"
   },
   "devDependencies": {

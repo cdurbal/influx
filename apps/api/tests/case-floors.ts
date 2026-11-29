@@ -71,7 +71,7 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/staging-dataset-guards.test.ts": 22,
   "tests/storage-r2.test.ts": 16,
   "tests/supabase-adapter.test.ts": 38,
-  "tests/supabase-guards.test.ts": 9,
+  "tests/supabase-guards.test.ts": 11,
   "tests/t11-runtime-files.test.ts": 1,
   "tests/t13-error-responses.test.ts": 17,
   "tests/t6-static.test.ts": 18,
