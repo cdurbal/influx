@@ -416,6 +416,9 @@ constat A5 qui enverrait des codes, pas d'inscription fictive.
 9. Première inscription réelle du fondateur (hors constat, décision de sa part) : code reçu, contact
    dans la liste Brevo du rôle, contact Apollo créé ou écarté pour un motif de qualification (jamais
    `skipped_no_credentials`, `skipped_non_production` ni `dry_run`).
+10. Storage de Supabase inutilisé (`L2BS-4`, `D90`) : au tableau de bord du projet de production,
+    réglages S3 de Storage, constater le **protocole S3 désactivé** et **aucune clé d'accès S3**
+    (sinon désactiver et supprimer). Le dépôt porte `[storage.s3_protocol] enabled = false`.
 
 ## 8. Retour à la version précédente (`02` §20.7 point 5, miroir de `staging.md` §10)
 
@@ -434,7 +437,9 @@ constat A5 qui enverrait des codes, pas d'inscription fictive.
    R2 (`D90`, `23` §8.3)** : avant le vidage final de `R2C`, redéployer **ensemble** `api` et `worker`
    sur le dernier commit sain de `R2A` restaure Supabase Storage sans perte, et ne retirer les 4
    variables `R2_*` qu'**après** le retour au commit antérieur à `R2A-04` (`schema.ts` exigeant `R2_*`)
-   ; après `R2C`, revenir en arrière exige le `git revert` de `R2C` et `R2B` (aucune migration SQL).
+   ; après `R2C`, revenir en arrière exige le `git revert` de `R2C` et `R2B` (aucune migration SQL) ;
+   Supabase Storage ne rendrait aucun objet, et le re-seed de `staging.md` §10 n'existe pas en
+   production (aucune donnée de test).
 5. Donnée perdue ou corrompue : restauration à un instant donné (section 1 point 7 : purges à
    rejouer, chaîne à vérifier, avant remise en service). Vers un projet jetable d'abord. Pour R2
    (`R2-04`, `D57`, `23` §8.4) : aucune réplication secondaire ni versioning n'existant au MVP, les

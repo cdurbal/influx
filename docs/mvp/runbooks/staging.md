@@ -49,8 +49,9 @@ Le projet existe (`influx`, région UE, lié au dépôt). Réglages à retrouver
 1. Deux clés secrètes `sb_secret_…` nommées `influx_api` et `influx_worker` (EC-46) ; clés héritées
    `anon` et `service_role` désactivées.
 2. Fournisseur Email actif, inscription publique fermée, clés JWT asymétriques ES256.
-3. Réglages Auth du dépôt (code à 6 chiffres, 600 s, TOTP…) à chaque changement de
-   `supabase/config.toml` (section `[auth]`) :
+3. Réglages Auth et Storage du dépôt (code à 6 chiffres, 600 s, TOTP… ; protocole S3 de Storage
+   désactivé, `L2BS-4`) à chaque changement de `supabase/config.toml` (sections `[auth]` et
+   `[storage*]`) ; la CLI affiche un diff par service, ne confirmer que les écritures attendues :
 
    ```sh
    pnpm exec supabase link --project-ref <ref-staging>
@@ -302,7 +303,9 @@ complets, Apollo compris.
    revert` suffit) ; pendant `R2B` avant le vidage de `R2C`, redéployer **ensemble** `api` et
    `worker` sur le dernier commit sain de `R2A` restaure l'accès Supabase Storage sans perte, et ne
    retirer les variables `R2_*` qu'**après** le retour au commit antérieur à `R2A-04` (`schema.ts`
-   exigeant `R2_*`).
+   exigeant `R2_*`). **Après `R2C`** (objets de Supabase Storage vidés le 2026-11-29), revenir à
+   Supabase Storage exige le `git revert` de `R2C` et `R2B`, puis un re-seed des images vers Supabase
+   (`23` §8.3 ; `--reupload-images` vient de `R2B` : script à reprendre après le revert).
 4. Noter l'heure, la version revenue (`RAILWAY_GIT_COMMIT_SHA`) et la cause dans le bilan de rodage ;
    corriger sur `main`.
 

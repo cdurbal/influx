@@ -173,7 +173,7 @@ Chaque lot commence par la même séquence : décisions obtenues, spécification
 | L2AS-4 | `vitest` 4.1.12 et `zod` porté par `eslint-plugin-react-hooks` (avis suivis) | Plus tard | idem |
 | L2BT-4 | Échec de l'autosave de M2 : cas e2e (entrée conservée, nouvelle tentative) | Avant production | idem |
 | L2BT-5 | Largeurs de M2 croisées, FR et EN (375, 768, 1440) | Avant production | idem |
-| L2BS-4 | Connexion S3 du Storage | Avant production *(planifié en `R2C-02`, D90)* | idem |
+| L2BS-4 | Connexion S3 du Storage | **Soldé le 2026-11-29** (`R2C-02` protocole S3 coupé, `R2C-04` objets vidés) ; clés S3 à constater au tableau de bord (`EC-R2C-3`) | idem |
 | L2BT-6, L2BT-8 | Horloge des tests de quota ; D76 à étendre | Plus tard | idem |
 | L2BS-5, L2BS-6, L2BS-9 | `sharp` sans borne de temps ; 2 Mio sur tout le passe-plat ; `fastify` ≥ 5.12.6 | Plus tard | idem |
 | L2C-HARNAIS | Deux exécutions superposées de la suite base échouent parfois en 401 : `db-tests/stale-fixtures.ts` désactive tous les agents actifs ; `setLocalRolePasswords` : « tuple concurrently updated » en lancement simultané. Décision : plus tard, une seule suite base à la fois (recommandation `testeur`) | Plus tard | `archives/jalons/l2c/run.md` ligne fix-1 |
