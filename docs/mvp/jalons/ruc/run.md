@@ -22,6 +22,6 @@
 | F1 | F1.md | fondateur | — | — | fondateur | fait | Fondateur 29-11, mot pour mot : « /jalon-run ruc F1 oui, écarts accordés, effets acceptés » (validation sur `staging`) |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | RUCT 0/4/3/4, RUCS 0/1/2/3 (bloquant/jalon/avant prod/plus tard) ; fix-5 à fix-7 ; RUCT-4 (budget) et RUCS-1 (I-4 : 87a52036) à C |
 | fix-5 | fix-5.md | fix | sonnet | high | testeur | fait | Zone lue aux trois lieux (`support/work-zone.ts`), aucun écran rouge ; cas neuf +0,4 s ; fondateur 29-11 : « valider fix-5 fix-6 fix-7 » |
-| fix-6 | fix-6.md | fix | sonnet | high | dev-react-node | fait | Un seul `<nav>` (TN9 voit la fin de ligne) ; C32 `Pager` : sans voisine, aucun pied ; fondateur 29-11 : « valider fix-5 fix-6 fix-7 ; pagination P » |
-| fix-7 | fix-7.md | fix | sonnet | high | testeur | à faire | RUCT-3 : `bo-ui.test.ts`, 18 cas au moins, plancher ; fondateur 29-11 : « écrire les tests » (aucune dérogation) |
+| fix-6 | fix-6.md | fix | sonnet | high | dev-react-node | fait | Un `<nav>` ; sans voisine, aucun pied ; fondateur 29-11 : « pagination P », puis « effets de fix-6 acceptés » (position au centre, boutons aux bords) |
+| fix-7 | fix-7.md | fix | sonnet | high | testeur | fait | `bo-ui.test.ts` : 33 cas, plancher 33 ; valeurs BO par jetons, écart au membre prouvé ; `src/` intact ; fondateur 29-11 : « écrire les tests » |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | critère coché ; check + e2e verts ; `lot3bis-plan.md` non archivé ; fondateur 29-11 : « dépassement du budget e2e accordé » |
