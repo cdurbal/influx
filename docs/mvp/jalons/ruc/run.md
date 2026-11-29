@@ -12,8 +12,13 @@
 | 05 | 05.md | commit | opus | high | dev-react-node | fait | C59 : 3 adaptateurs, colonne avant dossier, aucun lien ; décision au dossier ; crochets, journal, serveur : diff vide ; C60 sans appelant ; collant top-9 |
 | 06 | 06.md | commit | opus | high | dev-react-node | fait | Zone E13 sans fond ; violet dans `identified-view-classes` seul (G-9) ; C53, C61 sans appelant ; 1 ouverture = 1 `account_read` ; C35, C36, C40, C66 livrés |
 | 07 | 07.md | commit | sonnet | high | dev-react-node | fait | 38/38 jumeaux ; aucune identité hors C62 ; bloquée → RUK ; 2e `<nav>` ancien → R ; fondateur 29-11 : « effets et renvois de 07 acceptés » |
-| 08 | 08.md | commit | sonnet | high | dev-react-node | fait | C67 : page gardée liée au chemin, écran en modale, touches arrêtées (‹l› rendait la prise) ; matchMedia dans small-window.ts seul ; e2e replié dans TD6.2 |
-| U | ux.md | ux | sonnet | high | expert-ux | à faire | `ux-constats.md` : bloquant/jalon/avant prod/plus tard ; coquille, décision, vue identifiée, C67 ; U-P2 soldé |
+| 08 | 08.md | commit | sonnet | high | dev-react-node | fait | C67 : modale, touches arrêtées, page liée au chemin ; réduction pendant l'ouverture non testée → R ; fondateur 29-11 : « effets de 08 acceptés » |
+| U | ux.md | ux | sonnet | high | expert-ux | fait | 0 bloquant, 6 jalon (U-J1 à J6), 4 avant prod, 6 plus tard ; sans navigateur, axe non prouvé ; correctifs à arbitrer AVANT F1 |
+| A2 | A2.md | arbitrage | opus | xhigh | architecte | à faire | « /jalon-run ruc corriger U-J1 à U-J6 » ; U-J1, borne U-J2 : zone de travail sous la bande, CSS seul ; D, `17b` §1.7 ; hors liste de fix-1 = arrêt |
+| fix-1 | fix-1.md | fix | opus | high | dev-react-node | à faire | U-J1, U-J2 : colonne C59 sous la bande, bornée, défilement propre ; rappel `auto 1fr` ; reproduire d'abord ; effet hors liste = arrêt avant commit |
+| fix-2 | fix-2.md | fix | sonnet | high | dev-react-node | à faire | U-J3 : un anneau de ligne porté par les cellules ; anneau du lien retiré seulement si vérifié Firefox et WebKit (à installer), sinon arrêt |
+| fix-3 | fix-3.md | fix | sonnet | medium | dev-react-node | à faire | U-J4 : phrase FR de la page gardée (« prise en charge éventuelle ») ; `17b` §1.7 et `modele-ux` §7.2 dans le même commit ; aucun EN |
+| fix-4 | fix-4.md | fix | sonnet | medium | dev-react-node | à faire | U-J5, U-J6 : gap C59 32/48, C67 24/24/32 ; retards des files par `bo-sla-overdue-text` (même valeur, aucun effet visible) |
 | F1 | F1.md | fondateur | — | — | fondateur | à faire | Validation de la coquille et du cadre de décision sur `staging` (`R05` §8) |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | G8/catalogue, diff serveur vide, journal inchangé, vue identifiée (D45/D46), budget e2e, I-4 |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | critère coché ; check + e2e verts ; `21` §8 + `lot3bis-plan.md` ; `lot3bis-plan.md` NON archivé (RUJ, RUK, RUL suivent) |

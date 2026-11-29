@@ -64,3 +64,39 @@ job ≤ 8 min) : à relever au même run que la clôture.
 
 ## Revue
 (rempli par `/jalon-run` : `RUCT-n`, `RUCS-n`, `RUCU-n`, une ligne chacun)
+
+**Passe U (`expert-ux`, 2026-11-29).** `ruc/ux-constats.md` fait foi, ses identifiants sont gardés. Aucun
+navigateur ouvert : ce qui est marqué [capture] ou [estimé] se reproduit avant d'être corrigé. Fondateur,
+2026-11-29, mot pour mot : « /jalon-run ruc corriger U-J1 à U-J6 ». Bloquant 0 · jalon 6 · avant
+production 4 · plus tard 6.
+
+| Id | Écran · fichier:ligne (`B` = `apps/backoffice/src/`, `BC` = `B/components/`) | Défaut | Correctif | Ligne |
+|---|---|---|---|---|
+| U-J1 | C59 dès 1 024 px · `BC/ui/decision-layout-classes.ts:51`, `BC/shell-classes.ts:25-29`, `BC/Shell.tsx:338-352` | avec un ou deux bandeaux permanents, la bande (99 à 150 px) recouvre le haut de la colonne collante à 64 px, focus compris | CSS seul : la zone de travail défile sous la bande ; ni colonne devant la bande, ni bandeaux défilants | A2, fix-1 |
+| U-J2 | C59 · `BC/ui/decision-layout-classes.ts:48-52`, `BC/bo-classes.ts:100-101` | colonne sans borne ni `overflow` : de 500 à 700 px de haut, son bas n'est atteint qu'en fin de dossier ; rappel des touches en deux colonnes égales dans 300 px | borne en jeton `-bo-` dérivé, `overflow-y` dès `lg` ; rappel en `auto 1fr` | fix-1 |
+| U-J3 | files (C58) · `BC/ui/dense-table-classes.ts:41-42, 81-99`, `B/app/globals.css:25-28` | ligne focalisée : anneau du lien et contour du `tr`, coupé par la cellule collante | une forme portée par les cellules ; l'anneau du lien ne part que si le remplaçant est vérifié dans Firefox et WebKit | fix-2 |
+| U-J4 | C67, page gardée · `B/messages/fr.ts:221`, `BC/Shell.tsx:285-291` | après une simple saisie, la phrase annonce une prise en charge qui peut ne pas exister | la phrase FR du constat ; `17b` §1.7 et `modele-ux` §7.2 dans le même commit | fix-3 |
+| U-J5 | C59 · `BC/ui/decision-layout-classes.ts:36-39` ; C67 · `BC/ui/small-screen-guard-classes.ts:22-25` | espacements hors `E05` l. 38 et `E19` l. 36 (`R05` N2, tolérance 0) | `gap-6 lg:gap-8` ; `gap-5 pt-5 pb-6` | fix-4 |
+| U-J6 | files · `BC/QueueCells.tsx:30, 61`, `BC/QueueTemplate.tsx:588` | retards lus sur `feedback-error-*` : un changement du jeton ne les suivrait pas (RU-39, D91) | `bo-sla-overdue-text`, aucun jeton neuf | fix-4 |
+
+**Règles communes aux `fix-k`** (F0 Q4, `modele-archi` §5) :
+1. Reproduire avant de corriger. Un point non reproduit se signale (`ETAT: arret decision — U-Jn non
+   reproduit`) ; il ne se corrige pas à l'aveugle.
+2. Chaque prompt écrit la liste fermée des effets visibles et de comportement qu'il autorise. Tout autre
+   effet : `ETAT: arret decision` **avant tout commit** (02 à 08 ont commité en signalant : plus maintenant).
+3. Jetons seuls, aucune valeur neuve, aucune longueur en JavaScript, aucun texte EN ; aucun attendu
+   existant changé ni assoupli, sauf si le prompt le demande.
+
+**Avant production** (reports, non corrigés dans RUC) :
+- U-P1 — files à 1 440 px : « Responsable » coupé, « Verrou » hors vue ; nom et échéance perdus au défilement horizontal → RUJ (écran 16).
+- U-P2 — deux boutons « Raccourcis » de même nom et d'effets différents (WCAG 2.4.6) → noms à fixer par RUJ.
+- U-P3 — hors colonne, un élément focalisé peut finir sous la bande (WCAG 2.4.11) → revérifié après fix-1.
+- U-P4 — C67 jamais relu à l'œil, axe absent à 844 × 390 → F1 relit les deux états ; axe à ajouter avant production.
+
+**Plus tard** :
+- U-T1 — 768 à 1 023 px : la navigation n'a pas la « seconde ligne » de `17b` §1.7 (RU-19, écart accepté).
+- U-T2 — fonds 4:3 vides des cartes identifiées, zone cliquable qui journalise une lecture → E13-Q01 ou RUK.
+- U-T3 — barre de filtres : séparateur orphelin, listes sans contour, chevron loin de son libellé.
+- U-T4 — chapeau identifié : losange creux au lieu du ⬥ plein (`modele-ux` §6.4).
+- U-T5 — cartes dans la carte de la colonne ; `#decision-panel` sans nom accessible → RUJ.
+- U-T6 — C67 gardé : focus pas forcément rendu au champ au retour ; déconnexion sans avertir de la saisie perdue.
