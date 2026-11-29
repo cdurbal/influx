@@ -965,7 +965,7 @@
 
 **Arbitre** : fondateur (`F0`), `architecte` (arbitrages A1–A4), `expert-cybersecurite` (revues de fin de jalon et attestation `I-4` en `R2C`), `expert-conformite-rgpd` (revue globale du Lot 6 + juriste `D29`/`RU-30` avant `production`)
 
-**Statut** : **Tranchée le 2026-11-26** (`F0` du jalon `R2A`), non réalisée (code : `R2A` à `R2C`, 15 commits hors revues et clôtures)
+**Statut** : **Tranchée le 2026-11-26** (`F0` du jalon `R2A`), réalisée sur `staging` : `R2A` clos le 2026-11-26, `R2B` le 2026-11-28, `R2C` le 2026-11-29 (Lot 3ter clos) ; `production` non ouverte (portes `21` §5.8)
 
 **Énoncé** :
 (1) **F0, réponse du fondateur, mot pour mot : « 1.autorisation de démarrer 2. touche pas aux textes 3.différer tout test à l'ouverture production 4.pas de réplication secondaire R2 au MVP 5.oui 6.ok pour ta recommendation » (2026-11-26)**, aux six points de `jalons/r2a/F0.md` :

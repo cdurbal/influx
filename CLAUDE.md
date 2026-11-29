@@ -252,6 +252,7 @@ est hors MVP).
 0 Socle ✅ · 1 Inscription et leads ✅ (`staging` ; production préparée, non ouverte) · extras DS,
 SN, RK ✅ · 2 Profils et badge ✅ (2026-11-13, réserves au §8 de `21`) · 3 Campagnes et
 recherche anonymisée ✅ (2026-11-21, réserves au §8 de `21`) ·
+3ter Migration des images vers Cloudflare R2 ✅ (2026-11-29) ·
 **4 Mise en relation et messagerie** · 5 Backoffice, pipeline, e-mails ·
 6 Recette, audit, ouverture · 6bis rattrapage du mode normal.
 
