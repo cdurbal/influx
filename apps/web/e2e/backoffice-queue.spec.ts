@@ -514,7 +514,7 @@ test("L2C-17: opening takes the entry, publishing needs the recap, and the next 
     .toBeNull();
 });
 
-test("L2C-17, L2C-18: a refusal names a closed reason, shows the message the brand will read, keeps what was typed, and the record of the account then shows the contact person, the profile and the decision", async ({
+test("L2C-17, L2C-18, RUC-T2: a refusal names a closed reason, shows the message the brand will read, keeps what was typed, and the record of the account then shows the contact person, the profile and the decision", async ({
   page,
 }) => {
   const tag = runTag("q1r");
@@ -534,13 +534,29 @@ test("L2C-17, L2C-18: a refusal names a closed reason, shows the message the bra
   // ‹r› opens the picker and never refuses; the eight reasons are seen as radio buttons
   await page.locator("main").click({ position: { x: 4, y: 4 } });
   await page.keyboard.press("r");
-  const picker = page.getByRole("group", { name: r.decision.reasonLegend });
+  const picker = page.getByRole("radiogroup", {
+    name: r.decision.reasonLegend,
+  });
   await expect(picker.getByRole("radio")).toHaveCount(8);
   expect((await reviewEntryFacts(only.entryId)).state).toBe("open");
   await page
     .getByRole("button", { name: r.decision.reasonConfirm, exact: true })
     .click();
   await expect(page.getByText(r.decision.reasonRequired)).toBeVisible();
+  // RUC-T2: the refusal hands the keyboard to the radios; the arrows choose and it stays on the radio
+  // chosen, whose message is then written; ‹Échap› from there closes without a decision, and ‹r›
+  // finds the choice again
+  await expect(picker.getByRole("radio").first()).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(picker.getByRole("radio").nth(1)).toBeFocused();
+  await expect(picker.getByRole("radio").nth(1)).toBeChecked();
+  await expect(page.getByText(r.decision.messageToBrand)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(picker).toHaveCount(0);
+  await page.keyboard.press("r");
+  await expect(picker.getByRole("radio").nth(1)).toBeChecked();
+  await expect(picker.getByRole("radio").nth(1)).toBeFocused();
+  expect((await reviewEntryFacts(only.entryId)).state).toBe("open");
 
   // the sentence the brand receives is written under the reason picked, before the decision
   await picker
@@ -557,6 +573,8 @@ test("L2C-17, L2C-18: a refusal names a closed reason, shows the message the bra
   await picker
     .getByRole("radio", { name: r.decision.reasonLabels.other })
     .check();
+  // one note alone is drawn, that of the reason picked: those of the others are empty, and hidden
+  await expect(picker.locator('[id$="-help"]:visible')).toHaveCount(1);
   await page.getByLabel(r.decision.comment).fill("Appelé, sans réponse.");
   const message = page.getByLabel(r.decision.otherMessage);
   await message.fill("Trop court");

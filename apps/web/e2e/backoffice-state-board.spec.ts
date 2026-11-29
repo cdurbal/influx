@@ -11,9 +11,10 @@ import { BACKOFFICE_ORIGIN } from "./support/servers";
 /** The families of the board and the sections of each, in the order of the page. */
 const FAMILIES: Readonly<Record<string, readonly string[]>> = {
   primitives: ["structure", "surface", "button", "badge", "notice", "list"],
+  forms: ["fields", "choices", "folds", "dates", "dialogs"],
 };
 
-test("RUC-T1: the backoffice state board serves its index and one page per family at 1 280 px, with its sections and their cells, no sideways overflow and no axe violation", async ({
+test("RUC-T1: the backoffice state board serves its index and one page per family at 1 280 px, with its sections and their cells, no sideways overflow and no axe violation; RUC-AN2: its disclosure and its dialog move as written, at once under reduced motion", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -45,4 +46,38 @@ test("RUC-T1: the backoffice state board serves its index and one page per famil
       { wcag22: true },
     );
   }
+
+  // RUC-AN2 (RUC-02), on the page of the forms, the last of the loop: the disclosure and the dialog
+  // move over 200 ms on opacity, scale, rotation and translation alone, and at once under reduced
+  // motion (AN-1, AN-4)
+  const fold = page.locator('[data-board-state="disclosure"] details');
+  await fold.locator("summary").click();
+  await page.locator('[data-board-state="dialog"]').getByRole("button").click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  const motionOfFold = () =>
+    fold.locator("summary + div").evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { name: style.animationName, duration: style.animationDuration };
+    });
+  const motionOfDialog = () =>
+    dialog.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        duration: style.transitionDuration,
+        curve: style.transitionTimingFunction,
+        properties: style.transitionProperty.split(", "),
+      };
+    });
+  expect(await motionOfFold()).toEqual({ name: "rise-in", duration: "0.2s" });
+  const moving = await motionOfDialog();
+  expect(moving.duration).toBe("0.2s");
+  expect(moving.curve).toContain("cubic-bezier");
+  expect(moving.properties).toContain("opacity");
+  for (const forbidden of ["all", "height", "max-height", "width"]) {
+    expect(moving.properties).not.toContain(forbidden);
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect((await motionOfFold()).duration).toBe("0s");
+  expect((await motionOfDialog()).duration).toBe("0s");
 });

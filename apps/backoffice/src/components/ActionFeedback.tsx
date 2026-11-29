@@ -5,26 +5,23 @@
 // The password lives in this form's state only and is cleared after every attempt.
 // Not a <form>: this block is shown INSIDE the gesture's own form (an invitation, a setting), and a
 // nested form is invalid HTML — React never sees its submit and the browser reloads the page, losing
-// the gesture. A plain group, its button and Enter in its fields never submit the outer form.
+// the gesture. A plain group, its button and Enter in its fields never submit the outer form (U41).
+// It is drawn as one panel under the gesture (C05), never a card inside a card, with the fields (C18)
+// and the buttons (C10) of the catalogue; the identity dialog (C27) belongs to the screens of E21.
 import Link from "next/link";
 import { useId, useState, type KeyboardEvent } from "react";
 import { messages } from "@/messages/fr";
-import {
-  HELP_CLASSES,
-  inputClasses,
-  LABEL_CLASSES,
-  WARNING_CLASSES,
-} from "./auth-classes";
+import { HELP_CLASSES, WARNING_CLASSES } from "./auth-classes";
 import { reauthenticate } from "./backoffice-api";
-import {
-  FIELD_CLASSES,
-  SECTION_CLASSES,
-  SECTION_TITLE,
-  SMALL_PRIMARY_CLASSES,
-  SMALL_SECONDARY_CLASSES,
-} from "./bo-classes";
 import type { Action } from "./use-action";
 import { ErrorNotice } from "./ErrorNotice";
+import { Button } from "./ui/Button";
+import { buttonClasses } from "./ui/button-classes";
+import { Field } from "./ui/Field";
+import { memberControlClasses } from "./ui/field-classes";
+import { useFieldIds } from "./ui/field-ids";
+import { CARD_TITLE } from "./ui/heading-classes";
+import { InnerPanel } from "./ui/InnerPanel";
 
 const TOTP_SHAPE = /^\d{6}$/;
 
@@ -35,7 +32,9 @@ function ReauthForm({
   onConfirmed: () => void;
   onCancelled: () => void;
 }) {
-  const ids = { password: useId(), code: useId(), title: useId() };
+  const passwordIds = useFieldIds();
+  const codeIds = useFieldIds();
+  const titleId = useId();
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
@@ -80,67 +79,62 @@ function ReauthForm({
   }
 
   return (
-    <div role="group" aria-labelledby={ids.title} className={SECTION_CLASSES}>
-      <h2 id={ids.title} className={SECTION_TITLE}>
-        {messages.reauth.title}
-      </h2>
-      <p className={HELP_CLASSES}>{messages.reauth.lead}</p>
-      <div className={FIELD_CLASSES}>
-        <label htmlFor={ids.password} className={LABEL_CLASSES}>
-          {messages.reauth.passwordLabel}
-        </label>
-        <input
-          id={ids.password}
-          type="password"
-          autoComplete="current-password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          onKeyDown={onEnter}
-          className={inputClasses(false)}
-        />
-      </div>
-      <div className={FIELD_CLASSES}>
-        <label htmlFor={ids.code} className={LABEL_CLASSES}>
-          {messages.reauth.codeLabel}
-        </label>
-        <input
-          id={ids.code}
-          type="text"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          maxLength={6}
-          value={code}
-          onChange={(event) => setCode(event.target.value)}
-          onKeyDown={onEnter}
-          className={inputClasses(false)}
-        />
-      </div>
-      {failure === null ? null : (
-        <ErrorNotice>{messages.reauth[failure]}</ErrorNotice>
-      )}
-      {failure === "revoked" ? (
-        <Link href="/" className={SMALL_SECONDARY_CLASSES}>
-          {messages.logout.signInAgain}
-        </Link>
-      ) : (
-        <div className="flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={() => void submit()}
-            aria-disabled={busy || undefined}
-            className={SMALL_PRIMARY_CLASSES}
-          >
-            {busy ? messages.reauth.busy : messages.reauth.submit}
-          </button>
-          <button
-            type="button"
-            onClick={onCancelled}
-            className={SMALL_SECONDARY_CLASSES}
-          >
-            {messages.common.cancel}
-          </button>
-        </div>
-      )}
+    <div role="group" aria-labelledby={titleId}>
+      <InnerPanel variant="form">
+        <h2 id={titleId} className={CARD_TITLE}>
+          {messages.reauth.title}
+        </h2>
+        <p className={HELP_CLASSES}>{messages.reauth.lead}</p>
+        <Field
+          ids={passwordIds}
+          kind="single"
+          label={messages.reauth.passwordLabel}
+        >
+          <input
+            id={passwordIds.control}
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            onKeyDown={onEnter}
+            className={memberControlClasses(false)}
+          />
+        </Field>
+        <Field ids={codeIds} kind="single" label={messages.reauth.codeLabel}>
+          <input
+            id={codeIds.control}
+            type="text"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={6}
+            value={code}
+            onChange={(event) => setCode(event.target.value)}
+            onKeyDown={onEnter}
+            className={memberControlClasses(false)}
+          />
+        </Field>
+        {failure === null ? null : (
+          <ErrorNotice>{messages.reauth[failure]}</ErrorNotice>
+        )}
+        {failure === "revoked" ? (
+          <Link href="/" className={buttonClasses("secondary")}>
+            {messages.logout.signInAgain}
+          </Link>
+        ) : (
+          <div className="flex flex-wrap gap-3">
+            <Button
+              onClick={() => void submit()}
+              busy={busy}
+              busyLabel={messages.reauth.busy}
+            >
+              {messages.reauth.submit}
+            </Button>
+            <Button variant="secondary" onClick={onCancelled}>
+              {messages.common.cancel}
+            </Button>
+          </div>
+        )}
+      </InnerPanel>
     </div>
   );
 }

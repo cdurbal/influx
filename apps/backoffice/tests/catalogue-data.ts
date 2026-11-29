@@ -13,30 +13,51 @@ export const CATALOGUE_MODULES: readonly string[] = [
   "Button.tsx",
   "CardActions.tsx",
   "ChipList.tsx",
+  "ChoiceGroup.tsx",
   "CounterBadge.tsx",
+  "DateField.tsx",
+  "Dialog.tsx",
+  "Disclosure.tsx",
   "EmptyState.tsx",
+  "Field.tsx",
+  "FieldMessage.tsx",
   "InnerPanel.tsx",
+  "InternalZone.tsx",
   "LayerBadge.tsx",
   "LogoPlate.tsx",
   "Notice.tsx",
+  "OtpField.tsx",
   "PageFrame.tsx",
   "PageHeader.tsx",
   "PropertyList.tsx",
   "RoleBadge.tsx",
   "RowList.tsx",
   "Section.tsx",
+  "SegmentedControl.tsx",
   "Skeleton.tsx",
   "StatusBadge.tsx",
+  "TagPicker.tsx",
+];
+
+/** The modules a screen imports (E1 and E2 of jalons/ruc/modele-archi.md §5). */
+const CALLED_MODULES: readonly string[] = [
+  "Button",
+  "ChoiceGroup",
+  "Field",
+  "FieldMessage",
+  "InnerPanel",
 ];
 
 /** The modules no screen imports yet: the folder and the state board alone import them. */
 export const UNCALLED_MODULES: readonly string[] = CATALOGUE_MODULES.map(
   (module) => module.replace(/\.tsx$/, ""),
-);
+).filter((module) => !CALLED_MODULES.includes(module));
 
 /** The `*.board.*` files of the backoffice, and none other. */
 export const STATE_BOARD_FILES: readonly string[] = [
   "src/app/state-board/board-section.board.tsx",
+  "src/app/state-board/forms.board.tsx",
+  "src/app/state-board/forms/page.board.tsx",
   "src/app/state-board/layout.board.tsx",
   "src/app/state-board/page.board.tsx",
   "src/app/state-board/primitives.board.tsx",

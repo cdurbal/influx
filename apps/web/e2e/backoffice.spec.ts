@@ -13,6 +13,7 @@
 // The people are seeded with a session proven by TOTP now (support/backoffice.ts): R holds, no
 // password is typed. Serial: the degraded dual control deactivates the other admins for a while, so
 // this file never runs beside another that needs an admin (J8T-8; playwright.config.ts).
+import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -836,6 +837,46 @@ test("D54, RG119: the invitation of an agent makes them the responsible salesper
   await expect(row).toContainText(m.accounts.sourceInvitation);
   await expect(row).toContainText("Morgane");
   await backoffice.context().close();
+});
+
+test("RUC-T2 (U41): the identity confirmation of a gesture is a group under it, never a form in its form: Enter in it sends nothing and cancelling keeps what was typed", async ({
+  page,
+}) => {
+  await seedInternal(page, "agent", "Nour");
+  // apps/api asks R for the gesture: the session of the seed holds it, so the answer is played here
+  let sent = 0;
+  await page.route("**/api/v1/bo/member-invitations", (route) => {
+    if (route.request().method() !== "POST") {
+      return route.continue();
+    }
+    sent += 1;
+    return route.fulfill({
+      status: 403,
+      json: {
+        error: {
+          code: "reauthentication_required",
+          message: "refused",
+          requestId: randomUUID(),
+          details: [],
+        },
+      },
+    });
+  });
+  await page.goto(bo("/invitations"));
+  const form = page.getByRole("form", { name: m.invitations.create });
+  const address = "personne@brand.example.test";
+  await form.getByLabel(m.invitations.email).fill(address);
+  await form.getByRole("button", { name: m.invitations.create }).click();
+
+  const identity = form.getByRole("group", { name: m.reauth.title });
+  await expect(identity).toBeVisible();
+  await expect(page.locator("form form")).toHaveCount(0);
+  await identity.getByLabel(m.reauth.passwordLabel).press("Enter");
+  await expect(identity.getByRole("alert")).toContainText(m.reauth.generic);
+  await identity.getByRole("button", { name: m.common.cancel }).click();
+  await expect(identity).toHaveCount(0);
+  await expect(form.getByLabel(m.invitations.email)).toHaveValue(address);
+  expect(sent).toBe(1);
 });
 
 // DS-10 (D73; 18 §12.1 TD6.1 to TD6.4; 17b §1.4, §1.7; 02 §21.5 point 8): the shell of the backoffice,

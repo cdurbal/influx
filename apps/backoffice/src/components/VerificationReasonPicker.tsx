@@ -6,6 +6,8 @@
 // do next, the agent's own text for the two reasons that ask for it, and the stop that `minor` is: the
 // agent confirms it. A panel, not a modal: ‹Échap› closes it and the draft stays with the screen (RG116).
 // The sentences come from apps/api, from the very files of the e-mail: what is read here is what is sent.
+// The radios, the text area, their errors and the buttons are the twins of the catalogue (C21, C18, C19,
+// C10); a refused field takes the focus, so that its message is read.
 import {
   VERIFICATION_MEMBER_MESSAGE_MAX_LENGTH,
   VERIFICATION_MEMBER_MESSAGE_MIN_LENGTH,
@@ -13,16 +15,18 @@ import {
 } from "@influx/contracts/verification";
 import { useEffect, useId, useRef } from "react";
 import { messages } from "@/messages/fr";
-import { HELP_CLASSES } from "./auth-classes";
-import {
-  BLOCK_TITLE,
-  FIELD_CLASSES,
-  SECTION_CLASSES,
-  SMALL_PRIMARY_CLASSES,
-  SMALL_SECONDARY_CLASSES,
-  TEXTAREA_CLASSES,
-} from "./bo-classes";
+import { BLOCK_TITLE, SECTION_CLASSES } from "./bo-classes";
 import { ErrorNotice } from "./ErrorNotice";
+import { Button } from "./ui/Button";
+import { ChoiceGroup } from "./ui/ChoiceGroup";
+import { Field } from "./ui/Field";
+import {
+  memberChoiceInputClasses,
+  memberChoiceRowClasses,
+  memberTextAreaClasses,
+} from "./ui/field-classes";
+import { describedByOf, useFieldIds } from "./ui/field-ids";
+import { FieldMessage } from "./ui/FieldMessage";
 import {
   messagePreview,
   reasonLabel,
@@ -55,12 +59,9 @@ export function VerificationReasonPicker({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
-  const ids = {
-    title: useId(),
-    message: useId(),
-    messageHelp: useId(),
-    problem: useId(),
-  };
+  const titleId = useId();
+  const stopErrorId = useId();
+  const messageIds = useFieldIds();
   const panel = useRef<HTMLFormElement>(null);
 
   // The panel opens on its first reason (or the one already picked): the keyboard goes on from there.
@@ -89,11 +90,30 @@ export function VerificationReasonPicker({
       ? problem
       : null;
 
+  // A refused field takes the focus: its message, tied to it, is then read (U25).
+  useEffect(() => {
+    const target =
+      problem?.field === "reason"
+        ? "input[type=radio]"
+        : problem?.field === "stop"
+          ? "input[type=checkbox]"
+          : problem?.field === "memberMessage"
+            ? "textarea"
+            : null;
+    if (target !== null) {
+      // A refusal left on a closed picker is read again at its opening: the choice made since keeps it.
+      (
+        panel.current?.querySelector<HTMLElement>(`${target}:checked`) ??
+        panel.current?.querySelector<HTMLElement>(target)
+      )?.focus();
+    }
+  }, [problem]);
+
   return (
     <form
       ref={panel}
       noValidate
-      aria-labelledby={ids.title}
+      aria-labelledby={titleId}
       onSubmit={(event) => {
         event.preventDefault();
         if (!busy) {
@@ -102,139 +122,111 @@ export function VerificationReasonPicker({
       }}
       className={SECTION_CLASSES}
     >
-      <h3 id={ids.title} className={BLOCK_TITLE}>
+      <h3 id={titleId} className={BLOCK_TITLE}>
         {t.reasonTitle}
       </h3>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-semibold text-text-primary">
-          {t.reasonLegend}
-        </legend>
-        {reasons.map((reason) => {
-          const selected = reason.code === draft.reasonCode;
-          return (
-            <div key={reason.code} className="flex flex-col gap-1">
-              <label className="flex min-h-(--size-bo-control) items-center gap-2 text-sm text-text-primary">
-                <input
-                  type="radio"
-                  name="verification-rejection-reason"
-                  value={reason.code}
-                  checked={selected}
-                  aria-describedby={
-                    reasonProblem === null ? undefined : ids.problem
-                  }
-                  onChange={() =>
-                    onChange({
-                      ...draft,
-                      reasonCode: reason.code,
-                      stopConfirmed: false,
-                    })
-                  }
-                  className="size-(--size-checkbox)"
-                />
-                {reasonLabel(reason.code)}
-              </label>
-              {selected && preview !== null ? (
-                <div className="ml-7 flex flex-col gap-1 border-l-(length:--border-width-thick) border-border-strong pl-3 text-sm text-text-secondary">
-                  <p className="font-semibold text-text-primary">
-                    {who === "brand" ? b.messageToBrand : t.messageToCreator}
-                  </p>
-                  {preview.paragraphs.map((paragraph, at) => (
-                    <p key={at} className="whitespace-pre-wrap">
-                      {paragraph}
-                    </p>
-                  ))}
-                  <p>
-                    <span className="font-semibold text-text-primary">
-                      {who === "brand" ? b.nextStep : t.nextStep}
-                    </span>{" "}
-                    {preview.nextStep}
-                  </p>
-                  {reason.escalatesToAdmin ? <p>{t.escalates}</p> : null}
-                  {reason.purgesEvidence ? <p>{t.purges}</p> : null}
-                </div>
-              ) : null}
-            </div>
-          );
-        })}
-      </fieldset>
-      {reasonProblem === null ? null : (
-        <ErrorNotice id={ids.problem}>{reasonProblem.text}</ErrorNotice>
-      )}
+      <ChoiceGroup
+        type="radio"
+        name="verification-rejection-reason"
+        label={t.reasonLegend}
+        value={draft.reasonCode}
+        error={reasonProblem?.text ?? null}
+        options={reasons.map((reason) => ({
+          code: reason.code,
+          label: reasonLabel(reason.code),
+          // Every row has a note, empty but for the reason picked: a row that gained one would be
+          // drawn anew, and the radio holding the keyboard with it.
+          help:
+            reason === picked && preview !== null
+              ? [
+                  who === "brand" ? b.messageToBrand : t.messageToCreator,
+                  ...preview.paragraphs,
+                  `${who === "brand" ? b.nextStep : t.nextStep} ${preview.nextStep}`,
+                  ...(reason.escalatesToAdmin ? [t.escalates] : []),
+                  ...(reason.purgesEvidence ? [t.purges] : []),
+                ].join("\n")
+              : "",
+        }))}
+        onChange={(code) =>
+          onChange({
+            ...draft,
+            reasonCode:
+              reasons.find((reason) => reason.code === code)?.code ?? null,
+            stopConfirmed: false,
+          })
+        }
+      />
 
       {picked !== null && stopsEverything(picked) ? (
         <div className="flex flex-col gap-2 rounded-md border-(length:--border-width-thick) border-feedback-warning-border p-3">
           <p className="text-sm font-semibold text-text-primary">{t.stop}</p>
-          <label className="flex min-h-(--size-bo-control) items-center gap-2 text-sm text-text-primary">
+          <label className={memberChoiceRowClasses()}>
             <input
               type="checkbox"
               checked={draft.stopConfirmed}
+              aria-invalid={stopProblem !== null || undefined}
+              aria-describedby={stopProblem === null ? undefined : stopErrorId}
               onChange={(event) =>
                 onChange({ ...draft, stopConfirmed: event.target.checked })
               }
-              className="size-(--size-checkbox)"
+              className={memberChoiceInputClasses()}
             />
             {t.stopConfirm}
           </label>
           {stopProblem === null ? null : (
-            <ErrorNotice>{stopProblem.text}</ErrorNotice>
+            <FieldMessage kind="error" id={stopErrorId}>
+              {stopProblem.text}
+            </FieldMessage>
           )}
         </div>
       ) : null}
 
       {picked?.requiresMemberMessage === true ? (
-        <div className={FIELD_CLASSES}>
-          <label
-            htmlFor={ids.message}
-            className="text-sm font-semibold text-text-primary"
-          >
-            {who === "brand" ? b.ownMessage : t.ownMessage}
-          </label>
+        <Field
+          ids={messageIds}
+          kind="single"
+          label={who === "brand" ? b.ownMessage : t.ownMessage}
+          help={who === "brand" ? b.ownMessageHelp : t.ownMessageHelp}
+          counter={{
+            value: draft.memberMessage.trim().length,
+            max: VERIFICATION_MEMBER_MESSAGE_MAX_LENGTH,
+            text: t.ownCount(
+              draft.memberMessage.trim().length,
+              VERIFICATION_MEMBER_MESSAGE_MAX_LENGTH,
+              VERIFICATION_MEMBER_MESSAGE_MIN_LENGTH,
+            ),
+          }}
+          error={messageProblem?.text ?? null}
+        >
           <textarea
-            id={ids.message}
+            id={messageIds.control}
             rows={4}
             value={draft.memberMessage}
             maxLength={VERIFICATION_MEMBER_MESSAGE_MAX_LENGTH + 200}
             aria-invalid={messageProblem !== null || undefined}
-            aria-describedby={`${ids.messageHelp}${messageProblem === null ? "" : ` ${ids.problem}-message`}`}
+            aria-describedby={describedByOf(
+              messageIds.help,
+              messageIds.counter,
+              messageProblem !== null && messageIds.error,
+            )}
             onChange={(event) =>
               onChange({ ...draft, memberMessage: event.target.value })
             }
-            className={TEXTAREA_CLASSES}
+            className={memberTextAreaClasses(messageProblem !== null)}
           />
-          <p id={ids.messageHelp} className={`${HELP_CLASSES} tabular-nums`}>
-            {who === "brand" ? b.ownMessageHelp : t.ownMessageHelp}{" "}
-            {t.ownCount(
-              draft.memberMessage.trim().length,
-              VERIFICATION_MEMBER_MESSAGE_MAX_LENGTH,
-              VERIFICATION_MEMBER_MESSAGE_MIN_LENGTH,
-            )}
-          </p>
-          {messageProblem === null ? null : (
-            <ErrorNotice id={`${ids.problem}-message`}>
-              {messageProblem.text}
-            </ErrorNotice>
-          )}
-        </div>
+        </Field>
       ) : null}
 
       {otherProblem === null ? null : (
         <ErrorNotice>{otherProblem.text}</ErrorNotice>
       )}
       <div className="flex flex-wrap gap-3">
-        <button
-          type="submit"
-          aria-disabled={busy || undefined}
-          className={SMALL_PRIMARY_CLASSES}
-        >
-          {busy ? t.busy : t.reasonConfirm}
-        </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          className={SMALL_SECONDARY_CLASSES}
-        >
+        <Button type="submit" busy={busy} busyLabel={t.busy}>
+          {t.reasonConfirm}
+        </Button>
+        <Button variant="secondary" onClick={onCancel}>
           {t.cancel}
-        </button>
+        </Button>
       </div>
     </form>
   );
