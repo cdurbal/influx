@@ -1,30 +1,32 @@
 # Jalon R2C — annexe
 
 ## Tests
-Identifiant dans le titre du `describe` ou du cas ; planchers maintenus ou relevés dans `packages/test-kit/tests/case-floors.ts` et `apps/api/tests/case-floors.ts`.
-| Id | Niveau | Fichier | Prouve | Plancher mini | Ligne |
+Identifiant dans le titre du `describe` ou du cas ; planchers en hausse seule (`apps/api/tests/case-floors.ts`, `apps/api/db-tests/case-floors.ts`).
+| Id | Niveau | Fichier | Prouve | Plancher | Ligne |
 |---|---|---|---|---|---|
-| R2C-T1 | unitaire, garde | `apps/api/tests/supabase-guards.test.ts`, `packages/test-kit/tests/guards.test.ts` | `CA14` (`RG12`) : `@supabase/storage-js` absent de tous les `package.json` et de `pnpm-lock.yaml`, rejeté par `forbiddenPackagesIn` et `forbiddenPackagesInLockfile` sur témoin, seul `@supabase/auth-js` autorisé dans `src/platform/supabase.ts` | +2 | 01 |
-| R2C-T2 | base (SQL) | `apps/api/db-tests/{profiles-brand-logo,profiles-portfolio,verification-evidence,t9-evidence-unreachable,creator-profile-door}.test.ts` | `CA18` (`RG16`) : maintien intégral des 3 compartiments `public = false` dans `storage.buckets` et des politiques `influx_no_member_access` après désactivation `[storage.s3_protocol]` (`L2BS-4`) | existant maintenu | 02 |
-| R2C-T3 | CI (`db` + `e2e`) | `.github/workflows/ci.yml` | `CA25` (`RG25`) : `supabase start -x ...,storage-api && supabase db reset --no-seed` applique sans erreur `0001`..`0334+` en local puis sur les 2 éclats `db` et les 3 éclats `e2e` en CI | 5 jobs CI verts | 03 |
-| R2C-T4 | garde sécu | `packages/test-kit/scripts/check-security-review.ts` | `CA19` (`RG17`, `03` I-4) : exécuté avec simulation `INFLUX_ENV=production` / vérification stricte des marqueurs, confirme que les SHA de `02` et `03` sont couverts par `security-reviewed:` en `05` | 0 commit non couvert | 05 |
+| R2C-T1 | unitaire, garde | `apps/api/tests/supabase-guards.test.ts` (seul fichier qui exerce `FORBIDDEN_PACKAGES`) + témoin `test-witnesses/j3b/package.json.txt` | `CA14` (`RG12`) : `@supabase/storage-js` absent du dépôt et du lockfile, rejeté sur témoin (manifeste et ligne de lockfile) ; seul `@supabase/auth-js`, importé par `src/platform/supabase.ts` seul | 9 → 11 au moins | 01 |
+| R2C-T2 | base (SQL) | `apps/api/db-tests/{profiles-brand-logo,profiles-portfolio,verification-evidence,t9-evidence-unreachable,creator-profile-door}.test.ts` | `CA18` (`RG16`) : 3 compartiments `public = false` et `influx_no_member_access` intacts, en CI sans `storage-api` (ou avec, repli) | inchangés (88, 18, 14, 19, existant) | 02, 03 |
+| R2C-T3 | CI | `.github/workflows/ci.yml` | `CA25` (`RG25`) : preuve locale consignée, puis 2 éclats `db` et 3 éclats `e2e` verts sans `storage-api` | 5 jobs verts ; éclat `db` ≤ 7 min 30 | 03 |
+| R2C-T4 | garde sécu | `packages/test-kit/scripts/check-security-review.ts` | `CA19` (`RG17`, `03` I-4) : `node packages/test-kit/scripts/check-security-review.ts <parent de 01> HEAD` sort en 0, `02` et `03` couverts par `05` | 0 commit R2C non couvert | 05 |
 
-**Budget e2e** (mesuré en CI) : **`0 s`** d'ajout (gain de temps d'amorçage CI sur les 3 éclats `e2e` et les 2 éclats `db` par non-téléchargement et non-démarrage de `storage-api`).
+**Budget e2e** : **0 s** d'ajout ; gain attendu sur l'attente de la pile (étape « Wait for the local Supabase stack ») et l'éclat `db`, mesuré en `03` (avant/après, run cité).
 
 ## Critère de fin
-- [ ] `R2C-T1` vert et `pnpm check` complet exécuté dès `01` (règle D76 dépendances) (`CA14`)
-- [ ] `[storage.s3_protocol] enabled = false` commité dans `supabase/config.toml` et appliqué sur `staging` (`L2BS-4` soldé dans `21` §8, `CA18`)
-- [ ] Constat local `supabase start -x ...,storage-api && supabase db reset --no-seed` consigné et CI GitHub Actions (`check`, 2 éclats `db`, 3 éclats `e2e`) 100 % verte (`CA25`)
-- [ ] Sur `staging`, objets Supabase Storage vidés via l'API REST Storage : `select count(*) from storage.objects` = `0` et `select count(*) from storage.buckets where public = false` = `3` (`CA23`)
-- [ ] `staging:check` et parcours de fumée R2 sur `staging` toujours 100 % verts après vidage Supabase Storage
-- [ ] Portes d'ouverture de `production` (`21` §5.8 et `runbooks/production.md`) relues et complètes (`CA20`)
-- [ ] Revue `R` (`testeur` + `expert-cybersecurite`) soldée, suivie du commit `05` portant `security-reviewed:` vérifié par `R2C-T4` (`CA19`)
-- [ ] En clôture `C`, archivage de `lot3ter-plan.md`, `r2a*`, `r2b*`, `r2c*` dans `docs/mvp/archives/jalons/`, ligne de clôture du Lot 3ter dans `21` §8 et `INDEX.md` régénéré
+- [ ] `R2C-T1` vert, `pnpm check` complet exécuté en `01` (`CA14`)
+- [ ] `[storage.s3_protocol] enabled = false` commité et poussé sur `staging`, second `config push` sans diff ; clés S3 constatées absentes, ou réserve `EC-R2C-3` (`CA18`)
+- [ ] Preuve locale consignée (commandes, migrations `0001`..`0334`, suite `test:db`) ; CI 100 % verte sur le push de `03` (`CA25`) — ou repli `EC-R2C-1` motivé
+- [ ] `staging` : `storage.objects` = `0`, `storage.buckets` = `brand-logo`, `verification-evidence`, `portfolio`, tous `public = false` (`CA23`)
+- [ ] `staging:check` vert et une image du seed relue par l'API après le vidage (R2 intact)
+- [ ] Portes `production` relues : `21` §5.8 l. 115 et `runbooks/production.md` §0 l. 70-82 complètes, constat S3 ajouté à §7 (`CA20`)
+- [ ] Revue `R` soldée ; `05` posé ; `R2C-T4` vert (`CA19`)
+- [ ] Clôture : `lot3ter-plan.md`, `r2c-fiche.md`, `r2c/` archivés ; ligne de clôture du Lot 3ter dans `21` §8 et §0 l. 20 ; `INDEX.md` régénéré
 
 ## Écarts, décisions ouvertes, risques
-- **EC-R2C-1 (Repli si `supabase db reset` échoue sans `storage-api`)** : les migrations immuables `0204`, `0213`, `0223` et `0242` insèrent dans `storage.buckets (id, name, public, file_size_limit, allowed_mime_types)`. Si l'image `supabase/postgres` de la CLI Supabase ne possède ces colonnes qu'après exécution des migrations internes de `storage-api`, le test local préalable échouera proprement. **Repli prévu et sans risque :** conserver `storage-api` dans `ci.yml` (inutilisé par `apps/api` qui parle exclusivement à `s3-double`) et transformer `03` en commit documentaire consignant le motif technique dans cette annexe.
-- **EC-R2C-2 (Interdiction du `DELETE` SQL direct sur `storage.objects` et `storage.buckets`)** : Supabase protège ces tables par triggers (`protect_objects_delete`, `protect_buckets_delete`). Le vidage de `04` passe donc exclusivement par `DELETE /storage/v1/object/<bucket>` (API REST d'administration avec la clé secrète `staging`, hors `apps/api/src/`), en laissant les 3 compartiments vides et privés en place.
-- **Sécurité (`I-4`)** : **ACTIVE sur ce jalon.** `02` (`supabase/config.toml` section `[storage.s3_protocol]`) et `03` (`.github/workflows/ci.yml`) figurent dans le périmètre de `packages/test-kit/scripts/check-security-review.ts` (`l. 39-57`). L'attestation `05` est obligatoire avant clôture.
-- **Risques et retour arrière** : après le vidage `04` sur `staging`, revenir à Supabase Storage imposerait de révoquer `R2C` et `R2B` puis de relancer `seed-staging-fake-profiles.ts` vers Supabase ; ce risque est maîtrisé car `R2C` ne démarre qu'après validation complète sur `staging` et accord `F1` du fondateur en fin de `R2B`.
+- **EC-R2C-1 (repli si `db reset` échoue sans `storage-api`)** : `0204`, `0223`, `0242` insèrent dans `storage.buckets (…, file_size_limit, allowed_mime_types)`, `0204` pose des politiques sur `storage.objects`, `0213` lit ses droits. Si l'image `supabase/postgres` ne porte ces colonnes qu'après les migrations internes de `storage-api`, la preuve locale échoue : `storage-api` reste dans `ci.yml` (inutilisé par `apps/api`), `03` devient `docs(mvp): keep storage-api in the CI stack (EC-R2C-1)` avec le message d'erreur exact, `21` l. 61 corrigée.
+- **Seed en CI** : la CI lance `supabase db reset` **avec** seed (`config.toml` l. 75-80, `seed.sql`) ; la preuve locale rejoue cette commande exacte, pas seulement `--no-seed` (`23` `RG25`).
+- **EC-R2C-2 (pas de `DELETE` SQL)** : `storage.objects` et `storage.buckets` sont protégés par trigger ; `04` passe par `POST /storage/v1/bucket/<id>/empty` (garde le compartiment), à défaut par liste puis `DELETE /storage/v1/object/<id>` par lots, clé secrète de `staging` lue dans `.env.local` sans affichage.
+- **EC-R2C-3 (constat des clés S3, `L2BS-4`)** : si l'API de gestion ne permet pas à l'agent de lister les clés d'accès S3 du projet, réserve écrite pour le fondateur (un coup d'œil au tableau de bord), sans arrêt : protocole coupé, toute clé est inopérante.
+- **`I-4`** : actif (`02`, `03`) ; `87a52036` (RUC) reste à attester par la revue RUC, hors R2C.
+- **Retour arrière** : après `04`, revenir à Supabase Storage exige le `git revert` de `R2C` et `R2B` puis un re-seed vers Supabase (`23` §8.3) ; accepté par `F1`. Les 181 + 42 visuels rendus à nouveau en `R2B` (`EC-R2B-3`) n'existent plus que dans R2.
 
 ## Revue
