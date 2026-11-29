@@ -17,7 +17,7 @@
 | A2 | A2.md | arbitrage | opus | xhigh | architecte | fait | D92 : la zone défile, pas la fenêtre ; jetons dérivés, sans JS ; fondateur 29-11 : « /jalon-run ruc A2 oui, E-a et E-b acceptés » (ajoutés à fix-1) |
 | fix-1 | fix-1.md | fix | opus | high | dev-react-node | fait | Zone défile, fenêtre jamais (document = fenêtre) ; colonne top 32, borne zone−64 ; rappel `auto 1fr` ; EC-1 `lg:relative`, EC-2 marge hors focus |
 | fix-2 | fix-2.md | fix | sonnet | high | dev-react-node | fait | Anneau de ligne porté par les cellules, filet vert intact ; lien sans anneau, vu Firefox et WebKit (planche) ; `outline-hidden` : gardé en couleurs forcées |
-| fix-3 | fix-3.md | fix | sonnet | medium | dev-react-node | à faire | U-J4 : phrase FR de la page gardée (« prise en charge éventuelle ») ; `17b` §1.7 et `modele-ux` §7.2 dans le même commit ; aucun EN |
+| fix-3 | fix-3.md | fix | sonnet | medium | dev-react-node | fait | Page gardée : prise en charge dite « éventuelle » ; même phrase dans `fr.ts`, `17b` §1.7, `modele-ux` §7.2 ; aucun autre effet ni EN |
 | fix-4 | fix-4.md | fix | sonnet | medium | dev-react-node | à faire | U-J5, U-J6 : gap C59 32/48, C67 24/24/32 ; retards des files par `bo-sla-overdue-text` (même valeur, aucun effet visible) |
 | F1 | F1.md | fondateur | — | — | fondateur | à faire | Validation de la coquille et du cadre de décision sur `staging` (`R05` §8) |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | G8/catalogue, diff serveur vide, journal inchangé, vue identifiée (D45/D46), budget e2e, I-4 |

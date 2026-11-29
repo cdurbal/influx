@@ -218,7 +218,7 @@ export const messages = {
       // RU-20 (E19.1; jalons/ruc/modele-ux.md §7): what the message says of the page behind it
       unopened:
         "Aucune page n’est ouverte derrière ce message : rien n’est pris en charge, aucune lecture n’est enregistrée.",
-      kept: "Votre page reste ouverte derrière ce message : votre saisie et votre prise en charge sont conservées, jusqu’à l’heure d’expiration prévue. Agrandissez la fenêtre pour reprendre.",
+      kept: "Votre page reste ouverte derrière ce message : votre saisie est conservée, ainsi que votre prise en charge éventuelle, jusqu’à son heure d’expiration. Agrandissez la fenêtre pour reprendre.",
     },
   },
   /**
