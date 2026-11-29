@@ -14,6 +14,11 @@ Identifiant dans le titre du `describe` ou du cas ; planchers en hausse seule (`
 ## Critère de fin
 - [ ] `R2C-T1` vert, `pnpm check` complet exécuté en `01` (`CA14`)
 - [ ] `[storage.s3_protocol] enabled = false` commité et poussé sur `staging`, second `config push` sans diff ; clés S3 constatées absentes, ou réserve `EC-R2C-3` (`CA18`)
+  - Constats `staging`, 2026-11-29, heures UTC (ligne `02`, CLI `supabase` 2.122.0, projet lié égal à celui de `.env.local`, marqueur `influx_staging`) :
+    - 08:13, avant : `staging:check` vert. `config diff` avant modification : 2 écarts, tous deux sur `db.pooler` (`EC-R2C-02-1`), aucun sur Storage. Après modification : un seul écart de plus, `storage.s3_protocol.enabled` (local `false`, distant `true`).
+    - 08:13, `config push` sans réponse (aucune écriture) : API, base et Auth « up to date » ; une seule écriture proposée, Storage, `storage.s3_protocol.enabled`.
+    - 08:14, `config push`, cette seule invite confirmée. Second passage à 08:14 : « Remote Storage config is up to date », aucune écriture proposée. `config diff` : plus aucun écart Storage ; restent les 2 écarts `db.pooler`. `staging:check` vert à 08:14.
+    - Clés d'accès S3 : **non constatées**, réserve `EC-R2C-3` activée. La spécification publique de l'API de gestion (116 chemins) n'a, pour Storage, que `config/storage` et `storage/buckets`, et la CLI ne les liste pas. **Fondateur :** au tableau de bord du projet `staging`, Storage, réglages S3, constater que la liste des clés d'accès est vide (sinon les supprimer).
 - [ ] Preuve locale consignée (commandes, migrations `0001`..`0334`, suite `test:db`) ; CI 100 % verte sur le push de `03` (`CA25`) — ou repli `EC-R2C-1` motivé
 - [ ] `staging` : `storage.objects` = `0`, `storage.buckets` = `brand-logo`, `verification-evidence`, `portfolio`, tous `public = false` (`CA23`)
 - [ ] `staging:check` vert et une image du seed relue par l'API après le vidage (R2 intact)
@@ -26,6 +31,7 @@ Identifiant dans le titre du `describe` ou du cas ; planchers en hausse seule (`
 - **Seed en CI** : la CI lance `supabase db reset` **avec** seed (`config.toml` l. 75-80, `seed.sql`) ; la preuve locale rejoue cette commande exacte, pas seulement `--no-seed` (`23` `RG25`).
 - **EC-R2C-2 (pas de `DELETE` SQL)** : `storage.objects` et `storage.buckets` sont protégés par trigger ; `04` passe par `POST /storage/v1/bucket/<id>/empty` (garde le compartiment), à défaut par liste puis `DELETE /storage/v1/object/<id>` par lots, clé secrète de `staging` lue dans `.env.local` sans affichage.
 - **EC-R2C-3 (constat des clés S3, `L2BS-4`)** : si l'API de gestion ne permet pas à l'agent de lister les clés d'accès S3 du projet, réserve écrite pour le fondateur (un coup d'œil au tableau de bord), sans arrêt : protocole coupé, toute clé est inopérante.
+- **EC-R2C-02-1 (pooler, antérieur à R2C)** : `db.pooler.default_pool_size` (dépôt 20, `staging` 15) et `max_client_conn` (100, 200) diffèrent ; `config push` n'a pas de champ pour ces deux réglages et ne les pousse pas (tableau de bord seulement). Inchangés ; « sans diff » s'entend de l'écriture proposée par `config push`, `config diff` les affiche toujours.
 - **`I-4`** : actif (`02`, `03`) ; `87a52036` (RUC) reste à attester par la revue RUC, hors R2C.
 - **Retour arrière** : après `04`, revenir à Supabase Storage exige le `git revert` de `R2C` et `R2B` puis un re-seed vers Supabase (`23` §8.3) ; accepté par `F1`. Les 181 + 42 visuels rendus à nouveau en `R2B` (`EC-R2B-3`) n'existent plus que dans R2.
 
