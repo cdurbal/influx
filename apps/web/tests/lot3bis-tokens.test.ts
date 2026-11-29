@@ -298,6 +298,10 @@ const BACKOFFICE: ReadonlyArray<readonly [string, string, string]> = [
   [THEME, "--size-bo-label-dual-control", "10rem"],
   [ROOT, "--container-bo-form", "52rem"],
   [ROOT, "--container-bo-page", "60rem"],
+  // The shell of RUC-04 (D88, D91): aliases of feedback roles (jalons/ruc/modele-archi.md §7).
+  [THEME, "--color-bo-sla-overdue-text", "var(--color-feedback-error-text)"],
+  [THEME, "--color-bo-env-nonprod-bg", "var(--color-feedback-warning-bg)"],
+  [THEME, "--color-bo-env-nonprod-text", "var(--color-feedback-warning-text)"],
 ];
 
 /** A value with the spaces inside parentheses folded, so that a mix split over lines reads the same. */

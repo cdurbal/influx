@@ -13,7 +13,8 @@
 // screen instead, without business content (F7). The entries a role sees and the entry of a path
 // are pure functions of bo-nav.ts, drawn by BoNav.tsx with the screens of the active entry as its
 // sub-entries (D74); the admin entry is absent for an agent, the server refuses those screens
-// anyway (CA63).
+// anyway (CA63). The shell also holds the breadcrumb of every screen but the dashboard (BoCrumbs),
+// the shortcuts `g` then 1…7 and their list (BoShortcuts), and the one live region of the page (C29).
 import type { BackofficeMeResponse } from "@influx/contracts/backoffice-auth";
 import Link from "next/link";
 import { AuthHeader } from "./AuthHeader";
@@ -33,26 +34,32 @@ import {
   BRAND_CLASSES,
   cn,
   HELP_CLASSES,
-  INFO_CLASSES,
   LEAD_CLASSES,
   SCREEN_CLASSES,
   TEXT_BUTTON_CLASSES,
   TITLE_CLASSES,
-  WARNING_CLASSES,
 } from "./auth-classes";
 import { readMe, signOut } from "./backoffice-auth";
 import { SMALL_SECONDARY_CLASSES } from "./bo-classes";
-import { activePlaceOf, navItemsOf, type ActivePlace } from "./bo-nav";
+import { activePlaceOf, crumbsOf, goTargetsOf, navItemsOf } from "./bo-nav";
+import { BoCrumbs } from "./BoCrumbs";
 import { BoNav } from "./BoNav";
+import { BoShortcutsDialog, useGoShortcuts } from "./BoShortcuts";
 import { ErrorNotice } from "./ErrorNotice";
+import { AnnouncerProvider } from "./ui/Announcer";
+import { Button } from "./ui/Button";
 import { LogOutIcon } from "./ui/icons";
+import { Notice } from "./ui/Notice";
 import {
   BAND_CLASSES,
   BANNERS_CLASSES,
   BRAND_LINK_CLASSES,
   ENV_NAME_CLASSES,
   envBarClasses,
+  FOOT_ICON_CLASSES,
+  FOOT_KEY_CLASSES,
   FRAME_CLASSES,
+  IDENTITY_CLASSES,
   MAIN_CLASSES,
   NAV_ICON_CLASSES,
   PRODUCT_CLASSES,
@@ -188,15 +195,17 @@ export function Shell({ children }: { children: ReactNode }) {
   );
   return (
     <MeContext.Provider value={me}>
-      <Frame
-        me={me}
-        place={activePlaceOf(pathname)}
-        pathname={pathname}
-        signOutButton={signOutButton}
-      >
-        {children}
-      </Frame>
-      <SmallWindow me={me} signOutButton={signOutButton} />
+      <AnnouncerProvider>
+        <Frame
+          me={me}
+          pathname={pathname}
+          busy={busy}
+          onSignOut={() => void leave()}
+        >
+          {children}
+        </Frame>
+        <SmallWindow me={me} signOutButton={signOutButton} />
+      </AnnouncerProvider>
     </MeContext.Provider>
   );
 }
@@ -222,29 +231,37 @@ function EnvironmentBar({
           ? null
           : ` — ${messages.environmentBanner(environment.name, environment.brevoMode)}`}
       </p>
-      <p className="break-all">{messages.shell.identity(me.email, me.role)}</p>
+      <p className={IDENTITY_CLASSES}>
+        {messages.shell.identity(me.email, me.role)}
+      </p>
     </div>
   );
 }
 
 /**
  * The workstation frame: skip link, head band, the rail (a strip from md to lg) holding the
- * sub-entries of the active entry, then <main>. The focus goes to the h1 of the new page after a
- * navigation (17b §1.7), not at the first load, where the first Tab must reach the skip link.
+ * sub-entries of the active entry and its foot, then <main> under its breadcrumb. The focus goes to
+ * the h1 of the new page after a navigation (17b §1.7), not at the first load, where the first Tab
+ * must reach the skip link.
  */
 function Frame({
   me,
-  place,
   pathname,
-  signOutButton,
+  busy,
+  onSignOut,
   children,
 }: {
   me: BackofficeMeResponse;
-  place: ActivePlace | null;
   pathname: string;
-  signOutButton: ReactNode;
+  busy: boolean;
+  onSignOut: () => void;
   children: ReactNode;
 }) {
+  const router = useRouter();
+  const items = navItemsOf(me.role);
+  const targets = goTargetsOf(items);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  useGoShortcuts(targets, (href) => router.push(href));
   const mainRef = useRef<HTMLElement>(null);
   const shownPath = useRef(pathname);
   useEffect(() => {
@@ -292,31 +309,61 @@ function Frame({
         {factor.method === "recovery_code" || !me.peerControlAvailable ? (
           <div className={BANNERS_CLASSES}>
             {factor.method === "recovery_code" ? (
-              <p role="status" className={WARNING_CLASSES}>
+              <Notice tone="warning">
                 {messages.recoveryBanner(factor.recoveryCodesLeft)}
-              </p>
+              </Notice>
             ) : null}
             {me.peerControlAvailable ? null : (
-              <p role="status" className={INFO_CLASSES}>
-                {messages.peerControlBanner}
-              </p>
+              <Notice tone="info">{messages.peerControlBanner}</Notice>
             )}
           </div>
         ) : null}
       </header>
-      <div className={RAIL_CLASSES}>
+      <aside className={RAIL_CLASSES}>
         <div className={RAIL_HEAD_CLASSES}>
           <Link href="/accueil" className={BRAND_LINK_CLASSES}>
             {messages.shell.name}
             <span className={PRODUCT_CLASSES}>{messages.shell.product}</span>
           </Link>
         </div>
-        <BoNav items={navItemsOf(me.role)} place={place} LinkComponent={Link} />
-        <div className={RAIL_FOOT_CLASSES}>{signOutButton}</div>
-      </div>
+        <BoNav
+          items={items}
+          place={activePlaceOf(pathname)}
+          LinkComponent={Link}
+        />
+        <div className={RAIL_FOOT_CLASSES}>
+          <Button
+            variant="text"
+            icon={
+              <kbd className={FOOT_KEY_CLASSES}>
+                {messages.shell.help.screenKeys}
+              </kbd>
+            }
+            aria-haspopup="dialog"
+            onClick={() => setShortcutsOpen(true)}
+          >
+            {messages.shell.shortcuts}
+          </Button>
+          <Button
+            variant="secondary"
+            icon={<LogOutIcon className={FOOT_ICON_CLASSES} />}
+            busy={busy}
+            busyLabel={messages.logout.busy}
+            onClick={onSignOut}
+          >
+            {messages.shell.signOut}
+          </Button>
+        </div>
+      </aside>
       <main id="main" ref={mainRef} tabIndex={-1} className={MAIN_CLASSES}>
+        <BoCrumbs crumbs={crumbsOf(pathname, items)} LinkComponent={Link} />
         {children}
       </main>
+      <BoShortcutsDialog
+        open={shortcutsOpen}
+        onClose={() => setShortcutsOpen(false)}
+        targets={targets}
+      />
     </div>
   );
 }

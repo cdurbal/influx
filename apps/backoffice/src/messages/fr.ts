@@ -180,6 +180,28 @@ export const messages = {
     name: "INFLUX",
     product: "Backoffice",
     signOut: "Se déconnecter",
+    /** The shell of RUC-04 (17b §1.7; E04): French alone (D36). */
+    shortcuts: "Raccourcis",
+    breadcrumb: "Fil d’Ariane",
+    /** Read after the number of late entries, and in place of a zero: both hidden on screen (E04.1-CA07). */
+    overdue: "hors délai",
+    emptyQueue: "vide",
+    navGroups: {
+      profiles: "Profils et visuels",
+      verifications: "Vérifications",
+      campaigns: "Campagnes et sélections",
+    },
+    help: {
+      title: "Raccourcis",
+      goKeys: (number: number) => `g puis ${String(number)}`,
+      rowKeys: "j, k",
+      rows: "Ligne suivante, précédente (dans les listes)",
+      openKeys: "Entrée",
+      open: "Ouvrir la ligne (dans les files, la prend en charge)",
+      screenKeys: "?",
+      screen: "Raccourcis de l’écran (files et décisions)",
+      close: "Fermer",
+    },
     /** The environment, always written; the colour of the band is never alone (16 RG118). */
     environment: {
       production: "PRODUCTION",

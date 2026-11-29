@@ -7,11 +7,14 @@ import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { BoCrumbs } from "../src/components/BoCrumbs";
 import { BoNav, type BoNavLinkProps } from "../src/components/BoNav";
 import {
   activePlaceOf,
+  crumbsOf,
   navItemsOf,
   type InternalRole,
+  type QueueCounters,
 } from "../src/components/bo-nav";
 import { messages } from "../src/messages/fr";
 
@@ -20,11 +23,16 @@ function PlainLink({ children, ...props }: BoNavLinkProps) {
 }
 
 /** The markup of the navigation of `role` on `pathname`. */
-function render(role: InternalRole, pathname: string): string {
+function render(
+  role: InternalRole,
+  pathname: string,
+  counters?: QueueCounters,
+): string {
   return renderToStaticMarkup(
     createElement(BoNav, {
       items: navItemsOf(role),
       place: activePlaceOf(pathname),
+      counters,
       LinkComponent: PlainLink,
     }),
   );
@@ -170,5 +178,94 @@ describe("TN5: the sub-entries of the active entry, in the one <nav> of the rail
     expect(sub?.[0]).toContain("h-(--spacing-bo-row-h)");
     expect(sub?.[0]).toContain("text-sm");
     expect(sub?.[0]).toContain("lg:pl-(--spacing-nav-sub-indent)");
+  });
+});
+
+describe("RUC-T4: the figures, the surtitles and the breadcrumb as drawn (E04.1-CA05 to CA08, CA11)", () => {
+  const counters: QueueCounters = {
+    brandReviewQueue: { count: 7, late: 3 },
+    creatorReviewQueue: { count: 0, late: 0 },
+    portfolioQueue: { count: 5, late: 1 },
+  };
+  /** What a screen reader hears of a fragment, roughly: the tags and the drawn icons left out. */
+  const words = (markup: string) =>
+    markup
+      .replace(/<svg.*?<\/svg>/g, "")
+      .replace(/<[^>]+>/g, "")
+      .replace(/\s+/g, " ");
+  const linkOf = (markup: string, href: string) =>
+    new RegExp(`<a href="${href}"[^>]*>(.*?)</a>`).exec(markup)?.[1] ?? "";
+
+  it("writes the total and the late ones on the line of Files, a flag and read words in the red of lateness, an empty queue a check and « vide »; nothing without counters", () => {
+    const markup = render("agent", "/files/profils-marque", counters);
+    const line = linkOf(markup, "/files/profils-marque");
+    expect(words(line)).toBe(
+      `${messages.nav.queues} 12 4 ${messages.shell.overdue}`,
+    );
+    expect(line).toContain("text-bo-sla-overdue-text");
+    expect(line).toMatch(/<svg[^>]*aria-hidden="true"/);
+    expect(line).toContain(`<span class="sr-only"> ${messages.shell.overdue}`);
+    expect(line).toContain("tabular-nums");
+    expect(line).not.toContain("aria-label");
+    const empty = linkOf(markup, "/files/profils-createur");
+    expect(words(empty)).toBe(
+      `${messages.nav.creatorReviewQueue} ${messages.shell.emptyQueue}`,
+    );
+    expect(empty).toContain("<svg");
+    expect(empty).toContain("text-text-tertiary");
+    expect(words(linkOf(markup, "/files/visuels"))).toBe(
+      `${messages.nav.portfolioQueue} 5`,
+    );
+    // a queue the read does not serve shows nothing, never a made-up zero
+    expect(words(linkOf(markup, "/files/campagnes"))).toBe(
+      messages.nav.campaignReviewQueue,
+    );
+    const bare = render("agent", "/files/profils-marque");
+    expect(bare).not.toContain("tabular-nums");
+    expect(bare).not.toContain(messages.shell.overdue);
+    // no red without a late entry
+    expect(
+      render("agent", "/accueil", { portfolioQueue: { count: 2, late: 0 } }),
+    ).not.toContain("text-bo-sla-overdue-text");
+  });
+
+  it("names each list of queues by a surtitle that is no link, button nor heading, read but unseen under lg; still one <nav> and one aria-current", () => {
+    const markup = render("agent", "/files/visuels");
+    for (const [group, label] of Object.entries(messages.shell.navGroups)) {
+      const id = `bo-nav-group-${group}`;
+      expect(markup).toMatch(
+        new RegExp(
+          `<p id="${id}" class="[^"]*max-lg:sr-only[^"]*">${label}</p><ul aria-labelledby="${id}"`,
+        ),
+      );
+    }
+    expect(markup).not.toMatch(/<(h[1-6]|button)[ >]/);
+    expect(markup.match(/<nav[ >]/g)).toHaveLength(1);
+    expect(currentLinks(markup)).toEqual([messages.nav.portfolioQueue]);
+    // Files stays folded on the dashboard (D74), and a group-less entry has no surtitle
+    for (const pathname of ["/accueil", "/inscrits"]) {
+      expect(render("agent", pathname)).not.toContain("bo-nav-group-");
+    }
+  });
+
+  it("draws the breadcrumb as a plain ordered list, without <nav> nor aria-current, nothing on the dashboard", () => {
+    const crumbs = (pathname: string) =>
+      renderToStaticMarkup(
+        createElement(BoCrumbs, {
+          crumbs: crumbsOf(pathname, navItemsOf("admin")),
+          LinkComponent: PlainLink,
+        }),
+      );
+    expect(crumbs("/accueil")).toBe("");
+    const list = crumbs("/inscrits");
+    expect(list).toMatch(
+      new RegExp(`^<ol aria-label="${messages.shell.breadcrumb}"`),
+    );
+    expect(list).not.toContain("<nav");
+    expect(list).not.toContain("aria-current");
+    expect(list.match(/<a /g)).toHaveLength(1);
+    expect(list.match(/<svg/g)).toHaveLength(1);
+    expect(words(list)).toBe(`${messages.nav.accounts}${messages.nav.signups}`);
+    expect(crumbs("/inscrits/7f1c3c1e").match(/<a /g)).toHaveLength(2);
   });
 });

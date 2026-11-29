@@ -43,16 +43,19 @@ export const CATALOGUE_MODULES: readonly string[] = [
   "TagPicker.tsx",
 ];
 
-/** The modules a screen imports (E1 to E3 of jalons/ruc/modele-archi.md §5). */
+/** The modules a screen imports (E1 to E4 of jalons/ruc/modele-archi.md §5). */
 const CALLED_MODULES: readonly string[] = [
+  "Announcer",
   "Button",
   "ChoiceGroup",
   "DateField",
   "DenseTable",
+  "Dialog",
   "Field",
   "FieldMessage",
   "FilterBar",
   "InnerPanel",
+  "Notice",
   "Pager",
 ];
 

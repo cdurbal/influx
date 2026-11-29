@@ -6,6 +6,7 @@
 // width is detected in JavaScript.
 import { cn } from "./auth-classes";
 import type { EntryState } from "./bo-nav";
+import { OVERLINE } from "./ui/heading-classes";
 
 /** The frame: one column below lg; from lg, the rail spans both rows, band and content beside it. */
 export const FRAME_CLASSES = cn(
@@ -28,20 +29,23 @@ export const BAND_CLASSES = cn(
 );
 
 /**
- * Bar 1: the environment and the identity. Outside production the whole bar changes its ground AND
- * carries the word (16 RG118): the warning family, never the colour alone.
+ * Bar 1: the environment, then the identity at its right. Outside production the whole bar changes
+ * its ground AND carries the word (16 RG118): never the colour alone.
  */
 export function envBarClasses(production: boolean): string {
   return cn(
     "flex min-h-(--spacing-bo-row-h) flex-wrap items-center justify-between gap-x-4 gap-y-1",
-    "px-page-gutter py-2 text-sm",
+    "px-page-gutter py-2 text-md",
     production
       ? "text-text-secondary"
-      : "bg-feedback-warning-bg text-feedback-warning-text",
+      : "bg-bo-env-nonprod-bg text-bo-env-nonprod-text",
   );
 }
 
-export const ENV_NAME_CLASSES = "font-display font-bold tracking-overline";
+export const IDENTITY_CLASSES = "ml-auto break-all text-sm";
+
+export const ENV_NAME_CLASSES =
+  "font-display font-bold leading-none tracking-overline";
 
 /** Bars 2 and 3: the banners, under bar 1, inside the band. */
 export const BANNERS_CLASSES = "flex flex-col gap-2 px-page-gutter pb-3";
@@ -94,7 +98,7 @@ export function navCellClasses(withSubEntries: boolean): string {
  */
 export function navLinkClasses(state: EntryState): string {
   return cn(
-    "relative flex h-(--spacing-bo-row-h) items-center gap-2 rounded-md px-3 text-sm",
+    "relative flex min-h-(--spacing-bo-row-h) items-center gap-2 rounded-md px-3 text-sm",
     "transition-colors hover:bg-nav-item-hover-bg hover:text-text-primary lg:gap-3",
     state === "current"
       ? cn(
@@ -116,13 +120,49 @@ export const SUB_NAV_LIST_CLASSES =
   "flex flex-wrap gap-1 lg:mt-1 lg:flex-col lg:flex-nowrap";
 
 /**
+ * Sub-entries under surtitles (RUC-B §4.3): in the rail the groups in a column; from md to lg one
+ * flow of text, the entries of all the groups following one another and wrapping as one list did,
+ * the surtitles read but not seen (RU-19). Never `display: contents` (SN-0).
+ */
+export const SUB_NAV_GROUPS_CLASSES = "lg:flex lg:flex-col";
+
+export const SUB_NAV_GROUP_CLASSES = "max-lg:inline lg:flex lg:flex-col";
+
+export const SUB_NAV_GROUPED_LIST_CLASSES = cn(
+  "max-lg:inline lg:mt-1 lg:flex lg:flex-col lg:gap-1",
+);
+
+export const SUB_NAV_GROUPED_ITEM_CLASSES =
+  "max-lg:mb-1 max-lg:mr-1 max-lg:inline-block max-lg:align-top";
+
+/** A surtitle: an overline that names its list; never a link, a button nor a heading. */
+export const SUB_NAV_SURTITLE_CLASSES = cn(
+  OVERLINE,
+  "pb-1 pl-(--spacing-nav-sub-indent) pr-3 pt-3 max-lg:sr-only",
+);
+
+/** The figures of an entry, at the right of its line in the rail, after its label in the strip. */
+export const NAV_COUNTS_CLASSES =
+  "inline-flex items-center gap-2 font-semibold tabular-nums lg:ml-auto";
+
+export const NAV_COUNT_CLASSES = "text-text-secondary";
+
+/** Past the deadline: a flag, the number and its words, in the red of lateness (D91). */
+export const NAV_LATE_CLASSES =
+  "inline-flex items-center gap-1 text-bo-sla-overdue-text";
+
+export const NAV_EMPTY_CLASSES = "inline-flex text-text-tertiary";
+
+export const NAV_COUNT_ICON_CLASSES = "size-(--size-icon-sm) shrink-0";
+
+/**
  * A sub-entry: no icon, 36 px high, `text-sm`; in the rail its label aligned on the entry's (the
  * link's inset, the icon and the gap). Current: surface, 2 px line (at the bottom in the strip, on
  * the left in the rail) and a heavier label, with `aria-current`.
  */
 export function subNavLinkClasses(isCurrent: boolean): string {
   return cn(
-    "relative flex h-(--spacing-bo-row-h) items-center rounded-md px-3 text-sm",
+    "relative flex min-h-(--spacing-bo-row-h) items-center gap-2 rounded-md px-3 text-sm",
     "lg:pl-(--spacing-nav-sub-indent)",
     "transition-colors hover:bg-nav-item-hover-bg hover:text-text-primary",
     isCurrent
@@ -137,11 +177,42 @@ export function subNavLinkClasses(isCurrent: boolean): string {
 
 export const NAV_ICON_CLASSES = "size-(--size-icon-md) shrink-0";
 
-/** The foot of the rail (sign-out); at the end of the strip from md to lg. */
+/**
+ * The foot of the rail (the shortcuts, sign-out), in the flow of the rail that scrolls alone; at the
+ * end of the strip from md to lg.
+ */
 export const RAIL_FOOT_CLASSES = cn(
-  "ml-auto flex items-center",
-  "lg:ml-0 lg:mt-auto lg:border-t-(length:--border-width-thin) lg:border-border-default lg:p-4",
+  "ml-auto flex items-center gap-2",
+  "lg:ml-0 lg:mt-auto lg:flex-col lg:items-stretch lg:border-t-(length:--border-width-thin)",
+  "lg:border-border-default lg:p-4",
 );
+
+/** The key written before « Raccourcis » (22 × 22). */
+export const FOOT_KEY_CLASSES = cn(
+  "inline-flex size-(--size-bo-kbd) items-center justify-center rounded-sm",
+  "border-(length:--border-width-thin) border-border-strong",
+  "font-display text-xs font-bold text-text-secondary",
+);
+
+export const FOOT_ICON_CLASSES = "size-(--size-icon-sm) shrink-0";
+
+/** The list of the shortcuts: the keys, then what they do. */
+export const SHORTCUT_ROWS_CLASSES =
+  "grid grid-cols-[auto_1fr] items-baseline gap-x-4 gap-y-2";
+
+export const SHORTCUT_KEY_CLASSES =
+  "font-mono text-sm font-semibold text-text-secondary";
+
+/** The breadcrumb, above the page: 14 px, secondary, a chevron of 16 px between two steps. */
+export const CRUMBS_CLASSES =
+  "flex flex-wrap items-center gap-1 text-sm text-text-secondary";
+
+export const CRUMB_CLASSES = "inline-flex items-center gap-1";
+
+export const CRUMB_ICON_CLASSES = "size-(--size-icon-sm) shrink-0";
+
+export const CRUMB_LINK_CLASSES =
+  "rounded-md hover:text-text-primary hover:underline";
 
 /**
  * The work page: its ground is the header glow (20 §11.8 "En-tête de page", D75 RK-9), like the
@@ -150,7 +221,7 @@ export const RAIL_FOOT_CLASSES = cn(
  * under `bo-small:`): one glow per page.
  */
 export const MAIN_CLASSES = cn(
-  "flex min-h-(--size-header-glow) w-full max-w-(--container-max) flex-col gap-6",
+  "flex min-h-(--size-header-glow) w-full max-w-(--container-max) flex-col gap-5",
   "bg-header-glow bg-no-repeat px-page-gutter py-6",
   "lg:col-start-2 lg:row-start-2",
 );

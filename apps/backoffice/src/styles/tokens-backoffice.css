@@ -43,6 +43,15 @@
   --spacing-bo-identified-bar: var(--spacing-1);
 
   /*
+   * The shell (RUC-04; 17b §6.3, §6.4; jalons/ruc/modele-archi.md §7): aliases of feedback roles, no new value
+   * nor contrast pair. Lateness is red (F0 Q2, D91), never alone (a flag and words); outside production the
+   * whole bar of the environment changes its ground and writes the word (16 RG118).
+   */
+  --color-bo-sla-overdue-text: var(--color-feedback-error-text);
+  --color-bo-env-nonprod-bg: var(--color-feedback-warning-bg);
+  --color-bo-env-nonprod-text: var(--color-feedback-warning-text);
+
+  /*
    * The Lot 3bis (D88, RUA-01; 20 §11.5): the panel of a record (6, 17) and of a decision (5), the grids of
    * its checks, its timeline and its synchronisation, the dense choice, the code of an alert, the key,
    * the thumbnail of a record, the labels of a list of properties by role (RU-16). Lengths only, no color.

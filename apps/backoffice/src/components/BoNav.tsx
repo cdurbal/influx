@@ -4,19 +4,28 @@
 // the active entry are a list nested in its item, right after its link (keyboard order); in the
 // strip, that item takes a line of its own. One `aria-current` per page: the entry of a single
 // screen, else the current sub-entry. Pure: the items, the place and the link component come as
-// props, so that a test renders it without the router (tests/bo-nav-ui.test.ts).
+// props, so that a test renders it without the router (tests/bo-nav-ui.test.ts). The queues sit under
+// surtitles that name their list (RUC-B §4.3). The figures of a queue are drawn only when `counters`
+// is given: written, never by the colour alone, and no zero is made up (E04.1-CA06, CA07).
 import type { ComponentType, ReactNode } from "react";
 import { messages } from "@/messages/fr";
 import {
+  entryCountOf,
   entryStateOf,
   subEntriesOf,
+  subGroupsOf,
   type ActivePlace,
   type NavItem,
+  type QueueCount,
+  type QueueCounters,
   type RailKey,
+  type Section,
 } from "./bo-nav";
 import {
   BellIcon,
   BriefcaseIcon,
+  CheckIcon,
+  FlagIcon,
   InboxIcon,
   LayoutDashboardIcon,
   SearchIcon,
@@ -25,11 +34,21 @@ import {
 } from "./ui/icons";
 import {
   NAV_CLASSES,
+  NAV_COUNT_CLASSES,
+  NAV_COUNT_ICON_CLASSES,
+  NAV_COUNTS_CLASSES,
+  NAV_EMPTY_CLASSES,
   NAV_ICON_CLASSES,
+  NAV_LATE_CLASSES,
   NAV_LIST_CLASSES,
   navCellClasses,
   navLinkClasses,
+  SUB_NAV_GROUP_CLASSES,
+  SUB_NAV_GROUPED_ITEM_CLASSES,
+  SUB_NAV_GROUPED_LIST_CLASSES,
+  SUB_NAV_GROUPS_CLASSES,
   SUB_NAV_LIST_CLASSES,
+  SUB_NAV_SURTITLE_CLASSES,
   subNavLinkClasses,
 } from "./shell-classes";
 
@@ -50,21 +69,122 @@ export type BoNavLinkProps = {
   children: ReactNode;
 };
 
+/** The figures of « Files »: the total, then its late entries as a flag, a number and read words. */
+function EntryFigures({ figures }: { figures: QueueCount }) {
+  return (
+    <span className={NAV_COUNTS_CLASSES}>
+      <span className={NAV_COUNT_CLASSES}>{figures.count}</span>
+      {figures.late === 0 ? null : (
+        <>
+          {" "}
+          <span className={NAV_LATE_CLASSES}>
+            <FlagIcon aria-hidden="true" className={NAV_COUNT_ICON_CLASSES} />
+            {figures.late}
+            <span className="sr-only"> {messages.shell.overdue}</span>
+          </span>
+        </>
+      )}
+    </span>
+  );
+}
+
+/** The number of a queue; an empty one shows a check, its word read. */
+function QueueFigure({ figures }: { figures: QueueCount }) {
+  return (
+    <span className={NAV_COUNTS_CLASSES}>
+      {figures.count === 0 ? (
+        <span className={NAV_EMPTY_CLASSES}>
+          <CheckIcon aria-hidden="true" className={NAV_COUNT_ICON_CLASSES} />
+          <span className="sr-only">{messages.shell.emptyQueue}</span>
+        </span>
+      ) : (
+        <span className={NAV_COUNT_CLASSES}>{figures.count}</span>
+      )}
+    </span>
+  );
+}
+
 export function BoNav({
   items,
   place,
+  counters,
   LinkComponent,
 }: {
   items: readonly NavItem[];
   place: ActivePlace | null;
+  /** The figures of the queues, once a read serves them all (02c C57). */
+  counters?: QueueCounters;
   LinkComponent: ComponentType<BoNavLinkProps>;
 }) {
+  const subList = (
+    sections: readonly Section[],
+    grouped = false,
+    labelledBy?: string,
+  ) => (
+    <ul
+      aria-labelledby={labelledBy}
+      className={grouped ? SUB_NAV_GROUPED_LIST_CLASSES : SUB_NAV_LIST_CLASSES}
+    >
+      {sections.map((section) => {
+        const isCurrent = section.key === place?.section;
+        const figures = counters?.[section.key];
+        return (
+          <li
+            key={section.key}
+            className={grouped ? SUB_NAV_GROUPED_ITEM_CLASSES : undefined}
+          >
+            <LinkComponent
+              href={section.href}
+              aria-current={isCurrent ? "page" : undefined}
+              className={subNavLinkClasses(isCurrent)}
+            >
+              {messages.nav[section.key]}
+              {figures === undefined ? null : (
+                <>
+                  {" "}
+                  <QueueFigure figures={figures} />
+                </>
+              )}
+            </LinkComponent>
+          </li>
+        );
+      })}
+    </ul>
+  );
+  /** One list, or one per surtitle once the sub-entries have groups. */
+  const subMenu = (sections: readonly Section[]) =>
+    sections.every((section) => section.group === undefined) ? (
+      subList(sections)
+    ) : (
+      <div className={SUB_NAV_GROUPS_CLASSES}>
+        {subGroupsOf(sections).map(({ group, sections: grouped }) => {
+          const id = group === null ? undefined : `bo-nav-group-${group}`;
+          return (
+            <div
+              key={group ?? grouped[0]?.key}
+              className={SUB_NAV_GROUP_CLASSES}
+            >
+              {group === null ? null : (
+                <p id={id} className={SUB_NAV_SURTITLE_CLASSES}>
+                  {messages.shell.navGroups[group]}
+                </p>
+              )}
+              {subList(grouped, true, id)}
+            </div>
+          );
+        })}
+      </div>
+    );
   return (
     <nav aria-label={messages.nav.label} className={NAV_CLASSES}>
       <ul className={NAV_LIST_CLASSES}>
         {items.map((item) => {
           const state = entryStateOf(item, place);
           const subEntries = state === "idle" ? [] : subEntriesOf(item);
+          const total =
+            item.key === "queues" && counters !== undefined
+              ? entryCountOf(item, counters)
+              : null;
           const Icon = ENTRY_ICONS[item.key];
           return (
             <li
@@ -78,25 +198,14 @@ export function BoNav({
               >
                 <Icon aria-hidden="true" className={NAV_ICON_CLASSES} />
                 {messages.nav[item.key]}
+                {total === null ? null : (
+                  <>
+                    {" "}
+                    <EntryFigures figures={total} />
+                  </>
+                )}
               </LinkComponent>
-              {subEntries.length === 0 ? null : (
-                <ul className={SUB_NAV_LIST_CLASSES}>
-                  {subEntries.map((section) => {
-                    const isCurrent = section.key === place?.section;
-                    return (
-                      <li key={section.key}>
-                        <LinkComponent
-                          href={section.href}
-                          aria-current={isCurrent ? "page" : undefined}
-                          className={subNavLinkClasses(isCurrent)}
-                        >
-                          {messages.nav[section.key]}
-                        </LinkComponent>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
+              {subEntries.length === 0 ? null : subMenu(subEntries)}
             </li>
           );
         })}

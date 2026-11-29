@@ -1237,6 +1237,134 @@ test("TN8: two screens with a sub-menu pass axe (WCAG 2.1 and 2.2 AA) at the fiv
   }
 });
 
+test("RUC-T4, RUC-AN2: the shell at 1 440 px measures as drawn (E04.1-CA01), writes its environment, its breadcrumb and one aria-current; `g` then a number reaches an entry, never from a field nor behind the list of the shortcuts, which gives the focus back", async ({
+  page,
+}) => {
+  await seedInternal(page, "admin", "Ada");
+  await page.goto(bo("/accueil"));
+  const heading = page.getByRole("heading", { level: 1 });
+  await expect(heading).toHaveText(m.home.title);
+  const crumbs = page.getByRole("list", { name: m.shell.breadcrumb });
+  await expect(crumbs).toHaveCount(0);
+
+  const band = page.locator("header").first().locator(":scope > div").first();
+  await expect(band).toContainText(ENVIRONMENT_WORD);
+  const bandBox = await band.boundingBox();
+  expect(bandBox?.x).toBe(240);
+  expect(Math.abs((bandBox?.height ?? 0) - 40.7)).toBeLessThanOrEqual(1);
+  expect(rgbaOf(await computed(band, "background-color"))).toEqual(
+    await tokenColor(page, "--color-bo-env-nonprod-bg"),
+  );
+  const rail = await page.locator("aside").boundingBox();
+  expect([rail?.x, rail?.width, rail?.height]).toEqual([0, 240, 900]);
+  expect(
+    await page.locator("#main").evaluate((main) => {
+      const box = main.getBoundingClientRect();
+      const style = getComputedStyle(main);
+      const start = parseFloat(style.paddingLeft);
+      return [
+        box.x + start,
+        box.width - start - parseFloat(style.paddingRight),
+      ];
+    }),
+  ).toEqual([288, 1104]);
+
+  // AN-4: the entries of the rail move their colours alone
+  const moved = await mainNavigation(page)
+    .getByRole("link", { name: m.nav.accounts })
+    .evaluate((link) => getComputedStyle(link).transitionProperty);
+  for (const forbidden of ["all", "height", "width"]) {
+    expect(moved.split(", ")).not.toContain(forbidden);
+  }
+
+  // « g » then 3: the third entry of 17b §1.2, the h1 of its screen focused, under its breadcrumb
+  await page.keyboard.press("g");
+  await page.keyboard.press("3");
+  await expect(page).toHaveURL(bo("/inscrits"));
+  await expect(heading).toBeFocused();
+  await expect(crumbs.getByRole("listitem")).toHaveText([
+    m.nav.accounts,
+    m.nav.signups,
+  ]);
+  await expect(page.locator("[aria-current]")).toHaveCount(1);
+
+  // typed in a field, both keys are the field's own
+  const search = page.getByLabel(m.accounts.search, { exact: true });
+  await search.pressSequentially("g1?");
+  await expect(search).toHaveValue("g1?");
+  await expect(page).toHaveURL(bo("/inscrits"));
+  await heading.focus();
+
+  const opener = page.getByRole("button", {
+    name: m.shell.shortcuts,
+    exact: true,
+  });
+  await opener.click();
+  const list = page.getByRole("dialog", { name: m.shell.help.title });
+  await expect(list).toContainText(m.shell.help.goKeys(7));
+  const close = list.getByRole("button", { name: m.shell.help.close });
+  await expect(close).toBeFocused();
+  await page.keyboard.press("g");
+  await page.keyboard.press("1");
+  await expect(page).toHaveURL(bo("/inscrits"));
+  await page.keyboard.press("Escape");
+  await expect(list).toBeHidden();
+  await expect(opener).toBeFocused();
+
+  // from the button too: a number without an entry does nothing, the next one is read
+  await page.keyboard.press("g");
+  await page.keyboard.press("5");
+  await page.keyboard.press("g");
+  await page.keyboard.press("1");
+  await expect(page).toHaveURL(bo("/accueil"));
+});
+
+test("RUC-AX: the shell, its surtitles and the list of its shortcuts pass axe (WCAG 2.2 AA) without a sideways scroll from 768 to 1 440 px, as does the screen under 768 px", async ({
+  page,
+}) => {
+  await seedInternal(page, "agent", "Axel");
+  await page.goto(bo("/files/profils-marque"));
+  const nav = mainNavigation(page);
+  const surtitle = m.shell.navGroups.verifications;
+  await expect(
+    nav.getByRole("list", { name: surtitle }).getByRole("link"),
+  ).toHaveCount(4);
+  await expect(page.getByText(m.queueList.loading)).toHaveCount(0);
+  for (const width of [1440, 1280, LG, MD]) {
+    await page.setViewportSize({ width, height: 900 });
+    // RU-19: in the strip, the surtitles are read and not seen
+    const seen = await nav
+      .getByText(surtitle, { exact: true })
+      .evaluate((element) => element.getBoundingClientRect().width > 1);
+    expect(seen, `surtitle at ${String(width)} px`).toBe(width >= LG);
+    expect(await pageScrollsSideways(page)).toBe(false);
+    if (width >= LG) {
+      await expectNoAxeViolation(page, `coquille à ${String(width)} px`, {
+        wcag22: true,
+      });
+    }
+  }
+  await page.setViewportSize({ width: LG, height: 900 });
+  await page
+    .getByRole("button", { name: m.shell.shortcuts, exact: true })
+    .first()
+    .click();
+  // read once it has faded in: axe measures the colours as they are drawn
+  await expect(page.getByRole("dialog")).toHaveCSS("opacity", "1");
+  await expectNoAxeViolation(page, "raccourcis de la coquille à 1024 px", {
+    wcag22: true,
+  });
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: m.shell.workstationOnly.title,
+    }),
+  ).toBeVisible();
+  await expectNoAxeViolation(page, "coquille sous 768 px", { wcag22: true });
+});
+
 test("TD6.3: the banners are read again at each client navigation; the environment is always written", async ({
   page,
   browser,
