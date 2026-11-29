@@ -197,6 +197,20 @@ export const PHOTO_CARD_WHY_CLASSES =
 /** A refusal of the heart (a full list, a creator no longer shown): its sentence under the lines, in words. */
 export const PHOTO_CARD_REFUSAL_CLASSES = "text-sm text-feedback-warning-text";
 
+/**
+ * The identified card (C31 `identified`) is a card of the backoffice, drawn by no member page (G-8): ▮ after its
+ * name, its lines whole, never clamped, a blocked pair in words after a cross, and under them what has controls of
+ * its own, raised above the stretched link.
+ */
+export const PHOTO_CARD_MARK_CLASSES = "text-text-secondary";
+export const PHOTO_CARD_FULL_LINE_CLASSES = "text-sm text-text-secondary";
+export const PHOTO_CARD_BLOCKED_CLASSES =
+  "flex items-start gap-1 text-sm font-semibold text-feedback-error-text";
+export const PHOTO_CARD_BLOCKED_ICON_CLASSES =
+  "size-(--size-icon-sm) shrink-0 text-feedback-error-icon";
+export const PHOTO_CARD_DETAILS_CLASSES =
+  "relative z-(--z-raised) mt-1 flex flex-col gap-2 text-sm text-text-secondary";
+
 /** The note of a selection: under the lines, after a hairline. */
 export const PHOTO_CARD_NOTE_CLASSES = cn(
   "flex flex-col gap-2 border-t-(length:--border-width-thin) border-border-subtle pt-2 text-sm",

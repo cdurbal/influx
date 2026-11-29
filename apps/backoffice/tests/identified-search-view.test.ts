@@ -13,6 +13,8 @@ import {
   IDENTIFIED_PROFILE_STATES,
   type IdentifiedCreatorRow,
 } from "@influx/contracts/identified-creator-search";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
   activePlaceOf,
@@ -48,6 +50,8 @@ import {
   withoutCriterion,
   withTopic,
 } from "../src/components/identified-search-view";
+import { IdentifiedFacets } from "../src/components/IdentifiedFacets";
+import { CreatorCard } from "../src/components/IdentifiedResults";
 import { messages } from "../src/messages/fr";
 
 const CAMPAIGN = "7f1c3c1e-2d0b-4a52-9c5e-0d3b8f7a1b22";
@@ -429,5 +433,119 @@ describe("L3G-fix-1: the findings J1, J3 and J5 of the review", () => {
     expect(criteriaOf({ F1: "sport_fitness" })[0]?.text).toBe(
       t.criteria.topic("Sport et fitness"),
     );
+  });
+});
+
+/** The markup of the identified card of a row. */
+function cardOf(overrides: Partial<IdentifiedCreatorRow> = {}): string {
+  return renderToStaticMarkup(
+    createElement(CreatorCard, { view: rowViewOf(rowOf(overrides)) }),
+  );
+}
+
+describe("RUC-T7: the identified card (C31) and the facets in their dialog (C28)", () => {
+  it("names the card by the real name, its one record link addressed by the account id alone, ▮ said in words, no heart, no picture, no text of an image", () => {
+    const markup = cardOf();
+    expect(markup).toContain('data-photo-card="identified"');
+    const named = /<article aria-labelledby="([^"]+)"/.exec(markup)?.[1];
+    expect(markup).toContain(`<span id="${named}">Camille Durand</span>`);
+    expect(markup).toMatch(
+      new RegExp(
+        `<a href="/inscrits/${CAMPAIGN}" class="[^"]*"><span id="[^"]+">Camille Durand</span><span aria-hidden="true" class="text-bo-identified-accent"> ▮</span><span class="sr-only"> \\(lecture enregistrée\\)</span></a>`,
+      ),
+    );
+    expect(markup).not.toMatch(
+      /<img|\ssrc=|\salt=|aria-pressed|data-photo-heart|data-photo-track/,
+    );
+    // No attribute carries the name; the handle stands in one address alone, that of its outside link.
+    const attributes = [...markup.matchAll(/\s[a-z-]+="([^"]*)"/g)].map(
+      (match) => match[1] ?? "",
+    );
+    expect(attributes.filter((value) => /camille/i.test(value))).toEqual([
+      "https://www.instagram.com/camille.d",
+    ]);
+    // The agent in charge is said whole, on a card that has no column head.
+    expect(markup).toContain(t.row.noOwner);
+    expect(
+      cardOf({ ownerAgent: { accountId: CAMPAIGN, firstName: "Alice" } }),
+    ).toContain("Responsable : Alice");
+  });
+
+  it("loses nothing of a row: handle, state, audience, badges, reasons and every exact value folded and whole, never clamped", () => {
+    const markup = cardOf({ status: "draft" });
+    const view = rowViewOf(rowOf({ status: "draft" }));
+    for (const words of [
+      view.alias,
+      "@camille.d",
+      `${t.unpublished} · ${t.states.draft}`,
+      ...view.audience,
+      ...view.badges,
+      t.row.why(view.why),
+      t.row.exactValues,
+      ...view.exact,
+    ]) {
+      expect(markup, words).toContain(words);
+    }
+    expect(markup).toMatch(/<details(?![^>]* open)[^>]*data-disclosure="fold"/);
+    expect(markup).toContain('target="_blank" rel="noopener noreferrer"');
+    expect(markup).not.toContain("line-clamp");
+  });
+
+  it("says a blocked pair by one sentence after a cross and the word of its state, never a motive nor an author", () => {
+    const markup = cardOf({ blocked: true });
+    expect(markup).toMatch(
+      /<p data-photo-blocked="" class="[^"]*text-feedback-error-text[^"]*"><svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg><span>Vous ne pouvez pas proposer ce créateur à cette marque\.<\/span><\/p>/,
+    );
+    expect(markup).toContain(t.row.blockedState);
+    expect(markup).not.toMatch(/motif|auteur/i);
+    expect(cardOf()).not.toContain("data-photo-blocked");
+  });
+
+  it("holds the bar (the pill « Filtres », one chip that takes each criterion away) and a dialog of every served facet in order, the internal ones inside the identified block, no count before the search", () => {
+    const markup = renderToStaticMarkup(
+      createElement(IdentifiedFacets, {
+        applied: { F1: "beauty", G2: ["draft"] },
+        onApply: () => undefined,
+        onRemove: () => undefined,
+      }),
+    );
+    const [bar = "", dialog = ""] = markup.split("<dialog");
+    expect(bar).toContain(`aria-label="${t.criteria.label}"`);
+    expect(bar).toContain(t.facets.pill);
+    expect(bar).toContain(t.facets.activeCount(2));
+    for (const criterion of criteriaOf({ F1: "beauty", G2: ["draft"] })) {
+      expect(bar).toContain(
+        `aria-label="${t.criteria.remove(criterion.text)}"`,
+      );
+    }
+    expect(bar).not.toContain("data-identified-frame");
+
+    // Every facet served, in the order of the screen; F6-share comes once a country is chosen.
+    const names = [...dialog.matchAll(/ name="([^"]+)"/g)].map(
+      (match) => match[1] ?? "",
+    );
+    expect([...new Set(names)]).toEqual([
+      "F1",
+      "F3",
+      "F4",
+      "F6",
+      "F8",
+      "F11",
+      "F17",
+      "G1",
+      "G2",
+      "G9",
+      "G10",
+    ]);
+    const [common = "", internal = ""] = dialog.split(
+      'data-identified-frame="block"',
+    );
+    expect(common).toContain(t.facets.shared);
+    expect(common).not.toMatch(/ name="G\d/);
+    expect(internal).toContain(t.facets.internal);
+    expect(internal).not.toMatch(/ name="F\d/);
+    expect(dialog).toContain(t.facets.submit);
+    expect(dialog).toContain(t.facets.reset);
+    expect(dialog).not.toMatch(/\d+ créateurs?\b/);
   });
 });

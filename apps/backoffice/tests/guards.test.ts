@@ -364,13 +364,13 @@ describe("G3i (a), TK7.3 and TK7.5: no inscribed KEO token, no fluid size, no sm
 });
 
 // G-9 (RUC-06; jalons/ruc/modele-archi.md §9; 17b §4.9, §6.2): the fifth hue of the identified view is never an
-// action, a success, an alert nor a screen's own colour: the classes of C62 alone read it (line 07 adds those of the
-// photo card).
-describe("G-9: the hue of the identified view in the classes of C62 alone", () => {
+// action, a success, an alert nor a screen's own colour: the classes of C62 and, since RUC-07, those of the photo
+// card (▮ after the real name of the identified card) alone read it.
+describe("G-9: the hue of the identified view in the classes of C62 and of the identified card alone", () => {
   const reader = "src/components/ui/identified-view-classes.ts";
-  const readers = [reader];
+  const readers = [reader, "src/components/ui/photo-card-classes.ts"];
 
-  it("reads bo-identified-accent and bo-identified-bg in identified-view-classes.ts alone", () => {
+  it("reads bo-identified-accent and bo-identified-bg in those two modules alone", () => {
     for (const token of ["bo-identified-accent", "bo-identified-bg"]) {
       expect(findTokenUseOutside(BACKOFFICE_ROOT, token, readers)).toEqual([]);
     }
@@ -913,5 +913,75 @@ describe("G-6: the component state board of the backoffice", () => {
       expect(stateBoardConfig(environment)).toEqual({});
     }
     expect(nextConfig).not.toHaveProperty("pageExtensions");
+  });
+});
+
+// RUC-07 (10 RG71, RG76; 17b §4.9; D45, D46): a real name, a handle or the address of a profile leaves apps/api for
+// the identified view alone. The structure says it: the identified card is drawn by one screen module (and the state
+// board, with synthetic data), the worded row that holds the identity is read by that module alone, and the one screen
+// that draws it returns nothing outside C62.
+describe("RUC-07: no identity outside the identified view", () => {
+  const RESULTS = "src/components/IdentifiedResults.tsx";
+  const SCREEN = "src/components/IdentifiedSearchScreen.tsx";
+  const sources = SOURCE_FILES.filter((file) => /\.tsx?$/.test(file)).map(
+    (file) => ({ file: relative(file), source: readFileSync(file, "utf8") }),
+  );
+  type Source = (typeof sources)[number];
+
+  const identifiedCardsIn = (files: readonly Source[]): string[] =>
+    files
+      .filter(({ source }) =>
+        /<PhotoCard\b[^>]*?\bvariant="identified"/s.test(source),
+      )
+      .map(({ file }) => file)
+      .sort();
+
+  const importersOf = (module: string, files: readonly Source[]): string[] =>
+    files
+      .filter(({ source }) =>
+        importSpecifiers(source).some((specifier) =>
+          specifier.endsWith(`/${module}`),
+        ),
+      )
+      .map(({ file }) => file)
+      .sort();
+
+  /** Whether what the component returns opens on the identified zone and closes it, nothing beside it. */
+  const returnsInsideTheZone = (source: string): boolean =>
+    /return \(\s*<IdentifiedView\s+variant="zone"[\s\S]*?<IdentifiedResults\b[\s\S]*?<\/IdentifiedView>\s*\);/.test(
+      source,
+    );
+
+  it("draws the identified card in the results of the search and on the state board alone", () => {
+    expect(identifiedCardsIn(sources)).toEqual([
+      "src/app/state-board/identified.board.tsx",
+      RESULTS,
+    ]);
+    const stray = {
+      file: "src/components/Stray.tsx",
+      source: '<PhotoCard\n  href="/x"\n  variant="identified"\n/>',
+    };
+    expect(identifiedCardsIn([stray])).toEqual([stray.file]);
+  });
+
+  it("reads the worded row, with its names and handles, in the results alone, drawn by the search screen alone, inside C62", () => {
+    expect(
+      sources
+        .filter(({ source }) =>
+          /import \{[^}]*\browViewOf\b[^}]*\} from "\.\/identified-search-view"/.test(
+            source,
+          ),
+        )
+        .map(({ file }) => file),
+    ).toEqual([RESULTS]);
+    expect(importersOf("IdentifiedResults", sources)).toEqual([SCREEN]);
+    const screen = sources.find(({ file }) => file === SCREEN)?.source ?? "";
+    expect(returnsInsideTheZone(screen)).toBe(true);
+    // The detector sees a result drawn beside the zone.
+    expect(
+      returnsInsideTheZone(
+        'return (\n <>\n <IdentifiedView variant="zone"></IdentifiedView>\n <IdentifiedResults />\n </>\n );',
+      ),
+    ).toBe(false);
   });
 });

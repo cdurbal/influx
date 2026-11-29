@@ -8,6 +8,9 @@
 // both searches are in the journal with the proposal they come from. The creators, the brand, its campaign and the
 // block are written by the base (their decisions are not under test); the screens' words are the locale files',
 // never copies. The creators live in ONE audience country that no other file uses (SJ). No amount anywhere.
+// RUC-07 (RUC-T7, folded into the first case for the budget of the line): the results are identified cards and the
+// facets a dialog behind the pill « Filtres » that applies nothing until « Rechercher »; no identity and no violet
+// stands outside the identified view.
 // Budget 9 s per case.
 import { messages as bo } from "../../backoffice/src/messages/fr";
 import { expectNoAxeViolation } from "./support/axe";
@@ -33,6 +36,9 @@ const S = bo.identifiedSearch;
 /** The audience country of the creators of this file: FO and AX are the brand search's, GL the base tests'. */
 const COUNTRY = "SJ";
 const COUNTRY_NAME = "Svalbard et Jan Mayen";
+
+/** The violet of the identified view as the browser computes it (--color-bo-identified-accent). */
+const VIOLET = "rgb(167, 139, 250)";
 
 /** What the cleanup needs to find again: the agents who searched, the brands, the campaigns. */
 const agents: string[] = [];
@@ -129,11 +135,11 @@ test("L3G-E1: the marker comes before the names; the identities, the handle as a
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(S.title);
 
   // The marker: a bar of 4 px, a written heading, the warning; the rail holds the entry, current.
-  const frame = page.locator("[data-identified-frame]");
+  const frame = page.locator('[data-identified-frame="zone"]');
   await expect(frame).toContainText(S.frame.mark);
   await expect(frame).toContainText(S.frame.lead);
   await expect(frame).toContainText(S.frame.warning);
-  const bar = page.locator("[data-identified-bar]");
+  const bar = frame.locator("> [data-identified-bar]");
   await expect(bar).toBeVisible();
   expect(Math.round((await bar.boundingBox())?.width ?? 0)).toBe(4);
   await expect(
@@ -143,18 +149,50 @@ test("L3G-E1: the marker comes before the names; the identities, the handle as a
   ).toHaveAttribute("aria-current", "page");
 
   // The facets of the brand's search and the internal ones; the country of the journeys narrows to its creators.
-  const facets = page.getByRole("form", { name: S.facets.title });
+  const searches = () =>
+    withSql(async (sql) => {
+      const [found] = await sql<{ total: number }[]>`
+        select count(*)::int as total from search.search_queries
+         where account_id = ${agent.accountId}`;
+      return found?.total;
+    });
+  const results = page.getByRole("region", { name: S.results.label });
+  await expect(results.locator("[data-result-count]")).toBeVisible();
+  const opener = page
+    .getByRole("group", { name: S.criteria.label })
+    .getByRole("button", { name: S.facets.pill });
+  await opener.click();
+  const facets = page.getByRole("dialog", { name: S.facets.pill });
   await expect(facets).toContainText(S.facets.shared);
   await expect(facets).toContainText(S.facets.internal);
-  await facets.getByLabel(S.facets.audienceCountry).selectOption(COUNTRY);
-  await facets.getByRole("button", { name: S.facets.submit }).click();
+  // The internal facets stand inside the identified block (C62).
+  await expect(facets.locator('[data-identified-frame="block"]')).toContainText(
+    S.facets.internal,
+  );
+  await expectNoAxeViolation(page, "identified filters, 1 440", {
+    wcag22: true,
+  });
 
-  const results = page.getByRole("region", { name: S.results.label });
+  // The draft is given up by Escape: no search leaves, the focus is back on the pill.
+  const country = facets.getByLabel(S.facets.audienceCountry);
+  await country.selectOption(COUNTRY);
+  await page.keyboard.press("Escape");
+  await expect(facets).toBeHidden();
+  await expect(opener).toBeFocused();
+  expect(await searches()).toBe(1);
+  await opener.click();
+  await expect(country).toHaveValue("");
+  await country.selectOption(COUNTRY);
+  await facets.getByRole("button", { name: S.facets.submit }).click();
+  await expect(facets).toBeHidden();
+
   await expect(results.locator("[data-result-count]")).toHaveAttribute(
     "data-result-count",
     "2",
   );
   await expect(results).toContainText(S.results.exactNote);
+  await expect(results.locator("[data-result-count]")).toBeFocused();
+  expect(await searches()).toBe(2);
 
   // The identities: the name and the alias, the handle as a link that opens outside INFLUX.
   const row = results.locator(`[data-creator-row="${first.alias}"]`);
@@ -174,7 +212,43 @@ test("L3G-E1: the marker comes before the names; the identities, the handle as a
   const figure = new Intl.NumberFormat("fr-FR").format(EXACT_FOLLOWERS);
   await expect(exact).toContainText(`${figure} abonnés`);
   await expect(exact).toContainText("Lyon");
-  await expect(row.getByRole("cell").first()).toBeVisible();
+  // The card is named by the real name; its one record link says that the read is logged. No picture.
+  const name = `Camille Seed ${tag}`;
+  await expect(
+    row
+      .getByRole("article", { name, exact: true })
+      .getByRole("link", { name: `${name} ${S.row.loggedRead}` }),
+  ).toHaveAttribute("href", `/inscrits/${first.accountId}`);
+  await expect(results.locator("img")).toHaveCount(0);
+
+  // Taken out of the identified view, the document, its title and its address hold no identity and no violet.
+  const outside = await page.evaluate(
+    ({ identities, violet }) => {
+      const copy = document.documentElement.cloneNode(true) as HTMLElement;
+      for (const area of copy.querySelectorAll("[data-identified-frame]")) {
+        area.remove();
+      }
+      const rest = `${copy.outerHTML} ${document.title} ${window.location.href}`;
+      const violetOnes = [...document.querySelectorAll("body *")].filter(
+        (element) => {
+          const style = getComputedStyle(element);
+          return [style.color, style.backgroundColor].includes(violet);
+        },
+      );
+      return {
+        leaked: identities.filter((identity) => rest.includes(identity)),
+        violetSeen: violetOnes.length > 0,
+        violetOutside: violetOnes.filter(
+          (element) => element.closest("[data-identified-frame]") === null,
+        ).length,
+      };
+    },
+    {
+      identities: [name, first.handle, first.profileUrl],
+      violet: VIOLET,
+    },
+  );
+  expect(outside).toEqual({ leaked: [], violetSeen: true, violetOutside: 0 });
 
   // No box to tick (the selection comes with « Proposer », Lot 4), no export, no tariff, no amount (D78, D48).
   await expect(results.locator('input[type="checkbox"]')).toHaveCount(0);
@@ -194,6 +268,14 @@ test("L3G-E1: the marker comes before the names; the identities, the handle as a
   await expectNoAxeViolation(page, "identified search, 1 440", {
     wcag22: true,
   });
+  await page.setViewportSize({ width: 768, height: 900 });
+  expect(
+    await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+    ),
+  ).toBeLessThanOrEqual(0);
 });
 
 test("L3G-E1: a profile not published is labelled in words and a pair blocked with the brand of the campaign says one sentence, never its motive nor its author (RG71, 17b l. 868-869), at 1 280 px", async ({
@@ -285,7 +367,7 @@ test("L3G-E1: the compatible creators of a campaign open the search with the fac
   await expect(page.locator("[data-prefill-line]")).toContainText(
     S.origin.prefilled(campaign.title),
   );
-  const chips = page.getByRole("list", { name: S.criteria.label });
+  const chips = page.getByRole("group", { name: S.criteria.label });
   await expect(chips).toContainText(S.criteria.topic("Beauté"));
   await expect(chips).toContainText(S.criteria.networks("Instagram"));
   await expect(chips).toContainText(S.criteria.audienceCountry(COUNTRY_NAME));

@@ -4367,6 +4367,10 @@ export const messages = {
     },
     facets: {
       title: "Facettes",
+      pill: "Filtres",
+      activeCount: (count: number) =>
+        count === 1 ? "1 filtre actif" : `${count} filtres actifs`,
+      close: "Fermer",
       shared: "Facettes de la marque",
       internal: "Facettes internes",
       submit: "Rechercher",
@@ -4498,7 +4502,6 @@ export const messages = {
     sortLabel: "Trier par",
     results: {
       label: "Résultats de la recherche",
-      tableLabel: "Tableau des créateurs",
       pages: "Pagination des résultats",
       count: (total: number) =>
         total === 1
@@ -4516,15 +4519,10 @@ export const messages = {
       noSelection:
         "Aucune sélection ici : la sélection multiple n’est pas encore disponible.",
     },
-    columns: {
-      creator: "Créateur",
-      audience: "Audience",
-      badges: "Badges",
-      state: "État",
-      owner: "Responsable",
-    },
     row: {
       unnamed: "Nom non renseigné",
+      loggedRead: "(lecture enregistrée)",
+      ownedBy: (name: string) => `Responsable : ${name}`,
       opensOutside: "(ouvre hors d’INFLUX)",
       noHandle: "Pseudo non renseigné",
       noBadge: "Aucun badge",

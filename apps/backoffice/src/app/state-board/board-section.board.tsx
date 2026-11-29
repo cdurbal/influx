@@ -14,6 +14,7 @@ export const BOARD_FAMILIES = {
   table: "Tableau, filtres et pied",
   decision: "Cadre de décision",
   record: "Fiche, historique et vue identifiée",
+  identified: "Cartes et filtres de la vue identifiée",
 } as const;
 
 export type BoardFamily = keyof typeof BOARD_FAMILIES;

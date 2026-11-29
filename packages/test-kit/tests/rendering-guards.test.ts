@@ -308,14 +308,18 @@ describe("TK7.1 G3d and G8 (RU-04, D88): a scrim read over the lightest photo, t
   // card for the members and nothing for the backoffice; the cases of RUA stand, and a module of one front's list
   // read in the other front, or listed and absent, is reported (negative cases). Changed in RUB-09b: the counter of
   // the gallery reads the scrim of 75 %, so its classes join the members' list; a listed module of the two that is
-  // absent is reported on its own (negative case).
+  // absent is reported on its own (negative case). Changed in RUC-07 (G-9): the backoffice's list takes the twins of
+  // the two modules; the member reads are still refused under an empty list, and under the backoffice's own.
   it("confines the four tokens to the list of PHOTO_EFFECT_READERS of each front: a read elsewhere is reported, a comment is not, a module of the other front's list is not allowed (G8)", () => {
     expect(PHOTO_EFFECT_READERS).toEqual({
       web: [
         "src/components/member/ui/photo-card-classes.ts",
         "src/components/member/ui/media-gallery-classes.ts",
       ],
-      backoffice: [],
+      backoffice: [
+        "src/components/ui/photo-card-classes.ts",
+        "src/components/ui/media-gallery-classes.ts",
+      ],
     });
     const memberFront = path.join(TEMP_ROOT, "photo-member-front");
     const [memberReader, galleryReader] = PHOTO_EFFECT_READERS.web;
@@ -344,12 +348,14 @@ describe("TK7.1 G3d and G8 (RU-04, D88): a scrim read over the lightest photo, t
     expect(findPhotoEffectUse(memberFront, PHOTO_EFFECT_READERS.web)).toEqual(
       [],
     );
-    expect(
-      findPhotoEffectUse(memberFront, PHOTO_EFFECT_READERS.backoffice),
-    ).toEqual([
+    const memberReads = [
       `${galleryReader}:1: export const COUNT = "bg-(--effect-photo-scrim)";`,
       `${memberReader}:1: export const HEART = "fill-(--effect-photo-scrim-soft)";`,
-    ]);
+    ];
+    expect(findPhotoEffectUse(memberFront, [])).toEqual(memberReads);
+    expect(
+      findPhotoEffectUse(memberFront, PHOTO_EFFECT_READERS.backoffice),
+    ).toEqual(expect.arrayContaining(memberReads));
     expect(
       findPhotoEffectUse(
         path.join(TEMP_ROOT, "photo-empty-front"),

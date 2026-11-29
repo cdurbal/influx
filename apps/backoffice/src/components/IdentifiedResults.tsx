@@ -1,12 +1,14 @@
 "use client";
 
-// The results of the identified search (docs/mvp/10 RG71, RG76, RG77; 17b §3.3; jalons/l3g/modele.md §1, §8; L3G-12):
-// the facets applied as chips that each take one away, the exact count, the sort, a semantic table (name and alias on
-// two lines, the handle as a link that opens outside INFLUX, the audience, the badges, the state in words, the agent
-// in charge), the explanation under each row and the exact values folded, the states (loading, none, refused), the
-// pages. No box to tick (the multiple selection comes with « Proposer », Lot 4, Q3), no export, no infinite scroll, no
-// tariff (D78). A row blocked with the brand of the campaign says its sentence and nothing else: never the motive nor
-// the author (RG71). It only draws: the rules are the database's.
+// The results of the identified search (docs/mvp/10 RG71, RG76, RG77; 17b §3.3; jalons/l3g/modele.md §1, §8; L3G-12;
+// 22-refonte-ux-ui/02b C31, jalons/ruc/modele-archi.md §5 E7): the exact count, the sort, one identified card per
+// creator (the real name as its one link, to the record of the account, a logged read; the alias and the agent in
+// charge; the handles as links that open outside INFLUX; the state in words, the audience, the badges, the explanation
+// and the exact values folded), the states (loading, none, refused), the pages. The facets applied and their dialog are
+// IdentifiedFacets'. No box to tick (the multiple selection comes with « Proposer », Lot 4, Q3), no export, no
+// infinite scroll, no tariff (D78). A card blocked with the brand of the campaign says its sentence, never the motive
+// nor the author (RG71). It only draws: the rules are the database's. A card shows a real name: this module is drawn
+// by IdentifiedSearchScreen alone, inside the identified view (C62; D45, D46).
 import type { IdentifiedCreatorSearchResponse } from "@influx/contracts/identified-creator-search";
 import { useEffect, useRef } from "react";
 import { messages } from "@/messages/fr";
@@ -16,16 +18,12 @@ import {
   LINK_CLASSES,
   SELECT_CLASSES,
   SMALL_SECONDARY_CLASSES,
-  TABLE_CLASSES,
-  TD_CLASSES,
-  TH_CLASSES,
-  rowClasses,
 } from "./bo-classes";
-import { DenseTableRegion } from "./DenseTableRegion";
 import { ErrorNotice } from "./ErrorNotice";
+import { Disclosure } from "./ui/Disclosure";
 import { BanIcon, ExternalLinkIcon, TriangleAlertIcon } from "./ui/icons";
+import { PhotoCard } from "./ui/PhotoCard";
 import {
-  criteriaOf,
   emptyHintOf,
   sortOf,
   sortOptions,
@@ -43,42 +41,6 @@ export type SearchLoad =
   | { kind: "loading" }
   | { kind: "ok"; response: IdentifiedCreatorSearchResponse }
   | { kind: "error"; text: string };
-
-const CHIP_CLASSES =
-  "inline-flex min-h-(--size-bo-control) items-center gap-2 rounded-pill border-(length:--border-width-thin) border-border-strong bg-surface-raised px-3 text-sm text-text-primary";
-
-/** The facets applied, one chip each: its button names the facet it takes away. */
-function Chips({
-  filters,
-  onRemove,
-}: {
-  filters: Filters;
-  onRemove: (criterion: Criterion) => void;
-}) {
-  const criteria = criteriaOf(filters);
-  if (criteria.length === 0) {
-    return null;
-  }
-  return (
-    <ul aria-label={t.criteria.label} className="flex flex-wrap gap-2">
-      {criteria.map((criterion) => (
-        <li key={criterion.id} data-criterion={criterion.id}>
-          <span className={CHIP_CLASSES}>
-            {criterion.text}
-            <button
-              type="button"
-              onClick={() => onRemove(criterion)}
-              aria-label={t.criteria.remove(criterion.text)}
-              className="rounded-pill px-1 font-semibold underline"
-            >
-              {t.criteria.removeShort}
-            </button>
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 function Handles({ view }: { view: RowView }) {
   return (
@@ -138,64 +100,57 @@ function StateCell({ view }: { view: RowView }) {
   );
 }
 
-/** A creator: its row, then the line under it that explains why it comes and holds the exact values folded. */
-function CreatorRows({ view }: { view: RowView }) {
+/** What a card holds under its lines: every content of a creator, whole, nothing cut without a way to read it. */
+function CreatorDetails({ view }: { view: RowView }) {
   return (
-    <tbody data-creator-row={view.alias}>
-      <tr className={rowClasses(false)}>
-        <td className={TD_CLASSES}>
-          <div className="flex flex-col gap-1">
-            <span className="font-semibold">{view.legalName}</span>
-            <span className="text-sm text-text-secondary">{view.alias}</span>
-            <Handles view={view} />
-          </div>
-        </td>
-        <td className={`${TD_CLASSES} tabular-nums`}>
-          {view.audience.map((line) => (
-            <p key={line}>{line}</p>
+    <>
+      <Handles view={view} />
+      <StateCell view={view} />
+      <div className="tabular-nums">
+        {view.audience.map((line) => (
+          <p key={line} className="text-text-primary">
+            {line}
+          </p>
+        ))}
+      </div>
+      {view.badges.length === 0 ? (
+        <p>{t.row.noBadge}</p>
+      ) : (
+        <ul className="flex flex-col gap-1">
+          {view.badges.map((line) => (
+            <li key={line}>{line}</li>
           ))}
-        </td>
-        <td className={TD_CLASSES}>
-          {view.badges.length === 0 ? (
-            <span className="text-sm text-text-secondary">{t.row.noBadge}</span>
-          ) : (
-            <ul className="flex flex-col gap-1 text-sm">
-              {view.badges.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ul>
-          )}
-        </td>
-        <td className={TD_CLASSES}>
-          <StateCell view={view} />
-        </td>
-        <td className={TD_CLASSES}>{view.owner}</td>
-      </tr>
-      <tr>
-        <td
-          colSpan={5}
-          className="border-b-(length:--border-width-thin) border-border-subtle px-(--spacing-bo-cell-x) py-(--spacing-bo-cell-y) text-sm text-text-secondary"
-        >
-          {view.blocked ? (
-            <p className="font-semibold text-feedback-error-text">
-              {t.row.blockedPhrase}
-            </p>
-          ) : null}
-          <p>{t.row.why(view.why)}</p>
-          {view.vigilance === null ? null : <p>{view.vigilance}</p>}
-          <details className="mt-1">
-            <summary className="min-h-(--size-bo-control) cursor-pointer text-text-primary">
-              {t.row.exactValues}
-            </summary>
-            <ul className="flex flex-col gap-1 pb-1 tabular-nums">
-              {view.exact.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ul>
-          </details>
-        </td>
-      </tr>
-    </tbody>
+        </ul>
+      )}
+      <p>{t.row.why(view.why)}</p>
+      {view.vigilance === null ? null : <p>{view.vigilance}</p>}
+      <Disclosure variant="fold" summary={t.row.exactValues}>
+        <ul className="flex flex-col gap-1 tabular-nums">
+          {view.exact.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      </Disclosure>
+    </>
+  );
+}
+
+/**
+ * A creator as its identified card (C31). No visual is served to the agent yet: the ground of the photo stands alone,
+ * so no picture, no address of a file and no text of an image carries who it is.
+ */
+export function CreatorCard({ view }: { view: RowView }) {
+  return (
+    <PhotoCard
+      variant="identified"
+      href={view.recordHref}
+      media={[]}
+      name={view.legalName}
+      markLabel={t.row.loggedRead}
+      lines={[view.alias, view.ownerLine]}
+      blocked={view.blocked ? t.row.blockedPhrase : undefined}
+      details={<CreatorDetails view={view} />}
+    />
   );
 }
 
@@ -238,7 +193,6 @@ export function IdentifiedResults({
       aria-busy={load.kind === "loading"}
       className="flex min-w-0 flex-col gap-3"
     >
-      <Chips filters={filters} onRemove={onRemove} />
       {load.kind === "loading" ? (
         <>
           <p role="status" className={HELP_CLASSES}>
@@ -372,32 +326,17 @@ function Page({
           )}
         </div>
       ) : (
-        <DenseTableRegion label={t.results.tableLabel}>
-          <table className={TABLE_CLASSES}>
-            <thead>
-              <tr>
-                <th scope="col" className={TH_CLASSES}>
-                  {t.columns.creator}
-                </th>
-                <th scope="col" className={TH_CLASSES}>
-                  {t.columns.audience}
-                </th>
-                <th scope="col" className={TH_CLASSES}>
-                  {t.columns.badges}
-                </th>
-                <th scope="col" className={TH_CLASSES}>
-                  {t.columns.state}
-                </th>
-                <th scope="col" className={TH_CLASSES}>
-                  {t.columns.owner}
-                </th>
-              </tr>
-            </thead>
-            {views.map((view) => (
-              <CreatorRows key={view.key} view={view} />
-            ))}
-          </table>
-        </DenseTableRegion>
+        <ul className="grid grid-cols-(--grid-photo-cards) gap-x-5 gap-y-6">
+          {views.map((view) => (
+            <li
+              key={view.key}
+              data-creator-row={view.alias}
+              className="min-w-0"
+            >
+              <CreatorCard view={view} />
+            </li>
+          ))}
+        </ul>
       )}
       {response.capReached ? (
         <p role="status" className="text-sm text-feedback-warning-text">

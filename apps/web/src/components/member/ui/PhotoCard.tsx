@@ -6,6 +6,7 @@ import {
   BadgeCheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  CloseIcon,
   HeartIcon,
 } from "@/components/ui/icons";
 import {
@@ -13,11 +14,16 @@ import {
   PHOTO_ARROW_ICON_CLASSES,
   PHOTO_ARROW_NEXT_CLASSES,
   PHOTO_ARROW_PREVIOUS_CLASSES,
+  PHOTO_CARD_BLOCKED_CLASSES,
+  PHOTO_CARD_BLOCKED_ICON_CLASSES,
   PHOTO_CARD_BODY_CLASSES,
   PHOTO_CARD_CLASSES,
+  PHOTO_CARD_DETAILS_CLASSES,
+  PHOTO_CARD_FULL_LINE_CLASSES,
   PHOTO_CARD_HEAD_CLASSES,
   PHOTO_CARD_IMAGE_CLASSES,
   PHOTO_CARD_LINK_CLASSES,
+  PHOTO_CARD_MARK_CLASSES,
   PHOTO_CARD_NOTE_CLASSES,
   PHOTO_CARD_PHOTO_CLASSES,
   PHOTO_CARD_REFUSAL_CLASSES,
@@ -59,6 +65,11 @@ type PhotoCardBaseProps = {
   lines: readonly ReactNode[];
   /** « Proposé car … », on one line; its bold words are its label. Never a score (D11). */
   why?: ReactNode;
+  className?: string;
+};
+
+/** The heart of a card of the members, and what happens to the card in its list. */
+type PhotoCardHeartProps = {
   /** The creator is in the active list: the heart is filled. */
   saved?: boolean;
   /** The heart is pressed: the screen adds or removes; nothing is decided here. */
@@ -71,10 +82,16 @@ type PhotoCardBaseProps = {
   refusal?: string;
   /** The card leaves a selection: it fades out, and the screen removes it once done (02c, « en sortie »; R04 line 22). */
   leaving?: boolean;
-  className?: string;
 };
 
-type PhotoCardSearchProps = PhotoCardBaseProps & {
+type PhotoCardMemberProps = PhotoCardBaseProps &
+  PhotoCardHeartProps & {
+    markLabel?: undefined;
+    blocked?: undefined;
+    details?: undefined;
+  };
+
+type PhotoCardSearchProps = PhotoCardMemberProps & {
   /** A result of the search (2): the visuals in a track with its dots and, on hover, its arrows. */
   variant: "search";
   /** The names of the track and of its arrows: « Visuels du portfolio de Profil 93JMS4 », « Visuel précédent ». */
@@ -82,7 +99,7 @@ type PhotoCardSearchProps = PhotoCardBaseProps & {
   note?: undefined;
 };
 
-type PhotoCardShortlistProps = PhotoCardBaseProps & {
+type PhotoCardShortlistProps = PhotoCardMemberProps & {
   /** A card of a selection (9): the first visual alone, the heart that removes it, the note under it. */
   variant: "shortlist";
   carousel?: undefined;
@@ -90,7 +107,33 @@ type PhotoCardShortlistProps = PhotoCardBaseProps & {
   note?: ReactNode;
 };
 
-export type PhotoCardProps = PhotoCardSearchProps | PhotoCardShortlistProps;
+type PhotoCardIdentifiedProps = PhotoCardBaseProps & {
+  /**
+   * A creator in the identified view of the backoffice (13): its real name is the name of the card, with no heart and
+   * no track. A screen draws it inside the identified view alone (C62): a name never leaves it (D45, D46).
+   */
+  variant: "identified";
+  carousel?: undefined;
+  note?: undefined;
+  saved?: undefined;
+  onToggleSave?: undefined;
+  saveLabel?: undefined;
+  saving?: undefined;
+  refusal?: undefined;
+  leaving?: undefined;
+  /** The link opens a logged read: ▮ follows the name, and these words say it (« (lecture enregistrée) »). */
+  markLabel: string;
+  /** The pair is blocked with the brand: its sentence, after a cross. Never a motive nor an author (10 RG71). */
+  blocked?: string;
+  /** Under the lines, above the stretched link, so that its own controls are reached: whole, never clamped. */
+  details?: ReactNode;
+};
+
+export type PhotoCardProps =
+  PhotoCardSearchProps | PhotoCardShortlistProps | PhotoCardIdentifiedProps;
+
+/** The glyph of a logged read (17b §4.8): a sign and no word, the hidden text says it. */
+const LOGGED_MARK_GLYPH = " ▮";
 
 /** One visual: its picture, or the ground of the photo named by its words while the source is missing. */
 function Visual({
@@ -193,8 +236,9 @@ function Track({
  * The photo card (C31): a creator seen through the visuals of the portfolio, never who it is before the reveal. The
  * alias is the one link, stretched over the card; the heart adds the creator to the active list or removes it,
  * `aria-pressed`, and pops when it has just been filled (never green); the screen tells the outcome. In a search the
- * visuals are a track (X8) with dots and arrows; in a selection the first visual stands alone and a note follows. No
- * amount, no rate, no score (D48, D78, D11). It reads no address, no session and no width.
+ * visuals are a track (X8) with dots and arrows; in a selection the first visual stands alone and a note follows.
+ * Identified (the backoffice alone), the card takes the real name and has no heart: its link opens a logged read.
+ * No amount, no rate, no score (D48, D78, D11). It reads no address, no session and no width.
  */
 export function PhotoCard({
   href,
@@ -227,6 +271,8 @@ export function PhotoCard({
       ? variantProps.carousel
       : undefined;
   const first = media[0];
+  const identified =
+    variantProps.variant === "identified" ? variantProps : undefined;
 
   return (
     <article
@@ -249,33 +295,45 @@ export function PhotoCard({
         {badge === undefined ? null : (
           <span className={photoBadgeClasses(badge.tone)}>{badge.label}</span>
         )}
-        <button
-          type="button"
-          aria-pressed={saved}
-          aria-label={saveLabel}
-          aria-disabled={saving ? true : undefined}
-          aria-describedby={refusal === undefined ? undefined : refusalId}
-          data-photo-heart=""
-          className={photoHeartClasses(saved)}
-          onClick={() => {
-            if (!saving) {
-              onToggleSave?.();
-            }
-          }}
-        >
-          <HeartIcon
-            aria-hidden="true"
-            data-pop={popping ? "" : undefined}
-            className={photoHeartIconClasses(saved, popping)}
-            onAnimationEnd={() => setPopping(false)}
-          />
-        </button>
+        {identified !== undefined ? null : (
+          <button
+            type="button"
+            aria-pressed={saved}
+            aria-label={saveLabel}
+            aria-disabled={saving ? true : undefined}
+            aria-describedby={refusal === undefined ? undefined : refusalId}
+            data-photo-heart=""
+            className={photoHeartClasses(saved)}
+            onClick={() => {
+              if (!saving) {
+                onToggleSave?.();
+              }
+            }}
+          >
+            <HeartIcon
+              aria-hidden="true"
+              data-pop={popping ? "" : undefined}
+              className={photoHeartIconClasses(saved, popping)}
+              onAnimationEnd={() => setPopping(false)}
+            />
+          </button>
+        )}
       </div>
       <div className={PHOTO_CARD_BODY_CLASSES}>
         <div className={PHOTO_CARD_HEAD_CLASSES}>
-          <a id={nameId} href={href} className={PHOTO_CARD_LINK_CLASSES}>
-            {name}
-          </a>
+          {identified === undefined ? (
+            <a id={nameId} href={href} className={PHOTO_CARD_LINK_CLASSES}>
+              {name}
+            </a>
+          ) : (
+            <a href={href} className={PHOTO_CARD_LINK_CLASSES}>
+              <span id={nameId}>{name}</span>
+              <span aria-hidden="true" className={PHOTO_CARD_MARK_CLASSES}>
+                {LOGGED_MARK_GLYPH}
+              </span>
+              <span className="sr-only"> {identified.markLabel}</span>
+            </a>
+          )}
           {verified === undefined ? null : (
             <span
               data-photo-verified=""
@@ -294,12 +352,31 @@ export function PhotoCard({
           )}
         </div>
         {lines.map((line, index) => (
-          <p key={index} className={photoCardLineClasses(index === 0)}>
+          <p
+            key={index}
+            className={
+              identified === undefined
+                ? photoCardLineClasses(index === 0)
+                : PHOTO_CARD_FULL_LINE_CLASSES
+            }
+          >
             {line}
           </p>
         ))}
         {why === undefined ? null : (
           <p className={PHOTO_CARD_WHY_CLASSES}>{why}</p>
+        )}
+        {identified?.blocked === undefined ? null : (
+          <p data-photo-blocked="" className={PHOTO_CARD_BLOCKED_CLASSES}>
+            <CloseIcon
+              aria-hidden="true"
+              className={PHOTO_CARD_BLOCKED_ICON_CLASSES}
+            />
+            <span>{identified.blocked}</span>
+          </p>
+        )}
+        {identified?.details === undefined ? null : (
+          <div className={PHOTO_CARD_DETAILS_CLASSES}>{identified.details}</div>
         )}
       </div>
       {refusal === undefined ? null : (

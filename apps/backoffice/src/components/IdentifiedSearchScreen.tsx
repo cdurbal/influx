@@ -170,6 +170,8 @@ function IdentifiedSearch({ wanted }: { wanted: string | null }) {
   }, []);
   const apply = (next: Partial<SearchQuery>) => run({ ...current, ...next });
   const applyFilters = (filters: Filters) => apply({ filters, page: 1 });
+  const removeCriterion = (criterion: Criterion) =>
+    applyFilters(withoutCriterion(current.filters, criterion));
   const clearPrefill = () => {
     setPrefillCleared(true);
     run({ ...current, filters: {}, page: 1 });
@@ -189,25 +191,21 @@ function IdentifiedSearch({ wanted }: { wanted: string | null }) {
         cleared={prefillCleared}
         onClear={clearPrefill}
       />
-      <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-(--grid-bo-identified)">
-        <IdentifiedFacets
-          applied={current.filters}
-          onApply={applyFilters}
-          onReset={() => applyFilters({})}
-        />
-        <IdentifiedResults
-          filters={current.filters}
-          sort={current.sort}
-          load={load}
-          onRemove={(criterion: Criterion) =>
-            applyFilters(withoutCriterion(current.filters, criterion))
-          }
-          onSort={(sort: CreatorSearchSort) => apply({ sort, page: 1 })}
-          onPage={(page: number) => apply({ page })}
-          onRetry={() => run({ ...current })}
-          takeFocusRequest={takeFocusRequest}
-        />
-      </div>
+      <IdentifiedFacets
+        applied={current.filters}
+        onApply={applyFilters}
+        onRemove={removeCriterion}
+      />
+      <IdentifiedResults
+        filters={current.filters}
+        sort={current.sort}
+        load={load}
+        onRemove={removeCriterion}
+        onSort={(sort: CreatorSearchSort) => apply({ sort, page: 1 })}
+        onPage={(page: number) => apply({ page })}
+        onRetry={() => run({ ...current })}
+        takeFocusRequest={takeFocusRequest}
+      />
     </IdentifiedView>
   );
 }

@@ -127,14 +127,17 @@ export const KEO_COLOR_MIX: readonly ColorMixAllowance[] = [
  * ones allowed to (G8; RU-04), one list per front: a module listed for the members allows nothing in
  * the backoffice. The component that lays an element on a photo adds its module of classes here, in
  * the commit that reads the token: the photo card (C31, RUB-09a) and the counter of the gallery (C34,
- * RUB-09b); the backoffice lists its twins when RUC delivers them.
+ * RUB-09b); their twins of the backoffice since RUC-07.
  */
 export const PHOTO_EFFECT_READERS = {
   web: [
     "src/components/member/ui/photo-card-classes.ts",
     "src/components/member/ui/media-gallery-classes.ts",
   ],
-  backoffice: [],
+  backoffice: [
+    "src/components/ui/photo-card-classes.ts",
+    "src/components/ui/media-gallery-classes.ts",
+  ],
 } as const satisfies Readonly<Record<string, readonly string[]>>;
 
 // ---------------------------------------------------------------------------------------------
@@ -521,12 +524,12 @@ export const SHARED_CATALOGUE: readonly SharedCatalogueEntry[] = [
   { name: "Disclosure", backoffice: "delivered" },
   { name: "DateField", backoffice: "delivered" },
   { name: "Dialog", backoffice: "delivered" },
-  { name: "FiltersDialog", backoffice: "pending" },
+  { name: "FiltersDialog", backoffice: "delivered" },
   { name: "FilterBar", backoffice: "delivered" },
   { name: "Pager", backoffice: "delivered" },
   { name: "OtpField", backoffice: "delivered" },
-  { name: "PhotoCard", backoffice: "pending" },
-  { name: "MediaGallery", backoffice: "pending" },
+  { name: "PhotoCard", backoffice: "delivered" },
+  { name: "MediaGallery", backoffice: "delivered" },
   { name: "KeyFigures", backoffice: "delivered" },
   { name: "ReasonList", backoffice: "delivered" },
   { name: "ReadingLayout", backoffice: "delivered" },

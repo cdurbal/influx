@@ -1328,3 +1328,41 @@ describe("TN9: no section-link pills, one <nav> in the member space (D74)", () =
     ).toEqual([]);
   });
 });
+
+// G-8 (RUC-07; jalons/ruc/modele-archi.md §5 M1, §9): the identified variant of the photo card shows a real name; the
+// member front holds it only because the two twins are one text, and no member module draws it (D45, D46).
+describe("G-8: the identified card is drawn by no member module", () => {
+  const OWNER = "src/components/member/ui/PhotoCard.tsx";
+  const identifiedUse = (
+    sources: ReadonlyArray<{ file: string; source: string }>,
+  ): string[] =>
+    sources
+      .filter(
+        ({ file, source }) =>
+          file !== OWNER &&
+          /\bvariant\s*(?::|=\s*\{?)\s*["']identified["']/.test(source),
+      )
+      .map(({ file }) => file);
+
+  it("passes variant identified in no module of apps/web/src but the card itself", () => {
+    const sources = SCOPED_FILES.filter((file) => /\.tsx?$/.test(file)).map(
+      (file) => ({ file: relative(file), source: readFileSync(file, "utf8") }),
+    );
+    expect(sources.map(({ file }) => file)).toContain(OWNER);
+    expect(identifiedUse(sources)).toEqual([]);
+  });
+
+  it("sees a member screen that passes it, as a property or as a field", () => {
+    const screens = [
+      {
+        file: "src/components/account/A.tsx",
+        source: '<PhotoCard variant="identified" />',
+      },
+      {
+        file: "src/components/account/B.tsx",
+        source: 'const props = { variant: "identified" as const };',
+      },
+    ];
+    expect(identifiedUse(screens)).toEqual(screens.map(({ file }) => file));
+  });
+});

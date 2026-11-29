@@ -20,6 +20,7 @@ export {
   Flag as FlagIcon,
   Funnel as FilterIcon,
   Globe as GlobeIcon,
+  Grid2x2 as GridIcon,
   Heart as HeartIcon,
   Inbox as InboxIcon,
   Info as InfoIcon,

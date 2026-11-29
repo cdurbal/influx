@@ -27,6 +27,7 @@ import {
   type IdentifiedNetwork,
 } from "@influx/contracts/identified-creator-search";
 import { messages } from "@/messages/fr";
+import { accountHref } from "./campaign-record-view";
 import { humanCode } from "./queue-review-facts";
 import { networkWords } from "./verification-queue-view";
 import { countryName, formatDay } from "./view-model";
@@ -609,6 +610,8 @@ export type RowView = {
   alias: string;
   /** The real name, then the alias: two lines (17b §3.3). */
   legalName: string;
+  /** The record of the account, by its identifier alone: no name nor handle ever enters an address (D45, D46). */
+  recordHref: string;
   handles: HandleView[];
   audience: string[];
   badges: string[];
@@ -617,6 +620,8 @@ export type RowView = {
   unpublished: boolean;
   blocked: boolean;
   owner: string;
+  /** The agent in charge, said whole on a card that has no column head. */
+  ownerLine: string;
   why: string;
   vigilance: string | null;
   exact: string[];
@@ -739,6 +744,10 @@ function placeWords(row: IdentifiedCreatorRow): string {
     : `${country} (${row.residence.region})`;
 }
 
+function ownerLineOf(firstName: string | null): string {
+  return firstName === null ? t.row.noOwner : t.row.ownedBy(firstName);
+}
+
 export function rowViewOf(row: IdentifiedCreatorRow): RowView {
   const exact = [
     ...row.networks.map(networkExactWords),
@@ -772,6 +781,7 @@ export function rowViewOf(row: IdentifiedCreatorRow): RowView {
       row.legalName === null || row.legalName.trim() === ""
         ? t.row.unnamed
         : row.legalName,
+    recordHref: accountHref(row.accountId),
     handles: row.networks.map((network) => ({
       network: networkWords(network.network),
       text:
@@ -786,6 +796,7 @@ export function rowViewOf(row: IdentifiedCreatorRow): RowView {
     unpublished: row.status !== "published",
     blocked: row.blocked,
     owner: row.ownerAgent?.firstName ?? t.row.noOwner,
+    ownerLine: ownerLineOf(row.ownerAgent?.firstName ?? null),
     why: whyWords(row),
     vigilance:
       row.vigilance === null
