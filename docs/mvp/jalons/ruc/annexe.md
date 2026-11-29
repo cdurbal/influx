@@ -100,3 +100,55 @@ production 4 · plus tard 6.
 - U-T4 — chapeau identifié : losange creux au lieu du ⬥ plein (`modele-ux` §6.4).
 - U-T5 — cartes dans la carte de la colonne ; `#decision-panel` sans nom accessible → RUJ.
 - U-T6 — C67 gardé : focus pas forcément rendu au champ au retour ; déconnexion sans avertir de la saisie perdue.
+
+**Passe R (`testeur`, `expert-cybersecurite`, 2026-11-29, `0bd2493e..c5281668`, CI verte).** RUCT bloquant 0, jalon 4,
+avant production 3, plus tard 4 ; RUCS bloquant 0, jalon 1, avant production 2, plus tard 3. Jalon : `fix-5` à `fix-7` de
+`run.md` ; RUCT-4 et RUCS-1 à la clôture (`cloture.md`). Relus dans le code avant les prompts : aucun constat inexact ;
+précisions entre crochets.
+- RUCT-1, jalon (fix-5) : depuis D92 (dès 1 024 px la zone défile, pas la fenêtre), une mesure latérale qui ne lit que la
+  fenêtre ne prouve rien (page statique : zone débordant de 2 216 px, mesure 0) : `backoffice.spec.ts:1645-1649` (DS-12b,
+  1 024 et 1 440) ; `backoffice-queue.spec.ts:501-503` (attendu `page: 0` l. 510, à 1 024) ; `backoffice-ops-screens.spec.ts:21-24`,
+  appelé l. 64 (1 024, 1 440 ; 768 reste valide), 100, 113 (`e2e/` de `apps/web`). Correctif : `pageScrollsSideways`
+  (`backoffice.spec.ts:940`) dans `support/`, aux trois lieux, plus un cas négatif (contenu large dans la zone). Non vérifié :
+  qu'aucun écran ne déborde ; une mesure qui rougit arrête, aucun correctif d'écran hors liste. [Le module lit `LG` dans les
+  jetons, `backoffice.spec.ts:900-925` : cette lecture déménage avec lui.]
+- RUCT-2, jalon (fix-6) : TN9 (`apps/backoffice/tests/guards.test.ts:857`) découpe par ligne avec `/<nav[\s>]/` et ne voit pas
+  un `<nav` en fin de ligne : `IdentifiedResults.tsx:346`, second `<nav>`, rendu même sans page voisine (invariant 13 ; défaut
+  de `c358a68a`, antérieur). Correctif, un seul commit : `<nav(?![\w-])` et négatif `"<nav\n"` ; pagination en C32 `Pager` ou
+  `role="group"` nommé ; L3G-E1 compte une seule navigation ; effets de `Pager` en liste fermée (il disparaît sans voisine ni
+  total). [Motif corrigé, recherche faite : ce fichier est le seul pris ; les autres `<nav` sont en commentaire ou permis.]
+- RUCT-3, jalon (fix-7) : les 18 cas unitaires RUC-T1 (l. 11 ; `01.md:14`) jamais livrés : pas de `tests/bo-ui.test.ts`, aucun
+  plancher, aucun import BO des primitives de 01, aucune dérogation. G8/G8b tiennent `.tsx`, noms, types et clés, pas les
+  valeurs des classes BO (densité, compteur en retard rouge D91). Correctif : le fichier, sur les variantes BO, avec son
+  plancher ; ou une dérogation consignée du fondateur. [C04 sans jumeau (`modele-archi` §0.5) : aucun cas possible ; planchers
+  dans `apps/backoffice/tests/case-floors.ts`.]
+- RUCT-4, jalon (C) : budget e2e non démontré tenu en brut (somme des durées par cas). Base `0bd2493e` (run 46147055932) :
+  314 cas, 488,4 s, specs `backoffice*` 78,0 s ; `c5281668` (run 46307316435) : 326 cas, 571,7 s, 128,7 s. Brut : cas neufs
+  21,1 s + allongés ou renommés 9,3 s = 30,4 s pour 20 au plus (`R05` §7) ; au run de `aabbba4d`, 18,6 s. Normalisé sur 69 cas
+  BO inchangés (facteur 1,33) : +18,7 s, estimation. Bruit fort (specs BO de 90 à 109 s). A §10 ne prévoyait aucun cas pour
+  les `fix-k`. Éclats ≤ 5 min 12. Correctif : C consigne chiffre et méthode ; si le brut fait foi, le fondateur accorde le
+  dépassement (invariant 14) ; les secondes de `fix-5` à `fix-7` comptent. [Runs relus : têtes `0bd2493e`, `c5281668`, verts.]
+- RUCS-1, jalon (C) : seul `87a52036` exige `security-reviewed:` (`apps/backoffice/next.config.ts` l. 3 et 28-30, dans
+  `SECURITY_PREFIXES`) ; contenu lu et jugé acceptable sans réserve. Correctif à C, sans réécrire `main` : les deux lignes de
+  `cloture.md`, qui ne couvrent que ce que la revue a lu. [`check-security-review.ts 0bd2493e c5281668` : `87a52036` seul ;
+  `83f03407` et `52867aa4` (R2C, `supabase/config.toml`, `ci.yml`) sont déjà couverts par `f6ee8d5c`.]
+- RUCT-5, avant production : aucun axe sur C67 à 844 × 390 ni quand la hauteur seule le déclenche.
+- RUCT-6, avant production : la CI ne joue que Chromium ; anneau d'une file réelle avec entrées à voir sous WebKit et Firefox.
+- RUCT-7, avant production : fenêtre réduite pendant l'`open` (`held` faux) : page démontée alors que la prise en charge peut
+  aboutir ; lecture seule démontée puis remontée : relue et rejournalisée ; aucun e2e (réponse retardée, lectures comptées).
+- RUCS-2, avant production : `workstationOnly.unopened` parfois faux (`ClaimedEntryFrame.tsx:132-136`,
+  `BrandReviewEntryScreen.tsx:114-118`, `VerificationEntryScreen.tsx:134-138`), de façon déterministe au `goBack` vers une
+  entrée tenue ; correctif : montage tenu pendant `loading`, phrase portée par la seule fenêtre (texte FR à `expert-ux`), e2e
+  `/open` retardé ; verrou orphelin borné par D81, deux lectures journalisées exactes.
+- RUCS-3, avant production : modale insensible à `Échap` et touches arrêtées (`SmallScreenGuard.tsx:97-126`) non écrites dans
+  `02` §21.5, `17b` §1.7, `E19`.
+- RUCT-8, plus tard : drapeau du titre « hors délai » sans assertion (`QueueTemplate.tsx:588`).
+- RUCT-9, plus tard : `ui/counter-badge-classes.ts:30` lit `feedback-error-text`, pas `bo-sla-overdue-text` (D91).
+- RUCT-10, plus tard : AN-2 non couvert pour 04 (propriétés interdites seules) à 08.
+- RUCT-11, plus tard : titre trompeur « décision en lecture sous 768 px » (`backoffice-queue.spec.ts:1073-1077`, audite C67).
+- RUCS-4, plus tard : E19-Q08 tranché ; bandeaux absents sous le seuil acceptés, obligatoires dès une vue téléphone qui agit
+  (Lot 4, D58).
+- RUCS-5, plus tard : C62 absent de la fiche créateur, du bloc « Le créateur » et d'« Interlocuteur » (antérieur ; RUJ-05,
+  RUJ-09, RUK-01, RUK-03).
+- RUCS-6, plus tard : Alt+← et Ctrl+P non bloqués sous l'écran gardé.
+- Tranché aussi : E19-Q04, le mode d'envoi reste dans la bande réduite hors production ; D45 et D46 tenus.
