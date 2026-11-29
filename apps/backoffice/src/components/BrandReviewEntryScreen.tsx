@@ -9,6 +9,7 @@
 // `queue-review-view.ts` and `queue-review-facts.ts`; the database and apps/api decide. RUC-05: drawn by the
 // single decision frame (C59, ui/DecisionLayout.tsx); the decision stays in the dossier until RUJ.
 import Link from "next/link";
+import { useMountHold } from "@/lib/small-window";
 import { messages } from "@/messages/fr";
 import { CODE_TEXT_CLASSES, HELP_CLASSES, TITLE_CLASSES } from "./auth-classes";
 import {
@@ -108,6 +109,13 @@ export function BrandReviewEntryScreen({ id }: { id: string }) {
   const me = useMe();
   const entry = useReviewEntry(id);
   const { screen, panel, problem, busy } = entry;
+
+  // RU-20: a page that holds a claim stays mounted, hidden, in a window that gets too small.
+  useMountHold(
+    entry.done === null &&
+      screen.kind === "ready" &&
+      modeOf(screen.view) === "deciding",
+  );
 
   if (entry.done !== null) {
     return (

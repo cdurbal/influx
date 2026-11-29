@@ -10,7 +10,9 @@
 // receive the session through useMe() and never read it themselves (G9).
 // One <nav> "Navigation principale", restyled by CSS: the rail from lg, a compact horizontal list
 // from md to lg; a window too small (bo-small:, tokens-backoffice.css) shows the "poste de travail"
-// screen instead, without business content (F7). The entries a role sees and the entry of a path
+// screen instead, without business content (F7): C67 (ui/SmallScreenGuard.tsx) wraps the frame, which
+// is not mounted on arrival in such a window, and is kept hidden when it holds a claim or a typing
+// (RU-20, D88). The entries a role sees and the entry of a path
 // are pure functions of bo-nav.ts, drawn by BoNav.tsx with the screens of the active entry as its
 // sub-entries (D74); the admin entry is absent for an agent, the server refuses those screens
 // anyway (CA63). The shell also holds the breadcrumb of every screen but the dashboard (BoCrumbs),
@@ -28,19 +30,16 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useMountHold } from "@/lib/small-window";
 import { messages } from "@/messages/fr";
 import { installErrorCollector } from "@influx/web-platform/error-collector";
 import {
   BRAND_CLASSES,
-  cn,
   HELP_CLASSES,
-  LEAD_CLASSES,
   SCREEN_CLASSES,
   TEXT_BUTTON_CLASSES,
-  TITLE_CLASSES,
 } from "./auth-classes";
 import { readMe, signOut } from "./backoffice-auth";
-import { SMALL_SECONDARY_CLASSES } from "./bo-classes";
 import { activePlaceOf, crumbsOf, goTargetsOf, navItemsOf } from "./bo-nav";
 import { BoCrumbs } from "./BoCrumbs";
 import { BoNav } from "./BoNav";
@@ -50,6 +49,7 @@ import { AnnouncerProvider } from "./ui/Announcer";
 import { Button } from "./ui/Button";
 import { LogOutIcon } from "./ui/icons";
 import { Notice } from "./ui/Notice";
+import { SmallScreenGuard } from "./ui/SmallScreenGuard";
 import {
   BAND_CLASSES,
   BANNERS_CLASSES,
@@ -61,14 +61,14 @@ import {
   FRAME_CLASSES,
   IDENTITY_CLASSES,
   MAIN_CLASSES,
-  NAV_ICON_CLASSES,
   PRODUCT_CLASSES,
   RAIL_CLASSES,
   RAIL_FOOT_CLASSES,
   RAIL_HEAD_CLASSES,
   SKIP_LINK_CLASSES,
-  SMALL_BODY_CLASSES,
-  SMALL_SCREEN_CLASSES,
+  SMALL_IDENTITY_CLASSES,
+  SMALL_MODE_CLASSES,
+  smallEnvBarClasses,
 } from "./shell-classes";
 
 const MeContext = createContext<BackofficeMeResponse | null>(null);
@@ -183,41 +183,40 @@ export function Shell({ children }: { children: ReactNode }) {
 
   const { me } = state;
   const signOutButton = (
-    <button
-      type="button"
+    <Button
+      variant="secondary"
+      icon={<LogOutIcon className={FOOT_ICON_CLASSES} />}
+      busy={busy}
+      busyLabel={messages.logout.busy}
       onClick={() => void leave()}
-      aria-disabled={busy || undefined}
-      className={cn(SMALL_SECONDARY_CLASSES, "gap-2")}
     >
-      <LogOutIcon aria-hidden="true" className={NAV_ICON_CLASSES} />
-      {busy ? messages.logout.busy : messages.shell.signOut}
-    </button>
+      {messages.shell.signOut}
+    </Button>
   );
+  const words = messages.shell.workstationOnly;
   return (
     <MeContext.Provider value={me}>
       <AnnouncerProvider>
-        <Frame
-          me={me}
-          pathname={pathname}
-          busy={busy}
-          onSignOut={() => void leave()}
+        <SmallScreenGuard
+          path={pathname}
+          band={<SmallEnvironmentBar me={me} />}
+          title={words.title}
+          body={words.body}
+          unopened={words.unopened}
+          kept={words.kept}
+          action={signOutButton}
         >
-          {children}
-        </Frame>
-        <SmallWindow me={me} signOutButton={signOutButton} />
+          <Frame me={me} pathname={pathname} signOutButton={signOutButton}>
+            {children}
+          </Frame>
+        </SmallScreenGuard>
       </AnnouncerProvider>
     </MeContext.Provider>
   );
 }
 
 /** Bar 1 of the band: the environment, always written, then who is signed in and as what. */
-function EnvironmentBar({
-  me,
-  withProduct,
-}: {
-  me: BackofficeMeResponse;
-  withProduct: boolean;
-}) {
+function EnvironmentBar({ me }: { me: BackofficeMeResponse }) {
   const { environment } = me;
   const production = environment.name === "production";
   return (
@@ -226,7 +225,6 @@ function EnvironmentBar({
         <span className={ENV_NAME_CLASSES}>
           {messages.shell.environment[environment.name]}
         </span>
-        {withProduct ? ` · ${messages.brand}` : null}
         {environment.name === "production"
           ? null
           : ` — ${messages.environmentBanner(environment.name, environment.brevoMode)}`}
@@ -234,6 +232,32 @@ function EnvironmentBar({
       <p className={IDENTITY_CLASSES}>
         {messages.shell.identity(me.email, me.role)}
       </p>
+    </div>
+  );
+}
+
+/**
+ * The band of the window too small (E19.1): the environment and the product, who is signed in at
+ * their right, then the sending mode outside production, on a line of its own.
+ */
+function SmallEnvironmentBar({ me }: { me: BackofficeMeResponse }) {
+  const { environment } = me;
+  return (
+    <div className={smallEnvBarClasses(environment.name === "production")}>
+      <p>
+        <span className={ENV_NAME_CLASSES}>
+          {messages.shell.environment[environment.name]}
+        </span>
+        {messages.shell.afterEnvironment(messages.brand)}
+      </p>
+      <p className={SMALL_IDENTITY_CLASSES}>
+        {messages.shell.identity(me.email, me.role)}
+      </p>
+      {environment.name === "production" ? null : (
+        <p className={SMALL_MODE_CLASSES}>
+          {messages.environmentBanner(environment.name, environment.brevoMode)}
+        </p>
+      )}
     </div>
   );
 }
@@ -247,17 +271,24 @@ function EnvironmentBar({
 function Frame({
   me,
   pathname,
-  busy,
-  onSignOut,
+  signOutButton,
   children,
 }: {
   me: BackofficeMeResponse;
   pathname: string;
-  busy: boolean;
-  onSignOut: () => void;
+  signOutButton: ReactNode;
   children: ReactNode;
 }) {
   const router = useRouter();
+  // RU-20: whatever is typed in the page (the event rises from any field, a native dialog included)
+  // keeps it mounted behind C67, until the next page.
+  const [typed, setTyped] = useState(false);
+  const [typedPath, setTypedPath] = useState(pathname);
+  if (typedPath !== pathname) {
+    setTypedPath(pathname);
+    setTyped(false);
+  }
+  useMountHold(typed);
   const items = navItemsOf(me.role);
   const targets = goTargetsOf(items);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
@@ -305,7 +336,7 @@ function Frame({
         {messages.nav.skip}
       </a>
       <header className={BAND_CLASSES}>
-        <EnvironmentBar me={me} withProduct={false} />
+        <EnvironmentBar me={me} />
         {factor.method === "recovery_code" || !me.peerControlAvailable ? (
           <div className={BANNERS_CLASSES}>
             {factor.method === "recovery_code" ? (
@@ -344,18 +375,16 @@ function Frame({
           >
             {messages.shell.shortcuts}
           </Button>
-          <Button
-            variant="secondary"
-            icon={<LogOutIcon className={FOOT_ICON_CLASSES} />}
-            busy={busy}
-            busyLabel={messages.logout.busy}
-            onClick={onSignOut}
-          >
-            {messages.shell.signOut}
-          </Button>
+          {signOutButton}
         </div>
       </aside>
-      <main id="main" ref={mainRef} tabIndex={-1} className={MAIN_CLASSES}>
+      <main
+        id="main"
+        ref={mainRef}
+        tabIndex={-1}
+        className={MAIN_CLASSES}
+        onInput={() => setTyped(true)}
+      >
         <BoCrumbs crumbs={crumbsOf(pathname, items)} LinkComponent={Link} />
         {children}
       </main>
@@ -364,34 +393,6 @@ function Frame({
         onClose={() => setShortcutsOpen(false)}
         targets={targets}
       />
-    </div>
-  );
-}
-
-/**
- * 17b §1.7, F7: narrower than 768 px or lower than 500 px, a reduced band, the explanation and
- * sign-out, no business content, until the views of D58 (Lot 4). Shown by CSS alone (bo-small:);
- * not a <main>: the page keeps a single one, that of the frame.
- */
-function SmallWindow({
-  me,
-  signOutButton,
-}: {
-  me: BackofficeMeResponse;
-  signOutButton: ReactNode;
-}) {
-  return (
-    <div className={SMALL_SCREEN_CLASSES}>
-      <header className={BAND_CLASSES}>
-        <EnvironmentBar me={me} withProduct />
-      </header>
-      <div className={SMALL_BODY_CLASSES}>
-        <h1 className={TITLE_CLASSES}>
-          {messages.shell.workstationOnly.title}
-        </h1>
-        <p className={LEAD_CLASSES}>{messages.shell.workstationOnly.body}</p>
-        {signOutButton}
-      </div>
     </div>
   );
 }

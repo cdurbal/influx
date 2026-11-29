@@ -42,7 +42,24 @@ export function envBarClasses(production: boolean): string {
   );
 }
 
+/** Bar 1 in the window too small (E19.1): the same ground and words, in 12 px. */
+export function smallEnvBarClasses(production: boolean): string {
+  return cn(
+    "flex flex-wrap items-center justify-between gap-x-4 gap-y-1",
+    "px-page-gutter py-2 text-xs",
+    production
+      ? "text-text-secondary"
+      : "bg-bo-env-nonprod-bg text-bo-env-nonprod-text",
+  );
+}
+
 export const IDENTITY_CLASSES = "ml-auto break-all text-sm";
+
+/** The identity in the band of the window too small, at the 12 px of its bar. */
+export const SMALL_IDENTITY_CLASSES = "ml-auto break-all";
+
+/** The sending mode there, on a line of its own. */
+export const SMALL_MODE_CLASSES = "basis-full";
 
 export const ENV_NAME_CLASSES =
   "font-display font-bold leading-none tracking-overline";
@@ -217,19 +234,11 @@ export const CRUMB_LINK_CLASSES =
 /**
  * The work page: its ground is the header glow (20 §11.8 "En-tête de page", D75 RK-9), like the
  * standalone screens' (`SCREEN_CLASSES`); the container is at least as high as the glow, so that the
- * gradient never stops dead, loading included. Not on `SMALL_SCREEN_CLASSES` (the frame is hidden
- * under `bo-small:`): one glow per page.
+ * gradient never stops dead, loading included. Not on the screen of C67 (the frame is hidden under
+ * `bo-small:`): one glow per page.
  */
 export const MAIN_CLASSES = cn(
   "flex min-h-(--size-header-glow) w-full max-w-(--container-max) flex-col gap-5",
   "bg-header-glow bg-no-repeat px-page-gutter py-6",
   "lg:col-start-2 lg:row-start-2",
 );
-
-/** The "poste de travail" screen (17b §1.7, F7): shown under `bo-small:` only. */
-export const SMALL_SCREEN_CLASSES = cn(
-  "hidden min-h-dvh flex-col gap-6 pb-6 bo-small:flex",
-);
-
-export const SMALL_BODY_CLASSES =
-  "flex flex-col items-start gap-6 px-page-gutter";

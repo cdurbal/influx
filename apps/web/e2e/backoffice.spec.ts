@@ -1059,7 +1059,7 @@ test("L2C-17: an admin lifts a colleague's claim with a typed reason and takes t
   });
 });
 
-test("TD6.2: the rail from lg, the compact list from md, the workstation screen below md or below 500 px high", async ({
+test("TD6.2, RUC-T8, RUC-AX (RU-20, E19.1): the rail from lg, the compact list from md, the workstation screen below md or below 500 px high; arriving there opens nothing; a page that holds a claim or a typing stays mounted, hidden, and comes back as it was; any other is unmounted, and none reached while small is mounted", async ({
   page,
 }) => {
   await seedInternal(page, "admin", "Rémi");
@@ -1119,6 +1119,8 @@ test("TD6.2: the rail from lg, the compact list from md, the workstation screen 
   ] as const) {
     await page.setViewportSize({ width, height });
     await expect(workstation).toBeVisible();
+    // nothing was typed nor claimed: the page is unmounted, not only hidden (RU-20)
+    await expect(page.locator("#main")).toHaveCount(0);
     await expect(page.getByRole("navigation")).toHaveCount(0);
     await expect(page.getByRole("table")).toHaveCount(0);
     await expect(
@@ -1135,6 +1137,108 @@ test("TD6.2: the rail from lg, the compact list from md, the workstation screen 
   await page.setViewportSize({ width: LG, height: MIN_HEIGHT });
   await expect(workstation).toHaveCount(0);
   await expect(table).toBeVisible();
+
+  const owner = await seedColleague("agent", "Noa");
+  const mine = await seedReviewEntry({
+    ownerAgentId: owner.accountId,
+    name: `Maison ${runTag("small")}`,
+    dueInMinutes: 200,
+  });
+  const openings: string[] = [];
+  page.on("request", (request) => {
+    if (request.method() === "POST" && request.url().endsWith("/open")) {
+      openings.push(request.url());
+    }
+  });
+  const words = m.shell.workstationOnly;
+  const title = page.getByRole("heading", { level: 1, name: words.title });
+  const signOut = page.getByRole("button", { name: m.shell.signOut });
+  const wide = { width: 1440, height: 900 };
+  const narrow = { width: MD - 1, height: 900 };
+
+  // arrival: neither claim nor read, one main, one h1, the first Tab on the one action, of 44 px
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto(bo(`/files/profils-marque/${mine.entryId}`));
+  await expect(title).toBeVisible();
+  await expect(page.getByText(words.unopened)).toBeVisible();
+  await expect(page.locator("main")).toHaveCount(1);
+  await expect(page.locator("h1")).toHaveCount(1);
+  await expect(page.locator("#main, nav, aside")).toHaveCount(0);
+  await page.keyboard.press("Tab");
+  await expect(signOut).toBeFocused();
+  expect((await signOut.boundingBox())?.height).toBe(44);
+  expect(openings).toEqual([]);
+  expect((await reviewEntryFacts(mine.entryId)).claimedBy).toBeNull();
+
+  // large: the page mounts and claims, as on any arrival
+  await page.setViewportSize(wide);
+  const comment = page.getByLabel(m.queueReview.decision.comment);
+  await expect(comment).toBeVisible();
+  await expect(title).toHaveCount(0);
+  expect(openings).toHaveLength(1);
+
+  // the claim alone keeps it, even under a modal dialog; the sign-out stays within reach
+  await page
+    .getByRole("button", { name: m.shell.shortcuts, exact: true })
+    .first()
+    .click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.setViewportSize(narrow);
+  await expect(page.getByText(words.kept)).toBeVisible();
+  await expect(comment).toBeAttached();
+  await expect(comment).toBeHidden();
+  await expectNoAxeViolation(page, "fenêtre trop petite, page gardée", {
+    wcag22: true,
+  });
+  await page.keyboard.press("Escape");
+  await expect(page.getByText(words.kept)).toBeVisible();
+  // no key reaches what is hidden: ‹l› would give the claim back unseen
+  await page.keyboard.press("l");
+  await signOut.focus();
+  await expect(signOut).toBeFocused();
+  await signOut.click({ trial: true });
+  await page.setViewportSize(wide);
+  await expect(title).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page).toHaveURL(bo(`/files/profils-marque/${mine.entryId}`));
+  expect((await reviewEntryFacts(mine.entryId)).claimedBy).not.toBeNull();
+
+  // what was typed comes back as it was, and nothing was opened again
+  await comment.fill("Saisie à garder.");
+  await page.setViewportSize(narrow);
+  await expect(comment).toBeHidden();
+  await page.setViewportSize(wide);
+  await expect(comment).toBeVisible();
+  await expect(comment).toHaveValue("Saisie à garder.");
+  expect(openings).toHaveLength(1);
+
+  // behind the screen, the keys of the shell leave the kept page where it is
+  await comment.blur();
+  await page.setViewportSize(narrow);
+  await expect(page.getByText(words.kept)).toBeVisible();
+  await page.keyboard.press("g");
+  await page.keyboard.press("3");
+  await expect(page).toHaveURL(bo(`/files/profils-marque/${mine.entryId}`));
+
+  // with a typing alone (no claim), kept
+  await page.setViewportSize(wide);
+  await mainNavigation(page)
+    .getByRole("link", { name: m.nav.accounts })
+    .click();
+  const search = page.getByLabel(m.accounts.search, { exact: true });
+  await search.fill("introuvable");
+  await page.setViewportSize(narrow);
+  await expect(page.getByText(words.kept)).toBeVisible();
+  await expect(search).toHaveValue("introuvable");
+
+  // another page reached while small (the history) is not mounted: C67's h1 takes the focus
+  await page.goBack();
+  await expect(page).toHaveURL(bo(`/files/profils-marque/${mine.entryId}`));
+  await expect(page.getByText(words.unopened)).toBeVisible();
+  await expect(page.locator("#main")).toHaveCount(0);
+  await expect(title).toBeFocused();
+  expect(openings).toHaveLength(1);
 });
 
 /** The links of the sub-menu nested in the <li> of `entry` (D74). */

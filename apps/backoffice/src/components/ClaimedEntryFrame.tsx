@@ -9,6 +9,7 @@
 // confirmations, the reading only and the shortcuts go to the column; the dossier stays the screen's.
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { useMountHold } from "@/lib/small-window";
 import { messages } from "@/messages/fr";
 import { CODE_TEXT_CLASSES, HELP_CLASSES, TITLE_CLASSES } from "./auth-classes";
 import {
@@ -127,6 +128,12 @@ export function ClaimedEntryFrame<
 }) {
   const me = useMe();
   const { screen, panel, problem, busy } = entry;
+  // RU-20: a page that holds a claim stays mounted, hidden, in a window that gets too small.
+  useMountHold(
+    entry.done === null &&
+      screen.kind === "ready" &&
+      claimedModeOf(screen.view) === "deciding",
+  );
 
   if (entry.done !== null) {
     return (

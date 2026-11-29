@@ -11,8 +11,8 @@
 | 04 | 04.md | commit | sonnet | high | dev-react-node | fait | Un `<nav>` ; compteurs non servis ; CA04 → RUD ; CA10 (`?`), CA12 → RUJ ; 3 alias ; fondateur 29-11 : « effets et renvois de 04 acceptés » |
 | 05 | 05.md | commit | opus | high | dev-react-node | fait | C59 : 3 adaptateurs, colonne avant dossier, aucun lien ; décision au dossier ; crochets, journal, serveur : diff vide ; C60 sans appelant ; collant top-9 |
 | 06 | 06.md | commit | opus | high | dev-react-node | fait | Zone E13 sans fond ; violet dans `identified-view-classes` seul (G-9) ; C53, C61 sans appelant ; 1 ouverture = 1 `account_read` ; C35, C36, C40, C66 livrés |
-| 07 | 07.md | commit | sonnet | high | dev-react-node | fait | C28, C31, C34 : 38/38 livrés ; violet à 2 lecteurs ; aucune identité hors C62 ; bloquée : valeurs gardées (RU-26) ; e2e replié ; 2e `<nav>` ancien → R |
-| 08 | 08.md | commit | sonnet | high | dev-react-node | à faire | C67 fenêtre trop petite ; RU-20 (page montée masquée) ; seuils en CSS ; `matchMedia` dans `small-window.ts` seul (D88) |
+| 07 | 07.md | commit | sonnet | high | dev-react-node | fait | 38/38 jumeaux ; aucune identité hors C62 ; bloquée → RUK ; 2e `<nav>` ancien → R ; fondateur 29-11 : « effets et renvois de 07 acceptés » |
+| 08 | 08.md | commit | sonnet | high | dev-react-node | fait | C67 : page gardée liée au chemin, écran en modale, touches arrêtées (‹l› rendait la prise) ; matchMedia dans small-window.ts seul ; e2e replié dans TD6.2 |
 | U | ux.md | ux | sonnet | high | expert-ux | à faire | `ux-constats.md` : bloquant/jalon/avant prod/plus tard ; coquille, décision, vue identifiée, C67 ; U-P2 soldé |
 | F1 | F1.md | fondateur | — | — | fondateur | à faire | Validation de la coquille et du cadre de décision sur `staging` (`R05` §8) |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | G8/catalogue, diff serveur vide, journal inchangé, vue identifiée (D45/D46), budget e2e, I-4 |

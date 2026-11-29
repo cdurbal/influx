@@ -208,11 +208,17 @@ export const messages = {
       staging: "RECETTE",
       development: "LOCAL",
     },
+    // after the environment word, in the band of the window too small (E19.1)
+    afterEnvironment: (brand: string) => ` · ${brand}`,
     identity: (email: string, role: "agent" | "admin") =>
       `${email} · ${role === "admin" ? "administrateur" : "commercial"}`,
     workstationOnly: {
       title: "Le backoffice se consulte sur un poste de travail",
       body: "Cet écran demande une fenêtre d’au moins 768 px de large et 500 px de haut. Sur téléphone, vos conversations et la file de validation seront disponibles à leur mise en service.",
+      // RU-20 (E19.1; jalons/ruc/modele-ux.md §7): what the message says of the page behind it
+      unopened:
+        "Aucune page n’est ouverte derrière ce message : rien n’est pris en charge, aucune lecture n’est enregistrée.",
+      kept: "Votre page reste ouverte derrière ce message : votre saisie et votre prise en charge sont conservées, jusqu’à l’heure d’expiration prévue. Agrandissez la fenêtre pour reprendre.",
     },
   },
   /**

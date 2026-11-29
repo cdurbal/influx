@@ -99,11 +99,17 @@
 
 /*
  * The window too small for the backoffice (17b §1.7, F7): narrower than `md` (--breakpoint-md of
- * tokens.css) or lower than 500 px, a phone held either way. Declared here once, in CSS: no width
- * nor height is ever detected in JavaScript. Used as `bo-small:` by the shell alone, until D58.
+ * tokens.css) or lower than 500 px, a phone held either way. Declared here, in CSS, under two names with
+ * the same text (G-10): the variant that hides (`bo-small:`, the frame and C67, until D58) and the token that
+ * `src/lib/small-window.ts`, alone, hands to the browser so that no page is mounted for such a window
+ * (RU-20, D88): no length is ever read in JavaScript.
  */
 @custom-variant bo-small {
   @media (width < 768px), (height < 500px) {
     @slot;
   }
+}
+
+@theme static {
+  --query-bo-small: (width < 768px), (height < 500px);
 }

@@ -64,6 +64,7 @@ import {
   createNonce,
 } from "../src/config/security-headers";
 import { stateBoardConfig } from "../src/config/state-board";
+import { mountDecision } from "../src/lib/small-window";
 import {
   CATALOGUE_DIRECTORY,
   CATALOGUE_MODULES,
@@ -586,9 +587,13 @@ describe("G9: the session read confined to the backoffice shell", () => {
 // F7 (17b §1.7) and RU-03, RU-20 (D88): the window thresholds are declared once, in CSS, beside the backoffice
 // tokens: `bo-wide` (1536 px) then `bo-small` (768 px wide, 500 px high), nothing else. The one pre-existing
 // guard counted one line per occurrence and expected a single declaring file; it now lists each file once
-// (RUA-02, TD1: the only relaxation, named here) and adds what the second variant needs. No width nor height
-// is read in JavaScript before RUC-08, whose `small-window.ts` will be the one file allowed `matchMedia`.
+// (RUA-02, TD1: the only relaxation, named here) and adds what the second variant needs.
+// G-10 (RUC-08, TD1: the one exception, named here; 02 §21.5 point 8): `small-window.ts` is the only file
+// that may call `matchMedia`, so that no page is mounted for a window too small. It reads the text of
+// `--query-bo-small`, declared once beside `bo-small` with the same text, and writes no length of its own;
+// `innerWidth` and `innerHeight` are read nowhere.
 const THRESHOLD_FILE = "src/styles/tokens-backoffice.css";
+const SIZE_READER = "src/lib/small-window.ts";
 const BO_WIDE =
   /@custom-variant bo-wide \{\s*@media \(width >= 1536px\) \{\s*@slot;/;
 const BO_SMALL =
@@ -619,8 +624,40 @@ function findThresholdViolations(
       ? []
       : ["bo-small is not at 768 px wide or 500 px high"]),
     ...files
-      .filter(([, text]) => /matchMedia|innerWidth|innerHeight/.test(text))
+      .filter(
+        ([file, text]) =>
+          /innerWidth|innerHeight/.test(text) ||
+          (file !== SIZE_READER && /matchMedia/.test(text)),
+      )
       .map(([file]) => `${file}: a window size read in JavaScript (RU-20)`),
+    ...findQueryViolations(files, declaring),
+  ];
+}
+
+/** `--query-bo-small`: declared once, with the text of `bo-small`; its reader writes no length. */
+function findQueryViolations(
+  files: ReadonlyArray<readonly [string, string]>,
+  declaring: string,
+): string[] {
+  const tokens = files.flatMap(([file, text]) =>
+    [...text.matchAll(/--query-bo-small:\s*([^;]+);/g)].map(
+      (match) => [file, (match[1] ?? "").trim()] as const,
+    ),
+  );
+  const variant = /@custom-variant bo-small \{\s*@media ([^{]+?)\s*\{/.exec(
+    declaring,
+  )?.[1];
+  const [token] = tokens;
+  const reader = files.find(([file]) => file === SIZE_READER)?.[1] ?? "";
+  return [
+    ...(tokens.length === 1 && token?.[0] === THRESHOLD_FILE
+      ? token[1] === variant
+        ? []
+        : ["--query-bo-small is not the query of bo-small"]
+      : [`expected --query-bo-small once, in ${THRESHOLD_FILE}`]),
+    ...(/\d(?:px|rem|em)\b|\((?:width|height)\b/.test(reader)
+      ? [`${SIZE_READER}: a length written in JavaScript (RU-20)`]
+      : []),
   ];
 }
 
@@ -633,16 +670,84 @@ describe("the workstation thresholds live in tokens-backoffice.css alone", () =>
   it("declares bo-wide then bo-small there, at 1536 px wide and at md wide and 500 px high, and nowhere else", () => {
     expect(real.length).toBeGreaterThan(10);
     expect(findThresholdViolations(real)).toEqual([]);
-    // One file, listed once: the guard no longer counts a line per occurrence.
-    expect([
-      ...new Set(
-        findMatches(
-          /@custom-variant|matchMedia|innerWidth|innerHeight/,
-          SOURCE_FILES,
-          BACKOFFICE_ROOT,
-        ).map((match) => match.split(":")[0]),
+    // Two files, each listed once: the guard no longer counts a line per occurrence. The reader of the
+    // window's size joins the declaring file (G-10).
+    expect(
+      [
+        ...new Set(
+          findMatches(
+            /@custom-variant|matchMedia|innerWidth|innerHeight/,
+            SOURCE_FILES,
+            BACKOFFICE_ROOT,
+          ).map((match) => match.split(":")[0] ?? ""),
+        ),
+      ].sort(),
+    ).toEqual([SIZE_READER, THRESHOLD_FILE]);
+  });
+
+  it("reads the window in small-window.ts alone, through the query of bo-small written once, with no length (G-10)", () => {
+    const reader = real.find(([file]) => file === SIZE_READER)?.[1] ?? "";
+    expect(reader).toContain('"--query-bo-small"');
+    const withReader = (text: string) => [
+      ...real.filter(([file]) => file !== SIZE_READER),
+      [SIZE_READER, text] as const,
+    ];
+    expect(
+      findThresholdViolations(
+        withReader(`${reader}\nexport const wide = window.innerWidth;`),
       ),
-    ]).toEqual([THRESHOLD_FILE]);
+    ).toEqual([`${SIZE_READER}: a window size read in JavaScript (RU-20)`]);
+    expect(
+      findThresholdViolations(
+        withReader(`${reader}\nconst query = "(width < 768px)";`),
+      ),
+    ).toEqual([`${SIZE_READER}: a length written in JavaScript (RU-20)`]);
+    const others = real.filter(([file]) => file !== THRESHOLD_FILE);
+    const withToken = (text: string) => [
+      ...others,
+      [THRESHOLD_FILE, text] as const,
+    ];
+    const moved = declaring.replace(
+      "--query-bo-small: (width < 768px)",
+      "--query-bo-small: (width < 767px)",
+    );
+    expect(moved).not.toBe(declaring);
+    expect(findThresholdViolations(withToken(moved))).toEqual([
+      "--query-bo-small is not the query of bo-small",
+    ]);
+    for (const files of [
+      withToken(declaring.replace(/\n {2}--query-bo-small:[^;]+;/, "")),
+      [
+        ...real,
+        [
+          "src/app/globals.css",
+          ":root { --query-bo-small: (width < 768px), (height < 500px); }",
+        ] as const,
+      ],
+    ]) {
+      expect(findThresholdViolations(files)).toEqual([
+        `expected --query-bo-small once, in ${THRESHOLD_FILE}`,
+      ]);
+    }
+  });
+
+  // RU-20 (02 §21.5 point 8): the decision is pure, and what the shell applies through C67.
+  it("mounts no page on arrival in a small window, keeps a held one hidden and unmounts any other (RU-20)", () => {
+    const decisions = (["unknown", "large", "small"] as const).map((size) =>
+      [
+        [false, false],
+        [true, false],
+        [false, true],
+        [true, true],
+      ].map(([held, mounted]) =>
+        mountDecision(size, held === true, mounted === true),
+      ),
+    );
+    expect(decisions).toEqual([
+      ["wait", "wait", "wait", "wait"],
+      ["mount", "mount", "mount", "mount"],
+      ["wait", "wait", "unmount", "keep-hidden"],
+    ]);
   });
 
   it("refuses a third variant, a variant elsewhere, a reversed order, a moved threshold and a window read in JavaScript", () => {

@@ -302,6 +302,8 @@ const BACKOFFICE: ReadonlyArray<readonly [string, string, string]> = [
   [THEME, "--color-bo-sla-overdue-text", "var(--color-feedback-error-text)"],
   [THEME, "--color-bo-env-nonprod-bg", "var(--color-feedback-warning-bg)"],
   [THEME, "--color-bo-env-nonprod-text", "var(--color-feedback-warning-text)"],
+  // RU-20 of RUC-08 (D88): the text of the `bo-small` query, read by small-window.ts alone.
+  [THEME, "--query-bo-small", "(width < 768px), (height < 500px)"],
 ];
 
 /** A value with the spaces inside parentheses folded, so that a mix split over lines reads the same. */

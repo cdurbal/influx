@@ -50,6 +50,7 @@ export const CATALOGUE_MODULES: readonly string[] = [
   "Section.tsx",
   "SegmentedControl.tsx",
   "Skeleton.tsx",
+  "SmallScreenGuard.tsx",
   "StatusBadge.tsx",
   "StickyAside.tsx",
   "TagPicker.tsx",
@@ -75,6 +76,7 @@ const CALLED_MODULES: readonly string[] = [
   "Notice",
   "Pager",
   "PhotoCard",
+  "SmallScreenGuard",
 ];
 
 /** The modules no screen imports yet: the folder and the state board alone import them. */
