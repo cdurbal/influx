@@ -1,4 +1,4 @@
-# INFLUX — Registre des décisions (D1 à D90)
+# INFLUX — Registre des décisions (D1 à D92)
 
 > Déplacé depuis `CLAUDE.md` §13 le 2026-10-05. Registre résumé (sujet, statut) ; le texte intégral des colonnes d'origine est dans `decisions-detail.md` (§ Dxx), qui **fait foi en cas d'écart**. `CLAUDE.md` ne liste plus que les décisions ouvertes.
 
@@ -102,6 +102,7 @@ caractères au plus** (sujet, date, arbitre, l'essentiel du statut) : le reste v
 | D89 | Lot 3bis, jalon RUB : composants membres et coquille | Tranchée 2026-11-25 (fondateur F0 ; `architecte`, `expert-ux`), réalisée 2026-11-28 : effets sur les écrans actuels, gardes, AP1, AP2, coquille ; en-tête 360 px et F1, 2026-11-27 ; budget e2e de RUB 46,5 s (fix-10b, 2026-11-28). RU-02 : juriste (D34). | § D89 |
 | D90 | Lot 3ter : migration images vers Cloudflare R2 | Tranchée 2026-11-26 (fondateur F0, `architecte`) : R2A–R2C (`23`), SigV4 natif, `s3-double`, `R2_*` (D70), `eu` en prod, sans réplication, `AbortIncompleteMultipartUpload` 1 j ; amende D80, D82. | § D90 |
 | D91 | Lot 3bis, jalon RUC : composants, coquille et cadres du backoffice | Tranchée 2026-11-28 (fondateur F0 ; `architecte`, `expert-ux`), non réalisée : retards en rouge, chevron au repos, effets en liste fermée |
+| D92 | Défilement du backoffice dès 1 024 px (RUC-A2, U-J1, U-J2) | Tranchée 2026-11-29 (`architecte` ; fondateur pour E-a, E-b), non réalisée (`fix-1`) : la zone de travail défile sous la bande, pas la fenêtre ; colonne C59 collante et bornée par jetons dérivés, sans JavaScript. | § D92 |
 
 > **Points ouverts de D72 (fiche de la zone de danger, close le 2026-10-28).** Défaut appliqué
 > entre parenthèses. **DZ-1** délai de grâce avant exécution (aucun ; fondateur après avis

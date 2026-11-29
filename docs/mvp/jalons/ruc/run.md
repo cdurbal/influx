@@ -14,7 +14,7 @@
 | 07 | 07.md | commit | sonnet | high | dev-react-node | fait | 38/38 jumeaux ; aucune identité hors C62 ; bloquée → RUK ; 2e `<nav>` ancien → R ; fondateur 29-11 : « effets et renvois de 07 acceptés » |
 | 08 | 08.md | commit | sonnet | high | dev-react-node | fait | C67 : modale, touches arrêtées, page liée au chemin ; réduction pendant l'ouverture non testée → R ; fondateur 29-11 : « effets de 08 acceptés » |
 | U | ux.md | ux | sonnet | high | expert-ux | fait | 0 bloquant, 6 jalon (U-J1 à J6), 4 avant prod, 6 plus tard ; sans navigateur, axe non prouvé ; correctifs à arbitrer AVANT F1 |
-| A2 | A2.md | arbitrage | opus | xhigh | architecte | à faire | « /jalon-run ruc corriger U-J1 à U-J6 » ; U-J1, borne U-J2 : zone de travail sous la bande, CSS seul ; D, `17b` §1.7 ; hors liste de fix-1 = arrêt |
+| A2 | A2.md | arbitrage | opus | xhigh | architecte | fait | D92 : la zone défile, pas la fenêtre ; jetons dérivés, sans JS ; fondateur 29-11 : « /jalon-run ruc A2 oui, E-a et E-b acceptés » (ajoutés à fix-1) |
 | fix-1 | fix-1.md | fix | opus | high | dev-react-node | à faire | U-J1, U-J2 : colonne C59 sous la bande, bornée, défilement propre ; rappel `auto 1fr` ; reproduire d'abord ; effet hors liste = arrêt avant commit |
 | fix-2 | fix-2.md | fix | sonnet | high | dev-react-node | à faire | U-J3 : un anneau de ligne porté par les cellules ; anneau du lien retiré seulement si vérifié Firefox et WebKit (à installer), sinon arrêt |
 | fix-3 | fix-3.md | fix | sonnet | medium | dev-react-node | à faire | U-J4 : phrase FR de la page gardée (« prise en charge éventuelle ») ; `17b` §1.7 et `modele-ux` §7.2 dans le même commit ; aucun EN |

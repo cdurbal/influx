@@ -12,13 +12,18 @@ rien n'est corrigé, `ETAT: arret decision`.
 2. la colonne C59 reste sous la bande après défilement, bandeaux compris, au décalage de A2 ;
 3. dès 1 024 px, la colonne a la borne de A2 et défile seule si elle dépasse ;
 4. rappel des touches des trois adaptateurs : touche puis sens, `auto 1fr` ;
-5. à constater, non visé : un élément focalisé de la zone ne passe plus sous la bande (U-P3).
+5. à constater, non visé : un élément focalisé de la zone ne passe plus sous la bande (U-P3) ;
+6. E-a : la molette, pointeur sur le rail ou la bande, ne fait plus défiler la page ;
+7. E-b : à l'arrivée par une adresse (focus nulle part), Espace, Page suivante et flèches ne défilent
+   qu'après un clic ou un Tab dans la zone.
+   6 et 7 : fondateur, 2026-11-29, mot pour mot : « /jalon-run ruc A2 oui, E-a et E-b acceptés » (D92).
 Tout autre effet visible ou de comportement : `ETAT: arret decision` AVANT tout commit.
 **Ne pas toucher :** sous 1 024 px ; textes, ordre, touches ; cartes de la colonne (U-T5) ; verrou, journal.
 **Prouver :** RUC-T5, +2 e2e (≤ +4 s). (a) `page.route` `**/api/v1/bo/me`, réponse réelle,
 `peerControlAvailable: false`, `secondFactor.method: "recovery_code"`, 1 024 × 600 et 1 440 × 700,
 zone défilée : colonne sous la bande, chaque bouton focalisé non couvert. (b) 1 024 × 600, verrou,
 hors délai, rappel ouvert : colonne dans la zone, `overflow-y: auto`, dernier élément atteint,
-`dt` plus étroit que `dd`. Inchangés : haut de page après navigation, `j`/`k`, axe 0.
+`dt` plus étroit que `dd`. Inchangés : haut de page après navigation, `j`/`k`, axe 0. Précisions de
+A2 : `modele-defilement.md` §4.
 `pnpm check:fast` ; `backoffice-queue.spec.ts`, `backoffice.spec.ts`.
 **Arrêt si :** A2 non `fait` ; un attendu existant à changer.

@@ -577,36 +577,36 @@
 | Ligne | Lignes | Section | RG citées |
 |---|---|---|---|
 | 31 | 31 | 0. Conventions de lecture | RG1–RG124 |
-| 62 | 305 | 1. Architecture de l'information | RG12–RG127 |
+| 62 | 306 | 1. Architecture de l'information | RG12–RG127 |
 | 64 | 20 | ↳ 1.1 Le problème à résoudre | RG116 |
 | 84 | 27 | ↳ 1.2 Le rail de navigation | RG18–RG93 |
 | 111 | 43 | ↳ 1.3 Regroupement des 16 files | RG26–RG125 |
 | 154 | 35 | ↳ 1.4 Ce qui est visible en permanence | RG28–RG127 |
 | 189 | 31 | ↳ 1.5 La recherche globale | RG34–RG121 |
 | 220 | 44 | ↳ 1.6 Tableau de bord, par rôle | RG12–RG32 |
-| 264 | 103 | ↳ 1.7 Gabarit de page : rail à gauche, bande de tête, vue téléphone *(D73, 2026-10-28)* |  |
-| 367 | 202 | 2. Anatomie standard d'une file | RG7–RG130 |
-| 569 | 1296 | 3. Écrans clés en détail | RG2–RG165 |
-| 571 | 123 | ↳ 3.1 Décision sur une demande de contact ou une candidature | RG32–RG115 |
-| 694 | 136 | ↳ 3.2 La proposition INFLUX — l'écran le plus important du backoffice | RG52–RG116 |
-| 830 | 99 | ↳ 3.3 La recherche de créateurs en vue identifiée | RG2–RG119 |
-| 929 | 136 | ↳ 3.4 La conversation à trois, vue backoffice | RG13–RG124 |
-| 1065 | 79 | ↳ 3.5 Fiche de compte marque | RG4–RG123 |
-| 1144 | 55 | ↳ 3.6 Fiche de compte créateur | RG42–RG119 |
-| 1199 | 63 | ↳ 3.7 Vérification d'un profil et attribution du badge | RG27–RG70 |
-| 1262 | 54 | ↳ 3.8 Validation d'une campagne, et revue renforcée | RG85 |
-| 1316 | 89 | ↳ 3.9 L'affaire — pipeline commercial | RG4–RG109 |
-| 1405 | 79 | ↳ 3.10 Le parcours d'envoi d'e-mails — sept écrans | RG15–RG127 |
-| 1484 | 38 | ↳ 3.11 Supervision des leads et adresses injoignables | RG23–RG106 |
-| 1522 | 48 | ↳ 3.12 Demandes relatives aux données personnelles | RG75–RG95 |
-| 1570 | 97 | ↳ 3.13 Comptes internes, compte de secours, double validation | RG9–RG118 |
-| 1667 | 174 | ↳ 3.14 Connexion, activation du second facteur et codes de secours *(J3, 2026-09-27)* |  |
-| 1841 | 24 | ↳ 3.15 Santé technique *(additif du J9, 2026-10-27, EC-J9-5)* | RG68–RG165 |
-| 1865 | 206 | 4. Composants transverses | RG4–RG129 |
-| 2071 | 46 | 5. Vérification du chronométrage | RG27–RG73 |
-| 2117 | 108 | 6. Extensions de tokens proposées | RG64–RG120 |
-| 2225 | 82 | 7. Incohérences relevées, écarts d'implémentation, points à valider | RG4–RG126 |
-| 2307 | 62 | 8. Récapitulatif — les écrans spécifiés |  |
+| 264 | 104 | ↳ 1.7 Gabarit de page : rail à gauche, bande de tête, vue téléphone *(D73, 2026-10-28)* |  |
+| 368 | 202 | 2. Anatomie standard d'une file | RG7–RG130 |
+| 570 | 1296 | 3. Écrans clés en détail | RG2–RG165 |
+| 572 | 123 | ↳ 3.1 Décision sur une demande de contact ou une candidature | RG32–RG115 |
+| 695 | 136 | ↳ 3.2 La proposition INFLUX — l'écran le plus important du backoffice | RG52–RG116 |
+| 831 | 99 | ↳ 3.3 La recherche de créateurs en vue identifiée | RG2–RG119 |
+| 930 | 136 | ↳ 3.4 La conversation à trois, vue backoffice | RG13–RG124 |
+| 1066 | 79 | ↳ 3.5 Fiche de compte marque | RG4–RG123 |
+| 1145 | 55 | ↳ 3.6 Fiche de compte créateur | RG42–RG119 |
+| 1200 | 63 | ↳ 3.7 Vérification d'un profil et attribution du badge | RG27–RG70 |
+| 1263 | 54 | ↳ 3.8 Validation d'une campagne, et revue renforcée | RG85 |
+| 1317 | 89 | ↳ 3.9 L'affaire — pipeline commercial | RG4–RG109 |
+| 1406 | 79 | ↳ 3.10 Le parcours d'envoi d'e-mails — sept écrans | RG15–RG127 |
+| 1485 | 38 | ↳ 3.11 Supervision des leads et adresses injoignables | RG23–RG106 |
+| 1523 | 48 | ↳ 3.12 Demandes relatives aux données personnelles | RG75–RG95 |
+| 1571 | 97 | ↳ 3.13 Comptes internes, compte de secours, double validation | RG9–RG118 |
+| 1668 | 174 | ↳ 3.14 Connexion, activation du second facteur et codes de secours *(J3, 2026-09-27)* |  |
+| 1842 | 24 | ↳ 3.15 Santé technique *(additif du J9, 2026-10-27, EC-J9-5)* | RG68–RG165 |
+| 1866 | 206 | 4. Composants transverses | RG4–RG129 |
+| 2072 | 46 | 5. Vérification du chronométrage | RG27–RG73 |
+| 2118 | 108 | 6. Extensions de tokens proposées | RG64–RG120 |
+| 2226 | 82 | 7. Incohérences relevées, écarts d'implémentation, points à valider | RG4–RG126 |
+| 2308 | 62 | 8. Récapitulatif — les écrans spécifiés |  |
 
 ## 18-plan-de-test-mvp.md (~67k tokens)
 

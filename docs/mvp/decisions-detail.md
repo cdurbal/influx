@@ -1003,3 +1003,20 @@
 (4) **Choix d'`architecte` et d'`expert-ux`** : écrits dans les deux modèles et reportés dans `17b` et `22-refonte-ux-ui/` (`02a` à `02c`, `06a` §5, `06b` §7) ; `RU-20` reste régie par D88.
 
 **Conséquences** : backoffice en français seul (D36 reste ouverte) ; aucun changement d'API, de base, de droit, de verrou ni de journal.
+
+## D92 — Défilement du backoffice dès 1 024 px : la zone de travail, pas la fenêtre (RUC-A2)
+
+**Sujet** : la bande de tête (0 à 2 bandeaux permanents, à la ligne) recouvre la colonne de décision collée (U-J1), qui n'a ni borne ni défilement propre (U-J2) ; correction en CSS seul
+
+**Arbitre** : `architecte` (`jalons/ruc/modele-defilement.md`) ; fondateur pour les effets E-a et E-b
+
+**Statut** : **Tranchée le 2026-11-29**, non réalisée (code : `RUC-fix-1`)
+
+**Énoncé** :
+(1) **Écartée : la fenêtre comme défilement.** La colonne devrait se caler sous une bande de hauteur variable, que seul JavaScript mesure (`17b` §1.7, RU-20 : aucune longueur en JavaScript).
+(2) **Retenue : dès 1 024 px, la zone de travail défile sous la bande, pas la fenêtre**, sur toute page du backoffice. Cadre de la hauteur de la fenêtre (rangées `auto 1fr`) ; un `div` de présentation autour de `main` (ni rôle, ni attribut, ni gestionnaire) couvre la colonne 2 et défile, barre au bord droit sous la bande ; `main` inchangé (borne, lueur, retraits). Sous 1 024 px, rien ne change.
+(3) **Jetons dérivés `-bo-`, aucune valeur neuve** : hauteur de la zone (`100cqb`, la zone conteneur de taille) ; décalage collant de C59 = `--spacing-6`, le retrait haut de `main` (`E05` l. 39 et `modele-ux` §5.1 moins la bande, sortie du défilement) ; borne de la colonne = hauteur de la zone moins deux décalages, défilement propre.
+(4) **Haut de page à la navigation gardé** : les enfants directs de `main` portent une marge de défilement égale à la hauteur de la zone, pour que l'amenée en vue de Next.js (16.4.6) ramène la zone en haut, comme la fenêtre aujourd'hui.
+(5) **Effets** : liste fermée de `jalons/ruc/fix-1.md`, plus E-a (la molette, pointeur sur le rail ou la bande, ne fait plus défiler la page) et E-b (à l'arrivée par une adresse, sans focus, les touches de défilement n'agissent qu'après un clic ou un Tab dans la zone). **Réponse du fondateur du 2026-11-29, mot pour mot : « /jalon-run ruc A2 oui, E-a et E-b acceptés ».** Tout autre effet arrête le jalon.
+
+**Conséquences** : `17b` §1.7 (ligne « Défilement ») ; région dense, fiche (jamais collante) et page gardée de C67 inchangées (`modele-defilement.md` §3) ; U-P3 soldé pour la bande, à revérifier en revue R ; aucun changement d'API, de base, de verrou ni de journal.
