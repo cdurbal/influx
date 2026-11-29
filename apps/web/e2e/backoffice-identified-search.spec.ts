@@ -193,6 +193,8 @@ test("L3G-E1: the marker comes before the names; the identities, the handle as a
   await expect(results).toContainText(S.results.exactNote);
   await expect(results.locator("[data-result-count]")).toBeFocused();
   expect(await searches()).toBe(2);
+  // The results are drawn, and the one navigation is still the shell's (D74): their pages are none.
+  await expect(page.getByRole("navigation")).toHaveCount(1);
 
   // The identities: the name and the alias, the handle as a link that opens outside INFLUX.
   const row = results.locator(`[data-creator-row="${first.alias}"]`);

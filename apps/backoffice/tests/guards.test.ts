@@ -854,7 +854,7 @@ function findNavLandmarks(
           .split("\n")
           .some(
             (line) =>
-              !/^\s*(?:\/\/|\*|\/\*)/.test(line) && /<nav[\s>]/.test(line),
+              !/^\s*(?:\/\/|\*|\/\*)/.test(line) && /<nav(?![\w-])/.test(line),
           ),
     )
     .map(({ file }) => file);
@@ -895,6 +895,18 @@ describe("TN9: no section-link pills, one <nav> in the backoffice (D74)", () => 
     };
     expect(findNavLandmarks([fake], SHELL_NAV_FILES)).toEqual([fake.file]);
     expect(findSectionPills([fake])).toEqual([fake.file]);
+    // A tag that opens its line and puts its attributes on the next ones.
+    expect(
+      findNavLandmarks(
+        [
+          {
+            file: fake.file,
+            source: 'return (\n  <nav\n    aria-label="x"\n  >',
+          },
+        ],
+        SHELL_NAV_FILES,
+      ),
+    ).toEqual([fake.file]);
     expect(
       findNavLandmarks(
         [{ file: fake.file, source: "// never a <nav>\n * a <nav> here" }],

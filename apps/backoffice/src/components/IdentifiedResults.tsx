@@ -22,6 +22,7 @@ import {
 import { ErrorNotice } from "./ErrorNotice";
 import { Disclosure } from "./ui/Disclosure";
 import { BanIcon, ExternalLinkIcon, TriangleAlertIcon } from "./ui/icons";
+import { Pager } from "./ui/Pager";
 import { PhotoCard } from "./ui/PhotoCard";
 import {
   emptyHintOf,
@@ -343,32 +344,20 @@ function Page({
           {t.results.capReached}
         </p>
       ) : null}
-      <nav
-        aria-label={t.results.pages}
-        className="flex flex-wrap items-center gap-3"
-      >
-        <button
-          type="button"
-          disabled={response.page <= 1}
-          onClick={() => onPage(response.page - 1)}
-          className={SMALL_SECONDARY_CLASSES}
-        >
-          {t.results.previous}
-        </button>
-        <span className="text-sm text-text-secondary">
-          {t.results.page(response.page)}
-        </span>
-        <button
-          type="button"
-          disabled={response.nextPage === null}
-          onClick={() =>
-            response.nextPage === null ? undefined : onPage(response.nextPage)
-          }
-          className={SMALL_SECONDARY_CLASSES}
-        >
-          {t.results.next}
-        </button>
-      </nav>
+      <Pager
+        kind="pages"
+        page={response.page}
+        hasPrevious={response.page > 1}
+        hasNext={response.nextPage !== null}
+        onPrevious={() => onPage(response.page - 1)}
+        onNext={() =>
+          response.nextPage === null ? undefined : onPage(response.nextPage)
+        }
+        summary={t.results.page(response.page)}
+        label={t.results.pages}
+        previousLabel={t.results.previous}
+        nextLabel={t.results.next}
+      />
       <p className={HELP_CLASSES}>{t.results.noSelection}</p>
     </>
   );
