@@ -12,6 +12,7 @@ import { BACKOFFICE_ORIGIN } from "./support/servers";
 const FAMILIES: Readonly<Record<string, readonly string[]>> = {
   primitives: ["structure", "surface", "button", "badge", "notice", "list"],
   forms: ["fields", "choices", "folds", "dates", "dialogs"],
+  table: ["dense-table", "filter-bar", "pager", "batch-bar"],
 };
 
 test("RUC-T1: the backoffice state board serves its index and one page per family at 1 280 px, with its sections and their cells, no sideways overflow and no axe violation; RUC-AN2: its disclosure and its dialog move as written, at once under reduced motion", async ({
@@ -47,9 +48,9 @@ test("RUC-T1: the backoffice state board serves its index and one page per famil
     );
   }
 
-  // RUC-AN2 (RUC-02), on the page of the forms, the last of the loop: the disclosure and the dialog
-  // move over 200 ms on opacity, scale, rotation and translation alone, and at once under reduced
-  // motion (AN-1, AN-4)
+  // RUC-AN2 (RUC-02), on the page of the forms: the disclosure and the dialog move over 200 ms on
+  // opacity, scale, rotation and translation alone, and at once under reduced motion (AN-1, AN-4)
+  await open(page, `${BACKOFFICE_ORIGIN}/state-board/forms`);
   const fold = page.locator('[data-board-state="disclosure"] details');
   await fold.locator("summary").click();
   await page.locator('[data-board-state="dialog"]').getByRole("button").click();

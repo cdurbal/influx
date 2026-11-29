@@ -47,26 +47,29 @@ export function StateCell({ row }: { row: RowFacts }) {
   );
 }
 
-/** "HORS DÉLAI depuis 3 h 12" or "dans 2 h 05", then the date; a decision stays possible (C8). */
+/**
+ * "HORS DÉLAI depuis 3 h 12" or "dans 2 h 05", then the date, on the one line of the cell (02b C58);
+ * a decision stays possible (C8).
+ */
 export function DueCell({ row, asOf }: { row: RowFacts; asOf: string }) {
   const due = dueWords(row, asOf);
   return (
-    <>
+    <span className="inline-flex items-center gap-3">
       <span
         className={cn(
-          "block tabular-nums",
+          "tabular-nums",
           due.overdue && "font-bold text-feedback-error-text",
         )}
       >
         {due.text}
       </span>
-      <span className="block text-text-secondary tabular-nums">{due.at}</span>
+      <span className="text-text-secondary tabular-nums">{due.at}</span>
       {isEscalated(row, asOf) ? (
-        <span className="block font-semibold text-feedback-warning-text">
+        <span className="font-semibold text-feedback-warning-text">
           {t.escalated}
         </span>
       ) : null}
-    </>
+    </span>
   );
 }
 

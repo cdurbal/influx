@@ -58,7 +58,12 @@ function columnsOf(filters: QueueFilters): readonly QueueColumn<Row>[] {
       <span className="font-semibold">{identifierName(row)}</span>
     )),
     column("country", t.columns.country, (row) => countryName(row.countryCode)),
-    column("changes", t.columns.changes, (row) => t.changes(row.changeCount)),
+    {
+      ...column("changes", t.columns.changes, (row) =>
+        t.changes(row.changeCount),
+      ),
+      numeric: true,
+    },
     column("opened", t.columns.opened, (row) => (
       <span className="tabular-nums">{formatDateTime(row.createdAt)}</span>
     )),

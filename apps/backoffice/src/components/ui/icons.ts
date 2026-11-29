@@ -7,6 +7,7 @@ export {
   BriefcaseBusiness as BriefcaseIcon,
   Check as CheckIcon,
   ChevronDown as ChevronDownIcon,
+  ChevronLeft as ChevronLeftIcon,
   ChevronRight as ChevronRightIcon,
   CircleAlert as CircleAlertIcon,
   Circle as CircleIcon,

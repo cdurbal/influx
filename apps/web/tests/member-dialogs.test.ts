@@ -284,6 +284,18 @@ describe("RUB-T7: the pager (C32)", () => {
     expect(pager({ hasPrevious: false, hasNext: false })).toBe("");
   });
 
+  it("with nowhere to go and a total, draws the line of the position alone: a named group and no button (RUBT-10)", () => {
+    const alone = pager({
+      hasPrevious: false,
+      hasNext: false,
+      total: "2 creators",
+    });
+    expect(alone).toMatch(/role="group" aria-label="Result pages"/);
+    expect(alone).toContain("<span>Page 2 of 5</span><span>2 creators</span>");
+    expect(alone).not.toContain("<button");
+    expect(alone).not.toContain("aria-disabled");
+  });
+
   it("makes both buttons unavailable while the next page is fetched, and writes the total on the line of the position", () => {
     const busy = pager({ busy: true });
     expect(busy.match(/aria-disabled="true"/g)).toHaveLength(2);

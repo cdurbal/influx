@@ -34,20 +34,18 @@ import {
   DD_CLASSES,
   DL_CLASSES,
   DT_CLASSES,
-  LINK_CLASSES,
   OVERDUE_LIST_CLASSES,
   SECTION_CLASSES,
   SECTION_TITLE,
   SMALL_SECONDARY_CLASSES,
   SUCCESS_CLASSES,
-  TABLE_CLASSES,
-  TD_CLASSES,
-  TH_CLASSES,
-  rowClasses,
 } from "./bo-classes";
-import { DenseTableRegion } from "./DenseTableRegion";
 import { ErrorNotice } from "./ErrorNotice";
+import { Button } from "./ui/Button";
+import type { DenseSurface } from "./ui/dense-table-classes";
+import { DenseTable } from "./ui/DenseTable";
 import { CircleCheckIcon, FlagIcon } from "./ui/icons";
+import { Pager } from "./ui/Pager";
 import { QueueFilterBar } from "./QueueFilterBar";
 import {
   addressOf,
@@ -57,6 +55,7 @@ import {
   FIRST_PAGE,
   pagingOf,
   policyLine,
+  rowStateOf,
   searchBodyOf,
   shortcutOf,
   splitByDeadline,
@@ -92,6 +91,8 @@ export type QueueColumn<Row> = {
   header: string;
   /** The column the list is sorted by (the server's order, 15 C5): its head says so. */
   sorted?: boolean;
+  /** A number: to the right, in tabular figures. */
+  numeric?: boolean;
   cell: (row: Row, asOf: string) => ReactNode;
 };
 
@@ -153,27 +154,6 @@ function loadOf<Value>(result: RelayResult<Value>): Load<Value> | null {
     return null;
   }
   return { kind: "failed", forbidden: result.code === "forbidden" };
-}
-
-/** Five lines of a fixed height, no animation (17b §2.8, 15 RG118). */
-function SkeletonRows({ columns }: { columns: number }) {
-  return (
-    <DenseTableRegion label={t.loading}>
-      <table className={TABLE_CLASSES} aria-hidden="true">
-        <tbody>
-          {Array.from({ length: 5 }, (_, row) => (
-            <tr key={row}>
-              {Array.from({ length: columns }, (_, cell) => (
-                <td key={cell} className={TD_CLASSES}>
-                  <span className="block h-3 rounded-md bg-surface-raised" />
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </DenseTableRegion>
-  );
 }
 
 export function QueueTemplate<
@@ -401,72 +381,87 @@ export function QueueTemplate<
     : countersLoad.kind;
   const filtered = Object.keys(filters).length > 0;
 
-  /** One dense table of `rows`: the columns of the queue, then the link that opens the entry. */
-  function entriesTable(rows: readonly Row[], label: string) {
+  const denseColumns = columns.map((column) => ({
+    id: column.key,
+    label: column.header,
+    ...(column.numeric === true ? { align: "end" as const } : {}),
+    ...(column.sorted === true
+      ? { sort: { direction: "ascending" as const, mark: t.sortMark } }
+      : {}),
+  }));
+
+  /** One dense table of `rows`: the columns of the queue, the first one the link that opens the entry. */
+  function entriesTable(
+    rows: readonly Row[],
+    label: string,
+    surface: DenseSurface = "page",
+  ) {
     return (
-      <DenseTableRegion label={label}>
-        <table className={TABLE_CLASSES}>
-          <caption className="sr-only">{label}</caption>
-          <thead>
-            <tr>
-              {columns.map((column) => (
-                <th
-                  key={column.key}
-                  scope="col"
-                  aria-sort={column.sorted === true ? "ascending" : undefined}
-                  className={TH_CLASSES}
-                >
-                  {column.header}
-                  {column.sorted === true ? (
-                    <span aria-hidden="true">{t.sortMark}</span>
-                  ) : null}
-                </th>
-              ))}
-              <th scope="col" className={TH_CLASSES}>
-                {t.columns.open}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => {
-              const note = rowNote?.(row) ?? null;
-              const entry = entryOf(row);
-              return (
-                <Fragment key={row.id}>
-                  <tr className={rowClasses(false)}>
-                    {columns.map((column) => (
-                      <td key={column.key} className={TD_CLASSES}>
-                        {column.cell(row, asOf)}
-                      </td>
-                    ))}
-                    <td className={TD_CLASSES}>
-                      <Link
-                        data-entry-link=""
-                        href={entry.href}
-                        aria-label={entry.label}
-                        className={LINK_CLASSES}
-                      >
-                        {t.openEntry}
-                      </Link>
-                    </td>
-                  </tr>
-                  {note === null ? null : (
-                    <tr>
-                      <td />
-                      <td
-                        colSpan={columns.length}
-                        className={`${TD_CLASSES} text-text-secondary`}
-                      >
-                        {note}
-                      </td>
-                    </tr>
-                  )}
-                </Fragment>
-              );
-            })}
-          </tbody>
-        </table>
-      </DenseTableRegion>
+      <DenseTable
+        caption={label}
+        state="ready"
+        surface={surface}
+        framed={surface === "card"}
+        columns={denseColumns}
+        rows={rows.map((row) => {
+          const entry = entryOf(row);
+          return {
+            id: row.id,
+            href: entry.href,
+            linkLabel: entry.label,
+            cells: columns.map((column) => column.cell(row, asOf)),
+            ...(row.overdue ? { tone: "overdue" as const } : {}),
+            locked: rowStateOf(row) === "held",
+            note: rowNote?.(row) ?? null,
+          };
+        })}
+        LinkComponent={Link}
+      />
+    );
+  }
+
+  /**
+   * The foot of the list (C32): « Page n », never « n/m » (the list serves a cursor, no number of pages)
+   * and never a "load more"; nothing on a list of one page. « Première page » stands before the group,
+   * from the third page on.
+   */
+  function pageFoot(nextCursor: string | null) {
+    if (paging.page === 1 && nextCursor === null) {
+      return null;
+    }
+    return (
+      <div className="flex flex-wrap items-center gap-3">
+        {paging.page < 3 ? null : (
+          <Button variant="secondary" onClick={() => goToPage(FIRST_PAGE)}>
+            {t.pageFirst}
+          </Button>
+        )}
+        {/* a later page opened by its address, the last one: nowhere to step, the position stays said */}
+        {previous === null && nextCursor === null ? (
+          <p className={`${HELP_CLASSES} tabular-nums`}>
+            {t.page(paging.page)}
+          </p>
+        ) : (
+          <Pager
+            kind="cursor"
+            hasPrevious={previous !== null}
+            hasNext={nextCursor !== null}
+            onPrevious={() => {
+              if (previous !== null) {
+                goToPage(previous);
+              }
+            }}
+            onNext={() =>
+              goToPage({ page: paging.page + 1, cursor: nextCursor })
+            }
+            summary={t.page(paging.page)}
+            label={t.pagination}
+            previousLabel={t.pagePrevious}
+            nextLabel={t.pageNext}
+            className="min-w-0 flex-1"
+          />
+        )}
+      </div>
     );
   }
 
@@ -502,7 +497,12 @@ export function QueueTemplate<
           <p role="status" className={HELP_CLASSES}>
             {t.loading}
           </p>
-          <SkeletonRows columns={columns.length + 1} />
+          <DenseTable
+            caption={t.loading}
+            state="loading"
+            columns={denseColumns}
+            rows={[]}
+          />
         </>
       ) : entriesLoad.kind === "invalid" ? (
         <ErrorNotice>{t.periodInvalid}</ErrorNotice>
@@ -593,6 +593,7 @@ export function QueueTemplate<
                     {entriesTable(
                       split.overdue,
                       splitOverdue.overdueTableLabel,
+                      "card",
                     )}
                   </section>
                 ) : null}
@@ -610,48 +611,7 @@ export function QueueTemplate<
               </>
             )}
           </div>
-          {paging.page === 1 && entriesLoad.data.nextCursor === null ? null : (
-            <nav
-              aria-label={t.pagination}
-              className="flex flex-wrap items-center gap-3"
-            >
-              <p className={`${HELP_CLASSES} tabular-nums`}>
-                {t.page(paging.page)}
-              </p>
-              {paging.page < 3 ? null : (
-                <button
-                  type="button"
-                  onClick={() => goToPage(FIRST_PAGE)}
-                  className={SMALL_SECONDARY_CLASSES}
-                >
-                  {t.pageFirst}
-                </button>
-              )}
-              {previous === null ? null : (
-                <button
-                  type="button"
-                  onClick={() => goToPage(previous)}
-                  className={SMALL_SECONDARY_CLASSES}
-                >
-                  {t.pagePrevious}
-                </button>
-              )}
-              {entriesLoad.data.nextCursor === null ? null : (
-                <button
-                  type="button"
-                  onClick={() =>
-                    goToPage({
-                      page: paging.page + 1,
-                      cursor: entriesLoad.data.nextCursor,
-                    })
-                  }
-                  className={SMALL_SECONDARY_CLASSES}
-                >
-                  {t.pageNext}
-                </button>
-              )}
-            </nav>
-          )}
+          {pageFoot(entriesLoad.data.nextCursor)}
         </>
       )}
 

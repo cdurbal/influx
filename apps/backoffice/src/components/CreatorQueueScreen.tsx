@@ -55,6 +55,7 @@ const COLUMNS: readonly QueueColumn<CreatorEntryRow>[] = [
   {
     key: "completeness",
     header: t.columns.completeness,
+    numeric: true,
     cell: (row) => (
       <span className="tabular-nums">
         {messages.queueList.completeness(row.completenessPercent)}

@@ -25,6 +25,7 @@ import {
 import { alertNote } from "./creator-queue-view";
 import { DueCell, LockCell, StateCell } from "./QueueCells";
 import { QueueTemplate, type QueueColumn } from "./QueueTemplate";
+import { DENSE_RAISED_CLASSES } from "./ui/dense-table-classes";
 
 const t = messages.portfolioQueue;
 
@@ -54,7 +55,7 @@ const COLUMNS: readonly QueueColumn<PortfolioEntryRow>[] = [
       <Link
         href={profileFilterHref(row.accountId)}
         aria-label={t.onlyProfile(row.alias)}
-        className={`${LINK_CLASSES} font-semibold`}
+        className={`${DENSE_RAISED_CLASSES} ${LINK_CLASSES} font-semibold`}
       >
         {row.alias}
       </Link>
@@ -68,6 +69,7 @@ const COLUMNS: readonly QueueColumn<PortfolioEntryRow>[] = [
   {
     key: "visualCount",
     header: t.columns.visualCount,
+    numeric: true,
     cell: (row) => (
       <span className="tabular-nums">{visualCountWords(row)}</span>
     ),

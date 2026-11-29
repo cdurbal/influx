@@ -18,7 +18,7 @@ import {
   seedColleague,
   seedInternal,
 } from "./support/backoffice";
-import { expect, test } from "./support/journey";
+import { expect, open, test } from "./support/journey";
 import {
   changePresentation,
   reviewEntryFacts,
@@ -158,7 +158,7 @@ test("L2C-16: the list says each entry in words, overdue first, with no coordina
   ).toHaveAttribute("href", LIST);
 });
 
-test("L2C-16: the filters, the origin and the country are in the address, and a link restores them (RG121)", async ({
+test("L2C-16, RUC-T3: the filters, the origin and the country are in the address, and a link restores them (RG121)", async ({
   page,
 }) => {
   const tag = runTag("q1f");
@@ -177,8 +177,10 @@ test("L2C-16: the filters, the origin and the country are in the address, and a 
       .map((part) => String(part).padStart(2, "0"))
       .join("-");
   };
+  // the day is typed as the language writes it (C47); the address keeps the ISO day
+  const typed = (offset: number) => day(offset).split("-").reverse().join("/");
   const periodStart = page.getByLabel(t.periodFrom, { exact: true });
-  await periodStart.fill(day(1));
+  await periodStart.fill(typed(1));
   await expect(page).toHaveURL(new RegExp(`from=${day(1)}`));
   await expect(page.getByText(t.noMatch)).toBeVisible();
   // pages of two entries (the cap of the server is 50): next, previous, and a reload keeps the page
@@ -192,10 +194,25 @@ test("L2C-16: the filters, the origin and the country are in the address, and a 
         }),
       }),
   );
-  await periodStart.fill(day(-2));
+  await periodStart.fill(typed(-2));
   await expect(rows).toHaveCount(2);
   await expect(rows.nth(0)).toContainText(`Maison ${tag}A`);
-  await expect(page.getByText(t.page(1))).toBeVisible();
+  // RUC-T3: the foot is a group that says « Page n », never « n/m » nor a "load more", beside the one
+  // navigation of the shell; scrolling loads nothing
+  const foot = page.getByRole("group", { name: t.pagination });
+  await expect(foot).toContainText(t.page(1));
+  await expect(foot).not.toContainText("/");
+  await expect(foot.getByRole("button")).toHaveText([t.pageNext]);
+  await expect(page.getByRole("navigation")).toHaveCount(1);
+  await page.mouse.wheel(0, 4000);
+  await expect(rows).toHaveCount(2);
+  // a day that is none is refused in words when the field is left, and never reaches the address
+  const periodEnd = page.getByLabel(t.periodTo, { exact: true });
+  await periodEnd.fill("31/02/2026");
+  await periodEnd.blur();
+  await expect(page.getByText(t.periodFormatError)).toBeVisible();
+  await expect(page).not.toHaveURL(/[?&]to=/);
+  await periodEnd.fill("");
   await page.getByRole("button", { name: t.pageNext }).click();
   await expect(page).toHaveURL(/page=2&cursor=/);
   await expect(page).toHaveURL(new RegExp(`from=${day(-2)}`));
@@ -220,7 +237,7 @@ test("L2C-16: the filters, the origin and the country are in the address, and a 
   ).toBeVisible();
 
   // "Hors délai seuls": the overdue one alone; removing its chip brings the other back
-  await page.getByLabel(t.overdueOnly).click();
+  await page.getByRole("button", { name: t.overdueOnly, exact: true }).click();
   await expect(page).toHaveURL(/overdue=true/);
   await expect(rows).toHaveCount(1);
   await expect(rows.first()).toContainText(`Maison ${tag}A`);
@@ -242,7 +259,7 @@ test("L2C-16: the filters, the origin and the country are in the address, and a 
   // no entry matches: said as such, and "Réinitialiser" restores the bare address
   await page
     .getByLabel(t.country, { exact: true })
-    .selectOption({ label: "Japon" });
+    .selectOption({ label: t.chip(t.country, "Japon") });
   await expect(page).toHaveURL(/country=JP/);
   await expect(page.getByText(t.noMatch)).toBeVisible();
   await page.getByRole("button", { name: t.reset, exact: true }).click();
@@ -366,6 +383,130 @@ test("L2C-16: a refused read, a failed read then its retry, and an empty queue e
     page.getByRole("status").filter({ hasText: t.emptySince("12 min") }),
   ).toBeVisible();
   await expect(page.getByRole("table")).toHaveCount(0);
+});
+
+// --- RUC-03: the dense table, the filters and the foot of a list --------------------------------
+
+test("RUC-T3: every cell of a row opens its own entry, by one link per row that the keyboard reaches and that rings the row; rows are 36 px, no column is there to open them, and the first column stays in place when the region scrolls", async ({
+  page,
+}) => {
+  await seedInternal(page, "agent", "Lou");
+  const { address } = await threeBrands(runTag("q1t"));
+  await page.goto(bo(address));
+  const rows = entryRows(page);
+  await expect(rows).toHaveCount(3);
+  const table = page.getByRole("table", { name: t.tableLabel });
+  await expect(table.getByRole("link")).toHaveCount(3);
+  await expect(table.getByRole("columnheader")).toHaveCount(10);
+  await expect(table.getByRole("columnheader").last()).toHaveText(
+    t.columns.holder,
+  );
+
+  // what a click reaches at the middle of each cell, the region scrolled to show it, is the entry of
+  // its row, and a row without an alert is one line of 36 px
+  const reached = await rows.evaluateAll((lines) =>
+    lines.map((line) => {
+      const own = line.querySelector("a[data-entry-link]");
+      return {
+        height: Math.round(line.getBoundingClientRect().height),
+        elsewhere: [...line.querySelectorAll("td")].filter((cell) => {
+          cell.scrollIntoView({ block: "nearest", inline: "nearest" });
+          const box = cell.getBoundingClientRect();
+          const target = document
+            .elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+            ?.closest("a");
+          return target?.getAttribute("href") !== own?.getAttribute("href");
+        }).length,
+      };
+    }),
+  );
+  expect(reached).toEqual(
+    Array.from({ length: 3 }, () => ({ height: 36, elsewhere: 0 })),
+  );
+
+  await page.keyboard.press("j");
+  await expect(page.locator("a[data-entry-link]").first()).toBeFocused();
+  await expect(rows.first()).toHaveCSS("outline-style", "solid");
+  await expect(rows.nth(1)).toHaveCSS("outline-style", "none");
+
+  // half a screen: the region scrolls, never the page, and the first column stays at its left edge
+  await page.setViewportSize({ width: 1024, height: 900 });
+  const region = page.getByRole("region", { name: t.tableLabel });
+  const places = await region.evaluate((element) => {
+    element.scrollLeft = element.scrollWidth;
+    const offsetOf = (selector: string) =>
+      Math.round(
+        (element.querySelector(selector)?.getBoundingClientRect().x ?? 0) -
+          element.getBoundingClientRect().x,
+      );
+    return {
+      overflows: element.scrollWidth > element.clientWidth,
+      scrolled: element.scrollLeft > 0,
+      first: offsetOf("tbody td:first-child"),
+      second: offsetOf("tbody td:nth-child(2)"),
+      page:
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+    };
+  });
+  expect(places).toMatchObject({
+    overflows: true,
+    scrolled: true,
+    first: 0,
+    page: 0,
+  });
+  expect(places.second).toBeLessThan(0);
+
+  // the far cell of the third row opens the third entry
+  const href = await rows
+    .nth(2)
+    .locator("a[data-entry-link]")
+    .getAttribute("href");
+  await rows.nth(2).locator("td").last().click();
+  await expect(page).toHaveURL(bo(href ?? "missing"));
+});
+
+test("RUC-T3, RUC-AN2: a pill, the chevron of a pill with a menu and a row of the table change over 120 ms, at once under reduced motion", async ({
+  page,
+}) => {
+  await open(page, bo("/state-board/table"));
+  const bar = page.locator('[data-board-state="bar"]');
+  const pill = bar.locator('[data-pill="overdue"]');
+  const chevron = bar.locator('[data-pill="period"] svg');
+  const line = page
+    .locator('[data-board-state="ready"] tbody tr')
+    .filter({ has: page.locator("a[data-entry-link]") })
+    .first();
+  const motionOf = (target: typeof pill) =>
+    target.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        duration: style.transitionDuration,
+        curve: style.transitionTimingFunction,
+        properties: style.transitionProperty.split(", "),
+      };
+    });
+  for (const [target, property] of [
+    [pill, "background-color"],
+    [line, "background-color"],
+    [chevron, "rotate"],
+  ] as const) {
+    const moving = await motionOf(target);
+    expect(moving.duration).toBe("0.12s");
+    expect(moving.curve).toContain("cubic-bezier");
+    expect(moving.properties).toContain(property);
+    for (const forbidden of ["all", "height", "max-height", "width"]) {
+      expect(moving.properties).not.toContain(forbidden);
+    }
+  }
+  // the chevron is drawn at rest (D91) and turns over when the menu opens
+  await expect(chevron).toHaveCSS("rotate", "none");
+  await bar.locator('[data-pill="period"] button').click();
+  await expect(chevron).toHaveCSS("rotate", "180deg");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const target of [pill, line, chevron]) {
+    expect((await motionOf(target)).duration).toBe("0s");
+  }
 });
 
 // --- L2C-17: the decision screen --------------------------------------------------------------

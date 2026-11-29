@@ -10,17 +10,20 @@ export const CATALOGUE_DIRECTORY = "src/components/ui";
 export const CATALOGUE_MODULES: readonly string[] = [
   "ActionLink.tsx",
   "Announcer.tsx",
+  "BatchBar.tsx",
   "Button.tsx",
   "CardActions.tsx",
   "ChipList.tsx",
   "ChoiceGroup.tsx",
   "CounterBadge.tsx",
   "DateField.tsx",
+  "DenseTable.tsx",
   "Dialog.tsx",
   "Disclosure.tsx",
   "EmptyState.tsx",
   "Field.tsx",
   "FieldMessage.tsx",
+  "FilterBar.tsx",
   "InnerPanel.tsx",
   "InternalZone.tsx",
   "LayerBadge.tsx",
@@ -29,6 +32,7 @@ export const CATALOGUE_MODULES: readonly string[] = [
   "OtpField.tsx",
   "PageFrame.tsx",
   "PageHeader.tsx",
+  "Pager.tsx",
   "PropertyList.tsx",
   "RoleBadge.tsx",
   "RowList.tsx",
@@ -39,13 +43,17 @@ export const CATALOGUE_MODULES: readonly string[] = [
   "TagPicker.tsx",
 ];
 
-/** The modules a screen imports (E1 and E2 of jalons/ruc/modele-archi.md §5). */
+/** The modules a screen imports (E1 to E3 of jalons/ruc/modele-archi.md §5). */
 const CALLED_MODULES: readonly string[] = [
   "Button",
   "ChoiceGroup",
+  "DateField",
+  "DenseTable",
   "Field",
   "FieldMessage",
+  "FilterBar",
   "InnerPanel",
+  "Pager",
 ];
 
 /** The modules no screen imports yet: the folder and the state board alone import them. */
@@ -62,4 +70,6 @@ export const STATE_BOARD_FILES: readonly string[] = [
   "src/app/state-board/page.board.tsx",
   "src/app/state-board/primitives.board.tsx",
   "src/app/state-board/primitives/page.board.tsx",
+  "src/app/state-board/table.board.tsx",
+  "src/app/state-board/table/page.board.tsx",
 ];

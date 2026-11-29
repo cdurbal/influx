@@ -6,8 +6,8 @@
 | B | B.md | arbitrage | opus | high | expert-ux | fait | Chevron hérité ; Pager écrit si total ; D74 gardée ; C59 : colonne avant dossier, sans lien (RUC) ; zone sans fond, ⬥ ; 7 effets §8 pour F0 Q4 |
 | 00 | 00.md | commit | sonnet | medium | expert-ux | fait | Liste F0 Q4 validée (« /jalon-run ruc valider 00 » ; archi §5 corrigée par UX §8) ; D91 ; réponses `06a` §5 ; aucun EN |
 | 01 | 01.md | commit | sonnet | high | dev-react-node | fait | 19 jumeaux : .tsx identiques, seules les classes diffèrent (G8b) ; planche BO, G-2 à G-6 ; compteur en retard rouge ; `next.config.ts` : I-4 à poser en R |
-| 02 | 02.md | commit | sonnet | high | dev-react-node | fait | 10 jumeaux ; E1, E2 ; chaque radio a sa note, vide masquée (sinon focus perdu) ; refus : focus au champ ; identité en groupe, jamais un `<form>` |
-| 03 | 03.md | commit | sonnet | high | dev-react-node | à faire | C58, C30, C32, C63 ; lien étiré, j/k/Entrée, page n/m jamais « charger plus » ; chevron U-P2 ; Pager sans voisin (RUBT-10) |
+| 02 | 02.md | commit | sonnet | high | dev-react-node | fait | 10 jumeaux ; E1, E2 ; radio : note vide masquée ; identité jamais en `<form>` ; fondateur 29-11 : « effets de 02 acceptés » (focus au champ, note sans gras) |
+| 03 | 03.md | commit | sonnet | high | dev-react-node | fait | 1 lien par ligne + doubles hors clavier ; 1re colonne = État (identité : RUJ) ; contrôle de cellule : `DENSE_RAISED_CLASSES` ; défile à 1 440 ; « Page n » ; M2 |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | C57 coquille : un seul `<nav>`, aucune largeur en JS (RU-19), bande d'environnement, g 1…7 ; E04.1-CA01 à CA12 |
 | 05 | 05.md | commit | opus | high | dev-react-node | à faire | C59 cadre unique (fusion 3 cadres) + C60 ; deux issues, message avant décision ; verrou, échéance (D81), journal INCHANGÉS (I-4) |
 | 06 | 06.md | commit | opus | high | dev-react-node | à faire | C53, C61, C62 ; barre violette 4 px, lecture journalisée UNE fois (I-4) ; BoAmount sans net ; violet hors `apps/web` interdit |

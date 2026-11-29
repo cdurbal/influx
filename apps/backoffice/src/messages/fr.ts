@@ -1632,6 +1632,10 @@ export const messages = {
     periodTo: "Au",
     periodHelp: "Bornes incluses, dans votre fuseau horaire.",
     periodInvalid: "La période doit commencer avant de finir.",
+    /** A day is typed as text (C47): its model in the empty field, and the sentence that refuses it. */
+    periodPlaceholder: "jj/mm/aaaa",
+    periodFormatError: "Écrivez la date au format jj/mm/aaaa.",
+    ownFilters: "Filtres propres à cette file",
     /** The pages of the list: capped by the server (RG34), one at a time, never an infinite scroll. */
     pagination: "Pages de la file",
     page: (number: number) => `Page ${number}`,
@@ -1652,12 +1656,10 @@ export const messages = {
       modified: "Champs modifiés",
       owner: "Responsable",
       holder: "Verrou",
-      open: "Entrée",
     },
     resultsSorted: (count: number) =>
       `${count} ${count > 1 ? "résultats" : "résultat"} · triée par échéance croissante`,
     sortMark: " ▲",
-    chipMark: "×",
     state: {
       overdue: "Hors délai",
       held: "Verrou tenu",
@@ -1691,7 +1693,6 @@ export const messages = {
       duplicate_domain: "Site web déjà utilisé par une marque publiée",
       unusual_website_domain: "Domaine du site inhabituel",
     },
-    openEntry: "Ouvrir",
     openEntryOf: (brand: string) => `Ouvrir l’entrée de ${brand}`,
     loading: "Chargement de la file…",
     /** bo.queue.empty (15 RG32): a normal state, in the success tone. */

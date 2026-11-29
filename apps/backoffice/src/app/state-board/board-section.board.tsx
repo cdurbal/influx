@@ -11,6 +11,7 @@ import { PAGE_TITLE_CLASSES } from "@/components/ui/page-header-classes";
 export const BOARD_FAMILIES = {
   primitives: "Primitives partagées",
   forms: "Formulaires, choix et dialogue",
+  table: "Tableau, filtres et pied",
 } as const;
 
 export type BoardFamily = keyof typeof BOARD_FAMILIES;
