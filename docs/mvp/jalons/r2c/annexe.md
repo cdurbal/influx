@@ -55,3 +55,15 @@ Identifiant dans le titre du `describe` ou du cas ; planchers en hausse seule (`
 - **Retour arrière** : après `04`, revenir à Supabase Storage exige le `git revert` de `R2C` et `R2B` puis un re-seed vers Supabase (`23` §8.3) ; accepté par `F1`. Les 181 + 42 visuels rendus à nouveau en `R2B` (`EC-R2B-3`) n'existent plus que dans R2.
 
 ## Revue
+Passe R (`d5236311..ab1145e6`, `01` à `04`) : R2CT bloquant 0, jalon 1, avant production 3, plus tard 1 ; R2CS bloquant 0, jalon 0, avant production 3, plus tard 3. `I-4` : avis favorable sur `83f03407` (`02`) et `52867aa4` (`03`), à couvrir en `05`. Jalon : ligne `fix-1` (R2CT-1) de `run.md`.
+- R2CT-1, jalon (`fix-1`) : `apps/api/tests/supabase-guards.test.ts:71,87,101` (aussi l. 50, témoin, et l. 128, imports) : `R2C-T1` n'est dans aucun titre, alors que § Tests l'exige (« Identifiant dans le titre du `describe` ou du cas »). Correctif : préfixer par `R2C-T1:` le `describe` l. 101 et les cas l. 71 et 87, sans toucher aux assertions ni au plancher (11). Les 5 suites de `R2C-T2` ne sont pas modifiées : leur correspondance est notée au § Tests. Preuve : ce fichier de test, puis `pnpm check:fast`. Pas d'`I-4`.
+- R2CT-2, avant production : `supabase/config.toml:136-138`, aucun test ne fige `[storage.s3_protocol] enabled = false` → cas statique qui échoue si la valeur redevient `true`.
+- R2CT-3, avant production : `docs/mvp/runbooks/production.md:134-139,381` ne parlent que d'Auth alors que `config push` porte aussi Storage → aligner sur `staging.md` §1 point 3.
+- R2CT-4, avant production : `docs/mvp/21-plan-de-developpement.md:176`, le contrôle des clés S3 (`EC-R2C-3`) est noyé dans une ligne « Soldé » → à la clôture, réserve ouverte distincte en `21` §8.
+- R2CT-5, plus tard : `apps/api/tests/supabase-guards.test.ts:102-111`, la liste `@supabase/*` ne lit que les `dependencies` → couvrir les 4 sections.
+- R2CS-1, avant production : `docs/mvp/runbooks/staging.md:306-308` et `production.md:440-442`, le retour arrière prescrit un revert de R2C entier, qui remettrait `s3_protocol` à `true` et rouvrirait `L2BS-4` au prochain `config push` → le revert exclut `83f03407`.
+- R2CS-2, avant production : `21:176`, `L2BS-4` « Soldé » alors que le constat d'absence de clé S3 sur `staging` reste au fondateur → « soldé sous réserve `EC-R2C-3` », ligne gardée au reliquat.
+- R2CS-3, avant production : `production.md:132` (§1 pt 5) et `:381` (§6 pt 7), `config push` décrit comme « Réglages Auth » seulement → citer `[storage*]` parmi les écritures attendues.
+- R2CS-4, plus tard : `packages/test-kit/src/static/forbidden-packages.ts:10-14`, liste noire → liste blanche des `@supabase/*` admis dans le lockfile (`auth-js`, `cli-*`).
+- R2CS-5, plus tard : `packages/test-kit/scripts/check-security-review.ts:59-79`, `I-4` ne couvre ni `forbidden-packages.ts` ni les `eslint.config.mjs` → les ajouter à `SECURITY_FILES`.
+- R2CS-6, plus tard : `production.md:140` (antérieur à R2C), ref du projet `staging` en clair → `<ref-staging>`.
