@@ -21,7 +21,7 @@
 | fix-4 | fix-4.md | fix | sonnet | medium | dev-react-node | fait | C59 32/48 (dossier 704 à 1 440) ; C67 24/24/32 ; retards des files sur `bo-sla-overdue-text`, même valeur ; drapeau de titre sans e2e |
 | F1 | F1.md | fondateur | — | — | fondateur | fait | Fondateur 29-11, mot pour mot : « /jalon-run ruc F1 oui, écarts accordés, effets acceptés » (validation sur `staging`) |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | RUCT 0/4/3/4, RUCS 0/1/2/3 (bloquant/jalon/avant prod/plus tard) ; fix-5 à fix-7 ; RUCT-4 (budget) et RUCS-1 (I-4 : 87a52036) à C |
-| fix-5 | fix-5.md | fix | sonnet | high | testeur | à valider | RUCT-1 : mesure latérale de la zone (D92) aux trois lieux, module dans `support/`, cas négatif ; une mesure rouge arrête, aucun écran corrigé |
-| fix-6 | fix-6.md | fix | sonnet | high | dev-react-node | à valider | RUCT-2 : TN9 voit `<nav` en fin de ligne ; pagination identifiée en `Pager` (voie P, défaut) ou groupe nommé (G) : voie à dire en validant |
-| fix-7 | fix-7.md | fix | sonnet | high | testeur | à valider | RUCT-3 : `bo-ui.test.ts`, 18 cas au moins, plancher ; ou dérogation consignée du fondateur en validant (ligne alors `ignoré`) |
-| C | cloture.md | cloture | sonnet | medium | testeur | à faire | critère coché ; check + e2e verts ; `21` §8 + `lot3bis-plan.md` ; `lot3bis-plan.md` NON archivé (RUJ, RUK, RUL suivent) |
+| fix-5 | fix-5.md | fix | sonnet | high | testeur | fait | Zone lue aux trois lieux (`support/work-zone.ts`), aucun écran rouge ; cas neuf +0,4 s ; fondateur 29-11 : « valider fix-5 fix-6 fix-7 » |
+| fix-6 | fix-6.md | fix | sonnet | high | dev-react-node | à faire | RUCT-2 : TN9 voit `<nav` en fin de ligne ; fondateur 29-11 : « valider fix-5 fix-6 fix-7 ; pagination P » |
+| fix-7 | fix-7.md | fix | sonnet | high | testeur | à faire | RUCT-3 : `bo-ui.test.ts`, 18 cas au moins, plancher ; fondateur 29-11 : « écrire les tests » (aucune dérogation) |
+| C | cloture.md | cloture | sonnet | medium | testeur | à faire | critère coché ; check + e2e verts ; `lot3bis-plan.md` non archivé ; fondateur 29-11 : « dépassement du budget e2e accordé » |

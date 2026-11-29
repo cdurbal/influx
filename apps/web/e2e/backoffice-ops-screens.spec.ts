@@ -4,12 +4,13 @@
 // keyboard, the page never sideways; the status written in words. The record and the member
 // invitations at 1024 and 1440 px. The logic is backoffice.spec's (J8T-4, CA56 to CA61), untouched.
 // Only an agent is seeded: this file never touches the dual control of backoffice.spec.
-import type { Page } from "@playwright/test";
+// RUCT-1: the sideways measure shared by the backoffice specs (support/work-zone.ts) sees the work zone (D92).
 import { messages } from "../../backoffice/src/messages/fr";
 import { expectNoAxeViolation } from "./support/axe";
 import { runTag, seedInternal, seedSignup } from "./support/backoffice";
 import { expect, test } from "./support/journey";
 import { BACKOFFICE_ORIGIN } from "./support/servers";
+import { LG, pageScrollsSideways } from "./support/work-zone";
 
 const m = messages;
 const ROW_HEIGHT_PX = 36;
@@ -18,11 +19,24 @@ function bo(path: string): string {
   return `${BACKOFFICE_ORIGIN}${path}`;
 }
 
-function sidewaysOverflow(page: Page): Promise<number> {
-  return page.evaluate(
-    () => document.documentElement.scrollWidth - window.innerWidth,
-  );
-}
+test("RUCT-1: from lg, a content wider than the work zone reads as a sideways scroll, which the window alone never shows", async ({
+  page,
+}) => {
+  // A static page of the shape of the shell (D92): the zone around `main` scrolls, as high as the window.
+  const zoneAround = (contentWidth: string): string =>
+    `<!doctype html><body style="margin:0"><div style="overflow:auto;height:100vh"><main id="main"><div style="width:${contentWidth};height:1px"></div></main></div></body>`;
+  await page.setViewportSize({ width: LG, height: 900 });
+  await page.setContent(zoneAround("3000px"));
+  // the measure that was replaced: the window sees nothing
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    ),
+  ).toBe(0);
+  expect(await pageScrollsSideways(page)).toBe(true);
+  await page.setContent(zoneAround("100%"));
+  expect(await pageScrollsSideways(page)).toBe(false);
+});
 
 test("DS-12a: the list of the sign-ups passes axe at 375, 768, 1024 and 1440 px; a dense table in its own region", async ({
   page,
@@ -61,7 +75,7 @@ test("DS-12a: the list of the sign-ups passes axe at 375, 768, 1024 and 1440 px;
   for (const width of [768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(table).toBeVisible();
-    expect(await sidewaysOverflow(page)).toBeLessThanOrEqual(0);
+    expect(await pageScrollsSideways(page)).toBe(false);
     await expectNoAxeViolation(page, `inscrits à ${String(width)} px`, {
       wcag22: true,
     });
@@ -76,7 +90,7 @@ test("DS-12a: the list of the sign-ups passes axe at 375, 768, 1024 and 1440 px;
     }),
   ).toBeVisible();
   await expect(page.getByRole("table")).toHaveCount(0);
-  expect(await sidewaysOverflow(page)).toBeLessThanOrEqual(0);
+  expect(await pageScrollsSideways(page)).toBe(false);
   await expectNoAxeViolation(page, "inscrits à 375 px", { wcag22: true });
 });
 
@@ -97,7 +111,7 @@ test("DS-12a: the record of a member and the member invitations pass axe at 1024
   await expect(page.getByText(m.account.journaled)).toBeVisible();
   for (const width of [1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    expect(await sidewaysOverflow(page)).toBeLessThanOrEqual(0);
+    expect(await pageScrollsSideways(page)).toBe(false);
     await expectNoAxeViolation(page, `fiche d’inscrit à ${String(width)} px`, {
       wcag22: true,
     });
@@ -110,7 +124,7 @@ test("DS-12a: the record of a member and the member invitations pass axe at 1024
   await expect(page.getByText(m.common.loading)).toHaveCount(0);
   for (const width of [1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    expect(await sidewaysOverflow(page)).toBeLessThanOrEqual(0);
+    expect(await pageScrollsSideways(page)).toBe(false);
     await expectNoAxeViolation(page, `invitations à ${String(width)} px`, {
       wcag22: true,
     });

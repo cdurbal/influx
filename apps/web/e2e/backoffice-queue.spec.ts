@@ -26,6 +26,7 @@ import {
   withdrawReviewEntries,
 } from "./support/review-queue";
 import { BACKOFFICE_ORIGIN } from "./support/servers";
+import { pageScrollsSideways } from "./support/work-zone";
 
 const m = messages;
 const t = m.queueList;
@@ -498,16 +499,13 @@ test("RUC-T3: every cell of a row opens its own entry, by one link per row that 
       scrolled: element.scrollLeft > 0,
       first: offsetOf("tbody td:first-child"),
       second: offsetOf("tbody td:nth-child(2)"),
-      page:
-        document.documentElement.scrollWidth -
-        document.documentElement.clientWidth,
     };
   });
-  expect(places).toMatchObject({
+  expect({ ...places, page: await pageScrollsSideways(page) }).toMatchObject({
     overflows: true,
     scrolled: true,
     first: 0,
-    page: 0,
+    page: false,
   });
   expect(places.second).toBeLessThan(0);
 

@@ -18,7 +18,6 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Browser, Locator, Page } from "@playwright/test";
-import { effectiveTokens } from "@influx/test-kit/guards";
 import { messages } from "../../backoffice/src/messages/fr";
 import { expectNoAxeViolation } from "./support/axe";
 import {
@@ -82,6 +81,7 @@ import {
 } from "./support/rendering";
 import { BACKOFFICE_ORIGIN } from "./support/servers";
 import { withSql } from "./support/verification-cycle";
+import { BREAKPOINTS, LG, pageScrollsSideways } from "./support/work-zone";
 
 const m = messages;
 
@@ -887,8 +887,8 @@ test("RUC-T2 (U41): the identity confirmation of a gesture is a group under it, 
 
 // DS-10 (D73; 18 §12.1 TD6.1 to TD6.4; 17b §1.4, §1.7; 02 §21.5 point 8): the shell of the backoffice,
 // mounted once by (app)/layout.tsx. The breakpoints are read in the tokens (18 §12.5 point 5): md and
-// lg in tokens.css (packages/ui), the height of the window too small in the bo-small variant of
-// tokens-backoffice.css.
+// lg in tokens.css (packages/ui, through support/work-zone.ts), the height of the window too small in the
+// bo-small variant of tokens-backoffice.css.
 const BACKOFFICE_STYLES = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
   "..",
@@ -897,26 +897,7 @@ const BACKOFFICE_STYLES = path.join(
   "src",
   "styles",
 );
-const BREAKPOINTS = effectiveTokens(
-  readFileSync(
-    path.join(
-      BACKOFFICE_STYLES,
-      "..",
-      "..",
-      "..",
-      "..",
-      "packages",
-      "ui",
-      "src",
-      "styles",
-      "tokens.css",
-    ),
-    "utf8",
-  ),
-  "keo",
-);
 const MD = parseInt(BREAKPOINTS.get("--breakpoint-md") ?? "", 10);
-const LG = parseInt(BREAKPOINTS.get("--breakpoint-lg") ?? "", 10);
 const MIN_HEIGHT = parseInt(
   /\(height < (\d+)px\)/.exec(
     readFileSync(path.join(BACKOFFICE_STYLES, "tokens-backoffice.css"), "utf8"),
@@ -931,22 +912,6 @@ const ENVIRONMENT_WORD = new RegExp(
 
 function mainNavigation(page: Page) {
   return page.getByRole("navigation", { name: m.nav.label });
-}
-
-/**
- * Whether the page scrolls sideways (never: a wide table scrolls in its own region). From `lg` the work zone
- * around `main` scrolls instead of the window (D92): it is measured too, or the window would always say no.
- */
-function pageScrollsSideways(page: Page): Promise<boolean> {
-  return page.evaluate((lg) => {
-    const root = document.documentElement;
-    const zone = document.getElementById("main")?.parentElement;
-    const zoneScrolls =
-      window.innerWidth >= lg &&
-      zone instanceof HTMLElement &&
-      zone.scrollWidth > zone.clientWidth;
-    return root.scrollWidth > root.clientWidth || zoneScrolls;
-  }, LG);
 }
 
 test("TD6.1: one main navigation, no admin entry for an agent, the skip link first, the focus on the h1 after a navigation", async ({
@@ -1642,11 +1607,7 @@ test("DS-12b: the dual control, the Apollo settings, the internal accounts and t
   const axeAt = async (screen: string): Promise<void> => {
     for (const width of [LG, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      expect(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth - window.innerWidth,
-        ),
-      ).toBeLessThanOrEqual(0);
+      expect(await pageScrollsSideways(page)).toBe(false);
       await expectNoAxeViolation(page, `${screen} à ${String(width)} px`, {
         wcag22: true,
       });
