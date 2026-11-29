@@ -585,7 +585,7 @@ export function QueueTemplate<
                     >
                       <FlagIcon
                         aria-hidden="true"
-                        className="size-(--size-icon-md) shrink-0 text-feedback-error-icon"
+                        className="size-(--size-icon-md) shrink-0 text-bo-sla-overdue-text"
                       />
                       {splitOverdue.overdueTitle}
                     </h2>

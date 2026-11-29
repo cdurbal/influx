@@ -34,8 +34,8 @@ export const DECISION_SKIP_CLASSES = cn(
 
 /** The dossier and the column: one column, then side by side from `lg`, the column at 352 px. */
 export const DECISION_GRID_CLASSES = cn(
-  "flex flex-col gap-5",
-  "lg:grid lg:grid-cols-(--grid-bo-panel) lg:items-start lg:gap-5",
+  "flex flex-col gap-6",
+  "lg:grid lg:grid-cols-(--grid-bo-panel) lg:items-start lg:gap-8",
 );
 
 export const DECISION_DOSSIER_CLASSES =

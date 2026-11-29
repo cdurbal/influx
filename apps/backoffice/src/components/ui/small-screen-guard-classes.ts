@@ -20,8 +20,8 @@ export const SMALL_BAND_CLASSES = cn(
 );
 
 export const SMALL_BODY_CLASSES = cn(
-  "flex w-full max-w-(--measure-text) flex-col items-start gap-6",
-  "px-page-gutter pt-6 pb-8",
+  "flex w-full max-w-(--measure-text) flex-col items-start gap-5",
+  "px-page-gutter pt-5 pb-6",
 );
 
 export const SMALL_TITLE_CLASSES = cn(

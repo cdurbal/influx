@@ -1126,6 +1126,11 @@ test("TD6.2, RUC-T8, RUC-AX (RU-20, E19.1): the rail from lg, the compact list f
   ] as const) {
     await page.setViewportSize({ width, height });
     await expect(workstation).toBeVisible();
+    // E19 §2 (U-J5): 24 px between the parts of the body, 24 above and 32 below
+    const body = page.locator("main");
+    await expect(body).toHaveCSS("row-gap", "24px");
+    await expect(body).toHaveCSS("padding-top", "24px");
+    await expect(body).toHaveCSS("padding-bottom", "32px");
     // nothing was typed nor claimed: the page is unmounted, not only hidden (RU-20)
     await expect(page.locator("#main")).toHaveCount(0);
     await expect(page.getByRole("navigation")).toHaveCount(0);

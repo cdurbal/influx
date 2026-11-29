@@ -428,6 +428,28 @@ test("RUC-T3: every cell of a row opens its own entry, by one link per row that 
     t.columns.holder,
   );
 
+  // lateness has one place (U-J6, D91): the flag of the state and the words of the deadline take the
+  // value of its token, and follow it when it changes
+  for (const late of [
+    rows.first().locator("td").first().locator("svg"),
+    rows.first().getByText(/^HORS DÉLAI depuis /),
+  ]) {
+    const colours = await late.evaluate((element) => {
+      const probe = document.body.appendChild(document.createElement("span"));
+      probe.style.color = "var(--color-bo-sla-overdue-text)";
+      const token = getComputedStyle(probe).color;
+      probe.remove();
+      const drawn = getComputedStyle(element).color;
+      const { style } = element as HTMLElement | SVGElement;
+      style.setProperty("--color-bo-sla-overdue-text", "rgb(1, 2, 3)");
+      const followed = getComputedStyle(element).color;
+      style.removeProperty("--color-bo-sla-overdue-text");
+      return { drawn, token, followed };
+    });
+    expect(colours.drawn).toBe(colours.token);
+    expect(colours.followed).toBe("rgb(1, 2, 3)");
+  }
+
   // what a click reaches at the middle of each cell, the region scrolled to show it, is the entry of
   // its row, and a row without an alert is one line of 36 px
   const reached = await rows.evaluateAll((lines) =>
@@ -973,6 +995,13 @@ test("RUC-T5, RUC-AX: one decision frame — the head says the late deadline by 
       true,
     );
     await expect(column).toHaveCSS("position", "sticky");
+    // E05 §2 (U-J5): 48 px between them, the dossier taking what is left of the grid
+    const grid = dossier.locator("..");
+    await expect(grid).toHaveCSS("column-gap", "48px");
+    expect(record?.width).toBeCloseTo(
+      ((await grid.boundingBox())?.width ?? 0) - 48 - 352,
+      0,
+    );
   }
   await expectNoAxeViolation(page, "cadre de décision à 1 440 px", {
     wcag22: true,
@@ -991,6 +1020,7 @@ test("RUC-T5, RUC-AX: one decision frame — the head says the late deadline by 
     record?.y ?? 0,
   );
   await expect(column).toHaveCSS("position", "static");
+  await expect(dossier.locator("..")).toHaveCSS("row-gap", "32px");
   await expect(
     page.getByRole("link", { name: "Aller à la décision" }),
   ).toHaveCount(0);

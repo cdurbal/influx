@@ -27,7 +27,7 @@ const STATE_ICONS: Record<RowState, typeof FlagIcon> = {
 };
 
 const STATE_ICON_CLASSES: Record<RowState, string> = {
-  overdue: "text-feedback-error-icon",
+  overdue: "text-bo-sla-overdue-text",
   held: "text-text-secondary",
   free: "text-text-tertiary",
 };
@@ -58,7 +58,7 @@ export function DueCell({ row, asOf }: { row: RowFacts; asOf: string }) {
       <span
         className={cn(
           "tabular-nums",
-          due.overdue && "font-bold text-feedback-error-text",
+          due.overdue && "font-bold text-bo-sla-overdue-text",
         )}
       >
         {due.text}

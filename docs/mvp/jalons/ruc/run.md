@@ -18,7 +18,7 @@
 | fix-1 | fix-1.md | fix | opus | high | dev-react-node | fait | Zone défile, fenêtre jamais (document = fenêtre) ; colonne top 32, borne zone−64 ; rappel `auto 1fr` ; EC-1 `lg:relative`, EC-2 marge hors focus |
 | fix-2 | fix-2.md | fix | sonnet | high | dev-react-node | fait | Anneau de ligne porté par les cellules, filet vert intact ; lien sans anneau, vu Firefox et WebKit (planche) ; `outline-hidden` : gardé en couleurs forcées |
 | fix-3 | fix-3.md | fix | sonnet | medium | dev-react-node | fait | Page gardée : prise en charge dite « éventuelle » ; même phrase dans `fr.ts`, `17b` §1.7, `modele-ux` §7.2 ; aucun autre effet ni EN |
-| fix-4 | fix-4.md | fix | sonnet | medium | dev-react-node | à faire | U-J5, U-J6 : gap C59 32/48, C67 24/24/32 ; retards des files par `bo-sla-overdue-text` (même valeur, aucun effet visible) |
+| fix-4 | fix-4.md | fix | sonnet | medium | dev-react-node | fait | C59 32/48 (dossier 704 à 1 440) ; C67 24/24/32 ; retards des files sur `bo-sla-overdue-text`, même valeur ; drapeau de titre sans e2e |
 | F1 | F1.md | fondateur | — | — | fondateur | à faire | Validation de la coquille et du cadre de décision sur `staging` (`R05` §8) |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | G8/catalogue, diff serveur vide, journal inchangé, vue identifiée (D45/D46), budget e2e, I-4 |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | critère coché ; check + e2e verts ; `21` §8 + `lot3bis-plan.md` ; `lot3bis-plan.md` NON archivé (RUJ, RUK, RUL suivent) |
