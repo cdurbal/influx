@@ -312,6 +312,22 @@ const BACKOFFICE: ReadonlyArray<readonly [string, string, string]> = [
     "--size-bo-panel-max-h",
     "calc(var(--size-bo-zone-h) - 2 * var(--spacing-bo-panel-top))",
   ],
+  // U-J3 of RUC-fix-2 (E16.1-S18): the one ring of a queue row, drawn by its cells; shared tokens only.
+  [
+    THEME,
+    "--effect-bo-row-ring",
+    "inset 0 var(--focus-ring-width) 0 var(--color-focus-ring), inset 0 calc(-1 * var(--focus-ring-width)) 0 var(--color-focus-ring)",
+  ],
+  [
+    THEME,
+    "--effect-bo-row-ring-first",
+    "var(--effect-bo-row-indicator), inset calc(var(--border-width-thick) + var(--focus-ring-width)) 0 0 var(--color-focus-ring), var(--effect-bo-row-ring)",
+  ],
+  [
+    THEME,
+    "--effect-bo-row-ring-last",
+    "inset calc(-1 * var(--focus-ring-width)) 0 0 var(--color-focus-ring), var(--effect-bo-row-ring)",
+  ],
 ];
 
 /** A value with the spaces inside parentheses folded, so that a mix split over lines reads the same. */

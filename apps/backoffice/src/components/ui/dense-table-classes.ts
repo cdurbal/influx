@@ -6,7 +6,8 @@
 // table to itself: the raised controls, then the pinned column and the head, then their corner. A row
 // hovered or holding the focus takes `surface-raised` and the line of the brand green on its first
 // cell over 120 ms (R04 line 5), instantly under reduced motion; the keyboard focus in a row rings the
-// whole row. No state of a row has a colour of its own: its cells say it in words.
+// whole row, by one ring that its cells draw. No state of a row has a colour of its own: its cells say
+// it in words.
 import { cn } from "@/components/ui/class-names";
 
 export const DENSE_REGION_CLASSES = "isolate max-h-dvh w-full overflow-auto";
@@ -38,8 +39,9 @@ const ROW_CLASSES = cn(
   "hover:bg-surface-raised focus-within:bg-surface-raised",
   "hover:*:first:shadow-(--effect-bo-row-indicator)",
   "focus-within:*:first:shadow-(--effect-bo-row-indicator)",
-  "has-focus-visible:outline-solid has-focus-visible:outline-(length:--focus-ring-width)",
-  "has-focus-visible:outline-focus-ring has-focus-visible:outline-offset-(--focus-ring-offset-inset)",
+  "has-focus-visible:*:shadow-(--effect-bo-row-ring)",
+  "has-focus-visible:*:first:shadow-(--effect-bo-row-ring-first)",
+  "has-focus-visible:*:last:shadow-(--effect-bo-row-ring-last)",
 );
 
 /** A selected row keeps its ground, its box says it; a new one fades in once. */
@@ -92,9 +94,14 @@ export function densePinnedCellClasses(
   );
 }
 
-/** The link of the row: it fills the pinned cell, which its `after` covers whole. */
+/**
+ * The link of the row: it fills the pinned cell, which its `after` covers whole. It has no ring of its
+ * own, that of the row says where the keyboard is; `outline-hidden` keeps one in forced colours, which
+ * draw no shadow.
+ */
 export const DENSE_ROW_LINK_CLASSES = cn(
   "flex min-h-5 min-w-5 items-center gap-2 text-text-primary",
+  "focus-visible:outline-hidden",
   "after:absolute after:inset-0",
 );
 

@@ -8,7 +8,7 @@
 // deactivates every other admin for a while (playwright.config.ts). The brands of a journey belong
 // to a colleague, so that the journey reads them alone, by `?owner=`, whatever other journeys left
 // in the queue; their entries are withdrawn afterwards.
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { messages } from "../../backoffice/src/messages/fr";
 import { expectNoAxeViolation } from "./support/axe";
@@ -387,6 +387,32 @@ test("L2C-16: a refused read, a failed read then its retry, and an empty queue e
 
 // --- RUC-03: the dense table, the filters and the foot of a list --------------------------------
 
+/**
+ * The shadows each cell of a row draws, outermost first: Tailwind's empty layers left out, the focus
+ * ring and the brand green named from their tokens.
+ */
+function cellShadows(row: Locator): Promise<string[][]> {
+  return row.evaluate((line) => {
+    const probe = document.body.appendChild(document.createElement("span"));
+    const colorOf = (token: string) => {
+      probe.style.color = `var(${token})`;
+      return getComputedStyle(probe).color;
+    };
+    const ring = colorOf("--color-focus-ring");
+    const green = colorOf("--color-brand-primary");
+    probe.remove();
+    return [...line.querySelectorAll("td")].map((cell) =>
+      getComputedStyle(cell)
+        .boxShadow.split(/,\s*(?=rgb)/)
+        .filter(
+          (layer) =>
+            layer !== "none" && layer !== "rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+        )
+        .map((layer) => layer.replace(ring, "ring").replace(green, "green")),
+    );
+  });
+}
+
 test("RUC-T3: every cell of a row opens its own entry, by one link per row that the keyboard reaches and that rings the row; rows are 36 px, no column is there to open them, and the first column stays in place when the region scrolls", async ({
   page,
 }) => {
@@ -426,8 +452,14 @@ test("RUC-T3: every cell of a row opens its own entry, by one link per row that 
 
   await page.keyboard.press("j");
   await expect(page.locator("a[data-entry-link]").first()).toBeFocused();
-  await expect(rows.first()).toHaveCSS("outline-style", "solid");
-  await expect(rows.nth(1)).toHaveCSS("outline-style", "none");
+  // the focused row alone is ringed, by every one of its cells and not by an outline of its own
+  await expect(rows.first()).toHaveCSS("outline-style", "none");
+  const ringed = await cellShadows(rows.first());
+  expect(ringed).toHaveLength(10);
+  for (const layers of ringed) {
+    expect(layers).toContain("ring 0px 3px 0px 0px inset");
+  }
+  expect((await cellShadows(rows.nth(1))).flat()).toEqual([]);
 
   // half a screen: the region scrolls, never the page, and the first column stays at its left edge
   await page.setViewportSize({ width: 1024, height: 900 });
@@ -507,6 +539,49 @@ test("RUC-T3, RUC-AN2: a pill, the chevron of a pill with a menu and a row of th
   for (const target of [pill, line, chevron]) {
     expect((await motionOf(target)).duration).toBe("0s");
   }
+});
+
+test("RUC-T3, U-J3: the keyboard focus in a row draws one ring, held by its cells — top and bottom on each, the left side on the first, inside the green line, the right side on the last; no outline on the row nor on its link, kept in forced colours", async ({
+  page,
+}) => {
+  await open(page, bo("/state-board/table"));
+  const edges = ["ring 0px 3px 0px 0px inset", "ring 0px -3px 0px 0px inset"];
+  const line = "green 2px 0px 0px 0px inset";
+  const ringOf = (cells: number) => [
+    [line, "ring 5px 0px 0px 0px inset", ...edges],
+    ...Array.from({ length: cells - 2 }, () => edges),
+    ["ring -3px 0px 0px 0px inset", ...edges],
+  ];
+  // the first cell is the pinned one, or the box of a list with a mass action, which Tab reaches first
+  for (const [state, cells, stops] of [
+    ["ready", 5, ["link"]],
+    ["selectable", 6, ["checkbox", "link"]],
+  ] as const) {
+    const board = page.locator(`[data-board-state="${state}"]`);
+    const rows = board
+      .locator("tbody tr")
+      .filter({ has: page.locator("a[data-entry-link]") });
+    const link = rows.first().locator("a[data-entry-link]");
+    await board.getByRole("region").focus();
+    for (const stop of stops) {
+      await page.keyboard.press("Tab");
+      await expect(
+        stop === "link" ? link : rows.first().getByRole("checkbox"),
+      ).toBeFocused();
+      await expect.poll(() => cellShadows(rows.first())).toEqual(ringOf(cells));
+      await expect(rows.first()).toHaveCSS("outline-style", "none");
+    }
+    await expect(link).toHaveCSS("outline-style", "none");
+    expect(await cellShadows(rows.nth(1))).toEqual(
+      Array.from({ length: cells }, () => []),
+    );
+  }
+  // forced colours draw no shadow: there the link keeps an outline
+  await page.emulateMedia({ forcedColors: "active" });
+  await expect(page.locator("a[data-entry-link]:focus")).toHaveCSS(
+    "outline-style",
+    "solid",
+  );
 });
 
 // --- L2C-17: the decision screen --------------------------------------------------------------

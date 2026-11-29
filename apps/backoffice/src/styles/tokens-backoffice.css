@@ -1,11 +1,11 @@
 /*
  * Backoffice-only tokens (D73; 02 §21.3 point 6; 17b §6.1, §6.5). Density of the workstation: the
  * rail, the dense table row, its cells and the in-row control. Names carry `-bo-` and nothing else
- * is declared here (G3f); none of them exists in apps/web. They hold lengths, and one effect
- * derived from the brand green (the row line), so there is no new color to compute against the KEO
- * surfaces: the colors of the backoffice (§6.2 to §6.4) are added with the screens that consume them (the
- * identified view's two, with L3G-12). Cell padding is an alias of the shared scale, which tokens.css
- * declares first.
+ * is declared here (G3f); none of them exists in apps/web. They hold lengths, and the effects of a
+ * row, composed of shared tokens (the line of the brand green, the focus ring), so there is no new
+ * color to compute against the KEO surfaces: the colors of the backoffice (§6.2 to §6.4) are added
+ * with the screens that consume them (the identified view's two, with L3G-12). Cell padding is an
+ * alias of the shared scale, which tokens.css declares first.
  */
 @theme static {
   /* Dense table row: 36 px (17b §6.1). Never outside a table of the backoffice. */
@@ -42,6 +42,24 @@
    */
   --effect-bo-row-indicator: inset var(--border-width-thick) 0 0
     var(--color-brand-primary);
+
+  /*
+   * The one ring of a row holding the keyboard focus (E16.1-S18; RUC fix-2, U-J3), drawn by its cells and never
+   * by the `tr`, whose outline the pinned cell paints over: the top and bottom edges on every cell, the left one
+   * on the first, the right one on the last, in the focus tokens alone. On the first cell the line of the green
+   * stays on top, where it was, and the left edge runs just inside it. No new value.
+   */
+  --effect-bo-row-ring:
+    inset 0 var(--focus-ring-width) 0 var(--color-focus-ring),
+    inset 0 calc(-1 * var(--focus-ring-width)) 0 var(--color-focus-ring);
+  --effect-bo-row-ring-first:
+    var(--effect-bo-row-indicator),
+    inset calc(var(--border-width-thick) + var(--focus-ring-width)) 0 0
+      var(--color-focus-ring),
+    var(--effect-bo-row-ring);
+  --effect-bo-row-ring-last:
+    inset calc(-1 * var(--focus-ring-width)) 0 0 var(--color-focus-ring),
+    var(--effect-bo-row-ring);
 
   /*
    * The identified view (17b §4.9, §6.2; 20 §11.3, values validated at 17b V1): the fifth hue, with no
