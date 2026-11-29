@@ -2,6 +2,7 @@
 // aliases the twins of the catalogue import are bound to the same lucide icon as in apps/web
 // (G8b, jalons/ruc/modele-archi.md §2): a line adds the aliases of the twins it delivers.
 export {
+  BadgeCheck as BadgeCheckIcon,
   Ban as BanIcon,
   Bell as BellIcon,
   BriefcaseBusiness as BriefcaseIcon,

@@ -13,6 +13,7 @@ export const BOARD_FAMILIES = {
   forms: "Formulaires, choix et dialogue",
   table: "Tableau, filtres et pied",
   decision: "Cadre de décision",
+  record: "Fiche, historique et vue identifiée",
 } as const;
 
 export type BoardFamily = keyof typeof BOARD_FAMILIES;

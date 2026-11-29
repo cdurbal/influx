@@ -527,8 +527,8 @@ export const SHARED_CATALOGUE: readonly SharedCatalogueEntry[] = [
   { name: "OtpField", backoffice: "delivered" },
   { name: "PhotoCard", backoffice: "pending" },
   { name: "MediaGallery", backoffice: "pending" },
-  { name: "KeyFigures", backoffice: "pending" },
-  { name: "ReasonList", backoffice: "pending" },
-  { name: "ReadingLayout", backoffice: "pending" },
-  { name: "PreviewFrame", backoffice: "pending" },
+  { name: "KeyFigures", backoffice: "delivered" },
+  { name: "ReasonList", backoffice: "delivered" },
+  { name: "ReadingLayout", backoffice: "delivered" },
+  { name: "PreviewFrame", backoffice: "delivered" },
 ];

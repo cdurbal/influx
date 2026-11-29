@@ -470,7 +470,7 @@ test("J8T-4: the screens of an admin pass axe (WCAG 2.1 AA), Apollo with its exc
     status: "failed",
     errorCode: "apollo.unavailable",
   });
-  await seedInternal(page, "admin", "Maé");
+  const admin = await seedInternal(page, "admin", "Maé");
   const excludedBefore = await apolloSetting("apollo_excluded_countries");
   try {
     await openList(page, tag);
@@ -480,6 +480,12 @@ test("J8T-4: the screens of an admin pass axe (WCAG 2.1 AA), Apollo with its exc
     await page.goto(bo(`/inscrits/${member}`));
     await expect(page.getByText(m.account.journaled)).toBeVisible();
     await expectNoAxeViolation(page, "fiche d’inscrit");
+    // RUC-T6: one opening of the record, one read in the journal (03 C(38)), whatever the blocks it draws
+    const reads = await registerLinesBy(
+      "history.account_read",
+      admin.accountId,
+    );
+    expect(reads.filter((line) => line.subjectId === member)).toHaveLength(1);
 
     // 0141: a block-list, here with two countries, named in words.
     await restoreApolloSetting("apollo_excluded_countries", ["DE", "IT"]);
@@ -1363,6 +1369,69 @@ test("RUC-AX: the shell, its surtitles and the list of its shortcuts pass axe (W
     }),
   ).toBeVisible();
   await expectNoAxeViolation(page, "coquille sous 768 px", { wcag22: true });
+});
+
+test("RUC-T6, RUC-AX: a record lays its properties in a column of 352 px beside the content from 1 280 px, which scrolls with the page, and under it below; the identified view is a bar of 4 px in its own hue, a zone with no ground, a block on its soft ground; the reads of a history are folded; axe finds nothing at 1 024, 1 280 and 1 440 px", async ({
+  page,
+}) => {
+  // the board of the components (outside the shell, no session): RecordLayout has no screen before RUK
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(bo("/state-board/record"));
+  const record = page.locator(
+    '[data-board-state="actions"] [data-record-layout]',
+  );
+  const side = record.locator("[data-record-side]");
+  const main = side.locator("xpath=preceding-sibling::div[1]");
+  await expect(side).toHaveAttribute("aria-label", "Propriétés du compte");
+  const boxes = async () => {
+    const [content, column] = await Promise.all([
+      main.boundingBox(),
+      side.boundingBox(),
+    ]);
+    if (content === null || column === null) {
+      throw new Error("the record is not drawn");
+    }
+    return { content, column };
+  };
+  const wide = await boxes();
+  expect(Math.round(wide.column.width)).toBe(352);
+  expect(wide.column.x).toBeGreaterThan(wide.content.x + wide.content.width);
+  // never sticky (asked by the founder): the column scrolls with the page
+  await expect(side).toHaveCSS("position", "static");
+
+  const zone = page.locator('[data-identified-frame="zone"]');
+  const bar = zone.locator("[data-identified-bar]");
+  expect(Math.round((await bar.boundingBox())?.width ?? 0)).toBe(4);
+  await expect(bar).toHaveCSS("background-color", "rgb(167, 139, 250)");
+  await expect(zone).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(zone.locator("[data-identified-bar] + div")).toHaveCSS(
+    "background-color",
+    "rgba(0, 0, 0, 0)",
+  );
+  const block = page.locator('[data-identified-frame="block"]');
+  await expect(block.locator("[data-identified-bar] + div")).toHaveCSS(
+    "background-color",
+    "rgb(23, 18, 31)",
+  );
+  await expect(page.locator("[data-timeline-reads]")).not.toHaveAttribute(
+    "open",
+    "",
+  );
+  for (const width of [1440, 1280, LG]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await pageScrollsSideways(page)).toBe(false);
+    await expectNoAxeViolation(page, `fiche (planche) à ${String(width)} px`, {
+      wcag22: true,
+    });
+  }
+  // below 1 280 px the properties come under the content, at its width
+  const narrow = await boxes();
+  expect(narrow.column.y).toBeGreaterThanOrEqual(
+    narrow.content.y + narrow.content.height,
+  );
+  expect(Math.round(narrow.column.width)).toBe(
+    Math.round(narrow.content.width),
+  );
 });
 
 test("TD6.3: the banners are read again at each client navigation; the environment is always written", async ({

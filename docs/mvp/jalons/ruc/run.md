@@ -10,7 +10,7 @@
 | 03 | 03.md | commit | sonnet | high | dev-react-node | fait | Lien + doubles hors clavier ; 1re col. = État ; cellule : `DENSE_RAISED_CLASSES` ; M2 ; fondateur 29-11 : « effets de 03 acceptés » (2 textes, focus) |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | fait | Un `<nav>` ; compteurs non servis ; CA04 → RUD ; CA10 (`?`), CA12 → RUJ ; 3 alias ; fondateur 29-11 : « effets et renvois de 04 acceptés » |
 | 05 | 05.md | commit | opus | high | dev-react-node | fait | C59 : 3 adaptateurs, colonne avant dossier, aucun lien ; décision au dossier ; crochets, journal, serveur : diff vide ; C60 sans appelant ; collant top-9 |
-| 06 | 06.md | commit | opus | high | dev-react-node | à faire | C53, C61, C62 ; barre violette 4 px, lecture journalisée UNE fois (I-4) ; BoAmount sans net ; violet hors `apps/web` interdit |
+| 06 | 06.md | commit | opus | high | dev-react-node | fait | Zone E13 sans fond ; violet dans `identified-view-classes` seul (G-9) ; C53, C61 sans appelant ; 1 ouverture = 1 `account_read` ; C35, C36, C40, C66 livrés |
 | 07 | 07.md | commit | sonnet | high | dev-react-node | à faire | C28, C31 `identified` ; violet réservé ; aucune identité hors vue identifiée (D45, D46) ; dépend de RUB-07, RUB-09 |
 | 08 | 08.md | commit | sonnet | high | dev-react-node | à faire | C67 fenêtre trop petite ; RU-20 (page montée masquée) ; seuils en CSS ; `matchMedia` dans `small-window.ts` seul (D88) |
 | U | ux.md | ux | sonnet | high | expert-ux | à faire | `ux-constats.md` : bloquant/jalon/avant prod/plus tard ; coquille, décision, vue identifiée, C67 ; U-P2 soldé |

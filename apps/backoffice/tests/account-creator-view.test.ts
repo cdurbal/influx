@@ -5,12 +5,20 @@ import {
   accountCreatorSchema,
   type AccountCreator,
 } from "@influx/contracts/backoffice-accounts";
+import { readFileSync } from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
   networkRows,
   portfolioWords,
 } from "../src/components/account-creator-view";
 import { profileFilterHref } from "../src/components/portfolio-queue-view";
+import {
+  IdentifiedMark,
+  IdentifiedView,
+  type IdentifiedViewProps,
+} from "../src/components/ui/IdentifiedView";
 import { formatDate } from "../src/components/view-model";
 import { messages } from "../src/messages/fr";
 
@@ -150,5 +158,82 @@ describe("the contract of the creator blocks", () => {
         JSON.stringify(bad),
       ).toBe(false);
     }
+  });
+});
+
+// RUC-T6 (jalons/ruc/06.md; 02b C62; 17b §4.8, §4.9; jalons/ruc/modele-ux.md §6): the identified view in its three
+// forms, rendered without a browser, and the read it never makes.
+describe("RUC-T6 the identified view (C62)", () => {
+  const source = (file: string) =>
+    readFileSync(new URL(`../src/components/${file}`, import.meta.url), "utf8");
+
+  it("marks a zone by a bar of 4 px in the fifth hue, hidden and doubled by the written hat, with no ground; a block on the soft ground, rounded on the right; a link by ▮ said in words", () => {
+    const zone = renderToStaticMarkup(
+      createElement(
+        IdentifiedView,
+        {
+          variant: "zone",
+          label: "Vue identifiée",
+          hat: "VUE IDENTIFIÉE",
+          lead: "— vous voyez les noms.",
+          note: "Vos recherches sont journalisées.",
+        } as IdentifiedViewProps,
+        createElement("p", null, "CONTENT"),
+      ),
+    );
+    expect(zone).toMatch(
+      /^<section aria-label="Vue identifiée" data-identified-frame="zone"/,
+    );
+    expect(zone).toMatch(
+      /<div aria-hidden="true" data-identified-bar="" class="w-\(--spacing-bo-identified-bar\)[^"]*bg-bo-identified-accent"><\/div>/,
+    );
+    expect(zone).toMatch(
+      /<svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg><span>VUE IDENTIFIÉE<\/span>/,
+    );
+    expect(zone).toContain("Vos recherches sont journalisées.");
+    expect(zone.indexOf("VUE IDENTIFIÉE")).toBeLessThan(
+      zone.indexOf("CONTENT"),
+    );
+    expect(zone).not.toContain("bg-bo-identified-bg");
+    const block = renderToStaticMarkup(
+      createElement(
+        IdentifiedView,
+        {
+          variant: "block",
+          label: "Le créateur",
+          hat: "Vue identifiée",
+        } as IdentifiedViewProps,
+        "CONTENT",
+      ),
+    );
+    expect(block).toMatch(
+      /^<div role="group" aria-label="Le créateur" data-identified-frame="block"/,
+    );
+    expect(block).toContain("data-identified-bar");
+    expect(block).toMatch(/class="[^"]*rounded-r-md[^"]*bg-bo-identified-bg"/);
+    expect(
+      renderToStaticMarkup(
+        createElement(IdentifiedMark, { label: "(lecture enregistrée)" }),
+      ),
+    ).toBe(
+      '<span aria-hidden="true" class="text-bo-identified-accent"> ▮</span><span class="sr-only"> (lecture enregistrée)</span>',
+    );
+  });
+
+  it("reads and logs nothing: the identified search keeps its one search call, in one zone, the former frame gone", () => {
+    for (const file of [
+      "ui/IdentifiedView.tsx",
+      "ui/RecordLayout.tsx",
+      "ui/Timeline.tsx",
+    ]) {
+      expect(source(file), file).not.toMatch(
+        /backoffice-api|fetch\(|useEffect|"use client"/,
+      );
+    }
+    const screen = source("IdentifiedSearchScreen.tsx");
+    expect(screen.match(/<IdentifiedView\b/g)).toHaveLength(1);
+    expect(screen).toContain('variant="zone"');
+    expect(screen).not.toContain("BoIdentifiedFrame");
+    expect(screen.match(/searchIdentifiedCreators\(/g)).toHaveLength(1);
   });
 });

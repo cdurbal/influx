@@ -5,12 +5,16 @@ import {
   accountBrandSchema,
   type AccountBrand,
 } from "@influx/contracts/backoffice-accounts";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
   brandContactLines,
   brandProfileLines,
   decisionLines,
 } from "../src/components/account-brand-view";
+import { RecordLayout } from "../src/components/ui/RecordLayout";
+import { Timeline } from "../src/components/ui/Timeline";
 import { formatDateTime } from "../src/components/view-model";
 import { messages } from "../src/messages/fr";
 
@@ -147,5 +151,90 @@ describe("the contract of the brand blocks", () => {
     expect(
       accountBrandSchema.safeParse({ ...BRAND, legalName: "Maison" }).success,
     ).toBe(false);
+  });
+});
+
+// RUC-T6 (jalons/ruc/06.md; 02b C53, C61; 17b §3.5): the layout of a record and its history, rendered without a
+// browser. They draw the words the screen hands them and read nothing: the opening stays the screen's journal.
+describe("RUC-T6 the layout of a record (C61) and its history (C53)", () => {
+  it("draws the head (logo, h1, facts, actions, logged line), then the content, then the named properties at 352 px from 1 280 px, never sticky", () => {
+    const html = renderToStaticMarkup(
+      createElement(RecordLayout, {
+        header: {
+          logo: createElement("span", null, "LOGO"),
+          title: "Maison A",
+          meta: "Belgique · compte en français",
+          actions: createElement("button", { type: "button" }, "ACT"),
+          logged: "Consultation enregistrée à votre nom, à 09 h 52.",
+        },
+        main: createElement("p", null, "MAIN"),
+        side: createElement("p", null, "SIDE"),
+        sideLabel: "Propriétés du compte",
+      }),
+    );
+    const order = [
+      "LOGO",
+      "<h1",
+      "Belgique",
+      "ACT",
+      "Consultation enregistrée",
+      "MAIN",
+      'aria-label="Propriétés du compte"',
+      "SIDE",
+    ].map((needle) => html.indexOf(needle));
+    expect(order.every((position) => position >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(html).toMatch(/<aside aria-label="Propriétés du compte"/);
+    expect(html).toContain("xl:grid-cols-(--grid-bo-panel)");
+    expect(html).not.toContain("sticky");
+    // without actions nor logged line, neither is drawn
+    const bare = renderToStaticMarkup(
+      createElement(RecordLayout, {
+        header: { title: "Maison A" },
+        main: "MAIN",
+        side: "SIDE",
+        sideLabel: "Propriétés",
+      }),
+    );
+    expect(bare).not.toContain("text-text-tertiary");
+    expect(bare.match(/<h1/g)).toHaveLength(1);
+  });
+
+  it("groups the events by day, time beside the sentence, folds the reads, and says its empty words or nothing", () => {
+    const html = renderToStaticMarkup(
+      createElement(Timeline, {
+        groups: [
+          {
+            day: "Aujourd’hui",
+            items: [
+              { time: "09 h 41", actor: "Lou", text: "a publié le profil." },
+            ],
+          },
+          { day: "Hier", items: [] },
+        ],
+        reads: {
+          summary: "Consultations de la fiche : 2",
+          items: [{ time: "Aujourd’hui", text: "Lou (2)" }],
+        },
+      }),
+    );
+    expect(html).toContain("Aujourd’hui");
+    // a day without an event is not drawn
+    expect(html).not.toContain("Hier");
+    expect(html).toContain("grid-cols-(--grid-bo-timeline)");
+    expect(html).toMatch(
+      /09 h 41<\/span><span><span class="font-semibold">Lou <\/span>a publié le profil\.<\/span>/,
+    );
+    expect(html).toMatch(/<details data-timeline-reads=""[^>]*><summary/);
+    expect(html).not.toMatch(/<details[^>]*\sopen/);
+    expect(html.indexOf("a publié")).toBeLessThan(html.indexOf("<details"));
+    expect(
+      renderToStaticMarkup(
+        createElement(Timeline, { groups: [], emptyLabel: "Aucune activité." }),
+      ),
+    ).toContain("Aucune activité.");
+    expect(renderToStaticMarkup(createElement(Timeline, { groups: [] }))).toBe(
+      "",
+    );
   });
 });

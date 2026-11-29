@@ -25,8 +25,10 @@ export const CATALOGUE_MODULES: readonly string[] = [
   "Field.tsx",
   "FieldMessage.tsx",
   "FilterBar.tsx",
+  "IdentifiedView.tsx",
   "InnerPanel.tsx",
   "InternalZone.tsx",
+  "KeyFigures.tsx",
   "LayerBadge.tsx",
   "LogoPlate.tsx",
   "Notice.tsx",
@@ -34,7 +36,11 @@ export const CATALOGUE_MODULES: readonly string[] = [
   "PageFrame.tsx",
   "PageHeader.tsx",
   "Pager.tsx",
+  "PreviewFrame.tsx",
   "PropertyList.tsx",
+  "ReadingLayout.tsx",
+  "ReasonList.tsx",
+  "RecordLayout.tsx",
   "ReviewChecks.tsx",
   "RoleBadge.tsx",
   "RowList.tsx",
@@ -42,10 +48,12 @@ export const CATALOGUE_MODULES: readonly string[] = [
   "SegmentedControl.tsx",
   "Skeleton.tsx",
   "StatusBadge.tsx",
+  "StickyAside.tsx",
   "TagPicker.tsx",
+  "Timeline.tsx",
 ];
 
-/** The modules a screen imports (E1 to E5 of jalons/ruc/modele-archi.md §5). */
+/** The modules a screen imports (E1 to E6 of jalons/ruc/modele-archi.md §5). */
 const CALLED_MODULES: readonly string[] = [
   "Announcer",
   "Button",
@@ -57,6 +65,7 @@ const CALLED_MODULES: readonly string[] = [
   "Field",
   "FieldMessage",
   "FilterBar",
+  "IdentifiedView",
   "InnerPanel",
   "Notice",
   "Pager",
@@ -78,6 +87,8 @@ export const STATE_BOARD_FILES: readonly string[] = [
   "src/app/state-board/page.board.tsx",
   "src/app/state-board/primitives.board.tsx",
   "src/app/state-board/primitives/page.board.tsx",
+  "src/app/state-board/record.board.tsx",
+  "src/app/state-board/record/page.board.tsx",
   "src/app/state-board/table.board.tsx",
   "src/app/state-board/table/page.board.tsx",
 ];

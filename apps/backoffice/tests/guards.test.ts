@@ -363,6 +363,26 @@ describe("G3i (a), TK7.3 and TK7.5: no inscribed KEO token, no fluid size, no sm
   });
 });
 
+// G-9 (RUC-06; jalons/ruc/modele-archi.md §9; 17b §4.9, §6.2): the fifth hue of the identified view is never an
+// action, a success, an alert nor a screen's own colour: the classes of C62 alone read it (line 07 adds those of the
+// photo card).
+describe("G-9: the hue of the identified view in the classes of C62 alone", () => {
+  const reader = "src/components/ui/identified-view-classes.ts";
+  const readers = [reader];
+
+  it("reads bo-identified-accent and bo-identified-bg in identified-view-classes.ts alone", () => {
+    for (const token of ["bo-identified-accent", "bo-identified-bg"]) {
+      expect(findTokenUseOutside(BACKOFFICE_ROOT, token, readers)).toEqual([]);
+    }
+    // The reader is seen: a screen in its place does not allow it.
+    expect(
+      findTokenUseOutside(BACKOFFICE_ROOT, "bo-identified-accent", [
+        "src/components/IdentifiedSearchScreen.tsx",
+      ]).join("\n"),
+    ).toContain(reader);
+  });
+});
+
 describe("G7: no Tailwind class conflict that cn() cannot resolve (10 #10)", () => {
   it("never sets two widths or two white-space values at the same variant in one class list", () => {
     const componentFiles = listFiles(SRC).filter((file) =>

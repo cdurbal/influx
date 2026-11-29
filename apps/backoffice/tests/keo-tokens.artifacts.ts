@@ -34,7 +34,6 @@ const UNREAD_JUSTIFIED: readonly string[] = [
   // Same tokens.css as apps/web (packages/ui): roles of the member spaces that this front never names.
   "--color-surface-muted",
   "--color-border-selected",
-  "--translate-lift",
   // Roles and effects of the Lot 3bis (D88, RUA-01), redefined under KEO and read by no class before the
   // screens of RUC; each entry goes when its reader arrives (a stale entry fails this very test).
   "--effect-photo-scrim-strong",

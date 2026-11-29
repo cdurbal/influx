@@ -19,7 +19,6 @@ import {
   searchIdentifiedCreators,
 } from "./backoffice-api";
 import { SMALL_SECONDARY_CLASSES } from "./bo-classes";
-import { BoIdentifiedFrame } from "./BoIdentifiedFrame";
 import { ErrorNotice } from "./ErrorNotice";
 import { IdentifiedFacets } from "./IdentifiedFacets";
 import { IdentifiedResults, type SearchLoad } from "./IdentifiedResults";
@@ -36,6 +35,7 @@ import {
   type Filters,
   type SearchQuery,
 } from "./identified-search-view";
+import { IdentifiedView } from "./ui/IdentifiedView";
 
 const t = messages.identifiedSearch;
 
@@ -176,7 +176,13 @@ function IdentifiedSearch({ wanted }: { wanted: string | null }) {
   };
 
   return (
-    <BoIdentifiedFrame>
+    <IdentifiedView
+      variant="zone"
+      label={t.frame.label}
+      hat={t.frame.mark}
+      lead={t.frame.lead}
+      note={t.frame.warning}
+    >
       <h1 className={TITLE_CLASSES}>{t.title}</h1>
       <OriginLine
         state={originState}
@@ -202,7 +208,7 @@ function IdentifiedSearch({ wanted }: { wanted: string | null }) {
           takeFocusRequest={takeFocusRequest}
         />
       </div>
-    </BoIdentifiedFrame>
+    </IdentifiedView>
   );
 }
 
