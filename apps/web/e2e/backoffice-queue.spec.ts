@@ -972,6 +972,195 @@ test("RUC-T5, RUC-AX: a colleague's entry in the frame — the column says it is
   });
 });
 
+// --- RUC-fix-1 (U-J1, U-J2; D92, jalons/ruc/modele-defilement.md): the work zone scrolls, not the window -------
+
+/** The work zone: the presentation block around `main` (no role, no attribute), which scrolls from 1 024 px. */
+function workZone(page: Page) {
+  return page.locator("#main").locator("xpath=..");
+}
+
+/** The real answer of `/v1/bo/me`, with the two permanent banners of the band (17b §1.4): the tallest band. */
+async function withBothBanners(page: Page): Promise<void> {
+  await page.route("**/api/v1/bo/me", async (route) => {
+    const response = await route.fetch();
+    const me = (await response.json()) as Record<string, unknown>;
+    await route.fulfill({
+      response,
+      json: {
+        ...me,
+        peerControlAvailable: false,
+        secondFactor: { method: "recovery_code", recoveryCodesLeft: 3 },
+      },
+    });
+  });
+}
+
+/** The buttons of `main` that, once focused, are not the element drawn at their centre (covered or out of view). */
+function coveredOnFocus(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const covered: string[] = [];
+    for (const button of document.querySelectorAll<HTMLButtonElement>(
+      "#main button",
+    )) {
+      if (button.disabled || button.getClientRects().length === 0) {
+        continue;
+      }
+      button.focus();
+      const box = button.getBoundingClientRect();
+      const hit = document.elementFromPoint(
+        box.left + box.width / 2,
+        box.top + box.height / 2,
+      );
+      if (hit === null || !button.contains(hit)) {
+        covered.push(button.textContent ?? "");
+      }
+    }
+    return covered;
+  });
+}
+
+test("RUC-T5, U-J1: from 1 024 px the work zone scrolls under the band, not the window; with both banners the column stays under the band at its offset and no focused button is covered; the rail brings the next page to its top, breadcrumb in view, h1 focused", async ({
+  page,
+}) => {
+  const tag = runTag("q1z");
+  const lou = await seedInternal(page, "agent", "Lou");
+  const owner = await seedColleague("agent", "Noa");
+  const mine = await seedReviewEntry({
+    ownerAgentId: owner.accountId,
+    name: `Maison ${tag}Z`,
+    dueInMinutes: -300,
+    heldByAgentId: lou.accountId,
+    claimExpiresInMinutes: 2,
+  });
+  await withBothBanners(page);
+  await page.setViewportSize({ width: 1024, height: 600 });
+  await page.goto(entryPage(mine.entryId));
+  const band = page.locator("header").first();
+  const column = page.locator("[data-decision-panel]");
+  const zone = workZone(page);
+  await expect(band.getByText(m.peerControlBanner)).toBeVisible();
+  await expect(band.getByText(m.recoveryBanner(3))).toBeVisible();
+  await expect(column.getByText(/^Hors délai depuis /)).toBeVisible();
+  for (const [width, height] of [
+    [1024, 600],
+    [1440, 700],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await zone.evaluate((element) => element.scrollTo(0, 0));
+    // the document is no longer than the window: nothing left for the window to scroll (E-a included)
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollHeight <= window.innerHeight,
+      ),
+    ).toBe(true);
+    const record = await page.locator("[data-decision-dossier]").boundingBox();
+    await page.mouse.move((record?.x ?? 0) + 24, height - 24);
+    await page.mouse.wheel(0, 480);
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () =>
+            window.scrollY +
+            (document.getElementById("main")?.parentElement?.scrollTop ?? 0),
+        ),
+      )
+      .toBeGreaterThan(0);
+    const placed = await column.evaluate((panel) => ({
+      top: panel.getBoundingClientRect().top,
+      offset: parseFloat(getComputedStyle(panel).top),
+      bandBottom:
+        document.querySelector("header")?.getBoundingClientRect().bottom ?? NaN,
+    }));
+    expect(placed.top).toBeGreaterThanOrEqual(placed.bandBottom);
+    expect(
+      Math.abs(placed.top - placed.bandBottom - placed.offset),
+    ).toBeLessThanOrEqual(1);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    expect(await zone.evaluate((element) => element.scrollTop)).toBeGreaterThan(
+      0,
+    );
+    expect(await coveredOnFocus(page)).toEqual([]);
+  }
+  // past the first block, the rail: the next page from its top, its breadcrumb in view, its h1 focused
+  await zone.evaluate((element) => element.scrollTo(0, element.scrollHeight));
+  await page
+    .getByRole("navigation", { name: m.nav.label })
+    .getByRole("link", { name: m.nav.brandReviewQueue })
+    .click();
+  await expect(page).toHaveURL(new RegExp(`${LIST}$`));
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+  expect(await zone.evaluate((element) => element.scrollTop)).toBe(0);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  const crumbs = page.getByRole("list", { name: m.shell.breadcrumb });
+  await expect(crumbs).toBeInViewport({ ratio: 1 });
+  const bandBottom = await band.evaluate(
+    (element) => element.getBoundingClientRect().bottom,
+  );
+  expect((await crumbs.boundingBox())?.y ?? 0).toBeGreaterThanOrEqual(
+    bandBottom,
+  );
+});
+
+test("RUC-T5, U-J2, RUC-AX: at 1 024 × 600, with its claim, its lateness, its expiry and the keys open, the column stays in the zone, bounded to its height less 64 px, and scrolls on its own to its last line; the keys read key then meaning; axe", async ({
+  page,
+}) => {
+  const tag = runTag("q1y");
+  const lou = await seedInternal(page, "agent", "Lou");
+  const owner = await seedColleague("agent", "Noa");
+  const mine = await seedReviewEntry({
+    ownerAgentId: owner.accountId,
+    name: `Maison ${tag}Y`,
+    dueInMinutes: -300,
+    heldByAgentId: lou.accountId,
+    claimExpiresInMinutes: 2,
+  });
+  await page.setViewportSize({ width: 1024, height: 600 });
+  await page.goto(entryPage(mine.entryId));
+  const column = page.locator("[data-decision-panel]");
+  await expect(
+    column.getByText(/^Vous avez pris cette entrée en charge à /),
+  ).toBeVisible();
+  await expect(column.getByText(/^Hors délai depuis /)).toBeVisible();
+  await expect(
+    column.getByText(/^Votre prise en charge expire dans [12] min\.$/),
+  ).toBeVisible();
+  await column.getByRole("button", { name: r.shortcuts.button }).click();
+  const keys = column.locator("dl").last();
+  await expect(keys.locator("dd").last()).toBeAttached();
+  await workZone(page).evaluate((element) =>
+    element.scrollTo(0, element.scrollHeight),
+  );
+  const bounded = await column.evaluate((panel) => {
+    const zone = document.getElementById("main")?.parentElement as HTMLElement;
+    const inZone = zone.getBoundingClientRect();
+    const box = panel.getBoundingClientRect();
+    const style = getComputedStyle(panel);
+    return {
+      inside: box.top >= inZone.top && box.bottom <= inZone.bottom,
+      overflowY: style.overflowY,
+      maxHeight: parseFloat(style.maxHeight),
+      zoneHeight: zone.clientHeight,
+      overflows: panel.scrollHeight > panel.clientHeight,
+    };
+  });
+  expect(bounded.overflowY).toBe("auto");
+  expect(bounded.inside).toBe(true);
+  expect(
+    Math.abs(bounded.maxHeight - (bounded.zoneHeight - 64)),
+  ).toBeLessThanOrEqual(1);
+  expect(bounded.overflows).toBe(true);
+  await column.evaluate((panel) => panel.scrollTo(0, panel.scrollHeight));
+  await expect(keys.locator("dd").last()).toBeInViewport({ ratio: 1 });
+  const [key, meaning] = await Promise.all([
+    keys.locator("dt").first().boundingBox(),
+    keys.locator("dd").first().boundingBox(),
+  ]);
+  expect(key?.width ?? 0).toBeLessThan(meaning?.width ?? 0);
+  await expectNoAxeViolation(page, "colonne bornée à 1 024 × 600", {
+    wcag22: true,
+  });
+});
+
 test("L2C-17: a profile that changed after the reading refuses the decision, rereads the entry and keeps the typed text; the claim can be extended", async ({
   page,
 }) => {

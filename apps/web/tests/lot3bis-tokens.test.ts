@@ -304,6 +304,14 @@ const BACKOFFICE: ReadonlyArray<readonly [string, string, string]> = [
   [THEME, "--color-bo-env-nonprod-text", "var(--color-feedback-warning-text)"],
   // RU-20 of RUC-08 (D88): the text of the `bo-small` query, read by small-window.ts alone.
   [THEME, "--query-bo-small", "(width < 768px), (height < 500px)"],
+  // D92 of RUC-fix-1 (jalons/ruc/modele-defilement.md §2): derived, no new value; the zone scrolls, not the window.
+  [THEME, "--size-bo-zone-h", "100cqb"],
+  [THEME, "--spacing-bo-panel-top", "var(--spacing-6)"],
+  [
+    THEME,
+    "--size-bo-panel-max-h",
+    "calc(var(--size-bo-zone-h) - 2 * var(--spacing-bo-panel-top))",
+  ],
 ];
 
 /** A value with the spaces inside parentheses folded, so that a mix split over lines reads the same. */

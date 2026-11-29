@@ -42,11 +42,13 @@ export const DECISION_DOSSIER_CLASSES =
   "flex min-w-0 flex-col gap-5 lg:col-start-1 lg:row-start-1";
 
 /**
- * The column: a card, 24 px inside, 16 px between its parts; in view from `lg`, 64 px from the top, under the head
- * band (EC-RUC-05-1: the 36 + 32 px of the mockup would be an arbitrary value, refused by CA22).
+ * The column: a card, 24 px inside, 16 px between its parts. From `lg`, in view in the work zone, which scrolls
+ * under the head band (D92): sticky at the top padding of `main`, bounded to the zone less twice that offset, and
+ * scrolling on its own beyond (U-J2, jalons/ruc/modele-defilement.md §2).
  */
 export const DECISION_PANEL_CLASSES = cn(
   "flex min-w-0 flex-col gap-4 rounded-card p-5",
   "border-(length:--border-width-thin) border-border-default bg-surface-card",
-  "lg:sticky lg:top-9 lg:col-start-2 lg:row-start-1",
+  "lg:sticky lg:top-(--spacing-bo-panel-top) lg:col-start-2 lg:row-start-1",
+  "lg:max-h-(--size-bo-panel-max-h) lg:overflow-y-auto",
 );

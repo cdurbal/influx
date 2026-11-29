@@ -69,6 +69,7 @@ import {
   SMALL_IDENTITY_CLASSES,
   SMALL_MODE_CLASSES,
   smallEnvBarClasses,
+  ZONE_CLASSES,
 } from "./shell-classes";
 
 const MeContext = createContext<BackofficeMeResponse | null>(null);
@@ -378,16 +379,19 @@ function Frame({
           {signOutButton}
         </div>
       </aside>
-      <main
-        id="main"
-        ref={mainRef}
-        tabIndex={-1}
-        className={MAIN_CLASSES}
-        onInput={() => setTyped(true)}
-      >
-        <BoCrumbs crumbs={crumbsOf(pathname, items)} LinkComponent={Link} />
-        {children}
-      </main>
+      {/* The work zone (D92): presentation only, it scrolls from lg so that the window does not. */}
+      <div className={ZONE_CLASSES}>
+        <main
+          id="main"
+          ref={mainRef}
+          tabIndex={-1}
+          className={MAIN_CLASSES}
+          onInput={() => setTyped(true)}
+        >
+          <BoCrumbs crumbs={crumbsOf(pathname, items)} LinkComponent={Link} />
+          {children}
+        </main>
+      </div>
       <BoShortcutsDialog
         open={shortcutsOpen}
         onClose={() => setShortcutsOpen(false)}

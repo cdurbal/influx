@@ -14,8 +14,8 @@ import { messages } from "@/messages/fr";
 import { CODE_TEXT_CLASSES, HELP_CLASSES, TITLE_CLASSES } from "./auth-classes";
 import {
   DD_CLASSES,
-  DL_CLASSES,
   DT_CLASSES,
+  KEYS_RECALL_CLASSES,
   SECTION_CLASSES,
   SECTION_TITLE,
   SMALL_SECONDARY_CLASSES,
@@ -88,7 +88,7 @@ function Shortcuts({
           <h2 id="claimed-shortcuts-title" className={SECTION_TITLE}>
             {t.shortcuts.title}
           </h2>
-          <dl className={DL_CLASSES}>
+          <dl className={KEYS_RECALL_CLASSES}>
             {words.rows.map(([key, meaning]) => (
               <div key={key} className="contents">
                 <dt className={DT_CLASSES}>

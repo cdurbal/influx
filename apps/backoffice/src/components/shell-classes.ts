@@ -8,10 +8,24 @@ import { cn } from "./auth-classes";
 import type { EntryState } from "./bo-nav";
 import { OVERLINE } from "./ui/heading-classes";
 
-/** The frame: one column below lg; from lg, the rail spans both rows, band and content beside it. */
+/**
+ * The frame: one column below lg; from lg, the height of the window, the rail spans both rows, band and work
+ * zone beside it (D92: the zone scrolls, not the window).
+ */
 export const FRAME_CLASSES = cn(
   "flex min-h-dvh flex-col bo-small:hidden",
-  "lg:grid lg:grid-cols-(--grid-bo-shell) lg:grid-rows-(--grid-bo-shell-rows)",
+  "lg:grid lg:h-dvh lg:grid-cols-(--grid-bo-shell) lg:grid-rows-(--grid-bo-shell-rows)",
+);
+
+/**
+ * The work zone (D92, jalons/ruc/modele-defilement.md §1): a presentation block around `main`, with no role, no
+ * attribute and no handler. From lg it fills the second row and scrolls under the band, its bar at the right
+ * edge; a size container, so that `--size-bo-zone-h` reads its height; positioned, so that what is placed
+ * `absolute` inside it (the `sr-only` texts) scrolls in it instead of lengthening the document, which would let
+ * the window scroll again (EC-RUC-fix-1-1). Below lg, a block with no effect.
+ */
+export const ZONE_CLASSES = cn(
+  "lg:relative lg:col-start-2 lg:row-start-2 lg:min-h-0 lg:overflow-y-auto lg:@container-size",
 );
 
 /** "Aller au contenu": the first focusable element, out of sight until focused, then over all. */
@@ -235,10 +249,14 @@ export const CRUMB_LINK_CLASSES =
  * The work page: its ground is the header glow (20 §11.8 "En-tête de page", D75 RK-9), like the
  * standalone screens' (`SCREEN_CLASSES`); the container is at least as high as the glow, so that the
  * gradient never stops dead, loading included. Not on the screen of C67 (the frame is hidden under
- * `bo-small:`): one glow per page.
+ * `bo-small:`): one glow per page. In the work zone from lg (D92): the scroll margin of its children, the
+ * height of the zone, brings the zone back to 0 when Next.js brings the first child of a new segment into
+ * view (modele-defilement.md §3), so that the breadcrumb is never left out of view. Not on a focused child
+ * (a table region at Tab): taller than the zone with that margin, it would never be brought into view
+ * (EC-RUC-fix-1-2).
  */
 export const MAIN_CLASSES = cn(
   "flex min-h-(--size-header-glow) w-full max-w-(--container-max) flex-col gap-5",
   "bg-header-glow bg-no-repeat px-page-gutter py-6",
-  "lg:col-start-2 lg:row-start-2",
+  "lg:*:not-focus:scroll-mt-(--size-bo-zone-h)",
 );

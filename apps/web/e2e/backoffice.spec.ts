@@ -933,13 +933,20 @@ function mainNavigation(page: Page) {
   return page.getByRole("navigation", { name: m.nav.label });
 }
 
-/** Whether the page scrolls sideways (never: a wide table scrolls in its own region). */
+/**
+ * Whether the page scrolls sideways (never: a wide table scrolls in its own region). From `lg` the work zone
+ * around `main` scrolls instead of the window (D92): it is measured too, or the window would always say no.
+ */
 function pageScrollsSideways(page: Page): Promise<boolean> {
-  return page.evaluate(
-    () =>
-      document.documentElement.scrollWidth >
-      document.documentElement.clientWidth,
-  );
+  return page.evaluate((lg) => {
+    const root = document.documentElement;
+    const zone = document.getElementById("main")?.parentElement;
+    const zoneScrolls =
+      window.innerWidth >= lg &&
+      zone instanceof HTMLElement &&
+      zone.scrollWidth > zone.clientWidth;
+    return root.scrollWidth > root.clientWidth || zoneScrolls;
+  }, LG);
 }
 
 test("TD6.1: one main navigation, no admin entry for an agent, the skip link first, the focus on the h1 after a navigation", async ({

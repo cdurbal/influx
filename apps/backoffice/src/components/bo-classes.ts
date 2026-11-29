@@ -100,6 +100,13 @@ export const ROW_GROUP_CLASSES = "flex flex-wrap items-end gap-3";
 export const DL_CLASSES =
   "grid grid-cols-1 gap-x-6 gap-y-2 text-sm md:grid-cols-2";
 
+/**
+ * The reminder of the keys in the decision column (C59, U-J2): the key, then its meaning, at every width
+ * (the form of `SHORTCUT_ROWS_CLASSES`), never two equal columns in 352 px.
+ */
+export const KEYS_RECALL_CLASSES =
+  "grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm";
+
 export const DT_CLASSES = "font-semibold text-text-secondary";
 
 export const DD_CLASSES = "text-text-primary";

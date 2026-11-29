@@ -20,6 +20,18 @@
   --grid-bo-shell: var(--spacing-bo-rail-w) minmax(0, 1fr);
   --grid-bo-shell-rows: auto 1fr;
 
+  /*
+   * The work zone from `lg` (D92, jalons/ruc/modele-defilement.md §2): it scrolls under the band, not the window.
+   * Derived, no new value. Its height, read under it (a size container), like the `h-dvh` of the rail; the sticky
+   * offset of the decision column (C59), the top padding of `main`; the bound of that column, the zone less twice
+   * that offset (U-J2).
+   */
+  --size-bo-zone-h: 100cqb;
+  --spacing-bo-panel-top: var(--spacing-6);
+  --size-bo-panel-max-h: calc(
+    var(--size-bo-zone-h) - 2 * var(--spacing-bo-panel-top)
+  );
+
   /* In-row control: 28 px, above the 24 px of WCAG 2.2 AA (2.5.8). Forbidden in apps/web. */
   --size-bo-control: 1.75rem;
 
