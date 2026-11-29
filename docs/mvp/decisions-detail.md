@@ -961,7 +961,7 @@
 
 ## D90 — Lot 3ter : migration du stockage des images vers Cloudflare R2 (code R2)
 
-**Sujet** : remplacer Supabase Storage par **Cloudflare R2** (stockage objet S3 privé path-style) pour les trois compartiments d'images (`brand-logo`, `portfolio`, `verification-evidence`), en conservant Supabase pour PostgreSQL/RLS/Auth (GoTrue), le relais JSON `base64` (`D80`, `D82`) et les écrans/contrats inchangés ; spécification `23-migration-cloudflare-r2.md`, découpage `jalons/lot3ter-plan.md` (`R2A` à `R2C`)
+**Sujet** : remplacer Supabase Storage par **Cloudflare R2** (stockage objet S3 privé path-style) pour les trois compartiments d'images (`brand-logo`, `portfolio`, `verification-evidence`), en conservant Supabase pour PostgreSQL/RLS/Auth (GoTrue), le relais JSON `base64` (`D80`, `D82`) et les écrans/contrats inchangés ; spécification `23-migration-cloudflare-r2.md`, découpage `archives/jalons/lot3ter-plan.md` (`R2A` à `R2C`)
 
 **Arbitre** : fondateur (`F0`), `architecte` (arbitrages A1–A4), `expert-cybersecurite` (revues de fin de jalon et attestation `I-4` en `R2C`), `expert-conformite-rgpd` (revue globale du Lot 6 + juriste `D29`/`RU-30` avant `production`)
 

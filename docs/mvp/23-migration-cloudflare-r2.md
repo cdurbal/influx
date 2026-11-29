@@ -6,7 +6,7 @@
 > déploiement n'est permis avant l'accord de démarrage `F0`.**
 >
 > **Place dans la feuille de route :** lot technique intercalaire (**Lot 3ter**, code `R2`, jalons `R2A`
-> à `R2C`, découpage dans `jalons/lot3ter-plan.md`), après le Lot 3 (clos le 2026-11-21) et **avant le
+> à `R2C`, découpage dans `archives/jalons/lot3ter-plan.md`), après le Lot 3 (clos le 2026-11-21) et **avant le
 > Lot 4** (`introduction-documents`), réalisable sans collision avec le Lot 3bis (`22-refonte-ux-ui.md`,
 > code `RU`, aucun fichier d'écran commun).
 >

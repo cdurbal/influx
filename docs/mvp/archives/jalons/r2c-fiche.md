@@ -1,5 +1,5 @@
 # Jalon R2C — Retrait de `@supabase/storage-js`, désactivation S3 Supabase (`L2BS-4`), CI et vidage `staging`
-> Source : `lot3ter-plan.md` l. 26, `23-migration-cloudflare-r2.md` §2.3 (`C1`, `C3`), §4.2, §7.2–7.5, §8.2–8.3 · 2026-11-26, recalée le 2026-11-28 après `R2B` · Statut : à valider · Annexe : `r2c/annexe.md`
+> Source : `lot3ter-plan.md` l. 26, `23-migration-cloudflare-r2.md` §2.3 (`C1`, `C3`), §4.2, §7.2–7.5, §8.2–8.3 · 2026-11-26, recalée le 2026-11-28 après `R2B` · Statut : clos le 2026-11-29 · Annexe : `r2c/annexe.md`
 
 ## Objectif et périmètre
 Achever le décommissionnement de Supabase Storage : retirer `@supabase/storage-js` et l'inscrire dans `FORBIDDEN_PACKAGES`, désactiver le protocole S3 de Supabase Storage (`L2BS-4`) dans `supabase/config.toml` et sur `staging`, exclure `storage-api` des jobs CI après preuve locale, vider les objets résiduels de Supabase Storage sur `staging` en gardant les gardes SQL de `storage.buckets`, puis attester la revue `I-4` ; dernier jalon du Lot 3ter.

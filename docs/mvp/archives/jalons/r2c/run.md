@@ -8,4 +8,4 @@
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | R2CT 0/1/3/1, R2CS 0/0/3/3 (bloquant/jalon/avant prod/plus tard) ; I-4 : avis favorable `83f03407` (02), `52867aa4` (03), à couvrir en `05` ; jalon : fix-1 |
 | fix-1 | fix-1.md | fix | sonnet | medium | testeur | fait | R2CT-1, R2CS-1 soldés : titres `R2C-T1:`, revert sans `83f03407` ; `creator-profile-door` garde voisine, pas preuve `CA18` ; 11 cas ; pas d'I-4 |
 | 05 | 05.md | commit | sonnet | medium | expert-cybersecurite | fait | `83f03407`, `52867aa4` attestés ; `R2C-T4` vert sur `d5236311..HEAD` ; `87a52036` (RUC) non couvert ; `run.md` dans ce commit (`EC-R2C-05-1`) |
-| C | cloture.md | cloture | sonnet | medium | testeur | à faire | Critère coché ; check + e2e verts ; portes `production` relues ; Lot 3ter clos, `lot3ter-plan.md` et `r2c` archivés |
+| C | cloture.md | cloture | sonnet | medium | testeur | fait | 8 cases cochées ; `EC-R2C-3` constaté par le fondateur ; check + e2e verts sans `storage-api` ; Lot 3ter clos et archivé |
