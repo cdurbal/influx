@@ -30,7 +30,7 @@ import {
   TEXTAREA_CLASSES,
 } from "./bo-classes";
 import { ownerOptions, reasonPreview } from "./campaign-review-view";
-import { CommentField, DecisionPanel } from "./ClaimedDecisionParts";
+import { CommentField, ClaimedDecisionPanel } from "./ClaimedDecisionParts";
 import { ErrorNotice } from "./ErrorNotice";
 import type { Draft, Problem } from "./verification-decision-view";
 
@@ -217,7 +217,7 @@ export function CampaignReviewDecision({
       ) : null}
 
       {panel === "publish" && !brandBlocked ? (
-        <DecisionPanel
+        <ClaimedDecisionPanel
           id="campaign-publish"
           title={t.publishTitle}
           lead={t.publishLead}
@@ -243,11 +243,11 @@ export function CampaignReviewDecision({
             </p>
           )}
           <CommentField draft={draft} problem={problem} onDraft={onDraft} />
-        </DecisionPanel>
+        </ClaimedDecisionPanel>
       ) : null}
 
       {panel === "opinion" && canAskOpinion && !brandBlocked ? (
-        <DecisionPanel
+        <ClaimedDecisionPanel
           id="campaign-opinion-request"
           title={t.askOpinionTitle}
           lead={t.askOpinionLead}
@@ -289,11 +289,11 @@ export function CampaignReviewDecision({
               </ErrorNotice>
             )}
           </div>
-        </DecisionPanel>
+        </ClaimedDecisionPanel>
       ) : null}
 
       {panel === "reject" ? (
-        <DecisionPanel
+        <ClaimedDecisionPanel
           id="campaign-reject"
           title={t.rejectTitle}
           lead={t.rejectLead}
@@ -392,7 +392,7 @@ export function CampaignReviewDecision({
             </div>
           ) : null}
           <CommentField draft={draft} problem={problem} onDraft={onDraft} />
-        </DecisionPanel>
+        </ClaimedDecisionPanel>
       ) : null}
     </section>
   );

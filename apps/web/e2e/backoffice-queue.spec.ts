@@ -834,6 +834,144 @@ test("L2C-17: a colleague's entry is read, not decided, in a sentence and withou
   }
 });
 
+// --- RUC-05: the single decision frame (C59) ----------------------------------------------------
+
+test("RUC-T5, RUC-AX: one decision frame — the head says the late deadline by a flag and words, the column holds the claim, lateness and the keys beside the dossier and in view from 1 024 px, before it below and with no link; two issues, in the dossier", async ({
+  page,
+}) => {
+  const tag = runTag("q1f");
+  const lou = await seedInternal(page, "agent", "Lou");
+  const owner = await seedColleague("agent", "Noa");
+  const late = await seedReviewEntry({
+    ownerAgentId: owner.accountId,
+    name: `Maison ${tag}F`,
+    dueInMinutes: -300,
+  });
+  await page.goto(entryPage(late.entryId));
+  const head = page.locator("[data-decision-head]");
+  const column = page.locator("[data-decision-panel]");
+  const dossier = page.locator("[data-decision-dossier]");
+  await expect(
+    column.getByText(/^Vous avez pris cette entrée en charge à /),
+  ).toBeVisible();
+  expect((await reviewEntryFacts(late.entryId)).claimedBy).toBe(lou.accountId);
+  await expect(column.getByText(/^Hors délai depuis /)).toBeVisible();
+  await expect(
+    column.getByRole("button", { name: r.shortcuts.button }),
+  ).toBeVisible();
+  // the head: the mark of the logged opening, its line, then the actions; late is a flag and words, in
+  // the colour of lateness, not that of the line
+  await expect(head.getByRole("heading", { level: 1 })).toContainText(r.mark);
+  await expect(
+    head.getByText(/^Consultation enregistrée : Lou, /),
+  ).toBeVisible();
+  await expect(
+    head.getByRole("button", { name: new RegExp(`^${r.decision.release}`) }),
+  ).toBeVisible();
+  const overdue = head
+    .locator("span")
+    .filter({ hasText: /^HORS DÉLAI depuis / });
+  await expect(overdue.locator("svg[aria-hidden='true']")).toHaveCount(1);
+  const colours = await overdue.evaluate((element) => ({
+    late: getComputedStyle(element).color,
+    line: getComputedStyle(element.closest("p") as Element).color,
+  }));
+  expect(colours.late).not.toBe(colours.line);
+  // two issues, in the dossier until the screen is migrated (RUJ); none in the column
+  for (const issue of [r.decision.publish, r.decision.reject]) {
+    await expect(
+      dossier.getByRole("button", { name: new RegExp(`^${issue}`) }),
+    ).toHaveCount(1);
+    await expect(
+      column.getByRole("button", { name: new RegExp(`^${issue}`) }),
+    ).toHaveCount(0);
+  }
+  // from 1 024 px: the column of 352 px on the right of the dossier, in view under the band
+  for (const width of [1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const [panel, record] = await Promise.all([
+      column.boundingBox(),
+      dossier.boundingBox(),
+    ]);
+    expect(panel?.width).toBe(352);
+    expect((panel?.x ?? 0) > (record?.x ?? 0) + (record?.width ?? 0)).toBe(
+      true,
+    );
+    await expect(column).toHaveCSS("position", "sticky");
+  }
+  await expectNoAxeViolation(page, "cadre de décision à 1 440 px", {
+    wcag22: true,
+  });
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await expectNoAxeViolation(page, "cadre de décision à 1 024 px", {
+    wcag22: true,
+  });
+  // below 1 024 px: one column, the column first, and no « Aller à la décision » while it holds no issue
+  await page.setViewportSize({ width: 1000, height: 900 });
+  const [panel, record] = await Promise.all([
+    column.boundingBox(),
+    dossier.boundingBox(),
+  ]);
+  expect((panel?.y ?? 0) + (panel?.height ?? 0)).toBeLessThanOrEqual(
+    record?.y ?? 0,
+  );
+  await expect(column).toHaveCSS("position", "static");
+  await expect(
+    page.getByRole("link", { name: "Aller à la décision" }),
+  ).toHaveCount(0);
+  expect(
+    await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+    ),
+  ).toBe(0);
+});
+
+test("RUC-T5, RUC-AX: a colleague's entry in the frame — the column says it is read, not decided, the head keeps the way back and offers no release; axe at 1 024 px and under 768 px", async ({
+  page,
+}) => {
+  const tag = runTag("q1g");
+  await seedInternal(page, "agent", "Lou");
+  const owner = await seedColleague("agent", "Noa");
+  const holder = await seedColleague("agent", "Marie");
+  const held = await seedReviewEntry({
+    ownerAgentId: owner.accountId,
+    name: `Maison ${tag}G`,
+    dueInMinutes: 200,
+    heldByAgentId: holder.accountId,
+  });
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await page.goto(entryPage(held.entryId));
+  const head = page.locator("[data-decision-head]");
+  const column = page.locator("[data-decision-panel]");
+  await expect(column.getByText(/^En cours — Marie, depuis /)).toBeVisible();
+  await expect(column.getByText(r.banner.readOnly)).toBeVisible();
+  await expect(
+    column.getByRole("heading", { level: 2, name: r.sections.decision }),
+  ).toBeVisible();
+  await expect(column.getByText(r.decision.readOnly)).toBeVisible();
+  await expect(head.getByRole("link", { name: r.back })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: new RegExp(`^${r.decision.release}`) }),
+  ).toHaveCount(0);
+  await expect(
+    page
+      .locator("[data-decision-dossier]")
+      .getByRole("button", { name: new RegExp(`^${r.decision.publish}`) }),
+  ).toHaveCount(0);
+  expect((await reviewEntryFacts(held.entryId)).claimedBy).toBe(
+    holder.accountId,
+  );
+  await expectNoAxeViolation(page, "décision en lecture à 1 024 px", {
+    wcag22: true,
+  });
+  await page.setViewportSize({ width: 700, height: 900 });
+  await expectNoAxeViolation(page, "décision en lecture sous 768 px", {
+    wcag22: true,
+  });
+});
+
 test("L2C-17: a profile that changed after the reading refuses the decision, rereads the entry and keeps the typed text; the claim can be extended", async ({
   page,
 }) => {

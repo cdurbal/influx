@@ -62,7 +62,7 @@ export function CommentField({
 }
 
 /** A decision panel: its title, what it does, its fields, the error that is not a field's, its two buttons. */
-export function DecisionPanel({
+export function ClaimedDecisionPanel({
   id,
   title,
   lead,

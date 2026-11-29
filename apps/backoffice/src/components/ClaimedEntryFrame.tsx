@@ -5,15 +5,12 @@
 // before it falls, the lifting of a claim by an administrator, the confirmation before the typed work is
 // dropped, the chain to the next entry, the shortcuts. What is inside (the dossier and the two decisions) is
 // the screen's own, given as `children`. It only draws: the state and the calls are `use-claimed-entry.ts`.
+// RUC-05: an adapter of the single decision frame (C59, ui/DecisionLayout.tsx): the claim, the expiry, the
+// confirmations, the reading only and the shortcuts go to the column; the dossier stays the screen's.
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { messages } from "@/messages/fr";
-import {
-  CODE_TEXT_CLASSES,
-  HELP_CLASSES,
-  LEAD_CLASSES,
-  TITLE_CLASSES,
-} from "./auth-classes";
+import { CODE_TEXT_CLASSES, HELP_CLASSES, TITLE_CLASSES } from "./auth-classes";
 import {
   DD_CLASSES,
   DL_CLASSES,
@@ -41,6 +38,7 @@ import {
   StatusBanner,
 } from "./ReviewBanners";
 import { useMe } from "./Shell";
+import { DecisionLayout, DecisionPanel } from "./ui/DecisionLayout";
 import type { useClaimedEntry } from "./use-claimed-entry";
 import { VerificationReleasePanel } from "./VerificationReleasePanel";
 
@@ -191,131 +189,135 @@ export function ClaimedEntryFrame<
   const busyNow = busy !== null;
 
   return (
-    <>
-      {entry.chain === null ? null : (
-        <ChainBanner
-          notice={entry.chain}
-          empty={false}
-          busy={busyNow}
-          list={list}
-          onCancel={() => entry.cancelChain(view)}
-          onClose={entry.closeChain}
-        />
+    <DecisionLayout
+      chain={
+        entry.chain === null ? null : (
+          <ChainBanner
+            notice={entry.chain}
+            empty={false}
+            busy={busyNow}
+            list={list}
+            onCancel={() => entry.cancelChain(view)}
+            onClose={entry.closeChain}
+          />
+        )
+      }
+      title={titleOf(view)}
+      mark={messages.queueReview.mark}
+      markLabel={messages.queueReview.parenthesized(
+        messages.queueReview.markerLabel,
       )}
-      <h1 className={TITLE_CLASSES}>
-        {titleOf(view)}
-        <span aria-hidden="true"> {messages.queueReview.mark}</span>
-        <span className="sr-only">
-          {" "}
-          {messages.queueReview.parenthesized(messages.queueReview.markerLabel)}
-        </span>
-      </h1>
-      <p className={LEAD_CLASSES}>
-        {subtitleOf(view)}
-        {due === null ? null : (
-          <span className="tabular-nums">
-            {messages.queueReview.separator}
-            <span className={due.overdue ? "font-bold" : undefined}>
-              {due.text}
-            </span>
-            {messages.queueReview.separator}
-            {due.at}
-          </span>
-        )}
-      </p>
-      <p className={HELP_CLASSES}>{claimedLoggedLine(view, me.email)}</p>
-
-      <div className="flex flex-wrap items-center gap-3">
-        <Link href={list} className={SMALL_SECONDARY_CLASSES}>
-          {t.back}
-        </Link>
-        {mode === "deciding" ? (
-          <button
-            type="button"
-            aria-keyshortcuts="l"
-            aria-disabled={busyNow || undefined}
-            onClick={() => {
-              if (!busyNow) {
-                entry.askRelease(view);
-              }
-            }}
-            className={SMALL_SECONDARY_CLASSES}
-          >
-            {t.release}
-            <span aria-hidden="true" className="ml-2">
-              {messages.queueReview.keyReleaseHint}
-            </span>
-          </button>
-        ) : null}
-        {mode === "readOnly" && me.role === "admin" && entry.canForce ? (
-          <button
-            type="button"
-            aria-expanded={panel === "force"}
-            onClick={() => entry.setPanel(panel === "force" ? null : "force")}
-            className={SMALL_SECONDARY_CLASSES}
-          >
-            {messages.queueReview.force.button}
-          </button>
-        ) : null}
-      </div>
-
-      {claim === null ? null : <StatusBanner banner={claim} />}
-      {overdue === null ? null : <StatusBanner banner={overdue} />}
-      {lifted === null ? null : (
-        <StatusBanner banner={{ tone: "info", lines: [lifted] }} />
-      )}
-      {expiry.kind === "soon" || expiry.kind === "expired" ? (
-        <ExpiryBanner
-          kind={expiry.kind}
-          minutes={expiry.kind === "soon" ? expiry.minutes : 0}
-          busy={busyNow}
-          onExtend={() => entry.extend(view)}
-          onResume={() => entry.resume(view)}
+      subtitle={subtitleOf(view)}
+      due={due}
+      separator={messages.queueReview.separator}
+      logged={claimedLoggedLine(view, me.email)}
+      actions={
+        <>
+          <Link href={list} className={SMALL_SECONDARY_CLASSES}>
+            {t.back}
+          </Link>
+          {mode === "deciding" ? (
+            <button
+              type="button"
+              aria-keyshortcuts="l"
+              aria-disabled={busyNow || undefined}
+              onClick={() => {
+                if (!busyNow) {
+                  entry.askRelease(view);
+                }
+              }}
+              className={SMALL_SECONDARY_CLASSES}
+            >
+              {t.release}
+              <span aria-hidden="true" className="ml-2">
+                {messages.queueReview.keyReleaseHint}
+              </span>
+            </button>
+          ) : null}
+          {mode === "readOnly" && me.role === "admin" && entry.canForce ? (
+            <button
+              type="button"
+              aria-expanded={panel === "force"}
+              onClick={() => entry.setPanel(panel === "force" ? null : "force")}
+              className={SMALL_SECONDARY_CLASSES}
+            >
+              {messages.queueReview.force.button}
+            </button>
+          ) : null}
+        </>
+      }
+      panel={
+        <DecisionPanel
+          state={
+            <>
+              {claim === null ? null : <StatusBanner banner={claim} />}
+              {overdue === null ? null : <StatusBanner banner={overdue} />}
+              {lifted === null ? null : (
+                <StatusBanner banner={{ tone: "info", lines: [lifted] }} />
+              )}
+              {expiry.kind === "soon" || expiry.kind === "expired" ? (
+                <ExpiryBanner
+                  kind={expiry.kind}
+                  minutes={expiry.kind === "soon" ? expiry.minutes : 0}
+                  busy={busyNow}
+                  onExtend={() => entry.extend(view)}
+                  onResume={() => entry.resume(view)}
+                />
+              ) : null}
+              {notice === null ? null : (
+                <StatusBanner banner={{ tone: "info", lines: [notice] }} />
+              )}
+            </>
+          }
+          exit={
+            <>
+              {panel === "force" && mode === "readOnly" ? (
+                <ForceReleasePanel
+                  reason={entry.forceReason}
+                  problem={problem?.text ?? null}
+                  busy={busy === "force"}
+                  onReason={entry.setForceReason}
+                  onConfirm={() => entry.forceRelease(view)}
+                  onCancel={() => entry.setPanel(null)}
+                />
+              ) : null}
+              {panel === "release" && mode === "deciding" ? (
+                <VerificationReleasePanel
+                  busy={busy === "release"}
+                  onConfirm={() => entry.release(view)}
+                  onKeep={() => entry.setPanel(null)}
+                />
+              ) : null}
+            </>
+          }
+          readOnly={
+            mode === "readOnly" ? (
+              <section
+                aria-labelledby="claimed-readonly"
+                className={SECTION_CLASSES}
+              >
+                <h2 id="claimed-readonly" className={SECTION_TITLE}>
+                  {messages.queueReview.sections.decision}
+                </h2>
+                <p className="text-sm text-text-primary">{t.readOnly}</p>
+              </section>
+            ) : null
+          }
+          problem={
+            problem !== null && mode !== "deciding" && panel !== "force" ? (
+              <ErrorNotice>{problem.text}</ErrorNotice>
+            ) : null
+          }
+          shortcuts={
+            <Shortcuts
+              words={shortcuts}
+              open={panel === "help"}
+              onToggle={() => entry.setPanel(panel === "help" ? null : "help")}
+            />
+          }
         />
-      ) : null}
-      {notice === null ? null : (
-        <StatusBanner banner={{ tone: "info", lines: [notice] }} />
-      )}
-
-      {panel === "force" && mode === "readOnly" ? (
-        <ForceReleasePanel
-          reason={entry.forceReason}
-          problem={problem?.text ?? null}
-          busy={busy === "force"}
-          onReason={entry.setForceReason}
-          onConfirm={() => entry.forceRelease(view)}
-          onCancel={() => entry.setPanel(null)}
-        />
-      ) : null}
-
-      {panel === "release" && mode === "deciding" ? (
-        <VerificationReleasePanel
-          busy={busy === "release"}
-          onConfirm={() => entry.release(view)}
-          onKeep={() => entry.setPanel(null)}
-        />
-      ) : null}
-
-      {children(view, mode)}
-
-      {mode === "readOnly" ? (
-        <section aria-labelledby="claimed-readonly" className={SECTION_CLASSES}>
-          <h2 id="claimed-readonly" className={SECTION_TITLE}>
-            {messages.queueReview.sections.decision}
-          </h2>
-          <p className="text-sm text-text-primary">{t.readOnly}</p>
-        </section>
-      ) : null}
-
-      {problem !== null && mode !== "deciding" && panel !== "force" ? (
-        <ErrorNotice>{problem.text}</ErrorNotice>
-      ) : null}
-
-      <Shortcuts
-        words={shortcuts}
-        open={panel === "help"}
-        onToggle={() => entry.setPanel(panel === "help" ? null : "help")}
-      />
-    </>
+      }
+      dossier={children(view, mode)}
+    />
   );
 }

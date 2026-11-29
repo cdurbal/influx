@@ -12,6 +12,7 @@ export const BOARD_FAMILIES = {
   primitives: "Primitives partagées",
   forms: "Formulaires, choix et dialogue",
   table: "Tableau, filtres et pied",
+  decision: "Cadre de décision",
 } as const;
 
 export type BoardFamily = keyof typeof BOARD_FAMILIES;

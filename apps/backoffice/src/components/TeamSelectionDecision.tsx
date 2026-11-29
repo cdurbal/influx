@@ -22,7 +22,7 @@ import {
   SMALL_PRIMARY_CLASSES,
   TEXTAREA_CLASSES,
 } from "./bo-classes";
-import { DecisionPanel } from "./ClaimedDecisionParts";
+import { ClaimedDecisionPanel } from "./ClaimedDecisionParts";
 import { ErrorNotice } from "./ErrorNotice";
 import type { Problem } from "./verification-decision-view";
 
@@ -68,7 +68,7 @@ export function TeamSelectionDecision({
       </h2>
       <p className={HELP_CLASSES}>{t.noProposal}</p>
       {panel === "close" ? (
-        <DecisionPanel
+        <ClaimedDecisionPanel
           id="selection-close"
           title={t.panelTitle}
           lead={t.panelLead}
@@ -134,7 +134,7 @@ export function TeamSelectionDecision({
               <ErrorNotice id={ids.noteProblem}>{noteProblem.text}</ErrorNotice>
             )}
           </div>
-        </DecisionPanel>
+        </ClaimedDecisionPanel>
       ) : (
         <button
           type="button"

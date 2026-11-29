@@ -8,16 +8,12 @@
 // the procedure, what the agent types, the decision. Three modes: it decides (the claim is the caller's),
 // it reads (a colleague holds the request: a sentence, never an error screen, and no dossier), or the
 // request is closed. It only draws: the state and the calls are `use-verification-entry.ts`, the wording
-// and the checks `verification-decision-view.ts`; the database and apps/api decide.
+// and the checks `verification-decision-view.ts`; the database and apps/api decide. RUC-05: drawn by the single
+// decision frame (C59, ui/DecisionLayout.tsx); the decision stays in the dossier until RUJ.
 import Link from "next/link";
 import type { VerificationQueueView } from "@influx/contracts/verification";
 import { messages } from "@/messages/fr";
-import {
-  CODE_TEXT_CLASSES,
-  HELP_CLASSES,
-  LEAD_CLASSES,
-  TITLE_CLASSES,
-} from "./auth-classes";
+import { CODE_TEXT_CLASSES, HELP_CLASSES, TITLE_CLASSES } from "./auth-classes";
 import {
   DD_CLASSES,
   DL_CLASSES,
@@ -35,6 +31,7 @@ import {
   StatusBanner,
 } from "./ReviewBanners";
 import { useMe } from "./Shell";
+import { DecisionLayout, DecisionPanel } from "./ui/DecisionLayout";
 import { useVerificationEntry } from "./use-verification-entry";
 import {
   BrandProcedureBlock,
@@ -200,195 +197,207 @@ export function VerificationEntryScreen({
       : null;
 
   return (
-    <>
-      {entry.chain === null ? null : (
-        <ChainBanner
-          notice={entry.chain}
-          empty={false}
-          busy={busyNow}
-          list={list}
-          onCancel={() => entry.cancelChain(view)}
-          onClose={entry.closeChain}
-        />
+    <DecisionLayout
+      chain={
+        entry.chain === null ? null : (
+          <ChainBanner
+            notice={entry.chain}
+            empty={false}
+            busy={busyNow}
+            list={list}
+            onCancel={() => entry.cancelChain(view)}
+            onClose={entry.closeChain}
+          />
+        )
+      }
+      title={titleOf(view)}
+      mark={messages.queueReview.mark}
+      markLabel={messages.queueReview.parenthesized(
+        messages.queueReview.markerLabel,
       )}
-      <h1 className={TITLE_CLASSES}>
-        {titleOf(view)}
-        <span aria-hidden="true"> {messages.queueReview.mark}</span>
-        <span className="sr-only">
-          {" "}
-          {messages.queueReview.parenthesized(messages.queueReview.markerLabel)}
-        </span>
-      </h1>
-      <p className={LEAD_CLASSES}>
-        {t.subtitle(formatDateTime(view.entry.submittedAt))}
-        {due === null ? null : (
-          <span className="tabular-nums">
-            {messages.queueReview.separator}
-            <span className={due.overdue ? "font-bold" : undefined}>
-              {due.text}
-            </span>
-            {messages.queueReview.separator}
-            {due.at}
-          </span>
-        )}
-      </p>
-      <p className={HELP_CLASSES}>{loggedLine(view, me.email)}</p>
-
-      <div className="flex flex-wrap items-center gap-3">
-        <Link href={list} className={SMALL_SECONDARY_CLASSES}>
-          {t.back}
-        </Link>
-        {mode === "deciding" ? (
-          <button
-            type="button"
-            aria-keyshortcuts="l"
-            aria-disabled={busyNow || undefined}
-            onClick={() => {
-              if (!busyNow) {
-                entry.askRelease(view);
-              }
-            }}
-            className={SMALL_SECONDARY_CLASSES}
-          >
-            {t.decision.release}
-            <span aria-hidden="true" className="ml-2">
-              {messages.queueReview.keyReleaseHint}
-            </span>
-          </button>
-        ) : null}
-        {mode === "readOnly" && isAdmin ? (
-          <button
-            type="button"
-            aria-expanded={panel === "force"}
-            onClick={() => entry.setPanel(panel === "force" ? null : "force")}
-            className={SMALL_SECONDARY_CLASSES}
-          >
-            {messages.queueReview.force.button}
-          </button>
-        ) : null}
-      </div>
-
-      {claim === null ? null : <StatusBanner banner={claim} />}
-      {overdue === null ? null : <StatusBanner banner={overdue} />}
-      {lifted === null ? null : (
-        <StatusBanner banner={{ tone: "info", lines: [lifted] }} />
-      )}
-      {expiry.kind === "soon" || expiry.kind === "expired" ? (
-        <ExpiryBanner
-          kind={expiry.kind}
-          minutes={expiry.kind === "soon" ? expiry.minutes : 0}
-          busy={busyNow}
-          onExtend={() => entry.extend(view)}
-          onResume={() => entry.resume(view)}
-        />
-      ) : null}
-      {notice === null ? null : (
-        <StatusBanner banner={{ tone: "info", lines: [notice] }} />
-      )}
-
-      {panel === "force" && mode === "readOnly" ? (
-        <ForceReleasePanel
-          reason={entry.forceReason}
-          problem={problem?.text ?? null}
-          busy={busy === "force"}
-          onReason={entry.setForceReason}
-          onConfirm={() => entry.forceRelease(view)}
-          onCancel={() => entry.setPanel(null)}
-        />
-      ) : null}
-
-      {panel === "release" && mode === "deciding" ? (
-        <VerificationReleasePanel
-          busy={busy === "release"}
-          onConfirm={() => entry.release(view)}
-          onKeep={() => entry.setPanel(null)}
-        />
-      ) : null}
-
-      {mode === "closed" ? <ClosedBlock view={view} /> : null}
-      {brand ? <BrandRequestBlock view={view} /> : <RequestBlock view={view} />}
-
-      {mode === "deciding" ? (
+      subtitle={t.subtitle(formatDateTime(view.entry.submittedAt))}
+      due={due}
+      separator={messages.queueReview.separator}
+      logged={loggedLine(view, me.email)}
+      actions={
         <>
-          {audience ? (
-            <EvidenceBlock
-              view={view}
-              pieces={evidence.pieces}
-              blocked={evidence.blocked}
-              onOpen={(evidenceId) => void evidence.open(evidenceId)}
-              onClose={evidence.close}
-            />
+          <Link href={list} className={SMALL_SECONDARY_CLASSES}>
+            {t.back}
+          </Link>
+          {mode === "deciding" ? (
+            <button
+              type="button"
+              aria-keyshortcuts="l"
+              aria-disabled={busyNow || undefined}
+              onClick={() => {
+                if (!busyNow) {
+                  entry.askRelease(view);
+                }
+              }}
+              className={SMALL_SECONDARY_CLASSES}
+            >
+              {t.decision.release}
+              <span aria-hidden="true" className="ml-2">
+                {messages.queueReview.keyReleaseHint}
+              </span>
+            </button>
           ) : null}
-          {brand ? (
+          {mode === "readOnly" && isAdmin ? (
+            <button
+              type="button"
+              aria-expanded={panel === "force"}
+              onClick={() => entry.setPanel(panel === "force" ? null : "force")}
+              className={SMALL_SECONDARY_CLASSES}
+            >
+              {messages.queueReview.force.button}
+            </button>
+          ) : null}
+        </>
+      }
+      panel={
+        <DecisionPanel
+          state={
             <>
-              <BrandProcedureBlock view={view} />
-              <BrandRecordBlock
+              {claim === null ? null : <StatusBanner banner={claim} />}
+              {overdue === null ? null : <StatusBanner banner={overdue} />}
+              {lifted === null ? null : (
+                <StatusBanner banner={{ tone: "info", lines: [lifted] }} />
+              )}
+              {expiry.kind === "soon" || expiry.kind === "expired" ? (
+                <ExpiryBanner
+                  kind={expiry.kind}
+                  minutes={expiry.kind === "soon" ? expiry.minutes : 0}
+                  busy={busyNow}
+                  onExtend={() => entry.extend(view)}
+                  onResume={() => entry.resume(view)}
+                />
+              ) : null}
+              {notice === null ? null : (
+                <StatusBanner banner={{ tone: "info", lines: [notice] }} />
+              )}
+            </>
+          }
+          exit={
+            <>
+              {panel === "force" && mode === "readOnly" ? (
+                <ForceReleasePanel
+                  reason={entry.forceReason}
+                  problem={problem?.text ?? null}
+                  busy={busy === "force"}
+                  onReason={entry.setForceReason}
+                  onConfirm={() => entry.forceRelease(view)}
+                  onCancel={() => entry.setPanel(null)}
+                />
+              ) : null}
+              {panel === "release" && mode === "deciding" ? (
+                <VerificationReleasePanel
+                  busy={busy === "release"}
+                  onConfirm={() => entry.release(view)}
+                  onKeep={() => entry.setPanel(null)}
+                />
+              ) : null}
+            </>
+          }
+          readOnly={
+            mode === "readOnly" ? (
+              <section
+                aria-labelledby="verification-readonly"
+                className={SECTION_CLASSES}
+              >
+                <h2 id="verification-readonly" className={SECTION_TITLE}>
+                  {t.sections.decision}
+                </h2>
+                <p className="text-sm text-text-primary">
+                  {t.decision.readOnly}
+                </p>
+              </section>
+            ) : null
+          }
+          problem={
+            problem !== null && mode !== "deciding" && panel !== "force" ? (
+              <ErrorNotice>{problem.text}</ErrorNotice>
+            ) : null
+          }
+          shortcuts={
+            <Shortcuts
+              open={panel === "help"}
+              onToggle={() => entry.setPanel(panel === "help" ? null : "help")}
+            />
+          }
+        />
+      }
+      dossier={
+        <>
+          {mode === "closed" ? <ClosedBlock view={view} /> : null}
+          {brand ? (
+            <BrandRequestBlock view={view} />
+          ) : (
+            <RequestBlock view={view} />
+          )}
+          {mode === "deciding" ? (
+            <>
+              {audience ? (
+                <EvidenceBlock
+                  view={view}
+                  pieces={evidence.pieces}
+                  blocked={evidence.blocked}
+                  onOpen={(evidenceId) => void evidence.open(evidenceId)}
+                  onClose={evidence.close}
+                />
+              ) : null}
+              {brand ? (
+                <>
+                  <BrandProcedureBlock view={view} />
+                  <BrandRecordBlock
+                    view={view}
+                    draft={entry.draft}
+                    proof={entry.proof}
+                    problem={panel === "force" ? null : problem}
+                    onDraft={entry.setDraft}
+                    onProof={entry.setProof}
+                  />
+                </>
+              ) : (
+                <>
+                  <ProcedureBlock view={view} />
+                  <RecordBlock
+                    view={view}
+                    draft={entry.draft}
+                    problem={panel === "force" ? null : problem}
+                    comparison={entry.comparison}
+                    busy={busyNow}
+                    comparing={busy === "compare"}
+                    onDraft={entry.setDraft}
+                    onCompare={() => entry.compare(view)}
+                  />
+                </>
+              )}
+              <VerificationDecision
                 view={view}
                 draft={entry.draft}
                 proof={entry.proof}
                 problem={panel === "force" ? null : problem}
-                onDraft={entry.setDraft}
-                onProof={entry.setProof}
-              />
-            </>
-          ) : (
-            <>
-              <ProcedureBlock view={view} />
-              <RecordBlock
-                view={view}
-                draft={entry.draft}
-                problem={panel === "force" ? null : problem}
-                comparison={entry.comparison}
                 busy={busyNow}
-                comparing={busy === "compare"}
+                busyKind={
+                  busy === "grant" || busy === "reject" || busy === "reexamine"
+                    ? busy
+                    : null
+                }
+                panel={decisionPanel}
+                onPanel={(next) => {
+                  entry.setProblem(null);
+                  entry.setPanel(next);
+                }}
                 onDraft={entry.setDraft}
-                onCompare={() => entry.compare(view)}
+                onOpenGrant={() => entry.openGrant(view)}
+                onGrant={() => entry.grant(view)}
+                onReject={() => entry.reject(view)}
+                onReexamine={() => entry.reexamine(view)}
               />
             </>
-          )}
-          <VerificationDecision
-            view={view}
-            draft={entry.draft}
-            proof={entry.proof}
-            problem={panel === "force" ? null : problem}
-            busy={busyNow}
-            busyKind={
-              busy === "grant" || busy === "reject" || busy === "reexamine"
-                ? busy
-                : null
-            }
-            panel={decisionPanel}
-            onPanel={(next) => {
-              entry.setProblem(null);
-              entry.setPanel(next);
-            }}
-            onDraft={entry.setDraft}
-            onOpenGrant={() => entry.openGrant(view)}
-            onGrant={() => entry.grant(view)}
-            onReject={() => entry.reject(view)}
-            onReexamine={() => entry.reexamine(view)}
-          />
+          ) : null}
         </>
-      ) : mode === "readOnly" ? (
-        <section
-          aria-labelledby="verification-readonly"
-          className={SECTION_CLASSES}
-        >
-          <h2 id="verification-readonly" className={SECTION_TITLE}>
-            {t.sections.decision}
-          </h2>
-          <p className="text-sm text-text-primary">{t.decision.readOnly}</p>
-        </section>
-      ) : null}
-
-      {problem !== null && mode !== "deciding" && panel !== "force" ? (
-        <ErrorNotice>{problem.text}</ErrorNotice>
-      ) : null}
-
-      <Shortcuts
-        open={panel === "help"}
-        onToggle={() => entry.setPanel(panel === "help" ? null : "help")}
-      />
-    </>
+      }
+    />
   );
 }

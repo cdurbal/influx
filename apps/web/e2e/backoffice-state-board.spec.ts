@@ -13,6 +13,7 @@ const FAMILIES: Readonly<Record<string, readonly string[]>> = {
   primitives: ["structure", "surface", "button", "badge", "notice", "list"],
   forms: ["fields", "choices", "folds", "dates", "dialogs"],
   table: ["dense-table", "filter-bar", "pager", "batch-bar"],
+  decision: ["decision-layout", "review-checks"],
 };
 
 test("RUC-T1: the backoffice state board serves its index and one page per family at 1 280 px, with its sections and their cells, no sideways overflow and no axe violation; RUC-AN2: its disclosure and its dialog move as written, at once under reduced motion", async ({

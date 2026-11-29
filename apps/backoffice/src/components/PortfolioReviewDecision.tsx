@@ -17,7 +17,7 @@ import {
   SMALL_PRIMARY_CLASSES,
   SMALL_SECONDARY_CLASSES,
 } from "./bo-classes";
-import { CommentField, DecisionPanel } from "./ClaimedDecisionParts";
+import { CommentField, ClaimedDecisionPanel } from "./ClaimedDecisionParts";
 import { ErrorNotice } from "./ErrorNotice";
 import {
   approveNotShownLine,
@@ -123,7 +123,7 @@ export function PortfolioReviewDecision({
       ) : null}
 
       {panel === "approve" ? (
-        <DecisionPanel
+        <ClaimedDecisionPanel
           id="portfolio-approve"
           title={t.approveTitle}
           lead={t.approveLead}
@@ -150,11 +150,11 @@ export function PortfolioReviewDecision({
             </p>
           )}
           <CommentField draft={draft} problem={problem} onDraft={onDraft} />
-        </DecisionPanel>
+        </ClaimedDecisionPanel>
       ) : null}
 
       {panel === "reject" ? (
-        <DecisionPanel
+        <ClaimedDecisionPanel
           id="portfolio-reject"
           title={t.rejectTitle}
           lead={t.rejectLead}
@@ -207,7 +207,7 @@ export function PortfolioReviewDecision({
             </ErrorNotice>
           )}
           <CommentField draft={draft} problem={problem} onDraft={onDraft} />
-        </DecisionPanel>
+        </ClaimedDecisionPanel>
       ) : null}
     </section>
   );

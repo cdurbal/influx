@@ -8,8 +8,8 @@
 | 01 | 01.md | commit | sonnet | high | dev-react-node | fait | 19 jumeaux : .tsx identiques, seules les classes diffèrent (G8b) ; planche BO, G-2 à G-6 ; compteur en retard rouge ; `next.config.ts` : I-4 à poser en R |
 | 02 | 02.md | commit | sonnet | high | dev-react-node | fait | 10 jumeaux ; E1, E2 ; radio : note vide masquée ; identité jamais en `<form>` ; fondateur 29-11 : « effets de 02 acceptés » (focus au champ, note sans gras) |
 | 03 | 03.md | commit | sonnet | high | dev-react-node | fait | Lien + doubles hors clavier ; 1re col. = État ; cellule : `DENSE_RAISED_CLASSES` ; M2 ; fondateur 29-11 : « effets de 03 acceptés » (2 textes, focus) |
-| 04 | 04.md | commit | sonnet | high | dev-react-node | fait | Un `<nav>` ; fil d'Ariane, `g` 1…7, liste au clic ; compteurs non servis ; CA04 (e-mail gardé) → RUD ; CA10 (`?`) et CA12 → RUJ ; 3 alias de tokens |
-| 05 | 05.md | commit | opus | high | dev-react-node | à faire | C59 cadre unique (fusion 3 cadres) + C60 ; deux issues, message avant décision ; verrou, échéance (D81), journal INCHANGÉS (I-4) |
+| 04 | 04.md | commit | sonnet | high | dev-react-node | fait | Un `<nav>` ; compteurs non servis ; CA04 → RUD ; CA10 (`?`), CA12 → RUJ ; 3 alias ; fondateur 29-11 : « effets et renvois de 04 acceptés » |
+| 05 | 05.md | commit | opus | high | dev-react-node | fait | C59 : 3 adaptateurs, colonne avant dossier, aucun lien ; décision au dossier ; crochets, journal, serveur : diff vide ; C60 sans appelant ; collant top-9 |
 | 06 | 06.md | commit | opus | high | dev-react-node | à faire | C53, C61, C62 ; barre violette 4 px, lecture journalisée UNE fois (I-4) ; BoAmount sans net ; violet hors `apps/web` interdit |
 | 07 | 07.md | commit | sonnet | high | dev-react-node | à faire | C28, C31 `identified` ; violet réservé ; aucune identité hors vue identifiée (D45, D46) ; dépend de RUB-07, RUB-09 |
 | 08 | 08.md | commit | sonnet | high | dev-react-node | à faire | C67 fenêtre trop petite ; RU-20 (page montée masquée) ; seuils en CSS ; `matchMedia` dans `small-window.ts` seul (D88) |

@@ -29,7 +29,7 @@ import {
   SMALL_PRIMARY_CLASSES,
   SMALL_SECONDARY_CLASSES,
 } from "./bo-classes";
-import { CommentField, DecisionPanel } from "./ClaimedDecisionParts";
+import { CommentField, ClaimedDecisionPanel } from "./ClaimedDecisionParts";
 import { ClaimedEntryFrame } from "./ClaimedEntryFrame";
 import {
   confirmCheck,
@@ -370,7 +370,7 @@ export function IdentifierChangeEntryScreen({ id }: { id: string }) {
                 </button>
               </div>
               {panel === "confirm" ? (
-                <DecisionPanel
+                <ClaimedDecisionPanel
                   id="identifier-confirm"
                   title={d.confirmTitle}
                   lead={d.confirmLead}
@@ -394,10 +394,10 @@ export function IdentifierChangeEntryScreen({ id }: { id: string }) {
                     problem={problem}
                     onDraft={setDraft}
                   />
-                </DecisionPanel>
+                </ClaimedDecisionPanel>
               ) : null}
               {panel === "proof" ? (
-                <DecisionPanel
+                <ClaimedDecisionPanel
                   id="identifier-proof"
                   title={d.proofTitle}
                   lead={d.proofLead}
@@ -413,7 +413,7 @@ export function IdentifierChangeEntryScreen({ id }: { id: string }) {
                     problem={problem}
                     onDraft={setDraft}
                   />
-                </DecisionPanel>
+                </ClaimedDecisionPanel>
               ) : null}
             </section>
           ) : null}

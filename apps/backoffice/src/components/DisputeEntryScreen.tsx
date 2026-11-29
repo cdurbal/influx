@@ -30,7 +30,7 @@ import {
   upholdDisputeEntry,
 } from "./backoffice-api";
 import { ClaimedEntryFrame, type ClaimedController } from "./ClaimedEntryFrame";
-import { CommentField, DecisionPanel } from "./ClaimedDecisionParts";
+import { CommentField, ClaimedDecisionPanel } from "./ClaimedDecisionParts";
 import { ErrorNotice } from "./ErrorNotice";
 import {
   ClosedDisputeBlock,
@@ -330,7 +330,7 @@ function Decision({
         </button>
       </div>
       {panel === "overturn" && target !== null ? (
-        <DecisionPanel
+        <ClaimedDecisionPanel
           id="dispute-overturn"
           title={d.overturnTitle}
           lead={overturnLead(target)}
@@ -355,10 +355,10 @@ function Decision({
               </blockquote>
             </>
           )}
-        </DecisionPanel>
+        </ClaimedDecisionPanel>
       ) : null}
       {panel === "uphold" ? (
-        <DecisionPanel
+        <ClaimedDecisionPanel
           id="dispute-uphold"
           title={d.upholdTitle}
           lead={d.lead}
@@ -377,7 +377,7 @@ function Decision({
             onOutcome={onOutcome}
             onDraft={entry.setDraft}
           />
-        </DecisionPanel>
+        </ClaimedDecisionPanel>
       ) : null}
     </section>
   );

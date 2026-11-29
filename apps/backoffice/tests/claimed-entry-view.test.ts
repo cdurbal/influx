@@ -3,6 +3,9 @@
 // without a browser. The database says who holds an entry and who may judge a contest; these only word and
 // gather: the mode, the banners, what a refused call means, the lists' filters and sorts.
 import type { RelayResult } from "@influx/web-platform/relay-client";
+import { readFileSync } from "node:fs";
+import { createElement, type ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
   claimedBanner,
@@ -21,6 +24,12 @@ import {
   sortedColumnOf,
 } from "../src/components/claimed-queue-view";
 import { QUEUE_ADDRESS } from "../src/components/queue-view-model";
+import {
+  DecisionLayout,
+  DecisionPanel,
+  type DecisionLayoutProps,
+} from "../src/components/ui/DecisionLayout";
+import { ReviewChecks } from "../src/components/ui/ReviewChecks";
 import { messages } from "../src/messages/fr";
 
 const AS_OF = "2026-11-10T10:00:00.000Z";
@@ -250,5 +259,171 @@ describe("L2F-19 queues 5 and 6 lists: filters, sorts and addresses", () => {
     expect(QUEUE_ADDRESS.identity_change_review).toBe(
       "/files/identifiants-modifies",
     );
+  });
+});
+
+// RUC-T5 (jalons/ruc/05.md; 02b C59, C60; 17b §2.5): the single decision frame and its checks, rendered without a
+// browser. The frame only draws: the claim, the deadline, the journal and the two decisions stay the screens'.
+describe("RUC-T5 the single decision frame and the checks", () => {
+  const render = (element: ReactElement) => renderToStaticMarkup(element);
+  const frame = (changes: Partial<DecisionLayoutProps> = {}) =>
+    render(
+      createElement(DecisionLayout, {
+        chain: createElement("p", null, "CHAIN"),
+        title: "Maison A",
+        mark: "▮",
+        markLabel: "(consultation enregistrée)",
+        subtitle: "Première soumission",
+        due: {
+          text: "HORS DÉLAI depuis 3 h",
+          at: "échéance le 19/09",
+          overdue: true,
+        },
+        separator: " · ",
+        logged: "Consultation enregistrée : Lou, 19/09 09 h 42.",
+        actions: createElement("a", { href: "/files" }, "BACK"),
+        panel: createElement("p", null, "COLUMN"),
+        dossier: createElement("p", null, "DOSSIER"),
+        ...changes,
+      }),
+    );
+
+  it("draws the head first: the chain, the h1 with its mark hidden and said, the late deadline by a flag and words, the logged line, the actions; then the column before the dossier and no link; and the three screens draw it", () => {
+    const html = frame();
+    const order = [
+      "CHAIN",
+      "<h1",
+      "Première soumission",
+      "Consultation enregistrée",
+      "BACK",
+      "COLUMN",
+      "DOSSIER",
+    ];
+    const positions = order.map((needle) => html.indexOf(needle));
+    expect(positions.every((position) => position >= 0)).toBe(true);
+    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+    expect(html).toContain(
+      '<span aria-hidden="true"> ▮</span><span class="sr-only"> (consultation enregistrée)</span></h1>',
+    );
+    expect(html).toMatch(
+      /class="[^"]*text-bo-sla-overdue-text[^"]*"><svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg>HORS DÉLAI depuis 3 h<\/span>/,
+    );
+    expect(html).not.toContain('href="#decision-panel"');
+    expect(html).toContain('id="decision-panel"');
+    expect(html).not.toMatch(/id="decision-panel"[^>]*tabindex/);
+    const onTime = frame({
+      due: { text: "dans 6 h", at: "échéance le 19/09", overdue: false },
+    });
+    expect(onTime).not.toContain("text-bo-sla-overdue-text");
+    expect(onTime).not.toContain("<svg");
+    expect(frame({ due: null })).not.toContain("échéance");
+    // the three frames are one: each screen hands its values to DecisionLayout and draws no head of its own
+    for (const screen of [
+      "ClaimedEntryFrame",
+      "BrandReviewEntryScreen",
+      "VerificationEntryScreen",
+    ]) {
+      const source = readFileSync(
+        new URL(`../src/components/${screen}.tsx`, import.meta.url),
+        "utf8",
+      );
+      expect(source.match(/<DecisionLayout\b/g), screen).toHaveLength(1);
+      expect(source, screen).not.toContain("LEAD_CLASSES");
+      // the early states (decided, loading, failed) keep their title; the frame draws the entry's
+      expect(source.match(/<h1\b/g), screen).toHaveLength(3);
+    }
+  });
+
+  it("gives « Aller à la décision » if and only if the column carries the issues: the link leads to the column, which takes the focus and follows the dossier", () => {
+    const html = frame({ skipLabel: "Aller à la décision" });
+    expect(html).toMatch(
+      /<a href="#decision-panel" class="[^"]*lg:hidden[^"]*">Aller à la décision<\/a>/,
+    );
+    expect(html).toMatch(/id="decision-panel"[^>]*tabindex="-1"/);
+    expect(html.indexOf("DOSSIER")).toBeLessThan(html.indexOf("COLUMN"));
+    const other = frame({
+      skipLabel: "Aller à la décision",
+      panelId: "decision-panel-b",
+    });
+    expect(other).toContain('href="#decision-panel-b"');
+    expect(other).toContain('id="decision-panel-b"');
+  });
+
+  it("keeps the parts of the column in a fixed order, draws nothing for a part not given, and always holds the shortcuts", () => {
+    const part = (name: string) => createElement("p", null, name);
+    const full = render(
+      createElement(DecisionPanel, {
+        shortcuts: part("KEYS"),
+        problem: part("PROBLEM"),
+        readOnly: part("READONLY"),
+        exit: part("EXIT"),
+        state: part("STATE"),
+      }),
+    );
+    expect(full).toBe(
+      "<p>STATE</p><p>EXIT</p><p>READONLY</p><p>PROBLEM</p><p>KEYS</p>",
+    );
+    // RUC: the issues, the reason, the comment and the recap stay in the dossier, the column holds none
+    expect(
+      render(
+        createElement(DecisionPanel, { shortcuts: part("KEYS"), state: null }),
+      ),
+    ).toBe("<p>KEYS</p>");
+    const migrated = render(
+      createElement(DecisionPanel, {
+        shortcuts: part("KEYS"),
+        confirm: part("CONFIRM"),
+        comment: part("COMMENT"),
+        reasons: part("REASONS"),
+        actions: part("ISSUES"),
+      }),
+    );
+    expect(migrated).toBe(
+      "<p>ISSUES</p><p>REASONS</p><p>COMMENT</p><p>CONFIRM</p><p>KEYS</p>",
+    );
+  });
+
+  it("writes each check as label, value and questions; a changed value carries its badge and its former value struck through after its word; without an item it draws nothing", () => {
+    const labels = {
+      changed: "Modifié",
+      before: "Avant :",
+      reasons: "Motifs possibles",
+    };
+    const html = render(
+      createElement(ReviewChecks, {
+        labels,
+        items: [
+          {
+            label: "Nom commercial",
+            value: "Maison B",
+            changed: { before: "Maison A" },
+            reasons: ["Imite-t-il une marque ?"],
+          },
+          {
+            label: "Présentation",
+            value: "Des sacs.",
+            meta: "9 caractères",
+            reasons: [],
+            near: "À rapprocher : thèmes.",
+          },
+        ],
+      }),
+    );
+    const first = html.slice(0, html.indexOf("Présentation"));
+    expect(first).toMatch(
+      /Nom commercial<\/span><span class="[^"]*">Modifié<\/span>/,
+    );
+    expect(first).toContain("Avant : <s>Maison A</s>");
+    expect(first).toContain('<ul aria-label="Motifs possibles"');
+    expect(first.indexOf("Maison B")).toBeLessThan(
+      first.indexOf("Imite-t-il une marque ?"),
+    );
+    const second = html.slice(html.indexOf("Présentation"));
+    expect(second).not.toContain("Modifié");
+    expect(second).not.toContain("<s>");
+    expect(second).not.toContain("aria-label");
+    expect(second).toContain("9 caractères");
+    expect(second).toContain("À rapprocher : thèmes.");
+    expect(render(createElement(ReviewChecks, { labels, items: [] }))).toBe("");
   });
 });

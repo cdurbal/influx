@@ -25,7 +25,7 @@ import {
   SMALL_SECONDARY_CLASSES,
   TEXTAREA_CLASSES,
 } from "./bo-classes";
-import { CommentField, DecisionPanel } from "./ClaimedDecisionParts";
+import { CommentField, ClaimedDecisionPanel } from "./ClaimedDecisionParts";
 import { reasonPreview } from "./creator-review-view";
 import { ErrorNotice } from "./ErrorNotice";
 import type { Draft, Problem } from "./verification-decision-view";
@@ -126,7 +126,7 @@ export function CreatorReviewDecision({
       ) : null}
 
       {panel === "publish" ? (
-        <DecisionPanel
+        <ClaimedDecisionPanel
           id="creator-publish"
           title={t.publishTitle}
           lead={t.publishLead}
@@ -155,11 +155,11 @@ export function CreatorReviewDecision({
             </p>
           )}
           <CommentField draft={draft} problem={problem} onDraft={onDraft} />
-        </DecisionPanel>
+        </ClaimedDecisionPanel>
       ) : null}
 
       {panel === "reject" ? (
-        <DecisionPanel
+        <ClaimedDecisionPanel
           id="creator-reject"
           title={t.rejectTitle}
           lead={t.rejectLead}
@@ -258,7 +258,7 @@ export function CreatorReviewDecision({
             </div>
           ) : null}
           <CommentField draft={draft} problem={problem} onDraft={onDraft} />
-        </DecisionPanel>
+        </ClaimedDecisionPanel>
       ) : null}
     </section>
   );

@@ -17,6 +17,7 @@ export const CATALOGUE_MODULES: readonly string[] = [
   "ChoiceGroup.tsx",
   "CounterBadge.tsx",
   "DateField.tsx",
+  "DecisionLayout.tsx",
   "DenseTable.tsx",
   "Dialog.tsx",
   "Disclosure.tsx",
@@ -34,6 +35,7 @@ export const CATALOGUE_MODULES: readonly string[] = [
   "PageHeader.tsx",
   "Pager.tsx",
   "PropertyList.tsx",
+  "ReviewChecks.tsx",
   "RoleBadge.tsx",
   "RowList.tsx",
   "Section.tsx",
@@ -43,12 +45,13 @@ export const CATALOGUE_MODULES: readonly string[] = [
   "TagPicker.tsx",
 ];
 
-/** The modules a screen imports (E1 to E4 of jalons/ruc/modele-archi.md §5). */
+/** The modules a screen imports (E1 to E5 of jalons/ruc/modele-archi.md §5). */
 const CALLED_MODULES: readonly string[] = [
   "Announcer",
   "Button",
   "ChoiceGroup",
   "DateField",
+  "DecisionLayout",
   "DenseTable",
   "Dialog",
   "Field",
@@ -67,6 +70,8 @@ export const UNCALLED_MODULES: readonly string[] = CATALOGUE_MODULES.map(
 /** The `*.board.*` files of the backoffice, and none other. */
 export const STATE_BOARD_FILES: readonly string[] = [
   "src/app/state-board/board-section.board.tsx",
+  "src/app/state-board/decision.board.tsx",
+  "src/app/state-board/decision/page.board.tsx",
   "src/app/state-board/forms.board.tsx",
   "src/app/state-board/forms/page.board.tsx",
   "src/app/state-board/layout.board.tsx",
