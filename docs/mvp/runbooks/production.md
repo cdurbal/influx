@@ -439,7 +439,8 @@ constat A5 qui enverrait des codes, pas d'inscription fictive.
    variables `R2_*` qu'**après** le retour au commit antérieur à `R2A-04` (`schema.ts` exigeant `R2_*`)
    ; après `R2C`, revenir en arrière exige le `git revert` de `R2C` et `R2B` (aucune migration SQL) ;
    Supabase Storage ne rendrait aucun objet, et le re-seed de `staging.md` §10 n'existe pas en
-   production (aucune donnée de test).
+   production (aucune donnée de test). Le revert de `R2C` **exclut `83f03407`** : le protocole S3 de
+   Supabase Storage reste coupé (`L2BS-4`).
 5. Donnée perdue ou corrompue : restauration à un instant donné (section 1 point 7 : purges à
    rejouer, chaîne à vérifier, avant remise en service). Vers un projet jetable d'abord. Pour R2
    (`R2-04`, `D57`, `23` §8.4) : aucune réplication secondaire ni versioning n'existant au MVP, les

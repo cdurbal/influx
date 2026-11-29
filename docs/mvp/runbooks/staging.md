@@ -305,7 +305,8 @@ complets, Apollo compris.
    retirer les variables `R2_*` qu'**après** le retour au commit antérieur à `R2A-04` (`schema.ts`
    exigeant `R2_*`). **Après `R2C`** (objets de Supabase Storage vidés le 2026-11-29), revenir à
    Supabase Storage exige le `git revert` de `R2C` et `R2B`, puis un re-seed des images vers Supabase
-   (`23` §8.3 ; `--reupload-images` vient de `R2B` : script à reprendre après le revert).
+   (`23` §8.3 ; `--reupload-images` vient de `R2B` : script à reprendre après le revert). Le revert de
+   `R2C` **exclut `83f03407`** : le protocole S3 de Supabase Storage reste coupé (`L2BS-4`).
 4. Noter l'heure, la version revenue (`RAILWAY_GIT_COMMIT_SHA`) et la cause dans le bilan de rodage ;
    corriger sur `main`.
 

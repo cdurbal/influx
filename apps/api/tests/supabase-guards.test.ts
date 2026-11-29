@@ -68,7 +68,7 @@ describe("J3-B: dependencies of the J3", () => {
     ]);
   });
 
-  it("rejects @supabase/storage-js in every dependency section of a manifest (R2C, D90)", () => {
+  it("R2C-T1: rejects @supabase/storage-js in every dependency section of a manifest (R2C, D90)", () => {
     for (const section of [
       "dependencies",
       "devDependencies",
@@ -84,7 +84,7 @@ describe("J3-B: dependencies of the J3", () => {
     }
   });
 
-  it("rejects a @supabase/storage-js line of the lockfile (R2C, D90)", () => {
+  it("R2C-T1: rejects a @supabase/storage-js line of the lockfile (R2C, D90)", () => {
     expect(
       forbiddenPackagesInLockfile(
         "  '@supabase/storage-js@2.117.2':\n    resolution: {}\n",
@@ -98,7 +98,7 @@ describe("J3-B: dependencies of the J3", () => {
   });
 });
 
-describe("R2C (D90): no Supabase Storage client, the re-encoder at its exact version", () => {
+describe("R2C-T1: R2C (D90): no Supabase Storage client, the re-encoder at its exact version", () => {
   it("declares no package of @supabase/* but @supabase/auth-js in apps/api", () => {
     const manifest = JSON.parse(
       readFileSync(path.join(API_ROOT, "package.json"), "utf8"),
