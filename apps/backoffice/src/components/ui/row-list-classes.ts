@@ -1,4 +1,4 @@
-// Backoffice twin of the member module (G8b, jalons/ruc/modele-archi.md §2): the title of a row is
+// Backoffice twin of the member module (G8b, archives/jalons/ruc/modele-archi.md §2): the title of a row is
 // 14 px in every variant (02a C06, "BO 14"); the heights of the variants are the catalogue's.
 // Classes of the list of rows of the connected spaces (docs/mvp/22-refonte-ux-ui/02a C06, 17 §2.4): a `ul`
 // with a hairline above and between the rows, a row of 60 px at least (44 + 16), 8 × 12 of padding, 4 × 16

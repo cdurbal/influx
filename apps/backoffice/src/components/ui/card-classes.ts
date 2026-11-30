@@ -1,4 +1,4 @@
-// Backoffice twin of the member module (G8b, jalons/ruc/modele-archi.md §2): same names, same
+// Backoffice twin of the member module (G8b, archives/jalons/ruc/modele-archi.md §2): same names, same
 // values, no figure of its own in 02a and 02b.
 // Classes of the card of the connected spaces (docs/mvp/20 §11.8): the surface of a card never
 // stands out from the page alone (1.07:1), so the hairline `border-default` always comes with it.

@@ -1,4 +1,4 @@
-// Backoffice twin of the member module (G8b, jalons/ruc/modele-archi.md §2): the target of the
+// Backoffice twin of the member module (G8b, archives/jalons/ruc/modele-archi.md §2): the target of the
 // backoffice is 24 px at least (02a §0, WCAG 2.5.8), not the 44 px of the members. A control drawn
 // smaller keeps its drawing, and a transparent `before` reaches 24 px (`spacing-5`) around it, so
 // that the ring stays on the drawn element. The zone needs a positioned element: the build writes

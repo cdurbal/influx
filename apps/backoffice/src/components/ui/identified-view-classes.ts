@@ -1,4 +1,4 @@
-// Classes of the identified view (C62; docs/mvp/22-refonte-ux-ui/02b C62; 17b §4.9, §6.2; jalons/ruc/modele-ux.md
+// Classes of the identified view (C62; docs/mvp/22-refonte-ux-ui/02b C62; 17b §4.9, §6.2; archives/jalons/ruc/modele-ux.md
 // §6): with the photo card of line 07, the only reader of the fifth hue (G-9), which is never an action, a success
 // nor an alert. `zone`: a full bar of 4 px over the whole height of the working area, 24 px before the content, and
 // no ground at all; `block`: the same bar, then the soft ground, 12 × 16 inside, a radius of 12 px on the right side

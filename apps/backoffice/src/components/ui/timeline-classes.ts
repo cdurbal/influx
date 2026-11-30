@@ -1,4 +1,4 @@
-// Classes of the timeline (C53; docs/mvp/22-refonte-ux-ui/02b C53; jalons/ruc/modele-archi.md §3): grouped by day,
+// Classes of the timeline (C53; docs/mvp/22-refonte-ux-ui/02b C53; archives/jalons/ruc/modele-archi.md §3): grouped by day,
 // each day under its overline, then one line per event, the time in a column of 7.5 rem (`--grid-bo-timeline`) and
 // the sentence beside it; the reads of the record folded under the events. The variants are the bare keys of their
 // object (TK7.2): `bo` alone in RUC, the member's `brand` (8 rem, stacked below 640 px) comes with its own token and

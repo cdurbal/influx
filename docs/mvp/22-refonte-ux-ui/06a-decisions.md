@@ -130,7 +130,7 @@ Une question à deux arbitres compte pour chacun.
 
 ## 5. Réponses écrites du jalon RUC (2026-11-28)
 
-Écrans du backoffice touchés par RUC. *A*, *B* : `jalons/ruc/modele-archi.md`, `modele-ux.md`. « Maquette » = maquette
+Écrans du backoffice touchés par RUC. *A*, *B* : `archives/jalons/ruc/modele-archi.md`, `modele-ux.md`. « Maquette » = maquette
 appliquée ; « en vigueur » = règle ou comportement actuel gardé ; « RUJ », « RUK » = contenu d'écran hors RUC, répondu
 à la tâche de spécifications du jalon, existant gardé d'ici là.
 

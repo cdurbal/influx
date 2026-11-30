@@ -1,4 +1,4 @@
-// RUC-T1 (jalons/ruc/fix-7.md; RUCT-3; 02a C01 to C16, "BO"; 17b §6.1, §6.3): the backoffice values
+// RUC-T1 (archives/jalons/ruc/fix-7.md; RUCT-3; 02a C01 to C16, "BO"; 17b §6.1, §6.3): the backoffice values
 // of the primitives. G8 and G8b hold the twin `.tsx`, the names and the keys; nothing there reads a
 // value. Each case reads a value of the workstation by its token (a `-bo-` name or the KEO scale),
 // never by a pixel, and where the backoffice has a figure of its own, holds it apart from the class

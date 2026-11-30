@@ -1,4 +1,4 @@
-// Backoffice twin of the member module (G8b, jalons/ruc/modele-archi.md §2): the widths of C27 and C28,
+// Backoffice twin of the member module (G8b, archives/jalons/ruc/modele-archi.md §2): the widths of C27 and C28,
 // the text of what a dialog holds at 14 px.
 // Classes of the dialogs (C27 Dialog, C28 FiltersDialog; docs/mvp/22-refonte-ux-ui/02a C27 and C28, R04 lines 7 and 8):
 // the native `dialog` on `surface-raised`, a hairline, the radius of the cards, `shadow-lg`, the scrim of the theme

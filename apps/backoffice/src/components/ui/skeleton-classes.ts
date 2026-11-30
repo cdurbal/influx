@@ -1,4 +1,4 @@
-// Backoffice twin of the member module (G8b, jalons/ruc/modele-archi.md §2): same names, same
+// Backoffice twin of the member module (G8b, archives/jalons/ruc/modele-archi.md §2): same names, same
 // values, no figure of its own in 02a and 02b.
 // Classes of the skeleton of the connected spaces (docs/mvp/22-refonte-ux-ui/02a C09, 04 line 32): shapes at
 // the height of what they stand for, on `skeleton-base`, radius 6 px. A sheen of `skeleton-sheen` crosses

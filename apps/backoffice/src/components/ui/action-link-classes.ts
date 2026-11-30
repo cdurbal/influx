@@ -1,4 +1,4 @@
-// Backoffice twin of the member module (G8b, jalons/ruc/modele-archi.md §2): the link of action
+// Backoffice twin of the member module (G8b, archives/jalons/ruc/modele-archi.md §2): the link of action
 // (C11) reads at the 14 px of the workstation, dense or not; `go` is the 28 px of a control of the
 // backoffice, and the touch zone is the 24 px of WCAG 2.5.8. The variants are the keys of their
 // object, not quoted strings (TK7.2).

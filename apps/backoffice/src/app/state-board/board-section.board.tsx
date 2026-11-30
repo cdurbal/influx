@@ -5,7 +5,7 @@ import { PAGE_TITLE_CLASSES } from "@/components/ui/page-header-classes";
 
 /**
  * The families of the backoffice board, one page each at `state-board/<family>`: a family is the
- * components of one line of RUC (jalons/ruc/modele-archi.md §8). French only, written here: it is a
+ * components of one line of RUC (archives/jalons/ruc/modele-archi.md §8). French only, written here: it is a
  * workshop tool, with synthetic data.
  */
 export const BOARD_FAMILIES = {

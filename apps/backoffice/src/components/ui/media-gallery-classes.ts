@@ -1,4 +1,4 @@
-// Backoffice twin of the member module (G8b, jalons/ruc/modele-archi.md §2; 22-refonte-ux-ui/02b
+// Backoffice twin of the member module (G8b, archives/jalons/ruc/modele-archi.md §2; 22-refonte-ux-ui/02b
 // C34): same names and values. A reader of `effect-photo-scrim`, the ground of the counter (G8,
 // PHOTO_EFFECT_READERS.backoffice). Plain strings where a class holds `[` (CA22).
 import { cn } from "@/components/ui/class-names";

@@ -1,4 +1,4 @@
-// Backoffice twin of the member module (G8b, jalons/ruc/modele-archi.md §2): same names, same
+// Backoffice twin of the member module (G8b, archives/jalons/ruc/modele-archi.md §2): same names, same
 // values, no figure of its own in 02a and 02b.
 // The titles of the connected spaces below the `h1` (docs/mvp/20 §11.5; D75 RK-5, RK-6): Manrope at
 // the fixed sizes of the KEO scale, never a fluid size of the vitrine. Plain strings, so that the

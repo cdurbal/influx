@@ -25,20 +25,38 @@ Base : aucun test (diff vide sur `supabase`, routes et services). Plafonds RUB t
 job ≤ 8 min) : à relever au même run que la clôture.
 
 ## Critère de fin
-- [ ] F0 répondue, mot pour mot (`run.md`) ; A, B, 00 avant tout code ; `06a`/`06b` à jour.
-- [ ] RU-39 couleur des retards tranchée par le fondateur (orange de la maquette ou rouge `17b` §6.3/D72) ;
+- [x] F0 répondue, mot pour mot (`run.md`) ; A, B, 00 avant tout code ; `06a`/`06b` à jour.
+  Preuve : note F0 ; `8a8142e6`, `fab4c1c7`, `e7d55f6c` avant `87a52036` ; `06a` §5 ; `06b` §7, complété à la clôture.
+- [x] RU-39 couleur des retards tranchée par le fondateur (orange de la maquette ou rouge `17b` §6.3/D72) ;
       la valeur retenue est celle du jeton `--color-bo-sla-overdue-text`, un seul endroit.
-- [ ] 38 jumeaux `SHARED_CATALOGUE` livrés (`delivered`) et identiques (G8) ; aucun `pending` sans report nommé.
-- [ ] C53, C57-C63, C67 livrés ; `bo-classes.ts` en jetons seuls ; `tokens-backoffice.css` : alias de `modele-archi` §7 (04, dont `--color-bo-sla-overdue-text`) et RU-20 (08).
-- [ ] Coquille : E04.1-CA01 à CA12 (T4) ; un `<nav>`, un `aria-current` ; `g 1…7` ; bande d'environnement.
-- [ ] Cadre unique de décision (C59) : deux issues, motif avant décision, ouverture journalisée ; verrou,
+  Preuve : rouge (F0 Q2, D91) ; jeton défini une fois (`tokens-backoffice.css:80`), lu par les files (`c5281668`) ;
+  `bo-ui.test.ts` (`650e37b8`). Reste reporté : le compteur lit `feedback-error-text`, de même valeur (RUCT-9).
+- [x] 38 jumeaux `SHARED_CATALOGUE` livrés (`delivered`) et identiques (G8) ; aucun `pending` sans report nommé.
+  Preuve : 38 `delivered`, aucun `pending` (`charter-data.ts`) ; dernier lot `755a123f` ; G8 et G8b (`catalogue-guards.test.ts`).
+- [x] C53, C57-C63, C67 livrés ; `bo-classes.ts` en jetons seuls ; `tokens-backoffice.css` : alias de `modele-archi` §7 (04, dont `--color-bo-sla-overdue-text`) et RU-20 (08).
+  Preuve : `18b3a910` (C58, C63), `10f82d24` (C57), `ea00f84d` (C59, C60), `97f2960e` (C53, C61, C62), `9083948c` (C67) ;
+  C53, C60, C61, C63 sans appelant (G-2) ; trois alias l. 80-82, `--query-bo-small` l. 144 ; G3 vert.
+- [x] Coquille : E04.1-CA01 à CA12 (T4) ; un `<nav>`, un `aria-current` ; `g 1…7` ; bande d'environnement.
+  Preuve : `10f82d24`, `bo-nav.test.ts`, `bo-nav-ui.test.ts`, cas e2e RUC-T4 ; un `<nav>` : TN9 corrigée (`3f20f93d`).
+  Renvois accordés (« effets et renvois de 04 acceptés », `06b` §7) : CA04 à RUD, CA10 (`?`) et CA12 à RUJ.
+- [x] Cadre unique de décision (C59) : deux issues, motif avant décision, ouverture journalisée ; verrou,
       échéance figée (D81) et journal inchangés (diff vide route/service/`audit.*`, lu à la clôture).
-- [ ] Vue identifiée (C62) : barre violette, chapeau écrit, lecture journalisée une fois ; violet nulle part ailleurs.
-- [ ] Fenêtre trop petite (C67) : aucune longueur en JavaScript, `matchMedia` dans `small-window.ts` seul ; message « poste de travail » ; RU-20 (page montée masquée).
-- [ ] axe 0 (RUC-AX) ; AN-1 à AN-4 ; aucune dépendance ajoutée ; FR seul (aucun EN ajouté, D36).
-- [ ] Planche U validée par `expert-ux` (0 bloquant) ; F1 : coquille et décision validées sur `staging`.
-- [ ] R soldée ; `pnpm check` et `pnpm test:e2e` verts en local ; CI verte ; budget e2e tenu.
-- [ ] Diff vide vérifié sur `apps/api`, `supabase`, `packages/contracts`, `packages/domain`, `apps/web/src` (hors effets A).
+  Preuve : `ea00f84d`, RUC-T5 (`claimed-entry-view.test.ts`, `backoffice-queue.spec.ts`) ; aucun commit RUC sur `apps/api` ni `supabase`.
+- [x] Vue identifiée (C62) : barre violette, chapeau écrit, lecture journalisée une fois ; violet nulle part ailleurs.
+  Preuve : `97f2960e`, `755a123f`, RUC-T6, L3G-E1, garde G-9 ; passe RUCS : D45 et D46 tenus.
+- [x] Fenêtre trop petite (C67) : aucune longueur en JavaScript, `matchMedia` dans `small-window.ts` seul ; message « poste de travail » ; RU-20 (page montée masquée).
+  Preuve : `9083948c`, `2b237277` ; G-10 (`guards.test.ts` BO) ; seul `matchMedia` : `small-window.ts:45` ; cas « TD6.2, RUC-T8 ».
+- [x] axe 0 (RUC-AX) ; AN-1 à AN-4 ; aucune dépendance ajoutée ; FR seul (aucun EN ajouté, D36).
+  Preuve : cas RUC-AX et RUC-AN2 verts (CI 46314314270, local) ; aucun commit RUC sur un `package.json` ni le lockfile
+  (`c4e47616` est de R2C) ; `fr.ts` seul fichier de messages. Restes reportés : RUCT-5 (axe C67 à 844 × 390), RUCT-10 (AN-2).
+- [x] Planche U validée par `expert-ux` (0 bloquant) ; F1 : coquille et décision validées sur `staging`.
+  Preuve : `5e3ae394` (0 bloquant ; sans navigateur) ; U-J1 à U-J6 soldés (A2, `fix-1` à `fix-4`) ; note F1 de `run.md`.
+- [x] R soldée ; `pnpm check` et `pnpm test:e2e` verts en local ; CI verte ; budget e2e tenu.
+  Preuve : `7ce6a9d5` ; `fix-5` à `fix-7` ; I-4 à ce commit ; `run.md` § Mesures de clôture. Budget **dépassé** en brut (21,4 s
+  pour 20), accordé par le fondateur le 2026-11-29 (« dépassement du budget e2e accordé », D91).
+- [x] Diff vide vérifié sur `apps/api`, `supabase`, `packages/contracts`, `packages/domain`, `apps/web/src` (hors effets A).
+  Preuve : `git log 0bd2493e..650e37b8` par chemin : `contracts`, `domain`, `packages/ui` vides ; `apps/api` et `supabase` : seuls
+  des commits R2B et R2C ; `apps/web/src` : `18b3a910` (M2, `Pager`) et `755a123f` (M1, `PhotoCard`), effets de A §5.
 
 ## Écarts, décisions ouvertes, risques
 - **EC-RUC-1** : les listes de C de `08` (RUC-01 « C10 à C13 » seul parmi les badges) ne couvrent pas

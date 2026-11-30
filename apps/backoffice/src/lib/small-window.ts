@@ -1,5 +1,5 @@
 // The one reader of the window's size in the backoffice (RU-20, D88; docs/mvp/02 §21.5 point 8; 17b §1.7;
-// jalons/ruc/modele-archi.md §6): the written exception to "no width detected in JavaScript", held by G-10
+// archives/jalons/ruc/modele-archi.md §6): the written exception to "no width detected in JavaScript", held by G-10
 // (tests/guards.test.ts). It holds no length: the query is the text of `--query-bo-small`
 // (tokens-backoffice.css), the same as the `bo-small:` variant, which does all the hiding.
 // A mounted page takes claims and journals privileged reads: it is not mounted for a window too small to

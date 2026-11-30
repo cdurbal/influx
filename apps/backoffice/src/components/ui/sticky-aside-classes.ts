@@ -1,4 +1,4 @@
-// Backoffice twin of the member module (G8b, jalons/ruc/modele-archi.md §2): same names, same
+// Backoffice twin of the member module (G8b, archives/jalons/ruc/modele-archi.md §2): same names, same
 // values, no figure of its own in 02a and 02b.
 // Classes of the sticky box and of its bar (C39; docs/mvp/22-refonte-ux-ui/02a C04 `box`, 02b C39, R04 line 33,
 // RU-05, RU-15, 20 §11.8): from 1 024 px the box stands in its column, 32 px under the top, with the one shadow a

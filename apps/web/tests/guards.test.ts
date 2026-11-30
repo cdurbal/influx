@@ -1329,7 +1329,7 @@ describe("TN9: no section-link pills, one <nav> in the member space (D74)", () =
   });
 });
 
-// G-8 (RUC-07; jalons/ruc/modele-archi.md §5 M1, §9): the identified variant of the photo card shows a real name; the
+// G-8 (RUC-07; archives/jalons/ruc/modele-archi.md §5 M1, §9): the identified variant of the photo card shows a real name; the
 // member front holds it only because the two twins are one text, and no member module draws it (D45, D46).
 describe("G-8: the identified card is drawn by no member module", () => {
   const OWNER = "src/components/member/ui/PhotoCard.tsx";

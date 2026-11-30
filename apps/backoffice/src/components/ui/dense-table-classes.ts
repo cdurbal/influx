@@ -1,5 +1,5 @@
 // Classes of the dense table of the backoffice (C58; docs/mvp/22-refonte-ux-ui/02b C58; 17b §4.1,
-// §6.1; jalons/ruc/modele-ux.md §3): rows of 36 px, a head of 30 px, cells of 4 × 12 in 14 px on one
+// §6.1; archives/jalons/ruc/modele-ux.md §3): rows of 36 px, a head of 30 px, cells of 4 × 12 in 14 px on one
 // line each, no zebra. The region scrolls in its own box, never the page; its head stays in view and
 // its first column is always pinned (it only docks when the region scrolls). The borders are
 // separate, so that those of the pinned cells travel with them. `isolate` keeps the layers of the

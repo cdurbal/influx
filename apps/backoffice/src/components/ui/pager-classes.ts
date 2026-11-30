@@ -1,4 +1,4 @@
-// Backoffice twin of the member module (G8b, jalons/ruc/modele-archi.md §2; 22-refonte-ux-ui/02a
+// Backoffice twin of the member module (G8b, archives/jalons/ruc/modele-archi.md §2; 22-refonte-ux-ui/02a
 // C32, "BO"): same names and values. The foot of a list says its total on the line of the position,
 // 4 × 16 between what it wraps, in tabular figures.
 

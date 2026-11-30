@@ -298,13 +298,13 @@ const BACKOFFICE: ReadonlyArray<readonly [string, string, string]> = [
   [THEME, "--size-bo-label-dual-control", "10rem"],
   [ROOT, "--container-bo-form", "52rem"],
   [ROOT, "--container-bo-page", "60rem"],
-  // The shell of RUC-04 (D88, D91): aliases of feedback roles (jalons/ruc/modele-archi.md §7).
+  // The shell of RUC-04 (D88, D91): aliases of feedback roles (archives/jalons/ruc/modele-archi.md §7).
   [THEME, "--color-bo-sla-overdue-text", "var(--color-feedback-error-text)"],
   [THEME, "--color-bo-env-nonprod-bg", "var(--color-feedback-warning-bg)"],
   [THEME, "--color-bo-env-nonprod-text", "var(--color-feedback-warning-text)"],
   // RU-20 of RUC-08 (D88): the text of the `bo-small` query, read by small-window.ts alone.
   [THEME, "--query-bo-small", "(width < 768px), (height < 500px)"],
-  // D92 of RUC-fix-1 (jalons/ruc/modele-defilement.md §2): derived, no new value; the zone scrolls, not the window.
+  // D92 of RUC-fix-1 (archives/jalons/ruc/modele-defilement.md §2): derived, no new value; the zone scrolls, not the window.
   [THEME, "--size-bo-zone-h", "100cqb"],
   [THEME, "--spacing-bo-panel-top", "var(--spacing-6)"],
   [

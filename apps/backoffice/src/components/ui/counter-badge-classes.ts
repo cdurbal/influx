@@ -1,4 +1,4 @@
-// Backoffice twin of the member module (G8b, jalons/ruc/modele-archi.md §2): a late counter is RED
+// Backoffice twin of the member module (G8b, archives/jalons/ruc/modele-archi.md §2): a late counter is RED
 // in the backoffice (RU-39, F0 Q2, D91; 17b §6.3), its flag and its words unchanged: the lateness is
 // never the colour alone. The text of error on `surface-raised` is a pair of DANGER_PAIRS.
 // Classes of the counter of the connected spaces (docs/mvp/22-refonte-ux-ui/02a C16, 17 §2.2): a pill of

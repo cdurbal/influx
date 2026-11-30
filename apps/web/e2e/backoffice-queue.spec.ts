@@ -1075,7 +1075,7 @@ test("RUC-T5, RUC-AX: a colleague's entry in the frame — the column says it is
   });
 });
 
-// --- RUC-fix-1 (U-J1, U-J2; D92, jalons/ruc/modele-defilement.md): the work zone scrolls, not the window -------
+// --- RUC-fix-1 (U-J1, U-J2; D92, archives/jalons/ruc/modele-defilement.md): the work zone scrolls, not the window -------
 
 /** The work zone: the presentation block around `main` (no role, no attribute), which scrolls from 1 024 px. */
 function workZone(page: Page) {

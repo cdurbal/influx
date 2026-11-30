@@ -161,7 +161,7 @@ describe("the contract of the creator blocks", () => {
   });
 });
 
-// RUC-T6 (jalons/ruc/06.md; 02b C62; 17b §4.8, §4.9; jalons/ruc/modele-ux.md §6): the identified view in its three
+// RUC-T6 (archives/jalons/ruc/06.md; 02b C62; 17b §4.8, §4.9; archives/jalons/ruc/modele-ux.md §6): the identified view in its three
 // forms, rendered without a browser, and the read it never makes.
 describe("RUC-T6 the identified view (C62)", () => {
   const source = (file: string) =>

@@ -1,4 +1,4 @@
-// Backoffice twin of the member module (G8b, jalons/ruc/modele-archi.md §2): same names, same
+// Backoffice twin of the member module (G8b, archives/jalons/ruc/modele-archi.md §2): same names, same
 // values, no figure of its own in 02a and 02b.
 // Classes of the logo plate and of the round avatar (docs/mvp/22-refonte-ux-ui/02a C33, RU-07): a square of
 // 32, 40, 48, 56, 64 or 120 px whose light plate holds a logo with 4 px around it, 12 px of radius (16 for

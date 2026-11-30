@@ -1,4 +1,4 @@
-// Backoffice twin of the member module (G8b, jalons/ruc/modele-archi.md §2): same names, same
+// Backoffice twin of the member module (G8b, archives/jalons/ruc/modele-archi.md §2): same names, same
 // values, no figure of its own in 02a and 02b.
 // Classes of the date field (C47; docs/mvp/22-refonte-ux-ui/02b C47): the control of a text field, 12 rem wide at
 // most (a date has ten characters, never the full line), the outline and the error of C18 unchanged.

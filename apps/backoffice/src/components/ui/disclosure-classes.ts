@@ -1,4 +1,4 @@
-// Backoffice twin of the member module (G8b, jalons/ruc/modele-archi.md §2; 02a C26): a summary of 28 px
+// Backoffice twin of the member module (G8b, archives/jalons/ruc/modele-archi.md §2; 02a C26): a summary of 28 px
 // in 14 px, the density of a control of the backoffice.
 // Classes of the disclosure (C26; docs/mvp/22-refonte-ux-ui/02a C26, R04 lines 19 and 20): the native `details`, its
 // summary a line of 44 px, its chevron of 20 px. The chevron turns a quarter (right to down) or a half (down to up,

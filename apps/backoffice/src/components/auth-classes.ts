@@ -3,7 +3,7 @@
 // Every value is a token of src/styles/tokens.css (CA22, G3).
 import { cn } from "./ui/class-names";
 
-// The one `cn` of the backoffice, held beside the twins (jalons/ruc/modele-archi.md §2).
+// The one `cn` of the backoffice, held beside the twins (archives/jalons/ruc/modele-archi.md §2).
 export { cn };
 
 /** A standalone screen; its ground is the header glow of F6 (RK-9), valued under KEO only. */

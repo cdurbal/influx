@@ -215,7 +215,7 @@ export const messages = {
     workstationOnly: {
       title: "Le backoffice se consulte sur un poste de travail",
       body: "Cet écran demande une fenêtre d’au moins 768 px de large et 500 px de haut. Sur téléphone, vos conversations et la file de validation seront disponibles à leur mise en service.",
-      // RU-20 (E19.1; jalons/ruc/modele-ux.md §7): what the message says of the page behind it
+      // RU-20 (E19.1; archives/jalons/ruc/modele-ux.md §7): what the message says of the page behind it
       unopened:
         "Aucune page n’est ouverte derrière ce message : rien n’est pris en charge, aucune lecture n’est enregistrée.",
       kept: "Votre page reste ouverte derrière ce message : votre saisie est conservée, ainsi que votre prise en charge éventuelle, jusqu’à son heure d’expiration. Agrandissez la fenêtre pour reprendre.",

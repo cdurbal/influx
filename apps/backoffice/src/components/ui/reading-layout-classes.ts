@@ -1,4 +1,4 @@
-// Backoffice twin of the member module (G8b, jalons/ruc/modele-archi.md §2): same names, same
+// Backoffice twin of the member module (G8b, archives/jalons/ruc/modele-archi.md §2): same names, same
 // values, no figure of its own in 02a and 02b.
 // Classes of the layout of a reading page (C40; docs/mvp/22-refonte-ux-ui/02b C40): below 1 024 px one column, the
 // box after the content; from 1 024 px the columns of `grid-reading` (7 / 4, 19 rem at least for the box), 64 px

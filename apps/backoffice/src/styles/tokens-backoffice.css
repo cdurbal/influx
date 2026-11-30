@@ -21,7 +21,7 @@
   --grid-bo-shell-rows: auto 1fr;
 
   /*
-   * The work zone from `lg` (D92, jalons/ruc/modele-defilement.md §2): it scrolls under the band, not the window.
+   * The work zone from `lg` (D92, archives/jalons/ruc/modele-defilement.md §2): it scrolls under the band, not the window.
    * Derived, no new value. Its height, read under it (a size container), like the `h-dvh` of the rail; the sticky
    * offset of the decision column (C59), the top padding of `main`; the bound of that column, the zone less twice
    * that offset (U-J2).
@@ -73,7 +73,7 @@
   --spacing-bo-identified-bar: var(--spacing-1);
 
   /*
-   * The shell (RUC-04; 17b §6.3, §6.4; jalons/ruc/modele-archi.md §7): aliases of feedback roles, no new value
+   * The shell (RUC-04; 17b §6.3, §6.4; archives/jalons/ruc/modele-archi.md §7): aliases of feedback roles, no new value
    * nor contrast pair. Lateness is red (F0 Q2, D91), never alone (a flag and words); outside production the
    * whole bar of the environment changes its ground and writes the word (16 RG118).
    */

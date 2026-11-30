@@ -1,4 +1,4 @@
-// Backoffice twin of the member module (G8b, jalons/ruc/modele-archi.md §2): the column of the
+// Backoffice twin of the member module (G8b, archives/jalons/ruc/modele-archi.md §2): the column of the
 // backoffice is `xs` (02a C07); the `compact` labels take the width of the role of that name (RU-16).
 // Classes of the list of properties of the connected spaces (docs/mvp/22-refonte-ux-ui/02a C07): a `dl` of
 // two columns, the label in `text-secondary` 600 over a width taken from the tokens of 03 §3.3, the value in

@@ -1,4 +1,4 @@
-// Classes of C67 SmallScreenGuard (22-refonte-ux-ui/02b C67; jalons/ruc/modele-ux.md §7; E19 §2): one
+// Classes of C67 SmallScreenGuard (22-refonte-ux-ui/02b C67; archives/jalons/ruc/modele-ux.md §7; E19 §2): one
 // column under a reduced band, left aligned, bounded to the measure of a text. Shown by `bo-small:`
 // (tokens-backoffice.css), like the frame is hidden by it. No animation.
 import { cn } from "@/components/ui/class-names";

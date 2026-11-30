@@ -18,7 +18,7 @@ export const FRAME_CLASSES = cn(
 );
 
 /**
- * The work zone (D92, jalons/ruc/modele-defilement.md §1): a presentation block around `main`, with no role, no
+ * The work zone (D92, archives/jalons/ruc/modele-defilement.md §1): a presentation block around `main`, with no role, no
  * attribute and no handler. From lg it fills the second row and scrolls under the band, its bar at the right
  * edge; a size container, so that `--size-bo-zone-h` reads its height; positioned, so that what is placed
  * `absolute` inside it (the `sr-only` texts) scrolls in it instead of lengthening the document, which would let

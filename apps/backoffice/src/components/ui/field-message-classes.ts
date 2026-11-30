@@ -1,4 +1,4 @@
-// Backoffice twin of the member module (G8b, jalons/ruc/modele-archi.md §2): same names, same
+// Backoffice twin of the member module (G8b, archives/jalons/ruc/modele-archi.md §2): same names, same
 // values, no figure of its own in 02a and 02b.
 // Classes of the message under a field (C19; docs/mvp/22-refonte-ux-ui/02a C19): a 16 px icon and a 14 px text,
 // 8 px apart, no box and no fill (the message of a field is a line, not a notice). An error is read in 600, a

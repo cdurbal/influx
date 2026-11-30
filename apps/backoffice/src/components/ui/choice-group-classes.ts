@@ -1,4 +1,4 @@
-// Backoffice twin of the member module (G8b, jalons/ruc/modele-archi.md §2; 02a C21, "BO"): the notes
+// Backoffice twin of the member module (G8b, archives/jalons/ruc/modele-archi.md §2; 02a C21, "BO"): the notes
 // line up with the label of a box of 18 px.
 // Classes of the group of choices (C21; docs/mvp/22-refonte-ux-ui/02a C21): the rows, the boxes and the radios are
 // those of the fields (`field-classes`); here are the help and the reason of one option, written under its label

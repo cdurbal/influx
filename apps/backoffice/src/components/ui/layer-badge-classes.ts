@@ -1,4 +1,4 @@
-// Backoffice twin of the member module (G8b, jalons/ruc/modele-archi.md §2): same names, same
+// Backoffice twin of the member module (G8b, archives/jalons/ruc/modele-archi.md §2): same names, same
 // values, no figure of its own in 02a and 02b.
 // Classes of the layer badge of a field (docs/mvp/06 RG62, RG84; 17 §4.2 "Les trois étiquettes de
 // couche"): a pill with an icon AND a text in each of the three layers, so that the green of the

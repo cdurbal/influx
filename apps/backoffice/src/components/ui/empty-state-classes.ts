@@ -1,4 +1,4 @@
-// Backoffice twin of the member module (G8b, jalons/ruc/modele-archi.md §2): the sentences of a
+// Backoffice twin of the member module (G8b, archives/jalons/ruc/modele-archi.md §2): the sentences of a
 // state read at the 14 px of the workstation.
 // Classes of the state message of the connected spaces (docs/mvp/22-refonte-ux-ui/02a C08): no frame, a
 // 24 px icon in `text-tertiary`, a title in the style of a section title, a sentence, one action at most;

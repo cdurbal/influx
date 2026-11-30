@@ -45,7 +45,7 @@ export type DecisionLayoutProps = {
   /** The blocks of the screen, in their order, with no frame. */
   dossier: ReactNode;
   /**
-   * « Aller à la décision », given if and only if the column carries the two issues (jalons/ruc/modele-ux.md
+   * « Aller à la décision », given if and only if the column carries the two issues (archives/jalons/ruc/modele-ux.md
    * §5.3): the link then exists below 1 024 px and the column follows the dossier. Without it the column
    * precedes the dossier, so that a claim held by a colleague is read first.
    */

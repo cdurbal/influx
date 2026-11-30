@@ -1,4 +1,4 @@
-// Backoffice twin of the member module (G8b, jalons/ruc/modele-archi.md §2; 02a C23, "BO"): tags of 32 px,
+// Backoffice twin of the member module (G8b, archives/jalons/ruc/modele-archi.md §2; 02a C23, "BO"): tags of 32 px,
 // the select that adds at the density of a control of the backoffice.
 // Classes of the tag picker (C23; docs/mvp/22-refonte-ux-ui/02a C23, RUB-B §3): the select that adds and the tags
 // that were chosen, a tag of 36 px in 14 px with its cross. The cross is drawn 24 px wide and reaches 44 × 44 px by

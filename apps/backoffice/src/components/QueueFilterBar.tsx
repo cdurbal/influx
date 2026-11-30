@@ -1,4 +1,4 @@
-// The filter bar of a queue (docs/mvp/15 RG33, RG121; 17b §4.2; L2C-16; jalons/ruc/modele-ux.md §1):
+// The filter bar of a queue (docs/mvp/15 RG33, RG121; 17b §4.2; L2C-16; archives/jalons/ruc/modele-ux.md §1):
 // the common filters in the order of 15 RG33 in a first bar (C30), a separator, then those of the
 // queue in a second one, the period under them (two C47), and each active filter as a removable pill,
 // with « Réinitialiser » as soon as one is active. A choice reads « Nom : valeur » in the native

@@ -349,7 +349,7 @@ describe("G3i (a), TK7.3 and TK7.5: no inscribed KEO token, no fluid size, no sm
   });
 
   // G-4 (RUC-01): the status badge exists in the backoffice (20 §11.8), its error fill confined as
-  // the members' (jalons/ruc/modele-archi.md §9).
+  // the members' (archives/jalons/ruc/modele-archi.md §9).
   it("paints badge-error-bg on the error badge alone, never a notice (TK7.5, D72)", () => {
     const badge = "src/components/ui/status-badge-classes.ts";
     expect(
@@ -364,7 +364,7 @@ describe("G3i (a), TK7.3 and TK7.5: no inscribed KEO token, no fluid size, no sm
   });
 });
 
-// G-9 (RUC-06; jalons/ruc/modele-archi.md §9; 17b §4.9, §6.2): the fifth hue of the identified view is never an
+// G-9 (RUC-06; archives/jalons/ruc/modele-archi.md §9; 17b §4.9, §6.2): the fifth hue of the identified view is never an
 // action, a success, an alert nor a screen's own colour: the classes of C62 and, since RUC-07, those of the photo
 // card (▮ after the real name of the identified card) alone read it.
 describe("G-9: the hue of the identified view in the classes of C62 and of the identified card alone", () => {
@@ -916,7 +916,7 @@ describe("TN9: no section-link pills, one <nav> in the backoffice (D74)", () => 
   });
 });
 
-// RUC-01 (D88; jalons/ruc/modele-archi.md §9, G-2 to G-6): the folder of the twins, what it may
+// RUC-01 (D88; archives/jalons/ruc/modele-archi.md §9, G-2 to G-6): the folder of the twins, what it may
 // import, the role colors and the state board. The twins themselves are held by G8 and G8b, run with
 // the members' guards (apps/web/tests/guards.test.ts).
 const BOARD_FORBIDDEN_MODULES = [

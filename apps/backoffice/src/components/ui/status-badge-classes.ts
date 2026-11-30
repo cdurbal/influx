@@ -1,4 +1,4 @@
-// Backoffice twin of the member module (G8b, jalons/ruc/modele-archi.md §2): same names, same
+// Backoffice twin of the member module (G8b, archives/jalons/ruc/modele-archi.md §2): same names, same
 // values, no figure of its own in 02a and 02b.
 // Classes of the status badge of the connected spaces (docs/mvp/20 §11.8, D75 RK-11; 22-refonte-ux-ui/02a
 // C13): a pill filled with an opaque dark ground of its own family, its state written in it, in Manrope

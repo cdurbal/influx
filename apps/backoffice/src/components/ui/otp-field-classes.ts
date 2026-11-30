@@ -1,4 +1,4 @@
-// Backoffice twin of the member module (G8b, jalons/ruc/modele-archi.md §2): same names, same
+// Backoffice twin of the member module (G8b, archives/jalons/ruc/modele-archi.md §2): same names, same
 // values, no figure of its own in 02a and 02b.
 // Classes of the code field (C49; docs/mvp/22-refonte-ux-ui/02b C49, 02c, R04 line 31, RU-08): six boxes of 5:6 in a
 // width of 22 rem, 8 px apart, on `surface-raised` (the field of KEO is `surface-page`, the code keeps the ground of the

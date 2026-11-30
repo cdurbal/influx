@@ -154,7 +154,7 @@ describe("the contract of the brand blocks", () => {
   });
 });
 
-// RUC-T6 (jalons/ruc/06.md; 02b C53, C61; 17b §3.5): the layout of a record and its history, rendered without a
+// RUC-T6 (archives/jalons/ruc/06.md; 02b C53, C61; 17b §3.5): the layout of a record and its history, rendered without a
 // browser. They draw the words the screen hands them and read nothing: the opening stays the screen's journal.
 describe("RUC-T6 the layout of a record (C61) and its history (C53)", () => {
   it("draws the head (logo, h1, facts, actions, logged line), then the content, then the named properties at 352 px from 1 280 px, never sticky", () => {

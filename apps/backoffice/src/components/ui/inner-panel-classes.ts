@@ -1,4 +1,4 @@
-// Backoffice twin of the member module (G8b, jalons/ruc/modele-archi.md §2): `form`, the panel of
+// Backoffice twin of the member module (G8b, archives/jalons/ruc/modele-archi.md §2): `form`, the panel of
 // the backoffice, stops at `container-bo-form` (02a C05: 52 rem).
 import { cn } from "@/components/ui/class-names";
 

@@ -1,4 +1,4 @@
-// The component state board of the backoffice (RUC-01, D88; docs/mvp/jalons/ruc/modele-archi.md §8,
+// The component state board of the backoffice (RUC-01, D88; docs/mvp/archives/jalons/ruc/modele-archi.md §8,
 // §10): outside the shell, no session. An index and one page per family, each line of RUC adding its
 // own. At 1 280 px only (below 768 px the backoffice is the "poste de travail" screen): the sections
 // of the family with their cells, no sideways overflow, and axe (WCAG 2.2 AA, target size included)

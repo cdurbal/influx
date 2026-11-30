@@ -262,7 +262,7 @@ describe("L2F-19 queues 5 and 6 lists: filters, sorts and addresses", () => {
   });
 });
 
-// RUC-T5 (jalons/ruc/05.md; 02b C59, C60; 17b §2.5): the single decision frame and its checks, rendered without a
+// RUC-T5 (archives/jalons/ruc/05.md; 02b C59, C60; 17b §2.5): the single decision frame and its checks, rendered without a
 // browser. The frame only draws: the claim, the deadline, the journal and the two decisions stay the screens'.
 describe("RUC-T5 the single decision frame and the checks", () => {
   const render = (element: ReactElement) => renderToStaticMarkup(element);

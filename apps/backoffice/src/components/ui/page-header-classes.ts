@@ -1,4 +1,4 @@
-// Backoffice twin of the member module (G8b, jalons/ruc/modele-archi.md §2): the lead of a page
+// Backoffice twin of the member module (G8b, archives/jalons/ruc/modele-archi.md §2): the lead of a page
 // reads at the 14 px of the workstation; the `h1` keeps its size (02a C02).
 import { cn } from "@/components/ui/class-names";
 

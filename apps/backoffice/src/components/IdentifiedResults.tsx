@@ -1,7 +1,7 @@
 "use client";
 
 // The results of the identified search (docs/mvp/10 RG71, RG76, RG77; 17b §3.3; jalons/l3g/modele.md §1, §8; L3G-12;
-// 22-refonte-ux-ui/02b C31, jalons/ruc/modele-archi.md §5 E7): the exact count, the sort, one identified card per
+// 22-refonte-ux-ui/02b C31, archives/jalons/ruc/modele-archi.md §5 E7): the exact count, the sort, one identified card per
 // creator (the real name as its one link, to the record of the account, a logged read; the alias and the agent in
 // charge; the handles as links that open outside INFLUX; the state in words, the audience, the badges, the explanation
 // and the exact values folded), the states (loading, none, refused), the pages. The facets applied and their dialog are

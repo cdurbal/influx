@@ -1,4 +1,4 @@
-// Backoffice twin of the member module (G8b, jalons/ruc/modele-archi.md §2; 02a C22, "BO"): segments of
+// Backoffice twin of the member module (G8b, archives/jalons/ruc/modele-archi.md §2; 02a C22, "BO"): segments of
 // 32 px.
 // Classes of the segmented control (C22; docs/mvp/22-refonte-ux-ui/02a C22, R04 line 6): a `surface-raised` track,
 // 4 px of padding and 4 px between the segments, segments of 36 px in 14 px 600, the active one on `surface-active` in

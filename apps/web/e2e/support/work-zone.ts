@@ -1,5 +1,5 @@
 // Whether a page of the backoffice scrolls sideways. From `lg` the work zone around `main` scrolls instead of the
-// window (D92; docs/mvp/jalons/ruc/modele-defilement.md §1): a measure of the window alone would always say no
+// window (D92; docs/mvp/archives/jalons/ruc/modele-defilement.md §1): a measure of the window alone would always say no
 // (RUCT-1). The breakpoints are read in the tokens (18 §12.5 point 5), tokens.css of packages/ui.
 import type { Page } from "@playwright/test";
 import { effectiveTokens } from "@influx/test-kit/guards";

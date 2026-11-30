@@ -1,5 +1,5 @@
 // The data of the catalogue guards of apps/backoffice/src/components/ui (RUC, D88;
-// docs/mvp/jalons/ruc/modele-archi.md §9, G-2): what the guards of tests/guards.test.ts decide nothing
+// docs/mvp/archives/jalons/ruc/modele-archi.md §9, G-2): what the guards of tests/guards.test.ts decide nothing
 // about. Each line of RUC edits it in its own commit: it adds the modules it creates and removes the
 // entry of an `uncalled` module that a screen now imports.
 
@@ -57,7 +57,7 @@ export const CATALOGUE_MODULES: readonly string[] = [
   "Timeline.tsx",
 ];
 
-/** The modules a screen imports (E1 to E7 of jalons/ruc/modele-archi.md §5). */
+/** The modules a screen imports (E1 to E7 of archives/jalons/ruc/modele-archi.md §5). */
 const CALLED_MODULES: readonly string[] = [
   "Announcer",
   "Button",

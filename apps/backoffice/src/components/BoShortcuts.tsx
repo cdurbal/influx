@@ -1,6 +1,6 @@
 "use client";
 
-// The shortcuts of the shell (docs/mvp/17b §1.7, §4.11; jalons/ruc/modele-archi.md §7): `g` then the
+// The shortcuts of the shell (docs/mvp/17b §1.7, §4.11; archives/jalons/ruc/modele-archi.md §7): `g` then the
 // number of an entry in 17b §1.2, never read from a field nor behind a dialog, and the list the
 // button of the rail's foot opens. `?` stays with the screens that have a list of their own (queues,
 // decisions); no global search yet, hence no ⌘K (17b §1.5, D74).

@@ -1,4 +1,4 @@
-// Backoffice twin of the member module (G8b, jalons/ruc/modele-archi.md §2): the page frame of the
+// Backoffice twin of the member module (G8b, archives/jalons/ruc/modele-archi.md §2): the page frame of the
 // backoffice (C01; 22-refonte-ux-ui/02a §1: 32 by 48 px, a 24 px gap, the `bo` variant). It draws no
 // header glow: the main of the shell holds it already, and a page holds one only (TK2.1).
 import { cn } from "@/components/ui/class-names";

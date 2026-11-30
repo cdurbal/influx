@@ -1,4 +1,4 @@
-// Backoffice twin of the member module (G8b, jalons/ruc/modele-archi.md §2; 22-refonte-ux-ui/02b
+// Backoffice twin of the member module (G8b, archives/jalons/ruc/modele-archi.md §2; 22-refonte-ux-ui/02b
 // C31; 13 draws the `identified` variant): same names, the cards at their measures (E13-Q11). One
 // value differs: ▮ after the real name is violet, this module being, with that of C62, the only
 // reader of the fifth hue (G-9). It is a reader of the `effect-photo-*` tokens (G8,

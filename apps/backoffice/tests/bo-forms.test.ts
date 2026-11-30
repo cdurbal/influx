@@ -1,4 +1,4 @@
-// RUC-T2 (jalons/ruc/02.md; 17b §4.3, §2.5; 02a C18 to C27, "BO"): the forms and the choices of the
+// RUC-T2 (archives/jalons/ruc/02.md; 17b §4.3, §2.5; 02a C18 to C27, "BO"): the forms and the choices of the
 // backoffice. The twins in their backoffice density, the three reason pickers on them (a closed list
 // of radios, the message under the reason picked, what the member can do next, a typed reason before
 // any refusal) and the identity outside every form (U41). Server rendering, no browser: the keyboard,

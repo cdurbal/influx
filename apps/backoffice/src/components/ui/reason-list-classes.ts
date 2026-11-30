@@ -1,4 +1,4 @@
-// Backoffice twin of the member module (G8b, jalons/ruc/modele-archi.md §2): same names, same
+// Backoffice twin of the member module (G8b, archives/jalons/ruc/modele-archi.md §2): same names, same
 // values, no figure of its own in 02a and 02b.
 // Classes of the list of reasons (C36; docs/mvp/22-refonte-ux-ui/02b C36): an icon of 24 px, a title and its
 // sentence, 16 px between the icon and the words; 24 px between two reasons, or 16 px. The gaps are the bare keys of

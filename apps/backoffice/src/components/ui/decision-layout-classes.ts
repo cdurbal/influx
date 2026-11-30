@@ -1,4 +1,4 @@
-// Classes of the single decision frame (C59; docs/mvp/22-refonte-ux-ui/02b C59; 17b §2.5; jalons/ruc/modele-ux.md
+// Classes of the single decision frame (C59; docs/mvp/22-refonte-ux-ui/02b C59; 17b §2.5; archives/jalons/ruc/modele-ux.md
 // §5): the head at full width, then the dossier with no frame and the column of 352 px, a card that stays in view
 // from 1 024 px, under the head band. Below 1 024 px one column: the column before the dossier, or after it
 // when the column carries the two issues and the link « Aller à la décision » leads to it. Tokens only.
@@ -44,7 +44,7 @@ export const DECISION_DOSSIER_CLASSES =
 /**
  * The column: a card, 24 px inside, 16 px between its parts. From `lg`, in view in the work zone, which scrolls
  * under the head band (D92): sticky at the top padding of `main`, bounded to the zone less twice that offset, and
- * scrolling on its own beyond (U-J2, jalons/ruc/modele-defilement.md §2).
+ * scrolling on its own beyond (U-J2, archives/jalons/ruc/modele-defilement.md §2).
  */
 export const DECISION_PANEL_CLASSES = cn(
   "flex min-w-0 flex-col gap-4 rounded-card p-5",

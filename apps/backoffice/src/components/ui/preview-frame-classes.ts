@@ -1,4 +1,4 @@
-// Backoffice twin of the member module (G8b, jalons/ruc/modele-archi.md §2): same names, same
+// Backoffice twin of the member module (G8b, archives/jalons/ruc/modele-archi.md §2): same names, same
 // values, no figure of its own in 02a and 02b.
 // Classes of the frame of a preview (C66; docs/mvp/22-refonte-ux-ui/02b C66, RU-09): `zone`, a hat of 12 px in
 // capitals over a filet; `strip`, a dashed band of information above what is previewed. Neither dims what it holds:

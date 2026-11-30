@@ -2104,7 +2104,7 @@ function iconAliases(file: string): Map<string, string> {
 }
 
 /**
- * G8b, what a delivered twin stands on (jalons/ruc/modele-archi.md §2): from the members' modules of
+ * G8b, what a delivered twin stands on (archives/jalons/ruc/modele-archi.md §2): from the members' modules of
  * the delivered entries, the closure of their relative imports. Each `.tsx` and each `.ts` that is
  * not a module of classes is the same text in the backoffice folder; each `-classes.ts` is there with
  * the same exported names, the same `export type` and the same keys of the objects a

@@ -1,4 +1,4 @@
-// Classes of the checks of a decision (C60; docs/mvp/22-refonte-ux-ui/02b C60; jalons/ruc/modele-ux.md §5.6): label
+// Classes of the checks of a decision (C60; docs/mvp/22-refonte-ux-ui/02b C60; archives/jalons/ruc/modele-ux.md §5.6): label
 // 9.5 rem, value, question 12 rem from 1 280 px, one column below; a changed value shows its badge and the former
 // value struck through, after its word. Tokens only.
 import { cn } from "@/components/ui/class-names";

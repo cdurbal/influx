@@ -1,4 +1,4 @@
-// Backoffice twin of the member module (G8b, jalons/ruc/modele-archi.md §2; 22-refonte-ux-ui/02a C18
+// Backoffice twin of the member module (G8b, archives/jalons/ruc/modele-archi.md §2; 22-refonte-ux-ui/02a C18
 // and C21, "BO"): a label and a text of 14 px, a control of 28 px with 0 × 8 of padding, a text area
 // of 48 px at least, a box of 18 px on a row of 28 px, whose whole label is the click zone.
 // Classes of the fields of the connected spaces (docs/mvp/20 §11.8, 22-refonte-ux-ui/02a C18): the outline

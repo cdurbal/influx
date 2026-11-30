@@ -1,4 +1,4 @@
-// Backoffice twin of the member module (G8b, jalons/ruc/modele-archi.md §2): same names, same
+// Backoffice twin of the member module (G8b, archives/jalons/ruc/modele-archi.md §2): same names, same
 // values, no figure of its own in 02a and 02b.
 // Classes of the notices of the connected spaces (docs/mvp/20 §11.8; 22-refonte-ux-ui/02a C17): success,
 // warning and information keep an opaque tinted fill (DZ-6). The error notice is ErrorNotice, the one place

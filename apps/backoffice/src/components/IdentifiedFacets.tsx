@@ -1,7 +1,7 @@
 "use client";
 
 // The facets of the identified search (docs/mvp/10 RG11, RG12, RG16, RG17; 17b §3.3; jalons/l3g/modele.md §2; L3G-12;
-// jalons/ruc/modele-ux.md §6.6, E7): a bar (C30) with the pill « Filtres », its count of the criteria applied, and one
+// archives/jalons/ruc/modele-ux.md §6.6, E7): a bar (C30) with the pill « Filtres », its count of the criteria applied, and one
 // chip per criterion that takes it away; then the dialog (C28) that keeps every facet served, in their order: the
 // facets of the brand's search, then the internal ones (G1, G2, G9, G10) inside a block of the identified view (C62),
 // one native control each. Nothing applies before « Rechercher », because every search is journaled (a facet does not

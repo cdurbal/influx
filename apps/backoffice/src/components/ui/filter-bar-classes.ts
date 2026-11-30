@@ -1,5 +1,5 @@
-// Backoffice twin of the member module (G8b, jalons/ruc/modele-archi.md §2; 22-refonte-ux-ui/02a
-// C30, "BO"; jalons/ruc/modele-ux.md §1): pills of 36 px with 0 × 12 in 14 px, the bar wrapping.
+// Backoffice twin of the member module (G8b, archives/jalons/ruc/modele-archi.md §2; 22-refonte-ux-ui/02a
+// C30, "BO"; archives/jalons/ruc/modele-ux.md §1): pills of 36 px with 0 × 12 in 14 px, the bar wrapping.
 // The `md` density keeps the measures of the members: a screen of the backoffice passes `bo`. A
 // contour of `border-default`; the active pill takes the contour of `text-primary`, the ground
 // `surface-active` and the weight 600, so the state never rests on a colour alone. The contour and

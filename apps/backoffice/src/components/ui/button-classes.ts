@@ -1,4 +1,4 @@
-// Backoffice twin of the member module (G8b, jalons/ruc/modele-archi.md §2; 22-refonte-ux-ui/02a
+// Backoffice twin of the member module (G8b, archives/jalons/ruc/modele-archi.md §2; 22-refonte-ux-ui/02a
 // C10, "BO"): 28 px, 0 × 16, 14 px, no transform, no glow (D75 RK-4, TK1.4); `sm` is 36 px; the text
 // button 28 px, 0 × 8. 28 px is above the 24 px of WCAG 2.5.8: no touch zone. `lg` and `bar` have no
 // figure of the backoffice and keep the measures of the members. The variants and the sizes are the

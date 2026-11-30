@@ -1,4 +1,4 @@
-// Backoffice twin of the member module (G8b, jalons/ruc/modele-archi.md §2): same names, same
+// Backoffice twin of the member module (G8b, archives/jalons/ruc/modele-archi.md §2): same names, same
 // values, no figure of its own in 02a and 02b.
 // Classes of the key figures (C35; docs/mvp/22-refonte-ux-ui/02b C35, X9, 20 §11.5 RU-01): `figures`, four columns
 // in a frame with filets, two below 640 px, the figure at the fixed steps of `text-key-figure`; `essentials`, two by
