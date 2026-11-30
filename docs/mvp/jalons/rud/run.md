@@ -1,8 +1,8 @@
 # Exécution du jalon RUD
 | # | Fichier | Type | Modèle | Effort | Agent | État | Note |
 |---|---|---|---|---|---|---|---|
-| F0 | F0.md | fondateur | — | — | fondateur | à faire | |
-| A | A.md | arbitrage | opus | xhigh | architecte | à faire | |
+| F0 | F0.md | fondateur | — | — | fondateur | fait | « 1 oui, 2a, 3 oui, 4 oui aux deux, 5 oui » (2026-11-30) |
+| A | A.md | arbitrage | opus | xhigh | architecte | fait | modele-archi.md : 34 questions tranchées, 6 retirées ; migrations 0335+ en ordre de commit (03 si S, 06, 07, 08) ; additif, aucun enum de composant élargi |
 | S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | à faire | |
 | M | M.md | arbitrage | opus | high | expert-matching | à faire | |
 | 00 | 00.md | commit | opus | high | expert-database | à faire | |
