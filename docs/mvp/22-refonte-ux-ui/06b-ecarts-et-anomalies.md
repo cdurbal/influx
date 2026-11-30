@@ -61,6 +61,7 @@
 | `10` RG47, RG50, RG61.1 à RG61.6 ; `11` RG15, RG27, RG33 | Carte, visuels, sélection jointe, fil | RU-34, RU-22, RU-35 |
 | `18` | Familles `E..-T..`, N1 à N3, AN-1 à AN-4 | `05` |
 | `17b` §1.7, §2.5, §3.3, §4.9, §6 ; `02a` C30, C32 ; `02b` C58, C59, C62, C67 ; `02c` ; `20` §11.8 (compteurs). **Amendés par `RUC-00`**, 2026-11-28 | Coquille, cadre de décision, vue identifiée, petite fenêtre, jetons | D91, D88, D87 |
+| `06` RG15, RG17, RG73, RG74 ; `09` RG98 ; `15` RG42, RG50 ; `02` §9.4 ; `03` §3.7, P7 ; `04` §4.3, §5.5, §11 ; D40. **Amendés par `RUD-00`**, 2026-11-30 | Lectures additives, site web interne, page de marque, sélection jointe, visuels au geste | D93, D87 |
 
 ## 5. Données affichées et non servies
 
@@ -70,51 +71,51 @@
 | E01 | Délai d'examen « 8 heures ouvrées » | non (file interne) | voir E01-Q2 |
 | E02 | « Nouveau profil » | en partie : `vigilance = recent_profile`, une seule note par carte | E02-Q6 |
 | E02 | Nombre de pages | non, jamais (RG59) | E02-Q1 |
-| E02b | Audience par réseau | non : audience du seul réseau principal | E02b-Q2 |
+| E02b | Audience par réseau | non : audience du seul réseau principal | retirée (D93) : réseau principal seul |
 | E02b | Ancienneté sur INFLUX | non | E02b-Q5 |
-| E04b | Prénom et initiale de l'agent | non : `me` = `email`, `role` (`backoffice-auth.ts:266-277`) | Q07 |
-| E04b | Noms des comptes d'une alerte AL21 | non : `accountId` seul (`backoffice-actions.ts:673`) | Q10 |
+| E04b | Prénom et initiale de l'agent | non : `me` = `email`, `role` (`backoffice-auth.ts:266-277`) | `RUD-01` : prénom ; initiale retirée (D93) |
+| E04b | Noms des comptes d'une alerte AL21 | non : `accountId` seul (`backoffice-actions.ts:673`) | `RUD-01` : `brandName` (nom commercial) |
 | E04b | Regroupement par code | non : une alerte par compte | calcul d'affichage, aucune règle métier |
-| E05 | Nom de l'entrée suivante | non : `next.entryId` seul (`:541`) | Q03 |
-| E05 | Historique complet | non : dépôt, prise actuelle, dernière levée, décision seulement | Q08 |
-| E05 | Réseaux et formats liés | non : deux listes sans lien (`lists.networks`, `lists.formats`) | Q10 |
+| E05 | Nom de l'entrée suivante | non : `next.entryId` seul (`:541`) | `RUD-03` : `label` |
+| E05 | Historique complet | non : dépôt, prise actuelle, dernière levée, décision seulement | retiré en partie (D93) : prises antérieures |
+| E05 | Réseaux et formats liés | non : deux listes sans lien (`lists.networks`, `lists.formats`) | aucune lecture (D93) : deux propriétés |
 | E05 | Libellés des codes (secteurs, thèmes, rythmes) | non : `humanCode` (`queue-review-facts.ts:60`) | Q10 |
-| E05 | Page publique, version soumise | aucune route | Q05 |
+| E05 | Page publique, version soumise | aucune route | `RUD-07` : `creatorPreview`, lecture seule |
 | E05b | Accroche | non, champ inexistant | E05b-Q4 |
 | E05b | Ancienneté | non | E05b-Q4 |
-| E05b | Campagnes ouvertes de la marque | non ; `GET /v1/open-campaigns` n'a ni filtre ni identifiant de marque | E05b-Q2 |
-| E06 | Entrées « À traiter » | Non ; seule la file des visuels accepte `account` (`creator-queues.ts:200`) | lecture nouvelle par compte |
-| E06 | Campagnes d'un compte | Non ; aucune route de liste (`campaign-record-routes.ts`) | lecture nouvelle |
-| E06 | Nom public, logo, secteur de la marque | Non (`companyName` seul, `accounts/repository.ts:225`) | à servir |
-| E06 | Auteur d'un badge | Non, `grantedAt` seul (`accountBadgeRowSchema`) | à servir |
-| E06b | Nom légal, alias, thématique, pseudos, parts d'audience du créateur | Non ; contrat explicite « No handle » | à servir |
-| E06b | État, complétude, champs modifiés, décisions du profil créateur | Non (`accountCreatorSchema`) | à servir |
-| E06b | Vignettes du portfolio | Non, comptes seuls (L2G) | décision |
-| E06b | Invitant et date d'invitation | Non, booléen `viaInvitation` | à servir |
-| E06b | Auteur d'un badge | Non, `grantedAt` seul | à servir |
-| E09 | Date de modification, « hier » | non : `createdAt` seul | E09-Q2 |
-| E09 | Vignettes de la liste | non : lire chaque liste, puis les images | E09-Q2 |
-| E09 | Sélection jointe à la demande | non : `selectionRequestBodySchema` n'a pas `shortlistId` ; `0325` et `0330` l'excluent (`0330:55`) | E09-Q1 |
-| E09 | Sélection jointe côté agent | non : `selections-equipe` ne la montre pas | E09-Q1 |
-| E13 | Visuels, titre, thématiques, pays du profil | Non (`identifiedCreatorRowSchema`) | à servir |
-| E13 | Liste des campagnes liables, avec marque | Non | lecture nouvelle |
+| E05b | Campagnes ouvertes de la marque | non ; `GET /v1/open-campaigns` n'a ni filtre ni identifiant de marque | `RUD-07` : porte `0337`, 10 au plus |
+| E06 | Entrées « À traiter » | Non ; seule la file des visuels accepte `account` (`creator-queues.ts:200`) | `RUD-02` : `accounts/:id/entries` |
+| E06 | Campagnes d'un compte | Non ; aucune route de liste (`campaign-record-routes.ts`) | `RUD-02` : `accounts/:id/campaigns/search` |
+| E06 | Nom public, logo, secteur de la marque | Non (`companyName` seul, `accounts/repository.ts:225`) | nom déjà servi ; secteur `RUD-02` ; logo `RUD-05` |
+| E06 | Auteur d'un badge | Non, `grantedAt` seul (`accountBadgeRowSchema`) | `RUD-02` : `grantedBy` |
+| E06b | Nom légal, alias, thématique, pseudos, parts d'audience du créateur | Non ; contrat explicite « No handle » | `RUD-03`, journal RG40 (F0 4-i) |
+| E06b | État, complétude, champs modifiés, décisions du profil créateur | Non (`accountCreatorSchema`) | `RUD-03` |
+| E06b | Vignettes du portfolio | Non, comptes seuls (L2G) | `RUD-03` : au geste (RU-42, S-1) |
+| E06b | Invitant et date d'invitation | Non, booléen `viaInvitation` | `RUD-03` |
+| E06b | Auteur d'un badge | Non, `grantedAt` seul | `RUD-02` |
+| E09 | Date de modification, « hier » | non : `createdAt` seul | `RUD-06` : dernier ajout, jamais « modifiée » |
+| E09 | Vignettes de la liste | non : lire chaque liste, puis les images | `RUD-06` : 3 au plus |
+| E09 | Sélection jointe à la demande | non : `selectionRequestBodySchema` n'a pas `shortlistId` ; `0325` et `0330` l'excluent (`0330:55`) | `RUD-08` (F0 2a) |
+| E09 | Sélection jointe côté agent | non : `selections-equipe` ne la montre pas | `RUD-08` : `joinedSelection` |
+| E13 | Visuels, titre, thématiques, pays du profil | Non (`identifiedCreatorRowSchema`) | `RUD-04` ; pays déjà servis |
+| E13 | Liste des campagnes liables, avec marque | Non | `RUD-04` |
 | E13 | Pays d'audience multiples | Non, F6 = un pays | décision |
 | E13 | Ville en texte libre | Non, G9 = pays et régions | décision |
 | E13 | Dernière publication | Non | retirer de l'exemple |
-| E16 | Total des inscrits, rang de page | non : `nextCursor` seul (`backoffice-accounts.ts:299-306`) | Q10 |
-| E16 | Nom ou alias, adresse masquée | non, exclus par contrat : « NO address and NO name » (`backoffice-accounts.ts:6-7, 176`) | Q06 |
-| E17 | Référence `CMP-2026-…` | Non (`campaignRecordResponseSchema`, `campaign-review.ts:422`) | décision ; `17b` la cite |
-| E17 | Langue de la campagne | Non ; langue du compte (`brand.preferredLanguage`) | décision |
-| E17 | Logo de la marque | Non | à servir |
-| E17 | Échéance, verrou de l'entrée | Non, `entries` sans SLA ni détenteur | à servir |
+| E16 | Total des inscrits, rang de page | non : `nextCursor` seul (`backoffice-accounts.ts:299-306`) | retiré (D93) : « Page n » |
+| E16 | Nom ou alias, adresse masquée | non, exclus par contrat : « NO address and NO name » (`backoffice-accounts.ts:6-7, 176`) | `RUD-01` : nom public, aucune adresse (F0 4-ii, S-2) |
+| E17 | Référence `CMP-2026-…` | Non (`campaignRecordResponseSchema`, `campaign-review.ts:422`) | retirée (D93) |
+| E17 | Langue de la campagne | Non ; langue du compte (`brand.preferredLanguage`) | retirée (D93) |
+| E17 | Logo de la marque | Non | `RUD-05` |
+| E17 | Échéance, verrou de l'entrée | Non, `entries` sans SLA ni détenteur | `RUD-05` |
 | E17 | Soumissions passées | Non affichées, `createdAt` de l'entrée présent | calculable |
-| E17 | Vue créateur de la campagne | Non au backoffice | décision |
-| E21 | Liste (compte, destination, cause) | Partiel, `POST /v1/bo/accounts/search` `syncState=failed`, une ligne par compte, sans nom (`accountRowSchema`) | nom, alias, destination : lecture dédiée |
-| E21 | Filtre par cause, plus ancien, total des cas normaux | Non | à servir ou retirer |
-| E21 | Alias « Profil 7K3MQA » dans l'objet | Non, niveau et réseau seuls (`dualControlTargetSchema`, jamais un identifiant) | décision E21-Q05 |
-| E21b | Adresse masquée | Non, adresse entière (`memberInvitationsResponseSchema`) | masquage à l'écran ou à l'API |
-| E21b | Dernière connexion d'un compte interne | Non (une session n'est lisible que de son titulaire) | à servir ou retirer |
-| E21b | Désactivation, transfert | Aucune route | hors API |
+| E17 | Vue créateur de la campagne | Non au backoffice | `RUD-07` : `creatorView` |
+| E21 | Liste (compte, destination, cause) | Partiel, `POST /v1/bo/accounts/search` `syncState=failed`, une ligne par compte, sans nom (`accountRowSchema`) | `RUD-08` : `sync-failures/search` |
+| E21 | Filtre par cause, plus ancien, total des cas normaux | Non | `RUD-08` : cas normaux à part |
+| E21 | Alias « Profil 7K3MQA » dans l'objet | Non, niveau et réseau seuls (`dualControlTargetSchema`, jamais un identifiant) | retiré (D93) |
+| E21b | Adresse masquée | Non, adresse entière (`memberInvitationsResponseSchema`) | aucune lecture (D93) ; RU-30 |
+| E21b | Dernière connexion d'un compte interne | Non (une session n'est lisible que de son titulaire) | retirée (D93, EC-RUD-A-2) |
+| E21b | Désactivation, transfert | Aucune route | Lot 5 (F0 3, D93) |
 
 Détail et autres écarts (compteurs par file, manques d'une campagne, constaté face au déclaré, audience par
 réseau) : §8 de chaque fiche. Écritures ou migrations : sélection jointe et désactivation (RU-22). Retrait de
@@ -195,3 +196,17 @@ Un écart à une maquette n'existe qu'inscrit ici, avec l'accord du fondateur.
 | 2026-11-29 | BO dès 1 024 px : défilement (D92, E-a, E-b) | La molette sur le rail ou la bande ne fait plus défiler la page ; à l'arrivée sans focus, les touches de défilement n'agissent qu'après un clic ou un Tab dans la zone | La zone de travail défile sous la bande, pas la fenêtre | Fondateur, 2026-11-29, « /jalon-run ruc A2 oui, E-a et E-b acceptés » |
 | 2026-11-29 | E13 : pied des résultats identifiés (`fix-6`) | C32 : position au centre, boutons aux bords ; aucun pied sans page voisine | Un seul `<nav>` | Fondateur, 2026-11-29, « pagination P », puis « effets de fix-6 acceptés » |
 | 2026-11-29 | RUC, validation F1 sur `staging` | Coquille, cadre de décision, fenêtre trop petite : écarts de ce journal accordés, effets sur les écrans non migrés acceptés | `05` §8 | Fondateur, 2026-11-29, « /jalon-run ruc F1 oui, écarts accordés, effets acceptés » |
+| 2026-11-30 | 4, 16 : identité de l'agent, responsable | « Prénom · rôle », sans initiale du nom (EC-RUD-1) | Aucune colonne de nom (E04-Q07) | `architecte`, RUD-A (fiche RUD : donnée refusée retirée de l'écran, D93) |
+| 2026-11-30 | 16 : pied de la liste des inscrits | « Page n », sans total ni « 1 sur n » (EC-RUD-2) | RG34, `03` C(17) (E16-Q10) | `architecte`, RUD-A (fiche RUD : donnée refusée retirée de l'écran, D93) |
+| 2026-11-30 | 16 : nom ou alias des inscrits | Nom public seul, aucune adresse ; nul sur une recherche par adresse ou fragment (EC-RUD-3) | A10, `15` RG50 (E16-Q06) | Fondateur, F0 4-ii (D93) ; `expert-cybersecurite`, S-2 |
+| 2026-11-30 | 5 : historique de l'entrée | Dépôt, prise vivante, dernière levée, décision ; prises antérieures retirées (EC-RUD-4) | `read_subject_history` refuse `queue_entry` (E05-Q08) | `architecte`, RUD-A (fiche RUD : donnée refusée retirée de l'écran, D93) |
+| 2026-11-30 | 5 : réseaux et formats | Deux propriétés, « Instagram : publication » retiré (EC-RUD-5) | Deux listes sans lien (E05-Q10) | `architecte`, RUD-A (fiche RUD : donnée refusée retirée de l'écran, D93) |
+| 2026-11-30 | 6, 17 : langue de campagne | Retirée ; la fiche porte la langue du compte (EC-RUD-6) | Aucune colonne (E06-Q02, E17-Q02) | `architecte`, RUD-A (fiche RUD : donnée refusée retirée de l'écran, D93) |
+| 2026-11-30 | 6 : consultations | Regroupées par jour sur la page servie, sans total (EC-RUD-7) | Registre lu par page, `audit_events` à l'admin (E06-Q03) | `architecte`, RUD-A (fiche RUD : donnée refusée retirée de l'écran, D93) |
+| 2026-11-30 | 17, 18 : référence `CMP-…` | Retirée ; date de création et référence interne restent (EC-RUD-8) | Ni colonne ni règle (E17-Q02, E18-Q1) | `architecte`, RUD-A (fiche RUD : donnée refusée retirée de l'écran, D93) |
+| 2026-11-30 | 2b : audience par réseau (S26) | Audience du réseau principal seule, réseau nommé (EC-RUD-9) | Couche A, P5 (E02b-Q2) | `architecte`, RUD-A (fiche RUD : donnée refusée retirée de l'écran, D93) |
+| 2026-11-30 | 14, 15 : « Déclaré par vous » | Aucune valeur constatée côté créateur ; chiffres de la ligne et leur source (EC-RUD-10) | Droits `0221`, P5 (E14-Q4, E15-Q3) | `architecte`, RUD-A (fiche RUD : donnée refusée retirée de l'écran, D93) |
+| 2026-11-30 | 9 : date d'une sélection | « Dernier ajout », jamais « modifiée » ; vignettes des seuls créateurs visibles (EC-RUD-11) | Aucune date de modification ; S-5 (E09-Q2) | `architecte`, RUD-A (fiche RUD : donnée refusée retirée de l'écran, D93) |
+| 2026-11-30 | 21 : objet d'une action à valider | Sans alias : action, badge, réseau, rôle, pays (EC-RUD-12) | PD1, J8S-2 (E21-Q05) | `architecte`, RUD-A (fiche RUD : donnée refusée retirée de l'écran, D93) |
+| 2026-11-30 | 21b : dernière connexion d'un interne | Retirée (EC-RUD-13) | `last_seen_at` jamais écrite (EC-RUD-A-2) | `architecte`, RUD-A (fiche RUD : donnée refusée retirée de l'écran, D93) |
+| 2026-11-30 | 21.5 : désactivation, transfert d'un compte interne | Geste absent jusqu'au Lot 5 (EC-RUD-14) | Aucune route (E21-Q17, RU-22) | Fondateur, F0 3 (D93) |

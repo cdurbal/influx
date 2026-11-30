@@ -1074,6 +1074,43 @@ est **positive**, de sorte qu'un réglage absent refuse l'accès au lieu de l'ou
 politique ne contient de négation sur un réglage de session**. Toute fonction appelée dans une
 politique est `STABLE` et porte `SET search_path = ''`.
 
+### 9.4 Contrats ajoutés par le jalon RUD (Lot 3bis, D87, D93)
+
+*Ajouté par RUD-00 (`jalons/rud/modele-archi.md`, `modele-secu.md`, `modele-matching.md`).* Lectures
+**additives** seulement : une route neuve porte son schéma de réponse dans `packages/contracts` et son
+modèle dans `API_ROUTE_MODELS` ; un champ ajouté est une clé nouvelle d'un `strictObject`, `nullable()`
+si la donnée peut manquer ; aucun champ retiré ni renommé, sauf `website` de la vue créateur (07a,
+RU-23). Droits et journal : `03` §3.7. `C/` = `packages/contracts/src/`.
+
+| Commit | Contrat (fichier) | Objet |
+|---|---|---|
+| 01 | `GET /v1/bo/queues/overview` → `queueOverviewResponseSchema`, `overviewQueueCodeSchema` (`C/backoffice-queues.ts`) | Compteurs des neuf files, échecs de synchronisation, double validation (nulle pour l'agent), totaux du rôle |
+| 01 | `GET /v1/bo/queues/attention` (`C/backoffice-queues.ts`) | Entrées échues et verrous de l'appelant, 20 par bloc, `more` |
+| 01 | `backofficeMeResponseSchema.displayName` (`C/backoffice-auth.ts`) | Prénom de la session interne |
+| 01 | `alertSchema.brandName` (`C/backoffice-actions.ts`) | Nom commercial avec AL21 |
+| 01 | `accountRowSchema.publicName` (`C/backoffice-accounts.ts`) | Nom commercial ou alias, nul sur une recherche par adresse (S-2) |
+| 02 | `GET /v1/bo/accounts/:id/entries` (`C/backoffice-accounts.ts`) | Entrées ouvertes d'un compte, 20 au plus |
+| 02 | `POST /v1/bo/accounts/:id/campaigns/search` (`C/backoffice-accounts.ts`) | Campagnes d'une marque, curseur, 50 au plus |
+| 02 | `historyEventSchema.actorDisplayName` ; `accountBrandSchema.profile.primarySector` ; `accountBadgeRowSchema.grantedBy` | Prénom de l'acteur interne, secteur, auteur du badge |
+| 03 | `nextEntrySchema.label`, `nextVerificationEntrySchema.label` | Libellé de l'entrée suivante |
+| 03 | `accountCreatorSchema` : `identity`, `topics`, `profile`, lignes de réseau (`handle`, `pseudonym`, `audienceShares`), `portfolio.visuals` | Fiche créateur, journalisée (E06-Q04) |
+| 03 | `accountDetailResponseSchema.invitation` | Invitant et date d'invitation |
+| 03 | `GET /v1/bo/creators/:id/visuals/:visualId?context=` → `portfolioImageResponseSchema` | Octets d'un visuel au geste, journalisés (RU-42) |
+| 04 | `identifiedCreatorRowSchema` : `headline`, `topics`, `coverVisual` | Vue identifiée |
+| 04 | `POST /v1/bo/campaigns/linkable/search` | Campagnes admises avec leur marque, filtre par nom commercial |
+| 04 | `GET /v1/bo/agents` | Prénoms des internes actifs, 200 au plus |
+| 05 | `campaignSummarySchema.missingCount` ; `campaignResponseSchema` : `pausedAt`, `pauseOrigin`, `closedAt`, `reviews` | Campagnes propres de la marque |
+| 05 | `campaignEntryHistorySchema` : `slaDueAt`, `overdue`, `claim` | Échéance et verrou d'une entrée de file 7 |
+| 05 | `GET /v1/bo/accounts/:id/brand-logo` → `{ logo: brandLogoSchema.nullable() }` | Logo actif d'une marque |
+| 06 | `shortlistSummarySchema` : `lastAddedAt`, `visuals` | Dernier ajout et vignettes d'une sélection |
+| 07a | `campaignBrandViewSchema` sans `website` (`C/campaign-creator-view.ts`) | Seul retrait de contrat (RU-23) |
+| 07 | `GET /v1/open-campaigns/:id/brand-campaigns` | Page de marque : campagnes visibles et ouvertes de la même marque, 10 au plus |
+| 07 | `openCampaignRecordResponseSchema.comparedFacts` → `comparedFactsSchema` (`C/open-campaigns.ts`) | Faits comparés, deux au plus par sujet (RU-25) |
+| 07 | `openEntryResponseSchema.creatorPreview` ; `accountBrandSchema.publicView` ; `accountCreatorSchema.anonymousView` ; `campaignRecordResponseSchema.creatorView` | Aperçus internes en lecture seule (RU-24) |
+| 07 | `GET /v1/me/brand-profile/creator-view` → `{ brand: campaignBrandViewSchema.nullable() }` | Aperçu de la marque par elle-même |
+| 08 | `POST /v1/bo/sync-failures/search` | Échecs par paire (compte, destination), résumé, cas normaux à part |
+| 08 | `selectionRequestBodySchema.shortlistId` ; `teamSelectionRequestSchema.joinedSelection` | Sélection jointe (RU-22) |
+
 ---
 
 ## 10. Où s'applique la RLS, et où elle ne suffit pas

@@ -46,7 +46,7 @@
 | 552 | 14 | 12. Décisions ouvertes |  |
 | 566 | 20 | 13. Ce qui change en V2 |  |
 
-## 02-architecture-3-espaces.md (~67k tokens)
+## 02-architecture-3-espaces.md (~69k tokens)
 
 | Ligne | Lignes | Section | RG citées |
 |---|---|---|---|
@@ -59,102 +59,103 @@
 | 628 | 96 | 6. D18 — File de synchronisation des leads |  |
 | 724 | 107 | 7. D37 — Méthode d'authentification *(décision nouvelle)* |  |
 | 831 | 124 | 8. Structure du dépôt cible |  |
-| 955 | 124 | 9. Le contrat entre l'API et les fronts |  |
-| 1079 | 60 | 10. Où s'applique la RLS, et où elle ne suffit pas |  |
-| 1139 | 51 | 11. Le worker |  |
-| 1190 | 216 | 12. Conséquences sur Railway et Supabase | RG9–RG165 |
-| 1406 | 58 | 13. Sortie du mode maquette de `apps/web` |  |
-| 1464 | 60 | 14. Ce qui reste ouvert |  |
-| 1524 | 47 | 15. Conventions pour `dev-react-node` |  |
-| 1571 | 14 | 16. Points à faire valider par le fondateur |  |
-| 1585 | 12 | 17. Mises à jour des autres documents |  |
-| 1597 | 15 | Sources (vérifiées le 2026-09-18) |  |
-| 1612 | 370 | 18. Addendum du 2026-09-19 — D43 : chemin d'envoi des e-mails transactionnels critiques (code de connexion) | RG39–RG122 |
-| 1633 | 17 | ↳ 18.1 Contexte | RG59–RG86 |
-| 1650 | 7 | ↳ 18.2 Les deux questions posées |  |
-| 1657 | 21 | ↳ 18.3 Question (a) — options | RG41–RG87 |
-| 1678 | 24 | ↳ 18.4 Décision (a) : **(i) — appel synchrone dans la requête, avec cinq garde-fous** | RG46–RG64 |
-| 1702 | 61 | ↳ 18.5 L'énumération de comptes — le point que l'envoi synchrone oblige à trancher | RG44–RG60 |
-| 1763 | 11 | ↳ 18.6 Panne du fournisseur : ce qui se passe, et ce que personne ne doit croire | RG64–RG122 |
-| 1774 | 43 | ↳ 18.7 Conséquence non évidente : **c'est `apps/api` qui envoie l'e-mail, pas Supabase Auth** | RG40–RG100 |
-| 1817 | 32 | ↳ 18.8 Décision (b) : `leads.transactional_sends` est **un journal, et rien d'autre** | RG60 |
-| 1849 | 27 | ↳ 18.9 La famine, et pourquoi elle est écartée par construction |  |
-| 1876 | 34 | ↳ 18.10 Contrat d'implémentation — `POST /v1/auth/request-code` | RG44–RG91 |
-| 1910 | 16 | ↳ 18.11 Conséquences | RG122 |
-| 1926 | 9 | ↳ 18.12 Si l'on se trompe | RG46–RG98 |
-| 1935 | 7 | ↳ 18.13 Réversibilité |  |
-| 1942 | 30 | ↳ 18.14 Ce que cet addendum demande aux autres agents | RG60 |
-| 1972 | 10 | ↳ Sources (vérifiées le 2026-09-19) |  |
-| 1982 | 24 | 19. Addendum du 2026-09-24 — D57 : sauvegarde et restauration |  |
-| 2006 | 328 | 20. Addendum du 2026-09-24 — D60 : surveillance de production, entièrement interne | RG98–RG160 |
-| 2023 | 11 | ↳ 20.1 Le besoin, en deux questions |  |
-| 2034 | 19 | ↳ 20.2 Ce qui existe déjà, et ce qui manque | RG98–RG126 |
-| 2053 | 17 | ↳ 20.3 Options |  |
-| 2070 | 14 | ↳ 20.4 Décision : six pièces, toutes internes |  |
-| 2084 | 95 | ↳ 20.5 Comment chaque pièce fonctionne |  |
-| 2179 | 35 | ↳ 20.6 Signaux et seuils d'alerte | RG160 |
-| 2214 | 22 | ↳ 20.7 La période de rodage — « surtout au début » |  |
-| 2236 | 26 | ↳ 20.8 Ce qui n'entre jamais dans un journal ni dans le schéma `ops` |  |
-| 2262 | 12 | ↳ 20.9 Ce que la décision ne couvre pas — risque accepté par le fondateur |  |
-| 2274 | 31 | ↳ 20.10 Conséquences |  |
-| 2305 | 9 | ↳ 20.11 Points à faire valider par le fondateur |  |
-| 2314 | 13 | ↳ 20.12 Ce que cet addendum demande aux autres agents |  |
-| 2327 | 7 | ↳ Sources (vérifiées le 2026-09-24) |  |
-| 2334 | 398 | 21. Addendum du 2026-10-28 — D73 : charte KEO, mécanique technique (tokens, polices, gabarits) | RG7–RG107 |
-| 2347 | 7 | ↳ 21.1 Vocabulaire |  |
-| 2354 | 33 | ↳ 21.2 Frontière |  |
-| 2387 | 125 | ↳ 21.3 Tokens : un fichier, deux chartes, un attribut |  |
-| 2512 | 44 | ↳ 21.4 Polices |  |
-| 2556 | 109 | ↳ 21.5 Gabarits de page | RG28–RG107 |
-| 2665 | 23 | ↳ 21.6 Gardes et tests |  |
-| 2688 | 7 | ↳ 21.7 Découpage |  |
-| 2695 | 20 | ↳ 21.8 Risques et réversibilité | RG7 |
-| 2715 | 11 | ↳ 21.9 Ce que cet addendum demande aux autres agents |  |
-| 2726 | 6 | ↳ Sources (vérifiées le 2026-10-28) |  |
+| 955 | 161 | 9. Le contrat entre l'API et les fronts |  |
+| 1116 | 60 | 10. Où s'applique la RLS, et où elle ne suffit pas |  |
+| 1176 | 51 | 11. Le worker |  |
+| 1227 | 216 | 12. Conséquences sur Railway et Supabase | RG9–RG165 |
+| 1443 | 58 | 13. Sortie du mode maquette de `apps/web` |  |
+| 1501 | 60 | 14. Ce qui reste ouvert |  |
+| 1561 | 47 | 15. Conventions pour `dev-react-node` |  |
+| 1608 | 14 | 16. Points à faire valider par le fondateur |  |
+| 1622 | 12 | 17. Mises à jour des autres documents |  |
+| 1634 | 15 | Sources (vérifiées le 2026-09-18) |  |
+| 1649 | 370 | 18. Addendum du 2026-09-19 — D43 : chemin d'envoi des e-mails transactionnels critiques (code de connexion) | RG39–RG122 |
+| 1670 | 17 | ↳ 18.1 Contexte | RG59–RG86 |
+| 1687 | 7 | ↳ 18.2 Les deux questions posées |  |
+| 1694 | 21 | ↳ 18.3 Question (a) — options | RG41–RG87 |
+| 1715 | 24 | ↳ 18.4 Décision (a) : **(i) — appel synchrone dans la requête, avec cinq garde-fous** | RG46–RG64 |
+| 1739 | 61 | ↳ 18.5 L'énumération de comptes — le point que l'envoi synchrone oblige à trancher | RG44–RG60 |
+| 1800 | 11 | ↳ 18.6 Panne du fournisseur : ce qui se passe, et ce que personne ne doit croire | RG64–RG122 |
+| 1811 | 43 | ↳ 18.7 Conséquence non évidente : **c'est `apps/api` qui envoie l'e-mail, pas Supabase Auth** | RG40–RG100 |
+| 1854 | 32 | ↳ 18.8 Décision (b) : `leads.transactional_sends` est **un journal, et rien d'autre** | RG60 |
+| 1886 | 27 | ↳ 18.9 La famine, et pourquoi elle est écartée par construction |  |
+| 1913 | 34 | ↳ 18.10 Contrat d'implémentation — `POST /v1/auth/request-code` | RG44–RG91 |
+| 1947 | 16 | ↳ 18.11 Conséquences | RG122 |
+| 1963 | 9 | ↳ 18.12 Si l'on se trompe | RG46–RG98 |
+| 1972 | 7 | ↳ 18.13 Réversibilité |  |
+| 1979 | 30 | ↳ 18.14 Ce que cet addendum demande aux autres agents | RG60 |
+| 2009 | 10 | ↳ Sources (vérifiées le 2026-09-19) |  |
+| 2019 | 24 | 19. Addendum du 2026-09-24 — D57 : sauvegarde et restauration |  |
+| 2043 | 328 | 20. Addendum du 2026-09-24 — D60 : surveillance de production, entièrement interne | RG98–RG160 |
+| 2060 | 11 | ↳ 20.1 Le besoin, en deux questions |  |
+| 2071 | 19 | ↳ 20.2 Ce qui existe déjà, et ce qui manque | RG98–RG126 |
+| 2090 | 17 | ↳ 20.3 Options |  |
+| 2107 | 14 | ↳ 20.4 Décision : six pièces, toutes internes |  |
+| 2121 | 95 | ↳ 20.5 Comment chaque pièce fonctionne |  |
+| 2216 | 35 | ↳ 20.6 Signaux et seuils d'alerte | RG160 |
+| 2251 | 22 | ↳ 20.7 La période de rodage — « surtout au début » |  |
+| 2273 | 26 | ↳ 20.8 Ce qui n'entre jamais dans un journal ni dans le schéma `ops` |  |
+| 2299 | 12 | ↳ 20.9 Ce que la décision ne couvre pas — risque accepté par le fondateur |  |
+| 2311 | 31 | ↳ 20.10 Conséquences |  |
+| 2342 | 9 | ↳ 20.11 Points à faire valider par le fondateur |  |
+| 2351 | 13 | ↳ 20.12 Ce que cet addendum demande aux autres agents |  |
+| 2364 | 7 | ↳ Sources (vérifiées le 2026-09-24) |  |
+| 2371 | 398 | 21. Addendum du 2026-10-28 — D73 : charte KEO, mécanique technique (tokens, polices, gabarits) | RG7–RG107 |
+| 2384 | 7 | ↳ 21.1 Vocabulaire |  |
+| 2391 | 33 | ↳ 21.2 Frontière |  |
+| 2424 | 125 | ↳ 21.3 Tokens : un fichier, deux chartes, un attribut |  |
+| 2549 | 44 | ↳ 21.4 Polices |  |
+| 2593 | 109 | ↳ 21.5 Gabarits de page | RG28–RG107 |
+| 2702 | 23 | ↳ 21.6 Gardes et tests |  |
+| 2725 | 7 | ↳ 21.7 Découpage |  |
+| 2732 | 20 | ↳ 21.8 Risques et réversibilité | RG7 |
+| 2752 | 11 | ↳ 21.9 Ce que cet addendum demande aux autres agents |  |
+| 2763 | 6 | ↳ Sources (vérifiées le 2026-10-28) |  |
 
-## 03-matrice-des-droits-et-rls.md (~67k tokens)
+## 03-matrice-des-droits-et-rls.md (~70k tokens)
 
 | Ligne | Lignes | Section | RG citées |
 |---|---|---|---|
 | 51 | 27 | 0. Ce qu'il faut retenir si l'on ne lit qu'une page |  |
 | 78 | 74 | 1. Les cinq rôles |  |
 | 152 | 24 | 2. Conventions de lecture de la matrice |  |
-| 176 | 603 | 3. La matrice des droits | RG1–RG146 |
+| 176 | 677 | 3. La matrice des droits | RG1–RG146 |
 | 178 | 55 | ↳ 3.1 Domaine `identity` — comptes, rôles, CGU, sessions | RG5 |
 | 233 | 85 | ↳ 3.2 Domaine `profiles` — profils marque, profils créateur, pièces de vérification, badge | RG77–RG78 |
 | 318 | 140 | ↳ 3.3 Domaine `campaigns` et `search` | RG1–RG101 |
 | 458 | 215 | ↳ 3.4 Domaine `matching` et `messaging` | RG5–RG146 |
 | 673 | 76 | ↳ 3.5 Domaines `billing` (pipeline commercial), `leads` et `backoffice` | RG1–RG39 |
-| 749 | 30 | ↳ 3.6 Domaine `audit` — le registre |  |
-| 779 | 476 | 4. Les principes de Row Level Security | RG4–RG165 |
-| 784 | 15 | ↳ P1 — Refus par défaut, sur toutes les tables, sans exception |  |
-| 799 | 53 | ↳ P2 — L'API se connecte avec le rôle de l'utilisateur, jamais avec un rôle qui contourne la RLS |  |
-| 852 | 22 | ↳ P3 — Le rôle métier est lu en base, jamais dans le jeton |  |
-| 874 | 16 | ↳ P4 — Toute condition d'accès est **positive** et échoue en refus |  |
-| 890 | 34 | ↳ P5 — L'anonymisation est une séparation d'objets, doublée d'une absence de droit |  |
-| 924 | 22 | ↳ P6 — Aucune table métier dans le schéma `public` |  |
-| 946 | 199 | ↳ P7 — La liste **nommée et fermée** des opérations autorisées à s'élever | RG4–RG165 |
-| 1145 | 52 | ↳ P8 — L'append-only est réel, pas conventionnel |  |
-| 1197 | 11 | ↳ P9 — Ce que la RLS ne sait pas faire, et qui le fait à sa place |  |
-| 1208 | 47 | ↳ P10 — Les politiques du Storage |  |
-| 1255 | 140 | 5. La lecture d'une conversation par un agent non participant | RG132–RG134 |
-| 1395 | 426 | 6. Réponse aux neuf points du §14.1 de `02-architecture-3-espaces.md` | RG57 |
-| 1397 | 83 | ↳ 6.1 — Point 1 : D37 dans son ensemble | RG57 |
-| 1480 | 35 | ↳ 6.2 — Point 2 : `aal2` vérifié dans les politiques RLS |  |
-| 1515 | 20 | ↳ 6.3 — Point 3 : le rôle métier lu en base plutôt que dans le jeton |  |
-| 1535 | 76 | ↳ 6.4 — Point 4 : le passe-plat |  |
-| 1611 | 74 | ↳ 6.5 — Point 5 : les trois CSP et les en-têtes de sécurité |  |
-| 1685 | 25 | ↳ 6.6 — Point 6 : l'exception E1, téléversement direct vers le Storage |  |
-| 1710 | 31 | ↳ 6.7 — Point 7 : la liste des opérations autorisées à utiliser `service_role` |  |
-| 1741 | 37 | ↳ 6.8 — Point 8 : les trois verrous du garde-fou `staging` |  |
-| 1778 | 43 | ↳ 6.9 — Point 9 : inscription et récupération du second facteur du backoffice |  |
-| 1821 | 32 | 7. L'isolement du backoffice |  |
-| 1853 | 39 | 8. Les tests de sécurité exigés |  |
-| 1892 | 62 | 9. Verdict d'étape | RG49–RG55 |
-| 1954 | 41 | 10. Ce qui sort de mon périmètre |  |
-| 1995 | 17 | 11. Mises à jour attendues dans les autres documents |  |
+| 749 | 28 | ↳ 3.6 Domaine `audit` — le registre |  |
+| 777 | 76 | ↳ 3.7 Lectures additives du jalon RUD (Lot 3bis, D87, D93) | RG36–RG73 |
+| 853 | 476 | 4. Les principes de Row Level Security | RG4–RG165 |
+| 858 | 15 | ↳ P1 — Refus par défaut, sur toutes les tables, sans exception |  |
+| 873 | 53 | ↳ P2 — L'API se connecte avec le rôle de l'utilisateur, jamais avec un rôle qui contourne la RLS |  |
+| 926 | 22 | ↳ P3 — Le rôle métier est lu en base, jamais dans le jeton |  |
+| 948 | 16 | ↳ P4 — Toute condition d'accès est **positive** et échoue en refus |  |
+| 964 | 34 | ↳ P5 — L'anonymisation est une séparation d'objets, doublée d'une absence de droit |  |
+| 998 | 22 | ↳ P6 — Aucune table métier dans le schéma `public` |  |
+| 1020 | 199 | ↳ P7 — La liste **nommée et fermée** des opérations autorisées à s'élever | RG4–RG165 |
+| 1219 | 52 | ↳ P8 — L'append-only est réel, pas conventionnel |  |
+| 1271 | 11 | ↳ P9 — Ce que la RLS ne sait pas faire, et qui le fait à sa place |  |
+| 1282 | 47 | ↳ P10 — Les politiques du Storage |  |
+| 1329 | 140 | 5. La lecture d'une conversation par un agent non participant | RG132–RG134 |
+| 1469 | 426 | 6. Réponse aux neuf points du §14.1 de `02-architecture-3-espaces.md` | RG57 |
+| 1471 | 83 | ↳ 6.1 — Point 1 : D37 dans son ensemble | RG57 |
+| 1554 | 35 | ↳ 6.2 — Point 2 : `aal2` vérifié dans les politiques RLS |  |
+| 1589 | 20 | ↳ 6.3 — Point 3 : le rôle métier lu en base plutôt que dans le jeton |  |
+| 1609 | 76 | ↳ 6.4 — Point 4 : le passe-plat |  |
+| 1685 | 74 | ↳ 6.5 — Point 5 : les trois CSP et les en-têtes de sécurité |  |
+| 1759 | 25 | ↳ 6.6 — Point 6 : l'exception E1, téléversement direct vers le Storage |  |
+| 1784 | 31 | ↳ 6.7 — Point 7 : la liste des opérations autorisées à utiliser `service_role` |  |
+| 1815 | 37 | ↳ 6.8 — Point 8 : les trois verrous du garde-fou `staging` |  |
+| 1852 | 43 | ↳ 6.9 — Point 9 : inscription et récupération du second facteur du backoffice |  |
+| 1895 | 32 | 7. L'isolement du backoffice |  |
+| 1927 | 39 | 8. Les tests de sécurité exigés |  |
+| 1966 | 62 | 9. Verdict d'étape | RG49–RG55 |
+| 2028 | 41 | 10. Ce qui sort de mon périmètre |  |
+| 2069 | 17 | 11. Mises à jour attendues dans les autres documents |  |
 
-## 04-modele-de-donnees-mvp.md (~163k tokens)
+## 04-modele-de-donnees-mvp.md (~164k tokens)
 
 | Ligne | Lignes | Section | RG citées |
 |---|---|---|---|
@@ -162,31 +163,31 @@
 | 212 | 17 | 1. Les dix règles qui gouvernent ce modèle |  |
 | 229 | 57 | 2. Vue d'ensemble |  |
 | 286 | 116 | 3. Conventions communes |  |
-| 402 | 403 | 4. Le socle transverse — `influx`, `reference`, `audit` | RG1–RG115 |
+| 402 | 404 | 4. Le socle transverse — `influx`, `reference`, `audit` | RG1–RG115 |
 | 404 | 65 | ↳ 4.1 `influx` — fonctions de contexte |  |
 | 469 | 99 | ↳ 4.2 `reference` — les listes fermées partagées | RG18–RG115 |
-| 568 | 237 | ↳ 4.3 `audit` — le registre chaîné | RG1–RG109 |
-| 805 | 4736 | 5. Le schéma, domaine par domaine | RG2–RG163 |
-| 807 | 448 | ↳ 5.1 `identity` — comptes, rôles, CGU, consentement, santé de l'adresse (Lots 0 et 1) | RG18–RG106 |
-| 1255 | 281 | ↳ 5.2 `profiles` — le profil marque et le profil créateur en trois objets (Lot 2) | RG7–RG86 |
-| 1536 | 167 | ↳ 5.3 `verification` — preuves, badge, péremption (Lot 2) | RG34–RG78 |
-| 1703 | 417 | ↳ 5.4 `campaigns` — campagnes et blocs (Lot 3) | RG3–RG103 |
-| 2120 | 310 | ↳ 5.5 `search` — journal de recherche et sélections (Lot 3) | RG2–RG101 |
-| 2430 | 929 | ↳ 5.6 `matching` — l'objet pivot (Lot 4) | RG28–RG119 |
-| 3359 | 999 | ↳ 5.7 `messaging` — la conversation à trois (Lot 4) | RG13–RG146 |
-| 4358 | 365 | ↳ 5.8 `leads` — la file de synchronisation (Lot 1) | RG35–RG163 |
-| 4723 | 381 | ↳ 5.9 `billing` — les taux (vides) et les affaires | RG33–RG95 |
-| 5104 | 394 | ↳ 5.10 `backoffice` — pilotage interne | RG6–RG131 |
-| 5498 | 43 | ↳ 5.11 Le stockage de fichiers (Cloudflare R2, D90 — gardes SQL `storage.*` conservées) |  |
-| 5541 | 207 | 6. Les politiques RLS — principes et exemples | RG122 |
-| 5748 | 282 | 7. Réponse aux six points du §14.2 du document `02` |  |
-| 6030 | 38 | 8. Les règles argent, même sans calcul au MVP |  |
-| 6068 | 134 | 9. Conservation, suppression, anonymisation | RG3–RG112 |
-| 6202 | 165 | 10. Les index, et la requête qui justifie chacun | RG8–RG134 |
-| 6367 | 199 | 11. Plan de migrations | RG1–RG163 |
-| 6566 | 177 | 12. Ce qui reste ouvert | RG22–RG123 |
-| 6743 | 36 | 13. Impacts sur le code existant | RG11–RG72 |
-| 6779 | 44 | 14. Checklist de la skill `supabase-schema` | RG106 |
+| 568 | 238 | ↳ 4.3 `audit` — le registre chaîné | RG1–RG109 |
+| 806 | 4764 | 5. Le schéma, domaine par domaine | RG2–RG163 |
+| 808 | 448 | ↳ 5.1 `identity` — comptes, rôles, CGU, consentement, santé de l'adresse (Lots 0 et 1) | RG18–RG106 |
+| 1256 | 281 | ↳ 5.2 `profiles` — le profil marque et le profil créateur en trois objets (Lot 2) | RG7–RG86 |
+| 1537 | 167 | ↳ 5.3 `verification` — preuves, badge, péremption (Lot 2) | RG34–RG78 |
+| 1704 | 417 | ↳ 5.4 `campaigns` — campagnes et blocs (Lot 3) | RG3–RG103 |
+| 2121 | 338 | ↳ 5.5 `search` — journal de recherche et sélections (Lot 3) | RG2–RG101 |
+| 2459 | 929 | ↳ 5.6 `matching` — l'objet pivot (Lot 4) | RG28–RG119 |
+| 3388 | 999 | ↳ 5.7 `messaging` — la conversation à trois (Lot 4) | RG13–RG146 |
+| 4387 | 365 | ↳ 5.8 `leads` — la file de synchronisation (Lot 1) | RG35–RG163 |
+| 4752 | 381 | ↳ 5.9 `billing` — les taux (vides) et les affaires | RG33–RG95 |
+| 5133 | 394 | ↳ 5.10 `backoffice` — pilotage interne | RG6–RG131 |
+| 5527 | 43 | ↳ 5.11 Le stockage de fichiers (Cloudflare R2, D90 — gardes SQL `storage.*` conservées) |  |
+| 5570 | 207 | 6. Les politiques RLS — principes et exemples | RG122 |
+| 5777 | 282 | 7. Réponse aux six points du §14.2 du document `02` |  |
+| 6059 | 38 | 8. Les règles argent, même sans calcul au MVP |  |
+| 6097 | 134 | 9. Conservation, suppression, anonymisation | RG3–RG112 |
+| 6231 | 165 | 10. Les index, et la requête qui justifie chacun | RG8–RG134 |
+| 6396 | 204 | 11. Plan de migrations | RG1–RG163 |
+| 6600 | 177 | 12. Ce qui reste ouvert | RG22–RG123 |
+| 6777 | 36 | 13. Impacts sur le code existant | RG11–RG72 |
+| 6813 | 44 | 14. Checklist de la skill `supabase-schema` | RG106 |
 
 ## 05-spec-inscription-et-leads.md (~42k tokens)
 
@@ -225,28 +226,28 @@
 | 1688 | 11 | ↳ Questions ouvertes du J3 | RG48–RG158 |
 | 1699 | 209 | Additif du 2026-10-17 — Une configuration de synchronisation manquante est un incident, jamais un cas normal (D67) | RG37–RG164 |
 
-## 06-criteres-profil-marque.md (~23k tokens)
+## 06-criteres-profil-marque.md (~24k tokens)
 
 | Ligne | Lignes | Section | RG citées |
 |---|---|---|---|
 | 37 | 20 | Besoin |  |
 | 57 | 17 | Acteurs |  |
 | 74 | 48 | User stories |  |
-| 122 | 516 | Règles de gestion | RG1–RG101 |
+| 122 | 538 | Règles de gestion | RG1–RG101 |
 | 124 | 82 | ↳ A — Portée, états et publication | RG1–RG73 |
-| 206 | 65 | ↳ B — Bloc 1 : identité publique | RG13–RG70 |
-| 271 | 45 | ↳ C — Bloc 2 : attentes de collaboration | RG5–RG34 |
-| 316 | 71 | ↳ D — Bloc 3 : interlocuteur, et masquage symétrique (D40) | RG29–RG80 |
-| 387 | 64 | ↳ E — Bloc 4 : champs internes et badge « Marque vérifiée » | RG46–RG101 |
-| 451 | 36 | ↳ F — Indicateur de complétude | RG5–RG62 |
-| 487 | 58 | ↳ G — Backoffice : validation, correction, supervision | RG52–RG72 |
-| 545 | 38 | ↳ H — Ce qu'un créateur voit d'une marque, avant et après | RG73–RG77 |
-| 583 | 55 | ↳ I — Leads, messages et accessibilité | RG78–RG85 |
-| 638 | 102 | Cas limites | RG4–RG83 |
-| 740 | 186 | Critères d'acceptation | RG42–RG84 |
-| 926 | 71 | Impacts | RG7–RG79 |
-| 997 | 20 | Hors périmètre | RG4–RG44 |
-| 1017 | 16 | Questions ouvertes | RG8–RG100 |
+| 206 | 79 | ↳ B — Bloc 1 : identité publique | RG13–RG80 |
+| 285 | 45 | ↳ C — Bloc 2 : attentes de collaboration | RG5–RG34 |
+| 330 | 71 | ↳ D — Bloc 3 : interlocuteur, et masquage symétrique (D40) | RG29–RG80 |
+| 401 | 64 | ↳ E — Bloc 4 : champs internes et badge « Marque vérifiée » | RG46–RG101 |
+| 465 | 36 | ↳ F — Indicateur de complétude | RG5–RG62 |
+| 501 | 58 | ↳ G — Backoffice : validation, correction, supervision | RG52–RG72 |
+| 559 | 46 | ↳ H — Ce qu'un créateur voit d'une marque, avant et après | RG4–RG77 |
+| 605 | 55 | ↳ I — Leads, messages et accessibilité | RG78–RG85 |
+| 660 | 102 | Cas limites | RG4–RG83 |
+| 762 | 186 | Critères d'acceptation | RG42–RG84 |
+| 948 | 71 | Impacts | RG7–RG79 |
+| 1019 | 20 | Hors périmètre | RG4–RG44 |
+| 1039 | 16 | Questions ouvertes | RG8–RG100 |
 
 ## 07-criteres-profil-createur-reseaux-audience.md (~37k tokens)
 
@@ -306,7 +307,7 @@
 | 48 | 24 | Besoin |  |
 | 72 | 17 | Acteurs |  |
 | 89 | 59 | User stories |  |
-| 148 | 755 | Règles de gestion | RG1–RG110 |
+| 148 | 756 | Règles de gestion | RG1–RG110 |
 | 150 | 97 | ↳ A — Portée, états, publication | RG1–RG94 |
 | 247 | 61 | ↳ B — Bloc 1 : identification | RG16–RG90 |
 | 308 | 58 | ↳ C — Bloc 2 : produit, dotation et divulgation | RG15–RG86 |
@@ -316,13 +317,13 @@
 | 603 | 38 | ↳ G — Bloc 6 : calendrier | RG5–RG75 |
 | 641 | 46 | ↳ H — Bloc 7 : candidature | RG9–RG82 |
 | 687 | 105 | ↳ I — Bloc 8 : interne, secteurs sensibles et backoffice | RG6–RG97 |
-| 792 | 41 | ↳ J — Ce qu'un créateur voit d'une campagne | RG7–RG102 |
-| 833 | 70 | ↳ K — Leads, messages, états d'écran et accessibilité | RG103–RG110 |
-| 903 | 115 | Cas limites | RG4–RG108 |
-| 1018 | 295 | Critères d'acceptation | RG104–RG109 |
-| 1313 | 112 | Impacts | RG6–RG105 |
-| 1425 | 24 | Hors périmètre | RG22–RG82 |
-| 1449 | 21 | Questions ouvertes | RG6–RG84 |
+| 792 | 42 | ↳ J — Ce qu'un créateur voit d'une campagne | RG7–RG102 |
+| 834 | 70 | ↳ K — Leads, messages, états d'écran et accessibilité | RG103–RG110 |
+| 904 | 115 | Cas limites | RG4–RG108 |
+| 1019 | 295 | Critères d'acceptation | RG104–RG109 |
+| 1314 | 112 | Impacts | RG6–RG105 |
+| 1426 | 24 | Hors périmètre | RG22–RG82 |
+| 1450 | 21 | Questions ouvertes | RG6–RG84 |
 
 ## 10-recherche-createurs-anonymisee.md (~33k tokens)
 
@@ -466,35 +467,35 @@
 | 29 | 21 | Besoin |  |
 | 50 | 16 | Acteurs |  |
 | 66 | 49 | User stories |  |
-| 115 | 880 | Règles de gestion | RG1–RG161 |
+| 115 | 898 | Règles de gestion | RG1–RG161 |
 | 117 | 71 | ↳ A — Portée, principes et vocabulaire | RG1–RG13 |
 | 188 | 68 | ↳ B — Le tableau de bord | RG5–RG108 |
 | 256 | 114 | ↳ C — Le catalogue unique des files | RG6–RG104 |
-| 370 | 71 | ↳ D — La fiche de compte | RG38–RG108 |
-| 441 | 78 | ↳ E — Suspension, réactivation, réattribution | RG26–RG95 |
-| 519 | 84 | ↳ F — Le catalogue central des alertes | RG2–RG161 |
-| 603 | 112 | ↳ G — Les demandes relatives aux données personnelles | RG57–RG160 |
-| 715 | 49 | ↳ H — Les actions de masse | RG2–RG102 |
-| 764 | 40 | ↳ I — Les exports | RG81–RG106 |
-| 804 | 66 | ↳ J — La gestion des comptes internes | RG60–RG108 |
-| 870 | 41 | ↳ K — Ce qu'un rôle interne ne peut jamais faire | RG7–RG111 |
-| 911 | 84 | ↳ L — Densité, accessibilité et langue | RG11–RG124 |
-| 995 | 44 | Cas limites | RG4–RG116 |
-| 1039 | 304 | Critères d'acceptation | RG16–RG109 |
-| 1041 | 33 | ↳ Tableau de bord | RG16–RG18 |
-| 1074 | 43 | ↳ Catalogue et règles communes des files | RG29 |
-| 1117 | 35 | ↳ Fiche de compte | RG48 |
-| 1152 | 39 | ↳ Suspension, réactivation, réattribution |  |
-| 1191 | 24 | ↳ Alertes |  |
-| 1215 | 41 | ↳ Demandes relatives aux données personnelles | RG81 |
-| 1256 | 33 | ↳ Actions de masse et exports |  |
-| 1289 | 22 | ↳ Comptes internes | RG107 |
-| 1311 | 32 | ↳ Interdits, densité et accessibilité | RG43–RG109 |
-| 1343 | 102 | Impacts | RG8–RG125 |
-| 1445 | 21 | Hors périmètre | RG10–RG100 |
-| 1466 | 29 | Questions ouvertes | RG19–RG111 |
-| 1495 | 162 | Additif du document 16 (2026-09-19) | RG9–RG131 |
-| 1657 | 46 | Additif du J9 (2026-10-21) — alertes techniques de D60 | RG46–RG165 |
+| 370 | 89 | ↳ D — La fiche de compte | RG17–RG108 |
+| 459 | 78 | ↳ E — Suspension, réactivation, réattribution | RG26–RG95 |
+| 537 | 84 | ↳ F — Le catalogue central des alertes | RG2–RG161 |
+| 621 | 112 | ↳ G — Les demandes relatives aux données personnelles | RG57–RG160 |
+| 733 | 49 | ↳ H — Les actions de masse | RG2–RG102 |
+| 782 | 40 | ↳ I — Les exports | RG81–RG106 |
+| 822 | 66 | ↳ J — La gestion des comptes internes | RG60–RG108 |
+| 888 | 41 | ↳ K — Ce qu'un rôle interne ne peut jamais faire | RG7–RG111 |
+| 929 | 84 | ↳ L — Densité, accessibilité et langue | RG11–RG124 |
+| 1013 | 44 | Cas limites | RG4–RG116 |
+| 1057 | 304 | Critères d'acceptation | RG16–RG109 |
+| 1059 | 33 | ↳ Tableau de bord | RG16–RG18 |
+| 1092 | 43 | ↳ Catalogue et règles communes des files | RG29 |
+| 1135 | 35 | ↳ Fiche de compte | RG48 |
+| 1170 | 39 | ↳ Suspension, réactivation, réattribution |  |
+| 1209 | 24 | ↳ Alertes |  |
+| 1233 | 41 | ↳ Demandes relatives aux données personnelles | RG81 |
+| 1274 | 33 | ↳ Actions de masse et exports |  |
+| 1307 | 22 | ↳ Comptes internes | RG107 |
+| 1329 | 32 | ↳ Interdits, densité et accessibilité | RG43–RG109 |
+| 1361 | 102 | Impacts | RG8–RG125 |
+| 1463 | 21 | Hors périmètre | RG10–RG100 |
+| 1484 | 29 | Questions ouvertes | RG19–RG111 |
+| 1513 | 162 | Additif du document 16 (2026-09-19) | RG9–RG131 |
+| 1675 | 46 | Additif du J9 (2026-10-21) — alertes techniques de D60 | RG46–RG165 |
 
 ## 16-backoffice-emails-brevo.md (~54k tokens)
 

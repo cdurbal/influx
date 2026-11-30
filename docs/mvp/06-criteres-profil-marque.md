@@ -217,7 +217,7 @@ navigateur. La validation dans le navigateur est un confort ; elle n'est jamais 
 | Pays d'établissement | **Oui** | Publique | `reference.countries`, repris du Lot 1 | Obligation : droit applicable, langue, futur pays ouvert (D26) |
 | Marchés visés | **Oui** | Publique | `reference.countries`, ≤ 5 choix | Matching futur : c'est ce qui se rapproche du **pays principal d'audience** du créateur (facette F6) |
 | Langues de travail | **Oui** | Publique | Liste fermée (FR, EN au MVP), ≥ 1 | Matching futur (facette F8) + condition d'exécution d'un brief |
-| Site web | Non | Publique | **Domaine seul** (`exemple.com`), ≤ 100 caractères | Confiance + attribut Apollo. Voir la restriction de RG17 |
+| Site web | Non | **Interne** *(RU-23, D87, D93)* | **Domaine seul** (`exemple.com`), ≤ 100 caractères | Attribut Apollo et contrôle par l'agent. Jamais servi au créateur (RG17) |
 | Présentation | **Oui** | Publique | Texte modéré, 120 à 1 000 caractères | Conversion : c'est le seul endroit où la marque se raconte |
 
 **RG16** — Le **nom commercial** et la **présentation** sont **modérés avant publication**. Ce sont
@@ -230,6 +230,20 @@ protocole, un chemin, un paramètre ou une ancre est **réduite au domaine** à 
 lettres et peut être suivi par le créateur ; **une page de contact direct relève du bloc masqué**
 (RG35). D40 laisse le site public : la réduction au domaine est ce qui rend cette ouverture
 acceptable sans rouvrir la décision.
+
+*Amendé par RUD-00 (RU-23, D87, D93 ; jalon `RUD`, ligne 07a) : le site web devient une donnée
+**interne**. Saisi, réduit au domaine et modéré comme ci-dessus, il est lu par les agents (file 1,
+fiche) et part vers Apollo (RG79) ; il **n'est plus affiché au créateur ni servi dans aucune réponse
+de l'API au créateur** (`campaignBrandViewSchema`, seul retrait de contrat accordé). Le masquer à
+l'écran seul ne suffirait pas (D46). Les phrases « affiché en toutes lettres et peut être suivi par
+le créateur » et « D40 laisse le site public » ne valent plus.*
+
+*Précision RUD-S (S-7) : le **nom commercial** est la colonne `profiles.advertiser_profiles.legal_name`
+(homonyme trompeur) ; la **raison sociale** (RG21, RG48, RG80) est
+`profiles.advertiser_internal_details.legal_name`. Les listes et alertes du backoffice qui nomment une
+marque sans ouvrir sa fiche (AL21, liste des inscrits, échecs de synchronisation, campagnes liables,
+libellés de file) ne servent que le nom commercial, **jamais la raison sociale** (test : valeur marquée
+absente de la charge).*
 
 **RG18** — Le logo est modéré selon une liste fermée de contrôles : pas de numéro de téléphone, pas
 d'adresse e-mail, pas de mention « contactez-nous », pas de code à scanner, pas d'adresse postale.
@@ -551,12 +565,20 @@ et nombre de badges arrivant à péremption sous 30 jours.
 | **Campagne publiée** (Lot 3) | Dès que la campagne est publiée | Le bloc identité publique + le bloc attentes + le badge et sa date + la **fonction** de l'interlocuteur |
 | **Mise en relation ouverte** (Lot 4) | À partir de la révélation d'identité | Tout ce qui précède **+ le bloc interlocuteur** (prénom, e-mail, téléphone, page de contact) |
 
+*Amendé par RUD-00 (RU-24, D87, D93) : le bloc identité publique s'entend **sans le site web** (RG17).
+Dans le contexte « campagne publiée », la **page de la marque** (`/campagnes/[id]/marque`) part
+d'une campagne visible et ouverte pour ce créateur et liste au plus **10 campagnes de cette marque
+que ce créateur voit**, ouvertes aux candidatures ; toute lecture, servie ou refusée, est journalisée
+et comptée dans le débit du créateur (`03` C(48)). Ni identifiant de marque, ni adresse devinable,
+ni annuaire (RG4, RG75). Le bloc interlocuteur reste borné par D46 (prénom seul après la révélation,
+jamais e-mail, téléphone ni page de contact).*
+
 **RG74** — Tableau de référence, champ par champ :
 
 | Champ | Avant ouverture de la mise en relation | Après |
 |---|---|---|
 | Nom commercial, logo, secteur, taille, pays, marchés visés, langues | Visible | Visible |
-| Site web (domaine) | Visible | Visible |
+| Site web (domaine) *(amendé, RU-23, D93)* | **Jamais** | **Jamais** |
 | Présentation | Visible | Visible |
 | Attentes de collaboration, budget indicatif (tranche) | Visible | Visible |
 | Badge « Marque vérifiée » + date | Visible | Visible |

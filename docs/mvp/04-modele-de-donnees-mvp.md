@@ -693,6 +693,7 @@ sont chargés plus tôt, avec le lot qui crée le fait : la colonne « Lot » le
 | `queue.entry_opened` | `backoffice` | `queue_entry` | `sensitive` | `exported` | 2 (L2C, `0210`) | Ouverture d'une entrée de file avec son issue (`claimed`, `held`, `read_only`, `closed`) : la vue de décision montre l'interlocuteur (`15` RG35, L2BS-7) |
 | `queue.claim_released` · `queue.claim_extended` · `queue.claim_expired` | `backoffice` | `queue_entry` | `info` | `exported` | 2 (L2C, `0210`) | Relâche, prolongation, abandon d'un verrou, avec son titulaire et ses instants, sans texte libre (`15` C3, `l2c/file.md` A9) |
 | `queue.logo_read` | `backoffice` | `queue_entry` | `sensitive` | `exported` | 2 (L2C, `0213`) | Lecture d'un logo de marque (`active`, `in_review`) par un interne, titulaire du verrou ou non : une ligne par lecture, charge `queue_code`, `logo_id`, `state`, jamais la clé de l'objet (décision du fondateur, 2026-11-05) |
+| `profiles.visual_read` | `backoffice` | `account` | `sensitive` | `exported` (règle par défaut de `0302`) | 3bis (RUD, `0335`) | Lecture d'un visuel approuvé d'un créateur par un interne, depuis la fiche (`account_record`) ou la vue identifiée (`identified_search`) : une ligne par visuel, charge `{context, item_id}`, sujet = compte du visuel, jamais la clé ni la légende (`03` C(46), RU-42, D93) |
 | `profile.published` · `profile.rejected` | `profiles` | `advertiser_profile` | `sensitive` | `exported` | 2 (L2C, `0210`) | Décision de la file 1 (`06` RG69) : entrée, nature, champs ou motif, retard |
 | `profile.completed` · `profile.decision` | `leads` · `profiles` | `account` · `queue_entry` | `info` | `exported` | 2 (L2C, `0210`) | Codes de la file de synchronisation seulement (`06` RG78, RG69), jamais une ligne du registre |
 | `alert.acknowledged` · `alert.closed` | `backoffice` | `alert_instance` | `info` | **`excluded_security`** | 4 | Prise en charge et classement d'une alerte d'événement (`15` RG69) |
@@ -2289,6 +2290,34 @@ de la file 9 (propriétaire `influx_agent_search_definer`, `EXECUTE` aux agents 
 `note`) ; registre `queue.*` (`queue_code` `team_selection`) et `search.selection_request_closed`
 `{reason_code}` (`exported`). Demande inconnue ou d'une marque détenue par l'appelant : 42501 (`15`
 RG36). Sans reprise forcée ; rien à la marque (e-mail au Lot 5).
+*Amendé par RUD-00 (RU-22, F0 2a, D93 ; migration `0338` de `RUD-08`, signalée I-4) :* +
+`selection_joined boolean not null default false` (vrai quand la marque a joint une liste, même si
+aucun créateur n'y était visible, RG61.4). La porte devient
+`search.request_team_selection(p_filters, p_campaign_id, p_message, p_shortlist_id uuid default null)`,
+recréée **depuis `0327`** (ancienne signature supprimée, étapes et `lock_timeout` de D85 gardés) :
+liste de l'appelant, sinon P0002 `shortlist` et rien écrit ; créateurs visibles **à l'instant** par le
+moteur ancré sur la campagne de la liste, calculés hors du verrou consultatif et recomptés sous lui,
+`selection_limits.itemsPerList` au plus ; ni nom de liste ni notes ; `search.selection_requested`
+porte `{campaign_id, joined_count}`. La file 9 lit les créateurs joints à l'ouverture
+(`joinedSelection`, journal `queue.entry_opened`).
+
+#### `search.selection_request_creators` — les créateurs d'une sélection jointe (RUD, `0338`)
+
+*Les créateurs visibles de la liste jointe à une demande, au dépôt* (`10` RG61.1 à RG61.6 ; `03`
+C(49) ; `jalons/rud/modele-archi.md` §8, `modele-secu.md` S-4).
+
+| Colonne | Type | Contrainte |
+|---|---|---|
+| `request_id` | `uuid` | **PK avec la suivante**, FK `search.selection_requests` `on delete cascade` |
+| `creator_account_id` | `uuid` | FK `identity.accounts` ; index `(creator_account_id)` |
+| `position` | `smallint` | `not null`, ≥ 1 : ordre de la liste au dépôt |
+
+RLS forcée, politique **restrictive** refusant `influx_advertiser` et `influx_creator`, **aucun
+`GRANT`** à un rôle membre ni d'exécution hors `SELECT` à `influx_agent` et `influx_admin` en `aal2` ;
+insertion par le seul propriétaire de la porte ; aucune mise à jour. `influx_privacy_definer` supprime
+les lignes d'une marque ou d'un créateur effacé ; l'export de la marque n'en porte que le nombre,
+jamais un créateur ; absente de l'export du créateur (avis `expert-conformite-rgpd`, EC-RUD-S-3).
+Conservation : celle de la demande (§9, cascade).
 
 #### `search.impression_reasons` — l'explication affichée, rejouable et mesurable
 
@@ -2399,7 +2428,7 @@ marque (`0310`), contre `11` RG40 et `09` RG101.
 |---|---|---|
 | `id` | `bigint` | identité, PK |
 | `creator_account_id` | `uuid` | `not null` FK `identity.accounts` |
-| `kind` | `text` | `feed` · `record` |
+| `kind` | `text` | `feed` · `record` · `brand_page` *(RUD, `0337` : page de marque, ancrage non nul, ni tri ni page, issues `served`, `refused`, `rate_limited`)* |
 | `campaign_id` | `uuid` | la campagne demandée d'une fiche, **sans FK** (un refus garde l'identifiant demandé) ; nulle pour le fil |
 | `feed_sort` | `text` | `recent` · `deadline`, pour le fil seul |
 | `feed_page` | `smallint` | 1 à 50, pour le fil seul |
@@ -6505,6 +6534,11 @@ La ligne vivante reste la source de vérité ; l'instantané est une preuve.
 | 0331 | `search_supply_counters_and_alerts` (L3G, signalé I-4) | Tâche `supply_counters` (`ops.periodic_task`, quotidienne) ; `ops.compute_supply_counters(run, attempt)` (propriétaire `influx_maintenance_definer`, `EXECUTE` à `influx_worker` seul ; 55000 hors exécution ouverte) remplace les lignes du jour de `search.supply_counters` (`global`, `topic`, `country` ; publié E1, E3, E4, cherchable + E2), jamais `search_settings` ni la couche I ; AL65 (`etat`, `{admin}`, `staleAfterHours` 26) et AL22 (`etat`, `{admin}`, `blockedShareBp` 2000, `windowDays` 7, `minSearches` 20) en catalogue ; lecteurs `search.critical_mass_alerts()` et `search.read_supply_counters()` (propriétaire `influx_search_admin_definer`, `EXECUTE` à `influx_admin` seul, `aal2`) ; seuils d'ouverture de `critical_mass_thresholds` seuls (D38 Q2) | Oui (dérivé) ; la valeur `supply_counters` de l'énumération reste |
 | 0332 | `search_settings_dual_control` (L3G, signalé I-4) | D84, L3ES-2 soldé : `search.change_setting` et `search.change_facet` dans la liste fermée de `dual_control_requests` ; `canonical_dual_control_payload()` les forme (`{key, value}`, `{facet_code, is_open, display_order}`, formes seules, la ligne vérifiée par l'écrivain) et les refuse sans pair (`has_peer_admin`) ; `consume_dual_control_for()` les accepte, `EXECUTE` en plus à `influx_search_admin_definer` ; `write_search_setting(p_session_id, p_dual_control_request_id, p_key, p_value, p_reason_code)` et `write_facet_setting(…, p_code, p_is_open, p_display_order, p_reason_code, p_note)` remplacent les signatures de `0316` : 42501 appelant, 22023 entrées, ligne et motif, puis 2V consommée par son confirmateur avec R, `degraded_single_operator` refusé (42501) ; version et `search.settings_changed` inchangés, plus `dual_control_request_id` et `dual_control` | Oui tant qu'aucun réglage n'est écrit sous 2V |
 | 0333 | `search_settings_reader` (L3G, signalé I-4) | `search.read_search_settings()` : `STABLE SECURITY DEFINER`, `search_path = ''`, propriétaire `influx_search_admin_definer`, `require_search_admin()` en tête (42501 hors admin actif en `aal2`), `EXECUTE` à `influx_admin` seul ; rend `(key, value)` des dix clés, triées par clé (le propriétaire n'a que `SELECT (key, value)` depuis `0316` ; qui et quand dans `audit.*`, EC-L3G-08b-1) ; aucun droit de table ni de colonne, aucune facette, aucune écriture | Oui (rien de stocké) |
+| **Lot 3bis** | *(RUD, D93 ; numéros dans l'ordre des commits, EC-RUD-A-1)* | | |
+| 0335 | *nom fixé au commit* (RUD-03, signalé I-4) | Code `profiles.visual_read` (`audit.event_types`, `sensitive`) ; porte `profiles.read_creator_visual_for_agent(p_account_id, p_item_id, p_context)`, `SECURITY DEFINER`, `volatile`, propriétaire `influx_moderation_definer`, `EXECUTE` à `influx_agent` et `influx_admin` seuls (`03` C(46), S-1) ; aucun `GRANT` neuf | Oui (aucune donnée hors registre) |
+| 0336 | *nom fixé au commit* (RUD-06, signalé I-4) | `search.shortlist_summaries()` recréée par son propriétaire à signature égale : clés `lastAddedAt` et `visuals` (3 au plus, `{alias, visualId}`) sur les seules lignes comptées, vignettes de `anonymous_card()` (`03` C(47), S-5) ; aucun `GRANT` neuf, liste blanche de T9 égale | Oui (rien de stocké) |
+| 0337 | *nom fixé au commit* (RUD-07, signalé I-4) | Porte `search.read_open_campaigns_of_brand(p_campaign_id)`, propriétaire `influx_campaign_feed_definer`, `EXECUTE` à `influx_creator` seul (`03` C(48), S-3) ; contraintes `creator_campaign_reads_kind` et `_coherent` recréées (`brand_page`) ; export E-5 relu ; `EXECUTE` de `profiles.creator_layer_a(uuid)` à `influx_agent` et `influx_admin` (S-6) | Oui tant qu'aucune ligne `brand_page` n'est écrite |
+| 0338 | *nom fixé au commit* (RUD-08, signalé I-4) | Table `search.selection_request_creators` et colonne `selection_requests.selection_joined` (§5.5) ; porte `request_team_selection` à quatre arguments recréée depuis `0327`, ancienne supprimée (`03` C(49), S-4) ; suppression et export par `influx_privacy_definer` ; assertions de fin de `0325` rejouées | Oui tant qu'aucune sélection n'est jointe |
 | **Lot 4** | | | |
 | 0401 | `matching_introductions` | `introductions` (**`expiry_reason` à sept valeurs**, **`proposal_batch_id`**, **les cinq colonnes de refus de partie**), `rejection_reasons` (**`is_correctable`**, + le code `declined_by_party`), **`decline_reasons` (liste B)**, **`introduction_transitions` et son déclencheur**, `interest_submissions` et leurs formats, compteur de référence, contraintes, write-once, **les 18 codes `introduction.*` de `audit.event_types`** | **Partiellement** : le schéma s'annule, la preuve non |
 | 0402b | `matching_quotas_and_drafts` | `application_quotas`, `application_drafts` et leurs formats, déclencheurs de comptage, contraintes de plafond, purge | Oui |

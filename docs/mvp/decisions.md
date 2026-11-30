@@ -1,4 +1,4 @@
-# INFLUX — Registre des décisions (D1 à D92)
+# INFLUX — Registre des décisions (D1 à D93)
 
 > Déplacé depuis `CLAUDE.md` §13 le 2026-10-05. Registre résumé (sujet, statut) ; le texte intégral des colonnes d'origine est dans `decisions-detail.md` (§ Dxx), qui **fait foi en cas d'écart**. `CLAUDE.md` ne liste plus que les décisions ouvertes.
 
@@ -50,7 +50,7 @@ caractères au plus** (sujet, date, arbitre, l'essentiel du statut) : le reste v
 | D37 | Méthode d'authentification | Tranchée 2026-09-18 (`architecte`) : membres = code à 6 chiffres par e-mail ; backoffice = mot de passe + TOTP. Caduque côté membres dès l'encaissement dans l'application (V2) : second facteur obligatoire. | § D37 |
 | D38 | Masse critique de profils publiés avant d'ouvrir la recherche libre aux marques (une recherche vide est pire que pas de recherche) | Tranchée 2026-11-20 (fondateur, « oui aux 4 questions ») : ouverture globale ; seuils de départ 30 profils publiés et 5 par thématique principale, en table ; leur atteinte lève une alerte (AL65), jamais l'ouverture ; ouverture par un admin sous contrôle d'un pair ; interrupteur fermé d'ici là. Réalisée au L3G (`0331`, `0332`). | § D38 |
 | D39 | SLA de la file de validation | Tranchée 2026-09-18 (fondateur) : 1 jour ouvré par demande de contact ou candidature, délai affiché aux deux parties, alerte puis escalade. | § D39 |
-| D40 | Masquage symétrique des coordonnées côté marque | Tranchée 2026-09-18, précisée 2026-09-24 (fondateur) : masquage symétrique ; e-mail, téléphone et page de contact de la marque jamais montrés (D46), interlocuteur révélé à l'ouverture. | § D40 |
+| D40 | Masquage symétrique des coordonnées côté marque | Tranchée 2026-09-18, précisée 2026-09-24 (fondateur) : masquage symétrique ; e-mail, téléphone, page de contact jamais montrés (D46) ; interlocuteur révélé à l'ouverture ; site web interne (D93). | § D40 |
 | D41 | Un compte peut-il être à la fois annonceur et créateur ? | Tranchée 2026-09-18 (fondateur) : un rôle par compte au MVP ; le modèle prévoit dès le Lot 0 la liaison compte ↔ rôles. | § D41 |
 | D42 | Renouvellement d'une collaboration entre deux parties déjà mises en relation sur une même campagne | Tranchée 2026-09-24 (fondateur) : uniquement par proposition INFLUX, affaire précédente terminée, lien vers la mise en relation d'origine ; créance (D29) rattachée à la première révélation. « Terminée » : `product-owner` + `expert-database`. | § D42 |
 | D43 | Chemin d'envoi du code de connexion (e-mail transactionnel critique, priorité P0) | Tranchée 2026-09-19 (`architecte`) : envoi synchrone par `apps/api`, une tentative, `200` uniforme ; `leads.transactional_sends` est un journal, jamais une file. Limite assumée : panne durable de Brevo = aucune connexion. | § D43 |
@@ -103,6 +103,7 @@ caractères au plus** (sujet, date, arbitre, l'essentiel du statut) : le reste v
 | D90 | Lot 3ter : migration images vers Cloudflare R2 | Tranchée 2026-11-26 (fondateur F0, `architecte`) : R2A–R2C (`23`), SigV4 natif, `s3-double`, `R2_*` (D70), `eu` en prod, sans réplication, `AbortIncompleteMultipartUpload` 1 j ; amende D80, D82. | § D90 |
 | D91 | Lot 3bis, jalon RUC : composants, coquille et cadres du backoffice | Tranchée 2026-11-28 (fondateur F0 ; `architecte`, `expert-ux`), réalisée 2026-11-30 : retards en rouge, chevron au repos, effets en liste fermée ; budget e2e dépassé, accordé par le fondateur. | § D91 |
 | D92 | Défilement du backoffice dès 1 024 px (RUC-A2, U-J1, U-J2) | Tranchée 2026-11-29 (`architecte` ; fondateur pour E-a, E-b), réalisée 2026-11-29 (`fix-1`) : la zone de travail défile sous la bande, pas la fenêtre ; colonne C59 collante et bornée par jetons dérivés, sans JavaScript. | § D92 |
+| D93 | Lot 3bis, jalon RUD : lectures d'API additives (RU-21 B) | Tranchée 2026-11-30 (fondateur F0 ; `architecte`, `expert-cybersecurite`, `expert-matching`), non réalisée : sélection jointe codée (RU-22), désactivation au Lot 5, avis RGPD avant production. | § D93 |
 
 > **Points ouverts de D72 (fiche de la zone de danger, close le 2026-10-28).** Défaut appliqué
 > entre parenthèses. **DZ-1** délai de grâce avant exécution (aucun ; fondateur après avis

@@ -1,4 +1,4 @@
-# INFLUX — Registre des décisions, texte intégral (D1 à D87)
+# INFLUX — Registre des décisions, texte intégral (D1 à D93)
 
 > Texte **mot pour mot** des colonnes Sujet, Arbitre, Statut et Échéance de chaque décision, déplacé de `decisions.md` le 2026-10-31 (PL-11, K10). **Fait foi en cas d'écart avec le registre** `decisions.md`, qui n'en garde qu'un résumé. Hors index des spécifications ; à lire par section (`Grep "^## D66 "`), jamais en entier.
 
@@ -399,6 +399,8 @@
 **Arbitre** : Fondateur + `expert-ux` + `expert-conformite-rgpd`
 
 **Statut** : **Tranchée (2026-09-18), précisée le 2026-09-24 (D46)** : **oui, masquage symétrique**. Nom, logo, site et secteur de la marque restent publics ; le **prénom** de l'interlocuteur n'est révélé qu'à l'ouverture de la mise en relation ; son **e-mail, son téléphone et sa page de contact ne sont jamais montrés aux membres** (D46). Sans cela, un créateur contacte la marque en direct et le commercial est contourné dans l'autre sens
+
+**Amendement (2026-11-30, D87 RU-23, D93)** : le **site web** de la marque n'est plus public : donnée interne (agents, Apollo), absente de toute réponse servie au créateur (`06` RG15, RG17, RG74 ; `09` RG98). Nom, logo et secteur restent publics
 
 **Échéance** : —
 
@@ -1021,3 +1023,25 @@
 (5) **Effets** : liste fermée de `archives/jalons/ruc/fix-1.md`, plus E-a (la molette, pointeur sur le rail ou la bande, ne fait plus défiler la page) et E-b (à l'arrivée par une adresse, sans focus, les touches de défilement n'agissent qu'après un clic ou un Tab dans la zone). **Réponse du fondateur du 2026-11-29, mot pour mot : « /jalon-run ruc A2 oui, E-a et E-b acceptés ».** Tout autre effet arrête le jalon.
 
 **Conséquences** : `17b` §1.7 (ligne « Défilement ») ; région dense, fiche (jamais collante) et page gardée de C67 inchangées (`modele-defilement.md` §3) ; U-P3 soldé pour la bande, à revérifier en revue R ; aucun changement d'API, de base, de verrou ni de journal.
+
+## D93 — Lot 3bis, jalon RUD : lectures d'API additives que les maquettes affichent (RU-21, option B)
+
+**Sujet** : accord de démarrage du code de RUD (D87 : accord distinct par jalon) et arbitrages des lectures additives servies par `apps/api` et `packages/contracts` avant les écrans RUE à RUK ; arbitrages écrits dans `jalons/rud/modele-archi.md` (`architecte`), `modele-secu.md` (`expert-cybersecurite`) et `modele-matching.md` (`expert-matching`), reportés dans `02` §9.4, `03` §3.7 et P7, `04` (§4.3, §5.5, §11), `06` RG15, RG17, RG73, RG74, `09` RG98, `15` RG42, RG50, `22-refonte-ux-ui/06a` §6 et `06b` §5, §7
+
+**Arbitre** : fondateur (F0), `architecte` (lectures, contrats, migrations), `expert-cybersecurite` (relecture, veto), `expert-matching` (RU-25)
+
+**Statut** : **Tranchée le 2026-11-30**, non réalisée (code : `RUD-01` à `RUD-08`, `RUD-07a`)
+
+**Énoncé** :
+(1) **F0, réponse du fondateur, mot pour mot : « 1 oui, 2a, 3 oui, 4 oui aux deux, 5 oui » (2026-11-30)**, aux cinq questions de `jalons/rud/F0.md` : **Q1** accord de démarrage, lectures d'API additives, aucun écran, un seul fil (RUD, puis RUE) ; **Q2 (a)** RU-22, sélection jointe (`10` RG61.1 à RG61.6) codée en `RUD-08` : contrat, migration, lecture côté agent (file 9) ; **Q3** RU-22, désactivation et transfert d'un compte interne (E21-Q17) au **Lot 5**, E21.5 livré sans ce geste (écart, `06b` §7) ; **Q4 (i)** `RUD-03` sert au backoffice le nom légal et les pseudos du créateur sous le journal `15` RG40, avis `expert-conformite-rgpd` inscrit « avant production » ; **Q4 (ii)** E16-Q06, liste des inscrits : nom public ou alias seul, aucune adresse ; **Q5** pile Supabase locale disponible pour `test:db`
+(2) **Lectures (`architecte`)** : les vingt et une questions de RU-21 et les compléments de `06b` §5 servies, en partie servies ou retirées de l'écran (index : `modele-archi.md` §10 ; réponses : `06a` §6) ; route neuve plutôt qu'enum élargi (`overviewQueueCodeSchema`) ; champ ajouté = clé nouvelle `nullable()` ; route neuve : zod, inventaire T14, `SET LOCAL ROLE`, 404 identique, `no-store` ; aucun montant, taux, net, devise, budget, tarif, e-mail, téléphone ni adresse ; migrations `0335` (03, visuels), `0336` (06), `0337` (07), `0338` (08), en ordre de commit (EC-RUD-A-1)
+(3) **Sécurité (`expert-cybersecurite`)** : **aucun veto** ; volet visuel accordé ; amendements S-1 (porte du visuel à trois arguments, compte de l'URL), S-2 (`publicName` nul sur une réponse filtrée par adresse ou fragment), S-3 (page de marque : chaque issue rendue et validée), S-4 (sélection jointe recréée depuis `0327`, D85 gardée), S-5 (résumés de liste sur les seules lignes visibles), S-6 (`creator_layer_a` à l'agent, assertion des appelants) ; précisions S-7 à S-10 ; tests RUD-T ; I-4 sur `0335` à `0338`
+(4) **RU-24** (part `architecte` et `expert-cybersecurite`) : page de la marque sous une campagne visible et ouverte, au plus 10 campagnes de cette marque que ce créateur voit, chaque lecture journalisée (`brand_page`) et comptée ; aperçus internes en lecture seule (E05-Q05, E06-Q05, E17-Q03), aucun lien du backoffice vers `apps/web` ; aperçu de la marque par elle-même (E10-Q17)
+(5) **RU-25** (part `expert-matching`) : deux faits fermés, `topic` et `audience_country`, calculés à la lecture par une fonction pure unique (`comparedFactsOf`, `apps/api`), sur l'instantané servi et la vitrine publiée propre du créateur ; aucun score, chiffre ni stockage (D11) ; E15 sans fait comparé
+(6) **RU-42** (part `expert-cybersecurite`) : vignettes du portfolio au geste, une ligne `profiles.visual_read` par visuel ; couverture d'E13 chargée avec la carte (vitrine publiée seule)
+
+**Ce qui reste ouvert** : avis `expert-conformite-rgpd` avant `production` sur E06-Q04 (nom légal et pseudos dans la fiche) et sur la sélection jointe absente de l'export du créateur (EC-RUD-S-3) ; EC-RUD-A-2 (`last_seen_at` jamais écrite, Lot 5), EC-RUD-A-3 (`GET /v1/me/campaigns` non paginée, Lot 6), EC-RUD-S-1 (mémoire des couvertures d'E13, mesure à RUK), EC-RUD-S-2 (débit backoffice de la porte du visuel, L2BS-6) ; RU-40 pour la part `product-owner` ; libellés des faits comparés (`expert-marketing`)
+
+**Conséquences** : spécifications amendées par `RUD-00` avant tout code (règle d'or) ; aucun écran, composant ni spec e2e touché, sauf l'appelant du site web retiré (`RUD-07a`) ; revue groupée R et attestation I-4 avant `production` (D71)
+
+**Échéance** : avant le Lot 4

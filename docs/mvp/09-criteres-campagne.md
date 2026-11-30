@@ -805,7 +805,8 @@ ne vendra.
 | Nombre de créateurs recherchés | **Oui** |
 | Dates : limite de candidature, livraison, période de publication | **Oui** |
 | Éléments demandés, campagne réservée aux profils vérifiés | **Oui** |
-| Profil marque publié : nom, logo, secteur, taille, pays, site, présentation, badge et sa date, **fonction** de l'interlocuteur | **Oui** (`06` RG73) |
+| Profil marque publié : nom, logo, secteur, taille, pays, présentation, badge et sa date, **fonction** de l'interlocuteur | **Oui** (`06` RG73) |
+| **Site web de la marque** *(amendé par RUD-00 : RU-23, D87, D93)* | **Jamais** : donnée interne, absente de la réponse servie au créateur (`06` RG17) |
 | **Budget total de la campagne** | **Jamais** |
 | **Référence interne, notes internes, commercial responsable, agent validateur, motif de refus** | **Jamais** |
 | **Nombre de candidatures déjà déposées** | **Jamais** (RG82) |

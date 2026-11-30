@@ -401,6 +401,16 @@ vérification** — accessibles au seul rôle interne, **relayées par l'API, ja
 affaires ; conversations ; consentement et synchronisation ; notes internes ; journal ; données
 personnelles.
 
+*Amendé par RUD-00 (E06-Q04, F0 4-i, D93 ; servi par `RUD-03`) : l'en-tête sert le **nom légal**
+(prénom, nom), l'alias, les thématiques et, par ligne de réseau, le `@` et le pseudo et les parts
+d'audience (pays, âge, genre, cinq pays au plus), avec l'état du profil, sa complétude, les champs en
+attente et les décisions closes de la file 2 (20 au plus). Liste de colonnes explicite (S-8) : jamais
+`contact_email`, `contact_phone`, `address_line`, `postal_code`, `city` ni `profile_url`. Lecture dans
+la transaction qui écrit `history.account_read` (RG40), réponse après `COMMIT` : journal en échec,
+rien servi. Portfolio : identifiants et côtés des visuels approuvés (8 au plus, sans légende ni clé),
+octets au geste, une ligne `profiles.visual_read` par visuel (RU-42). **Avis `expert-conformite-rgpd`
+exigé avant `production`** sur ce nom légal et ces pseudos servis au backoffice (D93, D71).*
+
 **RG43** — **La fiche ne montre jamais** : un code de connexion, un mot de passe, le contenu d'un
 message (il se lit dans le fil, avec journalisation), une donnée enrichie par Apollo (`05` RG107),
 le motif d'une suspension d'un **autre** compte, ni les notes internes portant sur un tiers.
@@ -435,6 +445,14 @@ successifs** (`backoffice.ownership_assignments`), jamais écrasé (`03` C(22)).
 recherche partielle est limitée en débit et journalisée** (`05` RG98), afin qu'une extraction massive
 par l'interface soit **détectable**. Le nombre de **fiches distinctes ouvertes par un même compte
 interne sur 24 h** est surveillé (alerte **AL21**).
+
+*Amendé par RUD-00 (E16-Q06, F0 4-ii, S-2, D93 ; servi par `RUD-01`) : chaque ligne de la liste des
+inscrits porte un **nom public** (nom commercial d'une marque, alias d'un créateur, `null` sans
+profil), jamais l'adresse, même masquée, ni la raison sociale (`06` RG17, S-7). **Sur une réponse
+filtrée par adresse exacte ou par fragment, le nom public est nul sur chaque ligne**, quel que soit le
+rôle : la recherche par adresse exacte n'écrivant rien, une liste d'adresses connues ne doit jamais
+rendre, sans trace, l'alias de chacune. L'alias s'obtient alors en ouvrant la fiche, journalisée
+(RG40). Aucun total d'inscrits n'est servi (RG34, `03` C(17)).*
 
 ---
 
