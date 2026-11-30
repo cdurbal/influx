@@ -36,6 +36,8 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     "db-tests/creator-search-route.test.ts",
     "db-tests/matching-party-blocks.test.ts",
     "db-tests/ops-schema.test.ts",
+    // RUD-01: a new file (committed fixtures, about 10 cases), in shard 1, the shorter one at the last measure
+    "db-tests/rud-queue-overview-route.test.ts",
     // L3F-05: a new file (about 3 s locally), in the shorter shard in CI (4:48 against 5:11 at b0bf605)
     "db-tests/search-selection-requests.test.ts",
     // R2B fix-1: a new file (about 2 s locally), in shard 1

@@ -3,8 +3,9 @@
 // 17b §1.5, §3.11; 21 §J8 commit 5). Shared by apps/api and apps/backoffice.
 // - Only member accounts (advertiser, creator): an internal account is never listed, and its id
 //   answers exactly like an unknown one (15 RG39: the internal record is another record; 18 T14.3).
-// - The list carries NO address and NO name (RG97 lists none): the list is not the directory
-//   (03 C(17)). The address is on the record, whose opening is journaled (RG40).
+// - The list carries NO address (RG97 lists none) and no registered name: the list is not the
+//   directory (03 C(17)). Its public name alone since RUD-01 (03 C(44)), null on a search by address
+//   (S-2). The address is on the record, whose opening is journaled (RG40).
 // - Pagination by cursor, capped by the server; no "everything" page (15 RG34, 02 §9.2).
 // - The synchronisation state is a closed code per destination, translated by the screen (RG99,
 //   D36 open): never the provider's message, never a raw error code, never an Apollo datum (RG107).
@@ -176,7 +177,10 @@ export const accountOwnerSchema = z.strictObject({
   displayName: z.string().nullable(),
 });
 
-/** One line of the list (05 RG97). No address, no name. */
+/**
+ * One line of the list (05 RG97). No address. Its public name only (RUD-01, E16-Q06, F0 4-ii; 03
+ * C(44)): null on every line of an answer searched by address, exact or partial (S-2).
+ */
 export const accountRowSchema = z.strictObject({
   id: z.uuid(),
   createdAt: z.iso.datetime(),
@@ -193,6 +197,13 @@ export const accountRowSchema = z.strictObject({
   }),
   owner: accountOwnerSchema.nullable(),
   lastSeenAt: z.iso.datetime().nullable(),
+  /**
+   * The trading name of a brand (`advertiser_profiles.legal_name`, never the registered name of its
+   * internal block, S-7) or the alias of a creator; null without a profile, and on every line of an
+   * answer filtered by `email` or `q` (S-2: the alias of a known address is read on the journaled
+   * record, RG40). Never the address nor its domain.
+   */
+  publicName: z.string().nullable(),
 });
 export type AccountRow = z.infer<typeof accountRowSchema>;
 

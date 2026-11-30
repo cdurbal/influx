@@ -377,12 +377,18 @@ export type CreatorSearchVolumeRow = {
    */
   count: number;
   since: string;
+  /**
+   * RUD-01 (E04-Q10, 03 C(44)): the trading name of the brand, null without a profile; never the
+   * registered name of its internal block (S-7). No record is read, no journal line written.
+   */
+  brandName: string | null;
 };
 
 /**
  * AL21 (0321 search.creator_search_volume_alerts, admin only): the accounts whose volume is
  * abnormal over the journal of the search, the thresholds read in table by the function itself.
- * An account, a cause, a count and a date: never a filter, never a creator.
+ * An account, a cause, a count, a date and the trading name of the brand: never a filter, never a
+ * creator.
  */
 export async function creatorSearchVolume(
   tx: Transaction,
@@ -392,15 +398,19 @@ export async function creatorSearchVolume(
     cause: CreatorSearchVolumeRow["cause"];
     observed: number;
     since_at: string;
+    brand_name: string | null;
   }>(sql`
     select v.subject_account_id::text as subject_account_id, v.cause, v.observed,
-           to_char(v.since_at at time zone 'UTC', ${ISO_UTC}) as since_at
-      from search.creator_search_volume_alerts() v`);
+           to_char(v.since_at at time zone 'UTC', ${ISO_UTC}) as since_at,
+           p.legal_name as brand_name
+      from search.creator_search_volume_alerts() v
+      left join profiles.advertiser_profiles p on p.account_id = v.subject_account_id`);
   return rows.map((row) => ({
     accountId: row.subject_account_id,
     cause: row.cause,
     count: row.observed,
     since: row.since_at,
+    brandName: row.brand_name,
   }));
 }
 

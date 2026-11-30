@@ -72,6 +72,9 @@ const ROUTES: Readonly<Record<string, { body?: object }>> = {
     },
   },
   "GET /v1/bo/queues/counters": {},
+  // RUD-01: the reads across the nine queues (E04-Q01, E04-Q02; 03 C(43))
+  "GET /v1/bo/queues/overview": {},
+  "GET /v1/bo/queues/attention": {},
   "GET /v1/bo/queues/profiles-advertiser/entries": {},
   "POST /v1/bo/queues/profiles-advertiser/entries/search": { body: {} },
   "POST /v1/bo/queues/profiles-advertiser/entries/:id/open": {},

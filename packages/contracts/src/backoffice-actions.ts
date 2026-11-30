@@ -672,6 +672,12 @@ export const alertSchema = z.strictObject({
    */
   accountId: z.uuid().optional(),
   /**
+   * AL21 only, with `accountId` (RUD-01, E04-Q10; 03 C(44)): the trading name of the brand
+   * (`advertiser_profiles.legal_name`), null without a profile; never the registered name nor a
+   * contact (S-7). Served with the alert, which the admins alone receive, without reading a record.
+   */
+  brandName: z.string().nullable().optional(),
+  /**
    * CA62 "le nombre de lignes en attente": AL25 the lines waiting for the destination, AL24 the
    * failures past the delay, AL26 the lines late, AL27 the gap of the last reconciliation, AL21 the
    * distinct creators served or opened, the searches of the window, the openings of the day, the

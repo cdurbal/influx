@@ -53,6 +53,7 @@ import { withBackofficeSession } from "../identity/backoffice-session.ts";
 import type { IdentityApp } from "../identity/routes.ts";
 import { registerCampaignQueueRoutes } from "./campaign-queue-routes.ts";
 import { registerCreatorQueueRoutes } from "./creator-queues-routes.ts";
+import { registerBackofficeQueueOverviewRoutes } from "./queues-overview-routes.ts";
 import { registerTeamSelectionQueueRoutes } from "./team-selection-queue-routes.ts";
 import { registerBackofficeQueueDecisionRoutes } from "./queues-decision-routes.ts";
 import { registerBackofficeQueueLogoRoutes } from "./queues-logo-routes.ts";
@@ -246,6 +247,8 @@ export function registerBackofficeQueueRoutes(
   registerCampaignQueueRoutes(app, dependencies);
   // Queue 9, the requests for a selection by the team (L3G 10): team-selection-queue-routes.ts
   registerTeamSelectionQueueRoutes(app, dependencies);
+  // The reads across the nine queues (RUD-01): overview and attention, queues-overview-routes.ts
+  registerBackofficeQueueOverviewRoutes(app, dependencies);
 
   app.get(
     "/v1/bo/queues/counters",

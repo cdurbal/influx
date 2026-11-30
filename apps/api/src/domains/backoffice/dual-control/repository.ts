@@ -615,6 +615,9 @@ export async function degradedConfirmations(
   }));
 }
 
+/** A 2V request still waiting for its second validation: the predicate of the list, written once. */
+const PENDING_DUAL_CONTROL = sql`r.state = 'pending' and r.expires_at > now()`;
+
 /** The pending, unexpired 2V requests, newest first (admin, aal2). */
 export async function pendingDualControlIds(
   tx: Transaction,
@@ -623,11 +626,30 @@ export async function pendingDualControlIds(
   const rows = await tx.execute<{ id: string }>(
     sql`select r.id::text as id
           from backoffice.dual_control_requests r
-         where r.state = 'pending' and r.expires_at > now()
+         where ${PENDING_DUAL_CONTROL}
          order by r.requested_at desc, r.id
          limit ${limit}`,
   );
   return rows.map((row) => row.id);
+}
+
+/**
+ * RUD-01 (E04-Q01): how many 2V requests wait, and since when, at the predicate of the list (admin,
+ * aal2: never called for an agent, whose answer is null without a refusal, CA63).
+ */
+export async function pendingDualControlSummary(
+  tx: Transaction,
+): Promise<{ pending: number; oldestRequestedAt: string | null }> {
+  const [row] = await tx.execute<{
+    pending: number;
+    oldest: string | null;
+  }>(
+    sql`select count(*)::integer as pending,
+               to_char(min(r.requested_at) at time zone 'UTC', ${ISO_UTC}) as oldest
+          from backoffice.dual_control_requests r
+         where ${PENDING_DUAL_CONTROL}`,
+  );
+  return { pending: row?.pending ?? 0, oldestRequestedAt: row?.oldest ?? null };
 }
 
 export type AdminRoleGrantRow = {

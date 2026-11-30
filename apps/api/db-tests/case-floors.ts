@@ -57,6 +57,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/reference-taxonomies.test.ts": 180,
   // R2B fix-1 (R2B-T7): --reupload-images against the real triggers, its seed bounds
   "db-tests/seed-reupload-images.test.ts": 4,
+  // RUD-01 (RUD-T01 to T03): the overview and attention of the queues, me, the public names, AL21
+  "db-tests/rud-queue-overview-route.test.ts": 10,
   // L3F-06 (L3F-T6): CA45, CA46 and the openings in AL21, 0326
   "db-tests/search-abuse-alerts.test.ts": 12,
   // L3G-02 (L3G-T2): the caps held by an advisory lock, under two committed connections

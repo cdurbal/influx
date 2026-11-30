@@ -277,6 +277,8 @@ export function registerBackofficeAuthRoutes(
             secondFactor,
             peerControlAvailable: await peerControlAvailable(tx),
             environment: dependencies.environment,
+            // RUD-01 (E04-Q07): the session's own first name, read with its address
+            displayName: profile.displayName,
           };
         },
       );

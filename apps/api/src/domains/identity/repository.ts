@@ -401,6 +401,8 @@ export type OwnProfile = {
   companyName: string | null;
   /** A new trading name of a published brand waiting for review (06 RG9), else null. */
   companyNamePending: string | null;
+  /** The first name of the account (written at the acceptance of an invitation), else null. */
+  displayName: string | null;
 };
 
 /**
@@ -416,9 +418,11 @@ export async function ownProfile(
     preferred_language: string;
     country_code: string;
     declared_status: string;
+    display_name: string | null;
   }>(
     sql`select email, preferred_language::text as preferred_language,
-               country_code::text as country_code, declared_status::text as declared_status
+               country_code::text as country_code, declared_status::text as declared_status,
+               display_name
           from identity.accounts where id = (select influx.current_account_id())`,
   );
   const row = rows[0];
@@ -451,6 +455,7 @@ export async function ownProfile(
     declaredStatus: row.declared_status,
     companyName,
     companyNamePending,
+    displayName: row.display_name,
   };
 }
 

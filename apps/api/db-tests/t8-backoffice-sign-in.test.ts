@@ -468,6 +468,8 @@ describe("B-2, MFA-2, MFA-3, G-1: enrollment in two requests", () => {
       secondFactor: { method: "totp" },
       peerControlAvailable: expect.any(Boolean),
       environment: { name: "development", brevoMode: expect.any(String) },
+      // RUD-01 (E04-Q07): the session's own first name
+      displayName: "J3 backoffice",
     });
 
     watched.push({

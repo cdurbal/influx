@@ -787,3 +787,107 @@ export const closeTeamSelectionResponseSchema = z.strictObject({
 export type CloseTeamSelectionResponse = z.infer<
   typeof closeTeamSelectionResponseSchema
 >;
+
+// ---------------------------------------------------------------------------------------------
+// GET /v1/bo/queues/overview and GET /v1/bo/queues/attention (RUD-01; jalons/rud/modele-archi.md
+// §0.1, §1 E04-Q01, E04-Q02; modele-secu.md; 03 §3.7 C(43); 15 RG28, RG34, RG36)
+// - The reads across the queues carry their OWN enum: `queueCodeSchema` types a map of a component
+//   (QUEUE_ADDRESS), widening it would touch the screens (modele-archi §0.1).
+// - Filtered by role, with the very list functions and policies of each queue (RG36: an account the
+//   caller holds is masked; queue 7 hides an entry from its first examiner, 0312); the dual control is
+//   null for an agent (CA63). Numbers, codes, instants and the label a list already serves: no read of
+//   a record, no journal line (03 C(43)).
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * The nine queues, in the order of the rail. The literals of queues 2, 3 and 7 are those of
+ * CREATOR_REVIEW_QUEUE, PORTFOLIO_REVIEW_QUEUE (creator-queues.ts) and CAMPAIGN_REVIEW_QUEUE
+ * (campaign-review.ts), which import this file and cannot be imported by it.
+ */
+export const OVERVIEW_QUEUE_CODES = [
+  BRAND_REVIEW_QUEUE,
+  "profiles_creator",
+  "portfolio_moderation",
+  VERIFICATION_CREATORS_QUEUE,
+  VERIFICATION_BRANDS_QUEUE,
+  VERIFICATION_DISPUTES_QUEUE,
+  IDENTITY_CHANGE_QUEUE,
+  "campaigns",
+  TEAM_SELECTION_QUEUE,
+] as const;
+export const overviewQueueCodeSchema = z.enum(OVERVIEW_QUEUE_CODES);
+export type OverviewQueueCode = z.infer<typeof overviewQueueCodeSchema>;
+
+/** The counters of one queue, the fields of `queueCountersSchema` (15 RG28), as the caller sees it. */
+export const overviewQueueSchema = z.strictObject({
+  queue: overviewQueueCodeSchema,
+  pending: z.number().int().nonnegative(),
+  oldestCreatedAt: instantSchema.nullable(),
+  overdue: z.number().int().nonnegative(),
+  unclaimed: z.number().int().nonnegative(),
+  lastDecidedAt: instantSchema.nullable(),
+  policy: queuePolicySchema,
+});
+export type OverviewQueue = z.infer<typeof overviewQueueSchema>;
+
+export const queueOverviewResponseSchema = z.strictObject({
+  /** The instant of the database: one for every number of the answer. */
+  asOf: instantSchema,
+  queues: z.array(overviewQueueSchema),
+  /**
+   * The pairs (member account, destination) in failure, the rule of the list of accounts: no live
+   * line, the last state `failed` (05 RG100: a normal case is never counted here, nor added up).
+   */
+  syncFailures: z.strictObject({
+    brevo: z.number().int().nonnegative(),
+    apollo: z.number().int().nonnegative(),
+    oldestAt: instantSchema.nullable(),
+  }),
+  /** The actions awaiting a second validation; null for an agent (adminOnly, CA63), never refused. */
+  dualControl: z
+    .strictObject({
+      pending: z.number().int().nonnegative(),
+      oldestRequestedAt: instantSchema.nullable(),
+    })
+    .nullable(),
+  /** Summed by apps/api over the lines served to the role only: a failure counts once per pair. */
+  totals: z.strictObject({
+    pending: z.number().int().nonnegative(),
+    overdue: z.number().int().nonnegative(),
+  }),
+});
+export type QueueOverviewResponse = z.infer<typeof queueOverviewResponseSchema>;
+
+/** 15 RG34: each block of « À traiter » is cut at this many lines, `more` saying it was. */
+export const ATTENTION_BLOCK_SIZE = 20;
+
+/**
+ * One entry to handle: its queue, its id, the label its list already serves (the trading name of a
+ * brand, the alias of a creator, the title of a campaign; never a handle nor a registered name), its
+ * frozen deadline (D81) and, when the caller holds it, the instant of his claim.
+ */
+export const attentionItemSchema = z.strictObject({
+  queue: overviewQueueCodeSchema,
+  entryId: z.uuid(),
+  label: z.string().nullable(),
+  slaDueAt: instantSchema,
+  claimedAt: instantSchema.nullable(),
+});
+export type AttentionItem = z.infer<typeof attentionItemSchema>;
+
+export const attentionBlockSchema = z.strictObject({
+  items: z.array(attentionItemSchema).max(ATTENTION_BLOCK_SIZE),
+  more: z.boolean(),
+});
+export type AttentionBlock = z.infer<typeof attentionBlockSchema>;
+
+export const queueAttentionResponseSchema = z.strictObject({
+  asOf: instantSchema,
+  /** The open entries past their deadline, the oldest deadline first. */
+  overdue: attentionBlockSchema,
+  /** The live claims of the caller alone, the most recent first. */
+  claims: attentionBlockSchema,
+});
+export type QueueAttentionResponse = z.infer<
+  typeof queueAttentionResponseSchema
+>;

@@ -274,5 +274,10 @@ export const backofficeMeResponseSchema = z.strictObject({
    */
   peerControlAvailable: z.boolean(),
   environment: backofficeEnvironmentSchema,
+  /**
+   * RUD-01 (E04-Q07, 03 C(43) table): the first name of THIS session's account, written at the
+   * acceptance of its invitation; null when none. No initial: no column holds a last name.
+   */
+  displayName: z.string().nullable(),
 });
 export type BackofficeMeResponse = z.infer<typeof backofficeMeResponseSchema>;

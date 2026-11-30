@@ -568,6 +568,8 @@ describe("L3E-T10 GET /v1/bo/alerts raises AL21 for the admin, never for an agen
         destination: null,
         setting: null,
         accountId: brand,
+        // RUD-01 (E04-Q10): this brand has no profile, hence no trading name
+        brandName: null,
         count: 2,
         since: expect.any(String),
       },

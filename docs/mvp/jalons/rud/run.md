@@ -6,7 +6,7 @@
 | S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | fait | modele-secu.md : aucun veto ; volet visuel 0335 accordé ; S-1 à S-6 (porte à 3 args, alias sans filtre d'adresse, refus validé, base 0327) ; I-4 03 06 07 08 |
 | M | M.md | arbitrage | opus | high | expert-matching | fait | modele-matching.md : comparedFactsOf (D/search/open-campaigns), faits topic et audience_country, sujets campaign et brand ; aucun chiffre ; E15 sans appel |
 | 00 | 00.md | commit | opus | high | expert-database | fait | 02 §9.4, 03 §3.7 C(43)-C(49), 04, 06 (site web interne), 15 RG42 RG50, R06a §6, R06b §5 §7, D93 ; aucun code, aucune question RU-21 sans réponse |
-| 01 | 01.md | commit | opus | high | dev-react-node | à faire | |
+| 01 | 01.md | commit | opus | high | dev-react-node | fait | overview, attention par file et rôle (RG36, CA63), coupe 20 ; me.displayName sans initiale ; publicName nul sous filtre adresse (S-2) ; AL21 brandName |
 | 02 | 02.md | commit | opus | high | dev-react-node | à faire | |
 | 03 | 03.md | commit | opus | high | dev-react-node | à faire | |
 | 04 | 04.md | commit | opus | high | dev-react-node | à faire | |

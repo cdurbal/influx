@@ -242,6 +242,8 @@ export function creatorSearchVolumeAlerts(
     destination: null,
     setting: null,
     accountId: row.accountId,
+    // RUD-01 (E04-Q10): the trading name, with the account it names, never a record read
+    brandName: row.brandName,
     count: row.count,
     since: row.since,
   }));

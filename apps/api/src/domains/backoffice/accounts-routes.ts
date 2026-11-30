@@ -156,6 +156,8 @@ function rowOf(row: MemberAccountRow): AccountRow {
     },
     owner: row.owner,
     lastSeenAt: row.lastSeenAt,
+    // 03 C(44), S-2: null on a search by address (the repository does not read it there)
+    publicName: row.publicName,
   };
 }
 

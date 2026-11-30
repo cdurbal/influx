@@ -268,6 +268,7 @@ type Row = {
   >;
   owner: { accountId: string; displayName: string | null } | null;
   source: { utmSource: string | null; viaInvitation: boolean };
+  publicName: string | null;
 };
 type ListBody = { items: Row[]; nextCursor: string | null; search: string };
 
@@ -456,7 +457,7 @@ describe("T14 on every route of /v1/bo/accounts (18 T14.1; 03 §6.2)", () => {
 });
 
 describe("GET /v1/bo/accounts (05 RG97, RG99, RG100; 15 RG34)", () => {
-  it("lists the member accounts newest first, never an internal one, with no address nor name", async () => {
+  it("lists the member accounts newest first, never an internal one, with no address and its public name only", async () => {
     const response = await get(app(), listUrl({}), agent.session);
     expect(response.statusCode).toBe(200);
     expect(response.headers["cache-control"]).toBe("no-store");
@@ -469,7 +470,13 @@ describe("GET /v1/bo/accounts (05 RG97, RG99, RG100; 15 RG34)", () => {
     expect(body.nextCursor).toBeNull();
     // RG97 lists no address: the list is not the directory (03 C(17))
     expect(response.body).not.toContain("@");
-    expect(response.body).not.toContain("Maison");
+    // RUD-01 (03 C(44), F0 4-ii, amended by RUD-00): the trading name of the brand is its public
+    // name, served once on its own line and nowhere else; the creator has no public profile here
+    expect(body.items.map((row) => row.publicName)).toEqual([
+      null,
+      `Maison ${alpha.accountId.slice(0, 8)}`,
+    ]);
+    expect(response.body.split("Maison")).toHaveLength(2);
   });
 
   it("gives each destination its state and its cause in clear, a normal case apart from a failure (RG99, RG100)", async () => {

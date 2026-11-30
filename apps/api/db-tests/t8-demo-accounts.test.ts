@@ -372,6 +372,8 @@ describe("J3 « Terminé quand »: the four demo accounts reach their own space"
       secondFactor: { method: "totp" },
       peerControlAvailable: expect.any(Boolean),
       environment: { name: "development", brevoMode: expect.any(String) },
+      // RUD-01 (E04-Q07): the session's own first name
+      displayName: account.displayName,
     });
     return [secret, firstCode, nextCode, session];
   }

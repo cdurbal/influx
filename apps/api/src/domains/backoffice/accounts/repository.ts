@@ -60,6 +60,8 @@ export type MemberAccountRow = {
   apollo: RawSyncState;
   owner: { accountId: string; displayName: string | null } | null;
   lastSeenAt: string | null;
+  /** The trading name of a brand or the alias of a creator (03 C(44)); null without a profile. */
+  publicName: string | null;
 };
 
 export type MemberAccountDetail = MemberAccountRow & {
@@ -103,6 +105,7 @@ type RawRow = {
   a_last_status: string | null;
   a_last_code: string | null;
   a_last_attempt_at: string | null;
+  public_name: string | null;
   email?: string;
   email_status?: "unknown" | "deliverable" | "undeliverable";
   company_name?: string | null;
@@ -214,6 +217,8 @@ async function memberAccounts(
     filters: AccountFilters;
     limit: number;
     detail: boolean;
+    /** S-2: false on a search by address, exact or partial: the public name is not even read. */
+    publicName: boolean;
   },
 ): Promise<RawRow[]> {
   const conditions = whereOf(options.filters);
@@ -229,6 +234,15 @@ async function memberAccounts(
   const detailJoin = options.detail
     ? sql`left join profiles.advertiser_profiles ap on ap.account_id = a.id`
     : sql``;
+  // 03 C(44), S-7: the trading name (`advertiser_profiles.legal_name`), never the registered name of
+  // the internal block; the alias of the creator's public profile
+  const publicName = options.publicName
+    ? sql`case when r.role = 'advertiser'
+                 then (select pa.legal_name from profiles.advertiser_profiles pa
+                        where pa.account_id = a.id)
+                 else (select pc.alias from profiles.creator_public_profiles pc
+                        where pc.account_id = a.id) end`
+    : sql`null::text`;
   return tx.execute<RawRow>(sql`
     select * from (
       select a.id::text as id, a.id as account_uuid, a.created_at as created_at_ts,
@@ -248,7 +262,8 @@ async function memberAccounts(
              b_live_status, b_live_attempts, b_live_available_at,
              b_last_status, b_last_code, b_last_attempt_at,
              a_live_status, a_live_attempts, a_live_available_at,
-             a_last_status, a_last_code, a_last_attempt_at
+             a_last_status, a_last_code, a_last_attempt_at,
+             ${publicName} as public_name
              ${detailColumns}
         from identity.accounts a
         join identity.account_roles r
@@ -323,10 +338,14 @@ function rowOf(row: RawRow): MemberAccountRow {
         ? null
         : { accountId: row.owner_id, displayName: row.owner_name },
     lastSeenAt: row.last_seen_at,
+    publicName: row.public_name,
   };
 }
 
-/** 05 RG97, RG98: one page of the list, newest first; `limit` lines at most. */
+/**
+ * 05 RG97, RG98: one page of the list, newest first; `limit` lines at most. A search by address,
+ * exact or partial, reads no public name (S-2): the alias of a known address is read on the record.
+ */
 export async function listMemberAccounts(
   tx: Transaction,
   filters: AccountFilters,
@@ -343,6 +362,7 @@ export async function listMemberAccounts(
     filters,
     limit,
     detail: false,
+    publicName: filters.email === undefined && filters.fragment === undefined,
   });
   return rows.map(rowOf);
 }
@@ -357,6 +377,7 @@ export async function memberAccountDetail(
     filters: {},
     limit: 1,
     detail: true,
+    publicName: true,
   });
   if (row === undefined) {
     return null;
@@ -368,6 +389,47 @@ export async function memberAccountDetail(
     companyName: row.company_name ?? null,
     suspendedAt: row.suspended_at ?? null,
     deletedAt: row.deleted_at ?? null,
+  };
+}
+
+export type FailedSyncPairs = {
+  brevo: number;
+  apollo: number;
+  oldestAt: string | null;
+};
+
+/**
+ * RUD-01 (E04-Q01, E21-Q02): the pairs (member account, destination) in failure, the rule of the
+ * list (BREVO_STATE, APOLLO_STATE): no live line of that destination, the last state `failed`. A
+ * skipped line is a normal case, never counted here (05 RG100).
+ */
+export async function failedSyncPairs(
+  tx: Transaction,
+): Promise<FailedSyncPairs> {
+  const [row] = await tx.execute<{
+    brevo: number;
+    apollo: number;
+    oldest_at: string | null;
+  }>(sql`
+    select count(*) filter (where s.destination = 'brevo_contact')::integer as brevo,
+           count(*) filter (where s.destination = 'apollo_contact')::integer as apollo,
+           to_char(min(s.last_attempt_at) at time zone 'UTC', ${ISO_UTC}) as oldest_at
+      from leads.contact_sync_states s
+     where s.last_status = 'failed'
+       and s.destination in ('brevo_contact', 'apollo_contact')
+       and exists (select 1 from identity.account_roles r
+                    where r.account_id = s.account_id and r.role in ('advertiser', 'creator'))
+       and not exists (select 1 from leads.outbox_events live
+                        where live.subject_key = 'account:' || s.account_id::text
+                          and live.destination = s.destination
+                          and live.status in ('pending', 'processing'))`);
+  if (row === undefined) {
+    throw new Error("the failed pairs returned no row");
+  }
+  return {
+    brevo: row.brevo,
+    apollo: row.apollo,
+    oldestAt: row.oldest_at,
   };
 }
 

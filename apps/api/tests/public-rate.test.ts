@@ -156,6 +156,9 @@ const SESSION_ROUTES: readonly string[] = [
   "GET /v1/bo/ops/traffic",
   "GET /v1/bo/ops/processes",
   "GET /v1/bo/queues/counters",
+  // RUD-01: the reads across the nine queues, behind the backoffice session
+  "GET /v1/bo/queues/overview",
+  "GET /v1/bo/queues/attention",
   "GET /v1/bo/queues/profiles-advertiser/entries",
   "POST /v1/bo/queues/profiles-advertiser/entries/search",
   "POST /v1/bo/queues/profiles-advertiser/entries/:id/open",
