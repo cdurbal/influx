@@ -22,7 +22,7 @@ Identifiants `RUA` à `RUL` (lot hors numérotation entière, comme DS, SN, RK) 
 ## Jalons
 | ID | Objectif (une phrase) | Spécifications (tranches) | Migrations | Écrans | Tests porteurs | Dépend de | Commits estimés | Critère de fin |
 |---|---|---|---|---|---|---|---|---|
-| **RUA** | Spécifications amendées, tokens, gardes, outillage de comparaison et jeu de recette | `22` `03`, `04`, `05`, `06b` §4 | — | — | `guards`, `keo-tokens`, `vitrine-unchanged` ; N1 à N3 sur la maquette elle-même | RU-00 à RU-20 | 8 | Maquette contre maquette : 0 écart ; vitrine inchangée |
+| **RUA** ✅ | Spécifications amendées, tokens, gardes, outillage de comparaison et jeu de recette | `22` `03`, `04`, `05`, `06b` §4 | — | — | `guards`, `keo-tokens`, `vitrine-unchanged` ; N1 à N3 sur la maquette elle-même | RU-00 à RU-20 | 8 | Maquette contre maquette : 0 écart ; vitrine inchangée |
 | **RUB** ✅ | Composants membres et coquille | `22` `02a`, `02b` ; E01.0 | — | Coquille membres | `member-primitives`, `member-shell`, `charter-*`, AN-2 | RUA | 10 | Planche d'états validée par `expert-ux` ; axe 0 |
 | **RUC** ✅ | Composants, coquille et cadres du backoffice | `02a`, `02b` ; E04 (coquille) ; `17b` §1.7, §2 | — | Coquille BO, E19.1 | `bo-nav*`, `claimed-entry-view`, `backoffice-queue` | RUA ; RUB-07, RUB-09 pour RUC-07 | 9 | Cadre unique de décision sans changement de verrou ni de journal |
 | **RUD** | Lectures d'API additives que les maquettes affichent (si RU-21 = B) | `06b` §5 ; §8 des fiches | `0335`… si RU-22 | — | T1, T2, T9, T14, TM11, TM12, suite base | RUA ; RU-21 à RU-25 | 9 | Aucun champ retiré ; droits et journal prouvés |
