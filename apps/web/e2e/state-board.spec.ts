@@ -2278,6 +2278,9 @@ test("RUB-T9 09b: the mosaic or the carousel, their dialog by the keyboard with 
   await chevron.click();
   await expect(dialog).not.toHaveAttribute("open", "");
   await expect(all).toBeFocused();
+  // The dialog leaves the tree only once its closing animation is over: until then its body, which has the
+  // name of the carousel, answers the same query (strict mode) at 375 px.
+  await expect(dialog).toBeHidden();
 
   // An inert action of a preview: unavailable, explained, and nothing happens.
   const inert = board.locator(

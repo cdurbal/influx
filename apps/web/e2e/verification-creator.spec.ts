@@ -10,9 +10,11 @@
 // instructions, a real image sent as raw bytes and a PDF refused without costing the rest, the follow-up,
 // a refusal and the badge with its period and its source. No agent screen is run here, no amount, rate or
 // price anywhere (D78).
+import type { Page } from "@playwright/test";
 import { seedMember } from "./support/account";
 import { retireInternals, seedColleague } from "./support/backoffice";
 import { expect, open, reload, test, title } from "./support/journey";
+import { settled } from "./support/rendering";
 import { WEB_ORIGIN } from "./support/servers";
 import {
   disputesOf,
@@ -43,6 +45,16 @@ import {
 } from "./support/verification";
 import enCreatorProfile from "@/locales/en/creator-profile.json" with { type: "json" };
 import frCreatorProfile from "@/locales/fr/creator-profile.json" with { type: "json" };
+
+/**
+ * The send button, active and its colour transition over: the first piece enables it, and axe measures the
+ * contrast of a background still changing (120 ms) as a lack of it.
+ */
+async function sendButtonSettled(page: Page, name: string): Promise<void> {
+  const send = page.getByRole("button", { name });
+  await expect(send).not.toHaveAttribute("aria-disabled", "true");
+  await settled(send);
+}
 
 test.afterAll(async () => {
   await retireInternals();
@@ -541,6 +553,7 @@ test("a creator deposits the evidence of an audience in French, from the conditi
     status: "draft",
     active: 1,
   });
+  await sendButtonSettled(page, copy.audience.deposit.submit);
   await expectAxe(page, "audience, screen 2, fr", [375]);
 
   // The request is sent; an agent has the last word, the database writes what his door writes.
@@ -631,6 +644,7 @@ test("a creator deposits the evidence of an audience in English: the condition l
   await expect(page.locator("[data-piece]")).toContainText(
     /Screenshot 1: \d+ × \d+ px, \d+\s?kB/,
   );
+  await sendButtonSettled(page, copy.audience.deposit.submit);
   await expectAxe(page, "audience, screen 2, en", [375]);
   await page
     .getByRole("button", { name: copy.audience.deposit.submit })
