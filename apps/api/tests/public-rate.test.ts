@@ -195,6 +195,8 @@ const SESSION_ROUTES: readonly string[] = [
   // RUD-04: the campaigns « Liée à » may name and the first names of the team, behind the session
   "POST /v1/bo/campaigns/linkable/search",
   "GET /v1/bo/agents",
+  // RUD-05: the active logo of a brand account, behind the backoffice session
+  "GET /v1/bo/accounts/:id/brand-logo",
   // L2G 11: queue 2 (the creator profiles) and queue 3 (the visuals of the portfolios)
   "GET /v1/bo/queues/profiles-creator/entries",
   "POST /v1/bo/queues/profiles-creator/entries/search",

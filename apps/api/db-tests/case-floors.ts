@@ -65,6 +65,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/rud-creator-record-route.test.ts": 11,
   // RUD-04 (RUD-T07, RUD-T04): the cover, headline and topics of a card, the linkable campaigns, the team
   "db-tests/rud-identified-search-reads.test.ts": 8,
+  // RUD-05 (RUD-T08, RUD-T14): missingCount, the cycle and reviews of the brand, the entry lock, the brand logo
+  "db-tests/rud-campaign-reads.test.ts": 13,
   // L3F-06 (L3F-T6): CA45, CA46 and the openings in AL21, 0326
   "db-tests/search-abuse-alerts.test.ts": 12,
   // L3G-02 (L3G-T2): the caps held by an advisory lock, under two committed connections

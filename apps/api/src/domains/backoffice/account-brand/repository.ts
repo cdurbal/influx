@@ -115,3 +115,45 @@ export async function brandRecordOf(
     },
   };
 }
+
+/** The active logo of a brand as its row describes it; the bytes are read from Storage by `objectKey`. */
+export type ActiveBrandLogoObject = {
+  objectKey: string;
+  byteSize: number;
+  width: number;
+  height: number;
+  updatedAt: string;
+};
+
+/**
+ * The ACTIVE logo of a brand account, or null (RUD-05, E17-Q02). A row `in_review` is never read here: it
+ * stays on the journaled route of queue 1. The agent reads the table in aal2 (0204 §5.1); the active logo is
+ * the public object a creator sees on an open campaign (03 C(39)), so the read writes no line.
+ */
+export async function readActiveBrandLogo(
+  tx: Transaction,
+  accountId: string,
+): Promise<ActiveBrandLogoObject | null> {
+  const rows = await tx.execute<{
+    object_key: string;
+    byte_size: number;
+    width: number;
+    height: number;
+    updated_at: string;
+  }>(sql`
+    select l.object_key, l.byte_size::integer as byte_size, l.width::integer as width,
+           l.height::integer as height,
+           to_char(coalesce(l.activated_at, l.created_at) at time zone 'UTC', ${ISO_UTC}) as updated_at
+      from profiles.brand_logo_objects l
+     where l.account_id = ${accountId}::uuid and l.state = 'active'::profiles.brand_logo_state`);
+  const row = rows[0];
+  return row === undefined
+    ? null
+    : {
+        objectKey: row.object_key,
+        byteSize: row.byte_size,
+        width: row.width,
+        height: row.height,
+        updatedAt: row.updated_at,
+      };
+}

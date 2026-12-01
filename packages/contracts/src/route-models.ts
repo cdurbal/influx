@@ -27,6 +27,7 @@ export const API_ROUTE_MODELS: readonly string[] = [
   "/v1/bo/accounts/:id",
   "/v1/bo/accounts/:id/badges",
   "/v1/bo/accounts/:id/badges/:badgeId/revocation",
+  "/v1/bo/accounts/:id/brand-logo",
   "/v1/bo/accounts/:id/brevo-suppression/lift",
   "/v1/bo/accounts/:id/campaigns/search",
   "/v1/bo/accounts/:id/corrections",

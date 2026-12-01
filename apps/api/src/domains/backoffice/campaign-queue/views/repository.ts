@@ -513,6 +513,14 @@ export type EntryHistoryRow = {
   state: "open" | "published" | "rejected" | "withdrawn";
   createdAt: string;
   closedAt: Instant;
+  slaDueAt: string;
+  overdue: boolean;
+  /** The lock of an open entry (a live holder or none); null once the entry is closed. */
+  claim: {
+    holder: NamedRef | null;
+    claimedAt: Instant;
+    claimExpiresAt: Instant;
+  } | null;
   decision: CampaignEntryView["decision"];
   firstReviewedBy: NamedRef | null;
   firstReviewedAt: Instant;
@@ -528,6 +536,13 @@ export async function readCampaignEntryHistory(
     state: EntryHistoryRow["state"];
     created_at: string;
     closed_at: Instant;
+    sla_due_at: string;
+    overdue: boolean;
+    held: boolean;
+    claimed_by: string | null;
+    holder_name: string | null;
+    claimed_at: Instant;
+    claim_expires_at: Instant;
     decided_at: Instant;
     decided_by: string | null;
     decided_by_name: string | null;
@@ -541,12 +556,20 @@ export async function readCampaignEntryHistory(
     select e.id::text as id, e.state::text as state,
            to_char(e.created_at at time zone 'UTC', ${ISO_UTC}) as created_at,
            to_char(e.closed_at at time zone 'UTC', ${ISO_UTC}) as closed_at,
+           to_char(e.sla_due_at at time zone 'UTC', ${ISO_UTC}) as sla_due_at,
+           (e.state = 'open' and e.sla_due_at < now()) as overdue,
+           (e.state = 'open' and e.claimed_by_account_id is not null
+              and e.claim_expires_at > now()) as held,
+           e.claimed_by_account_id::text as claimed_by, h.display_name as holder_name,
+           to_char(e.claimed_at at time zone 'UTC', ${ISO_UTC}) as claimed_at,
+           to_char(e.claim_expires_at at time zone 'UTC', ${ISO_UTC}) as claim_expires_at,
            to_char(e.decided_at at time zone 'UTC', ${ISO_UTC}) as decided_at,
            e.decided_by_account_id::text as decided_by, db.display_name as decided_by_name,
            e.sla_breached, e.rejection_reason_code, e.member_message,
            e.first_reviewed_by_account_id::text as first_by, fr.display_name as first_by_name,
            to_char(e.first_reviewed_at at time zone 'UTC', ${ISO_UTC}) as first_at
       from campaigns.campaign_review_entries e
+      left join identity.accounts h on h.id = e.claimed_by_account_id
       left join identity.accounts db on db.id = e.decided_by_account_id
       left join identity.accounts fr on fr.id = e.first_reviewed_by_account_id
      where e.campaign_id = ${campaignId}::uuid
@@ -557,6 +580,16 @@ export async function readCampaignEntryHistory(
     state: r.state,
     createdAt: r.created_at,
     closedAt: r.closed_at,
+    slaDueAt: r.sla_due_at,
+    overdue: r.overdue,
+    claim:
+      r.state !== "open"
+        ? null
+        : {
+            holder: r.held ? refOf(r.claimed_by, r.holder_name) : null,
+            claimedAt: r.held ? r.claimed_at : null,
+            claimExpiresAt: r.held ? r.claim_expires_at : null,
+          },
     decision:
       r.decided_at === null
         ? null

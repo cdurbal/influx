@@ -10,7 +10,7 @@
 | 02 | 02.md | commit | opus | high | dev-react-node | fait | entrées par file du rôle, compte tenu = vide (RG36) ; campagnes sans budget, curseur ≤ 50 ; prénom interne seul ; secteur, grantedBy ; 404 S-10 |
 | 03 | 03.md | commit | opus | high | dev-react-node | fait | identité créateur sous le seul history.account_read (S-8, colonnes nommées) ; porte 0335 à 3 args, 1 profiles.visual_read/visuel ; next.label = libellé |
 | 04 | 04.md | commit | opus | high | dev-react-node | fait | ligne : headline, topics, coverVisual (vitrine publiée, sans clé) ; campagnes liables admises, ILIKE littéral (S-9) ; agents actifs hors secours, 200 au plus |
-| 05 | 05.md | commit | sonnet | high | dev-react-node | à faire | |
+| 05 | 05.md | commit | sonnet | high | dev-react-node | fait | missingCount = missingCampaignFields (une lecture) ; reviews 20 max sans agent ni verrou ; claim null si close ; logo actif seul, 404 S-10, sans journal |
 | 06 | 06.md | commit | opus | xhigh | dev-react-node | à faire | |
 | 07a | 07a.md | commit | sonnet | high | dev-react-node | à faire | |
 | 07 | 07.md | commit | opus | xhigh | dev-react-node | à faire | |

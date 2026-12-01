@@ -62,6 +62,7 @@ import {
 import { brandRecordOf } from "./account-brand/repository.ts";
 import { registerBackofficeAccountRecordRoutes } from "./account-record-routes.ts";
 import { creatorRecordOf } from "./account-creator/repository.ts";
+import { registerBackofficeAccountBrandLogoRoutes } from "./account-brand-logo-routes.ts";
 import { registerBackofficeCreatorVisualRoutes } from "./creator-visual-routes.ts";
 import {
   invitationOf,
@@ -420,4 +421,6 @@ export function registerBackofficeAccountRoutes(
   registerBackofficeAccountRecordRoutes(app, dependencies);
   // RUD-03 (RU-42, S-1): the bytes of a visual of a creator record, at the gesture: creator-visual-routes.ts
   registerBackofficeCreatorVisualRoutes(app, dependencies);
+  // RUD-05 (E17-Q02, S-10): the active logo of a brand account: account-brand-logo-routes.ts
+  registerBackofficeAccountBrandLogoRoutes(app, dependencies);
 }

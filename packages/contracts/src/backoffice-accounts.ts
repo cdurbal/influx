@@ -13,6 +13,7 @@
 import { z } from "./zod.ts";
 import { signupDoorSchema, uiLocaleSchema, MAX_EMAIL_LENGTH } from "./auth.ts";
 import {
+  brandLogoSchema,
   brandProfileStatusSchema,
   moderatedFieldCodeSchema,
   rejectionReasonCodeSchema,
@@ -671,6 +672,23 @@ export const creatorVisualQuerySchema = z.strictObject({
   context: creatorVisualContextSchema,
 });
 export type CreatorVisualQuery = z.infer<typeof creatorVisualQuerySchema>;
+
+// ---------------------------------------------------------------------------------------------
+// GET /v1/bo/accounts/:id/brand-logo (RUD-05; jalons/rud/modele-archi.md §5 E17-Q02; modele-secu.md S-10)
+// - The ACTIVE logo of a BRAND account, relayed as the member route does (a WebP square, its bytes in
+//   base64: no address of Storage, no key), or null when the brand has none. A logo waiting for review is
+//   not served here: it stays on the journaled route of queue 1. The active logo is the public object a
+//   creator sees on an open campaign (03 C(39)): no journal line.
+// - An unknown account, an internal one, the caller's own and a creator answer alike (404, S-10, T14.3).
+// - `no-store`, `nosniff`.
+// ---------------------------------------------------------------------------------------------
+
+export const accountBrandLogoResponseSchema = z.strictObject({
+  logo: brandLogoSchema.nullable(),
+});
+export type AccountBrandLogoResponse = z.infer<
+  typeof accountBrandLogoResponseSchema
+>;
 
 // ---------------------------------------------------------------------------------------------
 // POST /v1/bo/accounts/:id/campaigns/search (RUD-02; jalons/rud/modele-archi.md §2 E06-Q02;

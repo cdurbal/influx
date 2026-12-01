@@ -5,7 +5,8 @@
 //   GET  /v1/bo/campaigns/:id: the record of a campaign for an agent. A GET with an effect: the read is
 //        opened by the journaled door of the database (`campaign.record_read`, modele §6), then the agent
 //        reads with his own grants. The budget is read by the key of its band label (D78); the old and new
-//        values of a figure are not served.
+//        values of a figure are not served. Each entry carries its deadline, whether it is overdue and, while open,
+//        its lock (RUD-05, E17-Q02).
 //   POST /v1/bo/campaigns: a draft opened for a brand that called (RG1, Q2): the brand completes and
 //        submits it, never INFLUX.
 //   POST /v1/bo/campaigns/:id/corrections: ONE field, a typed reason (RG94); old and new value kept by the
@@ -117,7 +118,21 @@ export function registerCampaignRecordRoutes(
                     CampaignRecordResponse["duplicateOf"]
                   >["status"],
                 },
-          entries: await readCampaignEntryHistory(tx, campaignId),
+          // RUD-05 (E17-Q02): the deadline and the lock of an entry, beside its dates; the lock is told in
+          // the caller's terms (`heldByCaller`) like the queues do
+          entries: (await readCampaignEntryHistory(tx, campaignId)).map(
+            ({ claim, ...entry }) => ({
+              ...entry,
+              claim:
+                claim === null
+                  ? null
+                  : {
+                      ...claim,
+                      heldByCaller:
+                        claim.holder?.accountId === context.accountId,
+                    },
+            }),
+          ),
           interventions: await readCampaignInterventions(tx, campaignId),
         };
       });

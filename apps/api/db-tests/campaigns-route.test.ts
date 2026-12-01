@@ -252,6 +252,7 @@ describe("L3B-T8 the list and the creation (09 RG108, CA2, CA72)", () => {
         "createdAt",
         "endsOn",
         "id",
+        "missingCount",
         "refusal",
         "startsOn",
         "status",

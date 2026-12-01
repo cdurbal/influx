@@ -8,7 +8,11 @@
 // - The submission is campaigns.submit_own_campaign() (0305), the only member transition: 42501
 //   forbidden (nobody's campaign), 55000 (state, profile), 23514 (missing fields, declaration).
 // No amount is computed here and no column the brand holds no right on is named (D78).
-import type { CampaignRefusal } from "@influx/contracts/campaign";
+import {
+  CAMPAIGN_REVIEW_LINES_MAX,
+  type CampaignRefusal,
+  type CampaignReviewLine,
+} from "@influx/contracts/campaign";
 import { sql, type SQL } from "drizzle-orm";
 import type { Transaction } from "../../db/index.ts";
 
@@ -81,6 +85,9 @@ export type StoredDeliverable = {
  */
 export type StoredRefusal = Omit<CampaignRefusal, "followUp">;
 
+/** One examination of the campaign, by the columns the brand holds on its entries (0307 §5.1). */
+export type StoredReviewLine = CampaignReviewLine;
+
 /** The campaign as stored: what `campaigns.campaigns` and its child tables hold, nothing computed. */
 export type StoredCampaign = {
   id: string;
@@ -118,6 +125,12 @@ export type StoredCampaign = {
   endsOn: string | null;
   maxApplications: number | null;
   authorizationsDeclaredAt: string | null;
+  /** The cycle the brand reads (0309): when it was paused and by whom, when it was closed (RUD-05, E18-Q5). */
+  pausedAt: string | null;
+  pauseOrigin: "brand" | "influx" | null;
+  closedAt: string | null;
+  /** The examinations, the most recent first, 20 at most: dates and state, never an agent nor a lock. */
+  reviews: StoredReviewLine[];
   /** The sector of the product is sensitive (09 RG84), read by join, never copied (modele §2). */
   sectorIsSensitive: boolean;
   /** Why INFLUX refused it, while the campaign is `rejected`; null in every other state (RG10, CA59). */
@@ -159,6 +172,10 @@ type StoredRow = {
   ends_on: string | null;
   max_applications: number | null;
   authorizations_declared_at: string | null;
+  paused_at: string | null;
+  pause_origin: "brand" | "influx" | null;
+  closed_at: string | null;
+  reviews: StoredReviewLine[];
   sector_is_sensitive: boolean;
   refusal: StoredRefusal | null;
   deliverables: StoredDeliverable[];
@@ -188,6 +205,23 @@ function refusalColumn(): SQL {
                where e.campaign_id = c.id and c.status = 'rejected' and e.state = 'rejected'
                order by e.decided_at desc, e.id
                limit 1)`;
+}
+
+/**
+ * The examinations of the campaign, the most recent first, as JSON (RUD-05, E18-Q5): when each was sent and
+ * decided, and its state, by the columns the brand holds (0307 §5.1). The agent, the lock and the deadline
+ * are not columns of the brand.
+ */
+function reviewsColumn(): SQL {
+  return sql`coalesce((select jsonb_agg(jsonb_build_object(
+                                 'submittedAt', to_char(r.created_at at time zone 'UTC', ${ISO_UTC}),
+                                 'decidedAt', to_char(r.decided_at at time zone 'UTC', ${ISO_UTC}),
+                                 'state', r.state) order by r.created_at desc, r.id desc)
+                          from (select e.id, e.created_at, e.decided_at, e.state::text as state
+                                  from campaigns.campaign_review_entries e
+                                 where e.campaign_id = c.id
+                                 order by e.created_at desc, e.id desc
+                                 limit ${CAMPAIGN_REVIEW_LINES_MAX}) r), '[]'::jsonb)`;
 }
 
 function toStored(row: StoredRow): StoredCampaign {
@@ -229,6 +263,10 @@ function toStored(row: StoredRow): StoredCampaign {
     endsOn: row.ends_on,
     maxApplications: row.max_applications,
     authorizationsDeclaredAt: row.authorizations_declared_at,
+    pausedAt: row.paused_at,
+    pauseOrigin: row.pause_origin,
+    closedAt: row.closed_at,
+    reviews: row.reviews,
     sectorIsSensitive: row.sector_is_sensitive === true,
     refusal: row.refusal,
     keyMessages: row.keyMessages,
@@ -243,15 +281,16 @@ function toStored(row: StoredRow): StoredCampaign {
 }
 
 /**
- * One of the session's own campaigns, or null when the id is nobody's or another brand's (the same
- * answer, T14). `lock`: the row is locked for the rest of the transaction, so that two saves at the
- * same moment (autosave from two tabs) are serialised and the second reads what the first committed.
+ * The session's own campaigns that `condition` keeps, as stored: ONE statement for the record and for
+ * the lists that need the whole row (the count of missing fields), so that both read the same columns.
+ * The account is the one of the transaction context, never a parameter. `lock`: the rows are locked for the
+ * rest of the transaction.
  */
-export async function readOwnCampaign(
+async function selectOwnCampaigns(
   tx: Transaction,
-  campaignId: string,
-  options: { lock?: boolean } = {},
-): Promise<StoredCampaign | null> {
+  condition: SQL,
+  lock: boolean,
+): Promise<StoredCampaign[]> {
   const rows = await tx.execute<StoredRow>(sql`
     select c.id::text as id, c.status::text as status,
            to_char(c.submitted_at at time zone 'UTC', ${ISO_UTC}) as submitted_at,
@@ -273,6 +312,10 @@ export async function readOwnCampaign(
            c.max_applications,
            to_char(c.authorizations_declared_at at time zone 'UTC', ${ISO_UTC})
              as authorizations_declared_at,
+           to_char(c.paused_at at time zone 'UTC', ${ISO_UTC}) as paused_at,
+           c.pause_origin,
+           to_char(c.closed_at at time zone 'UTC', ${ISO_UTC}) as closed_at,
+           ${reviewsColumn()} as reviews,
            coalesce((select s.is_sensitive from reference.sectors s
                       where s.code = c.sector_code), false) as sector_is_sensitive,
            ${refusalColumn()} as refusal,
@@ -290,11 +333,44 @@ export async function readOwnCampaign(
            ${listColumn("audienceTopics")} as "audienceTopics",
            ${listColumn("requestedItems")} as "requestedItems"
       from campaigns.campaigns c
-     where c.id = ${campaignId}::uuid
-       and c.advertiser_account_id = (select influx.current_account_id())
-       ${options.lock === true ? sql`for update of c` : sql``}`);
-  const row = rows[0];
-  return row === undefined ? null : toStored(row);
+     where c.advertiser_account_id = (select influx.current_account_id())
+       and ${condition}
+     order by c.updated_at desc, c.id
+       ${lock ? sql`for update of c` : sql``}`);
+  return rows.map(toStored);
+}
+
+/**
+ * One of the session's own campaigns, or null when the id is nobody's or another brand's (the same
+ * answer, T14). `lock`: the row is locked for the rest of the transaction, so that two saves at the
+ * same moment (autosave from two tabs) are serialised and the second reads what the first committed.
+ */
+export async function readOwnCampaign(
+  tx: Transaction,
+  campaignId: string,
+  options: { lock?: boolean } = {},
+): Promise<StoredCampaign | null> {
+  const rows = await selectOwnCampaigns(
+    tx,
+    sql`c.id = ${campaignId}::uuid`,
+    options.lock === true,
+  );
+  return rows[0] ?? null;
+}
+
+/**
+ * The session's own campaigns in the given states, as stored (RUD-05, E12-Q1): the list counts what is
+ * missing from a draft and a refused campaign by the very function the form uses, from the same rows.
+ */
+export function readOwnCampaignsInStatuses(
+  tx: Transaction,
+  statuses: readonly string[],
+): Promise<StoredCampaign[]> {
+  return selectOwnCampaigns(
+    tx,
+    sql`c.status::text = any(${textArray(statuses)}::text[])`,
+    false,
+  );
 }
 
 export type CampaignSummaryRow = {

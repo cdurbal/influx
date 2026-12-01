@@ -54,6 +54,7 @@ import {
   passOwnCampaign,
   readActiveCampaignReferences,
   readOwnCampaign,
+  readOwnCampaignsInStatuses,
   replaceCampaignDeliverables,
   replaceCampaignList,
   submitOwnCampaign,
@@ -105,15 +106,26 @@ function viewOf(
   });
 }
 
-/** GET /v1/me/campaigns: the session's own campaigns. */
+/**
+ * GET /v1/me/campaigns: the session's own campaigns. `missingCount` of a draft and of a refused
+ * campaign is the length of `missingCampaignFields` over the stored row, the very list `viewOf` serves as
+ * `missingRequired`: one function, no second count (RUD-05, E12-Q1); null in the other states.
+ */
 export async function readCampaignList(
   tx: Transaction,
 ): Promise<CampaignListResponse> {
   const campaigns = await listOwnCampaigns(tx);
+  const counted = new Map(
+    (await readOwnCampaignsInStatuses(tx, EDITABLE_STATUSES)).map((stored) => [
+      stored.id,
+      missingCampaignFields(stored).length,
+    ]),
+  );
   return campaignListResponseSchema.parse({
     campaigns: campaigns.map((campaign) => ({
       ...campaign,
       refusal: refusalOf(campaign.refusal),
+      missingCount: counted.get(campaign.id) ?? null,
     })),
   });
 }

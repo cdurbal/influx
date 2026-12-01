@@ -399,6 +399,17 @@ export const campaignReferencesSchema = z.strictObject({
 });
 export type CampaignReferences = z.infer<typeof campaignReferencesSchema>;
 
+/** How many examinations the brand's record lists (RUD-05, E18-Q5). */
+export const CAMPAIGN_REVIEW_LINES_MAX = 20;
+
+/** One examination of a campaign as its brand reads it: when it was sent, when it was decided, where it stands. */
+export const campaignReviewLineSchema = z.strictObject({
+  submittedAt: z.iso.datetime(),
+  decidedAt: z.iso.datetime().nullable(),
+  state: z.enum(["open", "published", "rejected", "withdrawn"]),
+});
+export type CampaignReviewLine = z.infer<typeof campaignReviewLineSchema>;
+
 /**
  * GET /v1/me/campaigns/:id: the campaign of the session's own account, as stored (null, `[]` when
  * not entered), what is still missing to submit it, whether its sector asks the declaration of
@@ -449,6 +460,18 @@ export const campaignResponseSchema = z.strictObject({
   requestedItems: z.array(z.string()),
   /** Why INFLUX refused it, while it is `rejected`; null in every other state (RG10, CA59). */
   refusal: campaignRefusalSchema.nullable(),
+  /** When it was paused, while it is `paused`; null otherwise (RUD-05, E18-Q5; the columns of 0309 the brand reads). */
+  pausedAt: z.iso.datetime().nullable(),
+  /** Who paused it: the brand resumes its own pause, never INFLUX's (09 RG8); null while not paused. */
+  pauseOrigin: z.enum(["brand", "influx"]).nullable(),
+  /** When it was closed, while it is `closed`; null otherwise. */
+  closedAt: z.iso.datetime().nullable(),
+  /**
+   * The dates of its examinations, the most recent first (RUD-05, E18-Q5): sent, decided, and the state of
+   * the entry. Never an agent, a lock nor a deadline (no right on those columns, 0307 §5.1); the publication
+   * is the decision `published`.
+   */
+  reviews: z.array(campaignReviewLineSchema).max(CAMPAIGN_REVIEW_LINES_MAX),
   /** The instant the declaration of RG85 was ticked at the last submission; null when none. */
   authorizationsDeclaredAt: z.iso.datetime().nullable(),
   /** The sector of the product asks the declaration of RG85 (09 RG84): read by join, never stored. */
@@ -472,6 +495,11 @@ export const campaignSummarySchema = z.strictObject({
   endsOn: z.string().nullable(),
   /** Why INFLUX refused it, while it is `rejected`; null in every other state (RG10, CA59). */
   refusal: campaignRefusalSchema.nullable(),
+  /**
+   * How many required fields are still missing, for a draft and a refused campaign: the length of the list
+   * the form reads (`missingRequired`, RG4), never a second count; null in every other state (RUD-05, E12-Q1).
+   */
+  missingCount: z.number().int().nonnegative().nullable(),
 });
 export type CampaignSummary = z.infer<typeof campaignSummarySchema>;
 

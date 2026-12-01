@@ -167,6 +167,8 @@ const ROUTES: Readonly<Record<string, { body?: object }>> = {
   // RUD-04 (E13-Q02, E13-Q03): the campaigns « Liée à » may name and the first names of the team (G8)
   "POST /v1/bo/campaigns/linkable/search": { body: {} },
   "GET /v1/bo/agents": {},
+  // RUD-05 (E17-Q02, S-10): the active logo of a brand account
+  "GET /v1/bo/accounts/:id/brand-logo": {},
   // RUD-03 (RU-42, S-1): the bytes of one visual of a creator record, at the gesture, journaled
   "GET /v1/bo/creators/:id/visuals/:visualId": {},
   "POST /v1/bo/campaigns/:id/creator-prefill": {},
@@ -661,6 +663,11 @@ describe("T14.3, T14.4: an object that is not the caller's answers like one that
     ],
     // RUD-03, S-1, S-10: an internal account and the caller's own answer like an unknown one (a visual of
     // another account than `:id`, and every refusal of the door: rud-creator-record-route)
+    // RUD-05, S-10: an internal account and the caller's own answer like an unknown one
+    "GET /v1/bo/accounts/:id/brand-logo": async () => [
+      { who: agent, id: admin.accountId },
+      { who: admin, id: admin.accountId },
+    ],
     "GET /v1/bo/creators/:id/visuals/:visualId": async () => [
       { who: agent, id: admin.accountId },
       { who: admin, id: admin.accountId },

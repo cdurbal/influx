@@ -397,6 +397,12 @@ export const campaignEntryHistorySchema = z.strictObject({
   state: reviewEntryStateSchema,
   createdAt: instantSchema,
   closedAt: instantSchema.nullable(),
+  /** The deadline of the examination (RUD-05, E17-Q02), also served once it is closed. */
+  slaDueAt: instantSchema,
+  /** Open and past its deadline (15 RG27 C5): written in clear by the screen, never by colour alone. */
+  overdue: z.boolean(),
+  /** The lock of an OPEN entry (15 RG27 C2); null once the entry is closed. */
+  claim: entryClaimSchema.nullable(),
   decision: campaignEntryDecisionSchema.nullable(),
   firstReviewedBy: accountOwnerSchema.nullable(),
   firstReviewedAt: instantSchema.nullable(),
