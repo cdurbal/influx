@@ -102,7 +102,7 @@ import {
   grantAudienceVerified,
   grantBrandVerified,
   grantBrandVerifiedByLogin,
-  nextRequestId,
+  nextRequest,
   readEvidenceDescription,
   readEvidenceKey,
   reexamineRequest,
@@ -156,14 +156,13 @@ export function registerVerificationQueueDecisionRoutes(
     return inSavepoint(tx, requestId, context.accountId, act);
   }
 
-  /** 17b §2.6: the entry to open after a decision, or null. */
-  async function next(
+  /** 17b §2.6: the entry to open after a decision and its list label (RUD-03, E05-Q03), or null. */
+  function next(
     tx: Transaction,
     context: BackofficeContext,
     view: VerificationQueueView,
-  ): Promise<{ entryId: string } | null> {
-    const entryId = await nextRequestId(tx, context.accountId, view);
-    return entryId === null ? null : { entryId };
+  ): Promise<{ entryId: string; label: string | null } | null> {
+    return nextRequest(tx, context.accountId, view);
   }
 
   /** The answer of a grant: the outcome and the entry to open next. */

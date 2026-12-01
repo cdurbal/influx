@@ -469,3 +469,40 @@ export async function ownershipOf(
     reasonCode: row.reason_code,
   }));
 }
+
+/**
+ * RUD-03 (E06b, `R06b` §5; jalons/rud/modele-archi.md §3): the member invitation the account was created
+ * from (`identity.accounts.signup_invitation_id`), its author's first name and its date. The policies of
+ * 0142 (J8S-5) apply as everywhere: an admin reads every member invitation, an agent his own only, so an
+ * agent gets null for a colleague's invitation; no right is widened (EC-RUD-03-1). Read in the transaction
+ * of the opening of the record, covered by its journal line (RG40).
+ */
+export async function invitationOf(
+  tx: Transaction,
+  accountId: string,
+): Promise<{
+  invitedBy: { accountId: string; displayName: string | null } | null;
+  invitedAt: string;
+} | null> {
+  const [row] = await tx.execute<{
+    created_by: string | null;
+    created_by_name: string | null;
+    created_at: string;
+  }>(sql`
+    select i.created_by_account_id::text as created_by, g.display_name as created_by_name,
+           to_char(i.created_at at time zone 'UTC', ${ISO_UTC}) as created_at
+      from identity.accounts a
+      join backoffice.member_invitations i on i.id = a.signup_invitation_id
+      left join identity.accounts g on g.id = i.created_by_account_id
+     where a.id = ${accountId}::uuid`);
+  if (row === undefined) {
+    return null;
+  }
+  return {
+    invitedBy:
+      row.created_by === null
+        ? null
+        : { accountId: row.created_by, displayName: row.created_by_name },
+    invitedAt: row.created_at,
+  };
+}

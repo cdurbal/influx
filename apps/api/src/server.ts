@@ -701,7 +701,7 @@ export function buildServer(
   });
 
   // Read API of the backoffice v0 on member accounts (05 §K, 21 §J8 commit 5).
-  registerBackofficeAccountRoutes(app, { database });
+  registerBackofficeAccountRoutes(app, { database, store: objectStore });
 
   // Action API of the backoffice v0: replay, corrections, 2V, Apollo, suppression, alerts (21 §J8
   // commit 6).

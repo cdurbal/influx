@@ -162,6 +162,8 @@ const SESSION_ROUTES: readonly string[] = [
   // RUD-02: the open entries and the campaigns of an account record, behind the backoffice session
   "GET /v1/bo/accounts/:id/entries",
   "POST /v1/bo/accounts/:id/campaigns/search",
+  // RUD-03: the bytes of a visual of a creator record, at the gesture, behind the backoffice session
+  "GET /v1/bo/creators/:id/visuals/:visualId",
   "GET /v1/bo/queues/profiles-advertiser/entries",
   "POST /v1/bo/queues/profiles-advertiser/entries/search",
   "POST /v1/bo/queues/profiles-advertiser/entries/:id/open",

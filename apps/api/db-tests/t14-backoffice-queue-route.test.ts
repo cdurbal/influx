@@ -1521,6 +1521,17 @@ describe("publish (06 RG6, RG65, RG78; 15 C8; file.md A3; 17b §2.6)", () => {
        limit 1`;
     expect(body.next?.entryId ?? null).toBe(expected?.id ?? null);
     expect(body.next?.entryId).not.toBe(brand.entryId);
+    // RUD-03 (E05-Q03, RUD-T06): with the label of its line, the trading name of the brand (S-7)
+    if (expected !== undefined) {
+      const [named] = await sharedMigrationRole()<{ name: string }[]>`
+        select p.legal_name as name
+          from profiles.advertiser_review_entries e
+          join profiles.advertiser_profiles p on p.account_id = e.account_id
+         where e.id = ${expected.id}`;
+      expect(
+        (body.next as { label?: string | null } | null)?.label ?? null,
+      ).toBe(named?.name ?? null);
+    }
   });
 
   it("answers 409 `entry_closed` to a second decision on the same entry", async () => {

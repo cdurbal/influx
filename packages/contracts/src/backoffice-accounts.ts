@@ -24,7 +24,13 @@ import {
   dataRequestTypeSchema,
 } from "./account.ts";
 import { campaignStatusSchema } from "./campaign.ts";
-import { CREATOR_FIGURES_SOURCES } from "./creator-profile.ts";
+import { PORTFOLIO_MAX_ITEMS } from "./creator-portfolio.ts";
+import {
+  CREATOR_FIGURES_SOURCES,
+  CREATOR_MODERATED_FIELDS,
+  creatorProfileStatusSchema,
+  creatorRejectionReasonCodeSchema,
+} from "./creator-profile.ts";
 import {
   countryCodeSchema,
   declaredStatusSchema,
@@ -456,11 +462,36 @@ export const accountBrandSchema = z.strictObject({
 });
 export type AccountBrand = z.infer<typeof accountBrandSchema>;
 
+/** RUD-03 (E06-Q04): the three dimensions of the exact audience of a line (07 RG56 to RG61). */
+export const AUDIENCE_SHARE_DIMENSIONS = ["country", "age", "gender"] as const;
+
+/**
+ * The shares of a line, bounded by the schema (S-8): five countries at most (0217, slots 0 to 4), the age
+ * bands of `reference.age_bands` (four today, eight left as room) and three genders: sixteen.
+ */
+export const ACCOUNT_CREATOR_AUDIENCE_SHARES_MAX = 16;
+
+/**
+ * One exact share of the audience of a line (layer I, read by an agent under the journal of the opening):
+ * a country (ISO code), an age band or a gender of the AUDIENCE (07 RG61), never of the creator. The share
+ * of the main country may wait for its value (EC-L2D-04-4): null.
+ */
+export const accountCreatorAudienceShareSchema = z.strictObject({
+  dimension: z.enum(AUDIENCE_SHARE_DIMENSIONS),
+  code: z.string().regex(/^[A-Za-z0-9_]{1,30}$/),
+  sharePercent: z.number().int().min(0).max(100).nullable(),
+});
+export type AccountCreatorAudienceShare = z.infer<
+  typeof accountCreatorAudienceShareSchema
+>;
+
 /**
  * L2G-17 (07 RG71, RG119; 17b §3.6 blocks 2 to 4; jalons/l2g/modele.md §1 point 13): one network line of a
  * CREATOR record, with the EXACT figures the creator declared or an agent observed, their date and their
- * source (10 RG71: never a band in place of a figure; a figure absent is null, never zero). No handle,
- * no address, no pseudonym: the record names the line by its network, the queue shows the rest.
+ * source (10 RG71: never a band in place of a figure; a figure absent is null, never zero).
+ * RUD-03 (E06-Q04, F0 4-i; modele-secu.md S-8; 15 RG40, RG42): the handle, the pseudonym and the exact
+ * audience shares of the line, read in the transaction of the opening and covered by its one journal line
+ * (`history.account_read`); never the profile URL, a contact, an address nor a caption.
  */
 export const accountCreatorNetworkSchema = z.strictObject({
   id: z.uuid(),
@@ -476,14 +507,61 @@ export const accountCreatorNetworkSchema = z.strictObject({
   engagementRateBp: z.number().int().min(0).max(10000).nullable(),
   measuredAt: z.iso.datetime().nullable(),
   source: z.enum(CREATOR_FIGURES_SOURCES),
+  /** The handle the creator declared for the line (07 RG44), null when not given. */
+  handle: z.string().nullable(),
+  /** The pseudonym of the line (07 RG30), null when not given. */
+  pseudonym: z.string().nullable(),
+  /** Countries (main first), then age bands, then genders; ordered by the server. */
+  audienceShares: z
+    .array(accountCreatorAudienceShareSchema)
+    .max(ACCOUNT_CREATOR_AUDIENCE_SHARES_MAX),
 });
 export type AccountCreatorNetwork = z.infer<typeof accountCreatorNetworkSchema>;
+
+/** RUD-03: the decisions of the creator profile shown on the record, the most recent first. */
+export const ACCOUNT_CREATOR_DECISIONS_MAX = ACCOUNT_BRAND_DECISIONS_MAX;
+
+/** Three secondary topics at most (07 RG26, 0216 `creator_topics_slot`). */
+export const ACCOUNT_CREATOR_SECONDARY_TOPICS_MAX = 3;
+
+/**
+ * One closed decision of queue 2 on the creator profile (07 RG5, RG10): who, when, late or not, and for a
+ * refusal its reason by code. Neither the message sent to the creator nor the internal comment.
+ */
+export const accountCreatorDecisionSchema = z.strictObject({
+  outcome: z.enum(["published", "rejected"]),
+  decidedAt: z.iso.datetime(),
+  decidedBy: accountOwnerSchema.nullable(),
+  late: z.boolean(),
+  reasonCode: creatorRejectionReasonCodeSchema.nullable(),
+});
+export type AccountCreatorDecision = z.infer<
+  typeof accountCreatorDecisionSchema
+>;
+
+/**
+ * RUD-03 (RU-42, E06-Q13; modele-secu.md S-1): an approved visual of the portfolio, listed WITHOUT its bytes,
+ * its caption nor its key. Its bytes leave only at the agent's gesture, by
+ * GET /v1/bo/creators/:id/visuals/:visualId, one `profiles.visual_read` line per visual.
+ */
+export const accountCreatorVisualSchema = z.strictObject({
+  id: z.uuid(),
+  /** Its place in the portfolio, 1 to 8 (EC-L2G-02-5). */
+  order: z.number().int().min(1).max(PORTFOLIO_MAX_ITEMS),
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+});
+export type AccountCreatorVisual = z.infer<typeof accountCreatorVisualSchema>;
 
 /**
  * L2G-17: what the record of a CREATOR account adds, read in the transaction of the opening, which the
  * history read journals once (`history.account_read`, RG40): the lines with their exact figures, and the
- * visuals of the portfolio as counts only (never a caption, a file name nor a key). Block 3 (« aucun
- * tarif saisi », D78) carries no datum. The history of the metrics (RG119) has no reading yet: reliquat.
+ * visuals of the portfolio as counts. Block 3 (« aucun tarif saisi », D78) carries no datum. The history of
+ * the metrics (RG119) has no reading yet: reliquat.
+ * RUD-03 (E06-Q04, F0 4-i; modele-archi.md §3; modele-secu.md S-8; 15 RG40, RG42): the legal name and the
+ * alias, the topics, the state of the profile and its decisions, read under the same journal line, by an
+ * explicit list of columns; never `contact_email`, `contact_phone`, `address_line`, `postal_code`, `city`
+ * nor `profile_url`. A journal that fails serves nothing (the answer leaves after the COMMIT).
  */
 export const accountCreatorSchema = z.strictObject({
   networks: z.array(accountCreatorNetworkSchema),
@@ -492,9 +570,47 @@ export const accountCreatorSchema = z.strictObject({
     deposited: z.number().int().nonnegative(),
     /** The visuals waiting for a decision of queue 3, replacements included. */
     pending: z.number().int().nonnegative(),
+    /** RUD-03: the approved visuals, by their place, without bytes, caption nor key (RU-42). */
+    visuals: z.array(accountCreatorVisualSchema).max(PORTFOLIO_MAX_ITEMS),
+  }),
+  /** RUD-03: the legal name (null while not given) and the public alias (null without a storefront). */
+  identity: z.strictObject({
+    legalFirstName: z.string().nullable(),
+    legalLastName: z.string().nullable(),
+    alias: z.string().nullable(),
+  }),
+  /** RUD-03: codes of `reference.topics`, worded by the screen. */
+  topics: z.strictObject({
+    primary: z.string().nullable(),
+    secondary: z.array(z.string()).max(ACCOUNT_CREATOR_SECONDARY_TOPICS_MAX),
+  }),
+  /** RUD-03: the state of the storefront, its completeness, the fields waiting, the decisions of queue 2. */
+  profile: z.strictObject({
+    /** `draft` for an account without a storefront (a role granted after the sign-up). */
+    status: creatorProfileStatusSchema,
+    completenessPercent: z.number().int().min(0).max(100).nullable(),
+    /** The moderated fields waiting for a decision (07 RG9), by code. */
+    changedFields: z.array(z.enum(CREATOR_MODERATED_FIELDS)),
+    decisions: z
+      .array(accountCreatorDecisionSchema)
+      .max(ACCOUNT_CREATOR_DECISIONS_MAX),
+    /** More decisions exist than `decisions` holds (the register has them all). */
+    hasMoreDecisions: z.boolean(),
   }),
 });
 export type AccountCreator = z.infer<typeof accountCreatorSchema>;
+
+/**
+ * RUD-03 (E06b, `R06b` §5; modele-archi.md §3): who invited the member and when, through the member invitation
+ * the account was created from (`identity.accounts.signup_invitation_id`). Null without an invitation, and
+ * for an agent when the invitation is not his own: the policy of 0142 (J8S-5) lets an agent read his own
+ * member invitations only, and no right is widened here (EC-RUD-03-1). The first name of the inviter only.
+ */
+export const accountInvitationSchema = z.strictObject({
+  invitedBy: accountOwnerSchema.nullable(),
+  invitedAt: z.iso.datetime(),
+});
+export type AccountInvitation = z.infer<typeof accountInvitationSchema>;
 
 /**
  * GET /v1/bo/accounts/:id: the record of a member account (15 RG41 / RG42, blocks of the Lot 1).
@@ -510,6 +626,8 @@ export const accountDetailResponseSchema = z.strictObject({
     deletedAt: z.iso.datetime().nullable(),
   }),
   ownership: z.array(ownershipEntrySchema),
+  /** RUD-03 (E06b): the inviter and the date; null without an invitation the caller may read. */
+  invitation: accountInvitationSchema.nullable(),
   /** Blocks 2 and 3 of a brand record; null for a creator, or a brand without a profile row (L2C-18). */
   brand: accountBrandSchema.nullable(),
   /** Blocks 2 to 4 of a creator record (L2G-17); null for a brand. */
@@ -523,6 +641,36 @@ export const accountDetailResponseSchema = z.strictObject({
   }),
 });
 export type AccountDetailResponse = z.infer<typeof accountDetailResponseSchema>;
+
+// ---------------------------------------------------------------------------------------------
+// GET /v1/bo/creators/:id/visuals/:visualId?context= (RUD-03; jalons/rud/modele-archi.md §3 RU-42;
+// modele-secu.md S-1, S-10, RUD-T03)
+// - The bytes of ONE approved visual of THIS creator account, at the agent's gesture: the database door
+//   profiles.read_creator_visual_for_agent() writes one `profiles.visual_read` {context, item_id} line on
+//   the account, in the transaction that hands the key over; the key never leaves apps/api.
+// - `account_record`: any approved visual; `identified_search`: a published storefront only.
+// - A visual pending, rejected, withdrawn, purged, unknown, of another account than `:id`, of the caller's
+//   own account, and an unknown or internal account: the same 404 (S-1, S-10, T14.3).
+// - The answer is the member route's `portfolioImageResponseSchema`, `no-store`, `nosniff`.
+// ---------------------------------------------------------------------------------------------
+
+export const CREATOR_VISUAL_CONTEXTS = [
+  "account_record",
+  "identified_search",
+] as const;
+export const creatorVisualContextSchema = z.enum(CREATOR_VISUAL_CONTEXTS);
+export type CreatorVisualContext = z.infer<typeof creatorVisualContextSchema>;
+
+export const creatorVisualParamsSchema = z.strictObject({
+  id: z.uuid(),
+  visualId: z.uuid(),
+});
+export type CreatorVisualParams = z.infer<typeof creatorVisualParamsSchema>;
+
+export const creatorVisualQuerySchema = z.strictObject({
+  context: creatorVisualContextSchema,
+});
+export type CreatorVisualQuery = z.infer<typeof creatorVisualQuerySchema>;
 
 // ---------------------------------------------------------------------------------------------
 // POST /v1/bo/accounts/:id/campaigns/search (RUD-02; jalons/rud/modele-archi.md §2 E06-Q02;

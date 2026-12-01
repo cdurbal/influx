@@ -43,6 +43,7 @@ import {
 } from "@influx/contracts/backoffice-accounts";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { ApiDatabase } from "../../db/index.ts";
+import type { ObjectStore } from "../../platform/storage.ts";
 import {
   ApiError,
   RequestValidationError,
@@ -61,7 +62,9 @@ import {
 import { brandRecordOf } from "./account-brand/repository.ts";
 import { registerBackofficeAccountRecordRoutes } from "./account-record-routes.ts";
 import { creatorRecordOf } from "./account-creator/repository.ts";
+import { registerBackofficeCreatorVisualRoutes } from "./creator-visual-routes.ts";
 import {
+  invitationOf,
   listMemberAccounts,
   memberAccountDetail,
   ownershipOf,
@@ -70,7 +73,11 @@ import {
 } from "./accounts/repository.ts";
 import { syncStatusOf } from "./sync-causes.ts";
 
-export type BackofficeAccountsDependencies = { database: ApiDatabase };
+export type BackofficeAccountsDependencies = {
+  database: ApiDatabase;
+  /** Storage, for the visuals of a creator record read at the gesture (RUD-03, RU-42). */
+  store: ObjectStore;
+};
 
 /** A request as the record shows it; the schema checks the database's values again. */
 function dataRequestOf(row: AccountDataRequestRow): AccountDataRequest {
@@ -356,6 +363,8 @@ export function registerBackofficeAccountRoutes(
           throw new ApiError("not_found");
         }
         const ownership = await ownershipOf(tx, accountId);
+        // RUD-03 (E06b): who invited the member, under the policies of 0142 (EC-RUD-03-1)
+        const invitation = await invitationOf(tx, accountId);
         // blocks 2 and 3 of a brand (L2C-18, L2BS-7): read before the history, whose line is the
         // journal of this opening, contact person included, once (RG40)
         const brand =
@@ -363,7 +372,8 @@ export function registerBackofficeAccountRoutes(
             ? await brandRecordOf(tx, accountId)
             : null;
         // blocks 2 to 4 of a creator (L2G-17, modele point 13): the exact figures and the counts of the
-        // portfolio, covered by the same line of the opening
+        // portfolio, covered by the same line of the opening; RUD-03 (E06-Q04, S-8): the legal name, the
+        // handles, the pseudonyms and the audience shares too, so a journal that fails serves none of them
         const creator =
           account.role === "creator"
             ? await creatorRecordOf(tx, accountId)
@@ -390,6 +400,7 @@ export function registerBackofficeAccountRoutes(
             deletedAt: account.deletedAt,
           },
           ownership,
+          invitation,
           brand,
           creator,
           dataRequests,
@@ -407,4 +418,6 @@ export function registerBackofficeAccountRoutes(
 
   // RUD-02 (E06-Q01, E06-Q02): « À traiter » and the campaigns of the record, account-record-routes.ts
   registerBackofficeAccountRecordRoutes(app, dependencies);
+  // RUD-03 (RU-42, S-1): the bytes of a visual of a creator record, at the gesture: creator-visual-routes.ts
+  registerBackofficeCreatorVisualRoutes(app, dependencies);
 }

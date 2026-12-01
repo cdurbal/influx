@@ -1143,22 +1143,29 @@ export async function wasDispossessed(
 
 /**
  * 17b §2.6: the entry to open after a decision: the oldest submission of the view that nobody holds,
- * never the caller's own account nor one he holds (RG36, RG53). Null when none.
+ * never the caller's own account nor one he holds (RG36, RG53). Null when none. RUD-03 (E05-Q03): with
+ * the label of its line in the list, the alias of a creator or the trading name of a brand (S-7).
  */
-export async function nextRequestId(
+export async function nextRequest(
   tx: Transaction,
   caller: string,
   view: VerificationQueueView,
-): Promise<string | null> {
-  const rows = await tx.execute<{ id: string }>(sql`
-    select r.id::text as id
+): Promise<{ entryId: string; label: string | null } | null> {
+  const rows = await tx.execute<{ id: string; label: string | null }>(sql`
+    select r.id::text as id,
+           case when r.population = 'creator' then lblc.alias else lbla.legal_name end as label
       from verification.verification_requests r
       join identity.accounts a on a.id = r.account_id
+      left join profiles.creator_public_profiles lblc
+             on lblc.account_id = r.account_id and r.population = 'creator'
+      left join profiles.advertiser_profiles lbla
+             on lbla.account_id = r.account_id and r.population = 'brand'
      where ${sql.join(
        conditionsOf({ holder: "free" }, caller, view, "age"),
        sql` and `,
      )}
      order by r.submitted_at, r.id
      limit 1`);
-  return rows[0]?.id ?? null;
+  const row = rows[0];
+  return row === undefined ? null : { entryId: row.id, label: row.label };
 }

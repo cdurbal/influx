@@ -63,7 +63,7 @@ import {
   closeTeamSelectionRequest,
   extendTeamSelectionClaim,
   listTeamSelectionRequestsPage,
-  nextTeamSelectionRequestId,
+  nextTeamSelectionRequest,
   openTeamSelectionRequest,
   readTeamSelectionCounters,
   readTeamSelectionRequest,
@@ -362,8 +362,9 @@ export function registerTeamSelectionQueueRoutes(
             body.note ?? null,
           ),
         );
-        const entryId = await nextTeamSelectionRequestId(tx, context.accountId);
-        return { closedAt, next: entryId === null ? null : { entryId } };
+        // RUD-03 (E05-Q03): the request to open next, with its list label
+        const next = await nextTeamSelectionRequest(tx, context.accountId);
+        return { closedAt, next };
       });
     },
   );

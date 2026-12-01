@@ -11,7 +11,7 @@ import {
 import { CONFLICT_OF_INTEREST, conflictOfInterest } from "../action-guards.ts";
 import {
   entryAccountOf,
-  nextEntryId,
+  nextEntry,
   type CreatorQueue,
 } from "./lists/repository.ts";
 import { creatorRefusalOf } from "./refusals.ts";
@@ -93,13 +93,12 @@ export function actsOf(database: ApiDatabase, queue: CreatorQueue) {
     return withBackofficeSession(database, request, reply, work);
   }
 
-  /** 17b §2.6: the entry to open after a decision, or null. */
-  async function next(
+  /** 17b §2.6: the entry to open after a decision and its list label (RUD-03, E05-Q03), or null. */
+  function next(
     tx: Transaction,
     context: BackofficeContext,
-  ): Promise<{ entryId: string } | null> {
-    const entryId = await nextEntryId(tx, queue, context.accountId);
-    return entryId === null ? null : { entryId };
+  ): Promise<{ entryId: string; label: string | null } | null> {
+    return nextEntry(tx, queue, context.accountId);
   }
 
   return { run, treated, decided, inSession, next };

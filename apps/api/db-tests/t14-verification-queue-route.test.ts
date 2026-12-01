@@ -1821,6 +1821,17 @@ describe("the typing, the comparison and the grants (RG25, RG36 to RG42, RG47, R
       real.json<{ next: { entryId: string } | null }>().next?.entryId,
     ).not.toBe(creator.requestId);
     expect(next.requestId).toBeTruthy();
+    // RUD-03 (E05-Q03, RUD-T06): with the label of its line, the alias of the creator, never a handle
+    const given = real.json<{
+      next: { entryId: string; label: string | null } | null;
+    }>().next;
+    const [named] = await sharedMigrationRole()<{ name: string | null }[]>`
+      select case when r.population = 'creator' then c.alias else b.legal_name end as name
+        from verification.verification_requests r
+        left join profiles.creator_public_profiles c on c.account_id = r.account_id
+        left join profiles.advertiser_profiles b on b.account_id = r.account_id
+       where r.id = ${given?.entryId ?? null}`;
+    expect(given?.label).toBe(named?.name ?? null);
   });
 
   it("answers a second finding of one handle as an outcome: refused ownership_not_proven, both entries escalated, no badge (EC-L2E-08-2)", async () => {

@@ -516,10 +516,19 @@ export type ForceReleaseRequest = z.infer<typeof forceReleaseRequestSchema>;
 
 /**
  * The entry to open next (17b §2.6): the one with the oldest deadline that nobody holds, among the
- * ones the caller may treat (RG36). Only an identifier: the screen opens it by the opening route,
- * which claims it and is journaled; null when the queue holds nothing to open.
+ * ones the caller may treat (RG36). An identifier and its list label: the screen opens it by the opening
+ * route, which claims it and is journaled; null when the queue holds nothing to open.
+ * RUD-03 (E05-Q03; modele-archi.md §3): `label` is the label of its line in the list of the queue (the
+ * trading name of a brand, the alias of a creator, the title of a campaign), read in the transaction of
+ * the decision; never a handle nor a legal name. Always written by apps/api; optional in the schema so
+ * that a `{ entryId }` stays a valid value for its consumers (EC-RUD-03-2).
  */
-export const nextEntrySchema = z.strictObject({ entryId: z.uuid() }).nullable();
+export const nextEntrySchema = z
+  .strictObject({
+    entryId: z.uuid(),
+    label: z.string().nullable().optional(),
+  })
+  .nullable();
 
 /** 15 C8: `late` marks a decision made after its deadline, which is never blocked. */
 export const publishEntryResponseSchema = z.strictObject({

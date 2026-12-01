@@ -995,8 +995,32 @@ describe("GET /v1/bo/accounts/:id, the creator blocks (17b §3.6 blocks 2 to 4; 
       engagementRateBp: number | null;
       measuredAt: string | null;
       source: string;
+      handle: string | null;
+      pseudonym: string | null;
+      audienceShares: {
+        dimension: string;
+        code: string;
+        sharePercent: number | null;
+      }[];
     }[];
-    portfolio: { deposited: number; pending: number };
+    portfolio: {
+      deposited: number;
+      pending: number;
+      visuals: { id: string; order: number; width: number; height: number }[];
+    };
+    identity: {
+      legalFirstName: string | null;
+      legalLastName: string | null;
+      alias: string | null;
+    };
+    topics: { primary: string | null; secondary: string[] };
+    profile: {
+      status: string;
+      completenessPercent: number | null;
+      changedFields: string[];
+      decisions: unknown[];
+      hasMoreDecisions: boolean;
+    };
   };
   type CreatorDetail = { creator: CreatorBlocks | null };
 
@@ -1113,6 +1137,10 @@ describe("GET /v1/bo/accounts/:id, the creator blocks (17b §3.6 blocks 2 to 4; 
           engagementRateBp: 420,
           measuredAt: "2026-08-21T09:00:00.000Z",
           source: "agent_observed",
+          // RUD-03 (E06-Q04, F0 4-i, S-8): the handle and the pseudonym of the line, under RG40
+          handle: "t14-secret-handle",
+          pseudonym: "t14-secret-pseudonym",
+          audienceShares: [],
         },
         {
           id: expect.any(String) as string,
@@ -1125,16 +1153,45 @@ describe("GET /v1/bo/accounts/:id, the creator blocks (17b §3.6 blocks 2 to 4; 
           engagementRateBp: 275,
           measuredAt: "2026-07-01T09:00:00.000Z",
           source: "declared",
+          handle: "t14-secret-handle-2",
+          pseudonym: null,
+          audienceShares: [],
         },
       ],
       // 07 RG88: the pending replacement shares the place of its approved original
-      portfolio: { deposited: 3, pending: 2 },
+      portfolio: {
+        deposited: 3,
+        pending: 2,
+        // RU-42: the approved visuals by place and sides, never a caption nor a key
+        visuals: expect.any(Array) as unknown[],
+      },
+      identity: {
+        legalFirstName: null,
+        legalLastName: null,
+        alias: expect.stringMatching(
+          /^[2-9BCDFGHJKLMNPQRSTVWXZ]{6}$/,
+        ) as string,
+      },
+      topics: { primary: null, secondary: [] },
+      profile: {
+        status: "published",
+        completenessPercent: expect.any(Number) as number,
+        changedFields: [],
+        decisions: [],
+        hasMoreDecisions: false,
+      },
     });
     expect(asAdmin.json<CreatorDetail>().creator).toEqual(creator);
-    // layer I of the lines and the moderated texts stay on the queues: neither a handle, a pseudonym, an
-    // address, a caption nor an internal comment is on the record
-    for (const secret of SECRETS) {
+    // the moderated texts stay on the queues: neither a caption nor an internal comment is on the record;
+    // the handle and the pseudonym of a line are served in their own fields only (RUD-03, F0 4-i, S-8:
+    // EC-RUD-03-3), never the profile URL (below)
+    for (const secret of SECRETS.slice(2)) {
       expect(asAgent.body, secret).not.toContain(secret);
+    }
+    for (const secret of SECRETS.slice(0, 2)) {
+      expect(asAgent.body.split(secret).length - 1, secret).toBe(
+        secret === "t14-secret-handle" ? 2 : 1,
+      );
     }
     // the observed figures supersede the declared ones of the line, which are never shown beside them
     expect(asAgent.body).not.toContain("48000");
@@ -1150,7 +1207,17 @@ describe("GET /v1/bo/accounts/:id, the creator blocks (17b §3.6 blocks 2 to 4; 
     );
     expect(bare.json<CreatorDetail>().creator).toEqual({
       networks: [],
-      portfolio: { deposited: 0, pending: 0 },
+      portfolio: { deposited: 0, pending: 0, visuals: [] },
+      // RUD-03: no storefront reads as an empty draft
+      identity: { legalFirstName: null, legalLastName: null, alias: null },
+      topics: { primary: null, secondary: [] },
+      profile: {
+        status: "draft",
+        completenessPercent: null,
+        changedFields: [],
+        decisions: [],
+        hasMoreDecisions: false,
+      },
     });
     const brand = await get(
       app(),

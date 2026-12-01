@@ -133,17 +133,21 @@ export async function wasDispossessed(
 /**
  * 17b §2.6: the entry to open after a decision: oldest deadline first, ties by creation, among the
  * open ones nobody holds, never the caller's own account nor one he holds (RG36). Null when none.
+ * RUD-03 (E05-Q03): with the label of its line in the list, the trading name of the brand (never its
+ * registered name, S-7).
  */
-export async function nextEntryId(
+export async function nextEntry(
   tx: Transaction,
   caller: string,
-): Promise<string | null> {
-  const rows = await tx.execute<{ id: string }>(sql`
-    select e.id::text as id
+): Promise<{ entryId: string; label: string | null } | null> {
+  const rows = await tx.execute<{ id: string; label: string | null }>(sql`
+    select e.id::text as id, lbl.legal_name as label
       from profiles.advertiser_review_entries e
       join identity.accounts a on a.id = e.account_id
+      left join profiles.advertiser_profiles lbl on lbl.account_id = e.account_id
      where ${sql.join(conditionsOf({ holder: "free" }, caller), sql` and `)}
      order by e.sla_due_at, e.created_at, e.id
      limit 1`);
-  return rows[0]?.id ?? null;
+  const row = rows[0];
+  return row === undefined ? null : { entryId: row.id, label: row.label };
 }

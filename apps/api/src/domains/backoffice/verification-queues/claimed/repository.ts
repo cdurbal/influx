@@ -495,22 +495,25 @@ export async function wasDispossessedOfEntry(
 
 /**
  * 17b §2.6: the entry to open after a decision: the oldest one that nobody holds, never the caller's own
- * account nor one he holds (RG36, RG53). Null when none.
+ * account nor one he holds (RG36, RG53). Null when none. RUD-03 (E05-Q03): with the label of its line
+ * in the list, the creator's alias (never a handle).
  */
-export async function nextClaimedEntryId(
+export async function nextClaimedEntry(
   tx: Transaction,
   caller: string,
   kind: ClaimedQueueKind,
-): Promise<string | null> {
+): Promise<{ entryId: string; label: string | null } | null> {
   const { table, dated } = QUEUE_DEFINITION[kind];
-  const rows = await tx.execute<{ id: string }>(sql`
-    select e.id::text as id
+  const rows = await tx.execute<{ id: string; label: string | null }>(sql`
+    select e.id::text as id, lbl.alias as label
       from ${table} e
       join identity.accounts a on a.id = e.account_id
+      left join profiles.creator_public_profiles lbl on lbl.account_id = e.account_id
      where ${sql.join(claimedConditions(kind, { holder: "free" }, caller, "age"), sql` and `)}
      order by ${dated}, e.id
      limit 1`);
-  return rows[0]?.id ?? null;
+  const row = rows[0];
+  return row === undefined ? null : { entryId: row.id, label: row.label };
 }
 
 /** The decision of a closed or withdrawn entry has no `decided_at` when withdrawn: the closure dates it. */

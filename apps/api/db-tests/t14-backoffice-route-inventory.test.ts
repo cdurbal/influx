@@ -164,6 +164,8 @@ const ROUTES: Readonly<Record<string, { body?: object }>> = {
   "POST /v1/bo/campaigns/:id/close": { body: { reasonCode: "brand_request" } },
   // L3G 09: the identified creator search of the agents (0328) and the prefill of a campaign (0329)
   "POST /v1/bo/creator-search": { body: { filters: {} } },
+  // RUD-03 (RU-42, S-1): the bytes of one visual of a creator record, at the gesture, journaled
+  "GET /v1/bo/creators/:id/visuals/:visualId": {},
   "POST /v1/bo/campaigns/:id/creator-prefill": {},
   // L3G 10: queue 9, the requests for a selection by the team (0330), and the search settings (0333)
   "GET /v1/bo/team-selection/entries": {},
@@ -478,10 +480,15 @@ function answer(response: LightMyRequestResponse) {
 function concrete(route: string, id: string): { method: Method; url: string } {
   const [method = "", path = ""] = route.split(" ");
   // L2C 18b: the logo of an entry is named by a query (the route model keeps one `:id`)
-  const query = path.endsWith("/logo") ? `?logo=${NIL}` : "";
+  // RUD-03: a visual of a creator record is read in a context named by a query
+  const query = path.endsWith("/logo")
+    ? `?logo=${NIL}`
+    : path.endsWith("/:visualId")
+      ? "?context=account_record"
+      : "";
   return {
     method: method as Method,
-    url: `${path.replace(":id", id).replace(":evidenceId", NIL).replace(":badgeId", NIL).replace(":itemId", NIL)}${query}`,
+    url: `${path.replace(":id", id).replace(":evidenceId", NIL).replace(":badgeId", NIL).replace(":itemId", NIL).replace(":visualId", NIL)}${query}`,
   };
 }
 
@@ -647,6 +654,12 @@ describe("T14.3, T14.4: an object that is not the caller's answers like one that
     ],
     "POST /v1/bo/accounts/:id/corrections": async () => [
       { who: agent, id: otherAgent.accountId },
+      { who: admin, id: admin.accountId },
+    ],
+    // RUD-03, S-1, S-10: an internal account and the caller's own answer like an unknown one (a visual of
+    // another account than `:id`, and every refusal of the door: rud-creator-record-route)
+    "GET /v1/bo/creators/:id/visuals/:visualId": async () => [
+      { who: agent, id: admin.accountId },
       { who: admin, id: admin.accountId },
     ],
     "POST /v1/bo/accounts/:id/brevo-suppression/lift": async () => [

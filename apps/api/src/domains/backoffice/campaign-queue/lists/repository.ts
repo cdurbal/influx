@@ -323,21 +323,24 @@ export function listCampaignEntriesPage(
  * 17b §2.6: the entry to open after a decision: oldest deadline first, ties by entry into the queue,
  * among the open ones nobody holds, never the caller's own account nor one he holds (RG36). The policy
  * is read as everywhere else; `except` leaves out the entry just given back (D84). Null when none.
+ * RUD-03 (E05-Q03): with the label of its line in the list, the title of the campaign.
  */
-export async function nextCampaignEntryId(
+export async function nextCampaignEntry(
   tx: Transaction,
   caller: string,
   except: string | null = null,
-): Promise<string | null> {
-  const rows = await tx.execute<{ id: string }>(sql`
-    select e.id::text as id
+): Promise<{ entryId: string; label: string | null } | null> {
+  const rows = await tx.execute<{ id: string; label: string | null }>(sql`
+    select e.id::text as id, lbl.title as label
       from campaigns.campaign_review_entries e
       join identity.accounts a on a.id = e.advertiser_account_id
+      left join campaigns.campaigns lbl on lbl.id = e.campaign_id
      where ${sql.join(campaignConditionsOf({ holder: "free" }, caller), sql` and `)}
        and (${except}::uuid is null or e.id <> ${except}::uuid)
      order by e.sla_due_at, e.created_at, e.id
      limit 1`);
-  return rows[0]?.id ?? null;
+  const row = rows[0];
+  return row === undefined ? null : { entryId: row.id, label: row.label };
 }
 
 // ---------------------------------------------------------------------------------------------

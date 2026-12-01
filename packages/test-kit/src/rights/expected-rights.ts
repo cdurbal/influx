@@ -7926,6 +7926,11 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   // ten keys; no right of table nor of column widened (EC-L3G-08b-1: who and when stay in audit.*)
   "influx_admin|function|search.read_search_settings()|EXECUTE",
   "influx_search_admin_definer|function|search.read_search_settings()|EXECUTE",
+  // 0335 (RUD-03, modele-secu.md S-1): the journaled door of a visual of the creator record (RU-42);
+  // its owner already reads what it returns (0244): no right of table nor of column widened
+  "influx_admin|function|profiles.read_creator_visual_for_agent(uuid,uuid,text)|EXECUTE",
+  "influx_agent|function|profiles.read_creator_visual_for_agent(uuid,uuid,text)|EXECUTE",
+  "influx_moderation_definer|function|profiles.read_creator_visual_for_agent(uuid,uuid,text)|EXECUTE",
 ];
 
 /**
@@ -8568,4 +8573,7 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   "search.read_supply_counters()": "influx_search_admin_definer",
   // 0333 (L3G, l3g/modele §7): the reader of the settings of the admins
   "search.read_search_settings()": "influx_search_admin_definer",
+  // 0335 (RUD-03, S-1): the journaled read of a visual by an agent, at the gesture (RU-42)
+  "profiles.read_creator_visual_for_agent(uuid,uuid,text)":
+    "influx_moderation_definer",
 };

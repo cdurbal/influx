@@ -605,22 +605,25 @@ export function listPortfolioEntriesPage(
 /**
  * 17b §2.6: the entry to open after a decision: oldest deadline first, ties by entry into the queue,
  * among the waiting ones nobody holds, never the caller's own account nor one he holds (RG36). Null
- * when none.
+ * when none. RUD-03 (E05-Q03): with the label of its line in the list, the creator's alias (never a
+ * handle nor a legal name).
  */
-export async function nextEntryId(
+export async function nextEntry(
   tx: Transaction,
   queue: CreatorQueue,
   caller: string,
-): Promise<string | null> {
+): Promise<{ entryId: string; label: string | null } | null> {
   const spec = SPECS[queue];
-  const rows = await tx.execute<{ id: string }>(sql`
-    select e.id::text as id
+  const rows = await tx.execute<{ id: string; label: string | null }>(sql`
+    select e.id::text as id, lbl.alias as label
       from ${spec.entries}
       join identity.accounts a on a.id = e.account_id
+      left join profiles.creator_public_profiles lbl on lbl.account_id = e.account_id
      where ${sql.join(conditionsOf(queue, { holder: "free" }, caller), sql` and `)}
      order by e.sla_due_at, ${spec.queuedAt}, e.id
      limit 1`);
-  return rows[0]?.id ?? null;
+  const row = rows[0];
+  return row === undefined ? null : { entryId: row.id, label: row.label };
 }
 
 // ---------------------------------------------------------------------------------------------

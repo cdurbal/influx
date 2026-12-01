@@ -69,7 +69,7 @@ import {
   displayNameOf,
   extendClaim,
   forceRelease,
-  nextEntryId,
+  nextEntry,
   publishEntry,
   rejectEntry,
   releaseEntry,
@@ -232,13 +232,12 @@ export function registerBackofficeQueueDecisionRoutes(
     return withBackofficeSession(database, request, reply, work);
   }
 
-  /** 17b §2.6: the entry to open after a decision, or null. */
-  async function next(
+  /** 17b §2.6: the entry to open after a decision and its list label (RUD-03, E05-Q03), or null. */
+  function next(
     tx: Transaction,
     context: BackofficeContext,
-  ): Promise<{ entryId: string } | null> {
-    const entryId = await nextEntryId(tx, context.accountId);
-    return entryId === null ? null : { entryId };
+  ): Promise<{ entryId: string; label: string | null } | null> {
+    return nextEntry(tx, context.accountId);
   }
 
   app.post(

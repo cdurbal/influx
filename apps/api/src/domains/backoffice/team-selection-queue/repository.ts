@@ -276,19 +276,22 @@ export function listTeamSelectionRequestsPage(
 /**
  * 17b §2.6: the request to open after a closure: oldest deadline first, ties by entry into the queue, among
  * the open ones nobody holds, never one of a brand the caller holds (RG36). Null when none.
+ * RUD-03 (E05-Q03): with the label of its line in the list, the trading name of the brand (S-7).
  */
-export async function nextTeamSelectionRequestId(
+export async function nextTeamSelectionRequest(
   tx: Transaction,
   caller: string,
-): Promise<string | null> {
-  const rows = await tx.execute<{ id: string }>(sql`
-    select r.id::text as id
+): Promise<{ entryId: string; label: string | null } | null> {
+  const rows = await tx.execute<{ id: string; label: string | null }>(sql`
+    select r.id::text as id, lbl.legal_name as label
       from search.selection_requests r
       join identity.accounts a on a.id = r.advertiser_account_id
+      left join profiles.advertiser_profiles lbl on lbl.account_id = r.advertiser_account_id
      where ${sql.join(teamSelectionConditionsOf({ holder: "free" }, caller), sql` and `)}
      order by r.sla_due_at, r.created_at, r.id
      limit 1`);
-  return rows[0]?.id ?? null;
+  const row = rows[0];
+  return row === undefined ? null : { entryId: row.id, label: row.label };
 }
 
 /**

@@ -37,6 +37,14 @@ const CREATOR: AccountCreator = {
       engagementRateBp: 420,
       measuredAt: "2026-08-21T09:00:00.000Z",
       source: "agent_observed",
+      // RUD-03 (E06-Q04, S-8): the line's handle, pseudonym and exact audience, under RG40
+      handle: "cuisine_de_lea",
+      pseudonym: "Léa en cuisine",
+      audienceShares: [
+        { dimension: "country", code: "FR", sharePercent: 62 },
+        { dimension: "age", code: "25_34", sharePercent: 41 },
+        { dimension: "gender", code: "female", sharePercent: 70 },
+      ],
     },
     {
       id: "6f1d6c1e-0000-4000-8000-000000000002",
@@ -49,9 +57,21 @@ const CREATOR: AccountCreator = {
       engagementRateBp: null,
       measuredAt: null,
       source: "declared",
+      handle: null,
+      pseudonym: null,
+      audienceShares: [],
     },
   ],
-  portfolio: { deposited: 12, pending: 2 },
+  portfolio: { deposited: 12, pending: 2, visuals: [] },
+  identity: { legalFirstName: "Léa", legalLastName: "Martin", alias: "B7KQ2M" },
+  topics: { primary: "food", secondary: [] },
+  profile: {
+    status: "published",
+    completenessPercent: 90,
+    changedFields: [],
+    decisions: [],
+    hasMoreDecisions: false,
+  },
 };
 
 describe("networkRows (block 2)", () => {
@@ -94,13 +114,15 @@ describe("portfolioWords (block 4)", () => {
     expect(portfolioWords(CREATOR.portfolio)).toBe(
       "12 visuels déposés · 2 en attente de modération",
     );
-    expect(portfolioWords({ deposited: 1, pending: 0 })).toBe(
+    expect(portfolioWords({ deposited: 1, pending: 0, visuals: [] })).toBe(
       "1 visuel déposé · aucun en attente de modération",
     );
   });
 
   it("says that nothing was deposited", () => {
-    expect(portfolioWords({ deposited: 0, pending: 0 })).toBe(t.portfolioNone);
+    expect(portfolioWords({ deposited: 0, pending: 0, visuals: [] })).toBe(
+      t.portfolioNone,
+    );
   });
 
   it("leads to the queue narrowed to the profile by the filter of the queue", () => {
@@ -118,11 +140,14 @@ describe("the texts of the blocks", () => {
 });
 
 describe("the contract of the creator blocks", () => {
-  it("refuses a field outside the list: no handle, no band, no caption, no file name", () => {
+  it("refuses a field outside the list: no profile URL, no contact, no band, no caption, no file name", () => {
     expect(accountCreatorSchema.safeParse(CREATOR).success).toBe(true);
     const line = CREATOR.networks[0];
+    // RUD-03 (F0 4-i, S-8): the handle and the pseudonym are fields of the line now, under RG40; what stays
+    // outside the list is the profile URL and every contact or address (EC-RUD-03-3)
     for (const extra of [
-      { handle: "@someone" },
+      { profileUrl: "https://www.instagram.com/someone" },
+      { contactEmail: "someone@example.test" },
       { followersBand: "50k_100k" },
       { caption: "A caption" },
     ]) {

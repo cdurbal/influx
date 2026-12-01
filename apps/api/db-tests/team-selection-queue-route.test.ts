@@ -508,6 +508,17 @@ describe("L3G-T10 the closure takes a reason of the closed list, the note for `o
     expect(Object.keys(body).sort()).toEqual(["closedAt", "next"]);
     // never the request just closed
     expect(body.next?.entryId).not.toBe(id);
+    // RUD-03 (E05-Q03, RUD-T06): with the label of its line, the trading name of the brand (S-7)
+    if (body.next !== null) {
+      const [named] = await kit.fx.migration<{ name: string | null }[]>`
+        select p.legal_name as name
+          from search.selection_requests r
+          left join profiles.advertiser_profiles p on p.account_id = r.advertiser_account_id
+         where r.id = ${body.next.entryId}`;
+      expect((body.next as { label?: string | null }).label).toBe(
+        named?.name ?? null,
+      );
+    }
     expect(await stateOf(id)).toMatchObject({
       state: "closed",
       claimed_by: null,

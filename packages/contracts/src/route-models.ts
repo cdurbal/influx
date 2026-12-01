@@ -58,6 +58,7 @@ export const API_ROUTE_MODELS: readonly string[] = [
   "/v1/bo/campaigns/entries/:id/release",
   "/v1/bo/campaigns/entries/search",
   "/v1/bo/creator-search",
+  "/v1/bo/creators/:id/visuals/:visualId",
   "/v1/bo/dual-control",
   "/v1/bo/dual-control/:id",
   "/v1/bo/dual-control/:id/cancel",

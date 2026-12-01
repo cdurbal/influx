@@ -752,11 +752,13 @@ export const verificationGrantOutcomeSchema = z.enum(
 
 /**
  * The entry to open next (17b §2.6): the oldest one nobody holds in the same view, among the ones the
- * caller may treat (08 RG53). Only an identifier: the screen opens it by the opening route, which
- * claims it and is journaled; null when the view holds nothing to open.
+ * caller may treat (08 RG53). An identifier and its list label: the screen opens it by the opening
+ * route, which claims it and is journaled; null when the view holds nothing to open.
+ * RUD-03 (E05-Q03): `label` is the label of its line in the list (the alias of a creator, the trading
+ * name of a brand), read in the transaction of the decision; never a handle nor a legal name.
  */
 export const nextVerificationEntrySchema = z
-  .strictObject({ entryId: z.uuid() })
+  .strictObject({ entryId: z.uuid(), label: z.string().nullable() })
   .nullable();
 
 /** What a grant answers: the outcome, the badge when there is one, whether the deadline was missed (marked, never blocked). */

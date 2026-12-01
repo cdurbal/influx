@@ -12,7 +12,7 @@ import { CONFLICT_OF_INTEREST, conflictOfInterest } from "../action-guards.ts";
 import {
   campaignEntryTargetOf,
   campaignTargetOf,
-  nextCampaignEntryId,
+  nextCampaignEntry,
 } from "./lists/repository.ts";
 import { campaignRefusalOf, type RefusalScope } from "./refusals.ts";
 
@@ -122,13 +122,12 @@ export function campaignActsOf(database: ApiDatabase) {
    * 17b §2.6: the entry to open after a decision, or null. `except` is the entry the caller has just given
    * back by asking a second opinion (D84): it is free again and readable by him, it is never the next one.
    */
-  async function next(
+  function next(
     tx: Transaction,
     context: BackofficeContext,
     except: string | null = null,
-  ): Promise<{ entryId: string } | null> {
-    const entryId = await nextCampaignEntryId(tx, context.accountId, except);
-    return entryId === null ? null : { entryId };
+  ): Promise<{ entryId: string; label: string | null } | null> {
+    return nextCampaignEntry(tx, context.accountId, except);
   }
 
   return { run, treated, decided, onCampaign, inSession, next };

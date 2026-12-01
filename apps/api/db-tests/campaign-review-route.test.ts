@@ -686,6 +686,18 @@ describe("L3C-T7: the decisions (09 RG5, RG85, RG89 to RG92; modele §3, §4)", 
     expect(
       given.json<{ next: { entryId: string } | null }>().next?.entryId,
     ).not.toBe(submitted.entryId);
+    // RUD-03 (E05-Q03, RUD-T06): the entry to open next carries the label of its line, the title
+    const nextEntry = given.json<{
+      next: { entryId: string; label?: string | null } | null;
+    }>().next;
+    if (nextEntry !== null) {
+      const [titled] = await kit.fx.migration<{ title: string | null }[]>`
+        select c.title
+          from campaigns.campaign_review_entries e
+          join campaigns.campaigns c on c.id = e.campaign_id
+         where e.id = ${nextEntry.entryId}`;
+      expect(nextEntry.label).toBe(titled?.title ?? null);
+    }
     // D84: the entry stays listed for its requester
     expect((await list(agentA)).body.items.map((item) => item.id)).toContain(
       submitted.entryId,

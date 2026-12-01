@@ -1120,11 +1120,14 @@ describe("queue 2: the decisions, their refusals as the API answers them (0244)"
     const body = response.json<{
       decidedAt: string;
       late: boolean;
-      next: { entryId: string } | null;
+      next: { entryId: string; label?: string | null } | null;
     }>();
     expect(Date.parse(body.decidedAt)).toBeGreaterThan(Date.now() - 60_000);
     expect(body.late).toBe(false);
     expect(body.next?.entryId).toBe(late.entryId);
+    // RUD-03 (E05-Q03, RUD-T06, RUD-T03.9): its list label is the alias, never the handle
+    expect(body.next?.label).toBe(late.alias);
+    expect(response.body).not.toContain(late.handle);
     const [entry] = await sharedMigrationRole()<
       { state: string; reason: string | null; decided_by: string | null }[]
     >`

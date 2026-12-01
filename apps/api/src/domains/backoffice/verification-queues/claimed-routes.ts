@@ -46,7 +46,7 @@ import {
   claimedTargetOf,
   extendClaimedEntry,
   forceReleaseClaimedEntry,
-  nextClaimedEntryId,
+  nextClaimedEntry,
   releaseClaimedEntry,
   wasDispossessedOfEntry,
   type ClaimedQueueKind,
@@ -88,11 +88,11 @@ export type ClaimedQueueRoutes = {
     context: BackofficeContext,
     target: ClaimedTarget,
   ) => Promise<typeof CONFLICT_OF_INTEREST | null>;
-  /** 17b §2.6: the entry to open after a decision, or null. */
+  /** 17b §2.6: the entry to open after a decision and its list label (RUD-03), or null. */
   next: (
     tx: Transaction,
     context: BackofficeContext,
-  ) => Promise<{ entryId: string } | null>;
+  ) => Promise<{ entryId: string; label: string | null } | null>;
 };
 
 /**
@@ -172,12 +172,12 @@ export function registerClaimedQueueRoutes(
     return inSavepoint(tx, entryId, context.accountId, act);
   }
 
-  async function next(
+  /** 17b §2.6: the entry to open next and its list label (RUD-03, E05-Q03), or null. */
+  function next(
     tx: Transaction,
     context: BackofficeContext,
-  ): Promise<{ entryId: string } | null> {
-    const entryId = await nextClaimedEntryId(tx, context.accountId, kind);
-    return entryId === null ? null : { entryId };
+  ): Promise<{ entryId: string; label: string | null } | null> {
+    return nextClaimedEntry(tx, context.accountId, kind);
   }
 
   app.post(

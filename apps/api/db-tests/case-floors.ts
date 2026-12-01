@@ -61,6 +61,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/rud-queue-overview-route.test.ts": 10,
   // RUD-02 (RUD-T04, T05): the entries and campaigns of an account record, actor name, sector, badge author
   "db-tests/rud-account-record-route.test.ts": 10,
+  // RUD-03 (RUD-T06, RUD-T03): the creator's identity in the record, the visual at the gesture, door 0335
+  "db-tests/rud-creator-record-route.test.ts": 11,
   // L3F-06 (L3F-T6): CA45, CA46 and the openings in AL21, 0326
   "db-tests/search-abuse-alerts.test.ts": 12,
   // L3G-02 (L3G-T2): the caps held by an advisory lock, under two committed connections
