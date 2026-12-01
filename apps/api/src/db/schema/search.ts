@@ -218,7 +218,25 @@ export const selectionRequests = searchSchema.table("selection_requests", {
   closedByAccountId: uuid("closed_by_account_id"),
   closeReasonCode: text("close_reason_code"),
   closeNote: text("close_note"),
+  // 0338 (RUD-08, RU-22): a shortlist joined to the request
+  selectionJoined: boolean("selection_joined").notNull().default(false),
 });
+
+/**
+ * 0338 (RUD-08, RU-22; 10 RG61.2, RG61.3): the creators of the joined shortlist, frozen at the deposit
+ * in their place; read by the agents in aal2, NO member right.
+ */
+export const selectionRequestCreators = searchSchema.table(
+  "selection_request_creators",
+  {
+    requestId: uuid("request_id").notNull(),
+    creatorAccountId: uuid("creator_account_id").notNull(),
+    position: smallint("position").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.requestId, table.creatorAccountId] }),
+  ],
+);
 
 /** 0316: the daily counters of critical mass (D38), written by the task of L3G. */
 export const supplyCounters = searchSchema.table(

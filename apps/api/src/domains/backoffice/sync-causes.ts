@@ -78,6 +78,49 @@ function errorCause(code: string | null): SyncCause {
   return ERROR_CAUSES[bare] ?? "other_failure";
 }
 
+/** The raw codes of a missing INFLUX setting (configurationSetting), as written by the worker. */
+const CONFIGURATION_CODES = [
+  "list_not_configured",
+  "template_not_configured",
+  "apollo_settings_invalid",
+  "credentials_missing",
+] as const;
+
+/**
+ * RUD-08 (E21-Q02): the raw codes a cause of failure gathers, read from the tables above (the one place
+ * of the correspondence), for the filter of the list in SQL. `configuration`: whole codes; `bare`: codes
+ * without their provider prefix; `known`: every bare code of a named cause, which other_failure excludes
+ * (with a NULL code, other_failure as errorCause() reads it).
+ */
+export function failureCodesOf(cause: SyncCause): {
+  configuration: readonly string[];
+  bare: readonly string[];
+  known: readonly string[] | null;
+} {
+  if (cause === "configuration_missing") {
+    return { configuration: CONFIGURATION_CODES, bare: [], known: null };
+  }
+  if (cause === "other_failure") {
+    return {
+      configuration: [],
+      bare: [],
+      known: Object.keys(ERROR_CAUSES),
+    };
+  }
+  return {
+    configuration: [],
+    bare: Object.entries(ERROR_CAUSES)
+      .filter(([, mapped]) => mapped === cause)
+      .map(([code]) => code),
+    known: null,
+  };
+}
+
+/** The whole codes errorCause() reads as a missing setting, excluded from every other cause. */
+export function configurationCodes(): readonly string[] {
+  return CONFIGURATION_CODES;
+}
+
 /** The raw state of one destination, as the repository reads it. */
 export type RawSyncState = {
   /** A live line (pending or processing) of this destination, if any. */

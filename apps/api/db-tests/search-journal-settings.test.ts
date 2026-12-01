@@ -265,7 +265,10 @@ describe("L3E-T3 the rights of the new objects (T2; fiche invariants 1, 15)", ()
     ).toEqual([]);
     // 0330 (L3G-06, l3g/modele §5): agent and admin read queue 9, the requests of the brands
     expect(outcome.rights.map((row) => row.line).sort()).toEqual([
+      // 0338 (RUD-08, S-4): agent and admin read the creators frozen in a request, in aal2
+      "influx_admin search.selection_request_creators",
       "influx_admin search.selection_requests",
+      "influx_agent search.selection_request_creators",
       "influx_agent search.selection_requests",
     ]);
   });
@@ -405,7 +408,7 @@ describe("L3E-T3 the rights of the new objects (T2; fiche invariants 1, 15)", ()
       // 0325 (L3F-05, EC-L3F-05-7): the brand's request for a selection by the team
       {
         role: "influx_advertiser",
-        name: "search.request_team_selection(jsonb,uuid,text)",
+        name: "search.request_team_selection(jsonb,uuid,text,uuid)",
       },
       // 0319 (L3E-06, EC-L3E-06-11): the brand's door of the creator search
       {
@@ -1294,7 +1297,7 @@ describe("L3E-T3 TM11: the Drizzle declaration of search.ts has the columns of t
       ),
     );
     // creator_campaign_reads (0314), the eleven tables of 0316, profile_openings (0323) and
-    // selection_requests (0325), campaign_prefills (0329)
-    expect(Object.keys(declared)).toHaveLength(15);
+    // selection_requests (0325), campaign_prefills (0329), selection_request_creators (0338)
+    expect(Object.keys(declared)).toHaveLength(16);
   });
 });

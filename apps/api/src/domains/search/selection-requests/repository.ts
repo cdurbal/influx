@@ -8,16 +8,21 @@
 import { sql } from "drizzle-orm";
 import type { Transaction } from "../../../db/index.ts";
 
-/** search.request_team_selection(filters, campaign, message): the JSON answer of the door, as it is. */
+/**
+ * search.request_team_selection(filters, campaign, message, shortlist): the JSON answer of the door, as it
+ * is. RUD-08 (0338): the shortlist joined, or NULL; the door freezes its visible creators (RG61.2).
+ */
 export async function callRequestTeamSelection(
   tx: Transaction,
   filters: unknown,
   campaignId: string | null,
   message: string | null,
+  shortlistId: string | null,
 ): Promise<unknown> {
   const rows = await tx.execute<{ answer: unknown }>(
     sql`select search.request_team_selection(${JSON.stringify(filters)}::text::jsonb,
-                                             ${campaignId}::uuid, ${message}::text) as answer`,
+                                             ${campaignId}::uuid, ${message}::text,
+                                             ${shortlistId}::uuid) as answer`,
   );
   return rows[0]?.answer ?? null;
 }

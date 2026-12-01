@@ -164,6 +164,9 @@ const DOOR = {
   open: "select search.open_creator_profile($1::text) as answer",
   request:
     "select search.request_team_selection($1::text::jsonb, $2::uuid, $3::text) as answer",
+  // RUD-08 (0338): the same door, a shortlist joined
+  joined:
+    "select search.request_team_selection($1::text::jsonb, $2::uuid, $3::text, $4::uuid) as answer",
   createList: "select search.create_shortlist($1::text, $2::uuid) as answer",
   add: "select search.add_to_shortlist($1::uuid, $2::text) as answer",
   search:
@@ -378,6 +381,48 @@ describe("L3G-T2 the caps held by an advisory lock, under two committed connecti
     );
     expect(served.kind).toBe("answer");
     expect(deposited).toHaveLength(caps.requestsPerDay - 1);
+  });
+
+  it("RUD-T08.9 (0338, S-4 (2)): the last request of the day with a shortlist joined: THE engine runs before the lock, both callers wait behind it, one requested with its creators frozen and one rate_limited that writes no line", async () => {
+    const brand = await newBrand();
+    const [list] = await fx.migration<{ id: string }[]>`
+      insert into search.shortlists (advertiser_account_id, name)
+      values (${brand.accountId}, 'RUD08 race') returning id::text`;
+    const members = pool.slice(0, 2);
+    for (const [index, member] of members.entries()) {
+      await fx.migration`
+        insert into search.shortlist_items (shortlist_id, creator_account_id, added_at)
+        values (${list?.id ?? ""}, ${member.accountId}, now() - ${`${index} minutes`}::interval)`;
+    }
+    const parameters = [JSON.stringify(HERE), null, null, list?.id];
+    for (let index = 1; index < caps.requestsPerDay; index += 1) {
+      expect(stateOf(await callNow(brand, DOOR.joined, parameters))).toBe(
+        "requested",
+      );
+    }
+    const { answers, waiting } = await race(
+      `search.selection_requests:${brand.accountId}`,
+      [
+        (sql) => call(sql, brand, DOOR.joined, parameters),
+        (sql) => call(sql, brand, DOOR.joined, parameters),
+      ],
+    );
+    expect(waiting).toBe(2);
+    const { refused } = byState(answers, "requested");
+    expect(stateOf(refused)).toBe("rate_limited");
+    const lines = await fx.migration<{ joined: boolean; creators: string[] }[]>`
+      select r.selection_joined as joined,
+             array(select j.creator_account_id::text from search.selection_request_creators j
+                    where j.request_id = r.id order by j.position) as creators
+        from search.selection_requests r
+       where r.advertiser_account_id = ${brand.accountId}`;
+    expect(lines).toHaveLength(caps.requestsPerDay);
+    expect(lines).toEqual(
+      Array(caps.requestsPerDay).fill({
+        joined: true,
+        creators: members.map((member) => member.accountId),
+      }),
+    );
   });
 
   it("L3G-T2 the last list of an account: two lists created in parallel at the cap less one, one list and one 54000 shortlist_limit, the cap's lines exact, the refused name written nowhere", async () => {

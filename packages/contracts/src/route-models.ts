@@ -150,6 +150,7 @@ export const API_ROUTE_MODELS: readonly string[] = [
   "/v1/bo/queues/verification-disputes/entries/search",
   "/v1/bo/settings/apollo",
   "/v1/bo/settings/search",
+  "/v1/bo/sync-failures/search",
   "/v1/bo/team-selection/entries",
   "/v1/bo/team-selection/entries/:id/close",
   "/v1/bo/team-selection/entries/:id/extend",

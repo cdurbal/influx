@@ -692,6 +692,20 @@ export async function loadDataSet(migration: postgres.Sql): Promise<DataSet> {
        where not exists (select 1 from search.selection_requests
                           where advertiser_account_id = ${accountIdOf("advertiser", "a")}
                             and created_at = '2026-01-01T00:00:00Z')`;
+    // 0338 (RUD-08): that request joined a shortlist holding creator A, frozen in first place (the
+    // agents read a row of search.selection_request_creators, T2); inserted once
+    await tx`
+      update search.selection_requests set selection_joined = true
+       where advertiser_account_id = ${accountIdOf("advertiser", "a")}
+         and created_at = '2026-01-01T00:00:00Z'
+         and not selection_joined`;
+    await tx`
+      insert into search.selection_request_creators (request_id, creator_account_id, position)
+      select r.id, ${accountIdOf("creator", "a")}, 1
+        from search.selection_requests r
+       where r.advertiser_account_id = ${accountIdOf("advertiser", "a")}
+         and r.created_at = '2026-01-01T00:00:00Z'
+      on conflict do nothing`;
     // 0329 (L3G): one inert prefill of agent A on the draft campaign of advertiser A, at the same
     // fixed past instant (beyond the 24 h of the door; append-only: inserted once)
     await tx`

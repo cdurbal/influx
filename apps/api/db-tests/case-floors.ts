@@ -73,10 +73,13 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/rud-brand-page-door.test.ts": 8,
   // RUD-07 (RUD-T11, T12, T14, T07.7 to T07.9): the brand page, the compared facts, the previews of the backoffice
   "db-tests/rud-brand-page-route.test.ts": 11,
+  // RUD-08 (RUD-T08.1 to T08.7, T08.9, T08.10, 0338): the joined shortlist, queue 9, the failures by line
+  "db-tests/rud-joined-selection-route.test.ts": 11,
   // L3F-06 (L3F-T6): CA45, CA46 and the openings in AL21, 0326
   "db-tests/search-abuse-alerts.test.ts": 12,
   // L3G-02 (L3G-T2): the caps held by an advisory lock, under two committed connections
-  "db-tests/search-caps-concurrency.test.ts": 5,
+  // RUD-08 (RUD-T08.9): +1, the last request of the day with a shortlist joined
+  "db-tests/search-caps-concurrency.test.ts": 6,
   "db-tests/search-journal-settings.test.ts": 16,
   // L3G-08 (L3G-T8): the two writers of the settings under a peer's 2V, D38 Q2 (a peer only)
   "db-tests/search-settings-dual-control.test.ts": 9,
@@ -87,7 +90,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/search-shortlists.test.ts": 19,
   // L3G-07 (L3G-T7): the daily counters, AL65 and AL22, the readers of the admins
   "db-tests/search-supply-counters.test.ts": 16,
-  "db-tests/search-selection-requests.test.ts": 12,
+  // RUD-08 (RUD-T08.8): +2, the export and the erasure of the frozen creators
+  "db-tests/search-selection-requests.test.ts": 14,
   "db-tests/selection-request-route.test.ts": 10,
   "db-tests/search-volume-alert.test.ts": 13,
   // L3G-06 (L3G-T6): queue 9, the claim, the closure with a reason, AL23, RG36, D45

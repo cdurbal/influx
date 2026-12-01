@@ -10,7 +10,8 @@
 //        body (the relay refuses instants and a long cursor in a query); reads only.
 //   POST …/entries/:id/open                    opening is claiming (C1): the request is taken, or read in
 //        read-only mode with the name of its holder (C2); the request comes back with the criteria of the
-//        brand and its message as plain text, bidirectional controls neutralized (L3FS-7).
+//        brand and its message as plain text, bidirectional controls neutralized (L3FS-7), and the
+//        creators of the shortlist the brand joined, frozen at the deposit, by alias (RUD-08, RU-22).
 //   POST …/entries/:id/release | extend        the holder gives the request back (C3), or takes the delay again.
 //   POST …/entries/:id/close                   the closure by a reason of the closed list of 0330, the note for
 //        `other` alone (17b I13); the answer carries the request to open next (17b §2.6).
@@ -65,6 +66,7 @@ import {
   listTeamSelectionRequestsPage,
   nextTeamSelectionRequest,
   openTeamSelectionRequest,
+  readJoinedCreators,
   readTeamSelectionCounters,
   readTeamSelectionRequest,
   releaseTeamSelectionRequest,
@@ -246,6 +248,10 @@ export function registerTeamSelectionQueueRoutes(
         if (row === null) {
           throw new ApiError("not_found");
         }
+        // RUD-08, RU-22: the joined shortlist, under the same opening (RUD-T08.10)
+        const joinedSelection = row.selectionJoined
+          ? { creators: await readJoinedCreators(tx, requestId) }
+          : null;
         const holder =
           opening.holderAccountId === null
             ? null
@@ -289,6 +295,7 @@ export function registerTeamSelectionQueueRoutes(
                         ? null
                         : plainTextOf(row.closeNote),
                   },
+            joinedSelection,
           },
         };
       });

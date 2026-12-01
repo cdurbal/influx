@@ -3,6 +3,7 @@
 // surface; the aal2 guard of server.ts runs first. This file is the single registration point; the
 // routes live by sub-domain (PLK-1, 600 lines at most per file), each header carrying its own list:
 // - actions-replay-routes.ts: lead replays and the lifting of a Brevo suppression;
+// - sync-failures-routes.ts: the failures of the synchronisation by line (RUD-08, E21-Q02);
 // - actions-corrections-routes.ts: corrections of a member account (RG108);
 // - actions-apollo-routes.ts: the Apollo settings read;
 // - search-settings-routes.ts: the search settings and the counters of critical mass read (L3G 10);
@@ -18,6 +19,7 @@ import { registerCorrectionRoutes } from "./actions-corrections-routes.ts";
 import { registerDualControlRoutes } from "./actions-dual-control-routes.ts";
 import { registerReplayRoutes } from "./actions-replay-routes.ts";
 import { registerSearchSettingsRoutes } from "./search-settings-routes.ts";
+import { registerSyncFailuresRoutes } from "./sync-failures-routes.ts";
 
 export {
   adminOnly,
@@ -32,6 +34,7 @@ export function registerBackofficeActionRoutes(
   dependencies: BackofficeActionsDependencies,
 ): void {
   registerReplayRoutes(app, dependencies);
+  registerSyncFailuresRoutes(app, dependencies);
   registerCorrectionRoutes(app, dependencies);
   registerApolloSettingsRoutes(app, dependencies);
   registerSearchSettingsRoutes(app, dependencies);

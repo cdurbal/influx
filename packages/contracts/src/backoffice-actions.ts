@@ -116,6 +116,81 @@ export const replayResponseSchema = z.strictObject({
 export type ReplayResponse = z.infer<typeof replayResponseSchema>;
 
 // ---------------------------------------------------------------------------------------------
+// Failures of the synchronisation by line (RUD-08, E21-Q02; 05 RG99 to RG101; 03 C(33))
+// ---------------------------------------------------------------------------------------------
+// POST /v1/bo/sync-failures/search, agent and admin: one line per pair (member account,
+// destination) in failure, the rule of the accounts list (no live line, the last state `failed`),
+// the oldest attempt first, 20 a page by default. Codes only: never the provider's message nor its
+// contact id, never an address, never a registered name (S-7). The replay stays
+// POST /v1/bo/leads/replays. A skipped pair is a normal case, counted apart (RG100), never a total of
+// both destinations.
+
+/** The causes a pair in failure can bear (the failures, the incidents of 05 RG160 and RG99). */
+export const SYNC_FAILURE_CAUSES = [
+  "configuration_missing",
+  "address_refused",
+  "quota_exceeded",
+  "service_unavailable",
+  "data_refused_by_check",
+  "provider_response_invalid",
+  "other_failure",
+  "access_key_refused",
+] as const;
+export const syncFailureCauseSchema = z.enum(SYNC_FAILURE_CAUSES);
+export type SyncFailureCause = z.infer<typeof syncFailureCauseSchema>;
+
+/** The page size of the list (RG34): 20 by default, 50 at most. */
+export const SYNC_FAILURES_PAGE_SIZE = 20;
+export const SYNC_FAILURES_PAGE_MAX = 50;
+
+export const syncFailuresSearchSchema = z.strictObject({
+  destination: syncDestinationSchema.optional(),
+  cause: syncFailureCauseSchema.optional(),
+  /** The opaque cursor of the previous page (`nextCursor`). */
+  cursor: z.string().min(1).max(200).optional(),
+  limit: z
+    .number()
+    .int()
+    .min(1)
+    .max(SYNC_FAILURES_PAGE_MAX)
+    .default(SYNC_FAILURES_PAGE_SIZE),
+});
+export type SyncFailuresSearch = z.infer<typeof syncFailuresSearchSchema>;
+
+export const syncFailureRowSchema = z.strictObject({
+  accountId: z.uuid(),
+  role: z.enum(["advertiser", "creator"]),
+  /** The trading name of a brand or the alias of a creator (03 C(44)); null without a profile. */
+  publicName: z.string().nullable(),
+  destination: syncDestinationSchema,
+  cause: syncFailureCauseSchema,
+  /** The attempts of the last failed line of the queue (0101); null when none is kept. */
+  attempts: z.number().int().nonnegative().nullable(),
+  lastAttemptAt: z.iso.datetime().nullable(),
+});
+export type SyncFailureRow = z.infer<typeof syncFailureRowSchema>;
+
+export const syncFailuresResponseSchema = z.strictObject({
+  asOf: z.iso.datetime(),
+  items: z.array(syncFailureRowSchema).max(SYNC_FAILURES_PAGE_MAX),
+  /** Null at the last page: no total of the lines (RG34). */
+  nextCursor: z.string().max(200).nullable(),
+  /** Every pair, whatever the filters: the failures and the normal cases apart (RG100). */
+  summary: z.strictObject({
+    failed: z.strictObject({
+      brevo: z.number().int().nonnegative(),
+      apollo: z.number().int().nonnegative(),
+    }),
+    oldestAt: z.iso.datetime().nullable(),
+    normalCases: z.strictObject({
+      brevo: z.number().int().nonnegative(),
+      apollo: z.number().int().nonnegative(),
+    }),
+  }),
+});
+export type SyncFailuresResponse = z.infer<typeof syncFailuresResponseSchema>;
+
+// ---------------------------------------------------------------------------------------------
 // Corrections (05 RG108; 15 RG44)
 // ---------------------------------------------------------------------------------------------
 

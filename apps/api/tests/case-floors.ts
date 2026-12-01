@@ -12,7 +12,8 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/backoffice-alerts.test.ts": 12,
   "tests/backoffice-auth.test.ts": 27,
   "tests/backoffice-queue-view.test.ts": 7,
-  "tests/backoffice-sync-causes.test.ts": 5,
+  // RUD-08: +1, the codes of a cause of failure for the filter of the failures by line
+  "tests/backoffice-sync-causes.test.ts": 6,
   "tests/badge-grace.test.ts": 4,
   "tests/badge-notice-email.test.ts": 12,
   "tests/brand-decision-email.test.ts": 23,
@@ -60,7 +61,8 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/privacy-export-texts.test.ts": 8,
   "tests/probe.test.ts": 9,
   "tests/provider-recording.test.ts": 17,
-  "tests/public-rate.test.ts": 240,
+  // RUD-08: +1, the failures of the synchronisation by line in the inventory
+  "tests/public-rate.test.ts": 241,
   "tests/route-models.test.ts": 2,
   "tests/queue-emails-written-by-influx.test.ts": 10,
   "tests/reconciliation-reads.test.ts": 2,

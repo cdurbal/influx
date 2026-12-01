@@ -35,7 +35,7 @@ const NOT_IN_PREREQUISITE_STATE = "55000";
 
 const OWNER = "influx_creator_search_definer";
 const PRIVACY_OWNER = "influx_privacy_definer";
-const DOOR_SIGNATURE = "search.request_team_selection(jsonb,uuid,text)";
+const DOOR_SIGNATURE = "search.request_team_selection(jsonb,uuid,text,uuid)";
 const REQUEST =
   "select search.request_team_selection($1::text::jsonb, $2::uuid, $3::text) as answer";
 
@@ -551,6 +551,8 @@ describe("L3F-T5 the door, its queue and the rights in the catalogue (03 P7; fic
       "id S",
       "language I",
       "message I",
+      // 0338 (RUD-08): the flag of a joined shortlist, written with the deposit
+      "selection_joined I",
       "sla_due_at SI",
       "state ",
     ]);
@@ -570,6 +572,8 @@ describe("L3F-T5 the door, its queue and the rights in the catalogue (03 P7; fic
       "id S",
       "language S",
       "message S",
+      // 0338 (RUD-08): whether a shortlist was joined, for the number of its creators in the export
+      "selection_joined S",
       "sla_due_at ",
       "state S",
     ]);
@@ -1021,5 +1025,107 @@ describe("L3F-T5 the export and the erasure (04 §9; modele §6, -7)", () => {
       `${NOT_IN_PREREQUISITE_STATE} search_journal_immutable`,
     );
     expect(outcome.byErasure).toBe(1);
+  });
+});
+
+// RUD-08 (0338; modele-archi.md §8; modele-secu.md S-4, RUD-T08.8): the creators frozen in a request -------
+
+/** A request of `brand` with a joined shortlist, its creators frozen in that order (outside the door). */
+async function joinedRequest(
+  tx: Tx,
+  brand: string,
+  members: readonly string[],
+): Promise<string> {
+  const [row] = await tx<{ id: string }[]>`
+    insert into search.selection_requests
+      (advertiser_account_id, filters, language, sla_due_at, selection_joined)
+    values (${brand}, '{}', 'fr', now() + interval '1 day', true)
+    returning id::text`;
+  const id = String(row?.id);
+  for (const [index, member] of members.entries()) {
+    await tx`
+      insert into search.selection_request_creators (request_id, creator_account_id, position)
+      values (${id}, ${member}, ${index + 1})`;
+  }
+  return id;
+}
+
+async function joinedOf(tx: Tx, request: string): Promise<string[]> {
+  const rows = await tx<{ creator: string }[]>`
+    select creator_account_id::text as creator from search.selection_request_creators
+     where request_id = ${request} order by position`;
+  return rows.map((row) => row.creator);
+}
+
+describe("RUD-T08.8 the export and the erasure of the frozen creators (04 §9; RG61.5; EC-RUD-S-3)", () => {
+  it("RUD-T08.8 exports a joined request with the NUMBER of its creators, never one of them; a request without a list as before", async () => {
+    const outcome = await scenario(async (tx) => {
+      const brand = await newBrand(tx, { language: "en" });
+      const first = await newCreator(tx);
+      const second = await newCreator(tx);
+      await joinedRequest(tx, brand, [first, second]);
+      await request(tx, brand, {}, null, "t8 plain request");
+      const aliases = await tx<{ alias: string }[]>`
+        select alias from profiles.creator_public_profiles
+         where account_id in (${first}, ${second})`;
+      return {
+        content: await exportOf(tx, brand),
+        hidden: [first, second, ...aliases.map((row) => row.alias)],
+      };
+    });
+    const file = JSON.parse(outcome.content) as {
+      data: { advertiser_profile?: { selection_requests: Row[] } };
+    };
+    const lines = file.data.advertiser_profile?.selection_requests ?? [];
+    expect(lines).toHaveLength(2);
+    expect(lines.map((line) => line.joined_creators ?? "none").sort()).toEqual([
+      2,
+      "none",
+    ]);
+    for (const text of outcome.hidden) {
+      expect(outcome.content).not.toContain(text);
+    }
+  });
+
+  it("RUD-T08.8 erases the lines naming an erased creator in every request, and every line of an erased brand's requests; nothing of an active account deleted by the owner of the erasure", async () => {
+    const outcome = await scenario(async (tx) => {
+      const brand = await newBrand(tx);
+      const stranger = await newBrand(tx);
+      const erased = await newCreator(tx);
+      const kept = await newCreator(tx);
+      const mine = await joinedRequest(tx, brand, [erased, kept]);
+      const theirs = await joinedRequest(tx, stranger, [kept, erased]);
+      await tx.unsafe(`set local role ${PRIVACY_OWNER}`);
+      const early = rowsOf(
+        await run(
+          tx,
+          "delete from search.selection_request_creators where creator_account_id = $1 returning 1",
+          [erased],
+        ),
+      ).length;
+      await tx.unsafe("reset role");
+      await eraseOf(tx, erased);
+      const afterCreator = {
+        mine: await joinedOf(tx, mine),
+        theirs: await joinedOf(tx, theirs),
+      };
+      await eraseOf(tx, brand);
+      const [left] = await tx<{ n: number }[]>`
+        select count(*)::int as n from search.selection_request_creators where request_id = ${mine}`;
+      return {
+        early,
+        afterCreator,
+        kept,
+        left: left?.n,
+        theirs: await joinedOf(tx, theirs),
+      };
+    });
+    expect(outcome.early).toBe(0);
+    expect(outcome.afterCreator).toEqual({
+      mine: [outcome.kept],
+      theirs: [outcome.kept],
+    });
+    expect(outcome.left).toBe(0);
+    expect(outcome.theirs).toEqual([outcome.kept]);
   });
 });

@@ -252,11 +252,13 @@ describe("L3F-T8 the entry is closed and the bucket of the brand holds (10 RG61,
         update search.facet_settings set is_open = true where facet_code = 'F11'`;
     }
     expect(await requestsOf(brand)).toEqual([]);
-    // the contract itself has no size, no price, no identifier
+    // the contract itself has no size, no price, no identifier of a creator; RUD-08 (RU-22, RG61.2):
+    // the identifier of ONE of the brand's shortlists, never a list of aliases
     expect(Object.keys(selectionRequestBodySchema.shape).sort()).toEqual([
       "campaignId",
       "filters",
       "message",
+      "shortlistId",
     ]);
   });
 

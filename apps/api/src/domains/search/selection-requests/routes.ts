@@ -13,6 +13,7 @@
 //   validation_failed on `filters` or `message` (22023);
 // - a campaign unknown, of another brand, draft, rejected or erased: 404 not_found, the same code and
 //   body as an address that does not exist (P0002, T14.3, T14.4);
+// - RUD-08 (0338, RG61.4, CA39.2): a shortlist unknown or of another brand, the same 404;
 // - the caller refused by the door (an account no longer active): the state of RG1.
 // Any role but advertiser gets the answer of a route that does not exist (T14.3), before the door is
 // called. The rate per client address (10 a minute) is server.ts's (platform/member-rate.ts), before
@@ -23,7 +24,7 @@ import {
   SELECTION_MESSAGE_ISSUE,
   selectionRequestBodySchema,
   selectionRequestResponseSchema,
-  type SelectionRequestBody,
+  type SelectionRequestPayload,
   type SelectionRequestResponse,
 } from "@influx/contracts/selection-requests";
 import type { FastifyRequest } from "fastify";
@@ -85,8 +86,9 @@ function doorRefusalOf(
       { path: "message", issue: SELECTION_MESSAGE_ISSUE },
     ]);
   }
-  if (state === "P0002" && detail === "campaign") {
-    // T14.3, T14.4: another brand's campaign answers as one that does not exist
+  if (state === "P0002" && (detail === "campaign" || detail === "shortlist")) {
+    // T14.3, T14.4: another brand's campaign or shortlist answers as one that does not exist (RG61.4,
+    // CA39.2: nothing written, the transaction rolled back)
     return new ApiError("not_found");
   }
   return null;
@@ -108,7 +110,7 @@ export function registerSelectionRequestRoutes(
     },
     async (request, reply): Promise<SelectionRequestResponse> => {
       void reply.header("cache-control", "no-store");
-      const body = request.body as SelectionRequestBody;
+      const body = request.body as SelectionRequestPayload;
       let answer: SelectionRequestResponse | SelectionRequestRefusal;
       try {
         answer = await asAdvertiser(database, now, request, reply, (tx) =>

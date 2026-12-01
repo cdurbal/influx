@@ -45,6 +45,9 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     "db-tests/rud-shortlist-summaries.test.ts",
     // RUD-07: the door of the brand page (rolled-back transactions, 8 cases, about 1 s locally), in shard 1
     "db-tests/rud-brand-page-door.test.ts",
+    // RUD-08: the joined shortlist and the failures by line (committed fixtures, 11 cases, about 4 s
+    // locally), in shard 1, the route file of RUD-07 having gone to shard 2
+    "db-tests/rud-joined-selection-route.test.ts",
     // L3F-05: a new file (about 3 s locally), in the shorter shard in CI (4:48 against 5:11 at b0bf605)
     "db-tests/search-selection-requests.test.ts",
     // R2B fix-1: a new file (about 2 s locally), in shard 1

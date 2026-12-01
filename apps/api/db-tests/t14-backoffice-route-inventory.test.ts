@@ -74,6 +74,8 @@ const ROUTES: Readonly<Record<string, { body?: object }>> = {
       reasonCode: "provider_recovered",
     },
   },
+  // RUD-08: the failures of the synchronisation by line (E21-Q02; 03 C(33))
+  "POST /v1/bo/sync-failures/search": { body: {} },
   "GET /v1/bo/queues/counters": {},
   // RUD-01: the reads across the nine queues (E04-Q01, E04-Q02; 03 C(43))
   "GET /v1/bo/queues/overview": {},

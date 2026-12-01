@@ -129,6 +129,12 @@ const SHORTLIST_ENGINE_DOORS = [
   "search.set_shortlist_note(uuid,text,text)",
   "search.update_shortlist(uuid,text,uuid)",
 ] as const;
+/**
+ * The brand's request to the team with a shortlist joined (0338, RUD-08, rud/modele-secu.md S-4): THE
+ * engine resolves the visible creators of the list, as read_shortlist; no card is read, nothing served.
+ */
+const SELECTION_REQUEST_DOOR =
+  "search.request_team_selection(jsonb,uuid,text,uuid)";
 /** The door that serves the cards of a shortlist (0324): the engine and the card. */
 const SHORTLIST_READ_DOOR = "search.read_shortlist(uuid)";
 /**
@@ -175,7 +181,8 @@ const CARD_RELATIONS = [
  * From 0327 (L3G-01, L3FS-2): the removal reaches the engine, as the note, no longer the storefront
  * alone. From 0336 (RUD-06, S-5): the creation, the listing and the update of a list serve its
  * summary, whose thumbnails come from the card: they reach the card as the reading does, layer A
- * alone (checkedExceptions).
+ * alone (checkedExceptions). From 0338 (RUD-08, S-4): the request to the team resolves the creators of a
+ * joined list through the engine, layer A alone, as the shortlist doors that check an alias.
  */
 const ADVERTISER_EXCEPTIONS: readonly Couple[] = checkedExceptions([
   ...CARD_RELATIONS.map((relation) => ({
@@ -193,6 +200,10 @@ const ADVERTISER_EXCEPTIONS: readonly Couple[] = checkedExceptions([
   ...SHORTLIST_ENGINE_DOORS.flatMap((object) =>
     ENGINE_RELATIONS.map((relation) => ({ object, relation })),
   ),
+  ...ENGINE_RELATIONS.map((relation) => ({
+    object: SELECTION_REQUEST_DOOR,
+    relation,
+  })),
   ...CARD_RELATIONS.map((relation) => ({
     object: SHORTLIST_READ_DOOR,
     relation,

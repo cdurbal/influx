@@ -740,6 +740,24 @@ export const teamSelectionRequestSchema = z.strictObject({
       note: z.string().nullable(),
     })
     .nullable(),
+  /**
+   * RUD-08, RU-22 (10 RG61.2, RG61.3, CA39.1, CA39.3; 0338): the shortlist the brand joined, its creators
+   * frozen at the deposit in the order of the list (newest first), `itemsPerList` at most (1 to 100), read
+   * under the one `queue.entry_opened` of the opening; an empty list when every one was hidden; null when
+   * none was joined. The alias only: a creator opens by its record, journaled (15 RG40).
+   */
+  joinedSelection: z
+    .strictObject({
+      creators: z
+        .array(
+          z.strictObject({
+            accountId: z.uuid(),
+            alias: z.string().nullable(),
+          }),
+        )
+        .max(100),
+    })
+    .nullable(),
 });
 export type TeamSelectionRequest = z.infer<typeof teamSelectionRequestSchema>;
 

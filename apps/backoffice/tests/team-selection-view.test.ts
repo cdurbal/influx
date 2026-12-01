@@ -58,6 +58,8 @@ function opening(
       slaDueAt: "2026-11-21T09:00:00.000Z",
       overdue: true,
       closure: null,
+      // RUD-08 (0338): no shortlist joined
+      joinedSelection: null,
       ...request,
     },
     ...overrides,

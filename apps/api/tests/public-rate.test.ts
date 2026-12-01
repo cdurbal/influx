@@ -141,6 +141,8 @@ const SESSION_ROUTES: readonly string[] = [
   "POST /v1/bo/accounts/:id/verification-requests",
   "POST /v1/bo/accounts/:id/brevo-suppression/lift",
   "POST /v1/bo/leads/replays",
+  // RUD-08: the failures of the synchronisation by line, behind the backoffice session
+  "POST /v1/bo/sync-failures/search",
   "GET /v1/bo/settings/apollo",
   // L3G 10: the search settings of the administrators and queue 9, the requests for a selection by the team
   "GET /v1/bo/settings/search",

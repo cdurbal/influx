@@ -2,8 +2,11 @@
 // sync-causes.ts): a raw code of the worker never leaves apps/api, a normal case is never a
 // failure, a refused key is an incident, a scheduled retry says when.
 import { SYNC_CAUSES } from "@influx/contracts/backoffice-accounts";
+import { SYNC_FAILURE_CAUSES } from "@influx/contracts/backoffice-actions";
 import { describe, expect, it } from "vitest";
 import {
+  configurationCodes,
+  failureCodesOf,
   syncStatusOf,
   type RawSyncState,
 } from "../src/domains/backoffice/sync-causes.ts";
@@ -141,5 +144,46 @@ describe("05 RG99, RG100: state, nature and cause of one destination", () => {
         code,
       ).toMatchObject({ nature: "incident", cause: "configuration_missing" });
     }
+  });
+});
+
+// RUD-08 (E21-Q02): the filter of the failures by line reads its codes from the same table
+describe("RUD-08: the raw codes of a cause of failure, for the filter in SQL", () => {
+  it("gives each failure cause the codes syncStatusOf() maps onto it, and other_failure the rest", () => {
+    const failed = (code: string | null) =>
+      syncStatusOf({ ...NONE, lastStatus: "failed", lastCode: code }, "creator")
+        .cause;
+    for (const cause of SYNC_FAILURE_CAUSES) {
+      const codes = failureCodesOf(cause);
+      for (const code of codes.configuration) {
+        expect(failed(code), code).toBe(cause);
+      }
+      for (const code of codes.bare) {
+        expect(failed(code), code).toBe(cause);
+        expect(failed(`brevo.${code}`), code).toBe(cause);
+        expect(failed(`apollo.${code}`), code).toBe(cause);
+      }
+      if (codes.known !== null) {
+        expect(cause).toBe("other_failure");
+        expect(failed(null)).toBe("other_failure");
+        expect(failed("brevo.never_seen")).toBe("other_failure");
+        for (const code of codes.known) {
+          expect(failed(code), code).not.toBe("other_failure");
+        }
+      }
+    }
+    // every named cause gathers at least one code; the configuration codes are the setting's
+    for (const cause of SYNC_FAILURE_CAUSES) {
+      const codes = failureCodesOf(cause);
+      expect(
+        codes.configuration.length +
+          codes.bare.length +
+          (codes.known === null ? 0 : 1),
+        cause,
+      ).toBeGreaterThan(0);
+    }
+    expect([...configurationCodes()].sort()).toEqual(
+      [...failureCodesOf("configuration_missing").configuration].sort(),
+    );
   });
 });

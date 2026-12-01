@@ -6,7 +6,7 @@
 // 429 by the route. A door's answer of another shape fails here (a 500), rather than reach a brand.
 import {
   selectionRequestResponseSchema,
-  type SelectionRequestBody,
+  type SelectionRequestPayload,
   type SelectionRequestResponse,
 } from "@influx/contracts/selection-requests";
 import * as z from "zod";
@@ -31,7 +31,7 @@ const doorAnswerSchema = z.discriminatedUnion("state", [
 /** POST /v1/me/selection-requests: a state, the deadline of the answer, or the refusal of the bucket. */
 export async function requestTeamSelection(
   tx: Transaction,
-  body: SelectionRequestBody,
+  body: SelectionRequestPayload,
 ): Promise<SelectionRequestResponse | SelectionRequestRefusal> {
   const answer = doorAnswerSchema.parse(
     await callRequestTeamSelection(
@@ -39,6 +39,7 @@ export async function requestTeamSelection(
       body.filters,
       body.campaignId?.toLowerCase() ?? null,
       body.message,
+      body.shortlistId?.toLowerCase() ?? null,
     ),
   );
   if (answer.state === "rate_limited") {

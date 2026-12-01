@@ -22,13 +22,24 @@ export const SELECTION_MESSAGE_ISSUE = "invalid_message";
  * POST /v1/me/selection-requests: every criterion entered (`filters`, the entry of the search, possibly
  * empty), the campaign of origin if any, the brand's message if any. The base trims the message and
  * holds 1 to 1 000 characters; the bound here only keeps a body small.
+ * RUD-08, RU-22 (10 RG61.1 to RG61.5, CA39.1 to CA39.5; 0338): `shortlistId`, ONE of the brand's
+ * shortlists joined to the request, never a list of aliases (the entry stays closed: `aliases` is a 400).
+ * The base freezes the creators of that list it shows the brand at this instant and tells nobody; a list
+ * of another brand or unknown answers as a route that does not exist (404). The answer never names a
+ * joined creator.
  */
 export const selectionRequestBodySchema = z.strictObject({
   filters: creatorSearchFiltersSchema,
   campaignId: z.uuid().nullable().default(null),
   message: z.string().min(1).max(4000).nullable().default(null),
+  shortlistId: z.uuid().nullable().default(null),
 });
-export type SelectionRequestBody = z.infer<typeof selectionRequestBodySchema>;
+/** The body a client sends: the keys with a default may be left out (`shortlistId` among them). */
+export type SelectionRequestBody = z.input<typeof selectionRequestBodySchema>;
+/** The body once parsed by the route: every key present, NULL when left out. */
+export type SelectionRequestPayload = z.output<
+  typeof selectionRequestBodySchema
+>;
 
 /** POST /v1/me/selection-requests, 200: a state alone, or the deadline of the team's answer (RG61). */
 export const selectionRequestResponseSchema = z.discriminatedUnion("state", [

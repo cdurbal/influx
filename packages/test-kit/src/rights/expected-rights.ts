@@ -2360,6 +2360,23 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
       },
     }),
   },
+  // 0338 (RUD-08, modele-archi.md §8, modele-secu.md S-4): the creators of a shortlist joined to a
+  // request, frozen at the deposit. No member right, a RESTRICTIVE policy refuses every row to the
+  // members; written by search.request_team_selection() only; agent and admin read them in aal2.
+  {
+    table: "search.selection_request_creators",
+    source:
+      "0338 (10 RG61.2, RG61.3, CA39.3; RUD-08): the creators of the joined shortlist, frozen in their " +
+      "place, itemsPerList at most; never the name of the list nor a note",
+    probeColumn: "request_id",
+    expected: forRoles(INTERNAL, {
+      select: {
+        form: "autorisé",
+        source:
+          "0338 (S-4 (4); 15 queue 9): agent and admin read the frozen creators in aal2, never write them",
+      },
+    }),
+  },
   // 0329 (L3G commit 05, l3g/modele.md §4): the prefills of « Compatible creators ». No right for any
   // execution role: written by search.prefill_campaign_filters() only (owner
   // influx_agent_search_definer), a RESTRICTIVE policy refuses every row to the members.
@@ -7604,7 +7621,7 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   // 0325 (L3F-05, l3f/modele.md §6; EC-L3F-05-4, -7): the request for a selection by the team. The
   // brand executes its door; the owner reads its caller's language, the policy of queue 9 and its
   // requests (the bound), inserts the deposit, computes the deadline and writes the register
-  "influx_advertiser|function|search.request_team_selection(jsonb,uuid,text)|EXECUTE",
+  "influx_advertiser|function|search.request_team_selection(jsonb,uuid,text,uuid)|EXECUTE",
   "influx_creator_search_definer|column|backoffice.sla_policies.business_hours|SELECT",
   "influx_creator_search_definer|column|backoffice.sla_policies.is_active|SELECT",
   "influx_creator_search_definer|column|backoffice.sla_policies.queue_code|SELECT",
@@ -7620,7 +7637,7 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   "influx_creator_search_definer|column|search.selection_requests.sla_due_at|INSERT,SELECT",
   "influx_creator_search_definer|function|audit.append(text,text,uuid,jsonb)|EXECUTE",
   "influx_creator_search_definer|function|backoffice.business_deadline(text,timestamp with time zone,integer)|EXECUTE",
-  "influx_creator_search_definer|function|search.request_team_selection(jsonb,uuid,text)|EXECUTE",
+  "influx_creator_search_definer|function|search.request_team_selection(jsonb,uuid,text,uuid)|EXECUTE",
   "influx_creator_search_definer|schema|audit|USAGE",
   "influx_creator_search_definer|schema|backoffice|USAGE",
   // 0325 (L3F-05, 04 §9): the erasure of the openings and of the requests; the export of the requests
@@ -7939,6 +7956,21 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   // invoker function of 0319 under the policies of the agent: no right of table nor of column widened
   "influx_admin|function|profiles.creator_layer_a(uuid)|EXECUTE",
   "influx_agent|function|profiles.creator_layer_a(uuid)|EXECUTE",
+  // 0338 (RUD-08, RU-22, modele-secu.md S-4): the shortlist joined to a request. Agent and admin read the
+  // frozen creators and the flag in aal2; the owner of the door inserts both for its caller; the
+  // erasure reads and deletes them, the export counts them. Never a right of a member role (S-4 (4))
+  ...["request_id", "creator_account_id", "position"].flatMap((column) => [
+    `influx_admin|column|search.selection_request_creators.${column}|SELECT`,
+    `influx_agent|column|search.selection_request_creators.${column}|SELECT`,
+    `influx_creator_search_definer|column|search.selection_request_creators.${column}|INSERT`,
+  ]),
+  "influx_admin|column|search.selection_requests.selection_joined|SELECT",
+  "influx_agent|column|search.selection_requests.selection_joined|SELECT",
+  "influx_creator_search_definer|column|search.selection_requests.selection_joined|INSERT",
+  "influx_privacy_definer|column|search.selection_request_creators.creator_account_id|SELECT",
+  "influx_privacy_definer|column|search.selection_request_creators.request_id|SELECT",
+  "influx_privacy_definer|column|search.selection_requests.selection_joined|SELECT",
+  "influx_privacy_definer|table|search.selection_request_creators|DELETE",
 ];
 
 /**
@@ -8557,7 +8589,7 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   "search.set_shortlist_note(uuid,text,text)": "influx_creator_search_definer",
   "search.update_shortlist(uuid,text,uuid)": "influx_creator_search_definer",
   // 0325 (L3F, l3f/modele §6): the brand door of the request for a selection by the team
-  "search.request_team_selection(jsonb,uuid,text)":
+  "search.request_team_selection(jsonb,uuid,text,uuid)":
     "influx_creator_search_definer",
   // 0328 (L3G, l3g/modele §1): the agents' identified door of the creator search; its three helpers
   // (require_identified_searcher, check_identified_search_filters, identified_creator_row) are

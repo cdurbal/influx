@@ -608,7 +608,7 @@ describe("L3E-T6 the door, its owner and its helpers in the catalogue (03 P7; fi
       },
       // 0325 (L3F-05, EC-L3F-05-7): the brand's request for a selection by the team
       {
-        name: "search.request_team_selection(jsonb,uuid,text)",
+        name: "search.request_team_selection(jsonb,uuid,text,uuid)",
         definer: true,
         config: ['search_path=""'],
         callers: ["influx_advertiser"],
@@ -815,6 +815,8 @@ describe("L3E-T6 the door, its owner and its helpers in the catalogue (03 P7; fi
       "search.profile_openings",
       "search.search_impressions",
       "search.search_queries",
+      // 0338 (RUD-08, S-4): the creators of a joined shortlist, inserted by the same door
+      "search.selection_request_creators",
       // 0325 (L3F-05, EC-L3F-05-7): the caller's requests for a selection, inserted by its door
       "search.selection_requests",
       // 0324 (L3F-04, EC-L3F-04-8): the caller's own shortlists and their items, by its doors
@@ -896,7 +898,7 @@ describe("L3E-T6 the door, its owner and its helpers in the catalogue (03 P7; fi
         "search.read_shortlist(uuid)",
         "search.remove_from_shortlist(uuid,text)",
         // 0325 (L3F-05, EC-L3F-05-7): the request for a selection by the team
-        "search.request_team_selection(jsonb,uuid,text)",
+        "search.request_team_selection(jsonb,uuid,text,uuid)",
         DOOR_SIGNATURE,
         "search.set_shortlist_note(uuid,text,text)",
         "search.update_shortlist(uuid,text,uuid)",
@@ -2044,7 +2046,7 @@ describe("L3E-T6 the order and the identified view (10 RG4, RG5; D11; TM12.5)", 
       "influx_advertiser search.read_creator_visual(text,uuid)",
       "influx_advertiser search.read_shortlist(uuid)",
       "influx_advertiser search.remove_from_shortlist(uuid,text)",
-      "influx_advertiser search.request_team_selection(jsonb,uuid,text)",
+      "influx_advertiser search.request_team_selection(jsonb,uuid,text,uuid)",
       `influx_advertiser ${DOOR_SIGNATURE}`,
       "influx_advertiser search.set_shortlist_note(uuid,text,text)",
       "influx_advertiser search.update_shortlist(uuid,text,uuid)",

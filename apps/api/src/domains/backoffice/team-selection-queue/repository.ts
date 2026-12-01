@@ -4,7 +4,9 @@
 // influx_agent or influx_admin in aal2 (03 §1.3). Parameterised queries only (S-1).
 // - The reads are direct: `search.selection_requests` has a SELECT of columns for the agents and the
 //   administrators and a policy in aal2 (0330 §4). No other right is taken: the brand (`legal_name`), the
-//   campaign (`title`) and the accounts are read with the rights the other queues use.
+//   campaign (`title`) and the accounts are read with the rights the other queues use. RUD-08 (0338): the
+//   creators of a joined shortlist, frozen at the deposit, likewise (`search.selection_request_creators`,
+//   a SELECT of columns and a policy in aal2), with the alias of their storefront.
 // - A request of a brand the caller HOLDS (`identity.accounts.owner_agent_id`) is left out of every read here,
 //   the list, the counters, the next one and AL23 (15 RG36, EC-L3G-06-5): the database does not hide it from
 //   the list, and refuses its opening (42501).
@@ -339,6 +341,7 @@ export type TeamSelectionRequestRow = {
   closedBy: NamedRef | null;
   closeReasonCode: string | null;
   closeNote: string | null;
+  selectionJoined: boolean;
 };
 
 /** The request as the agent reads it once opened; null when it cannot be read (never for an opened one). */
@@ -365,6 +368,7 @@ export async function readTeamSelectionRequest(
     closed_by_name: string | null;
     close_reason_code: string | null;
     close_note: string | null;
+    selection_joined: boolean;
   }>(sql`
     select to_char(now() at time zone 'UTC', ${ISO_UTC}) as as_of,
            r.id::text as id, r.advertiser_account_id::text as advertiser_account_id,
@@ -375,7 +379,7 @@ export async function readTeamSelectionRequest(
            (r.state = 'open' and r.sla_due_at < now()) as overdue,
            to_char(r.closed_at at time zone 'UTC', ${ISO_UTC}) as closed_at,
            r.closed_by_account_id::text as closed_by, cb.display_name as closed_by_name,
-           r.close_reason_code, r.close_note
+           r.close_reason_code, r.close_note, r.selection_joined
       from search.selection_requests r
       left join profiles.advertiser_profiles p on p.account_id = r.advertiser_account_id
       left join campaigns.campaigns c on c.id = r.campaign_id
@@ -403,7 +407,33 @@ export async function readTeamSelectionRequest(
     closedBy: refOf(row.closed_by, row.closed_by_name),
     closeReasonCode: row.close_reason_code,
     closeNote: row.close_note,
+    selectionJoined: row.selection_joined,
   };
+}
+
+/** The upper bound of `selection_limits.itemsPerList` (0324 CHECK): no frozen selection is longer. */
+const JOINED_CREATORS_CAP = 100;
+
+/**
+ * RUD-08, RU-22 (10 RG61.2, RG61.3, CA39.3; 0338): the creators the brand's shortlist held, visible to it,
+ * frozen at the deposit, in their place; the alias of their storefront only (layer A). Read in the
+ * transaction of the opening, under its one `queue.entry_opened`; a creator opens by its record (RG40).
+ */
+export async function readJoinedCreators(
+  tx: Transaction,
+  requestId: string,
+): Promise<{ accountId: string; alias: string | null }[]> {
+  const rows = await tx.execute<{
+    account_id: string;
+    alias: string | null;
+  }>(sql`
+    select j.creator_account_id::text as account_id, v.alias
+      from search.selection_request_creators j
+      left join profiles.creator_public_profiles v on v.account_id = j.creator_account_id
+     where j.request_id = ${requestId}::uuid
+     order by j.position
+     limit ${JOINED_CREATORS_CAP}`);
+  return rows.map((row) => ({ accountId: row.account_id, alias: row.alias }));
 }
 
 /** AL23 (15 §F): the open requests of the caller's view left past their deadline, and the oldest deadline. */
