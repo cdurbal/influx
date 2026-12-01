@@ -64,7 +64,10 @@ const ROW_KEYS = [
   "alias",
   "blocked",
   "city",
+  // RUD-04 (E13-Q01): the cover, the headline and the topics of the storefront, added beside the door
+  "coverVisual",
   "declaredStatus",
+  "headline",
   "legalName",
   "mainAudience",
   "networks",
@@ -73,6 +76,7 @@ const ROW_KEYS = [
   "refusedSectors",
   "residence",
   "status",
+  "topics",
   "vigilance",
 ];
 const NETWORK_KEYS = [

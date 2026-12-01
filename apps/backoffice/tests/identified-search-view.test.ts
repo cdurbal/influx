@@ -91,6 +91,10 @@ function rowOf(
     mainAudience: { country: "FR", sharePercent: 62 },
     reasons: [{ code: "topic_match", params: { topic: "beauty" } }],
     vigilance: null,
+    // RUD-04 (E13-Q01): the storefront's headline, topics and cover (no screen reads them yet)
+    headline: null,
+    topics: { primary: "beauty", secondary: [] },
+    coverVisual: null,
     ...overrides,
   });
 }

@@ -15,7 +15,21 @@
 //   exact share of the main audience, and the reasons and the note of vigilance of the card (RG77).
 // No e-mail, phone nor address (D46), no price, rate, budget, currency nor net (D48, D78, CLAUDE.md §2),
 // no rank nor score exists in it, not even empty.
+//
+// RUD-04 (jalons/rud/modele-archi.md §4 E13-Q01 to Q03; modele-secu.md S-1, S-7, S-9; D82) adds, without
+// removing anything:
+// - to a row: the headline, the topics and the cover of the storefront (the first approved visual of a
+//   PUBLISHED storefront, its sides only; its bytes at GET /v1/bo/creators/:id/visuals/:visualId with
+//   `context=identified_search`, one journal line per visual, door of 0335);
+//   POST /v1/bo/campaigns/linkable/search  the campaigns « Liée à » may name (admitted, by brand);
+//   GET  /v1/bo/agents                     the first names of the team, for the filter G8.
 import { z } from "./zod.ts";
+import {
+  ACCOUNT_CREATOR_SECONDARY_TOPICS_MAX,
+  accountsCursorSchema,
+} from "./backoffice-accounts.ts";
+import { INTERNAL_ACCOUNT_LIST_CAP } from "./backoffice-invitations.ts";
+import { campaignStatusSchema } from "./campaign.ts";
 import {
   CREATOR_SEARCH_PAGE_MAX,
   creatorSearchFiltersSchema,
@@ -136,6 +150,18 @@ export const identifiedNetworkSchema = z.strictObject({
 });
 export type IdentifiedNetwork = z.infer<typeof identifiedNetworkSchema>;
 
+/**
+ * RUD-04 (E13-Q01, S-1 (2)): the cover of a card, the first approved visual (by its place) of a PUBLISHED
+ * storefront, its sides only: never its key, its caption nor its bytes, which leave at their own request,
+ * journaled. A storefront not published has none (the screen shows a neutral photo).
+ */
+export const identifiedCoverVisualSchema = z.strictObject({
+  id: z.uuid(),
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+});
+export type IdentifiedCoverVisual = z.infer<typeof identifiedCoverVisualSchema>;
+
 /** A row of the identified view (modele §1): identities and exact values, the reasons of the card. */
 export const identifiedCreatorRowSchema = z.strictObject({
   accountId: z.uuid(),
@@ -168,6 +194,15 @@ export const identifiedCreatorRowSchema = z.strictObject({
     .nullable(),
   reasons: z.array(creatorSearchReasonSchema).max(4),
   vigilance: creatorSearchVigilanceSchema.nullable(),
+  /** RUD-04 (E13-Q01): the headline of the storefront as it is live (a revision waiting is not it). */
+  headline: z.string().nullable(),
+  /** RUD-04 (E13-Q01): codes of `reference.topics`, worded by the screen. */
+  topics: z.strictObject({
+    primary: z.string().nullable(),
+    secondary: z.array(z.string()).max(ACCOUNT_CREATOR_SECONDARY_TOPICS_MAX),
+  }),
+  /** RUD-04 (E13-Q01): null for a storefront not published or without an approved visual. */
+  coverVisual: identifiedCoverVisualSchema.nullable(),
 });
 export type IdentifiedCreatorRow = z.infer<typeof identifiedCreatorRowSchema>;
 
@@ -211,4 +246,92 @@ export const campaignPrefillResponseSchema = z.strictObject({
 });
 export type CampaignPrefillResponse = z.infer<
   typeof campaignPrefillResponseSchema
+>;
+
+// ---------------------------------------------------------------------------------------------
+// POST /v1/bo/campaigns/linkable/search (RUD-04; jalons/rud/modele-archi.md §4 E13-Q02; modele-secu.md
+// S-7, S-9, RUD-T04.3)
+// - The campaigns « Liée à » may name: ADMITTED ones (pending_review, published, paused, closed, not
+//   erased: the predicate of search.is_admitted_campaign, 0322), any brand's; the door of 0328 stays the
+//   judge of the campaign a search names, so a drift here can only refuse, never widen (S-9).
+// - `brand` filters the trading name (`advertiser_profiles.legal_name`), taken literally (`%` and `_` are
+//   no wildcards); never the registered name (S-7), a contact, a budget nor any amount (D48, D78).
+// - A read only, by cursor (POST: a cursor never travels in a URL), 50 at most, no total (15 RG34).
+// ---------------------------------------------------------------------------------------------
+
+export const LINKABLE_CAMPAIGNS_PAGE_SIZE_DEFAULT = 20;
+export const LINKABLE_CAMPAIGNS_PAGE_SIZE_MAX = 50;
+export const LINKABLE_CAMPAIGN_BRAND_MIN = 2;
+export const LINKABLE_CAMPAIGN_BRAND_MAX = 80;
+
+export const linkableCampaignsSearchSchema = z.strictObject({
+  brand: z
+    .string()
+    .trim()
+    .min(LINKABLE_CAMPAIGN_BRAND_MIN)
+    .max(LINKABLE_CAMPAIGN_BRAND_MAX)
+    .optional(),
+  cursor: accountsCursorSchema.optional(),
+  limit: z
+    .number()
+    .int()
+    .min(1)
+    .max(LINKABLE_CAMPAIGNS_PAGE_SIZE_MAX)
+    .default(LINKABLE_CAMPAIGNS_PAGE_SIZE_DEFAULT),
+});
+export type LinkableCampaignsSearch = z.infer<
+  typeof linkableCampaignsSearchSchema
+>;
+/** What a caller sends (the page size may be left to its default). */
+export type LinkableCampaignsSearchBody = z.input<
+  typeof linkableCampaignsSearchSchema
+>;
+
+/** The states of an admitted campaign (0322 `search.is_admitted_campaign`). */
+export const linkableCampaignStatusSchema = campaignStatusSchema.extract([
+  "pending_review",
+  "published",
+  "paused",
+  "closed",
+]);
+
+/** One campaign « Liée à » may name, the most recently changed first. */
+export const linkableCampaignSchema = z.strictObject({
+  campaignId: z.uuid(),
+  title: z.string().nullable(),
+  status: linkableCampaignStatusSchema,
+  /** The trading name of the brand, never its registered name (S-7). */
+  brandName: z.string().nullable(),
+  advertiserAccountId: z.uuid(),
+});
+export type LinkableCampaign = z.infer<typeof linkableCampaignSchema>;
+
+export const linkableCampaignsResponseSchema = z.strictObject({
+  items: z.array(linkableCampaignSchema).max(LINKABLE_CAMPAIGNS_PAGE_SIZE_MAX),
+  /** Null at the last page; no total (15 RG34). */
+  nextCursor: accountsCursorSchema.nullable(),
+});
+export type LinkableCampaignsResponse = z.infer<
+  typeof linkableCampaignsResponseSchema
+>;
+
+// ---------------------------------------------------------------------------------------------
+// GET /v1/bo/agents (RUD-04; jalons/rud/modele-archi.md §4 E13-Q03; modele-secu.md RUD-T04.4)
+// - The first names of the team, for the filter G8 (« Responsable »): the active internal accounts of
+//   role agent or admin, the break-glass account left out, by first name, 200 at most.
+// - An identifier and a first name, nothing else: the address, the role and the state stay at
+//   /v1/bo/internal-accounts (an administrator's).
+// ---------------------------------------------------------------------------------------------
+
+export const backofficeAgentSchema = z.strictObject({
+  accountId: z.uuid(),
+  firstName: z.string().nullable(),
+});
+export type BackofficeAgent = z.infer<typeof backofficeAgentSchema>;
+
+export const backofficeAgentsResponseSchema = z.strictObject({
+  agents: z.array(backofficeAgentSchema).max(INTERNAL_ACCOUNT_LIST_CAP),
+});
+export type BackofficeAgentsResponse = z.infer<
+  typeof backofficeAgentsResponseSchema
 >;

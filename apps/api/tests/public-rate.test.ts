@@ -192,6 +192,9 @@ const SESSION_ROUTES: readonly string[] = [
   // L3G 09: the identified creator search of the agents and the prefill of a campaign
   "POST /v1/bo/creator-search",
   "POST /v1/bo/campaigns/:id/creator-prefill",
+  // RUD-04: the campaigns « Liée à » may name and the first names of the team, behind the session
+  "POST /v1/bo/campaigns/linkable/search",
+  "GET /v1/bo/agents",
   // L2G 11: queue 2 (the creator profiles) and queue 3 (the visuals of the portfolios)
   "GET /v1/bo/queues/profiles-creator/entries",
   "POST /v1/bo/queues/profiles-creator/entries/search",

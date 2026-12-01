@@ -63,6 +63,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/rud-account-record-route.test.ts": 10,
   // RUD-03 (RUD-T06, RUD-T03): the creator's identity in the record, the visual at the gesture, door 0335
   "db-tests/rud-creator-record-route.test.ts": 11,
+  // RUD-04 (RUD-T07, RUD-T04): the cover, headline and topics of a card, the linkable campaigns, the team
+  "db-tests/rud-identified-search-reads.test.ts": 8,
   // L3F-06 (L3F-T6): CA45, CA46 and the openings in AL21, 0326
   "db-tests/search-abuse-alerts.test.ts": 12,
   // L3G-02 (L3G-T2): the caps held by an advisory lock, under two committed connections
@@ -156,7 +158,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/tm10-terms-route.test.ts": 7,
   "db-tests/tm11-drizzle-parity.test.ts": 5,
   // L3G-11 (L3G-T11): TM12.5 in base and on the routes, TM12.3, T14 around the identified view
-  "db-tests/tm12-identified-view.test.ts": 4,
+  "db-tests/tm12-identified-view.test.ts": 5,
   "db-tests/tm3-backoffice-catalogue.test.ts": 37,
   "db-tests/tm9-monitoring-loop.test.ts": 2,
   "db-tests/tm9-ops-health-reads.test.ts": 14,

@@ -124,6 +124,8 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
   "2": [
     // RUD-03: a new file (committed fixtures, 11 cases, about 2 s locally), in shard 2 (RUD-01 and 02 in 1)
     "db-tests/rud-creator-record-route.test.ts",
+    // RUD-04: a new file (committed fixtures, 8 cases), in shard 2, the one with fewer files
+    "db-tests/rud-identified-search-reads.test.ts",
     "db-tests/campaigns-creator-feed.test.ts",
     "db-tests/campaigns-creator-view-route.test.ts",
     "db-tests/campaigns-lifecycle.test.ts",

@@ -45,6 +45,8 @@ import { withBackofficeSession } from "../identity/backoffice-session.ts";
 import type { IdentityApp } from "../identity/routes.ts";
 import {
   brandCampaignsPage,
+  decodeCampaignsCursor,
+  encodeCampaignsCursor,
   memberAccountTargetOf,
   type CampaignsCursor,
 } from "./account-record/repository.ts";
@@ -240,26 +242,6 @@ function byDeadline(a: AccountEntry, b: AccountEntry): number {
     (RAIL_RANK.get(a.queue) ?? 0) - (RAIL_RANK.get(b.queue) ?? 0) ||
     a.entryId.localeCompare(b.entryId)
   );
-}
-
-const CURSOR_PATTERN =
-  /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z)\|([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
-
-/** The opaque cursor of the campaigns: the last line's change (microseconds) and id. */
-function encodeCampaignsCursor(cursor: CampaignsCursor): string {
-  return Buffer.from(`${cursor.updatedAt}|${cursor.id}`, "utf8").toString(
-    "base64url",
-  );
-}
-
-function decodeCampaignsCursor(cursor: string): CampaignsCursor | null {
-  const match = CURSOR_PATTERN.exec(
-    Buffer.from(cursor, "base64url").toString("utf8"),
-  );
-  if (match === null || match[1] === undefined || match[2] === undefined) {
-    return null;
-  }
-  return { updatedAt: match[1], id: match[2] };
 }
 
 export function registerBackofficeAccountRecordRoutes(

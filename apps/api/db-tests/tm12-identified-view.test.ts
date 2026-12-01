@@ -77,6 +77,16 @@ const VIEW_ROUTES: readonly {
   { method: "GET", url: SETTINGS },
 ];
 
+/** RUD-04: the two reads E13 adds beside the view (the linkable campaigns, the first names of the team). */
+const E13_READS: readonly {
+  method: "GET" | "POST";
+  url: string;
+  body?: object;
+}[] = [
+  { method: "POST", url: "/v1/bo/campaigns/linkable/search", body: {} },
+  { method: "GET", url: "/v1/bo/agents" },
+];
+
 const nameOf = (route: { method: string; url: string }) =>
   `${route.method} ${route.url}`;
 const withId = (url: string, id: string) => url.replace(":id", id);
@@ -395,6 +405,27 @@ describe("L3G-T11 TM12.5 on the routes, TM12.3, T14 (fiche invariants 2, 7, 14)"
           const refused = answer(await callOn(route, id, session));
           expect(refused.status, `${nameOf(route)} backoffice`).toBe(401);
         }
+      }
+    }
+  });
+
+  it("TM12.5 (RUD-04): the two reads of E13 answer a brand and a creator as a route that does not exist on the web surface, and 401 on the backoffice's", async () => {
+    const inventory = routeInventoryOf(kit.server).map(nameOf);
+    expect(inventory).toEqual(expect.arrayContaining(E13_READS.map(nameOf)));
+    const memberSession = await kit.memberSession();
+    for (const route of E13_READS) {
+      for (const session of [creator.session, brand.session, memberSession]) {
+        const refused = answer(
+          await callOn(route, NIL, session, {
+            surface: "web",
+            cookie: WEB_COOKIE,
+          }),
+        );
+        expect(refused, nameOf(route)).toEqual(unknownWeb);
+      }
+      for (const session of [null, creator.session, brand.session]) {
+        const refused = answer(await callOn(route, NIL, session));
+        expect(refused.status, `${nameOf(route)} backoffice`).toBe(401);
       }
     }
   });

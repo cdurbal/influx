@@ -164,6 +164,9 @@ const ROUTES: Readonly<Record<string, { body?: object }>> = {
   "POST /v1/bo/campaigns/:id/close": { body: { reasonCode: "brand_request" } },
   // L3G 09: the identified creator search of the agents (0328) and the prefill of a campaign (0329)
   "POST /v1/bo/creator-search": { body: { filters: {} } },
+  // RUD-04 (E13-Q02, E13-Q03): the campaigns « Liée à » may name and the first names of the team (G8)
+  "POST /v1/bo/campaigns/linkable/search": { body: {} },
+  "GET /v1/bo/agents": {},
   // RUD-03 (RU-42, S-1): the bytes of one visual of a creator record, at the gesture, journaled
   "GET /v1/bo/creators/:id/visuals/:visualId": {},
   "POST /v1/bo/campaigns/:id/creator-prefill": {},

@@ -44,6 +44,33 @@ export async function memberAccountTargetOf(
 
 export type CampaignsCursor = { updatedAt: string; id: string };
 
+const CURSOR_PATTERN =
+  /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z)\|([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
+
+/**
+ * The opaque cursor of a list of campaigns: the last line's change (microseconds) and id. Shared by the
+ * campaigns of a record (RUD-02) and the linkable campaigns of the identified search (RUD-04).
+ */
+export function encodeCampaignsCursor(cursor: CampaignsCursor): string {
+  return Buffer.from(`${cursor.updatedAt}|${cursor.id}`, "utf8").toString(
+    "base64url",
+  );
+}
+
+/** The cursor a client sent back, or null when it is not one the server issued. */
+export function decodeCampaignsCursor(cursor: string): CampaignsCursor | null {
+  const match = CURSOR_PATTERN.exec(
+    Buffer.from(cursor, "base64url").toString("utf8"),
+  );
+  if (match === null || match[1] === undefined || match[2] === undefined) {
+    return null;
+  }
+  return { updatedAt: match[1], id: match[2] };
+}
+
+/** The `to_char` format of a cursor's instant. */
+export const CAMPAIGNS_CURSOR_FORMAT = ISO_UTC_MICRO;
+
 export type BrandCampaignRow = {
   id: string;
   title: string | null;
