@@ -79,6 +79,7 @@ function badgeOf(
     networkCode: row.networkCode,
     state: row.state as AccountBadgesResponse["badges"][number]["state"],
     grantedAt: row.grantedAt,
+    grantedBy: row.grantedBy,
     expiresAt: row.expiresAt,
     endedAt: row.endedAt,
     revokedAt: row.revokedAt,

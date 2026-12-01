@@ -44,6 +44,8 @@ export type EntryFilters = {
   to?: string;
   alert?: boolean;
   reexamine?: boolean;
+  /** RUD-02 (E06-Q01): the requests of one account; internal, no route of the queue takes it. */
+  account?: string;
   after?: { primary: string; submittedAt: string; id: string };
 };
 
@@ -280,6 +282,9 @@ function conditionsOf(
   }
   if (filters.reexamine === true) {
     conditions.push(sql`r.reexamine_reason_code is not null`);
+  }
+  if (filters.account !== undefined) {
+    conditions.push(sql`r.account_id = ${filters.account}::uuid`);
   }
   if (filters.alert === true) {
     conditions.push(

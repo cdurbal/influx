@@ -30,6 +30,7 @@ export type BrandRecord = {
   profile: {
     status: BrandProfileStatus;
     completenessPercent: number | null;
+    primarySector: string | null;
     changedFields: ModeratedFieldCode[];
     decisions: {
       outcome: "published" | "rejected";
@@ -50,13 +51,14 @@ export async function brandRecordOf(
   const [profile] = await tx.execute<{
     status: BrandProfileStatus;
     completeness_percent: number | null;
+    primary_sector_code: string | null;
     contact_role: string | null;
     contact_first_name: string | null;
     contact_email: string | null;
     contact_phone: string | null;
     contact_url: string | null;
   }>(sql`
-    select p.status::text as status, p.completeness_percent, p.contact_role,
+    select p.status::text as status, p.completeness_percent, p.primary_sector_code, p.contact_role,
            c.contact_first_name, c.contact_email, c.contact_phone, c.contact_url
       from profiles.advertiser_profiles p
       left join profiles.advertiser_contact_details c on c.account_id = p.account_id
@@ -97,6 +99,7 @@ export async function brandRecordOf(
     profile: {
       status: profile.status,
       completenessPercent: profile.completeness_percent,
+      primarySector: profile.primary_sector_code,
       changedFields: changed.map((row) => row.field_code),
       decisions: decided.slice(0, ACCOUNT_BRAND_DECISIONS_MAX).map((row) => ({
         outcome: row.outcome,

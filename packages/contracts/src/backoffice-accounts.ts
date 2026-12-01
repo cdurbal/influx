@@ -23,6 +23,7 @@ import {
   DATA_REQUEST_STATUSES,
   dataRequestTypeSchema,
 } from "./account.ts";
+import { campaignStatusSchema } from "./campaign.ts";
 import { CREATOR_FIGURES_SOURCES } from "./creator-profile.ts";
 import {
   countryCodeSchema,
@@ -346,6 +347,11 @@ export const historyEventSchema = z.strictObject({
   eventType: z.string(),
   actorType: z.enum(ACTOR_TYPES),
   actorAccountId: z.uuid().nullable(),
+  /**
+   * RUD-02 (E06-Q03): the first name of an internal actor (`agent`, `admin`), read in the transaction
+   * that journals the page (`history.account_read`); null for any other actor. Never a member's name.
+   */
+  actorDisplayName: z.string().nullable(),
   details: z.array(
     z.strictObject({ key: z.string(), value: z.string().nullable() }),
   ),
@@ -437,6 +443,8 @@ export const accountBrandSchema = z.strictObject({
   profile: z.strictObject({
     status: brandProfileStatusSchema,
     completenessPercent: z.number().int().min(0).max(100).nullable(),
+    /** RUD-02 (`R06b` §5): the code of the main sector of the live profile, worded by the screen. */
+    primarySector: z.string().nullable(),
     /** The moderated fields waiting for a decision since the last validation (06 RG9). */
     changedFields: z.array(moderatedFieldCodeSchema),
     decisions: z
@@ -515,6 +523,60 @@ export const accountDetailResponseSchema = z.strictObject({
   }),
 });
 export type AccountDetailResponse = z.infer<typeof accountDetailResponseSchema>;
+
+// ---------------------------------------------------------------------------------------------
+// POST /v1/bo/accounts/:id/campaigns/search (RUD-02; jalons/rud/modele-archi.md §2 E06-Q02;
+// modele-secu.md S-10, RUD-T02; 03 §3.7)
+// - The campaigns of a BRAND account, a read only (POST: a cursor never travels in a URL).
+// - Titles, states and dates: the columns the agent reads (0308), never a budget, a band, an internal
+//   block nor any amount (D48, D78). No read of a record, no journal line: the record of a campaign
+//   stays the journaled read. The language is withdrawn (no column): the record shows the account's.
+// - A creator account answers the 404 of an unknown one, as an internal or the caller's own (S-10).
+// ---------------------------------------------------------------------------------------------
+
+export const ACCOUNT_CAMPAIGNS_PAGE_SIZE_DEFAULT = 20;
+export const ACCOUNT_CAMPAIGNS_PAGE_SIZE_MAX = 50;
+
+export const accountCampaignsSearchSchema = z.strictObject({
+  cursor: accountsCursorSchema.optional(),
+  limit: z
+    .number()
+    .int()
+    .min(1)
+    .max(ACCOUNT_CAMPAIGNS_PAGE_SIZE_MAX)
+    .default(ACCOUNT_CAMPAIGNS_PAGE_SIZE_DEFAULT),
+});
+export type AccountCampaignsSearch = z.infer<
+  typeof accountCampaignsSearchSchema
+>;
+/** What a caller sends (the page size may be left to its default). */
+export type AccountCampaignsSearchBody = z.input<
+  typeof accountCampaignsSearchSchema
+>;
+
+/** One campaign of the brand, the most recently changed first; no amount, no band, no internal block. */
+export const accountCampaignRowSchema = z.strictObject({
+  id: z.uuid(),
+  title: z.string().nullable(),
+  status: campaignStatusSchema,
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+  submittedAt: z.iso.datetime().nullable(),
+  firstPublishedAt: z.iso.datetime().nullable(),
+  applicationsCloseOn: z.iso.date().nullable(),
+  startsOn: z.iso.date().nullable(),
+  endsOn: z.iso.date().nullable(),
+});
+export type AccountCampaignRow = z.infer<typeof accountCampaignRowSchema>;
+
+export const accountCampaignsResponseSchema = z.strictObject({
+  items: z.array(accountCampaignRowSchema).max(ACCOUNT_CAMPAIGNS_PAGE_SIZE_MAX),
+  /** Absent at the last page; no total (15 RG34). */
+  nextCursor: accountsCursorSchema.nullable(),
+});
+export type AccountCampaignsResponse = z.infer<
+  typeof accountCampaignsResponseSchema
+>;
 
 const shareSchema = z.strictObject({
   synced: z.number().int().nonnegative(),

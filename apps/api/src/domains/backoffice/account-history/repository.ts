@@ -98,6 +98,8 @@ export type HistoryRow = {
   eventType: string;
   actorType: "member" | "agent" | "admin" | "system" | "service";
   actorAccountId: string | null;
+  /** The first name of an internal actor (agent, admin), null otherwise (RUD-02, E06-Q03). */
+  actorDisplayName: string | null;
   payload: Record<string, unknown>;
 };
 
@@ -118,19 +120,26 @@ export async function accountHistory(
     event_type: string;
     actor_type: HistoryRow["actorType"];
     actor_account_id: string | null;
+    actor_display_name: string | null;
     payload: Record<string, unknown>;
   }>(sql`
     select h.seq::text as seq,
            to_char(h.occurred_at at time zone 'UTC', ${ISO_UTC}) as occurred_at,
-           h.event_type, h.actor_type, h.actor_account_id::text as actor_account_id, h.payload
+           h.event_type, h.actor_type, h.actor_account_id::text as actor_account_id,
+           i.display_name as actor_display_name, h.payload
       from backoffice.read_subject_history('account', ${accountId}::uuid, ${limit}::integer,
-                                           ${beforeSeq}::bigint) h`);
+                                           ${beforeSeq}::bigint) h
+      -- RUD-02 (E06-Q03): the first name of an internal actor only, never a member's
+      left join identity.accounts i
+             on i.id = h.actor_account_id and h.actor_type in ('agent', 'admin')
+     order by h.occurred_at desc, h.seq desc`);
   return rows.map((row) => ({
     seq: Number(row.seq),
     occurredAt: row.occurred_at,
     eventType: row.event_type,
     actorType: row.actor_type,
     actorAccountId: row.actor_account_id,
+    actorDisplayName: row.actor_display_name,
     payload: row.payload,
   }));
 }

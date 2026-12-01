@@ -4,7 +4,8 @@
 // - `verification.read_account_badges()` serves every badge of an account, whatever its state, with no
 //   figure, no handle and no agent: the level, the network line, the state, the dates, the reason of a
 //   withdrawal, the live request of one (with the effective state of its 2V) and the contest of the
-//   decision that ended the badge.
+//   decision that ended the badge. RUD-02 (R06b §5) joins the first name of the internal account that
+//   granted it (0221 granted_by_account_id), a datum of the team, never of a member.
 // - `verification.request_badge_revocation()` is the one door that asks for a withdrawal: it opens the
 //   2V `verification.revoke_badge` (the charge is the account, the badge and the reason; the message to
 //   the member stays in the request table, never in the charge) and writes the line of the register.
@@ -20,6 +21,8 @@ export type AccountBadgeRow = {
   networkCode: string | null;
   state: string;
   grantedAt: string;
+  /** RUD-02: the internal account that granted it (0221 `granted_by_account_id`), by first name. */
+  grantedBy: { accountId: string; displayName: string | null } | null;
   expiresAt: string | null;
   endedAt: string | null;
   revokedAt: string | null;
@@ -60,6 +63,8 @@ export async function readAccountBadges(
     network_code: string | null;
     state: string;
     granted_at: string;
+    granted_by: string | null;
+    granted_by_name: string | null;
     expires_at: string | null;
     ended_at: string | null;
     revoked_at: string | null;
@@ -71,6 +76,7 @@ export async function readAccountBadges(
   }>(
     sql`select b.badge_id::text as badge_id, b.level::text as level, b.network_code, b.state,
                to_char(b.granted_at at time zone 'UTC', ${ISO_UTC}) as granted_at,
+               g.id::text as granted_by, g.display_name as granted_by_name,
                to_char(b.expires_at at time zone 'UTC', ${ISO_UTC}) as expires_at,
                to_char(b.ended_at at time zone 'UTC', ${ISO_UTC}) as ended_at,
                to_char(b.revoked_at at time zone 'UTC', ${ISO_UTC}) as revoked_at,
@@ -78,7 +84,11 @@ export async function readAccountBadges(
                b.pending_revocation_id::text as pending_revocation_id,
                b.pending_revocation_state,
                b.dispute_id::text as dispute_id, b.dispute_state
-          from verification.read_account_badges(${accountId}::uuid) b`,
+          from verification.read_account_badges(${accountId}::uuid) b
+          -- RUD-02: who granted it, an internal account read by its first name (0221, agent :1139)
+          left join verification.badges vb on vb.id = b.badge_id
+          left join identity.accounts g on g.id = vb.granted_by_account_id
+         order by b.granted_at desc, b.badge_id`,
   );
   return rows.map((row) => ({
     id: row.badge_id,
@@ -86,6 +96,10 @@ export async function readAccountBadges(
     networkCode: row.network_code,
     state: row.state,
     grantedAt: row.granted_at,
+    grantedBy:
+      row.granted_by === null
+        ? null
+        : { accountId: row.granted_by, displayName: row.granted_by_name },
     expiresAt: row.expires_at,
     endedAt: row.ended_at,
     revokedAt: row.revoked_at,

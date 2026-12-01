@@ -72,6 +72,8 @@ export type ClaimedFilters = {
   owner?: string;
   from?: string;
   to?: string;
+  /** RUD-02 (E06-Q01): the entries of one account; internal, no route of the queue takes it. */
+  account?: string;
   after?: { primary: string; submittedAt: string; id: string };
 };
 
@@ -132,6 +134,9 @@ export function claimedConditions(
     conditions.push(sql`a.owner_agent_id is null`);
   } else if (filters.owner !== undefined) {
     conditions.push(sql`a.owner_agent_id = ${filters.owner}::uuid`);
+  }
+  if (filters.account !== undefined) {
+    conditions.push(sql`e.account_id = ${filters.account}::uuid`);
   }
   const dated = QUEUE_DEFINITION[kind].dated;
   if (filters.from !== undefined) {

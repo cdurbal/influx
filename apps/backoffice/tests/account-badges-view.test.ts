@@ -36,6 +36,7 @@ function badge(changes: Partial<AccountBadgeRow> = {}): AccountBadgeRow {
     networkCode: "instagram",
     state: "active",
     grantedAt: "2026-09-01T10:00:00.000Z",
+    grantedBy: null,
     expiresAt: null,
     endedAt: null,
     revokedAt: null,

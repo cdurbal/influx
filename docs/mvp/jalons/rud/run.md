@@ -7,7 +7,7 @@
 | M | M.md | arbitrage | opus | high | expert-matching | fait | modele-matching.md : comparedFactsOf (D/search/open-campaigns), faits topic et audience_country, sujets campaign et brand ; aucun chiffre ; E15 sans appel |
 | 00 | 00.md | commit | opus | high | expert-database | fait | 02 §9.4, 03 §3.7 C(43)-C(49), 04, 06 (site web interne), 15 RG42 RG50, R06a §6, R06b §5 §7, D93 ; aucun code, aucune question RU-21 sans réponse |
 | 01 | 01.md | commit | opus | high | dev-react-node | fait | overview, attention par file et rôle (RG36, CA63), coupe 20 ; me.displayName sans initiale ; publicName nul sous filtre adresse (S-2) ; AL21 brandName |
-| 02 | 02.md | commit | opus | high | dev-react-node | à faire | |
+| 02 | 02.md | commit | opus | high | dev-react-node | fait | entrées par file du rôle, compte tenu = vide (RG36) ; campagnes sans budget, curseur ≤ 50 ; prénom interne seul ; secteur, grantedBy ; 404 S-10 |
 | 03 | 03.md | commit | opus | high | dev-react-node | à faire | |
 | 04 | 04.md | commit | opus | high | dev-react-node | à faire | |
 | 05 | 05.md | commit | sonnet | high | dev-react-node | à faire | |

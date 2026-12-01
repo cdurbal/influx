@@ -149,6 +149,10 @@ export function teamSelectionConditionsOf(
   if (filters.to !== undefined) {
     conditions.push(sql`r.created_at <= ${filters.to}::timestamptz`);
   }
+  // RUD-02 (E06-Q01): the requests of one brand, for its record; no route of the queue passes it
+  if (filters.account !== undefined) {
+    conditions.push(sql`r.advertiser_account_id = ${filters.account}::uuid`);
+  }
   if (filters.after !== undefined) {
     conditions.push(
       sql`(r.sla_due_at, r.created_at, r.id) >

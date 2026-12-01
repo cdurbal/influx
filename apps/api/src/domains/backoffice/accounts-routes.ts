@@ -59,6 +59,7 @@ import {
   type HistoryRow,
 } from "./account-history/repository.ts";
 import { brandRecordOf } from "./account-brand/repository.ts";
+import { registerBackofficeAccountRecordRoutes } from "./account-record-routes.ts";
 import { creatorRecordOf } from "./account-creator/repository.ts";
 import {
   listMemberAccounts,
@@ -169,6 +170,7 @@ function historyEventOf(row: HistoryRow): HistoryEvent {
     eventType: row.eventType,
     actorType: row.actorType,
     actorAccountId: row.actorAccountId,
+    actorDisplayName: row.actorDisplayName,
     details: Object.keys(row.payload)
       .sort()
       .map((key) => {
@@ -402,4 +404,7 @@ export function registerBackofficeAccountRoutes(
       });
     },
   );
+
+  // RUD-02 (E06-Q01, E06-Q02): « À traiter » and the campaigns of the record, account-record-routes.ts
+  registerBackofficeAccountRecordRoutes(app, dependencies);
 }

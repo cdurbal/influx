@@ -31,6 +31,7 @@ const BRAND: AccountBrand = {
   profile: {
     status: "published",
     completenessPercent: 82,
+    primarySector: null,
     changedFields: ["advertiser.presentation", "advertiser.logo"],
     decisions: [
       {

@@ -93,6 +93,8 @@ export type EntryFilters = {
   owner?: string;
   from?: string;
   to?: string;
+  /** RUD-02 (E06-Q01): the entries of one account; internal, no route of the queue takes it. */
+  account?: string;
   after?: { dueAt: string; createdAt: string; id: string };
 };
 
@@ -276,6 +278,9 @@ export function conditionsOf(filters: EntryFilters, caller: string): SQL[] {
   }
   if (filters.to !== undefined) {
     conditions.push(sql`e.created_at <= ${filters.to}::timestamptz`);
+  }
+  if (filters.account !== undefined) {
+    conditions.push(sql`e.account_id = ${filters.account}::uuid`);
   }
   if (filters.after !== undefined) {
     conditions.push(

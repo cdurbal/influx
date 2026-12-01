@@ -1459,6 +1459,11 @@ export const accountBadgeRowSchema = z.strictObject({
   networkCode: referenceCodeSchema.nullable(),
   state: verificationBadgeStateSchema,
   grantedAt: instantSchema,
+  /**
+   * RUD-02 (`R06b` §5): the internal account that granted the badge, by its first name (0221
+   * `granted_by_account_id`); null when the register names none. Never a member.
+   */
+  grantedBy: accountOwnerSchema.nullable(),
   expiresAt: instantSchema.nullable(),
   /** The end of the badge (`expired`, `revoked`, `replaced`), null while it stands. */
   endedAt: instantSchema.nullable(),

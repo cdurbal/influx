@@ -59,6 +59,9 @@ const ROUTES: Readonly<Record<string, { body?: object }>> = {
   },
   "GET /v1/bo/accounts/counters": {},
   "GET /v1/bo/accounts/:id": {},
+  // RUD-02: the open entries and the campaigns of the record (E06-Q01, E06-Q02; 03 C(43))
+  "GET /v1/bo/accounts/:id/entries": {},
+  "POST /v1/bo/accounts/:id/campaigns/search": { body: {} },
   "POST /v1/bo/accounts/:id/corrections": {
     body: { reasonCode: "signup_error", countryCode: "BE" },
   },
@@ -631,6 +634,15 @@ describe("T14.3, T14.4: an object that is not the caller's answers like one that
     // An internal account (and the caller's own) is no member account (15 RG36, 03 C(3)).
     "GET /v1/bo/accounts/:id": async () => [
       { who: agent, id: admin.accountId },
+      { who: agent, id: agent.accountId },
+    ],
+    // RUD-02, S-10: an internal account and the caller's own answer like an unknown one
+    "GET /v1/bo/accounts/:id/entries": async () => [
+      { who: agent, id: admin.accountId },
+      { who: admin, id: admin.accountId },
+    ],
+    "POST /v1/bo/accounts/:id/campaigns/search": async () => [
+      { who: agent, id: otherAgent.accountId },
       { who: agent, id: agent.accountId },
     ],
     "POST /v1/bo/accounts/:id/corrections": async () => [

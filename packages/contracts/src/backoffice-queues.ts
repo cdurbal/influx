@@ -891,3 +891,42 @@ export const queueAttentionResponseSchema = z.strictObject({
 export type QueueAttentionResponse = z.infer<
   typeof queueAttentionResponseSchema
 >;
+
+// ---------------------------------------------------------------------------------------------
+// GET /v1/bo/accounts/:id/entries (RUD-02; jalons/rud/modele-archi.md §2 E06-Q01; modele-secu.md
+// S-10, RUD-T02; 03 §3.7 C(43); 15 RG34, RG36)
+// - « À traiter » of an account record: the open entries of this account in every queue of its role
+//   (brand: 1, 4 brands, 7, 9; creator: 2, 3, 4 creators, 5, 6), through the very list function of each
+//   queue (its conditions, its policies: queue 7 hides an entry from its first examiner, 0312).
+// - An account the caller holds: `heldByCaller` true and no entry (RG36).
+// - Codes, instants and the first name of a holder: no read of a record, no journal line (C(43)).
+// ---------------------------------------------------------------------------------------------
+
+/** 15 RG34: the entries of one account are cut at this many, the oldest deadline first. */
+export const ACCOUNT_ENTRIES_MAX = 20;
+
+export const accountEntrySchema = z.strictObject({
+  queue: overviewQueueCodeSchema,
+  entryId: z.uuid(),
+  /** The entry into the queue (the submission of a verification request or a contest). */
+  createdAt: instantSchema,
+  slaDueAt: instantSchema,
+  overdue: z.boolean(),
+  /** The live claim of the entry, by first name; null when nobody holds it. */
+  holder: accountOwnerSchema.nullable(),
+  /** The caller holds the live claim of this entry. */
+  heldByCaller: z.boolean(),
+});
+export type AccountEntry = z.infer<typeof accountEntrySchema>;
+
+export const accountEntriesResponseSchema = z.strictObject({
+  asOf: instantSchema,
+  /** The caller is the responsible salesperson of the account: its entries are masked (RG36). */
+  heldByCaller: z.boolean(),
+  items: z.array(accountEntrySchema).max(ACCOUNT_ENTRIES_MAX),
+  /** More open entries exist than `items` holds; no total (RG34). */
+  more: z.boolean(),
+});
+export type AccountEntriesResponse = z.infer<
+  typeof accountEntriesResponseSchema
+>;

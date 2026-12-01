@@ -809,6 +809,7 @@ describe("GET /v1/bo/accounts/:id, the brand blocks (15 RG41 blocks 2 and 3, RG1
     profile: {
       status: string;
       completenessPercent: number | null;
+      primarySector: string | null;
       changedFields: string[];
       decisions: {
         outcome: string;
@@ -897,6 +898,8 @@ describe("GET /v1/bo/accounts/:id, the brand blocks (15 RG41 blocks 2 and 3, RG1
       profile: {
         status: "published",
         completenessPercent: 82,
+        // RUD-02 (R06b §5): the code of the main sector of the live profile
+        primarySector: "sports_leisure",
         changedFields: ["advertiser.presentation"],
         decisions: [
           {
@@ -946,6 +949,7 @@ describe("GET /v1/bo/accounts/:id, the brand blocks (15 RG41 blocks 2 and 3, RG1
       profile: {
         status: "draft",
         completenessPercent: null,
+        primarySector: null,
         changedFields: [],
         decisions: [],
         hasMoreDecisions: false,

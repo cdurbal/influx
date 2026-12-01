@@ -243,6 +243,8 @@ describe("L2F-11 the withdrawal of a badge and the badges of an account (08 RG73
           networkCode: "instagram",
           state: "active",
           grantedAt: INSTANT,
+          // RUD-02 (R06b §5): the internal account that granted it
+          grantedBy: { accountId: OTHER_ID, displayName: "Camille" },
           expiresAt: INSTANT,
           endedAt: null,
           revokedAt: null,

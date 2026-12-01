@@ -153,6 +153,10 @@ export function campaignConditionsOf(
   if (filters.to !== undefined) {
     conditions.push(sql`e.created_at <= ${filters.to}::timestamptz`);
   }
+  // RUD-02 (E06-Q01): the entries of one brand, for its record; no route of the queue passes it
+  if (filters.account !== undefined) {
+    conditions.push(sql`e.advertiser_account_id = ${filters.account}::uuid`);
+  }
   if (filters.after !== undefined) {
     conditions.push(
       sql`(e.sla_due_at, e.created_at, e.id) >
