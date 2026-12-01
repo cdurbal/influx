@@ -14,6 +14,7 @@ import { createHash, randomUUID } from "node:crypto";
 import type { CampaignResponse } from "@influx/contracts/campaign";
 import {
   CAMPAIGN_REMUNERATION_NOTICE,
+  campaignBrandViewSchema,
   campaignCreatorViewSchema,
   type CampaignCreatorViewResponse,
 } from "@influx/contracts/campaign-creator-view";
@@ -459,7 +460,6 @@ describe("L3B-T9 the brand's preview is what a creator sees, on the raw payload 
       country: "FR",
       targetMarkets: ["FR", "BE"],
       workingLanguages: ["en", "fr"],
-      website: "www.l3b08-stoves.example.test",
       presentation: PRESENTATION,
       topics: ["sport_fitness"],
       networks: ["instagram"],
@@ -481,6 +481,15 @@ describe("L3B-T9 the brand's preview is what a creator sees, on the raw payload 
     ]) {
       expect(found, name).not.toContain(name);
     }
+    // RUD-T10 (RU-23, D87): the brand's website is not in the answer, and the strict schema refuses it
+    expect(body.brand).not.toHaveProperty("website");
+    expect(response.body).not.toContain("l3b08-stoves");
+    expect(
+      campaignBrandViewSchema.safeParse({
+        ...body.brand,
+        website: "www.l3b08-stoves.example.test",
+      }).success,
+    ).toBe(false);
     // the contact person is in the base, and its owner reads it on its own profile
     const own = await fx.call(
       server,

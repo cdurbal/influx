@@ -5,7 +5,7 @@
 // (the translation files, 04 R8), a code without a label shows as itself. No amount, band, currency, total
 // budget or internal reference is in the answer and none is added here (CLAUDE.md §2, D48, D78); the
 // consideration is its NATURE, then the notice of the answer. No address, link or button to contact the
-// brand is built (CA15): the website is the domain, as text.
+// brand is built (CA15), and the brand's website is not in the answer (RU-23, D87).
 import type {
   CampaignBrandView,
   CampaignCreatorView,
@@ -423,7 +423,6 @@ export function previewBrandOf(
         row("workingLanguages"),
         optionList("workingLanguage", brand.workingLanguages, labels),
       ),
-      ...textRow("website", row("website"), brand.website),
       ...paragraphRow("presentation", row("presentation"), brand.presentation),
       ...joinedRow(
         "topics",

@@ -97,8 +97,6 @@ export const campaignBrandViewSchema = z.strictObject({
   country: countryCodeSchema,
   targetMarkets: z.array(countryCodeSchema),
   workingLanguages: z.array(workingLanguageSchema),
-  /** The domain alone (06 RG17). */
-  website: z.string().nullable(),
   presentation: z.string().nullable(),
   topics: z.array(z.string()),
   networks: z.array(z.string()),

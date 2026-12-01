@@ -85,7 +85,6 @@ const BRAND_VIEW: NonNullable<CampaignCreatorViewResponse["brand"]> = {
   country: "FR",
   targetMarkets: ["FR", "BE"],
   workingLanguages: ["fr"],
-  website: "aurore.example",
   presentation: "Une maison de soins.",
   topics: ["beauty"],
   networks: ["instagram"],
@@ -275,7 +274,7 @@ describe("L3B-11: the brand as a creator sees it (06 RG73, CA64, CA15)", () => {
     });
     const keys = brand?.rows.map((row) => row.key) ?? [];
     expect(keys).toContain("contactRole");
-    expect(keys).toContain("website");
+    expect(keys).not.toContain("website");
     for (const coordinate of [
       "contactFirstName",
       "contactEmail",
@@ -284,10 +283,7 @@ describe("L3B-11: the brand as a creator sees it (06 RG73, CA64, CA15)", () => {
     ]) {
       expect(keys).not.toContain(coordinate);
     }
-    expect(brand?.rows.find((row) => row.key === "website")).toMatchObject({
-      kind: "text",
-      text: "aurore.example",
-    });
+    expect(brand?.rows.find((row) => row.key === "website")).toBeUndefined();
     expect(
       brand?.rows.find((row) => row.key === "offersNonMonetary"),
     ).toMatchObject({
@@ -303,7 +299,6 @@ describe("L3B-11: the brand as a creator sees it (06 RG73, CA64, CA15)", () => {
           ...BRAND_VIEW,
           badge: null,
           presentation: null,
-          website: null,
           secondarySectors: [],
           offersNonMonetary: null,
           contactRole: null,

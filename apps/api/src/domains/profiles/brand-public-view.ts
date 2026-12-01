@@ -7,7 +7,8 @@
 // date, the ROLE of the contact person. Never the first name, the e-mail, the phone or the contact
 // page (06 RG38, D46), the registered name or number (internal block), the completeness, the state,
 // a change waiting for review (06 RG9), an account identifier. No amount, no budget band (D48, D78:
-// the indicative budget of the profile is not even entered).
+// the indicative budget of the profile is not even entered). Never the website either (RU-23, D87:
+// it stays internal; the door still reads website_domain, the mapping below drops it).
 import {
   campaignBrandViewSchema,
   type CampaignBrandView,
@@ -69,7 +70,6 @@ export function brandPublicViewOf(
     country: row.country,
     targetMarkets: row.targetMarkets,
     workingLanguages: row.workingLanguages,
-    website: row.website_domain,
     presentation: row.presentation,
     topics: row.topics,
     networks: row.networks,
