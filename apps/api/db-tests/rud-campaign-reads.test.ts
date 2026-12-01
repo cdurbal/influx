@@ -1,7 +1,7 @@
 // RUD commit 05 — RUD-T08, RUD-T14 (jalons/rud/05.md; annexe.md; modele-archi.md §5 E12-Q1, E17-Q02, E18-Q1,
 // E18-Q5; modele-secu.md S-10; 03 §3.7 C(39); 09 RG4, RG8, RG9; 15 RG27, RG36; D78):
 //   GET /v1/me/campaigns                the list gains `missingCount`, the length of `missingCampaignFields`;
-//   GET /v1/me/campaigns/:id (and the passages) the cycle (`pausedAt`, `pauseOrigin`, `closedAt`) and the
+//   GET /v1/me/campaigns/:id (and the passages) the cycle (`pausedAt`, `pauseOrigin`, `campaignClosedAt`) and the
 //                                       dates of the examinations, 20 at most, never an agent, a lock, a deadline;
 //   GET /v1/bo/campaigns/:id            each entry of the record carries its deadline, `overdue` and its lock;
 //   GET /v1/bo/accounts/:id/brand-logo  the ACTIVE logo of a brand, relayed as JSON, no journal line.
@@ -193,7 +193,7 @@ describe("RUD-T08 E18-Q5: the cycle and the dates of the examinations, as the br
     expect(draft).toMatchObject({
       pausedAt: null,
       pauseOrigin: null,
-      closedAt: null,
+      campaignClosedAt: null,
       reviews: [],
     });
     const submitted = await kit.submitCampaign(brand);
@@ -229,7 +229,7 @@ describe("RUD-T08 E18-Q5: the cycle and the dates of the examinations, as the br
     expect(paused.json()).toMatchObject({
       status: "paused",
       pauseOrigin: "brand",
-      closedAt: null,
+      campaignClosedAt: null,
     });
     const [row] = await kit.fx.migration<{ paused: string; origin: string }[]>`
       select to_char(paused_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as paused,
@@ -254,7 +254,7 @@ describe("RUD-T08 E18-Q5: the cycle and the dates of the examinations, as the br
       pausedAt: null,
       pauseOrigin: null,
     });
-    expect(record.closedAt).toEqual(expect.any(String));
+    expect(record.campaignClosedAt).toEqual(expect.any(String));
   });
 
   it("RUD-T08.2 serves a pause of INFLUX as such", async () => {

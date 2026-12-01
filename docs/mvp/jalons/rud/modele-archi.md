@@ -70,7 +70,7 @@ Jamais `contact_email`, `contact_phone`, `address_line`, `postal_code`, `city`, 
 
 **E18-Q1 — retirée.** Aucune référence `CMP-…` (ni colonne ni règle) ; la date de création et `internalReference` (servie) restent.
 
-**E18-Q5 — servie.** `campaignResponseSchema` (`C/campaign.ts:407-459`, hérité par `submit` et `pause|resume|close`) : `pausedAt`, `pauseOrigin: brand|influx|null`, `closedAt` (lisibles de la marque, `M/0309:199-200`) ; `reviews: [{ submittedAt, decidedAt: instant|null, state }]` (20 au plus, la plus récente d'abord) depuis `campaigns.campaign_review_entries` (`created_at`, `decided_at`, `state`, colonnes de la marque `M/0307:444-446`) ; la publication est la décision `published` (la marque ne lit pas `first_published_at`). Jamais un agent, un verrou ni une échéance. Session marque.
+**E18-Q5 — servie.** `campaignResponseSchema` (`C/campaign.ts:407-459`, hérité par `submit` et `pause|resume|close`) : `pausedAt`, `pauseOrigin: brand|influx|null`, `campaignClosedAt` (lisibles de la marque, `M/0309:199-200` ; pas `closedAt`, nom d'une colonne `verification.*` que TM11.3 tient hors des réponses membres) ; `reviews: [{ submittedAt, decidedAt: instant|null, state }]` (20 au plus, la plus récente d'abord) depuis `campaigns.campaign_review_entries` (`created_at`, `decided_at`, `state`, colonnes de la marque `M/0307:444-446`) ; la publication est la décision `published` (la marque ne lit pas `first_published_at`). Jamais un agent, un verrou ni une échéance. Session marque.
 
 ## 6. Commit 06 — E09, E02b, E14, E15
 

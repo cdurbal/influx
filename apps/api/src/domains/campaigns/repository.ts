@@ -128,7 +128,7 @@ export type StoredCampaign = {
   /** The cycle the brand reads (0309): when it was paused and by whom, when it was closed (RUD-05, E18-Q5). */
   pausedAt: string | null;
   pauseOrigin: "brand" | "influx" | null;
-  closedAt: string | null;
+  campaignClosedAt: string | null;
   /** The examinations, the most recent first, 20 at most: dates and state, never an agent nor a lock. */
   reviews: StoredReviewLine[];
   /** The sector of the product is sensitive (09 RG84), read by join, never copied (modele §2). */
@@ -265,7 +265,7 @@ function toStored(row: StoredRow): StoredCampaign {
     authorizationsDeclaredAt: row.authorizations_declared_at,
     pausedAt: row.paused_at,
     pauseOrigin: row.pause_origin,
-    closedAt: row.closed_at,
+    campaignClosedAt: row.closed_at,
     reviews: row.reviews,
     sectorIsSensitive: row.sector_is_sensitive === true,
     refusal: row.refusal,

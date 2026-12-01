@@ -1099,7 +1099,7 @@ RU-23). Droits et journal : `03` §3.7. `C/` = `packages/contracts/src/`.
 | 04 | `identifiedCreatorRowSchema` : `headline`, `topics`, `coverVisual` | Vue identifiée |
 | 04 | `POST /v1/bo/campaigns/linkable/search` | Campagnes admises avec leur marque, filtre par nom commercial |
 | 04 | `GET /v1/bo/agents` | Prénoms des internes actifs, 200 au plus |
-| 05 | `campaignSummarySchema.missingCount` ; `campaignResponseSchema` : `pausedAt`, `pauseOrigin`, `closedAt`, `reviews` | Campagnes propres de la marque |
+| 05 | `campaignSummarySchema.missingCount` ; `campaignResponseSchema` : `pausedAt`, `pauseOrigin`, `campaignClosedAt`, `reviews` | Campagnes propres de la marque |
 | 05 | `campaignEntryHistorySchema` : `slaDueAt`, `overdue`, `claim` | Échéance et verrou d'une entrée de file 7 |
 | 05 | `GET /v1/bo/accounts/:id/brand-logo` → `{ logo: brandLogoSchema.nullable() }` | Logo actif d'une marque |
 | 06 | `shortlistSummarySchema` : `lastAddedAt`, `visuals` | Dernier ajout et vignettes d'une sélection |

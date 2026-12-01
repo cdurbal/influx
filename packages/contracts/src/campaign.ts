@@ -464,8 +464,11 @@ export const campaignResponseSchema = z.strictObject({
   pausedAt: z.iso.datetime().nullable(),
   /** Who paused it: the brand resumes its own pause, never INFLUX's (09 RG8); null while not paused. */
   pauseOrigin: z.enum(["brand", "influx"]).nullable(),
-  /** When it was closed, while it is `closed`; null otherwise. */
-  closedAt: z.iso.datetime().nullable(),
+  /**
+   * When it was closed, while it is `closed`; null otherwise. Not `closedAt`: that name is a column of
+   * `verification.*`, which TM11.3 keeps out of every member answer.
+   */
+  campaignClosedAt: z.iso.datetime().nullable(),
   /**
    * The dates of its examinations, the most recent first (RUD-05, E18-Q5): sent, decided, and the state of
    * the entry. Never an agent, a lock nor a deadline (no right on those columns, 0307 §5.1); the publication

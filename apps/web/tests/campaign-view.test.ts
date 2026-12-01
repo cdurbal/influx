@@ -96,7 +96,7 @@ const CAMPAIGN: CampaignResponse = {
   requestedItems: [],
   pausedAt: null,
   pauseOrigin: null,
-  closedAt: null,
+  campaignClosedAt: null,
   reviews: [],
   authorizationsDeclaredAt: null,
   sectorIsSensitive: false,
