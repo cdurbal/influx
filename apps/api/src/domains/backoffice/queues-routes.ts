@@ -12,6 +12,8 @@
 //   taken, or read in read-only mode with the name of its holder (C2); the decision view comes back
 //   with the version token (L2BS-1), the alerts (RG19, RG25, RG70, L2BS-8) and the refusal reasons
 //   with the message the brand will receive. A POST: it has an effect (the claim, the register line).
+//   RUD-07 (E05-Q05, E05b-Q13): with it, read only, what a creator would read of the profile once
+//   published (`creatorPreview`, creator-views/creator-views.ts), under the same journal line.
 // Decisions, release, extension and forced release: queues-decision-routes.ts (commit 12); the logo of an
 // entry: queues-logo-routes.ts (commit 18b); both registered
 // from here: one registration point for queue 1. Queue 4, "vérifications" (L2E commit 14), has its own
@@ -71,6 +73,8 @@ import {
   isForbidden,
   unlessConflict,
 } from "./action-guards.ts";
+import { brandCreatorPreviewOf } from "./creator-views/creator-views.ts";
+import { readBrandBadgeGrantedAt } from "./creator-views/repository.ts";
 import {
   alertCodesOf,
   contactAlerts,
@@ -512,6 +516,13 @@ export function registerBackofficeQueueRoutes(
           })),
           alerts,
           reasons,
+          // RUD-07: the live profile, each pending revision in place of its value, as a creator would read it
+          creatorPreview: brandCreatorPreviewOf(
+            view,
+            pending,
+            logos,
+            await readBrandBadgeGrantedAt(tx, target.accountId),
+          ),
         };
       },
     );

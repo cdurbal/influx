@@ -32,6 +32,33 @@ export async function callOpenCampaignDoor(
   return rows[0]?.answer ?? null;
 }
 
+/**
+ * search.read_open_campaigns_of_brand(id) (0337, RUD-07, S-3): the JSON answer of the door of the brand
+ * page, as it is; every outcome is returned with its line, committed with the answer.
+ */
+export async function callOpenCampaignsOfBrandDoor(
+  tx: Transaction,
+  campaignId: string,
+): Promise<unknown> {
+  const rows = await tx.execute<{ answer: unknown }>(
+    sql`select search.read_open_campaigns_of_brand(${campaignId}::uuid) as answer`,
+  );
+  return rows[0]?.answer ?? null;
+}
+
+/**
+ * The topics still active of `reference.topics` (0201: readable by the creator), the guard of the
+ * compared facts (modele-matching.md §2 rule 2): a retired code states no fact.
+ */
+export async function readActiveTopicCodes(
+  tx: Transaction,
+): Promise<ReadonlySet<string>> {
+  const rows = await tx.execute<{ code: string }>(
+    sql`select code::text as code from reference.topics where retired_at is null`,
+  );
+  return new Set(rows.map((row) => row.code));
+}
+
 /** The row of search.read_open_campaign_brand_logo(id): the key never leaves this process. */
 export type OpenCampaignLogoRow = {
   visible: boolean;

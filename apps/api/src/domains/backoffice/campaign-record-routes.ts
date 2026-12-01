@@ -6,7 +6,8 @@
 //        opened by the journaled door of the database (`campaign.record_read`, modele §6), then the agent
 //        reads with his own grants. The budget is read by the key of its band label (D78); the old and new
 //        values of a figure are not served. Each entry carries its deadline, whether it is overdue and, while open,
-//        its lock (RUD-05, E17-Q02).
+//        its lock (RUD-05, E17-Q02). RUD-07 (E17-Q03): what a creator reads of it, read only, the current
+//        snapshot and the public view of the brand (`creatorView`, creator-views/creator-views.ts).
 //   POST /v1/bo/campaigns: a draft opened for a brand that called (RG1, Q2): the brand completes and
 //        submits it, never INFLUX.
 //   POST /v1/bo/campaigns/:id/corrections: ONE field, a typed reason (RG94); old and new value kept by the
@@ -46,6 +47,7 @@ import {
   passCampaign,
 } from "./campaign-queue/acts/repository.ts";
 import { textAlertsOf } from "./campaign-queue/alerts.ts";
+import { campaignCreatorViewForAgent } from "./creator-views/creator-views.ts";
 import {
   CAMPAIGNS,
   campaignActsOf,
@@ -134,6 +136,8 @@ export function registerCampaignRecordRoutes(
             }),
           ),
           interventions: await readCampaignInterventions(tx, campaignId),
+          // RUD-07 (E17-Q03): the snapshot served to the creators and the public brand, null before it
+          creatorView: await campaignCreatorViewForAgent(tx, campaignId),
         };
       });
     },

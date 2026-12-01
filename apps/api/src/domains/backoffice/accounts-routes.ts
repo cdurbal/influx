@@ -62,6 +62,10 @@ import {
 import { brandRecordOf } from "./account-brand/repository.ts";
 import { registerBackofficeAccountRecordRoutes } from "./account-record-routes.ts";
 import { creatorRecordOf } from "./account-creator/repository.ts";
+import {
+  brandPublicViewForAgent,
+  creatorAnonymousViewForAgent,
+} from "./creator-views/creator-views.ts";
 import { registerBackofficeAccountBrandLogoRoutes } from "./account-brand-logo-routes.ts";
 import { registerBackofficeCreatorVisualRoutes } from "./creator-visual-routes.ts";
 import {
@@ -368,17 +372,36 @@ export function registerBackofficeAccountRoutes(
         const invitation = await invitationOf(tx, accountId);
         // blocks 2 and 3 of a brand (L2C-18, L2BS-7): read before the history, whose line is the
         // journal of this opening, contact person included, once (RG40)
-        const brand =
+        const brandRecord =
           account.role === "advertiser"
             ? await brandRecordOf(tx, accountId)
             : null;
+        // RUD-07 (E06-Q05): what a creator reads of the brand, read only, under the same journal line
+        const brand =
+          brandRecord === null
+            ? null
+            : {
+                ...brandRecord,
+                publicView: await brandPublicViewForAgent(tx, accountId),
+              };
         // blocks 2 to 4 of a creator (L2G-17, modele point 13): the exact figures and the counts of the
         // portfolio, covered by the same line of the opening; RUD-03 (E06-Q04, S-8): the legal name, the
         // handles, the pseudonyms and the audience shares too, so a journal that fails serves none of them
-        const creator =
+        const creatorRecord =
           account.role === "creator"
             ? await creatorRecordOf(tx, accountId)
             : null;
+        // RUD-07 (E06-Q05, S-6): what a brand reads of the creator, layer A by its one module, read only
+        const creator =
+          creatorRecord === null
+            ? null
+            : {
+                ...creatorRecord,
+                anonymousView: await creatorAnonymousViewForAgent(
+                  tx,
+                  accountId,
+                ),
+              };
         const dataRequests = (await dataRequestsOf(tx, accountId)).map(
           dataRequestOf,
         );

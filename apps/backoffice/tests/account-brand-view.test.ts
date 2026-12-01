@@ -54,6 +54,7 @@ const BRAND: AccountBrand = {
     ],
     hasMoreDecisions: false,
   },
+  publicView: null,
 };
 
 describe("brandContactLines (block 2)", () => {

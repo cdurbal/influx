@@ -143,6 +143,27 @@ function view(
     revisions: patch.revisions ?? [],
     alerts: [],
     reasons: REASONS,
+    creatorPreview: {
+      companyName: "Maison Test",
+      hasLogo: true,
+      primarySector: "sports_leisure",
+      secondarySectors: [],
+      companySize: "11_50",
+      country: "FR",
+      targetMarkets: ["FR", "BE"],
+      workingLanguages: ["fr"],
+      presentation: "Du matériel.",
+      topics: ["fashion"],
+      networks: ["instagram"],
+      formats: [],
+      audienceCountries: [],
+      usageRights: [],
+      exclusivityBand: null,
+      collaborationRhythm: null,
+      offersNonMonetary: null,
+      contactRole: "marketing",
+      badge: null,
+    },
   };
 }
 

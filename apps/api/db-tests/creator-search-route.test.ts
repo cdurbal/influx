@@ -434,6 +434,8 @@ describe("L3E-T8 the entry closed, the cap and the journal (10 RG63, RG66; CA41,
       "GET /v1/creator-search/profiles/:alias/visuals/:visualId",
       "GET /v1/open-campaigns",
       "GET /v1/open-campaigns/:id",
+      // RUD-07 (RU-24, S-3): the brand page, 10 campaigns at most, neither an export nor a size of page
+      "GET /v1/open-campaigns/:id/brand-campaigns",
       "GET /v1/open-campaigns/:id/brand-logo",
       "POST /v1/creator-search",
     ]);

@@ -69,7 +69,8 @@ export const EXACT_FIGURES_JOINS = sql`
                case when h.granted_at is null then 'declared'
                     else 'agent_observed' end as source) f`;
 
-export type CreatorRecord = AccountCreator;
+/** The record of a creator but its anonymous view, which the route adds (RUD-07, creator-views/). */
+export type CreatorRecord = Omit<AccountCreator, "anonymousView">;
 
 /** The order of the dimensions of the audience shares of a line: countries, ages, genders. */
 const DIMENSION_RANK: Readonly<

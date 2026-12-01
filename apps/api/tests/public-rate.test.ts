@@ -46,6 +46,8 @@ const SESSION_ROUTES: readonly string[] = [
   "GET /v1/me/brand-profile/logo",
   "PUT /v1/me/brand-profile/logo",
   "DELETE /v1/me/brand-profile/logo",
+  // RUD-07 (E10-Q17): the brand's preview of what a creator reads of its profile
+  "GET /v1/me/brand-profile/creator-view",
   "GET /v1/me/brand-verification",
   "PUT /v1/me/brand-verification/internal-details",
   "POST /v1/me/brand-verification/request",
@@ -65,6 +67,8 @@ const SESSION_ROUTES: readonly string[] = [
   "GET /v1/open-campaigns",
   "GET /v1/open-campaigns/:id",
   "GET /v1/open-campaigns/:id/brand-logo",
+  // RUD-07 (RU-24): the brand page under an open campaign (its address bound: platform/member-rate.ts)
+  "GET /v1/open-campaigns/:id/brand-campaigns",
   // L3E 08: the brand's creator search (its address bound: platform/member-rate.ts)
   "POST /v1/creator-search",
   // L3F 07: the profile a brand opens and its visuals (their address bound: platform/member-rate.ts)

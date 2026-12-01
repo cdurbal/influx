@@ -72,6 +72,7 @@ const CREATOR: AccountCreator = {
     decisions: [],
     hasMoreDecisions: false,
   },
+  anonymousView: null,
 };
 
 describe("networkRows (block 2)", () => {

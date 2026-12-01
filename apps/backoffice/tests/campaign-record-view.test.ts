@@ -123,6 +123,7 @@ function record(
     duplicateOf: null,
     entries: [],
     interventions: [],
+    creatorView: null,
     ...changes,
   };
 }

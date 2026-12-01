@@ -22,6 +22,7 @@ import {
   type ModeratedFieldCode,
   type RejectionReasonCode,
 } from "./brand-profile.ts";
+import { campaignBrandViewSchema } from "./campaign-creator-view.ts";
 import { creatorSearchFiltersSchema } from "./creator-search.ts";
 import { countryCodeSchema } from "./signup.ts";
 
@@ -432,6 +433,13 @@ export const openEntryResponseSchema = z.strictObject({
   revisions: z.array(reviewedRevisionSchema),
   alerts: z.array(reviewAlertSchema),
   reasons: z.array(reviewReasonSchema),
+  /**
+   * RUD-07 (E05-Q05, E05b-Q7, E05b-Q13): what a creator would read of the profile once the entry is
+   * published, read only: the live profile where each pending revision replaces its value, the badge in
+   * force, a logo active or in review. The public view itself (`campaignBrandViewSchema`): never the
+   * contact person nor the website.
+   */
+  creatorPreview: campaignBrandViewSchema,
 });
 export type OpenEntryResponse = z.infer<typeof openEntryResponseSchema>;
 

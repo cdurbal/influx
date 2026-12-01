@@ -4,6 +4,8 @@
 // - GET   /v1/me/brand-profile         the profile, its completeness, what is missing, the active codes
 // - PATCH /v1/me/brand-profile         autosave of what changed (partial, one transaction)
 // - POST  /v1/me/brand-profile/submit  draft or rejected to pending_review (06 RG5)
+// - GET   /v1/me/brand-profile/creator-view  RUD-07 (E10-Q17): what a creator reads of the profile, the
+//                                      one public view, null while it is not published
 // - GET    /v1/me/brand-profile/logo   the logo, its bytes in base64 (commit 09, D80)
 // - PUT    /v1/me/brand-profile/logo   the raw bytes of an image, 2 MiB at most, re-encoded
 // - DELETE /v1/me/brand-profile/logo   the logo removed
@@ -27,6 +29,10 @@ import {
   type UpdateBrandProfileBody,
   type UpdateBrandProfileResponse,
 } from "@influx/contracts/brand-profile";
+import {
+  brandCreatorViewResponseSchema,
+  type BrandCreatorViewResponse,
+} from "@influx/contracts/campaign-creator-view";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { ApiDatabase, Transaction } from "../../db/index.ts";
 import { ApiError } from "../../platform/errors.ts";
@@ -48,6 +54,7 @@ import {
   saveBrandProfile,
   submitBrandProfile,
 } from "./brand-profile.ts";
+import { readOwnBrandPublicView } from "./brand-public-view.ts";
 
 export type BrandProfileRoutesDependencies = {
   database: ApiDatabase;
@@ -128,6 +135,16 @@ export function registerBrandProfileRoutes(
     { schema: { response: { 200: submitBrandProfileResponseSchema } } },
     async (request, reply): Promise<SubmitBrandProfileResponse> =>
       asAdvertiser(request, reply, (tx) => submitBrandProfile(tx)),
+  );
+
+  // RUD-07 (E10-Q17): the brand's own data, through THE mapping a creator is served (brand-public-view.ts)
+  app.get(
+    "/v1/me/brand-profile/creator-view",
+    { schema: { response: { 200: brandCreatorViewResponseSchema } } },
+    async (request, reply): Promise<BrandCreatorViewResponse> =>
+      asAdvertiser(request, reply, async (tx) => ({
+        brand: await readOwnBrandPublicView(tx),
+      })),
   );
 
   /** The logo service, with the member's transactions of THIS request (session checked each time). */

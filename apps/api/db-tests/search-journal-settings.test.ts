@@ -453,6 +453,11 @@ describe("L3E-T3 the rights of the new objects (T2; fiche invariants 1, 15)", ()
         role: "influx_creator",
         name: "search.read_open_campaigns(text,integer)",
       },
+      // 0337 (RUD-07, S-3): the brand page under an open campaign
+      {
+        role: "influx_creator",
+        name: "search.read_open_campaigns_of_brand(uuid)",
+      },
     ]);
   });
 

@@ -20,6 +20,9 @@ import {
   type PublishedBrandPublicRow,
 } from "./repository.ts";
 
+/** The public row the mapping reads (RUD-07: the backoffice builds its previews from it, no copy). */
+export type { PublishedBrandPublicRow };
+
 const listSchema = z.array(z.string());
 
 /**

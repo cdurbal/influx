@@ -348,6 +348,8 @@ describe("L3D-T3 the record of an open campaign (11 RG16, RG22, CA4, CA5; 09 RG9
       "campaign",
       "brand",
       "remunerationNotice",
+      // RUD-07 (RU-25): the compared facts, a closed key added (db-tests/rud-brand-page-route.test.ts)
+      "comparedFacts",
     ]);
     expect(record.id).toBe(campaign.id);
     expect(Object.keys(record.campaign)).toEqual(

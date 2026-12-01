@@ -4,6 +4,9 @@
 // - GET /v1/open-campaigns?sort=recent|deadline&page=1..50   a page of the feed
 // - GET /v1/open-campaigns/:id                                the record of an OPEN campaign
 // - GET /v1/open-campaigns/:id/brand-logo                     the logo of its brand, relayed as JSON
+// - GET /v1/open-campaigns/:id/brand-campaigns                RUD-07 (RU-24, S-3): the brand page, the
+//                                                              open campaigns of its brand the reader
+//                                                              sees, 10 at most (0337), journaled
 // Every read goes through a door of the schema `search` (0314), which checks the caller, computes the
 // visibility, holds the bucket of the account and journals the outcome; the line is COMMITTED with the
 // answer, and a refusal is answered AFTER the COMMIT:
@@ -17,11 +20,13 @@
 // is server.ts's (platform/member-rate.ts), before the session. Every answer is `no-store`.
 import {
   OPEN_CAMPAIGNS_PAGE_CAP_ISSUE,
+  openCampaignBrandCampaignsResponseSchema,
   openCampaignBrandLogoResponseSchema,
   openCampaignParamsSchema,
   openCampaignRecordResponseSchema,
   openCampaignsQuerySchema,
   openCampaignsResponseSchema,
+  type OpenCampaignBrandCampaignsResponse,
   type OpenCampaignBrandLogoResponse,
   type OpenCampaignParams,
   type OpenCampaignRecordResponse,
@@ -42,6 +47,7 @@ import {
   isRefusal,
   readOpenCampaign,
   readOpenCampaigns,
+  readOpenCampaignsOfBrand,
   type OpenCampaignRefusal,
 } from "./open-campaigns.ts";
 import { callOpenCampaignLogoDoor } from "./repository.ts";
@@ -97,7 +103,7 @@ export function registerOpenCampaignRoutes(
   async function asCreator<T>(
     request: FastifyRequest,
     reply: FastifyReply,
-    work: (tx: Transaction) => Promise<T>,
+    work: (tx: Transaction, accountId: string) => Promise<T>,
   ): Promise<T> {
     // What a creator reads of another member's published data: never kept by a cache.
     void reply.header("cache-control", "no-store");
@@ -114,7 +120,7 @@ export function registerOpenCampaignRoutes(
           if (context.termsToAccept !== null) {
             throw new ApiError("terms_acceptance_required");
           }
-          return work(tx);
+          return work(tx, context.accountId);
         },
         { terms: "exempt" },
       );
@@ -161,8 +167,30 @@ export function registerOpenCampaignRoutes(
     },
     async (request, reply): Promise<OpenCampaignRecordResponse> => {
       const campaignId = campaignOf(request);
+      const answer = await asCreator(request, reply, (tx, accountId) =>
+        readOpenCampaign(tx, campaignId, accountId),
+      );
+      if (isRefusal(answer)) {
+        refuse(request, answer);
+      }
+      return answer;
+    },
+  );
+
+  // RUD-07 (RU-24, E05b-Q2; S-3): every outcome is the door's, committed with its line; the anchor
+  // refused answers the 404 of the record, the bucket full its 429
+  app.get(
+    `${OPEN_CAMPAIGN_ROUTE}/brand-campaigns`,
+    {
+      schema: {
+        params: openCampaignParamsSchema,
+        response: { 200: openCampaignBrandCampaignsResponseSchema },
+      },
+    },
+    async (request, reply): Promise<OpenCampaignBrandCampaignsResponse> => {
+      const campaignId = campaignOf(request);
       const answer = await asCreator(request, reply, (tx) =>
-        readOpenCampaign(tx, campaignId),
+        readOpenCampaignsOfBrand(tx, campaignId),
       );
       if (isRefusal(answer)) {
         refuse(request, answer);

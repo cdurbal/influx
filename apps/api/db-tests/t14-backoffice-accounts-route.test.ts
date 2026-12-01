@@ -820,6 +820,8 @@ describe("GET /v1/bo/accounts/:id, the brand blocks (15 RG41 blocks 2 and 3, RG1
       }[];
       hasMoreDecisions: boolean;
     };
+    /** RUD-07 (E06-Q05): the public view a creator reads, null while not published. */
+    publicView: { presentation: string | null } | null;
   };
   type BrandDetail = { brand: Brand | null };
 
@@ -919,8 +921,20 @@ describe("GET /v1/bo/accounts/:id, the brand blocks (15 RG41 blocks 2 and 3, RG1
         ],
         hasMoreDecisions: false,
       },
+      // RUD-07 (E06-Q05): what a creator reads of the PUBLISHED profile, read only, never the contact
+      publicView: expect.objectContaining({
+        primarySector: "sports_leisure",
+        contactRole: "marketing",
+      }) as unknown,
     });
     expect(asAdmin.json<BrandDetail>().brand).toEqual(brand);
+    // the validated values alone: the revision waiting is not what a creator reads (06 RG9)
+    expect(brand?.publicView?.presentation).not.toBe(
+      "A longer presentation of the brand.",
+    );
+    expect(JSON.stringify(brand?.publicView)).not.toMatch(
+      /Camille|brand.example.test|33612345678/,
+    );
     // RG123: neither the message the brand received nor the internal comment is on the record
     expect(asAgent.body).not.toContain("t14-secret-message-to-brand");
     expect(asAgent.body).not.toContain("t14-secret-internal-comment");
@@ -954,6 +968,8 @@ describe("GET /v1/bo/accounts/:id, the brand blocks (15 RG41 blocks 2 and 3, RG1
         decisions: [],
         hasMoreDecisions: false,
       },
+      // RUD-07 (E06-Q05): a profile not published has no public view
+      publicView: null,
     });
   });
 
@@ -1021,6 +1037,11 @@ describe("GET /v1/bo/accounts/:id, the creator blocks (17b §3.6 blocks 2 to 4; 
       decisions: unknown[];
       hasMoreDecisions: boolean;
     };
+    /** RUD-07 (E06-Q05, S-6): layer A of a published storefront, null otherwise. */
+    anonymousView: {
+      alias: string;
+      visuals: { caption: string | null }[];
+    } | null;
   };
   type CreatorDetail = { creator: CreatorBlocks | null };
 
@@ -1180,8 +1201,18 @@ describe("GET /v1/bo/accounts/:id, the creator blocks (17b §3.6 blocks 2 to 4; 
         decisions: [],
         hasMoreDecisions: false,
       },
+      // RUD-07 (E06-Q05, S-6): layer A of the published storefront, read only
+      anonymousView: expect.objectContaining({
+        networks: expect.any(Array) as unknown[],
+        visuals: expect.any(Array) as unknown[],
+      }) as unknown,
     });
     expect(asAdmin.json<CreatorDetail>().creator).toEqual(creator);
+    expect(creator?.anonymousView?.alias).toBe(creator?.identity.alias);
+    // its visuals are identifiers: no caption on the record (RU-42, EC-RUD-07-4)
+    expect(
+      creator?.anonymousView?.visuals.map((visual) => visual.caption),
+    ).toEqual(creator?.anonymousView?.visuals.map(() => null));
     // the moderated texts stay on the queues: neither a caption nor an internal comment is on the record;
     // the handle and the pseudonym of a line are served in their own fields only (RUD-03, F0 4-i, S-8:
     // EC-RUD-03-3), never the profile URL (below)
@@ -1218,6 +1249,8 @@ describe("GET /v1/bo/accounts/:id, the creator blocks (17b §3.6 blocks 2 to 4; 
         decisions: [],
         hasMoreDecisions: false,
       },
+      // RUD-07 (E06-Q05): no storefront, no anonymous view
+      anonymousView: null,
     });
     const brand = await get(
       app(),

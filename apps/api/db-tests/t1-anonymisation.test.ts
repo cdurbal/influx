@@ -1963,8 +1963,51 @@ describe("L3D-T6: L3D (commit 03): the open campaigns join the sweeps", () => {
         `GET ${OPEN_CAMPAIGNS}`,
         `GET ${OPEN_CAMPAIGNS}/:id`,
         `GET ${OPEN_CAMPAIGNS}/:id/brand-logo`,
+        // RUD-07 (RU-24, 0337): the brand page under an open campaign
+        `GET ${OPEN_CAMPAIGNS}/:id/brand-campaigns`,
       ].sort(),
     );
+  });
+
+  // RUD-07 (0337; modele-secu.md S-3, RUD-T07.4; modele-matching.md §2): the brand page and the compared
+  // facts join the sweeps; the raw payload is searched as above.
+  it("RUD-T11 (T1): the brand page serves a creator the title of brand P's campaign alone, the record's compared facts no marker, and brand P's own preview neither a creator's marker nor its contact", async () => {
+    const server = app();
+    const reader = await newMember("creator");
+    const session = await newSession(reader.accountId);
+    const page = await call(
+      server,
+      "GET",
+      `${OPEN_CAMPAIGNS}/${l3d.campaignId}/brand-campaigns`,
+      session,
+    );
+    expect(page.statusCode, page.body).toBe(200);
+    expect(markersIn(page.body, l3d.served)).toEqual(["L3D campaign title"]);
+    const record = await call(
+      server,
+      "GET",
+      `${OPEN_CAMPAIGNS}/${l3d.campaignId}`,
+      session,
+    );
+    expect(record.statusCode, record.body).toBe(200);
+    const facts = JSON.stringify(
+      (record.json() as { comparedFacts: unknown }).comparedFacts,
+    );
+    const preview = await call(
+      server,
+      "GET",
+      "/v1/me/brand-profile/creator-view",
+      await newSession(l3d.brand.accountId),
+    );
+    expect(preview.statusCode, preview.body).toBe(200);
+    for (const raw of [
+      `${page.body}\n${JSON.stringify(page.headers)}`,
+      facts,
+      `${preview.body}\n${JSON.stringify(preview.headers)}`,
+    ]) {
+      expect(markersIn(raw, [...allMarkers(), l3d.band])).toEqual([]);
+    }
+    expect(markersIn(facts, l3d.served)).toEqual([]);
   });
 
   it("serves a creator the title and the brief of brand P's campaign, never its internal values nor the contact of brand P (D46, D78)", async () => {

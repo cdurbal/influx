@@ -7931,6 +7931,14 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   "influx_admin|function|profiles.read_creator_visual_for_agent(uuid,uuid,text)|EXECUTE",
   "influx_agent|function|profiles.read_creator_visual_for_agent(uuid,uuid,text)|EXECUTE",
   "influx_moderation_definer|function|profiles.read_creator_visual_for_agent(uuid,uuid,text)|EXECUTE",
+  // 0337 (RUD-07, modele-secu.md S-3): the door of the brand page, the creator alone; its owner already
+  // reads and writes what it needs (0314, 0317): no right of table nor of column widened
+  "influx_campaign_feed_definer|function|search.read_open_campaigns_of_brand(uuid)|EXECUTE",
+  "influx_creator|function|search.read_open_campaigns_of_brand(uuid)|EXECUTE",
+  // 0337 (RUD-07, S-6): layer A of a creator read by an agent for the anonymous view of a record, the
+  // invoker function of 0319 under the policies of the agent: no right of table nor of column widened
+  "influx_admin|function|profiles.creator_layer_a(uuid)|EXECUTE",
+  "influx_agent|function|profiles.creator_layer_a(uuid)|EXECUTE",
 ];
 
 /**
@@ -8576,4 +8584,6 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   // 0335 (RUD-03, S-1): the journaled read of a visual by an agent, at the gesture (RU-42)
   "profiles.read_creator_visual_for_agent(uuid,uuid,text)":
     "influx_moderation_definer",
+  // 0337 (RUD-07, S-3): the brand page of a creator under an open campaign
+  "search.read_open_campaigns_of_brand(uuid)": "influx_campaign_feed_definer",
 };

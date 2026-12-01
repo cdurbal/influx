@@ -25,7 +25,9 @@ import {
   dataRequestTypeSchema,
 } from "./account.ts";
 import { campaignStatusSchema } from "./campaign.ts";
+import { campaignBrandViewSchema } from "./campaign-creator-view.ts";
 import { PORTFOLIO_MAX_ITEMS } from "./creator-portfolio.ts";
+import { creatorProjectionBeforeSchema } from "./creator-projection.ts";
 import {
   CREATOR_FIGURES_SOURCES,
   CREATOR_MODERATED_FIELDS,
@@ -460,6 +462,11 @@ export const accountBrandSchema = z.strictObject({
     /** More decisions exist than `decisions` holds (the register has them all). */
     hasMoreDecisions: z.boolean(),
   }),
+  /**
+   * RUD-07 (E06-Q05): what a creator reads of the brand, read only: the public view of the PUBLISHED
+   * profile (the one mapping a creator is served), null otherwise; never the contact nor the website.
+   */
+  publicView: campaignBrandViewSchema.nullable(),
 });
 export type AccountBrand = z.infer<typeof accountBrandSchema>;
 
@@ -598,6 +605,13 @@ export const accountCreatorSchema = z.strictObject({
     /** More decisions exist than `decisions` holds (the register has them all). */
     hasMoreDecisions: z.boolean(),
   }),
+  /**
+   * RUD-07 (E06-Q05; modele-secu.md S-6): what a brand reads of the creator, read only: layer A by the one
+   * module of the projection (tab « before »), null unless the storefront is published; never the status
+   * nor the key of a line. Its visuals are identifiers (caption null, RU-42): their bytes go through the
+   * journaled door.
+   */
+  anonymousView: creatorProjectionBeforeSchema.nullable(),
 });
 export type AccountCreator = z.infer<typeof accountCreatorSchema>;
 

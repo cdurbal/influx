@@ -128,3 +128,15 @@ export const campaignCreatorViewResponseSchema = z.strictObject({
 export type CampaignCreatorViewResponse = z.infer<
   typeof campaignCreatorViewResponseSchema
 >;
+
+/**
+ * GET /v1/me/brand-profile/creator-view (RUD-07, E10-Q17): the brand's preview of what a creator sees of
+ * its own profile, the very public view a creator reads under an open campaign; null while the profile is
+ * not published (06 RG73).
+ */
+export const brandCreatorViewResponseSchema = z.strictObject({
+  brand: campaignBrandViewSchema.nullable(),
+});
+export type BrandCreatorViewResponse = z.infer<
+  typeof brandCreatorViewResponseSchema
+>;

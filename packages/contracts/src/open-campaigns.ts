@@ -4,7 +4,9 @@
 // - GET /v1/open-campaigns?sort&page   the feed: a page of cards, the count before it (RG35);
 // - GET /v1/open-campaigns/:id         the record of an OPEN campaign: the published snapshot whole,
 //                                      the published brand profile whole, the notice of D78;
-// - GET /v1/open-campaigns/:id/brand-logo  the logo of the brand of a visible campaign, relayed.
+// - GET /v1/open-campaigns/:id/brand-logo  the logo of the brand of a visible campaign, relayed;
+// - GET /v1/open-campaigns/:id/brand-campaigns  RUD-07 (RU-24): the brand page under an open campaign,
+//                                      the open campaigns of its brand the reader sees, 10 at most.
 // The campaign is ALWAYS the creator view of the base (campaignCreatorViewSchema, the snapshot L3C
 // freezes) and the brand ALWAYS the public view of brandPublicViewOf() (campaignBrandViewSchema): the
 // card takes a subset of both by `.pick()`, never a field of its own (RG15 at the pilot, RG25). The
@@ -19,6 +21,7 @@ import {
   campaignBrandViewSchema,
   campaignCreatorViewSchema,
 } from "./campaign-creator-view.ts";
+import { countryCodeSchema } from "./signup.ts";
 
 /** A civil date as the base writes it, YYYY-MM-DD (the UTC day of the first publication). */
 const civilDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -102,9 +105,48 @@ export const openCampaignsResponseSchema = z.strictObject({
 export type OpenCampaignsResponse = z.infer<typeof openCampaignsResponseSchema>;
 
 /**
+ * RU-25 (jalons/rud/modele-matching.md §1, §2; D11, 10 RG5): the two CLOSED facts « Ce qui vous
+ * concerne » may state, in this order. A fact says what the campaign or the brand asks and the
+ * creator's own PUBLISHED storefront already holds: never a score, a note, a share nor a figure.
+ */
+export const COMPARED_FACT_KINDS = ["topic", "audience_country"] as const;
+export type ComparedFactKind = (typeof COMPARED_FACT_KINDS)[number];
+
+/** A code of `reference.topics`: snake_case, at most 63 characters (0201). */
+const topicCodeSchema = z
+  .string()
+  .max(63)
+  .regex(/^[a-z0-9]+(_[a-z0-9]+)*$/);
+
+/** One fact: the topics asked that the creator holds (1 to 3), or his main audience country asked. */
+export const comparedFactSchema = z.discriminatedUnion("kind", [
+  z.strictObject({
+    kind: z.literal("topic"),
+    topics: z.array(topicCodeSchema).min(1).max(3),
+  }),
+  z.strictObject({
+    kind: z.literal("audience_country"),
+    country: countryCodeSchema,
+  }),
+]);
+export type ComparedFact = z.infer<typeof comparedFactSchema>;
+
+/**
+ * The facts of a record (RUD-07): `campaign` for E08.2-S06, `brand` for E05b.1-S12; each subject holds
+ * each kind once at most, an empty array without a fact (the screen then shows no section).
+ */
+export const comparedFactsSchema = z.strictObject({
+  campaign: z.array(comparedFactSchema).max(2),
+  brand: z.array(comparedFactSchema).max(2),
+});
+export type ComparedFacts = z.infer<typeof comparedFactsSchema>;
+
+/**
  * GET /v1/open-campaigns/:id (modele §3): the published snapshot WHOLE and the published brand
  * profile WHOLE, never null (an unpublished brand has no visible campaign), and the notice of D78:
- * the payload of the brand's preview (09 RG102) plus `id` and `publishedOn`.
+ * the payload of the brand's preview (09 RG102) plus `id` and `publishedOn`. RUD-07 (RU-25): the
+ * compared facts, computed by apps/api from that snapshot, that brand view and the reader's own
+ * published storefront, at each read (never stored).
  */
 export const openCampaignRecordResponseSchema = z.strictObject({
   id: z.uuid(),
@@ -112,6 +154,7 @@ export const openCampaignRecordResponseSchema = z.strictObject({
   campaign: campaignCreatorViewSchema,
   brand: campaignBrandViewSchema,
   remunerationNotice: z.literal(CAMPAIGN_REMUNERATION_NOTICE),
+  comparedFacts: comparedFactsSchema,
 });
 export type OpenCampaignRecordResponse = z.infer<
   typeof openCampaignRecordResponseSchema
@@ -126,4 +169,34 @@ export const openCampaignBrandLogoResponseSchema = z.strictObject({
 });
 export type OpenCampaignBrandLogoResponse = z.infer<
   typeof openCampaignBrandLogoResponseSchema
+>;
+
+/** The campaigns a brand page lists at most (RU-24, 03 C(48)): never a directory. */
+export const OPEN_CAMPAIGN_BRAND_CAMPAIGNS_MAX = 10;
+
+/** One campaign of the brand page: the snapshot's title and deadline, its id and publication day. */
+export const openCampaignOfBrandSchema = z.strictObject({
+  id: z.uuid(),
+  publishedOn: civilDateSchema,
+  campaign: campaignCreatorViewSchema.pick({
+    title: true,
+    applicationsCloseOn: true,
+  }),
+});
+export type OpenCampaignOfBrand = z.infer<typeof openCampaignOfBrandSchema>;
+
+/**
+ * GET /v1/open-campaigns/:id/brand-campaigns (RUD-07, RU-24, E05b-Q2; modele-secu.md S-3): the visible
+ * and OPEN campaigns of the brand of the open campaign `:id`, which the reader sees, the anchor
+ * included, the nearest deadline first, 10 at most; `more` when the brand has others. Never an
+ * identifier of the brand, its website nor a contact; the anchor refused answers the 404 of its record.
+ */
+export const openCampaignBrandCampaignsResponseSchema = z.strictObject({
+  items: z
+    .array(openCampaignOfBrandSchema)
+    .max(OPEN_CAMPAIGN_BRAND_CAMPAIGNS_MAX),
+  more: z.boolean(),
+});
+export type OpenCampaignBrandCampaignsResponse = z.infer<
+  typeof openCampaignBrandCampaignsResponseSchema
 >;

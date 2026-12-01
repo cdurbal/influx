@@ -13,7 +13,7 @@
 | 05 | 05.md | commit | sonnet | high | dev-react-node | fait | missingCount = missingCampaignFields (une lecture) ; reviews 20 max sans agent ni verrou ; claim null si close ; logo actif seul, 404 S-10, sans journal |
 | 06 | 06.md | commit | opus | xhigh | dev-react-node | fait | 0336 : lastAddedAt, visuals {alias, visualId} ≤ 3 des seuls créateurs comptés (S-5), via anonymous_card, aucun GRANT ; E02b-Q2, E14-Q4, E15-Q3 retirées |
 | 07a | 07a.md | commit | sonnet | high | dev-react-node | fait | RU-23 : website sorti de campaignBrandViewSchema et de brandPublicViewOf, ligne d'aperçu retirée ; RUD-T10 (schéma strict refuse) ; aucun autre champ |
-| 07 | 07.md | commit | opus | xhigh | dev-react-node | à faire | |
+| 07 | 07.md | commit | opus | xhigh | dev-react-node | fait | 0337 : porte brand_page (S-3 : refus validé, 10 au plus), comparedFacts RU-25, aperçus BO lecture seule, creator_layer_a à agent, admin (S-6), aucun GRANT |
 | 08 | 08.md | commit | opus | high | dev-react-node | à faire | |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | |

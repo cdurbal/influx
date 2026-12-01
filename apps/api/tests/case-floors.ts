@@ -23,6 +23,8 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/campaign-decision-email.test.ts": 61,
   "tests/campaign-leads.test.ts": 15,
   "tests/client-address.test.ts": 38,
+  // RUD-07 (RUD-T12): the pure function of the compared facts of RU-25
+  "tests/compared-facts.test.ts": 16,
   "tests/config.test.ts": 251,
   "tests/creator-decision-email.test.ts": 74,
   "tests/creator-queue-refusals.test.ts": 15,
@@ -58,7 +60,7 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/privacy-export-texts.test.ts": 8,
   "tests/probe.test.ts": 9,
   "tests/provider-recording.test.ts": 17,
-  "tests/public-rate.test.ts": 238,
+  "tests/public-rate.test.ts": 240,
   "tests/route-models.test.ts": 2,
   "tests/queue-emails-written-by-influx.test.ts": 10,
   "tests/reconciliation-reads.test.ts": 2,

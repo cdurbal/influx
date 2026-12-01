@@ -643,7 +643,9 @@ describe("L3E-T6 the door, its owner and its helpers in the catalogue (03 P7; fi
     ]);
   });
 
-  it("L3E-T6 serves layer A from ONE source, profiles.creator_layer_a() (invoker, STABLE, the creator and the owner only), and reaches by name the relations of layer A and the refused sectors, never layer I (T1-R by couple)", async () => {
+  // 0337 (RUD-07, modele-secu.md S-6): the agent and the admin read it too, for the anonymous view of a
+  // creator record; the brand, the application role and the worker never (RUD-T07.7)
+  it("L3E-T6 serves layer A from ONE source, profiles.creator_layer_a() (invoker, STABLE, the creator, the owner, the agent and the admin only, never the brand), and reaches by name the relations of layer A and the refused sectors, never layer I (T1-R by couple)", async () => {
     const outcome = await scenario(async (tx) => {
       const [card] = await tx<Row[]>`
         select pg_catalog.pg_get_userbyid(p.proowner) like 'influx\\_%' as influx_owner,
@@ -665,15 +667,25 @@ describe("L3E-T6 the door, its owner and its helpers in the catalogue (03 P7; fi
         select p.prosrc ~ 'profiles\\.creator_layer_a\\(' and p.prosrc ~ 'search\\.creator_candidates\\('
                  as names
           from pg_catalog.pg_proc p where p.oid = ${DOOR_SIGNATURE}::regprocedure`;
-      return { card, named: named.map((row) => row.name).sort(), door };
+      const reachable = await tx<{ role: string }[]>`
+        select r as role
+          from unnest(array['influx_advertiser', 'influx_app', 'influx_worker']) r
+         where has_function_privilege(r, 'profiles.creator_layer_a(uuid)', 'EXECUTE')`;
+      return {
+        card,
+        named: named.map((row) => row.name).sort(),
+        door,
+        reachable: reachable.map((row) => row.role),
+      };
     });
     expect(outcome.card).toEqual({
       influx_owner: false,
       definer: false,
       volatility: "s",
       config: ['search_path=""'],
-      callers: ["influx_creator", OWNER],
+      callers: ["influx_admin", "influx_agent", "influx_creator", OWNER],
     });
+    expect(outcome.reachable).toEqual([]);
     expect(outcome.door?.names).toBe(true);
     expect(outcome.named).toEqual([
       "creator_formats",
@@ -2045,6 +2057,8 @@ describe("L3E-T6 the order and the identified view (10 RG4, RG5; D11; TM12.5)", 
       "influx_agent search.release_team_selection_request(uuid)",
       // 0328 (L3G-04): the agents' identified door, its own owner (TM12.5)
       "influx_agent search.search_creators_identified(jsonb,text,integer,uuid,uuid)",
+      // 0337 (RUD-07, S-3): the creator's door of the brand page, the owner of the feed (no engine)
+      "influx_creator search.read_open_campaigns_of_brand(uuid)",
     ]);
   });
 });

@@ -171,6 +171,9 @@ const OWN_CONTACT_BY_ROUTE: Readonly<Record<string, readonly string[]>> = {
   "/v1/me/campaigns/:id/close": ["networkCode"],
   // L3B 08: the brand's preview of what a creator sees, its own trading name in it (06 RG74)
   "/v1/me/campaigns/:id/creator-view": ["networkCode", "companyName"],
+  // RUD-07 (E10-Q17): the brand's preview of what a creator reads of its own profile, its own TRADING
+  // name in it (06 RG74, public by design); no creator in it, no contact of the brand (06 RG38)
+  "/v1/me/brand-profile/creator-view": ["companyName"],
   // L3D 03: what a creator reads of a published campaign, the same two views (no identity of a
   // creator: the reader is one, and no other creator is in it; no contact of the brand, 06 RG38)
   "/v1/open-campaigns": ["networkCode", "companyName"],

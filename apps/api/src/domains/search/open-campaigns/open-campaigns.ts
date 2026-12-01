@@ -14,11 +14,14 @@ import {
   campaignCreatorViewSchema,
 } from "@influx/contracts/campaign-creator-view";
 import {
+  openCampaignBrandCampaignsResponseSchema,
   openCampaignCardBrandSchema,
   openCampaignCardCampaignSchema,
   openCampaignCardSchema,
+  openCampaignOfBrandSchema,
   openCampaignRecordResponseSchema,
   openCampaignsResponseSchema,
+  type OpenCampaignBrandCampaignsResponse,
   type OpenCampaignCard,
   type OpenCampaignRecordResponse,
   type OpenCampaignsResponse,
@@ -30,7 +33,17 @@ import {
   brandPublicViewOf,
   publishedBrandPublicRowSchema,
 } from "../../profiles/brand-public-view.ts";
-import { callOpenCampaignDoor, callOpenCampaignsDoor } from "./repository.ts";
+import { readCreatorPublicProjection } from "../../profiles/creator/public-projection.ts";
+import {
+  comparedFactsOf,
+  type ComparedFactsCreator,
+} from "./compared-facts.ts";
+import {
+  callOpenCampaignDoor,
+  callOpenCampaignsDoor,
+  callOpenCampaignsOfBrandDoor,
+  readActiveTopicCodes,
+} from "./repository.ts";
 
 const civilDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
@@ -127,10 +140,33 @@ export async function readOpenCampaigns(
   });
 }
 
-/** GET /v1/open-campaigns/:id: the record of an open campaign, or the refusal the base journaled. */
+/**
+ * The creator's own values a fact compares (modele-matching.md §2 « Appel »): his storefront through
+ * THE module of layer A, read in the same transaction under his own role; none while it is not
+ * published (§5, cold case: nothing is deduced from a draft).
+ */
+async function comparedCreatorOf(
+  tx: Transaction,
+  creatorAccountId: string,
+): Promise<ComparedFactsCreator | null> {
+  const layerA = await readCreatorPublicProjection(tx, creatorAccountId);
+  if (layerA === null || !layerA.published) {
+    return null;
+  }
+  const { primaryTopic, secondaryTopics, mainAudienceCountry } =
+    layerA.projection;
+  return { primaryTopic, secondaryTopics, mainAudienceCountry };
+}
+
+/**
+ * GET /v1/open-campaigns/:id: the record of an open campaign, or the refusal the base journaled. RUD-07
+ * (RU-25): on `served` alone, the compared facts of the campaign (the snapshot served) and of its brand
+ * (the public view served) with the reader's published storefront; a refusal reads nothing more.
+ */
 export async function readOpenCampaign(
   tx: Transaction,
   campaignId: string,
+  creatorAccountId: string,
 ): Promise<OpenCampaignRecordResponse | OpenCampaignRefusal> {
   const answer = recordAnswerSchema.parse(
     await callOpenCampaignDoor(tx, campaignId),
@@ -138,12 +174,62 @@ export async function readOpenCampaign(
   if (answer.outcome !== "served") {
     return answer;
   }
+  const brand = brandPublicViewOf(answer.brand);
+  const creator = await comparedCreatorOf(tx, creatorAccountId);
+  const activeTopics: ReadonlySet<string> =
+    creator === null ? new Set() : await readActiveTopicCodes(tx);
   return openCampaignRecordResponseSchema.parse({
     id: answer.id,
     publishedOn: answer.publishedOn,
     campaign: answer.campaign,
-    brand: brandPublicViewOf(answer.brand),
+    brand,
     remunerationNotice: CAMPAIGN_REMUNERATION_NOTICE,
+    comparedFacts: {
+      campaign: comparedFactsOf(
+        {
+          topics: answer.campaign.audienceTopics,
+          audienceCountries: answer.campaign.audienceCountries,
+        },
+        creator,
+        activeTopics,
+      ),
+      brand: comparedFactsOf(
+        { topics: brand.topics, audienceCountries: brand.audienceCountries },
+        creator,
+        activeTopics,
+      ),
+    },
+  });
+}
+
+/** One campaign of the door of the brand page (0337): the snapshot's title and deadline alone. */
+const brandCampaignsAnswerSchema = z.discriminatedUnion("outcome", [
+  z.strictObject({
+    outcome: z.literal("served"),
+    items: z.array(openCampaignOfBrandSchema),
+    more: z.boolean(),
+  }),
+  z.strictObject({ outcome: z.literal("refused") }),
+  rateLimitedSchema,
+]);
+
+/**
+ * GET /v1/open-campaigns/:id/brand-campaigns (RUD-07, RU-24, S-3): the open campaigns of the brand of an
+ * open campaign the reader sees, or the refusal the base journaled (the 404 of the record).
+ */
+export async function readOpenCampaignsOfBrand(
+  tx: Transaction,
+  campaignId: string,
+): Promise<OpenCampaignBrandCampaignsResponse | OpenCampaignRefusal> {
+  const answer = brandCampaignsAnswerSchema.parse(
+    await callOpenCampaignsOfBrandDoor(tx, campaignId),
+  );
+  if (answer.outcome !== "served") {
+    return answer;
+  }
+  return openCampaignBrandCampaignsResponseSchema.parse({
+    items: answer.items,
+    more: answer.more,
   });
 }
 

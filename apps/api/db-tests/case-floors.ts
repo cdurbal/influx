@@ -69,6 +69,10 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/rud-campaign-reads.test.ts": 13,
   // RUD-06 (RUD-T06.2 to T06.5, 0336): the last addition and the thumbnails of a list, S-5, T9
   "db-tests/rud-shortlist-summaries.test.ts": 6,
+  // RUD-07 (RUD-T07.1 to T07.6, 0337): the door of the brand page, its refusals, its bucket, its constraints
+  "db-tests/rud-brand-page-door.test.ts": 8,
+  // RUD-07 (RUD-T11, T12, T14, T07.7 to T07.9): the brand page, the compared facts, the previews of the backoffice
+  "db-tests/rud-brand-page-route.test.ts": 11,
   // L3F-06 (L3F-T6): CA45, CA46 and the openings in AL21, 0326
   "db-tests/search-abuse-alerts.test.ts": 12,
   // L3G-02 (L3G-T2): the caps held by an advisory lock, under two committed connections
@@ -93,7 +97,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/search-settings-route.test.ts": 9,
   // L3G-11 (L3G-T11): T1 +4, the identified view, queue 9 and the settings in the sweeps (inventory, members, no session, counter-test)
   // RUD-06 (RUD-T06.1): T1 +1, the summaries of a list, their thumbnails and the relay of their bytes
-  "db-tests/t1-anonymisation.test.ts": 37,
+  // RUD-07 (RUD-T11): T1 +1, the brand page, the compared facts and the brand's own preview
+  "db-tests/t1-anonymisation.test.ts": 38,
   "db-tests/t13-ops-recording.test.ts": 10,
   "db-tests/t14-backoffice-accounts-route.test.ts": 27,
   "db-tests/t14-backoffice-actions-route.test.ts": 37,

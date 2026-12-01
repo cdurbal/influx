@@ -31,6 +31,10 @@ import {
 } from "./backoffice-queues.ts";
 import { exclusivityBandSchema } from "./brand-profile.ts";
 import {
+  campaignBrandViewSchema,
+  campaignCreatorViewSchema,
+} from "./campaign-creator-view.ts";
+import {
   campaignDeliverableSchema,
   campaignRejectionReasonCodeSchema,
   campaignStatusSchema,
@@ -435,6 +439,17 @@ export const campaignRecordResponseSchema = z.strictObject({
   duplicateOf: campaignDuplicateSchema.nullable(),
   entries: z.array(campaignEntryHistorySchema),
   interventions: z.array(campaignInterventionSchema),
+  /**
+   * RUD-07 (E17-Q03): what a creator reads of the campaign, read only: the CURRENT snapshot as it is
+   * served (`campaignCreatorViewSchema`) and the public view of the published brand profile (null while it
+   * is not published); null before the first publication. Never the contact nor the website.
+   */
+  creatorView: z
+    .strictObject({
+      campaign: campaignCreatorViewSchema,
+      brand: campaignBrandViewSchema.nullable(),
+    })
+    .nullable(),
 });
 export type CampaignRecordResponse = z.infer<
   typeof campaignRecordResponseSchema

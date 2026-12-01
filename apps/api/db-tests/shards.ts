@@ -43,6 +43,8 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     // RUD-06: a new file (rolled-back transactions, 6 cases, about 2 s locally), in shard 1, RUD-03 to
     // 05 and the growth of T1 having gone to shard 2
     "db-tests/rud-shortlist-summaries.test.ts",
+    // RUD-07: the door of the brand page (rolled-back transactions, 8 cases, about 1 s locally), in shard 1
+    "db-tests/rud-brand-page-door.test.ts",
     // L3F-05: a new file (about 3 s locally), in the shorter shard in CI (4:48 against 5:11 at b0bf605)
     "db-tests/search-selection-requests.test.ts",
     // R2B fix-1: a new file (about 2 s locally), in shard 1
@@ -131,6 +133,9 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     "db-tests/rud-identified-search-reads.test.ts",
     // RUD-05: a new file (committed fixtures, 13 cases), in shard 2
     "db-tests/rud-campaign-reads.test.ts",
+    // RUD-07: the brand page, the compared facts and the previews (committed fixtures, 11 cases, about 11 s
+    // locally), in shard 2, the door file of RUD-07 having gone to shard 1
+    "db-tests/rud-brand-page-route.test.ts",
     "db-tests/campaigns-creator-feed.test.ts",
     "db-tests/campaigns-creator-view-route.test.ts",
     "db-tests/campaigns-lifecycle.test.ts",

@@ -26,6 +26,8 @@ export const MEMBER_ROUTE_ADDRESS_RATES = {
   "GET /v1/open-campaigns": 60,
   "GET /v1/open-campaigns/:id": 60,
   "GET /v1/open-campaigns/:id/brand-logo": 240,
+  // RUD-07 (RU-24, S-3): the brand page under an open campaign, counted in the account's bucket too
+  "GET /v1/open-campaigns/:id/brand-campaigns": 60,
   // L3E 08 (10 RG64, 18 T15.4; l3e/modele.md §8): the brand's creator search, a page per call
   "POST /v1/creator-search": 60,
   // L3F 07 (18 T15.2 to T15.4; l3f/modele.md §2, §3): the profile a brand opens, and its visuals, a

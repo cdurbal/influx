@@ -477,7 +477,7 @@ async function unpublishedCampaign(
 // the rights ---------------------------------------------------------------------------------------
 
 describe("L3D-T2 the rights of the doors (modele §1; TM5.6, L3C-T3)", () => {
-  it("gives influx_creator USAGE on search and EXECUTE on the three doors only; nothing on campaigns, profiles.advertiser_* nor a table of search", async () => {
+  it("gives influx_creator USAGE on search and EXECUTE on its doors only (three of L3D, the brand page of RUD-07); nothing on campaigns, profiles.advertiser_* nor a table of search", async () => {
     const migration = migrationRole();
     const [schemas] = await migration<
       { campaigns: boolean; search: boolean }[]
@@ -505,6 +505,8 @@ describe("L3D-T2 the rights of the doors (modele §1; TM5.6, L3C-T3)", () => {
       "search.read_open_campaign(uuid)",
       "search.read_open_campaign_brand_logo(uuid)",
       "search.read_open_campaigns(text,integer)",
+      // 0337 (RUD-07, S-3): the brand page under an open campaign, the fourth door of the creator
+      "search.read_open_campaigns_of_brand(uuid)",
     ]);
   });
 
