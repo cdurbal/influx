@@ -766,6 +766,9 @@ describe("L3F-T4 the lists, their campaign and their bounds (10 RG51, RG63; mode
         createdAt: expect.stringMatching(
           /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/,
         ),
+        // RUD-06 (0336, S-5): an empty list has no last addition and no thumbnail
+        lastAddedAt: null,
+        visuals: [],
       },
     });
     expect(outcome.eighty).toBe("shortlist");

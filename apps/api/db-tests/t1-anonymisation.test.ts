@@ -2682,6 +2682,71 @@ describe("L3F-T1: L3F (commit 09): the profile, its visuals and the shortlists j
     expect(own.body).toContain('"captionPending":true');
   });
 
+  // RUD-06 (0336; modele-archi.md §6 E09-Q2, modele-secu.md S-5): the summaries gain the last addition
+  // and up to three thumbnails, read from the same card; the raw payload is searched as above.
+  it("RUD-T06.1 (T1): the summaries of a list carry its last addition and its thumbnails, {alias, visualId} alone, the first approved visual of a card, whose bytes the relay serves; no marker, caption, key nor URL", async () => {
+    type Summary = {
+      id: string;
+      lastAddedAt: string | null;
+      visuals: { alias: string; visualId: string }[];
+    } & Record<string, unknown>;
+    const server = app();
+    const brand = await freshBrand(server);
+    const listId = await shortlistOf(server, brand);
+    const lists = await call(server, "GET", URL_SHORTLISTS, brand.session);
+    const read = await call(
+      server,
+      "GET",
+      `${URL_SHORTLISTS}/${listId}`,
+      brand.session,
+    );
+    for (const answer of [lists, read]) {
+      expect(answer.statusCode, answer.body).toBe(200);
+    }
+    const summary = (lists.json() as { shortlists: Summary[] }).shortlists.find(
+      (entry) => entry.id === listId,
+    );
+    const listRead = read.json() as {
+      shortlist: Summary;
+      items: { addedAt: string }[];
+    };
+    // the second creator, added last, holds the two approved visuals: the first by its order
+    expect(summary?.visuals).toEqual([
+      { alias: l3f.creator.alias, visualId: approvedFirst().id },
+    ]);
+    expect(summary?.lastAddedAt).toBe(listRead.items[0]?.addedAt);
+    expect(listRead.shortlist).toEqual(summary);
+    const thumbnails = JSON.stringify(summary?.visuals);
+    for (const caption of l3f.validated) {
+      expect(thumbnails).not.toContain(caption);
+    }
+    for (const answer of [lists, read]) {
+      expect(leaksIn(answer), answer.body.slice(0, 80)).toEqual([]);
+      expect(answer.body).not.toContain(l3f.pending.id);
+      const raw = `${answer.body}\n${JSON.stringify(answer.headers)}`;
+      expect(raw).not.toMatch(/:\/\/|supabase|\.webp|storage\/v1|signed/i);
+      const keys = new Set(keysOf(answer.json()));
+      expect(
+        ["objectKey", "object_key", "signedUrl", "token", "url"].filter((key) =>
+          keys.has(key),
+        ),
+      ).toEqual([]);
+    }
+    // the bytes of a thumbnail go through the relay of the search, a JSON of their own
+    const bytes = await call(
+      server,
+      "GET",
+      visualOf(l3f.creator.alias, approvedFirst().id),
+      brand.session,
+    );
+    expect(bytes.statusCode, bytes.body).toBe(200);
+    expect(
+      Buffer.from((bytes.json() as { data: string }).data, "base64").equals(
+        approvedFirst().bytes,
+      ),
+    ).toBe(true);
+  });
+
   it("T1.5: no URL is emitted, a visual is JSON of its own bytes, and Storage is read for the approved objects alone", async () => {
     const server = app();
     const brand = await freshBrand(server);

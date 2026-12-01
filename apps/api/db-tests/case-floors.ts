@@ -67,6 +67,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/rud-identified-search-reads.test.ts": 8,
   // RUD-05 (RUD-T08, RUD-T14): missingCount, the cycle and reviews of the brand, the entry lock, the brand logo
   "db-tests/rud-campaign-reads.test.ts": 13,
+  // RUD-06 (RUD-T06.2 to T06.5, 0336): the last addition and the thumbnails of a list, S-5, T9
+  "db-tests/rud-shortlist-summaries.test.ts": 6,
   // L3F-06 (L3F-T6): CA45, CA46 and the openings in AL21, 0326
   "db-tests/search-abuse-alerts.test.ts": 12,
   // L3G-02 (L3G-T2): the caps held by an advisory lock, under two committed connections
@@ -90,7 +92,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/team-selection-queue-route.test.ts": 13,
   "db-tests/search-settings-route.test.ts": 9,
   // L3G-11 (L3G-T11): T1 +4, the identified view, queue 9 and the settings in the sweeps (inventory, members, no session, counter-test)
-  "db-tests/t1-anonymisation.test.ts": 36,
+  // RUD-06 (RUD-T06.1): T1 +1, the summaries of a list, their thumbnails and the relay of their bytes
+  "db-tests/t1-anonymisation.test.ts": 37,
   "db-tests/t13-ops-recording.test.ts": 10,
   "db-tests/t14-backoffice-accounts-route.test.ts": 27,
   "db-tests/t14-backoffice-actions-route.test.ts": 37,

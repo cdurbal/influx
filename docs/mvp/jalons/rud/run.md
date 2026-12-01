@@ -11,7 +11,7 @@
 | 03 | 03.md | commit | opus | high | dev-react-node | fait | identité créateur sous le seul history.account_read (S-8, colonnes nommées) ; porte 0335 à 3 args, 1 profiles.visual_read/visuel ; next.label = libellé |
 | 04 | 04.md | commit | opus | high | dev-react-node | fait | ligne : headline, topics, coverVisual (vitrine publiée, sans clé) ; campagnes liables admises, ILIKE littéral (S-9) ; agents actifs hors secours, 200 au plus |
 | 05 | 05.md | commit | sonnet | high | dev-react-node | fait | missingCount = missingCampaignFields (une lecture) ; reviews 20 max sans agent ni verrou ; claim null si close ; logo actif seul, 404 S-10, sans journal |
-| 06 | 06.md | commit | opus | xhigh | dev-react-node | à faire | |
+| 06 | 06.md | commit | opus | xhigh | dev-react-node | fait | 0336 : lastAddedAt, visuals {alias, visualId} ≤ 3 des seuls créateurs comptés (S-5), via anonymous_card, aucun GRANT ; E02b-Q2, E14-Q4, E15-Q3 retirées |
 | 07a | 07a.md | commit | sonnet | high | dev-react-node | à faire | |
 | 07 | 07.md | commit | opus | xhigh | dev-react-node | à faire | |
 | 08 | 08.md | commit | opus | high | dev-react-node | à faire | |

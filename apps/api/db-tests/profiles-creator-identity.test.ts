@@ -131,6 +131,15 @@ const SHORTLIST_ENGINE_DOORS = [
 ] as const;
 /** The door that serves the cards of a shortlist (0324): the engine and the card. */
 const SHORTLIST_READ_DOOR = "search.read_shortlist(uuid)";
+/**
+ * The other doors that serve the summary of a list (0336, RUD-06, rud/modele-secu.md S-5): its
+ * thumbnails are read from the cards of its last three additions (search.anonymous_card).
+ */
+const SHORTLIST_SUMMARY_DOORS = [
+  "search.create_shortlist(text,uuid)",
+  "search.list_shortlists()",
+  "search.update_shortlist(uuid,text,uuid)",
+] as const;
 
 /** The relations of layer A the engine of the search reaches, and the refused sectors (E6). */
 const ENGINE_RELATIONS = [
@@ -164,7 +173,9 @@ const CARD_RELATIONS = [
  * EC-L3F-04-8): the doors of the shortlists that check an alias or count a list reach the engine, the
  * reading of a list the engine and the card; the deletion of a list reaches no creator relation.
  * From 0327 (L3G-01, L3FS-2): the removal reaches the engine, as the note, no longer the storefront
- * alone.
+ * alone. From 0336 (RUD-06, S-5): the creation, the listing and the update of a list serve its
+ * summary, whose thumbnails come from the card: they reach the card as the reading does, layer A
+ * alone (checkedExceptions).
  */
 const ADVERTISER_EXCEPTIONS: readonly Couple[] = checkedExceptions([
   ...CARD_RELATIONS.map((relation) => ({
@@ -186,6 +197,11 @@ const ADVERTISER_EXCEPTIONS: readonly Couple[] = checkedExceptions([
     object: SHORTLIST_READ_DOOR,
     relation,
   })),
+  ...SHORTLIST_SUMMARY_DOORS.flatMap((object) =>
+    CARD_RELATIONS.filter(
+      (relation) => !(ENGINE_RELATIONS as readonly string[]).includes(relation),
+    ).map((relation) => ({ object, relation })),
+  ),
 ]);
 
 /** The reprise of 0217 §9, replayed as written (between its two markers). */

@@ -89,7 +89,16 @@ type Read = {
   }[];
 };
 
-const SUMMARY_KEYS = ["campaignId", "count", "createdAt", "id", "name"];
+// RUD-06 (E09-Q2, S-5): the last addition and the thumbnails join the summary
+const SUMMARY_KEYS = [
+  "campaignId",
+  "count",
+  "createdAt",
+  "id",
+  "lastAddedAt",
+  "name",
+  "visuals",
+];
 
 function withoutRequestId(response: LightMyRequestResponse): string {
   return response.body.replace(/"requestId":"[^"]*"/, "");

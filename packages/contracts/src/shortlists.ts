@@ -70,6 +70,20 @@ export const shortlistNoteBodySchema = z.strictObject({
 });
 export type ShortlistNoteBody = z.infer<typeof shortlistNoteBodySchema>;
 
+/** At most three thumbnails of a list (E09-Q2, rud/modele-archi.md §6). */
+export const SHORTLIST_VISUALS_MAX = 3;
+
+/**
+ * A thumbnail of a list (E09-Q2, S-5): the alias of a creator the list counts and the identifier of the
+ * first approved visual of its card, layer A alone; its bytes go through the relay of the search
+ * (GET /v1/creator-search/profiles/:alias/visuals/:visualId). No caption, no key, no URL.
+ */
+export const shortlistVisualSchema = z.strictObject({
+  alias: pathAliasSchema,
+  visualId: z.uuid(),
+});
+export type ShortlistVisual = z.infer<typeof shortlistVisualSchema>;
+
 /** A list as the brand sees it: `count` is the creators the engine lists today, the hidden ones not counted. */
 export const shortlistSummarySchema = z.strictObject({
   id: z.uuid(),
@@ -77,6 +91,11 @@ export const shortlistSummarySchema = z.strictObject({
   campaignId: z.uuid().nullable(),
   count: z.number().int().min(0),
   createdAt: z.iso.datetime(),
+  // RUD-06 (0336, S-5): both read the creators `count` counts. The latest addition, null when the list
+  // counts none (never a date of modification, which the base does not hold); of the three added last,
+  // the first approved visual of each card that holds one, newest first.
+  lastAddedAt: z.iso.datetime().nullable(),
+  visuals: z.array(shortlistVisualSchema).max(SHORTLIST_VISUALS_MAX),
 });
 export type ShortlistSummary = z.infer<typeof shortlistSummarySchema>;
 

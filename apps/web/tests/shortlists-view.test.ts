@@ -189,6 +189,8 @@ function list(id: string, name: string, count: number): ShortlistSummary {
     campaignId: null,
     count,
     createdAt: "2026-11-20T10:00:00.000Z",
+    lastAddedAt: null,
+    visuals: [],
   };
 }
 
