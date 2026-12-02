@@ -4,7 +4,7 @@
 | F0 | F0.md | fondateur | — | — | fondateur | fait | « oui à toutes les questions » (2026-12-02) ; Q2 et Q3 lus selon la recommandation : EN relus à F1, une seule F1 |
 | P | P.md | arbitrage | opus | xhigh | product-owner | fait | accueils : bascule au statut servi ; délai sans chiffre (RU-29) ; badge daté (RG4) ; autre adresse = déconnexion ; aucune route ni champ |
 | A | A.md | arbitrage | opus | xhigh | architecte | fait | délégué de clic, jumeaux et BO intacts ; porte = bouton ; PATCH à la pause (600/1 500 ms), un en vol ; C65 en 07 ; RUBS-4/5 à RUF ; RUAT-3 local |
-| B | B.md | arbitrage | opus | xhigh | expert-ux | à faire | |
+| B | B.md | arbitrage | opus | xhigh | expert-ux | fait | aucun token neuf ; dates : ligne jour+mois, fait `medium`, heure ; badge en phrase entière ; FreshCode gardé ; F1 : dates numériques E20 écartées |
 | S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | à faire | |
 | 00 | 00.md | commit | sonnet | medium | product-owner | à faire | |
 | 01 | 01.md | commit | sonnet | high | expert-marketing | à faire | |
