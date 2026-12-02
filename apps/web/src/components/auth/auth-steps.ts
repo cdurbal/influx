@@ -184,6 +184,44 @@ export type JourneyStep =
   | { kind: "details"; email: string }
   | { kind: "notice"; notice: JourneyNotice };
 
+/** The frame of a step (RUE-02, C50): the width of the column and whether its content sits in a card from 640 px. */
+export type StepFrame = { width: "form" | "wide"; card: boolean };
+
+/**
+ * The frame of the step on screen (E11a §2): the choice of door a wide column without a card, the details a wide
+ * card (RUE-04), the address, the code and the notices the narrow card; the resume, which draws one line, no card.
+ */
+export function frameOf(step: JourneyStep | { kind: "loading" }): StepFrame {
+  switch (step.kind) {
+    case "loading":
+      return { width: "form", card: false };
+    case "door":
+      return { width: "wide", card: false };
+    case "details":
+      return { width: "wide", card: true };
+    default:
+      return { width: "form", card: true };
+  }
+}
+
+/**
+ * The line under the card (E11.1 to E11.3): « Already registered? » under the doors and the sign-up address,
+ * « No account yet? » under the sign-in address; none after a code verified on the sign-in page (the door is then
+ * chosen for an address that has no account, E11-Q2) and on the other steps.
+ */
+export function alternativeOf(
+  step: JourneyStep | { kind: "loading" },
+  door: SignupDoor | null,
+): "haveAccount" | "noAccount" | null {
+  if (step.kind === "door") {
+    return step.detailsEmail === null ? "haveAccount" : null;
+  }
+  if (step.kind === "email") {
+    return door === null ? "noAccount" : "haveAccount";
+  }
+  return null;
+}
+
 /** The first screen of a journey: the choice of door on the sign-up page without one. */
 export function firstStepOf(
   entry: JourneyEntry,

@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ActionLink } from "@/components/member/ui/ActionLink";
 import { AnnouncerProvider } from "@/components/member/ui/Announcer";
+import { AuthLayout } from "@/components/member/ui/AuthLayout";
 import { BrandHero } from "@/components/member/ui/BrandHero";
 import { Button } from "@/components/member/ui/Button";
 import { Card } from "@/components/member/ui/Card";
@@ -150,6 +151,13 @@ const RENDERINGS = {
     shape("button", ActionLink, { children: "Do" }),
   ],
   Announcer: [shape("region", AnnouncerProvider, { children: null })],
+  AuthLayout: [
+    shape("layout", AuthLayout, {
+      width: "form",
+      brand: { label: "INFLUX", href: "/fr" },
+      children: "Body",
+    }),
+  ],
   BrandHero: [shape("hero", BrandHero, { name: "Brand", meta: "Meta" })],
   Button: [
     shape("button", Button, { children: "Do" }, { element: true }),

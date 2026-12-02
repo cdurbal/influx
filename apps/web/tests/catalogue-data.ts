@@ -15,6 +15,7 @@ export const CATALOGUE_DIRECTORY = "src/components/member/ui";
 export const CATALOGUE_MODULES: readonly string[] = [
   "ActionLink.tsx",
   "Announcer.tsx",
+  "AuthLayout.tsx",
   "BrandHero.tsx",
   "Button.tsx",
   "Card.tsx",
@@ -80,7 +81,6 @@ export const UNCALLED_MODULES: readonly string[] = [
   "EmptyState",
   "ErrorSummary",
   "FeedCard",
-  "FieldMessage",
   "FilterBar",
   "FiltersDialog",
   "InnerPanel",

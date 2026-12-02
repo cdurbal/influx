@@ -45,6 +45,7 @@ export {
   Play as PlayIcon,
   Repeat as RepeatIcon,
   Share2 as ShareIcon,
+  Sparkles as SparklesIcon,
   Trash2 as Trash2Icon,
   TrendingUp as TrendingUpIcon,
   TriangleAlert as TriangleAlertIcon,

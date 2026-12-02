@@ -31,8 +31,10 @@ import {
   TEXT_BUTTON_CLASSES,
 } from "./auth-classes";
 import {
+  alternativeOf,
   codeStepOf,
   firstStepOf,
+  frameOf,
   languagePageOf,
   resumedStepOf,
   type JourneyEntry,
@@ -40,6 +42,7 @@ import {
   type JourneyStep,
   type VerifyStep,
 } from "./auth-steps";
+import { AlternativeLine } from "./AlternativeLine";
 import { AuthScreen, StepTitle } from "./AuthScreen";
 import { CodeStep } from "./CodeStep";
 import { DoorStep } from "./DoorStep";
@@ -254,6 +257,7 @@ export function AuthFlow({
     setStep({ kind: "email", message: null });
   }
 
+  const alternative = alternativeOf(step, door);
   return (
     <AuthScreen
       languagePage={languagePageOf(
@@ -262,6 +266,12 @@ export function AuthFlow({
         step.kind === "loading" ? null : step,
       )}
       online={online}
+      frame={frameOf(step)}
+      below={
+        alternative === null ? undefined : (
+          <AlternativeLine kind={alternative} />
+        )
+      }
     >
       {step.kind === "loading" ? (
         <LoadingStep />

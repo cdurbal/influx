@@ -9,7 +9,7 @@
 | 00 | 00.md | commit | sonnet | medium | product-owner | fait | D94 ; 17, 05, 20, 18, R06a, R06b amendés ; aucun texte réglementaire changé ; 3 écarts en R06b §7 (accord F1 pour 2) |
 | 01 | 01.md | commit | sonnet | high | expert-marketing | fait | textes.md : 556 clés (126 nouvelles, 15 modifiées, 26 gelées intactes, 40 retirées) ; sans délai chiffré ; E11.7 deux sens ; 404 membre à part ; EC-01-1 à 6 |
 | X1 | X1.md | commit | sonnet | high | dev-react-node | fait | délégué `ClientLinks` + `client-links.ts` ; origine sur href résolu ; G1 37 cas, G2 étendu ; état de module : journey-memory, arrival, 2 fichiers vitrine ; EC-X1-1 à 3 |
-| 02 | 02.md | commit | sonnet | high | dev-react-node | à faire | |
+| 02 | 02.md | commit | sonnet | high | dev-react-node | fait | C50 AuthLayout ; portes en boutons, RG6 visible ; 4 couples N1-N3, écarts D1-D10 soumis à F1 ; RUE-T1 créé ; halo de connexion retiré ; EC-02-1 à 5 |
 | 03 | 03.md | commit | opus | high | dev-react-node | à faire | I-4 attendu (code) |
 | 04 | 04.md | commit | opus | high | dev-react-node | à faire | consentement, CGU, contrat strict |
 | 05 | 05.md | commit | sonnet | high | dev-react-node | à faire | |

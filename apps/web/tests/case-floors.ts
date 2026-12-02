@@ -5,7 +5,7 @@
 // floor is done in a commit whose message says which cases disappear and why (18 §3 rule 2).
 export const CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/account-view.test.ts": 15,
-  "tests/auth-steps.test.ts": 12,
+  "tests/auth-steps.test.ts": 15,
   "tests/brand-links.test.ts": 5,
   "tests/client-links.test.ts": 37,
   "tests/brand-profile-form.test.ts": 22,
@@ -22,6 +22,7 @@ export const CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/creator-search-view.test.ts": 18,
   "tests/dispute-view.test.ts": 17,
   "tests/error-notice.test.ts": 3,
+  "tests/frozen-keys.test.ts": 4,
   "tests/guards.test.ts": 87,
   "tests/journey-memory.test.ts": 18,
   "tests/lot3bis-tokens.test.ts": 7,
@@ -33,9 +34,9 @@ export const CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/member-lists.test.ts": 25,
   "tests/member-nav-ui.test.ts": 7,
   "tests/member-nav.test.ts": 36,
-  "tests/member-pass-through.test.ts": 58,
+  "tests/member-pass-through.test.ts": 59,
   "tests/member-reading.test.ts": 10,
-  "tests/member-structure.test.ts": 16,
+  "tests/member-structure.test.ts": 21,
   "tests/member-ui.test.ts": 36,
   "tests/member-wizard.test.ts": 22,
   "tests/open-campaigns-view.test.ts": 16,
@@ -48,5 +49,5 @@ export const CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/state-board.test.ts": 13,
   "tests/status-cache.test.ts": 7,
   "tests/verification-view.test.ts": 107,
-  "tests/visual-compare.test.ts": 38,
+  "tests/visual-compare.test.ts": 39,
 };

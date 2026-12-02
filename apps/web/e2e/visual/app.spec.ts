@@ -71,7 +71,9 @@ function originOf(couple: VisualCouple): string {
 async function signIn(page: Page, load: AppLoad): Promise<void> {
   if (load.space === "brand") await loadBrandSpace(page, load.options);
   else if (load.space === "creator") await loadCreatorSpace(page, load.options);
-  else await loadBackofficeSpace(page, load.options);
+  else if (load.space === "backoffice")
+    await loadBackofficeSpace(page, load.options);
+  // A visitor (the entry pages, RUE): no session to write.
 }
 
 type Sides = {
@@ -103,6 +105,8 @@ async function openCouple(
         .waitFor({ state: "attached" });
     },
   );
+  // The gestures that bring the page to the state of the mockup (the address typed, the form sent wrongly).
+  await couple.app.prepare?.(candidate);
   return { reference, candidate, findings };
 }
 

@@ -6,10 +6,7 @@ import {
   buttonClasses,
   memberTextLinkClasses,
 } from "@/components/member/ui/button-classes";
-import {
-  MEMBER_CARD_CLASSES,
-  MEMBER_CLICKABLE_CARD_CLASSES,
-} from "@/components/member/ui/card-classes";
+import { MEMBER_CARD_CLASSES } from "@/components/member/ui/card-classes";
 import {
   memberChoiceInputClasses,
   memberChoiceRowClasses,
@@ -17,7 +14,7 @@ import {
   MEMBER_FIELD_LABEL_CLASSES,
   memberControlClasses,
 } from "@/components/member/ui/field-classes";
-import { OVERLINE } from "@/components/member/ui/heading-classes";
+import { SECTION_TITLE } from "@/components/member/ui/heading-classes";
 import { noticeClasses } from "@/components/member/ui/notice-classes";
 import { NARROW_PAGE_FRAME_CLASSES } from "@/components/member/ui/page-frame-classes";
 import { PAGE_TITLE_CLASSES } from "@/components/member/ui/page-header-classes";
@@ -44,6 +41,58 @@ export const BRAND_CLASSES = "font-display text-md font-bold text-text-primary";
 
 /** The h1 of a screen: the primitive's, so that every page of the spaces titles alike (20 §11.5). */
 export const TITLE_CLASSES = PAGE_TITLE_CLASSES;
+
+/** The head of a step (E11a §2): the meta line, the h1, the sentence, 8 px apart. */
+export const ENTRY_TOP_CLASSES = "flex flex-col gap-2";
+
+/** The h1 of an entry screen: Manrope 700 at the 20 px of the section title (20 §11.5, RUE-B E11-Q9). */
+export const ENTRY_TITLE_CLASSES = cn(
+  SECTION_TITLE,
+  "leading-body text-text-primary",
+);
+
+/** The sentence under the h1. */
+export const ENTRY_LEAD_CLASSES = "text-md text-text-secondary";
+
+/**
+ * The meta line (E11-Q3, Q25): one group a line under 640 px, one line from there on, the groups 12 px apart; the
+ * « · » between two groups is an element of its own, drawn from 640 px only.
+ */
+export const ENTRY_META_CLASSES = cn(
+  "flex flex-col items-start gap-1 text-sm text-text-secondary",
+  "form:flex-row form:flex-nowrap form:items-center form:gap-x-3",
+);
+
+export const ENTRY_META_GROUP_CLASSES = "min-w-0 tabular-nums wrap-anywhere";
+
+export const ENTRY_META_SEPARATOR_CLASSES = "hidden form:inline";
+
+/** A card that is a door (E11.1, E11-Q14): the click zone of the card, 12 px between its three lines. */
+export const DOOR_CARD_CLASSES = cn(
+  "relative flex flex-col gap-3 rounded-card border-(length:--border-width-thin) border-border-strong",
+  "bg-surface-card p-inset-card transition-lift hover:border-border-hover hover:bg-surface-raised",
+  "motion-safe:hover:translate-y-(--translate-lift)",
+);
+
+/** The title of a door: 16 px bold on the line height of the text (E11.1-S07). */
+export const DOOR_TITLE_CLASSES = "font-display text-md font-bold";
+
+/** The icon of a door: 24 px, the brand's text green (never the only bearer of meaning). */
+export const DOOR_ICON_CLASSES =
+  "size-(--size-icon-lg) shrink-0 text-text-brand-strong";
+
+/** The notice of the address (RG6): a title of 14 px and its text, as the fold of the mockup draws it. */
+export const PRIVACY_TITLE_CLASSES =
+  "text-sm font-semibold text-text-secondary";
+
+export const PRIVACY_TEXT_CLASSES = "text-sm text-text-secondary";
+
+/** The line under a card (« Already registered? »): centred, a link inside the sentence. */
+export const ALTERNATIVE_CLASSES = "text-center text-sm text-text-secondary";
+
+/** A link inside a sentence (WCAG 2.5.8, inline exception): underlined, 600, the colour of the text. */
+export const SENTENCE_LINK_CLASSES =
+  "font-semibold text-text-primary underline underline-offset-(--offset-link) hover:text-text-brand";
 
 export const LEAD_CLASSES = "text-md text-text-secondary";
 
@@ -84,15 +133,6 @@ export const HELP_CLASSES = MEMBER_FIELD_HELP_CLASSES;
 /** The header of the journey: the brand, then the language of the page (17 §3.1). */
 export const HEADER_CLASSES = "flex items-center justify-between gap-4";
 
-export const LANGUAGE_LINK_CLASSES = cn(
-  "inline-flex min-h-(--size-touch-target) items-center rounded-pill px-3",
-  "border-(length:--border-width-thin) border-border-strong text-sm font-medium text-text-primary",
-  "hover:bg-action-secondary-bg-hover",
-);
-
-/** "Step 2 of 3", announced with the title (17 §3.6): the overline above it (20 §11.8). */
-export const PROGRESS_CLASSES = OVERLINE;
-
 /** The offline banner: text, never a color alone (17 §3.5). */
 export const WARNING_CLASSES = noticeClasses("warning");
 
@@ -109,12 +149,6 @@ export const CHOICE_INPUT_CLASSES = memberChoiceInputClasses();
 /** The rule between the terms and the consent: two boxes, never stacked unseparated (17 §3.4). */
 export const DIVIDER_CLASSES =
   "border-t-(length:--border-width-thin) border-border-default";
-
-/** A door of the choice step (05 RG1): a card-sized button, its audience under the action. */
-export const DOOR_BUTTON_CLASSES = cn(
-  MEMBER_CLICKABLE_CARD_CLASSES,
-  "w-full items-start",
-);
 
 /** The six boxes of the code: drawn only, the one real field lies over them (17 §3.2). */
 export const CODE_BOXES_CLASSES = "grid grid-cols-6 gap-2";

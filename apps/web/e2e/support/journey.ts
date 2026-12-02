@@ -212,13 +212,20 @@ export function countdown(page: Page, t: AuthLabels) {
   return page.getByText(messagePattern(t.code.resend.countdown, "seconds"));
 }
 
+/** The h1 of screen 1: the title of the sign-up address, or « Sign in » on the sign-in page (E11.3, RUE-02). */
+export function addressTitle(t: AuthLabels): RegExp {
+  return new RegExp(
+    `^(${escapeRegExp(t.step1.title)}|${escapeRegExp(t.signIn.title)})$`,
+  );
+}
+
 /** Screen 1: types the address and asks for a code; ends on screen 2. */
 export async function requestCode(
   page: Page,
   t: AuthLabels,
   address: string,
 ): Promise<void> {
-  await expect(title(page)).toContainText(t.step1.title);
+  await expect(title(page)).toHaveText(addressTitle(t));
   await page.getByLabel(t.step1.emailLabel).fill(address);
   await page.getByRole("button", { name: t.step1.submit }).click();
   await expect(title(page)).toContainText(t.step2.title);
@@ -241,14 +248,10 @@ export async function enterCode(
 }
 
 /** The language link of the page, a client navigation (D66). */
-export async function switchLanguage(
-  page: Page,
-  from: AuthLabels,
-  to: Locale,
-): Promise<void> {
+export async function switchLanguage(page: Page, to: Locale): Promise<void> {
+  // The language of the page is a link of its head, named in its own language (C50, E11.1-CA05).
   await page
-    .getByRole("navigation", { name: from.language.label })
-    .getByRole("link", { name: AUTH_LABELS[to].language[to] })
+    .getByRole("link", { name: AUTH_LABELS[to].language[to], exact: true })
     .click();
 }
 

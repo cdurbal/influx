@@ -44,23 +44,27 @@ for (const { path, name } of PAGES) {
   });
 }
 
-// L2AU-1 and L2AU-3 (logo test of L2A; 20 §11.7, §11.8; 17 §3.1): screen 1 says the brokered
-// model under its h1, the role pill only when the door is known, and its link is underlined and
-// aligned to the left. One case per language, the widths in the case.
+// E11.2-T01, E11.3-T01 (RUE-02; ecrans/E11a-entree.md; RUE-B E11-Q3, Q4, Q11). The address screen says its step and
+// its role once, in the meta line above the h1 (the sign-in page draws no meta line at all), the h1 cites the step
+// alone, the notice of the address (RG6) is on the screen and its link underlined, to the left, in 600. The mediation
+// line and the role pill of L2AU-1 left with the mockup (E11-Q4, deviation of the founder): their assertion is
+// replaced by the absence of the pill and by the role said once. One case per language, the widths in the case; the
+// English pages hold under axe at both widths too (RUE-AX; the French ones are the cases above).
 const SCREEN_1 = {
   fr: { signIn: "/fr/connexion", signup: "/fr/inscription/marque" },
   en: { signIn: "/en/sign-in", signup: "/en/signup/brand" },
 } as const;
 
 for (const locale of ["fr", "en"] as const) {
-  test(`L2AU-1, L2AU-3: screen 1 in ${locale}, the mediation line, the role pill of a known door, an underlined link, at 375 and 1440 px`, async ({
+  test(`E11.2-T01, E11.3-T01: screen 1 in ${locale}, the step and the role said once, the notice of the address visible, an underlined link, at 375 and 1440 px`, async ({
     page,
   }) => {
     const t = AUTH_LABELS[locale];
+    const step = t.progress.replace("{current}", "1").replace("{total}", "3");
     const roleDots = page.locator('[class*="bg-role-"]');
-    for (const [path, door] of [
+    for (const [path, role] of [
       [SCREEN_1[locale].signIn, null],
-      [SCREEN_1[locale].signup, t.step1.role.advertiser],
+      [SCREEN_1[locale].signup, t.context.signup.advertiser],
     ] as const) {
       await open(page, path);
       for (const width of [375, 1440]) {
@@ -68,26 +72,33 @@ for (const locale of ["fr", "en"] as const) {
         await page.setViewportSize({ width, height: 900 });
         const heading = page.locator("h1");
         await expect(heading, where).toBeVisible();
-        const mediation = page.getByText(t.step1.mediation, { exact: true });
-        await expect(mediation, where).toBeVisible();
+        await expect(roleDots, where).toHaveCount(0);
         const headingBox = await heading.boundingBox();
-        const mediationBox = await mediation.boundingBox();
-        expect(mediationBox?.y ?? 0, where).toBeGreaterThan(
-          (headingBox?.y ?? 0) + (headingBox?.height ?? 0) - 1,
-        );
-        if (door === null) {
-          await expect(roleDots, where).toHaveCount(0);
+        const change = page.getByRole("button", { name: t.step1.roleChange });
+        if (role === null) {
+          await expect(heading, where).toHaveText(t.signIn.title);
+          await expect(page.getByText(step), where).toHaveCount(0);
+          await expect(change, where).toHaveCount(0);
         } else {
-          const pill = page.getByText(door, { exact: true });
-          await expect(pill, where).toBeVisible();
-          expect((await pill.boundingBox())?.y ?? 0, where).toBeLessThan(
+          await expect(heading, where).toHaveText(t.step1.title);
+          await expect(
+            page.getByText(step, { exact: true }),
+            where,
+          ).toBeVisible();
+          await expect(heading, where).toHaveAccessibleDescription(step);
+          // The group of the role holds its « · » (drawn from 640 px): the text is read, not matched whole.
+          const roleLine = page.getByText(role);
+          await expect(roleLine, where).toHaveCount(1);
+          expect((await roleLine.boundingBox())?.y ?? 0, where).toBeLessThan(
             headingBox?.y ?? 0,
           );
-          expect(
-            (await roleDots.first().boundingBox())?.width ?? 0,
-            where,
-          ).toBeGreaterThanOrEqual(12);
+          await expect(change, where).toBeVisible();
         }
+        if (locale === "en") {
+          await expectNoAxeViolation(page, where);
+        }
+        // RG6, RUE-S E11-Q1: the notice is on the screen, never folded away.
+        await expect(page.getByText(t.privacy.notice), where).toBeVisible();
         const link = page.getByRole("link", { name: t.privacy.link });
         const style = await link.evaluate((element) => {
           const computed = getComputedStyle(element);
@@ -110,3 +121,34 @@ for (const locale of ["fr", "en"] as const) {
     }
   });
 }
+
+// E11.1-T02, E11.2-CA02, E11.3-CA02 (RUE-02): the doors are two buttons (E11-Q14) and the line under the card leads to
+// the other page, a client navigation that reloads nothing (RUE-A §1, G3 counted by the net). The line is the same
+// before any typing and whatever the address (RUE-S §5): no `?email=` in its address.
+test("E11.1-T02, E11.3-CA02: the doors are buttons and the line under the card leads to the other page", async ({
+  page,
+}) => {
+  const t = T;
+  const paths = { doors: "/fr/inscription", signIn: "/fr/connexion" };
+  await open(page, paths.doors);
+  await expect(page.locator("h1")).toHaveText(t.door.title);
+  for (const door of ["advertiser", "creator"] as const) {
+    const card = page.getByRole("button", { name: t.door[door].action });
+    await expect(card).toBeVisible();
+    await expect(card).toHaveAccessibleDescription(t.door[door].audience);
+  }
+  // « Already registered? » leads to the sign-in page, and « No account yet? » comes back to the doors.
+  const signIn = page.getByRole("link", { name: t.door.signIn });
+  await expect(signIn).toHaveAttribute("href", paths.signIn);
+  await signIn.click();
+  await expect(page).toHaveURL(new RegExp(`${paths.signIn}$`));
+  await expect(page.locator("h1")).toHaveText(t.signIn.title);
+  await page.getByRole("link", { name: t.signIn.join }).click();
+  await expect(page).toHaveURL(new RegExp(`${paths.doors}$`));
+  await expect(page.locator("h1")).toHaveText(t.door.title);
+  // RUE-AX: the doors in English hold too, at 375 px.
+  await page.setViewportSize({ width: 375, height: 812 });
+  await open(page, "/en/signup");
+  await expect(page.locator("h1")).toHaveText(AUTH_LABELS.en.door.title);
+  await expectNoAxeViolation(page, "doors in English at 375 px");
+});

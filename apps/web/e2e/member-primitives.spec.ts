@@ -13,7 +13,7 @@ test("TD5.4: every focusable element of the sign-in journey shows a ring of 2 px
 }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await open(page, "/fr/connexion");
-  await expect(page.locator("h1")).toContainText(T.step1.title);
+  await expect(page.locator("h1")).toHaveText(T.signIn.title);
 
   const seen: string[] = [];
   for (let press = 0; press < 20; press += 1) {

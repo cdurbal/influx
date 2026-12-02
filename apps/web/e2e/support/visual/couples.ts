@@ -5,6 +5,7 @@
 // E2E_VISUAL=app (e2e/visual/app.spec.ts). A couple never names a backoffice window from 768 to
 // 1 023 px (RU-19), never a mask outside 05 §3, never a state that is not one of the mockup's, never a
 // line of another screen: `coupleProblems` says why.
+import type { Page } from "@playwright/test";
 import type { MaskKind } from "./compare";
 import { isMaskKind } from "./compare";
 import type { StyleProbe, VisualZone } from "./capture";
@@ -15,6 +16,7 @@ import {
   VISUAL_WINDOWS,
   type VisualWindow,
 } from "./mockups";
+import { SETTLE_DELAY_MS } from "./neutralize";
 import type {
   loadBackofficeSpace,
   loadBrandSpace,
@@ -37,7 +39,9 @@ export type AppLoad =
   | {
       space: "backoffice";
       options: NonNullable<Parameters<typeof loadBackofficeSpace>[1]>;
-    };
+    }
+  // The entry pages (RUE, E11): nobody is signed in, the page is opened as a visitor does.
+  | { space: "visitor" };
 
 export type VisualCouple = {
   /** The screen and the state of its mockup: `E01.0:marque-neuve`, `E04:matin`. */
@@ -52,6 +56,11 @@ export type VisualCouple = {
     path: string;
     load: AppLoad;
     ready: string;
+    /**
+     * The gestures that bring the page to the state of the mockup once it is drawn (the address typed, the
+     * form sent with a mistake): never a request that leaves the front, and nothing that waits on a timer.
+     */
+    prepare?: (page: Page) => Promise<void>;
   };
   /** The windows of the couple; those of the mockup's space when absent. */
   windows?: readonly VisualWindow[];
@@ -177,6 +186,104 @@ function shellCouple(state: string, path: string, load: AppLoad): VisualCouple {
   };
 }
 
+// The entry pages of the application (AuthLayout, C50), read by their structure alone: the layout is not changed
+// for its comparison. The mockup's page is `.a-page`: a head, then a main that holds one column.
+const ENTRY_ROOT = '[data-theme="keo"] > .min-h-dvh';
+const ENTRY_HEADER = `${ENTRY_ROOT} > header`;
+const ENTRY_MAIN = `${ENTRY_ROOT} > main`;
+const ENTRY_COLUMN = `${ENTRY_MAIN} > div`;
+/** The meta line of a screen: the paragraph that comes right before its `h1`. */
+const ENTRY_META = `${ENTRY_COLUMN} p:has(+ h1)`;
+
+/** The address the visitor types in the states of the mockup that show one (E11a §2). */
+const ENTRY_ADDRESS = "claire.morel@example.test";
+
+/** The lines every entry screen has: the brand and the language of its head (E11.1-S01, S02 and their twins). */
+function entryHead(screen: string): VisualCouple["matrix"] {
+  return [
+    {
+      name: `${screen}-S01`,
+      mockup: ".m-brand",
+      app: `${ENTRY_HEADER} > a:first-child`,
+    },
+    {
+      name: `${screen}-S02`,
+      mockup: ".a-head .btn",
+      app: `${ENTRY_HEADER} > a[hreflang]`,
+    },
+  ] as VisualCouple["matrix"];
+}
+
+/**
+ * An entry screen against proto-entree.html (E11a §2, §3): the head and the main read part by part, the lines of the
+ * sheet, and the two zones of N3 (the head, and the main with its column). Nothing is masked: the mockup's address
+ * is the one typed, and every link is a variable of N1.
+ */
+function entryCouple(
+  screen: string,
+  state: string,
+  path: string,
+  matrix: VisualCouple["matrix"],
+  prepare?: (page: Page) => Promise<void>,
+): VisualCouple {
+  return {
+    id: `${screen}:${state}` as VisualCouple["id"],
+    mockup: { file: "proto-entree.html", state },
+    app: {
+      front: "web",
+      path,
+      load: { space: "visitor" },
+      ready: "h1",
+      prepare,
+    },
+    structure: { mockup: ".a-page", app: ENTRY_ROOT },
+    parts: [
+      { name: "header", mockup: ".a-head", app: ENTRY_HEADER },
+      { name: "main", mockup: ".a-main", app: ENTRY_MAIN },
+    ],
+    matrix: screen === "E11.1" ? [...entryHead(screen), ...matrix] : matrix,
+    zones: [
+      { name: "header", mockup: ".a-head", app: ENTRY_HEADER },
+      { name: "main", mockup: ".a-main", app: ENTRY_MAIN },
+    ],
+    masks: [],
+    variables: [/[a-z0-9.+-]+@example(\.test)?/, /(?<=\/url: ).+/],
+  };
+}
+
+/** The address typed, and for the state of the error the form sent with a mistake in it (E11.2-S06). */
+function typeAddress(address: string, send: boolean) {
+  return async (page: Page): Promise<void> => {
+    const field = page.getByRole("textbox").first();
+    await field.fill(address);
+    if (!send) {
+      // The mockup shows the address typed and the field at rest.
+      await field.blur();
+    }
+    if (send) {
+      await page.locator("form button[type=submit]").click();
+      await page.getByRole("alert").first().waitFor({ state: "attached" });
+    }
+    await page.clock.runFor(SETTLE_DELAY_MS);
+  };
+}
+
+const ENTRY_ADDRESS_LINES = (screen: string): VisualCouple["matrix"] =>
+  [
+    { name: `${screen}-S03`, mockup: "h1", app: `${ENTRY_COLUMN} h1` },
+    {
+      name: `${screen}-S04`,
+      mockup: ".a-top > .c2",
+      app: `${ENTRY_COLUMN} h1 + p`,
+    },
+    { name: `${screen}-S05`, mockup: "#mail", app: "input[type=email]" },
+    {
+      name: `${screen}-S07`,
+      mockup: "#send-code",
+      app: `${ENTRY_COLUMN} form button[type=submit]`,
+    },
+  ] as VisualCouple["matrix"];
+
 /** The couples of the jalons: the four states of the member shell in RUB (line 11). */
 export const VISUAL_COUPLES: readonly VisualCouple[] = [
   shellCouple("marque-neuve", "/fr/marque", {
@@ -195,6 +302,92 @@ export const VISUAL_COUPLES: readonly VisualCouple[] = [
     space: "creator",
     options: { profile: "published" },
   }),
+  // RUE-02: the door, the address of the sign-up with and without a mistake, the sign-in (E11.1 to E11.3).
+  entryCouple("E11.1", "porte", "/fr/inscription", [
+    { name: "E11.1-S03", mockup: "h1", app: `${ENTRY_COLUMN} h1` },
+    {
+      name: "E11.1-S04",
+      mockup: ".a-top p",
+      app: `${ENTRY_COLUMN} h1 + p`,
+    },
+    { name: "E11.1-S05", mockup: ".door", app: `${ENTRY_COLUMN} article` },
+    {
+      name: "E11.1-S06",
+      mockup: ".door .i--lg",
+      app: `${ENTRY_COLUMN} article > svg`,
+    },
+    {
+      name: "E11.1-S07",
+      mockup: ".door h2",
+      app: `${ENTRY_COLUMN} article h2`,
+    },
+    {
+      name: "E11.1-S08",
+      mockup: ".door p",
+      app: `${ENTRY_COLUMN} article p`,
+    },
+    { name: "E11.1-S09", mockup: ".a-alt", app: `${ENTRY_COLUMN} > p` },
+  ] as VisualCouple["matrix"]),
+  entryCouple(
+    "E11.2",
+    "email",
+    "/fr/inscription/marque",
+    [
+      {
+        name: "E11.2-S01",
+        mockup: ".a-meta",
+        app: ENTRY_META,
+      },
+      {
+        name: "E11.2-S02",
+        mockup: ".a-meta .link",
+        app: `${ENTRY_META} > button`,
+      },
+      ...ENTRY_ADDRESS_LINES("E11.2"),
+      { name: "E11.2-S09", mockup: ".a-alt", app: `${ENTRY_COLUMN} > p` },
+    ] as VisualCouple["matrix"],
+    typeAddress(ENTRY_ADDRESS, false),
+  ),
+  entryCouple(
+    "E11.2",
+    "email-erreur",
+    "/fr/inscription/marque",
+    [
+      {
+        name: "E11.2-S01",
+        mockup: ".a-meta",
+        app: ENTRY_META,
+      },
+      {
+        name: "E11.2-S02",
+        mockup: ".a-meta .link",
+        app: `${ENTRY_META} > button`,
+      },
+      ...ENTRY_ADDRESS_LINES("E11.2"),
+      {
+        name: "E11.2-S06",
+        mockup: "#mail-err",
+        app: `${ENTRY_COLUMN} [role=alert] > p`,
+      },
+      { name: "E11.2-S09", mockup: ".a-alt", app: `${ENTRY_COLUMN} > p` },
+    ] as VisualCouple["matrix"],
+    typeAddress("claire.morel@example", true),
+  ),
+  entryCouple(
+    "E11.3",
+    "connexion",
+    "/fr/connexion",
+    [
+      { name: "E11.3-S01", mockup: "h1", app: `${ENTRY_COLUMN} h1` },
+      {
+        name: "E11.3-S02",
+        mockup: "#f-email",
+        app: `${ENTRY_COLUMN} > div:first-child`,
+      },
+      { name: "E11.3-S03", mockup: ".a-alt", app: `${ENTRY_COLUMN} > p` },
+    ] as VisualCouple["matrix"],
+    typeAddress(ENTRY_ADDRESS, false),
+  ),
 ];
 
 const COUPLE_ID = /^(E\d{2}[a-z]?(?:\.\d)?):([a-z0-9-]+)$/;

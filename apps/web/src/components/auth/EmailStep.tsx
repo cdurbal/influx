@@ -1,22 +1,23 @@
 "use client";
 
-// Screen 1, the address (docs/mvp/17 §3.1, §3.5; 05 RG3, RG6, RG110, RG112, RG113, RG115). The
-// door chosen is recalled and can be changed; the information notice is visible on this screen,
-// with Brevo and Apollo.io named (RG6). The answer of apps/api is the same whatever the address
-// (RG113): the screen only shows it.
+// Screen 1, the address (docs/mvp/17 §3.1, §3.5; 05 RG3, RG6, RG110, RG112, RG113, RG115; E11.2, E11.3). The door
+// chosen is said once, in the meta line, and can be changed; the sign-in page has no step and no role. The
+// information notice is visible on this screen, never folded, with Brevo and Apollo.io named (RG6, RUE-S E11-Q1).
+// The answer of apps/api is the same whatever the address (RG113): the screen only shows it. A refusal of the
+// address is the message of the field (C19), announced as an alert and tied to the field (E11-Q7).
 import type { SignupDoor } from "@influx/contracts/auth";
-import { CARD_TITLE } from "@/components/member/ui/heading-classes";
+import { ActionLink } from "@/components/member/ui/ActionLink";
+import { Button } from "@/components/member/ui/Button";
+import { FieldMessage } from "@/components/member/ui/FieldMessage";
 import { useLocale, useTranslations } from "next-intl";
-import { useId, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import { legalDocumentPath } from "@/lib/legal-documents";
 import {
-  CARD_CLASSES,
-  HELP_CLASSES,
+  FIELD_CLASSES,
   inputClasses,
   LABEL_CLASSES,
-  LEAD_CLASSES,
-  PRIMARY_SUBMIT_CLASSES,
-  TEXT_BUTTON_CLASSES,
+  PRIVACY_TEXT_CLASSES,
+  PRIVACY_TITLE_CLASSES,
   TEXT_LINK_CLASSES,
 } from "./auth-classes";
 import {
@@ -25,10 +26,8 @@ import {
   requestMessage,
   type EmailMessage,
 } from "./auth-steps";
-import { RequiredMark, StepTitle } from "./AuthScreen";
+import { StepTitle } from "./AuthScreen";
 import { requestCode } from "./member-auth";
-import { ErrorNotice } from "@/components/ui/ErrorNotice";
-import { RoleBadge } from "@/components/member/ui/RoleBadge";
 
 export function EmailStep({
   door,
@@ -58,6 +57,7 @@ export function EmailStep({
   };
   const [message, setMessage] = useState<EmailMessage>(initialMessage);
   const [busy, setBusy] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -67,6 +67,8 @@ export function EmailStep({
     const formMessage = emailFormMessage(email);
     setMessage(formMessage);
     if (formMessage !== null) {
+      // E11.2 §5: the focus goes back to the field, which the alert below it names.
+      inputRef.current?.focus();
       return;
     }
     setBusy(true);
@@ -88,6 +90,14 @@ export function EmailStep({
     }
   }
 
+  // E11.2-S06: the refusal of the format goes at the first keystroke; a refusal of the service stays until the next send.
+  function change(value: string) {
+    if (isEmailFieldError(message)) {
+      setMessage(null);
+    }
+    onEmailChange(value);
+  }
+
   function messageText(value: Exclude<EmailMessage, null>): string {
     switch (value) {
       case "required":
@@ -107,79 +117,71 @@ export function EmailStep({
   return (
     <>
       <StepTitle
-        step={1}
-        above={
+        step={door === null ? null : 1}
+        context={door === null ? undefined : t(`context.signup.${door}`)}
+        action={
           door === null ? undefined : (
-            <RoleBadge role={door} label={t(`step1.role.${door}`)} />
+            <ActionLink dense onClick={onChangeDoor}>
+              {t("step1.roleChange")}
+            </ActionLink>
           )
         }
+        lead={t("step1.lead")}
       >
-        {t("step1.title")}
+        {door === null ? t("signIn.title") : t("step1.title")}
       </StepTitle>
-      {/* L2AU-1: the brokered model said on the first screen, without any delay promised. */}
-      <p className={LEAD_CLASSES}>{t("step1.mediation")}</p>
-      {door === null ? null : (
-        <div className={CARD_CLASSES}>
-          <p className="text-md text-text-primary">
-            {t.rich(`step1.roleRecap.${door}`, {
-              strong: (chunks) => (
-                <strong className="font-bold uppercase">{chunks}</strong>
-              ),
-            })}
-          </p>
-          <button
-            type="button"
-            onClick={onChangeDoor}
-            className={TEXT_BUTTON_CLASSES}
-          >
-            {t("step1.roleChange")}
-          </button>
+      <form noValidate onSubmit={submit} className="flex flex-col gap-5">
+        <div className={FIELD_CLASSES}>
+          <label htmlFor={ids.email} className={LABEL_CLASSES}>
+            {t("step1.emailLabel")}
+          </label>
+          <input
+            ref={inputRef}
+            id={ids.email}
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            spellCheck={false}
+            required
+            value={email}
+            aria-invalid={isFieldError ? true : undefined}
+            aria-describedby={message !== null ? ids.emailError : undefined}
+            onChange={(event) => change(event.target.value)}
+            className={inputClasses(isFieldError)}
+          />
+          {message !== null ? (
+            <div role="alert">
+              <FieldMessage kind="error" id={ids.emailError}>
+                {messageText(message)}
+              </FieldMessage>
+            </div>
+          ) : null}
         </div>
-      )}
-      <p className={LEAD_CLASSES}>{t("step1.lead")}</p>
-      <form noValidate onSubmit={submit} className={CARD_CLASSES}>
-        <label htmlFor={ids.email} className={LABEL_CLASSES}>
-          {t("step1.emailLabel")} <RequiredMark />
-        </label>
-        <input
-          id={ids.email}
-          type="email"
-          inputMode="email"
-          autoComplete="email"
-          spellCheck={false}
-          required
-          value={email}
-          aria-invalid={isFieldError ? true : undefined}
-          aria-describedby={message !== null ? ids.emailError : undefined}
-          onChange={(event) => onEmailChange(event.target.value)}
-          className={inputClasses(isFieldError)}
-        />
-        {message !== null ? (
-          <ErrorNotice id={ids.emailError}>{messageText(message)}</ErrorNotice>
-        ) : null}
-        <button
+        <Button
           type="submit"
-          aria-disabled={busy || !online || undefined}
-          className={PRIMARY_SUBMIT_CLASSES}
+          block
+          busy={busy}
+          busyLabel={t("step1.submitBusy")}
+          aria-disabled={!online ? true : undefined}
         >
-          {busy ? t("step1.submitBusy") : t("step1.submit")}
-        </button>
+          {t("step1.submit")}
+        </Button>
+        {/* 05 RG6: visible from screen 1, never folded away. */}
+        <div className="flex flex-col gap-2">
+          <h2 id={ids.privacy} className={PRIVACY_TITLE_CLASSES}>
+            {t("privacy.title")}
+          </h2>
+          <p className={PRIVACY_TEXT_CLASSES}>{t("privacy.notice")}</p>
+          <a
+            href={legalDocumentPath("privacy_policy", locale)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={TEXT_LINK_CLASSES}
+          >
+            {t("privacy.link")}
+          </a>
+        </div>
       </form>
-      {/* 05 RG6: visible from screen 1, never folded away. */}
-      <section aria-labelledby={ids.privacy} className="flex flex-col gap-2">
-        <h2 id={ids.privacy} className={CARD_TITLE}>
-          {t("privacy.title")}
-        </h2>
-        <p className={HELP_CLASSES}>{t("privacy.notice")}</p>
-        <a
-          href={legalDocumentPath("privacy_policy", locale)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={TEXT_LINK_CLASSES}
-        >
-          {t("privacy.link")}
-        </a>
-      </section>
     </>
   );
 }

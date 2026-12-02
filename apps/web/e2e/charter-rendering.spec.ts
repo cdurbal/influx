@@ -40,6 +40,7 @@ import {
   glowFacts,
   glowProbe,
   hovered,
+  settled,
   KEO_CONTAINER,
   luminance,
   rgbaOf,
@@ -276,7 +277,9 @@ test("TK2.1, the screen container carries the glow, whole, the only one of the p
   await openSignedOut(page, SIGN_IN);
   const standalone = await glowFacts(page);
   expectWholeGlow("home", inShell);
-  expectWholeGlow("sign-in", standalone);
+  // RUE-02 (E11a §2, « Aucun halo »): the entry pages are pages of their own and draw none, the glow is the
+  // spaces'. The assertion of the whole glow of the sign-in page is replaced by this one, listed in the commit.
+  expect(standalone?.glows, "sign-in: the entry draws no glow").toBe(0);
 });
 
 test("TK2.1, the glow stays whole while the member space loads", async ({
@@ -313,9 +316,10 @@ test("TK2.2, the glow without an edge, 16 to 25/255 over the page under the cent
   const home = await glowProbe(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await openSignedOut(page, SIGN_IN);
-  const signIn = await glowProbe(page);
+  const signIn = await glowFacts(page);
   expectSoftGlow("home at 375 px", home);
-  expectSoftGlow("sign-in at 1440 px", signIn);
+  // RUE-02 (E11a §2, « Aucun halo »): no peak to measure on the entry page at 1440 px, none is drawn.
+  expect(signIn?.glows, "sign-in at 1440 px: no glow").toBe(0);
 });
 
 test("TK2.3: no sideways scroll at 320, 375 and 768 px, the glow drawn", async ({
@@ -442,9 +446,12 @@ test("TK4.1, a clickable card lights its border up on hover, to --color-border-h
   await open(page, "/fr/inscription");
   const door = page.getByRole("button", { name: T.door.creator.action });
   await expect(door).toBeVisible();
-  const rest = rgbaOf(await computed(door, "border-top-color"));
+  // RUE-02 (E11-Q14): the border is the card's, the button stretched over it is its click zone.
+  const card = door.locator("xpath=ancestor::article");
+  const rest = rgbaOf(await computed(card, "border-top-color"));
   await hovered(door);
-  const hover = rgbaOf(await computed(door, "border-top-color"));
+  await settled(card);
+  const hover = rgbaOf(await computed(card, "border-top-color"));
   if (rest === null || hover === null) throw new Error("no border color");
   expect(luminance(hover), "lighter on hover").toBeGreaterThan(luminance(rest));
   const token = await tokenColor(page, "--color-border-hover");

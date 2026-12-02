@@ -528,19 +528,25 @@ describe("the couples mockup ↔ application", () => {
     ...overrides,
   });
 
-  it("are valid: the four states of the member shell from RUB line 11, each a couple that can be compared", () => {
+  it("are valid: the four states of the member shell from RUB line 11 and the four of the entry from RUE line 02, each a couple that can be compared", () => {
     expect(VISUAL_COUPLES.map((each) => each.id)).toEqual([
       "E01.0:marque-neuve",
       "E01.0:marque",
       "E01.0:createur-neuf",
       "E01.0:createur",
+      "E11.1:porte",
+      "E11.2:email",
+      "E11.2:email-erreur",
+      "E11.3:connexion",
     ]);
     expect(new Set(VISUAL_COUPLES.map((each) => each.mockup.file))).toEqual(
-      new Set(["proto-accueils.html"]),
+      new Set(["proto-accueils.html", "proto-entree.html"]),
     );
     expect(coupleProblems(VISUAL_COUPLES)).toEqual([]);
     expect(coupleProblems([couple()])).toEqual([]);
-    for (const each of VISUAL_COUPLES) {
+    for (const each of VISUAL_COUPLES.filter((one) =>
+      one.id.startsWith("E01.0:"),
+    )) {
       // S02 to S16 but S08 and S09 (proto-compte's), the zones of A §6, the address masked only.
       expect(each.matrix.map((line) => line.name)).toEqual(
         [2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14, 15, 16].map(
@@ -563,6 +569,35 @@ describe("the couples mockup ↔ application", () => {
     }
   });
 
+  it("hold the four couples of the entry: the visitor, the head and the main read part by part, the lines of E11a §3, no mask", () => {
+    const entry = VISUAL_COUPLES.filter((one) => one.id.startsWith("E11"));
+    const names = (index: number) =>
+      (entry[index]?.matrix ?? []).map((line) => line.name).sort();
+    expect(names(0)).toEqual(
+      [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `E11.1-S0${n}`),
+    );
+    expect(names(1)).toEqual([1, 2, 3, 4, 5, 7, 9].map((n) => `E11.2-S0${n}`));
+    expect(names(2)).toEqual(
+      [1, 2, 3, 4, 5, 6, 7, 9].map((n) => `E11.2-S0${n}`),
+    );
+    expect(names(3)).toEqual([1, 2, 3].map((n) => `E11.3-S0${n}`));
+    for (const each of entry) {
+      expect(each.app.load).toEqual({ space: "visitor" });
+      expect(each.app.front).toBe("web");
+      expect(each.parts.map((part) => part.name)).toEqual(["header", "main"]);
+      expect(each.zones.map((zone) => zone.name)).toEqual(["header", "main"]);
+      expect(each.masks).toEqual([]);
+      expect(each.windows).toBeUndefined();
+    }
+    // The states that show an address or a mistake bring the page there by a gesture; the others are read as drawn.
+    expect(entry.map((one) => one.app.prepare !== undefined)).toEqual([
+      false,
+      true,
+      true,
+      true,
+    ]);
+  });
+
   it("hold for each couple the deviations submitted to F1, each a line of N1 to N3 in a window of its space (05 §3)", () => {
     expect(Object.keys(SUBMITTED_DEVIATIONS).sort()).toEqual(
       VISUAL_COUPLES.map((each) => each.id).sort(),
@@ -578,9 +613,17 @@ describe("the couples mockup ↔ application", () => {
       const ids = deviations.map((deviation) => deviation.id);
       expect(new Set(ids).size, id).toBe(ids.length);
       for (const deviation of deviations) {
-        // Granted only with the founder's consent, written in the journal of 06b §7.
-        expect(deviation.status, `${id} ${deviation.id}`).toBe("granted");
-        expect(journal, `${id} ${deviation.id}`).toContain(`(${deviation.id})`);
+        // Granted only with the founder's consent, written in the journal of 06b §7; submitted until then, and
+        // written there never (rue-fiche invariant 13).
+        if (deviation.status === "granted") {
+          expect(journal, `${id} ${deviation.id}`).toContain(
+            `(${deviation.id})`,
+          );
+        } else {
+          expect(journal, `${id} ${deviation.id}`).not.toContain(
+            `(${deviation.id})`,
+          );
+        }
         expect(deviation.why.length, deviation.id).toBeGreaterThan(20);
         for (const width of deviation.widths) {
           expect([375, 768, 1280, 1440], deviation.id).toContain(width);

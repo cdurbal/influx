@@ -111,7 +111,7 @@ test("a change of language on screens 2 and 3 keeps the phrase and the answers, 
   await requestCode(page, fr, address);
   const phrase = await matchingPhrase(page, fr).textContent();
 
-  await switchLanguage(page, fr, "en");
+  await switchLanguage(page, "en");
 
   await expect(page).toHaveURL(/\/en\/signup\/brand$/);
   await expect(title(page)).toContainText(en.step2.title);
@@ -128,7 +128,7 @@ test("a change of language on screens 2 and 3 keeps the phrase and the answers, 
   await termsBox(page, en).check();
   await consentBox(page, en, "advertiser").check();
 
-  await switchLanguage(page, en, "fr");
+  await switchLanguage(page, "fr");
 
   await expect(page).toHaveURL(/\/fr\/inscription\/marque$/);
   await expect(title(page)).toContainText(fr.signup.title.advertiser);

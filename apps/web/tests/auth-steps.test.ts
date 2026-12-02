@@ -2,11 +2,13 @@
 // 05 RG42, RG66 to RG69, RG112, RG137; 21 EC-15), as plain functions.
 import { describe, expect, it } from "vitest";
 import {
+  alternativeOf,
   announcedSeconds,
   codeDigitsOf,
   codeFormMessage,
   contactFormMessage,
   emailFormMessage,
+  frameOf,
   requestMessage,
   verifyStepOf,
 } from "@/components/auth/auth-steps";
@@ -155,6 +157,49 @@ describe("contactFormMessage (05 RG65; 17 §3.3)", () => {
     );
     expect(
       contactFormMessage("me@example.com", "other@example.org"),
+    ).toBeNull();
+  });
+});
+
+describe("frameOf and alternativeOf (RUE-02, E11a §2, §5)", () => {
+  it("gives the doors a wide column with no card, the details a wide card, the rest the narrow card", () => {
+    expect(frameOf({ kind: "door", detailsEmail: null })).toEqual({
+      width: "wide",
+      card: false,
+    });
+    expect(frameOf({ kind: "details", email: "a@b.co" })).toEqual({
+      width: "wide",
+      card: true,
+    });
+    expect(frameOf({ kind: "email", message: null })).toEqual({
+      width: "form",
+      card: true,
+    });
+    expect(frameOf({ kind: "loading" })).toEqual({
+      width: "form",
+      card: false,
+    });
+  });
+
+  it("says « already registered » under the doors and the sign-up address, « no account yet » under the sign-in address", () => {
+    expect(alternativeOf({ kind: "door", detailsEmail: null }, null)).toBe(
+      "haveAccount",
+    );
+    expect(alternativeOf({ kind: "email", message: null }, "creator")).toBe(
+      "haveAccount",
+    );
+    expect(alternativeOf({ kind: "email", message: null }, null)).toBe(
+      "noAccount",
+    );
+  });
+
+  it("says nothing after a code verified on the sign-in page, nor on the other steps", () => {
+    expect(
+      alternativeOf({ kind: "door", detailsEmail: "a@b.co" }, null),
+    ).toBeNull();
+    expect(alternativeOf({ kind: "loading" }, null)).toBeNull();
+    expect(
+      alternativeOf({ kind: "details", email: "a@b.co" }, "advertiser"),
     ).toBeNull();
   });
 });

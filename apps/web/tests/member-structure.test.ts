@@ -16,6 +16,7 @@ import {
   AnnouncerProvider,
   useAnnouncer,
 } from "@/components/member/ui/Announcer";
+import { AuthLayout } from "@/components/member/ui/AuthLayout";
 import {
   PageFrame,
   type PageFrameProps,
@@ -307,5 +308,69 @@ describe("RUB-T1: C29 Announcer", () => {
     expect(() => html(createElement(Speaker))).toThrow(
       "useAnnouncer is called outside an AnnouncerProvider",
     );
+  });
+});
+
+describe("RUE-T3: C50 AuthLayout", () => {
+  const brand = { label: "INFLUX", href: "/fr" };
+  const langSwitch = [{ label: "English", href: "/en/signup", lang: "en" }];
+  const draw = (properties: Record<string, unknown> = {}) =>
+    html(
+      createElement(
+        AuthLayout,
+        { width: "form", brand, ...properties } as Parameters<
+          typeof AuthLayout
+        >[0],
+        createElement("p", null, "screen"),
+      ),
+    );
+
+  it("is a page apart: the brand and the language in a header, one main, no heading and no navigation", () => {
+    const markup = draw({ langSwitch });
+    expect(markup).toMatch(/<header[^>]*><a href="\/fr"[^>]*>INFLUX<\/a>/);
+    expect(markup.match(/<main[ >]/g)).toHaveLength(1);
+    expect(markup).toContain('<main id="main"');
+    expect(headings(markup)).toEqual([]);
+    expect(markup).not.toContain("<nav");
+    expect(markup).toMatch(
+      /<a href="\/en\/signup" lang="en" hrefLang="en"|<a href="\/en\/signup" lang="en" hreflang="en"/,
+    );
+  });
+
+  it("draws no language group when it is given none, and no offline notice when the browser is online", () => {
+    const markup = draw();
+    expect(markup).not.toContain("<nav");
+    expect(markup).not.toContain('role="status"');
+  });
+
+  it("puts the offline notice above the card, as a status", () => {
+    const markup = draw({ offline: "You are offline." });
+    expect(markup.indexOf("You are offline.")).toBeGreaterThan(-1);
+    expect(markup.indexOf("You are offline.")).toBeLessThan(
+      markup.indexOf("screen"),
+    );
+    expect(markup).toContain('role="status"');
+  });
+
+  it("sizes the column by its width with the tokens of the form, the card from 640 px only", () => {
+    expect(draw({ width: "form" })).toContain("max-w-(--container-form)");
+    expect(draw({ width: "wide" })).toContain("max-w-(--container-form-wide)");
+    const card = draw();
+    expect(card).toContain("form:rounded-card");
+    expect(card).toContain("form:bg-surface-card");
+    expect(card).toContain("form:p-inset-card");
+    const bare = draw({ card: false });
+    expect(bare).not.toContain("form:rounded-card");
+    expect(bare).toContain("screen");
+  });
+
+  it("sets what goes under the card outside it", () => {
+    const markup = draw({ below: createElement("p", null, "below") });
+    expect(markup.indexOf("below")).toBeGreaterThan(markup.indexOf("screen"));
+    const card = /<div class="[^"]*form:rounded-card[^"]*">(.*?)<\/div>/.exec(
+      markup,
+    );
+    expect(card?.[1]).toContain("screen");
+    expect(card?.[1]).not.toContain("below");
   });
 });
