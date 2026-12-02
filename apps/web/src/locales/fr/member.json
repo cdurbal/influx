@@ -84,6 +84,50 @@
         "attached": "rattachée à « {campaign} »",
         "seeAll": "Voir toutes mes sélections"
       }
+    },
+    "creator": {
+      "lead": "Les campagnes ouvertes sont déjà consultables. Un profil complet aide votre commercial INFLUX à vous proposer aux marques.",
+      "welcome": "Découvrez les campagnes des marques ; votre commercial INFLUX peut vous proposer à celles qui vous correspondent.",
+      "profile": {
+        "title": "Compléter votre profil",
+        "text": "Complété à {percent, number} %. {count, plural, one {Il reste # information :} other {Il reste # informations :}}"
+      },
+      "preview": {
+        "title": "Voir votre profil comme une marque le voit",
+        "text": "Les marques lisent votre alias, {alias}, et des tranches : jamais votre nom.",
+        "textNoAlias": "Les marques lisent un alias et des tranches : jamais votre nom.",
+        "open": "Ouvrir l'aperçu"
+      },
+      "publish": {
+        "title": "Publier votre profil",
+        "locked": "Quand toutes les informations sont renseignées. Un commercial INFLUX le relit ensuite.",
+        "ready": "Votre profil est complet : envoyez-le à INFLUX pour validation.",
+        "pending": "En cours d'examen : un commercial INFLUX relit votre profil.",
+        "rejected": "Votre profil a été refusé. Corrigez-le, puis renvoyez-le à INFLUX.",
+        "fix": "Corriger mon profil"
+      },
+      "browse": {
+        "title": "Parcourir les campagnes ouvertes",
+        "text": "Elles sont consultables dès maintenant, sans attendre la publication de votre profil.",
+        "go": "Voir les campagnes"
+      },
+      "toDo": {
+        "title": "À faire",
+        "verify": {
+          "title": "Faites vérifier votre compte {network}",
+          "text": "Le badge « Compte vérifié » s'affiche sur votre profil anonyme.",
+          "action": "Vérifier"
+        },
+        "stale": {
+          "title": "Vos chiffres {network} datent du {date}",
+          "text": "Tant qu'ils ne sont pas mis à jour, les marques peuvent voir un point de vigilance.",
+          "action": "Mettre à jour"
+        }
+      },
+      "campaigns": {
+        "title": "Dernières campagnes ouvertes",
+        "seeAll": "Voir toutes les campagnes"
+      }
     }
   }
 }

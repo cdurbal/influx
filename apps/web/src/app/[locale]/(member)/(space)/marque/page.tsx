@@ -3,7 +3,7 @@ import {
   memberPageLocale,
   memberPageMetadata,
 } from "@/components/auth/AuthPage";
-import { MemberHome } from "@/components/auth/MemberHome";
+import { BrandHome } from "@/components/brand-profile/BrandHome";
 
 // Home of the brand space, French path, behind the session (GET /v1/me; 05 RG71; 17 §2.6).
 export async function generateMetadata({
@@ -18,5 +18,5 @@ export default async function BrandHomePage({
 }: PageProps<"/[locale]/marque">) {
   const { locale } = await params;
   memberPageLocale(locale, "advertiserHome", "marque");
-  return <MemberHome space="advertiser" />;
+  return <BrandHome />;
 }

@@ -7,6 +7,7 @@
 import type { Page } from "@playwright/test";
 import enAccount from "@/locales/en/account.json" with { type: "json" };
 import frAccount from "@/locales/fr/account.json" with { type: "json" };
+import frMember from "@/locales/fr/member.json" with { type: "json" };
 import { accountFacts, seedMember } from "./support/account";
 import { expectNoAxeViolation } from "./support/axe";
 import {
@@ -204,7 +205,14 @@ test("a change of address waits for both codes; the sign-in address stays the ol
   await open(page, "/fr/inscription/createur");
   // RUE-04: the sign-up ends on the home itself (the click on `goToSpace` replaced by the arrival, E11-Q24).
   await signUpAsCreator(page, auth, oldAddress);
-  await page.getByRole("link", { name: t.homeLink }).click();
+  // « Gérer mon compte » left the home (RUE-06, E01-S): the account is reached by its entry of the navigation.
+  await page
+    .getByRole("navigation", { name: frMember.shell.nav.label, exact: true })
+    .getByRole("link", {
+      name: frMember.shell.nav.entries.account,
+      exact: true,
+    })
+    .click();
   await expect(title(page)).toHaveText(t.hub.title);
   await page.getByRole("link", { name: t.nav.accountDetails }).click();
   await expect(title(page)).toHaveText(t.details.title);

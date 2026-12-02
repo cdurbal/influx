@@ -95,7 +95,7 @@ for (const { locale, role, path, widths } of HOMES) {
   }) => {
     await seed(page, locale, role, true);
     await open(page, path);
-    await expect(title(page)).toHaveText(homeTitleOf(locale, role));
+    await expect(title(page)).toHaveText(homeTitleOf(locale));
     await expect(page.locator("h1")).toHaveCount(1);
     for (const width of widths) {
       await page.setViewportSize({ width, height: 900 });

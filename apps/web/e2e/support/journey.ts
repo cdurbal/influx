@@ -25,16 +25,11 @@ export const AUTH_LABELS: Readonly<Record<Locale, AuthLabels>> = {
 };
 
 /**
- * The `h1` of the home of a role: « Accueil » for a brand since RUE-05 (the home of the Lot 3bis, `member.home.title`),
- * « Espace créateur » for a creator until RUE-06.
+ * The `h1` of the home of a role: « Accueil » for both since RUE-05 and RUE-06 (the homes of the Lot 3bis, one title,
+ * `member.home.title`).
  */
-export function homeTitleOf(
-  locale: Locale,
-  role: "advertiser" | "creator",
-): string {
-  return role === "advertiser"
-    ? (locale === "fr" ? frMember : enMember).home.title
-    : AUTH_LABELS[locale].home.creator.title;
+export function homeTitleOf(locale: Locale): string {
+  return (locale === "fr" ? frMember : enMember).home.title;
 }
 
 /** A random /64 of the documentation prefix (RFC 3849): one per journey. */
@@ -329,6 +324,6 @@ export async function expectArrivalAt(
 ): Promise<void> {
   const locale: Locale = t === AUTH_LABELS.en ? "en" : "fr";
   await expect(page).toHaveURL(new RegExp(`${HOME_PATHS[locale][role]}$`));
-  await expect(title(page)).toHaveText(homeTitleOf(locale, role));
+  await expect(title(page)).toHaveText(homeTitleOf(locale));
   await expect(title(page)).toBeFocused();
 }

@@ -516,7 +516,34 @@ describe("L2D-15: the summary of the home and of the column", () => {
       alias: "7K3M9X",
       score: 42,
       missingRequired: ["bio", "handle"],
+      refusal: null,
     });
+  });
+
+  it("keeps the reason of a refused submission while the profile is refused, and the refusal of a revision or of an earlier state never (RUE-06)", () => {
+    const refusal = {
+      kind: "submission" as const,
+      reasonCode: "other" as const,
+      nextStep: "fix" as const,
+      memberMessage: "Précisez votre ligne éditoriale dans la bio.",
+      decidedAt: "2026-11-20T10:00:00.000Z",
+    };
+    expect(
+      creatorSummaryOf({ ...PROFILE, status: "rejected", refusal }).refusal,
+    ).toEqual({
+      reasonCode: "other",
+      memberMessage: "Précisez votre ligne éditoriale dans la bio.",
+    });
+    expect(
+      creatorSummaryOf({ ...PROFILE, status: "draft", refusal }).refusal,
+    ).toBeNull();
+    expect(
+      creatorSummaryOf({
+        ...PROFILE,
+        status: "published",
+        refusal: { ...refusal, kind: "revision" },
+      }).refusal,
+    ).toBeNull();
   });
 
   it("proposes to complete while a required field is missing, to view once none is, and never to submit", () => {
@@ -530,10 +557,10 @@ describe("L2D-15: the summary of the home and of the column", () => {
         [...CREATOR_PROFILE_STATUSES].sort(),
       );
       // L2DU-3: the home also says what is left, by section (a count and a link each).
+      // RUE-06: « remaining » left with the card of the home; the sentence is `member.home.creator.profile.text`.
       expect(Object.keys(messages.home).sort()).toEqual([
         "complete",
         "leftIn",
-        "remaining",
         "review",
         "state",
       ]);

@@ -13,7 +13,7 @@
 | 03 | 03.md | commit | opus | high | dev-react-node | fait | E11.4 sur C49, C51 ; code.sent visible, consigne gelée sur le champ ; clos : épuisé, expiré, perdu, plafond ; RUE-03-D1-D9 à F1 ; I-4 |
 | 04 | 04.md | commit | opus | high | dev-react-node | fait | corps marque strict (RUE-T2) ; consentement gelé envoyé ; cases décochées ; E11.7 : logout puis e-mail, 401 ; arrivée au h1 ; I-4 ; D1-D13 à F1 |
 | 05 | 05.md | commit | sonnet | high | dev-react-node | fait | C43 + member-home-view ; tâche faite sur fait servi ; sans délai (RU-29) ; D86 brouillon depuis l'accueil ; couple actif non fait ; D1-D18 à F1 |
-| 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | |
+| 06 | 06.md | commit | sonnet | high | dev-react-node | fait | CreatorHome ; tâches sur fait servi, sans délai (RU-29) ; RowList intact (jumeau BO) ; couples N1-N3 non écrits : loader (EC-RUE-06-1) ; EC-06-1 à 3 |
 | 07 | 07.md | commit | sonnet | high | dev-react-node | à faire | |
 | 08 | 08.md | commit | sonnet | high | dev-react-node | à faire | I-4 attendu (adresse) |
 | 09 | 09.md | commit | opus | high | dev-react-node | à faire | I-4 attendu (effacement) |

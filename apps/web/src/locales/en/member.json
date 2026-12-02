@@ -84,6 +84,50 @@
         "attached": "attached to “{campaign}”",
         "seeAll": "See all my selections"
       }
+    },
+    "creator": {
+      "lead": "Open campaigns are already available to browse. A complete profile helps your INFLUX account manager to put you forward to brands.",
+      "welcome": "Discover the brands' campaigns; your INFLUX account manager can put you forward for the ones that suit you.",
+      "profile": {
+        "title": "Complete your profile",
+        "text": "{percent, number}% complete. {count, plural, one {# detail left:} other {# details left:}}"
+      },
+      "preview": {
+        "title": "See your profile as a brand sees it",
+        "text": "Brands read your alias, {alias}, and bands: never your name.",
+        "textNoAlias": "Brands read an alias and bands: never your name.",
+        "open": "Open the preview"
+      },
+      "publish": {
+        "title": "Publish your profile",
+        "locked": "Once all the details are filled in. An INFLUX account manager then reviews it.",
+        "ready": "Your profile is complete: send it to INFLUX for review.",
+        "pending": "Under review: an INFLUX account manager is reading your profile.",
+        "rejected": "Your profile was rejected. Correct it, then send it back to INFLUX.",
+        "fix": "Correct my profile"
+      },
+      "browse": {
+        "title": "Browse open campaigns",
+        "text": "You can browse them right now, without waiting for your profile to be published.",
+        "go": "See the campaigns"
+      },
+      "toDo": {
+        "title": "To do",
+        "verify": {
+          "title": "Get your {network} account verified",
+          "text": "The “Account verified” badge appears on your anonymous profile.",
+          "action": "Verify"
+        },
+        "stale": {
+          "title": "Your {network} figures date from {date}",
+          "text": "Until they are updated, brands may see a point of attention.",
+          "action": "Update"
+        }
+      },
+      "campaigns": {
+        "title": "Latest open campaigns",
+        "seeAll": "See all campaigns"
+      }
     }
   }
 }

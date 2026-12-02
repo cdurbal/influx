@@ -17,16 +17,10 @@ import frBrandProfile from "@/locales/fr/brand-profile.json" with { type: "json"
 import frCreatorProfile from "@/locales/fr/creator-profile.json" with { type: "json" };
 import frMember from "@/locales/fr/member.json" with { type: "json" };
 import { revokeSessions, seedMember } from "./support/account";
+import { withSql } from "./support/verification-cycle";
 import { expectNoAxeViolation } from "./support/axe";
 import { focusedElement } from "./support/focus";
-import {
-  AUTH_LABELS,
-  expect,
-  homeTitleOf,
-  open,
-  test,
-  title,
-} from "./support/journey";
+import { expect, homeTitleOf, open, test, title } from "./support/journey";
 
 type Locale = "fr" | "en";
 type Role = "advertiser" | "creator";
@@ -73,7 +67,11 @@ async function openHome(
     sessions: ["chrome.windows"],
   });
   await open(page, HOME_PATHS[locale][role]);
-  await expect(title(page)).toHaveText(homeTitleOf(locale, role));
+  await expect(title(page)).toHaveText(homeTitleOf(locale));
+  // The reads of the home still in flight end first: a session closed meanwhile would be found by them, not by a click.
+  await expect(
+    page.getByRole("main").locator('[aria-busy="true"]'),
+  ).toHaveCount(0);
   return member;
 }
 
@@ -266,7 +264,7 @@ for (const [width, expected] of [
     ).toBe(true);
 
     await page.reload();
-    await expect(title(page)).toHaveText(AUTH_LABELS.fr.home.creator.title);
+    await expect(title(page)).toHaveText(homeTitleOf("fr"));
     // The card of the profile arrives with its own read: the order is taken once it is in place.
     await expect(
       page
@@ -286,7 +284,7 @@ test("TD5.4: every focusable element shows a ring of 2 px at least, never hidden
   for (const width of [375, 1440]) {
     await page.setViewportSize({ width, height: 640 });
     await page.reload();
-    await expect(title(page)).toHaveText(AUTH_LABELS.fr.home.creator.title);
+    await expect(title(page)).toHaveText(homeTitleOf("fr"));
     const seen: string[] = [];
     for (let press = 0; press < 25; press += 1) {
       await page.keyboard.press("Tab");
@@ -322,7 +320,7 @@ test("TD5.5: after a navigation through the shell, the focus is on the h1", asyn
   await nav
     .getByRole("link", { name: MEMBER.fr.nav.entries.home, exact: true })
     .click();
-  await expect(title(page)).toHaveText(AUTH_LABELS.fr.home.creator.title);
+  await expect(title(page)).toHaveText(homeTitleOf("fr"));
   await expect(title(page)).toBeFocused();
 });
 
@@ -409,7 +407,7 @@ test("17 §2.5: a page of the other space sends to the member's own home", async
   await openHome(page, "fr", "creator");
   await open(page, "/fr/marque");
   await expect(page).toHaveURL(/\/fr\/createur$/);
-  await expect(title(page)).toHaveText(AUTH_LABELS.fr.home.creator.title);
+  await expect(title(page)).toHaveText(homeTitleOf("fr"));
 });
 
 test("TD5.7: reduced motion: no transition, no endless animation, no transform on hover", async ({
@@ -596,7 +594,7 @@ test("TN6: at 1440 px, the four sub-entries under Compte on mes données, the cu
   await nav
     .getByRole("link", { name: MEMBER.fr.nav.entries.home, exact: true })
     .click();
-  await expect(title(page)).toHaveText(homeTitleOf("fr", "advertiser"));
+  await expect(title(page)).toHaveText(homeTitleOf("fr"));
   await expect(nav.locator("ul ul")).toHaveCount(0);
 });
 
@@ -673,50 +671,13 @@ test("TN6: one navigation landmark and one aria-current on the page-menu and a s
   }
 });
 
-test("the creator home leads with the card of the profile, the column repeats its state, and axe finds nothing at 375, 768, 1024 and 1440 px (WCAG 2.2 AA)", async ({
+test("E01.2-T04: the creator home is a checklist until the profile is published, then the networks to do, the campaigns and the profile; axe finds nothing at 375, 768, 1024 and 1440 px (WCAG 2.2 AA)", async ({
   page,
 }) => {
-  await openHome(page, "fr", "creator");
-  // L2D, commit 15: the alias, the state, the score and what is missing by name, one way to the
-  // profile; no word of publication, no amount (EC-L2D-5, D78).
-  await expect(
-    page.getByRole("main").getByRole("heading", {
-      name: frCreatorProfile.page.title,
-    }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("main").getByText(/^Profil [A-Z0-9]{6}$/),
-  ).toBeVisible();
-  await expect(
-    page
-      .getByRole("main")
-      .getByText(
-        frCreatorProfile.home.state.replace(
-          "{state}",
-          frCreatorProfile.state.draft,
-        ),
-      ),
-  ).toBeVisible();
-  await expect(page.getByRole("main").getByRole("meter")).toHaveCount(1);
-  // L2DU-3: the way to the profile first, then a count by section, each one a link to its anchor.
-  await expect(
-    page
-      .getByRole("main")
-      .getByText(/^Il reste \d+ informations à compléter :$/),
-  ).toBeVisible();
-  await expect(
-    page
-      .getByRole("main")
-      .getByRole("link", { name: /^Présentation \(\d+\)$/ }),
-  ).toHaveAttribute("href", "/fr/compte/profil#creator-section-presentation");
-  await expect(page.getByRole("main").getByText(/^À compléter : /)).toHaveCount(
-    0,
-  );
-  const way = page
-    .getByRole("main")
-    .getByRole("link", { name: frCreatorProfile.home.complete });
-  await expect(way).toHaveAttribute("href", "/fr/compte/profil");
-  await expect(page.getByRole("main")).not.toContainText(/publier|€/i);
+  const { accountId } = await openHome(page, "fr", "creator");
+  const main = page.getByRole("main");
+  const guide = frMember.home.guide;
+  const home = frMember.home.creator;
   const stateInColumn = page.getByText(
     frMember.shell.accountState.state.replace(
       "{state}",
@@ -724,18 +685,133 @@ test("the creator home leads with the card of the profile, the column repeats it
     ),
     { exact: true },
   );
+
+  // First visit (E01-Q11): one card of five tasks, the count written, a bar that only illustrates it (no `meter`).
+  await expect(
+    main.getByRole("heading", { level: 2, name: frMember.home.welcome }),
+  ).toBeVisible();
+  const card = main.getByRole("region", { name: guide.title });
+  await expect(card).toContainText(
+    guide.progress.replace("{done}", "1").replace("{total}", "5"),
+  );
+  await expect(main.getByRole("meter")).toHaveCount(0);
+  // The alias, the completeness and what is left by section: the way to the profile and a link to each section.
+  await expect(
+    main.getByText(/^Les marques lisent votre alias, Profil [A-Z0-9]{6}, /),
+  ).toBeVisible();
+  await expect(
+    main.getByText(/^Complété\sà\s\d+\s%\.\sIl\sreste\s\d+\sinformations\s:$/),
+  ).toBeVisible();
+  await expect(
+    main.getByRole("link", { name: /^Présentation\s\(\d+\)$/ }),
+  ).toHaveAttribute("href", "/fr/compte/profil#creator-section-presentation");
+  const way = main.getByRole("link", {
+    name: frCreatorProfile.home.complete,
+    exact: true,
+  });
+  await expect(way).toHaveAttribute("href", "/fr/compte/profil");
+  await expect(
+    main.getByRole("link", { name: home.preview.open }),
+  ).toHaveAttribute("href", "/fr/compte/profil/apercu");
+  // « Publier votre profil » is locked and says why, without a link; nothing says a delay, an amount or a score.
+  const publish = card.getByRole("listitem").filter({
+    hasText: home.publish.title,
+  });
+  await expect(publish).toContainText(home.publish.locked);
+  await expect(publish.getByRole("link")).toHaveCount(0);
+  await expect(main).not.toContainText(/€/);
+  await expect(
+    main.getByRole("heading", { level: 2, name: home.campaigns.title }),
+  ).toBeVisible();
+  await expect(
+    main.getByRole("link", { name: home.campaigns.seeAll }),
+  ).toHaveAttribute("href", "/fr/campagnes");
   await page.setViewportSize({ width: 375, height: 900 });
   await expect(stateInColumn).toBeHidden();
   await page.setViewportSize({ width: 1440, height: 900 });
   await expect(stateInColumn).toBeVisible();
   for (const width of [375, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    await expectNoAxeViolation(page, `accueil créateur à ${width} px`, {
-      wcag22: true,
-    });
+    await expectNoAxeViolation(
+      page,
+      `accueil créateur, première visite, à ${width} px`,
+      {
+        wcag22: true,
+      },
+    );
+  }
+
+  // Published (E01-Q11): the checklist leaves, and so does « Bien démarrer »; a network without its badge and with
+  // figures older than 90 days gives the two lines of « À faire » (E01-Q12), the profile its alias, state and completeness.
+  await withSql(async (sql) => {
+    await sql`
+      update profiles.creator_public_profiles
+         set status = 'published', published_at = now()
+       where account_id = ${accountId}`;
+  });
+  await page.reload();
+  await expect(title(page)).toHaveText(homeTitleOf("fr"));
+  await expect(
+    main.getByRole("heading", { level: 2, name: frCreatorProfile.page.title }),
+  ).toBeVisible();
+  await expect(main.locator('[aria-busy="true"]')).toHaveCount(0);
+  await expect(main.getByText(frMember.home.creator.lead)).toBeVisible();
+  await expect(main.getByText(guide.title)).toHaveCount(0);
+  // CA08: nothing to do, no block (no title, no frame).
+  await expect(main.getByText(home.toDo.title, { exact: true })).toHaveCount(0);
+  await withSql(async (sql) => {
+    await sql`
+      insert into profiles.creator_social_accounts
+        (account_id, network_code, is_primary, handle, followers_count, figures_measured_at)
+      values (${accountId}, 'instagram', true, ${`home_${accountId.slice(0, 8)}`}, 1200,
+              now() - interval '100 days')`;
+  });
+  await page.reload();
+  await expect(main.locator('[aria-busy="true"]')).toHaveCount(0);
+  const todo = main.getByRole("region", { name: home.toDo.title });
+  await expect(todo.getByRole("listitem")).toHaveCount(2);
+  await expect(
+    todo.getByRole("link", {
+      name: /^Faites vérifier votre compte Instagram$/,
+    }),
+  ).toHaveAttribute(
+    "href",
+    "/fr/compte/profil/verification/propriete?network=instagram",
+  );
+  await expect(
+    todo.getByRole("link", { name: /^Vos chiffres Instagram datent du / }),
+  ).toHaveAttribute("href", "/fr/compte/profil#creator-section-networks");
+  await expect(main.getByText(/^Profil [A-Z0-9]{6}$/)).toBeVisible();
+  await expect(
+    main.getByText(frCreatorProfile.state.published, { exact: true }),
+  ).toBeVisible();
+  await expect(
+    main.getByText(frCreatorProfile.completeness.label),
+  ).toBeVisible();
+  await expect(main.getByRole("meter")).toHaveCount(0);
+  await expect(
+    main.getByRole("link", { name: frCreatorProfile.home.review }),
+  ).toHaveAttribute("href", "/fr/compte/profil");
+  await expect(
+    main.getByRole("link", { name: frCreatorProfile.preview.title }),
+  ).toHaveAttribute("href", "/fr/compte/profil/apercu");
+  await expect(
+    main.getByRole("link", { name: home.campaigns.seeAll }),
+  ).toHaveAttribute("href", "/fr/campagnes");
+  await expect(main).not.toContainText(/€/);
+  for (const width of [375, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expectNoAxeViolation(
+      page,
+      `accueil créateur, publié, à ${width} px`,
+      {
+        wcag22: true,
+      },
+    );
   }
   // The way the card shows really opens the profile (17 §2.4): its page and its title.
-  await way.click();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await main.getByRole("link", { name: frCreatorProfile.home.review }).click();
   await expect(title(page)).toHaveText(frCreatorProfile.page.title);
   await expect(page).toHaveURL(/\/fr\/compte\/profil$/);
 });
@@ -800,14 +876,12 @@ for (const [locale, role] of [
       ]);
       expect(look.right, where).toBeLessThanOrEqual(width);
       if (width === 320) continue;
-      // The link that stays on the home: the creator's « Gérer mon compte » until RUE-06; a brand's is the pill of its first task
-      // (RUE-A §4: no text link is left, the pill is a button in 700, centred, not underlined).
-      const link =
-        role === "creator"
-          ? page.getByRole("link", { name: ACCOUNT[locale].homeLink })
-          : page.locator("main").getByRole("link", {
-              name: MEMBER[locale].accountState.complete,
-            });
+      // The link that stays on the home: the pill of its first task, for both roles since RUE-06 (RUE-A §4: no text
+      // link is left, the pill is a button in 700, centred, not underlined).
+      const link = page.locator("main").getByRole("link", {
+        name: MEMBER[locale].accountState.complete,
+        exact: true,
+      });
       const style = await link.evaluate((element) => {
         const computed = getComputedStyle(element);
         return {
@@ -816,11 +890,11 @@ for (const [locale, role] of [
           weight: computed.fontWeight,
         };
       });
-      expect(style, where).toEqual(
-        role === "creator"
-          ? { decoration: "underline", align: "left", weight: "600" }
-          : { decoration: "none", align: "center", weight: "700" },
-      );
+      expect(style, where).toEqual({
+        decoration: "none",
+        align: "center",
+        weight: "700",
+      });
     }
   });
 }

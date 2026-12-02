@@ -8,6 +8,7 @@
 // net or a price (CLAUDE.md §2, D48, D78).
 import {
   updateCreatorProfileBodySchema,
+  type CreatorProfileRefusal,
   type CreatorProfileResponse,
   type CreatorTextWarning,
   type UpdateCreatorProfileBody,
@@ -409,16 +410,33 @@ export function isEditable(
 export type CreatorProfileSummary = Pick<
   CreatorProfileResponse,
   "status" | "alias" | "missingRequired"
-> & { score: number };
+> & {
+  score: number;
+  /**
+   * Why a refused profile was refused (07 RG10, RG96), while it stands: the reason and, for `other`, the message of
+   * the agent; null for any other state, and for the refusal of a revision of a published profile (RUE-06).
+   */
+  refusal: Pick<CreatorProfileRefusal, "reasonCode" | "memberMessage"> | null;
+};
 
 export function creatorSummaryOf(
   profile: CreatorProfileResponse,
 ): CreatorProfileSummary {
+  const refusal = profile.refusal;
   return {
     status: profile.status,
     alias: profile.alias,
     missingRequired: [...profile.missingRequired],
     score: profile.completeness.score,
+    refusal:
+      profile.status === "rejected" &&
+      refusal !== null &&
+      refusal.kind === "submission"
+        ? {
+            reasonCode: refusal.reasonCode,
+            memberMessage: refusal.memberMessage,
+          }
+        : null,
   };
 }
 

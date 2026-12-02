@@ -360,6 +360,25 @@ export function formatLineDate(
   }).format(date);
 }
 
+/**
+ * The same for a civil date (« 2026-03-28 », a deadline): a day, not an instant, so it is written in UTC and no zone
+ * moves it (RUE-B §5). The year follows the current one as `formatLineDate` does.
+ */
+export function formatCivilLineDate(
+  day: string,
+  locale: string,
+  now: Date,
+): string {
+  const date = new Date(`${day}T00:00:00Z`);
+  const sameYear = date.getUTCFullYear() === now.getFullYear();
+  return new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+    ...(sameYear ? {} : { year: "numeric" }),
+  }).format(date);
+}
+
 /** A dated fact (the badge, a decision): « 22 nov. 2026 », « Nov 22, 2026 ». */
 export function formatDatedFact(instant: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(

@@ -27,6 +27,9 @@ import { S3_DOUBLE_ORIGIN } from "./support/servers";
 
 const COPY = { fr: frBrandProfile, en: enBrandProfile } as const;
 
+/** The title of the card of the homes before the Lot 3bis (`auth.home.howItWorks`, retired with its last caller, RUE-06). */
+const OLD_HOW_IT_WORKS = "Comment ça marche";
+
 /** The status line that tells the draft is saved (RG83); the bar of a phone holds its own twin. */
 function savedLine(page: Page, locale: "fr" | "en") {
   const copy = COPY[locale];
@@ -479,7 +482,7 @@ test("the home and the column of a brand: « Bien démarrer » of five tasks wit
     sessions: ["chrome.windows"],
   });
   await open(page, "/fr/marque");
-  await expect(title(page)).toHaveText(homeTitleOf("fr", "advertiser"));
+  await expect(title(page)).toHaveText(homeTitleOf("fr"));
   const main = page.locator("main");
 
   // First visit: the welcome, then one card of five tasks, the account done, the profile named by its missing fields,
@@ -504,7 +507,7 @@ test("the home and the column of a brand: « Bien démarrer » of five tasks wit
       .getByRole("link"),
   ).toHaveCount(0);
   // Told in the profile's words, and nothing of the old home: no « Comment ça marche », no locked cards.
-  await expect(main.getByText(frAuth.home.howItWorks)).toHaveCount(0);
+  await expect(main.getByText(OLD_HOW_IT_WORKS)).toHaveCount(0);
   // L2AU-4: the sign-in address and the sign-out button are the column's alone.
   await expect(main.getByText(/Connecté avec/)).toHaveCount(0);
   await expect(
@@ -544,7 +547,7 @@ test("the home and the column of a brand: « Bien démarrer » of five tasks wit
   // Submitted: the review is said as under way, without a link and without a delay, and the column stops asking.
   await submitDirectly(member.accountId);
   await open(page, "/fr/marque");
-  await expect(title(page)).toHaveText(homeTitleOf("fr", "advertiser"));
+  await expect(title(page)).toHaveText(homeTitleOf("fr"));
   await expect(main.getByText(home.brand.review.pending)).toBeVisible();
   await expect(
     main
@@ -571,7 +574,7 @@ test("the home and the column of a brand: « Bien démarrer » of five tasks wit
   const en = COPY.en;
   await page.setViewportSize({ width: 375, height: 800 });
   await open(page, "/en/brand");
-  await expect(title(page)).toHaveText(homeTitleOf("en", "advertiser"));
+  await expect(title(page)).toHaveText(homeTitleOf("en"));
   await expect(
     main.getByText(enMember.home.brand.review.pending),
   ).toBeVisible();
@@ -593,7 +596,7 @@ test("the home and the column of a brand: « Bien démarrer » of five tasks wit
   for (const text of [
     home.guide.title,
     home.brand.review.pending,
-    frAuth.home.howItWorks,
+    OLD_HOW_IT_WORKS,
     frBrandProfile.state.pending_review,
   ]) {
     expect(shown, text).not.toContain(text.toLowerCase());

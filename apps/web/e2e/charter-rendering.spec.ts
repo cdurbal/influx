@@ -72,7 +72,7 @@ async function openAs(
 }
 
 function openHome(page: Page): Promise<void> {
-  return openAs(page, "/fr/createur", T.home.creator.title);
+  return openAs(page, "/fr/createur", frMember.home.title);
 }
 
 /** A standalone page of the journey, the session of an earlier step of the case closed first. */
@@ -95,9 +95,10 @@ async function unavailablePrimary(page: Page): Promise<Locator> {
   return save;
 }
 
+/** The card of the home of a creator on a first visit: « Bien démarrer » (C43), the card that « Comment ça marche » was. */
 function homeCard(page: Page): Locator {
   return page.locator("section", {
-    has: page.getByRole("heading", { name: T.home.howItWorks }),
+    has: page.getByRole("heading", { name: frMember.home.guide.title }),
   });
 }
 
@@ -217,8 +218,12 @@ test("TK1.3: the secondary button and the text button in 600", async ({
   page,
 }) => {
   await openHome(page);
-  const secondary = page.getByRole("button", { name: T.logout.action });
-  const text = page.getByRole("link", { name: ACCOUNT.homeLink });
+  // The secondary button of the home was its « Me déconnecter »; the sign-out is the column's alone since RUE-05 (L2AU-4).
+  const secondary = page.getByRole("button", { name: SHELL.footer.signOut });
+  // The text button of the home is now the link of action of the preview (« Gérer mon compte » left the home, RUE-06).
+  const text = page.getByRole("link", {
+    name: frMember.home.creator.preview.open,
+  });
   expect(await computed(secondary, "font-weight"), "secondary").toBe("600");
   expect(await computed(text, "font-weight"), "text button").toBe("600");
 });
@@ -231,7 +236,7 @@ test("EC-RK-REC-1: a live button shows the hand, an unavailable one the not-allo
     "pointer",
   );
   await openHome(page);
-  const secondary = page.getByRole("button", { name: T.logout.action });
+  const secondary = page.getByRole("button", { name: SHELL.footer.signOut });
   expect(await computed(secondary, "cursor"), "secondary").toBe("pointer");
   expect(
     await computed(await unavailablePrimary(page), "cursor"),

@@ -49,8 +49,7 @@
     "state": "État : {state}",
     "complete": "Compléter mon profil",
     "review": "Voir mon profil",
-    "leftIn": "{section} ({count})",
-    "remaining": "{count, plural, one {Il reste # information à compléter :} other {Il reste # informations à compléter :}}"
+    "leftIn": "{section} ({count})"
   },
   "completeness": {
     "label": "Complétude du profil",
