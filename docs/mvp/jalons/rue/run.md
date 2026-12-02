@@ -2,7 +2,7 @@
 | # | Fichier | Type | Modèle | Effort | Agent | État | Note |
 |---|---|---|---|---|---|---|---|
 | F0 | F0.md | fondateur | — | — | fondateur | fait | « oui à toutes les questions » (2026-12-02) ; Q2 et Q3 lus selon la recommandation : EN relus à F1, une seule F1 |
-| P | P.md | arbitrage | opus | xhigh | product-owner | à faire | |
+| P | P.md | arbitrage | opus | xhigh | product-owner | fait | accueils : bascule au statut servi ; délai sans chiffre (RU-29) ; badge daté (RG4) ; autre adresse = déconnexion ; aucune route ni champ |
 | A | A.md | arbitrage | opus | xhigh | architecte | à faire | |
 | B | B.md | arbitrage | opus | xhigh | expert-ux | à faire | |
 | S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | à faire | |
