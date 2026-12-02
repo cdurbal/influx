@@ -240,6 +240,20 @@ async function newCreator(options: CreatorOptions = {}): Promise<Creator> {
   return { accountId, alias, entryId, lineId, handle, visuals };
 }
 
+/** RUD-T06: a legal name on the creator's identity, which no label of a next entry may carry. */
+async function giveLegalName(accountId: string): Promise<[string, string]> {
+  const first = `Legalfirst${letterName(randomUUID().slice(0, 8))}`;
+  const last = `Legallast${letterName(randomUUID().slice(0, 8))}`;
+  await sharedMigrationRole()`
+    insert into profiles.creator_identities (account_id, legal_first_name, legal_last_name)
+    values (${accountId}, ${first}, ${last})
+    on conflict (account_id) do update
+      set legal_first_name = excluded.legal_first_name,
+          legal_last_name = excluded.legal_last_name`;
+  watched.push(first, last);
+  return [first, last];
+}
+
 function app(storage?: ObjectStore) {
   const logs = captureLogs();
   logStreams.push(() => logs.text());
@@ -1847,6 +1861,58 @@ describe("queue 3: the visuals, one entry each, no thumbnail (07 RG78; D82 (7))"
       path: "claim",
       issue: "claim_lifted",
     });
+  });
+
+  it("RUD-T06 answers the visual to open next after a decision: of two waiting, the second, labelled with the alias the base holds, never the handle nor the legal name (RUDT-2)", async () => {
+    const server = app();
+    const pair = await newCreator({
+      dueIn: "11 hours",
+      captions: [null, null],
+    });
+    const legalNames = await giveLegalName(pair.accountId);
+    const [first, second] = pair.visuals;
+    // the two oldest deadlines of the queue, the first before the second: nothing else comes first
+    await localSuperuser().begin(async (tx) => {
+      await tx`set local session_replication_role = replica`;
+      for (const [visual, hours] of [
+        [first, 0],
+        [second, 1],
+      ] as const) {
+        await tx`
+          update profiles.portfolio_items
+             set stored_at = now() - interval '20 years' + make_interval(hours => ${hours}),
+                 sla_due_at = now() - interval '20 years' + make_interval(hours => ${hours})
+                              + interval '1 minute',
+                 escalate_at = now() - interval '20 years' + make_interval(hours => ${hours})
+                               + interval '2 minutes'
+           where id = ${visual ?? null}`;
+      }
+    });
+    const viewed = await openVisual(server, first ?? "", agent);
+    const approved = await call(
+      server,
+      "POST",
+      `${VISUALS}/${first}/approve`,
+      agent.session,
+      { reviewToken: viewed.reviewToken },
+    );
+    expect(approved.statusCode, approved.body).toBe(200);
+    const next = approved.json<{
+      next: { entryId: string; label: string | null } | null;
+    }>().next;
+    expect(next).not.toBeNull();
+    expect(next?.entryId).toBe(second);
+    // the label is the alias of the storefront, read as the repository reads it
+    const [stored] = await sharedMigrationRole()<{ alias: string }[]>`
+      select p.alias
+        from profiles.portfolio_items e
+        join profiles.creator_public_profiles p on p.account_id = e.account_id
+       where e.id = ${second ?? null}`;
+    expect(stored?.alias).toBeTruthy();
+    expect(next?.label).toBe(stored?.alias);
+    for (const secret of [pair.handle, ...legalNames]) {
+      expect(approved.body).not.toContain(secret);
+    }
   });
 });
 

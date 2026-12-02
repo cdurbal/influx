@@ -109,7 +109,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/t14-backoffice-invitations-route.test.ts": 15,
   "db-tests/t14-backoffice-ops-route.test.ts": 10,
   "db-tests/t14-backoffice-queue-route.test.ts": 55,
-  "db-tests/t14-creator-queue-route.test.ts": 28,
+  // RUD fix-1 (RUDT-2, RUD-T06): +1, the label of the next visual of queue 3
+  "db-tests/t14-creator-queue-route.test.ts": 29,
   "db-tests/t14-backoffice-route-inventory.test.ts": 6,
   "db-tests/t14-campaign-feed-route.test.ts": 7,
   "db-tests/t14-campaign-review-route.test.ts": 10,
@@ -118,7 +119,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/t14-creator-search-route.test.ts": 4,
   "db-tests/t14-verification-badges-route.test.ts": 10,
   "db-tests/t14-verification-opening-route.test.ts": 12,
-  "db-tests/t14-verification-queue-route.test.ts": 37,
+  // RUD fix-1 (RUDT-2, RUD-T06): +2, the label of the next entry of queues 5 and 6
+  "db-tests/t14-verification-queue-route.test.ts": 39,
   "db-tests/t15-campaign-feed-rate.test.ts": 5,
   "db-tests/t15-creator-profile-rate.test.ts": 4,
   "db-tests/t15-creator-search-rate.test.ts": 6,

@@ -673,6 +673,8 @@ describe("L3C-T7: the decisions (09 RG5, RG85, RG89 to RG92; modele §3, §4)", 
       { reviewToken: first.reviewToken, opinion: "ok" },
     );
     expect(short.statusCode).toBe(400);
+    // RUDT-2: a free entry waits, so that an entry to open next always exists and its label is asserted
+    await fresh();
     const opinion =
       "L3C-OPINION-MARKER the authorizations were read and are in order for this product.";
     const given = await kit.bo(
@@ -690,14 +692,14 @@ describe("L3C-T7: the decisions (09 RG5, RG85, RG89 to RG92; modele §3, §4)", 
     const nextEntry = given.json<{
       next: { entryId: string; label?: string | null } | null;
     }>().next;
-    if (nextEntry !== null) {
-      const [titled] = await kit.fx.migration<{ title: string | null }[]>`
-        select c.title
-          from campaigns.campaign_review_entries e
-          join campaigns.campaigns c on c.id = e.campaign_id
-         where e.id = ${nextEntry.entryId}`;
-      expect(nextEntry.label).toBe(titled?.title ?? null);
-    }
+    expect(nextEntry).not.toBeNull();
+    const [titled] = await kit.fx.migration<{ title: string | null }[]>`
+      select c.title
+        from campaigns.campaign_review_entries e
+        join campaigns.campaigns c on c.id = e.campaign_id
+       where e.id = ${nextEntry?.entryId ?? null}`;
+    expect(titled).toBeDefined();
+    expect(nextEntry?.label).toBe(titled?.title ?? null);
     // D84: the entry stays listed for its requester
     expect((await list(agentA)).body.items.map((item) => item.id)).toContain(
       submitted.entryId,

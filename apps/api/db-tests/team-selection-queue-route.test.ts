@@ -496,6 +496,8 @@ describe("L3G-T10 the holder alone releases, extends and closes (15 C2, C3; file
 describe("L3G-T10 the closure takes a reason of the closed list, the note for `other` alone (17b I13; 0330)", () => {
   it("closes with a reason, the register holding the code and never the note, and answers the request to open next", async () => {
     const id = await deposit({ message: "To be closed" });
+    // RUDT-2: a free request waits, so that a request to open next always exists and its label is asserted
+    await deposit();
     await open(agent, id);
     const closed = await post(agent.session, `${ENTRIES}/${id}/close`, {
       reasonCode: "off_brief",
@@ -509,16 +511,16 @@ describe("L3G-T10 the closure takes a reason of the closed list, the note for `o
     // never the request just closed
     expect(body.next?.entryId).not.toBe(id);
     // RUD-03 (E05-Q03, RUD-T06): with the label of its line, the trading name of the brand (S-7)
-    if (body.next !== null) {
-      const [named] = await kit.fx.migration<{ name: string | null }[]>`
-        select p.legal_name as name
-          from search.selection_requests r
-          left join profiles.advertiser_profiles p on p.account_id = r.advertiser_account_id
-         where r.id = ${body.next.entryId}`;
-      expect((body.next as { label?: string | null }).label).toBe(
-        named?.name ?? null,
-      );
-    }
+    expect(body.next).not.toBeNull();
+    const [named] = await kit.fx.migration<{ name: string | null }[]>`
+      select p.legal_name as name
+        from search.selection_requests r
+        left join profiles.advertiser_profiles p on p.account_id = r.advertiser_account_id
+       where r.id = ${body.next?.entryId ?? null}`;
+    expect(named).toBeDefined();
+    expect((body.next as { label?: string | null } | null)?.label).toBe(
+      named?.name ?? null,
+    );
     expect(await stateOf(id)).toMatchObject({
       state: "closed",
       claimed_by: null,

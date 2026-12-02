@@ -16,6 +16,6 @@
 | 07 | 07.md | commit | opus | xhigh | dev-react-node | fait | 0337 : porte brand_page (S-3 : refus validé, 10 au plus), comparedFacts RU-25, aperçus BO lecture seule, creator_layer_a à agent, admin (S-6), aucun GRANT |
 | 08 | 08.md | commit | opus | high | dev-react-node | fait | 0338 : porte recréée depuis 0327 (D85, moteur hors verrou), sélection figée sans GRANT membre, agent aal2 ; sync-failures par paire, codes seuls |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | 1 bloquant (RUDT-1, hors ligne, à la clôture), 3 jalon (fix-1, fix-2), 4 avant production, 6 plus tard ; I-4 : 4 commits ; annexe § Revue |
-| fix-1 | fix-1.md | fix | opus | high | dev-react-node | à valider | RUDT-2 : next.label des files 3, 5, 6 (deux entrées en attente) ; trois `if` → précondition explicite ; tests seuls, planchers relevés |
-| fix-2 | fix-2.md | fix | sonnet | high | dev-react-node | à valider | RUDT-3 : table RUD-Tnn → fichier et cas ; RUDS-1 : EC-RUD-07-4, 07-6, 08-5 et leurs décisions en § Écarts ; documentation seule |
+| fix-1 | fix-1.md | fix | opus | high | dev-react-node | fait | RUD-T06 files 3, 5, 6 : 2e entrée, alias lu en base, rouges si label nul ; 3 `if` → précondition + entrée semée ; src intact, planchers 29 et 39 |
+| fix-2 | fix-2.md | fix | sonnet | high | dev-react-node | à faire | validé par le fondateur (« /jalon-run rud valider fix-1 fix-2 », 2026-12-02) ; RUDT-3 table RUD-Tnn ; RUDS-1 EC-RUD-07-4, 07-6, 08-5 ; docs seule |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | |

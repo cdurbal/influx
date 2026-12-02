@@ -32,7 +32,12 @@ import {
   captureLogs,
   testApiConfig,
 } from "../tests/helpers.ts";
-import { actAsMember, localSuperuser, sharedMigrationRole } from "./support.ts";
+import {
+  actAsMember,
+  letterName,
+  localSuperuser,
+  sharedMigrationRole,
+} from "./support.ts";
 
 const CREATORS = "/v1/bo/queues/verification-creators/entries";
 const BRANDS = "/v1/bo/queues/verification-brands/entries";
@@ -2602,6 +2607,43 @@ async function changedHandle(options: { owner?: string } = {}): Promise<{
   };
 }
 
+/** RUD-T06: a legal name on the creator's identity, which no label of a next entry may carry. */
+async function giveLegalName(accountId: string): Promise<[string, string]> {
+  const first = `Legalfirst${letterName(randomUUID().slice(0, 8))}`;
+  const last = `Legallast${letterName(randomUUID().slice(0, 8))}`;
+  await sharedMigrationRole()`
+    insert into profiles.creator_identities (account_id, legal_first_name, legal_last_name)
+    values (${accountId}, ${first}, ${last})
+    on conflict (account_id) do update
+      set legal_first_name = excluded.legal_first_name,
+          legal_last_name = excluded.legal_last_name`;
+  watched.push(first, last);
+  return [first, last];
+}
+
+/** RUD-T06: the alias of the storefront behind an entry of queue 5 or 6, read as the repository reads it. */
+async function aliasBehind(
+  table: "disputes" | "identifier_change_reviews",
+  entryId: string,
+): Promise<string | undefined> {
+  const [row] = await sharedMigrationRole()<{ alias: string }[]>`
+    select p.alias
+      from (select account_id from verification.disputes
+             where ${table}::text = 'disputes' and id = ${entryId}
+            union all
+            select account_id from verification.identifier_change_reviews
+             where ${table}::text = 'identifier_change_reviews' and id = ${entryId}) e
+      join profiles.creator_public_profiles p on p.account_id = e.account_id`;
+  return row?.alias;
+}
+
+/** RUD-T06: the pseudonym of the creator's line, which no label of a next entry may carry. */
+async function pseudonymOf(socialAccountId: string): Promise<string> {
+  const [row] = await sharedMigrationRole()<{ pseudonym: string | null }[]>`
+    select pseudonym from profiles.creator_social_accounts where id = ${socialAccountId}`;
+  return row?.pseudonym ?? "";
+}
+
 afterAll(async () => {
   if (disputeIds.length > 0) {
     await sharedMigrationRole()`
@@ -2937,6 +2979,57 @@ describe("L2F-14 queue 5, the contests: the list, the opening, the decision of a
       (await act(server, DISPUTES, disputeId, "release", colleague)).statusCode,
     ).toBe(200);
   });
+
+  it("RUD-T06 answers the contest to open next after a decision: of two waiting, the second, labelled with the alias the base holds, never the handle, the pseudonym nor the legal name (RUDT-2)", async () => {
+    const server = app();
+    const firstCreator = await newCreator();
+    const secondCreator = await newCreator();
+    const legalNames = await giveLegalName(secondCreator.accountId);
+    const first = await newDispute(firstCreator, agent);
+    const second = await newDispute(secondCreator, agent);
+    // the two oldest submissions of the queue, the first before the second: nothing else comes first
+    await localSuperuser().begin(async (tx) => {
+      await tx`set local session_replication_role = replica`;
+      for (const [disputeId, hours] of [
+        [first.disputeId, 0],
+        [second.disputeId, 1],
+      ] as const) {
+        await tx`
+          update verification.disputes
+             set submitted_at = now() - interval '20 years' + make_interval(hours => ${hours})
+           where id = ${disputeId}`;
+      }
+    });
+    const view = await openedAt(server, DISPUTES, first.disputeId, colleague);
+    const upheld = await act(
+      server,
+      DISPUTES,
+      first.disputeId,
+      "uphold",
+      colleague,
+      {
+        reviewToken: view.reviewToken,
+        outcomeReasonCode: "decision_confirmed",
+      },
+    );
+    expect(upheld.statusCode, upheld.body).toBe(200);
+    const next = upheld.json<{
+      next: { entryId: string; label: string | null } | null;
+    }>().next;
+    expect(next).not.toBeNull();
+    expect(next?.entryId).toBe(second.disputeId);
+    const alias = await aliasBehind("disputes", second.disputeId);
+    expect(alias).toBeTruthy();
+    expect(next?.label).toBe(alias);
+    for (const secret of [
+      secondCreator.handle,
+      await pseudonymOf(secondCreator.socialAccountId),
+      ...legalNames,
+    ]) {
+      expect(secret).not.toBe("");
+      expect(upheld.body).not.toContain(secret);
+    }
+  });
 });
 
 describe("L2F-14 queue 6, the identifiers changed: the entry, « même compte » and « à reconfirmer » (08 RG78, CA54, 15 RG29)", () => {
@@ -3099,6 +3192,59 @@ describe("L2F-14 queue 6, the identifiers changed: the entry, « même compte »
     expect(
       (await act(server, CHANGES, reviewId, "release", agent)).statusCode,
     ).toBe(200);
+  });
+
+  it("RUD-T06 answers the identifier change to open next after a decision: of two waiting, the second, labelled with the alias the base holds, never a handle, the pseudonym nor the legal name (RUDT-2)", async () => {
+    const server = app();
+    const first = await changedHandle();
+    const second = await changedHandle();
+    const legalNames = await giveLegalName(second.creator.accountId);
+    // the two oldest entries of the queue, the first before the second: nothing else comes first
+    await localSuperuser().begin(async (tx) => {
+      await tx`set local session_replication_role = replica`;
+      for (const [reviewId, hours] of [
+        [first.reviewId, 0],
+        [second.reviewId, 1],
+      ] as const) {
+        await tx`
+          update verification.identifier_change_reviews
+             set created_at = now() - interval '20 years' + make_interval(hours => ${hours})
+           where id = ${reviewId}`;
+      }
+    });
+    const view = await openedAt(server, CHANGES, first.reviewId, colleague);
+    const confirmed = await act(
+      server,
+      CHANGES,
+      first.reviewId,
+      "confirm",
+      colleague,
+      {
+        reviewToken: view.reviewToken,
+        observedHandle: first.after,
+      },
+    );
+    expect(confirmed.statusCode, confirmed.body).toBe(200);
+    const next = confirmed.json<{
+      next: { entryId: string; label: string | null } | null;
+    }>().next;
+    expect(next).not.toBeNull();
+    expect(next?.entryId).toBe(second.reviewId);
+    const alias = await aliasBehind(
+      "identifier_change_reviews",
+      second.reviewId,
+    );
+    expect(alias).toBeTruthy();
+    expect(next?.label).toBe(alias);
+    for (const secret of [
+      second.before,
+      second.after,
+      await pseudonymOf(second.creator.socialAccountId),
+      ...legalNames,
+    ]) {
+      expect(secret).not.toBe("");
+      expect(confirmed.body).not.toContain(secret);
+    }
   });
 });
 

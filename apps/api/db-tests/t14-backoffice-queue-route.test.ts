@@ -1485,6 +1485,8 @@ describe("publish (06 RG6, RG65, RG78; 15 C8; file.md A3; 17b §2.6)", () => {
   it("publishes with the token of the opening: the entry and the profile close together, the journal names the agent, the next entry comes back", async () => {
     const server = app();
     const { brand, token } = await claimedBrand(agent, { dueIn: "30 hours" });
+    // RUDT-2: a free entry waits, so that an entry to open next always exists and its label is asserted
+    await newBrand({ dueIn: "30 hours" });
     const response = await act(server, agent, brand.entryId, "publish", {
       reviewToken: token,
       internalComment: "checked by hand",
@@ -1522,16 +1524,17 @@ describe("publish (06 RG6, RG65, RG78; 15 C8; file.md A3; 17b §2.6)", () => {
     expect(body.next?.entryId ?? null).toBe(expected?.id ?? null);
     expect(body.next?.entryId).not.toBe(brand.entryId);
     // RUD-03 (E05-Q03, RUD-T06): with the label of its line, the trading name of the brand (S-7)
-    if (expected !== undefined) {
-      const [named] = await sharedMigrationRole()<{ name: string }[]>`
-        select p.legal_name as name
-          from profiles.advertiser_review_entries e
-          join profiles.advertiser_profiles p on p.account_id = e.account_id
-         where e.id = ${expected.id}`;
-      expect(
-        (body.next as { label?: string | null } | null)?.label ?? null,
-      ).toBe(named?.name ?? null);
-    }
+    expect(expected).toBeDefined();
+    expect(body.next).not.toBeNull();
+    const [named] = await sharedMigrationRole()<{ name: string }[]>`
+      select p.legal_name as name
+        from profiles.advertiser_review_entries e
+        join profiles.advertiser_profiles p on p.account_id = e.account_id
+       where e.id = ${expected?.id ?? null}`;
+    expect(named).toBeDefined();
+    expect((body.next as { label?: string | null } | null)?.label ?? null).toBe(
+      named?.name ?? null,
+    );
   });
 
   it("answers 409 `entry_closed` to a second decision on the same entry", async () => {
