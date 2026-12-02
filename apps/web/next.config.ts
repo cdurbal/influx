@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { linkReportConfig } from "./src/config/link-report";
 import { NOINDEX, securityHeadersFor } from "./src/config/security-headers";
 import { stateBoardConfig } from "./src/config/state-board";
 
@@ -33,6 +34,9 @@ const nextConfig: NextConfig = {
   // The component state board (RUA-05): a page extension, present only in development with the
   // flag on, absent otherwise (src/config/state-board.ts).
   ...stateBoardConfig(process.env),
+  // The delegated link of the member pages says what it leaves to the browser, outside production
+  // (src/config/link-report.ts, RUE-A §1).
+  ...linkReportConfig(process.env),
 };
 
 export default withNextIntl(nextConfig);

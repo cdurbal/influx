@@ -250,6 +250,21 @@ test("RUA-T8: the state board is served in the e2e environment, its index and on
             links.map((link) => link.getAttribute("href")),
           ),
       ).toEqual(Object.keys(FAMILIES).map((family) => `${path}/${family}`));
+      // RUE-A §1, RUBT-7: a click on the link of a family is the router's, not a reload: the address changes, the
+      // marker put on `window` and the language of the document are kept (the client keeps its state).
+      await page.evaluate(() => {
+        (window as unknown as { __linkMarker: string }).__linkMarker = "kept";
+      });
+      await board.getByRole("link").first().click();
+      await expect(page).toHaveURL(`${path}/${Object.keys(FAMILIES)[0]}`);
+      await expect(page.locator("[data-state-board] h1").first()).toBeVisible();
+      expect(
+        await page.evaluate(
+          () => (window as unknown as { __linkMarker?: string }).__linkMarker,
+        ),
+        `${path}: the family link did not reload the page`,
+      ).toBe("kept");
+      expect(await page.locator("html").getAttribute("lang")).toBe("fr");
     }
     // RUB-AX of the family no other case opens (rub/fix-10a.md §3).
     if (path.endsWith("/structure")) {

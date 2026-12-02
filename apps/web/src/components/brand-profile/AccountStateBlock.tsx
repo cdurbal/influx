@@ -8,7 +8,7 @@
 // all. Nothing but words: no amount, rate or price.
 import { useLocale, useTranslations } from "next-intl";
 import { AccountStateLines } from "@/components/member/AccountStateLines";
-import { memberPageHref } from "@/lib/member-paths";
+import { memberPagePath } from "@/lib/member-paths";
 import { nextActionOf } from "./brand-profile-view";
 import type { BrandSummaryState } from "./use-brand-summary";
 
@@ -32,7 +32,7 @@ export function AccountStateBlock({ state }: { state: BrandSummaryState }) {
         action === null
           ? null
           : {
-              href: memberPageHref("accountProfile", locale),
+              href: memberPagePath("accountProfile", locale),
               label: tState(action),
             }
       }

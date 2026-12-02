@@ -37,6 +37,9 @@ const LOCAL_SCHEMES = new Set(["data:", "blob:", "about:"]);
 /** What the global net of the journeys caught (18 §9.3 A-7, TD8.1), in the order it happened. */
 export type ForeignTraffic = { findings: () => readonly string[] };
 
+/** The mark of the console error of an internal link that would reload a member page (client-links.ts, RUE-A §1 G3). */
+const LINK_MARK = "[influx:link]";
+
 /** The binding through which the pages report their CSP violations, across navigations. */
 const CSP_BINDING = "__influxReportCspViolation";
 
@@ -55,6 +58,13 @@ async function watchContext(
   context.on("request", (request) => {
     const finding = foreignRequest(request.url());
     if (finding !== null) findings.push(finding);
+  });
+  // RUE-A §1, G3: a development build writes `[influx:link]` when an internal link without a language prefix
+  // would reload a member page; it counts as a finding of the net, in the order it happened.
+  context.on("console", (message) => {
+    if (message.type() === "error" && message.text().startsWith(LINK_MARK)) {
+      findings.push(`link ${message.text()}`);
+    }
   });
   await context.exposeBinding(CSP_BINDING, (_source, violation: string) => {
     findings.push(`csp ${violation}`);
@@ -106,7 +116,7 @@ export const test = base.extend<{
       if (foreignTrafficMode === "fail") {
         expect(
           findings,
-          "A-7: a request outside the fronts or a CSP violation",
+          "A-7: a request outside the fronts, a CSP violation or an unprefixed internal link",
         ).toEqual([]);
       }
     },

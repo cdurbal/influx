@@ -94,6 +94,7 @@ import {
   TRANSITIONAL_COPIES,
   UNCALLED_MODULES,
 } from "./catalogue-data";
+import { findModuleState, findRouterImports } from "./link-guards";
 import { describe, expect, it } from "vitest";
 
 const WEB_ROOT = path.resolve(
@@ -753,6 +754,94 @@ describe("G8: the KEO charter stays inside the member pages, the vitrine outside
         "src/app/[locale]",
         "(member)",
         memberPaths,
+      ),
+    ).toEqual([]);
+  });
+});
+
+// G2 of RUE (RUE-A §1; RUE-S): the modules of the catalogue keep their plain `<a>`, the one listener of the member
+// group taking the click (ClientLinks, G1 in client-links.test.ts); and the context of a tab survives from one account
+// to the next, so no source of apps/web holds state of module outside the files named here. The detectors are
+// self-tested below, a negative case each (link-guards.ts).
+describe("G2 of RUE: no router in the catalogue, no module state outside journey-memory and arrival", () => {
+  /**
+   * The files that hold state of module, each with its reason. journey-memory is emptied by `forget()` and
+   * arrival.ts (commit 04 of RUE) is the focus flag of a single use. The two others are not the members': the
+   * cookie choice of the vitrine, and the focus flag of the language menu (one boolean, reset when read).
+   */
+  const MODULE_STATE_FILES = [
+    "src/components/auth/journey-memory.ts",
+    "src/components/member/arrival.ts",
+    "src/components/landing/cookie-consent.ts",
+    "src/components/ui/LanguageSwitcher.tsx",
+  ];
+  const sourcesIn = (directory: string): string[] =>
+    listFiles(path.join(WEB_ROOT, directory)).filter((file) =>
+      /\.(ts|tsx)$/.test(file),
+    );
+
+  it("imports no router, no localized link and no translation in any module of the catalogue", () => {
+    const findings = sourcesIn(CATALOGUE_DIRECTORY).flatMap((file) =>
+      findRouterImports(readFileSync(file, "utf8")).map(
+        (specifier) => `${relative(file)}: imports ${specifier}`,
+      ),
+    );
+    expect(findings).toEqual([]);
+  });
+
+  it("holds no state of module in apps/web outside the files that name it, and names no file that lost it", () => {
+    const sources = sourcesIn("src");
+    const findings = sources.flatMap((file) =>
+      MODULE_STATE_FILES.includes(relative(file))
+        ? []
+        : findModuleState(readFileSync(file, "utf8")).map(
+            (declaration) => `${relative(file)}: ${declaration}`,
+          ),
+    );
+    expect(findings).toEqual([]);
+    // A named file exists and holds its state, except arrival.ts, which commit 04 creates.
+    const lost = MODULE_STATE_FILES.filter((name) => {
+      const file = path.join(WEB_ROOT, name);
+      return existsSync(file)
+        ? findModuleState(readFileSync(file, "utf8")).length === 0
+        : !name.endsWith("/arrival.ts");
+    });
+    expect(lost).toEqual([]);
+  });
+
+  it("fails on a router imported by a module of the catalogue, whatever the way it is written (negative case)", () => {
+    for (const source of [
+      'import Link from "next/link";',
+      'import { useRouter } from "next/navigation";',
+      'import { useTranslations } from "next-intl";',
+      'import { getTranslations } from "next-intl/server";',
+      'import { Link } from "@/i18n/navigation";',
+      'export { Link } from "@/i18n/navigation";',
+      'const router = await import("next/navigation");',
+    ]) {
+      expect(findRouterImports(source), source).toHaveLength(1);
+    }
+    expect(
+      findRouterImports(
+        'import { cn } from "@/components/ui/class-names";\nimport type { ReactNode } from "react";',
+      ),
+    ).toEqual([]);
+  });
+
+  it("fails on a state of module, a let, a var or an empty collection, and passes a constant with its content (negative case)", () => {
+    for (const source of [
+      "let snapshot: Snapshot | null = null;",
+      "export var counter = 0;",
+      "const cache = new Map<string, number>();",
+      "const seen = new Set();",
+      "const queue: string[] = [];",
+      "const memory = {} as Record<string, string>;",
+    ]) {
+      expect(findModuleState(source), source).toHaveLength(1);
+    }
+    expect(
+      findModuleState(
+        'const REQUIRED = new Set(["a", "b"]);\nconst LIMIT = 3;\nexport const SLUGS = { fr: "x" };\nfunction f() {\n  let local = 1;\n  return local;\n}',
       ),
     ).toEqual([]);
   });

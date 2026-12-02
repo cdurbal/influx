@@ -9,7 +9,7 @@
 // no amount, rate or price (D78).
 import { useLocale, useTranslations } from "next-intl";
 import { AccountStateLines } from "@/components/member/AccountStateLines";
-import { memberPageHref } from "@/lib/member-paths";
+import { memberPagePath } from "@/lib/member-paths";
 import { creatorNextActionOf } from "./creator-profile-view";
 import type { CreatorSummaryState } from "./use-creator-summary";
 
@@ -35,7 +35,7 @@ export function CreatorAccountStateBlock({
         published
           ? null
           : {
-              href: memberPageHref("accountProfile", locale),
+              href: memberPagePath("accountProfile", locale),
               label: t(`home.${creatorNextActionOf(summary)}`),
             }
       }

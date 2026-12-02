@@ -8,7 +8,7 @@
 | S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | fait | aucun veto ; code.sent gardé ; E11.7 : logout puis e-mail ; adresse validée en local avant code frais ; 26 clés gelées ; I-4 : 03, 04, 07, 08, 09 |
 | 00 | 00.md | commit | sonnet | medium | product-owner | fait | D94 ; 17, 05, 20, 18, R06a, R06b amendés ; aucun texte réglementaire changé ; 3 écarts en R06b §7 (accord F1 pour 2) |
 | 01 | 01.md | commit | sonnet | high | expert-marketing | fait | textes.md : 556 clés (126 nouvelles, 15 modifiées, 26 gelées intactes, 40 retirées) ; sans délai chiffré ; E11.7 deux sens ; 404 membre à part ; EC-01-1 à 6 |
-| X1 | X1.md | commit | sonnet | high | dev-react-node | à faire | |
+| X1 | X1.md | commit | sonnet | high | dev-react-node | fait | délégué `ClientLinks` + `client-links.ts` ; origine sur href résolu ; G1 37 cas, G2 étendu ; état de module : journey-memory, arrival, 2 fichiers vitrine ; EC-X1-1 à 3 |
 | 02 | 02.md | commit | sonnet | high | dev-react-node | à faire | |
 | 03 | 03.md | commit | opus | high | dev-react-node | à faire | I-4 attendu (code) |
 | 04 | 04.md | commit | opus | high | dev-react-node | à faire | consentement, CGU, contrat strict |
