@@ -776,7 +776,7 @@ create policy creator_identity_read_after_reveal
 
 ### 3.7 Lectures additives du jalon RUD (Lot 3bis, D87, D93)
 
-*Ajouté par RUD-00 (`jalons/rud/modele-archi.md`, relu par `modele-secu.md`, aucun veto).* Une ligne
+*Ajouté par RUD-00 (`archives/jalons/rud/modele-archi.md`, relu par `modele-secu.md`, aucun veto).* Une ligne
 par route ou porte nouvelle. Règles communes : route neuve à schéma zod de réponse, inscrite à
 l'inventaire T14, lue sous `SET LOCAL ROLE` (backoffice : `influx_agent` ou `influx_admin` en
 `aal2`), aucun `BYPASSRLS` ; compte inconnu, interne, d'un autre rôle ou de l'appelant : même 404

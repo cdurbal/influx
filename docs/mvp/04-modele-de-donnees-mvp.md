@@ -2304,7 +2304,7 @@ porte `{campaign_id, joined_count}`. La file 9 lit les créateurs joints à l'ou
 #### `search.selection_request_creators` — les créateurs d'une sélection jointe (RUD, `0338`)
 
 *Les créateurs visibles de la liste jointe à une demande, au dépôt* (`10` RG61.1 à RG61.6 ; `03`
-C(49) ; `jalons/rud/modele-archi.md` §8, `modele-secu.md` S-4).
+C(49) ; `archives/jalons/rud/modele-archi.md` §8, `modele-secu.md` S-4).
 
 | Colonne | Type | Contrainte |
 |---|---|---|

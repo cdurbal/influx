@@ -103,7 +103,7 @@ caractères au plus** (sujet, date, arbitre, l'essentiel du statut) : le reste v
 | D90 | Lot 3ter : migration images vers Cloudflare R2 | Tranchée 2026-11-26 (fondateur F0, `architecte`) : R2A–R2C (`23`), SigV4 natif, `s3-double`, `R2_*` (D70), `eu` en prod, sans réplication, `AbortIncompleteMultipartUpload` 1 j ; amende D80, D82. | § D90 |
 | D91 | Lot 3bis, jalon RUC : composants, coquille et cadres du backoffice | Tranchée 2026-11-28 (fondateur F0 ; `architecte`, `expert-ux`), réalisée 2026-11-30 : retards en rouge, chevron au repos, effets en liste fermée ; budget e2e dépassé, accordé par le fondateur. | § D91 |
 | D92 | Défilement du backoffice dès 1 024 px (RUC-A2, U-J1, U-J2) | Tranchée 2026-11-29 (`architecte` ; fondateur pour E-a, E-b), réalisée 2026-11-29 (`fix-1`) : la zone de travail défile sous la bande, pas la fenêtre ; colonne C59 collante et bornée par jetons dérivés, sans JavaScript. | § D92 |
-| D93 | Lot 3bis, jalon RUD : lectures d'API additives (RU-21 B) | Tranchée 2026-11-30 (fondateur F0 ; `architecte`, `expert-cybersecurite`, `expert-matching`), non réalisée : sélection jointe codée (RU-22), désactivation au Lot 5, avis RGPD avant production. | § D93 |
+| D93 | Lot 3bis, jalon RUD : lectures d'API additives (RU-21 B) | Tranchée 2026-11-30 (fondateur F0 ; `architecte`, `expert-cybersecurite`, `expert-matching`), réalisée 2026-12-02 (clôture de RUD) : sélection jointe codée (RU-22) ; désactivation au Lot 5, avis RGPD avant production. | § D93 |
 
 > **Points ouverts de D72 (fiche de la zone de danger, close le 2026-10-28).** Défaut appliqué
 > entre parenthèses. **DZ-1** délai de grâce avant exécution (aucun ; fondateur après avis

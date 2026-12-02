@@ -1076,7 +1076,7 @@ politique est `STABLE` et porte `SET search_path = ''`.
 
 ### 9.4 Contrats ajoutés par le jalon RUD (Lot 3bis, D87, D93)
 
-*Ajouté par RUD-00 (`jalons/rud/modele-archi.md`, `modele-secu.md`, `modele-matching.md`).* Lectures
+*Ajouté par RUD-00 (`archives/jalons/rud/modele-archi.md`, `modele-secu.md`, `modele-matching.md`).* Lectures
 **additives** seulement : une route neuve porte son schéma de réponse dans `packages/contracts` et son
 modèle dans `API_ROUTE_MODELS` ; un champ ajouté est une clé nouvelle d'un `strictObject`, `nullable()`
 si la donnée peut manquer ; aucun champ retiré ni renommé, sauf `website` de la vue créateur (07a,

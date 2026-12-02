@@ -245,7 +245,8 @@ est hors MVP).
   marqueurs dans `apps/api/legal/`) · D70 · D71 (version figée sur `main` par tag SemVer `vX.Y.Z`,
   `production` n'avance que par PR `release/vX.Y.Z → production` en `--no-ff`) · D73 à D75 · D76 · D77 · D78 (étendue au Lot 3) · D79 · D83 · D84
   (aucune double validation obligatoire en métier ; administration et sécurité sous contrôle
-  d'un pair).
+  d'un pair) · D93 (lectures d'API additives du Lot 3bis, RUD : sélection jointe codée, désactivation
+  d'un compte interne au Lot 5).
 
 ## 10. Lots du MVP
 

@@ -18,4 +18,22 @@
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | 1 bloquant (RUDT-1, hors ligne, à la clôture), 3 jalon (fix-1, fix-2), 4 avant production, 6 plus tard ; I-4 : 4 commits ; annexe § Revue |
 | fix-1 | fix-1.md | fix | opus | high | dev-react-node | fait | RUD-T06 files 3, 5, 6 : 2e entrée, alias lu en base, rouges si label nul ; 3 `if` → précondition + entrée semée ; src intact, planchers 29 et 39 |
 | fix-2 | fix-2.md | fix | sonnet | high | dev-react-node | fait | table RUD-T01 à T14 → fichier et cas (RUDT-3) ; EC-RUD-07-4, 07-6, 08-5 à l'annexe, accordés sécurité 2026-12-02 ; T09 : audience sans cas |
-| C | cloture.md | cloture | sonnet | medium | testeur | à faire | |
+| C | cloture.md | cloture | sonnet | medium | testeur | fait | critère prouvé (annexe) ; RUDT-1 soldé (6b94cbd4, run 46776576976) ; check et 330 e2e verts ; EC + RUDT-7 ; I-4 attesté ; reliquat dans 21 §8 |
+
+## Mesures de clôture
+Mesuré le 2026-12-02 sur `6e1da323` (arbre propre).
+- `pnpm check` : vert (format, typecheck, lint, tests, build, artefacts). Unitaires `apps/api` : 84 fichiers, 2 130 cas ; base : 160 fichiers, 4 057 cas ; `test:artifacts` : backoffice 43, web 56 ; planchers tenus, aucun baissé.
+- `pnpm test:e2e` (pile Supabase locale) : 330 passés en 6,7 min, soit les 330 de la clôture de RUC : **0 parcours ajouté**, budget e2e ajouté 0 s (invariant 14).
+- RUDT-1 (bloquant) : correctif `6b94cbd4` (« seed a fourth failed pair so the sync-failures page has a next page »), CI verte, run 46776576976 sur `6b94cbd402ecc06dbc9487f1853581e3a58f94b1` : « Database tests (1/2) », « (2/2) » et « Database tests, merged » success.
+- Migrations `0335` à `0338` : « Migrate staging » success sur ce même run (« Migrate production » ignoré) ; `staging` non relu en plus du job.
+- Attestation I-4 : corps du commit de clôture, les deux lignes de l'annexe § Revue ; vérification par `check-security-review.ts` dans l'annexe § Critère de fin.
+- Écarts (`EC-RUD-*`), micro-écarts au choix le plus sûr ou accordés, aucun enjeu d'invariant :
+  - A (`modele-archi.md`) : A-1 numérotation des migrations par la règle 0.5 ; A-2 `last_seen_at` jamais écrite, `lastSeenAt` toujours nul (constat, non corrigé) ; A-3 `GET /v1/me/campaigns` non paginée (constat, non corrigé).
+  - S (`modele-secu.md`) : S-1 couvertures d'E13 en mémoire, à mesurer sur `staging` avec RUK ; S-2 aucune limite de débit sur la porte du visuel (L2BS-6) ; S-3 sélection jointe absente de l'export du créateur, avis RGPD au Lot 6.
+  - 01-3 : le 403 d'`assertBackofficeContext()` n'est jamais atteint par une session de la pile (EC-40) ; 03-1 l'invitant lu sous les politiques de `0142`, aucun droit élargi ; 03-2 `{ entryId }` reste une valeur valide, `label` facultatif au schéma ; 03-3 pseudo et identifiant de réseau servis dans leurs champs seuls, jamais l'URL de profil.
+  - 06 (`0336`) : 06-1 un créateur compté sans visuel approuvé n'ajoute aucune vignette ; 06-2 `update_shortlist()` garde son résumé sous le verrou du compte ; 06-3 `lastAddedAt` au format de `createdAt`.
+  - 07 (`0337`) : 07-1 titre et échéance servis du cliché ; 07-2 ancrage lu par `brand_public_row()` ; 07-3 « ancrage compris » = une des campagnes de la marque, `more` au-delà de 10 ; 07-4 `anonymousView` réduite à des identifiants, nulle sans vitrine publiée ; 07-6 listes strictes élargies (07-4, 07-6 et 08-5 : accordés sécurité 2026-12-02, annexe § Écarts).
+  - 08 (`0338`) : 08-1 `selection_joined` NOT NULL DEFAULT false ; 08-2 `joined_count` et `joined_creators` écrits pour une liste jointe seulement ; 08-3 liste inconnue refusée avant le seau (RUDS-5) ; 08-4 borne `itemsPerList` lue avec une liste seulement ; 08-5 exception T1-R de `request_team_selection`.
+  - Écran (`06b` §7) : EC-RUD-1 à EC-RUD-14, données refusées retirées de l'écran (D93).
+  - **RUDT-7 en EC** : `fc02a8a8` touche `state-board.spec.ts` (+3) et `verification-creator.spec.ts` (+14), deux specs e2e instables, correctif minimal, aucune assertion retirée ; accord du fondateur « a », 2026-12-01.
+  - **EC-RUD-C-1** : des commentaires de `apps/`, `packages/` et `supabase/migrations/` citent encore `jalons/rud/…` (dossier archivé à la clôture) ; laissés tels quels, la clôture ne touche ni au code ni aux migrations appliquées ; lire sous `archives/jalons/rud/`.

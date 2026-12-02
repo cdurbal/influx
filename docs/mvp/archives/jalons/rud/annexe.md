@@ -49,18 +49,14 @@ T2, TM11, TM12, T14 relevés du nombre de cas ajoutés. **Budget e2e : 0 s** (au
 peut modifier une assertion existante sans en retirer.
 
 ## Critère de fin
-- [ ] Chaque question de `R06a` l. 51 (21 questions RU-21) a une réponse écrite : servie (route,
-      champ) ou retirée de l'écran. Preuve : `R06a`, `modele-archi.md`.
-- [ ] Aucun champ retiré ni renommé hors `website` créateur. Preuve : `git diff <ouverture>..HEAD --
-      packages/contracts` sans ligne `-` de champ de réponse hors 07a.
-- [ ] Droits prouvés : RUD-T14 et `t2-rls-matrix` verts, inventaire complet.
-- [ ] Journal prouvé : cas de RUD-T03, T05, T06, tels que la table « Identifiant → fichier et cas » (§ Tests) les désigne ;
-      `t8-backoffice-screen-reads`, `t3-audit-chain` verts.
-- [ ] Anonymat prouvé : cas de RUD-T09, T11, tels que la même table les désigne ; T1 vert deux fois de suite (RUB-CI-1
-      surveillé).
-- [ ] `pnpm check`, `pnpm test:e2e` verts en local ; CI verte ; migration éventuelle appliquée sur
-      `staging` (« Migrate staging » vert, lecture seule).
-- [ ] Revue soldée ; attestation `security-reviewed:` couvrant les commits I-4.
+Preuves relevées le 2026-12-02 sur `6e1da323` ; mesures dans `run.md` § Mesures de clôture.
+- [x] Chaque question de `R06a` l. 51 (21 questions RU-21) a une réponse écrite : servie (route, champ) ou retirée de l'écran. Preuve : `modele-archi.md` (34 questions tranchées, 6 retirées), `06b` §7 (EC-RUD-1 à 14), `R06a` § RU-21.
+- [x] Aucun champ retiré ni renommé hors `website` créateur. Preuve : `git diff a94bf6ff..HEAD -- packages/contracts` : la seule ligne `-` de champ de réponse est `website: z.string().nullable()` (07a) ; `nextEntrySchema` devient une forme élargie (`label` facultatif, EC-RUD-03-2), un import et un type inutilisés disparaissent.
+- [x] Droits prouvés : `t14-backoffice-route-inventory` (6 cas) et `t2-rls-matrix` (29 cas) verts dans `pnpm check` (160 fichiers base, 4 057 cas) ; RUD-T14 : lignes de la table § Tests ; CI 46776576976 verte.
+- [x] Journal prouvé : lignes RUD-T03, T05, T06 de la table « Identifiant → fichier et cas » ; `rud-creator-record-route` (11 cas), `rud-account-record-route` (10 cas) ; `t8-backoffice-screen-reads` (7) et `t3-audit-chain` (46) verts ; CI 46776576976.
+- [x] Anonymat prouvé : lignes RUD-T09, T11 de la même table ; `rud-shortlist-summaries` (6), `rud-brand-page-door` (8), `rud-brand-page-route` (11), `t1-anonymisation` (38) verts en local (`pnpm check`) puis en CI 46776576976 : deux passages verts de suite (RUB-CI-1 non vu). Limites déjà notées dans la table : audience par réseau (E15-Q3 retirée) et T2 de T11 sans cas.
+- [x] `pnpm check` vert, `pnpm test:e2e` vert (330 passés, 6,7 min), CI verte (run 46776576976 sur `6b94cbd4`) ; « Migrate staging » vert (`0335` à `0338`).
+- [x] Revue soldée : RUDT-1 (`6b94cbd4`), RUDT-2 (`671ed537`), RUDT-3 et RUDS-1 (`6e1da323`) ; RUDT-4 à RUDT-8 et RUDS-2 à RUDS-6 reportés au reliquat de `21` §8 ; attestation `security-reviewed:` dans le commit de clôture, couvrant `e8a49ed1`, `21ce55aa`, `47a5bd20`, `957d4d82`, vérifiée par `check-security-review.ts fff010bd..HEAD`.
 
 ## Écarts, décisions ouvertes, risques
 - **Ouvertes, tranchées en F0** : RU-22 (sélection jointe ; désactivation) ; avis RGPD de RUD-03 et
@@ -87,7 +83,9 @@ peut modifier une assertion existante sans en retirer.
   `verification.ts` (2 066 l.) : lire par `Grep`, jamais en entier.
 
 ## Revue
-(rempli par `/jalon-run` : RUDT-n, RUDS-n, une ligne chacun)
+(RUDT-n, RUDS-n, une ligne chacun)
+
+**Solde à la clôture (2026-12-02).** RUDT-1 soldé : `6b94cbd4`, CI 46776576976 verte. RUDT-2 soldé : `671ed537` (fix-1). RUDT-3 et RUDS-1 soldés : `6e1da323` (fix-2). RUDT-7 : EC consigné (`run.md`). Les autres constats vont au reliquat de `21` §8 : « RUD avant production » et « RUD plus tard ».
 
 **Passe R (`testeur`, `expert-cybersecurite`, 2026-12-02, `fff010bd..957d4d82`).** RUDT : bloquant 1, jalon 2, avant
 production 1, plus tard 4 ; RUDS : bloquant 0, jalon 1, avant production 3, plus tard 2. Jalon : `fix-1` (RUDT-2) et

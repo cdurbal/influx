@@ -4,7 +4,7 @@
 Sources : `../22-refonte-ux-ui.md` et son dossier (fiches d'écran, composants, tokens, matrice, décisions).
 Détail des 105 tâches : `../22-refonte-ux-ui/08-plan-de-developpement.md` (une tâche = une ligne de jalon).
 Identifiants `RUA` à `RUL` (lot hors numérotation entière, comme DS, SN, RK) ; fiches `archives/jalons/rua-fiche.md`, `archives/jalons/rub-fiche.md`…
-**Avancement** : RUA ✅ clos le 2026-11-25 (archivé : `archives/jalons/rua-fiche.md`) ; RUB ✅ clos le 2026-11-28 (archivé : `archives/jalons/rub-fiche.md`) ; RUC ✅ clos le 2026-11-30 (archivé : `archives/jalons/ruc-fiche.md`) ; RUD suivant.
+**Avancement** : RUA ✅ clos le 2026-11-25 (archivé : `archives/jalons/rua-fiche.md`) ; RUB ✅ clos le 2026-11-28 (archivé : `archives/jalons/rub-fiche.md`) ; RUC ✅ clos le 2026-11-30 (archivé : `archives/jalons/ruc-fiche.md`) ; RUD ✅ clos le 2026-12-02 (archivé : `archives/jalons/rud-fiche.md`) ; RUE suivant.
 **Charge relue (RUB)** : 35 commits pour 10 estimés : 13 de lignes de code (X1 à 11), 13 de correction (11 `fix` et 2 correctifs de test), 9 de documents, en 4 jours calendaires (2026-11-25 à 2026-11-28), soit ≈ 0,11 jour par commit ; les arrêts du fondateur (F0, F1, validation des `fix`) bornent la durée. L'estimation en jours de `08` §16 reste à relire avec un premier jalon d'écran (RUE).
 
 ## Préalables
