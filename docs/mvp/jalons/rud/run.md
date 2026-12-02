@@ -15,5 +15,7 @@
 | 07a | 07a.md | commit | sonnet | high | dev-react-node | fait | RU-23 : website sorti de campaignBrandViewSchema et de brandPublicViewOf, ligne d'aperçu retirée ; RUD-T10 (schéma strict refuse) ; aucun autre champ |
 | 07 | 07.md | commit | opus | xhigh | dev-react-node | fait | 0337 : porte brand_page (S-3 : refus validé, 10 au plus), comparedFacts RU-25, aperçus BO lecture seule, creator_layer_a à agent, admin (S-6), aucun GRANT |
 | 08 | 08.md | commit | opus | high | dev-react-node | fait | 0338 : porte recréée depuis 0327 (D85, moteur hors verrou), sélection figée sans GRANT membre, agent aal2 ; sync-failures par paire, codes seuls |
-| R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
+| R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | 1 bloquant (RUDT-1, hors ligne, à la clôture), 3 jalon (fix-1, fix-2), 4 avant production, 6 plus tard ; I-4 : 4 commits ; annexe § Revue |
+| fix-1 | fix-1.md | fix | opus | high | dev-react-node | à valider | RUDT-2 : next.label des files 3, 5, 6 (deux entrées en attente) ; trois `if` → précondition explicite ; tests seuls, planchers relevés |
+| fix-2 | fix-2.md | fix | sonnet | high | dev-react-node | à valider | RUDT-3 : table RUD-Tnn → fichier et cas ; RUDS-1 : EC-RUD-07-4, 07-6, 08-5 et leurs décisions en § Écarts ; documentation seule |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | |
