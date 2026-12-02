@@ -83,7 +83,7 @@ export const DOOR_ICON_CLASSES =
 
 /** The notice of the address (RG6): a title of 14 px and its text, as the fold of the mockup draws it. */
 export const PRIVACY_TITLE_CLASSES =
-  "text-sm font-semibold text-text-secondary";
+  "font-display text-sm font-semibold text-text-secondary";
 
 export const PRIVACY_TEXT_CLASSES = "text-sm text-text-secondary";
 
