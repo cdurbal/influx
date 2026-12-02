@@ -96,9 +96,10 @@ humaine : arrêt), `ux` (constats `expert-ux`, sans commit), `revue`, `fix` (ajo
 
 | Tâche | Modèle · effort |
 |---|---|
-| Découpage, fiche, arbitrage, revue de sécurité | opus · xhigh |
+| Découpage, fiche, arbitrage d'architecture ou de sécurité, revue de sécurité | opus · xhigh |
+| Arbitrage de produit ou d'UX (document de modèle, aucun code) | sonnet · high |
 | Migration, RLS, `SECURITY DEFINER`, anonymisation, passe-plat | opus · high (xhigh si D45 ou D46) |
-| Route, écran, test, refactor à comportement constant | sonnet · high |
+| Route, écran, test, refactor à comportement constant ; écran qui ne touche ni D45, ni D46, ni session, consentement ou effacement (la revue de fin de jalon et le marqueur I-4 couvrent la sécurité) | sonnet · high |
 | Documentation, clôture, correctif simple | sonnet · medium |
 | Revue `testeur` | sonnet · high |
 
