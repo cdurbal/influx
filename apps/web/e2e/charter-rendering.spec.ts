@@ -430,7 +430,8 @@ test("TK3.4, the terms dialog smoothed (antialiased)", async ({ page }) => {
   await requestCode(page, T, address);
   await enterCode(page, T, address);
   await expect(title(page)).toContainText(T.signup.title.creator);
-  await page.getByRole("button", { name: T.signup.terms.read }).click();
+  // RUE-04 (RUE-B E11-Q20): « Read the terms » is a link in the line of its box, no longer a button.
+  await page.getByRole("link", { name: T.signup.terms.read }).click();
   const dialog = page.getByRole("dialog", { name: T.signup.terms.title });
   await expect(dialog).toBeVisible();
   expect(await computed(dialog, "-webkit-font-smoothing")).toBe("antialiased");

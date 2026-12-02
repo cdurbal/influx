@@ -2,6 +2,7 @@
 // RG121, D63; 17 §3.4, §3.5; 21 §5.2). The body built is checked against the contract that apps/api
 // applies (RG10), so these tests also pin the browser to the server's rules.
 import {
+  advertiserSignupBodySchema,
   CONSENT_WORDING_KEYS,
   signupBodySchema,
 } from "@influx/contracts/signup";
@@ -12,6 +13,9 @@ import {
   buildSignupBody,
   draftAfterDoorChange,
   emptySignupDraft,
+  shownSignupIssues,
+  SIGNUP_FIELDS,
+  SIGNUP_SUMMARY_ITEMS,
   signupResultOf,
   validateSignupDraft,
   type SignupDraft,
@@ -131,6 +135,57 @@ describe("validateSignupDraft (05 RG11, RG17, RG124, CA5)", () => {
   });
 });
 
+// E11.5-T03, E11.6-T03 (RUE-04; E11b §5; RUE-P E11-Q21, RUE-B E11-Q20): the summary of what is missing and the
+// marks of the fields appear at the first refused submission only, then follow the answers and go at zero.
+describe("shownSignupIssues and the summary (E11.5-CA02, E11.6-CA03)", () => {
+  it("marks nothing before a refused submission, however empty the answers", () => {
+    expect(shownSignupIssues("creator", emptySignupDraft("fr"), false)).toEqual(
+      [],
+    );
+  });
+
+  it("names the three missing answers of the mockup's creator, in the order of the screen", () => {
+    const draft = creatorDraft({
+      countryCode: "",
+      adultAttested: false,
+      marketingConsent: false,
+    });
+    expect(
+      shownSignupIssues("creator", draft, true).map((issue) => issue.field),
+    ).toEqual(["countryCode", "adultAttested", "marketingConsent"]);
+  });
+
+  it("follows the typing: an answer given leaves the summary, the last one empties it", () => {
+    const draft = advertiserDraft({ countryCode: "", termsAccepted: false });
+    expect(shownSignupIssues("advertiser", draft, true)).toHaveLength(2);
+    expect(
+      shownSignupIssues("advertiser", { ...draft, countryCode: "FR" }, true),
+    ).toEqual([{ field: "termsAccepted", error: "required" }]);
+    expect(
+      shownSignupIssues(
+        "advertiser",
+        { ...draft, countryCode: "FR", termsAccepted: true },
+        true,
+      ),
+    ).toEqual([]);
+  });
+
+  it("gives every field of both doors a link of the summary, written in both languages (E11-Q20)", () => {
+    for (const door of ["advertiser", "creator"] as const) {
+      for (const field of SIGNUP_FIELDS[door]) {
+        const item = SIGNUP_SUMMARY_ITEMS[field];
+        expect(frAuth.signup.summary.item[item]).not.toBe("");
+        expect(enAuth.signup.summary.item[item]).not.toBe("");
+      }
+    }
+  });
+
+  it("asks a brand neither a status nor the 18 years (RUE-P E11-Q15)", () => {
+    expect(SIGNUP_FIELDS.advertiser).not.toContain("declaredStatus");
+    expect(SIGNUP_FIELDS.advertiser).not.toContain("adultAttested");
+  });
+});
+
 describe("draftAfterDoorChange (05 RG4)", () => {
   it("TM10.1: unticks the consent and clears the fields of the door left", () => {
     const changed = draftAfterDoorChange(
@@ -179,6 +234,10 @@ describe("buildSignupBody (21 §5.2; 05 RG22, RG32)", () => {
       consentWordingKey: CONSENT_WORDING_KEYS.advertiser,
     });
     expect(signupBodySchema.safeParse(body).success).toBe(true);
+    // RUE-T2 at the unit level: the strict schema of a brand, never a status nor an attestation (E11-Q15).
+    expect(advertiserSignupBodySchema.safeParse(body).success).toBe(true);
+    expect(body).not.toHaveProperty("declaredStatus");
+    expect(body).not.toHaveProperty("adultAttested");
   });
 
   it("builds a creator body with the status and the attestation, no company name", () => {

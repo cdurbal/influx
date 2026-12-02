@@ -276,7 +276,8 @@ export function consentBox(
 
 /**
  * The creator door, already open (by its address or by an invitation link): the code, the details
- * of a French individual, the terms and the consent, up to the success screen.
+ * of a French individual, the terms and the consent, up to the home of the creator, whose h1 holds
+ * the focus (RUE-P E11-Q24: no screen « account created », RUE-A §4).
  */
 export async function signUpAsCreator(
   page: Page,
@@ -293,5 +294,26 @@ export async function signUpAsCreator(
   await termsBox(page, t).check();
   await consentBox(page, t, "creator").check();
   await page.getByRole("button", { name: t.signup.submit }).click();
-  await expect(title(page)).toContainText(t.signup.success.title);
+  await expectArrivalAt(page, t, "creator");
+}
+
+/** The paths of the two homes, by language (src/lib/member-paths.ts). */
+const HOME_PATHS = {
+  fr: { advertiser: "/fr/marque", creator: "/fr/createur" },
+  en: { advertiser: "/en/brand", creator: "/en/creator" },
+} as const;
+
+/**
+ * Straight from the journey (E11.5-CA10, E11.7-CA02; RUE-A §4): the home of the role, its h1 written and focused, which
+ * a screen reader reads; no screen « account created » on the way (the assertion of `signup.success` replaced).
+ */
+export async function expectArrivalAt(
+  page: Page,
+  t: AuthLabels,
+  role: "advertiser" | "creator",
+): Promise<void> {
+  const locale: Locale = t === AUTH_LABELS.en ? "en" : "fr";
+  await expect(page).toHaveURL(new RegExp(`${HOME_PATHS[locale][role]}$`));
+  await expect(title(page)).toHaveText(t.home[role].title);
+  await expect(title(page)).toBeFocused();
 }

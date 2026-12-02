@@ -8,6 +8,7 @@
 import type { Page } from "@playwright/test";
 import { randomInt } from "node:crypto";
 import { mailboxAddress, type Mailbox } from "../mailboxes";
+import { DOUBLE_ORIGIN } from "../servers";
 import type { MaskKind } from "./compare";
 import { isMaskKind } from "./compare";
 import type { StyleProbe, VisualZone } from "./capture";
@@ -320,6 +321,136 @@ async function openRescue(page: Page): Promise<void> {
   await page.locator(RESCUE).waitFor({ state: "attached" });
 }
 
+/** The six digits of the last code e-mail of a mailbox, read in the Brevo double (the runner's request, not the page's). */
+async function codeOf(page: Page, mailbox: Mailbox): Promise<string> {
+  const address = mailboxAddress(mailbox);
+  for (let attempt = 0; attempt < 50; attempt += 1) {
+    const response = await page.request.get(`${DOUBLE_ORIGIN}/messages`);
+    const messages = (await response.json()) as {
+      to?: { email?: string }[];
+      textContent?: string;
+    }[];
+    const text =
+      messages.filter((message) => message.to?.[0]?.email === address).at(-1)
+        ?.textContent ?? "";
+    const code = /^(\d{6})$/m.exec(text)?.[1];
+    if (code !== undefined) return code;
+    await page.waitForTimeout(100);
+  }
+  throw new Error(`no code for ${address}`);
+}
+
+/** From the address step to screen 3 (or E11.7): a real code requested, read in the double, typed. */
+async function passCode(page: Page, mailbox: Mailbox): Promise<void> {
+  await page.getByRole("textbox").first().fill(mailboxAddress(mailbox));
+  await page.locator("form button[type=submit]").click();
+  await page.locator("[data-otp-box]").first().waitFor({ state: "attached" });
+  await page
+    .locator("input[autocomplete=one-time-code]")
+    .fill(await codeOf(page, mailbox));
+}
+
+/**
+ * Screen 3 of a door (E11.5, E11.6), reached as a visitor does: the code of a mailbox of the run, then the answers of
+ * the state of the mockup (a company and its country; or a status and the terms, the country left empty, the form
+ * sent so that its summary shows the three missing answers).
+ */
+function reachDetails(
+  mailbox: Mailbox,
+  then: (page: Page) => Promise<void>,
+): (page: Page) => Promise<void> {
+  return async (page: Page): Promise<void> => {
+    await page.setExtraHTTPHeaders({ "x-real-ip": documentationAddress() });
+    await passCode(page, mailbox);
+    await page.locator(`${ENTRY_COLUMN} legend`).first().waitFor();
+    await then(page);
+    // The pointer leaves the form: no control of the state is shown hovered.
+    await page.mouse.move(0, 0);
+    await page.clock.runFor(SETTLE_DELAY_MS);
+  };
+}
+
+/** The state `infos-marque`: the company and the country of the mockup, the boxes left as they are. */
+async function brandAnswers(page: Page): Promise<void> {
+  await page
+    .locator("input[autocomplete=organization]")
+    .fill("Maison Azur SAS");
+  await page.locator("select[autocomplete=country]").selectOption("FR");
+  await page.locator("select[autocomplete=country]").blur();
+}
+
+/** The state `infos-createur`: an individual who accepted the terms, the country empty, the form sent (3 missing). */
+async function creatorAnswers(page: Page): Promise<void> {
+  await page
+    .locator('input[name="declaredStatus"][value="individual"]')
+    .check();
+  await page.locator(`${ENTRY_COLUMN} a[aria-haspopup=dialog]`).waitFor();
+  await page.locator(`label:has(a[aria-haspopup=dialog]) input`).check();
+  await page.locator("form button[type=submit]").click();
+  await page.locator(`${ENTRY_COLUMN} [role=group]`).waitFor();
+}
+
+/**
+ * The state `autre-role` (E11.7): the address signed up as a brand through the screens, then come back through the
+ * creator door; after the code, the card of the other role.
+ */
+async function reachOtherRole(page: Page): Promise<void> {
+  const mailbox: Mailbox = "visual-other-role";
+  await page.setExtraHTTPHeaders({ "x-real-ip": documentationAddress() });
+  await page.goto(
+    page.url().replace("/inscription/createur", "/inscription/marque"),
+  );
+  await page.locator("h1").waitFor();
+  await passCode(page, mailbox);
+  await page.locator(`${ENTRY_COLUMN} legend`).first().waitFor();
+  await brandAnswers(page);
+  await page.locator(`label:has(a[aria-haspopup=dialog]) input`).check();
+  await page.locator(`${ENTRY_COLUMN} hr + div input`).check();
+  await page.locator("form button[type=submit]").click();
+  await page.waitForURL(/\/fr\/marque$/);
+  await page.goto(
+    page.url().replace(/\/fr\/marque$/, "/fr/inscription/createur"),
+  );
+  await page.locator("h1").waitFor();
+  await passCode(page, mailbox);
+  await page.locator(`${ENTRY_COLUMN} p > b`).waitFor();
+  await page.locator("[data-otp-box]").first().waitFor({ state: "detached" });
+  await page.mouse.move(0, 0);
+  await page.clock.runFor(SETTLE_DELAY_MS);
+}
+
+/** The lines of screen 3 a door shows (E11b §3), by the screen of its sheet. */
+const DETAILS_LINES = {
+  meta: { mockup: ".a-meta", app: ENTRY_META },
+  title: { mockup: "h1", app: `${ENTRY_COLUMN} h1` },
+  note: { mockup: ".a-top > .c2", app: `${ENTRY_COLUMN} h1 + p` },
+  company: { mockup: "#i-co", app: "input[autocomplete=organization]" },
+  country: { mockup: "#i-country", app: "select[autocomplete=country]" },
+  language: {
+    mockup: ".seg",
+    app: `${ENTRY_COLUMN} span:has(> label > input[type=radio][value=fr])`,
+  },
+  status: {
+    mockup: "#i-status",
+    app: `${ENTRY_COLUMN} [role=radiogroup]`,
+  },
+  adult: {
+    mockup: "#c-age-l",
+    app: `${ENTRY_COLUMN} fieldset + fieldset > div:first-of-type > label`,
+  },
+  terms: { mockup: "#c-cgu-l", app: "label:has(a[aria-haspopup=dialog])" },
+  consent: { mockup: "#c-mkt-l", app: `${ENTRY_COLUMN} hr + div > label` },
+  heardFrom: {
+    mockup: "#i-src",
+    app: `${ENTRY_COLUMN} select:not([autocomplete])`,
+  },
+  submit: {
+    mockup: "#create",
+    app: `${ENTRY_COLUMN} form button[type=submit]`,
+  },
+  next: { mockup: "form > .xs", app: `${ENTRY_COLUMN} form > p:last-child` },
+} as const;
+
 /** The panel of help of the code (C51): the section that holds the numbered steps. */
 const RESCUE = `${ENTRY_COLUMN} section:has(> ol)`;
 
@@ -536,6 +667,67 @@ export const VISUAL_COUPLES: readonly VisualCouple[] = [
     "/fr/inscription/marque",
     [...CODE_LINES, ...CODE_HELP_LINES],
     reachCode("visual-code-help", openRescue),
+  ),
+  // RUE-04: screen 3 of each door, the creator's with its summary, and the account of the other role (E11.5 to E11.7).
+  entryCouple(
+    "E11.5",
+    "infos-marque",
+    "/fr/inscription/marque",
+    [
+      { name: "E11.5-S01", ...DETAILS_LINES.meta },
+      { name: "E11.5-S02", ...DETAILS_LINES.title },
+      { name: "E11.5-S03", ...DETAILS_LINES.note },
+      { name: "E11.5-S05", ...DETAILS_LINES.company },
+      { name: "E11.5-S06", ...DETAILS_LINES.country },
+      { name: "E11.5-S08", ...DETAILS_LINES.language },
+      { name: "E11.5-S11", ...DETAILS_LINES.terms },
+      { name: "E11.5-S12", ...DETAILS_LINES.consent },
+      { name: "E11.5-S13", ...DETAILS_LINES.heardFrom },
+      { name: "E11.5-S14", ...DETAILS_LINES.submit },
+      { name: "E11.5-S15", ...DETAILS_LINES.next },
+    ] as VisualCouple["matrix"],
+    reachDetails("visual-details-brand", brandAnswers),
+  ),
+  entryCouple(
+    "E11.6",
+    "infos-createur",
+    "/fr/inscription/createur",
+    [
+      { name: "E11.6-S01", ...DETAILS_LINES.meta },
+      { name: "E11.6-S02", ...DETAILS_LINES.country },
+      { name: "E11.6-S03", ...DETAILS_LINES.language },
+      { name: "E11.6-S04", ...DETAILS_LINES.status },
+      { name: "E11.6-S06", ...DETAILS_LINES.adult },
+      { name: "E11.6-S07", ...DETAILS_LINES.terms },
+      { name: "E11.6-S08", ...DETAILS_LINES.consent },
+      { name: "E11.6-S09", ...DETAILS_LINES.submit },
+    ] as VisualCouple["matrix"],
+    reachDetails("visual-details-creator", creatorAnswers),
+  ),
+  entryCouple(
+    "E11.7",
+    "autre-role",
+    "/fr/inscription/createur",
+    [
+      { name: "E11.7-S01", mockup: ".a-meta", app: ENTRY_META },
+      { name: "E11.7-S02", mockup: "h1", app: `${ENTRY_COLUMN} h1` },
+      {
+        name: "E11.7-S03",
+        mockup: ".notice--info",
+        app: `${ENTRY_COLUMN} div:has(> div > p > b)`,
+      },
+      {
+        name: "E11.7-S04",
+        mockup: ".btn--primary",
+        app: `${ENTRY_COLUMN} div:has(> button + button) > button:first-child`,
+      },
+      {
+        name: "E11.7-S05",
+        mockup: ".btn--text",
+        app: `${ENTRY_COLUMN} div:has(> button + button) > button:last-child`,
+      },
+    ] as VisualCouple["matrix"],
+    reachOtherRole,
   ),
 ];
 

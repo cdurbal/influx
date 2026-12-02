@@ -310,7 +310,8 @@ test("TD3.6: the terms dialog stays inside the KEO container, over an opaque bac
   await requestCode(page, t, address);
   await enterCode(page, t, address);
   await expect(title(page)).toContainText(t.signup.title.creator);
-  await page.getByRole("button", { name: t.signup.terms.read }).click();
+  // RUE-04 (RUE-B E11-Q20): « Read the terms » is a link in the line of its box, no longer a button.
+  await page.getByRole("link", { name: t.signup.terms.read }).click();
   const dialog = page.getByRole("dialog", { name: t.signup.terms.title });
   await expect(dialog).toBeVisible();
   const facts = await dialog.evaluate((element) => ({

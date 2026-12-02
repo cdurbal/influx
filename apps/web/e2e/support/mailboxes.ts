@@ -30,6 +30,10 @@ export const MAILBOXES = [
   "visual-code-sign-in",
   "visual-code-error",
   "visual-code-help",
+  // RUE-04: screen 3 of each door, and the address signed up as a brand that comes back through the creator door.
+  "visual-details-brand",
+  "visual-details-creator",
+  "visual-other-role",
 ] as const;
 
 export type Mailbox = (typeof MAILBOXES)[number];

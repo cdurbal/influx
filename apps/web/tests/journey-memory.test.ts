@@ -137,7 +137,7 @@ describe("firstStepOf and languagePageOf (RG130)", () => {
     expect(
       languagePageOf("signup", "creator", {
         kind: "notice",
-        notice: { kind: "signedUp", role: "creator" },
+        notice: { kind: "roleMismatch", role: "advertiser" },
       }),
     ).toBeNull();
   });

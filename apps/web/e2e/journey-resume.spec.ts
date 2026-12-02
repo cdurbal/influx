@@ -68,7 +68,7 @@ test("a reload on screen 3 of a door keeps the verified address, not the answers
   await expect(page).toHaveURL(/\/en\/signup\/brand$/);
   await expect(title(page)).toContainText(t.signup.title.advertiser);
   await expect(
-    page.getByText(fill(t.signup.verifiedEmail, "email", address)),
+    page.getByText(fill(t.signup.verifiedMeta, "email", address)),
   ).toBeVisible();
   await expect(page.getByLabel(t.signup.company.label)).toHaveValue("");
   await expect(page.getByLabel(t.signup.country.label.advertiser)).toHaveValue(
@@ -160,7 +160,7 @@ test("a reload after the code on the sign-in or the doors page asks for the door
   await expect(page).toHaveURL(/\/fr\/inscription\/createur$/);
   await expect(title(page)).toContainText(t.signup.title.creator);
   await expect(
-    page.getByText(fill(t.signup.verifiedEmail, "email", address)),
+    page.getByText(fill(t.signup.verifiedMeta, "email", address)),
   ).toBeVisible();
 });
 

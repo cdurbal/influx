@@ -110,8 +110,8 @@ export function StepTitle({
   children,
 }: {
   step: number | null;
-  /** The role of the sign-up, written once here (« Brand sign-up »). */
-  context?: string;
+  /** The role of the sign-up, written once here (« Brand sign-up »), or the verified address of screen 3. */
+  context?: ReactNode;
   /** What the person can do about the meta (« Change »), after it. */
   action?: ReactNode;
   lead?: ReactNode;
@@ -163,11 +163,4 @@ export function StepTitle({
       {lead === undefined ? null : <p className={ENTRY_LEAD_CLASSES}>{lead}</p>}
     </div>
   );
-}
-
-/** The mark of a required field, explained by `signup.requiredLegend`; hidden from screen readers,
- * which hear `required` on the control itself. */
-export function RequiredMark() {
-  const t = useTranslations("auth");
-  return <span aria-hidden="true">{t("requiredMark")}</span>;
 }

@@ -76,10 +76,8 @@ export const UNCALLED_MODULES: readonly string[] = [
   "CardActions",
   "ChipList",
   "DateField",
-  "Dialog",
   "Disclosure",
   "EmptyState",
-  "ErrorSummary",
   "FeedCard",
   "FilterBar",
   "FiltersDialog",
@@ -173,7 +171,6 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
     name: "an ErrorNotice that is not announced",
     pattern: /<ErrorNotice\b[^>]*?\bannounce=\{false\}/,
     files: [
-      "auth/SignupDetailsStep",
       "campaign/CampaignFormScreen",
       "campaign/CampaignSubmitPanel",
       "verification/BrandRequestState",
@@ -197,7 +194,6 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
     name: "a <dialog>",
     pattern: /<dialog\b/,
     files: [
-      "auth/TermsDialog",
       "member/ui/Dialog",
       "member/ui/FiltersDialog",
       // the whole screen of the gallery, on the base of C27 as C28 (RUB-09b)

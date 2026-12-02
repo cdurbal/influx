@@ -175,12 +175,14 @@ export function resendLineOf(
   return closed ? "none" : "resend";
 }
 
-/** A screen that ends the journey here, with a message (17 §2.5, §3.5). */
+/**
+ * A screen that ends the journey here, with a message (17 §2.5). A sign-up ends at the home of the role, without a
+ * screen of its own (RUE-P E11-Q24).
+ */
 export type JourneyNotice =
   | { kind: "roleMismatch"; role: SignupDoor }
   | { kind: "internal" }
-  | { kind: "suspended" }
-  | { kind: "signedUp"; role: SignupDoor };
+  | { kind: "suspended" };
 
 /** The page the journey was opened on: the sign-in page has no door (05 RG1, RG3). */
 export type JourneyEntry = "signIn" | "signup";

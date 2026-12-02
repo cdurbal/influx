@@ -1,15 +1,18 @@
 "use client";
 
-// Screen 3, the information (docs/mvp/17 §3.4 to §3.6; 05 RG4, RG11 to RG25, RG31, RG32, RG110,
-// RG111, RG115, RG120, RG124, D63). Two variants, never merged: the fields of one door only.
-// - Terms and consent: two boxes, never pre-checked, separated by a rule; ticking one never ticks
-//   the other (RG23). The consent label is the text of CONSENT_WORDING_KEYS[door], and that exact
-//   text is sent as proof (RG32).
-// - The terms shown in the panel are the version whose `id` is accepted (RG24).
-// - On an error: the list of the fields at the top AND a message per field, focus on the first
-//   invalid field, nothing lost (17 §3.5). The checks are those of the contract (signup-form.ts);
+// Screen 3, the information (docs/mvp/17 §3.4, §3.5; 05 RG4, RG11 to RG25, RG31, RG32, RG110, RG111, RG115, RG120,
+// RG124, D63; E11.5, E11.6). Two variants, never merged: the fields of one door only. A brand is asked neither a
+// status nor the 18 years (RUE-P E11-Q15): its body is `advertiserSignupBodySchema`, strict.
+// - The meta line says the step, the verified address and « Change » (the door, RUE-P E11-Q18); the sentence under
+//   the h1 says that every field is required but the last question: no asterisk.
+// - Two groups (« You », « Your commitments »), then the optional question, apart.
+// - Terms and consent: two boxes, never pre-checked, separated by a rule; ticking one never ticks the other (RG23).
+//   The consent label is the text of CONSENT_WORDING_KEYS[door], and that exact text is sent as proof (RG32).
+// - The terms shown in the dialog are the version whose `id` is accepted (RG24).
+// - A refused submission shows the summary of what is missing (C20), which takes the focus; each of its links focuses
+//   its field, and each field says its own message (C19), tied to it (RUE-P E11-Q21, RUE-B E11-Q20). The summary and
+//   the marks follow the typing, nothing is lost (17 §3.5). The checks are those of the contract (signup-form.ts);
 //   apps/api decides. No amount, no rate, no percentage anywhere (RG9).
-import { Notice } from "@/components/member/ui/Notice";
 import type { SignupDoor } from "@influx/contracts/auth";
 import {
   CONSENT_WORDING_KEYS,
@@ -23,49 +26,70 @@ import {
   useEffect,
   useId,
   useMemo,
-  useRef,
   useState,
   type FormEvent,
+  type MouseEvent,
 } from "react";
 import { readCurrentTerms } from "@/components/legal/legal-documents-api";
+import { ActionLink } from "@/components/member/ui/ActionLink";
+import { Button } from "@/components/member/ui/Button";
+import { ChoiceGroup } from "@/components/member/ui/ChoiceGroup";
+import { ErrorSummary } from "@/components/member/ui/ErrorSummary";
+import { Field } from "@/components/member/ui/Field";
+import { FieldMessage } from "@/components/member/ui/FieldMessage";
+import { memberControlClasses } from "@/components/member/ui/field-classes";
+import { useFieldIds } from "@/components/member/ui/field-ids";
+import {
+  SEGMENT_FIELDSET_CLASSES,
+  SEGMENT_RADIO_CLASSES,
+  segmentClasses,
+  segmentedTrackClasses,
+} from "@/components/member/ui/segmented-control-classes";
+import { TextField } from "@/components/member/ui/TextField";
+import { CircleCheckIcon } from "@/components/ui/icons";
 import { getLocalizedCountryOptions } from "@/content/country-codes";
 import { routing } from "@/i18n/routing";
+import { legalDocumentPath } from "@/lib/legal-documents";
 import {
-  CHOICE_INPUT_CLASSES,
-  CHOICE_ROW_CLASSES,
-  DIVIDER_CLASSES,
+  COMMITMENT_DIVIDER_CLASSES,
+  COMMITMENT_HELP_CLASSES,
+  commitmentBoxClasses,
+  commitmentRowClasses,
+  DETAILS_FORM_CLASSES,
+  DETAILS_LEGEND_CLASSES,
+  DETAILS_NEXT_CLASSES,
+  DETAILS_OPTIONAL_CLASSES,
+  detailsGroupClasses,
   FIELD_CLASSES,
-  FIELDSET_CLASSES,
   HELP_CLASSES,
-  inputClasses,
-  LABEL_CLASSES,
-  LEAD_CLASSES,
-  PRIMARY_SUBMIT_CLASSES,
+  LANGUAGE_HELP_CLASSES,
+  LANGUAGE_LEGEND_CLASSES,
   SECONDARY_BUTTON_CLASSES,
-  TEXT_BUTTON_CLASSES,
+  SENTENCE_LINK_CLASSES,
+  VERIFIED_META_CLASSES,
+  VERIFIED_META_ICON_CLASSES,
 } from "./auth-classes";
-import { RequiredMark, StepTitle } from "./AuthScreen";
+import { StepTitle } from "./AuthScreen";
 import { signUp } from "./member-auth";
 import {
   buildSignupBody,
+  shownSignupIssues,
   signupResultOf,
-  validateSignupDraft,
+  SIGNUP_SUMMARY_ITEMS,
   type AcquisitionInput,
   type SignupDraft,
   type SignupField,
-  type SignupFieldError,
   type SignupFieldIssue,
   type SignupResult,
 } from "./signup-form";
 import { TermsDialog } from "./TermsDialog";
-import { ErrorNotice } from "@/components/ui/ErrorNotice";
 
 type TermsState =
   | { kind: "loading" }
   | { kind: "ready"; terms: CurrentTermsResponse }
   | { kind: "unavailable" };
 
-/** A refusal shown at the top of the form, the answers kept. */
+/** A refusal of the service, said at the top of the form, the answers kept. */
 type FormMessage = "countryBlocked" | "unavailable" | null;
 
 /** The outcomes the parent handles: a session opened, or no way forward from this screen. */
@@ -73,8 +97,6 @@ export type SignupExit = Extract<
   SignupResult,
   { kind: "signedUp" | "accountUnavailable" | "sessionLost" }
 >;
-
-type FocusableField = HTMLInputElement | HTMLSelectElement;
 
 export function SignupDetailsStep({
   door,
@@ -97,25 +119,28 @@ export function SignupDetailsStep({
 }) {
   const t = useTranslations("auth");
   const locale = useLocale();
-  const fieldRefs = useRef<Partial<Record<SignupField, FocusableField | null>>>(
-    {},
-  );
-  const ids = {
-    summary: useId(),
-    company: useId(),
-    companyError: useId(),
-    country: useId(),
-    countryHelp: useId(),
-    countryError: useId(),
-    languageHelp: useId(),
-    statusError: useId(),
-    adultHelp: useId(),
-    adultError: useId(),
-    heardFrom: useId(),
-    termsError: useId(),
-    consentError: useId(),
+  const base = useId();
+  // The ids of the controls, by which the links of the summary focus them (stable: the summary names them).
+  const ids: Record<SignupField, string> = {
+    companyName: `${base}-company`,
+    countryCode: `${base}-country`,
+    declaredStatus: `${base}-status`,
+    adultAttested: `${base}-adult`,
+    termsAccepted: `${base}-terms`,
+    marketingConsent: `${base}-consent`,
   };
-  const [issues, setIssues] = useState<SignupFieldIssue[]>([]);
+  const country = useFieldIds(ids.countryCode);
+  const heardFrom = useFieldIds(`${base}-heard-from`);
+  const languageHelpId = `${base}-language-help`;
+  const languageName = `${base}-language`;
+  const messages = {
+    adult: `${base}-adult-error`,
+    terms: `${base}-terms-error`,
+    consent: `${base}-consent-error`,
+    service: `${base}-service`,
+  };
+  // The number of refused submissions: none yet, nothing is marked; each one brings the summary back to the focus.
+  const [refusals, setRefusals] = useState(0);
   const [formMessage, setFormMessage] = useState<FormMessage>(null);
   const [termsOutdated, setTermsOutdated] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -150,8 +175,10 @@ export function SignupDetailsStep({
     onDraftChange({ ...draft, ...changes });
   }
 
-  function errorOf(field: SignupField): SignupFieldError | null {
-    return issues.find((issue) => issue.field === field)?.error ?? null;
+  const issues = shownSignupIssues(door, draft, refusals > 0);
+
+  function errorOf(field: SignupField): SignupFieldIssue | null {
+    return issues.find((issue) => issue.field === field) ?? null;
   }
 
   function fieldMessage(issue: SignupFieldIssue): string {
@@ -171,12 +198,19 @@ export function SignupDetailsStep({
     }
   }
 
-  /** The ids of a control's help and error texts, for aria-describedby. */
-  function describedBy(
-    ...parts: ReadonlyArray<string | false | null>
-  ): string | undefined {
-    const value = parts.filter(Boolean).join(" ");
-    return value === "" ? undefined : value;
+  function messageOf(field: SignupField): string | null {
+    const issue = errorOf(field);
+    return issue === null ? null : fieldMessage(issue);
+  }
+
+  function focusField(field: SignupField) {
+    document.getElementById(ids[field])?.focus();
+  }
+
+  function openTerms(event: MouseEvent<HTMLAnchorElement>) {
+    // Without script, the link opens the page of the terms; with it, the dialog keeps everything typed (RG111).
+    event.preventDefault();
+    setTermsOpen(true);
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -185,11 +219,9 @@ export function SignupDetailsStep({
       return; // 05 RG110: a double submission has no effect; offline, the banner explains.
     }
     setFormMessage(null);
-    const found = validateSignupDraft(door, draft);
-    setIssues(found);
-    const first = found[0];
-    if (first !== undefined) {
-      fieldRefs.current[first.field]?.focus();
+    if (shownSignupIssues(door, draft, true).length > 0) {
+      // E11.5 §5: the summary appears (or comes back) and takes the focus; its title is read.
+      setRefusals((count) => count + 1);
       return;
     }
     if (terms.kind !== "ready") {
@@ -213,14 +245,14 @@ export function SignupDetailsStep({
         case "countryBlocked":
           // 05 RG8: a neutral message, nothing created; the country stays editable.
           setFormMessage("countryBlocked");
-          fieldRefs.current.countryCode?.focus();
+          focusField("countryCode");
           return;
         case "termsOutdated":
           // 05 RG25: a newer version is in force; it must be read and accepted again.
           update({ termsAccepted: false });
           setTermsOutdated(true);
           reloadTerms();
-          fieldRefs.current.termsAccepted?.focus();
+          focusField("termsAccepted");
           return;
         case "unavailable":
           setFormMessage("unavailable");
@@ -233,14 +265,13 @@ export function SignupDetailsStep({
     }
   }
 
-  const companyError = errorOf("companyName");
-  const countryError = errorOf("countryCode");
-  const statusError = errorOf("declaredStatus");
-  const adultError = errorOf("adultAttested");
-  const termsError = errorOf("termsAccepted");
-  const consentError = errorOf("marketingConsent");
+  const companyError = messageOf("companyName");
+  const countryError = messageOf("countryCode");
+  const statusError = messageOf("declaredStatus");
+  const adultError = messageOf("adultAttested");
+  const consentError = messageOf("marketingConsent");
   const termsMessage =
-    termsError !== null
+    errorOf("termsAccepted") !== null
       ? t("signup.terms.errors.required")
       : termsOutdated
         ? t("signup.terms.errors.outdated")
@@ -248,211 +279,293 @@ export function SignupDetailsStep({
 
   return (
     <>
-      <StepTitle step={3}>{t(`signup.title.${door}`)}</StepTitle>
-      <p className={LEAD_CLASSES}>{t("signup.verifiedEmail", { email })}</p>
-      <div className="flex flex-wrap items-center gap-2">
-        <p className="text-md text-text-primary">
-          {t.rich(`step1.roleRecap.${door}`, {
-            strong: (chunks) => (
-              <strong className="font-bold uppercase">{chunks}</strong>
-            ),
-          })}
-        </p>
-        <button
-          type="button"
-          onClick={onChangeDoor}
-          className={TEXT_BUTTON_CLASSES}
-        >
-          {t("step1.roleChange")}
-        </button>
-      </div>
-      <p className={HELP_CLASSES}>{t("signup.requiredLegend")}</p>
-      {issues.length > 0 ? (
-        <ErrorNotice id={ids.summary}>
-          <p className="font-semibold">{t("signup.errors.summary")}</p>
-          <ul className="list-disc pl-5">
-            {issues.map((issue) => (
-              <li key={issue.field}>{fieldMessage(issue)}</li>
-            ))}
-          </ul>
-        </ErrorNotice>
-      ) : null}
-      {formMessage !== null ? (
-        <ErrorNotice>{t(`signup.errors.${formMessage}`)}</ErrorNotice>
-      ) : null}
-      <form noValidate onSubmit={submit} className="flex flex-col gap-6">
-        {door === "advertiser" ? (
-          <div className={FIELD_CLASSES}>
-            <label htmlFor={ids.company} className={LABEL_CLASSES}>
-              {t("signup.company.label")} <RequiredMark />
-            </label>
-            <input
-              ref={(element) => {
-                fieldRefs.current.companyName = element;
-              }}
-              id={ids.company}
-              type="text"
-              autoComplete="organization"
-              maxLength={COMPANY_NAME_MAX_LENGTH}
-              required
-              value={draft.companyName}
-              aria-invalid={companyError !== null ? true : undefined}
-              aria-describedby={describedBy(
-                companyError !== null && ids.companyError,
-              )}
-              onChange={(event) => update({ companyName: event.target.value })}
-              className={inputClasses(companyError !== null)}
+      <StepTitle
+        step={3}
+        context={
+          <span className={VERIFIED_META_CLASSES}>
+            <CircleCheckIcon
+              aria-hidden="true"
+              className={VERIFIED_META_ICON_CLASSES}
             />
-            {companyError !== null ? (
-              <ErrorNotice id={ids.companyError} announce={false}>
-                {t(`signup.company.errors.${companyError}`)}
-              </ErrorNotice>
-            ) : null}
+            <span>{t("signup.verifiedMeta", { email })}</span>
+          </span>
+        }
+        action={
+          <ActionLink dense onClick={onChangeDoor}>
+            {t("step1.roleChange")}
+          </ActionLink>
+        }
+        lead={t("signup.requiredNote")}
+      >
+        {t(`signup.title.${door}`)}
+      </StepTitle>
+      <form noValidate onSubmit={submit} className={DETAILS_FORM_CLASSES}>
+        <ErrorSummary
+          key={refusals}
+          // Not the DOM attribute: C20 focuses its box when it appears, which is only after a refused submission
+          // (E11.5 §5, RUE-P E11-Q21), never at the first render of the page; each refusal remounts it (`key`).
+          // eslint-disable-next-line jsx-a11y/no-autofocus
+          autoFocus
+          title={t("signup.summary.title", { count: issues.length })}
+          items={issues.map((issue) => ({
+            fieldId: ids[issue.field],
+            label: t(
+              `signup.summary.item.${SIGNUP_SUMMARY_ITEMS[issue.field]}`,
+            ),
+            reason: "",
+          }))}
+        />
+        {formMessage === null ? null : (
+          <div role="alert">
+            <FieldMessage kind="error" id={messages.service}>
+              {t(`signup.errors.${formMessage}`)}
+            </FieldMessage>
           </div>
-        ) : null}
+        )}
 
-        <div className={FIELD_CLASSES}>
-          <label htmlFor={ids.country} className={LABEL_CLASSES}>
-            {t(`signup.country.label.${door}`)} <RequiredMark />
-          </label>
-          <select
-            ref={(element) => {
-              fieldRefs.current.countryCode = element;
-            }}
-            id={ids.country}
-            required
-            autoComplete="country"
-            value={draft.countryCode}
-            aria-invalid={countryError !== null ? true : undefined}
-            aria-describedby={describedBy(
-              ids.countryHelp,
-              countryError !== null && ids.countryError,
-            )}
-            onChange={(event) => update({ countryCode: event.target.value })}
-            className={inputClasses(countryError !== null)}
-          >
-            <option value="">{t("signup.country.emptyOption")}</option>
-            {countries.map((country) => (
-              <option key={country.code} value={country.code}>
-                {country.name}
-              </option>
-            ))}
-          </select>
-          <Notice tone="info" id={ids.countryHelp} announce={false}>
-            {t("signup.country.help")}
-          </Notice>
-          {countryError !== null ? (
-            <ErrorNotice id={ids.countryError} announce={false}>
-              {t("signup.country.errors.required")}
-            </ErrorNotice>
-          ) : null}
-        </div>
-
-        <fieldset
-          className={FIELDSET_CLASSES}
-          aria-describedby={ids.languageHelp}
-        >
-          <legend className={LABEL_CLASSES}>
-            {t("signup.language.legend")} <RequiredMark />
+        <fieldset className={detailsGroupClasses(true)}>
+          <legend className={DETAILS_LEGEND_CLASSES}>
+            {t("signup.group.you")}
           </legend>
-          <p id={ids.languageHelp} className={HELP_CLASSES}>
-            {t("signup.language.help")}
-          </p>
-          {routing.locales.map((option) => (
-            <label key={option} className={CHOICE_ROW_CLASSES}>
-              <input
-                type="radio"
-                name="preferredLanguage"
-                value={option}
-                checked={draft.preferredLanguage === option}
-                onChange={() => update({ preferredLanguage: option })}
-                className={CHOICE_INPUT_CLASSES}
-              />
-              <span lang={option}>{t(`language.${option}`)}</span>
-            </label>
-          ))}
-        </fieldset>
+          {door === "advertiser" ? (
+            <TextField
+              id={ids.companyName}
+              name="companyName"
+              label={t("signup.company.label")}
+              value={draft.companyName}
+              onChange={(value) => update({ companyName: value })}
+              maxLength={COMPANY_NAME_MAX_LENGTH}
+              autoComplete="organization"
+              aria-required="true"
+              error={companyError}
+            />
+          ) : null}
 
-        {door === "creator" ? (
-          <>
-            <fieldset
-              className={FIELDSET_CLASSES}
-              aria-describedby={describedBy(
-                statusError !== null && ids.statusError,
-              )}
+          <Field
+            ids={country}
+            kind="single"
+            label={t(`signup.country.label.${door}`)}
+            help={t("signup.country.help")}
+            error={countryError}
+            width="md"
+          >
+            <select
+              id={country.control}
+              required
+              autoComplete="country"
+              value={draft.countryCode}
+              aria-invalid={countryError !== null ? true : undefined}
+              aria-describedby={
+                [
+                  country.help,
+                  countryError !== null && country.error,
+                  formMessage === "countryBlocked" && messages.service,
+                ]
+                  .filter(Boolean)
+                  .join(" ") || undefined
+              }
+              onChange={(event) => update({ countryCode: event.target.value })}
+              className={memberControlClasses(countryError !== null)}
             >
-              <legend className={LABEL_CLASSES}>
-                {t("signup.status.legend")} <RequiredMark />
-              </legend>
-              {DECLARED_STATUSES.map((status, index) => (
-                <label key={status} className={CHOICE_ROW_CLASSES}>
+              <option value="">{t("signup.country.emptyOption")}</option>
+              {countries.map((option) => (
+                <option key={option.code} value={option.code}>
+                  {option.name}
+                </option>
+              ))}
+            </select>
+          </Field>
+
+          {/* C22 (E11.5-S08): a choice of two segments, each written in its own language. */}
+          <fieldset
+            className={SEGMENT_FIELDSET_CLASSES}
+            aria-describedby={languageHelpId}
+          >
+            <legend className={LANGUAGE_LEGEND_CLASSES}>
+              {t("signup.language.legend")}
+            </legend>
+            <p id={languageHelpId} className={LANGUAGE_HELP_CLASSES}>
+              {t("signup.language.help")}
+            </p>
+            <span className={segmentedTrackClasses("radio")}>
+              {routing.locales.map((option) => (
+                <label
+                  key={option}
+                  lang={option}
+                  className={segmentClasses(
+                    "radio",
+                    draft.preferredLanguage === option,
+                  )}
+                >
                   <input
-                    ref={
-                      index === 0
-                        ? (element) => {
-                            fieldRefs.current.declaredStatus = element;
-                          }
-                        : undefined
-                    }
                     type="radio"
-                    name="declaredStatus"
-                    value={status}
-                    required
-                    checked={draft.declaredStatus === status}
-                    onChange={() => update({ declaredStatus: status })}
-                    className={CHOICE_INPUT_CLASSES}
+                    name={languageName}
+                    value={option}
+                    checked={draft.preferredLanguage === option}
+                    onChange={() => update({ preferredLanguage: option })}
+                    className={SEGMENT_RADIO_CLASSES}
                   />
-                  <span>{t(`signup.status.${status}`)}</span>
+                  {t(`language.${option}`)}
                 </label>
               ))}
-              {statusError !== null ? (
-                <ErrorNotice id={ids.statusError} announce={false}>
-                  {t("signup.status.errors.required")}
-                </ErrorNotice>
-              ) : null}
-            </fieldset>
+            </span>
+          </fieldset>
 
+          {door === "creator" ? (
+            <ChoiceGroup
+              type="radio"
+              id={ids.declaredStatus}
+              name="declaredStatus"
+              label={t("signup.status.legend")}
+              value={draft.declaredStatus === "" ? null : draft.declaredStatus}
+              onChange={(code) => {
+                const status = DECLARED_STATUSES.find(
+                  (option) => option === code,
+                );
+                update({ declaredStatus: status ?? "" });
+              }}
+              options={DECLARED_STATUSES.map((status) => ({
+                code: status,
+                label: t(`signup.status.${status}`),
+              }))}
+              aria-required="true"
+              error={statusError}
+            />
+          ) : null}
+        </fieldset>
+
+        <fieldset className={detailsGroupClasses(false)}>
+          <legend className={DETAILS_LEGEND_CLASSES}>
+            {t("signup.group.commitments")}
+          </legend>
+          {door === "creator" ? (
             <div className={FIELD_CLASSES}>
-              <label className={CHOICE_ROW_CLASSES}>
+              <label className={commitmentRowClasses(adultError !== null)}>
                 <input
-                  ref={(element) => {
-                    fieldRefs.current.adultAttested = element;
-                  }}
+                  id={ids.adultAttested}
                   type="checkbox"
                   required
                   checked={draft.adultAttested}
                   aria-invalid={adultError !== null ? true : undefined}
-                  aria-describedby={describedBy(
-                    ids.adultHelp,
-                    adultError !== null && ids.adultError,
-                  )}
+                  aria-describedby={
+                    adultError !== null ? messages.adult : undefined
+                  }
                   onChange={(event) =>
                     update({ adultAttested: event.target.checked })
                   }
-                  className={CHOICE_INPUT_CLASSES}
+                  className={commitmentBoxClasses(adultError !== null)}
                 />
                 <span>
-                  {t("signup.adult.label")} <RequiredMark />
+                  {t("signup.adult.label")}
+                  <span className={COMMITMENT_HELP_CLASSES}>
+                    {t("signup.adult.help")}
+                  </span>
                 </span>
               </label>
-              <p id={ids.adultHelp} className={HELP_CLASSES}>
-                {t("signup.adult.help")}
-              </p>
-              {adultError !== null ? (
-                <ErrorNotice id={ids.adultError} announce={false}>
-                  {t("signup.adult.errors.required")}
-                </ErrorNotice>
-              ) : null}
+              {adultError === null ? null : (
+                <FieldMessage kind="error" id={messages.adult}>
+                  {adultError}
+                </FieldMessage>
+              )}
             </div>
-          </>
-        ) : null}
+          ) : null}
 
-        <div className={FIELD_CLASSES}>
-          <label htmlFor={ids.heardFrom} className={LABEL_CLASSES}>
-            {t("signup.heardFrom.label")}
-          </label>
+          <div className={FIELD_CLASSES}>
+            <label className={commitmentRowClasses(termsMessage !== null)}>
+              <input
+                id={ids.termsAccepted}
+                type="checkbox"
+                required
+                checked={draft.termsAccepted}
+                aria-invalid={termsMessage !== null ? true : undefined}
+                aria-describedby={
+                  termsMessage !== null ? messages.terms : undefined
+                }
+                onChange={(event) =>
+                  update({ termsAccepted: event.target.checked })
+                }
+                className={commitmentBoxClasses(termsMessage !== null)}
+              />
+              <span>
+                {t("signup.terms.label")}
+                {terms.kind === "ready" ? (
+                  <>
+                    {" "}
+                    <a
+                      href={legalDocumentPath("terms_of_service", locale)}
+                      aria-haspopup="dialog"
+                      onClick={openTerms}
+                      className={SENTENCE_LINK_CLASSES}
+                    >
+                      {t("signup.terms.read")}
+                    </a>
+                  </>
+                ) : null}
+              </span>
+            </label>
+            {terms.kind === "loading" ? (
+              <p role="status" className={HELP_CLASSES}>
+                {t("signup.terms.loading")}
+              </p>
+            ) : terms.kind === "unavailable" ? (
+              <div className="flex flex-col items-start gap-2">
+                <FieldMessage kind="error">
+                  {t("signup.terms.unavailable")}
+                </FieldMessage>
+                <button
+                  type="button"
+                  onClick={reloadTerms}
+                  className={SECONDARY_BUTTON_CLASSES}
+                >
+                  {t("signup.terms.retry")}
+                </button>
+              </div>
+            ) : null}
+            {termsMessage === null ? null : (
+              <FieldMessage kind="error" id={messages.terms}>
+                {termsMessage}
+              </FieldMessage>
+            )}
+          </div>
+
+          <hr className={COMMITMENT_DIVIDER_CLASSES} />
+
+          <div className={FIELD_CLASSES}>
+            <label className={commitmentRowClasses(consentError !== null)}>
+              <input
+                id={ids.marketingConsent}
+                type="checkbox"
+                required
+                checked={draft.marketingConsent}
+                aria-invalid={consentError !== null ? true : undefined}
+                aria-describedby={
+                  consentError !== null ? messages.consent : undefined
+                }
+                onChange={(event) =>
+                  update({ marketingConsent: event.target.checked })
+                }
+                className={commitmentBoxClasses(consentError !== null)}
+              />
+              {/* RG32: this exact text is the one sent as proof; nothing is added inside it. */}
+              <span>{t(CONSENT_WORDING_KEYS[door])}</span>
+            </label>
+            {consentError === null ? null : (
+              <FieldMessage kind="error" id={messages.consent}>
+                {consentError}
+              </FieldMessage>
+            )}
+          </div>
+        </fieldset>
+
+        <Field
+          ids={heardFrom}
+          kind="single"
+          label={t("signup.heardFrom.label")}
+          width="md"
+          className={DETAILS_OPTIONAL_CLASSES}
+        >
           <select
-            id={ids.heardFrom}
+            id={heardFrom.control}
             value={draft.heardFrom}
             onChange={(event) => {
               const answer = HEARD_FROM_ANSWERS.find(
@@ -460,7 +573,7 @@ export function SignupDetailsStep({
               );
               update({ heardFrom: answer ?? "" });
             }}
-            className={inputClasses(false)}
+            className={memberControlClasses(false)}
           >
             <option value="">{t("signup.heardFrom.emptyOption")}</option>
             {HEARD_FROM_ANSWERS.map((answer) => (
@@ -469,103 +582,18 @@ export function SignupDetailsStep({
               </option>
             ))}
           </select>
-        </div>
+        </Field>
 
-        <hr className={DIVIDER_CLASSES} />
-
-        <div className={FIELD_CLASSES}>
-          <label className={CHOICE_ROW_CLASSES}>
-            <input
-              ref={(element) => {
-                fieldRefs.current.termsAccepted = element;
-              }}
-              type="checkbox"
-              required
-              checked={draft.termsAccepted}
-              aria-invalid={termsMessage !== null ? true : undefined}
-              aria-describedby={describedBy(
-                termsMessage !== null && ids.termsError,
-              )}
-              onChange={(event) =>
-                update({ termsAccepted: event.target.checked })
-              }
-              className={CHOICE_INPUT_CLASSES}
-            />
-            <span>
-              {t("signup.terms.label")} <RequiredMark />
-            </span>
-          </label>
-          {terms.kind === "ready" ? (
-            <button
-              type="button"
-              aria-haspopup="dialog"
-              onClick={() => setTermsOpen(true)}
-              className={TEXT_BUTTON_CLASSES}
-            >
-              {t("signup.terms.read")}
-            </button>
-          ) : terms.kind === "loading" ? (
-            <p role="status" className={HELP_CLASSES}>
-              {t("signup.terms.loading")}
-            </p>
-          ) : (
-            <div className="flex flex-col gap-2">
-              <ErrorNotice>{t("signup.terms.unavailable")}</ErrorNotice>
-              <button
-                type="button"
-                onClick={reloadTerms}
-                className={SECONDARY_BUTTON_CLASSES}
-              >
-                {t("signup.terms.retry")}
-              </button>
-            </div>
-          )}
-          {termsMessage !== null ? (
-            <ErrorNotice id={ids.termsError} announce={false}>
-              {termsMessage}
-            </ErrorNotice>
-          ) : null}
-        </div>
-
-        <hr className={DIVIDER_CLASSES} />
-
-        <div className={FIELD_CLASSES}>
-          <label className={CHOICE_ROW_CLASSES}>
-            <input
-              ref={(element) => {
-                fieldRefs.current.marketingConsent = element;
-              }}
-              type="checkbox"
-              required
-              checked={draft.marketingConsent}
-              aria-invalid={consentError !== null ? true : undefined}
-              aria-describedby={describedBy(
-                consentError !== null && ids.consentError,
-              )}
-              onChange={(event) =>
-                update({ marketingConsent: event.target.checked })
-              }
-              className={CHOICE_INPUT_CLASSES}
-            />
-            {/* RG32: this exact text is the one sent as proof; nothing is added inside it. */}
-            <span>
-              <span>{t(CONSENT_WORDING_KEYS[door])}</span> <RequiredMark />
-            </span>
-          </label>
-          {consentError !== null ? (
-            <ErrorNotice id={ids.consentError} announce={false}>
-              {t("signup.consent.errors.required")}
-            </ErrorNotice>
-          ) : null}
-        </div>
-
-        <button
+        <Button
           type="submit"
-          aria-disabled={busy || !online || undefined}
-          className={PRIMARY_SUBMIT_CLASSES}
+          block
+          busy={busy}
+          busyLabel={t("signup.submitBusy")}
+          aria-disabled={!online ? true : undefined}
         >
-          {busy ? t("signup.submitBusy") : t("signup.submit")}
-        </button>
+          {t("signup.submit")}
+        </Button>
+        <p className={DETAILS_NEXT_CLASSES}>{t("signup.next")}</p>
       </form>
       {terms.kind === "ready" ? (
         <TermsDialog

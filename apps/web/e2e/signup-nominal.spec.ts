@@ -2,12 +2,19 @@
 // form; 05 CA1, CA2, CA22; 17 §3): door, address, code read in the Brevo double, information,
 // space. Then what the sign-up left: the account and its role, the terms in force accepted, the
 // consent given under the exact wording on screen (RG32), and the three lines of EC-10.
+// RUE-04 (E11.5 to E11.7): screen 3 of each door is read on the way, then the address signed up comes back through the
+// door of the other role (E11.7, RG67), one sense per test: the cases of E11.7 ride on the account each test has just
+// made (EC-04-2), where `journey-resume.spec.ts` would have to make one more.
+import type { Page } from "@playwright/test";
+import { advertiserSignupBodySchema } from "@influx/contracts/signup";
+import { expectNoAxeViolation } from "./support/axe";
 import { signedUpAccount } from "./support/database";
 import {
   AUTH_LABELS,
   consentBox,
   enterCode,
   expect,
+  expectArrivalAt,
   fill,
   lastCodeEmail,
   mailboxAddress,
@@ -16,7 +23,40 @@ import {
   termsBox,
   test,
   title,
+  type AuthLabels,
 } from "./support/journey";
+
+/** The value of `{role, select, advertiser {…} other {…}}` in a wording, for a role (E11.7, EC-RUE-01-6). */
+function withRole(wording: string, role: "advertiser" | "creator"): string {
+  return wording.replace(
+    /\{role, select, advertiser \{([^}]*)\} other \{([^}]*)\}\}/g,
+    (_match, advertiser: string, other: string) =>
+      role === "advertiser" ? advertiser : other,
+  );
+}
+
+/** The role written in bold in the notice of E11.7, still a `select` of ICU. */
+function roleWordOf(t: AuthLabels): string {
+  return /<strong>(.*?)<\/strong>/.exec(t.roleMismatch.notice)?.[1] ?? "";
+}
+
+/** The plural of `{count, plural, one {…} other {…}}` for a count over one. */
+function pluralOf(wording: string, count: number): string {
+  return (/other \{([^}]*)\}\}$/.exec(wording)?.[1] ?? "").replace(
+    "#",
+    String(count),
+  );
+}
+
+/** The meta line of a step: the paragraph right before its h1 (E11a §2). */
+function metaLine(page: Page) {
+  return page.locator("p:has(+ h1)");
+}
+
+/** « Step 3 of 3 » in the language of the labels. */
+function stepThree(t: AuthLabels): string {
+  return t.progress.replace("{current}", "3").replace("{total}", "3");
+}
 
 const QUEUE_OF_A_SIGNUP = [
   "apollo_contact",
@@ -63,24 +103,73 @@ test("a brand signs up through its door, in French (CA1, CA2, CA22, EC-10)", asy
   await expect(field).toHaveValue("1");
   await enterCode(page, t, address, { spaced: true });
 
-  await expect(title(page)).toContainText(t.signup.title.advertiser);
+  // E11.5-T01 (RUE-04; E11b §2, §3; RUE-P E11-Q15, Q18; RUE-S §2): the meta line says the step, the verified
+  // address and « Change » (the door); the sentence under the h1 replaces the asterisks; two groups; a brand is asked
+  // neither a status nor the 18 years; the frozen wordings of the boxes are on the screen (RUE-T1). axe: the creator's
+  // screen 3 with its summary, below (one pass for the two variants, the e2e budget of RUE-04).
+  await expect(title(page)).toHaveText(t.signup.title.advertiser);
+  await expect(metaLine(page)).toContainText(stepThree(t));
+  await expect(metaLine(page)).toContainText(
+    fill(t.signup.verifiedMeta, "email", address),
+  );
   await expect(
-    page.getByText(fill(t.signup.verifiedEmail, "email", address)),
+    metaLine(page).getByRole("button", { name: t.step1.roleChange }),
   ).toBeVisible();
+  await expect(title(page)).toHaveAccessibleDescription(stepThree(t));
+  await expect(page.getByText(t.signup.requiredNote)).toBeVisible();
+  await expect(page.locator("main").getByText("*")).toHaveCount(0);
+  for (const legend of [t.signup.group.you, t.signup.group.commitments]) {
+    await expect(page.locator("legend", { hasText: legend })).toBeVisible();
+  }
+  await expect(
+    page.getByRole("radio", { name: t.signup.status.individual }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("checkbox", { name: t.signup.adult.label }),
+  ).toHaveCount(0);
+  await expect(page.getByText(t.signup.terms.label)).toBeVisible();
+  await expect(page.getByText(t.signup.consent.advertiser.label)).toBeVisible();
+  await expect(page.getByRole("radio", { name: t.language.fr })).toBeChecked();
+  // E11-Q19: the six answers of the contract, after the empty one.
+  await expect(
+    page.getByLabel(t.signup.heardFrom.label).locator("option"),
+  ).toHaveCount(7);
   // D63, RG23: neither box is ever ticked for the member.
   await expect(termsBox(page, t)).not.toBeChecked();
   await expect(consentBox(page, t, "advertiser")).not.toBeChecked();
 
+  // E11.5-T04 (RG24, RUE-B §6): « Read the terms » opens the dialog of the spaces; `Escape` closes it, the focus comes
+  // back to the link, and nothing typed or ticked has moved.
   await page.getByLabel(t.signup.company.label).fill("Maison E2E");
+  const read = page.getByRole("link", { name: t.signup.terms.read });
+  await read.click();
+  const dialog = page.getByRole("dialog", { name: t.signup.terms.title });
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(read).toBeFocused();
+  await expect(termsBox(page, t)).not.toBeChecked();
+  await expect(page.getByLabel(t.signup.company.label)).toHaveValue(
+    "Maison E2E",
+  );
+
   await page.getByLabel(t.signup.country.label.advertiser).selectOption("GB");
   await termsBox(page, t).check();
   await consentBox(page, t, "advertiser").check();
+  // RUE-T2 (E11-Q15, I-4): what leaves is the strict body of a brand, nothing more.
+  const sent = page.waitForRequest(
+    (request) =>
+      request.method() === "POST" && request.url().endsWith("/api/v1/signup"),
+  );
   await page.getByRole("button", { name: t.signup.submit }).click();
+  const body: unknown = (await sent).postDataJSON();
+  expect(advertiserSignupBodySchema.safeParse(body).success).toBe(true);
+  expect(body).not.toHaveProperty("declaredStatus");
+  expect(body).not.toHaveProperty("adultAttested");
 
-  await expect(title(page)).toContainText(t.signup.success.title);
-  await page.getByRole("link", { name: t.goToSpace }).click();
-  await expect(page).toHaveURL(/\/fr\/marque$/);
-  await expect(title(page)).toContainText(t.home.advertiser.title);
+  // E11.5-CA10, E11-Q24 (the assertions of `signup.success` and `goToSpace` replaced): the home of the brand at once,
+  // its h1 focused.
+  await expectArrivalAt(page, t, "advertiser");
 
   const account = await signedUpAccount(address);
   expect(account).toEqual({
@@ -106,6 +195,43 @@ test("a brand signs up through its door, in French (CA1, CA2, CA22, EC-10)", asy
     ],
     queue: QUEUE_OF_A_SIGNUP,
   });
+
+  // E11.7-T01, T02 (RUE-P, RUE-S E11-Q22; RG67; I-4): the same address through the creator door. After the code, the
+  // card names the real role and offers two actions. A sign-out that fails keeps the card, with its error and « Try
+  // again », never the address step with the session open; once it succeeds, the address step of the creator door
+  // opens with an empty field, and the session is closed (GET /v1/me answers 401).
+  await open(page, "/fr/inscription/createur");
+  await requestCode(page, t, address);
+  await enterCode(page, t, address);
+  await expect(title(page)).toHaveText(t.roleMismatch.title);
+  await expect(metaLine(page)).toHaveText(t.context.signup.creator);
+  await expect(page.locator("main p > b")).toHaveText(
+    withRole(roleWordOf(t), "advertiser"),
+  );
+  await expect(
+    page.getByRole("button", {
+      name: withRole(t.roleMismatch.goToSpace, "advertiser"),
+    }),
+  ).toBeVisible();
+  await page.route("**/api/v1/auth/logout", (route) =>
+    route.abort("internetdisconnected"),
+  );
+  await page.getByRole("button", { name: t.roleMismatch.otherAddress }).click();
+  await expect(page.locator("main").getByRole("alert")).toHaveText(
+    t.roleMismatch.signOutError,
+  );
+  await expect(title(page)).toHaveText(t.roleMismatch.title);
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  const signedOut = page.waitForResponse("**/api/v1/auth/logout");
+  await page.getByRole("button", { name: t.roleMismatch.retry }).click();
+  expect((await signedOut).ok()).toBe(true);
+  await expect(title(page)).toHaveText(t.step1.title);
+  await expect(metaLine(page)).toContainText(t.context.signup.creator);
+  await expect(page.getByLabel(t.step1.emailLabel)).toHaveValue("");
+  // The space of the brand reads the session again: GET /v1/me answers 401, and the shell sends to the sign-in page.
+  const me = page.waitForResponse("**/api/v1/me");
+  await page.goto("/fr/marque");
+  expect((await me).status()).toBe(401);
 });
 
 test("a creator chooses the creator door and signs up, in English (CA1, CA2, RG20, EC-10)", async ({
@@ -121,26 +247,56 @@ test("a creator chooses the creator door and signs up, in English (CA1, CA2, RG2
   await requestCode(page, t, address);
   await enterCode(page, t, address);
 
-  await expect(title(page)).toContainText(t.signup.title.creator);
+  await expect(title(page)).toHaveText(t.signup.title.creator);
   await expect(termsBox(page, t)).not.toBeChecked();
   await expect(consentBox(page, t, "creator")).not.toBeChecked();
-  await expect(
-    page.getByRole("checkbox", { name: t.signup.adult.label }),
-  ).not.toBeChecked();
+  const adult = page.getByRole("checkbox", { name: t.signup.adult.label });
+  await expect(adult).not.toBeChecked();
+  // RUE-T1: the frozen wordings of the creator's boxes are on the screen.
+  await expect(page.getByText(t.signup.adult.label)).toBeVisible();
+  await expect(page.getByText(t.signup.consent.creator.label)).toBeVisible();
 
-  await page.getByLabel(t.signup.country.label.creator).selectOption("FR");
+  // E11.6-T01, T03, E11.5-T03 (RUE-P E11-Q21, RUE-B E11-Q20; E11.5-CA02, E11.6-CA03, CA04): an empty submission
+  // brings the summary of the five missing answers, which takes the focus (the assertion of the focus on the first
+  // invalid field replaced); each box in error says it in words; a link of the summary focuses its field, and an
+  // answer given leaves the summary. axe holds at 375 px with the summary, in English.
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.getByRole("button", { name: t.signup.submit }).click();
+  const summary = page.getByRole("group", {
+    name: pluralOf(t.signup.summary.title, 5),
+  });
+  await expect(summary).toBeFocused();
+  await expect(summary.getByRole("link")).toHaveCount(5);
+  await expect(adult).toHaveAttribute("aria-invalid", "true");
+  await expect(adult).toHaveAccessibleDescription(
+    t.signup.adult.errors.required,
+  );
+  await expectNoAxeViolation(page, "creator screen 3 with its summary, 375 px");
+  await summary
+    .getByRole("link", { name: t.signup.summary.item.country })
+    .click();
+  const country = page.getByLabel(t.signup.country.label.creator);
+  await expect(country).toBeFocused();
+  await country.selectOption("FR");
+  // The summary follows the answers: its title counts four now, and so do its links.
+  const remaining = page.getByRole("group", {
+    name: pluralOf(t.signup.summary.title, 4),
+  });
+  await expect(remaining.getByRole("link")).toHaveCount(4);
+
   await page
     .getByRole("radio", { name: t.signup.status.individual, exact: true })
     .check();
-  await page.getByRole("checkbox", { name: t.signup.adult.label }).check();
+  await adult.check();
   await termsBox(page, t).check();
   await consentBox(page, t, "creator").check();
+  await expect(page.locator("form > [role=group][tabindex='-1']")).toHaveCount(
+    0,
+  );
   await page.getByRole("button", { name: t.signup.submit }).click();
 
-  await expect(title(page)).toContainText(t.signup.success.title);
-  await page.getByRole("link", { name: t.goToSpace }).click();
-  await expect(page).toHaveURL(/\/en\/creator$/);
-  await expect(title(page)).toContainText(t.home.creator.title);
+  // E11.6-CA01, E11-Q24: the home of the creator at once, its h1 focused (`signup.success`, `goToSpace` replaced).
+  await expectArrivalAt(page, t, "creator");
 
   const account = await signedUpAccount(address);
   expect(account).toEqual({
@@ -166,4 +322,21 @@ test("a creator chooses the creator door and signs up, in English (CA1, CA2, RG2
     ],
     queue: QUEUE_OF_A_SIGNUP,
   });
+
+  // E11.7-T01 (RG67), the other sense: through the brand door, the card names the creator account, and « Go to my
+  // creator space » opens its home, its h1 focused (RUE-A §4).
+  await open(page, "/en/signup/brand");
+  await requestCode(page, t, address);
+  await enterCode(page, t, address);
+  await expect(title(page)).toHaveText(t.roleMismatch.title);
+  await expect(metaLine(page)).toHaveText(t.context.signup.advertiser);
+  await expect(page.locator("main p > b")).toHaveText(
+    withRole(roleWordOf(t), "creator"),
+  );
+  await page
+    .getByRole("button", {
+      name: withRole(t.roleMismatch.goToSpace, "creator"),
+    })
+    .click();
+  await expectArrivalAt(page, t, "creator");
 });

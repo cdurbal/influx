@@ -82,6 +82,7 @@ import {
   SKIP_LINK_CLASSES,
   SPACE_NAME_CLASSES,
 } from "./shell-classes";
+import { endArrival, isArrivalPending } from "./arrival";
 import { AnnouncerProvider } from "./ui/Announcer";
 import { Button } from "./ui/Button";
 import { buttonClasses } from "./ui/button-classes";
@@ -207,6 +208,42 @@ export function MemberShell({ children }: { children: ReactNode }) {
       title.focus();
     }
   }, [pathname]);
+
+  // RUE-A §4 (17 §3.5): straight from the journey, the h1 of the home takes the focus once the page draws it, which
+  // a screen reader reads. The flag is spent at the focus, or when the space ends without a page.
+  const ready = state.kind === "ready";
+  useEffect(() => {
+    if (!isArrivalPending() || !ready) {
+      return;
+    }
+    const main = mainRef.current;
+    if (main === null) {
+      endArrival();
+      return;
+    }
+    const focusTitle = (): boolean => {
+      const title = main.querySelector("h1");
+      if (!(title instanceof HTMLElement)) {
+        return false;
+      }
+      endArrival();
+      if (!title.hasAttribute("tabindex")) {
+        title.tabIndex = -1;
+      }
+      title.focus();
+      return true;
+    };
+    if (focusTitle()) {
+      return;
+    }
+    const observer = new MutationObserver(() => {
+      if (focusTitle()) {
+        observer.disconnect();
+      }
+    });
+    observer.observe(main, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [ready]);
 
   if (state.kind === "signedOut") {
     return <SignedOutPage message={state.message} />;

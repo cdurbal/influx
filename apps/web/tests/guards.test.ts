@@ -799,12 +799,13 @@ describe("G2 of RUE: no router in the catalogue, no module state outside journey
           ),
     );
     expect(findings).toEqual([]);
-    // A named file exists and holds its state, except arrival.ts, which commit 04 creates.
+    // A named file exists and holds its state (arrival.ts since commit 04 of RUE).
     const lost = MODULE_STATE_FILES.filter((name) => {
       const file = path.join(WEB_ROOT, name);
-      return existsSync(file)
-        ? findModuleState(readFileSync(file, "utf8")).length === 0
-        : !name.endsWith("/arrival.ts");
+      return (
+        !existsSync(file) ||
+        findModuleState(readFileSync(file, "utf8")).length === 0
+      );
     });
     expect(lost).toEqual([]);
   });

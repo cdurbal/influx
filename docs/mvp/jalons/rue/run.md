@@ -11,7 +11,7 @@
 | X1 | X1.md | commit | sonnet | high | dev-react-node | fait | délégué `ClientLinks` + `client-links.ts` ; origine sur href résolu ; G1 37 cas, G2 étendu ; état de module : journey-memory, arrival, 2 fichiers vitrine ; EC-X1-1 à 3 |
 | 02 | 02.md | commit | sonnet | high | dev-react-node | fait | C50 AuthLayout ; portes en boutons, RG6 visible ; 4 couples N1-N3, écarts D1-D10 soumis à F1 ; RUE-T1 créé ; halo de connexion retiré ; EC-02-1 à 5 |
 | 03 | 03.md | commit | opus | high | dev-react-node | fait | E11.4 sur C49, C51 ; code.sent visible, consigne gelée sur le champ ; clos : épuisé, expiré, perdu, plafond ; RUE-03-D1-D9 à F1 ; I-4 |
-| 04 | 04.md | commit | opus | high | dev-react-node | à faire | consentement, CGU, contrat strict |
+| 04 | 04.md | commit | opus | high | dev-react-node | fait | corps marque strict (RUE-T2) ; consentement gelé envoyé ; cases décochées ; E11.7 : logout puis e-mail, 401 ; arrivée au h1 ; I-4 ; D1-D13 à F1 |
 | 05 | 05.md | commit | sonnet | high | dev-react-node | à faire | |
 | 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | |
 | 07 | 07.md | commit | sonnet | high | dev-react-node | à faire | |

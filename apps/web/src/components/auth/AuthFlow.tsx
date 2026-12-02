@@ -17,7 +17,10 @@ import { Notice } from "@/components/member/ui/Notice";
 import type { SignupDoor } from "@influx/contracts/auth";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { Link, useRouter } from "@/i18n/navigation";
+import { markArrival } from "@/components/member/arrival";
+import { Button } from "@/components/member/ui/Button";
+import { FieldMessage } from "@/components/member/ui/FieldMessage";
+import { useRouter } from "@/i18n/navigation";
 import {
   homePageOf,
   memberPageHref,
@@ -26,8 +29,7 @@ import {
 } from "@/lib/member-paths";
 import {
   HELP_CLASSES,
-  LEAD_CLASSES,
-  PRIMARY_SUBMIT_CLASSES,
+  ROLE_MISMATCH_ACTIONS_CLASSES,
   TEXT_BUTTON_CLASSES,
 } from "./auth-classes";
 import {
@@ -54,7 +56,7 @@ import {
   remember,
   snapshotFits,
 } from "./journey-memory";
-import { readJourney, resetJourney } from "./member-auth";
+import { readJourney, resetJourney, signOut } from "./member-auth";
 import {
   acquisitionFromVisit,
   draftAfterDoorChange,
@@ -233,10 +235,9 @@ export function AuthFlow({
   function showSignupExit(exit: SignupExit) {
     switch (exit.kind) {
       case "signedUp":
-        setStep({
-          kind: "notice",
-          notice: { kind: "signedUp", role: exit.role },
-        });
+        // RUE-P E11-Q24: no screen « account created »; the home of the role, whose h1 takes the focus (arrival.ts).
+        // `replace`: no entry of the history leads back to screen 3 (RUE-S §5).
+        goToSpace(exit.role);
         return;
       case "accountUnavailable":
         setStep({ kind: "notice", notice: { kind: "suspended" } });
@@ -246,6 +247,25 @@ export function AuthFlow({
         setStep({ kind: "email", message: "sessionLost" });
         return;
     }
+  }
+
+  /** The home of the real role, straight from the journey (17 §2.5): its h1 takes the focus (RUE-A §4). */
+  function goToSpace(role: SignupDoor) {
+    forget();
+    markArrival();
+    router.replace(memberPageHref(homePageOf(role), locale));
+  }
+
+  /**
+   * E11.7, « Use another address » (RUE-P, RUE-S E11-Q22): the session of the account is closed first, this one only
+   * (never the other devices); then the journey ends here and at apps/api, and the address step of the door taken
+   * opens with an empty field.
+   */
+  function showAnotherAddress() {
+    forget();
+    void resetJourney();
+    setEmail("");
+    setStep({ kind: "email", message: null });
   }
 
   /** "Change address" or "start again": this browser's journey ends, here and at apps/api. */
@@ -318,7 +338,16 @@ export function AuthFlow({
           onExit={showSignupExit}
         />
       ) : step.kind === "notice" ? (
-        <NoticeStep notice={step.notice} onRestart={restart} />
+        step.notice.kind === "roleMismatch" ? (
+          <RoleMismatchStep
+            role={step.notice.role}
+            door={door}
+            onGoToSpace={goToSpace}
+            onSignedOut={showAnotherAddress}
+          />
+        ) : (
+          <NoticeStep notice={step.notice} onRestart={restart} />
+        )
       ) : null}
     </AuthScreen>
   );
@@ -338,34 +367,10 @@ function NoticeStep({
   notice,
   onRestart,
 }: {
-  notice: JourneyNotice;
+  notice: Exclude<JourneyNotice, { kind: "roleMismatch" }>;
   onRestart: () => void;
 }) {
   const t = useTranslations("auth");
-  const locale = useLocale();
-
-  if (notice.kind === "signedUp" || notice.kind === "roleMismatch") {
-    const home = memberPageHref(homePageOf(notice.role), locale);
-    return (
-      <>
-        <StepTitle step={null}>
-          {notice.kind === "signedUp"
-            ? t("signup.success.title")
-            : t("roleMismatch.title")}
-        </StepTitle>
-        {notice.kind === "signedUp" ? (
-          <p className={LEAD_CLASSES}>{t("signup.success.lead")}</p>
-        ) : (
-          <Notice tone="info" announce={false}>
-            {t("roleMismatch.notice", { role: notice.role })}
-          </Notice>
-        )}
-        <Link href={home} className={PRIMARY_SUBMIT_CLASSES}>
-          {t("goToSpace")}
-        </Link>
-      </>
-    );
-  }
 
   const lines =
     notice.kind === "internal"
@@ -386,6 +391,82 @@ function NoticeStep({
       <button type="button" onClick={onRestart} className={TEXT_BUTTON_CLASSES}>
         {t("restart")}
       </button>
+    </>
+  );
+}
+
+/**
+ * E11.7 (RG67): the address already has an account of the other role, whose session is open. The card names the real
+ * role and offers its space, or another address; the latter signs out first, and a failed sign-out keeps the screen
+ * with its error and « Try again », never the address step with a session open (RUE-S E11-Q22). One call at a time.
+ */
+function RoleMismatchStep({
+  role,
+  door,
+  onGoToSpace,
+  onSignedOut,
+}: {
+  role: SignupDoor;
+  door: SignupDoor | null;
+  onGoToSpace: (role: SignupDoor) => void;
+  onSignedOut: () => void;
+}) {
+  const t = useTranslations("auth");
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  async function signOutHere() {
+    if (busy) {
+      return;
+    }
+    setBusy(true);
+    setFailed(false);
+    // POST /v1/auth/logout: this session alone. A 401 means it is already gone, which is what the gesture wants.
+    const result = await signOut();
+    if (result.kind === "failed") {
+      setFailed(true);
+      setBusy(false);
+      return;
+    }
+    onSignedOut();
+  }
+
+  return (
+    <>
+      <StepTitle
+        step={null}
+        context={door === null ? undefined : t(`context.signup.${door}`)}
+      >
+        {t("roleMismatch.title")}
+      </StepTitle>
+      <Notice tone="info" announce={false}>
+        <p>
+          {t.rich("roleMismatch.notice", {
+            role,
+            strong: (chunks) => <b className="font-bold">{chunks}</b>,
+          })}
+        </p>
+      </Notice>
+      {failed ? (
+        <div role="alert">
+          <FieldMessage kind="error">
+            {t("roleMismatch.signOutError")}
+          </FieldMessage>
+        </div>
+      ) : null}
+      <div className={ROLE_MISMATCH_ACTIONS_CLASSES}>
+        <Button onClick={() => onGoToSpace(role)}>
+          {t("roleMismatch.goToSpace", { role })}
+        </Button>
+        <Button
+          variant="text"
+          busy={busy}
+          busyLabel={t("roleMismatch.otherAddressBusy")}
+          onClick={() => void signOutHere()}
+        >
+          {failed ? t("roleMismatch.retry") : t("roleMismatch.otherAddress")}
+        </Button>
+      </div>
     </>
   );
 }

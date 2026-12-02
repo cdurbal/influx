@@ -202,8 +202,8 @@ test("a change of address waits for both codes; the sign-in address stays the ol
 
   // A real member, signed up through the screens: the fresh code needs its sign-in user.
   await open(page, "/fr/inscription/createur");
+  // RUE-04: the sign-up ends on the home itself (the click on `goToSpace` replaced by the arrival, E11-Q24).
   await signUpAsCreator(page, auth, oldAddress);
-  await page.getByRole("link", { name: auth.goToSpace }).click();
   await page.getByRole("link", { name: t.homeLink }).click();
   await expect(title(page)).toHaveText(t.hub.title);
   await page.getByRole("link", { name: t.nav.accountDetails }).click();

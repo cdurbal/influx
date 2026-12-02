@@ -115,6 +115,37 @@ export const SIGNUP_FIELDS: Readonly<
   ],
 };
 
+/**
+ * The link of each field in the summary of what is missing (C20, E11.5-S04; RUE-B E11-Q20): `signup.summary.item.*`,
+ * one per field of the door, read in the order of the screen.
+ */
+export const SIGNUP_SUMMARY_ITEMS: Readonly<
+  Record<
+    SignupField,
+    "company" | "country" | "status" | "adult" | "terms" | "consent"
+  >
+> = {
+  companyName: "company",
+  countryCode: "country",
+  declaredStatus: "status",
+  adultAttested: "adult",
+  termsAccepted: "terms",
+  marketingConsent: "consent",
+};
+
+/**
+ * What the screen shows after a refused submission (E11.5 §5, RUE-P E11-Q21): nothing before the first refusal; then
+ * the issues of the answers as they are now, recomputed at each change, so that the summary and the marks follow the
+ * typing and the summary goes at zero.
+ */
+export function shownSignupIssues(
+  door: SignupDoor,
+  draft: SignupDraft,
+  refused: boolean,
+): SignupFieldIssue[] {
+  return refused ? validateSignupDraft(door, draft) : [];
+}
+
 /** 05 RG11, RG13: the rule of the contract, read as one message (required before too long). */
 function companyNameError(value: string): SignupFieldError | null {
   const parsed = companyNameSchema.safeParse(value);

@@ -146,9 +146,72 @@ export const CHOICE_ROW_CLASSES = memberChoiceRowClasses();
 
 export const CHOICE_INPUT_CLASSES = memberChoiceInputClasses();
 
-/** The rule between the terms and the consent: two boxes, never stacked unseparated (17 §3.4). */
-export const DIVIDER_CLASSES =
-  "border-t-(length:--border-width-thin) border-border-default";
+/** The mark of the verified address in the meta line of screen 3 (E11.5-S01): the icon, then the sentence. */
+export const VERIFIED_META_CLASSES = "inline-flex items-start gap-2";
+
+export const VERIFIED_META_ICON_CLASSES =
+  "mt-(--size-nudge) size-(--size-icon-sm) shrink-0 text-feedback-success-icon";
+
+/** The form of screen 3 (E11b §2): its groups, its question and its button, 24 px apart. */
+export const DETAILS_FORM_CLASSES = "flex flex-col gap-5";
+
+/**
+ * A group of screen 3 (« You », « Your commitments », E11b §2): a fieldset, 16 px between its fields; the second
+ * carries a rule above it, which its legend interrupts as a browser draws it, and 24 px under the rule.
+ */
+export function detailsGroupClasses(first: boolean): string {
+  return cn(
+    "m-0 flex min-w-0 flex-col gap-4 p-0",
+    !first &&
+      "border-t-(length:--border-width-thin) border-border-default pt-5",
+  );
+}
+
+/** The legend of a group: Manrope 700 at 16 px, 4 px above the first field. */
+export const DETAILS_LEGEND_CLASSES =
+  "mb-1 p-0 font-display text-md font-bold text-text-primary";
+
+/** The optional question, apart from the groups: a rule above it, 24 px under the rule (E11.5-S13). */
+export const DETAILS_OPTIONAL_CLASSES =
+  "border-t-(length:--border-width-thin) border-border-default pt-5";
+
+/** The rule between the terms and the consent: two boxes, never stacked unseparated (RG23, RUE-B E11-Q17). */
+export const COMMITMENT_DIVIDER_CLASSES =
+  "border-t-(length:--border-width-thin) border-border-subtle";
+
+/** A box of the commitments: its whole label is the click zone; in error its text says so too (E11.6-S06). */
+export function commitmentRowClasses(hasError: boolean): string {
+  return cn(
+    "flex min-h-(--size-touch-target) cursor-pointer items-start gap-3 py-2 text-md",
+    hasError ? "text-feedback-error-text" : "text-text-primary",
+  );
+}
+
+/** The box itself; in error, ringed by 2 px of the error border (never the colour of its text alone). */
+export function commitmentBoxClasses(hasError: boolean): string {
+  return cn(
+    memberChoiceInputClasses(),
+    hasError &&
+      "outline-solid outline-(length:--border-width-thick) outline-border-error outline-offset-(--focus-ring-offset)",
+  );
+}
+
+/** The help of a box, under its text inside the label (E11.6-S06). */
+export const COMMITMENT_HELP_CLASSES = "block text-sm text-text-secondary";
+
+/** The sentence under the button (E11.5-S15): what follows the submission. */
+export const DETAILS_NEXT_CLASSES = "text-center text-xs text-text-secondary";
+
+/** The choice of language (C22, E11.5-S08): its visible legend, 4 px above its help, 8 px above the segments. */
+export const LANGUAGE_LEGEND_CLASSES = cn(
+  MEMBER_FIELD_LABEL_CLASSES,
+  "mb-1 p-0",
+);
+
+export const LANGUAGE_HELP_CLASSES = "mb-2 text-sm text-text-secondary";
+
+/** The card of E11.7: the notice, then the two actions, one under the other (E11.7-S04, S05). */
+export const ROLE_MISMATCH_ACTIONS_CLASSES = "flex flex-col items-start gap-3";
 
 /**
  * The block of the matching phrase (E11.4-S04, C05): a compact block on the raised surface, its label, the phrase
@@ -183,10 +246,3 @@ export const RESCUE_CLASSES = cn(
 
 /** The promise of the rescue channel (E11.4-S17): what the form never does. */
 export const RESCUE_PROMISE_CLASSES = "text-xs text-text-secondary";
-
-/** The terms panel: a modal dialog, full height on mobile, centred column on desktop. */
-export const DIALOG_CLASSES = cn(
-  "m-auto max-h-full w-full max-w-(--container-narrow) overflow-y-auto rounded-card",
-  "border-(length:--border-width-thin) border-border-default bg-surface-raised p-inset-card text-text-primary",
-  "shadow-lg backdrop:bg-overlay-scrim",
-);

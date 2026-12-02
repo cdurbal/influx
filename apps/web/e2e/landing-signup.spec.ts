@@ -11,6 +11,7 @@ import {
   consentBox,
   enterCode,
   expect,
+  expectArrivalAt,
   mailboxAddress,
   open,
   requestCode,
@@ -93,7 +94,8 @@ test("a brand comes in through the French landing and signs up for real", async 
   await termsBox(page, t).check();
   await consentBox(page, t, "advertiser").check();
   await page.getByRole("button", { name: t.signup.submit }).click();
-  await expect(title(page)).toContainText(t.signup.success.title);
+  // RUE-04 (E11-Q24): straight to the home of the brand, its h1 focused (the assertion of `signup.success` replaced).
+  await expectArrivalAt(page, t, "advertiser");
 
   expect(await signedUpAccount(address)).toMatchObject({
     role: "advertiser",
