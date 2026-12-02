@@ -1,0 +1,23 @@
+# Exécution du jalon RUE
+| # | Fichier | Type | Modèle | Effort | Agent | État | Note |
+|---|---|---|---|---|---|---|---|
+| F0 | F0.md | fondateur | — | — | fondateur | fait | « oui à toutes les questions » (2026-12-02) ; Q2 et Q3 lus selon la recommandation : EN relus à F1, une seule F1 |
+| P | P.md | arbitrage | opus | xhigh | product-owner | à faire | |
+| A | A.md | arbitrage | opus | xhigh | architecte | à faire | |
+| B | B.md | arbitrage | opus | xhigh | expert-ux | à faire | |
+| S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | à faire | |
+| 00 | 00.md | commit | sonnet | medium | product-owner | à faire | |
+| 01 | 01.md | commit | sonnet | high | expert-marketing | à faire | |
+| X1 | X1.md | commit | sonnet | high | dev-react-node | à faire | |
+| 02 | 02.md | commit | sonnet | high | dev-react-node | à faire | |
+| 03 | 03.md | commit | opus | high | dev-react-node | à faire | I-4 attendu (code) |
+| 04 | 04.md | commit | opus | high | dev-react-node | à faire | consentement, CGU, contrat strict |
+| 05 | 05.md | commit | sonnet | high | dev-react-node | à faire | |
+| 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | |
+| 07 | 07.md | commit | sonnet | high | dev-react-node | à faire | |
+| 08 | 08.md | commit | sonnet | high | dev-react-node | à faire | I-4 attendu (adresse) |
+| 09 | 09.md | commit | opus | high | dev-react-node | à faire | I-4 attendu (effacement) |
+| U | ux.md | ux | sonnet | high | expert-ux | à faire | |
+| F1 | F1.md | fondateur | — | — | fondateur | à faire | |
+| R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
+| C | cloture.md | cloture | sonnet | medium | testeur | à faire | |
