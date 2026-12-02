@@ -7,7 +7,7 @@
 | B | B.md | arbitrage | opus | xhigh | expert-ux | fait | aucun token neuf ; dates : ligne jour+mois, fait `medium`, heure ; badge en phrase entière ; FreshCode gardé ; F1 : dates numériques E20 écartées |
 | S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | fait | aucun veto ; code.sent gardé ; E11.7 : logout puis e-mail ; adresse validée en local avant code frais ; 26 clés gelées ; I-4 : 03, 04, 07, 08, 09 |
 | 00 | 00.md | commit | sonnet | medium | product-owner | fait | D94 ; 17, 05, 20, 18, R06a, R06b amendés ; aucun texte réglementaire changé ; 3 écarts en R06b §7 (accord F1 pour 2) |
-| 01 | 01.md | commit | sonnet | high | expert-marketing | à faire | |
+| 01 | 01.md | commit | sonnet | high | expert-marketing | fait | textes.md : 556 clés (126 nouvelles, 15 modifiées, 26 gelées intactes, 40 retirées) ; sans délai chiffré ; E11.7 deux sens ; 404 membre à part ; EC-01-1 à 6 |
 | X1 | X1.md | commit | sonnet | high | dev-react-node | à faire | |
 | 02 | 02.md | commit | sonnet | high | dev-react-node | à faire | |
 | 03 | 03.md | commit | opus | high | dev-react-node | à faire | I-4 attendu (code) |
