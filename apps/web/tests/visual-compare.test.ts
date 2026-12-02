@@ -534,6 +534,7 @@ describe("the couples mockup ↔ application", () => {
       "E01.0:marque",
       "E01.0:createur-neuf",
       "E01.0:createur",
+      "E01.1:marque-neuve",
       "E11.1:porte",
       "E11.2:email",
       "E11.2:email-erreur",

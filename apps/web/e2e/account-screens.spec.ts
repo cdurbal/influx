@@ -7,7 +7,7 @@ import enAccount from "@/locales/en/account.json" with { type: "json" };
 import frAccount from "@/locales/fr/account.json" with { type: "json" };
 import { seedMember } from "./support/account";
 import { expectNoAxeViolation } from "./support/axe";
-import { AUTH_LABELS, expect, open, test, title } from "./support/journey";
+import { expect, homeTitleOf, open, test, title } from "./support/journey";
 
 type Locale = "fr" | "en";
 
@@ -95,7 +95,7 @@ for (const { locale, role, path, widths } of HOMES) {
   }) => {
     await seed(page, locale, role, true);
     await open(page, path);
-    await expect(title(page)).toHaveText(AUTH_LABELS[locale].home[role].title);
+    await expect(title(page)).toHaveText(homeTitleOf(locale, role));
     await expect(page.locator("h1")).toHaveCount(1);
     for (const width of widths) {
       await page.setViewportSize({ width, height: 900 });

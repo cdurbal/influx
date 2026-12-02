@@ -8,7 +8,9 @@
 // creators, the visuals, the switch and the campaign are written by the base and the API's own doors (the decisions
 // are not under test); the texts are the locale files', never copies. No amount anywhere. Budget 13 s.
 import enCreatorSearch from "@/locales/en/creator-search.json" with { type: "json" };
+import frCampaign from "@/locales/fr/campaign.json" with { type: "json" };
 import frCreatorSearch from "@/locales/fr/creator-search.json" with { type: "json" };
+import frMember from "@/locales/fr/member.json" with { type: "json" };
 import { retireInternals, seedColleague } from "./support/backoffice";
 import { expectNoAxeViolation } from "./support/axe";
 import { removeOwnCampaigns } from "./support/campaign-cleanup";
@@ -236,6 +238,27 @@ test("L3F-E2: the panel sticks above the bottom bar, the lists are made, renamed
     await expect(title(page)).toHaveText("Rentrée beauté");
     const [renamed] = await listsOf(brand.accountId);
     expect(renamed).toMatchObject({ name: "Rentrée beauté", campaignId });
+
+    // E01.1: the home of a published brand drops « Bien démarrer », lists the campaign with its state written and the list
+    // attached to it by the campaign's title (E01-Q7, CA12), then the page of the list is taken up again
+    const listUrl = page.url();
+    await open(page, "/fr/marque");
+    await expect(
+      main.getByRole("heading", { name: frMember.home.guide.title }),
+    ).toHaveCount(0);
+    await expect(
+      main.getByRole("link", { name: "Rentrée 2026" }),
+    ).toBeVisible();
+    await expect(
+      main.getByText(frCampaign.status.label.pending_review),
+    ).toBeVisible();
+    await expect(
+      main.getByRole("link", { name: "Rentrée beauté" }),
+    ).toBeVisible();
+    await expect(
+      main.getByText(/2 créateurs.*rattachée à .+Rentrée 2026/),
+    ).toBeVisible();
+    await open(page, listUrl);
 
     // the brand's own note on a creator, read by nobody else
     const items = main.locator("[data-shortlist-item]");

@@ -351,22 +351,10 @@
     "pendingCaption": "Being reviewed"
   },
   "home": {
-    "action": {
-      "title": "Complete your brand profile",
-      "titleReady": "Your profile is ready to submit"
-    },
     "locked": {
-      "campaign": {
-        "title": "Publish a campaign",
-        "text": "Available once your profile is published."
-      },
       "search": {
         "title": "Search for creators"
-      },
-      "soon": "Coming soon to your space."
-    },
-    "search": {
-      "text": "Search for creators by criteria: you never see an identity before an introduction."
+      }
     }
   },
   "review": {

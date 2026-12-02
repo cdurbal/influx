@@ -16,6 +16,10 @@ import {
   AnnouncerProvider,
   useAnnouncer,
 } from "@/components/member/ui/Announcer";
+import {
+  ActivationChecklist,
+  type ActivationChecklistProps,
+} from "@/components/member/ui/ActivationChecklist";
 import { AuthLayout } from "@/components/member/ui/AuthLayout";
 import {
   PageFrame,
@@ -372,5 +376,105 @@ describe("RUE-T3: C50 AuthLayout", () => {
     );
     expect(card?.[1]).toContain("screen");
     expect(card?.[1]).not.toContain("below");
+  });
+});
+
+describe("RUE-T3: C43 ActivationChecklist", () => {
+  const stateLabels = {
+    todo: "To do",
+    done: "Done",
+    waiting: "Under review",
+    locked: "Locked",
+  } as const;
+  const draw = (
+    items: ActivationChecklistProps["items"],
+    properties: Partial<ActivationChecklistProps> = {},
+  ) =>
+    html(
+      createElement(ActivationChecklist, {
+        title: "Get started",
+        done: 1,
+        total: 5,
+        progress: "1 of 5",
+        stateLabels,
+        items,
+        ...properties,
+      }),
+    );
+
+  it("is a section named by its title, with the count written beside it and the figure in the display font", () => {
+    const markup = draw([{ id: "a", state: "done", title: "Account" }]);
+    expect(markup).toMatch(/^<section[^>]*aria-labelledby="([^"]+)"/);
+    const id = /aria-labelledby="([^"]+)"/.exec(markup)?.[1];
+    expect(markup).toContain(`<h2 id="${id}"`);
+    expect(headings(markup)).toEqual([2]);
+    expect(markup).toMatch(/<b class="[^"]*font-display[^"]*">1<\/b> of 5/);
+    expect(markup).toContain("<ol");
+  });
+
+  it("draws the bar as a decorative SVG whose width is an attribute of the share done, never a style", () => {
+    const markup = draw([{ id: "a", state: "done", title: "Account" }], {
+      done: 2,
+      total: 5,
+    });
+    expect(markup).toMatch(/<svg aria-hidden="true"[^>]*>/);
+    expect(markup).toContain('width="40%"');
+    expect(markup).not.toContain("style=");
+    expect(markup).toContain("h-(--size-segment-bar)");
+    expect(draw([], { done: 0, total: 5 })).toContain('width="0%"');
+    expect(draw([], { done: 9, total: 5 })).toContain('width="100%"');
+  });
+
+  it("says the state of a row in words: « Done » for a finished one, the word off screen for the others", () => {
+    const markup = draw([
+      { id: "a", state: "done", title: "Account" },
+      {
+        id: "b",
+        state: "todo",
+        title: "Profile",
+        detail: "3 details: a, b, c.",
+      },
+      { id: "c", state: "waiting", title: "Review" },
+      {
+        id: "d",
+        state: "locked",
+        title: "Search",
+        detail: "After the review.",
+      },
+    ]);
+    const rows = markup.split("<li").slice(1);
+    expect(rows).toHaveLength(4);
+    expect(rows[0]).toContain(">Done<");
+    expect(rows[0]).not.toContain("sr-only");
+    expect(rows[1]).toContain('<span class="sr-only">To do</span>');
+    expect(rows[2]).toContain('<span class="sr-only">Under review</span>');
+    expect(rows[3]).toContain('<span class="sr-only">Locked</span>');
+    expect(rows[3]).toContain("text-text-secondary");
+    expect(rows[1]).toContain("3 details: a, b, c.");
+  });
+
+  it("puts the action of a row at its end, under the text on a phone, and draws none for a row without one", () => {
+    const markup = draw([
+      {
+        id: "a",
+        state: "todo",
+        title: "Profile",
+        action: createElement("a", { href: "/fr/compte/profil" }, "Complete"),
+      },
+      { id: "b", state: "locked", title: "Search" },
+    ]);
+    const [withAction, without] = markup.split("<li").slice(1);
+    expect(withAction).toContain("max-md:basis-full");
+    expect(withAction).toContain(">Complete</a>");
+    expect(without).not.toContain("max-md:basis-full");
+  });
+
+  it("holds hairlines between the rows and none above the first", () => {
+    const markup = draw([
+      { id: "a", state: "done", title: "A" },
+      { id: "b", state: "todo", title: "B" },
+    ]);
+    expect(markup).toContain("not-first:border-t-");
+    expect(markup).not.toMatch(/(^|[ "])first:border-t/);
   });
 });

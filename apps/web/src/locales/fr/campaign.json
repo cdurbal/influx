@@ -79,11 +79,6 @@
     "retry": "Réessayer",
     "noApplication": "La candidature n'est pas encore disponible : cette page sert à découvrir la campagne."
   },
-  "home": {
-    "title": "Mes campagnes",
-    "text": "Créez une campagne, enregistrée au fur et à mesure, puis soumettez-la à un commercial INFLUX.",
-    "link": "Voir mes campagnes"
-  },
   "publish": {
     "title": "Soumettre ma campagne",
     "missing": "Il manque {count, plural, one {# information} other {# informations}} pour soumettre votre campagne : {fields}.",

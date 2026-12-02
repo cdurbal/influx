@@ -1,227 +1,576 @@
 "use client";
 
-// The home of a brand (docs/mvp/17 §2.4 "Marque, compte créé il y a 30 secondes"; jalons/l2b,
-// commit 13): the next action, the locked screens told in advance, how it works, nothing else. The
-// action is the profile: a card that names what is missing and leads to it, or, once the profile is
-// submitted, its state written in its place. The state comes from the shell (useMember), which
-// reads it with the session; the sign-out and the identity live in the column only (L2AU-4). No
-// fake chart, no zero everywhere, no amount, rate, net or price (CLAUDE.md §2, D48, D78).
+// The home of a brand (docs/mvp/17 §2.4, §4.1; 22-refonte-ux-ui/ecrans/E01a §2 to §6, « marque-neuve » and « marque »;
+// jalons/rue, commit 05). Three views by the state of the profile the shell holds (RUE-P E01-Q1): until the profile
+// is published, one card « Bien démarrer » of five tasks (C43), each done on a fact the API serves; once published,
+// what needs correcting, the campaigns, the search and the lists, the profile; suspended, one notice and nothing to
+// do. What the cards say is decided in `member/member-home-view.ts`, what is read in `use-brand-home.ts`; this file
+// draws. No amount, rate, net, score or delay: the review is said by who does it, never how long it takes (D48,
+// D78, RU-29), and the sign-out and the address live in the column only (L2AU-4).
+import type { CampaignSummary } from "@influx/contracts/campaign";
 import { useLocale, useTranslations } from "next-intl";
-import { useId } from "react";
-import {
-  HELP_CLASSES,
-  SPACE_SCREEN_CLASSES,
-  TEXT_LINK_CLASSES,
-} from "@/components/auth/auth-classes";
+import { useState, type ReactNode } from "react";
 import { useMember } from "@/components/member/member-context";
-import { Card } from "@/components/member/ui/Card";
-import { CARD_TITLE } from "@/components/member/ui/heading-classes";
-import { Button } from "@/components/member/ui/Button";
-import { buttonClasses } from "@/components/member/ui/button-classes";
-import { PageHeader } from "@/components/member/ui/PageHeader";
-import { cn } from "@/components/ui/class-names";
-import { ErrorNotice } from "@/components/ui/ErrorNotice";
-import { LockIcon } from "@/components/ui/icons";
-import { Link } from "@/i18n/navigation";
-import { memberPageHref } from "@/lib/member-paths";
 import {
-  labelKeyOfRequired,
-  nextActionOf,
-  type BrandProfileSummary,
-} from "./brand-profile-view";
-import { ProfileStateNotice } from "./ProfileStateNotice";
+  BRAND_HOME_TOTAL,
+  brandBadgeLineOf,
+  brandHomeModeOf,
+  brandTasksOf,
+  campaignBadgeOf,
+  campaignReasonOf,
+  campaignsShownOf,
+  campaignsToFixOf,
+  doneCountOf,
+  formatDatedFact,
+  formatLineDate,
+  shortlistsShownOf,
+  type CampaignKnowledge,
+  type CampaignBadge,
+  type HomeTask,
+  type HomeTaskAction,
+} from "@/components/member/member-home-view";
+import { ActionLink } from "@/components/member/ui/ActionLink";
+import {
+  ActivationChecklist,
+  type ActivationChecklistItem,
+} from "@/components/member/ui/ActivationChecklist";
+import { Button } from "@/components/member/ui/Button";
+import { EmptyState } from "@/components/member/ui/EmptyState";
+import { Notice } from "@/components/member/ui/Notice";
+import { PageFrame } from "@/components/member/ui/PageFrame";
+import { PageHeader } from "@/components/member/ui/PageHeader";
+import { RowList } from "@/components/member/ui/RowList";
+import { Section } from "@/components/member/ui/Section";
+import { Skeleton } from "@/components/member/ui/Skeleton";
+import { StatusBadge } from "@/components/member/ui/StatusBadge";
+import { VerifiedBadge } from "@/components/member/ui/VerifiedBadge";
+import { ErrorNotice } from "@/components/ui/ErrorNotice";
+import {
+  CircleCheckIcon,
+  HourglassIcon,
+  PauseIcon,
+  PlusIcon,
+  SearchIcon,
+  TriangleAlertIcon,
+} from "@/components/ui/icons";
+import { useRouter } from "@/i18n/navigation";
+import { memberPageHref, memberPagePath } from "@/lib/member-paths";
+import {
+  HOME_ACTIONS_CLASSES,
+  HOME_GRID_CLASSES,
+  HOME_MEASURE_CLASSES,
+  HOME_NARROW_CLASSES,
+  HOME_PROFILE_LINE_CLASSES,
+  HOME_SIDE_CLASSES,
+} from "./brand-home-classes";
+import { useBrandHome, type BrandHomeData, type Zone } from "./use-brand-home";
 
-/** 17 §2.4: three short steps, profile → campaign → a salesperson makes the introduction. */
-const HOME_STEPS = ["one", "two", "three"] as const;
+/** The joint of the groups of a line (« 4 créateurs · rattachée à… »), set by the code, hidden from readers. */
+const LIST_SEPARATOR = " · ";
+
+const BADGE_ICONS = {
+  "triangle-alert": TriangleAlertIcon,
+  "circle-check": CircleCheckIcon,
+  hourglass: HourglassIcon,
+  pause: PauseIcon,
+};
+
+function badgeIconOf(badge: CampaignBadge) {
+  return badge.icon === null ? undefined : BADGE_ICONS[badge.icon];
+}
 
 export function BrandHome() {
-  const t = useTranslations("auth");
-  const tAccount = useTranslations("account");
+  const t = useTranslations("member.home");
+  const tAuth = useTranslations("auth");
   const tProfile = useTranslations("brandProfile");
-  const locale = useLocale();
-  const stepsTitleId = useId();
   const { brandProfile } = useMember();
   const { state } = brandProfile;
+  const mode =
+    state.kind === "ready" ? brandHomeModeOf(state.summary.status) : null;
+  const home = useBrandHome(mode);
 
-  return (
-    <div className={SPACE_SCREEN_CLASSES}>
-      <PageHeader title={t("home.advertiser.title")} />
-      {state.kind === "ready" ? (
-        <>
-          <ProfileCard summary={state.summary} />
-          <LockedScreens published={state.summary.status === "published"} />
-        </>
-      ) : state.kind === "unavailable" ? (
-        <UnavailableCard onRetry={brandProfile.reload} />
-      ) : (
-        <Card>
-          <p role="status" className={HELP_CLASSES}>
-            {tProfile("page.loading")}
-          </p>
-        </Card>
-      )}
-      <section aria-labelledby={stepsTitleId}>
-        <Card>
-          <h2 id={stepsTitleId} className={CARD_TITLE}>
-            {t("home.howItWorks")}
-          </h2>
-          <ol className="flex list-decimal flex-col gap-2 pl-5 text-md text-text-secondary">
-            {HOME_STEPS.map((step) => (
-              <li key={step}>{t(`home.advertiser.steps.${step}`)}</li>
-            ))}
-          </ol>
-        </Card>
-      </section>
-      <Link
-        href={memberPageHref("accountHub", locale)}
-        className={TEXT_LINK_CLASSES}
-      >
-        {tAccount("homeLink")}
-      </Link>
-    </div>
+  if (state.kind !== "ready") {
+    return (
+      <PageFrame variant="narrow" gap="stack">
+        <PageHeader title={t("title")} />
+        {state.kind === "unavailable" ? (
+          <EmptyState
+            kind="error"
+            title={tAuth("home.unavailable")}
+            action={
+              <Button variant="secondary" onClick={brandProfile.reload}>
+                {tProfile("page.retry")}
+              </Button>
+            }
+          />
+        ) : (
+          <Skeleton shape="card" label={tAuth("home.loading")} />
+        )}
+      </PageFrame>
+    );
+  }
+  const { summary } = state;
+  if (mode === "suspended") {
+    return (
+      <PageFrame variant="narrow" gap="stack">
+        <PageHeader title={t("title")} />
+        <Notice tone="warning" announce={false}>
+          {tProfile("statusText.suspended")}
+        </Notice>
+      </PageFrame>
+    );
+  }
+  return mode === "active" ? (
+    <ActiveHome home={home} />
+  ) : (
+    <FirstVisit summary={summary} home={home} />
   );
 }
 
-/** The profile unreadable: said, with a way to try again; the rest of the home stands. */
-function UnavailableCard({ onRetry }: { onRetry: () => void }) {
-  const t = useTranslations("brandProfile");
+// --- A brand whose profile is not published ---------------------------------------------------------------------------
+
+function FirstVisit({
+  summary,
+  home,
+}: {
+  summary: Parameters<typeof brandTasksOf>[0];
+  home: BrandHomeData;
+}) {
+  const t = useTranslations("member.home");
+  const locale = useLocale();
+  const router = useRouter();
+  const campaigns: CampaignKnowledge =
+    home.campaigns.kind === "ready"
+      ? { kind: "known", count: home.campaigns.data.length }
+      : home.campaigns.kind === "loading"
+        ? { kind: "loading" }
+        : { kind: "unavailable" };
+  const tasks = brandTasksOf(summary, campaigns);
+  async function createDraft() {
+    const id = await home.create();
+    if (id !== null) {
+      router.push(memberPageHref("advertiserCampaign", locale, id));
+    }
+  }
   return (
-    <Card>
-      <ErrorNotice>{t("page.unavailable")}</ErrorNotice>
-      <Button variant="secondary" onClick={onRetry}>
-        {t("page.retry")}
-      </Button>
-    </Card>
+    <PageFrame variant="narrow" gap="stack">
+      <PageHeader title={t("title")} />
+      {home.creating === "failed" ? <CreateFailed /> : null}
+      <Section variant="page" title={t("welcome")}>
+        <p className={HOME_MEASURE_CLASSES}>{t("brand.intro")}</p>
+      </Section>
+      <Checklist
+        tasks={tasks}
+        creating={home.creating === "busy"}
+        onCreate={() => void createDraft()}
+      />
+    </PageFrame>
   );
 }
 
-/**
- * Block 1. A draft or a refused profile: the action card, the state written, what is missing by
- * name (06 RG61, the sentence of the form) and the way to the profile. Any other state is written in
- * place of the card (17 §2.4), with the words the profile page uses.
- */
-function ProfileCard({ summary }: { summary: BrandProfileSummary }) {
-  const t = useTranslations("brandProfile");
+function CreateFailed() {
+  const tCampaign = useTranslations("campaign");
+  return <ErrorNotice>{tCampaign("list.createFailed")}</ErrorNotice>;
+}
+
+function Checklist({
+  tasks,
+  creating,
+  onCreate,
+}: {
+  tasks: readonly HomeTask[];
+  creating: boolean;
+  onCreate: () => void;
+}) {
+  const t = useTranslations("member.home");
+  const tProfile = useTranslations("brandProfile");
   const tState = useTranslations("member.shell.accountState");
   const locale = useLocale();
-  const action = nextActionOf(summary);
-  const written = summary.status !== "draft" && summary.status !== "rejected";
-  if (written) {
-    return <ProfileStateNotice source={summary} locale={locale} />;
+  const done = doneCountOf(tasks);
+  const profilePath = memberPagePath("accountProfile", locale);
+
+  function actionOf(action: HomeTaskAction): ReactNode {
+    switch (action.kind) {
+      case "completeProfile":
+        return <Button href={profilePath}>{tState("complete")}</Button>;
+      case "submitProfile":
+        return <Button href={profilePath}>{tState("submit")}</Button>;
+      case "fixProfile":
+        return action.emphasis === "primary" ? (
+          <Button href={profilePath}>{t("brand.review.fix")}</Button>
+        ) : (
+          <ActionLink variant="go" href={profilePath}>
+            {t("brand.review.fix")}
+          </ActionLink>
+        );
+      case "createDraft":
+        return (
+          <ActionLink
+            variant="go"
+            aria-disabled={creating || undefined}
+            onClick={creating ? undefined : onCreate}
+          >
+            {t("brand.campaign.create")}
+          </ActionLink>
+        );
+      case "seeCampaigns":
+        return (
+          <ActionLink
+            variant="go"
+            href={memberPagePath("advertiserCampaigns", locale)}
+          >
+            {t("brand.campaign.see")}
+          </ActionLink>
+        );
+    }
   }
-  const missing = summary.missingRequired;
-  const names = new Intl.ListFormat(locale, {
-    style: "long",
-    type: "conjunction",
-  }).format(
-    missing.map((code) =>
-      t(`fields.${labelKeyOfRequired(code)}.label`).toLowerCase(),
-    ),
-  );
+
+  function textOf(task: HomeTask): ReactNode {
+    const { detail } = task;
+    if (detail.kind === "none") {
+      return undefined;
+    }
+    if (detail.kind === "missing") {
+      return t("brand.profile.text", {
+        count: detail.count,
+        fields: detail.labelKeys
+          .map((key) =>
+            tProfile(
+              `fields.${key}.label` as "fields.country.label",
+            ).toLowerCase(),
+          )
+          .join(", "),
+        rest: detail.rest,
+      });
+    }
+    const sentence = t(`brand.${detail.key}`);
+    return detail.reason === null ? sentence : `${sentence} ${detail.reason}`;
+  }
+
+  const items: ActivationChecklistItem[] = tasks.map((task) => ({
+    id: task.id,
+    state: task.state,
+    title:
+      task.id === "account"
+        ? t("guide.account")
+        : task.id === "profile"
+          ? t("brand.profile.title")
+          : task.id === "review"
+            ? t("brand.review.title")
+            : task.id === "campaign"
+              ? t("brand.campaign.title")
+              : tProfile("home.locked.search.title"),
+    detail: textOf(task),
+    action: task.action === null ? undefined : actionOf(task.action),
+  }));
   return (
-    <Card>
-      <h2 className={CARD_TITLE}>
-        {missing.length === 0
-          ? t("home.action.titleReady")
-          : t("home.action.title")}
-      </h2>
-      <ProfileStateNotice source={summary} locale={locale} />
-      <p className="text-md text-text-secondary">
-        {missing.length === 0
-          ? t("progress.allSet")
-          : t("publish.missing", { count: missing.length, fields: names })}
-      </p>
-      <Link
-        href={memberPageHref("accountProfile", locale)}
-        className={buttonClasses("primary", "md")}
-      >
-        {tState(action ?? "complete")}
-      </Link>
-    </Card>
+    <ActivationChecklist
+      title={t("guide.title")}
+      done={done}
+      total={BRAND_HOME_TOTAL}
+      progress={t("guide.progress", { done, total: BRAND_HOME_TOTAL })}
+      stateLabels={{
+        todo: t("guide.state.todo"),
+        done: t("guide.state.done"),
+        waiting: t("guide.state.waiting"),
+        locked: t("guide.state.locked"),
+      }}
+      items={items}
+    />
   );
 }
 
-/**
- * Block 2 (17 §2.4): "Publier une campagne" and "Rechercher des créateurs", present and explained,
- * not hidden. Until the profile is published they say so (`search.blockedUntilPublished` for the
- * search); once it is, the campaign card opens "Mes campagnes" (L3B, commit 09) and the search card opens
- * "Créateurs" (M4, L3F, commit 11).
- */
-function LockedScreens({ published }: { published: boolean }) {
-  const t = useTranslations("brandProfile");
-  const items = [
-    {
-      key: "campaign",
-      title: t("home.locked.campaign.title"),
-      text: t("home.locked.campaign.text"),
-    },
-    {
-      key: "search",
-      title: t("home.locked.search.title"),
-      text: t("search.blockedUntilPublished"),
-    },
-  ];
+// --- A brand whose profile is published -------------------------------------------------------------------------------
+
+function ActiveHome({ home }: { home: BrandHomeData }) {
+  const t = useTranslations("member.home");
+  const router = useRouter();
+  const locale = useLocale();
+  const toFix =
+    home.campaigns.kind === "ready"
+      ? campaignsToFixOf(home.campaigns.data)
+      : [];
+  async function createDraft() {
+    const id = await home.create();
+    if (id !== null) {
+      router.push(memberPageHref("advertiserCampaign", locale, id));
+    }
+  }
   return (
-    <ul className="flex flex-col gap-4">
-      {items.map((item) => (
-        <li key={item.key}>
-          {published ? (
-            item.key === "campaign" ? (
-              <CampaignCard />
-            ) : (
-              <SearchCard />
-            )
-          ) : (
-            <Card>
-              <h2 className={cn(CARD_TITLE, "flex items-center gap-2")}>
-                <LockIcon
-                  aria-hidden="true"
-                  className="size-(--size-icon-md) shrink-0 text-text-secondary"
-                />
-                {item.title}
-              </h2>
-              <p className="text-md text-text-secondary">{item.text}</p>
-            </Card>
-          )}
-        </li>
-      ))}
-    </ul>
+    <PageFrame variant="wide" gap="stack">
+      <PageHeader title={t("title")} />
+      {home.creating === "failed" ? <CreateFailed /> : null}
+      {toFix.length === 0 ? null : <ToFixSection campaigns={toFix} />}
+      <div className={HOME_GRID_CLASSES}>
+        <CampaignsSection home={home} onCreate={() => void createDraft()} />
+        <div className={HOME_SIDE_CLASSES}>
+          <SearchSection home={home} />
+          <ProfileSection badge={home.badge} />
+        </div>
+      </div>
+    </PageFrame>
   );
 }
 
-/** The search card of a published brand: no longer locked, it opens "Créateurs" (17 §2.4, M4). */
-function SearchCard() {
-  const t = useTranslations("brandProfile");
+function ToFixSection({
+  campaigns,
+}: {
+  campaigns: readonly CampaignSummary[];
+}) {
+  const t = useTranslations("member.home");
+  const tCampaign = useTranslations("campaign");
+  const locale = useLocale();
+  return (
+    <Section
+      variant="overline"
+      title={t("brand.toDo.title")}
+      className={HOME_NARROW_CLASSES}
+    >
+      {campaigns.map((campaign) => {
+        const title = campaign.title ?? tCampaign("list.untitled");
+        const { code, message } = campaignReasonOf(campaign.refusal);
+        return (
+          <Notice
+            key={campaign.id}
+            tone="warning"
+            size="strip"
+            announce={false}
+            title={t("brand.toDo.rejected", { title, reason: "" }).trim()}
+            action={
+              <Button
+                href={memberPagePath("advertiserCampaign", locale, campaign.id)}
+                aria-label={t("brand.toDo.fixNamed", { title })}
+              >
+                {t("brand.toDo.fix")}
+              </Button>
+            }
+          >
+            {[
+              code === null
+                ? null
+                : tCampaign(`rejection.${code}` as "rejection.duplicate"),
+              message,
+            ]
+              .filter((part) => part !== null)
+              .join(" ")}
+          </Notice>
+        );
+      })}
+    </Section>
+  );
+}
+
+/** The state of a zone that is not ready: a skeleton while it is read, a message and a retry when it cannot be. */
+function ZoneState({
+  zone,
+  loading,
+  failed,
+  retry,
+  retryLabel,
+}: {
+  zone: Zone<unknown>;
+  loading: string;
+  failed: string;
+  retry: () => void;
+  retryLabel: string;
+}) {
+  if (zone.kind === "ready") {
+    return null;
+  }
+  return zone.kind === "loading" ? (
+    <Skeleton shape="row" count={3} label={loading} />
+  ) : (
+    <EmptyState
+      kind="error"
+      title={failed}
+      action={
+        <Button variant="secondary" size="sm" onClick={retry}>
+          {retryLabel}
+        </Button>
+      }
+    />
+  );
+}
+
+function CampaignsSection({
+  home,
+  onCreate,
+}: {
+  home: BrandHomeData;
+  onCreate: () => void;
+}) {
+  const t = useTranslations("member.home");
+  const tCampaign = useTranslations("campaign");
+  const locale = useLocale();
+  const [now] = useState(() => new Date());
+  const { campaigns } = home;
+  const creating = home.creating === "busy";
+  const shown =
+    campaigns.kind === "ready" ? campaignsShownOf(campaigns.data) : null;
+  return (
+    <Section
+      variant="page"
+      title={tCampaign("list.title")}
+      actions={
+        <Button
+          variant="secondary"
+          icon={<PlusIcon className="size-(--size-icon-md)" />}
+          busy={creating}
+          busyLabel={tCampaign("list.creating")}
+          onClick={creating ? undefined : onCreate}
+        >
+          {tCampaign("list.create")}
+        </Button>
+      }
+    >
+      <ZoneState
+        zone={campaigns}
+        loading={tCampaign("list.loading")}
+        failed={tCampaign("list.unavailable")}
+        retry={home.reloadCampaigns}
+        retryLabel={tCampaign("list.retry")}
+      />
+      {shown === null ? null : shown.total === 0 ? (
+        <EmptyState
+          kind="empty"
+          title={tCampaign("list.empty.title")}
+          body={tCampaign("list.empty.text")}
+        />
+      ) : (
+        <>
+          <RowList
+            variant="campaign"
+            label={tCampaign("list.title")}
+            items={shown.shown.map((campaign) => {
+              const badge = campaignBadgeOf(campaign.status);
+              return {
+                id: campaign.id,
+                href: memberPagePath("advertiserCampaign", locale, campaign.id),
+                title: campaign.title ?? tCampaign("list.untitled"),
+                meta: (
+                  <StatusBadge tone={badge.tone} icon={badgeIconOf(badge)}>
+                    {tCampaign(`status.label.${campaign.status}`)}
+                  </StatusBadge>
+                ),
+                end: tCampaign("list.updatedOn", {
+                  date: formatLineDate(campaign.updatedAt, locale, now),
+                }),
+              };
+            })}
+          />
+          {shown.hasMore ? (
+            <ActionLink
+              variant="go"
+              href={memberPagePath("advertiserCampaigns", locale)}
+            >
+              {t("brand.campaigns.seeAll", { count: shown.total })}
+            </ActionLink>
+          ) : null}
+        </>
+      )}
+    </Section>
+  );
+}
+
+function SearchSection({ home }: { home: BrandHomeData }) {
+  const t = useTranslations("member.home");
   const tSearch = useTranslations("creatorSearch");
+  const tCampaign = useTranslations("campaign");
   const locale = useLocale();
+  const { shortlists, campaigns } = home;
+  const lists =
+    shortlists.kind === "ready"
+      ? shortlistsShownOf(
+          shortlists.data,
+          campaigns.kind === "ready" ? campaigns.data : [],
+        )
+      : null;
   return (
-    <Card>
-      <h2 className={CARD_TITLE}>{t("home.locked.search.title")}</h2>
-      <p className="text-md text-text-secondary">{t("home.search.text")}</p>
-      <Link
-        href={memberPageHref("advertiserCreators", locale)}
-        className={buttonClasses("primary", "md")}
-      >
-        {tSearch("meta.search")}
-      </Link>
-    </Card>
+    <Section variant="page" title={t("brand.search.title")}>
+      <p className="text-sm text-text-secondary">{t("brand.search.lead")}</p>
+      <div className={HOME_ACTIONS_CLASSES}>
+        <Button
+          variant="secondary"
+          href={memberPagePath("advertiserCreators", locale)}
+          icon={<SearchIcon className="size-(--size-icon-md)" />}
+        >
+          {t("brand.search.go")}
+        </Button>
+        <ActionLink
+          dense
+          href={memberPagePath("advertiserSelectionRequest", locale)}
+        >
+          {tSearch("meta.request")}
+        </ActionLink>
+      </div>
+      <ZoneState
+        zone={shortlists}
+        loading={tSearch("lists.loading")}
+        failed={tSearch("lists.failed")}
+        retry={home.reloadShortlists}
+        retryLabel={tCampaign("list.retry")}
+      />
+      {lists === null || lists.rows.length === 0 ? null : (
+        <Section as="h3" variant="overline" title={tSearch("meta.shortlists")}>
+          <RowList
+            variant="lists"
+            label={tSearch("meta.shortlists")}
+            items={lists.rows.map((row) => ({
+              id: row.id,
+              href: memberPagePath("advertiserShortlist", locale, row.id),
+              title: row.name,
+              sub: (
+                <>
+                  {t("brand.shortlists.count", { count: row.count })}
+                  {row.attached.kind === "titled" ? (
+                    <>
+                      <span aria-hidden="true">{LIST_SEPARATOR}</span>
+                      {t("brand.shortlists.attached", {
+                        campaign: row.attached.title,
+                      })}
+                    </>
+                  ) : null}
+                </>
+              ),
+            }))}
+          />
+          {lists.hasMore ? (
+            <ActionLink
+              variant="go"
+              dense
+              href={memberPagePath("advertiserShortlists", locale)}
+            >
+              {t("brand.shortlists.seeAll")}
+            </ActionLink>
+          ) : null}
+        </Section>
+      )}
+    </Section>
   );
 }
 
-/** The campaign card of a published brand: no longer locked, it opens "Mes campagnes" (17 §2.4, M3). */
-function CampaignCard() {
-  const t = useTranslations("campaign");
+function ProfileSection({ badge }: { badge: BrandHomeData["badge"] }) {
+  const t = useTranslations("member.home");
+  const tProfile = useTranslations("brandProfile");
   const locale = useLocale();
+  const line = brandBadgeLineOf(badge);
   return (
-    <Card>
-      <h2 className={CARD_TITLE}>{t("home.title")}</h2>
-      <p className="text-md text-text-secondary">{t("home.text")}</p>
-      <Link
-        href={memberPageHref("advertiserCampaigns", locale)}
-        className={buttonClasses("primary", "md")}
-      >
-        {t("home.link")}
-      </Link>
-    </Card>
+    <Section variant="account" title={tProfile("page.title")}>
+      <div className={HOME_PROFILE_LINE_CLASSES}>
+        <StatusBadge tone="success" icon={CircleCheckIcon}>
+          {tProfile("state.published")}
+        </StatusBadge>
+        {line === null ? null : (
+          <VerifiedBadge
+            text={tProfile(line.key, {
+              date: formatDatedFact(line.grantedAt, locale),
+            })}
+          />
+        )}
+      </div>
+      <ActionLink variant="go" href={memberPagePath("accountProfile", locale)}>
+        {t("brand.profile.edit")}
+      </ActionLink>
+    </Section>
   );
 }

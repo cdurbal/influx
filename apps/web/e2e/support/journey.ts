@@ -9,7 +9,9 @@ import {
 } from "@playwright/test";
 import { randomInt } from "node:crypto";
 import enAuth from "@/locales/en/auth.json" with { type: "json" };
+import enMember from "@/locales/en/member.json" with { type: "json" };
 import frAuth from "@/locales/fr/auth.json" with { type: "json" };
+import frMember from "@/locales/fr/member.json" with { type: "json" };
 import { waitForHydration } from "./hydration";
 import { mailboxAddress } from "./mailboxes";
 import { BACKOFFICE_ORIGIN, DOUBLE_ORIGIN, WEB_ORIGIN } from "./servers";
@@ -21,6 +23,19 @@ export const AUTH_LABELS: Readonly<Record<Locale, AuthLabels>> = {
   fr: frAuth,
   en: enAuth,
 };
+
+/**
+ * The `h1` of the home of a role: « Accueil » for a brand since RUE-05 (the home of the Lot 3bis, `member.home.title`),
+ * « Espace créateur » for a creator until RUE-06.
+ */
+export function homeTitleOf(
+  locale: Locale,
+  role: "advertiser" | "creator",
+): string {
+  return role === "advertiser"
+    ? (locale === "fr" ? frMember : enMember).home.title
+    : AUTH_LABELS[locale].home.creator.title;
+}
 
 /** A random /64 of the documentation prefix (RFC 3849): one per journey. */
 function documentationAddress(): string {
@@ -314,6 +329,6 @@ export async function expectArrivalAt(
 ): Promise<void> {
   const locale: Locale = t === AUTH_LABELS.en ? "en" : "fr";
   await expect(page).toHaveURL(new RegExp(`${HOME_PATHS[locale][role]}$`));
-  await expect(title(page)).toHaveText(t.home[role].title);
+  await expect(title(page)).toHaveText(homeTitleOf(locale, role));
   await expect(title(page)).toBeFocused();
 }

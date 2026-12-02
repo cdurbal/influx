@@ -26,7 +26,64 @@
       "state": "Profile: {state}",
       "missing": "{count, plural, one {# detail missing} other {# details missing}}",
       "complete": "Complete my profile",
-      "submit": "Submit my profile"
+      "submit": "Send to INFLUX for review"
+    }
+  },
+  "home": {
+    "title": "Home",
+    "welcome": "Welcome to INFLUX",
+    "guide": {
+      "title": "Get started",
+      "progress": "{done} of {total}",
+      "state": {
+        "todo": "To do",
+        "done": "Done",
+        "waiting": "Under review",
+        "locked": "Locked"
+      },
+      "account": "Create your account"
+    },
+    "brand": {
+      "intro": "Find credible creators for your campaigns: you discover them as anonymous profiles, and your INFLUX account manager organises the introduction.",
+      "profile": {
+        "title": "Complete your brand profile",
+        "text": "{count, plural, one {# detail} other {# details}}: {fields}{rest, plural, =0 {} other { and # more}}.",
+        "edit": "Edit my profile"
+      },
+      "review": {
+        "title": "Have your profile reviewed",
+        "locked": "After the profile is complete. The INFLUX team then reviews it.",
+        "ready": "Your profile is complete: send it to INFLUX for review.",
+        "pending": "Being reviewed by the INFLUX team.",
+        "rejected": "Your profile was rejected. Correct it, then send it back to INFLUX.",
+        "fix": "Correct my profile"
+      },
+      "campaign": {
+        "title": "Prepare your first campaign",
+        "text": "Available now. The draft saves as you go; it goes for review once your profile is published.",
+        "create": "Create a draft",
+        "see": "See my campaigns"
+      },
+      "campaigns": {
+        "seeAll": "See all {count} campaigns"
+      },
+      "search": {
+        "title": "Find creators",
+        "lead": "Search by criteria, across anonymous profiles.",
+        "go": "Search",
+        "locked": "After your profile is validated."
+      },
+      "toDo": {
+        "title": "To do",
+        "rejected": "“{title}” needs correcting. {reason}",
+        "fix": "Correct",
+        "fixNamed": "Correct “{title}”"
+      },
+      "shortlists": {
+        "count": "{count, plural, one {# creator} other {# creators}}",
+        "attached": "attached to “{campaign}”",
+        "seeAll": "See all my selections"
+      }
     }
   }
 }

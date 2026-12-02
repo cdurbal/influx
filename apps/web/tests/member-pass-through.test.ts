@@ -6,6 +6,7 @@ import { createElement, type ComponentType, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ActionLink } from "@/components/member/ui/ActionLink";
+import { ActivationChecklist } from "@/components/member/ui/ActivationChecklist";
 import { AnnouncerProvider } from "@/components/member/ui/Announcer";
 import { AuthLayout } from "@/components/member/ui/AuthLayout";
 import { BrandHero } from "@/components/member/ui/BrandHero";
@@ -149,6 +150,21 @@ const RENDERINGS = {
   ActionLink: [
     shape("link", ActionLink, { href: "#a", children: "Go" }),
     shape("button", ActionLink, { children: "Do" }),
+  ],
+  ActivationChecklist: [
+    shape("checklist", ActivationChecklist, {
+      title: "Get started",
+      done: 1,
+      total: 5,
+      progress: "1 of 5",
+      stateLabels: {
+        todo: "To do",
+        done: "Done",
+        waiting: "Waiting",
+        locked: "Locked",
+      },
+      items: [{ id: "one", state: "done", title: "One" }],
+    }),
   ],
   Announcer: [shape("region", AnnouncerProvider, { children: null })],
   AuthLayout: [

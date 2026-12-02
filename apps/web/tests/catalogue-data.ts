@@ -14,6 +14,7 @@ export const CATALOGUE_DIRECTORY = "src/components/member/ui";
  */
 export const CATALOGUE_MODULES: readonly string[] = [
   "ActionLink.tsx",
+  "ActivationChecklist.tsx",
   "Announcer.tsx",
   "AuthLayout.tsx",
   "BrandHero.tsx",
@@ -77,7 +78,6 @@ export const UNCALLED_MODULES: readonly string[] = [
   "ChipList",
   "DateField",
   "Disclosure",
-  "EmptyState",
   "FeedCard",
   "FilterBar",
   "FiltersDialog",
@@ -86,7 +86,6 @@ export const UNCALLED_MODULES: readonly string[] = [
   "KeyFigures",
   "LogoPlate",
   "MediaGallery",
-  "PageFrame",
   "Pager",
   "PhotoCard",
   "PreviewFrame",
@@ -95,11 +94,8 @@ export const UNCALLED_MODULES: readonly string[] = [
   "ReadingLayout",
   "ReasonList",
   "Recap",
-  "RowList",
   "SaveStatus",
-  "Section",
   "SegmentedControl",
-  "Skeleton",
   "StickyAside",
   "Wizard",
 ];
@@ -124,7 +120,6 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
       "account/TermsGate",
       "auth/AuthFlow",
       "auth/SignupDetailsStep",
-      "brand-profile/BrandHome",
       "brand-profile/BrandProfileScreen",
       "campaign/CampaignFeedScreen",
       "campaign/CampaignFormScreen",

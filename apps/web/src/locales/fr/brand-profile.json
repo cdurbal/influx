@@ -351,22 +351,10 @@
     "pendingCaption": "En cours de validation"
   },
   "home": {
-    "action": {
-      "title": "Complétez votre profil de marque",
-      "titleReady": "Votre profil est prêt à être soumis"
-    },
     "locked": {
-      "campaign": {
-        "title": "Publier une campagne",
-        "text": "Disponible une fois votre profil publié."
-      },
       "search": {
         "title": "Rechercher des créateurs"
-      },
-      "soon": "Bientôt disponible dans votre espace."
-    },
-    "search": {
-      "text": "Cherchez des créateurs par critères : vous ne voyez jamais une identité avant la mise en relation."
+      }
     }
   },
   "review": {

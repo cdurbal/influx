@@ -36,7 +36,6 @@ test.afterAll(async () => {
 type Locale = "fr" | "en";
 
 const COPY = { fr: frCampaign, en: enCampaign } as const;
-const BRAND = { fr: frBrandProfile, en: enBrandProfile } as const;
 const MEMBER = { fr: frMember.shell, en: enMember.shell } as const;
 const LIST_PATH = { fr: "/fr/campagnes", en: "/en/campaigns" } as const;
 
@@ -220,16 +219,20 @@ test("L3B-E1: my campaigns: the invitation to write waits for a published profil
   await expect(page.locator("nav")).toHaveCount(1);
   await expectNoAxeViolation(page, "my campaigns, fr, 1440", { wcag22: true });
 
-  // Published profile: the home card is no longer locked, the list offers to create.
+  // Published profile: « Bien démarrer » gives way to the sections, « Mes campagnes » says it has none yet (E01.1), and the
+  // list offers to create.
   await publishProfile(member.accountId);
   await open(page, "/fr/marque");
   await expect(
-    page.getByRole("heading", { name: copy.home.title }),
+    page.getByRole("heading", { name: copy.list.title }),
   ).toBeVisible();
-  await expect(page.getByText(BRAND.fr.home.locked.campaign.text)).toHaveCount(
-    0,
-  );
-  await page.getByRole("link", { name: copy.home.link }).click();
+  await expect(
+    page.getByRole("heading", { name: frMember.home.guide.title }),
+  ).toHaveCount(0);
+  await expect(main.getByText(copy.list.empty.title)).toBeVisible();
+  await nav
+    .getByRole("link", { name: MEMBER.fr.nav.entries.campaigns, exact: true })
+    .click();
   await expect(title(page)).toHaveText(copy.list.title);
   await expect(page.getByText(copy.publish.profileRequired)).toHaveCount(0);
   await page.getByRole("button", { name: copy.list.create }).click();

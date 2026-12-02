@@ -79,11 +79,6 @@
     "retry": "Try again",
     "noApplication": "Applying is not available yet: this page lets you read the campaign."
   },
-  "home": {
-    "title": "My campaigns",
-    "text": "Create a campaign, saved as you go, then submit it to an INFLUX account manager.",
-    "link": "See my campaigns"
-  },
   "publish": {
     "title": "Submit my campaign",
     "missing": "{count, plural, one {# piece of information is} other {# pieces of information are}} missing to submit your campaign: {fields}.",

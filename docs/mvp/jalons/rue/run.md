@@ -12,7 +12,7 @@
 | 02 | 02.md | commit | sonnet | high | dev-react-node | fait | C50 AuthLayout ; portes en boutons, RG6 visible ; 4 couples N1-N3, écarts D1-D10 soumis à F1 ; RUE-T1 créé ; halo de connexion retiré ; EC-02-1 à 5 |
 | 03 | 03.md | commit | opus | high | dev-react-node | fait | E11.4 sur C49, C51 ; code.sent visible, consigne gelée sur le champ ; clos : épuisé, expiré, perdu, plafond ; RUE-03-D1-D9 à F1 ; I-4 |
 | 04 | 04.md | commit | opus | high | dev-react-node | fait | corps marque strict (RUE-T2) ; consentement gelé envoyé ; cases décochées ; E11.7 : logout puis e-mail, 401 ; arrivée au h1 ; I-4 ; D1-D13 à F1 |
-| 05 | 05.md | commit | sonnet | high | dev-react-node | à faire | |
+| 05 | 05.md | commit | sonnet | high | dev-react-node | fait | C43 + member-home-view ; tâche faite sur fait servi ; sans délai (RU-29) ; D86 brouillon depuis l'accueil ; couple actif non fait ; D1-D18 à F1 |
 | 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | |
 | 07 | 07.md | commit | sonnet | high | dev-react-node | à faire | |
 | 08 | 08.md | commit | sonnet | high | dev-react-node | à faire | I-4 attendu (adresse) |

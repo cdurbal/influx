@@ -26,7 +26,64 @@
       "state": "Profil : {state}",
       "missing": "{count, plural, one {# information manquante} other {# informations manquantes}}",
       "complete": "Compléter mon profil",
-      "submit": "Soumettre mon profil"
+      "submit": "Envoyer à INFLUX pour validation"
+    }
+  },
+  "home": {
+    "title": "Accueil",
+    "welcome": "Bienvenue sur INFLUX",
+    "guide": {
+      "title": "Bien démarrer",
+      "progress": "{done} sur {total}",
+      "state": {
+        "todo": "À faire",
+        "done": "Fait",
+        "waiting": "En cours d'examen",
+        "locked": "Verrouillée"
+      },
+      "account": "Créer votre compte"
+    },
+    "brand": {
+      "intro": "Trouvez des créateurs crédibles pour vos campagnes : vous les découvrez sous forme de profils anonymes, et votre commercial INFLUX organise la mise en relation.",
+      "profile": {
+        "title": "Compléter votre profil de marque",
+        "text": "{count, plural, one {# information} other {# informations}} : {fields}{rest, plural, =0 {} other { et # autres}}.",
+        "edit": "Modifier mon profil"
+      },
+      "review": {
+        "title": "Faire valider votre profil",
+        "locked": "Après le profil complet. Il est ensuite examiné par l'équipe INFLUX.",
+        "ready": "Votre profil est complet : envoyez-le à INFLUX pour validation.",
+        "pending": "En cours d'examen par l'équipe INFLUX.",
+        "rejected": "Votre profil a été refusé. Corrigez-le, puis renvoyez-le à INFLUX.",
+        "fix": "Corriger mon profil"
+      },
+      "campaign": {
+        "title": "Préparer votre première campagne",
+        "text": "Possible dès maintenant. Le brouillon s'enregistre au fur et à mesure ; il part en validation une fois votre profil publié.",
+        "create": "Créer un brouillon",
+        "see": "Voir mes campagnes"
+      },
+      "campaigns": {
+        "seeAll": "Voir les {count} campagnes"
+      },
+      "search": {
+        "title": "Trouver des créateurs",
+        "lead": "Recherche par critères, sur des profils anonymes.",
+        "go": "Rechercher",
+        "locked": "Après la validation de votre profil."
+      },
+      "toDo": {
+        "title": "À traiter",
+        "rejected": "« {title} » est à corriger. {reason}",
+        "fix": "Corriger",
+        "fixNamed": "Corriger « {title} »"
+      },
+      "shortlists": {
+        "count": "{count, plural, one {# créateur} other {# créateurs}}",
+        "attached": "rattachée à « {campaign} »",
+        "seeAll": "Voir toutes mes sélections"
+      }
     }
   }
 }

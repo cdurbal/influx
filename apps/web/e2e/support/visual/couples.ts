@@ -189,6 +189,93 @@ function shellCouple(state: string, path: string, load: AppLoad): VisualCouple {
   };
 }
 
+// The content of a home of the application (BrandHome): the frame of the shell's main, read by its structure and its
+// data-* only (RUE-05; E01a §3). The mockup's is `.m-page`; N3 reads it whole, which RUB left out of zone.
+const HOME_PAGE = "[data-member-main] > div";
+const HOME_SECTIONS = `${HOME_PAGE} > section`;
+
+/** The lines of the first visit of a brand (E01.1-S01 to S13), the card of « Bien démarrer » and its five rows. */
+const FIRST_VISIT_LINES: VisualCouple["matrix"] = [
+  { name: "E01.1-S01", mockup: ".t-page", app: `${HOME_PAGE} h1` },
+  {
+    name: "E01.1-S02",
+    mockup: "#mn-w",
+    app: `${HOME_SECTIONS}:first-of-type h2`,
+  },
+  {
+    name: "E01.1-S03",
+    mockup: ".measure",
+    app: `${HOME_SECTIONS}:first-of-type p`,
+  },
+  {
+    name: "E01.1-S04",
+    mockup: ".card",
+    app: `${HOME_SECTIONS}:nth-of-type(2)`,
+  },
+  {
+    name: "E01.1-S05",
+    mockup: ".sect__bar",
+    app: `${HOME_SECTIONS}:nth-of-type(2) > div:first-child > div`,
+  },
+  {
+    name: "E01.1-S06",
+    mockup: ".bar",
+    app: `${HOME_SECTIONS}:nth-of-type(2) > div:first-child > svg`,
+  },
+  { name: "E01.1-S07", mockup: ".todo .is-done", app: "ol > li:first-child" },
+  {
+    name: "E01.1-S08",
+    mockup: ".todo > li:nth-child(2)",
+    app: "ol > li:nth-child(2)",
+  },
+  {
+    name: "E01.1-S09",
+    mockup: ".t-act .btn--primary",
+    app: "ol > li:nth-child(2) a",
+  },
+  {
+    name: "E01.1-S10",
+    mockup: ".todo > li:nth-child(3)",
+    app: "ol > li:nth-child(3)",
+  },
+  {
+    name: "E01.1-S11",
+    mockup: ".todo > li:nth-child(4)",
+    app: "ol > li:nth-child(4)",
+  },
+  {
+    name: "E01.1-S12",
+    mockup: ".t-act .go",
+    app: "ol > li:nth-child(4) button",
+  },
+  {
+    name: "E01.1-S13",
+    mockup: ".todo > li:nth-child(5)",
+    app: "ol > li:nth-child(5)",
+  },
+] as VisualCouple["matrix"];
+
+/** A home against proto-accueils.html (E01a §2, §3): the page and the sections read part by part, the whole page as N3. */
+function homeCouple(
+  state: string,
+  load: AppLoad,
+  parts: VisualCouple["parts"],
+  matrix: VisualCouple["matrix"],
+): VisualCouple {
+  return {
+    id: `E01.1:${state}`,
+    mockup: { file: "proto-accueils.html", state },
+    app: { front: "web", path: "/fr/marque", load, ready: `${HOME_PAGE} h1` },
+    structure: { mockup: ".m-page", app: HOME_PAGE },
+    parts,
+    matrix,
+    zones: [{ name: "content", mockup: ".m-page", app: HOME_PAGE }],
+    masks: [],
+    // The links of a mockup point to `#contenu`; N1 compares wordings, roles and names, not targets.
+    variables: [/(?<=\/url: ).+/],
+  };
+}
+
 // The entry pages of the application (AuthLayout, C50), read by their structure alone: the layout is not changed
 // for its comparison. The mockup's page is `.a-page`: a head, then a main that holds one column.
 const ENTRY_ROOT = '[data-theme="keo"] > .min-h-dvh';
@@ -553,6 +640,25 @@ export const VISUAL_COUPLES: readonly VisualCouple[] = [
     space: "creator",
     options: { profile: "published" },
   }),
+  // RUE-05: the home of a brand, on its first visit and active (E01.1).
+  homeCouple(
+    "marque-neuve",
+    { space: "brand", options: { profile: "draft" } },
+    [
+      { name: "head", mockup: ".page-head", app: `${HOME_PAGE} > header` },
+      {
+        name: "welcome",
+        mockup: "[aria-labelledby=mn-w]",
+        app: `${HOME_SECTIONS}:first-of-type`,
+      },
+      {
+        name: "guide",
+        mockup: ".card",
+        app: `${HOME_SECTIONS}:nth-of-type(2)`,
+      },
+    ],
+    FIRST_VISIT_LINES,
+  ),
   // RUE-02: the door, the address of the sign-up with and without a mistake, the sign-in (E11.1 to E11.3).
   entryCouple("E11.1", "porte", "/fr/inscription", [
     { name: "E11.1-S03", mockup: "h1", app: `${ENTRY_COLUMN} h1` },

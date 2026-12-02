@@ -19,7 +19,14 @@ import frMember from "@/locales/fr/member.json" with { type: "json" };
 import { revokeSessions, seedMember } from "./support/account";
 import { expectNoAxeViolation } from "./support/axe";
 import { focusedElement } from "./support/focus";
-import { AUTH_LABELS, expect, open, test, title } from "./support/journey";
+import {
+  AUTH_LABELS,
+  expect,
+  homeTitleOf,
+  open,
+  test,
+  title,
+} from "./support/journey";
 
 type Locale = "fr" | "en";
 type Role = "advertiser" | "creator";
@@ -66,7 +73,7 @@ async function openHome(
     sessions: ["chrome.windows"],
   });
   await open(page, HOME_PATHS[locale][role]);
-  await expect(title(page)).toHaveText(AUTH_LABELS[locale].home[role].title);
+  await expect(title(page)).toHaveText(homeTitleOf(locale, role));
   return member;
 }
 
@@ -589,7 +596,7 @@ test("TN6: at 1440 px, the four sub-entries under Compte on mes données, the cu
   await nav
     .getByRole("link", { name: MEMBER.fr.nav.entries.home, exact: true })
     .click();
-  await expect(title(page)).toHaveText(AUTH_LABELS.fr.home.advertiser.title);
+  await expect(title(page)).toHaveText(homeTitleOf("fr", "advertiser"));
   await expect(nav.locator("ul ul")).toHaveCount(0);
 });
 
@@ -793,7 +800,14 @@ for (const [locale, role] of [
       ]);
       expect(look.right, where).toBeLessThanOrEqual(width);
       if (width === 320) continue;
-      const link = page.getByRole("link", { name: ACCOUNT[locale].homeLink });
+      // The link that stays on the home: the creator's « Gérer mon compte » until RUE-06; a brand's is the pill of its first task
+      // (RUE-A §4: no text link is left, the pill is a button in 700, centred, not underlined).
+      const link =
+        role === "creator"
+          ? page.getByRole("link", { name: ACCOUNT[locale].homeLink })
+          : page.locator("main").getByRole("link", {
+              name: MEMBER[locale].accountState.complete,
+            });
       const style = await link.evaluate((element) => {
         const computed = getComputedStyle(element);
         return {
@@ -802,11 +816,11 @@ for (const [locale, role] of [
           weight: computed.fontWeight,
         };
       });
-      expect(style, where).toEqual({
-        decoration: "underline",
-        align: "left",
-        weight: "600",
-      });
+      expect(style, where).toEqual(
+        role === "creator"
+          ? { decoration: "underline", align: "left", weight: "600" }
+          : { decoration: "none", align: "center", weight: "700" },
+      );
     }
   });
 }

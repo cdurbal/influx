@@ -10,13 +10,19 @@ import { fileURLToPath } from "node:url";
 import frCreatorProfile from "@/locales/fr/creator-profile.json" with { type: "json" };
 import enBrandProfile from "@/locales/en/brand-profile.json" with { type: "json" };
 import frBrandProfile from "@/locales/fr/brand-profile.json" with { type: "json" };
-import enAuth from "@/locales/en/auth.json" with { type: "json" };
 import enMember from "@/locales/en/member.json" with { type: "json" };
 import frAuth from "@/locales/fr/auth.json" with { type: "json" };
 import frMember from "@/locales/fr/member.json" with { type: "json" };
 import { seedMember } from "./support/account";
 import { expectNoAxeViolation } from "./support/axe";
-import { expect, open, reload, test, title } from "./support/journey";
+import {
+  expect,
+  homeTitleOf,
+  open,
+  reload,
+  test,
+  title,
+} from "./support/journey";
 import { S3_DOUBLE_ORIGIN } from "./support/servers";
 
 const COPY = { fr: frBrandProfile, en: enBrandProfile } as const;
@@ -460,10 +466,11 @@ async function submitDirectly(accountId: string): Promise<void> {
   }
 }
 
-test("the home and the column of a brand: the action card with what is missing, the locked screens told, the state written once submitted, in French at 1 440 px then in English at 375 px (17 §2.3, §2.4; L2AU-4)", async ({
+test("the home and the column of a brand: « Bien démarrer » of five tasks with what is missing, the draft of a campaign before publication, the review said without a delay once submitted, in French at 1 440 px then in English at 375 px (17 §2.3, §2.4; L2AU-4; E01.1; D86)", async ({
   page,
 }) => {
   const fr = COPY.fr;
+  const home = frMember.home;
   await page.setViewportSize({ width: 1440, height: 900 });
   const member = await seedMember(page, {
     role: "advertiser",
@@ -472,26 +479,32 @@ test("the home and the column of a brand: the action card with what is missing, 
     sessions: ["chrome.windows"],
   });
   await open(page, "/fr/marque");
-  await expect(title(page)).toHaveText(frAuth.home.advertiser.title);
+  await expect(title(page)).toHaveText(homeTitleOf("fr", "advertiser"));
   const main = page.locator("main");
-  const draftLine = fr.state.label.replace("{state}", fr.state.draft);
 
-  // Block 1: the action, the state written, what is missing by name; block 2: told in advance.
+  // First visit: the welcome, then one card of five tasks, the account done, the profile named by its missing fields,
+  // the review and the search locked with their condition written and no link (RUE-P E01-Q1, E01-Q6).
+  await expect(main.getByRole("heading", { name: home.welcome })).toBeVisible();
   await expect(
-    main.getByRole("heading", { name: fr.home.action.title }),
+    main.getByRole("heading", { name: home.guide.title }),
   ).toBeVisible();
-  await expect(main.getByText(draftLine)).toBeVisible();
-  await expect(main.getByText(/Il manque 10 informations/)).toBeVisible();
+  await expect(main.getByRole("listitem")).toHaveCount(5);
+  await expect(main.getByText(/10 informations/)).toBeVisible();
   await expect(
-    main.getByRole("heading", { name: fr.home.locked.campaign.title }),
+    main.getByText(
+      home.guide.progress.replace("{done}", "1").replace("{total}", "5"),
+    ),
   ).toBeVisible();
-  await expect(main.getByText(fr.home.locked.campaign.text)).toBeVisible();
+  await expect(main.getByText(home.brand.review.locked)).toBeVisible();
+  await expect(main.getByText(home.brand.search.locked)).toBeVisible();
   await expect(
-    main.getByRole("heading", { name: fr.home.locked.search.title }),
-  ).toBeVisible();
-  await expect(main.getByText(fr.search.blockedUntilPublished)).toBeVisible();
-  // Block 3: how it works, three steps; nothing else (no figure, no chart).
-  await expect(main.getByRole("listitem")).toHaveCount(2 + 3);
+    main
+      .getByRole("listitem")
+      .filter({ hasText: home.brand.review.locked })
+      .getByRole("link"),
+  ).toHaveCount(0);
+  // Told in the profile's words, and nothing of the old home: no « Comment ça marche », no locked cards.
+  await expect(main.getByText(frAuth.home.howItWorks)).toHaveCount(0);
   // L2AU-4: the sign-in address and the sign-out button are the column's alone.
   await expect(main.getByText(/Connecté avec/)).toHaveCount(0);
   await expect(
@@ -512,18 +525,32 @@ test("the home and the column of a brand: the action card with what is missing, 
   });
   await expect(toProfile).toHaveCount(2);
   await expect(toProfile.first()).toBeVisible();
+
+  // D86: a draft of a campaign before the profile is published; it opens its form, and the task is done after it.
+  await main.getByRole("button", { name: home.brand.campaign.create }).click();
+  await expect(page).toHaveURL(/\/fr\/campagnes\/[0-9a-f-]{36}$/);
+  await open(page, "/fr/marque");
+  await expect(
+    main.getByRole("link", { name: home.brand.campaign.see }),
+  ).toBeVisible();
+  await expect(
+    main.getByText(
+      home.guide.progress.replace("{done}", "2").replace("{total}", "5"),
+    ),
+  ).toBeVisible();
   await toProfile.last().click();
   await expect(title(page)).toHaveText(fr.page.title);
 
-  // Submitted: the state is written in place of the card, and the column stops asking.
+  // Submitted: the review is said as under way, without a link and without a delay, and the column stops asking.
   await submitDirectly(member.accountId);
   await open(page, "/fr/marque");
-  await expect(title(page)).toHaveText(frAuth.home.advertiser.title);
+  await expect(title(page)).toHaveText(homeTitleOf("fr", "advertiser"));
+  await expect(main.getByText(home.brand.review.pending)).toBeVisible();
   await expect(
-    main.getByText(fr.state.label.replace("{state}", fr.state.pending_review)),
-  ).toBeVisible();
-  await expect(
-    main.getByRole("heading", { name: fr.home.action.title }),
+    main
+      .getByRole("listitem")
+      .filter({ hasText: home.brand.review.pending })
+      .getByRole("link"),
   ).toHaveCount(0);
   await expect(
     page.getByText(
@@ -544,12 +571,11 @@ test("the home and the column of a brand: the action card with what is missing, 
   const en = COPY.en;
   await page.setViewportSize({ width: 375, height: 800 });
   await open(page, "/en/brand");
-  await expect(title(page)).toHaveText(enAuth.home.advertiser.title);
+  await expect(title(page)).toHaveText(homeTitleOf("en", "advertiser"));
   await expect(
-    main.getByText(en.state.label.replace("{state}", en.state.pending_review)),
+    main.getByText(enMember.home.brand.review.pending),
   ).toBeVisible();
-  await expect(main.getByText(en.home.locked.campaign.text)).toBeVisible();
-  await expect(main.getByText(en.search.blockedUntilPublished)).toBeVisible();
+  await expect(main.getByText(enMember.home.brand.search.locked)).toBeVisible();
   await expect(
     page
       .getByText(
@@ -565,8 +591,8 @@ test("the home and the column of a brand: the action card with what is missing, 
   ).toBeHidden();
   const shown = (await main.innerText()).toLowerCase();
   for (const text of [
-    frBrandProfile.home.locked.campaign.title,
-    frBrandProfile.home.locked.search.title,
+    home.guide.title,
+    home.brand.review.pending,
     frAuth.home.howItWorks,
     frBrandProfile.state.pending_review,
   ]) {
@@ -734,8 +760,14 @@ test("a refused then a suspended brand in English at 375 px: the typed reason an
   await expect(title(page)).toHaveText(copy.page.title);
   await expect(page.getByText(refusedText)).toBeVisible();
   await expect(page.getByText(copy.statusText.rejectedNext)).toBeVisible();
+  // The home says it as the third task of « Get started »: the same reason in clear, and the way back to the profile.
   await open(page, "/en/brand");
-  await expect(page.getByText(refusedText)).toBeVisible();
+  await expect(
+    page.getByText(`${enMember.home.brand.review.rejected} ${reason}`),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: enMember.home.brand.review.fix }),
+  ).toBeVisible();
   await expectNoAxeViolation(page, "brand home, refused, en, 375", {
     wcag22: true,
   });
