@@ -199,12 +199,11 @@ export function title(page: Page) {
   return page.locator("h1");
 }
 
-/** The matching phrase shown above the code field (05 RG48). */
+/** The matching phrase shown above the code field (05 RG48): the line of its block written in its own language. */
 export function matchingPhrase(page: Page, t: AuthLabels) {
   return page
     .getByRole("region", { name: t.step2.phrase.label })
-    .locator("p")
-    .first();
+    .locator("p[lang]");
 }
 
 /** The resend countdown of screen 2 (05 RG50). */
@@ -233,18 +232,24 @@ export async function requestCode(
 
 /**
  * Screen 2: reads the code in the double, checks that the e-mail carries the phrase on screen
- * (RG48), and types it; the sixth digit sends it (17 §3.2).
+ * (RG48), and types it; the sixth digit sends it (17 §3.2). `spaced`: the code pasted as an e-mail
+ * may set it out (« 123 456 »), which the field spreads over its six boxes (E11.4-T03).
  */
 export async function enterCode(
   page: Page,
   t: AuthLabels,
   address: string,
+  { spaced = false }: { spaced?: boolean } = {},
 ): Promise<void> {
   const email = await lastCodeEmail(page, address);
   const phrase = (await matchingPhrase(page, t).textContent()) ?? "";
   expect(phrase).not.toBe("");
   expect(email.text).toContain(phrase);
-  await page.getByLabel(t.step2.codeLabel).fill(email.code);
+  await page
+    .getByLabel(t.step2.codeLabel)
+    .fill(
+      spaced ? `${email.code.slice(0, 3)} ${email.code.slice(3)}` : email.code,
+    );
 }
 
 /** The language link of the page, a client navigation (D66). */

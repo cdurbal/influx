@@ -25,6 +25,11 @@ export const MAILBOXES = [
   "charter-terms-dialog",
   "rendering-key-figure",
   "rendering-dialog-smoothing",
+  // The entry couples of the visual acceptance (E2E_VISUAL=app, RUE-03): the code screens reached by a real code.
+  "visual-code",
+  "visual-code-sign-in",
+  "visual-code-error",
+  "visual-code-help",
 ] as const;
 
 export type Mailbox = (typeof MAILBOXES)[number];

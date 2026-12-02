@@ -6,6 +6,8 @@
 // 1 023 px (RU-19), never a mask outside 05 §3, never a state that is not one of the mockup's, never a
 // line of another screen: `coupleProblems` says why.
 import type { Page } from "@playwright/test";
+import { randomInt } from "node:crypto";
+import { mailboxAddress, type Mailbox } from "../mailboxes";
 import type { MaskKind } from "./compare";
 import { isMaskKind } from "./compare";
 import type { StyleProbe, VisualZone } from "./capture";
@@ -247,9 +249,20 @@ function entryCouple(
       { name: "main", mockup: ".a-main", app: ENTRY_MAIN },
     ],
     masks: [],
-    variables: [/[a-z0-9.+-]+@example(\.test)?/, /(?<=\/url: ).+/],
+    variables: [
+      /[a-z0-9.+-]+@example(\.test)?/,
+      /(?<=\/url: ).+/,
+      // E11.4: the matching phrase is drawn by the API at each code (RG48), the mockup's is « phare cerise ».
+      ...(screen === "E11.4" ? CODE_PHRASES : []),
+    ],
   };
 }
+
+/** The matching phrase of the code step: the mockup's, and the two lower-case words the application's line holds. */
+const CODE_PHRASES: readonly RegExp[] = [
+  /phare cerise/,
+  /(?<=^\s*- paragraph: )\p{Ll}+(?:-\p{Ll}+)* \p{Ll}+(?:-\p{Ll}+)*$/u,
+];
 
 /** The address typed, and for the state of the error the form sent with a mistake in it (E11.2-S06). */
 function typeAddress(address: string, send: boolean) {
@@ -267,6 +280,113 @@ function typeAddress(address: string, send: boolean) {
     await page.clock.runFor(SETTLE_DELAY_MS);
   };
 }
+
+/** A random /64 of the documentation prefix (RFC 3849): the code requests of a couple count apart (05 RG44). */
+function documentationAddress(): string {
+  const group = () => randomInt(0x10000).toString(16);
+  return `2001:db8:${group()}:${group()}::1`;
+}
+
+/**
+ * The code screen (E11.4), reached as a visitor does: the address of a mailbox of the run typed and sent, a real code
+ * requested by the front, from a client address of the couple's own; then the gestures of the state (a wrong code,
+ * the panel opened). The run's mailboxes are the only addresses the API delivers a code to (mailboxes.ts).
+ */
+function reachCode(
+  mailbox: Mailbox,
+  then?: (page: Page) => Promise<void>,
+): (page: Page) => Promise<void> {
+  return async (page: Page): Promise<void> => {
+    await page.setExtraHTTPHeaders({ "x-real-ip": documentationAddress() });
+    await page.getByRole("textbox").first().fill(mailboxAddress(mailbox));
+    await page.locator("form button[type=submit]").click();
+    await page.locator("[data-otp-box]").first().waitFor({ state: "attached" });
+    await then?.(page);
+    await page.clock.runFor(SETTLE_DELAY_MS);
+  };
+}
+
+/** The state `code-erreur`: a wrong code of six digits, the sixth sending it, refused by the API. */
+async function typeWrongCode(page: Page): Promise<void> {
+  await page.locator("input[autocomplete=one-time-code]").fill("123465");
+  await page
+    .locator(`${ENTRY_MAIN} form [role=alert]`)
+    .waitFor({ state: "attached" });
+}
+
+/** The state `code-aide`: the panel « Not receiving the code? » opened. */
+async function openRescue(page: Page): Promise<void> {
+  await page.locator(`${ENTRY_MAIN} button[aria-expanded]`).click();
+  await page.locator(RESCUE).waitFor({ state: "attached" });
+}
+
+/** The panel of help of the code (C51): the section that holds the numbered steps. */
+const RESCUE = `${ENTRY_COLUMN} section:has(> ol)`;
+
+/** The lines of E11.4 every state shows (E11a §3): the head, the phrase, the code, its help, its button, the line under it. */
+const CODE_LINES: VisualCouple["matrix"] = [
+  { name: "E11.4-S01", mockup: ".a-meta", app: ENTRY_META },
+  { name: "E11.4-S02", mockup: "h1", app: `${ENTRY_COLUMN} h1` },
+  {
+    name: "E11.4-S03",
+    mockup: ".a-top > .c2",
+    app: `${ENTRY_COLUMN} h1 + p`,
+  },
+  {
+    name: "E11.4-S04",
+    mockup: ".phrase",
+    app: `${ENTRY_COLUMN} section:has(> p[lang])`,
+  },
+  {
+    name: "E11.4-S05",
+    mockup: ".otp",
+    app: `${ENTRY_COLUMN} div:has(> [data-otp-box])`,
+  },
+  {
+    name: "E11.4-S08",
+    mockup: "#otp-help",
+    app: `${ENTRY_COLUMN} form > div > p:last-child`,
+  },
+  {
+    name: "E11.4-S09",
+    mockup: "#verify",
+    app: `${ENTRY_COLUMN} form:has([data-otp-box]) button[type=submit]`,
+  },
+  {
+    name: "E11.4-S10",
+    mockup: "#cd",
+    app: `${ENTRY_COLUMN} div:has(> button[aria-expanded]) > span`,
+  },
+  {
+    name: "E11.4-S12",
+    mockup: "#no-code",
+    app: `${ENTRY_COLUMN} button[aria-expanded]`,
+  },
+] as VisualCouple["matrix"];
+
+const CODE_ERROR_LINES: VisualCouple["matrix"] = [
+  {
+    name: "E11.4-S07",
+    mockup: "#otp-err",
+    app: `${ENTRY_COLUMN} form [role=alert] > p`,
+  },
+] as VisualCouple["matrix"];
+
+const CODE_HELP_LINES: VisualCouple["matrix"] = [
+  { name: "E11.4-S13", mockup: "#rescue", app: RESCUE },
+  { name: "E11.4-S14", mockup: "#r-mail", app: `${RESCUE} input[type=email]` },
+  { name: "E11.4-S15", mockup: "#r-msg", app: `${RESCUE} textarea` },
+  {
+    name: "E11.4-S16",
+    mockup: "#r-send",
+    app: `${RESCUE} button[type=submit]`,
+  },
+  {
+    name: "E11.4-S17",
+    mockup: "#rescue .xs",
+    app: `${RESCUE} > p:last-child`,
+  },
+] as VisualCouple["matrix"];
 
 const ENTRY_ADDRESS_LINES = (screen: string): VisualCouple["matrix"] =>
   [
@@ -387,6 +507,35 @@ export const VISUAL_COUPLES: readonly VisualCouple[] = [
       { name: "E11.3-S03", mockup: ".a-alt", app: `${ENTRY_COLUMN} > p` },
     ] as VisualCouple["matrix"],
     typeAddress(ENTRY_ADDRESS, false),
+  ),
+  // RUE-03: the code of the brand sign-up, of the sign-in, after a wrong code, with its panel of help (E11.4).
+  entryCouple(
+    "E11.4",
+    "code",
+    "/fr/inscription/marque",
+    CODE_LINES,
+    reachCode("visual-code"),
+  ),
+  entryCouple(
+    "E11.4",
+    "code-connexion",
+    "/fr/connexion",
+    CODE_LINES,
+    reachCode("visual-code-sign-in"),
+  ),
+  entryCouple(
+    "E11.4",
+    "code-erreur",
+    "/fr/inscription/marque",
+    [...CODE_LINES, ...CODE_ERROR_LINES],
+    reachCode("visual-code-error", typeWrongCode),
+  ),
+  entryCouple(
+    "E11.4",
+    "code-aide",
+    "/fr/inscription/marque",
+    [...CODE_LINES, ...CODE_HELP_LINES],
+    reachCode("visual-code-help", openRescue),
   ),
 ];
 

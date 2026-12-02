@@ -1,42 +1,50 @@
 "use client";
 
-// Screen 2, the code (docs/mvp/17 §3.2, §3.5, §3.6; 05 RG42, RG47 to RG51, RG115, RG136, RG137).
-// Six boxes drawn, ONE field: the real input lies over the boxes, so that the code offered by the
-// system or pasted fills them at once, and a screen reader hears one field. The sixth digit sends
-// the code; the button stays, for the keyboard and for screen readers. The matching phrase sits
-// ABOVE the field (RG48), so that a forged page is seen before typing. "Je ne reçois pas le code"
-// opens the panel of 17 §3.3 in the page, with the rescue channel of 05 RG65.
-import { CARD_TITLE } from "@/components/member/ui/heading-classes";
-import { Notice } from "@/components/member/ui/Notice";
+// Screen 2, the code (E11.4; docs/mvp/17 §3.2, §3.5, §3.6; 05 RG42, RG47 to RG51, RG112, RG115, RG136, RG137;
+// RUE-B E11-Q10, Q12, Q13; RUE-S E11-Q6, Q8). Six boxes drawn, ONE field (C49): the code offered by the system or
+// pasted fills them at once, and a screen reader hears one field. The sixth digit sends the code; the button stays,
+// for the keyboard and for screen readers. The neutral sentence of RG112 stays on the screen, the same for every
+// address (RUE-S E11-Q6). The matching phrase sits ABOVE the field with its instruction (RG48), so that a forged page
+// is seen before typing. The countdown is drawn each second, hidden from screen readers, and told every ten seconds
+// by the region of the journey (C29). A code that can no longer succeed takes the field away and leaves « Request
+// a new code » in its place (RG137). « I haven't received the code » opens the panel of 17 §3.3 inside the card.
 import { RESEND_DELAY_SECONDS, type SignupDoor } from "@influx/contracts/auth";
+import { ActionLink } from "@/components/member/ui/ActionLink";
+import { useAnnouncer } from "@/components/member/ui/Announcer";
+import { Button } from "@/components/member/ui/Button";
+import { describedByOf } from "@/components/member/ui/field-ids";
+import { FieldMessage } from "@/components/member/ui/FieldMessage";
+import { Notice } from "@/components/member/ui/Notice";
+import { OtpField } from "@/components/member/ui/OtpField";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import {
-  CARD_CLASSES,
-  CODE_BOXES_CLASSES,
-  CODE_OVERLAY_INPUT_CLASSES,
-  codeBoxClasses,
-  HELP_CLASSES,
-  LABEL_CLASSES,
-  LEAD_CLASSES,
-  PRIMARY_SUBMIT_CLASSES,
-  TEXT_BUTTON_CLASSES,
+  CODE_FIELD_CLASSES,
+  CODE_HELP_CLASSES,
+  CODE_PHRASE_CLASSES,
+  CODE_PHRASE_HELP_CLASSES,
+  CODE_PHRASE_LABEL_CLASSES,
+  CODE_PHRASE_TEXT_CLASSES,
+  CODE_ROW_CLASSES,
+  SENTENCE_LINK_CLASSES,
 } from "./auth-classes";
 import {
   announcedSeconds,
-  codeDigitsOf,
   codeFormMessage,
+  resendLineOf,
   resendSecondsLeft,
   verifyStepOf,
   type CodeMessage,
   type VerifyStep,
 } from "./auth-steps";
-import { RequiredMark, StepTitle } from "./AuthScreen";
+import { StepTitle } from "./AuthScreen";
 import { CodeNotReceived } from "./CodeNotReceived";
 import { requestCode, verifyCode } from "./member-auth";
-import { ErrorNotice } from "@/components/ui/ErrorNotice";
 
 const CODE_LENGTH = 6;
+
+/** Stands for the address in its sentence, so that the address alone is drawn in bold (E11.4-S03). */
+const ADDRESS_MARK = "\u0000";
 
 export function CodeStep({
   email,
@@ -58,28 +66,31 @@ export function CodeStep({
   /** Any outcome but an error of the code: the parent routes (17 §2.5). */
   onVerified: (step: Exclude<VerifyStep, { kind: "codeError" }>) => void;
   onResent: (matchingPhrase: string) => void;
+  /** « Change » and « Correct my address »: the address step of the same door, the journey reset (E11-Q5). */
   onChangeEmail: () => void;
 }) {
   const t = useTranslations("auth");
   const locale = useLocale();
+  const announce = useAnnouncer();
+  const codeId = useId();
   const ids = {
-    code: useId(),
-    codeError: useId(),
+    message: `${codeId}-message`,
+    help: `${codeId}-hint`,
     phrase: useId(),
+    panel: useId(),
   };
-  const inputRef = useRef<HTMLInputElement>(null);
   const [code, setCode] = useState("");
   const [message, setMessage] = useState<CodeMessage>(null);
   const [closed, setClosed] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [focused, setFocused] = useState(false);
   // Read once, at mount: a resumed journey (D66) goes on with the delay left, not a full one.
   const [secondsLeft, setSecondsLeft] = useState(() =>
     resendSecondsLeft(resendAvailableAt, Date.now()),
   );
-  const [showChecklist, setShowChecklist] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
+  const focusPending = useRef(false);
 
-  // 05 RG50: the resend countdown.
+  // 05 RG50: the resend countdown, drawn each second.
   useEffect(() => {
     if (secondsLeft <= 0) {
       return undefined;
@@ -88,6 +99,33 @@ export function CodeStep({
     return () => clearTimeout(timer);
   }, [secondsLeft]);
 
+  // 17 §3.2, RUE-B E11-Q10: told every ten seconds and at the last one, never each second.
+  const announced = announcedSeconds(secondsLeft);
+  const countdownText =
+    announced > 0 ? t("code.resend.countdown", { seconds: announced }) : null;
+  useEffect(() => {
+    if (countdownText !== null) {
+      announce(countdownText);
+    }
+  }, [countdownText, announce]);
+
+  // After a new code, the field (back if it was closed) takes the focus that its button had, once drawn.
+  useEffect(() => {
+    if (focusPending.current) {
+      focusPending.current = false;
+      document.getElementById(codeId)?.focus();
+    }
+  });
+
+  /** 17 §3.5: the boxes are kept and selected, ready for the corrected code. */
+  function selectCode() {
+    const input = document.getElementById(codeId);
+    if (input instanceof HTMLInputElement) {
+      input.focus();
+      input.select();
+    }
+  }
+
   async function verify(value: string) {
     if (busy || !online) {
       return;
@@ -95,6 +133,7 @@ export function CodeStep({
     const formMessage = codeFormMessage(value);
     if (formMessage !== null) {
       setMessage(formMessage);
+      selectCode();
       return;
     }
     setBusy(true);
@@ -114,9 +153,9 @@ export function CodeStep({
       }
       setMessage(step.message);
       setClosed(step.closed);
-      // 17 §3.5: the boxes are kept and selected, ready for the corrected code.
-      inputRef.current?.focus();
-      inputRef.current?.select();
+      if (!step.closed) {
+        selectCode();
+      }
     } finally {
       setBusy(false);
     }
@@ -127,11 +166,12 @@ export function CodeStep({
     void verify(code);
   }
 
-  function change(value: string) {
-    const digits = codeDigitsOf(value);
+  function change(digits: string) {
+    // E11.4-S07: the message of the code goes at the first keystroke.
+    setMessage(null);
     setCode(digits);
-    if (digits.length === CODE_LENGTH && code.length < CODE_LENGTH) {
-      void verify(digits); // 17 §3.2: sent at the sixth digit.
+    if (digits.length === CODE_LENGTH && digits !== code) {
+      void verify(digits); // 17 §3.2: sent at the sixth digit, or by a whole code pasted over the last one.
     }
   }
 
@@ -155,6 +195,7 @@ export function CodeStep({
       setMessage(null);
       setClosed(false);
       setSecondsLeft(RESEND_DELAY_SECONDS);
+      focusPending.current = true;
     } finally {
       setBusy(false);
     }
@@ -171,114 +212,132 @@ export function CodeStep({
     }
   }
 
+  // E11-Q7, Q12: the message of the code is C19, announced as an alert; the limit of the resends is a warning,
+  // the code itself is not refused.
+  const messageLine =
+    message === null ? null : (
+      <div role="alert">
+        <FieldMessage
+          kind={message.key === "resendLimit" ? "warning" : "error"}
+          id={ids.message}
+        >
+          {messageText(message)}
+        </FieldMessage>
+      </div>
+    );
   const hasError = message !== null && message.key !== "resendLimit";
+  const [beforeAddress = "", afterAddress = ""] = t("step2.sentTo", {
+    email: ADDRESS_MARK,
+  }).split(ADDRESS_MARK);
+  const line = resendLineOf(secondsLeft, closed);
   return (
     <>
-      <StepTitle step={2}>{t("step2.title")}</StepTitle>
+      <StepTitle
+        step={door === null ? null : 2}
+        context={
+          door === null ? t("context.signIn") : t(`context.signup.${door}`)
+        }
+        lead={
+          <>
+            {beforeAddress}
+            <b>{email}</b>
+            {afterAddress}{" "}
+            <button
+              type="button"
+              onClick={onChangeEmail}
+              className={SENTENCE_LINK_CLASSES}
+            >
+              {t("step2.changeEmail")}
+            </button>
+          </>
+        }
+      >
+        {t("step2.title")}
+      </StepTitle>
+      {/* 05 RG112, RUE-S E11-Q6: the one sentence of success before the code, the same for any address. */}
       <Notice tone="info">{t("code.sent")}</Notice>
-      <p className={LEAD_CLASSES}>
-        {t("step2.sentTo", { email })}{" "}
-        <button
-          type="button"
-          onClick={onChangeEmail}
-          className={TEXT_BUTTON_CLASSES}
-        >
-          {t("step2.changeEmail")}
-        </button>
-      </p>
-      <section aria-labelledby={ids.phrase} className={CARD_CLASSES}>
-        <h2 id={ids.phrase} className={CARD_TITLE}>
+      {/* 05 RG48, RUE-S E11-Q8: above the field, its instruction never folded. */}
+      <section aria-labelledby={ids.phrase} className={CODE_PHRASE_CLASSES}>
+        <p id={ids.phrase} className={CODE_PHRASE_LABEL_CLASSES}>
           {t("step2.phrase.label")}
-        </h2>
-        <p
-          lang={locale}
-          className="font-display text-title-section font-extrabold uppercase text-text-primary"
-        >
+        </p>
+        <p lang={locale} className={CODE_PHRASE_TEXT_CLASSES}>
           {matchingPhrase}
         </p>
-        <p className={HELP_CLASSES}>{t("step2.phrase.help")}</p>
+        <p className={CODE_PHRASE_HELP_CLASSES}>{t("step2.phrase.help")}</p>
       </section>
-      <form noValidate onSubmit={submit} className={CARD_CLASSES}>
-        {closed ? null : (
-          <>
-            <label htmlFor={ids.code} className={LABEL_CLASSES}>
-              {t("step2.codeLabel")} <RequiredMark />
-            </label>
-            <div className="relative">
-              <div aria-hidden="true" className={CODE_BOXES_CLASSES}>
-                {Array.from({ length: CODE_LENGTH }, (_, index) => (
-                  <span
-                    key={index}
-                    className={codeBoxClasses(
-                      focused &&
-                        index === Math.min(code.length, CODE_LENGTH - 1),
-                      hasError,
-                    )}
-                  >
-                    {code[index] ?? ""}
-                  </span>
-                ))}
-              </div>
-              <input
-                ref={inputRef}
-                id={ids.code}
-                type="text"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={CODE_LENGTH}
-                required
-                value={code}
-                aria-invalid={hasError ? true : undefined}
-                aria-describedby={message !== null ? ids.codeError : undefined}
-                onChange={(event) => change(event.target.value)}
-                onFocus={() => setFocused(true)}
-                onBlur={() => setFocused(false)}
-                className={CODE_OVERLAY_INPUT_CLASSES}
-              />
-            </div>
-          </>
-        )}
-        {message !== null ? (
-          <ErrorNotice id={ids.codeError}>{messageText(message)}</ErrorNotice>
-        ) : null}
-        {closed ? null : (
-          <button
+      {closed ? (
+        // 05 RG137, RUE-B E11-Q12: the field is gone; a new code, once the delay is over, takes its place.
+        <div className={CODE_FIELD_CLASSES}>
+          {messageLine}
+          {secondsLeft > 0 ? null : (
+            <Button
+              block
+              busy={busy}
+              aria-disabled={!online ? true : undefined}
+              onClick={resend}
+            >
+              {t("step2.newCode")}
+            </Button>
+          )}
+        </div>
+      ) : (
+        <form noValidate onSubmit={submit} className="flex flex-col gap-5">
+          <div className={CODE_FIELD_CLASSES}>
+            <OtpField
+              id={codeId}
+              label={t("step2.codeLabel")}
+              value={code}
+              onChange={change}
+              invalid={hasError}
+              busy={busy}
+              describedBy={describedByOf(
+                message !== null && ids.message,
+                ids.help,
+              )}
+            />
+            {messageLine}
+            <p id={ids.help} className={CODE_HELP_CLASSES}>
+              {t("step2.stayInTab")} {t("step2.autoSubmitHint")}
+            </p>
+          </div>
+          <Button
             type="submit"
-            aria-disabled={busy || !online || undefined}
-            className={PRIMARY_SUBMIT_CLASSES}
+            block
+            busy={busy}
+            busyLabel={t("step2.submitBusy")}
+            aria-disabled={!online ? true : undefined}
           >
-            {busy ? t("step2.submitBusy") : t("step2.submit")}
-          </button>
-        )}
-        <p className={HELP_CLASSES}>{t("step2.stayInTab")}</p>
-      </form>
-      <p aria-live="polite" className={HELP_CLASSES}>
-        {secondsLeft > 0
-          ? t("code.resend.countdown", {
-              seconds: announcedSeconds(secondsLeft),
-            })
-          : null}
-      </p>
-      {secondsLeft > 0 ? null : (
-        <button
-          type="button"
-          onClick={resend}
-          aria-disabled={busy || !online || undefined}
-          className={TEXT_BUTTON_CLASSES}
-        >
-          {closed ? t("step2.newCode") : t("step2.resend")}
-        </button>
+            {door === null ? t("step2.signIn") : t("step2.continueSignup")}
+          </Button>
+        </form>
       )}
-      <button
-        type="button"
-        aria-expanded={showChecklist}
-        onClick={() => setShowChecklist(!showChecklist)}
-        className={TEXT_BUTTON_CLASSES}
-      >
-        {t("step2.notReceived.label")}
-      </button>
-      {showChecklist ? (
+      <div className={CODE_ROW_CLASSES}>
+        {line === "countdown" ? (
+          <span aria-hidden="true" className="tabular-nums">
+            {t("step2.resendIn", { seconds: secondsLeft })}
+          </span>
+        ) : line === "resend" ? (
+          <ActionLink
+            dense
+            onClick={resend}
+            aria-disabled={busy || !online ? true : undefined}
+          >
+            {t("step2.resend")}
+          </ActionLink>
+        ) : null}
+        <ActionLink
+          dense
+          aria-expanded={showHelp}
+          aria-controls={showHelp ? ids.panel : undefined}
+          onClick={() => setShowHelp(!showHelp)}
+        >
+          {t("step2.notReceived.label")}
+        </ActionLink>
+      </div>
+      {showHelp ? (
         <CodeNotReceived
+          id={ids.panel}
           email={email}
           online={online}
           onChangeEmail={onChangeEmail}

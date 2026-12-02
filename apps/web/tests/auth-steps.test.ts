@@ -10,6 +10,7 @@ import {
   emailFormMessage,
   frameOf,
   requestMessage,
+  resendLineOf,
   verifyStepOf,
 } from "@/components/auth/auth-steps";
 import {
@@ -59,6 +60,14 @@ describe("the code field (17 §3.2)", () => {
     expect(announcedSeconds(1)).toBe(1);
     expect(announcedSeconds(0)).toBe(0);
   });
+
+  it("E11.4-T04: shows the countdown for 60 s, then the resend in its place, nothing beside a closed field (RG50)", () => {
+    expect(resendLineOf(60, false)).toBe("countdown");
+    expect(resendLineOf(1, false)).toBe("countdown");
+    expect(resendLineOf(1, true)).toBe("countdown");
+    expect(resendLineOf(0, false)).toBe("resend");
+    expect(resendLineOf(0, true)).toBe("none");
+  });
 });
 
 describe("verifyStepOf (17 §2.5; 05 RG66 to RG69, RG137)", () => {
@@ -92,7 +101,7 @@ describe("verifyStepOf (17 §2.5; 05 RG66 to RG69, RG137)", () => {
     });
   });
 
-  it("keeps the field after a wrong code, closes it after the fifth or a lost journey", () => {
+  it("keeps the field after a wrong code, closes it after the fifth, an expired code, a lost journey, the network ceiling (RUE-B E11-Q12)", () => {
     expect(verifyStepOf({ outcome: "invalid", attemptsLeft: 3 }, true)).toEqual(
       {
         kind: "codeError",
@@ -106,8 +115,15 @@ describe("verifyStepOf (17 §2.5; 05 RG66 to RG69, RG137)", () => {
     expect(verifyStepOf({ outcome: "session_lost" }, true)).toMatchObject({
       closed: true,
     });
-    expect(verifyStepOf({ outcome: "expired" }, true)).toMatchObject({
-      closed: false,
+    expect(verifyStepOf({ outcome: "expired" }, true)).toEqual({
+      kind: "codeError",
+      message: { key: "expired" },
+      closed: true,
+    });
+    expect(verifyStepOf({ outcome: "too_many_requests" }, true)).toEqual({
+      kind: "codeError",
+      message: { key: "tooManyRequests" },
+      closed: true,
     });
     expect(verifyStepOf({ outcome: "verify_unavailable" }, true)).toEqual({
       kind: "codeError",

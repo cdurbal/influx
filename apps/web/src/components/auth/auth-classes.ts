@@ -150,24 +150,39 @@ export const CHOICE_INPUT_CLASSES = memberChoiceInputClasses();
 export const DIVIDER_CLASSES =
   "border-t-(length:--border-width-thin) border-border-default";
 
-/** The six boxes of the code: drawn only, the one real field lies over them (17 §3.2). */
-export const CODE_BOXES_CLASSES = "grid grid-cols-6 gap-2";
+/**
+ * The block of the matching phrase (E11.4-S04, C05): a compact block on the raised surface, its label, the phrase
+ * and the instruction of RG48 under it, 4 px apart. The phrase is the key figure of the step: Manrope 800 (TK3.3),
+ * 16 px, in the lower case it is drawn in (RG48, 17 §3.2), slightly spaced.
+ */
+export const CODE_PHRASE_CLASSES =
+  "flex flex-col gap-1 rounded-md bg-surface-raised px-4 py-3";
 
-export function codeBoxClasses(isCurrent: boolean, hasError: boolean): string {
-  return cn(
-    "flex h-(--size-input) items-center justify-center rounded-md bg-surface-page",
-    "font-display text-title-section font-bold tabular-nums text-text-primary",
-    hasError
-      ? "border-(length:--border-width-thick) border-border-error"
-      : isCurrent
-        ? "border-(length:--border-width-thick) border-border-selected"
-        : "border-(length:--border-width-thin) border-border-strong",
-  );
-}
+export const CODE_PHRASE_LABEL_CLASSES = "text-sm text-text-secondary";
 
-/** The real code field: transparent, over the boxes, so that autofill and paste work as one. */
-export const CODE_OVERLAY_INPUT_CLASSES =
-  "absolute inset-0 size-full cursor-text bg-transparent text-transparent caret-transparent";
+export const CODE_PHRASE_TEXT_CLASSES =
+  "font-display text-md font-extrabold tracking-phrase text-text-primary";
+
+export const CODE_PHRASE_HELP_CLASSES = "text-xs text-text-secondary";
+
+/** A field and its texts under the control (the code: its boxes, its message, its help), 8 px apart. */
+export const CODE_FIELD_CLASSES = "flex flex-col gap-2";
+
+/** The help under the boxes (E11.4-S08): under the message, never above the code. */
+export const CODE_HELP_CLASSES = "text-sm text-text-secondary";
+
+/** The line under the code (E11.4-S10, S12): the countdown or the resend to the left, the help to the right, wrapping. */
+export const CODE_ROW_CLASSES =
+  "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm text-text-secondary";
+
+/** The panel « Not receiving the code? » (E11.4-S13, C51): in the card, a rule above it, entering by `rise-in`. */
+export const RESCUE_CLASSES = cn(
+  "flex flex-col gap-4 border-t-(length:--border-width-thin) border-border-default pt-4",
+  "motion-safe:animate-rise-in",
+);
+
+/** The promise of the rescue channel (E11.4-S17): what the form never does. */
+export const RESCUE_PROMISE_CLASSES = "text-xs text-text-secondary";
 
 /** The terms panel: a modal dialog, full height on mobile, centred column on desktop. */
 export const DIALOG_CLASSES = cn(

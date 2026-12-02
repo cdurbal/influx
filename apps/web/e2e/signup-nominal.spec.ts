@@ -9,6 +9,7 @@ import {
   enterCode,
   expect,
   fill,
+  lastCodeEmail,
   mailboxAddress,
   open,
   requestCode,
@@ -31,7 +32,36 @@ test("a brand signs up through its door, in French (CA1, CA2, CA22, EC-10)", asy
 
   await open(page, "/fr/inscription/marque");
   await requestCode(page, t, address);
-  await enterCode(page, t, address);
+  // E11.4-T03 (RUE-03; E11.4-CA04 to CA06): one field for the six boxes; a wrong code draws the six in red, says
+  // the tries left, stays selected for the next one; the next key takes the message away. Then the code pasted
+  // with its space is spread and sent at once, without the button that says what it does.
+  const field = page.getByLabel(t.step2.codeLabel);
+  const boxes = page.locator("[data-otp-box]");
+  await expect(boxes).toHaveCount(6);
+  await expect(
+    page.getByRole("button", { name: t.step2.continueSignup }),
+  ).toBeVisible();
+  const { code } = await lastCodeEmail(page, address);
+  await field.fill(code === "000000" ? "111111" : "000000");
+  const refusal = page.locator("main").getByRole("alert");
+  await expect(refusal).toContainText(
+    t.code.errors.invalid.split("{")[0]?.trim() ?? "",
+  );
+  await expect(field).toHaveAttribute("aria-invalid", "true");
+  for (let index = 0; index < 6; index += 1) {
+    await expect(boxes.nth(index)).toHaveAttribute("data-otp-box", "invalid");
+  }
+  await expect(field).toBeFocused();
+  expect(
+    await field.evaluate((input) => [
+      (input as HTMLInputElement).selectionStart,
+      (input as HTMLInputElement).selectionEnd,
+    ]),
+  ).toEqual([0, 6]);
+  await field.press("1");
+  await expect(refusal).toHaveCount(0);
+  await expect(field).toHaveValue("1");
+  await enterCode(page, t, address, { spaced: true });
 
   await expect(title(page)).toContainText(t.signup.title.advertiser);
   await expect(

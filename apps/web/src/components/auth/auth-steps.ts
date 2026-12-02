@@ -124,15 +124,16 @@ export function verifyStepOf(
         message: { key: "invalid", remaining: response.attemptsLeft },
         closed: false,
       };
+    // 05 RG137, RUE-B E11-Q12: a code used up, expired, a journey lost or the ceiling of the network: the field
+    // goes, « Request a new code » takes its place; typing the same code again would only fail again.
     case "too_many_attempts":
-      // 05 RG137: the field goes; only a new code helps.
       return {
         kind: "codeError",
         message: { key: "tooManyAttempts" },
         closed: true,
       };
     case "expired":
-      return { kind: "codeError", message: { key: "expired" }, closed: false };
+      return { kind: "codeError", message: { key: "expired" }, closed: true };
     case "session_lost":
       return {
         kind: "codeError",
@@ -143,7 +144,7 @@ export function verifyStepOf(
       return {
         kind: "codeError",
         message: { key: "tooManyRequests" },
-        closed: false,
+        closed: true,
       };
     default:
       return {
@@ -157,6 +158,21 @@ export function verifyStepOf(
 /** 17 §3.2: the countdown text changes every ten seconds and at the last one, never each second. */
 export function announcedSeconds(secondsLeft: number): number {
   return secondsLeft <= 1 ? secondsLeft : Math.ceil(secondsLeft / 10) * 10;
+}
+
+/**
+ * The left end of the line under the code (E11.4-S10, S11; RUE-B E11-Q10, Q12): the countdown while the delay runs
+ * (RG50), then « Send me a new code » in its place; nothing once the field is closed, whose « Request a new code »
+ * stands where the field was.
+ */
+export function resendLineOf(
+  secondsLeft: number,
+  closed: boolean,
+): "countdown" | "resend" | "none" {
+  if (secondsLeft > 0) {
+    return "countdown";
+  }
+  return closed ? "none" : "resend";
 }
 
 /** A screen that ends the journey here, with a message (17 §2.5, §3.5). */

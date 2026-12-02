@@ -528,7 +528,7 @@ describe("the couples mockup ↔ application", () => {
     ...overrides,
   });
 
-  it("are valid: the four states of the member shell from RUB line 11 and the four of the entry from RUE line 02, each a couple that can be compared", () => {
+  it("are valid: the four states of the member shell from RUB line 11, the four of the entry from RUE line 02 and the four of the code from RUE line 03, each a couple that can be compared", () => {
     expect(VISUAL_COUPLES.map((each) => each.id)).toEqual([
       "E01.0:marque-neuve",
       "E01.0:marque",
@@ -538,6 +538,10 @@ describe("the couples mockup ↔ application", () => {
       "E11.2:email",
       "E11.2:email-erreur",
       "E11.3:connexion",
+      "E11.4:code",
+      "E11.4:code-connexion",
+      "E11.4:code-erreur",
+      "E11.4:code-aide",
     ]);
     expect(new Set(VISUAL_COUPLES.map((each) => each.mockup.file))).toEqual(
       new Set(["proto-accueils.html", "proto-entree.html"]),
@@ -569,7 +573,7 @@ describe("the couples mockup ↔ application", () => {
     }
   });
 
-  it("hold the four couples of the entry: the visitor, the head and the main read part by part, the lines of E11a §3, no mask", () => {
+  it("hold the eight couples of the entry: the visitor, the head and the main read part by part, the lines of E11a §3, no mask", () => {
     const entry = VISUAL_COUPLES.filter((one) => one.id.startsWith("E11"));
     const names = (index: number) =>
       (entry[index]?.matrix ?? []).map((line) => line.name).sort();
@@ -581,6 +585,14 @@ describe("the couples mockup ↔ application", () => {
       [1, 2, 3, 4, 5, 6, 7, 9].map((n) => `E11.2-S0${n}`),
     );
     expect(names(3)).toEqual([1, 2, 3].map((n) => `E11.3-S0${n}`));
+    // RUE-03: the code (E11.4), after a wrong code, with its panel of help.
+    const code = (lines: readonly number[]) =>
+      lines.map((n) => `E11.4-S${String(n).padStart(2, "0")}`).sort();
+    const codeLines = [1, 2, 3, 4, 5, 8, 9, 10, 12];
+    expect(names(4)).toEqual(code(codeLines));
+    expect(names(5)).toEqual(code(codeLines));
+    expect(names(6)).toEqual(code([...codeLines, 7]));
+    expect(names(7)).toEqual(code([...codeLines, 13, 14, 15, 16, 17]));
     for (const each of entry) {
       expect(each.app.load).toEqual({ space: "visitor" });
       expect(each.app.front).toBe("web");
@@ -592,6 +604,10 @@ describe("the couples mockup ↔ application", () => {
     // The states that show an address or a mistake bring the page there by a gesture; the others are read as drawn.
     expect(entry.map((one) => one.app.prepare !== undefined)).toEqual([
       false,
+      true,
+      true,
+      true,
+      true,
       true,
       true,
       true,

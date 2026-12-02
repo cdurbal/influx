@@ -11,6 +11,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import { AnnouncerProvider } from "@/components/member/ui/Announcer";
 import {
   AuthLayout,
   type AuthLayoutProps,
@@ -70,25 +71,28 @@ export function AuthScreen({
   const search = useSearch();
   const otherLocales = routing.locales.filter((other) => other !== locale);
 
+  // The one live region of the journey (C29, RUE-A §5, EC-02-1): the countdown of the code and the report recorded.
   return (
-    <AuthLayout
-      width={frame.width}
-      card={frame.card}
-      brand={{ label: t("brand"), href: `/${locale}` }}
-      langSwitch={
-        languagePage === null
-          ? null
-          : otherLocales.map((other) => ({
-              label: t(`language.${other}`),
-              href: `${memberPagePath(languagePage, other)}${search}`,
-              lang: other,
-            }))
-      }
-      offline={online ? undefined : t("offline")}
-      below={below}
-    >
-      {children}
-    </AuthLayout>
+    <AnnouncerProvider>
+      <AuthLayout
+        width={frame.width}
+        card={frame.card}
+        brand={{ label: t("brand"), href: `/${locale}` }}
+        langSwitch={
+          languagePage === null
+            ? null
+            : otherLocales.map((other) => ({
+                label: t(`language.${other}`),
+                href: `${memberPagePath(languagePage, other)}${search}`,
+                lang: other,
+              }))
+        }
+        offline={online ? undefined : t("offline")}
+        below={below}
+      >
+        {children}
+      </AuthLayout>
+    </AnnouncerProvider>
   );
 }
 

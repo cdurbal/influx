@@ -2,6 +2,8 @@
 // 5", testeur): what a reload resumes from apps/api's journey cookies, what a change of language
 // carries over, and when the resume gives up for screen 1. The rules of each screen are unit tests
 // (auth-steps, signup-form, journey-memory); these are the journeys only a browser shows.
+import { expectNoAxeViolation } from "./support/axe";
+import { settled } from "./support/rendering";
 import {
   AUTH_LABELS,
   consentBox,
@@ -9,6 +11,7 @@ import {
   enterCode,
   expect,
   fill,
+  lastCodeEmail,
   mailboxAddress,
   matchingPhrase,
   messagePattern,
@@ -81,6 +84,66 @@ test("a reload after the code on the sign-in or the doors page asks for the door
   const address = mailboxAddress("reload-details-sign-in");
   await open(page, "/fr/connexion");
   await requestCode(page, t, address);
+  // E11.4-T01, T05 (RUE-03; E11a §3, §5; RUE-S E11-Q6, Q8; RUE-B E11-Q3, Q12), on the way: the code of the sign-in
+  // page says « Sign in » alone in its meta line and in its button, keeps the neutral sentence of RG112 and the
+  // instruction of the phrase on the screen (RUE-T1), the phrase above the field, in lower case, in its language; axe
+  // holds by default and after a wrong code. The panel opens in the card without moving the focus, refuses the address
+  // that receives no code, and records the report without opening anything: the screen stays the code's.
+  await expect(page.locator("p:has(+ h1)")).toHaveText(t.context.signIn);
+  await expect(
+    page.getByRole("button", { name: t.step2.signIn }),
+  ).toBeVisible();
+  await expect(page.getByText(t.code.sent)).toBeVisible();
+  await expect(page.getByText(t.step2.phrase.help)).toBeVisible();
+  const phrase = matchingPhrase(page, t);
+  const words = (await phrase.textContent()) ?? "";
+  expect(words).not.toBe("");
+  expect(words).toBe(words.toLowerCase());
+  await expect(phrase).toHaveAttribute("lang", "fr");
+  const field = page.getByLabel(t.step2.codeLabel);
+  expect((await phrase.boundingBox())?.y ?? 0).toBeLessThan(
+    (await field.boundingBox())?.y ?? 0,
+  );
+  await expectNoAxeViolation(page, "code de connexion");
+
+  const { code } = await lastCodeEmail(page, address);
+  await field.fill(code === "000000" ? "111111" : "000000");
+  await expect(page.locator("main").getByRole("alert")).toContainText(
+    t.code.errors.invalid.split("{")[0]?.trim() ?? "",
+  );
+  // The button leaves its busy colours by a transition: axe reads it once over.
+  const verify = page.getByRole("button", { name: t.step2.signIn });
+  await expect(verify).not.toHaveAttribute("aria-busy", "true");
+  await settled(verify, { subtree: true });
+  await expectNoAxeViolation(page, "code de connexion en erreur");
+
+  const opener = page.getByRole("button", {
+    name: t.step2.notReceived.label,
+    exact: true,
+  });
+  await expect(opener).toHaveAttribute("aria-expanded", "false");
+  await opener.click();
+  await expect(opener).toHaveAttribute("aria-expanded", "true");
+  await expect(opener).toBeFocused();
+  const panel = page.getByRole("region", { name: t.step2.notReceived.title });
+  await expect(panel).toBeVisible();
+  await expect(opener).toHaveAttribute(
+    "aria-controls",
+    (await panel.getAttribute("id")) ?? "",
+  );
+  await expect(panel.getByRole("listitem")).toHaveCount(3);
+  await expect(panel.getByText(t.step2.notReceived.promise)).toBeVisible();
+  const contact = panel.getByLabel(t.step2.notReceived.contactLabel);
+  const send = panel.getByRole("button", { name: t.step2.notReceived.submit });
+  await contact.fill(` ${address.toUpperCase()} `);
+  await send.click();
+  await expect(panel.getByRole("alert")).toHaveText(
+    t.step2.notReceived.contactSame,
+  );
+  await contact.fill("secours@example.test");
+  await send.click();
+  await expect(panel.getByText(t.step2.notReceived.received)).toBeVisible();
+  await expect(title(page)).toHaveText(t.step2.title);
   await enterCode(page, t, address);
   // No account for this address: the door is asked for after the code.
   await expect(title(page)).toContainText(t.door.title);

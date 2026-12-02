@@ -173,6 +173,52 @@ const ENTRY_CAUSES = {
     id: "D10",
     why: "E11.3: the card of the application is the element around the head and the form (the mockup's card is the form itself): its box follows the notice of the address (D3)",
   },
+  // RUE-03, the code (E11.4).
+  sent: {
+    id: "D1",
+    line: "03",
+    why: "RUE-S E11-Q6 (RG112, RG113): the neutral sentence `code.sent` stays visible for every address, a C17 info notice under the head that the mockup drops; its status, its icon, and every line under it lower by its height",
+  },
+  modify: {
+    id: "D2",
+    line: "03",
+    why: "RUE-P E11-Q5: « Modifier » ends the journey here and at the API (restart()) and shows the address step of the same door inside the page: a button with the look of the link of a sentence, not a link",
+  },
+  phrase: {
+    id: "D3",
+    line: "03",
+    why: "RUE-S E11-Q8 (RG48): the block of the phrase is a region named by its label (the spec reads it so), three paragraphs; its instruction is the frozen `step2.phrase.help`, longer than the mockup's sentence; the phrase is the key figure in Manrope 800 (TK3.3)",
+  },
+  boxes: {
+    id: "D4",
+    line: "03",
+    why: "C49 (17 §3.2): the six boxes are drawn for the eye and hidden from screen readers, the one field is read: the digits of the mockup's boxes are no text of the application",
+  },
+  codeAlert: {
+    id: "D5",
+    line: "03",
+    why: 'RUE-B E11-Q7, Q12: the refusal of the code is C19 inside a `role="alert"`, announced and tied to the field by aria-describedby',
+  },
+  countdown: {
+    id: "D6",
+    line: "03",
+    why: "RUE-B E11-Q10 (RG50): the countdown drawn each second is aria-hidden, told every ten seconds by the one region of the journey (C29): N1 has no line for it",
+  },
+  address: {
+    id: "D7",
+    line: "03",
+    why: "The address typed is a mailbox of the run, the only addresses the API sends a code to (mailboxes.ts), longer than the mockup's: « Nous avons écrit à … » takes two lines",
+  },
+  action: {
+    id: "D8",
+    line: "03",
+    why: "C11 (RUB): « Je ne reçois pas le code » is ActionLink `dense`, its 44 px target a pseudo-element, a radius for its focus ring (as RUE-02-D4); same words, same look",
+  },
+  panel: {
+    id: "D9",
+    line: "03",
+    why: "17 §3.3, C51 (RUE-A §5): the panel is a region named by its h2 title (aria-controls of its button), its three gestures the numbered steps of C51, « Corriger mon adresse » a button (restart()); « Précisions » keeps its 500 characters (EC-RUE-01-1); the panel is taller by the markers",
+  },
 };
 
 type EntryDeviationItem = {
@@ -181,17 +227,23 @@ type EntryDeviationItem = {
   lines: readonly string[];
 };
 
-/** The deviations of an entry couple, a cause one entry per set of widths that show the same lines: `RUE-02-D3`, `RUE-02-D3b`. */
+/**
+ * The deviations of an entry couple, a cause one entry per set of widths that show the same lines: `RUE-02-D3`,
+ * `RUE-02-D3b`; a cause of the code (RUE-03) carries the line that brought it: `RUE-03-D1`.
+ */
 function entryDeviations(
   items: readonly EntryDeviationItem[],
 ): SubmittedDeviation[] {
   const seen = new Map<string, number>();
   return items.map((item) => {
-    const { id, why } = ENTRY_CAUSES[item.cause];
+    const cause: { id: string; why: string; line?: string } =
+      ENTRY_CAUSES[item.cause];
+    const id = `RUE-${cause.line ?? "02"}-${cause.id}`;
+    const why = cause.why;
     const count = seen.get(id) ?? 0;
     seen.set(id, count + 1);
     return {
-      id: `RUE-02-${id}${count === 0 ? "" : String.fromCharCode(97 + count)}`,
+      id: `${id}${count === 0 ? "" : String.fromCharCode(97 + count)}`,
       widths: item.widths,
       lines: item.lines,
       why,
@@ -499,6 +551,563 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E11.3-S02[0] <form> height: 404.1875 → 564 (159.81 px > 1 px)",
         "N2 E11.3-S02[0] <form> tag: form → div",
         "N2 E11.3-S03[0] <p> y: 538.984375 → 698.796875 (159.81 px > 1 px)",
+      ],
+    },
+  ]),
+  // RUE-03: the code, its sign-in twin, its error, its panel of help (E11.4).
+  "E11.4:code": entryDeviations([
+    {
+      cause: "language",
+      widths: [375, 768, 1280, 1440],
+      lines: [
+        'N1 header: aria line 4: "  - button \\"English\\"" → "  - link \\"English\\":"',
+        'N1 header: aria line 5: null → "    - /url: {variable}"',
+      ],
+    },
+    {
+      cause: "sent",
+      widths: [375],
+      lines: [
+        'N1 main: aria line 7: "      - /url: {variable}" → "  - status: Si un compte peut être créé ou retrouvé avec cette adresse, un code à 6 chiffres vient d\'être envoyé. Vérifiez aussi vos indésirables."',
+        "N1 main: icons:  → info",
+        "N2 E11.4-S04[0] <div> y: 253.078125 → 393.828125 (140.75 px > 1 px)",
+        "N2 E11.4-S05[0] <div> y: 406.953125 → 566.296875 (159.34 px > 1 px)",
+        "N2 E11.4-S08[0] <p> y: 475.546875 → 634.890625 (159.34 px > 1 px)",
+        "N2 E11.4-S09[0] <button> y: 542.921875 → 702.265625 (159.34 px > 1 px)",
+        "N2 E11.4-S10[0] <span> y: 611.71875 → 771.0625 (159.34 px > 1 px)",
+        "N2 E11.4-S12[0] <button> y: 641.40625 → 800.75 (159.34 px > 1 px)",
+        "N3 main: beyond 0.5 % of the zone",
+      ],
+    },
+    {
+      cause: "sent",
+      widths: [768],
+      lines: [
+        'N1 main: aria line 7: "      - /url: {variable}" → "  - status: Si un compte peut être créé ou retrouvé avec cette adresse, un code à 6 chiffres vient d\'être envoyé. Vérifiez aussi vos indésirables."',
+        "N1 main: icons:  → info",
+        "N2 E11.4-S04[0] <div> y: 253.28125 → 393.140625 (139.86 px > 1 px)",
+        "N2 E11.4-S05[0] <div> y: 407.15625 → 565.609375 (158.45 px > 1 px)",
+        "N2 E11.4-S08[0] <p> y: 477.546875 → 636 (158.45 px > 1 px)",
+        "N2 E11.4-S09[0] <button> y: 544.921875 → 703.375 (158.45 px > 1 px)",
+        "N2 E11.4-S10[0] <span> y: 613.71875 → 772.171875 (158.45 px > 1 px)",
+        "N2 E11.4-S12[0] <button> y: 613.71875 → 772.171875 (158.45 px > 1 px)",
+        "N3 main: beyond 0.5 % of the zone",
+      ],
+    },
+    {
+      cause: "sent",
+      widths: [1280, 1440],
+      lines: [
+        'N1 main: aria line 7: "      - /url: {variable}" → "  - status: Si un compte peut être créé ou retrouvé avec cette adresse, un code à 6 chiffres vient d\'être envoyé. Vérifiez aussi vos indésirables."',
+        "N1 main: icons:  → info",
+        "N2 E11.4-S04[0] <div> y: 261.28125 → 401.140625 (139.86 px > 1 px)",
+        "N2 E11.4-S05[0] <div> y: 415.15625 → 573.609375 (158.45 px > 1 px)",
+        "N2 E11.4-S08[0] <p> y: 485.546875 → 644 (158.45 px > 1 px)",
+        "N2 E11.4-S09[0] <button> y: 552.921875 → 711.375 (158.45 px > 1 px)",
+        "N2 E11.4-S10[0] <span> y: 621.71875 → 780.171875 (158.45 px > 1 px)",
+        "N2 E11.4-S12[0] <button> y: 621.71875 → 780.171875 (158.45 px > 1 px)",
+        "N3 main: beyond 0.5 % of the zone",
+      ],
+    },
+    {
+      cause: "modify",
+      widths: [375, 768, 1280, 1440],
+      lines: [
+        'N1 main: aria line 6: "    - link \\"Modifier\\":" → "    - button \\"Modifier\\""',
+      ],
+    },
+    {
+      cause: "phrase",
+      widths: [375, 768, 1280, 1440],
+      lines: [
+        'N1 main: aria line 8: "  - text: Phrase de correspondance, à retrouver dans l\'e-mail {variable} Si l\'e-mail porte une autre phrase, ne saisissez pas le code. Code à 6 chiffres" → "  - region \\"Phrase de correspondance, à retrouver dans l\'e-mail\\":"',
+        'N1 main: aria line 9: null → "    - paragraph: Phrase de correspondance, à retrouver dans l\'e-mail"',
+        "N1 main: aria line 9: null → \"    - paragraph: Vérifiez qu'elle est identique dans l'e-mail reçu. Si elle est différente, ne saisissez pas le code.\"",
+        'N1 main: aria line 9: null → "    - paragraph: {variable}"',
+        'N1 main: aria line 9: null → "  - text: Code à 6 chiffres"',
+        'N1 zones: banner | main → banner | main | region "Phrase de correspondance, à retrouver dans l\'e-mail"',
+        "N2 E11.4-S04[0] <div> height: 97.078125 → 115.671875 (18.59 px > 1 px)",
+        "N2 E11.4-S04[0] <div> tag: div → section",
+      ],
+    },
+    {
+      cause: "countdown",
+      widths: [375, 768, 1280, 1440],
+      lines: [
+        'N1 main: aria line 12: "  - text: Nouveau code possible dans 41 s" → null',
+      ],
+    },
+    {
+      cause: "address",
+      widths: [768, 1280, 1440],
+      lines: [
+        "N2 E11.4-S03[0] <p> height: 24.796875 → 49.59375 (24.80 px > 1 px)",
+      ],
+    },
+    {
+      cause: "action",
+      widths: [375, 768, 1280, 1440],
+      lines: [
+        "N2 E11.4-S12[0] <button> border-bottom-left-radius: 0px → 12px",
+        "N2 E11.4-S12[0] <button> border-bottom-right-radius: 0px → 12px",
+        "N2 E11.4-S12[0] <button> border-top-left-radius: 0px → 12px",
+        "N2 E11.4-S12[0] <button> border-top-right-radius: 0px → 12px",
+        "N2 E11.4-S12[0] <button> column-gap: normal → 4px",
+        "N2 E11.4-S12[0] <button> row-gap: normal → 4px",
+        "N2 E11.4-S12[0] <button> stacking: static/auto → relative/auto",
+        "N2 E11.4-S12[0] <button> text-align: start → center",
+      ],
+    },
+    {
+      cause: "stack",
+      widths: [375],
+      lines: [
+        "N2 E11.4-S01[0] <p> column-gap: 12px → 4px",
+        "N2 E11.4-S01[0] <p> height: 21.6875 → 47.375 (25.69 px > 1 px)",
+        "N2 E11.4-S02[0] <h1> y: 140.484375 → 166.171875 (25.69 px > 1 px)",
+        "N2 E11.4-S03[0] <p> y: 179.484375 → 205.171875 (25.69 px > 1 px)",
+      ],
+    },
+    {
+      cause: "shadow",
+      widths: [375, 768, 1280, 1440],
+      lines: [
+        "N2 E11.4-S09[0] <button> box-shadow: color(srgb 0.113725 0.839216 0.541176 / 0.25) 0px 4px 14px 0px → rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, color(srgb 0.113725 0.839216 0.541176 / 0.25) 0px 4px 14px 0px",
+      ],
+    },
+  ]),
+  "E11.4:code-connexion": entryDeviations([
+    {
+      cause: "language",
+      widths: [375, 768, 1280, 1440],
+      lines: [
+        'N1 header: aria line 4: "  - button \\"English\\"" → "  - link \\"English\\":"',
+        'N1 header: aria line 5: null → "    - /url: {variable}"',
+      ],
+    },
+    {
+      cause: "sent",
+      widths: [375],
+      lines: [
+        'N1 main: aria line 7: "      - /url: {variable}" → "  - status: Si un compte peut être créé ou retrouvé avec cette adresse, un code à 6 chiffres vient d\'être envoyé. Vérifiez aussi vos indésirables."',
+        "N1 main: icons:  → info",
+        "N2 E11.4-S04[0] <div> y: 253.078125 → 368.140625 (115.06 px > 1 px)",
+        "N2 E11.4-S05[0] <div> y: 406.953125 → 540.609375 (133.66 px > 1 px)",
+        "N2 E11.4-S08[0] <p> y: 475.546875 → 609.203125 (133.66 px > 1 px)",
+        "N2 E11.4-S09[0] <button> y: 542.921875 → 676.578125 (133.66 px > 1 px)",
+        "N2 E11.4-S10[0] <span> y: 611.71875 → 745.375 (133.66 px > 1 px)",
+        "N2 E11.4-S12[0] <button> y: 641.40625 → 775.0625 (133.66 px > 1 px)",
+        "N3 main: beyond 0.5 % of the zone",
+      ],
+    },
+    {
+      cause: "sent",
+      widths: [768],
+      lines: [
+        'N1 main: aria line 7: "      - /url: {variable}" → "  - status: Si un compte peut être créé ou retrouvé avec cette adresse, un code à 6 chiffres vient d\'être envoyé. Vérifiez aussi vos indésirables."',
+        "N1 main: icons:  → info",
+        "N2 E11.4-S04[0] <div> y: 253.28125 → 393.140625 (139.86 px > 1 px)",
+        "N2 E11.4-S05[0] <div> y: 407.15625 → 565.609375 (158.45 px > 1 px)",
+        "N2 E11.4-S08[0] <p> y: 477.546875 → 636 (158.45 px > 1 px)",
+        "N2 E11.4-S09[0] <button> y: 544.921875 → 703.375 (158.45 px > 1 px)",
+        "N2 E11.4-S10[0] <span> y: 613.71875 → 772.171875 (158.45 px > 1 px)",
+        "N2 E11.4-S12[0] <button> y: 613.71875 → 772.171875 (158.45 px > 1 px)",
+        "N3 main: beyond 0.5 % of the zone",
+      ],
+    },
+    {
+      cause: "sent",
+      widths: [1280, 1440],
+      lines: [
+        'N1 main: aria line 7: "      - /url: {variable}" → "  - status: Si un compte peut être créé ou retrouvé avec cette adresse, un code à 6 chiffres vient d\'être envoyé. Vérifiez aussi vos indésirables."',
+        "N1 main: icons:  → info",
+        "N2 E11.4-S04[0] <div> y: 261.28125 → 401.140625 (139.86 px > 1 px)",
+        "N2 E11.4-S05[0] <div> y: 415.15625 → 573.609375 (158.45 px > 1 px)",
+        "N2 E11.4-S08[0] <p> y: 485.546875 → 644 (158.45 px > 1 px)",
+        "N2 E11.4-S09[0] <button> y: 552.921875 → 711.375 (158.45 px > 1 px)",
+        "N2 E11.4-S10[0] <span> y: 621.71875 → 780.171875 (158.45 px > 1 px)",
+        "N2 E11.4-S12[0] <button> y: 621.71875 → 780.171875 (158.45 px > 1 px)",
+        "N3 main: beyond 0.5 % of the zone",
+      ],
+    },
+    {
+      cause: "modify",
+      widths: [375, 768, 1280, 1440],
+      lines: [
+        'N1 main: aria line 6: "    - link \\"Modifier\\":" → "    - button \\"Modifier\\""',
+      ],
+    },
+    {
+      cause: "phrase",
+      widths: [375, 768, 1280, 1440],
+      lines: [
+        'N1 main: aria line 8: "  - text: Phrase de correspondance, à retrouver dans l\'e-mail {variable} Si l\'e-mail porte une autre phrase, ne saisissez pas le code. Code à 6 chiffres" → "  - region \\"Phrase de correspondance, à retrouver dans l\'e-mail\\":"',
+        'N1 main: aria line 9: null → "    - paragraph: Phrase de correspondance, à retrouver dans l\'e-mail"',
+        "N1 main: aria line 9: null → \"    - paragraph: Vérifiez qu'elle est identique dans l'e-mail reçu. Si elle est différente, ne saisissez pas le code.\"",
+        'N1 main: aria line 9: null → "    - paragraph: {variable}"',
+        'N1 main: aria line 9: null → "  - text: Code à 6 chiffres"',
+        'N1 zones: banner | main → banner | main | region "Phrase de correspondance, à retrouver dans l\'e-mail"',
+        "N2 E11.4-S04[0] <div> height: 97.078125 → 115.671875 (18.59 px > 1 px)",
+        "N2 E11.4-S04[0] <div> tag: div → section",
+      ],
+    },
+    {
+      cause: "countdown",
+      widths: [375, 768, 1280, 1440],
+      lines: [
+        'N1 main: aria line 12: "  - text: Nouveau code possible dans 41 s" → null',
+      ],
+    },
+    {
+      cause: "address",
+      widths: [768, 1280, 1440],
+      lines: [
+        "N2 E11.4-S03[0] <p> height: 24.796875 → 49.59375 (24.80 px > 1 px)",
+      ],
+    },
+    {
+      cause: "action",
+      widths: [375, 768, 1280, 1440],
+      lines: [
+        "N2 E11.4-S12[0] <button> border-bottom-left-radius: 0px → 12px",
+        "N2 E11.4-S12[0] <button> border-bottom-right-radius: 0px → 12px",
+        "N2 E11.4-S12[0] <button> border-top-left-radius: 0px → 12px",
+        "N2 E11.4-S12[0] <button> border-top-right-radius: 0px → 12px",
+        "N2 E11.4-S12[0] <button> column-gap: normal → 4px",
+        "N2 E11.4-S12[0] <button> row-gap: normal → 4px",
+        "N2 E11.4-S12[0] <button> stacking: static/auto → relative/auto",
+        "N2 E11.4-S12[0] <button> text-align: start → center",
+      ],
+    },
+    {
+      cause: "stack",
+      widths: [375],
+      lines: ["N2 E11.4-S01[0] <p> column-gap: 12px → 4px"],
+    },
+    {
+      cause: "shadow",
+      widths: [375, 768, 1280, 1440],
+      lines: [
+        "N2 E11.4-S09[0] <button> box-shadow: color(srgb 0.113725 0.839216 0.541176 / 0.25) 0px 4px 14px 0px → rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, color(srgb 0.113725 0.839216 0.541176 / 0.25) 0px 4px 14px 0px",
+      ],
+    },
+  ]),
+  "E11.4:code-erreur": entryDeviations([
+    {
+      cause: "language",
+      widths: [375, 768, 1280, 1440],
+      lines: [
+        'N1 header: aria line 4: "  - button \\"English\\"" → "  - link \\"English\\":"',
+        'N1 header: aria line 5: null → "    - /url: {variable}"',
+      ],
+    },
+    {
+      cause: "sent",
+      widths: [375],
+      lines: [
+        'N1 main: aria line 7: "      - /url: {variable}" → "  - status: Si un compte peut être créé ou retrouvé avec cette adresse, un code à 6 chiffres vient d\'être envoyé. Vérifiez aussi vos indésirables."',
+        "N1 main: icons: circle-alert → info,circle-alert",
+        "N2 E11.4-S04[0] <div> y: 253.078125 → 393.828125 (140.75 px > 1 px)",
+        "N2 E11.4-S05[0] <div> y: 406.953125 → 566.296875 (159.34 px > 1 px)",
+        "N2 E11.4-S07[0] <p> y: 475.546875 → 634.890625 (159.34 px > 1 px)",
+        "N2 E11.4-S08[0] <p> y: 505.234375 → 664.578125 (159.34 px > 1 px)",
+        "N2 E11.4-S09[0] <button> y: 572.609375 → 731.953125 (159.34 px > 1 px)",
+        "N2 E11.4-S10[0] <span> y: 641.40625 → 800.75 (159.34 px > 1 px)",
+        "N2 E11.4-S12[0] <button> y: 671.09375 → 830.4375 (159.34 px > 1 px)",
+        "N3 main: beyond 0.5 % of the zone",
+      ],
+    },
+    {
+      cause: "sent",
+      widths: [768],
+      lines: [
+        'N1 main: aria line 7: "      - /url: {variable}" → "  - status: Si un compte peut être créé ou retrouvé avec cette adresse, un code à 6 chiffres vient d\'être envoyé. Vérifiez aussi vos indésirables."',
+        "N1 main: icons: circle-alert → info,circle-alert",
+        "N2 E11.4-S04[0] <div> y: 253.28125 → 393.140625 (139.86 px > 1 px)",
+        "N2 E11.4-S05[0] <div> y: 407.15625 → 565.609375 (158.45 px > 1 px)",
+        "N2 E11.4-S07[0] <p> y: 477.546875 → 636 (158.45 px > 1 px)",
+        "N2 E11.4-S08[0] <p> y: 507.234375 → 665.6875 (158.45 px > 1 px)",
+        "N2 E11.4-S09[0] <button> y: 574.609375 → 733.0625 (158.45 px > 1 px)",
+        "N2 E11.4-S10[0] <span> y: 643.40625 → 801.859375 (158.45 px > 1 px)",
+        "N2 E11.4-S12[0] <button> y: 643.40625 → 801.859375 (158.45 px > 1 px)",
+        "N3 main: beyond 0.5 % of the zone",
+      ],
+    },
+    {
+      cause: "sent",
+      widths: [1280, 1440],
+      lines: [
+        'N1 main: aria line 7: "      - /url: {variable}" → "  - status: Si un compte peut être créé ou retrouvé avec cette adresse, un code à 6 chiffres vient d\'être envoyé. Vérifiez aussi vos indésirables."',
+        "N1 main: icons: circle-alert → info,circle-alert",
+        "N2 E11.4-S04[0] <div> y: 261.28125 → 401.140625 (139.86 px > 1 px)",
+        "N2 E11.4-S05[0] <div> y: 415.15625 → 573.609375 (158.45 px > 1 px)",
+        "N2 E11.4-S07[0] <p> y: 485.546875 → 644 (158.45 px > 1 px)",
+        "N2 E11.4-S08[0] <p> y: 515.234375 → 673.6875 (158.45 px > 1 px)",
+        "N2 E11.4-S09[0] <button> y: 582.609375 → 741.0625 (158.45 px > 1 px)",
+        "N2 E11.4-S10[0] <span> y: 651.40625 → 809.859375 (158.45 px > 1 px)",
+        "N2 E11.4-S12[0] <button> y: 651.40625 → 809.859375 (158.45 px > 1 px)",
+        "N3 main: beyond 0.5 % of the zone",
+      ],
+    },
+    {
+      cause: "modify",
+      widths: [375, 768, 1280, 1440],
+      lines: [
+        'N1 main: aria line 6: "    - link \\"Modifier\\":" → "    - button \\"Modifier\\""',
+      ],
+    },
+    {
+      cause: "phrase",
+      widths: [375, 768, 1280, 1440],
+      lines: [
+        'N1 main: aria line 9: null → "    - paragraph: Phrase de correspondance, à retrouver dans l\'e-mail"',
+        "N1 main: aria line 9: null → \"    - paragraph: Vérifiez qu'elle est identique dans l'e-mail reçu. Si elle est différente, ne saisissez pas le code.\"",
+        'N1 main: aria line 9: null → "    - paragraph: {variable}"',
+        'N1 main: aria line 9: null → "  - text: Code à 6 chiffres"',
+        'N1 zones: banner | main → banner | main | region "Phrase de correspondance, à retrouver dans l\'e-mail"',
+        "N2 E11.4-S04[0] <div> height: 97.078125 → 115.671875 (18.59 px > 1 px)",
+        "N2 E11.4-S04[0] <div> tag: div → section",
+      ],
+    },
+    {
+      cause: "boxes",
+      widths: [375, 768, 1280, 1440],
+      lines: [
+        'N1 main: aria line 8: "  - text: Phrase de correspondance, à retrouver dans l\'e-mail {variable} Si l\'e-mail porte une autre phrase, ne saisissez pas le code. Code à 6 chiffres 1 2 3 4 6 5" → "  - region \\"Phrase de correspondance, à retrouver dans l\'e-mail\\":"',
+      ],
+    },
+    {
+      cause: "codeAlert",
+      widths: [375, 768, 1280, 1440],
+      lines: [
+        'N1 main: aria line 10: "  - paragraph:" → "  - alert:"',
+        'N1 main: aria line 11: "    - text: Ce code est incorrect. Il vous reste 4 essais." → "    - paragraph: Ce code est incorrect. Il vous reste 4 essais."',
+      ],
+    },
+    {
+      cause: "countdown",
+      widths: [375, 768, 1280, 1440],
+      lines: [
+        'N1 main: aria line 14: "  - text: Nouveau code possible dans 41 s" → null',
+      ],
+    },
+    {
+      cause: "address",
+      widths: [768, 1280, 1440],
+      lines: [
+        "N2 E11.4-S03[0] <p> height: 24.796875 → 49.59375 (24.80 px > 1 px)",
+      ],
+    },
+    {
+      cause: "action",
+      widths: [375, 768, 1280, 1440],
+      lines: [
+        "N2 E11.4-S12[0] <button> border-bottom-left-radius: 0px → 12px",
+        "N2 E11.4-S12[0] <button> border-bottom-right-radius: 0px → 12px",
+        "N2 E11.4-S12[0] <button> border-top-left-radius: 0px → 12px",
+        "N2 E11.4-S12[0] <button> border-top-right-radius: 0px → 12px",
+        "N2 E11.4-S12[0] <button> column-gap: normal → 4px",
+        "N2 E11.4-S12[0] <button> row-gap: normal → 4px",
+        "N2 E11.4-S12[0] <button> stacking: static/auto → relative/auto",
+        "N2 E11.4-S12[0] <button> text-align: start → center",
+      ],
+    },
+    {
+      cause: "stack",
+      widths: [375],
+      lines: [
+        "N2 E11.4-S01[0] <p> column-gap: 12px → 4px",
+        "N2 E11.4-S01[0] <p> height: 21.6875 → 47.375 (25.69 px > 1 px)",
+        "N2 E11.4-S02[0] <h1> y: 140.484375 → 166.171875 (25.69 px > 1 px)",
+        "N2 E11.4-S03[0] <p> y: 179.484375 → 205.171875 (25.69 px > 1 px)",
+      ],
+    },
+    {
+      cause: "shadow",
+      widths: [375, 768, 1280, 1440],
+      lines: [
+        "N2 E11.4-S09[0] <button> box-shadow: color(srgb 0.113725 0.839216 0.541176 / 0.25) 0px 4px 14px 0px → rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, color(srgb 0.113725 0.839216 0.541176 / 0.25) 0px 4px 14px 0px",
+      ],
+    },
+  ]),
+  "E11.4:code-aide": entryDeviations([
+    {
+      cause: "language",
+      widths: [375, 768, 1280, 1440],
+      lines: [
+        'N1 header: aria line 4: "  - button \\"English\\"" → "  - link \\"English\\":"',
+        'N1 header: aria line 5: null → "    - /url: {variable}"',
+      ],
+    },
+    {
+      cause: "sent",
+      widths: [375],
+      lines: [
+        'N1 main: aria line 7: "      - /url: {variable}" → "  - status: Si un compte peut être créé ou retrouvé avec cette adresse, un code à 6 chiffres vient d\'être envoyé. Vérifiez aussi vos indésirables."',
+        "N1 main: icons:  → info",
+        "N2 E11.4-S04[0] <div> y: 253.078125 → 393.828125 (140.75 px > 1 px)",
+        "N2 E11.4-S05[0] <div> y: 406.953125 → 566.296875 (159.34 px > 1 px)",
+        "N2 E11.4-S08[0] <p> y: 475.546875 → 634.890625 (159.34 px > 1 px)",
+        "N2 E11.4-S09[0] <button> y: 542.921875 → 702.265625 (159.34 px > 1 px)",
+        "N2 E11.4-S10[0] <span> y: 611.71875 → 771.0625 (159.34 px > 1 px)",
+        "N2 E11.4-S12[0] <button> y: 641.40625 → 800.75 (159.34 px > 1 px)",
+        "N2 E11.4-S13[0] <div> y: 687.09375 → 846.4375 (159.34 px > 1 px)",
+        "N2 E11.4-S14[0] <input> y: 935.8125 → 1116.84375 (181.03 px > 1 px)",
+        "N2 E11.4-S15[0] <textarea> y: 1032.609375 → 1213.640625 (181.03 px > 1 px)",
+        "N2 E11.4-S16[0] <button> y: 1168.609375 → 1349.640625 (181.03 px > 1 px)",
+        "N2 E11.4-S17[0] <p> y: 1231.40625 → 1412.4375 (181.03 px > 1 px)",
+        "N3 main: beyond 0.5 % of the zone",
+      ],
+    },
+    {
+      cause: "sent",
+      widths: [768],
+      lines: [
+        'N1 main: aria line 7: "      - /url: {variable}" → "  - status: Si un compte peut être créé ou retrouvé avec cette adresse, un code à 6 chiffres vient d\'être envoyé. Vérifiez aussi vos indésirables."',
+        "N1 main: icons:  → info",
+        "N2 E11.4-S04[0] <div> y: 253.28125 → 393.140625 (139.86 px > 1 px)",
+        "N2 E11.4-S05[0] <div> y: 407.15625 → 565.609375 (158.45 px > 1 px)",
+        "N2 E11.4-S08[0] <p> y: 477.546875 → 636 (158.45 px > 1 px)",
+        "N2 E11.4-S09[0] <button> y: 544.921875 → 703.375 (158.45 px > 1 px)",
+        "N2 E11.4-S10[0] <span> y: 613.71875 → 772.171875 (158.45 px > 1 px)",
+        "N2 E11.4-S12[0] <button> y: 613.71875 → 772.171875 (158.45 px > 1 px)",
+        "N2 E11.4-S13[0] <div> y: 659.40625 → 817.859375 (158.45 px > 1 px)",
+        "N2 E11.4-S14[0] <input> y: 908.125 → 1088.265625 (180.14 px > 1 px)",
+        "N2 E11.4-S15[0] <textarea> y: 1004.921875 → 1185.0625 (180.14 px > 1 px)",
+        "N2 E11.4-S16[0] <button> y: 1140.921875 → 1321.0625 (180.14 px > 1 px)",
+        "N2 E11.4-S17[0] <p> y: 1203.71875 → 1383.859375 (180.14 px > 1 px)",
+        "N3 main: beyond 0.5 % of the zone",
+      ],
+    },
+    {
+      cause: "sent",
+      widths: [1280, 1440],
+      lines: [
+        'N1 main: aria line 7: "      - /url: {variable}" → "  - status: Si un compte peut être créé ou retrouvé avec cette adresse, un code à 6 chiffres vient d\'être envoyé. Vérifiez aussi vos indésirables."',
+        "N1 main: icons:  → info",
+        "N2 E11.4-S04[0] <div> y: 261.28125 → 401.140625 (139.86 px > 1 px)",
+        "N2 E11.4-S05[0] <div> y: 415.15625 → 573.609375 (158.45 px > 1 px)",
+        "N2 E11.4-S08[0] <p> y: 485.546875 → 644 (158.45 px > 1 px)",
+        "N2 E11.4-S09[0] <button> y: 552.921875 → 711.375 (158.45 px > 1 px)",
+        "N2 E11.4-S10[0] <span> y: 621.71875 → 780.171875 (158.45 px > 1 px)",
+        "N2 E11.4-S12[0] <button> y: 621.71875 → 780.171875 (158.45 px > 1 px)",
+        "N2 E11.4-S13[0] <div> y: 667.40625 → 825.859375 (158.45 px > 1 px)",
+        "N2 E11.4-S14[0] <input> y: 916.125 → 1096.265625 (180.14 px > 1 px)",
+        "N2 E11.4-S15[0] <textarea> y: 1012.921875 → 1193.0625 (180.14 px > 1 px)",
+        "N2 E11.4-S16[0] <button> y: 1148.921875 → 1329.0625 (180.14 px > 1 px)",
+        "N2 E11.4-S17[0] <p> y: 1211.71875 → 1391.859375 (180.14 px > 1 px)",
+        "N3 main: beyond 0.5 % of the zone",
+      ],
+    },
+    {
+      cause: "modify",
+      widths: [375, 768, 1280, 1440],
+      lines: [
+        'N1 main: aria line 6: "    - link \\"Modifier\\":" → "    - button \\"Modifier\\""',
+      ],
+    },
+    {
+      cause: "phrase",
+      widths: [375, 768, 1280, 1440],
+      lines: [
+        'N1 main: aria line 8: "  - text: Phrase de correspondance, à retrouver dans l\'e-mail {variable} Si l\'e-mail porte une autre phrase, ne saisissez pas le code. Code à 6 chiffres" → "  - region \\"Phrase de correspondance, à retrouver dans l\'e-mail\\":"',
+        'N1 main: aria line 9: null → "    - paragraph: Phrase de correspondance, à retrouver dans l\'e-mail"',
+        "N1 main: aria line 9: null → \"    - paragraph: Vérifiez qu'elle est identique dans l'e-mail reçu. Si elle est différente, ne saisissez pas le code.\"",
+        'N1 main: aria line 9: null → "    - paragraph: {variable}"',
+        'N1 main: aria line 9: null → "  - text: Code à 6 chiffres"',
+        "N2 E11.4-S04[0] <div> height: 97.078125 → 115.671875 (18.59 px > 1 px)",
+        "N2 E11.4-S04[0] <div> tag: div → section",
+      ],
+    },
+    {
+      cause: "countdown",
+      widths: [375, 768, 1280, 1440],
+      lines: [
+        'N1 main: aria line 12: "  - text: Nouveau code possible dans 41 s" → null',
+      ],
+    },
+    {
+      cause: "address",
+      widths: [768, 1280, 1440],
+      lines: [
+        "N2 E11.4-S03[0] <p> height: 24.796875 → 49.59375 (24.80 px > 1 px)",
+      ],
+    },
+    {
+      cause: "action",
+      widths: [375, 768, 1280, 1440],
+      lines: [
+        "N2 E11.4-S12[0] <button> border-bottom-left-radius: 0px → 12px",
+        "N2 E11.4-S12[0] <button> border-bottom-right-radius: 0px → 12px",
+        "N2 E11.4-S12[0] <button> border-top-left-radius: 0px → 12px",
+        "N2 E11.4-S12[0] <button> border-top-right-radius: 0px → 12px",
+        "N2 E11.4-S12[0] <button> column-gap: normal → 4px",
+        "N2 E11.4-S12[0] <button> row-gap: normal → 4px",
+        "N2 E11.4-S12[0] <button> stacking: static/auto → relative/auto",
+        "N2 E11.4-S12[0] <button> text-align: start → center",
+      ],
+    },
+    {
+      cause: "panel",
+      widths: [375],
+      lines: [
+        'N1 main: aria line 14: "  - paragraph: Vous ne recevez pas le code ?" → "  - region \\"Vous ne recevez pas le code ?\\":"',
+        'N1 main: aria line 15: "  - list:" → "    - heading \\"Vous ne recevez pas le code ?\\" [level=2]"',
+        'N1 main: aria line 16: "    - listitem: Regardez vos courriers indésirables et les onglets « Promotions » ou « Notifications »." → "    - list:"',
+        'N1 main: aria line 17: "    - listitem:" → "      - listitem: Regardez vos courriers indésirables et les onglets « Promotions » ou « Notifications »."',
+        'N1 main: aria line 18: "      - text: L\'adresse est-elle exacte ? {variable} ·" → "      - listitem:"',
+        'N1 main: aria line 19: "      - link \\"Corriger mon adresse\\":" → "        - text: L\'adresse est-elle exacte ? {variable}"',
+        'N1 main: aria line 20: "        - /url: {variable}" → "        - button \\"Corriger mon adresse\\""',
+        'N1 main: aria line 21: "    - listitem: \\"Toujours rien au bout de 2 minutes : signalez-le à l\'équipe INFLUX.\\"" → "      - listitem: \\"Toujours rien au bout de 2 minutes : signalez-le à l\'équipe INFLUX.\\""',
+        'N1 main: aria line 22: "  - text: Une autre adresse e-mail, où vous répondre" → "    - text: Une autre adresse e-mail, où vous répondre"',
+        'N1 main: aria line 23: "  - textbox \\"Une autre adresse e-mail, où vous répondre\\"" → "    - textbox \\"Une autre adresse e-mail, où vous répondre\\""',
+        'N1 main: aria line 24: "  - text: Précisions (facultatif)" → "    - text: Précisions (facultatif, 500 caractères au plus)"',
+        'N1 main: aria line 25: "  - textbox \\"Précisions (facultatif)\\"" → "    - textbox \\"Précisions (facultatif, 500 caractères au plus)\\""',
+        'N1 main: aria line 26: "  - button \\"Signaler que je ne reçois pas le code\\"" → "    - button \\"Signaler que je ne reçois pas le code\\""',
+        'N1 main: aria line 27: "  - paragraph: Un commercial INFLUX vous répondra à cette autre adresse. Ce formulaire ne donne jamais accès à un compte et ne délivre aucun code." → "    - paragraph: Un commercial INFLUX vous répondra à cette autre adresse. Ce formulaire ne donne jamais accès à un compte et ne délivre aucun code."',
+        'N1 zones: banner | main → banner | main | region "Phrase de correspondance, à retrouver dans l\'e-mail" | region "Vous ne recevez pas le code ?"',
+        "N2 E11.4-S13[0] <div> height: 600.09375 → 621.78125 (21.69 px > 1 px)",
+        "N2 E11.4-S13[0] <div> tag: div → section",
+      ],
+    },
+    {
+      cause: "panel",
+      widths: [768, 1280, 1440],
+      lines: [
+        'N1 main: aria line 14: "  - paragraph: Vous ne recevez pas le code ?" → "  - region \\"Vous ne recevez pas le code ?\\":"',
+        'N1 main: aria line 15: "  - list:" → "    - heading \\"Vous ne recevez pas le code ?\\" [level=2]"',
+        'N1 main: aria line 16: "    - listitem: Regardez vos courriers indésirables et les onglets « Promotions » ou « Notifications »." → "    - list:"',
+        'N1 main: aria line 17: "    - listitem:" → "      - listitem: Regardez vos courriers indésirables et les onglets « Promotions » ou « Notifications »."',
+        'N1 main: aria line 18: "      - text: L\'adresse est-elle exacte ? {variable} ·" → "      - listitem:"',
+        'N1 main: aria line 19: "      - link \\"Corriger mon adresse\\":" → "        - text: L\'adresse est-elle exacte ? {variable}"',
+        'N1 main: aria line 20: "        - /url: {variable}" → "        - button \\"Corriger mon adresse\\""',
+        'N1 main: aria line 21: "    - listitem: \\"Toujours rien au bout de 2 minutes : signalez-le à l\'équipe INFLUX.\\"" → "      - listitem: \\"Toujours rien au bout de 2 minutes : signalez-le à l\'équipe INFLUX.\\""',
+        'N1 main: aria line 22: "  - text: Une autre adresse e-mail, où vous répondre" → "    - text: Une autre adresse e-mail, où vous répondre"',
+        'N1 main: aria line 23: "  - textbox \\"Une autre adresse e-mail, où vous répondre\\"" → "    - textbox \\"Une autre adresse e-mail, où vous répondre\\""',
+        'N1 main: aria line 24: "  - text: Précisions (facultatif)" → "    - text: Précisions (facultatif, 500 caractères au plus)"',
+        'N1 main: aria line 25: "  - textbox \\"Précisions (facultatif)\\"" → "    - textbox \\"Précisions (facultatif, 500 caractères au plus)\\""',
+        'N1 main: aria line 26: "  - button \\"Signaler que je ne reçois pas le code\\"" → "    - button \\"Signaler que je ne reçois pas le code\\""',
+        'N1 main: aria line 27: "  - paragraph: Un commercial INFLUX vous répondra à cette autre adresse. Ce formulaire ne donne jamais accès à un compte et ne délivre aucun code." → "    - paragraph: Un commercial INFLUX vous répondra à cette autre adresse. Ce formulaire ne donne jamais accès à un compte et ne délivre aucun code."',
+        'N1 zones: banner | main → banner | main | region "Phrase de correspondance, à retrouver dans l\'e-mail" | region "Vous ne recevez pas le code ?"',
+        "N2 E11.4-S13[0] <div> height: 581.5 → 603.1875 (21.69 px > 1 px)",
+        "N2 E11.4-S13[0] <div> tag: div → section",
+      ],
+    },
+    {
+      cause: "stack",
+      widths: [375],
+      lines: [
+        "N2 E11.4-S01[0] <p> column-gap: 12px → 4px",
+        "N2 E11.4-S01[0] <p> height: 21.6875 → 47.375 (25.69 px > 1 px)",
+        "N2 E11.4-S02[0] <h1> y: 140.484375 → 166.171875 (25.69 px > 1 px)",
+        "N2 E11.4-S03[0] <p> y: 179.484375 → 205.171875 (25.69 px > 1 px)",
+      ],
+    },
+    {
+      cause: "shadow",
+      widths: [375, 768, 1280, 1440],
+      lines: [
+        "N2 E11.4-S09[0] <button> box-shadow: color(srgb 0.113725 0.839216 0.541176 / 0.25) 0px 4px 14px 0px → rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, color(srgb 0.113725 0.839216 0.541176 / 0.25) 0px 4px 14px 0px",
       ],
     },
   ]),
