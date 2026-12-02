@@ -430,6 +430,8 @@ describe("RUD-T08.2 the table of the frozen creators (S-4 (4); T2)", () => {
 
 describe("RUD-T08.1 POST /v1/bo/sync-failures/search (E21-Q02; 05 RG99 to RG101; S-7)", () => {
   let brand: Member;
+  // a fourth pair in failure, so that a page of three always has a next page, whatever else the database holds
+  let otherBrand: Member;
   let creator: SearchCreator;
   const provider = {
     message: "RUD08 provider says the address bounced",
@@ -457,6 +459,7 @@ describe("RUD-T08.1 POST /v1/bo/sync-failures/search (E21-Q02; 05 RG99 to RG101;
   beforeAll(async () => {
     before = (await search(agent)).page.summary;
     brand = await newBrand();
+    otherBrand = await newBrand();
     creator = await searchableCreator(kit.fx);
     // the oldest attempts of the stack: these lines lead every page
     await kit.fx.migration`
@@ -469,7 +472,9 @@ describe("RUD-T08.1 POST /v1/bo/sync-failures/search (E21-Q02; 05 RG99 to RG101;
              (${creator.accountId}, 'brevo_contact', '2001-01-01T00:00:03Z', 'failed',
               'brevo.rud08_unknown', null),
              (${creator.accountId}, 'apollo_contact', '2001-01-01T00:00:04Z', 'skipped',
-              'no_consent', null)
+              'no_consent', null),
+             (${otherBrand.accountId}, 'brevo_contact', '2001-01-01T00:00:05Z', 'failed',
+              'brevo.rejected', null)
       on conflict (account_id, destination) do update
         set last_attempt_at = excluded.last_attempt_at, last_status = excluded.last_status,
             last_error_code = excluded.last_error_code,
@@ -485,7 +490,7 @@ describe("RUD-T08.1 POST /v1/bo/sync-failures/search (E21-Q02; 05 RG99 to RG101;
   });
 
   afterAll(async () => {
-    const ids = [brand.accountId, creator.accountId];
+    const ids = [brand.accountId, otherBrand.accountId, creator.accountId];
     await kit.fx.migration`
       delete from leads.outbox_events
        where subject_key = any(${ids.map((id) => `account:${id}`)}::text[])`;
@@ -531,6 +536,15 @@ describe("RUD-T08.1 POST /v1/bo/sync-failures/search (E21-Q02; 05 RG99 to RG101;
       },
     ]);
     expect(page.nextCursor).not.toBeNull();
+    // the next page opens on the fourth seeded pair, the next oldest attempt after the three above
+    const next = (
+      await search(agent, { limit: 3, cursor: page.nextCursor ?? "" })
+    ).page;
+    expect(next.items[0]).toMatchObject({
+      accountId: otherBrand.accountId,
+      destination: "brevo",
+      lastAttemptAt: "2001-01-01T00:00:05.000Z",
+    });
     for (const text of [
       provider.message,
       provider.contact,
@@ -539,7 +553,7 @@ describe("RUD-T08.1 POST /v1/bo/sync-failures/search (E21-Q02; 05 RG99 to RG101;
     ]) {
       expect(response.body, text).not.toContain(text);
     }
-    expect(page.summary.failed.brevo - before.failed.brevo).toBe(2);
+    expect(page.summary.failed.brevo - before.failed.brevo).toBe(3);
     expect(page.summary.failed.apollo - before.failed.apollo).toBe(1);
     expect(page.summary.normalCases.apollo - before.normalCases.apollo).toBe(1);
     expect(page.summary.oldestAt).toBe("2001-01-01T00:00:01.000Z");
