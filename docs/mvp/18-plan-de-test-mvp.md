@@ -2006,6 +2006,24 @@ employée, égal au littéral relevé avant la ligne).
 | 11.8 | Contrôles sur photo : ombre et anneau double | RUB-T9 (classes) ; cellule « photo claire » (capture, U) |
 | 17 §2.3 | Bloc d'état en texte, pied, langue en pilule dans un `aside` nommé | RUB-T10 (E01.0-CA04, CA06, CA07) ; axe `region` à 0 |
 
+**Familles du jalon RUE (D94).** Détail, niveaux, commits et planchers : `jalons/rue/annexe.md` § Tests. **RUE-T1** : clés
+réglementaires (valeurs FR et EN égales à celles de `78d36cc6`, instantané lu par test, `toBeVisible` dans la spec de l'écran ;
+26 clés de `modele-secu.md` §2) · **RUE-T2** : corps d'inscription de la marque strictement égal à
+`advertiserSignupBodySchema` (E11-Q15) · **RUE-T3** : couples N1 à N3 de chaque état de maquette, `E2E_VISUAL=app`, local ·
+**RUE-T4** : écrans sans maquette (404, erreur, compte interne, suspendu, déconnecté, supprimé, CGU bloquantes) · **RUE-AX** :
+axe 0 à 375 et 1 440, FR et EN. Budget e2e : +20 s au plus pour le jalon (D94, F0 Q5).
+Assertions remplacées, chacune listée dans le corps du commit qui retire l'élément (invariant 11 de la fiche) :
+`signup.success` et `auth.goToSpace` (04 ; assertion du nouveau comportement : accueil du rôle, focus et annonce sur son `h1`),
+`meter` d'un accueil (06 ; assertion du texte « n sur N »), « Fermer » de la session courante (07 ; remplacé par « Se
+déconnecter » et la ligne « cet appareil »), focus au premier champ invalide de l'écran 3 (04 ; remplacé par le focus au résumé,
+chaque entrée portant le focus sur son champ), `status` de C29 contre la notice de succès (07, `account.spec.ts:66`).
+
+| § | Règle | Preuve |
+|---|---|---|
+| 17 §2.5, `05` RG67 | « Utiliser une autre adresse » : `POST /v1/auth/logout` puis étape e-mail ; échec : l'écran reste | RUE-T1, E11.7-T02 ; `GET /v1/me` 401 après le geste (04, I-4) |
+| 17 §6.1, `modele-archi.md` §2 | Enregistrement au fil : 5 pays en 1 s → 1 appel ; langue puis statut en 600 ms → 1 appel à deux champs ; aller-retour → 0 ; panne → 0 en 5 s, « Réessayer » → 1 ; jamais `companyName` | E20.2 (07), `PATCH` comptés |
+| 17 §6.3 | Repli fermé puis rouvert : mot vide, aucun appel ; mot faux : aucun appel ; chemin complet : page supprimée, `GET /v1/me` 401 | E20.7-T01 (09) |
+
 ---
 
 **Ce document ne modifie aucun autre fichier.** Il n'introduit aucun code applicatif, aucune migration

@@ -61,6 +61,10 @@
 3. Tout ce qui est affiché à l'écran est **aussi contrôlé côté serveur**. Un champ absent de l'écran
    mais présent dans la réponse d'API est une fuite (`07` RG18, `10` RG48, `13` RG71) : ce document
    ne conçoit jamais un masquage d'affichage.
+4. *(RUE-00, D94, RU-29)* **Aucun délai chiffré dans un texte membre neuf** : un texte dit qui examine, sans
+   durée (« examiné par l'équipe INFLUX »). Un chiffre ne revient qu'avec un contrat d'API qui le sert,
+   par décision écrite (`06` RG7 inchangée). Les clés existantes à « 1 jour ouvré » suivent la règle à
+   leur jalon (profils, campagnes, vérifications).
 
 ---
 
@@ -229,7 +233,7 @@ Desktop 1440 — gabarit commun aux deux espaces (ici : espace marque, page « M
 | Sous-menu *(D74, 2026-10-29)* | Les pages d'une rubrique sont une liste **imbriquée dans l'entrée active seulement**, dans le même `<nav>` ; sans icône, libellé aligné sur celui de la rubrique, `text-sm`, hauteur ≥ `size-touch-target`. Sur sa page-menu, la rubrique est l'item courant ; sur une sous-page, elle passe à l'état **ancêtre** (`text-primary` semi-gras, sans surface, sans filet, sans `aria-current`) et la sous-entrée porte surface, filet et `aria-current="page"`. Un seul `aria-current` par page. Masqué sous `lg`. Détail : `archives/jalons/sn-fiche.md` |
 | Bloc d'état du compte *(RUB, D89 ; E01.0-S11 à S13)* | Dans un `aside` nommé « Votre compte » (`shell.accountState.label`), après la `nav` : ligne « Profil : ⟨état⟩ » en `text-sm` 700, puis « ⟨n⟩ informations manquantes » en `text-sm` `text-secondary`, puis lien « Compléter mon profil › » (C11, 44 px, chevron 16 px ; absent une fois le profil publié) : **texte et lien, aucune jauge ni pastille**. Desktop seulement, masqué sous 1 024 px (sur mobile, il vit sur l'accueil) ; absent si le compte n'est pas lu. Arrive avec le profil (Lot 2), absent avant. La complétude **n'est jamais affichée à l'autre partie** (`06` RG57, `07` RG86) |
 | Pied de colonne *(RUB, D89 ; E01.0-S14 à S16)* | Dans le même `aside`, poussé en bas de la colonne : aide (absente tant que la page n'existe pas) · langue : **lien** (`lang`, `hrefLang`, nom de l'autre langue dans sa langue), jamais un `button`, dessiné en **pilule secondaire** `md`, aligné à gauche, à la largeur du contenu ; sous 1 024 px il est dans l'en-tête · « Connecté avec ⟨e-mail⟩ » en `text-sm` `text-secondary` (prénom et organisation une fois le profil lu) · `[◦ Se déconnecter]` secondaire avec l'icône `log-out`, largeur du contenu, visible, jamais dans un menu caché |
-| Zone de contenu | En-tête de page : à partir du niveau 2, lien « ‹ ⟨rubrique⟩ » vers la page-menu (D74), `h1` en `text-title-page`, action principale à droite ; puis le contenu, `container-max` centré dans la zone, grille de 12 colonnes, colonne de droite collante. **Aucune bande de tête au-dessus du contenu** : la cloche et la langue sont dans la colonne |
+| Zone de contenu | En-tête de page : à partir du niveau 2, lien « ‹ ⟨rubrique⟩ » vers la page-menu (D74) *(RUE-00, D94, E20-Q6 : **visible sous 1 024 px seulement**, le sous-menu de la colonne le remplace dès 1 024 px ; zone de toucher de 44 px sans changer le dessin ; le test `backToHub` attend « visible sous `lg`, absent dès `lg` »)*, `h1` en `text-title-page`, action principale à droite ; puis le contenu, `container-max` centré dans la zone, grille de 12 colonnes, colonne de droite collante. **Aucune bande de tête au-dessus du contenu** : la cloche et la langue sont dans la colonne |
 | Pas de repli | Ni repli en icônes, ni bouton pour masquer la colonne : les cinq libellés restent lisibles (§2.2) ; un repli choisi par l'utilisateur devrait être mémorisé, et le front n'a aucun stockage autorisé (D37, gardes CA8 et CA11) — un repli qui se rouvre à chaque page est pire que pas de repli. Si le besoin apparaît : préférence de compte enregistrée côté serveur, comme la langue |
 | Clavier et focus | Lien d'évitement → en-tête de colonne → items (chaque sous-menu juste après sa rubrique) → `aside` (bloc d'état, puis pied) → contenu. Focus au `h1` après une navigation |
 | Entrées sans écran | Comme §2.2 |
@@ -290,6 +294,18 @@ bouton `search.action.askTeam` est l'action principale (`10` RG3, RG61). Message
 `search.closed.notice`. **Ne jamais retirer l'item** : un item qui disparaît fait croire à une
 régression du produit, alors qu'il s'agit d'un paramètre en table.
 
+**Accueils, première visite et vue active** *(RUE-00, D94 ; E01-Q1, Q2, Q6, Q11, Q13, Q15, Q19, `modele-po.md`)*. La bascule
+se fait sur le **statut servi du profil**, jamais sur un compteur ni une date : `draft`, `pending_review`, `rejected` →
+première visite (« Bien démarrer », `h1` « Accueil ») ; `published` (révision en attente comprise) → vue active, « Bien
+démarrer » retirée ; `suspended` → notice neutre seule, ni tâche ni bouton. **Marque** : tâche 2 faite si `missingRequired`
+est vide ; tâche 3 verrouillée tant qu'il manque, lien « Envoyer à INFLUX pour validation » vers `/compte/profil` si
+complet (l'accueil n'envoie rien), « En cours d'examen » en `pending_review`, motif servi et lien en `rejected` ;
+tâche 4 faite dès qu'une campagne existe, brouillon compris ; tâche 5 levée à la publication ; une pilule verte au
+plus. **Créateur** : tâche 4 verrouillée par écrit tant qu'il manque, « En cours d'examen » en `pending_review`, motif
+et lien en `rejected` ; tâches 3 et 5 toujours ouvertes, jamais « Fait » (rien de servi), compteur à 2 sur 5 au plus
+avant publication, sans nombre de manques en tâche 4. **Aucun délai chiffré** (§0, règle 4, RU-29) : « examiné par
+l'équipe INFLUX », « relu par un commercial INFLUX ». Aucun encart d'argent (D48, D78).
+
 ### 2.5 Routage après vérification du code
 
 Le routage suit **le rôle réel du compte**, jamais la porte empruntée (`05` RG66).
@@ -299,7 +315,7 @@ Le routage suit **le rôle réel du compte**, jamais la porte empruntée (`05` R
 | Compte annonceur | `/[locale]/marque` | — |
 | Compte créateur | `/[locale]/createur` | — |
 | Adresse inconnue | Écran 3 (informations), porte conservée | — |
-| Rôle différent de la porte | Espace du **rôle réel**, bandeau d'information persistant jusqu'à la première navigation | `auth.roleMismatch.notice` (`05` RG67) |
+| Rôle différent de la porte | *(RUE-00, D94, E11-Q22 ; remplace le bandeau persistant)* **Écran E11.7**, session ouverte après le code : « Accéder à mon espace » mène à l'accueil du **rôle réel** ; « Utiliser une autre adresse » appelle `POST /v1/auth/logout` (cette session seule), puis revient à l'étape e-mail de la porte empruntée, champ vide ; déconnexion en échec : l'écran reste, erreur de service et « Réessayer », jamais l'étape e-mail avec une session ouverte | `auth.roleMismatch.notice` (`05` RG67) |
 | Rôle `agent` / `admin` | **Aucune session membre.** Écran d'information renvoyant vers l'espace interne | `auth.internalAccount.notice` (`05` RG68) |
 | Compte suspendu | Aucune session. Écran neutre | `auth.suspended.notice` (`05` RG69) |
 | Nouvelle version de CGU | Écran de ré-acceptation **bloquant**, avant toute page | `05` RG28 |
@@ -392,10 +408,11 @@ Mobile 375                                Desktop 1440 (colonne centrée, contai
 
 | Bloc | Contenu | Règle |
 |---|---|---|
-| Signature de médiation *(L2AU-1)* | Sous le `h1`, en `text-secondary`, à la connexion comme à l'inscription : un commercial INFLUX accompagne jusqu'à la mise en relation, **sans promesse de délai**. Porte connue (inscription seulement, jamais `connexion`) : pastille de rôle « Marque » / « Créateur » au-dessus du `h1` (`20` §11.3 usage (2)) | `20` §11.7, D45 |
+| ~~Signature de médiation *(L2AU-1)*~~ | **Retirée par RUE-00 (D94, E11-Q4 ; écart du fondateur, D87, `06b` §7)** : la maquette ne la porte pas ; la clé `auth.step1.mediation` part avec son dernier appelant. *Texte d'origine :* sous le `h1`, en `text-secondary`, à la connexion comme à l'inscription : un commercial INFLUX accompagne jusqu'à la mise en relation, **sans promesse de délai**. Porte connue (inscription seulement, jamais `connexion`) : pastille de rôle « Marque » / « Créateur » au-dessus du `h1` (`20` §11.3 usage (2)) | `20` §11.7, D45 |
 | Rappel de porte | Le profil choisi, **modifiable jusqu'à la création du compte**. « Changer » revient au choix de porte et **décoche le consentement** et efface les champs du profil abandonné | `05` RG3, RG4 |
 | Champ e-mail | Étiquette visible, `type="email"`, `inputmode="email"`, `autocomplete="email"`, `spellcheck="false"`. **Jamais un texte d'exemple seul** | `05` RG115 |
 | Mention d'information | **Visible dès cet écran**, pas repliée dans un accordéon fermé : finalités, **Brevo et Apollo.io nommés**, droits, lien vers la politique de confidentialité | `05` RG6 |
+| Liens entre portes *(RUE-00, D94, E11-Q2, Q14)* | « Déjà inscrit ? » et « Pas encore de compte ? » relient les portes et `/connexion` (« Me connecter ») : **liens statiques, rendus avant toute saisie**, identiques quelle que soit l'adresse ; **un seul parcours**, mêmes réponses avant le code ; l'adresse tapée n'entre jamais dans l'adresse de page. **Choisir une porte est un bouton** (cartes), pas un lien : l'étape change, pas la page | `05` RG2, RG46, RG113 |
 | Ce qui n'y est pas | Mot de passe, téléphone, nom, case à cocher, bouton social. Chaque élément ajouté ici coûte des inscriptions | `05` RG16, RG21, D37 |
 
 **Clés de traduction**
@@ -560,7 +577,10 @@ d'engagement se lit de haut en bas, une colonne de droite y crée un doute sur l
 | Majorité | **Âge fixe : 18 ans ou plus**, identique dans tous les pays, jamais la majorité du pays déclaré (`05` RG19, D15 précisée le 2026-10-08) |
 | Liste de pays | Tous les pays, triés selon la langue de la page, **aucun marqué « ouvert aux contrats »** (`05` RG14) |
 | Lire les CGU | Ouvre un **panneau latéral dans le parcours** (desktop) ou une page avec retour (mobile), **sans perdre la saisie** (`05` RG111). Consultables sans être connecté (RG27) |
-| Ordre du focus à l'erreur | Focus sur le **premier champ invalide**, message relié par `aria-describedby`, `aria-invalid="true"` (`05` RG115) |
+| Ordre du focus à l'erreur | *(RUE-00, D94, E11-Q21)* Étape 3 : focus au **résumé d'erreurs** (C7), dont chaque entrée porte le focus sur son champ ; `aria-invalid="true"` et message relié par `aria-describedby` gardés ; e-mail et code : focus au champ (`05` RG115) |
+| « Changer » à l'étape 3 *(RUE-00, D94, E11-Q18 ; écart `06b` §7)* | Gardé dans la méta de l'étape, **porte choisie après le code** : l'adresse vérifiée est gardée, **aucun nouveau code** ; décoche le consentement et efface les champs du profil abandonné (`05` RG4, D66). L'adresse vérifiée n'est pas modifiable ici : une autre adresse est un nouveau code (RG51) |
+| Marque : champs exacts *(RUE-00, D94, E11-Q15 ; écart `06b` §7)* | Ni statut déclaré ni attestation de 18 ans, affichés ou envoyés ; le corps se limite à `advertiserSignupBodySchema` (`05` RG11, RG22) |
+| « Étape n sur 3 » *(RUE-00, D94, E11-Q3)* | Groupe de la méta de l'écran, **à l'inscription seulement** (aucune étape à la connexion) ; le `h1` le cite par `aria-describedby` |
 
 ### 3.5 Les états des trois écrans
 
@@ -572,7 +592,7 @@ d'engagement se lit de haut en bas, une colonne de droite y crée un doute sur l
 | **Erreur de saisie** | Message sous le champ, focus au champ, saisie conservée | Tentatives restantes annoncées, cases conservées et sélectionnées | Liste des champs manquants en tête **et** message par champ ; **rien n'est perdu** |
 | **Erreur de service** | `auth.errors.serviceUnavailable`, saisie conservée, `[■ Réessayer]` | Idem | `signup.errors.unavailable` — « vos réponses sont conservées » |
 | **Accès refusé** | `signup.errors.countryBlocked`, message neutre, aucun compte créé (`05` RG8) | Code expiré / trop d'essais / parcours perdu : trois messages distincts | Pays bloqué |
-| **Succès** | Transition immédiate vers l'écran 2, **focus porté sur le titre du nouvel écran** | Transition vers l'écran 3 ou vers l'espace | `signup.success.title` puis accueil de l'espace, avec une carte d'action (§2.4) |
+| **Succès** | Transition immédiate vers l'écran 2, **focus porté sur le titre du nouvel écran** | Transition vers l'écran 3 ou vers l'espace | *(RUE-00, D94, E11-Q24 ; `signup.success` retiré)* accueil du rôle (première visite, §2.4), focus et annonce sur son `h1`, sans entrée d'historique vers l'écran 3 |
 | **Hors ligne** | Bandeau « Vous êtes hors ligne », bouton inactif avec explication écrite, saisie conservée | Idem | Idem — le brouillon local est conservé |
 | **Changement de langue** | Tous les textes changent, **la saisie et l'étape sont conservées** (`05` RG111) — écart assumé avec la maquette de la landing, où le formulaire repartait de zéro | | |
 
@@ -669,6 +689,14 @@ en premier, toujours — c'est la seule raison de revenir.
 **États :** *chargement* squelettes de trois cartes, jamais de tourniquet plein écran · *vide* §2.4 ·
 *erreur* bandeau « Impossible de charger votre tableau de bord » + `[■ Réessayer]`, la navigation
 reste utilisable · *accès refusé* sans objet (le routage §2.5 a déjà tranché) · *succès* sans objet.
+
+**Amendé par RUE-00** *(D94 ; E01-Q1, Q3, Q4, Q6, Q7, Q8, Q16, Q17, Q20 ; `modele-po.md`, `modele-ux.md`)* : `h1` « Accueil », badge
+d'état, « Créer une campagne » secondaire, cadre aligné à gauche ; états selon la bascule de §2.4 ; « À traiter » :
+les campagnes `rejected` seules (relations et messages : Lot 4) ; « tarif » retiré de la phrase de recherche (D78) ;
+sélections : trois au plus dans l'ordre servi, puis « Voir toutes mes sélections » ; barre d'avancement décorative
+(`aria-hidden`), valeur écrite « n sur N » ; dates : usage « ligne » de `modele-ux.md` §5 ; **badge « vérifié » daté** sous
+le statut « Publié » (phrase entière `brandProfile.badge.label` ou `.toRefresh`, date au format « fait daté », `08` RG4,
+écart `06b` §7 : aucun libellé court, D34) ; aucun délai chiffré (§0, règle 4).
 
 ### 4.2 M2 — Profil marque : complétion progressive et couches visibles
 
@@ -1320,6 +1348,12 @@ aucun chiffre** (§7.3).
 *profil suspendu* bandeau neutre, fil inaccessible, candidatures clôturées (`11` RG23, RG80) ·
 *succès* sans objet.
 
+**Amendé par RUE-00** *(D94 ; E01-Q11, Q12, Q13, Q15, Q19, Q20 ; `modele-po.md`, `modele-ux.md`)* : `h1` « Accueil » ; bascule au statut servi
+(§2.4) ; le verrou est dit par la tâche 4 ; aucun encart d'argent (D48, D78) ; vue active : une ligne par réseau du profil
+sans badge de propriété actif ni demande en cours (principal d'abord, trois au plus), puis les chiffres de plus de 90 jours,
+bloc absent s'il n'y a rien, jamais une invitation à publier (`08` RG16) ; trois cartes de campagnes au plus, dans l'ordre
+servi ; **badge « vérifié » daté** sous le nom de la marque d'une carte (`brand.badge.since`, `08` RG4) ; aucun délai chiffré.
+
 ### 5.2 C2 — Profil créateur : sept blocs, trois couches, une complétude honnête
 
 C'est le formulaire le plus long du produit. Il est donc découpé en **sept sections navigables**,
@@ -1811,11 +1845,19 @@ leur **vocabulaire** suit le rôle (« votre entreprise » / « votre profil de 
 **§6.0 Page-menu « Mon compte »** *(D74, 2026-10-29)* : `/fr/compte` · `/en/account`, page du lien
 « Compte » ; une ligne par page (icône, libellé, phrase, chevron), dans l'ordre T1, T2, T4, T3 ;
 exemptée des CGU (liens seuls). Gabarit, microcopies et tests : `archives/jalons/sn-fiche.md`.
+*(RUE-00, D94, E20-Q4, Q5)* Lignes **sans icône**, chevron de 16 px ; le créateur a les mêmes lignes, sa ligne de profil portant
+`nav.accountProfileCreator` et `hub.items.accountProfileCreator` ; « Se déconnecter » de la page-menu sous 1 024 px seulement
+(dès 1 024 px, pied de colonne).
 
 ### 6.1 T1 — Mes informations
 
-Les champs du Lot 1, modifiables : adresse e-mail, pays, langue, statut déclaré (créateur), nom
-d'entreprise (marque). Deux règles d'écran :
+Les champs du Lot 1, modifiables : adresse e-mail, pays, langue, statut déclaré (créateur seul). Deux règles d'écran :
+
+*(RUE-00, D94, E20-Q1, Q2, Q3 ; écarts D87 RU-38)* **Marque** : le « Nom commercial » (`companyName` validé) est en
+**lecture seule**, jamais « raison sociale » (`06` RG47), avec le lien « Modifier dans mon profil » vers `/compte/profil` et
+`companyNamePending` écrit à côté ; la page n'envoie plus `companyName`. Le **statut déclaré** n'existe que pour le créateur.
+**Enregistrement au fil** de pays, langue et statut, à la pause de la saisie (600 ms langue et statut, 1 500 ms pays), un
+appel en vol, regroupé ; échec : saisie gardée, « Réessayer ».
 
 - Toute modification de pays, langue, statut ou nom d'entreprise **émet un `lead.updated`**
   (`05` RG15, RG73) : l'écran ne le dit pas en jargon, mais la mention d'information de la
@@ -1921,6 +1963,7 @@ Mobile 375
 | Re-authentification par code | Exigée pour export, suppression et changement d'adresse (`05` RG57) |
 | Confirmation par saisie d'un mot | Un bouton rouge seul se clique par réflexe ; taper un mot exige une intention |
 | **Zone de danger** (D72, D72 §3 et §5) | La suppression est la **dernière section** de « Mes données » : h2 « Zone de danger » (icône + mot), encadré sans remplissage (fond du conteneur, bordure rouge 1 px, icône triangle, texte rouge opaque, phrase en gras), avertissement « Téléchargez d'abord votre export » si un export existe, **bouton rouge plein** en pilule. L'écran de confirmation reprend le même encadré (il remplace l'ancien encadré « rien n'est supprimé automatiquement ») et son bouton est rouge plein. Après le code : écran final sans navigation de compte, « Votre compte est supprimé », `role="status"`, lien vers l'accueil |
+| **Repli de la suppression** *(RUE-00, D94, E20-Q16, Q22 ; écart D87, D72)* | La suppression se demande dans un **repli** : mot à taper, puis « Recevoir un code » (aucun envoi à l'ouverture), puis code `account_deletion` ; rien ne part sans les deux. **Fermer le repli annule et efface le mot tapé** (même règle pour « tout fermer », §6.4) ; serveur inchangé (D72, `05` RG57) |
 | Une mise en relation ouverte n'empêche pas la suppression | Mais l'écran l'annonce : « 1 conversation ouverte sera close et l'autre partie en sera informée » (message système `party.account_deleted`, `12` RG14) |
 
 > **À valider par `expert-conformite-rgpd`** (§9) : la formulation exacte des deux listes, les
@@ -1933,6 +1976,9 @@ Liste des sessions actives : date de création, dernière activité, **pays appr
 (`05` RG56). *(J3, 2026-09-27 : **pas de colonne pays au MVP**, EC-43 ; texte d'aide
 `account.sessions.help` — `05` RG143.)* Un bouton `[× Fermer toutes les sessions]`, qui déconnecte aussi l'appareil courant et
 le dit avant. La session courante est marquée « cet appareil ».
+*(RUE-00, D94, E20-Q14)* « cet appareil » est une ligne **sans « Fermer »** : on le ferme par « Se déconnecter »
+(`POST /v1/auth/logout`, cette session seule) ; « tout fermer » est dit avant qu'il déconnecte cet appareil et reste
+offert ; fermer son repli de confirmation n'envoie rien.
 
 L'e-mail de connexion depuis un appareil inconnu (`05` RG55) renvoie vers cet écran : c'est le seul
 geste de reprise en main disponible sans mot de passe.

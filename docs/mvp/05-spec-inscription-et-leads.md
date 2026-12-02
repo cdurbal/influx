@@ -134,7 +134,10 @@ champs, leur libellé de consentement, leur e-mail de bienvenue et leur espace a
 **RG2** — Il n'existe **qu'un seul parcours** pour s'inscrire et pour se connecter, en trois écrans :
 **(1)** adresse e-mail → **(2)** code à 6 chiffres → **(3)** informations complémentaires. L'écran 3
 n'est présenté que si l'adresse vérifiée ne correspond à aucun compte. Aucun écran distinct « se
-connecter » n'est proposé.
+connecter » n'est proposé. *(RUE-00, D94, E11-Q2)* Les liens « Déjà inscrit ? » et « Pas encore de compte ? » relient les
+portes et `/connexion` (« Me connecter ») : liens statiques, rendus avant toute saisie, vers **le même parcours** ; les
+réponses restent identiques avant le code (RG46, RG113). Une adresse inconnue arrivée par `/connexion` voit l'écran 3
+(porte choisie après le code).
 
 **RG3** — Le profil (annonceur ou créateur) est choisi **avant** l'écran 1, soit par la page d'arrivée
 (deux adresses distinctes), soit par une étape de choix explicite. Il est rappelé à l'écran 3 et y
@@ -462,7 +465,11 @@ créateur.
 **RG67** — Si l'adresse correspond à un compte d'un **autre rôle** que la porte empruntée, la session
 est ouverte, la personne est routée vers l'espace de son rôle réel, et un message explique qu'un
 compte INFLUX porte **un seul rôle** (D41) et qu'un second compte exige une autre adresse. Ce message
-n'apparaît **jamais avant** la vérification du code.
+n'apparaît **jamais avant** la vérification du code. *(RUE-00, D94, E11-Q22)* Ce message est l'écran E11.7 (`17` §2.5) :
+« Accéder à mon espace » mène à l'accueil du rôle réel ; « Utiliser une autre adresse » appelle `POST /v1/auth/logout`
+(cette session seule) puis rouvre l'étape e-mail de la porte empruntée, champ vide ; si la déconnexion échoue,
+l'écran reste (erreur de service, « Réessayer »), jamais l'étape e-mail avec une session ouverte. Il remplace le
+bandeau persistant.
 
 **RG68** — Une adresse portant un **rôle interne** (`agent` ou `admin`) suit exactement le même
 parcours jusqu'à la vérification, puis **aucune session membre n'est ouverte** : un message renvoie
@@ -767,7 +774,7 @@ indiquer d'issue est un défaut.
 
 **RG115** — Accessibilité : chaque champ a une étiquette visible (jamais un texte d'exemple seul) ; un
 champ en erreur porte `aria-invalid` et pointe vers son message ; le focus va au **premier champ
-invalide** ; le champ de code est en saisie numérique avec remplissage automatique du code à usage
+invalide** (à l'écran 3, au **résumé d'erreurs** dont chaque entrée porte le focus sur son champ, RUE-00, D94, E11-Q21) ; le champ de code est en saisie numérique avec remplissage automatique du code à usage
 unique ; les contrastes respectent WCAG AA ; le compte à rebours de renvoi est annoncé ; le vert de
 marque n'est jamais le seul porteur d'un état.
 

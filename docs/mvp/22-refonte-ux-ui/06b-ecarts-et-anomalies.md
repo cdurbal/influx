@@ -62,6 +62,7 @@
 | `18` | Familles `E..-T..`, N1 à N3, AN-1 à AN-4 | `05` |
 | `17b` §1.7, §2.5, §3.3, §4.9, §6 ; `02a` C30, C32 ; `02b` C58, C59, C62, C67 ; `02c` ; `20` §11.8 (compteurs). **Amendés par `RUC-00`**, 2026-11-28 | Coquille, cadre de décision, vue identifiée, petite fenêtre, jetons | D91, D88, D87 |
 | `06` RG15, RG17, RG73, RG74 ; `09` RG98 ; `15` RG42, RG50 ; `02` §9.4 ; `03` §3.7, P7 ; `04` §4.3, §5.5, §11 ; D40. **Amendés par `RUD-00`**, 2026-11-30 | Lectures additives, site web interne, page de marque, sélection jointe, visuels au geste | D93, D87 |
+| `17` §0, §2.3 à §2.5, §3.1, §3.4, §3.5, §4.1, §5.1, §6.0 à §6.4 ; `05` RG2, RG67, RG115 ; `20` §11.5, §11.8 ; `18` §12.8. **Amendés par `RUE-00`**, 2026-12-02 | Accueils au statut servi, entrée, E11.7, compte, composants C43, C50, C65, familles RUE-T1 à T4 | D94, D87 |
 
 ## 5. Données affichées et non servies
 
@@ -210,3 +211,6 @@ Un écart à une maquette n'existe qu'inscrit ici, avec l'accord du fondateur.
 | 2026-11-30 | 21 : objet d'une action à valider | Sans alias : action, badge, réseau, rôle, pays (EC-RUD-12) | PD1, J8S-2 (E21-Q05) | `architecte`, RUD-A (fiche RUD : donnée refusée retirée de l'écran, D93) |
 | 2026-11-30 | 21b : dernière connexion d'un interne | Retirée (EC-RUD-13) | `last_seen_at` jamais écrite (EC-RUD-A-2) | `architecte`, RUD-A (fiche RUD : donnée refusée retirée de l'écran, D93) |
 | 2026-11-30 | 21.5 : désactivation, transfert d'un compte interne | Geste absent jusqu'au Lot 5 (EC-RUD-14) | Aucune route (E21-Q17, RU-22) | Fondateur, F0 3 (D93) |
+| 2026-12-02 | E01.1-S30, E01.2-S22 : badge « vérifié » des accueils (E01-Q20) | Badge daté dans les deux accueils, phrase entière `brandProfile.badge.label` ou `.toRefresh`, aucun libellé court | `08` RG4, RG10 ; D34 (juriste) | `product-owner`, RUE-P (D94) ; accord du fondateur : F1 de RUE |
+| 2026-12-02 | E11.5 (variante marque) : champs (E11-Q15) | Ni statut ni 18 ans, affichés ou envoyés ; corps limité à `advertiserSignupBodySchema` | `05` RG11, RG22 ; RUE-T2 | `product-owner`, RUE-P (D94) ; relu par `expert-cybersecurite`, RUE-S ; accord du fondateur : F1 de RUE |
+| 2026-12-02 | E11.5 : « Changer » à l'étape 3 (E11-Q18) | Gardé dans la méta : porte choisie après le code, adresse vérifiée gardée, aucun nouveau code ; décoche et efface comme le code actuel | `05` RG3, RG4, RG51 ; D66 | Fondateur, D87 (RU-38) ; détail `product-owner`, RUE-P, `expert-cybersecurite`, RUE-S (D94) |

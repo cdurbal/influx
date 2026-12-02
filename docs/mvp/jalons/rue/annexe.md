@@ -36,8 +36,9 @@ dépassement est un arrêt (le fondateur accorde ou on regroupe les cas). Visuel
 - [ ] Revue groupée soldée ; I-4 attesté si un commit l'exige (S).
 
 ## Écarts, décisions ouvertes, risques
-- Ouvertes avant le code : RU-14 (textes EN, F0) ; parts d'arbitre de RU-29, RU-30, RU-38 (P, S) ; questions
-  bloquantes E01-Q1, Q2, Q11, Q19, Q20 ; E11-Q1, Q4, Q6, Q15 à Q18, Q22 ; E20-Q1 à Q3, Q7, Q15 à Q18.
+- Ouvertes avant le code : **aucune** (soldées le 2026-12-02 par F0 et RUE-P, A, B, S ; `RUE-00`, D94). Restent hors code :
+  relecture des textes anglais (RU-14) à F1 ; avis RGPD et juriste avant `production` (RU-30, RU-02, D34, D63) ; accord du
+  fondateur à F1 sur les écarts E01-Q20 et E11-Q15 (`06b` §7).
 - Déjà tranchées : RU-17 (`h1` 20 px du compte, D88) ; RU-27 (états non dessinés, D88) ; RU-30 principe (D87) ;
   RU-38 et RU-29 écarts accordés (D87).
 - Risques : premier câblage des composants RUB (liens, RUBT-7) ; enregistrement au fil et rafale `lead.updated`

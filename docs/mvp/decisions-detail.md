@@ -1045,3 +1045,24 @@
 **Conséquences** : spécifications amendées par `RUD-00` avant tout code (règle d'or) ; aucun écran, composant ni spec e2e touché, sauf l'appelant du site web retiré (`RUD-07a`) ; revue groupée R et attestation I-4 avant `production` (D71)
 
 **Échéance** : avant le Lot 4
+
+## D94 — Lot 3bis, jalon RUE : entrée, accueils et compte (accord de démarrage et arbitrages)
+
+**Sujet** : accord de démarrage du code de RUE (D87 : accord distinct par jalon) et arbitrages des seize écrans de l'entrée (E11.1 à E11.7), des deux accueils (E01.1, E01.2) et du compte (E20.1 à E20.7), plus les écrans sans maquette de leur périmètre ; arbitrages écrits dans `jalons/rue/modele-po.md` (`product-owner`), `modele-archi.md` (`architecte`), `modele-ux.md` (`expert-ux`) et `modele-secu.md` (`expert-cybersecurite`), reportés dans `17` §0, §2.3 à §2.5, §3.1, §3.4, §3.5, §4.1, §5.1, §6.0 à §6.4, `05` RG2, RG67, RG115, `20` §11.5, §11.8, `18` §12.8, `22-refonte-ux-ui/06a` (RU-02, RU-29, RU-38) et `06b` §4, §7
+
+**Arbitre** : fondateur (F0), `product-owner` (règles), `architecte` (mécanique), `expert-ux` (composants et formes), `expert-cybersecurite` (relecture, veto sur `production`)
+
+**Statut** : **Tranchée le 2026-12-02** (F0 et arbitrages) ; code à venir (RUE-01 à RUE-09)
+
+**Énoncé** :
+(1) **F0, réponse du fondateur, mot pour mot : « oui à toutes les questions » (2026-12-02)**, aux six questions de `jalons/rue/F0.md` : **Q1** accord de démarrage, le code de RUE est autorisé, un seul fil (RUE, puis RUI) ; **Q2** RU-14, textes anglais écrits par `expert-marketing` en ligne 01, relus à la recette F1 sur `staging` (recommandation, aucun arrêt de plus) ; **Q3** une seule recette F1 en fin de jalon, les seize écrans (recommandation) ; **Q4** textes réglementaires (RU-30, D87) : mention RG6 visible, `code.sent`, libellés de consentement, `sessions.help` et textes d'effacement mot pour mot, la forme seule suivant la maquette, avis RGPD au Lot 6 ; **Q5** budget e2e +20 s pour le jalon, un dépassement arrête la ligne ; **Q6** pile Supabase locale pour `pnpm test:e2e` et `E2E_VISUAL=app`
+(2) **Règles, `product-owner`** : bascule des accueils au **statut servi** du profil (`draft`, `pending_review`, `rejected` : première visite ; `published` : vue active, « Bien démarrer » retirée ; `suspended` : notice neutre seule) ; **aucun délai chiffré** dans un texte membre neuf (RU-29) ; badge « vérifié » daté sur les deux accueils, `08` RG4 sans exception (E01-Q20) ; marque : ni statut ni 18 ans, corps limité à `advertiserSignupBodySchema` (E11-Q15) ; « Changer » gardé à l'étape 3 sans nouveau code (E11-Q18) ; E11.7 : « Utiliser une autre adresse » = déconnexion puis étape e-mail, jamais l'étape e-mail avec une session ouverte (E11-Q22) ; compte : nom commercial en lecture seule pour la marque, statut déclaré au créateur seul (E20-Q1, Q2) ; médiation de l'entrée retirée (E11-Q4) et repli de la suppression (E20-Q16, D72) : écarts du fondateur de D87, écrits ; **aucune route, aucun champ**
+(3) **Architecture, `architecte`** : lien interne par un **délégué de clic** (`client-links.ts`, `ClientLinks.tsx`), jumeaux livrés et backoffice intacts ; choisir une porte = **bouton**, jamais un lien ; enregistrement au fil du compte à la pause (langue et statut 600 ms, pays 1 500 ms), un appel en vol, `companyName` jamais envoyé ; données jointes par écran sans route neuve ; retraits (`signup.success`, `auth.goToSpace`, `MemberHome`, `ScoreGauge` en accueil) avec leur dernier appelant ; C65 livré en 07 (EC-RUE-A-1) ; RUBS-4 et RUBS-5 reportés au premier champ ou `href` servi (RUF) ; comparaison visuelle locale seule (RUAT-3)
+(4) **UX, `expert-ux`** : **aucun token neuf** (inventaire en `modele-ux.md` §4) ; dates en quatre usages (ligne jour et mois, fait daté `medium`, échéance, session) ; badge en phrase entière sous le statut ; `FreshCode` gardé dans la section sans carte ; « Étape n sur 3 » à l'inscription seulement ; retour de la page-menu masqué dès 1 024 px ; écrans sans maquette représentés par C50 (`modele-ux.md` §6)
+(5) **Sécurité, `expert-cybersecurite`** : **aucun veto**, accord sous conditions ; `code.sent` gardé, E11.7 par `POST /v1/auth/logout` (cette session seule), **vingt-six clés gelées** (neuf de `auth.json`, dix-sept de `account.json`) aux valeurs de `78d36cc6`, FR et EN ; adresse validée en local avant tout code frais ; **I-4** attendu pour 03, 04, 07, 08, 09
+
+**Ce qui reste ouvert** : RU-14 (relecture EN à F1) ; RU-02 pour le juriste (D34) et la carte photo, hors RUE ; avis `expert-conformite-rgpd` et juriste avant `production` (RU-30, D63) ; écarts E01-Q20, E11-Q15, E11-Q18 : accord du fondateur à F1 (`06b` §7)
+
+**Conséquences** : spécifications amendées par `RUE-00` avant tout code (règle d'or) ; `06a` : « État » de RU-29, RU-38 et RU-02 pour la part de l'arbitre ; revue groupée R et attestation I-4 avant `production` (D71)
+
+**Échéance** : avant le Lot 4

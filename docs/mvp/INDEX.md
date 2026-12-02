@@ -196,35 +196,35 @@
 | 29 | 19 | Besoin |  |
 | 48 | 19 | Acteurs |  |
 | 67 | 58 | User stories |  |
-| 125 | 651 | Règles de gestion | RG1–RG162 |
-| 127 | 43 | ↳ A — Parcours général et portes d'entrée | RG1–RG10 |
-| 170 | 39 | ↳ B — Champs de l'inscription annonceur | RG11–RG16 |
-| 209 | 37 | ↳ C — Champs de l'inscription créateur | RG11–RG81 |
-| 246 | 30 | ↳ D — Conditions générales et versions | RG23–RG29 |
-| 276 | 46 | ↳ E — Consentement marketing | RG30–RG94 |
-| 322 | 95 | ↳ F — Connexion par code à 6 chiffres | RG39–RG157 |
-| 417 | 39 | ↳ G — L'e-mail qui n'arrive pas | RG59–RG65 |
-| 456 | 29 | ↳ H — Routage et rôles après vérification | RG66–RG71 |
-| 485 | 118 | ↳ I — Pipeline de leads | RG37–RG162 |
-| 603 | 33 | ↳ J — Désinscriptions dans les deux sens | RG78–RG96 |
-| 636 | 80 | ↳ K — Backoffice v0 | RG63–RG162 |
-| 716 | 60 | ↳ L — États d'écran, messages et accessibilité | RG109–RG115 |
-| 776 | 101 | Cas limites | RG1–RG113 |
-| 877 | 279 | Critères d'acceptation | RG79–RG112 |
-| 1156 | 70 | Impacts | RG6–RG108 |
-| 1226 | 20 | Hors périmètre | RG12–RG85 |
-| 1246 | 25 | Questions ouvertes | RG6–RG108 |
-| 1271 | 55 | Additif du 2026-09-24 — Invitation par un commercial (D54) et source d'acquisition (D55) | RG88–RG123 |
-| 1326 | 43 | Additif du 2026-09-25 — Consentement obligatoire à l'inscription (D63) | RG11–RG127 |
-| 1369 | 330 | Additif du 2026-09-27 — Précisions du J3 : phrase de correspondance, e-mail du code, messages, signal « navigateur inconnu » *(J3, 2026-09-27)* | RG9–RG159 |
-| 1378 | 130 | ↳ Phrase de correspondance — précise RG48 | RG46–RG156 |
-| 1508 | 17 | ↳ E-mail du code — précise RG49 | RG102–RG158 |
-| 1525 | 69 | ↳ Messages de l'écran minimal du J3 — précise RG112 et RG113 | RG44–RG140 |
-| 1594 | 35 | ↳ Signal « navigateur inconnu » — remplace « pays inhabituel » au MVP (EC-43) | RG55–RG157 |
-| 1629 | 16 | ↳ Cas limites du J3 | RG41–RG141 |
-| 1645 | 43 | ↳ Critères d'acceptation du J3 | RG133 |
-| 1688 | 11 | ↳ Questions ouvertes du J3 | RG48–RG158 |
-| 1699 | 209 | Additif du 2026-10-17 — Une configuration de synchronisation manquante est un incident, jamais un cas normal (D67) | RG37–RG164 |
+| 125 | 658 | Règles de gestion | RG1–RG162 |
+| 127 | 46 | ↳ A — Parcours général et portes d'entrée | RG1–RG113 |
+| 173 | 39 | ↳ B — Champs de l'inscription annonceur | RG11–RG16 |
+| 212 | 37 | ↳ C — Champs de l'inscription créateur | RG11–RG81 |
+| 249 | 30 | ↳ D — Conditions générales et versions | RG23–RG29 |
+| 279 | 46 | ↳ E — Consentement marketing | RG30–RG94 |
+| 325 | 95 | ↳ F — Connexion par code à 6 chiffres | RG39–RG157 |
+| 420 | 39 | ↳ G — L'e-mail qui n'arrive pas | RG59–RG65 |
+| 459 | 33 | ↳ H — Routage et rôles après vérification | RG66–RG71 |
+| 492 | 118 | ↳ I — Pipeline de leads | RG37–RG162 |
+| 610 | 33 | ↳ J — Désinscriptions dans les deux sens | RG78–RG96 |
+| 643 | 80 | ↳ K — Backoffice v0 | RG63–RG162 |
+| 723 | 60 | ↳ L — États d'écran, messages et accessibilité | RG109–RG115 |
+| 783 | 101 | Cas limites | RG1–RG113 |
+| 884 | 279 | Critères d'acceptation | RG79–RG112 |
+| 1163 | 70 | Impacts | RG6–RG108 |
+| 1233 | 20 | Hors périmètre | RG12–RG85 |
+| 1253 | 25 | Questions ouvertes | RG6–RG108 |
+| 1278 | 55 | Additif du 2026-09-24 — Invitation par un commercial (D54) et source d'acquisition (D55) | RG88–RG123 |
+| 1333 | 43 | Additif du 2026-09-25 — Consentement obligatoire à l'inscription (D63) | RG11–RG127 |
+| 1376 | 330 | Additif du 2026-09-27 — Précisions du J3 : phrase de correspondance, e-mail du code, messages, signal « navigateur inconnu » *(J3, 2026-09-27)* | RG9–RG159 |
+| 1385 | 130 | ↳ Phrase de correspondance — précise RG48 | RG46–RG156 |
+| 1515 | 17 | ↳ E-mail du code — précise RG49 | RG102–RG158 |
+| 1532 | 69 | ↳ Messages de l'écran minimal du J3 — précise RG112 et RG113 | RG44–RG140 |
+| 1601 | 35 | ↳ Signal « navigateur inconnu » — remplace « pays inhabituel » au MVP (EC-43) | RG55–RG157 |
+| 1636 | 16 | ↳ Cas limites du J3 | RG41–RG141 |
+| 1652 | 43 | ↳ Critères d'acceptation du J3 | RG133 |
+| 1695 | 11 | ↳ Questions ouvertes du J3 | RG48–RG158 |
+| 1706 | 209 | Additif du 2026-10-17 — Une configuration de synchronisation manquante est un incident, jamais un cas normal (D67) | RG37–RG164 |
 
 ## 06-criteres-profil-marque.md (~24k tokens)
 
@@ -539,39 +539,39 @@
 | 2245 | 19 | Hors périmètre | RG44–RG107 |
 | 2264 | 27 | Questions ouvertes | RG9–RG160 |
 
-## 17-parcours-et-ecrans-espaces-membres.md (~61k tokens)
+## 17-parcours-et-ecrans-espaces-membres.md (~63k tokens)
 
 | Ligne | Lignes | Section | RG citées |
 |---|---|---|---|
-| 39 | 28 | 0. Conventions de lecture | RG16–RG73 |
-| 67 | 54 | 1. Cadrage : populations, tâches, enseignements du benchmark | RG2–RG117 |
-| 121 | 209 | 2. Architecture de l'information des deux espaces | RG1–RG140 |
-| 330 | 292 | 3. Le parcours d'inscription et de connexion | RG2–RG140 |
-| 622 | 640 | 4. Espace marque | RG1–RG116 |
-| 629 | 44 | ↳ 4.1 M1 — Accueil marque | RG57–RG101 |
-| 673 | 116 | ↳ 4.2 M2 — Profil marque : complétion progressive et couches visibles | RG2–RG102 |
-| 789 | 88 | ↳ 4.3 M3 — Créer une campagne : 8 blocs, 5 étapes, un brouillon permanent | RG4–RG79 |
-| 877 | 130 | ↳ 4.4 M4 — Recherche de créateurs anonymisée | RG1–RG65 |
-| 1007 | 57 | ↳ 4.5 M5 — Demander une mise en relation | RG15–RG116 |
-| 1064 | 56 | ↳ 4.6 M6 — Suivi des demandes et des mises en relation | RG73–RG111 |
-| 1120 | 95 | ↳ 4.7 M7 — La conversation à trois (spécification commune, vocabulaire par rôle) | RG7–RG104 |
-| 1215 | 34 | ↳ 4.8 M8 — Le canal de documents | RG65–RG74 |
-| 1249 | 13 | ↳ 4.9 Les autres écrans de l'espace marque | RG3–RG102 |
-| 1262 | 544 | 5. Espace créateur | RG1–RG117 |
-| 1273 | 50 | ↳ 5.1 C1 — Accueil créateur | RG13–RG99 |
-| 1323 | 107 | ↳ 5.2 C2 — Profil créateur : sept blocs, trois couches, une complétude honnête | RG8–RG112 |
-| 1430 | 76 | ↳ 5.3 C3 — Réseaux, preuves et badges | RG1–RG117 |
-| 1506 | 70 | ↳ 5.4 C4 — Mon offre et mes tarifs : l'écran de la transparence financière | RG22–RG73 |
-| 1576 | 55 | ↳ 5.5 C5 — Le fil des campagnes | RG15–RG60 |
-| 1631 | 96 | ↳ 5.6 C6 et C7 — Fiche de campagne et candidature | RG16–RG81 |
-| 1727 | 56 | ↳ 5.7 C8 — Mes candidatures : les huit états | RG67–RG78 |
-| 1783 | 23 | ↳ 5.8 C9 — Conversation, et les autres écrans créateur | RG5–RG102 |
-| 1806 | 172 | 6. Écrans transverses | RG14–RG143 |
-| 1978 | 271 | 7. Les deux écrans qui portent la valeur et le risque | RG4–RG113 |
-| 2249 | 105 | 8. Tokens |  |
-| 2354 | 36 | 9. Écarts et manques constatés | RG2–RG112 |
-| 2390 | 46 | 10. Ce qui reste à valider | RG6–RG109 |
-| 2436 | 51 | 11. Récapitulatif des écrans spécifiés |  |
+| 39 | 32 | 0. Conventions de lecture | RG7–RG73 |
+| 71 | 54 | 1. Cadrage : populations, tâches, enseignements du benchmark | RG2–RG117 |
+| 125 | 221 | 2. Architecture de l'information des deux espaces | RG1–RG140 |
+| 346 | 296 | 3. Le parcours d'inscription et de connexion | RG2–RG140 |
+| 642 | 648 | 4. Espace marque | RG1–RG116 |
+| 649 | 52 | ↳ 4.1 M1 — Accueil marque | RG4–RG101 |
+| 701 | 116 | ↳ 4.2 M2 — Profil marque : complétion progressive et couches visibles | RG2–RG102 |
+| 817 | 88 | ↳ 4.3 M3 — Créer une campagne : 8 blocs, 5 étapes, un brouillon permanent | RG4–RG79 |
+| 905 | 130 | ↳ 4.4 M4 — Recherche de créateurs anonymisée | RG1–RG65 |
+| 1035 | 57 | ↳ 4.5 M5 — Demander une mise en relation | RG15–RG116 |
+| 1092 | 56 | ↳ 4.6 M6 — Suivi des demandes et des mises en relation | RG73–RG111 |
+| 1148 | 95 | ↳ 4.7 M7 — La conversation à trois (spécification commune, vocabulaire par rôle) | RG7–RG104 |
+| 1243 | 34 | ↳ 4.8 M8 — Le canal de documents | RG65–RG74 |
+| 1277 | 13 | ↳ 4.9 Les autres écrans de l'espace marque | RG3–RG102 |
+| 1290 | 550 | 5. Espace créateur | RG1–RG117 |
+| 1301 | 56 | ↳ 5.1 C1 — Accueil créateur | RG4–RG99 |
+| 1357 | 107 | ↳ 5.2 C2 — Profil créateur : sept blocs, trois couches, une complétude honnête | RG8–RG112 |
+| 1464 | 76 | ↳ 5.3 C3 — Réseaux, preuves et badges | RG1–RG117 |
+| 1540 | 70 | ↳ 5.4 C4 — Mon offre et mes tarifs : l'écran de la transparence financière | RG22–RG73 |
+| 1610 | 55 | ↳ 5.5 C5 — Le fil des campagnes | RG15–RG60 |
+| 1665 | 96 | ↳ 5.6 C6 et C7 — Fiche de campagne et candidature | RG16–RG81 |
+| 1761 | 56 | ↳ 5.7 C8 — Mes candidatures : les huit états | RG67–RG78 |
+| 1817 | 23 | ↳ 5.8 C9 — Conversation, et les autres écrans créateur | RG5–RG102 |
+| 1840 | 184 | 6. Écrans transverses | RG14–RG143 |
+| 2024 | 271 | 7. Les deux écrans qui portent la valeur et le risque | RG4–RG113 |
+| 2295 | 105 | 8. Tokens |  |
+| 2400 | 36 | 9. Écarts et manques constatés | RG2–RG112 |
+| 2436 | 46 | 10. Ce qui reste à valider | RG6–RG109 |
+| 2482 | 51 | 11. Récapitulatif des écrans spécifiés |  |
 
 ## 17b-parcours-et-ecrans-backoffice.md (~64k tokens)
 
@@ -609,7 +609,7 @@
 | 2226 | 82 | 7. Incohérences relevées, écarts d'implémentation, points à valider | RG4–RG126 |
 | 2308 | 62 | 8. Récapitulatif — les écrans spécifiés |  |
 
-## 18-plan-de-test-mvp.md (~67k tokens)
+## 18-plan-de-test-mvp.md (~68k tokens)
 
 | Ligne | Lignes | Section | RG citées |
 |---|---|---|---|
@@ -643,7 +643,7 @@
 | 1343 | 60 | 9. Ce qui remonte |  |
 | 1403 | 229 | 10. La définition du « prêt à livrer », lot par lot | RG148–RG162 |
 | 1632 | 21 | 11. Verdict |  |
-| 1653 | 362 | 12. Les tests du jalon DS, charte KEO Emerald (D73) *(ajouté le 2026-10-28)* | RG66 |
+| 1653 | 380 | 12. Les tests du jalon DS, charte KEO Emerald (D73) *(ajouté le 2026-10-28)* | RG66–RG67 |
 | 1662 | 13 | ↳ 12.1 Les familles TD1 à TD8, 44 cas | RG66 |
 | 1675 | 23 | ↳ 12.2 Matrice axe : largeurs par écran |  |
 | 1698 | 30 | ↳ 12.3 Plan par commit |  |
@@ -651,9 +651,9 @@
 | 1744 | 16 | ↳ 12.5 Points à arbitrer qui conditionnent des tests *(relevés le 2026-10-28)* |  |
 | 1760 | 47 | ↳ 12.6 Les familles TK1 à TK8 du jalon RK (D75) *(ajouté le 2026-10-30)* |  |
 | 1807 | 111 | ↳ 12.7 Traçabilité de `20` §11 : chaque phrase normative a sa preuve (R3) *(ajouté le 2026-10-30, relu phrase à phrase le 2026-11-01, L2A-01)* |  |
-| 1918 | 97 | ↳ 12.8 Les tests du Lot 3bis, refonte UX/UI (D87, D88) *(ajouté le 2026-11-25)* |  |
+| 1918 | 115 | ↳ 12.8 Les tests du Lot 3bis, refonte UX/UI (D87, D88) *(ajouté le 2026-11-25)* | RG67 |
 
-## 20-direction-design.md (~33k tokens)
+## 20-direction-design.md (~34k tokens)
 
 | Ligne | Lignes | Section | RG citées |
 |---|---|---|---|
@@ -667,7 +667,7 @@
 | 326 | 17 | 8. Angles morts du dark theme |  |
 | 343 | 13 | 9. Questions ouvertes | RG116–RG130 |
 | 356 | 24 | 10. Tokens proposés |  |
-| 380 | 695 | 11. Charte KEO Emerald des espaces connectés (D73) | RG1–RG65 |
+| 380 | 706 | 11. Charte KEO Emerald des espaces connectés (D73) | RG1–RG65 |
 | 393 | 40 | ↳ 11.1 Périmètre et frontière |  |
 | 433 | 14 | ↳ 11.2 Ce qui ne change pas |  |
 | 447 | 171 | ↳ 11.3 Correspondance KEO → tokens INFLUX | RG1–RG10 |
@@ -675,8 +675,8 @@
 | 698 | 193 | ↳ 11.5 Typographie, formes, élévation, mouvement |  |
 | 891 | 33 | ↳ 11.6 Ce qu'on ne prend pas de la maquette | RG4–RG65 |
 | 924 | 32 | ↳ 11.7 Test du logo : INFLUX, pas Spotify |  |
-| 956 | 106 | ↳ 11.8 Gabarits et composants |  |
-| 1062 | 13 | ↳ 11.9 Points soumis au fondateur |  |
+| 956 | 117 | ↳ 11.8 Gabarits et composants |  |
+| 1073 | 13 | ↳ 11.9 Points soumis au fondateur |  |
 
 ## 21-plan-de-developpement.md (~25k tokens)
 
