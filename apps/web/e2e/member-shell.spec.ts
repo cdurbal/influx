@@ -399,6 +399,12 @@ test("TD5.6 c: « Se déconnecter » in the column ends on a page without naviga
   await expect(title(page)).toHaveText(ACCOUNT.fr.signedOut.title);
   await expect(title(page)).toBeFocused();
   await expect(page.getByRole("navigation")).toHaveCount(0);
+  // RUE-T4, L2AT-2: the page of the entry (C50), its way back an underlined link to the sign-in page.
+  const again = page.getByRole("link", {
+    name: ACCOUNT.fr.signedOut.signInAgain,
+  });
+  await expect(again).toHaveCSS("text-decoration-line", "underline");
+  await expect(again).toHaveAttribute("href", "/fr/connexion");
 });
 
 test("17 §2.5: a page of the other space sends to the member's own home", async ({

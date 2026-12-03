@@ -35,19 +35,13 @@ import {
   type CreatorSummary,
 } from "@/components/creator-profile/use-creator-summary";
 import {
-  HEADER_CLASSES as SCREEN_HEADER_CLASSES,
-  HELP_CLASSES,
-  INFO_CLASSES,
-  SCREEN_CLASSES,
-  SECONDARY_BUTTON_CLASSES,
+  ENTRY_TITLE_CLASSES,
   SPACE_SCREEN_CLASSES,
   TEXT_LINK_CLASSES,
-  TITLE_CLASSES,
 } from "@/components/auth/auth-classes";
 import { readMe, signOut as closeSession } from "@/components/auth/member-auth";
 import type { RelayResult } from "@influx/web-platform/relay-client";
 import { cn } from "@/components/ui/class-names";
-import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { LogOutIcon } from "@/components/ui/icons";
 import type { Messages } from "@/i18n/messages";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
@@ -59,6 +53,7 @@ import {
   isTermsExempt,
   memberPageHref,
   memberPageOfPath,
+  memberPagePath,
   spaceRedirectOf,
   type AccountSubPage,
   type MemberPage,
@@ -84,9 +79,13 @@ import {
 } from "./shell-classes";
 import { endArrival, isArrivalPending } from "./arrival";
 import { AnnouncerProvider } from "./ui/Announcer";
+import { AuthLayout } from "./ui/AuthLayout";
 import { Button } from "./ui/Button";
 import { buttonClasses } from "./ui/button-classes";
+import { EmptyState } from "./ui/EmptyState";
+import { Notice } from "./ui/Notice";
 import { RoleBadge } from "./ui/RoleBadge";
+import { Skeleton } from "./ui/Skeleton";
 
 type State =
   | { kind: "loading" }
@@ -516,35 +515,39 @@ function LanguageLinks({
     ));
 }
 
+/** 17 §2.3, "Chargement": the frame without navigation, the placeholder of C09, its label read (RUE-B §6). */
 function Loading() {
   const t = useTranslations("auth");
   return (
     <div className={SPACE_SCREEN_CLASSES}>
-      <p role="status" className={HELP_CLASSES}>
-        {t("home.loading")}
-      </p>
+      <Skeleton shape="line" count={3} label={t("home.loading")} />
     </div>
   );
 }
 
-/** 17 §2.3, "Session illisible": the frame without navigation, the notice, "Réessayer". */
+/** 17 §2.3, "Session illisible": the frame without navigation, the message of C08, "Réessayer" (RUE-B §6). */
 function Unavailable({ onRetry }: { onRetry: () => void }) {
   const t = useTranslations("account");
   return (
     <div className={SPACE_SCREEN_CLASSES}>
-      <ErrorNotice>{t("unavailable")}</ErrorNotice>
-      <button
-        type="button"
-        onClick={onRetry}
-        className={SECONDARY_BUTTON_CLASSES}
-      >
-        {t("retry")}
-      </button>
+      <EmptyState
+        kind="error"
+        title={t("unavailable")}
+        live
+        action={
+          <Button variant="secondary" onClick={onRetry}>
+            {t("retry")}
+          </Button>
+        }
+      />
     </div>
   );
 }
 
-/** A standalone page (20 §11.8): INFLUX, one column, no navigation; its title takes the focus. */
+/**
+ * A standalone page (20 §11.8; RUE-B §6): the layout of the entry (C50), INFLUX and no navigation, one column and its
+ * card from 640 px; its title, 20 px 700, takes the focus.
+ */
 function StandalonePage({
   title,
   children,
@@ -553,22 +556,18 @@ function StandalonePage({
   children: ReactNode;
 }) {
   const t = useTranslations("auth");
+  const locale = useLocale();
   const titleRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     titleRef.current?.focus();
   }, []);
   return (
-    <main id="main" className={SCREEN_CLASSES}>
-      <header className={SCREEN_HEADER_CLASSES}>
-        <Link href="/" className={BRAND_LINK_CLASSES}>
-          {t("brand")}
-        </Link>
-      </header>
-      <h1 ref={titleRef} tabIndex={-1} className={TITLE_CLASSES}>
+    <AuthLayout width="form" brand={{ label: t("brand"), href: `/${locale}` }}>
+      <h1 ref={titleRef} tabIndex={-1} className={ENTRY_TITLE_CLASSES}>
         {title}
       </h1>
       {children}
-    </main>
+    </AuthLayout>
   );
 }
 
@@ -577,17 +576,10 @@ function SignedOutPage({ message }: { message: string | null }) {
   const locale = useLocale();
   return (
     <StandalonePage title={t("title")}>
-      {message === null ? null : (
-        <p role="status" className={INFO_CLASSES}>
-          {message}
-        </p>
-      )}
-      <Link
-        href={memberPageHref("signIn", locale)}
-        className={TEXT_LINK_CLASSES}
-      >
+      {message === null ? null : <Notice tone="info">{message}</Notice>}
+      <a href={memberPagePath("signIn", locale)} className={TEXT_LINK_CLASSES}>
         {t("signInAgain")}
-      </Link>
+      </a>
     </StandalonePage>
   );
 }
@@ -595,14 +587,13 @@ function SignedOutPage({ message }: { message: string | null }) {
 /** D72: the account is gone, the session with it; the page offers the landing, nothing else. */
 function DeletedPage() {
   const t = useTranslations("account.data.deleted");
+  const locale = useLocale();
   return (
     <StandalonePage title={t("title")}>
-      <p role="status" className={INFO_CLASSES}>
-        {t("text")}
-      </p>
-      <Link href="/" className={TEXT_LINK_CLASSES}>
+      <Notice tone="info">{t("text")}</Notice>
+      <a href={`/${locale}`} className={TEXT_LINK_CLASSES}>
         {t("home")}
-      </Link>
+      </a>
     </StandalonePage>
   );
 }

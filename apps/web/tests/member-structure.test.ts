@@ -525,6 +525,17 @@ describe("RUE-T3: C65 CheckLists", () => {
     expect(new Set(signs).size).toBe(4);
   });
 
+  it("RUE-09, E20.7-S02: the plain tone draws its lines without any sign, the column told by its title", () => {
+    const markup = draw([
+      { title: "What disappears", tone: "plain", items: ["Line"] },
+    ]);
+    expect(markup).not.toContain("<svg");
+    expect(markup).toMatch(
+      /<li class="[^"]*text-text-secondary[^"]*">Line<\/li>/,
+    );
+    expect(headings(markup)).toEqual([3]);
+  });
+
   it("draws neither a column without lines nor a list without a column", () => {
     expect(draw([{ title: "Empty", tone: "yes", items: [] }])).not.toContain(
       "<h3",

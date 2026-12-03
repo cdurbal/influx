@@ -270,7 +270,6 @@
       "open": "A deletion request is already in progress: follow it above."
     },
     "confirm": {
-      "title": "Delete your INFLUX account",
       "goneTitle": "What disappears",
       "gone": {
         "details": "Your account details: email address, country, language, status or company name.",
@@ -307,7 +306,6 @@
       "failed": "The download did not complete. Try again in a few minutes."
     },
     "danger": {
-      "title": "Danger zone",
       "deleteTitle": "Delete my account",
       "warning": "<strong>Deleting your account is immediate and permanent. It can't be undone.</strong> You will be signed out on all your devices.",
       "exportFirst": "Download your export first: it will be erased with your account."

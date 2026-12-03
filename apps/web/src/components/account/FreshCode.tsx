@@ -89,8 +89,15 @@ export function FreshCode({
   const [busy, setBusy] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(0);
 
+  // Closed while a code was being checked (the fold of the deletion, step 1 of the address): the gesture is abandoned,
+  // a code verified after it is never handed on (RUE-S §3).
+  const mounted = useRef(true);
   useEffect(() => {
+    mounted.current = true;
     titleRef.current?.focus();
+    return () => {
+      mounted.current = false;
+    };
   }, []);
 
   // The field takes the focus once the code has left (and after a resend).
@@ -170,6 +177,9 @@ export function FreshCode({
       const step = freshCodeStepOf(
         await verifyFreshCode(purpose, value, sent.token),
       );
+      if (!mounted.current) {
+        return;
+      }
       if (step.kind === "verified") {
         setSent(null); // the token is spent: forgotten at once
         onVerified();

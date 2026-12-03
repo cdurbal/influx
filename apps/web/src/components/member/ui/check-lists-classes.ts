@@ -22,13 +22,18 @@ export const CHECK_LIST_CLASSES =
 export const CHECK_LIST_ITEM_CLASSES =
   "grid grid-cols-[var(--size-icon-sm)_minmax(0,1fr)] gap-2 text-sm text-text-secondary";
 
+/** A line without a sign (the lists of the deletion, E20.7-S02: « sans puce »): the text alone, at the line's start. */
+export const CHECK_LIST_PLAIN_ITEM_CLASSES = "text-sm text-text-secondary";
+
 const TONE_ICON_CLASSES = {
   yes: "text-feedback-success-icon",
   no: "text-feedback-error-icon",
   show: "text-text-secondary",
   hide: "text-text-tertiary",
+  plain: "",
 };
 
+/** `plain` draws no sign: its column says what it holds by its title, and no colour carries anything there. */
 export type CheckListTone = keyof typeof TONE_ICON_CLASSES;
 
 /** The sign of a line, 16 px, set against the first line of the text (a line of text of 14 px is 20 px high; the mockup sets it 3 px down, 1 px short of the scale). */

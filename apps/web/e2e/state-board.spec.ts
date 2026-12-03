@@ -47,6 +47,7 @@ const COMPONENTS = [
   "property-list",
   "empty-state",
   "skeleton",
+  "check-lists",
   "photo-card",
   "feed-card",
   "media-gallery",
@@ -97,7 +98,7 @@ const FAMILIES = {
   ],
   dialog: ["dialog", "filters-dialog", "filter-bar", "pager"],
   wizard: ["wizard", "recap", "otp-field", "numbered-steps"],
-  list: ["row-list", "property-list", "empty-state", "skeleton"],
+  list: ["row-list", "property-list", "empty-state", "check-lists", "skeleton"],
   card: ["photo-card", "feed-card"],
   reading: [
     "media-gallery",

@@ -26,6 +26,8 @@ export type TextFieldProps = FieldTexts &
     inputMode?: "numeric" | "decimal";
     placeholder?: string;
     autoComplete?: string;
+    /** The case the virtual keyboard starts in: `characters` for a word typed in capitals (the deletion's, E20.7-S04). */
+    autoCapitalize?: "characters";
     disabled?: boolean;
     className?: string;
     /** The id of a text that tells which one this is (a card title), read before the layer and the help. */
@@ -43,6 +45,7 @@ export function TextField({
   inputMode,
   placeholder,
   autoComplete = "off",
+  autoCapitalize,
   disabled,
   className,
   describedBy: extraDescribedBy,
@@ -78,6 +81,8 @@ export function TextField({
         maxLength={maxLength}
         placeholder={placeholder}
         autoComplete={autoComplete}
+        autoCapitalize={autoCapitalize}
+        spellCheck={autoCapitalize === undefined ? undefined : false}
         value={value}
         disabled={disabled}
         aria-invalid={hasError ? true : undefined}

@@ -413,6 +413,21 @@ export function isConfirmationWordTyped(typed: string, word: string): boolean {
   return typed.trim() === word;
 }
 
+/**
+ * The longest word the deletion's field takes: far above « SUPPRIMER » and « DELETE », so that a typing never meets
+ * the limit before the message that names the word (E20.7-S05).
+ */
+export const CONFIRMATION_WORD_MAX_LENGTH = 32;
+
+/**
+ * A sentence that follows another on the same line of a request (E20.6-S03, « Déposée le … · réponse au plus tard
+ * le … »): its first letter in lower case, in the language of the page; the texts themselves stay whole sentences.
+ */
+export function continuedSentenceOf(text: string, locale: UiLocale): string {
+  const [first = "", ...rest] = Array.from(text);
+  return `${first.toLocaleLowerCase(locale)}${rest.join("")}`;
+}
+
 /** The open request of a type, if any: the screen shows it rather than a second one. */
 export function openRequestOf(
   requests: readonly DataRequest[],

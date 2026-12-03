@@ -11,7 +11,7 @@ import {
   LEAD_CLASSES,
   SCREEN_CLASSES,
   SECONDARY_BUTTON_CLASSES,
-  TEXT_BUTTON_CLASSES,
+  TEXT_LINK_CLASSES,
   TITLE_CLASSES,
 } from "@/components/auth/auth-classes";
 
@@ -32,7 +32,7 @@ export default function LocaleError({ reset }: { reset: () => void }) {
       >
         {t.error.retry}
       </button>
-      <a href={locale === "en" ? "/en" : "/fr"} className={TEXT_BUTTON_CLASSES}>
+      <a href={locale === "en" ? "/en" : "/fr"} className={TEXT_LINK_CLASSES}>
         {t.error.home}
       </a>
     </main>

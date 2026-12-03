@@ -1,4 +1,8 @@
 import { Button } from "@/components/member/ui/Button";
+import {
+  CheckLists,
+  type CheckListColumn,
+} from "@/components/member/ui/CheckLists";
 import { EmptyState } from "@/components/member/ui/EmptyState";
 import { LogoPlate } from "@/components/member/ui/LogoPlate";
 import {
@@ -32,6 +36,11 @@ const TEXTS = {
   skeletonNote:
     "C09 : cinq formes à la hauteur du contenu, rien avant 1 s, conteneur aria-busy, texte « Chargement… » hors écran, " +
     "formes cachées aux lecteurs d'écran ; le reflet traverse chaque forme en 1,2 s, il est supprimé sous mouvement réduit.",
+  checksTitle: "Listes à coches",
+  checksNote:
+    "C65 : colonnes de lignes 14 px en texte secondaire, le signe 16 px de leur ton avant chacune (coche, croix, œil, " +
+    "œil barré), jamais la couleur seule ; « plain » sans signe, la colonne dite par son titre h3. Deux colonnes dès " +
+    "640 px, une sous l'autre en dessous.",
   loading: "Chargement…",
   draft: "Brouillon",
   online: "En ligne",
@@ -247,6 +256,58 @@ const EMPTY_KINDS: ReadonlyArray<{
   { kind: "inline", label: "En ligne", title: "Tout est à jour." },
 ];
 
+const CHECK_CELLS: ReadonlyArray<{
+  state: string;
+  label: string;
+  columns: CheckListColumn[];
+}> = [
+  {
+    state: "single",
+    label: "Une colonne sans titre : ce qui ne change pas",
+    columns: [
+      {
+        tone: "yes",
+        items: [
+          "Votre code de connexion continue d'arriver.",
+          "Votre compte est inchangé.",
+        ],
+      },
+    ],
+  },
+  {
+    state: "shown",
+    label: "Deux colonnes titrées : montré, masqué",
+    columns: [
+      { title: "Ce qui est montré", tone: "show", items: ["Le pays"] },
+      { title: "Ce qui est masqué", tone: "hide", items: ["Le nom"] },
+    ],
+  },
+  {
+    state: "affirms",
+    label: "Affirme, n'affirme pas",
+    columns: [
+      { title: "Ce qui est affirmé", tone: "yes", items: ["Le compte"] },
+      { title: "Ce qui ne l'est pas", tone: "no", items: ["Les contenus"] },
+    ],
+  },
+  {
+    state: "plain",
+    label: "Sans signe : ce qui disparaît, ce qui est conservé",
+    columns: [
+      {
+        title: "Ce qui disparaît",
+        tone: "plain",
+        items: ["Vos informations de compte.", "Votre accès."],
+      },
+      {
+        title: "Ce qui est conservé, et pourquoi",
+        tone: "plain",
+        items: ["Les e-mails déjà envoyés."],
+      },
+    ],
+  },
+];
+
 const SKELETON_SHAPES: ReadonlyArray<{
   shape: SkeletonShape;
   label: string;
@@ -363,6 +424,22 @@ export function ListBoard() {
         >
           <EmptyState kind="error" title={TEXTS.liveTitle} live />
         </BoardState>
+      </BoardSection>
+      <BoardSection
+        component="check-lists"
+        title={TEXTS.checksTitle}
+        note={TEXTS.checksNote}
+      >
+        {CHECK_CELLS.map(({ state, label, columns }) => (
+          <BoardState
+            key={state}
+            state={state}
+            label={label}
+            className="flex-col"
+          >
+            <CheckLists columns={columns} className="w-full" />
+          </BoardState>
+        ))}
       </BoardSection>
       <BoardSection
         component="skeleton"

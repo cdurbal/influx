@@ -6,6 +6,12 @@
     "body": "L’adresse est peut-être incomplète, ou la page a été déplacée.",
     "home": "Revenir à l’accueil"
   },
+  "memberNotFound": {
+    "metaTitle": "Page introuvable — INFLUX",
+    "title": "Cette page n'existe pas ou ne vous est pas accessible",
+    "body": "Vérifiez l'adresse, ou revenez à votre espace.",
+    "home": "Revenir à mon espace"
+  },
   "error": {
     "title": "Un problème est survenu",
     "body": "La page n’a pas pu s’afficher. Réessayez dans un instant.",

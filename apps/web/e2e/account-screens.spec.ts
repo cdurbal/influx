@@ -1,6 +1,6 @@
 // The homes and the "mon compte" screens in the KEO theme (DS-8; docs/mvp/18 §12.2, §12.3; 17 §2.4,
 // §6.1 to §6.4): axe at the widths of the matrix (four on "mes données", the longest page; two on
-// the others; the two homes and one account screen again in English), a single `h1` per page, and
+// the others; the two homes, the preferences and "my data" again in English; the fold of the deletion open, RUE-09), a single `h1` per page, and
 // no horizontal scroll at 320 px. A member seeded in the local stack (no code, no mail). The logic
 // and the texts are those of account.spec and account-data.spec, which stay unchanged.
 import enAccount from "@/locales/en/account.json" with { type: "json" };
@@ -63,6 +63,8 @@ const SCREENS = [
     key: "preferences",
     widths: [375, 1440],
   },
+  // RUE-AX, E20.7-CA06: "my data" in English too; the fold of the deletion is read open as well (below).
+  { locale: "en", path: "/en/account/data", key: "data", widths: [375, 1440] },
 ] as const;
 
 async function expectNoSideScroll320(page: import("@playwright/test").Page) {
@@ -128,6 +130,32 @@ for (const { locale, path, key, widths } of SCREENS) {
       await expectNoAxeViolation(page, `${key} ${locale} à ${width}`, {
         wcag22: true,
       });
+    }
+    if (key === "data") {
+      // E20.7-CA06: the fold of the deletion open, at the two widths of the jalon.
+      await page
+        .locator("summary", {
+          hasText: ACCOUNT[locale].data.danger.deleteTitle,
+        })
+        .click();
+      await expect(
+        page.getByLabel(
+          ACCOUNT[locale].data.confirm.wordLabel.replace(
+            "{word}",
+            ACCOUNT[locale].data.confirm.word,
+          ),
+        ),
+      ).toBeVisible();
+      for (const width of [375, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await expectNoAxeViolation(
+          page,
+          `${key} replié ouvert ${locale} à ${width}`,
+          {
+            wcag22: true,
+          },
+        );
+      }
     }
     await expectNoSideScroll320(page);
   });

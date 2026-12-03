@@ -6,6 +6,8 @@ import type {
   MeResponse,
 } from "@influx/contracts/account";
 import { describe, expect, it } from "vitest";
+import enAccount from "@/locales/en/account.json";
+import frAccount from "@/locales/fr/account.json";
 import {
   browserOf,
   changedFieldsOf,
@@ -23,6 +25,8 @@ import {
   formatTime,
   freshCodeRequestMessage,
   freshCodeStepOf,
+  CONFIRMATION_WORD_MAX_LENGTH,
+  continuedSentenceOf,
   isConfirmationWordTyped,
   newAddressCheckOf,
   openRequestOf,
@@ -390,6 +394,25 @@ describe("mes données (17 §6.3)", () => {
     expect(isConfirmationWordTyped(" SUPPRIMER ", "SUPPRIMER")).toBe(true);
     expect(isConfirmationWordTyped("supprimer", "SUPPRIMER")).toBe(false);
     expect(isConfirmationWordTyped("", "DELETE")).toBe(false);
+  });
+
+  it("RUE-09, E20.7-S04: the field of the word takes both words with room to spare, so a typing meets the message first", () => {
+    for (const word of [
+      frAccount.data.confirm.word,
+      enAccount.data.confirm.word,
+    ]) {
+      expect(CONFIRMATION_WORD_MAX_LENGTH).toBeGreaterThan(word.length * 2);
+    }
+  });
+
+  it("RUE-09, E20.6-S03: the date that follows on a request's line starts in lower case, in the page's language", () => {
+    expect(
+      continuedSentenceOf("Réponse au plus tard le 20 déc. 2026", "fr"),
+    ).toBe("réponse au plus tard le 20 déc. 2026");
+    expect(
+      continuedSentenceOf("Reply by Dec 20, 2026 at the latest", "en"),
+    ).toBe("reply by Dec 20, 2026 at the latest");
+    expect(continuedSentenceOf("", "fr")).toBe("");
   });
 
   it("finds the open request of a type", () => {

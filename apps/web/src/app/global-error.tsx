@@ -10,7 +10,7 @@ import {
   BRAND_CLASSES,
   LEAD_CLASSES,
   SCREEN_CLASSES,
-  TEXT_BUTTON_CLASSES,
+  TEXT_LINK_CLASSES,
   TITLE_CLASSES,
 } from "@/components/auth/auth-classes";
 import "./globals.css";
@@ -28,7 +28,7 @@ export default function GlobalError() {
           </a>
           <h1 className={TITLE_CLASSES}>{t.error.title}</h1>
           <p className={LEAD_CLASSES}>{t.error.body}</p>
-          <a href={`/${locale}`} className={TEXT_BUTTON_CLASSES}>
+          <a href={`/${locale}`} className={TEXT_LINK_CLASSES}>
             {t.error.home}
           </a>
         </main>

@@ -3,7 +3,6 @@
 // (skill design-system-influx); every value is a token of src/styles/tokens.css (CA22, G3).
 import { cn } from "@/components/ui/class-names";
 import { buttonClasses } from "@/components/member/ui/button-classes";
-import { SECTION_TITLE } from "@/components/member/ui/heading-classes";
 import {
   sectionClasses,
   sectionTitleClasses,
@@ -18,28 +17,8 @@ import { TOUCH_ZONE_CLASSES } from "@/components/member/ui/touch-zone-classes";
  */
 export const DESTRUCTIVE_BUTTON_CLASSES = buttonClasses("danger", "md");
 
-/**
- * The danger notice: the container's own background, a full 1 px red border and red text, with an
- * icon beside it (never the color alone, P7). No tinted fill (zone-de-danger fiche §5).
- */
-export const DANGER_NOTICE_CLASSES = cn(
-  "flex items-start gap-3 rounded-md border-(length:--border-width-thin) border-feedback-error-border",
-  "px-4 py-3 text-sm text-feedback-error-text",
-);
-
 /** A success: teal, a family distinct from the brand green (skill design-system-influx). */
 export const SUCCESS_CLASSES = noticeClasses("success");
-
-/** The two lists of the deletion, side by side from md, of the same weight (17 §6.3). */
-export const TWO_LISTS_CLASSES = "grid gap-4 md:grid-cols-2";
-
-export const LIST_CLASSES =
-  "flex list-disc flex-col gap-2 pl-5 text-md text-text-primary";
-
-/** A line of facts under a title (dates, status). */
-export const META_CLASSES = "text-sm text-text-secondary";
-
-export const SECTION_TITLE_CLASSES = cn(SECTION_TITLE, "text-text-primary");
 
 /** Actions side by side when they fit, stacked otherwise; labels wrap, never truncated. */
 export const ACTIONS_CLASSES = "flex flex-wrap items-center gap-3";
@@ -147,6 +126,45 @@ export const CODE_CONFIRMED_ICON_CLASSES = "size-(--size-icon-sm) shrink-0";
 
 /** The address inside a sentence (E20.3-S08, S15): in the display font, bold. */
 export const SENTENCE_ADDRESS_CLASSES = "font-display font-bold";
+
+/** The text of the version to accept, in the card of the blocking screen (RUE-B §6): its blocks 12 px apart. */
+export const TERMS_DOCUMENT_CLASSES = "flex flex-col gap-3";
+
+/** « J'accepte » then « Je refuse et je me déconnecte », each at its own width, and what refusing does under them. */
+export const TERMS_ACTIONS_CLASSES = "flex flex-col items-start gap-3";
+
+/** A sentence of the blocking screen beside its gestures and its rights: 14 px, secondary. */
+export const TERMS_HELP_CLASSES = "text-sm text-text-secondary";
+
+/** The rights that stay reachable: one link a line, 8 px apart. */
+export const TERMS_RIGHTS_LIST_CLASSES = "flex flex-col gap-2 text-sm";
+
+/** What the export gives and how it goes, one paragraph (E20.6-S04): 14 px, primary text. */
+export const DATA_TEXT_CLASSES = "text-sm text-text-primary";
+
+/** A request of its type already open, in place of its button (E20.6-S05): a sentence, secondary, no notice. */
+export const DATA_OPEN_CLASSES = "text-sm text-text-secondary";
+
+/** The icon of a request (E20.6-S03): 20 px, secondary text, decoration. */
+export const REQUEST_ICON_CLASSES = SESSION_DEVICE_ICON_CLASSES;
+
+/** The title of the deletion's part of the page (E20-Q16): its fold says it, the title is read and not seen (EC-09-2). */
+export const FOLD_TITLE_CLASSES = SESSIONS_TITLE_CLASSES;
+
+/** The panel of the fold of the deletion (E20.7): the warning, the lists, the word, the button, 16 px apart. */
+export const DELETION_PANEL_CLASSES = "flex flex-col gap-4";
+
+/** The warning of the deletion (E20.7-S01): 14 px, primary text, its first sentences in bold. */
+export const DELETION_WARNING_CLASSES = "text-sm text-text-primary";
+
+/** What the lists say after them (the durations and their link, a new sign-up; RG70): the lines' own size and colour. */
+export const DELETION_NOTE_CLASSES = "text-sm text-text-secondary";
+
+/** The word, its button and what follows (E20.7-S04 to S07), 12 px apart, the button at its own width. */
+export const DELETION_FORM_CLASSES = "flex flex-col items-start gap-3";
+
+/** « Un code de vérification vous sera ensuite demandé. » (E20.7-S07): 12 px, secondary. */
+export const DELETION_NEXT_CLASSES = "text-xs text-text-secondary";
 
 /** The status of the open request and the way to cancel it, on one line that wraps (E20.3-S13, S14). */
 export const REQUEST_LINE_CLASSES =

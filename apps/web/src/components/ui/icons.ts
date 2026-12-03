@@ -29,6 +29,7 @@ export {
   Inbox as InboxIcon,
   ImagePlus as ImagePlusIcon,
   Info as InfoIcon,
+  ListChecks as ListChecksIcon,
   LoaderCircle as LoaderCircleIcon,
   Lock as LockIcon,
   LogOut as LogOutIcon,

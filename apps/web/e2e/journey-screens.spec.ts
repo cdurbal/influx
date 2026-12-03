@@ -152,3 +152,42 @@ test("E11.1-T02, E11.3-CA02: the doors are buttons and the line under the card l
   await expect(page.locator("h1")).toHaveText(AUTH_LABELS.en.door.title);
   await expectNoAxeViolation(page, "doors in English at 375 px");
 });
+
+// RUE-T4 (E11b §10; RUE-B §6; RG68, RG69, RG140): after a code, an internal account and a suspended one end the journey
+// on their notice, in the card of the entry (C50): the title, the notice, « Recommencer avec une autre adresse » as a
+// text button, and no link at all inside the card (no internal host). The answers of apps/api are doubled here: the
+// screens depend on the outcome alone (RG138), nothing reaches the mailbox.
+test("RUE-T4: an internal account and a suspended one end the journey on their notice, without a link (RG140)", async ({
+  page,
+}) => {
+  const t = T;
+  const outcomes = ["internal_account", "account_unavailable"];
+  await page.route("**/api/v1/auth/request-code", (route) =>
+    route.fulfill({
+      json: {
+        outcome: "sent",
+        retryAfterSeconds: 60,
+        matchingPhrase: "lune claire",
+      },
+    }),
+  );
+  await page.route("**/api/v1/auth/verify-code", (route) =>
+    route.fulfill({ json: { outcome: outcomes.shift() } }),
+  );
+  await open(page, "/fr/connexion");
+  for (const notice of [t.internalAccount, t.suspended]) {
+    await page.getByLabel(t.step1.emailLabel).fill("rue-t4@example.test");
+    await page.getByRole("button", { name: t.step1.submit }).click();
+    await page.getByLabel(t.step2.codeLabel).fill("123456");
+    await expect(page.locator("h1")).toHaveText(notice.title);
+    await expect(
+      page
+        .locator("main")
+        .getByRole("status")
+        .filter({ hasText: notice.notice }),
+    ).toBeVisible();
+    await expect(page.locator("main").getByRole("link")).toHaveCount(0);
+    await page.getByRole("button", { name: t.restart }).click();
+    await expect(page.locator("h1")).toHaveText(t.signIn.title);
+  }
+});
