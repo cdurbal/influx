@@ -139,6 +139,8 @@ describe("clientNavigationOf: what stays the browser's, one reason per case (G1)
   it("leaves a path without the prefix of a language, the bare prefix and a language that is not open", () => {
     expect(navigationOf(anchor("https://influx.example/marque"))).toBeNull();
     expect(navigationOf(anchor("https://influx.example/fr"))).toBeNull();
+    expect(navigationOf(anchor("https://influx.example/fr/"))).toBeNull();
+    expect(navigationOf(anchor("/en?a=1"))).toBeNull();
     expect(
       navigationOf(anchor("https://influx.example/frx/marque")),
     ).toBeNull();
@@ -197,7 +199,34 @@ describe("unprefixedPathOf: what a development build says it leaves to a reload 
     expect(unprefixedOf(anchor("https://influx.example/marque?a=1#b"))).toBe(
       "/marque?a=1#b",
     );
-    expect(unprefixedOf(anchor("/fr"))).toBe("/fr");
+    expect(unprefixedOf(anchor("/frx"))).toBe("/frx");
+    expect(unprefixedOf(anchor("/de"))).toBe("/de");
+    expect(unprefixedOf(anchor("/"))).toBe("/");
+  });
+
+  it("says nothing of the bare prefix of a language, the landing of the vitrine, which the browser loads whole (D73, G3)", () => {
+    for (const href of [
+      "/fr",
+      "/en",
+      "/fr/",
+      "/en/",
+      "/fr?utm=a",
+      "https://influx.example/fr",
+    ]) {
+      expect(unprefixedOf(anchor(href)), href).toBeNull();
+      expect(navigationOf(anchor(href)), href).toBeNull();
+    }
+  });
+
+  it("keeps the exception to the bare prefix: a longer word, a deeper path and another origin are not it", () => {
+    expect(unprefixedOf(anchor("/frx/"))).toBe("/frx/");
+    expect(unprefixedOf(anchor("/fr-be"))).toBe("/fr-be");
+    expect(unprefixedOf(anchor("/fr/../marque"))).toBe("/marque");
+    // `//fr` resolves to the host "fr": another origin, which the browser keeps, never the landing.
+    expect(navigationOf(anchor("//fr"))).toBeNull();
+    expect(unprefixedOf(anchor("//fr"))).toBeNull();
+    // a page under the prefix is still the router's
+    expect(navigationOf(anchor("/fr/marque"))).toBe("/fr/marque");
   });
 
   it("says nothing of a prefixed link the router takes", () => {

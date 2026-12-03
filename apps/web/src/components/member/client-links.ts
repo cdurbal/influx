@@ -37,6 +37,11 @@ type Decision =
 
 const NATIVE: Decision = { kind: "native" };
 
+/** Whether a path is the prefix of a language and nothing else, with or without a closing slash. */
+function isBarePrefix(pathname: string, locale: string): boolean {
+  return pathname === `/${locale}` || pathname === `/${locale}/`;
+}
+
 function decisionOf(
   click: LinkClick,
   anchor: LinkAnchor | null,
@@ -80,6 +85,11 @@ function decisionOf(
     destination.search === current.search &&
     destination.hash !== ""
   ) {
+    return NATIVE;
+  }
+  // The bare prefix of a language (`/fr`, `/fr/`) is the landing, a page of the vitrine, which has not the charter of
+  // the member spaces (D73): the browser loads it whole, and it is neither taken by the router nor reported (G3).
+  if (locales.some((locale) => isBarePrefix(destination.pathname, locale))) {
     return NATIVE;
   }
   const path = destination.pathname + destination.search + destination.hash;
