@@ -18,6 +18,6 @@
 | 08 | 08.md | commit | sonnet | high | dev-react-node | fait | E20.3 en Section, C51 ; adresse validée en local avant le code frais ; FreshCode C49, un libellé par geste ; couple N1-N3 : étape 1 seule (EC-08-1) ; I-4 |
 | 09 | 09.md | commit | opus | high | dev-react-node | fait | repli titré : mot puis code, fermer efface, supprimé même replié, /v1/me 401 ; C65 plain ; C50 : CGU, déconnecté, supprimé, 404, erreur ; I-4 ; EC-09-1 à 6 |
 | U | ux.md | ux | sonnet | high | expert-ux | fait | ux-constats.md : aucun changement demandé ; 6 constats ; 10 décisions d'écarts pour F1 ; couples d'accueil et de compte à écrire avant production |
-| F1 | F1.md | fondateur | — | — | fondateur | à faire | |
+| F1 | F1.md | fondateur | — | — | fondateur | fait | « je valide la recette » (2026-12-03) ; lu : Q1 oui, Q2 écarts accordés, Q4 écrans sans maquette acceptés, Q5 réserve des 7 couples datée ; EN : « account manager » non décidé (3 clés gelées de `auth.json`), rien changé |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | |
