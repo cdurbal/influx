@@ -33,6 +33,8 @@ const UNREAD_JUSTIFIED: readonly string[] = [
   "--color-surface-accent",
   // Chart series (20 §11.4): no chart is drawn in this front yet.
   "--color-data-1",
+  // Role of the palette (20 §11.3) kept for a selected card; no screen of the redesign reads it since E11-Q13.
+  "--color-border-selected",
 ];
 
 // A word of a module of classes that the build names no rule for, one line each. None is a class: the
