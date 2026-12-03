@@ -2,8 +2,9 @@
 // what a member typed that changed, which message an answer calls for, how a date or a browser
 // is written. Pure functions, unit-tested (tests/account-view.test.ts); the components only
 // display what they return. Nothing here carries an amount, a rate or a commission (05 RG9).
-import type {
-  ConfirmEmailChangeResponse,
+import {
+  emailChangeBodySchema,
+  type ConfirmEmailChangeResponse,
   ConsentSource,
   DataRequest,
   EmailChangeRequest,
@@ -12,7 +13,11 @@ import type {
   ReauthVerifyCodeResponse,
   UpdateMeBody,
 } from "@influx/contracts/account";
-import type { UiLocale } from "@influx/contracts/auth";
+import {
+  MAX_EMAIL_LENGTH,
+  normalizeEmail,
+  type UiLocale,
+} from "@influx/contracts/auth";
 import {
   UNIDENTIFIED_USER_AGENT,
   type UserAgentFamily,
@@ -238,6 +243,39 @@ export function freshCodeStepOf(
 }
 
 // --- The change of address (05 RG58; J7 decision 5) -------------------------------------------------
+
+/** The refusal of the address typed at step 1: the sentence is the one of the sign-in screen, or « already yours ». */
+export type NewAddressMessage =
+  "required" | "format" | "tooLong" | "sameAsCurrent";
+
+export type NewAddressCheck =
+  { kind: "ok"; email: string } | { kind: "error"; message: NewAddressMessage };
+
+/**
+ * Step 1 of the change (RUE-S §3, U33): the address is checked HERE, with the schema of the API (normalised as it
+ * normalises it) and against the address of the session, before any code is asked and before any call carries it. A
+ * refusal sends nothing; a good address returns normalised, the one that is fixed for the rest of the journey.
+ */
+export function newAddressCheckOf(
+  typed: string,
+  currentEmail: string,
+): NewAddressCheck {
+  const trimmed = typed.trim();
+  if (trimmed === "") {
+    return { kind: "error", message: "required" };
+  }
+  if (trimmed.length > MAX_EMAIL_LENGTH) {
+    return { kind: "error", message: "tooLong" };
+  }
+  const parsed = emailChangeBodySchema.safeParse({ newEmail: typed });
+  if (!parsed.success) {
+    return { kind: "error", message: "format" };
+  }
+  if (parsed.data.newEmail === normalizeEmail(currentEmail)) {
+    return { kind: "error", message: "sameAsCurrent" };
+  }
+  return { kind: "ok", email: parsed.data.newEmail };
+}
 
 /** "En attente de confirmation : {confirmed} sur 2" (17 §6.1). */
 export function confirmedSidesOf(request: EmailChangeRequest): number {

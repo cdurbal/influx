@@ -123,3 +123,31 @@ export const ADDRESS_HOW_CLASSES = "text-sm text-text-secondary";
 
 /** The panel of a state (the address, the consent): its text at 14 px, on the panel itself as the mockup's `.ro` (E20.2-S11, E20.4-S03). */
 export const PANEL_CLASSES = "text-sm";
+
+/** The steps of the change of address (E20.3): the list, then what the current step holds, 12 px apart (the mockup's `.estep`). */
+export const EMAIL_STEP_CLASSES = "flex flex-col gap-3";
+
+/** What step 1 says under its field (E20.3-S05): small, secondary. */
+export const EMAIL_HINT_CLASSES = "text-xs text-text-secondary";
+
+/** The sentence of step 3 (E20.3-S08): 14 px, primary text. */
+export const EMAIL_SENT_CLASSES = "text-sm text-text-primary";
+
+/** The two codes of step 3: two columns from 640 px (E20.3), one under the other below. */
+export const CODE_PAIR_CLASSES = "grid gap-4 form:grid-cols-2";
+
+/** One side of step 3: its label or its field, and what follows, 8 px apart. */
+export const CODE_SIDE_CLASSES = "flex flex-col gap-2";
+
+/** « Code confirmed » (E20.3-S09): the check and the words, success text, semibold; the check is a shape, not the colour alone. */
+export const CODE_CONFIRMED_CLASSES =
+  "inline-flex items-center gap-2 text-sm font-semibold text-feedback-success-text";
+
+export const CODE_CONFIRMED_ICON_CLASSES = "size-(--size-icon-sm) shrink-0";
+
+/** The address inside a sentence (E20.3-S08, S15): in the display font, bold. */
+export const SENTENCE_ADDRESS_CLASSES = "font-display font-bold";
+
+/** The status of the open request and the way to cancel it, on one line that wraps (E20.3-S13, S14). */
+export const REQUEST_LINE_CLASSES =
+  "flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-text-secondary";

@@ -4,7 +4,7 @@
 // a floor or a floor without a file fails the run. Raise a floor when a file gains cases. LOWERING a
 // floor is done in a commit whose message says which cases disappear and why (18 §3 rule 2).
 export const CASE_FLOORS: Readonly<Record<string, number>> = {
-  "tests/account-view.test.ts": 19,
+  "tests/account-view.test.ts": 21,
   "tests/auth-steps.test.ts": 16,
   "tests/brand-links.test.ts": 5,
   "tests/client-links.test.ts": 37,

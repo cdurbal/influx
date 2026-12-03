@@ -221,6 +221,8 @@ export function DataScreen({
         {notices}
         <FreshCode
           purpose={PURPOSES[phase.type]}
+          gesture={phase.type === "erasure" ? "deletion" : "export"}
+          headingAs="h2"
           email={me.email}
           online={online}
           onVerified={() => void submit(phase.type)}
@@ -237,6 +239,8 @@ export function DataScreen({
         {notices}
         <FreshCode
           purpose="data_export"
+          gesture="download"
+          headingAs="h2"
           email={me.email}
           online={online}
           onVerified={() => void download(phase.exportId)}

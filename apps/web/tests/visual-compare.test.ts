@@ -528,7 +528,7 @@ describe("the couples mockup ↔ application", () => {
     ...overrides,
   });
 
-  it("are valid: the four states of the member shell from RUB line 11, the four of the entry from RUE line 02, the four of the code from RUE line 03, the three of the details from RUE line 04 and the four of the account from RUE line 07, each a couple that can be compared", () => {
+  it("are valid: the four states of the member shell from RUB line 11, the four of the entry from RUE line 02, the four of the code from RUE line 03, the three of the details from RUE line 04 and the five of the account from RUE lines 07 and 08, each a couple that can be compared", () => {
     expect(VISUAL_COUPLES.map((each) => each.id)).toEqual([
       "E01.0:marque-neuve",
       "E01.0:marque",
@@ -548,6 +548,7 @@ describe("the couples mockup ↔ application", () => {
       "E11.7:autre-role",
       "E20.1:hub",
       "E20.2:infos",
+      "E20.3:email",
       "E20.4:preferences",
       "E20.5:sessions",
     ]);
@@ -637,7 +638,7 @@ describe("the couples mockup ↔ application", () => {
     ]);
   });
 
-  it("hold the four couples of the account: a brand seeded, the page read whole against its mockup, the lines of E20a and E20b §3, the address masked where the mockup writes it", () => {
+  it("hold the five couples of the account: a brand seeded, the page read whole against its mockup, the lines of E20a and E20b §3, the address masked where the mockup writes it", () => {
     const account = VISUAL_COUPLES.filter((one) => one.id.startsWith("E20"));
     const line = (screen: string, lines: readonly number[]) =>
       lines.map((n) => `${screen}-S${String(n).padStart(2, "0")}`);
@@ -646,6 +647,8 @@ describe("the couples mockup ↔ application", () => {
         line("E20.1", [1, 2, 3, 4, 5, 6]),
         // S09, the status, is the mockup's alone (E20-Q2): N1 shows it, no line of N2 compares it
         line("E20.2", [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13]),
+        // the first step of the change of address: the two states with a request open need a loader that no one writes (EC-RUE-08-1)
+        line("E20.3", [1, 3, 5, 6]),
         line("E20.4", [1, 2, 3, 4, 5, 7, 8]),
         line("E20.5", [1, 2, 3, 4, 5, 6, 7, 8]),
       ],
@@ -661,7 +664,7 @@ describe("the couples mockup ↔ application", () => {
       expect(each.zones.map((zone) => zone.name)).toEqual(["content"]);
       expect(each.windows).toBeUndefined();
     }
-    expect(account.map((one) => one.masks.length)).toEqual([1, 1, 0, 0]);
+    expect(account.map((one) => one.masks.length)).toEqual([1, 1, 0, 0, 0]);
     for (const mask of account.flatMap((one) => one.masks)) {
       expect(mask.kind).toBe("account-email");
     }

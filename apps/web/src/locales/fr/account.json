@@ -83,18 +83,35 @@
     "how": "Pour changer d'adresse, nous vérifions d'abord que c'est bien vous. Un code part ensuite à chacune des deux adresses : votre adresse ne change qu'une fois les deux codes saisis, dans les 24 heures.",
     "start": "Changer d'adresse",
     "newLabel": "Nouvelle adresse e-mail",
-    "send": "Envoyer les deux codes",
     "sending": "Envoi…",
+    "steps": {
+      "label": "Étapes du changement d'adresse",
+      "address": "Saisir la nouvelle adresse",
+      "verify": "Confirmer que c'est bien vous",
+      "codes": "Saisir les deux codes reçus",
+      "state": {
+        "todo": "à venir",
+        "current": "étape en cours",
+        "done": "étape faite"
+      }
+    },
+    "checkLocal": "Nous vérifions l'adresse ici, avant de vous demander un code : une faute de frappe ne vous coûte rien.",
+    "continue": "Continuer",
     "pending": {
+      "sent": "Un code vient de partir à chacune des deux adresses.",
       "status": "En attente de confirmation : {confirmed} sur 2 · expire le {date}",
       "stays": "Votre adresse de connexion reste {email} tant que les deux codes n'ont pas été saisis.",
       "oldLabel": "Code reçu à {email} (adresse actuelle)",
       "newLabel": "Code reçu à {email} (nouvelle adresse)",
-      "confirmed": "Code de {email} confirmé.",
-      "confirm": "Valider ce code",
+      "confirmed": "Code confirmé",
+      "confirm": "Confirmer ce code",
       "confirming": "Vérification…",
       "cancel": "Annuler la demande",
       "cancelled": "Demande annulée. Votre adresse de connexion n'a pas changé."
+    },
+    "announce": {
+      "verified": "Vérification faite. Un code part à chacune des deux adresses.",
+      "changed": "Adresse changée. Vos autres sessions ont été fermées."
     },
     "completed": "C'est fait : vous vous connectez désormais avec {email}. Vos autres sessions ont été fermées.",
     "messages": {
@@ -118,13 +135,20 @@
     "send": "Recevoir un code",
     "sending": "Envoi…",
     "sent": "Un code à 6 chiffres vient d'être envoyé à {email}. Vérifiez aussi vos indésirables.",
-    "phraseLabel": "Votre phrase de correspondance",
+    "phraseLabel": "Phrase de correspondance, à retrouver dans l'e-mail",
     "phraseHelp": "Vérifiez qu'elle est identique dans l'e-mail reçu. Si elle est différente, ne saisissez pas le code.",
     "codeLabel": "Code à 6 chiffres",
-    "submit": "Valider",
+    "submitFor": {
+      "emailChange": "Valider et continuer",
+      "export": "Valider et demander l'export",
+      "download": "Valider et télécharger",
+      "deletion": "Valider et supprimer mon compte"
+    },
     "submitBusy": "Vérification…",
     "stayInTab": "Restez dans cet onglet : le code ne fonctionne qu'ici.",
+    "autoSubmitHint": "Le sixième chiffre envoie le code.",
     "countdown": "Vous pourrez demander un nouveau code dans {seconds} secondes.",
+    "resendIn": "Nouveau code possible dans {seconds} s",
     "resend": "Recevoir un nouveau code",
     "messages": {
       "required": "Saisissez le code à 6 chiffres reçu par e-mail.",

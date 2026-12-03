@@ -83,18 +83,35 @@
     "how": "To change your address, we first check that it's really you. Then a code goes to each of the two addresses: your address only changes once both codes are entered, within 24 hours.",
     "start": "Change address",
     "newLabel": "New email address",
-    "send": "Send both codes",
     "sending": "Sending…",
+    "steps": {
+      "label": "Steps to change your address",
+      "address": "Enter the new address",
+      "verify": "Confirm it is you",
+      "codes": "Enter the two codes you received",
+      "state": {
+        "todo": "upcoming",
+        "current": "current step",
+        "done": "step done"
+      }
+    },
+    "checkLocal": "We check the address here, before asking you for a code: a typing mistake costs you nothing.",
+    "continue": "Continue",
     "pending": {
+      "sent": "A code has just been sent to each of the two addresses.",
       "status": "Awaiting confirmation: {confirmed} of 2 · expires on {date}",
       "stays": "Your sign-in address remains {email} until both codes have been entered.",
       "oldLabel": "Code received at {email} (current address)",
       "newLabel": "Code received at {email} (new address)",
-      "confirmed": "Code for {email} confirmed.",
+      "confirmed": "Code confirmed",
       "confirm": "Confirm this code",
       "confirming": "Checking…",
       "cancel": "Cancel the request",
       "cancelled": "Request cancelled. Your sign-in address has not changed."
+    },
+    "announce": {
+      "verified": "Check complete. A code is on its way to each of the two addresses.",
+      "changed": "Address changed. Your other sessions have been closed."
     },
     "completed": "Done: you now sign in with {email}. Your other sessions have been closed.",
     "messages": {
@@ -118,13 +135,20 @@
     "send": "Get a code",
     "sending": "Sending…",
     "sent": "A 6-digit code has just been sent to {email}. Check your spam folder too.",
-    "phraseLabel": "Your matching phrase",
+    "phraseLabel": "Matching phrase, to find in the email",
     "phraseHelp": "Check that it is the same in the email you received. If it is different, don't enter the code.",
     "codeLabel": "6-digit code",
-    "submit": "Confirm",
+    "submitFor": {
+      "emailChange": "Verify and continue",
+      "export": "Verify and request the export",
+      "download": "Verify and download",
+      "deletion": "Verify and delete my account"
+    },
     "submitBusy": "Checking…",
     "stayInTab": "Stay in this tab: the code only works here.",
+    "autoSubmitHint": "The sixth digit sends the code.",
     "countdown": "You can ask for a new code in {seconds} seconds.",
+    "resendIn": "New code available in {seconds} s",
     "resend": "Get a new code",
     "messages": {
       "required": "Enter the 6-digit code you received by email.",

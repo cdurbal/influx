@@ -291,6 +291,7 @@ function accountCouple(
   path: string,
   matrix: VisualCouple["matrix"],
   masks: VisualCouple["masks"],
+  prepare?: (page: Page) => Promise<void>,
 ): VisualCouple {
   return {
     id: `${screen}:${state}` as VisualCouple["id"],
@@ -300,6 +301,7 @@ function accountCouple(
       path,
       load: ACCOUNT_LOAD,
       ready: `${ACCOUNT_PAGE} h1`,
+      prepare,
     },
     structure: { mockup: ".m-page", app: ACCOUNT_PAGE },
     parts: [],
@@ -437,6 +439,41 @@ const ACCOUNT_COUPLES: readonly VisualCouple[] = [
         app: `${ACCOUNT_SECTIONS}:last-of-type > div:nth-child(2) > div`,
       },
     ],
+  ),
+  // E20.3, the first step of the change of address: the three steps, the field, what the check does, the two buttons.
+  // The two other states of the mockup (the two codes, done) need an open request that no loader writes (EC-RUE-08-1).
+  accountCouple(
+    "E20.3",
+    "email",
+    "/fr/compte/informations",
+    [
+      {
+        name: "E20.3-S01",
+        mockup: ".eprog",
+        app: `${ACCOUNT_SECTIONS}:last-of-type ol`,
+      },
+      {
+        name: "E20.3-S03",
+        mockup: "#new-mail",
+        app: `${ACCOUNT_SECTIONS}:last-of-type input[type=email]`,
+      },
+      {
+        name: "E20.3-S05",
+        mockup: '[data-when~="email"] > p.xs',
+        app: `${ACCOUNT_SECTIONS}:last-of-type form > p`,
+      },
+      {
+        name: "E20.3-S06",
+        mockup: "#nm-go",
+        app: `${ACCOUNT_SECTIONS}:last-of-type form button[type=submit]`,
+      },
+    ] as VisualCouple["matrix"],
+    [],
+    // « Changer d'adresse »: a click that opens step 1 in the page, no request.
+    async (page) => {
+      await page.getByRole("button", { name: "Changer d'adresse" }).click();
+      await page.locator("input[type=email]").waitFor({ state: "attached" });
+    },
   ),
   // E20.4, the preferences: the state in its panel, the one action, what withdrawing does not change.
   accountCouple(

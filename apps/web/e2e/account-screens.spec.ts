@@ -132,3 +132,39 @@ for (const { locale, path, key, widths } of SCREENS) {
     await expectNoSideScroll320(page);
   });
 }
+
+// E20.3-T01 (E20.3-CA01, CA09): the first step of the change of address, its three steps drawn, passes axe at the
+// widths of the matrix, in French and in English. Steps 2 and 3 need a real code: account.spec.ts reads them.
+for (const { locale, path, widths } of [
+  {
+    locale: "fr",
+    path: "/fr/compte/informations",
+    widths: [320, 375, 768, 1024, 1440],
+  },
+  { locale: "en", path: "/en/account/details", widths: [375, 1440] },
+] as const) {
+  test(`axe finds nothing on the first step of the change of address in ${locale}, its steps named and no side scroll`, async ({
+    page,
+  }) => {
+    await seed(page, locale, "creator", true);
+    await open(page, path);
+    const t = ACCOUNT[locale];
+    await expect(title(page)).toHaveText(t.details.title);
+    await page.getByRole("button", { name: t.email.start }).click();
+    const steps = page.getByRole("list", { name: t.email.steps.label });
+    await expect(steps.locator("li")).toHaveCount(3);
+    await expect(steps.locator("[aria-current='step']")).toContainText(
+      t.email.steps.address,
+    );
+    await expect(page.locator("h1")).toHaveCount(1);
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 900 });
+      await expectNoAxeViolation(
+        page,
+        `changement d'adresse, étape 1 ${locale} à ${width}`,
+        { wcag22: true },
+      );
+    }
+    await expectNoSideScroll320(page);
+  });
+}

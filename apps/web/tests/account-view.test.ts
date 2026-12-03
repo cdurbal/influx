@@ -24,6 +24,7 @@ import {
   freshCodeRequestMessage,
   freshCodeStepOf,
   isConfirmationWordTyped,
+  newAddressCheckOf,
   openRequestOf,
   sessionActivityOf,
   sessionIconOf,
@@ -195,6 +196,47 @@ describe("the fresh code (05 RG57)", () => {
       kind: "error",
       message: "verifyUnavailable",
       closed: false,
+    });
+  });
+});
+
+describe("the new address of the change, checked before any code (U33, RUE-S §3)", () => {
+  it("refuses an empty, a malformed and an over-long address, with the sentence of the sign-in screen", () => {
+    expect(newAddressCheckOf("   ", CREATOR.email)).toEqual({
+      kind: "error",
+      message: "required",
+    });
+    for (const typed of [
+      "pas-une-adresse",
+      "a@b",
+      "a b@example.test",
+      "@example.test",
+    ]) {
+      expect(newAddressCheckOf(typed, CREATOR.email)).toEqual({
+        kind: "error",
+        message: "format",
+      });
+    }
+    expect(
+      newAddressCheckOf(`${"a".repeat(250)}@example.test`, CREATOR.email),
+    ).toEqual({ kind: "error", message: "tooLong" });
+  });
+
+  it("refuses the address of the session whatever its case and its spaces, and returns another one normalised", () => {
+    expect(newAddressCheckOf(CREATOR.email, CREATOR.email)).toEqual({
+      kind: "error",
+      message: "sameAsCurrent",
+    });
+    expect(newAddressCheckOf("  Creator@Example.TEST ", CREATOR.email)).toEqual(
+      { kind: "error", message: "sameAsCurrent" },
+    );
+    expect(
+      newAddressCheckOf("  New.Address@Example.TEST ", CREATOR.email),
+    ).toEqual({ kind: "ok", email: "new.address@example.test" });
+    // only the case and the surrounding spaces are normalised: a dot or a sub-address makes another address
+    expect(newAddressCheckOf("creator+x@example.test", CREATOR.email)).toEqual({
+      kind: "ok",
+      email: "creator+x@example.test",
     });
   });
 });

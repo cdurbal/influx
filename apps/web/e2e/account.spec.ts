@@ -203,6 +203,82 @@ test("refusing the terms signs out without deleting the account (RG28, CA70)", a
   expect(facts.openSessions).toBe(0);
 });
 
+/** The steps of the change of address (C51): the one that is current says so. */
+function emailSteps(page: Page) {
+  return page.getByRole("list", { name: ACCOUNT.fr.email.steps.label });
+}
+
+test("the address is checked before any code is asked: a refusal sends nothing, a good address opens the fresh code, still nothing sent (U33, RG44, RG57)", async ({
+  page,
+}) => {
+  const t = ACCOUNT.fr;
+  const member = await seedMember(page, {
+    role: "creator",
+    language: "fr",
+    acceptTerms: true,
+    sessions: ["firefox.windows"],
+  });
+  await open(page, "/fr/compte/informations");
+  await expect(title(page)).toHaveText(t.details.title);
+  const start = page.getByRole("button", { name: t.email.start });
+  await expect(start).toBeVisible();
+
+  // No call leaves the front for the address or for a code until the fresh code is verified.
+  const calls: string[] = [];
+  page.on("request", (request) => {
+    if (/email-change|reauthenticate/.test(request.url())) {
+      calls.push(request.method() + " " + request.url());
+    }
+  });
+
+  await start.click();
+  const field = page.getByLabel(t.email.newLabel);
+  await expect(field).toBeFocused();
+  await expect(emailSteps(page).locator("[aria-current='step']")).toContainText(
+    t.email.steps.address,
+  );
+  await expect(page.getByText(t.email.checkLocal)).toBeVisible();
+
+  // A mistake of format, then the address of the account itself (case and spaces do not make it another).
+  await field.fill("pas-une-adresse");
+  await page.getByRole("button", { name: t.email.continue }).click();
+  await expect(page.getByText(frAuth.emailErrors.format)).toBeVisible();
+  await expect(field).toHaveAttribute("aria-invalid", "true");
+  await field.fill("");
+  await expect(page.getByText(frAuth.emailErrors.format)).toHaveCount(0);
+  await page.getByRole("button", { name: t.email.continue }).click();
+  await expect(page.getByText(frAuth.emailErrors.required)).toBeVisible();
+  await field.fill(`  ${member.email.toUpperCase()} `);
+  await page.getByRole("button", { name: t.email.continue }).click();
+  await expect(page.getByText(t.email.messages.sameAsCurrent)).toBeVisible();
+  await expectNoAxeViolation(page, "changement d'adresse, étape 1 refusée");
+  expect(calls).toEqual([]);
+
+  // « Annuler » leaves step 1 without a word to the server.
+  await page.getByRole("button", { name: t.cancel, exact: true }).click();
+  await expect(start).toBeVisible();
+  expect(calls).toEqual([]);
+
+  // A good address opens step 2: the title takes the focus, and no code has left (RG44).
+  await start.click();
+  await page.getByLabel(t.email.newLabel).fill("autre-adresse@example.test");
+  await page.getByRole("button", { name: t.email.continue }).click();
+  await expect(
+    page.getByRole("heading", { name: t.freshCode.title }),
+  ).toBeFocused();
+  await expect(emailSteps(page).locator("[aria-current='step']")).toContainText(
+    t.email.steps.verify,
+  );
+  await expect(emailSteps(page).locator("li").first()).toContainText(
+    t.email.steps.state.done,
+  );
+  await expect(
+    page.getByText(fill(t.freshCode.lead, "email", member.email)),
+  ).toBeVisible();
+  await expectNoAxeViolation(page, "changement d'adresse, étape 2");
+  expect(calls).toEqual([]);
+});
+
 test("a change of address waits for both codes; the sign-in address stays the old one (RG58, CA34)", async ({
   page,
 }) => {
@@ -229,8 +305,15 @@ test("a change of address waits for both codes; the sign-in address stays the ol
   await expectNoSideScroll(page);
   await expectNoAxeViolation(page, "mon compte");
 
-  // The fresh code (RG57), its phrase checked against the e-mail (RG48).
+  // Step 1: the new address, checked in the page (E20.3, RUE-S §3).
   await page.getByRole("button", { name: t.email.start }).click();
+  await page.getByLabel(t.email.newLabel).fill(newAddress);
+  await page.getByRole("button", { name: t.email.continue }).click();
+
+  // Step 2: the fresh code (RG57), sent to the address of the session, its phrase checked against the e-mail (RG48).
+  await expect(
+    page.getByText(fill(t.freshCode.lead, "email", oldAddress)),
+  ).toBeVisible();
   await page.getByRole("button", { name: t.freshCode.send }).click();
   await expect(
     page.getByText(fill(t.freshCode.sent, "email", oldAddress)),
@@ -240,11 +323,12 @@ test("a change of address waits for both codes; the sign-in address stays the ol
     .getByText(t.freshCode.phraseLabel)
     .locator("xpath=following-sibling::p[1]");
   expect(reauth.text).toContain((await phrase.textContent()) ?? "-");
+  await expect(page.getByText(t.freshCode.phraseHelp)).toBeVisible();
+  await expectNoAxeViolation(page, "changement d'adresse, code frais");
+  // The sixth digit sends the code; the new address leaves with it, fixed at step 1.
   await page.getByLabel(t.freshCode.codeLabel).fill(reauth.code);
 
-  // The new address, then the waiting state.
-  await page.getByLabel(t.email.newLabel).fill(newAddress);
-  await page.getByRole("button", { name: t.email.send }).click();
+  // Step 3: the waiting state.
   await expect(
     page.getByText(
       messagePattern(
@@ -256,6 +340,10 @@ test("a change of address waits for both codes; the sign-in address stays the ol
   await expect(
     page.getByText(fill(t.email.pending.stays, "email", oldAddress)),
   ).toBeVisible();
+  await expect(emailSteps(page).locator("[aria-current='step']")).toContainText(
+    t.email.steps.codes,
+  );
+  await expectNoAxeViolation(page, "changement d'adresse, les deux codes");
 
   // The code of the current address: one of two.
   const oldSide = await lastCodeEmail(page, oldAddress);
@@ -275,8 +363,13 @@ test("a change of address waits for both codes; the sign-in address stays the ol
       ),
     ),
   ).toBeVisible();
+  // The confirmed side keeps its label and says it is done; the other still waits for its code.
   await expect(
-    page.getByText(fill(t.email.pending.confirmed, "email", oldAddress)),
+    page.getByText(fill(t.email.pending.oldLabel, "email", oldAddress)),
+  ).toBeVisible();
+  await expect(page.getByText(t.email.pending.confirmed)).toBeVisible();
+  await expect(
+    page.getByLabel(fill(t.email.pending.newLabel, "email", newAddress)),
   ).toBeVisible();
   // Until the second code, nothing changed: the page read again still says the old address.
   await page.reload();

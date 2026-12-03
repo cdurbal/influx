@@ -109,8 +109,6 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
     name: 'a live region (role="status" or aria-live)',
     pattern: /role="status"|aria-live/,
     files: [
-      "account/EmailChange",
-      "account/FreshCode",
       "account/TermsGate",
       "auth/AuthFlow",
       "auth/SignupDetailsStep",

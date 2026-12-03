@@ -7,8 +7,8 @@
 export const CASE_FLOORS: Readonly<Record<string, number>> = {
   "e2e/account-data.spec.ts": 1,
   "e2e/account-creator.spec.ts": 1,
-  "e2e/account-screens.spec.ts": 12,
-  "e2e/account.spec.ts": 8,
+  "e2e/account-screens.spec.ts": 14,
+  "e2e/account.spec.ts": 13,
   "e2e/backoffice-auth-screens.spec.ts": 5,
   "e2e/backoffice-identified-search.spec.ts": 3,
   "e2e/backoffice-ops-screens.spec.ts": 3,

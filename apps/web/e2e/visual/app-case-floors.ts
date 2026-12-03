@@ -7,5 +7,5 @@
 // of the member shell, N1 to N3 in four windows), the deliberate difference of the application seen at
 // each level, and the refusal of a request out of the front. Raised, never lowered.
 export const CASE_FLOORS: Readonly<Record<string, number>> = {
-  "e2e/visual/app.spec.ts": 22,
+  "e2e/visual/app.spec.ts": 23,
 };
