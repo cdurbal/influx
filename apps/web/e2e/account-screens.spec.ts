@@ -3,11 +3,23 @@
 // the others; the two homes, the preferences and "my data" again in English; the fold of the deletion open, RUE-09), a single `h1` per page, and
 // no horizontal scroll at 320 px. A member seeded in the local stack (no code, no mail). The logic
 // and the texts are those of account.spec and account-data.spec, which stay unchanged.
+import { randomUUID } from "node:crypto";
 import enAccount from "@/locales/en/account.json" with { type: "json" };
+import enErrors from "@/locales/en/errors.json" with { type: "json" };
+import enMember from "@/locales/en/member.json" with { type: "json" };
 import frAccount from "@/locales/fr/account.json" with { type: "json" };
+import frErrors from "@/locales/fr/errors.json" with { type: "json" };
+import frMember from "@/locales/fr/member.json" with { type: "json" };
 import { seedMember } from "./support/account";
 import { expectNoAxeViolation } from "./support/axe";
-import { expect, homeTitleOf, open, test, title } from "./support/journey";
+import {
+  expect,
+  fill,
+  homeTitleOf,
+  open,
+  test,
+  title,
+} from "./support/journey";
 
 type Locale = "fr" | "en";
 
@@ -196,3 +208,100 @@ for (const { locale, path, widths } of [
     await expectNoSideScroll320(page);
   });
 }
+
+// RUE-T4, RUE-AX (RUET-4; E11b §10, E20b §10): the member 404, the member error and the account deleted, under axe at
+// 375 and 1 440 px, the language alternating from one screen to the next (French, English, French; the texts of the
+// other language are the same components). One brand member, the states travelled in one browser:
+// - the member 404 (a campaign that is not the brand's: one text for a page that does not exist and one that is not
+//   theirs), the way back an underlined link;
+// - the member error (a page of the space whose code cannot be loaded: the chunks are refused, so that Next's error
+//   boundary catches the render), its way home an underlined link to the language's root;
+// - the deletion authorised (the fresh code and the request doubled: nothing is erased), whose page ends the space.
+test("RUE-T4, RUE-AX: the member 404, the member error and the account deleted hold under axe, with their way back underlined", async ({
+  page,
+}) => {
+  const fr = { account: frAccount, errors: frErrors, member: frMember };
+  const en = { account: enAccount, errors: enErrors, member: enMember };
+  await seed(page, "fr", "advertiser", true);
+  const underAxe = async (screen: string) => {
+    for (const width of [375, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expectNoAxeViolation(page, `${screen} à ${width}`);
+    }
+  };
+
+  // The 404, in French.
+  await open(page, `/fr/campagnes/${randomUUID()}`);
+  await expect(title(page)).toHaveText(fr.errors.memberNotFound.title);
+  await expect(
+    page.getByRole("link", { name: fr.errors.memberNotFound.home }),
+  ).toHaveCSS("text-decoration-line", "underline");
+  await expect(page.getByRole("navigation")).toHaveCount(0);
+  await underAxe("404 membre fr");
+
+  // The error, in English: the chunks of the pages not yet loaded are refused, then a click on another page of the
+  // space. The browser's own report of a render error is answered here: a deliberate case, nothing is recorded.
+  await open(page, "/en/brand");
+  await expect(title(page)).toHaveText(homeTitleOf("en"));
+  const refuseChunks = (route: import("@playwright/test").Route) =>
+    route.abort();
+  await page.route("**/api/v1/ops/client-errors", (route) =>
+    route.fulfill({ json: { status: "ok" } }),
+  );
+  await page.route("**/_next/static/chunks/**", refuseChunks);
+  await page
+    .getByRole("navigation")
+    .getByRole("link", { name: en.member.shell.nav.entries.campaigns })
+    .click();
+  await expect(title(page)).toHaveText(en.errors.error.title);
+  await expect(
+    page.getByRole("button", { name: en.errors.error.retry }),
+  ).toBeVisible();
+  const home = page.getByRole("link", { name: en.errors.error.home });
+  await expect(home).toHaveCSS("text-decoration-line", "underline");
+  await expect(home).toHaveAttribute("href", "/en");
+  await expect(page.getByRole("navigation")).toHaveCount(0);
+  await underAxe("erreur membre en");
+  await page.unroute("**/_next/static/chunks/**", refuseChunks);
+
+  // The account deleted, in French: the word, the fresh code and the request, the last two doubled.
+  const t = fr.account;
+  await page.route("**/api/v1/me/reauthenticate/**", (route) =>
+    route.fulfill({
+      json: route.request().url().endsWith("/request-code")
+        ? {
+            outcome: "sent",
+            retryAfterSeconds: 60,
+            matchingPhrase: "lune claire",
+            reauthToken: "e2e-deletion-token",
+          }
+        : {
+            outcome: "reauthenticated",
+            purpose: "account_deletion",
+            validForSeconds: 300,
+          },
+    }),
+  );
+  await page.route("**/api/v1/me/data-requests", (route) =>
+    route.request().method() === "POST"
+      ? route.fulfill({
+          json: {
+            outcome: "erasure_authorised",
+            requestId: randomUUID(),
+            status: "in_progress",
+          },
+        })
+      : route.continue(),
+  );
+  await open(page, "/fr/compte/donnees");
+  await page.locator("summary", { hasText: t.data.danger.deleteTitle }).click();
+  await page
+    .getByLabel(fill(t.data.confirm.wordLabel, "word", t.data.confirm.word))
+    .fill(t.data.confirm.word);
+  await page.getByRole("button", { name: t.data.confirm.submit }).click();
+  await page.getByRole("button", { name: t.freshCode.send }).click();
+  await page.getByLabel(t.freshCode.codeLabel).fill("123456");
+  await expect(title(page)).toHaveText(t.data.deleted.title);
+  await expect(page.getByRole("navigation")).toHaveCount(0);
+  await underAxe("compte supprimé fr");
+});

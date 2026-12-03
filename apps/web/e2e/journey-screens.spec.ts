@@ -161,7 +161,12 @@ test("RUE-T4: an internal account and a suspended one end the journey on their n
   page,
 }) => {
   const t = T;
-  const outcomes = ["internal_account", "account_unavailable"];
+  // RUE-AX (RUET-4): the third outcome is the card of an address that has the other role (E11.7, RG67), on a door.
+  const outcomes: object[] = [
+    { outcome: "internal_account" },
+    { outcome: "account_unavailable" },
+    { outcome: "signed_in", role: "creator", roleMismatch: true },
+  ];
   await page.route("**/api/v1/auth/request-code", (route) =>
     route.fulfill({
       json: {
@@ -172,7 +177,7 @@ test("RUE-T4: an internal account and a suspended one end the journey on their n
     }),
   );
   await page.route("**/api/v1/auth/verify-code", (route) =>
-    route.fulfill({ json: { outcome: outcomes.shift() } }),
+    route.fulfill({ json: outcomes.shift() }),
   );
   await open(page, "/fr/connexion");
   for (const notice of [t.internalAccount, t.suspended]) {
@@ -189,5 +194,14 @@ test("RUE-T4: an internal account and a suspended one end the journey on their n
     await expect(page.locator("main").getByRole("link")).toHaveCount(0);
     await page.getByRole("button", { name: t.restart }).click();
     await expect(page.locator("h1")).toHaveText(t.signIn.title);
+  }
+  await open(page, "/fr/inscription/marque");
+  await page.getByLabel(t.step1.emailLabel).fill("rue-t4@example.test");
+  await page.getByRole("button", { name: t.step1.submit }).click();
+  await page.getByLabel(t.step2.codeLabel).fill("123456");
+  await expect(page.locator("h1")).toHaveText(t.roleMismatch.title);
+  for (const width of [375, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expectNoAxeViolation(page, `E11.7 à ${width} px`);
   }
 });

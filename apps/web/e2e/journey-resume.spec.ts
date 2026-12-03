@@ -133,6 +133,14 @@ test("a reload after the code on the sign-in or the doors page asks for the door
   );
   await expect(panel.getByRole("listitem")).toHaveCount(3);
   await expect(panel.getByText(t.step2.notReceived.promise)).toBeVisible();
+  // RUE-AX (RUET-4): the code screen with its help panel open, at both widths.
+  for (const width of [375, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expectNoAxeViolation(
+      page,
+      `code de connexion, aide ouverte à ${width} px`,
+    );
+  }
   const contact = panel.getByLabel(t.step2.notReceived.contactLabel);
   const send = panel.getByRole("button", { name: t.step2.notReceived.submit });
   await contact.fill(` ${address.toUpperCase()} `);

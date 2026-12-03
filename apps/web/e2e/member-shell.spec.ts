@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import type { Locator, Page } from "@playwright/test";
 import { effectiveTokens } from "@influx/test-kit/guards";
 import enAccount from "@/locales/en/account.json" with { type: "json" };
+import enCreatorProfile from "@/locales/en/creator-profile.json" with { type: "json" };
 import enMember from "@/locales/en/member.json" with { type: "json" };
 import frAccount from "@/locales/fr/account.json" with { type: "json" };
 import frAuth from "@/locales/fr/auth.json" with { type: "json" };
@@ -20,7 +21,14 @@ import { revokeSessions, seedMember } from "./support/account";
 import { withSql } from "./support/verification-cycle";
 import { expectNoAxeViolation } from "./support/axe";
 import { focusedElement } from "./support/focus";
-import { expect, homeTitleOf, open, test, title } from "./support/journey";
+import {
+  AUTH_LABELS,
+  expect,
+  homeTitleOf,
+  open,
+  test,
+  title,
+} from "./support/journey";
 
 type Locale = "fr" | "en";
 type Role = "advertiser" | "creator";
@@ -1295,3 +1303,80 @@ test("RUB-T10: one edge of the h1 on a narrow and a wide page, nothing after « 
   expect(calls).toBe(1);
   await page.unrouteAll({ behavior: "ignoreErrors" });
 });
+
+// E01.1-T05, E01.2-T05 (E01.1-CA14, E01.2-CA14; RUE-fix-2, RUET-3): the reading of the profile that draws a home is held
+// at the relay, then answered by a failure. The home announces its loading under its own h1, ends on its message and
+// « Réessayer » with the navigation still there (axe at both widths), and draws itself once the reading answers again.
+// The brand's home in French, the creator's in English: one case each, the other language of each is the same component.
+const HOME_STATES = [
+  {
+    id: "E01.1-T05, E01.1-CA14",
+    locale: "fr",
+    role: "advertiser",
+    reading: "**/api/v1/me/brand-profile",
+    retry: frBrandProfile.page.retry,
+  },
+  {
+    id: "E01.2-T05, E01.2-CA14",
+    locale: "en",
+    role: "creator",
+    reading: "**/api/v1/me/creator-profile",
+    retry: enCreatorProfile.page.retry,
+  },
+] as const;
+
+for (const { id, locale, role, reading, retry } of HOME_STATES) {
+  test(`${id}: the ${role} home in ${locale} announces its loading, ends on « ${retry} » when its profile cannot be read, and draws itself again`, async ({
+    page,
+  }) => {
+    const t = AUTH_LABELS[locale];
+    await seedMember(page, {
+      role,
+      language: locale,
+      acceptTerms: true,
+      sessions: ["chrome.windows"],
+    });
+    let release = () => {};
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route(reading, async (route) => {
+      await held;
+      await route.fulfill({ status: 503, json: { error: "unavailable" } });
+    });
+    await open(page, HOME_PATHS[locale][role]);
+
+    // Loading: the h1 and the navigation are there, the frame announces the wait in words (aria-busy, label read).
+    await expect(title(page)).toHaveText(homeTitleOf(locale));
+    await expect(mainNavigation(page, locale)).toBeVisible();
+    await expect(
+      page
+        .getByRole("main")
+        .locator('[aria-busy="true"]')
+        .filter({ hasText: t.home.loading }),
+    ).toHaveCount(1);
+
+    // Failure: the message and « Réessayer », the navigation unchanged; axe at both widths.
+    release();
+    const again = page.getByRole("button", { name: retry, exact: true });
+    await expect(again).toBeVisible();
+    await expect(page.getByText(t.home.unavailable)).toBeVisible();
+    await expect(mainNavigation(page, locale)).toBeVisible();
+    for (const width of [375, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expectNoAxeViolation(
+        page,
+        `accueil ${role} illisible ${locale} à ${width}`,
+      );
+    }
+
+    // The reading answers again: « Réessayer » draws the home.
+    await page.unroute(reading);
+    await again.click();
+    await expect(page.getByText(t.home.unavailable)).toHaveCount(0);
+    await expect(
+      page.getByRole("main").getByRole("heading", { level: 2 }).first(),
+    ).toBeVisible();
+    await expect(title(page)).toHaveText(homeTitleOf(locale));
+  });
+}

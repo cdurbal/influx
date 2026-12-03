@@ -7,7 +7,7 @@
 export const CASE_FLOORS: Readonly<Record<string, number>> = {
   "e2e/account-data.spec.ts": 1,
   "e2e/account-creator.spec.ts": 1,
-  "e2e/account-screens.spec.ts": 15,
+  "e2e/account-screens.spec.ts": 16,
   "e2e/account.spec.ts": 13,
   "e2e/backoffice-auth-screens.spec.ts": 5,
   "e2e/backoffice-identified-search.spec.ts": 3,
@@ -38,7 +38,7 @@ export const CASE_FLOORS: Readonly<Record<string, number>> = {
   "e2e/landing-navigation.spec.ts": 4,
   "e2e/landing-signup.spec.ts": 4,
   "e2e/member-primitives.spec.ts": 3,
-  "e2e/member-shell.spec.ts": 22,
+  "e2e/member-shell.spec.ts": 24,
   "e2e/recette-loaders.spec.ts": 2,
   "e2e/security-headers.spec.ts": 30,
   "e2e/signup-nominal.spec.ts": 2,
