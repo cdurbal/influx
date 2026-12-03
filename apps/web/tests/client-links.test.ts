@@ -197,11 +197,27 @@ describe("unprefixedPathOf: what a development build says it leaves to a reload 
 
   it("names the path of a plain internal link without a language prefix", () => {
     expect(unprefixedOf(anchor("https://influx.example/marque?a=1#b"))).toBe(
-      "/marque?a=1#b",
+      "/marque",
     );
     expect(unprefixedOf(anchor("/frx"))).toBe("/frx");
     expect(unprefixedOf(anchor("/de"))).toBe("/de");
     expect(unprefixedOf(anchor("/"))).toBe("/");
+  });
+
+  it("never names the query nor the anchor of the link, which may carry a personal datum (D60, RUES-1)", () => {
+    for (const href of [
+      "/marque?email=a%40b.c#x",
+      "https://influx.example/marque?email=a%40b.c#x",
+    ]) {
+      const reported = unprefixedOf(anchor(href));
+      expect(reported, href).toBe("/marque");
+      expect(reported, href).not.toContain("email");
+      expect(reported, href).not.toContain("#");
+    }
+    // the router still pushes the query and the anchor of a prefixed link
+    expect(navigationOf(anchor("/fr/marque?email=a%40b.c#x"))).toBe(
+      "/fr/marque?email=a%40b.c#x",
+    );
   });
 
   it("says nothing of the bare prefix of a language, the landing of the vitrine, which the browser loads whole (D73, G3)", () => {

@@ -20,7 +20,7 @@
 | U | ux.md | ux | sonnet | high | expert-ux | fait | ux-constats.md : aucun changement demandé ; 6 constats ; 10 décisions d'écarts pour F1 ; couples d'accueil et de compte à écrire avant production |
 | F1 | F1.md | fondateur | — | — | fondateur | fait | « je valide la recette » (2026-12-03) ; lu : Q1 oui, Q2 écarts accordés, Q4 écrans sans maquette acceptés, Q5 réserve des 7 couples datée ; EN : « account manager » non décidé (3 clés gelées de `auth.json`), rien changé |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | testeur 0 bloquant 6 jalon ; sécurité 0 bloquant 1 jalon ; I-4 03 04 07 08 09 X1 bc12bc53 attestés |
-| fix-1 | fix-1.md | fix | opus | high | dev-react-node | à faire | accord fondateur 2026-12-03 ; RUES-1 + RUET-6 : G3 ne porte que le chemin (D60) ; focus du h1 prouvé sous des lectures retardées de 500 ms ; I-4 |
+| fix-1 | fix-1.md | fix | opus | high | dev-react-node | fait | G3 : `pathname` seul, push intact (D60) ; cas neuf rouge sur l'ancien code ; h1 focalisé sous profil retardé 500 ms, 3 arrivées ; plancher 40 ; I-4 |
 | fix-2 | fix-2.md | fix | sonnet | high | dev-react-node | à faire | accord fondateur 2026-12-03 ; RUET-3 + RUET-4 : chargement et « Réessayer » des accueils ; 404 et erreur membre en e2e ; axe FR et EN à 375 et 1 440 ; +2 à +3 s |
 | fix-3 | fix-3.md | fix | sonnet | high | dev-react-node | à faire | accord fondateur 2026-12-03 ; RUET-1 + RUET-2 : écarts `granted`, inscrits en R06b §7 avec « je valide la recette » ; garde `granted` rétabli ; Tn et CA dans le |
 | fix-4 | fix-4.md | fix | sonnet | high | testeur | à faire | accord fondateur 2026-12-03 ; RUET-5 : e2e mesuré par spec contre RUD (330, 6,7 min) ; arrêt à +20 s, éclat 7 min 30, job 8 min ; aucun code |

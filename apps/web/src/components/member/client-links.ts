@@ -92,13 +92,16 @@ function decisionOf(
   if (locales.some((locale) => isBarePrefix(destination.pathname, locale))) {
     return NATIVE;
   }
-  const path = destination.pathname + destination.search + destination.hash;
   if (
     !locales.some((locale) => destination.pathname.startsWith(`/${locale}/`))
   ) {
-    return { kind: "unprefixed", path };
+    // The report names the path alone: a query or an anchor may carry a personal datum (D60, RUES-1).
+    return { kind: "unprefixed", path: destination.pathname };
   }
-  return { kind: "push", to: path };
+  return {
+    kind: "push",
+    to: destination.pathname + destination.search + destination.hash,
+  };
 }
 
 /**

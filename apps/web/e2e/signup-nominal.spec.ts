@@ -5,7 +5,7 @@
 // RUE-04 (E11.5 to E11.7): screen 3 of each door is read on the way, then the address signed up comes back through the
 // door of the other role (E11.7, RG67), one sense per test: the cases of E11.7 ride on the account each test has just
 // made (EC-04-2), where `journey-resume.spec.ts` would have to make one more.
-import type { Page } from "@playwright/test";
+import type { Page, Route } from "@playwright/test";
 import { advertiserSignupBodySchema } from "@influx/contracts/signup";
 import { expectNoAxeViolation } from "./support/axe";
 import { signedUpAccount } from "./support/database";
@@ -56,6 +56,41 @@ function metaLine(page: Page) {
 /** « Step 3 of 3 » in the language of the labels. */
 function stepThree(t: AuthLabels): string {
   return t.progress.replace("{current}", "3").replace("{total}", "3");
+}
+
+/** The delay put on the reading of the profile that the home draws (RUET-6): a real load, not the local one. */
+const SLOW_PROFILE_MS = 500;
+
+/**
+ * Slows down the reading of the profile of the home of a role by 500 ms (RUET-6: E11.5-CA10, E11.7-CA02, RUE-A §4),
+ * so that the h1 is proved focused after the home has really loaded. Gives back the lifting of the route, which says
+ * the reading was indeed slowed down.
+ */
+async function slowProfileOf(
+  page: Page,
+  role: "advertiser" | "creator",
+): Promise<() => Promise<void>> {
+  const pattern =
+    role === "advertiser"
+      ? "**/api/v1/me/brand-profile"
+      : "**/api/v1/me/creator-profile";
+  let slowed = 0;
+  const handler = async (route: Route): Promise<void> => {
+    slowed += 1;
+    await new Promise((resolve) => setTimeout(resolve, SLOW_PROFILE_MS));
+    // A reading the page gave up during the delay (an effect run twice in development) is already settled: the
+    // reading that follows it is the one the home draws.
+    await route.continue().catch((error: unknown) => {
+      if (!String(error).includes("already handled")) {
+        throw error;
+      }
+    });
+  };
+  await page.route(pattern, handler);
+  return async () => {
+    await page.unroute(pattern, handler);
+    expect(slowed, `${pattern} slowed down`).toBeGreaterThan(0);
+  };
 }
 
 const QUEUE_OF_A_SIGNUP = [
@@ -161,6 +196,7 @@ test("a brand signs up through its door, in French (CA1, CA2, CA22, EC-10)", asy
     (request) =>
       request.method() === "POST" && request.url().endsWith("/api/v1/signup"),
   );
+  const liftBrandDelay = await slowProfileOf(page, "advertiser");
   await page.getByRole("button", { name: t.signup.submit }).click();
   const body: unknown = (await sent).postDataJSON();
   expect(advertiserSignupBodySchema.safeParse(body).success).toBe(true);
@@ -168,8 +204,9 @@ test("a brand signs up through its door, in French (CA1, CA2, CA22, EC-10)", asy
   expect(body).not.toHaveProperty("adultAttested");
 
   // E11.5-CA10, E11-Q24 (the assertions of `signup.success` and `goToSpace` replaced): the home of the brand at once,
-  // its h1 focused.
+  // its h1 focused, its profile read 500 ms late (RUET-6).
   await expectArrivalAt(page, t, "advertiser");
+  await liftBrandDelay();
 
   const account = await signedUpAccount(address);
   expect(account).toEqual({
@@ -293,10 +330,13 @@ test("a creator chooses the creator door and signs up, in English (CA1, CA2, RG2
   await expect(page.locator("form > [role=group][tabindex='-1']")).toHaveCount(
     0,
   );
+  const liftCreatorDelay = await slowProfileOf(page, "creator");
   await page.getByRole("button", { name: t.signup.submit }).click();
 
-  // E11.6-CA01, E11-Q24: the home of the creator at once, its h1 focused (`signup.success`, `goToSpace` replaced).
+  // E11.6-CA01, E11-Q24: the home of the creator at once, its h1 focused (`signup.success`, `goToSpace` replaced), its
+  // profile read 500 ms late (RUET-6).
   await expectArrivalAt(page, t, "creator");
+  await liftCreatorDelay();
 
   const account = await signedUpAccount(address);
   expect(account).toEqual({
@@ -333,10 +373,12 @@ test("a creator chooses the creator door and signs up, in English (CA1, CA2, RG2
   await expect(page.locator("main p > b")).toHaveText(
     withRole(roleWordOf(t), "creator"),
   );
+  const liftDirectDelay = await slowProfileOf(page, "creator");
   await page
     .getByRole("button", {
       name: withRole(t.roleMismatch.goToSpace, "creator"),
     })
     .click();
   await expectArrivalAt(page, t, "creator");
+  await liftDirectDelay();
 });
