@@ -21,8 +21,8 @@ import { ChevronLeftIcon } from "@/components/ui/icons";
 import { Link } from "@/i18n/navigation";
 import { memberPageHref } from "@/lib/member-paths";
 import {
+  ACCOUNT_BACK_LINK_CLASSES,
   BACK_ICON_CLASSES,
-  BACK_LINK_CLASSES,
   INLINE_LINK_CLASSES,
 } from "./account-classes";
 
@@ -56,7 +56,7 @@ export function AccountShell({
   const back = (
     <Link
       href={memberPageHref("accountHub", locale)}
-      className={BACK_LINK_CLASSES}
+      className={ACCOUNT_BACK_LINK_CLASSES}
     >
       <span className="sr-only">{t("hub.backPrefix")} </span>
       <ChevronLeftIcon aria-hidden="true" className={BACK_ICON_CLASSES} />

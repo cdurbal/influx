@@ -24,15 +24,21 @@ export const SUCCESS_CLASSES = noticeClasses("success");
 export const ACTIONS_CLASSES = "flex flex-wrap items-center gap-3";
 
 /**
- * « ‹ Mon compte » above the h1 of a sub-page (D74): a link of its own, the chevron beside the word, drawn at
- * the height of its text and reaching the 44 px target by its touch zone (E20-Q6). Below 1 024 px only: from
- * there the column of the shell holds the rubric's pages.
+ * The way back above the h1 of a page that has a parent (D74): a link of its own, the chevron beside the word,
+ * drawn at the height of its text and reaching the 44 px target by its touch zone (E20-Q6). Shown at every width;
+ * the sub-pages of the account hide it from 1 024 px (ACCOUNT_BACK_LINK_CLASSES).
  */
 export const BACK_LINK_CLASSES = cn(
-  "inline-flex items-center gap-1 rounded-md lg:hidden",
+  "inline-flex items-center gap-1 rounded-md",
   "font-display text-sm font-semibold text-text-primary hover:text-text-brand",
   TOUCH_ZONE_CLASSES,
 );
+
+/**
+ * « ‹ Mon compte » above the h1 of a sub-page of the account: below 1 024 px only, since from there the column of
+ * the shell holds the rubric's pages. The other screens keep their way back at every width.
+ */
+export const ACCOUNT_BACK_LINK_CLASSES = cn(BACK_LINK_CLASSES, "lg:hidden");
 
 export const BACK_ICON_CLASSES = "size-(--size-icon-sm) shrink-0";
 
