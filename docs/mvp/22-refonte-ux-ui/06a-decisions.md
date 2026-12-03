@@ -19,7 +19,7 @@
 >
 > **D89 (jalon RUB, 2026-11-26 ; F0 « oui a toutes les questions »)** : parts composant de RU-32 (C41), RU-34 (C34) et RU-36 (C41) tranchées, colonne « État » ; RU-02 inchangée.
 >
-> **D94 (jalon RUE, 2026-12-02 ; F0 « oui à toutes les questions »)** : parts de l'arbitre de RU-29, RU-38 et RU-02 (E01) écrites (`jalons/rue/modele-po.md`, `modele-archi.md`, `modele-secu.md`), colonne « État » ; RU-14 : textes EN relus à F1 ; RU-02 : juriste (D34) à venir.
+> **D94 (jalon RUE, 2026-12-02 ; F0 « oui à toutes les questions »)** : parts de l'arbitre de RU-29, RU-38 et RU-02 (E01) écrites (`archives/jalons/rue/modele-po.md`, `modele-archi.md`, `modele-secu.md`), colonne « État » ; RU-14 : textes EN relus à F1 ; RU-02 : juriste (D34) à venir.
 >
 > **Tranché le 2026-11-25 (D88 ; F0 « oui partout » de RUA)** : RU-01 et RU-03 à RU-20 (hors RU-02 et RU-14), colonne « État »
 > (arbitrages de `archives/jalons/rua/modele-ux.md` et `modele-archi.md`). **RU-02** : part du fondateur tranchée, juriste (D34) à venir ;

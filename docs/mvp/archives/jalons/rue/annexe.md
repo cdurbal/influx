@@ -25,15 +25,15 @@ Budget e2e (CI) : 02 +3 s, 03 +3 s, 04 +4 s, 05 +2 s, 06 +2 s, 07 +3 s, 08 +1 s,
 dépassement est un arrêt (le fondateur accorde ou on regroupe les cas). Visuel : local seul (+0 s CI) sauf A.
 
 ## Critère de fin
-- [ ] Les 16 écrans refondus en entier, FR et EN : liste écran → commit → spec (preuve : table dans `run.md`).
-- [ ] Inscription marque et créateur jusqu'à l'accueil, FR et EN, validée sur `staging` par le fondateur (F1).
-- [ ] Chaque `CA` des six fiches couvert par un test nommé (table CA → test, preuve : `Grep` des identifiants).
-- [ ] N1 à N3 : 0 écart non accordé ; écarts accordés en `R06b` §7 avec l'accord F1.
-- [ ] axe 0 (RUE-AX) ; `pnpm check` vert ; `pnpm test:e2e` vert ; budget mesuré ≤ +20 s.
-- [ ] Invariants 2 à 4 : `git diff <ouverture>..HEAD --stat` des chemins interdits vide ; RUE-T1 vert.
-- [ ] Reliquat RUBT-7, RUBS-4, RUBS-5, L2AT-2, L2AT-3 soldés ou reportés par écrit (A) ; anciens composants
-      sans appelant supprimés (liste dans `run.md`).
-- [ ] Revue groupée soldée ; I-4 attesté si un commit l'exige (S).
+Preuves de la clôture (2026-12-03, sur `3a61fcb3`, arbre propre hors documentation) ; tableaux dans `run.md` § Mesures de clôture.
+- [x] Les 16 écrans refondus en entier, FR et EN : table écran → commit → spec dans `run.md` (§ Écrans, commits, specs) ; les 16 écrans de l'entrée, des accueils et du compte livrés par X1, 02 à 09, FR et EN dans le même commit.
+- [x] Inscription marque et créateur jusqu'à l'accueil, FR et EN, validée sur `staging` par le fondateur (F1) : « je valide la recette » (2026-12-03), `run.md` ligne F1. Réserves acceptées : 7 couples N1 à N3 sans état dessiné (RUET-7) ; « account manager » EN non décidé, rien changé (3 clés gelées de `auth.json`).
+- [x] Chaque `CA` des six fiches couvert par un test nommé : 113 sur 117 trouvés par `playwright test --list` et `vitest list` (fix-3, `dbabd65d`) ; les 4 sans test (E01.1-CA11, E11.2-CA03, E11.2-CA05, E20.3-CA08) et les 6 preuves partielles sont au reliquat (RUET-15, RUET-16), accord du fondateur 2026-12-03 (« chix 1 pour fix 3 »). **Réserve écrite.**
+- [x] N1 à N3 : 0 écart non accordé ; 168 identifiants accordés à F1 et écrits en `R06b` §7 (fix-3, `dbabd65d`) ; `E2E_VISUAL=app pnpm --filter @influx/web exec playwright test --reporter=line` : 23 passed (3,2 min), 21 cas d'état de RUE (N1 à N3 à 375, 768, 1 280 et 1 440) et les deux témoins (différence voulue, requête hors du front).
+- [x] axe 0 (RUE-AX, 375 et 1 440, FR et EN, fix-2 `ac6c952e`) ; `pnpm check` vert (en trois temps, voir `run.md`) ; `pnpm test:e2e` vert : 343 passed (9,0 min en local) ; budget mesuré par spec en CI (fix-4, `3a61fcb3`) : +13 parcours, somme des éclats +8 s puis −2 s contre RUD, aucun arrêt, bruit de CI supérieur au budget. **Le +20 s ne se prouve pas à la seconde** (réserve écrite, `run.md`).
+- [x] Invariants 2 à 4 : `git diff 78d36cc6..HEAD --stat` de `apps/api`, `supabase`, `packages/contracts`, `packages/domain`, `apps/backoffice/src`, `packages/ui`, `*vitrine*` : vide ; RUE-T1 (`tests/frozen-keys.test.ts`) vert dans `pnpm check` (apps/web 1 226 tests).
+- [x] Reliquat RUBT-7 (soldé par X1, `ddf20eb4`), RUBS-4 et RUBS-5 (reportés à RUF par écrit, A, `modele-archi.md` §6), L2AT-2 et L2AT-3 (soldés par 09, `57ef5eba`) ; anciens composants sans appelant supprimés : `components/auth/MemberHome.tsx` et `components/creator-profile/CreatorHomeCard.tsx` (`209bda3b`), liste dans `run.md`.
+- [x] Revue groupée soldée (R : 0 bloquant ; six `jalon` du testeur et un de la sécurité devenus fix-1 à fix-4, tous faits) ; I-4 attesté au commit de clôture (§ Attestation), `check-security-review.ts` sur `53fd6a37..HEAD` : aucun commit sans marqueur une fois l'attestation posée.
 
 ## Écarts, décisions ouvertes, risques
 - Ouvertes avant le code : **aucune** (soldées le 2026-12-02 par F0 et RUE-P, A, B, S ; `RUE-00`, D94). Restent hors code :

@@ -1057,7 +1057,7 @@ un état non cité est sans objet.
 - **Pilule de langue de l'en-tête (D89, fondateur, « A », 2026-11-27).** Sous `breakpoint-header` (360 px), la seule
   pilule de l'en-tête membre prend une marge intérieure horizontale de `spacing-3` (12 px), sans quoi l'en-tête déborde à
   320 px ; dès 360 px, elle est conforme à la maquette. Aucun écart en `06b` §7.
-- **Composants de RUE (D94 ; `22-refonte-ux-ui/02c`, `jalons/rue/modele-ux.md`).** **Aucun token neuf** : largeurs et tailles
+- **Composants de RUE (D94 ; `22-refonte-ux-ui/02c`, `archives/jalons/rue/modele-ux.md`).** **Aucun token neuf** : largeurs et tailles
   par les tokens existants (`container-form` 28 rem, `container-form-wide` 36, `size-otp`, `aspect-otp`, `tracking-phrase`,
   `tracking-code-entry`, `size-date`, `container-field-xl`, `container-field-xs`, `size-step-marker`, `size-tag`,
   `size-touch-target`, `size-segment-bar`, `breakpoint-form`, `breakpoint-sm`), non redéfinis sous KEO.

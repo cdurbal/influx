@@ -24,7 +24,7 @@
 | fix-2 | fix-2.md | fix | sonnet | high | dev-react-node | fait | RUET-3 : 2 accueils (chargement, erreur, Réessayer) ; RUET-4 : un cas 404, erreur, supprimé, langues alternées ; axe aide E11.4 et E11.7 ; +7,6 s mesurés |
 | fix-3 | fix-3.md | fix | sonnet | high | dev-react-node | fait | 168 écarts `granted` en R06b §7 ; garde rétabli ; Tn et CA en titre : 113/117, 4 sans test et 6 partiels en reliquat (RUET-15, 16) |
 | fix-4 | fix-4.md | fix | sonnet | high | testeur | fait | RUET-5 : CI dbabd65d, Playwright 344 s contre 346 s (RUD 46840236266), +13 parcours, éclat max 4 min 45 ; sans arrêt ; tableau en Mesures de clôture |
-| C | cloture.md | cloture | sonnet | medium | testeur | à faire | |
+| C | cloture.md | cloture | sonnet | medium | testeur | fait | critère de fin coché avec preuves ; check vert en 3 temps, 343 e2e verts, 23 visuels ; I-4 attesté (fix-1 ajouté) ; reliquat et EC en 21 §8 et ici ; dossier archivé |
 
 ## Mesures de clôture
 Mesuré le 2026-12-03 sur `dbabd65d` (CI, run 47144145346). Aucun code ni plancher touché. Référence RUD : `53fd6a37`, run 46840236266 (8 h 19 UTC, 2026-12-02) ; la fiche cite aussi 46776576976 (`6b94cbd4`), même code e2e, gardé comme indicateur de bruit.
@@ -79,3 +79,46 @@ Plus long éclat : 4 min 45, soit 2 min 45 sous les 7 min 30 ; plus long job : 4
 **Budget prévu par commit contre mesuré.** Prévu (annexe § Tests) : 02 +3 s, 03 +3 s, 04 +4 s, 05 +2 s, 06 +2 s, 07 +3 s, 08 +1 s, 09 +2 s = +20 s ; X1 +0 s ; fix-1 +1,5 s (3 × 500 ms) ; fix-2 +2 à +3 s. Mesuré commit par commit : **non fait** (une CI par commit existe mais ±70 s de bruit cache +1 à +4 s) ; mesuré au jalon : +13 parcours, fix-2 +7,6 s en local (cas neufs seulement), CI +8 s / −2 s sur la somme des éclats contre RUD.
 
 **Commandes.** `git diff --stat 53fd6a37..HEAD -- apps/web/e2e` ; `pnpm exec playwright test --project=chromium --list --reporter=json` (à `53fd6a37` et `HEAD`) ; `gh run list` ; `gh run view <id> --json jobs` ; `gh api repos/cdurbal/influx/actions/runs/<id>/attempts/<n>/jobs` (étapes) ; `gh run download 47144145346 -p 'e2e-blob-*'` puis `playwright merge-reports --reporter=json` (durées par spec).
+
+## Clôture (ligne C, 2026-12-03)
+**Totaux locaux, sur `3a61fcb3` (documentation seule modifiée).** Pile Supabase locale démarrée. Le `node_modules` local avait des paquets vidés à 17 h 08 (cause non établie, hors dépôt) : réinstallé (`pnpm install --frozen-lockfile --force`, 152 paquets retéléchargés) avant tout comptage.
+- `pnpm check` : format, typecheck, lint, tests tous verts (contracts 190, domain 217, test-kit 313, backoffice 538, web 1 226, api 2 130 unitaires et 4 057 de base) ; `pnpm build` et `test:artifacts` verts. **Écart à la fiche : un seul `pnpm check` d'un trait n'est pas allé au bout.** Trois essais : (1) rouge, `visual-compare.test.ts` « unset: chromium ignores e2e/visual/ » à 5 s sur le premier import à froid après réinstallation (même signature que RUB-C-1), vert au rejeu seul et dans le troisième essai ; (2) coupé par mon `timeout 595`, pas par un test ; (3) un cas de base, `t9-evidence-unreachable.test.ts` (60 009 ms pour 60 000), rouge sur le plafond sous charge, vert seul en 50,6 s (19 cas). Le reste de `check` (`pnpm build`, `test:artifacts`) rejoué à part, vert. Aucun code ni attendu touché.
+- `pnpm test:e2e` : 343 passed (9,0 min, 2 travailleurs, local ; les 6,7 min de RUD étaient la CI, non comparables) ; planchers tenus (`backoffice-queue.spec.ts` : 15 cas pour un plancher de 11, relevable, hors RUE).
+- `E2E_VISUAL=app` : 23 passed (3,2 min) : 21 cas d'état N1 à N3 à 375, 768, 1 280 et 1 440 (couples de E11, E01.1, E01.2 et E20.1 à E20.5, `RUE-T3`) et les deux témoins ; aucune image committée (`git status` vide hors documentation) ; 168 écarts accordés à F1 (`R06b` §7).
+- Preuve CI : voir § Mesures de clôture (run 47144145346, 340 attendus, 0 inattendu) ; le push de la clôture est à la charge de l'orchestrateur.
+
+### Écrans, commits, specs
+| Écrans | Commit | Specs e2e touchées (plus tests unitaires `tests/`) |
+|---|---|---|
+| E11.1, E11.2, E11.3 (porte, e-mail, connexion), C50 | `b2467455` | `journey-screens`, `journey-resume`, `charter-rendering`, `member-primitives` |
+| E11.4 (code, aide), C49, C51 | `1f7179d7` | `signup-nominal`, `journey-resume` |
+| E11.5, E11.6, E11.7 (détails, autre rôle, arrivée directe) | `22b65424` | `signup-nominal`, `account`, `journey-resume`, `landing-signup`, `charter-cascade`, `charter-rendering` |
+| E01.1 (accueil marque), C43 | `076986a6` | `member-shell`, `brand-profile`, `brand-campaign`, `brand-creator-shortlists`, `account-screens` |
+| E01.2 (accueil créateur) | `209bda3b` | `member-shell`, `account-screens`, `account`, `brand-profile`, `charter-rendering` |
+| E20.1, E20.2, E20.4, E20.5 (compte, informations, préférences, sessions), C65 | `4931e61a` | `account`, `member-shell`, `charter-rendering` |
+| E20.3 (changement d'adresse) | `cb817dd3` | `account`, `account-screens` |
+| E20.6, E20.7 (données, suppression), E11b §10, E20b §10 | `57ef5eba` | `account-data`, `account-screens`, `journey-screens`, `member-shell`, `state-board` |
+| Dette RUBT-7 (liens) | `ddf20eb4` | `client-links` (unitaire), G1 et G2 |
+Couples visuels de chaque écran : `e2e/visual/app.spec.ts` (titres `RUE-T3` + identifiants `Tn`, `CA`), planche `state-board.spec.ts`.
+
+### Table CA → test
+Le titre de chaque test de RUE porte ses identifiants `E..-Tnn` et `E..-CAnn` (fix-3, `dbabd65d`). Preuve : `pnpm --filter @influx/web exec playwright test --list` et `vitest list`, puis `Grep "E11.1-CA"` etc. : **113 CA sur 117 trouvés**. Sans test : E01.1-CA11, E11.2-CA03, E11.2-CA05, E20.3-CA08 (RUET-15). Preuves partielles : E11.2-CA04, E20.3-CA07, E11.2-CA02, E11.4-CA02, E01.1-CA07, E20.2-CA05 (RUET-16). Accord du fondateur le 2026-12-03 (« chix 1 pour fix 3 »).
+
+### Composants et fichiers supprimés avec leur dernier appelant
+- Fichiers : `components/auth/MemberHome.tsx`, `components/creator-profile/CreatorHomeCard.tsx` (`209bda3b`).
+- Sortis de `UNCALLED_MODULES` (câblés) : FieldMessage (`b2467455`), OtpField, NumberedSteps (`1f7179d7`), Dialog, ErrorSummary (`22b65424`), PageFrame, Section, RowList, Skeleton, EmptyState (`076986a6`).
+- Classes et clés retirées : `CODE_BOXES_CLASSES`, `codeBoxClasses`, `CODE_OVERLAY_INPUT_CLASSES`, `DIALOG_CLASSES`, `DIVIDER_CLASSES`, `DANGER_NOTICE`, `TWO_LISTS`, `LIST`, `META`, `SECTION_TITLE` ; clés `auth.home.*`, `signup.success.*`, `details.save`, `email.send`, `freshCode.submit`, `data.danger.title`, `confirm.title` et leurs voisines (corps des commits). Anciens composants du backoffice : intacts (jumeaux).
+
+### Écarts EC
+Tous les `EC-*` de RUE, relevés par `Grep "EC-"` dans `docs/mvp/jalons/rue/` et dans les corps de commit de `53fd6a37..HEAD` (le texte détaillé de EC-01-1 à 6, EC-02-1 à 5, EC-07-1 à 9, EC-09-1 à 6 est dans la réponse de chaque commit, que `run.md` ne reprend que par plage ; les lignes ci-dessous sont celles dont le texte est retrouvé) :
+- **EC-RUE-06-1** : les chargeurs créateur ne donnent pas un fil à côté d'un profil publié ou vérifié : couples E01.2 non écrits (RUET-7).
+- **EC-08-1** : les deux états d'E20.3 avec demande ouverte n'ont pas de chargeur qui l'écrive ; seule l'étape 1 a un couple (RUET-7).
+- **EC-09-1** : couples E20.6, E20.7 : une demande ouverte qu'aucun chargeur n'écrit (RUET-7).
+- **EC-09-2** : valider (RUE-U-3, plus tard), `ux-constats.md`.
+- **EC-RUE-06-3** : C06 ne garde aucune ligne au-dessus du titre (`209bda3b`).
+- **EC-03-4** : phrase en 800, validé à F1.
+- **EC-X1-1 à EC-X1-3** : état de module (journey-memory, arrival, deux fichiers de vitrine), `X1.md`.
+- **EC-08-2** : `FreshCode` prend un geste, un libellé de validation par geste (`submitFor.*`) ; `email.send` et `freshCode.submit` retirés (`cb817dd3`).
+- **EC-RUE-A-1** : C65 naît en 07 (premier appelant E20.4-S08), la fiche le plaçait en 09 ; **EC-RUE-A-2** : `/v1/me/creator-profile` ne sert pas les lignes (date des chiffres), `modele-archi.md` §3.
+- **EC-RUE-01-1 à 6, EC-01-1 à 6** (textes), **EC-02-1 à 5**, **EC-07-1 à 9**, **EC-09-1 à 6** : par plage, voir les lignes 01, 02, 07, 09 ci-dessus.
+- **EC-RUE-fix-1-1** : cité par le prompt de clôture ; **texte non retrouvé** dans les corps de commit ni dans `rue/`.

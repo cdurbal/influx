@@ -2006,7 +2006,7 @@ employée, égal au littéral relevé avant la ligne).
 | 11.8 | Contrôles sur photo : ombre et anneau double | RUB-T9 (classes) ; cellule « photo claire » (capture, U) |
 | 17 §2.3 | Bloc d'état en texte, pied, langue en pilule dans un `aside` nommé | RUB-T10 (E01.0-CA04, CA06, CA07) ; axe `region` à 0 |
 
-**Familles du jalon RUE (D94).** Détail, niveaux, commits et planchers : `jalons/rue/annexe.md` § Tests. **RUE-T1** : clés
+**Familles du jalon RUE (D94).** Détail, niveaux, commits et planchers : `archives/jalons/rue/annexe.md` § Tests. **RUE-T1** : clés
 réglementaires (valeurs FR et EN égales à celles de `78d36cc6`, instantané lu par test, `toBeVisible` dans la spec de l'écran ;
 26 clés de `modele-secu.md` §2) · **RUE-T2** : corps d'inscription de la marque strictement égal à
 `advertiserSignupBodySchema` (E11-Q15) · **RUE-T3** : couples N1 à N3 de chaque état de maquette, `E2E_VISUAL=app`, local ·

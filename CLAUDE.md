@@ -246,7 +246,8 @@ est hors MVP).
   `production` n'avance que par PR `release/vX.Y.Z → production` en `--no-ff`) · D73 à D75 · D76 · D77 · D78 (étendue au Lot 3) · D79 · D83 · D84
   (aucune double validation obligatoire en métier ; administration et sécurité sous contrôle
   d'un pair) · D93 (lectures d'API additives du Lot 3bis, RUD : sélection jointe codée, désactivation
-  d'un compte interne au Lot 5).
+  d'un compte interne au Lot 5) · D94 (entrée, accueils et compte du Lot 3bis, RUE : accueils au
+  statut servi, aucun délai chiffré, 26 clés réglementaires gelées, aucun token neuf).
 
 ## 10. Lots du MVP
 
