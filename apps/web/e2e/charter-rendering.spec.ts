@@ -392,18 +392,26 @@ test("TK3.3: the h1 tightened by --tracking-heading, a negative token", async ({
   await expectHeadingTracking(page, title(page));
 });
 
+// An h2 of the `page` variant of a section is a section title: 20 px, tightened. The sections of the account are
+// of the `account` variant, a card title of 16 px left at its natural spacing (02a C03; heading-classes.ts), so the
+// section title is read on the home, where the first section is one.
 test("TK3.3, a section title (h2) tightened by --tracking-heading, a negative token", async ({
   page,
 }) => {
-  await openAs(page, "/fr/compte/donnees", ACCOUNT.data.title);
+  await openHome(page);
   await expectHeadingTracking(
     page,
-    page.getByRole("heading", { level: 2 }).first(),
+    page.getByRole("heading", { level: 2, name: frMember.home.welcome }),
   );
 });
 
+// The h3 of the deletion's lists sit in a fold of the data page, closed on arrival: it is opened, then read.
 test("TK3.3: a block title (h3) in 700", async ({ page }) => {
   await openAs(page, "/fr/compte/donnees", ACCOUNT.data.title);
+  await page
+    .getByText(ACCOUNT.data.danger.deleteTitle, { exact: true })
+    .last()
+    .click();
   const heading = page.getByRole("heading", { level: 3 }).first();
   await expect(heading).toBeVisible();
   expect(await computed(heading, "font-weight")).toBe("700");
