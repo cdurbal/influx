@@ -47,3 +47,74 @@ dépassement est un arrêt (le fondateur accorde ou on regroupe les cas). Visuel
 - Micro-écarts `EC-RUE-*` : inscrits ici en fin de commit, au choix le plus sûr.
 
 ## Revue
+Plage `53fd6a37..e8529dcb` (ouverture `78d36cc6` à F1), 2026-12-03 ; `testeur` et `expert-cybersecurite`.
+Décompte : testeur 0 bloquant, 6 jalon (RUET-1 à 6), 4 avant production (RUET-7 à 10), 4 plus tard (RUET-11 à 14) ;
+sécurité 0 bloquant, 1 jalon (RUES-1), 1 avant production (RUES-2), 2 plus tard (RUES-3, RUES-4). Chaque « jalon »
+devient une ligne `fix-n` de `run.md`, à valider par le fondateur.
+
+### À corriger dans le jalon
+- **RUES-1 · jalon · `fix-1`.** `apps/web/src/components/member/client-links.ts:95` (`decisionOf`), écrit par
+  `ClientLinks.tsx:51-54` ; attente figée par `apps/web/tests/client-links.test.ts:199-201` (`"/marque?a=1#b"`).
+  Scénario : un lien interne sans préfixe de langue, cliqué dans une build hors production, écrit dans la console le
+  rapport G3 avec sa requête et son ancre (`pathname + search + hash`), qui peuvent porter une donnée personnelle
+  (D60). Correctif : G3 ne porte que `destination.pathname` ; le test attend `"/marque"`, plus un cas avec requête et
+  ancre. I-4 (délégué de clic).
+- **RUET-6 · jalon · `fix-1`.** `apps/web/e2e/signup-nominal.spec.ts:172, 299, 341` (`expectArrivalAt`,
+  `e2e/support/journey.ts:320`). Scénario : sur la pile locale, `/v1/me/brand-profile` et `/v1/me/creator-profile`
+  répondent avant la lecture du focus ; le `h1` focalisé à l'arrivée (E11.5-CA10, E11.7-CA02, RUE-A §4) n'est pas
+  prouvé après un chargement réel. Correctif : un `page.route` retarde ces deux lectures de 500 ms dans les cas
+  d'arrivée ; même assertion.
+- **RUET-3 · jalon · `fix-2`.** `apps/web/src/components/brand-profile/BrandHome.tsx:95-110`,
+  `creator-profile/CreatorHome.tsx`. Scénario : les états chargement et erreur « Réessayer » des deux accueils
+  (E01a, E01b §7) n'ont aucun e2e. Correctif : abattement de `/v1/me/brand-profile` et `/v1/me/creator-profile` par
+  `page.route`, chargement puis erreur, « Réessayer » rend l'accueil.
+- **RUET-4 · jalon · `fix-2`.** `app/[locale]/(member)/not-found.tsx`, `error.tsx` ; `e2e/journey-screens.spec.ts`,
+  `account-screens.spec.ts` (boucles axe). Scénario : la 404 membre et l'erreur membre rendues par Next n'ont aucun
+  e2e ; RUE-AX manque `locale × [375, 1440]` sur E11.4 avec panneau d'aide, E11.5, E11.6, E11.7, E20.5 en EN et les
+  écrans C50 sans maquette. Correctif : ces cas e2e et axe ; budget +2 à +3 s, dit dans le commit.
+- **RUET-1 · jalon · `fix-3`.** Specs et tests du jalon. Scénario : les titres ne portent pas tous leurs
+  identifiants `Tn` et `CA` ; la table `CA` → test du critère de fin (case 3) n'est pas faisable par `Grep`.
+  Correctif : nommer chaque test existant avec ses identifiants `Tn` et `CA` dans son titre.
+- **RUET-2 · jalon · `fix-3`.** `apps/web/e2e/visual/app-deviations.ts` (120 lignes `status: "submitted"`, 168
+  identifiants distincts à l'exécution) ; `apps/web/tests/visual-compare.test.ts:690`. Scénario : les 120 écarts N1 à
+  N3 accordés à F1 (Q2) restent `submitted`, absents de `R06b` §7, et le garde accepte une branche `submitted`
+  (invariant 13, case 4). Correctif : `granted` ; une ligne de `R06b` §7 par plage, chaque identifiant au format
+  `(RUE-0n-Dm)` exigé par le garde, accord du fondateur cité mot pour mot (« je valide la recette », 2026-12-03,
+  `run.md` ligne F1) ; `expect(deviation.status).toBe("granted")` rétabli à la place de la branche `submitted`.
+- **RUET-5 · jalon · `fix-4`.** Invariant 15, critère de fin case 5. Scénario : budget e2e non mesuré par commit ni
+  par spec. Correctif : mesurer `pnpm test:e2e` par spec contre la clôture de RUD (330 parcours, 6,7 min) ; arrêt si le
+  total passe +20 s, un éclat 7 min 30 ou le job 8 min ; tableau dans `run.md` § Mesures de clôture.
+
+### Reliquat pour la clôture
+Avant production :
+- RUES-2 : `apps/web/src/components/account/TermsGate.tsx:123-124`, résultat de `await signOut()` ignoré, `onRefused`
+  dit « déconnecté » même si la déconnexion échoue ; antérieur à RUE (J7) ; schéma de `RoleMismatchStep`
+  (`AuthFlow.tsx:418-432`) et e2e avec `logout` en 500 ; ~30 min, +1 s e2e.
+- RUET-7 : 7 états sans couple N1 à N3 (E01.1 actif, E01.2 deux états, E20.3 deux états avec demande ouverte, E20.6,
+  E20.7) ; loaders des EC-RUE-06-1, EC-08-1, EC-09-1 ; relever `app-case-floors.ts`.
+- RUET-8 : CGU indisponibles + « Réessayer » et version périmée (RG25) sans test ; `termsOutdated` jamais remis à faux
+  (`SignupDetailsStep.tsx:145, 250, 276`).
+- RUET-9 : envoi anticipé de la sauvegarde au fil à `visibilitychange` caché et au démontage
+  (`use-details-save.ts:196-215`), et retour du pays refusé (`:134-142`), sans e2e.
+- RUET-10 : indicateur G3 `linkReportConfig` allumé si `INFLUX_ENV` absent au build ; prouver sur l'artefact de
+  production avec `expert-cybersecurite` et `integrateur`.
+
+Plus tard :
+- RUET-11 : `account-data.spec.ts:267`, remettre `toBeVisible` du lien « accueil » ; plancher `e2e/case-floors.ts:8` à 1
+  pour 2 cas ; `charter-rendering.spec.ts:413` `.last()` fragile ; clic « Accéder à mon espace » d'E11.7 non testé.
+- RUET-12 : 4 correctifs de CI après les commits 02, 03 à 06, 07 et 09 ; ajouter `charter-headings`,
+  `charter-rendering` et `keo-tokens` aux tests avant commit d'un écran, de RUF à RUI.
+- RUET-13 : `--color-border-selected` justifié non lu (le brancher à RUF ou le supprimer) ; `TRANSITIONAL_COPIES`
+  liste encore `auth/AuthFlow` et `SignupDetailsStep` pour la région live C29.
+- RUET-14 : `arrival.ts` sans test unitaire.
+- RUES-3 : `apps/web/src/config/link-report.ts:19`, rapport allumé sauf `INFLUX_ENV=production` au build.
+- RUES-4 : code frais vérifié puis abandonné par la fermeture du repli, valide 300 s (RG57), inscrit en S §3.
+- Hors jalon : `apps/api/db-tests/campaign-feed-route.test.ts` CA4 et CA10 intermittents (`not.toContain("173")`
+  contre des UUID aléatoires), hors périmètre RUE, à corriger plus tard.
+
+### Attestation I-4 (commit de clôture)
+`security-reviewed: 2026-12-03 covers` : `1f7179d7dc6f03f5ca17edc06e9dfcae03f208ba` (03),
+`22b65424cca0b3dc1e0911160f67d800c2d3c109` (04), `4931e61ace56781f649643b93b00eff99d05a802` (07),
+`cb817dd33023e3a45106dad954f6f7caa22febb2` (08), `57ef5eba11d4fbb350d1358bfce3258c7077fca8` (09),
+`ddf20eb4ab65fb84703fd5a75c27181001efd7fb` (X1), `bc12bc530d40d3ad3e569afdd0109d7b2425f7e6` (G3, préfixe nu), et le
+sha complet de `fix-1` (`git log --format=%H` de sa ligne de `run.md`), ajouté par la clôture.
