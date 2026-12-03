@@ -416,7 +416,7 @@ describe("RUE-T3: C43 ActivationChecklist", () => {
     expect(markup).toContain("<ol");
   });
 
-  it("draws the bar as a decorative SVG whose width is an attribute of the share done, never a style", () => {
+  it("E01.1-CA03, E01.2-CA03: draws the bar as a decorative SVG whose width is an attribute of the share done, never a style", () => {
     const markup = draw([{ id: "a", state: "done", title: "Account" }], {
       done: 2,
       total: 5,
@@ -429,7 +429,7 @@ describe("RUE-T3: C43 ActivationChecklist", () => {
     expect(draw([], { done: 9, total: 5 })).toContain('width="100%"');
   });
 
-  it("says the state of a row in words: « Done » for a finished one, the word off screen for the others", () => {
+  it("E01.1-CA04, E01.2-CA03: says the state of a row in words: « Done » for a finished one, the word off screen for the others", () => {
     const markup = draw([
       { id: "a", state: "done", title: "Account" },
       {
@@ -487,7 +487,7 @@ describe("RUE-T3: C65 CheckLists", () => {
   const draw = (columns: CheckListsProps["columns"]) =>
     html(createElement(CheckLists, { columns }));
 
-  it("is a grid of columns, two side by side from 640 px, one under the other below, holding no region and no landmark", () => {
+  it("E20.7-CA02: is a grid of columns, two side by side from 640 px, one under the other below, holding no region and no landmark", () => {
     const markup = draw([
       { tone: "yes", items: ["One"] },
       { tone: "no", items: ["Two"] },

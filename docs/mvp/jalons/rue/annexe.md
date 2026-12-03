@@ -98,6 +98,13 @@ Avant production :
   (`use-details-save.ts:196-215`), et retour du pays refusé (`:134-142`), sans e2e.
 - RUET-10 : indicateur G3 `linkReportConfig` allumé si `INFLUX_ENV` absent au build ; prouver sur l'artefact de
   production avec `expert-cybersecurite` et `integrateur`.
+- RUET-15 : CA sans aucun test, aucun titre ne le porte (fix-3) ; accord du fondateur 2026-12-03 (« chix 1 pour fix 3 »), aucun test ajouté au jalon :
+  - E01.1-CA11 (rattaché à RUET-7) : « Rechercher » et « Demander une sélection » de l'accueil actif, sans e2e ni couple N1 à N3 de l'état actif.
+  - E11.2-CA03 : `type`, `inputmode`, `autocomplete`, `spellcheck` du champ e-mail, lus par aucun test.
+  - E11.2-CA05 : double envoi sans effet et réponse identique pour toute adresse, sans test web.
+  - E20.3-CA08 : fin du changement d'adresse (la colonne montre la nouvelle adresse), l'e2e s'arrête avant le second code.
+- RUET-16 : preuves partielles (fix-3), mêmes accords : E11.2-CA04 (effacement à la frappe, E11.2-T03 absent), E20.3-CA07 (annonce
+  d'annulation), E11.2-CA02 et E11.4-CA02 (geste non cliqué), E01.1-CA07 (double clic), E20.2-CA05 (flèches).
 
 Plus tard :
 - RUET-11 : `account-data.spec.ts:267`, remettre `toBeVisible` du lien « accueil » ; plancher `e2e/case-floors.ts:8` à 1

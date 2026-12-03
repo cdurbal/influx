@@ -103,8 +103,22 @@ async function seed(
   });
 }
 
+// The cases of the fiches (E01a, E01b, E20a, E20b §7) that each home and each page proves here, named in its title.
+const HOME_CASES = {
+  advertiser: "E01.1-T01, E01.1-CA14",
+  creator: "E01.2-T01, E01.2-CA14",
+} as const;
+
+const SCREEN_CASES = {
+  hub: "E20.1-T01",
+  details: "E20.2-T01",
+  preferences: "E20.4-T01",
+  sessions: "E20.5-T01",
+  data: "E20.7-CA06",
+} as const;
+
 for (const { locale, role, path, widths } of HOMES) {
-  test(`axe finds nothing on the ${role} home in ${locale}, with one h1 and no side scroll`, async ({
+  test(`${HOME_CASES[role]}: axe finds nothing on the ${role} home in ${locale}, with one h1 and no side scroll`, async ({
     page,
   }) => {
     await seed(page, locale, role, true);
@@ -130,7 +144,7 @@ test("axe finds nothing on a home whose terms wait", async ({ page }) => {
 });
 
 for (const { locale, path, key, widths } of SCREENS) {
-  test(`axe finds nothing on "${key}" in ${locale}, with one h1 and no side scroll`, async ({
+  test(`${SCREEN_CASES[key]}: axe finds nothing on "${key}" in ${locale}, with one h1 and no side scroll`, async ({
     page,
   }) => {
     await seed(page, locale, "creator", true);
@@ -183,7 +197,7 @@ for (const { locale, path, widths } of [
   },
   { locale: "en", path: "/en/account/details", widths: [375, 1440] },
 ] as const) {
-  test(`axe finds nothing on the first step of the change of address in ${locale}, its steps named and no side scroll`, async ({
+  test(`E20.3-T01, E20.3-CA01, E20.3-CA09: axe finds nothing on the first step of the change of address in ${locale}, its steps named and no side scroll`, async ({
     page,
   }) => {
     await seed(page, locale, "creator", true);
@@ -217,7 +231,7 @@ for (const { locale, path, widths } of [
 // - the member error (a page of the space whose code cannot be loaded: the chunks are refused, so that Next's error
 //   boundary catches the render), its way home an underlined link to the language's root;
 // - the deletion authorised (the fresh code and the request doubled: nothing is erased), whose page ends the space.
-test("RUE-T4, RUE-AX: the member 404, the member error and the account deleted hold under axe, with their way back underlined", async ({
+test("RUE-T4, RUE-AX, E20.7-CA05: the member 404, the member error and the account deleted hold under axe, with their way back underlined", async ({
   page,
 }) => {
   const fr = { account: frAccount, errors: frErrors, member: frMember };

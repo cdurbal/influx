@@ -147,7 +147,7 @@ test("L3F-E2: a brand opens a profile: the card whole, three visuals, the region
   });
 });
 
-test("L3F-E2: the panel sticks above the bottom bar, the lists are made, renamed, attached to a campaign, noted, emptied and deleted, no one told (RG51, RG63, D45), in French at 375 px", async ({
+test("E01.1-T04, E01.1-CA12: L3F-E2: the panel sticks above the bottom bar, the lists are made, renamed, attached to a campaign, noted, emptied and deleted, no one told (RG51, RG63, D45), in French at 375 px", async ({
   page,
 }) => {
   const copy = frCreatorSearch;

@@ -182,7 +182,7 @@ async function noFileField(page: Page): Promise<void> {
   await expect(page.locator("input[type=file]")).toHaveCount(0);
 }
 
-test("L3B-E1: my campaigns: the invitation to write waits for a published profile, then the first draft opens on its first step (CA2, CA74, 17 §2.4, D74)", async ({
+test("E01.1-T03: L3B-E1: my campaigns: the invitation to write waits for a published profile, then the first draft opens on its first step (CA2, CA74, 17 §2.4, D74)", async ({
   page,
 }) => {
   const copy = COPY.fr;

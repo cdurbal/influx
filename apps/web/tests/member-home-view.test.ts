@@ -85,7 +85,7 @@ const states = (tasks: ReturnType<typeof brandTasksOf>) =>
   tasks.map((task) => task.state);
 
 describe("E01.1-T02: the views of the home follow the status of the profile (E01-Q1)", () => {
-  it("is a first visit until the profile is published, and a suspended one is a notice alone", () => {
+  it("E01.1-CA02: is a first visit until the profile is published, and a suspended one is a notice alone", () => {
     expect(brandHomeModeOf("draft")).toBe("first");
     expect(brandHomeModeOf("pending_review")).toBe("first");
     expect(brandHomeModeOf("rejected")).toBe("first");
@@ -95,7 +95,7 @@ describe("E01.1-T02: the views of the home follow the status of the profile (E01
 });
 
 describe("E01.1-T02: the five tasks of a brand that is not published", () => {
-  it("opens with the account done, the profile to complete by its first three fields and the rest counted, the review and the search locked", () => {
+  it("E01.1-CA03, E01.1-CA06: opens with the account done, the profile to complete by its first three fields and the rest counted, the review and the search locked", () => {
     const tasks = brandTasksOf(
       summary({ missingRequired: MISSING_TEN }),
       NO_CAMPAIGN,
@@ -126,7 +126,7 @@ describe("E01.1-T02: the five tasks of a brand that is not published", () => {
     expect(BRAND_HOME_TOTAL).toBe(5);
   });
 
-  it("names every missing field when there are three or fewer, and counts none as the rest", () => {
+  it("E01.1-CA05: names every missing field when there are three or fewer, and counts none as the rest", () => {
     const tasks = brandTasksOf(
       summary({ missingRequired: ["presentation", "topics"] }),
       NO_CAMPAIGN,
@@ -139,7 +139,7 @@ describe("E01.1-T02: the five tasks of a brand that is not published", () => {
     });
   });
 
-  it("gives the one green pill to the profile while something is missing, and to the review once nothing is", () => {
+  it("E01.1-CA05: gives the one green pill to the profile while something is missing, and to the review once nothing is", () => {
     const missing = brandTasksOf(
       summary({ missingRequired: MISSING_TEN }),
       NO_CAMPAIGN,
@@ -268,7 +268,7 @@ describe("E01.1-T02: the five tasks of a brand that is not published", () => {
 });
 
 describe("E01.1-T02: what the active view shows", () => {
-  it("lists the refused campaigns to correct, in the order served, and no other", () => {
+  it("E01.1-CA08: lists the refused campaigns to correct, in the order served, and no other", () => {
     const list = [
       campaign("a", { status: "published" }),
       campaign("b", { status: "rejected" }),
@@ -279,7 +279,7 @@ describe("E01.1-T02: what the active view shows", () => {
     expect(campaignsToFixOf([])).toEqual([]);
   });
 
-  it("shows three campaigns at most, as the API sorts them, and says when more exist (CA09)", () => {
+  it("E01.1-CA09: shows three campaigns at most, as the API sorts them, and says when more exist (CA09)", () => {
     const four = ["a", "b", "c", "d"].map((id) => campaign(id));
     const shown = campaignsShownOf(four);
     expect(shown.shown.map((each) => each.id)).toEqual(["a", "b", "c"]);
@@ -292,7 +292,7 @@ describe("E01.1-T02: what the active view shows", () => {
     });
   });
 
-  it("gives each state of a campaign a tone and an icon, the word coming with them (CA10)", () => {
+  it("E01.1-CA10: gives each state of a campaign a tone and an icon, the word coming with them (CA10)", () => {
     expect(campaignBadgeOf("rejected")).toEqual({
       tone: "warning",
       icon: "triangle-alert",
@@ -331,7 +331,7 @@ describe("E01.1-T02: what the active view shows", () => {
     ).toBeNull();
   });
 
-  it("shows three lists at most, each with the title of its campaign, none for a list without one or whose campaign is unknown (CA12)", () => {
+  it("E01.1-CA12: shows three lists at most, each with the title of its campaign, none for a list without one or whose campaign is unknown (CA12)", () => {
     const campaigns = [
       campaign("c1", { title: "Winter routine" }),
       campaign("c2", { title: null }),
@@ -374,7 +374,7 @@ describe("E01.1-T02: the badge line of the profile (E01-Q20)", () => {
       graceEndsAt: null,
     }) as unknown as OwnBadge;
 
-  it("writes the whole sentence of an active badge or of one to refresh, dated, and nothing for no badge or one that is not the brand's to show", () => {
+  it("E01.1-CA13: writes the whole sentence of an active badge or of one to refresh, dated, and nothing for no badge or one that is not the brand's to show", () => {
     expect(brandBadgeLineOf(badge("active"))).toEqual({
       key: "badge.label",
       grantedAt: "2026-11-22T10:41:00.000Z",

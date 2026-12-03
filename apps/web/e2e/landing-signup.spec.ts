@@ -47,7 +47,7 @@ const QUEUE_OF_A_SIGNUP = [
 ].sort();
 
 for (const locale of ["fr", "en"] as const) {
-  test(`/${locale}: every sign-up link of the landing opens the real page of its door (EC-15, EC-J9-2)`, async ({
+  test(`E11.1-T02: /${locale}: every sign-up link of the landing opens the real page of its door (EC-15, EC-J9-2)`, async ({
     page,
   }) => {
     const cta = LANDING[locale].common.cta;
@@ -74,7 +74,7 @@ for (const locale of ["fr", "en"] as const) {
   });
 }
 
-test("a brand comes in through the French landing and signs up for real", async ({
+test("E11.5-T02, E11.5-CA10: a brand comes in through the French landing and signs up for real", async ({
   page,
 }) => {
   const t = AUTH_LABELS.fr;
@@ -108,7 +108,7 @@ test("a brand comes in through the French landing and signs up for real", async 
   });
 });
 
-test("a creator comes in through the English landing and signs up for real", async ({
+test("E11.6-T02, E11.6-CA01: a creator comes in through the English landing and signs up for real", async ({
   page,
 }) => {
   const t = AUTH_LABELS.en;

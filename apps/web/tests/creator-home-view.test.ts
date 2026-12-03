@@ -129,7 +129,7 @@ const card = (
   }) as unknown as OpenCampaignCard;
 
 describe("E01.2-T02: the views of the home follow the status of the profile (E01-Q11)", () => {
-  it("is a first visit until the profile is published, and a suspended one is a notice alone", () => {
+  it("E01.2-CA02: is a first visit until the profile is published, and a suspended one is a notice alone", () => {
     expect(creatorHomeModeOf("draft")).toBe("first");
     expect(creatorHomeModeOf("pending_review")).toBe("first");
     expect(creatorHomeModeOf("rejected")).toBe("first");
@@ -139,7 +139,7 @@ describe("E01.2-T02: the views of the home follow the status of the profile (E01
 });
 
 describe("E01.2-T02: the five tasks of a creator that is not published", () => {
-  it("opens with the account done, the profile to complete by section, the preview open, the publication locked and the browsing open", () => {
+  it("E01.2-CA03, E01.2-CA04, E01.2-CA06, E01.2-CA07: opens with the account done, the profile to complete by section, the preview open, the publication locked and the browsing open", () => {
     const tasks = creatorTasksOf(
       summary({ score: 1, missingRequired: MISSING }),
     );
@@ -189,7 +189,7 @@ describe("E01.2-T02: the five tasks of a creator that is not published", () => {
     expect(creatorDoneCountOf(tasks)).toBe(2);
   });
 
-  it("carries the alias to the preview, and none when the account has none (CA05)", () => {
+  it("E01.2-CA05: carries the alias to the preview, and none when the account has none (CA05)", () => {
     expect(creatorTasksOf(summary({ alias: "93JMS4" }))[2]?.detail).toEqual({
       kind: "preview",
       alias: "93JMS4",
@@ -256,7 +256,7 @@ describe("E01.2-T02: the five tasks of a creator that is not published", () => {
 });
 
 describe("E01.2-T02: « À faire » (E01-Q12)", () => {
-  it("asks to verify a network that has no active badge of ownership and no request in course, the main account first", () => {
+  it("E01.2-CA09: asks to verify a network that has no active badge of ownership and no request in course, the main account first", () => {
     const lines = creatorTodoOf(
       [
         network("instagram"),
@@ -303,7 +303,7 @@ describe("E01.2-T02: « À faire » (E01-Q12)", () => {
     ).toEqual([{ kind: "verify", networkCode: "instagram" }]);
   });
 
-  it("then lists the networks whose figures date from more than 90 days, with their date (07 RG50)", () => {
+  it("E01.2-CA10: then lists the networks whose figures date from more than 90 days, with their date (07 RG50)", () => {
     expect(
       creatorTodoOf(
         [
@@ -349,7 +349,7 @@ describe("E01.2-T02: « À faire » (E01-Q12)", () => {
     ]);
   });
 
-  it("has no line, hence no block, when every network is verified and fresh or the profile has no network (CA08)", () => {
+  it("E01.2-CA08: has no line, hence no block, when every network is verified and fresh or the profile has no network (CA08)", () => {
     expect(creatorTodoOf([], [], NOW)).toEqual([]);
     expect(
       creatorTodoOf(
@@ -370,7 +370,7 @@ describe("E01.2-T02: the campaigns shown (E01.2-CA11, CA12)", () => {
     card("e"),
   ];
 
-  it("shows two on a first visit and three once published, in the order served, the closed ones left out", () => {
+  it("E01.2-CA11: shows two on a first visit and three once published, in the order served, the closed ones left out", () => {
     expect(HOME_FEED_SHOWN).toEqual({ first: 2, active: 3 });
     expect(
       feedRowsOf(cards, HOME_FEED_SHOWN.first).map((row) => row.id),
@@ -381,7 +381,7 @@ describe("E01.2-T02: the campaigns shown (E01.2-CA11, CA12)", () => {
     expect(feedRowsOf([], 3)).toEqual([]);
   });
 
-  it("keeps the brand, its logo, the date of its badge, the title and the deadline, and nothing else (D78)", () => {
+  it("E01.2-CA12: keeps the brand, its logo, the date of its badge, the title and the deadline, and nothing else (D78)", () => {
     expect(feedRowsOf(cards, 2)).toEqual([
       {
         id: "b",

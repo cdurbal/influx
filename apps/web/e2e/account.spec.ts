@@ -36,7 +36,7 @@ async function expectNoSideScroll(page: Page): Promise<void> {
   expect(overflow).toBeLessThanOrEqual(0);
 }
 
-test("the preferences show the value, its date and its origin in full; one gesture withdraws (RG34, RG95)", async ({
+test("E20.4-T01, E20.4-CA02, E20.4-CA03, E20.4-CA04: the preferences show the value, its date and its origin in full; one gesture withdraws (RG34, RG95)", async ({
   page,
 }) => {
   const t = ACCOUNT.fr.preferences;
@@ -93,7 +93,7 @@ test("the preferences show the value, its date and its origin in full; one gestu
   ]);
 });
 
-test("the sessions mark this device; closing all signs this one out, told before (RG143, CA33)", async ({
+test("E20.5-T01, E20.5-T02, E20.5-CA01, E20.5-CA03, E20.5-CA04, E20.5-CA05, E20.5-CA06: the sessions mark this device; closing all signs this one out, told before (RG143, CA33)", async ({
   page,
 }) => {
   const t = ACCOUNT.en.sessions;
@@ -208,7 +208,7 @@ function emailSteps(page: Page) {
   return page.getByRole("list", { name: ACCOUNT.fr.email.steps.label });
 }
 
-test("the address is checked before any code is asked: a refusal sends nothing, a good address opens the fresh code, still nothing sent (U33, RG44, RG57)", async ({
+test("E20.3-T03, E20.2-T04, E20.2-CA07, E20.3-CA01, E20.3-CA02, E20.3-CA03, E20.3-CA09: the address is checked before any code is asked: a refusal sends nothing, a good address opens the fresh code, still nothing sent (U33, RG44, RG57)", async ({
   page,
 }) => {
   const t = ACCOUNT.fr;
@@ -279,7 +279,7 @@ test("the address is checked before any code is asked: a refusal sends nothing, 
   expect(calls).toEqual([]);
 });
 
-test("a change of address waits for both codes; the sign-in address stays the old one (RG58, CA34)", async ({
+test("E20.3-T03, E20.3-CA01, E20.3-CA04, E20.3-CA05, E20.3-CA06, E20.3-CA09: a change of address waits for both codes; the sign-in address stays the old one (RG58, CA34)", async ({
   page,
 }) => {
   const auth = AUTH_LABELS.fr;
@@ -409,7 +409,7 @@ const HUB_PATHS = {
   },
 } as const;
 
-test("the page-menu lists the five pages of mon compte of a creator, its profile first, in French then in English (17 §6.0, D74)", async ({
+test("E20.1-T01, E20.1-CA01, E20.1-CA02: the page-menu lists the five pages of mon compte of a creator, its profile first, in French then in English (17 §6.0, D74)", async ({
   page,
 }) => {
   await seedMember(page, {
@@ -514,7 +514,7 @@ function watchPatches(page: Page): Record<string, unknown>[] {
   return bodies;
 }
 
-test("« Mes informations » saves by itself: one PATCH per burst, one body, a round trip sends nothing, never the trading name (RUE-A §2, RG22)", async ({
+test("E20.2-T02, E20.2-CA02, E20.2-CA03, E20.2-CA05: « Mes informations » saves by itself: one PATCH per burst, one body, a round trip sends nothing, never the trading name (RUE-A §2, RG22)", async ({
   page,
 }) => {
   const t = ACCOUNT.fr.details;
@@ -562,7 +562,7 @@ test("« Mes informations » saves by itself: one PATCH per burst, one body, a r
   expect(patches.every((body) => !("companyName" in body))).toBe(true);
 });
 
-test("« Mes informations »: a failed save keeps the answers and tries nothing by itself; « Réessayer » is one call, said once (E20-Q3)", async ({
+test("E20.2-T02, E20.2-CA02, E20.2-CA03: « Mes informations »: a failed save keeps the answers and tries nothing by itself; « Réessayer » is one call, said once (E20-Q3)", async ({
   page,
 }) => {
   const t = ACCOUNT.fr;
@@ -606,7 +606,7 @@ test("« Mes informations »: a failed save keeps the answers and tries nothing 
   ).toBeVisible();
 });
 
-test("« Mes informations » of a brand: the trading name is read-only with a link to the profile, no status, and nothing of them is sent (E20-Q1, E20-Q2)", async ({
+test("E20.2-T03, E20.2-CA04, E20.2-CA06: « Mes informations » of a brand: the trading name is read-only with a link to the profile, no status, and nothing of them is sent (E20-Q1, E20-Q2)", async ({
   page,
 }) => {
   const t = ACCOUNT.fr.details;
@@ -635,7 +635,7 @@ test("« Mes informations » of a brand: the trading name is read-only with a li
   expect(patches[0]).toEqual({ countryCode: "BE" });
 });
 
-test("the page-menu holds « Se déconnecter » below 1 024 px only, and the sub-pages their way back only there (E20-Q4, E20-Q6)", async ({
+test("E20.1-T02, E20.1-CA03, E20.2-CA01: the page-menu holds « Se déconnecter » below 1 024 px only, and the sub-pages their way back only there (E20-Q4, E20-Q6)", async ({
   page,
 }) => {
   const t = ACCOUNT.fr;

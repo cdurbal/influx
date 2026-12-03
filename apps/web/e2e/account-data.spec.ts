@@ -126,7 +126,7 @@ function deletionCalls(page: Page): Request[] {
   return calls;
 }
 
-test("a download, an export, then a deletion in its fold: the word SUPPRIMER and a fresh code each (RG57, RG70, D72, 17 §6.3)", async ({
+test("E20.6-T01, E20.6-T02, E20.7-T01, E20.6-CA01, E20.6-CA02, E20.6-CA03, E20.6-CA04, E20.6-CA05, E20.6-CA06, E20.7-CA01, E20.7-CA02, E20.7-CA03, E20.7-CA04, E20.7-CA05: a download, an export, then a deletion in its fold: the word SUPPRIMER and a fresh code each (RG57, RG70, D72, 17 §6.3)", async ({
   page,
 }) => {
   const address = mailboxAddress("data-requests");

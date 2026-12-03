@@ -8,14 +8,18 @@ import { AUTH_LABELS, expect, open, test } from "./support/journey";
 const T = AUTH_LABELS.fr;
 
 const PAGES = [
-  { path: "/fr/connexion", name: "connexion" },
-  { path: "/fr/inscription", name: "choix de porte" },
-  { path: "/fr/inscription/marque", name: "inscription marque" },
+  { path: "/fr/connexion", name: "connexion", ids: "E11.3-T01" },
+  { path: "/fr/inscription", name: "choix de porte", ids: "E11.1-T01" },
+  {
+    path: "/fr/inscription/marque",
+    name: "inscription marque",
+    ids: "E11.2-T01",
+  },
 ] as const;
 
-for (const { path, name } of PAGES) {
+for (const { path, name, ids } of PAGES) {
   for (const width of [375, 768, 1440]) {
-    test(`axe finds nothing on ${name} at ${width} px, by default and after an empty submit`, async ({
+    test(`${ids}: axe finds nothing on ${name} at ${width} px, by default and after an empty submit`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 900 });
@@ -31,7 +35,9 @@ for (const { path, name } of PAGES) {
     });
   }
 
-  test(`${name} does not scroll horizontally at 320 px`, async ({ page }) => {
+  test(`${ids}: ${name} does not scroll horizontally at 320 px`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await open(page, path);
     await expect(page.locator("h1")).toBeVisible();
@@ -56,7 +62,7 @@ const SCREEN_1 = {
 } as const;
 
 for (const locale of ["fr", "en"] as const) {
-  test(`E11.2-T01, E11.3-T01: screen 1 in ${locale}, the step and the role said once, the notice of the address visible, an underlined link, at 375 and 1440 px`, async ({
+  test(`E11.2-T01, E11.3-T01, E11.2-CA01, E11.2-CA06, E11.3-CA01: screen 1 in ${locale}, the step and the role said once, the notice of the address visible, an underlined link, at 375 and 1440 px`, async ({
     page,
   }) => {
     const t = AUTH_LABELS[locale];
@@ -125,7 +131,7 @@ for (const locale of ["fr", "en"] as const) {
 // E11.1-T02, E11.2-CA02, E11.3-CA02 (RUE-02): the doors are two buttons (E11-Q14) and the line under the card leads to
 // the other page, a client navigation that reloads nothing (RUE-A §1, G3 counted by the net). The line is the same
 // before any typing and whatever the address (RUE-S §5): no `?email=` in its address.
-test("E11.1-T02, E11.3-CA02: the doors are buttons and the line under the card leads to the other page", async ({
+test("E11.1-T02, E11.3-T02, E11.1-CA03, E11.1-CA04, E11.3-CA02: the doors are buttons and the line under the card leads to the other page", async ({
   page,
 }) => {
   const t = T;

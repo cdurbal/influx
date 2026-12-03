@@ -246,10 +246,39 @@ async function differencesOf(
   return differences.map((line) => `${window.width}: ${line}`);
 }
 
+/**
+ * The cases of the fiches (E01a to E20b §6, §7) that the comparison of a couple proves by its structure and its measures,
+ * named in the title of its case (RUE-T3 for the couples of RUE, RUB-T11 for the shell's).
+ */
+const CASES_OF_COUPLE: Readonly<Record<string, string>> = {
+  "E01.0:marque-neuve": "E01.0-T01, E01.0-CA01",
+  "E01.0:marque": "E01.0-T01, E01.0-CA01",
+  "E01.0:createur-neuf": "E01.0-T01, E01.0-CA01",
+  "E01.0:createur": "E01.0-T01, E01.0-CA01",
+  "E01.1:marque-neuve": "RUE-T3, E01.1-T01, E01.1-CA02, E01.1-CA03",
+  "E11.1:porte": "RUE-T3, E11.1-T01, E11.1-CA01, E11.1-CA02",
+  "E11.2:email": "RUE-T3, E11.2-T01, E11.2-CA01",
+  "E11.2:email-erreur": "RUE-T3, E11.2-T01, E11.2-CA04",
+  "E11.3:connexion": "RUE-T3, E11.3-T01, E11.3-CA01",
+  "E11.4:code": "RUE-T3, E11.4-T01, E11.4-CA01, E11.4-CA03, E11.4-CA04",
+  "E11.4:code-connexion": "RUE-T3, E11.4-T01, E11.4-CA01",
+  "E11.4:code-erreur": "RUE-T3, E11.4-T01, E11.4-CA05",
+  "E11.4:code-aide": "RUE-T3, E11.4-T01, E11.4-CA08",
+  "E11.5:infos-marque":
+    "RUE-T3, E11.5-T01, E11.5-CA01, E11.5-CA04, E11.5-CA06, E11.5-CA09",
+  "E11.6:infos-createur": "RUE-T3, E11.6-T01, E11.6-CA01, E11.6-CA03",
+  "E11.7:autre-role": "RUE-T3, E11.7-CA01",
+  "E20.1:hub": "RUE-T3, E20.1-T01, E20.1-CA02",
+  "E20.2:infos": "RUE-T3, E20.2-T01, E20.2-CA01, E20.2-CA07",
+  "E20.3:email": "RUE-T3, E20.3-T01, E20.3-CA01",
+  "E20.4:preferences": "RUE-T3, E20.4-T01, E20.4-CA01, E20.4-CA02",
+  "E20.5:sessions": "RUE-T3, E20.5-T01, E20.5-CA01, E20.5-CA03",
+};
+
 for (const couple of VISUAL_COUPLES) {
   const windows =
     couple.windows ?? VISUAL_WINDOWS[mockupOf(couple.mockup.file).space];
-  test(`RUB-T11 ${couple.id}: N1, N2, N3 at ${windows.map((window) => window.width).join(", ")}`, async ({
+  test(`RUB-T11 ${couple.id}, ${CASES_OF_COUPLE[couple.id] ?? ""}: N1, N2, N3 at ${windows.map((window) => window.width).join(", ")}`, async ({
     context,
   }, testInfo) => {
     test.setTimeout(180_000);

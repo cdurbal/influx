@@ -24,7 +24,7 @@ import {
   title,
 } from "./support/journey";
 
-test("a reload on screen 2 keeps the address and the phrase, and the countdown goes on (RG50, RG111)", async ({
+test("E11.4-T02, E11.4-CA07: a reload on screen 2 keeps the address and the phrase, and the countdown goes on (RG50, RG111)", async ({
   page,
 }) => {
   const t = AUTH_LABELS.fr;
@@ -50,7 +50,7 @@ test("a reload on screen 2 keeps the address and the phrase, and the countdown g
   expect(Number(left)).toBeGreaterThan(0);
 });
 
-test("a reload on screen 3 of a door keeps the verified address, not the answers (RG111, D66)", async ({
+test("E11.5-CA01: a reload on screen 3 of a door keeps the verified address, not the answers (RG111, D66)", async ({
   page,
 }) => {
   const t = AUTH_LABELS.en;
@@ -77,7 +77,7 @@ test("a reload on screen 3 of a door keeps the verified address, not the answers
   await expect(termsBox(page, t)).not.toBeChecked();
 });
 
-test("a reload after the code on the sign-in or the doors page asks for the door, then screen 3 (RG3, D66)", async ({
+test("E11.4-T01, E11.4-T05, E11.4-CA01, E11.4-CA03, E11.4-CA08, E11.4-CA09, E11.4-CA10: a reload after the code on the sign-in or the doors page asks for the door, then screen 3 (RG3, D66)", async ({
   page,
 }) => {
   const t = AUTH_LABELS.fr;
@@ -172,7 +172,7 @@ test("a reload after the code on the sign-in or the doors page asks for the door
   ).toBeVisible();
 });
 
-test("a change of language on screens 2 and 3 keeps the phrase and the answers, and unticks terms and consent (RG130, RG32, D66)", async ({
+test("E11.6-T02, E11.1-CA05, E11.5-CA05, E11.5-CA07: a change of language on screens 2 and 3 keeps the phrase and the answers, and unticks terms and consent (RG130, RG32, D66)", async ({
   page,
 }) => {
   const fr = AUTH_LABELS.fr;
@@ -217,7 +217,7 @@ test("a change of language on screens 2 and 3 keeps the phrase and the answers, 
   await expect(consentBox(page, fr, "advertiser")).not.toBeChecked();
 });
 
-test("“change address” then a reload starts again from screen 1 (D66)", async ({
+test("E11.4-T02, E11.4-CA02: “change address” then a reload starts again from screen 1 (D66)", async ({
   page,
 }) => {
   const t = AUTH_LABELS.en;
@@ -237,7 +237,7 @@ test("“change address” then a reload starts again from screen 1 (D66)", asyn
   await expect(page.getByLabel(t.step1.emailLabel)).toHaveValue("");
 });
 
-test("the door chosen becomes the URL, and a reload stays on that door (RG3, D66)", async ({
+test("E11.1-T02, E11.2-T02, E11.2-CA02: the door chosen becomes the URL, and a reload stays on that door (RG3, D66)", async ({
   page,
 }) => {
   const t = AUTH_LABELS.fr;

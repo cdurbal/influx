@@ -22,7 +22,7 @@ import {
 } from "@/lib/member-paths";
 
 describe("emailFormMessage (05 RG11, RG112)", () => {
-  it("asks for an address, a valid shape, 254 characters at most", () => {
+  it("E11.2-T03: asks for an address, a valid shape, 254 characters at most", () => {
     expect(emailFormMessage("  ")).toBe("required");
     expect(emailFormMessage("name@")).toBe("format");
     expect(emailFormMessage(`${"a".repeat(250)}@b.co`)).toBe("tooLong");
@@ -52,7 +52,7 @@ describe("the code field (17 §3.2)", () => {
     expect(codeFormMessage("123456")).toBeNull();
   });
 
-  it("announces the countdown every ten seconds and at the last one", () => {
+  it("E11.4-T04, E11.4-CA07: announces the countdown every ten seconds and at the last one", () => {
     expect(announcedSeconds(60)).toBe(60);
     expect(announcedSeconds(59)).toBe(60);
     expect(announcedSeconds(41)).toBe(50);
@@ -61,7 +61,7 @@ describe("the code field (17 §3.2)", () => {
     expect(announcedSeconds(0)).toBe(0);
   });
 
-  it("E11.4-T04: shows the countdown for 60 s, then the resend in its place, nothing beside a closed field (RG50)", () => {
+  it("E11.4-T04, E11.4-CA07: shows the countdown for 60 s, then the resend in its place, nothing beside a closed field (RG50)", () => {
     expect(resendLineOf(60, false)).toBe("countdown");
     expect(resendLineOf(1, false)).toBe("countdown");
     expect(resendLineOf(1, true)).toBe("countdown");
@@ -71,7 +71,7 @@ describe("the code field (17 §3.2)", () => {
 });
 
 describe("verifyStepOf (17 §2.5; 05 RG66 to RG69, RG137)", () => {
-  it("routes by the real role, with the notice only when a door was chosen (RG67)", () => {
+  it("E11.7-T01, E11.7-CA01: routes by the real role, with the notice only when a door was chosen (RG67)", () => {
     const signedIn = {
       outcome: "signed_in",
       role: "creator",
@@ -101,7 +101,7 @@ describe("verifyStepOf (17 §2.5; 05 RG66 to RG69, RG137)", () => {
     });
   });
 
-  it("keeps the field after a wrong code, closes it after the fifth, an expired code, a lost journey, the network ceiling (RUE-B E11-Q12)", () => {
+  it("E11.4-CA05: keeps the field after a wrong code, closes it after the fifth, an expired code, a lost journey, the network ceiling (RUE-B E11-Q12)", () => {
     expect(verifyStepOf({ outcome: "invalid", attemptsLeft: 3 }, true)).toEqual(
       {
         kind: "codeError",
@@ -178,7 +178,7 @@ describe("contactFormMessage (05 RG65; 17 §3.3)", () => {
 });
 
 describe("frameOf and alternativeOf (RUE-02, E11a §2, §5)", () => {
-  it("gives the doors a wide column with no card, the details a wide card, the rest the narrow card", () => {
+  it("E11.1-CA01: gives the doors a wide column with no card, the details a wide card, the rest the narrow card", () => {
     expect(frameOf({ kind: "door", detailsEmail: null })).toEqual({
       width: "wide",
       card: false,
@@ -197,7 +197,7 @@ describe("frameOf and alternativeOf (RUE-02, E11a §2, §5)", () => {
     });
   });
 
-  it("says « already registered » under the doors and the sign-up address, « no account yet » under the sign-in address", () => {
+  it("E11.1-CA04, E11.3-CA02: says « already registered » under the doors and the sign-up address, « no account yet » under the sign-in address", () => {
     expect(alternativeOf({ kind: "door", detailsEmail: null }, null)).toBe(
       "haveAccount",
     );
@@ -209,7 +209,7 @@ describe("frameOf and alternativeOf (RUE-02, E11a §2, §5)", () => {
     );
   });
 
-  it("says nothing after a code verified on the sign-in page, nor on the other steps", () => {
+  it("E11.1-CA04: says nothing after a code verified on the sign-in page, nor on the other steps", () => {
     expect(
       alternativeOf({ kind: "door", detailsEmail: "a@b.co" }, null),
     ).toBeNull();

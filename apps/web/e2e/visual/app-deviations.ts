@@ -1,6 +1,7 @@
 // The differences of the couples submitted to the founder (RUB line 11; 22-refonte-ux-ui/05 §3, §8):
 // each is either corrected by a `fix` or written in 06b §7 with the founder's consent, there is no
-// third way. D1 to D4 were granted at F1 (2026-11-27) and are written there. app.spec.ts requires
+// third way. RUB-11-D1 to D4 were granted at F1 of RUB (2026-11-27), the differences of RUE (RUE-02 to RUE-08)
+// at F1 of RUE (2026-12-03, « je valide la recette »), and all are written in 06b §7. app.spec.ts requires
 // exactly these differences: a new one fails, and so does one that no longer shows (a fix removes its
 // entry; a consent writes it in 06b §7 and keeps it here, its status changed). Pure data, read by
 // app.spec.ts and tests/visual-compare.test.ts.
@@ -16,7 +17,7 @@ export type SubmittedDeviation = {
   /** Why the application differs, and what it rests on. */
   why: string;
   /** `submitted`: awaiting F1; `granted`: written in 06b §7 (date, consent). */
-  status: "submitted" | "granted";
+  status: "granted" | "granted";
 };
 
 const NARROW = [375, 768] as const;
@@ -130,7 +131,7 @@ function shellDeviations(state: {
 /**
  * The causes of the differences of the entry couples (RUE-02; E11a §3, §5; rue/modele-archi.md, modele-ux.md,
  * modele-secu.md): each is a decision of the jalon that departs from a mockup, shown to the founder at F1
- * (rue-fiche invariant 13, status `submitted`: none is written in 06b §7 before his consent).
+ * (rue-fiche invariant 13); granted at F1 of RUE on 2026-12-03 (« je valide la recette »), each written in 06b §7.
  */
 const ENTRY_CAUSES = {
   language: {
@@ -313,7 +314,7 @@ function entryDeviations(
       widths: item.widths,
       lines: item.lines,
       why,
-      status: "submitted" as const,
+      status: "granted" as const,
     };
   });
 }
@@ -644,7 +645,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E01.1-S02[0] <h2> y: 147.59375 → 179.59375 (32.00 px > 1 px)",
       ],
       why: "C02 (RUB): the head of a page is a flex column with a 16 px padding above and below its title, and the title sits in a row at the width of its text; the mockup's head has neither",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-05-D2",
@@ -656,7 +657,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E01.1-S02[0] <h2> y: 156.4375 → 188.4375 (32.00 px > 1 px)",
       ],
       why: "C02 (RUB): the head of a page is a flex column with a 16 px padding above and below its title, and the title sits in a row at the width of its text; the mockup's head has neither",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-05-D3",
@@ -668,7 +669,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E01.1-S02[0] <h2> y: 124.578125 → 156.578125 (32.00 px > 1 px)",
       ],
       why: "C02 (RUB): the head of a page is a flex column with a 16 px padding above and below its title, and the title sits in a row at the width of its text; the mockup's head has neither",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-05-D4",
@@ -680,7 +681,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E01.1-S02[0] <h2> y: 128.171875 → 160.171875 (32.00 px > 1 px)",
       ],
       why: "C02 (RUB): the head of a page is a flex column with a 16 px padding above and below its title, and the title sits in a row at the width of its text; the mockup's head has neither",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-05-D5",
@@ -700,7 +701,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 guide: aria line 8: "      - text: \\"Compléter votre profil de marque 10 informations : secteur principal, taille d\'entreprise, marchés visés et 7 autres.\\"" → "      - text: \\"À faire Compléter votre profil de marque 10 informations : secteur principal, taille d\'entreprise, marchés visés et 7 autres.\\""',
       ],
       why: "E01-Q1, E01-Q16, RU-29 (RUE-P, RUE-B): each row says its state in words for a screen reader (« À faire », « Verrouillée »; C43 stateLabels), the review is said without the delay « 8 heures ouvrées » (no contract serves it), the first task is the account done; the mockup's rows have none of these words",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-05-D6",
@@ -710,7 +711,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E01.1-S06[0] <div> y: 373.46875 → 421.46875 (48.00 px > 1 px)",
       ],
       why: "E01-Q16 (RUE-B): the bar of C43 is a decorative SVG whose width is an attribute (no inline style, CA22), the mockup's a div and a span; same height, same fill",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-05-D7",
@@ -720,7 +721,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E01.1-S06[0] <div> y: 332.71875 → 380.71875 (48.00 px > 1 px)",
       ],
       why: "E01-Q16 (RUE-B): the bar of C43 is a decorative SVG whose width is an attribute (no inline style, CA22), the mockup's a div and a span; same height, same fill",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-05-D8",
@@ -730,7 +731,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E01.1-S06[0] <div> y: 324.859375 → 372.859375 (48.00 px > 1 px)",
       ],
       why: "E01-Q16 (RUE-B): the bar of C43 is a decorative SVG whose width is an attribute (no inline style, CA22), the mockup's a div and a span; same height, same fill",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-05-D9",
@@ -740,7 +741,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E01.1-S06[0] <div> y: 328.453125 → 376.453125 (48.00 px > 1 px)",
       ],
       why: "E01-Q16 (RUE-B): the bar of C43 is a decorative SVG whose width is an attribute (no inline style, CA22), the mockup's a div and a span; same height, same fill",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-05-D10",
@@ -749,7 +750,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E01.1-S09[0] <a> box-shadow: color(srgb 0.113725 0.839216 0.541176 / 0.25) 0px 4px 14px 0px → rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, color(srgb 0.113725 0.839216 0.541176 / 0.25) 0px 4px 14px 0px",
       ],
       why: "C10 (RUB): the glow of the primary button is written by Tailwind after its four reset layers (transparent): the same drawn shadow, another computed string (as RUE-02-D8)",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-05-D11",
@@ -766,7 +767,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E01.1-S12[0] <a> y: 872.75 → 904.75 (32.00 px > 1 px)",
       ],
       why: "E01.1-CA07 (D86): « Créer un brouillon » is a gesture (POST /v1/me/campaigns, busy, double click without effect), a button of C11 without href and not a link; same words, same look, a radius for its focus ring and a 44 px target by a pseudo-element",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-05-D12",
@@ -784,7 +785,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E01.1-S12[0] <a> y: 656.9375 → 690.9375 (34.00 px > 1 px)",
       ],
       why: "E01.1-CA07 (D86): « Créer un brouillon » is a gesture (POST /v1/me/campaigns, busy, double click without effect), a button of C11 without href and not a link; same words, same look, a radius for its focus ring and a 44 px target by a pseudo-element",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-05-D13",
@@ -802,7 +803,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E01.1-S12[0] <a> y: 649.078125 → 683.078125 (34.00 px > 1 px)",
       ],
       why: "E01.1-CA07 (D86): « Créer un brouillon » is a gesture (POST /v1/me/campaigns, busy, double click without effect), a button of C11 without href and not a link; same words, same look, a radius for its focus ring and a 44 px target by a pseudo-element",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-05-D14",
@@ -820,7 +821,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E01.1-S12[0] <a> y: 652.671875 → 686.671875 (34.00 px > 1 px)",
       ],
       why: "E01.1-CA07 (D86): « Créer un brouillon » is a gesture (POST /v1/me/campaigns, busy, double click without effect), a button of C11 without href and not a link; same words, same look, a radius for its focus ring and a 44 px target by a pseudo-element",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-05-D15",
@@ -845,7 +846,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N3 content: beyond 0.5 % of the zone",
       ],
       why: "Consequence of RUE-05-D1 to D5: the rows of C43 are a wrapping line (no arbitrary grid column, CA22) with 4 px less of height by row, every box under the head 16 to 48 px lower, and the zone of N3 differs by the same boxes",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-05-D16",
@@ -870,7 +871,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N3 content: beyond 0.5 % of the zone",
       ],
       why: "Consequence of RUE-05-D1 to D5: the rows of C43 are a wrapping line (no arbitrary grid column, CA22) with 4 px less of height by row, every box under the head 16 to 48 px lower, and the zone of N3 differs by the same boxes",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-05-D17",
@@ -895,7 +896,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N3 content: beyond 0.5 % of the zone",
       ],
       why: "Consequence of RUE-05-D1 to D5: the rows of C43 are a wrapping line (no arbitrary grid column, CA22) with 4 px less of height by row, every box under the head 16 to 48 px lower, and the zone of N3 differs by the same boxes",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-05-D18",
@@ -920,7 +921,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N3 content: beyond 0.5 % of the zone",
       ],
       why: "Consequence of RUE-05-D1 to D5: the rows of C43 are a wrapping line (no arbitrary grid column, CA22) with 4 px less of height by row, every box under the head 16 to 48 px lower, and the zone of N3 differs by the same boxes",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
   ],
   "E11.1:porte": entryDeviations([
@@ -2208,7 +2209,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 23: null → "        - /url: {variable}"',
       ],
       why: "C06 (RUB) `hub`: the title of a row is a link inside a paragraph, the mockup's a bare link; the list is named by its label; the address under the title is the `meta` of C02, a text and not a paragraph; from 1 024 px « Se déconnecter » is not on the page, the column of the shell holds it (E20-Q4)",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D2",
@@ -2235,7 +2236,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N1 page: icons: chevron-right,chevron-right,chevron-right,chevron-right,chevron-right,log-out → chevron-right,chevron-right,chevron-right,chevron-right,chevron-right",
       ],
       why: "C06 (RUB) `hub`: the title of a row is a link inside a paragraph, the mockup's a bare link; the list is named by its label; the address under the title is the `meta` of C02, a text and not a paragraph; from 1 024 px « Se déconnecter » is not on the page, the column of the shell holds it (E20-Q4)",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D3",
@@ -2245,7 +2246,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.1-S01[0] <h1> height: 23 → 26 (3.00 px > 1 px)",
       ],
       why: "C02 (RUB): the title is set on a 26 px line, the mockup's on 23 px, and sits in a row at the width of its text",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D4",
@@ -2256,7 +2257,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.1-S01[0] <h1> height: 23 → 26 (3.00 px > 1 px)",
       ],
       why: "C02 (RUB): the title is set on a 26 px line, the mockup's on 23 px, and sits in a row at the width of its text",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D5",
@@ -2267,14 +2268,14 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.1-S01[0] <h1> height: 23 → 26 (3.00 px > 1 px)",
       ],
       why: "C02 (RUB): the title is set on a 26 px line, the mockup's on 23 px, and sits in a row at the width of its text",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D6",
       widths: [375, 768, 1280, 1440],
       lines: ["N2 E20.1-S02[0] <p> tag: p → div"],
       why: "C02 (RUB): `meta` is a `div`, the mockup's address is a paragraph",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D7",
@@ -2287,7 +2288,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.1-S03[4] <li> height: 75.484375 → 71.484375 (4.00 px > 1 px)",
       ],
       why: "C06 `hub` (RUB): a row is 4 px lower than the mockup's; RowList is delivered equal to its backoffice twin and is not changed in RUE",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D8",
@@ -2300,7 +2301,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.1-S03[4] <li> height: 75.484375 → 71.484375 (4.00 px > 1 px)",
       ],
       why: "C06 `hub` (RUB): a row is 4 px lower than the mockup's; RowList is delivered equal to its backoffice twin and is not changed in RUE",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D9",
@@ -2318,7 +2319,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.1-S04[4] <span> width: 299 → 295 (4.00 px > 1 px)",
       ],
       why: "C06 (RUB): the sentence of a row is a `div` of the body (the mockup's a `span`), 4 px narrower because the chevron beside it is 20 px wide",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D10",
@@ -2336,7 +2337,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.1-S04[4] <span> width: 668.40625 → 664.40625 (4.00 px > 1 px)",
       ],
       why: "C06 (RUB): the sentence of a row is a `div` of the body (the mockup's a `span`), 4 px narrower because the chevron beside it is 20 px wide",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D11",
@@ -2354,7 +2355,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.1-S04[4] <span> width: 724 → 720.015625 (3.98 px > 1 px)",
       ],
       why: "C06 (RUB): the sentence of a row is a `div` of the body (the mockup's a `span`), 4 px narrower because the chevron beside it is 20 px wide",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D12",
@@ -2372,7 +2373,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.1-S04[4] <span> width: 724 → 720 (4.00 px > 1 px)",
       ],
       why: "C06 (RUB): the sentence of a row is a `div` of the body (the mockup's a `span`), 4 px narrower because the chevron beside it is 20 px wide",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D13",
@@ -2400,14 +2401,14 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.1-S05[4] <svg> height: 16 → 20 (4.00 px > 1 px)",
       ],
       why: "C06 `hub` (RUB) draws the chevron at 20 px in secondary text, the mockup's is 16 px in tertiary text (E20-Q5); RowList is delivered equal to its backoffice twin and is not changed in RUE",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D14",
       widths: [1280, 1440],
       lines: ["N2 E20.1-S06[0] <button>: missing from the candidate"],
       why: "E20-Q4: « Se déconnecter » is on the page below 1 024 px; from there the column of the shell holds it, whereas the mockup shows it at every width",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D15",
@@ -2438,7 +2439,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.1-S06[0] <button> y: 604.796875 → 623.796875 (19.00 px > 1 px)",
       ],
       why: "Nothing of its own: the head of C02 is 16 px taller above its title and 23 px taller at the address, the rows of C06 are 4 px lower, and everything under them moves by the sum (causes: S01, S02, S03)",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D16",
@@ -2469,7 +2470,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.1-S06[0] <button> y: 591.953125 → 610.953125 (19.00 px > 1 px)",
       ],
       why: "Nothing of its own: the head of C02 is 16 px taller above its title and 23 px taller at the address, the rows of C06 are 4 px lower, and everything under them moves by the sum (causes: S01, S02, S03)",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D17",
@@ -2499,7 +2500,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.1-S05[4] <svg> y: 461.25 → 480.25 (19.00 px > 1 px)",
       ],
       why: "Nothing of its own: the head of C02 is 16 px taller above its title and 23 px taller at the address, the rows of C06 are 4 px lower, and everything under them moves by the sum (causes: S01, S02, S03)",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D18",
@@ -2529,14 +2530,14 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.1-S05[4] <svg> y: 464.84375 → 483.84375 (19.00 px > 1 px)",
       ],
       why: "Nothing of its own: the head of C02 is 16 px taller above its title and 23 px taller at the address, the rows of C06 are 4 px lower, and everything under them moves by the sum (causes: S01, S02, S03)",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D19",
       widths: [375, 768, 1280, 1440],
       lines: ["N3 content: beyond 0.5 % of the zone"],
       why: "The zone differs by the geometry of C02 and C06 above and by the 20 px chevrons",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
   ],
   "E20.2:infos": [
@@ -2568,7 +2569,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N1 page: icons: chevron-left,check,chevron-down → chevron-left,clock,chevron-right",
       ],
       why: "E20-Q1: the trading name is read-only here, with the help of its key and « Modifier dans mon profil » (no « raison sociale » sentence); E20-Q2: a brand has no declared status; C25 at rest draws a clock and its text sits in the paragraph; « Votre compte » is a section (a region), not a form; « Vous vous connectez avec {address}. » keeps the full stop of its key and its button is a button, the mockup's a link, with the explanation `email.how` (RG58, frozen) after it in the tree; the way back reads « Retour à » for a screen reader (E20-Q6)",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D21",
@@ -2597,21 +2598,21 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N1 page: icons: check,chevron-down → clock,chevron-right",
       ],
       why: "E20-Q1: the trading name is read-only here, with the help of its key and « Modifier dans mon profil » (no « raison sociale » sentence); E20-Q2: a brand has no declared status; C25 at rest draws a clock and its text sits in the paragraph; « Votre compte » is a section (a region), not a form; « Vous vous connectez avec {address}. » keeps the full stop of its key and its button is a button, the mockup's a link, with the explanation `email.how` (RG58, frozen) after it in the tree; the way back reads « Retour à » for a screen reader (E20-Q6)",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D22",
       widths: [375, 768],
       lines: accountCountryLines([22, 23, 24, 25]),
       why: "The list of countries holds every country the application knows, the mockup lists three of them",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D23",
       widths: [1280, 1440],
       lines: accountCountryLines([20, 21, 22, 23]),
       why: "The list of countries holds every country the application knows, the mockup lists three of them",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D24",
@@ -2625,7 +2626,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.2-S01[0] <a> width: 343 → 102.921875 (240.08 px > 1 px)",
       ],
       why: "C11 (E20-Q6): the way back is drawn at the height of its text and reaches 44 px by its touch zone (a positioned element, 12 px corners for its focus ring), as wide as its text; the mockup's link is as wide as its line",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D25",
@@ -2639,7 +2640,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.2-S01[0] <a> width: 712.40625 → 102.921875 (609.48 px > 1 px)",
       ],
       why: "C11 (E20-Q6): the way back is drawn at the height of its text and reaches 44 px by its touch zone (a positioned element, 12 px corners for its focus ring), as wide as its text; the mockup's link is as wide as its line",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D26",
@@ -2648,14 +2649,14 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.2-S02[0] <div> height: 56.6875 → 59.6875 (3.00 px > 1 px)",
       ],
       why: "C02 (RUB): the row of the title and of the save status is 3 px higher, the title sitting on a 26 px line",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D27",
       widths: [768, 1280, 1440],
       lines: ["N2 E20.2-S02[0] <div> height: 23 → 26 (3.00 px > 1 px)"],
       why: "C02 (RUB): the row of the title and of the save status is 3 px higher, the title sitting on a 26 px line",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D28",
@@ -2665,14 +2666,14 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.2-S03[0] <p> width: 192.59375 → 343 (150.41 px > 1 px)",
       ],
       why: "C25 (RUB): the status is a paragraph of the head, with no row gap, as wide as its line below 640 px where the mockup's is as wide as its text",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D29",
       widths: [768, 1280, 1440],
       lines: ["N2 E20.2-S03[0] <p> row-gap: 8px → normal"],
       why: "C25 (RUB): the status is a paragraph of the head, with no row gap, as wide as its line below 640 px where the mockup's is as wide as its text",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D30",
@@ -2683,7 +2684,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.2-S05[0] <h2> height: 24.796875 → 20.796875 (4.00 px > 1 px)",
       ],
       why: "C03 (RUB) `account`: the title of a section is 20.8 px high and as wide as its text, the mockup's 24.8 px (a line height inherited) and as wide as its line",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D31",
@@ -2694,7 +2695,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.2-S05[0] <h2> height: 24.796875 → 20.796875 (4.00 px > 1 px)",
       ],
       why: "C03 (RUB) `account`: the title of a section is 20.8 px high and as wide as its text, the mockup's 24.8 px (a line height inherited) and as wide as its line",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D32",
@@ -2705,7 +2706,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.2-S05[0] <h2> height: 24.796875 → 20.796875 (4.00 px > 1 px)",
       ],
       why: "C03 (RUB) `account`: the title of a section is 20.8 px high and as wide as its text, the mockup's 24.8 px (a line height inherited) and as wide as its line",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D33",
@@ -2715,7 +2716,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.2-S07[0] <select> padding-right: 48px → 16px",
       ],
       why: "C18: the native list draws no chevron, so it keeps 16 px of padding on the right (the mockup reserves 48 px for its icon) and a normal line height",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D34",
@@ -2726,7 +2727,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.2-S10[0] <h2> height: 24.796875 → 20.796875 (4.00 px > 1 px)",
       ],
       why: "C03 (RUB) `account`: the title of a section is 20.8 px high and as wide as its text, the mockup's 24.8 px (a line height inherited) and as wide as its line",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D35",
@@ -2737,7 +2738,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.2-S10[0] <h2> height: 24.796875 → 20.796875 (4.00 px > 1 px)",
       ],
       why: "C03 (RUB) `account`: the title of a section is 20.8 px high and as wide as its text, the mockup's 24.8 px (a line height inherited) and as wide as its line",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D36",
@@ -2748,7 +2749,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.2-S10[0] <h2> height: 24.796875 → 20.796875 (4.00 px > 1 px)",
       ],
       why: "C03 (RUB) `account`: the title of a section is 20.8 px high and as wide as its text, the mockup's 24.8 px (a line height inherited) and as wide as its line",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D37",
@@ -2757,7 +2758,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.2-S11[0] <div> height: 113.375 → 117.59375 (4.22 px > 1 px)",
       ],
       why: "C05 `readonly` (RUB): the panel is 4 px higher below 640 px, where its button, which reaches 44 px by its touch zone, wraps under the address",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D38",
@@ -2767,7 +2768,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.2-S12[0] <a> stacking: static/auto → relative/auto",
       ],
       why: "C10 (RUB): « Changer d'adresse » is a button (the mockup's a link) and a positioned element for its touch zone",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D39",
@@ -2787,7 +2788,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.2-S13[0] <p> y: 1091.578125 → 1029.25 (62.33 px > 1 px)",
       ],
       why: "Nothing of its own: the head of C02, the 4 px lower titles of C03 and the panel move what comes under them (causes: S01 to S12)",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D40",
@@ -2804,7 +2805,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.2-S10[0] <h2> y: 683.6875 → 686.734375 (3.05 px > 1 px)",
       ],
       why: "Nothing of its own: the head of C02, the 4 px lower titles of C03 and the panel move what comes under them (causes: S01 to S12)",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D41",
@@ -2823,7 +2824,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.2-S13[0] <p> y: 718.34375 → 720.546875 (2.20 px > 1 px)",
       ],
       why: "Nothing of its own: the head of C02, the 4 px lower titles of C03 and the panel move what comes under them (causes: S01 to S12)",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D42",
@@ -2842,14 +2843,14 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.2-S13[0] <p> y: 721.9375 → 724.140625 (2.20 px > 1 px)",
       ],
       why: "Nothing of its own: the head of C02, the 4 px lower titles of C03 and the panel move what comes under them (causes: S01 to S12)",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D43",
       widths: [375, 768, 1280, 1440],
       lines: ["N3 content: beyond 0.5 % of the zone"],
       why: "The zone differs by the geometry above, by the structure told in N1 (the trading name, the status, the address block) and by the options of the list",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
   ],
   // RUE-08 (E20.3): the first step of the change of address; the first section is the one of the details, so its lines are those of RUE-07 (the same causes), then what the steps add.
@@ -2879,7 +2880,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N1 page: icons: chevron-left,check,chevron-down → chevron-left,clock,chevron-right",
       ],
       why: "E20-Q1: the trading name is read-only here, with the help of its key and « Modifier dans mon profil » (no « raison sociale » sentence); E20-Q2: a brand has no declared status; C25 at rest draws a clock and its text sits in the paragraph; « Votre compte » is a section (a region), not a form; « Vous vous connectez avec {address}. » keeps the full stop of its key and its button is a button, the mockup's a link, with the explanation `email.how` (RG58, frozen) after it in the tree; the way back reads « Retour à » for a screen reader (E20-Q6)",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-08-D2",
@@ -2905,7 +2906,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N1 page: icons: check,chevron-down → clock,chevron-right",
       ],
       why: "E20-Q1: the trading name is read-only here, with the help of its key and « Modifier dans mon profil » (no « raison sociale » sentence); E20-Q2: a brand has no declared status; C25 at rest draws a clock and its text sits in the paragraph; « Votre compte » is a section (a region), not a form; « Vous vous connectez avec {address}. » keeps the full stop of its key and its button is a button, the mockup's a link, with the explanation `email.how` (RG58, frozen) after it in the tree; the way back reads « Retour à » for a screen reader (E20-Q6)",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-08-D3",
@@ -3159,7 +3160,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 25: null → "    - option \\"Zimbabwe\\""',
       ],
       why: "The list of countries holds every country the application knows, the mockup lists three of them",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-08-D4",
@@ -3413,14 +3414,14 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 23: null → "    - option \\"Zimbabwe\\""',
       ],
       why: "The list of countries holds every country the application knows, the mockup lists three of them",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-08-D5",
       widths: [375, 768, 1280, 1440],
       lines: ["N3 content: beyond 0.5 % of the zone"],
       why: "The zone differs by the geometry above, by the structure told in N1 (the trading name, the status, the address block) and by the options of the list",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-08-D6",
@@ -3431,7 +3432,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 41: "    - listitem: Saisir les deux codes reçus" → "    - listitem: à venir Saisir les deux codes reçus"',
       ],
       why: "C51 (E20-Q11): the state of each step is written for a screen reader (« étape en cours », « à venir », « étape faite »), the mockup's list says it by its color alone (P7); the check of a done step is a shape",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-08-D7",
@@ -3442,7 +3443,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 39: "    - listitem: Saisir les deux codes reçus" → "    - listitem: à venir Saisir les deux codes reçus"',
       ],
       why: "C51 (E20-Q11): the state of each step is written for a screen reader (« étape en cours », « à venir », « étape faite »), the mockup's list says it by its color alone (P7); the check of a done step is a shape",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-08-D8",
@@ -3451,7 +3452,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 43: "  - textbox \\"Nouvelle adresse e-mail\\": claire@maison-azur" → "  - textbox \\"Nouvelle adresse e-mail\\""',
       ],
       why: "E20.3-S03: the mockup's script writes a sample address in the field; the application's field is empty until the member types",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-08-D9",
@@ -3460,7 +3461,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 41: "  - textbox \\"Nouvelle adresse e-mail\\": claire@maison-azur" → "  - textbox \\"Nouvelle adresse e-mail\\""',
       ],
       why: "E20.3-S03: the mockup's script writes a sample address in the field; the application's field is empty until the member types",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-08-D10",
@@ -3470,7 +3471,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 47: "    - /url: {variable}" → null',
       ],
       why: "E20.3-S06 (C10): « Annuler » is a button of the page that leaves step 1 (no navigation, E20.3-CA03); the mockup's is a link to the anchor of the details",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-08-D11",
@@ -3480,14 +3481,14 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 45: "    - /url: {variable}" → null',
       ],
       why: "E20.3-S06 (C10): « Annuler » is a button of the page that leaves step 1 (no navigation, E20.3-CA03); the mockup's is a link to the anchor of the details",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-08-D12",
       widths: [375, 768, 1280, 1440],
       lines: ["N2 E20.3-S03[0] <input> outline-style: none → solid"],
       why: "E20.3 §5: the field takes the focus on arrival at step 1, its ring is drawn; the mockup's field is not focused",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-08-D13",
@@ -3496,7 +3497,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.3-S06[0] <button> box-shadow: color(srgb 0.113725 0.839216 0.541176 / 0.25) 0px 4px 14px 0px → rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, color(srgb 0.113725 0.839216 0.541176 / 0.25) 0px 4px 14px 0px",
       ],
       why: "C10 (RUB): the glow of the primary button is the same one, written after the four empty layers of the shadow stack of the buttons (as at E11.2-S07, E01.1-S09)",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-08-D14",
@@ -3508,7 +3509,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.3-S06[0] <button> y: 1305.5625 → 1239.234375 (66.33 px > 1 px)",
       ],
       why: "Nothing of its own: what precedes it (the head of C02, the titles of C03, the panel of C05, the details above) moves the steps and the field by the geometry of the first section",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-08-D15",
@@ -3519,21 +3520,21 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.3-S06[0] <button> y: 1027.5625 → 1023.71875 (3.84 px > 1 px)",
       ],
       why: "Nothing of its own: what precedes it (the head of C02, the titles of C03, the panel of C05, the details above) moves the steps and the field by the geometry of the first section",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-08-D16",
       widths: [1280],
       lines: ["N2 E20.3-S01[0] <ol> y: 706.03125 → 709.34375 (3.31 px > 1 px)"],
       why: "Nothing of its own: what precedes it (the head of C02, the titles of C03, the panel of C05, the details above) moves the steps and the field by the geometry of the first section",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-08-D17",
       widths: [1440],
       lines: ["N2 E20.3-S01[0] <ol> y: 709.625 → 712.9375 (3.31 px > 1 px)"],
       why: "Nothing of its own: what precedes it (the head of C02, the titles of C03, the panel of C05, the details above) moves the steps and the field by the geometry of the first section",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
   ],
   "E20.4:preferences": [
@@ -3551,7 +3552,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 17: "      - text: Votre compte et vos accès sont inchangés." → null',
       ],
       why: "C05 `readonly` is a text holding the state and the date and origin, the mockup's `.ro` a paragraph; C65 draws each line as a list item holding its text, the mockup's list items hold a text node",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D45",
@@ -3566,7 +3567,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 15: "      - text: Votre compte et vos accès sont inchangés." → null',
       ],
       why: "C05 `readonly` is a text holding the state and the date and origin, the mockup's `.ro` a paragraph; C65 draws each line as a list item holding its text, the mockup's list items hold a text node",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D46",
@@ -3579,7 +3580,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.4-S01[0] <header> height: 52.6875 → 96.53125 (43.84 px > 1 px)",
       ],
       why: "C02 (RUB): the head has 16 px of padding above and below its title, the mockup's none, and 12 px between its lines, the mockup's 8",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D47",
@@ -3592,7 +3593,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.4-S01[0] <header> height: 23 → 70 (47.00 px > 1 px)",
       ],
       why: "C02 (RUB): the head has 16 px of padding above and below its title, the mockup's none, and 12 px between its lines, the mockup's 8",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D48",
@@ -3603,7 +3604,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.4-S02[0] <h2> height: 24.796875 → 20.796875 (4.00 px > 1 px)",
       ],
       why: "C03 (RUB) `account`: the title of a section is 20.8 px high and as wide as its text, the mockup's 24.8 px (a line height inherited) and as wide as its line",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D49",
@@ -3614,7 +3615,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.4-S02[0] <h2> height: 24.796875 → 20.796875 (4.00 px > 1 px)",
       ],
       why: "C03 (RUB) `account`: the title of a section is 20.8 px high and as wide as its text, the mockup's 24.8 px (a line height inherited) and as wide as its line",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D50",
@@ -3625,7 +3626,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.4-S02[0] <h2> height: 24.796875 → 20.796875 (4.00 px > 1 px)",
       ],
       why: "C03 (RUB) `account`: the title of a section is 20.8 px high and as wide as its text, the mockup's 24.8 px (a line height inherited) and as wide as its line",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D51",
@@ -3635,7 +3636,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.4-S03[0] <p> height: 47.6875 → 75.390625 (27.70 px > 1 px)",
       ],
       why: "C05 `readonly` (RUB): a `div` where the mockup's `.ro` is a paragraph; its height differs by the wrap of its date and origin beside the state",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D52",
@@ -3645,7 +3646,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.4-S03[0] <p> height: 47.6875 → 48.796875 (1.11 px > 1 px)",
       ],
       why: "C05 `readonly` (RUB): a `div` where the mockup's `.ro` is a paragraph; its height differs by the wrap of its date and origin beside the state",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D53",
@@ -3656,7 +3657,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.4-S07[0] <h2> height: 24.796875 → 20.796875 (4.00 px > 1 px)",
       ],
       why: "C03 (RUB) `account`: the title of a section is 20.8 px high and as wide as its text, the mockup's 24.8 px (a line height inherited) and as wide as its line",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D54",
@@ -3667,7 +3668,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.4-S07[0] <h2> height: 24.796875 → 20.796875 (4.00 px > 1 px)",
       ],
       why: "C03 (RUB) `account`: the title of a section is 20.8 px high and as wide as its text, the mockup's 24.8 px (a line height inherited) and as wide as its line",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D55",
@@ -3678,7 +3679,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.4-S07[0] <h2> height: 24.796875 → 20.796875 (4.00 px > 1 px)",
       ],
       why: "C03 (RUB) `account`: the title of a section is 20.8 px high and as wide as its text, the mockup's 24.8 px (a line height inherited) and as wide as its line",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D56",
@@ -3692,7 +3693,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.4-S08[0] <ul> y: 473.359375 → 536.90625 (63.55 px > 1 px)",
       ],
       why: "Nothing of its own: the head of C02 and the 4 px lower titles of C03 move what comes under them (causes: S01, S02, S03, S07)",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D57",
@@ -3706,7 +3707,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.4-S08[0] <ul> y: 482.203125 → 519.15625 (36.95 px > 1 px)",
       ],
       why: "Nothing of its own: the head of C02 and the 4 px lower titles of C03 move what comes under them (causes: S01, S02, S03, S07)",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D58",
@@ -3720,7 +3721,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.4-S08[0] <ul> y: 400.0625 → 440.171875 (40.11 px > 1 px)",
       ],
       why: "Nothing of its own: the head of C02 and the 4 px lower titles of C03 move what comes under them (causes: S01, S02, S03, S07)",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D59",
@@ -3734,14 +3735,14 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.4-S08[0] <ul> y: 403.65625 → 443.765625 (40.11 px > 1 px)",
       ],
       why: "Nothing of its own: the head of C02 and the 4 px lower titles of C03 move what comes under them (causes: S01, S02, S03, S07)",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D60",
       widths: [375, 768, 1280, 1440],
       lines: ["N3 content: beyond 0.5 % of the zone"],
       why: "The zone differs by the geometry above and by the wrap of the panel",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
   ],
   "E20.5:sessions": [
@@ -3763,7 +3764,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N1 page: icons: chevron-left,monitor,smartphone,monitor,chevron-right → chevron-left,monitor,monitor,chevron-right",
       ],
       why: "C06 `sessions` (RUB): the name of a session is a paragraph and its dates a text that carries the badge, the action a button named by its session (E20-Q20: « Fermer : … »); the list is named; the data set holds two sessions where the mockup draws three, among them a phone; the help is the full sentence of RG143 (E20-Q15); the fold is a group named by its summary; the way back reads « Retour à » for a screen reader",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D62",
@@ -3782,7 +3783,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N1 page: icons: monitor,smartphone,monitor,chevron-right → monitor,monitor,chevron-right",
       ],
       why: "C06 `sessions` (RUB): the name of a session is a paragraph and its dates a text that carries the badge, the action a button named by its session (E20-Q20: « Fermer : … »); the list is named; the data set holds two sessions where the mockup draws three, among them a phone; the help is the full sentence of RG143 (E20-Q15); the fold is a group named by its summary; the way back reads « Retour à » for a screen reader",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D63",
@@ -3795,7 +3796,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.5-S01[0] <header> height: 110.28125 → 158.125 (47.84 px > 1 px)",
       ],
       why: "C02 (RUB): the head has 16 px of padding above and below its title, the mockup's none, and 12 px between its lines, the mockup's 8",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D64",
@@ -3808,7 +3809,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.5-S01[0] <header> height: 85.484375 → 133.328125 (47.84 px > 1 px)",
       ],
       why: "C02 (RUB): the head has 16 px of padding above and below its title, the mockup's none, and 12 px between its lines, the mockup's 8",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D65",
@@ -3821,21 +3822,21 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.5-S01[0] <header> height: 55.796875 → 106.796875 (51.00 px > 1 px)",
       ],
       why: "C02 (RUB): the head has 16 px of padding above and below its title, the mockup's none, and 12 px between its lines, the mockup's 8",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D66",
       widths: [375, 768, 1280, 1440],
       lines: ["N2 E20.5-S02[0] <h2> line-height: 24.8px → 20.8px"],
       why: "The title of the list is read and not seen (E20.5-S02): C03's title class off screen, the mockup's `sr-only` title is not set in the display font",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D67",
       widths: [375, 768, 1280, 1440],
       lines: ["N2 E20.5-S03[2] <svg>: missing from the candidate"],
       why: "The data set holds two sessions, both computers; the mockup draws three, the second a phone: its icon has no counterpart",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D68",
@@ -3856,7 +3857,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.5-S04[2] <span>: missing from the candidate",
       ],
       why: "C06 `sessions` (RUB): the name of a session is a paragraph in Manrope 700 on a 20.8 px line, the mockup's a span in Source Sans 3 600; the data set holds two sessions where the mockup draws three",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D69",
@@ -3877,7 +3878,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.5-S04[2] <span>: missing from the candidate",
       ],
       why: "C06 `sessions` (RUB): the name of a session is a paragraph in Manrope 700 on a 20.8 px line, the mockup's a span in Source Sans 3 600; the data set holds two sessions where the mockup draws three",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D70",
@@ -3898,7 +3899,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.5-S04[2] <span>: missing from the candidate",
       ],
       why: "C06 `sessions` (RUB): the name of a session is a paragraph in Manrope 700 on a 20.8 px line, the mockup's a span in Source Sans 3 600; the data set holds two sessions where the mockup draws three",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D71",
@@ -3919,7 +3920,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.5-S04[2] <span>: missing from the candidate",
       ],
       why: "C06 `sessions` (RUB): the name of a session is a paragraph in Manrope 700 on a 20.8 px line, the mockup's a span in Source Sans 3 600; the data set holds two sessions where the mockup draws three",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D72",
@@ -3930,14 +3931,14 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.5-S06[1] <button>: missing from the candidate",
       ],
       why: "C10 `sm` is a positioned element for its touch zone and 140 px wide (its width follows the longer of « Fermer » and « Fermeture… »); the data set holds two sessions, so one button has no counterpart",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D73",
       widths: [375],
       lines: ["N2 E20.5-S07[0] <p> height: 37.1875 → 74.375 (37.19 px > 1 px)"],
       why: "E20-Q15: RG143 is kept in full, two sentences, where the mockup shortens it to one: the paragraph is taller",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D74",
@@ -3946,7 +3947,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.5-S07[0] <p> height: 18.59375 → 37.1875 (18.59 px > 1 px)",
       ],
       why: "E20-Q15: RG143 is kept in full, two sentences, where the mockup shortens it to one: the paragraph is taller",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D75",
@@ -3959,7 +3960,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.5-S08[0] <summary> width: 203.859375 → 343 (139.14 px > 1 px)",
       ],
       why: "C26 (RUB) `danger`: the summary is as wide as its fold and has 12 px corners for its focus ring; the mockup's is as wide as its text",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D76",
@@ -3972,7 +3973,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.5-S08[0] <summary> width: 203.859375 → 712.40625 (508.55 px > 1 px)",
       ],
       why: "C26 (RUB) `danger`: the summary is as wide as its fold and has 12 px corners for its focus ring; the mockup's is as wide as its text",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D77",
@@ -3985,7 +3986,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.5-S08[0] <summary> width: 203.859375 → 768.015625 (564.16 px > 1 px)",
       ],
       why: "C26 (RUB) `danger`: the summary is as wide as its fold and has 12 px corners for its focus ring; the mockup's is as wide as its text",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D78",
@@ -3998,7 +3999,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.5-S08[0] <summary> width: 203.859375 → 768 (564.14 px > 1 px)",
       ],
       why: "C26 (RUB) `danger`: the summary is as wide as its fold and has 12 px corners for its focus ring; the mockup's is as wide as its text",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D79",
@@ -4021,7 +4022,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.5-S08[0] <summary> y: 659.4375 → 698.4375 (39.00 px > 1 px)",
       ],
       why: "Nothing of its own: the head of C02, the rows of C06 and the longer help move what comes under them (causes: S01, S04, S07)",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D80",
@@ -4044,7 +4045,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.5-S08[0] <summary> y: 540.890625 → 561.921875 (21.03 px > 1 px)",
       ],
       why: "Nothing of its own: the head of C02, the rows of C06 and the longer help move what comes under them (causes: S01, S04, S07)",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D81",
@@ -4067,7 +4068,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.5-S08[0] <summary> y: 458.75 → 482.9375 (24.19 px > 1 px)",
       ],
       why: "Nothing of its own: the head of C02, the rows of C06 and the longer help move what comes under them (causes: S01, S04, S07)",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D82",
@@ -4090,14 +4091,14 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E20.5-S08[0] <summary> y: 462.34375 → 486.53125 (24.19 px > 1 px)",
       ],
       why: "Nothing of its own: the head of C02, the rows of C06 and the longer help move what comes under them (causes: S01, S04, S07)",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
     {
       id: "RUE-07-D83",
       widths: [375, 768, 1280, 1440],
       lines: ["N3 content: beyond 0.5 % of the zone"],
       why: "The zone differs by the geometry above, the two sessions of the data set and the longer help",
-      status: "submitted" as const,
+      status: "granted" as const,
     },
   ],
 };

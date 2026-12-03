@@ -254,7 +254,7 @@ for (const [width, expected] of [
   [375, ["skip", "header", "navigation", "content"]],
   [1440, ["skip", "header", "navigation", "column", "content"]],
 ] as const) {
-  test(`TD5.3: the skip link first, then header, navigation and content, Shift+Tab back, at ${width} px`, async ({
+  test(`E01.0-T02, E01.0-CA05: TD5.3: the skip link first, then header, navigation and content, Shift+Tab back, at ${width} px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
@@ -309,7 +309,7 @@ test("TD5.4: every focusable element shows a ring of 2 px at least, never hidden
   }
 });
 
-test("TD5.5: after a navigation through the shell, the focus is on the h1", async ({
+test("E01.0-T02, E01.0-CA05: TD5.5: after a navigation through the shell, the focus is on the h1", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 812 });
@@ -396,7 +396,7 @@ test("TD5.6 b: a session closed elsewhere leads to sign-in at the next click", a
   expect(await stillLoaded()).toBe(true);
 });
 
-test("TD5.6 c: « Se déconnecter » in the column ends on a page without navigation, its h1 focused", async ({
+test("E20.1-T02, E01.0-T02: TD5.6 c: « Se déconnecter » in the column ends on a page without navigation, its h1 focused", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -614,7 +614,7 @@ test("TN6: at 1440 px, the four sub-entries under Compte on mes données, the cu
 });
 
 for (const width of [375, 768]) {
-  test(`TN6: at ${width} px, a bar without sub-entries, Compte to the page-menu, each sub-page back to it`, async ({
+  test(`E20.1-T01, E20.1-CA01: TN6: at ${width} px, a bar without sub-entries, Compte to the page-menu, each sub-page back to it`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 812 });
@@ -668,7 +668,7 @@ for (const width of [375, 768]) {
   });
 }
 
-test("TN6: one navigation landmark and one aria-current on the page-menu and a sub-page, at 375, 768, 1024 and 1440 px", async ({
+test("E20.1-T01, E20.1-CA02: TN6: one navigation landmark and one aria-current on the page-menu and a sub-page, at 375, 768, 1024 and 1440 px", async ({
   page,
 }) => {
   await seedMember(page, {
@@ -686,7 +686,7 @@ test("TN6: one navigation landmark and one aria-current on the page-menu and a s
   }
 });
 
-test("E01.2-T04: the creator home is a checklist until the profile is published, then the networks to do, the campaigns and the profile; axe finds nothing at 375, 768, 1024 and 1440 px (WCAG 2.2 AA)", async ({
+test("E01.0-T03, E01.2-T01, E01.2-T03, E01.2-T04, E01.2-CA01, E01.2-CA02, E01.2-CA03, E01.2-CA04, E01.2-CA06, E01.2-CA07, E01.2-CA08, E01.2-CA13, E01.2-CA14: the creator home is a checklist until the profile is published, then the networks to do, the campaigns and the profile; axe finds nothing at 375, 768, 1024 and 1440 px (WCAG 2.2 AA)", async ({
   page,
 }) => {
   const { accountId } = await openHome(page, "fr", "creator");
@@ -993,7 +993,7 @@ async function answerPublished(page: Page, route: string): Promise<void> {
   });
 }
 
-test("RUB-T10: the column, the header and the bar of a new brand, its state in words in the aside, from 320 to 1440 px (E01.0-CA01 to CA04, CA06)", async ({
+test("RUB-T10, E01.0-T01, E01.0-CA01, E01.0-CA02, E01.0-CA03, E01.0-CA04, E01.0-CA06: the column, the header and the bar of a new brand, its state in words in the aside, from 320 to 1440 px", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -1162,7 +1162,7 @@ test("RUB-T10: the column, the header and the bar of a new brand, its state in w
   }
 });
 
-test("RUB-T10: one edge of the h1 on a narrow and a wide page, nothing after « Publié », an ancestor without surface, one sign-out per click (E01.0-CA02, CA04, CA07, CA08)", async ({
+test("RUB-T10, E01.0-T02, E01.0-CA02, E01.0-CA04, E01.0-CA07, E01.0-CA08: one edge of the h1 on a narrow and a wide page, nothing after « Publié », an ancestor without surface, one sign-out per click", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });

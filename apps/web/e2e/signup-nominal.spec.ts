@@ -99,7 +99,7 @@ const QUEUE_OF_A_SIGNUP = [
   "brevo_transactional",
 ].sort();
 
-test("a brand signs up through its door, in French (CA1, CA2, CA22, EC-10)", async ({
+test("E11.4-T03, E11.5-T01, E11.5-T02, E11.5-T04, E11.7-T01, E11.7-T02, E11.4-CA04, E11.4-CA05, E11.4-CA06, E11.5-CA01, E11.5-CA05, E11.5-CA06, E11.5-CA07, E11.5-CA08, E11.5-CA09, E11.5-CA10, E11.7-CA01, E11.7-CA03: a brand signs up through its door, in French (CA1, CA2, CA22, EC-10)", async ({
   page,
 }) => {
   const t = AUTH_LABELS.fr;
@@ -271,7 +271,7 @@ test("a brand signs up through its door, in French (CA1, CA2, CA22, EC-10)", asy
   expect((await me).status()).toBe(401);
 });
 
-test("a creator chooses the creator door and signs up, in English (CA1, CA2, RG20, EC-10)", async ({
+test("E11.5-T03, E11.6-T01, E11.6-T02, E11.6-T03, E11.7-T01, E11.5-CA02, E11.6-CA01, E11.6-CA03, E11.6-CA04, E11.7-CA01, E11.7-CA02: a creator chooses the creator door and signs up, in English (CA1, CA2, RG20, EC-10)", async ({
   page,
 }) => {
   const t = AUTH_LABELS.en;

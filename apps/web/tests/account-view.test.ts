@@ -61,12 +61,12 @@ const REQUEST: EmailChangeRequest = {
 };
 
 describe("mes informations (17 §6.1)", () => {
-  it("sends nothing when nothing differs from the account served", () => {
+  it("E20.2-T03, E20.2-CA03: sends nothing when nothing differs from the account served", () => {
     expect(changedFieldsOf(CREATOR, draftOf(CREATOR))).toBeNull();
     expect(changedFieldsOf(ADVERTISER, draftOf(ADVERTISER))).toBeNull();
   });
 
-  it("sends the fields that differ, in one body", () => {
+  it("E20.2-T03, E20.2-CA03: sends the fields that differ, in one body", () => {
     expect(
       changedFieldsOf(CREATOR, {
         ...draftOf(CREATOR),
@@ -83,7 +83,7 @@ describe("mes informations (17 §6.1)", () => {
     ).toEqual({ countryCode: "BE", preferredLanguage: "en" });
   });
 
-  it("sends nothing again when a field is put back to the served value (a round trip)", () => {
+  it("E20.2-T03, E20.2-CA03: sends nothing again when a field is put back to the served value (a round trip)", () => {
     const wandered = { ...draftOf(CREATOR), countryCode: "BE" };
     expect(changedFieldsOf(CREATOR, wandered)).not.toBeNull();
     expect(
@@ -91,7 +91,7 @@ describe("mes informations (17 §6.1)", () => {
     ).toBeNull();
   });
 
-  it("never sends a field of the other role (RG22), and never the trading name (E20-Q1)", () => {
+  it("E20.2-T03, E20.2-CA04, E20.2-CA06: never sends a field of the other role (RG22), and never the trading name (E20-Q1)", () => {
     expect(
       changedFieldsOf(ADVERTISER, {
         ...draftOf(ADVERTISER),
@@ -138,7 +138,7 @@ describe("mes informations (17 §6.1)", () => {
 });
 
 describe("the fresh code (05 RG57)", () => {
-  it("leaves only with a journey token", () => {
+  it("E20.3-CA04: leaves only with a journey token", () => {
     expect(
       freshCodeRequestMessage({
         kind: "ok",
@@ -205,7 +205,7 @@ describe("the fresh code (05 RG57)", () => {
 });
 
 describe("the new address of the change, checked before any code (U33, RUE-S §3)", () => {
-  it("refuses an empty, a malformed and an over-long address, with the sentence of the sign-in screen", () => {
+  it("E20.3-T02, E20.3-CA02: refuses an empty, a malformed and an over-long address, with the sentence of the sign-in screen", () => {
     expect(newAddressCheckOf("   ", CREATOR.email)).toEqual({
       kind: "error",
       message: "required",
@@ -226,7 +226,7 @@ describe("the new address of the change, checked before any code (U33, RUE-S §3
     ).toEqual({ kind: "error", message: "tooLong" });
   });
 
-  it("refuses the address of the session whatever its case and its spaces, and returns another one normalised", () => {
+  it("E20.3-T02, E20.3-CA02: refuses the address of the session whatever its case and its spaces, and returns another one normalised", () => {
     expect(newAddressCheckOf(CREATOR.email, CREATOR.email)).toEqual({
       kind: "error",
       message: "sameAsCurrent",
@@ -246,7 +246,7 @@ describe("the new address of the change, checked before any code (U33, RUE-S §3
 });
 
 describe("the change of address (05 RG58)", () => {
-  it("counts the confirmed sides", () => {
+  it("E20.3-CA06: counts the confirmed sides", () => {
     expect(confirmedSidesOf(REQUEST)).toBe(0);
     expect(confirmedSidesOf({ ...REQUEST, oldConfirmed: true })).toBe(1);
   });
@@ -287,7 +287,7 @@ describe("the change of address (05 RG58)", () => {
     ).toBe("unavailable");
   });
 
-  it("follows each answer of a confirmation code", () => {
+  it("E20.3-CA06: follows each answer of a confirmation code", () => {
     expect(
       confirmStepOf({
         kind: "ok",
@@ -320,7 +320,7 @@ describe("the change of address (05 RG58)", () => {
 });
 
 describe("mes préférences (05 RG95, RG96)", () => {
-  it("writes every origin in full; a Brevo unsubscription is an unsubscribe link", () => {
+  it("E20.4-CA02: writes every origin in full; a Brevo unsubscription is an unsubscribe link", () => {
     expect(consentOriginOf("signup_form")).toBe("signupForm");
     expect(consentOriginOf("account_settings")).toBe("accountSettings");
     expect(consentOriginOf("brevo_webhook")).toBe("unsubscribeLink");
@@ -329,7 +329,7 @@ describe("mes préférences (05 RG95, RG96)", () => {
     expect(consentOriginOf("data_request")).toBe("dataRequest");
   });
 
-  it("writes a dated fact as the language does, medium (RUE-B §5)", () => {
+  it("E20.4-CA02: writes a dated fact as the language does, medium (RUE-B §5)", () => {
     expect(formatDate("2026-01-12T12:00:00.000Z", "fr")).toMatch(
       /12 janv\. 2026/,
     );
@@ -338,7 +338,7 @@ describe("mes préférences (05 RG95, RG96)", () => {
     );
   });
 
-  it("writes a deadline with its hour, and an hour alone", () => {
+  it("E20.3-CA07, E20.6-T02, E20.6-CA02: writes a deadline with its hour, and an hour alone", () => {
     expect(formatDateTime("2026-01-12T12:00:00.000Z", "fr")).toMatch(
       /12 janv\. 2026.*\d{2}:\d{2}/,
     );
@@ -355,7 +355,7 @@ describe("mes préférences (05 RG95, RG96)", () => {
 });
 
 describe("mes sessions (05 RG143)", () => {
-  it("reads a browser by its family and its system", () => {
+  it("E20.5-CA02: reads a browser by its family and its system", () => {
     expect(browserOf("firefox.windows")).toEqual({
       family: "firefox",
       system: "windows",
@@ -363,7 +363,7 @@ describe("mes sessions (05 RG143)", () => {
     expect(browserOf("unidentified.unidentified")).toBeNull();
   });
 
-  it("draws a phone for iOS and Android, a computer for the rest and for an unidentified browser (RUE-S §4)", () => {
+  it("E20.5-CA02: draws a phone for iOS and Android, a computer for the rest and for an unidentified browser (RUE-S §4)", () => {
     expect(sessionIconOf("safari.ios")).toBe("smartphone");
     expect(sessionIconOf("chrome.android")).toBe("smartphone");
     expect(sessionIconOf("firefox.windows")).toBe("monitor");
@@ -390,13 +390,13 @@ describe("mes sessions (05 RG143)", () => {
 });
 
 describe("mes données (17 §6.3)", () => {
-  it("asks for the exact word, spaces around aside", () => {
+  it("E20.7-CA03: asks for the exact word, spaces around aside", () => {
     expect(isConfirmationWordTyped(" SUPPRIMER ", "SUPPRIMER")).toBe(true);
     expect(isConfirmationWordTyped("supprimer", "SUPPRIMER")).toBe(false);
     expect(isConfirmationWordTyped("", "DELETE")).toBe(false);
   });
 
-  it("RUE-09, E20.7-S04: the field of the word takes both words with room to spare, so a typing meets the message first", () => {
+  it("E20.7-CA03: RUE-09, E20.7-S04: the field of the word takes both words with room to spare, so a typing meets the message first", () => {
     for (const word of [
       frAccount.data.confirm.word,
       enAccount.data.confirm.word,
@@ -405,7 +405,7 @@ describe("mes données (17 §6.3)", () => {
     }
   });
 
-  it("RUE-09, E20.6-S03: the date that follows on a request's line starts in lower case, in the page's language", () => {
+  it("E20.6-T02, E20.6-CA02: RUE-09, E20.6-S03: the date that follows on a request's line starts in lower case, in the page's language", () => {
     expect(
       continuedSentenceOf("Réponse au plus tard le 20 déc. 2026", "fr"),
     ).toBe("réponse au plus tard le 20 déc. 2026");
@@ -415,7 +415,7 @@ describe("mes données (17 §6.3)", () => {
     expect(continuedSentenceOf("", "fr")).toBe("");
   });
 
-  it("finds the open request of a type", () => {
+  it("E20.6-T02, E20.6-CA03: finds the open request of a type", () => {
     const base: DataRequest = {
       id: "0b6f6f53-1f0c-4c1e-9d5b-1a2b3c4d5e6f",
       type: "access",

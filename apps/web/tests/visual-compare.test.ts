@@ -670,7 +670,7 @@ describe("the couples mockup ↔ application", () => {
     }
   });
 
-  it("hold for each couple the deviations submitted to F1, each a line of N1 to N3 in a window of its space (05 §3)", () => {
+  it("hold for each couple the deviations granted at F1 and written in the journal, each a line of N1 to N3 in a window of its space (05 §3)", () => {
     expect(Object.keys(SUBMITTED_DEVIATIONS).sort()).toEqual(
       VISUAL_COUPLES.map((each) => each.id).sort(),
     );
@@ -685,17 +685,10 @@ describe("the couples mockup ↔ application", () => {
       const ids = deviations.map((deviation) => deviation.id);
       expect(new Set(ids).size, id).toBe(ids.length);
       for (const deviation of deviations) {
-        // Granted only with the founder's consent, written in the journal of 06b §7; submitted until then, and
-        // written there never (rue-fiche invariant 13).
-        if (deviation.status === "granted") {
-          expect(journal, `${id} ${deviation.id}`).toContain(
-            `(${deviation.id})`,
-          );
-        } else {
-          expect(journal, `${id} ${deviation.id}`).not.toContain(
-            `(${deviation.id})`,
-          );
-        }
+        // Every difference is granted, with the founder's consent written in the journal of 06b §7 (rue-fiche
+        // invariant 13): a status other than granted, or an identifier absent from the journal, fails.
+        expect(deviation.status, `${id} ${deviation.id}`).toBe("granted");
+        expect(journal, `${id} ${deviation.id}`).toContain(`(${deviation.id})`);
         expect(deviation.why.length, deviation.id).toBeGreaterThan(20);
         for (const width of deviation.widths) {
           expect([375, 768, 1280, 1440], deviation.id).toContain(width);

@@ -56,7 +56,7 @@ function creatorDraft(changes: Partial<SignupDraft> = {}): SignupDraft {
 }
 
 describe("emptySignupDraft (05 RG11, RG17)", () => {
-  it("TM10.1: pre-checks no box, preselects no status and no country, takes the page language", () => {
+  it("E11.5-CA05, E11.5-CA07, E11.6-CA02: TM10.1: pre-checks no box, preselects no status and no country, takes the page language", () => {
     expect(emptySignupDraft("en")).toEqual({
       companyName: "",
       countryCode: "",
@@ -71,7 +71,7 @@ describe("emptySignupDraft (05 RG11, RG17)", () => {
 });
 
 describe("validateSignupDraft (05 RG11, RG17, RG124, CA5)", () => {
-  it("lists every missing field of the brand door, in the order of the screen", () => {
+  it("E11.5-T03, E11.5-CA02: lists every missing field of the brand door, in the order of the screen", () => {
     expect(validateSignupDraft("advertiser", emptySignupDraft("fr"))).toEqual([
       { field: "companyName", error: "required" },
       { field: "countryCode", error: "required" },
@@ -80,7 +80,7 @@ describe("validateSignupDraft (05 RG11, RG17, RG124, CA5)", () => {
     ]);
   });
 
-  it("lists every missing field of the creator door, the attestation of majority included (TM10.2), never the company name", () => {
+  it("E11.6-T03, E11.6-CA01: lists every missing field of the creator door, the attestation of majority included (TM10.2), never the company name", () => {
     expect(validateSignupDraft("creator", emptySignupDraft("fr"))).toEqual([
       { field: "countryCode", error: "required" },
       { field: "declaredStatus", error: "required" },
@@ -107,7 +107,7 @@ describe("validateSignupDraft (05 RG11, RG17, RG124, CA5)", () => {
     expect(validateSignupDraft("creator", creatorDraft())).toEqual([]);
   });
 
-  it("applies the company name rule of the contract (05 RG11, RG13)", () => {
+  it("E11.5-CA03: applies the company name rule of the contract (05 RG11, RG13)", () => {
     const errorOf = (companyName: string) =>
       validateSignupDraft("advertiser", advertiserDraft({ companyName }));
     expect(errorOf("   ")).toEqual([
@@ -180,7 +180,7 @@ describe("shownSignupIssues and the summary (E11.5-CA02, E11.6-CA03)", () => {
     }
   });
 
-  it("asks a brand neither a status nor the 18 years (RUE-P E11-Q15)", () => {
+  it("E11.5-CA06: asks a brand neither a status nor the 18 years (RUE-P E11-Q15)", () => {
     expect(SIGNUP_FIELDS.advertiser).not.toContain("declaredStatus");
     expect(SIGNUP_FIELDS.advertiser).not.toContain("adultAttested");
   });
@@ -219,7 +219,7 @@ describe("draftAfterDoorChange (05 RG4)", () => {
 });
 
 describe("buildSignupBody (21 §5.2; 05 RG22, RG32)", () => {
-  it("builds a brand body the contract accepts, without any declared status (RG22)", () => {
+  it("E11.5-CA06, E11.5-CA08: builds a brand body the contract accepts, without any declared status (RG22)", () => {
     const body = buildSignupBody("advertiser", advertiserDraft(), CONTEXT);
     expect(body).toEqual({
       role: "advertiser",
@@ -252,7 +252,7 @@ describe("buildSignupBody (21 §5.2; 05 RG22, RG32)", () => {
     expect(signupBodySchema.safeParse(body).success).toBe(true);
   });
 
-  it("carries the source of acquisition and the optional answer (05 RG120)", () => {
+  it("E11.5-CA09: carries the source of acquisition and the optional answer (05 RG120)", () => {
     const body = buildSignupBody(
       "creator",
       creatorDraft({ heardFrom: "word_of_mouth" }),

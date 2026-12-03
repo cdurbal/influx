@@ -469,7 +469,7 @@ async function submitDirectly(accountId: string): Promise<void> {
   }
 }
 
-test("the home and the column of a brand: « Bien démarrer » of five tasks with what is missing, the draft of a campaign before publication, the review said without a delay once submitted, in French at 1 440 px then in English at 375 px (17 §2.3, §2.4; L2AU-4; E01.1; D86)", async ({
+test("E01.0-T03, E01.1-T01, E01.1-T03, E01.1-T04, E01.1-CA01, E01.1-CA02, E01.1-CA03, E01.1-CA06, E01.1-CA07, E01.1-CA14: the home and the column of a brand: « Bien démarrer » of five tasks with what is missing, the draft of a campaign before publication, the review said without a delay once submitted, in French at 1 440 px then in English at 375 px (17 §2.3, §2.4; L2AU-4; E01.1; D86)", async ({
   page,
 }) => {
   const fr = COPY.fr;
