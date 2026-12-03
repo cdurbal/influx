@@ -4,17 +4,18 @@
 // member shell (src/components/member/MemberShell.tsx), which reads the session, sends a member
 // without one to the sign-in page and shows the blocking terms screen BEFORE any page, except
 // "mes préférences" and "mes données", whose rights survive a refused version (J7 A3): they show a
-// notice instead. Here: the way back to the page-menu above the h1 (« ‹ Mon compte », D74; the
-// pages of the rubric are sub-entries of the shell's column), the offline banner, that notice.
-// The page itself receives the account, a way to read it again, and a way to end on "signed out"
-// (closing the current session, changing the address) or "account deleted".
+// notice instead. Here: the way back to the page-menu above the h1 (« ‹ Mon compte », D74, below 1 024 px
+// only: from there the pages of the rubric are sub-entries of the shell's column), the offline notice and that
+// notice, which the page draws under its header (`notices`, RUE-B E20-Q13). The page itself receives the account,
+// a way to read it again, and a way to end on "signed out" (closing the current session, changing the address) or
+// "account deleted".
 import type { MeResponse } from "@influx/contracts/account";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { SPACE_SCREEN_CLASSES } from "@/components/auth/auth-classes";
 import { useOnline } from "@/components/auth/use-online";
 import { Notice } from "@/components/member/ui/Notice";
 import { PageBackContext } from "@/components/member/ui/PageHeader";
+import { PageFrame } from "@/components/member/ui/PageFrame";
 import { useMember } from "@/components/member/member-context";
 import { ChevronLeftIcon } from "@/components/ui/icons";
 import { Link } from "@/i18n/navigation";
@@ -34,6 +35,8 @@ export type AccountContext = {
   signedOut: (message: string) => void;
   /** Ends the page on "your account is deleted" (D72): no account navigation, the session is closed. */
   accountDeleted: () => void;
+  /** The offline notice and the pending terms: the page draws them right under its header. */
+  notices: ReactNode;
 };
 
 export function AccountShell({
@@ -61,9 +64,9 @@ export function AccountShell({
     </Link>
   );
 
-  return (
-    <PageBackContext value={back}>
-      <div className={SPACE_SCREEN_CLASSES}>
+  const notices =
+    online && !termsPending ? null : (
+      <>
         {online ? null : <Notice tone="warning">{t("offline")}</Notice>}
         {termsPending ? (
           <Notice tone="info" announce={false}>
@@ -76,8 +79,21 @@ export function AccountShell({
             </Link>
           </Notice>
         ) : null}
-        {children({ me, online, refresh, signedOut, accountDeleted })}
-      </div>
+      </>
+    );
+
+  return (
+    <PageBackContext value={back}>
+      <PageFrame variant="narrow">
+        {children({
+          me,
+          online,
+          refresh,
+          signedOut,
+          accountDeleted,
+          notices,
+        })}
+      </PageFrame>
     </PageBackContext>
   );
 }

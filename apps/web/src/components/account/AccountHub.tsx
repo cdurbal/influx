@@ -1,80 +1,77 @@
 "use client";
 
-// The page-menu of "mon compte" (docs/mvp/17 §6.0; D74; 20 page-menu): the page of the "Compte"
-// entry, at every width. One full-width row per page of the rubric, in the order of accountPagesOf():
-// a decorative icon, the label, one sentence, a decorative chevron; the label's link is stretched
-// over the row. A list in <main>, never a <nav>: the shell's is the one navigation landmark. It
-// shows links only, so the blocking terms screen lets it through (TERMS_EXEMPT_PAGES); a link to a
-// page that is not exempted leads, as before, to that screen.
+// The page-menu of "mon compte" (docs/mvp/17 §6.0; D74; E20a E20.1): the page of the "Compte" entry. One row per
+// page of the rubric, in the order of accountPagesOf(), each a label and a sentence with a chevron, no icon
+// (E20-Q5); the label's link is stretched over the row (C06 `hub`). A list in <main>, never a <nav>: the shell's is
+// the one navigation landmark. It shows links only, so the blocking terms screen lets it through
+// (TERMS_EXEMPT_PAGES); a link to a page that is not exempted leads, as before, to that screen. Under 1 024 px the
+// address of the account and « Se déconnecter » sit here, the column of the shell holding them from there (E20-Q4).
 import { useLocale, useTranslations } from "next-intl";
-import { SPACE_SCREEN_CLASSES } from "@/components/auth/auth-classes";
+import { useState } from "react";
 import { useMember } from "@/components/member/member-context";
+import { Button } from "@/components/member/ui/Button";
+import { PageFrame } from "@/components/member/ui/PageFrame";
 import { PageHeader } from "@/components/member/ui/PageHeader";
-import {
-  ChevronRightIcon,
-  BriefcaseIcon,
-  DatabaseIcon,
-  MailIcon,
-  MonitorSmartphoneIcon,
-  UserRoundIcon,
-} from "@/components/ui/icons";
-import { Link } from "@/i18n/navigation";
+import { RowList } from "@/components/member/ui/RowList";
+import { LogOutIcon } from "@/components/ui/icons";
 import {
   accountLabelKeyOf,
   accountPagesOf,
-  memberPageHref,
-  type AccountSubPage,
+  memberPagePath,
 } from "@/lib/member-paths";
-import {
-  HUB_CHEVRON_CLASSES,
-  HUB_ICON_CLASSES,
-  HUB_LINK_CLASSES,
-  HUB_LIST_CLASSES,
-  HUB_ROW_CLASSES,
-  HUB_SENTENCE_CLASSES,
-} from "./account-classes";
-
-const HUB_ICONS: Readonly<Record<AccountSubPage, typeof UserRoundIcon>> = {
-  accountProfile: BriefcaseIcon,
-  accountDetails: UserRoundIcon,
-  accountPreferences: MailIcon,
-  accountSessions: MonitorSmartphoneIcon,
-  accountData: DatabaseIcon,
-};
 
 export function AccountHub() {
   const t = useTranslations("account");
+  const tAuth = useTranslations("auth");
+  const tShell = useTranslations("member.shell");
   const locale = useLocale();
-  const { me } = useMember();
+  const { me, signOut } = useMember();
+  const [signingOut, setSigningOut] = useState(false);
+
+  async function leave() {
+    if (signingOut) {
+      return;
+    }
+    setSigningOut(true);
+    try {
+      await signOut();
+    } finally {
+      setSigningOut(false);
+    }
+  }
 
   return (
-    <div className={SPACE_SCREEN_CLASSES}>
-      <PageHeader title={t("hub.title")} />
-      <ul className={HUB_LIST_CLASSES}>
-        {accountPagesOf().map((page) => {
-          const Icon = HUB_ICONS[page];
-          return (
-            <li key={page} className={HUB_ROW_CLASSES}>
-              <Icon aria-hidden="true" className={HUB_ICON_CLASSES} />
-              <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <Link
-                  href={memberPageHref(page, locale)}
-                  className={HUB_LINK_CLASSES}
-                >
-                  {t(`nav.${accountLabelKeyOf(page, me.role)}`)}
-                </Link>
-                <p className={HUB_SENTENCE_CLASSES}>
-                  {t(`hub.items.${accountLabelKeyOf(page, me.role)}`)}
-                </p>
-              </div>
-              <ChevronRightIcon
-                aria-hidden="true"
-                className={HUB_CHEVRON_CLASSES}
-              />
-            </li>
-          );
+    <PageFrame variant="narrow">
+      <PageHeader
+        titleSize="section"
+        title={t("hub.title")}
+        meta={tAuth("home.signedInAs", { email: me.email })}
+      />
+      <RowList
+        variant="hub"
+        label={t("hub.title")}
+        items={accountPagesOf().map((page) => {
+          const key = accountLabelKeyOf(page, me.role);
+          return {
+            id: page,
+            href: memberPagePath(page, locale),
+            title: t(`nav.${key}`),
+            sub: t(`hub.items.${key}`),
+          };
         })}
-      </ul>
-    </div>
+      />
+      <Button
+        variant="secondary"
+        icon={
+          <LogOutIcon aria-hidden="true" className="size-(--size-icon-sm)" />
+        }
+        busy={signingOut}
+        busyLabel={tAuth("logout.busy")}
+        onClick={() => void leave()}
+        className="self-start lg:hidden"
+      >
+        {tShell("footer.signOut")}
+      </Button>
+    </PageFrame>
   );
 }

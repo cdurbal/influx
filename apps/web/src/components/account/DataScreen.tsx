@@ -12,7 +12,13 @@ import type {
   DataRequestType,
 } from "@influx/contracts/account";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useId, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import {
   CARD_CLASSES,
   FIELD_CLASSES,
@@ -78,7 +84,12 @@ const PURPOSES = {
   erasure: "account_deletion",
 } as const;
 
-export function DataScreen({ me, online, accountDeleted }: AccountContext) {
+export function DataScreen({
+  me,
+  online,
+  accountDeleted,
+  notices,
+}: AccountContext) {
   const t = useTranslations("account.data");
   const tAccount = useTranslations("account");
   const locale = useLocale();
@@ -207,6 +218,7 @@ export function DataScreen({ me, online, accountDeleted }: AccountContext) {
     return (
       <>
         <PageHeader title={t("title")} />
+        {notices}
         <FreshCode
           purpose={PURPOSES[phase.type]}
           email={me.email}
@@ -222,6 +234,7 @@ export function DataScreen({ me, online, accountDeleted }: AccountContext) {
     return (
       <>
         <PageHeader title={t("title")} />
+        {notices}
         <FreshCode
           purpose="data_export"
           email={me.email}
@@ -237,6 +250,7 @@ export function DataScreen({ me, online, accountDeleted }: AccountContext) {
     return (
       <ConfirmDeletion
         online={online}
+        notices={notices}
         onConfirmed={() => setPhase({ kind: "freshCode", type: "erasure" })}
         onCancel={() => setPhase({ kind: "overview" })}
       />
@@ -249,6 +263,7 @@ export function DataScreen({ me, online, accountDeleted }: AccountContext) {
   return (
     <>
       <PageHeader title={t("title")} />
+      {notices}
       <p className={LEAD_CLASSES}>{t("lead")}</p>
       {notice?.kind === "received" ? (
         <Notice tone="success">
@@ -423,10 +438,12 @@ function RequestList({ requests }: { requests: readonly DataRequest[] }) {
 /** 17 §6.3: the two lists, of the same weight, then a word to type. */
 function ConfirmDeletion({
   online,
+  notices,
   onConfirmed,
   onCancel,
 }: {
   online: boolean;
+  notices: ReactNode;
   onConfirmed: () => void;
   onCancel: () => void;
 }) {
@@ -461,6 +478,7 @@ function ConfirmDeletion({
   return (
     <>
       <PageHeader title={t("title")} />
+      {notices}
       <div className={TWO_LISTS_CLASSES}>
         <section aria-labelledby={ids.gone} className={CARD_CLASSES}>
           <h2 id={ids.gone} className={SECTION_TITLE_CLASSES}>

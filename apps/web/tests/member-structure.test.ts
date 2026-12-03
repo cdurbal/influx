@@ -22,6 +22,10 @@ import {
 } from "@/components/member/ui/ActivationChecklist";
 import { AuthLayout } from "@/components/member/ui/AuthLayout";
 import {
+  CheckLists,
+  type CheckListsProps,
+} from "@/components/member/ui/CheckLists";
+import {
   PageFrame,
   type PageFrameProps,
 } from "@/components/member/ui/PageFrame";
@@ -476,5 +480,55 @@ describe("RUE-T3: C43 ActivationChecklist", () => {
     ]);
     expect(markup).toContain("not-first:border-t-");
     expect(markup).not.toMatch(/(^|[ "])first:border-t/);
+  });
+});
+
+describe("RUE-T3: C65 CheckLists", () => {
+  const draw = (columns: CheckListsProps["columns"]) =>
+    html(createElement(CheckLists, { columns }));
+
+  it("is a grid of columns, two side by side from 640 px, one under the other below, holding no region and no landmark", () => {
+    const markup = draw([
+      { tone: "yes", items: ["One"] },
+      { tone: "no", items: ["Two"] },
+    ]);
+    expect(markup).toMatch(/^<div[^>]*data-check-lists=""/);
+    expect(markup).toContain("grid");
+    expect(markup).toContain("form:grid-cols-2");
+    expect(markup).not.toContain("<section");
+    expect(markup).not.toContain("<nav");
+    // a lone column takes the whole width, it is not half of a pair
+    expect(draw([{ tone: "yes", items: ["One"] }])).not.toContain(
+      "form:grid-cols-2",
+    );
+  });
+
+  it("writes the title of a column as an h3, and draws none when the column has no title", () => {
+    expect(
+      headings(
+        draw([
+          { title: "What stays", tone: "yes", items: ["A"] },
+          { title: "What goes", tone: "no", items: ["B"] },
+        ]),
+      ),
+    ).toEqual([3, 3]);
+    expect(draw([{ tone: "yes", items: ["A"] }])).not.toContain("<h3");
+  });
+
+  it("puts a decorative sign of its tone before each line, a different shape for each tone, never the colour alone", () => {
+    const signs = (["yes", "no", "show", "hide"] as const).map((tone) => {
+      const markup = draw([{ tone, items: ["Line"] }]);
+      expect(markup).toMatch(/<li[^>]*><svg[^>]*aria-hidden="true"/);
+      expect(markup).toContain("<span>Line</span>");
+      return /<svg[^>]*class="([^"]*lucide-[a-z-]+)[ "]/.exec(markup)?.[1];
+    });
+    expect(new Set(signs).size).toBe(4);
+  });
+
+  it("draws neither a column without lines nor a list without a column", () => {
+    expect(draw([{ title: "Empty", tone: "yes", items: [] }])).not.toContain(
+      "<h3",
+    );
+    expect(draw([])).not.toContain("<ul");
   });
 });

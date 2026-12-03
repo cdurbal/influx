@@ -86,13 +86,13 @@ function signInButton(page: Page): Locator {
   return page.getByRole("button", { name: T.step1.submit });
 }
 
-/** The primary button of « Mes informations », unavailable offline (aria-disabled, 17 §1.3 rule 4). */
+/** The primary button of the sign-in, unavailable offline (aria-disabled, 17 §1.3 rule 4): « Mes informations » saves by itself since RUE-07. */
 async function unavailablePrimary(page: Page): Promise<Locator> {
-  await openAs(page, "/fr/compte/informations", ACCOUNT.details.title);
-  const save = page.getByRole("button", { name: ACCOUNT.details.save });
+  await openSignedOut(page, SIGN_IN);
+  const submit = signInButton(page);
   await page.context().setOffline(true);
-  await expect(save).toHaveAttribute("aria-disabled", "true");
-  return save;
+  await expect(submit).toHaveAttribute("aria-disabled", "true");
+  return submit;
 }
 
 /** The card of the home of a creator on a first visit: « Bien démarrer » (C43), the card that « Comment ça marche » was. */
@@ -251,7 +251,7 @@ test("UX-1: a member page drawn in the KEO typefaces, Manrope loaded", async ({
   await expectKeoTypefaces(
     page,
     title(page),
-    page.getByRole("button", { name: ACCOUNT.details.save }),
+    page.getByRole("button", { name: ACCOUNT.email.start }),
   );
 });
 

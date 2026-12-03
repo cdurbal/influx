@@ -4,8 +4,13 @@
 import { cn } from "@/components/ui/class-names";
 import { buttonClasses } from "@/components/member/ui/button-classes";
 import { SECTION_TITLE } from "@/components/member/ui/heading-classes";
+import {
+  sectionClasses,
+  sectionTitleClasses,
+} from "@/components/member/ui/section-classes";
 import { noticeClasses } from "@/components/member/ui/notice-classes";
-import { statusBadgeClasses } from "@/components/member/ui/status-badge-classes";
+import { MEMBER_FIELD_LABEL_CLASSES } from "@/components/member/ui/field-classes";
+import { TOUCH_ZONE_CLASSES } from "@/components/member/ui/touch-zone-classes";
 
 /**
  * A destructive action: a solid red button, light text, INFLUX pill (zone-de-danger fiche §5).
@@ -25,9 +30,6 @@ export const DANGER_NOTICE_CLASSES = cn(
 /** A success: teal, a family distinct from the brand green (skill design-system-influx). */
 export const SUCCESS_CLASSES = noticeClasses("success");
 
-/** "Cet appareil": a tag in words, never a color alone (WCAG AA). */
-export const TAG_CLASSES = statusBadgeClasses("neutral");
-
 /** The two lists of the deletion, side by side from md, of the same weight (17 §6.3). */
 export const TWO_LISTS_CLASSES = "grid gap-4 md:grid-cols-2";
 
@@ -43,12 +45,14 @@ export const SECTION_TITLE_CLASSES = cn(SECTION_TITLE, "text-text-primary");
 export const ACTIONS_CLASSES = "flex flex-wrap items-center gap-3";
 
 /**
- * « ‹ Mon compte » above the h1 of a sub-page (D74): a link of its own, the chevron beside the
- * word, a full touch target.
+ * « ‹ Mon compte » above the h1 of a sub-page (D74): a link of its own, the chevron beside the word, drawn at
+ * the height of its text and reaching the 44 px target by its touch zone (E20-Q6). Below 1 024 px only: from
+ * there the column of the shell holds the rubric's pages.
  */
 export const BACK_LINK_CLASSES = cn(
-  "inline-flex min-h-(--size-touch-target) items-center gap-1 rounded-md",
-  "text-sm font-medium text-text-secondary hover:text-text-primary",
+  "inline-flex items-center gap-1 rounded-md lg:hidden",
+  "font-display text-sm font-semibold text-text-primary hover:text-text-brand",
+  TOUCH_ZONE_CLASSES,
 );
 
 export const BACK_ICON_CLASSES = "size-(--size-icon-sm) shrink-0";
@@ -57,34 +61,65 @@ export const BACK_ICON_CLASSES = "size-(--size-icon-sm) shrink-0";
 export const INLINE_LINK_CLASSES =
   "font-medium text-text-primary underline underline-offset-2 hover:text-text-brand";
 
+/** The legend of a group of fields drawn by the screen (the language of E20.2-S08): the label of a field, 8 px above its control. */
+export const ACCOUNT_LEGEND_CLASSES = cn(
+  MEMBER_FIELD_LABEL_CLASSES,
+  "mb-2 p-0",
+);
+
+/** A field and what belongs to it (its pending name, its link), 8 px apart. */
+export const STACK_CLASSES = "flex flex-col gap-2";
+
+/** The new trading name that waits for the INFLUX team's review, under the name (E20-Q13). */
+export const PENDING_NAME_CLASSES = "text-sm text-text-secondary";
+
+/** The state of the consent in its panel (E20.4-S03): the value in the display font, bold; the date and the origin small, at the end. */
+export const CONSENT_STATE_CLASSES = "text-sm";
+export const CONSENT_VALUE_CLASSES = "font-display font-bold";
+export const CONSENT_SINCE_CLASSES = "text-xs text-text-secondary";
+
+/** What the one action does, under it (E20.4-S05). */
+export const CONSENT_HELP_CLASSES = "text-xs text-text-secondary";
+
 /**
- * The page-menu of "mon compte" (17 §6.0; 20 page-menu): full-width rows split by a subtle line.
- * The row is `relative` so that the label's link, stretched by its `after`, covers it whole; the
- * focus ring is drawn by that `after` around the row (the link's own outline would ring its label
- * only), and the row lights up on hover.
+ * Every section of the pages of the account draws its hairline, the first one too (E20a §2: the mockup's `.sec`):
+ * C03 leaves the first section of its parent without one, which here would stand under the header bare. The
+ * variant of `first-of-type` is answered by its own, forced.
  */
-export const HUB_LIST_CLASSES = cn(
-  "flex flex-col border-t-(length:--border-width-thin) border-border-subtle",
+export const ACCOUNT_SECTION_CLASSES =
+  "first-of-type:border-t-(length:--border-width-thin)! first-of-type:pt-5!";
+
+/** The list of the sessions in its section: the section's hairline, then the list's own, 25 px below (E20b §2, kept as drawn). */
+export const SESSIONS_SECTION_CLASSES = cn(
+  sectionClasses("account", false),
+  "border-t-(length:--border-width-thin) border-border-default",
 );
 
-export const HUB_ROW_CLASSES = cn(
-  "relative flex min-h-(--size-touch-target) items-center gap-3 rounded-md px-3 py-3",
-  "border-b-(length:--border-width-thin) border-border-subtle",
-  "transition-colors hover:bg-surface-raised",
+/** The title of the list, read and not seen (E20.5-S02): the section title of the account, off screen. */
+export const SESSIONS_TITLE_CLASSES = cn(
+  sectionTitleClasses("account"),
+  "sr-only",
 );
 
-export const HUB_LINK_CLASSES = cn(
-  "text-md font-semibold text-text-primary",
-  "after:absolute after:inset-0 after:rounded-md",
-  "focus-visible:outline-hidden focus-visible:after:outline-(length:--focus-ring-width)",
-  "focus-visible:after:outline-solid focus-visible:after:outline-focus-ring",
-  "focus-visible:after:outline-offset-(--focus-ring-offset-inset)",
-);
-
-export const HUB_SENTENCE_CLASSES = "text-sm text-text-secondary";
-
-export const HUB_ICON_CLASSES =
+/** The icon of a session: a computer or a phone, 20 px, secondary text, decoration (E20.5-S03). */
+export const SESSION_DEVICE_ICON_CLASSES =
   "size-(--size-icon-md) shrink-0 text-text-secondary";
 
-export const HUB_CHEVRON_CLASSES =
-  "size-(--size-icon-md) shrink-0 text-text-secondary";
+/** What a browser is recognised by, under the list (E20.5-S07). */
+export const SESSION_HELP_CLASSES = "text-xs text-text-secondary";
+
+/** The fold of the dangerous gesture: its hairline above, 12 px of air under it (E20.5-S08). */
+export const DANGER_FOLD_CLASSES =
+  "border-t-(length:--border-width-thin) border-border-default pt-3";
+
+/** The sentence read before the red button (E20.5-S09). */
+export const WARNING_TEXT_CLASSES = "text-sm text-text-primary";
+
+/** The address of the account in its panel (E20.2-S11): 14 px, the address itself in the display font and bold. */
+export const ADDRESS_CLASSES = "text-sm";
+
+/** How the change goes, under the panel (E20.2-S13). */
+export const ADDRESS_HOW_CLASSES = "text-sm text-text-secondary";
+
+/** The panel of a state (the address, the consent): its text at 14 px, on the panel itself as the mockup's `.ro` (E20.2-S11, E20.4-S03). */
+export const PANEL_CLASSES = "text-sm";

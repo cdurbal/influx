@@ -26,8 +26,14 @@ import {
   TEXT_BUTTON_CLASSES,
 } from "@/components/auth/auth-classes";
 import { codeDigitsOf } from "@/components/auth/auth-steps";
+import { Button } from "@/components/member/ui/Button";
+import { InnerPanel } from "@/components/member/ui/InnerPanel";
+import { Section } from "@/components/member/ui/Section";
 import {
-  ACTIONS_CLASSES,
+  ACCOUNT_SECTION_CLASSES,
+  ADDRESS_CLASSES,
+  ADDRESS_HOW_CLASSES,
+  PANEL_CLASSES,
   SECTION_TITLE_CLASSES,
   SUCCESS_CLASSES,
 } from "./account-classes";
@@ -133,12 +139,22 @@ export function EmailChange({
     </h2>
   );
 
+  // E20.2-S10 to S13: the address in its section, a panel and one button; the steps that follow are E20.3.
+  const currentAddress = (
+    <span className={ADDRESS_CLASSES}>{t("current", { email: me.email })}</span>
+  );
+
   if (phase.kind === "loading") {
     return (
-      <section aria-labelledby={ids.title} className={CARD_CLASSES}>
-        {sectionTitle}
-        <p className={HELP_CLASSES}>{t("current", { email: me.email })}</p>
-      </section>
+      <Section
+        variant="account"
+        title={t("title")}
+        className={ACCOUNT_SECTION_CLASSES}
+      >
+        <InnerPanel variant="readonly" className={PANEL_CLASSES}>
+          {currentAddress}
+        </InnerPanel>
+      </Section>
     );
   }
 
@@ -255,9 +271,11 @@ export function EmailChange({
   }
 
   return (
-    <section aria-labelledby={ids.title} className={CARD_CLASSES}>
-      {sectionTitle}
-      <p className={LABEL_CLASSES}>{t("current", { email: me.email })}</p>
+    <Section
+      variant="account"
+      title={t("title")}
+      className={ACCOUNT_SECTION_CLASSES}
+    >
       {phase.notice === "cancelled" ? (
         <p role="status" className={INFO_CLASSES}>
           {t("pending.cancelled")}
@@ -265,21 +283,27 @@ export function EmailChange({
       ) : phase.notice !== null ? (
         <ErrorNotice>{t(`messages.${phase.notice}`)}</ErrorNotice>
       ) : null}
-      <p className={HELP_CLASSES}>{t("how")}</p>
-      <div className={ACTIONS_CLASSES}>
-        <button
-          type="button"
-          onClick={() => {
-            setNewEmail("");
-            setPhase({ kind: "freshCode", refusal: null });
-          }}
-          aria-disabled={!online || undefined}
-          className={SECONDARY_BUTTON_CLASSES}
-        >
-          {t("start")}
-        </button>
-      </div>
-    </section>
+      <InnerPanel
+        variant="readonly"
+        className={PANEL_CLASSES}
+        action={
+          <Button
+            variant="secondary"
+            size="sm"
+            aria-disabled={!online || undefined}
+            onClick={() => {
+              setNewEmail("");
+              setPhase({ kind: "freshCode", refusal: null });
+            }}
+          >
+            {t("start")}
+          </Button>
+        }
+      >
+        {currentAddress}
+      </InnerPanel>
+      <p className={ADDRESS_HOW_CLASSES}>{t("how")}</p>
+    </Section>
   );
 }
 

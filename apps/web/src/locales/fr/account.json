@@ -58,17 +58,23 @@
       "business": "Professionnel (société, entreprise individuelle, agence)"
     },
     "company": {
-      "label": "Nom de l'entreprise"
+      "label": "Nom commercial",
+      "help": "Le nom que lisent les créateurs se change dans votre profil de marque.",
+      "edit": "Modifier dans mon profil",
+      "pending": "Nouveau nom en attente de relecture par l'équipe INFLUX : « {name} »."
     },
-    "save": "Enregistrer",
     "saving": "Enregistrement…",
     "messages": {
-      "saved": "Vos informations sont enregistrées.",
-      "unchanged": "Aucune modification à enregistrer.",
-      "companyRequired": "Indiquez le nom de votre entreprise.",
-      "companyInvalid": "Le nom de l'entreprise ne peut pas dépasser 120 caractères ni contenir de tabulation ou de retour à la ligne.",
-      "countryUnavailable": "Ce pays ne peut pas être choisi pour le moment. Votre pays précédent est conservé.",
-      "unavailable": "Nous ne parvenons pas à enregistrer vos informations pour le moment. Vos réponses sont conservées : réessayez dans quelques minutes."
+      "countryUnavailable": "Ce pays ne peut pas être choisi pour le moment. Votre pays précédent est conservé."
+    },
+    "autosave": {
+      "idle": "Enregistré automatiquement",
+      "saved": "Enregistré à {time}",
+      "failed": "Non enregistré. Vos réponses sont conservées.",
+      "recovered": "Modifications enregistrées."
+    },
+    "group": {
+      "account": "Votre compte"
     }
   },
   "email": {
@@ -193,10 +199,6 @@
       "linux": "Linux",
       "chromeos": "ChromeOS"
     },
-    "createdAt": "Ouverte le {date}",
-    "lastActivityAt": "Dernière activité le {date}",
-    "close": "Fermer cette session",
-    "closeCurrent": "Fermer cette session (vous serez déconnecté)",
     "closing": "Fermeture…",
     "closed": "Session fermée.",
     "closeAll": "Fermer toutes les sessions",
@@ -204,7 +206,15 @@
     "closeAllConfirm": "Oui, fermer toutes les sessions",
     "allClosed": "Toutes vos sessions sont fermées, y compris celle de cet appareil.",
     "signedOut": "Cette session est fermée : vous êtes déconnecté de cet appareil.",
-    "unavailable": "Nous ne parvenons pas à fermer cette session pour le moment. Réessayez dans quelques minutes."
+    "unavailable": "Nous ne parvenons pas à fermer cette session pour le moment. Réessayez dans quelques minutes.",
+    "listTitle": "Sessions ouvertes",
+    "line": "Ouverte le {opened} · dernière activité {activity}",
+    "activity": {
+      "today": "aujourd'hui à {time}",
+      "other": "le {date}"
+    },
+    "closeShort": "Fermer",
+    "closeLabel": "Fermer : {browser}, dernière activité {activity}"
   },
   "data": {
     "title": "Mes données",

@@ -528,7 +528,7 @@ describe("the couples mockup ↔ application", () => {
     ...overrides,
   });
 
-  it("are valid: the four states of the member shell from RUB line 11, the four of the entry from RUE line 02, the four of the code from RUE line 03 and the three of the details from RUE line 04, each a couple that can be compared", () => {
+  it("are valid: the four states of the member shell from RUB line 11, the four of the entry from RUE line 02, the four of the code from RUE line 03, the three of the details from RUE line 04 and the four of the account from RUE line 07, each a couple that can be compared", () => {
     expect(VISUAL_COUPLES.map((each) => each.id)).toEqual([
       "E01.0:marque-neuve",
       "E01.0:marque",
@@ -546,9 +546,17 @@ describe("the couples mockup ↔ application", () => {
       "E11.5:infos-marque",
       "E11.6:infos-createur",
       "E11.7:autre-role",
+      "E20.1:hub",
+      "E20.2:infos",
+      "E20.4:preferences",
+      "E20.5:sessions",
     ]);
     expect(new Set(VISUAL_COUPLES.map((each) => each.mockup.file))).toEqual(
-      new Set(["proto-accueils.html", "proto-entree.html"]),
+      new Set([
+        "proto-accueils.html",
+        "proto-entree.html",
+        "proto-compte.html",
+      ]),
     );
     expect(coupleProblems(VISUAL_COUPLES)).toEqual([]);
     expect(coupleProblems([couple()])).toEqual([]);
@@ -627,6 +635,36 @@ describe("the couples mockup ↔ application", () => {
       true,
       true,
     ]);
+  });
+
+  it("hold the four couples of the account: a brand seeded, the page read whole against its mockup, the lines of E20a and E20b §3, the address masked where the mockup writes it", () => {
+    const account = VISUAL_COUPLES.filter((one) => one.id.startsWith("E20"));
+    const line = (screen: string, lines: readonly number[]) =>
+      lines.map((n) => `${screen}-S${String(n).padStart(2, "0")}`);
+    expect(account.map((one) => one.matrix.map((probe) => probe.name))).toEqual(
+      [
+        line("E20.1", [1, 2, 3, 4, 5, 6]),
+        // S09, the status, is the mockup's alone (E20-Q2): N1 shows it, no line of N2 compares it
+        line("E20.2", [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13]),
+        line("E20.4", [1, 2, 3, 4, 5, 7, 8]),
+        line("E20.5", [1, 2, 3, 4, 5, 6, 7, 8]),
+      ],
+    );
+    for (const each of account) {
+      expect(each.mockup.file).toBe("proto-compte.html");
+      expect(each.app.front).toBe("web");
+      expect(each.app.load).toEqual({
+        space: "brand",
+        options: { profile: "draft" },
+      });
+      expect(each.parts).toEqual([]);
+      expect(each.zones.map((zone) => zone.name)).toEqual(["content"]);
+      expect(each.windows).toBeUndefined();
+    }
+    expect(account.map((one) => one.masks.length)).toEqual([1, 1, 0, 0]);
+    for (const mask of account.flatMap((one) => one.masks)) {
+      expect(mask.kind).toBe("account-email");
+    }
   });
 
   it("hold for each couple the deviations submitted to F1, each a line of N1 to N3 in a window of its space (05 §3)", () => {

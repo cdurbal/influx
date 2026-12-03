@@ -7,6 +7,7 @@
 import type { Page } from "@playwright/test";
 import enAccount from "@/locales/en/account.json" with { type: "json" };
 import frAccount from "@/locales/fr/account.json" with { type: "json" };
+import frAuth from "@/locales/fr/auth.json" with { type: "json" };
 import frMember from "@/locales/fr/member.json" with { type: "json" };
 import { accountFacts, seedMember } from "./support/account";
 import { expectNoAxeViolation } from "./support/axe";
@@ -63,9 +64,14 @@ test("the preferences show the value, its date and its origin in full; one gestu
 
   await page.getByRole("button", { name: t.withdraw }).click();
 
+  // E20-Q23: the notice has no role, the announcer of the page (C29) reads it once.
   await expect(
     page.getByRole("status").filter({ hasText: t.done.withdrawn }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("main").getByText(t.done.withdrawn),
+  ).toBeVisible();
+  await expect(page.getByRole("main").getByRole("status")).toHaveCount(0);
   await expect(
     page.getByText(`${t.stateLabel} ${t.withdrawn}`, { exact: true }),
   ).toBeVisible();
@@ -103,6 +109,7 @@ test("the sessions mark this device; closing all signs this one out, told before
   await expect(page.getByText(t.help)).toBeVisible();
   const cards = page.getByRole("list", { name: t.title }).getByRole("listitem");
   await expect(cards).toHaveCount(2);
+  await expect(page.getByRole("region", { name: t.listTitle })).toBeVisible();
   const current = cards.filter({ hasText: t.current });
   await expect(current).toHaveCount(1);
   await expect(current).toContainText(
@@ -116,16 +123,19 @@ test("the sessions mark this device; closing all signs this one out, told before
     .filter({
       hasText: fill(fill(t.browser, "family", "Safari"), "system", "iOS"),
     })
-    .getByRole("button", { name: t.close })
+    .getByRole("button", { name: t.closeShort })
     .click();
-  await expect(page.getByText(t.closed)).toBeVisible();
-  await expect(cards).toHaveCount(1);
-
-  // "Close all": the warning first, then the confirmation.
-  await page.getByRole("button", { name: t.closeAll }).click();
+  // E20.5: read once by the announcer of the page, the focus on the title (no row follows).
   await expect(
-    page.getByRole("alert").filter({ hasText: t.closeAllWarning }),
+    page.getByRole("status").filter({ hasText: t.closed }),
   ).toBeVisible();
+  await expect(cards).toHaveCount(1);
+  await expect(title(page)).toBeFocused();
+
+  // "Close all": a fold; the warning is read before the red button, which opens with it (E20-Q22).
+  await expect(page.getByText(t.closeAllWarning)).toBeHidden();
+  await page.getByText(t.closeAll, { exact: true }).click();
+  await expect(page.getByText(t.closeAllWarning)).toBeVisible();
   await page.getByRole("button", { name: t.closeAllConfirm }).click();
   await expect(title(page)).toHaveText(ACCOUNT.en.signedOut.title);
   await expect(page.getByText(t.allClosed)).toBeVisible();
@@ -395,4 +405,172 @@ test("while terms wait, the page-menu leads to the exempted pages and « Mes inf
     .click();
   await expect(title(page)).toHaveText(t.terms.title);
   await expect(page.getByRole("navigation")).toHaveCount(0);
+});
+
+/** The PATCH /v1/me calls of the page, with their bodies, counted as they leave (RUE-A §2; E20-Q3). */
+function watchPatches(page: Page): Record<string, unknown>[] {
+  const bodies: Record<string, unknown>[] = [];
+  page.on("request", (request) => {
+    if (
+      request.method() === "PATCH" &&
+      new URL(request.url()).pathname === "/api/v1/me"
+    ) {
+      bodies.push(request.postDataJSON() as Record<string, unknown>);
+    }
+  });
+  return bodies;
+}
+
+test("« Mes informations » saves by itself: one PATCH per burst, one body, a round trip sends nothing, never the trading name (RUE-A §2, RG22)", async ({
+  page,
+}) => {
+  const t = ACCOUNT.fr.details;
+  await seedMember(page, {
+    role: "creator",
+    language: "fr",
+    acceptTerms: true,
+    sessions: ["chrome.windows"],
+  });
+  // The pauses of the form (600 ms, 1 500 ms) are the page's timers: the clock of the page runs them at once.
+  await page.clock.install();
+  await open(page, "/fr/compte/informations");
+  await expect(title(page)).toHaveText(t.title);
+  const patches = watchPatches(page);
+  const country = page.getByLabel(t.country.label, { exact: true });
+  const language = page.getByRole("group", { name: t.language.label });
+  const saved = page
+    .getByRole("main")
+    .getByText(messagePattern(t.autosave.saved, "time"));
+
+  // Five countries in a burst: one call, the last one (the arrows of a native list change it five times).
+  for (const code of ["BE", "CH", "DE", "ES", "IT"]) {
+    await country.selectOption(code);
+  }
+  await page.clock.fastForward(1_600);
+  await expect.poll(() => patches.length).toBe(1);
+  expect(patches[0]).toEqual({ countryCode: "IT" });
+  await expect(saved).toBeVisible();
+
+  // A language then a status inside the pause: one call, two fields.
+  await language.getByText(t.language.en, { exact: true }).click();
+  await page.getByRole("radio", { name: t.status.business }).check();
+  await page.clock.fastForward(700);
+  await expect.poll(() => patches.length).toBe(2);
+  expect(patches[1]).toEqual({
+    preferredLanguage: "en",
+    declaredStatus: "business",
+  });
+
+  // Back to the served values inside the pause: nothing is sent.
+  await language.getByText(t.language.fr, { exact: true }).click();
+  await language.getByText(t.language.en, { exact: true }).click();
+  await page.clock.fastForward(5_000);
+  expect(patches).toHaveLength(2);
+  expect(patches.every((body) => !("companyName" in body))).toBe(true);
+});
+
+test("« Mes informations »: a failed save keeps the answers and tries nothing by itself; « Réessayer » is one call, said once (E20-Q3)", async ({
+  page,
+}) => {
+  const t = ACCOUNT.fr;
+  await seedMember(page, {
+    role: "creator",
+    language: "fr",
+    acceptTerms: true,
+    sessions: ["chrome.windows"],
+  });
+  await page.clock.install();
+  await open(page, "/fr/compte/informations");
+  await expect(title(page)).toHaveText(t.details.title);
+  const patches = watchPatches(page);
+  let down = true;
+  await page.route("**/api/v1/me", async (route) => {
+    if (route.request().method() === "PATCH" && down) {
+      await route.fulfill({ status: 503, body: "{}" });
+      return;
+    }
+    await route.continue();
+  });
+
+  await page.getByRole("radio", { name: t.details.status.business }).check();
+  await page.clock.fastForward(700);
+  await expect(
+    page.getByRole("main").getByText(t.details.autosave.failed),
+  ).toBeVisible();
+  expect(patches).toHaveLength(1);
+  await page.clock.fastForward(5_000);
+  expect(patches).toHaveLength(1);
+  await expect(
+    page.getByRole("radio", { name: t.details.status.business }),
+  ).toBeChecked();
+
+  down = false;
+  await page.getByRole("button", { name: t.retry }).click();
+  await expect.poll(() => patches.length).toBe(2);
+  expect(patches[1]).toEqual({ declaredStatus: "business" });
+  await expect(
+    page.getByRole("status").filter({ hasText: t.details.autosave.recovered }),
+  ).toBeVisible();
+});
+
+test("« Mes informations » of a brand: the trading name is read-only with a link to the profile, no status, and nothing of them is sent (E20-Q1, E20-Q2)", async ({
+  page,
+}) => {
+  const t = ACCOUNT.fr.details;
+  await seedMember(page, {
+    role: "advertiser",
+    language: "fr",
+    acceptTerms: true,
+    sessions: ["edge.windows"],
+  });
+  await page.clock.install();
+  await open(page, "/fr/compte/informations");
+  await expect(title(page)).toHaveText(t.title);
+  const patches = watchPatches(page);
+  const name = page.getByLabel(t.company.label, { exact: true });
+  await expect(name).toHaveAttribute("readonly", "");
+  await expect(name).toHaveValue("Maison E2E");
+  await expect(
+    page.getByRole("link", { name: t.company.edit }),
+  ).toHaveAttribute("href", "/fr/compte/profil");
+  await expect(page.getByText(t.status.legend)).toHaveCount(0);
+  await expectNoAxeViolation(page, "mes informations, marque");
+
+  await page.getByLabel(t.country.label, { exact: true }).selectOption("BE");
+  await page.clock.fastForward(1_600);
+  await expect.poll(() => patches.length).toBe(1);
+  expect(patches[0]).toEqual({ countryCode: "BE" });
+});
+
+test("the page-menu holds « Se déconnecter » below 1 024 px only, and the sub-pages their way back only there (E20-Q4, E20-Q6)", async ({
+  page,
+}) => {
+  const t = ACCOUNT.fr;
+  await seedMember(page, {
+    role: "creator",
+    language: "fr",
+    acceptTerms: true,
+    sessions: ["chrome.android"],
+  });
+  const main = page.getByRole("main");
+  const back = main.getByRole("link", {
+    name: `${t.hub.backPrefix} ${t.hub.back}`,
+  });
+  await page.setViewportSize({ width: 1023, height: 900 });
+  await open(page, "/fr/compte/sessions");
+  await expect(back).toBeVisible();
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await expect(back).toBeHidden();
+
+  const signOut = main.getByRole("button", {
+    name: frMember.shell.footer.signOut,
+  });
+  await open(page, "/fr/compte");
+  await expect(signOut).toBeHidden();
+  await page.setViewportSize({ width: 1023, height: 900 });
+  await expect(
+    main.getByText(messagePattern(frAuth.home.signedInAs, "email")),
+  ).toBeVisible();
+  await signOut.click();
+  await expect(title(page)).toHaveText(t.signedOut.title);
 });

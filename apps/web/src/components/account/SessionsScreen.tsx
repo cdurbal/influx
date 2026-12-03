@@ -1,47 +1,57 @@
 "use client";
 
-// "Mes sessions" (docs/mvp/17 §6.4; 05 RG56, RG143, RG144; CA33): the open sessions with their
-// dates and their browser, never a country (EC-43); the current one marked "cet appareil".
-// "Fermer toutes les sessions" closes this one too, and says so BEFORE (17 §6.4): a confirmation
-// step, then the page ends signed out.
+// "Mes sessions" (docs/mvp/17 §6.4; 05 RG56, RG143, RG144; CA33; E20b E20.5): the open sessions, one row each with
+// its browser, its system and its dates, never a place (RG143); the current one marked « Cet appareil » and without a
+// « Fermer »: « Se déconnecter » closes it (E20-Q14). « Fermer toutes les sessions » closes this one too, which the
+// fold says BEFORE the red button (17 §6.4); closing the fold sends nothing (E20-Q22). Closing a session is read once,
+// by the announcer of the page, and the focus goes to the next row's button, or to the title.
 import type { MemberSession } from "@influx/contracts/account";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useId, useState } from "react";
-import {
-  CARD_CLASSES,
-  HELP_CLASSES,
-  LABEL_CLASSES,
-  LEAD_CLASSES,
-  TEXT_BUTTON_CLASSES,
-  WARNING_CLASSES,
-} from "@/components/auth/auth-classes";
-import { Notice } from "@/components/member/ui/Notice";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useAnnouncer } from "@/components/member/ui/Announcer";
+import { Button } from "@/components/member/ui/Button";
+import { Disclosure } from "@/components/member/ui/Disclosure";
+import { EmptyState } from "@/components/member/ui/EmptyState";
 import { PageHeader } from "@/components/member/ui/PageHeader";
+import { RowList } from "@/components/member/ui/RowList";
+import { Skeleton } from "@/components/member/ui/Skeleton";
+import { StatusBadge } from "@/components/member/ui/StatusBadge";
+import { ErrorNotice } from "@/components/ui/ErrorNotice";
+import { MonitorIcon, SmartphoneIcon } from "@/components/ui/icons";
 import {
-  ACTIONS_CLASSES,
-  DESTRUCTIVE_BUTTON_CLASSES,
-  META_CLASSES,
-  TAG_CLASSES,
+  DANGER_FOLD_CLASSES,
+  SESSION_DEVICE_ICON_CLASSES,
+  SESSION_HELP_CLASSES,
+  SESSIONS_SECTION_CLASSES,
+  SESSIONS_TITLE_CLASSES,
+  WARNING_TEXT_CLASSES,
 } from "./account-classes";
 import { readSessions, revokeAllSessions, revokeSession } from "./account-api";
-import { browserOf, formatDateTime } from "./account-view";
+import {
+  browserOf,
+  formatDate,
+  sessionActivityOf,
+  sessionIconOf,
+} from "./account-view";
 import type { AccountContext } from "./AccountShell";
-import { ErrorNotice } from "@/components/ui/ErrorNotice";
 
 type State =
   | { kind: "loading" }
   | { kind: "ready"; sessions: MemberSession[] }
   | { kind: "unavailable" };
 
-export function SessionsScreen({ online, signedOut }: AccountContext) {
+export function SessionsScreen({ online, signedOut, notices }: AccountContext) {
   const t = useTranslations("account.sessions");
   const tAccount = useTranslations("account");
   const locale = useLocale();
-  const warningId = useId();
+  const announce = useAnnouncer();
+  const ids = { list: useId(), warning: useId() };
   const [state, setState] = useState<State>({ kind: "loading" });
-  const [confirmAll, setConfirmAll] = useState(false);
-  const [notice, setNotice] = useState<"closed" | "unavailable" | null>(null);
+  const [refused, setRefused] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  // The row a closed one leaves behind: where the focus goes once the list is drawn again.
+  const focusRow = useRef<number | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -57,7 +67,25 @@ export function SessionsScreen({ online, signedOut }: AccountContext) {
     return () => {
       active = false;
     };
+  }, [attempt]);
+
+  const reload = useCallback(() => {
+    setState({ kind: "loading" });
+    setAttempt((count) => count + 1);
   }, []);
+
+  useEffect(() => {
+    const row = focusRow.current;
+    if (row === null) {
+      return;
+    }
+    focusRow.current = null;
+    const buttons = document.querySelectorAll<HTMLElement>(
+      "[data-session-close]",
+    );
+    const next = buttons[Math.min(row, buttons.length - 1)];
+    (next ?? document.querySelector<HTMLElement>("main h1"))?.focus();
+  }, [state]);
 
   function browserText(session: MemberSession): string {
     const browser = browserOf(session.browser);
@@ -69,11 +97,23 @@ export function SessionsScreen({ online, signedOut }: AccountContext) {
         });
   }
 
-  async function close(session: MemberSession) {
+  function activityText(session: MemberSession): string {
+    const activity = sessionActivityOf(
+      session.lastActivityAt,
+      new Date(),
+      locale,
+    );
+    return activity.kind === "today"
+      ? t("activity.today", { time: activity.time })
+      : t("activity.other", { date: activity.date });
+  }
+
+  async function close(session: MemberSession, position: number) {
     if (busy !== null || !online || state.kind !== "ready") {
       return;
     }
     setBusy(session.id);
+    setRefused(false);
     try {
       const result = await revokeSession(session.id);
       if (result.kind === "unauthenticated") {
@@ -90,10 +130,11 @@ export function SessionsScreen({ online, signedOut }: AccountContext) {
           kind: "ready",
           sessions: state.sessions.filter((item) => item.id !== session.id),
         });
-        setNotice("closed");
+        announce(t("closed"));
+        focusRow.current = position;
         return;
       }
-      setNotice("unavailable");
+      setRefused(true);
     } finally {
       setBusy(null);
     }
@@ -104,10 +145,11 @@ export function SessionsScreen({ online, signedOut }: AccountContext) {
       return;
     }
     setBusy("all");
+    setRefused(false);
     try {
       const result = await revokeAllSessions();
       if (result.kind === "failed") {
-        setNotice("unavailable");
+        setRefused(true);
         return;
       }
       signedOut(t("allClosed"));
@@ -118,94 +160,98 @@ export function SessionsScreen({ online, signedOut }: AccountContext) {
 
   return (
     <>
-      <PageHeader title={t("title")} />
-      <p className={LEAD_CLASSES}>{t("lead")}</p>
-      <p className={HELP_CLASSES}>{t("help")}</p>
+      <PageHeader titleSize="section" title={t("title")} lead={t("lead")} />
+      {notices}
       {state.kind === "loading" ? (
-        <p role="status" className={HELP_CLASSES}>
-          {tAccount("loading")}
-        </p>
+        <Skeleton shape="row" count={3} label={tAccount("loading")} />
       ) : null}
       {state.kind === "unavailable" ? (
-        <ErrorNotice>{tAccount("unavailable")}</ErrorNotice>
+        <EmptyState
+          kind="error"
+          title={tAccount("unavailable")}
+          action={
+            <Button variant="secondary" onClick={reload}>
+              {tAccount("retry")}
+            </Button>
+          }
+        />
       ) : null}
-      {notice === "closed" ? (
-        <Notice tone="success">{t("closed")}</Notice>
-      ) : null}
-      {notice === "unavailable" ? (
-        <ErrorNotice>{t("unavailable")}</ErrorNotice>
-      ) : null}
+      {refused ? <ErrorNotice>{t("unavailable")}</ErrorNotice> : null}
       {state.kind === "ready" ? (
-        <ul aria-label={t("title")} className="flex flex-col gap-4">
-          {state.sessions.map((session) => (
-            <li key={session.id} className={CARD_CLASSES}>
-              <p className={LABEL_CLASSES}>{browserText(session)}</p>
-              {session.current ? (
-                <span className={TAG_CLASSES}>{t("current")}</span>
-              ) : null}
-              <p className={META_CLASSES}>
-                {t("createdAt", {
-                  date: formatDateTime(session.createdAt, locale),
-                })}
-                <br />
-                {t("lastActivityAt", {
-                  date: formatDateTime(session.lastActivityAt, locale),
-                })}
-              </p>
-              <button
-                type="button"
-                onClick={() => void close(session)}
-                aria-disabled={busy !== null || !online || undefined}
-                className={TEXT_BUTTON_CLASSES}
-              >
-                {busy === session.id
-                  ? t("closing")
-                  : session.current
-                    ? t("closeCurrent")
-                    : t("close")}
-              </button>
-            </li>
-          ))}
-        </ul>
+        <section
+          aria-labelledby={ids.list}
+          className={SESSIONS_SECTION_CLASSES}
+        >
+          <h2 id={ids.list} className={SESSIONS_TITLE_CLASSES}>
+            {t("listTitle")}
+          </h2>
+          <RowList
+            variant="sessions"
+            label={t("title")}
+            items={state.sessions.map((session, position) => {
+              const Icon =
+                sessionIconOf(session.browser) === "smartphone"
+                  ? SmartphoneIcon
+                  : MonitorIcon;
+              const browser = browserText(session);
+              const activity = activityText(session);
+              return {
+                id: session.id,
+                title: browser,
+                sub: t("line", {
+                  opened: formatDate(session.createdAt, locale),
+                  activity,
+                }),
+                media: (
+                  <Icon
+                    aria-hidden="true"
+                    className={SESSION_DEVICE_ICON_CLASSES}
+                  />
+                ),
+                meta: session.current ? (
+                  <StatusBadge tone="info">{t("current")}</StatusBadge>
+                ) : undefined,
+                action: session.current ? undefined : (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    busy={busy === session.id}
+                    busyLabel={t("closing")}
+                    aria-label={t("closeLabel", { browser, activity })}
+                    aria-disabled={busy !== null || !online ? true : undefined}
+                    data-session-close=""
+                    onClick={() => void close(session, position)}
+                  >
+                    {t("closeShort")}
+                  </Button>
+                ),
+              };
+            })}
+          />
+          <p className={SESSION_HELP_CLASSES}>{t("help")}</p>
+        </section>
       ) : null}
-      <div className={CARD_CLASSES}>
-        {confirmAll ? (
-          <>
-            <p id={warningId} role="alert" className={WARNING_CLASSES}>
-              {t("closeAllWarning")}
-            </p>
-            <div className={ACTIONS_CLASSES}>
-              <button
-                type="button"
-                onClick={() => void closeAll()}
-                aria-describedby={warningId}
-                aria-disabled={busy !== null || !online || undefined}
-                className={DESTRUCTIVE_BUTTON_CLASSES}
-              >
-                {busy === "all" ? t("closing") : t("closeAllConfirm")}
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmAll(false)}
-                className={TEXT_BUTTON_CLASSES}
-              >
-                {tAccount("cancel")}
-              </button>
-            </div>
-          </>
-        ) : (
-          <>
-            <p className={HELP_CLASSES}>{t("closeAllWarning")}</p>
-            <button
-              type="button"
-              onClick={() => setConfirmAll(true)}
-              className={DESTRUCTIVE_BUTTON_CLASSES}
-            >
-              {t("closeAll")}
-            </button>
-          </>
-        )}
-      </div>
+      <Disclosure
+        variant="danger"
+        summary={t("closeAll")}
+        className={DANGER_FOLD_CLASSES}
+      >
+        <div className="flex flex-col items-start gap-3">
+          <p id={ids.warning} className={WARNING_TEXT_CLASSES}>
+            {t("closeAllWarning")}
+          </p>
+          <Button
+            variant="danger"
+            busy={busy === "all"}
+            busyLabel={t("closing")}
+            aria-describedby={ids.warning}
+            aria-disabled={busy !== null || !online ? true : undefined}
+            onClick={() => void closeAll()}
+          >
+            {t("closeAllConfirm")}
+          </Button>
+        </div>
+      </Disclosure>
     </>
   );
 }

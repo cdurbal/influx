@@ -13,6 +13,7 @@ import { BrandHero } from "@/components/member/ui/BrandHero";
 import { Button } from "@/components/member/ui/Button";
 import { Card } from "@/components/member/ui/Card";
 import { CardActions } from "@/components/member/ui/CardActions";
+import { CheckLists } from "@/components/member/ui/CheckLists";
 import { ChipList } from "@/components/member/ui/ChipList";
 import { ChoiceGroup } from "@/components/member/ui/ChoiceGroup";
 import { CounterBadge } from "@/components/member/ui/CounterBadge";
@@ -184,6 +185,11 @@ const RENDERINGS = {
     shape("link", Card, { variant: "link", href: "#a", title: "Title" }),
   ],
   CardActions: [shape("row", CardActions, { children: "Body" })],
+  CheckLists: [
+    shape("lists", CheckLists, {
+      columns: [{ tone: "yes", items: ["One"] }],
+    }),
+  ],
   ChipList: [shape("list", ChipList, { items: ["One"], label: "Topics" })],
   ChoiceGroup: [
     shape(

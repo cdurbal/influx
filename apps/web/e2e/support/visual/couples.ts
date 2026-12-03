@@ -276,6 +276,255 @@ function homeCouple(
   };
 }
 
+// The pages of the account (RUE-07; E20a, E20b), against proto-compte.html: the frame of the shell's main, read by its
+// structure and its data-* only. The mockup's is `.m-page`; it holds the blocks of every state and shows one, so that
+// its lines are the visible elements of their selectors. The members are seeded as the acceptance data set does (two
+// sessions, the mockup draws three: a difference of the data, not of the screen).
+const ACCOUNT_PAGE = "[data-member-main] > div";
+const ACCOUNT_SECTIONS = `${ACCOUNT_PAGE} > section`;
+const ACCOUNT_LOAD: AppLoad = { space: "brand", options: { profile: "draft" } };
+
+/** A page of the account against proto-compte.html (E20a §2, §3; E20b §2, §3): the whole page read at N1, N2 by lines, N3 as one zone. */
+function accountCouple(
+  screen: string,
+  state: string,
+  path: string,
+  matrix: VisualCouple["matrix"],
+  masks: VisualCouple["masks"],
+): VisualCouple {
+  return {
+    id: `${screen}:${state}` as VisualCouple["id"],
+    mockup: { file: "proto-compte.html", state },
+    app: {
+      front: "web",
+      path,
+      load: ACCOUNT_LOAD,
+      ready: `${ACCOUNT_PAGE} h1`,
+    },
+    structure: { mockup: ".m-page", app: ACCOUNT_PAGE },
+    parts: [],
+    matrix,
+    zones: [{ name: "content", mockup: ".m-page", app: ACCOUNT_PAGE }],
+    masks,
+    // The address of the account, the dates (a mockup's are numeric, the application's are written), the hours, the
+    // addresses of the links (every link of a mockup points to `#contenu`).
+    variables: [
+      /[a-z0-9.+-]+@example\.test/,
+      /\d{2}\/\d{2}\/\d{4}/,
+      /\d{1,2} [a-zéû]+\.? \d{4}/,
+      /\d{2} h \d{2}/,
+      /\d{2}:\d{2}/,
+      /(?<=\/url: ).+/,
+    ],
+  };
+}
+
+const ACCOUNT_HEAD = `${ACCOUNT_PAGE} > header`;
+const ACCOUNT_ADDRESS_MASK = {
+  kind: "account-email",
+} as const;
+
+const ACCOUNT_COUPLES: readonly VisualCouple[] = [
+  // E20.1, the page-menu: the title and the address of the account, the five rows, the way out.
+  accountCouple(
+    "E20.1",
+    "hub",
+    "/fr/compte",
+    [
+      { name: "E20.1-S01", mockup: ".t-page", app: `${ACCOUNT_PAGE} h1` },
+      {
+        name: "E20.1-S02",
+        mockup: ".cp-head p",
+        app: `${ACCOUNT_HEAD} > div:last-child`,
+      },
+      {
+        name: "E20.1-S03",
+        mockup: ".hubl li",
+        app: `${ACCOUNT_PAGE} > ul > li`,
+      },
+      {
+        name: "E20.1-S04",
+        mockup: ".hubl .s",
+        app: `${ACCOUNT_PAGE} > ul > li > div > div > div`,
+      },
+      {
+        name: "E20.1-S05",
+        mockup: ".hubl .chev",
+        app: `${ACCOUNT_PAGE} > ul > li > svg`,
+      },
+      {
+        name: "E20.1-S06",
+        mockup: '[data-when~="hub"] > .btn',
+        app: `${ACCOUNT_PAGE} > button`,
+      },
+    ] as VisualCouple["matrix"],
+    [
+      {
+        ...ACCOUNT_ADDRESS_MASK,
+        mockup: ".cp-head p",
+        app: `${ACCOUNT_HEAD} > div:last-child`,
+      },
+    ],
+  ),
+  // E20.2, the details: the head with its save status, the form, the address (the mockup draws a status for a brand:
+  // E20-Q2, S09 is left to N1).
+  accountCouple(
+    "E20.2",
+    "infos",
+    "/fr/compte/informations",
+    [
+      {
+        name: "E20.2-S01",
+        mockup: ".go.lg-hide",
+        app: `${ACCOUNT_HEAD} > div:first-child a`,
+      },
+      {
+        name: "E20.2-S02",
+        mockup: ".cp-head .row.between",
+        app: `${ACCOUNT_HEAD} > div:nth-child(2)`,
+      },
+      { name: "E20.2-S03", mockup: ".save", app: "[data-save-state]" },
+      {
+        name: "E20.2-S04",
+        mockup: ".cp-head > p.c2",
+        app: `${ACCOUNT_HEAD} > p`,
+      },
+      {
+        name: "E20.2-S05",
+        mockup: "#h-acc",
+        app: `${ACCOUNT_SECTIONS}:first-of-type h2`,
+      },
+      {
+        name: "E20.2-S06",
+        mockup: "#i-co",
+        app: `${ACCOUNT_SECTIONS}:first-of-type input[readonly]`,
+      },
+      {
+        name: "E20.2-S07",
+        mockup: "#i-country",
+        app: `${ACCOUNT_SECTIONS}:first-of-type select`,
+      },
+      {
+        name: "E20.2-S08",
+        mockup: ".seg",
+        app: `${ACCOUNT_SECTIONS}:first-of-type fieldset > span`,
+      },
+      {
+        name: "E20.2-S10",
+        mockup: "#h-mail",
+        app: `${ACCOUNT_SECTIONS}:last-of-type h2`,
+      },
+      {
+        name: "E20.2-S11",
+        mockup: ".ro",
+        app: `${ACCOUNT_SECTIONS}:last-of-type > div:nth-child(2)`,
+      },
+      {
+        name: "E20.2-S12",
+        mockup: ".ro .btn",
+        app: `${ACCOUNT_SECTIONS}:last-of-type button`,
+      },
+      {
+        name: "E20.2-S13",
+        mockup: ".sec > p.sm",
+        app: `${ACCOUNT_SECTIONS}:last-of-type > p`,
+      },
+    ] as VisualCouple["matrix"],
+    [
+      {
+        ...ACCOUNT_ADDRESS_MASK,
+        mockup: ".ro > span",
+        app: `${ACCOUNT_SECTIONS}:last-of-type > div:nth-child(2) > div`,
+      },
+    ],
+  ),
+  // E20.4, the preferences: the state in its panel, the one action, what withdrawing does not change.
+  accountCouple(
+    "E20.4",
+    "preferences",
+    "/fr/compte/preferences",
+    [
+      { name: "E20.4-S01", mockup: ".cp-head", app: ACCOUNT_HEAD },
+      {
+        name: "E20.4-S02",
+        mockup: "#h-pref",
+        app: `${ACCOUNT_SECTIONS}:first-of-type h2`,
+      },
+      {
+        name: "E20.4-S03",
+        mockup: ".ro",
+        app: `${ACCOUNT_SECTIONS}:first-of-type > div:nth-child(2)`,
+      },
+      {
+        name: "E20.4-S04",
+        mockup: "#pref-btn",
+        app: `${ACCOUNT_SECTIONS}:first-of-type button`,
+      },
+      {
+        name: "E20.4-S05",
+        mockup: "#pref-help",
+        app: `${ACCOUNT_SECTIONS}:first-of-type > div > p`,
+      },
+      {
+        name: "E20.4-S07",
+        mockup: "#h-keep",
+        app: `${ACCOUNT_SECTIONS}:last-of-type h2`,
+      },
+      {
+        name: "E20.4-S08",
+        mockup: ".keeps",
+        app: `${ACCOUNT_SECTIONS}:last-of-type ul`,
+      },
+    ] as VisualCouple["matrix"],
+    [],
+  ),
+  // E20.5, the sessions: the list, this device, the help, the fold that closes them all.
+  accountCouple(
+    "E20.5",
+    "sessions",
+    "/fr/compte/sessions",
+    [
+      { name: "E20.5-S01", mockup: ".cp-head", app: ACCOUNT_HEAD },
+      {
+        name: "E20.5-S02",
+        mockup: "#h-ses",
+        app: `${ACCOUNT_SECTIONS}:first-of-type > h2`,
+      },
+      {
+        name: "E20.5-S03",
+        mockup: ".slist li > svg",
+        app: `${ACCOUNT_SECTIONS}:first-of-type li > div:first-child > svg`,
+      },
+      {
+        name: "E20.5-S04",
+        mockup: ".slist .t",
+        app: `${ACCOUNT_SECTIONS}:first-of-type li p`,
+      },
+      {
+        name: "E20.5-S05",
+        mockup: ".badge--info",
+        app: `${ACCOUNT_SECTIONS}:first-of-type li > div > div:nth-child(2) > div > span`,
+      },
+      {
+        name: "E20.5-S06",
+        mockup: "[data-close-s]",
+        app: `${ACCOUNT_SECTIONS}:first-of-type li button`,
+      },
+      {
+        name: "E20.5-S07",
+        mockup: ".sec > .xs",
+        app: `${ACCOUNT_SECTIONS}:first-of-type > p`,
+      },
+      {
+        name: "E20.5-S08",
+        mockup: "details.danger > summary",
+        app: `${ACCOUNT_PAGE} > details > summary`,
+      },
+    ] as VisualCouple["matrix"],
+    [],
+  ),
+];
+
 // The entry pages of the application (AuthLayout, C50), read by their structure alone: the layout is not changed
 // for its comparison. The mockup's page is `.a-page`: a head, then a main that holds one column.
 const ENTRY_ROOT = '[data-theme="keo"] > .min-h-dvh';
@@ -835,6 +1084,7 @@ export const VISUAL_COUPLES: readonly VisualCouple[] = [
     ] as VisualCouple["matrix"],
     reachOtherRole,
   ),
+  ...ACCOUNT_COUPLES,
 ];
 
 const COUPLE_ID = /^(E\d{2}[a-z]?(?:\.\d)?):([a-z0-9-]+)$/;

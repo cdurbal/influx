@@ -58,17 +58,23 @@
       "business": "Professional (company, sole trader, agency)"
     },
     "company": {
-      "label": "Company name"
+      "label": "Trading name",
+      "help": "The name creators read is changed in your brand profile.",
+      "edit": "Edit in my profile",
+      "pending": "New name awaiting review by the INFLUX team: “{name}”."
     },
-    "save": "Save",
     "saving": "Saving…",
     "messages": {
-      "saved": "Your details are saved.",
-      "unchanged": "There is no change to save.",
-      "companyRequired": "Enter the name of your company.",
-      "companyInvalid": "The company name can't be longer than 120 characters or contain a tab or a line break.",
-      "countryUnavailable": "This country can't be chosen at the moment. Your previous country is kept.",
-      "unavailable": "We can't save your details right now. Your answers are kept: please try again in a few minutes."
+      "countryUnavailable": "This country can't be chosen at the moment. Your previous country is kept."
+    },
+    "autosave": {
+      "idle": "Saved automatically",
+      "saved": "Saved at {time}",
+      "failed": "Not saved. Your answers are kept.",
+      "recovered": "Changes saved."
+    },
+    "group": {
+      "account": "Your account"
     }
   },
   "email": {
@@ -193,10 +199,6 @@
       "linux": "Linux",
       "chromeos": "ChromeOS"
     },
-    "createdAt": "Opened on {date}",
-    "lastActivityAt": "Last active on {date}",
-    "close": "Close this session",
-    "closeCurrent": "Close this session (you will be signed out)",
     "closing": "Closing…",
     "closed": "Session closed.",
     "closeAll": "Close all sessions",
@@ -204,7 +206,15 @@
     "closeAllConfirm": "Yes, close all sessions",
     "allClosed": "All your sessions are closed, including the one on this device.",
     "signedOut": "This session is closed: you are signed out on this device.",
-    "unavailable": "We can't close this session right now. Please try again in a few minutes."
+    "unavailable": "We can't close this session right now. Please try again in a few minutes.",
+    "listTitle": "Open sessions",
+    "line": "Opened on {opened} · last activity {activity}",
+    "activity": {
+      "today": "today at {time}",
+      "other": "on {date}"
+    },
+    "closeShort": "Close",
+    "closeLabel": "Close: {browser}, last activity {activity}"
   },
   "data": {
     "title": "My data",

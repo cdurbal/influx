@@ -24,31 +24,66 @@ import type { RelayResult } from "@influx/web-platform/relay-client";
 // --- Dates --------------------------------------------------------------------------------------
 
 /**
- * A date as the language writes it (CLAUDE.md §4: formats follow the language), in the zone of
- * the browser, which is the one the member reads in.
+ * A dated fact as the language writes it (CLAUDE.md §4; RUE-B §5, « fait daté »): « 22 nov. 2026 » /
+ * « Nov 22, 2026 », in the zone of the browser, which is the one the member reads in.
  */
 export function formatDate(iso: string, locale: UiLocale): string {
-  return new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(
+  return new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(
     new Date(iso),
   );
 }
 
-/** A date and an hour, for the sessions (RG143: the dates tell two alike browsers apart). */
+/** A date and an hour (RUE-B §5, « échéance »): « 22 nov. 2026, 10:41 » / « Nov 22, 2026, 10:41 AM ». */
 export function formatDateTime(iso: string, locale: UiLocale): string {
   return new Intl.DateTimeFormat(locale, {
-    dateStyle: "long",
+    dateStyle: "medium",
     timeStyle: "short",
   }).format(new Date(iso));
 }
 
+/** The hour of an instant (« 10:41 », « 10:41 AM »): the time of a save, of today's last activity. */
+export function formatTime(iso: string, locale: UiLocale): string {
+  return new Intl.DateTimeFormat(locale, { timeStyle: "short" }).format(
+    new Date(iso),
+  );
+}
+
+/** Whether two instants fall on the same calendar day in the zone of the browser. */
+function isSameDay(left: Date, right: Date): boolean {
+  return (
+    left.getFullYear() === right.getFullYear() &&
+    left.getMonth() === right.getMonth() &&
+    left.getDate() === right.getDate()
+  );
+}
+
+/**
+ * The last activity of a session (RUE-B §5, « session »): « aujourd'hui à {time} » when it falls today
+ * in the zone of the browser, otherwise its date and hour. `now` is given so that the rule is testable.
+ */
+export type SessionActivity =
+  { kind: "today"; time: string } | { kind: "other"; date: string };
+
+export function sessionActivityOf(
+  iso: string,
+  now: Date,
+  locale: UiLocale,
+): SessionActivity {
+  return isSameDay(new Date(iso), now)
+    ? { kind: "today", time: formatTime(iso, locale) }
+    : { kind: "other", date: formatDateTime(iso, locale) };
+}
+
 // --- Mes informations (17 §6.1) -----------------------------------------------------------------
 
-/** What the form of "mes informations" holds; the address is a journey of its own (RG58). */
+/**
+ * What the form of "mes informations" holds; the address is a journey of its own (RG58). The trading
+ * name is not here: it is read-only on this page and changes in the brand profile (RUE-P E20-Q1).
+ */
 export type DetailsDraft = {
   countryCode: string;
   preferredLanguage: UiLocale;
   declaredStatus: MeResponse["declaredStatus"];
-  companyName: string;
 };
 
 export function draftOf(me: MeResponse): DetailsDraft {
@@ -56,13 +91,13 @@ export function draftOf(me: MeResponse): DetailsDraft {
     countryCode: me.countryCode,
     preferredLanguage: me.preferredLanguage,
     declaredStatus: me.declaredStatus,
-    companyName: me.companyName ?? "",
   };
 }
 
 /**
- * The body of PATCH /v1/me: the changed fields only, those of the member's role only (RG22: the
- * status of an advertiser is not his to change, a creator has no company). Null: nothing changed.
+ * The body of PATCH /v1/me: the fields that differ from the account as last served, the member's
+ * role only (RG22: the status of an advertiser is not his to change). Never `companyName` (E20-Q1).
+ * Null: nothing differs, so nothing is sent.
  */
 export function changedFieldsOf(
   me: MeResponse,
@@ -72,7 +107,6 @@ export function changedFieldsOf(
     countryCode?: string;
     preferredLanguage?: UiLocale;
     declaredStatus?: MeResponse["declaredStatus"];
-    companyName?: string;
   } = {};
   if (draft.countryCode !== me.countryCode) {
     body.countryCode = draft.countryCode;
@@ -83,45 +117,47 @@ export function changedFieldsOf(
   if (me.role === "creator" && draft.declaredStatus !== me.declaredStatus) {
     body.declaredStatus = draft.declaredStatus;
   }
-  if (
-    me.role === "advertiser" &&
-    draft.companyName.trim() !== (me.companyName ?? "")
-  ) {
-    body.companyName = draft.companyName.trim();
-  }
   return Object.keys(body).length === 0 ? null : (body as UpdateMeBody);
 }
 
-export type DetailsMessage =
-  | "saved"
-  | "companyRequired"
-  | "companyInvalid"
-  | "countryUnavailable"
-  | "unavailable";
+/** The pause that follows the last change of a field before the save leaves (RUE-A §2). */
+export const DETAILS_SAVE_DELAY_MS = 600;
+/** A country is a native list that every arrow key changes: it waits longer, or leaves with its field (RUE-A §2). */
+export const DETAILS_COUNTRY_SAVE_DELAY_MS = 1500;
 
-/** A form check before sending: an advertiser keeps a company name. */
-export function detailsFormMessage(
-  me: MeResponse,
-  draft: DetailsDraft,
-): DetailsMessage | null {
-  return me.role === "advertiser" && draft.companyName.trim() === ""
-    ? "companyRequired"
-    : null;
+/** The delay of the field that changed last: the one of the form's timer is that of the latest change. */
+export function detailsSaveDelayOf(field: keyof DetailsDraft): number {
+  return field === "countryCode"
+    ? DETAILS_COUNTRY_SAVE_DELAY_MS
+    : DETAILS_SAVE_DELAY_MS;
 }
+
+export type DetailsMessage = "countryUnavailable" | "unavailable";
 
 /** The message of a refused PATCH /v1/me, from the issues of its 400 (never their values). */
 export function detailsRefusalOf(result: RelayResult<unknown>): DetailsMessage {
-  if (result.kind !== "failed" || result.code !== "validation_failed") {
-    return "unavailable";
-  }
-  const issues = result.issues ?? [];
-  if (issues.includes("unavailable")) {
+  if (
+    result.kind === "failed" &&
+    result.code === "validation_failed" &&
+    (result.issues ?? []).includes("unavailable")
+  ) {
     return "countryUnavailable";
   }
-  if (issues.includes("invalid") || issues.includes("too_long")) {
-    return "companyInvalid";
-  }
   return "unavailable";
+}
+
+/**
+ * The name of a session's icon (E20.5-S03), read from the system the API served: a phone for iOS and
+ * Android, a computer for the others and for an unidentified browser (RUE-S §4).
+ */
+export function sessionIconOf(
+  summary: UserAgentSummary,
+): "monitor" | "smartphone" {
+  const browser = browserOf(summary);
+  return browser !== null &&
+    (browser.system === "ios" || browser.system === "android")
+    ? "smartphone"
+    : "monitor";
 }
 
 // --- The fresh code (05 RG57; J7 decision 4) -----------------------------------------------------

@@ -576,7 +576,8 @@ test("TN6: at 1440 px, the four sub-entries under Compte on mes données, the cu
   await expect(
     nav.getByRole("link", { name: MEMBER.fr.nav.entries.account, exact: true }),
   ).not.toHaveAttribute("aria-current");
-  await expect(backToHub(page, "fr")).toBeVisible();
+  // E20-Q6: from 1 024 px the column holds the rubric, the way back is below that width only.
+  await expect(backToHub(page, "fr")).toBeHidden();
 
   // The page-menu: the rubric is the current item, its sub-menu open, no sub-entry current.
   await nav

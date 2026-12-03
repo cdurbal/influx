@@ -12,15 +12,21 @@ import {
   confirmedSidesOf,
   confirmStepOf,
   consentOriginOf,
-  detailsFormMessage,
+  DETAILS_COUNTRY_SAVE_DELAY_MS,
+  DETAILS_SAVE_DELAY_MS,
   detailsRefusalOf,
+  detailsSaveDelayOf,
   draftOf,
   emailChangeRefusalOf,
   formatDate,
+  formatDateTime,
+  formatTime,
   freshCodeRequestMessage,
   freshCodeStepOf,
   isConfirmationWordTyped,
   openRequestOf,
+  sessionActivityOf,
+  sessionIconOf,
 } from "@/components/account/account-view";
 
 const CREATOR: MeResponse = {
@@ -50,12 +56,12 @@ const REQUEST: EmailChangeRequest = {
 };
 
 describe("mes informations (17 §6.1)", () => {
-  it("sends nothing when nothing changed", () => {
+  it("sends nothing when nothing differs from the account served", () => {
     expect(changedFieldsOf(CREATOR, draftOf(CREATOR))).toBeNull();
     expect(changedFieldsOf(ADVERTISER, draftOf(ADVERTISER))).toBeNull();
   });
 
-  it("sends the changed fields only", () => {
+  it("sends the fields that differ, in one body", () => {
     expect(
       changedFieldsOf(CREATOR, {
         ...draftOf(CREATOR),
@@ -66,32 +72,45 @@ describe("mes informations (17 §6.1)", () => {
     expect(
       changedFieldsOf(ADVERTISER, {
         ...draftOf(ADVERTISER),
+        countryCode: "BE",
         preferredLanguage: "en",
-        companyName: "  Maison Neuve ",
       }),
-    ).toEqual({ preferredLanguage: "en", companyName: "Maison Neuve" });
+    ).toEqual({ countryCode: "BE", preferredLanguage: "en" });
   });
 
-  it("never sends a field of the other role (RG22)", () => {
+  it("sends nothing again when a field is put back to the served value (a round trip)", () => {
+    const wandered = { ...draftOf(CREATOR), countryCode: "BE" };
+    expect(changedFieldsOf(CREATOR, wandered)).not.toBeNull();
+    expect(
+      changedFieldsOf(CREATOR, { ...wandered, countryCode: "FR" }),
+    ).toBeNull();
+  });
+
+  it("never sends a field of the other role (RG22), and never the trading name (E20-Q1)", () => {
     expect(
       changedFieldsOf(ADVERTISER, {
         ...draftOf(ADVERTISER),
         declaredStatus: "individual",
       }),
     ).toBeNull();
-    expect(
-      changedFieldsOf(CREATOR, { ...draftOf(CREATOR), companyName: "X" }),
-    ).toBeNull();
+    expect(draftOf(ADVERTISER)).not.toHaveProperty("companyName");
+    const everything = changedFieldsOf(CREATOR, {
+      countryCode: "BE",
+      preferredLanguage: "en",
+      declaredStatus: "business",
+    });
+    expect(everything).not.toHaveProperty("companyName");
   });
 
-  it("keeps a company name for an advertiser", () => {
-    expect(
-      detailsFormMessage(ADVERTISER, {
-        ...draftOf(ADVERTISER),
-        companyName: "  ",
-      }),
-    ).toBe("companyRequired");
-    expect(detailsFormMessage(CREATOR, draftOf(CREATOR))).toBeNull();
+  it("waits longer after a country than after a language or a status (RUE-A §2)", () => {
+    expect(detailsSaveDelayOf("preferredLanguage")).toBe(DETAILS_SAVE_DELAY_MS);
+    expect(detailsSaveDelayOf("declaredStatus")).toBe(DETAILS_SAVE_DELAY_MS);
+    expect(detailsSaveDelayOf("countryCode")).toBe(
+      DETAILS_COUNTRY_SAVE_DELAY_MS,
+    );
+    expect(DETAILS_COUNTRY_SAVE_DELAY_MS).toBeGreaterThan(
+      DETAILS_SAVE_DELAY_MS,
+    );
   });
 
   it("names the refusal from the issues of the 400, never their values", () => {
@@ -108,7 +127,7 @@ describe("mes informations (17 §6.1)", () => {
         code: "validation_failed",
         issues: ["too_long"],
       }),
-    ).toBe("companyInvalid");
+    ).toBe("unavailable");
     expect(detailsRefusalOf({ kind: "failed" })).toBe("unavailable");
   });
 });
@@ -264,11 +283,28 @@ describe("mes préférences (05 RG95, RG96)", () => {
     expect(consentOriginOf("data_request")).toBe("dataRequest");
   });
 
-  it("writes a date as the language does", () => {
+  it("writes a dated fact as the language does, medium (RUE-B §5)", () => {
     expect(formatDate("2026-01-12T12:00:00.000Z", "fr")).toMatch(
-      /janvier 2026/,
+      /12 janv\. 2026/,
     );
-    expect(formatDate("2026-01-12T12:00:00.000Z", "en")).toMatch(/January/);
+    expect(formatDate("2026-01-12T12:00:00.000Z", "en")).toMatch(
+      /Jan 12, 2026/,
+    );
+  });
+
+  it("writes a deadline with its hour, and an hour alone", () => {
+    expect(formatDateTime("2026-01-12T12:00:00.000Z", "fr")).toMatch(
+      /12 janv\. 2026.*\d{2}:\d{2}/,
+    );
+    expect(formatDateTime("2026-01-12T12:00:00.000Z", "en")).toMatch(
+      /Jan 12, 2026.*(AM|PM)/,
+    );
+    expect(formatTime("2026-01-12T12:00:00.000Z", "fr")).toMatch(
+      /^\d{2}:\d{2}$/,
+    );
+    expect(formatTime("2026-01-12T12:00:00.000Z", "en")).toMatch(
+      /^\d{1,2}:\d{2}\s?(AM|PM)$/,
+    );
   });
 });
 
@@ -279,6 +315,31 @@ describe("mes sessions (05 RG143)", () => {
       system: "windows",
     });
     expect(browserOf("unidentified.unidentified")).toBeNull();
+  });
+
+  it("draws a phone for iOS and Android, a computer for the rest and for an unidentified browser (RUE-S §4)", () => {
+    expect(sessionIconOf("safari.ios")).toBe("smartphone");
+    expect(sessionIconOf("chrome.android")).toBe("smartphone");
+    expect(sessionIconOf("firefox.windows")).toBe("monitor");
+    expect(sessionIconOf("safari.macos")).toBe("monitor");
+    expect(sessionIconOf("unidentified.unidentified")).toBe("monitor");
+  });
+
+  it("says « today at » the hour for an activity of the same day, the date and hour otherwise (RUE-B §5)", () => {
+    const now = new Date(2026, 10, 23, 15, 0, 0);
+    const today = new Date(2026, 10, 23, 9, 41, 0).toISOString();
+    const yesterday = new Date(2026, 10, 22, 23, 59, 0).toISOString();
+    expect(sessionActivityOf(today, now, "fr")).toEqual({
+      kind: "today",
+      time: formatTime(today, "fr"),
+    });
+    expect(sessionActivityOf(yesterday, now, "en")).toEqual({
+      kind: "other",
+      date: formatDateTime(yesterday, "en"),
+    });
+    // the same day of another month or year is not today
+    const lastYear = new Date(2025, 10, 23, 9, 41, 0).toISOString();
+    expect(sessionActivityOf(lastYear, now, "fr").kind).toBe("other");
   });
 });
 
