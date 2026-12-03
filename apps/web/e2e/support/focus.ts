@@ -15,7 +15,10 @@ export function focusedElement(page: Page): Promise<Focus> {
   return page.evaluate(() => {
     const element = document.activeElement;
     if (element === null || element === document.body) return null;
-    const style = getComputedStyle(element);
+    // A stretched link (the row of a list) draws its ring on its ::after, inside the row: that ring counts.
+    const own = getComputedStyle(element);
+    const style =
+      own.outlineStyle === "none" ? getComputedStyle(element, "::after") : own;
     const box = element.getBoundingClientRect();
     const top = document.elementFromPoint(
       box.x + box.width / 2,
