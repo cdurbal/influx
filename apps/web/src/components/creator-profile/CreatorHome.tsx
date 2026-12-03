@@ -95,11 +95,16 @@ export function CreatorHome() {
     state.kind === "ready" ? creatorHomeModeOf(state.summary.status) : null;
   const home = useCreatorHome(mode);
 
-  if (state.kind !== "ready") {
-    return (
-      <PageFrame variant="narrow" gap="stack">
-        <PageHeader title={t("title")} />
-        {state.kind === "unavailable" ? (
+  // One frame and one header for every state: the `h1` stays the same element while the profile is read, so the focus
+  // the shell gave it straight from the journey (arrival.ts) is not lost when the page draws its content.
+  return (
+    <PageFrame variant={mode === "active" ? "wide" : "narrow"} gap="stack">
+      <PageHeader
+        title={t("title")}
+        lead={mode === "active" ? t("creator.lead") : undefined}
+      />
+      {state.kind !== "ready" ? (
+        state.kind === "unavailable" ? (
           <EmptyState
             kind="error"
             title={tAuth("home.unavailable")}
@@ -111,25 +116,17 @@ export function CreatorHome() {
           />
         ) : (
           <Skeleton shape="card" label={tAuth("home.loading")} />
-        )}
-      </PageFrame>
-    );
-  }
-  const { summary } = state;
-  if (mode === "suspended") {
-    return (
-      <PageFrame variant="narrow" gap="stack">
-        <PageHeader title={t("title")} />
+        )
+      ) : mode === "suspended" ? (
         <Notice tone="warning" announce={false}>
           {tProfile("frozen.suspended")}
         </Notice>
-      </PageFrame>
-    );
-  }
-  return mode === "active" ? (
-    <ActiveHome summary={summary} home={home} />
-  ) : (
-    <FirstVisit summary={summary} home={home} />
+      ) : mode === "active" ? (
+        <ActiveHome summary={state.summary} home={home} />
+      ) : (
+        <FirstVisit summary={state.summary} home={home} />
+      )}
+    </PageFrame>
   );
 }
 
@@ -145,8 +142,7 @@ function FirstVisit({
   const t = useTranslations("member.home");
   const locale = useLocale();
   return (
-    <PageFrame variant="narrow" gap="stack">
-      <PageHeader title={t("title")} />
+    <>
       <Section variant="page" title={t("welcome")}>
         <p className={HOME_MEASURE_CLASSES}>{t("creator.welcome")}</p>
       </Section>
@@ -163,7 +159,7 @@ function FirstVisit({
           </ActionLink>
         </Section>
       </div>
-    </PageFrame>
+    </>
   );
 }
 
@@ -410,8 +406,7 @@ function ActiveHome({
   const t = useTranslations("member.home");
   const locale = useLocale();
   return (
-    <PageFrame variant="wide" gap="stack">
-      <PageHeader title={t("title")} lead={t("creator.lead")} />
+    <>
       <TodoSection home={home} />
       <div className={HOME_GRID_CLASSES}>
         <Section
@@ -432,7 +427,7 @@ function ActiveHome({
           <ProfileSection summary={summary} />
         </div>
       </div>
-    </PageFrame>
+    </>
   );
 }
 
