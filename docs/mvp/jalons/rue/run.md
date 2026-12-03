@@ -17,7 +17,7 @@
 | 07 | 07.md | commit | sonnet | high | dev-react-node | fait | C65 créé ; PATCH au fil (600/1 500 ms, un en vol, sans companyName) ; 4 couples, D1-D83 à F1 ; EC-07-1 à 9 ; I-4 attendu |
 | 08 | 08.md | commit | sonnet | high | dev-react-node | fait | E20.3 en Section, C51 ; adresse validée en local avant le code frais ; FreshCode C49, un libellé par geste ; couple N1-N3 : étape 1 seule (EC-08-1) ; I-4 |
 | 09 | 09.md | commit | opus | high | dev-react-node | fait | repli titré : mot puis code, fermer efface, supprimé même replié, /v1/me 401 ; C65 plain ; C50 : CGU, déconnecté, supprimé, 404, erreur ; I-4 ; EC-09-1 à 6 |
-| U | ux.md | ux | sonnet | high | expert-ux | à faire | |
+| U | ux.md | ux | sonnet | high | expert-ux | fait | ux-constats.md : aucun changement demandé ; 6 constats ; 10 décisions d'écarts pour F1 ; couples d'accueil et de compte à écrire avant production |
 | F1 | F1.md | fondateur | — | — | fondateur | à faire | |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | |
