@@ -91,6 +91,7 @@ import {
   isRenewable,
   levelRowOf,
   lineOfNetwork,
+  ownershipHeadOf,
   pieceChangesOf,
   refusalViewOf,
   type AudienceJourney,
@@ -162,10 +163,7 @@ function AudienceView({ networkCode }: { networkCode: string }) {
     notFound();
   }
   const journey = line === null ? null : audienceJourneyOf(line);
-  const owned =
-    line === null || journey?.stage === "locked"
-      ? null
-      : levelRowOf(line, "account_verified").badge;
+  const ownership = line === null ? null : ownershipHeadOf(line);
 
   let body: ReactNode;
   if (line !== null && journey !== null) {
@@ -207,8 +205,14 @@ function AudienceView({ networkCode }: { networkCode: string }) {
         title={t("audience.title", { network })}
         above={back}
         meta={
-          owned === null ? undefined : (
-            <OwnershipCondition badge={owned} network={network} />
+          ownership === null ? undefined : ownership.met ? (
+            <OwnershipCondition badge={ownership.badge} network={network} />
+          ) : (
+            <BadgeLine
+              badge={ownership.badge}
+              network={network}
+              warning="state"
+            />
           )
         }
       />

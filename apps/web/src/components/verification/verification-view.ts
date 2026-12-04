@@ -553,6 +553,31 @@ export function audienceJourneyOf(
 }
 
 /**
+ * What the audience page writes of the ownership under its title: the badge of the account, and whether
+ * the condition of the audience is met (08 RG12). It is met only while the ownership is established; an
+ * account « à reconfirmer » under an open request (draft or sent) writes its own state instead, never
+ * « condition remplie » (08 RG4, RG10, RG78; RUI-fix-1). Null when nothing is written.
+ */
+export type OwnershipHead = { badge: OwnBadge; met: boolean };
+
+export function ownershipHeadOf(
+  line: CreatorVerificationLine,
+): OwnershipHead | null {
+  const { badge } = levelRowOf(line, "account_verified");
+  if (badge === null) {
+    return null;
+  }
+  if (isOwnershipEstablished(line)) {
+    return { badge, met: true };
+  }
+  // without an open request the journey is locked and says its condition itself
+  return badge.state === "to_reconfirm" &&
+    audienceJourneyOf(line).stage !== "locked"
+    ? { badge, met: false }
+    : null;
+}
+
+/**
  * The button the audience row of a line offers (never before the ownership is established, RG12):
  * nothing while a request waits for an agent or once the badge stands outside its reminder window; the
  * badge to refresh, or still active with its reminder window open (`renewable`, RG70 « J-15 », L2FU-2),

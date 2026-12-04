@@ -46,6 +46,7 @@ import {
   lineOfNetwork,
   missingIdentifierOf,
   ownershipActionOf,
+  ownershipHeadOf,
   ownershipJourneyOf,
   pieceChangesOf,
   refusalViewOf,
@@ -775,6 +776,47 @@ describe("where the audience journey stands, read from the API (08 RG12, RG95, R
       line([OWNED, badge("audience_verified", "to_refresh")]),
     );
     expect(refresh).toMatchObject({ stage: "affirm", refresh: true });
+  });
+});
+
+describe("what the audience page writes of the ownership under its title (08 RG4, RG10, RG12, RG78; RUI-fix-1)", () => {
+  const RECONFIRM = badge("account_verified", "to_reconfirm");
+  const DRAFT = audienceRequest("draft");
+  const PENDING = audienceRequest("pending", SENT);
+
+  it("RUI-fix-1: writes the condition met for an active account, at every stage but the locked one", () => {
+    for (const held of [
+      line([OWNED]),
+      line([OWNED], [DRAFT]),
+      line([OWNED], [PENDING]),
+      line([OWNED, badge("audience_verified", "active")]),
+    ]) {
+      expect(ownershipHeadOf(held)).toEqual({ badge: OWNED, met: true });
+    }
+  });
+
+  it("RUI-fix-1: writes the state of an account to reconfirm under a draft, never the condition met", () => {
+    const held = line([RECONFIRM], [DRAFT]);
+    expect(audienceJourneyOf(held).stage).toBe("deposit");
+    expect(ownershipHeadOf(held)).toEqual({ badge: RECONFIRM, met: false });
+  });
+
+  it("RUI-fix-1: writes the state of an account to reconfirm under a request sent, never the condition met", () => {
+    const held = line([RECONFIRM], [PENDING]);
+    expect(audienceJourneyOf(held).stage).toBe("sent");
+    expect(ownershipHeadOf(held)).toEqual({ badge: RECONFIRM, met: false });
+  });
+
+  it("RUI-fix-1: writes nothing without a badge of the account, or on a locked journey", () => {
+    for (const held of [
+      line(),
+      line([], [DRAFT]),
+      line([], [PENDING]),
+      line([RECONFIRM]),
+      line([RECONFIRM, badge("audience_verified", "active")]),
+    ]) {
+      expect(ownershipHeadOf(held)).toBeNull();
+    }
   });
 });
 
