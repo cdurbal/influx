@@ -136,6 +136,8 @@ test("E11.4-T01, E11.4-T05, E11.4-CA01, E11.4-CA03, E11.4-CA08, E11.4-CA09, E11.
   // RUE-AX (RUET-4): the code screen with its help panel open, at both widths.
   for (const width of [375, 1440]) {
     await page.setViewportSize({ width, height: 900 });
+    // The panel rises in from a null opacity (AN-1): axe reads its colours once it is opaque.
+    await settled(panel, { subtree: true });
     await expectNoAxeViolation(
       page,
       `code de connexion, aide ouverte à ${width} px`,
