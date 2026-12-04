@@ -13,7 +13,10 @@
 | 04 | 04.md | commit | sonnet | high | dev-react-node | fait | parent et retour « Mes vérifications » ; erreurs effacées à la saisie ; décision d'un retrait contesté non servie ; RUI-04-D1..D10 en F1 |
 | 05 | 05.md | commit | opus | high | dev-react-node | fait | E05b.1 : 1 lecture brand-campaigns, 404 unique, ni site ni contact (RUI-T3) ; C35 tel que livré (EC-RUI-05-1) ; RUDT-6 ; RUI-05-D1..D12 en F1 |
 | 06 | 06.md | commit | sonnet | high | dev-react-node | fait | parcours en gabarit E14, textes D34 intacts, 1 clé neuve ; V/CodeBox et BackToProfile partagé retirés ; spec +1,8 s en local pour +3 s |
-| U | ux.md | ux | sonnet | high | expert-ux | à faire | |
+| U | ux.md | ux | sonnet | high | expert-ux | fait | ux-constats.md : lu au code, rien vu à l'écran ; 3 « jalon » (fix-1 à fix-3), aucun bloquant ; RUI-0n-Dn en F1, accord recommandé |
+| fix-1 | fix-1.md | fix | sonnet | high | dev-react-node | à valider | E14.3 : pas de « condition remplie » sur un compte à reconfirmer |
+| fix-2 | fix-2.md | fix | sonnet | high | dev-react-node | à valider | E14.3 : renouvellement refusé, badge et « Redéposer » gardés |
+| fix-3 | fix-3.md | fix | sonnet | high | dev-react-node | à valider | E14.1 : un lien « Contester » par décision contestable |
 | F1 | F1.md | fondateur | — | — | fondateur | à faire | |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | |
