@@ -161,18 +161,23 @@ function Hub({ state }: { state: ReturnType<typeof useVerificationHub> }) {
     reload: state.reload,
     onSignedOut: () => signedOut(null),
   });
-  // the network whose button was last pressed: a refused call is written under it
+  // the row (network/level) whose button was last pressed: a refused call is written under it
   const [asked, setAsked] = useState<string | null>(null);
   const hub = hubOf(state.networkLines, state.lines, state.disputes);
 
-  /** The one write of this page, at the click: the request is opened, then the journey shows its code. */
-  const open = async (networkCode: string) => {
-    setAsked(networkCode);
-    const accepted = await runner.run(networkCode, () =>
-      openVerificationRequest(networkCode, "account_verified"),
+  /** The one write of this page, at the click: the request is opened, then its journey takes it. */
+  const open = async (networkCode: string, level: HubRow["level"]) => {
+    const gesture = gestureOf(networkCode, level);
+    setAsked(gesture);
+    const accepted = await runner.run(gesture, () =>
+      openVerificationRequest(networkCode, level),
     );
     if (accepted) {
-      router.push(ownershipJourneyHref(networkCode, locale));
+      router.push(
+        level === "account_verified"
+          ? ownershipJourneyHref(networkCode, locale)
+          : audienceJourneyHref(networkCode, locale),
+      );
     }
   };
 
@@ -200,8 +205,8 @@ function Hub({ state }: { state: ReturnType<typeof useVerificationHub> }) {
             section={section}
             windowDays={state.disputes?.windowDays ?? null}
             runner={runner}
-            failed={asked === section.networkCode}
-            onOpen={() => void open(section.networkCode)}
+            asked={asked}
+            onOpen={(level) => void open(section.networkCode, level)}
           />
         ))
       )}
@@ -215,6 +220,10 @@ function Hub({ state }: { state: ReturnType<typeof useVerificationHub> }) {
 }
 
 const anchorOf = (networkCode: string) => `reseau-${networkCode}`;
+
+/** The name of the gesture of a row, network then level: the failure of a click is written under its own button. */
+const gestureOf = (networkCode: string, level: HubRow["level"]) =>
+  `${networkCode}/${level}`;
 
 function DueBanner({ due }: { due: readonly HubDue[] }) {
   const t = useTranslations("verification");
@@ -261,9 +270,9 @@ type SectionProps = {
   /** The window to contest a decision, in days; null while the decisions are unread. */
   windowDays: number | null;
   runner: GestureRunner<string>;
-  /** The last gesture was this section's: its failure is written here. */
-  failed: boolean;
-  onOpen: () => void;
+  /** The row whose button was pressed last (`gestureOf`): its failure is written under it. */
+  asked: string | null;
+  onOpen: (level: HubRow["level"]) => void;
 };
 
 function NetworkSection({ section, ...row }: SectionProps) {
@@ -303,7 +312,7 @@ function LevelBlock({
   item,
   windowDays,
   runner,
-  failed,
+  asked,
   onOpen,
 }: Omit<SectionProps, "section"> & {
   networkCode: string;
@@ -374,7 +383,7 @@ function LevelBlock({
                 networkCode={networkCode}
                 network={network}
                 busy={runner.busy !== null}
-                onOpen={onOpen}
+                onOpen={() => onOpen(item.level)}
               />
             )}
             {contest === null || windowDays === null ? null : (
@@ -402,9 +411,8 @@ function LevelBlock({
             )}
           </div>
         )}
-        {failed &&
-        runner.failure !== null &&
-        item.level === "account_verified" ? (
+        {asked === gestureOf(networkCode, item.level) &&
+        runner.failure !== null ? (
           <FailureNotice
             failure={runner.failure}
             since={
@@ -476,7 +484,7 @@ function RowGesture({
       </Link>
     );
   }
-  if (action.kind === "open") {
+  if (action.kind === "open" || action.kind === "openAudience") {
     return (
       <Button
         variant={variant}
@@ -484,7 +492,9 @@ function RowGesture({
         aria-disabled={busy}
         data-verification-action={action.label}
       >
-        {t(`line.cta.${action.label}`)}
+        {action.kind === "open"
+          ? t(`line.cta.${action.label}`)
+          : t(AUDIENCE_CTA_KEYS[action.label])}
         {suffix}
       </Button>
     );

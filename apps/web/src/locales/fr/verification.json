@@ -323,11 +323,7 @@
   },
   "audience": {
     "title": "Faire vérifier mon audience {network}",
-    "steps": {
-      "affirm": "Ce que le badge affirme",
-      "deposit": "Déposer vos captures",
-      "follow": "Suivi"
-    },
+    "conditionMet": "condition remplie",
     "locked": {
       "title": "Faites d'abord vérifier la propriété du compte",
       "body": "Un agent INFLUX constate vos chiffres sur le tableau de bord d'un compte dont il sait qu'il vous appartient. La propriété de votre compte {network} doit donc être vérifiée avant son audience.",
@@ -336,6 +332,7 @@
     "affirm": {
       "title": "Ce que ce badge affirme",
       "intro": "Quand un agent INFLUX aura constaté vos chiffres sur le tableau de bord de {network}, le badge affirme quatre choses, et pas une de plus.",
+      "yesTitle": "Ce que le badge « Audience vérifiée » affirme",
       "items": {
         "fact": "Que vos chiffres d'audience ont été constatés : abonnés, rythme de publication, commentaires moyens par publication.",
         "evidence": "Qu'ils l'ont été sur pièce, pas sur déclaration : une capture du tableau de bord natif de {network}.",
@@ -369,9 +366,8 @@
       }
     },
     "deposit": {
-      "title": "Déposez vos captures",
       "expected": {
-        "title": "La capture attendue sur {network}",
+        "title": "La capture attendue",
         "instagram": "Les statistiques du compte professionnel (« Insights »). Doivent être lisibles : l'identifiant du compte, le nombre d'abonnés, la couverture, la période affichée, les pays principaux.",
         "tiktok": "L'espace analytique du compte. Doivent être lisibles : l'identifiant, les abonnés, les vues, la période, les territoires.",
         "youtube": "L'espace créateur (« YouTube Studio »). Doivent être lisibles : le nom de la chaîne, les abonnés, les vues, la période, les pays.",
@@ -379,7 +375,6 @@
         "thirdParty": "Une capture issue d'un outil de mesure tiers ou d'un rapport d'agence, ou des chiffres retapés, ne sont jamais retenus."
       },
       "instructions": {
-        "title": "Avant de capturer",
         "see": {
           "title": "Ce que nous devons voir",
           "text": "Le nom de votre compte, la période affichée, le nombre d'abonnés."
@@ -403,15 +398,22 @@
         "item": "Capture {number} : {width} × {height} px, {size}",
         "itemUnsized": "Capture {number}",
         "remove": "Retirer",
-        "removeLabel": "Retirer la capture {number}"
+        "removeLabel": "Retirer la capture {number}",
+        "deposited": "Déposé",
+        "announce": {
+          "added": "Capture {number} déposée.",
+          "removed": "Capture {number} retirée.",
+          "failed": "Image de {size} non déposée : {reason}"
+        }
       },
       "choose": "Ajouter des images",
       "chooseMore": "Ajouter d'autres images",
       "chooseHelp": "Vous pouvez en choisir plusieurs à la fois : elles partent une par une.",
       "attempt": {
-        "waiting": "Image de {size} : en attente d'envoi",
-        "sending": "Image de {size} : envoi en cours",
-        "failed": "Image de {size} : non déposée",
+        "name": "Image de {size}",
+        "waiting": "En attente d'envoi",
+        "sending": "Envoi en cours",
+        "failed": "Non déposée",
         "retry": "Réessayer l'envoi",
         "dismiss": "Écarter"
       },

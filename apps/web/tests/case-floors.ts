@@ -36,7 +36,7 @@ export const CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/member-lists.test.ts": 25,
   "tests/member-nav-ui.test.ts": 7,
   "tests/member-nav.test.ts": 36,
-  "tests/member-pass-through.test.ts": 62,
+  "tests/member-pass-through.test.ts": 63,
   "tests/member-reading.test.ts": 10,
   "tests/member-structure.test.ts": 31,
   "tests/member-ui.test.ts": 36,
@@ -50,7 +50,7 @@ export const CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/signup-form.test.ts": 32,
   "tests/state-board.test.ts": 13,
   "tests/status-cache.test.ts": 7,
-  "tests/verification-hub-view.test.ts": 11,
-  "tests/verification-view.test.ts": 107,
+  "tests/verification-hub-view.test.ts": 12,
+  "tests/verification-view.test.ts": 108,
   "tests/visual-compare.test.ts": 41,
 };

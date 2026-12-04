@@ -170,10 +170,10 @@ test("a creator redeposits a badge to refresh without proving ownership again, s
   await expect(
     audienceRow(page).locator('[data-badge="audience_verified"]'),
   ).toContainText("vérification à rafraîchir");
-  // one green action: the first badge that waits
+  // one green action: the first badge that waits, a button that opens the new request at the click (RUI-03)
   await expect(
-    audienceRow(page).locator('[data-verification-action="refresh"]'),
-  ).toHaveAttribute("href", /\/audience\?network=instagram$/);
+    audienceRow(page).locator('button[data-verification-action="refresh"]'),
+  ).toHaveText(new RegExp(copy.line.cta.audienceRefresh));
   await expect(
     lineRow(page, "youtube").getByRole("button", {
       name: new RegExp(copy.line.cta.reconfirm),

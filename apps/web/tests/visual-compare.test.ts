@@ -528,7 +528,7 @@ describe("the couples mockup ↔ application", () => {
     ...overrides,
   });
 
-  it("are valid: the four states of the member shell from RUB line 11, the four of the entry from RUE line 02, the four of the code from RUE line 03, the three of the details from RUE line 04, the five of the account from RUE lines 07 and 08 and the four of the verifications from RUI line 02, each a couple that can be compared", () => {
+  it("are valid: the four states of the member shell from RUB line 11, the four of the entry from RUE line 02, the four of the code from RUE line 03, the three of the details from RUE line 04, the five of the account from RUE lines 07 and 08 the four of the verifications from RUI line 02 and the four of the audience from RUI line 03, each a couple that can be compared", () => {
     expect(VISUAL_COUPLES.map((each) => each.id)).toEqual([
       "E01.0:marque-neuve",
       "E01.0:marque",
@@ -555,6 +555,10 @@ describe("the couples mockup ↔ application", () => {
       "E14.1:hub-vide",
       "E14.2:propriete",
       "E14.2:propriete-envoyee",
+      "E14.3:audience",
+      "E14.3:audience-examen",
+      "E14.3:audience-refusee",
+      "E14.3:audience-accordee",
     ]);
     expect(new Set(VISUAL_COUPLES.map((each) => each.mockup.file))).toEqual(
       new Set([
@@ -675,7 +679,7 @@ describe("the couples mockup ↔ application", () => {
     }
   });
 
-  it("hold the four couples of the verifications: a creator seeded as each state draws him, the page read whole against its mockup, the lines of E14 §3, no mask", () => {
+  it("hold the eight couples of the verifications: a creator seeded as each state draws him, the page read whole against its mockup, the lines of E14 §3, no mask", () => {
     const own = VISUAL_COUPLES.filter((one) => one.id.startsWith("E14"));
     const line = (screen: string, lines: readonly number[]) =>
       lines.map((n) => `${screen}-S${String(n).padStart(2, "0")}`);
@@ -685,6 +689,10 @@ describe("the couples mockup ↔ application", () => {
       line("E14.1", [2, 4, 6, 10, 11]),
       line("E14.2", [1, 2, 3, 4, 5, 6, 7]),
       line("E14.2", [1, 3, 5, 8, 9]),
+      line("E14.3", [1, 3, 4, 5, 6]),
+      line("E14.3", [1, 4, 7]),
+      line("E14.3", [1, 8]),
+      line("E14.3", [1, 9, 11]),
     ]);
     for (const each of own) {
       expect(each.mockup.file).toBe("proto-verifications.html");
@@ -695,12 +703,17 @@ describe("the couples mockup ↔ application", () => {
       expect(each.masks).toEqual([]);
       expect(each.windows).toBeUndefined();
     }
-    // A request is opened by the member's gestures alone, in the two states of the proof (E14-Q2).
+    // A request is opened by the member's gestures alone, in the two states of the proof and the two of the
+    // deposit (E14-Q2); the refusal and the grant are seeded.
     expect(own.map((one) => one.app.prepare !== undefined)).toEqual([
       false,
       false,
       true,
       true,
+      true,
+      true,
+      false,
+      false,
     ]);
   });
 

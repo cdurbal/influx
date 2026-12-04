@@ -10,6 +10,7 @@
 // instructions, a real image sent as raw bytes and a PDF refused without costing the rest, the follow-up,
 // a refusal and the badge with its period and its source. No agent screen is run here, no amount, rate or
 // price anywhere (D78).
+import { readFileSync } from "node:fs";
 import type { Page } from "@playwright/test";
 import { seedMember } from "./support/account";
 import { expectHeadingOrder } from "./support/axe";
@@ -479,7 +480,7 @@ test("a creator proves the ownership of a network account in English, from the l
   await expect(page.locator("[data-contestable]")).toHaveCount(0);
 });
 
-test("a creator deposits the evidence of an audience in French, from the condition to the badge, a refused PDF costing nothing (08 RG12, RG19, RG31 à RG36, RG87, RG95, RG96)", async ({
+test("E14.3-T01, E14.3-T02, RUI-T1, RUI-T2, RUI-AX: a creator deposits the evidence of an audience in French on one page, from the condition to the badge, a refused PDF costing nothing and no file name ever sent or shown (08 RG12, RG19, RG31 à RG36, RG85, RG87, RG95, RG96; 18 T9.9)", async ({
   page,
 }) => {
   const copy = COPY.fr.own;
@@ -499,6 +500,14 @@ test("a creator deposits the evidence of an audience in French, from the conditi
       void request.allHeaders().then((headers) => puts.push(headers));
     }
   });
+  // RUI-T2: the files are chosen under a name that must never leave the picker, neither to the network, the page,
+  // the storage of the browser nor its console (F0 Q4, RUI-S §3).
+  const MARKER = "NOM-MARQUEUR-rui-t2";
+  const logged: string[] = [];
+  page.on("console", (message) => logged.push(message.text()));
+  const nowhere = async (where: string) => {
+    expect(await page.content(), where).not.toContain(MARKER);
+  };
 
   // The condition is written before any button (RG12): no request, no deposit, a way to the account.
   await open(page, `${AUDIENCE.fr}?network=instagram`);
@@ -539,19 +548,51 @@ test("a creator deposits the evidence of an audience in French, from the conditi
   );
   await expectNothingForbidden(page);
   expect(await audienceRequestsOf(accountId)).toEqual([]);
-  await expectAxe(page, "audience, screen 1, fr", [1440]);
+  await expectAxe(page, "audience, screen 1, fr", WIDTHS);
+  await expectHeadingOrder(page, "audience, screen 1, fr");
 
-  // The deposit: the instructions are the screen (RG87), the piece expected on Instagram (RG32).
+  // The deposit: the instructions are the screen (RG87), the piece expected on Instagram (RG32); the request is
+  // opened at the button alone, once at a double click too (E14-Q2, RUI-S §1).
   await page
     .getByRole("button", { name: copy.audience.affirm.continue })
-    .click();
-  await expect(page.locator("[data-step]")).toContainText(
-    copy.ownership.steps.progress
-      .replace("{current}", "2")
-      .replace("{total}", "3")
-      .replace("{name}", copy.audience.steps.deposit),
+    .dblclick();
+  await expect(page.locator("[data-step]")).toHaveAttribute(
+    "data-step",
+    "deposit",
   );
+  // RUI-T1: what the badge states and does not state, what a brand reads and never reads, the instructions and the
+  // privacy of the deposit, word for word, open and visible above the deposit (RG1, RG2, RG5, RG87, RG96; RUI-S §2).
+  const not = copy.ownership.affirm.not;
+  const preview = copy.audience.preview;
   const instructions = copy.audience.deposit.instructions;
+  for (const text of [
+    copy.audience.affirm.intro,
+    ...Object.values(copy.audience.affirm.items),
+    not.title,
+    not.authenticity,
+    not.stability,
+    not.performance,
+    not.quality,
+    not.commitments,
+    preview.help,
+    ...Object.values(preview.public),
+    ...Object.values(preview.internal),
+    instructions.see.title,
+    instructions.see.text,
+    instructions.hide.title,
+    instructions.hide.text,
+    instructions.never.title,
+    instructions.never.text,
+    instructions.why,
+    copy.audience.deposit.private,
+  ]) {
+    await expect(
+      main.getByText(text.replace("{network}", network), { exact: true }),
+    ).toBeVisible();
+  }
+  await expect(
+    main.getByRole("heading", { name: copy.audience.affirm.title }),
+  ).toBeAttached();
   for (const part of [
     instructions.see,
     instructions.hide,
@@ -567,6 +608,7 @@ test("a creator deposits the evidence of an audience in French, from the conditi
     main.getByText(copy.audience.deposit.formats.replace("{size}", "8")),
   ).toBeVisible();
   await expectNothingForbidden(page);
+  expect(await audienceRequestsOf(accountId)).toHaveLength(1);
   expect((await audienceRequestsOf(accountId))[0]).toMatchObject({
     status: "draft",
     active: 0,
@@ -574,28 +616,84 @@ test("a creator deposits the evidence of an audience in French, from the conditi
   const picker = page.locator("input[type=file]");
 
   // A PDF is refused with its own words and costs nothing: no piece, nothing kept (RG34, RG95, CA67).
-  await picker.setInputFiles(PDF_REPORT);
+  await picker.setInputFiles({ ...PDF_REPORT, name: `${MARKER}.pdf` });
   await expect(
     page.locator('[data-evidence-failure="unsupported_type"]'),
   ).toHaveText(copy.audience.errors.unsupported_type);
   await expect(page.locator("[data-piece]")).toHaveCount(0);
+  await nowhere("a file not taken");
+  // nothing to send: the button says it (`aria-disabled`, still pressed by a member), the reason under it, the focus
+  // on the action of the file not taken (CA05)
+  await page
+    .getByRole("button", { name: copy.audience.deposit.submit })
+    .click({ force: true });
+  await expect(main.getByText(copy.audience.deposit.submitHelp)).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: copy.audience.deposit.attempt.dismiss }),
+  ).toBeFocused();
+  expect((await audienceRequestsOf(accountId))[0]?.status).toBe("draft");
   expect((await audienceRequestsOf(accountId))[0]?.active).toBe(0);
   await page
     .getByRole("button", { name: copy.audience.deposit.attempt.dismiss })
     .click();
   await expect(page.locator("[data-attempt]")).toHaveCount(0);
 
-  // A real image: re-encoded by the API, the piece shown by its numbers, never by a name; the bytes leave
-  // as they are, without a declared type or a name (RG35, RG85).
-  await picker.setInputFiles(EVIDENCE_FIXTURE);
+  // A real image held on its way (sending), a PDF behind it (waiting): the image re-encoded by the API and shown by
+  // its numbers, never by a name, the PDF refused beside it without costing it (RG35, RG85, RG95, CA67); the bytes
+  // leave as they were chosen, without a declared type or a name.
+  const image = readFileSync(EVIDENCE_FIXTURE);
+  const bodies: { url: string; body: Buffer | null }[] = [];
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((done) => {
+    release = done;
+  });
+  const EVIDENCE_ROUTE = "**/api/v1/me/verification/requests/*/evidence";
+  await page.route(EVIDENCE_ROUTE, async (route) => {
+    bodies.push({
+      url: route.request().url(),
+      body: route.request().postDataBuffer(),
+    });
+    await held;
+    await route.continue();
+  });
+  await picker.setInputFiles([
+    { name: `${MARKER}-1.jpg`, mimeType: "image/jpeg", buffer: image },
+    { ...PDF_REPORT, name: `${MARKER}-2.pdf` },
+  ]);
+  await expect(page.locator('[data-attempt="sending"]')).toHaveCount(1);
+  await expect(page.locator('[data-attempt="waiting"]')).toHaveCount(1);
+  await nowhere("a file sending, another waiting");
+  expect(await picker.inputValue()).toBe("");
+  release();
   await expect(page.locator("[data-piece]")).toHaveCount(1);
+  await expect(
+    page.locator(
+      '[data-attempt="failed"][data-failure-key="unsupported_type"]',
+    ),
+  ).toHaveCount(1);
+  await page.unroute(EVIDENCE_ROUTE);
+  expect(bodies.map((sent) => sent.url).join(" ")).not.toContain(MARKER);
+  expect(bodies[0]?.body?.equals(image)).toBe(true);
+  expect(bodies[1]?.body?.equals(PDF_REPORT.buffer)).toBe(true);
+  await nowhere("a piece deposited beside a file not taken");
+  await page
+    .getByRole("button", { name: copy.audience.deposit.attempt.dismiss })
+    .click();
+  await expect(page.locator("[data-attempt]")).toHaveCount(0);
   await expect(page.locator("[data-piece]")).toContainText(
     /Capture 1 : \d+ × \d+ px, \d+\s?ko/i,
   );
   await expect(main.getByText(/1 capture déposée/)).toBeVisible();
   expect(puts.at(-1)?.["content-type"]).toBe("application/octet-stream");
   expect(JSON.stringify(puts)).not.toMatch(/geotagged|rapport-agence/);
+  expect(JSON.stringify(puts)).not.toContain(MARKER);
   expect(await main.innerText()).not.toMatch(/geotagged|rapport-agence/);
+  expect(
+    await page.evaluate(() =>
+      // eslint-disable-next-line no-restricted-globals -- RUI-T2 reads the storage to prove it holds no file name
+      JSON.stringify([{ ...localStorage }, { ...sessionStorage }]),
+    ),
+  ).not.toContain(MARKER);
   expect((await audienceRequestsOf(accountId))[0]).toMatchObject({
     status: "draft",
     active: 1,
@@ -609,6 +707,14 @@ test("a creator deposits the evidence of an audience in French, from the conditi
     .click();
   await expect(main.getByText(copy.audience.sent.body)).toBeVisible();
   await expect(main.getByText(copy.verif.request.pending)).toBeVisible();
+  // in review: the pieces read only, nothing to add or withdraw
+  await expect(page.locator("[data-pieces] [data-piece]")).toHaveCount(1);
+  await expect(page.locator("input[type=file]")).toHaveCount(0);
+  await expect(
+    main.getByRole("button", { name: copy.audience.deposit.pieces.remove }),
+  ).toHaveCount(0);
+  await nowhere("in review");
+  expect(logged.join("\n")).not.toContain(MARKER);
   const [sent] = await audienceRequestsOf(accountId);
   expect(sent).toMatchObject({ status: "pending", active: 1 });
 
@@ -626,6 +732,16 @@ test("a creator deposits the evidence of an audience in French, from the conditi
     }),
   ).toBeVisible();
   await expectNothingForbidden(page, "[data-verification-line=instagram]");
+  // and on the journey itself: the refusal alone, its reason, what next, a new deposit at a button (E14.3-CA06)
+  await open(page, `${AUDIENCE.fr}?network=instagram`);
+  const refused = main.locator(
+    '[data-request="refused"][data-reason="evidence_too_wide"]',
+  );
+  await expect(refused).toContainText(copy.refusal.next.redeposit);
+  await expect(
+    refused.getByRole("button", { name: copy.line.cta.audienceRestart }),
+  ).toBeVisible();
+  await expect(page.locator("input[type=file]")).toHaveCount(0);
 
   // The badge: the date, the network, the period and the source with the authenticity sentence at the
   // same place (RG4, RG5, RG10); only an agent grants it.
@@ -647,7 +763,7 @@ test("a creator deposits the evidence of an audience in French, from the conditi
   await expect(main.getByText(/Ce badge arrive à échéance le/)).toBeVisible();
 });
 
-test("a creator deposits the evidence of an audience in English: the condition lifted, one image, the request sent (08 RG87, RG93, RG96)", async ({
+test("E14.3-T02, RUI-AX: a creator deposits the evidence of an audience in English: the condition lifted, one image, the request sent (08 RG87, RG93, RG96)", async ({
   page,
 }) => {
   const copy = COPY.en.own;
@@ -692,7 +808,7 @@ test("a creator deposits the evidence of an audience in English: the condition l
     /Screenshot 1: \d+ × \d+ px, \d+\s?kB/,
   );
   await sendButtonSettled(page, copy.audience.deposit.submit);
-  await expectAxe(page, "audience, screen 2, en", [375]);
+  await expectAxe(page, "audience, screen 2, en", WIDTHS);
   await page
     .getByRole("button", { name: copy.audience.deposit.submit })
     .click();

@@ -52,7 +52,13 @@ export type CreatorVerificationLine =
       level: "account_verified" | "audience_verified";
       state: "active" | "to_refresh" | "to_reconfirm";
     }
-  | { kind: "refusal"; networkCode: string; reason: string }
+  | {
+      kind: "refusal";
+      networkCode: string;
+      reason: string;
+      /** The level refused, the account's when absent. */
+      level?: "account_verified" | "audience_verified";
+    }
   | {
       kind: "revoked";
       networkCode: string;

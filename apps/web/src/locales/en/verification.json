@@ -323,11 +323,7 @@
   },
   "audience": {
     "title": "Verify my {network} audience",
-    "steps": {
-      "affirm": "What the badge states",
-      "deposit": "Upload your screenshots",
-      "follow": "Follow-up"
-    },
+    "conditionMet": "requirement met",
     "locked": {
       "title": "Have the account ownership verified first",
       "body": "An INFLUX agent reads your figures in the dashboard of an account they know is yours. The ownership of your {network} account must therefore be verified before its audience.",
@@ -336,6 +332,7 @@
     "affirm": {
       "title": "What this badge states",
       "intro": "Once an INFLUX agent has checked your figures in the {network} dashboard, the badge states four things, and not one more.",
+      "yesTitle": "What the “Audience verified” badge states",
       "items": {
         "fact": "That your audience figures were checked: followers, posting rhythm, average comments per post.",
         "evidence": "That they were checked against evidence, not on your word: a screenshot of the native {network} dashboard.",
@@ -369,9 +366,8 @@
       }
     },
     "deposit": {
-      "title": "Upload your screenshots",
       "expected": {
-        "title": "The screenshot expected on {network}",
+        "title": "The screenshot we expect",
         "instagram": "The professional account statistics (\"Insights\"). These must be readable: the account name, the follower count, the reach, the period shown, the main countries.",
         "tiktok": "The account's analytics space. These must be readable: the account name, the followers, the views, the period, the territories.",
         "youtube": "The creator space (\"YouTube Studio\"). These must be readable: the channel name, the subscribers, the views, the period, the countries.",
@@ -379,7 +375,6 @@
         "thirdParty": "A screenshot from a third-party measurement tool or an agency report, or figures retyped by hand, are never accepted."
       },
       "instructions": {
-        "title": "Before you capture",
         "see": {
           "title": "What we need to see",
           "text": "Your account name, the period shown, your follower count."
@@ -403,15 +398,22 @@
         "item": "Screenshot {number}: {width} × {height} px, {size}",
         "itemUnsized": "Screenshot {number}",
         "remove": "Remove",
-        "removeLabel": "Remove screenshot {number}"
+        "removeLabel": "Remove screenshot {number}",
+        "deposited": "Uploaded",
+        "announce": {
+          "added": "Screenshot {number} uploaded.",
+          "removed": "Screenshot {number} removed.",
+          "failed": "{size} image not uploaded: {reason}"
+        }
       },
       "choose": "Add images",
       "chooseMore": "Add more images",
       "chooseHelp": "You can pick several at once: they are sent one after the other.",
       "attempt": {
-        "waiting": "{size} image: waiting to be sent",
-        "sending": "{size} image: sending",
-        "failed": "{size} image: not uploaded",
+        "name": "{size} image",
+        "waiting": "Waiting to be sent",
+        "sending": "Sending",
+        "failed": "Not uploaded",
         "retry": "Try sending again",
         "dismiss": "Dismiss"
       },

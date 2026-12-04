@@ -231,7 +231,7 @@ describe("E14.1-T02, CA05: the gesture of each row, and the condition written be
     ).toEqual({ kind: "open", label: "reconfirm" });
   });
 
-  it("writes the condition of the audience, then links to its journey once the account is established", () => {
+  it("writes the condition of the audience, then opens its request at a button once the account is established (RUI-03)", () => {
     expect(rowsOf(verification())[1]).toMatchObject({
       absent: "audienceNeedsAccount",
       action: null,
@@ -240,8 +240,34 @@ describe("E14.1-T02, CA05: the gesture of each row, and the condition written be
       rowsOf(verification([badge("account_verified", "active")]))[1],
     ).toMatchObject({
       absent: "audience",
-      action: { kind: "audience", label: "start" },
+      action: { kind: "openAudience", label: "start" },
     });
+  });
+
+  it("opens an audience request at a button to ask again and to refresh, and links to a draft to resume it (E14-Q2, RUI-03)", () => {
+    const owned = badge("account_verified", "active");
+    const audienceOf = (badges: OwnBadge[], requests: OwnRequest[]) =>
+      rowsOf(verification([owned, ...badges], requests))[1]!.action;
+    expect(
+      audienceOf(
+        [],
+        [request("draft", { level: "audience_verified", code: null })],
+      ),
+    ).toEqual({ kind: "audience", label: "resume" });
+    expect(audienceOf([badge("audience_verified", "to_refresh")], [])).toEqual({
+      kind: "openAudience",
+      label: "refresh",
+    });
+    expect(
+      audienceOf([], [request("expired", { level: "audience_verified" })]),
+    ).toEqual({ kind: "openAudience", label: "restart" });
+    // a request waiting for an agent offers nothing to do
+    expect(
+      audienceOf(
+        [],
+        [request("pending", { level: "audience_verified", submittedAt: AT })],
+      ),
+    ).toBeNull();
   });
 });
 

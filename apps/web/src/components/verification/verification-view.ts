@@ -497,6 +497,22 @@ export function activePiecesOf(request: OwnRequest): readonly OwnEvidence[] {
 }
 
 /**
+ * What changed in the pieces between two reads of the API, as the numbers the screen names them by (« Capture 2 »,
+ * 1-based): the new ones by their rank after, the withdrawn ones by their rank before (E14 §5, RUI-03). Never a name.
+ */
+export function pieceChangesOf(
+  before: readonly string[],
+  after: readonly string[],
+): { added: number[]; removed: number[] } {
+  const kept = new Set(after);
+  const had = new Set(before);
+  return {
+    added: after.flatMap((id, index) => (had.has(id) ? [] : [index + 1])),
+    removed: before.flatMap((id, index) => (kept.has(id) ? [] : [index + 1])),
+  };
+}
+
+/**
  * Where the creator is on the audience of a line, from what the API says and never from what the screen
  * remembers: a draft is taken back at its deposit with its pieces, a request sent shows the follow-up,
  * a badge ends it.
@@ -535,23 +551,6 @@ export function audienceJourneyOf(
   }
   return { ...base, stage: "affirm", request: null, previous: row.request };
 }
-
-/** The position of a stage among the three screens (the follow-up, sent or done, is the third); `locked` has none. */
-export function audienceStepNumberOf(stage: AudienceStage): number | null {
-  switch (stage) {
-    case "locked":
-      return null;
-    case "affirm":
-      return 1;
-    case "deposit":
-      return 2;
-    case "sent":
-    case "done":
-      return 3;
-  }
-}
-
-export const AUDIENCE_STEP_COUNT = 3;
 
 /**
  * The button the audience row of a line offers (never before the ownership is established, RG12):

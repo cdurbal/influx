@@ -38,12 +38,14 @@ export type HubNetworkLine = {
 };
 
 /**
- * The one gesture of a row. `open`: a button, the request is opened at the click and the journey follows
- * (E14-Q2: never at a visit); `ownership` and `audience`: a link to a journey, nothing written; `identify`:
- * the handle and the link are filled in first, on the profile.
+ * The one gesture of a row. `open` (the account) and `openAudience`: a button, the request is opened at the
+ * click and the journey follows (E14-Q2: never at a visit); `ownership` and `audience`: a link to a journey
+ * where a request already stands, nothing written; `identify`: the handle and the link are filled in first,
+ * on the profile.
  */
 export type HubAction =
   | { kind: "open"; label: RowAction }
+  | { kind: "openAudience"; label: AudienceAction }
   | { kind: "ownership"; label: RowAction }
   | { kind: "audience"; label: AudienceAction }
   | { kind: "identify" };
@@ -135,6 +137,27 @@ function requestOf(row: LevelRow): HubRequest | null {
   }
 }
 
+/**
+ * The refusal a row writes, while it may still be contested (RG77): never the refusal of an older request. The
+ * audience journey reads the same (RUI-03); null while the decisions are unread.
+ */
+export function refusalContestOf(
+  disputes: OwnDisputesResponse | null,
+  networkCode: string,
+  row: LevelRow,
+): Extract<ContestableDecision, { kind: "refusal" }> | null {
+  return (
+    contestablesOfRow(disputes, networkCode, row.level).find(
+      (
+        decision,
+      ): decision is Extract<ContestableDecision, { kind: "refusal" }> =>
+        decision.kind === "refusal" &&
+        row.request?.kind === "refused" &&
+        decision.requestId === row.request.request.id,
+    ) ?? null
+  );
+}
+
 /** The decisions of a row that may still be contested: the refusal it writes, and any removal of its badge. */
 function contestsOf(
   disputes: OwnDisputesResponse | null,
@@ -143,15 +166,7 @@ function contestsOf(
 ): Pick<HubRow, "refusalContest" | "revocation"> {
   const decisions = contestablesOfRow(disputes, networkCode, row.level);
   return {
-    refusalContest:
-      decisions.find(
-        (
-          decision,
-        ): decision is Extract<ContestableDecision, { kind: "refusal" }> =>
-          decision.kind === "refusal" &&
-          row.request?.kind === "refused" &&
-          decision.requestId === row.request.request.id,
-      ) ?? null,
+    refusalContest: refusalContestOf(disputes, networkCode, row),
     revocation:
       decisions.find(
         (
@@ -198,7 +213,13 @@ function hubRowOf(
     action = ownershipHubAction(row, identified);
   } else {
     const audience = audienceActionOf(row, established);
-    action = audience === null ? null : { kind: "audience", label: audience };
+    // a draft is taken back by a link; anything else opens a new request at the click (RUI-03)
+    action =
+      audience === null
+        ? null
+        : audience === "resume"
+          ? { kind: "audience", label: audience }
+          : { kind: "openAudience", label: audience };
   }
   return {
     level,

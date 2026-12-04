@@ -27,6 +27,7 @@ import { ErrorSummary, MissingList } from "@/components/member/ui/ErrorSummary";
 import { FeedCard } from "@/components/member/ui/FeedCard";
 import { Field, FieldGrid } from "@/components/member/ui/Field";
 import { FieldMessage } from "@/components/member/ui/FieldMessage";
+import { FileUploadList } from "@/components/member/ui/FileUploadList";
 import { FilterBar } from "@/components/member/ui/FilterBar";
 import { FiltersDialog } from "@/components/member/ui/FiltersDialog";
 import { InnerPanel } from "@/components/member/ui/InnerPanel";
@@ -266,6 +267,18 @@ const RENDERINGS = {
   ],
   FieldMessage: [
     shape("message", FieldMessage, { kind: "error", children: "Why" }),
+  ],
+  FileUploadList: [
+    shape("list", FileUploadList, {
+      files: [
+        {
+          id: "piece-1",
+          name: "Screenshot 1",
+          state: "done",
+          detail: "Uploaded",
+        },
+      ],
+    }),
   ],
   FilterBar: [shape("bar", FilterBar, { label: "Criteria", pills: [] })],
   FiltersDialog: [

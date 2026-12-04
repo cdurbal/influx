@@ -486,7 +486,7 @@ describe("L2B-11, L2D-12: the profile leads the pages of Compte, a brand's or a 
       advertiserShortlist: "advertiserShortlists",
       accountProfilePreview: "accountProfile",
       accountVerificationOwnership: "accountVerifications",
-      accountVerificationAudience: "accountProfile",
+      accountVerificationAudience: "accountVerifications",
       accountVerificationAppeal: "accountProfile",
       accountBrandVerification: "accountProfile",
     });
@@ -527,7 +527,7 @@ describe("L2B-11, L2D-12: the profile leads the pages of Compte, a brand's or a 
     expect(isTermsExempt("accountProfilePreview")).toBe(false);
   });
 
-  it("addresses the audience journey below the profile too, in both languages, with the network in the query (L2E 19)", () => {
+  it("addresses the audience journey below « Mes vérifications », in both languages, with the network in the query and that page kept active (L2E 19, RUI-03)", () => {
     expect(MEMBER_PAGE_SLUGS.accountVerificationAudience).toEqual({
       fr: "compte/profil/verification/audience",
       en: "account/profile/verification/audience",
@@ -546,7 +546,7 @@ describe("L2B-11, L2D-12: the profile leads the pages of Compte, a brand's or a 
     }
     expect(activePlaceOf("accountVerificationAudience")).toEqual({
       entry: "account",
-      sub: "accountProfile",
+      sub: "accountVerifications",
     });
     expect(ACCOUNT_PAGES).not.toContain("accountVerificationAudience");
     expect(isTermsExempt("accountVerificationAudience")).toBe(false);

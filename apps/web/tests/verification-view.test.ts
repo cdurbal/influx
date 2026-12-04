@@ -22,12 +22,10 @@ import {
 import { describe, expect, it } from "vitest";
 import {
   AUDIENCE_CTA_KEYS,
-  AUDIENCE_STEP_COUNT,
   EVIDENCE_MAX_MEBIBYTES,
   OWNERSHIP_STEP_COUNT,
   audienceActionOf,
   audienceJourneyOf,
-  audienceStepNumberOf,
   badgeKeysOf,
   badgeNoticeOf,
   canRestartOwnership,
@@ -49,6 +47,7 @@ import {
   missingIdentifierOf,
   ownershipActionOf,
   ownershipJourneyOf,
+  pieceChangesOf,
   refusalViewOf,
   requestedCodeOf,
   stepNumberOf,
@@ -718,7 +717,7 @@ describe("where the audience journey stands, read from the API (08 RG12, RG95, R
       const journey = audienceJourneyOf(held);
       expect(journey.stage).toBe("locked");
       expect(journey.request).toBeNull();
-      expect(audienceStepNumberOf(journey.stage)).toBeNull();
+      expect(journey.pieces).toEqual([]);
     }
   });
 
@@ -730,7 +729,7 @@ describe("where the audience journey stands, read from the API (08 RG12, RG95, R
       refresh: false,
       previous: null,
     });
-    expect(audienceStepNumberOf("affirm")).toBe(1);
+    expect(journey.pieces).toEqual([]);
   });
 
   it("takes a draft back at its deposit, with the pieces an agent will read and no other", () => {
@@ -749,10 +748,10 @@ describe("where the audience journey stands, read from the API (08 RG12, RG95, R
     );
     expect(journey.stage).toBe("deposit");
     expect(journey.pieces.map((one) => one.id)).toEqual([PIECE_ID]);
-    expect(audienceStepNumberOf("deposit")).toBe(2);
+    expect(journey.request?.status).toBe("draft");
   });
 
-  it("shows the follow-up of a request sent, and of a badge granted, as the third screen", () => {
+  it("shows the follow-up of a request sent, and of a badge granted, on the same page (RUI-03: no step number)", () => {
     const sent = audienceJourneyOf(
       line([OWNED], [audienceRequest("pending", SENT)]),
     );
@@ -762,8 +761,8 @@ describe("where the audience journey stands, read from the API (08 RG12, RG95, R
       line([OWNED, badge("audience_verified", "active")]),
     );
     expect(granted.stage).toBe("done");
-    expect(audienceStepNumberOf("sent")).toBe(3);
-    expect(audienceStepNumberOf("done")).toBe(AUDIENCE_STEP_COUNT);
+    expect(sent.pieces).toEqual([]);
+    expect(granted.badge?.state).toBe("active");
   });
 
   it("keeps the first screen after a refusal, with it, and offers a renewal for a badge to refresh", () => {
@@ -776,6 +775,21 @@ describe("where the audience journey stands, read from the API (08 RG12, RG95, R
       line([OWNED, badge("audience_verified", "to_refresh")]),
     );
     expect(refresh).toMatchObject({ stage: "affirm", refresh: true });
+  });
+});
+
+describe("what changed in the pieces between two reads, as the screen names them (E14 §5, RUI-03)", () => {
+  it("names a new piece by its rank after and a withdrawn one by its rank before, never by a name", () => {
+    expect(pieceChangesOf([], [])).toEqual({ added: [], removed: [] });
+    expect(pieceChangesOf(["a"], ["a", "b"])).toEqual({
+      added: [2],
+      removed: [],
+    });
+    expect(pieceChangesOf(["a", "b", "c"], ["a", "c"])).toEqual({
+      added: [],
+      removed: [2],
+    });
+    expect(pieceChangesOf(["a"], ["b"])).toEqual({ added: [1], removed: [1] });
   });
 });
 

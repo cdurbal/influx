@@ -94,13 +94,14 @@ export async function seedBadge(
             now() + ${aged ? "-10 days" : "89 days"}::interval, ${state})`;
 }
 
-/** The refusal of an account request an agent decided two days ago: contestable for the rest of the window (08 RG77). */
+/** The refusal of a request (the account's by default) an agent decided two days ago: contestable for the rest of the window (08 RG77). */
 export async function seedRefusal(
   sql: Sql,
   accountId: string,
   agentId: string,
   networkCode: string,
   reason: string,
+  level: "account_verified" | "audience_verified" = "account_verified",
 ): Promise<string> {
   const lineId = await lineIdOf(sql, accountId, networkCode);
   const [request] = await sql<{ id: string }[]>`
@@ -108,7 +109,7 @@ export async function seedRefusal(
       (account_id, social_account_id, network_code, level, status, created_at, submitted_at,
        sla_due_at, escalate_at, decided_by_account_id, decided_at, closed_at,
        rejection_reason_code)
-    values (${accountId}, ${lineId}, ${networkCode}, 'account_verified', 'rejected',
+    values (${accountId}, ${lineId}, ${networkCode}, ${level}, 'rejected',
             now() - interval '3 days', now() - interval '3 days', now() - interval '2 days',
             now() - interval '2 days', ${agentId}, now() - interval '2 days',
             now() - interval '2 days', ${reason})

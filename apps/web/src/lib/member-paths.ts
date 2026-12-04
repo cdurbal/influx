@@ -184,7 +184,7 @@ export const PARENT_PAGES: Readonly<Partial<Record<MemberPage, MemberPage>>> = {
   advertiserShortlist: "advertiserShortlists",
   accountProfilePreview: PROFILE_ACCOUNT_PAGE,
   accountVerificationOwnership: VERIFICATIONS_ACCOUNT_PAGE,
-  accountVerificationAudience: PROFILE_ACCOUNT_PAGE,
+  accountVerificationAudience: VERIFICATIONS_ACCOUNT_PAGE,
   accountVerificationAppeal: PROFILE_ACCOUNT_PAGE,
   accountBrandVerification: PROFILE_ACCOUNT_PAGE,
 };

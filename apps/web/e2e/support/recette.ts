@@ -202,6 +202,7 @@ export async function loadCreatorSpace(
           agent.accountId,
           line.networkCode,
           line.reason,
+          line.level,
         );
       } else {
         await seedRevokedBadge(sql, member.accountId, agent.accountId, {

@@ -25,6 +25,7 @@ import type {
   loadBrandSpace,
   loadCreatorSpace,
 } from "../recette";
+import { AUDIENCE, EVIDENCE_FIXTURE, PDF_REPORT } from "../verification";
 import frVerification from "@/locales/fr/verification.json" with { type: "json" };
 
 /** One side of a selector pair: the mockup's and the application's. */
@@ -569,7 +570,7 @@ const ACCOUNT_COUPLES: readonly VisualCouple[] = [
 // proto-verifications.html. A creator and the lines each state of the mockup shows; the two states of the proof are
 // reached by the member's own gestures, the one place where a request is opened (E14-Q2).
 function verificationCouple(
-  screen: "E14.1" | "E14.2",
+  screen: "E14.1" | "E14.2" | "E14.3",
   state: string,
   path: string,
   options: Extract<AppLoad, { space: "creator" }>["options"],
@@ -631,6 +632,62 @@ async function sendRequest(page: Page): Promise<void> {
     })
     .click();
   await page.locator('[data-step="confirm"]').waitFor();
+}
+
+const AUDIENCE_PATH = `${AUDIENCE.fr}?network=instagram`;
+const INSTAGRAM_ACCOUNT_BADGE = {
+  kind: "badge",
+  networkCode: "instagram",
+  level: "account_verified",
+  state: "active",
+} as const;
+/** The head of the four states: its title (the condition under it is read at N1). */
+const AUDIENCE_HEAD: VisualCouple["matrix"] = [
+  {
+    name: "E14.3-S01",
+    mockup: ".vp-head .t-page",
+    app: `${OWNERSHIP_PAGE_HEAD} h1`,
+  },
+];
+
+/** The member's own click that opens the request, then the deposit (E14-Q2). */
+async function openAudience(page: Page): Promise<void> {
+  await page
+    .getByRole("button", {
+      name: frVerification.audience.affirm.continue,
+      exact: true,
+    })
+    .click();
+  await page.locator('[data-step="deposit"]').waitFor();
+}
+
+/** A capture kept and a PDF refused beside it, as the mockup's deposit (E14.3-CA04). */
+async function depositWithFailure(page: Page): Promise<void> {
+  await openAudience(page);
+  await page
+    .locator("[data-pieces] input[type=file]")
+    .setInputFiles([EVIDENCE_FIXTURE]);
+  await page.locator("[data-pieces] [data-piece]").waitFor();
+  await page
+    .locator("[data-pieces] input[type=file]")
+    .setInputFiles(PDF_REPORT);
+  await page.locator('[data-pieces] [data-file-state="failed"]').waitFor();
+}
+
+/** A capture kept, then the request sent: the pieces read only. */
+async function sendAudience(page: Page): Promise<void> {
+  await openAudience(page);
+  await page
+    .locator("[data-pieces] input[type=file]")
+    .setInputFiles([EVIDENCE_FIXTURE]);
+  await page.locator("[data-pieces] [data-piece]").waitFor();
+  await page
+    .getByRole("button", {
+      name: frVerification.audience.deposit.submit,
+      exact: true,
+    })
+    .click();
+  await page.locator('[data-step="sent"]').waitFor();
 }
 
 const VERIFICATION_COUPLES: readonly VisualCouple[] = [
@@ -805,6 +862,110 @@ const VERIFICATION_COUPLES: readonly VisualCouple[] = [
       },
     ],
     sendRequest,
+  ),
+  // E14.3, the deposit with a file refused beside a piece kept, then the request sent (RUI line 03).
+  verificationCouple(
+    "E14.3",
+    "audience",
+    AUDIENCE_PATH,
+    { verification: [INSTAGRAM_ACCOUNT_BADGE] },
+    [
+      ...AUDIENCE_HEAD,
+      {
+        name: "E14.3-S03",
+        mockup: ".chk h3",
+        app: "[data-instructions] h3",
+      },
+      {
+        name: "E14.3-S04",
+        mockup: "#files li",
+        app: "[data-pieces] li",
+      },
+      {
+        name: "E14.3-S05",
+        mockup: "#add",
+        app: "[data-pieces] > div:last-child > button",
+      },
+      {
+        name: "E14.3-S06",
+        mockup: "#send-aud",
+        app: '[data-step="deposit"] > div:last-child button:first-child',
+      },
+    ],
+    depositWithFailure,
+  ),
+  verificationCouple(
+    "E14.3",
+    "audience-examen",
+    AUDIENCE_PATH,
+    { verification: [INSTAGRAM_ACCOUNT_BADGE] },
+    [
+      ...AUDIENCE_HEAD,
+      {
+        name: "E14.3-S04",
+        mockup: "#files li",
+        app: "[data-pieces] li",
+      },
+      {
+        name: "E14.3-S07",
+        mockup: '.notice--info[data-when="audience-examen"]',
+        app: '[data-step="sent"] > div:first-child',
+      },
+    ],
+    sendAudience,
+  ),
+  verificationCouple(
+    "E14.3",
+    "audience-refusee",
+    AUDIENCE_PATH,
+    {
+      verification: [
+        INSTAGRAM_ACCOUNT_BADGE,
+        {
+          kind: "refusal",
+          networkCode: "instagram",
+          reason: "evidence_too_old",
+          level: "audience_verified",
+        },
+      ],
+    },
+    [
+      ...AUDIENCE_HEAD,
+      {
+        name: "E14.3-S08",
+        mockup: '.notice--warning[data-when="audience-refusee"]',
+        app: '[data-request="refused"]',
+      },
+    ],
+  ),
+  verificationCouple(
+    "E14.3",
+    "audience-accordee",
+    AUDIENCE_PATH,
+    {
+      verification: [
+        INSTAGRAM_ACCOUNT_BADGE,
+        {
+          kind: "badge",
+          networkCode: "instagram",
+          level: "audience_verified",
+          state: "active",
+        },
+      ],
+    },
+    [
+      ...AUDIENCE_HEAD,
+      {
+        name: "E14.3-S09",
+        mockup: 'section[data-when="audience-accordee"] > .badge',
+        app: '[data-step="done"] [data-badge="audience_verified"] > :first-child',
+      },
+      {
+        name: "E14.3-S11",
+        mockup: 'section[data-when="audience-accordee"] > p.sm:last-child',
+        app: '[data-step="done"] > p',
+      },
+    ],
   ),
 ];
 

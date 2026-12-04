@@ -2,6 +2,10 @@
 
 import { useState } from "react";
 import { CodeBox } from "@/components/member/ui/CodeBox";
+import {
+  FileUploadList,
+  type FileUploadFile,
+} from "@/components/member/ui/FileUploadList";
 import { NumberedSteps } from "@/components/member/ui/NumberedSteps";
 import { Notice } from "@/components/member/ui/Notice";
 import { OtpField } from "@/components/member/ui/OtpField";
@@ -15,6 +19,26 @@ import { BoardSection, BoardState } from "./board-section.board";
 // The cells that hold a wizard are named « page-header-… »: a wizard writes the `h1` of its page, and the guard of the
 // board counts one `h1` in each of them and exactly one outside (RUB-A §4).
 const TEXTS = {
+  filesTitle: "Liste de fichiers à déposer",
+  filesNote:
+    "C64 : une ligne par fichier, icône de 20 px, nom sur son état, puis l'action (« Retirer », 44 px, nommée par le " +
+    "fichier) ; filets fins entre les lignes, l'action passe sous le texte sous 480 px. Un échec garde sa ligne et " +
+    "n'efface aucune autre. Le nom vient de l'écran, jamais du fichier choisi ; le sélecteur est caché.",
+  filesStates: {
+    done: "Déposés, ajout possible",
+    sending: "En attente, envoi en cours",
+    failed: "Refusé, réessayer ou écarter",
+    readOnly: "Lecture seule (en examen)",
+  },
+  filesAdd: "Ajouter d'autres images",
+  filesAddHelp:
+    "Vous pouvez en choisir plusieurs à la fois : elles partent une par une.",
+  filesDeposited: "Déposé",
+  filesRemove: "Retirer",
+  filesRetry: "Réessayer l'envoi",
+  filesDismiss: "Écarter",
+  filesError:
+    "Ce fichier n'est pas une image PNG, JPEG ou WebP. Les PDF sont refusés : faites une capture d'écran du tableau de bord.",
   codeTitle: "Code à emporter",
   codeNote:
     "C52 : la valeur à emporter (20 px, sélectionnée d'un clic) et « Copier », qui passe à « Code copié » pendant 2 s ; " +
@@ -531,6 +555,100 @@ function CodeBoxStates() {
   );
 }
 
+const FILE_DONE: readonly FileUploadFile[] = [1, 2].map((number) => ({
+  id: `board-piece-${number}`,
+  name: `Capture ${number} : 1 080 × 1 920 px, 412 ko`,
+  state: "done",
+  detail: TEXTS.filesDeposited,
+  remove: {
+    label: TEXTS.filesRemove,
+    accessibleName: `Retirer la capture ${number}`,
+  },
+}));
+
+const FILE_CELLS: readonly {
+  state: string;
+  label: string;
+  files: readonly FileUploadFile[];
+  editable: boolean;
+}[] = [
+  {
+    state: "done",
+    label: TEXTS.filesStates.done,
+    files: FILE_DONE,
+    editable: true,
+  },
+  {
+    state: "sending",
+    label: TEXTS.filesStates.sending,
+    files: [
+      {
+        id: "board-attempt-sending",
+        name: "Image de 2,4 Mo",
+        state: "sending",
+        detail: "Envoi en cours",
+      },
+      {
+        id: "board-attempt-waiting",
+        name: "Image de 860 ko",
+        state: "sending",
+        detail: "En attente d'envoi",
+      },
+    ],
+    editable: true,
+  },
+  {
+    state: "failed",
+    label: TEXTS.filesStates.failed,
+    files: [
+      ...FILE_DONE.slice(0, 1),
+      {
+        id: "board-attempt-failed",
+        name: "Image de 1,2 Mo",
+        state: "failed",
+        detail: "Non déposée",
+        error: TEXTS.filesError,
+        retry: { label: TEXTS.filesRetry },
+        remove: { label: TEXTS.filesDismiss },
+      },
+    ],
+    editable: true,
+  },
+  {
+    state: "read-only",
+    label: TEXTS.filesStates.readOnly,
+    files: FILE_DONE.map((file) => ({ ...file, remove: undefined })),
+    editable: false,
+  },
+];
+
+function FileUploadStates() {
+  return (
+    <BoardSection
+      component="file-upload-list"
+      title={TEXTS.filesTitle}
+      note={TEXTS.filesNote}
+    >
+      {FILE_CELLS.map(({ state, label, files, editable }) => (
+        <BoardState key={state} state={state} label={label}>
+          {editable ? (
+            <FileUploadList
+              files={files}
+              accept="image/png,image/jpeg,image/webp"
+              addLabel={TEXTS.filesAdd}
+              addHelp={TEXTS.filesAddHelp}
+              onAdd={() => undefined}
+              className="w-full"
+            />
+          ) : (
+            <FileUploadList files={files} className="w-full" />
+          )}
+        </BoardState>
+      ))}
+    </BoardSection>
+  );
+}
+
 export function WizardBoard() {
   return (
     <>
@@ -539,6 +657,7 @@ export function WizardBoard() {
       <OtpStates />
       <StepsStates />
       <CodeBoxStates />
+      <FileUploadStates />
     </>
   );
 }

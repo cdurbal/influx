@@ -6,7 +6,8 @@
 // queue: the files go one after the other, each with its own state, and a file that fails never costs
 // the others already deposited nor the request (RG95, CA67): the pieces shown are the API's, read again
 // after each answer. Only a file the service did not take for lack of an answer stays in memory, to be
-// sent again without choosing it again; its name is never read, shown or sent. Nothing is decided here
+// sent again without choosing it again: its bytes alone, a `Blob` without a name (the list of the screen,
+// C64, slices each file it is given; jalons/rui, line 03), dropped once sent. Nothing is decided here
 // (the type is read in the bytes, the quotas and the cap are the database's) and nothing goes to the
 // browser's storage (D37).
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -46,7 +47,7 @@ export type AudienceJourneyGestures = {
   submit: (requestId: string) => void;
   cancel: (requestId: string) => void;
   removePiece: (requestId: string, evidenceId: string) => void;
-  /** The files chosen by the member, sent one by one to the request. */
+  /** The files chosen by the member, as bytes without a name, sent one by one to the request. */
   choose: (requestId: string, files: readonly Blob[]) => void;
   /** Sends again a file the service did not take. */
   retry: (requestId: string, key: number) => void;

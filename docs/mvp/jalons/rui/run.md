@@ -9,7 +9,7 @@
 | 00 | 00.md | commit | sonnet | medium | product-owner | fait | D95 ; 17, 08 §J, 18 §12.8, 06a, 06b amendés ; 06 intact ; écarts F1 non inscrits en 06b §7 avant accord |
 | 01 | 01.md | commit | sonnet | high | expert-marketing | fait | 67 clés gelées égales à fe1cfe8e ; 79 neuves, 8 modifiées, 12 retirées ; EN relu à F1 ; 03 : aucun chiffre servi par /v1/me/verification |
 | 02 | 02.md | commit | sonnet | high | dev-react-node | fait | visite : 0 POST, demande au clic seul ; badges mot pour mot ; audience en liens jusqu'à 03 ; RUI-02-D1..D20 en F1 ; budget e2e à mesurer en CI |
-| 03 | 03.md | commit | opus | high | dev-react-node | à faire | |
+| 03 | 03.md | commit | opus | high | dev-react-node | fait | E14.3 une page ; C64 sans nom (slice) ; aucun chiffre à l'octroi (EC-RUI-03-1) ; hub audience en open ; RUI-T2 intercepté ; RUI-03-D1..D12 en F1 |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | |
 | 05 | 05.md | commit | opus | high | dev-react-node | à faire | |
 | 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | |

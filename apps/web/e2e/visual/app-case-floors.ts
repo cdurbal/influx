@@ -5,8 +5,9 @@
 // read after a run with no stack, and `app.spec.ts` runs only against the servers of the ordinary
 // mode, so neither run could meet the other's file. RUB line 11: one case per couple (the four states
 // of the member shell, N1 to N3 in four windows), the deliberate difference of the application seen at
-// each level, and the refusal of a request out of the front; RUI line 02: the four states of the verifications.
+// each level, and the refusal of a request out of the front; RUI line 02: the four states of the verifications;
+// RUI line 03: the four states of the audience.
 // Raised, never lowered.
 export const CASE_FLOORS: Readonly<Record<string, number>> = {
-  "e2e/visual/app.spec.ts": 27,
+  "e2e/visual/app.spec.ts": 31,
 };
