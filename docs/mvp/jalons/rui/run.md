@@ -4,7 +4,7 @@
 | F0 | F0.md | fondateur | — | — | fondateur | fait | « 1 oui, un seul fil ; 2 oui ; 3 oui ; 4 oui ; 5 a ; 6 OK ; 7 oui » (2026-12-04) |
 | P | P.md | arbitrage | sonnet | high | product-owner | fait | modele-po.md : aucune demande sans geste ; badges mot pour mot et datés ; aucun délai chiffré ; lien F0 5a hors aperçu marque ; aucune route ni champ |
 | A | A.md | arbitrage | opus | xhigh | architecte | fait | modele-archi.md : aucune route ni champ ; brand-campaigns lu une fois, fiche prête ; parents par commit ; RUDT-6 accordé (05) ; V/CodeBox retiré en 06 |
-| B | B.md | arbitrage | sonnet | high | expert-ux | à faire | |
+| B | B.md | arbitrage | sonnet | high | expert-ux | fait | modele-ux.md : E14 sans carte ; badge seul en 1re rangée de l'encadré (3 cases) ; RG96 ouvert avant dépôt (à S) ; aucun token |
 | S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | à faire | |
 | 00 | 00.md | commit | sonnet | medium | product-owner | à faire | |
 | 01 | 01.md | commit | sonnet | high | expert-marketing | à faire | |
