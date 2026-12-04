@@ -69,6 +69,8 @@ Budget e2e (CI) : 02 +5 s, 03 +4 s, 04 +3 s, 05 +5 s, 06 +3 s = **+20 s**, mesur
   que pour la propriété) ; « Votre code » écrit au-dessus de C52.
 - EC-RUI-06-2 : lignes d'un refus de marque (`BrandRefusalLines`) partagées par le bloc 4 (erreur, inchangé) et le
   parcours (C17 `warning`).
+- EC-RUI-fix-3-1 : à deux décisions, les deux liens ont le même nom accessible (aucune clé neuve admise) ; seuls leur
+  place, sous le retrait ou près des gestes, et l'échéance les distinguent ; rendu à deux liens non vu à l'écran.
 
 ## Revue
 (rempli par `/jalon-run` : `RUIT-n`, `RUIS-n`, une ligne chacun)

@@ -16,7 +16,7 @@
 | U | ux.md | ux | sonnet | high | expert-ux | fait | ux-constats.md : lu au code, rien vu à l'écran ; 3 « jalon » (fix-1 à fix-3), aucun bloquant ; RUI-0n-Dn en F1, accord recommandé |
 | fix-1 | fix-1.md | fix | sonnet | high | dev-react-node | fait | ownershipHeadOf : « condition remplie » si propriété établie, sinon état du compte à reconfirmer ; plancher 112 ; charter-headings laissé à la CI |
 | fix-2 | fix-2.md | fix | sonnet | high | dev-react-node | fait | refus d'un renouvellement : badge à rafraîchir au-dessus ; « Redéposer » si restart ou refresh, au clic seul ; plancher 115 ; aucun e2e neuf |
-| fix-3 | fix-3.md | fix | sonnet | high | dev-react-node | à faire | E14.1 : un lien « Contester » par décision contestable ; validé par le fondateur le 2026-12-04 |
+| fix-3 | fix-3.md | fix | sonnet | high | dev-react-node | fait | contestLinks (vue) : retrait sous son bloc si un refus tient les gestes ; une seule décision inchangée ; plancher 15 ; couples E14.1 verts ; aucun e2e neuf |
 | F1 | F1.md | fondateur | — | — | fondateur | à faire | |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | |

@@ -56,6 +56,14 @@ export type HubRequest =
   | { kind: "codeExpired" }
   | { kind: "refused"; state: Extract<RowRequest, { kind: "refused" }> };
 
+/** Where the link of each decision that may be contested is written: one link per decision (RG77). */
+export type HubContestLinks = {
+  /** Directly under the removal, when the refusal of the row holds the place among the actions. */
+  underRevocation: Extract<ContestableDecision, { kind: "revocation" }> | null;
+  /** Beside the gesture of the row: the one decision to contest, or the refusal of the two. */
+  withActions: ContestableDecision | null;
+};
+
 export type HubRow = {
   level: CreatorVerificationLevel;
   /** A badge that is shown (current, to refresh or to reconfirm), never a removed one. */
@@ -67,6 +75,7 @@ export type HubRow = {
   refusalContest: Extract<ContestableDecision, { kind: "refusal" }> | null;
   /** A badge removed whose decision may be contested: told wherever the badge was (RG73). */
   revocation: Extract<ContestableDecision, { kind: "revocation" }> | null;
+  contestLinks: HubContestLinks;
   /** The latest contest filed on this row, followed up. */
   dispute: OwnDispute | null;
   action: HubAction | null;
@@ -177,6 +186,16 @@ function contestsOf(
   };
 }
 
+function contestLinksOf({
+  refusalContest,
+  revocation,
+}: Pick<HubRow, "refusalContest" | "revocation">): HubContestLinks {
+  return {
+    underRevocation: refusalContest === null ? null : revocation,
+    withActions: refusalContest ?? revocation,
+  };
+}
+
 function ownershipHubAction(
   row: LevelRow,
   identified: boolean,
@@ -235,6 +254,7 @@ function hubRowOf(
           ? "audience"
           : "audienceNeedsAccount",
     ...contests,
+    contestLinks: contestLinksOf(contests),
     dispute: latestDisputeOfRow(disputes, line.networkCode, level),
     action,
     primary: false,

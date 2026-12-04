@@ -6,6 +6,7 @@
 // request is opened at a button only, then the journey takes it. The page of a creator: any other role
 // finds no such page. This file draws; what each row says and offers is verification-hub-view.ts. No
 // amount, rate, net or price (D78); no identifier of a network account in an address (J4S-7).
+import type { ContestableDecision } from "@influx/contracts/verification";
 import { notFound } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
@@ -321,8 +322,8 @@ function LevelBlock({
 }) {
   const t = useTranslations("verification");
   const locale = useLocale();
-  const { badge, request, revocation, refusalContest, dispute, action } = item;
-  const contest = refusalContest ?? revocation;
+  const { badge, request, revocation, contestLinks, dispute, action } = item;
+  const { underRevocation, withActions } = contestLinks;
   return (
     <div className={ROW_CLASSES} data-verification-row={item.level}>
       {/* a label of its row, not a title: the section's h2 is the only heading of a network */}
@@ -343,6 +344,13 @@ function LevelBlock({
           </p>
         ) : null}
         {revocation === null ? null : <Revocation decision={revocation} />}
+        {underRevocation === null || windowDays === null ? null : (
+          <Contest
+            decision={underRevocation}
+            network={network}
+            windowDays={windowDays}
+          />
+        )}
         {request === null ? null : request.kind === "refused" ? (
           <Refusal
             request={request}
@@ -374,7 +382,7 @@ function LevelBlock({
         {action?.kind === "identify" ? (
           <p className={WHY_CLASSES}>{t("line.needIdentifier")}</p>
         ) : null}
-        {action === null && contest === null ? null : (
+        {action === null && withActions === null ? null : (
           <div className={ACTIONS_CLASSES}>
             {action === null ? null : (
               <RowGesture
@@ -386,28 +394,12 @@ function LevelBlock({
                 onOpen={() => onOpen(item.level)}
               />
             )}
-            {contest === null || windowDays === null ? null : (
-              <div
-                className="flex flex-col items-start"
-                data-contestable={contest.kind}
-              >
-                <AppealLink
-                  target={targetOfDecision(contest)}
-                  network={network}
-                  label="appeal.cta"
-                />
-                <p
-                  className="text-xs text-text-secondary"
-                  data-appeal-window=""
-                >
-                  {t("appeal.window", { days: windowDays })}
-                </p>
-                <p className="text-xs text-text-secondary">
-                  {t("appeal.until", {
-                    date: formatVerificationDate(contest.closesAt, locale),
-                  })}
-                </p>
-              </div>
+            {withActions === null || windowDays === null ? null : (
+              <Contest
+                decision={withActions}
+                network={network}
+                windowDays={windowDays}
+              />
             )}
           </div>
         )}
@@ -446,6 +438,37 @@ function LevelBlock({
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+/** A decision that may still be contested: its link, the window in days and the day it closes (RG77). */
+function Contest({
+  decision,
+  network,
+  windowDays,
+}: {
+  decision: ContestableDecision;
+  network: string;
+  windowDays: number;
+}) {
+  const t = useTranslations("verification");
+  const locale = useLocale();
+  return (
+    <div className="flex flex-col items-start" data-contestable={decision.kind}>
+      <AppealLink
+        target={targetOfDecision(decision)}
+        network={network}
+        label="appeal.cta"
+      />
+      <p className="text-xs text-text-secondary" data-appeal-window="">
+        {t("appeal.window", { days: windowDays })}
+      </p>
+      <p className="text-xs text-text-secondary">
+        {t("appeal.until", {
+          date: formatVerificationDate(decision.closesAt, locale),
+        })}
+      </p>
     </div>
   );
 }

@@ -10,6 +10,7 @@ import type {
   OwnRequest,
 } from "@influx/contracts/verification";
 import { describe, expect, it } from "vitest";
+import { targetOfDecision } from "@/components/verification/dispute-view";
 import {
   hubOf,
   isIdentified,
@@ -372,5 +373,45 @@ describe("E14.1-T02, CA02, CA06: the banner holds the actions that are due, and 
       revocation: null,
       dispute: null,
     });
+  });
+});
+
+describe("RUI-fix-3, E14.1-CA06: one link per decision that may be contested", () => {
+  const linksOf = (
+    line: CreatorVerificationLine,
+    contestable: ContestableDecision[],
+  ) => rowsOf(line, disputes(contestable))[0]!.contestLinks;
+
+  it("writes a removal alone among the actions of its row", () => {
+    expect(linksOf(verification(), [revocationDecision])).toEqual({
+      underRevocation: null,
+      withActions: revocationDecision,
+    });
+  });
+
+  it("writes a refusal alone among the actions of its row", () => {
+    const refusal = refusalDecision(REQUEST_ID);
+    expect(linksOf(verification([], [rejected]), [refusal])).toEqual({
+      underRevocation: null,
+      withActions: refusal,
+    });
+  });
+
+  it("writes both, each with its own target: the removal under its block, the refusal among the actions", () => {
+    const refusal = refusalDecision(REQUEST_ID);
+    const links = linksOf(verification([], [rejected]), [
+      refusal,
+      revocationDecision,
+    ]);
+    expect(links).toEqual({
+      underRevocation: revocationDecision,
+      withActions: refusal,
+    });
+    expect(
+      [links.underRevocation!, links.withActions!].map(targetOfDecision),
+    ).toEqual([
+      { kind: "revocation", badgeId: OTHER_ID },
+      { kind: "refusal", requestId: REQUEST_ID },
+    ]);
   });
 });
