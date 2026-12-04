@@ -1,15 +1,16 @@
 "use client";
 
-// "Contester une décision" (docs/mvp/17 §5.3, C3; 08 RG19, RG77, CA52, CA53; jalons/l2f/modele.md §1 points
-// 7 to 9, §5; commit 17): the contest of ONE decision of a creator, a refusal or the withdrawal of a badge,
-// named by the query. The decision and its reason are written first (INFLUX's apologies when the badge was
-// its own error, never an accusation), then the window in days, then the form: a reason of the closed list,
-// the creator's own words (required for « autre »), no attachment, no contact; sending shows the
-// confirmation, which is the follow-up of the contest read back from the API, then its outcome with a motive.
-// The screen is the API's own state read back and decides nothing: the window, the unicity and what is
-// contestable are the database's. The page of a creator: any other role finds no such page. This file draws;
-// the rules are dispute-view.ts, the gesture use-appeal.ts. No amount, rate, net or price (D78); no
-// identifier of the account, no decider, no agent; what the creator wrote is never kept in the browser.
+// "Contester une décision" (docs/mvp/17 §5.3, C3; 22-refonte-ux-ui E14.4; 08 RG19, RG77, CA52, CA53;
+// jalons/l2f/modele.md §1 points 7 to 9, §5; redrawn by jalons/rui, line 04): the contest of ONE decision
+// of a creator, a refusal or the withdrawal of a badge, named by the query. The decision, its reason (INFLUX's
+// apologies when the badge was its own error, never an accusation) and the day the window closes are written
+// first, then the form: a reason of the closed list, the creator's own words (required for « autre »), no
+// attachment, no contact, and who reviews it. Sending shows the follow-up of the contest read back from the
+// API, then its issue with a motive, or that it no longer has an object. The screen is the API's own state
+// read back and decides nothing: the window, the unicity and what is contestable are the database's. The
+// page of a creator: any other role finds no such page. This file draws; the rules are dispute-view.ts, the
+// gesture use-appeal.ts. No amount, rate, net or price (D78); no identifier of the account, no decider, no
+// agent; what the creator wrote is never kept in the browser.
 import {
   VERIFICATION_DISPUTE_TEXT_MAX_LENGTH,
   type ContestableDecision,
@@ -21,6 +22,7 @@ import { notFound } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import {
   useEffect,
+  useId,
   useRef,
   useState,
   type FormEvent,
@@ -31,25 +33,44 @@ import {
   BACK_ICON_CLASSES,
   BACK_LINK_CLASSES,
 } from "@/components/account/account-classes";
-import { SPACE_SCREEN_CLASSES } from "@/components/auth/auth-classes";
 import { useOnline } from "@/components/auth/use-online";
 import { useMember } from "@/components/member/member-context";
-import { Card } from "@/components/member/ui/Card";
+import { actionLinkClasses } from "@/components/member/ui/action-link-classes";
+import { useAnnouncer } from "@/components/member/ui/Announcer";
 import { Button } from "@/components/member/ui/Button";
+import {
+  buttonClasses,
+  memberTextLinkClasses,
+} from "@/components/member/ui/button-classes";
+import { EmptyState } from "@/components/member/ui/EmptyState";
 import { Notice } from "@/components/member/ui/Notice";
-import { PageBackContext, PageHeader } from "@/components/member/ui/PageHeader";
+import { PageFrame } from "@/components/member/ui/PageFrame";
+import { PageHeader } from "@/components/member/ui/PageHeader";
+import { PropertyList } from "@/components/member/ui/PropertyList";
 import { SingleChoiceField } from "@/components/member/ui/SingleChoiceField";
+import { Skeleton } from "@/components/member/ui/Skeleton";
 import { TextAreaField } from "@/components/member/ui/TextAreaField";
-import { MEMBER_FIELD_HELP_CLASSES } from "@/components/member/ui/field-classes";
-import { SECTION_TITLE } from "@/components/member/ui/heading-classes";
+import {
+  sectionClasses,
+  sectionTitleClasses,
+} from "@/components/member/ui/section-classes";
 import { cn } from "@/components/ui/class-names";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
-import { ChevronLeftIcon } from "@/components/ui/icons";
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  InfoIcon,
+} from "@/components/ui/icons";
 import { Link } from "@/i18n/navigation";
-import { memberPageHref, type AppealTarget } from "@/lib/member-paths";
+import {
+  audienceJourneyHref,
+  memberPageHref,
+  ownershipJourneyHref,
+  type AppealTarget,
+} from "@/lib/member-paths";
 import { routing, type AppLocale } from "@/i18n/routing";
-import { OutcomeSentence, RevocationText } from "./DisputeNotice";
-import { BackToProfile, useNetworkName } from "./JourneyParts";
+import { OutcomeSentence } from "./DisputeNotice";
+import { useNetworkName } from "./JourneyParts";
 import {
   APPEAL_REASONS,
   EMPTY_APPEAL_DRAFT,
@@ -57,6 +78,10 @@ import {
   appealReasonRequiresText,
   contestableOfTarget,
   disputeOfTarget,
+  issueToneOf,
+  offersNewRequest,
+  refusalOfDispute,
+  revocationViewOf,
   type AppealDraft,
   type AppealProblem,
 } from "./dispute-view";
@@ -64,9 +89,13 @@ import { useAppeal, type AppealGesture } from "./use-appeal";
 import { useCreatorVerification } from "./use-creator-verification";
 import { formatVerificationDate } from "./verification-view";
 
-const TITLE_CLASSES = cn(SECTION_TITLE, "text-text-primary");
-const ACTIONS_CLASSES = "flex flex-wrap items-center gap-3";
+const TITLE_CLASSES = cn(sectionTitleClasses("account"), "text-text-primary");
+const SECTION_CLASSES = sectionClasses("account", true);
+const BLOCK_CLASSES = "flex flex-col gap-2";
+const SECONDARY_CLASSES = "text-sm text-text-secondary";
 const CONTROL_IDS = { reason: "appeal-reason", text: "appeal-text" } as const;
+
+type Translate = ReturnType<typeof useTranslations<"verification">>;
 
 function localeOf(value: string): AppLocale {
   return (
@@ -101,12 +130,12 @@ function AppealView({ target }: { target: AppealTarget }) {
 
   const back = (
     <Link
-      href={memberPageHref("accountProfile", locale)}
+      href={memberPageHref("accountVerifications", locale)}
       className={BACK_LINK_CLASSES}
     >
       <span className="sr-only">{t("ownership.backPrefix")} </span>
       <ChevronLeftIcon aria-hidden="true" className={BACK_ICON_CLASSES} />
-      {t("ownership.back")}
+      {t("hub.title")}
     </Link>
   );
 
@@ -126,31 +155,29 @@ function AppealView({ target }: { target: AppealTarget }) {
   ) {
     // the lines answered but the contests did not: nothing can be said of a decision, and nothing is lost
     body = (
-      <div className="flex flex-col gap-4">
-        <ErrorNotice>{t("ownership.unavailable")}</ErrorNotice>
-        <div>
-          <Button variant="secondary" onClick={() => void verification.retry()}>
-            {t("ownership.retry")}
-          </Button>
-        </div>
+      <div className="flex flex-col items-start gap-3">
+        <Notice tone="warning" announce={false}>
+          {t("ownership.unavailable")}
+        </Notice>
+        <Button variant="secondary" onClick={() => void verification.retry()}>
+          {t("ownership.retry")}
+        </Button>
       </div>
     );
   } else {
-    body = (
-      <p role="status" className="text-sm text-text-secondary">
-        {t("ownership.loading")}
-      </p>
-    );
+    body = <Skeleton shape="line" count={3} label={t("ownership.loading")} />;
   }
 
   return (
-    <PageBackContext value={back}>
-      <div className={SPACE_SCREEN_CLASSES}>
-        {online ? null : <Notice tone="warning">{tAccount("offline")}</Notice>}
-        <PageHeader title={t("appeal.title")} />
-        {body}
-      </div>
-    </PageBackContext>
+    <PageFrame variant="narrow">
+      <PageHeader titleSize="section" above={back} title={t("appeal.title")} />
+      {online ? null : (
+        <Notice tone="warning" announce={false}>
+          {tAccount("offline")}
+        </Notice>
+      )}
+      {body}
+    </PageFrame>
   );
 }
 
@@ -184,64 +211,140 @@ function Decision({
   }
   if (decision !== null) {
     return (
-      <Form
-        decision={decision}
-        windowDays={disputes.windowDays}
-        gesture={gesture}
-      />
+      <>
+        <About decision={decision} windowDays={disputes.windowDays} />
+        <Form gesture={gesture} />
+      </>
     );
   }
   return (
-    <Card>
+    <>
       {gesture.failure === null ? null : (
-        <ErrorNotice>
-          <span data-failure={gesture.failure.key}>
-            {t(`appeal.failure.${gesture.failure.key}`)}
-          </span>
-        </ErrorNotice>
+        <FailureOfSend failureKey={gesture.failure.key} />
       )}
-      <p data-appeal-gone="">{t("appeal.gone")}</p>
-      <BackToProfile label={t("ownership.done.back")} />
-    </Card>
+      <EmptyState
+        kind="closed"
+        title={t("appeal.goneTitle")}
+        body={<p data-appeal-gone="">{t("appeal.gone")}</p>}
+        action={<BackToVerifications />}
+      />
+    </>
   );
 }
 
-/** The decision written first: what happened, on which network, its reason, and the agent's own message where there is one. */
-function About({ decision }: { decision: ContestableDecision }) {
+function FailureOfSend({
+  failureKey,
+}: {
+  failureKey: NonNullable<AppealGesture["failure"]>["key"];
+}) {
   const t = useTranslations("verification");
-  const locale = useLocale();
-  const network = useNetworkName(decision.networkCode);
-  const badge = t(`appeal.badgeName.${decision.level}`);
-  const date = formatVerificationDate(decision.decidedAt, locale);
-  if (decision.kind === "revocation") {
-    return (
-      <div className="flex flex-col gap-2" data-about="revocation">
-        <p>{t("appeal.about.revocation", { badge, network, date })}</p>
-        <RevocationText decision={decision} />
-      </div>
-    );
-  }
   return (
-    <div className="flex flex-col gap-2" data-about="refusal">
-      <p>{t("appeal.about.refusal", { badge, network, date })}</p>
-      {decision.reasonCode === "other" ? null : (
-        <p>{t(`refusal.reason.${decision.reasonCode}`)}</p>
-      )}
-    </div>
+    <ErrorNotice>
+      <span data-failure={failureKey}>{t(`appeal.failure.${failureKey}`)}</span>
+    </ErrorNotice>
   );
 }
 
-function Form({
+function BackToVerifications() {
+  const t = useTranslations("verification");
+  const locale = localeOf(useLocale());
+  return (
+    <Link
+      href={memberPageHref("accountVerifications", locale)}
+      className={buttonClasses("secondary")}
+    >
+      {t("hub.return")}
+    </Link>
+  );
+}
+
+function aboutSentence(
+  t: Translate,
+  kind: "refusal" | "revocation",
+  level: OwnDispute["level"],
+  network: string,
+  decidedAt: string,
+  locale: string,
+): string {
+  return t(`appeal.about.${kind}`, {
+    badge: t(`appeal.badgeName.${level}`),
+    network,
+    date: formatVerificationDate(decidedAt, locale),
+  });
+}
+
+/**
+ * The decision written first: what happened, on which network, its reason and, for a withdrawal, the
+ * agent's own message where there is one; then the window in days and the day it closes (S01).
+ */
+function About({
   decision,
   windowDays,
-  gesture,
 }: {
   decision: ContestableDecision;
   windowDays: number;
-  gesture: AppealGesture;
 }) {
   const t = useTranslations("verification");
   const locale = useLocale();
+  const network = useNetworkName(decision.networkCode);
+  let reason: ReactNode = null;
+  if (decision.kind === "revocation") {
+    const view = revocationViewOf(decision);
+    reason = (
+      <>
+        <p className={SECONDARY_CLASSES} data-revocation={view.reason}>
+          {t("appeal.about.reason", {
+            reason: t(`revocation.reason.${view.reason}`),
+          })}
+        </p>
+        {view.message === null ? null : (
+          <p className={SECONDARY_CLASSES}>
+            <span className="font-semibold">{t("refusal.agentMessage")} </span>
+            <span data-agent-message="">{view.message}</span>
+          </p>
+        )}
+      </>
+    );
+  } else {
+    // « autre » has no sentence of its own to give as a motive
+    reason =
+      decision.reasonCode === "other" ? null : (
+        <p className={SECONDARY_CLASSES}>
+          {t("appeal.about.reason", {
+            reason: t(`refusal.reason.${decision.reasonCode}`),
+          })}
+        </p>
+      );
+  }
+  return (
+    <section className={BLOCK_CLASSES} data-about={decision.kind}>
+      <p>
+        {aboutSentence(
+          t,
+          decision.kind,
+          decision.level,
+          network,
+          decision.decidedAt,
+          locale,
+        )}
+      </p>
+      {reason}
+      <p className={SECONDARY_CLASSES} data-appeal-window="">
+        {t("appeal.window", { days: windowDays })}
+      </p>
+      <p className="text-sm font-semibold">
+        {t("appeal.until", {
+          date: formatVerificationDate(decision.closesAt, locale),
+        })}
+      </p>
+    </section>
+  );
+}
+
+function Form({ gesture }: { gesture: AppealGesture }) {
+  const t = useTranslations("verification");
+  const locale = localeOf(useLocale());
+  const announce = useAnnouncer();
   const [draft, setDraft] = useState<AppealDraft>(EMPTY_APPEAL_DRAFT);
   const [problem, setProblem] = useState<AppealProblem | null>(null);
   const textRequired =
@@ -255,10 +358,18 @@ function Form({
     const missing = appealProblemOf(draft);
     setProblem(missing);
     if (missing !== null) {
+      announce(t(`appeal.problem.${missing}`));
       document.getElementById(CONTROL_IDS[missing])?.focus();
       return;
     }
     void gesture.send(draft);
+  }
+
+  /** What was said of the draft no longer holds once it changes. */
+  function change(next: AppealDraft) {
+    setDraft(next);
+    setProblem(null);
+    gesture.clear();
   }
 
   const failureKey = gesture.failure?.key ?? null;
@@ -272,27 +383,13 @@ function Form({
         : null;
 
   return (
-    <Card>
-      <About decision={decision} />
-      <p data-appeal-window="">{t("appeal.window", { days: windowDays })}</p>
-      <p className={MEMBER_FIELD_HELP_CLASSES}>
-        {t("appeal.until", {
-          date: formatVerificationDate(decision.closesAt, locale),
-        })}
-      </p>
+    <section className={SECTION_CLASSES}>
       <form
         onSubmit={onSubmit}
         noValidate
         className="flex flex-col gap-5"
         data-appeal-form=""
       >
-        {gesture.failure === null || textError !== null ? null : (
-          <ErrorNotice>
-            <span data-failure={gesture.failure.key}>
-              {t(`appeal.failure.${gesture.failure.key}`)}
-            </span>
-          </ErrorNotice>
-        )}
         <SingleChoiceField
           id={CONTROL_IDS.reason}
           name="appeal-reason"
@@ -306,8 +403,7 @@ function Form({
           onChange={(code) => {
             const reason = APPEAL_REASONS.find((known) => known === code);
             if (reason !== undefined) {
-              setDraft({ ...draft, reasonCode: reason });
-              setProblem(null);
+              change({ ...draft, reasonCode: reason });
             }
           }}
           error={problem === "reason" ? t("appeal.problem.reason") : null}
@@ -317,31 +413,55 @@ function Form({
           name="appeal-text"
           label={t("appeal.form.textLabel")}
           requiredLabel={
-            textRequired ? t("appeal.form.textRequired") : undefined
+            draft.reasonCode === null
+              ? t("appeal.form.textRequiredOther")
+              : textRequired
+                ? t("appeal.form.textRequired")
+                : undefined
           }
           help={`${draft.reasonCode !== null && !textRequired ? `${t("appeal.form.textOptional")} ` : ""}${t("appeal.form.textHelp")}`}
           value={draft.text}
-          onChange={(text) => setDraft({ ...draft, text })}
+          onChange={(text) => change({ ...draft, text })}
+          rows={5}
           maxLength={VERIFICATION_DISPUTE_TEXT_MAX_LENGTH}
           counterText={(count, max) =>
             t("appeal.form.characters", { count, max })
           }
           error={textError}
         />
-        <p className={MEMBER_FIELD_HELP_CLASSES}>
+        <p className={SECONDARY_CLASSES}>
+          <InfoIcon
+            aria-hidden="true"
+            className="mr-2 inline size-(--size-icon-sm) align-text-bottom"
+          />
           {t("appeal.form.noAttachment")}
         </p>
-        <div className={ACTIONS_CLASSES}>
+        <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" aria-disabled={gesture.busy}>
             {gesture.busy ? t("appeal.form.sending") : t("appeal.form.submit")}
           </Button>
+          <Link
+            href={memberPageHref("accountVerifications", locale)}
+            className={memberTextLinkClasses()}
+          >
+            {t("appeal.form.cancel")}
+          </Link>
         </div>
+        {gesture.failure === null || textError !== null ? null : (
+          <FailureOfSend failureKey={gesture.failure.key} />
+        )}
+        <p className="text-xs text-text-secondary">
+          {t("appeal.form.secondReview")}
+        </p>
       </form>
-    </Card>
+    </section>
   );
 }
 
-/** The confirmation and the follow-up of a contest: what was sent, where it stands, its outcome with a motive. */
+/**
+ * The follow-up of a contest, read back from the API: the refusal while a line still carries it, where the
+ * contest stands, what the creator sent (S07), then its issue with a motive, or that it has no object (S08).
+ */
 function Tracking({
   dispute,
   lines,
@@ -353,52 +473,129 @@ function Tracking({
 }) {
   const t = useTranslations("verification");
   const locale = useLocale();
-  const decided = dispute.state === "upheld" || dispute.state === "overturned";
+  const network = useNetworkName(dispute.networkCode);
+  const refusal = refusalOfDispute(dispute, lines);
+  const tone = issueToneOf(dispute);
+  const issueId = useId();
   return (
-    <Card>
-      <h2 ref={title} tabIndex={-1} className={TITLE_CLASSES}>
-        {decided ? t("appeal.outcome.title") : t("appeal.sent.title")}
-      </h2>
-      <div className="flex flex-col gap-3" data-dispute={dispute.state}>
-        <p>
-          {t("appeal.sent.received", {
-            badge: t(`appeal.badgeName.${dispute.level}`),
-          })}
-        </p>
-        {dispute.state === "open" ? (
+    <>
+      {refusal === null ? null : (
+        <section className={BLOCK_CLASSES} data-about="refusal">
           <p>
-            {t("appeal.state.open", {
-              date: formatVerificationDate(dispute.submittedAt, locale),
-            })}
+            {aboutSentence(
+              t,
+              "refusal",
+              dispute.level,
+              network,
+              refusal.decidedAt,
+              locale,
+            )}
           </p>
-        ) : dispute.state === "withdrawn" ? (
-          <p>{t("appeal.state.withdrawn")}</p>
-        ) : (
-          <>
-            <p>
-              {t("appeal.state.decided", {
-                date: formatVerificationDate(
-                  dispute.outcome?.decidedAt ?? dispute.submittedAt,
-                  locale,
-                ),
+          {refusal.reason === "other" ? null : (
+            <p className={SECONDARY_CLASSES}>
+              {t("appeal.about.reason", {
+                reason: t(`refusal.reason.${refusal.reason}`),
               })}
             </p>
-            <OutcomeSentence dispute={dispute} lines={lines} />
+          )}
+        </section>
+      )}
+      <section className={SECTION_CLASSES} data-dispute={dispute.state}>
+        {dispute.state === "open" ? (
+          <>
+            <h2 ref={title} tabIndex={-1} className={TITLE_CLASSES}>
+              {t("appeal.sent.title")}
+            </h2>
+            <Notice tone="success" announce={false}>
+              {t("appeal.sent.received", {
+                badge: t(`appeal.badgeName.${dispute.level}`),
+              })}
+            </Notice>
+            <p className={SECONDARY_CLASSES}>
+              {t("appeal.state.open", {
+                date: formatVerificationDate(dispute.submittedAt, locale),
+              })}
+            </p>
           </>
-        )}
-        <p className={MEMBER_FIELD_HELP_CLASSES}>
-          {t("appeal.yours.reason", {
-            reason: t(`appeal.reason.${dispute.reasonCode}`),
-          })}
-        </p>
-        {dispute.text === null ? null : (
-          <p className={MEMBER_FIELD_HELP_CLASSES}>
-            {t("appeal.yours.text")}{" "}
-            <span data-own-text="">{dispute.text}</span>
+        ) : dispute.state === "withdrawn" ? null : (
+          <p className={SECONDARY_CLASSES}>
+            {t("appeal.state.decided", {
+              date: formatVerificationDate(
+                dispute.outcome?.decidedAt ?? dispute.submittedAt,
+                locale,
+              ),
+            })}
           </p>
         )}
+        <PropertyList
+          className="max-sm:grid-cols-1"
+          items={[
+            {
+              label: t("appeal.yours.reason"),
+              value: t(`appeal.reason.${dispute.reasonCode}`),
+            },
+            ...(dispute.text === null
+              ? []
+              : [
+                  {
+                    label: t("appeal.yours.text"),
+                    value: <span data-own-text="">{dispute.text}</span>,
+                  },
+                ]),
+          ]}
+        />
+      </section>
+      {tone === null ? null : (
+        <section aria-labelledby={issueId} className={SECTION_CLASSES}>
+          <h2 id={issueId} ref={title} tabIndex={-1} className={TITLE_CLASSES}>
+            {t("appeal.outcome.title")}
+          </h2>
+          <Notice tone={tone} announce={false}>
+            {dispute.state === "withdrawn" ? (
+              <p>{t("appeal.state.withdrawn")}</p>
+            ) : (
+              <OutcomeSentence dispute={dispute} lines={lines} />
+            )}
+            {offersNewRequest(dispute, lines) ? (
+              <AskAgain dispute={dispute} network={network} />
+            ) : null}
+          </Notice>
+        </section>
+      )}
+      <div>
+        <BackToVerifications />
       </div>
-      <BackToProfile label={t("ownership.done.back")} />
-    </Card>
+    </>
+  );
+}
+
+/** « Redemander » after an upheld contest: the way to the journey, which opens nothing by itself (E14-Q2). */
+function AskAgain({
+  dispute,
+  network,
+}: {
+  dispute: OwnDispute;
+  network: string;
+}) {
+  const t = useTranslations("verification");
+  const locale = localeOf(useLocale());
+  const account = dispute.level === "account_verified";
+  return (
+    <Link
+      href={
+        account
+          ? ownershipJourneyHref(dispute.networkCode, locale)
+          : audienceJourneyHref(dispute.networkCode, locale)
+      }
+      className={actionLinkClasses("go", true)}
+      data-appeal-restart={dispute.level}
+    >
+      {account ? t("line.cta.restart") : t("line.cta.audienceRestart")}
+      <span className="sr-only"> {t("line.cta.on", { network })}</span>
+      <ChevronRightIcon
+        aria-hidden="true"
+        className="size-(--size-icon-sm) shrink-0"
+      />
+    </Link>
   );
 }

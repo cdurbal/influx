@@ -559,6 +559,10 @@ describe("the couples mockup ↔ application", () => {
       "E14.3:audience-examen",
       "E14.3:audience-refusee",
       "E14.3:audience-accordee",
+      "E14.4:contestation",
+      "E14.4:contestation-envoyee",
+      "E14.4:contestation-maintenue",
+      "E14.4:contestation-infirmee",
     ]);
     expect(new Set(VISUAL_COUPLES.map((each) => each.mockup.file))).toEqual(
       new Set([
@@ -679,7 +683,7 @@ describe("the couples mockup ↔ application", () => {
     }
   });
 
-  it("hold the eight couples of the verifications: a creator seeded as each state draws him, the page read whole against its mockup, the lines of E14 §3, no mask", () => {
+  it("hold the twelve couples of the verifications: a creator seeded as each state draws him, the page read whole against its mockup, the lines of E14 §3, no mask", () => {
     const own = VISUAL_COUPLES.filter((one) => one.id.startsWith("E14"));
     const line = (screen: string, lines: readonly number[]) =>
       lines.map((n) => `${screen}-S${String(n).padStart(2, "0")}`);
@@ -693,6 +697,10 @@ describe("the couples mockup ↔ application", () => {
       line("E14.3", [1, 4, 7]),
       line("E14.3", [1, 8]),
       line("E14.3", [1, 9, 11]),
+      line("E14.4", [1, 2, 3, 4, 5]),
+      line("E14.4", [1, 6, 7]),
+      line("E14.4", [1, 7, 8]),
+      line("E14.4", [1, 7, 8]),
     ]);
     for (const each of own) {
       expect(each.mockup.file).toBe("proto-verifications.html");
@@ -704,7 +712,8 @@ describe("the couples mockup ↔ application", () => {
       expect(each.windows).toBeUndefined();
     }
     // A request is opened by the member's gestures alone, in the two states of the proof and the two of the
-    // deposit (E14-Q2); the refusal and the grant are seeded.
+    // deposit (E14-Q2); the refusal and the grant are seeded. The four states of the appeal follow the member's own
+    // link from the hub, the decisions written by the database after his send.
     expect(own.map((one) => one.app.prepare !== undefined)).toEqual([
       false,
       false,
@@ -714,6 +723,10 @@ describe("the couples mockup ↔ application", () => {
       true,
       false,
       false,
+      true,
+      true,
+      true,
+      true,
     ]);
   });
 

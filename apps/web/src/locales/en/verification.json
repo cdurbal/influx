@@ -138,19 +138,24 @@
     "see": "See my appeal",
     "about": {
       "refusal": "Your \"{badge}\" verification request on {network} was refused on {date}.",
-      "revocation": "Your \"{badge}\" badge on {network} was removed on {date}."
+      "revocation": "Your \"{badge}\" badge on {network} was removed on {date}.",
+      "reason": "Reason: {reason}"
     },
+    "goneTitle": "Appeal not possible",
     "gone": "This decision can no longer be appealed: the time limit has passed, or it has already been appealed.",
     "form": {
       "reasonLegend": "Why are you appealing this decision?",
       "textLabel": "Your explanation",
       "textRequired": "required",
+      "textRequiredOther": "required for “Another reason”",
       "textOptional": "Optional for this reason.",
       "textHelp": "Do not write an e-mail address, a link or a phone number: everything happens inside INFLUX.",
       "noAttachment": "Attachments are not accepted here. To provide new evidence, submit a new verification request.",
       "characters": "{count} / {max} characters",
       "submit": "Send my appeal",
-      "sending": "Sending…"
+      "sending": "Sending…",
+      "secondReview": "Your appeal is reviewed by someone other than the person who decided or, while the team has only one person, after a cooling-off period of at least 24 hours.",
+      "cancel": "Cancel"
     },
     "reason": {
       "misread": "My evidence or profile was misread",
@@ -172,8 +177,8 @@
       "withdrawn": "This appeal no longer applies: your situation has changed since."
     },
     "yours": {
-      "reason": "Your reason: {reason}",
-      "text": "Your explanation:"
+      "reason": "Your reason",
+      "text": "Your explanation"
     },
     "outcome": {
       "title": "Outcome of your appeal",
@@ -231,7 +236,6 @@
   },
   "ownership": {
     "title": "Verify my {network} account",
-    "back": "My profile",
     "backPrefix": "Back to",
     "loading": "Loading the verification…",
     "unavailable": "We cannot show the verification right now. Nothing is lost: try again in a few minutes.",
@@ -316,8 +320,7 @@
     },
     "done": {
       "title": "Account verified",
-      "removeCode": "The check is recorded: you can remove the code from your bio.",
-      "back": "See my profile"
+      "removeCode": "The check is recorded: you can remove the code from your bio."
     },
     "cancel": "Cancel the request"
   },

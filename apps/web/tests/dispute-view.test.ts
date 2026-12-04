@@ -25,8 +25,11 @@ import {
   contestablesOfRow,
   disputeOfTarget,
   isDisputeOpen,
+  issueToneOf,
   latestDisputeOfRow,
+  offersNewRequest,
   outcomeViewOf,
+  refusalOfDispute,
   revocationViewOf,
   targetOfDecision,
 } from "@/components/verification/dispute-view";
@@ -512,5 +515,60 @@ describe("the outcome of a contest (08 RG77, CA53, l2f/textes.md « Issue »)", 
     for (const code of CREATOR_REJECTION_REASON_CODES) {
       expect(frVerification.refusal.reason).toHaveProperty(code);
     }
+  });
+});
+
+describe("what the follow-up of a contest draws (E14.4-T02, CA04, CA05)", () => {
+  const upheld = dispute({
+    state: "upheld",
+    outcome: {
+      result: "upheld",
+      reasonCode: "decision_confirmed",
+      memberMessage: null,
+      decidedAt: "2026-11-06T09:00:00Z",
+    },
+  });
+
+  it("writes the refusal above it only while a line carries it, and never for a withdrawal (EC-RUI-04-2)", () => {
+    expect(refusalOfDispute(dispute(), [lineWithRefusal()])).toEqual({
+      decidedAt: "2026-11-01T09:00:00Z",
+      reason: "evidence_unreadable",
+    });
+    expect(refusalOfDispute(dispute(), [])).toBeNull();
+    expect(
+      refusalOfDispute(dispute({ requestId: null, badgeId: BADGE_ID }), [
+        lineWithRefusal(),
+      ]),
+    ).toBeNull();
+  });
+
+  it("gives no issue while it waits, good news when reversed, and a warning upheld or without an object", () => {
+    expect(
+      (["open", "overturned", "upheld", "withdrawn"] as const).map((state) =>
+        issueToneOf(dispute({ state })),
+      ),
+    ).toEqual([null, "success", "warning", "warning"]);
+  });
+
+  it("offers to ask again after an upheld contest only, while the row of the line still takes a request", () => {
+    const line = lineWithRefusal();
+    expect(offersNewRequest(upheld, [line])).toBe(true);
+    expect(offersNewRequest(upheld, [])).toBe(false);
+    expect(offersNewRequest(dispute(), [line])).toBe(false);
+    expect(offersNewRequest(dispute({ state: "withdrawn" }), [line])).toBe(
+      false,
+    );
+    expect(
+      offersNewRequest(upheld, [
+        {
+          ...line,
+          requests: line.requests.map((request) => ({
+            ...request,
+            status: "pending" as const,
+            refusal: null,
+          })),
+        },
+      ]),
+    ).toBe(false);
   });
 });

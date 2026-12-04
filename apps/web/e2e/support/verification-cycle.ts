@@ -238,6 +238,22 @@ export async function upholdDispute(
   );
 }
 
+/** The decision of the contest of one refusal, by the agent who refused it: confirmed for its motive, or reversed. */
+export async function decideDisputeOfRefusal(
+  requestId: string,
+  state: "upheld" | "overturned",
+): Promise<void> {
+  await withSql(
+    (sql) => sql`
+      update verification.disputes d
+         set state = ${state}, decided_by_account_id = r.decided_by_account_id, decided_at = now(),
+             outcome_reason_code = ${state === "upheld" ? "decision_confirmed" : "decision_overturned"},
+             review_mode = 'independent', closed_at = now()
+        from verification.verification_requests r
+       where r.id = d.request_id and d.request_id = ${requestId} and d.state = 'open'`,
+  );
+}
+
 /** The day the grace of an audience badge ends, as the screen writes it: its `expires_at` and the days of the setting. */
 export async function graceEndOf(sql: Sql, accountId: string): Promise<Date> {
   const [row] = await sql<{ ends: Date }[]>`

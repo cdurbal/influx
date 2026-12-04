@@ -447,7 +447,7 @@ test("a creator proves the ownership of a network account in English, from the l
       .replace("{network}", COPY.en.brand.reference.network.tiktok)
       .split("{date}")[0] ?? "",
   );
-  await expectAxe(page, "appeal, en", [375]);
+  await expectAxe(page, "appeal, en", WIDTHS);
 
   // « Another reason » asks for his own words: nothing is sent without, and the focus goes to the field.
   await main.getByRole("radio", { name: copy.appeal.reason.other }).check();
@@ -471,13 +471,29 @@ test("a creator proves the ownership of a network account in English, from the l
     },
   ]);
   await upholdDispute(accountId, agent.accountId);
-  await main.getByRole("link", { name: copy.ownership.done.back }).click();
+  const appealUrl = page.url();
+  await main.getByRole("link", { name: copy.hub.return, exact: true }).click();
+  await expect(title(page)).toHaveText(copy.hub.title);
+  await open(page, PROFILE.en);
   await expect(
     page.locator(
       '[data-verification-line="tiktok"] [data-outcome="new_request_needed"]',
     ),
   ).toHaveText(copy.appeal.outcome.new_request_needed);
   await expect(page.locator("[data-contestable]")).toHaveCount(0);
+
+  // E14.4-CA05: the issue upheld on the screen of the contest, with the way to ask again.
+  await open(page, appealUrl);
+  await expect(
+    page.getByRole("heading", { name: copy.appeal.outcome.title }),
+  ).toBeVisible();
+  await expect(main.locator('[data-outcome="new_request_needed"]')).toHaveText(
+    copy.appeal.outcome.new_request_needed,
+  );
+  await expect(main.locator("[data-appeal-restart]")).toHaveAttribute(
+    "href",
+    /\/en\/account\/profile\/verification\/ownership\?network=tiktok$/,
+  );
 });
 
 test("E14.3-T01, E14.3-T02, RUI-T1, RUI-T2, RUI-AX: a creator deposits the evidence of an audience in French on one page, from the condition to the badge, a refused PDF costing nothing and no file name ever sent or shown (08 RG12, RG19, RG31 à RG36, RG85, RG87, RG95, RG96; 18 T9.9)", async ({

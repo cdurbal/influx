@@ -27,6 +27,7 @@ import type {
 } from "../recette";
 import { AUDIENCE, EVIDENCE_FIXTURE, PDF_REPORT } from "../verification";
 import frVerification from "@/locales/fr/verification.json" with { type: "json" };
+import { decideDisputeOfRefusal } from "../verification-cycle";
 
 /** One side of a selector pair: the mockup's and the application's. */
 export type Paired = { mockup: string; app: string };
@@ -570,7 +571,7 @@ const ACCOUNT_COUPLES: readonly VisualCouple[] = [
 // proto-verifications.html. A creator and the lines each state of the mockup shows; the two states of the proof are
 // reached by the member's own gestures, the one place where a request is opened (E14-Q2).
 function verificationCouple(
-  screen: "E14.1" | "E14.2" | "E14.3",
+  screen: "E14.1" | "E14.2" | "E14.3" | "E14.4",
   state: string,
   path: string,
   options: Extract<AppLoad, { space: "creator" }>["options"],
@@ -584,7 +585,11 @@ function verificationCouple(
       front: "web",
       path,
       load: { space: "creator", options },
-      ready: screen === "E14.1" ? "[data-verification-line]" : "[data-step]",
+      // E14.4 is reached from the hub by the creator's own click: the address of a contest names a decision.
+      ready:
+        screen === "E14.1" || screen === "E14.4"
+          ? "[data-verification-line]"
+          : "[data-step]",
       prepare,
     },
     structure: { mockup: ".m-page", app: ACCOUNT_PAGE },
@@ -689,6 +694,61 @@ async function sendAudience(page: Page): Promise<void> {
     .click();
   await page.locator('[data-step="sent"]').waitFor();
 }
+
+/** The words of the contest, as the mockup's follow-up writes them. */
+const APPEAL_WORDS =
+  "Le code était bien dans ma biographie le 23 novembre ; mon profil était public ce jour-là.";
+const REFUSED_OWNERSHIP = {
+  verification: [
+    {
+      kind: "refusal",
+      networkCode: "tiktok",
+      reason: "ownership_not_proven",
+    },
+  ],
+} as const;
+
+/** From the hub, the refusal contested: the form. */
+async function openAppeal(page: Page): Promise<void> {
+  await page.locator("[data-appeal-link]").first().click();
+  await page.locator("[data-appeal-form]").waitFor();
+}
+
+/** The contest sent by the creator's own gestures: its follow-up. */
+async function sendAppeal(page: Page): Promise<void> {
+  await openAppeal(page);
+  await page
+    .getByRole("radio", {
+      name: frVerification.appeal.reason.misread,
+      exact: true,
+    })
+    .check();
+  await page.locator("#appeal-text").fill(APPEAL_WORDS);
+  await page
+    .getByRole("button", {
+      name: frVerification.appeal.form.submit,
+      exact: true,
+    })
+    .click();
+  await page.locator('[data-dispute="open"]').waitFor();
+}
+
+/** The contest sent, then decided by the database as a colleague's door would: its issue. */
+function appealDecided(state: "upheld" | "overturned") {
+  return async (page: Page): Promise<void> => {
+    await sendAppeal(page);
+    const requestId = new URL(page.url()).searchParams.get("request") ?? "";
+    await decideDisputeOfRefusal(requestId, state);
+    await page.reload();
+    await page.locator(`[data-dispute="${state}"]`).waitFor();
+  };
+}
+
+const APPEAL_HEAD: VisualCouple["matrix"][number] = {
+  name: "E14.4-S01",
+  mockup: ".vp-head .t-page",
+  app: `${OWNERSHIP_PAGE_HEAD} h1`,
+};
 
 const VERIFICATION_COUPLES: readonly VisualCouple[] = [
   // E14.1, a badge, a badge to refresh, a refusal open to contest and a network with nothing filled in.
@@ -966,6 +1026,89 @@ const VERIFICATION_COUPLES: readonly VisualCouple[] = [
         app: '[data-step="done"] > p',
       },
     ],
+  ),
+  // E14.4, the form of the contest of a refusal, its follow-up, then its two issues (RUI line 04).
+  verificationCouple(
+    "E14.4",
+    "contestation",
+    HUB_PATH,
+    REFUSED_OWNERSHIP,
+    [
+      APPEAL_HEAD,
+      {
+        name: "E14.4-S02",
+        mockup: "#ct-r label.choice",
+        app: "[data-appeal-form] fieldset label",
+      },
+      {
+        name: "E14.4-S03",
+        mockup: "#ct-t",
+        app: "[data-appeal-form] textarea",
+      },
+      {
+        name: "E14.4-S04",
+        mockup: "#f-ct > p.xs",
+        app: "[data-appeal-form] > p:last-child",
+      },
+      {
+        name: "E14.4-S05",
+        mockup: "#ct-send",
+        app: '[data-appeal-form] button[type="submit"]',
+      },
+    ],
+    openAppeal,
+  ),
+  verificationCouple(
+    "E14.4",
+    "contestation-envoyee",
+    HUB_PATH,
+    REFUSED_OWNERSHIP,
+    [
+      APPEAL_HEAD,
+      {
+        name: "E14.4-S06",
+        mockup: '.notice--success[data-when="contestation-envoyee"]',
+        app: "[data-dispute] > h2 + div",
+      },
+      {
+        name: "E14.4-S07",
+        mockup: "dl.props dt",
+        app: "[data-dispute] dt",
+      },
+    ],
+    sendAppeal,
+  ),
+  verificationCouple(
+    "E14.4",
+    "contestation-maintenue",
+    HUB_PATH,
+    REFUSED_OWNERSHIP,
+    [
+      APPEAL_HEAD,
+      { name: "E14.4-S07", mockup: "dl.props dt", app: "[data-dispute] dt" },
+      {
+        name: "E14.4-S08",
+        mockup: '.notice--warning[data-when="contestation-maintenue"]',
+        app: "[data-dispute] + section > h2 + div",
+      },
+    ],
+    appealDecided("upheld"),
+  ),
+  verificationCouple(
+    "E14.4",
+    "contestation-infirmee",
+    HUB_PATH,
+    REFUSED_OWNERSHIP,
+    [
+      APPEAL_HEAD,
+      { name: "E14.4-S07", mockup: "dl.props dt", app: "[data-dispute] dt" },
+      {
+        name: "E14.4-S08",
+        mockup: '.notice--success[data-when="contestation-infirmee"]',
+        app: "[data-dispute] + section > h2 + div",
+      },
+    ],
+    appealDecided("overturned"),
   ),
 ];
 

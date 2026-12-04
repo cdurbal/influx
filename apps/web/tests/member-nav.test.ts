@@ -487,7 +487,7 @@ describe("L2B-11, L2D-12: the profile leads the pages of Compte, a brand's or a 
       accountProfilePreview: "accountProfile",
       accountVerificationOwnership: "accountVerifications",
       accountVerificationAudience: "accountVerifications",
-      accountVerificationAppeal: "accountProfile",
+      accountVerificationAppeal: "accountVerifications",
       accountBrandVerification: "accountProfile",
     });
     expect(MEMBER_PAGE_SLUGS.accountVerifications).toEqual({
@@ -572,7 +572,7 @@ describe("L2B-11, L2D-12: the profile leads the pages of Compte, a brand's or a 
     }
     expect(activePlaceOf("accountVerificationAppeal")).toEqual({
       entry: "account",
-      sub: "accountProfile",
+      sub: "accountVerifications",
     });
     expect(ACCOUNT_PAGES).not.toContain("accountVerificationAppeal");
     expect(isTermsExempt("accountVerificationAppeal")).toBe(false);

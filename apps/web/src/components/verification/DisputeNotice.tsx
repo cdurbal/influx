@@ -64,7 +64,7 @@ function AppealLink({
 }
 
 /** What a withdrawal says: « Votre badge a été retiré : {motif} », the agent's own message where there is one (RG73). */
-export function RevocationText({
+function RevocationText({
   decision,
 }: {
   decision: Extract<ContestableDecision, { kind: "revocation" }>;

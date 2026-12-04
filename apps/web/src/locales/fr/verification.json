@@ -138,19 +138,24 @@
     "see": "Voir ma contestation",
     "about": {
       "refusal": "Votre demande de vérification « {badge} » sur {network} a été refusée le {date}.",
-      "revocation": "Votre badge « {badge} » sur {network} a été retiré le {date}."
+      "revocation": "Votre badge « {badge} » sur {network} a été retiré le {date}.",
+      "reason": "Motif : {reason}"
     },
+    "goneTitle": "Contestation impossible",
     "gone": "Cette décision ne peut plus être contestée : le délai est écoulé, ou elle a déjà été contestée.",
     "form": {
       "reasonLegend": "Pourquoi contestez-vous cette décision ?",
       "textLabel": "Votre explication",
       "textRequired": "obligatoire",
+      "textRequiredOther": "obligatoire pour « Autre raison »",
       "textOptional": "Facultative pour cette raison.",
       "textHelp": "N'indiquez ni adresse e-mail, ni lien, ni numéro de téléphone : tout se passe dans INFLUX.",
       "noAttachment": "Les pièces jointes ne sont pas acceptées ici. Pour apporter un nouveau justificatif, déposez une nouvelle demande de vérification.",
       "characters": "{count} / {max} caractères",
       "submit": "Envoyer ma contestation",
-      "sending": "Envoi en cours…"
+      "sending": "Envoi en cours…",
+      "secondReview": "Votre contestation est réexaminée par une autre personne que celle qui a décidé, ou, tant que l'équipe ne compte qu'une personne, après un délai de réflexion de 24 heures au moins.",
+      "cancel": "Annuler"
     },
     "reason": {
       "misread": "Ma pièce ou mon profil a été mal lu",
@@ -172,8 +177,8 @@
       "withdrawn": "Cette contestation n'a plus d'objet : votre situation a changé depuis."
     },
     "yours": {
-      "reason": "Votre raison : {reason}",
-      "text": "Votre explication :"
+      "reason": "Votre raison",
+      "text": "Votre explication"
     },
     "outcome": {
       "title": "Issue de votre contestation",
@@ -231,7 +236,6 @@
   },
   "ownership": {
     "title": "Faire vérifier mon compte {network}",
-    "back": "Mon profil",
     "backPrefix": "Retour à",
     "loading": "Chargement de la vérification…",
     "unavailable": "Nous ne parvenons pas à afficher la vérification pour le moment. Rien n'est perdu : réessayez dans quelques minutes.",
@@ -316,8 +320,7 @@
     },
     "done": {
       "title": "Compte vérifié",
-      "removeCode": "Le constat est enregistré : vous pouvez retirer le code de votre biographie.",
-      "back": "Voir mon profil"
+      "removeCode": "Le constat est enregistré : vous pouvez retirer le code de votre biographie."
     },
     "cancel": "Annuler la demande"
   },

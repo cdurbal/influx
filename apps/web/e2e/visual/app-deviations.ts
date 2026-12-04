@@ -1,7 +1,7 @@
 // The differences of the couples submitted to the founder (RUB line 11; 22-refonte-ux-ui/05 §3, §8):
 // each is either corrected by a `fix` or written in 06b §7 with the founder's consent, there is no
 // third way. RUB-11-D1 to D4 were granted at F1 of RUB (2026-11-27), the differences of RUE (RUE-02 to RUE-08)
-// at F1 of RUE (2026-12-03, « je valide la recette »), and all are written in 06b §7; those of RUI (RUI-02) are
+// at F1 of RUE (2026-12-03, « je valide la recette »), and all are written in 06b §7; those of RUI (RUI-02 to 04) are
 // `submitted`, awaiting its F1. app.spec.ts requires
 // exactly these differences: a new one fails, and so does one that no longer shows (a fix removes its
 // entry; a consent writes it in 06b §7 and keeps it here, its status changed). Pure data, read by
@@ -773,6 +773,61 @@ function rui03(
   lines: readonly string[],
 ): SubmittedDeviation {
   const { id, why } = RUI_03_CAUSES[cause];
+  return { id: `${id}${suffix}`, widths, lines, why, status: "submitted" };
+}
+
+/**
+ * The causes of the differences of the appeal couples (RUI line 04; E14.4, rui/textes.md, modele-ux.md),
+ * submitted to the founder at the F1 of RUI, as those of lines 02 and 03.
+ */
+const RUI_04_CAUSES = {
+  back: {
+    id: "RUI-04-D1",
+    why: "As RUI-02-D1: the way back says « Retour à … » to a screen reader (sr-only prefix, as the pages of the account)",
+  },
+  head: {
+    id: "RUI-04-D2",
+    why: "As RUI-02-D18: the head of a page of C02, its title at the catalogue's line height and as wide as its words",
+  },
+  decision: {
+    id: "RUI-04-D3",
+    why: "textes.md S01, modele-ux.md §4: the motive is the whole frozen sentence of the reason (its capital kept), and the window in days (`appeal.window`) is written before the day it closes",
+  },
+  form: {
+    id: "RUI-04-D4",
+    why: "C21, C18 and C10 of the catalogue: the reasons are a radiogroup, the counter of C18 writes its max without grouping, the sentence without attachment is a paragraph with its icon, the glow of the primary button",
+  },
+  sent: {
+    id: "RUI-04-D5",
+    why: "modele-ux.md §4: the follow-up keeps its title (`appeal.sent.title`), which takes the focus after the send (17 §2.2)",
+  },
+  issue: {
+    id: "RUI-04-D6",
+    why: "modele-ux.md §4: C17 warning has the icon of its tone; the reason confirmed is the whole frozen sentence; « Redemander » names its network to a screen reader",
+  },
+  stacked: {
+    id: "RUI-04-D7",
+    why: "modele-ux.md §4 (E14-Q10): under 480 px the properties of the follow-up are one column, the label above its value",
+  },
+  end: {
+    id: "RUI-04-D8",
+    why: "textes.md S09: the follow-up ends with the way back to the verifications (`hub.return`), as every journey of E14",
+  },
+  flow: {
+    id: "RUI-04-D9",
+    why: "Nothing of its own: the lines under a difference above move by what it adds or takes away",
+  },
+  zone: { id: "RUI-04-D10", why: "The zone differs by the differences above" },
+};
+
+/** A cause of RUI line 04 on the lines it moves at a set of widths, as `rui`. */
+function rui04(
+  cause: keyof typeof RUI_04_CAUSES,
+  suffix: string,
+  widths: readonly number[],
+  lines: readonly string[],
+): SubmittedDeviation {
+  const { id, why } = RUI_04_CAUSES[cause];
   return { id: `${id}${suffix}`, widths, lines, why, status: "submitted" };
 }
 
@@ -5741,6 +5796,545 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       ],
     ),
     rui03(
+      "zone",
+      "",
+      [375, 768, 1280, 1440],
+      ["N3 content: beyond 0.5 % of the zone"],
+    ),
+  ],
+  "E14.4:contestation": [
+    rui04(
+      "back",
+      "",
+      [375, 768, 1280, 1440],
+      [
+        'N1 page: aria line 1: "- link \\"Mes vérifications\\":" → "- link \\"Retour à Mes vérifications\\":"',
+      ],
+    ),
+    rui04(
+      "head",
+      "",
+      [375, 768, 1280, 1440],
+      [
+        "N2 E14.4-S01[0] <h1> line-height: 23px → 26px",
+        "N2 E14.4-S01[0] <h1> height: 23 → 26 (3.00 px > 1 px)",
+      ],
+    ),
+    rui04(
+      "head",
+      "b",
+      [375],
+      ["N2 E14.4-S01[0] <h1> y: 117.6875 → 142.53125 (24.84 px > 1 px)"],
+    ),
+    rui04(
+      "head",
+      "c",
+      [768],
+      [
+        "N2 E14.4-S01[0] <h1> y: 126.53125 → 151.375 (24.84 px > 1 px)",
+        "N2 E14.4-S01[0] <h1> width: 712.40625 → 218.703125 (493.70 px > 1 px)",
+      ],
+    ),
+    rui04(
+      "head",
+      "d",
+      [1280],
+      ["N2 E14.4-S01[0] <h1> y: 74.078125 → 98.921875 (24.84 px > 1 px)"],
+    ),
+    rui04(
+      "head",
+      "e",
+      [1280, 1440],
+      ["N2 E14.4-S01[0] <h1> width: 768 → 218.703125 (549.30 px > 1 px)"],
+    ),
+    rui04(
+      "head",
+      "f",
+      [1440],
+      ["N2 E14.4-S01[0] <h1> y: 77.671875 → 102.515625 (24.84 px > 1 px)"],
+    ),
+    rui04(
+      "decision",
+      "",
+      [375, 768, 1280, 1440],
+      [
+        'N1 page: aria line 5: "- paragraph: \\"Motif : le code de vérification n\'a pas été trouvé sur votre profil.\\"" → "- paragraph: \\"Motif : Le code de vérification n\'a pas été trouvé sur votre profil.\\""',
+        'N1 page: aria line 6: null → "- paragraph: Vous pouvez contester cette décision pendant 30 jours."',
+      ],
+    ),
+    rui04(
+      "form",
+      "",
+      [375, 768, 1280, 1440],
+      [
+        'N1 page: aria line 7: "- group \\"Pourquoi contestez-vous cette décision ?\\":" → "- radiogroup \\"Pourquoi contestez-vous cette décision ?\\":"',
+        'N1 page: aria line 19: "- text: 0 / 1 000 caractères" → "- paragraph: 0 / 1000 caractères"',
+        'N1 page: aria line 20: "- paragraph:" → "- paragraph: Les pièces jointes ne sont pas acceptées ici. Pour apporter un nouveau justificatif, déposez une nouvelle demande de vérification."',
+        'N1 page: aria line 21: "  - text: Les pièces jointes ne sont pas acceptées ici. Pour apporter un nouveau justificatif, déposez une nouvelle demande de vérification." → null',
+        "N2 E14.4-S05[0] <button> box-shadow: color(srgb 0.113725 0.839216 0.541176 / 0.25) 0px 4px 14px 0px → rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, color(srgb 0.113725 0.839216 0.541176 / 0.25) 0px 4px 14px 0px",
+      ],
+    ),
+    rui04(
+      "flow",
+      "",
+      [375],
+      [
+        "N2 E14.4-S02[0] <label> y: 389.140625 → 466.671875 (77.53 px > 1 px)",
+        "N2 E14.4-S02[1] <label> y: 433.140625 → 518.671875 (85.53 px > 1 px)",
+        "N2 E14.4-S02[2] <label> y: 477.140625 → 570.671875 (93.53 px > 1 px)",
+        "N2 E14.4-S02[3] <label> y: 521.140625 → 622.671875 (101.53 px > 1 px)",
+        "N2 E14.4-S03[0] <textarea> y: 657.3125 → 770.84375 (113.53 px > 1 px)",
+        "N2 E14.4-S04[0] <p> y: 982.84375 → 1132.375 (149.53 px > 1 px)",
+        "N2 E14.4-S05[0] <button> y: 926.046875 → 1063.578125 (137.53 px > 1 px)",
+      ],
+    ),
+    rui04(
+      "flow",
+      "b",
+      [768],
+      [
+        "N2 E14.4-S02[0] <label> y: 351.5 → 429.03125 (77.53 px > 1 px)",
+        "N2 E14.4-S02[1] <label> y: 395.5 → 481.03125 (85.53 px > 1 px)",
+        "N2 E14.4-S02[2] <label> y: 439.5 → 533.03125 (93.53 px > 1 px)",
+        "N2 E14.4-S02[3] <label> y: 483.5 → 585.03125 (101.53 px > 1 px)",
+        "N2 E14.4-S03[0] <textarea> y: 597.984375 → 711.515625 (113.53 px > 1 px)",
+        "N2 E14.4-S04[0] <p> y: 901.828125 → 1051.359375 (149.53 px > 1 px)",
+        "N2 E14.4-S05[0] <button> y: 845.03125 → 982.5625 (137.53 px > 1 px)",
+      ],
+    ),
+    rui04(
+      "flow",
+      "c",
+      [1280],
+      [
+        "N2 E14.4-S02[0] <label> y: 299.046875 → 376.578125 (77.53 px > 1 px)",
+        "N2 E14.4-S02[1] <label> y: 343.046875 → 428.578125 (85.53 px > 1 px)",
+        "N2 E14.4-S02[2] <label> y: 387.046875 → 480.578125 (93.53 px > 1 px)",
+        "N2 E14.4-S02[3] <label> y: 431.046875 → 532.578125 (101.53 px > 1 px)",
+        "N2 E14.4-S03[0] <textarea> y: 545.53125 → 659.0625 (113.53 px > 1 px)",
+        "N2 E14.4-S04[0] <p> y: 827.6875 → 998.90625 (171.22 px > 1 px)",
+        "N2 E14.4-S05[0] <button> y: 770.890625 → 930.109375 (159.22 px > 1 px)",
+      ],
+    ),
+    rui04(
+      "flow",
+      "d",
+      [1440],
+      [
+        "N2 E14.4-S02[0] <label> y: 302.640625 → 380.171875 (77.53 px > 1 px)",
+        "N2 E14.4-S02[1] <label> y: 346.640625 → 432.171875 (85.53 px > 1 px)",
+        "N2 E14.4-S02[2] <label> y: 390.640625 → 484.171875 (93.53 px > 1 px)",
+        "N2 E14.4-S02[3] <label> y: 434.640625 → 536.171875 (101.53 px > 1 px)",
+        "N2 E14.4-S03[0] <textarea> y: 549.125 → 662.65625 (113.53 px > 1 px)",
+        "N2 E14.4-S04[0] <p> y: 831.28125 → 1002.5 (171.22 px > 1 px)",
+        "N2 E14.4-S05[0] <button> y: 774.484375 → 933.703125 (159.22 px > 1 px)",
+      ],
+    ),
+    rui04(
+      "zone",
+      "",
+      [375, 768, 1280, 1440],
+      ["N3 content: beyond 0.5 % of the zone"],
+    ),
+  ],
+  "E14.4:contestation-envoyee": [
+    rui04(
+      "back",
+      "",
+      [375, 768, 1280, 1440],
+      [
+        'N1 page: aria line 1: "- link \\"Mes vérifications\\":" → "- link \\"Retour à Mes vérifications\\":"',
+      ],
+    ),
+    rui04(
+      "head",
+      "",
+      [375, 768, 1280, 1440],
+      [
+        "N2 E14.4-S01[0] <h1> line-height: 23px → 26px",
+        "N2 E14.4-S01[0] <h1> height: 23 → 26 (3.00 px > 1 px)",
+      ],
+    ),
+    rui04(
+      "head",
+      "b",
+      [375],
+      ["N2 E14.4-S01[0] <h1> y: 117.6875 → 142.53125 (24.84 px > 1 px)"],
+    ),
+    rui04(
+      "head",
+      "c",
+      [768],
+      [
+        "N2 E14.4-S01[0] <h1> y: 126.53125 → 151.375 (24.84 px > 1 px)",
+        "N2 E14.4-S01[0] <h1> width: 712.40625 → 218.703125 (493.70 px > 1 px)",
+      ],
+    ),
+    rui04(
+      "head",
+      "d",
+      [1280],
+      ["N2 E14.4-S01[0] <h1> y: 74.078125 → 98.921875 (24.84 px > 1 px)"],
+    ),
+    rui04(
+      "head",
+      "e",
+      [1280, 1440],
+      ["N2 E14.4-S01[0] <h1> width: 768 → 218.703125 (549.30 px > 1 px)"],
+    ),
+    rui04(
+      "head",
+      "f",
+      [1440],
+      ["N2 E14.4-S01[0] <h1> y: 77.671875 → 102.515625 (24.84 px > 1 px)"],
+    ),
+    rui04(
+      "decision",
+      "",
+      [375, 768, 1280, 1440],
+      [
+        'N1 page: aria line 5: "- paragraph: \\"Motif : le code de vérification n\'a pas été trouvé sur votre profil.\\"" → "- paragraph: \\"Motif : Le code de vérification n\'a pas été trouvé sur votre profil.\\""',
+      ],
+    ),
+    rui04(
+      "sent",
+      "",
+      [375, 768, 1280, 1440],
+      [
+        'N1 page: aria line 6: "- paragraph: Nous avons bien reçu votre contestation concernant le badge « Compte vérifié ». Nous la réexaminons et vous écrivons dès qu\'elle est tranchée." → "- heading \\"Contestation envoyée\\" [level=2]"',
+        'N1 page: aria line 7: null → "- text: Nous avons bien reçu votre contestation concernant le badge « Compte vérifié ». Nous la réexaminons et vous écrivons dès qu\'elle est tranchée."',
+      ],
+    ),
+    rui04(
+      "stacked",
+      "",
+      [375],
+      [
+        "N2 E14.4-S07[0] <dt> width: 208 → 343 (135.00 px > 1 px)",
+        "N2 E14.4-S07[0] <dt> height: 43.375 → 21.6875 (21.69 px > 1 px)",
+        "N2 E14.4-S07[1] <dt> width: 208 → 343 (135.00 px > 1 px)",
+        "N2 E14.4-S07[1] <dt> height: 130.125 → 21.6875 (108.44 px > 1 px)",
+      ],
+    ),
+    rui04(
+      "end",
+      "",
+      [375, 768, 1280, 1440],
+      [
+        'N1 page: aria line 12: null → "- link \\"Revenir à mes vérifications\\":"',
+        'N1 page: aria line 12: null → "  - /url: {variable}"',
+      ],
+    ),
+    rui04(
+      "flow",
+      "",
+      [375],
+      [
+        "N2 E14.4-S06[0] <div> y: 330.65625 → 411.296875 (80.64 px > 1 px)",
+        "N2 E14.4-S07[0] <dt> y: 510.78125 → 599.421875 (88.64 px > 1 px)",
+        "N2 E14.4-S07[1] <dt> y: 562.15625 → 658.796875 (96.64 px > 1 px)",
+      ],
+    ),
+    rui04(
+      "flow",
+      "b",
+      [768],
+      [
+        "N2 E14.4-S06[0] <div> y: 293.015625 → 373.65625 (80.64 px > 1 px)",
+        "N2 E14.4-S07[0] <dt> y: 408.078125 → 496.71875 (88.64 px > 1 px)",
+        "N2 E14.4-S07[1] <dt> y: 437.765625 → 526.40625 (88.64 px > 1 px)",
+      ],
+    ),
+    rui04(
+      "flow",
+      "c",
+      [1280],
+      [
+        "N2 E14.4-S06[0] <div> y: 240.5625 → 321.203125 (80.64 px > 1 px)",
+        "N2 E14.4-S07[0] <dt> y: 355.625 → 444.265625 (88.64 px > 1 px)",
+        "N2 E14.4-S07[1] <dt> y: 385.3125 → 473.953125 (88.64 px > 1 px)",
+      ],
+    ),
+    rui04(
+      "flow",
+      "d",
+      [1440],
+      [
+        "N2 E14.4-S06[0] <div> y: 244.15625 → 324.796875 (80.64 px > 1 px)",
+        "N2 E14.4-S07[0] <dt> y: 359.21875 → 447.859375 (88.64 px > 1 px)",
+        "N2 E14.4-S07[1] <dt> y: 388.90625 → 477.546875 (88.64 px > 1 px)",
+      ],
+    ),
+    rui04(
+      "zone",
+      "",
+      [375, 768, 1280, 1440],
+      ["N3 content: beyond 0.5 % of the zone"],
+    ),
+  ],
+  "E14.4:contestation-maintenue": [
+    rui04(
+      "back",
+      "",
+      [375, 768, 1280, 1440],
+      [
+        'N1 page: aria line 1: "- link \\"Mes vérifications\\":" → "- link \\"Retour à Mes vérifications\\":"',
+      ],
+    ),
+    rui04(
+      "head",
+      "",
+      [375, 768, 1280, 1440],
+      [
+        "N2 E14.4-S01[0] <h1> line-height: 23px → 26px",
+        "N2 E14.4-S01[0] <h1> height: 23 → 26 (3.00 px > 1 px)",
+      ],
+    ),
+    rui04(
+      "head",
+      "b",
+      [375],
+      ["N2 E14.4-S01[0] <h1> y: 117.6875 → 142.53125 (24.84 px > 1 px)"],
+    ),
+    rui04(
+      "head",
+      "c",
+      [768],
+      [
+        "N2 E14.4-S01[0] <h1> y: 126.53125 → 151.375 (24.84 px > 1 px)",
+        "N2 E14.4-S01[0] <h1> width: 712.40625 → 218.703125 (493.70 px > 1 px)",
+      ],
+    ),
+    rui04(
+      "head",
+      "d",
+      [1280],
+      ["N2 E14.4-S01[0] <h1> y: 74.078125 → 98.921875 (24.84 px > 1 px)"],
+    ),
+    rui04(
+      "head",
+      "e",
+      [1280, 1440],
+      ["N2 E14.4-S01[0] <h1> width: 768 → 218.703125 (549.30 px > 1 px)"],
+    ),
+    rui04(
+      "head",
+      "f",
+      [1440],
+      ["N2 E14.4-S01[0] <h1> y: 77.671875 → 102.515625 (24.84 px > 1 px)"],
+    ),
+    rui04(
+      "decision",
+      "",
+      [375, 768, 1280, 1440],
+      [
+        'N1 page: aria line 5: "- paragraph: \\"Motif : le code de vérification n\'a pas été trouvé sur votre profil.\\"" → "- paragraph: \\"Motif : Le code de vérification n\'a pas été trouvé sur votre profil.\\""',
+      ],
+    ),
+    rui04(
+      "issue",
+      "",
+      [375, 768, 1280, 1440],
+      [
+        'N1 page: aria line 13: "  - paragraph: \\"Après réexamen, la décision est maintenue pour son motif initial : le code de vérification n\'a pas été trouvé sur votre profil.\\"" → "  - paragraph: \\"Après réexamen, la décision est maintenue pour son motif initial : Le code de vérification n\'a pas été trouvé sur votre profil.\\""',
+        'N1 page: aria line 14: "  - link \\"Redemander la vérification\\":" → "  - link \\"Redemander la vérification pour TikTok\\":"',
+        "N1 page: icons: chevron-left,info,chevron-right → chevron-left,triangle-alert,chevron-right",
+      ],
+    ),
+    rui04(
+      "stacked",
+      "",
+      [375],
+      [
+        "N2 E14.4-S07[0] <dt> width: 208 → 343 (135.00 px > 1 px)",
+        "N2 E14.4-S07[0] <dt> height: 43.375 → 21.6875 (21.69 px > 1 px)",
+        "N2 E14.4-S07[1] <dt> width: 208 → 343 (135.00 px > 1 px)",
+        "N2 E14.4-S07[1] <dt> height: 130.125 → 21.6875 (108.44 px > 1 px)",
+      ],
+    ),
+    rui04(
+      "end",
+      "",
+      [375, 768, 1280, 1440],
+      [
+        'N1 page: aria line 16: null → "- link \\"Revenir à mes vérifications\\":"',
+        'N1 page: aria line 16: null → "  - /url: {variable}"',
+      ],
+    ),
+    rui04(
+      "flow",
+      "",
+      [375],
+      [
+        "N2 E14.4-S07[0] <dt> y: 364.34375 → 412.1875 (47.84 px > 1 px)",
+        "N2 E14.4-S07[1] <dt> y: 415.71875 → 471.5625 (55.84 px > 1 px)",
+        "N2 E14.4-S08[0] <div> y: 610.640625 → 638.421875 (27.78 px > 1 px)",
+        "N2 E14.4-S08[0] <div> height: 120.75 → 135.0625 (14.31 px > 1 px)",
+      ],
+    ),
+    rui04(
+      "flow",
+      "b",
+      [768],
+      [
+        "N2 E14.4-S07[0] <dt> y: 326.703125 → 374.546875 (47.84 px > 1 px)",
+        "N2 E14.4-S07[1] <dt> y: 356.390625 → 404.234375 (47.84 px > 1 px)",
+        "N2 E14.4-S08[0] <div> y: 464.5625 → 541.40625 (76.84 px > 1 px)",
+      ],
+    ),
+    rui04(
+      "flow",
+      "c",
+      [768, 1280, 1440],
+      ["N2 E14.4-S08[0] <div> height: 99.0625 → 113.375 (14.31 px > 1 px)"],
+    ),
+    rui04(
+      "flow",
+      "d",
+      [1280],
+      [
+        "N2 E14.4-S07[0] <dt> y: 274.25 → 322.09375 (47.84 px > 1 px)",
+        "N2 E14.4-S07[1] <dt> y: 303.9375 → 351.78125 (47.84 px > 1 px)",
+        "N2 E14.4-S08[0] <div> y: 390.421875 → 467.265625 (76.84 px > 1 px)",
+      ],
+    ),
+    rui04(
+      "flow",
+      "e",
+      [1440],
+      [
+        "N2 E14.4-S07[0] <dt> y: 277.84375 → 325.6875 (47.84 px > 1 px)",
+        "N2 E14.4-S07[1] <dt> y: 307.53125 → 355.375 (47.84 px > 1 px)",
+        "N2 E14.4-S08[0] <div> y: 394.015625 → 470.859375 (76.84 px > 1 px)",
+      ],
+    ),
+    rui04(
+      "zone",
+      "",
+      [375, 768, 1280, 1440],
+      ["N3 content: beyond 0.5 % of the zone"],
+    ),
+  ],
+  "E14.4:contestation-infirmee": [
+    rui04(
+      "back",
+      "",
+      [375, 768, 1280, 1440],
+      [
+        'N1 page: aria line 1: "- link \\"Mes vérifications\\":" → "- link \\"Retour à Mes vérifications\\":"',
+      ],
+    ),
+    rui04(
+      "head",
+      "",
+      [375, 768, 1280, 1440],
+      [
+        "N2 E14.4-S01[0] <h1> line-height: 23px → 26px",
+        "N2 E14.4-S01[0] <h1> height: 23 → 26 (3.00 px > 1 px)",
+      ],
+    ),
+    rui04(
+      "head",
+      "b",
+      [375],
+      ["N2 E14.4-S01[0] <h1> y: 117.6875 → 142.53125 (24.84 px > 1 px)"],
+    ),
+    rui04(
+      "head",
+      "c",
+      [768],
+      [
+        "N2 E14.4-S01[0] <h1> y: 126.53125 → 151.375 (24.84 px > 1 px)",
+        "N2 E14.4-S01[0] <h1> width: 712.40625 → 218.703125 (493.70 px > 1 px)",
+      ],
+    ),
+    rui04(
+      "head",
+      "d",
+      [1280],
+      ["N2 E14.4-S01[0] <h1> y: 74.078125 → 98.921875 (24.84 px > 1 px)"],
+    ),
+    rui04(
+      "head",
+      "e",
+      [1280, 1440],
+      ["N2 E14.4-S01[0] <h1> width: 768 → 218.703125 (549.30 px > 1 px)"],
+    ),
+    rui04(
+      "head",
+      "f",
+      [1440],
+      ["N2 E14.4-S01[0] <h1> y: 77.671875 → 102.515625 (24.84 px > 1 px)"],
+    ),
+    rui04(
+      "decision",
+      "",
+      [375, 768, 1280, 1440],
+      [
+        'N1 page: aria line 5: "- paragraph: \\"Motif : le code de vérification n\'a pas été trouvé sur votre profil.\\"" → "- paragraph: \\"Motif : Le code de vérification n\'a pas été trouvé sur votre profil.\\""',
+      ],
+    ),
+    rui04(
+      "stacked",
+      "",
+      [375],
+      [
+        "N2 E14.4-S07[0] <dt> width: 208 → 343 (135.00 px > 1 px)",
+        "N2 E14.4-S07[0] <dt> height: 43.375 → 21.6875 (21.69 px > 1 px)",
+        "N2 E14.4-S07[1] <dt> width: 208 → 343 (135.00 px > 1 px)",
+        "N2 E14.4-S07[1] <dt> height: 130.125 → 21.6875 (108.44 px > 1 px)",
+      ],
+    ),
+    rui04(
+      "end",
+      "",
+      [375, 768, 1280, 1440],
+      [
+        'N1 page: aria line 14: null → "- link \\"Revenir à mes vérifications\\":"',
+        'N1 page: aria line 14: null → "  - /url: {variable}"',
+      ],
+    ),
+    rui04(
+      "flow",
+      "",
+      [375],
+      [
+        "N2 E14.4-S07[0] <dt> y: 364.34375 → 412.1875 (47.84 px > 1 px)",
+        "N2 E14.4-S07[1] <dt> y: 415.71875 → 471.5625 (55.84 px > 1 px)",
+        "N2 E14.4-S08[0] <div> y: 610.640625 → 638.421875 (27.78 px > 1 px)",
+      ],
+    ),
+    rui04(
+      "flow",
+      "b",
+      [768],
+      [
+        "N2 E14.4-S07[0] <dt> y: 326.703125 → 374.546875 (47.84 px > 1 px)",
+        "N2 E14.4-S07[1] <dt> y: 356.390625 → 404.234375 (47.84 px > 1 px)",
+        "N2 E14.4-S08[0] <div> y: 464.5625 → 541.40625 (76.84 px > 1 px)",
+      ],
+    ),
+    rui04(
+      "flow",
+      "c",
+      [1280],
+      [
+        "N2 E14.4-S07[0] <dt> y: 274.25 → 322.09375 (47.84 px > 1 px)",
+        "N2 E14.4-S07[1] <dt> y: 303.9375 → 351.78125 (47.84 px > 1 px)",
+        "N2 E14.4-S08[0] <div> y: 390.421875 → 467.265625 (76.84 px > 1 px)",
+      ],
+    ),
+    rui04(
+      "flow",
+      "d",
+      [1440],
+      [
+        "N2 E14.4-S07[0] <dt> y: 277.84375 → 325.6875 (47.84 px > 1 px)",
+        "N2 E14.4-S07[1] <dt> y: 307.53125 → 355.375 (47.84 px > 1 px)",
+        "N2 E14.4-S08[0] <div> y: 394.015625 → 470.859375 (76.84 px > 1 px)",
+      ],
+    ),
+    rui04(
       "zone",
       "",
       [375, 768, 1280, 1440],

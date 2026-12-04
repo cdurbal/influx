@@ -25,7 +25,14 @@ import {
 } from "@influx/contracts/verification";
 import type { RelayResult } from "@influx/web-platform/relay-client";
 import type { AppealTarget } from "@/lib/member-paths";
-import { refusalViewOf } from "./verification-view";
+import {
+  audienceActionOf,
+  isOwnershipEstablished,
+  levelRowOf,
+  lineOfNetwork,
+  ownershipActionOf,
+  refusalViewOf,
+} from "./verification-view";
 
 // --- The decisions a row offers to contest -----------------------------------------------------------
 
@@ -286,20 +293,10 @@ export function outcomeViewOf(
     case "other":
       return { key: "other", message: outcome.memberMessage ?? "" };
     case "decision_confirmed": {
-      const refused =
-        dispute.requestId === null
-          ? null
-          : (levelRequestsOf(lines, dispute).find(
-              (request) => request.id === dispute.requestId,
-            )?.refusal ?? null);
+      const refused = refusalOfDispute(dispute, lines);
       return refused === null
         ? { key: "decision_confirmedBare" }
-        : {
-            key: "decision_confirmed",
-            // the reason does not depend on where the refusal was given, only its next step does
-            reason: refusalViewOf(refused, { level: "account_verified" })
-              .reason,
-          };
+        : { key: "decision_confirmed", reason: refused.reason };
     }
   }
 }
@@ -319,4 +316,58 @@ function levelRequestsOf(
 /** Whether the contest is still waiting for a decision of the team. */
 export function isDisputeOpen(dispute: OwnDispute): boolean {
   return dispute.state === "open";
+}
+
+// --- What the follow-up of a contest draws -----------------------------------------------------------
+
+/**
+ * The refusal a contest is about, while a line still carries it: the decision written above the
+ * follow-up. Null for a withdrawal, whose decision is no longer served once contested (EC-RUI-04-2).
+ */
+export function refusalOfDispute(
+  dispute: OwnDispute,
+  lines: readonly CreatorVerificationLine[],
+): { decidedAt: string; reason: CreatorRejectionReasonCode } | null {
+  if (dispute.requestId === null) {
+    return null;
+  }
+  const refused =
+    levelRequestsOf(lines, dispute).find(
+      (request) => request.id === dispute.requestId,
+    )?.refusal ?? null;
+  return refused === null
+    ? null
+    : {
+        decidedAt: refused.decidedAt,
+        // the reason does not depend on where the refusal was given, only its next step does
+        reason: refusalViewOf(refused, { level: "account_verified" }).reason,
+      };
+}
+
+/** The tone of the issue of a contest: none while it waits, good news when the decision is reversed. */
+export function issueToneOf(dispute: OwnDispute): "success" | "warning" | null {
+  if (dispute.state === "open") {
+    return null;
+  }
+  return dispute.state === "overturned" ? "success" : "warning";
+}
+
+/**
+ * Whether an upheld contest offers to ask again: only while the row of its line still offers a new
+ * request, as « Mes vérifications » would (a link to the journey, which opens nothing by itself).
+ */
+export function offersNewRequest(
+  dispute: OwnDispute,
+  lines: readonly CreatorVerificationLine[],
+): boolean {
+  const line = lineOfNetwork(lines, dispute.networkCode);
+  if (dispute.state !== "upheld" || line === null) {
+    return false;
+  }
+  const row = levelRowOf(line, dispute.level);
+  const action =
+    dispute.level === "account_verified"
+      ? ownershipActionOf(row)
+      : audienceActionOf(row, isOwnershipEstablished(line));
+  return action === "restart" || action === "start";
 }

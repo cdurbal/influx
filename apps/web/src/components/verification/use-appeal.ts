@@ -20,6 +20,8 @@ export type AppealGesture = {
   busy: boolean;
   /** What the last refused send means, null once another starts. */
   failure: AppealFailure | null;
+  /** The creator types again: what the last refused send said no longer applies. */
+  clear: () => void;
   /** Sends the draft; false when it is not complete (the screen says what is missing) or a send runs. */
   send: (draft: AppealDraft) => Promise<boolean>;
 };
@@ -68,5 +70,7 @@ export function useAppeal(options: {
     [target, reload, onSignedOut],
   );
 
-  return { busy, failure, send };
+  const clear = useCallback(() => setFailure(null), []);
+
+  return { busy, failure, clear, send };
 }

@@ -25,6 +25,7 @@ import {
   WIDTHS,
 } from "./support/verification";
 import {
+  decideDisputeOfRefusal,
   disputesOf,
   graceEndOf,
   seedAgentOpenedRequest,
@@ -221,15 +222,46 @@ test("a creator redeposits a badge to refresh without proving ownership again, s
   for (const reason of Object.values(copy.appeal.reason)) {
     await expect(main.getByRole("radio", { name: reason })).toBeVisible();
   }
-  await expect(main.getByText(copy.appeal.form.noAttachment)).toBeVisible();
+  // RUI-T1: the privacy of the words and the absence of attachment, open and visible before the send, with who
+  // reviews the contest (RG77, E14.4-CA03).
+  for (const text of [
+    copy.appeal.form.textHelp,
+    copy.appeal.form.noAttachment,
+    copy.appeal.form.secondReview,
+  ]) {
+    await expect(main.getByText(text)).toBeVisible();
+  }
   await expect(main.locator('input[type="file"]')).toHaveCount(0);
+  await expectAxe(page, "appeal, fr", WIDTHS);
 
-  await main.getByRole("radio", { name: copy.appeal.reason.misread }).check();
+  // No reason: nothing sent, the focus on the first one (E14.4-CA02).
+  const send = main.getByRole("button", { name: copy.appeal.form.submit });
+  await send.click();
+  const noReason = main
+    .locator("fieldset")
+    .getByText(copy.appeal.problem.reason);
+  await expect(noReason).toBeVisible();
+  const misread = main.getByRole("radio", { name: copy.appeal.reason.misread });
+  await expect(misread).toBeFocused();
+  await misread.check();
+  await expect(noReason).toHaveCount(0);
+  // A contact in the words is refused by the API, said under the field, gone at the next key (RG19, RUI-T1).
+  await page.locator("#appeal-text").fill("camille@example.test");
+  await send.click();
+  await expect(main.getByText(copy.appeal.failure.directContact)).toBeVisible();
+  await expect(page.locator("#appeal-text")).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
+  expect(await disputesOf(accountId)).toEqual([]);
   // The contest: the confirmation is the follow-up read back from the API, and it stays on the line.
   await page
     .locator("#appeal-text")
     .fill("Le code figurait bien dans ma biographie.");
-  await main.getByRole("button", { name: copy.appeal.form.submit }).click();
+  await expect(main.getByText(copy.appeal.failure.directContact)).toHaveCount(
+    0,
+  );
+  await send.click();
   await expect(
     page.getByRole("heading", { name: copy.appeal.sent.title }),
   ).toBeVisible();
@@ -252,18 +284,26 @@ test("a creator redeposits a badge to refresh without proving ownership again, s
       kind: "refusal",
     },
   ]);
-  await main.getByRole("link", { name: copy.ownership.done.back }).click();
+  await expect(
+    page.getByRole("heading", { name: copy.appeal.sent.title }),
+  ).toBeFocused();
+  await expect(main.locator("[data-own-text]")).toHaveText(
+    "Le code figurait bien dans ma biographie.",
+  );
+  await expectAxe(page, "appeal sent, fr", WIDTHS);
+  // back to « Mes vérifications » (E14.4): followed up on its row, nothing left to contest
+  await main.getByRole("link", { name: copy.hub.return }).click();
+  await expect(title(page)).toHaveText(copy.hub.title);
   await expect(
     lineRow(page, "tiktok").locator('[data-dispute="open"]'),
   ).toContainText(fixed(copy.appeal.state.open));
   await expect(page.locator("[data-contestable]")).toHaveCount(0);
-  // and on « Mes vérifications »: followed up on its row, nothing left to contest
-  await open(page, "/fr/compte/verifications");
-  await expect(
-    lineRow(page, "tiktok").locator('[data-dispute="open"]'),
-  ).toContainText(fixed(copy.appeal.state.open));
-  await expect(page.locator("[data-contestable]")).toHaveCount(0);
+  // and on its line of the profile
   await open(page, PROFILE.fr);
+  await expect(
+    lineRow(page, "tiktok").locator('[data-dispute="open"]'),
+  ).toContainText(fixed(copy.appeal.state.open));
+  await expect(page.locator("[data-contestable]")).toHaveCount(0);
 
   // The redeposit, from the same profile: no proof of ownership asked again while the identifier is
   // unchanged (CA48).
@@ -300,4 +340,22 @@ test("a creator redeposits a badge to refresh without proving ownership again, s
     page.getByRole("button", { name: copy.ownership.code.copy }),
   ).toBeVisible();
   await expect(page.locator("[data-code-validity]")).toBeVisible();
+
+  // E14.4-T03: the contest reversed, on its own screen, with INFLUX's apologies and nothing left to ask again.
+  await decideDisputeOfRefusal(requestId, "overturned");
+  await open(
+    page,
+    `/fr/compte/profil/verification/contestation?request=${requestId}`,
+  );
+  await expect(
+    page.getByRole("heading", { name: copy.appeal.outcome.title }),
+  ).toBeVisible();
+  await expect(
+    page.locator('[data-outcome="decision_overturned"]'),
+  ).toContainText(
+    copy.appeal.outcome.decision_overturned
+      .replace("{badge}", copy.appeal.badgeName.account_verified)
+      .split("{date}")[0] ?? "",
+  );
+  await expect(page.locator("[data-appeal-restart]")).toHaveCount(0);
 });

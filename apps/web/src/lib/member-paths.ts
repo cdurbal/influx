@@ -173,8 +173,8 @@ export type AccountSubPage =
 
 /**
  * The pages that hang below another one in the column: "Mes vérifications" stays the active sub-entry
- * while a creator verifies an account (RUI-02), the profile while he verifies an audience or contests
- * a decision. They are not entries of their own.
+ * while a creator verifies an account or an audience, or contests a decision (RUI-02 to 04), the
+ * profile for its preview and the verification of a brand. They are not entries of their own.
  */
 export const PARENT_PAGES: Readonly<Partial<Record<MemberPage, MemberPage>>> = {
   advertiserCampaign: "advertiserCampaigns",
@@ -185,7 +185,7 @@ export const PARENT_PAGES: Readonly<Partial<Record<MemberPage, MemberPage>>> = {
   accountProfilePreview: PROFILE_ACCOUNT_PAGE,
   accountVerificationOwnership: VERIFICATIONS_ACCOUNT_PAGE,
   accountVerificationAudience: VERIFICATIONS_ACCOUNT_PAGE,
-  accountVerificationAppeal: PROFILE_ACCOUNT_PAGE,
+  accountVerificationAppeal: VERIFICATIONS_ACCOUNT_PAGE,
   accountBrandVerification: PROFILE_ACCOUNT_PAGE,
 };
 
