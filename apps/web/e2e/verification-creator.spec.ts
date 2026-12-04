@@ -4,7 +4,7 @@
 // in French and in English, at 375 and 1 440 px (the widths in a loop on the long screens), against the
 // real API and the local stack, and the texts of the locale files, never copies. The journey: the state of
 // the line on "mon profil", screen 1 (what the badge states and does not state, BEFORE anything is asked),
-// screen 2 (the code the API issued, « Copier »), screen 3 (the request sent), then what only an agent
+// the code step (the code the API issued, « Copier »; RUI-02: two steps), the request sent, then what only an agent
 // does, written by the database as the agent's own door would: a refusal with its reason and the delay
 // left, then the badge with its complete date; the audience: the condition written before any button, the
 // instructions, a real image sent as raw bytes and a PDF refused without costing the rest, the follow-up,
@@ -12,6 +12,7 @@
 // price anywhere (D78).
 import type { Page } from "@playwright/test";
 import { seedMember } from "./support/account";
+import { expectHeadingOrder } from "./support/axe";
 import { retireInternals, seedColleague } from "./support/backoffice";
 import { expect, open, reload, test, title } from "./support/journey";
 import { settled } from "./support/rendering";
@@ -60,7 +61,7 @@ test.afterAll(async () => {
   await retireInternals();
 });
 
-test("a creator proves the ownership of a network account in French, from the line to the badge, at 375 then 1 440 px (08 RG1 à RG7, RG12, RG21 à RG24, RG56, RG60, RG93, RG96)", async ({
+test("a creator proves the ownership of a network account in French, from the line to the badge, at 375 then 1 440 px (08 RG1 à RG7, RG12, RG21 à RG24, RG56, RG60, RG93, RG96; E14.2-T01, T02; E14.2-CA01 à CA06; RUI-T1, RUI-AX)", async ({
   page,
   context,
 }) => {
@@ -76,6 +77,16 @@ test("a creator proves the ownership of a network account in French, from the li
   const agent = await seedColleague("agent", "Noa");
   await context.grantPermissions(["clipboard-read", "clipboard-write"], {
     origin: WEB_ORIGIN,
+  });
+  // every request the page asks apps/api to open: a visit asks none, one click asks one (E14-Q2)
+  const opened: string[] = [];
+  page.on("request", (sent) => {
+    if (
+      sent.method() === "POST" &&
+      sent.url().endsWith("/api/v1/me/verification/requests")
+    ) {
+      opened.push(sent.url());
+    }
   });
 
   // The line: nothing is verified, a row per level, the audience told to wait for the account BEFORE any
@@ -107,8 +118,8 @@ test("a creator proves the ownership of a network account in French, from the li
     .poll(() => page.evaluate(() => document.activeElement?.id))
     .toBe(fieldId);
 
-  // Screen 1: what the badge states and does not state, what the brands read, and no request exists
-  // yet (RG1, RG2, RG96).
+  // Step 1, nothing asked: what the badge states and does not state, what the brands read, and no request
+  // exists yet (RG1, RG2, RG96).
   await accountRow(page)
     .getByRole("link", { name: new RegExp(copy.line.cta.start) })
     .click();
@@ -121,12 +132,16 @@ test("a creator proves the ownership of a network account in French, from the li
   await expect(page.locator("[data-step]")).toHaveText(
     copy.ownership.steps.progress
       .replace("{current}", "1")
-      .replace("{total}", "3")
-      .replace("{name}", copy.ownership.steps.affirm),
+      .replace("{total}", "2")
+      .replace("{name}", copy.ownership.steps.code),
   );
   const main = page.getByRole("main");
   for (const text of [
+    copy.ownership.affirm.title,
     copy.ownership.affirm.intro,
+    copy.ownership.affirm.yesTitle,
+    copy.ownership.affirm.not.title,
+    copy.verif.ownership.neverAsk,
     copy.ownership.affirm.items.fact,
     copy.ownership.affirm.items.evidence,
     copy.ownership.affirm.items.agent,
@@ -158,33 +173,52 @@ test("a creator proves the ownership of a network account in French, from the li
   );
   expect(await requestsOf(accountId)).toEqual([]);
   await expectAxe(page, "ownership, screen 1, fr", WIDTHS);
+  await expectHeadingOrder(page, "ownership, screen 1, fr");
+  // a reload, then the way back and forth: still nothing asked (E14-Q2)
+  await reload(page);
+  await expect(proceed).toBeVisible();
+  await page.goBack();
+  await expect(title(page)).toHaveText(frCreatorProfile.page.title);
+  await page.goForward();
+  await expect(proceed).toBeVisible();
+  expect(opened).toEqual([]);
 
-  // Screen 2: the code the API issued (INFLUX- and eight signs of 31), « Copier », where, how long, what
+  // The code step: the code the API issued (INFLUX- and eight signs of 31), « Copier », where, how long, what
   // INFLUX never asks, what it does not accept (RG21 to RG24, RG28, RG29).
-  await proceed.click();
-  const code = page.locator("[data-ownership-code]");
+  await proceed.dblclick();
+  const code = page.locator("[data-ownership-code] [data-code-box-value]");
   await expect(code).toHaveText(/^INFLUX-[2-9A-HJKMNP-Z]{8}$/);
+  await expect(
+    page.getByRole("heading", { name: copy.ownership.code.label }),
+  ).toBeFocused();
   await expect(page.locator("[data-step]")).toContainText(
     copy.ownership.steps.progress
-      .replace("{current}", "2")
-      .replace("{total}", "3")
+      .replace("{current}", "1")
+      .replace("{total}", "2")
       .replace("{name}", copy.ownership.steps.code),
   );
+  expect(opened).toHaveLength(1);
+  expect(await requestsOf(accountId)).toHaveLength(1);
   const [draft] = await requestsOf(accountId);
   expect(draft?.status).toBe("draft");
   expect(draft?.code).toBe(await code.innerText());
   await expect(
-    main.getByText(
-      copy.verif.ownership.instructions.replace("{network}", network),
-    ),
+    main.getByText(copy.ownership.affirm.not.commitments, { exact: true }),
   ).toBeVisible();
+  // the three instructions in their order, the first one this network's, then what is observed (E14-Q6)
   await expect(
-    main.getByText(copy.ownership.code.where.instagram),
+    main
+      .getByRole("listitem")
+      .filter({ hasText: copy.ownership.code.where.instagram }),
   ).toBeVisible();
+  await expect(main.getByText(copy.ownership.code.steps.paste)).toBeVisible();
+  await expect(main.getByText(copy.ownership.code.steps.send)).toBeVisible();
+  await expect(main.getByText(copy.ownership.code.observed)).toBeVisible();
   await expect(main.getByText(copy.verif.ownership.neverAsk)).toBeVisible();
   await expect(
     main.getByText(fixed(copy.verif.ownership.codeExpiry)),
   ).toBeVisible();
+  await main.getByText(copy.ownership.code.fold, { exact: true }).click();
   await expect(main.getByText(copy.ownership.code.public)).toBeVisible();
   for (const alternative of [
     copy.ownership.code.notAccepted.dm,
@@ -199,28 +233,37 @@ test("a creator proves the ownership of a network account in French, from the li
   }
   await expectNothingForbidden(page);
   await page.getByRole("button", { name: copy.ownership.code.copy }).click();
-  await expect(page.getByText(copy.ownership.code.copied)).toBeVisible();
+  // the box says it, and the page's region says it again to a screen reader
+  await expect(
+    page.locator("[data-ownership-code]").getByText(copy.ownership.code.copied),
+  ).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
     draft?.code,
   );
   await expectAxe(page, "ownership, screen 2, fr", WIDTHS);
+  await expectHeadingOrder(page, "ownership, screen 2, fr");
 
   // A reload takes the draft back at its own screen, with the same code (the API's state, not memory).
   await reload(page);
   await expect(code).toHaveText(draft?.code ?? "");
 
-  // Screen 3: the request is sent; the state stays in the line of the network.
+  // Step 2: the request is sent, only now; the state stays in the line of the network.
+  expect((await requestsOf(accountId))[0]?.status).toBe("draft");
   await page.getByRole("button", { name: copy.ownership.code.pasted }).click();
-  await expect(
-    page.getByRole("heading", { name: copy.ownership.confirm.title }),
-  ).toBeVisible();
+  await expect(page.locator("[data-step]")).toHaveAttribute(
+    "data-step",
+    "confirm",
+  );
+  await expect(title(page)).toBeFocused();
   await expect(main.getByText(copy.ownership.confirm.body)).toBeVisible();
   await expect(main.getByText(copy.verif.request.pending)).toBeVisible();
   await expect(main.getByText(copy.ownership.confirm.keepCode)).toBeVisible();
   expect((await requestsOf(accountId))[0]?.status).toBe("pending");
+  await expect(code).toHaveText(draft?.code ?? "");
   await expectAxe(page, "ownership, screen 3, fr", [1440]);
-  await page.getByRole("link", { name: copy.ownership.confirm.back }).click();
-  await expect(title(page)).toHaveText(frCreatorProfile.page.title);
+  await page.getByRole("link", { name: copy.hub.return }).click();
+  await expect(title(page)).toHaveText(copy.hub.title);
+  await open(page, PROFILE.fr);
   await expect(accountRow(page)).toContainText(
     new RegExp(
       fixed(copy.state.requested).replace(/\s+$/, "") +
@@ -249,13 +292,15 @@ test("a creator proves the ownership of a network account in French, from the li
   await expect(code).toHaveText(/^INFLUX-[2-9A-HJKMNP-Z]{8}$/);
   expect(await code.innerText()).not.toBe(draft?.code);
   await page.getByRole("button", { name: copy.ownership.code.pasted }).click();
-  await expect(
-    page.getByRole("heading", { name: copy.ownership.confirm.title }),
-  ).toBeVisible();
+  await expect(page.locator("[data-step]")).toHaveAttribute(
+    "data-step",
+    "confirm",
+  );
   expect((await requestsOf(accountId))[0]?.status).toBe("pending");
-  await page.getByRole("link", { name: copy.ownership.confirm.back }).click();
-  // the target page is on screen before the database is written and the page reloaded (L2FT-1)
-  await expect(title(page)).toHaveText(frCreatorProfile.page.title);
+  await page.getByRole("link", { name: copy.hub.return }).click();
+  // the target page is on screen before the database is written and the page loaded (L2FT-1)
+  await expect(title(page)).toHaveText(copy.hub.title);
+  await open(page, PROFILE.fr);
 
   // The agent refuses (the database writes what his door writes): the reason, its text, what to do next,
   // the way to ask again; asked again at once, the delay left is the real Retry-After (RG56, RG57, RG60).
@@ -293,7 +338,9 @@ test("a creator proves the ownership of a network account in French, from the li
     new RegExp(`Compte vérifié — ${network}, le \\d{1,2}(er)? \\S+ 20\\d\\d`),
   );
   await expect(main.getByText(copy.ownership.done.removeCode)).toBeVisible();
-  await page.getByRole("link", { name: copy.ownership.done.back }).click();
+  await page.getByRole("link", { name: copy.hub.return }).click();
+  await expect(title(page)).toHaveText(copy.hub.title);
+  await open(page, PROFILE.fr);
   await expect(accountRow(page).locator("[data-badge]")).toContainText(
     copy.verif.badge.accountVerified.help,
   );
@@ -352,9 +399,9 @@ test("a creator proves the ownership of a network account in English, from the l
   await page
     .getByRole("button", { name: copy.ownership.affirm.continue })
     .click();
-  await expect(page.locator("[data-ownership-code]")).toHaveText(
-    /^INFLUX-[2-9A-HJKMNP-Z]{8}$/,
-  );
+  await expect(
+    page.locator("[data-ownership-code] [data-code-box-value]"),
+  ).toHaveText(/^INFLUX-[2-9A-HJKMNP-Z]{8}$/);
   await expect(
     main.getByText(copy.ownership.code.where.instagram),
   ).toBeVisible();

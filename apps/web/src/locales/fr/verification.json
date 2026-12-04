@@ -3,7 +3,36 @@
     "ownership": "Faire vérifier mon compte",
     "audience": "Faire vérifier mon audience",
     "brand": "Faire vérifier ma marque",
-    "appeal": "Contester une décision"
+    "appeal": "Contester une décision",
+    "hub": "Mes vérifications"
+  },
+  "hub": {
+    "return": "Revenir à mes vérifications",
+    "title": "Mes vérifications",
+    "lead": "Un badge dit ce qu'un agent INFLUX a constaté lui-même, sur pièce, à une date donnée. Il s'affiche à côté du réseau concerné.",
+    "due": {
+      "title": "{count, plural, one {# vérification demande votre attention} other {# vérifications demandent votre attention}}",
+      "resume": "{network} : {level, select, audience {dépôt à reprendre} other {vérification du compte à reprendre}}",
+      "renew": "{network} : code expiré, à renouveler",
+      "reconfirm": "{network} : compte à reconfirmer",
+      "refresh": "{network} : audience à rafraîchir avant le {date}",
+      "restart": "{network} : {level, select, audience {audience à vérifier de nouveau} other {compte à vérifier de nouveau}}",
+      "refused": "{network} : {level, select, audience {demande d'audience refusée} other {demande sur le compte refusée}}, contestable jusqu'au {date}",
+      "revoked": "{network} : {level, select, audience {badge d'audience retiré} other {badge du compte retiré}}, contestable jusqu'au {date}"
+    },
+    "section": {
+      "noHandle": "pseudo et lien à renseigner"
+    },
+    "level": {
+      "account": "Propriété"
+    },
+    "revokedOn": "Badge retiré le {date}",
+    "empty": {
+      "title": "Aucun réseau à vérifier",
+      "text": "Ajoutez un réseau à votre profil : sa vérification se demande ensuite ici.",
+      "cta": "Compléter mon profil"
+    },
+    "advertiserQuote": "Ce qu'une marque lit à côté d'un badge : « {sentence} »"
   },
   "verif": {
     "badge": {
@@ -35,7 +64,7 @@
       "freshness": "Votre capture doit couvrir une période se terminant il y a moins de 30 jours."
     },
     "request": {
-      "pending": "Votre demande est en cours d'examen. Nous répondons sous 1 jour ouvré.",
+      "pending": "Votre demande est en cours d'examen.",
       "duplicate": "Une demande est déjà en cours pour ce réseau depuis le {date}.",
       "expired": "Votre code a expiré. Vous pouvez en générer un nouveau."
     },
@@ -209,13 +238,13 @@
     "retry": "Réessayer",
     "steps": {
       "progress": "Étape {current} sur {total} : {name}",
-      "affirm": "Ce que le badge affirme",
       "code": "Copier le code",
       "confirm": "Confirmation"
     },
     "affirm": {
       "title": "Ce que ce badge affirme",
       "intro": "Quand un agent INFLUX aura constaté le code sur votre profil, le badge affirme quatre choses, et pas une de plus.",
+      "yesTitle": "Ce que le badge « Compte vérifié » affirme",
       "items": {
         "fact": "Qu'un fait précis a été constaté : ici, que ce compte appartient au créateur inscrit.",
         "evidence": "Qu'il a été constaté sur pièce, pas sur déclaration : l'agent lit le code sur votre profil public.",
@@ -239,7 +268,6 @@
       "continue": "J'ai compris, obtenir mon code"
     },
     "code": {
-      "title": "Copiez votre code",
       "label": "Votre code",
       "copy": "Copier",
       "copied": "Code copié",
@@ -257,6 +285,12 @@
         "threads": "Où le coller : dans la biographie de votre profil Threads.",
         "other": "Où le coller : dans un champ public et modifiable de votre profil, comme la biographie ou la description."
       },
+      "steps": {
+        "paste": "Collez le code, puis enregistrez.",
+        "send": "Revenez ici et envoyez votre demande."
+      },
+      "observed": "Nous le constatons nous-mêmes en ligne. Vous pourrez le retirer dès que le constat est enregistré.",
+      "fold": "Ce qui ne suffit pas, et le compte privé",
       "public": "Votre compte doit être consultable sans connexion : si le code n'est pas visible publiquement, la propriété n'est pas établie.",
       "notAccepted": {
         "title": "Ce que nous n'acceptons pas",
@@ -269,13 +303,12 @@
         "video": "un appel vidéo",
         "credentials": "la transmission d'identifiants"
       },
-      "pasted": "J'ai collé le code",
+      "pasted": "J'ai collé le code : envoyer ma demande",
       "renew": "Nouveau code",
       "renewExpired": "Générer un nouveau code",
       "renewHelp": "Un nouveau code remplace aussitôt le précédent."
     },
     "confirm": {
-      "title": "Demande envoyée",
       "body": "Demande envoyée. Un agent INFLUX vérifiera votre compte.",
       "keepCode": "Laissez le code dans votre biographie jusqu'à ce que le constat soit enregistré. Vous pourrez alors le retirer.",
       "state": "L'état de la demande est visible dans la ligne de ce réseau de votre profil.",

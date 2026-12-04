@@ -43,6 +43,7 @@ const COMPONENTS = [
   "recap",
   "otp-field",
   "numbered-steps",
+  "code-box",
   "row-list",
   "property-list",
   "empty-state",
@@ -97,7 +98,7 @@ const FAMILIES = {
     "date-field",
   ],
   dialog: ["dialog", "filters-dialog", "filter-bar", "pager"],
-  wizard: ["wizard", "recap", "otp-field", "numbered-steps"],
+  wizard: ["wizard", "recap", "otp-field", "numbered-steps", "code-box"],
   list: ["row-list", "property-list", "empty-state", "check-lists", "skeleton"],
   card: ["photo-card", "feed-card"],
   reading: [

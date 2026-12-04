@@ -29,6 +29,16 @@ import { refusalViewOf } from "./verification-view";
 
 // --- The decisions a row offers to contest -----------------------------------------------------------
 
+/** The decision a filed contest is about, as the address of its page takes it. */
+export function targetOfDispute(dispute: {
+  requestId: string | null;
+  badgeId: string | null;
+}): AppealTarget {
+  return dispute.requestId !== null
+    ? { kind: "refusal", requestId: dispute.requestId }
+    : { kind: "revocation", badgeId: dispute.badgeId ?? "" };
+}
+
 /** The decision a contest names, as the screen's target writes it. */
 export function targetOfDecision(decision: ContestableDecision): AppealTarget {
   return decision.kind === "refusal"

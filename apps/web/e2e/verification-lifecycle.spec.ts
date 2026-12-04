@@ -17,10 +17,12 @@ import {
   audienceRow,
   AUDIENCE,
   COPY,
+  expectAxe,
   expectNothingForbidden,
   fixed,
   PROFILE,
   seedLines,
+  WIDTHS,
 } from "./support/verification";
 import {
   disputesOf,
@@ -45,7 +47,7 @@ const lineRow = (
     `[data-verification-line="${networkCode}"] [data-verification-row="${level}"]`,
   );
 
-test("a creator redeposits a badge to refresh without proving ownership again, sees a line to reconfirm, then contests a refusal, in French (08 RG10, RG70, RG77, RG78, RG93, CA46, CA48, CA52)", async ({
+test("a creator redeposits a badge to refresh without proving ownership again, sees a line to reconfirm, then contests a refusal, in French (08 RG10, RG70, RG77, RG78, RG93, CA46, CA48, CA52; E14.1-T03; E14.1-CA02, CA04, CA06)", async ({
   page,
 }) => {
   const copy = COPY.fr.own;
@@ -154,6 +156,44 @@ test("a creator redeposits a badge to refresh without proving ownership again, s
   );
   await expectNothingForbidden(page, '[data-verification-line="instagram"]');
 
+  // The same states on « Mes vérifications » (E14.1): the banner holds what is due and that alone (the audience
+  // to refresh, the account to reconfirm, the refusal open to appeal; neither the request an agent opened),
+  // each badge with its date, the refusal with its reason, what to do, the contest and its closing day.
+  await open(page, "/fr/compte/verifications");
+  const hub = page.getByRole("main");
+  await expect(
+    hub.getByText("3 vérifications demandent votre attention"),
+  ).toBeVisible();
+  await expect(hub.locator('a[href^="#reseau-"]')).toHaveCount(3);
+  await hub.locator('a[href="#reseau-tiktok"]').click();
+  await expect(page.locator("#reseau-tiktok")).toBeFocused();
+  await expect(
+    audienceRow(page).locator('[data-badge="audience_verified"]'),
+  ).toContainText("vérification à rafraîchir");
+  // one green action: the first badge that waits
+  await expect(
+    audienceRow(page).locator('[data-verification-action="refresh"]'),
+  ).toHaveAttribute("href", /\/audience\?network=instagram$/);
+  await expect(
+    lineRow(page, "youtube").getByRole("button", {
+      name: new RegExp(copy.line.cta.reconfirm),
+    }),
+  ).toBeVisible();
+  const refusedOnHub = lineRow(page, "tiktok");
+  await expect(
+    refusedOnHub.locator('[data-reason="ownership_not_proven"]'),
+  ).toContainText(copy.refusal.next.restartOwnership);
+  await expect(refusedOnHub.locator("[data-appeal-window]")).toHaveText(
+    copy.verif.dispute.open,
+  );
+  await expect(refusedOnHub.getByText(fixed(copy.appeal.until))).toBeVisible();
+  await expect(refusedOnHub.locator("[data-appeal-link]")).toHaveText(
+    new RegExp(copy.appeal.cta),
+  );
+  await expectNothingForbidden(page, '[data-verification-line="instagram"]');
+  await expectAxe(page, "my verifications, states, fr", WIDTHS);
+  await open(page, PROFILE.fr);
+
   // The contest of the refusal: the decision, the window and its closing day, the four reasons, no attachment.
   await lineRow(page, "tiktok")
     .getByRole("link", { name: new RegExp(copy.appeal.cta) })
@@ -217,6 +257,13 @@ test("a creator redeposits a badge to refresh without proving ownership again, s
     lineRow(page, "tiktok").locator('[data-dispute="open"]'),
   ).toContainText(fixed(copy.appeal.state.open));
   await expect(page.locator("[data-contestable]")).toHaveCount(0);
+  // and on « Mes vérifications »: followed up on its row, nothing left to contest
+  await open(page, "/fr/compte/verifications");
+  await expect(
+    lineRow(page, "tiktok").locator('[data-dispute="open"]'),
+  ).toContainText(fixed(copy.appeal.state.open));
+  await expect(page.locator("[data-contestable]")).toHaveCount(0);
+  await open(page, PROFILE.fr);
 
   // The redeposit, from the same profile: no proof of ownership asked again while the identifier is
   // unchanged (CA48).
@@ -246,7 +293,9 @@ test("a creator redeposits a badge to refresh without proving ownership again, s
     "data-step",
     "confirm",
   );
-  await expect(page.locator("[data-ownership-code]")).toHaveText(openedCode);
+  await expect(
+    page.locator("[data-ownership-code] [data-code-box-value]"),
+  ).toHaveText(openedCode);
   await expect(
     page.getByRole("button", { name: copy.ownership.code.copy }),
   ).toBeVisible();

@@ -17,6 +17,7 @@ import frAuth from "@/locales/fr/auth.json" with { type: "json" };
 import frBrandProfile from "@/locales/fr/brand-profile.json" with { type: "json" };
 import frCreatorProfile from "@/locales/fr/creator-profile.json" with { type: "json" };
 import frMember from "@/locales/fr/member.json" with { type: "json" };
+import frVerification from "@/locales/fr/verification.json" with { type: "json" };
 import { revokeSessions, seedMember } from "./support/account";
 import { withSql } from "./support/verification-cycle";
 import { expectNoAxeViolation } from "./support/axe";
@@ -635,13 +636,15 @@ for (const width of [375, 768]) {
     await expect(title(page)).toBeFocused();
     // Accueil, Campagnes (L3D) and Compte: the three entries a creator has.
     expect(await visibleLinks()).toBe(3);
-    // The creator's profile leads the four pages common to both spaces (L2D, commit 12).
+    // The creator's profile (L2D, commit 12) and « Mes vérifications » (RUI-02) lead the four pages common to
+    // both spaces.
     await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(
-      ACCOUNT_SUB_PAGES.length + 1,
+      ACCOUNT_SUB_PAGES.length + 2,
     );
 
     for (const { key, heading } of [
       { key: "accountProfileCreator", heading: frCreatorProfile.page.title },
+      { key: "accountVerifications", heading: frVerification.hub.title },
       ...ACCOUNT_SUB_PAGES.map(({ key, screen }) => ({
         key,
         heading: ACCOUNT.fr[screen].title,

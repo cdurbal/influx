@@ -528,7 +528,7 @@ describe("the couples mockup ↔ application", () => {
     ...overrides,
   });
 
-  it("are valid: the four states of the member shell from RUB line 11, the four of the entry from RUE line 02, the four of the code from RUE line 03, the three of the details from RUE line 04 and the five of the account from RUE lines 07 and 08, each a couple that can be compared", () => {
+  it("are valid: the four states of the member shell from RUB line 11, the four of the entry from RUE line 02, the four of the code from RUE line 03, the three of the details from RUE line 04, the five of the account from RUE lines 07 and 08 and the four of the verifications from RUI line 02, each a couple that can be compared", () => {
     expect(VISUAL_COUPLES.map((each) => each.id)).toEqual([
       "E01.0:marque-neuve",
       "E01.0:marque",
@@ -551,12 +551,17 @@ describe("the couples mockup ↔ application", () => {
       "E20.3:email",
       "E20.4:preferences",
       "E20.5:sessions",
+      "E14.1:hub",
+      "E14.1:hub-vide",
+      "E14.2:propriete",
+      "E14.2:propriete-envoyee",
     ]);
     expect(new Set(VISUAL_COUPLES.map((each) => each.mockup.file))).toEqual(
       new Set([
         "proto-accueils.html",
         "proto-entree.html",
         "proto-compte.html",
+        "proto-verifications.html",
       ]),
     );
     expect(coupleProblems(VISUAL_COUPLES)).toEqual([]);
@@ -670,7 +675,36 @@ describe("the couples mockup ↔ application", () => {
     }
   });
 
-  it("hold for each couple the deviations granted at F1 and written in the journal, each a line of N1 to N3 in a window of its space (05 §3)", () => {
+  it("hold the four couples of the verifications: a creator seeded as each state draws him, the page read whole against its mockup, the lines of E14 §3, no mask", () => {
+    const own = VISUAL_COUPLES.filter((one) => one.id.startsWith("E14"));
+    const line = (screen: string, lines: readonly number[]) =>
+      lines.map((n) => `${screen}-S${String(n).padStart(2, "0")}`);
+    expect(own.map((one) => one.matrix.map((probe) => probe.name))).toEqual([
+      // S01, the entry of the sub-menu, is the shell's: out of the page compared here
+      line("E14.1", [2, 3, 4, 5, 7, 8, 9, 10, 11]),
+      line("E14.1", [2, 4, 6, 10, 11]),
+      line("E14.2", [1, 2, 3, 4, 5, 6, 7]),
+      line("E14.2", [1, 3, 5, 8, 9]),
+    ]);
+    for (const each of own) {
+      expect(each.mockup.file).toBe("proto-verifications.html");
+      expect(each.app.front).toBe("web");
+      expect(each.app.load.space).toBe("creator");
+      expect(each.parts).toEqual([]);
+      expect(each.zones.map((zone) => zone.name)).toEqual(["content"]);
+      expect(each.masks).toEqual([]);
+      expect(each.windows).toBeUndefined();
+    }
+    // A request is opened by the member's gestures alone, in the two states of the proof (E14-Q2).
+    expect(own.map((one) => one.app.prepare !== undefined)).toEqual([
+      false,
+      false,
+      true,
+      true,
+    ]);
+  });
+
+  it("hold for each couple the deviations granted at F1 and written in the journal, or those of RUI submitted to F1, each a line of N1 to N3 in a window of its space (05 §3)", () => {
     expect(Object.keys(SUBMITTED_DEVIATIONS).sort()).toEqual(
       VISUAL_COUPLES.map((each) => each.id).sort(),
     );
@@ -686,9 +720,16 @@ describe("the couples mockup ↔ application", () => {
       expect(new Set(ids).size, id).toBe(ids.length);
       for (const deviation of deviations) {
         // Every difference is granted, with the founder's consent written in the journal of 06b §7 (rue-fiche
-        // invariant 13): a status other than granted, or an identifier absent from the journal, fails.
-        expect(deviation.status, `${id} ${deviation.id}`).toBe("granted");
-        expect(journal, `${id} ${deviation.id}`).toContain(`(${deviation.id})`);
+        // invariant 13): a status other than granted, or an identifier absent from the journal, fails. Those of
+        // RUI alone may wait for the F1 of that jalon, under their own identifiers and couples.
+        if (deviation.status === "submitted") {
+          expect(id, deviation.id).toMatch(/^E14\./);
+          expect(deviation.id, id).toMatch(/^RUI-/);
+        } else {
+          expect(journal, `${id} ${deviation.id}`).toContain(
+            `(${deviation.id})`,
+          );
+        }
         expect(deviation.why.length, deviation.id).toBeGreaterThan(20);
         for (const width of deviation.widths) {
           expect([375, 768, 1280, 1440], deviation.id).toContain(width);

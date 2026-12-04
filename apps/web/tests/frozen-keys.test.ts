@@ -3,6 +3,8 @@
 // same path: a key that is renamed, moved or reworded fails here. The snapshot is read from
 // tests/fixtures/frozen-keys-rue.json, never written by a test. That the text is also on the screen, unfolded, is the
 // `toBeVisible` of the spec of each screen. File reading only: deterministic, no browser.
+// RUI-T1 (docs/mvp/jalons/rui/modele-secu.md §2): the same for the 67 keys of the verifications (opening commit
+// fe1cfe8e), tests/fixtures/frozen-keys-rui.json.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,17 +15,22 @@ const WEB_ROOT = path.resolve(
   "..",
 );
 
-type Namespace = "auth" | "account";
+type Namespace = "auth" | "account" | "verification" | "brand-profile";
 type Locale = "fr" | "en";
 type Texts = { [key: string]: Texts | string };
 type Snapshot = Record<Locale, Record<string, string>>;
 
-const SNAPSHOT = JSON.parse(
-  readFileSync(
-    path.join(WEB_ROOT, "tests", "fixtures", "frozen-keys-rue.json"),
-    "utf8",
-  ),
-) as Snapshot;
+function snapshotOf(jalon: "rue" | "rui"): Snapshot {
+  return JSON.parse(
+    readFileSync(
+      path.join(WEB_ROOT, "tests", "fixtures", `frozen-keys-${jalon}.json`),
+      "utf8",
+    ),
+  ) as Snapshot;
+}
+
+const SNAPSHOT = snapshotOf("rue");
+const RUI_SNAPSHOT = snapshotOf("rui");
 
 function localeFile(locale: Locale, namespace: Namespace): Texts {
   return JSON.parse(
@@ -66,13 +73,13 @@ describe("RUE-T1: the regulatory keys keep their opening value (RU-30)", () => {
 
   for (const locale of ["fr", "en"] as const) {
     it(`finds each of them at its path in ${locale}, word for word`, () => {
-      const files: Record<Namespace, Texts> = {
+      const files: Record<"auth" | "account", Texts> = {
         auth: localeFile(locale, "auth"),
         account: localeFile(locale, "account"),
       };
       expect(
         frozenKeyDifferences(SNAPSHOT[locale], (namespace, dotted) =>
-          textAt(files[namespace], dotted),
+          textAt(files[namespace as keyof typeof files], dotted),
         ),
       ).toEqual([]);
     });
@@ -88,4 +95,25 @@ describe("RUE-T1: the regulatory keys keep their opening value (RU-30)", () => {
     ]);
     expect(frozenKeyDifferences(snapshot, () => "Sent.")).toEqual([]);
   });
+});
+
+describe("RUI-T1: the regulatory keys of the verifications keep their opening value (RU-30)", () => {
+  it("holds 67 keys, the same in French and in English", () => {
+    expect(Object.keys(RUI_SNAPSHOT.fr)).toHaveLength(67);
+    expect(Object.keys(RUI_SNAPSHOT.en)).toEqual(Object.keys(RUI_SNAPSHOT.fr));
+  });
+
+  for (const locale of ["fr", "en"] as const) {
+    it(`finds each of them at its path in ${locale}, word for word`, () => {
+      const files = {
+        verification: localeFile(locale, "verification"),
+        "brand-profile": localeFile(locale, "brand-profile"),
+      };
+      expect(
+        frozenKeyDifferences(RUI_SNAPSHOT[locale], (namespace, dotted) =>
+          textAt(files[namespace as keyof typeof files], dotted),
+        ),
+      ).toEqual([]);
+    });
+  }
 });

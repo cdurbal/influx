@@ -50,7 +50,7 @@ export function AccountHub() {
       <RowList
         variant="hub"
         label={t("hub.title")}
-        items={accountPagesOf().map((page) => {
+        items={accountPagesOf(me.role).map((page) => {
           const key = accountLabelKeyOf(page, me.role);
           return {
             id: page,

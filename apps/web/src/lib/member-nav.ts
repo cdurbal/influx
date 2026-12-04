@@ -76,8 +76,9 @@ const SUB_PAGES: Readonly<Partial<Record<NavEntry, readonly MemberPage[]>>> = {
 };
 
 /**
- * The sub-entries of a rubric, in order; none for a rubric of a single page. `role` adds the profile
- * page that leads "Compte" (a brand's or a creator's, L2D); without it, the pages common to both.
+ * The sub-entries of a rubric, in order; none for a rubric of a single page. `role` adds the pages of
+ * "Compte" that depend on it: the profile (L2D) and a creator's "Mes vérifications" (RUI-02);
+ * without it, the pages common to both.
  */
 export function subEntriesOf(
   entry: NavEntry,
@@ -85,7 +86,7 @@ export function subEntriesOf(
 ): readonly MemberPage[] {
   const pages =
     entry === "account" && role !== undefined
-      ? accountPagesOf()
+      ? accountPagesOf(role)
       : (SUB_PAGES[entry] ?? []);
   return pages.length > 1 ? pages : [];
 }
@@ -109,9 +110,9 @@ export function activePlaceOf(
   const page = PARENT_PAGES[pageOrChild] ?? pageOrChild;
   const entries = Object.values(SPACE_ENTRIES).flat();
   for (const { entry } of entries) {
-    // Every page a role may have counts (the profile included).
+    // Every page a role may have counts: a creator's rubric holds them all.
     const pages: readonly MemberPage[] =
-      entry === "account" ? accountPagesOf() : subEntriesOf(entry);
+      entry === "account" ? accountPagesOf("creator") : subEntriesOf(entry);
     if (pages.includes(page)) {
       return { entry, sub: page };
     }

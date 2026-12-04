@@ -25,6 +25,7 @@ import type {
   loadBrandSpace,
   loadCreatorSpace,
 } from "../recette";
+import frVerification from "@/locales/fr/verification.json" with { type: "json" };
 
 /** One side of a selector pair: the mockup's and the application's. */
 export type Paired = { mockup: string; app: string };
@@ -564,6 +565,249 @@ const ACCOUNT_COUPLES: readonly VisualCouple[] = [
 
 // The entry pages of the application (AuthLayout, C50), read by their structure alone: the layout is not changed
 // for its comparison. The mockup's page is `.a-page`: a head, then a main that holds one column.
+// "Mes vérifications" and the proof of ownership (RUI-02; E14, matrix of E14-verifications.md), against
+// proto-verifications.html. A creator and the lines each state of the mockup shows; the two states of the proof are
+// reached by the member's own gestures, the one place where a request is opened (E14-Q2).
+function verificationCouple(
+  screen: "E14.1" | "E14.2",
+  state: string,
+  path: string,
+  options: Extract<AppLoad, { space: "creator" }>["options"],
+  matrix: VisualCouple["matrix"],
+  prepare?: (page: Page) => Promise<void>,
+): VisualCouple {
+  return {
+    id: `${screen}:${state}`,
+    mockup: { file: "proto-verifications.html", state },
+    app: {
+      front: "web",
+      path,
+      load: { space: "creator", options },
+      ready: screen === "E14.1" ? "[data-verification-line]" : "[data-step]",
+      prepare,
+    },
+    structure: { mockup: ".m-page", app: ACCOUNT_PAGE },
+    parts: [],
+    matrix,
+    zones: [{ name: "content", mockup: ".m-page", app: ACCOUNT_PAGE }],
+    masks: [],
+    // The handles, the dates, the code (drawn at each request) and the addresses of the links.
+    variables: [
+      /@lea\.cuisine|camille_cuisine|azur_recette_tt/,
+      /(1er|\d{1,2}) [a-zéû]+\.? \d{4}/,
+      /INFLUX-[0-9A-Z]+/,
+      /(?<=\/url: ).+/,
+    ],
+  };
+}
+
+const HUB_PATH = "/fr/compte/verifications";
+const OWNERSHIP_PATH =
+  "/fr/compte/profil/verification/propriete?network=tiktok";
+const TIKTOK_LINE = {
+  verification: [],
+  networks: [{ networkCode: "tiktok", handle: "azur_recette_tt" }],
+} as const;
+const OWNERSHIP_PAGE_HEAD = `${ACCOUNT_PAGE} > header`;
+
+/** The click that opens the request, then the code on screen. */
+async function askCode(page: Page): Promise<void> {
+  await page
+    .getByRole("button", {
+      name: frVerification.ownership.affirm.continue,
+      exact: true,
+    })
+    .click();
+  await page.locator("[data-ownership-code]").waitFor();
+}
+
+/** The code asked, then the request sent: the second step. */
+async function sendRequest(page: Page): Promise<void> {
+  await askCode(page);
+  await page
+    .getByRole("button", {
+      name: frVerification.ownership.code.pasted,
+      exact: true,
+    })
+    .click();
+  await page.locator('[data-step="confirm"]').waitFor();
+}
+
+const VERIFICATION_COUPLES: readonly VisualCouple[] = [
+  // E14.1, a badge, a badge to refresh, a refusal open to contest and a network with nothing filled in.
+  verificationCouple(
+    "E14.1",
+    "hub",
+    HUB_PATH,
+    {
+      verification: [
+        {
+          kind: "badge",
+          networkCode: "instagram",
+          level: "account_verified",
+          state: "active",
+        },
+        {
+          kind: "badge",
+          networkCode: "instagram",
+          level: "audience_verified",
+          state: "to_refresh",
+        },
+        {
+          kind: "refusal",
+          networkCode: "tiktok",
+          reason: "ownership_not_proven",
+        },
+      ],
+      networks: [{ networkCode: "youtube", handle: null }],
+    },
+    [
+      {
+        name: "E14.1-S02",
+        mockup: ".vp-head p.c2",
+        app: `${ACCOUNT_HEAD} > p`,
+      },
+      {
+        name: "E14.1-S03",
+        mockup: ".notice--warning",
+        app: `${ACCOUNT_PAGE} > div:has(a[href^="#reseau-"])`,
+      },
+      {
+        name: "E14.1-S04",
+        mockup: ".sec > h2",
+        app: "[data-verification-line] > h2",
+      },
+      {
+        name: "E14.1-S05",
+        mockup: ".badge--verified",
+        app: '[data-badge="account_verified"] > :first-child',
+      },
+      {
+        name: "E14.1-S07",
+        mockup: ".badge--error",
+        app: '[data-request="refused"] > :first-child',
+      },
+      {
+        name: "E14.1-S08",
+        mockup: ".sec .v > .link.sm",
+        app: '[data-verification-action="fillIdentifier"]',
+      },
+      {
+        name: "E14.1-S09",
+        mockup: ".badge--warning",
+        app: '[data-badge="audience_verified"] > :first-child',
+      },
+      {
+        name: "E14.1-S10",
+        mockup: "#v-tt .vrow:last-child .why",
+        app: '[data-verification-line="tiktok"] [data-verification-row="audience_verified"] > div > p',
+      },
+      { name: "E14.1-S11", mockup: ".vp > p.xs", app: `${ACCOUNT_PAGE} > p` },
+    ],
+  ),
+  // E14.1, one network filled in and nothing verified: the button of the proof, the condition of the audience.
+  verificationCouple("E14.1", "hub-vide", HUB_PATH, { verification: [] }, [
+    { name: "E14.1-S02", mockup: ".vp-head p.c2", app: `${ACCOUNT_HEAD} > p` },
+    {
+      name: "E14.1-S04",
+      mockup: "#h-ig",
+      app: "[data-verification-line] > h2",
+    },
+    {
+      name: "E14.1-S06",
+      mockup: "#v-ig .btn--secondary",
+      app: '[data-verification-action="start"]',
+    },
+    {
+      name: "E14.1-S10",
+      mockup: '#v-ig .vrow:last-child .why[data-when="hub-vide"]',
+      app: '[data-verification-row="audience_verified"] > div > p',
+    },
+    { name: "E14.1-S11", mockup: ".vp > p.xs", app: `${ACCOUNT_PAGE} > p` },
+  ]),
+  // E14.2, the code and its instructions, then the request sent.
+  verificationCouple(
+    "E14.2",
+    "propriete",
+    OWNERSHIP_PATH,
+    TIKTOK_LINE,
+    [
+      {
+        name: "E14.2-S01",
+        mockup: ".vp-meta",
+        app: "[data-step]",
+      },
+      {
+        name: "E14.2-S02",
+        mockup: ".aff h3",
+        app: "[data-check-lists] h3",
+      },
+      {
+        name: "E14.2-S03",
+        // The box, not its value: the code is drawn at each request and its width follows its letters.
+        mockup: ".vp .code",
+        app: "[data-ownership-code] > div:first-child",
+      },
+      {
+        name: "E14.2-S04",
+        mockup: ".sec ol.steps li",
+        app: `${ACCOUNT_PAGE} section ol > li`,
+      },
+      {
+        name: "E14.2-S05",
+        mockup: ".notice--info",
+        app: `${ACCOUNT_PAGE} > div > div:has(+ details)`,
+      },
+      {
+        name: "E14.2-S06",
+        mockup: "details.fold > summary",
+        app: `${ACCOUNT_PAGE} details > summary`,
+      },
+      {
+        name: "E14.2-S07",
+        mockup: ".actions .btn--primary",
+        app: `${ACCOUNT_PAGE} > div > div:last-child > button:first-child`,
+      },
+    ],
+    askCode,
+  ),
+  verificationCouple(
+    "E14.2",
+    "propriete-envoyee",
+    OWNERSHIP_PATH,
+    TIKTOK_LINE,
+    [
+      {
+        name: "E14.2-S01",
+        mockup: `.vp-head .t-page`,
+        app: `${OWNERSHIP_PAGE_HEAD} h1`,
+      },
+      {
+        name: "E14.2-S03",
+        // The box, not its value: the code is drawn at each request and its width follows its letters.
+        mockup: ".vp .code",
+        app: "[data-ownership-code] > div:first-child",
+      },
+      {
+        name: "E14.2-S05",
+        mockup: ".notice--info",
+        app: `${ACCOUNT_PAGE} > div > div:has(+ div a)`,
+      },
+      {
+        name: "E14.2-S08",
+        mockup: ".notice--success",
+        app: `${ACCOUNT_PAGE} > div > div:first-child`,
+      },
+      {
+        name: "E14.2-S09",
+        mockup: '.actions[data-when="propriete-envoyee"] .btn',
+        app: `${ACCOUNT_PAGE} a[href$="/compte/verifications"][class*="border"]`,
+      },
+    ],
+    sendRequest,
+  ),
+];
+
 const ENTRY_ROOT = '[data-theme="keo"] > .min-h-dvh';
 const ENTRY_HEADER = `${ENTRY_ROOT} > header`;
 const ENTRY_MAIN = `${ENTRY_ROOT} > main`;
@@ -1122,6 +1366,7 @@ export const VISUAL_COUPLES: readonly VisualCouple[] = [
     reachOtherRole,
   ),
   ...ACCOUNT_COUPLES,
+  ...VERIFICATION_COUPLES,
 ];
 
 const COUPLE_ID = /^(E\d{2}[a-z]?(?:\.\d)?):([a-z0-9-]+)$/;

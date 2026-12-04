@@ -139,6 +139,8 @@ export async function loadCreatorSpace(
     profile?: "bare" | "without-portfolio" | "published";
     language?: "fr" | "en";
     verification?: boolean | readonly CreatorVerificationLine[];
+    /** With `verification`: more lines of networks, with a handle or with nothing filled in yet. */
+    networks?: readonly { networkCode: string; handle: string | null }[];
   } = {},
 ): Promise<CreatorSpace> {
   const profile = options.profile ?? "bare";
@@ -186,6 +188,9 @@ export async function loadCreatorSpace(
       if (network !== "instagram" && handle !== undefined) {
         await seedNetworkLine(sql, member.accountId, network, handle);
       }
+    }
+    for (const { networkCode, handle } of options.networks ?? []) {
+      await seedNetworkLine(sql, member.accountId, networkCode, handle);
     }
     for (const line of lines) {
       if (line.kind === "badge") {

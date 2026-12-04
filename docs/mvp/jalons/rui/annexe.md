@@ -50,6 +50,16 @@ Budget e2e (CI) : 02 +5 s, 03 +4 s, 04 +3 s, 05 +5 s, 06 +3 s = **+20 s**, mesur
   perdues dans `verification-creator.spec.ts` (657 l.) et `verification-lifecycle.spec.ts` (254 l.) ; demande ouverte
   au clic (E14-Q2) qui change les parcours e2e ; nom de fichier ; page de marque sans lien (F0 Q5) ; budget e2e.
 - Micro-écarts `EC-RUI-*` : inscrits ici en fin de commit, au choix le plus sûr.
+- EC-RUI-02-1 : sur « Mes vérifications », les gestes d'audience sont des liens jusqu'à 03 (ouvrir la demande ici
+  mènerait à l'ancien E14.3 sans la mention RG96 avant dépôt) ; 03 passe `start`, `restart`, `refresh` en `open` (`hubOf`).
+- EC-RUI-02-2 : `verif.expiry.removed` sans état observable (un badge retiré n'est plus servi) : non affichée.
+- EC-RUI-02-3 : C52 au plus simple : `once` ne pose que `data-once` ; pas d'entrée `SHARED_CATALOGUE`.
+- EC-RUI-02-4 : ligne d'audience omise quand l'identifiant manque (maquette) ; demande d'audience expirée dite avec
+  la phrase du code expiré, comme avant ; libellé de niveau en paragraphe, pas en titre (TK3.1, maquette `span`).
+- EC-RUI-02-5 : colonne des niveaux à `--size-property-label-reading-compact` (B) ; `--grid-verification-row` collerait
+  à la maquette : à trancher en F1 avec RUI-02-D1..D20 (`e2e/visual/app-deviations.ts`, dont icône info de C17).
+- EC-RUI-02-6 : budget e2e +5 s non mesurable avant la CI ; estimation locale à 1 worker : environ +7 s
+  (`verification-hub` 4,2 s, ajouts de `verification-lifecycle`) : à confronter à la CI, accord du fondateur si dépassé.
 
 ## Revue
 (rempli par `/jalon-run` : `RUIT-n`, `RUIS-n`, une ligne chacun)

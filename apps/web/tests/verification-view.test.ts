@@ -496,11 +496,11 @@ describe("the step of the ownership journey, read back from the API", () => {
     expect(audienceOnly.step).toBe("affirm");
   });
 
-  it("numbers the screens one to three, the end counting as the third, and cancels before a decision only", () => {
-    expect(OWNERSHIP_STEP_COUNT).toBe(3);
+  it("numbers two steps, the affirmation and the code in the first, the end counting as the second, and cancels before a decision only", () => {
+    expect(OWNERSHIP_STEP_COUNT).toBe(2);
     expect(
       (["affirm", "code", "confirm", "done"] as const).map(stepNumberOf),
-    ).toEqual([1, 2, 3, 3]);
+    ).toEqual([1, 1, 2, 2]);
     expect(isCancellable(request("draft"))).toBe(true);
     expect(isCancellable(request("pending"))).toBe(true);
     for (const status of [

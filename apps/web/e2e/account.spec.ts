@@ -383,9 +383,11 @@ function languageLink(page: Page, to: "fr" | "en") {
   return page.locator(`a[hreflang="${to}"]:visible`);
 }
 
-// The creator's profile leads the four pages common to both spaces (L2D, commit 12).
+// The creator's profile (L2D, commit 12) and « Mes vérifications » (RUI-02, E14.1-CA01) lead the four pages
+// common to both spaces.
 const HUB_ROWS = [
   "accountProfileCreator",
+  "accountVerifications",
   "accountDetails",
   "accountPreferences",
   "accountSessions",
@@ -395,6 +397,7 @@ const HUB_ROWS = [
 const HUB_PATHS = {
   fr: {
     accountProfileCreator: "/fr/compte/profil",
+    accountVerifications: "/fr/compte/verifications",
     accountDetails: "/fr/compte/informations",
     accountPreferences: "/fr/compte/preferences",
     accountSessions: "/fr/compte/sessions",
@@ -402,6 +405,7 @@ const HUB_PATHS = {
   },
   en: {
     accountProfileCreator: "/en/account/profile",
+    accountVerifications: "/en/account/verifications",
     accountDetails: "/en/account/details",
     accountPreferences: "/en/account/preferences",
     accountSessions: "/en/account/sessions",
@@ -409,7 +413,7 @@ const HUB_PATHS = {
   },
 } as const;
 
-test("E20.1-T01, E20.1-CA01, E20.1-CA02: the page-menu lists the five pages of mon compte of a creator, its profile first, in French then in English (17 §6.0, D74)", async ({
+test("E20.1-T01, E20.1-CA01, E20.1-CA02: the page-menu lists the six pages of mon compte of a creator, its profile first, in French then in English (17 §6.0, D74)", async ({
   page,
 }) => {
   await seedMember(page, {

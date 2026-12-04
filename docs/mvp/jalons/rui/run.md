@@ -8,7 +8,7 @@
 | S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | fait | modele-secu.md : aucun veto ; 67 clés gelées ; nom de fichier jamais lu, même à l'envoi ; textes gelés ouverts ; seau 2 unités ; I-4 02 03 05 06 |
 | 00 | 00.md | commit | sonnet | medium | product-owner | fait | D95 ; 17, 08 §J, 18 §12.8, 06a, 06b amendés ; 06 intact ; écarts F1 non inscrits en 06b §7 avant accord |
 | 01 | 01.md | commit | sonnet | high | expert-marketing | fait | 67 clés gelées égales à fe1cfe8e ; 79 neuves, 8 modifiées, 12 retirées ; EN relu à F1 ; 03 : aucun chiffre servi par /v1/me/verification |
-| 02 | 02.md | commit | sonnet | high | dev-react-node | à faire | |
+| 02 | 02.md | commit | sonnet | high | dev-react-node | fait | visite : 0 POST, demande au clic seul ; badges mot pour mot ; audience en liens jusqu'à 03 ; RUI-02-D1..D20 en F1 ; budget e2e à mesurer en CI |
 | 03 | 03.md | commit | opus | high | dev-react-node | à faire | |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | |
 | 05 | 05.md | commit | opus | high | dev-react-node | à faire | |

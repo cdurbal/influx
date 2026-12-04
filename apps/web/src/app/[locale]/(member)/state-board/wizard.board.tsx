@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CodeBox } from "@/components/member/ui/CodeBox";
 import { NumberedSteps } from "@/components/member/ui/NumberedSteps";
 import { Notice } from "@/components/member/ui/Notice";
 import { OtpField } from "@/components/member/ui/OtpField";
@@ -14,6 +15,18 @@ import { BoardSection, BoardState } from "./board-section.board";
 // The cells that hold a wizard are named « page-header-… »: a wizard writes the `h1` of its page, and the guard of the
 // board counts one `h1` in each of them and exactly one outside (RUB-A §4).
 const TEXTS = {
+  codeTitle: "Code à emporter",
+  codeNote:
+    "C52 : la valeur à emporter (20 px, sélectionnée d'un clic) et « Copier », qui passe à « Code copié » pendant 2 s ; " +
+    "la copie et son échec sont annoncés. Un code est sur la surface relevée, un lien sur la page avec un contour fort.",
+  codeStates: { code: "Code de vérification", link: "Lien à usage unique" },
+  codeValue: "INFLUX-7KQ4M2XP",
+  codeLink: "exemple.influx.test/invitation/7KQ4M2XP",
+  codeCopy: "Copier",
+  codeCopied: "Code copié",
+  codeLinkCopied: "Lien copié",
+  codeFailed:
+    "La copie n'a pas fonctionné : sélectionnez le code et copiez-le à la main.",
   wizardTitle: "Assistant",
   wizardNote:
     "C41 : une boîte de 768 px (une carte dès 768 px, aucune sur téléphone), la tête (titre, compte, segments de 6 px dont " +
@@ -486,6 +499,38 @@ function StepsStates() {
   );
 }
 
+function CodeBoxStates() {
+  return (
+    <BoardSection
+      component="code-box"
+      title={TEXTS.codeTitle}
+      note={TEXTS.codeNote}
+    >
+      <BoardState state="code" label={TEXTS.codeStates.code}>
+        <CodeBox
+          variant="code"
+          value={TEXTS.codeValue}
+          copyLabel={TEXTS.codeCopy}
+          copiedLabel={TEXTS.codeCopied}
+          failedLabel={TEXTS.codeFailed}
+          className="w-full"
+        />
+      </BoardState>
+      <BoardState state="link" label={TEXTS.codeStates.link}>
+        <CodeBox
+          variant="link"
+          once
+          value={TEXTS.codeLink}
+          copyLabel={TEXTS.codeCopy}
+          copiedLabel={TEXTS.codeLinkCopied}
+          failedLabel={TEXTS.codeFailed}
+          className="w-full"
+        />
+      </BoardState>
+    </BoardSection>
+  );
+}
+
 export function WizardBoard() {
   return (
     <>
@@ -493,6 +538,7 @@ export function WizardBoard() {
       <RecapStates />
       <OtpStates />
       <StepsStates />
+      <CodeBoxStates />
     </>
   );
 }

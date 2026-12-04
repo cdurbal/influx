@@ -327,7 +327,7 @@ export function canRestartOwnership(view: RefusalView): boolean {
 
 // --- The steps of the ownership journey ------------------------------------------------------
 
-/** The three screens of the journey, plus the end of it once the badge is granted (08 §C; 17 §5.3). */
+/** The moments of the journey, plus the end of it once the badge is granted (08 §C; 17 §5.3; E14.2). */
 export type OwnershipStep = "affirm" | "code" | "confirm" | "done";
 
 export type OwnershipJourney = {
@@ -369,12 +369,15 @@ export function ownershipJourneyOf(
   return { ...base, step: "affirm", request: null, previous: row.request };
 }
 
-/** The position of a step among the three screens, for "Étape 2 sur 3" (the end counts as the third). */
+/**
+ * The position of a moment among the two steps of E14.2, for "Étape 1 sur 2" (RUI-02): what the badge
+ * affirms and the code are one step, the request sent the other (the end counts as the second).
+ */
 export function stepNumberOf(step: OwnershipStep): number {
-  return step === "affirm" ? 1 : step === "code" ? 2 : 3;
+  return step === "affirm" || step === "code" ? 1 : 2;
 }
 
-export const OWNERSHIP_STEP_COUNT = 3;
+export const OWNERSHIP_STEP_COUNT = 2;
 
 /** The line a request can still be cancelled on: before any decision (08 RG50). */
 export function isCancellable(request: OwnRequest): boolean {

@@ -26,6 +26,7 @@ import {
   outcomeViewOf,
   revocationViewOf,
   targetOfDecision,
+  targetOfDispute,
 } from "./dispute-view";
 import { formatVerificationDate } from "./verification-view";
 
@@ -192,10 +193,7 @@ function DisputeFollowUp({
 }) {
   const t = useTranslations("verification");
   const locale = useLocale();
-  const target: AppealTarget =
-    dispute.requestId !== null
-      ? { kind: "refusal", requestId: dispute.requestId }
-      : { kind: "revocation", badgeId: dispute.badgeId ?? "" };
+  const target = targetOfDispute(dispute);
   return (
     <div className="flex flex-col gap-2" data-dispute={dispute.state}>
       {dispute.state === "open" ? (

@@ -9,8 +9,10 @@
 import type { OwnBadge } from "@influx/contracts/verification";
 import { useLocale, useTranslations } from "next-intl";
 import { Notice } from "@/components/member/ui/Notice";
+import { StatusBadge } from "@/components/member/ui/StatusBadge";
 import { VerifiedBadge } from "@/components/member/ui/VerifiedBadge";
 import { MEMBER_FIELD_HELP_CLASSES } from "@/components/member/ui/field-classes";
+import { ClockIcon } from "@/components/ui/icons";
 import {
   badgeKeysOf,
   badgeNoticeOf,
@@ -21,10 +23,13 @@ import {
 export function BadgeLine({
   badge,
   network,
+  warning = "notice",
 }: {
   badge: OwnBadge;
   /** The name of the network, in the language of the page. */
   network: string;
+  /** How a badge that needs an action is written: the notice, or the state in a line (E14, RUI-B §2). */
+  warning?: "notice" | "state";
 }) {
   const t = useTranslations("verification");
   const locale = useLocale();
@@ -57,12 +62,16 @@ export function BadgeLine({
       data-badge={badge.level}
       data-badge-state={badge.state}
     >
-      {keys.needsAction ? (
+      {!keys.needsAction ? (
+        <VerifiedBadge text={label} />
+      ) : warning === "notice" ? (
         <Notice tone="warning" announce={false}>
           {label}
         </Notice>
       ) : (
-        <VerifiedBadge text={label} />
+        <StatusBadge tone="warning" variant="text" icon={ClockIcon}>
+          {label}
+        </StatusBadge>
       )}
       {notice === null ? null : (
         <p data-badge-notice={notice.key}>

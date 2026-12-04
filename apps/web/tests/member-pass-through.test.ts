@@ -16,6 +16,7 @@ import { CardActions } from "@/components/member/ui/CardActions";
 import { CheckLists } from "@/components/member/ui/CheckLists";
 import { ChipList } from "@/components/member/ui/ChipList";
 import { ChoiceGroup } from "@/components/member/ui/ChoiceGroup";
+import { CodeBox } from "@/components/member/ui/CodeBox";
 import { CounterBadge } from "@/components/member/ui/CounterBadge";
 import { DateField } from "@/components/member/ui/DateField";
 import { Dialog } from "@/components/member/ui/Dialog";
@@ -204,6 +205,15 @@ const RENDERINGS = {
       { ...GROUP_TEXTS, type: "radio", name: "one", value: null },
       GROUP,
     ),
+  ],
+  CodeBox: [
+    shape("code", CodeBox, {
+      value: "INFLUX-7KQ4M2XP",
+      copyLabel: "Copy",
+      copiedLabel: "Copied",
+      failedLabel: "Failed",
+      variant: "code",
+    }),
   ],
   CounterBadge: [shape("pill", CounterBadge, { count: 3, label: "3 new" })],
   DateField: [

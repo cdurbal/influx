@@ -15,11 +15,11 @@ export type GestureRunner<Gesture extends string> = {
   busy: Gesture | null;
   /** What the last refused call means, null once another gesture starts. */
   failure: Failure | null;
-  /** Runs one gesture; ignored while another one runs. */
+  /** Runs one gesture; ignored while another one runs. True when the call was accepted. */
   run: (
     gesture: Gesture,
     call: () => Promise<RelayResult<unknown>>,
-  ) => Promise<void>;
+  ) => Promise<boolean>;
   /** Forgets the last failure (a screen that starts a gesture of its own, such as a deposit). */
   clearFailure: () => void;
 };
@@ -38,9 +38,9 @@ export function useGestureRunner<Gesture extends string>(options: {
     async (
       gesture: Gesture,
       call: () => Promise<RelayResult<unknown>>,
-    ): Promise<void> => {
+    ): Promise<boolean> => {
       if (running.current) {
-        return;
+        return false;
       }
       running.current = true;
       setBusy(gesture);
@@ -49,7 +49,9 @@ export function useGestureRunner<Gesture extends string>(options: {
         const result = await call();
         if (result.kind === "ok") {
           await reload();
-        } else if (result.kind === "unauthenticated") {
+          return true;
+        }
+        if (result.kind === "unauthenticated") {
           onSignedOut();
         } else {
           const refused = failureOf(result);
@@ -58,6 +60,7 @@ export function useGestureRunner<Gesture extends string>(options: {
             await reload();
           }
         }
+        return false;
       } finally {
         running.current = false;
         setBusy(null);

@@ -3,7 +3,36 @@
     "ownership": "Verify my account",
     "audience": "Verify my audience",
     "brand": "Verify my brand",
-    "appeal": "Appeal a decision"
+    "appeal": "Appeal a decision",
+    "hub": "My verifications"
+  },
+  "hub": {
+    "return": "Back to my verifications",
+    "title": "My verifications",
+    "lead": "A badge states what an INFLUX agent has observed first-hand, from evidence, on a given date. It is shown next to the network concerned.",
+    "due": {
+      "title": "{count, plural, one {# verification needs your attention} other {# verifications need your attention}}",
+      "resume": "{network}: {level, select, audience {upload to resume} other {account verification to resume}}",
+      "renew": "{network}: code expired, to be renewed",
+      "reconfirm": "{network}: account to be reconfirmed",
+      "refresh": "{network}: audience to be refreshed before {date}",
+      "restart": "{network}: {level, select, audience {audience to be verified again} other {account to be verified again}}",
+      "refused": "{network}: {level, select, audience {audience request refused} other {account request refused}}, open to appeal until {date}",
+      "revoked": "{network}: {level, select, audience {audience badge removed} other {account badge removed}}, open to appeal until {date}"
+    },
+    "section": {
+      "noHandle": "handle and link to be added"
+    },
+    "level": {
+      "account": "Ownership"
+    },
+    "revokedOn": "Badge removed on {date}",
+    "empty": {
+      "title": "No network to verify yet",
+      "text": "Add a network to your profile: you can then ask for its verification here.",
+      "cta": "Complete my profile"
+    },
+    "advertiserQuote": "What a brand reads next to a badge: “{sentence}”"
   },
   "verif": {
     "badge": {
@@ -35,7 +64,7 @@
       "freshness": "Your screenshot must cover a period ending less than 30 days ago."
     },
     "request": {
-      "pending": "Your request is being reviewed. We answer within 1 business day.",
+      "pending": "Your request is being reviewed.",
       "duplicate": "A request for this network has been open since {date}.",
       "expired": "Your code has expired. You can generate a new one."
     },
@@ -209,13 +238,13 @@
     "retry": "Try again",
     "steps": {
       "progress": "Step {current} of {total}: {name}",
-      "affirm": "What the badge states",
       "code": "Copy the code",
       "confirm": "Confirmation"
     },
     "affirm": {
       "title": "What this badge states",
       "intro": "Once an INFLUX agent has seen the code on your profile, the badge states four things, and not one more.",
+      "yesTitle": "What the “Account verified” badge states",
       "items": {
         "fact": "That a precise fact was observed: here, that this account belongs to the registered creator.",
         "evidence": "That it was observed from evidence, not from a declaration: the agent reads the code on your public profile.",
@@ -239,7 +268,6 @@
       "continue": "I understand, get my code"
     },
     "code": {
-      "title": "Copy your code",
       "label": "Your code",
       "copy": "Copy",
       "copied": "Code copied",
@@ -257,6 +285,12 @@
         "threads": "Where to paste it: in the bio of your Threads profile.",
         "other": "Where to paste it: in a public, editable field of your profile, such as the bio or the description."
       },
+      "steps": {
+        "paste": "Paste the code, then save.",
+        "send": "Come back here and send your request."
+      },
+      "observed": "We check it online ourselves. You can remove it as soon as the check is recorded.",
+      "fold": "What is not enough, and private accounts",
       "public": "Your account must be viewable without logging in: if the code is not publicly visible, ownership is not established.",
       "notAccepted": {
         "title": "What we do not accept",
@@ -269,13 +303,12 @@
         "video": "a video call",
         "credentials": "handing over credentials"
       },
-      "pasted": "I pasted the code",
+      "pasted": "I have pasted the code: send my request",
       "renew": "New code",
       "renewExpired": "Generate a new code",
       "renewHelp": "A new code replaces the previous one right away."
     },
     "confirm": {
-      "title": "Request sent",
       "body": "Request sent. An INFLUX agent will verify your account.",
       "keepCode": "Leave the code in your bio until the check is recorded. You can then remove it.",
       "state": "The state of the request is shown in the line of this network on your profile.",

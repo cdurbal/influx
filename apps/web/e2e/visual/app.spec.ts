@@ -273,6 +273,10 @@ const CASES_OF_COUPLE: Readonly<Record<string, string>> = {
   "E20.3:email": "RUE-T3, E20.3-T01, E20.3-CA01",
   "E20.4:preferences": "RUE-T3, E20.4-T01, E20.4-CA01, E20.4-CA02",
   "E20.5:sessions": "RUE-T3, E20.5-T01, E20.5-CA01, E20.5-CA03",
+  "E14.1:hub": "RUI-T4, E14.1-T02, E14.1-CA02, E14.1-CA04, E14.1-CA06",
+  "E14.1:hub-vide": "RUI-T4, E14.1-T01, E14.1-CA05",
+  "E14.2:propriete": "RUI-T4, E14.2-T01, E14.2-CA01 à CA05",
+  "E14.2:propriete-envoyee": "RUI-T4, E14.2-T02, E14.2-CA06",
 };
 
 for (const couple of VISUAL_COUPLES) {

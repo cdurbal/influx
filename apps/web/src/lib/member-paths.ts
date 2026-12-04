@@ -24,6 +24,7 @@ export type MemberPage =
   | "accountDetails"
   | "accountProfile"
   | "accountProfilePreview"
+  | "accountVerifications"
   | "accountVerificationOwnership"
   | "accountVerificationAudience"
   | "accountVerificationAppeal"
@@ -90,8 +91,14 @@ export const MEMBER_PAGE_SLUGS: Readonly<
     fr: "compte/profil/apercu",
     en: "account/profile/preview",
   },
+  // "Mes vérifications" (17 §5.3; E14.1; RUI-02): every network and its two levels, the second page of a
+  // creator's rubric; no brand has it.
+  accountVerifications: {
+    fr: "compte/verifications",
+    en: "account/verifications",
+  },
   // "Faire vérifier mon compte" (17 §5.3, C3; L2E): the ownership journey of one network line, a child of
-  // the profile (modele.md §6); the network is the `network` of the query, never a segment (J4S-7).
+  // "Mes vérifications" (RUI-02); the network is the `network` of the query, never a segment (J4S-7).
   accountVerificationOwnership: {
     fr: "compte/profil/verification/propriete",
     en: "account/profile/verification/ownership",
@@ -156,12 +163,18 @@ export type AccountPage = (typeof ACCOUNT_PAGES)[number];
 export const PROFILE_ACCOUNT_PAGE =
   "accountProfile" as const satisfies MemberPage;
 
+/** "Mes vérifications" (E14.1; RUI-02): after the profile in a creator's rubric, absent from a brand's. */
+export const VERIFICATIONS_ACCOUNT_PAGE =
+  "accountVerifications" as const satisfies MemberPage;
+
 /** Every page of the rubric "mon compte" a member can have in its column. */
-export type AccountSubPage = AccountPage | typeof PROFILE_ACCOUNT_PAGE;
+export type AccountSubPage =
+  AccountPage | typeof PROFILE_ACCOUNT_PAGE | typeof VERIFICATIONS_ACCOUNT_PAGE;
 
 /**
- * The pages that hang below another one in the column: the profile stays the active sub-entry while
- * a creator verifies a network line (L2E, commit 18). They are not entries of their own.
+ * The pages that hang below another one in the column: "Mes vérifications" stays the active sub-entry
+ * while a creator verifies an account (RUI-02), the profile while he verifies an audience or contests
+ * a decision. They are not entries of their own.
  */
 export const PARENT_PAGES: Readonly<Partial<Record<MemberPage, MemberPage>>> = {
   advertiserCampaign: "advertiserCampaigns",
@@ -170,7 +183,7 @@ export const PARENT_PAGES: Readonly<Partial<Record<MemberPage, MemberPage>>> = {
   advertiserCreatorProfile: "advertiserCreators",
   advertiserShortlist: "advertiserShortlists",
   accountProfilePreview: PROFILE_ACCOUNT_PAGE,
-  accountVerificationOwnership: PROFILE_ACCOUNT_PAGE,
+  accountVerificationOwnership: VERIFICATIONS_ACCOUNT_PAGE,
   accountVerificationAudience: PROFILE_ACCOUNT_PAGE,
   accountVerificationAppeal: PROFILE_ACCOUNT_PAGE,
   accountBrandVerification: PROFILE_ACCOUNT_PAGE,
@@ -227,10 +240,13 @@ export function appealHref(target: AppealTarget, locale: AppLocale): string {
 
 /**
  * The pages of "mon compte" a member reaches, in the order of the column and the page-menu: the
- * same for both roles since L2D (the role only decides which screen the profile page holds).
+ * profile (the role decides which screen it holds), for a creator "Mes vérifications" (RUI-02),
+ * then the pages common to both. Without a role, the pages common to both roles.
  */
-export function accountPagesOf(): readonly AccountSubPage[] {
-  return [PROFILE_ACCOUNT_PAGE, ...ACCOUNT_PAGES];
+export function accountPagesOf(role?: SignupDoor): readonly AccountSubPage[] {
+  return role === "creator"
+    ? [PROFILE_ACCOUNT_PAGE, VERIFICATIONS_ACCOUNT_PAGE, ...ACCOUNT_PAGES]
+    : [PROFILE_ACCOUNT_PAGE, ...ACCOUNT_PAGES];
 }
 
 /**

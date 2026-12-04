@@ -16,6 +16,7 @@
     "items": {
       "accountProfile": "Votre marque, ce que vous cherchez, votre interlocuteur",
       "accountProfileCreator": "Votre alias, votre présentation, votre ligne éditoriale",
+      "accountVerifications": "Faire vérifier vos comptes et votre audience, suivre vos demandes.",
       "accountDetails": "Adresse e-mail, pays, langue",
       "accountPreferences": "Les e-mails que vous recevez",
       "accountSessions": "Les appareils connectés à votre compte",
@@ -26,6 +27,7 @@
     "accountDetails": "Mes informations",
     "accountProfile": "Profil de marque",
     "accountProfileCreator": "Mon profil",
+    "accountVerifications": "Mes vérifications",
     "accountPreferences": "Mes préférences",
     "accountSessions": "Mes sessions",
     "accountData": "Mes données"

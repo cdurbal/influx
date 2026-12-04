@@ -20,6 +20,36 @@ const WCAG_AA_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 /** WCAG 2.2 AA on top (target size, focus not obscured), for the screens of D73 (18 §12.1 TD7). */
 const WCAG_22_TAGS = [...WCAG_AA_TAGS, "wcag22aa"];
 
+/**
+ * The order of the headings (axe `heading-order`, a best practice outside the WCAG tags run below): the
+ * screens whose card names it (E14.2-T01) ask for it, after a pass of `expectNoAxeViolation`.
+ */
+export async function expectHeadingOrder(
+  page: Page,
+  screen: string,
+): Promise<void> {
+  const skipped = await page.evaluate(async () => {
+    const runner = (
+      window as unknown as {
+        axe: {
+          run: (
+            context: Document,
+            options: object,
+          ) => Promise<{ violations: Violation[] }>;
+        };
+      }
+    ).axe;
+    const result = await runner.run(document, {
+      runOnly: { type: "rule", values: ["heading-order"] },
+      resultTypes: ["violations"],
+    });
+    return result.violations.flatMap((violation) =>
+      violation.nodes.map((node) => node.target.join(" ")),
+    );
+  });
+  expect(skipped, `axe heading-order, ${screen}`).toEqual([]);
+}
+
 export async function expectNoAxeViolation(
   page: Page,
   screen: string,

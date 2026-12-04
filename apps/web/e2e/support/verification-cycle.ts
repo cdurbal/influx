@@ -20,13 +20,14 @@ export async function seedNetworkLine(
   sql: Sql,
   accountId: string,
   networkCode: string,
-  handle: string,
+  /** `null`: the line alone, neither handle nor link filled in yet. */
+  handle: string | null,
 ): Promise<void> {
   await sql`
     insert into profiles.creator_social_accounts
       (account_id, network_code, is_primary, handle, profile_url)
     values (${accountId}, ${networkCode}, false, ${handle},
-            ${PROFILE_URLS[networkCode]?.(handle) ?? null})`;
+            ${handle === null ? null : (PROFILE_URLS[networkCode]?.(handle) ?? null)})`;
 }
 
 async function lineIdOf(

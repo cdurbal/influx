@@ -172,6 +172,7 @@ describe("TD2.4: the active entry of each page", () => {
     accountDetails: "account",
     accountProfile: "account",
     accountProfilePreview: "account",
+    accountVerifications: "account",
     accountVerificationOwnership: "account",
     accountVerificationAudience: "account",
     accountVerificationAppeal: "account",
@@ -411,11 +412,16 @@ describe("TN1: the sub-entries of a rubric and the place of a page (D74, sn-fich
 });
 
 describe("L2B-11, L2D-12: the profile leads the pages of Compte, a brand's or a creator's (17 §4.2, §5.2, EC-L2B-7)", () => {
-  it("gives both roles their profile first, then the common pages (inverted at L2D: a creator used to have the common pages only)", () => {
+  it("gives both roles their profile first, then the common pages, a creator « Mes vérifications » between the two (inverted at L2D: a creator used to have the common pages only; RUI-02, E14.1-CA01)", () => {
     expect(accountPagesOf()).toEqual(["accountProfile", ...ACCOUNT_PAGES]);
+    expect(accountPagesOf("advertiser")).toEqual([
+      "accountProfile",
+      ...ACCOUNT_PAGES,
+    ]);
     expect(subEntriesOf("account", "advertiser")[0]).toBe("accountProfile");
     expect(subEntriesOf("account", "creator")).toEqual([
       "accountProfile",
+      "accountVerifications",
       ...ACCOUNT_PAGES,
     ]);
     // without a role: the pages common to both, as before
@@ -451,7 +457,7 @@ describe("L2B-11, L2D-12: the profile leads the pages of Compte, a brand's or a 
     expect(isTermsExempt("accountProfile")).toBe(false);
   });
 
-  it("addresses the ownership journey below the profile, in both languages, with the network in the query and the profile kept active (L2E 18)", () => {
+  it("addresses the ownership journey below « Mes vérifications », in both languages, with the network in the query and that page kept active (L2E 18, RUI-02)", () => {
     expect(MEMBER_PAGE_SLUGS.accountVerificationOwnership).toEqual({
       fr: "compte/profil/verification/propriete",
       en: "account/profile/verification/ownership",
@@ -479,15 +485,25 @@ describe("L2B-11, L2D-12: the profile leads the pages of Compte, a brand's or a 
       advertiserCreatorProfile: "advertiserCreators",
       advertiserShortlist: "advertiserShortlists",
       accountProfilePreview: "accountProfile",
-      accountVerificationOwnership: "accountProfile",
+      accountVerificationOwnership: "accountVerifications",
       accountVerificationAudience: "accountProfile",
       accountVerificationAppeal: "accountProfile",
       accountBrandVerification: "accountProfile",
     });
-    expect(activePlaceOf("accountVerificationOwnership")).toEqual({
-      entry: "account",
-      sub: "accountProfile",
+    expect(MEMBER_PAGE_SLUGS.accountVerifications).toEqual({
+      fr: "compte/verifications",
+      en: "account/verifications",
     });
+    for (const page of [
+      "accountVerifications",
+      "accountVerificationOwnership",
+    ] as const) {
+      expect(activePlaceOf(page), page).toEqual({
+        entry: "account",
+        sub: "accountVerifications",
+      });
+    }
+    expect(isTermsExempt("accountVerifications")).toBe(false);
     expect(ACCOUNT_PAGES).not.toContain("accountVerificationOwnership");
     expect(isTermsExempt("accountVerificationOwnership")).toBe(false);
   });
