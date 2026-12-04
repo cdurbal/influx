@@ -79,8 +79,8 @@ import { useCreatorVerification } from "./use-creator-verification";
 import { refusalContestOf } from "./verification-hub-view";
 import {
   EVIDENCE_MAX_MEBIBYTES,
-  audienceActionOf,
   audienceJourneyOf,
+  canRedepositAudience,
   doneUntilKeyOf,
   expectedPieceKeyOf,
   formatByteSize,
@@ -174,9 +174,7 @@ function AudienceView({ networkCode }: { networkCode: string }) {
         networkCode={networkCode}
         journey={journey}
         sentSince={row.request?.kind === "requested" ? row.request.since : null}
-        restartable={
-          audienceActionOf(row, isOwnershipEstablished(line)) === "restart"
-        }
+        restartable={canRedepositAudience(row, isOwnershipEstablished(line))}
         contest={refusalContestOf(verification.disputes, networkCode, row)}
         gestures={gestures}
         pageTitle={pageTitle}
@@ -269,7 +267,7 @@ function Journey({
   journey: AudienceJourney;
   /** The date the open request was sent, for « une demande est déjà en cours depuis le … » (RG14). */
   sentSince: string | null;
-  /** A refusal that leaves the journey open again (`audienceActionOf`). */
+  /** A new deposit may be asked under a refusal (`canRedepositAudience`). */
   restartable: boolean;
   /** The refusal written, while it may still be contested; null otherwise or while the decisions are unread. */
   contest: Extract<ContestableDecision, { kind: "refusal" }> | null;
@@ -316,6 +314,10 @@ function Journey({
     case "affirm":
       return journey.previous?.kind === "refused" ? (
         <div className={STAGE_CLASSES} data-step="affirm">
+          {journey.refresh && journey.badge !== null ? (
+            // a refused renewal takes nothing from the badge that stands (RUI-fix-2)
+            <RefreshNotice badge={journey.badge} network={network} />
+          ) : null}
           <Refusal
             previous={journey.previous}
             restartable={restartable}

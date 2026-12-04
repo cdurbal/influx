@@ -620,6 +620,19 @@ export function audienceActionOf(
 }
 
 /**
+ * Whether the audience page offers « Redéposer une capture » under a refusal: whenever the hub offers a
+ * new request, because the refusal points at the evidence (`restart`) or because the badge stands to be
+ * refreshed (`refresh`), whatever was refused (08 RG57, RG70; RUI-fix-2).
+ */
+export function canRedepositAudience(
+  row: LevelRow,
+  ownershipEstablished: boolean,
+): boolean {
+  const action = audienceActionOf(row, ownershipEstablished);
+  return action === "restart" || action === "refresh";
+}
+
+/**
  * Whether a refusal leaves the audience journey open again: the evidence to deposit again, or the
  * account to make public for the time of the reading (08 RG38bis, the likeliest refusal of an audience;
  * L2EU-1: without it the creator is left with no button). The other reasons point at the team or at the

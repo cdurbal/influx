@@ -15,7 +15,7 @@
 | 06 | 06.md | commit | sonnet | high | dev-react-node | fait | parcours en gabarit E14, textes D34 intacts, 1 clé neuve ; V/CodeBox et BackToProfile partagé retirés ; spec +1,8 s en local pour +3 s |
 | U | ux.md | ux | sonnet | high | expert-ux | fait | ux-constats.md : lu au code, rien vu à l'écran ; 3 « jalon » (fix-1 à fix-3), aucun bloquant ; RUI-0n-Dn en F1, accord recommandé |
 | fix-1 | fix-1.md | fix | sonnet | high | dev-react-node | fait | ownershipHeadOf : « condition remplie » si propriété établie, sinon état du compte à reconfirmer ; plancher 112 ; charter-headings laissé à la CI |
-| fix-2 | fix-2.md | fix | sonnet | high | dev-react-node | à faire | E14.3 : renouvellement refusé, badge et « Redéposer » gardés ; validé par le fondateur le 2026-12-04 |
+| fix-2 | fix-2.md | fix | sonnet | high | dev-react-node | fait | refus d'un renouvellement : badge à rafraîchir au-dessus ; « Redéposer » si restart ou refresh, au clic seul ; plancher 115 ; aucun e2e neuf |
 | fix-3 | fix-3.md | fix | sonnet | high | dev-react-node | à faire | E14.1 : un lien « Contester » par décision contestable ; validé par le fondateur le 2026-12-04 |
 | F1 | F1.md | fondateur | — | — | fondateur | à faire | |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |

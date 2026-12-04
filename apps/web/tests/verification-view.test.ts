@@ -28,6 +28,7 @@ import {
   audienceJourneyOf,
   badgeKeysOf,
   badgeNoticeOf,
+  canRedepositAudience,
   canRestartOwnership,
   doneUntilKeyOf,
   evidenceFailureOf,
@@ -932,6 +933,48 @@ describe("the button of the audience row (08 RG12, RG57)", () => {
       const name = key.split(".").slice(-1)[0] ?? "";
       expect(frVerification.line.cta).toHaveProperty(name);
       expect(enVerification.line.cta).toHaveProperty(name);
+    }
+  });
+});
+
+describe("the new deposit offered under a refusal of the audience (08 RG12, RG57, RG70; RUI-fix-2)", () => {
+  const TO_REFRESH = badge("audience_verified", "to_refresh");
+  const offered = (held: CreatorVerificationLine) =>
+    canRedepositAudience(
+      levelRowOf(held, "audience_verified"),
+      isOwnershipEstablished(held),
+    );
+
+  it("RUI-fix-2: without a badge, follows the refusal: offered when it points at the evidence, not when it points at the team", () => {
+    expect(offered(line([OWNED], [audienceRefused("evidence_too_wide")]))).toBe(
+      true,
+    );
+    expect(offered(line([OWNED], [audienceRefused("agency_managed")]))).toBe(
+      false,
+    );
+  });
+
+  it("RUI-fix-2: keeps the badge to refresh beside the refusal and offers the new deposit, whatever was refused", () => {
+    for (const reason of ["evidence_too_wide", "agency_managed"] as const) {
+      const held = line([OWNED, TO_REFRESH], [audienceRefused(reason)]);
+      expect(audienceJourneyOf(held), reason).toMatchObject({
+        stage: "affirm",
+        refresh: true,
+        badge: TO_REFRESH,
+        previous: { kind: "refused" },
+      });
+      expect(offered(held), reason).toBe(true);
+    }
+  });
+
+  it("RUI-fix-2: offers nothing while the ownership of the account is not established", () => {
+    for (const badges of [
+      [TO_REFRESH],
+      [badge("account_verified", "to_reconfirm"), TO_REFRESH],
+    ]) {
+      const held = line(badges, [audienceRefused("evidence_too_wide")]);
+      expect(audienceJourneyOf(held).stage).toBe("locked");
+      expect(offered(held)).toBe(false);
     }
   });
 });
