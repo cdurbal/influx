@@ -6,7 +6,7 @@
 | A | A.md | arbitrage | opus | xhigh | architecte | fait | modele-archi.md : aucune route ni champ ; brand-campaigns lu une fois, fiche prête ; parents par commit ; RUDT-6 accordé (05) ; V/CodeBox retiré en 06 |
 | B | B.md | arbitrage | sonnet | high | expert-ux | fait | modele-ux.md : E14 sans carte ; badge seul en 1re rangée de l'encadré (3 cases) ; RG96 ouvert avant dépôt (à S) ; aucun token |
 | S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | fait | modele-secu.md : aucun veto ; 67 clés gelées ; nom de fichier jamais lu, même à l'envoi ; textes gelés ouverts ; seau 2 unités ; I-4 02 03 05 06 |
-| 00 | 00.md | commit | sonnet | medium | product-owner | à faire | |
+| 00 | 00.md | commit | sonnet | medium | product-owner | fait | D95 ; 17, 08 §J, 18 §12.8, 06a, 06b amendés ; 06 intact ; écarts F1 non inscrits en 06b §7 avant accord |
 | 01 | 01.md | commit | sonnet | high | expert-marketing | à faire | |
 | 02 | 02.md | commit | sonnet | high | dev-react-node | à faire | |
 | 03 | 03.md | commit | opus | high | dev-react-node | à faire | |

@@ -725,7 +725,7 @@ d'appréciation exportée hors du périmètre qui la justifie.
 | `verif.ownership.codeExpiry` | Ce code est valable jusqu'au {date}. | This code is valid until {date}. |
 | `verif.evidence.instructions` | Ce que nous devons voir : le nom de votre compte, la période affichée, le nombre d'abonnés. Masquez ou recadrez tout ce qui concerne d'autres personnes. | What we need to see: your account name, the period shown, your follower count. Hide or crop anything about other people. |
 | `verif.evidence.freshness` | Votre capture doit couvrir une période se terminant il y a moins de 30 jours. | Your screenshot must cover a period ending less than 30 days ago. |
-| `verif.request.pending` | Votre demande est en cours d'examen. Nous répondons sous 1 jour ouvré. | Your request is being reviewed. We answer within 1 business day. |
+| `verif.request.pending` | Votre demande est en cours d'examen. | Your request is being reviewed. |
 | `verif.request.duplicate` | Une demande est déjà en cours pour ce réseau depuis le {date}. | A request for this network has been open since {date}. |
 | `verif.request.expired` | Votre code a expiré. Vous pouvez en générer un nouveau. | Your code has expired. You can generate a new one. |
 | `verif.expiry.reminder` | Votre audience vérifiée arrive à échéance le {date}. Déposez une capture récente pour la conserver. | Your verified audience expires on {date}. Upload a recent screenshot to keep it. |
@@ -734,6 +734,8 @@ d'appréciation exportée hors du périmètre qui la justifie.
 | `verif.revoked.notice` | Votre badge a été retiré : {reason} | Your badge was removed: {reason} |
 | `verif.dispute.open` | Vous pouvez contester cette décision pendant 30 jours. | You can appeal this decision for 30 days. |
 | `verif.advertiser.disclaimer` | Ce badge indique qu'un chiffre a été constaté sur pièce par INFLUX à la date affichée. Il ne garantit ni l'authenticité des abonnés, ni les résultats d'une campagne. | This badge means a figure was checked by INFLUX against evidence on the date shown. It does not guarantee follower authenticity or campaign results. |
+
+*(RUI-00, D95, 2026-12-04, RU-29)* `verif.request.pending` ne porte plus aucun délai chiffré (elle sert aussi au suivi « Marque vérifiée ») ; le SLA du backoffice (RG65) est inchangé.
 
 **RG94** — Notifications transactionnelles envoyées au créateur, toutes dans sa langue : demande reçue,
 code généré, **décision favorable**, **refus avec son message de motif**, rappel J-15, passage en « à

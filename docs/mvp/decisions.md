@@ -1,4 +1,4 @@
-# INFLUX — Registre des décisions (D1 à D94)
+# INFLUX — Registre des décisions (D1 à D95)
 
 > Déplacé depuis `CLAUDE.md` §13 le 2026-10-05. Registre résumé (sujet, statut) ; le texte intégral des colonnes d'origine est dans `decisions-detail.md` (§ Dxx), qui **fait foi en cas d'écart**. `CLAUDE.md` ne liste plus que les décisions ouvertes.
 
@@ -105,6 +105,7 @@ caractères au plus** (sujet, date, arbitre, l'essentiel du statut) : le reste v
 | D92 | Défilement du backoffice dès 1 024 px (RUC-A2, U-J1, U-J2) | Tranchée 2026-11-29 (`architecte` ; fondateur pour E-a, E-b), réalisée 2026-11-29 (`fix-1`) : la zone de travail défile sous la bande, pas la fenêtre ; colonne C59 collante et bornée par jetons dérivés, sans JavaScript. | § D92 |
 | D93 | Lot 3bis, jalon RUD : lectures d'API additives (RU-21 B) | Tranchée 2026-11-30 (fondateur F0 ; `architecte`, `expert-cybersecurite`, `expert-matching`), réalisée 2026-12-02 (clôture de RUD) : sélection jointe codée (RU-22) ; désactivation au Lot 5, avis RGPD avant production. | § D93 |
 | D94 | Lot 3bis, jalon RUE : entrée, accueils, compte | Tranchée 2026-12-02 (fondateur F0 ; quatre arbitres, aucun veto) : accueils au statut servi, aucun délai chiffré, 26 clés gelées, aucun token neuf. | § D94 |
+| D95 | Lot 3bis, jalon RUI : vérifications, page de marque | Tranchée 2026-12-04 (fondateur F0 ; quatre arbitres, aucun veto) : demande au geste, badges datés, 67 clés gelées, nom de fichier jamais lu, aucune route ni champ. | § D95 |
 
 > **Points ouverts de D72 (fiche de la zone de danger, close le 2026-10-28).** Défaut appliqué
 > entre parenthèses. **DZ-1** délai de grâce avant exécution (aucun ; fondateur après avis

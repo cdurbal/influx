@@ -1,4 +1,4 @@
-# INFLUX — Registre des décisions, texte intégral (D1 à D93)
+# INFLUX — Registre des décisions, texte intégral (D1 à D95)
 
 > Texte **mot pour mot** des colonnes Sujet, Arbitre, Statut et Échéance de chaque décision, déplacé de `decisions.md` le 2026-10-31 (PL-11, K10). **Fait foi en cas d'écart avec le registre** `decisions.md`, qui n'en garde qu'un résumé. Hors index des spécifications ; à lire par section (`Grep "^## D66 "`), jamais en entier.
 
@@ -1066,5 +1066,26 @@
 **Ce qui reste ouvert** : RU-14 (relecture EN à F1) ; RU-02 pour le juriste (D34) et la carte photo, hors RUE ; avis `expert-conformite-rgpd` et juriste avant `production` (RU-30, D63) ; écarts E01-Q20, E11-Q15, E11-Q18 : accord du fondateur à F1 (`06b` §7)
 
 **Conséquences** : spécifications amendées par `RUE-00` avant tout code (règle d'or) ; `06a` : « État » de RU-29, RU-38 et RU-02 pour la part de l'arbitre ; revue groupée R et attestation I-4 avant `production` (D71)
+
+**Échéance** : avant le Lot 4
+
+## D95 — Lot 3bis, jalon RUI : vérifications et page de marque (accord de démarrage et arbitrages)
+
+**Sujet** : accord de démarrage du code de RUI (D87 : accord distinct par jalon) et arbitrages de E14.1 à E14.4, E05b.1 et du parcours « Marque vérifiée » sans maquette (E18 §10) ; arbitrages écrits dans `jalons/rui/modele-po.md` (`product-owner`), `modele-archi.md` (`architecte`), `modele-ux.md` (`expert-ux`) et `modele-secu.md` (`expert-cybersecurite`), reportés dans `17` §4.2, §5.3, §5.6, §6.0, `08` §J, `18` §12.8, `22-refonte-ux-ui/06a` (RU-02, RU-14, RU-29, RU-30, RU-40) et `06b` §4, §7
+
+**Arbitre** : fondateur (F0), `product-owner` (règles), `architecte` (mécanique), `expert-ux` (composants et formes), `expert-cybersecurite` (relecture, veto sur `production`)
+
+**Statut** : **Tranchée le 2026-12-04** (F0 et arbitrages) ; code à venir (RUI-01 à RUI-06)
+
+**Énoncé** :
+(1) **F0, réponse du fondateur, mot pour mot : « 1 oui, un seul fil ; 2 oui ; 3 oui ; 4 oui ; 5 a ; 6 OK ; 7 oui » (2026-12-04)**, aux sept questions de `jalons/rui/F0.md` : **Q1** accord de démarrage, un seul fil (RUI, puis RUF) ; **Q2** RU-14, textes anglais écrits en 01 et relus à F1 ; **Q3** une seule recette F1 ; **Q4** textes du badge (RU-30, D34) mot pour mot et visibles, toutes les négations, jamais le nom d'un fichier ; **Q5 (a)** lien « Voir la page de la marque » à la fiche actuelle, repris par RUG-08 ; **Q6** budget e2e +20 s ; **Q7** pile Supabase locale
+(2) **Règles, `product-owner`** : « Mes vérifications », 2e entrée de « Compte » du créateur seul, parent des trois parcours (E14-Q1) ; **aucune visite n'ouvre une demande ni un code** (E14-Q2) ; propriété en **deux écrans**, audience en **une page** ; aucun délai chiffré, `verif.request.pending` perd sa seconde phrase (RU-29) ; badges mot pour mot et datés (RU-02, E05b-Q6) ; page de marque : 3 cases au plus, ni accroche ni ancienneté, ligne de campagne sans réseau, format ni pays, « votre commercial INFLUX organise la mise en relation » (E05b-Q4, Q9) ; consigne de propriété par réseau (E14-Q6) ; « Marque vérifiée » à règles inchangées ; `06` non amendé
+(3) **Architecture, `architecte`** : **ni route d'API, ni champ, ni migration, ni token** ; routes web `compte/verifications` et `campagnes/[id]/marque` ; lectures composées (une seule `brand-campaigns` par affichage) ; vues pures hors composant ; C52 et C64 ; `V/CodeBox` retiré en 06 ; seule exception à l'invariant 2 : le cas `test:db` de RUDT-6 (05) ; EC-RUI-A-1
+(4) **UX, `expert-ux`** : gabarit E14 sans carte ; textes du badge ouverts ; badge seul en première rangée de l'encadré de la page de marque ; aucun token, couleur ni icône neufs ; EC-RUI-B-1, B-2
+(5) **Sécurité, `expert-cybersecurite`** : **aucun veto** ; ouverture et code au seul bouton ; **67 clés gelées** aux valeurs de `fe1cfe8e`, FR et EN (`verif.advertiser.disclaimer` telle quelle) ; **nom de fichier jamais lu, pas même pendant l'envoi** (E14-Q5) ; **le repli maquetté de E14.3 (CA02) devient une section ouverte**, écart soumis à F1 ; 2 unités de seau par affichage de la page de marque ; **I-4** pour 02, 03, 05, 06
+
+**Ce qui reste ouvert** : E14-Q7 (`expert-marketing`, 01) ; écarts de maquette marqués « F1 » (accord du fondateur, puis `06b` §7) ; RU-14 (relecture EN à F1) ; avis juriste (D34) et `expert-conformite-rgpd` avant `production` ; distinction « à rafraîchir » du badge de marque (aucun champ servi, reliquat à inscrire à la clôture)
+
+**Conséquences** : spécifications amendées par `RUI-00` avant tout code (règle d'or) ; revue groupée R et attestation I-4 avant `production` (D71)
 
 **Échéance** : avant le Lot 4

@@ -38,8 +38,9 @@ Budget e2e (CI) : 02 +5 s, 03 +4 s, 04 +3 s, 05 +5 s, 06 +3 s = **+20 s**, mesur
 - [ ] Revue groupée soldée ; I-4 attesté au commit de clôture si S l'exige.
 
 ## Écarts, décisions ouvertes, risques
-- Ouvertes avant le code : E14-Q1 (part `product-owner` de RU-40), E14-Q2, Q3, Q5, Q6, Q10 ; E05b-Q4, Q5, Q6
-  (RU-02), Q8, Q9, Q10, Q11 ; forme de E18 §10 ; RU-14 (F0 Q2) ; accès à E05b.1 avant RUG-08 (F0 Q5).
+- Soldées avant le code (D95, `rui/modele-*.md`). Ouverte : E14-Q7 (`expert-marketing`, 01).
+- À soumettre en F1, puis `06b` §7 si accordés : lignes « F1 » de `modele-po.md` et `modele-ux.md` ; repli maquetté de
+  E14.3 (CA02) devenu section ouverte (`modele-secu.md` §2 ; `verif.advertiser.disclaimer` gelée telle quelle).
 - Déjà tranchées : E14-Q4 retirée (D93 : aucune valeur constatée côté créateur) ; E14-Q8, Q9 (RU-27, D88 ; Q9 relève
   de E03.3, RUF) ; E05b-Q1, Q2, Q3, Q7, Q12, Q13 (D93) ; RU-23, RU-24, RU-37 (D87) ; RU-30 principe (D87).
 - Avis à venir : juriste (D34, libellés), RGPD (Lot 6) ; aucun ne bloque `main`.

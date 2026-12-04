@@ -790,6 +790,12 @@ et il reste lisible dans un formulaire en lecture seule. Il demeure le nom de l'
 description du champ pour un lecteur d'écran (`06` RG85, CA39). Vaut aussi pour les étiquettes du
 créateur (§5.2).
 
+*(RUI-00, D95, E18 §10)* **Parcours « Marque vérifiée »**, enfant du profil de marque : **règles inchangées** (`06` RG50 à
+RG56, amendements D83 compris), mêmes routes, champs demandés à la demande (`06` RG47), demande ouverte au geste (§5.3), textes
+mot pour mot. Seule la forme suit le gabarit des vérifications du créateur (E14) : (1) affirme / n'affirme pas, ouverts ;
+(2) publier le code (deux façons, « jamais votre mot de passe », envoyer) ; (3) suivi, puis octroi daté. Étapes, focus au titre
+d'étape et retour « Mon profil » inchangés ; les champs internes (`06` RG47, RG48) partent au geste, jamais en adresse.
+
 **Les cinq états du profil** (`06` RG3), chacun avec son libellé écrit et son bandeau :
 
 | État | Bandeau en tête d'écran | Ce qui reste possible |
@@ -1509,19 +1515,40 @@ Mobile 375
 └───────────────────────────────────────────┘
 ```
 
-**Parcours « faire vérifier un compte »** (`08` §C), en trois écrans mobiles :
+*(RUI-00, D95, 2026-12-04)* **« Mes vérifications » (E14.1)**, `/compte/verifications` · `/account/verifications` :
+page du **créateur seul** (sous-menu et page-menu de « Compte », §6.0), une section par réseau et une ligne par niveau
+(propriété, audience), à l'état servi. Elle est le parent des trois parcours (propriété, audience, contestation), à leurs adresses
+actuelles ; leur retour mène toujours à « Mes vérifications », même ouverts depuis le profil. **Bandeau des actions dues** :
+une ligne y compte (une seule fois) si son action est reprendre, nouveau code, redemander, reconfirmer ou rafraîchir, ou si sa
+décision est encore contestable ; jamais « Faire vérifier » (offre) ni « Voir la demande » (attente d'INFLUX) ; zéro : pas de
+bandeau. Badges aux libellés de `08` RG10 mot pour mot et datés, jamais abrégés (RG4).
+
+**Demande ouverte au geste** (`08` RG22 inchangée) : **aucune visite, relecture, retour arrière ni lien suivi n'ouvre une
+demande ni ne produit un code.** Depuis « Mes vérifications », « Faire vérifier », « Redemander », « Reconfirmer »,
+« Redéposer » et « Rafraîchir » ouvrent la demande au clic (propriété : avec son code) puis montrent le parcours ; en cas
+d'échec, le motif est dit sous le bouton. « Reprendre », « Voir la demande » et le renouvellement d'un code expiré ne font que
+naviguer ; le nouveau code reste un geste sur l'écran de propriété. Visite directe sans demande : affirmation et bouton. Sans
+pseudo ni lien : « Renseigner le pseudo et le lien », aucune demande offerte.
+
+**Aucun délai de traitement chiffré** (RU-29) sur ces écrans : la phrase dit qui examine ; les durées de règle (30 jours,
+90 jours, 12 mois, validité du code) restent.
+
+**Parcours « faire vérifier un compte »** (`08` §C), en **deux écrans** (« Étape n sur 2 »), l'étape restant déduite de l'API :
 
 | Écran | Contenu | Règle |
 |---|---|---|
-| 1. Ce que le badge affirme | Les quatre affirmations **et** la liste de ce qu'il n'affirme pas — dont « INFLUX ne se prononce pas sur l'authenticité des abonnés ». Au même endroit que le badge, pas dans une aide | `08` RG1, RG2, RG7 |
-| 2. Copier le code | Code à usage unique, bouton « Copier », instruction par réseau, `[■ J'ai collé le code]` | `08` RG51 : c'est **l'agent qui constate en ligne**, une capture ne vaut jamais preuve |
-| 3. Confirmation | « Demande envoyée. Un agent INFLUX vérifiera votre compte. » + délai annoncé + état visible dans la ligne de réseau | `08` §G |
+| 1. Affirmation et code | Les quatre affirmations **et** tout ce que le badge n'affirme pas (dont « INFLUX ne se prononce pas sur l'authenticité des abonnés »), ouverts, **avant** le code ; puis le code à usage unique (« Copier »), les consignes par réseau, « jamais votre mot de passe », le repli, l'envoi **au geste** | `08` RG1, RG2, RG7, RG51 : c'est **l'agent qui constate en ligne**, une capture ne vaut jamais preuve |
+| 2. Suivi | Demande envoyée, état, code encore visible, consigne de le garder | `08` §G |
 
-**Parcours « faire vérifier une audience »** : exige « Compte vérifié » sur le **même réseau**
-(`08` RG12) — la condition est **écrite avant** le bouton, jamais découverte après un refus. Le
-dépôt demande une capture du **tableau de bord natif, de moins de 30 jours**, avec des consignes de
-cadrage explicites (`07` RG54 : une pièce trop large est refusée, parce qu'elle contient des
-données de tiers).
+Code expiré : nouveau code, pas d'envoi. Badge déjà actif : état final, retour à « Mes vérifications ».
+
+**Parcours « faire vérifier une audience »** : **une seule page**, à une seule adresse, sans numéro d'étape : verrou sans
+propriété (`08` RG12 : ni zone de dépôt), puis sans demande, dépôt, examen, refus ou octroi selon l'état servi. Il exige
+« Compte vérifié » sur le **même réseau** et la condition est **écrite avant** le bouton, jamais découverte après un refus. Ce que
+`08` RG96 impose reste **sur la page, ouvert, avant la zone de dépôt** (jamais replié). Le dépôt demande une capture du
+**tableau de bord natif, de moins de 30 jours**, avec des consignes de cadrage explicites dites avant le dépôt (`07` RG54 : une
+pièce trop large est refusée, parce qu'elle contient des données de tiers). Le nom du fichier n'est jamais lu, envoyé ni
+affiché (`18` T9.9).
 
 **Les quatre états d'un badge**, tous avec libellé écrit et date (`08` RG4, RG10) :
 
@@ -1675,6 +1702,21 @@ langues et le bloc marque **sans coordonnées** (`11` RG16, `06` RG74). Trois en
 
 **Aucun moyen de contacter la marque** n'existe sur cette page : ni bouton, ni adresse, ni lien
 (`09` RG81). Le seul geste possible est la candidature.
+
+*(RUI-00, D95, 2026-12-04)* **Page de la marque** (E05b.1), vue d'un créateur sous une campagne :
+`/campagnes/[id]/marque` · `/campaigns/[id]/brand`, parent « Campagnes ».
+
+- **Accès** : seul point d'entrée, le lien texte « Voir la page de la marque » au bloc « La marque » de la fiche du créateur
+  (`/campagnes/[id]`), vers la page de **cette** campagne ; absent de l'aperçu de la marque et du backoffice.
+- **Lecture** : seulement sous une campagne visible ; invisible, inconnue, dépubliée ou liste refusée : la même réponse que la
+  fiche introuvable. Ni site web, ni contact, ni prénom, ni identifiant de marque dans l'adresse, la page ou le réseau (D46).
+- **Contenu** : badge « Marque vérifiée » **daté** (`06` RG50, RG53 ; `08` RG4 ; absent s'il n'est pas servi) ; encadré « En
+  bref » de **3 cases au plus** (badge, campagnes, taille), sans accroche ni ancienneté ; faits comparés lus de l'API, sans
+  score ; présentation ; campagnes ouvertes (titre, échéance ; 10 au plus, « 10+ » s'il y en a d'autres) ; « Ce qu'elle
+  recherche » ; « Façon de travailler » (fonction de l'interlocuteur, marchés visés et secteurs secondaires compris). Une
+  donnée absente n'a pas de ligne.
+- **Non-contact** : « Vous ne contactez pas la marque directement : votre commercial INFLUX organise la mise en relation. »
+  Sans nom (RU-37) ; aucun geste de contact ni de candidature.
 
 **Candidature.** Formulaire **unique et fixe**, identique pour toutes les campagnes (`11` RG47, et
 la réconciliation de `09` RG77) : une marque ne peut pas désactiver la motivation.
@@ -1848,6 +1890,8 @@ exemptée des CGU (liens seuls). Gabarit, microcopies et tests : `archives/jalon
 *(RUE-00, D94, E20-Q4, Q5)* Lignes **sans icône**, chevron de 16 px ; le créateur a les mêmes lignes, sa ligne de profil portant
 `nav.accountProfileCreator` et `hub.items.accountProfileCreator` ; « Se déconnecter » de la page-menu sous 1 024 px seulement
 (dès 1 024 px, pied de colonne).
+*(RUI-00, D95, E14-Q1)* Le **créateur seul** a en plus « Mes vérifications » (§5.3), **2e ligne**, après « Mon profil », au
+sous-menu comme à la page-menu ; aucune autre entrée retirée ni réordonnée (« Mes sessions » gardée).
 
 ### 6.1 T1 — Mes informations
 
