@@ -479,6 +479,7 @@
     "affirm": {
       "title": "What this badge states",
       "intro": "Once an INFLUX agent has checked your domain and your registration, the \"Brand verified\" badge states exactly two things, and not one more.",
+      "yesTitle": "What the “Brand verified” badge states",
       "items": {
         "domain": "That the domain of your website is controlled by your brand: the agent finds online a code that you publish on that domain.",
         "registration": "That the registration you declared exists in a public register: the agent looks it up himself."

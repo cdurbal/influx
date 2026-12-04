@@ -128,8 +128,6 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
       "member/ui/ChoiceGroup",
       "member/ui/TagPicker",
       "verification/BrandVerificationBlock",
-      "verification/BrandVerificationScreen",
-      "verification/CodeBox",
       "verification/VerificationLineState",
     ].map((file) => `${SCREENS}/${file}.tsx`),
   },

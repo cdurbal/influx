@@ -479,6 +479,7 @@
     "affirm": {
       "title": "Ce que ce badge affirme",
       "intro": "Quand un agent INFLUX aura contrôlé votre domaine et votre immatriculation, le badge « Marque vérifiée » affirme exactement deux choses, et pas une de plus.",
+      "yesTitle": "Ce que le badge « Marque vérifiée » affirme",
       "items": {
         "domain": "Que le domaine de votre site est contrôlé par votre marque : l'agent retrouve en ligne un code que vous publiez sur ce domaine.",
         "registration": "Que l'immatriculation déclarée existe dans un registre public : l'agent la consulte lui-même."

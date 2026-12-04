@@ -1,13 +1,10 @@
 "use client";
 
-// The parts the ownership journey and the audience journey of a creator share (docs/mvp/08 RG60,
-// RG95; jalons/l2e, commits 18 and 19): what a refused call means, written, and the way back to the
-// profile. They draw; what a refusal is lies in verification-view.ts.
+// The parts the verification journeys share (docs/mvp/08 RG60, RG95; jalons/l2e, commits 18 and 19):
+// what a refused call means, written, and the name of a network. They draw; what a refusal is lies in
+// verification-view.ts.
 import { useLocale, useTranslations } from "next-intl";
-import { buttonClasses } from "@/components/member/ui/button-classes";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
-import { Link } from "@/i18n/navigation";
-import { memberPageHref } from "@/lib/member-paths";
 import { formatDelay, type Failure } from "./verification-view";
 
 /** What a refused call means, written; the delay left is the API's `Retry-After`, said in words (RG60). */
@@ -52,20 +49,6 @@ export function FailureNotice({
       <span data-failure={failure.key}>{message}</span>
       {next === null ? null : <p data-failure-next="">{next}</p>}
     </ErrorNotice>
-  );
-}
-
-export function BackToProfile({ label }: { label: string }) {
-  const locale = useLocale();
-  return (
-    <div>
-      <Link
-        href={memberPageHref("accountProfile", locale)}
-        className={buttonClasses("secondary")}
-      >
-        {label}
-      </Link>
-    </div>
   );
 }
 

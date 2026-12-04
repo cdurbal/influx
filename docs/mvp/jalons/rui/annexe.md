@@ -65,5 +65,10 @@ Budget e2e (CI) : 02 +5 s, 03 +4 s, 04 +3 s, 05 +5 s, 06 +3 s = **+20 s**, mesur
 - EC-RUI-05-2 : recette E05b.1 sans badge de marque ni fait comparé (créateur nu) : S04, S08 à S12 hors matrice du
   couple ; recherches et façon de travailler semées en SQL (`loadCreatorSpace`, `brandPage`) ; RUI-05-D3, D4.
 
+- EC-RUI-06-1 : « Marque vérifiée » garde visible le `h2` « Ce que ce badge affirme » (S n'admet le titre hors écran
+  que pour la propriété) ; « Votre code » écrit au-dessus de C52.
+- EC-RUI-06-2 : lignes d'un refus de marque (`BrandRefusalLines`) partagées par le bloc 4 (erreur, inchangé) et le
+  parcours (C17 `warning`).
+
 ## Revue
 (rempli par `/jalon-run` : `RUIT-n`, `RUIS-n`, une ligne chacun)

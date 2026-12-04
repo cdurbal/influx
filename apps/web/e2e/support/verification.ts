@@ -260,6 +260,15 @@ export async function brandRequestsOf(
   );
 }
 
+/** The live domain code of the brand stops living: what the journey reads once its seven days are over. */
+export async function revokeBrandCodes(accountId: string): Promise<void> {
+  await withSql(
+    (sql) => sql`
+      update verification.ownership_codes set revoked_at = now()
+       where account_id = ${accountId} and kind = 'domain' and revoked_at is null`,
+  );
+}
+
 /** The internal block the brand typed, as the database holds it (06 RG46), or nothing. */
 export async function internalDetailsOf(accountId: string): Promise<{
   legal_name: string;

@@ -19,6 +19,7 @@ import {
   internalDetailsOf,
   PROFILE,
   refuseAsAgent,
+  revokeBrandCodes,
   setWebsiteDomain,
   WIDTHS,
 } from "./support/verification";
@@ -68,7 +69,15 @@ test("a brand asks for the badge « Marque vérifiée » in French, from the pro
       .replace("{name}", copy.brand.steps.affirm),
   );
   const main = page.getByRole("main");
+  for (const name of [
+    copy.brand.affirm.title,
+    copy.brand.affirm.yesTitle,
+    copy.brand.affirm.not.title,
+  ]) {
+    await expect(main.getByRole("heading", { name })).toBeVisible();
+  }
   for (const text of [
+    copy.verif.badge.brandVerified.help,
     copy.brand.affirm.intro,
     copy.brand.affirm.items.domain,
     copy.brand.affirm.items.registration,
@@ -93,7 +102,7 @@ test("a brand asks for the badge « Marque vérifiée » in French, from the pro
   // Screen 2: the code the API issued, the two ways to publish it, its validity, then the internal block
   // asked HERE and nowhere before (RG47), three fields in the internal layer.
   await page.getByRole("button", { name: copy.brand.affirm.continue }).click();
-  const code = page.locator("[data-ownership-code]");
+  const code = page.locator("[data-ownership-code] [data-code-box-value]");
   await expect(code).toHaveText(/^INFLUX-[2-9A-HJKMNP-Z]{8}$/);
   const [draft] = await brandRequestsOf(accountId);
   expect(draft?.status).toBe("draft");
@@ -170,10 +179,17 @@ test("a brand asks for the badge « Marque vérifiée » in French, from the pro
   await expect(refusal).toContainText(copy.brand.refusal.next.fixDetails);
   await expectNothingForbidden(page, '[data-section="verification"]');
   await block.getByRole("link", { name: copy.brandBlock.cta.restart }).click();
+  // the journey says the refusal too, above a new start (RUI-T5), as a warning and not as an error
+  const previous = main.locator('[data-reason="registration_not_found"]');
+  await expect(previous).toContainText(
+    copy.brand.refusal.reason.registration_not_found,
+  );
+  await expect(previous).toContainText(copy.brand.refusal.next.fixDetails);
   await page.getByRole("button", { name: copy.brand.affirm.continue }).click();
   await expect(page.locator('[data-failure="retryLater"]')).toContainText(
     /dans 24\sheures/,
   );
+  await expectAxe(page, "brand verification, refused, fr", WIDTHS);
   expect((await brandRequestsOf(accountId))[0]?.status).toBe("rejected");
 
   // The badge, granted by an agent: the date complete in the sentence of RG84, on the profile and at the
@@ -192,6 +208,7 @@ test("a brand asks for the badge « Marque vérifiée » in French, from the pro
     page.getByRole("heading", { name: copy.brand.done.title }),
   ).toBeVisible();
   await expect(main.getByText(/Ce badge arrive à échéance le/)).toBeVisible();
+  await expectAxe(page, "brand verification, done, fr", WIDTHS);
 });
 
 test("a brand asks for the badge in English at 375 px: the accordion, the domain code, the request sent, then a badge to refresh (06 RG54, RG84, RG97)", async ({
@@ -223,13 +240,24 @@ test("a brand asks for the badge in English at 375 px: the accordion, the domain
   );
   await expectNothingForbidden(page);
   await page.getByRole("button", { name: copy.brand.affirm.continue }).click();
-  await expect(page.locator("[data-ownership-code]")).toHaveText(
-    /^INFLUX-[2-9A-HJKMNP-Z]{8}$/,
-  );
+  await expect(
+    page.locator("[data-ownership-code] [data-code-box-value]"),
+  ).toHaveText(/^INFLUX-[2-9A-HJKMNP-Z]{8}$/);
   await expect(
     page.getByText(copy.brand.publish.ways.dns.title, { exact: true }),
   ).toBeVisible();
-  await expectAxe(page, "brand verification, screen 2, en", [375]);
+  // A code that stops living says so, with the one way to a new one (RUI-T5).
+  await revokeBrandCodes(accountId);
+  await reload(page);
+  await expect(page.locator('[data-request="expired"]')).toHaveText(
+    copy.verif.request.expired,
+  );
+  await page
+    .getByRole("button", { name: copy.ownership.code.renewExpired })
+    .click();
+  await expect(page.locator("[data-code-box-value]")).toBeVisible();
+  await expectAxe(page, "brand verification, screen 2, en", WIDTHS);
+  await page.setViewportSize({ width: 375, height: 812 });
   await page.locator("#brand-legal-name").fill("Maison E2E Ltd");
   await page.locator("#brand-registration-country").selectOption("GB");
   await page.locator("#brand-registration-number").fill("01234567");
@@ -238,6 +266,8 @@ test("a brand asks for the badge in English at 375 px: the accordion, the domain
     page.getByRole("main").getByText(copy.brand.sent.body),
   ).toBeVisible();
   expect((await brandRequestsOf(accountId))[0]?.status).toBe("pending");
+  await expectAxe(page, "brand verification, sent, en", WIDTHS);
+  await page.setViewportSize({ width: 375, height: 812 });
 
   // A badge past its validity is written as such, dated, with the way to refresh it (RG54, RG97).
   await grantBrandAsAgent(accountId, agent.accountId, "to_refresh");
