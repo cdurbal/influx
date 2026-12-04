@@ -49,6 +49,8 @@ candidature et contact (Lot 4).
 15. N1 à N3 pour chaque état de maquette (12 de E14, `createur` de E05b) en local (`E2E_VISUAL=app`) ; tolérances
     et masques intacts ; aucune image committée ; écart corrigé ou soumis en F1.
 16. e2e : +20 s au plus pour le jalon (budget par commit dans son prompt) ; éclats ≤ 7 min 30, job ≤ 8 min.
+    Dépassement de 02 accordé par le fondateur (« a », 2026-12-04 : environ +8 s corrigées pour +5 s) ; total du
+    jalon mesuré à la clôture.
 
 ## Lectures
 `R..` = `docs/mvp/22-refonte-ux-ui/` ; `E14` = `ecrans/E14-verifications.md` (`E14t` : ses textes, 39 l.) ;
