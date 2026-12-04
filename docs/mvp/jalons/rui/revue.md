@@ -13,7 +13,7 @@ B, S ; le diff de la plage (`git diff <ouverture>..HEAD -- apps packages`).
 - Anciens composants sans appelant supprimés (liste de A) ; aucun module en double.
 
 ## Pour `expert-cybersecurite`
-- Invariants 2, 4 à 8 : diff vide des chemins serveur (sauf exception de A) ; RUI-T1 (clés gelées) ; aucune demande
+- Invariants 2, 4 à 8 : diff vide des chemins serveur (sauf exceptions de A et de l'invariant 2) ; RUI-T1 (clés gelées) ; aucune demande
   créée par une visite (E14-Q2) ; RUI-T2 (aucun nom de fichier envoyé ni gardé) ; RUI-T3 (ni `website`, ni contact,
   ni identifiant de marque ; une lecture `brand-campaigns` par affichage ; 404 unique).
 - Contestation sans coordonnée ni pièce jointe ; aucune donnée personnelle de plus dans les journaux (D60).

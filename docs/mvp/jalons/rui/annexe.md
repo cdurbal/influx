@@ -31,7 +31,7 @@ Budget e2e (CI) : 02 +5 s, 03 +4 s, 04 +3 s, 05 +5 s, 06 +3 s = **+20 s**, mesur
   `playwright test --list` et `vitest list`.
 - [ ] N1 à N3 : 0 écart non accordé ; écarts accordés à F1 écrits en `R06b` §7.
 - [ ] axe 0 (RUI-AX) ; `pnpm check` vert ; `pnpm test:e2e` vert ; budget mesuré par spec en CI.
-- [ ] Invariants 2 et 3 : `git diff <ouverture>..HEAD --stat` des chemins interdits vide (sauf exception de A) ;
+- [ ] Invariants 2 et 3 : `git diff <ouverture>..HEAD --stat` des chemins interdits vide (sauf exceptions de A et de l'invariant 2) ;
   RUI-T1 vert.
 - [ ] Anciens composants sans appelant supprimés (liste de A) ; `VerificationLineState`, `BrandVerificationBlock`
   intacts pour RUF.

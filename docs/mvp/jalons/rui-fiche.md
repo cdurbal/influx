@@ -16,7 +16,10 @@ candidature et contact (Lot 4).
 ## Invariants
 1. Aucun code avant la réponse F0, mot pour mot dans la note de `run.md`.
 2. Diff vide : `apps/api` (sauf un cas `db-tests` de RUDT-6 en 05 si A l'accorde), `supabase`, `packages/contracts`,
-   `packages/domain`, `apps/backoffice/src` ; `packages/ui` : aucun token sans décision de B.
+   `packages/domain`, `apps/backoffice/src` ; `packages/ui` : aucun token sans décision de B. Exception du
+   fondateur (2026-12-04) : dans `packages/contracts/src/route-models.ts`, `WEB_PAGE_MODELS` seul, une entrée par
+   adresse neuve (02 : `/fr/compte/verifications`, `/en/account/verifications` ; 05 : `/fr/campagnes/:id/marque`,
+   `/en/campaigns/:id/brand`) ; aucun champ de contrat.
 3. Vitrine : `vitrine-*.json` intacts, `vitrine-unchanged` vert.
 4. Textes du badge mot pour mot et visibles (RU-30, D34) : quatre affirmations (`08` RG1), **toutes** les négations
    (RG2, E14-Q3), mention d'authenticité (RG10), « jamais votre mot de passe » (E14.2-CA05), libellés « Marque
