@@ -1,0 +1,19 @@
+# Exécution du jalon RUI
+| # | Fichier | Type | Modèle | Effort | Agent | État | Note |
+|---|---|---|---|---|---|---|---|
+| F0 | F0.md | fondateur | — | — | fondateur | fait | « 1 oui, un seul fil ; 2 oui ; 3 oui ; 4 oui ; 5 a ; 6 OK ; 7 oui » (2026-12-04) |
+| P | P.md | arbitrage | sonnet | high | product-owner | à faire | |
+| A | A.md | arbitrage | opus | xhigh | architecte | à faire | |
+| B | B.md | arbitrage | sonnet | high | expert-ux | à faire | |
+| S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | à faire | |
+| 00 | 00.md | commit | sonnet | medium | product-owner | à faire | |
+| 01 | 01.md | commit | sonnet | high | expert-marketing | à faire | |
+| 02 | 02.md | commit | sonnet | high | dev-react-node | à faire | |
+| 03 | 03.md | commit | opus | high | dev-react-node | à faire | |
+| 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | |
+| 05 | 05.md | commit | opus | high | dev-react-node | à faire | |
+| 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | |
+| U | ux.md | ux | sonnet | high | expert-ux | à faire | |
+| F1 | F1.md | fondateur | — | — | fondateur | à faire | |
+| R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
+| C | cloture.md | cloture | sonnet | medium | testeur | à faire | |
