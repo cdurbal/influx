@@ -4,9 +4,11 @@
 // decides what is visible, in which order, how many, and how often a creator may read; the screen displays. The
 // account is always the session's, and the only identifier of a path is the campaign's own, opaque (RG39).
 import {
+  openCampaignBrandCampaignsResponseSchema,
   openCampaignBrandLogoResponseSchema,
   openCampaignRecordResponseSchema,
   openCampaignsResponseSchema,
+  type OpenCampaignBrandCampaignsResponse,
   type OpenCampaignBrandLogoResponse,
   type OpenCampaignRecordResponse,
   type OpenCampaignSort,
@@ -38,6 +40,20 @@ export function readOpenCampaignBrandLogo(
     "GET",
     `${OPEN_CAMPAIGNS_PATH}/${id}/brand-logo`,
     openCampaignBrandLogoResponseSchema,
+  );
+}
+
+/**
+ * The open campaigns of the brand of the open campaign `id`, the anchor included, the nearest deadline first, 10 at
+ * most (RU-24, E05b-Q2): never an identifier of the brand; the anchor refused answers the 404 of its record.
+ */
+export function readOpenCampaignBrandCampaigns(
+  id: string,
+): Promise<RelayResult<OpenCampaignBrandCampaignsResponse>> {
+  return callRelay(
+    "GET",
+    `${OPEN_CAMPAIGNS_PATH}/${id}/brand-campaigns`,
+    openCampaignBrandCampaignsResponseSchema,
   );
 }
 

@@ -11,7 +11,7 @@
 | 02 | 02.md | commit | sonnet | high | dev-react-node | fait | visite : 0 POST, demande au clic seul ; badges mot pour mot ; audience en liens jusqu'à 03 ; RUI-02-D1..D20 en F1 ; budget e2e à mesurer en CI |
 | 03 | 03.md | commit | opus | high | dev-react-node | fait | E14.3 une page ; C64 sans nom (slice) ; aucun chiffre à l'octroi (EC-RUI-03-1) ; hub audience en open ; RUI-T2 intercepté ; RUI-03-D1..D12 en F1 |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | fait | parent et retour « Mes vérifications » ; erreurs effacées à la saisie ; décision d'un retrait contesté non servie ; RUI-04-D1..D10 en F1 |
-| 05 | 05.md | commit | opus | high | dev-react-node | à faire | |
+| 05 | 05.md | commit | opus | high | dev-react-node | fait | E05b.1 : 1 lecture brand-campaigns, 404 unique, ni site ni contact (RUI-T3) ; C35 tel que livré (EC-RUI-05-1) ; RUDT-6 ; RUI-05-D1..D12 en F1 |
 | 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | |
 | U | ux.md | ux | sonnet | high | expert-ux | à faire | |
 | F1 | F1.md | fondateur | — | — | fondateur | à faire | |

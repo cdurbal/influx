@@ -35,6 +35,14 @@ export const BRAND_DATA = {
   ],
   /** The caption of the first portfolio visual of a creator a brand opens. */
   visualCaption: "Routine du matin, sérum à la vitamine C",
+  /** The two published campaigns of the page of the brand a creator opens (E05b.1), after the mockup's. */
+  pageCampaigns: ["Infusions du matin", "Coffret de Noël"],
+  /** The presentation of that brand, longer than four lines (E05b.1-S14, S15). */
+  pagePresentation:
+    "Nous cultivons et assemblons des thés et des infusions biologiques. Nous travaillons avec de petites " +
+    "exploitations, nous emballons sans plastique et nous racontons d'où viennent nos feuilles. Nous cherchons des " +
+    "créateurs qui aiment cuisiner de saison, prendre le temps, et parler de ce qu'ils consomment avec sincérité. " +
+    "Nos campagnes mêlent recettes, rituels du matin et visites de nos jardins.",
 } as const satisfies {
   name: string;
   mockupLabel: string;
@@ -42,6 +50,8 @@ export const BRAND_DATA = {
   refusalReason: string;
   searchableCreators: readonly { topic: string }[];
   visualCaption: string;
+  pageCampaigns: readonly string[];
+  pagePresentation: string;
 };
 
 /** One line of a creator's verification, as the cycle of a badge leaves it (08 RG70 to RG77). */

@@ -8,6 +8,7 @@
 // net is drawn (CLAUDE.md §2, D48, D78).
 import type { BrandLogo } from "@influx/contracts/brand-profile";
 import { useTranslations } from "next-intl";
+import { TEXT_LINK_CLASSES } from "@/components/auth/auth-classes";
 import { Card } from "@/components/member/ui/Card";
 import { Notice } from "@/components/member/ui/Notice";
 import { CARD_TITLE } from "@/components/member/ui/heading-classes";
@@ -17,6 +18,7 @@ import {
   PREVIEW_ROW_LIST_CLASSES,
   PREVIEW_VALUE_CLASSES,
 } from "./campaign-classes";
+import { Link } from "@/i18n/navigation";
 import type {
   PreviewBrand,
   PreviewNoticeId,
@@ -30,6 +32,7 @@ export function CampaignReadBody({
   brand,
   logo,
   notices,
+  brandPageHref,
 }: {
   /** The title of the first card: the campaign's own on the preview, whose page title is another. */
   heading: string;
@@ -38,6 +41,11 @@ export function CampaignReadBody({
   brand: PreviewBrand | null;
   logo: BrandLogo | null;
   notices: readonly PreviewNoticeId[];
+  /**
+   * The page of the brand of this campaign (F0 Q5 a, RUI-05): the creator's record gives it, the brand's preview
+   * gives null (the page is a creator's). Never a contact: an internal link to the campaign's own address.
+   */
+  brandPageHref: string | null;
 }) {
   const t = useTranslations("campaign");
   return (
@@ -107,6 +115,15 @@ export function CampaignReadBody({
               <p className="text-sm text-text-secondary">{brand.badge}</p>
             )}
             <Rows rows={brand.rows} />
+            {brandPageHref === null ? null : (
+              <Link
+                href={brandPageHref}
+                className={TEXT_LINK_CLASSES}
+                data-brand-page-link=""
+              >
+                {t("record.brandPageLink")}
+              </Link>
+            )}
           </>
         )}
       </Card>

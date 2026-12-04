@@ -831,6 +831,69 @@ function rui04(
   return { id: `${id}${suffix}`, widths, lines, why, status: "submitted" };
 }
 
+/**
+ * The causes of the differences of the brand page under an open campaign (RUI line 05; E05b.1, rui/textes.md,
+ * modele-ux.md), submitted to the founder at the F1 of RUI, as those of lines 02 to 04.
+ */
+const RUI_05_CAUSES = {
+  back: {
+    id: "RUI-05-D1",
+    why: "As RUI-02-D1: the way back says « Retour à … » to a screen reader (sr-only prefix), a link of the catalogue as wide as its words",
+  },
+  head: {
+    id: "RUI-05-D2",
+    why: "C34 BrandHero as delivered: the initials named by the brand, at the size of the catalogue; the title at the catalogue's line height; the meta line « sector · country » wraps at its length",
+  },
+  data: {
+    id: "RUI-05-D3",
+    why: "Recette data (EC-RUI-05-2): the brand has no badge, no tagline (not a field of 04), the label of `food_beverages` and the presentation of BRAND_DATA",
+  },
+  zones: {
+    id: "RUI-05-D4",
+    why: "No « Ce qui vous concerne » without a compared fact (the creator of the recette is bare, EC-RUI-05-2); under 1 024 px the aside is the bar of the catalogue, a named region",
+  },
+  glance: {
+    id: "RUI-05-D5",
+    why: "EC-RUI-05-1: the glance is C35 `figures` as delivered (a list of terms and values), without the verified cell when there is no badge and without « sur INFLUX depuis » (not in textes.md); the facts follow the data",
+  },
+  campaigns: {
+    id: "RUI-05-D6",
+    why: "C RowList `campaign`: a named list, the title link in its paragraph, the meta the deadline only (the brand-campaigns read carries neither network nor country, RUD)",
+  },
+  looking: {
+    id: "RUI-05-D7",
+    why: "textes.md: each group a named ChipList, networks and formats two groups, the labels of the referentials; working languages French or English only (06 RG15)",
+  },
+  work: {
+    id: "RUI-05-D8",
+    why: "The values are the labels of the referentials of 04 (the mockup's sentences are not fields)",
+  },
+  aside: {
+    id: "RUI-05-D9",
+    why: "textes.md (aside, noContact): the count is a paragraph at `text-title-section`, the nearest ends with its period; C10 glow of the primary; under 1 024 px the bar is a section and the end of the page holds noContact and the way to the profile (modele-ux.md)",
+  },
+  icons: {
+    id: "RUI-05-D10",
+    why: "The icons follow the sections above: no badge nor compared fact in the data",
+  },
+  flow: {
+    id: "RUI-05-D11",
+    why: "Nothing of its own: the lines under a difference above move by what it adds or takes away; the work paragraph keeps the reading measure",
+  },
+  zone: { id: "RUI-05-D12", why: "The zone differs by the differences above" },
+};
+
+/** A cause of RUI line 05 on the lines it moves at a set of widths, as `rui`. */
+function rui05(
+  cause: keyof typeof RUI_05_CAUSES,
+  suffix: string,
+  widths: readonly number[],
+  lines: readonly string[],
+): SubmittedDeviation {
+  const { id, why } = RUI_05_CAUSES[cause];
+  return { id: `${id}${suffix}`, widths, lines, why, status: "submitted" };
+}
+
 /** The deviations of each couple of VISUAL_COUPLES, by its identifier. */
 export const SUBMITTED_DEVIATIONS: Readonly<
   Record<string, readonly SubmittedDeviation[]>
@@ -6335,6 +6398,430 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       ],
     ),
     rui04(
+      "zone",
+      "",
+      [375, 768, 1280, 1440],
+      ["N3 content: beyond 0.5 % of the zone"],
+    ),
+  ],
+  "E05b.1:createur": [
+    rui05(
+      "back",
+      "",
+      [375, 768, 1280, 1440],
+      [
+        'N1 page: aria line 1: "- link \\"Campagne « {variable} »\\":" → "- link \\"Retour à Campagne « {variable} »\\":"',
+        "N2 E05b.1-S01[0] <a> border-top-left-radius: 0px → 12px",
+        "N2 E05b.1-S01[0] <a> border-top-right-radius: 0px → 12px",
+        "N2 E05b.1-S01[0] <a> border-bottom-right-radius: 0px → 12px",
+        "N2 E05b.1-S01[0] <a> border-bottom-left-radius: 0px → 12px",
+        "N2 E05b.1-S01[0] <a> stacking: static/auto → relative/auto",
+      ],
+    ),
+    rui05(
+      "back",
+      "b",
+      [375],
+      ["N2 E05b.1-S01[0] <a> width: 343 → 240.015625 (102.98 px > 1 px)"],
+    ),
+    rui05(
+      "back",
+      "c",
+      [768],
+      ["N2 E05b.1-S01[0] <a> width: 712.40625 → 240.015625 (472.39 px > 1 px)"],
+    ),
+    rui05(
+      "back",
+      "d",
+      [1280],
+      ["N2 E05b.1-S01[0] <a> width: 937.625 → 240.015625 (697.61 px > 1 px)"],
+    ),
+    rui05(
+      "back",
+      "e",
+      [1440],
+      ["N2 E05b.1-S01[0] <a> width: 1088 → 240.015625 (847.98 px > 1 px)"],
+    ),
+    rui05(
+      "head",
+      "",
+      [375, 768, 1280, 1440],
+      [
+        'N1 page: aria line 3: "- img \\"Logo de {variable}\\": {variable}" → "- img \\"{variable}\\""',
+      ],
+    ),
+    rui05(
+      "head",
+      "b",
+      [768, 1280, 1440],
+      ["N2 E05b.1-S05[0] <span> width: 234.3125 → 296.96875 (62.66 px > 1 px)"],
+    ),
+    rui05(
+      "head",
+      "c",
+      [1280, 1440],
+      [
+        "N2 E05b.1-S03[0] <h1> line-height: 37.8px → 41.4px",
+        "N2 E05b.1-S03[0] <h1> height: 37.796875 → 41.390625 (3.59 px > 1 px)",
+      ],
+    ),
+    rui05(
+      "head",
+      "d",
+      [375],
+      [
+        "N2 E05b.1-S02[0] <span> y: 158.6875 → 163.640625 (4.95 px > 1 px)",
+        "N2 E05b.1-S03[0] <h1> line-height: 29.4px → 32.2px",
+        "N2 E05b.1-S03[0] <h1> y: 246.6875 → 251.640625 (4.95 px > 1 px)",
+        "N2 E05b.1-S03[0] <h1> height: 29.390625 → 32.1875 (2.80 px > 1 px)",
+        "N2 E05b.1-S05[0] <span> y: 320.671875 → 291.828125 (28.84 px > 1 px)",
+        "N2 E05b.1-S05[0] <span> width: 234.3125 → 293 (58.69 px > 1 px)",
+        "N2 E05b.1-S05[0] <span> height: 24.796875 → 49.59375 (24.80 px > 1 px)",
+      ],
+    ),
+    rui05(
+      "head",
+      "e",
+      [768],
+      [
+        "N2 E05b.1-S02[0] <span> font-size: 21.4766px → 32px",
+        "N2 E05b.1-S02[0] <span> line-height: 33.2887px → 36.8px",
+        "N2 E05b.1-S02[0] <span> letter-spacing: -0.536915px → -0.8px",
+        "N2 E05b.1-S02[0] <span> y: 179.21875 → 180.484375 (1.27 px > 1 px)",
+        "N2 E05b.1-S03[0] <h1> font-size: 31.616px → 32px",
+        "N2 E05b.1-S03[0] <h1> line-height: 33.1968px → 36.8px",
+        "N2 E05b.1-S03[0] <h1> letter-spacing: -0.7904px → -0.8px",
+        "N2 E05b.1-S03[0] <h1> y: 175.53125 → 205.6875 (30.16 px > 1 px)",
+        "N2 E05b.1-S03[0] <h1> height: 33.1875 → 36.796875 (3.61 px > 1 px)",
+        "N2 E05b.1-S05[0] <span> x: 365.84375 → 212.796875 (153.05 px > 1 px)",
+        "N2 E05b.1-S05[0] <span> y: 218.609375 → 250.484375 (31.88 px > 1 px)",
+      ],
+    ),
+    rui05(
+      "head",
+      "f",
+      [1280],
+      [
+        "N2 E05b.1-S02[0] <span> font-size: 23.3997px → 36px",
+        "N2 E05b.1-S02[0] <span> line-height: 36.2695px → 41.4px",
+        "N2 E05b.1-S02[0] <span> letter-spacing: -0.584992px → -0.9px",
+        "N2 E05b.1-S02[0] <span> y: 123.078125 → 128.03125 (4.95 px > 1 px)",
+        "N2 E05b.1-S03[0] <h1> y: 129.484375 → 150.9375 (21.45 px > 1 px)",
+        "N2 E05b.1-S05[0] <span> x: 637.234375 → 484.1875 (153.05 px > 1 px)",
+        "N2 E05b.1-S05[0] <span> y: 177.171875 → 200.328125 (23.16 px > 1 px)",
+      ],
+    ),
+    rui05(
+      "head",
+      "g",
+      [1440],
+      [
+        "N2 E05b.1-S02[0] <span> font-size: 24px → 36px",
+        "N2 E05b.1-S02[0] <span> line-height: 37.2px → 41.4px",
+        "N2 E05b.1-S02[0] <span> letter-spacing: -0.6px → -0.9px",
+        "N2 E05b.1-S02[0] <span> y: 126.671875 → 131.625 (4.95 px > 1 px)",
+        "N2 E05b.1-S03[0] <h1> y: 133.078125 → 154.53125 (21.45 px > 1 px)",
+        "N2 E05b.1-S05[0] <span> x: 642.046875 → 489 (153.05 px > 1 px)",
+        "N2 E05b.1-S05[0] <span> y: 180.765625 → 203.921875 (23.16 px > 1 px)",
+      ],
+    ),
+    rui05(
+      "data",
+      "",
+      [375, 768, 1280, 1440],
+      [
+        'N1 page: aria line 5: "- paragraph:" → "- text: Alimentation et boissons sans alcool · France"',
+        'N1 page: aria line 6: "  - text: Marque vérifiée Alimentation et boissons · Belgique" → null',
+        'N1 page: aria line 7: "- paragraph: Thés et infusions bio, cultivés en Belgique, pour les moments calmes de la journée." → null',
+        "N1 page: aria line 24: \"  - paragraph: {variable} cultive et assemble des thés et des infusions biologiques en Belgique depuis 2019. Nous travaillons avec de petites exploitations, nous emballons sans plastique et nous racontons d'où viennent nos feuilles. Nous cherchons des créateurs qui aiment cuisiner de saison, prendre le temps, et parler de ce qu'ils consomment avec sincérité. Nos campagnes mêlent recettes, rituels du matin et visites de nos jardins.\" → \"  - paragraph: Nous cultivons et assemblons des thés et des infusions biologiques. Nous travaillons avec de petites exploitations, nous emballons sans plastique et nous racontons d'où viennent nos feuilles. Nous cherchons des créateurs qui aiment cuisiner de saison, prendre le temps, et parler de ce qu'ils consomment avec sincérité. Nos campagnes mêlent recettes, rituels du matin et visites de nos jardins.\"",
+      ],
+    ),
+    rui05(
+      "zones",
+      "",
+      [375, 768],
+      [
+        'N1 zones: region "En bref" | region "Ce qui vous concerne" | region "Présentation" | region "Campagnes ouvertes" | region "Ce qu\'elle recherche" | region "Façon de travailler" | complementary "Campagnes de la marque" → region "En bref" | region "Présentation" | region "Campagnes ouvertes" | region "Ce qu\'elle recherche" | region "Façon de travailler" | region "Campagnes de la marque"',
+      ],
+    ),
+    rui05(
+      "zones",
+      "b",
+      [1280, 1440],
+      [
+        'N1 zones: region "En bref" | region "Ce qui vous concerne" | region "Présentation" | region "Campagnes ouvertes" | region "Ce qu\'elle recherche" | region "Façon de travailler" | complementary "Campagnes de la marque" → region "En bref" | region "Présentation" | region "Campagnes ouvertes" | region "Ce qu\'elle recherche" | region "Façon de travailler" | complementary "Campagnes de la marque"',
+      ],
+    ),
+    rui05(
+      "glance",
+      "",
+      [375, 768, 1280, 1440],
+      [
+        'N1 page: aria line 10: "  - text: Marque vérifiée par INFLUX {variable} ouvertes 11–{variable} sur INFLUX depuis" → "  - term: campagnes ouvertes"',
+        'N1 page: aria line 11: "- region \\"Ce qui vous concerne\\":" → "  - definition: \\"2\\""',
+        'N1 page: aria line 12: "  - heading \\"Ce qui vous concerne\\" [level=2]" → "  - term: Taille"',
+        'N1 page: aria line 13: "  - list:" → "  - definition: 11 à {variable}"',
+        'N1 page: aria line 14: "    - listitem:" → null',
+        'N1 page: aria line 15: "      - text: \\"Elle recherche votre thématique : Cuisine et gastronomie Parmi les thèmes qu\'elle recherche.\\"" → null',
+        'N1 page: aria line 16: "    - listitem:" → null',
+        'N1 page: aria line 17: "      - text: Elle vise une audience en Belgique Le pays principal de votre audience." → null',
+        'N1 page: aria line 18: "    - listitem:" → null',
+        'N1 page: aria line 19: "      - text: Marque vérifiée INFLUX a constaté son immatriculation et son site." → null',
+        'N1 page: aria line 20: "  - paragraph:" → null',
+        'N1 page: aria line 21: "    - text: Ces points comparent la marque à votre profil ; ce n\'est pas un score." → null',
+        "N2 E05b.1-S07[0] <div> tag: div → dl",
+      ],
+    ),
+    rui05(
+      "glance",
+      "b",
+      [768, 1280, 1440],
+      ["N2 E05b.1-S07[0] <div> row-gap: normal → 16px"],
+    ),
+    rui05(
+      "glance",
+      "c",
+      [1280, 1440],
+      ["N2 E05b.1-S07[0] <div> height: 103.1875 → 77.59375 (25.59 px > 1 px)"],
+    ),
+    rui05(
+      "glance",
+      "d",
+      [375],
+      [
+        "N2 E05b.1-S07[0] <div> y: 452.0625 → 422.421875 (29.64 px > 1 px)",
+        "N2 E05b.1-S07[0] <div> height: 160.671875 → 94.375 (66.30 px > 1 px)",
+      ],
+    ),
+    rui05(
+      "glance",
+      "e",
+      [768],
+      [
+        "N2 E05b.1-S07[0] <div> y: 359.90625 → 389.484375 (29.58 px > 1 px)",
+        "N2 E05b.1-S07[0] <div> height: 103.1875 → 76.53125 (26.66 px > 1 px)",
+      ],
+    ),
+    rui05(
+      "glance",
+      "f",
+      [1280],
+      ["N2 E05b.1-S07[0] <div> y: 300.078125 → 337.03125 (36.95 px > 1 px)"],
+    ),
+    rui05(
+      "glance",
+      "g",
+      [1440],
+      ["N2 E05b.1-S07[0] <div> y: 303.671875 → 340.625 (36.95 px > 1 px)"],
+    ),
+    rui05(
+      "campaigns",
+      "",
+      [375, 768, 1280, 1440],
+      [
+        'N1 page: aria line 28: "  - list:" → "  - list \\"Campagnes ouvertes\\":"',
+        'N1 page: aria line 30: "      - link \\"{variable}\\":" → "      - paragraph:"',
+        'N1 page: aria line 31: "        - /url: {variable}" → "        - link \\"{variable}\\":"',
+        'N1 page: aria line 32: "      - text: Candidatures avant le {variable} Instagram · Reel · Belgique, France" → "          - /url: {variable}"',
+        'N1 page: aria line 33: null → "      - text: Candidatures avant le {variable}"',
+        'N1 page: aria line 34: "      - link \\"{variable}\\":" → "      - paragraph:"',
+        'N1 page: aria line 35: "        - /url: {variable}" → "        - link \\"{variable}\\":"',
+        'N1 page: aria line 36: "      - text: Candidatures avant le {variable} TikTok · Vidéo courte · Belgique" → "          - /url: {variable}"',
+        'N1 page: aria line 37: null → "      - text: Candidatures avant le {variable}"',
+      ],
+    ),
+    rui05(
+      "campaigns",
+      "b",
+      [768, 1280, 1440],
+      [
+        "N2 E05b.1-S17[0] <li> height: 97.171875 → 60 (37.17 px > 1 px)",
+        "N2 E05b.1-S17[1] <li> height: 97.171875 → 60 (37.17 px > 1 px)",
+      ],
+    ),
+    rui05(
+      "campaigns",
+      "c",
+      [375],
+      [
+        "N2 E05b.1-S17[0] <li> height: 97.171875 → 76.328125 (20.84 px > 1 px)",
+        "N2 E05b.1-S17[1] <li> height: 97.171875 → 76.328125 (20.84 px > 1 px)",
+      ],
+    ),
+    rui05(
+      "looking",
+      "",
+      [375, 768, 1280, 1440],
+      [
+        'N1 page: aria line 40: "  - text: Cuisine et gastronomie Bien-être et santé Écologie" → "  - list \\"Thématiques\\":"',
+        'N1 page: aria line 41: "  - heading \\"Réseaux et formats\\" [level=3]" → "    - listitem: Cuisine et gastronomie"',
+        'N1 page: aria line 42: "  - text: Instagram · Reel Instagram · Story TikTok · Vidéo courte" → "    - listitem: Bien-être et santé"',
+        'N1 page: aria line 43: null → "  - heading \\"Réseaux\\" [level=3]"',
+        'N1 page: aria line 43: null → "  - list \\"Réseaux\\":"',
+        'N1 page: aria line 43: null → "    - listitem: Instagram"',
+        'N1 page: aria line 43: null → "    - listitem: TikTok"',
+        'N1 page: aria line 43: null → "  - heading \\"Formats\\" [level=3]"',
+        'N1 page: aria line 43: null → "  - list \\"Formats\\":"',
+        'N1 page: aria line 43: null → "    - listitem: Reel Instagram"',
+        'N1 page: aria line 43: null → "    - listitem: Story Instagram"',
+        'N1 page: aria line 43: null → "    - listitem: Vidéo TikTok"',
+        'N1 page: aria line 44: "  - text: Belgique France" → "  - list \\"Audience visée\\":"',
+        'N1 page: aria line 45: null → "    - listitem: Belgique"',
+        'N1 page: aria line 45: null → "    - listitem: France"',
+        'N1 page: aria line 46: "  - text: Français Néerlandais" → "  - list \\"Langues de travail\\":"',
+        'N1 page: aria line 47: null → "    - listitem: Français"',
+      ],
+    ),
+    rui05(
+      "work",
+      "",
+      [375, 768, 1280, 1440],
+      [
+        'N1 page: aria line 50: "  - definition: Campagnes saisonnières, 3 à {variable} an" → "  - definition: Collaborations récurrentes"',
+        'N1 page: aria line 52: "  - definition: Republication sur ses réseaux" → "  - definition: Repost organique"',
+        'N1 page: aria line 54: "  - definition: Aucune demandée" → "  - definition: Aucune exclusivité"',
+        'N1 page: aria line 56: "  - definition: Produits offerts, visite des jardins" → "  - definition: Oui"',
+      ],
+    ),
+    rui05(
+      "aside",
+      "",
+      [375, 768],
+      [
+        'N1 page: aria line 58: "- complementary \\"Campagnes de la marque\\"" → "- paragraph: \\"Vous ne contactez pas la marque directement : votre commercial INFLUX organise la mise en relation.\\""',
+        'N1 page: aria line 59: null → "- link \\"Compléter mon profil\\":"',
+        'N1 page: aria line 59: null → "  - /url: {variable}"',
+        'N1 page: aria line 59: null → "- region \\"Campagnes de la marque\\":"',
+        'N1 page: aria line 59: null → "  - text: \\"{variable} ouvertes La plus proche : avant le {variable}\\""',
+        'N1 page: aria line 59: null → "  - link \\"Voir ses campagnes\\":"',
+        'N1 page: aria line 59: null → "    - /url: {variable}"',
+        'N1 page: aria line 59: null → "    - text: Voir"',
+        "N2 E05b.1-S28[0] <div> tag: div → section",
+        "N2 E05b.1-S28[0] <div> height: 57 → 60.390625 (3.39 px > 1 px)",
+      ],
+    ),
+    rui05(
+      "aside",
+      "b",
+      [1280, 1440],
+      [
+        'N1 page: aria line 59: "  - text: {variable} ouvertes" → "  - paragraph: {variable} ouvertes"',
+        'N1 page: aria line 60: "  - paragraph: \\"La plus proche : candidatures avant le {variable}\\"" → "  - paragraph: \\"La plus proche : candidatures avant le {variable}.\\""',
+        'N1 page: aria line 63: "  - paragraph: \\"Vous ne contactez pas la marque directement : votre commercial INFLUX vous propose aux campagnes qui vous correspondent.\\"" → "  - paragraph: \\"Vous ne contactez pas la marque directement : votre commercial INFLUX organise la mise en relation.\\""',
+        "N2 E05b.1-S25[0] <span> tag: span → p",
+        "N2 E05b.1-S26[0] <a> box-shadow: color(srgb 0.113725 0.839216 0.541176 / 0.25) 0px 4px 14px 0px → rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, color(srgb 0.113725 0.839216 0.541176 / 0.25) 0px 4px 14px 0px",
+      ],
+    ),
+    rui05(
+      "aside",
+      "c",
+      [375],
+      ["N2 E05b.1-S28[0] <div> y: 699 → 695.609375 (3.39 px > 1 px)"],
+    ),
+    rui05(
+      "aside",
+      "d",
+      [768],
+      ["N2 E05b.1-S28[0] <div> y: 911 → 907.609375 (3.39 px > 1 px)"],
+    ),
+    rui05(
+      "aside",
+      "e",
+      [1280],
+      [
+        "N2 E05b.1-S25[0] <span> font-size: 23.3997px → 20px",
+        "N2 E05b.1-S25[0] <span> line-height: 36.2695px → 26px",
+        "N2 E05b.1-S25[0] <span> y: 325.078125 → 330.03125 (4.95 px > 1 px)",
+        "N2 E05b.1-S25[0] <span> height: 36.265625 → 26 (10.27 px > 1 px)",
+        "N2 E05b.1-S26[0] <a> y: 424.71875 → 419.40625 (5.31 px > 1 px)",
+        "N2 E05b.1-S27[0] <p> y: 502.515625 → 497.203125 (5.31 px > 1 px)",
+      ],
+    ),
+    rui05(
+      "aside",
+      "f",
+      [1440],
+      [
+        "N2 E05b.1-S25[0] <span> font-size: 24px → 20px",
+        "N2 E05b.1-S25[0] <span> line-height: 37.2px → 26px",
+        "N2 E05b.1-S25[0] <span> y: 328.671875 → 333.625 (4.95 px > 1 px)",
+        "N2 E05b.1-S25[0] <span> height: 37.1875 → 26 (11.19 px > 1 px)",
+        "N2 E05b.1-S26[0] <a> y: 407.546875 → 401.3125 (6.23 px > 1 px)",
+        "N2 E05b.1-S27[0] <p> y: 485.34375 → 479.109375 (6.23 px > 1 px)",
+        "N2 E05b.1-S27[0] <p> height: 65.0625 → 43.375 (21.69 px > 1 px)",
+      ],
+    ),
+    rui05(
+      "icons",
+      "",
+      [375, 768],
+      [
+        "N1 page: icons: chevron-left,badge-check,badge-check,utensils,map-pin,shield-check,info,clock,chevron-right,clock,chevron-right → chevron-left,clock,chevron-right,clock,chevron-right,user-round",
+      ],
+    ),
+    rui05(
+      "icons",
+      "b",
+      [1280, 1440],
+      [
+        "N1 page: icons: chevron-left,badge-check,badge-check,utensils,map-pin,shield-check,info,clock,chevron-right,clock,chevron-right,user-round → chevron-left,clock,chevron-right,clock,chevron-right,user-round",
+      ],
+    ),
+    rui05(
+      "flow",
+      "",
+      [375],
+      [
+        "N2 E05b.1-S14[0] <p> y: 1064.90625 → 623.796875 (441.11 px > 1 px)",
+        "N2 E05b.1-S15[0] <button> y: 1180.09375 → 738.984375 (441.11 px > 1 px)",
+        "N2 E05b.1-S16[0] <h2> y: 1291.890625 → 850.78125 (441.11 px > 1 px)",
+        "N2 E05b.1-S17[0] <li> y: 1334.890625 → 893.78125 (441.11 px > 1 px)",
+        "N2 E05b.1-S17[1] <li> y: 1432.0625 → 970.109375 (461.95 px > 1 px)",
+        "N2 E05b.1-S24[0] <p> y: 2351.921875 → 1970.796875 (381.13 px > 1 px)",
+      ],
+    ),
+    rui05(
+      "flow",
+      "b",
+      [768],
+      [
+        "N2 E05b.1-S14[0] <p> y: 866.46875 → 573.015625 (293.45 px > 1 px)",
+        "N2 E05b.1-S15[0] <button> y: 981.65625 → 688.203125 (293.45 px > 1 px)",
+        "N2 E05b.1-S16[0] <h2> y: 1093.453125 → 800 (293.45 px > 1 px)",
+        "N2 E05b.1-S17[0] <li> y: 1136.453125 → 843 (293.45 px > 1 px)",
+        "N2 E05b.1-S17[1] <li> y: 1233.625 → 903 (330.63 px > 1 px)",
+        "N2 E05b.1-S24[0] <p> y: 1857.140625 → 1611.375 (245.77 px > 1 px)",
+        "N2 E05b.1-S24[0] <p> width: 712.40625 → 640 (72.41 px > 1 px)",
+      ],
+    ),
+    rui05(
+      "flow",
+      "c",
+      [1280],
+      [
+        "N2 E05b.1-S14[0] <p> y: 806.640625 → 521.625 (285.02 px > 1 px)",
+        "N2 E05b.1-S15[0] <button> y: 921.828125 → 636.8125 (285.02 px > 1 px)",
+        "N2 E05b.1-S16[0] <h2> y: 1033.625 → 748.609375 (285.02 px > 1 px)",
+        "N2 E05b.1-S17[0] <li> y: 1076.625 → 791.609375 (285.02 px > 1 px)",
+        "N2 E05b.1-S17[1] <li> y: 1173.796875 → 851.609375 (322.19 px > 1 px)",
+        "N2 E05b.1-S24[0] <p> y: 1797.3125 → 1599.984375 (197.33 px > 1 px)",
+      ],
+    ),
+    rui05(
+      "flow",
+      "d",
+      [1440],
+      [
+        "N2 E05b.1-S14[0] <p> y: 810.234375 → 525.21875 (285.02 px > 1 px)",
+        "N2 E05b.1-S15[0] <button> y: 925.421875 → 640.40625 (285.02 px > 1 px)",
+        "N2 E05b.1-S16[0] <h2> y: 1037.21875 → 752.203125 (285.02 px > 1 px)",
+        "N2 E05b.1-S17[0] <li> y: 1080.21875 → 795.203125 (285.02 px > 1 px)",
+        "N2 E05b.1-S17[1] <li> y: 1177.390625 → 855.203125 (322.19 px > 1 px)",
+        "N2 E05b.1-S24[0] <p> y: 1800.90625 → 1563.578125 (237.33 px > 1 px)",
+        "N2 E05b.1-S24[0] <p> width: 651.625 → 640 (11.63 px > 1 px)",
+      ],
+    ),
+    rui05(
       "zone",
       "",
       [375, 768, 1280, 1440],

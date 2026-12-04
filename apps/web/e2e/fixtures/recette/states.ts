@@ -1,7 +1,7 @@
 // What each state of the 23 mockups starts from (docs/mvp/22-refonte-ux-ui/05 §1 and §4; RUA-04). A
 // state is creatable when the loaders it names can write the data it starts from; the gesture that
 // reaches it (a step of a form, a confirmation, a delayed or refused call) belongs to the spec of the
-// screen. The 13 states no loader can create are in `non-recettable.ts`, not here: the unit test
+// screen. The 12 states no loader can create are in `non-recettable.ts`, not here: the unit test
 // (tests/recette-data.test.ts) checks that the two lists together hold exactly the 147 states of
 // `e2e/support/visual/mockups.ts`, each once.
 import type { LoaderId } from "./loaders";
@@ -143,6 +143,10 @@ const BY_FILE: Readonly<Record<string, Readonly<Record<string, StateRecipe>>>> =
       "autre-role": ANONYMOUS,
       "email-createur": ANONYMOUS,
     },
+    // E05b.1 (RUI-05): the creator opens the page of the brand from the record of one of its campaigns.
+    "proto-marque.html": {
+      createur: gesture("creator-bare", "brand-campaigns"),
+    },
     "proto-mes-campagnes.html": {
       liste: data("brand-campaigns"),
       pause: data("brand-campaigns"),
@@ -209,7 +213,7 @@ const BY_FILE: Readonly<Record<string, Readonly<Record<string, StateRecipe>>>> =
     },
   };
 
-/** The creatable states, by key: 134 of the 147 (the 13 others are in `non-recettable.ts`). */
+/** The creatable states, by key: 135 of the 147 (the 12 others are in `non-recettable.ts`). */
 export const STATE_RECIPES: Readonly<Record<StateKey, StateRecipe>> =
   Object.fromEntries(
     Object.entries(BY_FILE).flatMap(([file, states]) =>

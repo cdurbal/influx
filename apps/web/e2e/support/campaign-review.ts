@@ -221,6 +221,44 @@ export async function brandAccount(
 }
 
 /**
+ * The profile of a brand as the page under an open campaign shows it (E05b.1): its presentation, sector and size,
+ * what it looks for and how it works, written by the base (the form of the profile is not under test here).
+ */
+export async function brandPageProfile(
+  accountId: string,
+  presentation: string,
+): Promise<void> {
+  await withSql(async (sql) => {
+    await sql`
+      update profiles.advertiser_profiles
+         set presentation = ${presentation},
+             primary_sector_code = 'food_beverages', company_size_band = '11_50',
+             collaboration_rhythm = 'recurring', exclusivity_band = 'none', offers_non_monetary = true
+       where account_id = ${accountId}`;
+    // what the brand looks for and how it works, as the mockup's page shows them (E05b.1-S24 to S27)
+    await sql`
+      insert into profiles.advertiser_topics (account_id, slot, topic_code)
+      values (${accountId}, 1, 'food'), (${accountId}, 2, 'wellness')`;
+    await sql`
+      insert into profiles.advertiser_networks (account_id, network_code)
+      values (${accountId}, 'instagram'), (${accountId}, 'tiktok')`;
+    await sql`
+      insert into profiles.advertiser_formats (account_id, format_code)
+      values (${accountId}, 'instagram_reel'), (${accountId}, 'instagram_story'),
+             (${accountId}, 'tiktok_video')`;
+    await sql`
+      insert into profiles.advertiser_audience_countries (account_id, slot, country_code)
+      values (${accountId}, 1, 'BE'), (${accountId}, 2, 'FR')`;
+    await sql`
+      insert into profiles.advertiser_working_languages (account_id, language_code)
+      values (${accountId}, 'fr')`;
+    await sql`
+      insert into profiles.advertiser_usage_rights (account_id, usage_right_code)
+      values (${accountId}, 'organic_repost')`;
+  });
+}
+
+/**
  * The agent signed in on this page (its cookie is the backoffice origin's) publishes the campaign waiting in
  * `entryId` through the API's own routes (opening takes the entry in charge, the token binds the version): the
  * decision screen is not under test here.

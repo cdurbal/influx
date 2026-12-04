@@ -2,7 +2,8 @@
   "meta": {
     "list": "Campagnes",
     "form": "Campagne",
-    "preview": "Ce que voit un créateur"
+    "preview": "Ce que voit un créateur",
+    "brandPage": "Page de la marque"
   },
   "list": {
     "title": "Mes campagnes",
@@ -77,7 +78,66 @@
     "rateLimited": "Vous consultez les campagnes très souvent. Réessayez dans un instant.",
     "rateLimitedWait": "Vous consultez les campagnes très souvent. Réessayez dans {seconds, plural, one {# seconde} other {# secondes}}.",
     "retry": "Réessayer",
-    "noApplication": "La candidature n'est pas encore disponible : cette page sert à découvrir la campagne."
+    "noApplication": "La candidature n'est pas encore disponible : cette page sert à découvrir la campagne.",
+    "brandPageLink": "Voir la page de la marque"
+  },
+  "brandPage": {
+    "title": "Page de la marque",
+    "loading": "Chargement de la page de la marque…",
+    "back": "Campagne « {title} »",
+    "glance": {
+      "title": "En bref",
+      "badgeTerm": "Contrôle INFLUX",
+      "campaigns": "{count, plural, one {campagne ouverte} other {campagnes ouvertes}}",
+      "size": "Taille"
+    },
+    "countMore": "{count}+",
+    "facts": {
+      "title": "Ce qui vous concerne",
+      "topic": {
+        "title": "{count, plural, one {Elle recherche votre thématique : {topics}} other {Elle recherche vos thématiques : {topics}}}",
+        "detail": "Parmi les thèmes qu'elle recherche."
+      },
+      "country": {
+        "title": "Elle vise une audience dans ce pays : {country}",
+        "detail": "Le pays principal de votre audience."
+      },
+      "notAScore": "Ces points comparent la marque à votre profil ; ce n'est pas un score."
+    },
+    "presentation": {
+      "more": "Lire la suite",
+      "less": "Réduire"
+    },
+    "campaigns": {
+      "title": "Campagnes ouvertes",
+      "more": "Cette liste montre les {count} campagnes aux échéances les plus proches."
+    },
+    "looking": {
+      "title": "Ce qu'elle recherche",
+      "topics": "Thématiques",
+      "networks": "Réseaux",
+      "formats": "Formats",
+      "audienceCountries": "Audience visée"
+    },
+    "work": {
+      "title": "Façon de travailler",
+      "usageRights": "Droits d'usage",
+      "exclusivity": "Exclusivité",
+      "nonMonetary": "Contreparties non monétaires",
+      "contactRole": "Fonction de votre interlocuteur",
+      "terms": "Les conditions financières se négocient avec votre commercial INFLUX, qui organise la mise en relation."
+    },
+    "aside": {
+      "label": "Campagnes de la marque",
+      "count": "{count, plural, one {# campagne ouverte} other {# campagnes ouvertes}}",
+      "countMore": "{count}+ campagnes ouvertes",
+      "nearest": "{count, plural, one {Candidatures avant le {date}.} other {La plus proche : candidatures avant le {date}.}}",
+      "barNearest": "{count, plural, one {Avant le {date}} other {La plus proche : avant le {date}}}",
+      "see": "Voir ses campagnes",
+      "seeShort": "Voir"
+    },
+    "noContact": "Vous ne contactez pas la marque directement : votre commercial INFLUX organise la mise en relation.",
+    "completeProfile": "Compléter mon profil"
   },
   "publish": {
     "title": "Soumettre ma campagne",

@@ -15,6 +15,7 @@ export type MemberPage =
   | "advertiserCampaigns"
   | "advertiserCampaign"
   | "advertiserCampaignPreview"
+  | "creatorBrandPage"
   | "advertiserCreators"
   | "advertiserCreatorProfile"
   | "advertiserShortlists"
@@ -78,6 +79,12 @@ export const MEMBER_PAGE_SLUGS: Readonly<
   advertiserCampaignPreview: {
     fr: "campagnes/[id]/apercu",
     en: "campaigns/[id]/preview",
+  },
+  // "Page de la marque" (17 §5.6; E05b.1; RUI-05): the published brand of an open campaign as a creator reads it,
+  // a child of "Campagnes"; the one dynamic segment is the CAMPAIGN's identifier, never a brand's (RU-24, 06 RG75).
+  creatorBrandPage: {
+    fr: "campagnes/[id]/marque",
+    en: "campaigns/[id]/brand",
   },
   // "Mon compte" (17 §6.0 to §6.4), common to both spaces: /fr/compte/* · /en/account/* (EC-15);
   // its page-menu (D74) holds the bare address, each page of the rubric a sub-path.
@@ -179,6 +186,7 @@ export type AccountSubPage =
 export const PARENT_PAGES: Readonly<Partial<Record<MemberPage, MemberPage>>> = {
   advertiserCampaign: "advertiserCampaigns",
   advertiserCampaignPreview: "advertiserCampaigns",
+  creatorBrandPage: CAMPAIGNS_PAGE,
   advertiserSelectionRequest: "advertiserCreators",
   advertiserCreatorProfile: "advertiserCreators",
   advertiserShortlist: "advertiserShortlists",
@@ -290,6 +298,8 @@ const PAGE_SPACES: Readonly<Partial<Record<MemberPage, SignupDoor>>> = {
   // CAMPAIGNS_PAGE and CAMPAIGN_PAGE are common to both roles (L3D-A §7): no space. The brand's preview of its
   // own campaign stays in its space, a creator is sent home.
   advertiserCampaignPreview: "advertiser",
+  // The page of the brand of an open campaign is a creator's (RUI-05): a brand is sent home without a call.
+  creatorBrandPage: "creator",
   advertiserCreators: "advertiser",
   advertiserCreatorProfile: "advertiser",
   advertiserShortlists: "advertiser",

@@ -2,7 +2,8 @@
   "meta": {
     "list": "Campaigns",
     "form": "Campaign",
-    "preview": "What a creator sees"
+    "preview": "What a creator sees",
+    "brandPage": "Brand page"
   },
   "list": {
     "title": "My campaigns",
@@ -77,7 +78,66 @@
     "rateLimited": "You are reading campaigns very often. Please try again in a moment.",
     "rateLimitedWait": "You are reading campaigns very often. Please try again in {seconds, plural, one {# second} other {# seconds}}.",
     "retry": "Try again",
-    "noApplication": "Applying is not available yet: this page lets you read the campaign."
+    "noApplication": "Applying is not available yet: this page lets you read the campaign.",
+    "brandPageLink": "See the brand page"
+  },
+  "brandPage": {
+    "title": "Brand page",
+    "loading": "Loading the brand page…",
+    "back": "Campaign “{title}”",
+    "glance": {
+      "title": "At a glance",
+      "badgeTerm": "INFLUX check",
+      "campaigns": "{count, plural, one {open campaign} other {open campaigns}}",
+      "size": "Size"
+    },
+    "countMore": "{count}+",
+    "facts": {
+      "title": "What relates to you",
+      "topic": {
+        "title": "{count, plural, one {It is looking for your topic: {topics}} other {It is looking for your topics: {topics}}}",
+        "detail": "Among the topics it is looking for."
+      },
+      "country": {
+        "title": "It targets an audience in this country: {country}",
+        "detail": "The main country of your audience."
+      },
+      "notAScore": "These points compare the brand with your profile; this is not a score."
+    },
+    "presentation": {
+      "more": "Read more",
+      "less": "Show less"
+    },
+    "campaigns": {
+      "title": "Open campaigns",
+      "more": "This list shows the {count} campaigns with the nearest deadlines."
+    },
+    "looking": {
+      "title": "What it is looking for",
+      "topics": "Topics",
+      "networks": "Networks",
+      "formats": "Formats",
+      "audienceCountries": "Target audience"
+    },
+    "work": {
+      "title": "How it works",
+      "usageRights": "Usage rights",
+      "exclusivity": "Exclusivity",
+      "nonMonetary": "Non-monetary compensation",
+      "contactRole": "Your contact person's role",
+      "terms": "Financial terms are negotiated with your INFLUX account manager, who organises the introduction."
+    },
+    "aside": {
+      "label": "The brand's campaigns",
+      "count": "{count, plural, one {# open campaign} other {# open campaigns}}",
+      "countMore": "{count}+ open campaigns",
+      "nearest": "{count, plural, one {Apply before {date}.} other {Nearest: apply before {date}.}}",
+      "barNearest": "{count, plural, one {Before {date}} other {Nearest: before {date}}}",
+      "see": "See its campaigns",
+      "seeShort": "See"
+    },
+    "noContact": "You do not contact the brand directly: your INFLUX account manager organises the introduction.",
+    "completeProfile": "Complete my profile"
   },
   "publish": {
     "title": "Submit my campaign",

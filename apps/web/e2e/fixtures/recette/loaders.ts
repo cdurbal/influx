@@ -30,7 +30,11 @@ export const LOADERS = {
       "seedSearchableCreators",
     ],
   },
-  "creator-bare": { space: "creator", helpers: ["seedMember"] },
+  // with `brandPage` (E05b.1), first the brand of the page: the helpers of "brand-campaigns" and its profile
+  "creator-bare": {
+    space: "creator",
+    helpers: ["seedMember", "brandPageProfile"],
+  },
   "creator-without-portfolio": {
     space: "creator",
     helpers: ["seedMember", "seedColleague", "seedCreatorWithoutPortfolio"],

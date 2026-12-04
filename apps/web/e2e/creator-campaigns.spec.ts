@@ -10,8 +10,11 @@
 // or price anywhere (CLAUDE.md §2, D48, D78). Two more journeys read the record C6 (commit 05): from a card, in French
 // at 375 px (the brief, the brand without contact (its role at most), the notice of the commercial nature, no way to apply or to
 // write), and in English at 1 440 px for a campaign with the heaviest usage rights (both notices), paused then
-// unknown: « n'est plus ouverte », the same words, never a technical error (RG24, T14).
-import type { Page } from "@playwright/test";
+// unknown: « n'est plus ouverte », the same words, never a technical error (RG24, T14). Two more read the page of the
+// brand E05b.1 (RUI line 05): from the record in French at 375 px against the base, with markers of the website, the
+// contact and the internal block that reach neither the address, the page nor an answer, one `brand-campaigns` per
+// display; then the states without a mockup in English at 1 440 px from the answers it would give.
+import type { Page, Response } from "@playwright/test";
 import { seedMember } from "./support/account";
 import { expectNoAxeViolation } from "./support/axe";
 import { retireInternals, runTag, seedColleague } from "./support/backoffice";
@@ -21,8 +24,10 @@ import { brandAccount } from "./support/campaign-review";
 import { seedCampaignInState } from "./support/campaign-states";
 import { expect, open, test } from "./support/journey";
 import { withSql } from "./support/verification-cycle";
+import enBrandProfile from "@/locales/en/brand-profile.json" with { type: "json" };
 import enCampaign from "@/locales/en/campaign.json" with { type: "json" };
 import enMember from "@/locales/en/member.json" with { type: "json" };
+import frBrandProfile from "@/locales/fr/brand-profile.json" with { type: "json" };
 import frCampaign from "@/locales/fr/campaign.json" with { type: "json" };
 import frMember from "@/locales/fr/member.json" with { type: "json" };
 
@@ -37,6 +42,7 @@ const FEED_PATH = /\/api\/v1\/open-campaigns(\?|$)/;
 
 type Seeded = {
   tag: string;
+  accountId: string;
   brandName: string;
   titles: Record<string, string>;
   ids: Record<string, string>;
@@ -87,7 +93,13 @@ async function seedFeed(page: Page): Promise<Seeded> {
          where id = ${id}::uuid`;
     }
   });
-  seeded = { tag, brandName: brand.brandName, titles, ids };
+  seeded = {
+    tag,
+    accountId: brand.accountId,
+    brandName: brand.brandName,
+    titles,
+    ids,
+  };
   return seeded;
 }
 
@@ -491,4 +503,311 @@ test("L3D-E2: the record of a campaign with the heaviest usage rights says both 
     await open(page, `/en/campaigns/${unknown}`);
     await expect(gone, unknown).toBeVisible();
   }
+});
+
+/** What must reach neither the address, the page nor an answer read by a creator (RUI-T3; D46, RU-23, RU-24). */
+const BRAND_MARKERS = {
+  website: "rui05-brand-site.example",
+  contactFirstName: "Ondine-RUI05",
+  contactEmail: "ondine.rui05@brand.example.test",
+  contactPhone: "+33612390505",
+  contactUrl: "https://www.example.test/rui05-contact",
+  internalLegalName: "RUI05 Internal Legal Name",
+  registrationNumber: "RUI05REG4455",
+} as const;
+
+/** A presentation longer than four lines at 375 px (E05b.1-CA07). */
+const LONG_PRESENTATION = Array.from(
+  { length: 12 },
+  (_, index) =>
+    `Phrase ${index + 1} de la présentation de la marque, assez longue pour passer à la ligne.`,
+).join(" ");
+
+const BRAND_CAMPAIGNS_PATH =
+  /\/api\/v1\/open-campaigns\/[^/]+\/brand-campaigns$/;
+
+test("E05b.1-T01, T03, T06, RUI-T3: a creator opens the page of the brand from the record in French at 375 px: its campaigns read once, the presentation cut, no website, contact nor identifier of the brand anywhere, the way back (CA01, CA05, CA07, CA10, CA13, CA15)", async ({
+  page,
+}) => {
+  const fr = frCampaign;
+  const { accountId, brandName, titles, ids } = await seedFeed(page);
+  await withSql(async (sql) => {
+    await sql`
+      update profiles.advertiser_profiles
+         set website_domain = ${BRAND_MARKERS.website}, presentation = ${LONG_PRESENTATION},
+             company_size_band = '11_50'
+       where account_id = ${accountId}`;
+    await sql`
+      insert into profiles.advertiser_contact_details
+        (account_id, contact_first_name, contact_email, contact_phone, contact_url)
+      values (${accountId}, ${BRAND_MARKERS.contactFirstName}, ${BRAND_MARKERS.contactEmail},
+              ${BRAND_MARKERS.contactPhone}, ${BRAND_MARKERS.contactUrl})
+      on conflict (account_id) do nothing`;
+    await sql`
+      insert into profiles.advertiser_internal_details
+        (account_id, legal_name, registration_country_code, registration_number)
+      values (${accountId}, ${BRAND_MARKERS.internalLegalName}, 'FR', ${BRAND_MARKERS.registrationNumber})
+      on conflict (account_id) do nothing`;
+  });
+  await signInAsCreator(page, "fr");
+  await page.setViewportSize({ width: 375, height: 900 });
+
+  // Every answer of the API the page reads, its headers and its body, and the reads of the campaigns of the brand.
+  const read: string[] = [];
+  let brandCampaignReads = 0;
+  page.on("response", (response: Response) => {
+    const url = response.url();
+    if (!url.includes("/api/v1/")) return;
+    if (BRAND_CAMPAIGNS_PATH.test(new URL(url).pathname))
+      brandCampaignReads += 1;
+    read.push(url, JSON.stringify(response.headers()));
+    void response
+      .text()
+      .then((body) => read.push(body))
+      .catch(() => undefined);
+  });
+
+  await open(page, `/fr/campagnes/${ids.alpha}`);
+  await page.locator("[data-brand-page-link]").click();
+  await expect(page).toHaveURL(
+    new RegExp(`/fr/campagnes/${ids.alpha}/marque$`),
+  );
+  await expect(
+    page.getByRole("heading", { level: 1, name: brandName }),
+  ).toBeVisible();
+  await expect(page).toHaveTitle(fr.meta.brandPage);
+
+  // The campaigns of the brand, the nearest deadline first, from one read (E05b.1-CA05; RU-24).
+  const rows = page.locator("[data-brand-page-campaigns] li");
+  await expect(rows).toHaveText([
+    new RegExp(titles.charlie ?? ""),
+    new RegExp(titles.alpha ?? ""),
+    new RegExp(titles.bravo ?? ""),
+  ]);
+  await expect(page.locator("[data-brand-page-section=glance]")).toContainText(
+    "3",
+  );
+  await expect(
+    page.locator('[data-brand-page-work] [data-work="contactRole"]'),
+  ).toHaveCount(0);
+  await expect(page.locator("[data-mobile-action-bar]")).toBeVisible();
+  await expect(page.locator("[data-brand-page-end]")).toContainText(
+    fr.brandPage.noContact,
+  );
+
+  // « Lire la suite » unfolds the presentation cut at four lines (E05b.1-T03, CA07), then folds it.
+  const more = page.getByRole("button", {
+    name: fr.brandPage.presentation.more,
+  });
+  await expect(more).toHaveAttribute("aria-expanded", "false");
+  await more.click();
+  const less = page.getByRole("button", {
+    name: fr.brandPage.presentation.less,
+  });
+  await expect(less).toHaveAttribute("aria-expanded", "true");
+  await less.click();
+  await expect(more).toBeVisible();
+
+  // The bar takes the focus to the campaigns (E05b.1-S28).
+  await page
+    .locator("[data-mobile-action-bar]")
+    .getByRole("link", { name: fr.brandPage.aside.see })
+    .click();
+  await expect(
+    page.getByRole("heading", { level: 2, name: fr.brandPage.campaigns.title }),
+  ).toBeFocused();
+
+  // RUI-T3: no website, contact, internal value nor identifier of the brand in the address, the page or an answer.
+  const main = await page.locator("main").innerHTML();
+  const text = await page.locator("main").innerText();
+  for (const [name, value] of Object.entries({
+    ...BRAND_MARKERS,
+    accountId,
+  })) {
+    expect(page.url(), name).not.toContain(value);
+    expect(main, name).not.toContain(value);
+    expect(read.join("\n"), name).not.toContain(value);
+  }
+  for (const forbidden of ["€", "EUR", "commission", "net créateur", "@"]) {
+    expect(text, forbidden).not.toContain(forbidden);
+  }
+  await expect(
+    page.locator(
+      "main a[href^='mailto:'], main a[href^='tel:'], main a[href^='http']",
+    ),
+  ).toHaveCount(0);
+  await expect(
+    page.locator("main form, main input, main textarea"),
+  ).toHaveCount(0);
+  expect(brandCampaignReads, "one read of the campaigns of the brand").toBe(1);
+  await expectNoAxeViolation(page, "brand page, FR 375", { wcag22: true });
+
+  // The way back names the campaign and leads to it (E05b.1-CA01).
+  await page
+    .getByRole("link", {
+      name: `${fr.form.backPrefix} ${fr.brandPage.back.replace("{title}", titles.alpha ?? "")}`,
+      exact: true,
+    })
+    .click();
+  await expect(page).toHaveURL(new RegExp(`/fr/campagnes/${ids.alpha}$`));
+});
+
+/** A record as `GET /v1/open-campaigns/:id` serves it, the brand without badge nor logo (RUI-T5). */
+function mockRecord(id: string) {
+  return {
+    id,
+    publishedOn: "2026-11-10",
+    campaign: {
+      title: "Mock RUI05",
+      campaignType: "product_review",
+      publicSummary: null,
+      brief: null,
+      productDescription: null,
+      productSector: null,
+      restrictions: null,
+      keyMessages: [],
+      productIsSent: null,
+      creatorKeepsProduct: null,
+      shippingCostsBorneBy: null,
+      deliverables: [],
+      networks: [],
+      usageRights: null,
+      usageRightsDuration: null,
+      usageRightsTerritoryScope: null,
+      usageRightsTerritories: [],
+      exclusivity: null,
+      contentReviewDelay: null,
+      audienceCountries: [],
+      audienceLanguages: [],
+      audienceTopics: [],
+      audienceBands: [],
+      audienceAgeBands: [],
+      audienceGender: null,
+      remunerationKind: null,
+      creatorsWanted: null,
+      applicationsCloseOn: "2027-02-10",
+      contentDueOn: null,
+      startsOn: null,
+      endsOn: null,
+      requestedItems: [],
+    },
+    brand: {
+      companyName: "Atelier Seve",
+      hasLogo: false,
+      primarySector: null,
+      secondarySectors: [],
+      companySize: null,
+      country: "BE",
+      targetMarkets: [],
+      workingLanguages: [],
+      presentation: null,
+      topics: [],
+      networks: [],
+      formats: [],
+      audienceCountries: [],
+      usageRights: [],
+      exclusivityBand: null,
+      collaborationRhythm: null,
+      offersNonMonetary: null,
+      contactRole: null,
+      badge: null,
+    },
+    remunerationNotice: "campaign.budget.negotiate",
+    comparedFacts: { campaign: [], brand: [] },
+  };
+}
+
+test("RUI-T5, RUI-AX: the page of the brand in English at 1 440 px without badge, logo nor fact and with one campaign; a refusal and a read too soon retried, then the campaigns refused: no longer open (E05b §5)", async ({
+  page,
+}) => {
+  const en = enCampaign;
+  const id = "7d6f1c43-6a0c-4cc4-9f0b-1c1f5f6d2a99";
+  await signInAsCreator(page, "en");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const refusal = (status: number, code: string, headers = {}) => ({
+    status,
+    headers: { "content-type": "application/json", ...headers },
+    body: JSON.stringify({ error: { code, message: code } }),
+  });
+  const one = {
+    items: [
+      {
+        id,
+        publishedOn: "2026-11-10",
+        campaign: { title: "Mock RUI05", applicationsCloseOn: "2027-02-10" },
+      },
+    ],
+    more: false,
+  };
+  const answers: (
+    { status: number; headers: Record<string, string>; body: string } | "one"
+  )[] = [
+    "one",
+    refusal(500, "internal_error"),
+    refusal(429, "rate_limited", { "retry-after": "9" }),
+    "one",
+    refusal(404, "not_found"),
+  ];
+  let records = 0;
+  await page.route(`**/api/v1/open-campaigns/${id}`, async (route) => {
+    records += 1;
+    await route.fulfill({ json: mockRecord(id) });
+  });
+  await page.route(`**/api/v1/open-campaigns/${id}/brand-logo`, (route) =>
+    route.fulfill({ json: { logo: null } }),
+  );
+  await page.route(
+    `**/api/v1/open-campaigns/${id}/brand-campaigns`,
+    async (route) => {
+      const next = answers.shift() ?? refusal(404, "not_found");
+      await (next === "one"
+        ? route.fulfill({ json: one })
+        : route.fulfill(next));
+    },
+  );
+
+  await open(page, `/en/campaigns/${id}/brand`);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Atelier Seve" }),
+  ).toBeVisible();
+  // Without a badge: neither in the head nor in the glance; without a logo: the initials, named by the brand.
+  await expect(page.locator('[data-key-figure="verified"]')).toHaveCount(0);
+  await expect(page.locator("[data-brand-hero]")).not.toContainText(
+    enBrandProfile.badge.label.split(" {date}")[0] ?? "",
+  );
+  await expect(page.getByRole("img", { name: "Atelier Seve" })).toBeVisible();
+  // One campaign: the singular (ICU); no fact, no presentation, no group: their sections are absent.
+  const aside = page.getByRole("complementary", {
+    name: en.brandPage.aside.label,
+  });
+  await expect(aside).toContainText("1 open campaign");
+  await expect(page.locator("[data-mobile-action-bar]")).toBeHidden();
+  await expect(page.locator('[data-brand-page-section="facts"]')).toHaveCount(
+    0,
+  );
+  await expect(page.locator("[data-brand-page-presentation]")).toHaveCount(0);
+  await expect(page.locator("[data-brand-page-looking]")).toHaveCount(0);
+  await expect(page.locator("[data-brand-page-campaigns] li")).toHaveCount(1);
+  await expect(page.locator("[data-brand-page-end]")).toBeHidden();
+  await expectNoAxeViolation(page, "brand page, EN 1 440", { wcag22: true });
+
+  // A refusal of the campaigns: the words of the record and « Try again », which reads both again.
+  await page.reload();
+  await expect(page.getByText(en.record.unavailable)).toBeVisible();
+  await page.getByRole("button", { name: en.record.retry }).click();
+  const waitPrefix = en.record.rateLimitedWait.split(" {seconds")[0];
+  await expect(page.getByText(`${waitPrefix} 9 seconds.`)).toBeVisible();
+  await page.getByRole("button", { name: en.record.retry }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Atelier Seve" }),
+  ).toBeVisible();
+  expect(records).toBe(4);
+
+  // The campaigns refused as unknown: the one page « no longer open » (E05b.1-CA14).
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { level: 1, name: en.record.gone.title }),
+  ).toBeVisible();
+  await expect(page.getByText(en.record.gone.text)).toBeVisible();
+  expect(frBrandProfile.badge.label).toContain("{date}");
 });

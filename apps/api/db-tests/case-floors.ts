@@ -69,8 +69,9 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/rud-campaign-reads.test.ts": 13,
   // RUD-06 (RUD-T06.2 to T06.5, 0336): the last addition and the thumbnails of a list, S-5, T9
   "db-tests/rud-shortlist-summaries.test.ts": 6,
-  // RUD-07 (RUD-T07.1 to T07.6, 0337): the door of the brand page, its refusals, its bucket, its constraints
-  "db-tests/rud-brand-page-door.test.ts": 8,
+  // RUD-07 (RUD-T07.1 to T07.6, 0337): the door of the brand page, its refusals, its bucket, its constraints;
+  // RUI-05 (RUDT-6): the order of two campaigns of the same deadline
+  "db-tests/rud-brand-page-door.test.ts": 9,
   // RUD-07 (RUD-T11, T12, T14, T07.7 to T07.9): the brand page, the compared facts, the previews of the backoffice
   "db-tests/rud-brand-page-route.test.ts": 11,
   // RUD-08 (RUD-T08.1 to T08.7, T08.9, T08.10, 0338): the joined shortlist, queue 9, the failures by line

@@ -163,6 +163,7 @@ describe("TD2.4: the active entry of each page", () => {
     advertiserCampaigns: "campaigns",
     advertiserCampaign: "campaigns",
     advertiserCampaignPreview: "campaigns",
+    creatorBrandPage: "campaigns",
     advertiserCreators: "creators",
     advertiserCreatorProfile: "creators",
     advertiserShortlists: "creators",
@@ -481,6 +482,7 @@ describe("L2B-11, L2D-12: the profile leads the pages of Compte, a brand's or a 
     expect(PARENT_PAGES).toEqual({
       advertiserCampaign: "advertiserCampaigns",
       advertiserCampaignPreview: "advertiserCampaigns",
+      creatorBrandPage: "advertiserCampaigns",
       advertiserSelectionRequest: "advertiserCreators",
       advertiserCreatorProfile: "advertiserCreators",
       advertiserShortlist: "advertiserShortlists",

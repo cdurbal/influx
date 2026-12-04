@@ -80,8 +80,8 @@ describe("the states of the mockups (RUA-T7)", () => {
       creatable.filter((key) => (listed as string[]).includes(key)),
     ).toEqual([]);
     expect([...creatable, ...listed].sort()).toEqual([...ALL_STATES].sort());
-    expect(creatable).toHaveLength(134);
-    expect(listed).toHaveLength(13);
+    expect(creatable).toHaveLength(135);
+    expect(listed).toHaveLength(12);
   });
 
   it("names, for each state that cannot be created, the missing datum and the decision", () => {

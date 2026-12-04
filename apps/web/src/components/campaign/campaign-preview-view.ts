@@ -159,7 +159,8 @@ function booleanText(value: boolean | null, labels: PreviewLabels) {
   return value === null ? null : value ? labels.yes : labels.no;
 }
 
-function optionText(
+/** The label of a code of a list; null for no code. Shared with the brand page (brand-page-view.ts). */
+export function optionText(
   group: OptionGroup,
   code: string | null,
   labels: PreviewLabels,
@@ -167,7 +168,8 @@ function optionText(
   return code === null ? null : labels.option(group, code);
 }
 
-function optionList(
+/** The labels of the codes of a list, in the order served. Shared with the brand page (brand-page-view.ts). */
+export function optionList(
   group: OptionGroup,
   codes: readonly string[],
   labels: PreviewLabels,

@@ -37,13 +37,9 @@ export const NON_RECETTABLE: readonly NonRecettable[] = [
   },
   {
     id: "brand-public-page",
-    states: [
-      "proto-bo-decision.html#publie",
-      "proto-marque.html#createur",
-      "proto-marque.html#soumise",
-    ],
+    states: ["proto-bo-decision.html#publie", "proto-marque.html#soumise"],
     missing:
-      "E05b and E05: no route reads the public page of a brand or its submitted version (06b §5, E05 and E05b rows)",
+      "E05b.2 and E05: no route reads the submitted version of a brand page (06b §5, E05 and E05b rows; E05b.1 since RUI-05)",
     decision:
       "RU-24: route under a visible campaign, internal read-only previews (E05b-Q1, E05-Q05)",
   },

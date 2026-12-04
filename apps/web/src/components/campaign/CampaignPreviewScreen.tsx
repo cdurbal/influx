@@ -135,6 +135,7 @@ function CampaignPreviewView({
         brand={brand}
         logo={state.logo}
         notices={notices}
+        brandPageHref={null}
       />
     );
   }

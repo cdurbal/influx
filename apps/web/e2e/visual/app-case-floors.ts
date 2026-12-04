@@ -6,8 +6,9 @@
 // mode, so neither run could meet the other's file. RUB line 11: one case per couple (the four states
 // of the member shell, N1 to N3 in four windows), the deliberate difference of the application seen at
 // each level, and the refusal of a request out of the front; RUI line 02: the four states of the verifications;
-// RUI line 03: the four states of the audience; RUI line 04: the four states of the appeal.
+// RUI line 03: the four states of the audience; RUI line 04: the four states of the appeal; RUI line 05:
+// the brand page under an open campaign.
 // Raised, never lowered.
 export const CASE_FLOORS: Readonly<Record<string, number>> = {
-  "e2e/visual/app.spec.ts": 35,
+  "e2e/visual/app.spec.ts": 36,
 };

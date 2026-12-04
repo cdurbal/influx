@@ -15,7 +15,12 @@ import {
   seedSignup,
 } from "./backoffice";
 import { removeOwnCampaigns, ownBrand } from "./campaign-cleanup";
-import { brandAccount, holdEntry, submittedCampaign } from "./campaign-review";
+import {
+  brandAccount,
+  brandPageProfile,
+  holdEntry,
+  submittedCampaign,
+} from "./campaign-review";
 import { seedCampaignInState } from "./campaign-states";
 import { seedCreatorWithoutPortfolio } from "./creator-portfolio";
 import {
@@ -125,13 +130,16 @@ export type CreatorSpace = {
   accountId: string;
   /** The creator's networks with a verification line written (verification loader only). */
   verifiedNetworks: string[];
+  /** With `brandPage`: the published campaigns of the brand a creator opens, by title. */
+  brandCampaigns: { id: string; title: string }[];
 };
 
 /**
  * The creator space, signed in on `page`. `bare`: an account and its storefront; `without-portfolio`: every
  * required field but the portfolio, with an active account badge; `published`: three approved visuals,
  * published and searchable; `verification` (with `bare` only): the lines and badges of
- * `CREATOR_DATA.verification` (or the lines given), as the cycle of a badge leaves them.
+ * `CREATOR_DATA.verification` (or the lines given), as the cycle of a badge leaves them; `brandPage` (with `bare`
+ * only): first a brand with a published profile and the two published campaigns of `BRAND_DATA.pageCampaigns` (E05b.1).
  */
 export async function loadCreatorSpace(
   page: Page,
@@ -141,10 +149,30 @@ export async function loadCreatorSpace(
     verification?: boolean | readonly CreatorVerificationLine[];
     /** With `verification`: more lines of networks, with a handle or with nothing filled in yet. */
     networks?: readonly { networkCode: string; handle: string | null }[];
+    brandPage?: boolean;
   } = {},
 ): Promise<CreatorSpace> {
   const profile = options.profile ?? "bare";
   const language = options.language ?? "fr";
+  const brandCampaigns: CreatorSpace["brandCampaigns"] = [];
+  if (options.brandPage === true) {
+    // The brand signs in on the page to write its campaigns; the creator signs in after it.
+    const owner = await seedColleague("agent", BACKOFFICE_DATA.ownerFirstName);
+    const brand = await brandAccount(page, {
+      name: BRAND_DATA.name,
+      ownerAgentId: owner.accountId,
+    });
+    ownBrand(brand.accountId);
+    await brandPageProfile(brand.accountId, BRAND_DATA.pagePresentation);
+    for (const title of BRAND_DATA.pageCampaigns) {
+      const id = await seedCampaignInState(page, {
+        title,
+        state: "published",
+        decider: owner.accountId,
+      });
+      brandCampaigns.push({ id, title });
+    }
+  }
   if (options.verification !== undefined && profile !== "bare") {
     throw new Error("loadCreatorSpace: a verification needs the bare profile");
   }
@@ -157,7 +185,11 @@ export async function loadCreatorSpace(
       agentId: agent.accountId,
       caption: BRAND_DATA.visualCaption,
     });
-    return { accountId: creator.accountId, verifiedNetworks: [] };
+    return {
+      accountId: creator.accountId,
+      verifiedNetworks: [],
+      brandCampaigns,
+    };
   }
   const member = await seedMember(page, {
     role: "creator",
@@ -168,10 +200,18 @@ export async function loadCreatorSpace(
   if (profile === "without-portfolio") {
     const agent = await seedColleague("agent", BACKOFFICE_DATA.agentFirstName);
     await seedCreatorWithoutPortfolio(page, member.accountId, agent.accountId);
-    return { accountId: member.accountId, verifiedNetworks: [] };
+    return {
+      accountId: member.accountId,
+      verifiedNetworks: [],
+      brandCampaigns,
+    };
   }
   if (options.verification === undefined || options.verification === false) {
-    return { accountId: member.accountId, verifiedNetworks: [] };
+    return {
+      accountId: member.accountId,
+      verifiedNetworks: [],
+      brandCampaigns,
+    };
   }
   const lines: readonly CreatorVerificationLine[] =
     options.verification === true
@@ -213,7 +253,11 @@ export async function loadCreatorSpace(
       }
     }
   });
-  return { accountId: member.accountId, verifiedNetworks: networks };
+  return {
+    accountId: member.accountId,
+    verifiedNetworks: networks,
+    brandCampaigns,
+  };
 }
 
 export type BackofficeSpace = {

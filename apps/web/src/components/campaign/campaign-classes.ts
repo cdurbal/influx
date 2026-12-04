@@ -111,3 +111,18 @@ export const FEED_FACTS_CLASSES =
 /** A skeleton of a card while the first page loads: a block of the card's own height. */
 export const FEED_SKELETON_CLASSES =
   "h-(--size-feed-skeleton) rounded-card border-(length:--border-width-thin) border-border-default bg-surface-card";
+
+/**
+ * The glance of the page of a brand (E05b.1-S07; RUI-B §5) laid out around C35 `figures` as delivered (its twin of the
+ * backoffice stays equal): two columns, the verified cell alone on the first row with a filet under it, then the
+ * campaigns and the size at equal parts, the one of them alone taking the whole row; the filet before the size only.
+ * Plain strings: every class holds `[` (CA22).
+ */
+export const BRAND_PAGE_GLANCE_CLASSES = [
+  "[&>dl]:grid-cols-2 [&>dl]:gap-y-4",
+  "[&_[data-key-figure=verified]]:col-span-2 [&_[data-key-figure=verified]]:pb-4",
+  "[&_[data-key-figure=verified]]:border-b-(length:--border-width-thin)",
+  "[&_[data-key-figure=verified]+div]:border-l-0",
+  "[&_[data-key-figure=verified]+div+div]:border-l-(length:--border-width-thin)",
+  "[&_[data-key-figure=verified]+div:last-child]:col-span-2 [&>dl>div:only-child]:col-span-2",
+].join(" ");

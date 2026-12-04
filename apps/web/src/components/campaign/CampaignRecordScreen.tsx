@@ -154,6 +154,7 @@ export function CampaignRecordScreen({ id }: { id: string }) {
         brand={brand}
         logo={state.logo}
         notices={notices}
+        brandPageHref={memberPageHref("creatorBrandPage", locale, id)}
       />
     );
   }

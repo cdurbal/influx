@@ -475,6 +475,26 @@ describe("RUD-T07.3, RUD-T07.4 the campaigns served: this brand, this creator, o
     expect(outcome.eleven.more).toBe(true);
   });
 
+  it("RUDT-6: two campaigns of the same deadline come by increasing identifier, the same on two reads (0337 l. 168)", async () => {
+    const outcome = await scenario(async (tx) => {
+      const brand = await newBrand(tx);
+      const first = await newCampaign(tx, brand, { closeIn: 7 });
+      const second = await newCampaign(tx, brand, { closeIn: 7 });
+      const creator = await newCreator(tx);
+      return {
+        ids: [first, second].sort(),
+        once: await page(tx, creator, first),
+        twice: await page(tx, creator, second),
+      };
+    });
+    expect((outcome.once.items as Item[]).map((item) => item.id)).toEqual(
+      outcome.ids,
+    );
+    expect((outcome.twice.items as Item[]).map((item) => item.id)).toEqual(
+      outcome.ids,
+    );
+  });
+
   it("RUD-T07.4: the raw answer holds exactly {outcome, items, more} and per item {id, publishedOn, campaign {title, applicationsCloseOn}}: no identifier of the brand, website, contact nor internal value", async () => {
     const outcome = await scenario(async (tx) => {
       const brand = await newBrand(tx);

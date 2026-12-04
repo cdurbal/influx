@@ -26,7 +26,9 @@ import type {
   loadCreatorSpace,
 } from "../recette";
 import { AUDIENCE, EVIDENCE_FIXTURE, PDF_REPORT } from "../verification";
+import frCampaign from "@/locales/fr/campaign.json" with { type: "json" };
 import frVerification from "@/locales/fr/verification.json" with { type: "json" };
+import { BRAND_DATA } from "../../fixtures/recette";
 import { decideDisputeOfRefusal } from "../verification-cycle";
 
 /** One side of a selector pair: the mockup's and the application's. */
@@ -1112,6 +1114,106 @@ const VERIFICATION_COUPLES: readonly VisualCouple[] = [
   ),
 ];
 
+// The page of a brand seen by a creator (RUI-05; E05b.1, matrix of E05b-page-marque.md), against proto-marque.html: a
+// creator, a brand with a published profile and two published campaigns; the page is reached by the creator's own
+// clicks, from the feed to the record, then « Voir la page de la marque » (F0 Q5 a), its address naming the campaign.
+const BRAND_PAGE = "[data-brand-page]";
+const BRAND_HERO = "[data-brand-hero]";
+const BRAND_ASIDE = "[data-sticky-aside]";
+
+/** From the feed, the record of the first campaign of the brand, then the page of its brand. */
+async function openBrandPage(page: Page): Promise<void> {
+  await page
+    .locator("[data-feed-card]")
+    .filter({ hasText: BRAND_DATA.pageCampaigns[0] })
+    .first()
+    .getByRole("link")
+    .first()
+    .click();
+  await page.locator("[data-brand-page-link]").click();
+  await page.locator('[data-brand-page="ready"]').waitFor();
+}
+
+const BRAND_PAGE_COUPLE: VisualCouple = {
+  id: "E05b.1:createur",
+  mockup: { file: "proto-marque.html", state: "createur" },
+  app: {
+    front: "web",
+    path: "/fr/campagnes",
+    load: { space: "creator", options: { brandPage: true } },
+    ready: "[data-feed-card]",
+    prepare: openBrandPage,
+  },
+  structure: { mockup: ".m-page", app: BRAND_PAGE },
+  parts: [],
+  matrix: [
+    {
+      name: "E05b.1-S01",
+      mockup: ".m-page > a.go",
+      app: "[data-brand-page-back]",
+    },
+    {
+      name: "E05b.1-S02",
+      mockup: ".hero .logo-plate",
+      app: `${BRAND_HERO} > span:first-child`,
+    },
+    { name: "E05b.1-S03", mockup: ".hero h1", app: `${BRAND_HERO} h1` },
+    {
+      name: "E05b.1-S05",
+      mockup: ".hero__meta span:last-child",
+      app: `${BRAND_HERO} h1 + div > span:last-child`,
+    },
+    { name: "E05b.1-S07", mockup: ".keyfig", app: "[data-key-figures]" },
+    {
+      name: "E05b.1-S14",
+      mockup: "#bio",
+      app: "[data-brand-page-presentation] p",
+    },
+    {
+      name: "E05b.1-S15",
+      mockup: "#more",
+      app: "[data-brand-page-presentation] button",
+    },
+    { name: "E05b.1-S16", mockup: "#h-camp", app: "#brand-page-campaigns" },
+    {
+      name: "E05b.1-S17",
+      mockup: ".camps li",
+      app: "[data-brand-page-campaigns] li",
+    },
+    {
+      name: "E05b.1-S24",
+      mockup: ".props + p",
+      app: "[data-brand-page-work] > p",
+    },
+    {
+      name: "E05b.1-S25",
+      mockup: ".box .fig-big",
+      app: `${BRAND_ASIDE} p:first-child`,
+    },
+    {
+      name: "E05b.1-S26",
+      mockup: ".box .btn--primary",
+      app: `${BRAND_ASIDE} a[href^="#"]`,
+    },
+    {
+      name: "E05b.1-S27",
+      mockup: ".box > p.sm",
+      app: `${BRAND_ASIDE} [data-brand-page-no-contact]`,
+    },
+    { name: "E05b.1-S28", mockup: ".mbar", app: "[data-mobile-action-bar]" },
+  ],
+  zones: [{ name: "content", mockup: ".m-page", app: BRAND_PAGE }],
+  masks: [],
+  // The names of the brand and of its campaigns, the dates, the counts and the addresses of the links.
+  variables: [
+    /Terre & Thé|T&T|Maison Azur|MA/,
+    /Infusions du matin|Coffret de Noël/,
+    /(1er|\d{1,2}) [a-zéû]+\.?( \d{4})?/,
+    /(?<=\/url: ).+/,
+    new RegExp(frCampaign.brandPage.back.replace(/[«»{}]/g, ".")),
+  ],
+};
+
 const ENTRY_ROOT = '[data-theme="keo"] > .min-h-dvh';
 const ENTRY_HEADER = `${ENTRY_ROOT} > header`;
 const ENTRY_MAIN = `${ENTRY_ROOT} > main`;
@@ -1671,6 +1773,8 @@ export const VISUAL_COUPLES: readonly VisualCouple[] = [
   ),
   ...ACCOUNT_COUPLES,
   ...VERIFICATION_COUPLES,
+  // RUI-05: the page of a brand seen by a creator (E05b.1).
+  BRAND_PAGE_COUPLE,
 ];
 
 const COUPLE_ID = /^(E\d{2}[a-z]?(?:\.\d)?):([a-z0-9-]+)$/;
