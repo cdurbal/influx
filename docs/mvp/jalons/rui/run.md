@@ -5,7 +5,7 @@
 | P | P.md | arbitrage | sonnet | high | product-owner | fait | modele-po.md : aucune demande sans geste ; badges mot pour mot et datés ; aucun délai chiffré ; lien F0 5a hors aperçu marque ; aucune route ni champ |
 | A | A.md | arbitrage | opus | xhigh | architecte | fait | modele-archi.md : aucune route ni champ ; brand-campaigns lu une fois, fiche prête ; parents par commit ; RUDT-6 accordé (05) ; V/CodeBox retiré en 06 |
 | B | B.md | arbitrage | sonnet | high | expert-ux | fait | modele-ux.md : E14 sans carte ; badge seul en 1re rangée de l'encadré (3 cases) ; RG96 ouvert avant dépôt (à S) ; aucun token |
-| S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | à faire | |
+| S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | fait | modele-secu.md : aucun veto ; 67 clés gelées ; nom de fichier jamais lu, même à l'envoi ; textes gelés ouverts ; seau 2 unités ; I-4 02 03 05 06 |
 | 00 | 00.md | commit | sonnet | medium | product-owner | à faire | |
 | 01 | 01.md | commit | sonnet | high | expert-marketing | à faire | |
 | 02 | 02.md | commit | sonnet | high | dev-react-node | à faire | |
