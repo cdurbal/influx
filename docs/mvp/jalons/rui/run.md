@@ -2,7 +2,7 @@
 | # | Fichier | Type | Modèle | Effort | Agent | État | Note |
 |---|---|---|---|---|---|---|---|
 | F0 | F0.md | fondateur | — | — | fondateur | fait | « 1 oui, un seul fil ; 2 oui ; 3 oui ; 4 oui ; 5 a ; 6 OK ; 7 oui » (2026-12-04) |
-| P | P.md | arbitrage | sonnet | high | product-owner | à faire | |
+| P | P.md | arbitrage | sonnet | high | product-owner | fait | modele-po.md : aucune demande sans geste ; badges mot pour mot et datés ; aucun délai chiffré ; lien F0 5a hors aperçu marque ; aucune route ni champ |
 | A | A.md | arbitrage | opus | xhigh | architecte | à faire | |
 | B | B.md | arbitrage | sonnet | high | expert-ux | à faire | |
 | S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | à faire | |
