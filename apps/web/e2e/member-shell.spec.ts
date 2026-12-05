@@ -643,25 +643,40 @@ for (const width of [375, 768]) {
     );
 
     for (const { key, heading } of [
-      { key: "accountProfileCreator", heading: frCreatorProfile.page.title },
+      { key: "accountProfileCreator", heading: frCreatorProfile.wizard.title },
       { key: "accountVerifications", heading: frVerification.hub.title },
       ...ACCOUNT_SUB_PAGES.map(({ key, screen }) => ({
         key,
         heading: ACCOUNT.fr[screen].title,
       })),
     ] as const) {
+      // The creator's profile draws its loading title first, then the wizard's: its read is held until the first one
+      // has been seen, so that neither depends on the speed of the machine.
+      let release = () => {};
+      if (key === "accountProfileCreator") {
+        const held = new Promise<void>((resolve) => {
+          release = resolve;
+        });
+        await page.route("**/api/v1/me/creator-profile", async (route) => {
+          await held;
+          await route.continue();
+        });
+      }
       await page
         .getByRole("main")
         .getByRole("link", { name: ACCOUNT.fr.nav[key], exact: true })
         .click();
+      if (key === "accountProfileCreator") {
+        await expect(title(page), key).toHaveText(frCreatorProfile.page.title);
+        await expect(title(page), key).toBeFocused();
+        release();
+      }
+      // The loaded title, still focused (17 §2.2). The wizard writes its step in the address once loaded, which
+      // would take over a way back clicked before.
       await expect(title(page), key).toHaveText(heading);
       await expect(title(page), key).toBeFocused();
-      // The title matched above is the loading one: the wizard writes its step in the address once loaded, which
-      // would take over a way back clicked before.
       if (key === "accountProfileCreator") {
-        await expect(title(page), key).toHaveText(
-          frCreatorProfile.wizard.title,
-        );
+        await page.unroute("**/api/v1/me/creator-profile");
       }
       expect(await visibleLinks(), key).toBe(3);
       await expect(

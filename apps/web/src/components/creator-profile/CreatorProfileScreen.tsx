@@ -159,6 +159,29 @@ function CreatorProfileView() {
   );
 
   const { phase, profile, draft } = state;
+
+  // The loading title and the title of the loaded profile are two elements: a focus held by the first one (given by a
+  // navigation, 17 §2.2) is handed to the second. Read as the first one is detached, before it leaves the page.
+  const titleHeld = useRef(false);
+  const holdTitle = useCallback((heading: HTMLHeadingElement | null) => {
+    return () => {
+      titleHeld.current =
+        heading !== null && heading === document.activeElement;
+    };
+  }, []);
+  const loaded = profile !== null && draft !== null && profile.alias !== null;
+  useEffect(() => {
+    if (!loaded || !titleHeld.current) {
+      return;
+    }
+    titleHeld.current = false;
+    const title = envelope.current?.querySelector("h1");
+    if (title instanceof HTMLElement) {
+      title.tabIndex = -1;
+      title.focus({ preventScroll: true });
+    }
+  }, [loaded]);
+
   if (phase === "gone") {
     notFound();
   }
@@ -167,7 +190,7 @@ function CreatorProfileView() {
   if (phase === "loading" || profile === null || draft === null) {
     body = (
       <>
-        <PageHeader title={t("page.title")} />
+        <PageHeader title={t("page.title")} titleRef={holdTitle} />
         {phase === "unavailable" ? (
           <div className="flex flex-col gap-4">
             <ErrorNotice>{t("page.unavailable")}</ErrorNotice>
