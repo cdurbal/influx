@@ -17,6 +17,10 @@
 | fix-1 | fix-1.md | fix | sonnet | high | dev-react-node | fait | ownershipHeadOf : « condition remplie » si propriété établie, sinon état du compte à reconfirmer ; plancher 112 ; charter-headings laissé à la CI |
 | fix-2 | fix-2.md | fix | sonnet | high | dev-react-node | fait | refus d'un renouvellement : badge à rafraîchir au-dessus ; « Redéposer » si restart ou refresh, au clic seul ; plancher 115 ; aucun e2e neuf |
 | fix-3 | fix-3.md | fix | sonnet | high | dev-react-node | fait | contestLinks (vue) : retrait sous son bloc si un refus tient les gestes ; une seule décision inchangée ; plancher 15 ; couples E14.1 verts ; aucun e2e neuf |
-| F1 | F1.md | fondateur | — | — | fondateur | à faire | |
-| R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
+| F1 | F1.md | fondateur | — | — | fondateur | fait | « les quatre points sont acceptés » (2026-12-05) : écrans, écarts N1-N3 (inscrits en 06b §7 par fix-4), anglais, états sans maquette |
+| R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | tests : 0 bloquant, 5 jalon, 2 avant production, 4 plus tard ; sécurité : 0 bloquant, 1 jalon, 3 plus tard ; aucun veto ; fix-4 à fix-7 |
+| fix-4 | fix-4.md | fix | sonnet | high | dev-react-node | à valider | RUIT-1 : 125 écarts RUI `granted`, écrits en 06b §7 avec les décisions F1 de P, B, S ; garde `granted` rétabli ; aucun e2e |
+| fix-5 | fix-5.md | fix | sonnet | high | dev-react-node | à valider | RUIT-3, RUIS-1 : badge, 2 faits, more à l'écran ; fiche 404 sans brand-campaigns ; espace en unitaire ; axe FR 1440, EN 375 (RUIT-5) ; ≤ +2 s |
+| fix-6 | fix-6.md | fix | sonnet | high | dev-react-node | à valider | RUIT-4 : lien et échéance du refus sur E14.3 ; renouvellement refusé puis « Redéposer » (lifecycle) ; RUIT-5 : 12 passages axe ; ≤ +6 s |
+| fix-7 | fix-7.md | fix | sonnet | high | testeur | à valider | RUIT-2 : Tn et CA en titre là où le test prouve ; couple E05b.1:createur nommé ; partiels et locaux (CA11, CA12) en annexe ; +0 s |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | |

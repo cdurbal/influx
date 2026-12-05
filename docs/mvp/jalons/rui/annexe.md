@@ -73,4 +73,57 @@ Budget e2e (CI) : 02 +5 s, 03 +4 s, 04 +3 s, 05 +5 s, 06 +3 s = **+20 s**, mesur
   place, sous le retrait ou près des gestes, et l'échéance les distinguent ; rendu à deux liens non vu à l'écran.
 
 ## Revue
-(rempli par `/jalon-run` : `RUIT-n`, `RUIS-n`, une ligne chacun)
+Plage `c16c58b9..9f9ea812` (ouverture `fe1cfe8e` à fix-3 ; F1 sans commit), 2026-12-05 ; `testeur` et
+`expert-cybersecurite`. Décompte : testeur 0 bloquant, 5 jalon (RUIT-1 à 5), 2 avant production (RUIT-6, 7), 4 plus
+tard (RUIT-8 à 11) ; sécurité 0 bloquant, 1 jalon (RUIS-1), 3 plus tard (RUIS-2 à 4) ; aucun veto. Chaque « jalon »
+devient une ligne `fix-n` de `run.md` (fix-4 à fix-7, dans cet ordre), à valider par le fondateur.
+
+### À corriger dans le jalon
+- **RUIT-1 · jalon · `fix-4`.** Écarts N1 à N3 accordés à F1 (« les quatre points sont acceptés », 2026-12-05), absents
+  de `R06b` §7 ; `e2e/visual/app-deviations.ts:713, 776, 831, 894` rendent `submitted` (125 identifiants à l'exécution) ;
+  `tests/visual-compare.test.ts:735-760` admet `submitted` pour E14 et E05b.1. Correctif (modèle `dbabd65d`) : `granted`,
+  `R06b` §7 avec les lignes « F1 » de `modele-po.md`, `modele-ux.md` (et le repli de E14.3-CA02), garde `granted`.
+- **RUIT-3 · jalon · `fix-5`.** Page de marque jamais rendue avec un badge ni des faits : `e2e/creator-campaigns.spec.ts:713,
+  716` (`badge: null`, `comparedFacts` vides), `:812` lit le fichier de langue, pas l'écran (`BrandPageScreen.tsx:294-367`).
+  Correctif : RUI-T5 sert au premier affichage un badge, les deux faits et `more: true`, textes rendus assertés, l. 812
+  remplacée.
+- **RUIS-1 · jalon · `fix-5`.** `creator-campaigns.spec.ts:752-755` : fiche jamais refusée (S §4 : aucun appel
+  `brand-campaigns`) ; `tests/member-nav.test.ts:279-295` sans `spaceOf("creatorBrandPage")` ni
+  `spaceRedirectOf("creatorBrandPage", "advertiser")`. Correctif : phase 404 dans RUI-T5 (« n'est plus ouverte », 0 appel)
+  et les deux assertions. Corrigé ou arbitré, conditionne `production`.
+- **RUIT-5 · jalon · `fix-5` (marque), `fix-6` (vérifications).** RUI-AX incomplet : audience en examen, refusée, accordée
+  sans passage ; dépôt FR à 375 seul (`verification-creator.spec.ts:718`) ; propriété envoyée à 1 440 FR seul (`:264`) ;
+  page de marque FR 375 (`creator-campaigns.spec.ts:643`) et EN 1 440 (`:792`) seuls. Correctif : les `expectAxe`
+  manquants. Relevé à la rédaction, hors correctif : étape verrouillée (`verification-creator.spec.ts:529-545`) et étape 1
+  EN (`:812`) sans passage ; audience refusée et accordée jamais atteintes en anglais.
+- **RUIT-4 · jalon · `fix-6`.** Refus d'audience non prouvé en CI : lien « Contester » et échéance du refus sur E14.3
+  (CA06, `AudienceScreen.tsx:639-664`), `RefreshNotice` de fix-2 (`:317-320`) sans test d'écran ; « Redéposer » vu, jamais
+  cliqué (E14.3-T03, `verification-creator.spec.ts:740-759`). Correctif : lien et échéance assertés sur E14.3 ; dans
+  `verification-lifecycle.spec.ts`, sur une ligne dédiée, un renouvellement refusé : badge au-dessus, « Redéposer » jusqu'au
+  dépôt.
+- **RUIT-2 · jalon · `fix-7` (après fix-4 à fix-6).** Critère de fin case 3 : E14.3-CA01 à CA07 et T03, E14.4-CA01 à CA03,
+  T01, T03, E05b.1-CA02, 03, 04, 06, 08, 09, 11, 12, 14, 16 et T05 sans titre (`verification-creator.spec.ts:499, 782`,
+  `verification-lifecycle.spec.ts:51`, `creator-campaigns.spec.ts:529, 720`, `tests/brand-page-view.test.ts`,
+  `e2e/visual/app.spec.ts:253` : `CASES_OF_COUPLE` sans `E05b.1:createur`, titre vide). Correctif : Tn et CA nommés là où
+  le test les prouve ; preuves partielles ou locales (CA11 collage, CA12 barre de 57 px) notées ici.
+
+### Reliquat pour la clôture
+Avant production :
+- RUIT-6 : sans e2e : échec de copie du code, « Réessayer » et « Retirer » une pièce, annulation d'une demande.
+- RUIT-7 : clé gelée `audience.sent.private` (`AudienceScreen.tsx:1036, 1042`) sans `toBeVisible`.
+
+Plus tard :
+- RUIT-8 : câblage à l'écran de fix-1 et fix-3 prouvé par vues pures seulement.
+- RUIT-9 : `apps/api/db-tests/rud-brand-page-door.test.ts:478` (RUDT-6) : départage détecté une fois sur deux.
+- RUIT-10 : garde de rôle front de E05b.1 et 0 lecture si fiche refusée ; en partie couvert par RUIS-1 (fix-5).
+- RUIT-11 : `BackToVerifications` écrit trois fois (`AppealScreen.tsx:248`, `AudienceScreen.tsx:1079`,
+  `OwnershipScreen.tsx:638`).
+- RUIS-2 : `appealHref` (`lib/member-paths.ts:241`) met `?request=` ou `?badge=` dans l'URL, antérieur au jalon ; S §6
+  restreint à la clôture, état de page au Lot 6bis.
+- RUIS-3 : deux gardes d'affichage sans test.
+- RUIS-4 : `verification-brand.spec.ts:100-104` : ni rechargement ni double clic.
+
+### I-4
+Ligne du commit de clôture : `security-reviewed: 2026-12-05 covers 9bc11785 7722e6cd b02d8850 4147566e d1272e63 9f9ea812`
+(02, 03, 05, 06, fix-2, fix-3). fix-4 à fix-7 : tests et documents, aucune surface de S ; un correctif qui en toucherait
+une y serait ajouté.
