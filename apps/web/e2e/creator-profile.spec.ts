@@ -320,7 +320,7 @@ async function expectStepOne(
   );
   // E03-Q16: the gauge of the completeness stays on the home, never on the profile.
   await expect(main.getByRole("meter")).toHaveCount(0);
-  await expect(page.getByText(copy.summary.soon)).toHaveCount(0);
+  await expect(page.getByText(/bientôt|coming soon/i)).toHaveCount(0);
   await expect(page.getByText(copy.field.required).first()).toBeVisible();
   await expectNoAxeViolation(
     page,
@@ -1051,7 +1051,7 @@ test("a creator in English: step 1 at 375 then 1 440 px, a step left with gaps, 
     frCreatorProfile.fields.travelScope.label,
     frCreatorProfile.fields.accountLanguage.label,
     frCreatorProfile.alias.forLife,
-    frCreatorProfile.summary.soon,
+    frCreatorProfile.wizard.review.title,
     frCreatorProfile.save.idle,
     frCreatorProfile.fields.headline.label,
     frCreatorProfile.networks.primary.label,

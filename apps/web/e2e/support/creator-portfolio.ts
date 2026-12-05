@@ -153,6 +153,24 @@ export async function changeHeadline(page: Page): Promise<void> {
   expect(changed.ok()).toBe(true);
 }
 
+/** An internal value of the identity, sent as the autosave sends it: the review marks it (RUF-S). */
+export async function declareCity(page: Page, city: string): Promise<void> {
+  const changed = await page.request.patch(PROFILE_URL, {
+    headers: HEADERS,
+    data: { identity: { city } },
+  });
+  expect(changed.ok()).toBe(true);
+}
+
+/** The suspension of a profile as an administrator's decision leaves it. */
+export async function suspendProfileAsAgent(accountId: string): Promise<void> {
+  await withSql(async (sql) => {
+    await sql`
+      update profiles.creator_public_profiles set status = 'suspended'
+       where account_id = ${accountId}`;
+  });
+}
+
 /** Visuals deposited through the API's own door, as the screen's deposit does: the state a case needs BEFORE the gesture it tests. */
 export async function depositVisuals(page: Page, count: number): Promise<void> {
   const bytes = readFileSync(EVIDENCE_FIXTURE);

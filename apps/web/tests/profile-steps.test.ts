@@ -222,7 +222,7 @@ describe("RUF-02: the screen an address opens (ruf/modele-archi.md §1, §3)", (
     });
   });
 
-  it("opens the step asked whatever the state (the frozen form of the transition), the review asked, or the state's own page", () => {
+  it("opens the step asked of a profile that may change, the review asked, or the state's own page", () => {
     expect(creatorScreenOf("draft", [], 4)).toEqual({
       kind: "step",
       step: 4,
@@ -233,11 +233,12 @@ describe("RUF-02: the screen an address opens (ruf/modele-archi.md §1, §3)", (
       step: 3,
       edit: true,
     });
-    expect(creatorScreenOf("suspended", [], 1)).toEqual({
-      kind: "step",
-      step: 1,
-      edit: true,
-    });
+    // E03-Q13: a profile awaiting its decision or suspended has no step, whatever the address.
+    for (const status of ["pending_review", "suspended"] as const) {
+      expect(creatorScreenOf(status, [], 1), status).toEqual({
+        kind: "profile",
+      });
+    }
     expect(creatorScreenOf("draft", ["bio"], "review")).toEqual({
       kind: "review",
     });

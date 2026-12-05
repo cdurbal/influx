@@ -1,8 +1,8 @@
 // Block 6 of "mon profil" of a creator, the portfolio, and « Publier mon profil » (docs/mvp/07 RG4 to
 // RG10, RG77 to RG84, RG90, RG96, RG111; 17 §5.2; jalons/l2g, commit 13; RUF-06): the notice of anonymity read
 // by the tile of the deposit (RG85), the deposit of a real image through the real API (re-encoded, listed with its
-// state written), the caption with the box of RG83, the order, the button never disabled that names what
-// is missing and leads to it, the profile submitted and frozen; then what only an agent does, written by
+// state written), the caption with the box of RG83, the order, the review (E03.6) and its button never disabled that
+// names what is missing and leads to it, the profile submitted once and read only (E03.7); then what only an agent does, written by
 // the database as the agent's own door would leave it (a refusal with its reason and its step, a
 // publication, a change waiting for its review while the published version stays) and the switch of RG8.
 // In French at 375 px, then the same creator in English at 1 440 px (one width per language, one member
@@ -15,11 +15,13 @@ import { retireInternals, seedColleague } from "./support/backoffice";
 import { expectNoAxeViolation } from "./support/axe";
 import {
   changeHeadline,
+  declareCity,
   depositVisuals,
   profileFacts,
   publishProfileAsAgent,
   refuseProfileAsAgent,
   seedCreatorWithoutPortfolio,
+  suspendProfileAsAgent,
   visualsOf,
 } from "./support/creator-portfolio";
 import { expect, open, test } from "./support/journey";
@@ -62,6 +64,7 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
   // Two visuals are already there, through the door of the API as the screen's deposit calls it: the
   // screen deposits the third (the count of RG77 is three, so that the list of what is missing names it).
   await depositVisuals(page, 2);
+  await declareCity(page, "Lyon");
   await page.setViewportSize({ width: 375, height: 900 });
   await open(page, PATHS.fr);
   // RU-32: the bare address leads to the first step still incomplete, the one of the portfolio (step 5).
@@ -94,28 +97,41 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
     block.getByText(COUNT_BELOW.fr(2), { exact: true }),
   ).toBeVisible();
 
-  // The review (the page of transition until RUF-07): the state, the five steps as links to their step, the trust
-  // block, and the way to "ce que voit une marque" (17 §5.2, RG104; the page itself: creator-preview.spec.ts).
+  // E03.6: the review of the five steps (17 §5.2): every value entered, each section with its way back to its step,
+  // what only the team reads marked, the verified account and the switch of RG8; never a file name.
   await page.getByRole("button", { name: fr.wizard.toReview }).click();
   await expect(page).toHaveURL(/\?step=verifier$/);
-  await expect(page.locator("[data-preview-link]")).toHaveAttribute(
-    "href",
-    `${PATHS.fr}/apercu`,
-  );
   await expect(
-    page.getByText(fr.home.state.replace("{state}", fr.state.draft)),
-  ).toBeVisible();
+    page.getByRole("heading", { level: 2, name: fr.wizard.review.title }),
+  ).toBeFocused();
+  await expect(page.locator("[data-publication=draft]")).toHaveCount(1);
+  await expect(page.locator("[data-recap-section]")).toHaveCount(5);
   await expect(
     page.getByRole("link", {
-      name: new RegExp(`^5\\. ${fr.wizard.steps["5"].title}`),
+      name: new RegExp(
+        `^${fr.recap.edit}\\s*: 5\\. ${fr.wizard.steps["5"].title}`,
+      ),
     }),
   ).toHaveAttribute("href", `${PATHS.fr}?step=5`);
+  await expect(page.locator("[data-private]")).toHaveText(
+    fr.recap.private.replace("{value}", "Lyon"),
+  );
+  await expect(page.locator("[data-private]")).toHaveAccessibleDescription(
+    fr.layer.internal,
+  );
+  expect(await page.locator("main").innerText()).not.toContain("geotagged");
+  await expectNoAxeViolation(page, "my creator profile, review, fr, 375", {
+    wcag22: true,
+  });
   await expect(page.locator("[data-section=trust]")).toHaveCount(1);
+  await expect(page.locator("[data-trust-verified=true]")).toContainText(
+    fr.trust.verified,
+  );
 
   // RG90: the button is never disabled; a click names what is missing, each name leading to its step.
   await expect(publish).not.toHaveAttribute("aria-disabled", "true");
   // L2GU-16: « Publier » says that a salesperson reads first.
-  await expect(page.getByText(fr.publish.review)).toBeVisible();
+  await expect(page.getByText(fr.wizard.review.intro)).toBeVisible();
   await publish.click();
   const missing = page.locator("[data-publish-missing]");
   await expect(missing).toContainText(fr.required.portfolio);
@@ -123,8 +139,13 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
     name: fr.required.portfolio,
   });
   await expect(missingLink).toHaveAttribute("href", `${PATHS.fr}?step=5`);
+  // E03.6-T02: the link opens the step with the focus on what is missing, and the step leads back to the review.
   await missingLink.click();
   await expect(page).toHaveURL(/\?step=5$/);
+  await expect(tile).toBeFocused();
+  await expect(
+    page.getByRole("button", { name: fr.wizard.backToReview }),
+  ).toBeVisible();
   expect((await profileFacts(accountId)).status).toBe("draft");
 
   // The deposit by the screen: the third visual, listed with its state written (RG78), drawn from what
@@ -253,19 +274,41 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
     order: 2,
   });
 
-  // The submission, from the review: nothing is missing any more, the profile waits for its answer and is frozen
-  // (RG10).
-  await page.getByRole("button", { name: fr.wizard.toReview }).click();
+  // The submission, from the review: nothing is missing any more; one call whatever the clicks, then « Mon profil »
+  // read only, the profile waiting for its answer (RG10).
+  await page.getByRole("button", { name: fr.wizard.backToReview }).click();
   await expect(missing).toHaveCount(0);
-  await publish.click();
+  // RUF-T3: the gesture sends the one call it sent before, without a body.
+  const writes: string[] = [];
+  page.on("request", (request) => {
+    if (request.method() !== "GET" && request.url().includes("/api/")) {
+      const path = new URL(request.url()).pathname;
+      writes.push(`${request.method()} ${path} ${request.postData() ?? ""}`);
+    }
+  });
+  await publish.dblclick();
+  const mine = page.locator("[data-profile-page]");
+  await expect(mine).toHaveAttribute("data-publication", "pending_review");
+  await expect(
+    page.getByRole("heading", { level: 1, name: fr.page.title }),
+  ).toBeFocused();
   await expect(page.getByText(fr.publish.submitted)).toBeVisible();
-  // L2GU-3: the frozen form says why, in the form.
+  expect(writes).toEqual(["POST /api/v1/me/creator-profile/submit "]);
+  // L2GU-3: the frozen profile says why.
   await expect(page.getByText(fr.frozen.pending_review)).toBeVisible();
   await expect(publish).toHaveCount(0);
-  await page.locator(`a[href="${PATHS.fr}?step=1"]`).first().click();
+  // Replaced assertion (E03-Q13): a frozen step showing its fields disabled becomes no step at all, each one read.
+  await expect(page.locator("[data-read-only-step]")).toHaveCount(5);
+  await expect(page.locator(`a[href^="${PATHS.fr}?step="]`)).toHaveCount(0);
+  await expect(page.locator("[data-preview-link]")).toHaveAttribute(
+    "href",
+    `${PATHS.fr}/apercu`,
+  );
+  await open(page, `${PATHS.fr}?step=1`);
+  await expect(page).toHaveURL(new RegExp(`${PATHS.fr}$`));
   await expect(
     page.getByLabel(new RegExp(`^${fr.fields.headline.label}`)),
-  ).toBeDisabled();
+  ).toHaveCount(0);
   await expect(page.getByText(fr.frozen.pending_review)).toBeVisible();
   expect(await profileFacts(accountId)).toMatchObject({
     status: "pending_review",
@@ -285,6 +328,9 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
     ),
   ).toBeVisible();
   await expect(page.getByText(en.refusal.fix)).toBeVisible();
+  await expect(
+    page.getByText(en.state.rejected, { exact: true }),
+  ).toBeVisible();
   await expect(page.getByText(/Alice|INTERNAL-NOTE-L2G-13/)).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: en.publish.action }),
@@ -312,12 +358,11 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
   await expect(
     page.getByRole("button", { name: en.publish.action }),
   ).toHaveCount(0);
-  await expect(page.locator("[data-trust-verified=true]")).toContainText(
-    en.trust.verified,
-  );
+  // Replaced assertion: a verified account is told on the review; « Mon profil » speaks only when it is missing.
+  await expect(page.locator("[data-trust-verified]")).toHaveCount(0);
   const switcher = page.getByRole("switch", { name: en.visibility.label });
   await expect(switcher).toBeChecked();
-  await expect(page.getByText(en.visibility.on)).toBeVisible();
+  await expect(page.getByText(en.visibility.on, { exact: true })).toBeVisible();
   // The busiest state, in English, 1 440 px: the published profile, its changes waiting, the switch
   // (L2GU-8; the pass moved here from the French deposit, the budget of the line being 6 s).
   await expectNoAxeViolation(
@@ -325,9 +370,73 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
     "my creator profile, published with a change waiting, en, 1440",
     { wcag22: true },
   );
+  // E03.7-T02: a line per step with its state written, each one reopening its step alone (E03.8).
+  const lineOf = (step: number) =>
+    page
+      .getByRole("listitem")
+      .filter({ has: page.locator(`a[href="${PATHS.en}?step=${step}"]`) });
+  await expect(lineOf(1)).toContainText(en.summary.complete);
+  await expect(lineOf(2)).toContainText(
+    en.lines.enrich.replace("{field}", en.lines.enrichField.secondaryTopics),
+  );
+  const visibilityCalls: (string | null)[] = [];
+  page.on("request", (request) => {
+    if (request.method() === "PUT" && request.url().endsWith("/visibility")) {
+      visibilityCalls.push(request.postData());
+    }
+  });
   await switcher.uncheck();
-  await expect(page.getByText(en.visibility.off)).toBeVisible();
+  await expect(
+    page.getByText(en.visibility.off, { exact: true }),
+  ).toBeVisible();
   await expect
     .poll(async () => (await profileFacts(accountId)).searchable)
     .toBe(false);
+  expect(visibilityCalls).toEqual([JSON.stringify({ isSearchable: false })]);
+
+  // E03.8-T01: the step alone, no segment, time, « previous » nor « finish later »; what is typed is saved, and
+  // « Back to my profile » gives the focus back to its title.
+  await lineOf(1).getByRole("link").click();
+  await expect(page).toHaveURL(/\?step=1$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: en.wizard.editTitle }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 2, name: en.wizard.steps["1"].title }),
+  ).toBeFocused();
+  await expect(page.locator("[data-back-profile]")).toHaveText(en.preview.back);
+  await expect(
+    page.getByRole("list", { name: en.wizard.stepsLabel }),
+  ).toHaveCount(0);
+  for (const name of [en.wizard.previous, en.wizard.leave]) {
+    await expect(page.getByRole("button", { name })).toHaveCount(0);
+  }
+  const saved = page.waitForResponse(
+    (response) =>
+      response.request().method() === "PATCH" &&
+      response.url().endsWith("/creator-profile"),
+  );
+  await page
+    .getByLabel(new RegExp(`^${en.fields.headline.label}`))
+    .fill("Seasonal cooking for busy families");
+  await page.getByRole("button", { name: en.wizard.backToProfile }).click();
+  expect((await saved).ok()).toBe(true);
+  await expect(page).toHaveURL(new RegExp(`${PATHS.en}$`));
+  await expect(
+    page.getByRole("heading", { level: 1, name: en.page.title }),
+  ).toBeFocused();
+  await expect(page.locator("[data-announcer]")).toHaveText(
+    en.wizard.profileAnnounce,
+  );
+
+  // Suspended (E03-Q13): its badge and its reason, read only whatever the address, the switch inert.
+  await suspendProfileAsAgent(accountId);
+  await open(page, `${PATHS.en}?step=5`);
+  await expect(page).toHaveURL(new RegExp(`${PATHS.en}$`));
+  await expect(
+    page.getByText(en.state.suspended, { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText(en.frozen.suspended)).toBeVisible();
+  await expect(page.locator("[data-read-only-step]")).toHaveCount(5);
+  await expect(switcher).toBeDisabled();
 });

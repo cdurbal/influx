@@ -1231,14 +1231,17 @@ const fieldOf = (key: string) => `#creator-profile-${key}`;
  * The mockup's alias in place of the one drawn at the sign-up, in the answer of the front: how its sentence wraps, and
  * so the position of every line under it, must not change from a run to the next.
  */
-async function showMockupAlias(page: Page): Promise<void> {
+async function showMockupAlias(
+  page: Page,
+  ready: string = PRESENTATION,
+): Promise<void> {
   await page.route("**/api/v1/me/creator-profile", async (route) => {
     const response = await route.fetch();
     const body = (await response.json()) as Record<string, unknown>;
     await route.fulfill({ response, json: { ...body, alias: "93JMS4" } });
   });
   await page.reload();
-  await page.locator(PRESENTATION).waitFor();
+  await page.locator(ready).first().waitFor();
   await page.clock.runFor(SETTLE_DELAY_MS);
   await page.evaluate(() => document.fonts.ready);
 }
@@ -1593,6 +1596,97 @@ const OFFER_COUPLE: VisualCouple = {
   variables: [/(?<=\/url: ).+/],
 };
 
+// The review, « Mon profil » and a step changed alone (RUF-07; E03.6 to E03.8, matrices of E03b-profil-createur-recap.md).
+// The review is read on the profile the mockup types (its three lines of networks written beforehand), the two others
+// on a published creator with its three visuals.
+const RECAP_SECTION = "[data-recap-section]";
+const PROFILE_PAGE = "[data-profile-page]";
+
+const REVIEW_COUPLE: VisualCouple = {
+  id: "E03.6:verifier",
+  mockup: { file: "proto-profil.html", state: "verifier" },
+  app: {
+    front: "web",
+    path: "/fr/compte/profil?step=verifier",
+    load: {
+      space: "creator",
+      options: { profile: "bare", filledNetworks: MOCKUP_NETWORKS },
+    },
+    ready: `${RECAP_SECTION} dd`,
+  },
+  structure: { mockup: ".m-page", app: ACCOUNT_PAGE },
+  parts: [],
+  matrix: [
+    { name: "E03.6-S01", mockup: "#wz-count", app: `${WIZARD} h1 + span` },
+    { name: "E03.6-S03", mockup: "#hvs", app: `${WIZARD} section h2` },
+    { name: "E03.6-S05", mockup: "#recap section", app: RECAP_SECTION },
+    { name: "E03.6-S06", mockup: "[data-fix]", app: `${RECAP_SECTION} a` },
+    {
+      name: "E03.6-S08",
+      mockup: "#publish",
+      app: `${WIZARD} [data-publication] > button`,
+    },
+  ],
+  zones: [{ name: "content", mockup: ".m-page", app: ACCOUNT_PAGE }],
+  masks: [],
+  // The addresses of the links.
+  variables: [/(?<=\/url: ).+/],
+};
+
+const MY_PROFILE_COUPLE: VisualCouple = {
+  id: "E03.7:profil",
+  mockup: { file: "proto-profil.html", state: "profil" },
+  app: {
+    front: "web",
+    path: "/fr/compte/profil",
+    load: { space: "creator", options: { profile: "published" } },
+    ready: `${PROFILE_PAGE} li a`,
+    prepare: (page) => showMockupAlias(page, `${PROFILE_PAGE} li a`),
+  },
+  structure: { mockup: ".m-page", app: ACCOUNT_PAGE },
+  parts: [],
+  matrix: [
+    { name: "E03.7-S01", mockup: "#hub h1", app: `${PROFILE_PAGE} h1` },
+    {
+      name: "E03.7-S02",
+      mockup: "#hub .page-head__row a",
+      app: "[data-preview-link]",
+    },
+    { name: "E03.7-S05", mockup: ".tasks li", app: `${PROFILE_PAGE} li` },
+    {
+      name: "E03.7-S07",
+      mockup: "#hub > p.sm.c2",
+      app: `${PROFILE_PAGE} > p:last-child`,
+    },
+  ],
+  zones: [{ name: "content", mockup: ".m-page", app: ACCOUNT_PAGE }],
+  masks: [],
+  // The addresses of the links.
+  variables: [/(?<=\/url: ).+/],
+};
+
+const EDIT_STEP_COUPLE: VisualCouple = {
+  id: "E03.8:modif-3",
+  mockup: { file: "proto-profil.html", state: "modif-3" },
+  app: {
+    front: "web",
+    path: "/fr/compte/profil?step=3",
+    load: { space: "creator", options: { profile: "published" } },
+    ready: NETWORKS,
+  },
+  structure: { mockup: ".m-page", app: ACCOUNT_PAGE },
+  parts: [],
+  matrix: [
+    { name: "E03.8-S01", mockup: "#back-profile", app: "[data-back-profile]" },
+    { name: "E03.8-S02", mockup: "#wz-title", app: `${WIZARD} h1` },
+    { name: "E03.8-S04", mockup: "#next", app: `${WIZARD_FOOT} > button` },
+  ],
+  zones: [{ name: "content", mockup: ".m-page", app: ACCOUNT_PAGE }],
+  masks: [],
+  // The addresses of the links.
+  variables: [/(?<=\/url: ).+/],
+};
+
 const WIZARD_COUPLES: readonly VisualCouple[] = [
   wizardCouple(
     "E03.1",
@@ -1664,6 +1758,9 @@ const WIZARD_COUPLES: readonly VisualCouple[] = [
   ]),
   AUDIENCE_COUPLE,
   OFFER_COUPLE,
+  REVIEW_COUPLE,
+  MY_PROFILE_COUPLE,
+  EDIT_STEP_COUPLE,
 ];
 
 const ENTRY_ROOT = '[data-theme="keo"] > .min-h-dvh';

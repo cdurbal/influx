@@ -274,6 +274,15 @@ export function thumbStateOf(
     : "approved";
 }
 
+/** The words of each state of a thumbnail, read by the grid and by the recap (C42). */
+export const THUMB_STATE_KEYS = {
+  approved: "portfolio.approved",
+  pending: "portfolio.state.pending",
+  change: "portfolio.state.change",
+  rejected: "portfolio.state.rejected",
+  unsaved: "portfolio.state.unsaved",
+} as const satisfies Record<PortfolioThumbState, string>;
+
 /** The count under the grid: against the minimum of 3 below it, against the maximum of 8 from it (RG77). */
 export function portfolioCountKeyOf(
   deposited: number,

@@ -208,34 +208,41 @@ export function isOfferFoldForced(errors: FieldErrors): boolean {
 // --- The screen an address opens (ruf/modele-archi.md §1, §3) ---------------------------------------------------
 
 /**
- * What the address shows: a step (`edit` for a profile already submitted or published, E03.8), the review before
- * publishing (E03.6), « Mon profil » (E03.7). Until the screens of the review and of « Mon profil » come (RUF-07),
- * both are the page of transition, and a step is served for every state (frozen as today).
+ * What the address shows: a step (`edit` for a published profile, E03.8), the review before publishing (E03.6),
+ * « Mon profil » (E03.7).
  */
 export type CreatorScreen =
   | { kind: "step"; step: CreatorStep; edit: boolean }
   | { kind: "review" }
   | { kind: "profile" };
 
+/**
+ * The screen of an address for a state (ruf/modele-archi.md §1; E03-Q13): a draft or a refused profile has the wizard
+ * and its review, a published one « Mon profil » and each step alone, a profile awaiting its decision or suspended
+ * « Mon profil » alone, whatever the address.
+ */
 export function creatorScreenOf(
   status: CreatorProfileResponse["status"],
   missing: readonly RequiredCode[],
   asked: WizardStepQuery | null,
 ): CreatorScreen {
-  const edit = status !== "draft" && status !== "rejected";
+  if (status === "pending_review" || status === "suspended") {
+    return { kind: "profile" };
+  }
+  const edit = status === "published";
   if (typeof asked === "number") {
     return { kind: "step", step: asked as CreatorStep, edit };
   }
-  if (asked === "review") {
-    return edit ? { kind: "profile" } : { kind: "review" };
+  if (edit) {
+    return { kind: "profile" };
   }
-  if (status === "draft") {
-    const first = firstIncompleteStepOf(missing);
-    return first === null
-      ? { kind: "review" }
-      : { kind: "step", step: first, edit: false };
+  if (asked === "review" || status === "rejected") {
+    return { kind: "review" };
   }
-  return status === "rejected" ? { kind: "review" } : { kind: "profile" };
+  const first = firstIncompleteStepOf(missing);
+  return first === null
+    ? { kind: "review" }
+    : { kind: "step", step: first, edit: false };
 }
 
 /** What the address should say of a screen: the step, the review, or nothing for « Mon profil » (`replaceState`). */

@@ -45,6 +45,15 @@
         "title": "Votre offre et votre travail",
         "intro": "Ce que vous proposez, quand, et trois exemples de vos contenus. Environ 3 min."
       }
+    },
+    "backToReview": "Revenir à la vérification",
+    "backToProfile": "Revenir à mon profil",
+    "profileAnnounce": "Mon profil.",
+    "review": {
+      "count": "Vérification",
+      "remaining": "Plus que la relecture",
+      "title": "Vérifier et publier",
+      "intro": "Relisez vos réponses. Un commercial INFLUX relit votre profil avant de le publier."
     }
   },
   "alias": {
@@ -60,10 +69,8 @@
     "internal": "Visible uniquement par vous et l'équipe INFLUX."
   },
   "summary": {
-    "title": "Sommaire de votre profil",
     "complete": "Complet",
-    "incomplete": "À compléter",
-    "soon": "Bientôt disponible"
+    "incomplete": "À compléter"
   },
   "sections": {
     "presentation": "Présentation",
@@ -74,16 +81,11 @@
     "portfolio": "Portfolio",
     "trust": "Confiance"
   },
-  "blocks": {
-    "missing": "À compléter : {fields}.",
-    "missingCount": "{count, plural, one {# information à compléter} other {# informations à compléter}}",
-    "allSet": "Toutes les informations demandées sont renseignées."
-  },
   "state": {
     "draft": "En cours de saisie",
     "pending_review": "En attente de validation",
     "published": "Publié",
-    "rejected": "Refusé",
+    "rejected": "À corriger",
     "suspended": "Suspendu"
   },
   "home": {
@@ -93,7 +95,15 @@
     "leftIn": "{section} ({count})"
   },
   "recap": {
-    "toComplete": "À compléter : {missing}"
+    "toComplete": "À compléter : {missing}",
+    "sectionTitle": "{step, number}. {title}",
+    "edit": "Modifier",
+    "private": "{value} (privé)",
+    "identity": "Identité légale",
+    "languages": "Langues",
+    "formats": "Formats",
+    "primaryNetwork": "{network} (principal)",
+    "countryShare": "{country}, {share, number} %"
   },
   "completeness": {
     "label": "Complétude du profil",
@@ -558,17 +568,19 @@
   },
   "publish": {
     "action": "Publier mon profil",
-    "submitted": "Profil soumis à validation. Réponse sous 1 jour ouvré.",
-    "missing": "Il manque {count, plural, one {# information} other {# informations}} pour publier votre profil : {fields}.",
-    "review": "Un commercial INFLUX relit votre profil avant de le publier.",
-    "failed": "Votre profil n'a pas pu être soumis. Réessayez dans un instant."
+    "submitted": "Profil envoyé. Un commercial INFLUX le relit avant de le publier.",
+    "failed": "Votre profil n'a pas pu être soumis. Réessayez dans un instant.",
+    "missingTitle": "{count, plural, one {Il manque # information pour publier votre profil} other {Il manque # informations pour publier votre profil}}",
+    "missingItem": "Étape {step, number} — {missing}",
+    "missingAccount": "Mes vérifications — un compte vérifié par INFLUX",
+    "sentAnnounce": "Profil envoyé."
   },
   "frozen": {
     "pending_review": "Votre profil est en cours de validation : il ne peut pas être modifié avant la réponse de l'équipe INFLUX.",
     "suspended": "Votre profil est suspendu : il ne peut pas être modifié pour le moment."
   },
   "status": {
-    "published": "Votre profil est publié. Seule sa version anonyme, sous votre alias, peut être présentée aux marques.",
+    "published": "Votre profil est publié. Avant toute mise en relation, les marques n'en voient que la version anonyme, sous votre alias.",
     "pendingWithPublished": "Vos modifications sont en cours de validation. Votre profil reste visible dans sa version précédente.",
     "pendingFields": "En cours de validation : {fields}.",
     "rejected": "Votre profil n'a pas été publié : {reason}",
@@ -609,7 +621,8 @@
     "on": "Les marques pourront vous trouver dans la recherche, une fois votre profil publié.",
     "off": "Vous êtes retiré de la recherche : vous ne recevrez plus de demande de marque.",
     "saved": "Enregistré",
-    "failed": "Ce réglage n'a pas pu être enregistré. Réessayez dans un instant."
+    "failed": "Ce réglage n'a pas pu être enregistré. Réessayez dans un instant.",
+    "row": "Visibilité dans la recherche"
   },
   "preview": {
     "title": "Ce que voit une marque",
@@ -683,5 +696,21 @@
     "audienceCountries": "Autres pays de l'audience",
     "audienceAges": "Âges de l'audience",
     "audienceGender": "Genre de l'audience"
+  },
+  "lines": {
+    "enrich": "À enrichir : {field}",
+    "staleFigures": "Chiffres {network} du {date}",
+    "help": "Chaque ligne rouvre son étape seule ; vos modifications s'enregistrent au fil de la saisie.",
+    "enrichField": {
+      "secondaryTopics": "thématiques secondaires",
+      "tones": "ton éditorial",
+      "travelScope": "déplacements",
+      "reach": "portée moyenne",
+      "otherCountries": "autres pays de l'audience",
+      "ages": "âges de l'audience",
+      "genders": "genres de l'audience",
+      "usageRights": "droits d'usage",
+      "maxExclusivity": "exclusivité"
+    }
   }
 }

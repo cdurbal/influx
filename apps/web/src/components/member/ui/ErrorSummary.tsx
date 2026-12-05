@@ -25,8 +25,10 @@ export type ErrorSummaryItem = {
   fieldId: string;
   /** The label of the field, as the member reads it. */
   label: string;
-  /** What is wrong with it, in words. */
-  reason: string;
+  /** What is wrong with it, in words; absent when the label already says it (« Step 3 — handle »). */
+  reason?: string;
+  /** Where the field lives, when it is not on this page (a step of a wizard): the link then goes there. */
+  href?: string;
   /** Opens what hides the field (a step, a fold), called before the focus; the screen renders at once. */
   reveal?: () => void;
 };
@@ -43,8 +45,9 @@ export type ErrorSummaryProps = {
 
 /**
  * The summary of the errors of a form (C20): shown after a refusal, it takes the focus, and each link opens what
- * hides its field (`reveal`, rendered at once by `flushSync`) then focuses the field itself. Absent when there is
- * no error. Without script a link is the anchor of the field.
+ * hides its field (`reveal`, rendered at once by `flushSync`) then focuses the field itself. An item with an `href`
+ * is a link to another page or step: `reveal` is told and the link is followed. Absent when there is no error.
+ * Without script a link is the anchor of the field.
  */
 export function ErrorSummary({
   title,
@@ -82,9 +85,13 @@ export function ErrorSummary({
         {items.map((item) => (
           <li key={item.fieldId} className={ERROR_SUMMARY_ITEM_CLASSES}>
             <a
-              href={`#${item.fieldId}`}
+              href={item.href ?? `#${item.fieldId}`}
               className={ERROR_SUMMARY_LINK_CLASSES}
               onClick={(event) => {
+                if (item.href !== undefined) {
+                  item.reveal?.();
+                  return;
+                }
                 event.preventDefault();
                 flushSync(() => item.reveal?.());
                 document.getElementById(item.fieldId)?.focus();
@@ -92,7 +99,11 @@ export function ErrorSummary({
             >
               {item.label}
             </a>
-            <span className={ERROR_SUMMARY_REASON_CLASSES}>{item.reason}</span>
+            {item.reason === undefined ? null : (
+              <span className={ERROR_SUMMARY_REASON_CLASSES}>
+                {item.reason}
+              </span>
+            )}
           </li>
         ))}
       </ul>

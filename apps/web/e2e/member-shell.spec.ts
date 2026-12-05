@@ -671,8 +671,7 @@ for (const width of [375, 768]) {
         await expect(title(page), key).toBeFocused();
         release();
       }
-      // The loaded title, still focused (17 §2.2). The wizard writes its step in the address once loaded, which
-      // would take over a way back clicked before.
+      // The loaded title, still focused (17 §2.2).
       await expect(title(page), key).toHaveText(heading);
       await expect(title(page), key).toBeFocused();
       if (key === "accountProfileCreator") {

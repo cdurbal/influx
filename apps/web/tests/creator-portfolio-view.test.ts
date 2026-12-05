@@ -453,8 +453,8 @@ describe("L2G-13: the translations of the blocks (07 RG112; textes.md; EC-L2G-10
     expect(messages.fr.frozen.pending_review).toBe(
       "Votre profil est en cours de validation : il ne peut pas être modifié avant la réponse de l'équipe INFLUX.",
     );
-    expect(messages.fr.publish.review).toBe(
-      "Un commercial INFLUX relit votre profil avant de le publier.",
+    expect(messages.fr.wizard.review.intro).toBe(
+      "Relisez vos réponses. Un commercial INFLUX relit votre profil avant de le publier.",
     );
     expect(messages.fr.portfolio.brandConsentHelp).toBe(
       "Sans cette case, la légende est publiée sans le nom de la marque, ou refusée.",

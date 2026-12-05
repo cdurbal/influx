@@ -45,6 +45,15 @@
         "title": "Your offer and your work",
         "intro": "What you offer, when, and three examples of your content. About 3 min."
       }
+    },
+    "backToReview": "Back to the review",
+    "backToProfile": "Back to my profile",
+    "profileAnnounce": "My profile.",
+    "review": {
+      "count": "Review",
+      "remaining": "Only the review left",
+      "title": "Check and publish",
+      "intro": "Read your answers again. An INFLUX account manager reviews your profile before publishing it."
     }
   },
   "alias": {
@@ -60,10 +69,8 @@
     "internal": "Visible only to you and the INFLUX team."
   },
   "summary": {
-    "title": "Your profile at a glance",
     "complete": "Complete",
-    "incomplete": "To complete",
-    "soon": "Coming soon"
+    "incomplete": "To complete"
   },
   "sections": {
     "presentation": "Presentation",
@@ -74,16 +81,11 @@
     "portfolio": "Portfolio",
     "trust": "Trust"
   },
-  "blocks": {
-    "missing": "To complete: {fields}.",
-    "missingCount": "{count, plural, one {# item to complete} other {# items to complete}}",
-    "allSet": "All the information asked for is filled in."
-  },
   "state": {
     "draft": "In progress",
     "pending_review": "Awaiting review",
     "published": "Published",
-    "rejected": "Refused",
+    "rejected": "To correct",
     "suspended": "Suspended"
   },
   "home": {
@@ -93,7 +95,15 @@
     "leftIn": "{section} ({count})"
   },
   "recap": {
-    "toComplete": "To complete: {missing}"
+    "toComplete": "To complete: {missing}",
+    "sectionTitle": "{step, number}. {title}",
+    "edit": "Edit",
+    "private": "{value} (private)",
+    "identity": "Legal identity",
+    "languages": "Languages",
+    "formats": "Formats",
+    "primaryNetwork": "{network} (main)",
+    "countryShare": "{country}, {share, number} %"
   },
   "completeness": {
     "label": "Profile completeness",
@@ -558,17 +568,19 @@
   },
   "publish": {
     "action": "Publish my profile",
-    "submitted": "Profile submitted for review. Answer within 1 business day.",
-    "missing": "{count, plural, one {# piece of information is} other {# pieces of information are}} missing to publish your profile: {fields}.",
-    "review": "An INFLUX salesperson reviews your profile before publishing it.",
-    "failed": "Your profile could not be submitted. Please try again in a moment."
+    "submitted": "Profile sent. An INFLUX account manager reviews it before publishing it.",
+    "failed": "Your profile could not be submitted. Please try again in a moment.",
+    "missingTitle": "{count, plural, one {# detail is missing to publish your profile} other {# details are missing to publish your profile}}",
+    "missingItem": "Step {step, number} — {missing}",
+    "missingAccount": "My verifications — an account verified by INFLUX",
+    "sentAnnounce": "Profile sent."
   },
   "frozen": {
     "pending_review": "Your profile is being reviewed: it cannot be edited until the INFLUX team replies.",
     "suspended": "Your profile is suspended: it cannot be edited for now."
   },
   "status": {
-    "published": "Your profile is published. Only its anonymous version, under your alias, can be shown to brands.",
+    "published": "Your profile is published. Before any introduction, brands only see its anonymous version, under your alias.",
     "pendingWithPublished": "Your changes are being reviewed. Your profile remains visible in its previous version.",
     "pendingFields": "Being reviewed: {fields}.",
     "rejected": "Your profile was not published: {reason}",
@@ -609,7 +621,8 @@
     "on": "Brands will be able to find you in search, once your profile is published.",
     "off": "You are hidden from search: you will no longer receive requests from brands.",
     "saved": "Saved",
-    "failed": "This setting could not be saved. Please try again in a moment."
+    "failed": "This setting could not be saved. Please try again in a moment.",
+    "row": "Visibility in search"
   },
   "preview": {
     "title": "What a brand sees",
@@ -683,5 +696,21 @@
     "audienceCountries": "Other audience countries",
     "audienceAges": "Audience ages",
     "audienceGender": "Audience gender"
+  },
+  "lines": {
+    "enrich": "To enrich: {field}",
+    "staleFigures": "{network} figures from {date}",
+    "help": "Each line reopens its own step; your changes are saved as you type.",
+    "enrichField": {
+      "secondaryTopics": "secondary topics",
+      "tones": "editorial tone",
+      "travelScope": "travel",
+      "reach": "average reach",
+      "otherCountries": "other audience countries",
+      "ages": "audience ages",
+      "genders": "audience genders",
+      "usageRights": "usage rights",
+      "maxExclusivity": "exclusivity"
+    }
   }
 }

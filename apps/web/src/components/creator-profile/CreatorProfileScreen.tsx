@@ -1,15 +1,14 @@
 "use client";
 
-// "Mon profil" of a creator as a wizard (docs/mvp/17 §5.2, C2; 07 RG1, RG4, RG8 to RG10, RG27, RG111, RG112; RU-32;
-// jalons/ruf, commit 02, modele-archi.md §1 and §3, modele-ux.md §1, §5): the frame C41 for the five steps, the step
-// in the address (`?step=`, written by `history` and read by `useSearchParams`, the page reloading nothing), the first
-// step still incomplete when the address names none, the focus and an announcement at each change of step. Steps 1 to
-// 4 (E03.1 to E03.4) are drawn in full; step 5 holds its blocks of today until RUF-06, and the review and « Mon profil »
-// are a page of transition until RUF-07: the refusal, the notices, the frozen form, the switch of the search (RG8), the
-// card of the publication and the steps as links. Every hook lives here, above the steps, so that a change of
-// step loses nothing (each `flush()` sends what its pause still holds). This file draws; the state is the hooks', the
-// rules creator-profile-steps.ts, creator-profile-view.ts and apps/api. The page of a creator: a brand reaches its own
-// screen, whatever the address. No amount, rate, net or price (D78, D48).
+// "Mon profil" of a creator (docs/mvp/17 §5.2, C2; 07 RG1, RG4, RG8 to RG10, RG27, RG111, RG112; RU-32; jalons/ruf,
+// commits 02 to 07, modele-archi.md §1, modele-ux.md §1 to §3, §5): the wizard of five steps (E03.1 to E03.5) and its
+// review (E03.6) in the frame C41, then « Mon profil » (E03.7) and a step changed alone (E03.8). The step is in the
+// address (`?step=`, written by `history` and read by `useSearchParams`, the page reloading nothing); a draft without
+// one opens on its first step still incomplete; the focus and an announcement follow each change of screen. Every hook
+// lives here, above the screens, so that a change of step loses nothing (each `flush()` sends what its pause still
+// holds). This file draws; the state is the hooks', the rules creator-profile-steps.ts, creator-profile-view.ts and
+// apps/api. The page of a creator: a brand reaches its own screen, whatever the address. No amount, rate, net or price
+// (D78, D48).
 import { notFound, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -20,6 +19,7 @@ import {
   useRef,
   useState,
   type ReactNode,
+  type RefObject,
 } from "react";
 import { useOnline } from "@/components/auth/use-online";
 import {
@@ -28,10 +28,8 @@ import {
   BACK_LINK_CLASSES,
 } from "@/components/account/account-classes";
 import {
-  PROFILE_CARD_CLASSES,
   PROFILE_PAGE_CLASSES,
   SECTION_FIELDSET_CLASSES,
-  SECTION_TITLE_CLASSES,
 } from "@/components/brand-profile/brand-profile-classes";
 import { formatSavedTime } from "@/components/brand-profile/brand-profile-view";
 import { useMember } from "@/components/member/member-context";
@@ -39,23 +37,19 @@ import {
   recoveryOf,
   saveStatusViewOf,
 } from "@/components/member/save-status-view";
+import { useLeavingPage } from "@/components/member/use-leaving-page";
 import { useSamePageLinks } from "@/components/member/use-same-page-links";
 import { useAnnouncer } from "@/components/member/ui/Announcer";
 import { Button } from "@/components/member/ui/Button";
+import { EmptyState } from "@/components/member/ui/EmptyState";
 import { LayerBadge } from "@/components/member/ui/LayerBadge";
 import { Notice } from "@/components/member/ui/Notice";
 import { PageBackContext, PageHeader } from "@/components/member/ui/PageHeader";
 import type { SaveStatusProps } from "@/components/member/ui/SaveStatus";
 import { Wizard } from "@/components/member/ui/Wizard";
-import { buttonClasses } from "@/components/member/ui/button-classes";
 import { cn } from "@/components/ui/class-names";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
-import {
-  CheckIcon,
-  ChevronLeftIcon,
-  CircleAlertIcon,
-  EyeIcon,
-} from "@/components/ui/icons";
+import { ChevronLeftIcon } from "@/components/ui/icons";
 import { useCreatorVerification } from "@/components/verification/use-creator-verification";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
@@ -68,6 +62,7 @@ import {
   stepQueryOf,
 } from "@/lib/member-paths";
 import { AudienceFields } from "./CreatorAudienceFields";
+import { CreatorMyProfile, ProfileStateBadge } from "./CreatorMyProfile";
 import { NetworksFields } from "./CreatorNetworksFields";
 import { OfferFields } from "./CreatorOfferFields";
 import { PortfolioFields } from "./CreatorPortfolioFields";
@@ -76,12 +71,9 @@ import {
   PresentationFields,
   type CreatorFieldsProps,
 } from "./CreatorProfileFields";
-import {
-  PublicationCard,
-  PublicationNotices,
-  PublicationRefusal,
-} from "./CreatorPublicationCard";
-import { TrustFields } from "./CreatorTrustBlock";
+import { PublicationRefusal } from "./CreatorPublicationNotices";
+import { CreatorReview } from "./CreatorReview";
+import { CreatorVisibility } from "./CreatorVisibility";
 import {
   bandLabelOf,
   creatorOptionsOf,
@@ -98,25 +90,24 @@ import {
   type CreatorScreen,
   type CreatorStep,
 } from "./creator-profile-steps";
-import { creatorSummaryOf, isEditable } from "./creator-profile-view";
 import {
-  accountVerifiedOf,
-  frozenNoticeKeyOf,
-} from "./creator-publication-view";
+  creatorSummaryOf,
+  isEditable,
+  type RequiredCode,
+} from "./creator-profile-view";
+import { creatorRecapOf } from "./creator-recap";
+import { controlOfMissing, mainLineOf } from "./creator-review-view";
 import { useCreatorAudience } from "./use-creator-audience";
 import { useCreatorNetworks } from "./use-creator-networks";
 import { useCreatorPortfolio } from "./use-creator-portfolio";
-import { useCreatorPublication } from "./use-creator-publication";
+import {
+  useCreatorPublication,
+  type CreatorPublicationState,
+} from "./use-creator-publication";
 import {
   useCreatorProfile,
   type CreatorProfileState,
 } from "./use-creator-profile";
-
-/** The steps of the page of transition, as links: from lg the state sits under the name. */
-const SUMMARY_LINK_CLASSES =
-  "flex min-h-(--size-touch-target) flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-md px-3 py-2 text-text-primary hover:bg-surface-raised";
-const SUMMARY_STATE_CLASSES =
-  "inline-flex items-center gap-1 text-sm text-text-secondary";
 
 /** The key of a screen, for the effects that follow a change of it (a step, the review, « Mon profil »). */
 function screenKeyOf(screen: CreatorScreen): string {
@@ -139,6 +130,8 @@ function CreatorProfileView() {
   const online = useOnline();
   const { signedOut, creatorProfile } = useMember();
   const { adopt } = creatorProfile;
+  // Read from the mount: a way out clicked while the profile loads must not be taken over by the address of a step.
+  const leaving = useLeavingPage();
   const state = useCreatorProfile({ onSignedOut: () => signedOut(null) });
   const envelope = useRef<HTMLDivElement>(null);
   useSamePageLinks(envelope);
@@ -206,13 +199,7 @@ function CreatorProfileView() {
       </>
     );
   } else if (profile.alias === null) {
-    // Without a storefront nothing is asked: the notice alone, no step (17 §5.2; ruf/modele-archi.md §1).
-    body = (
-      <>
-        <PageHeader title={t("page.title")} />
-        <Notice tone="info">{t("page.noStorefront")}</Notice>
-      </>
-    );
+    body = <NoStorefront isSearchable={profile.isSearchable} />;
   } else {
     body = (
       <LoadedProfile
@@ -221,6 +208,7 @@ function CreatorProfileView() {
         draft={draft}
         locale={locale}
         back={back(ACCOUNT_BACK_LINK_CLASSES)}
+        leaving={leaving}
       />
     );
   }
@@ -235,18 +223,46 @@ function CreatorProfileView() {
   );
 }
 
+/**
+ * Without a storefront nothing is asked (17 §5.2; ruf/modele-ux.md §2): the card, no step, the switch of the search
+ * inert.
+ */
+function NoStorefront({ isSearchable }: { isSearchable: boolean }) {
+  const t = useTranslations("creatorProfile");
+  const inert: CreatorPublicationState = {
+    submit: { kind: "idle" },
+    visibility: { kind: "idle" },
+    publish: () => undefined,
+    setSearchable: () => undefined,
+  };
+  return (
+    <>
+      <PageHeader title={t("page.title")} />
+      <EmptyState kind="closed" title={t("page.noStorefront")} />
+      <CreatorVisibility
+        isSearchable={isSearchable}
+        publication={inert}
+        disabled
+      />
+    </>
+  );
+}
+
 function LoadedProfile({
   state,
   profile,
   draft,
   locale,
   back,
+  leaving,
 }: {
   state: CreatorProfileState;
   profile: NonNullable<CreatorProfileState["profile"]>;
   draft: NonNullable<CreatorProfileState["draft"]>;
   locale: AppLocale;
   back: ReactNode;
+  /** True once a link to another page has been clicked: the address is then left alone. */
+  leaving: RefObject<boolean>;
 }) {
   const t = useTranslations("creatorProfile");
   const tBrand = useTranslations("brandProfile");
@@ -287,11 +303,13 @@ function LoadedProfile({
   );
   const screenKey = screenKeyOf(screen);
   const goTo = useCallback(
-    (target: CreatorStep | "review") => {
+    (target: CreatorStep | "review" | "profile") => {
       window.history.pushState(
         null,
         "",
-        memberStepPath("accountProfile", locale, target),
+        target === "profile"
+          ? memberPagePath("accountProfile", locale)
+          : memberStepPath("accountProfile", locale, target),
       );
     },
     [locale],
@@ -302,7 +320,9 @@ function LoadedProfile({
   const resolved = queryOfScreen(screen);
   useEffect(() => {
     const written = resolved === null ? null : stepQueryOf(resolved, locale);
-    if (written !== askedValue) {
+    // A way out being followed (« ‹ Compte » clicked while the profile loaded) keeps the address: writing it would
+    // take the navigation over.
+    if (written !== askedValue && !leaving.current) {
       window.history.replaceState(
         null,
         "",
@@ -311,7 +331,7 @@ function LoadedProfile({
           : memberStepPath("accountProfile", locale, resolved ?? 1),
       );
     }
-  }, [resolved, askedValue, locale]);
+  }, [resolved, askedValue, locale, leaving]);
 
   // Block 6 and the card of the publication change what the profile says (its count, its state, what is missing):
   // the profile is read again after each gesture, the draft left alone.
@@ -323,7 +343,7 @@ function LoadedProfile({
     onSignedOut: () => signedOut(null),
     onChanged: state.refresh,
     onSearchable: state.applyVisibility,
-    // RG90: the card names what is missing, each as a link to its step; the review stays shown so that the list is read.
+    // RG90: the review names what is missing, each as a link to its step; it stays shown so that the list is read.
     onMissing: () => undefined,
   });
 
@@ -337,17 +357,39 @@ function LoadedProfile({
     flushAudience();
   }, [flush, flushNetworks, flushAudience]);
   const [left, setLeft] = useState(false);
+  // A step opened from the review leads back to it (« Revenir à la vérification »): kept in memory, never in the URL.
+  const [origin, setOrigin] = useState({ key: screenKey, fixing: false });
+  if (origin.key !== screenKey) {
+    setOrigin({
+      key: screenKey,
+      fixing:
+        screen.kind === "step" &&
+        !screen.edit &&
+        (origin.key === "review" || origin.fixing),
+    });
+  }
   const gapsLeft = useRef<number | null>(null);
+  // The control a link of what is missing leads to, focused once its step is drawn.
+  const pendingFocus = useRef<string | null>(null);
+  const mainLineId = mainLineOf(networks.lines)?.id ?? null;
+  const focusMissing = (code: RequiredCode) => {
+    pendingFocus.current = controlOfMissing(code, mainLineId);
+  };
   const shownScreen = useRef(screenKey);
   useEffect(() => {
     if (shownScreen.current === screenKey) {
       return;
     }
+    const from = shownScreen.current;
     shownScreen.current = screenKey;
     flushAll();
     // The notice of « Save and finish later » belongs to the step it was given on.
     setLeft(false);
     window.scrollTo({ top: 0 });
+    const wanted = pendingFocus.current;
+    pendingFocus.current = null;
+    const focus = (selector: string) =>
+      document.querySelector<HTMLElement>(selector)?.focus();
     if (screen.kind === "step") {
       const step = t("wizard.announceStep", {
         step: screen.step,
@@ -360,11 +402,32 @@ function LoadedProfile({
           ? step
           : `${t("wizard.announceGaps", { count: gaps })} ${step}`,
       );
+      // From « Mon profil » the wizard is new and takes no focus by itself.
+      if (from === "profile") {
+        focus("[data-wizard] section h2");
+      }
+      if (wanted !== null) {
+        // After the focus the frame gives its title.
+        window.requestAnimationFrame(() => focus(wanted));
+      }
+    } else if (screen.kind === "review") {
+      announce(`${t("wizard.review.title")}.`);
     } else {
-      document.querySelector<HTMLElement>("[data-profile-page] h1")?.focus();
+      focus("[data-profile-page] h1");
+      if (from.startsWith("step-")) {
+        announce(t("wizard.profileAnnounce"));
+      }
     }
     gapsLeft.current = null;
   }, [screenKey, screen, flushAll, announce, t]);
+
+  // The profile has just been sent: told once (E03.7-CA04); the state is the API's.
+  const sent = publication.submit.kind === "submitted";
+  useEffect(() => {
+    if (sent) {
+      announce(t("publish.sentAnnounce"));
+    }
+  }, [sent, announce, t]);
 
   // The one success that is told: the first save accepted after a failure (C25).
   const failed = useRef(false);
@@ -391,17 +454,35 @@ function LoadedProfile({
     internal: `${layerId}-internal`,
   };
 
-  if (screen.kind !== "step") {
+  const answers = creatorRecapOf({
+    t,
+    locale,
+    profile,
+    options,
+    lines: networks.lines,
+    networkLabel: labelOf,
+    visuals: portfolio.items,
+  });
+
+  if (screen.kind === "profile") {
+    // The way back of a page of the account, hidden from lg as on the others.
     return (
-      <TransitionPage
-        profile={profile}
-        publication={publication}
-        locale={locale}
-      />
+      <PageBackContext value={back}>
+        <CreatorMyProfile
+          profile={profile}
+          lines={networks.phase === "ready" ? networks.lines : null}
+          answers={answers}
+          publication={publication}
+          networkLabel={labelOf}
+          sent={sent}
+        />
+      </PageBackContext>
     );
   }
 
-  const current = screen.step;
+  // The steps and the review share one frame, which gives its title the focus at each change of its name.
+  const current = screen.kind === "step" ? screen.step : "review";
+  const editing = screen.kind === "step" && screen.edit;
   const states = stepStatesOf(current, profile.missingRequired);
   const toComplete = stepsToCompleteOf(states);
   const view = saveStatusViewOf(state.save);
@@ -419,10 +500,28 @@ function LoadedProfile({
     gapsLeft.current = missingOfStep(step, profile.missingRequired).length;
     goTo(step === 5 ? "review" : ((step + 1) as CreatorStep));
   };
-  const frozenKey = frozenNoticeKeyOf(profile.status);
+  const remainingOf = () => {
+    if (current === "review") {
+      return t("wizard.review.remaining");
+    }
+    return current === 1
+      ? t("wizard.totalTime", { minutes: minutesLeftOf(1) })
+      : t("wizard.timeLeft", { minutes: minutesLeftOf(current) });
+  };
+  const layer = current === 3 || current === 4 ? "revealed" : "public";
 
   let content: ReactNode;
   switch (current) {
+    case "review":
+      content = (
+        <CreatorReview
+          profile={profile}
+          answers={answers}
+          publication={publication}
+          onMissingLink={focusMissing}
+        />
+      );
+      break;
     case 1:
       content = (
         <div data-section="presentation" className="contents">
@@ -492,71 +591,120 @@ function LoadedProfile({
       break;
   }
 
+  const name =
+    current === "review"
+      ? t("wizard.review.title")
+      : t(`wizard.steps.${current}.title`);
+
   return (
     <>
-      {back}
+      {/* A step changed alone leads back to « Mon profil » at every width, never beside a second way back. */}
+      {editing ? (
+        <a
+          href={memberPagePath("accountProfile", locale)}
+          data-back-profile=""
+          className={cn(BACK_LINK_CLASSES, "self-start")}
+        >
+          <ChevronLeftIcon aria-hidden="true" className={BACK_ICON_CLASSES} />
+          {t("preview.back")}
+        </a>
+      ) : (
+        back
+      )}
       <Wizard
-        title={t(screen.edit ? "wizard.editTitle" : "wizard.title")}
-        progress={t("wizard.progress", {
-          step: current,
-          total: CREATOR_STEPS.length,
-        })}
-        stepsLabel={t("wizard.stepsLabel")}
-        steps={CREATOR_STEPS.map((step) => ({
-          id: `step-${step}`,
-          label: t("wizard.segment", {
-            step,
-            title: t(`wizard.steps.${step}.title`),
-            state: states[step],
-          }),
-          state: states[step],
-          href: memberStepPath("accountProfile", locale, step),
-        }))}
-        remaining={
-          current === 1
-            ? t("wizard.totalTime", { minutes: minutesLeftOf(1) })
-            : t("wizard.timeLeft", { minutes: minutesLeftOf(current) })
+        title={t(editing ? "wizard.editTitle" : "wizard.title")}
+        progress={
+          current === "review"
+            ? t("wizard.review.count")
+            : editing
+              ? name
+              : t("wizard.progress", {
+                  step: current,
+                  total: CREATOR_STEPS.length,
+                })
         }
+        stepsLabel={t("wizard.stepsLabel")}
+        steps={
+          editing
+            ? []
+            : CREATOR_STEPS.map((step) => ({
+                id: `step-${step}`,
+                label: t("wizard.segment", {
+                  step,
+                  title: t(`wizard.steps.${step}.title`),
+                  state: states[step],
+                }),
+                state: states[step],
+                href: memberStepPath("accountProfile", locale, step),
+              }))
+        }
+        status={
+          profile.status === "rejected" ? (
+            <ProfileStateBadge status={profile.status} />
+          ) : undefined
+        }
+        remaining={editing ? undefined : remainingOf()}
         toComplete={
-          toComplete === 0
+          editing || toComplete === 0
             ? undefined
             : t("wizard.toComplete", { count: toComplete })
         }
-        leave={{
-          label: t("wizard.leave"),
-          onClick: () => {
-            flushAll();
-            setLeft(true);
-            announce(t("wizard.leaveAnnounce"));
-          },
-        }}
+        leave={
+          editing
+            ? undefined
+            : {
+                label: t("wizard.leave"),
+                onClick: () => {
+                  flushAll();
+                  setLeft(true);
+                  announce(t("wizard.leaveAnnounce"));
+                },
+              }
+        }
         save={save}
-        name={t(`wizard.steps.${current}.title`)}
-        intro={t(`wizard.steps.${current}.intro`)}
+        name={name}
+        intro={
+          current === "review"
+            ? t("wizard.review.intro")
+            : t(`wizard.steps.${current}.intro`)
+        }
         badge={
-          <LayerBadge
-            id={layerIds.step}
-            layer={current === 3 || current === 4 ? "revealed" : "public"}
-            label={t(
-              current === 3 || current === 4
-                ? "layer.revealed"
-                : "layer.public",
-            )}
-            wrap
-          />
+          current === "review" ? undefined : (
+            <LayerBadge
+              id={layerIds.step}
+              layer={layer}
+              label={t(`layer.${layer}`)}
+              wrap
+            />
+          )
         }
         back={
-          current === 1
+          current === "review" || current === 1 || editing
             ? undefined
             : {
                 label: t("wizard.previous"),
                 onClick: () => goTo((current - 1) as CreatorStep),
               }
         }
-        next={{
-          label: current === 5 ? t("wizard.toReview") : t("wizard.next"),
-          onClick: () => continueFrom(current),
-        }}
+        next={
+          current === "review"
+            ? undefined
+            : editing
+              ? {
+                  label: t("wizard.backToProfile"),
+                  onClick: () => goTo("profile"),
+                }
+              : origin.fixing
+                ? {
+                    label: t("wizard.backToReview"),
+                    onClick: () => goTo("review"),
+                  }
+                : {
+                    label:
+                      current === 5 ? t("wizard.toReview") : t("wizard.next"),
+                    onClick: () => continueFrom(current),
+                  }
+        }
         notice={
           <>
             {/* « Save and finish later » tells the draft is saved; never over a save that failed (C25 says it). */}
@@ -565,126 +713,22 @@ function LoadedProfile({
                 {t("wizard.leaveNotice")}
               </Notice>
             ) : null}
-            {/* L2GU-3: a frozen form says why, in the form (never greyed out without a word). */}
-            {frozenKey === null ? null : (
-              <Notice tone="info" announce={false}>
-                {t(frozenKey)}
-              </Notice>
-            )}
+            <PublicationRefusal profile={profile} />
           </>
         }
       >
-        {/* Steps 3 to 5 freeze their fields themselves: on a frozen profile the rows still open (E03.3), each
-            network is still chosen (E03.4) and each visual opens, read only (E03.5). */}
-        <fieldset
-          disabled={!editable && current < 3}
-          className={SECTION_FIELDSET_CLASSES}
-        >
-          {content}
-        </fieldset>
+        {current === "review" ? (
+          content
+        ) : (
+          // Steps 3 to 5 freeze their fields themselves.
+          <fieldset
+            disabled={!editable && current < 3}
+            className={SECTION_FIELDSET_CLASSES}
+          >
+            {content}
+          </fieldset>
+        )}
       </Wizard>
     </>
-  );
-}
-
-/**
- * The review and « Mon profil » until RUF-07 (ruf/modele-archi.md §3): the refusal, what waits for an answer, the frozen
- * form told, whether the account is verified and the switch of the search (RG8), the steps as links, the way to the
- * preview and the card of the publication, never disabled (RG4).
- */
-function TransitionPage({
-  profile,
-  publication,
-  locale,
-}: {
-  profile: NonNullable<CreatorProfileState["profile"]>;
-  publication: ReturnType<typeof useCreatorPublication>;
-  locale: AppLocale;
-}) {
-  const t = useTranslations("creatorProfile");
-  const frozenKey = frozenNoticeKeyOf(profile.status);
-  const trustDisabled = profile.status === "suspended";
-  const titleId = useId();
-  return (
-    <div data-profile-page="" className="flex flex-col gap-6">
-      <PageHeader title={t("page.title")} />
-      <PublicationRefusal profile={profile} />
-      <PublicationNotices profile={profile} />
-      {frozenKey === null ? null : (
-        <Notice tone="info" announce={false}>
-          {t(frozenKey)}
-        </Notice>
-      )}
-      <StepSummary missing={profile.missingRequired} locale={locale} />
-      <section
-        aria-labelledby={titleId}
-        data-section="trust"
-        className={PROFILE_CARD_CLASSES}
-      >
-        <h2 id={titleId} className={cn(SECTION_TITLE_CLASSES, "mb-5")}>
-          {t("sections.trust")}
-        </h2>
-        <fieldset disabled={trustDisabled} className={SECTION_FIELDSET_CLASSES}>
-          <TrustFields
-            accountVerified={accountVerifiedOf(profile.missingRequired)}
-            isSearchable={profile.isSearchable}
-            publication={publication}
-            disabled={trustDisabled}
-          />
-        </fieldset>
-      </section>
-      <PublicationCard profile={profile} publication={publication} />
-    </div>
-  );
-}
-
-/** The five steps and where each stands, as links to the step (`?step=n`): text AND icon, never the icon alone. */
-function StepSummary({
-  missing,
-  locale,
-}: {
-  missing: NonNullable<CreatorProfileState["profile"]>["missingRequired"];
-  locale: AppLocale;
-}) {
-  const t = useTranslations("creatorProfile");
-  return (
-    <nav aria-label={t("summary.title")} className="flex flex-col gap-3">
-      <ol className="flex flex-col gap-1">
-        {CREATOR_STEPS.map((step) => {
-          const complete = missingOfStep(step, missing).length === 0;
-          const name = `${step}. ${t(`wizard.steps.${step}.title`)}`;
-          const StateIcon = complete ? CheckIcon : CircleAlertIcon;
-          return (
-            <li key={step}>
-              <a
-                href={memberStepPath("accountProfile", locale, step)}
-                className={SUMMARY_LINK_CLASSES}
-              >
-                <span>{name}</span>
-                <span className={SUMMARY_STATE_CLASSES}>
-                  <StateIcon
-                    aria-hidden="true"
-                    className="size-(--size-icon-sm) shrink-0"
-                  />
-                  {complete ? t("summary.complete") : t("summary.incomplete")}
-                </span>
-              </a>
-            </li>
-          );
-        })}
-      </ol>
-      {/* The way to the card as a brand reads it (07 RG104): a page of its own, below the profile. */}
-      <Link
-        href={memberPageHref("accountProfilePreview", locale)}
-        data-preview-link=""
-        className={cn(buttonClasses("secondary"), "self-start")}
-      >
-        <EyeIcon
-          aria-hidden="true"
-          className="size-(--size-icon-md) shrink-0"
-        />
-        {t("preview.title")}
-      </Link>
-    </nav>
   );
 }

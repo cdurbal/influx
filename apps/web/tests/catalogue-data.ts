@@ -88,7 +88,6 @@ export const UNCALLED_MODULES: readonly string[] = [
   "PhotoCard",
   "PreviewFrame",
   "RangeBar",
-  "Recap",
 ];
 
 const SCREENS = "src/components";
@@ -113,8 +112,6 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
       "campaign/CampaignRecordScreen",
       "creator-profile/CreatorPreviewScreen",
       "creator-profile/CreatorProfileScreen",
-      "creator-profile/CreatorPublicationCard",
-      "creator-profile/CreatorTrustBlock",
       "creator-search/AnonymousProfileScreen",
       "creator-search/CreatorSearchScreen",
       "creator-search/ShortlistScreen",

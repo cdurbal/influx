@@ -38,6 +38,7 @@ import {
   placedIdsOf,
   portfolioCountKeyOf,
   portfolioViewOf,
+  THUMB_STATE_KEYS,
   thumbStateOf,
   type CaptionEntry,
   type PortfolioShownItem,
@@ -58,14 +59,6 @@ const THUMB_STATES: Readonly<
   rejected: { icon: CircleAlertIcon, tone: "warning" },
   unsaved: { icon: CaptionsIcon, tone: "warning" },
 };
-
-const THUMB_STATE_KEYS = {
-  approved: "portfolio.approved",
-  pending: "portfolio.state.pending",
-  change: "portfolio.state.change",
-  rejected: "portfolio.state.rejected",
-  unsaved: "portfolio.state.unsaved",
-} as const;
 
 export function PortfolioFields({
   state,
