@@ -656,6 +656,13 @@ for (const width of [375, 768]) {
         .click();
       await expect(title(page), key).toHaveText(heading);
       await expect(title(page), key).toBeFocused();
+      // The title matched above is the loading one: the wizard writes its step in the address once loaded, which
+      // would take over a way back clicked before.
+      if (key === "accountProfileCreator") {
+        await expect(title(page), key).toHaveText(
+          frCreatorProfile.wizard.title,
+        );
+      }
       expect(await visibleLinks(), key).toBe(3);
       await expect(
         nav.getByRole("link", {

@@ -27,6 +27,7 @@ import type {
 } from "../recette";
 import { AUDIENCE, EVIDENCE_FIXTURE, PDF_REPORT } from "../verification";
 import frCampaign from "@/locales/fr/campaign.json" with { type: "json" };
+import frCreatorProfile from "@/locales/fr/creator-profile.json" with { type: "json" };
 import frVerification from "@/locales/fr/verification.json" with { type: "json" };
 import { BRAND_DATA } from "../../fixtures/recette";
 import { decideDisputeOfRefusal } from "../verification-cycle";
@@ -1214,6 +1215,169 @@ const BRAND_PAGE_COUPLE: VisualCouple = {
   ],
 };
 
+// The wizard of a creator's profile (RUF-02, RUF-03; E03.1 and E03.2, matrix of E03a-profil-createur-etapes.md),
+// against proto-profil.html: a creator with nothing written, who types what the mockup shows. The pause of the
+// automatic save never ends on the frozen clock, so the foot reads « Enregistré automatiquement » as the mockup does.
+const WIZARD = "[data-wizard]";
+const WIZARD_META = `${WIZARD} ol + div`;
+const WIZARD_FOOT = `${WIZARD} > div:last-child`;
+const PRESENTATION = '[data-section="presentation"]';
+const EDITORIAL = '[data-section="editorial"]';
+const fieldOf = (key: string) => `#creator-profile-${key}`;
+
+/**
+ * The mockup's alias in place of the one drawn at the sign-up, in the answer of the front: how its sentence wraps, and
+ * so the position of every line under it, must not change from a run to the next.
+ */
+async function showMockupAlias(page: Page): Promise<void> {
+  await page.route("**/api/v1/me/creator-profile", async (route) => {
+    const response = await route.fetch();
+    const body = (await response.json()) as Record<string, unknown>;
+    await route.fulfill({ response, json: { ...body, alias: "93JMS4" } });
+  });
+  await page.reload();
+  await page.locator(PRESENTATION).waitFor();
+  await page.clock.runFor(SETTLE_DELAY_MS);
+  await page.evaluate(() => document.fonts.ready);
+}
+
+async function typePresentation(page: Page): Promise<void> {
+  await showMockupAlias(page);
+  await page
+    .locator(fieldOf("headline"))
+    .fill("Cuisine végétale de saison, recettes simples pour toute la famille");
+  await page
+    .locator(fieldOf("bio"))
+    .fill(
+      "Je partage chaque semaine des recettes végétales de saison, testées dans ma cuisine bruxelloise avec mes deux enfants. Je travaille avec des marques qui partagent mes valeurs, en privilégiant des contenus sincères, soignés et utiles à ma communauté.",
+    );
+  await page
+    .getByLabel(frCreatorProfile.experience["6_20"], { exact: true })
+    .check();
+  await page.locator(fieldOf("legalFirstName")).fill("Léa");
+  await page.locator(fieldOf("legalLastName")).fill("Dumont");
+  await page.locator(fieldOf("contactPhone")).fill("+32 470 12 34 56");
+  await page.locator("body").click({ position: { x: 1, y: 1 } });
+}
+
+async function typeEditorial(page: Page): Promise<void> {
+  await page.locator(fieldOf("primaryTopic")).selectOption("food");
+  await page.locator(fieldOf("publicationLanguages")).selectOption("fr");
+  await page.locator(fieldOf("publicationLanguages")).selectOption("nl");
+  await page.locator("body").click({ position: { x: 1, y: 1 } });
+}
+
+/** The head and the foot of the frame, shared by the steps. */
+const WIZARD_COUPLE_LINES: VisualCouple["matrix"] = [
+  { name: "E03.1-S01", mockup: "#wz-title", app: `${WIZARD} h1` },
+  { name: "E03.1-S02", mockup: "#wz-count", app: `${WIZARD} h1 + span` },
+  { name: "E03.1-S03", mockup: "#segs", app: `${WIZARD} ol` },
+  {
+    name: "E03.1-S04",
+    mockup: "#wz-time",
+    app: `${WIZARD_META} > span:first-child > span:first-child`,
+  },
+  {
+    name: "E03.1-S05",
+    mockup: "#later",
+    app: `${WIZARD_META} > span:last-child > button`,
+  },
+  {
+    name: "E03.1-S10",
+    mockup: "#wz-foot .save",
+    app: `${WIZARD_FOOT} > [data-save-state]`,
+  },
+  {
+    name: "E03.1-S11",
+    mockup: "#next",
+    app: `${WIZARD_FOOT} > button:last-child`,
+  },
+];
+
+function wizardCouple(
+  screen: "E03.1" | "E03.2",
+  step: 1 | 2,
+  matrix: VisualCouple["matrix"],
+  prepare: (page: Page) => Promise<void>,
+): VisualCouple {
+  const state = `etape-${step}`;
+  return {
+    id: `${screen}:${state}`,
+    mockup: { file: "proto-profil.html", state },
+    app: {
+      front: "web",
+      path: `/fr/compte/profil?step=${step}`,
+      load: { space: "creator", options: { profile: "bare" } },
+      ready: step === 1 ? PRESENTATION : EDITORIAL,
+      prepare,
+    },
+    structure: { mockup: ".m-page", app: ACCOUNT_PAGE },
+    parts: [],
+    matrix,
+    zones: [{ name: "content", mockup: ".m-page", app: ACCOUNT_PAGE }],
+    masks: [],
+    // The addresses of the links.
+    variables: [/(?<=\/url: ).+/],
+  };
+}
+
+const WIZARD_COUPLES: readonly VisualCouple[] = [
+  wizardCouple(
+    "E03.1",
+    1,
+    [
+      ...WIZARD_COUPLE_LINES,
+      {
+        name: "E03.1-S08",
+        mockup: '[data-step="1"] > header',
+        app: `${WIZARD} section > header`,
+      },
+      {
+        name: "E03.1-S12",
+        mockup: '[data-step="1"] > p.row',
+        app: `${PRESENTATION} > div:first-child`,
+      },
+      { name: "E03.1-S13", mockup: "#f-head", app: fieldOf("headline") },
+      { name: "E03.1-S14", mockup: "#f-bio", app: fieldOf("bio") },
+      {
+        name: "E03.1-S15",
+        mockup: '[data-step="1"] fieldset.field',
+        app: `${PRESENTATION} [role=radiogroup]`,
+      },
+      {
+        name: "E03.1-S16",
+        mockup: '[data-step="1"] .zone-int',
+        app: "[data-internal-zone]",
+      },
+      { name: "E03.1-S17", mockup: "#f-fn", app: fieldOf("legalFirstName") },
+      {
+        name: "E03.1-S18",
+        mockup: '[data-step="1"] details.opt summary',
+        app: "[data-internal-zone] summary",
+      },
+    ],
+    typePresentation,
+  ),
+  wizardCouple(
+    "E03.2",
+    2,
+    [
+      { name: "E03.2-S01", mockup: "#f-top", app: fieldOf("primaryTopic") },
+      {
+        name: "E03.2-S02",
+        mockup: '[data-step="2"] > .field .tags',
+        app: `${EDITORIAL} ul[aria-label]`,
+      },
+      {
+        name: "E03.2-S03",
+        mockup: '[data-step="2"] details.opt summary',
+        app: `${EDITORIAL} summary`,
+      },
+    ],
+    typeEditorial,
+  ),
+];
+
 const ENTRY_ROOT = '[data-theme="keo"] > .min-h-dvh';
 const ENTRY_HEADER = `${ENTRY_ROOT} > header`;
 const ENTRY_MAIN = `${ENTRY_ROOT} > main`;
@@ -1775,6 +1939,8 @@ export const VISUAL_COUPLES: readonly VisualCouple[] = [
   ...VERIFICATION_COUPLES,
   // RUI-05: the page of a brand seen by a creator (E05b.1).
   BRAND_PAGE_COUPLE,
+  // RUF-03: steps 1 and 2 of the wizard of a creator's profile (E03.1, E03.2).
+  ...WIZARD_COUPLES,
 ];
 
 const COUPLE_ID = /^(E\d{2}[a-z]?(?:\.\d)?):([a-z0-9-]+)$/;

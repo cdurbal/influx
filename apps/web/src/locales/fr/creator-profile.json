@@ -92,6 +92,9 @@
     "review": "Voir mon profil",
     "leftIn": "{section} ({count})"
   },
+  "recap": {
+    "toComplete": "À compléter : {missing}"
+  },
   "completeness": {
     "label": "Complétude du profil",
     "value": "{score, number} %"
@@ -126,6 +129,7 @@
     "addTopic": "Ajouter une thématique…",
     "remove": "Retirer {label}",
     "selected": "Choix retenus",
+    "removed": "Retiré : {label}.",
     "yes": "Oui",
     "no": "Non"
   },

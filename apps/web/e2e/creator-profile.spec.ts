@@ -1,3 +1,5 @@
+// RUF-03 (E03.2-T01): step 2 under one public label, its fold of three optional fields and of the two values of the
+// account, the tags (the main topic left out of the secondary ones, a removal said), the tones with their limit.
 // RUF-02 (jalons/ruf; E03.1-T01 to T05): the profile is a wizard of five steps, the step in the address (`?step=`), the
 // frame C41, step 1 with its internal zone, the save that fails and « Réessayer »; blocks 3 to 5 are now steps 3 to 5,
 // their assertions kept. Before:
@@ -37,6 +39,9 @@ async function storedOf(accountId: string): Promise<{
   topic: string | null;
   languages: string[];
   city: string | null;
+  secondary: string[];
+  tones: string[];
+  travel: string | null;
 }> {
   const sql = connectAsMigrationRole({ max: 1 });
   try {
@@ -47,6 +52,9 @@ async function storedOf(accountId: string): Promise<{
         topic: string | null;
         languages: string[];
         city: string | null;
+        secondary: string[];
+        tones: string[];
+        travel: string | null;
       }[]
     >`
       select p.alias, p.headline, p.primary_topic_code as topic,
@@ -54,7 +62,14 @@ async function storedOf(accountId: string): Promise<{
                          from profiles.creator_publication_languages l
                         where l.account_id = p.account_id), '{}') as languages,
              (select i.city from profiles.creator_identities i
-               where i.account_id = p.account_id) as city
+               where i.account_id = p.account_id) as city,
+             coalesce((select array_agg(topic_code::text order by slot)
+                         from profiles.creator_topics t
+                        where t.account_id = p.account_id), '{}') as secondary,
+             coalesce((select array_agg(tone_code::text order by slot)
+                         from profiles.creator_tones o
+                        where o.account_id = p.account_id), '{}') as tones,
+             p.travel_scope as travel
         from profiles.creator_public_profiles p
        where p.account_id = ${accountId}`;
     if (row === undefined) {
@@ -314,6 +329,64 @@ async function expectStepOne(
   );
 }
 
+/**
+ * Step 2, in French at 375 px and in English at 1 440 px (E03.2): one public label for the step, never a badge per field, the two fields asked
+ * described by it; the fold of three optional fields, which also reads the country of residence (changed in « Mon
+ * compte ») and the language of the account, the only value of another layer and so labelled (F0 Q4, Q5).
+ */
+async function expectStepTwo(
+  page: Page,
+  locale: Locale,
+  width: number,
+): Promise<void> {
+  const copy = COPY[locale].own;
+  const step = page.locator('[data-section="editorial"]');
+  const visible = (text: string) =>
+    page.getByText(text, { exact: true }).filter({ visible: true });
+  await expect(stepHeading(page, locale, 2)).toBeVisible();
+  await expect(page.getByText(copy.wizard.steps[2].intro)).toBeVisible();
+  await expect(visible(copy.layer.public)).toHaveCount(1);
+  for (const label of [
+    copy.fields.primaryTopic.label,
+    copy.fields.publicationLanguages.label,
+  ]) {
+    await expect(
+      step.getByLabel(new RegExp(`^${label}`)),
+    ).toHaveAccessibleDescription(new RegExp(copy.layer.public.slice(0, -1)));
+  }
+  const fold = step.locator("details[data-fold]");
+  if ((await fold.getAttribute("open")) === null) {
+    await expect(visible(copy.layer.internal)).toHaveCount(0);
+    await expect(fold.locator("summary")).toHaveText(
+      copy.wizard.fold.replace("{count, number}", "3"),
+    );
+    await fold.locator("summary").click();
+  }
+  for (const group of [
+    fold.getByRole("group", { name: copy.fields.tones.label }),
+    fold.getByRole("radiogroup", { name: copy.fields.travelScope.label }),
+  ]) {
+    await expect(group).toHaveAccessibleDescription(
+      new RegExp(copy.layer.public.slice(0, -1)),
+    );
+  }
+  const residence = fold.locator('[data-account-value="residenceCountry"]');
+  await expect(residence).toContainText(copy.fields.residenceCountry.help);
+  await expect(
+    residence.getByRole("link", {
+      name: copy.fields.residenceCountry.change,
+    }),
+  ).toHaveAttribute("href", /\/(compte|account)\//);
+  await expect(
+    fold.locator('[data-account-value="accountLanguage"]'),
+  ).toContainText(copy.layer.internal);
+  await expectNoAxeViolation(
+    page,
+    `my creator profile, step 2, ${locale}, ${width}`,
+    { wcag22: true },
+  );
+}
+
 test("a creator in French: the wizard, step 1 and its internal zone, the steps in the address, the save that fails and comes back, then steps 2 to 5 (07 RG23, RG27, RG111, CA3, CA6, CA29; E03.1-T01 to T05)", async ({
   page,
 }) => {
@@ -385,6 +458,9 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
   await expect(
     page.getByText(copy.wizard.timeLeft.replace("{minutes, number}", "9")),
   ).toBeVisible();
+  await page.setViewportSize({ width: 375, height: 900 });
+  await expectStepTwo(page, "fr", 375);
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page
     .getByLabel(new RegExp(`^${copy.fields.primaryTopic.label}`))
     .selectOption({ label: COPY.fr.brand.reference.topic.food });
@@ -396,6 +472,32 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
       name: copy.field.remove.replace("{label}", "français"),
     }),
   ).toBeVisible();
+  // E03.2-T01 (RG33, RG34): the main topic is not offered again; a tag removed is said; two tones at most.
+  const secondary = page.getByLabel(
+    new RegExp(`^${copy.fields.secondaryTopics.label}`),
+  );
+  await expect(secondary.locator('option[value="food"]')).toHaveCount(0);
+  await secondary.selectOption("family");
+  const family = COPY.fr.brand.reference.topic.family;
+  await page
+    .getByRole("button", {
+      name: copy.field.remove.replace("{label}", family),
+    })
+    .click();
+  await expect(
+    page.getByText(copy.field.removed.replace("{label}", family)),
+  ).toBeVisible();
+  await expect(secondary).toBeFocused();
+  await secondary.selectOption("family");
+  const tones = page.getByRole("group", { name: copy.fields.tones.label });
+  await tones.getByLabel(copy.reference.tone.inspiring).check();
+  await tones.getByLabel(copy.reference.tone.family_friendly).check();
+  await expect(tones.getByText(copy.field.limitReached)).toBeVisible();
+  await expect(tones.getByLabel(copy.reference.tone.humorous)).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
+  await page.getByLabel(copy.travel.international).check();
   await expect
     .poll(async () => await storedOf(accountId))
     .toMatchObject({
@@ -403,6 +505,9 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
       topic: "food",
       languages: ["fr"],
       city: "Lyon",
+      secondary: ["family"],
+      tones: ["inspiring", "family_friendly"],
+      travel: "international",
     });
 
   // After a reload of the bare address: the first step still incomplete is the networks'; steps 1 and 2 are done, and a
@@ -785,6 +890,8 @@ test("a creator in English: step 1 at 375 then 1 440 px, a step left with gaps, 
   await expect(page.locator("[data-to-complete]")).toHaveText(
     "1 step to complete",
   );
+  await expectStepTwo(page, "en", 1440);
+  shown.push(await page.locator("main").innerText());
   await page.getByRole("button", { name: copy.wizard.previous }).click();
   await expect(stepHeading(page, "en", 1)).toBeFocused();
 
@@ -858,6 +965,9 @@ test("a creator in English: step 1 at 375 then 1 440 px, a step left with gaps, 
     frCreatorProfile.wizard.next,
     frCreatorProfile.layer.public,
     frCreatorProfile.layer.internal,
+    frCreatorProfile.wizard.steps[2].title,
+    frCreatorProfile.fields.travelScope.label,
+    frCreatorProfile.fields.accountLanguage.label,
     frCreatorProfile.alias.forLife,
     frCreatorProfile.summary.soon,
     frCreatorProfile.save.idle,

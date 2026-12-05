@@ -4,8 +4,8 @@
 // jalons/ruf, commit 02, modele-archi.md §1 and §3, modele-ux.md §1, §5): the frame C41 for the five steps, the step
 // in the address (`?step=`, written by `history` and read by `useSearchParams`, the page reloading nothing), the first
 // step still incomplete when the address names none, the focus and an announcement at each change of step. Step 1
-// (E03.1) is drawn in full; steps 2 to 5 hold their blocks of today until RUF-03 to 06, and the review and « Mon
-// profil » are a page of transition until RUF-07: the refusal, the notices, the frozen form, the switch of the search
+// (E03.1) and step 2 (E03.2) are drawn in full; steps 3 to 5 hold their blocks of today until RUF-04 to 06, and the
+// review and « Mon profil » are a page of transition until RUF-07: the refusal, the notices, the frozen form, the switch of the search
 // (RG8), the card of the publication and the steps as links. Every hook lives here, above the steps, so that a change of
 // step loses nothing (each `flush()` sends what its pause still holds). This file draws; the state is the hooks', the
 // rules creator-profile-steps.ts, creator-profile-view.ts and apps/api. The page of a creator: a brand reaches its own
@@ -410,7 +410,7 @@ function LoadedProfile({
     case 2:
       content = (
         <div data-section="editorial" className="contents">
-          <EditorialFields {...fields} />
+          <EditorialFields {...fields} stepLayerId={layerIds.step} />
         </div>
       );
       break;
@@ -501,7 +501,7 @@ function LoadedProfile({
         name={t(`wizard.steps.${current}.title`)}
         intro={t(`wizard.steps.${current}.intro`)}
         badge={
-          current === 1 ? (
+          current === 1 || current === 2 ? (
             <LayerBadge
               id={layerIds.step}
               layer="public"

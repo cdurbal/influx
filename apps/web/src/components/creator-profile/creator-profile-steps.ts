@@ -10,7 +10,11 @@ import type {
   UpdateCreatorProfileBody,
 } from "@influx/contracts/creator-profile";
 import type { WizardStepQuery } from "@/lib/member-paths";
-import type { RequiredCode, SectionId } from "./creator-profile-view";
+import type {
+  FieldErrors,
+  RequiredCode,
+  SectionId,
+} from "./creator-profile-view";
 
 /** A step of the wizard, in the order of the form. */
 export type CreatorStep = 1 | 2 | 3 | 4 | 5;
@@ -160,6 +164,26 @@ const STEP_OF_SECTION: Readonly<Record<SectionId, CreatorStep | null>> = {
 
 export function stepOfSection(section: SectionId): CreatorStep | null {
   return STEP_OF_SECTION[section];
+}
+
+// --- The fold of step 2 (F0 Q4; modele-ux.md §4) ----------------------------------------------------------------
+
+/** The fields the fold of step 2 holds, the ones it counts: the values of the account are read, not counted. */
+export const EDITORIAL_FOLD_KEYS = [
+  "secondaryTopics",
+  "tones",
+  "travelScope",
+] as const;
+
+/** The fold opens on an error of one of its fields, or on the missing country of residence it shows. */
+export function isEditorialFoldForced(
+  errors: FieldErrors,
+  missing: readonly RequiredCode[],
+): boolean {
+  return (
+    missing.includes("residenceCountry") ||
+    EDITORIAL_FOLD_KEYS.some((key) => errors[key] !== undefined)
+  );
 }
 
 // --- The screen an address opens (ruf/modele-archi.md §1, §3) ---------------------------------------------------

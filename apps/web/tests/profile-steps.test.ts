@@ -23,7 +23,9 @@ import {
   CREATOR_EXCLUDED_BODY_KEYS,
   CREATOR_STEPS,
   creatorScreenOf,
+  EDITORIAL_FOLD_KEYS,
   firstIncompleteStepOf,
+  isEditorialFoldForced,
   minutesLeftOf,
   missingOfStep,
   queryOfScreen,
@@ -173,6 +175,24 @@ describe("RUF-02: the steps of what is missing (RU-33, E03-Q7)", () => {
       5,
       null,
     ]);
+  });
+});
+
+describe("RUF-03: the fold of step 2 (F0 Q4, E03.2-CA03)", () => {
+  it("holds three optional fields of step 2, and opens on an error of one of them or on a missing residence only", () => {
+    expect(EDITORIAL_FOLD_KEYS).toEqual([
+      "secondaryTopics",
+      "tones",
+      "travelScope",
+    ]);
+    for (const key of EDITORIAL_FOLD_KEYS) {
+      expect(STEP_OF_PROFILE_BODY_KEY[key]).toBe(2);
+      expect(isEditorialFoldForced({ [key]: "invalid" }, [])).toBe(true);
+    }
+    expect(isEditorialFoldForced({}, ["residenceCountry"])).toBe(true);
+    expect(
+      isEditorialFoldForced({ primaryTopic: "invalid" }, ["primaryTopic"]),
+    ).toBe(false);
   });
 });
 

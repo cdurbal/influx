@@ -92,6 +92,9 @@
     "review": "View my profile",
     "leftIn": "{section} ({count})"
   },
+  "recap": {
+    "toComplete": "To complete: {missing}"
+  },
   "completeness": {
     "label": "Profile completeness",
     "value": "{score, number}%"
@@ -126,6 +129,7 @@
     "addTopic": "Add a topic…",
     "remove": "Remove {label}",
     "selected": "Your choices",
+    "removed": "Removed: {label}.",
     "yes": "Yes",
     "no": "No"
   },
