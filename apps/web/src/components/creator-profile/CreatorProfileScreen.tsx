@@ -1,73 +1,81 @@
 "use client";
 
-// "Mon profil" of a creator (docs/mvp/17 §5.2, C2; 07 RG1, RG86 to RG91, RG111, RG112; jalons/l2d,
-// commit 12): a summary of seven sections whose anchors work at every width, blocks 1 and 2 saved by
-// themselves, the completeness and what is still to fill in by name in a sticky column. Blocks 3 to 5
-// came with L2D (commits 13 and 14); block 6, the portfolio, block 7, the trust and the switch of
-// visibility, and the card of the publication (« Publier mon profil », the states, the refusal with
-// its reason) came with L2G (commit 13). This file draws; the state is use-creator-profile.ts,
-// use-creator-portfolio.ts and use-creator-publication.ts, the rules creator-profile-view.ts and
-// apps/api. The page of a creator: a brand reaches its own screen, whatever the address. No amount,
-// rate, net or price (D78, D48).
-import { notFound } from "next/navigation";
+// "Mon profil" of a creator as a wizard (docs/mvp/17 §5.2, C2; 07 RG1, RG4, RG8 to RG10, RG27, RG111, RG112; RU-32;
+// jalons/ruf, commit 02, modele-archi.md §1 and §3, modele-ux.md §1, §5): the frame C41 for the five steps, the step
+// in the address (`?step=`, written by `history` and read by `useSearchParams`, the page reloading nothing), the first
+// step still incomplete when the address names none, the focus and an announcement at each change of step. Step 1
+// (E03.1) is drawn in full; steps 2 to 5 hold their blocks of today until RUF-03 to 06, and the review and « Mon
+// profil » are a page of transition until RUF-07: the refusal, the notices, the frozen form, the switch of the search
+// (RG8), the card of the publication and the steps as links. Every hook lives here, above the steps, so that a change of
+// step loses nothing (each `flush()` sends what its pause still holds). This file draws; the state is the hooks', the
+// rules creator-profile-steps.ts, creator-profile-view.ts and apps/api. The page of a creator: a brand reaches its own
+// screen, whatever the address. No amount, rate, net or price (D78, D48).
+import { notFound, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { Fragment, useEffect, useMemo, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { useOnline } from "@/components/auth/use-online";
 import {
+  ACCOUNT_BACK_LINK_CLASSES,
   BACK_ICON_CLASSES,
   BACK_LINK_CLASSES,
 } from "@/components/account/account-classes";
 import {
-  ACTION_BAR_CLASSES,
   PROFILE_CARD_CLASSES,
   PROFILE_PAGE_CLASSES,
-  SAVE_STATUS_CLASSES,
   SECTION_FIELDSET_CLASSES,
   SECTION_TITLE_CLASSES,
 } from "@/components/brand-profile/brand-profile-classes";
 import { formatSavedTime } from "@/components/brand-profile/brand-profile-view";
-import type { SaveState } from "@/components/brand-profile/use-brand-profile";
 import { useMember } from "@/components/member/member-context";
+import {
+  recoveryOf,
+  saveStatusViewOf,
+} from "@/components/member/save-status-view";
+import { useSamePageLinks } from "@/components/member/use-same-page-links";
+import { useAnnouncer } from "@/components/member/ui/Announcer";
 import { Button } from "@/components/member/ui/Button";
+import { LayerBadge } from "@/components/member/ui/LayerBadge";
 import { Notice } from "@/components/member/ui/Notice";
 import { PageBackContext, PageHeader } from "@/components/member/ui/PageHeader";
-import { ScoreGauge } from "@/components/member/ui/ScoreGauge";
+import type { SaveStatusProps } from "@/components/member/ui/SaveStatus";
+import { Wizard } from "@/components/member/ui/Wizard";
 import { buttonClasses } from "@/components/member/ui/button-classes";
 import { cn } from "@/components/ui/class-names";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import {
-  ChevronDownIcon,
-  ChevronLeftIcon,
   CheckIcon,
+  ChevronLeftIcon,
   CircleAlertIcon,
   EyeIcon,
 } from "@/components/ui/icons";
+import { useCreatorVerification } from "@/components/verification/use-creator-verification";
 import { Link } from "@/i18n/navigation";
-import { memberPageHref } from "@/lib/member-paths";
-import { FOLD_SUMMARY_CLASSES } from "./creator-profile-classes";
+import type { AppLocale } from "@/i18n/routing";
+import {
+  memberPageHref,
+  memberPagePath,
+  memberStepPath,
+  STEP_QUERY_PARAMETER,
+  stepOfQuery,
+  stepQueryOf,
+} from "@/lib/member-paths";
 import { AudienceFields } from "./CreatorAudienceFields";
 import { NetworksFields } from "./CreatorNetworksFields";
 import { OfferFields } from "./CreatorOfferFields";
+import { PortfolioFields } from "./CreatorPortfolioBlock";
 import {
   EditorialFields,
   PresentationFields,
   type CreatorFieldsProps,
 } from "./CreatorProfileFields";
-import {
-  bandLabelOf,
-  creatorOptionsOf,
-  networkOptionsOf,
-} from "./creator-profile-options";
-import {
-  creatorSummaryOf,
-  isEditable,
-  isSectionComplete,
-  sectionAnchorOf,
-  SUMMARY_SECTION_IDS,
-  type RequiredCode,
-  type SectionId,
-} from "./creator-profile-view";
-import { PortfolioFields } from "./CreatorPortfolioBlock";
 import {
   PublicationCard,
   PublicationNotices,
@@ -75,11 +83,25 @@ import {
 } from "./CreatorPublicationCard";
 import { TrustFields } from "./CreatorTrustBlock";
 import {
+  bandLabelOf,
+  creatorOptionsOf,
+  networkOptionsOf,
+} from "./creator-profile-options";
+import {
+  CREATOR_STEPS,
+  creatorScreenOf,
+  minutesLeftOf,
+  missingOfStep,
+  queryOfScreen,
+  stepStatesOf,
+  stepsToCompleteOf,
+  type CreatorScreen,
+  type CreatorStep,
+} from "./creator-profile-steps";
+import { creatorSummaryOf, isEditable } from "./creator-profile-view";
+import {
   accountVerifiedOf,
-  firstMissingAnchorOf,
   frozenNoticeKeyOf,
-  PROFILE_PARTS_ORDER,
-  type ProfilePart,
 } from "./creator-publication-view";
 import { useCreatorAudience } from "./use-creator-audience";
 import { useCreatorNetworks } from "./use-creator-networks";
@@ -90,31 +112,16 @@ import {
   type CreatorProfileState,
 } from "./use-creator-profile";
 
-/**
- * The three columns of a wide screen: the summary, the form, the completeness and the action (17 §5.2).
- * The document keeps its own order (PROFILE_PARTS_ORDER, L2GU-1): the places are given here, row by
- * row. Rows 1 and 2 are the refusal and the notices that wait, across the page; they have no gap of
- * their own (a margin under each), so that an empty row costs nothing. Row 4 is the flexible one: the
- * action card sits under the completeness and sticks within the height of the form.
- */
-const GRID_CLASSES =
-  "flex flex-col gap-6 lg:grid lg:grid-cols-(--grid-creator-profile) lg:grid-rows-[auto_auto_auto_1fr] lg:items-start lg:gap-x-6 lg:gap-y-0 xl:gap-x-8";
-const SUMMARY_CLASSES =
-  "flex flex-col gap-3 lg:col-start-1 lg:row-span-2 lg:row-start-3 lg:sticky lg:top-(--spacing-6)";
-const FORM_CLASSES =
-  "flex flex-col gap-6 lg:col-start-2 lg:row-span-2 lg:row-start-3";
-const PROGRESS_CLASSES =
-  "flex flex-col gap-4 lg:col-start-3 lg:row-start-3 lg:mb-6";
-const ACTION_COLUMN_CLASSES =
-  "lg:col-start-3 lg:row-start-4 lg:sticky lg:top-(--spacing-6)";
-const REFUSAL_BAND_CLASSES = "lg:col-span-3 lg:row-start-1 lg:mb-6";
-const NOTICES_BAND_CLASSES = "lg:col-span-3 lg:row-start-2 lg:mb-6";
-const SECTION_CLASSES = cn(PROFILE_CARD_CLASSES, "scroll-mt-(--spacing-6)");
-/** From lg the state always sits under the title, so that the summary column can stay narrow. */
+/** The steps of the page of transition, as links: from lg the state sits under the name. */
 const SUMMARY_LINK_CLASSES =
-  "flex min-h-(--size-touch-target) flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-md px-3 py-2 text-text-primary hover:bg-surface-raised lg:flex-col lg:flex-nowrap lg:items-start lg:justify-start";
+  "flex min-h-(--size-touch-target) flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-md px-3 py-2 text-text-primary hover:bg-surface-raised";
 const SUMMARY_STATE_CLASSES =
   "inline-flex items-center gap-1 text-sm text-text-secondary";
+
+/** The key of a screen, for the effects that follow a change of it (a step, the review, « Mon profil »). */
+function screenKeyOf(screen: CreatorScreen): string {
+  return screen.kind === "step" ? `step-${screen.step}` : screen.kind;
+}
 
 /** The page of a creator; any other role finds a page that does not exist (18 T14.3, T14.4). */
 export function CreatorProfileScreen() {
@@ -128,11 +135,13 @@ export function CreatorProfileScreen() {
 function CreatorProfileView() {
   const t = useTranslations("creatorProfile");
   const tAccount = useTranslations("account");
-  const locale = useLocale();
+  const locale = useLocale() as AppLocale;
   const online = useOnline();
   const { signedOut, creatorProfile } = useMember();
   const { adopt } = creatorProfile;
   const state = useCreatorProfile({ onSignedOut: () => signedOut(null) });
+  const envelope = useRef<HTMLDivElement>(null);
+  useSamePageLinks(envelope);
   // Each profile the API gives goes to the shell too: its column and the home write the same state.
   const held = state.profile;
   useEffect(() => {
@@ -141,11 +150,8 @@ function CreatorProfileView() {
     }
   }, [held, adopt]);
 
-  const back = (
-    <Link
-      href={memberPageHref("accountHub", locale)}
-      className={BACK_LINK_CLASSES}
-    >
+  const back = (className: string) => (
+    <Link href={memberPageHref("accountHub", locale)} className={className}>
       <span className="sr-only">{tAccount("hub.backPrefix")} </span>
       <ChevronLeftIcon aria-hidden="true" className={BACK_ICON_CLASSES} />
       {tAccount("hub.back")}
@@ -159,19 +165,31 @@ function CreatorProfileView() {
 
   let body: ReactNode;
   if (phase === "loading" || profile === null || draft === null) {
-    body =
-      phase === "unavailable" ? (
-        <div className="flex flex-col gap-4">
-          <ErrorNotice>{t("page.unavailable")}</ErrorNotice>
-          <Button variant="secondary" onClick={state.reload}>
-            {t("page.retry")}
-          </Button>
-        </div>
-      ) : (
-        <p role="status" className="text-sm text-text-secondary">
-          {t("page.loading")}
-        </p>
-      );
+    body = (
+      <>
+        <PageHeader title={t("page.title")} />
+        {phase === "unavailable" ? (
+          <div className="flex flex-col gap-4">
+            <ErrorNotice>{t("page.unavailable")}</ErrorNotice>
+            <Button variant="secondary" onClick={state.reload}>
+              {t("page.retry")}
+            </Button>
+          </div>
+        ) : (
+          <p role="status" className="text-sm text-text-secondary">
+            {t("page.loading")}
+          </p>
+        )}
+      </>
+    );
+  } else if (profile.alias === null) {
+    // Without a storefront nothing is asked: the notice alone, no step (17 §5.2; ruf/modele-archi.md §1).
+    body = (
+      <>
+        <PageHeader title={t("page.title")} />
+        <Notice tone="info">{t("page.noStorefront")}</Notice>
+      </>
+    );
   } else {
     body = (
       <LoadedProfile
@@ -179,15 +197,15 @@ function CreatorProfileView() {
         profile={profile}
         draft={draft}
         locale={locale}
+        back={back(ACCOUNT_BACK_LINK_CLASSES)}
       />
     );
   }
 
   return (
-    <PageBackContext value={back}>
-      <div className={PROFILE_PAGE_CLASSES}>
+    <PageBackContext value={back(BACK_LINK_CLASSES)}>
+      <div ref={envelope} className={PROFILE_PAGE_CLASSES}>
         {online ? null : <Notice tone="warning">{tAccount("offline")}</Notice>}
-        <PageHeader title={t("page.title")} />
         {body}
       </div>
     </PageBackContext>
@@ -199,14 +217,17 @@ function LoadedProfile({
   profile,
   draft,
   locale,
+  back,
 }: {
   state: CreatorProfileState;
   profile: NonNullable<CreatorProfileState["profile"]>;
   draft: NonNullable<CreatorProfileState["draft"]>;
-  locale: string;
+  locale: AppLocale;
+  back: ReactNode;
 }) {
   const t = useTranslations("creatorProfile");
   const tBrand = useTranslations("brandProfile");
+  const announce = useAnnouncer();
   const options = useMemo(
     () => creatorOptionsOf(t, tBrand, locale, profile.references),
     [t, tBrand, locale, profile.references],
@@ -226,9 +247,51 @@ function LoadedProfile({
     onSignedOut: () => signedOut(null),
     report: state.reportSave,
   });
+  // The state of the verification of the lines: one read for the whole screen, never one per step (RUF-A §1).
+  const verification = useCreatorVerification({
+    onSignedOut: () => signedOut(null),
+  });
   const editable = isEditable(profile);
-  // Block 6 and the card of the publication change what the profile says (its count, its state, what
-  // is missing): the profile is read again after each gesture, the draft left alone.
+
+  // The step is the address's (RU-32): `?step=` read as Next follows it, a gesture of step writing the history.
+  const searchParams = useSearchParams();
+  const askedValue = searchParams.get(STEP_QUERY_PARAMETER);
+  const asked = stepOfQuery(askedValue, CREATOR_STEPS.length);
+  const screen = creatorScreenOf(
+    profile.status,
+    profile.missingRequired,
+    asked,
+  );
+  const screenKey = screenKeyOf(screen);
+  const goTo = useCallback(
+    (target: CreatorStep | "review") => {
+      window.history.pushState(
+        null,
+        "",
+        memberStepPath("accountProfile", locale, target),
+      );
+    },
+    [locale],
+  );
+
+  // The screen resolved is written in the address, so that the step does not move under the creator as the missing
+  // fields change (the first incomplete step), and a reload comes back to it; « Mon profil » has no step (replaceState).
+  const resolved = queryOfScreen(screen);
+  useEffect(() => {
+    const written = resolved === null ? null : stepQueryOf(resolved, locale);
+    if (written !== askedValue) {
+      window.history.replaceState(
+        null,
+        "",
+        written === null
+          ? memberPagePath("accountProfile", locale)
+          : memberStepPath("accountProfile", locale, resolved ?? 1),
+      );
+    }
+  }, [resolved, askedValue, locale]);
+
+  // Block 6 and the card of the publication change what the profile says (its count, its state, what is missing):
+  // the profile is read again after each gesture, the draft left alone.
   const portfolio = useCreatorPortfolio({
     onSignedOut: () => signedOut(null),
     onChanged: () => void state.refresh(),
@@ -237,16 +300,59 @@ function LoadedProfile({
     onSignedOut: () => signedOut(null),
     onChanged: state.refresh,
     onSearchable: state.applyVisibility,
-    onMissing: (missing) => {
-      // "Publier mon profil" leads to the first field that is missing, the list being in the order of the form.
-      const anchor = firstMissingAnchorOf(missing);
-      if (anchor !== null) {
-        window.location.hash = anchor;
-      }
-    },
+    // RG90: the card names what is missing, each as a link to its step; the review stays shown so that the list is read.
+    onMissing: () => undefined,
   });
-  const labelOf = (code: string) =>
-    networkOptions.find((option) => option.code === code)?.label ?? code;
+
+  // What the pause still holds is sent at each change of screen, the way back included, without waiting.
+  const { flush } = state;
+  const flushNetworks = networks.flush;
+  const flushAudience = audience.flush;
+  const flushAll = useCallback(() => {
+    flush();
+    flushNetworks();
+    flushAudience();
+  }, [flush, flushNetworks, flushAudience]);
+  const [left, setLeft] = useState(false);
+  const gapsLeft = useRef<number | null>(null);
+  const shownScreen = useRef(screenKey);
+  useEffect(() => {
+    if (shownScreen.current === screenKey) {
+      return;
+    }
+    shownScreen.current = screenKey;
+    flushAll();
+    // The notice of « Save and finish later » belongs to the step it was given on.
+    setLeft(false);
+    window.scrollTo({ top: 0 });
+    if (screen.kind === "step") {
+      const step = t("wizard.announceStep", {
+        step: screen.step,
+        total: CREATOR_STEPS.length,
+        title: t(`wizard.steps.${screen.step}.title`),
+      });
+      const gaps = gapsLeft.current;
+      announce(
+        gaps === null || gaps === 0
+          ? step
+          : `${t("wizard.announceGaps", { count: gaps })} ${step}`,
+      );
+    } else {
+      document.querySelector<HTMLElement>("[data-profile-page] h1")?.focus();
+    }
+    gapsLeft.current = null;
+  }, [screenKey, screen, flushAll, announce, t]);
+
+  // The one success that is told: the first save accepted after a failure (C25).
+  const failed = useRef(false);
+  useEffect(() => {
+    const next = recoveryOf(failed.current, state.save);
+    failed.current = next.failed;
+    if (next.recovered) {
+      announce(t("save.recovered"));
+    }
+  }, [state.save, announce, t]);
+
   const fields: CreatorFieldsProps = {
     profile,
     draft,
@@ -254,117 +360,264 @@ function LoadedProfile({
     options,
     change: state.change,
   };
+  const labelOf = (code: string) =>
+    networkOptions.find((option) => option.code === code)?.label ?? code;
+  const layerId = useId();
+  const layerIds = {
+    step: `${layerId}-step`,
+    internal: `${layerId}-internal`,
+  };
 
+  if (screen.kind !== "step") {
+    return (
+      <TransitionPage
+        profile={profile}
+        publication={publication}
+        locale={locale}
+      />
+    );
+  }
+
+  const current = screen.step;
+  const states = stepStatesOf(current, profile.missingRequired);
+  const toComplete = stepsToCompleteOf(states);
+  const view = saveStatusViewOf(state.save);
+  const save: SaveStatusProps = {
+    state: view.state,
+    savedAt: view.at === null ? undefined : formatSavedTime(view.at, locale),
+    idleText: t("save.idle"),
+    savingText: t("save.saving"),
+    savedText: (time) => t("save.saved", { time }),
+    failedText: t("save.retry"),
+    retryLabel: t("page.retry"),
+    onRetry: flushAll,
+  };
+  const continueFrom = (step: CreatorStep) => {
+    gapsLeft.current = missingOfStep(step, profile.missingRequired).length;
+    goTo(step === 5 ? "review" : ((step + 1) as CreatorStep));
+  };
   const frozenKey = frozenNoticeKeyOf(profile.status);
-  const parts: Record<ProfilePart, ReactNode> = {
-    refusal: (
-      <PublicationRefusal profile={profile} className={REFUSAL_BAND_CLASSES} />
-    ),
-    progress: (
-      <div className={PROGRESS_CLASSES}>
-        <ProfileProgress profile={profile} save={state.save} locale={locale} />
-      </div>
-    ),
-    summary: <Summary missing={profile.missingRequired} />,
-    form: (
-      <div className={FORM_CLASSES}>
-        {/* L2GU-3: a frozen form says why, in the form (never greyed out without a word). */}
-        {frozenKey === null ? null : (
-          <Notice tone="info" announce={false}>
-            {t(frozenKey)}
-          </Notice>
-        )}
-        <ProfileSection id="presentation" disabled={!editable}>
-          <PresentationFields {...fields} />
-        </ProfileSection>
-        <ProfileSection id="editorial" disabled={!editable}>
+
+  let content: ReactNode;
+  switch (current) {
+    case 1:
+      content = (
+        <div data-section="presentation" className="contents">
+          <PresentationFields {...fields} layerIds={layerIds} />
+        </div>
+      );
+      break;
+    case 2:
+      content = (
+        <div data-section="editorial" className="contents">
           <EditorialFields {...fields} />
-        </ProfileSection>
-        <ProfileSection id="networks" disabled={!editable}>
+        </div>
+      );
+      break;
+    case 3:
+      content = (
+        <div data-section="networks" className="contents">
           <NetworksFields
             state={networks}
             networks={networkOptions}
             labelOf={labelOf}
             bandLabelOf={(group, code) => bandLabelOf(t, group, code)}
+            verification={verification}
           />
-        </ProfileSection>
-        <ProfileSection id="audience" disabled={!editable}>
+        </div>
+      );
+      break;
+    case 4:
+      content = (
+        <div data-section="audience" className="contents">
           <AudienceFields
             networks={networks}
             audience={audience}
             labelOf={labelOf}
           />
-        </ProfileSection>
-        <ProfileSection id="offer" disabled={!editable}>
-          <OfferFields
-            {...fields}
-            networkCodes={
-              networks.phase === "ready"
-                ? new Set(networks.lines.map((line) => line.networkCode))
-                : null
-            }
-          />
-        </ProfileSection>
-        <ProfileSection id="portfolio" disabled={!editable}>
-          <PortfolioFields state={portfolio} editable={editable} />
-        </ProfileSection>
-        <ProfileSection
-          id="trust"
-          disabled={profile.alias === null || profile.status === "suspended"}
-        >
-          <TrustFields
-            accountVerified={accountVerifiedOf(profile.missingRequired)}
-            isSearchable={profile.isSearchable}
-            publication={publication}
-            disabled={profile.alias === null || profile.status === "suspended"}
-          />
-        </ProfileSection>
-      </div>
-    ),
-    notices: (
-      <PublicationNotices profile={profile} className={NOTICES_BAND_CLASSES} />
-    ),
-    action: (
-      <PublicationCard
-        profile={profile}
-        publication={publication}
-        className={ACTION_COLUMN_CLASSES}
-      />
-    ),
-  };
+        </div>
+      );
+      break;
+    case 5:
+      content = (
+        <>
+          <div data-section="offer" className="contents">
+            <OfferFields
+              {...fields}
+              networkCodes={
+                networks.phase === "ready"
+                  ? new Set(networks.lines.map((line) => line.networkCode))
+                  : null
+              }
+            />
+          </div>
+          <div data-section="portfolio" className="contents">
+            <PortfolioFields state={portfolio} editable={editable} />
+          </div>
+        </>
+      );
+      break;
+  }
 
   return (
     <>
-      {profile.alias === null ? (
-        <Notice tone="info">{t("page.noStorefront")}</Notice>
-      ) : null}
-      <div className={GRID_CLASSES}>
-        {PROFILE_PARTS_ORDER.map((part) => (
-          <Fragment key={part}>{parts[part]}</Fragment>
-        ))}
-      </div>
-      <div data-action-bar="" className={ACTION_BAR_CLASSES}>
-        <SaveStatus save={state.save} locale={locale} />
-      </div>
+      {back}
+      <Wizard
+        title={t(screen.edit ? "wizard.editTitle" : "wizard.title")}
+        progress={t("wizard.progress", {
+          step: current,
+          total: CREATOR_STEPS.length,
+        })}
+        stepsLabel={t("wizard.stepsLabel")}
+        steps={CREATOR_STEPS.map((step) => ({
+          id: `step-${step}`,
+          label: t("wizard.segment", {
+            step,
+            title: t(`wizard.steps.${step}.title`),
+            state: states[step],
+          }),
+          state: states[step],
+          href: memberStepPath("accountProfile", locale, step),
+        }))}
+        remaining={
+          current === 1
+            ? t("wizard.totalTime", { minutes: minutesLeftOf(1) })
+            : t("wizard.timeLeft", { minutes: minutesLeftOf(current) })
+        }
+        toComplete={
+          toComplete === 0
+            ? undefined
+            : t("wizard.toComplete", { count: toComplete })
+        }
+        leave={{
+          label: t("wizard.leave"),
+          onClick: () => {
+            flushAll();
+            setLeft(true);
+            announce(t("wizard.leaveAnnounce"));
+          },
+        }}
+        save={save}
+        name={t(`wizard.steps.${current}.title`)}
+        intro={t(`wizard.steps.${current}.intro`)}
+        badge={
+          current === 1 ? (
+            <LayerBadge
+              id={layerIds.step}
+              layer="public"
+              label={t("layer.public")}
+              wrap
+            />
+          ) : undefined
+        }
+        back={
+          current === 1
+            ? undefined
+            : {
+                label: t("wizard.previous"),
+                onClick: () => goTo((current - 1) as CreatorStep),
+              }
+        }
+        next={{
+          label: current === 5 ? t("wizard.toReview") : t("wizard.next"),
+          onClick: () => continueFrom(current),
+        }}
+        notice={
+          <>
+            {/* « Save and finish later » tells the draft is saved; never over a save that failed (C25 says it). */}
+            {left && state.save.kind !== "retrying" ? (
+              <Notice tone="success" announce={false}>
+                {t("wizard.leaveNotice")}
+              </Notice>
+            ) : null}
+            {/* L2GU-3: a frozen form says why, in the form (never greyed out without a word). */}
+            {frozenKey === null ? null : (
+              <Notice tone="info" announce={false}>
+                {t(frozenKey)}
+              </Notice>
+            )}
+          </>
+        }
+      >
+        <fieldset disabled={!editable} className={SECTION_FIELDSET_CLASSES}>
+          {content}
+        </fieldset>
+      </Wizard>
     </>
   );
 }
 
-/** The five sections and where each stands, as anchors (17 §5.2): text AND icon, never the icon alone. */
-function Summary({ missing }: { missing: readonly RequiredCode[] }) {
+/**
+ * The review and « Mon profil » until RUF-07 (ruf/modele-archi.md §3): the refusal, what waits for an answer, the frozen
+ * form told, whether the account is verified and the switch of the search (RG8), the steps as links, the way to the
+ * preview and the card of the publication, never disabled (RG4).
+ */
+function TransitionPage({
+  profile,
+  publication,
+  locale,
+}: {
+  profile: NonNullable<CreatorProfileState["profile"]>;
+  publication: ReturnType<typeof useCreatorPublication>;
+  locale: AppLocale;
+}) {
   const t = useTranslations("creatorProfile");
-  const locale = useLocale();
+  const frozenKey = frozenNoticeKeyOf(profile.status);
+  const trustDisabled = profile.status === "suspended";
+  const titleId = useId();
   return (
-    <nav aria-label={t("summary.title")} className={SUMMARY_CLASSES}>
+    <div data-profile-page="" className="flex flex-col gap-6">
+      <PageHeader title={t("page.title")} />
+      <PublicationRefusal profile={profile} />
+      <PublicationNotices profile={profile} />
+      {frozenKey === null ? null : (
+        <Notice tone="info" announce={false}>
+          {t(frozenKey)}
+        </Notice>
+      )}
+      <StepSummary missing={profile.missingRequired} locale={locale} />
+      <section
+        aria-labelledby={titleId}
+        data-section="trust"
+        className={PROFILE_CARD_CLASSES}
+      >
+        <h2 id={titleId} className={cn(SECTION_TITLE_CLASSES, "mb-5")}>
+          {t("sections.trust")}
+        </h2>
+        <fieldset disabled={trustDisabled} className={SECTION_FIELDSET_CLASSES}>
+          <TrustFields
+            accountVerified={accountVerifiedOf(profile.missingRequired)}
+            isSearchable={profile.isSearchable}
+            publication={publication}
+            disabled={trustDisabled}
+          />
+        </fieldset>
+      </section>
+      <PublicationCard profile={profile} publication={publication} />
+    </div>
+  );
+}
+
+/** The five steps and where each stands, as links to the step (`?step=n`): text AND icon, never the icon alone. */
+function StepSummary({
+  missing,
+  locale,
+}: {
+  missing: NonNullable<CreatorProfileState["profile"]>["missingRequired"];
+  locale: AppLocale;
+}) {
+  const t = useTranslations("creatorProfile");
+  return (
+    <nav aria-label={t("summary.title")} className="flex flex-col gap-3">
       <ol className="flex flex-col gap-1">
-        {SUMMARY_SECTION_IDS.map((id, index) => {
-          const name = `${index + 1}. ${t(`sections.${id}`)}`;
-          const complete = isSectionComplete(id, missing);
+        {CREATOR_STEPS.map((step) => {
+          const complete = missingOfStep(step, missing).length === 0;
+          const name = `${step}. ${t(`wizard.steps.${step}.title`)}`;
           const StateIcon = complete ? CheckIcon : CircleAlertIcon;
           return (
-            <li key={id}>
+            <li key={step}>
               <a
-                href={`#${sectionAnchorOf(id)}`}
+                href={memberStepPath("accountProfile", locale, step)}
                 className={SUMMARY_LINK_CLASSES}
               >
                 <span>{name}</span>
@@ -384,7 +637,7 @@ function Summary({ missing }: { missing: readonly RequiredCode[] }) {
       <Link
         href={memberPageHref("accountProfilePreview", locale)}
         data-preview-link=""
-        className={buttonClasses("secondary")}
+        className={cn(buttonClasses("secondary"), "self-start")}
       >
         <EyeIcon
           aria-hidden="true"
@@ -393,124 +646,5 @@ function Summary({ missing }: { missing: readonly RequiredCode[] }) {
         {t("preview.title")}
       </Link>
     </nav>
-  );
-}
-
-/** A block of the form: a card with its anchor and its title; the fields stop answering when it cannot be edited. */
-function ProfileSection({
-  id,
-  disabled,
-  children,
-}: {
-  id: SectionId;
-  disabled: boolean;
-  children: ReactNode;
-}) {
-  const t = useTranslations("creatorProfile");
-  const titleId = `${sectionAnchorOf(id)}-title`;
-  const heading = `${SUMMARY_SECTION_IDS.indexOf(id) + 1}. ${t(`sections.${id}`)}`;
-  return (
-    <section
-      id={sectionAnchorOf(id)}
-      aria-labelledby={titleId}
-      data-section={id}
-      className={SECTION_CLASSES}
-    >
-      <h2 id={titleId} className={cn(SECTION_TITLE_CLASSES, "mb-5")}>
-        {heading}
-      </h2>
-      <fieldset disabled={disabled} className={SECTION_FIELDSET_CLASSES}>
-        {children}
-      </fieldset>
-    </section>
-  );
-}
-
-/** The score and what is missing by name (07 RG89, RG90); not a goal, nothing is submitted (EC-L2D-5). */
-function ProfileProgress({
-  profile,
-  save,
-  locale,
-}: {
-  profile: NonNullable<CreatorProfileState["profile"]>;
-  save: SaveState;
-  locale: string;
-}) {
-  const t = useTranslations("creatorProfile");
-  const missing = profile.missingRequired;
-  const names = new Intl.ListFormat(locale, {
-    style: "long",
-    type: "conjunction",
-  }).format(missing.map((code) => t(`required.${code}`)));
-  return (
-    <div className={PROFILE_CARD_CLASSES}>
-      <ScoreGauge
-        label={t("completeness.label")}
-        value={profile.completeness.score}
-        valueText={t("completeness.value", {
-          score: profile.completeness.score,
-        })}
-      />
-      {missing.length === 0 ? (
-        <p className="text-sm text-text-primary">{t("blocks.allSet")}</p>
-      ) : (
-        <>
-          {/* From lg: the column has the room to name every field (RG90). */}
-          <p className="text-sm text-text-primary max-lg:hidden">
-            {t("blocks.missing", { fields: names })}
-          </p>
-          {/* Below lg (L2DU-2): the count, the names behind it, so that the summary and the alias stay in the first screen. */}
-          <details className="lg:hidden" data-missing-fold="">
-            <summary className={FOLD_SUMMARY_CLASSES}>
-              <ChevronDownIcon
-                aria-hidden="true"
-                className="size-(--size-icon-md) shrink-0 text-text-secondary"
-              />
-              {t("blocks.missingCount", { count: missing.length })}
-            </summary>
-            <p className="text-sm text-text-primary">{names}</p>
-          </details>
-        </>
-      )}
-      <SaveStatus save={save} locale={locale} className="max-lg:hidden" />
-    </div>
-  );
-}
-
-/** "Enregistré automatiquement à 14 h 07" (RG111), and the retry told when the save failed. */
-function SaveStatus({
-  save,
-  locale,
-  className,
-}: {
-  save: SaveState;
-  locale: string;
-  className?: string;
-}) {
-  const t = useTranslations("creatorProfile");
-  let text: string;
-  switch (save.kind) {
-    case "saving":
-      text = t("save.saving");
-      break;
-    case "saved":
-      text = t("save.saved", { time: formatSavedTime(save.at, locale) });
-      break;
-    case "retrying":
-      text = t("save.retry");
-      break;
-    default:
-      text = t("save.idle");
-  }
-  return (
-    <p role="status" className={cn(SAVE_STATUS_CLASSES, className)}>
-      {save.kind === "retrying" ? (
-        <CircleAlertIcon
-          aria-hidden="true"
-          className="size-(--size-icon-md) shrink-0 text-feedback-warning-icon"
-        />
-      ) : null}
-      {text}
-    </p>
   );
 }

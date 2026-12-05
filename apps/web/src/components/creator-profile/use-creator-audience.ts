@@ -35,6 +35,8 @@ export type CreatorAudienceState = {
     line: CreatorNetworkLine,
     update: (draft: AudienceDraft) => AudienceDraft,
   ) => void;
+  /** Saves at once the audiences whose pause has not ended (a change of step), without waiting (ruf/modele-archi.md §1). */
+  flush: () => void;
 };
 
 export function useCreatorAudience(options: {
@@ -128,6 +130,12 @@ export function useCreatorAudience(options: {
     saveRef.current = save;
   }, [save]);
 
+  const flush = useCallback(() => {
+    for (const lineId of [...timers.current.keys()]) {
+      void saveRef.current(lineId);
+    }
+  }, []);
+
   // Leaving the page saves what the pause had not yet.
   useEffect(() => {
     const pending = timers.current;
@@ -178,5 +186,5 @@ export function useCreatorAudience(options: {
     [errors],
   );
 
-  return { draftOf, errorsOf, change };
+  return { draftOf, errorsOf, change, flush };
 }

@@ -17,7 +17,6 @@ import {
 } from "@influx/contracts/creator-profile";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { useMember } from "@/components/member/member-context";
 import { LayerBadge } from "@/components/member/ui/LayerBadge";
 import { Button } from "@/components/member/ui/Button";
 import { Notice } from "@/components/member/ui/Notice";
@@ -48,10 +47,7 @@ import {
   type LineFieldKey,
 } from "./creator-networks-view";
 import type { CreatorNetworksState } from "./use-creator-networks";
-import {
-  useCreatorVerification,
-  type CreatorVerificationState,
-} from "@/components/verification/use-creator-verification";
+import type { CreatorVerificationState } from "@/components/verification/use-creator-verification";
 import { VerificationLineState } from "@/components/verification/VerificationLineState";
 import { hostLineIdsOf } from "@/components/verification/verification-view";
 
@@ -120,6 +116,11 @@ type BlockProps = {
   networks: readonly ChoiceOption[];
   labelOf: (networkCode: string) => string;
   bandLabelOf: (group: string, code: string) => string;
+  /**
+   * The state of the verification of every line: one read for the screen, held above the steps so that a step reads
+   * nothing of its own (08 RG13; ruf/modele-archi.md §1).
+   */
+  verification: CreatorVerificationState;
 };
 
 /** Block 3: the lines, then the choice of a network to add. */
@@ -128,14 +129,10 @@ export function NetworksFields({
   networks,
   labelOf,
   bandLabelOf,
+  verification,
 }: BlockProps) {
   const t = useTranslations("creatorProfile");
   const [now] = useState(() => new Date());
-  const { signedOut } = useMember();
-  // The state of the verification of every line: one read for the block (08 RG13, L2E commit 18).
-  const verification = useCreatorVerification({
-    onSignedOut: () => signedOut(null),
-  });
   if (state.phase === "loading") {
     return (
       <p role="status" className="text-sm text-text-secondary">

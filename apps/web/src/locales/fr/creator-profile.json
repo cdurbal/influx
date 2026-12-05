@@ -6,9 +6,50 @@
     "retry": "Réessayer",
     "noStorefront": "Votre profil n'est pas encore ouvert à la saisie. Revenez plus tard : rien ne vous est demandé pour l'instant."
   },
+  "wizard": {
+    "title": "Création de votre profil",
+    "editTitle": "Modifier votre profil",
+    "progress": "Étape {step, number} sur {total, number}",
+    "stepsLabel": "Étapes",
+    "segment": "Étape {step, number} : {title}, {state, select, current {en cours} done {faite} gap {à compléter} other {à venir}}",
+    "totalTime": "Environ {minutes, number} min au total",
+    "timeLeft": "Environ {minutes, number} min restantes",
+    "toComplete": "{count, plural, one {# étape à compléter} other {# étapes à compléter}}",
+    "leave": "Enregistrer et reprendre plus tard",
+    "leaveNotice": "C'est enregistré. Vous pourrez reprendre depuis votre accueil ou depuis « Mon profil ».",
+    "leaveAnnounce": "Votre profil est enregistré. Vous pourrez le reprendre plus tard.",
+    "previous": "Précédent",
+    "next": "Continuer",
+    "toReview": "Vérifier mes réponses",
+    "announceStep": "Étape {step, number} sur {total, number} : {title}.",
+    "announceGaps": "Il reste {count, plural, one {# information indispensable} other {# informations indispensables}} à cette étape : vous pourrez y revenir.",
+    "fold": "Facultatif, à compléter plus tard ({count, number})",
+    "steps": {
+      "1": {
+        "title": "Vous présenter",
+        "intro": "Ce que les marques lisent en premier. Environ 3 min."
+      },
+      "2": {
+        "title": "Votre ligne éditoriale",
+        "intro": "Ce dont vous parlez, et dans quelle langue. Environ 1 min."
+      },
+      "3": {
+        "title": "Vos réseaux et vos chiffres",
+        "intro": "Les comptes sur lesquels vous publiez, et trois chiffres par compte. Environ 3 min."
+      },
+      "4": {
+        "title": "Votre audience",
+        "intro": "Qui vous suit, réseau par réseau. Avant toute mise en relation, les marques n'en voient que des tranches. Environ 2 min."
+      },
+      "5": {
+        "title": "Votre offre et votre travail",
+        "intro": "Ce que vous proposez, quand, et trois exemples de vos contenus. Environ 3 min."
+      }
+    }
+  },
   "alias": {
     "name": "Profil {alias}",
-    "explain": "Les marques vous voient sous le nom {alias} tant qu'aucune mise en relation n'est ouverte.",
+    "explain": "Les marques vous voient sous le nom {alias} : jamais votre pseudo avant une mise en relation.",
     "reveal": "Votre pseudo, vos liens et vos chiffres exacts ne leur sont communiqués qu'à ce moment-là, et à elles seules.",
     "forLife": "L'alias est attribué à vie : ni vous, ni INFLUX ne pouvez le changer.",
     "none": "Votre alias vous sera attribué avec l'ouverture de votre profil."
@@ -91,15 +132,16 @@
   "fields": {
     "headline": {
       "label": "Titre court",
-      "help": "Votre activité en une ligne, de 20 à 120 caractères. Sans pseudo, sans @, sans lien, sans nom de marque."
+      "help": "Votre activité en une ligne, de 20 à 120 caractères. Sans pseudo, sans lien, sans nom de marque."
     },
     "bio": {
       "label": "Bio",
-      "help": "De 150 à 800 caractères. Elle est lue par toutes les marques inscrites : ni pseudo, ni lien, ni coordonnées."
+      "help": "De 150 à 800 caractères, sans pseudo, sans lien, sans coordonnées."
     },
     "collaborationExperience": {
       "label": "Expérience de collaborations avec des marques",
-      "help": "Une tranche suffit : ne citez aucune marque."
+      "help": "Une tranche suffit : ne citez aucune marque.",
+      "shortLabel": "Collaborations avec des marques"
     },
     "legalFirstName": {
       "label": "Prénom légal"
@@ -109,15 +151,14 @@
     },
     "contactPhone": {
       "label": "Téléphone",
-      "help": "Au format international, par exemple +33612345678."
+      "help": "Format international."
     },
     "contactEmail": {
       "label": "E-mail de contact",
-      "help": "Facultatif : votre adresse de connexion reste utilisée sinon."
+      "help": "Sinon, votre adresse de connexion est utilisée."
     },
     "city": {
-      "label": "Ville de résidence",
-      "help": "Elle n'est jamais communiquée aux marques."
+      "label": "Ville de résidence"
     },
     "primaryTopic": {
       "label": "Thématique principale"
@@ -247,9 +288,10 @@
   },
   "save": {
     "saving": "Enregistrement…",
-    "saved": "Enregistré automatiquement à {time}",
-    "idle": "Enregistrement automatique",
-    "retry": "Modifications non enregistrées — nouvelle tentative dans 5 s."
+    "saved": "Enregistré à {time}",
+    "idle": "Enregistré automatiquement",
+    "retry": "Non enregistré — nouvelle tentative dans 5 s",
+    "recovered": "Modifications enregistrées."
   },
   "networks": {
     "loading": "Chargement de vos réseaux…",
@@ -500,8 +542,8 @@
   },
   "trust": {
     "verified": "Votre compte est vérifié par INFLUX.",
-    "missing": "Un compte vérifié par INFLUX est nécessaire pour publier votre profil. Vous le demandez depuis le bloc « Réseaux sociaux », sur la ligne de votre réseau principal.",
-    "go": "Aller aux réseaux sociaux"
+    "missing": "Un compte vérifié par INFLUX est nécessaire pour publier votre profil. Vous le demandez depuis « Mes vérifications ».",
+    "go": "Aller à Mes vérifications"
   },
   "visibility": {
     "label": "Visible dans la recherche",

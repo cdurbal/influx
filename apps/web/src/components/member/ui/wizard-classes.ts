@@ -85,6 +85,12 @@ export const WIZARD_META_CLASSES =
 export const WIZARD_META_ACTIONS_CLASSES =
   "flex flex-wrap items-center gap-x-3";
 
+/** « 2 steps to complete »: the warning text and its triangle, after the time (F0 Q6), never the colour alone. */
+export const WIZARD_TO_COMPLETE_CLASSES =
+  "inline-flex items-center gap-1 font-semibold text-feedback-warning-text";
+export const WIZARD_TO_COMPLETE_ICON_CLASSES =
+  "size-(--size-icon-sm) shrink-0 text-feedback-warning-icon";
+
 /** The save status in the head, on a phone only: from 768 px it sits at the centre of the foot. */
 export const WIZARD_SAVE_META_CLASSES = "md:hidden";
 

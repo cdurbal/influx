@@ -28,6 +28,11 @@ export const PROFILE = {
   fr: "/fr/compte/profil",
   en: "/en/account/profile",
 } as const;
+/** The step of the networks of a creator's wizard (RU-32; RUF-02), where the lines and their verification are read. */
+export const NETWORKS_STEP = {
+  fr: `${PROFILE.fr}?step=3`,
+  en: `${PROFILE.en}?step=3`,
+} as const;
 export const JOURNEY = {
   fr: "/fr/compte/profil/verification/propriete",
   en: "/en/account/profile/verification/ownership",

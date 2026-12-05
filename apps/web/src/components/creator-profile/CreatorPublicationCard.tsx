@@ -22,11 +22,10 @@ import {
   publicationModeOf,
   refusalViewOf,
 } from "./creator-publication-view";
-import {
-  sectionAnchorOf,
-  sectionOfRequired,
-  type RequiredCode,
-} from "./creator-profile-view";
+import type { AppLocale } from "@/i18n/routing";
+import { memberPagePath, memberStepPath } from "@/lib/member-paths";
+import { stepOfRequired } from "./creator-profile-steps";
+import type { RequiredCode } from "./creator-profile-view";
 import type { CreatorPublicationState } from "./use-creator-publication";
 
 /** Stands for the names in the sentence of the translation, which holds them as one plain `{fields}`. */
@@ -34,7 +33,18 @@ const NAMES_SLOT = String.fromCodePoint(0x2063);
 
 const LINK_CLASSES = "text-text-primary underline";
 
-/** The names of what is missing, each a link to the block that holds it (RG90: nominative, never a count alone). */
+/**
+ * Where a missing field is filled in: its step (`?step=n`), or « Mes vérifications » for the verified account, which
+ * no step holds (E03-Q7, E14.1).
+ */
+function missingHrefOf(code: RequiredCode, locale: AppLocale): string {
+  const step = stepOfRequired(code);
+  return step === null
+    ? memberPagePath("accountVerifications", locale)
+    : memberStepPath("accountProfile", locale, step);
+}
+
+/** The names of what is missing, each a link to the step that holds it (RG90: nominative, never a count alone). */
 function MissingNames({
   missing,
   locale,
@@ -65,7 +75,7 @@ function MissingNames({
             href={
               code === undefined
                 ? undefined
-                : `#${sectionAnchorOf(sectionOfRequired(code))}`
+                : missingHrefOf(code, locale as AppLocale)
             }
             className={LINK_CLASSES}
           >

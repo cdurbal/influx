@@ -722,7 +722,7 @@ test("E01.0-T03, E01.2-T01, E01.2-T03, E01.2-T04, E01.2-CA01, E01.2-CA02, E01.2-
   ).toBeVisible();
   await expect(
     main.getByRole("link", { name: /^Présentation\s\(\d+\)$/ }),
-  ).toHaveAttribute("href", "/fr/compte/profil#creator-section-presentation");
+  ).toHaveAttribute("href", "/fr/compte/profil?step=1");
   const way = main.getByRole("link", {
     name: frCreatorProfile.home.complete,
     exact: true,
@@ -798,7 +798,7 @@ test("E01.0-T03, E01.2-T01, E01.2-T03, E01.2-T04, E01.2-CA01, E01.2-CA02, E01.2-
   );
   await expect(
     todo.getByRole("link", { name: /^Vos chiffres Instagram datent du / }),
-  ).toHaveAttribute("href", "/fr/compte/profil#creator-section-networks");
+  ).toHaveAttribute("href", "/fr/compte/profil?step=3");
   await expect(main.getByText(/^Profil [A-Z0-9]{6}$/)).toBeVisible();
   await expect(
     main.getByText(frCreatorProfile.state.published, { exact: true }),

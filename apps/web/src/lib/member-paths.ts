@@ -228,6 +228,66 @@ export function audienceJourneyHref(
   return `${memberPageHref("accountVerificationAudience", locale)}?${NETWORK_QUERY_PARAMETER}=${networkCode}`;
 }
 
+/**
+ * The step of a wizard in the address (RU-32; ruf/modele-archi.md §1): `?step=` carries a step number, or the review
+ * under the word of its language (`verifier`, `review`). Nothing else ever goes into it (D60, RUF-S §5), and like the
+ * network of a journey it never reaches `ops` (the collector sends the pathname only).
+ */
+export const STEP_QUERY_PARAMETER = "step";
+
+/** A step of a wizard as the address names it: its number, or the review of the answers. */
+export type WizardStepQuery = number | "review";
+
+/** The word of the review in each language; both are read, the language's own is written. */
+const REVIEW_QUERY_WORDS: Readonly<Record<AppLocale, string>> = {
+  fr: "verifier",
+  en: "review",
+};
+
+/** The value of `?step=` for a step, in a language. */
+export function stepQueryOf(step: WizardStepQuery, locale: AppLocale): string {
+  return step === "review" ? REVIEW_QUERY_WORDS[locale] : String(step);
+}
+
+/**
+ * The step an address asks for, among `total` steps and the review; null for an absent or unreadable value (a number
+ * out of range, a word of another kind), which counts as absent. `URLSearchParams.get` gives the first of repeated values.
+ */
+export function stepOfQuery(
+  value: string | null | undefined,
+  total: number,
+): WizardStepQuery | null {
+  if (value === null || value === undefined) {
+    return null;
+  }
+  if (Object.values(REVIEW_QUERY_WORDS).includes(value)) {
+    return "review";
+  }
+  if (!/^[1-9][0-9]?$/.test(value)) {
+    return null;
+  }
+  const step = Number(value);
+  return step <= total ? step : null;
+}
+
+/** The address of a step of a page, with its language prefix: what a plain link of the step points to. */
+export function memberStepPath(
+  page: MemberPage,
+  locale: AppLocale,
+  step: WizardStepQuery,
+): string {
+  return `${memberPagePath(page, locale)}?${STEP_QUERY_PARAMETER}=${stepQueryOf(step, locale)}`;
+}
+
+/** The same address without the prefix, for the localized `Link`. */
+export function memberStepHref(
+  page: MemberPage,
+  locale: AppLocale,
+  step: WizardStepQuery,
+): string {
+  return `${memberPageHref(page, locale)}?${STEP_QUERY_PARAMETER}=${stepQueryOf(step, locale)}`;
+}
+
 /** The names of the query parameter that carries the decision of a contest: a refusal's request, or a withdrawn badge (L2F, commit 17). */
 export const APPEAL_REQUEST_PARAMETER = "request";
 export const APPEAL_BADGE_PARAMETER = "badge";

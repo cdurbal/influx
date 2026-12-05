@@ -1,3 +1,6 @@
+// RUF-02 (jalons/ruf; E03.1-T01 to T05): the profile is a wizard of five steps, the step in the address (`?step=`), the
+// frame C41, step 1 with its internal zone, the save that fails and « Réessayer »; blocks 3 to 5 are now steps 3 to 5,
+// their assertions kept. Before:
 // "Mon profil" of a creator, blocks 1 and 2 (docs/mvp/17 §5.2, C2; 07 RG16, RG23, RG27, RG29, RG40,
 // RG111, RG112, CA3, CA6, CA29; jalons/l2d, commit 12): the alias explained before any entry, the
 // five sections of the summary with working anchors, the layer of each field told by an icon AND a
@@ -17,14 +20,13 @@ import frBrandProfile from "@/locales/fr/brand-profile.json" with { type: "json"
 import frCreatorProfile from "@/locales/fr/creator-profile.json" with { type: "json" };
 import { seedMember } from "./support/account";
 import { expectNoAxeViolation } from "./support/axe";
-import { expect, open, reload, test, title } from "./support/journey";
+import { expect, open, test, title } from "./support/journey";
 
 const COPY = {
   fr: { own: frCreatorProfile, brand: frBrandProfile },
   en: { own: enCreatorProfile, brand: enBrandProfile },
 } as const;
 const PATHS = { fr: "/fr/compte/profil", en: "/en/account/profile" } as const;
-const WIDTHS = [375, 1440] as const;
 
 type Locale = keyof typeof COPY;
 
@@ -177,29 +179,79 @@ async function offerOf(accountId: string): Promise<{
   }
 }
 
-/** The status line that tells the draft is saved (RG111); the bar of a phone holds its own twin. */
+/** The address of a step of the wizard (RU-32): `?step=n`. */
+function stepPath(locale: Locale, step: number): string {
+  return `${PATHS[locale]}?step=${step}`;
+}
+
+/** The status of the automatic save that tells the draft is saved (RG111, C25); a phone shows its twin in the meta. */
 function savedLine(page: Page, locale: Locale) {
-  return page.locator("p[role=status]:visible", {
+  return page.locator('[data-save-state="saved"]:visible', {
     hasText: COPY[locale].own.save.saved.split("{")[0]?.trim(),
   });
 }
 
+/** The segments of C41, in the order of the steps. */
+function segments(page: Page, locale: Locale) {
+  return page
+    .getByRole("list", { name: COPY[locale].own.wizard.stepsLabel })
+    .getByRole("link");
+}
+
+/** The segment of a step, named as a screen reader reads it (« Étape 2 : Votre ligne éditoriale, à venir »). */
+function segment(page: Page, step: number) {
+  return segments(page, "fr").nth(step - 1);
+}
+
+/** The `h2` of a step, which takes the focus when the step changes (E03.1-CA06). */
+function stepHeading(page: Page, locale: Locale, step: 1 | 2 | 3 | 4 | 5) {
+  return page.getByRole("heading", {
+    level: 2,
+    name: COPY[locale].own.wizard.steps[step].title,
+  });
+}
+
+/** The one live region of the page (C29). */
+function announcer(page: Page) {
+  return page.locator("[data-announcer]");
+}
+
 /**
- * What the screen shows whatever the width: the alias explained first (RG23), the layer of every
- * field as icon AND text (CA3), no photo, no age nor gender of the creator (CA6, CA29, RG29, RG40),
- * no tariff (D78), the five sections of the summary, the two still to come told as such. `seeded`: a
- * network line is already there, so the counts of the empty page and its words do not apply.
+ * Step 1 of the wizard whatever the width (E03.1): the frame C41 (title, count, five segments as links, time), the alias
+ * explained first (RG23), the layer told once for the step and once for the internal zone, each field described by it
+ * (CA3, F0 Q5), the internal zone with the e-mail and the city in a closed fold (C24, C26), no photo, no age nor gender
+ * of the creator (CA6, CA29, RG29, RG40), no tariff (D78), no gauge (E03-Q16).
  */
-async function expectScreen(
+async function expectStepOne(
   page: Page,
   locale: Locale,
   alias: string,
   width: number,
-  axe: boolean,
-  seeded = false,
 ): Promise<void> {
   const copy = COPY[locale].own;
-  await expect(title(page)).toHaveText(copy.page.title);
+  await expect(title(page)).toHaveText(copy.wizard.title);
+  await expect(
+    page.getByText(
+      copy.wizard.progress
+        .replace("{step, number}", "1")
+        .replace("{total, number}", "5"),
+    ),
+  ).toBeVisible();
+  await expect(segments(page, locale)).toHaveCount(5);
+  await expect(segments(page, locale).first()).toHaveAttribute(
+    "aria-current",
+    "step",
+  );
+  await expect(segments(page, locale).nth(2)).toHaveAttribute(
+    "href",
+    stepPath(locale, 3),
+  );
+  await expect(
+    page.getByText(copy.wizard.totalTime.replace("{minutes, number}", "12")),
+  ).toBeVisible();
+  // F0 Q6: nothing before step 1, so no step is to complete yet.
+  await expect(page.locator("[data-to-complete]")).toHaveCount(0);
+  await expect(stepHeading(page, locale, 1)).toBeVisible();
   await expect(
     page.getByText(
       copy.alias.explain.replace(
@@ -210,123 +262,59 @@ async function expectScreen(
   ).toBeVisible();
   await expect(page.getByText(copy.alias.forLife)).toBeVisible();
 
-  // CA3: seventeen fields (and the network to add) are visible to every brand, seven only to the
-  // creator and the team: ten from blocks 1 to 3, then seven public ones and the refused sectors of
-  // block 5 (block 4 shows nothing of its own until a network line exists).
-  const internal = page.getByText(copy.layer.internal, { exact: true });
-  if (!seeded) {
-    await expect(
-      page.getByText(copy.layer.public, { exact: true }),
-    ).toHaveCount(17);
-    await expect(
-      page.getByText(copy.layer.revealed, { exact: true }),
-    ).toHaveCount(0);
-    await expect(internal).toHaveCount(7);
-    await expect(internal.locator("svg")).toHaveCount(7);
-  }
-
-  // CA6, CA29: no photo, no avatar, no age nor gender of the creator; D78: no tariff. (The formats of
-  // block 5 name "photo" content, a format and not a picture of the creator: they are looked at apart.)
-  // L2G (commit 13): the one file picker of the page is the portfolio's (visuals of the work, never a
-  // photo of the creator: the face notice says so); no other block asks for a file.
-  await expect(page.locator("input[type=file]")).toHaveCount(1);
-  await expect(
-    page.locator("[data-section=portfolio] input[type=file]"),
-  ).toHaveCount(1);
+  // CA3, F0 Q5: one label for the step (public), one for the internal zone, never a badge per field; each field is
+  // described by the label of its step or of its zone.
+  const visible = (text: string) =>
+    page.getByText(text, { exact: true }).filter({ visible: true });
+  await expect(visible(copy.layer.public)).toHaveCount(1);
+  await expect(visible(copy.layer.revealed)).toHaveCount(0);
+  await expect(visible(copy.layer.internal)).toHaveCount(1);
   await expect(
     page
-      .locator("[data-section]:not([data-section=offer])")
-      .getByLabel(/\b(photo|avatar|age|gender|âge|genre)\b/i),
-  ).toHaveCount(0);
-  await expect(
-    page
-      .locator("[data-section=offer]")
-      .getByLabel(/\b(avatar|age|gender|âge|genre)\b/i),
-  ).toHaveCount(0);
-  if (!seeded) {
-    const shown = await page.locator("main").innerText();
-    expect(shown).not.toMatch(/\b(tarifs?|prix|price|rates?|net|fee)\b|[€$]/i);
-  }
-
-  // The summary: the five sections to go to, none of them told "coming soon" any more.
-  for (const id of [
-    "presentation",
-    "editorial",
-    "networks",
-    "audience",
-    "offer",
-  ] as const) {
-    await expect(
-      page.getByRole("link", { name: new RegExp(copy.sections[id]) }),
-    ).toBeVisible();
-  }
-  await expect(page.getByText(copy.summary.soon)).toHaveCount(0);
-  // From lg, the state of a section sits under its title, whatever the width of the screen.
-  if (width >= 1024) {
-    const parts = page
-      .getByRole("link", { name: new RegExp(copy.sections.presentation) })
-      .locator(":scope > span");
-    const name = await parts.nth(0).boundingBox();
-    const state = await parts.nth(1).boundingBox();
-    expect(state!.y).toBeGreaterThanOrEqual(name!.y + name!.height);
-  }
-  // The percentage of the completeness stays in one piece, inside its card.
-  const gaugeValue = await page
-    .getByRole("main")
-    .getByRole("meter")
-    .locator("xpath=preceding-sibling::div/span[last()]")
-    .evaluate((value) => {
-      const box = value.getBoundingClientRect();
-      return {
-        height: box.height,
-        lineHeight: parseFloat(getComputedStyle(value).lineHeight),
-        overflow:
-          box.right - value.parentElement!.getBoundingClientRect().right,
-      };
-    });
-  expect(gaugeValue.height).toBeLessThanOrEqual(gaugeValue.lineHeight + 1);
-  expect(gaugeValue.overflow).toBeLessThanOrEqual(0);
-  // Block 3 starts empty: it says so, and offers the closed list of networks.
-  if (!seeded) {
-    await expect(page.getByText(copy.networks.empty)).toBeVisible();
-  }
-  await expect(
-    page.getByLabel(new RegExp(`^${copy.networks.add.label}`)),
+      .locator("[data-internal-zone]")
+      .getByText(copy.layer.internal)
+      .filter({ visible: true }),
   ).toBeVisible();
+  const described = (layer: string) =>
+    new RegExp(layer.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  await expect(
+    page.getByLabel(new RegExp(`^${copy.fields.headline.label}`)),
+  ).toHaveAccessibleDescription(described(copy.layer.public));
+  await expect(
+    page.getByLabel(new RegExp(`^${copy.fields.legalFirstName.label}`)),
+  ).toHaveAccessibleDescription(described(copy.layer.internal));
+  await expect(
+    page.getByLabel(new RegExp(`^${copy.fields.contactPhone.label}`)),
+  ).toHaveAccessibleDescription(described(copy.layer.internal));
+
+  // C24 and C26: the e-mail and the city wait in a closed fold inside the zone, its count written.
+  const fold = page.locator("[data-internal-zone] details[data-fold]");
+  await expect(fold).not.toHaveAttribute("open", "");
+  await expect(fold.locator("summary")).toHaveText(
+    copy.wizard.fold.replace("{count, number}", "2"),
+  );
+
+  // CA6, CA29: no photo, no avatar, no age nor gender of the creator, no file asked on this step; D78: no tariff.
+  const main = page.getByRole("main");
+  await expect(main.locator("input[type=file]")).toHaveCount(0);
+  await expect(
+    main.getByLabel(/\b(photo|avatar|age|gender|âge|genre)\b/i),
+  ).toHaveCount(0);
+  expect(await main.innerText()).not.toMatch(
+    /\b(tarifs?|prix|price|rates?|net|fee)\b|[€$]/i,
+  );
+  // E03-Q16: the gauge of the completeness stays on the home, never on the profile.
+  await expect(main.getByRole("meter")).toHaveCount(0);
+  await expect(page.getByText(copy.summary.soon)).toHaveCount(0);
   await expect(page.getByText(copy.field.required).first()).toBeVisible();
-  if (!seeded) {
-    // L2DU-2: below lg the missing fields are a count with their names behind it, from lg the names
-    // are in the column; L2DU-4: the networks the creator has no line on wait in a closed fold.
-    const missingFold = page.locator("[data-missing-fold]");
-    if (width < 1024) {
-      await expect(missingFold).toBeVisible();
-      await expect(missingFold).not.toHaveAttribute("open", "");
-      await expect(missingFold.locator("summary")).toHaveText(
-        locale === "fr"
-          ? /^\d+ informations à compléter$/
-          : /^\d+ items to complete$/,
-      );
-    } else {
-      await expect(missingFold).toBeHidden();
-    }
-    const folded = page
-      .locator('[data-section="offer"] details[data-fold]')
-      .first();
-    await expect(folded.locator("summary")).toBeVisible();
-    await expect(folded).not.toHaveAttribute("open", "");
-  }
-  if (axe) {
-    await expectNoAxeViolation(
-      page,
-      `my creator profile, ${locale}, ${width}`,
-      {
-        wcag22: true,
-      },
-    );
-  }
+  await expectNoAxeViolation(
+    page,
+    `my creator profile, step 1, ${locale}, ${width}`,
+    { wcag22: true },
+  );
 }
 
-test("a creator in French: alias, layers, anchors, the warning of the detection, autosave and reload, at 375 then 1 440 px (07 RG23, RG27, RG111, CA3, CA6, CA29)", async ({
+test("a creator in French: the wizard, step 1 and its internal zone, the steps in the address, the save that fails and comes back, then steps 2 to 5 (07 RG23, RG27, RG111, CA3, CA6, CA29; E03.1-T01 to T05)", async ({
   page,
 }) => {
   const copy = COPY.fr.own;
@@ -337,28 +325,18 @@ test("a creator in French: alias, layers, anchors, the warning of the detection,
     sessions: ["chrome.windows"],
   });
   const { alias } = await storedOf(accountId);
-  for (const width of WIDTHS) {
-    await page.setViewportSize({ width, height: 900 });
-    await open(page, PATHS.fr);
-    await expectScreen(page, "fr", alias, width, false);
-  }
+  // RU-32: the bare address opens the first step still incomplete, and writes it.
+  await page.setViewportSize({ width: 375, height: 900 });
+  await open(page, PATHS.fr);
+  await expect(page).toHaveURL(new RegExp(`${PATHS.fr}\\?step=1$`));
+  await expectStepOne(page, "fr", alias, 375);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expectStepOne(page, "fr", alias, 1440);
+  await expect(page.getByRole("main").locator('a[href^="http"]')).toHaveCount(
+    0,
+  );
 
-  // Nothing is complete yet, and what is missing is named (RG90).
-  await expect(
-    page.getByText(copy.blocks.missing.split("{")[0]!.trim()),
-  ).toContainText(copy.required.headline);
-
-  // The anchors: a link of the summary leads to its section.
-  await page
-    .getByRole("link", { name: new RegExp(copy.sections.editorial) })
-    .click();
-  await expect(page).toHaveURL(/#creator-section-editorial$/);
-  await expect(
-    page.getByRole("heading", { name: new RegExp(copy.sections.editorial) }),
-  ).toBeInViewport();
-
-  // Blocks 1 and 2, saved by themselves in one go. RG27: a handle in the bio is a warning, never an
-  // error, and the text is saved as typed.
+  // Step 1 saved by itself. RG27: a handle in the bio is a warning, never an error, and the text is saved as typed.
   await page
     .getByLabel(new RegExp(`^${copy.fields.headline.label}`))
     .fill("Cuisine végétale et voyages en famille");
@@ -367,6 +345,46 @@ test("a creator in French: alias, layers, anchors, the warning of the detection,
     .fill(
       "Je partage chaque semaine des recettes végétales simples, des idées de menus pour toute la famille et mes escapades gourmandes, avec des conseils pratiques pour cuisiner mieux : suivez-moi sur @camille_cuisine.",
     );
+  await page.locator("[data-internal-zone] details[data-fold] summary").click();
+  await page.getByLabel(new RegExp(`^${copy.fields.city.label}`)).fill("Lyon");
+  await expect(savedLine(page, "fr")).toBeVisible();
+  await expect(page.getByText(copy.errors.identifierInText)).toBeVisible();
+
+  // E03.1-T04 (RG111, C25): a save that fails is told with « Réessayer », the entry kept; « Réessayer » sends it at once
+  // and the success after the failure is announced.
+  await page.route("**/api/v1/me/creator-profile", (route) =>
+    route.request().method() === "PATCH" ? route.abort() : route.fallback(),
+  );
+  await page
+    .getByLabel(new RegExp(`^${copy.fields.legalFirstName.label}`))
+    .fill("Camille");
+  const failed = page.locator('[data-save-state="failed"]:visible');
+  await expect(failed).toContainText(copy.save.retry);
+  await page.unroute("**/api/v1/me/creator-profile");
+  await failed.getByRole("button", { name: copy.page.retry }).click();
+  await expect(savedLine(page, "fr")).toBeVisible();
+  await expect(announcer(page)).toHaveText(copy.save.recovered);
+
+  // E03.1-T03: « Enregistrer et reprendre plus tard » tells the draft is saved and stays on the step.
+  await page.getByRole("button", { name: copy.wizard.leave }).click();
+  await expect(page.getByText(copy.wizard.leaveNotice)).toBeVisible();
+  await expect(announcer(page)).toHaveText(copy.wizard.leaveAnnounce);
+  await expect(page).toHaveURL(new RegExp(`\\?step=1$`));
+
+  // E03.1-T02: « Continuer » goes to step 2 in the address, the focus on its h2, the step announced.
+  await page.getByRole("button", { name: copy.wizard.next }).click();
+  await expect(page).toHaveURL(new RegExp(`\\?step=2$`));
+  await expect(stepHeading(page, "fr", 2)).toBeFocused();
+  await expect(announcer(page)).toHaveText(
+    copy.wizard.announceStep
+      .replace("{step, number}", "2")
+      .replace("{total, number}", "5")
+      .replace("{title}", copy.wizard.steps[2].title),
+  );
+  await expect(segment(page, 1)).toHaveAttribute("data-step-state", "done");
+  await expect(
+    page.getByText(copy.wizard.timeLeft.replace("{minutes, number}", "9")),
+  ).toBeVisible();
   await page
     .getByLabel(new RegExp(`^${copy.fields.primaryTopic.label}`))
     .selectOption({ label: COPY.fr.brand.reference.topic.food });
@@ -378,9 +396,6 @@ test("a creator in French: alias, layers, anchors, the warning of the detection,
       name: copy.field.remove.replace("{label}", "français"),
     }),
   ).toBeVisible();
-  await page.getByLabel(new RegExp(`^${copy.fields.city.label}`)).fill("Lyon");
-  await expect(savedLine(page, "fr")).toBeVisible();
-  await expect(page.getByText(copy.errors.identifierInText)).toBeVisible();
   await expect
     .poll(async () => await storedOf(accountId))
     .toMatchObject({
@@ -390,21 +405,30 @@ test("a creator in French: alias, layers, anchors, the warning of the detection,
       city: "Lyon",
     });
 
-  // After a reload: the values are back, both sections are complete, the missing list lost them.
-  await reload(page);
+  // After a reload of the bare address: the first step still incomplete is the networks'; steps 1 and 2 are done, and a
+  // segment leads back to step 1 with its values (no anchor any more: the step is the address's).
+  await open(page, PATHS.fr);
+  await expect(page).toHaveURL(new RegExp(`\\?step=3$`));
+  await expect(segment(page, 1)).toHaveAttribute("data-step-state", "done");
+  await expect(segment(page, 2)).toHaveAttribute("data-step-state", "done");
+  await segment(page, 1).click();
+  await expect(page).toHaveURL(new RegExp(`\\?step=1$`));
+  await expect(stepHeading(page, "fr", 1)).toBeFocused();
   await expect(
     page.getByLabel(new RegExp(`^${copy.fields.headline.label}`)),
   ).toHaveValue("Cuisine végétale et voyages en famille");
   await expect(
     page.getByLabel(new RegExp(`^${copy.fields.city.label}`)),
   ).toHaveValue("Lyon");
-  await expect(page.getByText(copy.summary.complete)).toHaveCount(2);
   await expect(
-    page.getByText(copy.blocks.missing.split("{")[0]!.trim()),
-  ).not.toContainText(copy.required.headline);
+    page.getByLabel(new RegExp(`^${copy.fields.legalFirstName.label}`)),
+  ).toHaveValue("Camille");
+  await segment(page, 3).click();
+  await expect(stepHeading(page, "fr", 3)).toBeFocused();
 
-  // Block 3 (CA10 to CA12, CA18). The first line is the main account; the three metrics come first and
-  // in order, the secondary indicators after them (RG113).
+  // Step 3 (CA10 to CA12, CA18). The first line is the main account; the three metrics come first and in order, the
+  // secondary indicators after them (RG113). It starts empty and says so.
+  await expect(page.getByText(copy.networks.empty)).toBeVisible();
   await page
     .getByLabel(new RegExp(`^${copy.networks.add.label}`))
     .selectOption({ label: COPY.fr.brand.reference.network.instagram });
@@ -475,8 +499,8 @@ test("a creator in French: alias, layers, anchors, the warning of the detection,
     .poll(async () => (await linesOf(accountId))[0]?.dated)
     .toBe(true);
 
-  // The bands the brands will see, derived by the system from the exact figures (RG22, RG114, RG115),
-  // under each of the three metrics (L2DU-7), in one column whatever the width (L2DU-6).
+  // The bands the brands will see, derived by the system from the exact figures (RG22, RG114, RG115), under each of the
+  // three metrics (L2DU-7).
   await expect(instagram.locator("[data-band-of=followers]")).toContainText(
     copy.reference.audience_band.micro,
   );
@@ -495,21 +519,22 @@ test("a creator in French: alias, layers, anchors, the warning of the detection,
   await expect(
     instagram.getByText(copy.reference.comment_band["50_199"]),
   ).toBeVisible();
-  await expect(page.getByText(copy.summary.complete)).toHaveCount(3);
-  expect((await linesOf(accountId))[0]?.url).toBe(
-    "https://www.instagram.com/camille",
-  );
+  await expect
+    .poll(async () => (await linesOf(accountId))[0]?.url)
+    .toBe("https://www.instagram.com/camille");
 
-  // Block 4 (CA26 to CA28): every label is about the audience; 140 in a dimension is refused and told,
-  // nothing of the audience is saved meanwhile; 70 is accepted and the 30 left read "others", which
-  // the API says and the screen never completes.
+  // Step 4 (CA26 to CA28): every label is about the audience; 140 in a dimension is refused and told, nothing of the
+  // audience is saved meanwhile; 70 is accepted and the 30 left read "others", which the API says and the screen never
+  // completes. The networks are done: step 3 reads « faite » from step 4.
+  await page.getByRole("button", { name: copy.wizard.next }).click();
+  await expect(stepHeading(page, "fr", 4)).toBeFocused();
+  await expect(segment(page, 3)).toHaveAttribute("data-step-state", "done");
   const aud = copy.audience;
   const audience = page.locator('[data-audience-line="instagram"]');
   const share = (label: string) => audience.getByLabel(label);
 
-  // 17 §4.2: a text too long for one line leaves its icon alone, which says it when asked; the field
-  // keeps it as its description. A line opened at 1 440 px too: the two fields of its first row share
-  // the width, and a whole badge must not widen its own field to fit in it.
+  // 17 §4.2: a text too long for one line leaves its icon alone, which says it when asked; the field keeps it as its
+  // description.
   const revealed = audience
     .locator("[data-layer-icon-only]", { hasText: copy.layer.revealed })
     .first();
@@ -575,8 +600,32 @@ test("a creator in French: alias, layers, anchors, the warning of the detection,
     })
     .click();
   await expect(addCountry).toBeFocused();
+  await expect
+    .poll(async () => await audienceOf(accountId))
+    .toEqual({ main: "FR", share: 72, ages: { "18_24": 60, "25_34": 10 } });
+  await expect(
+    audience.getByText(aud.remainder.replace("{share, number}", "28")),
+  ).toBeVisible();
+  await expect(
+    audience.getByText(aud.remainder.replace("{share, number}", "30")),
+  ).toBeVisible();
 
-  // Block 5: no tariff, costs said to be negotiated; a usage right is in one list only (RG73).
+  // Step 5: no tariff, costs said to be negotiated; a usage right is in one list only (RG73). The one file picker of
+  // the wizard is the portfolio's (visuals of the work, never a photo of the creator).
+  await page.getByRole("button", { name: copy.wizard.next }).click();
+  await expect(stepHeading(page, "fr", 5)).toBeFocused();
+  await expect(
+    page.getByRole("button", { name: copy.wizard.toReview }),
+  ).toBeVisible();
+  await expect(page.locator("input[type=file]")).toHaveCount(1);
+  await expect(
+    page.locator("[data-section=portfolio] input[type=file]"),
+  ).toHaveCount(1);
+  await expect(
+    page
+      .locator("[data-section=offer]")
+      .getByLabel(/\b(avatar|age|gender|âge|genre)\b/i),
+  ).toHaveCount(0);
   const offer = page.locator('[data-section="offer"]');
   const group = (name: string) => offer.getByRole("group", { name });
   const reference = COPY.fr.brand.reference;
@@ -603,8 +652,8 @@ test("a creator in French: alias, layers, anchors, the warning of the detection,
     .getByLabel(copy.field.yes)
     .check();
   await offer.getByLabel(copy.offer.availability.lt_2w).check();
-  // L2DU-4: the formats of the networks without a line are folded, the refused sectors too, each
-  // fold saying how many boxes are checked.
+  // L2DU-4: the formats of the networks without a line are folded, the refused sectors too, each fold saying how many
+  // boxes are checked.
   await expect(
     offer.getByText(copy.offer.otherNetworks.split("(")[0]!.trim(), {
       exact: false,
@@ -617,16 +666,6 @@ test("a creator in French: alias, layers, anchors, the warning of the detection,
   await expect(
     sectors.getByText(copy.offer.sectorsFold.split("(")[0]!.trim()),
   ).toContainText("1 choix");
-
-  await expect
-    .poll(async () => await audienceOf(accountId))
-    .toEqual({ main: "FR", share: 72, ages: { "18_24": 60, "25_34": 10 } });
-  await expect(
-    audience.getByText(aud.remainder.replace("{share, number}", "28")),
-  ).toBeVisible();
-  await expect(
-    audience.getByText(aud.remainder.replace("{share, number}", "30")),
-  ).toBeVisible();
   await expect
     .poll(async () => await offerOf(accountId))
     .toEqual({
@@ -640,7 +679,13 @@ test("a creator in French: alias, layers, anchors, the warning of the detection,
   await expect(
     offer.getByText(copy.offer.availabilityDeclared.split("{")[0]!.trim()),
   ).toBeVisible();
-  await expect(page.getByText(copy.summary.complete)).toHaveCount(5);
+  // The four first steps are done; step 5 still waits for its three visuals (07 RG77).
+  for (const step of [1, 2, 3, 4]) {
+    await expect(segment(page, step)).toHaveAttribute(
+      "data-step-state",
+      "done",
+    );
+  }
 
   // D78, D48: not one amount, tariff, net or currency on the screen, nor an attribute of the old mock-up.
   expect(await page.locator("main").innerText()).not.toMatch(
@@ -649,13 +694,13 @@ test("a creator in French: alias, layers, anchors, the warning of the detection,
   await expect(
     page.locator("[data-net-creator], [data-advertiser-share]"),
   ).toHaveCount(0);
-  await expectNoAxeViolation(
-    page,
-    "my creator profile, five blocks, fr, 1440",
-    { wcag22: true },
-  );
+  await expectNoAxeViolation(page, "my creator profile, step 5, fr, 1440", {
+    wcag22: true,
+  });
 
-  // CA11: choosing the main account on a second line unchecks the first, and the screen says so.
+  // CA11 on step 3 again: choosing the main account on a second line unchecks the first, and the screen says so.
+  await segment(page, 3).click();
+  await expect(stepHeading(page, "fr", 3)).toBeFocused();
   await page
     .getByLabel(new RegExp(`^${copy.networks.add.label}`))
     .selectOption({ label: COPY.fr.brand.reference.network.tiktok });
@@ -681,8 +726,8 @@ test("a creator in French: alias, layers, anchors, the warning of the detection,
     .poll(async () => (await linesOf(accountId)).map((l) => l.primary))
     .toEqual([false, true]);
 
-  // L2DU-10: a removal is asked in the line, before the call: "Garder" gives it up and the focus
-  // goes back to "Retirer" (the removal itself is the call of 09, proved by the API).
+  // L2DU-10: a removal is asked in the line, before the call: "Garder" gives it up and the focus goes back to
+  // "Retirer" (the removal itself is the call of 09, proved by the API).
   const removeOf = (network: string) =>
     instagram.getByRole("button", {
       name: copy.networks.removeNamed.replace("{network}", network),
@@ -704,9 +749,10 @@ test("a creator in French: alias, layers, anchors, the warning of the detection,
   await expect(page.locator("[data-network-line]")).toHaveCount(2);
 });
 
-test("a creator in English: the same screen at 375 then 1 440 px, no French left (07 RG112)", async ({
+test("a creator in English: step 1 at 375 then 1 440 px, a step left with gaps, then steps 3 to 5, no French left (07 RG112)", async ({
   page,
 }) => {
+  const copy = COPY.en.own;
   const { accountId } = await seedMember(page, {
     role: "creator",
     language: "en",
@@ -714,19 +760,38 @@ test("a creator in English: the same screen at 375 then 1 440 px, no French left
     sessions: ["chrome.windows"],
   });
   const { alias } = await storedOf(accountId);
-  for (const width of WIDTHS) {
-    await page.setViewportSize({ width, height: 900 });
-    if (width === 1440) {
-      await seedYoutubeLine(accountId);
-    }
-    await open(page, PATHS.en);
-    await expectScreen(page, "en", alias, width, false, width === 1440);
-  }
+  await page.setViewportSize({ width: 375, height: 900 });
+  await open(page, stepPath("en", 1));
+  await expectStepOne(page, "en", alias, 375);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expectStepOne(page, "en", alias, 1440);
+  const shown: string[] = [await page.locator("main").innerText()];
 
-  // Block 3 in English (a line seeded with figures dated 100 days ago, none of it typed): the source
-  // and the date of the figures (RG49), the past 90 days said and nothing hidden (RG50), the bands
-  // in English.
-  const copy = COPY.en.own;
+  // E03.1-T02: « Continue » never blocks; leaving a step with gaps says how many are left, then the step; the step
+  // left is then a gap, written in the meta (F0 Q6), never by the colour alone.
+  await page.getByRole("button", { name: copy.wizard.next }).click();
+  await expect(stepHeading(page, "en", 2)).toBeFocused();
+  // « 2 essential details are still missing on this step: you can come back to it. Step 2 of 5: Your editorial line. »
+  await expect(announcer(page)).toHaveText(
+    `2 essential details are still missing on this step: you can come back to it. ${copy.wizard.announceStep
+      .replace("{step, number}", "2")
+      .replace("{total, number}", "5")
+      .replace("{title}", copy.wizard.steps[2].title)}`,
+  );
+  await expect(segments(page, "en").first()).toHaveAttribute(
+    "data-step-state",
+    "gap",
+  );
+  await expect(page.locator("[data-to-complete]")).toHaveText(
+    "1 step to complete",
+  );
+  await page.getByRole("button", { name: copy.wizard.previous }).click();
+  await expect(stepHeading(page, "en", 1)).toBeFocused();
+
+  // Step 3 in English (a line seeded with figures dated 100 days ago, none of it typed): the source and the date of the
+  // figures (RG49), the past 90 days said and nothing hidden (RG50), the bands in English.
+  await seedYoutubeLine(accountId);
+  await open(page, stepPath("en", 3));
   const youtube = page.locator('[data-network-line="youtube"]');
   await expect(
     youtube.getByText(copy.reference.audience_band.nano),
@@ -750,8 +815,13 @@ test("a creator in English: the same screen at 375 then 1 440 px, no French left
   await expect(
     youtube.getByRole("button", { name: copy.figures.confirm }),
   ).toBeVisible();
+  await expect(
+    page.getByLabel(new RegExp(`^${copy.networks.add.label}`)),
+  ).toBeVisible();
+  shown.push(await page.locator("main").innerText());
 
-  // Blocks 4 and 5 in English: the audience labels about the audience, the offer without a tariff.
+  // Steps 4 and 5 in English: the audience labels about the audience, the offer without a tariff.
+  await page.getByRole("button", { name: copy.wizard.next }).click();
   const audienceLine = page.locator('[data-audience-line="youtube"]');
   await expect(
     audienceLine.getByLabel(copy.audience.ages.band["25_34"]),
@@ -760,6 +830,8 @@ test("a creator in English: the same screen at 375 then 1 440 px, no French left
     audienceLine.getByLabel(copy.audience.genders.share.female),
   ).toBeVisible();
   await expect(page.getByText(copy.audience.intro)).toBeVisible();
+  shown.push(await page.locator("main").innerText());
+  await page.getByRole("button", { name: copy.wizard.next }).click();
   const offer = page.locator('[data-section="offer"]');
   await expect(offer.getByText(copy.offer.negotiation)).toBeVisible();
   // L2DU-4: the formats of the YouTube line come first, the other networks wait in a fold.
@@ -776,13 +848,16 @@ test("a creator in English: the same screen at 375 then 1 440 px, no French left
   await expect(
     offer.getByRole("radiogroup", { name: copy.fields.availability.label }),
   ).toBeVisible();
+  shown.push(await page.locator("main").innerText());
 
-  // Not a word of French among the texts of the screen.
-  const shown = (await page.locator("main").innerText()).toLowerCase();
+  // Not a word of French among the texts of the steps.
+  const all = shown.join("\n").toLowerCase();
   for (const text of [
-    frCreatorProfile.page.title,
-    frCreatorProfile.sections.editorial,
+    frCreatorProfile.wizard.title,
+    frCreatorProfile.wizard.steps[1].title,
+    frCreatorProfile.wizard.next,
     frCreatorProfile.layer.public,
+    frCreatorProfile.layer.internal,
     frCreatorProfile.alias.forLife,
     frCreatorProfile.summary.soon,
     frCreatorProfile.save.idle,
@@ -794,6 +869,6 @@ test("a creator in English: the same screen at 375 then 1 440 px, no French left
     frCreatorProfile.audience.intro,
     frCreatorProfile.fields.formats.label,
   ]) {
-    expect(shown, text).not.toContain(text.toLowerCase());
+    expect(all, text).not.toContain(text.toLowerCase());
   }
 });

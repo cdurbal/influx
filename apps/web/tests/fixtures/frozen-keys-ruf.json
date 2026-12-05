@@ -1,0 +1,39 @@
+{
+  "_comment": "Instantané des 16 clés réglementaires du jalon RUF (RU-30, RUF-T1, ruf/modele-secu.md §1) : valeurs FR et EN de l'ouverture (commit 2533fdde). Lu par tests/frozen-keys.test.ts ; une valeur ne change qu'avec une décision écrite du fondateur (D87).",
+  "fr": {
+    "creator-profile:layer.public": "Visible de toutes les marques inscrites.",
+    "creator-profile:layer.revealed": "Visible uniquement après l'ouverture d'une mise en relation.",
+    "creator-profile:layer.internal": "Visible uniquement par vous et l'équipe INFLUX.",
+    "brand-profile:layer.public": "Visible de tous les créateurs.",
+    "brand-profile:layer.revealed": "Visible uniquement après l'ouverture d'une mise en relation.",
+    "brand-profile:layer.internal": "Visible uniquement par l'équipe INFLUX.",
+    "brand-profile:contactBlock.notice": "Le prénom est visible du seul créateur concerné, après l'ouverture d'une mise en relation. L'e-mail, le téléphone et la page de contact restent visibles de l'équipe INFLUX uniquement, jamais d'un créateur.",
+    "creator-profile:portfolio.brandConsent": "Je confirme être autorisé à citer cette marque et à publier ce visuel.",
+    "creator-profile:portfolio.brandConsentHelp": "Sans cette case, la légende est publiée sans le nom de la marque, ou refusée.",
+    "creator-profile:portfolio.notice": "Vos visuels approuvés sont visibles de toutes les marques inscrites, avant toute mise en relation.",
+    "creator-profile:portfolio.faceNotice": "Un visage est admis, mais il peut permettre de vous retrouver par une recherche d'image.",
+    "creator-profile:offer.negotiation": "Les coûts se négocient avec votre commercial.",
+    "creator-profile:visibility.label": "Visible dans la recherche",
+    "creator-profile:visibility.on": "Les marques pourront vous trouver dans la recherche, une fois votre profil publié.",
+    "creator-profile:visibility.off": "Vous êtes retiré de la recherche : vous ne recevrez plus de demande de marque.",
+    "verification:brandBlock.affirms": "Ce que le badge affirme : le domaine de votre site vous appartient et votre société est immatriculée dans un registre public. Il n'affirme ni solvabilité, ni sérieux, ni qualité."
+  },
+  "en": {
+    "creator-profile:layer.public": "Visible to every registered brand.",
+    "creator-profile:layer.revealed": "Visible only after an introduction is opened.",
+    "creator-profile:layer.internal": "Visible only to you and the INFLUX team.",
+    "brand-profile:layer.public": "Visible to all creators.",
+    "brand-profile:layer.revealed": "Visible only after an introduction is opened.",
+    "brand-profile:layer.internal": "Visible only to the INFLUX team.",
+    "brand-profile:contactBlock.notice": "The first name is visible only to the creator concerned, once an introduction is opened. The e-mail, phone and contact page stay visible to the INFLUX team only, never to a creator.",
+    "creator-profile:portfolio.brandConsent": "I confirm I am allowed to name this brand and publish this visual.",
+    "creator-profile:portfolio.brandConsentHelp": "Without this box, the caption is published without the brand name, or refused.",
+    "creator-profile:portfolio.notice": "Your approved visuals are visible to every registered brand, before any introduction.",
+    "creator-profile:portfolio.faceNotice": "A face is allowed, but it can let someone find you through an image search.",
+    "creator-profile:offer.negotiation": "Costs are negotiated with your sales contact.",
+    "creator-profile:visibility.label": "Visible in search",
+    "creator-profile:visibility.on": "Brands will be able to find you in search, once your profile is published.",
+    "creator-profile:visibility.off": "You are hidden from search: you will no longer receive requests from brands.",
+    "verification:brandBlock.affirms": "What the badge states: the domain of your website belongs to you and your company is registered in a public register. It states nothing about solvency, seriousness or quality."
+  }
+}

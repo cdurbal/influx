@@ -259,6 +259,37 @@ describe("RUB-T8: the wizard (C41)", () => {
   });
 });
 
+describe("RUF-02: the wizard gains its state, what is to complete, and an optional leave, foot and segments (RUF-B §1)", () => {
+  it("writes the state under the title and the steps to complete after the time, with a triangle, never the colour alone", () => {
+    const markup = html(
+      wizard({
+        status: createElement("p", { "data-status": "" }, "STATE"),
+        toComplete: "2 steps to complete",
+      }),
+    );
+    expect(markup.indexOf("Step 2 of 3")).toBeLessThan(markup.indexOf("STATE"));
+    expect(markup.indexOf("STATE")).toBeLessThan(markup.indexOf("<ol"));
+    expect(markup).toMatch(
+      /<span data-to-complete=""[^>]*><svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg>2 steps to complete<\/span>/,
+    );
+    expect(markup.indexOf("About 12 min in all")).toBeLessThan(
+      markup.indexOf("2 steps to complete"),
+    );
+    expect(html(wizard())).not.toContain("data-to-complete");
+  });
+
+  it("draws no segments for an empty list, no foot without « Continue », and the leave as a button when it only tells", () => {
+    const bare = html(wizard({ steps: [], next: undefined, leave: undefined }));
+    expect(bare).not.toContain("<ol");
+    expect(bare).not.toContain("Continue: Your audience");
+    expect(bare).not.toContain("Save and resume later");
+    const told = html(
+      wizard({ leave: { label: "Save and finish later", onClick: noop } }),
+    );
+    expect(told).toMatch(/<button[^>]*>.*Save and finish later.*<\/button>/);
+  });
+});
+
 describe("RUB-T8: the numbered steps (C51)", () => {
   const STATE_LABELS = {
     todo: "To do: ",

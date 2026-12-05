@@ -6,9 +6,50 @@
     "retry": "Try again",
     "noStorefront": "Your profile isn't open for editing yet. Please come back later: nothing is asked of you for now."
   },
+  "wizard": {
+    "title": "Creating your profile",
+    "editTitle": "Edit your profile",
+    "progress": "Step {step, number} of {total, number}",
+    "stepsLabel": "Steps",
+    "segment": "Step {step, number}: {title}, {state, select, current {current} done {done} gap {to complete} other {to come}}",
+    "totalTime": "About {minutes, number} min in all",
+    "timeLeft": "About {minutes, number} min left",
+    "toComplete": "{count, plural, one {# step to complete} other {# steps to complete}}",
+    "leave": "Save and finish later",
+    "leaveNotice": "It is saved. You can pick it up again from your home page or from “My profile”.",
+    "leaveAnnounce": "Your profile is saved. You can pick it up later.",
+    "previous": "Previous",
+    "next": "Continue",
+    "toReview": "Check my answers",
+    "announceStep": "Step {step, number} of {total, number}: {title}.",
+    "announceGaps": "{count, plural, one {# essential detail is} other {# essential details are}} still missing on this step: you can come back to it.",
+    "fold": "Optional, to complete later ({count, number})",
+    "steps": {
+      "1": {
+        "title": "About you",
+        "intro": "What brands read first. About 3 min."
+      },
+      "2": {
+        "title": "Your editorial line",
+        "intro": "What you talk about, and in which language. About 1 min."
+      },
+      "3": {
+        "title": "Your networks and figures",
+        "intro": "The accounts you post on, and three figures per account. About 3 min."
+      },
+      "4": {
+        "title": "Your audience",
+        "intro": "Who follows you, network by network. Before any introduction, brands only see bands of it. About 2 min."
+      },
+      "5": {
+        "title": "Your offer and your work",
+        "intro": "What you offer, when, and three examples of your content. About 3 min."
+      }
+    }
+  },
   "alias": {
     "name": "Profile {alias}",
-    "explain": "Brands see you as {alias} until an introduction is opened.",
+    "explain": "Brands see you as {alias}: never your handle before an introduction.",
     "reveal": "Your handle, your links and your exact figures are only shared with them at that point, and with them alone.",
     "forLife": "Your alias is assigned for life: neither you nor INFLUX can change it.",
     "none": "Your alias will be assigned when your profile opens."
@@ -91,15 +132,16 @@
   "fields": {
     "headline": {
       "label": "Short title",
-      "help": "Your activity in one line, 20 to 120 characters. No handle, no @, no link, no brand name."
+      "help": "Your activity in one line, 20 to 120 characters. No handle, no link, no brand name."
     },
     "bio": {
       "label": "Bio",
-      "help": "150 to 800 characters. Every registered brand reads it: no handle, no link, no contact details."
+      "help": "150 to 800 characters, with no handle, link or contact details."
     },
     "collaborationExperience": {
       "label": "Experience of brand collaborations",
-      "help": "A range is enough: don't name any brand."
+      "help": "A range is enough: don't name any brand.",
+      "shortLabel": "Brand collaborations"
     },
     "legalFirstName": {
       "label": "Legal first name"
@@ -109,15 +151,14 @@
     },
     "contactPhone": {
       "label": "Phone",
-      "help": "In international format, for example +33612345678."
+      "help": "International format."
     },
     "contactEmail": {
       "label": "Contact e-mail",
-      "help": "Optional: your sign-in address is used otherwise."
+      "help": "Otherwise, your sign-in address is used."
     },
     "city": {
-      "label": "City of residence",
-      "help": "It is never shared with brands."
+      "label": "City of residence"
     },
     "primaryTopic": {
       "label": "Main topic"
@@ -247,9 +288,10 @@
   },
   "save": {
     "saving": "Saving…",
-    "saved": "Saved automatically at {time}",
-    "idle": "Automatic saving",
-    "retry": "Changes not saved — trying again in 5 s."
+    "saved": "Saved at {time}",
+    "idle": "Saved automatically",
+    "retry": "Not saved — trying again in 5 s",
+    "recovered": "Changes saved."
   },
   "networks": {
     "loading": "Loading your networks…",
@@ -500,8 +542,8 @@
   },
   "trust": {
     "verified": "Your account is verified by INFLUX.",
-    "missing": "An account verified by INFLUX is needed to publish your profile. You ask for it from the “Social networks” block, on the line of your main network.",
-    "go": "Go to the social networks"
+    "missing": "An account verified by INFLUX is needed to publish your profile. You ask for it from “My verifications”.",
+    "go": "Go to My verifications"
   },
   "visibility": {
     "label": "Visible in search",

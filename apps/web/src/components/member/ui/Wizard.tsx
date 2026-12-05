@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { cn } from "@/components/ui/class-names";
-import { ChevronLeftIcon } from "@/components/ui/icons";
+import { ChevronLeftIcon, TriangleAlertIcon } from "@/components/ui/icons";
 import { ActionLink } from "./ActionLink";
 import { Button } from "./Button";
 import { SaveStatus, type SaveStatusProps } from "./SaveStatus";
@@ -24,6 +24,8 @@ import {
   WIZARD_STEP_HEAD_CLASSES,
   WIZARD_STEP_TITLE_CLASSES,
   WIZARD_TITLE_CLASSES,
+  WIZARD_TO_COMPLETE_CLASSES,
+  WIZARD_TO_COMPLETE_ICON_CLASSES,
   WIZARD_TOP_CLASSES,
   wizardSegmentClasses,
   type WizardStepState,
@@ -47,11 +49,16 @@ export type WizardProps = {
   progress: string;
   /** The name of the list of the segments: « Steps ». */
   stepsLabel: string;
+  /** The segments; empty, the wizard draws none (a single step changed from the profile, E03.8). */
   steps: readonly WizardStep[];
+  /** What the screen says of the state under the title (a badge and its sentence, C13 and C17); it holds no logic. */
+  status?: ReactNode;
   /** The time left, already written: « About 12 min in all ». */
   remaining?: string;
-  /** « Save and resume later »: a link, in the line of meta. */
-  leave: { href: string; label: string };
+  /** « 2 steps to complete », already written (F0 Q6): after the time, with a triangle, never the colour alone; absent at 0. */
+  toComplete?: string;
+  /** « Save and finish later »: a link that leaves, or a button that tells the draft is saved, in the line of meta. */
+  leave?: { label: string; href?: string; onClick?: () => void };
   /** The state of the automatic save (C25): at the centre of the foot from 768 px, in the line of meta under. */
   save: SaveStatusProps;
   /** The `h2` of the current step; the focus goes to it when it changes. */
@@ -62,8 +69,8 @@ export type WizardProps = {
   badge?: ReactNode;
   /** « Previous »: absent on the first step. Under 480 px it is the chevron alone, its name kept for the screen reader. */
   back?: { label: string; onClick?: () => void; href?: string };
-  /** « Continue: <step> »: never unavailable but while its request runs. */
-  next: { label: string; onClick: () => void; busy?: boolean };
+  /** « Continue: <step> »: never unavailable but while its request runs. Absent, the wizard has no foot. */
+  next?: { label: string; onClick: () => void; busy?: boolean };
   /** The place of a notice of the screen (C17): a version conflict, a read-only account. It holds no logic. */
   notice?: ReactNode;
   /** The fields of the step. */
@@ -72,7 +79,7 @@ export type WizardProps = {
 };
 
 /**
- * The wizard (C41): a box of 768 px, its head (title, count, segments, meta), one step, and its foot. It never
+ * The wizard (C41): a box of 768 px, its head (title, count, state, segments, meta), one step, and its foot. It never
  * blocks: « Continue » only asks, the screen decides what is missing. The segments are the links of the steps,
  * followed by `Tab` and `Enter`, the current one `aria-current="step"`. When the name of the step changes the focus
  * goes to its `h2`, which draws no ring. The step comes in by `fade-in`. It reads no address, no width and no session.
@@ -82,7 +89,9 @@ export function Wizard({
   progress,
   stepsLabel,
   steps,
+  status,
   remaining,
+  toComplete,
   leave,
   save,
   name,
@@ -116,31 +125,47 @@ export function Wizard({
           <h1 className={WIZARD_TITLE_CLASSES}>{title}</h1>
           <span className={WIZARD_COUNT_CLASSES}>{progress}</span>
         </div>
-        <ol aria-label={stepsLabel} className={WIZARD_SEGMENTS_CLASSES}>
-          {steps.map((step) => (
-            <li key={step.id}>
-              <a
-                href={step.href}
-                aria-current={step.state === "current" ? "step" : undefined}
-                data-step-state={step.state}
-                className={wizardSegmentClasses(step.state)}
-              >
-                <span className="sr-only">{step.label}</span>
-              </a>
-            </li>
-          ))}
-        </ol>
+        {status}
+        {steps.length === 0 ? null : (
+          <ol aria-label={stepsLabel} className={WIZARD_SEGMENTS_CLASSES}>
+            {steps.map((step) => (
+              <li key={step.id}>
+                <a
+                  href={step.href}
+                  aria-current={step.state === "current" ? "step" : undefined}
+                  data-step-state={step.state}
+                  className={wizardSegmentClasses(step.state)}
+                >
+                  <span className="sr-only">{step.label}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        )}
         <div className={WIZARD_META_CLASSES}>
-          {remaining === undefined ? <span /> : <span>{remaining}</span>}
+          <span className={WIZARD_META_ACTIONS_CLASSES}>
+            {remaining === undefined ? null : <span>{remaining}</span>}
+            {toComplete === undefined ? null : (
+              <span data-to-complete="" className={WIZARD_TO_COMPLETE_CLASSES}>
+                <TriangleAlertIcon
+                  aria-hidden="true"
+                  className={WIZARD_TO_COMPLETE_ICON_CLASSES}
+                />
+                {toComplete}
+              </span>
+            )}
+          </span>
           <span className={WIZARD_META_ACTIONS_CLASSES}>
             <SaveStatus
               {...save}
               placement="meta"
               className={WIZARD_SAVE_META_CLASSES}
             />
-            <ActionLink href={leave.href} dense>
-              {leave.label}
-            </ActionLink>
+            {leave === undefined ? null : (
+              <ActionLink href={leave.href} onClick={leave.onClick} dense>
+                {leave.label}
+              </ActionLink>
+            )}
           </span>
         </div>
         {notice}
@@ -166,40 +191,42 @@ export function Wizard({
         {badge}
         {children}
       </section>
-      <div className={WIZARD_FOOT_CLASSES}>
-        {back === undefined ? null : back.href === undefined ? (
+      {next === undefined ? null : (
+        <div className={WIZARD_FOOT_CLASSES}>
+          {back === undefined ? null : back.href === undefined ? (
+            <Button
+              variant="text"
+              icon={<ChevronLeftIcon className="size-(--size-icon-sm)" />}
+              onClick={back.onClick}
+              className={WIZARD_BACK_CLASSES}
+            >
+              <span className={WIZARD_BACK_LABEL_CLASSES}>{back.label}</span>
+            </Button>
+          ) : (
+            <Button
+              variant="text"
+              href={back.href}
+              icon={<ChevronLeftIcon className="size-(--size-icon-sm)" />}
+              onClick={back.onClick}
+              className={WIZARD_BACK_CLASSES}
+            >
+              <span className={WIZARD_BACK_LABEL_CLASSES}>{back.label}</span>
+            </Button>
+          )}
+          <SaveStatus
+            {...save}
+            placement="foot"
+            className={WIZARD_SAVE_FOOT_CLASSES}
+          />
           <Button
-            variant="text"
-            icon={<ChevronLeftIcon className="size-(--size-icon-sm)" />}
-            onClick={back.onClick}
-            className={WIZARD_BACK_CLASSES}
+            onClick={next.onClick}
+            busy={next.busy}
+            className={WIZARD_NEXT_CLASSES}
           >
-            <span className={WIZARD_BACK_LABEL_CLASSES}>{back.label}</span>
+            {next.label}
           </Button>
-        ) : (
-          <Button
-            variant="text"
-            href={back.href}
-            icon={<ChevronLeftIcon className="size-(--size-icon-sm)" />}
-            onClick={back.onClick}
-            className={WIZARD_BACK_CLASSES}
-          >
-            <span className={WIZARD_BACK_LABEL_CLASSES}>{back.label}</span>
-          </Button>
-        )}
-        <SaveStatus
-          {...save}
-          placement="foot"
-          className={WIZARD_SAVE_FOOT_CLASSES}
-        />
-        <Button
-          onClick={next.onClick}
-          busy={next.busy}
-          className={WIZARD_NEXT_CLASSES}
-        >
-          {next.label}
-        </Button>
-      </div>
+        </div>
+      )}
     </div>
   );
 }

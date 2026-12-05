@@ -10,11 +10,7 @@ import type {
   CreatorProfileResponse,
   CreatorRejectionReasonCode,
 } from "@influx/contracts/creator-profile";
-import {
-  sectionAnchorOf,
-  sectionOfRequired,
-  type RequiredCode,
-} from "./creator-profile-view";
+import type { RequiredCode } from "./creator-profile-view";
 
 /**
  * What the card offers for a state: `submit` the button « Publier mon profil » (a draft, a refused
@@ -88,35 +84,10 @@ export function pendingFieldsOf(
   return fields;
 }
 
-/** The id of the section of the first field that is missing: where the button leads (the list is in the order of the form). */
-export function firstMissingAnchorOf(
-  missing: readonly RequiredCode[],
-): string | null {
-  const first = missing[0];
-  return first === undefined ? null : sectionAnchorOf(sectionOfRequired(first));
-}
-
 /** Whether the creator holds an active « Compte vérifié »: the API lists it as missing until then (08 RG16). */
 export function accountVerifiedOf(missing: readonly RequiredCode[]): boolean {
   return !missing.includes("accountVerified");
 }
-
-/**
- * The parts of "mon profil", in the order of the document (L2GU-1; WCAG 1.3.2, 2.4.3): the refusal,
- * which is urgent, then the completeness, the summary, the form, the notices that wait for an answer
- * and the card of the action. A wide screen places the columns by CSS; the order of reading and of the
- * keyboard stays this one, so that a phone shows the summary and the form before the button.
- */
-export const PROFILE_PARTS_ORDER = [
-  "refusal",
-  "progress",
-  "summary",
-  "form",
-  "notices",
-  "action",
-] as const;
-
-export type ProfilePart = (typeof PROFILE_PARTS_ORDER)[number];
 
 /** The notice that tells why the form is frozen (L2GU-3): a profile under review or suspended; nothing otherwise. */
 export function frozenNoticeKeyOf(

@@ -6,7 +6,7 @@
 // switch « visible dans la recherche » with its consequence written (RG8). The switch answers at any
 // time but for a suspended profile and has no effect readable before the search of Lot 3. It
 // displays and reports; the flow is use-creator-publication.ts. No amount, rate, net or price (D48, D78).
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   memberChoiceInputClasses,
   memberChoiceRowClasses,
@@ -14,7 +14,8 @@ import {
 } from "@/components/member/ui/field-classes";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { CircleAlertIcon, CircleCheckIcon } from "@/components/ui/icons";
-import { sectionAnchorOf } from "./creator-profile-view";
+import type { AppLocale } from "@/i18n/routing";
+import { memberPagePath } from "@/lib/member-paths";
 import type { CreatorPublicationState } from "./use-creator-publication";
 
 export function TrustFields({
@@ -30,6 +31,7 @@ export function TrustFields({
   disabled: boolean;
 }) {
   const t = useTranslations("creatorProfile");
+  const locale = useLocale() as AppLocale;
   const { visibility } = publication;
   const saving = visibility.kind === "saving";
   // The value being saved shows at once; the answer of the API confirms it (or the screen goes back).
@@ -56,7 +58,7 @@ export function TrustFields({
         </p>
         {accountVerified ? null : (
           <a
-            href={`#${sectionAnchorOf("networks")}`}
+            href={memberPagePath("accountVerifications", locale)}
             className="inline-flex min-h-(--size-touch-target) items-center self-start text-md text-text-primary underline"
           >
             {t("trust.go")}

@@ -67,6 +67,8 @@ export type CreatorNetworksState = {
   queue: (task: () => Promise<void>) => Promise<void>;
   takeAnswer: (answer: CreatorNetworksResponse) => void;
   refresh: () => Promise<void>;
+  /** Saves at once the lines whose pause has not ended (a change of step), without waiting (ruf/modele-archi.md §1). */
+  flush: () => void;
 };
 
 export function useCreatorNetworks(options: {
@@ -326,6 +328,12 @@ export function useCreatorNetworks(options: {
     void load();
   }, [load]);
 
+  const flush = useCallback(() => {
+    for (const lineId of [...timers.current.keys()]) {
+      void saveLineRef.current(lineId);
+    }
+  }, []);
+
   // Leaving the page saves what the pause had not yet.
   useEffect(() => {
     const pending = timers.current;
@@ -503,5 +511,6 @@ export function useCreatorNetworks(options: {
     queue: enqueue,
     takeAnswer: adopt,
     refresh: reloadLines,
+    flush,
   };
 }

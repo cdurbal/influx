@@ -11,7 +11,6 @@ import { CREATOR_PROFILE_STATUSES } from "@influx/contracts/creator-profile";
 import { describe, expect, it } from "vitest";
 import {
   afterSave,
-  BUILT_SECTIONS,
   controlIdOf,
   creatorNextActionOf,
   creatorSummaryOf,
@@ -23,9 +22,7 @@ import {
   missingBySectionOf,
   planPatch,
   sameValue,
-  sectionAnchorOf,
   sectionOfRequired,
-  SECTION_IDS,
   SUMMARY_SECTION_IDS,
   singleFieldPatch,
   type CreatorDraft,
@@ -396,20 +393,21 @@ describe("L2D-12: after an accepted save", () => {
   });
 });
 
-describe("L2D-12: sections, anchors and required fields", () => {
-  it("has five sections and gives every required field of the contract one of them", () => {
-    expect(SECTION_IDS).toEqual([
+describe("L2D-12: sections and required fields", () => {
+  it("has the seven sections of the summary and gives every required field of the contract one of them", () => {
+    // RUF-02: the five blocks of L2D, the portfolio and the trust; the wizard places them in steps (profile-steps.test.ts)
+    expect(SUMMARY_SECTION_IDS).toEqual([
       "presentation",
       "editorial",
       "networks",
       "audience",
       "offer",
+      "portfolio",
+      "trust",
     ]);
     for (const code of CREATOR_PROFILE_REQUIRED_FIELD_CODES) {
       expect(SUMMARY_SECTION_IDS, code).toContain(sectionOfRequired(code));
     }
-    // blocks 4 and 5 came with commit 14: no section is told "coming soon" any more
-    expect([...BUILT_SECTIONS]).toEqual([...SECTION_IDS]);
   });
 
   it("calls a section complete when none of its required fields is missing", () => {
@@ -419,8 +417,7 @@ describe("L2D-12: sections, anchors and required fields", () => {
     expect(isSectionComplete("networks", ["bio", "handle"])).toBe(false);
   });
 
-  it("gives each section an anchor and each field a control id the labels point to", () => {
-    expect(sectionAnchorOf("editorial")).toBe("creator-section-editorial");
+  it("gives each field a control id the labels point to", () => {
     expect(controlIdOf("headline")).toBe("creator-profile-headline");
   });
 });

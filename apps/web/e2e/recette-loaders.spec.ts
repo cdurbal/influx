@@ -59,7 +59,8 @@ test("RUA-T7: the creator space loads its profile and the lines of its verificat
     ].sort(),
   );
 
-  await open(page, "/fr/compte/profil");
+  // RUF-02: the lines of the verification are read on the step of the networks.
+  await open(page, "/fr/compte/profil?step=3");
   for (const network of ["instagram", "tiktok"]) {
     await expect(
       page.locator(`[data-verification-line="${network}"]`),

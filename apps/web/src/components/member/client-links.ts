@@ -135,3 +135,21 @@ export function unprefixedPathOf(
 
 /** The mark of the message written for such a link: the journeys of the e2e run count it as a finding (18 §9.3 A-7). */
 export const UNPREFIXED_LINK_MARK = "[influx:link]";
+
+/**
+ * A plain click on a link of the same page with another query (a step of a wizard, ruf/modele-archi.md §1): the address
+ * the page writes in the history itself, without the router (no round trip, nothing lost offline), or null for any
+ * other click, which `ClientLinks` or the browser keeps. The decision is `clientNavigationOf`'s, on the resolved address.
+ */
+export function samePageNavigationOf(
+  click: LinkClick,
+  anchor: LinkAnchor | null,
+  current: URL,
+  locales: readonly string[],
+): string | null {
+  const to = clientNavigationOf(click, anchor, current, locales);
+  if (to === null) {
+    return null;
+  }
+  return new URL(to, current).pathname === current.pathname ? to : null;
+}

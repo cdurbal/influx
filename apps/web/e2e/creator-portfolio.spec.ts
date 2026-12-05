@@ -21,7 +21,7 @@ import {
   seedCreatorWithoutPortfolio,
   visualsOf,
 } from "./support/creator-portfolio";
-import { expect, open, reload, test } from "./support/journey";
+import { expect, open, test } from "./support/journey";
 import { EVIDENCE_FIXTURE } from "./support/verification";
 import enCreatorProfile from "@/locales/en/creator-profile.json" with { type: "json" };
 import frCreatorProfile from "@/locales/fr/creator-profile.json" with { type: "json" };
@@ -58,12 +58,9 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
   await depositVisuals(page, 2);
   await page.setViewportSize({ width: 375, height: 900 });
   await open(page, PATHS.fr);
+  // RU-32: the bare address leads to the first step still incomplete, the one of the portfolio (step 5).
+  await expect(page).toHaveURL(/\?step=5$/);
 
-  // The summary leads to "ce que voit une marque" (17 §5.2, RG104; the page itself: creator-preview.spec.ts).
-  await expect(page.locator("[data-preview-link]")).toHaveAttribute(
-    "href",
-    `${PATHS.fr}/apercu`,
-  );
   const block = page.locator("[data-section=portfolio]");
   const items = block.locator("[data-portfolio-item]");
   const publish = page.getByRole("button", { name: fr.publish.action });
@@ -75,30 +72,40 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
   expect(notice!.y + notice!.height).toBeLessThanOrEqual(zone!.y);
   await expect(block.getByText(fr.portfolio.faceNotice)).toBeVisible();
   await expect(block.getByText(fr.portfolio.help)).toBeVisible();
-  await expect(
-    page.getByText(fr.home.state.replace("{state}", fr.state.draft)),
-  ).toBeVisible();
-  // The summary names the seven sections; the last two have their anchors (the home links to them).
-  for (const id of ["portfolio", "trust"] as const) {
-    await expect(
-      page.getByRole("link", { name: new RegExp(fr.sections[id]) }),
-    ).toBeVisible();
-    await expect(page.locator(`#creator-section-${id}`)).toHaveCount(1);
-  }
   await expect(items).toHaveCount(2);
   await expect(block.getByText(COUNT.fr(2), { exact: true })).toBeVisible();
 
-  // RG90: the button is never disabled; a click names what is missing and leads to it.
+  // The review (the page of transition until RUF-07): the state, the five steps as links to their step, the trust
+  // block, and the way to "ce que voit une marque" (17 §5.2, RG104; the page itself: creator-preview.spec.ts).
+  await page.getByRole("button", { name: fr.wizard.toReview }).click();
+  await expect(page).toHaveURL(/\?step=verifier$/);
+  await expect(page.locator("[data-preview-link]")).toHaveAttribute(
+    "href",
+    `${PATHS.fr}/apercu`,
+  );
+  await expect(
+    page.getByText(fr.home.state.replace("{state}", fr.state.draft)),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", {
+      name: new RegExp(`^5\\. ${fr.wizard.steps["5"].title}`),
+    }),
+  ).toHaveAttribute("href", `${PATHS.fr}?step=5`);
+  await expect(page.locator("[data-section=trust]")).toHaveCount(1);
+
+  // RG90: the button is never disabled; a click names what is missing, each name leading to its step.
   await expect(publish).not.toHaveAttribute("aria-disabled", "true");
   // L2GU-16: « Publier » says that a salesperson reads first.
   await expect(page.getByText(fr.publish.review)).toBeVisible();
   await publish.click();
   const missing = page.locator("[data-publish-missing]");
   await expect(missing).toContainText(fr.required.portfolio);
-  await expect(
-    missing.getByRole("link", { name: fr.required.portfolio }),
-  ).toHaveAttribute("href", "#creator-section-portfolio");
-  await expect(page).toHaveURL(/#creator-section-portfolio$/);
+  const missingLink = missing.getByRole("link", {
+    name: fr.required.portfolio,
+  });
+  await expect(missingLink).toHaveAttribute("href", `${PATHS.fr}?step=5`);
+  await missingLink.click();
+  await expect(page).toHaveURL(/\?step=5$/);
   expect((await profileFacts(accountId)).status).toBe("draft");
 
   // The deposit by the screen: the third visual, listed with its state written (RG78), drawn from what
@@ -180,15 +187,20 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
     order: 2,
   });
 
-  // The submission: nothing is missing any more, the profile waits for its answer and is frozen (RG10).
+  // The submission, from the review: nothing is missing any more, the profile waits for its answer and is frozen
+  // (RG10).
+  await page.getByRole("button", { name: fr.wizard.toReview }).click();
+  await expect(missing).toHaveCount(0);
   await publish.click();
   await expect(page.getByText(fr.publish.submitted)).toBeVisible();
   // L2GU-3: the frozen form says why, in the form.
   await expect(page.getByText(fr.frozen.pending_review)).toBeVisible();
   await expect(publish).toHaveCount(0);
+  await page.locator(`a[href="${PATHS.fr}?step=1"]`).first().click();
   await expect(
     page.getByLabel(new RegExp(`^${fr.fields.headline.label}`)),
   ).toBeDisabled();
+  await expect(page.getByText(fr.frozen.pending_review)).toBeVisible();
   expect(await profileFacts(accountId)).toMatchObject({
     status: "pending_review",
     entries: [{ kind: "submission", state: "open" }],
@@ -198,9 +210,9 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
   // that follows, never the agent nor the comment; the profile is editable again (RG10, RG96, CA51).
   await refuseProfileAsAgent(accountId, agent.accountId, "bio_insufficient");
   await page.setViewportSize({ width: 1440, height: 900 });
+  // A refused profile opens on its review (RU-32).
   await open(page, PATHS.en);
-  await expect(block.getByText(en.portfolio.notice)).toBeVisible();
-  await expect(block.getByText(COUNT.en(3), { exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/\?step=review$/);
   await expect(
     page.getByText(
       en.status.rejected.replace("{reason}", en.rejection.bio_insufficient),
@@ -209,17 +221,21 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
   await expect(page.getByText(en.refusal.fix)).toBeVisible();
   await expect(page.getByText(/Alice|INTERNAL-NOTE-L2G-13/)).toHaveCount(0);
   await expect(
-    page.getByLabel(new RegExp(`^${en.fields.headline.label}`)),
-  ).toBeEnabled();
-  await expect(
     page.getByRole("button", { name: en.publish.action }),
   ).toBeVisible();
+  await page.locator(`a[href="${PATHS.en}?step=5"]`).first().click();
+  await expect(block.getByText(en.portfolio.notice)).toBeVisible();
+  await expect(block.getByText(COUNT.en(3), { exact: true })).toBeVisible();
+  await page.locator(`a[href="${PATHS.en}?step=1"]`).first().click();
+  await expect(
+    page.getByLabel(new RegExp(`^${en.fields.headline.label}`)),
+  ).toBeEnabled();
 
   // The publication, then a change of a moderated field: the version validated stays, the change
   // waits and is named (RG9, CA48); the switch of RG8 answers with its consequence written.
   await publishProfileAsAgent(accountId, agent.accountId);
   await changeHeadline(page);
-  await reload(page);
+  await open(page, PATHS.en);
   await expect(page.getByText(en.status.published)).toBeVisible();
   await expect(page.getByText(en.status.pendingWithPublished)).toBeVisible();
   await expect(

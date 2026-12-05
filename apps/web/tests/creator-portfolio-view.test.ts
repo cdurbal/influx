@@ -30,11 +30,9 @@ import {
 import { isEditable } from "@/components/creator-profile/creator-profile-view";
 import {
   accountVerifiedOf,
-  firstMissingAnchorOf,
   frozenNoticeKeyOf,
   hasPublicationNotices,
   pendingFieldsOf,
-  PROFILE_PARTS_ORDER,
   publicationModeOf,
   refusalViewOf,
 } from "@/components/creator-profile/creator-publication-view";
@@ -350,33 +348,9 @@ describe("L2G-13: the card of the publication (07 RG4, RG5, RG9, RG10)", () => {
     expect(pendingFieldsOf([])).toEqual([]);
   });
 
-  it("leads to the section of the first field missing, and to none when nothing is", () => {
-    expect(firstMissingAnchorOf(["bio", "portfolio"])).toBe(
-      "creator-section-presentation",
-    );
-    expect(firstMissingAnchorOf(["portfolio", "accountVerified"])).toBe(
-      "creator-section-portfolio",
-    );
-    expect(firstMissingAnchorOf(["accountVerified"])).toBe(
-      "creator-section-trust",
-    );
-    expect(firstMissingAnchorOf([])).toBeNull();
-  });
-
   it("reads the verified account from what is no longer missing (08 RG16)", () => {
     expect(accountVerifiedOf(["bio"])).toBe(true);
     expect(accountVerifiedOf(["bio", "accountVerified"])).toBe(false);
-  });
-
-  it("keeps the document in the order the summary needs: refusal, completeness, summary, form, notices, then the action (L2GU-1)", () => {
-    expect([...PROFILE_PARTS_ORDER]).toEqual([
-      "refusal",
-      "progress",
-      "summary",
-      "form",
-      "notices",
-      "action",
-    ]);
   });
 
   it("tells why the form is frozen for a profile under review and for a suspended one, and for no other (L2GU-3)", () => {

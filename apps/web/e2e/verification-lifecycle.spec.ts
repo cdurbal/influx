@@ -20,7 +20,7 @@ import {
   expectAxe,
   expectNothingForbidden,
   fixed,
-  PROFILE,
+  NETWORKS_STEP,
   seedLines,
   WIDTHS,
 } from "./support/verification";
@@ -100,7 +100,7 @@ test("a creator redeposits a badge to refresh without proving ownership again, s
 
   // The audience past its 90 days: written « à rafraîchir » with its date, until when it stays shown (the
   // end of its grace), and the ownership of the account untouched (RG70, RG71, RG93, CA46).
-  await open(page, PROFILE.fr);
+  await open(page, NETWORKS_STEP.fr);
   const audience = audienceRow(page).locator(
     '[data-badge="audience_verified"]',
   );
@@ -193,7 +193,7 @@ test("a creator redeposits a badge to refresh without proving ownership again, s
   );
   await expectNothingForbidden(page, '[data-verification-line="instagram"]');
   await expectAxe(page, "my verifications, states, fr", WIDTHS);
-  await open(page, PROFILE.fr);
+  await open(page, NETWORKS_STEP.fr);
 
   // The contest of the refusal: the decision, the window and its closing day, the four reasons, no attachment.
   await lineRow(page, "tiktok")
@@ -299,7 +299,7 @@ test("a creator redeposits a badge to refresh without proving ownership again, s
   ).toContainText(fixed(copy.appeal.state.open));
   await expect(page.locator("[data-contestable]")).toHaveCount(0);
   // and on its line of the profile
-  await open(page, PROFILE.fr);
+  await open(page, NETWORKS_STEP.fr);
   await expect(
     lineRow(page, "tiktok").locator('[data-dispute="open"]'),
   ).toContainText(fixed(copy.appeal.state.open));

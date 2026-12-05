@@ -27,7 +27,6 @@ import {
   INLINE_LINK_CLASSES,
 } from "@/components/account/account-classes";
 import { useOnline } from "@/components/auth/use-online";
-import { sectionAnchorOf } from "@/components/creator-profile/creator-profile-view";
 import { useMember } from "@/components/member/member-context";
 import { useAnnouncer } from "@/components/member/ui/Announcer";
 import { Button } from "@/components/member/ui/Button";
@@ -50,7 +49,7 @@ import {
 import { cn } from "@/components/ui/class-names";
 import { ChevronLeftIcon } from "@/components/ui/icons";
 import { Link } from "@/i18n/navigation";
-import { memberPageHref } from "@/lib/member-paths";
+import { memberPageHref, memberStepHref } from "@/lib/member-paths";
 import { BadgeLine } from "./BadgeLine";
 import { FailureNotice, useNetworkName } from "./JourneyParts";
 import {
@@ -73,6 +72,8 @@ import {
   type RowRequest,
 } from "./verification-view";
 
+/** The step of the networks in the wizard of the profile (RU-32), where a handle or a link is filled in. */
+const NETWORKS_STEP = 3;
 const SENTENCE_CLASSES = "text-sm text-text-primary";
 const ACTIONS_CLASSES = "flex flex-wrap items-center gap-3";
 const BLOCK_CLASSES = "flex flex-col gap-3";
@@ -415,7 +416,7 @@ function StartStep({
         <div className="flex flex-col items-start gap-1">
           <p className={SENTENCE_CLASSES}>{t("line.needIdentifier")}</p>
           <Link
-            href={`${memberPageHref("accountProfile", locale)}#${sectionAnchorOf("networks")}`}
+            href={memberStepHref("accountProfile", locale, NETWORKS_STEP)}
             className={cn(
               INLINE_LINK_CLASSES,
               "inline-flex min-h-(--size-touch-target) items-center text-sm",

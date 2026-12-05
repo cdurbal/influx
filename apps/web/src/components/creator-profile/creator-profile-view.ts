@@ -288,37 +288,20 @@ export type SectionId =
   | "portfolio"
   | "trust";
 
-/** The five sections of the form built so far, in the order of the form (17 §5.2). */
-export const SECTION_IDS: readonly SectionId[] = [
+/**
+ * The sections of the summary of the home and of the count of what is missing (17 §5.2), in the order of the form:
+ * the five blocks of L2D, the portfolio (RG77) and the trust block (RG16). The wizard places each in a step
+ * (creator-profile-steps.ts, `stepOfSection`).
+ */
+export const SUMMARY_SECTION_IDS: readonly SectionId[] = [
   "presentation",
   "editorial",
   "networks",
   "audience",
   "offer",
-];
-
-/**
- * What the summary of the page and the count of what is missing go by: the five sections plus the
- * portfolio (block 6) and the trust block (block 7), required since L2G (RG77, RG16): the screen of
- * L2G (commit 13) draws all seven.
- */
-export const SUMMARY_SECTION_IDS: readonly SectionId[] = [
-  ...SECTION_IDS,
   "portfolio",
   "trust",
 ];
-
-/**
- * The sections of the form of L2D (blocks 1 to 5), all built since commit 14. Blocks 6 and 7 came with
- * L2G (commit 13): they are in `SUMMARY_SECTION_IDS` and the summary names all seven.
- */
-export const BUILT_SECTIONS: ReadonlySet<SectionId> = new Set<SectionId>([
-  "presentation",
-  "editorial",
-  "networks",
-  "audience",
-  "offer",
-]);
 
 export type RequiredCode = CreatorProfileResponse["missingRequired"][number];
 
@@ -371,11 +354,6 @@ export function isSectionComplete(
   missing: readonly RequiredCode[],
 ): boolean {
   return !missing.some((code) => SECTION_OF_REQUIRED[code] === section);
-}
-
-/** The id of a section, the target of its anchor in the summary. */
-export function sectionAnchorOf(section: SectionId): string {
-  return `creator-section-${section}`;
 }
 
 /** The id of the control of a field, for the focus and the label. */

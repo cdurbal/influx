@@ -16,7 +16,6 @@ import {
   INLINE_LINK_CLASSES,
 } from "@/components/account/account-classes";
 import { useOnline } from "@/components/auth/use-online";
-import { sectionAnchorOf } from "@/components/creator-profile/creator-profile-view";
 import { useMember } from "@/components/member/member-context";
 import { Button } from "@/components/member/ui/Button";
 import { buttonClasses } from "@/components/member/ui/button-classes";
@@ -38,6 +37,7 @@ import {
   appealHref,
   audienceJourneyHref,
   memberPageHref,
+  memberStepHref,
   ownershipJourneyHref,
   type AppealTarget,
 } from "@/lib/member-paths";
@@ -66,7 +66,8 @@ import {
 } from "./verification-view";
 
 /** Where the handle and the link of a network are filled in: the networks of the profile. */
-const NETWORKS_ANCHOR = `#${sectionAnchorOf("networks")}`;
+/** The step of the networks in the wizard of the profile (RU-32), where a handle or a link is filled in. */
+const NETWORKS_STEP = 3;
 
 const SECTION_CLASSES =
   "flex flex-col gap-3 border-t-(length:--border-width-thin) border-border-default pt-5";
@@ -192,7 +193,7 @@ function Hub({ state }: { state: ReturnType<typeof useVerificationHub> }) {
           body={t("hub.empty.text")}
           action={
             <Link
-              href={`${memberPageHref("accountProfile", locale)}${NETWORKS_ANCHOR}`}
+              href={memberStepHref("accountProfile", locale, NETWORKS_STEP)}
               className={buttonClasses("secondary")}
             >
               {t("hub.empty.cta")}
@@ -498,7 +499,7 @@ function RowGesture({
   if (action.kind === "identify") {
     return (
       <Link
-        href={`${memberPageHref("accountProfile", locale)}${NETWORKS_ANCHOR}`}
+        href={memberStepHref("accountProfile", locale, NETWORKS_STEP)}
         className={TEXT_LINK_CLASSES}
         data-verification-action="fillIdentifier"
       >

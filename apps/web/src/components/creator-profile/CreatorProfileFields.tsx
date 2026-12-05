@@ -1,8 +1,9 @@
 "use client";
 
-// The fields of blocks 1 and 2 of "mon profil" (creator; docs/mvp/17 §5.2; 07 RG23 to RG40, RG112):
-// each field says whether it is required, who sees it (the layer, icon and text, never the codes
-// A, I, N), what it holds, and points to its error. They only display the draft and report a change:
+// The fields of steps 1 and 2 of "mon profil" (creator; docs/mvp/17 §5.2; 07 RG23 to RG40, RG112; jalons/ruf,
+// commit 02): each field says whether it is required, who sees it (the label of its step or of its internal zone,
+// icon and text, never the codes A, I, N; step 2 keeps its badge per field until RUF-03), what it holds, and points
+// to its error. They only display the draft and report a change:
 // the rules (caps, lists, patch) are the API's and creator-profile-view.ts. No photo, no avatar, no
 // age, no gender of the creator is asked (RG29, RG40); no amount, rate, net or price (D78).
 import {
@@ -17,6 +18,9 @@ import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { LayerBadge } from "@/components/member/ui/LayerBadge";
 import { ChoiceGroup } from "@/components/member/ui/ChoiceGroup";
+import { Disclosure } from "@/components/member/ui/Disclosure";
+import { FieldGrid } from "@/components/member/ui/Field";
+import { InternalZone } from "@/components/member/ui/InternalZone";
 import { Notice } from "@/components/member/ui/Notice";
 import { TagPicker } from "@/components/member/ui/TagPicker";
 import { SingleChoiceField } from "@/components/member/ui/SingleChoiceField";
@@ -56,18 +60,21 @@ const REQUIRED_KEYS: ReadonlySet<DraftKey> = new Set<DraftKey>([
   "publicationLanguages",
 ]);
 
-/** The texts every field shares, from its key: label, required, layer, error. */
+/**
+ * The texts every field shares, from its key: label, required, layer, error. `layer` null: the layer is told by the
+ * step or by the internal zone, which the field points to by `aria-describedby` (F0 Q5, RUF-B §5), never per field.
+ */
 function useFieldTexts(errors: FieldErrors) {
   const t = useTranslations("creatorProfile");
   return (
     key: DraftKey,
-    layer: ProfileLayer,
+    layer: ProfileLayer | null,
     label: string,
     help?: string,
   ) => ({
     label,
     requiredLabel: REQUIRED_KEYS.has(key) ? t("field.required") : undefined,
-    layer: { layer, label: t(`layer.${layer}`) },
+    layer: layer === null ? undefined : { layer, label: t(`layer.${layer}`) },
     help,
     error: errors[key] === undefined ? undefined : t(`issues.${errors[key]}`),
   });
@@ -118,18 +125,27 @@ function TextWarning({ shown }: { shown: boolean }) {
   ) : null;
 }
 
-/** Block 1, presentation (07 RG23 to RG32): alias, short title, bio, then what only the creator and the team see. */
+/** The ids the step gives to its fields: the label of its layer, the title of its internal zone (RUF-B §5). */
+export type StepLayerIds = { step: string; internal: string };
+
+/**
+ * Step 1, « Vous présenter » (E03.1; 07 RG23 to RG32): the alias first, the short title, the bio, the experience, all
+ * public as the label of the step says; then the zone only the creator and the team see (C24): the legal names and the
+ * phone, the e-mail and the city in a fold inside it (RUF-B §5, the title of the zone staying out of the fold).
+ */
 export function PresentationFields({
   profile,
   draft,
   errors,
   options,
   change,
-}: CreatorFieldsProps) {
+  layerIds,
+}: CreatorFieldsProps & { layerIds: StepLayerIds }) {
   const t = useTranslations("creatorProfile");
   const texts = useFieldTexts(errors);
   const characters = (count: number, max: number) =>
     t("field.characters", { count, max });
+  const internal = { "aria-describedby": layerIds.internal };
   return (
     <>
       <AliasNotice alias={profile.alias} />
@@ -139,9 +155,10 @@ export function PresentationFields({
         value={draft.headline}
         maxLength={CREATOR_HEADLINE_MAX_LENGTH}
         onChange={(value) => change("headline", value)}
+        describedBy={layerIds.step}
         {...texts(
           "headline",
-          "public",
+          null,
           t("fields.headline.label"),
           `${t("fields.headline.help")} ${characters(
             countCharacters(draft.headline),
@@ -153,12 +170,13 @@ export function PresentationFields({
       <TextAreaField
         id={controlIdOf("bio")}
         name="bio"
-        rows={8}
+        rows={4}
         value={draft.bio}
         maxLength={CREATOR_BIO_MAX_LENGTH}
         counterText={characters}
         onChange={(value) => change("bio", value)}
-        {...texts("bio", "public", t("fields.bio.label"), t("fields.bio.help"))}
+        aria-describedby={layerIds.step}
+        {...texts("bio", null, t("fields.bio.label"), t("fields.bio.help"))}
       />
       <TextWarning shown={hasTextWarning("bio", profile.warnings)} />
       <SingleChoiceField
@@ -168,64 +186,93 @@ export function PresentationFields({
         options={options.experiences}
         value={draft.collaborationExperience}
         onChange={(code) => change("collaborationExperience", code)}
+        aria-describedby={layerIds.step}
         {...texts(
           "collaborationExperience",
-          "public",
-          t("fields.collaborationExperience.label"),
+          null,
+          t("fields.collaborationExperience.shortLabel"),
           t("fields.collaborationExperience.help"),
         )}
       />
-      <TextField
-        id={controlIdOf("legalFirstName")}
-        name="legalFirstName"
-        value={draft.legalFirstName}
-        maxLength={CREATOR_IDENTITY_NAME_MAX_LENGTH}
-        autoComplete="given-name"
-        onChange={(value) => change("legalFirstName", value)}
-        {...texts(
-          "legalFirstName",
-          "internal",
-          t("fields.legalFirstName.label"),
-        )}
-      />
-      <TextField
-        id={controlIdOf("legalLastName")}
-        name="legalLastName"
-        value={draft.legalLastName}
-        maxLength={CREATOR_IDENTITY_NAME_MAX_LENGTH}
-        autoComplete="family-name"
-        onChange={(value) => change("legalLastName", value)}
-        {...texts("legalLastName", "internal", t("fields.legalLastName.label"))}
-      />
-      <TextField
-        id={controlIdOf("contactPhone")}
-        name="contactPhone"
-        type="tel"
-        value={draft.contactPhone}
-        maxLength={16}
-        autoComplete="tel"
-        onChange={(value) => change("contactPhone", value)}
-        {...texts(
-          "contactPhone",
-          "internal",
-          t("fields.contactPhone.label"),
-          t("fields.contactPhone.help"),
-        )}
-      />
-      <TextField
-        id={controlIdOf("contactEmail")}
-        name="contactEmail"
-        type="email"
-        value={draft.contactEmail}
-        maxLength={CREATOR_CONTACT_EMAIL_MAX_LENGTH}
-        onChange={(value) => change("contactEmail", value)}
-        {...texts(
-          "contactEmail",
-          "internal",
-          t("fields.contactEmail.label"),
-          t("fields.contactEmail.help"),
-        )}
-      />
+      <InternalZone title={t("layer.internal")} data-internal-zone="">
+        {/* The words of the title, as the description of each field of the zone (RUF-B §5): C24 keeps its own id
+            for its title, its twin of the backoffice being the same text (G8, invariant 2 of the fiche). */}
+        <span id={layerIds.internal} hidden>
+          {t("layer.internal")}
+        </span>
+        <FieldGrid columns={2}>
+          <TextField
+            id={controlIdOf("legalFirstName")}
+            name="legalFirstName"
+            value={draft.legalFirstName}
+            maxLength={CREATOR_IDENTITY_NAME_MAX_LENGTH}
+            autoComplete="given-name"
+            onChange={(value) => change("legalFirstName", value)}
+            describedBy={layerIds.internal}
+            {...texts("legalFirstName", null, t("fields.legalFirstName.label"))}
+          />
+          <TextField
+            id={controlIdOf("legalLastName")}
+            name="legalLastName"
+            value={draft.legalLastName}
+            maxLength={CREATOR_IDENTITY_NAME_MAX_LENGTH}
+            autoComplete="family-name"
+            onChange={(value) => change("legalLastName", value)}
+            describedBy={layerIds.internal}
+            {...texts("legalLastName", null, t("fields.legalLastName.label"))}
+          />
+        </FieldGrid>
+        <TextField
+          id={controlIdOf("contactPhone")}
+          name="contactPhone"
+          type="tel"
+          value={draft.contactPhone}
+          maxLength={16}
+          autoComplete="tel"
+          onChange={(value) => change("contactPhone", value)}
+          describedBy={layerIds.internal}
+          {...texts(
+            "contactPhone",
+            null,
+            t("fields.contactPhone.label"),
+            t("fields.contactPhone.help"),
+          )}
+        />
+        <Disclosure
+          variant="optional"
+          summary={t("wizard.fold", { count: 2 })}
+          forceOpen={
+            errors.contactEmail !== undefined || errors.city !== undefined
+          }
+          data-fold=""
+        >
+          <TextField
+            id={controlIdOf("contactEmail")}
+            name="contactEmail"
+            type="email"
+            value={draft.contactEmail}
+            maxLength={CREATOR_CONTACT_EMAIL_MAX_LENGTH}
+            onChange={(value) => change("contactEmail", value)}
+            {...internal}
+            {...texts(
+              "contactEmail",
+              null,
+              t("fields.contactEmail.label"),
+              t("fields.contactEmail.help"),
+            )}
+          />
+          <TextField
+            id={controlIdOf("city")}
+            name="city"
+            value={draft.city}
+            maxLength={CREATOR_IDENTITY_NAME_MAX_LENGTH}
+            autoComplete="address-level2"
+            onChange={(value) => change("city", value)}
+            {...internal}
+            {...texts("city", null, t("fields.city.label"))}
+          />
+        </Disclosure>
+      </InternalZone>
     </>
   );
 }
@@ -260,7 +307,7 @@ function AccountValue({
   );
 }
 
-/** Block 2, editorial line and situation (07 RG33 to RG40). Region and address are not asked at L2D. */
+/** Step 2, editorial line and situation (07 RG33 to RG40). Region and address are not asked; the city is step 1's. */
 export function EditorialFields({
   profile,
   draft,
@@ -366,20 +413,6 @@ export function EditorialFields({
         value={draft.travelScope}
         onChange={(code) => change("travelScope", code)}
         {...texts("travelScope", "public", t("fields.travelScope.label"))}
-      />
-      <TextField
-        id={controlIdOf("city")}
-        name="city"
-        value={draft.city}
-        maxLength={CREATOR_IDENTITY_NAME_MAX_LENGTH}
-        autoComplete="address-level2"
-        onChange={(value) => change("city", value)}
-        {...texts(
-          "city",
-          "internal",
-          t("fields.city.label"),
-          t("fields.city.help"),
-        )}
       />
     </>
   );

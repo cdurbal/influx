@@ -81,7 +81,6 @@ export const UNCALLED_MODULES: readonly string[] = [
   "FeedCard",
   "FilterBar",
   "FiltersDialog",
-  "InternalZone",
   "MediaGallery",
   "Pager",
   "PhotoCard",
@@ -89,7 +88,6 @@ export const UNCALLED_MODULES: readonly string[] = [
   "RangeBar",
   "Recap",
   "SegmentedControl",
-  "Wizard",
 ];
 
 const SCREENS = "src/components";
@@ -137,7 +135,6 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
     files: [
       "brand-profile/BrandProfileScreen",
       "campaign/CampaignFormScreen",
-      "creator-profile/CreatorProfileScreen",
       "member/ui/SaveStatus",
     ].map((file) => `${SCREENS}/${file}.tsx`),
   },
@@ -158,7 +155,6 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
     files: [
       "campaign/CampaignFormScreen",
       "creator-profile/CreatorOfferFields",
-      "creator-profile/CreatorProfileScreen",
       "creator-search/CreatorSearchScreen",
       "creator-search/SearchFiltersForm",
       "member/ui/Disclosure",

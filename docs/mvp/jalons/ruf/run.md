@@ -8,7 +8,7 @@
 | S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | fait | aucun veto ; 16 clés gelées ; site en marqueur T1 à ajouter (08) ; aucun href servi ; aperçu sans /me/brand-profile ; I-4 : 02, 04, 06, 08, 09 |
 | 00 | 00.md | commit | sonnet | medium | product-owner | fait | D96 ; 06, 07, 17, 18 amendés ; 06b §7 : accords F0 seuls, §8 : écarts à soumettre à F1 ; 06 RG84 : textes à écrire en 01 |
 | 01 | 01.md | commit | sonnet | high | expert-marketing | fait | textes.md ; 16 gelées intactes ; clés neuves `wizard.*` ; brand `save.*` intact (campagne) ; EC-RUF-01-1 à 6 (P, F1) |
-| 02 | 02.md | commit | opus | high | dev-react-node | à faire | zone interne C24 (identité, contact), RUBS-4, transition de la route partagée |
+| 02 | 02.md | commit | opus | high | dev-react-node | fait | assistant ?step= + étape 1 ; C41 ouvert, C24 intact (span caché) ; transition jusqu'à 07 ; T4 visuel reporté ; EC-RUF-02-1 à 5 |
 | 03 | 03.md | commit | sonnet | high | dev-react-node | à faire | |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | |
 | 05 | 05.md | commit | sonnet | high | dev-react-node | à faire | |

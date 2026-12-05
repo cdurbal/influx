@@ -39,7 +39,7 @@ import {
   grantAudienceAsAgent,
   JOURNEY,
   PDF_REPORT,
-  PROFILE,
+  NETWORKS_STEP,
   refuseAsAgent,
   requestsOf,
   seedLines,
@@ -92,7 +92,7 @@ test("a creator proves the ownership of a network account in French, from the li
 
   // The line: nothing is verified, a row per level, the audience told to wait for the account BEFORE any
   // button (RG12), a line with no handle told so; no global badge anywhere (RG13).
-  await open(page, PROFILE.fr);
+  await open(page, NETWORKS_STEP.fr);
   await expect(accountRow(page)).toContainText(copy.line.absent.account);
   await expect(audienceRow(page)).toContainText(
     copy.line.absent.audienceNeedsAccount,
@@ -264,7 +264,7 @@ test("a creator proves the ownership of a network account in French, from the li
   await expectAxe(page, "ownership, screen 3, fr", WIDTHS);
   await page.getByRole("link", { name: copy.hub.return }).click();
   await expect(title(page)).toHaveText(copy.hub.title);
-  await open(page, PROFILE.fr);
+  await open(page, NETWORKS_STEP.fr);
   await expect(accountRow(page)).toContainText(
     new RegExp(
       fixed(copy.state.requested).replace(/\s+$/, "") +
@@ -301,7 +301,7 @@ test("a creator proves the ownership of a network account in French, from the li
   await page.getByRole("link", { name: copy.hub.return }).click();
   // the target page is on screen before the database is written and the page loaded (L2FT-1)
   await expect(title(page)).toHaveText(copy.hub.title);
-  await open(page, PROFILE.fr);
+  await open(page, NETWORKS_STEP.fr);
 
   // The agent refuses (the database writes what his door writes): the reason, its text, what to do next,
   // the way to ask again; asked again at once, the delay left is the real Retry-After (RG56, RG57, RG60).
@@ -341,7 +341,7 @@ test("a creator proves the ownership of a network account in French, from the li
   await expect(main.getByText(copy.ownership.done.removeCode)).toBeVisible();
   await page.getByRole("link", { name: copy.hub.return }).click();
   await expect(title(page)).toHaveText(copy.hub.title);
-  await open(page, PROFILE.fr);
+  await open(page, NETWORKS_STEP.fr);
   await expect(accountRow(page).locator("[data-badge]")).toContainText(
     copy.verif.badge.accountVerified.help,
   );
@@ -373,7 +373,7 @@ test("a creator proves the ownership of a network account in English, from the l
     });
   });
 
-  await open(page, PROFILE.en);
+  await open(page, NETWORKS_STEP.en);
   await expect(title(page)).toHaveText(enCreatorProfile.page.title);
   await expect(accountRow(page)).toContainText(copy.line.absent.account);
   await expect(audienceRow(page)).toContainText(
@@ -415,7 +415,7 @@ test("a creator proves the ownership of a network account in English, from the l
   expect((await requestsOf(accountId))[0]?.status).toBe("pending");
 
   await grantAsAgent(accountId, agent.accountId);
-  await open(page, PROFILE.en);
+  await open(page, NETWORKS_STEP.en);
   await expect(accountRow(page).locator("[data-badge]")).toContainText(
     new RegExp(`Account verified — ${network}, on \\w+ \\d{1,2}, 20\\d\\d`),
   );
@@ -475,7 +475,7 @@ test("a creator proves the ownership of a network account in English, from the l
   const appealUrl = page.url();
   await main.getByRole("link", { name: copy.hub.return, exact: true }).click();
   await expect(title(page)).toHaveText(copy.hub.title);
-  await open(page, PROFILE.en);
+  await open(page, NETWORKS_STEP.en);
   await expect(
     page.locator(
       '[data-verification-line="tiktok"] [data-outcome="new_request_needed"]',
@@ -739,7 +739,7 @@ test("E14.3-T01, E14.3-T02, E14.3-CA01, E14.3-CA02, E14.3-CA03, E14.3-CA04, E14.
 
   // Refused for a piece too wide: the reason, what to do next, the way to deposit again (RG56, RG57).
   await refuseAsAgent(sent!.id, agent.accountId, "evidence_too_wide");
-  await open(page, PROFILE.fr);
+  await open(page, NETWORKS_STEP.fr);
   const refusal = audienceRow(page).locator(
     '[data-reason="evidence_too_wide"]',
   );
@@ -804,7 +804,7 @@ test("E14.3-T02, RUI-AX: a creator deposits the evidence of an audience in Engli
   const agent = await seedColleague("agent", "Noa");
   await grantAsAgent(accountId, agent.accountId);
 
-  await open(page, PROFILE.en);
+  await open(page, NETWORKS_STEP.en);
   await expect(audienceRow(page)).toContainText(copy.line.absent.audience);
   await audienceRow(page)
     .getByRole("link", { name: new RegExp(copy.line.cta.audienceStart) })

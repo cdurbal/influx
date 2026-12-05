@@ -66,7 +66,7 @@ test("E14.1-T01, E14.1-CA01, E14.1-CA02, E14.1-CA03, E14.1-CA05, E14.1-CA07, RUI
   await expect(main.getByText(copy.hub.empty.title)).toBeVisible();
   await expect(
     main.getByRole("link", { name: copy.hub.empty.cta }),
-  ).toHaveAttribute("href", "/fr/compte/profil#creator-section-networks");
+  ).toHaveAttribute("href", "/fr/compte/profil?step=3");
 
   // Two networks: a section each with its handle or what is missing, no global badge (RG13), nothing due.
   await seedLines(accountId, true);
@@ -85,7 +85,7 @@ test("E14.1-T01, E14.1-CA01, E14.1-CA02, E14.1-CA03, E14.1-CA05, E14.1-CA07, RUI
   await expect(tiktok.getByText(copy.line.needIdentifier)).toBeVisible();
   await expect(
     tiktok.locator('[data-verification-action="fillIdentifier"]'),
-  ).toHaveAttribute("href", "/fr/compte/profil#creator-section-networks");
+  ).toHaveAttribute("href", "/fr/compte/profil?step=3");
   await expect(main.locator("[data-badge]")).toHaveCount(0);
   // the banner counts what waits for him: nothing does, no banner (CA02)
   await expect(main.getByText(/votre attention/)).toHaveCount(0);

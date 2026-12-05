@@ -46,7 +46,9 @@ import {
   CAMPAIGNS_PAGE,
   NETWORK_QUERY_PARAMETER,
   memberPagePath,
+  memberStepPath,
 } from "@/lib/member-paths";
+import type { AppLocale } from "@/i18n/routing";
 import {
   HOME_ALIAS_CLASSES,
   HOME_BRAND_LINE_CLASSES,
@@ -79,11 +81,20 @@ import {
   type CreatorTaskAction,
   type CreatorTodoLine,
 } from "./creator-home-view";
-import {
-  sectionAnchorOf,
-  type CreatorProfileSummary,
-} from "./creator-profile-view";
+import { stepOfSection } from "./creator-profile-steps";
+import type { CreatorProfileSummary, SectionId } from "./creator-profile-view";
 import { useCreatorHome, type CreatorHomeData } from "./use-creator-home";
+
+/**
+ * Where a section of the summary is filled in: its step of the wizard (`?step=n`, RU-32), or « Mes vérifications »
+ * for the trust block (E03-Q7, E14.1).
+ */
+function sectionHrefOf(section: SectionId, locale: AppLocale): string {
+  const step = stepOfSection(section);
+  return step === null
+    ? memberPagePath("accountVerifications", locale)
+    : memberStepPath("accountProfile", locale, step);
+}
 
 export function CreatorHome() {
   const t = useTranslations("member.home");
@@ -226,7 +237,7 @@ function Checklist({ summary }: { summary: CreatorProfileSummary }) {
                 <ActionLink
                   key={section}
                   dense
-                  href={`${profilePath}#${sectionAnchorOf(section)}`}
+                  href={sectionHrefOf(section, locale)}
                 >
                   {tProfile("home.leftIn", {
                     section: tProfile(`sections.${section}`),
@@ -477,7 +488,6 @@ function TodoSection({ home }: { home: CreatorHomeData }) {
   if (lines.length === 0) {
     return null;
   }
-  const profilePath = memberPagePath("accountProfile", locale);
   const rowOf = (line: CreatorTodoLine) => {
     const network = networkName(line.networkCode);
     const go = (label: string) => (
@@ -496,7 +506,7 @@ function TodoSection({ home }: { home: CreatorHomeData }) {
         }
       : {
           id: `stale-${line.networkCode}`,
-          href: `${profilePath}#${sectionAnchorOf("networks")}`,
+          href: memberStepPath("accountProfile", locale, 3),
           title: t("creator.toDo.stale.title", {
             network,
             date: formatLineDate(line.measuredAt, locale, now),

@@ -60,6 +60,11 @@ export type CreatorProfileState = {
   refresh: () => Promise<void>;
   /** The switch of RG8, as the API stored it. */
   applyVisibility: (isSearchable: boolean) => void;
+  /**
+   * Saves at once what the pause has not sent yet (a change of step, « Réessayer » of C25), without waiting for it;
+   * nothing when nothing is pending (ruf/modele-archi.md §1).
+   */
+  flush: () => void;
 };
 
 export function useCreatorProfile(options: {
@@ -332,10 +337,13 @@ export function useCreatorProfile(options: {
     [adopt],
   );
 
+  const flush = useCallback(() => void saveRef.current(), []);
+
   return {
     phase,
     profile,
     draft,
+    flush,
     fieldErrors: errors,
     save,
     change,
