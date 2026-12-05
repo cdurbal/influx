@@ -261,7 +261,7 @@ test("a creator proves the ownership of a network account in French, from the li
   await expect(main.getByText(copy.ownership.confirm.keepCode)).toBeVisible();
   expect((await requestsOf(accountId))[0]?.status).toBe("pending");
   await expect(code).toHaveText(draft?.code ?? "");
-  await expectAxe(page, "ownership, screen 3, fr", [1440]);
+  await expectAxe(page, "ownership, screen 3, fr", WIDTHS);
   await page.getByRole("link", { name: copy.hub.return }).click();
   await expect(title(page)).toHaveText(copy.hub.title);
   await open(page, PROFILE.fr);
@@ -410,6 +410,7 @@ test("a creator proves the ownership of a network account in English, from the l
   await expectAxe(page, "ownership, screen 2, en", WIDTHS);
   await page.getByRole("button", { name: copy.ownership.code.pasted }).click();
   await expect(main.getByText(copy.ownership.confirm.body)).toBeVisible();
+  await expectAxe(page, "ownership, screen 3, en", WIDTHS);
 
   expect((await requestsOf(accountId))[0]?.status).toBe("pending");
 
@@ -715,7 +716,8 @@ test("E14.3-T01, E14.3-T02, RUI-T1, RUI-T2, RUI-AX: a creator deposits the evide
     active: 1,
   });
   await sendButtonSettled(page, copy.audience.deposit.submit);
-  await expectAxe(page, "audience, screen 2, fr", [375]);
+  // from here on the journey runs at 375 px: that width comes last in each pass, which gives it back
+  await expectAxe(page, "audience, screen 2, fr", [1440, 375]);
 
   // The request is sent; an agent has the last word, the database writes what his door writes.
   await page
@@ -729,6 +731,7 @@ test("E14.3-T01, E14.3-T02, RUI-T1, RUI-T2, RUI-AX: a creator deposits the evide
   await expect(
     main.getByRole("button", { name: copy.audience.deposit.pieces.remove }),
   ).toHaveCount(0);
+  await expectAxe(page, "audience, in review, fr", [1440, 375]);
   await nowhere("in review");
   expect(logged.join("\n")).not.toContain(MARKER);
   const [sent] = await audienceRequestsOf(accountId);
@@ -757,7 +760,13 @@ test("E14.3-T01, E14.3-T02, RUI-T1, RUI-T2, RUI-AX: a creator deposits the evide
   await expect(
     refused.getByRole("button", { name: copy.line.cta.audienceRestart }),
   ).toBeVisible();
+  // with the contest of that refusal and its closing day (E14.3-CA06)
+  const contest = refused.locator('[data-appeal-link="refusal"]');
+  await expect(contest).toBeVisible();
+  await expect(contest).toContainText(copy.appeal.cta);
+  await expect(refused.getByText(fixed(copy.appeal.until))).toBeVisible();
   await expect(page.locator("input[type=file]")).toHaveCount(0);
+  await expectAxe(page, "audience, refused, fr", [1440, 375]);
 
   // The badge: the date, the network, the period and the source with the authenticity sentence at the
   // same place (RG4, RG5, RG10); only an agent grants it.
@@ -777,6 +786,7 @@ test("E14.3-T01, E14.3-T02, RUI-T1, RUI-T2, RUI-AX: a creator deposits the evide
     "INFLUX ne se prononce pas sur l'authenticité des abonnés",
   );
   await expect(main.getByText(/Ce badge arrive à échéance le/)).toBeVisible();
+  await expectAxe(page, "audience, granted, fr", [1440, 375]);
 });
 
 test("E14.3-T02, RUI-AX: a creator deposits the evidence of an audience in English: the condition lifted, one image, the request sent (08 RG87, RG93, RG96)", async ({
@@ -829,6 +839,7 @@ test("E14.3-T02, RUI-AX: a creator deposits the evidence of an audience in Engli
     .getByRole("button", { name: copy.audience.deposit.submit })
     .click();
   await expect(main.getByText(copy.audience.sent.body)).toBeVisible();
+  await expectAxe(page, "audience, in review, en", WIDTHS);
   expect((await audienceRequestsOf(accountId))[0]).toMatchObject({
     status: "pending",
     active: 1,

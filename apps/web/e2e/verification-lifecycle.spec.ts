@@ -6,9 +6,9 @@
 // proven here is what the creator reads and does, never the doors. A line with a badge to refresh (the end
 // of its grace written, a redeposit offered WITHOUT the proof of ownership), a line to reconfirm, a refusal
 // contested (the confirmation, then the follow-up on the line), a verification an agent opened (its code
-// read on screen 3, L2FU-1). The withdrawn badge, its apologies and its
-// contest, in English, extend the English case of verification-creator.spec.ts. No agent, no decider, no
-// amount, rate or price anywhere (D78).
+// read on screen 3, L2FU-1), a renewal of an audience refused then redeposited (E14.3-T03). The withdrawn
+// badge, its apologies and its contest, in English, extend the English case of verification-creator.spec.ts.
+// No agent, no decider, no amount, rate or price anywhere (D78).
 import { seedMember } from "./support/account";
 import { retireInternals, seedColleague } from "./support/backoffice";
 import { expect, open, test, title } from "./support/journey";
@@ -358,4 +358,73 @@ test("a creator redeposits a badge to refresh without proving ownership again, s
       .split("{date}")[0] ?? "",
   );
   await expect(page.locator("[data-appeal-restart]")).toHaveCount(0);
+
+  // E14.3-T03, on a line of its own: a renewal of the audience refused takes nothing from the badge, written
+  // above the refusal with what a new deposit does; then the reason, what next, the contest and its closing
+  // day (E14.3-CA06, RUI-fix-2), and the new deposit asked at the button alone (E14-Q2).
+  await withSql(async (sql) => {
+    await seedNetworkLine(sql, accountId, "facebook", "camille_fb");
+    await seedBadge(sql, accountId, agent.accountId, {
+      networkCode: "facebook",
+      level: "account_verified",
+      state: "active",
+    });
+    await seedBadge(sql, accountId, agent.accountId, {
+      networkCode: "facebook",
+      level: "audience_verified",
+      state: "to_refresh",
+    });
+    await seedRefusal(
+      sql,
+      accountId,
+      agent.accountId,
+      "facebook",
+      "evidence_too_wide",
+      "audience_verified",
+    );
+  });
+  const renewals = async () =>
+    (
+      await withSql(
+        (sql) => sql<{ status: string }[]>`
+          select status::text as status from verification.verification_requests
+           where account_id = ${accountId} and network_code = 'facebook'
+             and level = 'audience_verified'
+           order by created_at desc, id desc`,
+      )
+    ).map((request) => request.status);
+  await open(page, `${AUDIENCE.fr}?network=facebook`);
+  const step = page.locator('[data-step="affirm"]');
+  await expect(step.locator('[data-badge="audience_verified"]')).toContainText(
+    "vérification à rafraîchir",
+  );
+  await expect(step.getByText(copy.audience.affirm.refresh)).toBeVisible();
+  const renewal = step.locator(
+    '[data-request="refused"][data-reason="evidence_too_wide"]',
+  );
+  await expect(renewal).toContainText(copy.refusal.reason.evidence_too_wide);
+  await expect(renewal).toContainText(copy.refusal.next.redeposit);
+  const contest = renewal.locator('[data-appeal-link="refusal"]');
+  await expect(contest).toBeVisible();
+  await expect(contest).toContainText(copy.appeal.cta);
+  await expect(renewal.getByText(fixed(copy.appeal.until))).toBeVisible();
+  // in the order of the page: the badge, what a new deposit does, the refusal
+  const written = (await step.textContent()) ?? "";
+  const places = [
+    "vérification à rafraîchir",
+    copy.audience.affirm.refresh,
+    copy.refusal.reason.evidence_too_wide,
+  ].map((text) => written.indexOf(text));
+  expect(places[0]).toBeGreaterThanOrEqual(0);
+  expect(places).toEqual([...places].sort((left, right) => left - right));
+  expect(await renewals()).toEqual(["rejected", "approved"]);
+  await renewal
+    .getByRole("button", { name: copy.line.cta.audienceRestart })
+    .click();
+  await expect(page.locator("[data-step]")).toHaveAttribute(
+    "data-step",
+    "deposit",
+  );
+  await expect(page.locator("input[type=file]")).toHaveCount(1);
+  expect(await renewals()).toEqual(["draft", "rejected", "approved"]);
 });
