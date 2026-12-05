@@ -3,7 +3,7 @@
 |---|---|---|---|---|---|---|---|
 | F0 | F0.md | fondateur | — | — | fondateur | fait | 2026-12-05 : « oui à tout, 2 à F1, 7a, pile disponible » |
 | P | P.md | arbitrage | sonnet | high | product-owner | fait | manques = missingRequired, compte vérifié hors étape ; aucun délai chiffré ; refusé = « À corriger » ; prénom marque révélé, pas interne |
-| A | A.md | arbitrage | opus | xhigh | architecte | à faire | |
+| A | A.md | arbitrage | opus | xhigh | architecte | fait | ?step= par pushState, état gardé, flush ; table étape/champ ; pages transitoires 02-06, 08 ; format au préfixe 0201 ; aperçu par rôle ; aucun href servi |
 | B | B.md | arbitrage | sonnet | high | expert-ux | à faire | |
 | S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | à faire | |
 | 00 | 00.md | commit | sonnet | medium | product-owner | à faire | |
