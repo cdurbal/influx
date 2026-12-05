@@ -24,18 +24,19 @@ Budget e2e (CI) : 02 +5 s, 03 +4 s, 04 +3 s, 05 +5 s, 06 +3 s = **+20 s**, mesur
 (run 47144145346) ; un dépassement est un arrêt (le fondateur accorde ou on regroupe les cas). Visuel : local (+0 s CI).
 
 ## Critère de fin
-- [ ] Les 5 écrans et le parcours « Marque vérifiée » refondus en entier, FR et EN : table écran → commit → spec.
-- [ ] « Mes vérifications » (propriété, audience, contestation) et la page de marque parcourues sur `staging` par
-  le fondateur, FR et EN (F1).
-- [ ] Chaque `CA` de E14 et de E05b.1 couvert par un test nommé (identifiant `Tn` et `CA` dans le titre) ; liste
-  `playwright test --list` et `vitest list`.
-- [ ] N1 à N3 : 0 écart non accordé ; écarts accordés à F1 écrits en `R06b` §7.
-- [ ] axe 0 (RUI-AX) ; `pnpm check` vert ; `pnpm test:e2e` vert ; budget mesuré par spec en CI.
-- [ ] Invariants 2 et 3 : `git diff <ouverture>..HEAD --stat` des chemins interdits vide (sauf exceptions de A et de l'invariant 2) ;
-  RUI-T1 vert.
-- [ ] Anciens composants sans appelant supprimés (liste de A) ; `VerificationLineState`, `BrandVerificationBlock`
-  intacts pour RUF.
-- [ ] Revue groupée soldée ; I-4 attesté au commit de clôture si S l'exige.
+- [x] Les 5 écrans et le parcours « Marque vérifiée » refondus en entier, FR et EN : `run.md` § Mesures de clôture, table
+  écran → commit → spec (`9bc11785`, `7722e6cd`, `fc6d75f3`, `b02d8850`, `4147566e`).
+- [x] Parcours sur `staging` par le fondateur, FR et EN : F1 « les quatre points sont acceptés » (2026-12-05).
+- [x] Chaque `CA` de E14 et de E05b.1 nommé par un test : `run.md` § Table CA → test (`46c12868`) ; preuves partielles
+  ou locales notées au § Revue (RUIT-2).
+- [x] N1 à N3 : écarts accordés à F1 écrits en `R06b` §7 (`171d6c40`) ; passage `E2E_VISUAL=app` de clôture et réserve
+  EC-RUI-fix-4-1 : `run.md` § Mesures de clôture.
+- [x] axe 0 (RUI-AX) ; `pnpm check` vert ; `pnpm test:e2e` vert (346, au second passage ; RUI-C-1) ; budget en CI : `run.md` § Mesures de clôture.
+- [x] Invariants 2 et 3 : `git diff fe1cfe8e~1..HEAD --stat` des chemins interdits = `db-tests` (RUDT-6, deux fichiers) et
+  `route-models.ts` seuls ; `vitrine-*.json` intacts ; RUI-T1 vert (`tests/frozen-keys.test.ts`, dans `pnpm check`).
+- [x] Anciens composants sans appelant supprimés (`run.md`) ; `VerificationLineState`, `BrandVerificationBlock` présents.
+- [x] Revue groupée soldée (RUIT-1 à 5, RUIS-1 : `171d6c40`, `703645ba`, `1510e459`, `46c12868`) ; I-4 au commit de
+  clôture ; `check-security-review.ts fe1cfe8e~1 HEAD` : « security review markers: ok ».
 
 ## Écarts, décisions ouvertes, risques
 - Soldées avant le code (D95, `rui/modele-*.md`). Ouverte : E14-Q7 (`expert-marketing`, 01).

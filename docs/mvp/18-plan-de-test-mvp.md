@@ -2024,9 +2024,9 @@ chaque entrée portant le focus sur son champ), `status` de C29 contre la notice
 | 17 §6.1, `modele-archi.md` §2 | Enregistrement au fil : 5 pays en 1 s → 1 appel ; langue puis statut en 600 ms → 1 appel à deux champs ; aller-retour → 0 ; panne → 0 en 5 s, « Réessayer » → 1 ; jamais `companyName` | E20.2 (07), `PATCH` comptés |
 | 17 §6.3 | Repli fermé puis rouvert : mot vide, aucun appel ; mot faux : aucun appel ; chemin complet : page supprimée, `GET /v1/me` 401 | E20.7-T01 (09) |
 
-**Familles du jalon RUI (D95).** Détail, niveaux, commits, planchers et budget e2e (+20 s au plus) : `jalons/rui/annexe.md`
+**Familles du jalon RUI (D95).** Détail, niveaux, commits, planchers et budget e2e (+20 s au plus) : `archives/jalons/rui/annexe.md`
 § Tests. **RUI-T1** : clés réglementaires (valeurs FR et EN égales à celles de `fe1cfe8e` ; 67 clés de
-`jalons/rui/modele-secu.md` §2, `toBeVisible` dans la spec de l'écran) · **RUI-T2** : aucun nom de fichier envoyé ni affiché au
+`archives/jalons/rui/modele-secu.md` §2, `toBeVisible` dans la spec de l'écran) · **RUI-T2** : aucun nom de fichier envoyé ni affiché au
 dépôt d'une pièce · **RUI-T3** : page de marque sans site web, contact ni identifiant de marque, une seule lecture
 `brand-campaigns` par affichage · **RUI-T4** : couples N1 à N3 des 13 états de maquette, `E2E_VISUAL=app`, local · **RUI-T5** :
 états sans maquette · **RUI-AX** : axe 0 à 375 et 1 440, FR et EN.
