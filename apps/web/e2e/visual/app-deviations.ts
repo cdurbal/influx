@@ -1,8 +1,8 @@
 // The differences of the couples submitted to the founder (RUB line 11; 22-refonte-ux-ui/05 §3, §8):
 // each is either corrected by a `fix` or written in 06b §7 with the founder's consent, there is no
 // third way. RUB-11-D1 to D4 were granted at F1 of RUB (2026-11-27), the differences of RUE (RUE-02 to RUE-08)
-// at F1 of RUE (2026-12-03, « je valide la recette »), and all are written in 06b §7; those of RUI (RUI-02 to 04) are
-// `submitted`, awaiting its F1. app.spec.ts requires
+// at F1 of RUE (2026-12-03, « je valide la recette »), those of RUI (RUI-02 to RUI-05) at F1 of RUI (2026-12-05,
+// « les quatre points sont acceptés »), and all are written in 06b §7. app.spec.ts requires
 // exactly these differences: a new one fails, and so does one that no longer shows (a fix removes its
 // entry; a consent writes it in 06b §7 and keeps it here, its status changed). Pure data, read by
 // app.spec.ts and tests/visual-compare.test.ts.
@@ -620,7 +620,7 @@ function accountCountryLines(
 
 /**
  * The causes of the differences of the verification couples (RUI line 02; E14, rui/textes.md, modele-ux.md,
- * modele-secu.md), submitted to the founder at the F1 of RUI: none is granted yet (06b §7 receives those agreed).
+ * modele-secu.md), granted by the founder at the F1 of RUI (2026-12-05) and written in 06b §7.
  */
 const RUI_CAUSES = {
   back: {
@@ -710,12 +710,12 @@ function rui(
   lines: readonly string[],
 ): SubmittedDeviation {
   const { id, why } = RUI_CAUSES[cause];
-  return { id: `${id}${suffix}`, widths, lines, why, status: "submitted" };
+  return { id: `${id}${suffix}`, widths, lines, why, status: "granted" };
 }
 
 /**
  * The causes of the differences of the audience couples (RUI line 03; E14.3, rui/textes.md, modele-ux.md,
- * modele-secu.md), submitted to the founder at the F1 of RUI, as those of line 02.
+ * modele-secu.md), granted at the F1 of RUI, as those of line 02.
  */
 const RUI_03_CAUSES = {
   back: {
@@ -773,12 +773,12 @@ function rui03(
   lines: readonly string[],
 ): SubmittedDeviation {
   const { id, why } = RUI_03_CAUSES[cause];
-  return { id: `${id}${suffix}`, widths, lines, why, status: "submitted" };
+  return { id: `${id}${suffix}`, widths, lines, why, status: "granted" };
 }
 
 /**
  * The causes of the differences of the appeal couples (RUI line 04; E14.4, rui/textes.md, modele-ux.md),
- * submitted to the founder at the F1 of RUI, as those of lines 02 and 03.
+ * granted at the F1 of RUI, as those of lines 02 and 03.
  */
 const RUI_04_CAUSES = {
   back: {
@@ -828,12 +828,12 @@ function rui04(
   lines: readonly string[],
 ): SubmittedDeviation {
   const { id, why } = RUI_04_CAUSES[cause];
-  return { id: `${id}${suffix}`, widths, lines, why, status: "submitted" };
+  return { id: `${id}${suffix}`, widths, lines, why, status: "granted" };
 }
 
 /**
  * The causes of the differences of the brand page under an open campaign (RUI line 05; E05b.1, rui/textes.md,
- * modele-ux.md), submitted to the founder at the F1 of RUI, as those of lines 02 to 04.
+ * modele-ux.md), granted at the F1 of RUI, as those of lines 02 to 04.
  */
 const RUI_05_CAUSES = {
   back: {
@@ -891,7 +891,7 @@ function rui05(
   lines: readonly string[],
 ): SubmittedDeviation {
   const { id, why } = RUI_05_CAUSES[cause];
-  return { id: `${id}${suffix}`, widths, lines, why, status: "submitted" };
+  return { id: `${id}${suffix}`, widths, lines, why, status: "granted" };
 }
 
 /** The deviations of each couple of VISUAL_COUPLES, by its identifier. */

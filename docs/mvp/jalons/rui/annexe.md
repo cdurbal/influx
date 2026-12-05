@@ -39,8 +39,9 @@ Budget e2e (CI) : 02 +5 s, 03 +4 s, 04 +3 s, 05 +5 s, 06 +3 s = **+20 s**, mesur
 
 ## Écarts, décisions ouvertes, risques
 - Soldées avant le code (D95, `rui/modele-*.md`). Ouverte : E14-Q7 (`expert-marketing`, 01).
-- À soumettre en F1, puis `06b` §7 si accordés : lignes « F1 » de `modele-po.md` et `modele-ux.md` ; repli maquetté de
-  E14.3 (CA02) devenu section ouverte (`modele-secu.md` §2 ; `verif.advertiser.disclaimer` gelée telle quelle).
+- Lignes « F1 » de `modele-po.md` et `modele-ux.md`, repli maquetté de E14.3 (CA02) devenu section ouverte
+  (`modele-secu.md` §2 ; `verif.advertiser.disclaimer` gelée telle quelle) : accordés à F1 (2026-12-05), inscrits en
+  `R06b` §7 (fix-4).
 - Déjà tranchées : E14-Q4 retirée (D93 : aucune valeur constatée côté créateur) ; E14-Q8, Q9 (RU-27, D88 ; Q9 relève
   de E03.3, RUF) ; E05b-Q1, Q2, Q3, Q7, Q12, Q13 (D93) ; RU-23, RU-24, RU-37 (D87) ; RU-30 principe (D87).
 - Avis à venir : juriste (D34, libellés), RGPD (Lot 6) ; aucun ne bloque `main`.
@@ -57,7 +58,8 @@ Budget e2e (CI) : 02 +5 s, 03 +4 s, 04 +3 s, 05 +5 s, 06 +3 s = **+20 s**, mesur
 - EC-RUI-02-4 : ligne d'audience omise quand l'identifiant manque (maquette) ; demande d'audience expirée dite avec
   la phrase du code expiré, comme avant ; libellé de niveau en paragraphe, pas en titre (TK3.1, maquette `span`).
 - EC-RUI-02-5 : colonne des niveaux à `--size-property-label-reading-compact` (B) ; `--grid-verification-row` collerait
-  à la maquette : à trancher en F1 avec RUI-02-D1..D20 (`e2e/visual/app-deviations.ts`, dont icône info de C17).
+  à la maquette ; avec RUI-02-D1..D20 (`e2e/visual/app-deviations.ts`, dont icône info de C17) : accordés à F1
+  (2026-12-05), inscrits en `R06b` §7 (fix-4).
 - EC-RUI-02-6 : budget e2e +5 s non mesurable avant la CI ; estimation locale à 1 worker : environ +7 s
   (`verification-hub` 4,2 s, ajouts de `verification-lifecycle`) : à confronter à la CI, accord du fondateur si dépassé.
 - EC-RUI-05-1 : « En bref » sur C35 `figures` tel que livré, mis en grille par `BRAND_PAGE_GLANCE_CLASSES` ; une
@@ -71,6 +73,10 @@ Budget e2e (CI) : 02 +5 s, 03 +4 s, 04 +3 s, 05 +5 s, 06 +3 s = **+20 s**, mesur
   parcours (C17 `warning`).
 - EC-RUI-fix-3-1 : à deux décisions, les deux liens ont le même nom accessible (aucune clé neuve admise) ; seuls leur
   place, sous le retrait ou près des gestes, et l'échéance les distinguent ; rendu à deux liens non vu à l'écran.
+- EC-RUI-fix-4-1 : visuel local du 2026-12-05 : 11 couples RUI exacts ; `E14.1:hub` (S05, S07, S09) et
+  `E14.3:audience-accordee` (S09) rouges d'au plus 1,2 px sur des largeurs relevées le 2026-12-04 (dates semées au jour
+  réel, cause probable) ; mêmes éléments, `lines` intactes. `E14.3:audience` : un décalage de 4,8 px à 1 440 vu une
+  fois, puis 3 passages exacts sur 3. À solder à la clôture : un visuel qui ne dépende pas du jour.
 
 ## Revue
 Plage `c16c58b9..9f9ea812` (ouverture `fe1cfe8e` à fix-3 ; F1 sans commit), 2026-12-05 ; `testeur` et
