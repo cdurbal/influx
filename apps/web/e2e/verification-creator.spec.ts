@@ -34,10 +34,13 @@ import {
   EVIDENCE_FIXTURE,
   expectAxe,
   expectNothingForbidden,
+  expectStateReadOnly,
   fixed,
   grantAsAgent,
   grantAudienceAsAgent,
+  HUB,
   JOURNEY,
+  openNetworkRows,
   PDF_REPORT,
   NETWORKS_STEP,
   refuseAsAgent,
@@ -46,7 +49,6 @@ import {
   WIDTHS,
 } from "./support/verification";
 import enCreatorProfile from "@/locales/en/creator-profile.json" with { type: "json" };
-import frCreatorProfile from "@/locales/fr/creator-profile.json" with { type: "json" };
 
 /**
  * The send button, active and its colour transition over: the first piece enables it, and axe measures the
@@ -93,6 +95,7 @@ test("a creator proves the ownership of a network account in French, from the li
   // The line: nothing is verified, a row per level, the audience told to wait for the account BEFORE any
   // button (RG12), a line with no handle told so; no global badge anywhere (RG13).
   await open(page, NETWORKS_STEP.fr);
+  await openNetworkRows(page);
   await expect(accountRow(page)).toContainText(copy.line.absent.account);
   await expect(audienceRow(page)).toContainText(
     copy.line.absent.audienceNeedsAccount,
@@ -119,14 +122,21 @@ test("a creator proves the ownership of a network account in French, from the li
     .poll(() => page.evaluate(() => document.activeElement?.id))
     .toBe(fieldId);
 
+  // The profile only reads; the gesture is on « Mes vérifications », where its link leads (RUF-04).
+  await expectStateReadOnly(page, "fr");
+  await page
+    .locator('[data-verification-line="instagram"] a[data-verification-hub]')
+    .click();
+  await expect(title(page)).toHaveText(copy.hub.title);
+  await expect(
+    accountRow(page).getByRole("button", {
+      name: new RegExp(copy.line.cta.start),
+    }),
+  ).toBeVisible();
+
   // Step 1, nothing asked: what the badge states and does not state, what the brands read, and no request
   // exists yet (RG1, RG2, RG96).
-  await accountRow(page)
-    .getByRole("link", { name: new RegExp(copy.line.cta.start) })
-    .click();
-  await expect(page).toHaveURL(
-    new RegExp(`${JOURNEY.fr}\\?network=instagram$`),
-  );
+  await open(page, `${JOURNEY.fr}?network=instagram`);
   await expect(title(page)).toHaveText(
     copy.ownership.title.replace("{network}", network),
   );
@@ -179,7 +189,7 @@ test("a creator proves the ownership of a network account in French, from the li
   await reload(page);
   await expect(proceed).toBeVisible();
   await page.goBack();
-  await expect(title(page)).toHaveText(frCreatorProfile.page.title);
+  await expect(title(page)).toHaveText(copy.hub.title);
   await page.goForward();
   await expect(proceed).toBeVisible();
   expect(opened).toEqual([]);
@@ -264,6 +274,9 @@ test("a creator proves the ownership of a network account in French, from the li
   await expectAxe(page, "ownership, screen 3, fr", WIDTHS);
   await page.getByRole("link", { name: copy.hub.return }).click();
   await expect(title(page)).toHaveText(copy.hub.title);
+  // the code still lives: the one link of the hub leads back to it (L2FU-1), never a second request
+  await expect(accountRow(page).locator("a")).toHaveCount(1);
+  await expect(accountRow(page).locator("a")).toContainText(copy.line.cta.see);
   await open(page, NETWORKS_STEP.fr);
   await expect(accountRow(page)).toContainText(
     new RegExp(
@@ -271,22 +284,23 @@ test("a creator proves the ownership of a network account in French, from the li
         " \\d{1,2}(er)? \\S+ 20\\d\\d",
     ),
   );
-  // the code still lives: the one link leads back to it (L2FU-1), never a second request
-  await expect(accountRow(page).locator("a")).toHaveCount(1);
-  await expect(accountRow(page).locator("a")).toContainText(copy.line.cta.see);
+  await expectStateReadOnly(page, "fr");
 
   // The agent refuses for a reason about a piece, which an ownership does not hold (`missing_evidence`
   // leaves no delay, 0222): the sentence reopens the proof, « Redemander » leads back to the first screen,
   // a new draft carries a new code and is sent at once (L2E-25, C1).
   const [first] = await requestsOf(accountId);
   await refuseAsAgent(first!.id, agent.accountId, "missing_evidence");
-  await reload(page);
+  await open(page, HUB.fr);
   await expect(
     accountRow(page).locator('[data-reason="missing_evidence"]'),
   ).toContainText(copy.refusal.next.restartOwnership);
-  await accountRow(page)
-    .getByRole("link", { name: new RegExp(copy.line.cta.restart) })
-    .click();
+  await expect(
+    accountRow(page).getByRole("button", {
+      name: new RegExp(copy.line.cta.restart),
+    }),
+  ).toBeVisible();
+  await open(page, `${JOURNEY.fr}?network=instagram`);
   await page
     .getByRole("button", { name: copy.ownership.affirm.continue })
     .click();
@@ -308,15 +322,19 @@ test("a creator proves the ownership of a network account in French, from the li
   const [sent] = await requestsOf(accountId);
   await refuseAsAgent(sent!.id, agent.accountId, "ownership_not_proven");
   await reload(page);
+  // the profile dates the refusal; its reason and what next are read on the hub (RUF-04)
+  await expect(
+    accountRow(page).locator('[data-request="refused"]'),
+  ).toContainText(fixed(copy.state.refused));
+  await expectNothingForbidden(page, "[data-verification-line=instagram]");
+  await open(page, HUB.fr);
   const refusal = accountRow(page).locator(
     '[data-reason="ownership_not_proven"]',
   );
   await expect(refusal).toContainText(copy.refusal.reason.ownership_not_proven);
   await expect(refusal).toContainText(copy.refusal.next.restartOwnership);
   await expectNothingForbidden(page, "[data-verification-line=instagram]");
-  await accountRow(page)
-    .getByRole("link", { name: new RegExp(copy.line.cta.restart) })
-    .click();
+  await open(page, `${JOURNEY.fr}?network=instagram`);
   await expect(page.locator('[data-request="refused"]')).toContainText(
     copy.refusal.reason.ownership_not_proven,
   );
@@ -374,17 +392,13 @@ test("a creator proves the ownership of a network account in English, from the l
   });
 
   await open(page, NETWORKS_STEP.en);
-  await expect(title(page)).toHaveText(enCreatorProfile.page.title);
+  await expect(title(page)).toHaveText(enCreatorProfile.wizard.title);
   await expect(accountRow(page)).toContainText(copy.line.absent.account);
   await expect(audienceRow(page)).toContainText(
     copy.line.absent.audienceNeedsAccount,
   );
-  await accountRow(page)
-    .getByRole("link", { name: new RegExp(copy.line.cta.start) })
-    .click();
-  await expect(page).toHaveURL(
-    new RegExp(`${JOURNEY.en}\\?network=instagram$`),
-  );
+  await expectStateReadOnly(page, "en");
+  await open(page, `${JOURNEY.en}?network=instagram`);
   await expect(title(page)).toHaveText(
     copy.ownership.title.replace("{network}", network),
   );
@@ -422,10 +436,15 @@ test("a creator proves the ownership of a network account in English, from the l
 
   // The withdrawn badge of the other line: its reason with the apologies and no accusation (RG73), the
   // window written, then the contest and its outcome with a motive (RG77, CA52, CA53).
+  await expect(
+    page.locator('[data-verification-line="tiktok"] [data-revocation]'),
+  ).toContainText(fixed(copy.hub.revokedOn));
+  await open(page, HUB.en);
   const withdrawn = page.locator(
     '[data-verification-line="tiktok"] [data-contestable="revocation"]',
   );
-  await expect(withdrawn).toContainText(
+  const withdrawnLine = page.locator('[data-verification-line="tiktok"]');
+  await expect(withdrawnLine).toContainText(
     copy.verif.revoked.notice.replace(
       "{reason}",
       copy.revocation.reason.influx_error,
@@ -434,7 +453,7 @@ test("a creator proves the ownership of a network account in English, from the l
   await expect(withdrawn.locator("[data-appeal-window]")).toHaveText(
     copy.verif.dispute.open,
   );
-  await expect(withdrawn).not.toContainText(
+  await expect(withdrawnLine).not.toContainText(
     copy.revocation.reason.terms_breach,
   );
   await withdrawn.getByRole("link", { name: copy.appeal.cta }).click();
@@ -475,12 +494,10 @@ test("a creator proves the ownership of a network account in English, from the l
   const appealUrl = page.url();
   await main.getByRole("link", { name: copy.hub.return, exact: true }).click();
   await expect(title(page)).toHaveText(copy.hub.title);
-  await open(page, NETWORKS_STEP.en);
+  // followed up on its row of the hub, nothing left to contest
   await expect(
-    page.locator(
-      '[data-verification-line="tiktok"] [data-outcome="new_request_needed"]',
-    ),
-  ).toHaveText(copy.appeal.outcome.new_request_needed);
+    page.locator('[data-verification-line="tiktok"] [data-dispute="upheld"]'),
+  ).toContainText(fixed(copy.appeal.state.decided));
   await expect(page.locator("[data-contestable]")).toHaveCount(0);
 
   // E14.4-CA05: the issue upheld on the screen of the contest, with the way to ask again.
@@ -740,16 +757,19 @@ test("E14.3-T01, E14.3-T02, E14.3-CA01, E14.3-CA02, E14.3-CA03, E14.3-CA04, E14.
   // Refused for a piece too wide: the reason, what to do next, the way to deposit again (RG56, RG57).
   await refuseAsAgent(sent!.id, agent.accountId, "evidence_too_wide");
   await open(page, NETWORKS_STEP.fr);
+  await expect(
+    audienceRow(page).locator('[data-request="refused"]'),
+  ).toContainText(fixed(copy.state.refused));
+  await expectStateReadOnly(page, "fr");
+  await open(page, HUB.fr);
   const refusal = audienceRow(page).locator(
     '[data-reason="evidence_too_wide"]',
   );
   await expect(refusal).toContainText(copy.refusal.reason.evidence_too_wide);
   await expect(refusal).toContainText(copy.refusal.next.redeposit);
   await expect(
-    audienceRow(page).getByRole("link", {
-      name: new RegExp(copy.line.cta.audienceRestart),
-    }),
-  ).toBeVisible();
+    audienceRow(page).locator("[data-verification-action]"),
+  ).toContainText(copy.line.cta.audienceRestart);
   await expectNothingForbidden(page, "[data-verification-line=instagram]");
   // and on the journey itself: the refusal alone, its reason, what next, a new deposit at a button (E14.3-CA06)
   await open(page, `${AUDIENCE.fr}?network=instagram`);
@@ -806,12 +826,8 @@ test("E14.3-T02, RUI-AX: a creator deposits the evidence of an audience in Engli
 
   await open(page, NETWORKS_STEP.en);
   await expect(audienceRow(page)).toContainText(copy.line.absent.audience);
-  await audienceRow(page)
-    .getByRole("link", { name: new RegExp(copy.line.cta.audienceStart) })
-    .click();
-  await expect(page).toHaveURL(
-    new RegExp(`${AUDIENCE.en}\\?network=instagram$`),
-  );
+  await expectStateReadOnly(page, "en");
+  await open(page, `${AUDIENCE.en}?network=instagram`);
   const main = page.getByRole("main");
   await expect(
     main.getByText(copy.ownership.affirm.not.authenticity, { exact: true }),

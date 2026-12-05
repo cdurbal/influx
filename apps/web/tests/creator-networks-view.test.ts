@@ -16,13 +16,17 @@ import {
   engagementBasisPointsOf,
   engagementTextOf,
   formatFiguresDate,
+  hasLineError,
   holdsEveryPriorityFigure,
   holdsPriorityFigure,
   isProfileUrlShape,
   lineControlIdOf,
   lineDraftOf,
   lineErrorsOf,
+  lineNameOf,
   networkCodesOf,
+  networkLineStateOf,
+  openLinesAtArrival,
   planConfirmation,
   planLinePatch,
   singleLinePatch,
@@ -425,5 +429,62 @@ describe("L2D-13: the translations of the block (T16-L2D, 07 RG112, RG113)", () 
         /badge|capture|screenshot|tarif|price|€|\$/i,
       );
     }
+  });
+});
+
+describe("RUF-04: the state of a line in the list (E03.3-T03; E03-Q6)", () => {
+  const NOW = new Date("2026-09-01T10:00:00.000Z");
+
+  it("is complete with the handle, the link and the three figures, confirmed and dated", () => {
+    expect(networkLineStateOf(LINE, {}, false, NOW)).toBe("complete");
+    expect(networkLineStateOf(LINE, {}, true, NOW)).toBeNull();
+    for (const gap of [
+      { handle: null },
+      { profileUrl: null },
+      { postsLast30Days: null },
+      { figuresMeasuredAt: null },
+    ]) {
+      expect(
+        networkLineStateOf({ ...LINE, ...gap }, {}, false, NOW),
+        JSON.stringify(gap),
+      ).toBeNull();
+    }
+    expect(
+      networkLineStateOf(LINE, { followers: "count" }, false, NOW),
+    ).toBeNull();
+  });
+
+  it("says a refused link first, then figures past their 90 days", () => {
+    const later = new Date("2027-01-01T10:00:00.000Z");
+    expect(networkLineStateOf(LINE, {}, false, later)).toBe("stale");
+    expect(
+      networkLineStateOf(LINE, { profileUrl: "wrong_network" }, false, later),
+    ).toBe("wrongLink");
+  });
+
+  it("opens the main account of a step with a gap, and every line in error", () => {
+    const other = { ...LINE, id: "other", isPrimary: false };
+    expect(openLinesAtArrival([LINE, other], {}, false)).toEqual([]);
+    expect(openLinesAtArrival([LINE, other], {}, true)).toEqual([LINE.id]);
+    expect(
+      openLinesAtArrival(
+        [LINE, other],
+        { other: { profileUrl: "wrong_network" } },
+        false,
+      ),
+    ).toEqual(["other"]);
+    expect(hasLineError(undefined)).toBe(false);
+    expect(hasLineError({})).toBe(false);
+  });
+
+  it("tells two accounts of one network apart by their handle", () => {
+    const second = { ...LINE, id: "second", handle: "camille_voyage" };
+    expect(lineNameOf(LINE, [LINE], "Instagram")).toBe("Instagram");
+    expect(lineNameOf(LINE, [LINE, second], "Instagram")).toBe(
+      "Instagram camille_cuisine",
+    );
+    expect(
+      lineNameOf({ ...second, handle: null }, [LINE, second], "Instagram"),
+    ).toBe("Instagram");
   });
 });

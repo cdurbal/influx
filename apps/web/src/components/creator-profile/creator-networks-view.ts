@@ -397,6 +397,73 @@ export function holdsEveryPriorityFigure(line: CreatorNetworkLine): boolean {
   );
 }
 
+// --- The state of a line in the list (E03.3; ruf/modele-po.md E03-Q6) -------------------------
+
+/**
+ * What the head of a row says: « Complete », « Link to correct », « Figures from … », or nothing. A display state,
+ * never a missing field: those are the API's (RU-33).
+ */
+export type NetworkLineState = "complete" | "wrongLink" | "stale" | null;
+
+/**
+ * The state of a line: a link refused comes first, then figures past their 90 days; complete takes the handle, the
+ * link and the three priority metrics, confirmed and dated (`unconfirmed`: changed since the date), without an error.
+ */
+export function networkLineStateOf(
+  line: CreatorNetworkLine,
+  errors: LineFieldErrors,
+  unconfirmed: boolean,
+  now: Date,
+): NetworkLineState {
+  if (errors.profileUrl !== undefined) {
+    return "wrongLink";
+  }
+  if (areFiguresStale(line.figuresMeasuredAt, now)) {
+    return "stale";
+  }
+  const complete =
+    !unconfirmed &&
+    Object.keys(errors).length === 0 &&
+    (line.handle ?? "") !== "" &&
+    (line.profileUrl ?? "") !== "" &&
+    holdsEveryPriorityFigure(line) &&
+    line.figuresMeasuredAt !== null;
+  return complete ? "complete" : null;
+}
+
+/** Whether a field of the line is in error: the row then opens. */
+export function hasLineError(errors: LineFieldErrors | undefined): boolean {
+  return errors !== undefined && Object.keys(errors).length > 0;
+}
+
+/**
+ * The rows open when the step is reached (ruf/modele-ux.md §6): the main account if the step still misses something,
+ * and every line in error.
+ */
+export function openLinesAtArrival(
+  lines: readonly CreatorNetworkLine[],
+  errors: Readonly<Record<string, LineFieldErrors>>,
+  stepHasGap: boolean,
+): string[] {
+  return lines
+    .filter(
+      (line) => (stepHasGap && line.isPrimary) || hasLineError(errors[line.id]),
+    )
+    .map((line) => line.id);
+}
+
+/** The lines whose network is held twice: their name then takes the handle, which tells them apart. */
+export function lineNameOf(
+  line: CreatorNetworkLine,
+  lines: readonly CreatorNetworkLine[],
+  network: string,
+): string {
+  const twice =
+    lines.filter((other) => other.networkCode === line.networkCode).length > 1;
+  const handle = (line.handle ?? "").trim();
+  return twice && handle !== "" ? `${network} ${handle}` : network;
+}
+
 // --- The lines, as a list -------------------------------------------------------------------
 
 /** The network codes the creator may still add: the reference list, each code once, in its order. */

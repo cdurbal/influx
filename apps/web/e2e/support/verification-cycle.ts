@@ -30,6 +30,40 @@ export async function seedNetworkLine(
             ${handle === null ? null : (PROFILE_URLS[networkCode]?.(handle) ?? null)})`;
 }
 
+/** A line of network filled in, its three figures confirmed. */
+export type FilledNetworkLine = {
+  networkCode: string;
+  handle: string;
+  profileUrl: string;
+  followers: number;
+  posts: number;
+  comments: number;
+};
+
+/**
+ * The lines of a creator with none yet, the first the main account, their figures confirmed on a fixed
+ * day, so that the date a screen writes never changes (E03.3).
+ */
+export async function seedFilledNetworks(
+  accountId: string,
+  lines: readonly FilledNetworkLine[],
+): Promise<void> {
+  if (lines.length === 0) {
+    return;
+  }
+  await withSql(async (sql) => {
+    for (const [index, line] of lines.entries()) {
+      await sql`
+        insert into profiles.creator_social_accounts
+          (account_id, network_code, is_primary, handle, profile_url, followers_count,
+           posts_last_30_days, avg_comments_per_post, figures_measured_at)
+        values (${accountId}, ${line.networkCode}, ${index === 0}, ${line.handle},
+                ${line.profileUrl}, ${line.followers}, ${line.posts}, ${line.comments},
+                '2026-11-20T09:00:00Z')`;
+    }
+  });
+}
+
 async function lineIdOf(
   sql: Sql,
   accountId: string,

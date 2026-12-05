@@ -446,6 +446,9 @@ function LoadedProfile({
             labelOf={labelOf}
             bandLabelOf={(group, code) => bandLabelOf(t, group, code)}
             verification={verification}
+            stepLayerId={layerIds.step}
+            incomplete={missingOfStep(3, profile.missingRequired).length > 0}
+            readOnly={!editable}
           />
         </div>
       );
@@ -524,11 +527,11 @@ function LoadedProfile({
         name={t(`wizard.steps.${current}.title`)}
         intro={t(`wizard.steps.${current}.intro`)}
         badge={
-          current === 1 || current === 2 ? (
+          current <= 3 ? (
             <LayerBadge
               id={layerIds.step}
-              layer="public"
-              label={t("layer.public")}
+              layer={current === 3 ? "revealed" : "public"}
+              label={t(current === 3 ? "layer.revealed" : "layer.public")}
               wrap
             />
           ) : undefined
@@ -562,7 +565,11 @@ function LoadedProfile({
           </>
         }
       >
-        <fieldset disabled={!editable} className={SECTION_FIELDSET_CLASSES}>
+        {/* Step 3 freezes its fields itself: its rows still open on a frozen profile (E03.3). */}
+        <fieldset
+          disabled={!editable && current !== 3}
+          className={SECTION_FIELDSET_CLASSES}
+        >
           {content}
         </fieldset>
       </Wizard>

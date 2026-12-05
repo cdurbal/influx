@@ -19,7 +19,9 @@ import {
   COPY,
   expectAxe,
   expectNothingForbidden,
+  expectStateReadOnly,
   fixed,
+  HUB,
   NETWORKS_STEP,
   seedLines,
   WIDTHS,
@@ -134,33 +136,19 @@ test("a creator redeposits a badge to refresh without proving ownership again, s
   ).toHaveText(
     copy.verif.reconfirm.notice.replace("{network}", network.youtube),
   );
+  // The profile only reads: every gesture is on the hub (RUF-04).
+  await expectStateReadOnly(page, "fr", "youtube");
+
+  // A refusal, dated on its line; its reason and its contest are read on the hub.
   await expect(
-    reconfirm.getByRole("link", { name: new RegExp(copy.line.cta.reconfirm) }),
-  ).toHaveCount(1);
-
-  // A verification an agent opened (D83): sent at once, the row offers « Voir la demande » to the journey of
-  // the line (followed at the end of the case, L2FU-1).
-  const see = lineRow(page, "twitch").getByRole("link", {
-    name: new RegExp(copy.line.cta.see),
-  });
-  await expect(see).toHaveCount(1);
-  const seeHref = (await see.getAttribute("href")) ?? "";
-  expect(seeHref).toMatch(/\/propriete\?network=twitch$/);
-
-  // A refusal, the window to contest it written in days from the setting, and the way there (RG77, CA52).
-  const refused = lineRow(page, "tiktok");
-  await expect(refused.locator('[data-request="refused"]')).toContainText(
-    copy.refusal.reason.ownership_not_proven,
-  );
-  await expect(refused.locator("[data-appeal-window]")).toHaveText(
-    copy.verif.dispute.open,
-  );
+    lineRow(page, "tiktok").locator('[data-request="refused"]'),
+  ).toContainText(fixed(copy.state.refused));
   await expectNothingForbidden(page, '[data-verification-line="instagram"]');
 
   // The same states on « Mes vérifications » (E14.1): the banner holds what is due and that alone (the audience
   // to refresh, the account to reconfirm, the refusal open to appeal; neither the request an agent opened),
   // each badge with its date, the refusal with its reason, what to do, the contest and its closing day.
-  await open(page, "/fr/compte/verifications");
+  await open(page, HUB.fr);
   const hub = page.getByRole("main");
   await expect(
     hub.getByText("3 vérifications demandent votre attention"),
@@ -180,7 +168,19 @@ test("a creator redeposits a badge to refresh without proving ownership again, s
       name: new RegExp(copy.line.cta.reconfirm),
     }),
   ).toBeVisible();
+  // A verification an agent opened (D83): sent at once, the row offers « Voir la demande » to the journey of
+  // the line (followed at the end of the case, L2FU-1).
+  const see = lineRow(page, "twitch").getByRole("link", {
+    name: new RegExp(copy.line.cta.see),
+  });
+  await expect(see).toHaveCount(1);
+  const seeHref = (await see.getAttribute("href")) ?? "";
+  expect(seeHref).toMatch(/\/propriete\?network=twitch$/);
+  // A refusal, the window to contest it written in days from the setting, and the way there (RG77, CA52).
   const refusedOnHub = lineRow(page, "tiktok");
+  await expect(
+    refusedOnHub.locator('[data-reason="ownership_not_proven"]'),
+  ).toContainText(copy.refusal.reason.ownership_not_proven);
   await expect(
     refusedOnHub.locator('[data-reason="ownership_not_proven"]'),
   ).toContainText(copy.refusal.next.restartOwnership);
@@ -193,10 +193,9 @@ test("a creator redeposits a badge to refresh without proving ownership again, s
   );
   await expectNothingForbidden(page, '[data-verification-line="instagram"]');
   await expectAxe(page, "my verifications, states, fr", WIDTHS);
-  await open(page, NETWORKS_STEP.fr);
 
   // The contest of the refusal: the decision, the window and its closing day, the four reasons, no attachment.
-  await lineRow(page, "tiktok")
+  await refusedOnHub
     .getByRole("link", { name: new RegExp(copy.appeal.cta) })
     .click();
   await expect(page).toHaveURL(
@@ -298,21 +297,15 @@ test("a creator redeposits a badge to refresh without proving ownership again, s
     lineRow(page, "tiktok").locator('[data-dispute="open"]'),
   ).toContainText(fixed(copy.appeal.state.open));
   await expect(page.locator("[data-contestable]")).toHaveCount(0);
-  // and on its line of the profile
+  // its line of the profile still dates the refusal, and offers no contest
   await open(page, NETWORKS_STEP.fr);
   await expect(
-    lineRow(page, "tiktok").locator('[data-dispute="open"]'),
-  ).toContainText(fixed(copy.appeal.state.open));
+    lineRow(page, "tiktok").locator('[data-request="refused"]'),
+  ).toContainText(fixed(copy.state.refused));
   await expect(page.locator("[data-contestable]")).toHaveCount(0);
 
-  // The redeposit, from the same profile: no proof of ownership asked again while the identifier is
-  // unchanged (CA48).
-  await audienceRow(page)
-    .getByRole("link", { name: new RegExp(copy.line.cta.audienceRefresh) })
-    .click();
-  await expect(page).toHaveURL(
-    new RegExp(`${AUDIENCE.fr}\\?network=instagram$`),
-  );
+  // The redeposit: no proof of ownership asked again while the identifier is unchanged (CA48).
+  await open(page, `${AUDIENCE.fr}?network=instagram`);
   await expect(page.locator("[data-audience-locked]")).toHaveCount(0);
   await expect(
     page.getByRole("main").getByText(copy.audience.affirm.refresh),

@@ -36,6 +36,7 @@ import { KeyFigures } from "@/components/member/ui/KeyFigures";
 import { LayerBadge } from "@/components/member/ui/LayerBadge";
 import { LogoPlate } from "@/components/member/ui/LogoPlate";
 import { MediaGallery } from "@/components/member/ui/MediaGallery";
+import { NetworkAccordion } from "@/components/member/ui/NetworkAccordion";
 import { Notice } from "@/components/member/ui/Notice";
 import { NumberedSteps } from "@/components/member/ui/NumberedSteps";
 import { OtpField } from "@/components/member/ui/OtpField";
@@ -336,6 +337,14 @@ const RENDERINGS = {
       title: "Title",
       closeLabel: "Close",
       emptyLabel: "None",
+    }),
+  ],
+  NetworkAccordion: [
+    shape("list", NetworkAccordion, {
+      networks: [],
+      onToggle: () => undefined,
+      onPrimary: () => undefined,
+      labels: { primary: (name) => name, makePrimary: (name) => name },
     }),
   ],
   Notice: [shape("notice", Notice, { tone: "info", children: "Body" })],

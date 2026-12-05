@@ -15,7 +15,7 @@
 // the availability with its date. A creator seeded in the local stack with its storefront
 // (no code, no mail); the texts are the locale files', never copies.
 import { connectAsMigrationRole } from "@influx/test-kit/db";
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import enBrandProfile from "@/locales/en/brand-profile.json" with { type: "json" };
 import enCreatorProfile from "@/locales/en/creator-profile.json" with { type: "json" };
 import frBrandProfile from "@/locales/fr/brand-profile.json" with { type: "json" };
@@ -387,7 +387,7 @@ async function expectStepTwo(
   );
 }
 
-test("a creator in French: the wizard, step 1 and its internal zone, the steps in the address, the save that fails and comes back, then steps 2 to 5 (07 RG23, RG27, RG111, CA3, CA6, CA29; E03.1-T01 to T05)", async ({
+test("a creator in French: the wizard, step 1 and its internal zone, the steps in the address, the save that fails and comes back, then steps 2 to 5 (07 RG23, RG27, RG111, CA3, CA6, CA29; E03.1-T01 to T05, E03.3-T01 to T03)", async ({
   page,
 }) => {
   const copy = COPY.fr.own;
@@ -538,27 +538,42 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
     .getByLabel(new RegExp(`^${copy.networks.add.label}`))
     .selectOption({ label: COPY.fr.brand.reference.network.instagram });
   const instagram = page.locator('[data-network-line="instagram"]');
+  // E03.3-CA02, CA03: the star of the only line says the main account; a line just added is open, its first field
+  // focused.
+  const star = (line: Locator, key: "current" | "make", network: string) =>
+    line.getByRole("button", {
+      name: copy.networks.primary[key].replace("{network}", network),
+    });
+  const instagramName = COPY.fr.brand.reference.network.instagram;
+  const tiktokName = COPY.fr.brand.reference.network.tiktok;
+  await expect(star(instagram, "current", instagramName)).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await expect(
-    instagram.getByRole("radio", { name: copy.networks.primary.label }),
-  ).toBeChecked();
+    instagram.getByLabel(new RegExp(`^${copy.networks.fields.handle.label}`)),
+  ).toBeFocused();
   const fieldNames = await instagram
-    .locator("input:not([type=radio])")
+    .locator("input")
     .evaluateAll((inputs) =>
       inputs.map((input) => (input as HTMLInputElement).name.slice(37)),
     );
   expect(fieldNames).toEqual([
     "handle",
     "profileUrl",
-    "pseudonym",
     "followers",
     "posts",
     "comments",
+    "pseudonym",
     "reach",
     "engagement",
   ]);
   await expect(page.getByText(copy.priorityMetrics.explain)).toBeVisible();
   await expect(page.getByText(copy.posts30d.hint)).toBeVisible();
   await expect(page.getByText(copy.comments.hint)).toBeVisible();
+  // The optional values wait in the fold of the line.
+  await expect(page.getByText(copy.engagement.unverified)).toBeHidden();
+  await instagram.locator("details[data-fold] summary").click();
   await expect(page.getByText(copy.engagement.unverified)).toBeVisible();
   const typeIn = (label: string, value: string) =>
     instagram.getByLabel(new RegExp(`^${label}`)).fill(value);
@@ -571,6 +586,8 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
   await typeIn(names.posts.label, "12");
   await typeIn(names.comments.label, "85");
   await expect(instagram.getByText(copy.issues.wrong_network)).toBeVisible();
+  const head = instagram.locator("[data-network-head]");
+  await expect(head).toContainText(copy.networks.state.wrongLink);
   await expect
     .poll(async () => (await linesOf(accountId))[0])
     .toMatchObject({
@@ -603,6 +620,10 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
   await expect
     .poll(async () => (await linesOf(accountId))[0]?.dated)
     .toBe(true);
+  await expect(head).toContainText(copy.summary.complete);
+  await expect(announcer(page)).toHaveText(
+    copy.networks.state.completed.replace("{network}", instagramName),
+  );
 
   // The bands the brands will see, derived by the system from the exact figures (RG22, RG114, RG115), under each of the
   // three metrics (L2DU-7).
@@ -627,6 +648,11 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
   await expect
     .poll(async () => (await linesOf(accountId))[0]?.url)
     .toBe("https://www.instagram.com/camille");
+  // RUBS-5: the link typed is a value of its field, never a link of the page.
+  await expect(page.locator('main a[href^="http"]')).toHaveCount(0);
+  await expectNoAxeViolation(page, "my creator profile, step 3, fr, 1440", {
+    wcag22: true,
+  });
 
   // Step 4 (CA26 to CA28): every label is about the audience; 140 in a dimension is refused and told, nothing of the
   // audience is saved meanwhile; 70 is accepted and the 30 left read "others", which the API says and the screen never
@@ -803,41 +829,70 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
     wcag22: true,
   });
 
-  // CA11 on step 3 again: choosing the main account on a second line unchecks the first, and the screen says so.
+  // CA11 on step 3 again: the star of a second line takes the main account from the first, and the screen says so. The
+  // step has no gap left: its rows arrive closed, and a click anywhere on a head opens one (E03.3-CA03).
   await segment(page, 3).click();
   await expect(stepHeading(page, "fr", 3)).toBeFocused();
+  const toggle = (line: Locator, network: string) =>
+    line.getByRole("button", { name: network, exact: true });
+  await expect(toggle(instagram, instagramName)).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
+  const box = await instagram.locator("[data-network-head]").boundingBox();
+  await instagram
+    .locator("[data-network-head]")
+    .click({ position: { x: box!.width - 12, y: box!.height / 2 } });
+  await expect(toggle(instagram, instagramName)).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
   await page
     .getByLabel(new RegExp(`^${copy.networks.add.label}`))
-    .selectOption({ label: COPY.fr.brand.reference.network.tiktok });
+    .selectOption({ label: tiktokName });
   const tiktok = page.locator('[data-network-line="tiktok"]');
+  await expect(toggle(tiktok, tiktokName)).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
+  await expect(star(tiktok, "make", tiktokName)).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+  await star(tiktok, "make", tiktokName).click();
+  await expect(announcer(page)).toHaveText(
+    copy.networks.primary.moved
+      .replace("{to}", tiktokName)
+      .replace("{from}", instagramName),
+  );
+  await expect(star(tiktok, "current", tiktokName)).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(star(instagram, "make", instagramName)).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+  await star(tiktok, "current", tiktokName).click();
+  await expect(announcer(page)).toHaveText(
+    copy.networks.primary.already.replace("{network}", tiktokName),
+  );
   await expect(
-    tiktok.getByRole("radio", { name: copy.networks.primary.label }),
-  ).not.toBeChecked();
-  await tiktok
-    .getByRole("radio", { name: copy.networks.primary.label })
-    .click();
-  // L2DU-9: the notice is in the line that became the main one, under its button, not above the lines.
-  await expect(
-    tiktok.getByText(
-      copy.networks.primary.moved
-        .replace("{to}", COPY.fr.brand.reference.network.tiktok)
-        .replace("{from}", COPY.fr.brand.reference.network.instagram),
-    ),
-  ).toBeVisible();
-  await expect(
-    instagram.getByRole("radio", { name: copy.networks.primary.label }),
-  ).not.toBeChecked();
+    page.locator("[data-network-head] button[aria-pressed=true]"),
+  ).toHaveCount(1);
   await expect
     .poll(async () => (await linesOf(accountId)).map((l) => l.primary))
     .toEqual([false, true]);
 
-  // L2DU-10: a removal is asked in the line, before the call: "Garder" gives it up and the focus goes back to
-  // "Retirer" (the removal itself is the call of 09, proved by the API).
+  // L2DU-10: a removal is asked in the line, before the call: "Garder" has the focus, gives the removal up and the
+  // focus goes back to "Retirer"; confirmed, it is said and the focus goes to the line that took its place.
   const removeOf = (network: string) =>
     instagram.getByRole("button", {
       name: copy.networks.removeNamed.replace("{network}", network),
     });
-  const instagramName = COPY.fr.brand.reference.network.instagram;
+  const keep = instagram.getByRole("button", {
+    name: copy.networks.removeKeepNamed.replace("{network}", instagramName),
+  });
   await removeOf(instagramName).click();
   await expect(
     instagram.getByText(
@@ -845,13 +900,21 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
     ),
   ).toBeVisible();
   await expect(page.locator("[data-network-line]")).toHaveCount(2);
-  await instagram
-    .getByRole("button", {
-      name: copy.networks.removeKeepNamed.replace("{network}", instagramName),
-    })
-    .click();
+  await expect(keep).toBeFocused();
+  await keep.click();
   await expect(removeOf(instagramName)).toBeFocused();
   await expect(page.locator("[data-network-line]")).toHaveCount(2);
+  await removeOf(instagramName).click();
+  await instagram
+    .getByRole("button", {
+      name: copy.networks.removeNow.replace("{network}", instagramName),
+    })
+    .click();
+  await expect(page.locator("[data-network-line]")).toHaveCount(1);
+  await expect(announcer(page)).toHaveText(
+    copy.networks.removed.replace("{network}", instagramName),
+  );
+  await expect(toggle(tiktok, tiktokName)).toBeFocused();
 });
 
 test("a creator in English: step 1 at 375 then 1 440 px, a step left with gaps, then steps 3 to 5, no French left (07 RG112)", async ({
@@ -900,6 +963,16 @@ test("a creator in English: step 1 at 375 then 1 440 px, a step left with gaps, 
   await seedYoutubeLine(accountId);
   await open(page, stepPath("en", 3));
   const youtube = page.locator('[data-network-line="youtube"]');
+  // Figures past their 90 days are said on the head of the closed line.
+  await expect(youtube.locator("[data-network-head]")).toContainText(
+    copy.networks.state.stale.split("{")[0]!.trim(),
+  );
+  await youtube
+    .getByRole("button", {
+      name: COPY.en.brand.reference.network.youtube,
+      exact: true,
+    })
+    .click();
   await expect(
     youtube.getByText(copy.reference.audience_band.nano),
   ).toBeVisible();
@@ -925,6 +998,11 @@ test("a creator in English: step 1 at 375 then 1 440 px, a step left with gaps, 
   await expect(
     page.getByLabel(new RegExp(`^${copy.networks.add.label}`)),
   ).toBeVisible();
+  await page.setViewportSize({ width: 375, height: 900 });
+  await expectNoAxeViolation(page, "my creator profile, step 3, en, 375", {
+    wcag22: true,
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
   shown.push(await page.locator("main").innerText());
 
   // Steps 4 and 5 in English: the audience labels about the audience, the offer without a tariff.

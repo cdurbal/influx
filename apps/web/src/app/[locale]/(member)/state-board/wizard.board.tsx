@@ -6,14 +6,17 @@ import {
   FileUploadList,
   type FileUploadFile,
 } from "@/components/member/ui/FileUploadList";
+import { NetworkAccordion } from "@/components/member/ui/NetworkAccordion";
 import { NumberedSteps } from "@/components/member/ui/NumberedSteps";
 import { Notice } from "@/components/member/ui/Notice";
 import { OtpField } from "@/components/member/ui/OtpField";
 import { Recap } from "@/components/member/ui/Recap";
+import { StatusBadge } from "@/components/member/ui/StatusBadge";
 import { TextField } from "@/components/member/ui/TextField";
 import { Wizard } from "@/components/member/ui/Wizard";
 import type { SaveState } from "@/components/member/ui/save-status-classes";
 import type { WizardStepState } from "@/components/member/ui/wizard-classes";
+import { CircleCheckIcon, TriangleAlertIcon } from "@/components/ui/icons";
 import { BoardSection, BoardState } from "./board-section.board";
 
 // The cells that hold a wizard are named « page-header-… »: a wizard writes the `h1` of its page, and the guard of the
@@ -174,6 +177,22 @@ const TEXTS = {
     codes: "Saisir les deux codes reçus",
   },
   stepsBody: "Un code part ensuite à chacune des deux adresses.",
+  networksTitle: "Accordéon des réseaux",
+  networksNote:
+    "C44 : une ligne par réseau, sous des filets ; le nom ouvre la ligne (toute la tête est sa zone), plusieurs lignes " +
+    "restent ouvertes. L'étoile désigne le compte principal, un seul, dit par son nom et aria-pressed, jamais par la " +
+    "couleur seule. L'état de la ligne est écrit avant le chevron ; la ligne ouverte passe sur la surface relevée.",
+  networksStates: {
+    closed: "Fermées : complet, lien à corriger",
+    open: "Une ligne ouverte",
+    readOnly: "Lecture seule",
+  },
+  networksNames: ["Instagram", "TikTok"],
+  networksComplete: "Complet",
+  networksWrongLink: "Lien à corriger",
+  networksPanel: "Les champs du réseau, posés par l'écran.",
+  networksPrimary: (name: string) => `Compte principal : ${name}`,
+  networksMakePrimary: (name: string) => `Faire de ${name} le compte principal`,
 } as const;
 
 const STEP_COUNT = TEXTS.stepNames.length;
@@ -649,6 +668,89 @@ function FileUploadStates() {
   );
 }
 
+/** The accordion as a screen drives it: the rows open on their name, the star moves the main account. */
+function NetworksDemo({
+  cell,
+  opened = [],
+  readOnly,
+}: {
+  cell: string;
+  opened?: readonly number[];
+  readOnly?: boolean;
+}) {
+  const [open, setOpen] = useState<ReadonlySet<string>>(
+    () => new Set(opened.map((index) => `board-network-${cell}-${index}`)),
+  );
+  const [primary, setPrimary] = useState(`board-network-${cell}-0`);
+  return (
+    <NetworkAccordion
+      className="w-full"
+      readOnly={readOnly}
+      labels={{
+        primary: TEXTS.networksPrimary,
+        makePrimary: TEXTS.networksMakePrimary,
+      }}
+      onPrimary={setPrimary}
+      onToggle={(id) =>
+        setOpen((previous) => {
+          const next = new Set(previous);
+          if (!next.delete(id)) {
+            next.add(id);
+          }
+          return next;
+        })
+      }
+      networks={TEXTS.networksNames.map((name, index) => {
+        const id = `board-network-${cell}-${index}`;
+        return {
+          id,
+          name,
+          primary: id === primary,
+          complete: index === 0,
+          open: open.has(id),
+          summary:
+            index === 0 ? (
+              <StatusBadge tone="success" icon={CircleCheckIcon}>
+                {TEXTS.networksComplete}
+              </StatusBadge>
+            ) : (
+              <StatusBadge
+                tone="warning"
+                variant="text"
+                icon={TriangleAlertIcon}
+              >
+                {TEXTS.networksWrongLink}
+              </StatusBadge>
+            ),
+          children: (
+            <p className="text-sm text-text-secondary">{TEXTS.networksPanel}</p>
+          ),
+        };
+      })}
+    />
+  );
+}
+
+function NetworkStates() {
+  return (
+    <BoardSection
+      component="network-accordion"
+      title={TEXTS.networksTitle}
+      note={TEXTS.networksNote}
+    >
+      <BoardState state="closed" label={TEXTS.networksStates.closed}>
+        <NetworksDemo cell="closed" />
+      </BoardState>
+      <BoardState state="open" label={TEXTS.networksStates.open}>
+        <NetworksDemo cell="open" opened={[0]} />
+      </BoardState>
+      <BoardState state="read-only" label={TEXTS.networksStates.readOnly}>
+        <NetworksDemo cell="read-only" readOnly />
+      </BoardState>
+    </BoardSection>
+  );
+}
+
 export function WizardBoard() {
   return (
     <>
@@ -658,6 +760,7 @@ export function WizardBoard() {
       <StepsStates />
       <CodeBoxStates />
       <FileUploadStates />
+      <NetworkStates />
     </>
   );
 }

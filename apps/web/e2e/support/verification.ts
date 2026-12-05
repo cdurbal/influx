@@ -33,6 +33,11 @@ export const NETWORKS_STEP = {
   fr: `${PROFILE.fr}?step=3`,
   en: `${PROFILE.en}?step=3`,
 } as const;
+/** « Mes vérifications » (E14.1), where every gesture of a verification is made (RUF-04). */
+export const HUB = {
+  fr: "/fr/compte/verifications",
+  en: "/en/account/verifications",
+} as const;
 export const JOURNEY = {
   fr: "/fr/compte/profil/verification/propriete",
   en: "/en/account/profile/verification/ownership",
@@ -132,6 +137,33 @@ export async function grantAsAgent(
               'account_verified', ${agentId}, now(), 'public_profile',
               ${`handle_${accountId.slice(0, 8)}`}, 'active')`;
   });
+}
+
+/** Every row of step 3 opened: a closed row hides what it holds, the state of its verification included (E03.3). */
+export async function openNetworkRows(page: Page): Promise<void> {
+  const toggles = page.locator("[data-network-head] h3 button");
+  await expect(toggles.first()).toBeVisible();
+  for (const toggle of await toggles.all()) {
+    if ((await toggle.getAttribute("aria-expanded")) === "false") {
+      await toggle.click();
+    }
+  }
+}
+
+/** Step 3 reads a verification and asks nothing (RUF-04): no button in its block, its one link leads to the hub. */
+export async function expectStateReadOnly(
+  page: Page,
+  language: "fr" | "en",
+  network = "instagram",
+): Promise<void> {
+  const block = page.locator(`[data-verification-line="${network}"]`);
+  // CSS, not roles: what a closed row hides counts too.
+  await expect(block.locator("button")).toHaveCount(0);
+  await expect(block.locator("a[data-verification-hub]")).toHaveAttribute(
+    "href",
+    `${HUB[language]}#reseau-${network}`,
+  );
+  await expect(block.locator("a")).toHaveCount(1);
 }
 
 export const accountRow = (page: Page) =>

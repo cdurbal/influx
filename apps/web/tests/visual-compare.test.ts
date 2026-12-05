@@ -528,7 +528,7 @@ describe("the couples mockup ↔ application", () => {
     ...overrides,
   });
 
-  it("are valid: the four states of the member shell from RUB line 11, the four of the entry from RUE line 02, the four of the code from RUE line 03, the three of the details from RUE line 04, the five of the account from RUE lines 07 and 08 the four of the verifications from RUI line 02 and the four of the audience from RUI line 03 and the brand page from RUI line 05 and the two steps of the profile wizard from RUF line 03, each a couple that can be compared", () => {
+  it("are valid: the four states of the member shell from RUB line 11, the four of the entry from RUE line 02, the four of the code from RUE line 03, the three of the details from RUE line 04, the five of the account from RUE lines 07 and 08 the four of the verifications from RUI line 02 and the four of the audience from RUI line 03 and the brand page from RUI line 05 and the two steps of the profile wizard from RUF line 03 and the two states of its third step from RUF line 04, each a couple that can be compared", () => {
     expect(VISUAL_COUPLES.map((each) => each.id)).toEqual([
       "E01.0:marque-neuve",
       "E01.0:marque",
@@ -566,6 +566,8 @@ describe("the couples mockup ↔ application", () => {
       "E05b.1:createur",
       "E03.1:etape-1",
       "E03.2:etape-2",
+      "E03.3:etape-3",
+      "E03.3:etape-3-tout",
     ]);
     expect(new Set(VISUAL_COUPLES.map((each) => each.mockup.file))).toEqual(
       new Set([

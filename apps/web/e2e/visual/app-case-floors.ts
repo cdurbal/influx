@@ -7,8 +7,8 @@
 // of the member shell, N1 to N3 in four windows), the deliberate difference of the application seen at
 // each level, and the refusal of a request out of the front; RUI line 02: the four states of the verifications;
 // RUI line 03: the four states of the audience; RUI line 04: the four states of the appeal; RUI line 05:
-// the brand page under an open campaign; RUF line 03: steps 1 and 2 of the wizard of a creator's profile.
+// the brand page under an open campaign; RUF lines 03 and 04: steps 1 to 3 of the wizard of a creator's profile.
 // Raised, never lowered.
 export const CASE_FLOORS: Readonly<Record<string, number>> = {
-  "e2e/visual/app.spec.ts": 38,
+  "e2e/visual/app.spec.ts": 40,
 };

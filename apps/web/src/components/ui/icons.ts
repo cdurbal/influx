@@ -48,6 +48,7 @@ export {
   Share2 as ShareIcon,
   Smartphone as SmartphoneIcon,
   Sparkles as SparklesIcon,
+  Star as StarIcon,
   Trash2 as Trash2Icon,
   TrendingUp as TrendingUpIcon,
   TriangleAlert as TriangleAlertIcon,

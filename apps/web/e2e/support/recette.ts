@@ -35,10 +35,12 @@ import { seedReviewEntry, withdrawReviewEntries } from "./review-queue";
 import { seedLines } from "./verification";
 import {
   seedBadge,
+  seedFilledNetworks,
   seedNetworkLine,
   seedRefusal,
   seedRevokedBadge,
   withSql,
+  type FilledNetworkLine,
 } from "./verification-cycle";
 import {
   BACKOFFICE_DATA,
@@ -149,6 +151,11 @@ export async function loadCreatorSpace(
     verification?: boolean | readonly CreatorVerificationLine[];
     /** With `verification`: more lines of networks, with a handle or with nothing filled in yet. */
     networks?: readonly { networkCode: string; handle: string | null }[];
+    /**
+     * With `bare`: lines of networks filled in, the first the main one, their figures confirmed on a fixed day, so that
+     * the date a screen writes never changes (E03.3).
+     */
+    filledNetworks?: readonly FilledNetworkLine[];
     brandPage?: boolean;
   } = {},
 ): Promise<CreatorSpace> {
@@ -206,6 +213,7 @@ export async function loadCreatorSpace(
       brandCampaigns,
     };
   }
+  await seedFilledNetworks(member.accountId, options.filledNetworks ?? []);
   if (options.verification === undefined || options.verification === false) {
     return {
       accountId: member.accountId,

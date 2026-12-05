@@ -1215,8 +1215,9 @@ const BRAND_PAGE_COUPLE: VisualCouple = {
   ],
 };
 
-// The wizard of a creator's profile (RUF-02, RUF-03; E03.1 and E03.2, matrix of E03a-profil-createur-etapes.md),
-// against proto-profil.html: a creator with nothing written, who types what the mockup shows. The pause of the
+// The wizard of a creator's profile (RUF-02 to RUF-04; E03.1 to E03.3, matrix of E03a-profil-createur-etapes.md),
+// against proto-profil.html: a creator with nothing written, who types what the mockup shows (step 3: the three lines
+// of the mockup are written beforehand). The pause of the
 // automatic save never ends on the frozen clock, so the foot reads « Enregistré automatiquement » as the mockup does.
 const WIZARD = "[data-wizard]";
 const WIZARD_META = `${WIZARD} ol + div`;
@@ -1293,6 +1294,145 @@ const WIZARD_COUPLE_LINES: VisualCouple["matrix"] = [
     app: `${WIZARD_FOOT} > button:last-child`,
   },
 ];
+
+const NETWORKS = '[data-section="networks"]';
+const networkLine = (code: string) => `[data-network-line="${code}"]`;
+
+/** The three lines of the mockup; TikTok's link is typed afterwards, to another network, as the mockup shows it. */
+const MOCKUP_NETWORKS = [
+  {
+    networkCode: "instagram",
+    handle: "@lea.cuisine.vegetale",
+    profileUrl: "https://www.instagram.com/lea.cuisine.vegetale",
+    followers: 48200,
+    posts: 14,
+    comments: 62,
+  },
+  {
+    networkCode: "tiktok",
+    handle: "@lea.cuisine",
+    profileUrl: "https://www.tiktok.com/@lea.cuisine",
+    followers: 6300,
+    posts: 5,
+    comments: 18,
+  },
+  {
+    networkCode: "youtube",
+    handle: "@leacuisine",
+    profileUrl: "https://www.youtube.com/@leacuisine",
+    followers: 12400,
+    posts: 4,
+    comments: 35,
+  },
+] as const;
+
+/** Opens or closes the row of a network, whatever it was at arrival. */
+async function setRow(page: Page, code: string, open: boolean): Promise<void> {
+  const toggle = page.locator(`${networkLine(code)} h3 button`);
+  if ((await toggle.getAttribute("aria-expanded")) !== String(open)) {
+    await toggle.click();
+  }
+}
+
+/** TikTok's link to another network, refused by the API; then the rows the state of the mockup opens. */
+function typeNetworks(all: boolean): (page: Page) => Promise<void> {
+  return async (page) => {
+    await setRow(page, "tiktok", true);
+    await page
+      .locator(`${networkLine("tiktok")} input[name$="-profileUrl"]`)
+      .fill("https://www.instagram.com/lea.cuisine");
+    await page.locator("body").click({ position: { x: 1, y: 1 } });
+    // The pause of the automatic save is a timer: it only ends when the frozen clock is run.
+    await page.clock.runFor(PAUSE_OF_SAVE_MS);
+    await page
+      .locator(`${networkLine("tiktok")} [aria-invalid="true"]`)
+      .waitFor();
+    await setRow(page, "instagram", true);
+    await setRow(page, "tiktok", all);
+    await setRow(page, "youtube", all);
+    await page.clock.runFor(SETTLE_DELAY_MS);
+  };
+}
+
+/** Longer than the pause before a typed value is saved. */
+const PAUSE_OF_SAVE_MS = 5_000;
+
+const NETWORK_COUPLE_LINES: VisualCouple["matrix"] = [
+  {
+    name: "E03.3-S01",
+    mockup: '[data-step="3"] > p.row',
+    app: `${NETWORKS} > p:first-child`,
+  },
+  {
+    name: "E03.3-S02",
+    mockup: ".legend-star",
+    app: "[data-primary-legend]",
+  },
+  {
+    name: "E03.3-S03",
+    mockup: '[data-net="Instagram"] .net__head',
+    app: `${networkLine("instagram")} [data-network-head]`,
+  },
+  {
+    name: "E03.3-S04",
+    mockup: '[data-net="Instagram"] .star',
+    app: `${networkLine("instagram")} [data-network-head] > button`,
+  },
+  {
+    name: "E03.3-S05",
+    mockup: '[data-net="Instagram"] .badge--success.done',
+    app: `${networkLine("instagram")} [data-network-summary] > span`,
+  },
+  {
+    name: "E03.3-S07",
+    mockup: "#ig-h",
+    app: `${networkLine("instagram")} input[name$="-handle"]`,
+  },
+  {
+    name: "E03.3-S08",
+    mockup: "#ig-f",
+    app: `${networkLine("instagram")} input[name$="-followers"]`,
+  },
+  {
+    name: "E03.3-S09",
+    mockup: "#ig-f-b",
+    app: `${networkLine("instagram")} [data-band-of="followers"]`,
+  },
+  {
+    name: "E03.3-S11",
+    mockup: "#n-ig details.opt summary",
+    app: `${networkLine("instagram")} details[data-fold] summary`,
+  },
+  { name: "E03.3-S12", mockup: "#add-net", app: "#creator-network-add" },
+];
+
+/** A couple of step 3: the whole page, with Instagram open (`etape-3`) or every row open (`etape-3-tout`). */
+function networksCouple(
+  state: "etape-3" | "etape-3-tout",
+  matrix: VisualCouple["matrix"],
+): VisualCouple {
+  return {
+    id: `E03.3:${state}`,
+    mockup: { file: "proto-profil.html", state },
+    app: {
+      front: "web",
+      path: "/fr/compte/profil?step=3",
+      load: {
+        space: "creator",
+        options: { profile: "bare", filledNetworks: MOCKUP_NETWORKS },
+      },
+      ready: NETWORKS,
+      prepare: typeNetworks(state === "etape-3-tout"),
+    },
+    structure: { mockup: ".m-page", app: ACCOUNT_PAGE },
+    parts: [],
+    matrix: [...NETWORK_COUPLE_LINES, ...matrix],
+    zones: [{ name: "content", mockup: ".m-page", app: ACCOUNT_PAGE }],
+    masks: [],
+    // The addresses of the links.
+    variables: [/(?<=\/url: ).+/],
+  };
+}
 
 function wizardCouple(
   screen: "E03.1" | "E03.2",
@@ -1376,6 +1516,20 @@ const WIZARD_COUPLES: readonly VisualCouple[] = [
     ],
     typeEditorial,
   ),
+  networksCouple("etape-3", [
+    {
+      name: "E03.3-S06",
+      mockup: "#tt-stat",
+      app: `${networkLine("tiktok")} [data-network-summary] > span`,
+    },
+  ]),
+  networksCouple("etape-3-tout", [
+    {
+      name: "E03.3-S10",
+      mockup: "#tt-u-e",
+      app: `${networkLine("tiktok")} [id$="-profileUrl-error"]`,
+    },
+  ]),
 ];
 
 const ENTRY_ROOT = '[data-theme="keo"] > .min-h-dvh';
