@@ -133,6 +133,10 @@ l'inscription **est** le nom commercial (RG15) : il est affiché, modifiable dep
 toute modification met à jour le compte et émet un `lead.updated`. Il n'existe **pas** deux noms
 d'entreprise dans le produit.
 
+*Amendé par `RUF-00` (D96, 2026-12-05)* : dans le profil, le **pays du siège** est montré en lecture (aide et lien vers « Mes
+informations ») et se modifie au compte ; s'il manque, le lien du manque y mène. La saisie en attente est enregistrée avant de
+partir.
+
 **RG3** — Le profil marque connaît **cinq états**, et cinq seulement :
 
 | État | Signification | Qui le déclenche | Visible d'un créateur |
@@ -153,6 +157,9 @@ l'annuaire de créateurs, qui est interdit à tout le monde (C(17)).
 (« Publier mon profil ») et n'est possible que si **tous les champs marqués obligatoires** dans les
 tableaux RG15 et RG27 sont renseignés. Le bouton reste visible en permanence, avec la liste
 nominative de ce qui manque — jamais désactivé sans explication.
+
+*Amendé par `RUF-00` (D96, 2026-12-05)* : la soumission est l'action **de fin d'assistant** (relecture), et non plus un bouton
+visible en permanence ; elle n'est **jamais désactivée** et les manques servis sont nommés en liens vers leur étape.
 
 **RG6** — **Aucun profil marque ne devient visible d'un créateur sans décision humaine.** La
 publication est prononcée par un rôle `agent` ou `admin`, jamais par un automatisme, jamais par
@@ -181,6 +188,10 @@ peut pas** : publier une campagne, lancer une recherche de créateurs, demander 
 Un profil ne devient jamais invisible parce que son propriétaire a corrigé une faute de frappe.
 
 *Amendé au L2C (`l2c/file.md` A2, A4, `0207`, `0209`)* : le profil reste `published` pendant l'examen (`brandProfile.status.pendingWithPublished` servi d'après la révision en attente) ; le régime « re-validation » porte six champs (`moderated_fields`), le secteur étant le seul secteur principal ; le logo proposé passe par l'état `in_review`, l'ancien logo restant actif jusqu'à la décision.
+
+*Amendé par `RUF-00` (D96, 2026-12-05)* : sur un profil publié, la mention de re-validation (`review.regime`) est affichée sous nom
+commercial, présentation, site, fonction et secteur principal, et `logo.review.regime` sous le logo, avant et après saisie. La
+variante du site ne dit ni « visible » ni « affichée » (site interne).
 
 **RG10** — Un profil `refusé` porte **un motif typé** choisi dans la liste fermée de RG66, reste
 intégralement modifiable et peut être resoumis sans délai. **Aucun refus muet, aucun dossier laissé
@@ -282,6 +293,10 @@ modérateur**, elle ne refuse jamais automatiquement (RG70).
 la langue de l'utilisateur et proviennent des fichiers de traduction, jamais de la base
 (`04-modele-de-donnees-mvp.md` §4.2, règle R8).
 
+*Amendé par `RUF-00` (D96, 2026-12-05)* : placement à l'écran. Les marchés visés et les langues de travail se saisissent à l'étape 2 de
+l'assistant ; le segment, le compte des étapes et les manques les suivent, et le résumé est trié dans l'ordre des étapes (tri
+d'affichage). Leur couche publique est inchangée.
+
 ### C — Bloc 2 : attentes de collaboration
 
 **RG27** — Le bloc « ce que je cherche » comporte **exactement** ces champs :
@@ -326,6 +341,11 @@ répartition est expliquée par les pages publiques et les CGU, pas par un profi
 **RG34** — Un profil dont les attentes sont vides ne peut pas être publié (RG5), mais **aucun champ
 de ce bloc n'est jamais pré-rempli par défaut**. Une valeur par défaut serait lue comme une
 déclaration de la marque et fausserait tout rapprochement futur.
+
+*Amendé par `RUF-00` (D96, 2026-12-05)* : formats et réseaux. Les formats d'un réseau décoché sont masqués, gardés **tant que la page reste
+ouverte** et **jamais envoyés** ; recoché, ils reviennent. Le groupe UGC (sans réseau) est visible dès qu'un réseau est coché ou
+qu'un format UGC est choisi. Un format déjà enregistré d'un réseau non coché suit le même régime, sans écriture sans geste. Aucun
+texte ne promet de mémoire après rechargement.
 
 ### D — Bloc 3 : interlocuteur, et masquage symétrique (D40)
 
@@ -468,6 +488,10 @@ pièce est journalisé.
 chaque modification, et stocké. Elle est visible de l'annonceur et des rôles internes ; **elle n'est
 jamais affichée à un créateur**.
 
+*Amendé par `RUF-00` (D96, 2026-12-05)* : le profil marque n'affiche **aucune jauge de complétude**. Le score reste calculé et
+visible des rôles internes ; aucun écran membre ne le montre aujourd'hui à la marque (l'accueil marque n'en a pas ; à dire en
+recette F1).
+
 **RG58** — La pondération est **exactement** celle-ci :
 
 | Bloc | Détail | Points |
@@ -494,9 +518,17 @@ qui manque et dit ce que cela change, **sans promesse de résultat** :
 | « Sans budget indicatif, les créateurs ne peuvent pas savoir si votre besoin correspond à leurs tarifs. » | « Un profil complet multiplie vos chances par 3. » |
 | « Votre logo n'est pas renseigné : vos campagnes s'affichent sans image. » | « Les marques vérifiées obtiennent de meilleurs créateurs. » |
 
+*Amendé par `RUF-00` (D96, 2026-12-05)* : le message factuel de RG61 ne vaut que là où le score est montré ; le profil nomme ses manques
+sans jauge ni score.
+
 **RG62** — Le score est accompagné, dans l'interface, de **l'étiquette de couche de chaque champ**
 (publique · masquée jusqu'à la mise en relation · interne). L'annonceur doit pouvoir répondre sans
 effort à la question « qui verra cette information ? ».
+
+*Amendé par `RUF-00` (D96, 2026-12-05)* : sans jauge (RG61), l'étiquette de couche est portée **par étape et par zone interne**,
+reliée à chaque champ (`aria-describedby`) ; un champ d'une autre couche porte la sienne. La **fonction** de l'interlocuteur est
+**publique**, hors zone interne ; le **prénom** est **révélé** à la mise en relation, jamais sous « INFLUX seulement » ; e-mail,
+téléphone, page de contact et site web sont **internes**.
 
 ### G — Backoffice : validation, correction, supervision
 
@@ -649,11 +681,19 @@ explicite.
 | `brandProfile.errors.contactInPublicText` | Votre texte contient ce qui ressemble à une coordonnée directe. Retirez-la : les échanges avec les créateurs se font dans INFLUX. *(Libellé corrigé le 2026-09-24, D46.)* | Your text contains what looks like direct contact details. Please remove them: conversations with creators take place in INFLUX. |
 | `brandProfile.search.blockedUntilPublished` | Publiez votre profil pour rechercher des créateurs. | Publish your profile to search for creators. |
 
+*Amendé par `RUF-00` (D96, 2026-12-05)* : clés relues en FR et EN par `RUF-01` (textes dans `jalons/ruf/textes.md`, relus en F1), sens de RG9
+et RG10 gardé, ajoutées à cette liste : `status.revisionRefused`, `review.regime`, `review.pending`, `logo.review.*`,
+`fieldErrors.emptied`, `statusText.published` (le site n'y est plus « visible »), `statusText.suspended`. Les clés gelées
+(`jalons/ruf/modele-secu.md` §1) ne changent pas.
+
 **RG85** — Accessibilité : chaque champ porte une étiquette visible et son étiquette de couche ;
 un champ en erreur pointe vers son message ; le focus va au premier champ invalide ; les contrastes
 respectent WCAG AA ; **le vert de marque n'est jamais le seul porteur d'un état** (publié, en
 attente, refusé, suspendu portent chacun un libellé écrit). Toutes les couleurs, tailles et
 espacements passent par les tokens (`design-system-influx`).
+
+*Amendé par `RUF-00` (D96, 2026-12-05)* : « son étiquette de couche » s'entend au sens de RG62 amendée : celle de son étape ou de sa
+zone, reliée au champ, ou la sienne s'il diffère.
 
 ---
 

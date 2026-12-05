@@ -1089,3 +1089,24 @@
 **Conséquences** : spécifications amendées par `RUI-00` avant tout code (règle d'or) ; revue groupée R et attestation I-4 avant `production` (D71)
 
 **Échéance** : avant le Lot 4
+
+## D96 — Lot 3bis, jalon RUF : profils créateur et marque en assistants (accord de démarrage et arbitrages)
+
+**Sujet** : accord de démarrage du code de RUF (D87) et arbitrages des 15 écrans E03.1 à E03.8 et E10.1 à E10.7 ; arbitrages écrits dans `jalons/ruf/modele-po.md` (`product-owner`), `modele-archi.md` (`architecte`), `modele-ux.md` (`expert-ux`) et `modele-secu.md` (`expert-cybersecurite`), reportés dans `17` §4.2, §5.2, §5.3, `07`, `06`, `18` §12.8, `22-refonte-ux-ui/06a` (RU-32, RU-33) et `06b` §4, §7, §8
+
+**Arbitre** : fondateur (F0), `product-owner` (règles), `architecte` (mécanique), `expert-ux` (formes), `expert-cybersecurite` (relecture, veto sur `production`)
+
+**Statut** : **Tranchée le 2026-12-05** (F0 et arbitrages) ; code à venir (RUF-01 à RUF-09)
+
+**Énoncé** :
+(1) **F0, réponse du fondateur, mot pour mot : « oui à tout, 2 à F1, 7a, pile disponible » (2026-12-05)**, aux questions de `jalons/ruf/F0.md` : démarrage (15 écrans, C44 à C46, un seul fil) ; textes anglais relus à F1 ; une seule recette ; places de RU-26 validées sur capture ; règles amendées comme les maquettes (action en fin d'assistant, jauge retirée des profils, étiquette par étape) ; « à compléter » dit en mots ; aperçu de marque rendu (7 a) ; aucune route, champ ni migration, hors cas `db-tests` de preuve ; budget e2e +20 s ; pile Supabase locale
+(2) **Règles, `product-owner`** : manques = `missingRequired`, jamais recalculés ; « compte vérifié » hors étape ; écran par état ; format décoché jamais envoyé ; « complet » d'un réseau et tranches du seul compte principal ; aucun délai chiffré ; refusé = « À corriger » ; fonction publique, prénom révélé, coordonnées et site internes
+(3) **Architecture, `architecte`** : `?step=` par `history.pushState`, brouillon gardé et `flush()` ; table étape par champ ; pages transitoires de 02 à 08 ; C44, C45, C46 ; réseau d'un format au préfixe du code ; aperçu selon le rôle ; **aucune route, aucun champ, aucune adresse, aucun `href` servi**
+(4) **UX, `expert-ux`** : segments en liens, `todo` après l'étape courante ; marque refusée : arrivée sur E10.6 ; vérification en lecture au profil, gestes à E14.1 ; replis et étiquettes ; **aucun token neuf** ; `--color-border-selected` gardé (`EC-RUF-B-1`)
+(5) **Sécurité, `expert-cybersecurite`** : **aucun veto** ; **16 clés gelées** (valeurs de `2533fdde`), visibles sans geste ; cas RUF-T6 (domaine du site marqueur de T1, 08) ; aucun `href` ni `src` servi ; aperçu sans lecture de `/v1/me/brand-profile` ; **I-4** pour 02, 04, 06, 08, 09
+
+**Ce qui reste ouvert** : textes (`expert-marketing`, 01) ; écarts de `06b` §8 (accord du fondateur à F1) ; places sur capture et RU-14 à F1 ; score de marque plus vu de la marque (à dire à F1) ; avis juriste (D34) et `expert-conformite-rgpd` avant `production` (Lot 6)
+
+**Conséquences** : spécifications amendées par `RUF-00` avant tout code (règle d'or) ; revue groupée R et attestation I-4 avant `production` (D71)
+
+**Échéance** : avant le Lot 4

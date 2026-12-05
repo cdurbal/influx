@@ -162,6 +162,10 @@ connexion, pays de résidence, langue de communication, statut déclaré (partic
 attestation de majorité et sa date. Aucun de ces champs n'est ressaisi ; le pays et la langue sont
 modifiables depuis le profil, et toute modification met à jour le compte et émet un `lead.updated`.
 
+*Amendé par `RUF-00` (D96, 2026-12-05)* : dans le profil, le pays de résidence et la langue de communication sont montrés **en
+lecture** (étape 2, en repli, avec un lien « Mon compte ») et se modifient au compte ; l'émission de `lead.updated` est inchangée.
+Un repli visé par un lien de manque ou portant une erreur s'ouvre (résidence manquante : alerte).
+
 **RG3** — Le profil créateur connaît **cinq états**, et cinq seulement :
 
 | État | Signification | Qui le déclenche | Visible d'une marque |
@@ -179,6 +183,11 @@ bouton reste visible en permanence, avec la liste nominative de ce qui manque �
 sans explication.
 
 *Amendé à la clôture de L2G : la liste nominative est calculée par la base (`submit_own_creator_profile()`, codes des manquants) ; « déposés » = visuels `pending` ou `approved`, un refusé ne compte pas ; la complétude compte les dépôts, jamais les approbations (RG88), et 100 % est atteignable.*
+
+*Amendé par `RUF-00` (D96, 2026-12-05)* : « Publier mon profil » est l'action **de fin d'assistant**
+(relecture), et non plus un bouton visible en permanence ; elle n'est **jamais désactivée** et les manques servis
+(`missingRequired`, jamais recalculés) sont nommés en liens vers leur étape. « Un compte vérifié » n'appartient à aucune étape : il
+figure au résumé de la relecture, avec le lien vers « Mes vérifications ».
 
 **RG5** — **Aucun profil créateur ne devient visible d'une marque sans décision humaine.** La
 publication est prononcée par un rôle `agent` ou `admin`, jamais par un automatisme, jamais par
@@ -371,6 +380,10 @@ marques » · « visible après l'ouverture d'une mise en relation » · « visi
 l'équipe INFLUX »). C'est une obligation d'information, pas une option d'ergonomie
 (`matching-spec` A12).
 
+*Amendé par `RUF-00` (D96, 2026-12-05)* : l'étiquette de couche est portée **par étape et par zone interne**, reliée à
+chaque champ (`aria-describedby`) ; un champ d'une autre couche que son étape porte la sienne (e-mail de contact et ville restent
+**internes**, même en repli). Libellés inchangés, mot pour mot et visibles.
+
 **RG22** — **Les tranches sont calculées et stockées par le système à partir de la valeur exacte,
 jamais arrondies à l'affichage.** La valeur exacte ne doit pas se trouver dans l'objet servi à
 l'annonceur avant révélation. Les **bornes de tranches sont identiques partout** : profil créateur,
@@ -477,6 +490,11 @@ fois le même handle sur le même réseau.
 
 **RG43** — Le **handle** et l'**URL** sont en couche **I**. L'URL doit pointer vers le domaine du
 réseau déclaré ; une URL incohérente avec le réseau est refusée à la saisie avec un message dédié.
+
+*Amendé par `RUF-00` (D96, 2026-12-05)* : état d'une ligne de réseau à l'écran. « Complet » : pseudo, lien et les trois chiffres
+(abonnés, publications, commentaires) confirmés et datés, sans erreur ni péremption ; périmé : `figures.stale` ; lien refusé :
+« Lien à corriger » avec le message `issues.wrong_network` actuel, sans nommer de domaine ; sinon aucun état. « Complet » n'est pas
+un calcul de manque.
 
 **RG44** — **Le handle et l'URL sont modérés avant publication**, au même titre qu'un texte : c'est
 un contrôle de cohérence (le handle correspond-il au réseau ?) et un contrôle anti-détournement (un
@@ -822,6 +840,9 @@ badge **déposée**, jamais un badge **obtenu** ; des éléments de portfolio **
 **RG89** — **La publication ne dépend pas du score** mais de la liste nominative des champs
 obligatoires (RG4). Le score n'ouvre aucun droit.
 
+*Amendé par `RUF-00` (D96, 2026-12-05)* : le profil n'affiche **aucune jauge de complétude** ; le score reste calculé, et
+montré à l'accueil du créateur.
+
 **RG90** — Le message accompagnant le score est **factuel, mesurable et vérifiable**. Il nomme ce qui
 manque et dit **ce que cela change concrètement**, sans promesse de résultat :
 
@@ -835,6 +856,9 @@ manque et dit **ce que cela change concrètement**, sans promesse de résultat :
 **RG91** — Chaque affirmation du message de complétude doit correspondre à **une règle écrite de ce
 document**. Une phrase d'encouragement qui ne renvoie à aucune règle est supprimée : c'est la
 définition d'une promesse invérifiable.
+
+*Amendé par `RUF-00` (D96, 2026-12-05)* : RG90 s'applique là où le score est montré (accueil) ; le profil nomme ses manques sans
+score.
 
 ### J — Backoffice : validation, modération, badges, correction
 
@@ -977,6 +1001,9 @@ Accessibilité : chaque champ porte une étiquette visible **et son étiquette d
 erreur pointe vers son message ; le focus va au premier champ invalide ; les contrastes respectent
 WCAG AA ; **le vert de marque n'est jamais le seul porteur d'un état**. Toutes les couleurs, tailles
 et espacements passent par les tokens (`design-system-influx`).
+
+*Amendé par `RUF-00` (D96, 2026-12-05)* : « son étiquette de couche » s'entend au sens de RG21 amendée : celle de son étape ou de
+sa zone, reliée au champ, ou la sienne s'il diffère.
 
 | Clé | Français | English |
 |---|---|---|

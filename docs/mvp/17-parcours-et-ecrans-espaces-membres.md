@@ -703,6 +703,30 @@ le statut « Publié » (phrase entière `brandProfile.badge.label` ou `.toRefre
 Écran de référence pour la notion de **couche** : chaque champ dit qui le verra, au moment où on
 le saisit (`06` RG62). C'est une obligation d'information, pas un confort.
 
+*(RUF-00, D96, 2026-12-05)* **Profil marque en assistant** (E10.1 à E10.7). Ce qui suit prévaut sur le dessin ci-dessous
+(colonne collante, jauge, accordéon, bouton permanent).
+
+- **Trois étapes** puis relecture, à l'adresse partagée `/compte/profil` · `/account/profile`, étape dans `?step=` (`1` à `3`,
+  `verifier` · `review`). Reprise à la première étape incomplète, navigation libre.
+- **Écran par état** sans `?step` : brouillon : première étape incomplète, sinon relecture (E10.4) ; en attente, publié, refusé,
+  suspendu : « Mon profil de marque » (E10.6, lecture seule si suspendu). Refusé : « Corriger mon profil » mène à l'étape, puis
+  « Revenir à la vérification » à E10.4, d'où l'envoi. Publié : modification par étape (E10.7).
+- **Envoi en fin d'assistant** (E10.4), jamais désactivé, manques nommés en liens ; puis page « envoyé » (E10.5). **Aucune jauge**.
+- **Placement** : marchés visés et langues de travail à l'étape 2 ; formats groupés par réseau coché, un format décoché n'est
+  jamais envoyé ; pays du siège en lecture.
+- **Étiquettes de couche** par étape et par zone interne, reliées à chaque champ : étapes 1 et 2 publiques (site : interne, sur le
+  champ) ; étape 3 sans étiquette d'étape : fonction publique, prénom révélé, zone interne pour e-mail, téléphone et page.
+- **Logo** : PNG, JPEG, WebP ; nom du fichier jamais montré, récapitulatif « ajouté » ou « pas encore ajouté (recommandé) ».
+- **Récapitulatif** (E10.4) : toute valeur saisie, internes marquées « (privé) », facultatif vide omis, obligatoire vide « À
+  compléter : … ». Ligne du badge « Marque vérifiée » **facultative**, aussi avant publication (E10.4 en brouillon, E10.6), jamais un
+  manque, n'empêche pas l'envoi.
+- **État de ligne** (E10.6) : « À compléter », sinon « À enrichir : {champ} » (premier facultatif vide : logo, droits ; jamais un
+  champ interne), sinon « Complet ».
+- **Libellés d'état** : « En attente de validation » partout ; refusé : **« À corriger »** / « To correct » ; phrases du motif
+  inchangées.
+- **Aucun délai chiffré** : la phrase dit qui relit, y compris au succès d'envoi.
+- **« Ce que voit un créateur »** : aperçu à `/compte/profil/apercu`, selon le rôle, des seules données servies à un créateur.
+
 ```
 Desktop 1440
 ┌──────────────────────────────────────────────────┬───────────────────────────┐
@@ -1366,6 +1390,31 @@ C'est le formulaire le plus long du produit. Il est donc découpé en **sept sec
 chacune ouvrable indépendamment, avec **enregistrement automatique** (`07` RG111) et **étiquette de
 couche sur chaque champ** (`07` RG21).
 
+*(RUF-00, D96, 2026-12-05)* **Profil créateur en assistant** (E03.1 à E03.8). Ce qui suit prévaut sur le dessin ci-dessous
+(sommaire à sept blocs, jauge, colonne collante, « Publier » permanent, tarifs).
+
+- **Cinq étapes** (présentation ; ligne éditoriale ; réseaux ; audience ; offre et portfolio) puis relecture, à l'adresse
+  `/compte/profil` · `/account/profile`, étape dans `?step=` (`1` à `5`, `verifier` · `review`). Navigation libre.
+- **Écran par état** : brouillon : première étape incomplète, sinon relecture (E03.6) ; refusé : E03.6, motif en tête ; en attente,
+  publié, suspendu : « Mon profil » (E03.7), en lecture seule s'il est gelé ; publié : modification par étape (E03.8). Un `?step=`
+  valide mène à l'étape, s'il est inapplicable à l'écran de l'état. Sans alias : notice seule, aucune étape.
+- **« Publier » en fin d'assistant**, jamais désactivé, manques nommés en liens par étape. **Aucune jauge** (elle reste à
+  l'accueil). Âges, genres, publications, commentaires, identité et expérience : visibles, jamais comptés ni dits « indispensables ».
+  « Un compte vérifié » n'est dans aucune étape : résumé d'E03.6, lien vers « Mes vérifications ».
+- **Replis** « Facultatif », ouverts sur un lien de manque ou une erreur : résidence et langue du compte (lecture), thématiques
+  secondaires, tons, déplacements (2) ; portée, engagement, pseudonyme (3) ; « Ajouter un pays » (4) ; droits, délai, secteurs
+  refusés, exclusivité, contrepartie (5) ; e-mail de contact et ville dans un repli **à l'intérieur** de la zone interne (1).
+- **Étiquettes de couche** par étape et par zone interne, reliées à chaque champ : publique (1, 2, 5), révélée (3, 4) ; un champ
+  d'une autre couche porte la sienne. Un texte gelé est visible sans geste.
+- **Audience** : libellé visible court, nom accessible complet ; chaque groupe garde sa légende visible nommant l'**audience**.
+- **E03.7** : une ligne par étape, puis « Visibilité dans la recherche » (interrupteur et conséquence mot pour mot, mêmes conditions
+  d'affichage). État de ligne : « À compléter », chiffres périmés, « À enrichir : {champ} » (thématiques secondaires, ton,
+  déplacements ; portée ; autres pays, âges, genres ; droits, exclusivité ; jamais un champ interne), sinon « Complet ».
+- **Récapitulatif** (E03.6) : toute valeur saisie (jamais un nom de fichier), internes « (privé) », facultatif vide omis,
+  obligatoire vide « À compléter : … », aucun montant.
+- **Libellés d'état** : « En attente de validation » partout ; refusé : **« À corriger »** / « To correct ».
+- **Aucun délai chiffré** : la phrase dit qui relit, y compris au succès d'envoi.
+
 ```
 Mobile 375 — sommaire du profil
 ┌───────────────────────────────┐
@@ -1471,6 +1520,15 @@ sans objet · *succès* « Profil soumis à validation. Réponse sous 1 jour ouv
 
 Une ligne par réseau (`07` RG41). Chaque ligne est une **carte autonome** portant ses chiffres, sa
 date et ses deux badges.
+
+*(RUF-00, D96, 2026-12-05)* **Réseaux dans l'assistant** (étape 3, E03.3), prévaut sur le dessin ci-dessous :
+
+- Les **tranches** vues des marques ne sont affichées qu'au **compte principal** (bandes servies, jamais calculées ; sans bande :
+  `networks.bands.notYet`) ; aucune phrase de tranche sur les autres lignes.
+- « Confirmer mes chiffres » est le seul geste qui date ; source et date sous les trois chiffres.
+- Chaque ligne porte l'**état de vérification** (propriété, audience) **en lecture**, daté, avec le lien « Mes vérifications » ; les
+  gestes de demande se font sur ses écrans. Le manque « un compte vérifié » y mène aussi.
+- Un visuel (étape 5) s'édite dans un dialogue, toutes ses actions gardées.
 
 ```
 Mobile 375

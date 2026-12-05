@@ -49,15 +49,15 @@ accorde ou on regroupe les cas). Visuel : local (+0 s CI).
 - Questions des fiches (E03-Q1 à Q21, E10-Q1 à Q23) : soldées par F0, P, A, B, S et 00 (D96). Déjà tranchées :
   RU-23 (site interne, `RUD-07a`), RU-26 (principe), RU-27 (D88), RU-31 (fonction), RU-32, RU-33, RU-36 (D87, D89) ;
   E10-Q17 servie (`RUD-07` : `GET /v1/me/brand-profile/creator-view`).
-- Sans service d'API (RUF n'en ajoute aucun) : domaine attendu par réseau (E03-Q6 : message `issues.wrong_network`
-  actuel) ; réseau d'un format de marque (`E10a` l. 152 : préfixe du code, contrainte `formats_network_prefix` de
-  `0201`, à confirmer par A) ; secteur réglementé du profil ; tranches des comptes non principaux (RU-33).
+- Sans service d'API (RUF n'en ajoute aucun), soldé : domaine attendu par réseau non servi (message actuel, RUF-P) ; réseau
+  d'un format de marque par le préfixe du code (RUF-A §4) ; secteurs réglementés non servis au profil (`06b` §8) ; tranches au
+  seul compte principal (RUF-P).
 - Reliquat repris (`21` §8 ; `lot3bis-plan.md` l. 42-48) : L2BT-4 (échec d'enregistrement de M2, e2e) et L2BT-5
   (largeurs de M2, FR et EN) en 08 ; EC-L2C-15-1 (libellés membres) en 01 ; RUBS-4 (C24 : filtre de sortie ou RLS et
   test serveur) en 02, 08 ; RUBS-5 (`href`, `src` en https dans les contrats) au premier `href` servi, selon A et S ;
   copies `SaveStatus` (RUB) en 02, 08 ; `ErrorNotice` sous un champ (`VerificationLineState`,
   `BrandVerificationBlock`) en 04, 09 ; « à compléter » par la seule couleur (C41) selon F0 Q6 ; AP4 (« À corriger »
-  contre « Refusé ») par P ; RUET-13 (`--color-border-selected` non lu) par B ; `ScoreGauge` gardé pour RUF (RUE).
+  contre « Refusé ») soldé : « À corriger » (RUF-P) ; RUET-13 (`--color-border-selected`) soldé : gardé (RUF-B, `EC-RUF-B-1`) ; `ScoreGauge` gardé pour RUF (RUE).
 - Avis à venir : juriste (D34), RGPD (Lot 6 : étiquettes de couche, visibilité dans la recherche, consentement de
   marque) ; aucun ne bloque `main`.
 - Risques : route partagée par deux rôles et huit commits (forme de transition, soumission à chaque commit) ;

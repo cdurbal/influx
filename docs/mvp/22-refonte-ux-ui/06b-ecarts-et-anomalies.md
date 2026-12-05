@@ -64,6 +64,7 @@
 | `06` RG15, RG17, RG73, RG74 ; `09` RG98 ; `15` RG42, RG50 ; `02` §9.4 ; `03` §3.7, P7 ; `04` §4.3, §5.5, §11 ; D40. **Amendés par `RUD-00`**, 2026-11-30 | Lectures additives, site web interne, page de marque, sélection jointe, visuels au geste | D93, D87 |
 | `17` §0, §2.3 à §2.5, §3.1, §3.4, §3.5, §4.1, §5.1, §6.0 à §6.4 ; `05` RG2, RG67, RG115 ; `20` §11.5, §11.8 ; `18` §12.8. **Amendés par `RUE-00`**, 2026-12-02 | Accueils au statut servi, entrée, E11.7, compte, composants C43, C50, C65, familles RUE-T1 à T4 | D94, D87 |
 | `17` §4.2, §5.3, §5.6, §6.0 ; `08` §J ; `18` §12.8. **Amendés par `RUI-00`**, 2026-12-04 | « Mes vérifications », demande au geste, page de marque, « Marque vérifiée » au gabarit E14, familles RUI-T1 à T5 | D95, D87 |
+| `17` §4.2, §5.2, §5.3 ; `07` RG2, RG4, RG21, RG43, RG89 à RG91, RG112 ; `06` RG2, RG5, RG9, RG15, RG27, RG57, RG61, RG62, RG84, RG85 ; `18` §12.8. **Amendés par `RUF-00`**, 2026-12-05 | Profils en assistants, écran par état, action en fin d'assistant, jauge retirée des profils, étiquettes par étape, familles RUF-T1 à T6 | D96, D87 |
 
 ## 5. Données affichées et non servies
 
@@ -266,3 +267,35 @@ Un écart à une maquette n'existe qu'inscrit ici, avec l'accord du fondateur.
 | 2026-12-05 | E05b.1 : en-tête | C68 tel que livré : fond uni, sans halo | `rui/modele-ux.md` §5 ; aucun token neuf | Fondateur, F1 de RUI, 2026-12-05 (« les quatre points sont acceptés ») |
 | 2026-12-05 | E05b.1 : marque sans logo | Initiales de C33 telles que livrées, et non « T& » de la maquette ; nom accessible = nom | E05b-Q8, précédent E01-Q14 | Fondateur, F1 de RUI, 2026-12-05 (« les quatre points sont acceptés ») |
 | 2026-12-05 | E05b.1 : « En bref », rangées | Le badge occupe seul la première rangée à toutes les largeurs, puis campagnes et taille | E05b-Q8 : en une rangée, 112 px par case à 1 024 px | Fondateur, F1 de RUI, 2026-12-05 (« les quatre points sont acceptés ») |
+| 2026-12-05 | E03.1 à E03.8 : places de ce que les maquettes ne dessinent pas | État de vérification par réseau et manque « compte vérifié » vers « Mes vérifications » ; champs absents en replis ; « Confirmer mes chiffres » et visuel en dialogue ; interrupteur de visibilité dans « Mon profil » ; validées sur capture à F1 | RU-26 ; E03-Q1, Q3, Q8, Q15 | Fondateur, F0 de RUF, 2026-12-05 (« oui à tout ») ; D96 |
+| 2026-12-05 | C41 : étapes « à compléter » | Dites en mots (« {n} étape(s) à compléter »), pas par la seule couleur des segments | WCAG 1.4.1 | Fondateur, F0 de RUF, 2026-12-05 (« oui à tout ») ; D96 |
+
+## 8. Écarts prévus par un arbitrage, à soumettre en recette
+
+Choix des arbitres, appliqués au code sur `main` ; **non accordés** : ils passent au §7 avec la réponse du fondateur.
+
+### RUF (D96, à F1 ; détail : `../jalons/ruf/modele-*.md`)
+
+| Écran, élément | Écart | Origine |
+|---|---|---|
+| E10.1-S19 | Groupe « Secteurs réglementés » non servi au profil (campagne seule) : liste sans groupe | RUF-A §8 |
+| C41 : état d'un segment | Sans mémoire de visite : `gap` s'il reste un manque avant l'étape courante, `todo` après, sinon `done` | RUF-A §8, RUF-B §1 |
+| E10.1-S05 et segments | Segments à venir en liens | RUF-B §1 |
+| E03 : liste de C23 | Composant livré gardé, sans bouton « Ajouter » | RUF-B §3 |
+| E03.7 sous 640 px | État sous le titre de ligne | RUF-B §3 |
+| E03.6 | Interrupteur de visibilité aussi sur la relecture (sinon perdu en brouillon et refusé) | RUF-B §3 |
+| E03.1 : zone interne | E-mail de contact et ville dans un repli à l'intérieur de la zone | RUF-B §5 |
+| E03.1-S16 | Titre de zone interne mot pour mot : le point final, absent de la maquette, reste | RUF-S §1 |
+| E10.4-S09 | Une étiquette de couche par ligne, jamais « interne » sur la section 3 | RUF-B §5 |
+| Marque refusée (famille F2) | « Refusé reprend l'assistant » remplacé par l'arrivée sur E10.6 | RUF-B §1 |
+| E03, domaine attendu d'un réseau | Non servi par `packages/domain` : message actuel, sans domaine | RUF-P RU-33 |
+| E03.3 : état de ligne | « Complet », « Lien à corriger », périmé, sinon aucun état | RUF-P E03-Q6 |
+| E03, E10 : libellé d'attente | « En attente de validation » partout | RUF-P E03-Q17, E10-Q21 |
+| E03.6, E10.4 : récapitulatif | Toute valeur saisie, internes « (privé) » | RUF-P E03-Q19 |
+| E10 : logo | Formats et annonces actuels, jamais le nom du fichier, retrait gardé | RUF-P E10-Q3 |
+| E10 : pays du siège | En lecture, modifié au compte | RUF-P E10-Q4 |
+| E10 : marchés visés, langues | Placés à l'étape 2 | RUF-P E10-Q5 |
+| E10 : bornes et listes | Celles du contrat servi | RUF-P E10-Q7 |
+| E10 : aide du nom | Clé actuelle | RUF-P E10-Q10 |
+| E10.4, E10.6 : ligne du badge | Facultative aussi avant publication | RUF-P E10-Q20 |
+| E03, E10 : délais, états de ligne | Aucun délai chiffré ; « À enrichir » borné à des facultatifs non internes | RUF-P E10-Q22 |
