@@ -526,7 +526,7 @@ const LONG_PRESENTATION = Array.from(
 const BRAND_CAMPAIGNS_PATH =
   /\/api\/v1\/open-campaigns\/[^/]+\/brand-campaigns$/;
 
-test("E05b.1-T01, T03, T06, RUI-T3: a creator opens the page of the brand from the record in French at 375 px: its campaigns read once, the presentation cut, no website, contact nor identifier of the brand anywhere, the way back (CA01, CA05, CA07, CA10, CA13, CA15)", async ({
+test("E05b.1-T01, E05b.1-T03, E05b.1-T06, RUI-T3: a creator opens the page of the brand from the record in French at 375 px: its campaigns read once, the presentation cut, no website, contact nor identifier of the brand anywhere, the way back (E05b.1-CA01, E05b.1-CA05, E05b.1-CA07, E05b.1-CA10, E05b.1-CA13, E05b.1-CA15, E05b.1-CA16)", async ({
   page,
 }) => {
   const fr = frCampaign;
@@ -720,7 +720,7 @@ function mockRecord(id: string) {
   };
 }
 
-test("RUI-T5, RUI-AX: the page of the brand in English at 1 440 px with its badge, both facts and more campaigns than listed, then without badge, logo nor fact and with one campaign; a refusal and a read too soon retried, then the campaigns refused, then the record refused: no longer open (E05b §5)", async ({
+test("RUI-T5, RUI-AX: the page of the brand in English at 1 440 px with its badge, both facts and more campaigns than listed, then without badge, logo nor fact and with one campaign; a refusal and a read too soon retried, then the campaigns refused, then the record refused: no longer open (E05b §5; E05b.1-CA03, E05b.1-CA04, E05b.1-CA06, E05b.1-CA14, E05b.1-CA16)", async ({
   page,
 }) => {
   const en = enCampaign;

@@ -246,7 +246,7 @@ describe("what a withdrawal says (08 RG73, l2f/textes.md « Retrait »)", () => 
   });
 });
 
-describe("the body of a contest (08 RG19, RG77, l2f/modele.md §1 point 7)", () => {
+describe("the body of a contest (08 RG19, RG77, l2f/modele.md §1 point 7; E14.4-T02, E14.4-CA02)", () => {
   it("offers the four reasons of the closed list, in the order of the table, and asks for his words with « autre » only", () => {
     expect([...APPEAL_REASONS]).toEqual([...DISPUTE_REASON_CODES]);
     expect(APPEAL_REASONS.filter(appealReasonRequiresText)).toEqual(["other"]);
@@ -381,7 +381,7 @@ function lineWithRefusal(): CreatorVerificationLine {
   };
 }
 
-describe("the outcome of a contest (08 RG77, CA53, l2f/textes.md « Issue »)", () => {
+describe("the outcome of a contest (08 RG77, CA53, l2f/textes.md « Issue »; E14.4-CA05)", () => {
   const decided = (
     state: "upheld" | "overturned",
     reasonCode: (typeof DISPUTE_OUTCOME_REASON_CODES)[number],
@@ -518,7 +518,7 @@ describe("the outcome of a contest (08 RG77, CA53, l2f/textes.md « Issue »)", 
   });
 });
 
-describe("what the follow-up of a contest draws (E14.4-T02, CA04, CA05)", () => {
+describe("what the follow-up of a contest draws (E14.4-T02, E14.4-CA05)", () => {
   const upheld = dispute({
     state: "upheld",
     outcome: {

@@ -62,7 +62,7 @@ test.afterAll(async () => {
   await retireInternals();
 });
 
-test("a creator proves the ownership of a network account in French, from the line to the badge, at 375 then 1 440 px (08 RG1 à RG7, RG12, RG21 à RG24, RG56, RG60, RG93, RG96; E14.2-T01, T02; E14.2-CA01 à CA06; RUI-T1, RUI-AX)", async ({
+test("a creator proves the ownership of a network account in French, from the line to the badge, at 375 then 1 440 px (08 RG1 à RG7, RG12, RG21 à RG24, RG56, RG60, RG93, RG96; E14.2-T01, E14.2-T02; E14.2-CA01, E14.2-CA02, E14.2-CA03, E14.2-CA04, E14.2-CA05, E14.2-CA06; RUI-T1, RUI-AX)", async ({
   page,
   context,
 }) => {
@@ -350,7 +350,7 @@ test("a creator proves the ownership of a network account in French, from the li
   await expect(audienceRow(page)).toContainText(copy.line.absent.audience);
 });
 
-test("a creator proves the ownership of a network account in English, from the line to the badge, then appeals a badge withdrawn by INFLUX's own error (08 RG73, RG77, RG93, RG96, RG97, CA52)", async ({
+test("a creator proves the ownership of a network account in English, from the line to the badge, then appeals a badge withdrawn by INFLUX's own error (08 RG73, RG77, RG93, RG96, RG97, CA52; E14.4-CA02, E14.4-CA05)", async ({
   page,
 }) => {
   const copy = COPY.en.own;
@@ -497,7 +497,7 @@ test("a creator proves the ownership of a network account in English, from the l
   );
 });
 
-test("E14.3-T01, E14.3-T02, RUI-T1, RUI-T2, RUI-AX: a creator deposits the evidence of an audience in French on one page, from the condition to the badge, a refused PDF costing nothing and no file name ever sent or shown (08 RG12, RG19, RG31 à RG36, RG85, RG87, RG95, RG96; 18 T9.9)", async ({
+test("E14.3-T01, E14.3-T02, E14.3-CA01, E14.3-CA02, E14.3-CA03, E14.3-CA04, E14.3-CA05, E14.3-CA06, E14.3-CA07, RUI-T1, RUI-T2, RUI-AX: a creator deposits the evidence of an audience in French on one page, from the condition to the badge, a refused PDF costing nothing and no file name ever sent or shown (08 RG12, RG19, RG31 à RG36, RG85, RG87, RG95, RG96; 18 T9.9)", async ({
   page,
 }) => {
   const copy = COPY.fr.own;

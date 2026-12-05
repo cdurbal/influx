@@ -275,16 +275,19 @@ const CASES_OF_COUPLE: Readonly<Record<string, string>> = {
   "E20.5:sessions": "RUE-T3, E20.5-T01, E20.5-CA01, E20.5-CA03",
   "E14.1:hub": "RUI-T4, E14.1-T02, E14.1-CA02, E14.1-CA04, E14.1-CA06",
   "E14.1:hub-vide": "RUI-T4, E14.1-T01, E14.1-CA05",
-  "E14.2:propriete": "RUI-T4, E14.2-T01, E14.2-CA01 à CA05",
+  "E14.2:propriete":
+    "RUI-T4, E14.2-T01, E14.2-CA02, E14.2-CA03, E14.2-CA04, E14.2-CA05",
   "E14.2:propriete-envoyee": "RUI-T4, E14.2-T02, E14.2-CA06",
-  "E14.3:audience": "RUI-T4, E14.3-T01, E14.3-CA01 à CA04",
-  "E14.3:audience-examen": "RUI-T4, E14.3-T02, E14.3-CA05",
+  "E14.3:audience": "RUI-T4, E14.3-T01, E14.3-CA02, E14.3-CA03, E14.3-CA04",
+  "E14.3:audience-examen": "RUI-T4, E14.3-T02",
   "E14.3:audience-refusee": "RUI-T4, E14.3-T03, E14.3-CA06",
   "E14.3:audience-accordee": "RUI-T4, E14.3-T02, E14.3-CA07",
-  "E14.4:contestation": "RUI-T4, E14.4-T01, E14.4-CA01 à CA03",
+  "E14.4:contestation": "RUI-T4, E14.4-T01, E14.4-CA01, E14.4-CA03",
   "E14.4:contestation-envoyee": "RUI-T4, E14.4-T02, E14.4-CA04",
   "E14.4:contestation-maintenue": "RUI-T4, E14.4-T03, E14.4-CA05",
   "E14.4:contestation-infirmee": "RUI-T4, E14.4-T03, E14.4-CA05",
+  "E05b.1:createur":
+    "RUI-T4, E05b.1-T05, E05b.1-CA02, E05b.1-CA04, E05b.1-CA07, E05b.1-CA08, E05b.1-CA09, E05b.1-CA11, E05b.1-CA12",
 };
 
 for (const couple of VISUAL_COUPLES) {

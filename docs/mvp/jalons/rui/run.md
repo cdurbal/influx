@@ -22,5 +22,5 @@
 | fix-4 | fix-4.md | fix | sonnet | high | dev-react-node | fait | 125 écarts RUI `granted`, en 06b §7 ; garde rétabli ; visuel : 11/13 exacts, 2 à largeurs datées (EC-RUI-fix-4-1) |
 | fix-5 | fix-5.md | fix | sonnet | high | dev-react-node | fait | RUI-T5 : badge, 2 faits, more à l'écran ; fiche 404 sans brand-campaigns ; espace en unitaire ; axe FR 1440, EN 375 ; +1,1 s ; plancher inchangé |
 | fix-6 | fix-6.md | fix | sonnet | high | dev-react-node | fait | refus E14.3 : lien et échéance ; renouvellement facebook refusé puis « Redéposer » jusqu’au draft ; 12 passages axe à 0 ; +1,5 à +3,2 s ; plancher inchangé |
-| fix-7 | fix-7.md | fix | sonnet | high | testeur | à faire | validé (2026-12-05) : RUIT-2 : Tn et CA en titre là où le test prouve ; couple E05b.1:createur nommé ; partiels et locaux (CA11, CA12) en annexe ; +0 s |
+| fix-7 | fix-7.md | fix | sonnet | high | testeur | fait | titres : aucun CA de E14 ni E05b.1 sans nom ; CA11, CA12 locaux seuls ; barre 60,4 px et non 57 (RUI-05-D9) ; partiels en annexe ; +0 s |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | |

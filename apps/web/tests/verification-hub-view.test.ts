@@ -137,7 +137,7 @@ const dueOf = (
     date,
   ]);
 
-describe("E14.1-T02, CA03: one section per network, no global badge", () => {
+describe("E14.1-T02, E14.1-CA03: one section per network, no global badge", () => {
   it("lets the main line speak for a network held twice, and answers a network nothing was asked on", () => {
     const hub = hubOf(
       [
@@ -168,7 +168,7 @@ describe("E14.1-T02, CA03: one section per network, no global badge", () => {
   });
 });
 
-describe("E14.1-T02, CA05: the gesture of each row, and the condition written before", () => {
+describe("E14.1-T02, E14.1-CA05: the gesture of each row, and the condition written before", () => {
   const account = (
     badges: OwnBadge[],
     requests: OwnRequest[],
@@ -272,7 +272,7 @@ describe("E14.1-T02, CA05: the gesture of each row, and the condition written be
   });
 });
 
-describe("E14.1-T02, CA02, CA06: the banner holds the actions that are due, and they alone", () => {
+describe("E14.1-T02, E14.1-CA02, E14.1-CA06: the banner holds the actions that are due, and they alone", () => {
   it("names neither a start, nor a request waiting for an agent, nor a current badge", () => {
     expect(dueOf(verification())).toEqual([]);
     expect(

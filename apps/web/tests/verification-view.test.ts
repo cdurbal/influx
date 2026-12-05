@@ -1006,7 +1006,7 @@ describe("the identifier a network line still lacks (L2EU-3)", () => {
   });
 });
 
-describe("the piece expected on each network (08 RG32)", () => {
+describe("the piece expected on each network (08 RG32; E14.3-CA03)", () => {
   it("names Instagram, TikTok and YouTube, and the equivalent native tool of any other network", () => {
     expect(expectedPieceKeyOf("instagram")).toBe("instagram");
     expect(expectedPieceKeyOf("tiktok")).toBe("tiktok");

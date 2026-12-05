@@ -129,7 +129,7 @@ const TWO = campaigns([
 ]);
 
 describe("E05b.1-T04: every field served, nothing else", () => {
-  it("draws each field of the brand view in its place: head, glance, groups, lines (E05b-Q4, Q5, Q11)", () => {
+  it("draws each field of the brand view in its place: head, glance, groups, lines (E05b-Q4, Q5, Q11; E05b.1-CA02, E05b.1-CA03, E05b.1-CA04, E05b.1-CA08, E05b.1-CA09)", () => {
     const view = brandPageViewOf(record(), TWO, LABELS);
     expect(view).toEqual({
       campaignTitle: "Test de notre gamme",
@@ -183,7 +183,7 @@ describe("E05b.1-T04: every field served, nothing else", () => {
     });
   });
 
-  it("draws nothing for a value that is null or a list that is empty: no badge, no size, no group, no line, the country alone", () => {
+  it("draws nothing for a value that is null or a list that is empty: no badge, no size, no group, no line, the country alone (E05b.1-CA02, E05b.1-CA03, E05b.1-CA04)", () => {
     const view = brandPageViewOf(
       record({
         hasLogo: false,
@@ -241,7 +241,7 @@ describe("E05b.1-T04: every field served, nothing else", () => {
   });
 });
 
-describe("E05b.1-T02: the compared facts, never a score", () => {
+describe("E05b.1-T02, E05b.1-CA06: the compared facts, never a score", () => {
   it("writes the facts apps/api served, in their order, labels only: the topics as a list, the country by name", () => {
     const view = brandPageViewOf(
       record({}, [

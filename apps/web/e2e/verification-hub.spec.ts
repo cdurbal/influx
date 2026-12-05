@@ -27,7 +27,7 @@ const HUB = {
   en: "/en/account/verifications",
 } as const;
 
-test("E14.1-T01, E14.1-CA01, CA02, CA03, CA05, CA07, RUI-AX: « Mes vérifications » by the rubric Compte, empty then one section per network, a visit that asks nothing and one button that does, in French and in English", async ({
+test("E14.1-T01, E14.1-CA01, E14.1-CA02, E14.1-CA03, E14.1-CA05, E14.1-CA07, RUI-AX: « Mes vérifications » by the rubric Compte, empty then one section per network, a visit that asks nothing and one button that does, in French and in English", async ({
   page,
 }) => {
   const copy = COPY.fr.own;

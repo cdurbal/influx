@@ -48,7 +48,7 @@ const lineRow = (
     `[data-verification-line="${networkCode}"] [data-verification-row="${level}"]`,
   );
 
-test("a creator redeposits a badge to refresh without proving ownership again, sees a line to reconfirm, then contests a refusal, in French (08 RG10, RG70, RG77, RG78, RG93, CA46, CA48, CA52; E14.1-T03; E14.1-CA02, CA04, CA06)", async ({
+test("a creator redeposits a badge to refresh without proving ownership again, sees a line to reconfirm, then contests a refusal, in French (08 RG10, RG70, RG77, RG78, RG93, CA46, CA48, CA52; E14.1-T03, E14.3-T03, E14.4-T01, E14.4-T02, E14.4-T03; E14.1-CA02, E14.1-CA04, E14.1-CA06, E14.3-CA06, E14.4-CA01, E14.4-CA02, E14.4-CA03, E14.4-CA04, E14.4-CA05)", async ({
   page,
 }) => {
   const copy = COPY.fr.own;

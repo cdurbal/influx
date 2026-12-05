@@ -113,6 +113,22 @@ devient une ligne `fix-n` de `run.md` (fix-4 à fix-7, dans cet ordre), à valid
   `e2e/visual/app.spec.ts:253` : `CASES_OF_COUPLE` sans `E05b.1:createur`, titre vide). Correctif : Tn et CA nommés là où
   le test les prouve ; preuves partielles ou locales (CA11 collage, CA12 barre de 57 px) notées ici.
 
+  Titres posés (`fix-7`) : aucun CA de E14 ni de E05b.1 sans titre. Sans preuve complète en CI :
+  - E14.2-CA04 : à l'écran, la consigne d'Instagram seule ; les autres `ownership.code.where.*` sans test.
+  - E14.2-CA05 : « jamais votre mot de passe » asserté aux étapes 1 et 2, pas sur la demande envoyée.
+  - E14.4-CA04 : explication du créateur assertée ; sa raison vue au seul couple visuel (local).
+  - E14.4-CA05 : à l'écran, « maintenue » et « infirmée » ; autres issues et « sans objet » en vue pure et clés.
+  - E05b.1-CA04 : données servies prouvées ; mise en page (3 cases au plus, `R06b` §7) mesurée en local seul.
+  - E05b.1-CA07 : coupe et bouton prouvés ; « pas de bouton si elle tient » sans test.
+  - E05b.1-CA08, CA09 : codes vers libellés en vue pure (libellés factices) ; FR à l'écran en local seul, EN non lu.
+  - E05b.1-CA11 : sur la page, local seul (une action principale) ; collage à 32 px prouvé en CI sur C39 partagé
+    (`tests/member-reading.test.ts`, `state-board.spec.ts` RUB-AN2, sans ce titre), pas sur la page.
+  - E05b.1-CA12 : local seul ; la barre mesure 60,4 px et non 57 (RUI-05-D9, accordé à F1) ; « ne masque pas la fin
+    de la page » sans test.
+  - E05b.1-CA16 : textes FR et EN comparés aux fichiers de langue ; « aucun en dur » sans test propre.
+- **EC-RUI-fix-7-1** : retirés faute de preuve : E14.2-CA01, E14.3-CA01 et CA05, E14.4-CA02 de leurs couples
+  visuels ; E14.4-CA04 du bloc de suivi de `dispute-view.test.ts`. Chacun reste nommé par un autre test.
+
 ### Reliquat pour la clôture
 Avant production :
 - RUIT-6 : sans e2e : échec de copie du code, « Réessayer » et « Retirer » une pièce, annulation d'une demande.
