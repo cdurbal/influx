@@ -20,7 +20,7 @@
 | F1 | F1.md | fondateur | — | — | fondateur | fait | « les quatre points sont acceptés » (2026-12-05) : écrans, écarts N1-N3 (inscrits en 06b §7 par fix-4), anglais, états sans maquette |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | tests : 0 bloquant, 5 jalon, 2 avant production, 4 plus tard ; sécurité : 0 bloquant, 1 jalon, 3 plus tard ; aucun veto ; fix-4 à fix-7 |
 | fix-4 | fix-4.md | fix | sonnet | high | dev-react-node | fait | 125 écarts RUI `granted`, en 06b §7 ; garde rétabli ; visuel : 11/13 exacts, 2 à largeurs datées (EC-RUI-fix-4-1) |
-| fix-5 | fix-5.md | fix | sonnet | high | dev-react-node | à faire | validé : RUIT-3, RUIS-1 : badge, 2 faits, more à l'écran ; fiche 404 sans brand-campaigns ; espace en unitaire ; axe FR 1440, EN 375 (RUIT-5) ; ≤ +2 s |
+| fix-5 | fix-5.md | fix | sonnet | high | dev-react-node | fait | RUI-T5 : badge, 2 faits, more à l'écran ; fiche 404 sans brand-campaigns ; espace en unitaire ; axe FR 1440, EN 375 ; +1,1 s ; plancher inchangé |
 | fix-6 | fix-6.md | fix | sonnet | high | dev-react-node | à faire | validé (2026-12-05) : RUIT-4 : lien et échéance du refus sur E14.3 ; renouvellement refusé puis « Redéposer » (lifecycle) ; RUIT-5 : 12 passages axe ; ≤ +6 s |
 | fix-7 | fix-7.md | fix | sonnet | high | testeur | à faire | validé (2026-12-05) : RUIT-2 : Tn et CA en titre là où le test prouve ; couple E05b.1:createur nommé ; partiels et locaux (CA11, CA12) en annexe ; +0 s |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | |

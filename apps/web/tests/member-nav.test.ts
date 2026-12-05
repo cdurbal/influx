@@ -282,6 +282,11 @@ describe("TD2.5: the space a page demands (17 §2.5, 05 RG66)", () => {
     expect(spaceRedirectOf("creatorHome", "advertiser")).toBe("advertiserHome");
     expect(spaceRedirectOf("advertiserHome", "advertiser")).toBeNull();
     expect(spaceRedirectOf("creatorHome", "creator")).toBeNull();
+    // the page of the brand of an open campaign is a creator's: a brand is sent home (RUI-05, E05b.1)
+    expect(spaceOf("creatorBrandPage")).toBe("creator");
+    expect(spaceRedirectOf("creatorBrandPage", "advertiser")).toBe(
+      "advertiserHome",
+    );
   });
 
   it("lets both roles into mon compte, common to the two spaces", () => {

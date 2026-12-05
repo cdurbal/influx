@@ -13,7 +13,8 @@
 // unknown: « n'est plus ouverte », the same words, never a technical error (RG24, T14). Two more read the page of the
 // brand E05b.1 (RUI line 05): from the record in French at 375 px against the base, with markers of the website, the
 // contact and the internal block that reach neither the address, the page nor an answer, one `brand-campaigns` per
-// display; then the states without a mockup in English at 1 440 px from the answers it would give.
+// display; then in English at 1 440 px, from the answers it would give, a brand with its badge, both facts and more
+// campaigns than listed, then the states without a mockup, down to the record and its campaigns refused.
 import type { Page, Response } from "@playwright/test";
 import { seedMember } from "./support/account";
 import { expectNoAxeViolation } from "./support/axe";
@@ -27,7 +28,6 @@ import { withSql } from "./support/verification-cycle";
 import enBrandProfile from "@/locales/en/brand-profile.json" with { type: "json" };
 import enCampaign from "@/locales/en/campaign.json" with { type: "json" };
 import enMember from "@/locales/en/member.json" with { type: "json" };
-import frBrandProfile from "@/locales/fr/brand-profile.json" with { type: "json" };
 import frCampaign from "@/locales/fr/campaign.json" with { type: "json" };
 import frMember from "@/locales/fr/member.json" with { type: "json" };
 
@@ -641,6 +641,9 @@ test("E05b.1-T01, T03, T06, RUI-T3: a creator opens the page of the brand from t
   ).toHaveCount(0);
   expect(brandCampaignReads, "one read of the campaigns of the brand").toBe(1);
   await expectNoAxeViolation(page, "brand page, FR 375", { wcag22: true });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expectNoAxeViolation(page, "brand page, FR 1 440", { wcag22: true });
+  await page.setViewportSize({ width: 375, height: 900 });
 
   // The way back names the campaign and leads to it (E05b.1-CA01).
   await page
@@ -717,7 +720,7 @@ function mockRecord(id: string) {
   };
 }
 
-test("RUI-T5, RUI-AX: the page of the brand in English at 1 440 px without badge, logo nor fact and with one campaign; a refusal and a read too soon retried, then the campaigns refused: no longer open (E05b §5)", async ({
+test("RUI-T5, RUI-AX: the page of the brand in English at 1 440 px with its badge, both facts and more campaigns than listed, then without badge, logo nor fact and with one campaign; a refusal and a read too soon retried, then the campaigns refused, then the record refused: no longer open (E05b §5)", async ({
   page,
 }) => {
   const en = enCampaign;
@@ -739,19 +742,43 @@ test("RUI-T5, RUI-AX: the page of the brand in English at 1 440 px without badge
     ],
     more: false,
   };
-  const answers: (
-    { status: number; headers: Record<string, string>; body: string } | "one"
-  )[] = [
-    "one",
+  // The first display (RUIT-3): a badge, both compared facts, the 10 campaigns served and the brand having others.
+  const bare = mockRecord(id);
+  const full = {
+    ...bare,
+    brand: { ...bare.brand, badge: { since: "2026-11-05T12:00:00.000Z" } },
+    comparedFacts: {
+      campaign: [],
+      brand: [
+        { kind: "topic", topics: ["beauty", "fashion"] },
+        { kind: "audience_country", country: "FR" },
+      ],
+    },
+  };
+  const ten = {
+    items: Array.from({ length: 10 }, (_, index) => ({
+      ...one.items[0],
+      id: `7d6f1c43-6a0c-4cc4-9f0b-1c1f5f6d2b${10 + index}`,
+    })),
+    more: true,
+  };
+  const answers = [
+    { json: ten },
     refusal(500, "internal_error"),
     refusal(429, "rate_limited", { "retry-after": "9" }),
-    "one",
+    { json: one },
     refusal(404, "not_found"),
   ];
   let records = 0;
+  let recordRefused = false;
+  let brandCampaignReads = 0;
   await page.route(`**/api/v1/open-campaigns/${id}`, async (route) => {
     records += 1;
-    await route.fulfill({ json: mockRecord(id) });
+    await route.fulfill(
+      recordRefused
+        ? refusal(404, "not_found")
+        : { json: records === 1 ? full : bare },
+    );
   });
   await page.route(`**/api/v1/open-campaigns/${id}/brand-logo`, (route) =>
     route.fulfill({ json: { logo: null } }),
@@ -759,10 +786,8 @@ test("RUI-T5, RUI-AX: the page of the brand in English at 1 440 px without badge
   await page.route(
     `**/api/v1/open-campaigns/${id}/brand-campaigns`,
     async (route) => {
-      const next = answers.shift() ?? refusal(404, "not_found");
-      await (next === "one"
-        ? route.fulfill({ json: one })
-        : route.fulfill(next));
+      brandCampaignReads += 1;
+      await route.fulfill(answers.shift() ?? refusal(404, "not_found"));
     },
   );
 
@@ -770,26 +795,38 @@ test("RUI-T5, RUI-AX: the page of the brand in English at 1 440 px without badge
   await expect(
     page.getByRole("heading", { level: 1, name: "Atelier Seve" }),
   ).toBeVisible();
-  // Without a badge: neither in the head nor in the glance; without a logo: the initials, named by the brand.
-  await expect(page.locator('[data-key-figure="verified"]')).toHaveCount(0);
-  await expect(page.locator("[data-brand-hero]")).not.toContainText(
-    enBrandProfile.badge.label.split(" {date}")[0] ?? "",
-  );
-  await expect(page.getByRole("img", { name: "Atelier Seve" })).toBeVisible();
-  // One campaign: the singular (ICU); no fact, no presentation, no group: their sections are absent.
   const aside = page.getByRole("complementary", {
     name: en.brandPage.aside.label,
   });
-  await expect(aside).toContainText("1 open campaign");
-  await expect(page.locator("[data-mobile-action-bar]")).toBeHidden();
-  await expect(page.locator('[data-brand-page-section="facts"]')).toHaveCount(
-    0,
+  // The badge, dated, in the head and in the glance; the two facts and « not a score »; 10 campaigns and others.
+  const badge = enBrandProfile.badge.label.replace("{date}", "Nov 5, 2026");
+  const glance = page.locator('[data-brand-page-section="glance"]');
+  await expect(page.locator("[data-brand-hero]")).toContainText(badge);
+  await expect(glance.locator('[data-key-figure="verified"]')).toContainText(
+    badge,
   );
-  await expect(page.locator("[data-brand-page-presentation]")).toHaveCount(0);
-  await expect(page.locator("[data-brand-page-looking]")).toHaveCount(0);
-  await expect(page.locator("[data-brand-page-campaigns] li")).toHaveCount(1);
-  await expect(page.locator("[data-brand-page-end]")).toBeHidden();
-  await expectNoAxeViolation(page, "brand page, EN 1 440", { wcag22: true });
+  await expect(glance).toContainText(
+    en.brandPage.countMore.replace("{count}", "10"),
+  );
+  const facts = page.locator('[data-brand-page-section="facts"]');
+  for (const sentence of [
+    "It is looking for your topics: Beauty and Fashion",
+    en.brandPage.facts.topic.detail,
+    en.brandPage.facts.country.title.replace("{country}", "France"),
+    en.brandPage.facts.country.detail,
+    en.brandPage.facts.notAScore,
+  ]) {
+    await expect(facts.getByText(sentence), sentence).toBeVisible();
+  }
+  await expect(
+    page.getByText(en.brandPage.campaigns.more.replace("{count}", "10")),
+  ).toBeVisible();
+  await expect(aside).toContainText(
+    en.brandPage.aside.countMore.replace("{count}", "10"),
+  );
+  await page.setViewportSize({ width: 375, height: 900 });
+  await expectNoAxeViolation(page, "brand page, EN 375", { wcag22: true });
+  await page.setViewportSize({ width: 1440, height: 900 });
 
   // A refusal of the campaigns: the words of the record and « Try again », which reads both again.
   await page.reload();
@@ -803,11 +840,40 @@ test("RUI-T5, RUI-AX: the page of the brand in English at 1 440 px without badge
   ).toBeVisible();
   expect(records).toBe(4);
 
+  // Without a badge: neither in the head nor in the glance; without a logo: the initials, named by the brand.
+  await expect(page.locator('[data-key-figure="verified"]')).toHaveCount(0);
+  await expect(page.locator("[data-brand-hero]")).not.toContainText(
+    enBrandProfile.badge.label.split(" {date}")[0] ?? "",
+  );
+  await expect(page.getByRole("img", { name: "Atelier Seve" })).toBeVisible();
+  // One campaign: the singular (ICU); no fact, no presentation, no group: their sections are absent.
+  await expect(aside).toContainText("1 open campaign");
+  await expect(page.locator("[data-mobile-action-bar]")).toBeHidden();
+  await expect(page.locator('[data-brand-page-section="facts"]')).toHaveCount(
+    0,
+  );
+  await expect(page.locator("[data-brand-page-presentation]")).toHaveCount(0);
+  await expect(page.locator("[data-brand-page-looking]")).toHaveCount(0);
+  await expect(page.locator("[data-brand-page-campaigns] li")).toHaveCount(1);
+  await expect(page.locator("[data-brand-page-end]")).toBeHidden();
+  await expectNoAxeViolation(page, "brand page, EN 1 440", { wcag22: true });
+
   // The campaigns refused as unknown: the one page « no longer open » (E05b.1-CA14).
   await page.reload();
   await expect(
     page.getByRole("heading", { level: 1, name: en.record.gone.title }),
   ).toBeVisible();
   await expect(page.getByText(en.record.gone.text)).toBeVisible();
-  expect(frBrandProfile.badge.label).toContain("{date}");
+  expect(brandCampaignReads).toBe(5);
+
+  // The record refused as unknown: the same page, and the campaigns of the brand are not asked (S §4, E05b.1-CA14).
+  recordRefused = true;
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { level: 1, name: en.record.gone.title }),
+  ).toBeVisible();
+  await expect(page.getByText(en.record.gone.text)).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  expect(records).toBe(6);
+  expect(brandCampaignReads, "no read of the campaigns of the brand").toBe(5);
 });
