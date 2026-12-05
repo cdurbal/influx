@@ -663,49 +663,25 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
   const aud = copy.audience;
   const audience = page.locator('[data-audience-line="instagram"]');
   const share = (label: string) => audience.getByLabel(label);
+  // E03.4-S01: one network at a time, chosen among every line, the main one first.
+  const choice = page.getByRole("group", { name: aud.network });
+  await expect(
+    choice.getByRole("radio", { name: instagramName }),
+  ).toBeChecked();
 
-  // 17 §4.2: a text too long for one line leaves its icon alone, which says it when asked; the field keeps it as its
-  // description.
-  const revealed = audience
-    .locator("[data-layer-icon-only]", { hasText: copy.layer.revealed })
-    .first();
-  await expect(revealed).toBeVisible();
-  await page.setViewportSize({ width: 375, height: 900 });
-  const icon = revealed.getByRole("button", { name: copy.layer.revealed });
-  const message = revealed.locator(":scope > [aria-hidden=true]");
-  await expect(icon).toBeVisible();
+  // E03-Q4: the shares are described by the label of the step, which wraps and never shrinks to its icon; the list of
+  // countries by its own, since a country is seen by every brand. The short labels keep the whole ones as names.
   await expect(share(aud.countries.mainShare)).toHaveAccessibleDescription(
     new RegExp(copy.layer.revealed.replace(".", "\\.")),
   );
-  await expect(message).toHaveCount(0);
-  await icon.hover();
-  await expect(message).toHaveText(copy.layer.revealed);
-  const messageBox = await message.boundingBox();
-  expect(messageBox!.x + messageBox!.width).toBeLessThanOrEqual(375);
-  await page.keyboard.press("Escape");
-  await expect(message).toHaveCount(0);
-  await page.mouse.move(0, 0);
-  await share(aud.countries.mainShare).focus();
-  await page.keyboard.press("Shift+Tab");
-  await expect(icon).toBeFocused();
-  await expect(message).toHaveText(copy.layer.revealed);
-  await page.keyboard.press("Enter");
-  await expect(message).toHaveCount(0);
-  await page.keyboard.press("Enter");
-  await expect(message).toHaveText(copy.layer.revealed);
-  await page.keyboard.press("Tab");
-  await expect(message).toHaveCount(0);
-  // A click beside what the icon draws still reaches it: its hit area is that of a finger.
-  await icon.click({ position: { x: -6, y: 13 } });
-  await expect(message).toHaveText(copy.layer.revealed);
-  await page.mouse.click(0, 0);
-  await expect(message).toHaveCount(0);
-  // A tap: a click with no pointer over the icon before it.
-  await icon.dispatchEvent("click");
-  await expect(message).toHaveText(copy.layer.revealed);
-  await page.mouse.click(0, 0);
-  await expect(message).toHaveCount(0);
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(share(aud.countries.main)).toHaveAccessibleDescription(
+    new RegExp(copy.layer.public.replace(".", "\\.")),
+  );
+  await expect(audience.getByText(aud.countries.mainShareShort)).toBeVisible();
+  await expect(audience.locator("[data-total=countries]")).toHaveText(
+    aud.total.replace("{sum, number}", "0"),
+  );
+  await expect(audience.locator("[data-remainder]")).toHaveCount(0);
 
   await share(aud.countries.main).selectOption("FR");
   await share(aud.countries.mainShare).fill("72");
@@ -714,6 +690,15 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
   await expect(
     audience.getByText(copy.issues.sum_exceeds_100.replace("{sum}", "140")),
   ).toBeVisible();
+  await expect(audience.locator("[data-total=ages]")).toHaveText(
+    aud.total.replace("{sum, number}", "140"),
+  );
+  await expect(audience.locator("[data-remainder=ages]")).toHaveCount(0);
+  await expect(share(aud.ages.band["25_34"])).toHaveAccessibleDescription(
+    new RegExp(
+      copy.issues.sum_exceeds_100.split(".")[0]!.replace("{sum}", "140"),
+    ),
+  );
   expect((await audienceOf(accountId)).main).toBeNull();
   await share(aud.ages.band["25_34"]).fill("10");
 
@@ -740,6 +725,14 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
   await expect(
     audience.getByText(aud.remainder.replace("{share, number}", "30")),
   ).toBeVisible();
+  await expect(audience.locator("[data-total=ages]")).toHaveText(
+    aud.total.replace("{sum, number}", "70"),
+  );
+  await page.setViewportSize({ width: 375, height: 900 });
+  await expectNoAxeViolation(page, "my creator profile, step 4, fr, 375", {
+    wcag22: true,
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
 
   // Step 5: no tariff, costs said to be negotiated; a usage right is in one list only (RG73). The one file picker of
   // the wizard is the portfolio's (visuals of the work, never a photo of the creator).
@@ -1014,6 +1007,12 @@ test("a creator in English: step 1 at 375 then 1 440 px, a step left with gaps, 
   await expect(
     audienceLine.getByLabel(copy.audience.genders.share.female),
   ).toBeVisible();
+  await expect(
+    audienceLine.getByText(copy.audience.ages.short["25_34"]),
+  ).toBeVisible();
+  await expectNoAxeViolation(page, "my creator profile, step 4, en, 1440", {
+    wcag22: true,
+  });
   await expect(page.getByText(copy.audience.intro)).toBeVisible();
   shown.push(await page.locator("main").innerText());
   await page.getByRole("button", { name: copy.wizard.next }).click();

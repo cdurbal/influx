@@ -16,3 +16,10 @@ export const GROUP_TITLE_CLASSES = cn(CARD_TITLE, "text-text-primary");
 /** A native fold (`<details>`) that opens on a text button's worth of height: 44 px to touch. */
 export const FOLD_SUMMARY_CLASSES =
   "flex min-h-(--size-touch-target) cursor-pointer items-center gap-2 rounded-md text-md font-semibold text-text-primary";
+
+/** E03.4-S01: the choice of the network takes the line, its segments sharing it. */
+export const NETWORK_CHOICE_CLASSES = "[&>div]:flex [&>div>label]:flex-1";
+
+/** A group of shares under a rule: the rule is on the container, never on a legend (E03-Q12). */
+export const SUBGROUP_RULE_CLASSES =
+  "border-t-(length:--border-width-thin) border-border-default pt-4";

@@ -1215,9 +1215,9 @@ const BRAND_PAGE_COUPLE: VisualCouple = {
   ],
 };
 
-// The wizard of a creator's profile (RUF-02 to RUF-04; E03.1 to E03.3, matrix of E03a-profil-createur-etapes.md),
-// against proto-profil.html: a creator with nothing written, who types what the mockup shows (step 3: the three lines
-// of the mockup are written beforehand). The pause of the
+// The wizard of a creator's profile (RUF-02 to RUF-05; E03.1 to E03.4, matrices of E03a-profil-createur-etapes.md and
+// E03c-profil-createur-etapes-4-5.md), against proto-profil.html: a creator with nothing written, who types what the
+// mockup shows (steps 3 and 4: the lines of the mockup are written beforehand). The pause of the
 // automatic save never ends on the frozen clock, so the foot reads « Enregistré automatiquement » as the mockup does.
 const WIZARD = "[data-wizard]";
 const WIZARD_META = `${WIZARD} ol + div`;
@@ -1461,6 +1461,64 @@ function wizardCouple(
   };
 }
 
+const AUDIENCE_STEP = '[data-section="audience"]';
+const AUDIENCE_STEP_LINE = `${AUDIENCE_STEP} [data-audience-line="instagram"]`;
+const audienceField = (field: string) => `${AUDIENCE_STEP} [id$="-${field}"]`;
+
+/** The main country of the mockup and its share, saved: « Autres » is the API's, written once it holds the entry. */
+async function typeAudience(page: Page): Promise<void> {
+  await page.locator(audienceField("mainCode")).selectOption("BE");
+  await page.locator(audienceField("mainShare")).fill("42");
+  await page.locator("body").click({ position: { x: 1, y: 1 } });
+  await page.clock.runFor(PAUSE_OF_SAVE_MS);
+  await page.locator(`${AUDIENCE_STEP} [data-remainder="countries"]`).waitFor();
+  await page.clock.runFor(SETTLE_DELAY_MS);
+}
+
+/** Step 4, taken by the anchor of the mockup (its selector of states has none): Instagram and TikTok, as it shows. */
+const AUDIENCE_COUPLE: VisualCouple = {
+  id: "E03.4:etape-4",
+  mockup: { file: "proto-profil.html", state: "etape-4" },
+  app: {
+    front: "web",
+    path: "/fr/compte/profil?step=4",
+    load: {
+      space: "creator",
+      options: {
+        profile: "bare",
+        filledNetworks: MOCKUP_NETWORKS.slice(0, 2),
+      },
+    },
+    ready: AUDIENCE_STEP_LINE,
+    prepare: typeAudience,
+  },
+  structure: { mockup: ".m-page", app: ACCOUNT_PAGE },
+  parts: [],
+  matrix: [
+    {
+      name: "E03.4-S01",
+      mockup: '[data-step="4"] > .seg',
+      app: `${AUDIENCE_STEP} fieldset > legend + div`,
+    },
+    {
+      name: "E03.4-S02",
+      mockup: "#a-s1",
+      app: audienceField("mainShare"),
+    },
+    {
+      name: "E03.4-S03",
+      mockup: "#sum-c",
+      app: `${AUDIENCE_STEP} p:has(> [data-total="countries"])`,
+    },
+    { name: "E03.4-S04", mockup: "#age1", app: audienceField("age18_24") },
+    { name: "E03.4-S05", mockup: "#g1", app: audienceField("genderfemale") },
+  ],
+  zones: [{ name: "content", mockup: ".m-page", app: ACCOUNT_PAGE }],
+  masks: [],
+  // The addresses of the links.
+  variables: [/(?<=\/url: ).+/],
+};
+
 const WIZARD_COUPLES: readonly VisualCouple[] = [
   wizardCouple(
     "E03.1",
@@ -1530,6 +1588,7 @@ const WIZARD_COUPLES: readonly VisualCouple[] = [
       app: `${networkLine("tiktok")} [id$="-profileUrl-error"]`,
     },
   ]),
+  AUDIENCE_COUPLE,
 ];
 
 const ENTRY_ROOT = '[data-theme="keo"] > .min-h-dvh';

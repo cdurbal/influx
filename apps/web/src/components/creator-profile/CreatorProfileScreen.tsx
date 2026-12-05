@@ -3,10 +3,10 @@
 // "Mon profil" of a creator as a wizard (docs/mvp/17 §5.2, C2; 07 RG1, RG4, RG8 to RG10, RG27, RG111, RG112; RU-32;
 // jalons/ruf, commit 02, modele-archi.md §1 and §3, modele-ux.md §1, §5): the frame C41 for the five steps, the step
 // in the address (`?step=`, written by `history` and read by `useSearchParams`, the page reloading nothing), the first
-// step still incomplete when the address names none, the focus and an announcement at each change of step. Step 1
-// (E03.1) and step 2 (E03.2) are drawn in full; steps 3 to 5 hold their blocks of today until RUF-04 to 06, and the
-// review and « Mon profil » are a page of transition until RUF-07: the refusal, the notices, the frozen form, the switch of the search
-// (RG8), the card of the publication and the steps as links. Every hook lives here, above the steps, so that a change of
+// step still incomplete when the address names none, the focus and an announcement at each change of step. Steps 1 to
+// 4 (E03.1 to E03.4) are drawn in full; step 5 holds its blocks of today until RUF-06, and the review and « Mon profil »
+// are a page of transition until RUF-07: the refusal, the notices, the frozen form, the switch of the search (RG8), the
+// card of the publication and the steps as links. Every hook lives here, above the steps, so that a change of
 // step loses nothing (each `flush()` sends what its pause still holds). This file draws; the state is the hooks', the
 // rules creator-profile-steps.ts, creator-profile-view.ts and apps/api. The page of a creator: a brand reaches its own
 // screen, whatever the address. No amount, rate, net or price (D78, D48).
@@ -460,6 +460,8 @@ function LoadedProfile({
             networks={networks}
             audience={audience}
             labelOf={labelOf}
+            stepLayerId={layerIds.step}
+            readOnly={!editable}
           />
         </div>
       );
@@ -527,11 +529,11 @@ function LoadedProfile({
         name={t(`wizard.steps.${current}.title`)}
         intro={t(`wizard.steps.${current}.intro`)}
         badge={
-          current <= 3 ? (
+          current <= 4 ? (
             <LayerBadge
               id={layerIds.step}
-              layer={current === 3 ? "revealed" : "public"}
-              label={t(current === 3 ? "layer.revealed" : "layer.public")}
+              layer={current >= 3 ? "revealed" : "public"}
+              label={t(current >= 3 ? "layer.revealed" : "layer.public")}
               wrap
             />
           ) : undefined
@@ -565,9 +567,10 @@ function LoadedProfile({
           </>
         }
       >
-        {/* Step 3 freezes its fields itself: its rows still open on a frozen profile (E03.3). */}
+        {/* Steps 3 and 4 freeze their fields themselves: on a frozen profile the rows still open (E03.3) and each
+            network is still chosen (E03.4). */}
         <fieldset
-          disabled={!editable && current !== 3}
+          disabled={!editable && current !== 3 && current !== 4}
           className={SECTION_FIELDSET_CLASSES}
         >
           {content}

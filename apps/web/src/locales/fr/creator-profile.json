@@ -403,8 +403,10 @@
     }
   },
   "audience": {
-    "intro": "Ces pourcentages décrivent votre audience, pas vous. Avant toute mise en relation, les marques n'en voient que des tranches ; vos pourcentages exacts ne leur sont communiqués qu'ensuite. Ce qui manque pour atteindre 100 % s'affiche comme « autres » : INFLUX ne complète jamais à votre place.",
-    "noLines": "Ajoutez d'abord un réseau dans le bloc « Réseaux sociaux » : l'audience se renseigne réseau par réseau.",
+    "intro": "Ces pourcentages décrivent votre audience, pas vous. Vos pourcentages exacts ne sont communiqués aux marques qu'une fois la mise en relation ouverte. Ce qui manque pour atteindre 100 % s'affiche comme « autres » : INFLUX ne complète jamais à votre place.",
+    "network": "Réseau",
+    "noLines": "Ajoutez d'abord un réseau à l'étape 3 : l'audience se renseigne réseau par réseau.",
+    "noLinesLink": "Aller à l'étape 3",
     "remainder": "Autres : {share, number} %",
     "countries": {
       "legend": "Pays de votre audience",
@@ -414,7 +416,9 @@
       "otherShare": "Part de votre audience dans l'autre pays {index} (%, 10 au minimum)",
       "add": "Ajouter un pays",
       "full": "Quatre autres pays au plus.",
-      "removeOther": "Retirer l'autre pays {index}"
+      "removeOther": "Retirer l'autre pays {index}",
+      "mainShort": "Pays principal",
+      "mainShareShort": "Part dans ce pays"
     },
     "ages": {
       "legend": "Âges de votre audience",
@@ -423,6 +427,12 @@
         "25_34": "Part de votre audience âgée de 25 à 34 ans (%)",
         "35_44": "Part de votre audience âgée de 35 à 44 ans (%)",
         "45_plus": "Part de votre audience âgée de 45 ans et plus (%)"
+      },
+      "short": {
+        "18_24": "18 à 24 ans",
+        "25_34": "25 à 34 ans",
+        "35_44": "35 à 44 ans",
+        "45_plus": "45 ans et plus"
       }
     },
     "genders": {
@@ -432,7 +442,8 @@
         "male": "Part de votre audience : hommes (%)",
         "other": "Part de votre audience : autres ou non déclaré (%)"
       }
-    }
+    },
+    "total": "Total saisi : {sum, number} %"
   },
   "portfolio": {
     "notice": "Vos visuels approuvés sont visibles de toutes les marques inscrites, avant toute mise en relation.",

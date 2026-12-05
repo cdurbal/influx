@@ -556,6 +556,47 @@ test("RUB-AN2 17: the counter flashes when its value changes, and not under redu
     ),
   ).toBe("400");
 
+  // 17 §4.2: a layer badge reduced to its icon says its text when asked, by the pointer, the keyboard or a tap
+  // (moved from the profile of a creator, whose steps now always write the label in full, RUF-05).
+  const layered = cell("layer-badge", "icon-only")
+    .locator("[data-layer-icon-only]")
+    .first();
+  const label = "Visible par tous";
+  const icon = layered.getByRole("button", { name: label });
+  const message = layered.locator(":scope > [aria-hidden=true]");
+  await page.setViewportSize({ width: 375, height: 900 });
+  await icon.scrollIntoViewIfNeeded();
+  await expect(icon).toBeVisible();
+  await expect(message).toHaveCount(0);
+  await icon.hover();
+  await expect(message).toHaveText(label);
+  const messageBox = await message.boundingBox();
+  expect(messageBox!.x + messageBox!.width).toBeLessThanOrEqual(375);
+  await page.keyboard.press("Escape");
+  await expect(message).toHaveCount(0);
+  await page.mouse.move(0, 0);
+  await cell("layer-badge", "icon-only").getByRole("button").nth(1).focus();
+  await page.keyboard.press("Shift+Tab");
+  await expect(icon).toBeFocused();
+  await expect(message).toHaveText(label);
+  await page.keyboard.press("Enter");
+  await expect(message).toHaveCount(0);
+  await page.keyboard.press("Enter");
+  await expect(message).toHaveText(label);
+  await page.keyboard.press("Tab");
+  await expect(message).toHaveCount(0);
+  // A click beside what the icon draws still reaches it: its hit area is that of a finger.
+  await icon.click({ position: { x: -6, y: 13 } });
+  await expect(message).toHaveText(label);
+  await page.mouse.click(0, 0);
+  await expect(message).toHaveCount(0);
+  // A tap: a click with no pointer over the icon before it.
+  await icon.dispatchEvent("click");
+  await expect(message).toHaveText(label);
+  await page.mouse.click(0, 0);
+  await expect(message).toHaveCount(0);
+  await page.setViewportSize({ width: 1440, height: 900 });
+
   // The plates: six sizes of picture, initials without one, initials after a failure, a dashed square.
   const sizes = await cell("logo-plate", "plate-image")
     .locator("img")

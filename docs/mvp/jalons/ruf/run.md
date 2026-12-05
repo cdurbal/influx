@@ -11,7 +11,7 @@
 | 02 | 02.md | commit | opus | high | dev-react-node | fait | assistant ?step= + étape 1 ; C41 ouvert, C24 intact (span caché) ; transition jusqu'à 07 ; T4 visuel reporté ; EC-RUF-02-1 à 5 |
 | 03 | 03.md | commit | sonnet | high | dev-react-node | fait | E03.2, repli (3) + compte lu ; couples étape 1 et 2 `submitted` ; tél. et compteur de l'étape 1 ; EC-RUF-03-1 à 6 |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | fait | C44, un seul compte principal, bandes sur lui seul, vérification en lecture vers E14.1, aucun POST ; EC-RUF-04-1 à 6 |
-| 05 | 05.md | commit | sonnet | high | dev-react-node | à faire | |
+| 05 | 05.md | commit | sonnet | high | dev-react-node | fait | un réseau à la fois (C22) ; total = somme saisie existante, « Autres » servi et tu tant que la saisie diffère ; étape 4 gelée par elle-même ; EC-RUF-05-1 à 5 |
 | 06 | 06.md | commit | opus | high | dev-react-node | à faire | visuels, consentement de marque et visage mot pour mot |
 | 07 | 07.md | commit | sonnet | high | dev-react-node | à faire | |
 | 08 | 08.md | commit | opus | high | dev-react-node | à faire | zone interne C24, site jamais montré à un créateur, logo, RUBS-4 |

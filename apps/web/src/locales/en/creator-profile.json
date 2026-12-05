@@ -403,8 +403,10 @@
     }
   },
   "audience": {
-    "intro": "These percentages describe your audience, not you. Before any introduction, brands only see bands; your exact percentages are shared with them afterwards. What is missing to reach 100 % shows as \"others\": INFLUX never fills it in for you.",
-    "noLines": "First add a network in the \"Social networks\" block: the audience is filled in network by network.",
+    "intro": "These percentages describe your audience, not you. Your exact percentages are only shared with brands once an introduction is opened. What is missing to reach 100 % shows as “others”: INFLUX never fills it in for you.",
+    "network": "Network",
+    "noLines": "First add a network at step 3: the audience is filled in network by network.",
+    "noLinesLink": "Go to step 3",
     "remainder": "Others: {share, number} %",
     "countries": {
       "legend": "Countries of your audience",
@@ -414,7 +416,9 @@
       "otherShare": "Share of your audience in other country {index} (%, 10 at least)",
       "add": "Add a country",
       "full": "Four other countries at most.",
-      "removeOther": "Remove other country {index}"
+      "removeOther": "Remove other country {index}",
+      "mainShort": "Main country",
+      "mainShareShort": "Share in this country"
     },
     "ages": {
       "legend": "Ages of your audience",
@@ -423,6 +427,12 @@
         "25_34": "Share of your audience aged 25 to 34 (%)",
         "35_44": "Share of your audience aged 35 to 44 (%)",
         "45_plus": "Share of your audience aged 45 and over (%)"
+      },
+      "short": {
+        "18_24": "18 to 24",
+        "25_34": "25 to 34",
+        "35_44": "35 to 44",
+        "45_plus": "45 and over"
       }
     },
     "genders": {
@@ -432,7 +442,8 @@
         "male": "Share of your audience: men (%)",
         "other": "Share of your audience: others or not declared (%)"
       }
-    }
+    },
+    "total": "Total entered: {sum, number} %"
   },
   "portfolio": {
     "notice": "Your approved visuals are visible to every registered brand, before any introduction.",

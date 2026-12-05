@@ -9,9 +9,12 @@ import {
   AUDIENCE_AGE_CODES,
   audienceDraftOf,
   audienceIssueOf,
+  audienceLineShownOf,
   audienceSumOf,
+  audienceTotalOf,
   planAudience,
   remainderOf,
+  remainderShownOf,
   sameAudience,
   type AudienceDraft,
 } from "@/components/creator-profile/creator-audience-view";
@@ -295,5 +298,52 @@ describe("L2D-14: the words of blocks 4 and 5 (07 RG55, CA28; D78, D48)", () => 
         );
       }
     }
+  });
+});
+
+describe("RUF-05: one network at a time, the totals typed and the others served (E03.4)", () => {
+  const line = (id: string, isPrimary: boolean) =>
+    ({ id, isPrimary }) as CreatorNetworkLine;
+  const SAVED: Pick<CreatorNetworkLine, "audience" | "remainders"> = {
+    audience: {
+      mainCountry: { code: "FR", share: 42 },
+      otherCountries: [],
+      ages: [{ code: "25_34", share: 60 }],
+      genders: [],
+    },
+    remainders: { countries: 58, ages: 40, genders: 100 },
+  };
+
+  it("shows the line chosen while it exists, else the main account, else the first (E03.4-S01)", () => {
+    const lines = [line("a", false), line("b", true)];
+    expect(audienceLineShownOf(lines, "a")?.id).toBe("a");
+    expect(audienceLineShownOf(lines, null)?.id).toBe("b");
+    expect(audienceLineShownOf(lines, "gone")?.id).toBe("b");
+    expect(audienceLineShownOf([line("a", false)], null)?.id).toBe("a");
+    expect(audienceLineShownOf([], null)).toBeUndefined();
+  });
+
+  it("totals what is typed in a dimension, the countries being the main one and the others (CA03)", () => {
+    const draft = typed({
+      main: { code: "FR", share: "42" },
+      others: [{ code: "", share: "10" }],
+      ages: { "18_24": "60", "25_34": "80" },
+    });
+    expect(audienceTotalOf(draft, "countries")).toBe(52);
+    expect(audienceTotalOf(draft, "ages")).toBe(140);
+    expect(audienceTotalOf(draft, "genders")).toBe(0);
+  });
+
+  it("writes the others the API says only beside the entry it holds, never beside one waiting or refused (RG57)", () => {
+    const saved = audienceDraftOf(SAVED.audience);
+    expect(remainderShownOf(SAVED, saved, "countries")).toBe(58);
+    expect(remainderShownOf(SAVED, saved, "ages")).toBe(40);
+    expect(remainderShownOf(SAVED, saved, "genders")).toBeNull();
+    const over = { ...saved, ages: { "18_24": "60", "25_34": "80" } };
+    expect(remainderShownOf(SAVED, over, "ages")).toBeNull();
+    expect(remainderShownOf(SAVED, over, "countries")).toBe(58);
+    // A row still without its country is on its way: the countries held are the same.
+    const waiting = { ...saved, others: [{ code: "", share: "" }] };
+    expect(remainderShownOf(SAVED, waiting, "countries")).toBe(58);
   });
 });

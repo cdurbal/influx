@@ -296,6 +296,70 @@ export function remainderOf(
   return held ? line.remainders[dimension] : null;
 }
 
+/**
+ * The line the screen shows, one at a time (E03.4-S01): the one chosen while it exists, else the main account, else
+ * the first; undefined without a line.
+ */
+export function audienceLineShownOf(
+  lines: readonly CreatorNetworkLine[],
+  chosenId: string | null,
+): CreatorNetworkLine | undefined {
+  return (
+    lines.find((line) => line.id === chosenId) ??
+    lines.find((line) => line.isPrimary) ??
+    lines[0]
+  );
+}
+
+/** The shares a draft holds in a dimension, the countries being the main one and the others. */
+function sharesOf(draft: AudienceDraft, dimension: AudienceDimension) {
+  return dimension === "countries"
+    ? [draft.main.share, ...draft.others.map((row) => row.share)]
+    : Object.values(draft[dimension]);
+}
+
+/** The total typed in a dimension, as it is typed (E03.4-S03 to S05): the entry's own sum, never the « others ». */
+export function audienceTotalOf(
+  draft: AudienceDraft,
+  dimension: AudienceDimension,
+): number {
+  return audienceSumOf(sharesOf(draft, dimension));
+}
+
+/** What the API would hold of one dimension of a draft, as text. */
+function dimensionSignatureOf(
+  draft: AudienceDraft,
+  dimension: AudienceDimension,
+): string {
+  return JSON.stringify(
+    dimension === "countries"
+      ? [
+          draft.main.code,
+          draft.main.share.trim(),
+          draft.others
+            .filter(isCompleteRow)
+            .map((row) => [row.code, row.share.trim()]),
+        ]
+      : typedEntries(draft[dimension]),
+  );
+}
+
+/**
+ * The « others » written beside the total typed: the API's (`remainderOf`), only while the dimension typed is the one
+ * it holds. While the entry waits to be saved, or is refused (a total over 100), none is written: it would be the
+ * rest of another entry, and the screen computes none of its own (07 RG57).
+ */
+export function remainderShownOf(
+  line: Pick<CreatorNetworkLine, "audience" | "remainders">,
+  draft: AudienceDraft,
+  dimension: AudienceDimension,
+): number | null {
+  return dimensionSignatureOf(draft, dimension) ===
+    dimensionSignatureOf(audienceDraftOf(line.audience), dimension)
+    ? remainderOf(line, dimension)
+    : null;
+}
+
 /** The control id of a field of the audience of a line, for the label, the focus and the error. */
 export function audienceControlIdOf(lineId: string, field: string): string {
   return `creator-audience-${lineId}-${field}`;
