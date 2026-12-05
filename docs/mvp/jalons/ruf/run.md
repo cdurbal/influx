@@ -1,7 +1,7 @@
 # Exécution du jalon RUF
 | # | Fichier | Type | Modèle | Effort | Agent | État | Note |
 |---|---|---|---|---|---|---|---|
-| F0 | F0.md | fondateur | — | — | fondateur | à faire | |
+| F0 | F0.md | fondateur | — | — | fondateur | fait | 2026-12-05 : « oui à tout, 2 à F1, 7a, pile disponible » |
 | P | P.md | arbitrage | sonnet | high | product-owner | à faire | |
 | A | A.md | arbitrage | opus | xhigh | architecte | à faire | |
 | B | B.md | arbitrage | sonnet | high | expert-ux | à faire | |
