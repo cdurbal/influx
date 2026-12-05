@@ -247,7 +247,9 @@ est hors MVP).
   (aucune double validation obligatoire en métier ; administration et sécurité sous contrôle
   d'un pair) · D93 (lectures d'API additives du Lot 3bis, RUD : sélection jointe codée, désactivation
   d'un compte interne au Lot 5) · D94 (entrée, accueils et compte du Lot 3bis, RUE : accueils au
-  statut servi, aucun délai chiffré, 26 clés réglementaires gelées, aucun token neuf).
+  statut servi, aucun délai chiffré, 26 clés réglementaires gelées, aucun token neuf) · D95
+  (vérifications et page de marque, RUI : demande au geste, badges datés, 67 clés réglementaires
+  gelées, nom de fichier jamais lu, aucune route ni champ).
 
 ## 10. Lots du MVP
 
