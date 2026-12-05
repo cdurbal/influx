@@ -756,26 +756,31 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
   await expect(offer.getByText(copy.offer.negotiation)).toBeVisible();
   await offer.getByLabel(reference.format.instagram_reel).check();
   await offer.getByLabel(reference.format.ugc_video).check();
-  await group(copy.fields.usageIncluded.label)
-    .getByLabel(reference.usage_right.organic_repost)
+  // Replaced assertions (E03.5-S05, F0 Q4): the rights wait in the fold of step 5, one line each with three choices
+  // (« Non proposé », « Inclus », « En option »); a right is offered one way only (RG73), whatever was chosen before.
+  await offer.locator('details[data-disclosure="optional"] > summary').click();
+  const right = (code: keyof typeof copy.offer.rights.names) =>
+    offer.getByRole("group", { name: copy.offer.rights.names[code] });
+  await right("organic_repost")
+    .getByLabel(copy.offer.rights.choice.included)
     .check();
-  await group(copy.fields.usageOptional.label)
-    .getByLabel(reference.usage_right.media_buy)
+  await right("media_buy")
+    .getByLabel(copy.offer.rights.choice.optional)
     .check();
-  await group(copy.fields.usageIncluded.label)
-    .getByLabel(reference.usage_right.media_buy)
+  await right("media_buy")
+    .getByLabel(copy.offer.rights.choice.included)
     .check();
   await expect(
-    group(copy.fields.usageOptional.label).getByLabel(
-      reference.usage_right.media_buy,
-    ),
+    right("media_buy").getByLabel(copy.offer.rights.choice.optional),
   ).not.toBeChecked();
-  await offer.getByLabel(copy.offer.delivery["7_14d"]).check();
+  // Replaced assertion: the delivery time is a list (E03.5-S06).
+  await offer.getByLabel(copy.fields.deliveryLead.label).selectOption("7_14d");
   await offer
     .getByRole("radiogroup", { name: copy.fields.acceptsNonMonetary.label })
     .getByLabel(copy.field.yes)
     .check();
-  await offer.getByLabel(copy.offer.availability.lt_2w).check();
+  // Replaced assertion: the availability is said short on the step (`offer.availabilityShort`).
+  await offer.getByLabel(copy.offer.availabilityShort.lt_2w).check();
   // L2DU-4: the formats of the networks without a line are folded, the refused sectors too, each fold saying how many
   // boxes are checked.
   await expect(

@@ -26,6 +26,8 @@ import {
   SUMMARY_SECTION_IDS,
   singleFieldPatch,
   type CreatorDraft,
+  rightChoiceOf,
+  rightsAfterChoice,
 } from "@/components/creator-profile/creator-profile-view";
 import { splitFormatGroups } from "@/components/creator-profile/creator-profile-options";
 import enCreatorProfile from "@/locales/en/creator-profile.json";
@@ -631,5 +633,33 @@ describe("L2D-12: the translations of the screen (T16-L2D, 07 RG112)", () => {
         /\b(Couche|Layer) [AIN]\b/,
       );
     }
+  });
+});
+
+describe("RUF-06: a usage right offered one way, in three choices (07 RG73, E03.5-S05)", () => {
+  const lists = {
+    usageIncluded: ["organic_repost"],
+    usageOptional: ["media_buy", "organic_repost"],
+  };
+
+  it("reads included before a stale optional entry, and « not offered » when in neither list", () => {
+    expect(rightChoiceOf(lists, "organic_repost")).toBe("included");
+    expect(rightChoiceOf(lists, "media_buy")).toBe("optional");
+    expect(rightChoiceOf(lists, "paid_whitelisting")).toBe("none");
+  });
+
+  it("moves a right into one list only, and takes it out of both when it is not offered", () => {
+    expect(rightsAfterChoice(lists, "media_buy", "included")).toEqual({
+      usageIncluded: ["organic_repost", "media_buy"],
+      usageOptional: ["organic_repost"],
+    });
+    expect(rightsAfterChoice(lists, "organic_repost", "optional")).toEqual({
+      usageIncluded: [],
+      usageOptional: ["media_buy", "organic_repost"],
+    });
+    expect(rightsAfterChoice(lists, "organic_repost", "none")).toEqual({
+      usageIncluded: [],
+      usageOptional: ["media_buy"],
+    });
   });
 });

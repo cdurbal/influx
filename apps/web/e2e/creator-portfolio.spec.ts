@@ -1,6 +1,6 @@
 // Block 6 of "mon profil" of a creator, the portfolio, and « Publier mon profil » (docs/mvp/07 RG4 to
-// RG10, RG77 to RG84, RG90, RG96, RG111; 17 §5.2; jalons/l2g, commit 13): the notice of anonymity ABOVE
-// the zone of deposit, the deposit of a real image through the real API (re-encoded, listed with its
+// RG10, RG77 to RG84, RG90, RG96, RG111; 17 §5.2; jalons/l2g, commit 13; RUF-06): the notice of anonymity read
+// by the tile of the deposit (RG85), the deposit of a real image through the real API (re-encoded, listed with its
 // state written), the caption with the box of RG83, the order, the button never disabled that names what
 // is missing and leads to it, the profile submitted and frozen; then what only an agent does, written by
 // the database as the agent's own door would leave it (a refusal with its reason and its step, a
@@ -9,6 +9,7 @@
 // and one seed for both, to keep the added time short: the budget of the line is 6 s, F0), the texts of
 // the locale files, never copies, no amount, rate or price anywhere (D78). The decisions of the
 // backoffice are the next commits': only their outcome is seeded.
+import { statSync } from "node:fs";
 import { seedMember } from "./support/account";
 import { retireInternals, seedColleague } from "./support/backoffice";
 import { expectNoAxeViolation } from "./support/axe";
@@ -34,6 +35,11 @@ const COUNT = {
     `${count} ${count < 2 ? "visuel déposé" : "visuels déposés"} sur 8`,
   en: (count: number) =>
     `${count} of 8 ${count === 1 ? "visual" : "visuals"} uploaded`,
+} as const;
+/** "2 visuels sur 3 au minimum": the count below the minimum of RG77 (RUF-06, ruf/textes.md E03.5). */
+const COUNT_BELOW = {
+  fr: (count: number) =>
+    `${count} ${count < 2 ? "visuel" : "visuels"} sur 3 au minimum`,
 } as const;
 
 test.afterAll(async () => {
@@ -64,16 +70,29 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
   const block = page.locator("[data-section=portfolio]");
   const items = block.locator("[data-portfolio-item]");
   const publish = page.getByRole("button", { name: fr.publish.action });
+  const dialog = page.locator("[data-portfolio-dialog]");
+  const thumb = (position: number, state: string) =>
+    block.getByRole("button", {
+      name: fr.portfolio.thumb
+        .replace("{position}", String(position))
+        .replace("{state}", state),
+    });
 
-  // 17 §5.2: the notice is ABOVE the zone of deposit, where anonymity is lost; the face notice and the
-  // formats come with the zone; the draft is told as the founder chose (L2DU-15).
-  const notice = await block.getByText(fr.portfolio.notice).boundingBox();
-  const zone = await block.locator("[data-portfolio-drop]").boundingBox();
-  expect(notice!.y + notice!.height).toBeLessThanOrEqual(zone!.y);
+  // RUF-06 (RUF-S §1, replaced assertion): the notices sit under the grid, never folded, and the tile of the deposit
+  // reads who sees the visuals and the face before a first deposit (RG85), instead of the notice above the zone.
+  const tile = block.locator("[data-portfolio-drop]");
+  await expect(block.getByText(fr.portfolio.notice)).toBeVisible();
   await expect(block.getByText(fr.portfolio.faceNotice)).toBeVisible();
   await expect(block.getByText(fr.portfolio.help)).toBeVisible();
+  await expect(tile).toHaveAccessibleName(fr.portfolio.add);
+  await expect(tile).toHaveAccessibleDescription(
+    `${fr.portfolio.notice} ${fr.portfolio.faceNotice}`,
+  );
   await expect(items).toHaveCount(2);
-  await expect(block.getByText(COUNT.fr(2), { exact: true })).toBeVisible();
+  // Replaced assertion: below the minimum the count says it (`countBelowMinimum`), from 3 the maximum of 8.
+  await expect(
+    block.getByText(COUNT_BELOW.fr(2), { exact: true }),
+  ).toBeVisible();
 
   // The review (the page of transition until RUF-07): the state, the five steps as links to their step, the trust
   // block, and the way to "ce que voit une marque" (17 §5.2, RG104; the page itself: creator-preview.spec.ts).
@@ -109,71 +128,118 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
   expect((await profileFacts(accountId)).status).toBe("draft");
 
   // The deposit by the screen: the third visual, listed with its state written (RG78), drawn from what
-  // the API stored and never from an address (T9.2); the list of what is missing loses the portfolio.
+  // the API stored and never from an address (T9.2); the list of what is missing loses the portfolio. The file leaves as
+  // raw bytes, its name nowhere: neither sent, nor shown in the page or the dialog (RUF-S §4).
+  const puts: Record<string, string>[] = [];
+  page.on("request", (request) => {
+    if (request.method() === "PUT" && request.url().endsWith("/portfolio")) {
+      void request.allHeaders().then((headers) => puts.push(headers));
+    }
+  });
   await block.locator("input[type=file]").setInputFiles(EVIDENCE_FIXTURE);
   await expect(items).toHaveCount(3);
   await expect(block.getByText(COUNT.fr(3), { exact: true })).toBeVisible();
+  await expect(page.locator("[data-announcer]")).toHaveText(
+    fr.portfolio.status.uploaded,
+  );
+  // Replaced assertion: the state under a thumbnail is its short word (`portfolio.state.pending`).
   await expect(
     block
       .locator("[data-item-state]")
-      .filter({ hasText: fr.portfolio.pending }),
+      .filter({ hasText: fr.portfolio.state.pending }),
   ).toHaveCount(3);
   await expect(block.locator("img").first()).toHaveAttribute(
     "src",
     /^data:image\/webp;base64,/,
   );
+  expect(puts).toHaveLength(1);
+  expect(puts[0]?.["content-type"]).toBe("application/octet-stream");
+  expect(puts[0]?.["content-length"]).toBe(
+    String(statSync(EVIDENCE_FIXTURE).size),
+  );
+  expect(JSON.stringify(puts[0])).not.toContain("geotagged");
+  expect(await page.locator("main").innerText()).not.toContain("geotagged");
   await expect(missing).toHaveCount(0);
-  // RG82, RG83: the box of authorisation appears with a caption and is never pre-ticked; saved
-  // together, the declaration is kept.
-  const first = items.first();
-  const consent = first.getByRole("checkbox", {
+  // RG82, RG83 (F0 Q8: the visual is edited in its dialog): the box of authorisation appears with a caption and is
+  // never pre-ticked; saved together, the declaration is kept.
+  await thumb(1, fr.portfolio.state.pending).click();
+  await expect(dialog).toBeVisible();
+  await expect(
+    dialog.getByRole("heading", {
+      name: fr.portfolio.item.replace("{position}", "1"),
+    }),
+  ).toBeVisible();
+  await expect(dialog.getByText(fr.portfolio.faceNotice)).toBeVisible();
+  expect(await dialog.innerText()).not.toContain("geotagged");
+  // RUF-AX: the step and the dialog of a visual, at 375 px.
+  await expectNoAxeViolation(
+    page,
+    "my creator profile, step 5, visual dialog, fr, 375",
+    {
+      wcag22: true,
+    },
+  );
+  const consent = dialog.getByRole("checkbox", {
     name: fr.portfolio.brandConsent,
   });
   await expect(consent).toHaveCount(0);
-  await first
+  await dialog
     .getByLabel(new RegExp(`^${fr.portfolio.caption.split(" (")[0]}`))
     .fill("Mon plat du jour");
   await expect(consent).not.toBeChecked();
+  await expect(dialog.getByText(fr.portfolio.brandConsentHelp)).toBeVisible();
   await consent.check();
-  // L2GU-5: the change not yet sent is written under the field, the button is primary.
-  await expect(first.getByText(fr.portfolio.unsaved)).toBeVisible();
-  await first
+  // L2GU-5: the change not yet sent is written under the field, and the thumbnail says it once the dialog is closed.
+  await expect(dialog.getByText(fr.portfolio.unsaved)).toBeVisible();
+  await dialog.getByRole("button", { name: fr.portfolio.close }).click();
+  await expect(dialog).toBeHidden();
+  await expect(thumb(1, fr.portfolio.state.unsaved)).toBeFocused();
+  await thumb(1, fr.portfolio.state.unsaved).click();
+  await expect(consent).toBeChecked();
+  await dialog
     .getByRole("button", {
       name: fr.portfolio.saveCaptionNamed.replace("{position}", "1"),
     })
     .click();
-  await expect(first.getByText(fr.portfolio.unsaved)).toHaveCount(0);
-  await expect(
-    block.getByText(fr.portfolio.status.captionApplied),
-  ).toBeVisible();
+  await expect(dialog.getByText(fr.portfolio.unsaved)).toHaveCount(0);
+  await expect(page.locator("[data-announcer]")).toHaveText(
+    fr.portfolio.status.captionApplied,
+  );
   // L2GU-4: the removal asks first; « Garder » leaves the visual where it is (nothing is sent).
-  await first
+  await dialog
     .getByRole("button", {
       name: fr.portfolio.removeNamed.replace("{position}", "1"),
     })
     .click();
-  await expect(first.getByText(fr.portfolio.removeConfirm)).toBeVisible();
-  await first
+  await expect(dialog.getByText(fr.portfolio.removeConfirm)).toBeVisible();
+  await dialog
     .getByRole("button", {
       name: fr.portfolio.removeKeepNamed.replace("{position}", "1"),
     })
     .click();
-  await expect(first.getByText(fr.portfolio.removeConfirm)).toHaveCount(0);
+  await expect(dialog.getByText(fr.portfolio.removeConfirm)).toHaveCount(0);
   await expect(items).toHaveCount(3);
-  // RG84: the order is the creator's, moved one place at a time.
+  // RG84: the order is the creator's, moved one place at a time; the move is told with the place it reached.
   const idsOf = () =>
     items.evaluateAll((nodes) =>
       nodes.map((node) => node.getAttribute("data-portfolio-item")),
     );
   const before = await idsOf();
-  await first
-    .getByRole("button", {
-      name: fr.portfolio.moveDown.replace("{position}", "1"),
-    })
-    .click();
-  await expect(block.getByText(fr.portfolio.status.ordered)).toBeVisible();
+  const moveDown = dialog.getByRole("button", {
+    name: fr.portfolio.moveDown.replace("{position}", "1"),
+  });
+  await expect(moveDown).toHaveText(fr.portfolio.short.moveDown);
+  await moveDown.click();
+  // Replaced assertion: « Ordre enregistré. » becomes the place reached (`portfolio.status.moved`).
+  await expect(page.locator("[data-announcer]")).toHaveText(
+    fr.portfolio.status.moved
+      .replace("{position}", "2")
+      .replace("{total}", "3"),
+  );
   const after = await idsOf();
   expect(after).toEqual([before[1], before[0], before[2]]);
+  await dialog.getByRole("button", { name: fr.portfolio.close }).click();
+  await expect(dialog).toBeHidden();
   // What the database holds: the three visuals pending, re-encoded without metadata (T9.10), in the order
   // the creator gave, the caption of the first one kept with its declaration (RG83).
   const stored = await visualsOf(accountId);

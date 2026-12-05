@@ -108,6 +108,39 @@ function usageCodesOf(
     .map((right) => right.code);
 }
 
+/** The three ways a usage right is offered on step 5 (E03.5-S05): not offered, included, as an option. */
+export type RightChoice = "none" | "included" | "optional";
+
+export const RIGHT_CHOICES: readonly RightChoice[] = [
+  "none",
+  "included",
+  "optional",
+];
+
+type UsageLists = Pick<CreatorDraft, "usageIncluded" | "usageOptional">;
+
+/** How a right is offered today: included wins over a stale optional entry, as the patch sends it (RG73). */
+export function rightChoiceOf(lists: UsageLists, code: string): RightChoice {
+  if (lists.usageIncluded.includes(code)) {
+    return "included";
+  }
+  return lists.usageOptional.includes(code) ? "optional" : "none";
+}
+
+/** The two lists after a right is given one way: it leaves the other list, « Non proposé » leaves both (RG73). */
+export function rightsAfterChoice(
+  lists: UsageLists,
+  code: string,
+  choice: RightChoice,
+): UsageLists {
+  const included = lists.usageIncluded.filter((item) => item !== code);
+  const optional = lists.usageOptional.filter((item) => item !== code);
+  return {
+    usageIncluded: choice === "included" ? [...included, code] : included,
+    usageOptional: choice === "optional" ? [...optional, code] : optional,
+  };
+}
+
 type DraftValue = CreatorDraft[DraftKey];
 
 /** Two values of a field are the same: a list is compared in order, element by element. */

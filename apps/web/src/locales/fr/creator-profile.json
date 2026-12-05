@@ -192,12 +192,10 @@
       "help": "Cochez les formats que vous proposez, réseau par réseau."
     },
     "usageIncluded": {
-      "label": "Droits d'usage inclus",
-      "help": "Les droits que vous accordez d'emblée. Aucune case cochée : aucun droit n'est accordé d'emblée."
+      "label": "Droits d'usage inclus"
     },
     "usageOptional": {
-      "label": "Droits d'usage en option",
-      "help": "Les droits que vous pouvez accorder en plus, à discuter avec votre commercial. Un droit ne figure que dans une des deux listes."
+      "label": "Droits d'usage en option"
     },
     "deliveryLead": {
       "label": "Délai de livraison habituel"
@@ -400,6 +398,23 @@
       "lt_2w": "Disponible sous moins de 2 semaines",
       "lt_1m": "Disponible sous moins d'un mois",
       "full": "Agenda plein"
+    },
+    "availabilityShort": {
+      "lt_2w": "Sous moins de 2 semaines",
+      "lt_1m": "Sous moins d'un mois"
+    },
+    "rights": {
+      "legend": "Droits d'usage",
+      "names": {
+        "organic_repost": "Republication sur les réseaux de la marque",
+        "paid_whitelisting": "Publicité sponsorisée",
+        "media_buy": "Achat média"
+      },
+      "choice": {
+        "none": "Non proposé",
+        "included": "Inclus",
+        "optional": "En option"
+      }
     }
   },
   "audience": {
@@ -502,7 +517,8 @@
       "removed": "Visuel retiré.",
       "ordered": "Ordre enregistré.",
       "captionApplied": "Légende enregistrée.",
-      "captionPending": "Légende envoyée : elle sera visible après validation par l'équipe INFLUX."
+      "captionPending": "Légende envoyée : elle sera visible après validation par l'équipe INFLUX.",
+      "moved": "Visuel déplacé en position {position} sur {total}."
     },
     "errors": {
       "empty": "Ce fichier est vide. Choisissez une image PNG, JPEG ou WebP.",
@@ -522,6 +538,22 @@
       "conflict": "Cette action n'est plus possible : le portfolio vient d'être relu. Vérifiez la liste.",
       "captionInvalid": "La légende tient sur une ligne, 200 caractères au plus.",
       "unavailable": "Cette action n'a pas abouti : le service ne répond pas. Réessayez dans un instant."
+    },
+    "countBelowMinimum": "{count, plural, =0 {Aucun visuel} one {# visuel} other {# visuels}} sur 3 au minimum",
+    "uploading": "Envoi…",
+    "thumb": "Visuel {position}, {state}",
+    "state": {
+      "pending": "En modération",
+      "change": "Modification en modération",
+      "rejected": "Refusé",
+      "unsaved": "Légende non enregistrée"
+    },
+    "close": "Fermer",
+    "short": {
+      "moveUp": "Monter",
+      "moveDown": "Descendre",
+      "replace": "Remplacer",
+      "remove": "Retirer"
     }
   },
   "publish": {

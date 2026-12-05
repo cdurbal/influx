@@ -70,7 +70,7 @@ import {
 import { AudienceFields } from "./CreatorAudienceFields";
 import { NetworksFields } from "./CreatorNetworksFields";
 import { OfferFields } from "./CreatorOfferFields";
-import { PortfolioFields } from "./CreatorPortfolioBlock";
+import { PortfolioFields } from "./CreatorPortfolioFields";
 import {
   EditorialFields,
   PresentationFields,
@@ -468,21 +468,26 @@ function LoadedProfile({
       break;
     case 5:
       content = (
-        <>
-          <div data-section="offer" className="contents">
-            <OfferFields
-              {...fields}
-              networkCodes={
-                networks.phase === "ready"
-                  ? new Set(networks.lines.map((line) => line.networkCode))
-                  : null
-              }
-            />
-          </div>
-          <div data-section="portfolio" className="contents">
-            <PortfolioFields state={portfolio} editable={editable} />
-          </div>
-        </>
+        <div data-section="offer" className="contents">
+          <OfferFields
+            {...fields}
+            stepLayerId={layerIds.step}
+            readOnly={!editable}
+            networkCodes={
+              networks.phase === "ready"
+                ? new Set(networks.lines.map((line) => line.networkCode))
+                : null
+            }
+          >
+            <div data-section="portfolio" className="contents">
+              <PortfolioFields
+                state={portfolio}
+                editable={editable}
+                stepLayerId={layerIds.step}
+              />
+            </div>
+          </OfferFields>
+        </div>
       );
       break;
   }
@@ -529,14 +534,16 @@ function LoadedProfile({
         name={t(`wizard.steps.${current}.title`)}
         intro={t(`wizard.steps.${current}.intro`)}
         badge={
-          current <= 4 ? (
-            <LayerBadge
-              id={layerIds.step}
-              layer={current >= 3 ? "revealed" : "public"}
-              label={t(current >= 3 ? "layer.revealed" : "layer.public")}
-              wrap
-            />
-          ) : undefined
+          <LayerBadge
+            id={layerIds.step}
+            layer={current === 3 || current === 4 ? "revealed" : "public"}
+            label={t(
+              current === 3 || current === 4
+                ? "layer.revealed"
+                : "layer.public",
+            )}
+            wrap
+          />
         }
         back={
           current === 1
@@ -567,10 +574,10 @@ function LoadedProfile({
           </>
         }
       >
-        {/* Steps 3 and 4 freeze their fields themselves: on a frozen profile the rows still open (E03.3) and each
-            network is still chosen (E03.4). */}
+        {/* Steps 3 to 5 freeze their fields themselves: on a frozen profile the rows still open (E03.3), each
+            network is still chosen (E03.4) and each visual opens, read only (E03.5). */}
         <fieldset
-          disabled={!editable && current !== 3 && current !== 4}
+          disabled={!editable && current < 3}
           className={SECTION_FIELDSET_CLASSES}
         >
           {content}

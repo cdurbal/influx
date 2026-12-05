@@ -19,9 +19,14 @@ import {
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
+  captionEntryOf,
   captionPlanOf,
   captionSaveOf,
+  focusAfterRemovalOf,
   orderAfterMove,
+  placeOf,
+  portfolioCountKeyOf,
+  thumbStateOf,
   placedIdsOf,
   portfolioFailureOf,
   portfolioFileProblem,
@@ -524,6 +529,78 @@ describe("L2G-13: the translations of the blocks (07 RG112; textes.md; EC-L2G-10
       for (const text of texts) {
         expect(text).not.toMatch(/[@]|https?:/);
       }
+    }
+  });
+});
+
+describe("RUF-06: the grid of the portfolio (C45 `edit`, ruf/modele-ux.md §6)", () => {
+  const approved = item({ id: ID("1"), displayOrder: 1 });
+  const pending = item({ id: ID("2"), state: "pending", displayOrder: 2 });
+  const refused = item({ id: ID("3"), state: "rejected" });
+  const view = portfolioViewOf([approved, pending, refused]);
+
+  it("tells the state of a thumbnail, the first that holds", () => {
+    const [first, second] = view.placed;
+    expect(thumbStateOf(view.refused[0]!, true)).toBe("rejected");
+    expect(thumbStateOf(first!, true)).toBe("unsaved");
+    expect(thumbStateOf(second!, false)).toBe("pending");
+    expect(thumbStateOf(first!, false)).toBe("approved");
+    const changing = portfolioViewOf([
+      item({ id: ID("4"), displayOrder: 1, captionPending: true }),
+    ]).placed[0]!;
+    expect(thumbStateOf(changing, false)).toBe("change");
+  });
+
+  it("counts against the minimum of 3 below it, against the maximum from it (RG77)", () => {
+    expect(portfolioCountKeyOf(0)).toBe("countBelowMinimum");
+    expect(portfolioCountKeyOf(2)).toBe("countBelowMinimum");
+    expect(portfolioCountKeyOf(3)).toBe("count");
+    expect(portfolioCountKeyOf(8)).toBe("count");
+  });
+
+  it("says where a visual stands among those in place, never a refused one", () => {
+    expect(placeOf(view, ID("2"))).toEqual({ position: 2, total: 2 });
+    expect(placeOf(view, ID("3"))).toBeNull();
+  });
+
+  it("sends the focus after a removal to the visual that took its place, else the one before, else the tile", () => {
+    const before = [ID("1"), ID("2"), ID("3")];
+    expect(focusAfterRemovalOf(before, [ID("1"), ID("3")], ID("2"))).toBe(
+      ID("3"),
+    );
+    expect(focusAfterRemovalOf(before, [ID("1"), ID("2")], ID("3"))).toBe(
+      ID("2"),
+    );
+    expect(focusAfterRemovalOf([ID("1")], [], ID("1"))).toBeNull();
+  });
+
+  it("keeps the caption typed until the API says another one", () => {
+    const typed = {
+      base: { caption: "", brandDeclared: false },
+      draft: { caption: "Soupe", brandDeclared: true },
+    };
+    expect(captionEntryOf(typed, approved)).toBe(typed);
+    expect(captionEntryOf(undefined, approved).draft).toEqual({
+      caption: "",
+      brandDeclared: false,
+    });
+    const saved = item({ id: ID("1"), caption: "Soupe", brandDeclared: true });
+    expect(captionEntryOf(typed, saved)).toEqual({
+      base: { caption: "Soupe", brandDeclared: true },
+      draft: { caption: "Soupe", brandDeclared: true },
+    });
+  });
+
+  it("writes every new text of the step in French and English (ruf/textes.md E03.5)", () => {
+    for (const messages of [frCreatorProfile, enCreatorProfile]) {
+      expect(Object.keys(messages.portfolio.state).sort()).toEqual([
+        "change",
+        "pending",
+        "rejected",
+        "unsaved",
+      ]);
+      expect(messages.portfolio.thumb).toContain("{state}");
+      expect(messages.portfolio.status.moved).toContain("{total}");
     }
   });
 });

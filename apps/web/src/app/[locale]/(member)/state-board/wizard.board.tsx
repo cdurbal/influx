@@ -10,13 +10,22 @@ import { NetworkAccordion } from "@/components/member/ui/NetworkAccordion";
 import { NumberedSteps } from "@/components/member/ui/NumberedSteps";
 import { Notice } from "@/components/member/ui/Notice";
 import { OtpField } from "@/components/member/ui/OtpField";
+import {
+  PortfolioGrid,
+  type PortfolioGridItem,
+} from "@/components/member/ui/PortfolioGrid";
 import { Recap } from "@/components/member/ui/Recap";
 import { StatusBadge } from "@/components/member/ui/StatusBadge";
 import { TextField } from "@/components/member/ui/TextField";
 import { Wizard } from "@/components/member/ui/Wizard";
 import type { SaveState } from "@/components/member/ui/save-status-classes";
 import type { WizardStepState } from "@/components/member/ui/wizard-classes";
-import { CircleCheckIcon, TriangleAlertIcon } from "@/components/ui/icons";
+import {
+  CircleAlertIcon,
+  CircleCheckIcon,
+  ClockIcon,
+  TriangleAlertIcon,
+} from "@/components/ui/icons";
 import { BoardSection, BoardState } from "./board-section.board";
 
 // The cells that hold a wizard are named « page-header-… »: a wizard writes the `h1` of its page, and the guard of the
@@ -193,6 +202,20 @@ const TEXTS = {
   networksPanel: "Les champs du réseau, posés par l'écran.",
   networksPrimary: (name: string) => `Compte principal : ${name}`,
   networksMakePrimary: (name: string) => `Faire de ${name} le compte principal`,
+  portfolioTitle: "Grille du portfolio",
+  portfolioNote:
+    "C45 `edit` : trois colonnes égales à toute largeur, 12 px entre les vignettes 4 / 3 ; chaque vignette est un " +
+    "bouton nommé par sa place et son état, l'état écrit dessous (icône et mot). La case en tirets « Déposer un " +
+    "visuel » reste tant que moins de 8 ; elle dit « Envoi… » pendant un dépôt. Jamais le nom d'un fichier.",
+  portfolioStates: {
+    empty: "Vide",
+    filled: "Trois visuels",
+    sending: "Envoi",
+    full: "Plein",
+  },
+  portfolioAdd: "Déposer un visuel",
+  portfolioSending: "Envoi…",
+  portfolioLoading: "Chargement du visuel…",
 } as const;
 
 const STEP_COUNT = TEXTS.stepNames.length;
@@ -751,6 +774,65 @@ function NetworkStates() {
   );
 }
 
+const PORTFOLIO_STATES: readonly Omit<PortfolioGridItem, "id" | "label">[] = [
+  {
+    state: { text: "Approuvé", icon: CircleCheckIcon, tone: "success" },
+    caption: "Buddha bowl d'automne",
+  },
+  { state: { text: "En modération", icon: ClockIcon, tone: "neutral" } },
+  { state: { text: "Refusé", icon: CircleAlertIcon, tone: "warning" } },
+];
+
+function portfolioItemsOf(cell: string, count: number): PortfolioGridItem[] {
+  return Array.from({ length: count }, (_, index) => {
+    const shown = PORTFOLIO_STATES[index % PORTFOLIO_STATES.length]!;
+    return {
+      ...shown,
+      id: `board-visual-${cell}-${index}`,
+      label: `Visuel ${index + 1}, ${shown.state.text}`,
+    };
+  });
+}
+
+function PortfolioStates() {
+  const cells = [
+    { state: "empty", count: 0, sending: false },
+    { state: "filled", count: 3, sending: false },
+    { state: "sending", count: 2, sending: true },
+    { state: "full", count: 8, sending: false },
+  ] as const;
+  return (
+    <BoardSection
+      component="portfolio-grid"
+      title={TEXTS.portfolioTitle}
+      note={TEXTS.portfolioNote}
+    >
+      {cells.map(({ state, count, sending }) => (
+        <BoardState
+          key={state}
+          state={state}
+          label={TEXTS.portfolioStates[state]}
+        >
+          <PortfolioGrid
+            variant="edit"
+            className="w-full"
+            items={portfolioItemsOf(state, count)}
+            max={8}
+            onOpen={() => undefined}
+            loadingLabel={TEXTS.portfolioLoading}
+            add={{
+              label: TEXTS.portfolioAdd,
+              busyLabel: TEXTS.portfolioSending,
+              busy: sending,
+              onAdd: () => undefined,
+            }}
+          />
+        </BoardState>
+      ))}
+    </BoardSection>
+  );
+}
+
 export function WizardBoard() {
   return (
     <>
@@ -761,6 +843,7 @@ export function WizardBoard() {
       <CodeBoxStates />
       <FileUploadStates />
       <NetworkStates />
+      <PortfolioStates />
     </>
   );
 }

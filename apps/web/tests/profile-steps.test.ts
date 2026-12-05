@@ -26,6 +26,8 @@ import {
   EDITORIAL_FOLD_KEYS,
   firstIncompleteStepOf,
   isEditorialFoldForced,
+  isOfferFoldForced,
+  OFFER_FOLD_KEYS,
   minutesLeftOf,
   missingOfStep,
   queryOfScreen,
@@ -192,6 +194,20 @@ describe("RUF-03: the fold of step 2 (F0 Q4, E03.2-CA03)", () => {
     expect(isEditorialFoldForced({}, ["residenceCountry"])).toBe(true);
     expect(
       isEditorialFoldForced({ primaryTopic: "invalid" }, ["primaryTopic"]),
+    ).toBe(false);
+  });
+
+  it("RUF-06: step 5 folds five fields of its own, opened by an error of one of them, never by a required one", () => {
+    expect(OFFER_FOLD_KEYS).toHaveLength(5);
+    for (const key of OFFER_FOLD_KEYS) {
+      expect(
+        STEP_OF_PROFILE_BODY_KEY[key === "usageIncluded" ? "usageRights" : key],
+      ).toBe(5);
+      expect(isOfferFoldForced({ [key]: "invalid" })).toBe(true);
+    }
+    expect(isOfferFoldForced({ usageOptional: "unknown" })).toBe(true);
+    expect(
+      isOfferFoldForced({ formats: "invalid", availability: "invalid" }),
     ).toBe(false);
   });
 });

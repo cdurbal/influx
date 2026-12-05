@@ -186,6 +186,25 @@ export function isEditorialFoldForced(
   );
 }
 
+// --- The fold of step 5 (F0 Q4; modele-ux.md §4) ----------------------------------------------------------------
+
+/** The fields the fold of step 5 holds, one each in its count: the three rights are one group. */
+export const OFFER_FOLD_KEYS = [
+  "usageIncluded",
+  "deliveryLead",
+  "refusedSectors",
+  "maxExclusivity",
+  "acceptsNonMonetary",
+] as const;
+
+/** The fold of step 5 opens on an error of one of its fields (none of them is required). */
+export function isOfferFoldForced(errors: FieldErrors): boolean {
+  return (
+    errors.usageOptional !== undefined ||
+    OFFER_FOLD_KEYS.some((key) => errors[key] !== undefined)
+  );
+}
+
 // --- The screen an address opens (ruf/modele-archi.md §1, §3) ---------------------------------------------------
 
 /**

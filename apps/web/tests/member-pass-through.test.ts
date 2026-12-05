@@ -44,6 +44,7 @@ import { PageFrame } from "@/components/member/ui/PageFrame";
 import { PageHeader } from "@/components/member/ui/PageHeader";
 import { Pager } from "@/components/member/ui/Pager";
 import { PhotoCard } from "@/components/member/ui/PhotoCard";
+import { PortfolioGrid } from "@/components/member/ui/PortfolioGrid";
 import { PreviewFrame } from "@/components/member/ui/PreviewFrame";
 import { PropertyList } from "@/components/member/ui/PropertyList";
 import { RangeBar } from "@/components/member/ui/RangeBar";
@@ -394,6 +395,15 @@ const RENDERINGS = {
       carousel: { label: "Visuals", previous: "Previous", next: "Next" },
     }),
     shape("shortlist", PhotoCard, { ...PHOTO, variant: "shortlist" }),
+  ],
+  PortfolioGrid: [
+    shape("edit", PortfolioGrid, {
+      variant: "edit",
+      items: [],
+      max: 8,
+      onOpen: noop,
+      loadingLabel: "Loading",
+    }),
   ],
   PreviewFrame: [
     shape("frame", PreviewFrame, {

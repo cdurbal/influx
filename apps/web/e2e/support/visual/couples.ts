@@ -31,6 +31,7 @@ import frCreatorProfile from "@/locales/fr/creator-profile.json" with { type: "j
 import frVerification from "@/locales/fr/verification.json" with { type: "json" };
 import { BRAND_DATA } from "../../fixtures/recette";
 import { decideDisputeOfRefusal } from "../verification-cycle";
+import { depositVisuals } from "../creator-portfolio";
 
 /** One side of a selector pair: the mockup's and the application's. */
 export type Paired = { mockup: string; app: string };
@@ -1215,9 +1216,9 @@ const BRAND_PAGE_COUPLE: VisualCouple = {
   ],
 };
 
-// The wizard of a creator's profile (RUF-02 to RUF-05; E03.1 to E03.4, matrices of E03a-profil-createur-etapes.md and
+// The wizard of a creator's profile (RUF-02 to RUF-06; E03.1 to E03.5, matrices of E03a-profil-createur-etapes.md and
 // E03c-profil-createur-etapes-4-5.md), against proto-profil.html: a creator with nothing written, who types what the
-// mockup shows (steps 3 and 4: the lines of the mockup are written beforehand). The pause of the
+// mockup shows (steps 3 to 5: the lines of the mockup are written beforehand, step 5 deposits its two visuals). The pause of the
 // automatic save never ends on the frozen clock, so the foot reads « Enregistré automatiquement » as the mockup does.
 const WIZARD = "[data-wizard]";
 const WIZARD_META = `${WIZARD} ol + div`;
@@ -1519,6 +1520,79 @@ const AUDIENCE_COUPLE: VisualCouple = {
   variables: [/(?<=\/url: ).+/],
 };
 
+const OFFER_STEP = '[data-section="offer"]';
+
+/** The two visuals of the mockup, deposited through the door of the API; the formats and the availability it ticks. */
+async function typeOffer(page: Page): Promise<void> {
+  await depositVisuals(page, 2);
+  await page.reload();
+  await page
+    .locator(`${OFFER_STEP} [data-portfolio-item] img`)
+    .nth(1)
+    .waitFor();
+  for (const format of [
+    "instagram_reel",
+    "instagram_post",
+    "instagram_story",
+    "tiktok_video",
+  ]) {
+    await page.locator(`${OFFER_STEP} input[value="${format}"]`).check();
+  }
+  await page.locator(`${OFFER_STEP} input[value="lt_2w"]`).check();
+  await page.locator("body").click({ position: { x: 1, y: 1 } });
+  await page.clock.runFor(PAUSE_OF_SAVE_MS);
+  await page.clock.runFor(SETTLE_DELAY_MS);
+  await page.evaluate(() => document.fonts.ready);
+}
+
+/** Step 5 (`etape-5`): Instagram and TikTok, two visuals in moderation, as the mockup shows. */
+const OFFER_COUPLE: VisualCouple = {
+  id: "E03.5:etape-5",
+  mockup: { file: "proto-profil.html", state: "etape-5" },
+  app: {
+    front: "web",
+    path: "/fr/compte/profil?step=5",
+    load: {
+      space: "creator",
+      options: {
+        profile: "bare",
+        filledNetworks: MOCKUP_NETWORKS.slice(0, 2),
+      },
+    },
+    ready: `${OFFER_STEP} [data-portfolio-drop]`,
+    prepare: typeOffer,
+  },
+  structure: { mockup: ".m-page", app: ACCOUNT_PAGE },
+  parts: [],
+  matrix: [
+    {
+      name: "E03.5-S01",
+      mockup: '[data-step="5"] > fieldset:first-of-type',
+      app: `${OFFER_STEP} fieldset:has(> legend):has(#creator-profile-formats)`,
+    },
+    {
+      name: "E03.5-S02",
+      mockup: '[data-step="5"] > fieldset.subgroup',
+      app: `${OFFER_STEP} [role=radiogroup]`,
+    },
+    { name: "E03.5-S03", mockup: "#pf", app: `${OFFER_STEP} ul[data-variant]` },
+    {
+      name: "E03.5-S04",
+      mockup: '[data-step="5"] > p.sm.c2',
+      app: `${OFFER_STEP} > p`,
+    },
+    {
+      name: "E03.5-S05",
+      mockup: '[data-step="5"] details.opt summary',
+      app: `${OFFER_STEP} details[data-disclosure="optional"] > summary`,
+    },
+  ],
+  zones: [{ name: "content", mockup: ".m-page", app: ACCOUNT_PAGE }],
+  masks: [],
+  // The addresses of the links.
+  variables: [/(?<=\/url: ).+/],
+};
+
 const WIZARD_COUPLES: readonly VisualCouple[] = [
   wizardCouple(
     "E03.1",
@@ -1589,6 +1663,7 @@ const WIZARD_COUPLES: readonly VisualCouple[] = [
     },
   ]),
   AUDIENCE_COUPLE,
+  OFFER_COUPLE,
 ];
 
 const ENTRY_ROOT = '[data-theme="keo"] > .min-h-dvh';

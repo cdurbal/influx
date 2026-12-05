@@ -37,7 +37,8 @@ export type PortfolioActivity =
   | { kind: "busy" }
   | { kind: "uploaded" }
   | { kind: "removed" }
-  | { kind: "ordered" }
+  /** A visual moved: the screen says where it stands now (RUF-B §6 C45). */
+  | { kind: "ordered"; itemId: string }
   | { kind: "captionApplied"; itemId: string }
   /** On a published profile a new caption waits for its review; the previous one stays shown (CA48). */
   | { kind: "captionPending"; itemId: string }
@@ -229,7 +230,7 @@ export function useCreatorPortfolio(options: {
       void gesture(async () => {
         const result = await orderPortfolio(next);
         return result.kind === "ok"
-          ? { kind: "ok", done: { kind: "ordered" } }
+          ? { kind: "ok", done: { kind: "ordered", itemId } }
           : result;
       }, itemId);
     },

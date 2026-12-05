@@ -192,12 +192,10 @@
       "help": "Tick the formats you offer, network by network."
     },
     "usageIncluded": {
-      "label": "Usage rights included",
-      "help": "The rights you grant from the start. No box ticked: no right is granted from the start."
+      "label": "Usage rights included"
     },
     "usageOptional": {
-      "label": "Usage rights as an option",
-      "help": "The rights you can grant on top, to discuss with your sales contact. A right is in one of the two lists only."
+      "label": "Usage rights as an option"
     },
     "deliveryLead": {
       "label": "Usual delivery time"
@@ -400,6 +398,23 @@
       "lt_2w": "Available within 2 weeks",
       "lt_1m": "Available within a month",
       "full": "Fully booked"
+    },
+    "availabilityShort": {
+      "lt_2w": "Within 2 weeks",
+      "lt_1m": "Within a month"
+    },
+    "rights": {
+      "legend": "Usage rights",
+      "names": {
+        "organic_repost": "Reposting on the brand's networks",
+        "paid_whitelisting": "Sponsored advertising",
+        "media_buy": "Media buy"
+      },
+      "choice": {
+        "none": "Not offered",
+        "included": "Included",
+        "optional": "Optional extra"
+      }
     }
   },
   "audience": {
@@ -502,7 +517,8 @@
       "removed": "Visual removed.",
       "ordered": "Order saved.",
       "captionApplied": "Caption saved.",
-      "captionPending": "Caption sent: it will be visible once the INFLUX team has reviewed it."
+      "captionPending": "Caption sent: it will be visible once the INFLUX team has reviewed it.",
+      "moved": "Visual moved to position {position} of {total}."
     },
     "errors": {
       "empty": "This file is empty. Choose a PNG, JPEG or WebP image.",
@@ -522,6 +538,22 @@
       "conflict": "This action is no longer possible: the portfolio was just reviewed. Check the list.",
       "captionInvalid": "A caption fits on one line, 200 characters at most.",
       "unavailable": "This action did not go through: the service is not answering. Please try again in a moment."
+    },
+    "countBelowMinimum": "{count, plural, =0 {No visual} one {# visual} other {# visuals}} out of 3 at least",
+    "uploading": "Sending…",
+    "thumb": "Visual {position}, {state}",
+    "state": {
+      "pending": "Being reviewed",
+      "change": "Change being reviewed",
+      "rejected": "Rejected",
+      "unsaved": "Caption not saved"
+    },
+    "close": "Close",
+    "short": {
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "replace": "Replace",
+      "remove": "Remove"
     }
   },
   "publish": {

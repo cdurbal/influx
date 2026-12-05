@@ -9,6 +9,7 @@ import {
   PORTFOLIO_CAPTION_MAX_LENGTH,
   PORTFOLIO_MAX_ITEMS,
   PORTFOLIO_MAX_UPLOAD_BYTES,
+  PORTFOLIO_MIN_ITEMS,
   PORTFOLIO_UPLOAD_REJECTIONS,
   portfolioCaptionSchema,
   type PortfolioConflictIssue,
@@ -226,6 +227,83 @@ export function captionPlanOf(draft: CaptionDraft): CaptionPlan {
     ok: true,
     body: { caption: text, brandDeclared: draft.brandDeclared },
   };
+}
+
+/** A caption being typed in the dialog of a visual, kept while the dialog is closed (RUF-B §6 C45, « Fermer »). */
+export type CaptionEntry = { base: CaptionDraft; draft: CaptionDraft };
+
+/**
+ * The caption a dialog shows for a visual: the one typed since the API last said it, or the API's own when it changed
+ * since (after a save, or a new reading) or when nothing was typed.
+ */
+export function captionEntryOf(
+  entry: CaptionEntry | undefined,
+  item: PortfolioItem,
+): CaptionEntry {
+  const incoming = captionDraftOf(item);
+  return entry === undefined || !sameCaption(entry.base, incoming)
+    ? { base: incoming, draft: incoming }
+    : entry;
+}
+
+// --- The grid of C45 (ruf/modele-ux.md §6, E03.5-S03) -----------------------------------------------------------------
+
+/** The word under a thumbnail: approved, being reviewed, a change being reviewed, rejected, a caption not saved. */
+export type PortfolioThumbState =
+  "approved" | "pending" | "change" | "rejected" | "unsaved";
+
+/**
+ * The state a thumbnail tells, the first that holds: refused, a caption typed and not saved, a replacement or a caption
+ * of an approved visual waiting for its review, a visual waiting for its review, approved.
+ */
+export function thumbStateOf(
+  shown: PortfolioShownItem,
+  unsaved: boolean,
+): PortfolioThumbState {
+  if (shown.state === "rejected") {
+    return "rejected";
+  }
+  if (unsaved) {
+    return "unsaved";
+  }
+  if (shown.state === "pending") {
+    return "pending";
+  }
+  return shown.item.replacementPending || shown.item.captionPending
+    ? "change"
+    : "approved";
+}
+
+/** The count under the grid: against the minimum of 3 below it, against the maximum of 8 from it (RG77). */
+export function portfolioCountKeyOf(
+  deposited: number,
+): "countBelowMinimum" | "count" {
+  return deposited < PORTFOLIO_MIN_ITEMS ? "countBelowMinimum" : "count";
+}
+
+/** Where a visual stands after a move, as the announcement says it: its place among the visuals in place, 1 first. */
+export function placeOf(
+  view: PortfolioView,
+  id: string,
+): { position: number; total: number } | null {
+  const index = view.placed.findIndex((shown) => shown.item.id === id);
+  return index < 0 ? null : { position: index + 1, total: view.placed.length };
+}
+
+/**
+ * Where the focus goes once a visual is removed (RUF-B §6): the thumbnail that took its place, else the one before,
+ * else the tile of the deposit (`null`).
+ */
+export function focusAfterRemovalOf(
+  before: readonly string[],
+  after: readonly string[],
+  removed: string,
+): string | null {
+  const index = before.indexOf(removed);
+  if (after.length === 0 || index < 0) {
+    return null;
+  }
+  return after[Math.min(index, after.length - 1)] ?? null;
 }
 
 export const CAPTION_MAX_LENGTH = PORTFOLIO_CAPTION_MAX_LENGTH;

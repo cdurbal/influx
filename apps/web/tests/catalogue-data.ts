@@ -52,6 +52,7 @@ export const CATALOGUE_MODULES: readonly string[] = [
   "PageHeader.tsx",
   "Pager.tsx",
   "PhotoCard.tsx",
+  "PortfolioGrid.tsx",
   "PreviewFrame.tsx",
   "PropertyList.tsx",
   "RangeBar.tsx",
@@ -110,7 +111,6 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
       "campaign/CampaignListScreen",
       "campaign/CampaignPreviewScreen",
       "campaign/CampaignRecordScreen",
-      "creator-profile/CreatorPortfolioBlock",
       "creator-profile/CreatorPreviewScreen",
       "creator-profile/CreatorProfileScreen",
       "creator-profile/CreatorPublicationCard",
@@ -150,7 +150,6 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
     pattern: /<details\b/,
     files: [
       "campaign/CampaignFormScreen",
-      "creator-profile/CreatorOfferFields",
       "creator-search/CreatorSearchScreen",
       "creator-search/SearchFiltersForm",
       "member/ui/Disclosure",
