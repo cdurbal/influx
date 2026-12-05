@@ -1,0 +1,22 @@
+# Exécution du jalon RUF
+| # | Fichier | Type | Modèle | Effort | Agent | État | Note |
+|---|---|---|---|---|---|---|---|
+| F0 | F0.md | fondateur | — | — | fondateur | à faire | |
+| P | P.md | arbitrage | sonnet | high | product-owner | à faire | |
+| A | A.md | arbitrage | opus | xhigh | architecte | à faire | |
+| B | B.md | arbitrage | sonnet | high | expert-ux | à faire | |
+| S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | à faire | |
+| 00 | 00.md | commit | sonnet | medium | product-owner | à faire | |
+| 01 | 01.md | commit | sonnet | high | expert-marketing | à faire | |
+| 02 | 02.md | commit | opus | high | dev-react-node | à faire | zone interne C24 (identité, contact), RUBS-4, transition de la route partagée |
+| 03 | 03.md | commit | sonnet | high | dev-react-node | à faire | |
+| 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | |
+| 05 | 05.md | commit | sonnet | high | dev-react-node | à faire | |
+| 06 | 06.md | commit | opus | high | dev-react-node | à faire | visuels, consentement de marque et visage mot pour mot |
+| 07 | 07.md | commit | sonnet | high | dev-react-node | à faire | |
+| 08 | 08.md | commit | opus | high | dev-react-node | à faire | zone interne C24, site jamais montré à un créateur, logo, RUBS-4 |
+| 09 | 09.md | commit | sonnet | high | dev-react-node | à faire | |
+| U | ux.md | ux | sonnet | high | expert-ux | à faire | |
+| F1 | F1.md | fondateur | — | — | fondateur | à faire | |
+| R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
+| C | cloture.md | cloture | sonnet | medium | testeur | à faire | |
