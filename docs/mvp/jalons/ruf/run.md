@@ -5,7 +5,7 @@
 | P | P.md | arbitrage | sonnet | high | product-owner | fait | manques = missingRequired, compte vérifié hors étape ; aucun délai chiffré ; refusé = « À corriger » ; prénom marque révélé, pas interne |
 | A | A.md | arbitrage | opus | xhigh | architecte | fait | ?step= par pushState, état gardé, flush ; table étape/champ ; pages transitoires 02-06, 08 ; format au préfixe 0201 ; aperçu par rôle ; aucun href servi |
 | B | B.md | arbitrage | sonnet | high | expert-ux | fait | aucun token neuf ; todo = manque après l'étape ; marque refusée → E10.6 ; badges wrap ; C41/C24 à ouvrir ; vérification en lecture, gestes à E14.1 |
-| S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | à faire | |
+| S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | fait | aucun veto ; 16 clés gelées ; site en marqueur T1 à ajouter (08) ; aucun href servi ; aperçu sans /me/brand-profile ; I-4 : 02, 04, 06, 08, 09 |
 | 00 | 00.md | commit | sonnet | medium | product-owner | à faire | |
 | 01 | 01.md | commit | sonnet | high | expert-marketing | à faire | |
 | 02 | 02.md | commit | opus | high | dev-react-node | à faire | zone interne C24 (identité, contact), RUBS-4, transition de la route partagée |
