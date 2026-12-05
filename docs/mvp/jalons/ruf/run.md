@@ -2,7 +2,7 @@
 | # | Fichier | Type | Modèle | Effort | Agent | État | Note |
 |---|---|---|---|---|---|---|---|
 | F0 | F0.md | fondateur | — | — | fondateur | fait | 2026-12-05 : « oui à tout, 2 à F1, 7a, pile disponible » |
-| P | P.md | arbitrage | sonnet | high | product-owner | à faire | |
+| P | P.md | arbitrage | sonnet | high | product-owner | fait | manques = missingRequired, compte vérifié hors étape ; aucun délai chiffré ; refusé = « À corriger » ; prénom marque révélé, pas interne |
 | A | A.md | arbitrage | opus | xhigh | architecte | à faire | |
 | B | B.md | arbitrage | sonnet | high | expert-ux | à faire | |
 | S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | à faire | |
