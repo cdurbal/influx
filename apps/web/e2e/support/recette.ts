@@ -38,6 +38,7 @@ import {
   seedFilledNetworks,
   seedNetworkLine,
   seedRefusal,
+  dateFigures,
   seedRevokedBadge,
   withSql,
   type FilledNetworkLine,
@@ -149,6 +150,10 @@ export async function loadCreatorSpace(
     profile?: "bare" | "without-portfolio" | "published";
     language?: "fr" | "en";
     verification?: boolean | readonly CreatorVerificationLine[];
+    /** With `verification`: the instant the dates of the badges and refusals count from (the frozen clock of a visual couple). */
+    verificationAt?: Date;
+    /** With `published`: the day its figures are dated, the seed's `now()` otherwise (the frozen clock of a visual couple). */
+    figuresAt?: Date;
     /** With `verification`: more lines of networks, with a handle or with nothing filled in yet. */
     networks?: readonly { networkCode: string; handle: string | null }[];
     /**
@@ -192,6 +197,9 @@ export async function loadCreatorSpace(
       agentId: agent.accountId,
       caption: BRAND_DATA.visualCaption,
     });
+    if (options.figuresAt !== undefined) {
+      await dateFigures(creator.accountId, options.figuresAt);
+    }
     return {
       accountId: creator.accountId,
       verifiedNetworks: [],
@@ -242,7 +250,10 @@ export async function loadCreatorSpace(
     }
     for (const line of lines) {
       if (line.kind === "badge") {
-        await seedBadge(sql, member.accountId, agent.accountId, line);
+        await seedBadge(sql, member.accountId, agent.accountId, {
+          ...line,
+          at: options.verificationAt,
+        });
       } else if (line.kind === "refusal") {
         await seedRefusal(
           sql,
@@ -251,6 +262,7 @@ export async function loadCreatorSpace(
           line.networkCode,
           line.reason,
           line.level,
+          options.verificationAt ?? null,
         );
       } else {
         await seedRevokedBadge(sql, member.accountId, agent.accountId, {

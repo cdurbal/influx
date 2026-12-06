@@ -20,6 +20,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { CASE_FLOORS as APP_CASE_FLOORS } from "../e2e/visual/app-case-floors";
 import {
   expectedDifferences,
+  RUF_CAUSES,
   SUBMITTED_DEVIATIONS,
 } from "../e2e/visual/app-deviations";
 import { CASE_FLOORS as MOCKUP_CASE_FLOORS } from "../e2e/visual/case-floors";
@@ -767,13 +768,16 @@ describe("the couples mockup ↔ application", () => {
       const ids = deviations.map((deviation) => deviation.id);
       expect(new Set(ids).size, id).toBe(ids.length);
       for (const deviation of deviations) {
-        // Every difference is granted, with the founder's consent written in the journal of 06b §7 (rue-fiche
-        // invariant 13): a status other than granted, or an identifier absent from the journal, fails. Those of
-        // RUF alone may wait for the F1 of that jalon, under their own identifiers and couples (E03 from RUF
-        // lines 02 to 07, E10 from RUF line 08).
-        if (deviation.status === "submitted") {
+        // Every difference is granted (RUFT-1): a status other than granted fails. Those of RUB, RUE and RUI
+        // carry their identifier in the journal of 06b §7 with the founder's consent (rue-fiche invariant 13);
+        // those of RUF were granted at F1 by cause, so that their `why` is one of RUF_CAUSES, and 06b §7 names
+        // that list and its number, never an identifier per difference (checked below).
+        expect(deviation.status, deviation.id).toBe("granted");
+        if (deviation.id.startsWith("RUF-")) {
           expect(id, deviation.id).toMatch(/^E(03|10)\./);
-          expect(deviation.id, id).toMatch(/^RUF-/);
+          expect(Object.values(RUF_CAUSES), deviation.id).toContain(
+            deviation.why,
+          );
         } else {
           expect(journal, `${id} ${deviation.id}`).toContain(
             `(${deviation.id})`,
@@ -793,6 +797,39 @@ describe("the couples mockup ↔ application", () => {
         ),
       ).toBe(true);
     }
+  });
+
+  it("keeps the differences of RUF granted by cause: the list and its number in 06b §7, the bound pinned, no identifier per difference (RUFT-1)", () => {
+    const [, journal] = readFileSync(
+      path.resolve(
+        WEB_ROOT,
+        "../../docs/mvp/22-refonte-ux-ui/06b-ecarts-et-anomalies.md",
+      ),
+      "utf8",
+    ).split("## 7. Journal des écarts accordés");
+    const line = (journal ?? "")
+      .split("\n")
+      .find((each) => each.includes("`RUF_CAUSES`"));
+    expect(line, "the line of 06b §7 that grants RUF by cause").toBeDefined();
+    // « Environ 300 écarts visuels en 41 causes (`RUF_CAUSES`, … »: the number of causes is the number of keys.
+    const stated =
+      /Environ 300 écarts visuels en (\d+) causes \(`RUF_CAUSES`/.exec(
+        line ?? "",
+      );
+    expect(stated?.[1], "the number of causes in 06b §7").toBe(
+      String(Object.keys(RUF_CAUSES).length),
+    );
+    const deviations = Object.values(SUBMITTED_DEVIATIONS)
+      .flat()
+      .filter((deviation) => deviation.id.startsWith("RUF-"));
+    // « Environ 300 »: the bound the founder granted; a difference beyond it goes back to him.
+    expect(deviations.length).toBeGreaterThan(0);
+    expect(deviations.length).toBeLessThanOrEqual(300);
+    // Every cause is used (`zone` and `reviewZone` say the same words), and none is kept for a difference that no longer shows.
+    expect(
+      [...new Set(deviations.map((deviation) => deviation.why))].sort(),
+    ).toEqual([...new Set(Object.values(RUF_CAUSES))].sort());
+    expect(journal).not.toMatch(/RUF-\d{2}-[DT]\d/);
   });
 
   it("refuses a line E..-S.. as identifier, a state other than the mockup's, a line of another screen", () => {

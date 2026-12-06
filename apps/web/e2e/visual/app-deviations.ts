@@ -2,9 +2,10 @@
 // each is either corrected by a `fix` or written in 06b §7 with the founder's consent, there is no
 // third way. RUB-11-D1 to D4 were granted at F1 of RUB (2026-11-27), the differences of RUE (RUE-02 to RUE-08)
 // at F1 of RUE (2026-12-03, « je valide la recette »), those of RUI (RUI-02 to RUI-05) at F1 of RUI (2026-12-05,
-// « les quatre points sont acceptés »), and all are written in 06b §7; those of RUF (RUF-02, RUF-03: steps 1 and 2 of
-// the profile wizard, RUF-04 to RUF-06: steps 3 to 5, RUF-07: the review, « Mon profil » and a step changed alone, RUF-08: the three steps of the brand's wizard, RUF-09: the review, the page sent once, « Mon profil de marque » and a step changed alone of a brand) are
-// submitted until its F1. app.spec.ts requires
+// « les quatre points sont acceptés »), and all are written in 06b §7; those of RUF (RUF-02 to RUF-09: the steps of the
+// profile wizard of a creator and of a brand, their review, « Mon profil » and a step changed alone) were granted at F1 of RUF
+// (2026-12-06, « oui à tout, écarts accordés, textes anglais validés ») by cause, not one by one: RUF_CAUSES, one line of
+// 06b §7 (RUFT-1). app.spec.ts requires
 // exactly these differences: a new one fails, and so does one that no longer shows (a fix removes its
 // entry; a consent writes it in 06b §7 and keeps it here, its status changed). Pure data, read by
 // app.spec.ts and tests/visual-compare.test.ts.
@@ -897,10 +898,11 @@ function rui05(
 }
 
 /**
- * The causes of the differences of the couples of the profile wizard (RUF lines 02 and 03; E03.1 and E03.2), submitted
- * to the founder at the F1 of RUF: nothing of them is written in 06b §7 until then.
+ * The causes of the differences of the couples of the profile wizards of RUF (RUF-02 to RUF-09), granted at the F1 of RUF
+ * as a whole: 06b §7 names this list and its number, never an identifier per difference (a difference of `ruf()` takes
+ * its `why` from here, and tests/visual-compare.test.ts pins the number of causes and of differences).
  */
-const RUF_CAUSES = {
+export const RUF_CAUSES = {
   back: "As the pages of the account (D74, RUF-B §1): under 1 024 px the screen draws « Retour à Mon compte », which the mockup does not",
   segments:
     "RU-32, RUF-B §1 (écart E10.1-S05): the five segments are links in a list named « Étapes », free navigation; the mockup's are buttons, disabled for the steps to come",
@@ -912,9 +914,9 @@ const RUF_CAUSES = {
   alias:
     "ruf/textes.md E03.1 (`alias.explain`, `reveal`, `forLife`; 07 RG23, RG24) in the information notice of C17, as RUF-02 delivered it; the mockup's single sentence in a plain row",
   fields1:
-    "07 RG4, ruf/textes.md E03.1, RUF-B §5: « (obligatoire) », the help of each field, the internal zone a group named by its frozen title (RU-30), its fold inside it; the snapshot lines after them shift",
+    "07 RG4, ruf/textes.md E03.1, RUF-B §5: « (obligatoire) », the help of each field, the internal zone a group named by its frozen title (RU-30), its fold inside it; the snapshot lines after them shift; the summary of its fold « Facultatif ({n}) » (AP6, adopted at F1 of RUF)",
   fields2:
-    "07 RG4, ruf/textes.md E03.2, 06b §8, F0 Q4: « (obligatoire) », the limit and count of C23 without « Ajouter », its tags named and after the select, languages as Intl writes them, three fields in the fold",
+    "07 RG4, ruf/textes.md E03.2, 06b §8, F0 Q4: « (obligatoire) », the limit and count of C23 without « Ajouter », its tags named and after the select, languages as Intl writes them, three fields in the fold; the summary of its fold « Facultatif ({n}) » (AP6, adopted at F1 of RUF)",
   options:
     "The application lists every topic and every language of publication it knows, the mockup lists a few",
   icons:
@@ -931,7 +933,7 @@ const RUF_CAUSES = {
   flow: "The lines under a difference above move by what it adds or takes away (the layer label, the notice of the alias, the radios in a column, the fold inside the zone, the order of C23)",
   zone: "The zone differs by the geometry above and by the structure told in N1",
   networks:
-    "C44 as RUF-04 delivers it: one layer label for the step and one for what brands read (RUF-B §5), « (obligatoire) » and the help of each field, the three figures under their group with their date and « Confirmer mes chiffres » (RG49, RG116), three optional fields in the fold (F0 Q4), the verification read toward « Mes vérifications » and « Retirer » in the row (RUF-B §3), the bands on the main account alone (E03-Q5), figures as typed",
+    "C44 as RUF-04 delivers it: one layer label for the step and one for what brands read (RUF-B §5), « (obligatoire) » and the help of each field, the three figures under their group with their date and « Confirmer mes chiffres » (RG49, RG116), three optional fields in the fold (F0 Q4), the verification read toward « Mes vérifications » and « Retirer » in the row (RUF-B §3), the bands on the main account alone (E03-Q5), figures as typed; the summary of its fold « Facultatif ({n}) » (AP6, adopted at F1 of RUF)",
   networkIcons:
     "C10, C14, C19, C44 as delivered: the icons of the layer labels, an eye before each band, a clock before the date of the figures and on the idle save, no « Ajouter » nor arrow",
   networkRegion:
@@ -952,7 +954,7 @@ const RUF_CAUSES = {
   audienceShare:
     "C18 as delivered: 12 px before « % », so the 128 px of an age share shrinks in the four columns of 768 px",
   offer:
-    "C21, C45, C26 as RUF-06 delivers them: the label of layer of the step (RUF-B §5), « (obligatoire) » and the help of the formats and of the availability with its date (RG76), every format of the creator's networks named in full (E03-Q8, `reference.format.*`), UGC and the other networks reachable (E03.5-CA01), each thumbnail a button named by its place and its state, the count, the notices and the formats under the grid (RUF-B §6, RUF-S §1), five optional fields in the fold (F0 Q4)",
+    "C21, C45, C26 as RUF-06 delivers them: the label of layer of the step (RUF-B §5), « (obligatoire) » and the help of the formats and of the availability with its date (RG76), every format of the creator's networks named in full (E03-Q8, `reference.format.*`), UGC and the other networks reachable (E03.5-CA01), each thumbnail a button named by its place and its state, the count, the notices and the formats under the grid (RUF-B §6, RUF-S §1), five optional fields in the fold (F0 Q4); the summary of its fold « Facultatif ({n}) » (AP6, adopted at F1 of RUF)",
   offerIcons:
     "C14, C19, C25, C26, C45 as delivered: the icon of the layer label, a clock under a visual in review, the chevrons of the folds, the state of the save, no arrow on « Continuer »",
   offerFlow:
@@ -962,11 +964,11 @@ const RUF_CAUSES = {
   mine: "E03.7 as RUF-07 delivers it: under C02 the sentence of the published state (07 RG9), the alert of the verified account (E03-Q7), the states of the lines from the data of the couple, a sixth line for the visibility with its switch and consequence (E03-Q15, RG8), the line of the way back of C02 (padding) and its link under 1 024 px, the rows as C06 delivers them; the lines under them move",
   edit: "E03.8 as RUF-07 delivers it: the way back above the frame and as wide as its words (C41 holds none in its head), the step as C44 delivers it (see the differences of step 3), no remaining time (E03.8-CA02), the title at the height of C41, the shadow of « Revenir à mon profil » composed by the utilities; the lines under them move",
   brandStructure:
-    "E10.1 to E10.3 as RUF-08 delivers them: the segments links of C41 (RU-32), the brand of the couple fresh from its sign-up (nothing chosen, its steps « à compléter »), the country read with its way to the account (E10-Q4), the logo and its formats as 06 RG15 states them (no SVG), « (obligatoire) » and the help of each field, the badge of layer of the step and of the website with its id (RUF-B §5), the formats by network of C46 under the networks (RU-32), the lists of C23 named, the internal zone C24 and its fold, every sector, size, topic, country and language the application knows, no group « Secteurs réglementés » (EC-RUF-08-2); the lines under them move",
+    "E10.1 to E10.3 as RUF-08 delivers them: the segments links of C41 (RU-32), the brand of the couple fresh from its sign-up (nothing chosen, its steps « à compléter »), the country read with its way to the account (E10-Q4), the logo and its formats as 06 RG15 states them (no SVG), « (obligatoire) » and the help of each field, the badge of layer of the step and of the website with its id (RUF-B §5), the formats by network of C46 under the networks (RU-32), the lists of C23 named, the internal zone C24 and its fold, every sector, size, topic, country and language the application knows, no group « Secteurs réglementés » (EC-RUF-08-2); the lines under them move; the summary of its fold « Facultatif ({n}) » (AP6, adopted at F1 of RUF)",
   brandStyle:
     "C10, C14, C18, C19, C21, C23, C25, C26, C41, C46 as delivered for E10.1 to E10.3: no arrow on « Continuer », the icons of the layer badges and of the idle save, the native chevron of a select, one choice per line of 44 px, the summary of a fold in regular secondary text, the title of the wizard at the line height of the catalogue; the lines under a difference above move by what it adds",
   reviewStructure:
-    "E10.4 to E10.7 as RUF-09 delivers them (ruf/textes.md, ruf/modele-ux.md §1 to §3): the segments links of C41 (RU-32), the recap of C42 a list of regions named by their step with « Modifier » as a link, the badge line and the steps of « Mon profil de marque » rows of C06 with a stretched link, the legend of the private values, the texts of the locale files (no delay stated, D94), the notice of the state under the title, the brand of the couple written through the API (its sector and its lists as the options name them, no logo, no website, no sample value of the mockup); the lines under a difference move by what it adds or takes away",
+    "E10.4 to E10.7 as RUF-09 delivers them (ruf/textes.md, ruf/modele-ux.md §1 to §3): the segments links of C41 (RU-32), the recap of C42 a list of regions named by their step with « Modifier » as a link, the badge line and the steps of « Mon profil de marque » rows of C06 with a stretched link, the legend of the private values, the texts of the locale files (no delay stated, D94), the notice of the state under the title, the brand of the couple written through the API (its sector and its lists as the options name them, no logo, no website, no sample value of the mockup); the lines under a difference move by what it adds or takes away; the summary of its fold « Facultatif ({n}) » (AP6, adopted at F1 of RUF)",
   reviewStyle:
     "The same components as delivered for E10.4 to E10.7: the radius of the links of action and of the buttons (C10, C11), Manrope on the links and the titles, the cards and the rows at the padding and the line height of the catalogue (C06, C33, C42, C51), the head of the frame as C41 draws it; the boxes below a difference above move by what it adds or takes away",
   reviewZone:
@@ -979,7 +981,7 @@ function ruf(
   widths: readonly number[],
   lines: readonly string[],
 ): SubmittedDeviation {
-  return { id, widths, lines, why: RUF_CAUSES[cause], status: "submitted" };
+  return { id, widths, lines, why: RUF_CAUSES[cause], status: "granted" };
 }
 
 /** The topics of step 2 in French, as the list of the main topic writes them (the mockup's list has two). */
@@ -4815,8 +4817,8 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       "",
       [375, 768, 1280, 1440],
       [
-        "N2 E14.1-S05[0] <span> width: 229.90625 → 328.5625 (98.66 px > 1 px)",
-        "N2 E14.1-S07[0] <span> width: 240.328125 → 267.921875 (27.59 px > 1 px)",
+        "N2 E14.1-S05[0] <span> width: 229.90625 → 335.34375 (105.44 px > 1 px)",
+        "N2 E14.1-S07[0] <span> width: 240.328125 → 274.6875 (34.36 px > 1 px)",
       ],
     ),
     rui(
@@ -4875,7 +4877,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       [768, 1280, 1440],
       [
         "N2 E14.1-S09[0] <span> height: 28.59375 → 18.59375 (10.00 px > 1 px)",
-        "N2 E14.1-S09[0] <span> width: 114.015625 → 356.296875 (242.28 px > 1 px)",
+        "N2 E14.1-S09[0] <span> width: 114.015625 → 354.3125 (240.30 px > 1 px)",
       ],
     ),
     rui(
@@ -6018,7 +6020,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
     rui03(
       "refused",
       "b",
-      [768, 1280, 1440],
+      [1280, 1440],
       [
         "N2 E14.3-S08[0] <div> height: 132.171875 → 161.859375 (29.69 px > 1 px)",
       ],
@@ -6037,11 +6039,15 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       [375],
       ["N2 E14.3-S08[0] <div> y: 258.875 → 309.71875 (50.84 px > 1 px)"],
     ),
+    // At 768 the dates of the frozen instant (RUFT-7) set the notice on more lines than the dates of the day of RUI-03 did.
     rui03(
       "flow",
       "b",
       [768],
-      ["N2 E14.3-S08[0] <div> y: 218.125 → 265.96875 (47.84 px > 1 px)"],
+      [
+        "N2 E14.3-S08[0] <div> height: 132.171875 → 213.859375 (81.69 px > 1 px)",
+        "N2 E14.3-S08[0] <div> y: 218.125 → 265.96875 (47.84 px > 1 px)",
+      ],
     ),
     rui03(
       "flow",
@@ -6149,7 +6155,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       "granted",
       "b",
       [768, 1280, 1440],
-      ["N2 E14.3-S09[0] <span> width: 316.625 → 343.96875 (27.34 px > 1 px)"],
+      ["N2 E14.3-S09[0] <span> width: 316.625 → 350.734375 (34.11 px > 1 px)"],
     ),
     rui03(
       "granted",
@@ -7352,7 +7358,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 45: null → "      - text: Téléphone"',
         'N1 page: aria line 45: null → "      - paragraph: Format international."',
         'N1 page: aria line 45: null → "      - textbox \\"Téléphone\\": +32 470 12 34 56"',
-        'N1 page: aria line 45: null → "      - group: Facultatif, à compléter plus tard (2)"',
+        'N1 page: aria line 45: null → "      - group: Facultatif (2)"',
       ],
     ),
     ruf(
@@ -7780,7 +7786,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 31: null → "        - button \\"Retirer néerlandais\\""',
         'N1 page: aria line 31: null → "    - paragraph: 2 sur 5"',
         'N1 page: aria line 31: null → "    - status"',
-        'N1 page: aria line 31: null → "    - group: Facultatif, à compléter plus tard (3)"',
+        'N1 page: aria line 31: null → "    - group: Facultatif (3)"',
       ],
     ),
     ruf(
@@ -7809,7 +7815,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 29: null → "        - button \\"Retirer néerlandais\\""',
         'N1 page: aria line 29: null → "    - paragraph: 2 sur 5"',
         'N1 page: aria line 29: null → "    - status"',
-        'N1 page: aria line 29: null → "    - group: Facultatif, à compléter plus tard (3)"',
+        'N1 page: aria line 29: null → "    - group: Facultatif (3)"',
       ],
     ),
     ruf(
@@ -8008,7 +8014,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 49: "      - button \\"YouTube\\"" → "              - paragraph: Faites la moyenne des commentaires sur vos 12 dernières publications, sans compter les jeux-concours."',
         'N1 page: aria line 50: "      - button \\"Faire de YouTube le compte principal\\"" → "              - paragraph: \\"Source : déclaré par vous · chiffres au 20 novembre 2026\\""',
         'N1 page: aria line 51: "      - text: Complet" → "              - button \\"Confirmer mes chiffres\\""',
-        'N1 page: aria line 52: "  - text: Ajouter un réseau" → "            - group: Facultatif, à compléter plus tard (3)"',
+        'N1 page: aria line 52: "  - text: Ajouter un réseau" → "            - group: Facultatif (3)"',
         'N1 page: aria line 53: "  - combobox \\"Ajouter un réseau\\":" → "          - region \\"Vérification de ce compte\\":"',
         'N1 page: aria line 57: "  - button \\"Ajouter\\"" → "              - paragraph: Pas encore vérifié. Un agent INFLUX constate que ce compte vous appartient en lisant un code sur votre profil public."',
         'N1 page: aria line 58: null → "              - /url: {variable}"',
@@ -8098,7 +8104,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 47: "      - button \\"YouTube\\"" → "              - paragraph: Faites la moyenne des commentaires sur vos 12 dernières publications, sans compter les jeux-concours."',
         'N1 page: aria line 48: "      - button \\"Faire de YouTube le compte principal\\"" → "              - paragraph: \\"Source : déclaré par vous · chiffres au 20 novembre 2026\\""',
         'N1 page: aria line 49: "      - text: Complet" → "              - button \\"Confirmer mes chiffres\\""',
-        'N1 page: aria line 50: "  - text: Ajouter un réseau" → "            - group: Facultatif, à compléter plus tard (3)"',
+        'N1 page: aria line 50: "  - text: Ajouter un réseau" → "            - group: Facultatif (3)"',
         'N1 page: aria line 51: "  - combobox \\"Ajouter un réseau\\":" → "          - region \\"Vérification de ce compte\\":"',
         'N1 page: aria line 55: "  - button \\"Ajouter\\"" → "              - paragraph: Pas encore vérifié. Un agent INFLUX constate que ce compte vous appartient en lisant un code sur votre profil public."',
         'N1 page: aria line 56: null → "              - /url: {variable}"',
@@ -8428,7 +8434,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 49: "      - text: Lien de votre profil" → "              - paragraph: Faites la moyenne des commentaires sur vos 12 dernières publications, sans compter les jeux-concours."',
         'N1 page: aria line 50: "      - textbox \\"Lien de votre profil\\" [invalid]: https://www.instagram.com/lea.cuisine" → "              - paragraph: \\"Source : déclaré par vous · chiffres au 20 novembre 2026\\""',
         'N1 page: aria line 51: "      - paragraph:" → "              - button \\"Confirmer mes chiffres\\""',
-        'N1 page: aria line 52: "        - text: Ce lien doit mener à tiktok.com." → "            - group: Facultatif, à compléter plus tard (3)"',
+        'N1 page: aria line 52: "        - text: Ce lien doit mener à tiktok.com." → "            - group: Facultatif (3)"',
         'N1 page: aria line 53: "      - text: Abonnés" → "          - region \\"Vérification de ce compte\\":"',
         'N1 page: aria line 54: "      - textbox \\"Abonnés\\": 6 300" → "            - heading \\"Vérification de ce compte\\" [level=4]"',
         'N1 page: aria line 55: "      - paragraph:" → "            - term: Propriété du compte"',
@@ -8489,8 +8495,8 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 90: null → "            - definition:"',
         'N1 page: aria line 90: null → "            - definition:"',
         'N1 page: aria line 90: null → "            - group \\"Vos trois chiffres clés\\":"',
-        'N1 page: aria line 90: null → "            - group: Facultatif, à compléter plus tard (3)"',
-        'N1 page: aria line 90: null → "            - group: Facultatif, à compléter plus tard (3)"',
+        'N1 page: aria line 90: null → "            - group: Facultatif (3)"',
+        'N1 page: aria line 90: null → "            - group: Facultatif (3)"',
         'N1 page: aria line 90: null → "            - heading \\"Vérification de ce compte\\" [level=4]"',
         'N1 page: aria line 90: null → "            - heading \\"Vérification de ce compte\\" [level=4]"',
         'N1 page: aria line 90: null → "            - link \\"Mes vérifications pour TikTok\\":"',
@@ -8587,7 +8593,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 47: "      - text: Lien de votre profil" → "              - paragraph: Faites la moyenne des commentaires sur vos 12 dernières publications, sans compter les jeux-concours."',
         'N1 page: aria line 48: "      - textbox \\"Lien de votre profil\\" [invalid]: https://www.instagram.com/lea.cuisine" → "              - paragraph: \\"Source : déclaré par vous · chiffres au 20 novembre 2026\\""',
         'N1 page: aria line 49: "      - paragraph:" → "              - button \\"Confirmer mes chiffres\\""',
-        'N1 page: aria line 50: "        - text: Ce lien doit mener à tiktok.com." → "            - group: Facultatif, à compléter plus tard (3)"',
+        'N1 page: aria line 50: "        - text: Ce lien doit mener à tiktok.com." → "            - group: Facultatif (3)"',
         'N1 page: aria line 51: "      - text: Abonnés" → "          - region \\"Vérification de ce compte\\":"',
         'N1 page: aria line 52: "      - textbox \\"Abonnés\\": 6 300" → "            - heading \\"Vérification de ce compte\\" [level=4]"',
         'N1 page: aria line 53: "      - paragraph:" → "            - term: Propriété du compte"',
@@ -8648,8 +8654,8 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 88: null → "            - definition:"',
         'N1 page: aria line 88: null → "            - definition:"',
         'N1 page: aria line 88: null → "            - group \\"Vos trois chiffres clés\\":"',
-        'N1 page: aria line 88: null → "            - group: Facultatif, à compléter plus tard (3)"',
-        'N1 page: aria line 88: null → "            - group: Facultatif, à compléter plus tard (3)"',
+        'N1 page: aria line 88: null → "            - group: Facultatif (3)"',
+        'N1 page: aria line 88: null → "            - group: Facultatif (3)"',
         'N1 page: aria line 88: null → "            - heading \\"Vérification de ce compte\\" [level=4]"',
         'N1 page: aria line 88: null → "            - heading \\"Vérification de ce compte\\" [level=4]"',
         'N1 page: aria line 88: null → "            - link \\"Mes vérifications pour TikTok\\":"',
@@ -9204,7 +9210,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 46: null → "        - checkbox \\"Vidéo UGC\\""',
         'N1 page: aria line 46: null → "        - group: Autres réseaux (aucun format coché)"',
         'N1 page: aria line 46: null → "        - paragraph: Cochez les formats que vous proposez, réseau par réseau."',
-        'N1 page: aria line 46: null → "        - paragraph: Déclarée le 5 décembre 2026. Mettez-la à jour quand elle change."',
+        'N1 page: aria line 46: null → "        - paragraph: Déclarée le 24 novembre 2026. Mettez-la à jour quand elle change."',
         'N1 page: aria line 46: null → "        - paragraph: En modération"',
         'N1 page: aria line 46: null → "        - paragraph: En modération"',
         'N1 page: aria line 46: null → "        - paragraph: Instagram"',
@@ -9227,7 +9233,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 46: null → "        - text: Vidéo TikTok"',
         'N1 page: aria line 46: null → "        - text: Vidéo UGC"',
         'N1 page: aria line 46: null → "      - group \\"Formats proposés (obligatoire)\\":"',
-        'N1 page: aria line 46: null → "      - group: Facultatif, à compléter plus tard (5)"',
+        'N1 page: aria line 46: null → "      - group: Facultatif (5)"',
         'N1 page: aria line 46: null → "      - listitem:"',
         'N1 page: aria line 46: null → "      - listitem:"',
         'N1 page: aria line 46: null → "      - listitem:"',
@@ -9321,7 +9327,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 44: null → "        - checkbox \\"Vidéo UGC\\""',
         'N1 page: aria line 44: null → "        - group: Autres réseaux (aucun format coché)"',
         'N1 page: aria line 44: null → "        - paragraph: Cochez les formats que vous proposez, réseau par réseau."',
-        'N1 page: aria line 44: null → "        - paragraph: Déclarée le 5 décembre 2026. Mettez-la à jour quand elle change."',
+        'N1 page: aria line 44: null → "        - paragraph: Déclarée le 24 novembre 2026. Mettez-la à jour quand elle change."',
         'N1 page: aria line 44: null → "        - paragraph: En modération"',
         'N1 page: aria line 44: null → "        - paragraph: En modération"',
         'N1 page: aria line 44: null → "        - paragraph: Instagram"',
@@ -9344,7 +9350,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 44: null → "        - text: Vidéo TikTok"',
         'N1 page: aria line 44: null → "        - text: Vidéo UGC"',
         'N1 page: aria line 44: null → "      - group \\"Formats proposés (obligatoire)\\":"',
-        'N1 page: aria line 44: null → "      - group: Facultatif, à compléter plus tard (5)"',
+        'N1 page: aria line 44: null → "      - group: Facultatif (5)"',
         'N1 page: aria line 44: null → "      - listitem:"',
         'N1 page: aria line 44: null → "      - listitem:"',
         'N1 page: aria line 44: null → "      - listitem:"',
@@ -10204,7 +10210,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 48: null → "    - paragraph: \\"Ce que vous faites, votre ton, ce qui vous rend singulier. De 120 à 1 000 caractères, sans coordonnée ni lien : tout passe par INFLUX.\\""',
         'N1 page: aria line 48: null → "    - textbox \\"Présentation (obligatoire)\\""',
         'N1 page: aria line 48: null → "    - paragraph: 0 / 1 000 caractères"',
-        'N1 page: aria line 48: null → "    - group: Facultatif, à compléter plus tard (2)"',
+        'N1 page: aria line 48: null → "    - group: Facultatif (2)"',
         'N1 page: aria line 48: null → "- \'button \\"Continuer : Ce que vous cherchez\\"\'"',
         "N1 page: icons: check,eye,globe,image,plus,info,chevron-down,chevron-down,chevron-down,chevron-right,chevron-down,plus,eye-off,arrow-right → chevron-left,clock,globe,info,chevron-right,eye-off",
       ],
@@ -10332,7 +10338,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 49: null → "    - paragraph: \\"Ce que vous faites, votre ton, ce qui vous rend singulier. De 120 à 1 000 caractères, sans coordonnée ni lien : tout passe par INFLUX.\\""',
         'N1 page: aria line 49: null → "    - textbox \\"Présentation (obligatoire)\\""',
         'N1 page: aria line 49: null → "    - paragraph: 0 / 1 000 caractères"',
-        'N1 page: aria line 49: null → "    - group: Facultatif, à compléter plus tard (2)"',
+        'N1 page: aria line 49: null → "    - group: Facultatif (2)"',
         'N1 page: aria line 49: null → "- paragraph: Enregistré automatiquement"',
         'N1 page: aria line 49: null → "- \'button \\"Continuer : Ce que vous cherchez\\"\'"',
       ],
@@ -11119,7 +11125,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 84: null → "      - option \\"Anglais\\""',
         'N1 page: aria line 84: null → "      - option \\"Français\\""',
         'N1 page: aria line 84: null → "    - paragraph: 0 sur 2"',
-        'N1 page: aria line 84: null → "    - group: Facultatif, à compléter plus tard (4)"',
+        'N1 page: aria line 84: null → "    - group: Facultatif (4)"',
         'N1 page: aria line 85: "- button \\"Continuer\\"" → "- \'button \\"Continuer : Votre interlocuteur\\"\'"',
         "N1 page: icons: check,eye,globe,x,x,chevron-down,plus,x,x,chevron-down,plus,chevron-down,plus,x,x,chevron-down,plus,chevron-right,chevron-down,chevron-down,chevron-left,arrow-right → chevron-left,triangle-alert,clock,globe,chevron-right,chevron-left",
       ],
@@ -11822,7 +11828,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 82: null → "      - option \\"Anglais\\""',
         'N1 page: aria line 82: null → "      - option \\"Français\\""',
         'N1 page: aria line 82: null → "    - paragraph: 0 sur 2"',
-        'N1 page: aria line 82: null → "    - group: Facultatif, à compléter plus tard (4)"',
+        'N1 page: aria line 82: null → "    - group: Facultatif (4)"',
         'N1 page: aria line 83: "- paragraph:" → "- paragraph: Enregistré automatiquement"',
         'N1 page: aria line 84: "  - text: Enregistré automatiquement" → "- \'button \\"Continuer : Votre interlocuteur\\"\'"',
         'N1 page: aria line 85: "- \'button \\"Continuer : Votre interlocuteur\\"\':" → null',
@@ -12534,7 +12540,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 67: null → "      - option \\"Anglais\\""',
         'N1 page: aria line 67: null → "      - option \\"Français\\""',
         'N1 page: aria line 67: null → "    - paragraph: 0 sur 2"',
-        'N1 page: aria line 67: null → "    - group: Facultatif, à compléter plus tard (4)"',
+        'N1 page: aria line 67: null → "    - group: Facultatif (4)"',
         'N1 page: aria line 68: "- button \\"Continuer\\"" → "- \'button \\"Continuer : Votre interlocuteur\\"\'"',
         "N1 page: icons: check,eye,globe,x,x,chevron-down,plus,x,x,chevron-down,plus,chevron-down,plus,x,x,chevron-down,plus,chevron-right,chevron-down,chevron-down,chevron-left,arrow-right → chevron-left,triangle-alert,clock,globe,chevron-right,chevron-left",
       ],
@@ -13198,7 +13204,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 65: null → "      - option \\"Anglais\\""',
         'N1 page: aria line 65: null → "      - option \\"Français\\""',
         'N1 page: aria line 65: null → "    - paragraph: 0 sur 2"',
-        'N1 page: aria line 65: null → "    - group: Facultatif, à compléter plus tard (4)"',
+        'N1 page: aria line 65: null → "    - group: Facultatif (4)"',
         'N1 page: aria line 66: "- paragraph:" → "- paragraph: Enregistré automatiquement"',
         'N1 page: aria line 67: "  - text: Enregistré automatiquement" → "- \'button \\"Continuer : Votre interlocuteur\\"\'"',
         'N1 page: aria line 68: "- \'button \\"Continuer : Votre interlocuteur\\"\':" → null',
@@ -14491,7 +14497,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 82: null → "    - combobox \\"Pays d\'audience recherchés (obligatoire)\\":"',
         'N1 page: aria line 82: null → "    - combobox \\"Vos marchés (obligatoire)\\":"',
         'N1 page: aria line 82: null → "    - group \\"Réseaux et formats\\":"',
-        'N1 page: aria line 82: null → "    - group: Facultatif, à compléter plus tard (4)"',
+        'N1 page: aria line 82: null → "    - group: Facultatif (4)"',
         'N1 page: aria line 82: null → "    - paragraph: 1 sur 2"',
         'N1 page: aria line 82: null → "    - paragraph: 1 sur 3"',
         'N1 page: aria line 82: null → "    - paragraph: 2 choix au maximum"',

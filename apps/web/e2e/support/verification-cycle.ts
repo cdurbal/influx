@@ -64,6 +64,16 @@ export async function seedFilledNetworks(
   });
 }
 
+/** Every line of a creator with its figures dated `at` (RUFT-7: a visual couple passes its frozen instant, a seed says `now()`). */
+export async function dateFigures(accountId: string, at: Date): Promise<void> {
+  await withSql(async (sql) => {
+    await sql`
+      update profiles.creator_social_accounts
+         set figures_measured_at = ${at}
+       where account_id = ${accountId}`;
+  });
+}
+
 async function lineIdOf(
   sql: Sql,
   accountId: string,
@@ -88,19 +98,22 @@ export async function seedBadge(
     networkCode: string;
     level: "account_verified" | "audience_verified";
     state: "active" | "to_refresh" | "to_reconfirm";
+    /** The instant the ages count from (RUFT-7: a visual couple passes its frozen instant); the database's `now()` by default. */
+    at?: Date;
   },
 ): Promise<void> {
   const { networkCode, level, state } = options;
   const age = state === "to_refresh" ? "100 days" : "1 day";
+  const base = sql`coalesce(${options.at ?? null}::timestamptz, now())`;
   const lineId = await lineIdOf(sql, accountId, networkCode);
   const [request] = await sql<{ id: string }[]>`
     insert into verification.verification_requests
       (account_id, social_account_id, network_code, level, status, created_at, submitted_at,
        sla_due_at, escalate_at, decided_by_account_id, decided_at, closed_at)
     values (${accountId}, ${lineId}, ${networkCode}, ${level}, 'approved',
-            now() - ${age}::interval, now() - ${age}::interval, now() - ${age}::interval,
-            now() - ${age}::interval, ${agentId}, now() - ${age}::interval,
-            now() - ${age}::interval)
+            ${base} - ${age}::interval, ${base} - ${age}::interval,
+            ${base} - ${age}::interval, ${base} - ${age}::interval, ${agentId},
+            ${base} - ${age}::interval, ${base} - ${age}::interval)
     returning id::text`;
   if (level === "account_verified") {
     await sql`
@@ -108,7 +121,7 @@ export async function seedBadge(
         (account_id, social_account_id, network_code, request_id, level, granted_by_account_id,
          granted_at, evidence_source, observed_handle_at_decision, state)
       values (${accountId}, ${lineId}, ${networkCode}, ${request?.id ?? null},
-              'account_verified', ${agentId}, now() - ${age}::interval, 'public_profile',
+              'account_verified', ${agentId}, ${base} - ${age}::interval, 'public_profile',
               ${`handle_${accountId.slice(0, 8)}`}, ${state})`;
     return;
   }
@@ -121,11 +134,12 @@ export async function seedBadge(
        declared_posts_at_decision, declared_comments_at_decision, observed_handle_at_decision,
        expires_at, state)
     values (${accountId}, ${lineId}, ${networkCode}, ${request?.id ?? null},
-            'audience_verified', ${agentId}, now() - ${age}::interval,
+            'audience_verified', ${agentId}, ${base} - ${age}::interval,
             'native_dashboard', 47300, 12, 85,
-            current_date - ${aged ? 130 : 31}::integer, current_date - ${aged ? 102 : 3}::integer,
+            ${base}::date - ${aged ? 130 : 31}::integer,
+            ${base}::date - ${aged ? 102 : 3}::integer,
             12, 85, ${`handle_${accountId.slice(0, 8)}`},
-            now() + ${aged ? "-10 days" : "89 days"}::interval, ${state})`;
+            ${base} + ${aged ? "-10 days" : "89 days"}::interval, ${state})`;
 }
 
 /** The refusal of a request (the account's by default) an agent decided two days ago: contestable for the rest of the window (08 RG77). */
@@ -136,7 +150,10 @@ export async function seedRefusal(
   networkCode: string,
   reason: string,
   level: "account_verified" | "audience_verified" = "account_verified",
+  /** The instant the days count from (RUFT-7); the database's `now()` by default. */
+  at: Date | null = null,
 ): Promise<string> {
+  const base = sql`coalesce(${at}::timestamptz, now())`;
   const lineId = await lineIdOf(sql, accountId, networkCode);
   const [request] = await sql<{ id: string }[]>`
     insert into verification.verification_requests
@@ -144,9 +161,9 @@ export async function seedRefusal(
        sla_due_at, escalate_at, decided_by_account_id, decided_at, closed_at,
        rejection_reason_code)
     values (${accountId}, ${lineId}, ${networkCode}, ${level}, 'rejected',
-            now() - interval '3 days', now() - interval '3 days', now() - interval '2 days',
-            now() - interval '2 days', ${agentId}, now() - interval '2 days',
-            now() - interval '2 days', ${reason})
+            ${base} - interval '3 days', ${base} - interval '3 days',
+            ${base} - interval '2 days', ${base} - interval '2 days', ${agentId},
+            ${base} - interval '2 days', ${base} - interval '2 days', ${reason})
     returning id::text`;
   return request?.id ?? "";
 }

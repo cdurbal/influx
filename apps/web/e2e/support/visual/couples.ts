@@ -20,7 +20,7 @@ import {
   VISUAL_WINDOWS,
   type VisualWindow,
 } from "./mockups";
-import { SETTLE_DELAY_MS } from "./neutralize";
+import { MOCKUP_INSTANT, SETTLE_DELAY_MS } from "./neutralize";
 import type {
   loadBackofficeSpace,
   loadBrandSpace,
@@ -589,7 +589,11 @@ function verificationCouple(
     app: {
       front: "web",
       path,
-      load: { space: "creator", options },
+      // The dates of the badges and of the refusals count from the instant the page's clock is frozen at (RUFT-7).
+      load: {
+        space: "creator",
+        options: { ...options, verificationAt: MOCKUP_INSTANT },
+      },
       // E14.4 is reached from the hub by the creator's own click: the address of a contest names a decision.
       ready:
         screen === "E14.1" || screen === "E14.4"
@@ -1526,9 +1530,54 @@ const AUDIENCE_COUPLE: VisualCouple = {
 
 const OFFER_STEP = '[data-section="offer"]';
 
-/** The two visuals of the mockup, deposited through the door of the API; the formats and the availability it ticks. */
+/**
+ * The day the availability was declared, set to the instant the page's clock is frozen at (RUFT-7): the database writes
+ * its own `now()` (a trigger, 0218: the date follows the band, whatever the writer gave), which the screen shows as
+ * « Déclarée le … ». The trigger is set aside for this one write, in its own transaction, once the save of the
+ * availability has reached the database.
+ */
+async function dateAvailability(page: Page): Promise<void> {
+  const me = (await (
+    await page.request.get(`${WEB_ORIGIN}/api/v1/me`)
+  ).json()) as { email: string };
+  const sql = connectAsMigrationRole({ max: 1 });
+  try {
+    for (let attempt = 0; attempt < 50; attempt += 1) {
+      const dated = await sql.begin(async (tx) => {
+        await tx`set local session_replication_role = replica`;
+        return tx`
+          update profiles.creator_public_profiles
+             set availability_declared_at = ${MOCKUP_INSTANT}
+           where account_id = (select id from identity.accounts where email = ${me.email})
+             and availability_declared_at is not null
+          returning account_id`;
+      });
+      if (dated.length > 0) {
+        return;
+      }
+      await page.waitForTimeout(200);
+    }
+    throw new Error("the availability was never saved");
+  } finally {
+    await sql.end({ timeout: 1 });
+  }
+}
+
+/**
+ * The two visuals of the mockup, deposited through the door of the API; the formats and the availability it ticks. The
+ * availability goes first, so that its date is set to the frozen instant before the page is read again.
+ */
 async function typeOffer(page: Page): Promise<void> {
   await depositVisuals(page, 2);
+  await page.reload();
+  await page
+    .locator(`${OFFER_STEP} [data-portfolio-item] img`)
+    .nth(1)
+    .waitFor();
+  await page.locator(`${OFFER_STEP} input[value="lt_2w"]`).check();
+  await page.locator("body").click({ position: { x: 1, y: 1 } });
+  await page.clock.runFor(PAUSE_OF_SAVE_MS);
+  await dateAvailability(page);
   await page.reload();
   await page
     .locator(`${OFFER_STEP} [data-portfolio-item] img`)
@@ -1542,7 +1591,6 @@ async function typeOffer(page: Page): Promise<void> {
   ]) {
     await page.locator(`${OFFER_STEP} input[value="${format}"]`).check();
   }
-  await page.locator(`${OFFER_STEP} input[value="lt_2w"]`).check();
   await page.locator("body").click({ position: { x: 1, y: 1 } });
   await page.clock.runFor(PAUSE_OF_SAVE_MS);
   await page.clock.runFor(SETTLE_DELAY_MS);
@@ -1672,7 +1720,10 @@ const EDIT_STEP_COUPLE: VisualCouple = {
   app: {
     front: "web",
     path: "/fr/compte/profil?step=3",
-    load: { space: "creator", options: { profile: "published" } },
+    load: {
+      space: "creator",
+      options: { profile: "published", figuresAt: MOCKUP_INSTANT },
+    },
     ready: NETWORKS,
   },
   structure: { mockup: ".m-page", app: ACCOUNT_PAGE },

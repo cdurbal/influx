@@ -22,7 +22,7 @@
 | F1 | F1.md | fondateur | — | — | fondateur | fait | 2026-12-06 : « oui à tout, écarts accordés, textes anglais validés » ; écarts en 06b §7 ; AP3, AP5, AP6 adoptés, à joindre aux correctifs de R |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | 0 bloquant ; 9 jalon (RUFT-1 à 8, RUFS-1) + AP3, AP5, AP6 → fix-3 à fix-8 ; 5 avant prod., 6 plus tard ; aucun veto ; lecture /me/brand-profile admise |
 | fix-3 | fix-3.md | fix | opus | high | dev-react-node | fait | todo en text-tertiary ≥ 3:1 (carte, page) ; « À demander » neutre (brandToRequestToneOf) ; « Facultatif ({n}) » FR/EN ; aucun token, gelées intactes |
-| fix-4 | fix-4.md | fix | sonnet | high | testeur | à faire | RUFT-1 ruf() granted, garde stricte par cause et borne épinglée ; RUFT-7 dates des couples tirées de l'horloge figée ; visuel local ; valider (2026-12-06) |
+| fix-4 | fix-4.md | fix | sonnet | high | testeur | fait | ruf() granted, garde par RUF_CAUSES (41) et borne 300 ; dates E14.1/E14.3, E03.5, E03.8 à MOCKUP_INSTANT ; 2 passes vertes ; 2e jour à C |
 | fix-5 | fix-5.md | fix | sonnet | high | testeur | à faire | RUFS-1 aucun lien http d'une saisie sur E03.6, E03.7, E10.4 à E10.6 ; RUFT-4 aucun montant, FR et EN ; tests seuls, +1 s ; valider (2026-12-06) |
 | fix-6 | fix-6.md | fix | sonnet | high | testeur | à faire | RUFT-3 échecs 409, réseau, 503 ; RUFT-5 saisie puis Continuer, goBack/goForward ; RUFT-6 « ‹ Compte » ; tests seuls, +5 s ; valider (2026-12-06) |
 | fix-7 | fix-7.md | fix | sonnet | high | testeur | à faire | RUFT-8 identifiants dans les titres, table CA → test ; sans alias, révision refusée, chargement/indisponible/hors ligne ; +3 s ; valider (2026-12-06) |

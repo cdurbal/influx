@@ -40,9 +40,10 @@ export const LOADERS = {
     space: "creator",
     helpers: ["seedMember", "seedColleague", "seedCreatorWithoutPortfolio"],
   },
+  // with `figuresAt` (E03.8), its figures dated on the instant of the frozen clock
   "creator-published": {
     space: "creator",
-    helpers: ["seedColleague", "seedCreatorWithVisuals"],
+    helpers: ["seedColleague", "seedCreatorWithVisuals", "dateFigures"],
   },
   "creator-verification": {
     space: "creator",
