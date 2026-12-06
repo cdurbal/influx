@@ -76,7 +76,7 @@ function useFresh(key: string): readonly string[] {
 }
 
 /**
- * The networks of a creator, one row each (C44): the name opens the row, several rows stay open at once; the star
+ * The networks of a creator, one row each (C44): the name opens the row (the screen decides how many stay open); the star
  * names the main account, said by its name and `aria-pressed`, never by its colour alone. A closed panel stays in the
  * page, hidden. The component holds no rule: which row is open, complete or in error is the screen's.
  */

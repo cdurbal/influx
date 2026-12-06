@@ -431,25 +431,27 @@ export function networkLineStateOf(
   return complete ? "complete" : null;
 }
 
-/** Whether a field of the line is in error: the row then opens. */
+/** Whether a field of the line is in error: its head says so, open or not. */
 export function hasLineError(errors: LineFieldErrors | undefined): boolean {
   return errors !== undefined && Object.keys(errors).length > 0;
 }
 
 /**
- * The rows open when the step is reached (ruf/modele-ux.md §6): the main account if the step still misses something,
- * and every line in error.
+ * The row open when the step is reached (ruf/modele-ux.md §6; one row at a time): the first line in error, else the
+ * main account if the step still misses something, else none.
  */
-export function openLinesAtArrival(
+export function openLineAtArrival(
   lines: readonly CreatorNetworkLine[],
   errors: Readonly<Record<string, LineFieldErrors>>,
   stepHasGap: boolean,
-): string[] {
-  return lines
-    .filter(
-      (line) => (stepHasGap && line.isPrimary) || hasLineError(errors[line.id]),
-    )
-    .map((line) => line.id);
+): string | null {
+  const inError = lines.find((line) => hasLineError(errors[line.id]));
+  if (inError !== undefined) {
+    return inError.id;
+  }
+  return (
+    (stepHasGap ? lines.find((line) => line.isPrimary) : undefined)?.id ?? null
+  );
 }
 
 /** The lines whose network is held twice: their name then takes the handle, which tells them apart. */

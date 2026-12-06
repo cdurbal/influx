@@ -24,7 +24,7 @@
 | fix-3 | fix-3.md | fix | opus | high | dev-react-node | fait | todo en text-tertiary ≥ 3:1 (carte, page) ; « À demander » neutre (brandToRequestToneOf) ; « Facultatif ({n}) » FR/EN ; aucun token, gelées intactes |
 | fix-4 | fix-4.md | fix | sonnet | high | testeur | fait | ruf() granted, garde par RUF_CAUSES (41) et borne 300 ; dates E14.1/E14.3, E03.5, E03.8 à MOCKUP_INSTANT ; 2 passes vertes ; 2e jour à C |
 | fix-9 | fix-9.md | fix | opus | high | dev-react-node | fait | cause : manques lus avant la réponse du flush, réponses croisées périmées ; boutons après flush, progrès au plus récent départ ; marque idem ; EC-RUF-fix-9-1..3 |
-| fix-10 | fix-10.md | fix | sonnet | high | dev-react-node | à faire | Demande du fondateur 2026-12-06 : liste des réseaux C44, une seule ligne ouverte à la fois, saisies gardées ; aucun texte neuf |
+| fix-10 | fix-10.md | fix | sonnet | high | dev-react-node | fait | une ligne C44 ouverte (openId), saisies gardées ; arrivée : erreur d'abord ; aucune ancre C44 ; erreur tardive n'ouvre plus ; EC-RUF-fix-10-1..3 |
 | fix-5 | fix-5.md | fix | sonnet | high | testeur | à faire | RUFS-1 aucun lien http d'une saisie sur E03.6, E03.7, E10.4 à E10.6 ; RUFT-4 aucun montant, FR et EN ; tests seuls, +1 s ; valider (2026-12-06) |
 | fix-6 | fix-6.md | fix | sonnet | high | testeur | à faire | RUFT-3 échecs 409, réseau, 503 ; RUFT-5 saisie puis Continuer, goBack/goForward ; RUFT-6 « ‹ Compte » ; tests seuls, +5 s ; valider (2026-12-06) |
 | fix-7 | fix-7.md | fix | sonnet | high | testeur | à faire | RUFT-8 identifiants dans les titres, table CA → test ; sans alias, révision refusée, chargement/indisponible/hors ligne ; +3 s ; valider (2026-12-06) |

@@ -61,7 +61,7 @@ import {
   lineControlIdOf,
   lineNameOf,
   networkLineStateOf,
-  openLinesAtArrival,
+  openLineAtArrival,
   type LineFieldKey,
   type NetworkLineState,
 } from "./creator-networks-view";
@@ -146,40 +146,23 @@ export function NetworksFields({
   const primaryLayerId = useId();
   const addLayerId = useId();
 
-  // Which rows are open: set when the lines arrive, then the creator's; a line just added and a line that falls in
-  // error open by themselves (ruf/modele-ux.md §6). A line added before this visit of the step takes no focus.
-  const [open, setOpen] = useState<ReadonlySet<string> | null>(null);
+  // Which row is open: one at a time (C44). Set when the lines arrive (the line in error, else the main account of a
+  // step with a gap), then the creator's; a line just added opens by itself and the others fold, their drafts kept in
+  // the page (ruf/modele-ux.md §6). A line added before this visit of the step takes no focus. `undefined`: the lines
+  // have not arrived yet.
+  const [openId, setOpenId] = useState<string | null | undefined>(undefined);
   const [seenAdded, setSeenAdded] = useState(state.addedLineId);
   const [added, setAdded] = useState<string | null>(null);
-  const errored = state.lines
-    .filter((line) => hasLineError(state.errors[line.id]))
-    .map((line) => line.id)
-    .join(" ");
-  const [seenErrored, setSeenErrored] = useState("");
-  if (state.phase === "ready" && open === null) {
-    setOpen(new Set(openLinesAtArrival(state.lines, state.errors, incomplete)));
-    setSeenErrored(errored);
+  if (state.phase === "ready" && openId === undefined) {
+    setOpenId(openLineAtArrival(state.lines, state.errors, incomplete));
   }
-  if (open !== null && state.addedLineId !== seenAdded) {
+  if (openId !== undefined && state.addedLineId !== seenAdded) {
     const id = state.addedLineId;
     setSeenAdded(id);
     setAdded(id);
     if (id !== null) {
-      setOpen((previous) => new Set(previous).add(id));
+      setOpenId(id);
     }
-  }
-  if (open !== null && errored !== seenErrored) {
-    const before = seenErrored.split(" ");
-    setSeenErrored(errored);
-    setOpen((previous) => {
-      const next = new Set(previous);
-      for (const id of errored.split(" ")) {
-        if (id !== "" && !before.includes(id)) {
-          next.add(id);
-        }
-      }
-      return next;
-    });
   }
 
   const nameOf = (line: CreatorNetworkLine) =>
@@ -293,13 +276,7 @@ export function NetworksFields({
   };
 
   const toggle = (id: string) =>
-    setOpen((previous) => {
-      const next = new Set(previous);
-      if (!next.delete(id)) {
-        next.add(id);
-      }
-      return next;
-    });
+    setOpenId((previous) => (previous === id ? null : id));
   const makePrimary = (id: string) => {
     const line = state.lines.find((candidate) => candidate.id === id);
     if (line?.isPrimary) {
@@ -369,7 +346,7 @@ export function NetworksFields({
                 name: nameOf(line),
                 primary: line.isPrimary,
                 complete: lineState === "complete",
-                open: open?.has(line.id) ?? false,
+                open: openId === line.id,
                 error: hasLineError(state.errors[line.id]),
                 summary:
                   lineState === null ? undefined : (

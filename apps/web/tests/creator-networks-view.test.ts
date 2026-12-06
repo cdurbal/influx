@@ -26,7 +26,7 @@ import {
   lineNameOf,
   networkCodesOf,
   networkLineStateOf,
-  openLinesAtArrival,
+  openLineAtArrival,
   planConfirmation,
   planLinePatch,
   singleLinePatch,
@@ -462,17 +462,26 @@ describe("RUF-04: the state of a line in the list (E03.3-T03; E03-Q6)", () => {
     ).toBe("wrongLink");
   });
 
-  it("opens the main account of a step with a gap, and every line in error", () => {
+  it("opens one row at arrival: the line in error, else the main account of a step with a gap", () => {
     const other = { ...LINE, id: "other", isPrimary: false };
-    expect(openLinesAtArrival([LINE, other], {}, false)).toEqual([]);
-    expect(openLinesAtArrival([LINE, other], {}, true)).toEqual([LINE.id]);
+    expect(openLineAtArrival([LINE, other], {}, false)).toBeNull();
+    expect(openLineAtArrival([LINE, other], {}, true)).toBe(LINE.id);
     expect(
-      openLinesAtArrival(
+      openLineAtArrival(
         [LINE, other],
         { other: { profileUrl: "wrong_network" } },
         false,
       ),
-    ).toEqual(["other"]);
+    ).toBe("other");
+    // The line in error comes before the main account of a step with a gap: never two rows open.
+    expect(
+      openLineAtArrival(
+        [LINE, other],
+        { other: { profileUrl: "wrong_network" } },
+        true,
+      ),
+    ).toBe("other");
+    expect(openLineAtArrival([], {}, true)).toBeNull();
     expect(hasLineError(undefined)).toBe(false);
     expect(hasLineError({})).toBe(false);
   });

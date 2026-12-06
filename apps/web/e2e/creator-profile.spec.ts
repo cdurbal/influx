@@ -1001,6 +1001,48 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
   await expect(announcer(page)).toHaveText(
     copy.networks.primary.already.replace("{network}", tiktokName),
   );
+  // fix-10: one row open at a time. The row added opened and folded the one that was open; a row folded keeps what
+  // was typed in it (the page, the draft and the base), and opening one folds the other.
+  await expect(toggle(instagram, instagramName)).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
+  await expect(
+    page.locator("[data-network-head] [aria-expanded=true]"),
+  ).toHaveCount(1);
+  await tiktok
+    .getByLabel(new RegExp(`^${names.handle.label}`))
+    .fill("camille_tiktok");
+  await toggle(instagram, instagramName).click();
+  await expect(toggle(instagram, instagramName)).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
+  await expect(toggle(tiktok, tiktokName)).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
+  await expect(toggle(instagram, instagramName)).toBeFocused();
+  await expect(
+    page.locator("[data-network-head] [aria-expanded=true]"),
+  ).toHaveCount(1);
+  await expect
+    .poll(async () => (await linesOf(accountId)).map((l) => l.handle))
+    .toEqual(["camille_cuisine", "camille_tiktok"]);
+  await toggle(tiktok, tiktokName).click();
+  await expect(
+    tiktok.getByLabel(new RegExp(`^${names.handle.label}`)),
+  ).toHaveValue("camille_tiktok");
+  await expect(toggle(instagram, instagramName)).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
+  // Closing the row open leaves every row folded; the removal below is asked in the row of Instagram, which opens.
+  await toggle(tiktok, tiktokName).click();
+  await expect(
+    page.locator("[data-network-head] [aria-expanded=true]"),
+  ).toHaveCount(0);
+  await toggle(instagram, instagramName).click();
   await expect(
     page.locator("[data-network-head] button[aria-pressed=true]"),
   ).toHaveCount(1);
