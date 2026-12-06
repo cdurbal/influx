@@ -84,6 +84,10 @@ import {
   stepOfQuery,
   stepQueryOf,
 } from "@/lib/member-paths";
+import enBrandProfile from "@/locales/en/brand-profile.json";
+import enCreatorProfile from "@/locales/en/creator-profile.json";
+import frBrandProfile from "@/locales/fr/brand-profile.json";
+import frCreatorProfile from "@/locales/fr/creator-profile.json";
 
 const keysOf = (schema: { shape: object }) => Object.keys(schema.shape).sort();
 
@@ -243,6 +247,20 @@ describe("RUF-03: the fold of step 2 (F0 Q4, E03.2-CA03)", () => {
     expect(
       isOfferFoldForced({ formats: "invalid", availability: "invalid" }),
     ).toBe(false);
+  });
+
+  it("AP6 (F1): names the fold « Facultatif ({n}) » in both spaces, its count the same ICU argument, never the word of the steps to complete", () => {
+    const folds = [
+      [frCreatorProfile.wizard, "Facultatif ({count, number})"],
+      [frBrandProfile.wizard, "Facultatif ({count, number})"],
+      [enCreatorProfile.wizard, "Optional ({count, number})"],
+      [enBrandProfile.wizard, "Optional ({count, number})"],
+    ] as const;
+    for (const [wizard, fold] of folds) {
+      expect(wizard.fold).toBe(fold);
+      expect(wizard.fold).not.toMatch(/compléter|complete/i);
+      expect(wizard.toComplete).toMatch(/compléter|complete/);
+    }
   });
 });
 

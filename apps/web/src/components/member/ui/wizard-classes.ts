@@ -5,9 +5,9 @@
 //
 // The segments are 6 px bars whose touch zone reaches 26 px by a transparent pseudo-element (WCAG 2.5.8 holds at 24 px;
 // every step has an equivalent of 44 px elsewhere, RUB-B §2). Done and current are the brand green as a progression,
-// a step to complete is the warning colour, the others `surface-active`. Under forced colours the fills fall away: every
-// segment carries a transparent contour, thin on all and thick on the done and the current one (AP1), replaced by the
-// ring at focus. The states are the bare keys of their object, not quoted strings (TK7.2).
+// a step to complete is the warning colour, the others `surface-active` with a thin contour in tertiary text (AP3).
+// Under forced colours the fills fall away: every segment carries a contour, thin on all and thick on the done and the
+// current one (AP1), transparent but on a step to come, replaced by the ring at focus. The states are the bare keys of their object, not quoted strings (TK7.2).
 import { cn } from "@/components/ui/class-names";
 import { SECTION_TITLE } from "./heading-classes";
 
@@ -46,7 +46,7 @@ const WIZARD_SEGMENT_STATE_CLASSES = {
 
 export type WizardStepState = keyof typeof WIZARD_SEGMENT_STATE_CLASSES;
 
-/** The contour of a segment: transparent, thin on all, thick on the done and the current one (AP1). */
+/** The contour of a segment: thin on all, thick on the done and the current one (AP1); transparent but on a todo. */
 const WIZARD_SEGMENT_THIN_CONTOUR_CLASSES = cn(
   "outline-solid outline-(length:--border-width-thin) outline-transparent",
   "outline-offset-(--focus-ring-offset-inset)",
@@ -56,8 +56,17 @@ const WIZARD_SEGMENT_THICK_CONTOUR_CLASSES = cn(
   "outline-offset-(--focus-ring-offset-inset)",
 );
 
+/**
+ * The thin contour of a step to come, drawn in tertiary text: its ground is 1.4:1 on the card, its contour at least 3:1
+ * on the card and the page (WCAG 1.4.11; AP3, adopted at F1 on 2026-12-06). Forced colours replace it as the others.
+ */
+const WIZARD_SEGMENT_TODO_CONTOUR_CLASSES = cn(
+  "outline-solid outline-(length:--border-width-thin) outline-text-tertiary",
+  "outline-offset-(--focus-ring-offset-inset)",
+);
+
 const WIZARD_SEGMENT_CONTOUR_CLASSES = {
-  todo: WIZARD_SEGMENT_THIN_CONTOUR_CLASSES,
+  todo: WIZARD_SEGMENT_TODO_CONTOUR_CLASSES,
   current: WIZARD_SEGMENT_THICK_CONTOUR_CLASSES,
   done: WIZARD_SEGMENT_THICK_CONTOUR_CLASSES,
   gap: WIZARD_SEGMENT_THIN_CONTOUR_CLASSES,

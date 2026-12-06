@@ -56,6 +56,10 @@ test("a brand asks for the badge « Marque vérifiée » in French, from the pro
   await open(page, BRAND_PAGE.fr);
   const block = brandBlock(page);
   await expect(block).toContainText(brand.badgeLine.toRequest);
+  // AP5 (F1): « À demander » is never a missing field, so never in the warning tone (E10-Q20).
+  await expect(
+    block.getByText(brand.badgeLine.toRequest, { exact: true }),
+  ).not.toHaveClass(/feedback-warning/);
   await expect(block).toContainText(copy.brandBlock.affirms);
   await expect(block).toContainText(copy.brandBlock.noDomain);
   await expect(block.locator("a")).toHaveCount(0);

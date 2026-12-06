@@ -90,7 +90,7 @@ Cadre C41, enregistrement, états. `{minutes}` : 12, puis la somme des étapes r
 | `creator:wizard.backToProfile` | `Revenir à mon profil` | `Back to my profile` | nouvelle | E03.8 (07) |
 | `creator:wizard.announceStep` | `Étape {step, number} sur {total, number} : {title}.` | `Step {step, number} of {total, number}: {title}.` | nouvelle |  |
 | `creator:wizard.announceGaps` | `Il reste {count, plural, one {# information indispensable} other {# informations indispensables}} à cette étape : vous pourrez y revenir.` | `{count, plural, one {# essential detail is} other {# essential details are}} still missing on this step: you can come back to it.` | nouvelle | compte les seuls codes de `missingRequired` (P E03-Q7) |
-| `creator:wizard.fold` | `Facultatif, à compléter plus tard ({count, number})` | `Optional, to complete later ({count, number})` | nouvelle | C26, toutes les étapes |
+| `creator:wizard.fold` | `Facultatif ({count, number})` | `Optional ({count, number})` | modifiée : AP6, F1 | C26, toutes les étapes |
 | `creator:save.saving` | `Enregistrement…` | `Saving…` | gardée |  |
 | `creator:save.idle` | `Enregistré automatiquement` | `Saved automatically` | modifiée | pied (C25) |
 | `creator:save.saved` | `Enregistré à {time}` | `Saved at {time}` | modifiée |  |
@@ -466,7 +466,7 @@ Titre, pied et retour : `wizard.editTitle`, `wizard.backToProfile`, `wizard.back
 | `brand:wizard.backToProfile` | `Revenir à mon profil` | `Back to my profile` | nouvelle | E10.7 (09) |
 | `brand:wizard.announceStep` | `Étape {step, number} sur {total, number} : {title}.` | `Step {step, number} of {total, number}: {title}.` | nouvelle |  |
 | `brand:wizard.announceGaps` | `Il reste {count, plural, one {# information} other {# informations}} à cette étape : vous pourrez y revenir.` | `{count, plural, one {# detail is} other {# details are}} still missing on this step: you can come back to it.` | nouvelle |  |
-| `brand:wizard.fold` | `Facultatif, à compléter plus tard ({count, number})` | `Optional, to complete later ({count, number})` | nouvelle |  |
+| `brand:wizard.fold` | `Facultatif ({count, number})` | `Optional ({count, number})` | modifiée : AP6, F1 |  |
 | `brand:save.saving` | `Enregistrement…` | `Saving…` | gardée |  |
 | `brand:wizard.save.idle` | `Enregistré automatiquement` | `Saved automatically` | nouvelle |  |
 | `brand:wizard.save.saved` | `Enregistré à {time}` | `Saved at {time}` | nouvelle |  |

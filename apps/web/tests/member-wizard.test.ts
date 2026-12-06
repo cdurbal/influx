@@ -248,10 +248,14 @@ describe("RUB-T8: the wizard (C41)", () => {
     expect(wizardSegmentClasses("todo")).toContain("bg-surface-active");
   });
 
-  it("gives every segment a transparent contour for forced colours, thin on all and thick on the done and the current one (AP1)", () => {
-    for (const state of ["todo", "current", "done", "gap"] as const) {
+  it("gives every segment a contour for forced colours, thin on all and thick on the done and the current one (AP1), seen in tertiary text on a step to come (AP3)", () => {
+    for (const state of ["current", "done", "gap"] as const) {
       expect(wizardSegmentClasses(state)).toContain("outline-transparent");
     }
+    // AP3 (F1): the step to come keeps its solid contour, drawn in tertiary text instead of transparent.
+    expect(wizardSegmentClasses("todo")).toContain("outline-solid");
+    expect(wizardSegmentClasses("todo")).toContain("outline-text-tertiary");
+    expect(wizardSegmentClasses("todo")).not.toContain("outline-transparent");
     for (const state of ["done", "current"] as const) {
       expect(wizardSegmentClasses(state)).toContain(
         "outline-(length:--border-width-thick)",

@@ -229,6 +229,15 @@ export const BRAND_CTA_KEYS = {
   see: "brandBlock.cta.see",
 } as const satisfies Record<BrandBlockAction, string>;
 
+/**
+ * The tone of the mark « À demander » of the badge line, shown when no badge stands and nothing is asked; `null` when
+ * the mark is not shown. Neutral, never the warning tone: asking for the badge is never a missing field and never stops
+ * the sending of the profile (ruf/modele-po.md E10-Q20; AP5, adopted at F1 on 2026-12-06).
+ */
+export function brandToRequestToneOf(state: BrandState): "neutral" | null {
+  return state.badge === null && state.request === null ? "neutral" : null;
+}
+
 // --- The internal block, as a form (06 RG46, RG47) ---------------------------------------------------------
 
 /** The three fields as typed; the block is asked at the request and never at the creation of the profile. */

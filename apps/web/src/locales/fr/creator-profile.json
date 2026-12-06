@@ -23,7 +23,7 @@
     "toReview": "Vérifier mes réponses",
     "announceStep": "Étape {step, number} sur {total, number} : {title}.",
     "announceGaps": "Il reste {count, plural, one {# information indispensable} other {# informations indispensables}} à cette étape : vous pourrez y revenir.",
-    "fold": "Facultatif, à compléter plus tard ({count, number})",
+    "fold": "Facultatif ({count, number})",
     "steps": {
       "1": {
         "title": "Vous présenter",

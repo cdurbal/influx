@@ -293,6 +293,7 @@ Un écart à une maquette n'existe qu'inscrit ici, avec l'accord du fondateur.
 | 2026-12-06 | Couples N1 à N3 (RUF-02 à RUF-09) | Environ 300 écarts visuels en 41 causes (`RUF_CAUSES`, `e2e/visual/app-deviations.ts`), accordés ; avis `expert-ux`, annexe de RUF § Écarts N1 à N3 | RU-32, F0 Q4 à Q6, `textes.md` ; fix-1 (cause `foot`) | Fondateur, F1 de RUF, 2026-12-06 (« oui à tout, écarts accordés, textes anglais validés ») |
 | 2026-12-06 | E03, E10 : textes anglais | Textes anglais de `textes.md` validés tels qu'écrits | RU-14 | Fondateur, F1 de RUF, 2026-12-06 (« oui à tout, écarts accordés, textes anglais validés ») |
 | 2026-12-06 | E03b §5, E10b §5 : états sans maquette ; 15 écrans de `R05` §8 | États sans maquette acceptés ; 15 écrans validés en recette | RU-26 | Fondateur, F1 de RUF, 2026-12-06 (« oui à tout, écarts accordés, textes anglais validés ») |
+| 2026-12-06 | C41, E10.4, E10.6, C26 (AP3, AP5, AP6) | Segment `todo` à contour fin en `text-tertiary` (≥ 3:1) ; « À demander » en ton neutre ; repli « Facultatif ({n}) » · « Optional ({n}) » | WCAG 1.4.11 ; RUF-P E10-Q20 ; un mot, un sens (« à compléter ») ; fix-3 | Fondateur, F1 de RUF, 2026-12-06 (propositions AP3, AP5, AP6 adoptées) |
 
 ## 8. Écarts prévus par un arbitrage, à soumettre en recette
 

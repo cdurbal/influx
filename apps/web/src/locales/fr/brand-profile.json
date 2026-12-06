@@ -380,7 +380,7 @@
     "backToProfile": "Revenir à mon profil",
     "announceStep": "Étape {step, number} sur {total, number} : {title}.",
     "announceGaps": "Il reste {count, plural, one {# information} other {# informations}} à cette étape : vous pourrez y revenir.",
-    "fold": "Facultatif, à compléter plus tard ({count, number})",
+    "fold": "Facultatif ({count, number})",
     "save": {
       "idle": "Enregistré automatiquement",
       "saved": "Enregistré à {time}",

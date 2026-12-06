@@ -380,7 +380,7 @@
     "backToProfile": "Back to my profile",
     "announceStep": "Step {step, number} of {total, number}: {title}.",
     "announceGaps": "{count, plural, one {# detail is} other {# details are}} still missing on this step: you can come back to it.",
-    "fold": "Optional, to complete later ({count, number})",
+    "fold": "Optional ({count, number})",
     "save": {
       "idle": "Saved automatically",
       "saved": "Saved at {time}",

@@ -20,7 +20,7 @@ import { memberPagePath } from "@/lib/member-paths";
 import type { AppLocale } from "@/i18n/routing";
 import { BrandBadgeLine } from "./BrandBadgeLine";
 import { BrandRequestState } from "./BrandRequestState";
-import { brandBlockOf } from "./brand-verification-view";
+import { brandBlockOf, brandToRequestToneOf } from "./brand-verification-view";
 import type { BrandVerificationState } from "./use-brand-verification";
 
 /** The row of the badge, as the items of C06 take it. */
@@ -65,6 +65,7 @@ export function useBrandBadgeRow({
   }
 
   const block = brandBlockOf(verification.data, hasDomain);
+  const toRequestTone = brandToRequestToneOf(block);
   return {
     ...row,
     // The parcours stays open at any state of the profile, even suspended or before its publication (E10-Q20, D95).
@@ -73,11 +74,11 @@ export function useBrandBadgeRow({
         ? undefined
         : memberPagePath("accountBrandVerification", locale),
     meta:
-      block.badge === null && block.request === null ? (
-        <StatusBadge tone="warning" variant="text" icon={BadgeCheckIcon}>
+      toRequestTone === null ? undefined : (
+        <StatusBadge tone={toRequestTone} variant="text" icon={BadgeCheckIcon}>
           {tBrand("badgeLine.toRequest")}
         </StatusBadge>
-      ) : undefined,
+      ),
     sub: (
       <div
         data-section="verification"

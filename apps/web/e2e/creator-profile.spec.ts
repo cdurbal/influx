@@ -23,7 +23,7 @@ import frCreatorProfile from "@/locales/fr/creator-profile.json" with { type: "j
 import { seedMember } from "./support/account";
 import { expectNoAxeViolation } from "./support/axe";
 import { expect, open, test, title } from "./support/journey";
-import { settled } from "./support/rendering";
+import { contrast, type Rgba, rgbaOf, settled } from "./support/rendering";
 
 const COPY = {
   fr: { own: frCreatorProfile, brand: frBrandProfile },
@@ -301,6 +301,37 @@ function stepHeading(page: Page, locale: Locale, step: 1 | 2 | 3 | 4 | 5) {
   });
 }
 
+/**
+ * AP3 (F1, 2026-12-06): the thin contour of a step to come stands at 3:1 at least against the ground under it, the card
+ * from 768 px, the page below (WCAG 1.4.11; axe does not measure it). A contour not quite opaque is laid on that ground.
+ */
+async function expectTodoContour(page: Page, locale: Locale): Promise<void> {
+  const todo = segments(page, locale)
+    .and(page.locator('[data-step-state="todo"]'))
+    .first();
+  const { outline, grounds } = await todo.evaluate((element) => {
+    const grounds: string[] = [];
+    for (let up = element.parentElement; up !== null; up = up.parentElement) {
+      grounds.push(getComputedStyle(up).backgroundColor);
+    }
+    return { outline: getComputedStyle(element).outlineColor, grounds };
+  });
+  const ground = grounds
+    .map(rgbaOf)
+    .find((color): color is Rgba => color !== null && color.a > 0);
+  const line = rgbaOf(outline);
+  expect(ground, "an opaque ground under the segments").toBeDefined();
+  expect(line, outline).not.toBeNull();
+  if (ground === undefined || line === null) return;
+  const laid = {
+    r: line.r * line.a + ground.r * (1 - line.a),
+    g: line.g * line.a + ground.g * (1 - line.a),
+    b: line.b * line.a + ground.b * (1 - line.a),
+    a: 1,
+  };
+  expect(contrast(laid, ground)).toBeGreaterThanOrEqual(3);
+}
+
 /** The one live region of the page (C29). */
 function announcer(page: Page) {
   return page.locator("[data-announcer]");
@@ -336,6 +367,7 @@ async function expectStepOne(
     "href",
     stepPath(locale, 3),
   );
+  await expectTodoContour(page, locale);
   await expect(
     page.getByText(copy.wizard.totalTime.replace("{minutes, number}", "12")),
   ).toBeVisible();

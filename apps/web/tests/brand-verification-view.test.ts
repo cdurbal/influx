@@ -25,6 +25,7 @@ import {
   brandJourneyOf,
   brandRefusalViewOf,
   brandStepNumberOf,
+  brandToRequestToneOf,
   canRestartBrandRequest,
   countryOf,
   detailsBodyOf,
@@ -321,6 +322,21 @@ describe("block 4 of the profile: the one button, and the domain written before 
         answer({ badge: badge("active", { renewable: false }) }),
         true,
       ).action,
+    ).toBeNull();
+  });
+
+  it("marks « À demander » in the neutral tone, never the warning one, and only while nothing is asked (E10-Q20, AP5)", () => {
+    expect(brandToRequestToneOf(brandBlockOf(answer(), true))).toBe("neutral");
+    expect(brandToRequestToneOf(brandBlockOf(answer(), false))).toBe("neutral");
+    expect(
+      brandToRequestToneOf(
+        brandBlockOf(answer({ request: request("pending") }), true),
+      ),
+    ).toBeNull();
+    expect(
+      brandToRequestToneOf(
+        brandBlockOf(answer({ badge: badge("active") }), true),
+      ),
     ).toBeNull();
   });
 
