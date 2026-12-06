@@ -113,12 +113,14 @@ export const WIZARD_STEP_TITLE_CLASSES = SECTION_TITLE;
 export const WIZARD_INTRO_CLASSES = "text-md text-text-secondary";
 
 /**
- * The foot: a filet, then the buttons. Under 768 px it is fixed over the bottom bar (RU-15), the page frame keeping
- * the reserve; `ml-auto` of the next button holds it on the right whether or not there is a previous one.
+ * The foot: a filet, then the buttons. Under 768 px it is fixed over the bottom bar (RU-15); its `bottom` (the bar and
+ * the gesture zone, `env()` having no utility) and the reserve under the content, taken from its measured height, are
+ * base rules of the globals on `data-wizard-foot`. `ml-auto` of the next button holds it on the right whether or not
+ * there is a previous one.
  */
 export const WIZARD_FOOT_CLASSES = cn(
   "flex items-center gap-3 border-t-(length:--border-width-thin) border-border-default pt-4",
-  "max-md:fixed max-md:inset-x-0 max-md:bottom-(--size-nav-bottom-height) max-md:z-(--z-raised)",
+  "max-md:fixed max-md:inset-x-0 max-md:z-(--z-raised)",
   "max-md:bg-surface-page max-md:px-page-gutter max-md:py-2",
 );
 

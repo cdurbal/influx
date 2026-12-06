@@ -2,6 +2,8 @@
 // the numbered steps. Server rendering, no browser: what each one writes, the roles and the names a screen reader reads,
 // that « Continue » never blocks, that the code is ONE input, and the classes that carry the measures and the
 // forced-colours contours. The keyboard, the paste, the focus and the pixels are the board's (e2e, RUB-T8 and RUB-AN2 08).
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -212,8 +214,13 @@ describe("RUB-T8: the wizard (C41)", () => {
 
   it("fixes the foot over the bottom bar under 768 px, with its filet, and holds « Continue » on the right", () => {
     expect(WIZARD_FOOT_CLASSES).toContain("max-md:fixed");
-    expect(WIZARD_FOOT_CLASSES).toContain(
-      "max-md:bottom-(--size-nav-bottom-height)",
+    // fix-1: its `bottom` (bar, filet and gesture zone) is the base rule of the globals on `data-wizard-foot`, where
+    // `env()` can be written; no fixed offset is left in the classes.
+    expect(WIZARD_FOOT_CLASSES).not.toContain("bottom-");
+    expect(
+      readFileSync(path.join(process.cwd(), "src/app/globals.css"), "utf8"),
+    ).toMatch(
+      /\[data-wizard-foot\]\s*\{\s*bottom: calc\([^;]*env\(safe-area-inset-bottom\)/,
     );
     expect(WIZARD_FOOT_CLASSES).toContain("max-md:z-(--z-raised)");
     expect(WIZARD_FOOT_CLASSES).toContain("max-md:bg-surface-page");

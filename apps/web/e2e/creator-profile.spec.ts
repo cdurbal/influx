@@ -195,6 +195,80 @@ async function offerOf(accountId: string): Promise<{
   }
 }
 
+/**
+ * E03.1-CA07 (WCAG 2.4.11, R05 §6) on a phone: the foot of the wizard rests above the bottom bar, gesture zone
+ * included, a field reached by `Tab` from the top stops above the foot, and the end of the page stays above it.
+ * Chromium reads `env(safe-area-inset-bottom)` as 0: the gesture zone is emulated through the protocol where it
+ * accepts it; the returned flag tells whether it did (the foot then clears the bar by the zone, not by chance).
+ */
+async function expectFootClearOfBar(page: Page): Promise<boolean> {
+  await page.setViewportSize({ width: 375, height: 520 });
+  const session = await page.context().newCDPSession(page);
+  const gesture = await session
+    .send("Emulation.setSafeAreaInsetsOverride", { insets: { bottom: 34 } })
+    .then(
+      () => true,
+      () => false,
+    );
+  const foot = page.locator("[data-wizard-foot]");
+  const bar = page.locator("[data-member-nav]");
+  await expect(foot).toBeVisible();
+  const top = async (locator: Locator) =>
+    (await locator.boundingBox())?.y ?? Number.NaN;
+  const bottom = async (locator: Locator) => {
+    const box = await locator.boundingBox();
+    return (box?.y ?? Number.NaN) + (box?.height ?? Number.NaN);
+  };
+  expect(await bottom(foot)).toBeLessThanOrEqual((await top(bar)) + 0.5);
+
+  // Tab from the first control of the page to the foot, then back to the last field before it: that field, reached
+  // from the top, ends above the foot, never under it.
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
+    document
+      .querySelector<HTMLElement>(
+        "main :is(input, select, textarea, a[href], button)",
+      )
+      ?.focus({ preventScroll: true });
+  });
+  const inFoot = () =>
+    page.evaluate(
+      () => document.activeElement?.closest("[data-wizard-foot]") !== null,
+    );
+  for (let press = 0; press < 80 && !(await inFoot()); press++) {
+    await page.keyboard.press("Tab");
+  }
+  expect(await inFoot()).toBe(true);
+  await page.keyboard.press("Shift+Tab");
+  expect(await inFoot()).toBe(false);
+  await page.evaluate(() =>
+    document.activeElement?.setAttribute("data-last-control", ""),
+  );
+  const last = page.locator("[data-last-control]");
+  await expect
+    .poll(async () => bottom(last))
+    .toBeLessThanOrEqual(await top(foot));
+  await last.evaluate((element) =>
+    element.removeAttribute("data-last-control"),
+  );
+
+  // At the end of the page the step ends above the foot, the foot of two lines included.
+  await page.evaluate(() =>
+    window.scrollTo(0, document.documentElement.scrollHeight),
+  );
+  const step = page.locator("[data-wizard] > section");
+  await expect
+    .poll(async () => bottom(step))
+    .toBeLessThanOrEqual(await top(foot));
+  if (gesture) {
+    await session.send("Emulation.setSafeAreaInsetsOverride", {
+      insets: { bottom: 0 },
+    });
+  }
+  await session.detach();
+  return gesture;
+}
+
 /** The address of a step of the wizard (RU-32): `?step=n`. */
 function stepPath(locale: Locale, step: number): string {
   return `${PATHS[locale]}?step=${step}`;
@@ -930,6 +1004,8 @@ test("a creator in English: step 1 at 375 then 1 440 px, a step left with gaps, 
   await page.setViewportSize({ width: 375, height: 900 });
   await open(page, stepPath("en", 1));
   await expectStepOne(page, "en", alias, 375);
+  // E03.1-CA07: the foot clear of the bar and of the focused field (fix-1; the gesture zone emulated where Chromium can).
+  expect(await expectFootClearOfBar(page)).toBe(true);
   await page.setViewportSize({ width: 1440, height: 900 });
   await expectStepOne(page, "en", alias, 1440);
   const shown: string[] = [await page.locator("main").innerText()];

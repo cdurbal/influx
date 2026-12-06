@@ -117,6 +117,8 @@ export function Wizard({
   const headingId = useId();
   const heading = useRef<HTMLHeadingElement>(null);
   const shown = useRef(name);
+  const foot = useRef<HTMLDivElement>(null);
+  const hasFoot = next !== undefined;
   // The focus follows a change of step, never the first rendering (the screen places the focus of a page).
   useEffect(() => {
     if (shown.current !== name) {
@@ -124,6 +126,27 @@ export function Wizard({
       heading.current?.focus({ preventScroll: true });
     }
   }, [name]);
+  // The height of the foot, for the reserve under the content and the scroll padding (globals.css, under 768 px): a
+  // focused field or the end of the step is never left under it (WCAG 2.4.11). Runtime measurement only.
+  useEffect(() => {
+    const element = foot.current;
+    if (!hasFoot || element === null) {
+      return;
+    }
+    const root = document.documentElement;
+    const measure = () =>
+      root.style.setProperty(
+        "--wizard-foot-height",
+        `${element.offsetHeight}px`,
+      );
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--wizard-foot-height");
+    };
+  }, [hasFoot]);
   const stepTitle = (
     <h2
       ref={heading}
@@ -217,7 +240,7 @@ export function Wizard({
         {children}
       </section>
       {next === undefined ? null : (
-        <div className={WIZARD_FOOT_CLASSES}>
+        <div ref={foot} data-wizard-foot="" className={WIZARD_FOOT_CLASSES}>
           {back === undefined ? null : back.href === undefined ? (
             <Button
               variant="text"

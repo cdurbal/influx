@@ -71,6 +71,36 @@
   }
 
   /*
+   * The foot of the wizard (C41) is fixed over the bottom bar below 768 px (its own classes): it rests on the bar and
+   * its filet and gesture zone, and the page keeps clear of its measured height, however many lines it takes (the variable is
+   * set by Wizard.tsx; --size-mobile-space-wizard serves before it). A static foot ignores `bottom`.
+   */
+  [data-wizard-foot] {
+    bottom: calc(
+      var(--size-nav-bottom-height) + var(--border-width-thin) +
+        env(safe-area-inset-bottom)
+    );
+  }
+
+  @media (width < theme(--breakpoint-md)) {
+    html:has([data-wizard-foot]) {
+      scroll-padding-bottom: calc(
+        var(--size-nav-bottom-height) + var(--spacing-5) +
+          var(--wizard-foot-height, var(--size-mobile-space-wizard)) +
+          env(safe-area-inset-bottom)
+      );
+    }
+
+    html:has([data-wizard-foot]) [data-member-main] {
+      padding-bottom: calc(
+        var(--size-nav-bottom-height) + var(--spacing-5) +
+          var(--wizard-foot-height, var(--size-mobile-space-wizard)) +
+          env(safe-area-inset-bottom)
+      );
+    }
+  }
+
+  /*
    * The action bar of a long form on a phone (17 §4.2, "barre d'action collante"): it sticks just
    * above the bottom navigation, gesture zone included, and a focused field is never scrolled under
    * it (WCAG 2.4.11). From lg the bar is hidden by its own classes.
