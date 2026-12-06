@@ -19,6 +19,6 @@
 | U | ux.md | ux | sonnet | high | expert-ux | fait | changement demandé : fix-1, fix-2 |
 | fix-1 | fix-1.md | fix | sonnet | high | dev-react-node | fait | pied C41 <768 posé par `data-wizard-foot` + env() ; hauteur mesurée pour réserve et scroll-padding ; zone de geste émulée CDP ; C39 non corrigé |
 | fix-2 | fix-2.md | fix | sonnet | medium | dev-react-node | fait | notice et annonce au premier saved/idle après flush, rien à retrying ; clés intactes ; e2e +1,2 s ; valider fix-1,fix-2 (2026-12-06) |
-| F1 | F1.md | fondateur | — | — | fondateur | à faire | |
+| F1 | F1.md | fondateur | — | — | fondateur | fait | 2026-12-06 : « oui à tout, écarts accordés, textes anglais validés » ; écarts en 06b §7 ; AP3, AP5, AP6 adoptés, à joindre aux correctifs de R |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | |

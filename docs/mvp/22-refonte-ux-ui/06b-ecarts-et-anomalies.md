@@ -269,33 +269,33 @@ Un écart à une maquette n'existe qu'inscrit ici, avec l'accord du fondateur.
 | 2026-12-05 | E05b.1 : « En bref », rangées | Le badge occupe seul la première rangée à toutes les largeurs, puis campagnes et taille | E05b-Q8 : en une rangée, 112 px par case à 1 024 px | Fondateur, F1 de RUI, 2026-12-05 (« les quatre points sont acceptés ») |
 | 2026-12-05 | E03.1 à E03.8 : places de ce que les maquettes ne dessinent pas | État de vérification par réseau et manque « compte vérifié » vers « Mes vérifications » ; champs absents en replis ; « Confirmer mes chiffres » et visuel en dialogue ; interrupteur de visibilité dans « Mon profil » ; validées sur capture à F1 | RU-26 ; E03-Q1, Q3, Q8, Q15 | Fondateur, F0 de RUF, 2026-12-05 (« oui à tout ») ; D96 |
 | 2026-12-05 | C41 : étapes « à compléter » | Dites en mots (« {n} étape(s) à compléter »), pas par la seule couleur des segments | WCAG 1.4.1 | Fondateur, F0 de RUF, 2026-12-05 (« oui à tout ») ; D96 |
+| 2026-12-06 | E10.1-S19 | Groupe « Secteurs réglementés » non servi au profil (campagne seule) : liste sans groupe | RUF-A §8 | Fondateur, F1 de RUF, 2026-12-06 (« oui à tout, écarts accordés, textes anglais validés ») |
+| 2026-12-06 | C41 : état d'un segment | Sans mémoire de visite : `gap` s'il reste un manque avant l'étape courante, `todo` après, sinon `done` | RUF-A §8, RUF-B §1 | Fondateur, F1 de RUF, 2026-12-06 (« oui à tout, écarts accordés, textes anglais validés ») |
+| 2026-12-06 | E10.1-S05 et segments | Segments à venir en liens | RUF-B §1 | Fondateur, F1 de RUF, 2026-12-06 (« oui à tout, écarts accordés, textes anglais validés ») |
+| 2026-12-06 | E03 : liste de C23 | Composant livré gardé, sans bouton « Ajouter » | RUF-B §3 | Fondateur, F1 de RUF, 2026-12-06 (« oui à tout, écarts accordés, textes anglais validés ») |
+| 2026-12-06 | E03.7 sous 640 px | État sous le titre de ligne | RUF-B §3 | Fondateur, F1 de RUF, 2026-12-06 (« oui à tout, écarts accordés, textes anglais validés ») |
+| 2026-12-06 | E03.6 | Interrupteur de visibilité aussi sur la relecture (sinon perdu en brouillon et refusé) | RUF-B §3 | Fondateur, F1 de RUF, 2026-12-06 (« oui à tout, écarts accordés, textes anglais validés ») |
+| 2026-12-06 | E03.1 : zone interne | E-mail de contact et ville dans un repli à l'intérieur de la zone | RUF-B §5 | Fondateur, F1 de RUF, 2026-12-06 (« oui à tout, écarts accordés, textes anglais validés ») |
+| 2026-12-06 | E03.1-S16 | Titre de zone interne mot pour mot : le point final, absent de la maquette, reste | RUF-S §1 | Fondateur, F1 de RUF, 2026-12-06 (« oui à tout, écarts accordés, textes anglais validés ») |
+| 2026-12-06 | E10.4-S09 | Une étiquette de couche par ligne, jamais « interne » sur la section 3 | RUF-B §5 | Fondateur, F1 de RUF, 2026-12-06 (« oui à tout, écarts accordés, textes anglais validés ») |
+| 2026-12-06 | Marque refusée (famille F2) | « Refusé reprend l'assistant » remplacé par l'arrivée sur E10.6 | RUF-B §1 | Fondateur, F1 de RUF, 2026-12-06 (« oui à tout, écarts accordés, textes anglais validés ») |
+| 2026-12-06 | E03, domaine attendu d'un réseau | Non servi par `packages/domain` : message actuel, sans domaine | RUF-P RU-33 | Fondateur, F1 de RUF, 2026-12-06 (« oui à tout, écarts accordés, textes anglais validés ») |
+| 2026-12-06 | E03.3 : état de ligne | « Complet », « Lien à corriger », périmé, sinon aucun état | RUF-P E03-Q6 | Fondateur, F1 de RUF, 2026-12-06 (« oui à tout, écarts accordés, textes anglais validés ») |
+| 2026-12-06 | E03, E10 : libellé d'attente | « En attente de validation » partout | RUF-P E03-Q17, E10-Q21 | Fondateur, F1 de RUF, 2026-12-06 (« oui à tout, écarts accordés, textes anglais validés ») |
+| 2026-12-06 | E03.6, E10.4 : récapitulatif | Toute valeur saisie, internes « (privé) » | RUF-P E03-Q19 | Fondateur, F1 de RUF, 2026-12-06 (« oui à tout, écarts accordés, textes anglais validés ») |
+| 2026-12-06 | E10 : logo | Formats et annonces actuels, jamais le nom du fichier, retrait gardé | RUF-P E10-Q3 | Fondateur, F1 de RUF, 2026-12-06 (« oui à tout, écarts accordés, textes anglais validés ») |
+| 2026-12-06 | E10 : pays du siège | En lecture, modifié au compte | RUF-P E10-Q4 | Fondateur, F1 de RUF, 2026-12-06 (« oui à tout, écarts accordés, textes anglais validés ») |
+| 2026-12-06 | E10 : marchés visés, langues | Placés à l'étape 2 | RUF-P E10-Q5 | Fondateur, F1 de RUF, 2026-12-06 (« oui à tout, écarts accordés, textes anglais validés ») |
+| 2026-12-06 | E10 : bornes et listes | Celles du contrat servi | RUF-P E10-Q7 | Fondateur, F1 de RUF, 2026-12-06 (« oui à tout, écarts accordés, textes anglais validés ») |
+| 2026-12-06 | E10 : aide du nom | Clé actuelle | RUF-P E10-Q10 | Fondateur, F1 de RUF, 2026-12-06 (« oui à tout, écarts accordés, textes anglais validés ») |
+| 2026-12-06 | E10.4, E10.6 : ligne du badge | Facultative aussi avant publication | RUF-P E10-Q20 | Fondateur, F1 de RUF, 2026-12-06 (« oui à tout, écarts accordés, textes anglais validés ») |
+| 2026-12-06 | E03, E10 : délais, états de ligne | Aucun délai chiffré ; « À enrichir » borné à des facultatifs non internes | RUF-P E10-Q22 | Fondateur, F1 de RUF, 2026-12-06 (« oui à tout, écarts accordés, textes anglais validés ») |
+| 2026-12-06 | Couples N1 à N3 (RUF-02 à RUF-09) | Environ 300 écarts visuels en 41 causes (`RUF_CAUSES`, `e2e/visual/app-deviations.ts`), accordés ; avis `expert-ux`, annexe de RUF § Écarts N1 à N3 | RU-32, F0 Q4 à Q6, `textes.md` ; fix-1 (cause `foot`) | Fondateur, F1 de RUF, 2026-12-06 (« oui à tout, écarts accordés, textes anglais validés ») |
+| 2026-12-06 | E03, E10 : textes anglais | Textes anglais de `textes.md` validés tels qu'écrits | RU-14 | Fondateur, F1 de RUF, 2026-12-06 (« oui à tout, écarts accordés, textes anglais validés ») |
+| 2026-12-06 | E03b §5, E10b §5 : états sans maquette ; 15 écrans de `R05` §8 | États sans maquette acceptés ; 15 écrans validés en recette | RU-26 | Fondateur, F1 de RUF, 2026-12-06 (« oui à tout, écarts accordés, textes anglais validés ») |
 
 ## 8. Écarts prévus par un arbitrage, à soumettre en recette
 
 Choix des arbitres, appliqués au code sur `main` ; **non accordés** : ils passent au §7 avec la réponse du fondateur.
 
-### RUF (D96, à F1 ; détail : `../jalons/ruf/modele-*.md`)
-
-| Écran, élément | Écart | Origine |
-|---|---|---|
-| E10.1-S19 | Groupe « Secteurs réglementés » non servi au profil (campagne seule) : liste sans groupe | RUF-A §8 |
-| C41 : état d'un segment | Sans mémoire de visite : `gap` s'il reste un manque avant l'étape courante, `todo` après, sinon `done` | RUF-A §8, RUF-B §1 |
-| E10.1-S05 et segments | Segments à venir en liens | RUF-B §1 |
-| E03 : liste de C23 | Composant livré gardé, sans bouton « Ajouter » | RUF-B §3 |
-| E03.7 sous 640 px | État sous le titre de ligne | RUF-B §3 |
-| E03.6 | Interrupteur de visibilité aussi sur la relecture (sinon perdu en brouillon et refusé) | RUF-B §3 |
-| E03.1 : zone interne | E-mail de contact et ville dans un repli à l'intérieur de la zone | RUF-B §5 |
-| E03.1-S16 | Titre de zone interne mot pour mot : le point final, absent de la maquette, reste | RUF-S §1 |
-| E10.4-S09 | Une étiquette de couche par ligne, jamais « interne » sur la section 3 | RUF-B §5 |
-| Marque refusée (famille F2) | « Refusé reprend l'assistant » remplacé par l'arrivée sur E10.6 | RUF-B §1 |
-| E03, domaine attendu d'un réseau | Non servi par `packages/domain` : message actuel, sans domaine | RUF-P RU-33 |
-| E03.3 : état de ligne | « Complet », « Lien à corriger », périmé, sinon aucun état | RUF-P E03-Q6 |
-| E03, E10 : libellé d'attente | « En attente de validation » partout | RUF-P E03-Q17, E10-Q21 |
-| E03.6, E10.4 : récapitulatif | Toute valeur saisie, internes « (privé) » | RUF-P E03-Q19 |
-| E10 : logo | Formats et annonces actuels, jamais le nom du fichier, retrait gardé | RUF-P E10-Q3 |
-| E10 : pays du siège | En lecture, modifié au compte | RUF-P E10-Q4 |
-| E10 : marchés visés, langues | Placés à l'étape 2 | RUF-P E10-Q5 |
-| E10 : bornes et listes | Celles du contrat servi | RUF-P E10-Q7 |
-| E10 : aide du nom | Clé actuelle | RUF-P E10-Q10 |
-| E10.4, E10.6 : ligne du badge | Facultative aussi avant publication | RUF-P E10-Q20 |
-| E03, E10 : délais, états de ligne | Aucun délai chiffré ; « À enrichir » borné à des facultatifs non internes | RUF-P E10-Q22 |
+Aucun écart en attente : ceux de RUF (D96) sont accordés au §7 le 2026-12-06 (F1).
