@@ -396,7 +396,7 @@ test("a creator proves the ownership of a network account in English, from the l
   });
 
   await open(page, NETWORKS_STEP.en);
-  await expect(title(page)).toHaveText(enCreatorProfile.wizard.title);
+  await expect(title(page)).toHaveText(enCreatorProfile.page.title);
   await expect(accountRow(page)).toContainText(copy.line.absent.account);
   await expect(audienceRow(page)).toContainText(
     copy.line.absent.audienceNeedsAccount,

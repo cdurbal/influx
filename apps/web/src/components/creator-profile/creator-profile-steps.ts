@@ -9,6 +9,7 @@ import type {
   CreatorProfileResponse,
   UpdateCreatorProfileBody,
 } from "@influx/contracts/creator-profile";
+import type { ProfileColumnSteps, ProfileStepState } from "@/lib/member-nav";
 import type { WizardStepQuery } from "@/lib/member-paths";
 import type {
   FieldErrors,
@@ -260,7 +261,7 @@ export function queryOfScreen(screen: CreatorScreen): WizardStepQuery | null {
 // --- The segments and the time (modele-ux.md §1, E03.1-CA02, CA03) ----------------------------------------------
 
 /** The state a segment shows: no memory of a visit, a step is done when nothing of it is missing (RUF-A §8). */
-export type StepState = "current" | "done" | "gap" | "todo";
+export type StepState = ProfileStepState;
 
 /**
  * The state of each step: the current one; done without anything missing; a step with something missing is a gap
@@ -281,6 +282,28 @@ export function stepStatesOf(
     }
   }
   return states;
+}
+
+/**
+ * The steps the column lists under « Mon profil » (D97 (2)): at moment 1 (a step of the wizard, or its review) the five
+ * steps and the entry of the review, current on the review; at moment 3 (a step changed alone, E03.8) the five steps
+ * alone; on « Mon profil » (E03.7) nothing. The states are the segments' (`stepStatesOf`), so that the column and C41
+ * never say two states for one step.
+ */
+export function columnStepsOf(
+  screen: CreatorScreen,
+  missing: readonly RequiredCode[],
+): ProfileColumnSteps<CreatorStep> | null {
+  if (screen.kind === "profile") {
+    return null;
+  }
+  const current = screen.kind === "step" ? screen.step : "review";
+  const states = stepStatesOf(current, missing);
+  const steps = CREATOR_STEPS.map((step) => ({ step, state: states[step] }));
+  if (screen.kind === "step" && screen.edit) {
+    return { steps, review: null };
+  }
+  return { steps, review: { current: screen.kind === "review" } };
 }
 
 /** How many steps are to complete, as the meta says it (F0 Q6): the gaps. */

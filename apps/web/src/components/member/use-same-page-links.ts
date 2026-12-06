@@ -5,6 +5,8 @@
 // `pushState`, which Next follows in `useSearchParams`, so that the step changes with no round trip to the server and
 // the draft in memory is kept. It runs before `ClientLinks` (on `window`), which leaves a click `defaultPrevented`
 // alone; a link to another page and a modified click stay theirs. Nothing of a field goes into the history (D60).
+// `within`: only the links inside an element that matches it (the steps of the column, D97 (2)), the others left to
+// the router.
 import { useEffect, type RefObject } from "react";
 import { routing } from "@/i18n/routing";
 import {
@@ -15,6 +17,7 @@ import {
 
 export function useSamePageLinks(
   envelope: RefObject<HTMLElement | null>,
+  within?: string,
 ): void {
   useEffect(() => {
     const element = envelope.current;
@@ -24,7 +27,10 @@ export function useSamePageLinks(
     const onClick = (event: MouseEvent): void => {
       const target = event.target;
       const link = target instanceof Element ? target.closest("a[href]") : null;
-      if (!(link instanceof HTMLAnchorElement)) {
+      if (
+        !(link instanceof HTMLAnchorElement) ||
+        (within !== undefined && link.closest(within) === null)
+      ) {
         return;
       }
       const click: LinkClick = event;
@@ -48,5 +54,5 @@ export function useSamePageLinks(
     return () => {
       element.removeEventListener("click", onClick);
     };
-  }, [envelope]);
+  }, [envelope, within]);
 }

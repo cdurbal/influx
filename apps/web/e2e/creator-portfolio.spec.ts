@@ -402,15 +402,31 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
   await lineOf(1).getByRole("link").click();
   await expect(page).toHaveURL(/\?step=1$/);
   await expect(
-    page.getByRole("heading", { level: 1, name: en.wizard.editTitle }),
+    page.getByRole("heading", { level: 1, name: en.page.title }),
   ).toBeVisible();
   await expect(
     page.getByRole("heading", { level: 2, name: en.wizard.steps["1"].title }),
   ).toBeFocused();
   await expect(page.locator("[data-back-profile]")).toHaveText(en.preview.back);
+  // RUF-fix-11 (D97 (2), (3)): no segment in the frame, at any width; at 1 440 px the column lists the five steps alone
+  // (moment 3: no « Check and publish »), the step changed its one aria-current, « My profile » an ancestor.
+  await expect(page.locator("[data-wizard] ol")).toHaveCount(0);
   await expect(
-    page.getByRole("list", { name: en.wizard.stepsLabel }),
+    page.getByRole("main").getByRole("list", { name: en.wizard.stepsLabel }),
   ).toHaveCount(0);
+  const columnSteps = page
+    .getByRole("navigation")
+    .getByRole("list", { name: en.wizard.stepsLabel });
+  await expect(columnSteps.getByRole("link")).toHaveText([
+    `1 · ${en.wizard.steps["1"].short}, Current`,
+    `2 · ${en.wizard.steps["2"].short}, Done`,
+    `3 · ${en.wizard.steps["3"].short}, Done`,
+    `4 · ${en.wizard.steps["4"].short}, Done`,
+    `5 · ${en.wizard.steps["5"].short}, Done`,
+  ]);
+  await expect(
+    page.getByRole("navigation").locator('[aria-current="page"]'),
+  ).toHaveText(`1 · ${en.wizard.steps["1"].short}, Current`);
   for (const name of [en.wizard.previous, en.wizard.leave]) {
     await expect(page.getByRole("button", { name })).toHaveCount(0);
   }
@@ -431,6 +447,11 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
   await expect(page.locator("[data-announcer]")).toHaveText(
     en.wizard.profileAnnounce,
   );
+  // « My profile » (E03.7, moment 2): no step in the column, the sub-entry current again.
+  await expect(columnSteps).toHaveCount(0);
+  await expect(
+    page.getByRole("navigation").locator('[aria-current="page"]'),
+  ).toHaveText(en.page.title);
 
   // Suspended (E03-Q13): its badge and its reason, read only whatever the address, the switch inert.
   await suspendProfileAsAgent(accountId);

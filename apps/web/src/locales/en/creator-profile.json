@@ -7,10 +7,10 @@
     "noStorefront": "Your profile isn't open for editing yet. Please come back later: nothing is asked of you for now."
   },
   "wizard": {
-    "title": "Creating your profile",
-    "editTitle": "Edit your profile",
     "progress": "Step {step, number} of {total, number}",
     "stepsLabel": "Steps",
+    "stepState": "{state, select, current {Current} done {Done} gap {To complete} other {To come}}",
+    "draftLead": "Not visible to brands yet: complete the steps in any order, then publish.",
     "segment": "Step {step, number}: {title}, {state, select, current {current} done {done} gap {to complete} other {to come}}",
     "totalTime": "About {minutes, number} min in all",
     "timeLeft": "About {minutes, number} min left",
@@ -26,22 +26,27 @@
     "fold": "Optional ({count, number})",
     "steps": {
       "1": {
+        "short": "About you",
         "title": "About you",
         "intro": "What brands read first. About 3 min."
       },
       "2": {
+        "short": "Editorial line",
         "title": "Your editorial line",
         "intro": "What you talk about, and in which language. About 1 min."
       },
       "3": {
+        "short": "Networks and figures",
         "title": "Your networks and figures",
         "intro": "The accounts you post on, and three figures per account. About 3 min."
       },
       "4": {
+        "short": "Audience",
         "title": "Your audience",
         "intro": "Who follows you, network by network. Before any introduction, brands only see bands of it. About 2 min."
       },
       "5": {
+        "short": "Offer and work",
         "title": "Your offer and your work",
         "intro": "What you offer, when, and three examples of your content. About 3 min."
       }

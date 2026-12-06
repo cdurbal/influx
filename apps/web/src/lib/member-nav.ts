@@ -91,6 +91,20 @@ export function subEntriesOf(
   return pages.length > 1 ? pages : [];
 }
 
+/** The state of a step of a profile's wizard, as its segment of C41 shows it (`stepStatesOf`). */
+export type ProfileStepState = "current" | "done" | "gap" | "todo";
+
+/**
+ * The third level of the column (D97 (2), amending D74): the steps of a profile's wizard under « Mon profil » / « Mon
+ * profil de marque », at moments 1 and 3 alone. Drawn from the screen's own resolution (`creatorScreenOf`,
+ * `brandScreenOf`, `stepStatesOf`), never from a second logic; `review`: the entry « Vérifier et publier » / « … et
+ * envoyer », at moment 1 alone, current on the review.
+ */
+export type ProfileColumnSteps<Step extends number> = {
+  steps: readonly { step: Step; state: ProfileStepState }[];
+  review: { current: boolean } | null;
+};
+
 /** Where a page stands in the navigation: its rubric, and its sub-entry when it is one. */
 export type ActivePlace = { entry: NavEntry; sub: MemberPage | null };
 

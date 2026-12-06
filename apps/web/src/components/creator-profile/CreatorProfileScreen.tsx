@@ -7,8 +7,9 @@
 // one opens on its first step still incomplete; the focus and an announcement follow each change of screen. Every hook
 // lives here, above the screens, so that a change of step loses nothing (each `flush()` sends what its pause still
 // holds). This file draws; the state is the hooks', the rules creator-profile-steps.ts, creator-profile-view.ts and
-// apps/api. The page of a creator: a brand reaches its own screen, whatever the address. No amount, rate, net or price
-// (D78, D48).
+// apps/api. The page of a creator: a brand reaches its own screen, whatever the address. The screen publishes to the
+// column the steps it resolves (D97 (2)), so that the column never resolves a step by itself. No amount, rate, net or
+// price (D78, D48).
 import { notFound, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -81,6 +82,7 @@ import {
   networkOptionsOf,
 } from "./creator-profile-options";
 import {
+  columnStepsOf,
   CREATOR_STEPS,
   creatorScreenOf,
   minutesLeftOf,
@@ -272,7 +274,7 @@ function LoadedProfile({
     () => creatorOptionsOf(t, tBrand, locale, profile.references),
     [t, tBrand, locale, profile.references],
   );
-  const { signedOut } = useMember();
+  const { signedOut, showProfileSteps } = useMember();
   const networkOptions = useMemo(
     () => networkOptionsOf(tBrand, profile.references),
     [tBrand, profile.references],
@@ -488,6 +490,41 @@ function LoadedProfile({
     internal: `${layerId}-internal`,
   };
 
+  // D97 (2): the steps the column lists, from the resolution of this screen (moment 1: the steps and the review;
+  // moment 3: the steps alone; « Mon profil »: none); withdrawn when the screen leaves.
+  useEffect(() => {
+    const column = columnStepsOf(screen, profile.missingRequired);
+    showProfileSteps(
+      column === null
+        ? null
+        : {
+            page: "accountProfile",
+            label: t("wizard.stepsLabel"),
+            links: [
+              ...column.steps.map(({ step, state: stepState }) => ({
+                kind: "step" as const,
+                href: memberStepPath("accountProfile", locale, step),
+                number: step,
+                label: t(`wizard.steps.${step}.short`),
+                state: stepState,
+                word: t("wizard.stepState", { state: stepState }),
+              })),
+              ...(column.review === null
+                ? []
+                : [
+                    {
+                      kind: "review" as const,
+                      href: memberStepPath("accountProfile", locale, "review"),
+                      label: t("wizard.review.title"),
+                      current: column.review.current,
+                    },
+                  ]),
+            ],
+          },
+    );
+  }, [screen, profile.missingRequired, locale, t, showProfileSteps]);
+  useEffect(() => () => showProfileSteps(null), [showProfileSteps]);
+
   const answers = creatorRecapOf({
     t,
     locale,
@@ -664,7 +701,7 @@ function LoadedProfile({
         back
       )}
       <Wizard
-        title={t(editing ? "wizard.editTitle" : "wizard.title")}
+        title={t("page.title")}
         progress={
           current === "review"
             ? t("wizard.review.count")
@@ -676,6 +713,7 @@ function LoadedProfile({
                 })
         }
         stepsLabel={t("wizard.stepsLabel")}
+        stepsInColumn
         steps={
           editing
             ? []
@@ -693,6 +731,10 @@ function LoadedProfile({
         status={
           profile.status === "rejected" ? (
             <ProfileStateBadge status={profile.status} />
+          ) : profile.status === "draft" ? (
+            <p className="text-sm text-text-secondary">
+              {t("wizard.draftLead")}
+            </p>
           ) : undefined
         }
         remaining={editing ? undefined : remainingOf()}

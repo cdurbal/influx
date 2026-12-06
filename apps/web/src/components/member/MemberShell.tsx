@@ -11,7 +11,9 @@
 // One <nav> "Navigation principale", rendered once and restyled by CSS: a bar fixed at the bottom
 // below lg, the list of the side column from lg (02 §21.5 point 3). After it, from lg, an aside
 // "Your account" holds the state of the account and the foot (E01.0; RUB-B §1). The standalone pages
-// (terms to accept, signed out, account deleted) show no navigation at all (20 §11.8).
+// (terms to accept, signed out, account deleted) show no navigation at all (20 §11.8). On the page of the
+// profile, the column lists the steps of its wizard as the screen publishes them (D97 (2)); a step is the same page
+// with another query, written in the history by the listener of the column (`useSamePageLinks`), as the segments.
 import type { MeResponse } from "@influx/contracts/account";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -60,7 +62,11 @@ import {
 } from "@/lib/member-paths";
 import { installErrorCollector } from "@influx/web-platform/error-collector";
 import { MemberContext, type MemberContextValue } from "./member-context";
-import { MemberNav, type MemberNavEntry } from "./MemberNav";
+import {
+  MemberNav,
+  type MemberNavEntry,
+  type MemberNavSteps,
+} from "./MemberNav";
 import {
   ASIDE_CLASSES,
   BRAND_LINK_CLASSES,
@@ -86,6 +92,7 @@ import { EmptyState } from "./ui/EmptyState";
 import { Notice } from "./ui/Notice";
 import { RoleBadge } from "./ui/RoleBadge";
 import { Skeleton } from "./ui/Skeleton";
+import { useSamePageLinks } from "./use-same-page-links";
 
 type State =
   | { kind: "loading" }
@@ -99,6 +106,21 @@ type EntryWithLabel = keyof Messages["member"]["shell"]["nav"]["entries"];
 
 /** The labels of the sub-entries of the rubrics other than "Compte" (L3F, commit 11: « Créateurs »). */
 type SubPageWithLabel = keyof Messages["member"]["shell"]["nav"]["sub"];
+
+/** Whether two publications of the steps say the same: a screen publishes at each rendering, the column redraws on a change. */
+function sameSteps(
+  one: MemberNavSteps | null,
+  other: MemberNavSteps | null,
+): boolean {
+  if (one === null || other === null) {
+    return one === other;
+  }
+  return (
+    one.page === other.page &&
+    one.label === other.label &&
+    JSON.stringify(one.links) === JSON.stringify(other.links)
+  );
+}
 
 export function MemberShell({ children }: { children: ReactNode }) {
   const locale = useLocale();
@@ -120,6 +142,12 @@ export function MemberShell({ children }: { children: ReactNode }) {
     state.kind === "ready" && state.me.role === "creator",
     pathname,
   );
+
+  // The steps of the profile's wizard, as its screen publishes them (D97 (2)): the column draws them on that page alone.
+  const [profileSteps, setProfileSteps] = useState<MemberNavSteps | null>(null);
+  const showProfileSteps = useCallback((steps: MemberNavSteps | null) => {
+    setProfileSteps((held) => (sameSteps(held, steps) ? held : steps));
+  }, []);
 
   // Browser errors of the connected space (D60, 02 §20.5); never on the landing.
   useEffect(() => installErrorCollector(), []);
@@ -275,6 +303,7 @@ export function MemberShell({ children }: { children: ReactNode }) {
         busy={state.kind === "loading"}
         brandProfile={brandProfile}
         creatorProfile={creatorProfile}
+        profileSteps={profileSteps}
       >
         {state.kind === "ready" ? (
           <SpaceContext
@@ -285,6 +314,7 @@ export function MemberShell({ children }: { children: ReactNode }) {
             accountDeleted={accountDeleted}
             brandProfile={brandProfile}
             creatorProfile={creatorProfile}
+            showProfileSteps={showProfileSteps}
           >
             {children}
           </SpaceContext>
@@ -316,6 +346,7 @@ function SpaceContext({
     accountDeleted,
     brandProfile,
     creatorProfile,
+    showProfileSteps,
   } = member;
   const value = useMemo(
     () => ({
@@ -326,6 +357,7 @@ function SpaceContext({
       accountDeleted,
       brandProfile,
       creatorProfile,
+      showProfileSteps,
     }),
     [
       me,
@@ -335,6 +367,7 @@ function SpaceContext({
       accountDeleted,
       brandProfile,
       creatorProfile,
+      showProfileSteps,
     ],
   );
   return <MemberContext value={value}>{children}</MemberContext>;
@@ -354,6 +387,7 @@ function Frame({
   busy,
   brandProfile,
   creatorProfile,
+  profileSteps,
   children,
 }: {
   me: MeResponse | null;
@@ -363,6 +397,7 @@ function Frame({
   busy: boolean;
   brandProfile: BrandSummary;
   creatorProfile: CreatorSummary;
+  profileSteps: MemberNavSteps | null;
   children: ReactNode;
 }) {
   const t = useTranslations("member.shell");
@@ -370,6 +405,10 @@ function Frame({
   const tAccount = useTranslations("account");
   const locale = useLocale();
   const [signingOut, setSigningOut] = useState(false);
+  // A step of the profile in the column (the same page with another query) is written in the history, before the
+  // router's own handler (D97 (2)); every other link of the column stays the router's.
+  const column = useRef<HTMLDivElement>(null);
+  useSamePageLinks(column, "[data-member-steps]");
 
   // "Compte" and "Créateurs" have sub-entries: those of "Compte" are labelled by its pages, the others by nav.sub.
   const entries: MemberNavEntry[] =
@@ -408,7 +447,7 @@ function Frame({
       <a href="#main" className={SKIP_LINK_CLASSES}>
         {t("skipToContent")}
       </a>
-      <div className={COLUMN_CLASSES}>
+      <div ref={column} className={COLUMN_CLASSES}>
         <header className={HEADER_CLASSES}>
           {me === null ? (
             <Link href="/" className={BRAND_LINK_CLASSES}>
@@ -440,6 +479,7 @@ function Frame({
             label={t("nav.label")}
             entries={entries}
             place={activePlaceOf(page)}
+            steps={profileSteps}
             LinkComponent={Link}
           />
         )}

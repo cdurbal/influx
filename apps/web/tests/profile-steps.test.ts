@@ -27,6 +27,7 @@ import {
 } from "@influx/contracts/creator-portfolio";
 import { describe, expect, it } from "vitest";
 import {
+  columnStepsOf,
   CREATOR_EXCLUDED_BODY_KEYS,
   CREATOR_STEPS,
   creatorScreenOf,
@@ -55,6 +56,7 @@ import {
   BRAND_FOLD_KEYS,
   BRAND_STEPS,
   brandScreenOf,
+  columnStepsOf as brandColumnStepsOf,
   firstIncompleteStepOf as firstIncompleteBrandStepOf,
   isBrandFoldForced,
   minutesLeftOf as brandMinutesLeftOf,
@@ -633,6 +635,153 @@ describe("RUF-08: the steps of what is missing, the folds and the screen of a br
     expect(
       [1, 2, 3].map((step) => brandMinutesLeftOf(step as 1 | 2 | 3)),
     ).toEqual([8, 5, 1]);
+  });
+});
+
+describe("RUF-fix-11: the steps the column lists under « Mon profil », from the screen's own resolution (D97 (2))", () => {
+  it("lists the five steps and the review at moment 1, the step shown current, the review current on the review", () => {
+    const missing = ["bio", "handle", "formats"] as const;
+    const onStep = columnStepsOf(creatorScreenOf("draft", missing, 3), missing);
+    expect(onStep).toEqual({
+      steps: [
+        { step: 1, state: "gap" },
+        { step: 2, state: "done" },
+        { step: 3, state: "current" },
+        { step: 4, state: "done" },
+        { step: 5, state: "todo" },
+      ],
+      review: { current: false },
+    });
+    // one source with C41: the states are the segments'
+    expect(
+      Object.fromEntries(
+        (onStep?.steps ?? []).map(({ step, state }) => [step, state]),
+      ),
+    ).toEqual(stepStatesOf(3, missing));
+    const onReview = columnStepsOf(
+      creatorScreenOf("draft", missing, "review"),
+      missing,
+    );
+    expect(onReview?.review).toEqual({ current: true });
+    expect(onReview?.steps.map(({ state }) => state)).toEqual([
+      "gap",
+      "done",
+      "gap",
+      "done",
+      "gap",
+    ]);
+    // a refused profile is still the wizard and its review
+    expect(
+      columnStepsOf(creatorScreenOf("rejected", ["bio"], null), ["bio"])
+        ?.review,
+    ).toEqual({ current: true });
+  });
+
+  it("lists the five steps alone at moment 3 (E03.8), and nothing on « Mon profil » (E03.7), awaiting or suspended", () => {
+    expect(columnStepsOf(creatorScreenOf("published", [], 1), [])).toEqual({
+      steps: [
+        { step: 1, state: "current" },
+        { step: 2, state: "done" },
+        { step: 3, state: "done" },
+        { step: 4, state: "done" },
+        { step: 5, state: "done" },
+      ],
+      review: null,
+    });
+    expect(columnStepsOf(creatorScreenOf("published", [], null), [])).toBe(
+      null,
+    );
+    for (const status of ["pending_review", "suspended"] as const) {
+      expect(
+        columnStepsOf(creatorScreenOf(status, [], 2), []),
+        status,
+      ).toBeNull();
+    }
+  });
+
+  it("lists the three steps of a brand and its review at moment 1, the steps alone at moment 3 (E10.7), nothing on E10.5 and E10.6", () => {
+    const missing = ["legalName", "contactRole"] as const;
+    expect(
+      brandColumnStepsOf(brandScreenOf("draft", missing, 2), missing),
+    ).toEqual({
+      steps: [
+        { step: 1, state: "gap" },
+        { step: 2, state: "current" },
+        { step: 3, state: "todo" },
+      ],
+      review: { current: false },
+    });
+    expect(
+      brandColumnStepsOf(brandScreenOf("draft", missing, "review"), missing)
+        ?.review,
+    ).toEqual({ current: true });
+    for (const status of ["rejected", "pending_review", "published"] as const) {
+      expect(
+        brandColumnStepsOf(brandScreenOf(status, [], 3), []),
+        status,
+      ).toEqual({
+        steps: [
+          { step: 1, state: "done" },
+          { step: 2, state: "done" },
+          { step: 3, state: "current" },
+        ],
+        review: null,
+      });
+      expect(
+        brandColumnStepsOf(brandScreenOf(status, [], null), []),
+        status,
+      ).toBeNull();
+    }
+    expect(brandColumnStepsOf(brandScreenOf("suspended", [], 1), [])).toBe(
+      null,
+    );
+  });
+
+  it("names the column's steps and their states with the mockup's words, FR and EN (D97 (2), maquette § 5)", () => {
+    expect(
+      CREATOR_STEPS.map((step) => frCreatorProfile.wizard.steps[step].short),
+    ).toEqual([
+      "Présentation",
+      "Ligne éditoriale",
+      "Réseaux et chiffres",
+      "Audience",
+      "Offre et travail",
+    ]);
+    expect(
+      CREATOR_STEPS.map((step) => enCreatorProfile.wizard.steps[step].short),
+    ).toEqual([
+      "About you",
+      "Editorial line",
+      "Networks and figures",
+      "Audience",
+      "Offer and work",
+    ]);
+    for (const copy of [frCreatorProfile, frBrandProfile]) {
+      expect(copy.wizard.stepState).toBe(
+        "{state, select, current {En cours} done {Faite} gap {À compléter} other {À venir}}",
+      );
+    }
+    for (const copy of [enCreatorProfile, enBrandProfile]) {
+      expect(copy.wizard.stepState).toBe(
+        "{state, select, current {Current} done {Done} gap {To complete} other {To come}}",
+      );
+    }
+    // C41's title is « Mon profil » / « Mon profil de marque » at every moment: the wizard's own titles are gone.
+    for (const copy of [
+      frCreatorProfile,
+      enCreatorProfile,
+      frBrandProfile,
+      enBrandProfile,
+    ]) {
+      expect(copy.wizard).not.toHaveProperty("title");
+      expect(copy.wizard).not.toHaveProperty("editTitle");
+    }
+    expect(frCreatorProfile.wizard.draftLead).toBe(
+      "Pas encore visible des marques : complétez les étapes dans l'ordre de votre choix, puis publiez.",
+    );
+    expect(enCreatorProfile.wizard.draftLead).toBe(
+      "Not visible to brands yet: complete the steps in any order, then publish.",
+    );
   });
 });
 

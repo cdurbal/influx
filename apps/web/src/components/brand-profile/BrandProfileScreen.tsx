@@ -8,7 +8,8 @@
 // follow each change of screen. Every hook lives here, above the screens, so that a change of step loses nothing
 // (`flush()` sends what the pause still holds). This file draws; the state is use-brand-profile.ts, the rules
 // brand-profile-steps.ts, brand-profile-view.ts and apps/api. The page of a brand: a creator reaches a page that does
-// not exist, as the API answers (T14.3). No amount, rate, net or price (CLAUDE.md §2, D48, D78).
+// not exist, as the API answers (T14.3). The screen publishes to the column the steps it resolves (D97 (2), (5)). No
+// amount, rate, net or price (CLAUDE.md §2, D48, D78).
 import { notFound, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -74,6 +75,7 @@ import { profileOptionsOf } from "./brand-profile-options";
 import {
   BRAND_STEPS,
   brandScreenOf,
+  columnStepsOf,
   minutesLeftOf,
   missingOfStep,
   queryOfScreen,
@@ -235,7 +237,7 @@ function LoadedProfile({
     () => profileOptionsOf(t, locale, profile.references),
     [t, locale, profile.references],
   );
-  const { signedOut } = useMember();
+  const { signedOut, showProfileSteps } = useMember();
   const logo = useBrandLogo({
     onSignedOut: () => signedOut(null),
     onCompleteness: state.adoptCompleteness,
@@ -435,6 +437,41 @@ function LoadedProfile({
     stepLayerId: layerIds.step,
   };
 
+  // D97 (2), (5): the steps the column lists, from the resolution of this screen (moment 1: the steps and the review;
+  // moment 3, E10.7: the steps alone; E10.5, E10.6: none); withdrawn when the screen leaves. Full titles, no short label.
+  useEffect(() => {
+    const column = columnStepsOf(screen, profile.missingRequired);
+    showProfileSteps(
+      column === null
+        ? null
+        : {
+            page: "accountProfile",
+            label: t("wizard.stepsLabel"),
+            links: [
+              ...column.steps.map(({ step, state: stepState }) => ({
+                kind: "step" as const,
+                href: memberStepPath("accountProfile", locale, step),
+                number: step,
+                label: t(`wizard.steps.${step}.title`),
+                state: stepState,
+                word: t("wizard.stepState", { state: stepState }),
+              })),
+              ...(column.review === null
+                ? []
+                : [
+                    {
+                      kind: "review" as const,
+                      href: memberStepPath("accountProfile", locale, "review"),
+                      label: t("wizard.review.title"),
+                      current: column.review.current,
+                    },
+                  ]),
+            ],
+          },
+    );
+  }, [screen, profile.missingRequired, locale, t, showProfileSteps]);
+  useEffect(() => () => showProfileSteps(null), [showProfileSteps]);
+
   async function submit(): Promise<SubmitOutcome> {
     const outcome = await state.submit();
     if (outcome.kind === "submitted") {
@@ -566,7 +603,7 @@ function LoadedProfile({
         back
       )}
       <Wizard
-        title={t(editing ? "wizard.editTitle" : "wizard.title")}
+        title={t("page.title")}
         progress={
           current === "review"
             ? t("wizard.review.count")
@@ -576,16 +613,22 @@ function LoadedProfile({
               })
         }
         stepsLabel={t("wizard.stepsLabel")}
-        steps={BRAND_STEPS.map((step) => ({
-          id: `step-${step}`,
-          label: t("wizard.segment", {
-            step,
-            title: t(`wizard.steps.${step}.title`),
-            state: states[step],
-          }),
-          state: states[step],
-          href: memberStepPath("accountProfile", locale, step),
-        }))}
+        stepsInColumn
+        steps={
+          // D97 (3): a step changed alone (E10.7) has no segment, at any width.
+          editing
+            ? []
+            : BRAND_STEPS.map((step) => ({
+                id: `step-${step}`,
+                label: t("wizard.segment", {
+                  step,
+                  title: t(`wizard.steps.${step}.title`),
+                  state: states[step],
+                }),
+                state: states[step],
+                href: memberStepPath("accountProfile", locale, step),
+              }))
+        }
         status={
           profile.status === "draft" ? (
             <p className="flex flex-wrap items-center gap-2 text-sm text-text-secondary">

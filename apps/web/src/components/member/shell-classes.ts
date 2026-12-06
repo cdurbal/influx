@@ -137,23 +137,86 @@ export function navLinkClasses(state: NavLinkState): string {
  */
 export const SUB_NAV_LIST_CLASSES = "mt-1 flex flex-col gap-1 max-lg:hidden";
 
+/** The current item of the column below the rubric: surface, 2 px line on its left and a heavier label. */
+const CURRENT_SUB_CLASSES = cn(
+  "bg-nav-item-active-bg font-semibold text-text-primary",
+  "before:absolute before:left-0 before:top-2 before:bottom-2 before:w-(--border-width-thick) before:bg-nav-item-active-indicator",
+  CURRENT_CONTOUR_CLASSES,
+);
+
 /**
  * A sub-entry: no icon, its label aligned on the rubric's (the link's inset, the icon and the
- * gap), `text-sm`. Current: surface, 2 px line and a heavier label, with `aria-current`.
+ * gap), `text-sm`. Current: surface, 2 px line and a heavier label, with `aria-current`. Ancestor
+ * (D97 (2): one of the steps it holds is current): the heavier label alone, as a rubric's.
  */
-export function subNavLinkClasses(isCurrent: boolean): string {
+export function subNavLinkClasses(
+  isCurrent: boolean,
+  isAncestor = false,
+): string {
   return cn(
     "relative flex min-h-(--size-touch-target) items-center rounded-md pr-3 text-sm",
     "pl-(--spacing-nav-sub-indent)",
     "transition-colors hover:bg-nav-item-hover-bg hover:text-text-primary",
     "focus-visible:outline-offset-(--focus-ring-offset)",
     isCurrent
-      ? cn(
-          "bg-nav-item-active-bg font-semibold text-text-primary",
-          "before:absolute before:left-0 before:top-2 before:bottom-2 before:w-(--border-width-thick) before:bg-nav-item-active-indicator",
-          CURRENT_CONTOUR_CLASSES,
-        )
-      : "text-text-secondary",
+      ? CURRENT_SUB_CLASSES
+      : isAncestor
+        ? "font-semibold text-text-primary"
+        : "text-text-secondary",
+  );
+}
+
+/**
+ * The third level (D97 (2), amending D74): the steps of a profile's wizard, a list nested under its sub-entry, from lg
+ * only as the sub-entries (their list is already out below lg).
+ */
+export const STEP_NAV_LIST_CLASSES = "flex flex-col gap-1";
+
+/**
+ * A step of the column: its shape, then « n · label » over the word of its state, 44 px at least, inset as the
+ * sub-entries. Current: the surface and the line of a current sub-entry, with `aria-current="page"`.
+ */
+export function stepNavLinkClasses(isCurrent: boolean): string {
+  return cn(
+    "relative flex min-h-(--size-touch-target) items-center gap-2 rounded-md py-1 pr-3 text-sm",
+    "pl-(--spacing-nav-sub-indent)",
+    "transition-colors hover:bg-nav-item-hover-bg hover:text-text-primary",
+    "focus-visible:outline-offset-(--focus-ring-offset)",
+    isCurrent ? CURRENT_SUB_CLASSES : "text-text-secondary",
+  );
+}
+
+/** The shape and the word of a step, by state: never the colour alone, the shape and the word say it (WCAG 1.4.1). */
+const STEP_NAV_TONE_CLASSES = {
+  current: { shape: "text-text-primary", word: "text-text-secondary" },
+  done: {
+    shape: "text-feedback-success-text",
+    word: "text-feedback-success-text",
+  },
+  gap: {
+    shape: "text-feedback-warning-text",
+    word: "text-feedback-warning-text",
+  },
+  todo: { shape: "text-text-tertiary", word: "text-text-tertiary" },
+  review: { shape: "text-text-secondary", word: "text-text-tertiary" },
+};
+
+export type StepNavTone = keyof typeof STEP_NAV_TONE_CLASSES;
+
+export function stepNavShapeClasses(tone: StepNavTone): string {
+  return cn(
+    "size-(--size-icon-sm) shrink-0",
+    STEP_NAV_TONE_CLASSES[tone].shape,
+  );
+}
+
+/** The text of a step: its label over its word, in one column that may wrap. */
+export const STEP_NAV_TEXT_CLASSES = "flex min-w-0 flex-col";
+
+export function stepNavWordClasses(tone: StepNavTone): string {
+  return cn(
+    "font-display text-xs font-semibold",
+    STEP_NAV_TONE_CLASSES[tone].word,
   );
 }
 

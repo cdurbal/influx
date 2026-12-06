@@ -169,7 +169,7 @@ test("a brand asks for the badge « Marque vérifiée » in French, from the pro
   });
   // The way back leads to the profile, a draft on its wizard (RUF-08); the line of the badge is on the review (RUF-09).
   await page.getByRole("link", { name: copy.brand.sent.back }).click();
-  await expect(title(page)).toHaveText(brand.wizard.title);
+  await expect(title(page)).toHaveText(brand.page.title);
   await page.locator("[data-to-check]").click();
   await expect(page.locator("[data-review]")).toBeVisible();
   await expect(block).toContainText(

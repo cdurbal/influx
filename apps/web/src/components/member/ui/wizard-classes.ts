@@ -36,6 +36,9 @@ export const WIZARD_COUNT_CLASSES =
 export const WIZARD_SEGMENTS_CLASSES =
   "m-0 grid list-none grid-flow-col auto-cols-fr gap-1 p-0";
 
+/** The segments when the column lists the steps (D97 (3)): hidden from lg, kept below. */
+export const WIZARD_SEGMENTS_IN_COLUMN_CLASSES = "lg:hidden";
+
 /** The grounds of a segment by state: progress in the brand green, a gap in the warning colour. */
 const WIZARD_SEGMENT_STATE_CLASSES = {
   todo: "bg-surface-active",

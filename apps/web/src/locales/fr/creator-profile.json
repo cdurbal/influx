@@ -7,10 +7,10 @@
     "noStorefront": "Votre profil n'est pas encore ouvert à la saisie. Revenez plus tard : rien ne vous est demandé pour l'instant."
   },
   "wizard": {
-    "title": "Création de votre profil",
-    "editTitle": "Modifier votre profil",
     "progress": "Étape {step, number} sur {total, number}",
     "stepsLabel": "Étapes",
+    "stepState": "{state, select, current {En cours} done {Faite} gap {À compléter} other {À venir}}",
+    "draftLead": "Pas encore visible des marques : complétez les étapes dans l'ordre de votre choix, puis publiez.",
     "segment": "Étape {step, number} : {title}, {state, select, current {en cours} done {faite} gap {à compléter} other {à venir}}",
     "totalTime": "Environ {minutes, number} min au total",
     "timeLeft": "Environ {minutes, number} min restantes",
@@ -26,22 +26,27 @@
     "fold": "Facultatif ({count, number})",
     "steps": {
       "1": {
+        "short": "Présentation",
         "title": "Vous présenter",
         "intro": "Ce que les marques lisent en premier. Environ 3 min."
       },
       "2": {
+        "short": "Ligne éditoriale",
         "title": "Votre ligne éditoriale",
         "intro": "Ce dont vous parlez, et dans quelle langue. Environ 1 min."
       },
       "3": {
+        "short": "Réseaux et chiffres",
         "title": "Vos réseaux et vos chiffres",
         "intro": "Les comptes sur lesquels vous publiez, et trois chiffres par compte. Environ 3 min."
       },
       "4": {
+        "short": "Audience",
         "title": "Votre audience",
         "intro": "Qui vous suit, réseau par réseau. Avant toute mise en relation, les marques n'en voient que des tranches. Environ 2 min."
       },
       "5": {
+        "short": "Offre et travail",
         "title": "Votre offre et votre travail",
         "intro": "Ce que vous proposez, quand, et trois exemples de vos contenus. Environ 3 min."
       }

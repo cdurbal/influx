@@ -434,7 +434,7 @@ describe("L2B-11, L2D-12: the profile leads the pages of Compte, a brand's or a 
     expect(subEntriesOf("account")).toEqual([...ACCOUNT_PAGES]);
   });
 
-  it("labels the profile page by role: Profil de marque for a brand, Mon profil for a creator; the others alike", () => {
+  it("labels the profile page by role: Mon profil de marque for a brand, Mon profil for a creator; the others alike", () => {
     expect(accountLabelKeyOf("accountProfile", "advertiser")).toBe(
       "accountProfile",
     );

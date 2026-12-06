@@ -288,6 +288,13 @@ function segments(page: Page, locale: Locale) {
     .getByRole("link");
 }
 
+/** The steps of the column under « Mon profil », from 1 024 px (RUF-fix-11, D97 (2)). */
+function columnSteps(page: Page) {
+  return page
+    .getByRole("navigation")
+    .getByRole("list", { name: COPY.fr.own.wizard.stepsLabel });
+}
+
 /** The segment of a step, named as a screen reader reads it (« Étape 2 : Votre ligne éditoriale, à venir »). */
 function segment(page: Page, step: number) {
   return segments(page, "fr").nth(step - 1);
@@ -350,7 +357,7 @@ async function expectStepOne(
   width: number,
 ): Promise<void> {
   const copy = COPY[locale].own;
-  await expect(title(page)).toHaveText(copy.wizard.title);
+  await expect(title(page)).toHaveText(copy.page.title);
   await expect(
     page.getByText(
       copy.wizard.progress
@@ -358,16 +365,30 @@ async function expectStepOne(
         .replace("{total, number}", "5"),
     ),
   ).toBeVisible();
-  await expect(segments(page, locale)).toHaveCount(5);
-  await expect(segments(page, locale).first()).toHaveAttribute(
-    "aria-current",
-    "step",
-  );
-  await expect(segments(page, locale).nth(2)).toHaveAttribute(
-    "href",
-    stepPath(locale, 3),
-  );
-  await expectTodoContour(page, locale);
+  if (width < 1024) {
+    await expect(segments(page, locale)).toHaveCount(5);
+    await expect(segments(page, locale).first()).toHaveAttribute(
+      "aria-current",
+      "step",
+    );
+    await expect(segments(page, locale).nth(2)).toHaveAttribute(
+      "href",
+      stepPath(locale, 3),
+    );
+    await expectTodoContour(page, locale);
+  } else {
+    // RUF-fix-11 (D97 (3)): from 1 024 px the segments are hidden, the column's steps take their place: the five steps
+    // and the review, the current one aria-current="page", each a link to its step, a step to come said by its word.
+    await expect(page.locator("[data-wizard] ol")).toBeHidden();
+    const column = page
+      .getByRole("navigation")
+      .getByRole("list", { name: copy.wizard.stepsLabel })
+      .getByRole("link");
+    await expect(column).toHaveCount(6);
+    await expect(column.first()).toHaveAttribute("aria-current", "page");
+    await expect(column.nth(2)).toHaveAttribute("href", stepPath(locale, 3));
+    await expect(column.nth(2)).toHaveAttribute("data-step-state", "todo");
+  }
   await expect(
     page.getByText(copy.wizard.totalTime.replace("{minutes, number}", "12")),
   ).toBeVisible();
@@ -510,8 +531,33 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
   await open(page, PATHS.fr);
   await expect(page).toHaveURL(new RegExp(`${PATHS.fr}\\?step=1$`));
   await expectStepOne(page, "fr", alias, 375);
+  // RUF-fix-11 (D97 (2), (3)): below 1 024 px the segments are the only way between the steps; the bottom bar lists none.
+  await expect(
+    page.getByRole("main").getByRole("list", { name: copy.wizard.stepsLabel }),
+  ).toBeVisible();
+  await expect(segments(page, "fr")).toHaveCount(5);
+  await expect(
+    page.getByRole("navigation").getByRole("list", {
+      name: copy.wizard.stepsLabel,
+    }),
+  ).toHaveCount(0);
   await page.setViewportSize({ width: 1440, height: 900 });
   await expectStepOne(page, "fr", alias, 1440);
+  // From 1 024 px the column lists the steps under « Mon profil », with their words, and the review; the segments are
+  // hidden; the step shown carries the one aria-current, « Mon profil » is its ancestor; the draft's lead under the h1.
+  await expect(page.locator("[data-wizard] ol")).toBeHidden();
+  await expect(columnSteps(page).getByRole("link")).toHaveText([
+    `1 · ${copy.wizard.steps[1].short}, En cours`,
+    `2 · ${copy.wizard.steps[2].short}, À venir`,
+    `3 · ${copy.wizard.steps[3].short}, À venir`,
+    `4 · ${copy.wizard.steps[4].short}, À venir`,
+    `5 · ${copy.wizard.steps[5].short}, À venir`,
+    copy.wizard.review.title,
+  ]);
+  await expect(
+    page.getByRole("navigation").locator('[aria-current="page"]'),
+  ).toHaveText(`1 · ${copy.wizard.steps[1].short}, En cours`);
+  await expect(page.getByText(copy.wizard.draftLead)).toBeVisible();
   await expect(page.getByRole("main").locator('a[href^="http"]')).toHaveCount(
     0,
   );
@@ -642,7 +688,17 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
   await expect(page).toHaveURL(new RegExp(`\\?step=3$`));
   await expect(segment(page, 1)).toHaveAttribute("data-step-state", "done");
   await expect(segment(page, 2)).toHaveAttribute("data-step-state", "done");
-  await segment(page, 1).click();
+  // RUF-fix-11: at 1 440 px that link is the column's (the segments hidden), its state the segment's, and its gesture
+  // writes the history like a segment's: the step changes and nothing typed is lost.
+  await expect(page.locator("[data-wizard] ol")).toBeHidden();
+  await expect(columnSteps(page).getByRole("link").nth(0)).toHaveText(
+    `1 · ${copy.wizard.steps[1].short}, Faite`,
+  );
+  await expect(columnSteps(page).getByRole("link").nth(2)).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await columnSteps(page).getByRole("link").nth(0).click();
   await expect(page).toHaveURL(new RegExp(`\\?step=1$`));
   await expect(stepHeading(page, "fr", 1)).toBeFocused();
   await expect(
@@ -1214,7 +1270,7 @@ test("a creator in English: step 1 at 375 then 1 440 px, a step left with gaps, 
   // Not a word of French among the texts of the steps.
   const all = shown.join("\n").toLowerCase();
   for (const text of [
-    frCreatorProfile.wizard.title,
+    frCreatorProfile.page.title,
     frCreatorProfile.wizard.steps[1].title,
     frCreatorProfile.wizard.next,
     frCreatorProfile.layer.public,

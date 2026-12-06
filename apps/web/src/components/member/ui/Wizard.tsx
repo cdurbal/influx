@@ -20,6 +20,7 @@ import {
   WIZARD_SAVE_FOOT_CLASSES,
   WIZARD_SAVE_META_CLASSES,
   WIZARD_SEGMENTS_CLASSES,
+  WIZARD_SEGMENTS_IN_COLUMN_CLASSES,
   WIZARD_STEP_CLASSES,
   WIZARD_STEP_HEAD_CLASSES,
   WIZARD_STEP_TITLE_CLASSES,
@@ -50,8 +51,13 @@ export type WizardProps = {
   progress: string;
   /** The name of the list of the segments: « Steps ». */
   stepsLabel: string;
-  /** The segments; empty, the wizard draws none (a single step changed from the profile, E03.8). */
+  /** The segments; empty, the wizard draws none (a single step changed from the profile, E03.8, E10.7). */
   steps: readonly WizardStep[];
+  /**
+   * The column of the space lists the steps from lg (D97 (3)): the segments are hidden there, kept below it, where
+   * they are the only way between the steps.
+   */
+  stepsInColumn?: boolean;
   /** What the screen says of the state under the title (a badge and its sentence, C13 and C17); it holds no logic. */
   status?: ReactNode;
   /** The time left, already written: « About 12 min in all ». */
@@ -97,6 +103,7 @@ export function Wizard({
   progress,
   stepsLabel,
   steps,
+  stepsInColumn = false,
   status,
   remaining,
   toComplete,
@@ -170,7 +177,13 @@ export function Wizard({
         </div>
         {status}
         {steps.length === 0 ? null : (
-          <ol aria-label={stepsLabel} className={WIZARD_SEGMENTS_CLASSES}>
+          <ol
+            aria-label={stepsLabel}
+            className={cn(
+              WIZARD_SEGMENTS_CLASSES,
+              stepsInColumn && WIZARD_SEGMENTS_IN_COLUMN_CLASSES,
+            )}
+          >
             {steps.map((step) => (
               <li key={step.id}>
                 <a

@@ -301,6 +301,24 @@ describe("RUF-02: the wizard gains its state, what is to complete, and an option
   });
 });
 
+describe("RUF-fix-11: the segments when the column lists the steps (D97 (3))", () => {
+  it("hides the segments from lg when the column lists the steps, keeps them below, and draws them at every width otherwise", () => {
+    const inColumn = html(wizard({ stepsInColumn: true }));
+    const list = /<ol [^>]*>/.exec(inColumn)?.[0] ?? "";
+    expect(list).toContain('aria-label="Steps"');
+    expect(list.split('class="')[1]?.split('"')[0]?.split(" ")).toContain(
+      "lg:hidden",
+    );
+    // the three links are still written, for the widths below lg
+    expect(inColumn.match(/data-step-state=/g)).toHaveLength(3);
+    const alone = /<ol [^>]*>/.exec(html(wizard()))?.[0] ?? "";
+    expect(alone).not.toContain("hidden");
+    expect(html(wizard({ stepsInColumn: true, steps: [] }))).not.toContain(
+      "<ol",
+    );
+  });
+});
+
 describe("RUB-T8: the numbered steps (C51)", () => {
   const STATE_LABELS = {
     todo: "To do: ",

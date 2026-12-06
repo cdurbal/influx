@@ -643,7 +643,7 @@ for (const width of [375, 768]) {
     );
 
     for (const { key, heading } of [
-      { key: "accountProfileCreator", heading: frCreatorProfile.wizard.title },
+      { key: "accountProfileCreator", heading: frCreatorProfile.page.title },
       { key: "accountVerifications", heading: frVerification.hub.title },
       ...ACCOUNT_SUB_PAGES.map(({ key, screen }) => ({
         key,

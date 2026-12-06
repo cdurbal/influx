@@ -13,6 +13,8 @@ export {
   CircleAlert as CircleAlertIcon,
   Circle as CircleIcon,
   CircleCheck as CircleCheckIcon,
+  CircleDashed as CircleDashedIcon,
+  CircleDot as CircleDotIcon,
   Clock as ClockIcon,
   Copy as CopyIcon,
   Eye as EyeIcon,

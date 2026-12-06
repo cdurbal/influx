@@ -360,10 +360,9 @@
     "pendingWebsite": "En cours de validation : votre modification n'est pas encore prise en compte."
   },
   "wizard": {
-    "title": "Création de votre profil de marque",
-    "editTitle": "Modifier votre profil de marque",
     "progress": "Étape {step, number} sur {total, number}",
     "stepsLabel": "Étapes",
+    "stepState": "{state, select, current {En cours} done {Faite} gap {À compléter} other {À venir}}",
     "segment": "Étape {step, number} : {title}, {state, select, current {en cours} done {faite} gap {à compléter} other {à venir}}",
     "totalTime": "Environ {minutes, number} min au total",
     "timeLeft": "Environ {minutes, number} min restantes",

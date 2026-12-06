@@ -165,7 +165,7 @@ test("E10.1-T01, E10.2-T01, E10.3-T01: a brand fills the wizard of its profile i
   await open(page, PATHS.fr);
   // A draft opens on its first incomplete step, written in the address (RU-32).
   await expect(page).toHaveURL(new RegExp(`${PATHS.fr}\\?step=1$`));
-  await expect(title(page)).toHaveText(copy.wizard.title);
+  await expect(title(page)).toHaveText(copy.page.title);
   await expect(
     page.getByText(
       copy.wizard.progress
@@ -174,6 +174,26 @@ test("E10.1-T01, E10.2-T01, E10.3-T01: a brand fills the wizard of its profile i
     ),
   ).toBeVisible();
   await expect(page.getByText(copy.wizard.draftNote)).toBeVisible();
+  // RUF-fix-11 (D97 (2), (3), (5)): at 1 440 px the column lists the three steps (full titles) and « Vérifier et
+  // envoyer » under « Mon profil de marque », its ancestor; the step shown carries the one aria-current; no segment shown.
+  await expect(page.locator("[data-wizard] ol")).toBeHidden();
+  const columnSteps = page
+    .getByRole("navigation")
+    .getByRole("list", { name: copy.wizard.stepsLabel });
+  await expect(columnSteps.getByRole("link")).toHaveText([
+    `1 · ${copy.wizard.steps[1].title}, En cours`,
+    `2 · ${copy.wizard.steps[2].title}, À venir`,
+    `3 · ${copy.wizard.steps[3].title}, À venir`,
+    copy.wizard.review.title,
+  ]);
+  await expect(
+    page.getByRole("navigation").locator('[aria-current="page"]'),
+  ).toHaveText(`1 · ${copy.wizard.steps[1].title}, En cours`);
+  await expect(
+    page
+      .getByRole("navigation")
+      .getByRole("link", { name: "Mon profil de marque", exact: true }),
+  ).not.toHaveAttribute("aria-current");
   await expect(
     page.getByText(copy.wizard.totalTime.replace("{minutes, number}", "8")),
   ).toBeVisible();
@@ -426,7 +446,7 @@ test("L2BT-4, L2BT-5: a brand on a phone in English: no horizontal scroll at 375
   });
   await open(page, PATHS.en);
   await expect(page).toHaveURL(new RegExp(`${PATHS.en}\\?step=1$`));
-  await expect(title(page)).toHaveText(copy.wizard.title);
+  await expect(title(page)).toHaveText(copy.page.title);
   await expectNoAxeViolation(page, "my brand profile, step 1, en, 375", {
     wcag22: true,
   });
@@ -509,7 +529,7 @@ test("a creator finds its own profile, never the brand's: in its column, at the 
   });
   await open(page, "/fr/compte");
   await expect(
-    page.getByRole("link", { name: "Profil de marque" }),
+    page.getByRole("link", { name: "Mon profil de marque" }),
   ).toHaveCount(0);
   await expect(
     page.getByRole("link", { name: frCreatorProfile.page.title }).first(),
@@ -709,7 +729,7 @@ test("a brand on a phone in English: a refused image says why, an unavailable se
     sessions: ["chrome.windows"],
   });
   await open(page, "/en/account/profile");
-  await expect(title(page)).toHaveText(copy.wizard.title);
+  await expect(title(page)).toHaveText(copy.page.title);
   const name = page.getByLabel(new RegExp(copy.fields.companyName.label));
   await expect(name).toHaveValue("Maison E2E");
   const input = page.locator("input[type=file]");
@@ -836,7 +856,7 @@ test("E01.0-T03, E01.1-T01, E01.1-T03, E01.1-T04, E01.1-CA01, E01.1-CA02, E01.1-
   ).toBeVisible();
   // A draft opens on the wizard (RUF-08).
   await toProfile.last().click();
-  await expect(title(page)).toHaveText(fr.wizard.title);
+  await expect(title(page)).toHaveText(fr.page.title);
 
   // Submitted: the review is said as under way, without a link and without a delay, and the column stops asking.
   await submitDirectly(member.accountId);
@@ -1003,7 +1023,19 @@ test("a published brand in French at 1 440 px: changes waiting for review shown 
     })
     .click();
   await expect(page).toHaveURL(/\?step=1$/);
-  await expect(title(page)).toHaveText(copy.wizard.editTitle);
+  await expect(title(page)).toHaveText(copy.page.title);
+  // RUF-fix-11 (D97 (3)): E10.7 has no segment at any width; the column lists the three steps alone (moment 3).
+  await expect(page.locator("[data-wizard] ol")).toHaveCount(0);
+  await expect(
+    page
+      .getByRole("navigation")
+      .getByRole("list", { name: copy.wizard.stepsLabel })
+      .getByRole("link"),
+  ).toHaveText([
+    `1 · ${copy.wizard.steps[1].title}, En cours`,
+    `2 · ${copy.wizard.steps[2].title}, Faite`,
+    `3 · ${copy.wizard.steps[3].title}, Faite`,
+  ]);
   await expect(page.getByText(copy.status.pendingWithPublished)).toBeVisible();
   await expect(
     page.getByLabel(new RegExp(`^${copy.fields.presentation.label}`)),

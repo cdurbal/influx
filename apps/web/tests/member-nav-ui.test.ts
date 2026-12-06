@@ -10,10 +10,12 @@ import {
   MemberNav,
   type MemberNavEntry,
   type MemberNavLinkProps,
+  type MemberNavSteps,
 } from "@/components/member/MemberNav";
 import { PageBackContext, PageHeader } from "@/components/member/ui/PageHeader";
 import {
   navLinkClasses,
+  stepNavLinkClasses,
   subNavLinkClasses,
 } from "@/components/member/shell-classes";
 import { activePlaceOf, subEntriesOf } from "@/lib/member-nav";
@@ -113,6 +115,170 @@ describe("TN4: the sub-entries of the active rubric, in the one <nav>", () => {
     expect(sub?.[0]).toContain("text-sm");
     expect(sub?.[0]).toContain("rounded-md");
     expect(sub?.[0]).toContain("pl-(--spacing-nav-sub-indent)");
+  });
+});
+
+describe("RUF-fix-11: the steps of a profile, a third level under « Mon profil » (D97 (2), amending D74)", () => {
+  const PROFILE_ENTRIES: MemberNavEntry[] = [
+    {
+      entry: "account",
+      href: "/compte",
+      label: "Compte",
+      subEntries: (["accountProfile", "accountData"] as const).map((page) => ({
+        page,
+        href: `/${page}`,
+        label: `label-${page}`,
+      })),
+    },
+  ];
+  const step = (
+    number: number,
+    state: "current" | "done" | "gap" | "todo",
+    word: string,
+  ) => ({
+    kind: "step" as const,
+    href: `/compte/profil?step=${number}`,
+    number,
+    label: `Étape-${number}`,
+    state,
+    word,
+  });
+  /** Moment 1 on step 2 (with the review), on the review, or moment 3 on step 1 (the steps alone). */
+  const MOMENT_1: MemberNavSteps = {
+    page: "accountProfile",
+    label: "Étapes",
+    links: [
+      step(1, "done", "Faite"),
+      step(2, "current", "En cours"),
+      step(3, "todo", "À venir"),
+      {
+        kind: "review",
+        href: "/compte/profil?step=verifier",
+        label: "Vérifier et publier",
+        current: false,
+      },
+    ],
+  };
+  const ON_REVIEW: MemberNavSteps = {
+    ...MOMENT_1,
+    links: [
+      step(1, "done", "Faite"),
+      step(2, "gap", "À compléter"),
+      step(3, "done", "Faite"),
+      {
+        kind: "review",
+        href: "/compte/profil?step=verifier",
+        label: "Vérifier et publier",
+        current: true,
+      },
+    ],
+  };
+  const MOMENT_3: MemberNavSteps = {
+    ...MOMENT_1,
+    links: [
+      step(1, "current", "En cours"),
+      step(2, "done", "Faite"),
+      step(3, "done", "Faite"),
+    ],
+  };
+  const renderSteps = (page: MemberPage | null, steps: MemberNavSteps | null) =>
+    renderToStaticMarkup(
+      createElement(MemberNav, {
+        label: "Navigation principale",
+        entries: PROFILE_ENTRIES,
+        place: activePlaceOf(page),
+        steps,
+        LinkComponent: PlainLink,
+      }),
+    );
+
+  it("nests a list named « Étapes » under « Mon profil », the step shown its one aria-current, the sub-entry an ancestor", () => {
+    const markup = renderSteps("accountProfile", MOMENT_1);
+    expect(markup.match(/<nav[ >]/g)).toHaveLength(1);
+    const list = /<ul aria-label="Étapes"[^>]*>(.*?)<\/ul>/.exec(markup);
+    expect(list).not.toBeNull();
+    // nested in the <li> of « Mon profil », right after its link
+    const profile = markup.indexOf('href="/accountProfile"');
+    expect(profile).toBeGreaterThan(-1);
+    expect(markup.indexOf('aria-label="Étapes"')).toBeGreaterThan(profile);
+    expect(markup.indexOf('aria-label="Étapes"')).toBeLessThan(
+      markup.indexOf('href="/accountData"'),
+    );
+    expect(currentLinks(markup)).toHaveLength(1);
+    expect(currentLinks(markup)[0]).toContain("Étape-2");
+    const sub = /<a href="\/accountProfile"[^>]*>/.exec(markup)?.[0] ?? "";
+    expect(sub).not.toContain("aria-current");
+    expect(sub).toContain("font-semibold");
+    expect(sub).not.toMatch(/(?<![\w:-])bg-nav-item-active-bg/);
+  });
+
+  it("writes each step as its shape, « n · label » and its word after a hidden comma, its state in data-step-state, 44 px at least", () => {
+    const markup = renderSteps("accountProfile", MOMENT_1);
+    const links = [
+      ...markup.matchAll(
+        /<a href="\/compte\/profil\?step=(\w+)"[^>]*>(.*?)<\/a>/g,
+      ),
+    ];
+    expect(links.map((match) => match[1])).toEqual(["1", "2", "3", "verifier"]);
+    const [one, two, three, review] = links.map((match) => match[0]);
+    expect(one).toContain('data-step-state="done"');
+    expect(two).toContain('data-step-state="current"');
+    expect(three).toContain('data-step-state="todo"');
+    expect(review).not.toContain("data-step-state");
+    expect(review).toContain("data-step-review");
+    // the visible text is the name: no aria-label on a step (2.5.3)
+    for (const link of [one, two, three, review]) {
+      expect(link).not.toContain("aria-label");
+      expect(link).toContain("min-h-(--size-touch-target)");
+      expect(link).toMatch(/<svg[^>]*aria-hidden="true"/);
+    }
+    const text = (link = "") => link.replace(/<[^>]+>/g, "");
+    expect(text(two)).toBe("2 · Étape-2, En cours");
+    expect(two).toContain('<span class="sr-only">, </span>');
+    expect(text(review)).toBe("Vérifier et publier");
+    // one shape per state: check, triangle, dotted circle, dashed circle, the list of the review
+    expect(one).toContain("lucide-circle-check");
+    expect(two).toContain("lucide-circle-dot");
+    expect(three).toContain("lucide-circle-dashed");
+    expect(review).toContain("lucide-list-checks");
+    expect(text(renderSteps("accountProfile", ON_REVIEW))).toContain(
+      "2 · Étape-2, À compléter",
+    );
+    expect(renderSteps("accountProfile", ON_REVIEW)).toContain(
+      "lucide-triangle-alert",
+    );
+  });
+
+  it("marks the review current on the review, and lists the steps alone at moment 3", () => {
+    const review = renderSteps("accountProfile", ON_REVIEW);
+    expect(currentLinks(review)).toHaveLength(1);
+    expect(currentLinks(review)[0]).toContain("Vérifier et publier");
+    const moment3 = renderSteps("accountProfile", MOMENT_3);
+    expect(moment3).not.toContain("Vérifier et publier");
+    expect(currentLinks(moment3)).toHaveLength(1);
+    expect(currentLinks(moment3)[0]).toContain("Étape-1");
+  });
+
+  it("draws no step without a publication (« Mon profil », loading) nor on another page, « Mon profil » then current", () => {
+    const none = renderSteps("accountProfile", null);
+    expect(none).not.toContain('aria-label="Étapes"');
+    expect(currentLinks(none)).toEqual(["label-accountProfile"]);
+    const elsewhere = renderSteps("accountData", MOMENT_1);
+    expect(elsewhere).not.toContain('aria-label="Étapes"');
+    expect(currentLinks(elsewhere)).toEqual(["label-accountData"]);
+  });
+
+  it("gives the current step the surface, the line and the forced-colours contour of a current sub-entry", () => {
+    expect(stepNavLinkClasses(true)).toContain("bg-nav-item-active-bg");
+    expect(stepNavLinkClasses(true)).toContain(
+      "before:w-(--border-width-thick)",
+    );
+    expect(stepNavLinkClasses(true)).toContain(
+      "forced-colors:not-focus-visible:outline-solid",
+    );
+    expect(stepNavLinkClasses(false)).not.toContain("bg-nav-item-active-bg");
+    expect(subNavLinkClasses(false, true)).toContain("font-semibold");
+    expect(subNavLinkClasses(false, true)).not.toContain("forced-colors:");
   });
 });
 

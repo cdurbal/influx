@@ -8,6 +8,7 @@ import type {
   BrandProfileResponse,
   UpdateBrandProfileBody,
 } from "@influx/contracts/brand-profile";
+import type { ProfileColumnSteps, ProfileStepState } from "@/lib/member-nav";
 import type { WizardStepQuery } from "@/lib/member-paths";
 import type { DraftKey, FieldErrors, RequiredCode } from "./brand-profile-view";
 
@@ -204,7 +205,7 @@ export function queryOfScreen(screen: BrandScreen): WizardStepQuery | null {
 // --- The segments and the time (modele-ux.md §1, E10.1-S05, S06) ------------------------------------------------
 
 /** The state a segment shows: no memory of a visit, a step is done when nothing of it is missing (RUF-A §8). */
-export type StepState = "current" | "done" | "gap" | "todo";
+export type StepState = ProfileStepState;
 
 /** The current step; done without anything missing; a gap before the current one (on the review, all), to come after. */
 export function stepStatesOf(
@@ -222,6 +223,28 @@ export function stepStatesOf(
     }
   }
   return states;
+}
+
+/**
+ * The steps the column lists under « Mon profil de marque » (D97 (2), (5)): at moment 1 (a step of the wizard, or its
+ * review, E10.1 to E10.4) the three steps and the entry of the review, current on the review; at moment 3 (a step
+ * changed alone, E10.7) the three steps alone; on the page of the profile (E10.5, E10.6) nothing. The states are the
+ * segments' (`stepStatesOf`).
+ */
+export function columnStepsOf(
+  screen: BrandScreen,
+  missing: readonly RequiredCode[],
+): ProfileColumnSteps<BrandStep> | null {
+  if (screen.kind === "profile") {
+    return null;
+  }
+  const current = screen.kind === "step" ? screen.step : "review";
+  const states = stepStatesOf(current, missing);
+  const steps = BRAND_STEPS.map((step) => ({ step, state: states[step] }));
+  if (screen.kind === "step" && screen.edit) {
+    return { steps, review: null };
+  }
+  return { steps, review: { current: screen.kind === "review" } };
 }
 
 /** How many steps are to complete, as the meta says it (F0 Q6): the gaps. */

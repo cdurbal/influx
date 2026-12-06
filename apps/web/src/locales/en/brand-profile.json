@@ -360,10 +360,9 @@
     "pendingWebsite": "Being reviewed: your change has not taken effect yet."
   },
   "wizard": {
-    "title": "Creating your brand profile",
-    "editTitle": "Edit your brand profile",
     "progress": "Step {step, number} of {total, number}",
     "stepsLabel": "Steps",
+    "stepState": "{state, select, current {Current} done {Done} gap {To complete} other {To come}}",
     "segment": "Step {step, number}: {title}, {state, select, current {current} done {done} gap {to complete} other {to come}}",
     "totalTime": "About {minutes, number} min in all",
     "timeLeft": "About {minutes, number} min left",
