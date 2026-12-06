@@ -163,3 +163,106 @@ shell (état seul), alors que l'arbitrage S disait « jamais » : à soumettre �
 « oui à tout, écarts accordés, textes anglais validés » : 15 écrans, places des champs, écarts N1 à N3, textes anglais, états sans maquette, EC-RUF-05-1 et écarts de `06b` §8 acceptés (inscrits en `06b` §7). Propositions AP3 (contour des segments `todo`), AP5 (ton neutre de « À demander »), AP6 (« Facultatif ({n}) ») adoptées : à joindre aux correctifs de la ligne R. Lecture de `GET /v1/me/brand-profile` par l'aperçu : à trancher par la revue de sécurité (R).
 
 ## Revue
+`testeur` et `expert-cybersecurite`, 2026-12-06, plage `eae625fe..53d10968` (code arrêté à `95a49e3a`, CI verte).
+**Décompte : 0 bloquant ; 9 « jalon »** (RUFT-1 à RUFT-8, RUFS-1) **+ AP3, AP5, AP6** (revue UX, adoptés à F1) →
+`fix-3` à `fix-8` ; **5 avant production** (RUFT-9 à 12, RUFS-4) ; **6 plus tard** (RUFT-13 à 16, RUFS-2, RUFS-3).
+Conforme (`testeur`) : diff serveur limité à `db-tests/t1-anonymisation.test.ts` et `case-floors.ts` (RUF-T6 accordé) ;
+e2e 325 s en CI (RUI : 340 s selon `testeur`, 337 s selon § Tests ; borne retenue 357 s) ; planchers relevés
+(brand-profile e2e 11, visuel 54, profile-steps 28) ; tolérances et masques intacts, aucune image ; 18 couples ; RUF-T1
+FR et EN ; anciens composants supprimés ; `data-*` présents ; invariant 7 côté créateur (`creator-profile.spec.ts:905`).
+Non couvert : `E2E_VISUAL=app`, `db-tests` et e2e non rejoués en local ; assertions retirées des specs de vérification
+pas toutes relues. Contrôles (sécurité) : `frozen-keys`, `client-links`, `profile-steps` 79/79 ; RUF-T1 rejoué contre
+`2533fdde` : 0 écart ; `check-security-review` ok ; diff serveur vide hors cas accordé ; aucune dépendance.
+
+### À corriger dans le jalon
+- **RUFT-1 · `fix-4`.** Garde visuelle assouplie, jamais refermée après F1 : `ruf()` (`e2e/visual/app-deviations.ts:976-983`)
+  marque 286 écarts `submitted` ; `tests/visual-compare.test.ts:774-777` les admet pour tout `E03.*`, `E10.*` d'identifiant
+  `RUF-*` (l'assertion d'origine exige `granted` et `(<id>)` dans `06b` §7). `06b` §7 l. 293 accorde en bloc, sans
+  identifiant par écart. Correctif : `ruf()` en `granted` ; assertion stricte rétablie, satisfaite pour `RUF-*` par la
+  clé de cause (`RUF_CAUSES`, 41) et une borne épinglée, jamais par un identifiant par écart.
+- **RUFT-2 · `fix-8`.** RUF-AX (invariant 15) très partiel : ~15 passes `expectNoAxeViolation` ; aucune sur E03.8, E10.3,
+  E10.4, E10.5, E10.7 ; une combinaison pour E03.6 (FR 375), E10.2 et E10.6 (FR 1 440) ; étape 5 en FR 1 440 (+ dialogue
+  375) ; EC-RUF-03-2 a réduit l'étape 2 à deux combinaisons. Correctif : boucle langue × largeur sur les 15 écrans, dans
+  les pages déjà ouvertes ; budget insuffisant : mesuré, arrêt, accord du fondateur.
+- **RUFT-3 · `fix-6`.** Échecs de publication et d'envoi sans test (E03.6-T03 : « double clic, 409, échec ») :
+  `use-creator-publication.ts:76-81` (409 puis `failed`), `CreatorReview.tsx:146` (`publish.failed`), `BrandReview.tsx:165-173`
+  (`submit.unavailable`, `unsaved`, `locked`), interrupteur (`use-creator-publication.ts:95`). Seul le double clic est
+  testé. Correctif : `page.route` dans les parcours existants (échec, puis passage), +2 s.
+- **RUFT-4 · `fix-5`.** Balayage « aucun montant » (invariant 7) réduit : l'ancien `expectScreen` appliquait
+  `/\b(tarifs?|prix|price|rates?|net|fee)\b|[€$]/i` en FR et EN, à 375 et 1 440 ; restent l'étape 1 FR
+  (`creator-profile.spec.ts:394`) et l'étape 5 FR (`:902`) ; étapes 2 à 4, revue, E03.7, E03.8 et l'anglais jamais
+  (`shown`, l. 1017-1128, ne sert qu'à l'absence de français). Correctif : sur `shown`, la revue et « Mon profil »,
+  `[€$£]|\b(tarifs?|prix|montants?|price|fee|amount)\b`, sans faux positif sur « engagement rate ».
+- **RUFT-5 · `fix-6`.** Risque nommé ci-dessus (« saisie perdue au changement d'étape », pause de 600 ms) et historique
+  non prouvés : aucun test ne tape puis change d'étape aussitôt ; aucun `goBack`/`goForward`, alors que l'étape passe par
+  `pushState` (`CreatorProfileScreen.tsx:308`, `flushAll` l. 388 ; marque l. 274, `flush` l. 334). Correctif : un cas
+  créateur, un cas marque (taper, « Continuer » aussitôt, base lue par `poll`, `goBack` : valeur et étape), +1 s.
+- **RUFT-6 · `fix-6`.** Course « ‹ Compte » corrigée sans test (EC-RUF-07-6, `member/use-leaving-page.ts:14`) ;
+  `client-links.test.ts` ne teste que la fonction pure. Correctif : e2e créateur et marque, clic juste après un changement
+  d'étape, URL finale = compte ; rouge sans le crochet.
+- **RUFT-7 · `fix-4`.** Couples dépendants du jour (E03.5:etape-5, E14.1:hub, E14.3:audience-accordee ; E03.3:etape-3-tout
+  à vérifier) et captures instables (E03.3, E03.8), signalés par `expert-ux` ; `e2e/support/visual/couples.ts` inchangé
+  depuis `9d3b7efe` (couples locaux). Correctif : dates semées tirées de l'horloge figée (`MOCKUP_INSTANT`,
+  `neutralize.ts:18`) ; deux passes `E2E_VISUAL=app` consécutives, la seconde un autre jour (clôture).
+- **RUFT-8 · `fix-7`.** Identifiants absents des titres de tests (E03.4-T01, E03.5-T01/T02, E03.6-T0x, E03.7-T0x e2e,
+  E03.8-T01, E10.4 à E10.7-T0x, RUF-T4, RUF-T5) : la table `CA` → test de la clôture ne se construit pas mécaniquement.
+  États créateur sans maquette (`E03b` §5) sans e2e : sans alias (`CreatorProfileScreen.tsx:242`), modification refusée
+  d'un profil publié (`refusalViewOf`), chargement, indisponible, hors ligne. Correctif : titres par identifiants ; trois
+  cas courts dans `creator-portfolio.spec.ts`.
+- **RUFS-1 · `fix-5`.** Garde RUBS-5 absente là où les adresses saisies sont réaffichées : `creator-portfolio.spec.ts:280-302`
+  (E03.6, E03.7), `:327-373` (EN 1 440), `brand-profile.spec.ts:398-412` (E10.4 à E10.6), `verification-brand.spec.ts:170`
+  (E10.6, ligne du badge) ; champs `creator-recap.ts:151` (`profileUrl`), `brand-recap.ts:100` (`website`), `:182`
+  (`contactUrl`). `main a[href^="http"]` n'est vérifié qu'aux étapes de saisie (`creator-profile.spec.ts:483`, `:733` ;
+  `brand-profile.spec.ts:79`) et sur l'aperçu (`:594`) ; S §3 l'exige dans chaque spec. Impact nul aujourd'hui (rendu en
+  `<span>`). Correctif : `toHaveCount(0)` sur E03.6, E03.7, E10.4, E10.5, E10.6, une valeur `https://` réellement semée ;
+  +0 s ; tests seuls, pas d'I-4.
+
+### Correctifs adoptés à F1 · `fix-3`
+- AP3 : contour du segment `todo` en `text-tertiary` (aucun token neuf) ; axe ne mesure pas 1.4.11 : contraste du contour
+  calculé, ≥ 3:1 contre la carte et la page.
+- AP5 : « À demander » en ton neutre (`BrandBadgeRow.tsx:77`, aujourd'hui `warning`) : test unitaire de la vue, e2e sans
+  la classe d'alerte.
+- AP6 : « Facultatif ({n}) » : `creator:wizard.fold`, `brand:wizard.fold`, FR et EN (`textes.md` l. 93, 469) ; les specs
+  lisent `copy.wizard.fold` ; parité FR/EN, aucune collision avec `wizard.toComplete`, `frozen-keys` intact.
+`E2E_VISUAL=app` rejoué en `fix-4` (contours et ton changent N1 à N3).
+
+### Avant production
+- RUFT-9 : RUF-T2 prouve la table étape par clé, pas le rendu d'un champ dans son étape (`STEP_OF_*` lu par les seuls tests) ;
+  C solde « Contrôle champ par champ » avec une preuve DOM.
+- RUFT-10 : `creatorRecapOf` (`creator-recap.ts:278`) sans test unitaire (la marque en a 6) ; « aucun nom de fichier,
+  aucun lien » non prouvé côté créateur.
+- RUFT-11 : `forced-colors` (AP1, AP2) et mouvement réduit non testés.
+- RUFT-12 : logique dupliquée `creator-profile-steps.ts:262-299` et `brand-profile-steps.ts:205-240` (`StepState`,
+  `stepsToCompleteOf`, `minutesLeftOf`…), à extraire sous `member/`.
+- RUFS-4 : site et nom légal de marque partent vers Apollo (`apollo/mapping.ts`, `apollo-connector.test.ts:659`), le libellé
+  gelé disant « Visible uniquement par l'équipe INFLUX » ; porté par D33 et la revue RGPD du Lot 6, rien dans RUF.
+
+### Plus tard
+- RUFT-13 : specs de plus de 700 lignes en peu de tests (`creator-profile` 2, `creator-portfolio` 1).
+- RUFT-14 : corps de commit listant les assertions remplacées par catégories seulement.
+- RUFT-15 : CI rouge sur `a363e9d5` pendant que `06f5f040` était poussé par-dessus.
+- RUFT-16 : l'assertion négative du test de fix-2 (`creator-profile.spec.ts:512-518`, `brand-profile.spec.ts` vers l. 468)
+  n'attend pas la fin de la nouvelle tentative.
+- RUFS-2 : `modele-secu.md` §4 (l. 68-69) à reformuler à la clôture (ci-dessous).
+- RUFS-3 : `brand-profile.spec.ts:586-591` : balayer `body`, non `main` (+0 s).
+
+### Verdict
+Aucun veto. Lecture de `GET /v1/me/brand-profile` par la coquille sur l'aperçu de marque : **admise** par
+`expert-cybersecurite` (antérieure au jalon : L2B-13, `MemberShell.tsx:114`, `use-brand-summary.ts:19-22` ; réduite à
+l'état par `summaryOf`, `brand-profile-view.ts:522-530` ; l'aperçu ne lit que `creator-view` et le logo en vigueur ; test
+`brand-profile.spec.ts:586-600`) ; aucun correctif de code. Clôture sur `main` après `fix-3` à `fix-8`, attestation I-4
+dans C. `production` : aucun bloquant RUF ; portes générales D33, D34, D63 ouvertes.
+
+### À la clôture (C)
+- I-4 : aucun commit de la plage ne touche un chemin contrôlé automatiquement ; à couvrir (engagement S §6) : 02
+  `7a228796`, 04 `06f5f040`, 06 `cf622b28`, 07 `424bbff6` (ajouté par R), 08 `dac9f6ee`, 09 `9d3b7efe`. Non requis : 03,
+  05, `e1b44b0b`, `a52a107d`, fix-1, fix-2, docs ; `fix-3` à `fix-8` non plus, sauf s'ils touchent `audit.*`, une
+  politique, un `GRANT` ou `supabase/config.toml`. Corps du commit C, mot pour mot (le script refuse une attestation sans
+  le marqueur simple) :
+  ```
+  security-reviewed: 2026-12-06
+  security-reviewed: 2026-12-06 covers 7a228796 06f5f040 cf622b28 424bbff6 dac9f6ee 9d3b7efe
+  ```
+- RUFS-2 : `modele-secu.md` l. 68-69 devient « l'écran d'aperçu ne lit jamais `GET /v1/me/brand-profile` ; la lecture
+  d'état de la coquille (`summaryOf`) est admise ».
+- RUFT-7 : seconde passe `E2E_VISUAL=app`, un autre jour que `fix-4`.
