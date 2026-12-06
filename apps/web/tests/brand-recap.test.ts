@@ -1,0 +1,163 @@
+// The answers of the review and of the read-only « Mon profil de marque » (docs/mvp/06 RG15, RG61; jalons/ruf, commit
+// 09, modele-po.md E03-Q19, E10-Q3, E10-Q5, modele-secu.md §4, §7): every value entered, an optional field left empty
+// omitted, an internal one marked, never a file name, never a link. Pure, no browser.
+import { readFileSync } from "node:fs";
+import { createTranslator } from "next-intl";
+import { describe, expect, it } from "vitest";
+import {
+  brandRecapOf,
+  type BrandRecapInput,
+} from "@/components/brand-profile/brand-recap";
+import type { BrandDraft } from "@/components/brand-profile/brand-profile-view";
+import enMessages from "@/locales/en/brand-profile.json";
+import frMessages from "@/locales/fr/brand-profile.json";
+
+const EMPTY: BrandDraft = {
+  companyName: "",
+  primarySector: null,
+  secondarySectors: [],
+  companySize: null,
+  targetMarkets: [],
+  workingLanguages: [],
+  website: "",
+  presentation: "",
+  topics: [],
+  networks: [],
+  formats: [],
+  usageRights: [],
+  exclusivityBand: null,
+  offersNonMonetary: null,
+  audienceCountries: [],
+  collaborationRhythm: null,
+  contactRole: null,
+  contactFirstName: "",
+  contactEmail: "",
+  contactPhone: "",
+  contactUrl: "",
+};
+
+const option = (code: string, label: string) => ({ code, label });
+const OPTIONS: BrandRecapInput["options"] = {
+  sectors: [option("beauty", "Beauté"), option("food", "Alimentation")],
+  topics: [option("travel", "Voyage")],
+  networks: [option("instagram", "Instagram"), option("tiktok", "TikTok")],
+  formats: [
+    option("instagram_reel", "Reel"),
+    option("instagram_story", "Story"),
+    option("tiktok_video", "Vidéo courte"),
+    option("ugc_photo", "Photo UGC"),
+  ],
+  usageRights: [option("organic", "Organique")],
+  countries: [],
+  languages: [option("fr", "Français")],
+  companySizes: [option("sme", "PME")],
+  exclusivities: [],
+  rhythms: [],
+  contactRoles: [option("marketing", "Marketing")],
+};
+
+function recapOf(
+  draft: Partial<BrandDraft>,
+  locale: "fr" | "en" = "fr",
+  logoAdded: boolean | null = true,
+) {
+  const t = createTranslator({
+    locale,
+    messages: locale === "fr" ? frMessages : enMessages,
+  }) as unknown as BrandRecapInput["t"];
+  return brandRecapOf({
+    t,
+    locale,
+    draft: { ...EMPTY, ...draft },
+    country: "FR",
+    options: OPTIONS,
+    logoAdded,
+  });
+}
+
+describe("RUF-09: the answers of the review and of the profile", () => {
+  it("omits an optional field left empty, and tells nothing of a required one (the section does)", () => {
+    const answers = recapOf({});
+    expect(answers[2]).toEqual([]);
+    expect(answers[3]).toEqual([]);
+    expect(answers[1].map((answer) => answer.value)).toEqual(
+      expect.not.arrayContaining(["undefined", "null"]),
+    );
+  });
+
+  it("tells the logo as added or not yet added, never by a name, and not at all while it is unread", () => {
+    const labels = (logo: boolean | null) =>
+      recapOf({}, "fr", logo)[1].map((answer) => answer.value);
+    expect(labels(true)).toContain(frMessages.recap.logoAdded);
+    expect(labels(false)).toContain(frMessages.recap.logoMissing);
+    expect(labels(null)).not.toContain(frMessages.recap.logoAdded);
+    expect(labels(null)).not.toContain(frMessages.recap.logoMissing);
+  });
+
+  it("marks the website, the e-mail, the phone and the page of the contact as private, and nothing else", () => {
+    const answers = recapOf({
+      companyName: "Maison E2E",
+      website: "https://maison.example",
+      contactFirstName: "Léa",
+      contactRole: "marketing",
+      contactEmail: "lea@maison.example",
+      contactPhone: "+33 1 23 45 67 89",
+      contactUrl: "https://maison.example/contact",
+    });
+    const internal = [...answers[1], ...answers[2], ...answers[3]]
+      .filter((answer) => answer.internal === true)
+      .map((answer) => answer.value);
+    expect(internal).toEqual([
+      "https://maison.example",
+      "lea@maison.example",
+      "+33 1 23 45 67 89",
+      "https://maison.example/contact",
+    ]);
+    const contact = answers[3][0];
+    expect(contact?.value).toBe("Léa, Marketing");
+    expect(contact?.internal).toBeUndefined();
+  });
+
+  it("writes the networks with their formats, the formats of no network apart, in both languages", () => {
+    const fr = recapOf({
+      networks: ["instagram", "tiktok"],
+      formats: ["instagram_reel", "instagram_story", "ugc_photo"],
+    })[2];
+    expect(fr.map((answer) => answer.value)).toContain(
+      "Instagram : Reel, Story · TikTok · Photo UGC",
+    );
+    const en = recapOf(
+      {
+        networks: ["instagram"],
+        formats: ["instagram_reel"],
+      },
+      "en",
+    )[2];
+    expect(en.map((answer) => answer.value)).toContain("Instagram: Reel");
+  });
+
+  it("writes a country, a sector and a size on one line, and a yes or a no for the non-monetary offer", () => {
+    const one = recapOf({
+      primarySector: "beauty",
+      companySize: "sme",
+      offersNonMonetary: false,
+    });
+    expect(one[1].map((answer) => answer.value)).toContain(
+      "France · Beauté · PME",
+    );
+    expect(one[2].map((answer) => answer.value)).toContain(frMessages.field.no);
+  });
+
+  it("keeps the preview of the brand off the profile itself: it reads the creator view and the logo in force, never the profile nor the logo waiting (RUBS-5, D46)", () => {
+    const folder = "src/components/brand-profile/";
+    for (const file of ["BrandPreviewScreen.tsx", "use-brand-preview.ts"]) {
+      const source = readFileSync(`${folder}${file}`, "utf8");
+      expect(source, file).not.toMatch(/readBrandProfile|useBrandProfile\b/);
+      expect(source, file).not.toMatch(/pendingLogo\s*[=:.]|\.pendingLogo/);
+      expect(source, file).not.toMatch(/\bhref=\{(?!memberPageHref)/);
+    }
+    const hook = readFileSync(`${folder}use-brand-preview.ts`, "utf8");
+    expect(hook).toContain("readBrandCreatorView");
+    expect(hook).toContain("readBrandLogo");
+  });
+});

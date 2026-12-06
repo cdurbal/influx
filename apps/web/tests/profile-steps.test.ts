@@ -590,12 +590,11 @@ describe("RUF-08: the steps of what is missing, the folds and the screen of a br
         edit: true,
       });
     }
-    // Suspended: the page; a step asked is served frozen until E10.6 of 09 (the transition of §3).
+    // Suspended: the page, read only, whatever the address (E10.6, RG85): a step or the review asked is not served.
     expect(brandScreenOf("suspended", [], null)).toEqual({ kind: "profile" });
-    expect(brandScreenOf("suspended", [], 1)).toEqual({
-      kind: "step",
-      step: 1,
-      edit: true,
+    expect(brandScreenOf("suspended", [], 1)).toEqual({ kind: "profile" });
+    expect(brandScreenOf("suspended", ["legalName"], "review")).toEqual({
+      kind: "profile",
     });
     expect(brandQueryOfScreen({ kind: "step", step: 2, edit: false })).toBe(2);
     expect(brandQueryOfScreen({ kind: "review" })).toBe("review");

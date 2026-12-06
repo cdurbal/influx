@@ -225,7 +225,7 @@ function failureText(
   return t("record.unavailable");
 }
 
-function lookingLabel(
+export function lookingLabel(
   t: Translate,
   tBrand: TranslateBrand,
   group: BrandPageLookingGroup,
@@ -235,7 +235,7 @@ function lookingLabel(
     : t(`brandPage.looking.${group}`);
 }
 
-function workLabel(
+export function workLabel(
   t: Translate,
   tBrand: TranslateBrand,
   line: BrandPageWorkLine,
@@ -506,7 +506,7 @@ function BrandPageBody({
 }
 
 /** A section whose `h2` is read off screen (E05b.1-S07, S12): the glance and the facts. */
-function HiddenTitleSection({
+export function HiddenTitleSection({
   title,
   divider = true,
   data,
@@ -533,7 +533,7 @@ function HiddenTitleSection({
 }
 
 /** The presentation, cut at four lines; the button only when the text overflows them (E05b.1-CA07). */
-function Presentation({ text }: { text: string }) {
+export function Presentation({ text }: { text: string }) {
   const t = useTranslations("campaign");
   const tBrand = useTranslations("brandProfile");
   const paragraph = useRef<HTMLParagraphElement>(null);

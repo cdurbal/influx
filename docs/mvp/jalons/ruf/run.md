@@ -15,7 +15,7 @@
 | 06 | 06.md | commit | opus | high | dev-react-node | fait | C45 + dialogue C27, nom de fichier jamais lu ni montré ; consentement et visage mot pour mot ; droits 3 issues (RG73) ; aucun montant ; EC-RUF-06-1 à 5 |
 | 07 | 07.md | commit | sonnet | high | dev-react-node | fait | revue C20/C42, « Mon profil », étape seule ; états tenus ; course « ‹ Compte » corrigée ; couples E03.6-8 submitted ; EC-RUF-07-1 à 6 |
 | 08 | 08.md | commit | opus | high | dev-react-node | fait | C41 marque ?step=1..3 ; C46 : formats visibles seuls envoyés (RU-32) ; site interne, marqueur T1 ; C24 ; transition jusqu'à 09 ; EC-RUF-08-1 à 5 |
-| 09 | 09.md | commit | sonnet | high | dev-react-node | à faire | |
+| 09 | 09.md | commit | sonnet | high | dev-react-node | fait | revue E10.4, envoyé E10.5, profil E10.6, étape seule E10.7 ; 8 états ; aperçu creator-view seul ; 5 couples submitted ; EC-RUF-09-1 à 6 |
 | U | ux.md | ux | sonnet | high | expert-ux | à faire | |
 | F1 | F1.md | fondateur | — | — | fondateur | à faire | |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |

@@ -6,9 +6,10 @@
 // 1 023 px (RU-19), never a mask outside 05 §3, never a state that is not one of the mockup's, never a
 // line of another screen: `coupleProblems` says why.
 import type { Page } from "@playwright/test";
+import { connectAsMigrationRole } from "@influx/test-kit/db";
 import { randomInt } from "node:crypto";
 import { mailboxAddress, type Mailbox } from "../mailboxes";
-import { DOUBLE_ORIGIN } from "../servers";
+import { DOUBLE_ORIGIN, WEB_ORIGIN } from "../servers";
 import type { MaskKind } from "./compare";
 import { isMaskKind } from "./compare";
 import type { StyleProbe, VisualZone } from "./capture";
@@ -1879,6 +1880,244 @@ const BRAND_WIZARD_COUPLES: readonly VisualCouple[] = [
   ),
 ];
 
+// The review, the page sent once, « Mon profil de marque » and a step changed alone of a brand's profile (RUF-09; E10.4 to
+// E10.7, matrix of E10b-profil-marque-suite.md), against proto-profil-marque.html. The brand of the couple is written
+// through the API's own route, as its form would (the form is not under test here), then complete; the published
+// states are written by the base after the real submission (the decision of the review is L2C's).
+const BRAND_REVIEW = "[data-review]";
+const BRAND_PRESENTATION =
+  "Maison Azur dessine à Marseille des lunettes de soleil en acétate recyclé, pensées pour durer. Nous aimons les contenus lumineux, tournés dehors, qui montrent nos montures portées au quotidien.";
+const BRAND_SAME_ORIGIN = {
+  origin: WEB_ORIGIN,
+  "sec-fetch-site": "same-origin",
+} as const;
+
+/** What the mockup's brand has typed, and what the API requires besides (the markets, the role). */
+async function writeBrand(page: Page, complete: boolean): Promise<void> {
+  const patched = await page.request.patch(
+    `${WEB_ORIGIN}/api/v1/me/brand-profile`,
+    {
+      headers: BRAND_SAME_ORIGIN,
+      data: {
+        companyName: "Maison Azur",
+        presentation: BRAND_PRESENTATION,
+        ...(complete
+          ? {
+              primarySector: "beauty_personal_care",
+              companySize: "11_50",
+              targetMarkets: ["FR"],
+              workingLanguages: ["fr"],
+              topics: ["beauty"],
+              networks: ["instagram", "tiktok"],
+              formats: ["instagram_reel", "tiktok_video"],
+              audienceCountries: ["FR"],
+              contactRole: "marketing",
+            }
+          : {
+              primarySector: "beauty_personal_care",
+              companySize: "11_50",
+              topics: ["beauty"],
+              networks: ["instagram", "tiktok"],
+              formats: ["instagram_reel", "tiktok_video"],
+              workingLanguages: ["fr"],
+            }),
+      },
+    },
+  );
+  if (!patched.ok()) {
+    throw new Error(`the brand's profile was refused: ${patched.status()}`);
+  }
+}
+
+/** Submits the profile with the API's route, then the base decides it (published), as the review would. */
+async function publishBrand(page: Page): Promise<void> {
+  const submitted = await page.request.post(
+    `${WEB_ORIGIN}/api/v1/me/brand-profile/submit`,
+    { headers: BRAND_SAME_ORIGIN },
+  );
+  if (!submitted.ok()) {
+    throw new Error(`the brand's profile was not sent: ${submitted.status()}`);
+  }
+  const me = (await (
+    await page.request.get(`${WEB_ORIGIN}/api/v1/me`)
+  ).json()) as { email: string };
+  const sql = connectAsMigrationRole({ max: 1 });
+  try {
+    await sql`
+      update profiles.advertiser_profiles
+         set status = 'published', first_published_at = now()
+       where account_id = (select id from identity.accounts where email = ${me.email})`;
+  } finally {
+    await sql.end({ timeout: 1 });
+  }
+}
+
+/** The page again, as the tool opens it (the clock stays paused), once its marker is drawn. */
+async function reopenBrand(
+  page: Page,
+  path: string,
+  ready: string,
+): Promise<void> {
+  await page.goto(`${WEB_ORIGIN}${path}`, { waitUntil: "load" });
+  await page.locator(ready).first().waitFor({ state: "attached" });
+  await page.evaluate(() => document.fonts.ready);
+  await page.clock.runFor(SETTLE_DELAY_MS);
+  await page.evaluate(() => document.fonts.ready);
+}
+
+const BRAND_REVIEW_MATRIX: VisualCouple["matrix"] = [
+  { name: "E10.4-S01", mockup: "#wz-count", app: `${WIZARD} h1 + span` },
+  { name: "E10.4-S02", mockup: "#hvs", app: `${WIZARD} section h2` },
+  { name: "E10.4-S05", mockup: ".bcard", app: "[data-brand-card]" },
+  { name: "E10.4-S06", mockup: "a.go", app: "[data-preview-link]" },
+  { name: "E10.4-S07", mockup: "#recap section", app: RECAP_SECTION },
+  { name: "E10.4-S11", mockup: "[data-fix]", app: `${RECAP_SECTION} a` },
+  { name: "E10.4-S12", mockup: "#send", app: `${BRAND_REVIEW} button` },
+];
+
+function brandReviewCouple(
+  state: "verifier" | "verifier-complet",
+  complete: boolean,
+): VisualCouple {
+  const path = "/fr/compte/profil?step=verifier";
+  return {
+    id: `E10.4:${state}`,
+    mockup: { file: "proto-profil-marque.html", state },
+    app: {
+      front: "web",
+      path,
+      load: { space: "brand", options: { profile: "draft" } },
+      ready: `${WIZARD} section h2`,
+      prepare: async (page) => {
+        await writeBrand(page, complete);
+        await reopenBrand(page, path, `${RECAP_SECTION} dd`);
+      },
+    },
+    structure: { mockup: ".m-page", app: ACCOUNT_PAGE },
+    parts: [],
+    matrix: BRAND_REVIEW_MATRIX,
+    zones: [{ name: "content", mockup: ".m-page", app: ACCOUNT_PAGE }],
+    masks: [],
+    // The addresses of the links.
+    variables: [/(?<=\/url: ).+/],
+  };
+}
+
+const BRAND_SENT_COUPLE: VisualCouple = {
+  id: "E10.5:envoye",
+  mockup: { file: "proto-profil-marque.html", state: "envoye" },
+  app: {
+    front: "web",
+    path: "/fr/compte/profil?step=verifier",
+    load: { space: "brand", options: { profile: "draft" } },
+    ready: `${WIZARD} section h2`,
+    prepare: async (page) => {
+      await writeBrand(page, true);
+      await reopenBrand(
+        page,
+        "/fr/compte/profil?step=verifier",
+        `${RECAP_SECTION} dd`,
+      );
+      await page.locator(`${BRAND_REVIEW} button`).first().click();
+      await page.locator("[data-sent]").waitFor({ state: "attached" });
+      await page.clock.runFor(SETTLE_DELAY_MS);
+    },
+  },
+  structure: { mockup: ".m-page", app: ACCOUNT_PAGE },
+  parts: [],
+  matrix: [
+    {
+      name: "E10.5-S01",
+      mockup: "#sent-page .page-head",
+      app: "[data-sent] > header",
+    },
+    {
+      name: "E10.5-S02",
+      mockup: ".notice--success",
+      app: "[data-sent-notice]",
+    },
+    { name: "E10.5-S03", mockup: ".steps-next", app: "[data-sent] ol" },
+  ],
+  zones: [{ name: "content", mockup: ".m-page", app: ACCOUNT_PAGE }],
+  masks: [],
+  // The addresses of the links, and the time of the sending (the server's, never the frozen clock's).
+  variables: [/(?<=\/url: ).+/, /(?<=aujourd'hui à )\d{1,2}(?: h |:)\d{2}/],
+};
+
+const BRAND_PROFILE_COUPLE: VisualCouple = {
+  id: "E10.6:profil",
+  mockup: { file: "proto-profil-marque.html", state: "profil" },
+  app: {
+    front: "web",
+    path: "/fr/compte/profil",
+    load: { space: "brand", options: { profile: "draft" } },
+    ready: `${WIZARD} section h2`,
+    prepare: async (page) => {
+      await writeBrand(page, true);
+      await publishBrand(page);
+      await reopenBrand(page, "/fr/compte/profil", `${PROFILE_PAGE} li a`);
+    },
+  },
+  structure: { mockup: ".m-page", app: ACCOUNT_PAGE },
+  parts: [],
+  matrix: [
+    { name: "E10.6-S01", mockup: "#hub h1", app: `${PROFILE_PAGE} h1` },
+    {
+      name: "E10.6-S02",
+      mockup: "#hub .page-head__row a",
+      app: "[data-preview-link]",
+    },
+    { name: "E10.6-S03", mockup: ".tasks li", app: `${PROFILE_PAGE} li` },
+    {
+      name: "E10.6-S07",
+      mockup: "#hub > p.sm.c2",
+      app: `${PROFILE_PAGE} > p:last-child`,
+    },
+  ],
+  zones: [{ name: "content", mockup: ".m-page", app: ACCOUNT_PAGE }],
+  masks: [],
+  // The addresses of the links.
+  variables: [/(?<=\/url: ).+/],
+};
+
+const BRAND_EDIT_COUPLE: VisualCouple = {
+  id: "E10.7:modif-2",
+  mockup: { file: "proto-profil-marque.html", state: "modif-2" },
+  app: {
+    front: "web",
+    path: "/fr/compte/profil",
+    load: { space: "brand", options: { profile: "draft" } },
+    ready: `${WIZARD} section h2`,
+    prepare: async (page) => {
+      await writeBrand(page, true);
+      await publishBrand(page);
+      await reopenBrand(
+        page,
+        "/fr/compte/profil?step=2",
+        `${WIZARD} section h2`,
+      );
+    },
+  },
+  structure: { mockup: ".m-page", app: ACCOUNT_PAGE },
+  parts: [],
+  matrix: [
+    { name: "E10.7-S01", mockup: "#wz-title", app: `${WIZARD} h1` },
+    { name: "E10.7-S04", mockup: "#next", app: `${WIZARD_FOOT} > button` },
+  ],
+  zones: [{ name: "content", mockup: ".m-page", app: ACCOUNT_PAGE }],
+  masks: [],
+  // The addresses of the links.
+  variables: [/(?<=\/url: ).+/],
+};
+
+const BRAND_REVIEW_COUPLES: readonly VisualCouple[] = [
+  brandReviewCouple("verifier", false),
+  brandReviewCouple("verifier-complet", true),
+  BRAND_SENT_COUPLE,
+  BRAND_PROFILE_COUPLE,
+  BRAND_EDIT_COUPLE,
+];
+
 const ENTRY_ROOT = '[data-theme="keo"] > .min-h-dvh';
 const ENTRY_HEADER = `${ENTRY_ROOT} > header`;
 const ENTRY_MAIN = `${ENTRY_ROOT} > main`;
@@ -2444,6 +2683,8 @@ export const VISUAL_COUPLES: readonly VisualCouple[] = [
   ...WIZARD_COUPLES,
   // RUF-08: the three steps of the wizard of a brand's profile (E10.1 to E10.3).
   ...BRAND_WIZARD_COUPLES,
+  // RUF-09: the review, the page sent once, « Mon profil de marque » and a step changed alone (E10.4 to E10.7).
+  ...BRAND_REVIEW_COUPLES,
 ];
 
 const COUPLE_ID = /^(E\d{2}[a-z]?(?:\.\d)?):([a-z0-9-]+)$/;

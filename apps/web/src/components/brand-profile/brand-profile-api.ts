@@ -17,6 +17,10 @@ import {
   type UpdateBrandProfileBody,
   type UpdateBrandProfileResponse,
 } from "@influx/contracts/brand-profile";
+import {
+  brandCreatorViewResponseSchema,
+  type BrandCreatorViewResponse,
+} from "@influx/contracts/campaign-creator-view";
 import { callRelay, type RelayResult } from "@influx/web-platform/relay-client";
 
 const PROFILE_PATH = "/v1/me/brand-profile";
@@ -67,4 +71,19 @@ export function removeBrandLogo(): Promise<
   RelayResult<BrandLogoRemovalResponse>
 > {
   return callRelay("DELETE", LOGO_PATH, brandLogoRemovalResponseSchema);
+}
+
+/**
+ * What a creator reads of this brand, as the platform serves it (RUD-07, E10-Q17): the validated values of the
+ * public view, `brand: null` while the profile is not published. Never the profile itself (`GET` above), which holds
+ * the website and the contact person (RUF-S §4).
+ */
+export function readBrandCreatorView(): Promise<
+  RelayResult<BrandCreatorViewResponse>
+> {
+  return callRelay(
+    "GET",
+    `${PROFILE_PATH}/creator-view`,
+    brandCreatorViewResponseSchema,
+  );
 }

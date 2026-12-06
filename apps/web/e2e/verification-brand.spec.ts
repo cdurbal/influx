@@ -25,8 +25,8 @@ import {
 } from "./support/verification";
 
 /**
- * The page that holds block 4 until 09 (RUF-08): a draft opens on its wizard without a step, the block
- * stays on the page of transition of `?step=review`.
+ * The page that holds the line of the badge for a draft (RUF-09): a draft opens on its wizard without a
+ * step, the line sits under the recap of the review, `?step=review`.
  */
 const BRAND_PAGE = {
   fr: `${PROFILE.fr}?step=review`,
@@ -55,10 +55,9 @@ test("a brand asks for the badge « Marque vérifiée » in French, from the pro
   // impossible BEFORE any button (CA26), the publication of the profile untouched.
   await open(page, BRAND_PAGE.fr);
   const block = brandBlock(page);
-  await expect(block).toContainText(copy.brandBlock.status.none);
+  await expect(block).toContainText(brand.badgeLine.toRequest);
   await expect(block).toContainText(copy.brandBlock.affirms);
   await expect(block).toContainText(copy.brandBlock.noDomain);
-  await expect(block).toContainText(brand.layer.internal);
   await expect(block.locator("a")).toHaveCount(0);
   await expect(block.locator("[data-badge]")).toHaveCount(0);
   await expectNothingForbidden(page, '[data-section="verification"]');
@@ -68,7 +67,7 @@ test("a brand asks for the badge « Marque vérifiée » in French, from the pro
   // request exists yet (RG49, RG50, RG53).
   await setWebsiteDomain(accountId, "maison-e2e.example");
   await reload(page);
-  await block.getByRole("link", { name: copy.brandBlock.cta.start }).click();
+  await block.getByRole("link", { name: brand.badgeLine.title }).click();
   await expect(page).toHaveURL(new RegExp(`${BRAND_JOURNEY.fr}$`));
   await expect(title(page)).toHaveText(copy.brand.title);
   await expect(page.locator("[data-step]")).toHaveText(
@@ -164,11 +163,11 @@ test("a brand asks for the badge « Marque vérifiée » in French, from the pro
     registration_country_code: "FR",
     registration_number: "123 456 789",
   });
-  // The way back leads to the profile, a draft on its wizard (RUF-08); block 4 is on the page of transition, its meta's link.
+  // The way back leads to the profile, a draft on its wizard (RUF-08); the line of the badge is on the review (RUF-09).
   await page.getByRole("link", { name: copy.brand.sent.back }).click();
   await expect(title(page)).toHaveText(brand.wizard.title);
   await page.locator("[data-to-check]").click();
-  await expect(title(page)).toHaveText(brand.page.title);
+  await expect(page.locator("[data-review]")).toBeVisible();
   await expect(block).toContainText(
     new RegExp(
       fixed(copy.state.requested).replace(/\s+$/, "") +
@@ -177,7 +176,7 @@ test("a brand asks for the badge « Marque vérifiée » in French, from the pro
   );
   // the domain code still lives: the one link leads back to it (L2FU-1), never a second request
   await expect(block.locator("a")).toHaveCount(1);
-  await expect(block.locator("a")).toHaveText(copy.brandBlock.cta.see);
+  await expect(block.locator("a")).toHaveText(brand.badgeLine.title);
 
   // The agent refuses (the database writes what his door writes): the reason of the closed list, its
   // text, what to do next; asked again at once, the delay left is the real Retry-After (RG56, RG60).
@@ -190,7 +189,7 @@ test("a brand asks for the badge « Marque vérifiée » in French, from the pro
   );
   await expect(refusal).toContainText(copy.brand.refusal.next.fixDetails);
   await expectNothingForbidden(page, '[data-section="verification"]');
-  await block.getByRole("link", { name: copy.brandBlock.cta.restart }).click();
+  await block.getByRole("link", { name: brand.badgeLine.title }).click();
   // the journey says the refusal too, above a new start (RUI-T5), as a warning and not as an error
   const previous = main.locator('[data-reason="registration_not_found"]');
   await expect(previous).toContainText(
@@ -239,13 +238,10 @@ test("a brand asks for the badge in English at 375 px: block 4, the domain code,
   const agent = await seedColleague("agent", "Noa");
 
   await open(page, BRAND_PAGE.en);
-  // No accordion left (RUF-08): block 4 is a section of the page, open.
-  await expect(
-    page.getByRole("heading", { name: brand.section.verification }),
-  ).toBeVisible();
+  // The line of the badge is a row of the review, no section of its own (RUF-09).
   const block = brandBlock(page);
-  await expect(block).toContainText(copy.brandBlock.status.none);
-  await expect(block.getByRole("link")).toHaveText(copy.brandBlock.cta.start);
+  await expect(block).toContainText(brand.badgeLine.toRequest);
+  await expect(block.getByRole("link")).toHaveText(brand.badgeLine.title);
   await block.getByRole("link").click();
   await expect(page).toHaveURL(new RegExp(`${BRAND_JOURNEY.en}$`));
   await expect(page.locator("[data-preview]")).toContainText(
@@ -287,10 +283,7 @@ test("a brand asks for the badge in English at 375 px: block 4, the domain code,
   // A badge past its validity is written as such, dated, with the way to refresh it (RG54, RG97).
   await grantBrandAsAgent(accountId, agent.accountId, "to_refresh");
   await open(page, BRAND_PAGE.en);
-  // No accordion left (RUF-08): block 4 is a section of the page, open.
-  await expect(
-    page.getByRole("heading", { name: brand.section.verification }),
-  ).toBeVisible();
+  // The line of the badge is a row of the review, no section of its own (RUF-09).
   await expect(block.locator('[data-badge="brand_verified"]')).toContainText(
     new RegExp(
       "Brand verified on \\w+ \\d{1,2}, 20\\d\\d — verification needs refreshing\\.",
@@ -300,7 +293,7 @@ test("a brand asks for the badge in English at 375 px: block 4, the domain code,
   await expect(
     block.locator('[data-badge-notice="verif.expiry.brandToRefresh"]'),
   ).toContainText(fixed(copy.verif.expiry.brandToRefresh));
-  await block.getByRole("link", { name: copy.brandBlock.cta.refresh }).click();
+  await block.getByRole("link", { name: brand.badgeLine.title }).click();
   await expect(
     page.getByRole("main").getByText(copy.brand.affirm.refresh),
   ).toBeVisible();

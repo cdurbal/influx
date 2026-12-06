@@ -3,10 +3,11 @@ import {
   memberPageLocale,
   memberPageMetadata,
 } from "@/components/auth/AuthPage";
-import { CreatorPreviewScreen } from "@/components/creator-profile/CreatorPreviewScreen";
+import { AccountProfilePreviewScreen } from "@/components/account/AccountProfilePreviewScreen";
 
-// "Ce que voit une marque" (17 §5.2, C2; 07 RG104): the creator reads his own card as the platform serves
-// it, before and after an introduction, French path, behind the session. Any other role finds no such page.
+// "Ce que voit une marque" / "Ce que voit un créateur" (17 §5.2, C2; 07 RG104; 06 RG73): the member reads his own
+// card (a creator) or his own page (a brand) as the platform serves it, French path, behind the session; the screen
+// follows the role of the session. Any other role finds no such page.
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/compte/profil/apercu">): Promise<Metadata> {
@@ -19,5 +20,5 @@ export default async function ProfilePreviewPage({
 }: PageProps<"/[locale]/compte/profil/apercu">) {
   const { locale } = await params;
   memberPageLocale(locale, "accountProfilePreview", "compte/profil/apercu");
-  return <CreatorPreviewScreen />;
+  return <AccountProfilePreviewScreen />;
 }

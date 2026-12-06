@@ -1,6 +1,8 @@
 {
   "publish": {
-    "missing": "{count, plural, one {# piece of information is} other {# pieces of information are}} missing to submit your profile: {fields}."
+    "missing": "{count, plural, one {# piece of information is} other {# pieces of information are}} missing to submit your profile: {fields}.",
+    "missingTitle": "{count, plural, one {# detail is missing to send your profile} other {# details are missing to send your profile}}",
+    "missingItem": "Step {step, number} — {field}"
   },
   "layer": {
     "public": "Visible to all creators.",
@@ -11,7 +13,9 @@
     "pending": "Your profile is being reviewed by the INFLUX team.",
     "pendingWithPublished": "Your changes are being reviewed. Your profile remains visible in its previous version.",
     "rejected": "Your profile was not published: {reason}",
-    "revisionRefused": "Your changes were not published: {reason} Your profile remains visible in its previous version."
+    "revisionRefused": "Your changes were not published: {reason} Your profile remains visible in its previous version.",
+    "pendingFields": "Being reviewed: {fields}.",
+    "fix": "Correct my profile"
   },
   "website": {
     "normalized": "We kept the domain {domain}. A contact page belongs in step 3, “Your contact person”."
@@ -186,22 +190,16 @@
     "draft": "Draft",
     "pending_review": "Awaiting review",
     "published": "Published",
-    "rejected": "Rejected",
+    "rejected": "To correct",
     "suspended": "Suspended"
   },
   "statusText": {
     "draft": "Not visible to creators.",
-    "pendingSince": "Submitted on {date}. Answer within 1 business day. You can still edit your profile.",
-    "published": "Your profile is published. You can edit it here: the name, logo, presentation, website, contact role and main sector are reviewed by the INFLUX team before they are visible; everything else applies at once.",
+    "pendingSince": "Submitted on {date}. An INFLUX account manager reviews it. You can still edit your profile.",
+    "published": "Your profile is published. You can edit it here: the name, logo, presentation, website, contact role and main sector are reviewed by the INFLUX team before they take effect; everything else applies at once.",
     "rejectedReason": "the INFLUX team will tell you why. Fix your profile, then submit it again.",
     "suspended": "Your profile is suspended: it can no longer be edited. Contact the INFLUX team to find out more.",
     "rejectedNext": "Fix your profile, then submit it again."
-  },
-  "section": {
-    "identity": "1. Public identity",
-    "expectations": "2. What I am looking for",
-    "contact": "3. Your contact person",
-    "verification": "4. Verification"
   },
   "fields": {
     "companyName": {
@@ -304,12 +302,7 @@
     "done": "Profile sent. An INFLUX account manager reviews it.",
     "unavailable": "We couldn't submit your profile. Your information is kept; try again in a moment.",
     "unsaved": "Your latest changes are not saved yet. Try again in a few seconds.",
-    "explain": "The button stays active: if information is missing, it is named above.",
     "locked": "Your profile can't be submitted in this state."
-  },
-  "progress": {
-    "title": "To submit",
-    "allSet": "All the required information is filled in."
   },
   "logo": {
     "label": "Logo",
@@ -410,13 +403,29 @@
       }
     },
     "draftNote": "no creator sees it before it is published",
-    "salesFold": "For your INFLUX account manager, optional ({count, number})"
+    "salesFold": "For your INFLUX account manager, optional ({count, number})",
+    "review": {
+      "count": "Review",
+      "remaining": "Only the review left",
+      "title": "Check and send",
+      "intro": "Read your profile again. An INFLUX account manager reviews it before publishing it. In the meantime, you can already prepare a draft campaign.",
+      "afterNote": "You will be able to edit your profile once it is published, from “My brand profile”."
+    },
+    "backToStep": "Back to step {step, number}",
+    "profileAnnounce": "My brand profile.",
+    "editNote": "Changes are saved as you type"
   },
   "preview": {
     "toggle": "Preview",
     "heading": "What a creator sees",
     "never": "never the website or your contact person's contact details",
-    "presentationPlaceholder": "Your presentation will appear here."
+    "presentationPlaceholder": "Your presentation will appear here.",
+    "fullPage": "See the full page, as a creator does",
+    "newTab": "(opens in a new tab)",
+    "explain": "Exactly what the platform serves a creator, nothing more.",
+    "loading": "Loading the preview…",
+    "unavailable": "We cannot show the preview right now. Try again in a few minutes.",
+    "empty": "No creator sees your page for now. The preview appears once your profile is published."
   },
   "formats": {
     "legend": "Networks and formats",
@@ -425,5 +434,49 @@
     "ugc": "UGC (content delivered to the brand)",
     "shown": "{network} formats shown.",
     "hidden": "{network} formats hidden, kept while the page stays open."
+  },
+  "recap": {
+    "sectionTitle": "{step, number}. {title}",
+    "edit": "Edit",
+    "toComplete": "To complete: {field}",
+    "private": "{value} (private)",
+    "logoAdded": "added",
+    "logoMissing": "not added yet (recommended)",
+    "name": "Name",
+    "countrySectorSize": "Country · sector · size",
+    "audienceCountries": "Audience countries",
+    "markets": "Markets",
+    "topics": "Topics",
+    "networksFormats": "Networks and formats",
+    "contact": "Contact person",
+    "roleToSpecify": "role to specify",
+    "empty": "—"
+  },
+  "badgeLine": {
+    "title": "“Brand verified” badge",
+    "toRequest": "To request"
+  },
+  "sent": {
+    "at": "sent today at {time}",
+    "notice": "Your profile has been sent to INFLUX. An account manager reviews it; you will receive an e-mail when it is published or if it needs correcting.",
+    "announce": "Profile sent to INFLUX.",
+    "next": {
+      "title": "What happens next",
+      "review": "An INFLUX account manager reviews your profile: name, logo, presentation, sector.",
+      "published": "Once published, it is visible to creators, and your campaigns can be sent.",
+      "badge": "You can also request the “Brand verified” badge from “My brand profile”."
+    },
+    "prepareCampaign": "Prepare a campaign in the meantime",
+    "searchCreators": "Search for creators"
+  },
+  "lines": {
+    "complete": "Complete",
+    "incomplete": "To complete",
+    "enrich": "To enrich: {field}",
+    "enrichField": {
+      "logo": "logo",
+      "usageRights": "usage rights"
+    },
+    "help": "Each line reopens its own step; your changes are saved as you type."
   }
 }

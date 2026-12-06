@@ -494,10 +494,10 @@ describe("the translation files of the brand verification (06 RG50, RG84; fiche 
 
   it("promises no publication and no validation: asking for the badge only counts in the completeness", () => {
     expect(frVerification.brandBlock.optional).toContain(
-      "sans rien promettre sur la validation ni sur la publication",
+      "ne promet rien sur sa validation ni sur sa publication",
     );
     expect(enVerification.brandBlock.optional).toContain(
-      "promises nothing about the review or the publication",
+      "promises nothing about its review or its publication",
     );
   });
 
@@ -515,8 +515,12 @@ describe("the translation files of the brand verification (06 RG50, RG84; fiche 
     );
   });
 
-  it("uses a section title for block 4 in both languages", () => {
-    expect(frBrandProfile.section.verification).toBe("4. Vérification");
-    expect(enBrandProfile.section.verification).toBe("4. Verification");
+  it("names the badge by a line of the review and of the profile, in both languages, with no section title left (RUF-09)", () => {
+    expect(frBrandProfile.badgeLine.title).toBe("Badge « Marque vérifiée »");
+    expect(enBrandProfile.badgeLine.title).toBe("“Brand verified” badge");
+    expect(frBrandProfile).not.toHaveProperty("section");
+    expect(enBrandProfile).not.toHaveProperty("section");
+    expect(frVerification.brandBlock).not.toHaveProperty("status");
+    expect(enVerification.brandBlock).not.toHaveProperty("status");
   });
 });

@@ -7,6 +7,7 @@
 // and `more` from the same answer (E05b.1-CA05), with neither network, format nor country (E05b.1-S17). No website,
 // no contact, no identifier of the brand is in either answer, and none is added here (D46, RU-23, RU-24). Every word
 // is `labels`', none of this file's.
+import type { CampaignBrandView } from "@influx/contracts/campaign-creator-view";
 import type {
   OpenCampaignBrandCampaignsResponse,
   OpenCampaignRecordResponse,
@@ -48,9 +49,8 @@ export type BrandPageCampaign = {
   deadline: string | null;
 };
 
-export type BrandPageView = {
-  /** The title of the campaign the page was opened from: the way back names it (E05b.1-CA01). */
-  campaignTitle: string | null;
+/** What the page of a brand says of the brand itself: the head, the glance, the presentation, what it looks for. */
+export type BrandPageBody = {
   name: string;
   hasLogo: boolean;
   /** The whole sentence of the badge with its date (06 RG53, 08 RG4); null when no badge is served. */
@@ -59,6 +59,13 @@ export type BrandPageView = {
   meta: string;
   presentation: string | null;
   companySize: string | null;
+  looking: { group: BrandPageLookingGroup; items: string[] }[];
+  work: { line: BrandPageWorkLine; value: string }[];
+};
+
+export type BrandPageView = BrandPageBody & {
+  /** The title of the campaign the page was opened from: the way back names it (E05b.1-CA01). */
+  campaignTitle: string | null;
   facts: BrandPageFact[];
   campaigns: BrandPageCampaign[];
   /** The campaigns served (the anchor among them: 1 at least); `more` says the brand has others. */
@@ -66,8 +73,6 @@ export type BrandPageView = {
   more: boolean;
   /** The nearest deadline served, written; null when none is. */
   nearestDeadline: string | null;
-  looking: { group: BrandPageLookingGroup; items: string[] }[];
-  work: { line: BrandPageWorkLine; value: string }[];
 };
 
 /** The separator of the sector and the country, posed by the code (jalons/rui/textes.md E05b.1). */
@@ -77,37 +82,18 @@ function textOrNull(text: string | null): string | null {
   return text === null || text.trim() === "" ? null : text;
 }
 
-export function brandPageViewOf(
-  record: OpenCampaignRecordResponse,
-  campaigns: OpenCampaignBrandCampaignsResponse,
+/**
+ * The brand itself, from the public view of its profile alone (`campaignBrandViewSchema`): shared by the page a creator
+ * reads under a campaign and by the preview the brand reads of its own profile (jalons/ruf, commit 09).
+ */
+export function brandBodyOf(
+  brand: CampaignBrandView,
   labels: BrandPageLabels,
-): BrandPageView {
-  const { brand } = record;
+): BrandPageBody {
   const sector = optionText("reference.sector", brand.primarySector, labels);
   const country = labels.country(brand.country);
 
-  const facts: BrandPageFact[] = record.comparedFacts.brand.map((fact) =>
-    fact.kind === "topic"
-      ? {
-          kind: "topic",
-          count: fact.topics.length,
-          topics: labels.list(
-            optionList("reference.topic", fact.topics, labels),
-          ),
-        }
-      : { kind: "audience_country", country: labels.country(fact.country) },
-  );
-
-  const listed: BrandPageCampaign[] = campaigns.items.map((item) => ({
-    id: item.id,
-    title: item.campaign.title,
-    deadline:
-      item.campaign.applicationsCloseOn === null
-        ? null
-        : labels.civilDate(item.campaign.applicationsCloseOn),
-  }));
-
-  const looking: BrandPageView["looking"] = [
+  const looking: BrandPageBody["looking"] = [
     {
       group: "topics" as const,
       items: optionList("reference.topic", brand.topics, labels),
@@ -162,20 +148,53 @@ export function brandPageViewOf(
   );
 
   return {
-    campaignTitle: record.campaign.title,
     name: brand.companyName,
     hasLogo: brand.hasLogo,
     badge: brand.badge === null ? null : labels.badge(brand.badge.since),
     meta: sector === null ? country : `${sector}${META_SEPARATOR}${country}`,
     presentation: textOrNull(brand.presentation),
     companySize: optionText("companySize", brand.companySize, labels),
+    looking,
+    work,
+  };
+}
+
+export function brandPageViewOf(
+  record: OpenCampaignRecordResponse,
+  campaigns: OpenCampaignBrandCampaignsResponse,
+  labels: BrandPageLabels,
+): BrandPageView {
+  const { brand } = record;
+
+  const facts: BrandPageFact[] = record.comparedFacts.brand.map((fact) =>
+    fact.kind === "topic"
+      ? {
+          kind: "topic",
+          count: fact.topics.length,
+          topics: labels.list(
+            optionList("reference.topic", fact.topics, labels),
+          ),
+        }
+      : { kind: "audience_country", country: labels.country(fact.country) },
+  );
+
+  const listed: BrandPageCampaign[] = campaigns.items.map((item) => ({
+    id: item.id,
+    title: item.campaign.title,
+    deadline:
+      item.campaign.applicationsCloseOn === null
+        ? null
+        : labels.civilDate(item.campaign.applicationsCloseOn),
+  }));
+
+  return {
+    ...brandBodyOf(brand, labels),
+    campaignTitle: record.campaign.title,
     facts,
     campaigns: listed,
     count: listed.length,
     more: campaigns.more,
     nearestDeadline:
       listed.find((item) => item.deadline !== null)?.deadline ?? null,
-    looking,
-    work,
   };
 }

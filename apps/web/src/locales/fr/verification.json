@@ -450,12 +450,9 @@
     }
   },
   "brandBlock": {
-    "status": {
-      "none": "Badge « Marque vérifiée » : non demandé."
-    },
     "affirms": "Ce que le badge affirme : le domaine de votre site vous appartient et votre société est immatriculée dans un registre public. Il n'affirme ni solvabilité, ni sérieux, ni qualité.",
-    "optional": "Le badge n'est pas nécessaire pour soumettre votre profil : le demander compte dans la complétude, sans rien promettre sur la validation ni sur la publication du profil.",
-    "noDomain": "Votre profil peut être publié sans domaine, mais le badge ne peut pas être demandé : renseignez d'abord le site de votre marque, dans « Identité publique ».",
+    "optional": "Le badge n'est pas nécessaire pour envoyer votre profil. Le demander ne promet rien sur sa validation ni sur sa publication.",
+    "noDomain": "Votre profil peut être publié sans domaine, mais le badge ne peut pas être demandé : renseignez d'abord le site de votre marque, à l'étape 1, « Votre marque ».",
     "cta": {
       "start": "Demander le badge",
       "resume": "Reprendre la demande",
@@ -543,7 +540,7 @@
       "title": "Demande envoyée",
       "body": "Demande envoyée. Un agent INFLUX contrôlera votre domaine et votre immatriculation.",
       "keepCode": "Laissez le code en place sur votre domaine jusqu'à ce que le contrôle soit enregistré. Vous pourrez alors le retirer.",
-      "state": "L'état de la demande est visible dans le bloc « Vérification » de votre profil de marque.",
+      "state": "L'état de la demande est visible sur « Mon profil de marque », à la ligne du badge.",
       "back": "Voir l'état sur mon profil de marque"
     },
     "done": {

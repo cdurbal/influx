@@ -266,8 +266,9 @@ export const BRAND_JOURNEY = {
   fr: "/fr/compte/profil/marque-verifiee",
   en: "/en/account/profile/verified-brand",
 } as const;
+/** The row of the badge (C06, RUF-09): its title link, its sub line `data-section="verification"` and its meta. */
 export const brandBlock = (page: Page) =>
-  page.locator('[data-section="verification"]');
+  page.locator('li:has([data-section="verification"])');
 
 /** The domain of the brand's site, as the autosave of the profile stores it (06 RG17, CA26). */
 export async function setWebsiteDomain(

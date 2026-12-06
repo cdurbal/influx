@@ -1,15 +1,14 @@
 "use client";
 
-// "Mon profil de marque" (docs/mvp/17 §4.2, M2; 06 RG3, RG5, RG9, RG82 to RG85; RU-32; jalons/ruf, commit 08,
-// modele-archi.md §1 to §3, modele-ux.md §1, §2, §5): the wizard of three steps (E10.1 to E10.3) in the frame C41, and
-// until 09 a page of transition for the review and the page of the profile (the state, what is missing named as links
-// to its step, the submission never disabled, the verification, the steps). The step is in the address (`?step=`,
-// written by `history` and read by `useSearchParams`, the page reloading nothing); a draft without one opens on its
-// first step still incomplete; the focus and an announcement follow each change of screen. Every hook lives here,
-// above the screens, so that a change of step loses nothing (`flush()` sends what the pause still holds). This file
-// draws; the state is use-brand-profile.ts, the rules brand-profile-steps.ts, brand-profile-view.ts and apps/api.
-// The page of a brand: a creator reaches a page that does not exist, as the API answers (T14.3). No amount, rate, net
-// or price (CLAUDE.md §2, D48, D78).
+// "Mon profil de marque" (docs/mvp/17 §4.2, M2; 06 RG3, RG5, RG7, RG9, RG82 to RG85; RU-32; jalons/ruf, commits 08 and
+// 09, modele-archi.md §1 to §3, modele-ux.md §1 to §3, §5): the wizard of three steps (E10.1 to E10.3) and its review
+// (E10.4) in the frame C41, the page sent once (E10.5), the page of the profile (E10.6) and a step changed alone from
+// it (E10.7). The step is in the address (`?step=`, written by `history` and read by `useSearchParams`, the page
+// reloading nothing); a draft without one opens on its first step still incomplete; the focus and an announcement
+// follow each change of screen. Every hook lives here, above the screens, so that a change of step loses nothing
+// (`flush()` sends what the pause still holds). This file draws; the state is use-brand-profile.ts, the rules
+// brand-profile-steps.ts, brand-profile-view.ts and apps/api. The page of a brand: a creator reaches a page that does
+// not exist, as the API answers (T14.3). No amount, rate, net or price (CLAUDE.md §2, D48, D78).
 import { notFound, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -37,7 +36,6 @@ import {
 import { useLeavingPage } from "@/components/member/use-leaving-page";
 import { useSamePageLinks } from "@/components/member/use-same-page-links";
 import { ActionLink } from "@/components/member/ui/ActionLink";
-import { actionLinkClasses } from "@/components/member/ui/action-link-classes";
 import { useAnnouncer } from "@/components/member/ui/Announcer";
 import { Button } from "@/components/member/ui/Button";
 import { LayerBadge } from "@/components/member/ui/LayerBadge";
@@ -49,11 +47,8 @@ import { Wizard } from "@/components/member/ui/Wizard";
 import { cn } from "@/components/ui/class-names";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { ChevronLeftIcon } from "@/components/ui/icons";
-import { BrandVerificationBlock } from "@/components/verification/BrandVerificationBlock";
-import {
-  useBrandVerification,
-  type BrandVerificationState,
-} from "@/components/verification/use-brand-verification";
+import { useBrandBadgeRow } from "@/components/verification/BrandBadgeRow";
+import { useBrandVerification } from "@/components/verification/use-brand-verification";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import {
@@ -66,11 +61,14 @@ import {
 } from "@/lib/member-paths";
 import { BrandLivePreview } from "./BrandLivePreview";
 import {
-  PROFILE_CARD_CLASSES,
   PROFILE_PAGE_CLASSES,
   SECTION_FIELDSET_CLASSES,
-  SECTION_TITLE_CLASSES,
 } from "./brand-profile-classes";
+import { BrandMyProfile } from "./BrandMyProfile";
+import { BrandReview } from "./BrandReview";
+import { BrandSent } from "./BrandSent";
+import { BrandStateLine } from "./BrandStateNotices";
+import { brandRecapOf } from "./brand-recap";
 import { profileOptionsOf } from "./brand-profile-options";
 import {
   BRAND_STEPS,
@@ -78,18 +76,14 @@ import {
   minutesLeftOf,
   missingOfStep,
   queryOfScreen,
-  stepOfRequired,
   stepStatesOf,
   stepsToCompleteOf,
   type BrandScreen,
   type BrandStep,
 } from "./brand-profile-steps";
 import {
-  canSubmit,
   controlIdOfRequired,
   formatSavedTime,
-  isEditable,
-  labelKeyOfRequired,
   summaryOf,
   type RequiredCode,
 } from "./brand-profile-view";
@@ -99,14 +93,12 @@ import {
   BrandIdentityFields,
   type FieldsProps,
 } from "./ProfileFields";
-import { ProfileStateNotice } from "./ProfileStateNotice";
 import { useBrandLogo } from "./use-brand-logo";
-import { useBrandProfile, type BrandProfileState } from "./use-brand-profile";
-
-/** Two texts of a link of the page of transition, the step then what it holds: « Votre marque — Nom de la marque ». */
-function joined(first: string, second: string): string {
-  return `${first} — ${second}`;
-}
+import {
+  useBrandProfile,
+  type BrandProfileState,
+  type SubmitOutcome,
+} from "./use-brand-profile";
 
 /** The key of a screen, for the effects that follow a change of it (a step, the review, the page of the profile). */
 function screenKeyOf(screen: BrandScreen): string {
@@ -252,7 +244,23 @@ function LoadedProfile({
   const verification = useBrandVerification({
     onSignedOut: () => signedOut(null),
   });
-  const editable = isEditable(profile.status);
+  const badgeRow = useBrandBadgeRow({
+    verification,
+    hasDomain: draft.website.trim() !== "",
+  });
+  // The answers of the review and of the read-only page; a logo in force or waiting is « ajouté », null while unread.
+  const logoAdded =
+    logo.phase === "ready"
+      ? logo.logo !== null || logo.pendingLogo !== null
+      : null;
+  const answers = brandRecapOf({
+    t,
+    locale,
+    draft,
+    country: profile.country,
+    options,
+    logoAdded,
+  });
 
   // The step is the address's (RU-32): `?step=` read as Next follows it, a gesture of step writing the history.
   const searchParams = useSearchParams();
@@ -294,6 +302,8 @@ function LoadedProfile({
   const { flush } = state;
   const [left, setLeft] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
+  // The profile has just been sent: E10.5 tells it once, on the page of the profile, until the member goes elsewhere.
+  const [sent, setSent] = useState(false);
   // A step opened from the review leads back to it (« Revenir à la vérification »): kept in memory, never in the URL.
   const [origin, setOrigin] = useState({ key: screenKey, fixing: false });
   if (origin.key !== screenKey) {
@@ -319,8 +329,11 @@ function LoadedProfile({
     const from = shownScreen.current;
     shownScreen.current = screenKey;
     flush();
-    // The notice of « Save and finish later » belongs to the step it was given on.
+    // The notice of « Save and finish later » belongs to the step it was given on; E10.5 is told once.
     setLeft(false);
+    if (from === "profile") {
+      setSent(false);
+    }
     window.scrollTo({ top: 0 });
     const wanted = pendingFocus.current;
     pendingFocus.current = null;
@@ -348,11 +361,22 @@ function LoadedProfile({
           document.getElementById(wanted)?.focus(),
         );
       }
+    } else if (screen.kind === "review") {
+      announce(`${t("wizard.review.title")}.`);
     } else {
       focus("[data-profile-page] h1");
+      if (from.startsWith("step-")) {
+        announce(t("wizard.profileAnnounce"));
+      }
     }
     gapsLeft.current = null;
   }, [screenKey, screen, flush, announce, t]);
+
+  useEffect(() => {
+    if (sent) {
+      announce(t("sent.announce"));
+    }
+  }, [sent, announce, t]);
 
   // The one success that is told: the first save accepted after a failure (C25).
   const failed = useRef(false);
@@ -379,35 +403,36 @@ function LoadedProfile({
     stepLayerId: layerIds.step,
   };
 
-  async function submit() {
+  async function submit(): Promise<SubmitOutcome> {
     const outcome = await state.submit();
-    if (outcome.kind !== "missing" || outcome.first === null) {
-      return;
+    if (outcome.kind === "submitted") {
+      setSent(true);
     }
-    // CA7: the step of the first missing field opens, and the field takes the focus.
-    focusMissing(outcome.first);
-    goTo(stepOfRequired(outcome.first));
+    return outcome;
   }
 
-  if (screen.kind !== "step") {
+  if (screen.kind === "profile") {
     // The way back of a page of the account, hidden from lg as on the others.
     return (
       <PageBackContext value={back}>
-        <BrandProfileTransition
-          profile={profile}
-          state={state}
-          verification={verification}
-          hasDomain={draft.website.trim() !== ""}
-          locale={locale}
-          onSubmit={() => void submit()}
-          onMissingLink={focusMissing}
-        />
+        {sent && profile.status === "pending_review" ? (
+          <BrandSent profile={profile} />
+        ) : (
+          <BrandMyProfile
+            profile={profile}
+            logo={logo.logo}
+            logoAdded={logoAdded}
+            answers={answers}
+            badgeRow={badgeRow}
+          />
+        )}
       </PageBackContext>
     );
   }
 
-  const current = screen.step;
-  const editing = screen.edit;
+  // The steps and the review share one frame, which gives its title the focus at each change of its name.
+  const current = screen.kind === "step" ? screen.step : "review";
+  const editing = screen.kind === "step" && screen.edit;
   const states = stepStatesOf(current, profile.missingRequired);
   const toComplete = stepsToCompleteOf(states);
   const view = saveStatusViewOf(state.save);
@@ -429,6 +454,23 @@ function LoadedProfile({
 
   let content: ReactNode;
   switch (current) {
+    case "review":
+      content = (
+        <BrandReview
+          missingRequired={profile.missingRequired}
+          draft={draft}
+          country={profile.country}
+          logo={logo.logo}
+          options={options}
+          answers={answers}
+          badgeRow={badgeRow}
+          submitState={state.submitState}
+          onSubmit={submit}
+          onMissingLink={focusMissing}
+          onBack={() => goTo(3)}
+        />
+      );
+      break;
     case 1:
       content = (
         <div data-section="identity" className="contents">
@@ -452,9 +494,12 @@ function LoadedProfile({
       break;
   }
 
-  const name = t(`wizard.steps.${current}.title`);
-  // Steps 1 and 2 are public, step 3 has no label of its own (its values carry theirs, F0 Q5).
-  const layered = current !== 3;
+  const name =
+    current === "review"
+      ? t("wizard.review.title")
+      : t(`wizard.steps.${current}.title`);
+  // Steps 1 and 2 are public, step 3 has no label of its own (its values carry theirs, F0 Q5); the review has none.
+  const layered = current === 1 || current === 2;
 
   return (
     <>
@@ -472,10 +517,14 @@ function LoadedProfile({
       )}
       <Wizard
         title={t(editing ? "wizard.editTitle" : "wizard.title")}
-        progress={t("wizard.progress", {
-          step: current,
-          total: BRAND_STEPS.length,
-        })}
+        progress={
+          current === "review"
+            ? t("wizard.review.count")
+            : t("wizard.progress", {
+                step: current,
+                total: BRAND_STEPS.length,
+              })
+        }
         stepsLabel={t("wizard.stepsLabel")}
         steps={BRAND_STEPS.map((step) => ({
           id: `step-${step}`,
@@ -494,28 +543,34 @@ function LoadedProfile({
               <span>{t("wizard.draftNote")}</span>
             </p>
           ) : (
-            <ProfileStateNotice source={summaryOf(profile)} locale={locale} />
+            <BrandStateLine profile={profile} locale={locale} />
           )
         }
         remaining={
           editing
             ? undefined
-            : current === 1
-              ? t("wizard.totalTime", { minutes: minutesLeftOf(1) })
-              : t("wizard.timeLeft", { minutes: minutesLeftOf(current) })
+            : current === "review"
+              ? t("wizard.review.remaining")
+              : current === 1
+                ? t("wizard.totalTime", { minutes: minutesLeftOf(1) })
+                : t("wizard.timeLeft", { minutes: minutesLeftOf(current) })
         }
         toComplete={
           toComplete === 0
             ? undefined
             : t("wizard.toComplete", { count: toComplete })
         }
-        check={{
-          label:
-            missingCount === 0
-              ? t("wizard.allFilled")
-              : t("wizard.toCheck", { count: missingCount }),
-          href: memberStepPath("accountProfile", locale, "review"),
-        }}
+        check={
+          current === "review"
+            ? undefined
+            : {
+                label:
+                  missingCount === 0
+                    ? t("wizard.allFilled")
+                    : t("wizard.toCheck", { count: missingCount }),
+                href: memberStepPath("accountProfile", locale, "review"),
+              }
+        }
         leave={
           editing
             ? undefined
@@ -530,7 +585,11 @@ function LoadedProfile({
         }
         save={save}
         name={name}
-        intro={t(`wizard.steps.${current}.intro`)}
+        intro={
+          current === "review"
+            ? t("wizard.review.intro")
+            : t(`wizard.steps.${current}.intro`)
+        }
         stepAction={
           layered ? (
             <ActionLink
@@ -552,7 +611,7 @@ function LoadedProfile({
           ) : undefined
         }
         back={
-          current === 1
+          current === "review" || current === 1
             ? undefined
             : {
                 label: t("wizard.previous"),
@@ -560,27 +619,29 @@ function LoadedProfile({
               }
         }
         next={
-          editing && profile.status !== "rejected"
-            ? {
-                label: t("wizard.backToProfile"),
-                onClick: () => goTo("profile"),
-              }
-            : origin.fixing || (editing && profile.status === "rejected")
+          current === "review"
+            ? undefined
+            : editing && profile.status !== "rejected"
               ? {
-                  label: t("wizard.backToReview"),
-                  onClick: () => goTo("review"),
+                  label: t("wizard.backToProfile"),
+                  onClick: () => goTo("profile"),
                 }
-              : {
-                  label:
-                    current === 3
-                      ? t("wizard.toReview")
-                      : t("wizard.next", {
-                          step: t(
-                            `wizard.steps.${(current + 1) as BrandStep}.title`,
-                          ),
-                        }),
-                  onClick: () => continueFrom(current),
-                }
+              : origin.fixing || (editing && profile.status === "rejected")
+                ? {
+                    label: t("wizard.backToReview"),
+                    onClick: () => goTo("review"),
+                  }
+                : {
+                    label:
+                      current === 3
+                        ? t("wizard.toReview")
+                        : t("wizard.next", {
+                            step: t(
+                              `wizard.steps.${(current + 1) as BrandStep}.title`,
+                            ),
+                          }),
+                    onClick: () => continueFrom(current),
+                  }
         }
         notice={
           // « Save and finish later » tells the draft is saved; never over a save that failed (C25 says it).
@@ -599,152 +660,13 @@ function LoadedProfile({
             options={options}
           />
         ) : null}
-        {/* A suspended profile is read, never written (17 §4.2): its fields frozen until E10.6 of 09. */}
-        <fieldset disabled={!editable} className={SECTION_FIELDSET_CLASSES}>
-          {content}
-        </fieldset>
+        {/* A suspended profile never reaches a step: it has the page of its profile, read only. */}
+        {current === "review" ? (
+          content
+        ) : (
+          <fieldset className={SECTION_FIELDSET_CLASSES}>{content}</fieldset>
+        )}
       </Wizard>
     </>
   );
-}
-
-/**
- * The page of transition of the review and of the profile (ruf/modele-archi.md §3, until 09): the state and its
- * notice, the answer of the last submission, what is missing named as links to its step, the submission never
- * disabled (RG5), the verification of the brand, and the three steps as links.
- */
-function BrandProfileTransition({
-  profile,
-  state,
-  verification,
-  hasDomain,
-  locale,
-  onSubmit,
-  onMissingLink,
-}: {
-  profile: BrandProfileResponse;
-  state: BrandProfileState;
-  verification: BrandVerificationState;
-  hasDomain: boolean;
-  locale: AppLocale;
-  onSubmit: () => void;
-  onMissingLink: (code: RequiredCode) => void;
-}) {
-  const t = useTranslations("brandProfile");
-  const missing = profile.missingRequired;
-  const submittable = canSubmit(profile.status);
-  const missingLabel = (code: RequiredCode) =>
-    t(`fields.${labelKeyOfRequired(code)}.label`);
-  const names = new Intl.ListFormat(locale, {
-    style: "long",
-    type: "conjunction",
-  }).format(missing.map((code) => missingLabel(code).toLowerCase()));
-  return (
-    <div data-profile-page="" className="flex flex-col gap-6">
-      <PageHeader title={t("page.title")} />
-      <ProfileStateNotice source={summaryOf(profile)} locale={locale} />
-      <SubmitFeedback submitState={state.submitState} />
-      <section className={PROFILE_CARD_CLASSES}>
-        <p className="text-sm text-text-primary">
-          {missing.length === 0
-            ? t("progress.allSet")
-            : t("publish.missing", { count: missing.length, fields: names })}
-        </p>
-        {missing.length === 0 ? null : (
-          <ul className="flex flex-col gap-1">
-            {missing.map((code) => (
-              <li key={code}>
-                <a
-                  href={memberStepPath(
-                    "accountProfile",
-                    locale,
-                    stepOfRequired(code),
-                  )}
-                  data-publish-missing={code}
-                  onClick={() => onMissingLink(code)}
-                  className={actionLinkClasses("inline", true)}
-                >
-                  {joined(
-                    t(`wizard.steps.${stepOfRequired(code)}.title`),
-                    missingLabel(code),
-                  )}
-                </a>
-              </li>
-            ))}
-          </ul>
-        )}
-        {submittable ? (
-          <div className="flex flex-col items-start gap-2">
-            <Button
-              aria-disabled={state.submitState === "submitting" || undefined}
-              onClick={onSubmit}
-            >
-              {state.submitState === "submitting"
-                ? t("submit.busy")
-                : t("submit.label")}
-            </Button>
-            <p className="text-sm text-text-secondary">{t("submit.explain")}</p>
-          </div>
-        ) : null}
-      </section>
-      <nav aria-label={t("wizard.stepsLabel")} className={PROFILE_CARD_CLASSES}>
-        <ul className="flex flex-col gap-2">
-          {BRAND_STEPS.map((step) => (
-            <li key={step}>
-              <a
-                href={memberStepPath("accountProfile", locale, step)}
-                data-step-link={step}
-                className={actionLinkClasses("inline", false)}
-              >
-                {joined(
-                  t("wizard.progress", { step, total: BRAND_STEPS.length }),
-                  t(`wizard.steps.${step}.title`),
-                )}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <section
-        data-section="verification"
-        aria-labelledby="brand-profile-verification-title"
-        className={PROFILE_CARD_CLASSES}
-      >
-        <div className="flex flex-wrap items-center gap-2">
-          <h2
-            id="brand-profile-verification-title"
-            className={SECTION_TITLE_CLASSES}
-          >
-            {t("section.verification")}
-          </h2>
-          <LayerBadge layer="internal" label={t("layer.internal")} />
-        </div>
-        <BrandVerificationBlock
-          hasDomain={hasDomain}
-          verification={verification}
-        />
-      </section>
-    </div>
-  );
-}
-
-/** The answer of the last click on the submission: success, or why nothing was sent. */
-function SubmitFeedback({
-  submitState,
-}: {
-  submitState: BrandProfileState["submitState"];
-}) {
-  const t = useTranslations("brandProfile");
-  switch (submitState) {
-    case "done":
-      return <Notice tone="success">{t("submit.done")}</Notice>;
-    case "unavailable":
-      return <ErrorNotice>{t("submit.unavailable")}</ErrorNotice>;
-    case "unsaved":
-      return <ErrorNotice>{t("submit.unsaved")}</ErrorNotice>;
-    case "locked":
-      return <ErrorNotice>{t("submit.locked")}</ErrorNotice>;
-    default:
-      return null;
-  }
 }

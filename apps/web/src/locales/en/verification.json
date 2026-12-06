@@ -450,12 +450,9 @@
     }
   },
   "brandBlock": {
-    "status": {
-      "none": "\"Brand verified\" badge: not requested."
-    },
     "affirms": "What the badge states: the domain of your website belongs to you and your company is registered in a public register. It states nothing about solvency, seriousness or quality.",
-    "optional": "The badge is not needed to submit your profile: requesting it counts in the completeness, and promises nothing about the review or the publication of the profile.",
-    "noDomain": "Your profile can be published without a domain, but the badge cannot be requested: first fill in your brand's website, under \"Public identity\".",
+    "optional": "The badge is not needed to send your profile. Requesting it promises nothing about its review or its publication.",
+    "noDomain": "Your profile can be published without a domain, but the badge cannot be requested: first fill in your brand's website at step 1, “Your brand”.",
     "cta": {
       "start": "Request the badge",
       "resume": "Resume the request",
@@ -543,7 +540,7 @@
       "title": "Request sent",
       "body": "Request sent. An INFLUX agent will check your domain and your registration.",
       "keepCode": "Leave the code in place on your domain until the check is recorded. You can then remove it.",
-      "state": "The state of the request is shown in the \"Verification\" block of your brand profile.",
+      "state": "The state of the request is shown on “My brand profile”, on the badge line.",
       "back": "See the state on my brand profile"
     },
     "done": {

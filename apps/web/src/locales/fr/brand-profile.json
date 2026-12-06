@@ -1,6 +1,8 @@
 {
   "publish": {
-    "missing": "Il manque {count, plural, one {# information} other {# informations}} pour soumettre votre profil : {fields}."
+    "missing": "Il manque {count, plural, one {# information} other {# informations}} pour soumettre votre profil : {fields}.",
+    "missingTitle": "{count, plural, one {Il manque # information pour envoyer votre profil} other {Il manque # informations pour envoyer votre profil}}",
+    "missingItem": "Étape {step, number} — {field}"
   },
   "layer": {
     "public": "Visible de tous les créateurs.",
@@ -11,7 +13,9 @@
     "pending": "Votre profil est en cours de validation par l'équipe INFLUX.",
     "pendingWithPublished": "Vos modifications sont en cours de validation. Votre profil reste visible dans sa version précédente.",
     "rejected": "Votre profil n'a pas été publié : {reason}",
-    "revisionRefused": "Vos modifications n'ont pas été publiées : {reason} Votre profil reste visible dans sa version précédente."
+    "revisionRefused": "Vos modifications n'ont pas été publiées : {reason} Votre profil reste visible dans sa version précédente.",
+    "pendingFields": "En cours de validation : {fields}.",
+    "fix": "Corriger mon profil"
   },
   "website": {
     "normalized": "Nous avons conservé le domaine {domain}. Une page de contact se renseigne à l'étape 3, « Votre interlocuteur »."
@@ -186,22 +190,16 @@
     "draft": "Brouillon",
     "pending_review": "En attente de validation",
     "published": "Publié",
-    "rejected": "Refusé",
+    "rejected": "À corriger",
     "suspended": "Suspendu"
   },
   "statusText": {
     "draft": "Non visible des créateurs.",
-    "pendingSince": "Soumis le {date}. Réponse sous 1 jour ouvré. Vous pouvez encore modifier votre profil.",
-    "published": "Votre profil est publié. Vous pouvez le modifier ici : le nom, le logo, la présentation, le site, la fonction de l'interlocuteur et le secteur principal sont examinés par l'équipe INFLUX avant d'être visibles ; le reste s'applique tout de suite.",
+    "pendingSince": "Soumis le {date}. Un commercial INFLUX le relit. Vous pouvez encore modifier votre profil.",
+    "published": "Votre profil est publié. Vous pouvez le modifier ici : le nom, le logo, la présentation, le site, la fonction de l'interlocuteur et le secteur principal sont examinés par l'équipe INFLUX avant d'être pris en compte ; le reste s'applique tout de suite.",
     "rejectedReason": "le motif vous est précisé par l'équipe INFLUX. Corrigez votre profil puis soumettez-le de nouveau.",
     "suspended": "Votre profil est suspendu : il ne peut plus être modifié. Contactez l'équipe INFLUX pour en savoir plus.",
     "rejectedNext": "Corrigez votre profil puis soumettez-le de nouveau."
-  },
-  "section": {
-    "identity": "1. Identité publique",
-    "expectations": "2. Ce que je cherche",
-    "contact": "3. Votre interlocuteur",
-    "verification": "4. Vérification"
   },
   "fields": {
     "companyName": {
@@ -304,12 +302,7 @@
     "done": "Profil envoyé. Un commercial INFLUX le relit.",
     "unavailable": "Nous n'avons pas pu soumettre votre profil. Vos informations sont conservées ; réessayez dans quelques instants.",
     "unsaved": "Vos dernières modifications ne sont pas encore enregistrées. Réessayez dans quelques secondes.",
-    "explain": "Le bouton reste actif : s'il manque des informations, elles sont nommées ci-dessus.",
     "locked": "Votre profil ne peut pas être soumis dans cet état."
-  },
-  "progress": {
-    "title": "Pour soumettre",
-    "allSet": "Toutes les informations requises sont renseignées."
   },
   "logo": {
     "label": "Logo",
@@ -410,13 +403,29 @@
       }
     },
     "draftNote": "aucun créateur ne le voit avant la publication",
-    "salesFold": "Pour votre commercial, facultatif ({count, number})"
+    "salesFold": "Pour votre commercial, facultatif ({count, number})",
+    "review": {
+      "count": "Vérification",
+      "remaining": "Plus que la relecture",
+      "title": "Vérifier et envoyer",
+      "intro": "Relisez votre profil. Un commercial INFLUX le relit avant de le publier. En attendant, vous pouvez déjà préparer une campagne en brouillon.",
+      "afterNote": "Vous pourrez modifier votre profil après sa publication, depuis « Mon profil de marque »."
+    },
+    "backToStep": "Revenir à l'étape {step, number}",
+    "profileAnnounce": "Mon profil de marque.",
+    "editNote": "Modification enregistrée au fil de la saisie"
   },
   "preview": {
     "toggle": "Aperçu",
     "heading": "Ce que voit un créateur",
     "never": "jamais le site web ni les coordonnées de l'interlocuteur",
-    "presentationPlaceholder": "Votre présentation apparaîtra ici."
+    "presentationPlaceholder": "Votre présentation apparaîtra ici.",
+    "fullPage": "Voir la page complète, comme un créateur",
+    "newTab": "(nouvel onglet)",
+    "explain": "Exactement ce que la plateforme sert à un créateur, rien de plus.",
+    "loading": "Chargement de l'aperçu…",
+    "unavailable": "Nous ne parvenons pas à afficher l'aperçu pour le moment. Réessayez dans quelques minutes.",
+    "empty": "Aucun créateur ne voit votre page pour le moment. L'aperçu s'affiche une fois votre profil publié."
   },
   "formats": {
     "legend": "Réseaux et formats",
@@ -425,5 +434,49 @@
     "ugc": "UGC (contenu livré à la marque)",
     "shown": "Formats {network} affichés.",
     "hidden": "Formats {network} masqués, gardés tant que la page reste ouverte."
+  },
+  "recap": {
+    "sectionTitle": "{step, number}. {title}",
+    "edit": "Modifier",
+    "toComplete": "À compléter : {field}",
+    "private": "{value} (privé)",
+    "logoAdded": "ajouté",
+    "logoMissing": "pas encore ajouté (recommandé)",
+    "name": "Nom",
+    "countrySectorSize": "Pays · secteur · taille",
+    "audienceCountries": "Pays d'audience",
+    "markets": "Marchés",
+    "topics": "Thématiques",
+    "networksFormats": "Réseaux et formats",
+    "contact": "Interlocuteur",
+    "roleToSpecify": "fonction à préciser",
+    "empty": "—"
+  },
+  "badgeLine": {
+    "title": "Badge « Marque vérifiée »",
+    "toRequest": "À demander"
+  },
+  "sent": {
+    "at": "envoyé aujourd'hui à {time}",
+    "notice": "Votre profil est envoyé à INFLUX. Un commercial le relit ; vous recevrez un e-mail à la publication ou s'il faut le corriger.",
+    "announce": "Profil envoyé à INFLUX.",
+    "next": {
+      "title": "La suite",
+      "review": "Un commercial INFLUX relit votre profil : nom, logo, présentation, secteur.",
+      "published": "Une fois publié, il est visible des créateurs, et vos campagnes peuvent être envoyées.",
+      "badge": "Vous pouvez aussi demander le badge « Marque vérifiée » depuis « Mon profil de marque »."
+    },
+    "prepareCampaign": "Préparer une campagne en attendant",
+    "searchCreators": "Chercher des créateurs"
+  },
+  "lines": {
+    "complete": "Complet",
+    "incomplete": "À compléter",
+    "enrich": "À enrichir : {field}",
+    "enrichField": {
+      "logo": "logo",
+      "usageRights": "droits d'usage"
+    },
+    "help": "Chaque ligne rouvre son étape seule ; vos modifications s'enregistrent au fil de la saisie."
   }
 }

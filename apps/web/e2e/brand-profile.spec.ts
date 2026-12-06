@@ -25,7 +25,7 @@ import {
   test,
   title,
 } from "./support/journey";
-import { S3_DOUBLE_ORIGIN } from "./support/servers";
+import { S3_DOUBLE_ORIGIN, WEB_ORIGIN } from "./support/servers";
 
 const COPY = { fr: frBrandProfile, en: enBrandProfile } as const;
 
@@ -393,17 +393,24 @@ test("E10.1-T01, E10.2-T01, E10.3-T01: a brand fills the wizard of its profile i
     page.getByRole("link", { name: copy.wizard.allFilled }),
   ).toBeVisible();
 
-  // CA6: complete, it is sent from the page of transition, written, and visible of no creator.
+  // CA6 (E10.4, E10.5, E10.6): complete, it is reviewed and sent from the review, told once as sent, then read as
+  // « Mon profil de marque » once reloaded; visible of no creator before the decision.
   await page.getByRole("link", { name: copy.wizard.allFilled }).click();
-  await expect(page.getByText(copy.progress.allSet)).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`\\?step=verifier$`));
+  await expect(page.locator("[data-review]")).toContainText(
+    copy.preview.heading,
+  );
   await page.getByRole("button", { name: copy.submit.label }).click();
-  await expect(page.getByText(copy.submit.done)).toBeVisible();
-  await expect(
-    page.getByText(
-      copy.state.label.replace("{state}", copy.state.pending_review),
-    ),
-  ).toBeVisible();
+  await expect(page.locator("[data-sent]")).toContainText(copy.sent.notice);
+  await expect(page.locator("[data-sent]")).toContainText(
+    copy.state.pending_review,
+  );
   expect(await profileStatus(member.accountId)).toBe("pending_review");
+  await reload(page);
+  await expect(page.locator("[data-sent]")).toHaveCount(0);
+  await expect(page.locator("[data-profile-page]")).toContainText(
+    copy.state.pending_review,
+  );
 });
 
 test("L2BT-4, L2BT-5: a brand on a phone in English: no horizontal scroll at 375, 768 and 1 440 px, the first missing field focused from the review, a save that fails then succeeds, no French left", async ({
@@ -428,7 +435,11 @@ test("L2BT-4, L2BT-5: a brand on a phone in English: no horizontal scroll at 375
   await expectStepsFit(page, "en");
   // CA7 from the review: the button is never disabled; the step of the first missing field opens, the field focused.
   await open(page, `${PATHS.en}?step=review`);
+  await expect(page.locator("[data-publish-missing]")).toHaveCount(0);
   await page.getByRole("button", { name: copy.submit.label }).click();
+  const summary = page.locator("[data-publish-missing]");
+  await expect(summary).toBeFocused();
+  await summary.getByRole("link").first().click();
   await expect(page).toHaveURL(new RegExp(`\\?step=1$`));
   await expect(page.locator("#brand-profile-primarySector")).toBeFocused();
   await expect(page.getByText(copy.fieldErrors.required).first()).toBeVisible();
@@ -500,6 +511,102 @@ test("a creator finds its own profile, never the brand's: in its column, at the 
   await open(page, "/fr/compte/profil");
   await expect(title(page)).toHaveText(frCreatorProfile.page.title);
   await expect(page.getByLabel(/^Secteur principal/)).toHaveCount(0);
+});
+
+// E10.4-S06, E10.6-S01 (RUF-09): the page of a published brand as a creator sees it, read from the creator view alone;
+// the seeded internal values (the site, the contact's first name, e-mail, phone and page) are nowhere on it, no
+// address is drawn as a link or an image, and the profile itself is never asked. One brand, French at 1 440 px then
+// English at 375 px, one test for the budget of the line (F0 Q9).
+const SEEDED_INTERNALS = [
+  "secret-site.example",
+  "Prenomsecret",
+  "secret.contact@exemple.com",
+  "33123456789",
+  "secret-page.example",
+] as const;
+
+test("E10.6-S01: a brand reads its page as a creator sees it, the site and the contact person nowhere, only the creator view is read, in French at 1 440 px then in English at 375 px (06 RG73, D46, D78)", async ({
+  page,
+}) => {
+  const copy = COPY.fr;
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const member = await seedMember(page, {
+    role: "advertiser",
+    language: "fr",
+    acceptTerms: true,
+    sessions: ["chrome.windows"],
+  });
+  const patched = await page.request.patch("/api/v1/me/brand-profile", {
+    headers: { origin: WEB_ORIGIN, "sec-fetch-site": "same-origin" },
+    data: {
+      companyName: "Maison Apercu",
+      primarySector: "beauty_personal_care",
+      website: "https://secret-site.example",
+      presentation: "Une maison de soins qui travaille avec des créateurs.",
+      topics: ["beauty"],
+      contactRole: "marketing",
+      contact: {
+        firstName: "Prenomsecret",
+        email: "secret.contact@exemple.com",
+        phone: "+33123456789",
+        url: "https://secret-page.example/contact",
+      },
+    },
+  });
+  expect(patched.status(), await patched.text()).toBe(200);
+  const sql = connectAsMigrationRole({ max: 1 });
+  try {
+    await sql`
+      update profiles.advertiser_profiles
+         set status = 'published', submitted_at = now(), first_published_at = now()
+       where account_id = ${member.accountId}`;
+  } finally {
+    await sql.end({ timeout: 1 });
+  }
+
+  const reads: string[] = [];
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (request.method() === "GET" && url.pathname.includes("/v1/me/")) {
+      reads.push(url.pathname);
+    }
+  });
+  await open(page, "/fr/compte/profil/apercu");
+  await expect(title(page)).toHaveText(copy.preview.heading);
+  const ready = page.locator('[data-brand-preview="ready"]');
+  await expect(ready.getByText("Maison Apercu").first()).toBeVisible();
+  await expect(
+    ready.getByText("Une maison de soins qui travaille avec des créateurs."),
+  ).toBeVisible();
+  const text = await page.locator("main").innerText();
+  const dom = await page.locator("main").innerHTML();
+  for (const secret of SEEDED_INTERNALS) {
+    expect(text, secret).not.toContain(secret);
+    expect(dom, secret).not.toContain(secret);
+  }
+  await expect(
+    page.locator('main a[href^="http"], main [src^="http"]'),
+  ).toHaveCount(0);
+  // The shell reads the profile once for its column (the state only); the page itself reads the creator view alone.
+  expect(
+    reads.filter((read) => read.endsWith("/v1/me/brand-profile")).length,
+  ).toBeLessThanOrEqual(1);
+  expect(reads.filter((read) => read.endsWith("/creator-view"))).toHaveLength(
+    1,
+  );
+  await expectNoAxeViolation(page, "my brand page as a creator, fr, 1440", {
+    wcag22: true,
+  });
+
+  await page.setViewportSize({ width: 375, height: 800 });
+  await open(page, "/en/account/profile/preview");
+  await expect(title(page)).toHaveText(COPY.en.preview.heading);
+  await expect(page.locator('[data-brand-preview="ready"]')).toBeVisible();
+  await expectNoHorizontalScroll(page, "my brand page as a creator, en, 375");
+  const english = await page.locator("main").innerText();
+  for (const secret of SEEDED_INTERNALS) {
+    expect(english, secret).not.toContain(secret);
+  }
 });
 
 const LOGO_FIXTURE = fileURLToPath(
@@ -870,13 +977,13 @@ test("a published brand in French at 1 440 px: changes waiting for review shown 
   };
   await stubProfile(page, () => scenario);
   await stubLogo(page);
-  // Without a step, a published profile opens on its page (RUF-08: the page of transition until 09).
+  // Without a step, a published profile opens on its page (E10.6).
   await open(page, "/fr/compte/profil");
   await expect(title(page)).toHaveText(copy.page.title);
 
   // Published, its changes waiting: the previous version stays visible, said so; nothing is left to submit.
   await expect(
-    page.getByText(copy.state.label.replace("{state}", copy.state.published)),
+    page.getByText(copy.state.published, { exact: true }),
   ).toBeVisible();
   await expect(page.getByText(copy.status.pendingWithPublished)).toBeVisible();
   await expect(
@@ -884,7 +991,11 @@ test("a published brand in French at 1 440 px: changes waiting for review shown 
   ).toHaveCount(0);
   // A step opens the wizard to edit: the field waiting for review shows the value sent and says it is
   // being reviewed; the others of the regime say it beforehand; the state is still told.
-  await page.locator('[data-step-link="1"]').click();
+  await page
+    .getByRole("link", {
+      name: new RegExp(`^1\\. ${copy.wizard.steps[1].title}`),
+    })
+    .click();
   await expect(page).toHaveURL(/\?step=1$/);
   await expect(title(page)).toHaveText(copy.wizard.editTitle);
   await expect(page.getByText(copy.status.pendingWithPublished)).toBeVisible();
@@ -969,11 +1080,13 @@ test("a refused then a suspended brand in English at 375 px: the typed reason an
   await open(page, "/en/account/profile");
   await expect(page.getByText(copy.statusText.suspended)).toBeVisible();
   await expect(page.getByText(refusedText)).toHaveCount(0);
-  // A step of a suspended profile is served frozen (RUF-08).
-  await page.locator('[data-step-link="1"]').click();
-  await expect(page).toHaveURL(/\?step=1$/);
-  await expect(page.getByText(copy.statusText.suspended)).toBeVisible();
-  await expect(page.getByLabel(/^Main sector/)).toBeDisabled();
+  // A suspended profile is read, never written (E10.6, RG85): a section per step, no link to a step, no field.
+  await expect(page.locator("[data-read-only-step]")).toHaveCount(3);
+  await expect(page.locator('a[href*="step="]')).toHaveCount(0);
+  await expect(page.getByLabel(/^Main sector/)).toHaveCount(0);
+  await open(page, "/en/account/profile?step=1");
+  await expect(page.locator("[data-read-only-step]")).toHaveCount(3);
+  await expect(page.getByLabel(/^Main sector/)).toHaveCount(0);
   await page.unrouteAll({ behavior: "ignoreErrors" });
 });
 

@@ -1,5 +1,5 @@
 // The three steps of the wizard of a brand's profile (docs/mvp/17 §4.2; 06 RG5, RG15, RG27, RG35; RU-32; jalons/ruf,
-// commit 08, modele-archi.md §1, §2, §3, modele-ux.md §1): which step holds which field of the body the API reads,
+// commits 08 and 09, modele-archi.md §1, §2, §3, modele-ux.md §1): which step holds which field of the body the API reads,
 // which step holds which missing field, which screen an address opens for each state, and what each segment of C41
 // says. Pure functions, unit-tested (tests/profile-steps.test.ts, RUF-T2): the screen only draws. What is missing is the
 // API's `missingRequired`, never recomputed here (RU-33). No amount, rate, net or price (D48, D78).
@@ -151,7 +151,7 @@ export function isBrandFoldForced(
 
 /**
  * What the address shows: a step (`edit` for a profile already sent, E10.7), the review before sending (E10.4), the
- * page of the profile (E10.6). Until 09 the review and the page are one page of transition (modele-archi.md §3).
+ * page of the profile (E10.6, which the screen draws as E10.5 once, right after a submission).
  */
 export type BrandScreen =
   | { kind: "step"; step: BrandStep; edit: boolean }
@@ -161,14 +161,16 @@ export type BrandScreen =
 /**
  * The screen of an address for a state (ruf/modele-archi.md §1): a draft has the wizard and its review; a refused
  * profile its page, each step to correct and the review it is sent again from; a profile awaiting its decision or
- * published its page and each step changed alone. Commit 08: a suspended profile still opens a step asked, frozen
- * (the transition of modele-archi.md §3), until E10.6 of 09 reads it.
+ * published its page and each step changed alone; a suspended profile has its page, read only, whatever the address.
  */
 export function brandScreenOf(
   status: BrandProfileResponse["status"],
   missing: readonly RequiredCode[],
   asked: WizardStepQuery | null,
 ): BrandScreen {
+  if (status === "suspended") {
+    return { kind: "profile" };
+  }
   if (typeof asked === "number") {
     return { kind: "step", step: asked as BrandStep, edit: status !== "draft" };
   }
