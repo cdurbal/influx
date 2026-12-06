@@ -179,6 +179,7 @@ export function CreatorMyProfile({
     >
       <PageHeader
         title={t("page.title")}
+        titleSize="section"
         actions={
           <Button
             variant="secondary"

@@ -186,7 +186,11 @@ function CreatorProfileView() {
   if (phase === "loading" || profile === null || draft === null) {
     body = (
       <>
-        <PageHeader title={t("page.title")} titleRef={holdTitle} />
+        <PageHeader
+          title={t("page.title")}
+          titleRef={holdTitle}
+          titleSize="section"
+        />
         {phase === "unavailable" ? (
           <div className="flex flex-col gap-4">
             <ErrorNotice>{t("page.unavailable")}</ErrorNotice>
@@ -240,7 +244,7 @@ function NoStorefront({ isSearchable }: { isSearchable: boolean }) {
   };
   return (
     <>
-      <PageHeader title={t("page.title")} />
+      <PageHeader title={t("page.title")} titleSize="section" />
       <EmptyState kind="closed" title={t("page.noStorefront")} />
       <CreatorVisibility
         isSearchable={isSearchable}

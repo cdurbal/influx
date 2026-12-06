@@ -102,6 +102,7 @@ export function BrandMyProfile({
     >
       <PageHeader
         title={t("page.title")}
+        titleSize="section"
         actions={
           <Button
             variant="secondary"

@@ -177,7 +177,11 @@ function BrandProfileView() {
   if (phase === "loading" || profile === null || draft === null) {
     body = (
       <>
-        <PageHeader title={t("page.title")} titleRef={holdTitle} />
+        <PageHeader
+          title={t("page.title")}
+          titleRef={holdTitle}
+          titleSize="section"
+        />
         {phase === "unavailable" ? (
           <div className="flex flex-col gap-4">
             <ErrorNotice>{t("page.unavailable")}</ErrorNotice>

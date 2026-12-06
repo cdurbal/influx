@@ -37,6 +37,7 @@ export function BrandSent({
     >
       <PageHeader
         title={t("page.title")}
+        titleSize="section"
         meta={
           <div className="flex flex-wrap items-center gap-2">
             <BrandStateBadge status={profile.status} />
