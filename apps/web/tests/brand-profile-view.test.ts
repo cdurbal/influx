@@ -29,11 +29,11 @@ import {
   planPatch,
   refusalReasonOf,
   sameValue,
-  sectionOfRequired,
   singleFieldPatch,
   summaryOf,
   type BrandDraft,
 } from "@/components/brand-profile/brand-profile-view";
+import { stepOfRequired } from "@/components/brand-profile/brand-profile-steps";
 
 const PROFILE: BrandProfileResponse = {
   status: "draft",
@@ -163,6 +163,7 @@ describe("planPatch: the autosave sends what changed (06 RG83, RG14)", () => {
   it("sends nothing when nothing changed", () => {
     expect(planPatch(SAVED, SAVED)).toEqual({
       body: null,
+      sent: SAVED,
       keys: [],
       refused: {},
     });
@@ -315,14 +316,15 @@ describe("afterSave: what an accepted save changes in the form (06 RG17, CA4)", 
 });
 
 describe("the required fields on the form (06 RG5, RG61, RG85)", () => {
-  it("gives every required code of the API a label, a section and the id its control carries", () => {
+  it("gives every required code of the API a label, a step and the id its control carries", () => {
     for (const code of BRAND_PROFILE_REQUIRED_FIELD_CODES) {
       expect(labelKeyOfRequired(code), code).toBeTruthy();
       expect(controlIdOfRequired(code), code).toBe(`brand-profile-${code}`);
     }
-    expect(sectionOfRequired("legalName")).toBe("identity");
-    expect(sectionOfRequired("formats")).toBe("expectations");
-    expect(sectionOfRequired("contactRole")).toBe("contact");
+    // RUF-08: the step of the wizard replaces the section of the accordion (ruf/modele-archi.md §2).
+    expect(stepOfRequired("legalName")).toBe(1);
+    expect(stepOfRequired("formats")).toBe(2);
+    expect(stepOfRequired("contactRole")).toBe(3);
     expect(controlIdOf("companyName")).toBe("brand-profile-legalName");
     expect(controlIdOf("website")).toBe("brand-profile-website");
   });

@@ -528,7 +528,7 @@ describe("the couples mockup ↔ application", () => {
     ...overrides,
   });
 
-  it("are valid: the four states of the member shell from RUB line 11, the four of the entry from RUE line 02, the four of the code from RUE line 03, the three of the details from RUE line 04, the five of the account from RUE lines 07 and 08 the four of the verifications from RUI line 02 and the four of the audience from RUI line 03 and the brand page from RUI line 05 and the two steps of the profile wizard from RUF line 03 and the two states of its third step from RUF line 04, each a couple that can be compared", () => {
+  it("are valid: the four states of the member shell from RUB line 11, the four of the entry from RUE line 02, the four of the code from RUE line 03, the three of the details from RUE line 04, the five of the account from RUE lines 07 and 08 the four of the verifications from RUI line 02 and the four of the audience from RUI line 03 and the brand page from RUI line 05 and the two steps of the profile wizard from RUF line 03 and the two states of its third step from RUF line 04 and the four states of the brand's wizard from RUF line 08, each a couple that can be compared", () => {
     expect(VISUAL_COUPLES.map((each) => each.id)).toEqual([
       "E01.0:marque-neuve",
       "E01.0:marque",
@@ -573,6 +573,10 @@ describe("the couples mockup ↔ application", () => {
       "E03.6:verifier",
       "E03.7:profil",
       "E03.8:modif-3",
+      "E10.1:etape-1",
+      "E10.2:etape-2",
+      "E10.2:etape-2-vide",
+      "E10.3:etape-3",
     ]);
     expect(new Set(VISUAL_COUPLES.map((each) => each.mockup.file))).toEqual(
       new Set([
@@ -582,6 +586,7 @@ describe("the couples mockup ↔ application", () => {
         "proto-verifications.html",
         "proto-marque.html",
         "proto-profil.html",
+        "proto-profil-marque.html",
       ]),
     );
     expect(coupleProblems(VISUAL_COUPLES)).toEqual([]);
@@ -760,9 +765,9 @@ describe("the couples mockup ↔ application", () => {
         // Every difference is granted, with the founder's consent written in the journal of 06b §7 (rue-fiche
         // invariant 13): a status other than granted, or an identifier absent from the journal, fails. Those of
         // RUF alone may wait for the F1 of that jalon, under their own identifiers and couples (E03 from RUF
-        // lines 02 and 03).
+        // lines 02 to 07, E10 from RUF line 08).
         if (deviation.status === "submitted") {
-          expect(id, deviation.id).toMatch(/^E03\./);
+          expect(id, deviation.id).toMatch(/^E(03|10)\./);
           expect(deviation.id, id).toMatch(/^RUF-/);
         } else {
           expect(journal, `${id} ${deviation.id}`).toContain(

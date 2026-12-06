@@ -14,7 +14,7 @@
     "revisionRefused": "Your changes were not published: {reason} Your profile remains visible in its previous version."
   },
   "website": {
-    "normalized": "We kept the domain {domain}. A contact page belongs in the \"your contact\" section."
+    "normalized": "We kept the domain {domain}. A contact page belongs in step 3, “Your contact person”."
   },
   "budget": {
     "notice": "Indicative budget per collaboration, for information only — it is not a commitment."
@@ -46,11 +46,11 @@
     "selected": "Your choices",
     "addOne": "Add a sector…",
     "limitFree": "Several choices possible.",
-    "chosen": "{count, plural, =0 {No choice yet} one {# choice} other {# choices}}"
-  },
-  "completeness": {
-    "label": "Profile completeness",
-    "value": "{score, number}%"
+    "chosen": "{count, plural, =0 {No choice yet} one {# choice} other {# choices}}",
+    "optional": "(optional)",
+    "addTopic": "Add a topic…",
+    "addLanguage": "Add a language…",
+    "removed": "Removed: {label}."
   },
   "reference": {
     "topic": {
@@ -205,12 +205,13 @@
   },
   "fields": {
     "companyName": {
-      "label": "Trading name",
+      "label": "Brand name",
       "help": "Taken from your sign-up. Changing it also updates your account."
     },
     "country": {
-      "label": "Country of establishment",
-      "help": "Taken from your account; change it in “My details”."
+      "label": "Head office country",
+      "help": "Taken from your account; change it in “My details”.",
+      "change": "Change it in My details"
     },
     "primarySector": {
       "label": "Main sector"
@@ -219,25 +220,26 @@
       "label": "Secondary sectors"
     },
     "companySize": {
-      "label": "Company size"
+      "label": "Size of the company"
     },
     "targetMarkets": {
-      "label": "Target markets"
+      "label": "Target markets",
+      "ownLabel": "Your markets"
     },
     "workingLanguages": {
       "label": "Working languages"
     },
     "website": {
       "label": "Website",
-      "placeholder": "example.com"
+      "placeholder": "example.com",
+      "help": "It helps your INFLUX account manager check the brand. It is never shown to a creator."
     },
     "presentation": {
       "label": "Presentation",
-      "help": "Between 120 and 1,000 characters.",
-      "hint": "No address, number or link in this text: conversations with creators take place in INFLUX."
+      "help": "What you do, your tone, what makes you stand out. 120 to 1,000 characters, with no contact details or link: everything goes through INFLUX."
     },
     "topics": {
-      "label": "Topics you look for"
+      "label": "Topics"
     },
     "networks": {
       "label": "Target networks"
@@ -252,10 +254,10 @@
       "label": "Usual exclusivity"
     },
     "offersNonMonetary": {
-      "label": "Non-monetary compensation"
+      "label": "Do you offer non-monetary compensation (products, services, invitations)?"
     },
     "audienceCountries": {
-      "label": "Target audience countries"
+      "label": "Audience countries you look for"
     },
     "collaborationRhythm": {
       "label": "Collaboration rhythm"
@@ -297,9 +299,9 @@
     "retry": "Changes not saved — trying again in 5 s."
   },
   "submit": {
-    "label": "Submit for review",
+    "label": "Send to INFLUX for review",
     "busy": "Sending…",
-    "done": "Profile submitted. Answer within 1 business day.",
+    "done": "Profile sent. An INFLUX account manager reviews it.",
     "unavailable": "We couldn't submit your profile. Your information is kept; try again in a moment.",
     "unsaved": "Your latest changes are not saved yet. Try again in a few seconds.",
     "explain": "The button stays active: if information is missing, it is named above.",
@@ -348,7 +350,8 @@
       "clear": "The removal of your logo is being reviewed. The current logo stays displayed."
     },
     "pendingAlt": "Preview of the proposed logo, being reviewed",
-    "pendingCaption": "Being reviewed"
+    "pendingCaption": "Being reviewed",
+    "recommended": "Recommended: without a logo, a brand page inspires less trust"
   },
   "home": {
     "locked": {
@@ -359,6 +362,68 @@
   },
   "review": {
     "regime": "A change is reviewed by the INFLUX team before it is visible; the current version stays displayed until then.",
-    "pending": "Being reviewed: your version is not visible yet, the previous version stays displayed."
+    "pending": "Being reviewed: your version is not visible yet, the previous version stays displayed.",
+    "regimeWebsite": "A change is reviewed by the INFLUX team before it takes effect; the current version is kept until then.",
+    "pendingWebsite": "Being reviewed: your change has not taken effect yet."
+  },
+  "wizard": {
+    "title": "Creating your brand profile",
+    "editTitle": "Edit your brand profile",
+    "progress": "Step {step, number} of {total, number}",
+    "stepsLabel": "Steps",
+    "segment": "Step {step, number}: {title}, {state, select, current {current} done {done} gap {to complete} other {to come}}",
+    "totalTime": "About {minutes, number} min in all",
+    "timeLeft": "About {minutes, number} min left",
+    "toComplete": "{count, plural, one {# step to complete} other {# steps to complete}}",
+    "toCheck": "{count, plural, one {# detail missing} other {# details missing}} · see the list",
+    "allFilled": "Everything is filled in · see the list",
+    "leave": "Save and finish later",
+    "leaveNotice": "It is saved. You can pick it up again from “My brand profile”.",
+    "leaveAnnounce": "Your profile is saved. You can pick it up later.",
+    "previous": "Previous",
+    "next": "Continue: {step}",
+    "toReview": "Check my profile",
+    "backToReview": "Back to the review",
+    "backToProfile": "Back to my profile",
+    "announceStep": "Step {step, number} of {total, number}: {title}.",
+    "announceGaps": "{count, plural, one {# detail is} other {# details are}} still missing on this step: you can come back to it.",
+    "fold": "Optional, to complete later ({count, number})",
+    "save": {
+      "idle": "Saved automatically",
+      "saved": "Saved at {time}",
+      "failed": "Not saved — trying again in 5 s",
+      "done": "Saved",
+      "recovered": "Changes saved."
+    },
+    "steps": {
+      "1": {
+        "title": "Your brand",
+        "intro": "What a creator reads first on your page. About 3 min."
+      },
+      "2": {
+        "title": "What you are looking for",
+        "intro": "The creators and content that interest you, in general. Each campaign then specifies. About 4 min."
+      },
+      "3": {
+        "title": "Your contact person",
+        "intro": "The person who follows collaborations on your side. About 1 min."
+      }
+    },
+    "draftNote": "no creator sees it before it is published",
+    "salesFold": "For your INFLUX account manager, optional ({count, number})"
+  },
+  "preview": {
+    "toggle": "Preview",
+    "heading": "What a creator sees",
+    "never": "never the website or your contact person's contact details",
+    "presentationPlaceholder": "Your presentation will appear here."
+  },
+  "formats": {
+    "legend": "Networks and formats",
+    "help": "Tick a network: its formats appear below. The formats of an unticked network are hidden and are not sent; they come back if you tick it again without leaving the page.",
+    "empty": "Tick at least one network to choose formats.",
+    "ugc": "UGC (content delivered to the brand)",
+    "shown": "{network} formats shown.",
+    "hidden": "{network} formats hidden, kept while the page stays open."
   }
 }

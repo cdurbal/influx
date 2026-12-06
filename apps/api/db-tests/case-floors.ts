@@ -103,7 +103,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L3G-11 (L3G-T11): T1 +4, the identified view, queue 9 and the settings in the sweeps (inventory, members, no session, counter-test)
   // RUD-06 (RUD-T06.1): T1 +1, the summaries of a list, their thumbnails and the relay of their bytes
   // RUD-07 (RUD-T11): T1 +1, the brand page, the compared facts and the brand's own preview
-  "db-tests/t1-anonymisation.test.ts": 38,
+  "db-tests/t1-anonymisation.test.ts": 39,
   "db-tests/t13-ops-recording.test.ts": 10,
   "db-tests/t14-backoffice-accounts-route.test.ts": 27,
   "db-tests/t14-backoffice-actions-route.test.ts": 37,

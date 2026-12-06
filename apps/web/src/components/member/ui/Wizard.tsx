@@ -23,6 +23,7 @@ import {
   WIZARD_STEP_CLASSES,
   WIZARD_STEP_HEAD_CLASSES,
   WIZARD_STEP_TITLE_CLASSES,
+  WIZARD_STEP_TITLE_ROW_CLASSES,
   WIZARD_TITLE_CLASSES,
   WIZARD_TO_COMPLETE_CLASSES,
   WIZARD_TO_COMPLETE_ICON_CLASSES,
@@ -57,6 +58,11 @@ export type WizardProps = {
   remaining?: string;
   /** « 2 steps to complete », already written (F0 Q6): after the time, with a triangle, never the colour alone; absent at 0. */
   toComplete?: string;
+  /**
+   * « 3 details missing · see the list », already written, and the address of the review it leads to (E10.1-S07): a
+   * link of the line of meta, after the time and what is to complete.
+   */
+  check?: { label: string; href: string };
   /** « Save and finish later »: a link that leaves, or a button that tells the draft is saved, in the line of meta. */
   leave?: { label: string; href?: string; onClick?: () => void };
   /** The state of the automatic save (C25): at the centre of the foot from 768 px, in the line of meta under. */
@@ -65,6 +71,8 @@ export type WizardProps = {
   name: string;
   /** The sentence under the `h2`. */
   intro?: ReactNode;
+  /** A gesture of the step beside its `h2` (« Preview », E10.1-S13); it holds no logic. */
+  stepAction?: ReactNode;
   /** The layer badge of the step, under its introduction. */
   badge?: ReactNode;
   /** « Previous »: absent on the first step. Under 480 px it is the chevron alone, its name kept for the screen reader. */
@@ -92,10 +100,12 @@ export function Wizard({
   status,
   remaining,
   toComplete,
+  check,
   leave,
   save,
   name,
   intro,
+  stepAction,
   badge,
   back,
   next,
@@ -114,6 +124,16 @@ export function Wizard({
       heading.current?.focus({ preventScroll: true });
     }
   }, [name]);
+  const stepTitle = (
+    <h2
+      ref={heading}
+      id={headingId}
+      tabIndex={-1}
+      className={WIZARD_STEP_TITLE_CLASSES}
+    >
+      {name}
+    </h2>
+  );
   return (
     <div
       {...passThroughOf(rest)}
@@ -154,6 +174,11 @@ export function Wizard({
                 {toComplete}
               </span>
             )}
+            {check === undefined ? null : (
+              <ActionLink href={check.href} dense data-to-check="">
+                {check.label}
+              </ActionLink>
+            )}
           </span>
           <span className={WIZARD_META_ACTIONS_CLASSES}>
             <SaveStatus
@@ -176,14 +201,14 @@ export function Wizard({
         className={WIZARD_STEP_CLASSES}
       >
         <header className={WIZARD_STEP_HEAD_CLASSES}>
-          <h2
-            ref={heading}
-            id={headingId}
-            tabIndex={-1}
-            className={WIZARD_STEP_TITLE_CLASSES}
-          >
-            {name}
-          </h2>
+          {stepAction === undefined ? (
+            stepTitle
+          ) : (
+            <div className={WIZARD_STEP_TITLE_ROW_CLASSES}>
+              {stepTitle}
+              {stepAction}
+            </div>
+          )}
           {intro === undefined ? null : (
             <p className={WIZARD_INTRO_CLASSES}>{intro}</p>
           )}

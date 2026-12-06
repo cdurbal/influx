@@ -8,8 +8,9 @@
 // each level, and the refusal of a request out of the front; RUI line 02: the four states of the verifications;
 // RUI line 03: the four states of the audience; RUI line 04: the four states of the appeal; RUI line 05:
 // the brand page under an open campaign; RUF lines 03 to 06: steps 1 to 5 of the wizard of a creator's profile;
-// RUF line 07: its review, « Mon profil » and a step changed alone.
+// RUF line 07: its review, « Mon profil » and a step changed alone; RUF line 08: the four states of the wizard of a
+// brand's profile.
 // Raised, never lowered.
 export const CASE_FLOORS: Readonly<Record<string, number>> = {
-  "e2e/visual/app.spec.ts": 45,
+  "e2e/visual/app.spec.ts": 49,
 };

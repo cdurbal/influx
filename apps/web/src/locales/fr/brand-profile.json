@@ -14,7 +14,7 @@
     "revisionRefused": "Vos modifications n'ont pas été publiées : {reason} Votre profil reste visible dans sa version précédente."
   },
   "website": {
-    "normalized": "Nous avons conservé le domaine {domain}. Une page de contact se renseigne dans le bloc « votre interlocuteur »."
+    "normalized": "Nous avons conservé le domaine {domain}. Une page de contact se renseigne à l'étape 3, « Votre interlocuteur »."
   },
   "budget": {
     "notice": "Budget indicatif par collaboration, à titre d'information — il ne vaut pas engagement."
@@ -46,11 +46,11 @@
     "selected": "Choix retenus",
     "addOne": "Ajouter un secteur…",
     "limitFree": "Plusieurs choix possibles.",
-    "chosen": "{count, plural, =0 {Aucun choix} one {# choix} other {# choix}}"
-  },
-  "completeness": {
-    "label": "Complétude du profil",
-    "value": "{score, number} %"
+    "chosen": "{count, plural, =0 {Aucun choix} one {# choix} other {# choix}}",
+    "optional": "(facultatif)",
+    "addTopic": "Ajouter une thématique…",
+    "addLanguage": "Ajouter une langue…",
+    "removed": "Retiré : {label}."
   },
   "reference": {
     "topic": {
@@ -205,12 +205,13 @@
   },
   "fields": {
     "companyName": {
-      "label": "Nom commercial",
+      "label": "Nom de la marque",
       "help": "Repris de votre inscription. Le modifier met aussi à jour votre compte."
     },
     "country": {
-      "label": "Pays d'établissement",
-      "help": "Repris de votre compte ; il se modifie dans « Mes informations »."
+      "label": "Pays du siège",
+      "help": "Repris de votre compte ; il se modifie dans « Mes informations ».",
+      "change": "Modifier dans Mes informations"
     },
     "primarySector": {
       "label": "Secteur principal"
@@ -219,25 +220,26 @@
       "label": "Secteurs secondaires"
     },
     "companySize": {
-      "label": "Taille d'entreprise"
+      "label": "Taille de l'entreprise"
     },
     "targetMarkets": {
-      "label": "Marchés visés"
+      "label": "Marchés visés",
+      "ownLabel": "Vos marchés"
     },
     "workingLanguages": {
       "label": "Langues de travail"
     },
     "website": {
       "label": "Site web",
-      "placeholder": "exemple.com"
+      "placeholder": "exemple.com",
+      "help": "Il aide votre commercial à vérifier la marque. Il n'est jamais montré à un créateur."
     },
     "presentation": {
       "label": "Présentation",
-      "help": "Entre 120 et 1 000 caractères.",
-      "hint": "Pas d'adresse, de numéro ni de lien dans ce texte : les échanges avec les créateurs se font dans INFLUX."
+      "help": "Ce que vous faites, votre ton, ce qui vous rend singulier. De 120 à 1 000 caractères, sans coordonnée ni lien : tout passe par INFLUX."
     },
     "topics": {
-      "label": "Thématiques recherchées"
+      "label": "Thématiques"
     },
     "networks": {
       "label": "Réseaux visés"
@@ -252,10 +254,10 @@
       "label": "Exclusivité habituelle"
     },
     "offersNonMonetary": {
-      "label": "Contrepartie non monétaire"
+      "label": "Proposez-vous des contreparties non monétaires (produits, services, invitations) ?"
     },
     "audienceCountries": {
-      "label": "Pays d'audience visés"
+      "label": "Pays d'audience recherchés"
     },
     "collaborationRhythm": {
       "label": "Rythme de collaboration"
@@ -297,9 +299,9 @@
     "retry": "Modifications non enregistrées — nouvelle tentative dans 5 s."
   },
   "submit": {
-    "label": "Soumettre à la validation",
+    "label": "Envoyer à INFLUX pour validation",
     "busy": "Envoi en cours…",
-    "done": "Profil soumis. Réponse sous 1 jour ouvré.",
+    "done": "Profil envoyé. Un commercial INFLUX le relit.",
     "unavailable": "Nous n'avons pas pu soumettre votre profil. Vos informations sont conservées ; réessayez dans quelques instants.",
     "unsaved": "Vos dernières modifications ne sont pas encore enregistrées. Réessayez dans quelques secondes.",
     "explain": "Le bouton reste actif : s'il manque des informations, elles sont nommées ci-dessus.",
@@ -348,7 +350,8 @@
       "clear": "Le retrait de votre logo est en cours de validation. Le logo actuel reste affiché."
     },
     "pendingAlt": "Aperçu du logo proposé, en cours de validation",
-    "pendingCaption": "En cours de validation"
+    "pendingCaption": "En cours de validation",
+    "recommended": "Recommandé : sans logo, une page de marque inspire moins confiance"
   },
   "home": {
     "locked": {
@@ -359,6 +362,68 @@
   },
   "review": {
     "regime": "Une modification est examinée par l'équipe INFLUX avant d'être visible ; la version actuelle reste affichée d'ici là.",
-    "pending": "En cours de validation : votre version n'est pas encore visible, la version précédente reste affichée."
+    "pending": "En cours de validation : votre version n'est pas encore visible, la version précédente reste affichée.",
+    "regimeWebsite": "Une modification est examinée par l'équipe INFLUX avant d'être prise en compte ; la version actuelle est conservée d'ici là.",
+    "pendingWebsite": "En cours de validation : votre modification n'est pas encore prise en compte."
+  },
+  "wizard": {
+    "title": "Création de votre profil de marque",
+    "editTitle": "Modifier votre profil de marque",
+    "progress": "Étape {step, number} sur {total, number}",
+    "stepsLabel": "Étapes",
+    "segment": "Étape {step, number} : {title}, {state, select, current {en cours} done {faite} gap {à compléter} other {à venir}}",
+    "totalTime": "Environ {minutes, number} min au total",
+    "timeLeft": "Environ {minutes, number} min restantes",
+    "toComplete": "{count, plural, one {# étape à compléter} other {# étapes à compléter}}",
+    "toCheck": "{count, plural, one {Il manque # information} other {Il manque # informations}} · voir la liste",
+    "allFilled": "Tout est renseigné · voir la liste",
+    "leave": "Enregistrer et reprendre plus tard",
+    "leaveNotice": "C'est enregistré. Vous pourrez reprendre depuis « Mon profil de marque ».",
+    "leaveAnnounce": "Votre profil est enregistré. Vous pourrez le reprendre plus tard.",
+    "previous": "Précédent",
+    "next": "Continuer : {step}",
+    "toReview": "Vérifier mon profil",
+    "backToReview": "Revenir à la vérification",
+    "backToProfile": "Revenir à mon profil",
+    "announceStep": "Étape {step, number} sur {total, number} : {title}.",
+    "announceGaps": "Il reste {count, plural, one {# information} other {# informations}} à cette étape : vous pourrez y revenir.",
+    "fold": "Facultatif, à compléter plus tard ({count, number})",
+    "save": {
+      "idle": "Enregistré automatiquement",
+      "saved": "Enregistré à {time}",
+      "failed": "Non enregistré — nouvelle tentative dans 5 s",
+      "done": "Enregistré",
+      "recovered": "Modifications enregistrées."
+    },
+    "steps": {
+      "1": {
+        "title": "Votre marque",
+        "intro": "Ce qu'un créateur lit en premier sur votre page. Environ 3 min."
+      },
+      "2": {
+        "title": "Ce que vous cherchez",
+        "intro": "Les créateurs et les contenus qui vous intéressent, en général. Chaque campagne précise ensuite. Environ 4 min."
+      },
+      "3": {
+        "title": "Votre interlocuteur",
+        "intro": "La personne qui suit les collaborations chez vous. Environ 1 min."
+      }
+    },
+    "draftNote": "aucun créateur ne le voit avant la publication",
+    "salesFold": "Pour votre commercial, facultatif ({count, number})"
+  },
+  "preview": {
+    "toggle": "Aperçu",
+    "heading": "Ce que voit un créateur",
+    "never": "jamais le site web ni les coordonnées de l'interlocuteur",
+    "presentationPlaceholder": "Votre présentation apparaîtra ici."
+  },
+  "formats": {
+    "legend": "Réseaux et formats",
+    "help": "Cochez un réseau : ses formats apparaissent dessous. Les formats d'un réseau décoché sont masqués et ne sont pas envoyés ; ils reviennent si vous le recochez sans quitter la page.",
+    "empty": "Cochez au moins un réseau pour choisir des formats.",
+    "ugc": "UGC (contenu livré à la marque)",
+    "shown": "Formats {network} affichés.",
+    "hidden": "Formats {network} masqués, gardés tant que la page reste ouverte."
   }
 }

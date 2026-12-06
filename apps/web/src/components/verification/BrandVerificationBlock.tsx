@@ -7,9 +7,9 @@
 // the block says so BEFORE any button (CA26); the publication of the profile stays possible. The block
 // never promises a publication, a validation or a result: asking for the badge only counts in the
 // completeness (06 RG59). This file draws; the state is brand-verification-view.ts, the read
-// use-brand-verification.ts. No amount, rate, net or price (D48, D78).
+// use-brand-verification.ts, called once by the screen above its steps (ruf/modele-archi.md §1). No amount,
+// rate, net or price (D48, D78).
 import { useLocale, useTranslations } from "next-intl";
-import { useMember } from "@/components/member/member-context";
 import { Button } from "@/components/member/ui/Button";
 import { Notice } from "@/components/member/ui/Notice";
 import { buttonClasses } from "@/components/member/ui/button-classes";
@@ -20,20 +20,19 @@ import { memberPageHref } from "@/lib/member-paths";
 import { BrandBadgeLine } from "./BrandBadgeLine";
 import { BrandRequestState } from "./BrandRequestState";
 import { BRAND_CTA_KEYS, brandBlockOf } from "./brand-verification-view";
-import { useBrandVerification } from "./use-brand-verification";
+import type { BrandVerificationState } from "./use-brand-verification";
 
 export function BrandVerificationBlock({
   hasDomain,
+  verification,
 }: {
   /** The profile holds the domain of the brand's site (06 CA26); read from the draft, the API refuses a request without it anyway. */
   hasDomain: boolean;
+  /** The state of the verification, read once by the screen (`useBrandVerification`). */
+  verification: BrandVerificationState;
 }) {
   const t = useTranslations("verification");
   const locale = useLocale();
-  const { signedOut } = useMember();
-  const verification = useBrandVerification({
-    onSignedOut: () => signedOut(null),
-  });
 
   if (verification.phase === "unavailable") {
     return (

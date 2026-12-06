@@ -20,7 +20,7 @@ import {
   isChoiceBlocked,
   toggleChoice,
 } from "@/components/member/ui/choice-limits";
-import { ScoreGauge } from "@/components/member/ui/ScoreGauge";
+import { DeliverablesPicker } from "@/components/member/ui/DeliverablesPicker";
 import { DomainField } from "@/components/member/ui/DomainField";
 import { LayerBadge } from "@/components/member/ui/LayerBadge";
 import { ChoiceGroup } from "@/components/member/ui/ChoiceGroup";
@@ -267,7 +267,7 @@ describe("multiple choice with a cap (06 RG15, RG27)", () => {
   });
 });
 
-describe("text area, domain, gauge (06 RG15, RG17, RG57, RG60)", () => {
+describe("text area, domain, formats by network (06 RG15, RG17, RG27; C46)", () => {
   it("counts characters as the API does, an emoji being one, and cuts what exceeds", () => {
     expect(countCharacters("a😀b")).toBe(3);
     expect(limitCharacters("a😀bcd", 3)).toBe("a😀b");
@@ -314,20 +314,71 @@ describe("text area, domain, gauge (06 RG15, RG17, RG57, RG60)", () => {
     expect(markup).toContain("We kept the domain example.com.");
   });
 
-  it("shows the completeness as a measure AND a written value", () => {
-    const markup = html(
-      createElement(ScoreGauge, {
-        label: "Profile completeness",
-        value: 82,
-        valueText: "82%",
+  it("C46 (RUF-08, E10.2-T01): one fieldset per network shown with its legend, native boxes, the first carrying the id; a format of a group not shown is kept; without a group the sentence says what to do", () => {
+    const networks = [
+      {
+        id: "instagram",
+        name: "Instagram",
+        formats: [
+          { code: "instagram_reel", label: "Reel" },
+          { code: "instagram_post", label: "Post" },
+        ],
+      },
+      {
+        id: "ugc",
+        name: "UGC",
+        formats: [{ code: "ugc_video", label: "Video" }],
+      },
+    ];
+    let chosen: string[] = [];
+    const picker = (value: string[], max?: number) =>
+      createElement(DeliverablesPicker, {
+        id: "brand-profile-formats",
+        label: "Formats",
+        requiredLabel: "required",
+        mode: "choice",
+        networks,
+        value,
+        max,
+        limitReachedText: "Maximum reached",
+        emptyText: "Tick at least one network to choose formats.",
+        onChange: (codes) => {
+          chosen = codes;
+        },
+      });
+    // A format of a network unticked (TikTok) is in the value without a box: nothing unticks it.
+    const markup = html(picker(["tiktok_video", "instagram_reel"]));
+    expect(markup.match(/<fieldset/g)).toHaveLength(3);
+    expect(markup).toContain("<legend");
+    expect(markup).toContain(">Instagram</legend>");
+    expect(markup).toContain(">UGC</legend>");
+    expect(markup.match(/type="checkbox"/g)).toHaveLength(3);
+    expect(markup).toMatch(
+      /<input id="brand-profile-formats" type="checkbox"[^>]*checked=""[^>]*value="instagram_reel"/,
+    );
+    expect(markup).not.toContain("tiktok_video");
+    expect(chosen).toEqual([]);
+    // At the cap the free boxes stay in the tab order, marked unavailable, and the cap is written.
+    const capped = html(picker(["tiktok_video", "instagram_reel"], 2));
+    expect(capped.match(/aria-disabled="true"/g)).toHaveLength(2);
+    expect(capped).toContain("Maximum reached");
+    expect(capped).not.toContain('disabled=""');
+    // No group: the sentence, which takes the id so that a missing field can be focused.
+    const empty = html(
+      createElement(DeliverablesPicker, {
+        id: "brand-profile-formats",
+        label: "Formats",
+        mode: "choice",
+        networks: [],
+        value: [],
+        emptyText: "Tick at least one network to choose formats.",
+        onChange: noop,
       }),
     );
-    expect(markup).toContain('role="meter"');
-    expect(markup).toContain('aria-valuenow="82"');
-    expect(markup).toContain('width="82%"');
-    expect(markup).toContain('aria-valuetext="82%"');
-    expect(markup).toContain('aria-label="Profile completeness"');
-    expect(markup).toContain(">82%<");
+    expect(empty).toMatch(
+      /<p id="brand-profile-formats" tabindex="-1"[^>]*>Tick at least one network to choose formats\.<\/p>/,
+    );
+    expect(empty).not.toContain('type="checkbox"');
   });
 });
 

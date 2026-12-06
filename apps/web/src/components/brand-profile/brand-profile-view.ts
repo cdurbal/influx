@@ -17,6 +17,7 @@ import {
   type UpdateBrandProfileBody,
 } from "@influx/contracts/brand-profile";
 import type { RelayResult } from "@influx/web-platform/relay-client";
+import { visibleFormats } from "./brand-profile-options";
 
 // --- The draft ----------------------------------------------------------------------------------
 
@@ -212,6 +213,11 @@ function mergeFragment(
 export type PatchPlan = {
   /** What to send: the valid changes, `null` when there is nothing to send. */
   body: UpdateBrandProfileBody | null;
+  /**
+   * The draft as it is sent: the formats reduced to the visible ones (P E10-Q6), the reference of the next patch once
+   * the API accepted them; the draft itself keeps the hidden formats of a network unticked.
+   */
+  sent: BrandDraft;
   /** The fields that changed and are sent (to mark as saved once the API accepted them). */
   keys: DraftKey[];
   /** The changed fields the browser refuses, each with its reason; not sent, kept in the form. */
@@ -222,22 +228,33 @@ export type PatchPlan = {
  * The autosave of what changed since the last answer of the API (06 RG83): each changed field is
  * checked alone with the schema of the API (RG14), so that one wrong field never holds back the
  * others, and the ones accepted make the body. `skip`: the fields already in error, left alone until
- * the member changes them.
+ * the member changes them. The formats are the visible ones only, on both sides (P E10-Q6, RU-32): those of a network
+ * unticked are never sent, so that nothing leaves at the load nor on the mere untick of a network; `networks` are the
+ * codes of `references.networks`, by which a format finds its network.
  */
 export function planPatch(
   draft: BrandDraft,
   saved: BrandDraft,
   skip: FieldErrors = {},
+  networks: readonly string[] = [],
 ): PatchPlan {
   const patch: Record<string, unknown> = {};
   const keys: DraftKey[] = [];
   const refused: FieldErrors = {};
+  const sent: BrandDraft = {
+    ...draft,
+    formats: visibleFormats(draft.formats, draft.networks, networks),
+  };
+  const reference: BrandDraft = {
+    ...saved,
+    formats: visibleFormats(saved.formats, draft.networks, networks),
+  };
   for (const key of DRAFT_KEYS) {
     // A field the member has not changed since it was refused waits for the member (no loop).
-    if (sameValue(draft[key], saved[key]) || skip[key] !== undefined) {
+    if (sameValue(sent[key], reference[key]) || skip[key] !== undefined) {
       continue;
     }
-    const made = fragmentOf(key, draft);
+    const made = fragmentOf(key, sent);
     if ("error" in made) {
       refused[key] = made.error;
       continue;
@@ -252,6 +269,7 @@ export function planPatch(
   const parsed = updateBrandProfileBodySchema.safeParse(patch);
   return {
     body: keys.length > 0 && parsed.success ? parsed.data : null,
+    sent,
     keys,
     refused,
   };
@@ -316,40 +334,6 @@ export function afterSave(
 
 // --- Where each field stands -------------------------------------------------------------------
 
-export type SectionId =
-  "identity" | "expectations" | "contact" | "verification";
-
-export const SECTION_IDS: readonly SectionId[] = [
-  "identity",
-  "expectations",
-  "contact",
-  "verification",
-];
-
-const SECTION_OF_KEY: Readonly<Record<DraftKey, SectionId>> = {
-  companyName: "identity",
-  primarySector: "identity",
-  secondarySectors: "identity",
-  companySize: "identity",
-  targetMarkets: "identity",
-  workingLanguages: "identity",
-  website: "identity",
-  presentation: "identity",
-  topics: "expectations",
-  networks: "expectations",
-  formats: "expectations",
-  usageRights: "expectations",
-  exclusivityBand: "expectations",
-  offersNonMonetary: "expectations",
-  audienceCountries: "expectations",
-  collaborationRhythm: "expectations",
-  contactRole: "contact",
-  contactFirstName: "contact",
-  contactEmail: "contact",
-  contactPhone: "contact",
-  contactUrl: "contact",
-};
-
 /** A required field of the API (`missingRequired`) is a field of the form, but for two names. */
 export type RequiredCode = BrandProfileResponse["missingRequired"][number];
 
@@ -371,12 +355,6 @@ const KEY_OF_REQUIRED: Readonly<Record<RequiredCode, DraftKey | "country">> = {
 /** The label of a required field: the key of `brandProfile.fields` that names it. */
 export function labelKeyOfRequired(code: RequiredCode): DraftKey | "country" {
   return KEY_OF_REQUIRED[code];
-}
-
-/** The section a required field is in (the accordion opens it before the focus goes there). */
-export function sectionOfRequired(code: RequiredCode): SectionId {
-  const key = KEY_OF_REQUIRED[code];
-  return key === "country" ? "identity" : SECTION_OF_KEY[key];
 }
 
 /**

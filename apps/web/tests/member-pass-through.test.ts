@@ -19,6 +19,7 @@ import { ChoiceGroup } from "@/components/member/ui/ChoiceGroup";
 import { CodeBox } from "@/components/member/ui/CodeBox";
 import { CounterBadge } from "@/components/member/ui/CounterBadge";
 import { DateField } from "@/components/member/ui/DateField";
+import { DeliverablesPicker } from "@/components/member/ui/DeliverablesPicker";
 import { Dialog } from "@/components/member/ui/Dialog";
 import { Disclosure } from "@/components/member/ui/Disclosure";
 import { DomainField } from "@/components/member/ui/DomainField";
@@ -54,7 +55,6 @@ import { Recap } from "@/components/member/ui/Recap";
 import { RoleBadge } from "@/components/member/ui/RoleBadge";
 import { RowList } from "@/components/member/ui/RowList";
 import { SaveStatus } from "@/components/member/ui/SaveStatus";
-import { ScoreGauge } from "@/components/member/ui/ScoreGauge";
 import { Section } from "@/components/member/ui/Section";
 import { SegmentedControl } from "@/components/member/ui/SegmentedControl";
 import { SingleChoiceField } from "@/components/member/ui/SingleChoiceField";
@@ -219,6 +219,21 @@ const RENDERINGS = {
     }),
   ],
   CounterBadge: [shape("pill", CounterBadge, { count: 3, label: "3 new" })],
+  DeliverablesPicker: [
+    shape(
+      "choice",
+      DeliverablesPicker,
+      {
+        label: "Label",
+        mode: "choice",
+        networks: [{ id: "a", name: "A", formats: OPTIONS }],
+        value: [],
+        onChange: noop,
+        emptyText: "None",
+      },
+      GROUP,
+    ),
+  ],
   DateField: [
     shape(
       "field",
@@ -446,9 +461,6 @@ const RENDERINGS = {
     }),
   ],
   SaveStatus: [shape("status", SaveStatus, SAVE)],
-  ScoreGauge: [
-    shape("gauge", ScoreGauge, { label: "A", value: 10, valueText: "10 %" }),
-  ],
   Section: [
     shape("section", Section, {
       title: "Title",

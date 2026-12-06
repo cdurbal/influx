@@ -9,7 +9,7 @@ export const CATALOGUE_DIRECTORY = "src/components/member/ui";
 
 /**
  * Every `.tsx` module of the folder, and none other: the catalogue of RUB, the controls of C18 and
- * the dated exceptions (`VerifiedBadge`, `ScoreGauge`, RUB-A §1). An old name that comes back
+ * the dated exception `VerifiedBadge` (RUB-A §1; `ScoreGauge` left with its last caller, RUF-08). An old name that comes back
  * (`MemberButton.tsx`, renamed by line 02) is outside the list.
  */
 export const CATALOGUE_MODULES: readonly string[] = [
@@ -27,6 +27,7 @@ export const CATALOGUE_MODULES: readonly string[] = [
   "CodeBox.tsx",
   "CounterBadge.tsx",
   "DateField.tsx",
+  "DeliverablesPicker.tsx",
   "Dialog.tsx",
   "Disclosure.tsx",
   "DomainField.tsx",
@@ -62,7 +63,6 @@ export const CATALOGUE_MODULES: readonly string[] = [
   "RoleBadge.tsx",
   "RowList.tsx",
   "SaveStatus.tsx",
-  "ScoreGauge.tsx",
   "Section.tsx",
   "SegmentedControl.tsx",
   "SingleChoiceField.tsx",
@@ -86,7 +86,6 @@ export const UNCALLED_MODULES: readonly string[] = [
   "MediaGallery",
   "Pager",
   "PhotoCard",
-  "PreviewFrame",
   "RangeBar",
 ];
 
@@ -126,11 +125,9 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
   {
     name: "a copy of SaveStatus",
     pattern: /\bfunction SaveStatus\b/,
-    files: [
-      "brand-profile/BrandProfileScreen",
-      "campaign/CampaignFormScreen",
-      "member/ui/SaveStatus",
-    ].map((file) => `${SCREENS}/${file}.tsx`),
+    files: ["campaign/CampaignFormScreen", "member/ui/SaveStatus"].map(
+      (file) => `${SCREENS}/${file}.tsx`,
+    ),
   },
   {
     name: "an ErrorNotice that is not announced",

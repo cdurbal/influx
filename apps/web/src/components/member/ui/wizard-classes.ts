@@ -103,6 +103,10 @@ export const WIZARD_STEP_CLASSES = "flex flex-col gap-5 animate-fade-in";
 /** The head of a step: the `h2` and its introduction, 4 px apart. */
 export const WIZARD_STEP_HEAD_CLASSES = "flex flex-col gap-1";
 
+/** The `h2` and the gesture of the step beside it (« Preview »), which wraps under it on a narrow screen. */
+export const WIZARD_STEP_TITLE_ROW_CLASSES =
+  "flex flex-wrap items-center justify-between gap-x-4 gap-y-2";
+
 /** The `h2` of a step: 20 px, 700; it takes the focus from the app and shows no ring (the globals). */
 export const WIZARD_STEP_TITLE_CLASSES = SECTION_TITLE;
 

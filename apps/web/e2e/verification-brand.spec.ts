@@ -24,6 +24,15 @@ import {
   WIDTHS,
 } from "./support/verification";
 
+/**
+ * The page that holds block 4 until 09 (RUF-08): a draft opens on its wizard without a step, the block
+ * stays on the page of transition of `?step=review`.
+ */
+const BRAND_PAGE = {
+  fr: `${PROFILE.fr}?step=review`,
+  en: `${PROFILE.en}?step=review`,
+} as const;
+
 test.afterAll(async () => {
   await retireInternals();
 });
@@ -44,7 +53,7 @@ test("a brand asks for the badge « Marque vérifiée » in French, from the pro
 
   // Block 4, internal layer: nothing asked, what the badge states, and with no domain the badge told
   // impossible BEFORE any button (CA26), the publication of the profile untouched.
-  await open(page, PROFILE.fr);
+  await open(page, BRAND_PAGE.fr);
   const block = brandBlock(page);
   await expect(block).toContainText(copy.brandBlock.status.none);
   await expect(block).toContainText(copy.brandBlock.affirms);
@@ -155,7 +164,10 @@ test("a brand asks for the badge « Marque vérifiée » in French, from the pro
     registration_country_code: "FR",
     registration_number: "123 456 789",
   });
+  // The way back leads to the profile, a draft on its wizard (RUF-08); block 4 is on the page of transition, its meta's link.
   await page.getByRole("link", { name: copy.brand.sent.back }).click();
+  await expect(title(page)).toHaveText(brand.wizard.title);
+  await page.locator("[data-to-check]").click();
   await expect(title(page)).toHaveText(brand.page.title);
   await expect(block).toContainText(
     new RegExp(
@@ -195,7 +207,7 @@ test("a brand asks for the badge « Marque vérifiée » in French, from the pro
   // The badge, granted by an agent: the date complete in the sentence of RG84, on the profile and at the
   // end of the journey; the badge of the account, never one per network (RG53).
   await grantBrandAsAgent(accountId, agent.accountId, "active");
-  await open(page, PROFILE.fr);
+  await open(page, BRAND_PAGE.fr);
   await expect(block.locator('[data-badge="brand_verified"]')).toContainText(
     new RegExp(
       "Marque vérifiée le \\d{1,2}(er)? \\S+ 20\\d\\d — domaine et immatriculation contrôlés\\.",
@@ -211,7 +223,7 @@ test("a brand asks for the badge « Marque vérifiée » in French, from the pro
   await expectAxe(page, "brand verification, done, fr", WIDTHS);
 });
 
-test("a brand asks for the badge in English at 375 px: the accordion, the domain code, the request sent, then a badge to refresh (06 RG54, RG84, RG97)", async ({
+test("a brand asks for the badge in English at 375 px: block 4, the domain code, the request sent, then a badge to refresh (06 RG54, RG84, RG97)", async ({
   page,
 }) => {
   const copy = COPY.en.own;
@@ -226,8 +238,11 @@ test("a brand asks for the badge in English at 375 px: the accordion, the domain
   await setWebsiteDomain(accountId, "maison-e2e.example");
   const agent = await seedColleague("agent", "Noa");
 
-  await open(page, PROFILE.en);
-  await page.getByRole("button", { name: brand.section.verification }).click();
+  await open(page, BRAND_PAGE.en);
+  // No accordion left (RUF-08): block 4 is a section of the page, open.
+  await expect(
+    page.getByRole("heading", { name: brand.section.verification }),
+  ).toBeVisible();
   const block = brandBlock(page);
   await expect(block).toContainText(copy.brandBlock.status.none);
   await expect(block.getByRole("link")).toHaveText(copy.brandBlock.cta.start);
@@ -271,8 +286,11 @@ test("a brand asks for the badge in English at 375 px: the accordion, the domain
 
   // A badge past its validity is written as such, dated, with the way to refresh it (RG54, RG97).
   await grantBrandAsAgent(accountId, agent.accountId, "to_refresh");
-  await open(page, PROFILE.en);
-  await page.getByRole("button", { name: brand.section.verification }).click();
+  await open(page, BRAND_PAGE.en);
+  // No accordion left (RUF-08): block 4 is a section of the page, open.
+  await expect(
+    page.getByRole("heading", { name: brand.section.verification }),
+  ).toBeVisible();
   await expect(block.locator('[data-badge="brand_verified"]')).toContainText(
     new RegExp(
       "Brand verified on \\w+ \\d{1,2}, 20\\d\\d — verification needs refreshing\\.",

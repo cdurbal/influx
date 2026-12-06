@@ -14,7 +14,7 @@
 | 05 | 05.md | commit | sonnet | high | dev-react-node | fait | un réseau à la fois (C22) ; total = somme saisie existante, « Autres » servi et tu tant que la saisie diffère ; étape 4 gelée par elle-même ; EC-RUF-05-1 à 5 |
 | 06 | 06.md | commit | opus | high | dev-react-node | fait | C45 + dialogue C27, nom de fichier jamais lu ni montré ; consentement et visage mot pour mot ; droits 3 issues (RG73) ; aucun montant ; EC-RUF-06-1 à 5 |
 | 07 | 07.md | commit | sonnet | high | dev-react-node | fait | revue C20/C42, « Mon profil », étape seule ; états tenus ; course « ‹ Compte » corrigée ; couples E03.6-8 submitted ; EC-RUF-07-1 à 6 |
-| 08 | 08.md | commit | opus | high | dev-react-node | à faire | zone interne C24, site jamais montré à un créateur, logo, RUBS-4 |
+| 08 | 08.md | commit | opus | high | dev-react-node | fait | C41 marque ?step=1..3 ; C46 : formats visibles seuls envoyés (RU-32) ; site interne, marqueur T1 ; C24 ; transition jusqu'à 09 ; EC-RUF-08-1 à 5 |
 | 09 | 09.md | commit | sonnet | high | dev-react-node | à faire | |
 | U | ux.md | ux | sonnet | high | expert-ux | à faire | |
 | F1 | F1.md | fondateur | — | — | fondateur | à faire | |

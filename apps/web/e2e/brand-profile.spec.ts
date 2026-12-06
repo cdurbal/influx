@@ -1,8 +1,10 @@
-// "Mon profil de marque" (docs/mvp/17 §4.2, M2; 06 RG3, RG5, RG17, RG83 to RG85, CA1, CA2, CA4, CA6,
-// CA7, CA39, CA44, CA46, CA47; jalons/l2b, commit 11): blocks 1 to 3 saved by themselves, the score
-// and the missing fields by name, the submission, in French at 1 440 px and in English at 375 px
-// (accordion, action bar), and a creator who finds its own profile, never the brand's (18 T14.3; inverted at L2D). A member seeded in the
-// local stack (no code, no mail); the texts are the locale files', never copies.
+// "Mon profil de marque" (docs/mvp/17 §4.2, M2; 06 RG3, RG5, RG15, RG17, RG19, RG27, RG35, RG83 to RG85, CA1, CA2, CA4,
+// CA6, CA7, CA39, CA44, CA46, CA47; jalons/ruf, commit 08: E10.1-T01, T03, E10.2-T01, E10.3-T01, L2BT-4, L2BT-5): the
+// wizard of three steps in the address (`?step=`), saved by itself, its formats by network (a format of a network
+// unticked never sent, RU-32), its internal zone (C24), the missing fields named and the submission from the page of
+// transition, in French at 1 440 px and in English at 375 px; a save that fails (C25); no horizontal scroll at 375, 768
+// and 1 440 px; and a creator who finds its own profile, never the brand's (18 T14.3; inverted at L2D). A member seeded
+// in the local stack (no code, no mail); the texts are the locale files', never copies.
 import { connectAsMigrationRole } from "@influx/test-kit/db";
 import type { Page, Route } from "@playwright/test";
 import { statSync } from "node:fs";
@@ -27,15 +29,66 @@ import { S3_DOUBLE_ORIGIN } from "./support/servers";
 
 const COPY = { fr: frBrandProfile, en: enBrandProfile } as const;
 
+const PATHS = { fr: "/fr/compte/profil", en: "/en/account/profile" } as const;
+
 /** The title of the card of the homes before the Lot 3bis (`auth.home.howItWorks`, retired with its last caller, RUE-06). */
 const OLD_HOW_IT_WORKS = "Comment ça marche";
 
-/** The status line that tells the draft is saved (RG83); the bar of a phone holds its own twin. */
+/** The status of the automatic save once it holds (C25, RG83): at the foot from 768 px, in the line of meta under. */
 function savedLine(page: Page, locale: "fr" | "en") {
-  const copy = COPY[locale];
-  return page.locator("p[role=status]:visible", {
-    hasText: copy.save.saved.split("{")[0]?.trim(),
+  return page.locator('[data-save-state="saved"]:visible', {
+    hasText: COPY[locale].wizard.save.saved.split("{")[0]?.trim(),
   });
+}
+
+/** The one live region of the page (C29). */
+function announcer(page: Page) {
+  return page.locator("[data-announcer]");
+}
+
+/** The segment of a step (C41), as a screen reader names it. */
+function segment(page: Page, locale: "fr" | "en", step: 1 | 2 | 3) {
+  return page
+    .getByRole("list", { name: COPY[locale].wizard.stepsLabel })
+    .getByRole("link")
+    .nth(step - 1);
+}
+
+/** « Continuer : Ce que vous cherchez », the main button of the foot of a step. */
+function nextButton(page: Page, locale: "fr" | "en", step: 2 | 3) {
+  const copy = COPY[locale];
+  return page.getByRole("button", {
+    name: copy.wizard.next.replace("{step}", copy.wizard.steps[step].title),
+  });
+}
+
+/** L2BT-5: the three steps, from the first, at 375, 768 and 1 440 px, and no link served (RUBS-5); back at 375 px. */
+async function expectStepsFit(page: Page, locale: "fr" | "en") {
+  for (const step of [1, 2, 3] as const) {
+    if (step > 1) await segment(page, locale, step).click();
+    await expect(
+      page.getByRole("heading", {
+        level: 2,
+        name: COPY[locale].wizard.steps[step].title,
+      }),
+    ).toBeVisible();
+    for (const width of [375, 768, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      await expectNoHorizontalScroll(page, `${locale}, step ${step}, ${width}`);
+    }
+    await expect(page.getByRole("main").locator('a[href^="http"]')).toHaveCount(
+      0,
+    );
+    await page.setViewportSize({ width: 375, height: 800 });
+  }
+}
+
+/** L2BT-5: the page never scrolls sideways, whatever its width. */
+async function expectNoHorizontalScroll(page: Page, where: string) {
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow, where).toBeLessThanOrEqual(0);
 }
 
 async function profileStatus(accountId: string): Promise<string> {
@@ -55,6 +108,7 @@ async function storedBrandOf(accountId: string): Promise<{
   sector: string | null;
   website: string | null;
   topics: string[];
+  formats: string[];
   role: string | null;
 }> {
   const sql = connectAsMigrationRole({ max: 1 });
@@ -64,6 +118,7 @@ async function storedBrandOf(accountId: string): Promise<{
         sector: string | null;
         website: string | null;
         topics: string[];
+        formats: string[];
         role: string | null;
       }[]
     >`
@@ -71,6 +126,9 @@ async function storedBrandOf(accountId: string): Promise<{
              coalesce((select array_agg(t.topic_code order by t.topic_code)
                          from profiles.advertiser_topics t
                         where t.account_id = p.account_id), '{}') as topics,
+             coalesce((select array_agg(f.format_code order by f.format_code)
+                         from profiles.advertiser_formats f
+                        where f.account_id = p.account_id), '{}') as formats,
              p.contact_role as role
         from profiles.advertiser_profiles p
        where p.account_id = ${accountId}`;
@@ -83,7 +141,7 @@ async function storedBrandOf(accountId: string): Promise<{
   }
 }
 
-test("a brand fills its profile in French at 1 440 px: layers, caps, missing fields, autosave, reload, submission", async ({
+test("E10.1-T01, E10.2-T01, E10.3-T01: a brand fills the wizard of its profile in French at 1 440 px: steps in the address, layers, caps, formats by network, internal zone, autosave, reload, submission", async ({
   page,
 }) => {
   const copy = COPY.fr;
@@ -94,72 +152,94 @@ test("a brand fills its profile in French at 1 440 px: layers, caps, missing fie
     acceptTerms: true,
     sessions: ["chrome.windows"],
   });
-  await open(page, "/fr/compte/profil");
-  await expect(title(page)).toHaveText(copy.page.title);
-
-  // CA47: the state is written, with what it allows; CA1: the name of the sign-up is there.
+  // RU-32: every body the autosave sends, to prove a format of a network unticked never leaves.
+  const patches: Record<string, unknown>[] = [];
+  page.on("request", (request) => {
+    if (
+      request.method() === "PATCH" &&
+      request.url().endsWith("/v1/me/brand-profile")
+    ) {
+      patches.push(request.postDataJSON() as Record<string, unknown>);
+    }
+  });
+  await open(page, PATHS.fr);
+  // A draft opens on its first incomplete step, written in the address (RU-32).
+  await expect(page).toHaveURL(new RegExp(`${PATHS.fr}\\?step=1$`));
+  await expect(title(page)).toHaveText(copy.wizard.title);
   await expect(
-    page.getByText(copy.state.label.replace("{state}", copy.state.draft)),
+    page.getByText(
+      copy.wizard.progress
+        .replace("{step, number}", "1")
+        .replace("{total, number}", "3"),
+    ),
   ).toBeVisible();
-  await expect(page.getByText(copy.statusText.draft)).toBeVisible();
+  await expect(page.getByText(copy.wizard.draftNote)).toBeVisible();
+  await expect(
+    page.getByText(copy.wizard.totalTime.replace("{minutes, number}", "8")),
+  ).toBeVisible();
+  // CA1: the name of the sign-up is there.
   await expect(
     page.getByLabel(new RegExp(copy.fields.companyName.label)),
   ).toHaveValue("Maison E2E");
-
-  // CA2: neither the sign-in address, nor the country, nor the language is asked again.
+  // CA2, E10-Q4: neither the country nor the language is asked again; the country is read, changed in « Mes informations ».
   await expect(
     page.getByRole("combobox", { name: copy.fields.country.label }),
   ).toHaveCount(0);
+  await expect(page.locator('[data-account-value="country"]')).toContainText(
+    copy.fields.country.label,
+  );
+  await expect(
+    page.getByRole("link", { name: copy.fields.country.change }),
+  ).toBeVisible();
   await expect(
     page.getByLabel(/langue de communication|connexion/i),
   ).toHaveCount(0);
-
-  // CA39: every field says who sees it, by an icon AND a text.
-  const publicBadges = page.getByText(copy.layer.public, { exact: true });
-  expect(await publicBadges.count()).toBeGreaterThanOrEqual(16);
+  // E10.1-CA06 (F0 Q5): the label of the step once, icon AND text; the website, internal, carries its own.
+  await expect(page.getByText(copy.layer.public, { exact: true })).toHaveCount(
+    1,
+  );
   await expect(
-    page.getByText(copy.layer.revealed, { exact: true }),
+    page.getByText(copy.layer.public, { exact: true }).locator("svg"),
   ).toHaveCount(1);
-  // three internal fields of block 3, plus the label of block 4 (L2E, commit 20: the verification)
+  // E10-Q8: no gauge of completeness on the profile.
+  await expect(page.getByRole("meter")).toHaveCount(0);
+  // E10.1-S07: what is missing, counted, as a link to the review.
   await expect(
-    page.getByText(copy.layer.internal, { exact: true }),
-  ).toHaveCount(4);
-  for (const badge of await page
-    .getByText(copy.layer.internal, { exact: true })
-    .all()) {
-    await expect(badge.locator("svg")).toHaveCount(1);
-  }
-  await expectNoAxeViolation(page, "mon profil de marque, fr, 1440", {
+    page.getByRole("link", {
+      name: /Il manque 10 informations · voir la liste/,
+    }),
+  ).toBeVisible();
+  await expectNoAxeViolation(page, "mon profil de marque, étape 1, fr, 1440", {
     wcag22: true,
   });
 
-  // CA7: the missing fields are named, and a click on the button focuses the first one.
-  await expect(page.getByText(/Il manque 10 informations/)).toBeVisible();
-  await page.getByRole("button", { name: copy.submit.label }).click();
-  await expect(page.locator("#brand-profile-primarySector")).toBeFocused();
-  await expect(page.getByText(copy.fieldErrors.required).first()).toBeVisible();
-
-  // Block 1.
+  // Step 1. E10.1-CA10: the sectors in the order of the language.
+  const sector = page.getByLabel(/^Secteur principal/);
+  const sectorLabels = (await sector.locator("option").allTextContents()).slice(
+    1,
+  );
+  expect(sectorLabels).toEqual(
+    [...sectorLabels].sort(
+      new Intl.Collator("fr", { sensitivity: "base" }).compare,
+    ),
+  );
+  await sector.selectOption({
+    label: copy.reference.sector.beauty_personal_care,
+  });
   await page
-    .getByLabel(/^Secteur principal/)
-    .selectOption({ label: copy.reference.sector.beauty_personal_care });
+    .getByLabel(new RegExp(`^${copy.fields.companySize.label}`))
+    .selectOption({ label: copy.companySize["11_50"] });
   await page
-    .getByRole("radiogroup", {
-      name: new RegExp(copy.fields.companySize.label),
-    })
-    .getByLabel(copy.companySize["11_50"])
-    .check();
-  await page.getByLabel(/^Marchés visés/).selectOption({ label: "France" });
+    .getByLabel(new RegExp(`^${copy.fields.presentation.label}`))
+    .fill(
+      "Une marque de cosmétiques naturels qui cherche des créateurs sincères pour raconter ses produits au quotidien, avec des formats courts, un ton chaleureux et des collaborations suivies sur plusieurs mois.",
+    );
+  // The fold of step 1 (2): the website, internal (RU-23), reduced to its domain (CA4) with where a contact page goes.
+  await page.locator("details[data-fold] summary").click();
   await expect(
-    page.getByRole("button", { name: "Retirer France" }).first(),
+    page.getByText(copy.layer.internal, { exact: true }),
   ).toBeVisible();
-  await page
-    .getByRole("group", {
-      name: new RegExp(copy.fields.workingLanguages.label),
-    })
-    .getByLabel(copy.workingLanguage.fr)
-    .check();
-  // CA4: a full address is reduced to its domain, and the screen says where a contact page goes.
+  await expect(page.getByText(copy.fields.website.help)).toBeVisible();
   await page
     .getByLabel(new RegExp(`^${copy.fields.website.label}`))
     .fill("https://exemple.com/contact?utm=abc");
@@ -169,49 +249,128 @@ test("a brand fills its profile in French at 1 440 px: layers, caps, missing fie
   await expect(
     page.getByLabel(new RegExp(`^${copy.fields.website.label}`)),
   ).toHaveValue("exemple.com");
-  await page
-    .getByLabel(new RegExp(`^${copy.fields.presentation.label}`))
-    .fill(
-      "Une marque de cosmétiques naturels qui cherche des créateurs sincères pour raconter ses produits au quotidien, avec des formats courts, un ton chaleureux et des collaborations suivies sur plusieurs mois.",
-    );
 
-  // Block 2: the cap of three topics is told, and a fourth is refused, never replaced.
-  const topics = page.getByRole("group", {
-    name: new RegExp(copy.fields.topics.label),
-  });
-  for (const code of ["beauty", "fashion", "food"] as const) {
-    await topics
-      .getByLabel(copy.reference.topic[code], { exact: true })
-      .check();
-  }
-  await expect(topics.getByText(copy.field.limitReached)).toBeVisible();
-  await topics
-    .getByLabel(copy.reference.topic.travel, { exact: true })
-    .click({ force: true });
+  // Step 2, in the address; the step of the first one is done, the minutes left told.
+  await nextButton(page, "fr", 2).click();
+  await expect(page).toHaveURL(new RegExp(`\\?step=2$`));
   await expect(
-    topics.getByLabel(copy.reference.topic.travel, { exact: true }),
-  ).not.toBeChecked();
-  await topics.getByLabel(copy.reference.topic.food, { exact: true }).uncheck();
+    page.getByRole("heading", { level: 2, name: copy.wizard.steps[2].title }),
+  ).toBeFocused();
+  await expect(segment(page, "fr", 1)).toHaveAttribute(
+    "data-step-state",
+    "done",
+  );
+  await expect(
+    page.getByText(copy.wizard.timeLeft.replace("{minutes, number}", "5")),
+  ).toBeVisible();
+  // E10.2-CA01: the cap of three topics is told before, and nothing more is offered once reached.
+  const topics = page.getByLabel(new RegExp(`^${copy.fields.topics.label}`));
+  for (const code of ["beauty", "fashion", "food"] as const) {
+    await topics.selectOption(code);
+  }
+  await expect(page.getByText(copy.field.limitReached)).toBeVisible();
+  await expect(topics.locator('option[value="travel"]')).toHaveCount(0);
   await page
-    .getByRole("group", { name: new RegExp(copy.fields.networks.label) })
-    .getByLabel(copy.reference.network.instagram)
+    .getByRole("button", {
+      name: copy.field.remove.replace("{label}", copy.reference.topic.food),
+    })
+    .click();
+  // E10.2-CA03: without a network, a sentence and no format.
+  await expect(page.getByText(copy.formats.empty)).toBeVisible();
+  await expect(page.locator("[data-formats-network]")).toHaveCount(0);
+  const networks = page.getByRole("group", {
+    name: new RegExp(copy.fields.networks.label),
+  });
+  await networks.getByLabel(copy.reference.network.instagram).check();
+  // E10.2-CA02: the formats of the network ticked, and the UGC group beside them; said.
+  await expect(announcer(page)).toHaveText(
+    copy.formats.shown.replace("{network}", copy.reference.network.instagram),
+  );
+  const instagram = page.getByRole("group", {
+    name: copy.reference.network.instagram,
+    exact: true,
+  });
+  await instagram.getByLabel(copy.reference.format.instagram_reel).check();
+  await expect(
+    page.getByRole("group", { name: copy.formats.ugc }),
+  ).toBeVisible();
+  await expect.poll(() => patches.some((body) => "formats" in body)).toBe(true);
+  // P E10-Q6, RU-32: unticked, its formats are hidden and kept, said; a gesture after it sends the visible ones only.
+  await networks.getByLabel(copy.reference.network.instagram).uncheck();
+  await expect(announcer(page)).toHaveText(
+    copy.formats.hidden.replace("{network}", copy.reference.network.instagram),
+  );
+  await expect(instagram).toHaveCount(0);
+  await networks.getByLabel(copy.reference.network.tiktok).check();
+  const sentBefore = patches.length;
+  await page
+    .getByRole("group", { name: copy.reference.network.tiktok, exact: true })
+    .getByLabel(copy.reference.format.tiktok_video)
     .check();
+  await expect
+    .poll(() => patches.slice(sentBefore).some((body) => "formats" in body))
+    .toBe(true);
+  for (const body of patches.slice(sentBefore)) {
+    expect(JSON.stringify(body.formats ?? [])).not.toContain("instagram_");
+  }
+  // Ticked again, its format is back, still chosen.
+  await networks.getByLabel(copy.reference.network.instagram).check();
+  await expect(
+    page
+      .getByRole("group", {
+        name: copy.reference.network.instagram,
+        exact: true,
+      })
+      .getByLabel(copy.reference.format.instagram_reel),
+  ).toBeChecked();
   await page
-    .getByRole("group", { name: new RegExp(copy.fields.formats.label) })
-    .getByLabel(copy.reference.format.instagram_reel)
-    .check();
-  await page
-    .getByLabel(/^Pays d'audience visés/)
+    .getByLabel(new RegExp(`^${copy.fields.audienceCountries.label}`))
     .selectOption({ label: "France" });
-
-  // Block 3.
   await page
-    .getByLabel(/^Fonction/)
-    .selectOption({ label: copy.contactRole.marketing });
+    .getByLabel(new RegExp(`^${copy.fields.targetMarkets.ownLabel}`))
+    .selectOption({ label: "France" });
+  await page
+    .getByLabel(new RegExp(`^${copy.fields.workingLanguages.label}`))
+    .selectOption({ label: copy.workingLanguage.fr });
+  await expectNoAxeViolation(page, "mon profil de marque, étape 2, fr, 1440", {
+    wcag22: true,
+  });
 
-  // RG83: it saves by itself; CA44: closed and reopened, the draft is there.
-  // The line stays shown from an earlier save while the last field waits for its own (SAVE_DELAY_MS),
-  // so the stored state is what is awaited before the reload (L2DT-1).
+  // Step 3 (E10.3-T01): the sentence of D46 before the fields; the role, public, from a closed list of seven; the first
+  // name, revealed; the internal zone, its e-mail, phone and contact page in a closed fold; no label of the step.
+  await nextButton(page, "fr", 3).click();
+  await expect(page).toHaveURL(new RegExp(`\\?step=3$`));
+  const notice = page.getByText(copy.contactBlock.notice);
+  await expect(notice).toBeVisible();
+  const role = page.getByLabel(new RegExp(`^${copy.fields.contactRole.label}`));
+  expect(
+    await notice.evaluate(
+      (sentence, field) =>
+        (sentence.compareDocumentPosition(field) &
+          Node.DOCUMENT_POSITION_FOLLOWING) !==
+        0,
+      await role.elementHandle(),
+    ),
+  ).toBe(true);
+  await expect(role.locator("option")).toHaveCount(8);
+  await expect(page.getByText(copy.layer.public, { exact: true })).toHaveCount(
+    1,
+  );
+  await expect(
+    page.getByText(copy.layer.revealed, { exact: true }),
+  ).toHaveCount(1);
+  const zone = page.locator("[data-internal-zone]");
+  await expect(zone).toContainText(copy.layer.internal);
+  await expect(
+    zone.getByLabel(new RegExp(`^${copy.fields.contactEmail.label}`)),
+  ).toBeHidden();
+  await zone.locator("details[data-fold] summary").click();
+  await expect(
+    zone.getByLabel(new RegExp(`^${copy.fields.contactEmail.label}`)),
+  ).toBeVisible();
+  await role.selectOption({ label: copy.contactRole.marketing });
+
+  // RG83: it saves by itself; CA44: reloaded, the step and the draft are there (the base awaited, L2DT-1).
   await expect(savedLine(page, "fr")).toBeVisible();
   await expect
     .poll(async () => await storedBrandOf(member.accountId))
@@ -219,23 +378,24 @@ test("a brand fills its profile in French at 1 440 px: layers, caps, missing fie
       sector: "beauty_personal_care",
       website: "exemple.com",
       topics: ["beauty", "fashion"],
+      formats: ["instagram_reel", "tiktok_video"],
       role: "marketing",
     });
   await reload(page);
+  await expect(page).toHaveURL(new RegExp(`\\?step=3$`));
+  await expect(role).toHaveValue("marketing");
+  await segment(page, "fr", 1).click();
+  await expect(page).toHaveURL(new RegExp(`\\?step=1$`));
   await expect(page.getByLabel(/^Secteur principal/)).toHaveValue(
     "beauty_personal_care",
   );
   await expect(
-    page.getByLabel(new RegExp(`^${copy.fields.website.label}`)),
-  ).toHaveValue("exemple.com");
-  await expect(
-    page
-      .getByRole("group", { name: new RegExp(copy.fields.topics.label) })
-      .getByLabel(copy.reference.topic.fashion, { exact: true }),
-  ).toBeChecked();
-  await expect(page.getByText(copy.progress.allSet)).toBeVisible();
+    page.getByRole("link", { name: copy.wizard.allFilled }),
+  ).toBeVisible();
 
-  // CA6: complete, it is submitted, written, and visible of no creator.
+  // CA6: complete, it is sent from the page of transition, written, and visible of no creator.
+  await page.getByRole("link", { name: copy.wizard.allFilled }).click();
+  await expect(page.getByText(copy.progress.allSet)).toBeVisible();
   await page.getByRole("button", { name: copy.submit.label }).click();
   await expect(page.getByText(copy.submit.done)).toBeVisible();
   await expect(
@@ -246,7 +406,7 @@ test("a brand fills its profile in French at 1 440 px: layers, caps, missing fie
   expect(await profileStatus(member.accountId)).toBe("pending_review");
 });
 
-test("a brand on a phone in English: accordion, action bar, first missing field opened and focused, no French left", async ({
+test("L2BT-4, L2BT-5: a brand on a phone in English: no horizontal scroll at 375, 768 and 1 440 px, the first missing field focused from the review, a save that fails then succeeds, no French left", async ({
   page,
 }) => {
   const copy = COPY.en;
@@ -257,49 +417,65 @@ test("a brand on a phone in English: accordion, action bar, first missing field 
     acceptTerms: true,
     sessions: ["chrome.windows"],
   });
-  await open(page, "/en/account/profile");
-  await expect(title(page)).toHaveText(copy.page.title);
-  await expect(
-    page.getByText(copy.state.label.replace("{state}", copy.state.draft)),
-  ).toBeVisible();
-
-  // One block open at a time: the identity first, the others out of sight.
-  await expect(page.getByLabel(/^Main sector/)).toBeVisible();
-  await expect(page.getByLabel(/^Role/)).toBeHidden();
-  await page.getByRole("button", { name: copy.section.contact }).click();
-  await expect(page.getByLabel(/^Role/)).toBeVisible();
-  await expect(page.getByLabel(/^Main sector/)).toBeHidden();
-  await expect(
-    page.getByRole("button", { name: copy.section.contact }),
-  ).toHaveAttribute("aria-expanded", "true");
-  await expectNoAxeViolation(page, "my brand profile, en, 375", {
+  await open(page, PATHS.en);
+  await expect(page).toHaveURL(new RegExp(`${PATHS.en}\\?step=1$`));
+  await expect(title(page)).toHaveText(copy.wizard.title);
+  await expectNoAxeViolation(page, "my brand profile, step 1, en, 375", {
     wcag22: true,
   });
-
-  // CA7 on a phone: the bar submits, the block of the first missing field opens, the field is focused.
-  await expect(
-    page.getByRole("button", { name: copy.submit.label }),
-  ).toBeVisible();
+  // L2BT-5: the three steps at three widths, never wider than the screen; no link served (RUBS-5). In English here,
+  // in French at the end; the steps reached by their segments, without a reload.
+  await expectStepsFit(page, "en");
+  // CA7 from the review: the button is never disabled; the step of the first missing field opens, the field focused.
+  await open(page, `${PATHS.en}?step=review`);
   await page.getByRole("button", { name: copy.submit.label }).click();
+  await expect(page).toHaveURL(new RegExp(`\\?step=1$`));
   await expect(page.locator("#brand-profile-primarySector")).toBeFocused();
-  await expect(
-    page.getByRole("button", { name: copy.section.identity }),
-  ).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByText(copy.fieldErrors.required).first()).toBeVisible();
+
+  // L2BT-4 (C25): a save that fails is told with « Retry », the entry kept; « Retry » sends it, the success announced.
+  await page.route("**/api/v1/me/brand-profile", (route) =>
+    route.request().method() === "PATCH"
+      ? route.fulfill({
+          status: 503,
+          contentType: "application/json",
+          body: JSON.stringify({
+            error: {
+              code: "service_unavailable",
+              message: "test",
+              requestId: "00000000-0000-4000-8000-000000000000",
+            },
+          }),
+        })
+      : route.fallback(),
+  );
+  const name = page.getByLabel(new RegExp(copy.fields.companyName.label));
+  await name.fill("Maison E2E Nova");
+  const failed = page.locator('[data-save-state="failed"]:visible');
+  await expect(failed).toContainText(copy.wizard.save.failed);
+  await expect(name).toHaveValue("Maison E2E Nova");
+  await page.unroute("**/api/v1/me/brand-profile");
+  await failed.getByRole("button", { name: copy.page.retry }).click();
+  await expect(savedLine(page, "en")).toBeVisible();
+  await expect(announcer(page)).toHaveText(copy.wizard.save.recovered);
 
   // CA46: not a word of French among the texts of the screen.
   const shown = (await page.locator("main").innerText()).toLowerCase();
   const french = [
     frBrandProfile.state.draft,
-    frBrandProfile.statusText.draft,
-    frBrandProfile.section.identity,
-    frBrandProfile.submit.label,
-    frBrandProfile.save.idle,
+    frBrandProfile.wizard.draftNote,
+    frBrandProfile.wizard.steps[1].title,
+    frBrandProfile.wizard.save.idle,
     frBrandProfile.fields.primarySector.label,
     frBrandProfile.layer.public,
   ];
   for (const text of french) {
     expect(shown, text).not.toContain(text.toLowerCase());
   }
+
+  // L2BT-5 in French.
+  await open(page, `${PATHS.fr}?step=1`);
+  await expectStepsFit(page, "fr");
 });
 
 // Inverted at L2D (commit 12): a creator used to find a page that does not exist at this address
@@ -367,16 +543,20 @@ test("a brand deposits its logo in French at 1 440 px: raw bytes without a name,
       void request.allHeaders().then((headers) => puts.push(headers));
     }
   });
+  // RG58: the score is the API's (the screen no longer shows a gauge, RUF-08): read from it with the page's session.
+  type Scored = { completeness: { score: number } };
+  const scoreNow = async () =>
+    (
+      (await (
+        await page.request.get("/api/v1/me/brand-profile")
+      ).json()) as Scored
+    ).completeness.score;
+  // The draft opens on its first step, where the logo is.
   await open(page, "/fr/compte/profil");
-  await expect(page.getByText(copy.logo.none)).toBeVisible();
+  const before = await scoreNow();
+  await expect(page.getByText(copy.logo.recommended)).toBeVisible();
   // The formats and the size are told before the choice.
   await expect(page.getByText(/PNG, JPEG ou WebP, 2 Mo au plus/)).toBeVisible();
-  const meter = page
-    .getByRole("meter", { name: copy.completeness.label })
-    .first();
-  const scoreNow = async () =>
-    Number(await meter.getAttribute("aria-valuenow"));
-  const before = await scoreNow();
 
   await page.locator("input[type=file]").setInputFiles(LOGO_FIXTURE);
   const preview = page.getByRole("img", { name: copy.logo.alt });
@@ -391,7 +571,7 @@ test("a brand deposits its logo in French at 1 440 px: raw bytes without a name,
   expect(puts[0]?.["content-length"]).toBe(String(statSync(LOGO_FIXTURE).size));
   expect(JSON.stringify(puts[0])).not.toContain("geotagged");
   expect(await page.locator("main").innerText()).not.toContain("geotagged");
-  // RG58: the score is the API's and moved with the logo.
+  // RG58: the score moved with the logo.
   await expect.poll(scoreNow).toBeGreaterThan(before);
   await expectNoAxeViolation(page, "mon profil de marque, logo, fr, 1440", {
     wcag22: true,
@@ -399,9 +579,9 @@ test("a brand deposits its logo in French at 1 440 px: raw bytes without a name,
 
   await page.getByRole("button", { name: copy.logo.remove }).click();
   await expect(page.getByText(copy.logo.status.removed)).toBeVisible();
-  await expect(preview).toHaveCount(0);
-  await expect(page.getByText(copy.logo.none)).toBeVisible();
   await expect.poll(scoreNow).toBe(before);
+  await expect(preview).toHaveCount(0);
+  await expect(page.getByText(copy.logo.recommended)).toBeVisible();
 });
 
 test("a brand on a phone in English: a refused image says why, an unavailable service leaves the logo to upload again, the other fields stay", async ({
@@ -416,7 +596,7 @@ test("a brand on a phone in English: a refused image says why, an unavailable se
     sessions: ["chrome.windows"],
   });
   await open(page, "/en/account/profile");
-  await expect(title(page)).toHaveText(copy.page.title);
+  await expect(title(page)).toHaveText(copy.wizard.title);
   const name = page.getByLabel(new RegExp(copy.fields.companyName.label));
   await expect(name).toHaveValue("Maison E2E");
   const input = page.locator("input[type=file]");
@@ -541,8 +721,9 @@ test("E01.0-T03, E01.1-T01, E01.1-T03, E01.1-T04, E01.1-CA01, E01.1-CA02, E01.1-
       home.guide.progress.replace("{done}", "2").replace("{total}", "5"),
     ),
   ).toBeVisible();
+  // A draft opens on the wizard (RUF-08).
   await toProfile.last().click();
-  await expect(title(page)).toHaveText(fr.page.title);
+  await expect(title(page)).toHaveText(fr.wizard.title);
 
   // Submitted: the review is said as under way, without a link and without a delay, and the column stops asking.
   await submitDirectly(member.accountId);
@@ -689,16 +870,24 @@ test("a published brand in French at 1 440 px: changes waiting for review shown 
   };
   await stubProfile(page, () => scenario);
   await stubLogo(page);
+  // Without a step, a published profile opens on its page (RUF-08: the page of transition until 09).
   await open(page, "/fr/compte/profil");
   await expect(title(page)).toHaveText(copy.page.title);
 
-  // Published, its changes waiting: the previous version stays visible, said so.
+  // Published, its changes waiting: the previous version stays visible, said so; nothing is left to submit.
   await expect(
     page.getByText(copy.state.label.replace("{state}", copy.state.published)),
   ).toBeVisible();
   await expect(page.getByText(copy.status.pendingWithPublished)).toBeVisible();
-  // The field waiting for review shows the value sent and says it is being reviewed; the others of
-  // the regime say it beforehand; nothing is left to submit.
+  await expect(
+    page.getByRole("button", { name: copy.submit.label }),
+  ).toHaveCount(0);
+  // A step opens the wizard to edit: the field waiting for review shows the value sent and says it is
+  // being reviewed; the others of the regime say it beforehand; the state is still told.
+  await page.locator('[data-step-link="1"]').click();
+  await expect(page).toHaveURL(/\?step=1$/);
+  await expect(title(page)).toHaveText(copy.wizard.editTitle);
+  await expect(page.getByText(copy.status.pendingWithPublished)).toBeVisible();
   await expect(
     page.getByLabel(new RegExp(`^${copy.fields.presentation.label}`)),
   ).toHaveValue("Une présentation plus détaillée, proposée à l'examen.");
@@ -779,8 +968,12 @@ test("a refused then a suspended brand in English at 375 px: the typed reason an
   scenario = { status: "suspended", refusal: null };
   await open(page, "/en/account/profile");
   await expect(page.getByText(copy.statusText.suspended)).toBeVisible();
-  await expect(page.getByLabel(/^Main sector/)).toBeDisabled();
   await expect(page.getByText(refusedText)).toHaveCount(0);
+  // A step of a suspended profile is served frozen (RUF-08).
+  await page.locator('[data-step-link="1"]').click();
+  await expect(page).toHaveURL(/\?step=1$/);
+  await expect(page.getByText(copy.statusText.suspended)).toBeVisible();
+  await expect(page.getByLabel(/^Main sector/)).toBeDisabled();
   await page.unrouteAll({ behavior: "ignoreErrors" });
 });
 
@@ -898,7 +1091,7 @@ test("R2B-T6: when the logo object is missing from R2, the profile shows the no-
   });
 
   await reload(page);
-  await expect(page.getByText(copy.logo.none)).toBeVisible();
+  await expect(page.getByText(copy.logo.recommended)).toBeVisible();
   await expect(preview).toHaveCount(0);
   expect(logoStatuses).toEqual([200]);
   expect(serverErrors).toEqual([]);

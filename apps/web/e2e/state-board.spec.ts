@@ -62,6 +62,7 @@ const COMPONENTS = [
   "brand-hero",
   "network-accordion",
   "portfolio-grid",
+  "deliverables-picker",
 ] as const;
 
 /** A cell that holds its own `h1`: the page header (C02) is shown in its states, one `h1` each. */
@@ -110,6 +111,7 @@ const FAMILIES = {
     "file-upload-list",
     "network-accordion",
     "portfolio-grid",
+    "deliverables-picker",
   ],
   list: ["row-list", "property-list", "empty-state", "check-lists", "skeleton"],
   card: ["photo-card", "feed-card"],

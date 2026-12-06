@@ -76,6 +76,11 @@ export type BrandProfileState = {
   /** Reads the profile again, keeping the draft: what waits for review changed (the logo). */
   refresh: () => void;
   reload: () => void;
+  /**
+   * Saves at once what the pause has not sent yet (a change of step, « Réessayer » of C25), without waiting for it;
+   * nothing when nothing is pending (ruf/modele-archi.md §1).
+   */
+  flush: () => void;
 };
 
 export function useBrandProfile(options: {
@@ -236,7 +241,12 @@ export function useBrandProfile(options: {
     ) {
       return;
     }
-    const plan = planPatch(current, saved, errorsRef.current);
+    const plan = planPatch(
+      current,
+      saved,
+      errorsRef.current,
+      profileRef.current?.references.networks,
+    );
     if (Object.keys(plan.refused).length > 0) {
       writeErrors((previous) => ({ ...previous, ...plan.refused }));
     }
@@ -246,11 +256,12 @@ export function useBrandProfile(options: {
     setSave({ kind: "saving" });
     const result = await saveBrandProfileFields(plan.body);
     if (result.kind === "ok") {
-      accept(result.data, current, plan.keys);
+      // The formats sent are the visible ones: they are the reference, the hidden ones stay in the draft (P E10-Q6).
+      accept(result.data, plan.sent, plan.keys);
     } else if (result.kind === "unauthenticated") {
       signedOutRef.current();
     } else if (result.code === "validation_failed") {
-      await localize(current, plan.keys);
+      await localize(plan.sent, plan.keys);
     } else if (result.code === "conflict") {
       await refreshProfile();
       setSave({ kind: "idle" });
@@ -365,7 +376,12 @@ export function useBrandProfile(options: {
     if (
       draftNow !== null &&
       savedNow !== null &&
-      planPatch(draftNow, savedNow, errorsRef.current).body !== null
+      planPatch(
+        draftNow,
+        savedNow,
+        errorsRef.current,
+        profileRef.current?.references.networks,
+      ).body !== null
     ) {
       // A save is waiting for its new attempt: the profile the API holds is not the form's.
       setSubmitState("unsaved");
@@ -407,6 +423,8 @@ export function useBrandProfile(options: {
     return { kind: "stopped" };
   }, [adopt, refreshProfile, runSave, submitState]);
 
+  const flush = useCallback(() => void saveRef.current(), []);
+
   const fieldErrors: FieldErrors = showMissing
     ? { ...missingErrors(profile?.missingRequired ?? []), ...errors }
     : errors;
@@ -424,5 +442,6 @@ export function useBrandProfile(options: {
     adoptCompleteness,
     refresh: () => void refreshProfile(),
     reload: () => void load(),
+    flush,
   };
 }

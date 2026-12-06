@@ -65,6 +65,10 @@
 //         the shortlist carry the approved visuals alone, by opaque identifier, never a key); T1.5: no
 //         URL is emitted and Storage is read for approved objects alone; T1.4 on the errors of both
 //         routes' families; L2DT-5 on the profile and the shortlist; T1-W on the new routes.
+//   RUF-T6 (RUF 08, RUBS-4) the website domain of brand M (the verification's) and of brand P (L3D)
+//         join the markers of T1.1, T1.4, T1.6 and C-1: the website is « Visible only to the INFLUX
+//         team », never served to a creator nor another brand (RU-23); counter-test, each brand reads
+//         its own domain on GET /v1/me/brand-profile.
 // Deferred: the agent's identified view (the queue routes of L2G 11 serve layer I to an agent, by
 // design); T1.3 and the "after" of T1.6 (a revealed introduction) at Lot 4. The rights side of the
 // same rule (influx_advertiser reaches no `creator_%` object, non reversible) is T1-R, in
@@ -798,6 +802,7 @@ async function l3dFixtures(server: Server): Promise<typeof l3d> {
   const contactEmail = `t1-l3d-contact-${hex(5)}@example.test`;
   const contactPhone = `+3363${String(randomInt(1_000_000, 9_999_999))}`;
   const contactPage = `https://www.example.test/l3d-contact-${hex(5)}`;
+  const websiteDomain = `t1-l3d-${hex(5)}.example.test`;
   await through(server, p, "PATCH", "/v1/me/brand-profile", {
     primarySector: "sports_leisure",
     companySize: "11_50",
@@ -810,7 +815,7 @@ async function l3dFixtures(server: Server): Promise<typeof l3d> {
     },
   });
   await migration`
-    update profiles.advertiser_profiles set status = 'published'
+    update profiles.advertiser_profiles set status = 'published', website_domain = ${websiteDomain}
      where account_id = ${p.accountId}`;
   const calendar = campaignCalendar();
   const title = `Campagne ouverte T1 ${letterName(hex(5))}`;
@@ -854,6 +859,7 @@ async function l3dFixtures(server: Server): Promise<typeof l3d> {
       { name: "L3D brand contact e-mail", value: contactEmail },
       { name: "L3D brand contact phone", value: contactPhone },
       { name: "L3D brand contact page", value: contactPage },
+      { name: "L3D brand website domain", value: websiteDomain },
       { name: "L3D brand sign-in e-mail", value: p.email },
       { name: "L3D brand account identifier", value: p.accountId },
     ],
@@ -997,8 +1003,9 @@ async function verificationFixtures(
 
   const legalName = `Societe ${letterName(hex(5))} Holding`;
   const registrationNumber = `RCS ${String(randomInt(100_000_000, 999_999_999))}`;
+  const websiteDomain = `t1-${hex(5)}.example.test`;
   await migration`
-    update profiles.advertiser_profiles set website_domain = ${`t1-${hex(5)}.example.test`}
+    update profiles.advertiser_profiles set website_domain = ${websiteDomain}
      where account_id = ${brand.accountId}`;
   await through(
     server,
@@ -1043,7 +1050,11 @@ async function verificationFixtures(
       { name: "observed average comments", value: String(observedComments) },
       { name: "creator ownership code", value: creatorCode },
     ],
-    brand: brandMarkers,
+    // RUF-T6: the website, internal (RU-23), joins the sweeps; its counter-test is the brand's own read
+    brand: [
+      ...brandMarkers,
+      { name: "brand website domain", value: websiteDomain },
+    ],
   };
 }
 
@@ -2069,6 +2080,27 @@ describe("L3D-T6: L3D (commit 03): the open campaigns join the sweeps", () => {
       [...l3d.markers, l3d.band, ...l3d.served]
         .map((marker) => marker.name)
         .filter((name) => name !== "L3D brand account identifier"),
+    );
+  });
+
+  it("RUF-T6 (RUBS-4, RU-23): the website domain of brands M and P, internal, is real: each brand reads its own on GET /v1/me/brand-profile, and it joins the markers of T1.1, T1.4, T1.6 and C-1", async () => {
+    const server = app();
+    const websites = [
+      { owner: brand, marker: "brand website domain" },
+      { owner: l3d.brand, marker: "L3D brand website domain" },
+    ];
+    for (const { owner, marker } of websites) {
+      const own = await call(
+        server,
+        "GET",
+        "/v1/me/brand-profile",
+        await newSession(owner.accountId),
+      );
+      expect(own.statusCode, own.body).toBe(200);
+      expect(markersIn(own.body, allMarkers())).toContain(marker);
+    }
+    expect(allMarkers().map((marker) => marker.name)).toEqual(
+      expect.arrayContaining(websites.map((website) => website.marker)),
     );
   });
 });

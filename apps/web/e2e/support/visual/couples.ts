@@ -1763,6 +1763,122 @@ const WIZARD_COUPLES: readonly VisualCouple[] = [
   EDIT_STEP_COUPLE,
 ];
 
+// The wizard of a brand's profile (RUF-08; E10.1 to E10.3, matrix of E10a-profil-marque-etapes.md), against
+// proto-profil-marque.html: a brand fresh from its sign-up, who types the name the mockup shows (step 1), ticks its two
+// networks (step 2) or none (`etape-2-vide`), and writes the first name of its contact (step 3).
+const brandField = (key: string) => `#brand-profile-${key}`;
+
+async function settleBrandStep(page: Page): Promise<void> {
+  await page.locator("body").click({ position: { x: 1, y: 1 } });
+  await page.clock.runFor(SETTLE_DELAY_MS);
+  await page.evaluate(() => document.fonts.ready);
+}
+
+function brandWizardCouple(
+  screen: "E10.1" | "E10.2" | "E10.3",
+  state: "etape-1" | "etape-2" | "etape-2-vide" | "etape-3",
+  step: 1 | 2 | 3,
+  matrix: VisualCouple["matrix"],
+  prepare?: (page: Page) => Promise<void>,
+): VisualCouple {
+  return {
+    id: `${screen}:${state}`,
+    mockup: { file: "proto-profil-marque.html", state },
+    app: {
+      front: "web",
+      path: `/fr/compte/profil?step=${step}`,
+      load: { space: "brand", options: { profile: "draft" } },
+      ready: `${WIZARD} section h2`,
+      ...(prepare === undefined ? {} : { prepare }),
+    },
+    structure: { mockup: ".m-page", app: ACCOUNT_PAGE },
+    parts: [],
+    matrix,
+    zones: [{ name: "content", mockup: ".m-page", app: ACCOUNT_PAGE }],
+    masks: [],
+    // The addresses of the links.
+    variables: [/(?<=\/url: ).+/],
+  };
+}
+
+const BRAND_WIZARD_COUPLES: readonly VisualCouple[] = [
+  brandWizardCouple(
+    "E10.1",
+    "etape-1",
+    1,
+    [
+      { name: "E10.1-S02", mockup: "#wz-title", app: `${WIZARD} h1` },
+      { name: "E10.1-S03", mockup: "#wz-count", app: `${WIZARD} h1 + span` },
+      { name: "E10.1-S05", mockup: "#segs", app: `${WIZARD} ol` },
+      {
+        name: "E10.1-S10",
+        mockup: "#next",
+        app: `${WIZARD_FOOT} > button:last-child`,
+      },
+      { name: "E10.1-S14", mockup: "#logo-empty", app: "[data-logo-empty]" },
+      {
+        name: "E10.1-S16",
+        mockup: "#logo-soft",
+        app: "[data-logo-recommended]",
+      },
+      { name: "E10.1-S17", mockup: "#f-name", app: brandField("legalName") },
+      {
+        name: "E10.1-S21",
+        mockup: "#f-pres",
+        app: brandField("presentation"),
+      },
+    ],
+    async (page) => {
+      await page.locator(brandField("legalName")).fill("Maison Azur");
+      await settleBrandStep(page);
+    },
+  ),
+  brandWizardCouple(
+    "E10.2",
+    "etape-2",
+    2,
+    [
+      {
+        name: "E10.2-S03",
+        mockup: '.fmts__net[data-net="ig"]',
+        app: '[data-formats-network="instagram"]',
+      },
+      {
+        name: "E10.2-S07",
+        mockup: "#f-lang",
+        app: brandField("workingLanguages"),
+      },
+    ],
+    async (page) => {
+      for (const name of ["Instagram", "TikTok"]) {
+        await page.getByRole("checkbox", { name, exact: true }).check();
+      }
+      await settleBrandStep(page);
+    },
+  ),
+  brandWizardCouple("E10.2", "etape-2-vide", 2, [
+    { name: "E10.2-S04", mockup: "#fmts-empty", app: "[data-formats-empty]" },
+  ]),
+  brandWizardCouple(
+    "E10.3",
+    "etape-3",
+    3,
+    [
+      { name: "E10.3-S01", mockup: ".zone-int", app: "[data-internal-zone]" },
+      { name: "E10.3-S03", mockup: "#f-role", app: brandField("contactRole") },
+      {
+        name: "E10.3-S04",
+        mockup: "#f-first",
+        app: brandField("contactFirstName"),
+      },
+    ],
+    async (page) => {
+      await page.locator(brandField("contactFirstName")).fill("Claire");
+      await settleBrandStep(page);
+    },
+  ),
+];
+
 const ENTRY_ROOT = '[data-theme="keo"] > .min-h-dvh';
 const ENTRY_HEADER = `${ENTRY_ROOT} > header`;
 const ENTRY_MAIN = `${ENTRY_ROOT} > main`;
@@ -2326,6 +2442,8 @@ export const VISUAL_COUPLES: readonly VisualCouple[] = [
   BRAND_PAGE_COUPLE,
   // RUF-03: steps 1 and 2 of the wizard of a creator's profile (E03.1, E03.2).
   ...WIZARD_COUPLES,
+  // RUF-08: the three steps of the wizard of a brand's profile (E10.1 to E10.3).
+  ...BRAND_WIZARD_COUPLES,
 ];
 
 const COUPLE_ID = /^(E\d{2}[a-z]?(?:\.\d)?):([a-z0-9-]+)$/;

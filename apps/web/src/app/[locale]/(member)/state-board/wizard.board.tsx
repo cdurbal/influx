@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CodeBox } from "@/components/member/ui/CodeBox";
+import { DeliverablesPicker } from "@/components/member/ui/DeliverablesPicker";
 import {
   FileUploadList,
   type FileUploadFile,
@@ -216,6 +217,49 @@ const TEXTS = {
   portfolioAdd: "Déposer un visuel",
   portfolioSending: "Envoi…",
   portfolioLoading: "Chargement du visuel…",
+  formatsTitle: "Formats par réseau",
+  formatsNote:
+    "C46 `choice` : un groupe par réseau coché, son nom en surtitre (la légende de son fieldset), des cases natives de " +
+    "44 px, deux colonnes dès 640 px, un filet fin entre deux groupes ; le groupe entre par rise-in. Un réseau décoché " +
+    "masque ses formats sans les décocher. Sans groupe, une phrase dit quoi faire ; au plafond, les cases libres restent " +
+    "dans l'ordre de tabulation, aria-disabled, et le plafond est écrit.",
+  formatsStates: {
+    zero: "Aucun réseau coché",
+    chosen: "Deux réseaux, formats choisis",
+    unticked: "Réseau décoché : ses formats gardés, masqués",
+    cap: "Plafond atteint",
+  },
+  formatsLabel: "Formats attendus",
+  formatsRequired: "obligatoire",
+  formatsEmpty: "Cochez au moins un réseau pour choisir des formats.",
+  formatsLimit: "Maximum atteint : décochez un choix pour en prendre un autre.",
+  formatsNetworks: [
+    {
+      id: "instagram",
+      name: "Instagram",
+      formats: [
+        { code: "instagram_reel", label: "Reel" },
+        { code: "instagram_post", label: "Publication" },
+        { code: "instagram_story", label: "Story" },
+      ],
+    },
+    {
+      id: "tiktok",
+      name: "TikTok",
+      formats: [
+        { code: "tiktok_video", label: "Vidéo" },
+        { code: "tiktok_live", label: "Live" },
+      ],
+    },
+    {
+      id: "ugc",
+      name: "UGC (contenu livré à la marque)",
+      formats: [
+        { code: "ugc_video", label: "Vidéo UGC" },
+        { code: "ugc_photo", label: "Photo UGC" },
+      ],
+    },
+  ],
 } as const;
 
 const STEP_COUNT = TEXTS.stepNames.length;
@@ -833,6 +877,68 @@ function PortfolioStates() {
   );
 }
 
+/** The formats as a screen drives them: a box ticked or unticked, the formats of a hidden group kept. */
+function FormatsDemo({
+  shown,
+  initial,
+  max,
+}: {
+  shown: readonly string[];
+  initial: readonly string[];
+  max?: number;
+}) {
+  const [value, setValue] = useState<string[]>([...initial]);
+  return (
+    <DeliverablesPicker
+      className="w-full"
+      label={TEXTS.formatsLabel}
+      requiredLabel={TEXTS.formatsRequired}
+      mode="choice"
+      networks={TEXTS.formatsNetworks.filter((network) =>
+        shown.includes(network.id),
+      )}
+      value={value}
+      max={max}
+      limitReachedText={TEXTS.formatsLimit}
+      emptyText={TEXTS.formatsEmpty}
+      onChange={setValue}
+    />
+  );
+}
+
+function FormatsStates() {
+  return (
+    <BoardSection
+      component="deliverables-picker"
+      title={TEXTS.formatsTitle}
+      note={TEXTS.formatsNote}
+    >
+      <BoardState state="zero" label={TEXTS.formatsStates.zero}>
+        <FormatsDemo shown={[]} initial={[]} />
+      </BoardState>
+      <BoardState state="chosen" label={TEXTS.formatsStates.chosen}>
+        <FormatsDemo
+          shown={["instagram", "tiktok", "ugc"]}
+          initial={["instagram_reel", "tiktok_video"]}
+        />
+      </BoardState>
+      <BoardState state="unticked" label={TEXTS.formatsStates.unticked}>
+        <FormatsDemo
+          shown={["instagram", "ugc"]}
+          initial={["instagram_reel", "tiktok_video"]}
+        />
+      </BoardState>
+      <BoardState state="cap" label={TEXTS.formatsStates.cap}>
+        <FormatsDemo
+          shown={["instagram", "tiktok", "ugc"]}
+          initial={["instagram_reel", "tiktok_video"]}
+          max={2}
+        />
+      </BoardState>
+    </BoardSection>
+  );
+}
+
 export function WizardBoard() {
   return (
     <>
@@ -844,6 +950,7 @@ export function WizardBoard() {
       <FileUploadStates />
       <NetworkStates />
       <PortfolioStates />
+      <FormatsStates />
     </>
   );
 }

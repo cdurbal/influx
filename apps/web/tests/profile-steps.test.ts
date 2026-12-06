@@ -1,9 +1,16 @@
 // RUF-T2 (docs/mvp/jalons/ruf/annexe.md § Tests; modele-archi.md §1, §2; modele-ux.md §1): no field of the profiles is
 // lost by the wizards. Every key of the bodies the API reads for a creator's profile (the PATCH of the profile, a
 // network line and its figures, the PUT of an audience, the portfolio, the switch of the search) has its step, but for
-// the keys excluded by name; the brand's half comes with RUF-08. Then the rules of the steps: the step of each missing
-// field, the screen an address opens for each state, the segments, the time, the address of a step, the links of a page
-// to itself and the state of the automatic save (C25). Pure functions, no browser.
+// the keys excluded by name; the brand's half (RUF-08): every key of the PATCH of a brand's profile, the contact
+// flattened, and the logo. Then the rules of the steps: the step of each missing field, the screen an address opens for
+// each state, the segments, the time, the address of a step, the links of a page to itself and the state of the
+// automatic save (C25); and RUF-T3 for the brand: a format of a network unticked never leaves (P E10-Q6, RU-32). Pure
+// functions, no browser.
+import {
+  BRAND_PROFILE_REQUIRED_FIELD_CODES,
+  brandContactBodySchema,
+  updateBrandProfileBodySchema,
+} from "@influx/contracts/brand-profile";
 import {
   confirmCreatorFiguresBodySchema,
   createCreatorNetworkBodySchema,
@@ -39,6 +46,32 @@ import {
   stepsToCompleteOf,
 } from "@/components/creator-profile/creator-profile-steps";
 import { SUMMARY_SECTION_IDS } from "@/components/creator-profile/creator-profile-view";
+import {
+  formatGroupsOf,
+  networkOfFormat,
+  visibleFormats,
+} from "@/components/brand-profile/brand-profile-options";
+import {
+  BRAND_FOLD_KEYS,
+  BRAND_STEPS,
+  brandScreenOf,
+  firstIncompleteStepOf as firstIncompleteBrandStepOf,
+  isBrandFoldForced,
+  minutesLeftOf as brandMinutesLeftOf,
+  missingOfStep as brandMissingOfStep,
+  queryOfScreen as brandQueryOfScreen,
+  STEP_OF_BRAND_BODY_KEY,
+  STEP_OF_BRAND_LOGO,
+  stepOfDraftKey,
+  stepOfRequired as brandStepOfRequired,
+  stepStatesOf as brandStepStatesOf,
+  stepsToCompleteOf as brandStepsToCompleteOf,
+} from "@/components/brand-profile/brand-profile-steps";
+import {
+  DRAFT_KEYS as BRAND_DRAFT_KEYS,
+  planPatch as planBrandPatch,
+  type BrandDraft,
+} from "@/components/brand-profile/brand-profile-view";
 import { samePageNavigationOf } from "@/components/member/client-links";
 import {
   recoveryOf,
@@ -409,5 +442,294 @@ describe("RUF-02: the state of the automatic save (C25, 07 RG111)", () => {
     expect(recoveryOf(step.failed, { kind: "saved", at }).recovered).toBe(
       false,
     );
+  });
+});
+
+// --- The brand (RUF-08) ------------------------------------------------------------------------------------------
+
+describe("RUF-T2: every key of the body of a brand's profile has its step (RUF-08)", () => {
+  it("places each key of PATCH /v1/me/brand-profile, the contact flattened, with no key excluded, and the logo on step 1", () => {
+    const sent = [
+      ...Object.keys(updateBrandProfileBodySchema.shape).filter(
+        (key) => key !== "contact",
+      ),
+      ...Object.keys(brandContactBodySchema.shape).map(
+        (key) => `contact.${key}`,
+      ),
+    ].sort();
+    expect(Object.keys(STEP_OF_BRAND_BODY_KEY).sort()).toEqual(sent);
+    expect(STEP_OF_BRAND_LOGO).toBe(1);
+    // Every field of the form is on the step of its key.
+    for (const key of BRAND_DRAFT_KEYS) {
+      expect(BRAND_STEPS, key).toContain(stepOfDraftKey(key));
+    }
+  });
+
+  it("places the fields as the table of the architect says: identity, then what is looked for with markets and languages, then the contact", () => {
+    const of = (step: number) =>
+      Object.entries(STEP_OF_BRAND_BODY_KEY)
+        .filter(([, placed]) => placed === step)
+        .map(([key]) => key)
+        .sort();
+    expect(of(1)).toEqual(
+      [
+        "companyName",
+        "primarySector",
+        "secondarySectors",
+        "companySize",
+        "website",
+        "presentation",
+      ].sort(),
+    );
+    expect(of(2)).toEqual(
+      [
+        "topics",
+        "networks",
+        "formats",
+        "audienceCountries",
+        "targetMarkets",
+        "workingLanguages",
+        "usageRights",
+        "exclusivityBand",
+        "collaborationRhythm",
+        "offersNonMonetary",
+      ].sort(),
+    );
+    expect(of(3)).toEqual(
+      [
+        "contactRole",
+        "contact.firstName",
+        "contact.email",
+        "contact.phone",
+        "contact.url",
+      ].sort(),
+    );
+  });
+});
+
+describe("RUF-08: the steps of what is missing, the folds and the screen of a brand", () => {
+  it("gives each required field of the contract its step (E10.1-CA03) and leads to the first step that lacks something", () => {
+    const steps = Object.fromEntries(
+      BRAND_PROFILE_REQUIRED_FIELD_CODES.map((code) => [
+        code,
+        brandStepOfRequired(code),
+      ]),
+    );
+    expect(steps).toEqual({
+      legalName: 1,
+      primarySector: 1,
+      companySize: 1,
+      country: 1,
+      presentation: 1,
+      targetMarkets: 2,
+      workingLanguages: 2,
+      topics: 2,
+      networks: 2,
+      formats: 2,
+      audienceCountries: 2,
+      contactRole: 3,
+    });
+    expect(firstIncompleteBrandStepOf([])).toBeNull();
+    expect(firstIncompleteBrandStepOf(["contactRole", "formats"])).toBe(2);
+    expect(brandMissingOfStep(2, ["contactRole", "formats", "topics"])).toEqual(
+      ["formats", "topics"],
+    );
+  });
+
+  it("folds 2, 4 and 3 optional fields, opened by an error of one of them only (E10.1-S22, E10.2-S08, E10.3-S05)", () => {
+    expect(BRAND_FOLD_KEYS[1]).toEqual(["secondarySectors", "website"]);
+    expect(BRAND_FOLD_KEYS[2]).toHaveLength(4);
+    expect(BRAND_FOLD_KEYS[3]).toEqual([
+      "contactEmail",
+      "contactPhone",
+      "contactUrl",
+    ]);
+    expect(isBrandFoldForced(1, {})).toBe(false);
+    expect(isBrandFoldForced(1, { website: "website" })).toBe(true);
+    expect(isBrandFoldForced(1, { presentation: "required" })).toBe(false);
+    expect(isBrandFoldForced(3, { contactEmail: "invalid" })).toBe(true);
+    expect(isBrandFoldForced(2, { usageRights: "invalid" })).toBe(true);
+  });
+
+  it("opens the screen of the table of the architect for each state (ruf/modele-archi.md §1, §3)", () => {
+    const missing = ["topics", "contactRole"] as const;
+    // A draft: its first incomplete step, the review once complete, the step or the review asked.
+    expect(brandScreenOf("draft", missing, null)).toEqual({
+      kind: "step",
+      step: 2,
+      edit: false,
+    });
+    expect(brandScreenOf("draft", [], null)).toEqual({ kind: "review" });
+    expect(brandScreenOf("draft", missing, 3)).toEqual({
+      kind: "step",
+      step: 3,
+      edit: false,
+    });
+    expect(brandScreenOf("draft", missing, "review")).toEqual({
+      kind: "review",
+    });
+    // Refused: its page, a step to correct, the review it is sent again from.
+    expect(brandScreenOf("rejected", missing, null)).toEqual({
+      kind: "profile",
+    });
+    expect(brandScreenOf("rejected", missing, 1)).toEqual({
+      kind: "step",
+      step: 1,
+      edit: true,
+    });
+    expect(brandScreenOf("rejected", missing, "review")).toEqual({
+      kind: "review",
+    });
+    // Awaiting its decision, published: the page, each step alone, the review being the page.
+    for (const status of ["pending_review", "published"] as const) {
+      expect(brandScreenOf(status, [], null)).toEqual({ kind: "profile" });
+      expect(brandScreenOf(status, [], "review")).toEqual({ kind: "profile" });
+      expect(brandScreenOf(status, [], 2)).toEqual({
+        kind: "step",
+        step: 2,
+        edit: true,
+      });
+    }
+    // Suspended: the page; a step asked is served frozen until E10.6 of 09 (the transition of §3).
+    expect(brandScreenOf("suspended", [], null)).toEqual({ kind: "profile" });
+    expect(brandScreenOf("suspended", [], 1)).toEqual({
+      kind: "step",
+      step: 1,
+      edit: true,
+    });
+    expect(brandQueryOfScreen({ kind: "step", step: 2, edit: false })).toBe(2);
+    expect(brandQueryOfScreen({ kind: "review" })).toBe("review");
+    expect(brandQueryOfScreen({ kind: "profile" })).toBeNull();
+  });
+
+  it("tells the segments of the three steps and counts 8 minutes in all, then 5, then 1 (E10.1-S05, S06)", () => {
+    const states = brandStepStatesOf(2, ["legalName", "contactRole"]);
+    expect(states).toEqual({ 1: "gap", 2: "current", 3: "todo" });
+    expect(brandStepsToCompleteOf(states)).toBe(1);
+    expect(brandStepStatesOf("review", ["contactRole"])).toEqual({
+      1: "done",
+      2: "done",
+      3: "gap",
+    });
+    expect(
+      [1, 2, 3].map((step) => brandMinutesLeftOf(step as 1 | 2 | 3)),
+    ).toEqual([8, 5, 1]);
+  });
+});
+
+/** A brand's draft, complete enough for the autosave: the fields the cases below change. */
+const BRAND_DRAFT: BrandDraft = {
+  companyName: "Maison",
+  primarySector: null,
+  secondarySectors: [],
+  companySize: null,
+  targetMarkets: [],
+  workingLanguages: [],
+  website: "",
+  presentation: "",
+  topics: [],
+  networks: ["instagram", "tiktok"],
+  formats: ["instagram_reel", "tiktok_video", "ugc_video"],
+  usageRights: [],
+  exclusivityBand: null,
+  offersNonMonetary: null,
+  audienceCountries: [],
+  collaborationRhythm: null,
+  contactRole: null,
+  contactFirstName: "",
+  contactEmail: "",
+  contactPhone: "",
+  contactUrl: "",
+};
+
+const NETWORKS = ["instagram", "tiktok", "youtube", "x"];
+
+describe("RUF-T3: a format of a network unticked never leaves for the API (P E10-Q6, RU-32)", () => {
+  it("finds the network of a format by the longest code it begins with, and none for a UGC format", () => {
+    expect(networkOfFormat("instagram_reel", NETWORKS)).toBe("instagram");
+    expect(networkOfFormat("x_post", NETWORKS)).toBe("x");
+    expect(networkOfFormat("ugc_video", NETWORKS)).toBeNull();
+    expect(networkOfFormat("youtube_short", ["you", "youtube"])).toBe(
+      "youtube",
+    );
+    expect(
+      visibleFormats(
+        ["instagram_reel", "tiktok_video", "ugc_photo"],
+        ["tiktok"],
+        NETWORKS,
+      ),
+    ).toEqual(["tiktok_video", "ugc_photo"]);
+  });
+
+  it("sends nothing at the load, and nothing of the formats on the mere untick of a network: the network alone", () => {
+    expect(
+      planBrandPatch(BRAND_DRAFT, BRAND_DRAFT, {}, NETWORKS).body,
+    ).toBeNull();
+    const unticked = { ...BRAND_DRAFT, networks: ["instagram"] };
+    const plan = planBrandPatch(unticked, BRAND_DRAFT, {}, NETWORKS);
+    expect(plan.body).toEqual({ networks: ["instagram"] });
+    expect(plan.keys).toEqual(["networks"]);
+    // The draft keeps the hidden format; what is sent says the visible ones.
+    expect(plan.sent.formats).toEqual(["instagram_reel", "ugc_video"]);
+    expect(unticked.formats).toContain("tiktok_video");
+  });
+
+  it("sends the visible formats only on a gesture, the UGC ones included, and the hidden ones again once their network is ticked again", () => {
+    const unticked = { ...BRAND_DRAFT, networks: ["instagram"] };
+    // Saved with the network unticked: the reference no longer holds TikTok's formats.
+    const saved = { ...unticked, formats: ["instagram_reel", "ugc_video"] };
+    const ticked = {
+      ...unticked,
+      formats: [...unticked.formats, "instagram_story"],
+    };
+    const plan = planBrandPatch(ticked, saved, {}, NETWORKS);
+    expect(plan.body).toEqual({
+      formats: ["instagram_reel", "ugc_video", "instagram_story"],
+    });
+    expect(JSON.stringify(plan.body)).not.toContain("tiktok");
+    // TikTok ticked again: its format comes back and leaves with the network.
+    const again = { ...ticked, networks: ["instagram", "tiktok"] };
+    const back = planBrandPatch(
+      again,
+      { ...saved, formats: plan.sent.formats },
+      {},
+      NETWORKS,
+    );
+    expect(back.body).toEqual({
+      networks: ["instagram", "tiktok"],
+      formats: [
+        "instagram_reel",
+        "tiktok_video",
+        "ugc_video",
+        "instagram_story",
+      ],
+    });
+  });
+
+  it("shows a group per network ticked, then the UGC group as soon as a network is ticked or a UGC format chosen", () => {
+    const formats = [
+      { code: "instagram_reel", label: "Reel" },
+      { code: "tiktok_video", label: "Video" },
+      { code: "ugc_video", label: "UGC video" },
+    ];
+    const networks = [
+      { code: "instagram", label: "Instagram" },
+      { code: "tiktok", label: "TikTok" },
+    ];
+    expect(formatGroupsOf(formats, networks, [], [])).toEqual([]);
+    expect(
+      formatGroupsOf(formats, networks, [], ["ugc_video"]).map(
+        (group) => group.network,
+      ),
+    ).toEqual([null]);
+    expect(
+      formatGroupsOf(formats, networks, ["tiktok"], []).map((group) => [
+        group.network,
+        group.formats.map((format) => format.code),
+      ]),
+    ).toEqual([
+      ["tiktok", ["tiktok_video"]],
+      [null, ["ugc_video"]],
+    ]);
   });
 });
