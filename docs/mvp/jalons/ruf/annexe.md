@@ -66,5 +66,70 @@ accorde ou on regroupe les cas). Visuel : local (+0 s CI).
   (`CreatorHome.tsx:229`, `:499`) ; saisie perdue au changement d'étape (pause de 600 ms) ; budget e2e ; débordement
   du pied à 375 (RU-36).
 - Micro-écarts `EC-RUF-*` : inscrits ici en fin de commit, au choix le plus sûr.
+- EC-RUF-01-1 à 6 : `textes.md` l. 15-20 (textes de 01, pour P et F1) ; EC-RUF-B-1 : ci-dessus.
+- EC-RUF-02-1 à EC-RUF-09-6 (44 annoncés par `run.md` : 02 ×5, 03 ×6, 04 ×6, 05 ×5, 06 ×5, 07 ×6, 08 ×5, 09 ×6) :
+  **texte absent du dépôt** (relevé le 2026-12-06). Aucun corps de commit du jalon
+  (`git log --format=%B 2533fdde^..9d3b7efe`) ne les porte ; `jalon-commit` (l. 50) les note dans la seule réponse du
+  sous-agent, et aucune ligne ne les a inscrits ici. Cités ailleurs, seuls : EC-RUF-08-2 (`e2e/visual/app-deviations.ts:965` : aucun groupe
+  « Secteurs réglementés » dans les listes de la marque) ; EC-RUF-04-5 (selon la revue UX : libellés courts hors du nom
+  accessible, WCAG 2.5.3, à arbitrer, AP7). À reconstituer avant la clôture (`cloture.md` l. 14), sans rien inventer.
+
+## Revue UX (U)
+`expert-ux`, 2026-12-06, `HEAD` = `9d3b7efe`. **Lecture de code seule** : l'agent n'avait ni navigateur ni shell ;
+**rien n'a été vu à l'écran**, aucun constat n'est déclaré vérifié à l'écran, aucune capture ; `ux-constats.md` non écrit,
+ce qui suit condense son rapport (fichiers et lignes relus à la rédaction). La recette visuelle de `ux.md` (375, 768,
+1 024, 1 440, FR et EN, `forced-colors`, mouvement réduit, libellés longs, maquettes en regard) reste à faire à F1.
+Décompte : 0 bloquant, 2 jalon (J1, J2 : fix-1, fix-2, à valider), 7 avant production (AP1 à AP7), 3 plus tard (PT1 à PT3).
+
+### À corriger dans le jalon
+- **J1 · jalon · `fix-1`.** Sous 768 px, le pied fixe de C41 passe sous la barre du bas et cache le champ qui a le
+  focus (E03.1-CA07, E10.1-CA05 ; `R05` §6 l. 69 ; WCAG 2.4.11) ; écrans E03.1 à E03.5, E03.8, E10.1 à E10.3, E10.7.
+  `wizard-classes.ts:119-123` place le pied à `bottom: --size-nav-bottom-height` sans `env(safe-area-inset-bottom)`, que
+  la barre ajoute (`globals.css:55-57`, `shell-classes.ts:58`) en `viewportFit: "cover"` (`(space)/layout.tsx:17`) :
+  avec ≈ 34 px de zone de geste, la barre (z 90) couvre le pied (z 10), 26 des 44 px de « Continuer » cachés.
+  `[data-action-bar]` (`globals.css:78-87`) l'évitait, retiré en 02 et 08 sans remplaçant. `html:has([data-member-nav])`
+  (l. 66-71) réserve 80 px, le haut du pied est à 117 px (≈ 139 sur deux lignes) : un champ atteint au clavier par le
+  bas n'a que 7 px visibles, ou est caché. `--size-mobile-space-wizard` (`page-frame-classes.ts:46`) n'est appliquée
+  nulle part, `PROFILE_PAGE_CLASSES` (`brand-profile-classes.ts:14`) ne la porte pas : ≈ 13 px du dernier contenu sous
+  le pied. Libellés sur deux lignes à confirmer sur capture (« Continuer : Votre interlocuteur », « Continue: What you
+  are looking for » à 375 ; tous à 320). Correctif : attribut sur le pied (`Wizard.tsx:220`) et règle de base dans
+  `globals.css`, `bottom: calc(barre + env(safe-area-inset-bottom))` ; réserve et `scroll-padding-bottom` sur la hauteur
+  mesurée du pied (comme `--cookie-banner-height`, `CookieBanner.tsx:64-70`) ; aucun token ni texte neuf ; un test e2e à
+  375 (`boundingBox`, +2 s au plus). Même défaut hors jalon sur C39 (`sticky-aside-classes.ts:12`) : redit, non corrigé.
+- **J2 · jalon · `fix-2`.** « Enregistrer et reprendre plus tard » dit « enregistré » avant confirmation (E03.1-CA04,
+  CA05 ; `textes.md` l. 84 : « jamais montré sur un échec »). `CreatorProfileScreen.tsx:657-661` et
+  `BrandProfileScreen.tsx:579-583` annoncent `leaveAnnounce` dès le clic ; la notice (`:711`, `:648`) n'est masquée
+  qu'à `retrying`, visible pendant `saving`. Scénario : hors ligne ou PATCH en échec, C25 dit « Non enregistré », le
+  membre clique, le lecteur d'écran annonce « Votre profil est enregistré », la notice paraît pendant la nouvelle
+  tentative puis disparaît. Correctif : `flush`, notice et annonce au retour à `saved` ou `idle`, rien à `retrying`
+  (C25 dit l'échec), clés existantes ; cas d'échec à `creator-profile.spec.ts:442` et dans `brand-profile.spec.ts`
+  (+2 s au plus).
+
+### Avant production
+- AP1 : segment courant dessiné « fait » (vert ; contour épais en `forced-colors`) : avec RU-32, revenir à l'étape 1 le
+  rend indiscernable, seul le compteur le dit (`R05` §6) ; proposer `current`, au moins sous `forced-colors`.
+- AP2 : en `forced-colors`, un segment `gap` est identique à un `todo`.
+- AP3 : segment `todo` à 1,4:1 sur la carte, 1,5:1 sur la page, lien sans texte (WCAG 1.4.11 à risque) ; proposer un
+  contour d'un token existant (`text-tertiary`, 5,8:1), à valider par le fondateur (écart N2).
+- AP4 : bascule de C44 : l'état (« Complet », « Lien à corriger », date) n'est ni dans le nom ni dans la description ;
+  proposer `aria-describedby`.
+- AP5 : « À demander » (badge) en ton alerte comme la maquette, alors que le badge n'est jamais un manque (P E10-Q20) ;
+  proposer un ton neutre, à trancher en F1.
+- AP6 : le repli « Facultatif, à compléter plus tard » côtoie « n étapes à compléter » (même mot, deux sens) ; proposer
+  « Facultatif ({n}) », texte à valider en F1.
+- AP7 : EC-RUF-04-5 (libellés courts hors du nom accessible, WCAG 2.5.3) à arbitrer.
+
+### Plus tard
+- PT1 : E03.6 sans « Revenir à l'étape 5 », qu'E10.4 a.
+- PT2 : l'aperçu s'ouvre dans un nouvel onglet pour la marque, dans le même onglet pour le créateur.
+- PT3 : tête d'E10.6 : un nom de 120 caractères sans espace n'est pas coupé (`min-w-0 break-words`).
+
+### Écarts N1 à N3 (avis pour F1)
+Environ 300 entrées `submitted` dans `e2e/visual/app-deviations.ts`, en 41 causes (`RUF_CAUSES`, l. 903-973), par ligne
+RUF-02 à RUF-09. Avis `expert-ux` : chacune découle d'une décision écrite (RU-32, F0 Q4 à Q6, B, `textes.md`) ou d'un
+composant livré ; acceptables sous réserve de fix-1 (cause `foot`). Autres reports : couples visuels dépendants du jour
+(E03.5:etape-5, E14.1:hub, E14.3:audience-accordee ; E03.3:etape-3-tout, à vérifier) à rendre indépendants du jour avant
+F1 ; E03.3 et E03.8 instables en capture ; l'aperçu de marque lit une fois `GET /v1/me/brand-profile` pour la colonne du
+shell (état seul), alors que l'arbitrage S disait « jamais » : à soumettre à la revue de sécurité (ligne R).
 
 ## Revue
