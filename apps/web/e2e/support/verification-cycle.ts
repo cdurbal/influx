@@ -257,6 +257,10 @@ export async function disputesOf(
   );
 }
 
+// A decision releases the claim, as verification.close_dispute does (0232): the backoffice of another journey may
+// hold the contest meanwhile, having chained to the oldest open one after its own decision (17b §2.6;
+// verification-queues-contest.spec.ts), and a closed contest is never held (disputes_claim_open).
+
 /** What a colleague's decision leaves on a contest: upheld with the motive « nouvelle demande », told to the creator by the screen. */
 export async function upholdDispute(
   accountId: string,
@@ -267,7 +271,8 @@ export async function upholdDispute(
       update verification.disputes
          set state = 'upheld', decided_by_account_id = ${agentId}, decided_at = now(),
              outcome_reason_code = 'new_request_needed', review_mode = 'independent',
-             closed_at = now()
+             closed_at = now(),
+             claimed_by_account_id = null, claimed_at = null, claim_expires_at = null
        where account_id = ${accountId} and state = 'open'`,
   );
 }
@@ -282,7 +287,8 @@ export async function decideDisputeOfRefusal(
       update verification.disputes d
          set state = ${state}, decided_by_account_id = r.decided_by_account_id, decided_at = now(),
              outcome_reason_code = ${state === "upheld" ? "decision_confirmed" : "decision_overturned"},
-             review_mode = 'independent', closed_at = now()
+             review_mode = 'independent', closed_at = now(),
+             claimed_by_account_id = null, claimed_at = null, claim_expires_at = null
         from verification.verification_requests r
        where r.id = d.request_id and d.request_id = ${requestId} and d.state = 'open'`,
   );

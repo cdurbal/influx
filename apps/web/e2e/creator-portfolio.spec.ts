@@ -25,6 +25,7 @@ import {
   visualsOf,
 } from "./support/creator-portfolio";
 import { expect, open, test } from "./support/journey";
+import { settled } from "./support/rendering";
 import { EVIDENCE_FIXTURE } from "./support/verification";
 import enCreatorProfile from "@/locales/en/creator-profile.json" with { type: "json" };
 import frCreatorProfile from "@/locales/fr/creator-profile.json" with { type: "json" };
@@ -192,7 +193,9 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
   ).toBeVisible();
   await expect(dialog.getByText(fr.portfolio.faceNotice)).toBeVisible();
   expect(await dialog.innerText()).not.toContain("geotagged");
-  // RUF-AX: the step and the dialog of a visual, at 375 px.
+  // RUF-AX: the step and the dialog of a visual, at 375 px, once the dialog has come in: measured mid-fade (opacity,
+  // 200 ms), its texts read a contrast no member sees (CI red on 424bbff6).
+  await settled(dialog);
   await expectNoAxeViolation(
     page,
     "my creator profile, step 5, visual dialog, fr, 375",

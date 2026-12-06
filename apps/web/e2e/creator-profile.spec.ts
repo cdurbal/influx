@@ -23,6 +23,7 @@ import frCreatorProfile from "@/locales/fr/creator-profile.json" with { type: "j
 import { seedMember } from "./support/account";
 import { expectNoAxeViolation } from "./support/axe";
 import { expect, open, test, title } from "./support/journey";
+import { settled } from "./support/rendering";
 
 const COPY = {
   fr: { own: frCreatorProfile, brand: frBrandProfile },
@@ -1015,6 +1016,8 @@ test("a creator in English: step 1 at 375 then 1 440 px, a step left with gaps, 
   await expect(
     audienceLine.getByText(copy.audience.ages.short["25_34"]),
   ).toBeVisible();
+  // The step in, its fade over (120 ms): measured mid-fade, its layer label read a contrast no member sees.
+  await settled(page.locator("[data-wizard] > section"));
   await expectNoAxeViolation(page, "my creator profile, step 4, en, 1440", {
     wcag22: true,
   });
