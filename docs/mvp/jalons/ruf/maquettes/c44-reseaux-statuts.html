@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>INFLUX — Maquette C44 : icônes des réseaux et statut détaillé (E03.3)</title>
+<style>
+/*
+ * Maquette jetable (RUF, demande du fondateur du 2026-12-06). Aucune valeur neuve : chaque valeur ci-dessous est
+ * celle du token du même nom dans packages/ui/src/styles/tokens.css, bloc [data-theme="keo"] (ou la valeur
+ * racine héritée quand KEO ne la redéfinit pas : feedback-*-bg/border, verified-*, network-primary = data-3).
+ */
+:root {
+  --color-surface-page: #0a0b0a;
+  --color-surface-card: #121413;
+  --color-surface-raised: #1a1d1b;
+  --color-surface-hover: #232725;
+  --color-surface-active: #2d322f;
+  --color-border-default: #2a2f2c;
+  --color-border-strong: #78827d;
+  --color-text-primary: #f4f6f5;
+  --color-text-secondary: #b4bbb7;
+  --color-text-tertiary: #8a938e;
+  --color-text-brand-strong: #4de4a6;
+  --color-text-on-action: #04150d;
+  --color-action-primary-bg: #1dd68a;
+  --color-action-secondary-bg: #1a1d1b;
+  --color-network-primary: #ffae2b;
+  --color-verified-text: #4da3ff;
+  --color-verified-bg: #0f1f33;
+  --color-verified-border: #2f5a99;
+  --color-feedback-success-text: #3ccfcf;
+  --color-feedback-success-bg: #0d2b28;
+  --color-feedback-success-border: #146b62;
+  --color-feedback-warning-text: #ffb020;
+  --color-feedback-warning-bg: #2b2008;
+  --color-feedback-warning-border: #92650a;
+  --color-feedback-info-text: #4da3ff;
+  --color-feedback-info-bg: #0f1f33;
+  --color-feedback-info-border: #2f5a99;
+  --color-feedback-error-text: #ec5d5e;
+  --color-focus-ring: #f4f6f5;
+  --radius-sm: .375rem;
+  --radius-md: .75rem;
+  --radius-card: 1rem;
+  --radius-pill: 999px;
+  --size-icon-sm: 1rem;
+  --size-icon-md: 1.25rem;
+  --size-icon-star: 1.375rem;
+  --size-tag: 2.25rem;
+  --size-touch-target: 2.75rem;
+  --text-xs: .75rem;
+  --text-sm: .875rem;
+  --text-md: 1rem;
+  --container-narrow: 48rem;
+  --font-base: "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: Manrope, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--color-surface-page); color: var(--color-text-primary); font-family: var(--font-base); font-size: 16px; line-height: 1.45; }
+h1, h2, h3, h4 { font-family: var(--font-display); margin: 0; }
+ul { list-style: none; margin: 0; padding: 0; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; }
+:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+
+/* ---------- Page de la maquette (hors produit) ---------- */
+.doc { padding: 32px 40px 80px; }
+.doc > header { max-width: 1100px; margin-bottom: 28px; }
+.doc h1 { font-size: 1.5rem; letter-spacing: -.025em; }
+.doc p, .doc li { color: var(--color-text-secondary); font-size: var(--text-sm); }
+.doc .lede { margin: 8px 0 0; max-width: 980px; }
+.doc .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.doc .chip { font-size: var(--text-xs); border: 1px solid var(--color-border-default); border-radius: var(--radius-pill); padding: 2px 10px; color: var(--color-text-secondary); }
+.variant { margin-top: 48px; }
+.variant > h2 { font-size: 1.25rem; letter-spacing: -.025em; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.tag { font-family: var(--font-display); font-size: var(--text-xs); font-weight: 700; border-radius: var(--radius-pill); padding: 2px 10px; border: 1px solid; }
+.tag.reco { color: var(--color-feedback-success-text); border-color: var(--color-feedback-success-border); background: var(--color-feedback-success-bg); }
+.tag.alt { color: var(--color-text-secondary); border-color: var(--color-border-default); background: var(--color-surface-raised); }
+.tag.blocked { color: var(--color-feedback-warning-text); border-color: var(--color-feedback-warning-border); background: var(--color-feedback-warning-bg); }
+.variant > .why { max-width: 1100px; margin: 8px 0 16px; }
+.stage { display: flex; gap: 32px; align-items: flex-start; overflow-x: auto; padding-bottom: 12px; }
+.frame-wrap > .cap { font-family: var(--font-display); font-size: var(--text-xs); font-weight: 700; color: var(--color-text-tertiary); margin: 0 0 8px; text-transform: uppercase; letter-spacing: .06em; }
+.frame { background: var(--color-surface-page); border: 1px solid var(--color-border-strong); border-radius: 24px; overflow: hidden; flex: none; }
+.f375 { width: 375px; }
+.f1440 { width: 1440px; border-radius: 12px; }
+body:has(#fit:checked) .f1440 { zoom: .55; }
+.fitctl { display: inline-flex; gap: 8px; align-items: center; font-size: var(--text-sm); color: var(--color-text-secondary); margin-top: 12px; }
+.fitctl input { width: 18px; height: 18px; accent-color: var(--color-action-primary-bg); }
+
+/* ---------- Coque des écrans (simplifiée) ---------- */
+.desk { display: grid; grid-template-columns: 248px 1fr; min-height: 900px; }
+.sidenav { background: var(--color-surface-card); border-right: 1px solid var(--color-border-default); padding: 20px 12px; }
+.sidenav .logo { font-family: var(--font-display); font-weight: 800; letter-spacing: .04em; padding: 4px 12px 20px; }
+.sidenav a { display: block; color: var(--color-text-secondary); text-decoration: none; padding: 8px 12px; border-radius: var(--radius-sm); font-size: var(--text-sm); }
+.sidenav a.on { background: var(--color-surface-hover); color: var(--color-text-primary); box-shadow: inset 3px 0 0 var(--color-action-primary-bg); }
+.sidenav a.sub { padding-left: 28px; }
+.main { padding: 32px 48px; }
+.mobile { padding: 16px; min-height: 812px; display: flex; flex-direction: column; }
+.wiz { width: 100%; max-width: var(--container-narrow); display: flex; flex-direction: column; gap: 20px; }
+.wizhead .meta { font-size: var(--text-xs); color: var(--color-text-tertiary); font-family: var(--font-display); font-weight: 600; }
+.wizhead h2 { font-size: 1.25rem; letter-spacing: -.025em; margin-top: 4px; }
+.wizhead .intro { font-size: var(--text-sm); color: var(--color-text-secondary); margin: 4px 0 0; }
+.segs { display: flex; gap: 4px; margin-top: 12px; }
+.segs i { flex: 1; height: 4px; border-radius: var(--radius-pill); background: var(--color-surface-active); }
+.segs i.done { background: var(--color-feedback-success-text); }
+.segs i.cur { background: var(--color-text-primary); }
+.sentence { display: flex; gap: 8px; align-items: flex-start; font-size: var(--text-sm); color: var(--color-text-secondary); margin: 0; }
+.sentence .ic { margin-top: 3px; }
+.layer { display: inline-flex; font-size: var(--text-xs); color: var(--color-text-tertiary); border: 1px dashed var(--color-border-default); border-radius: var(--radius-sm); padding: 2px 8px; align-self: flex-start; }
+.addfield label { display: block; font-family: var(--font-display); font-weight: 700; font-size: var(--text-sm); margin-bottom: 6px; }
+.select { border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); padding: 10px 14px; color: var(--color-text-tertiary); font-size: var(--text-md); max-width: 360px; display: flex; justify-content: space-between; align-items: center; }
+.help { font-size: var(--text-xs); color: var(--color-text-tertiary); margin: 6px 0 0; }
+.foot { margin-top: auto; padding-top: 24px; display: flex; gap: 12px; justify-content: space-between; }
+.btn { font-family: var(--font-display); font-weight: 700; border-radius: var(--radius-pill); padding: 10px 20px; min-height: var(--size-touch-target); display: inline-flex; align-items: center; }
+.btn.pri { background: var(--color-action-primary-bg); color: var(--color-text-on-action); }
+.btn.sec { background: var(--color-action-secondary-bg); border: 1px solid var(--color-border-strong); font-weight: 600; }
+
+/* ---------- Icônes ---------- */
+.ic { width: var(--size-icon-sm); height: var(--size-icon-sm); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.net { width: var(--size-icon-md); height: var(--size-icon-md); fill: currentColor; stroke: none; flex: none; color: var(--color-text-primary); }
+
+/* ---------- C44 ---------- */
+.c44 { border-top: 1px solid var(--color-border-default); }
+.row { border-bottom: 1px solid var(--color-border-default); }
+.row.open { margin: 8px 0; border-radius: var(--radius-md); border-color: transparent; background: var(--color-surface-raised); padding: 0 16px; }
+.head { position: relative; padding: 8px 0; border-radius: var(--radius-md); }
+.l1 { display: flex; align-items: center; gap: 8px; min-height: var(--size-touch-target); }
+.l1 h3 { font-size: var(--text-md); font-weight: 700; min-width: 0; }
+.toggle { display: inline-flex; align-items: center; gap: 8px; min-height: var(--size-touch-target); cursor: pointer; text-align: left; }
+.toggle::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-md); }
+.toggle:focus-visible { outline: none; }
+.toggle:focus-visible::after { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+.toggle .handle { font-weight: 600; color: var(--color-text-secondary); }
+.star { position: relative; z-index: 1; width: var(--size-tag); height: var(--size-tag); border-radius: var(--radius-pill); display: inline-flex; align-items: center; justify-content: center; color: var(--color-text-tertiary); cursor: pointer; flex: none; }
+.star .ic { width: var(--size-icon-star); height: var(--size-icon-star); }
+.star.on { color: var(--color-network-primary); }
+.star.on .ic { fill: currentColor; }
+.chev { width: var(--size-icon-md); height: var(--size-icon-md); color: var(--color-text-secondary); margin-left: auto; }
+.row.open .chev { transform: rotate(180deg); }
+.l1 .right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.l1 .right + .chev { margin-left: 0; }
+
+/* Statuts : forme « texte » de C13 (icône + mot, couleur du ton) et forme « pastille » */
+.states { display: flex; flex-wrap: wrap; gap: 4px 16px; padding-left: calc(var(--size-icon-md) + 8px); padding-bottom: 4px; }
+.f375 .vA .states { flex-direction: column; gap: 4px; }
+.st { display: inline-flex; align-items: flex-start; gap: 4px; font-family: var(--font-display); font-weight: 600; font-size: var(--text-xs); line-height: 1.35; }
+.st .ic { margin-top: 1px; }
+.pill { display: inline-flex; align-items: flex-start; gap: 8px; font-family: var(--font-display); font-weight: 700; font-size: var(--text-xs); line-height: 1.35; border: 1px solid; border-radius: var(--radius-pill); padding: 4px 12px; }
+.pill .ic { margin-top: 1px; }
+.t-ok { color: var(--color-feedback-success-text); }
+.t-warn { color: var(--color-feedback-warning-text); }
+.t-info { color: var(--color-feedback-info-text); }
+.t-ver { color: var(--color-verified-text); }
+.pill.t-ok { background: var(--color-feedback-success-bg); border-color: var(--color-feedback-success-border); }
+.pill.t-warn { background: var(--color-feedback-warning-bg); border-color: var(--color-feedback-warning-border); }
+.pill.t-info { background: var(--color-feedback-info-bg); border-color: var(--color-feedback-info-border); }
+.pill.t-ver { background: var(--color-verified-bg); border-color: var(--color-verified-border); }
+.new { outline: 1px dashed var(--color-feedback-warning-text); outline-offset: 2px; border-radius: 4px; }
+
+/* Panneau ouvert (abrégé) */
+.panel { display: flex; flex-direction: column; gap: 16px; padding: 4px 0 20px; }
+.fld label { display: block; font-family: var(--font-display); font-weight: 700; font-size: var(--text-sm); margin-bottom: 6px; }
+.input { border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); padding: 10px 14px; font-size: var(--text-md); background: var(--color-surface-card); overflow-wrap: anywhere; }
+.figs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.f375 .figs { grid-template-columns: 1fr; }
+.grp { font-family: var(--font-display); font-weight: 700; font-size: var(--text-sm); }
+.caption { font-size: var(--text-sm); color: var(--color-text-secondary); display: flex; gap: 8px; align-items: center; }
+.fold { border: 1px solid var(--color-border-default); border-radius: var(--radius-md); padding: 10px 14px; font-size: var(--text-sm); color: var(--color-text-secondary); display: flex; justify-content: space-between; }
+.verif { border-top: 1px solid var(--color-border-default); padding-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+.verif h4 { font-size: var(--text-sm); }
+.verif .lvl { font-size: var(--text-xs); color: var(--color-text-tertiary); font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.verif .hlp { font-size: var(--text-xs); color: var(--color-text-secondary); margin: 4px 0 0; }
+.link { color: var(--color-text-brand-strong); text-decoration: underline; font-size: var(--text-sm); align-self: flex-start; }
+.remove { align-self: flex-start; font-size: var(--text-sm); color: var(--color-feedback-error-text); text-decoration: underline; min-height: var(--size-touch-target); }
+.note { font-size: var(--text-xs); color: var(--color-text-tertiary); font-style: italic; }
+
+/* Tableaux de la maquette */
+table { border-collapse: collapse; width: 100%; max-width: 1240px; font-size: var(--text-sm); margin-top: 12px; }
+th, td { border: 1px solid var(--color-border-default); padding: 8px 10px; text-align: left; vertical-align: top; color: var(--color-text-secondary); }
+th { background: var(--color-surface-raised); color: var(--color-text-primary); font-family: var(--font-display); font-size: var(--text-xs); }
+td code, p code, li code { font-size: .8em; color: var(--color-text-primary); }
+.icgrid { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+.icgrid div { display: flex; align-items: center; gap: 8px; background: var(--color-surface-card); border: 1px solid var(--color-border-default); border-radius: var(--radius-md); padding: 10px 14px; font-size: var(--text-sm); }
+.icgrid .warn { border-style: dashed; border-color: var(--color-feedback-warning-border); }
+</style>
+</head>
+<body>
+
+<!-- Sprite : icônes lucide (dessin approché) et glyphes de marque (Simple Icons, CC0, à arbitrer), monochromes currentColor -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-tri" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-hour" viewBox="0 0 24 24"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></symbol>
+  <symbol id="i-badge" viewBox="0 0 24 24"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-calert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol>
+  <symbol id="b-instagram" viewBox="0 0 24 24"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></symbol>
+  <symbol id="b-tiktok" viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></symbol>
+  <symbol id="b-youtube" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></symbol>
+  <symbol id="b-facebook" viewBox="0 0 24 24"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></symbol>
+  <symbol id="b-x" viewBox="0 0 24 24"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></symbol>
+  <symbol id="b-linkedin" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></symbol>
+  <symbol id="b-snapchat" viewBox="0 0 24 24"><path d="M12.206.793c.99 0 4.347.276 5.93 3.821.529 1.193.403 3.219.299 4.847l-.003.06c-.012.18-.022.345-.03.51.075.045.203.09.401.09.3-.016.659-.12 1.033-.301.165-.088.344-.104.464-.104.182 0 .359.029.509.09.45.149.734.479.734.838.015.449-.39.839-1.213 1.168-.089.029-.209.075-.344.119-.45.135-1.139.36-1.333.81-.09.224-.061.524.12.868l.015.015c.06.136 1.526 3.475 4.791 4.014.255.044.435.27.42.509 0 .075-.015.149-.045.225-.24.569-1.273.988-3.146 1.271-.059.091-.12.375-.164.57-.029.179-.074.36-.134.553-.076.271-.27.405-.555.405h-.03c-.135 0-.313-.031-.538-.074-.36-.075-.765-.135-1.273-.135-.3 0-.599.015-.913.074-.6.104-1.123.464-1.723.884-.853.599-1.826 1.288-3.294 1.288-.06 0-.119-.015-.18-.015h-.149c-1.468 0-2.427-.675-3.279-1.288-.599-.42-1.107-.779-1.707-.884-.314-.045-.629-.074-.928-.074-.54 0-.958.089-1.272.149-.211.043-.391.074-.54.074-.374 0-.523-.224-.583-.42-.061-.192-.09-.389-.135-.567-.046-.181-.105-.494-.166-.57-1.918-.222-2.95-.642-3.189-1.226-.031-.063-.052-.15-.055-.225-.015-.243.165-.465.42-.509 3.264-.54 4.73-3.879 4.791-4.02l.016-.029c.18-.345.224-.645.119-.869-.195-.434-.884-.658-1.332-.809-.121-.029-.24-.074-.346-.119-1.107-.435-1.257-.93-1.197-1.273.09-.479.674-.793 1.168-.793.146 0 .27.029.383.074.42.194.789.3 1.104.3.234 0 .384-.06.465-.105l-.046-.569c-.098-1.626-.225-3.651.307-4.837C7.392 1.077 10.739.807 11.727.807l.419-.015h.06z"/></symbol>
+  <symbol id="b-twitch" viewBox="0 0 24 24"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0 1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></symbol>
+  <symbol id="b-pinterest" viewBox="0 0 24 24"><path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.162-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.688 0 1.029-.653 2.567-.992 3.992-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.401.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.354-.629-2.758-1.379l-.749 2.848c-.269 1.045-1.004 2.352-1.498 3.146 1.123.345 2.306.535 3.55.535 6.607 0 11.985-5.365 11.985-11.987C23.97 5.39 18.592.026 11.985.026L12.017 0z"/></symbol>
+  <symbol id="b-threads" viewBox="0 0 24 24"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></symbol>
+</svg>
+
+<main class="doc">
+<header>
+  <h1>Maquette C44 — icône du réseau et statut détaillé par ligne</h1>
+  <p class="lede">Assistant créateur, étape 3 sur 5 « Vos réseaux et vos chiffres » (<strong>E03.3</strong> ; l'étape 4 est « Votre audience », sans étoile ni « Ajouter un réseau »). Demande du fondateur du 2026-12-06 : icône de chaque réseau, statut détaillé (complet, compte vérifié, audience vérifiée) ; une seule ligne ouverte à la fois (fix-10). Données fictives. Maquette jetable : seules les spécifications font foi. Ce qui est encadré en tirets orange est un <strong>texte neuf, proposé, à valider</strong> ; tout le reste est repris mot pour mot des fichiers de traduction.</p>
+  <div class="chips">
+    <span class="chip">Charte KEO Emerald, aucun token neuf</span>
+    <span class="chip">Libellés <code>verif.badge.*</code> entiers (RU-02, RG4)</span>
+    <span class="chip">Aucun montant (D48, D78)</span>
+    <span class="chip">Icône jamais seule : nom du réseau toujours écrit</span>
+  </div>
+  <label class="fitctl"><input type="checkbox" id="fit" checked> Réduire les cadres 1 440 px à 55 % pour les voir à côté du cadre 375 px (décocher : taille réelle, défilement horizontal)</label>
+</header>
+
+<!-- ======================================================================================= -->
+<section class="variant" aria-labelledby="va">
+  <h2 id="va">Variante A — Statuts sous le nom, en texte <span class="tag reco">Recommandée</span></h2>
+  <p class="why">Ligne 1 : icône, nom, étoile, chevron (identité et geste). Ligne 2 : l'état de la ligne, puis les vérifications acquises, chacune icône + phrase entière, dans la forme « texte » de C13 (pas de pastille). Une colonne à 375 px, un flux à 1 440 px. Même structure aux deux largeurs ; aucune troncature ; la pastille bleue « vérifiée » reste réservée au panneau, à côté de son explication.</p>
+  <div class="stage">
+
+    <!-- A 375 FR -->
+    <div class="frame-wrap">
+      <p class="cap">375 px — FR</p>
+      <div class="frame f375"><div class="mobile"><div class="wiz">
+        <div class="wizhead"><div class="meta">Étape 3 sur 5 · entête C41 simplifiée</div><div class="segs"><i class="done"></i><i class="done"></i><i class="cur"></i><i></i><i></i></div><h2>Vos réseaux et vos chiffres</h2><p class="intro">Les comptes sur lesquels vous publiez, et trois chiffres par compte. Environ 3 min.</p></div>
+        <p class="sentence"><svg class="ic" style="color:var(--color-text-brand-strong)" aria-hidden="true"><use href="#i-lock"/></svg><span>Les marques voient le réseau et des tranches. Pseudo, lien et chiffres exacts : seulement après une mise en relation.</span></p>
+        <p class="sentence"><svg class="ic" style="color:var(--color-network-primary);fill:currentColor" aria-hidden="true"><use href="#i-star"/></svg><span>Compte principal : le premier que lisent les marques. Touchez l'étoile d'un autre réseau pour le changer.</span></p>
+        <span class="layer">Visible de toutes les marques inscrites.</span>
+        <ul class="c44 vA">
+          <li class="row"><div class="head">
+            <div class="l1"><h3><button class="toggle" aria-expanded="false" aria-describedby="a1-ig"><svg class="net" aria-hidden="true"><use href="#b-instagram"/></svg>Instagram</button></h3><button class="star on" aria-pressed="true" aria-label="Compte principal : Instagram"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></div>
+            <ul class="states" id="a1-ig"><li class="st t-ok"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Complet</span></li><li class="st t-ver"><svg class="ic" aria-hidden="true"><use href="#i-badge"/></svg><span>Compte vérifié — Instagram, le 3 mars 2026</span></li><li class="st t-ver"><svg class="ic" aria-hidden="true"><use href="#i-badge"/></svg><span>Audience vérifiée — Instagram, le 12 novembre 2026</span></li></ul>
+          </div></li>
+          <li class="row open"><div class="head">
+            <div class="l1"><h3><button class="toggle" aria-expanded="true" aria-describedby="a1-tt"><svg class="net" aria-hidden="true"><use href="#b-tiktok"/></svg>TikTok</button></h3><button class="star" aria-pressed="false" aria-label="Faire de TikTok le compte principal"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></div>
+            <ul class="states" id="a1-tt"><li class="st t-ok"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Complet</span></li><li class="st t-ver"><svg class="ic" aria-hidden="true"><use href="#i-badge"/></svg><span>Compte vérifié — TikTok, le 18 octobre 2026</span></li><li class="st t-info"><svg class="ic" aria-hidden="true"><use href="#i-hour"/></svg><span class="new">Vérification de l'audience demandée le 1 décembre 2026</span></li></ul>
+          </div>
+          <div class="panel" role="group" aria-label="TikTok">
+            <div class="fld"><label>Pseudo sur le réseau</label><div class="input">@lea.voyage</div></div>
+            <div class="fld"><label>Lien de votre profil</label><div class="input">https://www.tiktok.com/@lea.voyage</div></div>
+            <div class="grp">Vos trois chiffres clés</div>
+            <div class="figs"><div class="fld"><label>Abonnés</label><div class="input">48 200</div></div><div class="fld"><label>Publications des 30 derniers jours</label><div class="input">14</div></div><div class="fld"><label>Commentaires moyens par publication</label><div class="input">120</div></div></div>
+            <p class="caption"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>Source : déclaré par vous · chiffres au 28 novembre 2026</p>
+            <div class="fold"><span>Facultatif (3)</span><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></div>
+            <div class="verif"><h4>Vérification de ce compte</h4>
+              <div><div class="lvl">Propriété du compte</div><span class="pill t-ver"><svg class="ic" aria-hidden="true"><use href="#i-badge"/></svg>Compte vérifié — TikTok, le 18 octobre 2026</span><p class="hlp">INFLUX a constaté que ce compte appartient au créateur inscrit.</p></div>
+              <div><div class="lvl">Audience</div><span class="pill t-info"><svg class="ic" aria-hidden="true"><use href="#i-hour"/></svg>Demande en cours depuis le 1 décembre 2026</span></div>
+              <a class="link" href="#va">Mes vérifications</a>
+            </div>
+            <button class="remove">Retirer</button>
+            <p class="note">Panneau abrégé, contenu inchangé (champs, repli, ligne d'état, retrait).</p>
+          </div></li>
+          <li class="row"><div class="head">
+            <div class="l1"><h3><button class="toggle" aria-expanded="false" aria-describedby="a1-yt"><svg class="net" aria-hidden="true"><use href="#b-youtube"/></svg>YouTube</button></h3><button class="star" aria-pressed="false" aria-label="Faire de YouTube le compte principal"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></div>
+            <ul class="states" id="a1-yt"><li class="st t-warn"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span>Chiffres du 30 août 2026</span></li><li class="st t-ver"><svg class="ic" aria-hidden="true"><use href="#i-badge"/></svg><span>Compte vérifié — YouTube, le 2 juin 2026</span></li><li class="st t-warn"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span>Audience vérifiée le 2 septembre 2026 — vérification à rafraîchir.</span></li></ul>
+          </div></li>
+          <li class="row"><div class="head">
+            <div class="l1"><h3><button class="toggle" aria-expanded="false" aria-describedby="a1-x"><svg class="net" aria-hidden="true"><use href="#b-x"/></svg>X</button></h3><button class="star" aria-pressed="false" aria-label="Faire de X le compte principal"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></div>
+            <ul class="states" id="a1-x"><li class="st t-warn"><svg class="ic" aria-hidden="true"><use href="#i-tri"/></svg><span>Lien à corriger</span></li></ul>
+          </div></li>
+          <li class="row"><div class="head">
+            <div class="l1"><h3><button class="toggle" aria-expanded="false" aria-describedby="a1-fb"><svg class="net" aria-hidden="true"><use href="#b-facebook"/></svg>Facebook</button></h3><button class="star" aria-pressed="false" aria-label="Faire de Facebook le compte principal"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></div>
+            <ul class="states" id="a1-fb"><li class="st t-warn"><svg class="ic" aria-hidden="true"><use href="#i-tri"/></svg><span>À compléter</span></li><li class="st t-info"><svg class="ic" aria-hidden="true"><use href="#i-hour"/></svg><span class="new">Vérification du compte demandée le 2 décembre 2026</span></li></ul>
+          </div></li>
+        </ul>
+        <div class="addfield"><label>Ajouter un réseau</label><div class="select">Choisir un réseau… <svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></div><p class="help">Une ligne par compte : deux comptes sur le même réseau sont possibles, jamais deux fois le même pseudo.</p></div>
+      </div>
+      <div class="foot"><span class="btn sec">Retour</span><span class="btn pri">Continuer</span></div>
+      </div></div>
+    </div>
+
+    <!-- A 375 EN -->
+    <div class="frame-wrap">
+      <p class="cap">375 px — EN (toutes repliées)</p>
+      <div class="frame f375" lang="en"><div class="mobile"><div class="wiz">
+        <div class="wizhead"><div class="meta">Step 3 of 5 · simplified C41 header</div><div class="segs"><i class="done"></i><i class="done"></i><i class="cur"></i><i></i><i></i></div><h2>Your networks and figures</h2></div>
+        <ul class="c44 vA">
+          <li class="row"><div class="head">
+            <div class="l1"><h3><button class="toggle" aria-expanded="false" aria-describedby="a2-ig"><svg class="net" aria-hidden="true"><use href="#b-instagram"/></svg>Instagram</button></h3><button class="star on" aria-pressed="true" aria-label="Main account: Instagram"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></div>
+            <ul class="states" id="a2-ig"><li class="st t-ok"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Complete</span></li><li class="st t-ver"><svg class="ic" aria-hidden="true"><use href="#i-badge"/></svg><span>Account verified — Instagram, on March 3, 2026</span></li><li class="st t-ver"><svg class="ic" aria-hidden="true"><use href="#i-badge"/></svg><span>Audience verified — Instagram, on November 12, 2026</span></li></ul>
+          </div></li>
+          <li class="row"><div class="head">
+            <div class="l1"><h3><button class="toggle" aria-expanded="false" aria-describedby="a2-tt"><svg class="net" aria-hidden="true"><use href="#b-tiktok"/></svg>TikTok</button></h3><button class="star" aria-pressed="false" aria-label="Make TikTok the main account"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></div>
+            <ul class="states" id="a2-tt"><li class="st t-ok"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Complete</span></li><li class="st t-ver"><svg class="ic" aria-hidden="true"><use href="#i-badge"/></svg><span>Account verified — TikTok, on October 18, 2026</span></li><li class="st t-info"><svg class="ic" aria-hidden="true"><use href="#i-hour"/></svg><span class="new">Audience verification requested on December 1, 2026</span></li></ul>
+          </div></li>
+          <li class="row"><div class="head">
+            <div class="l1"><h3><button class="toggle" aria-expanded="false" aria-describedby="a2-yt"><svg class="net" aria-hidden="true"><use href="#b-youtube"/></svg>YouTube</button></h3><button class="star" aria-pressed="false" aria-label="Make YouTube the main account"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></div>
+            <ul class="states" id="a2-yt"><li class="st t-warn"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span>Figures from August 30, 2026</span></li><li class="st t-ver"><svg class="ic" aria-hidden="true"><use href="#i-badge"/></svg><span>Account verified — YouTube, on June 2, 2026</span></li><li class="st t-warn"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span>Audience verified on September 2, 2026 — verification needs refreshing.</span></li></ul>
+          </div></li>
+          <li class="row"><div class="head">
+            <div class="l1"><h3><button class="toggle" aria-expanded="false" aria-describedby="a2-x"><svg class="net" aria-hidden="true"><use href="#b-x"/></svg>X</button></h3><button class="star" aria-pressed="false" aria-label="Make X the main account"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></div>
+            <ul class="states" id="a2-x"><li class="st t-warn"><svg class="ic" aria-hidden="true"><use href="#i-tri"/></svg><span>Link to correct</span></li></ul>
+          </div></li>
+          <li class="row"><div class="head">
+            <div class="l1"><h3><button class="toggle" aria-expanded="false" aria-describedby="a2-li"><svg class="net" aria-hidden="true"><use href="#b-linkedin"/></svg>LinkedIn</button></h3><button class="star" aria-pressed="false" aria-label="Make LinkedIn the main account"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></div>
+            <ul class="states" id="a2-li"><li class="st t-ok"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Complete</span></li><li class="st t-warn"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span>Account verified on February 2, 2026 — to be reconfirmed after a handle change.</span></li></ul>
+          </div></li>
+          <li class="row"><div class="head">
+            <div class="l1"><h3><button class="toggle" aria-expanded="false" aria-describedby="a2-fb"><svg class="net" aria-hidden="true"><use href="#b-facebook"/></svg>Facebook</button></h3><button class="star" aria-pressed="false" aria-label="Make Facebook the main account"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></div>
+            <ul class="states" id="a2-fb"><li class="st t-warn"><svg class="ic" aria-hidden="true"><use href="#i-tri"/></svg><span>To complete</span></li></ul>
+          </div></li>
+          <li class="row"><div class="head">
+            <div class="l1"><h3><button class="toggle" aria-expanded="false" aria-describedby="a2-ig2"><svg class="net" aria-hidden="true"><use href="#b-instagram"/></svg><span>Instagram <span class="handle">(@lea.food)</span></span></button></h3><button class="star" aria-pressed="false" aria-label="Make Instagram (@lea.food) the main account"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></div>
+            <ul class="states" id="a2-ig2"><li class="st t-ok"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Complete</span></li></ul>
+          </div></li>
+        </ul>
+        <p class="note">Second Instagram account: no verification line in its head. The API serves verification per network, carried by the main Instagram line (hubOf); writing it here would be false. LinkedIn: to reconfirm.</p>
+      </div></div></div>
+    </div>
+
+    <!-- A 1440 FR -->
+    <div class="frame-wrap">
+      <p class="cap">1 440 px — FR</p>
+      <div class="frame f1440"><div class="desk">
+        <nav class="sidenav" aria-label="Navigation principale (simplifiée)"><div class="logo">INFLUX</div><a href="#va">Accueil</a><a href="#va">Campagnes</a><a href="#va">Mises en relation</a><a class="on" href="#va" aria-current="page">Mon profil</a><a class="sub" href="#va">Mes vérifications</a><a href="#va">Compte</a></nav>
+        <div class="main"><div class="wiz">
+          <div class="wizhead"><div class="meta">Étape 3 sur 5 · entête C41 simplifiée</div><div class="segs"><i class="done"></i><i class="done"></i><i class="cur"></i><i></i><i></i></div><h2>Vos réseaux et vos chiffres</h2><p class="intro">Les comptes sur lesquels vous publiez, et trois chiffres par compte. Environ 3 min.</p></div>
+          <p class="sentence"><svg class="ic" style="color:var(--color-text-brand-strong)" aria-hidden="true"><use href="#i-lock"/></svg><span>Les marques voient le réseau et des tranches. Pseudo, lien et chiffres exacts : seulement après une mise en relation.</span></p>
+          <p class="sentence"><svg class="ic" style="color:var(--color-network-primary);fill:currentColor" aria-hidden="true"><use href="#i-star"/></svg><span>Compte principal : le premier que lisent les marques. Touchez l'étoile d'un autre réseau pour le changer.</span></p>
+          <ul class="c44 vA">
+            <li class="row"><div class="head">
+              <div class="l1"><h3><button class="toggle" aria-expanded="false" aria-describedby="a3-ig"><svg class="net" aria-hidden="true"><use href="#b-instagram"/></svg>Instagram</button></h3><button class="star on" aria-pressed="true" aria-label="Compte principal : Instagram"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></div>
+              <ul class="states" id="a3-ig"><li class="st t-ok"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Complet</span></li><li class="st t-ver"><svg class="ic" aria-hidden="true"><use href="#i-badge"/></svg><span>Compte vérifié — Instagram, le 3 mars 2026</span></li><li class="st t-ver"><svg class="ic" aria-hidden="true"><use href="#i-badge"/></svg><span>Audience vérifiée — Instagram, le 12 novembre 2026</span></li></ul>
+            </div></li>
+            <li class="row open"><div class="head">
+              <div class="l1"><h3><button class="toggle" aria-expanded="true" aria-describedby="a3-tt"><svg class="net" aria-hidden="true"><use href="#b-tiktok"/></svg>TikTok</button></h3><button class="star" aria-pressed="false" aria-label="Faire de TikTok le compte principal"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></div>
+              <ul class="states" id="a3-tt"><li class="st t-ok"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Complet</span></li><li class="st t-ver"><svg class="ic" aria-hidden="true"><use href="#i-badge"/></svg><span>Compte vérifié — TikTok, le 18 octobre 2026</span></li><li class="st t-info"><svg class="ic" aria-hidden="true"><use href="#i-hour"/></svg><span class="new">Vérification de l'audience demandée le 1 décembre 2026</span></li></ul>
+            </div>
+            <div class="panel" role="group" aria-label="TikTok">
+              <div class="figs"><div class="fld"><label>Pseudo sur le réseau</label><div class="input">@lea.voyage</div></div><div class="fld" style="grid-column:span 2"><label>Lien de votre profil</label><div class="input">https://www.tiktok.com/@lea.voyage</div></div></div>
+              <div class="grp">Vos trois chiffres clés</div>
+              <div class="figs"><div class="fld"><label>Abonnés</label><div class="input">48 200</div></div><div class="fld"><label>Publications des 30 derniers jours</label><div class="input">14</div></div><div class="fld"><label>Commentaires moyens par publication</label><div class="input">120</div></div></div>
+              <p class="caption"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>Source : déclaré par vous · chiffres au 28 novembre 2026</p>
+              <div class="fold"><span>Facultatif (3)</span><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></div>
+              <div class="verif"><h4>Vérification de ce compte</h4>
+                <div><div class="lvl">Propriété du compte</div><span class="pill t-ver"><svg class="ic" aria-hidden="true"><use href="#i-badge"/></svg>Compte vérifié — TikTok, le 18 octobre 2026</span><p class="hlp">INFLUX a constaté que ce compte appartient au créateur inscrit.</p></div>
+                <div><div class="lvl">Audience</div><span class="pill t-info"><svg class="ic" aria-hidden="true"><use href="#i-hour"/></svg>Demande en cours depuis le 1 décembre 2026</span></div>
+                <a class="link" href="#va">Mes vérifications</a>
+              </div>
+              <button class="remove">Retirer</button>
+            </div></li>
+            <li class="row"><div class="head">
+              <div class="l1"><h3><button class="toggle" aria-expanded="false" aria-describedby="a3-yt"><svg class="net" aria-hidden="true"><use href="#b-youtube"/></svg>YouTube</button></h3><button class="star" aria-pressed="false" aria-label="Faire de YouTube le compte principal"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></div>
+              <ul class="states" id="a3-yt"><li class="st t-warn"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span>Chiffres du 30 août 2026</span></li><li class="st t-ver"><svg class="ic" aria-hidden="true"><use href="#i-badge"/></svg><span>Compte vérifié — YouTube, le 2 juin 2026</span></li><li class="st t-warn"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span>Audience vérifiée le 2 septembre 2026 — vérification à rafraîchir.</span></li></ul>
+            </div></li>
+            <li class="row"><div class="head">
+              <div class="l1"><h3><button class="toggle" aria-expanded="false" aria-describedby="a3-x"><svg class="net" aria-hidden="true"><use href="#b-x"/></svg>X</button></h3><button class="star" aria-pressed="false" aria-label="Faire de X le compte principal"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></div>
+              <ul class="states" id="a3-x"><li class="st t-warn"><svg class="ic" aria-hidden="true"><use href="#i-tri"/></svg><span>Lien à corriger</span></li></ul>
+            </div></li>
+            <li class="row"><div class="head">
+              <div class="l1"><h3><button class="toggle" aria-expanded="false" aria-describedby="a3-fb"><svg class="net" aria-hidden="true"><use href="#b-facebook"/></svg>Facebook</button></h3><button class="star" aria-pressed="false" aria-label="Faire de Facebook le compte principal"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></div>
+              <ul class="states" id="a3-fb"><li class="st t-warn"><svg class="ic" aria-hidden="true"><use href="#i-tri"/></svg><span>À compléter</span></li><li class="st t-info"><svg class="ic" aria-hidden="true"><use href="#i-hour"/></svg><span class="new">Vérification du compte demandée le 2 décembre 2026</span></li></ul>
+            </div></li>
+          </ul>
+          <div class="addfield"><label>Ajouter un réseau</label><div class="select">Choisir un réseau… <svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></div><p class="help">Une ligne par compte : deux comptes sur le même réseau sont possibles, jamais deux fois le même pseudo.</p></div>
+          <div class="foot"><span class="btn sec">Retour</span><span class="btn pri">Continuer</span></div>
+        </div></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================================================= -->
+<section class="variant" aria-labelledby="vb">
+  <h2 id="vb">Variante B — Pastilles de vérification, état à droite du nom <span class="tag alt">Alternative</span></h2>
+  <p class="why">À 1 440 px, l'état de la ligne reste à droite sur la ligne 1 (comme aujourd'hui) et les vérifications passent dessous en pastilles bleues (<code>VerifiedBadge</code>), libellés entiers. Plus « badge », mais à 375 px la phrase entière ne tient pas dans une pastille : elle passe sur deux lignes (gélule haute) et l'état rejoint la ligne 2 ; deux mises en page selon la largeur.</p>
+  <div class="stage">
+    <div class="frame-wrap">
+      <p class="cap">375 px — FR</p>
+      <div class="frame f375"><div class="mobile"><div class="wiz">
+        <ul class="c44">
+          <li class="row"><div class="head">
+            <div class="l1"><h3><button class="toggle" aria-expanded="false"><svg class="net" aria-hidden="true"><use href="#b-instagram"/></svg>Instagram</button></h3><button class="star on" aria-pressed="true" aria-label="Compte principal : Instagram"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></div>
+            <ul class="states"><li class="st t-ok"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Complet</span></li><li class="pill t-ver"><svg class="ic" aria-hidden="true"><use href="#i-badge"/></svg><span>Compte vérifié — Instagram, le 3 mars 2026</span></li><li class="pill t-ver"><svg class="ic" aria-hidden="true"><use href="#i-badge"/></svg><span>Audience vérifiée — Instagram, le 12 novembre 2026</span></li></ul>
+          </div></li>
+          <li class="row"><div class="head">
+            <div class="l1"><h3><button class="toggle" aria-expanded="false"><svg class="net" aria-hidden="true"><use href="#b-tiktok"/></svg>TikTok</button></h3><button class="star" aria-pressed="false" aria-label="Faire de TikTok le compte principal"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></div>
+            <ul class="states"><li class="st t-ok"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Complet</span></li><li class="pill t-ver"><svg class="ic" aria-hidden="true"><use href="#i-badge"/></svg><span>Compte vérifié — TikTok, le 18 octobre 2026</span></li><li class="pill t-info"><svg class="ic" aria-hidden="true"><use href="#i-hour"/></svg><span class="new">Vérification de l'audience demandée le 1 décembre 2026</span></li></ul>
+          </div></li>
+          <li class="row"><div class="head">
+            <div class="l1"><h3><button class="toggle" aria-expanded="false"><svg class="net" aria-hidden="true"><use href="#b-youtube"/></svg>YouTube</button></h3><button class="star" aria-pressed="false" aria-label="Faire de YouTube le compte principal"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></div>
+            <ul class="states"><li class="st t-warn"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span>Chiffres du 30 août 2026</span></li><li class="pill t-ver"><svg class="ic" aria-hidden="true"><use href="#i-badge"/></svg><span>Compte vérifié — YouTube, le 2 juin 2026</span></li><li class="pill t-warn"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span>Audience vérifiée le 2 septembre 2026 — vérification à rafraîchir.</span></li></ul>
+          </div></li>
+          <li class="row"><div class="head">
+            <div class="l1"><h3><button class="toggle" aria-expanded="false"><svg class="net" aria-hidden="true"><use href="#b-x"/></svg>X</button></h3><button class="star" aria-pressed="false" aria-label="Faire de X le compte principal"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></div>
+            <ul class="states"><li class="st t-warn"><svg class="ic" aria-hidden="true"><use href="#i-tri"/></svg><span>Lien à corriger</span></li></ul>
+          </div></li>
+        </ul>
+        <p class="note">Toutes repliées ici ; ligne ouverte identique à la variante A.</p>
+      </div></div></div>
+    </div>
+    <div class="frame-wrap">
+      <p class="cap">1 440 px — FR</p>
+      <div class="frame f1440"><div class="desk">
+        <nav class="sidenav" aria-label="Navigation principale (simplifiée)"><div class="logo">INFLUX</div><a href="#vb">Accueil</a><a href="#vb">Campagnes</a><a href="#vb">Mises en relation</a><a class="on" href="#vb" aria-current="page">Mon profil</a><a class="sub" href="#vb">Mes vérifications</a><a href="#vb">Compte</a></nav>
+        <div class="main"><div class="wiz">
+          <div class="wizhead"><h2>Vos réseaux et vos chiffres</h2></div>
+          <ul class="c44">
+            <li class="row"><div class="head">
+              <div class="l1"><h3><button class="toggle" aria-expanded="false"><svg class="net" aria-hidden="true"><use href="#b-instagram"/></svg>Instagram</button></h3><button class="star on" aria-pressed="true" aria-label="Compte principal : Instagram"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button><span class="right"><span class="st t-ok"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Complet</span></span><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></div>
+              <ul class="states"><li class="pill t-ver"><svg class="ic" aria-hidden="true"><use href="#i-badge"/></svg><span>Compte vérifié — Instagram, le 3 mars 2026</span></li><li class="pill t-ver"><svg class="ic" aria-hidden="true"><use href="#i-badge"/></svg><span>Audience vérifiée — Instagram, le 12 novembre 2026</span></li></ul>
+            </div></li>
+            <li class="row open"><div class="head">
+              <div class="l1"><h3><button class="toggle" aria-expanded="true"><svg class="net" aria-hidden="true"><use href="#b-tiktok"/></svg>TikTok</button></h3><button class="star" aria-pressed="false" aria-label="Faire de TikTok le compte principal"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button><span class="right"><span class="st t-ok"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Complet</span></span><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></div>
+              <ul class="states"><li class="pill t-ver"><svg class="ic" aria-hidden="true"><use href="#i-badge"/></svg><span>Compte vérifié — TikTok, le 18 octobre 2026</span></li><li class="pill t-info"><svg class="ic" aria-hidden="true"><use href="#i-hour"/></svg><span class="new">Vérification de l'audience demandée le 1 décembre 2026</span></li></ul>
+            </div>
+            <div class="panel" role="group" aria-label="TikTok"><p class="note">Panneau identique à la variante A (champs, chiffres, repli, « Vérification de ce compte », Retirer).</p></div></li>
+            <li class="row"><div class="head">
+              <div class="l1"><h3><button class="toggle" aria-expanded="false"><svg class="net" aria-hidden="true"><use href="#b-youtube"/></svg>YouTube</button></h3><button class="star" aria-pressed="false" aria-label="Faire de YouTube le compte principal"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button><span class="right"><span class="st t-warn"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>Chiffres du 30 août 2026</span></span><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></div>
+              <ul class="states"><li class="pill t-ver"><svg class="ic" aria-hidden="true"><use href="#i-badge"/></svg><span>Compte vérifié — YouTube, le 2 juin 2026</span></li><li class="pill t-warn"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span>Audience vérifiée le 2 septembre 2026 — vérification à rafraîchir.</span></li></ul>
+            </div></li>
+            <li class="row"><div class="head">
+              <div class="l1"><h3><button class="toggle" aria-expanded="false"><svg class="net" aria-hidden="true"><use href="#b-x"/></svg>X</button></h3><button class="star" aria-pressed="false" aria-label="Faire de X le compte principal"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button><span class="right"><span class="st t-warn"><svg class="ic" aria-hidden="true"><use href="#i-tri"/></svg>Lien à corriger</span></span><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></div>
+            </div></li>
+            <li class="row"><div class="head">
+              <div class="l1"><h3><button class="toggle" aria-expanded="false"><svg class="net" aria-hidden="true"><use href="#b-facebook"/></svg>Facebook</button></h3><button class="star" aria-pressed="false" aria-label="Faire de Facebook le compte principal"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button><span class="right"><span class="st t-warn"><svg class="ic" aria-hidden="true"><use href="#i-tri"/></svg>À compléter</span></span><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></div>
+              <ul class="states"><li class="pill t-info"><svg class="ic" aria-hidden="true"><use href="#i-hour"/></svg><span class="new">Vérification du compte demandée le 2 décembre 2026</span></li></ul>
+            </div></li>
+          </ul>
+        </div></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================================================= -->
+<section class="variant" aria-labelledby="vc">
+  <h2 id="vc">Variante C — Pastilles abrégées <span class="tag blocked">Bloquée : textes gelés</span></h2>
+  <p class="why">Seule façon d'avoir des pastilles courtes sur une ligne à 375 px : « Compte vérifié · 3 mars 2026 ». Date gardée (RG4) et réseau porté par la ligne, mais c'est exactement l'abrégé que le fondateur a écarté le 2026-12-05 (F1 de RUI, RU-02 : « libellés <code>verif.badge.*</code> mot pour mot, aucun abrégé ») ; il exige aussi l'avis du juriste (D34). Gain réel limité : à 375 px, les deux pastilles ne tiennent toujours pas côte à côte.</p>
+  <div class="stage">
+    <div class="frame-wrap">
+      <p class="cap">375 px — FR</p>
+      <div class="frame f375"><div class="mobile"><div class="wiz">
+        <ul class="c44">
+          <li class="row"><div class="head">
+            <div class="l1"><h3><button class="toggle" aria-expanded="false"><svg class="net" aria-hidden="true"><use href="#b-instagram"/></svg>Instagram</button></h3><button class="star on" aria-pressed="true" aria-label="Compte principal : Instagram"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></div>
+            <ul class="states"><li class="st t-ok"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Complet</span></li><li class="pill t-ver"><svg class="ic" aria-hidden="true"><use href="#i-badge"/></svg><span class="new">Compte vérifié · 3 mars 2026</span></li><li class="pill t-ver"><svg class="ic" aria-hidden="true"><use href="#i-badge"/></svg><span class="new">Audience vérifiée · 12 nov. 2026</span></li></ul>
+          </div></li>
+          <li class="row"><div class="head">
+            <div class="l1"><h3><button class="toggle" aria-expanded="false"><svg class="net" aria-hidden="true"><use href="#b-tiktok"/></svg>TikTok</button></h3><button class="star" aria-pressed="false" aria-label="Faire de TikTok le compte principal"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></div>
+            <ul class="states"><li class="st t-ok"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Complet</span></li><li class="pill t-ver"><svg class="ic" aria-hidden="true"><use href="#i-badge"/></svg><span class="new">Compte vérifié · 18 oct. 2026</span></li><li class="pill t-info"><svg class="ic" aria-hidden="true"><use href="#i-hour"/></svg><span class="new">Audience demandée · 1 déc. 2026</span></li></ul>
+          </div></li>
+          <li class="row"><div class="head">
+            <div class="l1"><h3><button class="toggle" aria-expanded="false"><svg class="net" aria-hidden="true"><use href="#b-youtube"/></svg>YouTube</button></h3><button class="star" aria-pressed="false" aria-label="Faire de YouTube le compte principal"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></div>
+            <ul class="states"><li class="st t-warn"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span>Chiffres du 30 août 2026</span></li><li class="pill t-ver"><svg class="ic" aria-hidden="true"><use href="#i-badge"/></svg><span class="new">Compte vérifié · 2 juin 2026</span></li><li class="pill t-warn"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span class="new">Audience à rafraîchir · 2 sept. 2026</span></li></ul>
+          </div></li>
+          <li class="row"><div class="head">
+            <div class="l1"><h3><button class="toggle" aria-expanded="false"><svg class="net" aria-hidden="true"><use href="#b-x"/></svg>X</button></h3><button class="star" aria-pressed="false" aria-label="Faire de X le compte principal"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></div>
+            <ul class="states"><li class="st t-warn"><svg class="ic" aria-hidden="true"><use href="#i-tri"/></svg><span>Lien à corriger</span></li></ul>
+          </div></li>
+        </ul>
+      </div></div></div>
+    </div>
+    <div class="frame-wrap">
+      <p class="cap">1 440 px — FR</p>
+      <div class="frame f1440"><div class="desk">
+        <nav class="sidenav" aria-label="Navigation principale (simplifiée)"><div class="logo">INFLUX</div><a href="#vc">Accueil</a><a href="#vc">Campagnes</a><a href="#vc">Mises en relation</a><a class="on" href="#vc" aria-current="page">Mon profil</a><a class="sub" href="#vc">Mes vérifications</a><a href="#vc">Compte</a></nav>
+        <div class="main"><div class="wiz">
+          <div class="wizhead"><h2>Vos réseaux et vos chiffres</h2></div>
+          <ul class="c44">
+            <li class="row"><div class="head">
+              <div class="l1"><h3><button class="toggle" aria-expanded="false"><svg class="net" aria-hidden="true"><use href="#b-instagram"/></svg>Instagram</button></h3><button class="star on" aria-pressed="true" aria-label="Compte principal : Instagram"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></div>
+              <ul class="states"><li class="st t-ok"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Complet</span></li><li class="pill t-ver"><svg class="ic" aria-hidden="true"><use href="#i-badge"/></svg><span class="new">Compte vérifié · 3 mars 2026</span></li><li class="pill t-ver"><svg class="ic" aria-hidden="true"><use href="#i-badge"/></svg><span class="new">Audience vérifiée · 12 nov. 2026</span></li></ul>
+            </div></li>
+            <li class="row open"><div class="head">
+              <div class="l1"><h3><button class="toggle" aria-expanded="true"><svg class="net" aria-hidden="true"><use href="#b-tiktok"/></svg>TikTok</button></h3><button class="star" aria-pressed="false" aria-label="Faire de TikTok le compte principal"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></div>
+              <ul class="states"><li class="st t-ok"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Complet</span></li><li class="pill t-ver"><svg class="ic" aria-hidden="true"><use href="#i-badge"/></svg><span class="new">Compte vérifié · 18 oct. 2026</span></li><li class="pill t-info"><svg class="ic" aria-hidden="true"><use href="#i-hour"/></svg><span class="new">Audience demandée · 1 déc. 2026</span></li></ul>
+            </div>
+            <div class="panel" role="group" aria-label="TikTok"><p class="note">Panneau identique à la variante A : les libellés entiers y restent, avec leur explication.</p></div></li>
+            <li class="row"><div class="head">
+              <div class="l1"><h3><button class="toggle" aria-expanded="false"><svg class="net" aria-hidden="true"><use href="#b-youtube"/></svg>YouTube</button></h3><button class="star" aria-pressed="false" aria-label="Faire de YouTube le compte principal"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></div>
+              <ul class="states"><li class="st t-warn"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span>Chiffres du 30 août 2026</span></li><li class="pill t-ver"><svg class="ic" aria-hidden="true"><use href="#i-badge"/></svg><span class="new">Compte vérifié · 2 juin 2026</span></li><li class="pill t-warn"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span class="new">Audience à rafraîchir · 2 sept. 2026</span></li></ul>
+            </div></li>
+            <li class="row"><div class="head">
+              <div class="l1"><h3><button class="toggle" aria-expanded="false"><svg class="net" aria-hidden="true"><use href="#b-x"/></svg>X</button></h3><button class="star" aria-pressed="false" aria-label="Faire de X le compte principal"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></div>
+              <ul class="states"><li class="st t-warn"><svg class="ic" aria-hidden="true"><use href="#i-tri"/></svg><span>Lien à corriger</span></li></ul>
+            </div></li>
+          </ul>
+        </div></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================================================= -->
+<section class="variant" aria-labelledby="cat">
+  <h2 id="cat">Catalogue de l'entête (variante A)</h2>
+  <p class="why">Ordre fixe : 1) un seul état de ligne (le premier qui vaut : lien à corriger, chiffres périmés, complet, à compléter) ; 2) compte ; 3) audience. Au plus deux éléments de vérification. L'audience ne se demande qu'une fois le compte constaté (RG12) : la combinaison « audience seule » n'est pas dessinée.</p>
+  <table>
+    <thead><tr><th>Ce que l'API sert</th><th>Rendu dans l'entête</th><th>Texte (clé)</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>Ligne complète</td><td><span class="st t-ok"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Complet</span></td><td><code>creatorProfile:summary.complete</code> (existe ; en pastille aujourd'hui, en texte ici)</td><td><code>networkLineStateOf</code> = <code>complete</code></td></tr>
+      <tr><td>Ligne incomplète</td><td><span class="st t-warn"><svg class="ic" aria-hidden="true"><use href="#i-tri"/></svg>À compléter</span></td><td><code>creatorProfile:summary.incomplete</code> (existe ; <strong>rien n'est affiché aujourd'hui</strong>)</td><td>état <code>null</code></td></tr>
+      <tr><td>Lien refusé</td><td><span class="st t-warn"><svg class="ic" aria-hidden="true"><use href="#i-tri"/></svg>Lien à corriger</span></td><td><code>networks.state.wrongLink</code></td><td><code>wrongLink</code></td></tr>
+      <tr><td>Chiffres de plus de 90 jours</td><td><span class="st t-warn"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>Chiffres du 30 août 2026</span></td><td><code>networks.state.stale</code></td><td><code>stale</code></td></tr>
+      <tr><td>Badge compte, actif</td><td><span class="st t-ver"><svg class="ic" aria-hidden="true"><use href="#i-badge"/></svg>Compte vérifié — Instagram, le 3 mars 2026</span></td><td><code>verification:verif.badge.accountVerified.label</code> (gelée)</td><td><code>badges[account_verified].state = active</code></td></tr>
+      <tr><td>Badge compte, à reconfirmer</td><td><span class="st t-warn"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>Compte vérifié le 2 février 2026 — à reconfirmer après un changement d'identifiant.</span></td><td><code>verif.badge.toReconfirm</code> (gelée)</td><td><code>to_reconfirm</code></td></tr>
+      <tr><td>Badge audience, actif</td><td><span class="st t-ver"><svg class="ic" aria-hidden="true"><use href="#i-badge"/></svg>Audience vérifiée — Instagram, le 12 novembre 2026</span></td><td><code>verif.badge.audienceVerified.label</code> (gelée)</td><td><code>badges[audience_verified].state = active</code></td></tr>
+      <tr><td>Badge audience, à rafraîchir</td><td><span class="st t-warn"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>Audience vérifiée le 2 septembre 2026 — vérification à rafraîchir.</span></td><td><code>verif.badge.toRefresh</code> (gelée)</td><td><code>to_refresh</code></td></tr>
+      <tr><td>Demande envoyée, sans badge du niveau</td><td><span class="st t-info"><svg class="ic" aria-hidden="true"><use href="#i-hour"/></svg><span class="new">Vérification du compte demandée le 2 décembre 2026</span></span></td><td><strong>neuve</strong> (tableau des textes)</td><td><code>HubRow.request.kind = requested</code>, <code>since</code></td></tr>
+      <tr><td>Commencée non envoyée, code expiré, refusée, badge retiré</td><td><span class="st t-warn"><svg class="ic" aria-hidden="true"><use href="#i-calert"/></svg><span class="new">Vérification à reprendre</span></span> (facultatif)</td><td><strong>neuve</strong>, ou rien (question 3)</td><td><code>started</code>, <code>codeExpired</code>, <code>refused</code>, <code>revocation</code></td></tr>
+      <tr><td>Rien demandé (absent)</td><td>rien</td><td>—</td><td><code>absent</code></td></tr>
+      <tr><td>Second compte du même réseau</td><td>rien (la vérification est portée par la ligne hôte)</td><td>—</td><td><code>hubOf</code> : une section par <code>networkCode</code></td></tr>
+      <tr><td>Vérification en cours de lecture / illisible</td><td>état de ligne seul ; les vérifications s'affichent à l'arrivée, sans animation ; échec : rien dans l'entête, le panneau dit <code>line.unavailable</code> + « Réessayer »</td><td>existants</td><td><code>verification.phase</code></td></tr>
+    </tbody>
+  </table>
+
+  <h2 style="margin-top:32px;font-size:1.1rem">États de l'écran (inchangés)</h2>
+  <table>
+    <thead><tr><th>État</th><th>Rendu</th></tr></thead>
+    <tbody>
+      <tr><td>Chargement</td><td>Squelette de 3 lignes, « Chargement de vos réseaux… » (<code>networks.loading</code>) ; les icônes n'apparaissent qu'avec les lignes.</td></tr>
+      <tr><td>Vide</td><td>Notice info <code>networks.empty</code>, puis « Ajouter un réseau ».</td></tr>
+      <tr><td>Erreur</td><td>État vide d'erreur <code>networks.unavailable</code> + « Réessayer ».</td></tr>
+      <tr><td>Lecture seule (profil en attente de validation ou suspendu)</td><td>Entêtes et statuts identiques, lignes ouvrables, étoiles et champs inertes.</td></tr>
+      <tr><td>Succès (ligne devenue complète)</td><td>« Complet » apparaît (<code>animate-pop-in</code>, rien sous mouvement réduit) ; annonce existante « {réseau} est complet. Bravo ! ».</td></tr>
+    </tbody>
+  </table>
+
+  <h2 style="margin-top:32px;font-size:1.1rem">Les dix réseaux servis (<code>reference.networks</code>, migration 0201) et le repli</h2>
+  <div class="icgrid">
+    <div><svg class="net" aria-hidden="true"><use href="#b-instagram"/></svg>Instagram</div>
+    <div><svg class="net" aria-hidden="true"><use href="#b-tiktok"/></svg>TikTok</div>
+    <div><svg class="net" aria-hidden="true"><use href="#b-youtube"/></svg>YouTube</div>
+    <div><svg class="net" aria-hidden="true"><use href="#b-facebook"/></svg>Facebook</div>
+    <div class="warn"><svg class="net" aria-hidden="true"><use href="#b-linkedin"/></svg>LinkedIn (source à vérifier)</div>
+    <div><svg class="net" aria-hidden="true"><use href="#b-x"/></svg>X</div>
+    <div><svg class="net" aria-hidden="true"><use href="#b-snapchat"/></svg>Snapchat</div>
+    <div><svg class="net" aria-hidden="true"><use href="#b-twitch"/></svg>Twitch</div>
+    <div><svg class="net" aria-hidden="true"><use href="#b-pinterest"/></svg>Pinterest</div>
+    <div><svg class="net" aria-hidden="true"><use href="#b-threads"/></svg>Threads</div>
+    <div><svg class="ic" style="width:var(--size-icon-md);height:var(--size-icon-md)" aria-hidden="true"><use href="#i-globe"/></svg>Réseau ajouté en base sans icône (repli)</div>
+  </div>
+  <p class="why" style="margin-top:12px">Glyphes monochromes en <code>currentColor</code> (<code>text-primary</code>), taille <code>--size-icon-md</code> (20 px), décoratifs (<code>aria-hidden</code>) dans le bouton dont le nom reste le nom du réseau. Jamais les couleurs des marques (ce seraient des valeurs neuves, D6). Tracés pris pour la maquette dans Simple Icons (CC0) : la source de production, l'emplacement (<code>icons.ts</code> ou module voisin) et le respect des chartes de marque sont à arbitrer par <code>architecte</code>.</p>
+</section>
+</main>
+</body>
+</html>
