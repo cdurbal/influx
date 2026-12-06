@@ -67,12 +67,39 @@ accorde ou on regroupe les cas). Visuel : local (+0 s CI).
   du pied à 375 (RU-36).
 - Micro-écarts `EC-RUF-*` : inscrits ici en fin de commit, au choix le plus sûr.
 - EC-RUF-01-1 à 6 : `textes.md` l. 15-20 (textes de 01, pour P et F1) ; EC-RUF-B-1 : ci-dessus.
-- EC-RUF-02-1 à EC-RUF-09-6 (44 annoncés par `run.md` : 02 ×5, 03 ×6, 04 ×6, 05 ×5, 06 ×5, 07 ×6, 08 ×5, 09 ×6) :
-  **texte absent du dépôt** (relevé le 2026-12-06). Aucun corps de commit du jalon
-  (`git log --format=%B 2533fdde^..9d3b7efe`) ne les porte ; `jalon-commit` (l. 50) les note dans la seule réponse du
-  sous-agent, et aucune ligne ne les a inscrits ici. Cités ailleurs, seuls : EC-RUF-08-2 (`e2e/visual/app-deviations.ts:965` : aucun groupe
-  « Secteurs réglementés » dans les listes de la marque) ; EC-RUF-04-5 (selon la revue UX : libellés courts hors du nom
-  accessible, WCAG 2.5.3, à arbitrer, AP7). À reconstituer avant la clôture (`cloture.md` l. 14), sans rien inventer.
+- EC-RUF-02-1 à EC-RUF-09-6 (44), **reconstitués le 2026-12-06** d'après les comptes rendus des sous-agents (aucun corps de commit
+  ne les portait ; `jalon-commit` les note dans la seule réponse). Choix le plus sûr pris sans arrêt, à relire à F1 :
+  - 02 : -1 titres et intros des étapes 2 à 5 ajoutés dès 02 (le cadre en a besoin) ; -2 « Enregistré » court sous 768 px non branché ;
+    -3 `trust.missing` et `trust.go` changés (le lien va vers « Mes vérifications ») ; -4 C24 intact (garde des jumeaux, invariant 2),
+    span caché au lieu de `titleId` ; -5 sur la revue, « Publier » nomme ce qui manque, chaque nom étant un lien vers son étape.
+  - 03 : -1 clé `recap.toComplete` (E03.7) ajoutée en avance (alerte de pays de résidence manquant) ; -2 axe de l'étape 2 en FR 375 et
+    EN 1440 seulement ; -3 corrections de l'étape 1 (téléphone, compteur du titre, espacement du repli) ; -4 écarts visuels des étapes 1 et 2
+    laissés `submitted` ; -5 le couple visuel force l'alias 93JMS4 (stabilité) ; -6 `member-shell.spec.ts` attend l'assistant avant « retour »
+    (course introduite par 02). Assertion de `visual-compare.test.ts` assouplie (`submitted` admis pour `E03.*` et `RUF-*` jusqu'à F1).
+  - 04 : -1 suivi de contestation lu sur E14.1 seulement ; -2 l'ancre `#reseau-{code}` peut ne pas défiler (E14.1 rend après chargement, non vérifié) ;
+    -3 avis visible « compte principal déplacé » remplacé par une annonce ; -4 « Retirer » visible mais inactif sur profil gelé ;
+    -5 libellés courts (E03-Q11) hors du nom accessible, risque WCAG 2.5.3, à arbitrer (AP7) ; -6 pas de bouton « Ajouter ».
+  - 05 : -1 **à valider** : `05.md` arrêtait sur « un total ou un reliquat calculé par le front », mais E03c (CA03), B §3 et les textes exigent
+    « Total saisi » : le total reprend la somme existante `audienceSumOf` (EC-L2D-13-1), « Autres » vient toujours de l'API ; -2 « Autres » masqué
+    tant que la saisie diffère de l'enregistré ; -3 refus de groupe en C19, annoncés par la région de page ; -4 autres pays empilés, mention
+    « publique » sous chaque liste ; -5 test du badge réduit à son icône déplacé vers la planche d'états.
+  - 06 : -1 visuels refusés dans la grille sous « Visuel refusé n » et listés sous la grille (`refusedTitle`) ; -2 disponibilité : libellés courts
+    comme nom accessible, longs pour l'aperçu ; -3 le repli compte 5 (droits en un seul groupe), secteurs refusés dans leur repli interne
+    (`sectorsFold`) ; -4 compte sous la grille (B §6), la maquette le met sous le titre ; -5 profil gelé : l'étape 5 se gèle, les vignettes
+    s'ouvrent, dialogue en lecture seule.
+  - 07 : -1 portée et audience « à enrichir » lues sur le compte principal ; -2 `recap.countryShare` réemployée pour âges et genres ;
+    -3 conséquence de visibilité dite par l'annonceur, plus par `role=status` ; -4 « Ce que voit une marque » sur E03.7 seul ;
+    -5 C20 accepte `href` et un motif facultatif ; -6 retour d'E03.8 au-dessus du cadre, retour d'E03.7 masqué dès `lg`.
+    Course « ‹ Compte » corrigée (`use-leaving-page.ts`), sans test permanent (budget).
+  - 08 : -1 revue et profil restent une page de transition jusqu'à 09 (bloc 4 de vérification à `?step=review`, `verification-brand.spec.ts`
+    redirigée) ; -2 pas de groupe « Secteurs réglementés » (données de référence sans ce marqueur), secteurs triés selon la langue ;
+    -3 profil suspendu ouvert à `?step=n` affiché figé ; -4 score RG58 prouvé par l'API (plus de jauge), note du logo à 12 px (E10.1-S16) ;
+    -5 ligne d'écart accordée pour E01.1:marque-neuve dit « taille de l'entreprise » (conséquence d'un texte de 01).
+  - 09 : -1 le lien de la ligne du badge est son titre, `brandBlock.cta.*` conservées non affichées ; -2 suspendu = page seule, quelle que soit
+    l'adresse ; -3 l'heure d'envoi suit Intl (« 10:25 ») alors que la maquette écrit « 10 h 12 » (variable dans le couple) ; -4 `submit.done`
+    conservée mais inutilisée ; -5 les couples écrivent la marque par l'API : pas de logo, donc « À enrichir : logo » là où la maquette dit
+    « Complet » ; -6 URL de la revue en FR `?step=verifier`. Le shell lit une fois `GET /v1/me/brand-profile` (état seul) pour la colonne :
+    à soumettre à la revue sécurité (l'arbitrage S disait « jamais »).
 
 ## Revue UX (U)
 `expert-ux`, 2026-12-06, `HEAD` = `9d3b7efe`. **Lecture de code seule** : l'agent n'avait ni navigateur ni shell ;
