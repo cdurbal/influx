@@ -266,3 +266,18 @@ dans C. `production` : aucun bloquant RUF ; portes générales D33, D34, D63 ouv
 - RUFS-2 : `modele-secu.md` l. 68-69 devient « l'écran d'aperçu ne lit jamais `GET /v1/me/brand-profile` ; la lecture
   d'état de la coquille (`summaryOf`) est admise ».
 - RUFT-7 : seconde passe `E2E_VISUAL=app`, un autre jour que `fix-4`.
+
+## Extension RUF-X (demande du fondateur, 2026-12-06)
+**Demandes** : profil complet = l'aperçu « Ce que voit une marque » avec « Modifier » ; étapes en sous-menu de « Mon profil » pendant l'assistant et la
+modification seulement ; entête C44 avec icônes et statuts. Maquette `maquettes/profil-definitif.html`, variante A partout.
+**Réponse** : « oui aux trois (décisions, lignes fix-11 à fix-13, source des icônes à l'architecte), refusé et suspendu comme proposé » ; refusé : aperçu avec
+« Modifier » ; en attente et suspendu : aperçu sans « Modifier ». **Décision** : D97 (amende D74 SN-B, D96) ; écarts : `06b` §7 (8 lignes du 2026-12-06).
+**Hypothèses 1 à 15 de la maquette : toutes validées** : 1 « Vérifier et publier » au moment 1 seul · 2 segments gardés sous 1 024 px · 3 E10.7 sans segments ·
+4 « Mon profil de marque » · 5 icônes à E03.3, E03.4 seules · 6 aucune mention juridique ajoutée · 7 « à reprendre » par niveau · 8 tailles du `h1` gardées
+(Lot 6bis) · 9 moment 2 sans étapes · 10 aperçu à la place d'E03.6, E03.7, redirection · 11 en attente, suspendu sans « Modifier » · 12 moment 3 : colonne et
+pied « Revenir à mon profil » · 13 moment selon l'état serveur · 14 marque : moments 1 et 3, aperçu de marque après RUF · 15 champs internes hors aperçu.
+**Code** (`fix-11` à `fix-13`) : maquette § 7 ; aucune lecture serveur, route, champ, migration ni token neufs ; clés gelées (16, 26, 67) intactes.
+**Juriste (D34), avant `production`** : `creatorProfile:networks.verif.requested` (« Vérification du compte / de l'audience demandée le {date} ») et
+`networks.verif.resume` (« … à reprendre »), FR et EN ; question : le logo du réseau près de « Compte vérifié » peut-il faire croire à une certification par le réseau ?
+**Ouvert** : source et emplacement des glyphes (`architecte`, avant la ligne qui les pose) ; jalon de l'aperçu de marque (`chef-de-projet` puis fondateur) ;
+icônes ailleurs, décision d'ensemble après recette ; `visibility.on` sur un profil publié (relecture D48). Aucune question en attente du fondateur pour le code.

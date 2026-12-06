@@ -100,17 +100,17 @@
 | 2342 | 9 | ↳ 20.11 Points à faire valider par le fondateur |  |
 | 2351 | 13 | ↳ 20.12 Ce que cet addendum demande aux autres agents |  |
 | 2364 | 7 | ↳ Sources (vérifiées le 2026-09-24) |  |
-| 2371 | 398 | 21. Addendum du 2026-10-28 — D73 : charte KEO, mécanique technique (tokens, polices, gabarits) | RG7–RG107 |
+| 2371 | 404 | 21. Addendum du 2026-10-28 — D73 : charte KEO, mécanique technique (tokens, polices, gabarits) | RG7–RG107 |
 | 2384 | 7 | ↳ 21.1 Vocabulaire |  |
 | 2391 | 33 | ↳ 21.2 Frontière |  |
 | 2424 | 125 | ↳ 21.3 Tokens : un fichier, deux chartes, un attribut |  |
 | 2549 | 44 | ↳ 21.4 Polices |  |
-| 2593 | 109 | ↳ 21.5 Gabarits de page | RG28–RG107 |
-| 2702 | 23 | ↳ 21.6 Gardes et tests |  |
-| 2725 | 7 | ↳ 21.7 Découpage |  |
-| 2732 | 20 | ↳ 21.8 Risques et réversibilité | RG7 |
-| 2752 | 11 | ↳ 21.9 Ce que cet addendum demande aux autres agents |  |
-| 2763 | 6 | ↳ Sources (vérifiées le 2026-10-28) |  |
+| 2593 | 115 | ↳ 21.5 Gabarits de page | RG28–RG107 |
+| 2708 | 23 | ↳ 21.6 Gardes et tests |  |
+| 2731 | 7 | ↳ 21.7 Découpage |  |
+| 2738 | 20 | ↳ 21.8 Risques et réversibilité | RG7 |
+| 2758 | 11 | ↳ 21.9 Ce que cet addendum demande aux autres agents |  |
+| 2769 | 6 | ↳ Sources (vérifiées le 2026-10-28) |  |
 
 ## 03-matrice-des-droits-et-rls.md (~70k tokens)
 
@@ -690,7 +690,7 @@
 | 96 | 25 | 5. Lot 1 — le premier usage (J5 à J9) | RG9–RG164 |
 | 121 | 10 | 6. Configuration des services externes |  |
 | 131 | 19 | 7. Après le Lot 1 : la feuille de route (Lots 2 à 6bis) |  |
-| 150 | 166 | 8. Lot 2 — entrée et jalon actif | RG9–RG158 |
+| 150 | 167 | 8. Lot 2 — entrée et jalon actif | RG9–RG158 |
 
 ## 22-refonte-ux-ui.md (~2k tokens)
 

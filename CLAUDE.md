@@ -97,7 +97,9 @@ Parcours détaillés : `00`, `17` et `17b`.
   créateur, backoffice) suivent **KEO Emerald** (`20` §11 ; polices Manrope et Source Sans 3
   auto-hébergées, cartes de 16 px, boutons en pilule).
 - Poste de travail : **navigation en colonne à gauche** (comportement de Railway, jamais son
-  style), pages d'une rubrique en **sous-menu** de la rubrique active (D74) ; téléphone : barre du
+  style), pages d'une rubrique en **sous-menu** de la rubrique active (D74), et étapes de
+  l'assistant de profil en troisième niveau sous « Mon profil », pendant la saisie et la
+  modification seulement (D97) ; téléphone : barre du
   bas à cinq entrées et page-menu par rubrique (membres), vue D58 (backoffice). Ni pilules de
   section ni onglets de rubrique en tête de contenu.
 - **Toute couleur et tout espacement passent par les tokens** (`packages/ui/src/styles/tokens.css`,
@@ -249,7 +251,9 @@ est hors MVP).
   d'un compte interne au Lot 5) · D94 (entrée, accueils et compte du Lot 3bis, RUE : accueils au
   statut servi, aucun délai chiffré, 26 clés réglementaires gelées, aucun token neuf) · D95
   (vérifications et page de marque, RUI : demande au geste, badges datés, 67 clés réglementaires
-  gelées, nom de fichier jamais lu, aucune route ni champ).
+  gelées, nom de fichier jamais lu, aucune route ni champ) · D97 (profil en trois moments : l'aperçu
+  est « Mon profil », étapes en troisième niveau de la colonne aux moments 1 et 3, C44 une seule
+  ligne ouverte ; amende D74).
 
 ## 10. Lots du MVP
 
