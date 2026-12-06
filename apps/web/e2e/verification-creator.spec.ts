@@ -40,7 +40,7 @@ import {
   grantAudienceAsAgent,
   HUB,
   JOURNEY,
-  openNetworkRows,
+  openNetworkRow,
   PDF_REPORT,
   NETWORKS_STEP,
   refuseAsAgent,
@@ -95,7 +95,7 @@ test("a creator proves the ownership of a network account in French, from the li
   // The line: nothing is verified, a row per level, the audience told to wait for the account BEFORE any
   // button (RG12), a line with no handle told so; no global badge anywhere (RG13).
   await open(page, NETWORKS_STEP.fr);
-  await openNetworkRows(page);
+  await openNetworkRow(page, "instagram");
   await expect(accountRow(page)).toContainText(copy.line.absent.account);
   await expect(audienceRow(page)).toContainText(
     copy.line.absent.audienceNeedsAccount,
@@ -104,7 +104,8 @@ test("a creator proves the ownership of a network account in French, from the li
   await expect(page.getByText(copy.line.needIdentifier)).toHaveCount(1);
   await expect(page.locator("[data-badge]")).toHaveCount(0);
   // The line with no handle offers the way to the field to fill, never the button that starts a request
-  // nobody could process (L2EU-3): the link takes the focus to the field.
+  // nobody could process (L2EU-3): the link takes the focus to the field. One row opens at a time: its row opens first.
+  await openNetworkRow(page, "tiktok");
   const tiktokRow = page.locator(
     '[data-verification-line="tiktok"] [data-verification-row="account_verified"]',
   );
@@ -124,6 +125,7 @@ test("a creator proves the ownership of a network account in French, from the li
 
   // The profile only reads; the gesture is on « Mes vérifications », where its link leads (RUF-04).
   await expectStateReadOnly(page, "fr");
+  await openNetworkRow(page, "instagram");
   await page
     .locator('[data-verification-line="instagram"] a[data-verification-hub]')
     .click();
@@ -326,6 +328,8 @@ test("a creator proves the ownership of a network account in French, from the li
   await expect(
     accountRow(page).locator('[data-request="refused"]'),
   ).toContainText(fixed(copy.state.refused));
+  // innerText reads what is shown only: the row opens first, or this would read nothing
+  await openNetworkRow(page, "instagram");
   await expectNothingForbidden(page, "[data-verification-line=instagram]");
   await open(page, HUB.fr);
   const refusal = accountRow(page).locator(

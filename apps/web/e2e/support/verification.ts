@@ -139,15 +139,23 @@ export async function grantAsAgent(
   });
 }
 
-/** Every row of step 3 opened: a closed row hides what it holds, the state of its verification included (E03.3). */
-export async function openNetworkRows(page: Page): Promise<void> {
-  const toggles = page.locator("[data-network-head] h3 button");
-  await expect(toggles.first()).toBeVisible();
-  for (const toggle of await toggles.all()) {
-    if ((await toggle.getAttribute("aria-expanded")) === "false") {
-      await toggle.click();
-    }
+/**
+ * The row of one network on step 3, opened by the creator's own gesture (a click on its head) and waited for: a
+ * closed row hides what it holds, the state of its verification included (E03.3), and one row opens at a time, so
+ * opening one folds the one that was open.
+ */
+export async function openNetworkRow(
+  page: Page,
+  network: string,
+): Promise<void> {
+  const toggle = page.locator(
+    `[data-network-line="${network}"] [data-network-head] h3 button`,
+  );
+  await expect(toggle).toBeVisible();
+  if ((await toggle.getAttribute("aria-expanded")) === "false") {
+    await toggle.click();
   }
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
 }
 
 /** Step 3 reads a verification and asks nothing (RUF-04): no button in its block, its one link leads to the hub. */

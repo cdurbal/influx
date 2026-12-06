@@ -23,6 +23,7 @@ import {
   fixed,
   HUB,
   NETWORKS_STEP,
+  openNetworkRow,
   seedLines,
   WIDTHS,
 } from "./support/verification";
@@ -143,6 +144,8 @@ test("a creator redeposits a badge to refresh without proving ownership again, s
   await expect(
     lineRow(page, "tiktok").locator('[data-request="refused"]'),
   ).toContainText(fixed(copy.state.refused));
+  // innerText reads what is shown only: the row opens first, or this would read nothing
+  await openNetworkRow(page, "instagram");
   await expectNothingForbidden(page, '[data-verification-line="instagram"]');
 
   // The same states on « Mes vérifications » (E14.1): the banner holds what is due and that alone (the audience
