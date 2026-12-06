@@ -508,10 +508,16 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
     .fill("Camille");
   const failed = page.locator('[data-save-state="failed"]:visible');
   await expect(failed).toContainText(copy.save.retry);
+  // RUF-fix-2 (J2): over a save that failed, « Enregistrer et reprendre plus tard » says nothing (C25 says the failure).
+  await page.getByRole("button", { name: copy.wizard.leave }).click();
+  await expect(failed).toContainText(copy.save.retry);
+  await expect(page.getByText(copy.wizard.leaveNotice)).toHaveCount(0);
+  await expect(announcer(page)).not.toHaveText(copy.wizard.leaveAnnounce);
   await page.unroute("**/api/v1/me/creator-profile");
   await failed.getByRole("button", { name: copy.page.retry }).click();
   await expect(savedLine(page, "fr")).toBeVisible();
   await expect(announcer(page)).toHaveText(copy.save.recovered);
+  await expect(page.getByText(copy.wizard.leaveNotice)).toHaveCount(0);
 
   // E03.1-T03: « Enregistrer et reprendre plus tard » tells the draft is saved and stays on the step.
   await page.getByRole("button", { name: copy.wizard.leave }).click();

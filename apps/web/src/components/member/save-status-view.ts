@@ -40,3 +40,18 @@ export function recoveryOf(
   }
   return { failed, recovered: false };
 }
+
+/**
+ * What « Save and finish later » does with the save it started (E03.1-CA04, CA05): it waits while the save runs, tells
+ * « saved » at the first `saved` or `idle` (nothing to send: at once), and gives up at `retrying` (C25 says the failure).
+ */
+export function leaveOutcomeOf(save: SaveState): "wait" | "done" | "dropped" {
+  switch (save.kind) {
+    case "saving":
+      return "wait";
+    case "retrying":
+      return "dropped";
+    default:
+      return "done";
+  }
+}

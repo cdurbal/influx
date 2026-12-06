@@ -34,6 +34,7 @@ import {
 import { formatSavedTime } from "@/components/brand-profile/brand-profile-view";
 import { useMember } from "@/components/member/member-context";
 import {
+  leaveOutcomeOf,
   recoveryOf,
   saveStatusViewOf,
 } from "@/components/member/save-status-view";
@@ -357,6 +358,8 @@ function LoadedProfile({
     flushAudience();
   }, [flush, flushNetworks, flushAudience]);
   const [left, setLeft] = useState(false);
+  // « Save and finish later » waits for its save before telling (E03.1-CA04).
+  const [leavePending, setLeavePending] = useState(false);
   // A step opened from the review leads back to it (« Revenir à la vérification »): kept in memory, never in the URL.
   const [origin, setOrigin] = useState({ key: screenKey, fixing: false });
   if (origin.key !== screenKey) {
@@ -385,6 +388,7 @@ function LoadedProfile({
     flushAll();
     // The notice of « Save and finish later » belongs to the step it was given on.
     setLeft(false);
+    setLeavePending(false);
     window.scrollTo({ top: 0 });
     const wanted = pendingFocus.current;
     pendingFocus.current = null;
@@ -428,6 +432,23 @@ function LoadedProfile({
       announce(t("publish.sentAnnounce"));
     }
   }, [sent, announce, t]);
+
+  // « Save and finish later » tells the draft is saved only once the save is confirmed; a failure drops the wait.
+  useEffect(() => {
+    if (!leavePending) {
+      return;
+    }
+    const outcome = leaveOutcomeOf(state.save);
+    if (outcome === "wait") {
+      return;
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the wait ends with the save it follows
+    setLeavePending(false);
+    if (outcome === "done") {
+      setLeft(true);
+      announce(t("wizard.leaveAnnounce"));
+    }
+  }, [leavePending, state.save, announce, t]);
 
   // The one success that is told: the first save accepted after a failure (C25).
   const failed = useRef(false);
@@ -656,8 +677,7 @@ function LoadedProfile({
                 label: t("wizard.leave"),
                 onClick: () => {
                   flushAll();
-                  setLeft(true);
-                  announce(t("wizard.leaveAnnounce"));
+                  setLeavePending(true);
                 },
               }
         }

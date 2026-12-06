@@ -465,10 +465,16 @@ test("L2BT-4, L2BT-5: a brand on a phone in English: no horizontal scroll at 375
   const failed = page.locator('[data-save-state="failed"]:visible');
   await expect(failed).toContainText(copy.wizard.save.failed);
   await expect(name).toHaveValue("Maison E2E Nova");
+  // RUF-fix-2 (J2): over a save that failed, « Save and finish later » says nothing (C25 says the failure).
+  await page.getByRole("button", { name: copy.wizard.leave }).click();
+  await expect(failed).toContainText(copy.wizard.save.failed);
+  await expect(page.getByText(copy.wizard.leaveNotice)).toHaveCount(0);
+  await expect(announcer(page)).not.toHaveText(copy.wizard.leaveAnnounce);
   await page.unroute("**/api/v1/me/brand-profile");
   await failed.getByRole("button", { name: copy.page.retry }).click();
   await expect(savedLine(page, "en")).toBeVisible();
   await expect(announcer(page)).toHaveText(copy.wizard.save.recovered);
+  await expect(page.getByText(copy.wizard.leaveNotice)).toHaveCount(0);
 
   // CA46: not a word of French among the texts of the screen.
   const shown = (await page.locator("main").innerText()).toLowerCase();

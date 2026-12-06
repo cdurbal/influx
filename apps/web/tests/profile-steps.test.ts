@@ -74,6 +74,7 @@ import {
 } from "@/components/brand-profile/brand-profile-view";
 import { samePageNavigationOf } from "@/components/member/client-links";
 import {
+  leaveOutcomeOf,
   recoveryOf,
   saveStatusViewOf,
 } from "@/components/member/save-status-view";
@@ -730,5 +731,14 @@ describe("RUF-T3: a format of a network unticked never leaves for the API (P E10
       ["tiktok", ["tiktok_video"]],
       [null, ["ugc_video"]],
     ]);
+  });
+});
+
+describe("leaveOutcomeOf (RUF-fix-2)", () => {
+  it("waits while the save runs, tells at saved or idle, gives up at retrying", () => {
+    expect(leaveOutcomeOf({ kind: "saving" })).toBe("wait");
+    expect(leaveOutcomeOf({ kind: "saved", at: new Date() })).toBe("done");
+    expect(leaveOutcomeOf({ kind: "idle" })).toBe("done");
+    expect(leaveOutcomeOf({ kind: "retrying" })).toBe("dropped");
   });
 });

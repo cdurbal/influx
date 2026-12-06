@@ -30,6 +30,7 @@ import {
 } from "@/components/account/account-classes";
 import { useMember } from "@/components/member/member-context";
 import {
+  leaveOutcomeOf,
   recoveryOf,
   saveStatusViewOf,
 } from "@/components/member/save-status-view";
@@ -301,6 +302,8 @@ function LoadedProfile({
   // What the pause still holds is sent at each change of screen, the way back included, without waiting.
   const { flush } = state;
   const [left, setLeft] = useState(false);
+  // « Save and finish later » waits for its save before telling (E03.1-CA04).
+  const [leavePending, setLeavePending] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   // The profile has just been sent: E10.5 tells it once, on the page of the profile, until the member goes elsewhere.
   const [sent, setSent] = useState(false);
@@ -331,6 +334,7 @@ function LoadedProfile({
     flush();
     // The notice of « Save and finish later » belongs to the step it was given on; E10.5 is told once.
     setLeft(false);
+    setLeavePending(false);
     if (from === "profile") {
       setSent(false);
     }
@@ -377,6 +381,23 @@ function LoadedProfile({
       announce(t("sent.announce"));
     }
   }, [sent, announce, t]);
+
+  // « Save and finish later » tells the draft is saved only once the save is confirmed; a failure drops the wait.
+  useEffect(() => {
+    if (!leavePending) {
+      return;
+    }
+    const outcome = leaveOutcomeOf(state.save);
+    if (outcome === "wait") {
+      return;
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the wait ends with the save it follows
+    setLeavePending(false);
+    if (outcome === "done") {
+      setLeft(true);
+      announce(t("wizard.leaveAnnounce"));
+    }
+  }, [leavePending, state.save, announce, t]);
 
   // The one success that is told: the first save accepted after a failure (C25).
   const failed = useRef(false);
@@ -578,8 +599,7 @@ function LoadedProfile({
                 label: t("wizard.leave"),
                 onClick: () => {
                   flush();
-                  setLeft(true);
-                  announce(t("wizard.leaveAnnounce"));
+                  setLeavePending(true);
                 },
               }
         }
