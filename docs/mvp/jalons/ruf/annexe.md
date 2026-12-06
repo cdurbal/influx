@@ -159,4 +159,7 @@ composant livré ; acceptables sous réserve de fix-1 (cause `foot`). Autres rep
 F1 ; E03.3 et E03.8 instables en capture ; l'aperçu de marque lit une fois `GET /v1/me/brand-profile` pour la colonne du
 shell (état seul), alors que l'arbitrage S disait « jamais » : à soumettre à la revue de sécurité (ligne R).
 
+### Réponse du fondateur à F1 (2026-12-06)
+« oui à tout, écarts accordés, textes anglais validés » : 15 écrans, places des champs, écarts N1 à N3, textes anglais, états sans maquette, EC-RUF-05-1 et écarts de `06b` §8 acceptés (inscrits en `06b` §7). Propositions AP3 (contour des segments `todo`), AP5 (ton neutre de « À demander »), AP6 (« Facultatif ({n}) ») adoptées : à joindre aux correctifs de la ligne R. Lecture de `GET /v1/me/brand-profile` par l'aperçu : à trancher par la revue de sécurité (R).
+
 ## Revue
