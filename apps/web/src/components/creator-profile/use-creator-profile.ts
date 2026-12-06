@@ -14,6 +14,7 @@ import {
   type LoadPhase,
   type SaveState,
 } from "@/components/brand-profile/use-brand-profile";
+import { profileOfAnswer } from "@/components/member/save-status-view";
 import {
   useCallback,
   useEffect,
@@ -49,9 +50,14 @@ export type CreatorProfileState = {
   reload: () => void;
   /** Block 3 saves its own calls: the one status line of the page shows their state (commit 13). */
   reportSave: (save: SaveState) => void;
-  /** Block 3 answers with the completeness and the missing fields, recomputed: the summary follows. */
+  /**
+   * Block 3 answers with the completeness and the missing fields, recomputed: the summary follows. `startedAt` is the
+   * moment its call left (`performance.now()`): an answer to a call older than the one the progress comes from is
+   * dropped (RUF-fix-9).
+   */
   applyProgress: (
     progress: Pick<CreatorProfileResponse, "completeness" | "missingRequired">,
+    startedAt: number,
   ) => void;
   /**
    * Reads the profile again without touching the draft (L2G): after the portfolio changed, or a
@@ -61,10 +67,10 @@ export type CreatorProfileState = {
   /** The switch of RG8, as the API stored it. */
   applyVisibility: (isSearchable: boolean) => void;
   /**
-   * Saves at once what the pause has not sent yet (a change of step, « Réessayer » of C25), without waiting for it;
-   * nothing when nothing is pending (ruf/modele-archi.md §1).
+   * Saves at once what the pause has not sent yet (a change of step, « Réessayer » of C25); nothing when nothing is
+   * pending (ruf/modele-archi.md §1). Settles once the save running or sent has its answer (or its new attempt set).
    */
-  flush: () => void;
+  flush: () => Promise<void>;
 };
 
 export function useCreatorProfile(options: {
@@ -82,6 +88,9 @@ export function useCreatorProfile(options: {
   const draftRef = useRef<CreatorDraft | null>(null);
   const savedRef = useRef<CreatorDraft | null>(null);
   const errorsRef = useRef<FieldErrors>({});
+  // When the call the missing fields and the completeness come from left (RUF-fix-9): the answers of the profile and
+  // of block 3 arrive in any order, and the latest to arrive is not always the latest the API computed.
+  const progressAt = useRef(Number.NEGATIVE_INFINITY);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const running = useRef<Promise<void> | null>(null);
   const again = useRef(false);
@@ -107,16 +116,28 @@ export function useCreatorProfile(options: {
     }
   }, []);
 
-  const adopt = useCallback((next: CreatorProfileResponse) => {
-    profileRef.current = next;
-    setProfile(next);
-  }, []);
+  /** Takes the profile an answer gives; its progress only if its call left after the one the progress comes from. */
+  const adopt = useCallback(
+    (next: CreatorProfileResponse, startedAt: number) => {
+      const held = profileRef.current;
+      const taken = profileOfAnswer(
+        held === null ? null : { profile: held, at: progressAt.current },
+        next,
+        startedAt,
+      );
+      progressAt.current = taken.at;
+      profileRef.current = taken.profile;
+      setProfile(taken.profile);
+    },
+    [],
+  );
 
   /** Reads the profile again after a refusal that says it changed (409), keeping the draft. */
   const refreshProfile = useCallback(async () => {
+    const startedAt = performance.now();
     const result = await readCreatorProfile();
     if (result.kind === "ok") {
-      adopt(result.data);
+      adopt(result.data, startedAt);
     } else if (result.kind === "unauthenticated") {
       signedOutRef.current();
     }
@@ -140,8 +161,9 @@ export function useCreatorProfile(options: {
       answer: CreatorProfileResponse,
       sent: CreatorDraft,
       keys: readonly DraftKey[],
+      startedAt: number,
     ) => {
-      adopt(answer);
+      adopt(answer, startedAt);
       const current = draftRef.current;
       const saved = savedRef.current;
       if (current === null || saved === null) {
@@ -165,9 +187,10 @@ export function useCreatorProfile(options: {
         if (body === null) {
           continue;
         }
+        const startedAt = performance.now();
         const result = await saveCreatorProfileFields(body);
         if (result.kind === "ok") {
-          accept(result.data, sent, [key]);
+          accept(result.data, sent, [key], startedAt);
         } else if (result.kind === "unauthenticated") {
           signedOutRef.current();
           return;
@@ -206,9 +229,10 @@ export function useCreatorProfile(options: {
       return;
     }
     setSave({ kind: "saving" });
+    const startedAt = performance.now();
     const result = await saveCreatorProfileFields(plan.body);
     if (result.kind === "ok") {
-      accept(result.data, current, plan.keys);
+      accept(result.data, current, plan.keys, startedAt);
     } else if (result.kind === "unauthenticated") {
       signedOutRef.current();
     } else if (result.code === "validation_failed") {
@@ -250,10 +274,11 @@ export function useCreatorProfile(options: {
 
   const load = useCallback(async (): Promise<void> => {
     setPhase("loading");
+    const startedAt = performance.now();
     const result = await readCreatorProfile();
     if (result.kind === "ok") {
       const first = draftOf(result.data);
-      adopt(result.data);
+      adopt(result.data, startedAt);
       draftRef.current = first;
       savedRef.current = first;
       setDraft(first);
@@ -314,14 +339,18 @@ export function useCreatorProfile(options: {
         CreatorProfileResponse,
         "completeness" | "missingRequired"
       >,
+      startedAt: number,
     ) => {
       const held = profileRef.current;
       if (held !== null) {
-        adopt({
-          ...held,
-          completeness: progress.completeness,
-          missingRequired: progress.missingRequired,
-        });
+        adopt(
+          {
+            ...held,
+            completeness: progress.completeness,
+            missingRequired: progress.missingRequired,
+          },
+          startedAt,
+        );
       }
     },
     [adopt],
@@ -331,13 +360,13 @@ export function useCreatorProfile(options: {
     (isSearchable: boolean) => {
       const held = profileRef.current;
       if (held !== null) {
-        adopt({ ...held, isSearchable });
+        adopt({ ...held, isSearchable }, progressAt.current);
       }
     },
     [adopt],
   );
 
-  const flush = useCallback(() => void saveRef.current(), []);
+  const flush = useCallback(() => saveRef.current(), []);
 
   return {
     phase,

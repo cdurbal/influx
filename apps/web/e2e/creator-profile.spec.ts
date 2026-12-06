@@ -516,10 +516,8 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
     0,
   );
 
-  // Step 1 saved by itself. RG27: a handle in the bio is a warning, never an error, and the text is saved as typed.
-  await page
-    .getByLabel(new RegExp(`^${copy.fields.headline.label}`))
-    .fill("Cuisine végétale et voyages en famille");
+  // Step 1 saved by itself (its headline last, below). RG27: a handle in the bio is a warning, never an error, and the
+  // text is saved as typed.
   await page
     .getByLabel(new RegExp(`^${copy.fields.bio.label}`))
     .fill(
@@ -558,9 +556,24 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
   await expect(page).toHaveURL(new RegExp(`\\?step=1$`));
 
   // E03.1-T02: « Continuer » goes to step 2 in the address, the focus on its h2, the step announced.
+  // RUF-fix-9: the last required field typed and « Continuer » clicked within the pause, its save slowed down: the step
+  // changes once the save has its answer, so that the segment left is done as soon as step 2 is drawn (never a gap the
+  // answer corrects later), with no step to complete, and step 2 is announced without a gap.
+  await page.route("**/api/v1/me/creator-profile", async (route) => {
+    if (route.request().method() === "PATCH") {
+      await new Promise((resolve) => setTimeout(resolve, 600));
+    }
+    await route.fallback();
+  });
+  await page
+    .getByLabel(new RegExp(`^${copy.fields.headline.label}`))
+    .fill("Cuisine végétale et voyages en famille");
   await page.getByRole("button", { name: copy.wizard.next }).click();
-  await expect(page).toHaveURL(new RegExp(`\\?step=2$`));
   await expect(stepHeading(page, "fr", 2)).toBeFocused();
+  expect(await segment(page, 1).getAttribute("data-step-state")).toBe("done");
+  expect(await page.locator("[data-to-complete]").count()).toBe(0);
+  await page.unroute("**/api/v1/me/creator-profile");
+  await expect(page).toHaveURL(new RegExp(`\\?step=2$`));
   await expect(announcer(page)).toHaveText(
     copy.wizard.announceStep
       .replace("{step, number}", "2")

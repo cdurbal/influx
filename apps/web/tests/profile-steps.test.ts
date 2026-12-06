@@ -75,6 +75,7 @@ import {
 import { samePageNavigationOf } from "@/components/member/client-links";
 import {
   leaveOutcomeOf,
+  profileOfAnswer,
   recoveryOf,
   saveStatusViewOf,
 } from "@/components/member/save-status-view";
@@ -758,5 +759,42 @@ describe("leaveOutcomeOf (RUF-fix-2)", () => {
     expect(leaveOutcomeOf({ kind: "saved", at: new Date() })).toBe("done");
     expect(leaveOutcomeOf({ kind: "idle" })).toBe("done");
     expect(leaveOutcomeOf({ kind: "retrying" })).toBe("dropped");
+  });
+});
+
+describe("profileOfAnswer (RUF-fix-9)", () => {
+  const held = {
+    profile: {
+      headline: "Old",
+      completeness: 40,
+      missingRequired: ["formats"],
+    },
+    at: 200,
+  };
+  it("takes the progress of an answer whose call left after the one held, and its time", () => {
+    const next = { headline: "New", completeness: 60, missingRequired: [] };
+    expect(profileOfAnswer(held, next, 300)).toEqual({
+      profile: next,
+      at: 300,
+    });
+    expect(profileOfAnswer(null, next, 100)).toEqual({
+      profile: next,
+      at: 100,
+    });
+  });
+  it("keeps the progress held over an answer that arrives last but left first (the read of the networks at the mount after a save)", () => {
+    const stale = {
+      headline: "New",
+      completeness: 10,
+      missingRequired: ["headline", "bio", "formats"],
+    };
+    expect(profileOfAnswer(held, stale, 100)).toEqual({
+      profile: {
+        headline: "New",
+        completeness: 40,
+        missingRequired: ["formats"],
+      },
+      at: 200,
+    });
   });
 });

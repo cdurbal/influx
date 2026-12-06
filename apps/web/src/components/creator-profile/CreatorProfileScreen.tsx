@@ -348,15 +348,18 @@ function LoadedProfile({
     onMissing: () => undefined,
   });
 
-  // What the pause still holds is sent at each change of screen, the way back included, without waiting.
+  // What the pause still holds is sent at each change of screen, the way back included, without waiting; settled once
+  // every save sent has its answer.
   const { flush } = state;
   const flushNetworks = networks.flush;
   const flushAudience = audience.flush;
-  const flushAll = useCallback(() => {
-    flush();
-    flushNetworks();
-    flushAudience();
-  }, [flush, flushNetworks, flushAudience]);
+  const flushAll = useCallback(
+    (): Promise<void> =>
+      Promise.all([flush(), flushNetworks(), flushAudience()]).then(
+        () => undefined,
+      ),
+    [flush, flushNetworks, flushAudience],
+  );
   const [left, setLeft] = useState(false);
   // « Save and finish later » waits for its save before telling (E03.1-CA04).
   const [leavePending, setLeavePending] = useState(false);
@@ -371,9 +374,16 @@ function LoadedProfile({
         (origin.key === "review" || origin.fixing),
     });
   }
-  const gapsLeft = useRef<number | null>(null);
+  // The step « Continuer » left, whose gaps the next step announces from the missing fields as they are once drawn.
+  const gapsFrom = useRef<CreatorStep | null>(null);
+  const missingNow = useRef(profile.missingRequired);
+  useEffect(() => {
+    missingNow.current = profile.missingRequired;
+  }, [profile.missingRequired]);
   // The control a link of what is missing leads to, focused once its step is drawn.
   const pendingFocus = useRef<string | null>(null);
+  // A gesture of step waiting for its saves: a second click is not a second step.
+  const moving = useRef(false);
   const mainLineId = mainLineOf(networks.lines)?.id ?? null;
   const focusMissing = (code: RequiredCode) => {
     pendingFocus.current = controlOfMissing(code, mainLineId);
@@ -385,7 +395,7 @@ function LoadedProfile({
     }
     const from = shownScreen.current;
     shownScreen.current = screenKey;
-    flushAll();
+    void flushAll();
     // The notice of « Save and finish later » belongs to the step it was given on.
     setLeft(false);
     setLeavePending(false);
@@ -400,7 +410,10 @@ function LoadedProfile({
         total: CREATOR_STEPS.length,
         title: t(`wizard.steps.${screen.step}.title`),
       });
-      const gaps = gapsLeft.current;
+      const gaps =
+        gapsFrom.current === null
+          ? null
+          : missingOfStep(gapsFrom.current, missingNow.current).length;
       announce(
         gaps === null || gaps === 0
           ? step
@@ -422,7 +435,7 @@ function LoadedProfile({
         announce(t("wizard.profileAnnounce"));
       }
     }
-    gapsLeft.current = null;
+    gapsFrom.current = null;
   }, [screenKey, screen, flushAll, announce, t]);
 
   // The profile has just been sent: told once (E03.7-CA04); the state is the API's.
@@ -515,12 +528,30 @@ function LoadedProfile({
     savedText: (time) => t("save.saved", { time }),
     failedText: t("save.retry"),
     retryLabel: t("page.retry"),
-    onRetry: flushAll,
+    onRetry: () => void flushAll(),
   };
-  const continueFrom = (step: CreatorStep) => {
-    gapsLeft.current = missingOfStep(step, profile.missingRequired).length;
-    goTo(step === 5 ? "review" : ((step + 1) as CreatorStep));
+  // RUF-fix-9: a button of the frame changes the screen once what the pause held has its answer, so that the segment
+  // of the step left is drawn from what the API says after its last entry, never from the answer before it (the
+  // segments and the links keep the change at once, the effect above flushing).
+  const moveTo = (
+    target: CreatorStep | "review" | "profile",
+    from: CreatorStep | null = null,
+  ) => {
+    if (moving.current) {
+      return;
+    }
+    moving.current = true;
+    void flushAll().then(() => {
+      moving.current = false;
+      if (leaving.current) {
+        return;
+      }
+      gapsFrom.current = from;
+      goTo(target);
+    });
   };
+  const continueFrom = (step: CreatorStep) =>
+    moveTo(step === 5 ? "review" : ((step + 1) as CreatorStep), step);
   const remainingOf = () => {
     if (current === "review") {
       return t("wizard.review.remaining");
@@ -676,7 +707,7 @@ function LoadedProfile({
             : {
                 label: t("wizard.leave"),
                 onClick: () => {
-                  flushAll();
+                  void flushAll();
                   setLeavePending(true);
                 },
               }
@@ -703,7 +734,7 @@ function LoadedProfile({
             ? undefined
             : {
                 label: t("wizard.previous"),
-                onClick: () => goTo((current - 1) as CreatorStep),
+                onClick: () => moveTo((current - 1) as CreatorStep),
               }
         }
         next={
@@ -712,12 +743,12 @@ function LoadedProfile({
             : editing
               ? {
                   label: t("wizard.backToProfile"),
-                  onClick: () => goTo("profile"),
+                  onClick: () => moveTo("profile"),
                 }
               : origin.fixing
                 ? {
                     label: t("wizard.backToReview"),
-                    onClick: () => goTo("review"),
+                    onClick: () => moveTo("review"),
                   }
                 : {
                     label:

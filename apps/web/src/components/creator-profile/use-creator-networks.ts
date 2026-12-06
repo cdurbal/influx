@@ -65,10 +65,14 @@ export type CreatorNetworksState = {
   // them, the one-call-at-a-time queue, the adoption of an answer, a new read.
   currentLines: () => readonly CreatorNetworkLine[];
   queue: (task: () => Promise<void>) => Promise<void>;
-  takeAnswer: (answer: CreatorNetworksResponse) => void;
+  /** `startedAt`: when the call of the answer left (`performance.now()`), for the order of the progress (RUF-fix-9). */
+  takeAnswer: (answer: CreatorNetworksResponse, startedAt: number) => void;
   refresh: () => Promise<void>;
-  /** Saves at once the lines whose pause has not ended (a change of step), without waiting (ruf/modele-archi.md §1). */
-  flush: () => void;
+  /**
+   * Saves at once the lines whose pause has not ended (a change of step, ruf/modele-archi.md §1); settles once every
+   * call of the block already queued has its answer.
+   */
+  flush: () => Promise<void>;
 };
 
 export function useCreatorNetworks(options: {
@@ -76,9 +80,10 @@ export function useCreatorNetworks(options: {
   onSignedOut: () => void;
   /** The state of the block's saves, shown by the one status line of the page. */
   report: (save: SaveState) => void;
-  /** The completeness and the missing fields, recomputed by every call (the summary and the score). */
+  /** The completeness and the missing fields, recomputed by every call (the summary and the score), with when it left. */
   onProgress: (
     progress: Pick<CreatorNetworksResponse, "completeness" | "missingRequired">,
+    startedAt: number,
   ) => void;
 }): CreatorNetworksState {
   const [phase, setPhase] = useState<LoadPhase>("loading");
@@ -119,21 +124,24 @@ export function useCreatorNetworks(options: {
   );
 
   /** Takes an answer: the lines as the API says them, a draft for each new one, none for a removed one. */
-  const adopt = useCallback((answer: CreatorNetworksResponse) => {
-    linesRef.current = answer.lines;
-    setLines(answer.lines);
-    const nextDrafts: Record<string, NetworkLineDraft> = {};
-    const nextSaved: Record<string, NetworkLineDraft> = {};
-    for (const line of answer.lines) {
-      const fromApi = lineDraftOf(line);
-      nextDrafts[line.id] = draftsRef.current[line.id] ?? fromApi;
-      nextSaved[line.id] = savedRef.current[line.id] ?? fromApi;
-    }
-    draftsRef.current = nextDrafts;
-    savedRef.current = nextSaved;
-    setDrafts(nextDrafts);
-    progressRef.current(answer);
-  }, []);
+  const adopt = useCallback(
+    (answer: CreatorNetworksResponse, startedAt: number) => {
+      linesRef.current = answer.lines;
+      setLines(answer.lines);
+      const nextDrafts: Record<string, NetworkLineDraft> = {};
+      const nextSaved: Record<string, NetworkLineDraft> = {};
+      for (const line of answer.lines) {
+        const fromApi = lineDraftOf(line);
+        nextDrafts[line.id] = draftsRef.current[line.id] ?? fromApi;
+        nextSaved[line.id] = savedRef.current[line.id] ?? fromApi;
+      }
+      draftsRef.current = nextDrafts;
+      savedRef.current = nextSaved;
+      setDrafts(nextDrafts);
+      progressRef.current(answer, startedAt);
+    },
+    [],
+  );
 
   /** Puts a call after the ones already running: the block never has two writes at once. */
   const enqueue = useCallback((task: () => Promise<void>): Promise<void> => {
@@ -167,9 +175,10 @@ export function useCreatorNetworks(options: {
   );
 
   const reloadLines = useCallback(async (): Promise<void> => {
+    const startedAt = performance.now();
     const result = await readCreatorNetworks();
     if (result.kind === "ok") {
-      adopt(result.data);
+      adopt(result.data, startedAt);
     } else if (result.kind === "unauthenticated") {
       signedOutRef.current();
     }
@@ -182,8 +191,9 @@ export function useCreatorNetworks(options: {
       sent: NetworkLineDraft,
       keys: readonly LineFieldKey[],
       answer: CreatorNetworksResponse,
+      startedAt: number,
     ) => {
-      adopt(answer);
+      adopt(answer, startedAt);
       const reference = savedRef.current[lineId];
       if (reference !== undefined) {
         savedRef.current = {
@@ -244,9 +254,10 @@ export function useCreatorNetworks(options: {
         if (body === null) {
           continue;
         }
+        const startedAt = performance.now();
         const result = await saveCreatorNetworkFields(lineId, body);
         if (result.kind === "ok") {
-          accept(lineId, sent, [key], result.data);
+          accept(lineId, sent, [key], result.data, startedAt);
         } else if (result.kind === "unauthenticated") {
           signedOutRef.current();
           return;
@@ -280,9 +291,10 @@ export function useCreatorNetworks(options: {
           return;
         }
         reportRef.current({ kind: "saving" });
+        const startedAt = performance.now();
         const result = await saveCreatorNetworkFields(lineId, plan.body);
         if (result.kind === "ok") {
-          accept(lineId, current, plan.keys, result.data);
+          accept(lineId, current, plan.keys, result.data, startedAt);
         } else if (result.kind === "unauthenticated") {
           signedOutRef.current();
         } else if (result.code === "validation_failed") {
@@ -311,9 +323,10 @@ export function useCreatorNetworks(options: {
 
   const load = useCallback(async (): Promise<void> => {
     setPhase("loading");
+    const startedAt = performance.now();
     const result = await readCreatorNetworks();
     if (result.kind === "ok") {
-      adopt(result.data);
+      adopt(result.data, startedAt);
       setPhase("ready");
     } else if (result.kind === "unauthenticated") {
       signedOutRef.current();
@@ -328,10 +341,11 @@ export function useCreatorNetworks(options: {
     void load();
   }, [load]);
 
-  const flush = useCallback(() => {
+  const flush = useCallback((): Promise<void> => {
     for (const lineId of [...timers.current.keys()]) {
       void saveLineRef.current(lineId);
     }
+    return chain.current;
   }, []);
 
   // Leaving the page saves what the pause had not yet.
@@ -384,9 +398,10 @@ export function useCreatorNetworks(options: {
     ) =>
       enqueue(async () => {
         setActionFailed(false);
+        const startedAt = performance.now();
         const result = await call();
         if (result.kind === "ok") {
-          adopt(result.data);
+          adopt(result.data, startedAt);
           then?.(result.data);
         } else if (result.kind === "unauthenticated") {
           signedOutRef.current();

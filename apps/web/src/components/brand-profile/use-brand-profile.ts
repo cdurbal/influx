@@ -10,6 +10,7 @@ import type {
   BrandProfileCompletenessView,
   BrandProfileResponse,
 } from "@influx/contracts/brand-profile";
+import { profileOfAnswer } from "@/components/member/save-status-view";
 import {
   useCallback,
   useEffect,
@@ -77,10 +78,10 @@ export type BrandProfileState = {
   refresh: () => void;
   reload: () => void;
   /**
-   * Saves at once what the pause has not sent yet (a change of step, « Réessayer » of C25), without waiting for it;
-   * nothing when nothing is pending (ruf/modele-archi.md §1).
+   * Saves at once what the pause has not sent yet (a change of step, « Réessayer » of C25); nothing when nothing is
+   * pending (ruf/modele-archi.md §1). Settles once the save running or sent has its answer (or its new attempt set).
    */
-  flush: () => void;
+  flush: () => Promise<void>;
 };
 
 export function useBrandProfile(options: {
@@ -106,6 +107,9 @@ export function useBrandProfile(options: {
   const draftRef = useRef<BrandDraft | null>(null);
   const savedRef = useRef<BrandDraft | null>(null);
   const errorsRef = useRef<FieldErrors>({});
+  // When the call the missing fields and the score come from left (RUF-fix-9): the read after the logo and the saves
+  // arrive in any order, and the latest to arrive is not always the latest the API computed.
+  const progressAt = useRef(Number.NEGATIVE_INFINITY);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const running = useRef<Promise<void> | null>(null);
   const again = useRef(false);
@@ -133,17 +137,25 @@ export function useBrandProfile(options: {
     }
   }, []);
 
-  const adopt = useCallback((next: BrandProfileResponse) => {
-    profileRef.current = next;
-    setProfile(next);
-    profileToldRef.current?.(next);
+  /** Takes the profile an answer gives; its progress only if its call left after the one the progress comes from. */
+  const adopt = useCallback((next: BrandProfileResponse, startedAt: number) => {
+    const held = profileRef.current;
+    const taken = profileOfAnswer(
+      held === null ? null : { profile: held, at: progressAt.current },
+      next,
+      startedAt,
+    );
+    progressAt.current = taken.at;
+    profileRef.current = taken.profile;
+    setProfile(taken.profile);
+    profileToldRef.current?.(taken.profile);
   }, []);
 
   const adoptCompleteness = useCallback(
     (completeness: BrandProfileCompletenessView) => {
       const current = profileRef.current;
       if (current !== null) {
-        adopt({ ...current, completeness });
+        adopt({ ...current, completeness }, progressAt.current);
       }
     },
     [adopt],
@@ -151,9 +163,10 @@ export function useBrandProfile(options: {
 
   /** Reads the profile again after a refusal that says it changed (409), keeping the draft. */
   const refreshProfile = useCallback(async () => {
+    const startedAt = performance.now();
     const result = await readBrandProfile();
     if (result.kind === "ok") {
-      adopt(result.data);
+      adopt(result.data, startedAt);
     } else if (result.kind === "unauthenticated") {
       signedOutRef.current();
     }
@@ -177,8 +190,9 @@ export function useBrandProfile(options: {
       answer: BrandProfileResponse & { websiteNormalized?: boolean },
       sent: BrandDraft,
       keys: readonly DraftKey[],
+      startedAt: number,
     ) => {
-      adopt(answer);
+      adopt(answer, startedAt);
       const current = draftRef.current;
       const saved = savedRef.current;
       if (current === null || saved === null) {
@@ -208,9 +222,10 @@ export function useBrandProfile(options: {
         if (body === null) {
           continue;
         }
+        const startedAt = performance.now();
         const result = await saveBrandProfileFields(body);
         if (result.kind === "ok") {
-          accept(result.data, sent, [key]);
+          accept(result.data, sent, [key], startedAt);
         } else if (result.kind === "unauthenticated") {
           signedOutRef.current();
           return;
@@ -254,10 +269,11 @@ export function useBrandProfile(options: {
       return;
     }
     setSave({ kind: "saving" });
+    const startedAt = performance.now();
     const result = await saveBrandProfileFields(plan.body);
     if (result.kind === "ok") {
       // The formats sent are the visible ones: they are the reference, the hidden ones stay in the draft (P E10-Q6).
-      accept(result.data, plan.sent, plan.keys);
+      accept(result.data, plan.sent, plan.keys, startedAt);
     } else if (result.kind === "unauthenticated") {
       signedOutRef.current();
     } else if (result.code === "validation_failed") {
@@ -298,10 +314,11 @@ export function useBrandProfile(options: {
 
   const load = useCallback(async (): Promise<void> => {
     setPhase("loading");
+    const startedAt = performance.now();
     const result = await readBrandProfile();
     if (result.kind === "ok") {
       const first = draftOf(result.data);
-      adopt(result.data);
+      adopt(result.data, startedAt);
       draftRef.current = first;
       savedRef.current = first;
       setDraft(first);
@@ -393,9 +410,10 @@ export function useBrandProfile(options: {
       setSubmitState("idle");
       return { kind: "missing", first: missing[0] ?? null };
     }
+    const startedAt = performance.now();
     const result = await submitBrandProfile();
     if (result.kind === "ok") {
-      adopt(result.data);
+      adopt(result.data, startedAt);
       setShowMissing(false);
       setSubmitState("done");
       return { kind: "submitted" };
@@ -423,7 +441,7 @@ export function useBrandProfile(options: {
     return { kind: "stopped" };
   }, [adopt, refreshProfile, runSave, submitState]);
 
-  const flush = useCallback(() => void saveRef.current(), []);
+  const flush = useCallback(() => saveRef.current(), []);
 
   const fieldErrors: FieldErrors = showMissing
     ? { ...missingErrors(profile?.missingRequired ?? []), ...errors }

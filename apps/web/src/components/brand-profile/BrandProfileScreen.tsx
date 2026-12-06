@@ -299,7 +299,8 @@ function LoadedProfile({
     }
   }, [resolved, askedValue, locale, leaving]);
 
-  // What the pause still holds is sent at each change of screen, the way back included, without waiting.
+  // What the pause still holds is sent at each change of screen, the way back included, without waiting; settled once
+  // the save sent has its answer.
   const { flush } = state;
   const [left, setLeft] = useState(false);
   // « Save and finish later » waits for its save before telling (E03.1-CA04).
@@ -318,9 +319,16 @@ function LoadedProfile({
         (origin.key === "review" || origin.fixing),
     });
   }
-  const gapsLeft = useRef<number | null>(null);
+  // The step « Continuer » left, whose gaps the next step announces from the missing fields as they are once drawn.
+  const gapsFrom = useRef<BrandStep | null>(null);
+  const missingNow = useRef(profile.missingRequired);
+  useEffect(() => {
+    missingNow.current = profile.missingRequired;
+  }, [profile.missingRequired]);
   // The control a link of what is missing leads to, focused once its step is drawn.
   const pendingFocus = useRef<string | null>(null);
+  // A gesture of step waiting for its save: a second click is not a second step.
+  const moving = useRef(false);
   const focusMissing = (code: RequiredCode) => {
     pendingFocus.current = controlIdOfRequired(code);
   };
@@ -331,7 +339,7 @@ function LoadedProfile({
     }
     const from = shownScreen.current;
     shownScreen.current = screenKey;
-    flush();
+    void flush();
     // The notice of « Save and finish later » belongs to the step it was given on; E10.5 is told once.
     setLeft(false);
     setLeavePending(false);
@@ -349,7 +357,10 @@ function LoadedProfile({
         total: BRAND_STEPS.length,
         title: t(`wizard.steps.${screen.step}.title`),
       });
-      const gaps = gapsLeft.current;
+      const gaps =
+        gapsFrom.current === null
+          ? null
+          : missingOfStep(gapsFrom.current, missingNow.current).length;
       announce(
         gaps === null || gaps === 0
           ? step
@@ -373,7 +384,7 @@ function LoadedProfile({
         announce(t("wizard.profileAnnounce"));
       }
     }
-    gapsLeft.current = null;
+    gapsFrom.current = null;
   }, [screenKey, screen, flush, announce, t]);
 
   useEffect(() => {
@@ -465,12 +476,30 @@ function LoadedProfile({
     savedText: (time) => t("wizard.save.saved", { time }),
     failedText: t("wizard.save.failed"),
     retryLabel: t("page.retry"),
-    onRetry: flush,
+    onRetry: () => void flush(),
   };
-  const continueFrom = (step: BrandStep) => {
-    gapsLeft.current = missingOfStep(step, profile.missingRequired).length;
-    goTo(step === 3 ? "review" : ((step + 1) as BrandStep));
+  // RUF-fix-9: a button of the frame changes the screen once what the pause held has its answer, so that the segment
+  // of the step left is drawn from what the API says after its last entry, never from the answer before it (the
+  // segments and the links keep the change at once, the effect above flushing).
+  const moveTo = (
+    target: BrandStep | "review" | "profile",
+    from: BrandStep | null = null,
+  ) => {
+    if (moving.current) {
+      return;
+    }
+    moving.current = true;
+    void flush().then(() => {
+      moving.current = false;
+      if (leaving.current) {
+        return;
+      }
+      gapsFrom.current = from;
+      goTo(target);
+    });
   };
+  const continueFrom = (step: BrandStep) =>
+    moveTo(step === 3 ? "review" : ((step + 1) as BrandStep), step);
   const missingCount = profile.missingRequired.length;
 
   let content: ReactNode;
@@ -598,7 +627,7 @@ function LoadedProfile({
             : {
                 label: t("wizard.leave"),
                 onClick: () => {
-                  flush();
+                  void flush();
                   setLeavePending(true);
                 },
               }
@@ -635,7 +664,7 @@ function LoadedProfile({
             ? undefined
             : {
                 label: t("wizard.previous"),
-                onClick: () => goTo((current - 1) as BrandStep),
+                onClick: () => moveTo((current - 1) as BrandStep),
               }
         }
         next={
@@ -644,12 +673,12 @@ function LoadedProfile({
             : editing && profile.status !== "rejected"
               ? {
                   label: t("wizard.backToProfile"),
-                  onClick: () => goTo("profile"),
+                  onClick: () => moveTo("profile"),
                 }
               : origin.fixing || (editing && profile.status === "rejected")
                 ? {
                     label: t("wizard.backToReview"),
-                    onClick: () => goTo("review"),
+                    onClick: () => moveTo("review"),
                   }
                 : {
                     label:

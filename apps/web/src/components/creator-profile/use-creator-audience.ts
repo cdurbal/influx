@@ -35,8 +35,8 @@ export type CreatorAudienceState = {
     line: CreatorNetworkLine,
     update: (draft: AudienceDraft) => AudienceDraft,
   ) => void;
-  /** Saves at once the audiences whose pause has not ended (a change of step), without waiting (ruf/modele-archi.md §1). */
-  flush: () => void;
+  /** Saves at once the audiences whose pause has not ended (a change of step, ruf/modele-archi.md §1); settles with their answers. */
+  flush: () => Promise<void>;
 };
 
 export function useCreatorAudience(options: {
@@ -107,9 +107,10 @@ export function useCreatorAudience(options: {
           return;
         }
         reportRef.current({ kind: "saving" });
+        const startedAt = performance.now();
         const result = await saveCreatorNetworkAudience(lineId, plan.body);
         if (result.kind === "ok") {
-          networks.takeAnswer(result.data);
+          networks.takeAnswer(result.data, startedAt);
           reportRef.current({ kind: "saved", at: new Date() });
         } else if (result.kind === "unauthenticated") {
           signedOutRef.current();
@@ -130,11 +131,16 @@ export function useCreatorAudience(options: {
     saveRef.current = save;
   }, [save]);
 
-  const flush = useCallback(() => {
-    for (const lineId of [...timers.current.keys()]) {
-      void saveRef.current(lineId);
-    }
-  }, []);
+  const flush = useCallback(
+    (): Promise<void> =>
+      Promise.all(
+        [...timers.current.keys()].map((lineId) => saveRef.current(lineId)),
+      ).then(
+        () => undefined,
+        () => undefined,
+      ),
+    [],
+  );
 
   // Leaving the page saves what the pause had not yet.
   useEffect(() => {
