@@ -17,8 +17,8 @@
 | 08 | 08.md | commit | opus | high | dev-react-node | fait | C41 marque ?step=1..3 ; C46 : formats visibles seuls envoyés (RU-32) ; site interne, marqueur T1 ; C24 ; transition jusqu'à 09 ; EC-RUF-08-1 à 5 |
 | 09 | 09.md | commit | sonnet | high | dev-react-node | fait | revue E10.4, envoyé E10.5, profil E10.6, étape seule E10.7 ; 8 états ; aperçu creator-view seul ; 5 couples submitted ; EC-RUF-09-1 à 6 |
 | U | ux.md | ux | sonnet | high | expert-ux | fait | changement demandé : fix-1, fix-2 |
-| fix-1 | fix-1.md | fix | sonnet | high | dev-react-node | à valider | J1 : pied C41 sous 768 au-dessus de la barre et de la zone de geste ; réserve et scroll-padding au pied mesuré ; e2e 375 ; C39 dit, non corrigé |
-| fix-2 | fix-2.md | fix | sonnet | medium | dev-react-node | à valider | J2 : notice et leaveAnnounce au seul saved/idle qui suit flush, rien à retrying ; cas d'échec créateur et marque ; clés existantes |
+| fix-1 | fix-1.md | fix | sonnet | high | dev-react-node | à faire | J1 pied C41 <768 au-dessus de la barre ; e2e 375 ; valider fix-1,fix-2 (2026-12-06) |
+| fix-2 | fix-2.md | fix | sonnet | medium | dev-react-node | à faire | J2 notice et annonce au seul saved/idle ; cas d'échec ; valider fix-1,fix-2 (2026-12-06) |
 | F1 | F1.md | fondateur | — | — | fondateur | à faire | |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | |
