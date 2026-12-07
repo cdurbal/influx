@@ -25,6 +25,7 @@ import {
   test,
   title,
 } from "./support/journey";
+import { expectNoTypedLink } from "./support/screen-guards";
 import { S3_DOUBLE_ORIGIN, WEB_ORIGIN } from "./support/servers";
 
 const COPY = { fr: frBrandProfile, en: enBrandProfile } as const;
@@ -140,6 +141,9 @@ async function storedBrandOf(accountId: string): Promise<{
     await sql.end({ timeout: 1 });
   }
 }
+
+/** The contact page typed on step 3: a full address in https, read back as text (RUFS-1). */
+const CONTACT_URL = "https://exemple.com/contact";
 
 test("E10.1-T01, E10.2-T01, E10.3-T01: a brand fills the wizard of its profile in French at 1 440 px: steps in the address, layers, caps, formats by network, internal zone, autosave, reload, submission", async ({
   page,
@@ -388,6 +392,10 @@ test("E10.1-T01, E10.2-T01, E10.3-T01: a brand fills the wizard of its profile i
   await expect(
     zone.getByLabel(new RegExp(`^${copy.fields.contactEmail.label}`)),
   ).toBeVisible();
+  // RUFS-1: an address typed in the zone, shown back as text on E10.4 to E10.6, never as a link (RUBS-5).
+  await zone
+    .getByLabel(new RegExp(`^${copy.fields.contactUrl.label}`))
+    .fill(CONTACT_URL);
   await role.selectOption({ label: copy.contactRole.marketing });
 
   // RG83: it saves by itself; CA44: reloaded, the step and the draft are there (the base awaited, L2DT-1).
@@ -420,17 +428,25 @@ test("E10.1-T01, E10.2-T01, E10.3-T01: a brand fills the wizard of its profile i
   await expect(page.locator("[data-review]")).toContainText(
     copy.preview.heading,
   );
+  // RUFS-1, E10.4: the contact page typed and the site reduced to its domain are read as text, no link on the page.
+  await expect(page.locator("[data-review]")).toContainText(CONTACT_URL);
+  await expect(page.locator("[data-review]")).toContainText("exemple.com");
+  await expectNoTypedLink(page);
   await page.getByRole("button", { name: copy.submit.label }).click();
   await expect(page.locator("[data-sent]")).toContainText(copy.sent.notice);
   await expect(page.locator("[data-sent]")).toContainText(
     copy.state.pending_review,
   );
+  // RUFS-1, E10.5.
+  await expectNoTypedLink(page);
   expect(await profileStatus(member.accountId)).toBe("pending_review");
   await reload(page);
   await expect(page.locator("[data-sent]")).toHaveCount(0);
   await expect(page.locator("[data-profile-page]")).toContainText(
     copy.state.pending_review,
   );
+  // RUFS-1, E10.6: « Mon profil de marque » (a line per step while the profile is not suspended), no link on the page.
+  await expectNoTypedLink(page);
 });
 
 test("L2BT-4, L2BT-5: a brand on a phone in English: no horizontal scroll at 375, 768 and 1 440 px, the first missing field focused from the review, a save that fails then succeeds, no French left", async ({
@@ -629,6 +645,7 @@ test("E10.6-S01: a brand reads its page as a creator sees it, the site and the c
   await expect(title(page)).toHaveText(COPY.en.preview.heading);
   await expect(page.locator('[data-brand-preview="ready"]')).toBeVisible();
   await expectNoHorizontalScroll(page, "my brand page as a creator, en, 375");
+  await expectNoTypedLink(page);
   const english = await page.locator("main").innerText();
   for (const secret of SEEDED_INTERNALS) {
     expect(english, secret).not.toContain(secret);
@@ -1083,6 +1100,15 @@ test("a refused then a suspended brand in English at 375 px: the typed reason an
     acceptTerms: true,
     sessions: ["chrome.windows"],
   });
+  // The values typed, read back as text once the profile is suspended (RUFS-1, E10.6): the site reduced to its domain.
+  const typed = await page.request.patch("/api/v1/me/brand-profile", {
+    headers: { origin: WEB_ORIGIN, "sec-fetch-site": "same-origin" },
+    data: {
+      website: "https://exemple.com/shop",
+      contact: { url: CONTACT_URL },
+    },
+  });
+  expect(typed.status(), await typed.text()).toBe(200);
   const reason =
     "Your profile can't be published. Please describe your activity.";
   let scenario: Overrides = {
@@ -1120,6 +1146,11 @@ test("a refused then a suspended brand in English at 375 px: the typed reason an
   await expect(page.getByText(refusedText)).toHaveCount(0);
   // A suspended profile is read, never written (E10.6, RG85): a section per step, no link to a step, no field.
   await expect(page.locator("[data-read-only-step]")).toHaveCount(3);
+  await expect(page.locator("[data-profile-page]")).toContainText(CONTACT_URL);
+  await expect(page.locator("[data-profile-page]")).toContainText(
+    "exemple.com",
+  );
+  await expectNoTypedLink(page);
   await expect(page.locator('a[href*="step="]')).toHaveCount(0);
   await expect(page.getByLabel(/^Main sector/)).toHaveCount(0);
   await open(page, "/en/account/profile?step=1");

@@ -7,6 +7,7 @@
 import { seedMember } from "./support/account";
 import { retireInternals, seedColleague } from "./support/backoffice";
 import { expect, open, reload, test, title } from "./support/journey";
+import { expectNoTypedLink } from "./support/screen-guards";
 import {
   brandBlock,
   BRAND_JOURNEY,
@@ -181,6 +182,8 @@ test("a brand asks for the badge « Marque vérifiée » in French, from the pro
   // the domain code still lives: the one link leads back to it (L2FU-1), never a second request
   await expect(block.locator("a")).toHaveCount(1);
   await expect(block.locator("a")).toHaveText(brand.badgeLine.title);
+  // RUFS-1 (E10.6, the line of the badge): the page holds no link to an address typed.
+  await expectNoTypedLink(page);
 
   // The agent refuses (the database writes what his door writes): the reason of the closed list, its
   // text, what to do next; asked again at once, the delay left is the real Retry-After (RG56, RG60).
@@ -218,6 +221,7 @@ test("a brand asks for the badge « Marque vérifiée » in French, from the pro
   );
   await expect(block).toContainText(copy.verif.badge.brandVerified.help);
   await expect(block.locator("a")).toHaveCount(0);
+  await expectNoTypedLink(page);
   await open(page, BRAND_JOURNEY.fr);
   await expect(
     page.getByRole("heading", { name: copy.brand.done.title }),
@@ -246,6 +250,11 @@ test("a brand asks for the badge in English at 375 px: block 4, the domain code,
   const block = brandBlock(page);
   await expect(block).toContainText(brand.badgeLine.toRequest);
   await expect(block.getByRole("link")).toHaveText(brand.badgeLine.title);
+  // RUFS-1: the domain seeded is read on the review as text, and no link on the page leads to it.
+  await expect(page.locator("[data-review]")).toContainText(
+    "maison-e2e.example",
+  );
+  await expectNoTypedLink(page);
   await block.getByRole("link").click();
   await expect(page).toHaveURL(new RegExp(`${BRAND_JOURNEY.en}$`));
   await expect(page.locator("[data-preview]")).toContainText(

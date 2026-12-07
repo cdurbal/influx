@@ -23,6 +23,7 @@ import frCreatorProfile from "@/locales/fr/creator-profile.json" with { type: "j
 import { seedMember } from "./support/account";
 import { expectNoAxeViolation } from "./support/axe";
 import { expect, open, test, title } from "./support/journey";
+import { expectNoTypedLink, NO_AMOUNT } from "./support/screen-guards";
 import { contrast, type Rgba, rgbaOf, settled } from "./support/rendering";
 import { expectHead } from "./support/verification";
 
@@ -1242,6 +1243,8 @@ test("a creator in English: step 1 at 375 then 1 440 px, a step left with gaps, 
     wcag22: true,
   });
   shown.push(await page.locator("main").innerText());
+  // RUFS-1: no link of the step leads to an address typed.
+  await expectNoTypedLink(page);
 
   // Steps 4 and 5 in English: the audience labels about the audience, the offer without a tariff.
   await page.getByRole("button", { name: copy.wizard.next }).click();
@@ -1281,6 +1284,8 @@ test("a creator in English: step 1 at 375 then 1 440 px, a step left with gaps, 
   ).toBeVisible();
   shown.push(await page.locator("main").innerText());
 
+  // RUFT-4: not an amount, tariff, price or currency among the texts of the steps in English either (D48, D78).
+  expect(shown.join("\n"), "the steps, en: no amount").not.toMatch(NO_AMOUNT);
   // Not a word of French among the texts of the steps.
   const all = shown.join("\n").toLowerCase();
   for (const text of [

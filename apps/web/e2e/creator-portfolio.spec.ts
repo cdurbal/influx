@@ -18,20 +18,35 @@ import {
   changeHeadline,
   declareCity,
   depositVisuals,
+  INTERNAL_VALUES,
   profileFacts,
   publishProfileAsAgent,
   refuseProfileAsAgent,
+  REFUSED_SECTOR,
   seedCreatorWithoutPortfolio,
+  seedInternalValues,
   suspendProfileAsAgent,
   visualsOf,
 } from "./support/creator-portfolio";
 import { expect, open, test } from "./support/journey";
 import { settled } from "./support/rendering";
+import {
+  expectNoAmount,
+  expectNoTypedLink,
+  expectPreviewClean,
+} from "./support/screen-guards";
 import { EVIDENCE_FIXTURE } from "./support/verification";
+import enBrandProfile from "@/locales/en/brand-profile.json" with { type: "json" };
 import enCreatorProfile from "@/locales/en/creator-profile.json" with { type: "json" };
+import frBrandProfile from "@/locales/fr/brand-profile.json" with { type: "json" };
 import frCreatorProfile from "@/locales/fr/creator-profile.json" with { type: "json" };
 
 const COPY = { fr: frCreatorProfile, en: enCreatorProfile } as const;
+/** What only INFLUX reads, in the words of the screens: the values seeded, and the label of the sector refused (RUFS-5). */
+const INTERNALS = {
+  fr: [...INTERNAL_VALUES, frBrandProfile.reference.sector[REFUSED_SECTOR]],
+  en: [...INTERNAL_VALUES, enBrandProfile.reference.sector[REFUSED_SECTOR]],
+} as const;
 const PATHS = { fr: "/fr/compte/profil", en: "/en/account/profile" } as const;
 /** "3 visuels déposés sur 8" · "3 of 8 visuals uploaded": the plural of the translation, told as the screen reads it. */
 const COUNT = {
@@ -67,6 +82,9 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
   // screen deposits the third (the count of RG77 is three, so that the list of what is missing names it).
   await depositVisuals(page, 2);
   await declareCity(page, "Lyon");
+  await seedInternalValues(page);
+  // The address typed on the line of the network, drawn as text on the tab « after » and never as a link (RUBS-5).
+  const typedAddress = `instagram.com/l2g_${accountId.slice(0, 8)}`;
   await page.setViewportSize({ width: 375, height: 900 });
   await open(page, PATHS.fr);
   // RU-32: the bare address leads to the first step still incomplete, the one of the portfolio (step 5).
@@ -136,7 +154,12 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
   const mainText = await page.locator("main").innerText();
   expect(mainText).not.toContain("Lyon");
   expect(mainText).not.toContain("geotagged");
-  await expect(page.locator('main a[href^="http"]')).toHaveCount(0);
+  // RUFS-1, RUFT-4, RUFS-5: the draft with its block « Publier », both tabs, in French at 375 px.
+  await expect(page.locator("[data-publish-block]")).toHaveCount(1);
+  await expectPreviewClean(page, "my profile, draft, fr, 375", {
+    internals: INTERNALS.fr,
+    typedAddress,
+  });
   await expectNoAxeViolation(page, "my creator profile, review, fr, 375", {
     wcag22: true,
   });
@@ -345,7 +368,13 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
   await expect(page.locator("[data-publish-block]")).toHaveCount(0);
   await expect(page.locator(`a[href^="${PATHS.fr}?step="]`)).toHaveCount(0);
   expect(await page.locator("main").innerText()).not.toContain("Lyon");
-  await expect(page.locator('main a[href^="http"]')).toHaveCount(0);
+  await expectPreviewClean(page, "my profile, pending, fr, 375", {
+    internals: INTERNALS.fr,
+    typedAddress,
+  });
+  // RUFS-6: a preview address carrying a step and a way out leads to « Mon profil » and carries nothing over.
+  await open(page, `${PATHS.fr}/apercu?step=2&next=//x`);
+  await expect(page).toHaveURL(new RegExp(`${PATHS.fr}$`));
   // Replaced assertion (D97 (4)): the link to the preview becomes the preview's address leading to « Mon profil ».
   await open(page, `${PATHS.fr}/apercu`);
   await expect(page).toHaveURL(new RegExp(`${PATHS.fr}$`));
@@ -371,6 +400,10 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
   // preview's address of the other language leads there too.
   await open(page, "/en/account/profile/preview");
   await expect(page).toHaveURL(new RegExp(`${PATHS.en}$`));
+  // RUFS-6, on a profile still editable (a frozen one cleans the address by itself, which would hide a parameter
+  // carried over): the step and the way out of the preview address are not carried to « Mon profil ».
+  await open(page, "/en/account/profile/preview?step=2&next=//x");
+  await expect(page).toHaveURL(new RegExp(`${PATHS.en}$`));
   await expect(
     page.getByText(
       en.status.rejected.replace("{reason}", en.rejection.bio_insufficient),
@@ -388,7 +421,11 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
     page.getByRole("button", { name: en.publish.action }),
   ).not.toHaveAttribute("aria-disabled", "true");
   await expect(page.locator("main [data-edit-step]")).toHaveCount(5);
-  await expect(page.locator('main a[href^="http"]')).toHaveCount(0);
+  await expect(page.locator("[data-publish-block]")).toHaveCount(1);
+  await expectPreviewClean(page, "my profile, refused, en, 1440", {
+    internals: INTERNALS.en,
+    typedAddress,
+  });
   await editOf(en, 5).click();
   await expect(block.getByText(en.portfolio.notice)).toBeVisible();
   await expect(block.getByText(COUNT.en(3), { exact: true })).toBeVisible();
@@ -433,6 +470,10 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
     );
   }
   await expect(page.locator("[data-publish-block]")).toHaveCount(0);
+  await expectPreviewClean(page, "my profile, published, en, 1440", {
+    internals: INTERNALS.en,
+    typedAddress,
+  });
   const visibilityCalls: (string | null)[] = [];
   page.on("request", (request) => {
     if (request.method() === "PUT" && request.url().endsWith("/visibility")) {
@@ -447,6 +488,18 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
     .poll(async () => (await profileFacts(accountId)).searchable)
     .toBe(false);
   expect(visibilityCalls).toEqual([JSON.stringify({ isSearchable: false })]);
+
+  // RUFS-1, RUFT-4: the step alone (moment 3) of the networks, where the address typed is the value of its field, in
+  // English; then « Back to my profile », which leaves nothing to save.
+  await editOf(en, 3).click();
+  await expect(page).toHaveURL(/\?step=3$/);
+  await expect(
+    page.getByLabel(new RegExp(`^${en.networks.fields.profileUrl.label}`)),
+  ).toHaveValue(new RegExp(`${typedAddress}$`));
+  await expectNoTypedLink(page);
+  await expectNoAmount(page, "step 3 alone, en, 1440");
+  await page.getByRole("button", { name: en.wizard.backToProfile }).click();
+  await expect(page).toHaveURL(new RegExp(`${PATHS.en}$`));
 
   // E03.8-T01: the step alone, no segment, time, « previous » nor « finish later »; what is typed is saved, and
   // « Back to my profile » gives the focus back to its title.
@@ -500,6 +553,15 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
   await expect(
     page.getByRole("navigation").locator('[aria-current="page"]'),
   ).toHaveText(en.page.title);
+
+  // RUFS-1, RUFT-4 in French: the same step alone, at the French address of the same member.
+  await open(page, `${PATHS.fr}?step=3`);
+  await expect(page).toHaveURL(/\?step=3$/);
+  await expect(
+    page.getByLabel(new RegExp(`^${fr.networks.fields.profileUrl.label}`)),
+  ).toHaveValue(new RegExp(`${typedAddress}$`));
+  await expectNoTypedLink(page);
+  await expectNoAmount(page, "step 3 alone, fr, 1440");
 
   // Suspended (E03-Q13): its badge and its reason, read only whatever the address, the switch inert.
   await suspendProfileAsAgent(accountId);

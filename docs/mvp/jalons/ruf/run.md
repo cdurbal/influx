@@ -29,7 +29,7 @@
 | fix-12 | fix-12.md | fix | opus | high | dev-react-node | fait | aperçu = « Mon profil » (bloc Publier, 5 Modifier, focus rendu) ; moment tenu par geste (heldScreenOf) ; /apercu redirigé ; E03.6, E03.7 retirés ; e2e −14 s |
 | S-12 | S-12.md | revue | opus | xhigh | expert-cybersecurite | fait | 0 bloquant, 0 jalon, aucun veto ; RUFS-5 et RUFS-6 ajoutés à fix-5 ; I-4 : eefe95ad, 3d104f0f dans l'attestation (S-12.md) |
 | fix-13 | fix-13.md | fix | sonnet | high | dev-react-node | fait | NetworkIcon, 9 glyphes CC0 (SI 16.40.0), linkedin en Globe ; statuts en ul aria-describedby ; verif.* gelées ; 2 textes au juriste (D34) ; D97, 02 inscrits |
-| fix-5 | fix-5.md | fix | sonnet | high | testeur | à faire | révisé RUF-X : RUFS-1 aucun lien http d'une saisie (aperçu, étape seule, E10.4 à E10.6) ; RUFT-4 aucun montant, FR et EN ; tests seuls, +1 s |
+| fix-5 | fix-5.md | fix | sonnet | high | testeur | fait | RUFS-1 aucun lien sur aperçu (2 onglets), étape seule, E10.4-6, badge ; RUFT-4 FR/EN ; RUFS-5, RUFS-6 ; rouge par défaut injecté ; +0,7 s |
 | fix-6 | fix-6.md | fix | sonnet | high | testeur | à faire | révisé RUF-X : RUFT-3 409, réseau, 503 (bloc Publier, envoi marque) ; RUFT-5 saisie puis Continuer, goBack, moment 3 ; RUFT-6 « ‹ Compte » ; +5 s |
 | fix-7 | fix-7.md | fix | sonnet | high | testeur | à faire | révisé RUF-X : RUFT-8 identifiants dans les titres, tables CA → test ; sans alias, révision refusée, chargement/indisponible/hors ligne sur l'aperçu ; +3 s |
 | fix-8 | fix-8.md | fix | sonnet | high | dev-react-node | à faire | révisé RUF-X : RUFT-2 axe sur assistant, aperçu, étape seule, marque ; 375 et 1 440, FR et EN ; cumul e2e ≤ 357 s en CI, sinon mesure et arrêt |

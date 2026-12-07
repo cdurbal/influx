@@ -162,6 +162,33 @@ export async function declareCity(page: Page, city: string): Promise<void> {
   expect(changed.ok()).toBe(true);
 }
 
+/** The values only INFLUX reads on a creator (RUBS-4): written by `seedInternalValues`, absent from every card (RUFS-5). */
+export const INTERNAL_VALUES = [
+  "Prenomsecret",
+  "Nomsecret",
+  "secret.creator@exemple.com",
+  "33198765432",
+] as const;
+/** The code of the sector refused that `seedInternalValues` writes (`refusedSectors`, internal). */
+export const REFUSED_SECTOR = "gambling";
+
+/** The legal name, e-mail, phone and a refused sector of the creator, by the API as the autosave sends them (RUFS-5). */
+export async function seedInternalValues(page: Page): Promise<void> {
+  const changed = await page.request.patch(PROFILE_URL, {
+    headers: HEADERS,
+    data: {
+      identity: {
+        legalFirstName: INTERNAL_VALUES[0],
+        legalLastName: INTERNAL_VALUES[1],
+        contactEmail: INTERNAL_VALUES[2],
+        contactPhone: `+${INTERNAL_VALUES[3]}`,
+      },
+      refusedSectors: [REFUSED_SECTOR],
+    },
+  });
+  expect(changed.ok(), await changed.text()).toBe(true);
+}
+
 /** The suspension of a profile as an administrator's decision leaves it. */
 export async function suspendProfileAsAgent(accountId: string): Promise<void> {
   await withSql(async (sql) => {
