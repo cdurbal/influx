@@ -11,7 +11,7 @@ import {
   connectAsLocalSuperuser,
   connectAsMigrationRole,
 } from "@influx/test-kit/db";
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import enBrandProfile from "@/locales/en/brand-profile.json" with { type: "json" };
 import enVerification from "@/locales/en/verification.json" with { type: "json" };
 import frBrandProfile from "@/locales/fr/brand-profile.json" with { type: "json" };
@@ -184,6 +184,35 @@ export const audienceRow = (page: Page) =>
   );
 
 /** The sentence of a template with its placeholders cut out: the fixed words that must be on screen. */
+/**
+ * What the head of a row of the networks says under the name, in order (RUF-fix-13): the states of the line and of its
+ * verifications, written; the button that opens the row described by that very list; the mark of the network
+ * decorative; never « not verified » for a level where nothing was asked.
+ */
+export async function expectHead(
+  head: Locator,
+  statuses: readonly (string | RegExp)[],
+): Promise<void> {
+  const list = head.locator("ul");
+  await expect(list.locator("li")).toHaveText([...statuses]);
+  const id = await list.getAttribute("id");
+  expect(id).toBeTruthy();
+  const toggle = head.locator("h3 button");
+  await expect(toggle).toHaveAttribute("aria-describedby", id!);
+  await expect(toggle.locator("svg")).toHaveCount(1);
+  await expect(toggle.locator("svg")).toHaveAttribute("aria-hidden", "true");
+  await expect(head).not.toContainText(/Non vérifié|Not verified/);
+}
+
+/** One branch of an ICU `select` of a locale file (`other {…}`, `audience {…}`), the arguments left as written. */
+export function selectBranch(icu: string, branch: string): string {
+  const found = new RegExp(
+    String.raw`${branch} \{((?:[^{}]|\{[^{}]*\})*)\}`,
+  ).exec(icu);
+  expect(found, `no branch ${branch} in ${icu}`).not.toBeNull();
+  return found![1]!;
+}
+
 export function fixed(template: string): string {
   return template.split("{")[0]!.trim();
 }

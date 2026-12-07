@@ -46,6 +46,7 @@ export const CATALOGUE_MODULES: readonly string[] = [
   "LogoPlate.tsx",
   "MediaGallery.tsx",
   "NetworkAccordion.tsx",
+  "NetworkIcon.tsx",
   "Notice.tsx",
   "NumberedSteps.tsx",
   "OtpField.tsx",

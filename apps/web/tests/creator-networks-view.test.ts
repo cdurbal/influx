@@ -25,12 +25,14 @@ import {
   lineErrorsOf,
   lineNameOf,
   networkCodesOf,
+  networkHeadStatusesOf,
   networkLineStateOf,
   openLineAtArrival,
   planConfirmation,
   planLinePatch,
   singleLinePatch,
 } from "@/components/creator-profile/creator-networks-view";
+import type { HubRow } from "@/components/verification/verification-hub-view";
 import enCreatorProfile from "@/locales/en/creator-profile.json";
 import frCreatorProfile from "@/locales/fr/creator-profile.json";
 
@@ -495,5 +497,140 @@ describe("RUF-04: the state of a line in the list (E03.3-T03; E03-Q6)", () => {
     expect(
       lineNameOf({ ...second, handle: null }, [LINE, second], "Instagram"),
     ).toBe("Instagram");
+  });
+});
+
+describe("RUF-fix-13: what the head of a row says (E03.3)", () => {
+  const badge = (
+    level: "account_verified" | "audience_verified",
+    state: "active" | "to_refresh" | "to_reconfirm",
+  ): NonNullable<HubRow["badge"]> => ({
+    level,
+    networkCode: "instagram",
+    state,
+    grantedAt: "2026-03-03T10:00:00.000Z",
+    periodStart: null,
+    periodEnd: null,
+    evidenceSource: "native_dashboard",
+    expiresAt: null,
+    graceEndsAt: null,
+    renewable: false,
+  });
+  const row = (
+    level: "account_verified" | "audience_verified",
+    given: Partial<HubRow> = {},
+  ): HubRow => ({
+    level,
+    badge: null,
+    request: null,
+    absent: null,
+    refusalContest: null,
+    revocation: null,
+    contestLinks: { underRevocation: null, withActions: null },
+    dispute: null,
+    action: null,
+    primary: false,
+    ...given,
+  });
+  const account = (given?: Partial<HubRow>) => row("account_verified", given);
+  const audience = (given?: Partial<HubRow>) => row("audience_verified", given);
+
+  it("says the state of the line alone while the verifications are not read, or for the second account of a network", () => {
+    expect(networkHeadStatusesOf("complete", null)).toEqual([
+      { kind: "line", state: "complete" },
+    ]);
+    expect(networkHeadStatusesOf("stale", null)).toEqual([
+      { kind: "line", state: "stale" },
+    ]);
+  });
+
+  it("says « to complete » for a line that still misses something, and keeps the other states of the line", () => {
+    expect(networkHeadStatusesOf(null, null)).toEqual([
+      { kind: "line", state: "incomplete" },
+    ]);
+    expect(networkHeadStatusesOf("wrongLink", [])).toEqual([
+      { kind: "line", state: "wrongLink" },
+    ]);
+  });
+
+  it("says nothing of a level where nothing was asked, never « not verified »", () => {
+    expect(
+      networkHeadStatusesOf("complete", [
+        account({ absent: "account" }),
+        audience({ absent: "audienceNeedsAccount" }),
+      ]),
+    ).toEqual([{ kind: "line", state: "complete" }]);
+  });
+
+  it("says the badges that are shown, the account first, whatever the order of the rows", () => {
+    const accountBadge = badge("account_verified", "active");
+    const audienceBadge = badge("audience_verified", "to_refresh");
+    expect(
+      networkHeadStatusesOf("complete", [
+        audience({ badge: audienceBadge }),
+        account({ badge: accountBadge }),
+      ]),
+    ).toEqual([
+      { kind: "line", state: "complete" },
+      { kind: "badge", level: "account", badge: accountBadge },
+      { kind: "badge", level: "audience", badge: audienceBadge },
+    ]);
+  });
+
+  it("says a request sent, dated, before a badge that stands", () => {
+    const accountBadge = badge("account_verified", "to_reconfirm");
+    expect(
+      networkHeadStatusesOf("complete", [
+        account({
+          badge: accountBadge,
+          request: { kind: "requested", since: "2026-12-01T09:00:00.000Z" },
+        }),
+      ]),
+    ).toEqual([
+      { kind: "line", state: "complete" },
+      {
+        kind: "requested",
+        level: "account",
+        since: "2026-12-01T09:00:00.000Z",
+      },
+    ]);
+  });
+
+  it("says « to take up again » for a request begun, a code that ran out, a refusal or a badge removed", () => {
+    const refused = {
+      kind: "refused",
+    } as unknown as NonNullable<HubRow["request"]>;
+    const removed = {
+      kind: "revocation",
+    } as unknown as NonNullable<HubRow["revocation"]>;
+    for (const given of [
+      { request: { kind: "started", since: "2026-12-01T09:00:00.000Z" } },
+      { request: { kind: "codeExpired" } },
+      { request: refused },
+      { revocation: removed },
+    ] as const) {
+      expect(
+        networkHeadStatusesOf(null, [account(given as Partial<HubRow>)]),
+      ).toEqual([
+        { kind: "line", state: "incomplete" },
+        { kind: "resume", level: "account" },
+      ]);
+    }
+  });
+
+  it("keeps a badge that stands over an old refusal of a request, and says at most two verifications", () => {
+    const accountBadge = badge("account_verified", "active");
+    const refused = {
+      kind: "refused",
+    } as unknown as NonNullable<HubRow["request"]>;
+    const statuses = networkHeadStatusesOf("complete", [
+      account({ badge: accountBadge, request: refused }),
+      audience({ request: { kind: "codeExpired" } }),
+    ]);
+    expect(statuses.map((status) => status.kind)).toEqual([
+      "line",
+      "badge",
+      "resume",
+    ]);
   });
 });

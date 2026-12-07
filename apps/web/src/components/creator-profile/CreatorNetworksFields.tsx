@@ -28,6 +28,7 @@ import {
   NetworkAccordion,
   networkToggleId,
 } from "@/components/member/ui/NetworkAccordion";
+import { NetworkIcon } from "@/components/member/ui/NetworkIcon";
 import { Notice } from "@/components/member/ui/Notice";
 import { SingleChoiceField } from "@/components/member/ui/SingleChoiceField";
 import { Skeleton } from "@/components/member/ui/Skeleton";
@@ -39,14 +40,20 @@ import { cn } from "@/components/ui/class-names";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import {
   BadgeCheckIcon,
+  CircleAlertIcon,
   CircleCheckIcon,
   ClockIcon,
+  HourglassIcon,
   LockIcon,
   StarIcon,
   TriangleAlertIcon,
 } from "@/components/ui/icons";
 import { NetworkVerificationState } from "@/components/verification/NetworkVerificationState";
 import type { CreatorVerificationState } from "@/components/verification/use-creator-verification";
+import {
+  badgeKeysOf,
+  formatVerificationDate,
+} from "@/components/verification/verification-view";
 import {
   hubOf,
   type HubRow,
@@ -60,10 +67,12 @@ import {
   holdsPriorityFigure,
   lineControlIdOf,
   lineNameOf,
+  networkHeadStatusesOf,
   networkLineStateOf,
   openLineAtArrival,
+  type HeadLineState,
   type LineFieldKey,
-  type NetworkLineState,
+  type NetworkHeadStatus,
 } from "./creator-networks-view";
 import type { CreatorNetworksState } from "./use-creator-networks";
 
@@ -341,6 +350,11 @@ export function NetworksFields({
             networks={state.lines.map((line) => {
               const rows = verificationOf(line);
               const lineState = stateOf(line);
+              // The verifications are said in the head once they are read, for the line that speaks for its network.
+              const statuses = networkHeadStatusesOf(
+                lineState,
+                verification.phase === "ready" ? rows : null,
+              );
               return {
                 id: line.id,
                 name: nameOf(line),
@@ -348,10 +362,19 @@ export function NetworksFields({
                 complete: lineState === "complete",
                 open: openId === line.id,
                 error: hasLineError(state.errors[line.id]),
-                summary:
-                  lineState === null ? undefined : (
-                    <LineStateBadge line={line} lineState={lineState} />
+                icon: <NetworkIcon code={line.networkCode} />,
+                statuses: statuses.map((status) => ({
+                  id: statusIdOf(status),
+                  celebrates:
+                    status.kind === "line" && status.state === "complete",
+                  content: (
+                    <HeadStatus
+                      status={status}
+                      line={line}
+                      network={nameOf(line)}
+                    />
                   ),
+                })),
                 attributes: { "data-network-line": line.networkCode },
                 children: (
                   <NetworkPanel
@@ -401,35 +424,97 @@ export function NetworksFields({
   );
 }
 
-/** The state written in the head of a row: text and icon, never the colour alone. */
-function LineStateBadge({
+function statusIdOf(status: NetworkHeadStatus): string {
+  return status.kind === "line" ? "line" : `${status.kind}-${status.level}`;
+}
+
+/**
+ * One thing the head of a row says: its form (a check, a triangle, a clock, a badge, an hourglass, a circle of alert)
+ * AND its words, the colour only reinforcing them (1.4.1; maquette profil-definitif §4, §6). The words of a badge are
+ * the frozen ones of the verification (`verif.badge.*`); the two of a request are new (jurist, D34).
+ */
+function HeadStatus({
+  status,
   line,
-  lineState,
+  network,
 }: {
+  status: NetworkHeadStatus;
   line: CreatorNetworkLine;
-  lineState: NonNullable<NetworkLineState>;
+  network: string;
+}) {
+  const t = useTranslations("creatorProfile");
+  const tVerification = useTranslations("verification");
+  const locale = useLocale();
+  switch (status.kind) {
+    case "line":
+      return <LineStatus state={status.state} line={line} />;
+    case "badge": {
+      const keys = badgeKeysOf(status.badge);
+      if (keys === null) {
+        return null;
+      }
+      return (
+        <StatusBadge
+          tone={keys.needsAction ? "warning" : "verified"}
+          variant="text"
+          icon={keys.needsAction ? ClockIcon : BadgeCheckIcon}
+        >
+          {tVerification(keys.label, {
+            network,
+            date: formatVerificationDate(status.badge.grantedAt, locale),
+          })}
+        </StatusBadge>
+      );
+    }
+    case "requested":
+      return (
+        <StatusBadge tone="info" variant="text" icon={HourglassIcon}>
+          {t("networks.verif.requested", {
+            level: status.level,
+            date: formatVerificationDate(status.since, locale),
+          })}
+        </StatusBadge>
+      );
+    case "resume":
+      return (
+        <StatusBadge tone="warning" variant="text" icon={CircleAlertIcon}>
+          {t("networks.verif.resume", { level: status.level })}
+        </StatusBadge>
+      );
+  }
+}
+
+/** The state of the line, the first of the head. */
+function LineStatus({
+  state,
+  line,
+}: {
+  state: HeadLineState;
+  line: CreatorNetworkLine;
 }) {
   const t = useTranslations("creatorProfile");
   const locale = useLocale();
-  if (lineState === "complete") {
+  if (state === "complete") {
     return (
-      <StatusBadge tone="success" icon={CircleCheckIcon}>
+      <StatusBadge tone="success" variant="text" icon={CircleCheckIcon}>
         {t("summary.complete")}
       </StatusBadge>
     );
   }
-  if (lineState === "wrongLink") {
+  if (state === "stale") {
     return (
-      <StatusBadge tone="warning" variant="text" icon={TriangleAlertIcon}>
-        {t("networks.state.wrongLink")}
+      <StatusBadge tone="warning" variant="text" icon={ClockIcon}>
+        {t("networks.state.stale", {
+          date: formatFiguresDate(line.figuresMeasuredAt ?? "", locale),
+        })}
       </StatusBadge>
     );
   }
   return (
-    <StatusBadge tone="warning" variant="text" icon={ClockIcon}>
-      {t("networks.state.stale", {
-        date: formatFiguresDate(line.figuresMeasuredAt ?? "", locale),
-      })}
+    <StatusBadge tone="warning" variant="text" icon={TriangleAlertIcon}>
+      {state === "wrongLink"
+        ? t("networks.state.wrongLink")
+        : t("summary.incomplete")}
     </StatusBadge>
   );
 }

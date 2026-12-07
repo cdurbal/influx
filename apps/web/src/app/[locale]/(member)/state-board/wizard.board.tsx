@@ -8,6 +8,7 @@ import {
   type FileUploadFile,
 } from "@/components/member/ui/FileUploadList";
 import { NetworkAccordion } from "@/components/member/ui/NetworkAccordion";
+import { NetworkIcon } from "@/components/member/ui/NetworkIcon";
 import { NumberedSteps } from "@/components/member/ui/NumberedSteps";
 import { Notice } from "@/components/member/ui/Notice";
 import { OtpField } from "@/components/member/ui/OtpField";
@@ -22,9 +23,11 @@ import { Wizard } from "@/components/member/ui/Wizard";
 import type { SaveState } from "@/components/member/ui/save-status-classes";
 import type { WizardStepState } from "@/components/member/ui/wizard-classes";
 import {
+  BadgeCheckIcon,
   CircleAlertIcon,
   CircleCheckIcon,
   ClockIcon,
+  HourglassIcon,
   TriangleAlertIcon,
 } from "@/components/ui/icons";
 import { BoardSection, BoardState } from "./board-section.board";
@@ -189,17 +192,25 @@ const TEXTS = {
   stepsBody: "Un code part ensuite à chacune des deux adresses.",
   networksTitle: "Accordéon des réseaux",
   networksNote:
-    "C44 : une ligne par réseau, sous des filets ; le nom ouvre la ligne (toute la tête est sa zone), plusieurs lignes " +
-    "restent ouvertes. L'étoile désigne le compte principal, un seul, dit par son nom et aria-pressed, jamais par la " +
-    "couleur seule. L'état de la ligne est écrit avant le chevron ; la ligne ouverte passe sur la surface relevée.",
+    "C44 : une ligne par réseau, sous des filets ; la marque du réseau et son nom ouvrent la ligne (toute la tête est sa " +
+    "zone), une seule ligne reste ouverte. L'étoile désigne le compte principal, un seul, dit par son nom et " +
+    "aria-pressed, jamais par la couleur seule. Sous le nom, une liste écrite et reliée par aria-describedby : l'état " +
+    "de la ligne, puis au plus deux vérifications, chacune avec sa forme et ses mots ; la ligne ouverte passe sur la " +
+    "surface relevée.",
   networksStates: {
-    closed: "Fermées : complet, lien à corriger",
+    closed: "Fermées : complet et vérifié, lien à corriger, à compléter",
     open: "Une ligne ouverte",
     readOnly: "Lecture seule",
   },
-  networksNames: ["Instagram", "TikTok"],
+  networksNames: ["Instagram", "TikTok", "Facebook"],
+  networksCodes: ["instagram", "tiktok", "facebook"],
   networksComplete: "Complet",
+  networksIncomplete: "À compléter",
   networksWrongLink: "Lien à corriger",
+  networksAccountVerified: "Compte vérifié — Instagram, le 3 mars 2026",
+  networksAudienceRequested:
+    "Vérification de l'audience demandée le 1 décembre 2026",
+  networksAccountResume: "Vérification du compte à reprendre",
   networksPanel: "Les champs du réseau, posés par l'écran.",
   networksPrimary: (name: string) => `Compte principal : ${name}`,
   networksMakePrimary: (name: string) => `Faire de ${name} le compte principal`,
@@ -759,13 +770,7 @@ function NetworksDemo({
       }}
       onPrimary={setPrimary}
       onToggle={(id) =>
-        setOpen((previous) => {
-          const next = new Set(previous);
-          if (!next.delete(id)) {
-            next.add(id);
-          }
-          return next;
-        })
+        setOpen((previous) => new Set(previous.has(id) ? [] : [id]))
       }
       networks={TEXTS.networksNames.map((name, index) => {
         const id = `board-network-${cell}-${index}`;
@@ -775,20 +780,75 @@ function NetworksDemo({
           primary: id === primary,
           complete: index === 0,
           open: open.has(id),
-          summary:
-            index === 0 ? (
-              <StatusBadge tone="success" icon={CircleCheckIcon}>
-                {TEXTS.networksComplete}
-              </StatusBadge>
-            ) : (
-              <StatusBadge
-                tone="warning"
-                variant="text"
-                icon={TriangleAlertIcon}
-              >
-                {TEXTS.networksWrongLink}
-              </StatusBadge>
-            ),
+          icon: <NetworkIcon code={TEXTS.networksCodes[index]!} />,
+          statuses: [
+            index === 0
+              ? {
+                  id: "line",
+                  celebrates: true,
+                  content: (
+                    <StatusBadge
+                      tone="success"
+                      variant="text"
+                      icon={CircleCheckIcon}
+                    >
+                      {TEXTS.networksComplete}
+                    </StatusBadge>
+                  ),
+                }
+              : {
+                  id: "line",
+                  content: (
+                    <StatusBadge
+                      tone="warning"
+                      variant="text"
+                      icon={TriangleAlertIcon}
+                    >
+                      {index === 1
+                        ? TEXTS.networksWrongLink
+                        : TEXTS.networksIncomplete}
+                    </StatusBadge>
+                  ),
+                },
+            index === 0
+              ? {
+                  id: "account",
+                  content: (
+                    <StatusBadge
+                      tone="verified"
+                      variant="text"
+                      icon={BadgeCheckIcon}
+                    >
+                      {TEXTS.networksAccountVerified}
+                    </StatusBadge>
+                  ),
+                }
+              : index === 1
+                ? {
+                    id: "audience",
+                    content: (
+                      <StatusBadge
+                        tone="info"
+                        variant="text"
+                        icon={HourglassIcon}
+                      >
+                        {TEXTS.networksAudienceRequested}
+                      </StatusBadge>
+                    ),
+                  }
+                : {
+                    id: "account",
+                    content: (
+                      <StatusBadge
+                        tone="warning"
+                        variant="text"
+                        icon={CircleAlertIcon}
+                      >
+                        {TEXTS.networksAccountResume}
+                      </StatusBadge>
+                    ),
+                  },
+          ],
           children: (
             <p className="text-sm text-text-secondary">{TEXTS.networksPanel}</p>
           ),

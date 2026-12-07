@@ -2649,7 +2649,8 @@ Les groupes ne changent aucune URL : chemins localisés, `memberPageLocale` et r
    posé par le serveur demanderait une nouvelle route (G5) ou une route d'API pour un réglage
    cosmétique, et un nouveau cookie rouvre la politique des cookies (Lot 6).
 6. **Icônes** : `lucide-react`, déjà épinglée dans les deux fronts, par le seul module `icons.ts` de
-   chaque front (rendu obligatoire par ESLint) ; ni seconde bibliothèque, ni police d'icônes.
+   chaque front (rendu obligatoire par ESLint) ; ni seconde bibliothèque, ni police d'icônes. Exception : glyphes des
+   réseaux, tracés CC0 recopiés dans un module de données par front, en `currentColor`.
 7. **Mouvement** : les durées tombent déjà à zéro sous `prefers-reduced-motion` (`tokens.css`) ;
    sous KEO, **agrandissement au survol et soulèvement des cartes sous `motion-safe:` seulement**
    (F6, fondateur, 2026-10-29, amende l'arbitrage `chef-de-projet` du 2026-10-28 qui les excluait) ;

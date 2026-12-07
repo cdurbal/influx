@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { cn } from "@/components/ui/class-names";
 import { ChevronDownIcon, StarIcon } from "@/components/ui/icons";
 import {
+  NETWORK_HEAD_LINE_CLASSES,
   NETWORK_HEADING_CLASSES,
   NETWORK_LIST_CLASSES,
   NETWORK_PANEL_CLASSES,
@@ -13,11 +14,20 @@ import {
   networkHeadClasses,
   networkItemClasses,
   networkStarIconClasses,
-  networkSummaryClasses,
+  networkStatusClasses,
+  NETWORK_STATUSES_CLASSES,
 } from "./network-accordion-classes";
 import { passThroughOf, type PassThroughProps } from "./pass-through";
 
-/** One network of the list: the screen says its name, its state and what its panel holds. */
+/** One thing the head says under the name: a state of the line or of a verification, written, with its own icon. */
+export type NetworkAccordionStatus = {
+  id: string;
+  content: ReactNode;
+  /** The state that celebrates when its row becomes complete (it pops in, instantly under reduced motion). */
+  celebrates?: boolean;
+};
+
+/** One network of the list: the screen says its name, its states and what its panel holds. */
 export type NetworkAccordionItem = {
   id: string;
   /** The name of the network, with what tells two accounts of the same one apart. */
@@ -27,8 +37,10 @@ export type NetworkAccordionItem = {
   /** Everything the line asks is there: the row celebrates when it becomes so. */
   complete: boolean;
   open: boolean;
-  /** The state written in the head (a badge or a short word), absent when there is nothing to say. */
-  summary?: ReactNode;
+  /** The mark of the network, decorative, before the name. */
+  icon?: ReactNode;
+  /** What the head says under the name, in order: read with the name by the screen reader. Absent: nothing to say. */
+  statuses?: readonly NetworkAccordionStatus[];
   /** A field of the panel is in error. */
   error?: boolean;
   /** The `data-*` of the screen, set on the row. */
@@ -54,6 +66,11 @@ export type NetworkAccordionProps = {
   className?: string;
 };
 
+/** The id of the list of the states of a row, which describes the button that opens it. */
+export function networkStatusesId(id: string): string {
+  return `${id}-statuses`;
+}
+
 /** The id of the button that opens a row: where the screen sends the focus after a removal. */
 export function networkToggleId(id: string): string {
   return `${id}-toggle`;
@@ -76,9 +93,9 @@ function useFresh(key: string): readonly string[] {
 }
 
 /**
- * The networks of a creator, one row each (C44): the name opens the row (the screen decides how many stay open); the star
- * names the main account, said by its name and `aria-pressed`, never by its colour alone. A closed panel stays in the
- * page, hidden. The component holds no rule: which row is open, complete or in error is the screen's.
+ * The networks of a creator, one row each (C44): the mark and the name open the row (the screen decides how many
+ * stay open), the states of the row are written under them and read with the name; the star names the main account,
+ * said by its name and `aria-pressed`, never by its colour alone. A closed panel stays in the page, hidden. The component holds no rule: which row is open, complete or in error is the screen's.
  */
 export function NetworkAccordion({
   networks,
@@ -110,6 +127,8 @@ export function NetworkAccordion({
       {networks.map((network) => {
         const toggleId = networkToggleId(network.id);
         const panelId = `${network.id}-panel`;
+        const statusesId = networkStatusesId(network.id);
+        const statuses = network.statuses ?? [];
         const starLabel = network.primary
           ? labels.primary(network.name)
           : labels.makePrimary(network.name);
@@ -125,54 +144,61 @@ export function NetworkAccordion({
               className={networkHeadClasses(completed.includes(network.id))}
               data-network-head=""
             >
-              <h3 className={NETWORK_HEADING_CLASSES}>
+              <div className={NETWORK_HEAD_LINE_CLASSES}>
+                <h3 className={NETWORK_HEADING_CLASSES}>
+                  <button
+                    type="button"
+                    id={toggleId}
+                    aria-expanded={network.open}
+                    aria-controls={panelId}
+                    aria-describedby={
+                      statuses.length === 0 ? undefined : statusesId
+                    }
+                    onClick={() => onToggle(network.id)}
+                    className={NETWORK_TOGGLE_CLASSES}
+                  >
+                    {network.icon}
+                    {network.name}
+                  </button>
+                </h3>
                 <button
                   type="button"
-                  id={toggleId}
-                  aria-expanded={network.open}
-                  aria-controls={panelId}
-                  onClick={() => onToggle(network.id)}
-                  className={NETWORK_TOGGLE_CLASSES}
+                  aria-pressed={network.primary}
+                  aria-label={starLabel}
+                  title={starLabel}
+                  aria-describedby={primaryDescribedBy}
+                  disabled={readOnly}
+                  onClick={() => onPrimary(network.id)}
+                  className={NETWORK_STAR_CLASSES}
                 >
-                  {network.name}
+                  <StarIcon
+                    aria-hidden="true"
+                    className={networkStarIconClasses(
+                      network.primary,
+                      chosen.includes(network.id),
+                    )}
+                  />
                 </button>
-              </h3>
-              <button
-                type="button"
-                aria-pressed={network.primary}
-                aria-label={starLabel}
-                title={starLabel}
-                aria-describedby={primaryDescribedBy}
-                disabled={readOnly}
-                onClick={() => onPrimary(network.id)}
-                className={NETWORK_STAR_CLASSES}
-              >
-                <StarIcon
+                <ChevronDownIcon
                   aria-hidden="true"
-                  className={networkStarIconClasses(
-                    network.primary,
-                    chosen.includes(network.id),
-                  )}
+                  className={networkChevronClasses(network.open)}
                 />
-              </button>
-              {network.summary === undefined ||
-              network.summary === null ? null : (
-                <span
-                  className={networkSummaryClasses(
-                    completed.includes(network.id),
-                  )}
-                  data-network-summary=""
-                >
-                  {network.summary}
-                </span>
+              </div>
+              {statuses.length === 0 ? null : (
+                <ul id={statusesId} className={NETWORK_STATUSES_CLASSES}>
+                  {statuses.map((status) => (
+                    <li
+                      key={status.id}
+                      className={networkStatusClasses(
+                        status.celebrates === true &&
+                          completed.includes(network.id),
+                      )}
+                    >
+                      {status.content}
+                    </li>
+                  ))}
+                </ul>
               )}
-              <ChevronDownIcon
-                aria-hidden="true"
-                className={networkChevronClasses(
-                  network.open,
-                  network.summary === undefined || network.summary === null,
-                )}
-              />
             </div>
             <div
               id={panelId}

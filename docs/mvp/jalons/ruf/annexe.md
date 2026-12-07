@@ -279,5 +279,5 @@ pied « Revenir à mon profil » · 13 moment selon l'état serveur · 14 marque
 **Code** (`fix-11` à `fix-13`) : maquette § 7 ; aucune lecture serveur, route, champ, migration ni token neufs ; clés gelées (16, 26, 67) intactes.
 **Juriste (D34), avant `production`** : `creatorProfile:networks.verif.requested` (« Vérification du compte / de l'audience demandée le {date} ») et
 `networks.verif.resume` (« … à reprendre »), FR et EN ; question : le logo du réseau près de « Compte vérifié » peut-il faire croire à une certification par le réseau ?
-**Ouvert** : source et emplacement des glyphes (`architecte`, avant la ligne qui les pose) ; jalon de l'aperçu de marque (`chef-de-projet` puis fondateur) ;
+**Ouvert** : jalon de l'aperçu de marque (`chef-de-projet` puis fondateur) ;
 icônes ailleurs, décision d'ensemble après recette ; `visibility.on` sur un profil publié (relecture D48). Aucune question en attente du fondateur pour le code.

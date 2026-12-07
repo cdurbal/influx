@@ -374,6 +374,10 @@
       "stale": "Chiffres du {date}",
       "completed": "{network} est complet. Bravo !"
     },
+    "verif": {
+      "requested": "{level, select, audience {Vérification de l'audience demandée le {date}} other {Vérification du compte demandée le {date}}}",
+      "resume": "{level, select, audience {Vérification de l'audience à reprendre} other {Vérification du compte à reprendre}}"
+    },
     "removed": "Réseau {network} retiré."
   },
   "priorityMetrics": {

@@ -24,6 +24,7 @@ import { seedMember } from "./support/account";
 import { expectNoAxeViolation } from "./support/axe";
 import { expect, open, test, title } from "./support/journey";
 import { contrast, type Rgba, rgbaOf, settled } from "./support/rendering";
+import { expectHead } from "./support/verification";
 
 const COPY = {
   fr: { own: frCreatorProfile, brand: frBrandProfile },
@@ -735,6 +736,11 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
   await expect(
     instagram.getByLabel(new RegExp(`^${copy.networks.fields.handle.label}`)),
   ).toBeFocused();
+  // RUF-fix-13: a line still to fill says « to complete » in its head, with the mark of its network, and nothing of a
+  // verification nobody asked for.
+  await expectHead(instagram.locator("[data-network-head]"), [
+    copy.summary.incomplete,
+  ]);
   const fieldNames = await instagram
     .locator("input")
     .evaluateAll((inputs) =>
@@ -769,7 +775,7 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
   await typeIn(names.comments.label, "85");
   await expect(instagram.getByText(copy.issues.wrong_network)).toBeVisible();
   const head = instagram.locator("[data-network-head]");
-  await expect(head).toContainText(copy.networks.state.wrongLink);
+  await expectHead(head, [copy.networks.state.wrongLink]);
   await expect
     .poll(async () => (await linesOf(accountId))[0])
     .toMatchObject({
@@ -802,7 +808,7 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
   await expect
     .poll(async () => (await linesOf(accountId))[0]?.dated)
     .toBe(true);
-  await expect(head).toContainText(copy.summary.complete);
+  await expectHead(head, [copy.summary.complete]);
   await expect(announcer(page)).toHaveText(
     copy.networks.state.completed.replace("{network}", instagramName),
   );
@@ -835,6 +841,11 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
   await expectNoAxeViolation(page, "my creator profile, step 3, fr, 1440", {
     wcag22: true,
   });
+  await page.setViewportSize({ width: 375, height: 900 });
+  await expectNoAxeViolation(page, "my creator profile, step 3, fr, 375", {
+    wcag22: true,
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
 
   // Step 4 (CA26 to CA28): every label is about the audience; 140 in a dimension is refused and told, nothing of the
   // audience is saved meanwhile; 70 is accepted and the 30 left read "others", which the API says and the screen never
@@ -1188,9 +1199,9 @@ test("a creator in English: step 1 at 375 then 1 440 px, a step left with gaps, 
   await open(page, stepPath("en", 3));
   const youtube = page.locator('[data-network-line="youtube"]');
   // Figures past their 90 days are said on the head of the closed line.
-  await expect(youtube.locator("[data-network-head]")).toContainText(
-    copy.networks.state.stale.split("{")[0]!.trim(),
-  );
+  await expectHead(youtube.locator("[data-network-head]"), [
+    new RegExp(`^${copy.networks.state.stale.split("{")[0]!.trim()}`),
+  ]);
   await youtube
     .getByRole("button", {
       name: COPY.en.brand.reference.network.youtube,
@@ -1227,6 +1238,9 @@ test("a creator in English: step 1 at 375 then 1 440 px, a step left with gaps, 
     wcag22: true,
   });
   await page.setViewportSize({ width: 1440, height: 900 });
+  await expectNoAxeViolation(page, "my creator profile, step 3, en, 1440", {
+    wcag22: true,
+  });
   shown.push(await page.locator("main").innerText());
 
   // Steps 4 and 5 in English: the audience labels about the audience, the offer without a tariff.

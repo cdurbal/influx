@@ -33,6 +33,7 @@ import {
   COPY,
   EVIDENCE_FIXTURE,
   expectAxe,
+  expectHead,
   expectNothingForbidden,
   expectStateReadOnly,
   fixed,
@@ -46,9 +47,11 @@ import {
   refuseAsAgent,
   requestsOf,
   seedLines,
+  selectBranch,
   WIDTHS,
 } from "./support/verification";
 import enCreatorProfile from "@/locales/en/creator-profile.json" with { type: "json" };
+import frCreatorProfile from "@/locales/fr/creator-profile.json" with { type: "json" };
 
 /**
  * The send button, active and its colour transition over: the first piece enables it, and axe measures the
@@ -95,6 +98,13 @@ test("a creator proves the ownership of a network account in French, from the li
   // The line: nothing is verified, a row per level, the audience told to wait for the account BEFORE any
   // button (RG12), a line with no handle told so; no global badge anywhere (RG13).
   await open(page, NETWORKS_STEP.fr);
+  // The head of each row says its line and nothing of a verification nobody asked for, never « not verified »
+  // (RUF-fix-13).
+  const headOf = (code: string) =>
+    page.locator(`[data-network-line="${code}"] [data-network-head]`).first();
+  const toComplete = frCreatorProfile.summary.incomplete;
+  await expectHead(headOf("instagram"), [toComplete]);
+  await expectHead(headOf("tiktok"), [toComplete]);
   await openNetworkRow(page, "instagram");
   await expect(accountRow(page)).toContainText(copy.line.absent.account);
   await expect(audienceRow(page)).toContainText(
@@ -286,6 +296,12 @@ test("a creator proves the ownership of a network account in French, from the li
         " \\d{1,2}(er)? \\S+ 20\\d\\d",
     ),
   );
+  await expectHead(headOf("instagram"), [
+    toComplete,
+    new RegExp(
+      String.raw`^${fixed(selectBranch(frCreatorProfile.networks.verif.requested, "other"))} \d{1,2}(er)? \S+ 20\d\d$`,
+    ),
+  ]);
   await expectStateReadOnly(page, "fr");
 
   // The agent refuses for a reason about a piece, which an ownership does not hold (`missing_evidence`
@@ -328,6 +344,11 @@ test("a creator proves the ownership of a network account in French, from the li
   await expect(
     accountRow(page).locator('[data-request="refused"]'),
   ).toContainText(fixed(copy.state.refused));
+  // a refusal is taken up again from the head too (RUF-fix-13)
+  await expectHead(headOf("instagram"), [
+    toComplete,
+    selectBranch(frCreatorProfile.networks.verif.resume, "other"),
+  ]);
   // innerText reads what is shown only: the row opens first, or this would read nothing
   await openNetworkRow(page, "instagram");
   await expectNothingForbidden(page, "[data-verification-line=instagram]");
@@ -364,6 +385,28 @@ test("a creator proves the ownership of a network account in French, from the li
   await page.getByRole("link", { name: copy.hub.return }).click();
   await expect(title(page)).toHaveText(copy.hub.title);
   await open(page, NETWORKS_STEP.fr);
+  // the badge is told in the head, word for word and dated; the audience, which nobody asked for, says nothing
+  await expectHead(headOf("instagram"), [
+    toComplete,
+    new RegExp(
+      String.raw`^${copy.verif.badge.accountVerified.label
+        .split("{date}")[0]!
+        .replace("{network}", network)}\d{1,2}(er)? \S+ 20\d\d$`,
+    ),
+  ]);
+  // A second account of the same network says nothing of a verification: the line that speaks for the network keeps it
+  await withSql((sql) =>
+    seedNetworkLine(sql, accountId, "instagram", "camille_voyage"),
+  );
+  await reload(page);
+  const instagramHeads = page.locator(
+    '[data-network-line="instagram"] [data-network-head]',
+  );
+  await expect(instagramHeads).toHaveCount(2);
+  await expect(instagramHeads.first().locator("ul")).toContainText(
+    copy.verif.badge.accountVerified.label.split(" — ")[0]!,
+  );
+  await expectHead(instagramHeads.nth(1), [toComplete]);
   await expect(accountRow(page).locator("[data-badge]")).toContainText(
     copy.verif.badge.accountVerified.help,
   );

@@ -45,7 +45,9 @@ juriste.
 - Meta veut noir ou blanc (`text-primary` est un blanc nuancé) ; Snapchat sans contour : à
   vérifier.
 
-## Texte proposé (non inscrit)
+## Texte inscrit le 2026-12-07
+
+Inscrit par RUF `fix-13` dans `decisions-detail.md` § D97 (6) et `02` §21 point 6.
 
 D97, ajout : « Source des icônes soldée (`architecte`, 2026-12-06, `jalons/ruf/modele-icones.md`) :
 tracés Simple Icons CC0 recopiés, sans dépendance ; LinkedIn et inconnu en `Globe` ; taille et

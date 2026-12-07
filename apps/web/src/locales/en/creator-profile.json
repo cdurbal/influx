@@ -374,6 +374,10 @@
       "stale": "Figures from {date}",
       "completed": "{network} is complete. Well done!"
     },
+    "verif": {
+      "requested": "{level, select, audience {Audience verification requested on {date}} other {Account verification requested on {date}}}",
+      "resume": "{level, select, audience {Audience verification needs your attention} other {Account verification needs your attention}}"
+    },
     "removed": "{network} network removed."
   },
   "priorityMetrics": {

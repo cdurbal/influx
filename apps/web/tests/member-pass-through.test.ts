@@ -38,6 +38,7 @@ import { LayerBadge } from "@/components/member/ui/LayerBadge";
 import { LogoPlate } from "@/components/member/ui/LogoPlate";
 import { MediaGallery } from "@/components/member/ui/MediaGallery";
 import { NetworkAccordion } from "@/components/member/ui/NetworkAccordion";
+import { NetworkIcon } from "@/components/member/ui/NetworkIcon";
 import { Notice } from "@/components/member/ui/Notice";
 import { NumberedSteps } from "@/components/member/ui/NumberedSteps";
 import { OtpField } from "@/components/member/ui/OtpField";
@@ -362,6 +363,10 @@ const RENDERINGS = {
       onPrimary: () => undefined,
       labels: { primary: (name) => name, makePrimary: (name) => name },
     }),
+  ],
+  NetworkIcon: [
+    shape("glyph", NetworkIcon, { code: "instagram" }),
+    shape("globe", NetworkIcon, { code: "linkedin" }),
   ],
   Notice: [shape("notice", Notice, { tone: "info", children: "Body" })],
   NumberedSteps: [

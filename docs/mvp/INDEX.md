@@ -100,17 +100,17 @@
 | 2342 | 9 | ↳ 20.11 Points à faire valider par le fondateur |  |
 | 2351 | 13 | ↳ 20.12 Ce que cet addendum demande aux autres agents |  |
 | 2364 | 7 | ↳ Sources (vérifiées le 2026-09-24) |  |
-| 2371 | 404 | 21. Addendum du 2026-10-28 — D73 : charte KEO, mécanique technique (tokens, polices, gabarits) | RG7–RG107 |
+| 2371 | 405 | 21. Addendum du 2026-10-28 — D73 : charte KEO, mécanique technique (tokens, polices, gabarits) | RG7–RG107 |
 | 2384 | 7 | ↳ 21.1 Vocabulaire |  |
 | 2391 | 33 | ↳ 21.2 Frontière |  |
 | 2424 | 125 | ↳ 21.3 Tokens : un fichier, deux chartes, un attribut |  |
 | 2549 | 44 | ↳ 21.4 Polices |  |
-| 2593 | 115 | ↳ 21.5 Gabarits de page | RG28–RG107 |
-| 2708 | 23 | ↳ 21.6 Gardes et tests |  |
-| 2731 | 7 | ↳ 21.7 Découpage |  |
-| 2738 | 20 | ↳ 21.8 Risques et réversibilité | RG7 |
-| 2758 | 11 | ↳ 21.9 Ce que cet addendum demande aux autres agents |  |
-| 2769 | 6 | ↳ Sources (vérifiées le 2026-10-28) |  |
+| 2593 | 116 | ↳ 21.5 Gabarits de page | RG28–RG107 |
+| 2709 | 23 | ↳ 21.6 Gardes et tests |  |
+| 2732 | 7 | ↳ 21.7 Découpage |  |
+| 2739 | 20 | ↳ 21.8 Risques et réversibilité | RG7 |
+| 2759 | 11 | ↳ 21.9 Ce que cet addendum demande aux autres agents |  |
+| 2770 | 6 | ↳ Sources (vérifiées le 2026-10-28) |  |
 
 ## 03-matrice-des-droits-et-rls.md (~70k tokens)
 

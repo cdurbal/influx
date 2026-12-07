@@ -20,6 +20,7 @@ import {
   type UpdateCreatorNetworkBody,
 } from "@influx/contracts/creator-profile";
 import type { RelayResult } from "@influx/web-platform/relay-client";
+import type { HubRow } from "@/components/verification/verification-hub-view";
 
 // --- The draft of a line ---------------------------------------------------------------------
 
@@ -429,6 +430,68 @@ export function networkLineStateOf(
     holdsEveryPriorityFigure(line) &&
     line.figuresMeasuredAt !== null;
   return complete ? "complete" : null;
+}
+
+// --- What the head of a row says (E03.3, jalons/ruf fix-13; maquette profil-definitif §4) -----------------------
+
+/** The state of the line written in the head: the first that holds, never a missing field (RU-33). */
+export type HeadLineState = "wrongLink" | "stale" | "incomplete" | "complete";
+
+/** The two levels a head may speak of, in the order it says them. */
+export type HeadVerificationLevel = "account" | "audience";
+
+/**
+ * One thing the head of a row says, as data (the words are the screen's): the state of the line, then at most one
+ * thing per level of verification, account first. `badge`: a badge that is shown, active or to be refreshed or
+ * reconfirmed (the label is the badge's own); `requested`: a request sent, dated; `resume`: a request begun and
+ * not sent, a code that ran out, a refusal or a badge removed, to take up again.
+ */
+export type NetworkHeadStatus =
+  | { kind: "line"; state: HeadLineState }
+  | {
+      kind: "badge";
+      level: HeadVerificationLevel;
+      badge: NonNullable<HubRow["badge"]>;
+    }
+  | { kind: "requested"; level: HeadVerificationLevel; since: string }
+  | { kind: "resume"; level: HeadVerificationLevel };
+
+/**
+ * The statuses of the head of a row. `lineState` is that of `networkLineStateOf` (`null`: the line still misses
+ * something, it says « to complete »). `rows` are the verification rows of the network as « Mes vérifications »
+ * reads them, or `null` when this line does not speak for its network (the second account of a network held twice),
+ * when they are still being read or when the read failed: the head then says the state of the line alone, and never
+ * « not verified » for a level where nothing was asked. For a level, a request sent is said first (the latest
+ * thing), else the badge that is shown, else what is to be taken up again.
+ */
+export function networkHeadStatusesOf(
+  lineState: NetworkLineState,
+  rows: readonly HubRow[] | null,
+): readonly NetworkHeadStatus[] {
+  const statuses: NetworkHeadStatus[] = [
+    { kind: "line", state: lineState ?? "incomplete" },
+  ];
+  if (rows === null) {
+    return statuses;
+  }
+  for (const level of ["account", "audience"] as const) {
+    const row = rows.find(
+      (candidate) =>
+        candidate.level ===
+        (level === "account" ? "account_verified" : "audience_verified"),
+    );
+    if (row === undefined) {
+      continue;
+    }
+    if (row.request?.kind === "requested") {
+      statuses.push({ kind: "requested", level, since: row.request.since });
+    } else if (row.badge !== null) {
+      statuses.push({ kind: "badge", level, badge: row.badge });
+    } else if (row.request !== null || row.revocation !== null) {
+      statuses.push({ kind: "resume", level });
+    }
+  }
+  return statuses;
 }
 
 /** Whether a field of the line is in error: its head says so, open or not. */
