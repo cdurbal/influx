@@ -8,7 +8,7 @@
 | S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | fait | modele-secu.md : aucun veto ; 8 clés gelées ; date du badge gardée (RG53) ; nature publique hors C24 ; I-4 : 02 04 05 07 08 09 |
 | 00 | 00.md | commit | sonnet | medium | product-owner | fait | D98 écrite, D86 réalisée ; RG15 badge daté, S-1, S-3, S-8 ; EC-RUG-A-1, A-2, B-1 en R06b §8 (F1) ; règles F0 en §7 ; aucun texte réglementaire |
 | 01 | 01.md | commit | sonnet | high | expert-marketing | fait | textes.md : 184 nouvelles, 21 modifiées, 9 gelées intactes ; EC-RUG-01-1 à 7 à P ; aucun délai chiffré, aucun nom de commercial, aucune promesse du Lot 4 |
-| X1 | X1.md | commit | sonnet | high | dev-react-node | à faire | |
+| X1 | X1.md | commit | sonnet | high | dev-react-node | fait | member/wizard-steps.ts : états, compte, minutes, colonne ; enveloppes gardées, tests inchangés ; started reporté à 02 |
 | 02 | 02.md | commit | opus | high | dev-react-node | à faire | |
 | 03 | 03.md | commit | sonnet | high | dev-react-node | à faire | |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | |

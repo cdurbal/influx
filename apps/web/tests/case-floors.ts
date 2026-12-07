@@ -58,4 +58,5 @@ export const CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/verification-hub-view.test.ts": 15,
   "tests/verification-view.test.ts": 115,
   "tests/visual-compare.test.ts": 42,
+  "tests/wizard-steps.test.ts": 8,
 };

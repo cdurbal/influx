@@ -91,8 +91,8 @@ export function subEntriesOf(
   return pages.length > 1 ? pages : [];
 }
 
-/** The state of a step of a profile's wizard, as its segment of C41 shows it (`stepStatesOf`). */
-export type ProfileStepState = "current" | "done" | "gap" | "todo";
+/** The state of a step of a profile's wizard, as its segment of C41 shows it (`wizardStepStatesOf`). */
+export type WizardStepState = "current" | "done" | "gap" | "todo";
 
 /**
  * The third level of the column (D97 (2), amending D74): the steps of a profile's wizard under « Mon profil » / « Mon
@@ -100,8 +100,8 @@ export type ProfileStepState = "current" | "done" | "gap" | "todo";
  * `brandScreenOf`, `stepStatesOf`), never from a second logic; `review`: the entry « Vérifier et publier » / « … et
  * envoyer », at moment 1 alone, current on the review.
  */
-export type ProfileColumnSteps<Step extends number> = {
-  steps: readonly { step: Step; state: ProfileStepState }[];
+export type WizardColumnSteps<Step extends number> = {
+  steps: readonly { step: Step; state: WizardStepState }[];
   review: { current: boolean } | null;
 };
 

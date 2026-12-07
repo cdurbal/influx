@@ -19,7 +19,7 @@ import {
   UserRoundIcon,
   UsersIcon,
 } from "@/components/ui/icons";
-import type { ActivePlace, NavEntry, ProfileStepState } from "@/lib/member-nav";
+import type { ActivePlace, NavEntry, WizardStepState } from "@/lib/member-nav";
 import type { MemberPage } from "@/lib/member-paths";
 import {
   NAV_CELL_CLASSES,
@@ -78,7 +78,7 @@ export type MemberNavStep =
       href: string;
       number: number;
       label: string;
-      state: ProfileStepState;
+      state: WizardStepState;
       word: string;
     }
   | { kind: "review"; href: string; label: string; current: boolean };

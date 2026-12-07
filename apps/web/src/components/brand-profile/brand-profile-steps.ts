@@ -8,7 +8,13 @@ import type {
   BrandProfileResponse,
   UpdateBrandProfileBody,
 } from "@influx/contracts/brand-profile";
-import type { ProfileColumnSteps, ProfileStepState } from "@/lib/member-nav";
+import type { WizardColumnSteps, WizardStepState } from "@/lib/member-nav";
+import {
+  minutesLeftOf as wizardMinutesLeftOf,
+  stepsToCompleteOf as wizardStepsToCompleteOf,
+  wizardColumnOf,
+  wizardStepStatesOf,
+} from "@/components/member/wizard-steps";
 import type { WizardStepQuery } from "@/lib/member-paths";
 import type { DraftKey, FieldErrors, RequiredCode } from "./brand-profile-view";
 
@@ -205,24 +211,18 @@ export function queryOfScreen(screen: BrandScreen): WizardStepQuery | null {
 // --- The segments and the time (modele-ux.md §1, E10.1-S05, S06) ------------------------------------------------
 
 /** The state a segment shows: no memory of a visit, a step is done when nothing of it is missing (RUF-A §8). */
-export type StepState = ProfileStepState;
+export type StepState = WizardStepState;
 
 /** The current step; done without anything missing; a gap before the current one (on the review, all), to come after. */
 export function stepStatesOf(
   current: BrandStep | "review",
   missing: readonly RequiredCode[],
 ): Record<BrandStep, StepState> {
-  const states = {} as Record<BrandStep, StepState>;
-  for (const step of BRAND_STEPS) {
-    if (step === current) {
-      states[step] = "current";
-    } else if (missingOfStep(step, missing).length === 0) {
-      states[step] = "done";
-    } else {
-      states[step] = current === "review" || step < current ? "gap" : "todo";
-    }
-  }
-  return states;
+  return wizardStepStatesOf(
+    BRAND_STEPS,
+    current,
+    (step) => missingOfStep(step, missing).length > 0,
+  );
 }
 
 /**
@@ -234,30 +234,22 @@ export function stepStatesOf(
 export function columnStepsOf(
   screen: BrandScreen,
   missing: readonly RequiredCode[],
-): ProfileColumnSteps<BrandStep> | null {
-  if (screen.kind === "profile") {
-    return null;
-  }
-  const current = screen.kind === "step" ? screen.step : "review";
-  const states = stepStatesOf(current, missing);
-  const steps = BRAND_STEPS.map((step) => ({ step, state: states[step] }));
-  if (screen.kind === "step" && screen.edit) {
-    return { steps, review: null };
-  }
-  return { steps, review: { current: screen.kind === "review" } };
+): WizardColumnSteps<BrandStep> | null {
+  return wizardColumnOf(
+    BRAND_STEPS,
+    screen,
+    (step) => missingOfStep(step, missing).length > 0,
+  );
 }
 
 /** How many steps are to complete, as the meta says it (F0 Q6): the gaps. */
 export function stepsToCompleteOf(
   states: Readonly<Record<BrandStep, StepState>>,
 ): number {
-  return BRAND_STEPS.filter((step) => states[step] === "gap").length;
+  return wizardStepsToCompleteOf(BRAND_STEPS, states);
 }
 
 /** The minutes of the current step and of those after it: 8 on the first step (« in all »), then 5, then 1. */
 export function minutesLeftOf(current: BrandStep): number {
-  return BRAND_STEPS.filter((step) => step >= current).reduce(
-    (sum, step) => sum + STEP_MINUTES[step],
-    0,
-  );
+  return wizardMinutesLeftOf(BRAND_STEPS, STEP_MINUTES, current);
 }
