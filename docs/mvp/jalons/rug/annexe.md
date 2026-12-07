@@ -53,8 +53,10 @@ specs non touchées ; un dépassement est un arrêt. Visuel : local (+0 s CI). X
   `audience_country` servis par RUD-07, D93) ; filtres laissés de côté (E08-Q1, D87) ; C47 part UX (E07-Q11, Q14,
   `rub/modele-ux.md` §3). **Servies** par RUD-05 : E12-Q1 (`missingCount`), E18-Q5 (cycle, examens) ; **retirée** : E18-Q1
   (référence `CMP-…`) ; E08-Q6 : page de marque livrée par RUI-05.
-- **Ouvertes, à F0** : colonne (D97) ; E07-Q9, Q12, Q15, Q20, E18-Q6 (règles amendées) ; RU-35 (E08-Q2 tri, Q4 carte,
-  Q5 fiche close) ; E07-Q25 ; serveur (table étape par champ, `E07c` l. 79-81 ; test base CA2-bis).
+- **Soldées (F0, P, A, B, S, puis `RUG-00`, D98, 2026-12-07)** : colonne (D97, Q4 a) ; E07-Q9, Q12, Q15, Q20, E18-Q6 (règles
+  amendées) ; RU-35 (E08-Q2 tri, Q4 carte, Q5 fiche close : réponse unique) ; E07-Q25 (retirée jusqu'au Lot 4) ; serveur
+  (table étape par champ en `apps/web`, domaine intact ; test base CA2-bis en 06) ; E07-Q4, Q6, Q8, Q10, Q11, Q16, Q17 ;
+  E12-Q2 à Q5, Q9 ; E18-Q3, Q6, Q7, Q9, Q10, Q12. **Reste ouvert** : textes (01) ; écarts de `R06b` §8 (F1) ; RU-14 (F1).
 - **Reliquat repris** (`21` §8 l. 257, 260, 261, 270, 272) : copie `SaveStatus` de `CampaignFormScreen` (02) ;
   `ErrorNotice` non annoncé (`CampaignFormScreen`, `CampaignSubmitPanel` : 02, 05) ; `CampaignFeedCard` non migré (05,
   08 : C48) ; RUBS-4 (champs internes de campagne : filtre de sortie ou RLS, et test serveur) et RUBS-5 (`href`, `src`

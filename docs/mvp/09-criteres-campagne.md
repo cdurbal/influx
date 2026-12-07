@@ -173,6 +173,9 @@ suivantes sont réunies** : le **profil marque est publié** (`06` RG8), et **to
 obligatoires** dans les tableaux RG16, RG24, RG34, RG46, RG55, RG69 et RG76 sont renseignés. Le bouton
 « Soumettre ma campagne » reste visible en permanence, avec la liste nominative de ce qui manque —
 jamais désactivé sans explication.
+*(RUG-00, D98, 2026-12-07)* L'envoi vit **sur « Vérifier et envoyer » seul** ; sur les étapes de saisie, un lien permanent
+« Voir ce qu'il reste » mène à cette page, qui porte la liste nominative avec un lien par champ. Le bouton reste actif ; si le
+profil n'est pas publié, il est **remplacé** par l'explication de CA2-bis. Le serveur refuse dans tous les cas.
 
 **RG5** — **Aucune campagne ne devient visible d'un créateur sans décision humaine.** La publication
 est prononcée par un rôle `agent` ou `admin`, jamais par un automatisme, jamais par expiration d'un
@@ -184,6 +187,9 @@ pas par l'application.
 une campagne en **revue renforcée** (RG85), parce qu'elle appelle une attention plus longue. Au-delà de **3 jours
 ouvrés**, l'entrée remonte en alerte sur le tableau de bord du backoffice. Ces trois valeurs sont
 **des paramètres en table**, pas des constantes (**Q9**).
+*(RUG-00, D98, 2026-12-07)* **Écrans de la marque sans chiffre** (E07.6, E07.7, E12, E18 ; RU-29) : aucune lecture ne sert ces
+paramètres ; le délai ordinaire se dit par une formule sans chiffre, la revue renforcée par « relecture plus attentive », côté
+marque seulement, jamais sur une carte, l'aperçu ni l'espace créateur (RG98). Les valeurs ci-dessus restent celles du backoffice.
 
 **RG7** — Sur une campagne **déjà publiée**, les champs se répartissent en deux régimes :
 
@@ -246,7 +252,9 @@ campagnes le jour de son ouverture.
 
 ### B — Bloc 1 : identification
 
-**RG16** — Le bloc « identification » comporte **exactement** ces champs :
+**RG16** — Le bloc « identification » comporte **exactement** ces champs *(RUG-00, D98 : un format décoché est retiré de la
+charge envoyée et gardé tant que la page reste ouverte, jamais envoyé s'il est décoché ; le groupe « Contenus livrés à la marque »
+(UGC) est visible dès un réseau coché ou un format UGC choisi)* :
 
 | Champ | Caractère | Couche | Format | Pourquoi ce champ existe |
 |---|---|---|---|---|
@@ -675,6 +683,9 @@ table**, jamais un déploiement (**Q10**).
 **RG80** — La campagne annonce en toutes lettres que **candidater n'ouvre aucune conversation** : une
 candidature est examinée par un commercial INFLUX, qui décide de l'ouverture de la mise en relation
 (**A9**). Laisser croire à un contact direct produirait un abandon massif au premier écran du Lot 4.
+*(RUG-00, D98, 2026-12-07)* L'annonce vit **sur la fiche créateur** (bloc « Pour candidater », avec la mention « À négocier avec
+votre commercial »), au-dessus du bouton de candidature au Lot 4 ; elle n'est plus dans le formulaire de la marque, où l'aperçu
+« Ce que voit un créateur » est relié depuis « Vérifier et envoyer » par un lien permanent (RG102).
 
 **RG81** — **Une campagne ne comporte aucun moyen de contacter la marque** : aucun bouton, aucune
 adresse, aucun lien, aucun formulaire externe, aucune coordonnée d'interlocuteur (`06` RG40). Le seul
@@ -894,7 +905,8 @@ livrables. La soumission, elle, reste une action explicite.
 `campaign.budget.totalInternal` sont suspendues ; `bandBrand`, `negotiate` et `internalPilot` les remplacent.*
 
 **RG110** — Accessibilité : chaque champ porte une étiquette visible et l'indication de ce qui est
-publié ou interne ; un champ en erreur pointe vers son message ; le focus va au premier champ
+publié ou interne *(RUG-00, D98 : « chaque champ » devient « chaque bloc de l'étape, relié à ses champs par `aria-describedby` »,
+étiquette entière, jamais « Public » ni « Interne » seul)* ; un champ en erreur pointe vers son message ; le focus va au premier champ
 invalide ; les contrastes respectent WCAG AA ; **le vert de marque n'est jamais le seul porteur d'un
 état** — les six états portent chacun un libellé écrit. Toutes les couleurs, tailles et espacements
 passent par les tokens (`design-system-influx`).
@@ -1032,6 +1044,9 @@ une campagne, *alors* l'action est refusée **côté serveur** avec le message
 elle crée une campagne, *alors* le brouillon est créé et enregistré normalement, et l'écran indique
 qu'elle pourra le faire valider une fois son profil publié, avec le lien vers les informations
 manquantes du profil.
+*(RUG-00, D98, 2026-12-07 ; D86 réalisée)* À « Vérifier et envoyer » et sur la liste, l'explication **remplace** le bouton selon
+l'état du profil : brouillon ou refusé, la phrase et le lien vers les manques ; en validation, la phrase sans lien ; suspendu, un
+message neutre sans motif ni lien. Aucun délai chiffré.
 
 **CA3** — *Étant donné* une campagne à laquelle il manque les droits d'usage et la période de
 publication, *quand* la marque la soumet, *alors* le message nomme **les deux** champs manquants et la

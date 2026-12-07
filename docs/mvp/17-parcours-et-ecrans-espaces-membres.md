@@ -846,6 +846,39 @@ Réponse sous 1 jour ouvré. »
 
 ### 4.3 M3 — Créer une campagne : 8 blocs, 5 étapes, un brouillon permanent
 
+*(RUG-00, D98, 2026-12-07)* **Campagne en assistant** (E07.1 à E07.7). Ce qui suit prévaut sur le dessin ci-dessous (étapes
+en bandeau, récapitulatif « ce que voit un créateur » dans l'étape budget, « Soumettre » partout) :
+
+- **Cinq étapes** puis « Vérifier et envoyer », à `/campagnes/[id]` · `/campaigns/[id]`, étape dans `?step=` (`1` à `5`,
+  `verifier` · `review`). Sans `?step`, un brouillon reprend à la **première étape ayant un manque** (`missingRequired`, jamais
+  recalculé), à « Vérifier » si aucune ; `?step` invalide : reprise. Navigation libre, segments en liens (D89). État d'un
+  segment : **faite** = aucun manque et un champ renseigné ; **à compléter** = un manque et un champ renseigné, ou étape qui
+  précède la courante ; **à faire** = sinon. Refusée : reprise, motif en tête. Focus jamais au premier chargement.
+- **Colonne** (D97 étendue, F0 Q4 a) : sous l'entrée « Campagnes », les cinq étapes et « Vérifier et envoyer » en troisième
+  niveau, pendant la saisie et la correction d'un brouillon ou d'une campagne refusée seulement ; segments de C41 masqués dès
+  1 024 px. Rien sur E07.7 ni sur la fiche.
+- **L'envoi vit sur « Vérifier » seul** (E07-Q15, `09` RG4) ; sur les étapes 1 à 5, un lien permanent « Voir ce qu'il reste » mène
+  à E07.6, qui porte la liste nominative des manques avec un lien par champ. Bouton actif, jamais désactivé muet.
+- **Profil non publié** (D86, E07-Q16) : sur E07.6, le bouton est **remplacé** par l'explication « Vous pourrez faire valider
+  cette campagne une fois votre profil publié » et, si le profil est en brouillon ou refusé, le lien « Compléter mon profil de
+  marque » ; en validation : même promesse, sans lien ; suspendu : message neutre, sans motif ni lien. Le serveur refuse toujours
+  (`09` CA2).
+- **Déclaration RG85** en tête de E07.6, avant les actions, seulement si la catégorie est sensible ; texte de la base mot pour mot,
+  case jamais pré-cochée. « Relecture plus attentive » sans chiffre ; aucun délai chiffré (RU-29, E07-Q17).
+- **« Ce que voit un créateur » et RG80 hors du formulaire** (E07-Q9) : l'aperçu est relié depuis E07.6 par un lien permanent ;
+  RG80 vit sur la fiche créateur. Plus de récapitulatif dans l'étape budget. « Jamais replié » devient « lien permanent, jamais
+  caché ». Aucun montant côté créateur (D48, D78).
+- **Étiquette de couche par bloc** (E07-Q12, `09` RG110) ; encadré « Interne » pour référence, budget, devise, tranche ; **nature
+  et nombre de créateurs hors de l'encadré, sous « Public »** (RU-31).
+- **Format décoché** retiré de la charge envoyée, gardé tant que la page reste ouverte (E07-Q6) ; **éléments attendus** : quatre
+  cases au plus, au repli de l'étape 5 (E07-Q4) ; **dates** : ordre et 12 mois en erreur liée au champ, date passée en avertissement.
+- **Récapitulatif de E07.6** : celui de la maquette plus le délai de validation du créateur (E07-Q20) ; le reste se relit par
+  « Modifier » et par l'aperçu. Carte de campagne « comme un créateur » lue de `creator-view` seul ; sans marque publiée : plaque
+  neutre « Votre marque », ni logo ni badge.
+- « Votre commercial vous présente les candidatures » (E07-Q25) **retirée jusqu'au Lot 4**. Bascule « Aperçu » des étapes 1 et 3 :
+  non construite (EC-RUG-B-1).
+
+
 Les 8 blocs de `09` représentent une quarantaine de champs. Les présenter sur une page unique fait
 abandonner ; les présenter en 8 étapes donne l'impression d'un dossier administratif. **Découpage
 retenu : 5 étapes**, regroupées par question posée à la marque, avec navigation libre entre étapes.
@@ -1306,6 +1339,23 @@ est conservé** · *refusé* motif typé, visible du seul déposant · *succès*
 
 ### 4.9 Les autres écrans de l'espace marque
 
+*(RUG-00, D98, 2026-12-07)* **Liste et fiche de campagne de la marque** (E12.1, E18.1). Prévaut sur les deux premières lignes du
+tableau :
+
+- **Liste** : trois groupes ; brouillon : la ligne rouvre à la **reprise** ; refusée avec `followUp = contact` : `refusal.contact`
+  **à la place** de « Corriger » (ni lien ni geste), `fix` : « Corriger » mène à « Vérifier » ; notice D86 dès que le profil n'est
+  pas publié, **quel que soit le contenu de la liste**, création toujours possible (D86) ; « Motif : » puis le motif typé, le
+  message de l'agent seulement pour `illicit_content` et `other` ; aucun chiffre de délai.
+- **Fiche** (« fiche et aperçu », au lieu de « les 8 blocs ») : toute valeur que l'aperçu ne montre pas reste sur la fiche
+  (référence interne, tranche, valeur du produit et devise, plafond), sous l'encadré « Interne » ; ni notes (non servies à la
+  marque) ni budget total (jamais saisi, EC-L3B-10-1) ; les valeurs publiques absentes se lisent à l'aperçu, en un geste.
+  « Clôturée » partout (plus « Close »). Jours restants en dates civiles.
+- **Cycle** : « Reprendre » seulement si la pause vient de la marque ; pause d'INFLUX ou sans origine : phrase, sans nom
+  (RU-37), sans bouton. Clôture : même case et même texte à toutes les largeurs, bouton réel, irréversible dit à l'écran. Historique
+  daté (C53 membre), sans acteur ni lecture.
+- Aperçu « Ce que voit un créateur » : même onglet, retour « Retour à la campagne ».
+
+
 | Écran | Contenu | Points de vigilance | Règles |
 |---|---|---|---|
 | Liste des campagnes | Une ligne par campagne : titre, **état écrit**, date, nombre de relations ouvertes, plafond atteint le cas échéant | Le nombre de candidatures reçues est visible **de la marque** ; jamais du créateur | `09` RG3, RG82 |
@@ -1694,6 +1744,19 @@ transitoire est un mensonge) · *succès* enregistrement automatique, horodaté.
 
 ### 5.5 C5 — Le fil des campagnes
 
+*(RUG-00, D98, 2026-12-07)* **Fil de campagnes** (E08.1). Prévaut sur le dessin et le tableau ci-dessous (net estimé, fourchette,
+« Récentes », filtres) : au pilote, **aucun montant** (D48, D78).
+
+- **Carte** (`11` RG15 amendée) : titre ; marque (nom, logo, icône « Marque vérifiée » **avec sa date**, `06` RG53) ; échéance ;
+  réseau et contenus, **avec la nature de la rémunération et « À négocier avec votre commercial » sur la même ligne** ; pays
+  d'audience ; thématiques. Retirés de la carte (ils restent sur la fiche) : taille, secteur, période, date de publication.
+  **La mention « réservée aux profils vérifiés » n'est pas rendue** : aucun champ servi (S-8). Aucun compteur (RG25).
+- **Tri** : `recent` par défaut, deux tris, liste « Trier par », libellé court « Date limite proche » ; aucune pondération (D11).
+  Filtres : hors jalon (D87).
+- Campagne close : atténuée, « Candidatures closes », sans lien (RG26). Fiche close, inconnue, en pause, marque suspendue :
+  une réponse unique « n'est plus ouverte » (RG24).
+
+
 ```
 Mobile 375
 ┌───────────────────────────────┐
@@ -1748,6 +1811,14 @@ bandeau + réessayer, filtres conservés · *campagne disparue* « Cette campagn
 jamais une erreur technique (`11` RG24).
 
 ### 5.6 C6 et C7 — Fiche de campagne et candidature
+
+*(RUG-00, D98, 2026-12-07)* **Fiche créateur** (E08.2) : titre, notices `campaign.usageRights.warning` (RG40) et
+`campaign.disclosure.notice` (RG32) **sous la tête, avant « L'essentiel », jamais repliées**, mot pour mot. Aucun montant (D48, D78).
+Un bloc **« Pour candidater »** clôt la colonne à toute largeur : `campaign.application.validationNotice` (RG80) puis
+« À négocier avec votre commercial » ; la candidature ouvre au Lot 4. Aucun contact de la marque, aucun site (RG81, RU-23).
+Fiche inconnue, close, en pause ou marque suspendue : « n'est plus ouverte » (RG24). Aperçu côté marque : même composition,
+bandeau avant le `h1`, bouton « Voir mon profil » rendu en texte inerte avec sa phrase.
+
 
 **Fiche.** Tout ce que la carte porte, plus le brief détaillé, le produit, les droits d'usage, les
 langues et le bloc marque **sans coordonnées** (`11` RG16, `06` RG74). Trois encarts obligatoires :

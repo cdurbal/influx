@@ -2038,6 +2038,14 @@ format décoché non envoyé · **RUF-T4** : couples N1 à N3 des états de maqu
 maquette · **RUF-T6** : champs « INFLUX seulement » absents des lectures de l'autre partie, dont le domaine du site (marqueur de
 T1) · **RUF-AX** : axe 0 à 375 et 1 440, FR et EN.
 
+**Familles du jalon RUG (D98).** Détail, niveaux, commits, planchers et budget e2e (+20 s au plus) : `jalons/rug/annexe.md`
+§ Tests. **RUG-T1** : 8 clés réglementaires gelées (`jalons/rug/modele-secu.md` §1), FR et EN, visibles sans geste ; déclaration
+RG85 non cochée à chaque arrivée · **RUG-T2** : aucun champ perdu (chaque champ du `PATCH` de campagne a son étape, table de
+`modele-archi.md` §2) · **RUG-T3** : mêmes appels et mêmes corps, format décoché non envoyé, un seul envoi à la fois · **RUG-T4** :
+couples N1 à N3 des 21 états, `E2E_VISUAL=app`, local · **RUG-T5** : états sans maquette · **RUG-T6** : CA2-bis, brouillon créé
+avec un profil non publié, envoi refusé (base) · **RUG-T7** : aucun montant côté créateur (T16, E08 et aperçu) · **RUG-AX** :
+axe 0 à 375 et 1 440, FR et EN.
+
 ---
 
 **Ce document ne modifie aucun autre fichier.** Il n'introduit aucun code applicatif, aucune migration

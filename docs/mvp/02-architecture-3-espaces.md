@@ -2637,7 +2637,12 @@ Les groupes ne changent aucune URL : chemins localisés, `memberPageLocale` et r
    profil » / « Mon profil de marque », aux seuls moments 1 (assistant) et 3 (modification d'une
    étape) ; fonction pure du moment (état serveur seul) dans `member-nav.ts`, alimentée par la source
    des segments de C41 ; « Mon profil » devient ancêtre, l'étape affichée porte le seul
-   `aria-current` ; masquée sous `lg` comme les sous-entrées ; aucune lecture serveur nouvelle.
+   `aria-current` ; masquée sous `lg` comme les sous-entrées ; aucune lecture serveur nouvelle. *(D98,
+   RUG-00, 2026-12-07)* **Étendu à la campagne** : les cinq étapes et « Vérifier et envoyer » de l'assistant de
+   campagne sont une `<ul>` « Étapes » imbriquée sous l'entrée « Campagnes » (qui n'a qu'une page,
+   `/campagnes/[id]` y vaut l'entrée), pour un brouillon ou une campagne refusée dont l'écran est une étape ou
+   « Vérifier » ; rien sur l'écran « envoyée » ni sur la fiche ; l'entrée devient ancêtre, l'étape affichée porte
+   le seul `aria-current` ; même source que les segments de C41 (logique d'étape partagée, X1).
 4. Grille et tokens : `lg:grid-cols-(--grid-member-shell)` ; `--size-member-rail` (16 rem, `17`
    §2.3), `--size-nav-bottom-height` (3,5 rem) et `--z-nav-bottom` (90) de `17` §8.2 ; colonne
    `lg:sticky lg:top-0 lg:h-dvh` ; marge basse de `main` sous `lg` ; zone de geste iOS par une règle de

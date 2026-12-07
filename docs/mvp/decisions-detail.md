@@ -890,7 +890,7 @@
 
 **Arbitre** : fondateur
 
-**Statut** : **Tranchée le 2026-11-22**, non réalisée
+**Statut** : **Tranchée le 2026-11-22** ; **réalisée par RUG (D98)** : règle et écrans écrits le 2026-12-07 (`17` §4.3, §4.9 ; `09` RG4), code RUG-05 et RUG-06, preuve base CA2-bis en RUG-06
 
 **Énoncé** : (1) une marque crée, complète et enregistre un brouillon de campagne quel que soit l'état de son profil ; (2) la soumission reste refusée côté serveur tant que le profil n'est pas publié (CA2 inchangé, `profile_not_published`) ; (3) l'écran le dit au bon moment : « Vous pourrez faire valider cette campagne une fois votre profil publié », avec le lien vers les informations manquantes du profil et le délai d'examen de la file
 
@@ -1134,3 +1134,24 @@
 **Conséquences** : `02` §21.5 point 3 et `20` §11.8 (sous-entrée de navigation) amendés ; `CLAUDE.md` §4 et §9 à amender par l'agent principal sur accord du fondateur ; `22-refonte-ux-ui/06b` §7 (écarts accordés) ; annexe de RUF § Extension RUF-X ; lignes `fix-11` à `fix-13` de RUF ; revue groupée `testeur` + `expert-cybersecurite` et attestation I-4 avant `production` (D71)
 
 **Échéance** : avant la clôture de RUF
+
+## D98 — Lot 3bis, jalon RUG : campagnes, assistant, liste, fiches, fil (accord de démarrage et arbitrages)
+
+**Sujet** : accord de démarrage du code de RUG (D87) et arbitrages des 11 écrans E07.1 à E07.7, E12.1, E18.1, E08.1, E08.2 et de l'aperçu « Ce que voit un créateur » ; arbitrages écrits dans `jalons/rug/modele-po.md` (`product-owner`), `modele-archi.md` (`architecte`), `modele-ux.md` (`expert-ux`) et `modele-secu.md` (`expert-cybersecurite`), reportés dans `17` §4.3, §4.9, §5.5, §5.6, `09` RG4, RG6, RG16, RG80, RG110, `11` RG15, RG16, `02` §21.5, `20` §11.8, `18` §12.8, `22-refonte-ux-ui/06a` (RU-29, RU-32, RU-35) et `06b` §4, §7, §8
+
+**Arbitre** : fondateur (F0), `product-owner` (règles), `architecte` (mécanique), `expert-ux` (formes), `expert-cybersecurite` (relecture, veto sur `production`)
+
+**Statut** : **Tranchée le 2026-12-07** (F0 et arbitrages) ; code à venir (RUG-X1, RUG-02 à RUG-09). **Réalise D86** (brouillon avant publication du profil). **Amende D97** (troisième niveau de la colonne étendu à la campagne) et D96 (`?step=` étendu à la campagne)
+
+**Énoncé** :
+(1) **F0, réponse du fondateur, mot pour mot : « oui aux 4 points » (Q4 a, Q6, Q8, Q9), puis « oui à tout » (Q1, 2, 3, 5, 7, 10) (2026-12-07)**, aux questions de `jalons/rug/F0.md` ; Q11 : pile Supabase locale active (constat). Sens : démarrage (11 écrans, aperçu, C53 membre, un seul fil) ; textes anglais relus à F1 ; une seule recette ; colonne (D97) en variante a, étapes de l'assistant de campagne en troisième niveau sous « Campagnes », segments masqués dès 1 024 px ; règles amendées comme les maquettes (envoi sur « Vérifier » seul, aperçu et RG80 hors du formulaire, étiquette de couche par bloc, récapitulatif de la maquette plus le délai de validation, fiche E18 de la maquette complétée par l'aperçu) ; fil : tri `recent` gardé, carte RG15 amendée, fiche close : réponse unique gardée (RG24) ; « Votre commercial vous présente les candidatures » (E07-Q25) retirée jusqu'au Lot 4 ; aucune route, champ ni migration, hors test base CA2-bis, `db-tests` de preuve si S et table étape par champ si A ; X1 (logique d'étape partagée, RUFT-12) avant le troisième assistant ; budget e2e +20 s contre le run 47750672053
+(2) **Règles, `product-owner`** : format décoché retiré de la charge et gardé tant que la page reste ouverte ; reprise à la première étape avec manque ; profil non publié : le bouton d'envoi est remplacé par l'explication D86, `suspended` neutre ; aucun délai chiffré ; `contact` : `refusal.contact` sans « Corriger » ; « Reprendre » si la marque a mis en pause seulement ; « Clôturée » partout ; carte RG15 amendée, **le badge gardé avec sa date** ; tri `recent`, deux tris
+(3) **Architecture, `architecte`** : `?step=` (`1` à `5`, `verifier`) par `history.pushState`, `flush()` ; **table étape par champ en `apps/web`, domaine intact**, ordre servi intact ; colonne sous « Campagnes » ; E18 hors `CampaignReadBody` ; carte de E07.6 de `creator-view` seul ; C53 membre ; **aucune route, aucun champ, aucune adresse**
+(4) **UX, `expert-ux`** : cadre C41 et colonne ; classement d'écran par nombre de choix servis ; notice D86 par état ; carte sans marque publiée à la plaque « Votre marque » ; bloc « Pour candidater » ; **aucun token neuf** ; bascule « Aperçu » des étapes 1 et 3 non construite (EC-RUG-B-1)
+(5) **Sécurité, `expert-cybersecurite`** : **aucun veto** ; **8 clés gelées** (valeurs de `70c12594`), visibles sans geste ; **date du badge gardée** (`06` RG53) ; nature et nombre de créateurs **publics, hors C24** (S-1) ; ni notes ni budget total sur E18 (S-3) ; « réservée aux profils vérifiés » : aucun champ servi, jamais rendue (S-8) ; déclaration RG85 de la base, case décochée à chaque arrivée ; fiche close : accord ; **I-4** pour 02, 04, 05, 07, 08, 09
+
+**Ce qui reste ouvert** : textes (`expert-marketing`, 01) ; écarts de `06b` §8 (accord du fondateur à F1) ; RU-14 et recette à F1 ; avis du juriste (D34) sur le badge ; `expert-conformite-rgpd` avant `production` (Lot 6)
+
+**Conséquences** : spécifications amendées par `RUG-00` avant tout code (règle d'or) ; `CLAUDE.md` §4 et §9 à amender par l'agent principal sur accord du fondateur ; revue groupée R et attestation I-4 avant `production` (D71)
+
+**Échéance** : avant le Lot 4

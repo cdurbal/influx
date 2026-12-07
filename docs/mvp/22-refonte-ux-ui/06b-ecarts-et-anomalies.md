@@ -65,6 +65,7 @@
 | `17` §0, §2.3 à §2.5, §3.1, §3.4, §3.5, §4.1, §5.1, §6.0 à §6.4 ; `05` RG2, RG67, RG115 ; `20` §11.5, §11.8 ; `18` §12.8. **Amendés par `RUE-00`**, 2026-12-02 | Accueils au statut servi, entrée, E11.7, compte, composants C43, C50, C65, familles RUE-T1 à T4 | D94, D87 |
 | `17` §4.2, §5.3, §5.6, §6.0 ; `08` §J ; `18` §12.8. **Amendés par `RUI-00`**, 2026-12-04 | « Mes vérifications », demande au geste, page de marque, « Marque vérifiée » au gabarit E14, familles RUI-T1 à T5 | D95, D87 |
 | `17` §4.2, §5.2, §5.3 ; `07` RG2, RG4, RG21, RG43, RG89 à RG91, RG112 ; `06` RG2, RG5, RG9, RG15, RG27, RG57, RG61, RG62, RG84, RG85 ; `18` §12.8. **Amendés par `RUF-00`**, 2026-12-05 | Profils en assistants, écran par état, action en fin d'assistant, jauge retirée des profils, étiquettes par étape, familles RUF-T1 à T6 | D96, D87 |
+| `17` §4.3, §4.9, §5.5, §5.6 ; `09` RG4, RG6, RG16, RG80, RG110, CA2-bis ; `11` RG15, RG16 ; `02` §21.5 ; `20` §11.8 ; `18` §12.8. **Amendés par `RUG-00`**, 2026-12-07 | Campagne en assistant, envoi sur « Vérifier » seul, explication D86, colonne à trois niveaux, liste, fiche, fil, carte RG15, familles RUG-T1 à T7 | D98, D86, D87 |
 
 ## 5. Données affichées et non servies
 
@@ -302,9 +303,30 @@ Un écart à une maquette n'existe qu'inscrit ici, avec l'accord du fondateur.
 | 2026-12-06 | E03.6, E03.7 | Remplacées par l'aperçu « Mon profil » ; `/compte/profil/apercu` redirige | D97 (4) ; hyp. 9, 10 | Fondateur, après maquette profil-definitif, 2026-12-06 (« oui aux trois ») |
 | 2026-12-06 | Aperçu créateur (écran 15) | `h1` « Mon profil » au lieu du titre de l'aperçu ; un lien « Modifier » par élément (aucun en attente ni suspendu) ; bloc « Publier » en tête en brouillon complet et refusé | D97 (1), (4) ; hyp. 10, 11 | Fondateur, après maquette profil-definitif, 2026-12-06 (« oui aux trois ») |
 | 2026-12-06 | E03, E10 : boutons du cadre | Étape, Continuer et Précédent attendent la fin des sauvegardes en vol (`EC-RUF-fix-9-1`, contre `modele-archi.md` §1 « sans attente ») | D97 (7) ; fix-9 | Fondateur, après maquette profil-definitif, 2026-12-06 (« oui aux trois ») |
+| 2026-12-07 | E07.1 à E07.6 : bouton d'envoi | Envoi sur « Vérifier et envoyer » seul ; lien permanent « Voir ce qu'il reste » sur les étapes ; profil non publié : bouton remplacé par l'explication D86 | E07-Q15, E07-Q16, `09` RG4, CA2-bis | Fondateur, F0 de RUG, 2026-12-07 (« oui aux 4 points », puis « oui à tout ») ; D98 |
+| 2026-12-07 | E07.4, E07.6 : « Ce que voit un créateur », RG80 | Hors du formulaire ; aperçu relié par un lien permanent depuis E07.6 ; RG80 sur la fiche créateur | E07-Q9, `09` RG80, RG102 | Fondateur, F0 de RUG, 2026-12-07 (« oui aux 4 points », puis « oui à tout ») ; D98 |
+| 2026-12-07 | E07.1 à E07.5 : étiquette de couche | Une étiquette par bloc de l'étape, reliée à ses champs (et non par champ) | E07-Q12, `09` RG110 | Fondateur, F0 de RUG, 2026-12-07 (« oui aux 4 points », puis « oui à tout ») ; D98 |
+| 2026-12-07 | E07.6 : récapitulatif | Récapitulatif de la maquette plus le délai de validation du créateur ; le reste par « Modifier » et par l'aperçu | E07-Q20 | Fondateur, F0 de RUG, 2026-12-07 (« oui aux 4 points », puis « oui à tout ») ; D98 |
+| 2026-12-07 | E18.1 : fiche de campagne | Fiche de la maquette complétée par l'aperçu ; ni notes ni budget total sur la fiche (S-3) ; nature et nombre de créateurs hors de l'encadré interne (S-1) | E18-Q6, RU-31, RUG-S §7 | Fondateur, F0 de RUG, 2026-12-07 (« oui aux 4 points », puis « oui à tout ») ; D98 |
+| 2026-12-07 | E08.1 : carte de campagne | Carte RG15 amendée : nature de la rémunération et « À négocier avec votre commercial » sur la ligne des contenus ; badge gardé avec sa date ; taille, secteur, période et date de publication retirés ; « réservée aux profils vérifiés » non rendue (aucun champ servi) | E08-Q4, RU-35, `11` RG15, RUG-S S-2, S-8 | Fondateur, F0 de RUG, 2026-12-07 (« oui aux 4 points », puis « oui à tout ») ; D98 |
+| 2026-12-07 | E08.1 : tri | Tri `recent` gardé, deux tris, libellé court « Date limite proche » | E08-Q2, `11` RG33 | Fondateur, F0 de RUG, 2026-12-07 (« oui aux 4 points », puis « oui à tout ») ; D98 |
+| 2026-12-07 | E08.2 : fiche close | `fiche-close` non construit : réponse unique « n'est plus ouverte » (RG24) | E08-Q5, RUG-S §3 | Fondateur, F0 de RUG, 2026-12-07 (« oui aux 4 points », puis « oui à tout ») ; D98 |
+| 2026-12-07 | E07 : phrase de candidature | « Votre commercial vous présente les candidatures » retirée jusqu'au Lot 4 | E07-Q25 | Fondateur, F0 de RUG, 2026-12-07 (« oui aux 4 points », puis « oui à tout ») ; D98 |
+| 2026-12-07 | Colonne : assistant de campagne | Étapes en troisième niveau sous « Campagnes », pendant la saisie et la correction ; segments de C41 masqués dès 1 024 px (variante a) | D97 étendue ; F0 Q4 | Fondateur, F0 de RUG, 2026-12-07 (« oui aux 4 points », puis « oui à tout ») ; D98 |
 
 ## 8. Écarts prévus par un arbitrage, à soumettre en recette
 
 Choix des arbitres, appliqués au code sur `main` ; **non accordés** : ils passent au §7 avec la réponse du fondateur.
 
 Aucun écart en attente : ceux de RUF (D96) sont accordés au §7 le 2026-12-06 (F1).
+
+Écarts de RUG (D98), choix des arbitres, **à soumettre à F1** (la recette de RUG) :
+
+| Écran, élément | Écart | Motif | Source |
+|---|---|---|---|
+| E07.1 à E07.6, E12.1 : « Corriger » | Une campagne refusée reprend à la première étape avec manque ; depuis la liste, « Corriger » mène à « Vérifier », qui nomme chaque manque en lien (la liste ne sert que `missingCount`) | `campaign.ts:505` | `EC-RUG-A-1`, `modele-archi.md` §1 |
+| Colonne : entrée « Campagnes » | L'entrée se nomme « Campagnes » (`member.json:8`), et non « Mes campagnes » | Clé existante | `EC-RUG-A-2`, `modele-archi.md` §3 |
+| E07.1 à E07.5 : table étape par champ | La table vit en `apps/web` (`campaign-steps.ts`), le produit à l'étape 4 ; le domaine garde `CAMPAIGN_REQUIRED_FIELD_STEP` et ses blocs de L3B, à aligner à la prochaine migration de 0305 | Parité avec 0305, diff vide du domaine (F0 Q8) | `modele-archi.md` §2 |
+| E07.1, E07.3 : bascule « Aperçu » | Non construite ; l'aperçu se lit à E07.6 et par son lien permanent ; à restaurer si F1 le veut | RG102 : reconstitution interdite | `EC-RUG-B-1`, `modele-ux.md` §1 |
+| E07.6 : carte sans marque publiée | Plaque vide en tirets et nom neutre « Votre marque » (clé neuve `review.brandPlaceholder`), ni logo ni badge ; la notice D86 dit la cause | Initiales absurdes ; `creator-view` seul (S-5) | `modele-ux.md` §3 |
+| E08.2, aperçu : bloc « Pour candidater » | Bloc `h2` clôt la colonne à toute largeur, avec `application.validationNotice` puis « À négocier avec votre commercial » ; l'encadré dès 1 024 px ne garde que jours et bouton | RG80, D48 ; S-4 | `modele-ux.md` §6 |

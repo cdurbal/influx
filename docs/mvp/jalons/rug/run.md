@@ -6,7 +6,7 @@
 | A | A.md | arbitrage | opus | xhigh | architecte | fait | modele-archi.md : table étape par champ en apps/web, domaine intact ; colonne sous « Campagnes » ; E18 hors CampaignReadBody ; aucune route ni champ |
 | B | B.md | arbitrage | sonnet | high | expert-ux | fait | modele-ux.md : colonne sous « Campagnes » ; carte sans marque ; EC-RUG-B-1 (bascule Aperçu retirée) ; aucun token neuf, aucune route ni champ |
 | S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | fait | modele-secu.md : aucun veto ; 8 clés gelées ; date du badge gardée (RG53) ; nature publique hors C24 ; I-4 : 02 04 05 07 08 09 |
-| 00 | 00.md | commit | sonnet | medium | product-owner | à faire | |
+| 00 | 00.md | commit | sonnet | medium | product-owner | fait | D98 écrite, D86 réalisée ; RG15 badge daté, S-1, S-3, S-8 ; EC-RUG-A-1, A-2, B-1 en R06b §8 (F1) ; règles F0 en §7 ; aucun texte réglementaire |
 | 01 | 01.md | commit | sonnet | high | expert-marketing | à faire | |
 | X1 | X1.md | commit | sonnet | high | dev-react-node | à faire | |
 | 02 | 02.md | commit | opus | high | dev-react-node | à faire | |

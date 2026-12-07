@@ -239,6 +239,13 @@ déjà envoyées sur cette campagne restent traitées selon §G.
 
 **RG15** — La **carte de campagne** du fil affiche **exactement** ces informations, et rien d'autre :
 
+*(RUG-00, D98, 2026-12-07 ; F0 Q6, S-2, S-8)* Amendement, qui prévaut sur le tableau : la carte porte le titre, la marque (nom,
+logo, **badge « Marque vérifiée » et sa date**, `06` RG53, sans exception), l'échéance, le réseau et les contenus **avec la
+nature de la rémunération et « À négocier avec votre commercial » sur la même ligne**, les pays d'audience et les thématiques.
+**Retirés de la carte, gardés sur la fiche** : taille, secteur, période, date de publication. La mention « réservée aux profils
+dont l'audience est vérifiée » n'est **pas rendue** tant qu'aucun champ ne la sert (aucune reconstitution, aucun changement
+serveur). Aucun montant côté créateur (D48, D78).
+
 | Information | Format | Pourquoi elle est là |
 |---|---|---|
 | Titre de la campagne | Texte modéré (document `09`) | Premier critère de lecture |
@@ -259,6 +266,9 @@ déjà envoyées sur cette campagne restent traitées selon §G.
 brief détaillé, les droits d'usage demandés, l'exclusivité demandée, les langues attendues, les
 consignes de candidature rédigées par la marque, et le bloc marque complet **sans coordonnées**
 (`06` RG74, **D40**).
+*(RUG-00, D98, 2026-12-07)* La fiche porte les notices RG32 et RG40 sous la tête, avant « L'essentiel », jamais repliées, et le
+bloc « Pour candidater » (RG80, « À négocier avec votre commercial ») ; un seul état « n'est plus ouverte » pour une campagne
+inconnue, close, en pause ou d'une marque suspendue (RG24 inchangée).
 
 **RG17** — **L'identité de la marque est toujours affichée sur une campagne publiée.** Il n'existe
 **pas** de campagne anonyme au MVP. **Ce n'est pas la symétrie de D40** : D40 masque les *coordonnées
