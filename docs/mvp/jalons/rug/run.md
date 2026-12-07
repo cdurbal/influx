@@ -5,7 +5,7 @@
 | P | P.md | arbitrage | sonnet | high | product-owner | fait | modele-po.md : 29 lignes, aucun délai chiffré, aucune route ni champ ; S : date du badge de la carte, clé « relecture plus attentive » |
 | A | A.md | arbitrage | opus | xhigh | architecte | fait | modele-archi.md : table étape par champ en apps/web, domaine intact ; colonne sous « Campagnes » ; E18 hors CampaignReadBody ; aucune route ni champ |
 | B | B.md | arbitrage | sonnet | high | expert-ux | fait | modele-ux.md : colonne sous « Campagnes » ; carte sans marque ; EC-RUG-B-1 (bascule Aperçu retirée) ; aucun token neuf, aucune route ni champ |
-| S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | à faire | |
+| S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | fait | modele-secu.md : aucun veto ; 8 clés gelées ; date du badge gardée (RG53) ; nature publique hors C24 ; I-4 : 02 04 05 07 08 09 |
 | 00 | 00.md | commit | sonnet | medium | product-owner | à faire | |
 | 01 | 01.md | commit | sonnet | high | expert-marketing | à faire | |
 | X1 | X1.md | commit | sonnet | high | dev-react-node | à faire | |
