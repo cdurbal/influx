@@ -3,7 +3,9 @@
 // profil", reads the card as the platform serves it in French at 375 px (the tab before: the visuals
 // drawn from what the API stored, the title, the badge, the bands, never the handle, the address nor an
 // exact figure), then in English at 1 440 px (the tab after: the handle, the address and the exact
-// figure the API serves, the tabs moved by the keyboard). One creator, one seed and one test for both
+// figure the API serves, the tabs moved by the keyboard). Since RUF fix-12 (D97 (4)) the card is « Mon profil » itself,
+// under its h1, a published profile showing a « Modifier » per step; the old address of the preview leads there
+// (creator-portfolio.spec.ts proves it). One creator, one seed and one test for both
 // languages, to keep the added time short (the budget of the line is 2 s, F0). The texts are the locale
 // files', never copies; no amount, rate or price anywhere (D48, D78).
 import { seedMember } from "./support/account";
@@ -23,11 +25,8 @@ import enCreatorProfile from "@/locales/en/creator-profile.json" with { type: "j
 import frCreatorProfile from "@/locales/fr/creator-profile.json" with { type: "json" };
 
 const PATHS = {
-  fr: { profile: "/fr/compte/profil", preview: "/fr/compte/profil/apercu" },
-  en: {
-    profile: "/en/account/profile",
-    preview: "/en/account/profile/preview",
-  },
+  fr: { profile: "/fr/compte/profil" },
+  en: { profile: "/en/account/profile" },
 } as const;
 const CAPTION = "Mon plat du jour";
 
@@ -56,11 +55,16 @@ test("a creator reads his card as a brand sees it, before an introduction in Fre
   // The way in (the link of the summary of "mon profil") is proved by creator-portfolio.spec.ts, which
   // already opens that page: no second visit of it here, for the budget of the line.
   await page.setViewportSize({ width: 375, height: 900 });
-  await open(page, PATHS.fr.preview);
+  await open(page, PATHS.fr.profile);
+  // Replaced assertion (D97 (4)): the h1 of the preview becomes the h2 of its section on « Mon profil ».
   await expect(
-    page.getByRole("heading", { level: 1, name: fr.preview.title }),
+    page.getByRole("heading", { level: 1, name: fr.page.title }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 2, name: fr.preview.title }),
   ).toBeVisible();
   await expect(page.getByText(fr.preview.explain)).toBeVisible();
+  await expect(page.locator("main [data-edit-step]")).toHaveCount(5);
 
   // The tab before, layer A: the title and the bio as written, the three approved visuals drawn from
   // what the API stored (never an address), the caption beside the first one, the badge dated, the
@@ -103,9 +107,12 @@ test("a creator reads his card as a brand sees it, before an introduction in Fre
   // The same creator in English at 1 440 px, the tab after: the handle, the address and the exact
   // figure the API serves beside the band; the tabs answer the arrows.
   await page.setViewportSize({ width: 1440, height: 900 });
-  await open(page, PATHS.en.preview);
+  await open(page, PATHS.en.profile);
   await expect(
-    page.getByRole("heading", { level: 1, name: en.preview.title }),
+    page.getByRole("heading", { level: 1, name: en.page.title }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 2, name: en.preview.title }),
   ).toBeVisible();
   await page.getByRole("tab", { name: en.preview.after }).click();
   await expect(page.getByText(en.preview.afterIntro)).toBeVisible();

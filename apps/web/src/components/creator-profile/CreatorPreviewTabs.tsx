@@ -1,15 +1,14 @@
 "use client";
 
-// "Ce que voit une marque" (docs/mvp/07 RG16, RG84, RG102, RG104; 17 §5.2, §7.1; jalons/l2g, commit 14):
-// the creator reads his own card as the platform serves it, in two tabs, before and after an
-// introduction. The screen draws the answer of `GET /v1/me/creator-profile/preview` and nothing else: no
-// recomputation, no addition (RG104); the rows are creator-preview-view.ts, the words
-// creator-preview-labels.ts, the state use-creator-preview.ts. The card has no image when no visual is
-// approved (RG84); the visuals are decorative (`alt=""`), their caption sits beside them. The page of a
-// creator: any other role finds no such page. No amount, rate, net or price (D48, D78, RG103).
+// The two tabs of « Ce que voit une marque » (docs/mvp/07 RG16, RG84, RG102, RG104; 17 §5.2, §7.1; jalons/l2g, commit
+// 14; RUF fix-12, D97 (4)): the creator reads his own card as the platform serves it, before and after an
+// introduction, on « Mon profil ». It draws the answer of `GET /v1/me/creator-profile/preview` and nothing else: no
+// recomputation, no addition (RG104); the rows are creator-preview-view.ts, the words creator-preview-labels.ts. The
+// card has no image when no visual is approved (RG84); the visuals are decorative (`alt=""`), their caption beside
+// them. No amount, rate, net or price (D48, D78, RG103).
 import type { PortfolioImageResponse } from "@influx/contracts/creator-portfolio";
-import { notFound } from "next/navigation";
-import { useLocale, useTranslations } from "next-intl";
+import type { CreatorPreviewResponse } from "@influx/contracts/creator-projection";
+import { useTranslations } from "next-intl";
 import {
   useId,
   useMemo,
@@ -18,119 +17,35 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import {
-  BACK_ICON_CLASSES,
-  BACK_LINK_CLASSES,
-} from "@/components/account/account-classes";
-import { PROFILE_PAGE_CLASSES } from "@/components/brand-profile/brand-profile-classes";
-import { useOnline } from "@/components/auth/use-online";
-import { useMember } from "@/components/member/member-context";
-import { Button } from "@/components/member/ui/Button";
 import { Notice } from "@/components/member/ui/Notice";
-import { PageBackContext, PageHeader } from "@/components/member/ui/PageHeader";
 import { buttonClasses } from "@/components/member/ui/button-classes";
-import { ErrorNotice } from "@/components/ui/ErrorNotice";
-import { CheckIcon, ChevronLeftIcon } from "@/components/ui/icons";
-import { Link } from "@/i18n/navigation";
-import { memberPageHref } from "@/lib/member-paths";
-import { previewLabelsOf } from "./creator-preview-labels";
+import { CheckIcon } from "@/components/ui/icons";
 import { CreatorCardView } from "./CreatorCardView";
+import type { PreviewSection } from "./creator-profile-steps";
 import {
   afterEmptyOf,
   previewCardOf,
   type PreviewLabels,
   type PreviewTab,
 } from "./creator-preview-view";
-import { useCreatorPreview } from "./use-creator-preview";
 
 const TABS: readonly PreviewTab[] = ["before", "after"];
 const TABLIST_CLASSES = "flex flex-wrap items-center gap-2";
 
-/** The page of a creator; any other role finds a page that does not exist (18 T14.3, T14.4). */
-export function CreatorPreviewScreen() {
-  const { me } = useMember();
-  if (me.role !== "creator") {
-    notFound();
-  }
-  return <CreatorPreviewView />;
-}
-
-function CreatorPreviewView() {
-  const t = useTranslations("creatorProfile");
-  const tBrand = useTranslations("brandProfile");
-  const tAccount = useTranslations("account");
-  const locale = useLocale();
-  const online = useOnline();
-  const { signedOut } = useMember();
-  const state = useCreatorPreview({ onSignedOut: () => signedOut(null) });
-  const labels = useMemo(
-    () => previewLabelsOf(t, tBrand, locale),
-    [t, tBrand, locale],
-  );
-  if (state.phase === "gone") {
-    notFound();
-  }
-
-  const back = (
-    <Link
-      href={memberPageHref("accountProfile", locale)}
-      className={BACK_LINK_CLASSES}
-    >
-      <span className="sr-only">{tAccount("hub.backPrefix")} </span>
-      <ChevronLeftIcon aria-hidden="true" className={BACK_ICON_CLASSES} />
-      {t("preview.back")}
-    </Link>
-  );
-
-  let body: ReactNode;
-  if (state.preview === null) {
-    body =
-      state.phase === "unavailable" ? (
-        <div className="flex flex-col gap-4">
-          <ErrorNotice>{t("preview.unavailable")}</ErrorNotice>
-          <Button variant="secondary" onClick={state.reload}>
-            {t("page.retry")}
-          </Button>
-        </div>
-      ) : (
-        <p role="status" className="text-sm text-text-secondary">
-          {t("preview.loading")}
-        </p>
-      );
-  } else {
-    body = (
-      <Tabs
-        preview={state.preview}
-        images={state.images}
-        labels={labels}
-        published={state.preview.published}
-      />
-    );
-  }
-
-  return (
-    <PageBackContext value={back}>
-      <div className={PROFILE_PAGE_CLASSES}>
-        {online ? null : <Notice tone="warning">{tAccount("offline")}</Notice>}
-        <PageHeader title={t("preview.title")} />
-        <p className="text-md text-text-secondary">{t("preview.explain")}</p>
-        {body}
-      </div>
-    </PageBackContext>
-  );
-}
-
 /** The two tabs, one panel at a time; arrows, Home and End move between them (WAI-ARIA tabs). */
-function Tabs({
+export function CreatorPreviewTabs({
   preview,
   images,
   labels,
   published,
+  edit,
 }: {
-  preview: NonNullable<ReturnType<typeof useCreatorPreview>["preview"]>;
+  preview: CreatorPreviewResponse;
   images: Readonly<Record<string, PortfolioImageResponse>>;
   labels: PreviewLabels;
   published: boolean;
+  /** The links « Modifier » of each section of the card, absent while the profile is frozen (D97 (1)). */
+  edit?: Readonly<Record<PreviewSection, ReactNode>>;
 }) {
   const t = useTranslations("creatorProfile");
   const [tab, setTab] = useState<PreviewTab>("before");
@@ -220,6 +135,7 @@ function Tabs({
               card={card}
               images={images}
               noVisualText={t("preview.noVisual")}
+              edit={edit}
             />
           </>
         ) : (

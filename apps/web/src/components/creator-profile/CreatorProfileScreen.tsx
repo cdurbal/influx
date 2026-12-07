@@ -1,10 +1,12 @@
 "use client";
 
-// "Mon profil" of a creator (docs/mvp/17 §5.2, C2; 07 RG1, RG4, RG8 to RG10, RG27, RG111, RG112; RU-32; jalons/ruf,
-// commits 02 to 07, modele-archi.md §1, modele-ux.md §1 to §3, §5): the wizard of five steps (E03.1 to E03.5) and its
-// review (E03.6) in the frame C41, then « Mon profil » (E03.7) and a step changed alone (E03.8). The step is in the
-// address (`?step=`, written by `history` and read by `useSearchParams`, the page reloading nothing); a draft without
-// one opens on its first step still incomplete; the focus and an announcement follow each change of screen. Every hook
+// "Mon profil" of a creator (docs/mvp/17 §5.2, C2; 07 RG1, RG4, RG8 to RG10, RG27, RG111, RG112; RU-32; D97 (1), (4);
+// jalons/ruf, commits 02 to 07, fix-11, fix-12, modele-archi.md §1, modele-ux.md §1 to §3, §5): three moments, held
+// from one gesture of navigation to the next (`heldScreenOf`): the wizard of five steps (E03.1 to E03.5) in the frame
+// C41 and its review, now the preview with what is missing (moment 1); « Mon profil », the preview with a « Modifier »
+// per step (moment 2, in place of E03.6 and E03.7); a step changed alone (moment 3, E03.8). The step is in the address
+// (`?step=`, written by `history` and read by `useSearchParams`, the page reloading nothing); a draft without one opens
+// on its first step still incomplete; the focus and an announcement follow each change of screen. Every hook
 // lives here, above the screens, so that a change of step loses nothing (each `flush()` sends what its pause still
 // holds). This file draws; the state is the hooks', the rules creator-profile-steps.ts, creator-profile-view.ts and
 // apps/api. The page of a creator: a brand reaches its own screen, whatever the address. The screen publishes to the
@@ -74,7 +76,6 @@ import {
   type CreatorFieldsProps,
 } from "./CreatorProfileFields";
 import { PublicationRefusal } from "./CreatorPublicationNotices";
-import { CreatorReview } from "./CreatorReview";
 import { CreatorVisibility } from "./CreatorVisibility";
 import {
   bandLabelOf,
@@ -84,7 +85,7 @@ import {
 import {
   columnStepsOf,
   CREATOR_STEPS,
-  creatorScreenOf,
+  heldScreenOf,
   minutesLeftOf,
   missingOfStep,
   queryOfScreen,
@@ -92,13 +93,13 @@ import {
   stepsToCompleteOf,
   type CreatorScreen,
   type CreatorStep,
+  type HeldScreen,
 } from "./creator-profile-steps";
 import {
   creatorSummaryOf,
   isEditable,
   type RequiredCode,
 } from "./creator-profile-view";
-import { creatorRecapOf } from "./creator-recap";
 import { controlOfMissing, mainLineOf } from "./creator-review-view";
 import { useCreatorAudience } from "./use-creator-audience";
 import { useCreatorNetworks } from "./use-creator-networks";
@@ -303,11 +304,20 @@ function LoadedProfile({
   const searchParams = useSearchParams();
   const askedValue = searchParams.get(STEP_QUERY_PARAMETER);
   const asked = stepOfQuery(askedValue, CREATOR_STEPS.length);
-  const screen = creatorScreenOf(
+  // D97 (1): the moment is resolved at each gesture of navigation (a new address) on the state of that instant, and
+  // held until the next one; an answer of `PATCH` never moves it.
+  const [held, setHeld] = useState<HeldScreen | null>(null);
+  const nextHeld = heldScreenOf(
+    held,
+    askedValue,
+    asked,
     profile.status,
     profile.missingRequired,
-    asked,
   );
+  if (nextHeld !== held) {
+    setHeld(nextHeld);
+  }
+  const screen = nextHeld.screen;
   const screenKey = screenKeyOf(screen);
   const goTo = useCallback(
     (target: CreatorStep | "review" | "profile") => {
@@ -388,6 +398,13 @@ function LoadedProfile({
   }, [profile.missingRequired]);
   // The control a link of what is missing leads to, focused once its step is drawn.
   const pendingFocus = useRef<string | null>(null);
+  // The « Modifier » of the preview a step was opened by, given the focus back on the way back (D97 (1)).
+  const editOrigin = useRef<CreatorStep | null>(null);
+  const [focusEdit, setFocusEdit] = useState<CreatorStep | null>(null);
+  const forgetEdit = useCallback(() => setFocusEdit(null), []);
+  const keepEdit = useCallback((step: CreatorStep) => {
+    editOrigin.current = step;
+  }, []);
   // A gesture of step waiting for its saves: a second click is not a second step.
   const moving = useRef(false);
   const mainLineId = mainLineOf(networks.lines)?.id ?? null;
@@ -425,20 +442,25 @@ function LoadedProfile({
           ? step
           : `${t("wizard.announceGaps", { count: gaps })} ${step}`,
       );
-      // From « Mon profil » the wizard is new and takes no focus by itself.
-      if (from === "profile") {
+      // From the preview the wizard is new and takes no focus by itself.
+      if (from === "profile" || from === "review") {
         focus("[data-wizard] section h2");
       }
       if (wanted !== null) {
         // After the focus the frame gives its title.
         window.requestAnimationFrame(() => focus(wanted));
       }
-    } else if (screen.kind === "review") {
-      announce(`${t("wizard.review.title")}.`);
     } else {
-      focus("[data-profile-page] h1");
-      if (from.startsWith("step-")) {
-        announce(t("wizard.profileAnnounce"));
+      if (screen.kind === "review") {
+        announce(`${t("wizard.review.title")}.`);
+      }
+      // Back from a step opened by a « Modifier », the focus returns to it once the card is drawn; else the title.
+      const origin = editOrigin.current;
+      editOrigin.current = null;
+      if (origin !== null && from.startsWith("step-")) {
+        setFocusEdit(origin);
+      } else {
+        focus("[data-profile-page] h1");
       }
     }
     gapsFrom.current = null;
@@ -449,6 +471,8 @@ function LoadedProfile({
   useEffect(() => {
     if (sent) {
       announce(t("publish.sentAnnounce"));
+      // The block « Publier » leaves with the focus it held: the title takes it.
+      document.querySelector<HTMLElement>("[data-profile-page] h1")?.focus();
     }
   }, [sent, announce, t]);
 
@@ -529,35 +553,27 @@ function LoadedProfile({
   }, [screen, profile.missingRequired, locale, t, showProfileSteps]);
   useEffect(() => () => showProfileSteps(null), [showProfileSteps]);
 
-  const answers = creatorRecapOf({
-    t,
-    locale,
-    profile,
-    options,
-    lines: networks.lines,
-    networkLabel: labelOf,
-    visuals: portfolio.items,
-  });
-
-  if (screen.kind === "profile") {
-    // The way back of a page of the account, hidden from lg as on the others.
+  if (screen.kind !== "step") {
+    // « Mon profil » (moment 2) and the review (moment 1): the preview; the way back of a page of the account, hidden
+    // from lg as on the others.
     return (
       <PageBackContext value={back}>
         <CreatorMyProfile
           profile={profile}
-          lines={networks.phase === "ready" ? networks.lines : null}
-          answers={answers}
           publication={publication}
-          networkLabel={labelOf}
           sent={sent}
+          focusEdit={focusEdit}
+          onEditFocused={forgetEdit}
+          onEdit={keepEdit}
+          onMissingLink={focusMissing}
         />
       </PageBackContext>
     );
   }
 
-  // The steps and the review share one frame, which gives its title the focus at each change of its name.
-  const current = screen.kind === "step" ? screen.step : "review";
-  const editing = screen.kind === "step" && screen.edit;
+  // The steps share one frame, which gives its title the focus at each change of its name.
+  const current = screen.step;
+  const editing = screen.edit;
   const states = stepStatesOf(current, profile.missingRequired);
   const toComplete = stepsToCompleteOf(states);
   const view = saveStatusViewOf(state.save);
@@ -593,28 +609,14 @@ function LoadedProfile({
   };
   const continueFrom = (step: CreatorStep) =>
     moveTo(step === 5 ? "review" : ((step + 1) as CreatorStep), step);
-  const remainingOf = () => {
-    if (current === "review") {
-      return t("wizard.review.remaining");
-    }
-    return current === 1
+  const remainingOf = () =>
+    current === 1
       ? t("wizard.totalTime", { minutes: minutesLeftOf(1) })
       : t("wizard.timeLeft", { minutes: minutesLeftOf(current) });
-  };
   const layer = current === 3 || current === 4 ? "revealed" : "public";
 
   let content: ReactNode;
   switch (current) {
-    case "review":
-      content = (
-        <CreatorReview
-          profile={profile}
-          answers={answers}
-          publication={publication}
-          onMissingLink={focusMissing}
-        />
-      );
-      break;
     case 1:
       content = (
         <div data-section="presentation" className="contents">
@@ -684,10 +686,7 @@ function LoadedProfile({
       break;
   }
 
-  const name =
-    current === "review"
-      ? t("wizard.review.title")
-      : t(`wizard.steps.${current}.title`);
+  const name = t(`wizard.steps.${current}.title`);
 
   return (
     <>
@@ -707,14 +706,12 @@ function LoadedProfile({
       <Wizard
         title={t("page.title")}
         progress={
-          current === "review"
-            ? t("wizard.review.count")
-            : editing
-              ? name
-              : t("wizard.progress", {
-                  step: current,
-                  total: CREATOR_STEPS.length,
-                })
+          editing
+            ? name
+            : t("wizard.progress", {
+                step: current,
+                total: CREATOR_STEPS.length,
+              })
         }
         stepsLabel={t("wizard.stepsLabel")}
         stepsInColumn
@@ -760,23 +757,17 @@ function LoadedProfile({
         }
         save={save}
         name={name}
-        intro={
-          current === "review"
-            ? t("wizard.review.intro")
-            : t(`wizard.steps.${current}.intro`)
-        }
+        intro={t(`wizard.steps.${current}.intro`)}
         badge={
-          current === "review" ? undefined : (
-            <LayerBadge
-              id={layerIds.step}
-              layer={layer}
-              label={t(`layer.${layer}`)}
-              wrap
-            />
-          )
+          <LayerBadge
+            id={layerIds.step}
+            layer={layer}
+            label={t(`layer.${layer}`)}
+            wrap
+          />
         }
         back={
-          current === "review" || current === 1 || editing
+          current === 1 || editing
             ? undefined
             : {
                 label: t("wizard.previous"),
@@ -784,23 +775,21 @@ function LoadedProfile({
               }
         }
         next={
-          current === "review"
-            ? undefined
-            : editing
+          editing
+            ? {
+                label: t("wizard.backToProfile"),
+                onClick: () => moveTo("profile"),
+              }
+            : origin.fixing
               ? {
-                  label: t("wizard.backToProfile"),
-                  onClick: () => moveTo("profile"),
+                  label: t("wizard.backToReview"),
+                  onClick: () => moveTo("review"),
                 }
-              : origin.fixing
-                ? {
-                    label: t("wizard.backToReview"),
-                    onClick: () => moveTo("review"),
-                  }
-                : {
-                    label:
-                      current === 5 ? t("wizard.toReview") : t("wizard.next"),
-                    onClick: () => continueFrom(current),
-                  }
+              : {
+                  label:
+                    current === 5 ? t("wizard.toReview") : t("wizard.next"),
+                  onClick: () => continueFrom(current),
+                }
         }
         notice={
           <>
@@ -814,17 +803,13 @@ function LoadedProfile({
           </>
         }
       >
-        {current === "review" ? (
-          content
-        ) : (
-          // Steps 3 to 5 freeze their fields themselves.
-          <fieldset
-            disabled={!editable && current < 3}
-            className={SECTION_FIELDSET_CLASSES}
-          >
-            {content}
-          </fieldset>
-        )}
+        {/* Steps 3 to 5 freeze their fields themselves. */}
+        <fieldset
+          disabled={!editable && current < 3}
+          className={SECTION_FIELDSET_CLASSES}
+        >
+          {content}
+        </fieldset>
       </Wizard>
     </>
   );

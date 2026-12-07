@@ -33,6 +33,9 @@ import {
   creatorScreenOf,
   EDITORIAL_FOLD_KEYS,
   firstIncompleteStepOf,
+  heldScreenOf,
+  isWizardMoment,
+  STEP_OF_PREVIEW_SECTION,
   isEditorialFoldForced,
   isOfferFoldForced,
   OFFER_FOLD_KEYS,
@@ -267,21 +270,37 @@ describe("RUF-03: the fold of step 2 (F0 Q4, E03.2-CA03)", () => {
   });
 });
 
-describe("RUF-02: the screen an address opens (ruf/modele-archi.md §1, §3)", () => {
-  it("opens the first incomplete step of a draft without a step, the review when none is", () => {
+describe("RUF-02, RUF-fix-12: the screen an address opens, three moments (D97 (1); ruf/modele-archi.md §1, §3)", () => {
+  it("opens the first incomplete step of a draft without a step; a draft whose steps lack nothing opens « Mon profil »", () => {
     expect(creatorScreenOf("draft", ["primaryTopic", "formats"], null)).toEqual(
       { kind: "step", step: 2, edit: false },
     );
+    // Replaced expectation (fix-12, D97 (1)): the verified account belongs to no step, the draft is at moment 2 (it
+    // opened the review before).
     expect(creatorScreenOf("draft", ["accountVerified"], null)).toEqual({
-      kind: "review",
+      kind: "profile",
     });
+    expect(isWizardMoment("draft", ["accountVerified"])).toBe(false);
+    expect(isWizardMoment("draft", ["bio"])).toBe(true);
+    expect(isWizardMoment("rejected", ["bio"])).toBe(false);
   });
 
   it("opens the step asked of a profile that may change, the review asked, or the state's own page", () => {
+    // Replaced expectation (fix-12, D97 (1)): a complete draft opens a step alone (moment 3), no longer the wizard.
     expect(creatorScreenOf("draft", [], 4)).toEqual({
       kind: "step",
       step: 4,
+      edit: true,
+    });
+    expect(creatorScreenOf("draft", ["bio"], 4)).toEqual({
+      kind: "step",
+      step: 4,
       edit: false,
+    });
+    expect(creatorScreenOf("rejected", [], 2)).toEqual({
+      kind: "step",
+      step: 2,
+      edit: true,
     });
     expect(creatorScreenOf("published", [], 3)).toEqual({
       kind: "step",
@@ -297,8 +316,21 @@ describe("RUF-02: the screen an address opens (ruf/modele-archi.md §1, §3)", (
     expect(creatorScreenOf("draft", ["bio"], "review")).toEqual({
       kind: "review",
     });
+    // Replaced expectation (fix-12, D97 (1)): a refused profile opens « Mon profil » (moment 2), never the review.
     expect(creatorScreenOf("rejected", ["bio"], null)).toEqual({
+      kind: "profile",
+    });
+    expect(creatorScreenOf("rejected", [], "review")).toEqual({
+      kind: "profile",
+    });
+    // a complete draft asked its review is « Mon profil »: the review exists only with something missing
+    expect(creatorScreenOf("draft", [], "review")).toEqual({ kind: "profile" });
+    // « Revenir à mon profil » from a step changed alone: the preview with what is missing, never the wizard
+    expect(creatorScreenOf("draft", ["bio"], null, true)).toEqual({
       kind: "review",
+    });
+    expect(creatorScreenOf("draft", [], null, true)).toEqual({
+      kind: "profile",
     });
     for (const status of [
       "pending_review",
@@ -318,6 +350,49 @@ describe("RUF-02: the screen an address opens (ruf/modele-archi.md §1, §3)", (
     expect(queryOfScreen({ kind: "step", step: 2, edit: false })).toBe(2);
     expect(queryOfScreen({ kind: "review" })).toBe("review");
     expect(queryOfScreen({ kind: "profile" })).toBeNull();
+  });
+
+  it("holds the moment until the next gesture: a step changed alone that loses a field stays one, then leads back to the preview", () => {
+    const edit = heldScreenOf(null, "3", 3, "draft", []);
+    expect(edit.screen).toEqual({ kind: "step", step: 3, edit: true });
+    // an answer of PATCH empties a required field: the same address, the same moment (3)
+    expect(heldScreenOf(edit, "3", 3, "draft", ["handle"])).toBe(edit);
+    // « Revenir à mon profil »: the address of « Mon profil », resolved now: the preview with what is missing
+    expect(heldScreenOf(edit, null, null, "draft", ["handle"]).screen).toEqual({
+      kind: "review",
+    });
+  });
+
+  it("holds the wizard of a draft completed at moment 1 until the next gesture, then « Mon profil »", () => {
+    const wizard = heldScreenOf(null, "5", 5, "draft", ["portfolio"]);
+    expect(wizard.screen).toEqual({ kind: "step", step: 5, edit: false });
+    expect(heldScreenOf(wizard, "5", 5, "draft", [])).toBe(wizard);
+    // « Vérifier et publier » after the last save: nothing missing any more, « Mon profil »
+    expect(
+      heldScreenOf(wizard, "verifier", "review", "draft", []).screen,
+    ).toEqual({ kind: "profile" });
+    // a link of the column after it: the step alone (moment 3)
+    expect(heldScreenOf(wizard, "2", 2, "draft", []).screen).toEqual({
+      kind: "step",
+      step: 2,
+      edit: true,
+    });
+  });
+
+  it("leaves any step at once for a profile that becomes frozen, and resolves the arrival on the state of the instant", () => {
+    const edit = heldScreenOf(null, "1", 1, "published", []);
+    expect(heldScreenOf(edit, "1", 1, "pending_review", []).screen).toEqual({
+      kind: "profile",
+    });
+    const frozen = heldScreenOf(null, "1", 1, "suspended", []);
+    expect(frozen.screen).toEqual({ kind: "profile" });
+    expect(heldScreenOf(frozen, "1", 1, "suspended", [])).toBe(frozen);
+  });
+
+  it("leads each section of the preview to its step, one « Modifier » per step (D97 (4))", () => {
+    expect(Object.values(STEP_OF_PREVIEW_SECTION).sort()).toEqual([
+      ...CREATOR_STEPS,
+    ]);
   });
 });
 
@@ -670,11 +745,10 @@ describe("RUF-fix-11: the steps the column lists under « Mon profil », from th
       "done",
       "gap",
     ]);
-    // a refused profile is still the wizard and its review
+    // Replaced expectation (fix-12, D97 (1)): a refused profile is « Mon profil » (moment 2), no step in the column
     expect(
-      columnStepsOf(creatorScreenOf("rejected", ["bio"], null), ["bio"])
-        ?.review,
-    ).toEqual({ current: true });
+      columnStepsOf(creatorScreenOf("rejected", ["bio"], null), ["bio"]),
+    ).toBeNull();
   });
 
   it("lists the five steps alone at moment 3 (E03.8), and nothing on « Mon profil » (E03.7), awaiting or suspended", () => {

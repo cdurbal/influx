@@ -751,7 +751,8 @@ test("E01.0-T03, E01.2-T01, E01.2-T03, E01.2-T04, E01.2-CA01, E01.2-CA02, E01.2-
   await expect(way).toHaveAttribute("href", "/fr/compte/profil");
   await expect(
     main.getByRole("link", { name: home.preview.open }),
-  ).toHaveAttribute("href", "/fr/compte/profil/apercu");
+    // Replaced assertion (RUF fix-12, D97 (4)): the preview is « Mon profil » itself.
+  ).toHaveAttribute("href", "/fr/compte/profil");
   // « Publier votre profil » is locked and says why, without a link; nothing says a delay, an amount or a score.
   const publish = card.getByRole("listitem").filter({
     hasText: home.publish.title,
@@ -833,7 +834,8 @@ test("E01.0-T03, E01.2-T01, E01.2-T03, E01.2-T04, E01.2-CA01, E01.2-CA02, E01.2-
   ).toHaveAttribute("href", "/fr/compte/profil");
   await expect(
     main.getByRole("link", { name: frCreatorProfile.preview.title }),
-  ).toHaveAttribute("href", "/fr/compte/profil/apercu");
+    // Replaced assertion (RUF fix-12, D97 (4)): the preview is « Mon profil » itself.
+  ).toHaveAttribute("href", "/fr/compte/profil");
   await expect(
     main.getByRole("link", { name: home.campaigns.seeAll }),
   ).toHaveAttribute("href", "/fr/campagnes");

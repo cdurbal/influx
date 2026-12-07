@@ -33,7 +33,7 @@ type RecapSection = {
 };
 
 /** What joins « Edit » to the title of its section, for the screen reader alone: the same in both languages. */
-const EDIT_NAME_SEPARATOR = ": ";
+export const EDIT_NAME_SEPARATOR = ": ";
 
 export type RecapProps = {
   sections: readonly RecapSection[];

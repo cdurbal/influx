@@ -206,45 +206,102 @@ export function isOfferFoldForced(errors: FieldErrors): boolean {
   );
 }
 
-// --- The screen an address opens (ruf/modele-archi.md §1, §3) ---------------------------------------------------
+// --- The screen an address opens: three moments (D97 (1); ruf/modele-archi.md §1, §3) ---------------------------
 
 /**
- * What the address shows: a step (`edit` for a published profile, E03.8), the review before publishing (E03.6),
- * « Mon profil » (E03.7).
+ * What the address shows: a step of the wizard (moment 1) or a step changed alone (`edit`, moment 3, E03.8); the
+ * preview « Mon profil » with what is missing, reached from the wizard (`review`, moment 1, « Vérifier et publier »);
+ * « Mon profil », the preview with its « Modifier » (moment 2, in place of E03.6 and E03.7).
  */
 export type CreatorScreen =
   | { kind: "step"; step: CreatorStep; edit: boolean }
   | { kind: "review" }
   | { kind: "profile" };
 
+/** A profile no one may change while it waits for its decision or is suspended: « Mon profil » alone (E03-Q13). */
+export function isFrozenStatus(
+  status: CreatorProfileResponse["status"],
+): boolean {
+  return status === "pending_review" || status === "suspended";
+}
+
+/** Moment 1 (D97 (1)): a draft one step of which lacks something (`accountVerified` belongs to no step). */
+export function isWizardMoment(
+  status: CreatorProfileResponse["status"],
+  missing: readonly RequiredCode[],
+): boolean {
+  return status === "draft" && firstIncompleteStepOf(missing) !== null;
+}
+
 /**
- * The screen of an address for a state (ruf/modele-archi.md §1; E03-Q13): a draft or a refused profile has the wizard
- * and its review, a published one « Mon profil » and each step alone, a profile awaiting its decision or suspended
- * « Mon profil » alone, whatever the address.
+ * The screen of an address for the state of the instant (D97 (1); E03-Q13): awaiting or suspended, « Mon profil »
+ * whatever the address; a draft with a step to complete, the wizard (the step asked, else the first one with something
+ * missing) or its review asked; any other (a complete draft, refused, published), « Mon profil », and the step asked
+ * alone. `fromEdit`: the gesture leaves a step changed alone, so that the address of « Mon profil » leads to the
+ * preview with what is missing, never back into the wizard (« Revenir à mon profil »).
  */
 export function creatorScreenOf(
   status: CreatorProfileResponse["status"],
   missing: readonly RequiredCode[],
   asked: WizardStepQuery | null,
+  fromEdit = false,
 ): CreatorScreen {
-  if (status === "pending_review" || status === "suspended") {
+  if (isFrozenStatus(status)) {
     return { kind: "profile" };
-  }
-  const edit = status === "published";
-  if (typeof asked === "number") {
-    return { kind: "step", step: asked as CreatorStep, edit };
-  }
-  if (edit) {
-    return { kind: "profile" };
-  }
-  if (asked === "review" || status === "rejected") {
-    return { kind: "review" };
   }
   const first = firstIncompleteStepOf(missing);
-  return first === null
-    ? { kind: "review" }
-    : { kind: "step", step: first, edit: false };
+  if (status === "draft" && first !== null) {
+    if (typeof asked === "number") {
+      return { kind: "step", step: asked as CreatorStep, edit: false };
+    }
+    return asked === "review" || fromEdit
+      ? { kind: "review" }
+      : { kind: "step", step: first, edit: false };
+  }
+  return typeof asked === "number"
+    ? { kind: "step", step: asked as CreatorStep, edit: true }
+    : { kind: "profile" };
 }
+
+/** The screen held by the page, and the address (`?step=` as written) of the gesture it was resolved at. */
+export type HeldScreen = { address: string | null; screen: CreatorScreen };
+
+/**
+ * The moment holds from one gesture of navigation to the next (D97 (1)): it is resolved again only when the address
+ * changes (the arrival, `popstate`, a link, a button once its saves are answered), on the state of that instant, so that
+ * an answer of `PATCH` never moves it (a step changed alone that loses a required field stays a step changed alone; a
+ * draft completed in the wizard stays in it). A profile that becomes frozen leaves any step at once. Nothing is kept
+ * outside the page.
+ */
+export function heldScreenOf(
+  held: HeldScreen | null,
+  address: string | null,
+  asked: WizardStepQuery | null,
+  status: CreatorProfileResponse["status"],
+  missing: readonly RequiredCode[],
+): HeldScreen {
+  if (held !== null && held.address === address) {
+    return isFrozenStatus(status) && held.screen.kind !== "profile"
+      ? { address, screen: { kind: "profile" } }
+      : held;
+  }
+  const fromEdit = held?.screen.kind === "step" && held.screen.edit;
+  return {
+    address,
+    screen: creatorScreenOf(status, missing, asked, fromEdit),
+  };
+}
+
+/** The step of each section of the preview, the target of its « Modifier » (D97 (4), maquette § 4). */
+export const STEP_OF_PREVIEW_SECTION = {
+  presentation: 1,
+  editorial: 2,
+  networks: 3,
+  audience: 4,
+  offer: 5,
+} as const satisfies Readonly<Record<string, CreatorStep>>;
+
+export type PreviewSection = keyof typeof STEP_OF_PREVIEW_SECTION;
 
 /** What the address should say of a screen: the step, the review, or nothing for « Mon profil » (`replaceState`). */
 export function queryOfScreen(screen: CreatorScreen): WizardStepQuery | null {

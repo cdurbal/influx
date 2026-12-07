@@ -1,8 +1,9 @@
 // Block 6 of "mon profil" of a creator, the portfolio, and « Publier mon profil » (docs/mvp/07 RG4 to
 // RG10, RG77 to RG84, RG90, RG96, RG111; 17 §5.2; jalons/l2g, commit 13; RUF-06): the notice of anonymity read
 // by the tile of the deposit (RG85), the deposit of a real image through the real API (re-encoded, listed with its
-// state written), the caption with the box of RG83, the order, the review (E03.6) and its button never disabled that
-// names what is missing and leads to it, the profile submitted once and read only (E03.7); then what only an agent does, written by
+// state written), the caption with the box of RG83, the order, « Mon profil » (D97: the preview in place of E03.6 and
+// E03.7) with what is missing as links and « Publier » inactive while something is, a « Modifier » per step and the
+// focus given back to it, the profile submitted once and read only; then what only an agent does, written by
 // the database as the agent's own door would leave it (a refusal with its reason and its step, a
 // publication, a change waiting for its review while the published version stays) and the switch of RG8.
 // In French at 375 px, then the same creator in English at 1 440 px (one width per language, one member
@@ -98,29 +99,44 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
     block.getByText(COUNT_BELOW.fr(2), { exact: true }),
   ).toBeVisible();
 
-  // E03.6: the review of the five steps (17 §5.2): every value entered, each section with its way back to its step,
-  // what only the team reads marked, the verified account and the switch of RG8; never a file name.
+  // RUF-fix-12 (D97 (1), (4)): « Vérifier et publier » is « Mon profil » with what is missing (moment 1): the h1 of the
+  // page, the block « Publier » first (its masked h2, the verified account, the switch of RG8), then the card a brand
+  // reads with a « Modifier » per step; never a file name, never an internal field (RUBS-4: the city seeded above),
+  // never a link to an address typed (RUBS-5).
   await page.getByRole("button", { name: fr.wizard.toReview }).click();
   await expect(page).toHaveURL(/\?step=verifier$/);
+  // Replaced assertion: the h2 of the review focused becomes the h1 of « Mon profil » focused, the h2 kept, masked.
+  await expect(
+    page.getByRole("heading", { level: 1, name: fr.page.title }),
+  ).toBeFocused();
   await expect(
     page.getByRole("heading", { level: 2, name: fr.wizard.review.title }),
-  ).toBeFocused();
+  ).toHaveCount(1);
   await expect(page.locator("[data-publication=draft]")).toHaveCount(1);
-  await expect(page.locator("[data-recap-section]")).toHaveCount(5);
-  await expect(
+  // Replaced assertion: five sections of the recap become five « Modifier », one per step, each to its step.
+  const edits = page.locator("main [data-edit-step]");
+  await expect(edits).toHaveCount(5);
+  const editOf = (copy: typeof fr, step: 1 | 2 | 3 | 4 | 5) =>
     page.getByRole("link", {
       name: new RegExp(
-        `^${fr.recap.edit}\\s*: 5\\. ${fr.wizard.steps["5"].title}`,
+        `^${copy.recap.edit}\\s*: ${copy.wizard.steps[step].short}$`,
       ),
-    }),
-  ).toHaveAttribute("href", `${PATHS.fr}?step=5`);
-  await expect(page.locator("[data-private]")).toHaveText(
-    fr.recap.private.replace("{value}", "Lyon"),
-  );
-  await expect(page.locator("[data-private]")).toHaveAccessibleDescription(
-    fr.layer.internal,
-  );
-  expect(await page.locator("main").innerText()).not.toContain("geotagged");
+    });
+  for (const step of [1, 2, 3, 4, 5] as const) {
+    await expect(editOf(fr, step)).toHaveAttribute(
+      "href",
+      `${PATHS.fr}?step=${step}`,
+    );
+  }
+  await expect(
+    page.getByRole("heading", { level: 2, name: fr.preview.title }),
+  ).toBeVisible();
+  await expect(page.locator("[data-preview-card]")).toBeVisible();
+  // Replaced assertion: the city once read « (privé) » on the review is absent from the preview, read in its step.
+  const mainText = await page.locator("main").innerText();
+  expect(mainText).not.toContain("Lyon");
+  expect(mainText).not.toContain("geotagged");
+  await expect(page.locator('main a[href^="http"]')).toHaveCount(0);
   await expectNoAxeViolation(page, "my creator profile, review, fr, 375", {
     wcag22: true,
   });
@@ -129,13 +145,33 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
     fr.trust.verified,
   );
 
-  // RG90: the button is never disabled; a click names what is missing, each name leading to its step.
-  await expect(publish).not.toHaveAttribute("aria-disabled", "true");
-  // L2GU-16: « Publier » says that a salesperson reads first.
-  await expect(page.getByText(fr.wizard.review.intro)).toBeVisible();
-  await publish.click();
+  // RUF-fix-12 (D97 (4)): a « Modifier » opens its step, whose way back gives it the focus back.
+  await editOf(fr, 1).click();
+  await expect(page).toHaveURL(/\?step=1$/);
+  await expect(
+    page.getByRole("heading", { level: 2, name: fr.wizard.steps["1"].title }),
+  ).toBeFocused();
+  await page.getByRole("button", { name: fr.wizard.backToReview }).click();
+  await expect(page).toHaveURL(/\?step=verifier$/);
+  await expect(editOf(fr, 1)).toBeFocused();
+
+  // RG90: what is missing is named as links from the first render, each to its step; replaced assertion (D97 (4)):
+  // « Publier » is inactive while something is missing, its click gives the list the focus and sends nothing.
   const missing = page.locator("[data-publish-missing]");
   await expect(missing).toContainText(fr.required.portfolio);
+  await expect(publish).toHaveAttribute("aria-disabled", "true");
+  // L2GU-16: « Publier » says that a salesperson reads first.
+  await expect(page.getByText(fr.wizard.review.intro)).toBeVisible();
+  const submits: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().endsWith("/creator-profile/submit")) {
+      submits.push(request.method());
+    }
+  });
+  // `aria-disabled` keeps the button focusable and pressable (Playwright refuses to click it): pressed by the keyboard.
+  await publish.press("Enter");
+  await expect(missing).toBeFocused();
+  expect(submits).toEqual([]);
   const missingLink = missing.getByRole("link", {
     name: fr.required.portfolio,
   });
@@ -277,10 +313,12 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
     order: 2,
   });
 
-  // The submission, from the review: nothing is missing any more; one call whatever the clicks, then « Mon profil »
-  // read only, the profile waiting for its answer (RG10).
+  // The submission, from « Mon profil »: nothing is missing any more (moment 2, the address without a step); one call
+  // whatever the clicks, then « Mon profil » read only, the profile waiting for its answer (RG10).
   await page.getByRole("button", { name: fr.wizard.backToReview }).click();
+  await expect(page).toHaveURL(new RegExp(`${PATHS.fr}$`));
   await expect(missing).toHaveCount(0);
+  await expect(publish).not.toHaveAttribute("aria-disabled", "true");
   // RUF-T3: the gesture sends the one call it sent before, without a body.
   const writes: string[] = [];
   page.on("request", (request) => {
@@ -300,13 +338,20 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
   // L2GU-3: the frozen profile says why.
   await expect(page.getByText(fr.frozen.pending_review)).toBeVisible();
   await expect(publish).toHaveCount(0);
-  // Replaced assertion (E03-Q13): a frozen step showing its fields disabled becomes no step at all, each one read.
-  await expect(page.locator("[data-read-only-step]")).toHaveCount(5);
+  // Replaced assertion (D97 (1)): the five sections read only become the card a brand reads, without any « Modifier »
+  // nor block « Publier »; the city still absent (RUBS-4).
+  await expect(page.locator("[data-preview-card]")).toBeVisible();
+  await expect(page.locator("[data-edit-step]")).toHaveCount(0);
+  await expect(page.locator("[data-publish-block]")).toHaveCount(0);
   await expect(page.locator(`a[href^="${PATHS.fr}?step="]`)).toHaveCount(0);
-  await expect(page.locator("[data-preview-link]")).toHaveAttribute(
-    "href",
-    `${PATHS.fr}/apercu`,
-  );
+  expect(await page.locator("main").innerText()).not.toContain("Lyon");
+  await expect(page.locator('main a[href^="http"]')).toHaveCount(0);
+  // Replaced assertion (D97 (4)): the link to the preview becomes the preview's address leading to « Mon profil ».
+  await open(page, `${PATHS.fr}/apercu`);
+  await expect(page).toHaveURL(new RegExp(`${PATHS.fr}$`));
+  await expect(
+    page.getByRole("heading", { level: 1, name: fr.page.title }),
+  ).toBeVisible();
   await open(page, `${PATHS.fr}?step=1`);
   await expect(page).toHaveURL(new RegExp(`${PATHS.fr}$`));
   await expect(
@@ -322,9 +367,10 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
   // that follows, never the agent nor the comment; the profile is editable again (RG10, RG96, CA51).
   await refuseProfileAsAgent(accountId, agent.accountId, "bio_insufficient");
   await page.setViewportSize({ width: 1440, height: 900 });
-  // A refused profile opens on its review (RU-32).
-  await open(page, PATHS.en);
-  await expect(page).toHaveURL(/\?step=review$/);
+  // Replaced assertion (D97 (1)): a refused profile opens « Mon profil » (moment 2), no longer its review; the
+  // preview's address of the other language leads there too.
+  await open(page, "/en/account/profile/preview");
+  await expect(page).toHaveURL(new RegExp(`${PATHS.en}$`));
   await expect(
     page.getByText(
       en.status.rejected.replace("{reason}", en.rejection.bio_insufficient),
@@ -338,7 +384,12 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
   await expect(
     page.getByRole("button", { name: en.publish.action }),
   ).toBeVisible();
-  await page.locator(`a[href="${PATHS.en}?step=5"]`).first().click();
+  await expect(
+    page.getByRole("button", { name: en.publish.action }),
+  ).not.toHaveAttribute("aria-disabled", "true");
+  await expect(page.locator("main [data-edit-step]")).toHaveCount(5);
+  await expect(page.locator('main a[href^="http"]')).toHaveCount(0);
+  await editOf(en, 5).click();
   await expect(block.getByText(en.portfolio.notice)).toBeVisible();
   await expect(block.getByText(COUNT.en(3), { exact: true })).toBeVisible();
   await page.locator(`a[href="${PATHS.en}?step=1"]`).first().click();
@@ -373,15 +424,15 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
     "my creator profile, published with a change waiting, en, 1440",
     { wcag22: true },
   );
-  // E03.7-T02: a line per step with its state written, each one reopening its step alone (E03.8).
-  const lineOf = (step: number) =>
-    page
-      .getByRole("listitem")
-      .filter({ has: page.locator(`a[href="${PATHS.en}?step=${step}"]`) });
-  await expect(lineOf(1)).toContainText(en.summary.complete);
-  await expect(lineOf(2)).toContainText(
-    en.lines.enrich.replace("{field}", en.lines.enrichField.secondaryTopics),
-  );
+  // Replaced assertion (D97 (4), the lines of E03.7 retired): a « Modifier » per step, each reopening its step alone
+  // (E03.8), no block « Publier » once published.
+  for (const step of [1, 2, 3, 4, 5] as const) {
+    await expect(editOf(en, step)).toHaveAttribute(
+      "href",
+      `${PATHS.en}?step=${step}`,
+    );
+  }
+  await expect(page.locator("[data-publish-block]")).toHaveCount(0);
   const visibilityCalls: (string | null)[] = [];
   page.on("request", (request) => {
     if (request.method() === "PUT" && request.url().endsWith("/visibility")) {
@@ -399,7 +450,7 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
 
   // E03.8-T01: the step alone, no segment, time, « previous » nor « finish later »; what is typed is saved, and
   // « Back to my profile » gives the focus back to its title.
-  await lineOf(1).getByRole("link").click();
+  await editOf(en, 1).click();
   await expect(page).toHaveURL(/\?step=1$/);
   await expect(
     page.getByRole("heading", { level: 1, name: en.page.title }),
@@ -441,12 +492,9 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
   await page.getByRole("button", { name: en.wizard.backToProfile }).click();
   expect((await saved).ok()).toBe(true);
   await expect(page).toHaveURL(new RegExp(`${PATHS.en}$`));
-  await expect(
-    page.getByRole("heading", { level: 1, name: en.page.title }),
-  ).toBeFocused();
-  await expect(page.locator("[data-announcer]")).toHaveText(
-    en.wizard.profileAnnounce,
-  );
+  // Replaced assertion (D97 (1), `wizard.profileAnnounce` retired): the h1 focused and announced becomes the
+  // « Modifier » of origin focused, its name read.
+  await expect(editOf(en, 1)).toBeFocused();
   // « My profile » (E03.7, moment 2): no step in the column, the sub-entry current again.
   await expect(columnSteps).toHaveCount(0);
   await expect(
@@ -461,6 +509,9 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
     page.getByText(en.state.suspended, { exact: true }),
   ).toBeVisible();
   await expect(page.getByText(en.frozen.suspended)).toBeVisible();
-  await expect(page.locator("[data-read-only-step]")).toHaveCount(5);
+  // Replaced assertion (D97 (1)): the card a brand reads, without any « Modifier » nor block « Publier ».
+  await expect(page.locator("[data-preview-card]")).toBeVisible();
+  await expect(page.locator("[data-edit-step]")).toHaveCount(0);
+  await expect(page.locator("[data-publish-block]")).toHaveCount(0);
   await expect(switcher).toBeDisabled();
 });

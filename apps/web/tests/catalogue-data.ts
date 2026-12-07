@@ -109,7 +109,7 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
       "campaign/CampaignListScreen",
       "campaign/CampaignPreviewScreen",
       "campaign/CampaignRecordScreen",
-      "creator-profile/CreatorPreviewScreen",
+      "creator-profile/CreatorMyProfile",
       "creator-profile/CreatorProfileScreen",
       "creator-search/AnonymousProfileScreen",
       "creator-search/CreatorSearchScreen",

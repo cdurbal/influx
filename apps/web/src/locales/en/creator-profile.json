@@ -53,7 +53,6 @@
     },
     "backToReview": "Back to the review",
     "backToProfile": "Back to my profile",
-    "profileAnnounce": "My profile.",
     "review": {
       "count": "Review",
       "remaining": "Only the review left",
@@ -100,15 +99,8 @@
     "leftIn": "{section} ({count})"
   },
   "recap": {
-    "toComplete": "To complete: {missing}",
-    "sectionTitle": "{step, number}. {title}",
     "edit": "Edit",
-    "private": "{value} (private)",
-    "identity": "Legal identity",
-    "languages": "Languages",
-    "formats": "Formats",
-    "primaryNetwork": "{network} (main)",
-    "countryShare": "{country}, {share, number} %"
+    "toComplete": "To complete: {missing}"
   },
   "completeness": {
     "label": "Profile completeness",
@@ -701,21 +693,5 @@
     "audienceCountries": "Other audience countries",
     "audienceAges": "Audience ages",
     "audienceGender": "Audience gender"
-  },
-  "lines": {
-    "enrich": "To enrich: {field}",
-    "staleFigures": "{network} figures from {date}",
-    "help": "Each line reopens its own step; your changes are saved as you type.",
-    "enrichField": {
-      "secondaryTopics": "secondary topics",
-      "tones": "editorial tone",
-      "travelScope": "travel",
-      "reach": "average reach",
-      "otherCountries": "other audience countries",
-      "ages": "audience ages",
-      "genders": "audience genders",
-      "usageRights": "usage rights",
-      "maxExclusivity": "exclusivity"
-    }
   }
 }

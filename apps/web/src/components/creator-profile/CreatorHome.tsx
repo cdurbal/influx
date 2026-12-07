@@ -201,7 +201,7 @@ function Checklist({ summary }: { summary: CreatorProfileSummary }) {
         return (
           <ActionLink
             variant="go"
-            href={memberPagePath("accountProfilePreview", locale)}
+            href={memberPagePath("accountProfile", locale)}
           >
             {t("creator.preview.open")}
           </ActionLink>
@@ -576,7 +576,7 @@ function ProfileSection({ summary }: { summary: CreatorProfileSummary }) {
         </ActionLink>
         <ActionLink
           variant="go"
-          href={memberPagePath("accountProfilePreview", locale)}
+          href={memberPagePath("accountProfile", locale)}
         >
           <EyeIcon aria-hidden="true" className={HOME_LINK_ICON_CLASSES} />
           {t("preview.title")}

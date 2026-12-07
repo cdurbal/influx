@@ -33,7 +33,6 @@ import { splitFormatGroups } from "@/components/creator-profile/creator-profile-
 import {
   controlOfMissing,
   mainLineOf,
-  profileLineStateOf,
 } from "@/components/creator-profile/creator-review-view";
 import enCreatorProfile from "@/locales/en/creator-profile.json";
 import frCreatorProfile from "@/locales/fr/creator-profile.json";
@@ -669,8 +668,7 @@ describe("RUF-06: a usage right offered one way, in three choices (07 RG73, E03.
   });
 });
 
-describe("RUF-07: the state of the line of each step on « Mon profil » (E03.7-T02; 07 RG50, RG87)", () => {
-  const now = new Date("2026-12-01T12:00:00Z");
+describe("RUF-07: what a link of what is missing leads to (E03.6-T02; RUF fix-12 retired the lines of E03.7, D97 (4))", () => {
   const line = {
     id: "line-1",
     networkCode: "instagram",
@@ -683,65 +681,6 @@ describe("RUF-07: the state of the line of each step on « Mon profil » (E03.7-
       genders: [{ code: "female", share: 60 }],
     },
   } as unknown as Parameters<typeof mainLineOf>[0][number];
-  const full = {
-    ...PROFILE,
-    missingRequired: [],
-    secondaryTopics: ["food"],
-    tones: ["warm"],
-    travelScope: "national",
-    usageRights: [{ code: "organic_repost", inclusion: "included" }],
-    maxExclusivity: "none",
-  } as unknown as CreatorProfileResponse;
-
-  it("says a missing field first, whatever else the step holds", () => {
-    expect(
-      profileLineStateOf(1, { ...full, missingRequired: ["bio"] }, [line], now),
-    ).toEqual({ kind: "toComplete" });
-  });
-
-  it("names figures past their ninety days on the line of the networks, and nowhere else", () => {
-    const old = { ...line, figuresMeasuredAt: "2026-01-05" };
-    expect(profileLineStateOf(3, full, [old], now)).toEqual({
-      kind: "stale",
-      networkCode: "instagram",
-      measuredAt: "2026-01-05",
-    });
-    expect(profileLineStateOf(4, full, [old], now)).toEqual({
-      kind: "complete",
-    });
-  });
-
-  it("names the first optional field left empty of a step, never an internal one", () => {
-    const bare = {
-      ...full,
-      secondaryTopics: [],
-      tones: [],
-      usageRights: [],
-    };
-    expect(profileLineStateOf(2, bare, [line], now)).toEqual({
-      kind: "enrich",
-      field: "secondaryTopics",
-    });
-    expect(profileLineStateOf(5, bare, [line], now)).toEqual({
-      kind: "enrich",
-      field: "usageRights",
-    });
-    expect(
-      profileLineStateOf(3, full, [{ ...line, avgReachPerPost: null }], now),
-    ).toEqual({ kind: "enrich", field: "reach" });
-    expect(profileLineStateOf(1, bare, [line], now)).toEqual({
-      kind: "complete",
-    });
-  });
-
-  it("says nothing of the networks and the audience while they are not read", () => {
-    expect(profileLineStateOf(3, full, null, now)).toBeNull();
-    expect(profileLineStateOf(4, full, null, now)).toBeNull();
-    expect(profileLineStateOf(2, full, null, now)).toEqual({
-      kind: "complete",
-    });
-  });
-
   it("leads a missing field to its control, the main account for those of a line, none for a value of the account", () => {
     const other = { ...line, id: "line-2", isPrimary: false };
     expect(mainLineOf([other, line])?.id).toBe("line-1");
