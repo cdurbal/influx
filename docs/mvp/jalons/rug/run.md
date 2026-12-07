@@ -4,7 +4,7 @@
 | F0 | F0.md | fondateur | — | — | fondateur | fait | 2026-12-07 : « oui aux 4 points » (Q4 a, Q6, Q8, Q9) puis « oui à tout » (Q1, 2, 3, 5, 7, 10) ; Q11 pile locale active (constat) |
 | P | P.md | arbitrage | sonnet | high | product-owner | fait | modele-po.md : 29 lignes, aucun délai chiffré, aucune route ni champ ; S : date du badge de la carte, clé « relecture plus attentive » |
 | A | A.md | arbitrage | opus | xhigh | architecte | fait | modele-archi.md : table étape par champ en apps/web, domaine intact ; colonne sous « Campagnes » ; E18 hors CampaignReadBody ; aucune route ni champ |
-| B | B.md | arbitrage | sonnet | high | expert-ux | à faire | |
+| B | B.md | arbitrage | sonnet | high | expert-ux | fait | modele-ux.md : colonne sous « Campagnes » ; carte sans marque ; EC-RUG-B-1 (bascule Aperçu retirée) ; aucun token neuf, aucune route ni champ |
 | S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | à faire | |
 | 00 | 00.md | commit | sonnet | medium | product-owner | à faire | |
 | 01 | 01.md | commit | sonnet | high | expert-marketing | à faire | |
