@@ -9,7 +9,9 @@
 // In French at 375 px, then the same creator in English at 1 440 px (one width per language, one member
 // and one seed for both, to keep the added time short: the budget of the line is 6 s, F0), the texts of
 // the locale files, never copies, no amount, rate or price anywhere (D78). The decisions of the
-// backoffice are the next commits': only their outcome is seeded.
+// backoffice are the next commits': only their outcome is seeded. RUF fix-7: the states of E03b §5 without a mockup
+// (RUF-T5) close the journey, each one a `test.step`: a change refused on a published profile, the preview loading,
+// unavailable and offline, an account without a storefront.
 import { statSync } from "node:fs";
 import { seedMember } from "./support/account";
 import { retireInternals, seedColleague } from "./support/backoffice";
@@ -23,13 +25,18 @@ import {
   profileFacts,
   publishProfileAsAgent,
   refuseProfileAsAgent,
+  refuseRevisionAsAgent,
   REFUSED_SECTOR,
   seedCreatorWithoutPortfolio,
   seedInternalValues,
   suspendProfileAsAgent,
   visualsOf,
 } from "./support/creator-portfolio";
-import { BEFORE_THE_PAUSE_MS, failCall } from "./support/gesture-races";
+import {
+  BEFORE_THE_PAUSE_MS,
+  failCall,
+  holdCall,
+} from "./support/gesture-races";
 import { expect, open, test } from "./support/journey";
 import { settled } from "./support/rendering";
 import {
@@ -38,6 +45,7 @@ import {
   expectPreviewClean,
 } from "./support/screen-guards";
 import { EVIDENCE_FIXTURE } from "./support/verification";
+import enAccount from "@/locales/en/account.json" with { type: "json" };
 import enBrandProfile from "@/locales/en/brand-profile.json" with { type: "json" };
 import enCreatorProfile from "@/locales/en/creator-profile.json" with { type: "json" };
 import frBrandProfile from "@/locales/fr/brand-profile.json" with { type: "json" };
@@ -69,7 +77,7 @@ test.afterAll(async () => {
   await retireInternals();
 });
 
-test("a creator deposits visuals and submits the profile in French at 375 px, then reads its refusal, its publication and its switch in English at 1 440 px (07 RG4, RG8, RG9, RG10, RG77 à RG84, RG90, RG96, RG111)", async ({
+test("E03.5-T02, E03.6-T01, E03.6-T02, E03.6-T03, E03.7-T02, E03.8-T01, RUF-T5: a creator deposits visuals and submits the profile in French at 375 px, then reads its refusal, its publication and its switch in English at 1 440 px, then the states of « My profile » without a mockup (07 RG4, RG8, RG9, RG10, RG77 à RG84, RG90, RG96, RG111)", async ({
   page,
 }) => {
   const fr = COPY.fr;
@@ -621,6 +629,74 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
   await expectNoTypedLink(page);
   await expectNoAmount(page, "step 3 alone, fr, 1440");
 
+  // RUF-T5, « modification refusée » (E03b §5; RUFT-8): a change of the published profile refused by an agent is read on
+  // « My profile », above the card, with its reason from the closed list and what stays published; nothing waits any
+  // more, and a « Modify » per step is still there to correct it.
+  await test.step("RUF-T5: the refusal of a change of a published profile, read on « My profile », its « Modify » kept", async () => {
+    await refuseRevisionAsAgent(accountId, agent.accountId, "bio_insufficient");
+    await open(page, PATHS.en);
+    await expect(page.locator("[data-profile-page]")).toHaveAttribute(
+      "data-publication",
+      "published",
+    );
+    await expect(
+      page.getByText(
+        en.status.revisionRejected.replace(
+          "{reason}",
+          en.rejection.bio_insufficient,
+        ),
+      ),
+    ).toBeVisible();
+    await expect(page.getByText(en.status.revisionKept)).toBeVisible();
+    await expect(page.getByText(en.refusal.fix)).toBeVisible();
+    await expect(page.getByText(/Alice|INTERNAL-NOTE-L2G-13/)).toHaveCount(0);
+    await expect(page.getByText(en.status.pendingWithPublished)).toHaveCount(0);
+    await expect(page.locator("[data-preview-card]")).toBeVisible();
+    await expect(page.locator("main [data-edit-step]")).toHaveCount(5);
+    await expect(page.locator("[data-publish-block]")).toHaveCount(0);
+  });
+
+  // RUF-T5, loading, unavailable, offline (E03b §5; maquette § 4): the page is there and says what the card waits for.
+  await test.step("RUF-T5: the preview loading, unavailable then read again, and the page offline", async () => {
+    const preview = page.locator("[data-preview]");
+    // Loading: the answer held, the title and the state are drawn, the card is not, no « Modify » yet.
+    const held = await holdCall(page, "GET", "creator-profile/preview");
+    await open(page, PATHS.en);
+    await expect(preview.getByRole("status")).toHaveText(en.preview.loading);
+    await expect(
+      page.getByRole("heading", { level: 1, name: en.page.title }),
+    ).toBeVisible();
+    await expect(page.locator("[data-preview-card]")).toHaveCount(0);
+    await expect(page.locator("[data-edit-step]")).toHaveCount(0);
+    held.release();
+    await expect(page.locator("[data-preview-card]")).toBeVisible();
+    // Unavailable: the notice and « Try again », no card; the call made again once the route is lifted.
+    const down = await failCall(page, "GET", "creator-profile/preview", {
+      kind: "answer",
+      status: 503,
+      code: "unavailable",
+    });
+    await open(page, PATHS.en);
+    await expect(preview.getByText(en.preview.unavailable)).toBeVisible();
+    await expect(preview.getByRole("status")).toHaveCount(0);
+    await expect(page.locator("[data-preview-card]")).toHaveCount(0);
+    await expect(page.locator("[data-edit-step]")).toHaveCount(0);
+    expect(down.calls()).toBe(1);
+    await down.release();
+    await preview.getByRole("button", { name: en.page.retry }).click();
+    await expect(page.locator("[data-preview-card]")).toBeVisible();
+    await expect(preview.getByText(en.preview.unavailable)).toHaveCount(0);
+    await expect(page.locator("main [data-edit-step]")).toHaveCount(5);
+    // Offline: the banner says it, the card read stays on screen, the banner leaves with the connection back.
+    const offline = page.getByText(enAccount.offline);
+    await expect(offline).toHaveCount(0);
+    await page.context().setOffline(true);
+    await expect(offline).toBeVisible();
+    await expect(page.locator("[data-preview-card]")).toBeVisible();
+    await page.context().setOffline(false);
+    await expect(offline).toHaveCount(0);
+  });
+
   // Suspended (E03-Q13): its badge and its reason, read only whatever the address, the switch inert.
   await suspendProfileAsAgent(accountId);
   await open(page, `${PATHS.en}?step=5`);
@@ -634,4 +710,35 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
   await expect(page.locator("[data-edit-step]")).toHaveCount(0);
   await expect(page.locator("[data-publish-block]")).toHaveCount(0);
   await expect(switcher).toBeDisabled();
+
+  // RUF-T5, « sans alias » (E03b §5; ruf/modele-ux.md §2): an account granted the role without a storefront is asked
+  // nothing: the notice, the switch inert, no step in the column, no card, no « Modify », no block « Publier ».
+  await test.step("RUF-T5: a creator without a storefront finds the notice, the switch inert and no step", async () => {
+    await seedMember(page, {
+      role: "creator",
+      language: "en",
+      acceptTerms: true,
+      sessions: ["chrome.windows"],
+      storefront: false,
+    });
+    await open(page, PATHS.en);
+    await expect(
+      page.getByRole("heading", { level: 1, name: en.page.title }),
+    ).toBeVisible();
+    await expect(page.getByText(en.page.noStorefront)).toBeVisible();
+    await expect(
+      page.getByRole("switch", { name: en.visibility.label }),
+    ).toBeDisabled();
+    await expect(
+      page.getByRole("navigation").getByRole("list", {
+        name: en.wizard.stepsLabel,
+      }),
+    ).toHaveCount(0);
+    await expect(page.locator("[data-wizard]")).toHaveCount(0);
+    await expect(page.locator("[data-preview-card]")).toHaveCount(0);
+    await expect(page.locator("[data-edit-step]")).toHaveCount(0);
+    await expect(page.locator("[data-publish-block]")).toHaveCount(0);
+    await expect(page.locator('main a[href*="?step="]')).toHaveCount(0);
+    await expectNoAmount(page, "no storefront, en, 1440");
+  });
 });

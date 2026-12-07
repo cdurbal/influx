@@ -124,6 +124,28 @@ export async function refuseProfileAsAgent(
   });
 }
 
+/**
+ * The refusal of a change of a PUBLISHED profile as an agent's decision leaves it (07 RG9, CA48): the entry of the
+ * change refused with its reason, the change closed, the profile still published with its validated version.
+ */
+export async function refuseRevisionAsAgent(
+  accountId: string,
+  agentId: string,
+  reason: string,
+): Promise<void> {
+  await withSql(async (sql) => {
+    await sql`
+      update profiles.creator_review_entries
+         set state = 'rejected', decided_by_account_id = ${agentId}, decided_at = now(),
+             rejection_reason_code = ${reason}, internal_comment = 'INTERNAL-NOTE-L2G-13', closed_at = now()
+       where account_id = ${accountId} and state = 'open'`;
+    await sql`
+      update profiles.creator_field_revisions
+         set status = 'rejected', closed_at = now()
+       where account_id = ${accountId} and status = 'pending_review'`;
+  });
+}
+
 /** The publication as an agent's decision leaves it: published for the first time, the main line listed. */
 export async function publishProfileAsAgent(
   accountId: string,

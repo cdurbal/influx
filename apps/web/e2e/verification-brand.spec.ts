@@ -38,7 +38,7 @@ test.afterAll(async () => {
   await retireInternals();
 });
 
-test("a brand asks for the badge « Marque vérifiée » in French, from the profile to the dated badge, a refusal written on the way (06 RG46 à RG54, RG84, CA26 à CA29)", async ({
+test("E10.6-T02: a brand asks for the badge « Marque vérifiée » in French, from the profile to the dated badge, a refusal written on the way (06 RG46 à RG54, RG84, CA26 à CA29)", async ({
   page,
 }) => {
   const copy = COPY.fr.own;

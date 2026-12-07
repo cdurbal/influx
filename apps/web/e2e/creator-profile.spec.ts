@@ -521,7 +521,7 @@ async function expectStepTwo(
   );
 }
 
-test("a creator in French: the wizard, step 1 and its internal zone, the steps in the address, the save that fails and comes back, then steps 2 to 5 (07 RG23, RG27, RG111, CA3, CA6, CA29; E03.1-T01 to T05, E03.3-T01 to T03)", async ({
+test("a creator in French: the wizard, step 1 and its internal zone, the steps in the address, the save that fails and comes back, then steps 2 to 5 (07 RG23, RG27, RG111, CA3, CA6, CA29; E03.1-T01 to T05, E03.2-T01, E03.3-T01 to T03, E03.4-T01, E03.5-T01)", async ({
   page,
 }) => {
   const copy = COPY.fr.own;

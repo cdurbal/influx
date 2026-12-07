@@ -151,7 +151,7 @@ async function storedBrandOf(accountId: string): Promise<{
 /** The contact page typed on step 3: a full address in https, read back as text (RUFS-1). */
 const CONTACT_URL = "https://exemple.com/contact";
 
-test("E10.1-T01, E10.2-T01, E10.3-T01: a brand fills the wizard of its profile in French at 1 440 px: steps in the address, layers, caps, formats by network, internal zone, autosave, reload, submission", async ({
+test("E10.1-T01, E10.2-T01, E10.3-T01, E10.4-T01, E10.5-T01: a brand fills the wizard of its profile in French at 1 440 px: steps in the address, layers, caps, formats by network, internal zone, autosave, reload, submission", async ({
   page,
 }) => {
   const copy = COPY.fr;
@@ -490,7 +490,7 @@ test("E10.1-T01, E10.2-T01, E10.3-T01: a brand fills the wizard of its profile i
   await expectNoTypedLink(page);
 });
 
-test("L2BT-4, L2BT-5: a brand on a phone in English: no horizontal scroll at 375, 768 and 1 440 px, the first missing field focused from the review, a save that fails then succeeds, no French left", async ({
+test("L2BT-4, L2BT-5, E10.4-T01: a brand on a phone in English: no horizontal scroll at 375, 768 and 1 440 px, the first missing field focused from the review, a save that fails then succeeds, no French left", async ({
   page,
 }) => {
   const copy = COPY.en;
@@ -1080,7 +1080,7 @@ const refusalOf = (kind: "submission" | "revision", message: string) => ({
   decidedAt: DECIDED,
 });
 
-test("a published brand in French at 1 440 px: changes waiting for review shown as sent, the regime told on each moderated field, the logo beside the one in force, then a refused revision (06 RG9, RG10, RG84)", async ({
+test("E10.6-T01, E10.6-T03, E10.7-T01, RUF-T5: a published brand in French at 1 440 px: changes waiting for review shown as sent, the regime told on each moderated field, the logo beside the one in force, then a refused revision (06 RG9, RG10, RG84)", async ({
   page,
 }) => {
   const copy = COPY.fr;
@@ -1178,7 +1178,7 @@ test("a published brand in French at 1 440 px: changes waiting for review shown 
   await page.unrouteAll({ behavior: "ignoreErrors" });
 });
 
-test("a refused then a suspended brand in English at 375 px: the typed reason and the agent's text, the same words on the home, a suspended profile read-only (06 RG10, RG84)", async ({
+test("E10.6-T03, RUF-T5: a refused then a suspended brand in English at 375 px: the typed reason and the agent's text, the same words on the home, a suspended profile read-only (06 RG10, RG84)", async ({
   page,
 }) => {
   const copy = COPY.en;

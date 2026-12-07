@@ -52,6 +52,32 @@ export async function failCall(
 }
 
 /**
+ * A route that holds every `method` call whose address ends with `suffix` (under `/api/v1/me/`) until `release()`, then
+ * lets it through: the screen is read while it waits for its answer (a state of loading, jalons/ruf, fix-7).
+ */
+export async function holdCall(
+  page: Page,
+  method: string,
+  suffix: string,
+): Promise<{ calls: () => number; release: () => void }> {
+  let calls = 0;
+  let release: () => void = () => undefined;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(`**/api/v1/me/${suffix}`, async (route) => {
+    if (route.request().method() !== method) {
+      await route.fallback();
+      return;
+    }
+    calls += 1;
+    await gate;
+    await route.fallback();
+  });
+  return { calls: () => calls, release };
+}
+
+/**
  * Two clicks in one task of the page: `second` is clicked before any promise `first` started has settled, which is what
  * a member does faster than the screen answers (a save awaited, a navigation pending).
  */
