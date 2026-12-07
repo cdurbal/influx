@@ -13,10 +13,16 @@ import frCreatorProfile from "@/locales/fr/creator-profile.json" with { type: "j
 import enBrandProfile from "@/locales/en/brand-profile.json" with { type: "json" };
 import frBrandProfile from "@/locales/fr/brand-profile.json" with { type: "json" };
 import enMember from "@/locales/en/member.json" with { type: "json" };
+import frAccount from "@/locales/fr/account.json" with { type: "json" };
 import frAuth from "@/locales/fr/auth.json" with { type: "json" };
 import frMember from "@/locales/fr/member.json" with { type: "json" };
 import { seedMember } from "./support/account";
 import { expectNoAxeViolation } from "./support/axe";
+import {
+  BEFORE_THE_PAUSE_MS,
+  clickTogether,
+  failCall,
+} from "./support/gesture-races";
 import {
   expect,
   homeTitleOf,
@@ -412,6 +418,29 @@ test("E10.1-T01, E10.2-T01, E10.3-T01: a brand fills the wizard of its profile i
   await reload(page);
   await expect(page).toHaveURL(new RegExp(`\\?step=3$`));
   await expect(role).toHaveValue("marketing");
+  // RUFT-5: a choice made, then « Vérifier mon profil » at once: the save leaves before its pause (600 ms) is over and
+  // the value is in the database; the history keeps the steps and the choice: back to step 3 with it, forward to the review.
+  await Promise.all([
+    page.waitForRequest(
+      (request) =>
+        request.method() === "PATCH" &&
+        request.url().endsWith("/v1/me/brand-profile"),
+      { timeout: BEFORE_THE_PAUSE_MS },
+    ),
+    (async () => {
+      await role.selectOption({ label: copy.contactRole.communication });
+      await page.getByRole("button", { name: copy.wizard.toReview }).click();
+    })(),
+  ]);
+  await expect(page).toHaveURL(new RegExp(`\\?step=verifier$`));
+  await expect
+    .poll(async () => (await storedBrandOf(member.accountId)).role)
+    .toBe("communication");
+  await page.goBack();
+  await expect(page).toHaveURL(new RegExp(`\\?step=3$`));
+  await expect(role).toHaveValue("communication");
+  await page.goForward();
+  await expect(page).toHaveURL(new RegExp(`\\?step=verifier$`));
   await segment(page, "fr", 1).click();
   await expect(page).toHaveURL(new RegExp(`\\?step=1$`));
   await expect(page.getByLabel(/^Secteur principal/)).toHaveValue(
@@ -432,6 +461,18 @@ test("E10.1-T01, E10.2-T01, E10.3-T01: a brand fills the wizard of its profile i
   await expect(page.locator("[data-review]")).toContainText(CONTACT_URL);
   await expect(page.locator("[data-review]")).toContainText("exemple.com");
   await expectNoTypedLink(page);
+  // RUFT-3: a sending the service cannot take (503) says so on the review, keeps what was typed and leaves the profile a
+  // draft; the route lifted, the same button sends it.
+  const unavailable = await failCall(page, "POST", "brand-profile/submit", {
+    kind: "answer",
+    status: 503,
+    code: "service_unavailable",
+  });
+  await page.getByRole("button", { name: copy.submit.label }).click();
+  await expect(page.getByText(copy.submit.unavailable)).toBeVisible();
+  expect(unavailable.calls()).toBe(1);
+  expect(await profileStatus(member.accountId)).toBe("draft");
+  await unavailable.release();
   await page.getByRole("button", { name: copy.submit.label }).click();
   await expect(page.locator("[data-sent]")).toContainText(copy.sent.notice);
   await expect(page.locator("[data-sent]")).toContainText(
@@ -529,6 +570,54 @@ test("L2BT-4, L2BT-5: a brand on a phone in English: no horizontal scroll at 375
   // L2BT-5 in French.
   await open(page, `${PATHS.fr}?step=1`);
   await expectStepsFit(page, "fr");
+
+  // RUFT-6 at 375 px: « Continuer » (a step changed, its save awaited) and « ‹ Mon compte » clicked in the same task: the
+  // way out wins, the address left is the account's, never the step's (EC-RUF-07-6, `useLeavingPage`).
+  await open(page, `${PATHS.fr}?step=1`);
+  await expect(
+    page.getByRole("heading", {
+      level: 2,
+      name: COPY.fr.wizard.steps[1].title,
+    }),
+  ).toBeVisible();
+  await clickTogether(
+    page,
+    nextButton(page, "fr", 2),
+    page.getByRole("main").getByRole("link", {
+      name: `${frAccount.hub.backPrefix} ${frAccount.hub.back}`,
+      exact: true,
+    }),
+  );
+  await expect(page).toHaveURL(/\/fr\/compte$/);
+  // RUFT-6 at 1 440 px: another entry of the column (« Mes informations ») clicked right after a step of the column.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, `${PATHS.fr}?step=1`);
+  const column = page.getByRole("navigation");
+  const details = column.getByRole("link", {
+    name: frAccount.nav.accountDetails,
+    exact: true,
+  });
+  const detailsPath = await details.getAttribute("href");
+  expect(detailsPath).toMatch(/^\/fr\/compte\/[a-z-]+$/);
+  await clickTogether(
+    page,
+    column
+      .getByRole("list", { name: COPY.fr.wizard.stepsLabel })
+      .getByRole("link")
+      .nth(1),
+    details,
+  );
+  await expect(page).toHaveURL(new RegExp(`${detailsPath}$`));
+  // The same entry clicked right after « Continuer » (its save awaited): the step is not written over the way out.
+  await open(page, `${PATHS.fr}?step=1`);
+  await expect(
+    page.getByRole("heading", {
+      level: 2,
+      name: COPY.fr.wizard.steps[1].title,
+    }),
+  ).toBeVisible();
+  await clickTogether(page, nextButton(page, "fr", 2), details);
+  await expect(page).toHaveURL(new RegExp(`${detailsPath}$`));
 });
 
 // Inverted at L2D (commit 12): a creator used to find a page that does not exist at this address

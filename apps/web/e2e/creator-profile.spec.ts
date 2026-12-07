@@ -16,12 +16,14 @@
 // (no code, no mail); the texts are the locale files', never copies.
 import { connectAsMigrationRole } from "@influx/test-kit/db";
 import type { Locator, Page } from "@playwright/test";
+import enAccount from "@/locales/en/account.json" with { type: "json" };
 import enBrandProfile from "@/locales/en/brand-profile.json" with { type: "json" };
 import enCreatorProfile from "@/locales/en/creator-profile.json" with { type: "json" };
 import frBrandProfile from "@/locales/fr/brand-profile.json" with { type: "json" };
 import frCreatorProfile from "@/locales/fr/creator-profile.json" with { type: "json" };
 import { seedMember } from "./support/account";
 import { expectNoAxeViolation } from "./support/axe";
+import { BEFORE_THE_PAUSE_MS, clickTogether } from "./support/gesture-races";
 import { expect, open, test, title } from "./support/journey";
 import { expectNoTypedLink, NO_AMOUNT } from "./support/screen-guards";
 import { contrast, type Rgba, rgbaOf, settled } from "./support/rendering";
@@ -32,6 +34,8 @@ const COPY = {
   en: { own: enCreatorProfile, brand: enBrandProfile },
 } as const;
 const PATHS = { fr: "/fr/compte/profil", en: "/en/account/profile" } as const;
+/** The headline typed and left at once (RUFT-5). */
+const TYPED_HEADLINE = "Seasonal cooking for busy families";
 
 type Locale = keyof typeof COPY;
 
@@ -1194,6 +1198,34 @@ test("a creator in English: step 1 at 375 then 1 440 px, a step left with gaps, 
   await page.getByRole("button", { name: copy.wizard.previous }).click();
   await expect(stepHeading(page, "en", 1)).toBeFocused();
 
+  // RUFT-5: typed, then « Continue » at once: the save leaves before its pause (600 ms) is over and the value is in the
+  // database; the history then keeps the steps and what was typed: back to step 1 with the value, forward to step 2.
+  const headline = page.getByLabel(
+    new RegExp(`^${copy.fields.headline.label}`),
+  );
+  await Promise.all([
+    page.waitForRequest(
+      (request) =>
+        request.method() === "PATCH" &&
+        request.url().endsWith("/creator-profile"),
+      { timeout: BEFORE_THE_PAUSE_MS },
+    ),
+    (async () => {
+      await headline.fill(TYPED_HEADLINE);
+      await page.getByRole("button", { name: copy.wizard.next }).click();
+    })(),
+  ]);
+  await expect(page).toHaveURL(/\?step=2$/);
+  await expect
+    .poll(async () => (await storedOf(accountId)).headline)
+    .toBe(TYPED_HEADLINE);
+  await page.goBack();
+  await expect(page).toHaveURL(/\?step=1$/);
+  await expect(headline).toHaveValue(TYPED_HEADLINE);
+  await page.goForward();
+  await expect(page).toHaveURL(/\?step=2$/);
+  await expect(stepHeading(page, "en", 2)).toBeVisible();
+
   // Step 3 in English (a line seeded with figures dated 100 days ago, none of it typed): the source and the date of the
   // figures (RG49), the past 90 days said and nothing hidden (RG50), the bands in English.
   await seedYoutubeLine(accountId);
@@ -1310,4 +1342,49 @@ test("a creator in English: step 1 at 375 then 1 440 px, a step left with gaps, 
   ]) {
     expect(all, text).not.toContain(text.toLowerCase());
   }
+
+  // RUFT-6 at 375 px: « Continue » (a step changed, its save awaited) and « ‹ My account » clicked in the same task: the
+  // way out wins, the address left is the account's, never the step's (EC-RUF-07-6, `useLeavingPage`).
+  await page.setViewportSize({ width: 375, height: 900 });
+  await open(page, stepPath("en", 1));
+  await expect(stepHeading(page, "en", 1)).toBeVisible();
+  await clickTogether(
+    page,
+    page.getByRole("button", { name: copy.wizard.next }),
+    page.getByRole("main").getByRole("link", {
+      name: `${enAccount.hub.backPrefix} ${enAccount.hub.back}`,
+      exact: true,
+    }),
+  );
+  await expect(page).toHaveURL(/\/en\/account$/);
+  await expect(title(page)).toHaveText(enAccount.hub.title);
+  // RUFT-6 at 1 440 px: another entry of the column (« My details ») clicked right after a step of the column.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, stepPath("en", 1));
+  await expect(stepHeading(page, "en", 1)).toBeVisible();
+  const column = page.getByRole("navigation");
+  const details = column.getByRole("link", {
+    name: enAccount.nav.accountDetails,
+    exact: true,
+  });
+  const detailsPath = await details.getAttribute("href");
+  expect(detailsPath).toMatch(/^\/en\/account\/[a-z-]+$/);
+  await clickTogether(
+    page,
+    column
+      .getByRole("list", { name: copy.wizard.stepsLabel })
+      .getByRole("link")
+      .nth(3),
+    details,
+  );
+  await expect(page).toHaveURL(new RegExp(`${detailsPath}$`));
+  // The same entry clicked right after « Continue » (its save awaited): the step is not written over the way out.
+  await open(page, stepPath("en", 1));
+  await expect(stepHeading(page, "en", 1)).toBeVisible();
+  await clickTogether(
+    page,
+    page.getByRole("button", { name: copy.wizard.next }),
+    details,
+  );
+  await expect(page).toHaveURL(new RegExp(`${detailsPath}$`));
 });

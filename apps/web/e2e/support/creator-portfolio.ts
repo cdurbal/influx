@@ -153,6 +153,20 @@ export async function changeHeadline(page: Page): Promise<void> {
   expect(changed.ok()).toBe(true);
 }
 
+/** The headline a published profile holds for review, as the database keeps it (the preview shows the one in force). */
+export async function pendingHeadlineOf(
+  accountId: string,
+): Promise<string | null> {
+  return withSql(async (sql) => {
+    const [row] = await sql<{ value: string }[]>`
+      select proposed_value #>> '{}' as value
+        from profiles.creator_field_revisions
+       where account_id = ${accountId} and field_code = 'creator.headline'
+         and status = 'pending_review'`;
+    return row?.value ?? null;
+  });
+}
+
 /** An internal value of the identity, sent as the autosave sends it: the review marks it (RUF-S). */
 export async function declareCity(page: Page, city: string): Promise<void> {
   const changed = await page.request.patch(PROFILE_URL, {

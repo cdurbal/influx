@@ -19,6 +19,7 @@ import {
   declareCity,
   depositVisuals,
   INTERNAL_VALUES,
+  pendingHeadlineOf,
   profileFacts,
   publishProfileAsAgent,
   refuseProfileAsAgent,
@@ -28,6 +29,7 @@ import {
   suspendProfileAsAgent,
   visualsOf,
 } from "./support/creator-portfolio";
+import { BEFORE_THE_PAUSE_MS, failCall } from "./support/gesture-races";
 import { expect, open, test } from "./support/journey";
 import { settled } from "./support/rendering";
 import {
@@ -48,6 +50,8 @@ const INTERNALS = {
   en: [...INTERNAL_VALUES, enBrandProfile.reference.sector[REFUSED_SECTOR]],
 } as const;
 const PATHS = { fr: "/fr/compte/profil", en: "/en/account/profile" } as const;
+/** The headline typed on the step alone, and left at once (RUFT-5). */
+const TYPED_HEADLINE = "Seasonal cooking for busy families";
 /** "3 visuels déposés sur 8" · "3 of 8 visuals uploaded": the plural of the translation, told as the screen reads it. */
 const COUNT = {
   fr: (count: number) =>
@@ -342,6 +346,29 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
   await expect(page).toHaveURL(new RegExp(`${PATHS.fr}$`));
   await expect(missing).toHaveCount(0);
   await expect(publish).not.toHaveAttribute("aria-disabled", "true");
+  // RUFT-3: a submission refused (409: a decision came meanwhile), then lost on the way (no answer), says so in the block
+  // « Publier », leaves the profile a draft and sends nothing but the one call each time; the route lifted, the same
+  // gesture goes through (the exact writes of the gesture are read just below).
+  const publishFailed = page
+    .locator("[data-publish-block]")
+    .getByText(fr.publish.failed);
+  const refusedSubmit = await failCall(page, "POST", "creator-profile/submit", {
+    kind: "answer",
+    status: 409,
+    code: "conflict",
+  });
+  await publish.click();
+  await expect(publishFailed).toBeVisible();
+  expect(refusedSubmit.calls()).toBe(1);
+  await refusedSubmit.release();
+  const lostSubmit = await failCall(page, "POST", "creator-profile/submit", {
+    kind: "network",
+  });
+  await publish.click();
+  await expect.poll(() => lostSubmit.calls()).toBe(1);
+  await expect(publishFailed).toBeVisible();
+  await lostSubmit.release();
+  expect((await profileFacts(accountId)).status).toBe("draft");
   // RUF-T3: the gesture sends the one call it sent before, without a body.
   const writes: string[] = [];
   page.on("request", (request) => {
@@ -474,6 +501,17 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
     internals: INTERNALS.en,
     typedAddress,
   });
+  // RUFT-3: a switch that does not reach the API says so under it, keeps its value, and the next gesture goes through.
+  const lostSwitch = await failCall(page, "PUT", "creator-profile/visibility", {
+    kind: "network",
+  });
+  await switcher.click();
+  await expect(
+    page.locator("[data-visibility]").getByText(en.visibility.failed),
+  ).toBeVisible();
+  await expect(switcher).toBeChecked();
+  expect(lostSwitch.calls()).toBe(1);
+  await lostSwitch.release();
   const visibilityCalls: (string | null)[] = [];
   page.on("request", (request) => {
     if (request.method() === "PUT" && request.url().endsWith("/visibility")) {
@@ -488,6 +526,9 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
     .poll(async () => (await profileFacts(accountId)).searchable)
     .toBe(false);
   expect(visibilityCalls).toEqual([JSON.stringify({ isSearchable: false })]);
+  await expect(
+    page.locator("[data-visibility]").getByText(en.visibility.failed),
+  ).toHaveCount(0);
 
   // RUFS-1, RUFT-4: the step alone (moment 3) of the networks, where the address typed is the value of its field, in
   // English; then « Back to my profile », which leaves nothing to save.
@@ -534,15 +575,27 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
   for (const name of [en.wizard.previous, en.wizard.leave]) {
     await expect(page.getByRole("button", { name })).toHaveCount(0);
   }
+  // RUFT-5 (moment 3): typed, then « Back to my profile » at once, the save leaves before its pause (600 ms) is over and
+  // the value is in the database (EC-RUF-fix-6-1: a moderated field, so the preview, which shows the one in force, cannot read it).
   const saved = page.waitForResponse(
     (response) =>
       response.request().method() === "PATCH" &&
       response.url().endsWith("/creator-profile"),
   );
-  await page
-    .getByLabel(new RegExp(`^${en.fields.headline.label}`))
-    .fill("Seasonal cooking for busy families");
-  await page.getByRole("button", { name: en.wizard.backToProfile }).click();
+  await Promise.all([
+    page.waitForRequest(
+      (request) =>
+        request.method() === "PATCH" &&
+        request.url().endsWith("/creator-profile"),
+      { timeout: BEFORE_THE_PAUSE_MS },
+    ),
+    (async () => {
+      await page
+        .getByLabel(new RegExp(`^${en.fields.headline.label}`))
+        .fill(TYPED_HEADLINE);
+      await page.getByRole("button", { name: en.wizard.backToProfile }).click();
+    })(),
+  ]);
   expect((await saved).ok()).toBe(true);
   await expect(page).toHaveURL(new RegExp(`${PATHS.en}$`));
   // Replaced assertion (D97 (1), `wizard.profileAnnounce` retired): the h1 focused and announced becomes the
@@ -553,6 +606,11 @@ test("a creator deposits visuals and submits the profile in French at 375 px, th
   await expect(
     page.getByRole("navigation").locator('[aria-current="page"]'),
   ).toHaveText(en.page.title);
+  // The card a brand reads still shows the headline in force (RG9); the typed one waits in the database for its review.
+  expect(await pendingHeadlineOf(accountId)).toBe(TYPED_HEADLINE);
+  await expect(page.locator("[data-preview-card]")).not.toContainText(
+    TYPED_HEADLINE,
+  );
 
   // RUFS-1, RUFT-4 in French: the same step alone, at the French address of the same member.
   await open(page, `${PATHS.fr}?step=3`);
