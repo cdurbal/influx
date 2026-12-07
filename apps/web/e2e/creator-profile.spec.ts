@@ -23,6 +23,7 @@ import frBrandProfile from "@/locales/fr/brand-profile.json" with { type: "json"
 import frCreatorProfile from "@/locales/fr/creator-profile.json" with { type: "json" };
 import { seedMember } from "./support/account";
 import { expectNoAxeViolation } from "./support/axe";
+import { expectNoAxeAtWidths } from "./support/axe-widths";
 import { BEFORE_THE_PAUSE_MS, clickTogether } from "./support/gesture-races";
 import { expect, open, test, title } from "./support/journey";
 import { expectNoTypedLink, NO_AMOUNT } from "./support/screen-guards";
@@ -464,15 +465,11 @@ async function expectStepOne(
 }
 
 /**
- * Step 2, in French at 375 px and in English at 1 440 px (E03.2): one public label for the step, never a badge per field, the two fields asked
+ * Step 2, in French then in English (E03.2), the check of axe at both widths: one public label for the step, never a badge per field, the two fields asked
  * described by it; the fold of three optional fields, which also reads the country of residence (changed in « Mon
  * compte ») and the language of the account, the only value of another layer and so labelled (F0 Q4, Q5).
  */
-async function expectStepTwo(
-  page: Page,
-  locale: Locale,
-  width: number,
-): Promise<void> {
+async function expectStepTwo(page: Page, locale: Locale): Promise<void> {
   const copy = COPY[locale].own;
   const step = page.locator('[data-section="editorial"]');
   const visible = (text: string) =>
@@ -514,14 +511,11 @@ async function expectStepTwo(
   await expect(
     fold.locator('[data-account-value="accountLanguage"]'),
   ).toContainText(copy.layer.internal);
-  await expectNoAxeViolation(
-    page,
-    `my creator profile, step 2, ${locale}, ${width}`,
-    { wcag22: true },
-  );
+  // RUF-AX: at both widths, whichever one the page holds (the journeys read the step at one only).
+  await expectNoAxeAtWidths(page, `my creator profile, step 2, ${locale}`);
 }
 
-test("a creator in French: the wizard, step 1 and its internal zone, the steps in the address, the save that fails and comes back, then steps 2 to 5 (07 RG23, RG27, RG111, CA3, CA6, CA29; E03.1-T01 to T05, E03.2-T01, E03.3-T01 to T03, E03.4-T01, E03.5-T01)", async ({
+test("a creator in French: the wizard, step 1 and its internal zone, the steps in the address, the save that fails and comes back, then steps 2 to 5 (07 RG23, RG27, RG111, CA3, CA6, CA29; E03.1-T01 to T05, E03.2-T01, E03.3-T01 to T03, E03.4-T01, E03.5-T01, RUF-AX)", async ({
   page,
 }) => {
   const copy = COPY.fr.own;
@@ -637,7 +631,7 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
     page.getByText(copy.wizard.timeLeft.replace("{minutes, number}", "9")),
   ).toBeVisible();
   await page.setViewportSize({ width: 375, height: 900 });
-  await expectStepTwo(page, "fr", 375);
+  await expectStepTwo(page, "fr");
   await page.setViewportSize({ width: 1440, height: 900 });
   await page
     .getByLabel(new RegExp(`^${copy.fields.primaryTopic.label}`))
@@ -926,11 +920,7 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
   await expect(audience.locator("[data-total=ages]")).toHaveText(
     aud.total.replace("{sum, number}", "70"),
   );
-  await page.setViewportSize({ width: 375, height: 900 });
-  await expectNoAxeViolation(page, "my creator profile, step 4, fr, 375", {
-    wcag22: true,
-  });
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await expectNoAxeAtWidths(page, "my creator profile, step 4, fr");
 
   // Step 5: no tariff, costs said to be negotiated; a usage right is in one list only (RG73). The one file picker of
   // the wizard is the portfolio's (visuals of the work, never a photo of the creator).
@@ -1021,9 +1011,7 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
   await expect(
     page.locator("[data-net-creator], [data-advertiser-share]"),
   ).toHaveCount(0);
-  await expectNoAxeViolation(page, "my creator profile, step 5, fr, 1440", {
-    wcag22: true,
-  });
+  await expectNoAxeAtWidths(page, "my creator profile, step 5, fr");
 
   // CA11 on step 3 again: the star of a second line takes the main account from the first, and the screen says so. The
   // step has no gap left: its rows arrive closed, and a click anywhere on a head opens one (E03.3-CA03).
@@ -1155,7 +1143,7 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
   await expect(toggle(tiktok, tiktokName)).toBeFocused();
 });
 
-test("a creator in English: step 1 at 375 then 1 440 px, a step left with gaps, then steps 3 to 5, no French left (07 RG112)", async ({
+test("a creator in English: step 1 at 375 then 1 440 px, a step left with gaps, then steps 3 to 5, no French left (07 RG112; RUF-AX)", async ({
   page,
 }) => {
   const copy = COPY.en.own;
@@ -1193,7 +1181,7 @@ test("a creator in English: step 1 at 375 then 1 440 px, a step left with gaps, 
   await expect(page.locator("[data-to-complete]")).toHaveText(
     "1 step to complete",
   );
-  await expectStepTwo(page, "en", 1440);
+  await expectStepTwo(page, "en");
   shown.push(await page.locator("main").innerText());
   await page.getByRole("button", { name: copy.wizard.previous }).click();
   await expect(stepHeading(page, "en", 1)).toBeFocused();
@@ -1292,9 +1280,7 @@ test("a creator in English: step 1 at 375 then 1 440 px, a step left with gaps, 
   ).toBeVisible();
   // The step in, its fade over (120 ms): measured mid-fade, its layer label read a contrast no member sees.
   await settled(page.locator("[data-wizard] > section"));
-  await expectNoAxeViolation(page, "my creator profile, step 4, en, 1440", {
-    wcag22: true,
-  });
+  await expectNoAxeAtWidths(page, "my creator profile, step 4, en");
   await expect(page.getByText(copy.audience.intro)).toBeVisible();
   shown.push(await page.locator("main").innerText());
   await page.getByRole("button", { name: copy.wizard.next }).click();
@@ -1314,6 +1300,7 @@ test("a creator in English: step 1 at 375 then 1 440 px, a step left with gaps, 
   await expect(
     offer.getByRole("radiogroup", { name: copy.fields.availability.label }),
   ).toBeVisible();
+  await expectNoAxeAtWidths(page, "my creator profile, step 5, en");
   shown.push(await page.locator("main").innerText());
 
   // RUFT-4: not an amount, tariff, price or currency among the texts of the steps in English either (D48, D78).

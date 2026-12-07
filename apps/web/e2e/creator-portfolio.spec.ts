@@ -16,6 +16,7 @@ import { statSync } from "node:fs";
 import { seedMember } from "./support/account";
 import { retireInternals, seedColleague } from "./support/backoffice";
 import { expectNoAxeViolation } from "./support/axe";
+import { expectNoAxeAtWidths } from "./support/axe-widths";
 import {
   changeHeadline,
   declareCity,
@@ -77,7 +78,7 @@ test.afterAll(async () => {
   await retireInternals();
 });
 
-test("E03.5-T02, E03.6-T01, E03.6-T02, E03.6-T03, E03.7-T02, E03.8-T01, RUF-T5: a creator deposits visuals and submits the profile in French at 375 px, then reads its refusal, its publication and its switch in English at 1 440 px, then the states of « My profile » without a mockup (07 RG4, RG8, RG9, RG10, RG77 à RG84, RG90, RG96, RG111)", async ({
+test("E03.5-T02, E03.6-T01, E03.6-T02, E03.6-T03, E03.7-T02, E03.8-T01, RUF-T5, RUF-AX: a creator deposits visuals and submits the profile in French at 375 px, then reads its refusal, its publication and its switch in English at 1 440 px, then the states of « My profile » without a mockup (07 RG4, RG8, RG9, RG10, RG77 à RG84, RG90, RG96, RG111)", async ({
   page,
 }) => {
   const fr = COPY.fr;
@@ -172,9 +173,8 @@ test("E03.5-T02, E03.6-T01, E03.6-T02, E03.6-T03, E03.7-T02, E03.8-T01, RUF-T5: 
     internals: INTERNALS.fr,
     typedAddress,
   });
-  await expectNoAxeViolation(page, "my creator profile, review, fr, 375", {
-    wcag22: true,
-  });
+  // RUF-AX: the draft with its block « Publier » and its gaps, at both widths.
+  await expectNoAxeAtWidths(page, "my profile, draft, fr");
   await expect(page.locator("[data-section=trust]")).toHaveCount(1);
   await expect(page.locator("[data-trust-verified=true]")).toContainText(
     fr.trust.verified,
@@ -407,6 +407,8 @@ test("E03.5-T02, E03.6-T01, E03.6-T02, E03.6-T03, E03.7-T02, E03.8-T01, RUF-T5: 
     internals: INTERNALS.fr,
     typedAddress,
   });
+  // RUF-AX: the frozen profile (read only, no « Modifier »), at both widths.
+  await expectNoAxeAtWidths(page, "my profile, frozen, fr");
   // RUFS-6: a preview address carrying a step and a way out leads to « Mon profil » and carries nothing over.
   await open(page, `${PATHS.fr}/apercu?step=2&next=//x`);
   await expect(page).toHaveURL(new RegExp(`${PATHS.fr}$`));
@@ -461,6 +463,8 @@ test("E03.5-T02, E03.6-T01, E03.6-T02, E03.6-T03, E03.7-T02, E03.8-T01, RUF-T5: 
     internals: INTERNALS.en,
     typedAddress,
   });
+  // RUF-AX: the draft refused, its block « Publier » and its « Modify » per step, in English at both widths.
+  await expectNoAxeAtWidths(page, "my profile, draft refused, en");
   await editOf(en, 5).click();
   await expect(block.getByText(en.portfolio.notice)).toBeVisible();
   await expect(block.getByText(COUNT.en(3), { exact: true })).toBeVisible();
@@ -491,10 +495,9 @@ test("E03.5-T02, E03.6-T01, E03.6-T02, E03.6-T03, E03.7-T02, E03.8-T01, RUF-T5: 
   await expect(page.getByText(en.visibility.on, { exact: true })).toBeVisible();
   // The busiest state, in English, 1 440 px: the published profile, its changes waiting, the switch
   // (L2GU-8; the pass moved here from the French deposit, the budget of the line being 6 s).
-  await expectNoAxeViolation(
+  await expectNoAxeAtWidths(
     page,
-    "my creator profile, published with a change waiting, en, 1440",
-    { wcag22: true },
+    "my profile, published with a change waiting, en",
   );
   // Replaced assertion (D97 (4), the lines of E03.7 retired): a « Modifier » per step, each reopening its step alone
   // (E03.8), no block « Publier » once published.
@@ -547,6 +550,8 @@ test("E03.5-T02, E03.6-T01, E03.6-T02, E03.6-T03, E03.7-T02, E03.8-T01, RUF-T5: 
   ).toHaveValue(new RegExp(`${typedAddress}$`));
   await expectNoTypedLink(page);
   await expectNoAmount(page, "step 3 alone, en, 1440");
+  // RUF-AX: the step alone (E03.8) with the head of its network lines, at both widths.
+  await expectNoAxeAtWidths(page, "step 3 alone, en");
   await page.getByRole("button", { name: en.wizard.backToProfile }).click();
   await expect(page).toHaveURL(new RegExp(`${PATHS.en}$`));
 
@@ -561,6 +566,7 @@ test("E03.5-T02, E03.6-T01, E03.6-T02, E03.6-T03, E03.7-T02, E03.8-T01, RUF-T5: 
     page.getByRole("heading", { level: 2, name: en.wizard.steps["1"].title }),
   ).toBeFocused();
   await expect(page.locator("[data-back-profile]")).toHaveText(en.preview.back);
+  await expectNoAxeAtWidths(page, "step 1 alone, en");
   // RUF-fix-11 (D97 (2), (3)): no segment in the frame, at any width; at 1 440 px the column lists the five steps alone
   // (moment 3: no « Check and publish »), the step changed its one aria-current, « My profile » an ancestor.
   await expect(page.locator("[data-wizard] ol")).toHaveCount(0);
@@ -620,6 +626,11 @@ test("E03.5-T02, E03.6-T01, E03.6-T02, E03.6-T03, E03.7-T02, E03.8-T01, RUF-T5: 
     TYPED_HEADLINE,
   );
 
+  // RUF-AX: the same published profile, in French, at both widths.
+  await open(page, PATHS.fr);
+  await expect(page.locator("[data-preview-card]")).toBeVisible();
+  await expectNoAxeAtWidths(page, "my profile, published, fr");
+
   // RUFS-1, RUFT-4 in French: the same step alone, at the French address of the same member.
   await open(page, `${PATHS.fr}?step=3`);
   await expect(page).toHaveURL(/\?step=3$/);
@@ -628,6 +639,7 @@ test("E03.5-T02, E03.6-T01, E03.6-T02, E03.6-T03, E03.7-T02, E03.8-T01, RUF-T5: 
   ).toHaveValue(new RegExp(`${typedAddress}$`));
   await expectNoTypedLink(page);
   await expectNoAmount(page, "step 3 alone, fr, 1440");
+  await expectNoAxeAtWidths(page, "step 3 alone, fr");
 
   // RUF-T5, « modification refusée » (E03b §5; RUFT-8): a change of the published profile refused by an agent is read on
   // « My profile », above the card, with its reason from the closed list and what stays published; nothing waits any
@@ -710,6 +722,7 @@ test("E03.5-T02, E03.6-T01, E03.6-T02, E03.6-T03, E03.7-T02, E03.8-T01, RUF-T5: 
   await expect(page.locator("[data-edit-step]")).toHaveCount(0);
   await expect(page.locator("[data-publish-block]")).toHaveCount(0);
   await expect(switcher).toBeDisabled();
+  await expectNoAxeAtWidths(page, "my profile, suspended, en");
 
   // RUF-T5, « sans alias » (E03b §5; ruf/modele-ux.md §2): an account granted the role without a storefront is asked
   // nothing: the notice, the switch inert, no step in the column, no card, no « Modify », no block « Publier ».

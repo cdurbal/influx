@@ -18,6 +18,7 @@ import frAuth from "@/locales/fr/auth.json" with { type: "json" };
 import frMember from "@/locales/fr/member.json" with { type: "json" };
 import { seedMember } from "./support/account";
 import { expectNoAxeViolation } from "./support/axe";
+import { expectNoAxeAtWidths } from "./support/axe-widths";
 import {
   BEFORE_THE_PAUSE_MS,
   clickTogether,
@@ -31,6 +32,7 @@ import {
   test,
   title,
 } from "./support/journey";
+import { settled } from "./support/rendering";
 import { expectNoTypedLink } from "./support/screen-guards";
 import { S3_DOUBLE_ORIGIN, WEB_ORIGIN } from "./support/servers";
 
@@ -69,7 +71,10 @@ function nextButton(page: Page, locale: "fr" | "en", step: 2 | 3) {
   });
 }
 
-/** L2BT-5: the three steps, from the first, at 375, 768 and 1 440 px, and no link served (RUBS-5); back at 375 px. */
+/**
+ * L2BT-5: the three steps, from the first, at 375, 768 and 1 440 px, and no link served (RUBS-5); back at 375 px.
+ * RUF-AX: each step, in the language asked, at 375 and 1 440 px (E10.1 to E10.3).
+ */
 async function expectStepsFit(page: Page, locale: "fr" | "en") {
   for (const step of [1, 2, 3] as const) {
     if (step > 1) await segment(page, locale, step).click();
@@ -87,6 +92,11 @@ async function expectStepsFit(page: Page, locale: "fr" | "en") {
       0,
     );
     await page.setViewportSize({ width: 375, height: 800 });
+    await settled(page.locator("[data-wizard] > section"));
+    await expectNoAxeAtWidths(
+      page,
+      `my brand profile, step ${String(step)}, ${locale}`,
+    );
   }
 }
 
@@ -151,7 +161,7 @@ async function storedBrandOf(accountId: string): Promise<{
 /** The contact page typed on step 3: a full address in https, read back as text (RUFS-1). */
 const CONTACT_URL = "https://exemple.com/contact";
 
-test("E10.1-T01, E10.2-T01, E10.3-T01, E10.4-T01, E10.5-T01: a brand fills the wizard of its profile in French at 1 440 px: steps in the address, layers, caps, formats by network, internal zone, autosave, reload, submission", async ({
+test("E10.1-T01, E10.2-T01, E10.3-T01, E10.4-T01, E10.5-T01, RUF-AX: a brand fills the wizard of its profile in French at 1 440 px: steps in the address, layers, caps, formats by network, internal zone, autosave, reload, submission", async ({
   page,
 }) => {
   const copy = COPY.fr;
@@ -403,6 +413,7 @@ test("E10.1-T01, E10.2-T01, E10.3-T01, E10.4-T01, E10.5-T01: a brand fills the w
     .getByLabel(new RegExp(`^${copy.fields.contactUrl.label}`))
     .fill(CONTACT_URL);
   await role.selectOption({ label: copy.contactRole.marketing });
+  await expectNoAxeAtWidths(page, "mon profil de marque, étape 3, fr");
 
   // RG83: it saves by itself; CA44: reloaded, the step and the draft are there (the base awaited, L2DT-1).
   await expect(savedLine(page, "fr")).toBeVisible();
@@ -461,6 +472,10 @@ test("E10.1-T01, E10.2-T01, E10.3-T01, E10.4-T01, E10.5-T01: a brand fills the w
   await expect(page.locator("[data-review]")).toContainText(CONTACT_URL);
   await expect(page.locator("[data-review]")).toContainText("exemple.com");
   await expectNoTypedLink(page);
+  await expectNoAxeAtWidths(
+    page,
+    "mon profil de marque, vérifier et envoyer, fr",
+  );
   // RUFT-3: a sending the service cannot take (503) says so on the review, keeps what was typed and leaves the profile a
   // draft; the route lifted, the same button sends it.
   const unavailable = await failCall(page, "POST", "brand-profile/submit", {
@@ -480,6 +495,7 @@ test("E10.1-T01, E10.2-T01, E10.3-T01, E10.4-T01, E10.5-T01: a brand fills the w
   );
   // RUFS-1, E10.5.
   await expectNoTypedLink(page);
+  await expectNoAxeAtWidths(page, "mon profil de marque, envoyé, fr");
   expect(await profileStatus(member.accountId)).toBe("pending_review");
   await reload(page);
   await expect(page.locator("[data-sent]")).toHaveCount(0);
@@ -488,9 +504,10 @@ test("E10.1-T01, E10.2-T01, E10.3-T01, E10.4-T01, E10.5-T01: a brand fills the w
   );
   // RUFS-1, E10.6: « Mon profil de marque » (a line per step while the profile is not suspended), no link on the page.
   await expectNoTypedLink(page);
+  await expectNoAxeAtWidths(page, "mon profil de marque, page, fr");
 });
 
-test("L2BT-4, L2BT-5, E10.4-T01: a brand on a phone in English: no horizontal scroll at 375, 768 and 1 440 px, the first missing field focused from the review, a save that fails then succeeds, no French left", async ({
+test("L2BT-4, L2BT-5, E10.4-T01, RUF-AX: a brand on a phone in English: no horizontal scroll at 375, 768 and 1 440 px, the first missing field focused from the review, a save that fails then succeeds, no French left", async ({
   page,
 }) => {
   const copy = COPY.en;
@@ -504,18 +521,17 @@ test("L2BT-4, L2BT-5, E10.4-T01: a brand on a phone in English: no horizontal sc
   await open(page, PATHS.en);
   await expect(page).toHaveURL(new RegExp(`${PATHS.en}\\?step=1$`));
   await expect(title(page)).toHaveText(copy.page.title);
-  await expectNoAxeViolation(page, "my brand profile, step 1, en, 375", {
-    wcag22: true,
-  });
   // L2BT-5: the three steps at three widths, never wider than the screen; no link served (RUBS-5). In English here,
   // in French at the end; the steps reached by their segments, without a reload.
   await expectStepsFit(page, "en");
   // CA7 from the review: the button is never disabled; the step of the first missing field opens, the field focused.
   await open(page, `${PATHS.en}?step=review`);
   await expect(page.locator("[data-publish-missing]")).toHaveCount(0);
+  await expectNoAxeAtWidths(page, "my brand profile, review, en");
   await page.getByRole("button", { name: copy.submit.label }).click();
   const summary = page.locator("[data-publish-missing]");
   await expect(summary).toBeFocused();
+  await expectNoAxeAtWidths(page, "my brand profile, review with gaps, en");
   await summary.getByRole("link").first().click();
   await expect(page).toHaveURL(new RegExp(`\\?step=1$`));
   await expect(page.locator("#brand-profile-primarySector")).toBeFocused();
@@ -1080,7 +1096,7 @@ const refusalOf = (kind: "submission" | "revision", message: string) => ({
   decidedAt: DECIDED,
 });
 
-test("E10.6-T01, E10.6-T03, E10.7-T01, RUF-T5: a published brand in French at 1 440 px: changes waiting for review shown as sent, the regime told on each moderated field, the logo beside the one in force, then a refused revision (06 RG9, RG10, RG84)", async ({
+test("E10.6-T01, E10.6-T03, E10.7-T01, RUF-T5, RUF-AX: a published brand in French at 1 440 px: changes waiting for review shown as sent, the regime told on each moderated field, the logo beside the one in force, then a refused revision (06 RG9, RG10, RG84)", async ({
   page,
 }) => {
   const copy = COPY.fr;
@@ -1159,9 +1175,7 @@ test("E10.6-T01, E10.6-T03, E10.7-T01, RUF-T5: a published brand in French at 1 
     page.getByRole("img", { name: copy.logo.pendingAlt }),
   ).toBeVisible();
   await expect(page.getByText(copy.logo.review.set)).toBeVisible();
-  await expectNoAxeViolation(page, "mon profil publié, révision, fr, 1440", {
-    wcag22: true,
-  });
+  await expectNoAxeAtWidths(page, "mon profil de marque, une étape seule, fr");
 
   // The review refused them: the profile stays published, the reason is written, nothing waits.
   scenario = {
@@ -1178,7 +1192,7 @@ test("E10.6-T01, E10.6-T03, E10.7-T01, RUF-T5: a published brand in French at 1 
   await page.unrouteAll({ behavior: "ignoreErrors" });
 });
 
-test("E10.6-T03, RUF-T5: a refused then a suspended brand in English at 375 px: the typed reason and the agent's text, the same words on the home, a suspended profile read-only (06 RG10, RG84)", async ({
+test("E10.6-T03, RUF-T5, RUF-AX: a refused then a suspended brand in English at 375 px: the typed reason and the agent's text, the same words on the home, a suspended profile read-only (06 RG10, RG84)", async ({
   page,
 }) => {
   const copy = COPY.en;
@@ -1216,6 +1230,7 @@ test("E10.6-T03, RUF-T5: a refused then a suspended brand in English at 375 px: 
   await expect(title(page)).toHaveText(copy.page.title);
   await expect(page.getByText(refusedText)).toBeVisible();
   await expect(page.getByText(copy.statusText.rejectedNext)).toBeVisible();
+  await expectNoAxeAtWidths(page, "my brand profile, refused, en");
   // The home says it as the third task of « Get started »: the same reason in clear, and the way back to the profile.
   await open(page, "/en/brand");
   await expect(
@@ -1235,6 +1250,7 @@ test("E10.6-T03, RUF-T5: a refused then a suspended brand in English at 375 px: 
   await expect(page.getByText(refusedText)).toHaveCount(0);
   // A suspended profile is read, never written (E10.6, RG85): a section per step, no link to a step, no field.
   await expect(page.locator("[data-read-only-step]")).toHaveCount(3);
+  await expectNoAxeAtWidths(page, "my brand profile, suspended, en");
   await expect(page.locator("[data-profile-page]")).toContainText(CONTACT_URL);
   await expect(page.locator("[data-profile-page]")).toContainText(
     "exemple.com",

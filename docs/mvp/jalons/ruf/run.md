@@ -32,5 +32,5 @@
 | fix-5 | fix-5.md | fix | sonnet | high | testeur | fait | RUFS-1 aucun lien sur aperçu (2 onglets), étape seule, E10.4-6, badge ; RUFT-4 FR/EN ; RUFS-5, RUFS-6 ; rouge par défaut injecté ; +0,7 s |
 | fix-6 | fix-6.md | fix | sonnet | high | testeur | fait | RUFT-3 409, réseau, 503, interrupteur ; RUFT-5 avant 600 ms, goBack/goForward ; RUFT-6 clic simultané (375 rouge sans crochet) ; aide gesture-races.ts ; +1,9 s |
 | fix-7 | fix-7.md | fix | sonnet | high | testeur | fait | ids dans 6 titres e2e + 3 test.step RUF-T5 (sans alias, révision refusée, aperçu chargement/indispo/hors ligne) ; E03.7-T01, RUF-T4 : visuel, constat ; +2,4 s |
-| fix-8 | fix-8.md | fix | sonnet | high | dev-react-node | à faire | révisé RUF-X : RUFT-2 axe sur assistant, aperçu, étape seule, marque ; 375 et 1 440, FR et EN ; cumul e2e ≤ 357 s en CI, sinon mesure et arrêt |
+| fix-8 | fix-8.md | fix | sonnet | high | dev-react-node | fait | axe 375 et 1 440, 32 états FR/EN, aide axe-widths.ts ; rouge sur lien vide injecté (62 passes) ; 0 violation ; +6 s local, cumul CI estimé ~331 s ≤ 357 |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | |
