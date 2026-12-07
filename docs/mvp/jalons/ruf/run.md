@@ -27,7 +27,7 @@
 | fix-10 | fix-10.md | fix | sonnet | high | dev-react-node | fait | une ligne C44 ouverte (openId), saisies gardées ; arrivée : erreur d'abord ; aucune ancre C44 ; erreur tardive n'ouvre plus ; EC-RUF-fix-10-1..3 |
 | fix-11 | fix-11.md | fix | opus | high | dev-react-node | fait | écran publie ses étapes (contexte membre), colonne 3e niveau, un aria-current ; segments lg:hidden, E10.7 sans ; h1 page.title ; e2e 176 s (3,1 min avant) |
 | fix-12 | fix-12.md | fix | opus | high | dev-react-node | fait | aperçu = « Mon profil » (bloc Publier, 5 Modifier, focus rendu) ; moment tenu par geste (heldScreenOf) ; /apercu redirigé ; E03.6, E03.7 retirés ; e2e −14 s |
-| S-12 | S-12.md | revue | opus | xhigh | expert-cybersecurite | à faire | sans commit, sur les diffs de fix-12 et du shell de fix-11 : RUBS-4 aucun champ interne, RUBS-5 aucun href/src d'une saisie, aucune lecture neuve ; I-4 de fix-12 |
+| S-12 | S-12.md | revue | opus | xhigh | expert-cybersecurite | fait | 0 bloquant, 0 jalon, aucun veto ; RUFS-5 et RUFS-6 ajoutés à fix-5 ; I-4 : eefe95ad, 3d104f0f dans l'attestation (S-12.md) |
 | fix-13 | fix-13.md | fix | sonnet | high | dev-react-node | à faire | D97 (6) : NetworkIcon, 9 glyphes CC0, linkedin et inconnu en Globe ; statuts variante A, aria-describedby ; verif.* au juriste ; D97 et 02 inscrits ; +2 s |
 | fix-5 | fix-5.md | fix | sonnet | high | testeur | à faire | révisé RUF-X : RUFS-1 aucun lien http d'une saisie (aperçu, étape seule, E10.4 à E10.6) ; RUFT-4 aucun montant, FR et EN ; tests seuls, +1 s |
 | fix-6 | fix-6.md | fix | sonnet | high | testeur | à faire | révisé RUF-X : RUFT-3 409, réseau, 503 (bloc Publier, envoi marque) ; RUFT-5 saisie puis Continuer, goBack, moment 3 ; RUFT-6 « ‹ Compte » ; +5 s |

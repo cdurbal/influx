@@ -16,6 +16,11 @@ ont bougé avec fix-11 à fix-13) : `creator-portfolio.spec.ts` (parcours de pub
 - RUFT-4 : `/[€$£]|\b(tarifs?|prix|montants?|price|fee|amount)\b/i` sur `shown` (EN), sur l'aperçu (deux onglets, bloc
   « Publier ») et sur l'étape seule, en FR et EN ; aucun faux positif sur « engagement rate » ; motifs existants (étapes 1
   et 5 FR) gardés.
+- RUFS-5 (S-12, avant production, +0 s) : sur « Mon profil » en brouillon, en attente et publié, semer par `PATCH` le nom
+  légal, l'e-mail, le téléphone et `refusedSectors`, puis exiger leur absence du `textContent` de `main` (DOM caché compris,
+  `innerText` ne suffit pas) ;
+- RUFS-6 (S-12, plus tard, +0 s) : le test de redirection de `/compte/profil/apercu` ouvre aussi `?step=2&next=//x` et attend
+  `/compte/profil` sans paramètre.
 Changé par rapport à la version validée : E03.6 et la liste d'E03.7 n'existent plus (fix-12) ; leurs balayages passent à
 l'aperçu et à l'étape seule ; rien d'autre n'est retiré.
 **Ne pas toucher :** code de produit ; aucune assertion retirée ni assouplie.
