@@ -35,3 +35,10 @@ RUI, l. 309, comme modèle).
 **Prouver :** documentation seule pour le commit de clôture ; le hook régénère `INDEX.md`.
 **Arrêt si :** une case reste sans preuve ; un constat « bloquant » ou « jalon » reste ouvert (S-12 compris) ; un commit
 de fix-11 à fix-13 touchant l'aperçu ou le shell n'a ni relecture ni ligne « avant production ».
+- **Attestation I-4 définitive (S-12 et S-13, `expert-cybersecurite`, 2026-12-07 : 0 bloquant, aucun veto)** : les deux lignes du commit de
+  clôture, mot pour mot, avec la date du jour de la clôture :
+  `security-reviewed: <date>` puis
+  `security-reviewed: <date> covers 7a228796 06f5f040 cf622b28 424bbff6 dac9f6ee 9d3b7efe eefe95ad 3d104f0f d71d8ad1`.
+  Plus tard : RUFS-7 (`constructor` dans `NO_GLYPH` du test `network-icon.test.ts`, preuve seulement) ; avant production : RUFS-4
+  (Apollo, D33), RUFS-8 (juriste D34 : marques, taille, LinkedIn, clés `networks.verif.*`).
+- **Mesure à faire** : budget e2e cumulé en CI (≤ 357 s) sur le run vert du dernier push ; estimé ≈ 331 s par fix-8, non mesuré.
