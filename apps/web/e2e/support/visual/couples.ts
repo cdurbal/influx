@@ -1245,6 +1245,22 @@ async function showMockupAlias(
     const body = (await response.json()) as Record<string, unknown>;
     await route.fulfill({ response, json: { ...body, alias: "93JMS4" } });
   });
+  // The preview of « Mon profil » (D97) draws the alias of its own answer: every `alias` of it is the mockup's.
+  await page.route("**/api/v1/me/creator-profile/preview", async (route) => {
+    const response = await route.fetch();
+    const aliased = (value: unknown): unknown =>
+      Array.isArray(value)
+        ? value.map(aliased)
+        : value !== null && typeof value === "object"
+          ? Object.fromEntries(
+              Object.entries(value).map(([key, each]) => [
+                key,
+                key === "alias" ? "93JMS4" : aliased(each),
+              ]),
+            )
+          : value;
+    await route.fulfill({ response, json: aliased(await response.json()) });
+  });
   await page.reload();
   await page.locator(ready).first().waitFor();
   await page.clock.runFor(SETTLE_DELAY_MS);
@@ -1390,7 +1406,7 @@ const NETWORK_COUPLE_LINES: VisualCouple["matrix"] = [
   {
     name: "E03.3-S05",
     mockup: '[data-net="Instagram"] .badge--success.done',
-    app: `${networkLine("instagram")} [data-network-summary] > span`,
+    app: `${networkLine("instagram")} [data-network-head] > ul > li`,
   },
   {
     name: "E03.3-S07",
@@ -1647,8 +1663,11 @@ const OFFER_COUPLE: VisualCouple = {
 
 // The review, « Mon profil » and a step changed alone (RUF-07; E03.6 to E03.8, matrices of E03b-profil-createur-recap.md).
 // The review is read on the profile the mockup types (its three lines of networks written beforehand), the two others
-// on a published creator with its three visuals.
+// on a published creator with its three visuals. Since D97 (RUF-X, fix-12) the review and « Mon profil » are one screen,
+// the preview with its « Publier » block and one « Modifier » per step: each line of the matrix names the element of that
+// screen that does the work of the mockup's (no recap section, no wizard counter, no link to a separate preview).
 const RECAP_SECTION = "[data-recap-section]";
+const PREVIEW_CARD = "[data-preview-card]";
 const PROFILE_PAGE = "[data-profile-page]";
 
 const REVIEW_COUPLE: VisualCouple = {
@@ -1661,19 +1680,29 @@ const REVIEW_COUPLE: VisualCouple = {
       space: "creator",
       options: { profile: "bare", filledNetworks: MOCKUP_NETWORKS },
     },
-    ready: `${RECAP_SECTION} dd`,
+    ready: PREVIEW_CARD,
+    // The column lists the steps and the entry of the review once the profile is read: its width, so the place of the
+    // page, is settled only then.
+    prepare: async (page) => {
+      await showMockupAlias(page, PREVIEW_CARD);
+      await page.locator("[data-member-steps] [data-step-review]").waitFor();
+      await page.clock.runFor(SETTLE_DELAY_MS);
+      await page.evaluate(() => document.fonts.ready);
+      await page.clock.runFor(SETTLE_DELAY_MS);
+      await page.evaluate(() => document.fonts.ready);
+    },
   },
   structure: { mockup: ".m-page", app: ACCOUNT_PAGE },
   parts: [],
   matrix: [
-    { name: "E03.6-S01", mockup: "#wz-count", app: `${WIZARD} h1 + span` },
-    { name: "E03.6-S03", mockup: "#hvs", app: `${WIZARD} section h2` },
-    { name: "E03.6-S05", mockup: "#recap section", app: RECAP_SECTION },
-    { name: "E03.6-S06", mockup: "[data-fix]", app: `${RECAP_SECTION} a` },
+    { name: "E03.6-S01", mockup: "#wz-count", app: `${PROFILE_PAGE} h1` },
+    { name: "E03.6-S03", mockup: "#hvs", app: "[data-publish-block] > p" },
+    { name: "E03.6-S05", mockup: "#recap section", app: PREVIEW_CARD },
+    { name: "E03.6-S06", mockup: "[data-fix]", app: "[data-edit-step]" },
     {
       name: "E03.6-S08",
       mockup: "#publish",
-      app: `${WIZARD} [data-publication] > button`,
+      app: "[data-publish-block] > button",
     },
   ],
   zones: [{ name: "content", mockup: ".m-page", app: ACCOUNT_PAGE }],
@@ -1689,8 +1718,8 @@ const MY_PROFILE_COUPLE: VisualCouple = {
     front: "web",
     path: "/fr/compte/profil",
     load: { space: "creator", options: { profile: "published" } },
-    ready: `${PROFILE_PAGE} li a`,
-    prepare: (page) => showMockupAlias(page, `${PROFILE_PAGE} li a`),
+    ready: PREVIEW_CARD,
+    prepare: (page) => showMockupAlias(page, PREVIEW_CARD),
   },
   structure: { mockup: ".m-page", app: ACCOUNT_PAGE },
   parts: [],
@@ -1699,13 +1728,13 @@ const MY_PROFILE_COUPLE: VisualCouple = {
     {
       name: "E03.7-S02",
       mockup: "#hub .page-head__row a",
-      app: "[data-preview-link]",
+      app: "[data-edit-step]",
     },
-    { name: "E03.7-S05", mockup: ".tasks li", app: `${PROFILE_PAGE} li` },
+    { name: "E03.7-S05", mockup: ".tasks li", app: PREVIEW_CARD },
     {
       name: "E03.7-S07",
       mockup: "#hub > p.sm.c2",
-      app: `${PROFILE_PAGE} > p:last-child`,
+      app: `${PROFILE_PAGE} > p`,
     },
   ],
   zones: [{ name: "content", mockup: ".m-page", app: ACCOUNT_PAGE }],
@@ -1798,7 +1827,7 @@ const WIZARD_COUPLES: readonly VisualCouple[] = [
     {
       name: "E03.3-S06",
       mockup: "#tt-stat",
-      app: `${networkLine("tiktok")} [data-network-summary] > span`,
+      app: `${networkLine("tiktok")} [data-network-head] > ul > li`,
     },
   ]),
   networksCouple("etape-3-tout", [

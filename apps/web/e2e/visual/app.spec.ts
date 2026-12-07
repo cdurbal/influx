@@ -160,6 +160,14 @@ async function differencesOf(
 ): Promise<string[]> {
   await reference.setViewportSize(window);
   await candidate.setViewportSize(window);
+  // What a resize sets running (a transition of the layout) is let finish before anything is read.
+  for (const side of [reference, candidate]) {
+    await side.evaluate(() =>
+      Promise.all(
+        document.getAnimations().map((animation) => animation.finished),
+      ).then(() => undefined),
+    );
+  }
   const differences: string[] = [];
   const whole = {
     mockup: await structureOf(reference, couple.structure.mockup),
