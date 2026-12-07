@@ -1960,6 +1960,88 @@ const BRAND_WIZARD_COUPLES: readonly VisualCouple[] = [
   ),
 ];
 
+// Step 1 of the wizard of a campaign (RUG-02; E07.1, matrix of E07a-campagne-etapes.md), against proto-campagne.html: a
+// brand with a published profile opens a new draft from « Mes campagnes » and types the title, the summary and the
+// product the mockup shows; the brief stays empty, the fold closed.
+const campaignField = (key: string) => `#campaign-${key}`;
+
+async function openCampaignDraft(page: Page): Promise<void> {
+  await page.getByRole("button", { name: frCampaign.list.create }).click();
+  await page.locator(`${WIZARD} section h2`).waitFor();
+  await page.locator(campaignField("title")).fill("Collection solaire 2027");
+  await page
+    .locator(campaignField("publicSummary"))
+    .fill(
+      "Nous cherchons des créatrices et créateurs lifestyle pour présenter notre collection de lunettes de soleil 2027, en Reels et en stories, au printemps.",
+    );
+  await page
+    .locator(campaignField("productDescription"))
+    .fill("Lunettes de soleil, collection 2027 (6 modèles)");
+  await settleBrandStep(page);
+}
+
+const CAMPAIGN_STEP_1_COUPLE: VisualCouple = {
+  id: "E07.1:etape-1",
+  mockup: { file: "proto-campagne.html", state: "etape-1" },
+  app: {
+    front: "web",
+    path: "/fr/campagnes",
+    load: { space: "brand", options: {} },
+    ready: `[data-member-main] button`,
+    prepare: openCampaignDraft,
+  },
+  structure: { mockup: ".m-page", app: ACCOUNT_PAGE },
+  parts: [],
+  matrix: [
+    { name: "E07.1-S03", mockup: "#wz-title", app: `${WIZARD} h1` },
+    { name: "E07.1-S04", mockup: "#wz-count", app: `${WIZARD} h1 + span` },
+    { name: "E07.1-S06", mockup: "#wz-name", app: "[data-campaign-name]" },
+    { name: "E07.1-S07", mockup: "#segs", app: `${WIZARD} ol` },
+    {
+      name: "E07.1-S08",
+      mockup: "#wz-time",
+      app: `${WIZARD_META} > span:first-child > span:first-child`,
+    },
+    {
+      name: "E07.1-S10",
+      mockup: "#later",
+      app: `${WIZARD_META} > span:last-child > button`,
+    },
+    {
+      name: "E07.1-S15",
+      mockup: "#next",
+      app: `${WIZARD_FOOT} > button:last-child`,
+    },
+    { name: "E07.1-S20", mockup: "#f-title", app: campaignField("title") },
+    {
+      name: "E07.1-S21",
+      mockup: "#f-type",
+      app: campaignField("campaignType"),
+    },
+    {
+      name: "E07.1-S22",
+      mockup: "#f-sum",
+      app: campaignField("publicSummary"),
+    },
+    { name: "E07.1-S23", mockup: "#f-brief", app: campaignField("brief") },
+    {
+      name: "E07.1-S24",
+      mockup: "#f-prod",
+      app: campaignField("productDescription"),
+    },
+    {
+      name: "E07.1-S25",
+      mockup: "#f-cat",
+      app: campaignField("productSector"),
+    },
+    { name: "E07.1-S26", mockup: "details.opt", app: "[data-fold]" },
+  ],
+  zones: [{ name: "content", mockup: ".m-page", app: ACCOUNT_PAGE }],
+  masks: [],
+  // The addresses of the links, the time of the save.
+  variables: [/(?<=\/url: ).+/, /\d{1,2}:\d{2}/],
+};
+
 // The review, the page sent once, « Mon profil de marque » and a step changed alone of a brand's profile (RUF-09; E10.4 to
 // E10.7, matrix of E10b-profil-marque-suite.md), against proto-profil-marque.html. The brand of the couple is written
 // through the API's own route, as its form would (the form is not under test here), then complete; the published
@@ -2765,6 +2847,8 @@ export const VISUAL_COUPLES: readonly VisualCouple[] = [
   ...BRAND_WIZARD_COUPLES,
   // RUF-09: the review, the page sent once, « Mon profil de marque » and a step changed alone (E10.4 to E10.7).
   ...BRAND_REVIEW_COUPLES,
+  // RUG-02: step 1 of the wizard of a campaign (E07.1).
+  CAMPAIGN_STEP_1_COUPLE,
 ];
 
 const COUPLE_ID = /^(E\d{2}[a-z]?(?:\.\d)?):([a-z0-9-]+)$/;

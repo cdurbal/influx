@@ -103,6 +103,11 @@ export type CampaignState = {
   change: <Key extends DraftKey>(key: Key, value: CampaignDraft[Key]) => void;
   /** "Réessayer maintenant" after a failed save: the entry kept in memory goes at once. */
   retryNow: () => void;
+  /**
+   * Sends what the pause still holds, settled once its answer came (RUG-A §1): called at each change of screen,
+   * the way back included, and awaited by « Continuer » and « Précédent » (D97 (7)). Nothing else is sent.
+   */
+  flush: () => Promise<void>;
   reload: () => void;
   /** The campaign a passage (pause, resume, close) answered: the new state of the screen, the draft kept. */
   adoptCampaign: (campaign: CampaignResponse) => void;
@@ -506,6 +511,7 @@ export function useCampaign(
     submit,
     change,
     retryNow: () => void runSave(),
+    flush: runSave,
     reload: () => void load(),
     adoptCampaign: adopt,
     refreshCampaign,

@@ -7,6 +7,8 @@
 // fe1cfe8e), tests/fixtures/frozen-keys-rui.json.
 // RUF-T1 (docs/mvp/jalons/ruf/modele-secu.md §1): the same for the 16 keys of the two profiles (opening commit
 // 2533fdde), tests/fixtures/frozen-keys-ruf.json.
+// RUG-T1 (docs/mvp/jalons/rug/modele-secu.md §1): the same for the 8 keys of the campaigns (opening commit 70c12594),
+// tests/fixtures/frozen-keys-rug.json.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -18,12 +20,17 @@ const WEB_ROOT = path.resolve(
 );
 
 type Namespace =
-  "auth" | "account" | "verification" | "brand-profile" | "creator-profile";
+  | "auth"
+  | "account"
+  | "verification"
+  | "brand-profile"
+  | "creator-profile"
+  | "campaign";
 type Locale = "fr" | "en";
 type Texts = { [key: string]: Texts | string };
 type Snapshot = Record<Locale, Record<string, string>>;
 
-function snapshotOf(jalon: "rue" | "rui" | "ruf"): Snapshot {
+function snapshotOf(jalon: "rue" | "rui" | "ruf" | "rug"): Snapshot {
   return JSON.parse(
     readFileSync(
       path.join(WEB_ROOT, "tests", "fixtures", `frozen-keys-${jalon}.json`),
@@ -35,6 +42,7 @@ function snapshotOf(jalon: "rue" | "rui" | "ruf"): Snapshot {
 const SNAPSHOT = snapshotOf("rue");
 const RUI_SNAPSHOT = snapshotOf("rui");
 const RUF_SNAPSHOT = snapshotOf("ruf");
+const RUG_SNAPSHOT = snapshotOf("rug");
 
 function localeFile(locale: Locale, namespace: Namespace): Texts {
   return JSON.parse(
@@ -137,6 +145,24 @@ describe("RUF-T1: the regulatory keys of the two profiles keep their opening val
       };
       expect(
         frozenKeyDifferences(RUF_SNAPSHOT[locale], (namespace, dotted) =>
+          textAt(files[namespace as keyof typeof files], dotted),
+        ),
+      ).toEqual([]);
+    });
+  }
+});
+
+describe("RUG-T1: the regulatory keys of the campaigns keep their opening value (RU-30)", () => {
+  it("holds 8 keys, the same in French and in English", () => {
+    expect(Object.keys(RUG_SNAPSHOT.fr)).toHaveLength(8);
+    expect(Object.keys(RUG_SNAPSHOT.en)).toEqual(Object.keys(RUG_SNAPSHOT.fr));
+  });
+
+  for (const locale of ["fr", "en"] as const) {
+    it(`finds each of them at its path in ${locale}, word for word`, () => {
+      const files = { campaign: localeFile(locale, "campaign") };
+      expect(
+        frozenKeyDifferences(RUG_SNAPSHOT[locale], (namespace, dotted) =>
           textAt(files[namespace as keyof typeof files], dotted),
         ),
       ).toEqual([]);

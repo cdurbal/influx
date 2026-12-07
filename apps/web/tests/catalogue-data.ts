@@ -125,15 +125,13 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
   {
     name: "a copy of SaveStatus",
     pattern: /\bfunction SaveStatus\b/,
-    files: ["campaign/CampaignFormScreen", "member/ui/SaveStatus"].map(
-      (file) => `${SCREENS}/${file}.tsx`,
-    ),
+    // the campaign's copy left with RUG-02 (C25 in the frame C41)
+    files: ["member/ui/SaveStatus"].map((file) => `${SCREENS}/${file}.tsx`),
   },
   {
     name: "an ErrorNotice that is not announced",
     pattern: /<ErrorNotice\b[^>]*?\bannounce=\{false\}/,
     files: [
-      "campaign/CampaignFormScreen",
       "campaign/CampaignSubmitPanel",
       "verification/BrandRequestState",
       "verification/RequestState",
@@ -143,7 +141,6 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
     name: "a <details> fold",
     pattern: /<details\b/,
     files: [
-      "campaign/CampaignFormScreen",
       "creator-search/CreatorSearchScreen",
       "creator-search/SearchFiltersForm",
       "member/ui/Disclosure",

@@ -8,12 +8,15 @@ import type { WizardColumnSteps, WizardStepState } from "@/lib/member-nav";
 
 /**
  * The state of each step: the current one; done without anything missing; a step with something missing is a gap
- * before the current one (on the review, all of them), still to come after it.
+ * before the current one (on the review, all of them), still to come after it. `started` (the campaign, RUG-P E07-Q8):
+ * a step with something missing and a field already written is a gap wherever it stands; absent, the output is the
+ * profiles' own.
  */
 export function wizardStepStatesOf<Step extends number>(
   steps: readonly Step[],
   current: Step | "review",
   hasMissing: (step: Step) => boolean,
+  started?: (step: Step) => boolean,
 ): Record<Step, WizardStepState> {
   const states = {} as Record<Step, WizardStepState>;
   for (const step of steps) {
@@ -22,7 +25,10 @@ export function wizardStepStatesOf<Step extends number>(
     } else if (!hasMissing(step)) {
       states[step] = "done";
     } else {
-      states[step] = current === "review" || step < current ? "gap" : "todo";
+      states[step] =
+        current === "review" || step < current || started?.(step) === true
+          ? "gap"
+          : "todo";
     }
   }
   return states;
@@ -59,12 +65,13 @@ export function wizardColumnOf<Step extends number>(
     | { kind: "review" }
     | { kind: "profile" },
   hasMissing: (step: Step) => boolean,
+  started?: (step: Step) => boolean,
 ): WizardColumnSteps<Step> | null {
   if (screen.kind === "profile") {
     return null;
   }
   const current = screen.kind === "step" ? screen.step : "review";
-  const states = wizardStepStatesOf(steps, current, hasMissing);
+  const states = wizardStepStatesOf(steps, current, hasMissing, started);
   const listed = steps.map((step) => ({ step, state: states[step] }));
   if (screen.kind === "step" && screen.edit) {
     return { steps: listed, review: null };

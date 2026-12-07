@@ -10,8 +10,8 @@
 // the brand page under an open campaign; RUF lines 03 to 06: steps 1 to 5 of the wizard of a creator's profile;
 // RUF line 07: its review, « Mon profil » and a step changed alone; RUF line 08: the four states of the wizard of a
 // brand's profile; RUF line 09: its review (two states), the page sent once, « Mon profil de marque » and a step changed
-// alone.
+// alone; RUG line 02: step 1 of the wizard of a campaign.
 // Raised, never lowered.
 export const CASE_FLOORS: Readonly<Record<string, number>> = {
-  "e2e/visual/app.spec.ts": 54,
+  "e2e/visual/app.spec.ts": 55,
 };

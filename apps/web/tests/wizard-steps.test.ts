@@ -47,6 +47,12 @@ describe("wizardStepStatesOf", () => {
   it("keeps the current step current even when something of it is missing", () => {
     expect(wizardStepStatesOf(STEPS, 1, missingOn(1))[1]).toBe("current");
   });
+
+  it("makes a gap of a later step already started, a step to come of one not started (P E07-Q8)", () => {
+    expect(
+      wizardStepStatesOf(STEPS, 1, missingOn(3, 4), (step) => step === 3),
+    ).toEqual({ 1: "current", 2: "done", 3: "gap", 4: "todo" });
+  });
 });
 
 describe("stepsToCompleteOf", () => {

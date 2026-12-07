@@ -1,11 +1,12 @@
 "use client";
 
-// The key messages of a campaign (docs/mvp/17 §4.3; 09 RG24, RG27): one to five bullets of 10 to 200
-// characters, recommended, never a paragraph. One line of text per bullet, each with its own label;
-// a blank bullet is no bullet (the API drops it). The warnings of RG21 to RG23 are told for the
-// whole list under it. The bounds are packages/domain's, the cap told before it is reached.
+// The key messages of a campaign (docs/mvp/17 §4.3; 09 RG24, RG27; RUG-B E07-Q5): one to five bullets of 10 to 200
+// characters, optional, never a paragraph, in the fold of step 1. One line of text per bullet, each with its own label;
+// a blank bullet is no bullet (the API drops it). The warnings of RG21 to RG23 are told for the whole list under it.
+// The bounds are packages/domain's, told in the help before the cap is reached; the layer is the step's label.
 import {
   CAMPAIGN_KEY_MESSAGE_MAX_LENGTH,
+  CAMPAIGN_KEY_MESSAGE_MIN_LENGTH,
   CAMPAIGN_KEY_MESSAGES_MAX,
 } from "./campaign-domain";
 import { useTranslations } from "next-intl";
@@ -29,7 +30,11 @@ export function KeyMessagesField({
   draft,
   errors,
   change,
-}: Pick<CampaignFieldsProps, "draft" | "errors" | "change">) {
+  stepLayerId,
+}: Pick<CampaignFieldsProps, "draft" | "errors" | "change"> & {
+  /** The id of the label of the layer of the step, which describes the list (E07-Q12). */
+  stepLayerId: string;
+}) {
   const t = useTranslations("campaign");
   const texts = useCampaignFieldTexts(errors, draft);
   const ids = useFieldIds(controlIdOf("keyMessages"));
@@ -54,11 +59,16 @@ export function KeyMessagesField({
   return (
     <Field
       {...frame}
-      help={`${t("fields.keyMessages.help")} ${t("field.keyMessageLimit", { max: CAMPAIGN_KEY_MESSAGES_MAX })}`}
+      help={t("fields.keyMessages.help", {
+        items: CAMPAIGN_KEY_MESSAGES_MAX,
+        min: CAMPAIGN_KEY_MESSAGE_MIN_LENGTH,
+        max: CAMPAIGN_KEY_MESSAGE_MAX_LENGTH,
+      })}
+      layerShown={false}
       ids={ids}
       kind="group"
       describedBy={describedByOf(
-        frame.layer && ids.layer,
+        stepLayerId,
         ids.help,
         (frame.warnings?.length ?? 0) > 0 && ids.warning,
         frame.error !== undefined && frame.error !== null && ids.error,
@@ -106,7 +116,7 @@ export function KeyMessagesField({
       })}
       <div className={LIST_ACTIONS_CLASSES}>
         <Button
-          variant="secondary"
+          variant="text"
           aria-disabled={atCap || undefined}
           onClick={() => {
             if (!atCap) {

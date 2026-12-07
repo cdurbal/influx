@@ -35,7 +35,6 @@ import {
   missingErrors,
   missingGroups,
   missingKeyOf,
-  missingOfStep,
   passageFailureKeyOf,
   planPatch,
   RELATED_ERROR_KEYS,
@@ -43,13 +42,15 @@ import {
   singleFieldPatch,
   STATUS_TEXT_KEYS,
   STATUS_TONES,
-  stepOfParameter,
-  STEP_OF_KEY,
   TOTAL_STEPS,
   unsavedInError,
   warningKeysOf,
   type CampaignDraft,
 } from "@/components/campaign/campaign-view";
+import {
+  missingOfStep,
+  STEP_OF_KEY,
+} from "@/components/campaign/campaign-steps";
 
 const CAMPAIGN: CampaignResponse = {
   id: "7d6f1c43-6a0c-4cc4-9f0b-1c1f5f6d2a10",
@@ -538,7 +539,7 @@ describe("required fields and steps", () => {
     expect(isRequired("internalReference", EMPTY)).toBe(false);
   });
 
-  it("counts what is missing in a step from the codes the API gives, in the domain's own step map", () => {
+  it("counts what is missing in a step from the codes the API gives, the product sent at step 4 (RUG-A §2)", () => {
     const missing = [
       "title",
       "productIsSent",
@@ -546,19 +547,10 @@ describe("required fields and steps", () => {
       "audienceCountries",
       "currency",
     ] as const;
-    expect(missingOfStep(missing, 1)).toEqual(["title", "productIsSent"]);
+    expect(missingOfStep(missing, 1)).toEqual(["title"]);
     expect(missingOfStep(missing, 2)).toEqual(["deliverables"]);
     expect(missingOfStep(missing, 3)).toEqual(["audienceCountries"]);
-  });
-
-  it("reads the step of the address, the first when it names none that exists", () => {
-    expect(stepOfParameter("2")).toBe(2);
-    expect(stepOfParameter(["3", "1"])).toBe(3);
-    expect(stepOfParameter("4")).toBe(4);
-    expect(stepOfParameter("5")).toBe(5);
-    for (const value of [undefined, "", "0", "6", "x", "2.5"]) {
-      expect(stepOfParameter(value), String(value)).toBe(1);
-    }
+    expect(missingOfStep(missing, 4)).toEqual(["productIsSent", "currency"]);
   });
 
   it("offers the formats of a network and the UGC ones that go with any", () => {
@@ -751,7 +743,7 @@ describe("the submission names what is missing, step by step (RG4, CA3)", () => 
       { step: 4, key: "budgetBand" },
       { step: 5, key: "startsOn" },
     ]);
-    // the currency is drawn in step 4 until a product is sent
+    // the currency is drawn in step 4 alone (RUG-A §2)
     expect(
       firstInvalid({ ...draft, currency: "EUR" }, saved, {
         currency: "invalid",
@@ -768,15 +760,29 @@ describe("the submission names what is missing, step by step (RG4, CA3)", () => 
     ).toBeNull();
   });
 
-  it("draws the currency in step 4 always, in step 1 once a product is sent, and every other field in its own step", () => {
-    expect(isKeyOfStep("currency", 4, EMPTY)).toBe(true);
-    expect(isKeyOfStep("currency", 1, EMPTY)).toBe(false);
-    expect(isKeyOfStep("currency", 1, { ...EMPTY, productIsSent: true })).toBe(
-      true,
-    );
-    expect(isKeyOfStep("budgetBand", 4, EMPTY)).toBe(true);
-    expect(isKeyOfStep("budgetBand", 5, EMPTY)).toBe(false);
-    expect(isKeyOfStep("endsOn", 5, EMPTY)).toBe(true);
+  it("draws the currency in step 4 alone, the product sent beside it, and every other field in its own step", () => {
+    expect(isKeyOfStep("currency", 4)).toBe(true);
+    expect(isKeyOfStep("currency", 1)).toBe(false);
+    expect(isKeyOfStep("productIsSent", 4)).toBe(true);
+    expect(isKeyOfStep("productIsSent", 1)).toBe(false);
+    expect(isKeyOfStep("budgetBand", 4)).toBe(true);
+    expect(isKeyOfStep("budgetBand", 5)).toBe(false);
+    expect(isKeyOfStep("endsOn", 5)).toBe(true);
+  });
+
+  it("sends a refused product to step 4, beside the budget, whether a product is sent or not", () => {
+    const saved = { ...EMPTY };
+    for (const productIsSent of [true, false]) {
+      expect(
+        invalidFields({ ...EMPTY, productIsSent, title: "x" }, saved, {
+          productIsSent: "invalid",
+          title: "tooLong",
+        }),
+      ).toEqual([
+        { step: 1, key: "title" },
+        { step: 4, key: "productIsSent" },
+      ]);
+    }
   });
 
   it("asks the required fields of steps 4 and 5 as required", () => {

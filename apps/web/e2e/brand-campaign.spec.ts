@@ -13,6 +13,9 @@
 // accepted (CA56), a campaign submitted is "being reviewed" (CA4), a failed save keeps the entry.
 // L3B-E3 (commit 11): what a creator sees is the answer of the creator view alone, the nature and "à négocier", no
 // band, no total budget, no internal reference (text and DOM), no way to contact the brand, FR and EN, 7 s.
+// RUG-02 (jalons/rug): the form is the wizard C41, its step in the address (`?step=`, the review `?step=verifier`/`review`);
+// the product sent is asked at step 4 beside the budget; the submission is the review's; the steps are read on the
+// segments (E07.1-T01, T03).
 import { connectAsMigrationRole } from "@influx/test-kit/db";
 import type { Page } from "@playwright/test";
 import enBrandProfile from "@/locales/en/brand-profile.json" with { type: "json" };
@@ -46,10 +49,27 @@ const BRIEF =
 const PRODUCT =
   "Une gamme de trois soins du visage naturels, testés dermatologiquement.";
 
-/** The status line that tells the draft is saved (RG108); two twins exist, one shown at each width. */
+/** The state of the save that tells the draft is saved (RG108, C25); two twins exist, one shown at each width. */
 function savedLine(page: Page, locale: Locale) {
-  return page.locator("p[role=status]:visible", {
-    hasText: COPY[locale].save.saved.split("{")[0]?.trim(),
+  return page
+    .locator("p[data-save-state=saved]:visible", {
+      hasText: COPY[locale].save.saved.split("{")[0]?.trim(),
+    })
+    .first();
+}
+
+/** A sentence of the locale files with its values: `{name}` and `{name, number}` alike. */
+function filled(template: string, values: Record<string, string | number>) {
+  return template.replaceAll(
+    /\{(\w+)(?:, number)?\}/gu,
+    (whole, name: string) => (name in values ? String(values[name]) : whole),
+  );
+}
+
+/** « Continuer : <step> », the button of the foot of the wizard that leads to the next step. */
+function nextTo(locale: Locale, step: "2" | "3" | "4" | "5") {
+  return filled(COPY[locale].wizard.nextTo, {
+    step: COPY[locale].form.steps[step].title,
   });
 }
 
@@ -126,11 +146,6 @@ async function draftThroughApi(
     expect(saved.status()).toBe(200);
   }
   return id;
-}
-
-/** The words of "nothing left to complete" in a step (the `=0` case of `form.stepMissing`). */
-function allSet(locale: Locale): string {
-  return /=0 {([^}]+)}/.exec(COPY[locale].form.stepMissing)?.[1] ?? "";
 }
 
 /** A campaign written up to step 3 (the brief and the topics lacking at will), through the API itself. */
@@ -238,17 +253,18 @@ test("E01.1-T03: L3B-E1: my campaigns: the invitation to write waits for a publi
   await page.getByRole("button", { name: copy.list.create }).click();
 
   // The first draft: its own address, the state written, the first step, nothing saved yet but the draft.
-  await expect(page).toHaveURL(/\/fr\/campagnes\/[0-9a-f-]{36}$/);
-  await expect(title(page)).toHaveText(copy.form.newTitle);
+  await expect(page).toHaveURL(/\/fr\/campagnes\/[0-9a-f-]{36}\?step=1$/);
+  await expect(title(page)).toHaveText(copy.wizard.title);
   await expect(page).toHaveTitle(copy.meta.form);
   await expect(
     page.getByRole("heading", { level: 2, name: copy.form.steps["1"].title }),
   ).toBeVisible();
   await expect(
-    page.getByText(
-      copy.form.step.replace("{step}", "1").replace("{total}", "5"),
-    ),
+    page.getByText(filled(copy.wizard.progress, { step: 1, total: 5 })),
   ).toBeVisible();
+  await expect(page.locator("[data-campaign-name]")).toHaveText(
+    copy.wizard.untitled,
+  );
   await expect(
     page.getByText(copy.status.label.draft, { exact: true }),
   ).toBeVisible();
@@ -298,30 +314,11 @@ test("L3B-E1: the offer, the work expected and the audience, in French at 375 px
   await page.locator("#campaign-brief").fill(BRIEF);
   await expect(page.getByText(copy.errors.contactInText)).toHaveCount(0);
 
-  // Block 2: the product, a product sent with its currency and its band (a band, never an amount).
+  // The fold « Facultatif »: the key messages and, in the box never published, the internal reference (E07.1).
+  await page.locator("[data-fold] > summary").click();
   await page
     .locator("#campaign-keyMessages")
     .fill("Une routine simple en deux gestes");
-  await page
-    .getByRole("radiogroup", {
-      name: new RegExp(copy.fields.productIsSent.label),
-    })
-    .getByLabel(frBrandProfile.field.yes)
-    .check();
-  await page.locator("#campaign-currency").selectOption("EUR");
-  await page.locator("#campaign-productValueBand").selectOption("100_250");
-  await page
-    .getByRole("radiogroup", {
-      name: new RegExp(copy.fields.creatorKeepsProduct.label),
-    })
-    .getByLabel(frBrandProfile.field.yes)
-    .check();
-  await page
-    .getByRole("radiogroup", {
-      name: new RegExp(copy.fields.shippingCostsBorneBy.label),
-    })
-    .getByLabel(copy.shipping.brand)
-    .check();
   await page.locator("#campaign-internalReference").fill("Janvier-2027");
   await noFileField(page);
   await expectNoAxeViolation(page, "campaign step 1, fr, 375", {
@@ -329,7 +326,7 @@ test("L3B-E1: the offer, the work expected and the audience, in French at 375 px
   });
 
   // Step 2: the deliverables, two lines, then the rights; a line half entered stays on screen, never sent.
-  await page.getByRole("button", { name: copy.form.next }).click();
+  await page.getByRole("button", { name: nextTo("fr", "2") }).click();
   await expect(page).toHaveURL(/\?step=2$/);
   await expect(
     page.getByRole("heading", { level: 2, name: copy.form.steps["2"].title }),
@@ -393,12 +390,10 @@ test("L3B-E1: the offer, the work expected and the audience, in French at 375 px
   );
   await expect(page.locator("#campaign-deliverables-2")).toHaveValue("tiktok");
   await expect(page.locator("#campaign-deliverables-3")).toHaveCount(0);
-  const stored = await storedCampaignOf(member.accountId);
-  expect(stored?.deliverables).toBe(2);
-  expect(stored?.band).toBe("100_250");
+  expect((await storedCampaignOf(member.accountId))?.deliverables).toBe(2);
 
   // Step 3: for whom.
-  await page.getByRole("button", { name: copy.form.next }).click();
+  await page.getByRole("button", { name: nextTo("fr", "3") }).click();
   await page
     .locator("#campaign-audienceCountries")
     .selectOption({ label: "France" });
@@ -417,10 +412,36 @@ test("L3B-E1: the offer, the work expected and the audience, in French at 375 px
   await expect(savedLine(page, "fr")).toBeVisible();
   await noFileField(page);
 
-  // The steps tell what is left in each, from the API's own count: steps 1 to 3 are complete.
-  await page.locator("summary").click();
+  // Step 4 (RUG-A §2): the product, a product sent with its band, chosen once the currency of the budget is (a band,
+  // never an amount).
+  await page.getByRole("button", { name: nextTo("fr", "4") }).click();
+  await page
+    .getByRole("radiogroup", {
+      name: new RegExp(copy.fields.productIsSent.label),
+    })
+    .getByLabel(frBrandProfile.field.yes)
+    .check();
+  await page.locator("#campaign-currency").selectOption("EUR");
+  await page.locator("#campaign-productValueBand").selectOption("100_250");
+  await page
+    .getByRole("radiogroup", {
+      name: new RegExp(copy.fields.creatorKeepsProduct.label),
+    })
+    .getByLabel(frBrandProfile.field.yes)
+    .check();
+  await page
+    .getByRole("radiogroup", {
+      name: new RegExp(copy.fields.shippingCostsBorneBy.label),
+    })
+    .getByLabel(copy.shipping.brand)
+    .check();
+  await expect
+    .poll(async () => (await storedCampaignOf(member.accountId))?.band)
+    .toBe("100_250");
+
+  // The segments tell what is left in each, from the API's own count: steps 1 to 3 are done.
   await expect(
-    page.getByText(allSet("fr")).filter({ visible: true }),
+    page.locator("[data-wizard] ol a[data-step-state=done]"),
   ).toHaveCount(3);
 });
 
@@ -446,9 +467,20 @@ test("L3B-E1: the form in English at 1 440 px: a campaign taken up where it was 
 
   // The campaign as it was left: step 3 from the address, the saved fields in place.
   await open(page, `/en/campaigns/${id}?step=3`);
-  await expect(title(page)).toHaveText("A trial of our new skincare range");
+  await expect(title(page)).toHaveText(copy.wizard.title);
+  await expect(page.locator("[data-campaign-name]")).toHaveText(
+    "A trial of our new skincare range",
+  );
+  const stepTitle = page.getByRole("heading", {
+    level: 2,
+    name: copy.form.steps["3"].title,
+  });
+  await expect(stepTitle).toBeVisible();
+  // the focus moves with a change of step, never on load (E07.1-T01); no link out of the front (RUBS-5)
+  await expect(stepTitle).not.toBeFocused();
+  await expect(page.locator('main a[href^="http"]')).toHaveCount(0);
   await expect(
-    page.getByRole("heading", { level: 2, name: copy.form.steps["3"].title }),
+    page.getByText(filled(copy.wizard.timeLeft, { minutes: 7 })),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: new RegExp("France") }).first(),
@@ -464,11 +496,17 @@ test("L3B-E1: the form in English at 1 440 px: a campaign taken up where it was 
   await expectNoAxeViolation(page, "campaign step 3, en, 1440", {
     wcag22: true,
   });
+  // « Save and finish later » tells it once the save is confirmed (E07.1-CA08).
+  await page.getByRole("button", { name: copy.wizard.leave }).click();
+  await expect(page.getByText(copy.wizard.leaveNotice)).toBeVisible();
 
-  // The steps are free: back to step 1, then a type that needs usage rights over rights that are none (RG43).
-  await page
-    .getByRole("button", { name: new RegExp(copy.form.steps["1"].title) })
+  // The steps are free, from the column (F0 Q4 a): back to step 1, then a type that needs usage rights over rights that
+  // are none (RG43).
+  const column = page.locator("[data-member-steps]");
+  await column
+    .getByRole("link", { name: new RegExp(copy.form.steps["1"].title) })
     .click();
+  await expect(page).toHaveURL(/\?step=1$/);
   await page
     .locator("#campaign-campaignType")
     .selectOption({ label: copy.campaign_type.ugc_delivered });
@@ -480,8 +518,8 @@ test("L3B-E1: the form in English at 1 440 px: a campaign taken up where it was 
     "true",
   );
   // settled by the rights, in the other step: sent again with the next save
-  await page
-    .getByRole("button", { name: new RegExp(copy.form.steps["2"].title) })
+  await column
+    .getByRole("link", { name: new RegExp(copy.form.steps["2"].title) })
     .click();
   await page
     .getByRole("radiogroup", {
@@ -490,8 +528,8 @@ test("L3B-E1: the form in English at 1 440 px: a campaign taken up where it was 
     .getByLabel(copy.usage_right.organic_repost)
     .check();
   await expect(savedLine(page, "en")).toBeVisible();
-  await page
-    .getByRole("button", { name: new RegExp(copy.form.steps["1"].title) })
+  await column
+    .getByRole("link", { name: new RegExp(copy.form.steps["1"].title) })
     .click();
   await expect(page.locator("#campaign-campaignType")).toHaveValue(
     "ugc_delivered",
@@ -603,7 +641,7 @@ test("L3B-E2: the budget, the calendar and the submission in French at 1 440 px:
   });
 
   // Step 5: a start before the deadline names the two dates in conflict, and is kept on screen.
-  await page.getByRole("button", { name: copy.form.next }).click();
+  await page.getByRole("button", { name: nextTo("fr", "5") }).click();
   await expect(page.locator("#campaign-applicationsCloseOn")).toBeVisible();
   await page
     .locator("#campaign-applicationsCloseOn")
@@ -629,21 +667,27 @@ test("L3B-E2: the budget, the calendar and the submission in French at 1 440 px:
   // no switch "verified profiles only" (RG79), no field of file
   await expect(page.getByLabel(/profils vérifiés/iu)).toHaveCount(0);
 
-  // A submission from another step sends the brand to the field refused, named in the panel (RG110, L3BU-4);
-  // the bar of a phone is not drawn from lg.
-  await expect(page.locator("[data-action-bar]")).toBeHidden();
-  await page.getByRole("button", { name: /^2\. / }).click();
-  await expect(page).toHaveURL(/\?step=2$/);
+  // A submission from the review sends the brand to the field refused, named in the panel (RG110, L3BU-4; RUG-A §4:
+  // the submission is the review's, the foot of the wizard leads there).
+  await page.getByRole("button", { name: copy.wizard.toReview }).click();
+  await expect(page).toHaveURL(/\?step=verifier$/);
   const refusedPanel = page.locator("[data-submit-panel]");
   await refusedPanel.getByRole("button", { name: copy.publish.button }).click();
   await expect(page).toHaveURL(/\?step=5$/);
-  // both dates of the conflict are refused: the first of the screen takes the focus, both are named
+  // both dates of the conflict are refused: the first of the screen takes the focus, both are named at the review
   await expect(page.locator("#campaign-applicationsCloseOn")).toBeFocused();
+  await page.getByRole("button", { name: copy.wizard.backToReview }).click();
+  await expect(page).toHaveURL(/\?step=verifier$/);
   for (const key of ["applicationsCloseOn", "startsOn"] as const) {
     await expect(
       refusedPanel.getByRole("button", { name: copy.fields[key].label }),
     ).toBeVisible();
   }
+  await refusedPanel
+    .getByRole("button", { name: copy.fields.startsOn.label })
+    .click();
+  await expect(page).toHaveURL(/\?step=5$/);
+  await expect(page.locator("#campaign-startsOn")).toBeFocused();
 
   // The dates put in order: the refusal is lifted and they are saved together.
   await page.locator("#campaign-startsOn").fill(CALENDAR.startsOn);
@@ -655,6 +699,8 @@ test("L3B-E2: the budget, the calendar and the submission in French at 1 440 px:
   );
 
   // Submit: nothing is missing, the campaign is "being reviewed" and no longer editable (CA4, RG5).
+  await page.getByRole("button", { name: copy.wizard.backToReview }).click();
+  await expect(page).toHaveURL(/\?step=verifier$/);
   const panel = page.locator("[data-submit-panel]");
   await expect(panel.getByText(copy.publish.ready)).toBeVisible();
   await panel.getByRole("button", { name: copy.publish.button }).click();
@@ -685,7 +731,7 @@ test("L3B-E2: a submission names what is missing, step by step, with a way to ea
     page,
     wholeOffer({ brief: null, audienceTopics: [] }),
   );
-  await open(page, `/en/campaigns/${id}?step=5`);
+  await open(page, `/en/campaigns/${id}?step=review`);
   const panel = page.locator("[data-submit-panel]");
 
   // The button is always there and never disabled; the sentence says how much is missing.
@@ -702,22 +748,23 @@ test("L3B-E2: a submission names what is missing, step by step, with a way to ea
   await button.click();
   await expect(page).toHaveURL(/\?step=1$/);
   await expect(page.locator("#campaign-brief")).toBeFocused();
-  // The bar of a phone keeps the submission in reach at the new step, without scrolling.
-  await expect(
-    page
-      .locator("[data-action-bar]")
-      .getByRole("button", { name: copy.publish.button }),
-  ).toBeInViewport();
+  await expect(page.locator("#campaign-brief")).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
+  // The foot of the wizard keeps the way back to the review in reach at the new step, without scrolling.
+  const backToReview = page
+    .locator("[data-wizard-foot]")
+    .getByRole("button", { name: copy.wizard.backToReview });
+  await expect(backToReview).toBeInViewport();
+  await backToReview.click();
+  await expect(page).toHaveURL(/\?step=review$/);
   await expect(panel.getByText(copy.publish.listTitle)).toBeVisible();
   for (const key of ["brief", "audienceTopics", "remunerationKind"] as const) {
     await expect(
       panel.getByRole("button", { name: copy.fields[key].label }),
     ).toBeVisible();
   }
-  await expect(page.locator("#campaign-brief")).toHaveAttribute(
-    "aria-invalid",
-    "true",
-  );
   await expectNoAxeViolation(page, "campaign submit list, en, 375", {
     wcag22: true,
   });
@@ -755,7 +802,7 @@ test("L3B-E2: a sensitive category is refused without its declaration, then acce
       ...WHOLE_BUDGET_AND_CALENDAR,
     }),
   );
-  await open(page, `/fr/campagnes/${id}?step=5`);
+  await open(page, `/fr/campagnes/${id}?step=verifier`);
   const panel = page.locator("[data-submit-panel]");
   await expect(panel.getByText(copy.publish.sensitiveNotice)).toBeVisible();
   const box = panel.getByRole("checkbox");

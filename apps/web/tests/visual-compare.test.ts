@@ -21,6 +21,7 @@ import { CASE_FLOORS as APP_CASE_FLOORS } from "../e2e/visual/app-case-floors";
 import {
   expectedDifferences,
   RUF_CAUSES,
+  RUG_CAUSES,
   SUBMITTED_DEVIATIONS,
 } from "../e2e/visual/app-deviations";
 import { CASE_FLOORS as MOCKUP_CASE_FLOORS } from "../e2e/visual/case-floors";
@@ -529,7 +530,7 @@ describe("the couples mockup ↔ application", () => {
     ...overrides,
   });
 
-  it("are valid: the four states of the member shell from RUB line 11, the four of the entry from RUE line 02, the four of the code from RUE line 03, the three of the details from RUE line 04, the five of the account from RUE lines 07 and 08 the four of the verifications from RUI line 02 and the four of the audience from RUI line 03 and the brand page from RUI line 05 and the two steps of the profile wizard from RUF line 03 and the two states of its third step from RUF line 04 and the four states of the brand's wizard from RUF line 08, each a couple that can be compared", () => {
+  it("are valid: the four states of the member shell from RUB line 11, the four of the entry from RUE line 02, the four of the code from RUE line 03, the three of the details from RUE line 04, the five of the account from RUE lines 07 and 08 the four of the verifications from RUI line 02 and the four of the audience from RUI line 03 and the brand page from RUI line 05 and the two steps of the profile wizard from RUF line 03 and the two states of its third step from RUF line 04 and the four states of the brand's wizard from RUF line 08 and step 1 of the campaign wizard from RUG line 02, each a couple that can be compared", () => {
     expect(VISUAL_COUPLES.map((each) => each.id)).toEqual([
       "E01.0:marque-neuve",
       "E01.0:marque",
@@ -583,6 +584,7 @@ describe("the couples mockup ↔ application", () => {
       "E10.5:envoye",
       "E10.6:profil",
       "E10.7:modif-2",
+      "E07.1:etape-1",
     ]);
     expect(new Set(VISUAL_COUPLES.map((each) => each.mockup.file))).toEqual(
       new Set([
@@ -593,6 +595,7 @@ describe("the couples mockup ↔ application", () => {
         "proto-marque.html",
         "proto-profil.html",
         "proto-profil-marque.html",
+        "proto-campagne.html",
       ]),
     );
     expect(coupleProblems(VISUAL_COUPLES)).toEqual([]);
@@ -771,14 +774,22 @@ describe("the couples mockup ↔ application", () => {
         // Every difference is granted (RUFT-1): a status other than granted fails. Those of RUB, RUE and RUI
         // carry their identifier in the journal of 06b §7 with the founder's consent (rue-fiche invariant 13);
         // those of RUF were granted at F1 by cause, so that their `why` is one of RUF_CAUSES, and 06b §7 names
-        // that list and its number, never an identifier per difference (checked below).
-        expect(deviation.status, deviation.id).toBe("granted");
-        if (deviation.id.startsWith("RUF-")) {
+        // that list and its number, never an identifier per difference (checked below). Those of RUG await the F1 of RUG
+        // (jalons/rug/F1.md §3), submitted by cause: their `why` is one of RUG_CAUSES.
+        if (deviation.id.startsWith("RUG-")) {
+          expect(id, deviation.id).toMatch(/^E(07|08|12|18)\./);
+          expect(deviation.status, deviation.id).toBe("submitted");
+          expect(Object.values(RUG_CAUSES), deviation.id).toContain(
+            deviation.why,
+          );
+        } else if (deviation.id.startsWith("RUF-")) {
+          expect(deviation.status, deviation.id).toBe("granted");
           expect(id, deviation.id).toMatch(/^E(03|10)\./);
           expect(Object.values(RUF_CAUSES), deviation.id).toContain(
             deviation.why,
           );
         } else {
+          expect(deviation.status, deviation.id).toBe("granted");
           expect(journal, `${id} ${deviation.id}`).toContain(
             `(${deviation.id})`,
           );

@@ -9,7 +9,7 @@
 | 00 | 00.md | commit | sonnet | medium | product-owner | fait | D98 écrite, D86 réalisée ; RG15 badge daté, S-1, S-3, S-8 ; EC-RUG-A-1, A-2, B-1 en R06b §8 (F1) ; règles F0 en §7 ; aucun texte réglementaire |
 | 01 | 01.md | commit | sonnet | high | expert-marketing | fait | textes.md : 184 nouvelles, 21 modifiées, 9 gelées intactes ; EC-RUG-01-1 à 7 à P ; aucun délai chiffré, aucun nom de commercial, aucune promesse du Lot 4 |
 | X1 | X1.md | commit | sonnet | high | dev-react-node | fait | member/wizard-steps.ts : états, compte, minutes, colonne ; enveloppes gardées, tests inchangés ; started reporté à 02 |
-| 02 | 02.md | commit | opus | high | dev-react-node | à faire | |
+| 02 | 02.md | commit | opus | high | dev-react-node | fait | C41, ?step= résolu, colonne sous Campagnes ; table étape/champ en apps/web, domaine intact ; E07.1 pli + C24 ; RUG-T1 8 clés ; écarts T4 soumis à F1 ; I-4 dû |
 | 03 | 03.md | commit | sonnet | high | dev-react-node | à faire | |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | |
 | 05 | 05.md | commit | opus | high | dev-react-node | à faire | |

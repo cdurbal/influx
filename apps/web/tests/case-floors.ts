@@ -15,6 +15,7 @@ export const CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/brand-verification-view.test.ts": 29,
   "tests/brand-page-view.test.ts": 5,
   "tests/campaign-preview-view.test.ts": 17,
+  "tests/campaign-steps.test.ts": 14,
   "tests/campaign-view.test.ts": 62,
   "tests/cookie-consent.test.ts": 5,
   "tests/creator-audience-view.test.ts": 18,
@@ -26,7 +27,7 @@ export const CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/creator-search-view.test.ts": 18,
   "tests/dispute-view.test.ts": 20,
   "tests/error-notice.test.ts": 3,
-  "tests/frozen-keys.test.ts": 10,
+  "tests/frozen-keys.test.ts": 13,
   "tests/guards.test.ts": 87,
   "tests/journey-memory.test.ts": 18,
   "tests/lot3bis-tokens.test.ts": 7,
@@ -58,5 +59,5 @@ export const CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/verification-hub-view.test.ts": 15,
   "tests/verification-view.test.ts": 115,
   "tests/visual-compare.test.ts": 42,
-  "tests/wizard-steps.test.ts": 8,
+  "tests/wizard-steps.test.ts": 9,
 };

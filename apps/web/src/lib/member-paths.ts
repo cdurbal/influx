@@ -270,13 +270,17 @@ export function stepOfQuery(
   return step <= total ? step : null;
 }
 
-/** The address of a step of a page, with its language prefix: what a plain link of the step points to. */
+/**
+ * The address of a step of a page, with its language prefix: what a plain link of the step points to. `segment` fills
+ * the dynamic segment of a page that has one (the campaign's identifier as the API served it, RUG-A §1, §7).
+ */
 export function memberStepPath(
   page: MemberPage,
   locale: AppLocale,
   step: WizardStepQuery,
+  segment?: string,
 ): string {
-  return `${memberPagePath(page, locale)}?${STEP_QUERY_PARAMETER}=${stepQueryOf(step, locale)}`;
+  return `${memberPagePath(page, locale, segment)}?${STEP_QUERY_PARAMETER}=${stepQueryOf(step, locale)}`;
 }
 
 /** The same address without the prefix, for the localized `Link`. */
@@ -284,8 +288,9 @@ export function memberStepHref(
   page: MemberPage,
   locale: AppLocale,
   step: WizardStepQuery,
+  segment?: string,
 ): string {
-  return `${memberPageHref(page, locale)}?${STEP_QUERY_PARAMETER}=${stepQueryOf(step, locale)}`;
+  return `${memberPageHref(page, locale, segment)}?${STEP_QUERY_PARAMETER}=${stepQueryOf(step, locale)}`;
 }
 
 /** The names of the query parameter that carries the decision of a contest: a refusal's request, or a withdrawn badge (L2F, commit 17). */

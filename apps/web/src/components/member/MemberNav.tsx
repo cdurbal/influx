@@ -3,8 +3,8 @@
 // lg, the list of the side column from lg, restyled by CSS alone. The sub-entries of the active
 // rubric are a list nested in its item, right after its link (keyboard order), shown from lg only.
 // One `aria-current` per page: the entry on its own page (page-menu included), else the sub-entry, else
-// the step of a profile's wizard the screen shows (D97 (2): a third level under « Mon profil », whose
-// sub-entry is then an ancestor).
+// the step of a wizard the screen shows (D97 (2): a third level under « Mon profil », whose sub-entry is then an
+// ancestor; RUG-A §3: under the entry « Campagnes », a rubric of a single page, which is then the ancestor).
 // Pure: labels, addresses and the link component come as props, so that a test renders it without
 // the router (tests/member-nav-ui.test.ts).
 import type { ComponentType, ReactNode } from "react";
@@ -53,6 +53,8 @@ export type MemberNavSubEntry = {
 
 export type MemberNavEntry = {
   entry: NavEntry;
+  /** The page the entry opens: the steps a screen publishes for it hang below it when it has no sub-entry. */
+  page?: MemberPage;
   href: string;
   label: string;
   /** The pages of the rubric (subEntriesOf), empty for a rubric of a single page. */
@@ -83,7 +85,10 @@ export type MemberNavStep =
     }
   | { kind: "review"; href: string; label: string; current: boolean };
 
-/** The steps of a profile's wizard under the sub-entry of `page`, in a list named `label` (« Étapes »). */
+/**
+ * The steps of a wizard under the sub-entry of `page` (a profile), or under the entry of `page` when its rubric has a
+ * single page (a campaign under « Campagnes », RUG-A §3), in a list named `label` (« Étapes »).
+ */
 export type MemberNavSteps = {
   page: MemberPage;
   label: string;
@@ -182,7 +187,21 @@ export function MemberNav({
     <nav aria-label={label} data-member-nav="" className={NAV_CLASSES}>
       <ul className={NAV_LIST_CLASSES}>
         {entries.map((item) => {
-          const state = entryState(item.entry, place);
+          const placed = entryState(item.entry, place);
+          // The steps of a rubric of a single page hang below its entry, on its page alone (RUG-A §3).
+          const entrySteps =
+            placed !== "idle" &&
+            item.subEntries.length === 0 &&
+            steps !== null &&
+            item.page !== undefined &&
+            steps.page === item.page
+              ? steps
+              : null;
+          // A step shown makes the entry an ancestor: one aria-current per page.
+          const state: NavLinkState =
+            entrySteps !== null && entrySteps.links.some(isCurrentStep)
+              ? "ancestor"
+              : placed;
           const Icon = ENTRY_ICONS[item.entry];
           return (
             <li key={item.entry} className={NAV_CELL_CLASSES}>
@@ -196,6 +215,11 @@ export function MemberNav({
                 )}
                 {item.label}
               </LinkComponent>
+              {entrySteps === null ? null : (
+                <div className={SUB_NAV_LIST_CLASSES}>
+                  <StepList steps={entrySteps} />
+                </div>
+              )}
               {state === "idle" || item.subEntries.length === 0 ? null : (
                 <ul className={SUB_NAV_LIST_CLASSES}>
                   {item.subEntries.map((sub) => {

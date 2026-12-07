@@ -296,6 +296,8 @@ const CASES_OF_COUPLE: Readonly<Record<string, string>> = {
   "E14.4:contestation-infirmee": "RUI-T4, E14.4-T03, E14.4-CA05",
   "E05b.1:createur":
     "RUI-T4, E05b.1-T05, E05b.1-CA02, E05b.1-CA04, E05b.1-CA07, E05b.1-CA08, E05b.1-CA09, E05b.1-CA11, E05b.1-CA12",
+  "E07.1:etape-1":
+    "RUG-T4, E07.1-T01, E07.1-CA03, E07.1-CA04, E07.1-CA05, E07.1-CA06, E07.1-CA14, E07.1-CA15",
 };
 
 for (const couple of VISUAL_COUPLES) {

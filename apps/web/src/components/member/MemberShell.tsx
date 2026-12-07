@@ -405,7 +405,7 @@ function Frame({
   const tAccount = useTranslations("account");
   const locale = useLocale();
   const [signingOut, setSigningOut] = useState(false);
-  // A step of the profile in the column (the same page with another query) is written in the history, before the
+  // A step of a wizard in the column (the same page with another query) is written in the history, before the
   // router's own handler (D97 (2)); every other link of the column stays the router's.
   const column = useRef<HTMLDivElement>(null);
   useSamePageLinks(column, "[data-member-steps]");
@@ -416,6 +416,7 @@ function Frame({
       ? []
       : navItemsOf(me.role).map((item) => ({
           entry: item.entry,
+          page: item.page,
           href: memberPageHref(item.page, locale),
           label: t(`nav.entries.${item.entry as EntryWithLabel}`),
           subEntries: subEntriesOf(item.entry, me.role).map((sub) => ({

@@ -21,7 +21,6 @@ import {
   CAMPAIGN_DATE_FIELDS,
   CAMPAIGN_GIFT_ONLY,
   CAMPAIGN_NO_USAGE_RIGHTS,
-  CAMPAIGN_REQUIRED_FIELD_STEP,
   CAMPAIGN_STEPS,
   CAMPAIGN_TERRITORY_SELECTED,
   CAMPAIGN_TERRITORY_WORLDWIDE,
@@ -35,6 +34,7 @@ import {
   type CampaignRequiredField,
   type CampaignStep,
 } from "./campaign-domain";
+import { missingOfStep, STEP_OF_KEY } from "./campaign-steps";
 import type { RelayResult } from "@influx/web-platform/relay-client";
 import type { StatusTone } from "@/components/member/ui/status-badge-classes";
 
@@ -45,15 +45,6 @@ export const TOTAL_STEPS = CAMPAIGN_STEPS.length;
 
 /** The steps that have a screen: an entry without a screen is left out (02 §21.5 point 9). */
 export const AVAILABLE_STEPS: readonly CampaignStep[] = [1, 2, 3, 4, 5];
-
-/** The step a `?step=` of the address names; the first one when it names none that exists. */
-export function stepOfParameter(
-  value: string | string[] | undefined,
-): CampaignStep {
-  const text = Array.isArray(value) ? value[0] : value;
-  const found = AVAILABLE_STEPS.find((step) => String(step) === text);
-  return found ?? 1;
-}
 
 // --- The draft ----------------------------------------------------------------------------------
 
@@ -112,47 +103,7 @@ export type CampaignDraft = {
 
 export type DraftKey = keyof CampaignDraft;
 
-/** The step each field belongs to, in the order of the form (17 §4.3). */
-export const STEP_OF_KEY: Readonly<Record<DraftKey, CampaignStep>> = {
-  title: 1,
-  campaignType: 1,
-  publicSummary: 1,
-  brief: 1,
-  internalReference: 1,
-  productDescription: 1,
-  productSector: 1,
-  keyMessages: 1,
-  restrictions: 1,
-  productIsSent: 1,
-  currency: 1,
-  productValueBand: 1,
-  creatorKeepsProduct: 1,
-  shippingCostsBorneBy: 1,
-  deliverables: 2,
-  usageRights: 2,
-  usageRightsDuration: 2,
-  usageRightsTerritoryScope: 2,
-  usageRightsTerritories: 2,
-  exclusivity: 2,
-  contentReviewDelay: 2,
-  audienceCountries: 3,
-  audienceLanguages: 3,
-  audienceTopics: 3,
-  audienceBands: 3,
-  audienceAgeBands: 3,
-  audienceGender: 3,
-  remunerationKind: 4,
-  budgetBand: 4,
-  creatorsWanted: 4,
-  applicationsCloseOn: 5,
-  contentDueOn: 5,
-  startsOn: 5,
-  endsOn: 5,
-  requestedItems: 5,
-  maxApplications: 5,
-};
-
-/** The fields in the order of the form. */
+/** The fields in the order of the screen, step by step (the table of campaign-steps.ts, RUG-A §2). */
 export const DRAFT_KEYS = Object.keys(STEP_OF_KEY) as DraftKey[];
 
 /** What the form holds for a campaign the API answered. */
@@ -586,14 +537,6 @@ export function isRequired(key: DraftKey, draft: CampaignDraft): boolean {
   return REQUIRED_KEYS.has(key) || isConditionallyRequired(key, draft);
 }
 
-/** The required fields still missing in one step, as the API counted them (CA3, RG4). */
-export function missingOfStep(
-  missing: readonly CampaignRequiredField[],
-  step: CampaignStep,
-): CampaignRequiredField[] {
-  return missing.filter((code) => CAMPAIGN_REQUIRED_FIELD_STEP[code] === step);
-}
-
 /**
  * The field of the form a missing code points to: the territory is the scope until it is chosen, then
  * its countries. Every other code is the name of its field.
@@ -661,8 +604,7 @@ export function unsavedInError(
 
 /**
  * The refused fields a submission must not leave behind, in the order of the screen (the steps, then
- * the fields of each): each with the step that draws it, the currency being drawn in step 1 only once a
- * product is sent, else in step 4 (RG110: the focus goes to the first one, L3BU-4).
+ * the fields of each): each with the step that draws it (RG110: the focus goes to the first one, L3BU-4).
  */
 export function invalidFields(
   draft: CampaignDraft,
@@ -670,13 +612,7 @@ export function invalidFields(
   errors: FieldErrors,
 ): { step: CampaignStep; key: DraftKey }[] {
   return unsavedInError(draft, saved, errors)
-    .map((key) => ({
-      key,
-      step:
-        key === "currency" && draft.productIsSent !== true
-          ? (4 as CampaignStep)
-          : STEP_OF_KEY[key],
-    }))
+    .map((key) => ({ key, step: STEP_OF_KEY[key] }))
     .sort(
       (a, b) =>
         a.step - b.step ||
@@ -693,15 +629,8 @@ export function firstInvalid(
   return invalidFields(draft, saved, errors)[0] ?? null;
 }
 
-/** Whether a field is drawn in a step: the currency is also asked in step 1 once a product is sent. */
-export function isKeyOfStep(
-  key: DraftKey,
-  step: CampaignStep,
-  draft: CampaignDraft,
-): boolean {
-  if (key === "currency") {
-    return step === 4 || (step === 1 && draft.productIsSent === true);
-  }
+/** Whether a field is drawn in a step: each field in its own one, the currency in step 4 alone (RUG-A §2). */
+export function isKeyOfStep(key: DraftKey, step: CampaignStep): boolean {
   return STEP_OF_KEY[key] === step;
 }
 

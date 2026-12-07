@@ -180,13 +180,13 @@
       "closed": "Clôturée",
       "rejected": "À corriger"
     },
-    "draft": "Brouillon enregistré automatiquement. Personne d'autre que vous ne le voit tant que vous ne l'avez pas soumis.",
+    "draft": "Brouillon enregistré automatiquement. Aucun créateur ne le voit tant que vous ne l'avez pas envoyé à INFLUX.",
     "pending": "Votre campagne est en cours de validation par l'équipe INFLUX.",
     "published": "Votre campagne est publiée : les créateurs peuvent la lire.",
     "paused": "Campagne en pause — les candidatures sont suspendues.",
     "closed": "Cette campagne est clôturée.",
     "rejected": "Votre campagne n'a pas été publiée : {reason}",
-    "rejectedNoReason": "Votre campagne n'a pas été publiée. Corrigez-la, puis soumettez-la à nouveau."
+    "rejectedNoReason": "Votre campagne n'a pas été publiée. Corrigez-la, puis envoyez-la de nouveau à INFLUX."
   },
   "rejection": {
     "contact_in_text": "Votre campagne contient une adresse, un numéro, un lien ou une invitation à vous contacter en dehors d'INFLUX.",
@@ -239,35 +239,29 @@
     "retry": "Réessayer",
     "back": "Mes campagnes",
     "backPrefix": "Retour à",
-    "newTitle": "Nouvelle campagne",
     "locked": "Cette campagne n'est plus modifiable : elle est en cours d'examen ou déjà publiée.",
-    "intro": "Une campagne est l'offre que vous proposez à des créateurs. Commencez par l'essentiel : le reste se complète plus tard, tout est enregistré au fur et à mesure.",
-    "step": "Étape {step} sur {total}",
     "stepsLabel": "Étapes de la campagne",
     "stepName": "{number}. {title}",
-    "stepMissing": "{count, plural, =0 {tout est renseigné} one {# information à compléter} other {# informations à compléter}}",
-    "previous": "Étape précédente",
-    "next": "Étape suivante",
     "steps": {
       "1": {
         "title": "L'offre",
-        "question": "Qu'est-ce que vous proposez, et sur quoi ?"
+        "lead": "Ce que vous proposez, et sur quel produit. Environ {minutes, number} min."
       },
       "2": {
         "title": "Le travail attendu",
-        "question": "Qu'est-ce que le créateur doit produire, et qu'en ferez-vous ?"
+        "lead": "Les contenus demandés et ce que vous ferez de ces contenus. Environ {minutes, number} min."
       },
       "3": {
         "title": "Pour qui",
-        "question": "Quelle audience visez-vous ?"
+        "lead": "Les créateurs que vous cherchez, par leur audience. Environ {minutes, number} min."
       },
       "4": {
         "title": "Le budget",
-        "question": "Combien payez-vous par créateur, commission INFLUX incluse ?"
+        "lead": "Le produit envoyé, puis votre budget, qui reste entre vous et INFLUX. Environ {minutes, number} min."
       },
       "5": {
         "title": "Calendrier et candidature",
-        "question": "Quand, et que doit envoyer un créateur ?"
+        "lead": "Les dates, dans l'ordre où elles arrivent. Environ {minutes, number} min."
       }
     },
     "blocks": {
@@ -284,8 +278,33 @@
       "calendar": "Calendrier",
       "application": "Candidature"
     },
-    "internalNotice": "Cet encart n'est jamais publié : seuls vous et votre commercial INFLUX le voient.",
-    "errorsTitle": "À corriger dans cette étape"
+    "internalNotice": "Cet encart n'est jamais publié : seuls vous et votre commercial INFLUX le voient."
+  },
+  "wizard": {
+    "title": "Création de votre campagne",
+    "completeTitle": "Compléter votre campagne",
+    "correctTitle": "Corriger votre campagne",
+    "untitled": "Sans titre",
+    "progress": "Étape {step, number} sur {total, number}",
+    "review": "Vérification",
+    "segment": "Étape {step, number} : {title}, {state, select, current {en cours} done {faite} gap {à compléter} other {à venir}}",
+    "totalTime": "Environ {minutes, number} min au total",
+    "timeLeft": "Environ {minutes, number} min restantes",
+    "reviewOnly": "Plus que la relecture",
+    "toComplete": "{count, plural, one {# étape à compléter} other {# étapes à compléter}}",
+    "toCheck": "{count, plural, one {Il manque # information} other {Il manque # informations}} · voir la liste",
+    "allFilled": "Tout est renseigné · voir la liste",
+    "leave": "Enregistrer et reprendre plus tard",
+    "leaveNotice": "C'est enregistré. Vous pourrez reprendre depuis « Mes campagnes ».",
+    "leaveAnnounce": "Votre campagne est enregistrée. Vous pourrez la reprendre plus tard.",
+    "previous": "Précédent",
+    "next": "Continuer",
+    "nextTo": "Continuer : {step}",
+    "toReview": "Vérifier ma campagne",
+    "backToReview": "Revenir à la vérification",
+    "announceStep": "Étape {step, number} sur {total, number} : {title}.",
+    "announceGaps": "Il reste {count, plural, one {# information indispensable} other {# informations indispensables}} à cette étape : vous pourrez y revenir.",
+    "fold": "Facultatif ({count, number})"
   },
   "preview": {
     "title": "Ce que voit un créateur",
@@ -345,12 +364,14 @@
   },
   "save": {
     "saving": "Enregistrement…",
-    "saved": "Enregistré automatiquement à {time}",
-    "idle": "Enregistrement automatique",
-    "retry": "Modifications non enregistrées — nouvelle tentative dans 5 s.",
+    "saved": "Enregistré à {time}",
+    "idle": "Enregistré automatiquement",
+    "retry": "Non enregistré — nouvelle tentative dans 5 s",
     "failedTitle": "Votre saisie n'est pas encore enregistrée",
     "failedText": "Elle reste dans cette page : vous pouvez continuer. Une nouvelle tentative a lieu dans quelques secondes.",
-    "retryNow": "Réessayer maintenant"
+    "retryNow": "Réessayer maintenant",
+    "done": "Enregistré",
+    "recovered": "Modifications enregistrées."
   },
   "layer": {
     "public": "Publié : visible des créateurs.",
@@ -370,7 +391,9 @@
     "addKeyMessage": "Ajouter un message clé",
     "removeKeyMessage": "Retirer le message clé {number}",
     "keyMessageLimit": "{max} messages au plus",
-    "clearChoice": "Effacer mon choix"
+    "clearChoice": "Effacer mon choix",
+    "choose": "Choisir…",
+    "minLength": "Au moins {min, number} caractères."
   },
   "fields": {
     "title": {
@@ -390,7 +413,7 @@
     },
     "internalReference": {
       "label": "Référence interne",
-      "help": "Pour vous y retrouver entre plusieurs campagnes. Elle n'est jamais publiée."
+      "help": "Votre code de projet ou de bon de commande, pour vous y retrouver. Elle n'est jamais publiée."
     },
     "productDescription": {
       "label": "Produit ou service concerné",
@@ -401,7 +424,7 @@
     },
     "keyMessages": {
       "label": "Messages clés",
-      "help": "Ce que vous voulez entendre dire, en une à cinq puces de 10 à 200 caractères. Recommandé."
+      "help": "Jusqu'à {items, number} phrases de {min, number} à {max, number} caractères."
     },
     "restrictions": {
       "label": "Interdits et points de vigilance",
@@ -519,7 +542,7 @@
     "notApplicable": "Cette réponse n'a pas de sens avec une autre réponse : vérifiez les choix voisins.",
     "dateOrder": "Cette date ne suit pas l'ordre du calendrier : vérifiez les quatre dates.",
     "windowTooLong": "La période de publication ne peut pas dépasser 12 mois.",
-    "required": "À renseigner ou à corriger avant de soumettre la campagne."
+    "required": "À renseigner ou à corriger avant d'envoyer la campagne."
   },
   "errors": {
     "contactInText": "Votre texte contient ce qui ressemble à une coordonnée directe ou à une invitation à vous contacter hors d'INFLUX.",
@@ -603,5 +626,8 @@
     "10000_25000": "10\u202f000 à 25\u202f000\u00a0{currency}",
     "25000_50000": "25\u202f000 à 50\u202f000\u00a0{currency}",
     "50000_plus": "50\u202f000\u00a0{currency} et plus"
+  },
+  "review": {
+    "title": "Vérifier et envoyer"
   }
 }
