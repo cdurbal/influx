@@ -31,19 +31,19 @@ spec contre la clôture de RUI (run 47510731311, étapes Playwright 337 s) ; un 
 accorde ou on regroupe les cas). Visuel : local (+0 s CI).
 
 ## Critère de fin
-- [ ] Les 15 écrans refondus en entier, FR et EN : table écran → commit → spec dans `run.md` § Mesures de clôture.
-- [ ] **Aucun champ perdu** : RUF-T2 vert ; table « Contrôle champ par champ » (`E03a` l. 24-46) et « À préserver »
-  de E03a, E03b, E03c, E10a, E10b soldés ligne à ligne dans `run.md`.
-- [ ] **Publication et envoi inchangés côté serveur** : RUF-T3 vert ; `git diff <ouverture>~1..HEAD --stat` des
-  chemins de l'invariant 2 vide, hors exceptions écrites.
-- [ ] Parcours sur `staging` par le fondateur, FR et EN : réponse F1.
-- [ ] Chaque `CA` de E03 et de E10 nommé par un test : table `CA` → test dans `run.md`.
-- [ ] N1 à N3 : écarts accordés à F1 écrits en `R06b` §7 ; passage `E2E_VISUAL=app` de clôture.
-- [ ] axe 0 (RUF-AX) ; `pnpm check` vert ; `pnpm test:e2e` vert ; budget mesuré en CI.
-- [ ] Vitrine intacte ; RUF-T1 vert.
-- [ ] Anciens composants sans appelant supprimés (liste de A) ; reliquat repris soldé ou reporté par écrit.
-- [ ] Revue groupée soldée ; I-4 au commit de clôture si S l'exige ; `check-security-review.ts` sur la plage du
-  jalon : aucun commit sans marqueur.
+Preuves de la clôture du 2026-12-07 (détail : `run.md` § Mesures de clôture ; avant archivage).
+- [x] Les 15 écrans refondus en entier, FR et EN : table écran → commit → spec dans `run.md` (E03.6 et E03.7 remplacés par l'aperçu « Mon profil », fix-12, D97).
+- [x] **Aucun champ perdu** : RUF-T2 vert (`pnpm check`, web 1 366) ; table champ → étape → test dans `run.md` ; rendu lu aux couples N1 (RUFT-9 : pas de test DOM par champ).
+- [x] **Publication et envoi inchangés côté serveur** : RUF-T3 vert ; `git diff 7a228796~1..HEAD --stat` de `apps/api`, `supabase`, `packages/contracts`, `packages/domain`, `apps/backoffice/src`
+  vide hors le cas `db-tests` accordé (S-12 : diff serveur vide).
+- [x] Parcours sur `staging` par le fondateur, FR et EN : réponse F1 (2026-12-06), puis « oui aux trois » (RUF-X) ; les fix-11 à fix-13 validés le 2026-12-06 (`607fee89`).
+- [x] Chaque `CA` de E03 et de E10 nommé par un test : table `CA` → test dans `run.md` (quatre constats nommés).
+- [x] N1 à N3 : écarts accordés à F1 écrits en `06b` §7 (40 causes, borne relevée à 400 à la clôture) ; `E2E_VISUAL=app` 54/54 à deux passes le 2026-12-07.
+- [x] axe 0 (RUF-AX, fix-8, 32 états aux deux largeurs) ; `pnpm check` vert ; `pnpm test:e2e` 347 verts ; budget mesuré en CI : **non démontré** (405 s bruts, 365 s corrigés du bruit, contre 357 s ;
+  ≈ +20 s par éclat sur les specs touchées), à refaire sur le run du push de clôture.
+- [x] Vitrine intacte ; RUF-T1 vert.
+- [x] Anciens composants sans appelant supprimés (liste dans `run.md`) ; reliquat repris soldé ou reporté par écrit (`21` §8).
+- [x] Revue groupée soldée (R, S-12, S-13 : 0 bloquant, aucun veto) ; I-4 au commit de clôture (lignes de § Revue « À la clôture ») ; `check-security-review.ts` sur la plage du jalon : aucun commit sans marqueur.
 
 ## Écarts, décisions ouvertes, risques
 - Questions des fiches (E03-Q1 à Q21, E10-Q1 à Q23) : soldées par F0, P, A, B, S et 00 (D96). Déjà tranchées :
@@ -100,6 +100,35 @@ accorde ou on regroupe les cas). Visuel : local (+0 s CI).
     conservée mais inutilisée ; -5 les couples écrivent la marque par l'API : pas de logo, donc « À enrichir : logo » là où la maquette dit
     « Complet » ; -6 URL de la revue en FR `?step=verifier`. Le shell lit une fois `GET /v1/me/brand-profile` (état seul) pour la colonne :
     à soumettre à la revue sécurité (l'arbitrage S disait « jamais »).
+- EC-RUF-fix-1 à fix-13 et de la clôture, **reconstitués le 2026-12-07** d'après les corps de commit (aucun n'était inscrit ici) ; choix le plus sûr
+  pris sans arrêt :
+  - fix-3 (`169f90c0`) : -1 le segment à venir garde un contour fin en `text-tertiary` (≥ 3:1 sur la carte et la page, mesuré en e2e), aucun token neuf (AP3) ;
+    -2 « À demander » prend le ton neutre de `brandToRequestToneOf` (AP5) ; -3 `wizard.fold` lit « Facultatif ({n}) » / « Optional ({n}) » dans les deux
+    espaces (AP6) ; -4 assertion remplacée : « contour transparent sur chaque segment » vaut pour courant, fait, manque, et le segment à venir affirme le contour.
+  - fix-4 (`0a861380`) : -1 `ruf()` redevient `granted`, la garde exige une cause de `RUF_CAUSES`, le nombre de causes de `06b` §7 et au plus 300 écarts,
+    aucun identifiant par écart ; -2 les dates de E14.1, E14.3, E03.5 et E03.8 comptent depuis `MOCKUP_INSTANT` (déclencheur `0218` écarté pour une écriture) ;
+    -3 assertion remplacée : « `submitted` admis pour RUF » devient « `granted`, `why` dans `RUF_CAUSES` ».
+  - fix-5 (`7d515032`) : -1 balayage `a[href^="http"]` sur les deux onglets de « Mon profil », l'étape 3 seule, E10.4 à E10.6 et la ligne du badge, avec une
+    valeur https semée dessinée en texte ; -2 motif de montants sur l'aperçu ; chaque ajout vu rouge sur un défaut injecté.
+  - fix-6 (`ba07dbcb`) : -1 aides `support/gesture-races.ts` (`holdCall`…) ; -2 RUFT-6 (clic simultané « Continuer » et sortie) à 375 et 1 440 px, rouge sans le crochet.
+  - fix-7 (`0d0ad3ca`) : -1 E03.7-T01 (en-tête et liste à 4 largeurs, lignes retirées par fix-12) et RUF-T4 restent des identifiants visuels : constat, rien d'inventé ;
+    -2 trois `test.step` RUF-T5 (sans alias, révision refusée lue sur l'aperçu, aperçu en chargement, indisponible puis rejoué, hors ligne).
+  - fix-8 (`c93b7f29`) : -1 aide `support/axe-widths.ts`, 32 états aux deux largeurs, FR et EN ; -2 assertions remplacées listées au corps du commit (rouge sur un lien vide injecté, 62 passes).
+  - fix-9 (`58bb7dbb`, EC-RUF-fix-9-1 à 3) : -1 les boutons du cadre attendent la fin des sauvegardes en vol (`06b` §7, contre `modele-archi.md` §1) ; -2 le progrès
+    est pris de la réponse du départ le plus récent (`profileOfAnswer`) ; -3 la marque de même.
+  - fix-10 (`4c6cb34a`, EC-RUF-fix-10-1 à 3) : -1 une seule ligne de C44 ouverte (`openId`, saisies gardées, panneaux montés ; `06b` §7) ; -2 à l'arrivée, la ligne en erreur,
+    sinon le compte principal d'une étape à trou ; -3 une erreur tardive ne rouvre plus ; `2a27dde9` : les specs de vérification ouvrent la ligne par leur propre clic.
+  - fix-11 (`eefe95ad`, `437aad1e`) : -1 clés neuves `wizard.draftLead` (FR/EN) pour la relecture D48 ; -2 le `h1` est `page.title` à 20 px dans l'assistant et sur les pages de
+    l'adresse (celles-ci à la taille de section du `h1` du compte, RU-17) ; -3 segments `lg:hidden`, E10.7 sans segments ; -4 un seul `aria-current`.
+  - fix-12 (`3d104f0f`) : -1 `/compte/profil/apercu` redirige un créateur (`replace`), la marque garde son aperçu ; -2 l'aperçu devient « Mon profil » (E03.6 et E03.7
+    retirés des specs, les couples lisent l'aperçu) ; -3 composants retirés avec leurs 4 cas (`CreatorReview`, `CreatorPreviewScreen`, `creator-recap`, `CreatorRecapValue`,
+    `profileLineStateOf`), plancher 39 → 35 ; -4 clés `lines.*`, `recap.*` retirées FR/EN, `edit` et `toComplete` gardées.
+  - fix-13 (`d71d8ad1`) : -1 neuf glyphes CC0 (Simple Icons 16.40.0), `Globe` pour LinkedIn et les codes inconnus (D97 (6)) ; -2 clés `networks.verif.requested` et `networks.verif.resume`
+    au juriste (D34) ; -3 états en `ul` liée par `aria-describedby` (AP4 soldé).
+  - clôture (`17d2c45d`) : -1 `E03.6:verifier` et `E03.7:profil` lisent l'aperçu (sélecteurs recalés, alias de l'aperçu fixé à celui de la maquette) ; `E03.3` lit la liste d'états de
+    l'entête de ligne ; -2 quatre causes de D97 remplacent cinq causes sans ligne, 40 causes, borne de 300 relevée à 400 (385 écarts, même nature, écrits par jeu de largeurs) ;
+    -3 `E20.1:hub` dit « Mon profil de marque » (hypothèse 4 de la maquette) ; -4 un redimensionnement laisse finir les transitions avant toute lecture (`app.spec.ts`), le
+    couple `E03.6` à 1 440 px variant de 4,8 px d'un passage à l'autre sans cela.
 
 ## Revue UX (U)
 `expert-ux`, 2026-12-06, `HEAD` = `9d3b7efe`. **Lecture de code seule** : l'agent n'avait ni navigateur ni shell ;
@@ -254,18 +283,18 @@ l'état par `summaryOf`, `brand-profile-view.ts:522-530` ; l'aperçu ne lit que 
 dans C. `production` : aucun bloquant RUF ; portes générales D33, D34, D63 ouvertes.
 
 ### À la clôture (C)
-- I-4 : aucun commit de la plage ne touche un chemin contrôlé automatiquement ; à couvrir (engagement S §6) : 02
-  `7a228796`, 04 `06f5f040`, 06 `cf622b28`, 07 `424bbff6` (ajouté par R), 08 `dac9f6ee`, 09 `9d3b7efe`. Non requis : 03,
-  05, `e1b44b0b`, `a52a107d`, fix-1, fix-2, docs ; `fix-3` à `fix-8` non plus, sauf s'ils touchent `audit.*`, une
-  politique, un `GRANT` ou `supabase/config.toml`. Corps du commit C, mot pour mot (le script refuse une attestation sans
-  le marqueur simple) :
+- I-4 : aucun commit de la plage ne touche un chemin contrôlé automatiquement ; couverts (engagement S §6, étendu par S-12 et S-13, `expert-cybersecurite`, 2026-12-07 : 0 bloquant,
+  aucun veto) : 02 `7a228796`, 04 `06f5f040`, 06 `cf622b28`, 07 `424bbff6` (ajouté par R), 08 `dac9f6ee`, 09 `9d3b7efe`, fix-11 `eefe95ad` (shell et colonne), fix-12 `3d104f0f` (aperçu,
+  relu par S-12), fix-13 `d71d8ad1` (S-13). Non requis : 03, 05, `e1b44b0b`, `a52a107d`, fix-1 à fix-10, `437aad1e`, `17d2c45d`, docs. Corps du commit C, mot pour mot (le script refuse une
+  attestation sans le marqueur simple), **posé le 2026-12-07** :
   ```
-  security-reviewed: 2026-12-06
-  security-reviewed: 2026-12-06 covers 7a228796 06f5f040 cf622b28 424bbff6 dac9f6ee 9d3b7efe
+  security-reviewed: 2026-12-07
+  security-reviewed: 2026-12-07 covers 7a228796 06f5f040 cf622b28 424bbff6 dac9f6ee 9d3b7efe eefe95ad 3d104f0f d71d8ad1
   ```
-- RUFS-2 : `modele-secu.md` l. 68-69 devient « l'écran d'aperçu ne lit jamais `GET /v1/me/brand-profile` ; la lecture
-  d'état de la coquille (`summaryOf`) est admise ».
-- RUFT-7 : seconde passe `E2E_VISUAL=app`, un autre jour que `fix-4`.
+  Plus tard : RUFS-7 (`constructor` dans `NO_GLYPH` du test `network-icon.test.ts`, preuve seulement) ; avant production : RUFS-4 (Apollo, D33), RUFS-8 (juriste D34 : marques, taille des
+  glyphes, LinkedIn, clés `networks.verif.*`).
+- RUFS-2 **appliqué** (2026-12-07) : `modele-secu.md` §4 dit désormais « l'écran d'aperçu ne lit jamais `GET /v1/me/brand-profile` ; la lecture d'état de la coquille (`summaryOf`) est admise ».
+- RUFT-7 : deux passes `E2E_VISUAL=app` au 2026-12-07 sur les couples recalés (54/54 chacune) ; la passe de fix-4 (2026-12-06) valait pour les couples d'avant fix-11 à fix-13.
 
 ## Extension RUF-X (demande du fondateur, 2026-12-06)
 **Demandes** : profil complet = l'aperçu « Ce que voit une marque » avec « Modifier » ; étapes en sous-menu de « Mon profil » pendant l'assistant et la

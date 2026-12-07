@@ -23,7 +23,7 @@
 >
 > **D96 (jalon RUF, 2026-12-05 ; F0 « oui à tout, 2 à F1, 7a, pile disponible »)** : part de l'arbitre de RU-33 et règles
 > d'écran de RU-32 (profils) écrites, colonne « État » ; places de RU-26 (E03) accordées, validées sur capture à F1 ; RU-14 :
-> textes EN relus à F1 ; réponses aux questions de E03 et E10 en `../jalons/ruf/modele-*.md`.
+> textes EN relus à F1 ; réponses aux questions de E03 et E10 en `../archives/jalons/ruf/modele-*.md`.
 >
 > **D95 (jalon RUI, 2026-12-04 ; F0 « 1 oui, un seul fil ; 2 oui ; 3 oui ; 4 oui ; 5 a ; 6 OK ; 7 oui »)** : parts de RU-02
 > (E05b, E14), RU-29, RU-30 (E14) et RU-40 (E14) écrites ; réponses aux questions de E14 et E05b en `archives/jalons/rui/modele-*.md`.

@@ -4,7 +4,7 @@
 Sources : `../22-refonte-ux-ui.md` et son dossier (fiches d'écran, composants, tokens, matrice, décisions).
 Détail des 105 tâches : `../22-refonte-ux-ui/08-plan-de-developpement.md` (une tâche = une ligne de jalon).
 Identifiants `RUA` à `RUL` (lot hors numérotation entière, comme DS, SN, RK) ; fiches `archives/jalons/rua-fiche.md`, `archives/jalons/rub-fiche.md`…
-**Avancement** : RUA ✅ clos le 2026-11-25 (archivé : `archives/jalons/rua-fiche.md`) ; RUB ✅ clos le 2026-11-28 (archivé : `archives/jalons/rub-fiche.md`) ; RUC ✅ clos le 2026-11-30 (archivé : `archives/jalons/ruc-fiche.md`) ; RUD ✅ clos le 2026-12-02 (archivé : `archives/jalons/rud-fiche.md`) ; RUE ✅ clos le 2026-12-03 (archivé : `archives/jalons/rue-fiche.md`) ; RUI ✅ clos le 2026-12-05 (archivé : `archives/jalons/rui-fiche.md`) ; RUF suivant (ordre A, B, D, E, I, F…).
+**Avancement** : RUA ✅ clos le 2026-11-25 (archivé : `archives/jalons/rua-fiche.md`) ; RUB ✅ clos le 2026-11-28 (archivé : `archives/jalons/rub-fiche.md`) ; RUC ✅ clos le 2026-11-30 (archivé : `archives/jalons/ruc-fiche.md`) ; RUD ✅ clos le 2026-12-02 (archivé : `archives/jalons/rud-fiche.md`) ; RUE ✅ clos le 2026-12-03 (archivé : `archives/jalons/rue-fiche.md`) ; RUI ✅ clos le 2026-12-05 (archivé : `archives/jalons/rui-fiche.md`) ; RUF ✅ clos le 2026-12-07 (archivé : `archives/jalons/ruf-fiche.md`) ; RUG suivant.
 **Charge relue (RUB)** : 35 commits pour 10 estimés : 13 de lignes de code (X1 à 11), 13 de correction (11 `fix` et 2 correctifs de test), 9 de documents, en 4 jours calendaires (2026-11-25 à 2026-11-28), soit ≈ 0,11 jour par commit ; les arrêts du fondateur (F0, F1, validation des `fix`) bornent la durée. L'estimation en jours de `08` §16 reste à relire avec un premier jalon d'écran (RUE : ligne suivante).
 **Charge relue (RUE, premier jalon d'écran)** : 34 commits (clôture comprise) pour 9 estimés : 8 de code (`feat`, 02 à 09) et 1 de refactor (X1), 9 de correction `fix`, 3 de tests, 13 de documents (arbitrages, spécifications, textes, constats, clôture), en 2 jours calendaires (2026-12-02 à 2026-12-03), soit ≈ 0,06 jour par commit ; les arrêts du fondateur (F0, F1, validation des `fix`) bornent la durée. L'estimation de `08` §16 relevée à RUB (≈ 0,11 jour par commit) se lit haute pour un jalon d'écran sans API ni base.
 
@@ -28,7 +28,7 @@ Identifiants `RUA` à `RUL` (lot hors numérotation entière, comme DS, SN, RK) 
 | **RUC** ✅ | Composants, coquille et cadres du backoffice | `02a`, `02b` ; E04 (coquille) ; `17b` §1.7, §2 | — | Coquille BO, E19.1 | `bo-nav*`, `claimed-entry-view`, `backoffice-queue` | RUA ; RUB-07, RUB-09 pour RUC-07 | 9 | Cadre unique de décision sans changement de verrou ni de journal |
 | **RUD** ✅ | Lectures d'API additives que les maquettes affichent (si RU-21 = B) | `06b` §5 ; §8 des fiches | `0335`… si RU-22 | — | T1, T2, T9, T14, TM11, TM12, suite base | RUA ; RU-21 à RU-25 | 9 | Aucun champ retiré ; droits et journal prouvés |
 | **RUE** ✅ | Entrée, accueils, compte | E11, E01, E20 | — | 16 | `signup-*`, `journey-*`, `account*` | RUB ; RU-29, RU-30, RU-38 | 9 | Inscription à l'accueil, FR et EN, validée sur `staging` |
-| **RUF** | Profils créateur et marque en assistants | E03, E10 | — | 15 | `creator-profile`, `creator-portfolio`, `brand-profile*` | RUB, RUI ; RU-31 à RU-33 | 9 | Aucun champ perdu ; publication et envoi inchangés côté serveur |
+| **RUF** ✅ | Profils créateur et marque en assistants | E03, E10 | — | 15 | `creator-profile`, `creator-portfolio`, `brand-profile*` | RUB, RUI ; RU-31 à RU-33 | 9 | Aucun champ perdu ; publication et envoi inchangés côté serveur |
 | **RUG** | Campagnes : assistant, liste, fiches, fil | E07, E12, E18, E08 | — | 11 | `brand-campaign*`, `creator-campaigns`, T16, test base CA2-bis | RUF-02, RUI, RUD ; RU-25, RU-35, RU-37 | 9 | Brouillon avant publication (D86) ; aucun montant créateur |
 | **RUH** | Recherche, profil anonyme, sélections, aperçu créateur | E02, E02b, E09, E15 | — | 6 | T1, T9, TM12, `brand-creator-*`, `creator-preview` | RUB-09, RUD ; RU-02, RU-34, RU-43 | 9 | Anonymat rejoué ; parcours recherche à sélection au clavier |
 | **RUI** ✅ | Vérifications, page de marque | E14, E05b.1, E18 §10 | — | 5 | `verification-*`, TM11 | RUE, RUD ; RU-24, RU-40 | 6 | « Mes vérifications » et page de marque sur `staging` |
@@ -43,8 +43,8 @@ rencontre (`08` §2 : RUC-07 et RUJ-05). Quand un écran sert deux jalons (E05b.
 | # | Jalon qui le traite |
 |---|---|
 | L2AT-2, L2AT-3 (liens soulignés, retours d'erreur) | RUB-02, RUE-09 |
-| L2BT-4, L2BT-5 (échec d'enregistrement et largeurs de M2) | RUF-08, RUF-09 |
-| EC-L2C-15-1 (libellés membres à relire) | RUF-01 |
+| L2BT-4, L2BT-5 (échec d'enregistrement et largeurs de M2) | RUF-08, RUF-09 ✅ |
+| EC-L2C-15-1 (libellés membres à relire) | RUF-01 ✅ |
 | D86 (non réalisée) | RUG-06, RUE-05 |
 | Autres | Inchangés, à leur échéance |
 

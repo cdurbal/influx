@@ -251,7 +251,9 @@ est hors MVP).
   d'un compte interne au Lot 5) · D94 (entrée, accueils et compte du Lot 3bis, RUE : accueils au
   statut servi, aucun délai chiffré, 26 clés réglementaires gelées, aucun token neuf) · D95
   (vérifications et page de marque, RUI : demande au geste, badges datés, 67 clés réglementaires
-  gelées, nom de fichier jamais lu, aucune route ni champ) · D97 (profil en trois moments : l'aperçu
+  gelées, nom de fichier jamais lu, aucune route ni champ) · D96 (profils créateur et marque en
+  assistants, RUF : `?step=`, envoi en fin d'assistant, sans jauge, 16 clés réglementaires gelées,
+  aucune route ni champ) · D97 (profil en trois moments : l'aperçu
   est « Mon profil », étapes en troisième niveau de la colonne aux moments 1 et 3, C44 une seule
   ligne ouverte ; amende D74).
 

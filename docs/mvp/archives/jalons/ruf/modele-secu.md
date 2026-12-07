@@ -66,7 +66,8 @@ sortie, test serveur, I-4.
   contrôle à `creator-portfolio.spec.ts` (requête, `main`, dialogue, sans `logo-geotagged`), +0 s ; serveur `t1` l. 1768,
   1818, 1842.
 - **Aperçu de marque** (F0 Q7 a) : lit `GET /v1/me/brand-profile/creator-view` et le seul `logo` (`hasLogo`, jamais
-  `pendingLogo`) ; **jamais** `GET /v1/me/brand-profile` (site, contact) ; rôle de la session, jamais de l'URL ; 404
+  `pendingLogo`) ; l'écran d'aperçu ne lit jamais `GET /v1/me/brand-profile` (site, contact) ; la lecture d'état de la
+  coquille (`summaryOf`, réduite à l'état) est admise (RUFS-2, 2026-12-07) ; rôle de la session, jamais de l'URL ; 404
   pour un créateur (RUD-T07.9). 09 : site, e-mail, téléphone, page et prénom semés absents de `main`. Carte vivante
   d'E10.1-S13 : clés du schéma seules, même nourrie du brouillon.
 

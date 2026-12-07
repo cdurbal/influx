@@ -681,10 +681,10 @@ explicite.
 | `brandProfile.errors.contactInPublicText` | Votre texte contient ce qui ressemble à une coordonnée directe. Retirez-la : les échanges avec les créateurs se font dans INFLUX. *(Libellé corrigé le 2026-09-24, D46.)* | Your text contains what looks like direct contact details. Please remove them: conversations with creators take place in INFLUX. |
 | `brandProfile.search.blockedUntilPublished` | Publiez votre profil pour rechercher des créateurs. | Publish your profile to search for creators. |
 
-*Amendé par `RUF-00` (D96, 2026-12-05)* : clés relues en FR et EN par `RUF-01` (textes dans `jalons/ruf/textes.md`, relus en F1), sens de RG9
+*Amendé par `RUF-00` (D96, 2026-12-05)* : clés relues en FR et EN par `RUF-01` (textes dans `archives/jalons/ruf/textes.md`, relus en F1), sens de RG9
 et RG10 gardé, ajoutées à cette liste : `status.revisionRefused`, `review.regime`, `review.pending`, `logo.review.*`,
 `fieldErrors.emptied`, `statusText.published` (le site n'y est plus « visible »), `statusText.suspended`. Les clés gelées
-(`jalons/ruf/modele-secu.md` §1) ne changent pas.
+(`archives/jalons/ruf/modele-secu.md` §1) ne changent pas.
 
 **RG85** — Accessibilité : chaque champ porte une étiquette visible et son étiquette de couche ;
 un champ en erreur pointe vers son message ; le focus va au premier champ invalide ; les contrastes

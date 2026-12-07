@@ -2031,8 +2031,8 @@ dépôt d'une pièce · **RUI-T3** : page de marque sans site web, contact ni id
 `brand-campaigns` par affichage · **RUI-T4** : couples N1 à N3 des 13 états de maquette, `E2E_VISUAL=app`, local · **RUI-T5** :
 états sans maquette · **RUI-AX** : axe 0 à 375 et 1 440, FR et EN.
 
-**Familles du jalon RUF (D96).** Détail, niveaux, commits, planchers et budget e2e (+20 s au plus) : `jalons/ruf/annexe.md`
-§ Tests. **RUF-T1** : 16 clés réglementaires gelées (`jalons/ruf/modele-secu.md` §1), FR et EN, visibles sans geste · **RUF-T2** :
+**Familles du jalon RUF (D96).** Détail, niveaux, commits, planchers et budget e2e (+20 s au plus) : `archives/jalons/ruf/annexe.md`
+§ Tests. **RUF-T1** : 16 clés réglementaires gelées (`archives/jalons/ruf/modele-secu.md` §1), FR et EN, visibles sans geste · **RUF-T2** :
 aucun champ perdu (chaque clé des corps `PATCH` et `PUT` des deux profils a son étape) · **RUF-T3** : mêmes appels et mêmes corps,
 format décoché non envoyé · **RUF-T4** : couples N1 à N3 des états de maquette, `E2E_VISUAL=app`, local · **RUF-T5** : états sans
 maquette · **RUF-T6** : champs « INFLUX seulement » absents des lectures de l'autre partie, dont le domaine du site (marqueur de
