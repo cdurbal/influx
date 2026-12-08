@@ -611,6 +611,27 @@ export function missingErrors(
   return errors;
 }
 
+/**
+ * The missing fields the page names: all of them (`only` null, once a submission asked), or those among `only`, the
+ * fields marked when left (F1 of RUG, return 3). `missing` is the API's count as errors of the form, never computed.
+ */
+export function missingShownOf(
+  missing: FieldErrors,
+  only: ReadonlySet<DraftKey> | null,
+): FieldErrors {
+  if (only === null) {
+    return missing;
+  }
+  const shown: FieldErrors = {};
+  for (const key of only) {
+    const error = missing[key];
+    if (error !== undefined) {
+      shown[key] = error;
+    }
+  }
+  return shown;
+}
+
 /** What is missing, step by step, in the order of the form: the list the submission names (CA3). */
 export function missingGroups(
   missing: readonly CampaignRequiredField[],

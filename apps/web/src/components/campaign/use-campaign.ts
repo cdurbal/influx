@@ -38,6 +38,8 @@ import {
   invalidFields,
   isEditable,
   missingErrors,
+  missingGroups,
+  missingShownOf,
   planPatch,
   RELATED_ERROR_KEYS,
   singleFieldPatch,
@@ -108,6 +110,13 @@ export type CampaignState = {
    * the way back included, and awaited by « Continuer » and « Précédent » (D97 (7)). Nothing else is sent.
    */
   flush: () => Promise<void>;
+  /**
+   * The focus left a field (F1 of RUG, return 3): the fields typed in since the last leaving are marked once the save
+   * under way has its answer, if the API still counts them missing; nothing is sent for it.
+   */
+  leaveField: () => void;
+  /** A step was left (a button, a segment, the column): what it still lacks, once the save has its answer, is marked. */
+  leaveStep: (step: CampaignStep) => Promise<void>;
   reload: () => void;
   /** The campaign a passage (pause, resume, close) answered: the new state of the screen, the draft kept. */
   adoptCampaign: (campaign: CampaignResponse) => void;
@@ -134,6 +143,13 @@ export function useCampaign(
     { step: CampaignStep; key: DraftKey }[]
   >([]);
   const submitting = useRef(false);
+  // F1 of RUG, return 3: the fields marked in the page because they were left missing (a field left after an entry, the
+  // fields of a step left), each until the API no longer counts it missing. `typed`: the fields typed in since the last
+  // leaving; `left`: the fields left whose verdict waits for the answer of the save under way.
+  const [marked, setMarked] = useState<ReadonlySet<DraftKey>>(new Set());
+  const markedRef = useRef<ReadonlySet<DraftKey>>(new Set());
+  const typedRef = useRef(new Set<DraftKey>());
+  const leftRef = useRef(new Set<DraftKey>());
 
   // What the asynchronous steps read: the latest values, never a stale closure.
   const campaignRef = useRef<CampaignResponse | null>(null);
@@ -165,10 +181,66 @@ export function useCampaign(
     }
   }, []);
 
-  const adopt = useCallback((next: CampaignResponse) => {
-    campaignRef.current = next;
-    setCampaign(next);
+  const writeMarked = useCallback((next: ReadonlySet<DraftKey>) => {
+    markedRef.current = next;
+    setMarked(next);
   }, []);
+
+  /** The fields the campaign the API last answered counts missing, as fields of the form (never computed here). */
+  const missingKeysNow = useCallback((): ReadonlySet<DraftKey> => {
+    const current = campaignRef.current;
+    const draftNow = draftRef.current;
+    return current === null || draftNow === null
+      ? new Set()
+      : new Set(
+          Object.keys(
+            missingErrors(current.missingRequired, draftNow),
+          ) as DraftKey[],
+        );
+  }, []);
+
+  /** Adds the fields among `keys` that the API counts missing to the fields marked. */
+  const markMissing = useCallback(
+    (keys: Iterable<DraftKey>) => {
+      const missing = missingKeysNow();
+      const next = new Set(markedRef.current);
+      for (const key of keys) {
+        if (missing.has(key)) {
+          next.add(key);
+        }
+      }
+      if (next.size !== markedRef.current.size) {
+        writeMarked(next);
+      }
+    },
+    [missingKeysNow, writeMarked],
+  );
+
+  const adopt = useCallback(
+    (next: CampaignResponse) => {
+      campaignRef.current = next;
+      setCampaign(next);
+      // A field marked stays so until the API no longer counts it missing: the correction clears it.
+      if (markedRef.current.size > 0) {
+        const missing = missingKeysNow();
+        const kept = [...markedRef.current].filter((key) => missing.has(key));
+        if (kept.length !== markedRef.current.size) {
+          writeMarked(new Set(kept));
+        }
+      }
+    },
+    [missingKeysNow, writeMarked],
+  );
+
+  /** The fields left get their verdict from the answer the API gave last, none waiting (no entry in the pause). */
+  const settleLeft = useCallback(() => {
+    if (leftRef.current.size === 0) {
+      return;
+    }
+    const left = leftRef.current;
+    leftRef.current = new Set();
+    markMissing(left);
+  }, [markMissing]);
 
   /** Reads the campaign again after a refusal that says it changed (409), keeping the draft. */
   const refreshCampaign = useCallback(async () => {
@@ -295,6 +367,11 @@ export function useCampaign(
         again.current = false;
         await saveOnce();
       } while (again.current);
+      // The answer is there: the fields left are judged by it, unless an entry still waits in the pause (its own save
+      // will judge them).
+      if (saveTimer.current === null) {
+        settleLeft();
+      }
     })();
     running.current = job;
     try {
@@ -302,10 +379,41 @@ export function useCampaign(
     } finally {
       running.current = null;
     }
-  }, [clearTimer, saveOnce]);
+  }, [clearTimer, saveOnce, settleLeft]);
   useEffect(() => {
     saveRef.current = runSave;
   }, [runSave]);
+
+  const leaveField = useCallback(() => {
+    if (typedRef.current.size === 0) {
+      // A field only crossed: nothing to judge.
+      return;
+    }
+    for (const key of typedRef.current) {
+      leftRef.current.add(key);
+    }
+    typedRef.current = new Set();
+    if (running.current === null && saveTimer.current === null) {
+      settleLeft();
+    }
+  }, [settleLeft]);
+
+  const leaveStep = useCallback(
+    async (step: CampaignStep): Promise<void> => {
+      await runSave();
+      const current = campaignRef.current;
+      const draftNow = draftRef.current;
+      if (current === null || draftNow === null) {
+        return;
+      }
+      markMissing(
+        missingGroups(current.missingRequired, draftNow).find(
+          (group) => group.step === step,
+        )?.keys ?? [],
+      );
+    },
+    [markMissing, runSave],
+  );
 
   /** The first missing field after the campaign the API holds, with its step; the fields get named. */
   const missingOutcome = useCallback((): SubmitOutcome | null => {
@@ -422,6 +530,10 @@ export function useCampaign(
       draftRef.current = first;
       savedRef.current = first;
       setDraft(first);
+      // The first display marks nothing.
+      typedRef.current = new Set();
+      leftRef.current = new Set();
+      writeMarked(new Set());
       setPhase("ready");
     } else if (result.kind === "unauthenticated") {
       signedOutRef.current();
@@ -433,7 +545,7 @@ export function useCampaign(
           : "unavailable",
       );
     }
-  }, [adopt, id]);
+  }, [adopt, id, writeMarked]);
 
   useEffect(() => {
     // The read starts once, at the mount; its answer is the state of the screen.
@@ -461,6 +573,19 @@ export function useCampaign(
       const next = applyChange(current, key, value);
       draftRef.current = next;
       setDraft(next);
+      // Typed in: judged when left. The fields its answer empties are never marked for a neighbour's change.
+      typedRef.current.add(key);
+      leftRef.current.delete(key);
+      const emptied: readonly DraftKey[] = DEPENDENT_KEYS[key] ?? [];
+      if (emptied.some((member) => markedRef.current.has(member))) {
+        writeMarked(
+          new Set(
+            [...markedRef.current].filter(
+              (member) => !emptied.includes(member),
+            ),
+          ),
+        );
+      }
       // An answer is a new try: its own error goes, with those of the fields it makes inapplicable
       // or that were refused for it.
       const settled = new Set<DraftKey>([
@@ -491,13 +616,20 @@ export function useCampaign(
         SAVE_DELAY_MS,
       );
     },
-    [clearTimer, writeErrors],
+    [clearTimer, writeErrors, writeMarked],
   );
 
+  // The missing fields named: all of them once a submission asked (CA3), else those marked when left (F1 of RUG).
   const fieldErrors: FieldErrors =
-    showMissing && campaign !== null && draft !== null
-      ? { ...missingErrors(campaign.missingRequired, draft), ...errors }
-      : errors;
+    campaign === null || draft === null || (!showMissing && marked.size === 0)
+      ? errors
+      : {
+          ...missingShownOf(
+            missingErrors(campaign.missingRequired, draft),
+            showMissing ? null : marked,
+          ),
+          ...errors,
+        };
 
   return {
     phase,
@@ -512,6 +644,8 @@ export function useCampaign(
     change,
     retryNow: () => void runSave(),
     flush: runSave,
+    leaveField,
+    leaveStep,
     reload: () => void load(),
     adoptCampaign: adopt,
     refreshCampaign,

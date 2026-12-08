@@ -27,6 +27,8 @@
 // name a link to its field; the card of the feed is the creator view's, with no figure (D78, S-7); a field refused is
 // named at the review with a link; the box of RG85 carries the text of the base, never pre-ticked; a profile not
 // published replaces the button by the notice of D86; a sending is told once by E07.7 (E07.6-T01 to T03, E07.7-T01).
+// RUG-fix-4 (F1 return 3): a field left after an entry, and the fields of a step left, are marked in the page with the
+// review's message, from the API's count of what is missing; a field only crossed and the first display mark nothing.
 import { connectAsMigrationRole } from "@influx/test-kit/db";
 import type { Page } from "@playwright/test";
 import enBrandProfile from "@/locales/en/brand-profile.json" with { type: "json" };
@@ -1147,6 +1149,97 @@ test("L3B-E2: a submission names what is missing, step by step, with a way to ea
   await expect(page).toHaveURL(/\?step=3$/);
   await expect(page.locator("#campaign-audienceTopics")).toBeFocused();
   expect((await storedCampaignOf(member.accountId))?.status).toBe("draft");
+});
+
+/** A text of the locale files as a pattern of its own letters. */
+const literally = (text: string) =>
+  new RegExp(text.replaceAll(/[.*+?^${}()|[\]\\]/gu, "\\$&"), "u");
+
+/**
+ * F1 of RUG, return 3 (fix-4): a field left after an entry, and the fields of a step left, are marked in the page itself
+ * with the message the review would give (`missingRequired` read after the answer, never computed), never at the first
+ * display nor for a field only crossed; a correction clears it; no new call, no summary, the focus never moved.
+ */
+async function fieldsMarkedWhenLeft(
+  page: Page,
+  locale: Locale,
+  id: string,
+): Promise<void> {
+  const copy = COPY[locale];
+  await open(page, `${LIST_PATH[locale]}/${id}?step=1`);
+  const brief = page.locator("#campaign-brief");
+  const summary = page.locator("#campaign-publicSummary");
+  const required = page.locator("p", { hasText: copy.fieldErrors.required });
+  await expect(brief).toBeVisible();
+  // The calls of the page once loaded (the shell's own reads are behind).
+  const calls: string[] = [];
+  const record = (request: { url: () => string; method: () => string }) => {
+    if (request.url().includes("/api/v1/")) {
+      calls.push(`${request.method()} ${new URL(request.url()).pathname}`);
+    }
+  };
+  page.on("request", record);
+
+  // The first display marks nothing, and a field only crossed stays as it was (the summary is missing).
+  await expect(required).toHaveCount(0);
+  await summary.focus();
+  await brief.focus();
+  await expect(summary).not.toHaveAttribute("aria-invalid", "true");
+
+  // A brief too short, left: marked under the field, tied to it, the minimum still told in its help.
+  await brief.fill("Trop court.");
+  await page.locator("#campaign-title").focus();
+  await expect(brief).toHaveAttribute("aria-invalid", "true");
+  await expect(brief).toHaveAccessibleDescription(
+    literally(copy.fieldErrors.required),
+  );
+  await expect(required).toHaveCount(1);
+  await expect(page.locator("[data-review-missing]")).toHaveCount(0);
+  await expect(page.locator("#campaign-title")).toBeFocused();
+  await expect(page).toHaveURL(/[?]step=1$/u);
+  await expectNoAxeViolation(page, `campaign field left, ${locale}`, {
+    wcag22: true,
+  });
+
+  // The brief corrected, then the step left and come back to: what it still lacks is marked (the summary), the brief
+  // no longer (its correction cleared it once the API held it).
+  await brief.fill(BRIEF);
+  await page.getByRole("button", { name: nextTo(locale, "2") }).click();
+  await expect(page).toHaveURL(/[?]step=2$/u);
+  await expect(page.locator("#campaign-brief")).toHaveCount(0);
+  await page.getByRole("button", { name: copy.wizard.previous }).click();
+  await expect(page).toHaveURL(/[?]step=1$/u);
+  await expect(summary).toHaveAttribute("aria-invalid", "true");
+  await expect(required).toHaveCount(1);
+  await expect(brief).not.toHaveAttribute("aria-invalid", "true");
+
+  // RUG-T3: the leaving reads what the saves answered; it sends nothing new.
+  page.off("request", record);
+  expect(
+    calls.filter(
+      (call) =>
+        call !== `PATCH /api/v1/me/campaigns/${id}` &&
+        call !== `GET /api/v1/me/campaigns/${id}`,
+    ),
+  ).toEqual([]);
+}
+
+test("RUG-fix-4: a field left after an entry and the fields of a step left are marked in the page, in French at 375 px then in English at 1 440 px (F1 return 3, C19)", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  const member = await seedMember(page, {
+    role: "advertiser",
+    language: "fr",
+    acceptTerms: true,
+    sessions: ["chrome.windows"],
+  });
+  ownBrand(member.accountId);
+  await publishProfile(member.accountId);
+  const lacking = wholeOffer({ brief: null, publicSummary: null });
+  await fieldsMarkedWhenLeft(page, "fr", await draftThroughApi(page, lacking));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await fieldsMarkedWhenLeft(page, "en", await draftThroughApi(page, lacking));
 });
 
 test("L3B-E2: a sensitive category is refused without its declaration, then accepted once the box is ticked, never pre-ticked; a profile not published replaces the sending by its notice (CA56, RG85, CA2, D86, E07.6-T02, T03)", async ({

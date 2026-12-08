@@ -35,6 +35,7 @@ import {
   missingErrors,
   missingGroups,
   missingKeyOf,
+  missingShownOf,
   orderErrorOnLaterDateOf,
   passageFailureKeyOf,
   pastDatesOf,
@@ -768,6 +769,17 @@ describe("the submission names what is missing, step by step (RG4, CA3)", () => 
       endsOn: "required",
     });
     expect(missingErrors([], EMPTY)).toEqual({});
+  });
+
+  it("names the missing fields marked when left, never a field marked that the API no longer counts (F1 of RUG, return 3)", () => {
+    const missing = missingErrors(["title", "brief", "endsOn"], EMPTY);
+    const marked = new Set(["brief", "publicSummary"] as const);
+    expect(missingShownOf(missing, marked)).toEqual({
+      brief: "required",
+    });
+    expect(missingShownOf(missing, new Set())).toEqual({});
+    // once a submission asked, all of them
+    expect(missingShownOf(missing, null)).toBe(missing);
   });
 
   it("finds the fields a refusal holds on the screen and the API does not hold", () => {

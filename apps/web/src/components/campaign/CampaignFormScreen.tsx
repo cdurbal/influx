@@ -103,6 +103,30 @@ function screenKeyOf(screen: CampaignScreen): string {
   return screen.kind === "step" ? `step-${screen.step}` : screen.kind;
 }
 
+/**
+ * Whether the focus stays in the field it leaves a control of (F1 of RUG, return 3): the boxes or radios of one group
+ * (its own `fieldset`, not the step's), a date and its calendar (one parent). A field is left when the focus goes elsewhere.
+ */
+function movesWithinField(
+  from: Element,
+  to: Element | null,
+  step: Element,
+): boolean {
+  if (to === null) {
+    return false;
+  }
+  const group = from.closest("fieldset");
+  if (
+    group !== null &&
+    group.parentElement !== step &&
+    step.contains(group) &&
+    group.contains(to)
+  ) {
+    return true;
+  }
+  return from.parentElement?.contains(to) ?? false;
+}
+
 /** The page of a brand; any other role finds a page that does not exist (18 T14.3, T14.4). */
 export function CampaignFormScreen({ id }: { id: string }) {
   const { me } = useMember();
@@ -274,12 +298,17 @@ function LoadedCampaign({
   // A gesture of step waiting for its save: a second click is not a second step.
   const moving = useRef(false);
   const shownScreen = useRef(screenKey);
+  // The step drawn before a change of screen: what it still lacks is marked once left (F1 of RUG, return 3).
+  const shownStep = useRef(screen.kind === "step" ? screen.step : null);
+  const { leaveStep, leaveField } = state;
   useEffect(() => {
     if (shownScreen.current === screenKey) {
       return;
     }
     shownScreen.current = screenKey;
-    void flush();
+    const stepLeft = shownStep.current;
+    shownStep.current = screen.kind === "step" ? screen.step : null;
+    void (stepLeft === null ? flush() : leaveStep(stepLeft));
     // The notice of « Enregistrer et reprendre plus tard » belongs to the step it was given on.
     setLeft(false);
     setLeavePending(false);
@@ -308,7 +337,7 @@ function LoadedCampaign({
       announce(`${t("review.title")}.`);
     }
     gapsFrom.current = null;
-  }, [screenKey, screen, flush, announce, t]);
+  }, [screenKey, screen, flush, leaveStep, announce, t]);
 
   // « Enregistrer et reprendre plus tard » tells the draft is saved only once the save is confirmed.
   useEffect(() => {
@@ -654,7 +683,25 @@ function LoadedCampaign({
           </>
         }
       >
-        <div data-step={current} className="contents">
+        <div
+          data-step={current}
+          className="contents"
+          onBlur={
+            current === "review"
+              ? undefined
+              : (event) => {
+                  if (
+                    !movesWithinField(
+                      event.target,
+                      event.relatedTarget,
+                      event.currentTarget,
+                    )
+                  ) {
+                    leaveField();
+                  }
+                }
+          }
+        >
           {content}
         </div>
       </Wizard>
