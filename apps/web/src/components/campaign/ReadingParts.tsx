@@ -72,7 +72,7 @@ export function BriefText({
         ref={paragraph}
         id={id}
         className={cn(
-          "whitespace-pre-line text-md",
+          "wrap-anywhere whitespace-pre-line text-md",
           foldable && !open && "line-clamp-5",
         )}
         data-record-brief=""

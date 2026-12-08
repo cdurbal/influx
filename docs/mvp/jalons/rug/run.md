@@ -18,7 +18,7 @@
 | 08 | 08.md | commit | opus | high | dev-react-node | fait | E08.1 grille C48 sans filtre, délai en jours ; E08.2 C40 partagé avec l'aperçu, faits servis ; aucun montant ni contact ; 3 couples F1 ; I-4 dû |
 | 09 | 09.md | commit | sonnet | high | dev-react-node | fait | C66 avant le h1, réplique inerte S-6 + phrase ; from=list, previewSectionsOf, clés mortes retirés ; aucun montant ni site ; budget non mesuré ; I-4 dû |
 | U | ux.md | ux | sonnet | high | expert-ux | fait | Lecture du code seule, rien vu au rendu : 0 bloquant, 2 jalon (fix-1, fix-2), 8 avant production, 4 plus tard ; annexe § Revue UX |
-| fix-1 | fix-1.md | fix | sonnet | high | dev-react-node | à faire | Fondateur 2026-12-08 : valider. J1 : wrap-anywhere sur 6 jeux de classes, cas 375 FR et EN ; déduit du code : reproduire d'abord |
+| fix-1 | fix-1.md | fix | sonnet | high | dev-react-node | fait | Fondateur 2026-12-08 : en-tête E07 sorti (P9), budget ~+5 s accordé ; wrap-anywhere sur titre, brief, marque, présentation, C48 ; cas E08.1/E08.2/E18.1 |
 | fix-2 | fix-2.md | fix | opus | high | dev-react-node | à faire | Fondateur 2026-12-08 : valider. J2 : axe.ts attend les animations finies, 10 passes ; hypothèse non reproduite : reproduire d'abord |
 | F1 | F1.md | fondateur | — | — | fondateur | à faire | |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |

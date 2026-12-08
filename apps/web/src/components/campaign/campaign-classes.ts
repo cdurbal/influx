@@ -107,7 +107,7 @@ export const RECORD_BAR_RESERVE_CLASSES =
   "max-lg:pb-(--size-mobile-space-reading)";
 export const RECORD_HEAD_CLASSES = "flex flex-col gap-3";
 export const RECORD_TITLE_CLASSES =
-  "max-w-(--measure-text) text-balance font-display text-title-detail font-extrabold tracking-heading text-text-primary";
+  "max-w-(--measure-text) text-balance wrap-anywhere font-display text-title-detail font-extrabold tracking-heading text-text-primary";
 export const RECORD_STATE_LINE_CLASSES =
   "flex flex-wrap items-center gap-2 text-sm text-text-secondary";
 export const RECORD_SENTENCE_CLASSES =
@@ -138,7 +138,7 @@ export const RECORD_FOLLOW_CLASSES =
  */
 export const READ_BRAND_CLASSES = "flex items-start gap-3";
 export const READ_BRAND_NAME_CLASSES =
-  "font-display text-md font-bold text-text-primary";
+  "wrap-anywhere font-display text-md font-bold text-text-primary";
 export const READ_FACTS_NOTE_CLASSES =
   "flex items-center gap-2 text-xs text-text-secondary";
 export const READ_NOTE_ICON_CLASSES = "size-(--size-icon-sm) shrink-0";

@@ -76,7 +76,7 @@ maquettes, ni capture (aucune produite). Corps de commit (`EC-RUG-02-n` à `09-n
 écrans et composants de `components/campaign`, `FeedCard`, `PreviewFrame`, `StickyAside`, `MemberNav`, `Timeline`,
 `campaign.json` FR/EN, `modele-ux.md`, `E12` et `E18` §5-6.
 
-### Bilan : 0 bloquant, 2 jalon, 8 avant production, 4 plus tard
+### Bilan : 0 bloquant, 2 jalon, 9 avant production (P9 ajouté par fix-1), 4 plus tard
 
 ### Jalon (détail)
 **J1. Mots longs non coupés : le brief est tronqué sans le dire, les titres élargissent la page (375).**
@@ -115,6 +115,7 @@ maquettes, ni capture (aucune produite). Corps de commit (`EC-RUG-02-n` à `09-n
 - P6 Tri : `aria-label` sur `<option>` (`CampaignFeedScreen.tsx` l. 217-227) peu fiable ; le nom long de « Échéance » peut ne pas être lu. Test lecteur d'écran.
 - P7 C66 : le groupe est nommé par la phrase entière de l'aperçu (`PreviewFrame.tsx` l. 36-44), longue à chaque entrée dans le groupe ; un `aria-label` court suffirait.
 - P8 `forced-colors` : aucune règle applicative ; segments protégés par contours transparents (voulu, AP1), le reste non vu. À passer en émulation.
+- P9 Nom de la campagne dans l'en-tête de E07 (`CampaignFormScreen.tsx`, `[data-campaign-name]`) : un mot sans espace de 45 signes déborde à 375 (document 411 en FR, 416 en EN). `wrap-anywhere` y décale le couple `E07.4:etape-4` de 4,8 px à 1 440 : sorti de fix-1 (fondateur 2026-12-08), rendu inchangé. À reprendre avec les écarts de E07.
 
 ### Plus tard (une ligne)
 - T1 `record.noApplication` puis `application.validationNotice` (clés gelées, RU-30) se lisent comme une contradiction (« pas encore disponible », puis « Candidater n'ouvre pas… ») : à reprendre au Lot 4.

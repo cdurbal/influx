@@ -8,7 +8,7 @@ import enCampaign from "@/locales/en/campaign.json" with { type: "json" };
 import frCampaign from "@/locales/fr/campaign.json" with { type: "json" };
 import { seedMember } from "./support/account";
 import { expectNoAxeViolation } from "./support/axe";
-import { retireInternals, seedColleague } from "./support/backoffice";
+import { retireInternals, runTag, seedColleague } from "./support/backoffice";
 import { ownBrand, removeOwnCampaigns } from "./support/campaign-cleanup";
 import {
   campaignStateOf,
@@ -16,6 +16,8 @@ import {
   withdrawOpenEntries,
 } from "./support/campaign-states";
 import { expect, open, test, title } from "./support/journey";
+import { longWord, overflowsOf } from "./support/overflow";
+import { completeCampaignBody } from "./support/campaign-review";
 import { withSql } from "./support/verification-cycle";
 
 test.afterAll(async () => {
@@ -325,4 +327,51 @@ test("L3C-E3 L3D-T1: a pause of INFLUX is not the brand's to lift, and a refused
     refusedRecord.locator("[data-record-gestures] summary"),
   ).toHaveCount(0);
   await expect(page.locator("fieldset[disabled]")).toHaveCount(0);
+});
+
+test("RUG-fix-1: words with no space in the title and the brief wrap on the record of a brand at 375 px, in French then in English, the whole word kept (jalons/rug, J1)", async ({
+  page,
+}) => {
+  const colleague = await decider();
+  await page.setViewportSize({ width: 375, height: 900 });
+  // One member, one seeding for both languages: the locale is the address's, the words are the same.
+  const tag = runTag("B");
+  const words = {
+    title: longWord(tag, "titre"),
+    brief: longWord(tag, "brief"),
+  };
+  await signedInBrand(page, "fr");
+  const brief = completeCampaignBody("").brief as string;
+  const published = await seedCampaignInState(page, {
+    title: `Offre ${words.title}`,
+    state: "published",
+    decider: colleague.accountId,
+    overrides: { brief: `Le mot ${words.brief} ouvre ce brief. ${brief}` },
+  });
+  for (const language of ["fr", "en"] as const) {
+    const label = `${language} 375`;
+
+    // E18.1: the title of the head and the brief, in a box that does not grow with them.
+    await open(
+      page,
+      `/${language}/${language === "fr" ? "campagnes" : "campaigns"}/${published}`,
+    );
+    const record = page.locator("[data-campaign-record-brand]");
+    await expect(
+      page.getByRole("heading", { level: 1, name: `Offre ${words.title}` }),
+    ).toBeVisible();
+    await expect(record.locator("[data-record-brief]")).toContainText(
+      words.brief,
+    );
+    expect
+      .soft(
+        await overflowsOf(page, {
+          "record title": "main h1",
+          "record brief": "[data-record-brief]",
+        }),
+        `the record of the brand, ${label}`,
+      )
+      .toEqual([]);
+  }
+  await withdrawOpenEntries([published]);
 });

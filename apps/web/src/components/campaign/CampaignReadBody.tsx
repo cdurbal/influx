@@ -250,7 +250,7 @@ export function CampaignReadBody({
           <>
             {view.brandSection.presentation === null ? null : (
               <p
-                className="max-w-(--measure-text) whitespace-pre-line text-md"
+                className="max-w-(--measure-text) wrap-anywhere whitespace-pre-line text-md"
                 data-field="presentation"
               >
                 {view.brandSection.presentation}

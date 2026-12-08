@@ -22,11 +22,11 @@ export const FEED_CARD_CLOSED_CLASSES = FEED_CARD_SHAPE_CLASSES;
 
 /** The brand: its plate, its name at 14 px in secondary text. */
 export const FEED_CARD_BRAND_CLASSES =
-  "flex min-w-0 items-center gap-2 text-sm text-text-secondary";
+  "flex min-w-0 items-center gap-2 wrap-anywhere text-sm text-text-secondary";
 
 /** The title: Manrope 700 at 16 px. */
 export const FEED_CARD_TITLE_CLASSES =
-  "font-display text-md font-bold leading-snug text-text-primary";
+  "wrap-anywhere font-display text-md font-bold leading-snug text-text-primary";
 
 /** The link of the title, stretched over the card by its `after`: the ring is drawn around the card. */
 export const FEED_CARD_LINK_CLASSES = cn(

@@ -21,9 +21,10 @@ import { expectNoAxeViolation } from "./support/axe";
 import { retireInternals, runTag, seedColleague } from "./support/backoffice";
 import { ownBrand, removeOwnCampaigns } from "./support/campaign-cleanup";
 import { civilDateIn } from "./support/campaign-calendar";
-import { brandAccount } from "./support/campaign-review";
+import { brandAccount, completeCampaignBody } from "./support/campaign-review";
 import { seedCampaignInState } from "./support/campaign-states";
 import { expect, open, test } from "./support/journey";
+import { longWord, overflowsOf } from "./support/overflow";
 import { withSql } from "./support/verification-cycle";
 import enBrandProfile from "@/locales/en/brand-profile.json" with { type: "json" };
 import enCampaign from "@/locales/en/campaign.json" with { type: "json" };
@@ -931,4 +932,91 @@ test("RUI-T5, RUI-AX: the page of the brand in English at 1 440 px with its badg
   await page.waitForLoadState("networkidle");
   expect(records).toBe(6);
   expect(brandCampaignReads, "no read of the campaigns of the brand").toBe(5);
+});
+
+test("RUG-fix-1: words with no space in the title, the brief and the brand wrap on the feed and the record at 375 px, in French then in English, the whole word kept (jalons/rug, J1)", async ({
+  page,
+}) => {
+  const tag = runTag("W");
+  const words = {
+    title: longWord(tag, "titre"),
+    brief: longWord(tag, "brief"),
+    brand: longWord(tag, "marque"),
+    presentation: longWord(tag, "presentation"),
+  };
+  const agent = await seedColleague("agent", "Carla");
+  const brand = await brandAccount(page, {
+    name: tag,
+    ownerAgentId: agent.accountId,
+  });
+  ownBrand(brand.accountId);
+  await withSql(async (sql) => {
+    await sql`
+      update profiles.advertiser_profiles
+         set legal_name = ${words.brand},
+             presentation = ${`Nous aimons ${words.presentation} et les marques qui durent.`}
+       where account_id = ${brand.accountId}`;
+  });
+  const brief = completeCampaignBody("").brief as string;
+  const id = await seedCampaignInState(page, {
+    title: `Offre ${words.title}`,
+    state: "published",
+    decider: agent.accountId,
+    overrides: { brief: `Le mot ${words.brief} ouvre ce brief. ${brief}` },
+  });
+
+  await signInAsCreator(page, "fr");
+  await page.setViewportSize({ width: 375, height: 900 });
+  for (const language of ["fr", "en"] as const) {
+    const label = `${language} 375`;
+
+    // The card of the feed: the title, the brand and the lines of meta wrap in the card.
+    await open(page, language === "fr" ? "/fr/campagnes" : "/en/campaigns");
+    const card = page
+      .locator("[data-feed-card]")
+      .filter({ hasText: words.title });
+    await expect(card).toBeVisible();
+    await expect(card).toContainText(words.brand);
+    expect
+      .soft(
+        await overflowsOf(page, {
+          "feed card": "[data-feed-card]",
+          "feed title": "[data-feed-card] h2",
+          "feed brand": "[data-feed-card] [data-feed-brand]",
+          "feed meta": "[data-feed-card] [data-feed-meta]",
+        }),
+        `the feed, ${label}`,
+      )
+      .toEqual([]);
+    await open(
+      page,
+      `/${language}/${language === "fr" ? "campagnes" : "campaigns"}/${id}`,
+    );
+
+    // The record: the head of the brand, the title, the presentation and the brief wrap; none of them is cut.
+    const record = page.locator("[data-campaign-record]");
+    await expect(
+      page.getByRole("heading", { level: 1, name: `Offre ${words.title}` }),
+    ).toBeVisible();
+    await expect(record.locator("[data-read-brand]")).toContainText(
+      words.brand,
+    );
+    await expect(record.locator('[data-field="presentation"]')).toContainText(
+      words.presentation,
+    );
+    await expect(record.locator('[data-field="brief"]')).toContainText(
+      words.brief,
+    );
+    expect
+      .soft(
+        await overflowsOf(page, {
+          "record title": "main h1",
+          "record brand name": "[data-read-brand] p:first-child",
+          "record presentation": '[data-field="presentation"]',
+          "record brief": "[data-record-brief]",
+        }),
+        `the record, ${label}`,
+      )
+      .toEqual([]);
+  }
 });
