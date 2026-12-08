@@ -15,6 +15,7 @@ export const CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/brand-verification-view.test.ts": 29,
   "tests/brand-page-view.test.ts": 5,
   "tests/campaign-deliverables.test.ts": 16,
+  "tests/campaign-list-view.test.ts": 12,
   "tests/campaign-preview-view.test.ts": 18,
   "tests/campaign-review-view.test.ts": 5,
   "tests/campaign-steps.test.ts": 15,

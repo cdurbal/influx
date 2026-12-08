@@ -16,12 +16,30 @@ export const CAMPAIGN_CARD_CLASSES = PROFILE_CARD_CLASSES;
 /** The fields of a step that is no longer editable are a disabled set, drawing no box of its own. */
 export const CAMPAIGN_FIELDSET_CLASSES = SECTION_FIELDSET_CLASSES;
 
-/** The list of the campaigns: one card per campaign, stacked. */
-export const CAMPAIGN_LIST_CLASSES = "flex flex-col gap-4";
+/** A group of the list (E12.1): its title and its count, then its rows, 8 px apart. */
+export const CAMPAIGN_GROUP_CLASSES = "flex flex-col gap-2";
 
-/** A line of the list: the title and the state, then the date and the action. */
-export const CAMPAIGN_ROW_CLASSES =
-  "flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between";
+/** The title of a group: Manrope 700, 14 px, secondary text; its count is tertiary and tabular. */
+export const CAMPAIGN_GROUP_TITLE_CLASSES =
+  "flex items-center gap-2 font-display text-sm font-bold text-text-secondary";
+export const CAMPAIGN_GROUP_COUNT_CLASSES =
+  "font-regular tabular-nums text-text-tertiary";
+
+/** The state of a row and its precision under it; on one wrapping line under 768 px (the mockup's `.st`). */
+export const CAMPAIGN_ROW_STATE_CLASSES =
+  "flex flex-col items-start gap-1 max-md:flex-row max-md:flex-wrap max-md:items-center max-md:gap-x-2";
+export const CAMPAIGN_ROW_SUB_CLASSES = "text-xs text-text-secondary";
+
+/** The line under a refused row: the reason in the warning text, the step after it on the same line. */
+export const CAMPAIGN_ROW_NOTE_CLASSES = "flex flex-col gap-1 text-sm";
+export const CAMPAIGN_ROW_REASON_CLASSES =
+  "flex flex-wrap items-baseline gap-x-3 gap-y-1 text-feedback-warning-text";
+/** A link inside a row stands above the stretched link of its title. */
+export const CAMPAIGN_ROW_ACTION_CLASSES = "relative z-(--z-raised)";
+
+/** The card of the first campaign: its steps are a numbered list of 14 px. */
+export const CAMPAIGN_FIRST_STEPS_CLASSES =
+  "flex list-decimal flex-col gap-2 pl-5 text-sm text-text-secondary";
 
 /** The cells of the lines of the key messages: a label over its control, small. */
 export const DELIVERABLE_CELL_CLASSES = "flex min-w-0 flex-1 flex-col gap-1";

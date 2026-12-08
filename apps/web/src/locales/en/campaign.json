@@ -15,13 +15,35 @@
     "createFailed": "The campaign could not be created. Try again in a moment.",
     "empty": {
       "title": "Your first campaign",
-      "text": "An INFLUX campaign describes what you offer to creators: the offer, the work expected, the audience aimed at, the budget and the calendar. It saves as you go, and an INFLUX account manager reviews it before it is published."
+      "text": "A campaign describes what you offer to creators. It saves as you go; an INFLUX account manager reviews it before it opens.",
+      "offer": "The offer and the work expected",
+      "audience": "The creators you aim at and your budget, which stays between you and INFLUX",
+      "calendar": "The calendar, then sending it to INFLUX",
+      "duration": "About {minutes, number} minutes."
     },
     "untitled": "Untitled campaign",
     "updatedOn": "Changed on {date}",
-    "resume": "Resume",
-    "view": "View",
-    "profileLink": "Go to my brand profile"
+    "groups": {
+      "todo": "To do",
+      "running": "In progress",
+      "done": "Finished"
+    },
+    "row": {
+      "missing": "{count, plural, one {# detail missing} other {# details missing}}",
+      "pending": "being reviewed by an INFLUX account manager",
+      "until": "applications until {date}",
+      "paused": "applications on hold",
+      "reason": "Reason: {reason}",
+      "fix": "Correct",
+      "fixLabel": "Correct: {title}"
+    },
+    "draftHint": "A draft stays yours until you send it to INFLUX: no creator sees it.",
+    "profile": {
+      "unpublished": "You can prepare your campaigns right now. You will be able to have them validated once your brand profile is published.",
+      "complete": "Complete my brand profile",
+      "pending": "Your brand profile is being reviewed. You can prepare your campaigns right now; you will be able to have them validated once your profile is published.",
+      "suspended": "Your brand profile is not published for now."
+    }
   },
   "feed": {
     "title": "Campaigns",

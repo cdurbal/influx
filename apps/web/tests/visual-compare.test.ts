@@ -593,6 +593,10 @@ describe("the couples mockup ↔ application", () => {
       "E07.6:verifier-complet",
       "E07.6:profil-attente",
       "E07.7:envoyee",
+      "E12.1:liste",
+      "E12.1:pause",
+      "E12.1:un-brouillon",
+      "E12.1:neuve",
     ]);
     expect(new Set(VISUAL_COUPLES.map((each) => each.mockup.file))).toEqual(
       new Set([
@@ -604,6 +608,7 @@ describe("the couples mockup ↔ application", () => {
         "proto-profil.html",
         "proto-profil-marque.html",
         "proto-campagne.html",
+        "proto-mes-campagnes.html",
       ]),
     );
     expect(coupleProblems(VISUAL_COUPLES)).toEqual([]);

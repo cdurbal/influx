@@ -2766,6 +2766,128 @@ const CAMPAIGN_REVIEW_COUPLES: readonly VisualCouple[] = [
   CAMPAIGN_SENT_COUPLE,
 ];
 
+// « Mes campagnes » of a brand (RUG-06; E12.1, matrix of E12-mes-campagnes.md), against proto-mes-campagnes.html, in the four
+// states of the mockup: the list with a campaign to correct, a draft, one in review, one published and one closed; the same
+// with a pause in place of the publication; a draft alone; a first visit, the profile not published and no campaign.
+const CAMPAIGN_LIST_ROW = "[data-list-group] li";
+
+function campaignListCouple(
+  state: "liste" | "pause" | "un-brouillon" | "neuve",
+  load: AppLoad,
+  matrix: VisualCouple["matrix"],
+): VisualCouple {
+  return {
+    id: `E12.1:${state}`,
+    mockup: { file: "proto-mes-campagnes.html", state },
+    app: {
+      front: "web",
+      path: "/fr/campagnes",
+      load,
+      ready: state === "neuve" ? "[data-list-empty]" : "[data-list-group]",
+    },
+    structure: { mockup: ".m-page", app: ACCOUNT_PAGE },
+    parts: [],
+    matrix: [
+      { name: "E12.1-S02", mockup: ".t-page", app: `${ACCOUNT_PAGE} h1` },
+      {
+        name: "E12.1-S03",
+        mockup: ".btn--primary",
+        app: `${ACCOUNT_PAGE} header button`,
+      },
+      ...matrix,
+    ] as VisualCouple["matrix"],
+    zones: [{ name: "content", mockup: ".m-page", app: ACCOUNT_PAGE }],
+    masks: [],
+    // The addresses of the links, and the short dates of the rows (the base's real instants, the mockup's frozen ones).
+    variables: [
+      /(?<=\/url: ).+/,
+      /\d{1,2} (?:janv|févr|mars|avr|mai|juin|juil|août|sept|oct|nov|déc)\.?(?: \d{4})?/,
+    ],
+  };
+}
+
+const CAMPAIGN_LIST_LINES = [
+  { name: "E12.1-S04", mockup: "#g-todo", app: "[data-list-group=todo] h2" },
+  {
+    name: "E12.1-S05",
+    mockup: "#g-cur",
+    app: "[data-list-group=running] h2",
+  },
+  {
+    name: "E12.1-S06",
+    mockup: "#g-done",
+    app: "[data-list-group=done] summary",
+  },
+  {
+    name: "E12.1-S07",
+    mockup: ".c-row .r-title a",
+    // The link of a title is the one stretched over its row (C06); the « Corriger » of a refusal is another.
+    app: `${CAMPAIGN_LIST_ROW} p a[class*="after:absolute"]`,
+  },
+  { name: "E12.1-S08", mockup: ".st .badge", app: "[data-list-state]" },
+  { name: "E12.1-S12", mockup: ".why span", app: "[data-list-reason]" },
+  { name: "E12.1-S13", mockup: ".why a", app: "[data-list-fix]" },
+] as const;
+
+const CAMPAIGN_LIST_COUPLES: readonly VisualCouple[] = [
+  campaignListCouple(
+    "liste",
+    {
+      space: "brand",
+      options: {
+        campaigns: [
+          "rejected",
+          "draft",
+          "pending_review",
+          "published",
+          "closed",
+        ],
+      },
+    },
+    CAMPAIGN_LIST_LINES,
+  ),
+  campaignListCouple(
+    "pause",
+    {
+      space: "brand",
+      options: {
+        campaigns: ["rejected", "draft", "pending_review", "paused", "closed"],
+      },
+    },
+    CAMPAIGN_LIST_LINES,
+  ),
+  campaignListCouple(
+    "un-brouillon",
+    { space: "brand", options: { campaigns: ["draft"] } },
+    [
+      ...CAMPAIGN_LIST_LINES.slice(0, 1),
+      ...CAMPAIGN_LIST_LINES.slice(3, 5),
+      {
+        name: "E12.1-S19",
+        mockup: ".camp > p.sm.c2",
+        app: "[data-list-draft-hint]",
+      },
+    ],
+  ),
+  campaignListCouple(
+    "neuve",
+    { space: "brand", options: { profile: "draft" } },
+    [
+      {
+        name: "E12.1-S20",
+        mockup: ".notice--info",
+        app: "[data-list-profile]",
+      },
+      {
+        name: "E12.1-S21",
+        mockup: ".notice .go",
+        app: "[data-list-profile] a",
+      },
+      { name: "E12.1-S22", mockup: ".empty", app: "[data-list-empty]" },
+    ],
+  ),
+];
+
 const ENTRY_ROOT = '[data-theme="keo"] > .min-h-dvh';
 const ENTRY_HEADER = `${ENTRY_ROOT} > header`;
 const ENTRY_MAIN = `${ENTRY_ROOT} > main`;
@@ -3341,6 +3463,8 @@ export const VISUAL_COUPLES: readonly VisualCouple[] = [
   CAMPAIGN_STEP_5_COUPLE,
   // RUG-05: « Vérifier et envoyer » and the page sent once of a campaign (E07.6, E07.7).
   ...CAMPAIGN_REVIEW_COUPLES,
+  // RUG-06: « Mes campagnes » of a brand, in its four states (E12.1).
+  ...CAMPAIGN_LIST_COUPLES,
 ];
 
 const COUPLE_ID = /^(E\d{2}[a-z]?(?:\.\d)?):([a-z0-9-]+)$/;

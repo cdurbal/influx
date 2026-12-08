@@ -217,6 +217,57 @@ describe("L3B-T8 the list and the creation (09 RG108, CA2, CA72)", () => {
     expect(campaign.missingRequired).not.toContain("productValueBand");
   });
 
+  it("CA2-bis, D86: a draft is created and saved whatever the state of the brand profile; only the sending is refused, naming the profile", async () => {
+    for (const profileStatus of [
+      "draft",
+      "rejected",
+      "pending_review",
+      "suspended",
+    ] as const) {
+      const { server, member } = await brand();
+      await fx.setProfileStatus(member, profileStatus);
+      const [profile] = await fx.migration<{ status: string }[]>`
+        select status::text as status from profiles.advertiser_profiles
+         where account_id = ${member.accountId}`;
+      expect(profile?.status, profileStatus).toBe(profileStatus);
+
+      // created complete, then saved again: a draft of a brand whose profile is not published
+      const campaign = await create(server, member, completeBody());
+      expect(campaign.status, profileStatus).toBe("draft");
+      expect(campaign.missingRequired, profileStatus).toEqual([]);
+      const saved = await patch(server, member, campaign.id, {
+        title: `${TITLE} (saved)`,
+      });
+      expect(saved.statusCode, profileStatus).toBe(200);
+      expect((await read(server, member, campaign.id)).title).toBe(
+        `${TITLE} (saved)`,
+      );
+      const listed = await fx.call(
+        server,
+        "GET",
+        URL_CAMPAIGNS,
+        member.session,
+      );
+      expect(
+        (listed.json() as { campaigns: { id: string }[] }).campaigns.map(
+          ({ id }) => id,
+        ),
+        profileStatus,
+      ).toEqual([campaign.id]);
+
+      // the sending alone is refused, by the profile, and the draft stays a draft
+      const refused = await submit(server, member, campaign.id);
+      expect(fx.errorBody(refused), profileStatus).toMatchObject({
+        status: 409,
+        code: "conflict",
+      });
+      expect(fx.issuesOf(refused), profileStatus).toEqual([
+        { path: "profile", issue: "profile_not_published" },
+      ]);
+      expect(await stateOf(campaign.id), profileStatus).toBe("draft");
+    }
+  });
+
   it("creates a draft that already holds the first fields, trimmed, and lists them with their dates (CA72)", async () => {
     const { server, member } = await brand();
     const first = await create(server, member, {

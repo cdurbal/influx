@@ -15,13 +15,35 @@
     "createFailed": "La campagne n'a pas pu être créée. Réessayez dans un instant.",
     "empty": {
       "title": "Votre première campagne",
-      "text": "Une campagne INFLUX décrit ce que vous proposez à des créateurs : l'offre, le travail attendu, l'audience visée, le budget et le calendrier. Elle s'enregistre au fur et à mesure, et un commercial INFLUX la relit avant sa publication."
+      "text": "Une campagne décrit ce que vous proposez à des créateurs. Elle s'enregistre au fil de la saisie ; un commercial INFLUX la relit avant de l'ouvrir.",
+      "offer": "L'offre et le travail attendu",
+      "audience": "Les créateurs visés et votre budget, qui reste entre vous et INFLUX",
+      "calendar": "Le calendrier, puis l'envoi à INFLUX",
+      "duration": "Environ {minutes, number} minutes."
     },
     "untitled": "Campagne sans titre",
     "updatedOn": "Modifiée le {date}",
-    "resume": "Reprendre",
-    "view": "Consulter",
-    "profileLink": "Aller à mon profil de marque"
+    "groups": {
+      "todo": "À faire",
+      "running": "En cours",
+      "done": "Terminées"
+    },
+    "row": {
+      "missing": "{count, plural, one {# information manquante} other {# informations manquantes}}",
+      "pending": "relue par un commercial INFLUX",
+      "until": "candidatures jusqu'au {date}",
+      "paused": "candidatures suspendues",
+      "reason": "Motif : {reason}",
+      "fix": "Corriger",
+      "fixLabel": "Corriger : {title}"
+    },
+    "draftHint": "Un brouillon reste le vôtre tant que vous ne l'avez pas envoyé à INFLUX : aucun créateur ne le voit.",
+    "profile": {
+      "unpublished": "Vous pouvez préparer vos campagnes dès maintenant. Vous pourrez les faire valider une fois votre profil de marque publié.",
+      "complete": "Compléter mon profil de marque",
+      "pending": "Votre profil de marque est en cours de validation. Vous pouvez préparer vos campagnes dès maintenant ; vous pourrez les faire valider une fois votre profil publié.",
+      "suspended": "Votre profil de marque n'est pas publié pour le moment."
+    }
   },
   "feed": {
     "title": "Campagnes",

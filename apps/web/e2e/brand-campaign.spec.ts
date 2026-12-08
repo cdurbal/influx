@@ -124,6 +124,21 @@ async function storedCampaignOf(accountId: string): Promise<{
 }
 
 /** The state a review would leave the profile in: the agents' decision is L2C's, the base is written here. */
+/** The profile of the brand in the state INFLUX would give it (the decisions of its queue are not under test here). */
+async function setProfileStatus(
+  accountId: string,
+  status: "pending_review" | "suspended" | "rejected" | "draft",
+): Promise<void> {
+  const sql = connectAsMigrationRole({ max: 1 });
+  try {
+    await sql`
+      update profiles.advertiser_profiles set status = ${status}
+       where account_id = ${accountId}`;
+  } finally {
+    await sql.end({ timeout: 1 });
+  }
+}
+
 async function publishProfile(accountId: string): Promise<void> {
   const sql = connectAsMigrationRole({ max: 1 });
   try {
@@ -246,18 +261,19 @@ test("E01.1-T03: L3B-E1: my campaigns: the invitation to write waits for a publi
   });
   ownBrand(member.accountId);
 
-  // Draft profile: the sentence that says so, the way to the profile, no button to create.
+  // Draft profile (D86): the sentence that says the sending waits for it, the way to the profile, and the button to
+  // create stays (a draft never waits for the profile, CA2-bis).
   await open(page, LIST_PATH.fr);
   await expect(title(page)).toHaveText(copy.list.title);
   await expect(page).toHaveTitle(copy.meta.list);
   const main = page.locator("main");
-  await expect(main.getByText(copy.publish.profileRequired)).toBeVisible();
+  await expect(main.getByText(copy.list.profile.unpublished)).toBeVisible();
   await expect(
-    main.getByRole("link", { name: copy.list.profileLink }),
+    main.getByRole("link", { name: copy.list.profile.complete }),
   ).toBeVisible();
   await expect(
     main.getByRole("button", { name: copy.list.create }),
-  ).toHaveCount(0);
+  ).toBeVisible();
   await expect(main.getByText(copy.list.empty.title)).toBeVisible();
   // D74: "Campagnes" is an entry of the column, active here; no tab, no pill, a single navigation.
   const nav = page.getByRole("navigation", { name: MEMBER.fr.nav.label });
@@ -285,7 +301,7 @@ test("E01.1-T03: L3B-E1: my campaigns: the invitation to write waits for a publi
     .getByRole("link", { name: MEMBER.fr.nav.entries.campaigns, exact: true })
     .click();
   await expect(title(page)).toHaveText(copy.list.title);
-  await expect(page.getByText(copy.publish.profileRequired)).toHaveCount(0);
+  await expect(page.getByText(copy.list.profile.unpublished)).toHaveCount(0);
   await page.getByRole("button", { name: copy.list.create }).click();
 
   // The first draft: its own address, the state written, the first step, nothing saved yet but the draft.
@@ -307,6 +323,35 @@ test("E01.1-T03: L3B-E1: my campaigns: the invitation to write waits for a publi
   await expect(page.getByText(copy.status.draft)).toBeVisible();
   await noFileField(page);
   expect((await storedCampaignOf(member.accountId))?.status).toBe("draft");
+
+  // D86, E12-Q4: the profile is under review again: the draft is listed under « À faire », the notice stays above it
+  // without a way to complete (INFLUX reads the profile), the sentence of a draft left alone is told, and the button
+  // still creates. The row leads to the draft (taken up where it was left), never to a preview.
+  await setProfileStatus(member.accountId, "pending_review");
+  await open(page, LIST_PATH.fr);
+  await expect(main.getByText(copy.list.profile.pending)).toBeVisible();
+  await expect(
+    main.getByRole("link", { name: copy.list.profile.complete }),
+  ).toHaveCount(0);
+  const todo = main.locator("[data-list-group=todo]");
+  await expect(
+    todo.getByRole("heading", {
+      level: 2,
+      name: new RegExp(copy.list.groups.todo),
+    }),
+  ).toBeVisible();
+  await expect(
+    todo.getByText(copy.status.label.draft, { exact: true }),
+  ).toBeVisible();
+  await expect(main.getByText(copy.list.draftHint)).toBeVisible();
+  await expect(
+    main.getByRole("button", { name: copy.list.create }),
+  ).toBeVisible();
+  await expect(main.getByRole("link", { name: copy.preview.link })).toHaveCount(
+    0,
+  );
+  await todo.getByRole("link", { name: copy.list.untitled }).click();
+  await expect(page).toHaveURL(/\/fr\/campagnes\/[0-9a-f-]{36}\?step=1$/);
 });
 
 test("L3B-E1: the offer, the work expected and the audience, in French at 375 px: saved by themselves, taken up again after a reload with the deliverables, warnings that block nothing (RG108, CA72, RG21 to RG23)", async ({
@@ -1178,7 +1223,7 @@ function withInternalFields(
   });
 }
 
-test("L3B-E3: what a creator sees, in French at 1 440 px: reached from the list, the nature and the notice, no band, no reference, no way to contact the brand, only the creator-view answer is read (RG102, CA15, CA68, D78)", async ({
+test("L3B-E3: what a creator sees, in French at 1 440 px: reached from the review, the nature and the notice, no band, no reference, no way to contact the brand, only the creator-view answer is read (RG102, CA15, CA68, D78)", async ({
   page,
 }) => {
   const copy = COPY.fr;
@@ -1198,12 +1243,9 @@ test("L3B-E3: what a creator sees, in French at 1 440 px: reached from the list,
   await expect(page.getByRole("link", { name: copy.preview.link })).toHaveCount(
     0,
   );
-  await open(page, LIST_PATH.fr);
-  await expect(
-    page.getByRole("link", {
-      name: `${copy.preview.link} Test de notre nouvelle gamme de soins`,
-    }),
-  ).toBeVisible();
+  // The list no longer links the preview (RUG-06): it is reached from the review, whose way back it takes.
+  await open(page, `/fr/campagnes/${id}?step=verifier`);
+  await page.locator("[data-review-feed-card]").waitFor();
 
   // The preview is read through the creator view alone: the campaign itself is not asked again.
   const reads: string[] = [];
@@ -1216,13 +1258,9 @@ test("L3B-E3: what a creator sees, in French at 1 440 px: reached from the list,
       reads.push(url.pathname);
     }
   });
-  await page
-    .getByRole("link", {
-      name: `${copy.preview.link} Test de notre nouvelle gamme de soins`,
-    })
-    .click();
+  await page.getByRole("link", { name: copy.review.card.link }).click();
   await expect(page).toHaveURL(
-    new RegExp(`/fr/campagnes/${id}/apercu\\?from=list$`),
+    new RegExp(`/fr/campagnes/${id}/apercu\\?from=verifier$`),
   );
   await expect(title(page)).toHaveText(copy.preview.title);
   await expect(page.locator("[data-preview-banner]")).toHaveText(
@@ -1277,14 +1315,14 @@ test("L3B-E3: what a creator sees, in French at 1 440 px: reached from the list,
     wcag22: true,
   });
 
-  // The way back leads to the list the preview was opened from (L3BU-1), outside the preview.
-  await page
-    .getByRole("link", { name: `${copy.form.backPrefix} ${copy.form.back}` })
-    .click();
-  await expect(page).toHaveURL(/\/fr\/campagnes$/);
+  // The way back leads to the review the preview was opened from (L3BU-1), outside the preview.
+  await page.getByRole("link", { name: copy.preview.back }).click();
+  await expect(page).toHaveURL(
+    new RegExp(`/fr/campagnes/${id}\\?step=verifier$`),
+  );
 });
 
-test("L3B-E3: what a creator sees, in English at 375 px: reached from the list, a gift only says so without a figure, an unpublished profile says it is not shown (RG102, CA68, D78, 06 RG73)", async ({
+test("L3B-E3: what a creator sees, in English at 375 px: reached from the review, a gift only says so without a figure, an unpublished profile says it is not shown (RG102, CA68, D78, 06 RG73)", async ({
   page,
 }) => {
   const copy = COPY.en;
@@ -1304,14 +1342,10 @@ test("L3B-E3: what a creator sees, in English at 375 px: reached from the list, 
       title: "Trial of our new skincare range",
     }),
   );
-  await open(page, LIST_PATH.en);
-  await page
-    .getByRole("link", {
-      name: `${copy.preview.link} Trial of our new skincare range`,
-    })
-    .click();
+  await open(page, `/en/campaigns/${id}?step=review`);
+  await page.getByRole("link", { name: copy.review.card.link }).click();
   await expect(page).toHaveURL(
-    new RegExp(`/en/campaigns/${id}/preview\\?from=list$`),
+    new RegExp(`/en/campaigns/${id}/preview\\?from=review$`),
   );
   await expect(title(page)).toHaveText(copy.preview.title);
   const creatorView = page.locator("[data-creator-preview]");
@@ -1339,9 +1373,9 @@ test("L3B-E3: what a creator sees, in English at 375 px: reached from the list, 
     wcag22: true,
   });
 
-  // Opened from the list, the way back returns to the list, and its name is not doubled (L3BU-1, L3BU-15).
-  await page
-    .getByRole("link", { name: `${copy.form.backPrefix} ${copy.form.back}` })
-    .click();
-  await expect(page).toHaveURL(/\/en\/campaigns$/);
+  // Opened from the review, the way back returns to it (L3BU-1).
+  await page.getByRole("link", { name: copy.preview.back }).click();
+  await expect(page).toHaveURL(
+    new RegExp(`/en/campaigns/${id}\\?step=review$`),
+  );
 });

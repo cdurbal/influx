@@ -13,7 +13,7 @@
 | 03 | 03.md | commit | sonnet | high | dev-react-node | fait | C46 par réseau avec quantités ; format décoché jamais envoyé, gardé en session (RUG-T3) ; C23 pays, langues, thèmes ; écarts etape-2 et 3 soumis à F1 |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | fait | E07.4 : nature et nombre publics, devise et tranches en C24 ; E07.5 : C47 quatre dates, repli facultatif ; aperçu D78 reporté ; écarts soumis à F1 ; I-4 dû |
 | 05 | 05.md | commit | opus | high | dev-react-node | fait | E07.6 : C20 permanent, carte C48 de creator-view, RG85 jamais pré-cochée, D86 sans bouton ; E07.7 une fois ; 4 couples soumis à F1 ; I-4 dû |
-| 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | |
+| 06 | 06.md | commit | sonnet | high | dev-react-node | fait | E12.1 : 3 groupes C06, motif typé, `contact` sans « Corriger », notice D86 par état, création ouverte ; CA2-bis en base (4 profils) ; 4 couples soumis à F1 |
 | 07 | 07.md | commit | sonnet | high | dev-react-node | à faire | |
 | 08 | 08.md | commit | opus | high | dev-react-node | à faire | |
 | 09 | 09.md | commit | sonnet | high | dev-react-node | à faire | |

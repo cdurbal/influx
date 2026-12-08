@@ -81,20 +81,50 @@ test("L3C-E3 L3D-T1: my campaigns tell their six states in words, with the reaso
   await open(page, "/fr/campagnes");
   await expect(title(page)).toHaveText(copy.list.title);
   const main = page.locator("main");
-  for (const state of states) {
-    const row = main.locator("li", { hasText: `Campagne ${state}` });
-    await expect(
-      row.getByText(copy.status.label[state], { exact: true }),
-    ).toBeVisible();
+  // E12.1-CA03, CA04: three groups; what is over sits in a fold, closed until it is opened (« Terminées »)
+  for (const [group, inside] of [
+    ["todo", ["rejected", "draft"]],
+    ["running", ["pending_review", "published", "paused"]],
+    ["done", ["closed"]],
+  ] as const) {
+    const heading = copy.list.groups[group];
+    if (group === "done") {
+      await expect(main.getByText("Campagne closed")).toBeHidden();
+      await main.getByText(heading, { exact: true }).click();
+    } else {
+      await expect(
+        main.getByRole("heading", { level: 2, name: new RegExp(heading) }),
+      ).toBeVisible();
+    }
+    for (const state of inside) {
+      const row = main
+        .locator(`[data-list-group=${group}] li`)
+        .filter({ hasText: `Campagne ${state}` });
+      await expect(
+        row.getByText(copy.status.label[state], { exact: true }),
+      ).toBeVisible();
+    }
   }
-  // the refusal: its reason in words, then what to do; the generic sentence is not told instead
-  const refused = main.locator("li", { hasText: "Campagne rejected" });
+  // the precision under each state (E12.1-CA07): what the API counted, never a delay
+  const row = (state: (typeof states)[number]) =>
+    main.locator("li", { hasText: `Campagne ${state}` });
+  await expect(row("pending_review")).toContainText(copy.list.row.pending);
+  await expect(row("paused")).toContainText(copy.list.row.paused);
+  // the refusal: its reason in words (never « motif de votre commercial »), then « Corriger » for this campaign alone,
+  // which opens the review; the generic sentence is not told instead
+  const refused = row("rejected");
   await expect(refused).toContainText(
-    copy.status.rejected.replace("{reason}", copy.rejection.contact_in_text),
+    copy.list.row.reason.replace("{reason}", copy.rejection.contact_in_text),
   );
-  await expect(refused).toContainText(copy.refusal.fix);
+  const fix = refused.getByRole("link", {
+    name: copy.list.row.fixLabel.replace("{title}", "Campagne rejected"),
+  });
+  await expect(fix).toHaveText(copy.list.row.fix);
+  await expect(fix).toHaveAttribute(
+    "href",
+    new RegExp(`/fr/campagnes/${ids[5]}\\?step=verifier$`),
+  );
   await expect(main.getByText(copy.status.rejectedNoReason)).toHaveCount(0);
-  await expect(main.getByText(copy.status.paused)).toBeVisible();
   const screen = await main.innerText();
   for (const forbidden of ["€", "EUR", "commission"]) {
     expect(screen, forbidden).not.toContain(forbidden);
@@ -116,6 +146,18 @@ test("L3C-E3 L3D-T1: a brand pauses, resumes and closes its published campaign, 
     title: "Live campaign",
     state: "published",
     decider: colleague.accountId,
+  });
+
+  // the list in English at 1 440 px (RUG-AX): the row of a running campaign, its state in words, no axe violation
+  await open(page, "/en/campaigns");
+  await expect(title(page)).toHaveText(copy.list.title);
+  await expect(
+    page
+      .locator("[data-list-group=running] li", { hasText: "Live campaign" })
+      .getByText(copy.status.label.published, { exact: true }),
+  ).toBeVisible();
+  await expectNoAxeViolation(page, "my campaigns, en, 1 440", {
+    wcag22: true,
   });
 
   await open(page, `/en/campaigns/${id}`);
@@ -225,6 +267,22 @@ test("L3C-E3 L3D-T1: a pause of INFLUX is not the brand's to lift, and a refused
   );
   if (currency === null) throw new Error("the currency color is unread");
   expect(contrast(currency, raised)).toBeGreaterThanOrEqual(4.5);
+
+  // E12-Q3: a refusal to talk about says its sentence at the row, with the message of the agent as served, and gives
+  // no gesture of correction (no « Corriger », the row alone leads to the campaign)
+  await open(page, "/fr/campagnes");
+  const refusedRow = page
+    .locator("main li")
+    .filter({ hasText: "Campagne refusée" });
+  await expect(refusedRow).toContainText(
+    copy.list.row.reason.replace("{reason}", copy.rejection.other),
+  );
+  await expect(refusedRow).toContainText(message);
+  await expect(refusedRow).toContainText(copy.refusal.contact);
+  await expect(
+    refusedRow.getByRole("link", { name: copy.list.row.fix }),
+  ).toHaveCount(0);
+  await expect(refusedRow.getByRole("link")).toHaveCount(1);
 
   await open(page, `/fr/campagnes/${refused}`);
   await expect(

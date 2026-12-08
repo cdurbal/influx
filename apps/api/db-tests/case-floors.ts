@@ -15,7 +15,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/campaigns-publication.test.ts": 33,
   "db-tests/campaign-review-route.test.ts": 21,
   "db-tests/campaigns-review-queue.test.ts": 30,
-  "db-tests/campaigns-route.test.ts": 25,
+  "db-tests/campaigns-route.test.ts": 26,
   "db-tests/campaigns-submission.test.ts": 33,
   // L3G-01 (L3G-T1): one path for the unknown and the excluded, a lock waited 1 s at most
   "db-tests/creator-profile-door.test.ts": 22,
