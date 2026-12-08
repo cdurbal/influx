@@ -48,7 +48,7 @@ export const AVAILABLE_STEPS: readonly CampaignStep[] = [1, 2, 3, 4, 5];
 
 // --- The draft ----------------------------------------------------------------------------------
 
-/** One line of deliverables as the form holds it: a line half entered has an empty code. */
+/** One line of deliverables as the form holds it: a line of the API, one network, one format, one quantity. */
 export type DeliverableDraft = {
   networkCode: string;
   formatCode: string;
@@ -681,29 +681,6 @@ export function formatDate(iso: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(
     new Date(iso),
   );
-}
-
-// --- The formats of a network (RG36) -------------------------------------------------------------
-
-/** What the API says of a format: its code and the network it belongs to, none for a UGC format. */
-export type FormatReference = { code: string; networkCode: string | null };
-
-/** The formats a line of the network may take: its own, and the UGC ones that go with any (RG36). */
-export function formatsOfNetwork(
-  formats: readonly FormatReference[],
-  networkCode: string,
-): string[] {
-  return formats
-    .filter(
-      (format) =>
-        format.networkCode === null || format.networkCode === networkCode,
-    )
-    .map((format) => format.code);
-}
-
-/** A new line of deliverables: nothing chosen, one piece. */
-export function newDeliverable(): DeliverableDraft {
-  return { networkCode: "", formatCode: "", quantity: 1 };
 }
 
 // --- The passages of a published campaign (RG8, RG9) and the refusal read back (RG10, CA59) -----------

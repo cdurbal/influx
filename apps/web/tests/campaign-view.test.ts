@@ -24,7 +24,6 @@ import {
   fieldErrorOf,
   firstInvalid,
   firstMissing,
-  formatsOfNetwork,
   invalidFields,
   isConditionallyRequired,
   isEditable,
@@ -553,17 +552,19 @@ describe("required fields and steps", () => {
     expect(missingOfStep(missing, 4)).toEqual(["productIsSent", "currency"]);
   });
 
-  it("offers the formats of a network and the UGC ones that go with any", () => {
-    const formats = [
-      { code: "instagram_reel", networkCode: "instagram" },
-      { code: "tiktok_video", networkCode: "tiktok" },
-      { code: "ugc_video", networkCode: null },
+  it("holds the deliverables the API stores as copies, and sends only the lines whose network and format are chosen (RG36, RUG-03)", () => {
+    const stored = [
+      { networkCode: "instagram", formatCode: "instagram_reel", quantity: 2 },
     ];
-    expect(formatsOfNetwork(formats, "instagram")).toEqual([
-      "instagram_reel",
-      "ugc_video",
-    ]);
-    expect(formatsOfNetwork(formats, "pinterest")).toEqual(["ugc_video"]);
+    const draft = draftOf({ ...CAMPAIGN, deliverables: stored });
+    expect(draft.deliverables).not.toBe(stored);
+    expect(draft.deliverables[0]).not.toBe(stored[0]);
+    expect(
+      completeDeliverables([
+        ...draft.deliverables,
+        { networkCode: "tiktok", formatCode: "", quantity: 1 },
+      ]),
+    ).toEqual(stored);
   });
 });
 

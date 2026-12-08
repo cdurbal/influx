@@ -16,6 +16,9 @@
 // RUG-02 (jalons/rug): the form is the wizard C41, its step in the address (`?step=`, the review `?step=verifier`/`review`);
 // the product sent is asked at step 4 beside the budget; the submission is the review's; the steps are read on the
 // segments (E07.1-T01, T03).
+// RUG-03: step 2 draws the deliverables as the networks ticked then a quantity per format (C46), the rights and the
+// exclusivity as radios, the review time as a list; step 3 draws the audience as tags (C23), the sizes, ages and gender in
+// the fold; a format of a network unticked is never sent and comes back when the network is ticked again (E07-Q6, RUG-T3).
 import { connectAsMigrationRole } from "@influx/test-kit/db";
 import type { Page } from "@playwright/test";
 import enBrandProfile from "@/locales/en/brand-profile.json" with { type: "json" };
@@ -325,42 +328,43 @@ test("L3B-E1: the offer, the work expected and the audience, in French at 375 px
     wcag22: true,
   });
 
-  // Step 2: the deliverables, two lines, then the rights; a line half entered stays on screen, never sent.
+  // Step 2: the networks ticked, a quantity per format, then the rights; a network ticked without a format asks nothing
+  // and sends nothing (E07.2-T01, RUG-T3).
   await page.getByRole("button", { name: nextTo("fr", "2") }).click();
-  await expect(page).toHaveURL(/\?step=2$/);
+  await expect(page).toHaveURL(/[?]step=2$/);
   await expect(
     page.getByRole("heading", { level: 2, name: copy.form.steps["2"].title }),
   ).toBeFocused();
-  await page.locator("#campaign-deliverables").selectOption("instagram");
-  await page
-    .locator("#campaign-deliverables-format")
-    .selectOption("instagram_reel");
-  await page.locator("#campaign-deliverables-quantity").selectOption("2");
-  await page.getByRole("button", { name: copy.field.addLine }).click();
-  await page.locator("#campaign-deliverables-2").selectOption("tiktok");
-  await page
-    .locator("#campaign-deliverables-2-format")
-    .selectOption("tiktok_video");
-  await page.getByRole("button", { name: copy.field.addLine }).click();
-  await page.locator("#campaign-deliverables-3").selectOption("youtube");
+  const networks = page.getByRole("group", {
+    name: new RegExp(copy.fields.deliverables.label),
+  });
+  const quantityMore = (format: string) =>
+    page.getByRole("button", {
+      name: filled(copy.field.quantityMore, { format }),
+    });
+  const reel = frBrandProfile.reference.format.instagram_reel;
+  const tiktok = frBrandProfile.reference.format.tiktok_video;
+  await networks.getByLabel("Instagram", { exact: true }).check();
+  await networks.getByLabel("TikTok", { exact: true }).check();
+  await networks.getByLabel("YouTube", { exact: true }).check();
+  await quantityMore(reel).click();
+  await quantityMore(reel).click();
+  await quantityMore(tiktok).click();
+  await expect(page.locator(`[data-format=instagram_reel] output`)).toHaveText(
+    "2",
+  );
   await page
     .getByRole("radiogroup", {
       name: new RegExp(copy.fields.usageRights.label),
     })
-    .getByLabel(copy.usage_right.organic_repost)
+    .getByLabel(copy.usage_right_short.organic_repost)
     .check();
   await page
-    .getByRole("radiogroup", {
-      name: new RegExp(copy.fields.usageRightsDuration.label),
-    })
-    .getByLabel(copy.usage_duration["3m"])
-    .check();
+    .locator("#campaign-usageRightsDuration")
+    .selectOption(copy.usage_duration["3m"]);
   await page
-    .getByRole("radiogroup", {
-      name: new RegExp(copy.fields.usageRightsTerritoryScope.label),
-    })
-    .getByLabel(copy.usage_territory.worldwide)
-    .check();
+    .locator("#campaign-usageRightsTerritoryScope")
+    .selectOption(copy.usage_territory.worldwide);
   await page
     .getByRole("radiogroup", {
       name: new RegExp(copy.fields.exclusivity.label),
@@ -368,31 +372,64 @@ test("L3B-E1: the offer, the work expected and the audience, in French at 375 px
     .getByLabel(frBrandProfile.exclusivity.le_1m)
     .check();
   await page
-    .getByRole("radiogroup", {
-      name: new RegExp(copy.fields.contentReviewDelay.label),
-    })
-    .getByLabel(copy.review_delay["5bd"])
-    .check();
+    .locator("#campaign-contentReviewDelay")
+    .selectOption(copy.review_delay["5bd"]);
   await expect(savedLine(page, "fr")).toBeVisible();
   await noFileField(page);
+  await expectNoAxeViolation(page, "campaign step 2, fr, 375", {
+    wcag22: true,
+  });
 
-  // CA72: the reload comes back to the step, with the two complete lines of deliverables.
+  // RUG-T3, E07-Q6: unticking TikTok sends the lines without its format, and its quantity comes back with the box.
+  const sentWithout = page.waitForRequest((request) => {
+    if (request.method() !== "PATCH") {
+      return false;
+    }
+    const sent = request.postDataJSON() as { deliverables?: unknown } | null;
+    return (
+      JSON.stringify(sent?.deliverables) ===
+      JSON.stringify([
+        {
+          networkCode: "instagram",
+          formatCode: "instagram_reel",
+          quantity: 2,
+        },
+      ])
+    );
+  });
+  await networks.getByLabel("TikTok", { exact: true }).uncheck();
+  await sentWithout;
+  await expect(page.locator("[data-formats-network=tiktok]")).toHaveCount(0);
+  await expect(savedLine(page, "fr")).toBeVisible();
+  expect((await storedCampaignOf(member.accountId))?.deliverables).toBe(1);
+  await networks.getByLabel("TikTok", { exact: true }).check();
+  await expect(page.locator("[data-format=tiktok_video] output")).toHaveText(
+    "1",
+  );
+  await expect(savedLine(page, "fr")).toBeVisible();
+  await expect
+    .poll(async () => (await storedCampaignOf(member.accountId))?.deliverables)
+    .toBe(2);
+
+  // CA72: the reload comes back to the step, with the two lines of deliverables, their networks ticked.
   await reload(page);
   await expect(
     page.getByRole("heading", { level: 2, name: copy.form.steps["2"].title }),
   ).toBeVisible();
-  await expect(page.locator("#campaign-deliverables")).toHaveValue("instagram");
-  await expect(page.locator("#campaign-deliverables-format")).toHaveValue(
-    "instagram_reel",
-  );
-  await expect(page.locator("#campaign-deliverables-quantity")).toHaveValue(
+  await expect(networks.getByLabel("Instagram", { exact: true })).toBeChecked();
+  await expect(networks.getByLabel("TikTok", { exact: true })).toBeChecked();
+  await expect(
+    networks.getByLabel("YouTube", { exact: true }),
+  ).not.toBeChecked();
+  await expect(page.locator("[data-format=instagram_reel] output")).toHaveText(
     "2",
   );
-  await expect(page.locator("#campaign-deliverables-2")).toHaveValue("tiktok");
-  await expect(page.locator("#campaign-deliverables-3")).toHaveCount(0);
+  await expect(page.locator("[data-format=tiktok_video] output")).toHaveText(
+    "1",
+  );
   expect((await storedCampaignOf(member.accountId))?.deliverables).toBe(2);
 
-  // Step 3: for whom.
+  // Step 3: for whom, a choice then its tag (C23).
   await page.getByRole("button", { name: nextTo("fr", "3") }).click();
   await page
     .locator("#campaign-audienceCountries")
@@ -400,17 +437,24 @@ test("L3B-E1: the offer, the work expected and the audience, in French at 375 px
   await page
     .locator("#campaign-audienceLanguages")
     .selectOption({ label: "français" });
-  const topics = page.getByRole("group", {
-    name: new RegExp(copy.fields.audienceTopics.label),
-  });
-  await topics
-    .getByLabel(frBrandProfile.reference.topic.beauty, { exact: true })
-    .check();
-  await topics
-    .getByLabel(frBrandProfile.reference.topic.wellness, { exact: true })
-    .check();
+  await page
+    .locator("#campaign-audienceTopics")
+    .selectOption({ label: frBrandProfile.reference.topic.beauty });
+  await page
+    .locator("#campaign-audienceTopics")
+    .selectOption({ label: frBrandProfile.reference.topic.wellness });
+  await expect(
+    page.getByRole("button", {
+      name: filled(copy.field.remove, {
+        label: frBrandProfile.reference.topic.wellness,
+      }),
+    }),
+  ).toBeVisible();
   await expect(savedLine(page, "fr")).toBeVisible();
   await noFileField(page);
+  await expectNoAxeViolation(page, "campaign step 3, fr, 375", {
+    wcag22: true,
+  });
 
   // Step 4 (RUG-A §2): the product, a product sent with its band, chosen once the currency of the budget is (a band,
   // never an amount).
@@ -486,12 +530,12 @@ test("L3B-E1: the form in English at 1 440 px: a campaign taken up where it was 
     page.getByRole("button", { name: new RegExp("France") }).first(),
   ).toBeVisible();
   await expect(
-    page
-      .getByRole("group", {
-        name: new RegExp(copy.fields.audienceTopics.label),
-      })
-      .getByLabel(enBrandProfile.reference.topic.beauty, { exact: true }),
-  ).toBeChecked();
+    page.getByRole("button", {
+      name: filled(copy.field.remove, {
+        label: enBrandProfile.reference.topic.beauty,
+      }),
+    }),
+  ).toBeVisible();
   await noFileField(page);
   await expectNoAxeViolation(page, "campaign step 3, en, 1440", {
     wcag22: true,
@@ -525,9 +569,12 @@ test("L3B-E1: the form in English at 1 440 px: a campaign taken up where it was 
     .getByRole("radiogroup", {
       name: new RegExp(copy.fields.usageRights.label),
     })
-    .getByLabel(copy.usage_right.organic_repost)
+    .getByLabel(copy.usage_right_short.organic_repost)
     .check();
   await expect(savedLine(page, "en")).toBeVisible();
+  await expectNoAxeViolation(page, "campaign step 2, en, 1440", {
+    wcag22: true,
+  });
   await column
     .getByRole("link", { name: new RegExp(copy.form.steps["1"].title) })
     .click();

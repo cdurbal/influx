@@ -91,3 +91,11 @@ export function useCampaignFieldTexts(
     };
   };
 }
+
+/**
+ * The texts of a field whose layer the label of the step already tells (E07.1-CA12), for the pickers of tags (C23)
+ * whose own `aria-describedby` would point to a layer label that is not drawn.
+ */
+export function withoutLayer(texts: FieldTexts): FieldTexts {
+  return { ...texts, layer: undefined };
+}

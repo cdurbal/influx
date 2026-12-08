@@ -2042,6 +2042,159 @@ const CAMPAIGN_STEP_1_COUPLE: VisualCouple = {
   variables: [/(?<=\/url: ).+/, /\d{1,2}:\d{2}/],
 };
 
+// Steps 2 and 3 of the wizard of a campaign (RUG-03; E07.2 and E07.3, matrix of E07a-campagne-etapes.md), against
+// proto-campagne.html: the draft of step 1 is opened, then the step is reached by « Continuer » and filled as the mockup
+// shows it (Instagram ticked, a Reel and three stories, the rights of a republication for six months, no exclusivity;
+// France and Belgium, French, fashion and travel).
+async function reachCampaignStep(page: Page, step: 2 | 3): Promise<void> {
+  await openCampaignDraft(page);
+  for (let reached = 1; reached < step; reached += 1) {
+    await page.getByRole("button", { name: /^Continuer/u }).click();
+    await page.waitForURL(new RegExp(`[?]step=${reached + 1}$`, "u"));
+    await page.locator(`${WIZARD} section h2`).waitFor();
+  }
+}
+
+async function fillCampaignWork(page: Page): Promise<void> {
+  await reachCampaignStep(page, 2);
+  await page
+    .getByRole("group", {
+      name: new RegExp(frCampaign.fields.deliverables.label, "u"),
+    })
+    .getByLabel("Instagram", { exact: true })
+    .check();
+  const more = (format: string) =>
+    page.getByRole("button", {
+      name: frCampaign.field.quantityMore.replace("{format}", format),
+    });
+  const reel = "Reel Instagram";
+  const story = "Story Instagram";
+  await more(reel).click();
+  for (let count = 0; count < 3; count += 1) {
+    await more(story).click();
+  }
+  await page
+    .getByRole("radiogroup", {
+      name: new RegExp(
+        frCampaign.fields.usageRights.label.replace("'", "."),
+        "u",
+      ),
+    })
+    .getByLabel(frCampaign.usage_right_short.organic_repost)
+    .check();
+  await page.locator(campaignField("usageRightsDuration")).selectOption("6m");
+  await page
+    .getByRole("radiogroup", {
+      name: new RegExp(frCampaign.fields.exclusivity.label, "u"),
+    })
+    .getByLabel("Aucune exclusivité")
+    .check();
+  await settleBrandStep(page);
+}
+
+async function fillCampaignAudience(page: Page): Promise<void> {
+  await reachCampaignStep(page, 3);
+  for (const [key, label] of [
+    ["audienceCountries", "France"],
+    ["audienceCountries", "Belgique"],
+    ["audienceLanguages", "français"],
+    ["audienceTopics", "Mode"],
+    ["audienceTopics", "Voyage"],
+  ] as const) {
+    await page.locator(campaignField(key)).selectOption({ label });
+  }
+  await settleBrandStep(page);
+}
+
+function campaignStepCouple(
+  screen: "E07.2" | "E07.3",
+  state: "etape-2" | "etape-3",
+  matrix: VisualCouple["matrix"],
+  prepare: (page: Page) => Promise<void>,
+): VisualCouple {
+  return {
+    id: `${screen}:${state}`,
+    mockup: { file: "proto-campagne.html", state },
+    app: {
+      front: "web",
+      path: "/fr/campagnes",
+      load: { space: "brand", options: {} },
+      ready: `[data-member-main] button`,
+      prepare,
+    },
+    structure: { mockup: ".m-page", app: ACCOUNT_PAGE },
+    parts: [],
+    matrix,
+    zones: [{ name: "content", mockup: ".m-page", app: ACCOUNT_PAGE }],
+    masks: [],
+    // The addresses of the links, the time of the save.
+    variables: [/(?<=\/url: ).+/, /\d{1,2}:\d{2}/],
+  };
+}
+
+const CAMPAIGN_STEP_2_COUPLE = campaignStepCouple(
+  "E07.2",
+  "etape-2",
+  [
+    {
+      name: "E07.2-S01",
+      mockup: "#d-nets",
+      app: "[data-deliverables] > fieldset:first-child",
+    },
+    {
+      name: "E07.2-S02",
+      mockup: '.deliv__net[data-net="ig"]',
+      app: '[data-formats-network="instagram"]',
+    },
+    {
+      name: "E07.2-S03",
+      mockup: ".deliv__row",
+      app: '[data-format="instagram_reel"]',
+    },
+    {
+      name: "E07.2-S04",
+      mockup: "#rights",
+      app: "fieldset:has(> div > label > #campaign-usageRights)",
+    },
+    { name: "E07.2-S05", mockup: "#rights-more", app: "[data-rights-more]" },
+    {
+      name: "E07.2-S07",
+      mockup: "[name=excl]",
+      app: campaignField("exclusivity"),
+    },
+    {
+      name: "E07.2-S08",
+      mockup: "#f-rev",
+      app: campaignField("contentReviewDelay"),
+    },
+  ],
+  fillCampaignWork,
+);
+
+const CAMPAIGN_STEP_3_COUPLE = campaignStepCouple(
+  "E07.3",
+  "etape-3",
+  [
+    {
+      name: "E07.3-S01",
+      mockup: "#f-c",
+      app: campaignField("audienceCountries"),
+    },
+    {
+      name: "E07.3-S02",
+      mockup: "#f-l",
+      app: campaignField("audienceLanguages"),
+    },
+    {
+      name: "E07.3-S03",
+      mockup: "#f-t",
+      app: campaignField("audienceTopics"),
+    },
+    { name: "E07.3-S04", mockup: "details.opt", app: "[data-fold]" },
+  ],
+  fillCampaignAudience,
+);
+
 // The review, the page sent once, « Mon profil de marque » and a step changed alone of a brand's profile (RUF-09; E10.4 to
 // E10.7, matrix of E10b-profil-marque-suite.md), against proto-profil-marque.html. The brand of the couple is written
 // through the API's own route, as its form would (the form is not under test here), then complete; the published
@@ -2847,8 +3000,10 @@ export const VISUAL_COUPLES: readonly VisualCouple[] = [
   ...BRAND_WIZARD_COUPLES,
   // RUF-09: the review, the page sent once, « Mon profil de marque » and a step changed alone (E10.4 to E10.7).
   ...BRAND_REVIEW_COUPLES,
-  // RUG-02: step 1 of the wizard of a campaign (E07.1).
+  // RUG-02, RUG-03: steps 1 to 3 of the wizard of a campaign (E07.1 to E07.3).
   CAMPAIGN_STEP_1_COUPLE,
+  CAMPAIGN_STEP_2_COUPLE,
+  CAMPAIGN_STEP_3_COUPLE,
 ];
 
 const COUPLE_ID = /^(E\d{2}[a-z]?(?:\.\d)?):([a-z0-9-]+)$/;

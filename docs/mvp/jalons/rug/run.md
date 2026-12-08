@@ -10,7 +10,7 @@
 | 01 | 01.md | commit | sonnet | high | expert-marketing | fait | textes.md : 184 nouvelles, 21 modifiées, 9 gelées intactes ; EC-RUG-01-1 à 7 à P ; aucun délai chiffré, aucun nom de commercial, aucune promesse du Lot 4 |
 | X1 | X1.md | commit | sonnet | high | dev-react-node | fait | member/wizard-steps.ts : états, compte, minutes, colonne ; enveloppes gardées, tests inchangés ; started reporté à 02 |
 | 02 | 02.md | commit | opus | high | dev-react-node | fait | C41, ?step= résolu, colonne sous Campagnes ; table étape/champ en apps/web, domaine intact ; E07.1 pli + C24 ; RUG-T1 8 clés ; écarts T4 soumis à F1 ; I-4 dû |
-| 03 | 03.md | commit | sonnet | high | dev-react-node | à faire | |
+| 03 | 03.md | commit | sonnet | high | dev-react-node | fait | C46 par réseau avec quantités ; format décoché jamais envoyé, gardé en session (RUG-T3) ; C23 pays, langues, thèmes ; écarts etape-2 et 3 soumis à F1 |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | |
 | 05 | 05.md | commit | opus | high | dev-react-node | à faire | |
 | 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | |

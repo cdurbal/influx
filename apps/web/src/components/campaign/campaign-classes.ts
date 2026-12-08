@@ -1,15 +1,15 @@
 // Token-only classes of the campaign screens (docs/mvp/17 §4.3; 20 §11.8): the page, the cards of a
-// step, the lines of the deliverables, the list of the campaigns. The page and the cards are those of
+// step, the conditional block of a step, the list of the campaigns. The page and the cards are those of
 // "mon profil de marque" (same ground, same card), re-exported under the names this feature reads; the
 // wizard is the frame C41 (RUG-02), its steps in the column of the space. Every value is a token of
 // src/styles/tokens.css (CA22, G3).
 import { cn } from "@/components/ui/class-names";
+import { MEMBER_FIELD_LABEL_CLASSES } from "@/components/member/ui/field-classes";
 import {
   PROFILE_CARD_CLASSES,
   PROFILE_PAGE_CLASSES,
   SECTION_FIELDSET_CLASSES,
 } from "@/components/brand-profile/brand-profile-classes";
-import { MEMBER_FIELD_LABEL_CLASSES } from "@/components/member/ui/field-classes";
 
 export const CAMPAIGN_PAGE_CLASSES = PROFILE_PAGE_CLASSES;
 export const CAMPAIGN_CARD_CLASSES = PROFILE_CARD_CLASSES;
@@ -23,12 +23,7 @@ export const CAMPAIGN_LIST_CLASSES = "flex flex-col gap-4";
 export const CAMPAIGN_ROW_CLASSES =
   "flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between";
 
-/** A line of deliverables: the three choices side by side from sm, stacked on a phone. */
-export const DELIVERABLE_ROW_CLASSES = cn(
-  "flex flex-col gap-3 rounded-md border-(length:--border-width-thin) border-border-default p-3",
-  "sm:flex-row sm:items-end",
-);
-
+/** The cells of the lines of the key messages: a label over its control, small. */
 export const DELIVERABLE_CELL_CLASSES = "flex min-w-0 flex-1 flex-col gap-1";
 
 export const DELIVERABLE_LABEL_CLASSES = cn(
@@ -38,6 +33,15 @@ export const DELIVERABLE_LABEL_CLASSES = cn(
 
 /** The buttons under a list of lines: told by words, never an icon alone. */
 export const LIST_ACTIONS_CLASSES = "flex flex-wrap items-center gap-3";
+
+/**
+ * What a choice asks for when another answer calls for it (E07.2-S05): its fields under the answer, a thick rule at the
+ * left, entering by `rise-in` (instant under reduced motion).
+ */
+export const CAMPAIGN_CONDITIONAL_CLASSES = cn(
+  "flex flex-col gap-5 animate-rise-in",
+  "border-l-(length:--border-width-thick) border-border-default pl-4",
+);
 
 /** "What a creator sees": the logo of the brand as the profile draws it, and the rows of a name and its value. */
 export const PREVIEW_LOGO_CLASSES =

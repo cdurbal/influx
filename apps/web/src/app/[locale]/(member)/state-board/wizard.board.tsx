@@ -239,7 +239,16 @@ const TEXTS = {
     chosen: "Deux réseaux, formats choisis",
     unticked: "Réseau décoché : ses formats gardés, masqués",
     cap: "Plafond atteint",
+    quantityZero: "Quantité : tout à zéro",
+    quantityChosen: "Quantité : formats demandés, un réseau décoché",
+    quantityBounds: "Quantité : plafonds (20 par format, 2 lignes au plus)",
   },
+  formatsQuantityNote:
+    "C46 `quantity` : une ligne par format, son nom puis − , la quantité (output, région vivante implicite, zéro en texte tertiaire) et + ; " +
+    "boutons ronds de 36 px, zone de 44 px, aria-disabled à 0, à 20 et, pour un format à zéro, au plafond de lignes.",
+  formatsLess: (format: string) => `Diminuer le nombre de ${format}`,
+  formatsMore: (format: string) => `Augmenter le nombre de ${format}`,
+  formatsQuantityEmpty: "Cochez d'abord un réseau pour choisir les formats.",
   formatsLabel: "Formats attendus",
   formatsRequired: "obligatoire",
   formatsEmpty: "Cochez au moins un réseau pour choisir des formats.",
@@ -966,12 +975,55 @@ function FormatsDemo({
   );
 }
 
+/** The formats of a campaign as a screen drives them: a quantity per format, the greatest one and the cap bounded. */
+function QuantityDemo({
+  shown,
+  initial,
+  max,
+  maxQuantity = 20,
+}: {
+  shown: readonly string[];
+  initial: Readonly<Record<string, number>>;
+  max?: number;
+  maxQuantity?: number;
+}) {
+  const [quantities, setQuantities] = useState<Record<string, number>>({
+    ...initial,
+  });
+  return (
+    <DeliverablesPicker
+      className="w-full"
+      label={TEXTS.formatsLabel}
+      labelHidden
+      mode="quantity"
+      networks={TEXTS.formatsNetworks
+        .filter((network) => shown.includes(network.id))
+        .map((network) => ({
+          ...network,
+          formats: network.formats.map((format) => ({
+            ...format,
+            quantity: quantities[format.code] ?? 0,
+          })),
+        }))}
+      max={max}
+      maxQuantity={maxQuantity}
+      limitReachedText={TEXTS.formatsLimit}
+      emptyText={TEXTS.formatsQuantityEmpty}
+      lessLabel={TEXTS.formatsLess}
+      moreLabel={TEXTS.formatsMore}
+      onChange={(_, code, quantity) =>
+        setQuantities((before) => ({ ...before, [code]: quantity }))
+      }
+    />
+  );
+}
+
 function FormatsStates() {
   return (
     <BoardSection
       component="deliverables-picker"
       title={TEXTS.formatsTitle}
-      note={TEXTS.formatsNote}
+      note={`${TEXTS.formatsNote} ${TEXTS.formatsQuantityNote}`}
     >
       <BoardState state="zero" label={TEXTS.formatsStates.zero}>
         <FormatsDemo shown={[]} initial={[]} />
@@ -992,6 +1044,31 @@ function FormatsStates() {
         <FormatsDemo
           shown={["instagram", "tiktok", "ugc"]}
           initial={["instagram_reel", "tiktok_video"]}
+          max={2}
+        />
+      </BoardState>
+      <BoardState
+        state="quantity-zero"
+        label={TEXTS.formatsStates.quantityZero}
+      >
+        <QuantityDemo shown={["instagram", "ugc"]} initial={{}} />
+      </BoardState>
+      <BoardState
+        state="quantity-chosen"
+        label={TEXTS.formatsStates.quantityChosen}
+      >
+        <QuantityDemo
+          shown={["instagram", "ugc"]}
+          initial={{ instagram_reel: 2, instagram_story: 3, tiktok_video: 1 }}
+        />
+      </BoardState>
+      <BoardState
+        state="quantity-bounds"
+        label={TEXTS.formatsStates.quantityBounds}
+      >
+        <QuantityDemo
+          shown={["instagram", "tiktok"]}
+          initial={{ instagram_reel: 20, tiktok_video: 1 }}
           max={2}
         />
       </BoardState>

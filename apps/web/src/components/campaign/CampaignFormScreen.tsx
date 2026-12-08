@@ -71,12 +71,16 @@ import { CampaignOfferFields } from "./CampaignOfferFields";
 import { CampaignProductFields } from "./CampaignProductFields";
 import { CampaignStatusText } from "./CampaignStatusText";
 import { CampaignSubmitPanel, useSubmission } from "./CampaignSubmitPanel";
-import { CampaignWorkFields } from "./CampaignWorkFields";
+import {
+  CampaignWorkFields,
+  type DeliverablesState,
+} from "./CampaignWorkFields";
 import {
   CAMPAIGN_FIELDSET_CLASSES,
   CAMPAIGN_PAGE_CLASSES,
 } from "./campaign-classes";
 import type { CampaignFieldsProps } from "./campaign-field-texts";
+import { deliverablesMemoryOf } from "./campaign-deliverables";
 import { campaignOptionsOf } from "./campaign-options";
 import {
   CAMPAIGN_STEP_MINUTES,
@@ -202,6 +206,12 @@ function LoadedCampaign({
     () => campaignOptionsOf(t, tBrand, locale, campaign.references),
     [t, tBrand, locale, campaign.references],
   );
+
+  // What step 2 remembers while the page stays open (E07-Q6): above the steps, so that a change of step loses nothing.
+  const [memory, setMemory] = useState(() =>
+    deliverablesMemoryOf(draft.deliverables, campaign.references.formats),
+  );
+  const deliverables: DeliverablesState = { memory, setMemory };
 
   // The step is the address's (RU-32): `?step=` read as Next follows it, a gesture of step writing the history.
   const searchParams = useSearchParams();
@@ -408,6 +418,7 @@ function LoadedCampaign({
         campaign={campaign}
         fields={fields}
         layerId={layerId}
+        deliverables={deliverables}
       />
     );
   }
@@ -471,7 +482,12 @@ function LoadedCampaign({
     default:
       content = (
         <fieldset className={CAMPAIGN_FIELDSET_CLASSES}>
-          <StepFields step={current} fields={fields} />
+          <StepFields
+            step={current}
+            fields={fields}
+            layerId={layerId}
+            deliverables={deliverables}
+          />
         </fieldset>
       );
   }
@@ -577,7 +593,7 @@ function LoadedCampaign({
               })
         }
         badge={
-          current === 1 ? (
+          current === 1 || current === 2 || current === 3 ? (
             <LayerBadge
               id={layerId}
               layer="public"
@@ -647,21 +663,32 @@ function LoadedCampaign({
 }
 
 /**
- * The fields of steps 2 to 5 as they were (RUG-A §4), redrawn by RUG-03 and RUG-04: step 4 holds the product sent at
- * its head, above the budget, until RUG-04 redraws it.
+ * The fields of steps 2 to 5: steps 2 and 3 as RUG-03 draws them, under the label of the layer of their step
+ * (`layerId`); steps 4 and 5 as they were (RUG-A §4) until RUG-04 redraws them, step 4 holding the product sent at its
+ * head, above the budget.
  */
 function StepFields({
   step,
   fields,
+  layerId,
+  deliverables,
 }: {
   step: Exclude<CampaignStep, 1>;
   fields: CampaignFieldsProps;
+  layerId: string;
+  deliverables: DeliverablesState;
 }) {
   switch (step) {
     case 2:
-      return <CampaignWorkFields {...fields} />;
+      return (
+        <CampaignWorkFields
+          {...fields}
+          stepLayerId={layerId}
+          deliverables={deliverables}
+        />
+      );
     case 3:
-      return <CampaignAudienceFields {...fields} />;
+      return <CampaignAudienceFields {...fields} stepLayerId={layerId} />;
     case 4:
       return (
         <>
@@ -683,11 +710,13 @@ function TransitionalRecord({
   campaign,
   fields,
   layerId,
+  deliverables,
 }: {
   state: CampaignState;
   campaign: CampaignResponse;
   fields: CampaignFieldsProps;
   layerId: string;
+  deliverables: DeliverablesState;
 }) {
   const t = useTranslations("campaign");
   return (
@@ -734,8 +763,28 @@ function TransitionalRecord({
                 />
                 <CampaignOfferFields {...fields} stepLayerId={layerId} />
               </>
+            ) : step === 2 || step === 3 ? (
+              <>
+                <LayerBadge
+                  id={`${layerId}-${step}`}
+                  layer="public"
+                  label={t("layer.public")}
+                  wrap
+                />
+                <StepFields
+                  step={step}
+                  fields={fields}
+                  layerId={`${layerId}-${step}`}
+                  deliverables={deliverables}
+                />
+              </>
             ) : (
-              <StepFields step={step} fields={fields} />
+              <StepFields
+                step={step}
+                fields={fields}
+                layerId={layerId}
+                deliverables={deliverables}
+              />
             )}
           </section>
         ))}

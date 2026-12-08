@@ -272,7 +272,6 @@
       "rights": "Usage rights and exclusivity",
       "review": "Content review",
       "audience": "Audience aimed at",
-      "audienceMore": "Optional details",
       "remuneration": "Compensation",
       "creatorSees": "What a creator sees",
       "calendar": "Calendar",
@@ -383,17 +382,21 @@
     "quantity": "Quantity",
     "network": "Network",
     "format": "Format",
-    "line": "Line {number}",
-    "addLine": "Add a deliverable",
-    "removeLine": "Remove deliverable {number}",
-    "lineLimit": "{max} lines at most",
+    "quantityLess": "Decrease the number of {format}",
+    "quantityMore": "Increase the number of {format}",
     "keyMessageLabel": "Key message {number}",
     "addKeyMessage": "Add a key message",
     "removeKeyMessage": "Remove key message {number}",
     "keyMessageLimit": "{max} messages at most",
     "clearChoice": "Clear my choice",
     "choose": "Choose…",
-    "minLength": "At least {min, number} characters."
+    "minLength": "At least {min, number} characters.",
+    "remove": "Remove {label}",
+    "removed": "Removed: {label}.",
+    "selected": "Your choices",
+    "limit": "Up to {max}",
+    "limitReached": "Limit reached: remove a choice to add another.",
+    "indifferent": "No preference"
   },
   "fields": {
     "title": {
@@ -450,7 +453,10 @@
     },
     "deliverables": {
       "label": "Deliverables",
-      "help": "A deliverable is a network, a format and a quantity: “2 stories + 1 reel” is not “3 pieces of content”. UGC formats (video, photo) are delivered to the brand, which publishes them itself."
+      "help": "Tick a network, then give the number of pieces of content per format. UGC formats (video, photo) are delivered to the brand, which publishes them itself.",
+      "ugcGroup": "Content delivered to the brand",
+      "hiddenKept": "{network} formats hidden, kept while this page stays open.",
+      "noNetwork": "Tick a network first to choose the formats."
     },
     "usageRights": {
       "label": "Usage rights requested"
@@ -482,7 +488,8 @@
       "add": "Add a language…"
     },
     "audienceTopics": {
-      "label": "Topics aimed at"
+      "label": "Topics aimed at",
+      "add": "Add a topic…"
     },
     "audienceBands": {
       "label": "Audience size wished",
@@ -580,6 +587,12 @@
     "organic_repost": "Organic repost: you republish the content on your own accounts, with no advertising budget",
     "paid_whitelisting": "Paid whitelisting: you run paid advertising from the creator's account",
     "media_buy": "Media buy: the content runs as the brand's own advertising"
+  },
+  "usage_right_short": {
+    "none": "None",
+    "organic_repost": "Republication on your accounts",
+    "paid_whitelisting": "Advertising from the creator's account",
+    "media_buy": "Media buy"
   },
   "usage_duration": {
     "1m": "1 month",

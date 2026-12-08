@@ -41,6 +41,7 @@ export {
   Menu as MenuIcon,
   MessageCircle as MessageCircleIcon,
   Monitor as MonitorIcon,
+  Minus as MinusIcon,
   MoreVertical as MoreVerticalIcon,
   Pause as PauseIcon,
   Plus as PlusIcon,

@@ -272,7 +272,6 @@
       "rights": "Droits d'usage et exclusivité",
       "review": "Validation des contenus",
       "audience": "Audience visée",
-      "audienceMore": "Précisions facultatives",
       "remuneration": "Rémunération",
       "creatorSees": "Ce que voit un créateur",
       "calendar": "Calendrier",
@@ -383,17 +382,21 @@
     "quantity": "Quantité",
     "network": "Réseau",
     "format": "Format",
-    "line": "Ligne {number}",
-    "addLine": "Ajouter un livrable",
-    "removeLine": "Retirer le livrable {number}",
-    "lineLimit": "{max} lignes au plus",
+    "quantityLess": "Diminuer le nombre de {format}",
+    "quantityMore": "Augmenter le nombre de {format}",
     "keyMessageLabel": "Message clé {number}",
     "addKeyMessage": "Ajouter un message clé",
     "removeKeyMessage": "Retirer le message clé {number}",
     "keyMessageLimit": "{max} messages au plus",
     "clearChoice": "Effacer mon choix",
     "choose": "Choisir…",
-    "minLength": "Au moins {min, number} caractères."
+    "minLength": "Au moins {min, number} caractères.",
+    "remove": "Retirer {label}",
+    "removed": "Retiré : {label}.",
+    "selected": "Choix retenus",
+    "limit": "{max, plural, one {# choix au maximum} other {# choix au maximum}}",
+    "limitReached": "Maximum atteint : retirez un choix pour en ajouter un autre.",
+    "indifferent": "Indifférent"
   },
   "fields": {
     "title": {
@@ -450,7 +453,10 @@
     },
     "deliverables": {
       "label": "Livrables",
-      "help": "Un livrable est un réseau, un format et une quantité : « 2 stories + 1 reel » n'est pas « 3 contenus ». Les formats UGC (vidéo, photo) sont livrés à la marque, qui les diffuse elle-même."
+      "help": "Cochez un réseau, puis indiquez le nombre de contenus par format. Les formats UGC (vidéo, photo) sont livrés à la marque, qui les diffuse elle-même.",
+      "ugcGroup": "Contenus livrés à la marque",
+      "hiddenKept": "Formats {network} masqués, gardés tant que la page reste ouverte.",
+      "noNetwork": "Cochez d'abord un réseau pour choisir les formats."
     },
     "usageRights": {
       "label": "Droits d'usage demandés"
@@ -482,7 +488,8 @@
       "add": "Ajouter une langue…"
     },
     "audienceTopics": {
-      "label": "Thématiques visées"
+      "label": "Thématiques visées",
+      "add": "Ajouter une thématique…"
     },
     "audienceBands": {
       "label": "Taille d'audience souhaitée",
@@ -580,6 +587,12 @@
     "organic_repost": "Repost organique : vous republiez le contenu sur vos comptes, sans budget publicitaire",
     "paid_whitelisting": "Whitelisting publicitaire : vous diffusez de la publicité payante depuis le compte du créateur",
     "media_buy": "Achat média : le contenu est diffusé comme publicité de la marque"
+  },
+  "usage_right_short": {
+    "none": "Aucun",
+    "organic_repost": "Republication sur vos comptes",
+    "paid_whitelisting": "Publicité depuis le compte du créateur",
+    "media_buy": "Achat média"
   },
   "usage_duration": {
     "1m": "1 mois",
