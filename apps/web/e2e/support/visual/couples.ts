@@ -2561,6 +2561,211 @@ const BRAND_REVIEW_COUPLES: readonly VisualCouple[] = [
   BRAND_EDIT_COUPLE,
 ];
 
+// « Vérifier et envoyer » and the page sent once of a campaign (RUG-05; E07.6 and E07.7, matrix of E07b-campagne-envoi.md),
+// against proto-campagne.html: the draft of step 1 is opened as the brand would, then the rest of the mockup's campaign
+// is written through the API's own route (the steps are not under test here): with the three gaps of the mockup (the
+// brief, the review delay of the contents, the end of the publication) or whole; the profile waiting for its review
+// is written by the base (the decision of a review is L2C's); the page sent is the answer of a real sending.
+const CAMPAIGN_REVIEW = "[data-review]";
+
+async function writeCampaignForReview(
+  page: Page,
+  complete: boolean,
+): Promise<string> {
+  await openCampaignDraft(page);
+  const id = /\/campagnes\/([0-9a-f-]{36})/u.exec(page.url())?.[1];
+  if (id === undefined) {
+    throw new Error(`no campaign in the address: ${page.url()}`);
+  }
+  const patched = await page.request.patch(
+    `${WEB_ORIGIN}/api/v1/me/campaigns/${id}`,
+    {
+      headers: BRAND_SAME_ORIGIN,
+      data: {
+        // step 1 again: a save the typing left in flight is not waited for by the address opened next
+        title: "Collection solaire 2027",
+        publicSummary:
+          "Nous cherchons des créatrices et créateurs lifestyle pour présenter notre collection de lunettes de soleil 2027, en Reels et en stories, au printemps.",
+        productDescription: "Lunettes de soleil, collection 2027 (6 modèles)",
+        campaignType: "product_placement",
+        productSector: "fashion_accessories",
+        deliverables: [
+          {
+            networkCode: "instagram",
+            formatCode: "instagram_reel",
+            quantity: 1,
+          },
+          {
+            networkCode: "instagram",
+            formatCode: "instagram_story",
+            quantity: 3,
+          },
+        ],
+        usageRights: "organic_repost",
+        usageRightsDuration: "6m",
+        usageRightsTerritoryScope: "worldwide",
+        exclusivity: "none",
+        audienceCountries: ["FR", "BE"],
+        audienceLanguages: ["fr"],
+        audienceTopics: ["fashion", "travel"],
+        productIsSent: true,
+        currency: "EUR",
+        productValueBand: "100_250",
+        creatorKeepsProduct: true,
+        shippingCostsBorneBy: "brand",
+        remunerationKind: "cash",
+        budgetBand: "500_1000",
+        creatorsWanted: 4,
+        applicationsCloseOn: "2027-01-15",
+        contentDueOn: "2027-02-20",
+        startsOn: "2027-03-01",
+        ...(complete
+          ? {
+              brief:
+                "Montrez nos lunettes portées au quotidien, en lumière naturelle, dehors : une balade, une terrasse, un départ en week-end. Citez la collection 2027 et le verre polarisé, sans comparatif de prix. Une vidéo verticale de 30 à 45 secondes, puis trois stories le même jour, avec le lien de la boutique en ligne de la marque.",
+              contentReviewDelay: "5bd",
+              endsOn: "2027-03-31",
+            }
+          : {}),
+      },
+    },
+  );
+  if (!patched.ok()) {
+    throw new Error(`the campaign was refused: ${patched.status()}`);
+  }
+  return id;
+}
+
+/** The profile of the brand of the session sent to the review again, as a change submitted would leave it (D86). */
+async function brandProfileWaiting(page: Page): Promise<void> {
+  const me = (await (
+    await page.request.get(`${WEB_ORIGIN}/api/v1/me`)
+  ).json()) as { email: string };
+  const sql = connectAsMigrationRole({ max: 1 });
+  try {
+    await sql`
+      update profiles.advertiser_profiles
+         set status = 'pending_review', submitted_at = now()
+       where account_id = (select id from identity.accounts where email = ${me.email})`;
+  } finally {
+    await sql.end({ timeout: 1 });
+  }
+}
+
+const CAMPAIGN_REVIEW_MATRIX: VisualCouple["matrix"] = [
+  { name: "E07.6-S01", mockup: "#wz-count", app: `${WIZARD} h1 + span` },
+  { name: "E07.6-S03", mockup: "#hvs", app: `${WIZARD} section h2` },
+  {
+    name: "E07.6-S08",
+    mockup: "#pv-final",
+    app: "[data-review-card] > p:first-child",
+  },
+  {
+    name: "E07.6-S09",
+    mockup: "#pv-final .feedcard",
+    app: "[data-review-feed-card]",
+  },
+  {
+    name: "E07.6-S10",
+    mockup: "#pv-final + a.go",
+    app: "[data-review-preview-link]",
+  },
+  { name: "E07.6-S11", mockup: "#recap section", app: RECAP_SECTION },
+  { name: "E07.6-S12", mockup: "[data-fix]", app: `${RECAP_SECTION} a` },
+  { name: "E07.6-S22", mockup: "#back5", app: "[data-review-back]" },
+  {
+    name: "E07.6-S23",
+    mockup: "#send-help",
+    app: `${CAMPAIGN_REVIEW} > p:last-child`,
+  },
+];
+
+function campaignReviewCouple(
+  state: "verifier" | "verifier-complet" | "profil-attente",
+): VisualCouple {
+  return {
+    id: `E07.6:${state}`,
+    mockup: { file: "proto-campagne.html", state },
+    app: {
+      front: "web",
+      path: "/fr/campagnes",
+      load: { space: "brand", options: {} },
+      ready: `[data-member-main] button`,
+      prepare: async (page) => {
+        const id = await writeCampaignForReview(page, state !== "verifier");
+        if (state === "profil-attente") {
+          await brandProfileWaiting(page);
+        }
+        await reopenBrand(
+          page,
+          `/fr/campagnes/${id}?step=verifier`,
+          "[data-review-feed-card]",
+        );
+      },
+    },
+    structure: { mockup: ".m-page", app: ACCOUNT_PAGE },
+    parts: [],
+    matrix: [
+      ...CAMPAIGN_REVIEW_MATRIX,
+      ...(state === "profil-attente"
+        ? [{ name: "E07.6-S04", mockup: "#d86", app: "[data-review-profile]" }]
+        : [{ name: "E07.6-S21", mockup: "#send", app: "[data-review-send]" }]),
+    ],
+    zones: [{ name: "content", mockup: ".m-page", app: ACCOUNT_PAGE }],
+    masks: [],
+    // The addresses of the links.
+    variables: [/(?<=\/url: ).+/],
+  };
+}
+
+const CAMPAIGN_SENT_COUPLE: VisualCouple = {
+  id: "E07.7:envoyee",
+  mockup: { file: "proto-campagne.html", state: "envoyee" },
+  app: {
+    front: "web",
+    path: "/fr/campagnes",
+    load: { space: "brand", options: {} },
+    ready: `[data-member-main] button`,
+    prepare: async (page) => {
+      const id = await writeCampaignForReview(page, true);
+      await reopenBrand(
+        page,
+        `/fr/campagnes/${id}?step=verifier`,
+        "[data-review-feed-card]",
+      );
+      await page.locator("[data-review-send]").click();
+      await page.locator("[data-sent]").waitFor({ state: "attached" });
+      await page.clock.runFor(SETTLE_DELAY_MS);
+    },
+  },
+  structure: { mockup: ".m-page", app: ACCOUNT_PAGE },
+  parts: [],
+  matrix: [
+    {
+      name: "E07.7-S01",
+      mockup: "#sent-page .page-head",
+      app: "[data-sent] header",
+    },
+    {
+      name: "E07.7-S03",
+      mockup: ".notice--success",
+      app: "[data-sent-notice]",
+    },
+    { name: "E07.7-S04", mockup: ".steps-next", app: "[data-sent] ol" },
+  ],
+  zones: [{ name: "content", mockup: ".m-page", app: ACCOUNT_PAGE }],
+  masks: [],
+  // The addresses of the links, and the time of the sending (the server's, never the frozen clock's).
+  variables: [/(?<=\/url: ).+/, /(?<=aujourd'hui à )\d{1,2}(?: h |:)\d{2}/],
+};
+
+const CAMPAIGN_REVIEW_COUPLES: readonly VisualCouple[] = [
+  campaignReviewCouple("verifier"),
+  campaignReviewCouple("verifier-complet"),
+  campaignReviewCouple("profil-attente"),
+  CAMPAIGN_SENT_COUPLE,
+];
+
 const ENTRY_ROOT = '[data-theme="keo"] > .min-h-dvh';
 const ENTRY_HEADER = `${ENTRY_ROOT} > header`;
 const ENTRY_MAIN = `${ENTRY_ROOT} > main`;
@@ -3134,6 +3339,8 @@ export const VISUAL_COUPLES: readonly VisualCouple[] = [
   CAMPAIGN_STEP_3_COUPLE,
   CAMPAIGN_STEP_4_COUPLE,
   CAMPAIGN_STEP_5_COUPLE,
+  // RUG-05: « Vérifier et envoyer » and the page sent once of a campaign (E07.6, E07.7).
+  ...CAMPAIGN_REVIEW_COUPLES,
 ];
 
 const COUPLE_ID = /^(E\d{2}[a-z]?(?:\.\d)?):([a-z0-9-]+)$/;

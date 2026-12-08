@@ -395,6 +395,18 @@ describe("L3B-fix-1: the way back of the preview returns where it was opened (L3
     expect(previewOriginOf("list")).toEqual({ to: "list" });
   });
 
+  it("returns to the review when the preview was opened from it, its word in the language of the page (RUG-05)", () => {
+    expect(previewOriginQuery("review", "fr")).toBe("?from=verifier");
+    expect(previewOriginQuery("review", "en")).toBe("?from=review");
+    expect(previewOriginQuery(3, "fr")).toBe("?from=3");
+    for (const value of ["verifier", "review"]) {
+      expect(previewOriginOf(value), value).toEqual({
+        to: "campaign",
+        step: "review",
+      });
+    }
+  });
+
   it("returns to the campaign itself when the origin is absent or unknown", () => {
     for (const value of [undefined, "", "0", "6", "step", "LIST", []]) {
       expect(previewOriginOf(value), String(value)).toEqual({

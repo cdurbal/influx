@@ -26,7 +26,7 @@ import { PageBackContext, PageHeader } from "@/components/member/ui/PageHeader";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { ChevronLeftIcon } from "@/components/ui/icons";
 import { Link } from "@/i18n/navigation";
-import { memberPageHref } from "@/lib/member-paths";
+import { memberPageHref, stepQueryOf } from "@/lib/member-paths";
 import { CAMPAIGN_PAGE_CLASSES } from "./campaign-classes";
 import { previewLabelsOf } from "./campaign-preview-labels";
 import {
@@ -103,7 +103,9 @@ function CampaignPreviewView({
     ) : (
       <Link
         href={`${memberPageHref("advertiserCampaign", locale, id)}${
-          origin.step === null ? "" : `?step=${origin.step}`
+          origin.step === null
+            ? ""
+            : `?step=${stepQueryOf(origin.step, locale)}`
         }`}
         className={BACK_LINK_CLASSES}
       >

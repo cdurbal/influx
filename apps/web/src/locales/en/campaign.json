@@ -49,7 +49,7 @@
     "card": {
       "open": "View the campaign",
       "publishedOn": "Published on {date}",
-      "deadline": "Apply before {date}",
+      "deadline": "Applications until {date}",
       "period": {
         "range": "From {from} to {to}",
         "from": "From {from}",
@@ -140,23 +140,14 @@
     "completeProfile": "Complete my profile"
   },
   "publish": {
-    "title": "Submit my campaign",
-    "missing": "{count, plural, one {# piece of information is} other {# pieces of information are}} missing to submit your campaign: {fields}.",
-    "ready": "All the required information is filled in: you can submit your campaign.",
-    "listTitle": "To complete before submitting",
-    "button": "Submit my campaign",
     "busy": "Sending…",
-    "explain": "An INFLUX account manager reviews the campaign before it is published. Once submitted, it cannot be edited during the review.",
-    "sensitiveNotice": "This product category calls for an enhanced review, which may lengthen the review.",
-    "declarationRequired": "Tick this declaration to submit the campaign.",
-    "submittedTitle": "Your campaign is submitted.",
-    "submittedText": "It cannot be edited during the review.",
-    "backToList": "Back to my campaigns",
-    "unavailable": "The campaign could not be submitted right now. Try again in a moment.",
-    "unsaved": "Your last entry is not saved yet. Wait for the save to finish, then submit again.",
-    "invalid": "First correct {count, plural, one {the field that was refused} other {the fields that were refused}}, then submit again:",
-    "locked": "This campaign can no longer be edited: it cannot be submitted again.",
-    "profileRequired": "Publish your brand profile before submitting a campaign."
+    "sensitiveNotice": "This product category calls for a closer review by INFLUX before the campaign opens to creators.",
+    "declarationRequired": "Tick this declaration to send the campaign.",
+    "unavailable": "The campaign could not be sent right now. Try again in a moment.",
+    "unsaved": "Your last entry is not saved yet. Wait for the save to finish, then send again.",
+    "invalid": "First correct {count, plural, one {the field that was refused} other {the fields that were refused}}, then send again:",
+    "locked": "This campaign can no longer be edited: it cannot be sent again.",
+    "profileRequired": "Publish your brand profile before sending a campaign."
   },
   "budget": {
     "bandBrand": "Budget band per creator: the total amount you pay, INFLUX commission included. Only your INFLUX account manager sees it.",
@@ -637,6 +628,53 @@
     "50000_plus": "50,000\u00a0{currency} or more"
   },
   "review": {
-    "title": "Review and send"
+    "title": "Review and send",
+    "lead": "Read your campaign through. An INFLUX account manager reviews it before it opens to creators.",
+    "profile": {
+      "unpublished": "You will be able to have this campaign validated once your profile is published.",
+      "complete": "Complete my brand profile",
+      "pending": "Your brand profile is being reviewed. You will be able to have this campaign validated once your profile is published.",
+      "suspended": "Your brand profile is not published for now: this campaign cannot be sent."
+    },
+    "missing": "{count, plural, one {# detail is} other {# details are}} missing to send your campaign",
+    "missingAnnounce": "{count, plural, one {# detail is} other {# details are}} missing to send your campaign.",
+    "missingItem": "Step {step, number} — {field}",
+    "card": {
+      "title": "What a creator sees in the feed",
+      "link": "See the full record, as a creator does"
+    },
+    "brandPlaceholder": "Your brand",
+    "edit": "Edit",
+    "rows": {
+      "title": "Title"
+    },
+    "productLine": "{sent, select, yes {Product sent, {keeps, select, yes {kept by the creator} other {to be returned by the creator}}, {shipping, select, brand {shipping at your cost} other {shipping at the creator's cost}}} other {No product sent}}",
+    "perCreator": "{band} per creator",
+    "creatorsCount": "{count, plural, one {# creator} other {# creators}}",
+    "internalLegend": "Lines marked “Internal” are never published: only you and your INFLUX account manager see them.",
+    "dates": {
+      "applications": "Applications",
+      "delivery": "Delivery",
+      "publication": "Publication",
+      "until": "until {date}",
+      "range": "from {from} to {to}",
+      "unspecified": "not specified"
+    },
+    "toComplete": "To complete: {field}",
+    "send": "Send to INFLUX for review",
+    "back": "Back to step 5",
+    "afterSend": "Once sent, the campaign can no longer be edited during the review.",
+    "draftKept": "Your draft stays saved and editable."
+  },
+  "sent": {
+    "at": "Sent today at {time}",
+    "text": "Your campaign has been sent to INFLUX. An account manager reviews it; you will receive an e-mail when it opens or if it needs correcting.",
+    "next": {
+      "title": "What happens next",
+      "review": "An INFLUX account manager reviews the campaign: title, summary, brief and budget.",
+      "open": "Once approved, it opens to creators and appears in their feed until {date}."
+    },
+    "searchLink": "Look for creators in the meantime",
+    "listLink": "See my campaigns"
   }
 }

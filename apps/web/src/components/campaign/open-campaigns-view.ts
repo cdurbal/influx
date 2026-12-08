@@ -8,6 +8,8 @@
 // `labels` (the translation files), a code without a label shows as itself.
 import type {
   OpenCampaignCard,
+  OpenCampaignCardBrand,
+  OpenCampaignCardCampaign,
   OpenCampaignSort,
   OpenCampaignsResponse,
 } from "@influx/contracts/open-campaigns";
@@ -318,6 +320,88 @@ export function cardViewOf(
         ? null
         : labels.civilDate(campaign.applicationsCloseOn),
     publishedOn: labels.civilDate(card.publishedOn),
+  };
+}
+
+/**
+ * What the card C48 draws of a campaign (11 RG15 as RUG-00 amends it, D98; RUG-A §4): the title, the brand (its name,
+ * whether it has a logo, its badge « Marque vérifiée » WITH its date, 06 RG53, S-2), the deadline, the deliverables
+ * with the nature of the consideration and « À négocier avec votre commercial » on the same line, the audience
+ * countries and the topics. Nothing else: no size, no sector, no period, no date of publication, no amount, no
+ * counter (RG25, D48, D78). `brand` null (a profile not published, 06 RG73): no name is rebuilt, the card has none.
+ */
+export type FeedCardModel = {
+  /** The trading name; null when the profile is not published (the screen writes its neutral placeholder). */
+  brandName: string | null;
+  hasLogo: boolean;
+  /** « Marque vérifiée le … — … », with its date, while the badge holds. */
+  badge: string | null;
+  title: string | null;
+  /** The deadline of the applications, written as a date; null while there is none. */
+  deadline: string | null;
+  /** The lines of meta, in order: the deliverables with the nature and the notice, the countries, the topics. */
+  meta: string[];
+};
+
+/** The separator of the facts of one line of meta. */
+const META_JOIN = " · ";
+
+/**
+ * The card of a campaign from the creator's own answer alone (the card of the feed, the creator view of the brand's
+ * review: one source, RG102), every value written by `labels`, nothing added and nothing computed.
+ */
+export function feedCardOf(
+  campaign: OpenCampaignCardCampaign,
+  brand: OpenCampaignCardBrand | null,
+  labels: PreviewLabels,
+  countriesLine: (countries: string) => string,
+): FeedCardModel {
+  const work = [
+    ...(campaign.deliverables.length === 0
+      ? []
+      : [
+          campaign.deliverables
+            .map((line) =>
+              labels.deliverable(
+                line.quantity,
+                labels.option("reference.network", line.networkCode),
+                labels.option("reference.format", line.formatCode),
+              ),
+            )
+            .join(JOIN),
+        ]),
+    ...(campaign.remunerationKind === null
+      ? []
+      : [labels.nature(campaign.remunerationKind)]),
+    labels.notice,
+  ].join(META_JOIN);
+  const countries = listText(
+    campaign.audienceCountries.map(labels.country),
+    JOIN,
+  );
+  const topics = listText(
+    campaign.audienceTopics.map((code) =>
+      labels.option("reference.topic", code),
+    ),
+    JOIN,
+  );
+  return {
+    brandName: brand === null ? null : brand.companyName,
+    hasLogo: brand?.hasLogo === true,
+    badge:
+      brand === null || brand.badge === null
+        ? null
+        : labels.badge(brand.badge.since),
+    title: campaign.title,
+    deadline:
+      campaign.applicationsCloseOn === null
+        ? null
+        : labels.civilDate(campaign.applicationsCloseOn),
+    meta: [
+      work,
+      ...(countries === null ? [] : [countriesLine(countries)]),
+      ...(topics === null ? [] : [topics]),
+    ],
   };
 }
 

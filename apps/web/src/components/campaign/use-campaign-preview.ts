@@ -4,7 +4,8 @@
 // (CLAUDE.md §5): the answer of `GET /v1/me/campaigns/:id/creator-view` as it comes, read once at the mount,
 // and the logo of the brand, read once through the profile's own route when the answer says there is one
 // (the one other route this page calls, EC-L3B-08-1: the answer carries a flag, never the image). Nothing is
-// decided here, nothing is rebuilt from the draft.
+// decided here, nothing is rebuilt from the draft. The card of « Vérifier et envoyer » (E07.6, RUG-A §4) reads it at each
+// arrival on the review, once what the pause held is saved (`before`).
 import type { BrandLogo } from "@influx/contracts/brand-profile";
 import type { CampaignCreatorViewResponse } from "@influx/contracts/campaign-creator-view";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -26,6 +27,8 @@ export function useCampaignPreview(
   options: {
     /** The session ended: the shell shows "signed out". */
     onSignedOut: () => void;
+    /** Settled before the read: the save of what the screen still holds (`flush`), so that the answer has it. */
+    before?: () => Promise<void>;
   },
 ): CampaignPreviewState {
   const [phase, setPhase] = useState<PreviewPhase>("loading");
@@ -41,6 +44,7 @@ export function useCampaignPreview(
 
   const load = useCallback(async (): Promise<void> => {
     setPhase("loading");
+    await callbacks.current.before?.();
     const result = await readCampaignCreatorView(id);
     if (result.kind === "ok") {
       setPreview(result.data);

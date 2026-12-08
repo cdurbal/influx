@@ -267,4 +267,26 @@ describe("RUB-T9: the card of the feed (C48)", () => {
     );
     expect(FEED_CARD_CLOSED_CLASSES).not.toContain("hover:");
   });
+
+  it("titles a card standing under a heading of its page, writes the badge's sentence whole, the dashes of a brand not yet shown, and no deadline line without one (E07.6)", () => {
+    const markup = feedCard({
+      brand: "Your brand",
+      logoMissing: "dashed",
+      verified: { text: "Brand verified on 3 November 2026" },
+      titleLevel: "h3",
+      due: undefined,
+    });
+    const id = /<article aria-labelledby="([^"]+)"/.exec(markup)?.[1];
+    expect(markup).toMatch(
+      new RegExp(
+        `<h3 id="${id}"[^>]*><a href="#campaign"[^>]*>Seasonal baskets: three winter recipes</a></h3>`,
+      ),
+    );
+    expect(markup).toContain("Brand verified on 3 November 2026");
+    expect(markup).toContain("border-dashed");
+    expect(markup).not.toContain(">YB<");
+    expect(markup).not.toContain("data-feed-due");
+    expect(markup.match(/<a /g)).toHaveLength(1);
+    expect(feedCard()).not.toContain("border-dashed");
+  });
 });

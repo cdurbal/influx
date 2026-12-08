@@ -211,6 +211,25 @@ describe("RUG-T2: the screen of an address (RUG-A §1)", () => {
     expect(queryOfScreen({ kind: "review" })).toBe("review");
     expect(queryOfScreen({ kind: "record" })).toBeNull();
   });
+
+  it("tells a sending once, by its page E07.7, on the bare address; the record whenever the page is drawn anew (RUG-05)", () => {
+    for (const asked of [null, 2, "review"] as const) {
+      expect(campaignScreenOf("pending_review", [], asked, true)).toEqual({
+        kind: "sent",
+      });
+      expect(campaignScreenOf("pending_review", [], asked)).toEqual({
+        kind: "record",
+      });
+    }
+    // only a campaign that the sending left being reviewed: a draft stays the wizard, a published one its record
+    expect(campaignScreenOf("draft", [], "review", true)).toEqual({
+      kind: "review",
+    });
+    expect(campaignScreenOf("published", [], null, true)).toEqual({
+      kind: "record",
+    });
+    expect(queryOfScreen({ kind: "sent" })).toBeNull();
+  });
 });
 
 describe("RUG-T2: segments, column and minutes (P E07-Q8)", () => {

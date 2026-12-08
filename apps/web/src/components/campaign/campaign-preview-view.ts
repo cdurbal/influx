@@ -11,25 +11,51 @@ import type {
   CampaignCreatorView,
   CampaignCreatorViewResponse,
 } from "@influx/contracts/campaign-creator-view";
+import type { AppLocale } from "@/i18n/routing";
+import {
+  stepOfQuery,
+  stepQueryOf,
+  type WizardStepQuery,
+} from "@/lib/member-paths";
 import type { CampaignStep } from "./campaign-domain";
 import { AVAILABLE_STEPS } from "./campaign-view";
 
 /** The query parameter of the preview that says where it was opened from (L3BU-1). */
 export const PREVIEW_ORIGIN_PARAMETER = "from";
 
-/** The value naming the list of campaigns; a step is named by its number. */
+/** The value naming the list of campaigns; a step is named by its number, the review by its word (RUG-A §1). */
 const PREVIEW_ORIGIN_LIST = "list";
 
-/** Where the way back of the preview leads: the list, or the campaign (at a step when it is known). */
+/** Where the way back of the preview leads: the list, or the campaign (at a step or at its review when it is known). */
 export type PreviewOrigin =
-  { to: "list" } | { to: "campaign"; step: CampaignStep | null };
+  { to: "list" } | { to: "campaign"; step: CampaignStep | "review" | null };
 
-/** The `?from=` a link to the preview carries: the step it leaves, or the list. */
-export function previewOriginQuery(from: CampaignStep | "list"): string {
-  return `?${PREVIEW_ORIGIN_PARAMETER}=${from === "list" ? PREVIEW_ORIGIN_LIST : from}`;
+/**
+ * The `?from=` a link to the preview carries: the step it leaves, the review (« Vérifier et envoyer », E07.6, in the
+ * word of the language), or the list.
+ */
+export function previewOriginQuery(from: CampaignStep | "list"): string;
+export function previewOriginQuery(
+  from: WizardStepQuery | "list",
+  locale: AppLocale,
+): string;
+export function previewOriginQuery(
+  from: WizardStepQuery | "list",
+  locale?: AppLocale,
+): string {
+  const value =
+    from === "list"
+      ? PREVIEW_ORIGIN_LIST
+      : from === "review" && locale !== undefined
+        ? stepQueryOf(from, locale)
+        : String(from);
+  return `?${PREVIEW_ORIGIN_PARAMETER}=${value}`;
 }
 
-/** The origin a `?from=` of the address names; the campaign itself when it names nothing known. */
+/**
+ * The origin a `?from=` of the address names, read as a step of the address is (`stepOfQuery`, RUBS-5: a value of the
+ * enumeration, never copied); the campaign itself when it names nothing known.
+ */
 export function previewOriginOf(
   value: string | string[] | undefined,
 ): PreviewOrigin {
@@ -37,7 +63,11 @@ export function previewOriginOf(
   if (text === PREVIEW_ORIGIN_LIST) {
     return { to: "list" };
   }
-  const step = AVAILABLE_STEPS.find((candidate) => String(candidate) === text);
+  const asked = stepOfQuery(text, AVAILABLE_STEPS.length);
+  const step =
+    asked === "review"
+      ? asked
+      : AVAILABLE_STEPS.find((candidate) => candidate === asked);
   return { to: "campaign", step: step ?? null };
 }
 

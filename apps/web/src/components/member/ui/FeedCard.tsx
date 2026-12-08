@@ -13,7 +13,7 @@ import {
 } from "./feed-card-classes";
 import { LogoPlate } from "./LogoPlate";
 import { StatusBadge } from "./StatusBadge";
-import { VerifiedBadge } from "./VerifiedBadge";
+import { VerifiedBadge, type VerifiedBadgeProps } from "./VerifiedBadge";
 import { passThroughOf, type PassThroughProps } from "./pass-through";
 
 export type FeedCardProps = {
@@ -23,11 +23,22 @@ export type FeedCardProps = {
   brand: string;
   /** The logo of the brand, a URL or a `data:` source; absent, its initials on the plate. */
   logo?: string;
-  /** The dated badge of the brand, whole (« Vérifié · Instagram · 12 novembre 2026 »): never a tick alone (D88). */
-  verified?: { label: string; network: string; date: string };
+  /** What stands for a missing logo: the initials (by default), or the dashes of a brand not yet shown (E07.6). */
+  logoMissing?: "initials" | "dashed";
+  /**
+   * The dated badge of the brand, whole (« Vérifié · Instagram · 12 novembre 2026 »), or its sentence written whole by
+   * the screen (« Marque vérifiée le … », 06 RG53): never a tick alone (D88).
+   */
+  verified?:
+    { label: string; network: string; date: string } | { text: string };
   title: string;
-  /** The deadline of the applications as a delay, already written (« Candidatures : plus que 2 jours »). */
-  due: { label: string; soon?: boolean };
+  /** The level of the title when the card stands under a heading of its page (E07.6: `h3`); a paragraph otherwise. */
+  titleLevel?: "h2" | "h3";
+  /**
+   * The deadline of the applications as a delay, already written (« Candidatures : plus que 2 jours »), or as a date;
+   * absent, no line (a draft without a deadline yet).
+   */
+  due?: { label: string; soon?: boolean };
   /** The lines of meta: the deliverables, the countries and the topics. Never an amount (D78). */
   meta: readonly ReactNode[];
   /** The applications are closed: the card says so in these words and opens nothing (02c, « close »). */
@@ -44,8 +55,10 @@ export function FeedCard({
   href,
   brand,
   logo,
+  logoMissing,
   verified,
   title,
+  titleLevel,
   due,
   meta,
   closed,
@@ -53,7 +66,9 @@ export function FeedCard({
   ...rest
 }: FeedCardProps & PassThroughProps) {
   const titleId = useId();
-  const DueIcon = due.soon === true ? TriangleAlertIcon : ClockIcon;
+  const DueIcon = due?.soon === true ? TriangleAlertIcon : ClockIcon;
+  const Title = titleLevel ?? "p";
+  const badge: VerifiedBadgeProps | undefined = verified;
   return (
     <article
       {...passThroughOf(rest)}
@@ -68,19 +83,20 @@ export function FeedCard({
       <div className={FEED_CARD_BRAND_CLASSES}>
         {/* The plate stands for the name written beside it: hidden, so that the brand is read once. */}
         <span aria-hidden="true">
-          <LogoPlate src={logo} name={brand} size={32} shape="plate" />
+          <LogoPlate
+            src={logo}
+            name={brand}
+            size={32}
+            shape="plate"
+            missing={logoMissing}
+          />
         </span>
         <span className="min-w-0">{brand}</span>
       </div>
-      {verified === undefined ? null : (
-        <VerifiedBadge
-          label={verified.label}
-          network={verified.network}
-          date={verified.date}
-          className="self-start"
-        />
+      {badge === undefined ? null : (
+        <VerifiedBadge {...badge} className="self-start" />
       )}
-      <p id={titleId} className={FEED_CARD_TITLE_CLASSES}>
+      <Title id={titleId} className={FEED_CARD_TITLE_CLASSES}>
         {closed === undefined ? (
           <a href={href} className={FEED_CARD_LINK_CLASSES}>
             {title}
@@ -88,8 +104,12 @@ export function FeedCard({
         ) : (
           title
         )}
-      </p>
-      {closed === undefined ? (
+      </Title>
+      {closed !== undefined ? (
+        <StatusBadge tone="neutral" className="self-start">
+          {closed}
+        </StatusBadge>
+      ) : due === undefined ? null : (
         <p
           data-feed-due={due.soon === true ? "soon" : ""}
           className={feedCardDueClasses(due.soon === true)}
@@ -97,10 +117,6 @@ export function FeedCard({
           <DueIcon aria-hidden="true" className={FEED_CARD_DUE_ICON_CLASSES} />
           {due.label}
         </p>
-      ) : (
-        <StatusBadge tone="neutral" className="self-start">
-          {closed}
-        </StatusBadge>
       )}
       {meta.map((line, index) => (
         <p key={index} className={FEED_CARD_META_CLASSES}>

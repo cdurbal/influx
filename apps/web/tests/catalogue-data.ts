@@ -80,7 +80,6 @@ export const CATALOGUE_MODULES: readonly string[] = [
 /** The modules of RUB with no caller before RUE (RUB-A §7); the screen that wires one removes it. */
 export const UNCALLED_MODULES: readonly string[] = [
   "CardActions",
-  "FeedCard",
   "FilterBar",
   "FiltersDialog",
   "MediaGallery",
@@ -105,7 +104,7 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
       "auth/SignupDetailsStep",
       "brand-profile/BrandProfileScreen",
       "campaign/CampaignFeedScreen",
-      "campaign/CampaignFormScreen",
+      // the form's left with RUG-05 (the loading in C09, the success in E07.7)
       "campaign/CampaignListScreen",
       "campaign/CampaignPreviewScreen",
       "campaign/CampaignRecordScreen",
@@ -130,11 +129,10 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
   {
     name: "an ErrorNotice that is not announced",
     pattern: /<ErrorNotice\b[^>]*?\bannounce=\{false\}/,
-    files: [
-      "campaign/CampaignSubmitPanel",
-      "verification/BrandRequestState",
-      "verification/RequestState",
-    ].map((file) => `${SCREENS}/${file}.tsx`),
+    // the campaign's left with RUG-05 (the review E07.6: the error of the box of RG85 in C19)
+    files: ["verification/BrandRequestState", "verification/RequestState"].map(
+      (file) => `${SCREENS}/${file}.tsx`,
+    ),
   },
   {
     name: "a <details> fold",

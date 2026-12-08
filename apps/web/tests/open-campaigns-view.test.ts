@@ -16,6 +16,7 @@ import {
   cardViewOf,
   DEFAULT_FEED_SORT,
   FEED_SORTS,
+  feedCardOf,
   feedFailureOf,
   feedReducer,
   initialFeedState,
@@ -434,6 +435,65 @@ describe("L3D-T7: the texts of the feed, in both languages", () => {
       for (const forbidden of ["€", "EUR", "%", "net "]) {
         expect(written, forbidden).not.toContain(forbidden);
       }
+    }
+  });
+});
+
+describe("RUG-05: the card C48 of the review is the creator view's alone (RG15 amended, RG102, D78, E07.6)", () => {
+  const countries = (list: string) => `countries:${list}`;
+
+  it("writes the brand with its dated badge, the title, the deadline, then the work with the nature and the notice, the countries, the topics", () => {
+    const { campaign, brand } = card(1);
+    expect(feedCardOf(campaign, brand, LABELS, countries)).toEqual({
+      brandName: "Maison Aurore",
+      hasLogo: true,
+      badge: "badge/2026-10-03T09:00:00.000Z",
+      title: "Campagne 1",
+      deadline: "date/2027-02-10",
+      meta: [
+        "2x reference.network/instagram reference.format/instagram_reel · nature/cash · notice",
+        "countries:country/FR, country/BE",
+        "reference.topic/beauty, reference.topic/fitness",
+      ],
+    });
+  });
+
+  it("rebuilds no brand for a profile not published, draws no line for what a draft lacks, and never a figure", () => {
+    const { campaign } = card(2);
+    const model = feedCardOf(
+      {
+        ...campaign,
+        title: null,
+        deliverables: [],
+        remunerationKind: null,
+        audienceCountries: [],
+        audienceTopics: [],
+        applicationsCloseOn: null,
+      },
+      null,
+      LABELS,
+      countries,
+    );
+    expect(model).toEqual({
+      brandName: null,
+      hasLogo: false,
+      badge: null,
+      title: null,
+      deadline: null,
+      meta: ["notice"],
+    });
+    const written = JSON.stringify(
+      feedCardOf(campaign, card(2).brand, LABELS, countries),
+    );
+    for (const forbidden of [
+      "€",
+      "EUR",
+      "budget",
+      "commission",
+      "companySize",
+      "sector",
+    ]) {
+      expect(written, forbidden).not.toContain(forbidden);
     }
   });
 });

@@ -49,7 +49,7 @@
     "card": {
       "open": "Voir la campagne",
       "publishedOn": "Publiée le {date}",
-      "deadline": "Candidatures avant le {date}",
+      "deadline": "Candidatures jusqu'au {date}",
       "period": {
         "range": "Du {from} au {to}",
         "from": "À partir du {from}",
@@ -140,23 +140,14 @@
     "completeProfile": "Compléter mon profil"
   },
   "publish": {
-    "title": "Soumettre ma campagne",
-    "missing": "Il manque {count, plural, one {# information} other {# informations}} pour soumettre votre campagne : {fields}.",
-    "ready": "Toutes les informations obligatoires sont renseignées : vous pouvez soumettre votre campagne.",
-    "listTitle": "À compléter avant de soumettre",
-    "button": "Soumettre ma campagne",
     "busy": "Envoi en cours…",
-    "explain": "Un commercial INFLUX relit la campagne avant sa publication. Une fois soumise, elle n'est plus modifiable pendant l'examen.",
-    "sensitiveNotice": "La catégorie de ce produit demande une revue renforcée, ce qui peut allonger l'examen.",
-    "declarationRequired": "Cochez cette déclaration pour soumettre la campagne.",
-    "submittedTitle": "Votre campagne est soumise.",
-    "submittedText": "Elle n'est plus modifiable pendant l'examen.",
-    "backToList": "Retour à mes campagnes",
-    "unavailable": "La campagne n'a pas pu être soumise pour le moment. Réessayez dans un instant.",
-    "unsaved": "Votre dernière saisie n'est pas encore enregistrée. Attendez la fin de l'enregistrement, puis soumettez à nouveau.",
-    "invalid": "Corrigez d'abord {count, plural, one {le champ refusé} other {les champs refusés}}, puis soumettez à nouveau :",
-    "locked": "Cette campagne n'est plus modifiable : elle ne peut pas être soumise à nouveau.",
-    "profileRequired": "Publiez votre profil de marque avant de soumettre une campagne."
+    "sensitiveNotice": "La catégorie de ce produit appelle une relecture plus attentive par INFLUX avant l'ouverture aux créateurs.",
+    "declarationRequired": "Cochez cette déclaration pour envoyer la campagne.",
+    "unavailable": "La campagne n'a pas pu être envoyée pour le moment. Réessayez dans un instant.",
+    "unsaved": "Votre dernière saisie n'est pas encore enregistrée. Attendez la fin de l'enregistrement, puis envoyez à nouveau.",
+    "invalid": "Corrigez d'abord {count, plural, one {le champ refusé} other {les champs refusés}}, puis envoyez à nouveau :",
+    "locked": "Cette campagne n'est plus modifiable : elle ne peut pas être envoyée à nouveau.",
+    "profileRequired": "Publiez votre profil de marque avant d'envoyer une campagne."
   },
   "budget": {
     "bandBrand": "Tranche de budget par créateur : ce que vous payez au total, commission INFLUX incluse. Seul votre commercial INFLUX la voit.",
@@ -637,6 +628,53 @@
     "50000_plus": "50\u202f000\u00a0{currency} et plus"
   },
   "review": {
-    "title": "Vérifier et envoyer"
+    "title": "Vérifier et envoyer",
+    "lead": "Relisez votre campagne. Un commercial INFLUX la relit avant de l'ouvrir aux créateurs.",
+    "profile": {
+      "unpublished": "Vous pourrez faire valider cette campagne une fois votre profil publié.",
+      "complete": "Compléter mon profil de marque",
+      "pending": "Votre profil de marque est en cours de validation. Vous pourrez faire valider cette campagne une fois votre profil publié.",
+      "suspended": "Votre profil de marque n'est pas publié pour le moment : cette campagne ne peut pas être envoyée."
+    },
+    "missing": "{count, plural, one {Il manque # information} other {Il manque # informations}} pour envoyer votre campagne",
+    "missingAnnounce": "{count, plural, one {Il manque # information} other {Il manque # informations}} pour envoyer votre campagne.",
+    "missingItem": "Étape {step, number} — {field}",
+    "card": {
+      "title": "Ce que voit un créateur dans le fil",
+      "link": "Voir la fiche complète, comme un créateur"
+    },
+    "brandPlaceholder": "Votre marque",
+    "edit": "Modifier",
+    "rows": {
+      "title": "Titre"
+    },
+    "productLine": "{sent, select, yes {Produit envoyé, {keeps, select, yes {conservé par le créateur} other {à rendre par le créateur}}, {shipping, select, brand {envoi à votre charge} other {envoi à la charge du créateur}}} other {Aucun produit envoyé}}",
+    "perCreator": "{band} par créateur",
+    "creatorsCount": "{count, plural, one {# créateur} other {# créateurs}}",
+    "internalLegend": "Les lignes marquées « Interne » ne sont jamais publiées : seuls vous et votre commercial INFLUX les voient.",
+    "dates": {
+      "applications": "Candidatures",
+      "delivery": "Livraison",
+      "publication": "Publication",
+      "until": "jusqu'au {date}",
+      "range": "du {from} au {to}",
+      "unspecified": "non précisée"
+    },
+    "toComplete": "À compléter : {field}",
+    "send": "Envoyer à INFLUX pour validation",
+    "back": "Revenir à l'étape 5",
+    "afterSend": "Après l'envoi, la campagne n'est plus modifiable pendant la relecture.",
+    "draftKept": "Votre brouillon reste enregistré et modifiable."
+  },
+  "sent": {
+    "at": "Envoyée aujourd'hui à {time}",
+    "text": "Votre campagne est envoyée à INFLUX. Un commercial la relit ; vous recevrez un e-mail à l'ouverture ou s'il faut la corriger.",
+    "next": {
+      "title": "La suite",
+      "review": "Un commercial INFLUX relit la campagne : titre, résumé, brief, budget.",
+      "open": "Une fois validée, elle s'ouvre aux créateurs et apparaît dans leur fil jusqu'au {date}."
+    },
+    "searchLink": "Chercher des créateurs en attendant",
+    "listLink": "Voir mes campagnes"
   }
 }

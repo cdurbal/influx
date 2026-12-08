@@ -23,6 +23,10 @@
 // RUG-03: step 2 draws the deliverables as the networks ticked then a quantity per format (C46), the rights and the
 // exclusivity as radios, the review time as a list; step 3 draws the audience as tags (C23), the sizes, ages and gender in
 // the fold; a format of a network unticked is never sent and comes back when the network is ticked again (E07-Q6, RUG-T3).
+// RUG-05: the review (E07.6) shows what is missing as a summary C20 from the arrival, focused by a refused sending, each
+// name a link to its field; the card of the feed is the creator view's, with no figure (D78, S-7); a field refused is
+// named at the review with a link; the box of RG85 carries the text of the base, never pre-ticked; a profile not
+// published replaces the button by the notice of D86; a sending is told once by E07.7 (E07.6-T01 to T03, E07.7-T01).
 import { connectAsMigrationRole } from "@influx/test-kit/db";
 import type { Page } from "@playwright/test";
 import enBrandProfile from "@/locales/en/brand-profile.json" with { type: "json" };
@@ -761,25 +765,27 @@ test("L3B-E2: the budget, the calendar and the submission in French at 1 440 px:
   // no switch "verified profiles only" (RG79), no field of file
   await expect(page.getByLabel(/profils vérifiés/iu)).toHaveCount(0);
 
-  // A submission from the review sends the brand to the field refused, named in the panel (RG110, L3BU-4; RUG-A §4:
-  // the submission is the review's, the foot of the wizard leads there).
+  // A sending from the review names the fields refused, each a way to its field (RG110, L3BU-4; RUG-A §4: the
+  // submission is the review's, the foot of the wizard leads there; RUG-05: the review stays, E07.6-S24).
   await page.getByRole("button", { name: copy.wizard.toReview }).click();
   await expect(page).toHaveURL(/\?step=verifier$/);
-  const refusedPanel = page.locator("[data-submit-panel]");
-  await refusedPanel.getByRole("button", { name: copy.publish.button }).click();
-  await expect(page).toHaveURL(/\?step=5$/);
-  // both dates of the conflict are refused: the first of the screen takes the focus, both are named at the review
-  await expect(page.locator("#campaign-applicationsCloseOn")).toBeFocused();
-  await page.getByRole("button", { name: copy.wizard.backToReview }).click();
-  await expect(page).toHaveURL(/\?step=verifier$/);
+  const review = page.locator("[data-review]");
+  await review.getByRole("button", { name: copy.review.send }).click();
+  const refused = review.locator("[data-review-refused]");
+  const refusedLink = (key: "applicationsCloseOn" | "startsOn") =>
+    refused.getByRole("link", {
+      name: filled(copy.review.missingItem, {
+        step: 5,
+        field: copy.fields[key].label,
+      }),
+    });
+  // both dates of the conflict are refused and named; the campaign is not sent
   for (const key of ["applicationsCloseOn", "startsOn"] as const) {
-    await expect(
-      refusedPanel.getByRole("button", { name: copy.fields[key].label }),
-    ).toBeVisible();
+    await expect(refusedLink(key)).toBeVisible();
   }
-  await refusedPanel
-    .getByRole("button", { name: copy.fields.startsOn.label })
-    .click();
+  await expect(page).toHaveURL(/\?step=verifier$/);
+  expect((await storedCampaignOf(member.accountId))?.status).toBe("draft");
+  await refusedLink("startsOn").click();
   await expect(page).toHaveURL(/\?step=5$/);
   await expect(page.locator("#campaign-startsOn")).toBeFocused();
 
@@ -836,20 +842,69 @@ test("L3B-E2: the budget, the calendar and the submission in French at 1 440 px:
     wcag22: true,
   });
 
-  // Submit: nothing is missing, the campaign is "being reviewed" and no longer editable (CA4, RG5).
+  // The review: nothing is missing, so no summary; the card a creator reads in the feed is the creator view's, its
+  // title a heading, with the nature and « à négocier » and no figure, band, currency or commission (D78, S-7: the
+  // controls of the box of step 4 are the card's now); the internal lines of the recap are marked (E07.6-T01).
   await page.getByRole("button", { name: copy.wizard.backToReview }).click();
   await expect(page).toHaveURL(/\?step=verifier$/);
-  const panel = page.locator("[data-submit-panel]");
-  await expect(panel.getByText(copy.publish.ready)).toBeVisible();
-  await panel.getByRole("button", { name: copy.publish.button }).click();
-  await expect(page.getByText(copy.publish.submittedTitle)).toBeVisible();
+  await expect(review.locator("[data-review-missing]")).toHaveCount(0);
+  const card = review.locator("[data-review-feed-card]");
   await expect(
-    page.getByText(copy.status.label.pending_review, { exact: true }),
+    card.getByRole("heading", {
+      level: 3,
+      name: "Test de notre nouvelle gamme de soins",
+    }),
   ).toBeVisible();
-  await expect(panel).toHaveCount(0);
+  await expect(card).toContainText(copy.remuneration.cash);
+  await expect(card).toContainText(copy.budget.negotiate);
+  for (const figure of ["1\u202f000", "2\u202f500", "100 à 250", "€", "EUR"]) {
+    await expect(review.locator("[data-review-card]")).not.toContainText(
+      figure,
+    );
+  }
+  await expect(review.locator("[data-review-card]")).not.toContainText(
+    /commission/iu,
+  );
+  await expect(review.locator("[data-internal-line]")).toHaveCount(2);
+  await expect(
+    review.getByRole("link", { name: copy.review.card.link }),
+  ).toHaveAttribute(
+    "href",
+    new RegExp(`/fr/campagnes/${id}/apercu\\?from=verifier$`, "u"),
+  );
+  await expectNoAxeViolation(page, "campaign review, fr, 1440", {
+    wcag22: true,
+  });
+
+  // Sent: the campaign is "being reviewed" and no longer editable (CA4, RG5); E07.7 says it once, its title taken by
+  // the focus, then the record of the campaign (E07.7-T01).
+  await review.getByRole("button", { name: copy.review.send }).click();
+  const sent = page.locator("[data-sent]");
+  await expect(sent.getByText(copy.sent.text)).toBeVisible();
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: "Test de notre nouvelle gamme de soins",
+    }),
+  ).toBeFocused();
+  await expect(
+    sent.getByText(copy.status.label.pending_review, { exact: true }),
+  ).toBeVisible();
+  await expect(sent.locator("ol > li")).toHaveCount(2);
+  await expect(
+    sent.getByRole("link", { name: copy.sent.listLink }),
+  ).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/fr/campagnes/${id}$`, "u"));
+  await expect(review).toHaveCount(0);
   expect((await storedCampaignOf(member.accountId))?.status).toBe(
     "pending_review",
   );
+  // Once: the page drawn again is the record of a campaign being reviewed, never the screen of a sending.
+  await page.reload();
+  await expect(
+    page.getByText(copy.status.label.pending_review, { exact: true }),
+  ).toBeVisible();
+  await expect(page.locator("[data-sent]")).toHaveCount(0);
 });
 
 test("L3B-E2: a submission names what is missing, step by step, with a way to each field, in English at 375 px (CA3, RG4)", async ({
@@ -870,20 +925,51 @@ test("L3B-E2: a submission names what is missing, step by step, with a way to ea
     wholeOffer({ brief: null, audienceTopics: [] }),
   );
   await open(page, `/en/campaigns/${id}?step=review`);
-  const panel = page.locator("[data-submit-panel]");
+  const review = page.locator("[data-review]");
+  const summary = review.locator("[data-review-missing]");
+  const missingLink = (
+    step: number,
+    key: "brief" | "audienceTopics" | "remunerationKind",
+  ) =>
+    summary.getByRole("link", {
+      name: filled(copy.review.missingItem, {
+        step,
+        field: copy.fields[key].label,
+      }),
+    });
 
-  // The button is always there and never disabled; the sentence says how much is missing.
-  const button = panel.getByRole("button", { name: copy.publish.button });
+  // The button is always there and never disabled; the summary says how much is missing from the arrival on, each
+  // name a way to its field (C20, E07.6-T01), and the recap says « To complete » where something is.
+  const button = review.getByRole("button", { name: copy.review.send });
   await expect(button).toBeVisible();
   await expect(button).not.toHaveAttribute("aria-disabled", "true");
   await expect(
-    panel.getByText(
-      /pieces of information are missing to submit your campaign/u,
+    summary.getByText(/details are missing to send your campaign/u),
+  ).toBeVisible();
+  await expect(summary).not.toBeFocused();
+  await expect(missingLink(1, "brief")).toBeVisible();
+  await expect(missingLink(3, "audienceTopics")).toBeVisible();
+  await expect(missingLink(4, "remunerationKind")).toBeVisible();
+  await expect(
+    review.getByText(
+      filled(copy.review.toComplete, {
+        field: copy.fields.brief.label.replace(/^./u, (letter) =>
+          letter.toLowerCase(),
+        ),
+      }),
     ),
   ).toBeVisible();
 
-  // A click names them by step and takes the focus to the first one, in the step that holds it.
+  // A click names them again and takes the focus to the summary; the campaign is not sent.
   await button.click();
+  await expect(summary).toBeFocused();
+  expect((await storedCampaignOf(member.accountId))?.status).toBe("draft");
+  await expectNoAxeViolation(page, "campaign review missing, en, 375", {
+    wcag22: true,
+  });
+
+  // A name in the summary takes the focus to its field, in the step that holds it.
+  await missingLink(1, "brief").click();
   await expect(page).toHaveURL(/\?step=1$/);
   await expect(page.locator("#campaign-brief")).toBeFocused();
   await expect(page.locator("#campaign-brief")).toHaveAttribute(
@@ -897,26 +983,15 @@ test("L3B-E2: a submission names what is missing, step by step, with a way to ea
   await expect(backToReview).toBeInViewport();
   await backToReview.click();
   await expect(page).toHaveURL(/\?step=review$/);
-  await expect(panel.getByText(copy.publish.listTitle)).toBeVisible();
-  for (const key of ["brief", "audienceTopics", "remunerationKind"] as const) {
-    await expect(
-      panel.getByRole("button", { name: copy.fields[key].label }),
-    ).toBeVisible();
-  }
-  await expectNoAxeViolation(page, "campaign submit list, en, 375", {
-    wcag22: true,
-  });
 
-  // A name in the list is a way to its field, in another step.
-  await panel
-    .getByRole("button", { name: copy.fields.audienceTopics.label })
-    .click();
+  // Another name, another step.
+  await missingLink(3, "audienceTopics").click();
   await expect(page).toHaveURL(/\?step=3$/);
   await expect(page.locator("#campaign-audienceTopics")).toBeFocused();
   expect((await storedCampaignOf(member.accountId))?.status).toBe("draft");
 });
 
-test("L3B-E2: a sensitive category is refused without its declaration, then accepted once the box is ticked, never pre-ticked (CA56, RG85)", async ({
+test("L3B-E2: a sensitive category is refused without its declaration, then accepted once the box is ticked, never pre-ticked; a profile not published replaces the sending by its notice (CA56, RG85, CA2, D86, E07.6-T02, T03)", async ({
   page,
 }) => {
   const copy = COPY.fr;
@@ -928,7 +1003,6 @@ test("L3B-E2: a sensitive category is refused without its declaration, then acce
     sessions: ["chrome.windows"],
   });
   ownBrand(member.accountId);
-  await publishProfile(member.accountId);
   const id = await draftThroughApi(
     page,
     wholeOffer({
@@ -940,20 +1014,67 @@ test("L3B-E2: a sensitive category is refused without its declaration, then acce
       ...WHOLE_BUDGET_AND_CALENDAR,
     }),
   );
+
+  // The profile not published (D86, E07.6-T02): the notice says why and leads to the profile, no button of sending,
+  // the draft kept; the API refuses a sending all the same (CA2).
   await open(page, `/fr/campagnes/${id}?step=verifier`);
-  const panel = page.locator("[data-submit-panel]");
-  await expect(panel.getByText(copy.publish.sensitiveNotice)).toBeVisible();
-  const box = panel.getByRole("checkbox");
+  const review = page.locator("[data-review]");
+  const notice = review.locator('[data-review-profile="unpublished"]');
+  await expect(notice.getByText(copy.review.profile.unpublished)).toBeVisible();
+  await expect(
+    notice.getByRole("link", { name: copy.review.profile.complete }),
+  ).toBeVisible();
+  await expect(
+    review.getByRole("button", { name: copy.review.send }),
+  ).toHaveCount(0);
+  await expect(review.getByText(copy.review.draftKept)).toBeVisible();
+  const refused = await page.request.post(`/api/v1/me/campaigns/${id}/submit`, {
+    data: { declarationLocale: "fr" },
+    headers: SAME_ORIGIN,
+  });
+  expect(refused.status()).toBe(409);
+  expect(await refused.text()).toContain("profile_not_published");
+  expect((await storedCampaignOf(member.accountId))?.status).toBe("draft");
+
+  // Published: the button is back; the box of RG85 carries the exact text of the base and is never pre-ticked (T03).
+  await publishProfile(member.accountId);
+  await reload(page);
+  await expect(review.locator("[data-review-profile]")).toHaveCount(0);
+  const read = await page.request.get(`/api/v1/me/campaigns/${id}`);
+  const declarations = (
+    (await read.json()) as {
+      references: {
+        authorizationDeclarations: { locale: string; body: string }[];
+      };
+    }
+  ).references.authorizationDeclarations;
+  const text = (
+    declarations.find((entry) => entry.locale === "fr") ?? declarations[0]
+  )?.body;
+  expect(text).toBeTruthy();
+  const declaration = review.locator("[data-review-declaration]");
+  await expect(
+    declaration.getByText(copy.publish.sensitiveNotice),
+  ).toBeVisible();
+  const box = declaration.getByRole("checkbox", { name: text });
   await expect(box).not.toBeChecked();
 
-  await panel.getByRole("button", { name: copy.publish.button }).click();
-  await expect(panel.getByText(copy.publish.declarationRequired)).toBeVisible();
+  await review.getByRole("button", { name: copy.review.send }).click();
+  await expect(
+    declaration.getByText(copy.publish.declarationRequired),
+  ).toBeVisible();
   await expect(box).toBeFocused();
+  await expect(box).toHaveAttribute("aria-invalid", "true");
   expect((await storedCampaignOf(member.accountId))?.status).toBe("draft");
 
   await box.check();
-  await panel.getByRole("button", { name: copy.publish.button }).click();
-  await expect(page.getByText(copy.publish.submittedTitle)).toBeVisible();
+  await review.getByRole("button", { name: copy.review.send }).click();
+  await expect(
+    page.locator("[data-sent]").getByText(copy.sent.text),
+  ).toBeVisible();
+  await expect(
+    page.locator("[data-sent]").getByText(copy.publish.sensitiveNotice),
+  ).toBeVisible();
   const stored = await storedCampaignOf(member.accountId);
   expect(stored?.status).toBe("pending_review");
   expect(stored?.declared).toBe(true);

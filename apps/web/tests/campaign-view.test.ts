@@ -907,22 +907,24 @@ describe("the texts of the budget: the brand's band, the creator's mention, no f
     }
   });
 
+  // RUG-05: the review E07.6 says what is missing (`review.missing`, one link per field `review.missingItem`), the button
+  // is « Envoyer » (`review.send`), the sending is told by E07.7 (`sent.text`); « soumettre » became « envoyer ».
   it("says in words what a missing submission and a sent one are, both languages", () => {
     for (const copy of [frCampaign, enCampaign]) {
-      for (const key of [
-        "missing",
-        "ready",
-        "button",
-        "submittedTitle",
-        "declarationRequired",
-        "unsaved",
-        "invalid",
-      ] as const) {
-        expect(copy.publish[key].length, key).toBeGreaterThan(10);
+      for (const text of [
+        copy.review.missing,
+        copy.review.afterSend,
+        copy.review.send,
+        copy.sent.text,
+        copy.publish.declarationRequired,
+        copy.publish.unsaved,
+        copy.publish.invalid,
+      ]) {
+        expect(text.length, text).toBeGreaterThan(10);
       }
     }
-    expect(frCampaign.publish.missing).toContain("{count, plural");
-    expect(frCampaign.publish.missing).toContain("{fields}");
+    expect(frCampaign.review.missing).toContain("{count, plural");
+    expect(frCampaign.review.missingItem).toContain("{field}");
   });
 });
 

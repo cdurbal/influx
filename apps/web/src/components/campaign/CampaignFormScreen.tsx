@@ -6,9 +6,10 @@
 // (`?step=`, written by `history` and read by `useSearchParams`, the page reloading nothing); a draft without one opens
 // on its first step with a gap, the review when nothing is missing; the focus and an announcement follow each change of
 // screen, never the first load. Every hook lives here, above the steps, so that a change of step loses nothing
-// (`flush()` sends what the pause still holds). Until RUG-07 a campaign the brand no longer writes reads as the record
-// of the transition (RUG-A §4): its state, its passages, its five steps set; until RUG-05 the review is the panel of
-// the submission as it was. This file draws; the state is use-campaign.ts, the rules campaign-steps.ts,
+// (`flush()` sends what the pause still holds). The review is « Vérifier et envoyer » (E07.6, CampaignReview.tsx), the
+// sending is told once by « Campagne envoyée » (E07.7, CampaignSent.tsx, a flag of memory); until RUG-07 a campaign the
+// brand no longer writes reads as the record of the transition (RUG-A §4): its state, its passages, its five steps set.
+// This file draws; the state is use-campaign.ts, the rules campaign-steps.ts,
 // campaign-view.ts and apps/api. The page of a brand: a creator, another brand's campaign and an identifier that is
 // nobody's all reach a page that does not exist, as the API answers (T14). No amount is entered, shown or computed
 // (CLAUDE.md §2, D78).
@@ -45,12 +46,13 @@ import { LayerBadge } from "@/components/member/ui/LayerBadge";
 import { Notice } from "@/components/member/ui/Notice";
 import { PageBackContext, PageHeader } from "@/components/member/ui/PageHeader";
 import type { SaveStatusProps } from "@/components/member/ui/SaveStatus";
+import { Skeleton } from "@/components/member/ui/Skeleton";
 import { StatusBadge } from "@/components/member/ui/StatusBadge";
 import { Wizard } from "@/components/member/ui/Wizard";
 import { SECTION_TITLE } from "@/components/member/ui/heading-classes";
 import { cn } from "@/components/ui/class-names";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
-import { ChevronLeftIcon } from "@/components/ui/icons";
+import { ChevronLeftIcon, TriangleAlertIcon } from "@/components/ui/icons";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import {
@@ -68,8 +70,9 @@ import { CampaignBudgetFields } from "./CampaignBudgetFields";
 import { CampaignCalendarFields } from "./CampaignCalendarFields";
 import { CampaignLifecyclePanel } from "./CampaignLifecyclePanel";
 import { CampaignOfferFields } from "./CampaignOfferFields";
+import { CampaignReview } from "./CampaignReview";
+import { CampaignSent } from "./CampaignSent";
 import { CampaignStatusText } from "./CampaignStatusText";
-import { CampaignSubmitPanel, useSubmission } from "./CampaignSubmitPanel";
 import {
   CampaignWorkFields,
   type DeliverablesState,
@@ -152,9 +155,7 @@ function CampaignFormView({ id }: { id: string }) {
             </Button>
           </div>
         ) : (
-          <p role="status" className="text-sm text-text-secondary">
-            {t("form.loading")}
-          </p>
+          <Skeleton shape="field" count={3} label={t("form.loading")} />
         )}
       </>
     );
@@ -216,10 +217,12 @@ function LoadedCampaign({
   const searchParams = useSearchParams();
   const askedValue = searchParams.get(STEP_QUERY_PARAMETER);
   const asked = stepOfQuery(askedValue, CAMPAIGN_WIZARD_STEPS.length);
+  // E07.7 once, right after a sending from this page: the flag is the memory of that sending (E07-Q21).
   const screen = campaignScreenOf(
     campaign.status,
     campaign.missingRequired,
     asked,
+    state.submitState === "done",
   );
   const screenKey = screenKeyOf(screen);
   const goTo = useCallback(
@@ -385,20 +388,10 @@ function LoadedCampaign({
   ]);
   useEffect(() => () => showProfileSteps(null), [showProfileSteps]);
 
-  /** A way to a field (the names of what is missing): its step opens, its control takes the focus. */
-  const goToField = useCallback(
-    (target: CampaignStep, key: DraftKey) => {
-      const control = controlIdOf(key);
-      if (screen.kind === "step" && screen.step === target) {
-        document.getElementById(control)?.focus();
-        return;
-      }
-      pendingFocus.current = control;
-      goTo(target);
-    },
-    [goTo, screen],
-  );
-  const submission = useSubmission(state, campaign, goToField);
+  /** A link to a field was followed (the names of what is missing): its control takes the focus once its step is drawn. */
+  const focusField = useCallback((key: DraftKey) => {
+    pendingFocus.current = controlIdOf(key);
+  }, []);
 
   const layerId = useId();
   const fields: CampaignFieldsProps = {
@@ -409,6 +402,10 @@ function LoadedCampaign({
     options,
     change: state.change,
   };
+
+  if (screen.kind === "sent") {
+    return <CampaignSent campaign={campaign} locale={locale} />;
+  }
 
   if (screen.kind === "record") {
     return (
@@ -460,14 +457,14 @@ function LoadedCampaign({
   let content: ReactNode;
   switch (current) {
     case "review":
-      // RUG-A §4: the submission as it was until RUG-05 (the missing fields as ways, RG85, one sending at a time).
       content = (
-        <CampaignSubmitPanel
+        <CampaignReview
           state={state}
           campaign={campaign}
           draft={draft}
-          submission={submission}
-          onGoTo={goToField}
+          locale={locale}
+          onFieldLink={focusField}
+          onBack={() => moveTo(5)}
         />
       );
       break;
@@ -525,7 +522,13 @@ function LoadedCampaign({
         status={
           <div className="flex flex-col gap-2">
             <p className="flex flex-wrap items-center gap-2 text-sm text-text-secondary">
-              <StatusBadge tone={STATUS_TONES[campaign.status]}>
+              {/* E07-Q18: « À corriger » with its triangle, never the colour alone. */}
+              <StatusBadge
+                tone={STATUS_TONES[campaign.status]}
+                icon={
+                  campaign.status === "rejected" ? TriangleAlertIcon : undefined
+                }
+              >
                 {t(`status.label.${campaign.status}`)}
               </StatusBadge>
               <span
@@ -586,7 +589,7 @@ function LoadedCampaign({
         }
         intro={
           current === "review"
-            ? undefined
+            ? t("review.lead")
             : t(`form.steps.${current}.lead`, {
                 minutes: CAMPAIGN_STEP_MINUTES[current],
               })
@@ -696,7 +699,7 @@ function StepFields({
 
 /**
  * The record of the transition (RUG-A §4), until RUG-07 draws E18: the state in words (CA74), the passages of a
- * published campaign, the success of a submission told once, and the five steps, set.
+ * published campaign, and the five steps, set. The success of a sending is E07.7's (CampaignSent.tsx).
  */
 function TransitionalRecord({
   state,
@@ -731,7 +734,6 @@ function TransitionalRecord({
         onChanged={state.adoptCampaign}
         onStale={state.refreshCampaign}
       />
-      {state.submitState === "done" ? <Submitted /> : null}
       <Notice tone="info">{t("form.locked")}</Notice>
       <fieldset disabled className={CAMPAIGN_FIELDSET_CLASSES}>
         {CAMPAIGN_WIZARD_STEPS.map((step) => (
@@ -783,34 +785,5 @@ function TransitionalRecord({
         ))}
       </fieldset>
     </>
-  );
-}
-
-/**
- * The success of a submission (17 §4.3 "succès"), told once on the record of the transition until RUG-05 draws E07.7:
- * the state in its own words, what follows and the way back to the list. The button it replaces is gone, so the focus
- * comes here.
- */
-function Submitted() {
-  const t = useTranslations("campaign");
-  const locale = useLocale();
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    ref.current?.focus();
-  }, []);
-  return (
-    <div ref={ref} tabIndex={-1} role="status">
-      <Notice tone="success" announce={false}>
-        <p className="font-semibold">{t("publish.submittedTitle")}</p>
-        <p>{t("status.pending")}</p>
-        <p>{t("publish.submittedText")}</p>
-        <Link
-          href={memberPageHref(CAMPAIGNS_PAGE, locale)}
-          className="mt-2 inline-block underline"
-        >
-          {t("publish.backToList")}
-        </Link>
-      </Notice>
-    </div>
   );
 }

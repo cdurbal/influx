@@ -166,24 +166,31 @@ export function isStepStarted(
 // --- The screen an address opens (RUG-A §1) -------------------------------------------------------------------------
 
 /**
- * What the address of a campaign shows: a step of the wizard, the review before sending (E07.6), or the record of a
- * campaign the brand no longer writes (from RUG-07, E18; until then the record of the transition, RUG-A §4).
+ * What the address of a campaign shows: a step of the wizard, the review before sending (E07.6), the page told once
+ * right after the sending (E07.7), or the record of a campaign the brand no longer writes (from RUG-07, E18; until then
+ * the record of the transition, RUG-A §4).
  */
 export type CampaignScreen =
   | { kind: "step"; step: CampaignStep }
   | { kind: "review" }
+  | { kind: "sent" }
   | { kind: "record" };
 
 /**
  * The screen of an address for a state (RUG-A §1): a draft, and until RUG-07 a refused campaign, has the wizard (the
- * step asked, the review asked, else the first step with a gap, else the review); every other state has its record,
- * whatever the address. An unreadable step counts as absent (`stepOfQuery`).
+ * step asked, the review asked, else the first step with a gap, else the review); a campaign the brand has just sent
+ * from this page reads as « Campagne envoyée » (`justSent`, a flag of memory: reloaded or left, the record, E07-Q21);
+ * every other state has its record, whatever the address. An unreadable step counts as absent (`stepOfQuery`).
  */
 export function campaignScreenOf(
   status: CampaignStatus,
   missing: readonly CampaignRequiredField[],
   asked: WizardStepQuery | null,
+  justSent = false,
 ): CampaignScreen {
+  if (status === "pending_review" && justSent) {
+    return { kind: "sent" };
+  }
   if (status !== "draft" && status !== "rejected") {
     return { kind: "record" };
   }
@@ -197,13 +204,17 @@ export function campaignScreenOf(
   return first === null ? { kind: "review" } : { kind: "step", step: first };
 }
 
-/** What the address should say of a screen: the step, the review, or nothing for the record (`?step` cleared). */
+/**
+ * What the address should say of a screen: the step, the review, or nothing for the page sent and the record (`?step`
+ * cleared, the bare address of the campaign).
+ */
 export function queryOfScreen(screen: CampaignScreen): WizardStepQuery | null {
   switch (screen.kind) {
     case "step":
       return screen.step;
     case "review":
       return "review";
+    case "sent":
     case "record":
       return null;
   }
@@ -230,7 +241,7 @@ export function campaignStepStatesOf(
 
 /**
  * The steps the column lists under « Campagnes » (F0 Q4 a, D97): the five steps and « Vérifier et envoyer » on a step
- * or on the review, current on the review; nothing on the record. The states are the segments'.
+ * or on the review, current on the review; nothing on the page sent nor on the record. The states are the segments'.
  */
 export function campaignColumnOf(
   screen: CampaignScreen,
