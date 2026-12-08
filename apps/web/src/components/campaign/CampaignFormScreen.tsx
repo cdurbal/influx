@@ -68,7 +68,6 @@ import { CampaignBudgetFields } from "./CampaignBudgetFields";
 import { CampaignCalendarFields } from "./CampaignCalendarFields";
 import { CampaignLifecyclePanel } from "./CampaignLifecyclePanel";
 import { CampaignOfferFields } from "./CampaignOfferFields";
-import { CampaignProductFields } from "./CampaignProductFields";
 import { CampaignStatusText } from "./CampaignStatusText";
 import { CampaignSubmitPanel, useSubmission } from "./CampaignSubmitPanel";
 import {
@@ -593,7 +592,7 @@ function LoadedCampaign({
               })
         }
         badge={
-          current === 1 || current === 2 || current === 3 ? (
+          current !== 4 && current !== "review" ? (
             <LayerBadge
               id={layerId}
               layer="public"
@@ -663,9 +662,8 @@ function LoadedCampaign({
 }
 
 /**
- * The fields of steps 2 to 5: steps 2 and 3 as RUG-03 draws them, under the label of the layer of their step
- * (`layerId`); steps 4 and 5 as they were (RUG-A §4) until RUG-04 redraws them, step 4 holding the product sent at its
- * head, above the budget.
+ * The fields of steps 2 to 5, under the label of the layer of their step (`layerId`); step 4 tells the layer of each of
+ * its two blocks itself (the public one, then the box of what is never published, E07-Q12).
  */
 function StepFields({
   step,
@@ -690,14 +688,9 @@ function StepFields({
     case 3:
       return <CampaignAudienceFields {...fields} stepLayerId={layerId} />;
     case 4:
-      return (
-        <>
-          <CampaignProductFields {...fields} />
-          <CampaignBudgetFields {...fields} />
-        </>
-      );
+      return <CampaignBudgetFields {...fields} />;
     case 5:
-      return <CampaignCalendarFields {...fields} />;
+      return <CampaignCalendarFields {...fields} stepLayerId={layerId} />;
   }
 }
 
@@ -763,7 +756,7 @@ function TransitionalRecord({
                 />
                 <CampaignOfferFields {...fields} stepLayerId={layerId} />
               </>
-            ) : step === 2 || step === 3 ? (
+            ) : step === 2 || step === 3 || step === 5 ? (
               <>
                 <LayerBadge
                   id={`${layerId}-${step}`}

@@ -15,6 +15,7 @@ import {
   afterSave,
   applyChange,
   AVAILABLE_STEPS,
+  civilDayOf,
   completeDeliverables,
   controlIdOf,
   dateConflictsOf,
@@ -34,7 +35,9 @@ import {
   missingErrors,
   missingGroups,
   missingKeyOf,
+  orderErrorOnLaterDateOf,
   passageFailureKeyOf,
+  pastDatesOf,
   planPatch,
   RELATED_ERROR_KEYS,
   sameValue,
@@ -50,6 +53,11 @@ import {
   missingOfStep,
   STEP_OF_KEY,
 } from "@/components/campaign/campaign-steps";
+import {
+  dateOrderOf,
+  formatDateIso,
+  parseDateText,
+} from "@/components/member/ui/date-field-format";
 
 const CAMPAIGN: CampaignResponse = {
   id: "7d6f1c43-6a0c-4cc4-9f0b-1c1f5f6d2a10",
@@ -623,6 +631,64 @@ describe("the calendar: the order of the four dates and the length of the period
     expect(
       planPatch({ ...sound, endsOn: "2028-03-01" }, sound).refused,
     ).toEqual({});
+  });
+
+  it("writes an order broken once, under the later date of the pair, and keeps the other refusals as they are", () => {
+    const draft = { ...sound, startsOn: "2027-02-01" };
+    const errors = {
+      applicationsCloseOn: "dateOrder",
+      contentDueOn: "dateOrder",
+      startsOn: "dateOrder",
+      endsOn: "windowTooLong",
+      title: "tooLong",
+    } as const;
+    expect(orderErrorOnLaterDateOf(errors, draft)).toEqual({
+      startsOn: "dateOrder",
+      endsOn: "windowTooLong",
+      title: "tooLong",
+    });
+    // nothing in conflict: nothing is written under a date
+    expect(orderErrorOnLaterDateOf({ startsOn: "dateOrder" }, sound)).toEqual(
+      {},
+    );
+  });
+
+  it("tells a date already past on the day the page opened as a warning, never a refusal (RG71, E07.5-T01)", () => {
+    const draft = { ...sound, applicationsCloseOn: "2027-01-31" };
+    expect([...pastDatesOf(draft, "2027-02-15")]).toEqual([
+      "applicationsCloseOn",
+    ]);
+    // the very day is not past; a date not entered is none
+    expect([...pastDatesOf(draft, "2027-01-31")]).toEqual([]);
+    expect([...pastDatesOf(EMPTY, "2030-01-01")]).toEqual([]);
+    // told, and still sent: the examination refuses it, not the form
+    expect(planPatch(draft, { ...sound }).body).toEqual({
+      applicationsCloseOn: "2027-01-31",
+    });
+  });
+
+  it("reads the civil day of a clock as the device of the brand says it, without a zone", () => {
+    expect(civilDayOf(new Date(2027, 0, 5, 23, 59))).toBe("2027-01-05");
+    expect(civilDayOf(new Date(2027, 11, 31, 0, 1))).toBe("2027-12-31");
+  });
+
+  it("writes and reads the date as day, month, year in French and in English, the model told in the words of each (C47, D25)", () => {
+    expect(frCampaign.field.dateFormat).toBe("jj/mm/aaaa");
+    expect(enCampaign.field.dateFormat).toBe("dd/mm/yyyy");
+    for (const [locale, copy] of [
+      ["fr", frCampaign],
+      ["en", enCampaign],
+    ] as const) {
+      const order = dateOrderOf(locale);
+      expect(formatDateIso("2027-01-15", order)).toBe("15/01/2027");
+      expect(parseDateText("15/01/2027", order)).toBe("2027-01-15");
+      // the day first: the 13th month does not exist, whatever the language
+      expect(parseDateText("01/13/2027", order)).toBeNull();
+      expect(copy.errors.dateFormat).toContain("{format}");
+      expect(copy.errors.dateFormat).toContain("{example}");
+      // a warning of the form tells no figure (no delay, no amount)
+      expect(copy.errors.datePast).not.toMatch(/\d/u);
+    }
   });
 
   it("settles the refusal of a date by a change of another one", () => {

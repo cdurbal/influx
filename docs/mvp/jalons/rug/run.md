@@ -11,7 +11,7 @@
 | X1 | X1.md | commit | sonnet | high | dev-react-node | fait | member/wizard-steps.ts : états, compte, minutes, colonne ; enveloppes gardées, tests inchangés ; started reporté à 02 |
 | 02 | 02.md | commit | opus | high | dev-react-node | fait | C41, ?step= résolu, colonne sous Campagnes ; table étape/champ en apps/web, domaine intact ; E07.1 pli + C24 ; RUG-T1 8 clés ; écarts T4 soumis à F1 ; I-4 dû |
 | 03 | 03.md | commit | sonnet | high | dev-react-node | fait | C46 par réseau avec quantités ; format décoché jamais envoyé, gardé en session (RUG-T3) ; C23 pays, langues, thèmes ; écarts etape-2 et 3 soumis à F1 |
-| 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | |
+| 04 | 04.md | commit | sonnet | high | dev-react-node | fait | E07.4 : nature et nombre publics, devise et tranches en C24 ; E07.5 : C47 quatre dates, repli facultatif ; aperçu D78 reporté ; écarts soumis à F1 ; I-4 dû |
 | 05 | 05.md | commit | opus | high | dev-react-node | à faire | |
 | 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | |
 | 07 | 07.md | commit | sonnet | high | dev-react-node | à faire | |

@@ -1,41 +1,48 @@
 "use client";
 
-// Step 4 of the campaign form, "Le budget" (docs/mvp/17 §4.3, M3; 09 RG55 to RG66 under the pilot
-// regime of D78, extended to Lot 3 by the founder on 2026-11-13; jalons/l3b, commit 10). The brand
-// states the nature of the consideration and the number of creators wanted, then, in a box that says
-// "Interne — jamais publié", the currency and the BAND of budget per creator it pays in total,
-// commission included (the help `budget.bandBrand`, told before the choice, CA37): a band of the grid
-// of the currency, never an amount, seen by the brand and its INFLUX account manager alone. "Gift
-// only" asks no band (RG63, CA76). The last block shows what a creator sees of this budget: the
-// nature and "À négocier avec votre commercial" (`budget.negotiate`), no amount, no band, no net
-// (D48, D78). No percentage and no commission figure is written anywhere on this step. The total
-// budget of RG55 is not typed here (EC-L3B-10-1: the conversion of a typed amount into the minor unit
-// is the exemption of T16.6, which no function holds yet). Fields display the draft and report a
-// change: the rules are campaign-view.ts's and apps/api's. The box ends on the way to the preview of what a
-// creator sees (L3B, commit 11), the page that shows it for real.
-import { useLocale, useTranslations } from "next-intl";
-import { TEXT_LINK_CLASSES } from "@/components/auth/auth-classes";
+// Step 4 of the wizard of a campaign, « Le budget » (E07.4; docs/mvp/17 §4.3, M3; 09 RG24, RG29 to RG31, RG55 to RG66, RG83
+// under the pilot regime of D78, extended to Lot 3 by the founder on 2026-11-13; jalons/rug, commit 04, modele-po.md
+// E07-Q9, E07-Q12, modele-ux.md §2, modele-secu.md §1, S-1): two blocks, each told by its own label of the layer.
+// The first is PUBLIC (C14 `wrap`, « Publié »): whether a product is sent and, if it is, whether the creator keeps it and
+// who bears the shipping; then the nature of the compensation and the number of creators wanted, which a creator reads
+// (RG98, S-1: never in the box below). The second is the box of what is never published (C24): the currency, the BAND of
+// the value of the product and the BAND of budget per creator the brand pays in total, commission included (the help
+// `budget.bandBrand`, told before the choice, CA37), seen by the brand and its INFLUX account manager alone (D78): a band of
+// the grid of the currency, never an amount (RU-31). « Gift only » asks no band (RG63, CA76). The box ends on « À
+// négocier avec votre commercial » (D48). No percentage and no commission figure is written on this step (CLAUDE.md §2);
+// the total budget of RG55 is not typed here (EC-L3B-10-1: the conversion of a typed amount into the minor unit is the
+// exemption of T16.6, which no function holds yet). What a creator sees is read at the preview, never rebuilt here
+// (RG102). Fields display the draft and report a change: the rules are campaign-view.ts's and apps/api's.
+import { useTranslations } from "next-intl";
+import { useId } from "react";
+import { ChoiceGroup } from "@/components/member/ui/ChoiceGroup";
+import { FieldGrid } from "@/components/member/ui/Field";
+import { InternalZone } from "@/components/member/ui/InternalZone";
+import { LayerBadge } from "@/components/member/ui/LayerBadge";
 import { Notice } from "@/components/member/ui/Notice";
 import { SingleChoiceField } from "@/components/member/ui/SingleChoiceField";
-import { CARD_TITLE } from "@/components/member/ui/heading-classes";
-import { Link } from "@/i18n/navigation";
-import { memberPageHref } from "@/lib/member-paths";
+import {
+  answerToCode,
+  codeToAnswer,
+  yesNoOptions,
+} from "@/components/member/ui/yes-no-answer";
+import {
+  CAMPAIGN_CONDITIONAL_CLASSES,
+  CAMPAIGN_STEP_BLOCK_CLASSES,
+} from "./campaign-classes";
 import {
   CAMPAIGN_CREATORS_WANTED_MAX,
   CAMPAIGN_CREATORS_WANTED_MIN,
 } from "./campaign-domain";
-import { CAMPAIGN_CARD_CLASSES } from "./campaign-classes";
 import {
   useCampaignFieldTexts,
   type CampaignFieldsProps,
 } from "./campaign-field-texts";
 import { bandOptionsOf } from "./campaign-options";
-import { previewOriginQuery } from "./campaign-preview-view";
 import { controlIdOf, isGiftOnly } from "./campaign-view";
 import { CountField } from "./CountField";
 
 export function CampaignBudgetFields({
-  campaign,
   references,
   draft,
   errors,
@@ -43,23 +50,73 @@ export function CampaignBudgetFields({
   change,
 }: CampaignFieldsProps) {
   const t = useTranslations("campaign");
-  const locale = useLocale();
-  const tBrand = useTranslations("brandProfile");
   const texts = useCampaignFieldTexts(errors, draft);
+  const publicId = useId();
+  const noticeId = useId();
   const bands = bandOptionsOf(t, references, draft.currency);
   const giftOnly = isGiftOnly(draft);
-  const nature = options.remunerations.find(
-    (option) => option.code === draft.remunerationKind,
-  );
+  const currencyAsked = draft.currency === null;
+  const yesNo = yesNoOptions(t("field.yes"), t("field.no"));
+  // The label of the block tells its layer: no field draws its own (E07.1-CA12).
+  const open = { "aria-describedby": publicId, layerShown: false };
+  // The box tells its own, in its body, read before each of its fields (E07-Q12, S §1).
+  const internal = { "aria-describedby": noticeId, layerShown: false };
   return (
     <>
-      <section
-        aria-labelledby="campaign-block-remuneration"
-        className={CAMPAIGN_CARD_CLASSES}
-      >
-        <h3 id="campaign-block-remuneration" className={CARD_TITLE}>
-          {t("form.blocks.remuneration")}
-        </h3>
+      <div className={CAMPAIGN_STEP_BLOCK_CLASSES} data-public-block="">
+        <LayerBadge
+          id={publicId}
+          layer="public"
+          label={t("layer.public")}
+          wrap
+        />
+        <ChoiceGroup
+          type="radio"
+          id={controlIdOf("productIsSent")}
+          name="productIsSent"
+          options={yesNo}
+          value={answerToCode(draft.productIsSent)}
+          onChange={(code) => change("productIsSent", codeToAnswer(code))}
+          {...open}
+          {...texts("productIsSent", "public", t("fields.productIsSent.label"))}
+        />
+        {draft.productIsSent === true ? (
+          <div className={CAMPAIGN_CONDITIONAL_CLASSES} data-product-more="">
+            <FieldGrid columns={2}>
+              <ChoiceGroup
+                type="radio"
+                id={controlIdOf("creatorKeepsProduct")}
+                name="creatorKeepsProduct"
+                options={yesNo}
+                value={answerToCode(draft.creatorKeepsProduct)}
+                onChange={(code) =>
+                  change("creatorKeepsProduct", codeToAnswer(code))
+                }
+                {...open}
+                {...texts(
+                  "creatorKeepsProduct",
+                  "public",
+                  t("fields.creatorKeepsProduct.label"),
+                  t("fields.creatorKeepsProduct.help"),
+                )}
+              />
+              <SingleChoiceField
+                id={controlIdOf("shippingCostsBorneBy")}
+                name="shippingCostsBorneBy"
+                display="radios"
+                options={options.shippingPayers}
+                value={draft.shippingCostsBorneBy}
+                onChange={(code) => change("shippingCostsBorneBy", code)}
+                {...open}
+                {...texts(
+                  "shippingCostsBorneBy",
+                  "public",
+                  t("fields.shippingCostsBorneBy.label"),
+                )}
+              />
+            </FieldGrid>
+          </div>
+        ) : null}
         <SingleChoiceField
           id={controlIdOf("remunerationKind")}
           name="remunerationKind"
@@ -67,6 +124,7 @@ export function CampaignBudgetFields({
           options={options.remunerations}
           value={draft.remunerationKind}
           onChange={(code) => change("remunerationKind", code)}
+          {...open}
           {...texts(
             "remunerationKind",
             "public",
@@ -78,7 +136,9 @@ export function CampaignBudgetFields({
           name="creatorsWanted"
           value={draft.creatorsWanted}
           maxDigits={String(CAMPAIGN_CREATORS_WANTED_MAX).length}
+          width="number"
           onChange={(value) => change("creatorsWanted", value)}
+          {...open}
           {...texts(
             "creatorsWanted",
             "public",
@@ -89,33 +149,52 @@ export function CampaignBudgetFields({
             }),
           )}
         />
-      </section>
+      </div>
 
-      <section
-        aria-labelledby="campaign-block-internal"
-        data-internal-box=""
-        className={CAMPAIGN_CARD_CLASSES}
-      >
-        <h3 id="campaign-block-internal" className={CARD_TITLE}>
-          {t("form.blocks.internal")}
-        </h3>
+      <InternalZone title={t("layer.internal")} data-internal-box="">
+        <p id={noticeId} className="text-sm text-text-secondary">
+          {t("form.internalNotice")}
+        </p>
         <Notice tone="info" announce={false}>
           {t("budget.internalPilot")}
         </Notice>
-        <SingleChoiceField
-          id={controlIdOf("currency")}
-          name="currency"
-          options={options.currencies}
-          value={draft.currency}
-          placeholder={tBrand("field.choose")}
-          onChange={(code) => change("currency", code)}
-          {...texts(
-            "currency",
-            "internal",
-            t("fields.currency.label"),
-            t("fields.currency.help"),
-          )}
-        />
+        <FieldGrid columns={2}>
+          <SingleChoiceField
+            id={controlIdOf("currency")}
+            name="currency"
+            options={options.currencies}
+            value={draft.currency}
+            placeholder={t("field.choose")}
+            onChange={(code) => change("currency", code)}
+            {...internal}
+            {...texts(
+              "currency",
+              "internal",
+              t("fields.currency.label"),
+              t("fields.currency.help"),
+            )}
+          />
+          {draft.productIsSent === true ? (
+            <SingleChoiceField
+              id={controlIdOf("productValueBand")}
+              name="productValueBand"
+              options={bands}
+              value={draft.productValueBand}
+              placeholder={t("field.choose")}
+              disabled={currencyAsked}
+              onChange={(code) => change("productValueBand", code)}
+              {...internal}
+              {...texts(
+                "productValueBand",
+                "internal",
+                t("fields.productValueBand.label"),
+                currencyAsked
+                  ? `${t("fields.productValueBand.help")} ${t("budget.chooseCurrency")}`
+                  : t("fields.productValueBand.help"),
+              )}
+            />
+          ) : null}
+        </FieldGrid>
         {giftOnly ? (
           <Notice tone="info" announce={false}>
             {t("budget.giftOnly")}
@@ -126,47 +205,22 @@ export function CampaignBudgetFields({
             name="budgetBand"
             options={bands}
             value={draft.budgetBand}
-            placeholder={tBrand("field.choose")}
-            disabled={draft.currency === null}
+            placeholder={t("field.choose")}
+            disabled={currencyAsked}
             onChange={(code) => change("budgetBand", code)}
+            {...internal}
             {...texts(
               "budgetBand",
               "internal",
               t("fields.budgetBand.label"),
-              draft.currency === null
+              currencyAsked
                 ? `${t("budget.bandBrand")} ${t("budget.chooseCurrency")}`
                 : t("budget.bandBrand"),
             )}
           />
         )}
-      </section>
-
-      <section
-        aria-labelledby="campaign-block-creator-sees"
-        data-creator-box=""
-        className={CAMPAIGN_CARD_CLASSES}
-      >
-        <h3 id="campaign-block-creator-sees" className={CARD_TITLE}>
-          {t("form.blocks.creatorSees")}
-        </h3>
-        <p className="text-sm text-text-secondary">{t("budget.creatorSees")}</p>
-        <p className="font-semibold text-text-primary">
-          {nature === undefined
-            ? t("budget.noNature")
-            : t("budget.creatorNature", { kind: nature.label })}
-        </p>
-        <p className="text-text-primary">{t("budget.negotiate")}</p>
-        <Link
-          href={`${memberPageHref(
-            "advertiserCampaignPreview",
-            locale,
-            campaign.id,
-          )}${previewOriginQuery(4)}`}
-          className={TEXT_LINK_CLASSES}
-        >
-          {t("preview.link")}
-        </Link>
-      </section>
+        <p className="text-sm text-text-secondary">{t("budget.negotiate")}</p>
+      </InternalZone>
     </>
   );
 }

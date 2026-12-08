@@ -456,6 +456,52 @@ export function dateConflictsOf(draft: CampaignDraft): CampaignDateConflict[] {
   return campaignDateConflicts(datesOf(draft));
 }
 
+/** The civil day of a clock as the brand's own device reads it (RG73): `YYYY-MM-DD`, no instant and no zone kept. */
+export function civilDayOf(now: Date): string {
+  const two = (value: number) => String(value).padStart(2, "0");
+  return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+}
+
+/**
+ * The dates the draft holds that are already past on `today` (RG71): a warning on the field, never a refusal (the
+ * review refuses a campaign whose deadline has passed, and the API does at the examination). A date not entered is
+ * none; civil dates compare as the texts they are.
+ */
+export function pastDatesOf(
+  draft: CampaignDraft,
+  today: string,
+): ReadonlySet<CampaignDateField> {
+  const dates = datesOf(draft);
+  return new Set(
+    CAMPAIGN_DATE_FIELDS.filter((key) => {
+      const date = dates[key];
+      return date !== null && date < today;
+    }),
+  );
+}
+
+/**
+ * The errors of the form as step 5 shows them: an order broken is told once, under the later date of the pair, which
+ * names both (RG70, E07-Q11: one message under the faulty date). The dates that conflict are all refused and none is
+ * sent, whatever is shown under them: this only keeps the sentence from being written under each.
+ */
+export function orderErrorOnLaterDateOf(
+  errors: FieldErrors,
+  draft: CampaignDraft,
+): FieldErrors {
+  const later = new Set<DraftKey>(
+    dateConflictsOf(draft).map((conflict) => conflict.later),
+  );
+  const shown: FieldErrors = {};
+  for (const key of DRAFT_KEYS) {
+    const error = errors[key];
+    if (error !== undefined && (error !== "dateOrder" || later.has(key))) {
+      shown[key] = error;
+    }
+  }
+  return shown;
+}
+
 /** What is wrong with the calendar the form holds: the dates in conflict, the period too long. */
 function dateIssuesOf(draft: CampaignDraft): {
   inConflict: ReadonlySet<DraftKey>;

@@ -151,6 +151,27 @@ async function structureOf(
 /** How long a failing zone retries before it is listed: the capture is stable, the clock frozen. */
 const N3_RETRY_MS = 1_000;
 
+/**
+ * Resizes a page and waits for the window to answer: a resize that races a re-render of the page has been seen to
+ * leave the previous width in place, and every box then read belongs to the wrong layout.
+ */
+async function resizeTo(page: Page, window: VisualWindow): Promise<void> {
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    await page.setViewportSize(window);
+    // The layout viewport, which a resize racing a re-render has been seen to leave at the previous width while
+    // the window already answers with the new one.
+    const laidOut = await page.evaluate(
+      () => document.documentElement.clientWidth,
+    );
+    if (laidOut === window.width) {
+      return;
+    }
+    await page.setViewportSize({ ...window, width: window.width + 1 });
+    await page.waitForTimeout(100);
+  }
+  throw new Error(`The page never took the width ${window.width}`);
+}
+
 /** N1, N2 and N3 of a couple in one window: every difference, one line each. */
 async function differencesOf(
   { reference, candidate }: Sides,
@@ -158,8 +179,9 @@ async function differencesOf(
   window: VisualWindow,
   testInfo: TestInfo,
 ): Promise<string[]> {
-  await reference.setViewportSize(window);
-  await candidate.setViewportSize(window);
+  for (const side of [reference, candidate]) {
+    await resizeTo(side, window);
+  }
   // What a resize sets running (a transition of the layout) is let finish before anything is read.
   for (const side of [reference, candidate]) {
     await side.evaluate(() =>
@@ -301,6 +323,10 @@ const CASES_OF_COUPLE: Readonly<Record<string, string>> = {
   "E07.2:etape-2":
     "RUG-T4, E07.2-T01, E07.2-CA01, E07.2-CA02, E07.2-CA03, E07.2-CA05",
   "E07.3:etape-3": "RUG-T4, E07.3-T01, E07.3-CA01, E07.3-CA02, E07.3-CA03",
+  "E07.4:etape-4":
+    "RUG-T4, E07.4-T01, E07.4-CA01, E07.4-CA02, E07.4-CA03, E07.4-CA04, E07.4-CA05",
+  "E07.5:etape-5":
+    "RUG-T4, E07.5-T01, E07.5-T02, E07.5-CA01, E07.5-CA02, E07.5-CA03, E07.5-CA04",
 };
 
 for (const couple of VISUAL_COUPLES) {

@@ -2046,7 +2046,10 @@ const CAMPAIGN_STEP_1_COUPLE: VisualCouple = {
 // proto-campagne.html: the draft of step 1 is opened, then the step is reached by « Continuer » and filled as the mockup
 // shows it (Instagram ticked, a Reel and three stories, the rights of a republication for six months, no exclusivity;
 // France and Belgium, French, fashion and travel).
-async function reachCampaignStep(page: Page, step: 2 | 3): Promise<void> {
+async function reachCampaignStep(
+  page: Page,
+  step: 2 | 3 | 4 | 5,
+): Promise<void> {
   await openCampaignDraft(page);
   for (let reached = 1; reached < step; reached += 1) {
     await page.getByRole("button", { name: /^Continuer/u }).click();
@@ -2107,8 +2110,8 @@ async function fillCampaignAudience(page: Page): Promise<void> {
 }
 
 function campaignStepCouple(
-  screen: "E07.2" | "E07.3",
-  state: "etape-2" | "etape-3",
+  screen: "E07.2" | "E07.3" | "E07.4" | "E07.5",
+  state: "etape-2" | "etape-3" | "etape-4" | "etape-5",
   matrix: VisualCouple["matrix"],
   prepare: (page: Page) => Promise<void>,
 ): VisualCouple {
@@ -2193,6 +2196,131 @@ const CAMPAIGN_STEP_3_COUPLE = campaignStepCouple(
     { name: "E07.3-S04", mockup: "details.opt", app: "[data-fold]" },
   ],
   fillCampaignAudience,
+);
+
+// Steps 4 and 5 of the wizard of a campaign (RUG-04; E07.4 and E07.5, matrix of E07c-campagne-budget-dates.md), against
+// proto-campagne.html: the budget as the mockup shows it (a product sent, kept, at the brand's cost; the nature of the
+// compensation, the euro, a band, four creators), the calendar as it shows it after its script (a deadline on 15/01/2027, a
+// delivery on 20/02/2027, a start on 10/01/2027 that comes before the deadline, no end).
+async function fillCampaignBudget(page: Page): Promise<void> {
+  await reachCampaignStep(page, 4);
+  await page
+    .getByRole("radiogroup", {
+      name: new RegExp(frCampaign.fields.productIsSent.label, "u"),
+    })
+    .getByLabel(frCampaign.field.yes)
+    .check();
+  await page.locator(campaignField("currency")).selectOption("EUR");
+  await page.locator(campaignField("productValueBand")).selectOption("100_250");
+  await page
+    .getByRole("radiogroup", {
+      name: new RegExp(frCampaign.fields.creatorKeepsProduct.label, "u"),
+    })
+    .getByLabel(frCampaign.field.yes)
+    .check();
+  await page
+    .getByRole("radiogroup", {
+      name: new RegExp(
+        frCampaign.fields.shippingCostsBorneBy.label.replace("'", "."),
+        "u",
+      ),
+    })
+    .getByLabel(frCampaign.shipping.brand)
+    .check();
+  await page
+    .getByRole("radiogroup", {
+      name: new RegExp(frCampaign.fields.remunerationKind.label, "u"),
+    })
+    .getByLabel(frCampaign.remuneration.cash, { exact: true })
+    .check();
+  await page.locator(campaignField("budgetBand")).selectOption("500_1000");
+  await page.locator(campaignField("creatorsWanted")).fill("4");
+  await settleBrandStep(page);
+}
+
+async function fillCampaignCalendar(page: Page): Promise<void> {
+  await reachCampaignStep(page, 5);
+  for (const [key, text] of [
+    ["applicationsCloseOn", "15/01/2027"],
+    ["contentDueOn", "20/02/2027"],
+    ["startsOn", "10/01/2027"],
+  ] as const) {
+    await page.locator(campaignField(key)).fill(text);
+  }
+  await settleBrandStep(page);
+}
+
+const CAMPAIGN_STEP_4_COUPLE = campaignStepCouple(
+  "E07.4",
+  "etape-4",
+  [
+    {
+      name: "E07.4-S01",
+      mockup: ".stack > .layer",
+      app: "[data-public-block] > :first-child",
+    },
+    {
+      name: "E07.4-S02",
+      mockup: "#sent",
+      app: "fieldset:has(> div > label > #campaign-productIsSent)",
+    },
+    {
+      name: "E07.4-S03",
+      mockup: "#f-pv",
+      app: campaignField("productValueBand"),
+    },
+    {
+      name: "E07.4-S04",
+      mockup: "#f-keep",
+      app: "fieldset:has(> div > label > #campaign-creatorKeepsProduct)",
+    },
+    {
+      name: "E07.4-S05",
+      mockup: "#f-ship",
+      app: "fieldset:has(> div > label > #campaign-shippingCostsBorneBy)",
+    },
+    { name: "E07.4-S06", mockup: ".zone-int", app: "[data-internal-box]" },
+    {
+      name: "E07.4-S07",
+      mockup: "#rem",
+      app: "fieldset:has(> div > label > #campaign-remunerationKind)",
+    },
+    { name: "E07.4-S08", mockup: "#f-cur", app: campaignField("currency") },
+    { name: "E07.4-S09", mockup: "#f-band", app: campaignField("budgetBand") },
+    {
+      name: "E07.4-S10",
+      mockup: "#f-nb",
+      app: campaignField("creatorsWanted"),
+    },
+    {
+      name: "E07.4-S11",
+      mockup: ".zone-int > p.sm",
+      app: "[data-internal-box] > p:last-child",
+    },
+  ],
+  fillCampaignBudget,
+);
+
+const CAMPAIGN_STEP_5_COUPLE = campaignStepCouple(
+  "E07.5",
+  "etape-5",
+  [
+    {
+      name: "E07.5-S02",
+      mockup: "#d1",
+      app: campaignField("applicationsCloseOn"),
+    },
+    { name: "E07.5-S03", mockup: "#d2", app: campaignField("contentDueOn") },
+    { name: "E07.5-S04", mockup: "#d3", app: campaignField("startsOn") },
+    { name: "E07.5-S05", mockup: "#d4", app: campaignField("endsOn") },
+    {
+      name: "E07.5-S06",
+      mockup: "#d-msg",
+      app: `${campaignField("startsOn")} ~ p`,
+    },
+    { name: "E07.5-S07", mockup: "details.opt", app: "[data-fold]" },
+  ],
+  fillCampaignCalendar,
 );
 
 // The review, the page sent once, « Mon profil de marque » and a step changed alone of a brand's profile (RUF-09; E10.4 to
@@ -3000,10 +3128,12 @@ export const VISUAL_COUPLES: readonly VisualCouple[] = [
   ...BRAND_WIZARD_COUPLES,
   // RUF-09: the review, the page sent once, « Mon profil de marque » and a step changed alone (E10.4 to E10.7).
   ...BRAND_REVIEW_COUPLES,
-  // RUG-02, RUG-03: steps 1 to 3 of the wizard of a campaign (E07.1 to E07.3).
+  // RUG-02 to RUG-04: steps 1 to 5 of the wizard of a campaign (E07.1 to E07.5).
   CAMPAIGN_STEP_1_COUPLE,
   CAMPAIGN_STEP_2_COUPLE,
   CAMPAIGN_STEP_3_COUPLE,
+  CAMPAIGN_STEP_4_COUPLE,
+  CAMPAIGN_STEP_5_COUPLE,
 ];
 
 const COUPLE_ID = /^(E\d{2}[a-z]?(?:\.\d)?):([a-z0-9-]+)$/;

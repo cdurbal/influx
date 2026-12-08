@@ -162,11 +162,8 @@
     "bandBrand": "Budget band per creator: the total amount you pay, INFLUX commission included. Only your INFLUX account manager sees it.",
     "negotiate": "To be negotiated with your account manager.",
     "internalPilot": "Your budget is never published: only your INFLUX account manager sees it.",
-    "giftOnly": "Gifted product only: no budget band is asked. The value of the product is entered in step 1.",
-    "chooseCurrency": "Choose the currency first.",
-    "creatorSees": "A creator sees the nature of the compensation, followed by the line below. No amount and no band is shown to them.",
-    "noNature": "Choose the nature of the compensation: it will show here.",
-    "creatorNature": "Compensation: {kind}"
+    "giftOnly": "Gifted product only: no budget band is asked. The value of the product is entered in this box.",
+    "chooseCurrency": "Choose the currency first."
   },
   "application": {
     "validationNotice": "Applying does not open a conversation: the application is reviewed by an INFLUX account manager."
@@ -266,16 +263,10 @@
     },
     "blocks": {
       "identification": "Identification",
-      "product": "Product and gift",
-      "internal": "Internal — never published",
       "deliverables": "Deliverables",
       "rights": "Usage rights and exclusivity",
       "review": "Content review",
-      "audience": "Audience aimed at",
-      "remuneration": "Compensation",
-      "creatorSees": "What a creator sees",
-      "calendar": "Calendar",
-      "application": "Application"
+      "audience": "Audience aimed at"
     },
     "internalNotice": "This box is never published: only you and your INFLUX account manager see it."
   },
@@ -396,7 +387,10 @@
     "selected": "Your choices",
     "limit": "Up to {max}",
     "limitReached": "Limit reached: remove a choice to add another.",
-    "indifferent": "No preference"
+    "indifferent": "No preference",
+    "yes": "Yes",
+    "no": "No",
+    "dateFormat": "dd/mm/yyyy"
   },
   "fields": {
     "title": {
@@ -555,7 +549,9 @@
     "contactInText": "Your text contains what looks like direct contact details or an invitation to get in touch outside INFLUX.",
     "linkInText": "Your text contains what looks like a link. Links are not accepted in a campaign: your brand's domain is already on your profile.",
     "amountInText": "Your text contains an amount. Amounts belong in the budget section.",
-    "datesOrder": "{first} must come before {second}."
+    "datesOrder": "{first} must come before {second}.",
+    "dateFormat": "Write the date as {format}, for example {example}.",
+    "datePast": "This date has already passed: the campaign will be refused at review unless it is corrected."
   },
   "campaign_type": {
     "product_placement": "Product placement in a content",

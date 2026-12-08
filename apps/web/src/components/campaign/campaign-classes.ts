@@ -34,6 +34,9 @@ export const DELIVERABLE_LABEL_CLASSES = cn(
 /** The buttons under a list of lines: told by words, never an icon alone. */
 export const LIST_ACTIONS_CLASSES = "flex flex-wrap items-center gap-3";
 
+/** A block of a step told by its own label of the layer (E07.4's public block): the label, then its fields, 16 px apart. */
+export const CAMPAIGN_STEP_BLOCK_CLASSES = "flex flex-col gap-4";
+
 /**
  * What a choice asks for when another answer calls for it (E07.2-S05): its fields under the answer, a thick rule at the
  * left, entering by `rise-in` (instant under reduced motion).

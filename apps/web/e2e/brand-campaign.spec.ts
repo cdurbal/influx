@@ -16,6 +16,10 @@
 // RUG-02 (jalons/rug): the form is the wizard C41, its step in the address (`?step=`, the review `?step=verifier`/`review`);
 // the product sent is asked at step 4 beside the budget; the submission is the review's; the steps are read on the
 // segments (E07.1-T01, T03).
+// RUG-04: step 4 tells the layer of each block (the public one with the product, the nature and the number of creators;
+// the box C24 with the currency and the bands, D78, S-1); step 5 writes its four dates as texts in the order of the
+// language (C47) and keeps what an application may carry in a fold; the preview is reached from the list until the
+// review links it (RUG-05); every field of the body has its control on its step (RUG-T2).
 // RUG-03: step 2 draws the deliverables as the networks ticked then a quantity per format (C46), the rights and the
 // exclusivity as radios, the review time as a list; step 3 draws the audience as tags (C23), the sizes, ages and gender in
 // the fold; a format of a network unticked is never sent and comes back when the network is ticked again (E07-Q6, RUG-T3).
@@ -27,6 +31,7 @@ import enMember from "@/locales/en/member.json" with { type: "json" };
 import frBrandProfile from "@/locales/fr/brand-profile.json" with { type: "json" };
 import frCampaign from "@/locales/fr/campaign.json" with { type: "json" };
 import frMember from "@/locales/fr/member.json" with { type: "json" };
+import { STEP_OF_KEY } from "@/components/campaign/campaign-steps";
 import { seedMember } from "./support/account";
 import { expectNoAxeViolation } from "./support/axe";
 import { campaignCalendar, civilDateIn } from "./support/campaign-calendar";
@@ -151,6 +156,24 @@ async function draftThroughApi(
   return id;
 }
 
+/** What the API holds of a campaign, read as the member's own session does. */
+async function readCampaignThroughApi(
+  page: Page,
+  id: string,
+): Promise<{
+  applicationsCloseOn: string | null;
+  requestedItems: string[];
+  maxApplications: number | null;
+}> {
+  const read = await page.request.get(`/api/v1/me/campaigns/${id}`);
+  expect(read.status()).toBe(200);
+  return (await read.json()) as {
+    applicationsCloseOn: string | null;
+    requestedItems: string[];
+    maxApplications: number | null;
+  };
+}
+
 /** A campaign written up to step 3 (the brief and the topics lacking at will), through the API itself. */
 function wholeOffer(
   overrides: Record<string, unknown> = {},
@@ -186,6 +209,12 @@ function wholeOffer(
 const CALENDAR = campaignCalendar();
 /** A start before the deadline and the delivery: the conflict of RG70. */
 const START_BEFORE_DEADLINE = civilDateIn(1);
+
+/** A civil date as the field of a date reads it: day, month, year, in French and in English alike (C47, D25). */
+function dateText(iso: string): string {
+  const [year, month, day] = iso.split("-");
+  return `${day}/${month}/${year}`;
+}
 
 /** The budget and the calendar of step 4 and 5, written through the API. */
 const WHOLE_BUDGET_AND_CALENDAR = {
@@ -463,7 +492,7 @@ test("L3B-E1: the offer, the work expected and the audience, in French at 375 px
     .getByRole("radiogroup", {
       name: new RegExp(copy.fields.productIsSent.label),
     })
-    .getByLabel(frBrandProfile.field.yes)
+    .getByLabel(copy.field.yes)
     .check();
   await page.locator("#campaign-currency").selectOption("EUR");
   await page.locator("#campaign-productValueBand").selectOption("100_250");
@@ -471,7 +500,7 @@ test("L3B-E1: the offer, the work expected and the audience, in French at 375 px
     .getByRole("radiogroup", {
       name: new RegExp(copy.fields.creatorKeepsProduct.label),
     })
-    .getByLabel(frBrandProfile.field.yes)
+    .getByLabel(copy.field.yes)
     .check();
   await page
     .getByRole("radiogroup", {
@@ -627,7 +656,7 @@ test("L3B-E1: a save that fails keeps the entry on screen and says so, then goes
   expect((await storedCampaignOf(member.accountId))?.title).toBe(typed);
 });
 
-test("L3B-E2: the budget, the calendar and the submission in French at 1 440 px: a gift only asks no band, the creator's box shows no figure, dates in conflict are named, a whole campaign is submitted (CA76, RG70, CA4, D78)", async ({
+test("L3B-E2: the budget, the calendar and the submission in French at 1 440 px: a gift only asks no band, no internal value leaves its box, dates in conflict are named, a whole campaign is submitted (CA76, RG70, CA4, D78)", async ({
   page,
 }) => {
   const copy = COPY.fr;
@@ -648,8 +677,14 @@ test("L3B-E2: the budget, the calendar and the submission in French at 1 440 px:
 
   // The band is told before it is chosen (CA37), in the box that says it is never published.
   const internal = page.locator("[data-internal-box]");
+  await expect(internal.getByText(copy.layer.internal)).toBeVisible();
+  await expect(internal.getByText(copy.form.internalNotice)).toBeVisible();
   await expect(internal.getByText(copy.budget.internalPilot)).toBeVisible();
   await expect(internal.getByText(copy.budget.bandBrand)).toBeVisible();
+  await expect(internal.getByText(copy.budget.negotiate)).toBeVisible();
+  // The public block is told by its own label, and holds what a creator reads: the product, the nature, the number.
+  const publicBlock = page.locator("[data-public-block]");
+  await expect(publicBlock.getByText(copy.layer.public)).toBeVisible();
   const nature = (label: string) =>
     page
       .getByRole("radiogroup", {
@@ -657,28 +692,36 @@ test("L3B-E2: the budget, the calendar and the submission in French at 1 440 px:
       })
       .getByLabel(label, { exact: true });
 
-  // A gift only asks no band (CA76); the creator's box shows the nature and "to negotiate", no figure.
+  // A gift only asks no band (CA76); its value is told where it is entered, the box, never in the public block.
   await nature(copy.remuneration.gift_only).check();
   await expect(page.locator("#campaign-budgetBand")).toHaveCount(0);
   await expect(internal.getByText(copy.budget.giftOnly)).toBeVisible();
-  const creatorBox = page.locator("[data-creator-box]");
-  await expect(
-    creatorBox.getByText(
-      copy.budget.creatorNature.replace("{kind}", copy.remuneration.gift_only),
-    ),
-  ).toBeVisible();
-  await expect(creatorBox.getByText(copy.budget.negotiate)).toBeVisible();
   await expect
     .poll(async () => (await storedCampaignOf(member.accountId))?.nature)
     .toBe("gift_only");
   expect((await storedCampaignOf(member.accountId))?.budgetBand).toBeNull();
 
-  // Back to cash: the band is asked, chosen from the grid of the currency, and the box still shows none.
+  // Back to cash: the band is asked, chosen from the grid of the currency; nothing internal is in the public block and
+  // nothing public in the box (D78, RU-31, S-1), no box of « what a creator sees » (E07-Q9: the preview shows it).
   await nature(copy.remuneration.cash).check();
   await page.locator("#campaign-budgetBand").selectOption("1000_2500");
   await page.locator("#campaign-creatorsWanted").fill("3");
-  await expect(creatorBox).not.toContainText("1\u202f000");
-  await expect(creatorBox).not.toContainText("EUR");
+  for (const key of ["currency", "productValueBand", "budgetBand"]) {
+    await expect(internal.locator(`#campaign-${key}`)).toHaveCount(1);
+    await expect(publicBlock.locator(`#campaign-${key}`)).toHaveCount(0);
+  }
+  for (const key of [
+    "productIsSent",
+    "creatorKeepsProduct",
+    "shippingCostsBorneBy",
+    "remunerationKind",
+    "creatorsWanted",
+  ]) {
+    await expect(publicBlock.locator(`#campaign-${key}`)).toHaveCount(1);
+    await expect(internal.locator(`#campaign-${key}`)).toHaveCount(0);
+  }
+  await expect(page.locator("[data-creator-box]")).toHaveCount(0);
+  await expect(page.getByText(copy.preview.title)).toHaveCount(0);
   await expect
     .poll(async () => (await storedCampaignOf(member.accountId))?.budgetBand)
     .toBe("1000_2500");
@@ -692,9 +735,13 @@ test("L3B-E2: the budget, the calendar and the submission in French at 1 440 px:
   await expect(page.locator("#campaign-applicationsCloseOn")).toBeVisible();
   await page
     .locator("#campaign-applicationsCloseOn")
-    .fill(CALENDAR.applicationsCloseOn);
-  await page.locator("#campaign-contentDueOn").fill(CALENDAR.contentDueOn);
-  await page.locator("#campaign-startsOn").fill(START_BEFORE_DEADLINE);
+    .fill(dateText(CALENDAR.applicationsCloseOn));
+  await page
+    .locator("#campaign-contentDueOn")
+    .fill(dateText(CALENDAR.contentDueOn));
+  await page
+    .locator("#campaign-startsOn")
+    .fill(dateText(START_BEFORE_DEADLINE));
   const conflict = copy.errors.datesOrder
     .replace("{first}", copy.fields.applicationsCloseOn.label)
     .replace(
@@ -709,7 +756,7 @@ test("L3B-E2: the budget, the calendar and the submission in French at 1 440 px:
     "true",
   );
   await expect(page.locator("#campaign-startsOn")).toHaveValue(
-    START_BEFORE_DEADLINE,
+    dateText(START_BEFORE_DEADLINE),
   );
   // no switch "verified profiles only" (RG79), no field of file
   await expect(page.getByLabel(/profils vérifiés/iu)).toHaveCount(0);
@@ -737,13 +784,57 @@ test("L3B-E2: the budget, the calendar and the submission in French at 1 440 px:
   await expect(page.locator("#campaign-startsOn")).toBeFocused();
 
   // The dates put in order: the refusal is lifted and they are saved together.
-  await page.locator("#campaign-startsOn").fill(CALENDAR.startsOn);
-  await page.locator("#campaign-endsOn").fill(CALENDAR.endsOn);
+  await page.locator("#campaign-startsOn").fill(dateText(CALENDAR.startsOn));
+  await page.locator("#campaign-endsOn").fill(dateText(CALENDAR.endsOn));
   await expect(page.getByText(conflict)).toHaveCount(0);
   await expect(page.locator("#campaign-startsOn")).not.toHaveAttribute(
     "aria-invalid",
     "true",
   );
+
+  // A text that is no date is refused in words, with the format and an example, under the field (C47, E07-Q11).
+  const deadline = page.locator("#campaign-applicationsCloseOn");
+  await deadline.fill("31/02/2027");
+  await deadline.blur();
+  await expect(
+    page.getByText(
+      copy.errors.dateFormat
+        .replace("{format}", copy.field.dateFormat)
+        .replace("{example}", "15/01/2027"),
+    ),
+  ).toBeVisible();
+  await expect(deadline).toHaveAttribute("aria-invalid", "true");
+  // A date already past is a warning that blocks nothing and is saved (RG71); one message at a time.
+  await deadline.fill(dateText(civilDateIn(-3)));
+  await expect(page.getByText(copy.errors.datePast)).toBeVisible();
+  await expect(deadline).not.toHaveAttribute("aria-invalid", "true");
+  await expect
+    .poll(
+      async () => (await readCampaignThroughApi(page, id)).applicationsCloseOn,
+    )
+    .toBe(civilDateIn(-3));
+  await deadline.fill(dateText(CALENDAR.applicationsCloseOn));
+  await expect(page.getByText(copy.errors.datePast)).toHaveCount(0);
+  // The fold holds what an application may carry (four boxes of a closed list) and the ceiling, saved by themselves
+  // (E07.5-T02, RG76, RG77).
+  await page.locator("[data-fold] summary").click();
+  await page
+    .getByRole("group", {
+      name: new RegExp(copy.fields.requestedItems.label, "u"),
+    })
+    .getByLabel(copy.requested_item.availability)
+    .check();
+  await page.locator("#campaign-maxApplications").fill("40");
+  await expect
+    .poll(async () => {
+      const body = await readCampaignThroughApi(page, id);
+      return [body.requestedItems, body.maxApplications];
+    })
+    .toEqual([["availability"], 40]);
+  await noFileField(page);
+  await expectNoAxeViolation(page, "campaign step 5, fr, 1440", {
+    wcag22: true,
+  });
 
   // Submit: nothing is missing, the campaign is "being reviewed" and no longer editable (CA4, RG5).
   await page.getByRole("button", { name: copy.wizard.backToReview }).click();
@@ -907,6 +998,51 @@ test("L3B-E2: a save that fails on the budget keeps the entry on screen and says
   await expect(page.locator("#campaign-creatorsWanted")).toHaveValue("4");
 });
 
+test("RUG-T2: every field of the body the API reads has its control on its step, and steps 4 and 5 pass axe, in English at 375 px (RU-26, RUG-AX)", async ({
+  page,
+}) => {
+  const copy = COPY.en;
+  await page.setViewportSize({ width: 375, height: 800 });
+  const member = await seedMember(page, {
+    role: "advertiser",
+    language: "en",
+    acceptTerms: true,
+    sessions: ["chrome.windows"],
+  });
+  ownBrand(member.accountId);
+  await publishProfile(member.accountId);
+  // Every condition on: the territories of the rights, the product sent with its precisions, a nature that asks a band.
+  const id = await draftThroughApi(
+    page,
+    wholeOffer({
+      ...WHOLE_BUDGET_AND_CALENDAR,
+      usageRightsTerritoryScope: "selected_countries",
+      usageRightsTerritories: ["FR"],
+    }),
+  );
+  const keys = Object.keys(STEP_OF_KEY) as (keyof typeof STEP_OF_KEY)[];
+  for (const step of ["1", "2", "3", "4", "5"] as const) {
+    await open(page, `/en/campaigns/${id}?step=${step}`);
+    await expect(
+      page.getByRole("heading", {
+        level: 2,
+        name: copy.form.steps[step].title,
+      }),
+    ).toBeVisible();
+    for (const key of keys.filter((key) => STEP_OF_KEY[key] === Number(step))) {
+      await expect(
+        page.locator(`#campaign-${key}`).first(),
+        `${key} at step ${step}`,
+      ).toBeAttached();
+    }
+    if (step === "4" || step === "5") {
+      await expectNoAxeViolation(page, `campaign step ${step}, en, 375`, {
+        wcag22: true,
+      });
+    }
+  }
+});
+
 /** What the brand must never find in "what a creator sees": the internal reference and the budget, as a code or as a text. */
 const INTERNAL_REFERENCE = "REF-INTERNE-4471";
 
@@ -921,7 +1057,7 @@ function withInternalFields(
   });
 }
 
-test("L3B-E3: what a creator sees, in French at 1 440 px: reached from step 4, the nature and the notice, no band, no reference, no way to contact the brand, only the creator-view answer is read (RG102, CA15, CA68, D78)", async ({
+test("L3B-E3: what a creator sees, in French at 1 440 px: reached from the list, the nature and the notice, no band, no reference, no way to contact the brand, only the creator-view answer is read (RG102, CA15, CA68, D78)", async ({
   page,
 }) => {
   const copy = COPY.fr;
@@ -935,8 +1071,18 @@ test("L3B-E3: what a creator sees, in French at 1 440 px: reached from step 4, t
   ownBrand(member.accountId);
   await publishProfile(member.accountId);
   const id = await draftThroughApi(page, withInternalFields());
+  // The budget is in its box at step 4, where the band chosen is shown; the preview is not linked from there (E07-Q9).
   await open(page, `/fr/campagnes/${id}?step=4`);
   await expect(page.locator("#campaign-budgetBand")).toHaveValue("1000_2500");
+  await expect(page.getByRole("link", { name: copy.preview.link })).toHaveCount(
+    0,
+  );
+  await open(page, LIST_PATH.fr);
+  await expect(
+    page.getByRole("link", {
+      name: `${copy.preview.link} Test de notre nouvelle gamme de soins`,
+    }),
+  ).toBeVisible();
 
   // The preview is read through the creator view alone: the campaign itself is not asked again.
   const reads: string[] = [];
@@ -950,11 +1096,12 @@ test("L3B-E3: what a creator sees, in French at 1 440 px: reached from step 4, t
     }
   });
   await page
-    .locator("[data-creator-box]")
-    .getByRole("link", { name: copy.preview.link })
+    .getByRole("link", {
+      name: `${copy.preview.link} Test de notre nouvelle gamme de soins`,
+    })
     .click();
   await expect(page).toHaveURL(
-    new RegExp(`/fr/campagnes/${id}/apercu\\?from=4$`),
+    new RegExp(`/fr/campagnes/${id}/apercu\\?from=list$`),
   );
   await expect(title(page)).toHaveText(copy.preview.title);
   await expect(page.locator("[data-preview-banner]")).toHaveText(
@@ -1009,12 +1156,11 @@ test("L3B-E3: what a creator sees, in French at 1 440 px: reached from step 4, t
     wcag22: true,
   });
 
-  // The way back leads to the step the preview was opened from (L3BU-1), outside the preview.
-  await page.getByRole("link", { name: copy.preview.back }).click();
-  await expect(page).toHaveURL(new RegExp(`/fr/campagnes/${id}\\?step=4$`));
-  await expect(
-    page.getByRole("heading", { level: 2, name: copy.form.steps["4"].title }),
-  ).toBeVisible();
+  // The way back leads to the list the preview was opened from (L3BU-1), outside the preview.
+  await page
+    .getByRole("link", { name: `${copy.form.backPrefix} ${copy.form.back}` })
+    .click();
+  await expect(page).toHaveURL(/\/fr\/campagnes$/);
 });
 
 test("L3B-E3: what a creator sees, in English at 375 px: reached from the list, a gift only says so without a figure, an unpublished profile says it is not shown (RG102, CA68, D78, 06 RG73)", async ({

@@ -162,11 +162,8 @@
     "bandBrand": "Tranche de budget par créateur : ce que vous payez au total, commission INFLUX incluse. Seul votre commercial INFLUX la voit.",
     "negotiate": "À négocier avec votre commercial.",
     "internalPilot": "Votre budget n'est jamais publié : seul votre commercial INFLUX le voit.",
-    "giftOnly": "Dotation seule : aucune tranche de budget n'est demandée. La valeur du produit se renseigne à l'étape 1.",
-    "chooseCurrency": "Choisissez d'abord la devise.",
-    "creatorSees": "Un créateur voit la nature de la rémunération, suivie de la mention ci-dessous. Aucun montant ni aucune tranche ne lui est montré.",
-    "noNature": "Choisissez la nature de la rémunération : elle s'affichera ici.",
-    "creatorNature": "Rémunération : {kind}"
+    "giftOnly": "Dotation seule : aucune tranche de budget n'est demandée. La valeur du produit se renseigne dans cet encadré.",
+    "chooseCurrency": "Choisissez d'abord la devise."
   },
   "application": {
     "validationNotice": "Candidater n'ouvre pas de conversation : la candidature est examinée par un commercial INFLUX."
@@ -266,16 +263,10 @@
     },
     "blocks": {
       "identification": "Identification",
-      "product": "Produit et dotation",
-      "internal": "Interne — jamais publié",
       "deliverables": "Livrables",
       "rights": "Droits d'usage et exclusivité",
       "review": "Validation des contenus",
-      "audience": "Audience visée",
-      "remuneration": "Rémunération",
-      "creatorSees": "Ce que voit un créateur",
-      "calendar": "Calendrier",
-      "application": "Candidature"
+      "audience": "Audience visée"
     },
     "internalNotice": "Cet encart n'est jamais publié : seuls vous et votre commercial INFLUX le voient."
   },
@@ -396,7 +387,10 @@
     "selected": "Choix retenus",
     "limit": "{max, plural, one {# choix au maximum} other {# choix au maximum}}",
     "limitReached": "Maximum atteint : retirez un choix pour en ajouter un autre.",
-    "indifferent": "Indifférent"
+    "indifferent": "Indifférent",
+    "yes": "Oui",
+    "no": "Non",
+    "dateFormat": "jj/mm/aaaa"
   },
   "fields": {
     "title": {
@@ -555,7 +549,9 @@
     "contactInText": "Votre texte contient ce qui ressemble à une coordonnée directe ou à une invitation à vous contacter hors d'INFLUX.",
     "linkInText": "Votre texte contient ce qui ressemble à un lien. Les liens ne sont pas acceptés dans une campagne : le domaine de votre marque figure déjà sur votre profil.",
     "amountInText": "Un montant figure dans votre texte. Les montants se déclarent dans le bloc budget.",
-    "datesOrder": "{first} doit précéder {second}."
+    "datesOrder": "{first} doit précéder {second}.",
+    "dateFormat": "Écrivez la date au format {format}, par exemple {example}.",
+    "datePast": "Cette date est déjà passée : la campagne sera refusée à l'examen si elle n'est pas corrigée."
   },
   "campaign_type": {
     "product_placement": "Placement de produit dans un contenu",
