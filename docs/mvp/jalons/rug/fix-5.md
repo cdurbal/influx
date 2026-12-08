@@ -8,7 +8,8 @@ l. 1-80, 573-631 ; `0310` l. 96-132 ; code : `campaigns/routes.ts` l. 202-224, `
 `campaign.ts` l. 488-536 ; db-tests `campaigns-lifecycle.test.ts`, `campaign-review-route.test.ts`.
 **Livrer :**
 - d'abord : `D99` dans `decisions.md` (titre « D1 à D99 ») et `decisions-detail.md` (gabarit de D98) : retours F1,
-  décisions mot pour mot, lecture (a) à (e) ; `09` RG3 (note : le retrait n'est pas un état), RG45, Q4, l. 1451 amendées ;
+  décisions mot pour mot, réponses 1 à 3 de l'annexe, lecture (a) à (e) (stockage des photos : « compartiment `portfolio`
+  réutilisé », clé `campaign/<photo>.webp`, aucune action sur R2) ; `09` RG3 (note : le retrait n'est pas un état), RG45, Q4, l. 1451 amendées ;
   une note datée dans `04` §5.4 et `03` §3.3 ; CLAUDE.md intact ;
 - migration relue : `withdrawn_at`, `withdrawn_by_account_id` ; porte `withdraw_own_campaign` au modèle de
   `close_own_campaign` : brouillon, refusée, `pending_review`, `first_published_at` nul, sinon 55000

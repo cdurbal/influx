@@ -7,8 +7,9 @@ créateurs » (annexe § Recette du fondateur (F1)) ; lectures (b), (d). Lève l
 contrats `creator-portfolio.ts`, `campaign.ts` l. 413-486 ; `23` l. 257-345 ; db-tests `profiles-portfolio-route.test.ts`,
 `campaigns-route.test.ts`, `t14-campaigns-route.test.ts`.
 **Livrer :**
-- compartiment logique `campaign-photo` (`STORAGE_BUCKETS`, motif de clé, borne de lecture de `portfolio`), contrôle de
-  démarrage et catalogue des variables au besoin ; compartiment R2 et jetons : action du fondateur, dite dans le corps ;
+- stockage : **compartiment `portfolio` réutilisé** (décision (d)) ; `STORAGE_BUCKETS` et `STORAGE_READ_MAX_BYTES`
+  inchangés ; `OBJECT_KEY_PATTERNS.portfolio` accepte en plus `campaign/<uuid>.webp` (alternative stricte, T9.3, T9.9) ;
+  aucun compartiment, jeton ni variable d'environnement neufs, rien à créer sur `staging` ni `production` ;
 - `PUT /v1/me/campaigns/:id/photos` (octets bruts d'un fichier, `reencodePortfolio` : mêmes pixels, sans métadonnées,
   mêmes refus typés), `DELETE …/photos/:photoId`, `GET …/photos/:photoId/image` (JSON base64, jamais une adresse) ;
   schémas de réponse ; T14 inchangé ; 409 hors brouillon et refusée, 429 quotas, 503 créneau ;
@@ -19,5 +20,5 @@ contrats `creator-portfolio.ts`, `campaign.ts` l. 413-486 ; `23` l. 257-345 ; db
 **Ne pas toucher :** lecture créateur, vue créateur, file 7 (fix-9) ; web, backoffice.
 **Prouver :** `pnpm check:fast` ; `pnpm --filter @influx/api test:db -- campaigns-route t14-campaigns-route <fichier neuf>
 --reporter=dot` (s3-double, jamais `.env.local`).
-**Arrêt si :** un nom de fichier ou un type déclaré est lu ; une adresse R2 sort d'`apps/api` ; une variable neuve
-s'impose sans `env-secrets`.
+**Arrêt si :** un nom de fichier ou un type déclaré est lu ; une adresse R2 sort d'`apps/api` ; un compartiment, un
+jeton ou une variable neufs semblent nécessaires (question au fondateur, jamais inventés).

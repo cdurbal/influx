@@ -7,10 +7,13 @@ visuels des créateurs… » (annexe § Recette du fondateur (F1), mot pour mot)
 145-211, 311-500, 719-790, 936-1408, 1469-fin (modèle : clé générée, quotas, créneau, rétention, portes, purge) ;
 `0205` ; `0303` l. 563-593 (gel) ; `0306`, `0310` (export, effacement) ; migration de fix-5 ; `23` l. 257-306.
 **Livrer :**
-- migration relue : `campaigns.campaign_photos` (campagne, position 1 à 3, clé `<compte>/<photo>.webp` générée par la
+- migration relue : `campaigns.campaign_photos` (campagne, position 1 à 3, clé `campaign/<photo>.webp` générée par la
   base, taille, dimensions, état de dépôt au modèle de 0242, dates) ; RLS forcée ; portes de la marque au modèle de
   `begin_portfolio_upload` et suivantes : début (3 places, quotas journaliers et créneau partagés), pose, abandon,
   retrait ; écriture en brouillon et refusée seulement (gel de 0303) ; ordre de dépôt, le retrait compacte ;
+- stockage : **compartiment `portfolio` réutilisé** (décision (d)) ; clé `campaign/<photo>.webp` : ni compte, ni marque,
+  ni campagne dans la clé, aucune collision possible avec `<compte>/<visuel>.webp` ; quotas et créneau du seau
+  `portfolio`, sans valeur neuve dans `storage_quotas_bucket` ni dans `operational_settings` ;
 - campagne retirée (fix-5) ou effacée : photos retirées, objets purgés par la purge de 0242/0205 (même rétention) ;
   export : photos listées sans clé ; aucun droit créateur ni agent ici (fix-9) ;
 - une note datée D99 dans `04` §5.4 ;
@@ -20,4 +23,5 @@ visuels des créateurs… » (annexe § Recette du fondateur (F1), mot pour mot)
 **Prouver :** toute la suite base `pnpm --filter @influx/api test:db -- --reporter=dot` ; `pnpm check:fast`. I-4 dû
 (table, politiques, portes, `GRANT`).
 **Arrêt si :** un rôle `BYPASSRLS` ou un droit direct sur la table est nécessaire ; une politique créateur ou agent est
-requise ici ; la purge de 0242 ne peut servir sans changer son contrat.
+requise ici ; la purge de 0242 ne peut servir sans changer son contrat ; un compartiment ou une valeur de quota neufs
+semblent nécessaires (question au fondateur).

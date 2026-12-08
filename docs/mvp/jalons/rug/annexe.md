@@ -171,6 +171,16 @@ F1 reste ouverte, recette refaite après les fix.
   intacte, twin guard G8 si un composant a un jumeau backoffice, planchers `case-floors.ts`, I-4 `security-reviewed:`
   pour les commits sensibles). »
 
+**Réponses du fondateur aux questions de création de fix-3 à fix-12, 2026-12-08 :**
+1. **Contrôle des photos de campagne** : mêmes vérifications techniques que les visuels des créateurs, plus l'examen de
+   la campagne par le commercial dans sa file (fix-10), sans file de photos à part : **d'accord**.
+2. **Stockage** : **on réutilise le compartiment R2 `portfolio`**. Pas de compartiment `campaign-photo`, aucun jeton
+   neuf sur `staging` ni `production`, aucune variable d'environnement neuve. Clé retenue (choix de l'agent, d'après
+   `0242` et `platform/storage.ts`) : `campaign/<photo>.webp`, générée par la base ; ni compte, ni marque, ni campagne dans
+   la clé, aucune collision avec `<compte>/<visuel>.webp` (D99 écrira « compartiment `portfolio` réutilisé »).
+3. **Choix d'interprétation acceptés** : photos à l'étape 1 dans « Facultatif » ; pas de réordonnancement ; suppression
+   depuis « Mes campagnes » seulement ; une campagne retirée disparaît aussi des listes du backoffice.
+
 **Lecture retenue (validée avec les lignes ; sinon, question au fondateur) :**
 - (a) Retrait : `withdrawn_at` et son auteur, hors des six états de RG3 ; refusé si `first_published_at` est posé ;
   campagne retirée absente de toute liste et lecture membre et agent (file 7 comprise), gardée en base, au registre et
@@ -181,8 +191,8 @@ F1 reste ouverte, recette refaite après les fix.
   montant (RG45, D78) ; pas de file de photos à part.
 - (c) Photos écrites en brouillon et refusée seulement (gel de 0303), ordre de dépôt sans réordonnancement, servies aux
   créateurs depuis l'instantané publié (0308) ; place : étape 1 de E07, pli « Facultatif ».
-- (d) Compartiment R2 `campaign-photo` : création et jetons sur `staging` et `production` = action du fondateur
-  (CLAUDE.md §7 règle 4), avant la recette.
+- (d) Stockage : compartiment R2 `portfolio` réutilisé (réponse 2 ci-dessous) ; aucune création de compartiment ni de
+  jeton, aucune action du fondateur avant la recette.
 - (e) Invariants 2 et 5 de la fiche levés pour fix-5 à fix-12 ; RUG-T3 étendu aux seuls appels neufs, listés.
 
 **Budget e2e** : fix-3 +3 s, fix-4 +3 s, fix-6 +2 s, fix-10 +2 s, fix-11 +3 s, fix-12 +3 s = **+16 s** au-delà des

@@ -14,6 +14,8 @@ photo) (annexe § Recette du fondateur (F1), mot pour mot) ; lectures (b), (c). 
   file 7, ou fiche), une ligne de registre par photo lue ;
 - `GET /v1/open-campaigns/:id/photos/:photoId` ; lecture de l'agent (file 7, fiche) ; `…/creator-view` de la marque
   avec `photos` (RG102) ; JSON base64, jamais clé ni adresse ; contrats stricts étendus ;
+- lecture dans le compartiment `portfolio` réutilisé (clé `campaign/<photo>.webp`, jamais montrée) ; aucun compartiment
+  neuf ;
 - rien servi d'une campagne non publiée, retirée, en pause, close, ou d'une marque suspendue ; aucun montant (T16) ;
 - db-tests : parité vue et instantané ; T14 (rôles, photo d'une autre campagne) ; seau ; registre de l'agent ; retrait ;
   planchers relevés.
