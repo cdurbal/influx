@@ -1020,6 +1020,14 @@ describe("L3B-T3 the codes of Lot 3 and the closed lists (04 §4.3, modele §3)"
         severity: "info",
         export_class: "exported",
       },
+      // 0339 (RUG fix-5, D99): the brand withdraws its campaign never published
+      {
+        code: "campaign.withdrawn",
+        domain: "campaigns",
+        subject_type: "campaign",
+        severity: "info",
+        export_class: "exported",
+      },
       // 0330 (L3G-06, l3g/modele §5): an agent closes a request of queue 9 with a reason
       {
         code: "search.selection_request_closed",

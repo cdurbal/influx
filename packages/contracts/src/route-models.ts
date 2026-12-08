@@ -180,6 +180,7 @@ export const API_ROUTE_MODELS: readonly string[] = [
   "/v1/me/campaigns/:id/pause",
   "/v1/me/campaigns/:id/resume",
   "/v1/me/campaigns/:id/submit",
+  "/v1/me/campaigns/:id/withdraw",
   "/v1/me/consent",
   "/v1/me/creator-profile",
   "/v1/me/creator-profile/networks",

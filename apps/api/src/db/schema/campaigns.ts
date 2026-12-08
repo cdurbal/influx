@@ -135,6 +135,9 @@ export const campaigns = campaignsSchema.table("campaigns", {
   pausedAt: timestamptz("paused_at"),
   pauseOrigin: text("pause_origin"),
   closedAt: timestamptz("closed_at"),
+  // 0339 (D99): the withdrawal by the brand, never a state; written by campaigns.withdraw_own_campaign()
+  withdrawnAt: timestamptz("withdrawn_at"),
+  withdrawnByAccountId: uuid("withdrawn_by_account_id"),
 });
 
 export const campaignKeyMessages = campaignsSchema.table(

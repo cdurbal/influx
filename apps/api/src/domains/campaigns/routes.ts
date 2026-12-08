@@ -12,6 +12,8 @@
 // - POST  /v1/me/campaigns/:id/pause   published to paused (09 RG8, 0309; L3C commit 10)
 // - POST  /v1/me/campaigns/:id/resume  paused to published, a pause of the brand's own only (RG8)
 // - POST  /v1/me/campaigns/:id/close   published or paused to closed, irreversible (RG9)
+// - POST  /v1/me/campaigns/:id/withdraw  a draft, rejected or submitted campaign never published,
+//                                      withdrawn for good (D99, 0339); then unknown to every route
 // Any role but advertiser (a creator included), a campaign of another brand and an identifier that is
 // nobody's get the answer of a route that does not exist: the same code and the same body as an
 // unknown address (T14.1 to T14.4). The terms gate applies to an advertiser only, for that reason
@@ -22,6 +24,7 @@ import {
   campaignPassageBodySchema,
   campaignPassageResponseSchema,
   campaignResponseSchema,
+  campaignWithdrawalResponseSchema,
   createCampaignBodySchema,
   submitCampaignBodySchema,
   submitCampaignResponseSchema,
@@ -30,6 +33,7 @@ import {
   type CampaignParams,
   type CampaignPassageResponse,
   type CampaignResponse,
+  type CampaignWithdrawalResponse,
   type CreateCampaignBody,
   type SubmitCampaignBody,
   type SubmitCampaignResponse,
@@ -54,6 +58,7 @@ import {
   readCampaignList,
   saveCampaign,
   submitCampaign,
+  withdrawCampaign,
 } from "./campaign.ts";
 import { readCampaignCreatorView } from "./creator-view.ts";
 import type { CampaignPassage } from "./repository.ts";
@@ -222,4 +227,22 @@ export function registerCampaignRoutes(
       },
     );
   }
+
+  // The withdrawal (D99): a campaign never published leaves the brand's lists and queue 7 for good.
+  app.post(
+    `${CAMPAIGN_ROUTE}/withdraw`,
+    {
+      schema: {
+        params: campaignParamsSchema,
+        body: campaignPassageBodySchema,
+        response: { 200: campaignWithdrawalResponseSchema },
+      },
+    },
+    async (request, reply): Promise<CampaignWithdrawalResponse> => {
+      const campaignId = campaignOf(request);
+      return asAdvertiser(request, reply, (tx) =>
+        withdrawCampaign(tx, campaignId),
+      );
+    },
+  );
 }

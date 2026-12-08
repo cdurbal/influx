@@ -1733,6 +1733,16 @@ est la plus largement corrigée de cette version.
 > pas (RG13). Motifs de refus : les 14 codes de `09` RG90, non les 8 listés plus bas. Les écritures de la
 > marque sont gelées hors `draft` et `rejected` (55000 `campaign_not_editable`).
 
+> **Note du 2026-12-08 (RUG fix-5, D99, `0339`, signalé I-4).** Retrait par la marque, **hors des six états**
+> (`09` RG3) : colonnes `withdrawn_at timestamptz` et `withdrawn_by_account_id uuid` (FK `identity.accounts`), posées
+> ensemble (`campaigns_withdrawn_together`), jamais sur une campagne déjà publiée
+> (`campaigns_withdrawn_never_published` : `withdrawn_at is null or first_published_at is null`). Écrites par la seule
+> porte `campaigns.withdraw_own_campaign` (brouillon, refusée, `pending_review`, sinon 55000
+> `campaign_not_withdrawable`), qui passe l'entrée ouverte de file 7 à `withdrawn` (prise en charge levée) et
+> journalise `campaign.withdrawn` (exporté). Une campagne retirée n'est plus écrite que par l'effacement, sort des
+> politiques de lecture de la marque, d'un agent, d'un admin, de file 7 et des deux recherches de créateurs ; les
+> politiques de l'export, de l'effacement, des pistes et de la maintenance sont inchangées.
+
 > **Note de modélisation.** Une colonne générée ne peut pas lire une autre table ; le caractère
 > sensible du secteur se lit donc par jointure sur `reference.sectors.is_sensitive`. C'est une
 > jointure sur une table de dix lignes : aucune raison de la dénormaliser. **`09` RG84 va plus

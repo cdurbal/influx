@@ -321,6 +321,7 @@ create policy creator_identity_read_after_reveal
 |---|---|---|---|---|---|
 | Campagne — créer / modifier | S | — | ✔ · J C(7) | ✔ · J C(7) | — |
 | Campagne — soumettre à validation | S | — | — | — | — |
+| Campagne — **retirer** *(D99, `0339` : brouillon, refusée, à valider jamais publiée)* | S · J | — | — | — | — |
 | Campagne — **valider et publier** | — | — | ✔ · J | ✔ · J | — |
 | Campagne — refuser avec motif typé | — | — | ✔ · J | ✔ · J | — |
 | Campagne publiée — lire | L | L C(39) | L | L | L |
@@ -454,6 +455,14 @@ create policy creator_identity_read_after_reveal
   politique restrictive, aucun droit membre ni d'exécution, ajout seul). La porte identifiée vérifie
   le pré-remplissage (de l'appelant, de la campagne, moins de 24 h ; P0002 `prefill`) et journalise
   `prefill_id`. Aucun droit neuf d'un rôle membre ni du propriétaire de la marque.
+  *Amendé par RUG fix-5 (2026-12-08, D99, `0339`, signalé I-4).* Retrait d'une campagne :
+  `campaigns.withdraw_own_campaign(campagne)`, SECURITY DEFINER de `influx_campaign_definer`, `EXECUTE` à
+  `influx_advertiser` seul (42501 pour une campagne inconnue, d'une autre marque ou déjà retirée, T14 ; 55000
+  `campaign_not_withdrawable` hors brouillon, refusée et à valider jamais publiée). Le propriétaire reçoit la lecture de
+  `first_published_at` et `withdrawn_at`, l'écriture de `withdrawn_at` et de son auteur, et le retrait de l'entrée
+  ouverte de file 7 de son appelant (politique propre). Une campagne retirée sort des politiques de lecture de
+  `influx_advertiser`, `influx_agent`, `influx_admin`, `influx_campaign_review_definer` et des deux propriétaires de la
+  recherche de créateurs (listes, instantanés, entrées et interventions par jointure) ; export et effacement la gardent.
 
 ### 3.4 Domaine `matching` et `messaging`
 

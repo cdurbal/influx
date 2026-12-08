@@ -1929,6 +1929,7 @@ describe("L3B-T9: L3B (commit 08): the campaign of a brand joins the sweeps", ()
         `POST ${CAMPAIGNS}/:id/pause`,
         `POST ${CAMPAIGNS}/:id/resume`,
         `POST ${CAMPAIGNS}/:id/close`,
+        `POST ${CAMPAIGNS}/:id/withdraw`,
       ].sort(),
     );
   });

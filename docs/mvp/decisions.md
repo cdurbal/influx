@@ -1,4 +1,4 @@
-# INFLUX — Registre des décisions (D1 à D98)
+# INFLUX — Registre des décisions (D1 à D99)
 
 > Déplacé depuis `CLAUDE.md` §13 le 2026-10-05. Registre résumé (sujet, statut) ; le texte intégral des colonnes d'origine est dans `decisions-detail.md` (§ Dxx), qui **fait foi en cas d'écart**. `CLAUDE.md` ne liste plus que les décisions ouvertes.
 
@@ -109,6 +109,7 @@ caractères au plus** (sujet, date, arbitre, l'essentiel du statut) : le reste v
 | D96 | Lot 3bis, jalon RUF : profils en assistants | Tranchée 2026-12-05 (fondateur F0 ; quatre arbitres, aucun veto) : `?step=`, envoi en fin d'assistant, sans jauge, 16 clés gelées, aucune route ni champ. | § D96 |
 | D97 | Lot 3bis, extension RUF-X : profil en trois moments, étapes en troisième niveau de la colonne | Tranchée 2026-12-06 (fondateur, « oui aux trois », maquette `profil-definitif.html`, variante A) : assistant, aperçu = « Mon profil », modification d'une étape ; étapes sous « Mon profil » aux moments 1 et 3 seulement ; E03.6 et E03.7 remplacées par l'aperçu ; segments C41 masqués dès 1 024 px ; titre constant ; C44 une ligne ouverte, icônes et statuts ; aperçu de marque après RUF ; aucune lecture serveur nouvelle. Amende D74 (SN-B), D96. Source des icônes soldée (`architecte`, 2026-12-06, glyphes CC0 recopiés, aucune dépendance). Ouvert : deux textes au juriste (D34). | § D97 |
 | D98 | Lot 3bis, jalon RUG : campagnes, assistant, liste, fiches, fil | Tranchée 2026-12-07 (fondateur F0 ; quatre arbitres, aucun veto) : colonne à trois niveaux sous « Campagnes », envoi sur « Vérifier » seul, explication D86 au profil non publié, carte RG15 amendée (badge daté, nature et « à négocier »), fiche close : réponse unique, 8 clés gelées, aucune route ni champ. Réalise D86. Amende D97 (troisième niveau étendu), D96. | § D98 |
+| D99 | Lot 3bis, jalon RUG : retours de la recette F1 (retrait, photos de campagne) | Tranchée 2026-12-08 (fondateur F1) : suppression = retrait journalisé (brouillon, refusée, soumise jamais publiée ; hors des six états, auteur et date, hors de toute lecture membre et agent, gardée au registre et à l'export) ; photos de campagne jusqu'à 3, facultatives, compartiment `portfolio` réutilisé, contrôle des visuels et examen en file 7. Amende D98 ; lève les invariants 2 et 5 de RUG pour fix-5 à fix-12. | § D99 |
 
 > **Points ouverts de D72 (fiche de la zone de danger, close le 2026-10-28).** Défaut appliqué
 > entre parenthèses. **DZ-1** délai de grâce avant exécution (aucun ; fondateur après avis

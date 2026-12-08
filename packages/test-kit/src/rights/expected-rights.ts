@@ -6733,7 +6733,8 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   "influx_campaign_definer|column|campaigns.campaign_review_entries.campaign_id|INSERT,SELECT",
   "influx_campaign_definer|column|campaigns.campaign_review_entries.duplicate_of_campaign_id|INSERT",
   "influx_campaign_definer|column|campaigns.campaign_review_entries.id|SELECT",
-  "influx_campaign_definer|column|campaigns.campaign_review_entries.state|SELECT",
+  // 0339 (RUG fix-5, D99): the withdrawal door also writes the state of the open entry
+  "influx_campaign_definer|column|campaigns.campaign_review_entries.state|SELECT,UPDATE",
   "influx_campaign_definer|function|backoffice.business_deadline(text,timestamp with time zone,integer)|EXECUTE",
   "influx_campaign_definer|function|campaigns.assert_live_campaign_cap(uuid)|EXECUTE",
   "influx_campaign_definer|function|campaigns.normalized_title(text)|EXECUTE",
@@ -7971,6 +7972,18 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   "influx_privacy_definer|column|search.selection_request_creators.request_id|SELECT",
   "influx_privacy_definer|column|search.selection_requests.selection_joined|SELECT",
   "influx_privacy_definer|table|search.selection_request_creators|DELETE",
+  // 0339 (RUG fix-5, D99, 09 RG3 note): the brand withdraws its campaign never published. The owner of
+  // its doors reads the first publication and the withdrawal, writes the withdrawal and its author,
+  // withdraws the open entry of queue 7 and lifts its claim (the state: above); EXECUTE to the brand only
+  "influx_advertiser|function|campaigns.withdraw_own_campaign(uuid)|EXECUTE",
+  "influx_campaign_definer|function|campaigns.withdraw_own_campaign(uuid)|EXECUTE",
+  "influx_campaign_definer|column|campaigns.campaigns.first_published_at|SELECT",
+  "influx_campaign_definer|column|campaigns.campaigns.withdrawn_at|SELECT,UPDATE",
+  "influx_campaign_definer|column|campaigns.campaigns.withdrawn_by_account_id|UPDATE",
+  "influx_campaign_definer|column|campaigns.campaign_review_entries.closed_at|UPDATE",
+  "influx_campaign_definer|column|campaigns.campaign_review_entries.claimed_by_account_id|UPDATE",
+  "influx_campaign_definer|column|campaigns.campaign_review_entries.claimed_at|UPDATE",
+  "influx_campaign_definer|column|campaigns.campaign_review_entries.claim_expires_at|UPDATE",
 ];
 
 /**
@@ -8618,4 +8631,6 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
     "influx_moderation_definer",
   // 0337 (RUD-07, S-3): the brand page of a creator under an open campaign
   "search.read_open_campaigns_of_brand(uuid)": "influx_campaign_feed_definer",
+  // 0339 (RUG fix-5, D99): the withdrawal of a campaign never published, by its brand
+  "campaigns.withdraw_own_campaign(uuid)": "influx_campaign_definer",
 };

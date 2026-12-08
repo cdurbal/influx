@@ -168,6 +168,12 @@ publié (`06` RG73). Aucun de ces champs n'est ressaisi, et aucun n'est modifiab
 | `clôturée` | Terminée, définitivement | L'annonceur, un agent, un admin ou le système (RG9) | Non |
 | `refusée` | Examinée et écartée, avec motif typé | Un agent ou un admin | Non |
 
+*(RUG fix-5, D99, 2026-12-08)* **Le retrait n'est pas un état.** La marque retire une campagne `brouillon`, `refusée` ou
+`à valider` **jamais publiée** (« supprimer » à l'écran) : son état est gardé, la ligne reste en base marquée retirée
+avec son auteur et sa date (`04` §5.4, `withdrawn_at`), au registre (`campaign.withdrawn`) et à l'export, et la
+campagne disparaît de toute lecture de la marque, d'un créateur et d'un agent, **file 7 comprise** (l'entrée ouverte
+passe `withdrawn`). Une campagne qui a été publiée ne se retire jamais : elle se clôt (RG9).
+
 **RG4** — Une campagne ne peut passer de `brouillon` à `à valider` que si **les deux conditions
 suivantes sont réunies** : le **profil marque est publié** (`06` RG8), et **tous les champs marqués
 obligatoires** dans les tableaux RG16, RG24, RG34, RG46, RG55, RG69 et RG76 sont renseignés. Le bouton
@@ -436,6 +442,10 @@ le dit sans ambiguïté (« la marque s'engage à répondre sous … »).
 cahier des charges, ni image d'illustration. Trois raisons : le coût de modération visuel par visuel
 (`07` RG78), le risque de coordonnée ou de code à scanner incrusté dans une image, et l'absence de
 gain mesuré (**Q4**).
+*(RUG fix-5, D99, 2026-12-08)* **Exception : jusqu'à 3 photos de campagne, facultatives** (fix-7 à fix-12), au même
+stockage (compartiment `portfolio` réutilisé) et au même contrôle que les visuels des créateurs (`0242`), plus l'examen
+humain avec la campagne en file 7 (RG5) : le commercial refuse, par les motifs existants, une photo portant une
+coordonnée, un code à scanner ou un montant (D78). Moodboard, charte et cahier des charges restent exclus.
 
 ### E — Bloc 4 : audience visée
 
@@ -1448,7 +1458,7 @@ table**, modifiables sans redéploiement, chaque modification étant journalisé
 | Contrat, signature, paiement, facture, calcul de commission | **A1** : hors application au MVP | V2, avec **D9** et **D25** |
 | Dépôt, validation et stockage des livrables | **RG44** : le délai de validation est une condition annoncée, pas un processus outillé | V2 |
 | Statistiques de performance d'une campagne (vues, engagement obtenu) | Suppose une connexion aux API des réseaux, écartée au MVP (`07`, hors périmètre) | Après le pilote |
-| Pièces jointes, moodboard, charte, image d'illustration | **RG45** : coût de modération et risque de coordonnée incrustée | Après le pilote (**Q4**) |
+| Pièces jointes, moodboard, charte (les photos de campagne, jusqu'à 3, sont admises : RG45 amendée, D99) | **RG45** : coût de modération et risque de coordonnée incrustée | Après le pilote (**Q4**) |
 | Liens vers le site de la marque dans le brief | **RG22** : voie de contournement ; le domaine figure déjà sur le profil | **Q3** |
 | Sélection automatique de créateurs à partir d'une campagne | **D11** reportée ; le rapprochement est fait par le commercial | Après le MVP |
 | Campagne multi-devises, conversion de devises | **D27** ouverte (RG58) | V2 |
@@ -1469,7 +1479,7 @@ table**, modifiables sans redéploiement, chaque modification étant journalisé
 | **Q1** | **Affichage du net créateur estimé sur une campagne** : la fourchette est saisie en valeurs exactes, mais les bornes nettes viennent du référentiel des tranches. Est-il acceptable d'afficher un net « environ », dérivé de tranches, à côté d'une fourchette exacte ? L'alternative conservatrice est de n'afficher que la mention « commission INFLUX incluse » | **Oui, net estimé affiché en « environ », issu du référentiel** (RG59, RG60). *Sans objet au pilote : RG59 et RG60 suspendues (D48, D78)* | `expert-paiement-facturation` + `architecte` | **Avant le Lot 3** |
 | **Q2** | **Fourchette exacte ou tranche fermée** pour la rémunération par créateur ? La tranche serait plus cohérente avec la règle d'or ; la fourchette exacte est ce qu'une marque sait faire | **Saisie exacte + tranches dérivées** pour le filtrage et le net estimé (RG59). *Tranchée au pilote par D78 : tranche déclarée par la marque, interne* | `chef-de-projet` + `expert-matching` | Lot 3 |
 | **Q3** | **Faut-il interdire tout lien dans un brief ?** L'interdiction protège le modèle mais gêne des marques légitimes qui veulent montrer une page produit | **Aucun lien au MVP** (RG22). Réexamen possible : autoriser uniquement un chemin du domaine déjà vérifié de la marque | `chef-de-projet` + `expert-ux`, avis de `product-owner` sur le risque | Lot 3 |
-| **Q4** | **Faut-il autoriser une pièce jointe de brief** (moodboard, charte) ? C'est une demande naturelle des marques, et un coût de modération visuel par visuel | **Non au MVP** (RG45) | `chef-de-projet` + `expert-ux` | Après le pilote |
+| **Q4** | **Faut-il autoriser une pièce jointe de brief** (moodboard, charte) ? C'est une demande naturelle des marques, et un coût de modération visuel par visuel | **Non au MVP** (RG45). *Tranchée en partie par D99 (2026-12-08) : jusqu'à 3 photos de campagne, facultatives ; moodboard et charte toujours exclus* | `chef-de-projet` + `expert-ux` | Après le pilote |
 | **Q5** | **Critère portant sur la personne du créateur dans un texte** : refus ferme ou simple avertissement ? Le refus protège ; l'avertissement évite un bras de fer sur des formulations ambiguës | **Refus**, hypothèse conservatrice (RG48) | `expert-conformite-rgpd` (**veto**) + juriste | **Avant le Lot 3** |
 | **Q6** | **Liste exacte des secteurs sensibles et procédure de revue renforcée par pays** : les règles de publicité de l'alcool, du jeu, du CBD, de la finance, de la santé et de la crypto diffèrent radicalement d'un pays à l'autre (**D21**) | Liste de sept secteurs (RG84), double validation, déclaration d'autorisations par la marque | `expert-conformite-rgpd` + juristes | Lot 3, puis chaque pays avant son ouverture |
 | **Q7** | **Obligation de divulgation du caractère commercial** quand un produit est envoyé : quel libellé, quelle responsabilité pour INFLUX, quelles règles par pays (**D21**) | Mention fixe rappelant l'obligation, sans rédiger la mention à la place du créateur (RG32) | `expert-conformite-rgpd` (**veto**) + juriste | Lot 3 |

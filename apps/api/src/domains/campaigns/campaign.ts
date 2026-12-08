@@ -23,6 +23,7 @@ import {
   type CampaignListResponse,
   type CampaignPassageResponse,
   type CampaignResponse,
+  type CampaignWithdrawalResponse,
   type CreateCampaignBody,
   type DeclarationLocale,
   type SubmitCampaignResponse,
@@ -59,6 +60,7 @@ import {
   replaceCampaignList,
   submitOwnCampaign,
   updateCampaignColumns,
+  withdrawOwnCampaign,
   type ActiveCampaignReferences,
   type CampaignColumns,
   type CampaignListName,
@@ -638,6 +640,34 @@ export async function submitCampaign(
     await readActiveCampaignReferences(tx),
   );
   return { ...view, changed: outcome.changed };
+}
+
+/**
+ * POST /v1/me/campaigns/:id/withdraw (D99, 09 RG3 note; 0339): the brand withdraws its draft, refused or
+ * submitted campaign never published (« supprimer » on screen). The database decides and journals
+ * (`campaign.withdrawn`), the open entry of queue 7 withdrawn with it. Refusals: nobody's, another brand's
+ * or already withdrawn is no such route (42501, T14); a state that does not allow it is a conflict naming
+ * the rule. The answer is the instant only: from it on, the campaign is unknown to every route.
+ */
+export async function withdrawCampaign(
+  tx: Transaction,
+  campaignId: string,
+): Promise<CampaignWithdrawalResponse> {
+  try {
+    const { withdrawalAt } = await withdrawOwnCampaign(tx, campaignId);
+    return { id: campaignId, withdrawalAt };
+  } catch (error) {
+    switch (sqlStateOf(error)) {
+      case "42501":
+        throw new ApiError("not_found");
+      case "55000":
+        throw new ApiError("conflict", [
+          { path: "status", issue: "campaign_not_withdrawable" },
+        ]);
+      default:
+        throw error;
+    }
+  }
 }
 
 /** The code of the refusal of each passage, the message of its door (0309), and the issue the brand reads. */

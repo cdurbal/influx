@@ -759,3 +759,25 @@ export async function passOwnCampaign(
   }
   return { status: row.status, changed: row.changed };
 }
+
+/**
+ * campaigns.withdraw_own_campaign() (D99, 0339, SECURITY DEFINER, EXECUTE influx_advertiser): the brand
+ * withdraws its draft, rejected or pending_review campaign never published; the open entry of queue 7 and
+ * the register line are the door's own, no e-mail. The refusals are its SQLSTATE codes (42501 not the
+ * brand's or already withdrawn, 55000 `campaign_not_withdrawable`); the caller reads them. The instant is
+ * returned in UTC, as every instant of the contract.
+ */
+export async function withdrawOwnCampaign(
+  tx: Transaction,
+  campaignId: string,
+): Promise<{ withdrawalAt: string }> {
+  const rows = await tx.execute<{ withdrawn_at: string }>(
+    sql`select to_char(w.withdrawn_at at time zone 'UTC', ${ISO_UTC}) as withdrawn_at
+          from campaigns.withdraw_own_campaign(${campaignId}::uuid) w`,
+  );
+  const row = rows[0];
+  if (row === undefined) {
+    throw new Error("campaigns.withdraw_own_campaign() returned no row");
+  }
+  return { withdrawalAt: row.withdrawn_at };
+}

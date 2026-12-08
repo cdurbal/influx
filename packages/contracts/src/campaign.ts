@@ -535,3 +535,18 @@ export const campaignPassageResponseSchema = campaignResponseSchema.extend({
 export type CampaignPassageResponse = z.infer<
   typeof campaignPassageResponseSchema
 >;
+
+/**
+ * POST /v1/me/campaigns/:id/withdraw (D99, 09 RG3 note; 0339): the brand withdraws its draft, refused or
+ * submitted campaign never published. No body (`campaignPassageBodySchema`). The answer carries only the
+ * instant of the withdrawal: from it on, the campaign is unknown to every route (404). The key is
+ * `withdrawalAt`, never `withdrawnAt`: that name is a column of the portfolio, which TM11.4 keeps out of
+ * every schema but the creator's (EC-RUG-fix-5-6).
+ */
+export const campaignWithdrawalResponseSchema = z.strictObject({
+  id: z.uuid(),
+  withdrawalAt: z.iso.datetime(),
+});
+export type CampaignWithdrawalResponse = z.infer<
+  typeof campaignWithdrawalResponseSchema
+>;
