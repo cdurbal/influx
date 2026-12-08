@@ -36,6 +36,11 @@ export const CAMPAIGN_ROW_REASON_CLASSES =
   "flex flex-wrap items-baseline gap-x-3 gap-y-1 text-feedback-warning-text";
 /** A link inside a row stands above the stretched link of its title. */
 export const CAMPAIGN_ROW_ACTION_CLASSES = "relative z-(--z-raised)";
+/** « Supprimer » under the title of a row (RUG-fix-6): a text button above the stretched link, at the start of its line. */
+export const CAMPAIGN_ROW_WITHDRAW_CLASSES = cn(
+  CAMPAIGN_ROW_ACTION_CLASSES,
+  "self-start",
+);
 
 /** The card of the first campaign: its steps are a numbered list of 14 px. */
 export const CAMPAIGN_FIRST_STEPS_CLASSES =

@@ -6,6 +6,7 @@
 // decisions are not under test); the texts are the locale files', never copies. No amount anywhere. Budget 5 s.
 import enCampaign from "@/locales/en/campaign.json" with { type: "json" };
 import frCampaign from "@/locales/fr/campaign.json" with { type: "json" };
+import type { Page } from "@playwright/test";
 import { seedMember } from "./support/account";
 import { expectNoAxeViolation } from "./support/axe";
 import { retireInternals, runTag, seedColleague } from "./support/backoffice";
@@ -51,6 +52,73 @@ async function signedInBrand(
        where account_id = ${member.accountId}`;
   });
   return member;
+}
+
+const SIX_STATES = [
+  "draft",
+  "pending_review",
+  "published",
+  "paused",
+  "closed",
+  "rejected",
+] as const;
+
+type CampaignCopy = typeof frCampaign;
+type Row = ReturnType<Page["locator"]>;
+
+/** The calls of the page that write (every method but GET) through the relay, as « METHOD /v1/… body ». */
+function callsOf(page: Page): string[] {
+  const calls: string[] = [];
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (request.method() !== "GET" && path.startsWith("/api/v1/")) {
+      calls.push(
+        `${request.method()} ${path.slice("/api".length)} ${request.postData() ?? ""}`,
+      );
+    }
+  });
+  return calls;
+}
+
+/** « Supprimer » of a row, by its accessible name: the title of the campaign (RUG-fix-6). */
+function deleteButton(row: Row, copy: CampaignCopy, campaignTitle: string) {
+  return row.getByRole("button", {
+    name: copy.list.withdraw.actionLabel.replace("{title}", campaignTitle),
+  });
+}
+
+/** Three states a brand may delete, three it may not (D99): the rows of a list whose titles are « {prefix} {state} ». */
+async function expectDeletableStates(
+  main: Row,
+  copy: CampaignCopy,
+  prefix: string,
+) {
+  const rowOf = (state: string) =>
+    main.locator("li", { hasText: `${prefix} ${state}` });
+  for (const state of ["draft", "rejected", "pending_review"]) {
+    await expect(
+      deleteButton(rowOf(state), copy, `${prefix} ${state}`),
+      state,
+    ).toHaveText(copy.list.withdraw.action);
+  }
+  for (const state of ["published", "paused", "closed"]) {
+    await expect(rowOf(state).getByRole("button"), state).toHaveCount(0);
+  }
+}
+
+/**
+ * Whether the focus stays out of the page behind the open dialog (C27, a native modal): inside the dialog, or past
+ * its last control on the browser's own interface (`body` then), never on a control of the page.
+ */
+function focusInDialog(page: Page): Promise<boolean> {
+  return page.evaluate(() => {
+    const active = document.activeElement;
+    return (
+      active === null ||
+      active === document.body ||
+      active.closest("dialog[open]") !== null
+    );
+  });
 }
 
 test("L3C-E3 L3D-T1: my campaigns tell their six states in words, with the reason of a refusal and the step that follows (RG10, RG90, CA59, CA74), in French at 375 px", async ({
@@ -134,6 +202,57 @@ test("L3C-E3 L3D-T1: my campaigns tell their six states in words, with the reaso
     wcag22: true,
   });
 
+  // RUG-fix-6 (F1 return 2, D99): « Supprimer » on the rows of a draft, a refused and a submitted campaign only, named
+  // by the title; the confirmation C27 says what leaves and that it is final. « Annuler » and Échap send nothing and
+  // give the focus back; the focus stays in the dialog; the deletion is one call, the row leaves, the announcer says
+  // so and the focus goes to the title of the list (RUG-T3: the one call of the gesture, nothing else).
+  const sent = callsOf(page);
+  await expectDeletableStates(main, copy, "Campagne");
+  const draftDelete = deleteButton(row("draft"), copy, "Campagne draft");
+  const dialog = page.getByRole("dialog", { name: copy.list.withdraw.title });
+  await draftDelete.click();
+  await expect(dialog).toContainText(
+    copy.list.withdraw.lead.replace("{title}", "Campagne draft"),
+  );
+  await expect(dialog).not.toContainText(copy.list.withdraw.pending);
+  await expect(
+    dialog.getByRole("button", { name: copy.list.withdraw.cancel }),
+  ).toBeFocused();
+  await expectNoAxeViolation(page, "campaign deletion, fr, 375", {
+    wcag22: true,
+  });
+  // the focus is given back to the opener when the dialog closes (no wait for its fading)
+  await dialog.getByRole("button", { name: copy.list.withdraw.cancel }).click();
+  await expect(draftDelete).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(
+    dialog.getByRole("button", { name: copy.list.withdraw.confirm }),
+  ).toBeFocused();
+  for (let press = 0; press < 2; press += 1) {
+    await page.keyboard.press("Tab");
+    expect(await focusInDialog(page), `Tab ${press + 1}`).toBe(true);
+  }
+  await page.keyboard.press("Escape");
+  await expect(draftDelete).toBeFocused();
+  expect(sent).toEqual([]);
+  await draftDelete.click();
+  const [draftId = ""] = ids;
+  const answered = page.waitForResponse((response) =>
+    response.url().endsWith(`/api/v1/me/campaigns/${draftId}/withdraw`),
+  );
+  await dialog
+    .getByRole("button", { name: copy.list.withdraw.confirm })
+    .click();
+  expect((await answered).status()).toBe(200);
+  await expect(row("draft")).toHaveCount(0);
+  await expect(page.locator("[data-announcer]")).toHaveText(
+    copy.list.withdraw.done.replace("{title}", "Campagne draft"),
+  );
+  await expect(title(page)).toBeFocused();
+  expect(sent).toEqual([`POST /v1/me/campaigns/${draftId}/withdraw {}`]);
+
   // E18.1: the record of the refused campaign says the reason, `Corriger ma campagne` leads to the review, and the
   // bar of a phone carries the same gesture; no passage of the cycle is offered
   await open(page, `/fr/campagnes/${ids[5]}`);
@@ -163,11 +282,22 @@ test("L3C-E3 L3D-T1: a brand pauses, resumes and closes its published campaign, 
   await page.setViewportSize({ width: 1440, height: 900 });
   const colleague = await decider();
   await signedInBrand(page, "en");
-  const id = await seedCampaignInState(page, {
-    title: "Live campaign",
-    state: "published",
-    decider: colleague.accountId,
-  });
+  const [id, others] = await Promise.all([
+    seedCampaignInState(page, {
+      title: "Live campaign",
+      state: "published",
+      decider: colleague.accountId,
+    }),
+    Promise.all(
+      SIX_STATES.map((state) =>
+        seedCampaignInState(page, {
+          title: `Campaign ${state}`,
+          state,
+          decider: colleague.accountId,
+        }),
+      ),
+    ),
+  ]);
 
   // the list in English at 1 440 px (RUG-AX): the row of a running campaign, its state in words, no axe violation
   await open(page, "/en/campaigns");
@@ -177,9 +307,54 @@ test("L3C-E3 L3D-T1: a brand pauses, resumes and closes its published campaign, 
       .locator("[data-list-group=running] li", { hasText: "Live campaign" })
       .getByText(copy.status.label.published, { exact: true }),
   ).toBeVisible();
+  const main = page.locator("main");
+  await main.getByText(copy.list.groups.done, { exact: true }).click();
   await expectNoAxeViolation(page, "my campaigns, en, 1 440", {
     wcag22: true,
   });
+
+  // RUG-fix-6 in English: the same three rows offer « Delete », the same three do not; a submitted campaign's
+  // confirmation says it leaves the review; a failure is told in the dialog and removes nothing; a campaign already
+  // gone (404) leaves the list as a deleted one does (D99)
+  await expectDeletableStates(main, copy, "Campaign");
+  const pendingRow = main.locator("li", { hasText: "Campaign pending_review" });
+  const dialog = page.getByRole("dialog", { name: copy.list.withdraw.title });
+  const withdrawRoute = "**/api/v1/me/campaigns/*/withdraw";
+  await page.route(withdrawRoute, (route) =>
+    route.fulfill({
+      status: 500,
+      contentType: "application/json",
+      body: JSON.stringify({ error: { code: "internal" } }),
+    }),
+  );
+  await deleteButton(pendingRow, copy, "Campaign pending_review").click();
+  await expect(dialog).toContainText(
+    copy.list.withdraw.lead.replace("{title}", "Campaign pending_review"),
+  );
+  await expect(dialog).toContainText(copy.list.withdraw.pending);
+  await dialog
+    .getByRole("button", { name: copy.list.withdraw.confirm })
+    .click();
+  await expect(dialog).toContainText(copy.list.withdraw.failed);
+  await expect(pendingRow).toHaveCount(1);
+  await page.unroute(withdrawRoute);
+  await page.route(withdrawRoute, (route) =>
+    route.fulfill({
+      status: 404,
+      contentType: "application/json",
+      body: JSON.stringify({ error: { code: "not_found" } }),
+    }),
+  );
+  await dialog
+    .getByRole("button", { name: copy.list.withdraw.confirm })
+    .click();
+  await expect(pendingRow).toHaveCount(0);
+  await expect(page.locator("[data-announcer]")).toHaveText(
+    copy.list.withdraw.done.replace("{title}", "Campaign pending_review"),
+  );
+  await expect(title(page)).toBeFocused();
+  await page.unroute(withdrawRoute);
+  await withdrawOpenEntries(others);
 
   // E18.1: the record, its gestures folded in the box (the same ones are in the « Follow-up » of a phone, hidden here)
   await open(page, `/en/campaigns/${id}`);

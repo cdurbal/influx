@@ -37,6 +37,19 @@
       "fix": "Corriger",
       "fixLabel": "Corriger : {title}"
     },
+    "withdraw": {
+      "action": "Supprimer",
+      "actionLabel": "Supprimer la campagne {title}",
+      "title": "Supprimer cette campagne ?",
+      "lead": "« {title} » disparaît de vos campagnes : vous ne pourrez plus l'ouvrir ni la modifier. La suppression est définitive.",
+      "pending": "Elle est en cours de validation : elle sort aussi de l'examen de votre commercial INFLUX.",
+      "cancel": "Annuler",
+      "confirm": "Supprimer",
+      "busy": "Suppression…",
+      "done": "La campagne « {title} » est supprimée.",
+      "failed": "La campagne n'a pas pu être supprimée. Réessayez dans un instant.",
+      "notAllowed": "Cette campagne ne peut plus être supprimée : son état a changé. Rechargez la page pour le voir."
+    },
     "draftHint": "Un brouillon reste le vôtre tant que vous ne l'avez pas envoyé à INFLUX : aucun créateur ne le voit.",
     "profile": {
       "unpublished": "Vous pouvez préparer vos campagnes dès maintenant. Vous pourrez les faire valider une fois votre profil de marque publié.",

@@ -13,6 +13,8 @@ import {
   campaignMinutesOf,
   campaignRowNoteOf,
   campaignRowSubOf,
+  campaignWithdrawalFailureOf,
+  campaignWithdrawalOf,
   draftHintShownOf,
 } from "@/components/campaign/campaign-list-view";
 import { reviewProfileNoticeOf } from "@/components/campaign/campaign-review-view";
@@ -198,5 +200,55 @@ describe("RUG-06 E12.1-T04: the sentence of a draft left alone, the first campai
     }
     // the refusal that asks to talk keeps its own sentence (RG90): the list adds no « Corriger » to it
     expect(frCampaign.refusal.contact).not.toContain(frCampaign.list.row.fix);
+  });
+});
+
+describe("RUG-fix-6: « Supprimer » on a row and what a refused deletion means (F1 return 2, D99)", () => {
+  it("offers the deletion for a draft, a refused and a submitted campaign only, saying that a submitted one leaves the review", () => {
+    expect(campaignWithdrawalOf(summary("a", "draft"))).toEqual({
+      leavesReview: false,
+    });
+    expect(campaignWithdrawalOf(summary("a", "rejected"))).toEqual({
+      leavesReview: false,
+    });
+    expect(campaignWithdrawalOf(summary("a", "pending_review"))).toEqual({
+      leavesReview: true,
+    });
+    for (const status of ["published", "paused", "closed"] as const) {
+      expect(campaignWithdrawalOf(summary("a", status)), status).toBe(null);
+    }
+  });
+
+  it("takes a campaign already unknown (404) as gone, a state that changed (409) as not allowed, anything else as unavailable", () => {
+    expect(campaignWithdrawalFailureOf({ code: "not_found" })).toBe("gone");
+    expect(
+      campaignWithdrawalFailureOf({
+        code: "conflict",
+        issues: ["campaign_not_withdrawable"],
+      }),
+    ).toBe("notAllowed");
+    expect(campaignWithdrawalFailureOf({ code: "conflict" })).toBe(
+      "unavailable",
+    );
+    expect(campaignWithdrawalFailureOf({ code: "internal" })).toBe(
+      "unavailable",
+    );
+    expect(campaignWithdrawalFailureOf({})).toBe("unavailable");
+  });
+
+  it("writes the deletion with no delay, no amount and no name of a commercial, the same keys in French and in English (RU-29, RU-37, D48)", () => {
+    expect(Object.keys(enCampaign.list.withdraw).sort()).toEqual(
+      Object.keys(frCampaign.list.withdraw).sort(),
+    );
+    for (const list of [frCampaign.list, enCampaign.list]) {
+      for (const text of Object.values(list.withdraw)) {
+        expect(text).not.toMatch(
+          /€|\bEUR\b|%|commission|jour ouvré|business day|\d/i,
+        );
+      }
+      expect(list.withdraw.actionLabel).toContain("{title}");
+      expect(list.withdraw.lead).toContain("{title}");
+      expect(list.withdraw.done).toContain("{title}");
+    }
   });
 });

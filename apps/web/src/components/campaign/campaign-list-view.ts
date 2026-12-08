@@ -99,6 +99,42 @@ export function campaignRowNoteOf(
   };
 }
 
+/** The states a brand may delete (D99, 0339): never published — a draft, a refused or a submitted campaign. */
+const WITHDRAWABLE_STATES: readonly CampaignStatus[] = [
+  "draft",
+  "rejected",
+  "pending_review",
+];
+
+/**
+ * What « Supprimer » offers on a row (RUG-fix-6): nothing for a campaign that was published (it closes), else the
+ * deletion, whose confirmation also says that a submitted campaign leaves INFLUX's review. The API decides.
+ */
+export function campaignWithdrawalOf(
+  campaign: CampaignSummary,
+): { leavesReview: boolean } | null {
+  return WITHDRAWABLE_STATES.includes(campaign.status)
+    ? { leavesReview: campaign.status === "pending_review" }
+    : null;
+}
+
+/**
+ * What a refused deletion means: `gone` when the campaign is already unknown (404: withdrawn elsewhere, the same
+ * effect as a deletion), `notAllowed` when its state no longer allows it (409), else `unavailable`.
+ */
+export function campaignWithdrawalFailureOf(failure: {
+  code?: string;
+  issues?: readonly string[];
+}): "gone" | "notAllowed" | "unavailable" {
+  if (failure.code === "not_found") {
+    return "gone";
+  }
+  return failure.code === "conflict" &&
+    failure.issues?.includes("campaign_not_withdrawable") === true
+    ? "notAllowed"
+    : "unavailable";
+}
+
 /** Whether the sentence of the draft left alone is told: one campaign in all, and a draft (E12.1-CA10). */
 export function draftHintShownOf(
   campaigns: readonly CampaignSummary[],

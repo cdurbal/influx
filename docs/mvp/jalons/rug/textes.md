@@ -18,12 +18,12 @@
 | E07.5 Calendrier et candidature (04 ; fix-3) | 16 | 9 | 0 | 0 | 0 |
 | E07.6 Vérifier et envoyer (05) | 42 | 33 | 8 | 1 | 9 |
 | E07.7 Campagne envoyée (05) | 1 | 7 | 0 | 0 | 0 |
-| E12.1 Mes campagnes (06) | 31 | 19 | 1 | 0 | 3 |
+| E12.1 Mes campagnes (06 ; fix-6) | 31 | 30 | 1 | 0 | 3 |
 | E18.1 Fiche de campagne de la marque (07) | 19 | 54 | 1 | 0 | 4 |
 | E08.1 Fil des campagnes (08) | 16 | 3 | 1 | 0 | 0 |
 | E08.2 Fiche de campagne du créateur (08) | 12 | 12 | 1 | 3 | 0 |
 | Aperçu « Ce que voit un créateur » (09) | 13 | 1 | 0 | 0 | 7 |
-| **Total** | 307 | 190 | 21 | 9 | 45 |
+| **Total** | 307 | 201 | 21 | 9 | 45 |
 
 ## Clés gelées (RU-30, base de RUG-T1)
 Recopiées sans changement, FR et EN, sous l'écran qui les montre ; texte entier, visible sans geste, jamais « Public » ni « Interne » seul (`modele-secu.md` §1). La déclaration RG85 n'a pas de clé (texte de la base, case décochée à chaque arrivée).
@@ -415,6 +415,17 @@ Trois groupes (« À faire », « En cours », « Terminées »), compteur terti
 | `campaign:list.row.reason` | `Motif : {reason}` | `Reason: {reason}` | nouvelle | `{reason}` : `rejection.*` ; jamais « motif de votre commercial » (E12-Q5) |
 | `campaign:list.row.fix` | `Corriger` | `Correct` | nouvelle | zone de 44 px, au-dessus du lien étiré (`fix` seulement) |
 | `campaign:list.row.fixLabel` | `Corriger : {title}` | `Correct: {title}` | nouvelle | nom accessible, titre complet jamais tronqué (E12-Q7) |
+| `campaign:list.withdraw.action` | `Supprimer` | `Delete` | nouvelle (fix-6) | bouton texte sous le titre d'une ligne `draft`, `rejected`, `pending_review` (D99) ; jamais publiée, en pause, clôturée |
+| `campaign:list.withdraw.actionLabel` | `Supprimer la campagne {title}` | `Delete the campaign {title}` | nouvelle (fix-6) | nom accessible, titre complet |
+| `campaign:list.withdraw.title` | `Supprimer cette campagne ?` | `Delete this campaign?` | nouvelle (fix-6) | titre du dialogue C27 |
+| `campaign:list.withdraw.lead` | `« {title} » disparaît de vos campagnes : vous ne pourrez plus l'ouvrir ni la modifier. La suppression est définitive.` | `“{title}” leaves your campaigns: you will no longer be able to open or change it. Deleting is final.` | nouvelle (fix-6) | ce qui disparaît, définitif (retrait journalisé, D99) |
+| `campaign:list.withdraw.pending` | `Elle est en cours de validation : elle sort aussi de l'examen de votre commercial INFLUX.` | `It is being reviewed: it also leaves the review of your INFLUX account manager.` | nouvelle (fix-6) | `pending_review` seulement ; sans nom ni délai (RU-29, RU-37) |
+| `campaign:list.withdraw.cancel` | `Annuler` | `Cancel` | nouvelle (fix-6) | premier bouton, focus à l'ouverture |
+| `campaign:list.withdraw.confirm` | `Supprimer` | `Delete` | nouvelle (fix-6) | bouton danger, dernier |
+| `campaign:list.withdraw.busy` | `Suppression…` | `Deleting…` | nouvelle (fix-6) | pendant l'appel |
+| `campaign:list.withdraw.done` | `La campagne « {title} » est supprimée.` | `The campaign “{title}” is deleted.` | nouvelle (fix-6) | annonce polie C29 ; focus au titre de la page |
+| `campaign:list.withdraw.failed` | `La campagne n'a pas pu être supprimée. Réessayez dans un instant.` | `The campaign could not be deleted. Try again in a moment.` | nouvelle (fix-6) | C17 dans le dialogue, rien de retiré |
+| `campaign:list.withdraw.notAllowed` | `Cette campagne ne peut plus être supprimée : son état a changé. Rechargez la page pour le voir.` | `This campaign can no longer be deleted: its state has changed. Reload the page to see it.` | nouvelle (fix-6) | 409 `campaign_not_withdrawable` ; C17 dans le dialogue |
 | `campaign:list.draftHint` | `Un brouillon reste le vôtre tant que vous ne l'avez pas envoyé à INFLUX : aucun créateur ne le voit.` | `A draft stays yours until you send it to INFLUX: no creator sees it.` | nouvelle | EC-RUG-01-1 |
 | `campaign:list.profile.unpublished` | `Vous pouvez préparer vos campagnes dès maintenant. Vous pourrez les faire valider une fois votre profil de marque publié.` | `You can prepare your campaigns right now. You will be able to have them validated once your brand profile is published.` | nouvelle | `draft`, `rejected` : avec le lien `list.profile.complete` ; sans délai (RU-29) |
 | `campaign:list.profile.complete` | `Compléter mon profil de marque` | `Complete my brand profile` | nouvelle | lien C11 |

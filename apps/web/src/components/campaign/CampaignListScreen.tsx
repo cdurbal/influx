@@ -9,6 +9,9 @@
 // for a draft or a refused one. Loading, empty, unavailable are written. The list is the API's: nothing here ranks,
 // counts what is missing or computes. No amount (CLAUDE.md §2), no delay (RU-29, D94). A creator finds a page that
 // does not exist (T14.3).
+// RUG-fix-6 (F1 return 2, D99): a draft, a refused or a submitted campaign carries « Supprimer » under its title (the
+// grid of a campaign row has no column for an action, EC-RUG-fix-6-1); a confirmation C27 says what leaves and that it
+// is final; once deleted, the row leaves, the announcer says so and the focus goes to the title of the page.
 import type { CampaignSummary } from "@influx/contracts/campaign";
 import { notFound } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -16,6 +19,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useRef,
   useState,
   type ComponentType,
 } from "react";
@@ -26,8 +30,10 @@ import {
   formatLineDate,
 } from "@/components/member/member-home-view";
 import { ActionLink } from "@/components/member/ui/ActionLink";
+import { useAnnouncer } from "@/components/member/ui/Announcer";
 import { Button } from "@/components/member/ui/Button";
 import { Card } from "@/components/member/ui/Card";
+import { Dialog } from "@/components/member/ui/Dialog";
 import { Disclosure } from "@/components/member/ui/Disclosure";
 import { EmptyState } from "@/components/member/ui/EmptyState";
 import { Notice } from "@/components/member/ui/Notice";
@@ -64,17 +70,23 @@ import {
   CAMPAIGN_ROW_REASON_CLASSES,
   CAMPAIGN_ROW_STATE_CLASSES,
   CAMPAIGN_ROW_SUB_CLASSES,
+  CAMPAIGN_ROW_WITHDRAW_CLASSES,
 } from "./campaign-classes";
 import {
   campaignGroupsOf,
   campaignMinutesOf,
   campaignRowNoteOf,
   campaignRowSubOf,
+  campaignWithdrawalOf,
   draftHintShownOf,
   type CampaignListGroup,
 } from "./campaign-list-view";
 import { reviewProfileNoticeOf } from "./campaign-review-view";
 import { STATUS_TONES } from "./campaign-view";
+import {
+  useCampaignWithdrawal,
+  type CampaignWithdrawal,
+} from "./use-campaign-withdrawal";
 
 type ListState =
   | { kind: "loading" }
@@ -110,6 +122,37 @@ function CampaignListView() {
   const { signedOut, brandProfile } = useMember();
   const [state, setState] = useState<ListState>({ kind: "loading" });
   const [creating, setCreating] = useState<"idle" | "busy" | "failed">("idle");
+  const announce = useAnnouncer();
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  // A deleted row leaves no opener to give the focus back to: the title of the page takes it, once drawn.
+  const focusTitle = useRef(false);
+  const withdrawal = useCampaignWithdrawal({
+    onWithdrawn: (campaign) => {
+      setState((current) =>
+        current.kind === "ready"
+          ? {
+              kind: "ready",
+              campaigns: current.campaigns.filter(
+                ({ id }) => id !== campaign.id,
+              ),
+            }
+          : current,
+      );
+      announce(
+        t("list.withdraw.done", {
+          title: campaign.title ?? t("list.untitled"),
+        }),
+      );
+      focusTitle.current = true;
+    },
+  });
+
+  useEffect(() => {
+    if (focusTitle.current) {
+      focusTitle.current = false;
+      titleRef.current?.focus();
+    }
+  }, [state]);
 
   const load = useCallback(async () => {
     setState({ kind: "loading" });
@@ -154,6 +197,7 @@ function CampaignListView() {
     <PageFrame variant="narrow" data-campaign-list="">
       <PageHeader
         title={t("list.title")}
+        titleRef={titleRef}
         actions={
           <Button
             busy={creating === "busy"}
@@ -190,7 +234,12 @@ function CampaignListView() {
       ) : (
         <>
           {campaignGroupsOf(state.campaigns).map((group) => (
-            <CampaignGroup key={group.key} group={group} locale={locale} />
+            <CampaignGroup
+              key={group.key}
+              group={group}
+              locale={locale}
+              ask={withdrawal.ask}
+            />
           ))}
           {draftHintShownOf(state.campaigns) ? (
             <p data-list-draft-hint="" className="text-sm text-text-secondary">
@@ -199,7 +248,71 @@ function CampaignListView() {
           ) : null}
         </>
       )}
+      <WithdrawalDialog withdrawal={withdrawal} />
     </PageFrame>
+  );
+}
+
+/**
+ * The confirmation of a deletion (C27): what leaves and that it is final, the review it leaves for a submitted one;
+ * « Annuler » first and focused, « Supprimer » last. A refusal is told inside it and removes nothing.
+ */
+function WithdrawalDialog({ withdrawal }: { withdrawal: CampaignWithdrawal }) {
+  const t = useTranslations("campaign");
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const { target, busy, failure } = withdrawal;
+  const shown = target === null ? null : campaignWithdrawalOf(target);
+  return (
+    <Dialog
+      open={target !== null}
+      onClose={withdrawal.cancel}
+      title={t("list.withdraw.title")}
+      initialFocus={cancelRef}
+      dismissible={!busy}
+      data-list-withdraw-dialog=""
+      actions={
+        <>
+          <Button
+            ref={cancelRef}
+            variant="secondary"
+            aria-disabled={busy || undefined}
+            onClick={withdrawal.cancel}
+          >
+            {t("list.withdraw.cancel")}
+          </Button>
+          <Button
+            variant="danger"
+            busy={busy}
+            busyLabel={t("list.withdraw.busy")}
+            onClick={() => void withdrawal.confirm()}
+          >
+            {t("list.withdraw.confirm")}
+          </Button>
+        </>
+      }
+    >
+      {target === null ? undefined : (
+        <div className="flex flex-col gap-3">
+          <p>
+            {t("list.withdraw.lead", {
+              title: target.title ?? t("list.untitled"),
+            })}
+          </p>
+          {shown?.leavesReview === true ? (
+            <p>{t("list.withdraw.pending")}</p>
+          ) : null}
+          {failure === null ? null : (
+            <ErrorNotice>
+              {t(
+                failure === "notAllowed"
+                  ? "list.withdraw.notAllowed"
+                  : "list.withdraw.failed",
+              )}
+            </ErrorNotice>
+          )}
+        </div>
+      )}
+    </Dialog>
   );
 }
 
@@ -267,9 +380,11 @@ function FirstCampaign() {
 function CampaignGroup({
   group,
   locale,
+  ask,
 }: {
   group: CampaignListGroup;
   locale: AppLocale;
+  ask: CampaignWithdrawal["ask"];
 }) {
   const t = useTranslations("campaign");
   const titleId = useId();
@@ -279,7 +394,7 @@ function CampaignGroup({
       variant="campaign"
       label={t(`list.groups.${group.key}`)}
       items={group.campaigns.map((campaign) =>
-        rowOf(campaign, { t, locale, now }),
+        rowOf(campaign, { t, locale, now, ask }),
       )}
     />
   );
@@ -317,6 +432,7 @@ type RowContext = {
   t: ReturnType<typeof useTranslations<"campaign">>;
   locale: AppLocale;
   now: Date;
+  ask: CampaignWithdrawal["ask"];
 };
 
 /**
@@ -325,7 +441,7 @@ type RowContext = {
  */
 function rowOf(
   campaign: CampaignSummary,
-  { t, locale, now }: RowContext,
+  { t, locale, now, ask }: RowContext,
 ): RowListItem {
   const title = campaign.title ?? t("list.untitled");
   const badge = campaignBadgeOf(campaign.status);
@@ -333,6 +449,7 @@ function rowOf(
   const sub = campaignRowSubOf(campaign);
   const date = formatLineDate(campaign.updatedAt, locale, now);
   const note = campaignRowNoteOf(campaign);
+  const withdrawable = campaignWithdrawalOf(campaign) !== null;
   return {
     id: campaign.id,
     href: memberPagePath("advertiserCampaign", locale, campaign.id),
@@ -368,38 +485,73 @@ function rowOf(
       </>
     ),
     sub:
-      note === null ? undefined : (
+      note === null && !withdrawable ? undefined : (
         <div className={CAMPAIGN_ROW_NOTE_CLASSES}>
-          <p className={CAMPAIGN_ROW_REASON_CLASSES}>
-            {note.reasonCode === null ? null : (
-              <span data-list-reason="">
-                {t("list.row.reason", {
-                  reason: t(`rejection.${note.reasonCode}`),
-                })}
-              </span>
-            )}
-            {note.next === "fix" ? (
-              <ActionLink
-                href={memberStepPath(
-                  CAMPAIGN_PAGE,
-                  locale,
-                  "review",
-                  campaign.id,
-                )}
-                dense
-                data-list-fix=""
-                aria-label={t("list.row.fixLabel", { title })}
-                className={CAMPAIGN_ROW_ACTION_CLASSES}
-              >
-                {t("list.row.fix")}
-              </ActionLink>
-            ) : null}
-          </p>
-          {note.message === null ? null : <p>{note.message}</p>}
-          {note.next === "contact" ? (
-            <p className="text-text-secondary">{t("refusal.contact")}</p>
+          {note === null ? null : (
+            <RefusalNote
+              note={note}
+              title={title}
+              campaign={campaign}
+              t={t}
+              locale={locale}
+            />
+          )}
+          {withdrawable ? (
+            <Button
+              variant="text"
+              aria-label={t("list.withdraw.actionLabel", { title })}
+              data-list-withdraw=""
+              className={CAMPAIGN_ROW_WITHDRAW_CLASSES}
+              onClick={() => ask(campaign)}
+            >
+              {t("list.withdraw.action")}
+            </Button>
           ) : null}
         </div>
       ),
   };
+}
+
+/** Why a campaign was refused and what follows, under its title (RG90, E12-Q3, E12-Q5). */
+function RefusalNote({
+  note,
+  title,
+  campaign,
+  t,
+  locale,
+}: {
+  note: NonNullable<ReturnType<typeof campaignRowNoteOf>>;
+  title: string;
+  campaign: CampaignSummary;
+  t: RowContext["t"];
+  locale: AppLocale;
+}) {
+  return (
+    <>
+      <p className={CAMPAIGN_ROW_REASON_CLASSES}>
+        {note.reasonCode === null ? null : (
+          <span data-list-reason="">
+            {t("list.row.reason", {
+              reason: t(`rejection.${note.reasonCode}`),
+            })}
+          </span>
+        )}
+        {note.next === "fix" ? (
+          <ActionLink
+            href={memberStepPath(CAMPAIGN_PAGE, locale, "review", campaign.id)}
+            dense
+            data-list-fix=""
+            aria-label={t("list.row.fixLabel", { title })}
+            className={CAMPAIGN_ROW_ACTION_CLASSES}
+          >
+            {t("list.row.fix")}
+          </ActionLink>
+        ) : null}
+      </p>
+      {note.message === null ? null : <p>{note.message}</p>}
+      {note.next === "contact" ? (
+        <p className="text-text-secondary">{t("refusal.contact")}</p>
+      ) : null}
+    </>
+  );
 }

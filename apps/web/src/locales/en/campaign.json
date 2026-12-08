@@ -37,6 +37,19 @@
       "fix": "Correct",
       "fixLabel": "Correct: {title}"
     },
+    "withdraw": {
+      "action": "Delete",
+      "actionLabel": "Delete the campaign {title}",
+      "title": "Delete this campaign?",
+      "lead": "“{title}” leaves your campaigns: you will no longer be able to open or change it. Deleting is final.",
+      "pending": "It is being reviewed: it also leaves the review of your INFLUX account manager.",
+      "cancel": "Cancel",
+      "confirm": "Delete",
+      "busy": "Deleting…",
+      "done": "The campaign “{title}” is deleted.",
+      "failed": "The campaign could not be deleted. Try again in a moment.",
+      "notAllowed": "This campaign can no longer be deleted: its state has changed. Reload the page to see it."
+    },
     "draftHint": "A draft stays yours until you send it to INFLUX: no creator sees it.",
     "profile": {
       "unpublished": "You can prepare your campaigns right now. You will be able to have them validated once your brand profile is published.",

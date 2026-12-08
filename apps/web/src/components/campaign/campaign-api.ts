@@ -7,10 +7,12 @@ import {
   campaignListResponseSchema,
   campaignPassageResponseSchema,
   campaignResponseSchema,
+  campaignWithdrawalResponseSchema,
   submitCampaignResponseSchema,
   type CampaignListResponse,
   type CampaignPassageResponse,
   type CampaignResponse,
+  type CampaignWithdrawalResponse,
   type DeclarationLocale,
   type SubmitCampaignResponse,
 } from "@influx/contracts/campaign";
@@ -94,6 +96,21 @@ export function passCampaign(
     "POST",
     `${CAMPAIGNS_PATH}/${id}/${passage}`,
     campaignPassageResponseSchema,
+    {},
+  );
+}
+
+/**
+ * The withdrawal of a campaign never published (D99, 0339): a draft, a refused or a submitted one leaves the brand's
+ * lists and INFLUX's review for good; the answer is its instant only, and the campaign is unknown afterwards (404).
+ */
+export function withdrawCampaign(
+  id: string,
+): Promise<RelayResult<CampaignWithdrawalResponse>> {
+  return callRelay(
+    "POST",
+    `${CAMPAIGNS_PATH}/${id}/withdraw`,
+    campaignWithdrawalResponseSchema,
     {},
   );
 }
