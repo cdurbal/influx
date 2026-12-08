@@ -27,6 +27,7 @@ export const CATALOGUE_MODULES: readonly string[] = [
   "CodeBox.tsx",
   "CounterBadge.tsx",
   "DateField.tsx",
+  "DatePicker.tsx",
   "DeliverablesPicker.tsx",
   "Dialog.tsx",
   "Disclosure.tsx",
@@ -115,6 +116,9 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
       "legal/LegalDocumentView",
       "member/ui/Announcer",
       "member/ui/ChoiceGroup",
+      // the month of the calendar of a date speaks inside its modal dialog, where the page's announcer is not read
+      // (RUG-fix-3)
+      "member/ui/DatePicker",
       "member/ui/TagPicker",
     ].map((file) => `${SCREENS}/${file}.tsx`),
   },

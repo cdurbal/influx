@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/member/ui/Button";
 import { DateField } from "@/components/member/ui/DateField";
+import { DatePicker } from "@/components/member/ui/DatePicker";
 import { Disclosure } from "@/components/member/ui/Disclosure";
 import { InternalZone } from "@/components/member/ui/InternalZone";
 import { SaveStatus } from "@/components/member/ui/SaveStatus";
@@ -121,7 +122,9 @@ const TEXTS = {
   dateNote:
     "C47 : un champ texte de 12 rem sans sélecteur natif ; le jour, le mois puis l'année pour fr et en, le mois puis " +
     "le jour pour en-US seul ; les séparateurs / . - ou huit chiffres ; la mise en forme au départ du champ. Un texte " +
-    "qui n'est pas une date est refusé en toutes lettres ; l'ordre des dates est dit sous la plus tardive.",
+    "qui n'est pas une date est refusé en toutes lettres ; l'ordre des dates est dit sous la plus tardive. Un écran " +
+    "peut poser en fin de contrôle le calendrier (RUG-fix-3) : un bouton rond de 44 px ouvre le mois dans un dialogue, " +
+    "les flèches, Page, Début et Fin s'y déplacent, Entrée choisit, Échap ferme ; un jour hors des bornes est barré.",
   dateStates: {
     empty: "Vide",
     valid: "Valide",
@@ -131,6 +134,7 @@ const TEXTS = {
     us: "Mois d'abord (en-US)",
     locked: "Verrouillé",
     bounds: "Borne déplacée",
+    picker: "Calendrier, entre deux bornes",
   },
   dateLabel: "Début de la campagne",
   dateEnd: "Fin de la campagne",
@@ -148,6 +152,15 @@ const TEXTS = {
   dateBoundMove: "Déplacer la borne",
   dateBoundValue: "Valeur reçue :",
   dateBoundNone: "aucune",
+  datePickerMin: "2027-01-10",
+  datePickerMax: "2027-02-20",
+  datePickerOpen: "Choisir la date : Début de la campagne",
+  datePickerRangeError: "Choisissez une date du 10/01/2027 au 20/02/2027.",
+  datePickerPrevious: "Mois précédent",
+  datePickerNext: "Mois suivant",
+  datePickerToday: "aujourd'hui",
+  datePickerSelected: "date choisie",
+  datePickerCancel: "Annuler",
 } as const;
 
 type SegmentedDemoProps = {
@@ -619,6 +632,43 @@ function DateBoundsDemo() {
   );
 }
 
+/** A date with its calendar at the end of the control, between two bounds: a day outside them is struck and refused. */
+function DatePickerDemo() {
+  const [value, setValue] = useState<string | null>(TEXTS.dateStart);
+  return (
+    <DateField
+      id="board-date-picker"
+      name="board-date-picker"
+      label={TEXTS.dateLabel}
+      help={TEXTS.dateHelp}
+      value={value}
+      onChange={setValue}
+      locale="fr"
+      min={TEXTS.datePickerMin}
+      max={TEXTS.datePickerMax}
+      formatError={TEXTS.dateFormatError}
+      rangeError={TEXTS.datePickerRangeError}
+      className="w-full"
+      endSlot={
+        <DatePicker
+          label={TEXTS.datePickerOpen}
+          title={TEXTS.dateLabel}
+          value={value}
+          onPick={setValue}
+          locale="fr"
+          min={TEXTS.datePickerMin}
+          max={TEXTS.datePickerMax}
+          previousMonthLabel={TEXTS.datePickerPrevious}
+          nextMonthLabel={TEXTS.datePickerNext}
+          todayLabel={TEXTS.datePickerToday}
+          selectedLabel={TEXTS.datePickerSelected}
+          cancelLabel={TEXTS.datePickerCancel}
+        />
+      }
+    />
+  );
+}
+
 function DateStates() {
   const states = TEXTS.dateStates;
   return (
@@ -666,6 +716,9 @@ function DateStates() {
       </BoardState>
       <BoardState state="bounds" label={states.bounds}>
         <DateBoundsDemo />
+      </BoardState>
+      <BoardState state="picker" label={states.picker}>
+        <DatePickerDemo />
       </BoardState>
     </BoardSection>
   );

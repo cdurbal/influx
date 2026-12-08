@@ -19,6 +19,7 @@ import { ChoiceGroup } from "@/components/member/ui/ChoiceGroup";
 import { CodeBox } from "@/components/member/ui/CodeBox";
 import { CounterBadge } from "@/components/member/ui/CounterBadge";
 import { DateField } from "@/components/member/ui/DateField";
+import { DatePicker } from "@/components/member/ui/DatePicker";
 import { DeliverablesPicker } from "@/components/member/ui/DeliverablesPicker";
 import { Dialog } from "@/components/member/ui/Dialog";
 import { Disclosure } from "@/components/member/ui/Disclosure";
@@ -250,6 +251,20 @@ const RENDERINGS = {
       },
       FIELD,
     ),
+  ],
+  DatePicker: [
+    shape("opener", DatePicker, {
+      label: "Choose the date: Start",
+      title: "Start",
+      value: null,
+      onPick: noop,
+      locale: "en",
+      previousMonthLabel: "Previous month",
+      nextMonthLabel: "Next month",
+      todayLabel: "today",
+      selectedLabel: "selected date",
+      cancelLabel: "Cancel",
+    }),
   ],
   Dialog: [shape("dialog", Dialog, DIALOG)],
   Disclosure: [

@@ -1000,6 +1000,8 @@ export const RUG_CAUSES = {
     "E07.4 as RUG-04 delivers it (rug/modele-ux.md §4; rug/textes.md): the shell of step 1 (the way back, the sentence of the draft state, the count of what the API says is missing, the save in C25, no « Aperçu »), the public block under one label of layer (C14 `wrap`, `layer.public`) holding the product sent, whether the creator keeps it and who bears the shipping as radios of C21, the nature of the remuneration as radios and the number of creators (S-1: nature and number are public), then the internal box C24 holding the currency, the value band of the product and the budget band, in bands and never amounts (D78, RU-31), with their « (obligatoire) » and help; no block « Ce que voit un créateur »; the lines under a difference above move by what it adds",
   campaignStep5:
     "E07.5 as RUG-04 delivers it (rug/modele-ux.md §4; rug/textes.md): the shell of step 1 (the way back, the sentence of the draft state, the count of what the API says is missing, the save in C25, no « Aperçu »), one label of layer for the step (C14 `wrap`), the four dates in C47 (text in the order of the language, the format and the past-date warning under the field) with « (obligatoire) » or « Facultatif » and their help, the fold « Facultatif ({n}) » (C26) holding the requested items and the maximum of applications; the lines under a difference above move by what it adds",
+  campaignDatePicker:
+    "E07.5 as RUG-fix-3 amends it (F1 return 1, « Les champs date de l'assistant de campagne doivent avoir un date picker. »; C47 in R02b as amended; rug/textes.md E07.5): at the end of each of the four dates a round button of 44 px named « Choisir la date : {libellé} » and drawn by the calendar icon, which opens the dialog C27 of the month (the « Date Picker Dialog » of the APG); the typing of C47 kept, the mockup has neither button nor icon",
   campaignReview:
     "E07.6 as RUG-05 delivers it (rug/modele-ux.md §3 « C20 permanent »; rug/modele-po.md E07-Q15 to Q17; rug/textes.md; D94): the shell of step 1 (the way back « Retour à Mes campagnes », the sentence of the draft state, the segments links of C41 in the list « Étapes », the save in C25), no delay promised (« sous 1 jour ouvré » removed), the summary C20 present from the arrival while something is missing, each gap the API names a link « Étape {n} — {champ} », the card C48 drawn from the creator view alone (RG15 as RUG-00 amends it: no summary, the dated badge « Marque vérifiée le … » in words, S-2; the deliverables, the nature and « À négocier avec votre commercial » on one line, the countries, the topics; the deadline as a date; its title an h3 link), the recap C42 with the answers of the base (labels of the application, the internal lines marked by C14 under the value, never a badge beside the title 4, and their legend), « Modifier » as links to the steps, the notice of D86 as C17 with its link (`review.profile.*`), the actions as C10; the lines under a difference above move by what it adds",
   campaignSent:
@@ -19044,7 +19046,6 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 39: null → "    - group: Facultatif (2)"',
         'N1 page: aria line 40: "- paragraph:" → "- paragraph: Enregistré à {variable}"',
         'N1 page: aria line 41: "  - text: Enregistré automatiquement" → null',
-        "N1 page: icons: chevron-left,globe,arrow-right,arrow-right,triangle-alert,chevron-right,chevron-left,check,arrow-right → chevron-left,triangle-alert,globe,chevron-right,chevron-left,circle-check",
       ],
     ),
     rug(
@@ -19125,7 +19126,6 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 41: null → "    - paragraph: jj/mm/aaaa · La période de publication dure 12 mois au plus."',
         'N1 page: aria line 41: null → "    - textbox \\"Fin de la période de publication (obligatoire)\\""',
         'N1 page: aria line 41: null → "    - group: Facultatif (2)"',
-        "N1 page: icons: chevron-left,check,globe,arrow-right,arrow-right,triangle-alert,chevron-right,chevron-left,arrow-right → chevron-left,triangle-alert,circle-check,globe,chevron-right,chevron-left",
         "N2 E07.5-S02[0] <input> y: 675.171875 → 648.765625 (26.41 px > 1 px)",
         "N2 E07.5-S04[0] <input> y: 928.140625 → 931.421875 (3.28 px > 1 px)",
         "N2 E07.5-S05[0] <input> y: 1054.625 → 1083.59375 (28.97 px > 1 px)",
@@ -19179,6 +19179,31 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E07.5-S04[0] <input> y: 609.90625 → 658.0625 (48.16 px > 1 px)",
         "N2 E07.5-S05[0] <input> y: 609.90625 → 679.75 (69.84 px > 1 px)",
         "N2 E07.5-S07[0] <details> y: 727.59375 → 751.75 (24.16 px > 1 px)",
+      ],
+    ),
+    // RUG-fix-3 (F1 return 1): the calendar beside each date, its button named by the date and drawn by its icon.
+    rug(
+      "RUG-E07.5:etape-5-D9",
+      "campaignDatePicker",
+      [768, 1280, 1440],
+      [
+        'N1 page: aria line 39: null → "    - \'button \\"Choisir la date : Date de livraison des contenus\\"\'"',
+        'N1 page: aria line 39: null → "    - \'button \\"Choisir la date : Date limite de candidature\\"\'"',
+        'N1 page: aria line 39: null → "    - \'button \\"Choisir la date : Début de la période de publication\\"\'"',
+        'N1 page: aria line 39: null → "    - \'button \\"Choisir la date : Fin de la période de publication\\"\'"',
+        "N1 page: icons: chevron-left,globe,arrow-right,arrow-right,triangle-alert,chevron-right,chevron-left,check,arrow-right → chevron-left,triangle-alert,globe,calendar,calendar,calendar,calendar,chevron-right,chevron-left,circle-check",
+      ],
+    ),
+    rug(
+      "RUG-E07.5:etape-5-D10",
+      "campaignDatePicker",
+      [375],
+      [
+        'N1 page: aria line 41: null → "    - \'button \\"Choisir la date : Date de livraison des contenus\\"\'"',
+        'N1 page: aria line 41: null → "    - \'button \\"Choisir la date : Date limite de candidature\\"\'"',
+        'N1 page: aria line 41: null → "    - \'button \\"Choisir la date : Début de la période de publication\\"\'"',
+        'N1 page: aria line 41: null → "    - \'button \\"Choisir la date : Fin de la période de publication\\"\'"',
+        "N1 page: icons: chevron-left,check,globe,arrow-right,arrow-right,triangle-alert,chevron-right,chevron-left,arrow-right → chevron-left,triangle-alert,circle-check,globe,calendar,calendar,calendar,calendar,chevron-right,chevron-left",
       ],
     ),
   ],

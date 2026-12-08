@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   dateOrderOf,
   dateRefusalOf,
@@ -9,7 +9,10 @@ import {
   isDraftTakenBack,
   readDateText,
 } from "./date-field-format";
-import { dateFieldControlClasses } from "./date-field-classes";
+import {
+  DATE_FIELD_ROW_CLASSES,
+  dateFieldControlClasses,
+} from "./date-field-classes";
 import { Field } from "./Field";
 import { describedByOf, fieldRefsOf, useFieldIds } from "./field-ids";
 import {
@@ -53,13 +56,16 @@ export type DateFieldProps = {
   placeholder?: string;
   disabled?: boolean;
   className?: string;
+  /** What stands at the end of the control, on its line (the calendar of a screen); the field types as without it. */
+  endSlot?: ReactNode;
 };
 
 /**
  * A civil date as a text field of 12 rem (C47): the order of the parts follows the language, the separators `/`,
  * `.` and `-` are accepted and so are eight digits, the text is written back in the order of the language when the
  * field is left and never while it is typed. What goes out is an ISO date or `null`; a text that is no date, or a
- * date out of its bounds, is refused in words under the field (C19, tied by `aria-describedby`). No native picker.
+ * date out of its bounds, is refused in words under the field (C19, tied by `aria-describedby`). No native picker:
+ * a screen that offers a calendar sets it in `endSlot`, at the end of the control (C47 as F1 of RUG amends it).
  */
 export function DateField({
   id,
@@ -76,6 +82,7 @@ export function DateField({
   placeholder,
   disabled,
   className,
+  endSlot,
   ...texts
 }: DateFieldProps & PassThroughProps) {
   const ids = useFieldIds(id);
@@ -144,6 +151,35 @@ export function DateField({
     refs.error,
     received["aria-describedby"],
   );
+  const control = (
+    <input
+      {...received}
+      id={ids.control}
+      name={name}
+      type="text"
+      inputMode="numeric"
+      autoComplete="off"
+      maxLength={10}
+      placeholder={placeholder}
+      value={shown}
+      disabled={disabled}
+      aria-invalid={error === null ? undefined : true}
+      aria-describedby={describedBy}
+      onChange={(event) => {
+        const text = event.target.value;
+        setDraft({ text, left: false });
+        onChange(dateValueOf(readDateText(text, order, min, max)));
+      }}
+      onBlur={() => {
+        if (draft === null || reading === null) {
+          return;
+        }
+        const refusedOnLeave = dateRefusalOf(reading, true) !== null;
+        setDraft(refusedOnLeave ? { ...draft, left: true } : null);
+      }}
+      className={dateFieldControlClasses(error !== null)}
+    />
+  );
   return (
     <Field
       {...dataAttributesOf(texts)}
@@ -152,33 +188,14 @@ export function DateField({
       kind="single"
       className={className}
     >
-      <input
-        {...received}
-        id={ids.control}
-        name={name}
-        type="text"
-        inputMode="numeric"
-        autoComplete="off"
-        maxLength={10}
-        placeholder={placeholder}
-        value={shown}
-        disabled={disabled}
-        aria-invalid={error === null ? undefined : true}
-        aria-describedby={describedBy}
-        onChange={(event) => {
-          const text = event.target.value;
-          setDraft({ text, left: false });
-          onChange(dateValueOf(readDateText(text, order, min, max)));
-        }}
-        onBlur={() => {
-          if (draft === null || reading === null) {
-            return;
-          }
-          const refusedOnLeave = dateRefusalOf(reading, true) !== null;
-          setDraft(refusedOnLeave ? { ...draft, left: true } : null);
-        }}
-        className={dateFieldControlClasses(error !== null)}
-      />
+      {endSlot === undefined ? (
+        control
+      ) : (
+        <div className={DATE_FIELD_ROW_CLASSES}>
+          {control}
+          {endSlot}
+        </div>
+      )}
     </Field>
   );
 }

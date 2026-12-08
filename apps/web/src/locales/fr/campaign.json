@@ -451,7 +451,15 @@
     "indifferent": "Indifférent",
     "yes": "Oui",
     "no": "Non",
-    "dateFormat": "jj/mm/aaaa"
+    "dateFormat": "jj/mm/aaaa",
+    "datePicker": {
+      "open": "Choisir la date : {label}",
+      "previousMonth": "Mois précédent",
+      "nextMonth": "Mois suivant",
+      "today": "aujourd'hui",
+      "selected": "date choisie",
+      "cancel": "Annuler"
+    }
   },
   "fields": {
     "title": {

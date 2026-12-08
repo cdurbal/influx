@@ -90,6 +90,7 @@ min 7 rem ; pile de 3 (9) 56 px, chevauchement 24.
 
 **C47 DateField** · N (7, U52) : 12 rem, format de la langue, ordre des dates vérifié et dit sous le champ.
 Saisie (RUB-B §3) : champ texte `size-date`, `inputmode="numeric"`, sans sélecteur natif ; ordre jour, mois, année pour `fr` et `en` (D25), mois puis jour pour `en-US` seul ; séparateurs `/`, `.`, `-` ou huit chiffres ; année à 4 chiffres ; mise en forme au départ du champ ; date impossible = format refusé ; valeur émise ISO civile ou `null` ; gabarit et exemple par les textes du champ ; `orderNote` en C19 sous la date la plus tardive, `kind` par l'appelant (une valeur non enregistrée est une erreur).
+Amendé par F1 de RUG (`rug/fix-3.md`, 2026-12-08, « date picker ») : en fin de contrôle (`endSlot`), un bouton rond de 44 px `CalendarIcon` nommé « Choisir la date : {libellé} » ouvre `DatePicker`, dialogue C27 au modèle « Date Picker Dialog » de l'APG (grille du mois depuis le lundi, jours nommés par `Intl`, flèches, Page, Début, Fin, Entrée, Échap, focus rendu au bouton, bornes tenues, aujourd'hui en anneau et date choisie en disque, chacun dit en mots) ; la saisie au clavier et la valeur émise restent celles ci-dessus, toujours sans sélecteur natif ; jumeau du backoffice : la propriété seule, inemployée.
 
 **C49 OtpField / CodeField** · N (11, 20) : six cases 5/6 (352 px, écart 8), **un seul `input`**,
 `inputmode=numeric`, `autocomplete=one-time-code`, collage accepté ; erreur 2 px sur les six ; focus sur

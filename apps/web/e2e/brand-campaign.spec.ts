@@ -243,6 +243,50 @@ const WHOLE_BUDGET_AND_CALENDAR = {
   ...CALENDAR,
 };
 
+/** The four dates of step 5, each with its calendar (C47 as F1 of RUG amends it). */
+const DATE_KEYS = [
+  "applicationsCloseOn",
+  "contentDueOn",
+  "startsOn",
+  "endsOn",
+] as const;
+
+/** The ISO civil date `days` days after another, in UTC so that no zone moves it. */
+function isoPlusDays(iso: string, days: number): string {
+  const [year, month, day] = iso.split("-").map(Number);
+  return new Date(Date.UTC(year!, month! - 1, day! + days))
+    .toISOString()
+    .slice(0, 10);
+}
+
+/** The title of the month of a date in a language, as `Intl` writes it: « février 2027 », « February 2027 ». */
+function monthTitleIn(locale: Locale, iso: string): string {
+  const [year, month] = iso.split("-").map(Number);
+  return new Intl.DateTimeFormat(locale, {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(year!, month! - 1, 1)));
+}
+
+/** The place of a date in its week, Monday first (0) to Sunday (6). */
+const weekdayOf = (iso: string) =>
+  (new Date(`${iso}T00:00:00Z`).getUTCDay() + 6) % 7;
+
+/** The ISO date of the day that holds the focus inside the calendar. */
+const focusedDay = (page: Page) =>
+  page.evaluate(() => document.activeElement?.getAttribute("data-date"));
+
+/** The body of the next autosave of a campaign, as the browser sends it. */
+const nextPatchOf = (page: Page, id: string) =>
+  page
+    .waitForRequest(
+      (request) =>
+        request.method() === "PATCH" &&
+        request.url().includes(`/me/campaigns/${id}`),
+    )
+    .then((request) => request.postDataJSON() as Record<string, unknown>);
+
 async function noFileField(page: Page): Promise<void> {
   // CA16, RG45: nothing attached to a campaign, no button of file anywhere on the page.
   await expect(page.locator("input[type=file]")).toHaveCount(0);
@@ -864,7 +908,71 @@ test("L3B-E2: the budget, the calendar and the submission in French at 1 440 px:
       async () => (await readCampaignThroughApi(page, id)).applicationsCloseOn,
     )
     .toBe(civilDateIn(-3));
+  // RUG-fix-3 (F1 return 1): each date has its calendar at the end of the field. By mouse, the dialog opens on the date
+  // of the field, the days named in French from Monday; the arrows show the month after and before; a day chosen is
+  // sent as a typed date is, the focus back on the button; Échap closes without choosing (C47 as F1 amends it, RUG-T3).
+  const opener = (key: (typeof DATE_KEYS)[number]) =>
+    page.getByRole("button", {
+      name: filled(copy.field.datePicker.open, {
+        label: copy.fields[key].label,
+      }),
+    });
+  for (const key of DATE_KEYS) {
+    await expect(opener(key)).toBeVisible();
+  }
+  const calendar = page.locator("dialog[data-date-picker][open]");
+  const monthTitle = calendar.locator("p[aria-live]");
+  const shown = civilDateIn(-3);
+  await opener("applicationsCloseOn").click();
+  await expect(
+    calendar.getByRole("heading", {
+      level: 2,
+      name: copy.fields.applicationsCloseOn.label,
+    }),
+  ).toBeVisible();
+  expect(await focusedDay(page)).toBe(shown);
+  await expect(calendar.locator(`[data-date="${shown}"]`)).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(monthTitle).toHaveText(monthTitleIn("fr", shown));
+  await expect(calendar.getByRole("columnheader").first()).toHaveAttribute(
+    "abbr",
+    "lundi",
+  );
+  const nextMonthButton = calendar.getByRole("button", {
+    name: copy.field.datePicker.nextMonth,
+  });
+  await nextMonthButton.click();
+  await expect(monthTitle).toHaveText(
+    monthTitleIn("fr", isoPlusDays(`${shown.slice(0, 7)}-01`, 32)),
+  );
+  await calendar
+    .getByRole("button", { name: copy.field.datePicker.previousMonth })
+    .click();
+  await expect(monthTitle).toHaveText(monthTitleIn("fr", shown));
+  const picked = civilDateIn(11);
+  if (picked.slice(0, 7) !== shown.slice(0, 7)) {
+    await nextMonthButton.click();
+  }
+  let patched = nextPatchOf(page, id);
+  await calendar.locator(`[data-date="${picked}"]`).click();
+  await expect(calendar).toHaveCount(0);
+  await expect(opener("applicationsCloseOn")).toBeFocused();
+  await expect(deadline).toHaveValue(dateText(picked));
+  expect(await patched).toEqual({ applicationsCloseOn: picked });
+  await opener("applicationsCloseOn").click();
+  expect(await focusedDay(page)).toBe(picked);
+  await page.keyboard.press("Escape");
+  await expect(calendar).toHaveCount(0);
+  await expect(opener("applicationsCloseOn")).toBeFocused();
+  await expect(deadline).toHaveValue(dateText(picked));
+  // The typing stays: a date written in the field sends the same body.
+  patched = nextPatchOf(page, id);
   await deadline.fill(dateText(CALENDAR.applicationsCloseOn));
+  expect(await patched).toEqual({
+    applicationsCloseOn: CALENDAR.applicationsCloseOn,
+  });
   await expect(page.getByText(copy.errors.datePast)).toHaveCount(0);
   // The fold holds what an application may carry (four boxes of a closed list) and the ceiling, saved by themselves
   // (E07.5-T02, RG76, RG77).
@@ -1212,6 +1320,54 @@ test("RUG-T2: every field of the body the API reads has its control on its step,
       });
     }
   }
+
+  // RUG-fix-3: by keyboard, in English: Enter opens the calendar on the date of the field, the days named from Monday;
+  // the arrows move by a day and a week, Page by a month, Home and End to the ends of the week; the dialog passes axe;
+  // Enter chooses, sends the date as a typed one and gives the focus back (C47 as F1 amends it, RUG-T3, RUG-AX).
+  const endOpener = page.getByRole("button", {
+    name: filled(copy.field.datePicker.open, {
+      label: copy.fields.endsOn.label,
+    }),
+  });
+  const calendar = page.locator("dialog[data-date-picker][open]");
+  await endOpener.focus();
+  await page.keyboard.press("Enter");
+  await expect(calendar).toBeVisible();
+  expect(await focusedDay(page)).toBe(CALENDAR.endsOn);
+  await expect(calendar.locator("p[aria-live]")).toHaveText(
+    monthTitleIn("en", CALENDAR.endsOn),
+  );
+  await expect(calendar.getByRole("columnheader").first()).toHaveAttribute(
+    "abbr",
+    "Monday",
+  );
+  await page.keyboard.press("ArrowRight");
+  expect(await focusedDay(page)).toBe(isoPlusDays(CALENDAR.endsOn, 1));
+  await page.keyboard.press("ArrowDown");
+  const week = isoPlusDays(CALENDAR.endsOn, 8);
+  expect(await focusedDay(page)).toBe(week);
+  await page.keyboard.press("PageDown");
+  const paged = (await focusedDay(page))!;
+  expect(paged.slice(0, 7)).toBe(
+    isoPlusDays(`${week.slice(0, 7)}-01`, 32).slice(0, 7),
+  );
+  await expect(calendar.locator("p[aria-live]")).toHaveText(
+    monthTitleIn("en", paged),
+  );
+  await page.keyboard.press("Home");
+  expect(weekdayOf((await focusedDay(page))!)).toBe(0);
+  await page.keyboard.press("End");
+  const sunday = (await focusedDay(page))!;
+  expect(weekdayOf(sunday)).toBe(6);
+  await expectNoAxeViolation(page, "campaign date picker, en, 375", {
+    wcag22: true,
+  });
+  const sent = nextPatchOf(page, id);
+  await page.keyboard.press("Enter");
+  await expect(calendar).toHaveCount(0);
+  await expect(endOpener).toBeFocused();
+  await expect(page.locator("#campaign-endsOn")).toHaveValue(dateText(sunday));
+  expect(await sent).toEqual({ endsOn: sunday });
 });
 
 /** What the brand must never find in "what a creator sees": the internal reference and the budget, as a code or as a text. */

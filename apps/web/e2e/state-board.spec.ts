@@ -1189,6 +1189,32 @@ test("RUB-AN2 06: the segments, the tags, the save status, the fold and the date
     "01/15/2027",
   );
 
+  // RUG-fix-3: the calendar at the end of the control holds its bounds: a day before the lower one is struck and refused,
+  // the arrows stop at it, the month before it cannot be shown, Échap gives the focus back and keeps the date.
+  const picking = cell("date-field", "picker");
+  const pickerOpener = picking.getByRole("button", {
+    name: "Choisir la date : Début de la campagne",
+  });
+  await pickerOpener.click();
+  const calendar = page.locator("dialog[data-date-picker][open]");
+  await expect(calendar.locator('[data-date="2027-01-15"]')).toBeFocused();
+  const beforeBound = calendar.locator('[data-date="2027-01-09"]');
+  await expect(beforeBound).toHaveAttribute("aria-disabled", "true");
+  await beforeBound.click({ force: true });
+  await expect(calendar).toBeVisible();
+  await page.keyboard.press("Home");
+  await expect(calendar.locator('[data-date="2027-01-11"]')).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowLeft");
+  await expect(calendar.locator('[data-date="2027-01-10"]')).toBeFocused();
+  await expect(
+    calendar.getByRole("button", { name: "Mois précédent" }),
+  ).toHaveAttribute("aria-disabled", "true");
+  await page.keyboard.press("Escape");
+  await expect(calendar).toBeHidden();
+  await expect(pickerOpener).toBeFocused();
+  await expect(picking.getByRole("textbox")).toHaveValue("15/01/2027");
+
   // RUBT-3: a bound that moves reads the typed text again and keeps it; the refusal and the value sent out follow.
   const bounded = cell("date-field", "bounds");
   const kept = bounded.getByRole("textbox");

@@ -10,11 +10,14 @@
 // (RG71, refused at the examination). The field « reserved for verified profiles » is absent: it exists in the database
 // but is switched off by a parameter, and a switch that is visible but inoperative is worse than no switch (RG79). What
 // applying opens is told at the creator's record, not here (E07-Q9). No contact of the brand, no counter of applications
-// (RG81, RG82). Fields display the draft and report a change: the rules are campaign-view.ts's and apps/api's.
+// (RG81, RG82). Fields display the draft and report a change: the rules are campaign-view.ts's and apps/api's. Each date
+// has its calendar at the end of the field (C47 as F1 of RUG amends it, jalons/rug/fix-3.md): a date chosen there is
+// reported as a typed one, the same change and the same PATCH; the typing stays.
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { ChoiceGroup } from "@/components/member/ui/ChoiceGroup";
 import { DateField } from "@/components/member/ui/DateField";
+import { DatePicker } from "@/components/member/ui/DatePicker";
 import { Disclosure } from "@/components/member/ui/Disclosure";
 import { FieldGrid } from "@/components/member/ui/Field";
 import {
@@ -86,10 +89,12 @@ export function CampaignCalendarFields({
     <>
       <FieldGrid columns={2} data-dates="">
         {CAMPAIGN_DATE_FIELDS.map((key) => {
+          const label = t(`fields.${key}.label`);
+          const value = draft[key] === "" ? null : draft[key];
           const field = dateTexts(
             key,
             "public",
-            t(`fields.${key}.label`),
+            label,
             `${format} · ${t(`fields.${key}.help`)}`,
           );
           return (
@@ -98,8 +103,8 @@ export function CampaignCalendarFields({
               id={controlIdOf(key)}
               name={key}
               locale={locale}
-              value={draft[key] === "" ? null : draft[key]}
-              onChange={(value) => change(key, value ?? "")}
+              value={value}
+              onChange={(typed) => change(key, typed ?? "")}
               formatError={formatError}
               {...step}
               {...withoutLayer(field)}
@@ -113,6 +118,20 @@ export function CampaignCalendarFields({
                 past.has(key) && field.error === undefined
                   ? [t("errors.datePast")]
                   : undefined
+              }
+              endSlot={
+                <DatePicker
+                  label={t("field.datePicker.open", { label })}
+                  title={label}
+                  value={value}
+                  onPick={(picked) => change(key, picked)}
+                  locale={locale}
+                  previousMonthLabel={t("field.datePicker.previousMonth")}
+                  nextMonthLabel={t("field.datePicker.nextMonth")}
+                  todayLabel={t("field.datePicker.today")}
+                  selectedLabel={t("field.datePicker.selected")}
+                  cancelLabel={t("field.datePicker.cancel")}
+                />
               }
             />
           );

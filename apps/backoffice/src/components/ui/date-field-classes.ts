@@ -9,3 +9,6 @@ import { memberControlClasses } from "./field-classes";
 export function dateFieldControlClasses(hasError: boolean): string {
   return cn(memberControlClasses(hasError), "max-w-(--size-date)");
 }
+
+/** The control and what a screen sets at its end (the calendar), on one line: the control keeps its width. */
+export const DATE_FIELD_ROW_CLASSES = "flex items-center gap-2";

@@ -15,7 +15,7 @@
 | E07.2 Le travail attendu (03) | 27 | 9 | 1 | 0 | 4 |
 | E07.3 Pour qui (03) | 25 | 8 | 0 | 0 | 1 |
 | E07.4 Le budget (04) | 31 | 2 | 0 | 2 | 4 |
-| E07.5 Calendrier et candidature (04) | 16 | 3 | 0 | 0 | 0 |
+| E07.5 Calendrier et candidature (04 ; fix-3) | 16 | 9 | 0 | 0 | 0 |
 | E07.6 Vérifier et envoyer (05) | 42 | 33 | 8 | 1 | 9 |
 | E07.7 Campagne envoyée (05) | 1 | 7 | 0 | 0 | 0 |
 | E12.1 Mes campagnes (06) | 31 | 19 | 1 | 0 | 3 |
@@ -23,7 +23,7 @@
 | E08.1 Fil des campagnes (08) | 16 | 3 | 1 | 0 | 0 |
 | E08.2 Fiche de campagne du créateur (08) | 12 | 12 | 1 | 3 | 0 |
 | Aperçu « Ce que voit un créateur » (09) | 13 | 1 | 0 | 0 | 7 |
-| **Total** | 307 | 184 | 21 | 9 | 45 |
+| **Total** | 307 | 190 | 21 | 9 | 45 |
 
 ## Clés gelées (RU-30, base de RUG-T1)
 Recopiées sans changement, FR et EN, sous l'écran qui les montre ; texte entier, visible sans geste, jamais « Public » ni « Interne » seul (`modele-secu.md` §1). La déclaration RG85 n'a pas de clé (texte de la base, case décochée à chaque arrivée).
@@ -299,6 +299,12 @@ Dates par C47 ; ordre (RG70) et 12 mois (RG74) en erreur C19 liée au champ ; da
 | `campaign:field.dateFormat` | `jj/mm/aaaa` | `dd/mm/yyyy` | nouvelle | gabarit du champ ; EN dd/mm/yyyy (D25) |
 | `campaign:errors.dateFormat` | `Écrivez la date au format {format}, par exemple {example}.` | `Write the date as {format}, for example {example}.` | nouvelle | erreur de format ; `{format}` : `field.dateFormat` |
 | `campaign:errors.datePast` | `Cette date est déjà passée : la campagne sera refusée à l'examen si elle n'est pas corrigée.` | `This date has already passed: the campaign will be refused at review unless it is corrected.` | nouvelle | avertissement, non bloquant (RG71) |
+| `campaign:field.datePicker.open` | `Choisir la date : {label}` | `Choose the date: {label}` | nouvelle (fix-3) | nom du bouton calendrier ; `{label}` : libellé du champ |
+| `campaign:field.datePicker.previousMonth` | `Mois précédent` | `Previous month` | nouvelle (fix-3) | flèche du dialogue |
+| `campaign:field.datePicker.nextMonth` | `Mois suivant` | `Next month` | nouvelle (fix-3) | flèche du dialogue |
+| `campaign:field.datePicker.today` | `aujourd'hui` | `today` | nouvelle (fix-3) | dit au lecteur d'écran avec l'anneau |
+| `campaign:field.datePicker.selected` | `date choisie` | `selected date` | nouvelle (fix-3) | dit au lecteur d'écran avec le disque |
+| `campaign:field.datePicker.cancel` | `Annuler` | `Cancel` | nouvelle (fix-3) | ferme sans choisir |
 | `campaign:fields.requestedItems.label` | `Éléments que vous aimeriez trouver dans une candidature` | `Items you would like to find in an application` | gardée |  |
 | `campaign:fields.requestedItems.help` | `Facultatif. Ils orientent le créateur, sans ajouter ni retirer de champ à sa candidature.` | `Optional. They guide the creator, and add or remove no field of their application.` | gardée | dit que les éléments n'ajoutent aucun champ à la candidature (RG77) |
 | `campaign:fields.maxApplications.label` | `Plafond de candidatures` | `Ceiling of applications` | gardée |  |
