@@ -69,5 +69,81 @@ specs non touchées ; un dépassement est un arrêt. Visuel : local (+0 s CI). X
   par l'API, miroir SQL de `0305` (l. 381-484, ordre en commentaires) ; bruit CI (320 à 405 s d'un run à l'autre en RUF).
 
 ## Revue UX (U)
+2026-12-08, `expert-ux`, plage `70c12594..ca5f1e15`. **Aucun navigateur, aucun shell, aucun `git`** dans cette session :
+revue **de code seulement**. Rien n'est vérifié au rendu : ni 375 / 768 / 1 024 / 1 440, ni FR/EN en regard des
+maquettes, ni capture (aucune produite). Corps de commit (`EC-RUG-02-n` à `09-n`) non lus ; écarts N1 à N3 lus dans
+`apps/web/e2e/visual/app-deviations.ts`. Skill `design-system-influx` non invoqué (hors de mes outils). Lu : `Wizard`,
+écrans et composants de `components/campaign`, `FeedCard`, `PreviewFrame`, `StickyAside`, `MemberNav`, `Timeline`,
+`campaign.json` FR/EN, `modele-ux.md`, `E12` et `E18` §5-6.
+
+### Bilan : 0 bloquant, 2 jalon, 8 avant production, 4 plus tard
+
+### Jalon (détail)
+**J1. Mots longs non coupés : le brief est tronqué sans le dire, les titres élargissent la page (375).**
+- Fichiers : `ReadingParts.tsx` l. 71-79 (`BriefText` : `line-clamp-5` fixe `overflow: hidden`, aucun `wrap-anywhere`) ;
+  `campaign-classes.ts` l. 109-110 (`RECORD_TITLE_CLASSES`, `h1` de E18 et d'E08.2, titre de l'aperçu) ;
+  `CampaignReadBody.tsx` l. 252-258 (présentation de la marque) et l. 346 (nom) ; `feed-card-classes.ts` l. 28-29 et 50
+  (titre et lignes de la carte C48) ; `CampaignFormScreen.tsx` l. 532-537 (nom de la campagne dans l'en-tête).
+- Scénario : la marque saisit un titre de 40 signes sans espace (mot-dièse) ou un brief contenant une longue adresse ; un
+  créateur ouvre E08.2 à 375. Brief : le mot déborde, est rogné par `overflow: hidden`, et « Lire la suite » n'apparaît
+  pas car la mesure est verticale (`scrollHeight`). Titre et carte : défilement horizontal (contre E12.1-CA01 et
+  l'esprit de E18.1-CA02). Les `Bullets` (l. 31), `Recap` (`CampaignReview` l. 174) et `PropertyList` ont déjà
+  `wrap-anywhere` : l'oubli est local à ces six endroits.
+- Correctif : `wrap-anywhere` sur ces six jeux de classes ; ajouter un cas à 375, FR et EN, avec un mot de 45 signes dans
+  le titre et le brief, qui affirme `scrollWidth <= clientWidth` et le texte entier dans le DOM. Constat déduit du code :
+  à confirmer au rendu, mais la cause est certaine.
+
+**J2. L'analyse axe n'attend pas la fin des animations : source probable du rouge intermittent, à confirmer.**
+- Fichiers : `e2e/support/axe.ts` l. 59-85 (`axe.run` lancé tout de suite) ; `wizard-classes.ts` l. 113
+  (`animate-fade-in`, opacité de 0 à 1 sur `--duration-fast`, `<section key={name}>` remonté à chaque étape) ;
+  `tokens.css` l. 509-526.
+- Scénario : un passage axe lancé dans la fenêtre de l'animation mesure `color-contrast` à l'opacité intermédiaire et
+  signale un faux défaut ; le même mécanisme touche `creator-portfolio.spec.ts:81` (même `Wizard`, C41) et chaque passage
+  RUG-AX après un changement d'étape. **Hypothèse non établie** : la cause du rouge connu n'est pas prouvée, je ne l'ai
+  pas reproduite.
+- Correctif (code de test, `dev-react-node`) : avant `axe.run`, attendre
+  `document.getAnimations().every((a) => a.playState === "finished")` (ou jouer les passes axe en `reducedMotion:
+  "reduce"`), puis relancer `creator-portfolio.spec.ts` dix fois. Sans cela, « axe 0, vert à deux passes » du critère de
+  fin reste au hasard.
+
+### Avant production (une ligne)
+- P1 Deux régions nommées « Suivi » sous 1 024 : `MobileActionBar` (`CampaignRecord.tsx` l. 486-489, `ASIDE_LABEL_KEY`) et `#record-follow` (l. 519-530) ; E08.2 a pris soin de les distinguer, pas E18. `landmark-unique` n'est pas dans les tags de `axe.ts` : jamais testé. Renommer la barre.
+- P2 Encadré collant de E18 sans `max-h` (`sticky-aside-classes.ts` l. 9) : repli « Clôturer » ouvert, il peut dépasser la hauteur à 1 024 × 640 et masquer « Clôturer ». À mesurer ; sinon `max-h` + `overflow-y-auto`.
+- P3 `rejected` sous 1 024 : deux actions vertes visibles (notice, `CampaignRecord.tsx` l. 450-457, et barre, l. 496-503), même cible, contre E18.1-CA05 (« seule action verte ») ; E18.1-CA16 (barre par état) la contredit : à trancher en F1.
+- P4 Focus : échec de pause ou de clôture sous 1 024, le focus saute en tête (l. 187-191) alors que le geste est au pied ; focus et annonce (l. 192-196) se doublent. Écran basculé en fiche par 409 : aucun focus rendu (`CampaignFormScreen.tsx` l. 277-311, pas de branche `record`).
+- P5 Titres : « Votre carte telle qu'un créateur la lit » est un `<p>` (`CampaignReview.tsx` l. 198) ; le résumé « Terminées » n'est pas un titre (`CampaignListScreen.tsx` l. 289) : absents de la navigation par titres.
+- P6 Tri : `aria-label` sur `<option>` (`CampaignFeedScreen.tsx` l. 217-227) peu fiable ; le nom long de « Échéance » peut ne pas être lu. Test lecteur d'écran.
+- P7 C66 : le groupe est nommé par la phrase entière de l'aperçu (`PreviewFrame.tsx` l. 36-44), longue à chaque entrée dans le groupe ; un `aria-label` court suffirait.
+- P8 `forced-colors` : aucune règle applicative ; segments protégés par contours transparents (voulu, AP1), le reste non vu. À passer en émulation.
+
+### Plus tard (une ligne)
+- T1 `record.noApplication` puis `application.validationNotice` (clés gelées, RU-30) se lisent comme une contradiction (« pas encore disponible », puis « Candidater n'ouvre pas… ») : à reprendre au Lot 4.
+- T2 La réplique inerte de « Voir mon profil » (`CampaignReadBody.tsx` l. 307-316) garde le dessin d'un bouton : un clic sans effet reste possible malgré la phrase.
+- T3 Chargement du fil : `aria-busy` et texte masqué statiques, aucune annonce de fin (`CampaignFeedScreen.tsx` l. 114).
+- T4 Colonne F0 Q4 : six arrêts de plus avant le contenu ; lien d'évitement présent (`MemberShell.tsx` l. 448), aucun saut vers le corps de l'étape.
+
+### Par écran (lu dans le code ; tout « rendu » est non vérifié)
+- **E07.1-5 (C41)** : chargement, indisponible, hors ligne, échec d'enregistrement (C25 et « Réessayer ») présents ; badge « Public » sur 1, 2, 3, 5 (B §2) ; pas de bascule « Aperçu » (EC-RUG-B-1). Segments `lg:hidden`, un seul `aria-current` ; focus sur le `h2` au changement d'étape, jamais au chargement (`Wizard.tsx` l. 130-135) ; pied en fin de DOM, fixe sous 768. Pied à 375 en EN (« Continue: Calendar and application » sur deux lignes) : rendu.
+- **E07.6, E07.7** : manques permanents, notice D86 par état, déclaration RG85 jamais cochée, refus serveur. `Envoyer` refusé : résumé focalisé et annoncé ; déclaration : case focalisée ; après envoi : `h1` focalisé (`CampaignSent.tsx` l. 51-54). Deux liens vers l'aperçu : voulu (B §3). P5.
+- **E12.1** : trois groupes, vide, chargement, indisponible, échec de création (`role=alert`), notice D86 ; « Corriger » au nom complet. P5.
+- **E18.1** : cinq états, pause d'INFLUX sans bouton, historique sans acteur ni montant. Clôture : bouton actif, case obligatoire (B, contre E18.1-CA15) ; focus rendu au résumé après « Annuler ». P1 à P4.
+- **E08.1** : chargement, vide, échec, interdit, trop de demandes, plafond, suite en échec, cartes closes sans lien, aucun filtre. J1, P6, T3.
+- **E08.2 et aperçu** : introuvable (réponse unique), échec, chargement, hors ligne, notices RG32 et RG40 sous la tête ; aperçu : bandeau avant le `h1`, rien de cliquable, niveaux de titres cohérents. J1, P7, T1, T2.
+
+Contrastes : aucune valeur en dur dans `components/campaign` (recherche d'hex, `rgb()`, `[Npx]` : zéro) ; le seul texte
+tertiaire (`campaign-classes.ts` l. 26) est sur la page (6,24, calcul de B), jamais sur `surface-active`. Rien n'a été
+mesuré. Mouvement réduit : bloc `prefers-reduced-motion` de `tokens.css` l. 852, survol en `motion-safe:` ; non vu.
+**Aucun montant côté créateur** : recherche de `€`, devise, tranche, budget dans E08.1, E08.2 et l'aperçu : aucun ; seul
+« À négocier avec votre commercial » figure (D48). « À l'œil » : non fait.
+
+### Écarts N1 à N3 non corrigés, à soumettre en F1
+`app-deviations.ts` consigne **160 groupes `RUG-…-Dn` sur 20 états** (E07.1-5 : 40 ; E07.6 : 24 ; E07.7 : 7 ; E12.1 : 29 ;
+E18.1 : 45 ; E08.1 : 10 ; E08.2 : 5), décrits l. 994-1014, chiffrés dès l. 16793. Pas de couple `fiche-close` (réponse unique
+de RG24, F0). Aucun corrigé. À ajouter pour F1 : E18.1-CA15 (clôture active), E18 §5 (aperçu en même onglet), P3,
+EC-RUG-B-1. Couples `E05b.1:createur` et `E03.7:profil` non touchés.
+
+### Pour `run.md`
+`fix-1` : J1, `wrap-anywhere` et cas 375. `fix-2` : J2, attente des animations dans `e2e/support/axe.ts`, puis dix
+passes de `creator-portfolio.spec.ts`. Avant F1.
 
 ## Revue
