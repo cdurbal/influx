@@ -21,7 +21,9 @@ S ; le diff de la plage (`git diff <ouverture>..HEAD -- apps packages`).
   nom de fichier jamais montrés.
 - Exception `packages/domain` (si F0 Q8) : table étape par champ seule, ordre servi inchangé ; RUBS-5 ; aucune donnée
   personnelle de plus dans les journaux (D60).
-- **I-4** : commits qui exigent `security-reviewed:` (liste de S) ; attestation
+- **D99** (fix-5 à fix-12) : retrait (porte, politiques, registre, file 7, export) ; photos (ré-encodage, R2, clé
+  générée, instantané, lecture créateur au régime du logo, lecture de l'agent journalisée, T14, D60, aucun montant).
+- **I-4** : commits qui exigent `security-reviewed:` (liste de S, plus fix-5, fix-7, fix-9) ; attestation
   `security-reviewed: <date> covers <sha>…` préparée pour la clôture.
 
 ## Format

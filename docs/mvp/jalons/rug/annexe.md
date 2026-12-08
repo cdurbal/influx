@@ -37,7 +37,7 @@ specs non touchées ; un dépassement est un arrêt. Visuel : local (+0 s CI). X
 - [ ] **Aucun montant côté créateur** : RUG-T7 et T16 verts ; valeurs internes dans C24 côté marque (E07.4-T01).
 - [ ] Aucun champ perdu : RUG-T2 vert ; table champ → étape → test.
 - [ ] Serveur inchangé : RUG-T3 vert ; `git diff <ouverture>~1..HEAD --stat` de `apps/api`, `supabase`, `packages/contracts`,
-  `packages/domain`, `apps/backoffice/src` vide hors les exceptions de F0.
+  `packages/domain`, `apps/backoffice/src` vide hors les exceptions de F0 et de D99 (fix-5 à fix-12 : retrait, photos).
 - [ ] Parcours sur `staging` par le fondateur, FR et EN : réponse F1.
 - [ ] Chaque `CA` de E07, E12, E18, E08 nommé par un test : table `CA` → test.
 - [ ] N1 à N3 : écarts accordés à F1 écrits en `R06b` §7 ; `E2E_VISUAL=app` vert à deux passes.
@@ -146,5 +146,46 @@ EC-RUG-B-1. Couples `E05b.1:createur` et `E03.7:profil` non touchés.
 ### Pour `run.md`
 `fix-1` : J1, `wrap-anywhere` et cas 375. `fix-2` : J2, attente des animations dans `e2e/support/axe.ts`, puis dix
 passes de `creator-portfolio.spec.ts`. Avant F1.
+
+### Recette du fondateur (F1)
+2026-12-08, réponse à F1 Q1 : quatre retours, chacun couvert par des lignes `fix` (`à valider`). Q2 à Q5 sans réponse :
+F1 reste ouverte, recette refaite après les fix.
+
+| # | Retour du fondateur, mot pour mot | Lignes |
+|---|---|---|
+| 1 | « Les champs date de l'assistant de campagne doivent avoir un date picker. » | fix-3 |
+| 2 | « La marque doit pouvoir supprimer les campagnes en brouillon et les campagnes non validées. » | fix-5, fix-6 |
+| 3 | « Quand un champ est mal saisi (par exemple nombre de caractères minimum requis), il doit être marqué en erreur dans la page même, sans attendre l'écran « Vérifier et envoyer ». » | fix-4 |
+| 4 | « La marque doit pouvoir téléverser des photos, facultatives, et ces images doivent s'afficher dans l'aperçu comme pour les profils créateur » (maquette `proto-apercu.html`) | fix-7 à fix-12 |
+
+**Décisions du fondateur, 2026-12-08, mot pour mot (D99, écrite par fix-5) :**
+- « Suppression = retrait journalisé : la campagne disparaît pour la marque et le créateur, la ligne reste en base marquée
+  retirée avec auteur et date (CLAUDE.md §5 : changement de statut journalisé). Périmètre : brouillon, refusée, soumise
+  (une soumise sort de la file du commercial). Toute campagne qui a été publiée reste non supprimable (elle se clôt). »
+- « Photos : jusqu'à 3, facultatives, même stockage (R2) et même contrôle que les visuels des créateurs ; visibles dans
+  l'aperçu « Ce que voit un créateur », sur la fiche créateur de la campagne et sur la carte C48 du fil (première
+  photo). »
+- « Placement : tous ces points sont des fix du jalon RUG, avant la revue ; ils touchent l'API, la base et les contrats
+  pour la suppression et les photos (RUG n'y avait pas touché jusque-là : migration SQL relue, RLS, journalisation,
+  schémas de réponse, contrats, tests `test:db`, bilingue FR/EN, jamais de montant côté créateur D78, anonymisation
+  intacte, twin guard G8 si un composant a un jumeau backoffice, planchers `case-floors.ts`, I-4 `security-reviewed:`
+  pour les commits sensibles). »
+
+**Lecture retenue (validée avec les lignes ; sinon, question au fondateur) :**
+- (a) Retrait : `withdrawn_at` et son auteur, hors des six états de RG3 ; refusé si `first_published_at` est posé ;
+  campagne retirée absente de toute liste et lecture membre et agent (file 7 comprise), gardée en base, au registre et
+  à l'export, effacée avec le compte.
+- (b) Contrôle des photos : les vérifications des visuels (0242 : octets reconnus, ré-encodage WebP, métadonnées
+  retirées, poids, quotas, créneau) et l'**examen humain avec la campagne** en file 7 (RG5) : le commercial les voit avant
+  de décider (fix-10) et refuse, par les motifs existants, une photo portant une coordonnée, un code à scanner ou un
+  montant (RG45, D78) ; pas de file de photos à part.
+- (c) Photos écrites en brouillon et refusée seulement (gel de 0303), ordre de dépôt sans réordonnancement, servies aux
+  créateurs depuis l'instantané publié (0308) ; place : étape 1 de E07, pli « Facultatif ».
+- (d) Compartiment R2 `campaign-photo` : création et jetons sur `staging` et `production` = action du fondateur
+  (CLAUDE.md §7 règle 4), avant la recette.
+- (e) Invariants 2 et 5 de la fiche levés pour fix-5 à fix-12 ; RUG-T3 étendu aux seuls appels neufs, listés.
+
+**Budget e2e** : fix-3 +3 s, fix-4 +3 s, fix-6 +2 s, fix-10 +2 s, fix-11 +3 s, fix-12 +3 s = **+16 s** au-delà des
++20 s du jalon et des ~+5 s de fix-1, accordé par la validation des lignes.
 
 ## Revue

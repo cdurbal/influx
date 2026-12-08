@@ -20,6 +20,16 @@
 | U | ux.md | ux | sonnet | high | expert-ux | fait | Lecture du code seule, rien vu au rendu : 0 bloquant, 2 jalon (fix-1, fix-2), 8 avant production, 4 plus tard ; annexe § Revue UX |
 | fix-1 | fix-1.md | fix | sonnet | high | dev-react-node | fait | Fondateur 2026-12-08 : en-tête E07 sorti (P9), budget ~+5 s accordé ; wrap-anywhere sur titre, brief, marque, présentation, C48 ; cas E08.1/E08.2/E18.1 |
 | fix-2 | fix-2.md | fix | opus | high | dev-react-node | fait | J2 prouvé (CDP : color-contrast à 0,15 et 0,4) ; axe.ts attend les animations finies, 5 s, échec nommé ; 10/10 avant et après ; CI rouge à l. 569 couvert |
-| F1 | F1.md | fondateur | — | — | fondateur | à faire | |
+| fix-3 | fix-3.md | fix | opus | high | dev-react-node | à valider | F1 retour 1 : calendrier sur les 4 dates de E07.5, saisie au clavier gardée ; DateField jumeau identique (G8) ; aucun token neuf |
+| fix-4 | fix-4.md | fix | opus | high | dev-react-node | à valider | F1 retour 3 : erreur à la sortie du champ et de l'étape, règles et messages de « Vérifier », sans résumé ni saut ; manques jamais recalculés |
+| fix-5 | fix-5.md | fix | opus | xhigh | dev-react-node | à valider | Fondateur 2026-12-08 : retrait journalisé (brouillon, refusée, soumise ; jamais déjà publiée) ; D99 écrite ; porte, route, file 7 ; I-4 dû |
+| fix-6 | fix-6.md | fix | opus | high | dev-react-node | à valider | F1 retour 2 : « Supprimer » sur les lignes de E12.1 des 3 états, confirmation C27, ligne retirée et annoncée ; textes neufs FR et EN |
+| fix-7 | fix-7.md | fix | opus | xhigh | expert-database | à valider | Fondateur 2026-12-08 : 3 photos au plus, facultatives ; table, clé, RLS, portes de la marque, gel brouillon et refusée, purge au retrait ; I-4 dû |
+| fix-8 | fix-8.md | fix | opus | xhigh | dev-react-node | à valider | Dépôt, lecture, retrait par la marque : ré-encodage et quotas des visuels, R2 `campaign-photo` (compartiment : fondateur) ; jamais nom de fichier |
+| fix-9 | fix-9.md | fix | opus | xhigh | dev-react-node | à valider | Photos dans l'instantané publié ; lecture créateur au régime du logo ; lecture de l'agent journalisée ; aperçu = fiche (RG102) ; I-4 dû |
+| fix-10 | fix-10.md | fix | opus | high | dev-react-node | à valider | Contrôle humain : le commercial voit les photos à l'examen de la file 7, à son geste, journalisé, avant de décider (RG5) ; aucun motif neuf |
+| fix-11 | fix-11.md | fix | opus | high | dev-react-node | à valider | F1 retour 4 : photos à l'étape 1 de E07 (3 au plus, facultatives), PortfolioGrid, retrait confirmé ; nom de fichier jamais montré |
+| fix-12 | fix-12.md | fix | opus | high | dev-react-node | à valider | F1 retour 4 : C34 sur E08.2 et l'aperçu (RG102), première photo en tête de C48 (fil, E07.6) ; MediaGallery et jumeau intacts ; aucun montant |
+| F1 | F1.md | fondateur | — | — | fondateur | à faire | 2026-12-08 : Q1, 4 retours → fix-3 à fix-12 (annexe § Recette du fondateur) ; Q2 à Q5 sans réponse, recette refaite après les fix |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | |

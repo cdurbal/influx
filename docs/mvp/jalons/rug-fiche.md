@@ -17,13 +17,15 @@ campagne publiée ; page de marque (RUI ; lien seul, posé en 08) ; accueils (RU
 1. Aucun code avant la réponse F0, mot pour mot dans la note de `run.md`.
 2. Diff vide : `apps/api` (sauf `db-tests` accordés par F0 : CA2-bis, preuves de S), `supabase`, `packages/contracts`,
    `packages/domain` (sauf table étape par champ si F0 Q8 et A), `apps/backoffice/src` ; `packages/ui` : aucun token
-   sans B ; aucune adresse neuve (`WEB_PAGE_MODELS` intact).
+   sans B ; aucune adresse neuve (`WEB_PAGE_MODELS` intact). **Levé pour `fix-5` à `fix-12`** (D99, fondateur
+   2026-12-08 : retrait, photos ; annexe § Recette du fondateur).
 3. Vitrine : `vitrine-*.json` intacts, `vitrine-unchanged` vert.
 4. **Aucun champ perdu** : chaque champ du `PATCH` de campagne et chaque « À préserver » de E07a, E07b, E07c, E12,
    E18, E08 a sa place et un test vert (RU-26) ; RUG-T2.
 5. **Serveur inchangé** : mêmes appels et charges (`PATCH` au fil de la saisie, `POST` de création, `…/submit`,
    `…/pause|resume|close`, `GET /v1/open-campaigns…`) ; format décoché jamais envoyé (RU-32) ; manques =
    `missingRequired`, jamais recalculés ; envoi refusé si une saisie attend ou est refusée, un seul à la fois ; RUG-T3.
+   Seuls appels neufs admis : ceux de D99 (retrait, photos ; fix-5 à fix-12).
 6. **Brouillon avant publication (D86)** : création quel que soit l'état du profil ; envoi refusé par le serveur tant
    que le profil n'est pas publié (CA2) ; CA2-bis prouvé par un test base (RUG-T6).
 7. **Aucun montant côté créateur** (D48, D78) : ni budget, tranche, valeur de produit, taux, net ni « € » sur E08 et
