@@ -48,15 +48,18 @@
   "feed": {
     "title": "Campaigns",
     "loading": "Loading campaigns…",
-    "count": "{count, plural, one {# campaign} other {# campaigns}}",
+    "count": "{count, plural, one {# open campaign} other {# open campaigns}}",
     "sort": {
       "label": "Sort by",
       "recent": "Most recent",
-      "deadline": "Nearest deadline"
+      "deadline": "Nearest deadline",
+      "deadlineShort": "Deadline soon",
+      "announce": "Sorted by: {sort}."
     },
     "more": "Show more",
     "moreLoading": "Loading…",
     "capReached": "List limited: {count} campaigns shown out of {total}.",
+    "moreFailed": "More campaigns could not be loaded. Try again in a moment.",
     "closed": "Applications closed",
     "empty": {
       "title": "No open campaign for now.",
@@ -78,7 +81,9 @@
         "until": "Until {to}"
       },
       "countries": "Target audience: {countries}",
-      "logoAlt": "Logo of {name}"
+      "logoAlt": "Logo of {name}",
+      "daysLeft": "{days, plural, =0 {Applications: last day} one {Applications: # day} other {Applications: # days}}",
+      "daysLeftSoon": "{days, plural, =0 {Applications: last day} one {Applications: only # day left} other {Applications: only # days left}}"
     }
   },
   "usageRights": {
@@ -93,7 +98,8 @@
     "loading": "Loading the campaign…",
     "gone": {
       "title": "This campaign is no longer open.",
-      "text": "It has closed, been paused or been withdrawn. Other campaigns are waiting for you."
+      "text": "Other campaigns are waiting for you.",
+      "link": "See open campaigns"
     },
     "unavailable": "We cannot show this campaign right now. Please try again in a few minutes.",
     "forbidden": "Campaigns are not available with your account's current state.",
@@ -130,7 +136,30 @@
     },
     "conditions": {
       "title": "Rights and conditions"
-    }
+    },
+    "facts": {
+      "title": "What concerns you",
+      "topic": {
+        "title": "{count, plural, one {The campaign aims at your topic: {topics}} other {The campaign aims at your topics: {topics}}}",
+        "detail": "Among the topics the brand asks for."
+      },
+      "country": {
+        "title": "The campaign aims at an audience in this country: {country}",
+        "detail": "The main country of your audience."
+      },
+      "notAScore": "Facts drawn from your profile, never a score."
+    },
+    "productLine": "{sent, select, yes {Sent{keeps, select, yes {, you keep it} other {, to be returned}}; shipping paid by {shipping, select, brand {the brand} other {the creator}}} other {No product sent}}",
+    "apply": {
+      "title": "To apply"
+    },
+    "aside": {
+      "caption": "to apply, until {date}"
+    },
+    "bar": {
+      "caption": "to apply"
+    },
+    "profileButton": "See my profile"
   },
   "brandPage": {
     "title": "Brand page",

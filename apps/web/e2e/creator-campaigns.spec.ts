@@ -160,7 +160,7 @@ test("L3D-E1: a creator reads the feed in French at 375 px: the count before the
     .poll(() => ownTitles(page, tag))
     .toEqual([titles.greyed, titles.charlie, titles.bravo, titles.alpha]);
 
-  // An open card: the brand, the title that opens the campaign, the nature then the notice, the deadline.
+  // An open card: the brand, the title that opens the campaign, the nature then the notice, the delay (E08.1-S08).
   const alpha = page
     .locator("[data-feed-card]")
     .filter({ hasText: titles.alpha });
@@ -169,12 +169,23 @@ test("L3D-E1: a creator reads the feed in French at 375 px: the count before the
   await expect(alpha.locator("[data-feed-notice]")).toHaveText(
     frCampaign.budget.negotiate,
   );
-  await expect(alpha).toContainText(
-    fr.card.deadline.replace("{date}", "").trim(),
+  await expect(alpha.locator("[data-feed-due]")).toHaveText(
+    fr.card.daysLeft
+      .split("other {")[1]!
+      .replace("# jours}}", `${DEADLINE_DAYS.alpha} jours`),
   );
+  await expect(alpha.locator("[data-feed-due]")).toHaveAttribute(
+    "data-feed-due",
+    "",
+  );
+  // The whole card opens the campaign by its title, the only link of the card (E08.1-S05, S07).
+  await expect(alpha.getByRole("link")).toHaveCount(1);
   await expect(
-    alpha.getByRole("link", { name: new RegExp(`^${fr.card.open}`) }),
+    alpha.getByRole("link", { name: titles.alpha, exact: true }),
   ).toHaveAttribute("href", /^\/fr\/campagnes\/[0-9a-f-]{36}$/);
+  await expect(
+    page.getByRole("heading", { level: 2, name: titles.alpha }),
+  ).toBeVisible();
 
   // The greyed card (applications closed two days ago): its state in words, and nothing to open (RG26).
   const greyed = page
@@ -182,6 +193,7 @@ test("L3D-E1: a creator reads the feed in French at 375 px: the count before the
     .filter({ hasText: titles.greyed });
   await expect(greyed).toContainText(fr.closed);
   await expect(greyed.getByRole("link")).toHaveCount(0);
+  await expect(greyed.locator("[data-feed-due]")).toHaveCount(0);
 
   // No figure, no commission, no way to contact the brand (D46, D48, D78).
   const screen = await page.locator("main").innerText();
@@ -273,7 +285,8 @@ test("L3D-E1: the feed says what happens: a refusal and an error retried, « Voi
       audienceCountries: ["FR"],
       startsOn: null,
       endsOn: null,
-      applicationsCloseOn: null,
+      // The first card closes tomorrow: its delay in the tone of an alert (E08.1-S08, CA07).
+      applicationsCloseOn: n === 1 ? civilDateIn(1) : null,
     },
     brand: {
       companyName: `Marque ${n}`,
@@ -349,8 +362,17 @@ test("L3D-E1: the feed says what happens: a refusal and an error retried, « Voi
   await page.getByRole("button", { name: fr.retry }).click();
 
   // The first page, the count of every card before it, and « Voir la suite » (never an endless scroll).
-  await expect(page.locator("[data-feed-count]")).toHaveText("3 campagnes");
+  await expect(page.locator("[data-feed-count]")).toHaveText(
+    "3 campagnes ouvertes",
+  );
   await expect(page.locator("[data-feed-card]")).toHaveCount(2);
+  const soon = page.locator('[data-feed-card] [data-feed-due="soon"]');
+  await expect(soon).toHaveCount(1);
+  await expect(soon).toHaveText(
+    fr.card.daysLeftSoon.split("one {")[1]!.split("}")[0]!,
+  );
+  // A card without a deadline draws no delay.
+  await expect(page.locator("[data-feed-due]")).toHaveCount(1);
   await page.getByRole("button", { name: fr.more }).click();
   // The second page repeats a card (a publication moved the pages): it is shown once, and the cap is said.
   await expect(page.locator("[data-feed-card]")).toHaveCount(3);
@@ -384,7 +406,7 @@ test("L3D-E2: a creator opens the record of a campaign from its card in French a
   await page
     .locator("[data-feed-card]")
     .filter({ hasText: titles.alpha })
-    .getByRole("link", { name: new RegExp(`^${fr.feed.card.open}`) })
+    .getByRole("link", { name: titles.alpha, exact: true })
     .click();
   await expect(page).toHaveURL(new RegExp(`/fr/campagnes/${ids.alpha}$`));
   await expect(
@@ -395,12 +417,29 @@ test("L3D-E2: a creator opens the record of a campaign from its card in French a
   // What the card carries, plus the brief and the brand as published, the role of its contact and nothing more.
   const record = page.locator("[data-campaign-record]");
   await expect(record.locator('[data-field="brief"]')).toBeVisible();
-  await expect(record.locator('[data-field="remunerationKind"]')).toContainText(
-    fr.remuneration.cash,
+  // « L'essentiel »: the nature then the notice, never a figure (C35, D78).
+  const essentials = record.locator('[data-preview-section="essentials"]');
+  await expect(essentials).toContainText(fr.remuneration.cash);
+  await expect(essentials).toContainText(fr.budget.negotiate);
+  // « Pour candidater » closes the column at every width (E08-Q7, S-4), the notice of the commercial in it.
+  await expect(record.locator("[data-preview-section]").last()).toHaveAttribute(
+    "data-preview-section",
+    "apply",
+  );
+  await expect(record.locator("[data-read-negotiate]")).toHaveText(
+    fr.budget.negotiate,
+  );
+  // « Ce qui vous concerne » is absent without a fact served (E08.2-S06): this creator has no profile.
+  await expect(record.locator('[data-preview-section="facts"]')).toHaveCount(0);
+  // The way to the brand's page, and the creator's own profile in the bar under 1 024 px (E08.2-S10, S13).
+  await expect(record.locator("[data-brand-page-link]")).toHaveAttribute(
+    "href",
+    `/fr/campagnes/${ids.alpha}/marque`,
   );
   await expect(
-    record.locator('[data-field="remunerationNotice"]'),
-  ).toContainText(fr.budget.negotiate);
+    record.locator('[data-read-profile-link="bar"]'),
+  ).toHaveAttribute("href", "/fr/compte/profil");
+  await expect(record.locator('[data-read-profile-link="aside"]')).toBeHidden();
   await expect(record.locator("[data-preview-brand]")).toBeVisible();
   await expect(record).toContainText(brandName);
 
@@ -417,9 +456,13 @@ test("L3D-E2: a creator opens the record of a campaign from its card in French a
     record.locator('[data-campaign-notice="noApplication"]'),
   ).toHaveText(fr.record.noApplication);
 
-  // No application (Lot 4), no way to reach the brand (RG81), no figure (D48, D78): the way back is the only link.
+  // No application (Lot 4), no way to reach the brand (RG81), no figure (D48, D78): no button but the brief's fold.
   await expect(
-    record.getByRole("button").or(record.locator("form, input, textarea")),
+    record
+      .getByRole("button")
+      .filter({ hasNotText: fr.record.brief.more })
+      .filter({ hasNotText: fr.record.brief.less })
+      .or(record.locator("form, input, textarea")),
   ).toHaveCount(0);
   await expect(
     record.locator("a[href^='mailto:'], a[href^='tel:'], a[href^='http']"),
@@ -478,6 +521,14 @@ test("L3D-E2: the record of a campaign with the heaviest usage rights says both 
   await expect(
     record.locator('[data-campaign-notice="noApplication"]'),
   ).toHaveText(en.record.noApplication);
+  // The box C39 beside the reading from 1 024 px: the creator's own profile, and no bar (E08.2-S11, S13).
+  const box = page.getByRole("complementary", {
+    name: en.record.applications,
+  });
+  await expect(
+    box.getByRole("link", { name: en.record.profileButton }),
+  ).toHaveAttribute("href", "/en/account/profile");
+  await expect(record.locator('[data-read-profile-link="bar"]')).toBeHidden();
   await expectNoAxeViolation(page, "creator campaign record, EN 1 440", {
     wcag22: true,
   });
@@ -493,6 +544,10 @@ test("L3D-E2: the record of a campaign with the heaviest usage rights says both 
   });
   await expect(gone).toBeVisible();
   await expect(page.getByText(en.record.gone.text)).toBeVisible();
+  await expect(page.locator("[data-record-gone-link]")).toHaveAttribute(
+    "href",
+    "/en/campaigns",
+  );
   await expect(record.locator("[data-preview-brand]")).toHaveCount(0);
   await expect(
     record.locator('[data-campaign-notice="noApplication"]'),

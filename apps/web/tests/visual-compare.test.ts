@@ -530,7 +530,7 @@ describe("the couples mockup ↔ application", () => {
     ...overrides,
   });
 
-  it("are valid: the four states of the member shell from RUB line 11, the four of the entry from RUE line 02, the four of the code from RUE line 03, the three of the details from RUE line 04, the five of the account from RUE lines 07 and 08 the four of the verifications from RUI line 02 and the four of the audience from RUI line 03 and the brand page from RUI line 05 and the two steps of the profile wizard from RUF line 03 and the two states of its third step from RUF line 04 and the four states of the brand's wizard from RUF line 08 and step 1 of the campaign wizard from RUG line 02 and its steps 2 and 3 from RUG line 03 and its steps 4 and 5 from RUG line 04 and its review (three states) and the page sent from RUG line 05, each a couple that can be compared", () => {
+  it("are valid: the four states of the member shell from RUB line 11, the four of the entry from RUE line 02, the four of the code from RUE line 03, the three of the details from RUE line 04, the five of the account from RUE lines 07 and 08 the four of the verifications from RUI line 02 and the four of the audience from RUI line 03 and the brand page from RUI line 05 and the two steps of the profile wizard from RUF line 03 and the two states of its third step from RUF line 04 and the four states of the brand's wizard from RUF line 08 and step 1 of the campaign wizard from RUG line 02 and its steps 2 and 3 from RUG line 03 and its steps 4 and 5 from RUG line 04 and its review (three states) and the page sent from RUG line 05 and the feed (two states) and the record of a creator from RUG line 08, each a couple that can be compared", () => {
     expect(VISUAL_COUPLES.map((each) => each.id)).toEqual([
       "E01.0:marque-neuve",
       "E01.0:marque",
@@ -602,6 +602,9 @@ describe("the couples mockup ↔ application", () => {
       "E18.1:close",
       "E18.1:validation",
       "E18.1:corriger",
+      "E08.1:fil",
+      "E08.1:vide",
+      "E08.2:fiche",
     ]);
     expect(new Set(VISUAL_COUPLES.map((each) => each.mockup.file))).toEqual(
       new Set([
@@ -615,6 +618,7 @@ describe("the couples mockup ↔ application", () => {
         "proto-campagne.html",
         "proto-mes-campagnes.html",
         "proto-campagne-marque.html",
+        "proto-campagnes-createur.html",
       ]),
     );
     expect(coupleProblems(VISUAL_COUPLES)).toEqual([]);

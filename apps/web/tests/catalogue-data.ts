@@ -104,10 +104,9 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
       "auth/AuthFlow",
       "auth/SignupDetailsStep",
       "brand-profile/BrandProfileScreen",
-      "campaign/CampaignFeedScreen",
-      // the form's left with RUG-05 (the loading in C09, the success in E07.7), the list's with RUG-06
+      // the form's left with RUG-05 (the loading in C09, the success in E07.7), the list's with RUG-06, the feed's and
+      // the record's with RUG-08
       "campaign/CampaignPreviewScreen",
-      "campaign/CampaignRecordScreen",
       "creator-profile/CreatorMyProfile",
       "creator-profile/CreatorProfileScreen",
       "creator-search/AnonymousProfileScreen",

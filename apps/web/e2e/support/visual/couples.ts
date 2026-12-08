@@ -3047,6 +3047,243 @@ const CAMPAIGN_RECORD_COUPLES: readonly VisualCouple[] = [
   ]),
 ];
 
+// The feed and the record of a creator (RUG-08; E08.1, E08.2, matrix of E08-campagnes-createur.md), against
+// proto-campagnes-createur.html: a creator, a brand with a published profile and the two published campaigns of
+// `BRAND_DATA.pageCampaigns`. The answer of the feed is the base's, kept to the campaigns of that brand (the local base
+// holds those of other runs) and its deadlines moved to days from the frozen clock, so that the delays read the same
+// from a run to the next (2 and 9 days, the mockup's first two cards); the record is opened by the creator's own click,
+// its deadline 9 days away as the mockup's, and the facts the API would serve to a creator whose profile shares the
+// topic and the country of the campaign. The empty feed is the answer of a base without an open campaign.
+const OPEN_CAMPAIGNS_ANSWER = /\/api\/v1\/open-campaigns(\?|$)/;
+const OPEN_CAMPAIGN_RECORD_ANSWER = /\/api\/v1\/open-campaigns\/[0-9a-f-]{36}$/;
+const FEED_DUE_DAYS = [2, 9] as const;
+const RECORD_DUE_DAYS = 9;
+
+/** The civil day `days` after the frozen clock, in the zone of the browser that reads it. */
+function mockupDayIn(days: number): string {
+  const day = new Date(MOCKUP_INSTANT.getTime() + days * 24 * 60 * 60 * 1000);
+  const two = (value: number) => String(value).padStart(2, "0");
+  return `${day.getFullYear()}-${two(day.getMonth() + 1)}-${two(day.getDate())}`;
+}
+
+type FeedAnswer = {
+  total: number;
+  nextPage: number | null;
+  capReached: boolean;
+  items: {
+    campaign: { title: string | null; applicationsCloseOn: string | null };
+  }[];
+};
+
+/** The feed of the brand of the page alone, its deadlines from the frozen clock, then the page read again. */
+async function showBrandFeed(page: Page): Promise<void> {
+  await page.route(OPEN_CAMPAIGNS_ANSWER, async (route) => {
+    const response = await route.fetch();
+    const body = (await response.json()) as FeedAnswer;
+    const items = body.items
+      .filter((item) =>
+        BRAND_DATA.pageCampaigns.some((title) => title === item.campaign.title),
+      )
+      .map((item, index) => ({
+        ...item,
+        campaign: {
+          ...item.campaign,
+          applicationsCloseOn: mockupDayIn(
+            FEED_DUE_DAYS[index] ?? FEED_DUE_DAYS[1],
+          ),
+        },
+      }));
+    await route.fulfill({
+      response,
+      json: {
+        ...body,
+        total: items.length,
+        nextPage: null,
+        capReached: false,
+        items,
+      },
+    });
+  });
+  await page.route(OPEN_CAMPAIGN_RECORD_ANSWER, async (route) => {
+    const response = await route.fetch();
+    const body = (await response.json()) as {
+      campaign: {
+        applicationsCloseOn: string | null;
+        audienceTopics: string[];
+      };
+    };
+    await route.fulfill({
+      response,
+      json: {
+        ...body,
+        campaign: {
+          ...body.campaign,
+          applicationsCloseOn: mockupDayIn(RECORD_DUE_DAYS),
+        },
+        comparedFacts: {
+          campaign: [
+            {
+              kind: "topic",
+              topics: body.campaign.audienceTopics.slice(0, 1),
+            },
+            { kind: "audience_country", country: "FR" },
+          ],
+          brand: [],
+        },
+      },
+    });
+  });
+  await page.reload();
+  await page.locator("[data-feed-card]").first().waitFor();
+  await page.evaluate(() => document.fonts.ready);
+}
+
+/** The answer of a base without an open campaign, then the page read again. */
+async function showEmptyFeed(page: Page): Promise<void> {
+  await page.route(OPEN_CAMPAIGNS_ANSWER, (route) =>
+    route.fulfill({
+      json: { total: 0, page: 1, nextPage: null, capReached: false, items: [] },
+    }),
+  );
+  await page.reload();
+  await page.locator("[data-feed-empty]").waitFor();
+  await page.evaluate(() => document.fonts.ready);
+}
+
+const FEED_HEAD_LINES: VisualCouple["matrix"] = [
+  { name: "E08.1-S01", mockup: ".feed-head h1", app: `${ACCOUNT_PAGE} h1` },
+];
+
+/** The address of a link, and the dates (the frozen clock's on both sides, the base's for the publication). */
+const CREATOR_CAMPAIGN_VARIABLES = [
+  /(?<=\/url: ).+/,
+  /\d{1,2}(?:er)? (?:janv|févr|mars|avr|mai|juin|juil|août|sept|oct|nov|déc)[a-zéû]*\.?(?: \d{4})?/,
+];
+
+const CREATOR_CAMPAIGN_COUPLES: readonly VisualCouple[] = [
+  {
+    id: "E08.1:fil",
+    mockup: { file: "proto-campagnes-createur.html", state: "fil" },
+    app: {
+      front: "web",
+      path: "/fr/campagnes",
+      load: { space: "creator", options: { brandPage: true } },
+      ready: "[data-feed-card]",
+      prepare: showBrandFeed,
+    },
+    structure: { mockup: ".m-page", app: ACCOUNT_PAGE },
+    parts: [],
+    matrix: [
+      ...FEED_HEAD_LINES,
+      { name: "E08.1-S02", mockup: "#f-count", app: "[data-feed-count]" },
+      { name: "E08.1-S03", mockup: "#sort", app: "#feed-sort" },
+      { name: "E08.1-S05", mockup: ".cc", app: "[data-feed-card]" },
+      {
+        name: "E08.1-S06",
+        mockup: ".cc__brand",
+        app: "[data-feed-card] > div:first-child",
+      },
+      { name: "E08.1-S07", mockup: ".cc__t", app: "[data-feed-card] h2 a" },
+      { name: "E08.1-S08", mockup: ".due", app: "[data-feed-due]" },
+      { name: "E08.1-S09", mockup: ".cc__meta", app: "[data-feed-meta]" },
+      {
+        name: "E08.1-S10",
+        mockup: ".cc__meta + .cc__meta",
+        app: "[data-feed-meta] + [data-feed-meta]",
+      },
+    ],
+    zones: [{ name: "content", mockup: ".m-page", app: ACCOUNT_PAGE }],
+    masks: [],
+    variables: CREATOR_CAMPAIGN_VARIABLES,
+  },
+  {
+    id: "E08.1:vide",
+    mockup: { file: "proto-campagnes-createur.html", state: "vide" },
+    app: {
+      front: "web",
+      path: "/fr/campagnes",
+      load: { space: "creator", options: {} },
+      ready: `${ACCOUNT_PAGE} h1`,
+      prepare: showEmptyFeed,
+    },
+    structure: { mockup: ".m-page", app: ACCOUNT_PAGE },
+    parts: [],
+    matrix: [
+      ...FEED_HEAD_LINES,
+      { name: "E08.1-S12", mockup: ".empty-state", app: "[data-feed-empty]" },
+    ],
+    zones: [{ name: "content", mockup: ".m-page", app: ACCOUNT_PAGE }],
+    masks: [],
+    variables: CREATOR_CAMPAIGN_VARIABLES,
+  },
+  {
+    id: "E08.2:fiche",
+    mockup: { file: "proto-campagnes-createur.html", state: "fiche" },
+    app: {
+      front: "web",
+      path: "/fr/campagnes",
+      load: { space: "creator", options: { brandPage: true } },
+      ready: "[data-feed-card]",
+      prepare: async (page) => {
+        await showBrandFeed(page);
+        await page.locator("[data-feed-card] h2 a").nth(1).click();
+        await page.locator("[data-read-essentials]").waitFor();
+        await page.evaluate(() => document.fonts.ready);
+      },
+    },
+    structure: { mockup: ".m-page", app: ACCOUNT_PAGE },
+    parts: [],
+    matrix: [
+      {
+        name: "E08.2-S01",
+        mockup: ".crumb",
+        app: "[data-campaign-record] > div:first-child a",
+      },
+      { name: "E08.2-S02", mockup: ".rbrand", app: "[data-read-brand]" },
+      {
+        name: "E08.2-S03",
+        mockup: ".rhead h1",
+        app: "[data-campaign-record] h1",
+      },
+      { name: "E08.2-S05", mockup: ".ess", app: "[data-read-essentials]" },
+      {
+        name: "E08.2-S06",
+        mockup: ".reasons",
+        app: "[data-preview-section=facts] ul",
+      },
+      { name: "E08.2-S07", mockup: "#brief", app: "[data-record-brief]" },
+      {
+        name: "E08.2-S08",
+        mockup: ".bullets",
+        app: "[data-preview-section=expected] ul",
+      },
+      {
+        name: "E08.2-S09",
+        mockup: ".props",
+        app: "[data-preview-section=conditions] dl",
+      },
+      {
+        name: "E08.2-S10",
+        mockup: "#h-brand",
+        app: "[data-preview-section=brand] h2",
+      },
+      {
+        name: "E08.2-S11",
+        mockup: ".box",
+        app: "[data-campaign-record] [data-sticky-aside]",
+      },
+      {
+        name: "E08.2-S13",
+        mockup: ".mbar:not([hidden])",
+        app: "[data-mobile-action-bar]",
+      },
+    ],
+    zones: [{ name: "content", mockup: ".m-page", app: ACCOUNT_PAGE }],
+    masks: [],
+    variables: CREATOR_CAMPAIGN_VARIABLES,
+  },
+];
+
 const ENTRY_ROOT = '[data-theme="keo"] > .min-h-dvh';
 const ENTRY_HEADER = `${ENTRY_ROOT} > header`;
 const ENTRY_MAIN = `${ENTRY_ROOT} > main`;
@@ -3625,6 +3862,8 @@ export const VISUAL_COUPLES: readonly VisualCouple[] = [
   // RUG-06: « Mes campagnes » of a brand, in its four states (E12.1).
   ...CAMPAIGN_LIST_COUPLES,
   ...CAMPAIGN_RECORD_COUPLES,
+  // RUG-08: the feed and the record of a creator (E08.1, E08.2).
+  ...CREATOR_CAMPAIGN_COUPLES,
 ];
 
 const COUPLE_ID = /^(E\d{2}[a-z]?(?:\.\d)?):([a-z0-9-]+)$/;

@@ -64,39 +64,18 @@ export const CAMPAIGN_CONDITIONAL_CLASSES = cn(
   "border-l-(length:--border-width-thick) border-border-default pl-4",
 );
 
-/** "What a creator sees": the logo of the brand as the profile draws it, and the rows of a name and its value. */
-export const PREVIEW_LOGO_CLASSES =
-  "size-11 shrink-0 rounded-md border-(length:--border-width-thin) border-border-default bg-surface-raised object-contain";
-export const PREVIEW_ROW_LIST_CLASSES = "flex flex-col gap-2 text-md";
-export const PREVIEW_LABEL_CLASSES = "text-sm text-text-secondary";
-export const PREVIEW_VALUE_CLASSES = "text-md text-text-primary";
-
-/** The feed of a creator (L3D, C5): the count and the sort above, the cards in one column, two from lg. */
+/**
+ * The feed of a creator (E08.1; E08 §2): the count and the sort beside the title (under it, full width, below 640 px),
+ * the cards C48 in a grid that fills its row with columns of 18 rem at least, 16 px apart.
+ */
 export const FEED_TOOLBAR_CLASSES =
-  "flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between";
+  "flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-end";
 
-export const FEED_SORT_CLASSES =
-  "flex min-w-0 flex-col gap-1 sm:w-(--size-feed-sort)";
+export const FEED_SORT_CLASSES = "min-w-0 sm:w-(--size-feed-sort)";
 
-export const FEED_COUNT_CLASSES =
-  "font-display text-md font-bold text-text-primary";
+export const FEED_COUNT_CLASSES = "text-sm text-text-secondary";
 
-export const FEED_LIST_CLASSES = "grid grid-cols-1 gap-4 lg:grid-cols-2";
-
-/** A card of the feed: its blocks stacked; a greyed one (applications closed) keeps the page's own ground. */
-export const FEED_CARD_CLASSES = "h-full";
-
-export const FEED_CARD_CLOSED_CLASSES = "bg-surface-page";
-
-/** The brand at the head of a card: its logo when it has one, its name, then what is checked of it. */
-export const FEED_BRAND_CLASSES = "flex items-start gap-3";
-
-/** What the brand pays and the notice that follows it, set apart from the facts of the campaign. */
-export const FEED_PAY_CLASSES =
-  "flex flex-col gap-1 border-t-(length:--border-width-thin) border-border-default pt-3";
-
-export const FEED_FACTS_CLASSES =
-  "flex flex-col gap-1 text-sm text-text-secondary";
+export const FEED_LIST_CLASSES = "grid grid-cols-(--grid-photo-cards) gap-4";
 
 /** A skeleton of a card while the first page loads: a block of the card's own height. */
 export const FEED_SKELETON_CLASSES =
@@ -151,3 +130,15 @@ export const RECORD_BULLETS_CLASSES = "flex list-disc flex-col gap-2 pl-5";
 /** The suivi of a phone, at the foot of the page: a rule above, 16 px between its blocks. */
 export const RECORD_FOLLOW_CLASSES =
   "flex flex-col gap-4 border-t-(length:--border-width-thin) border-border-default pt-5 lg:hidden";
+
+/**
+ * The record of a campaign as a creator reads it, and the brand's preview of it (E08.2; E08 §2, modele-ux.md §6): the
+ * head of the brand with its plate of 48 px, its name in Manrope 700, its badge and its sector and country; the sentence
+ * under the facts compared (never a score) with its icon of 16 px.
+ */
+export const READ_BRAND_CLASSES = "flex items-start gap-3";
+export const READ_BRAND_NAME_CLASSES =
+  "font-display text-md font-bold text-text-primary";
+export const READ_FACTS_NOTE_CLASSES =
+  "flex items-center gap-2 text-xs text-text-secondary";
+export const READ_NOTE_ICON_CLASSES = "size-(--size-icon-sm) shrink-0";

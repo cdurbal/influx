@@ -54,6 +54,7 @@ import {
   type CampaignDraft,
   type DraftKey,
 } from "./campaign-view";
+import { feedCardMetaOf } from "./feed-card-meta";
 import { feedCardOf } from "./open-campaigns-view";
 import type { CampaignState } from "./use-campaign";
 import { useCampaignPreview } from "./use-campaign-preview";
@@ -395,7 +396,7 @@ function ReviewCard({
           ? undefined
           : { label: t("feed.card.deadline", { date: card.deadline }) }
       }
-      meta={card.meta}
+      meta={feedCardMetaOf(card)}
       className="max-w-(--container-feed-card)"
     />
   );

@@ -1,7 +1,7 @@
 // The feed of open campaigns of a creator (docs/mvp/11 RG15, RG26, RG33 to RG36; 17 §5.5; D11, D46, D48, D78;
 // jalons/l3d, commit 04), pure: the answer of `GET /v1/open-campaigns` in, the state of the screen and the
-// view of each card out. The answer is the ONLY input: a card shows exactly what the contract gives it (RG15 at
-// the pilot, RG25), and no amount, range, currency, net, count of applications or of views, nor contact of the
+// view of each card out (C48, RUG-08). The answer is the ONLY input: a card shows exactly what the contract gives it
+// (RG15 as RUG-00 amends it, D98; RG25), and no amount, range, currency, net, count of applications or of views, nor contact of the
 // brand exists in it, so none is built here (CLAUDE.md §2, D46, D48, D78). The nature of the consideration is
 // followed by the notice of the answer, never by a figure. The order is the API's (RG33, D11): nothing here
 // ranks, filters or counts. A card whose applications are closed has no way in (RG26, CA9). Every word comes from
@@ -14,15 +14,13 @@ import type {
   OpenCampaignsResponse,
 } from "@influx/contracts/open-campaigns";
 import type { PreviewLabels } from "./campaign-preview-view";
+import { recordDaysOf } from "./campaign-record-view";
 
 /** The sort of the feed on opening (RG33): the most recent first. */
 export const DEFAULT_FEED_SORT: OpenCampaignSort = "recent";
 
 /** The separator of a short list written on one line. */
 const JOIN = ", ";
-
-/** The separator between two facts of the brand written on one line. */
-const FACT_JOIN = " · ";
 
 /** Why the feed is not shown: what a screen says, from the code and the issue of the refusal. */
 export type FeedFailure =
@@ -218,109 +216,8 @@ export function feedReducer(state: FeedState, action: FeedAction): FeedState {
   }
 }
 
-/** The period of a campaign as a card writes it: both dates, or the one it has. */
-export type CardPeriod =
-  | { kind: "range"; from: string; to: string }
-  | { kind: "from"; from: string }
-  | { kind: "until"; to: string };
-
-/** What a card draws (RG15 at the pilot): nothing the answer does not hold, no amount and no counter. */
-export type FeedCardView = {
-  id: string;
-  /** Candidatures closed within the last days (RG26): greyed, no way in, the label says so. */
-  closed: boolean;
-  brandName: string;
-  hasLogo: boolean;
-  /** « Marque vérifiée le … », when the badge holds (RG15, 06 RG53). */
-  badge: string | null;
-  /** The sector and the size of the brand, on one line. */
-  brandFacts: string | null;
-  title: string | null;
-  topics: string | null;
-  deliverables: string[];
-  /** The nature of the consideration, then `notice` (D78). */
-  nature: string | null;
-  notice: string;
-  countries: string | null;
-  period: CardPeriod | null;
-  deadline: string | null;
-  publishedOn: string;
-};
-
-function periodOf(
-  startsOn: string | null,
-  endsOn: string | null,
-  labels: PreviewLabels,
-): CardPeriod | null {
-  if (startsOn !== null && endsOn !== null) {
-    return {
-      kind: "range",
-      from: labels.civilDate(startsOn),
-      to: labels.civilDate(endsOn),
-    };
-  }
-  if (startsOn !== null) {
-    return { kind: "from", from: labels.civilDate(startsOn) };
-  }
-  return endsOn === null
-    ? null
-    : { kind: "until", to: labels.civilDate(endsOn) };
-}
-
 function listText(items: readonly string[], separator: string): string | null {
   return items.length === 0 ? null : items.join(separator);
-}
-
-/** The card as it is drawn: every value of the answer written by `labels`, nothing added. */
-export function cardViewOf(
-  card: OpenCampaignCard,
-  labels: PreviewLabels,
-): FeedCardView {
-  const { campaign, brand } = card;
-  return {
-    id: card.id,
-    closed: card.applicationsClosed,
-    brandName: brand.companyName,
-    hasLogo: brand.hasLogo,
-    badge: brand.badge === null ? null : labels.badge(brand.badge.since),
-    brandFacts: listText(
-      [
-        ...(brand.primarySector === null
-          ? []
-          : [labels.option("reference.sector", brand.primarySector)]),
-        ...(brand.companySize === null
-          ? []
-          : [labels.option("companySize", brand.companySize)]),
-      ],
-      FACT_JOIN,
-    ),
-    title: campaign.title,
-    topics: listText(
-      campaign.audienceTopics.map((code) =>
-        labels.option("reference.topic", code),
-      ),
-      JOIN,
-    ),
-    deliverables: campaign.deliverables.map((line) =>
-      labels.deliverable(
-        line.quantity,
-        labels.option("reference.network", line.networkCode),
-        labels.option("reference.format", line.formatCode),
-      ),
-    ),
-    nature:
-      campaign.remunerationKind === null
-        ? null
-        : labels.nature(campaign.remunerationKind),
-    notice: labels.notice,
-    countries: listText(campaign.audienceCountries.map(labels.country), JOIN),
-    period: periodOf(campaign.startsOn, campaign.endsOn, labels),
-    deadline:
-      campaign.applicationsCloseOn === null
-        ? null
-        : labels.civilDate(campaign.applicationsCloseOn),
-    publishedOn: labels.civilDate(card.publishedOn),
-  };
 }
 
 /**
@@ -339,8 +236,13 @@ export type FeedCardModel = {
   title: string | null;
   /** The deadline of the applications, written as a date; null while there is none. */
   deadline: string | null;
-  /** The lines of meta, in order: the deliverables with the nature and the notice, the countries, the topics. */
-  meta: string[];
+  /** The deliverables and the nature of the consideration, on the line the notice ends; null without either. */
+  work: string | null;
+  /** « À négocier avec votre commercial » (D78): on every card, at the end of the line of the work. */
+  notice: string;
+  /** The audience countries, written by the line of the screen; null without any. */
+  countries: string | null;
+  topics: string | null;
 };
 
 /** The separator of the facts of one line of meta. */
@@ -356,7 +258,7 @@ export function feedCardOf(
   labels: PreviewLabels,
   countriesLine: (countries: string) => string,
 ): FeedCardModel {
-  const work = [
+  const work: string[] = [
     ...(campaign.deliverables.length === 0
       ? []
       : [
@@ -373,8 +275,7 @@ export function feedCardOf(
     ...(campaign.remunerationKind === null
       ? []
       : [labels.nature(campaign.remunerationKind)]),
-    labels.notice,
-  ].join(META_JOIN);
+  ];
   const countries = listText(
     campaign.audienceCountries.map(labels.country),
     JOIN,
@@ -397,11 +298,51 @@ export function feedCardOf(
       campaign.applicationsCloseOn === null
         ? null
         : labels.civilDate(campaign.applicationsCloseOn),
-    meta: [
-      work,
-      ...(countries === null ? [] : [countriesLine(countries)]),
-      ...(topics === null ? [] : [topics]),
-    ],
+    work: work.length === 0 ? null : work.join(META_JOIN),
+    notice: labels.notice,
+    countries: countries === null ? null : countriesLine(countries),
+    topics,
+  };
+}
+
+/** The deadline of an open card as a delay (E08.1-S08, CA07): the days left, told in the tone of an alert under 3. */
+export type FeedDue = { days: number; soon: boolean } | null;
+
+/**
+ * The days left of a card against the reader's own civil day (E08.1-T04, E18-Q12): a difference of civil dates, so that
+ * no hour and no zone moves it; no deadline, or one already past on the reader's day, is no line of delay.
+ */
+export function feedDueOf(
+  applicationsCloseOn: string | null,
+  today: string,
+): FeedDue {
+  const days = recordDaysOf(applicationsCloseOn, today);
+  return days.kind === "left" ? { days: days.days, soon: days.urgent } : null;
+}
+
+/** A card of the feed as the screen draws it: its identifier, whether it is greyed (RG26), its model and its delay. */
+export type FeedCardView = {
+  id: string;
+  /** Applications closed within the last days (RG26): greyed, no way in, its state in words. */
+  closed: boolean;
+  card: FeedCardModel;
+  due: FeedDue;
+};
+
+/** The card of the feed from the answer alone (RG15 as RUG-00 amends it): nothing added, no figure, no counter. */
+export function feedCardViewOf(
+  card: OpenCampaignCard,
+  labels: PreviewLabels,
+  countriesLine: (countries: string) => string,
+  today: string,
+): FeedCardView {
+  return {
+    id: card.id,
+    closed: card.applicationsClosed,
+    card: feedCardOf(card.campaign, card.brand, labels, countriesLine),
+    due: card.applicationsClosed
+      ? null
+      : feedDueOf(card.campaign.applicationsCloseOn, today),
   };
 }
 

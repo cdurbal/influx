@@ -48,15 +48,18 @@
   "feed": {
     "title": "Campagnes",
     "loading": "Chargement des campagnes…",
-    "count": "{count, plural, one {# campagne} other {# campagnes}}",
+    "count": "{count, plural, one {# campagne ouverte} other {# campagnes ouvertes}}",
     "sort": {
       "label": "Trier par",
       "recent": "Plus récentes",
-      "deadline": "Date limite la plus proche"
+      "deadline": "Date limite la plus proche",
+      "deadlineShort": "Date limite proche",
+      "announce": "Tri : {sort}."
     },
     "more": "Voir la suite",
     "moreLoading": "Chargement…",
     "capReached": "Liste limitée : {count} campagnes affichées sur {total}.",
+    "moreFailed": "La suite n'a pas pu être chargée. Réessayez dans un instant.",
     "closed": "Candidatures closes",
     "empty": {
       "title": "Aucune campagne ouverte pour le moment.",
@@ -78,7 +81,9 @@
         "until": "Jusqu'au {to}"
       },
       "countries": "Audience visée : {countries}",
-      "logoAlt": "Logo de {name}"
+      "logoAlt": "Logo de {name}",
+      "daysLeft": "{days, plural, =0 {Candidatures : dernier jour} one {Candidatures : # jour} other {Candidatures : # jours}}",
+      "daysLeftSoon": "{days, plural, =0 {Candidatures : dernier jour} one {Candidatures : plus qu'un jour} other {Candidatures : plus que # jours}}"
     }
   },
   "usageRights": {
@@ -93,7 +98,8 @@
     "loading": "Chargement de la campagne…",
     "gone": {
       "title": "Cette campagne n'est plus ouverte.",
-      "text": "Elle a été close, mise en pause ou retirée. D'autres campagnes vous attendent."
+      "text": "D'autres campagnes vous attendent.",
+      "link": "Voir les campagnes ouvertes"
     },
     "unavailable": "Nous ne parvenons pas à afficher cette campagne pour le moment. Réessayez dans quelques minutes.",
     "forbidden": "Les campagnes ne sont pas accessibles avec l'état actuel de votre compte.",
@@ -130,7 +136,30 @@
     },
     "conditions": {
       "title": "Droits et conditions"
-    }
+    },
+    "facts": {
+      "title": "Ce qui vous concerne",
+      "topic": {
+        "title": "{count, plural, one {La campagne vise votre thématique : {topics}} other {La campagne vise vos thématiques : {topics}}}",
+        "detail": "Parmi les thèmes demandés par la marque."
+      },
+      "country": {
+        "title": "La campagne vise une audience dans ce pays : {country}",
+        "detail": "Le pays principal de votre audience."
+      },
+      "notAScore": "Des faits tirés de votre profil, jamais une note."
+    },
+    "productLine": "{sent, select, yes {Envoyé{keeps, select, yes {, vous le conservez} other {, à rendre}} ; envoi à la charge {shipping, select, brand {de la marque} other {du créateur}}} other {Aucun produit envoyé}}",
+    "apply": {
+      "title": "Pour candidater"
+    },
+    "aside": {
+      "caption": "pour candidater, jusqu'au {date}"
+    },
+    "bar": {
+      "caption": "pour candidater"
+    },
+    "profileButton": "Voir mon profil"
   },
   "brandPage": {
     "title": "Page de la marque",

@@ -1279,10 +1279,8 @@ test("L3B-E3: what a creator sees, in French at 1 440 px: reached from the revie
     }),
   ).toBeVisible();
 
-  // The nature and the notice, no figure; the brand as published, no profile notice.
-  const remuneration = creatorView.locator(
-    "[data-preview-section=remuneration]",
-  );
+  // The nature and the notice in « L'essentiel », no figure; the brand as published, no profile notice.
+  const remuneration = creatorView.locator("[data-preview-section=essentials]");
   await expect(remuneration.getByText(copy.remuneration.cash)).toBeVisible();
   await expect(remuneration.getByText(copy.budget.negotiate)).toBeVisible();
   await expect(creatorView.locator("[data-preview-brand]")).toBeVisible();
@@ -1354,12 +1352,15 @@ test("L3B-E3: what a creator sees, in English at 375 px: reached from the review
   );
   await expect(title(page)).toHaveText(copy.preview.title);
   const creatorView = page.locator("[data-creator-preview]");
-  const remuneration = creatorView.locator(
-    "[data-preview-section=remuneration]",
-  );
+  const remuneration = creatorView.locator("[data-preview-section=essentials]");
+  // The cell of the consideration says the nature then the notice, and nothing else (no figure, D78).
   await expect(
-    remuneration.getByText(copy.remuneration.gift_only, { exact: true }),
-  ).toBeVisible();
+    remuneration
+      .getByRole("definition")
+      .filter({ hasText: copy.remuneration.gift_only }),
+  ).toHaveText(`${copy.remuneration.gift_only} ${copy.budget.negotiate}`, {
+    useInnerText: true,
+  });
   await expect(remuneration.getByText(copy.budget.negotiate)).toBeVisible();
 
   // The profile is a draft: a creator would not see the brand, and the page says so.

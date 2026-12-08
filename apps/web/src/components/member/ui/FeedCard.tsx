@@ -91,7 +91,9 @@ export function FeedCard({
             missing={logoMissing}
           />
         </span>
-        <span className="min-w-0">{brand}</span>
+        <span data-feed-brand="" className="min-w-0">
+          {brand}
+        </span>
       </div>
       {badge === undefined ? null : (
         <VerifiedBadge {...badge} className="self-start" />
@@ -119,7 +121,7 @@ export function FeedCard({
         </p>
       )}
       {meta.map((line, index) => (
-        <p key={index} className={FEED_CARD_META_CLASSES}>
+        <p key={index} data-feed-meta="" className={FEED_CARD_META_CLASSES}>
           {line}
         </p>
       ))}

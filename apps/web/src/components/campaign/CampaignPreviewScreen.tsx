@@ -29,12 +29,9 @@ import { Link } from "@/i18n/navigation";
 import { memberPageHref, stepQueryOf } from "@/lib/member-paths";
 import { CAMPAIGN_PAGE_CLASSES } from "./campaign-classes";
 import { previewLabelsOf } from "./campaign-preview-labels";
-import {
-  previewBrandOf,
-  previewNoticesOf,
-  previewSectionsOf,
-  type PreviewOrigin,
-} from "./campaign-preview-view";
+import type { PreviewOrigin } from "./campaign-preview-view";
+import { campaignReadViewOf, type ReadLabels } from "./campaign-read-view";
+import { civilDayOf } from "./campaign-view";
 import { CampaignReadBody } from "./CampaignReadBody";
 import { useCampaignPreview } from "./use-campaign-preview";
 
@@ -67,22 +64,24 @@ function CampaignPreviewView({
   const online = useOnline();
   const { signedOut } = useMember();
   const state = useCampaignPreview(id, { onSignedOut: () => signedOut(null) });
-  const labels = useMemo(
-    () => previewLabelsOf(t, tBrand, locale),
-    [t, tBrand, locale],
-  );
+  const labels = useMemo<ReadLabels>(() => {
+    const list = new Intl.ListFormat(locale, { type: "conjunction" });
+    return {
+      ...previewLabelsOf(t, tBrand, locale),
+      list: (items) => list.format(items),
+    };
+  }, [t, tBrand, locale]);
   const { preview } = state;
-  const sections = useMemo(
-    () => (preview === null ? [] : previewSectionsOf(preview, labels)),
-    [preview, labels],
-  );
-  const brand = useMemo(
-    () => (preview === null ? null : previewBrandOf(preview, labels)),
-    [preview, labels],
-  );
-  const notices = useMemo(
-    () => (preview === null ? [] : previewNoticesOf(preview.campaign)),
-    [preview],
+  // The composition of the creator's record (RG102), drawn inert: no fact is served to a brand (RUG-A §4).
+  const view = useMemo(
+    () =>
+      preview === null
+        ? null
+        : campaignReadViewOf(
+            { campaign: preview.campaign, brand: preview.brand, facts: null },
+            { t, labels, locale, today: civilDayOf(new Date()) },
+          ),
+    [preview, t, labels, locale],
   );
   if (state.phase === "gone") {
     notFound();
@@ -115,7 +114,7 @@ function CampaignPreviewView({
     );
 
   let body: ReactNode;
-  if (preview === null) {
+  if (view === null) {
     body =
       state.phase === "unavailable" ? (
         <div className="flex flex-col gap-4">
@@ -132,12 +131,17 @@ function CampaignPreviewView({
   } else {
     body = (
       <CampaignReadBody
-        heading={preview.campaign.title ?? t("list.untitled")}
-        sections={sections}
-        brand={brand}
-        logo={state.logo}
-        notices={notices}
+        view={view}
+        untitled={t("list.untitled")}
+        logo={
+          state.logo === null
+            ? undefined
+            : `data:${state.logo.contentType};base64,${state.logo.data}`
+        }
+        titleLevel="h2"
         brandPageHref={null}
+        profileHref={null}
+        inert
       />
     );
   }

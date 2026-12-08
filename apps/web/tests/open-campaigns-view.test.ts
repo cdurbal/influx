@@ -12,11 +12,13 @@ import { describe, expect, it } from "vitest";
 import enCampaign from "@/locales/en/campaign.json";
 import frCampaign from "@/locales/fr/campaign.json";
 import type { PreviewLabels } from "@/components/campaign/campaign-preview-view";
+import { civilDayOf } from "@/components/campaign/campaign-view";
 import {
-  cardViewOf,
   DEFAULT_FEED_SORT,
   FEED_SORTS,
   feedCardOf,
+  feedCardViewOf,
+  feedDueOf,
   feedFailureOf,
   feedReducer,
   initialFeedState,
@@ -88,49 +90,42 @@ function page(
   });
 }
 
-describe("L3D-T7: a card is drawn from the answer alone (RG15 at the pilot, RG25, D78)", () => {
-  it("writes the brand with its badge, the title, the topics, the deliverables, the nature, the notice, the countries, the period, the deadline and the publication", () => {
-    const view = cardViewOf(card(1), LABELS);
-    expect(view).toEqual({
+describe("L3D-T7, RUG-08: a card is drawn from the answer alone (RG15 as RUG-00 amends it, RG25, D78)", () => {
+  const countries = (list: string) => `countries:${list}`;
+
+  it("draws the identifier, the greyed state, the card C48 (brand with its dated badge, title, deadline, work with the nature and the notice, countries, topics) and the delay", () => {
+    expect(feedCardViewOf(card(1), LABELS, countries, "2027-02-01")).toEqual({
       id: ID(1),
       closed: false,
-      brandName: "Maison Aurore",
-      hasLogo: true,
-      badge: "badge/2026-10-03T09:00:00.000Z",
-      brandFacts: "reference.sector/beauty_personal_care · companySize/11_50",
-      title: "Campagne 1",
-      topics: "reference.topic/beauty, reference.topic/fitness",
-      deliverables: [
-        "2x reference.network/instagram reference.format/instagram_reel",
-      ],
-      nature: "nature/cash",
-      notice: "notice",
-      countries: "country/FR, country/BE",
-      period: { kind: "range", from: "date/2027-03-01", to: "date/2027-04-01" },
-      deadline: "date/2027-02-10",
-      publishedOn: "date/2026-11-10",
+      card: {
+        brandName: "Maison Aurore",
+        hasLogo: true,
+        badge: "badge/2026-10-03T09:00:00.000Z",
+        title: "Campagne 1",
+        deadline: "date/2027-02-10",
+        work: "2x reference.network/instagram reference.format/instagram_reel · nature/cash",
+        notice: "notice",
+        countries: "countries:country/FR, country/BE",
+        topics: "reference.topic/beauty, reference.topic/fitness",
+      },
+      due: { days: 9, soon: false },
     });
   });
 
-  it("carries no amount, range, currency, net, counter or contact: the keys of a view are the card's own", () => {
-    const view = cardViewOf(card(1), LABELS);
-    expect(Object.keys(view).sort()).toEqual(
+  it("carries no amount, range, currency, net, counter, contact, size, sector or publication: the keys of a view are the card's own", () => {
+    const view = feedCardViewOf(card(1), LABELS, countries, "2027-02-01");
+    expect(Object.keys(view).sort()).toEqual(["card", "closed", "due", "id"]);
+    expect(Object.keys(view.card).sort()).toEqual(
       [
         "badge",
-        "brandFacts",
         "brandName",
-        "closed",
         "countries",
         "deadline",
-        "deliverables",
         "hasLogo",
-        "id",
-        "nature",
         "notice",
-        "period",
-        "publishedOn",
         "title",
         "topics",
+        "work",
       ].sort(),
     );
     const written = JSON.stringify(view);
@@ -141,12 +136,15 @@ describe("L3D-T7: a card is drawn from the answer alone (RG15 at the pilot, RG25
       "commission",
       "mailto",
       "tel:",
+      "companySize",
+      "reference.sector",
+      "2026-11-10",
     ]) {
       expect(written, forbidden).not.toContain(forbidden);
     }
   });
 
-  it("leaves out what the answer does not hold: no badge, no sector, no size, no topic, no date, no nature", () => {
+  it("leaves out what the answer does not hold: no badge, no title, no work, no country, no topic, no deadline, no delay", () => {
     const bare = card(2, {
       campaign: {
         title: null,
@@ -166,47 +164,66 @@ describe("L3D-T7: a card is drawn from the answer alone (RG15 at the pilot, RG25
         badge: null,
       },
     });
-    const view = cardViewOf(bare, LABELS);
-    expect(view).toMatchObject({
+    const view = feedCardViewOf(bare, LABELS, countries, "2027-02-01");
+    expect(view.card).toMatchObject({
+      brandName: "Maison Sobre",
       hasLogo: false,
       badge: null,
-      brandFacts: null,
       title: null,
-      topics: null,
-      deliverables: [],
-      nature: null,
-      countries: null,
-      period: null,
       deadline: null,
+      work: null,
+      countries: null,
+      topics: null,
     });
+    expect(view.due).toBeNull();
     // The notice of D78 is on every card, whatever the nature says.
-    expect(view.notice).toBe("notice");
+    expect(view.card.notice).toBe("notice");
   });
 
-  it("writes the period with the one date it has", () => {
-    const only = (startsOn: string | null, endsOn: string | null) =>
-      cardViewOf(
-        card(3, {
-          campaign: { ...card(3).campaign, startsOn, endsOn },
-        }),
-        LABELS,
-      ).period;
-    expect(only("2027-03-01", null)).toEqual({
-      kind: "from",
-      from: "date/2027-03-01",
+  it("E08.1-T04: tells the days left in civil days, in the tone of an alert under 3, on the reader's own day whatever the zone", () => {
+    expect(feedDueOf("2027-02-10", "2027-02-01")).toEqual({
+      days: 9,
+      soon: false,
     });
-    expect(only(null, "2027-04-01")).toEqual({
-      kind: "until",
-      to: "date/2027-04-01",
+    expect(feedDueOf("2027-02-10", "2027-02-07")).toEqual({
+      days: 3,
+      soon: false,
     });
-    expect(only(null, null)).toBeNull();
-  });
-
-  it("greys a card whose applications closed (RG26): closed, so the screen draws no way in", () => {
+    expect(feedDueOf("2027-02-10", "2027-02-08")).toEqual({
+      days: 2,
+      soon: true,
+    });
+    // The last day is a delay of 0, still in the tone of an alert; a day already past, or none, is no line.
+    expect(feedDueOf("2027-02-10", "2027-02-10")).toEqual({
+      days: 0,
+      soon: true,
+    });
+    expect(feedDueOf("2027-02-10", "2027-02-11")).toBeNull();
+    expect(feedDueOf(null, "2027-02-01")).toBeNull();
+    // Late in the evening, the reader's day is still the local one: no hour and no zone moves the delay.
+    const lateEvening = new Date(2027, 1, 7, 23, 30);
+    expect(civilDayOf(lateEvening)).toBe("2027-02-07");
+    expect(feedDueOf("2027-02-10", civilDayOf(lateEvening))).toEqual({
+      days: 3,
+      soon: false,
+    });
     expect(
-      cardViewOf(card(4, { applicationsClosed: true }), LABELS).closed,
-    ).toBe(true);
-    expect(cardViewOf(card(4), LABELS).closed).toBe(false);
+      feedDueOf("2027-02-10", civilDayOf(new Date(2027, 1, 8, 0, 15))),
+    ).toEqual({ days: 2, soon: true });
+  });
+
+  it("greys a card whose applications closed (RG26): closed, no delay, so the screen draws no way in", () => {
+    const closed = feedCardViewOf(
+      card(4, { applicationsClosed: true }),
+      LABELS,
+      countries,
+      "2027-02-01",
+    );
+    expect(closed.closed).toBe(true);
+    expect(closed.due).toBeNull();
+    expect(
+      feedCardViewOf(card(4), LABELS, countries, "2027-02-01").closed,
+    ).toBe(false);
   });
 
   it("is refused by the contract when a card carries a figure the creator may not see (D78)", () => {
@@ -442,7 +459,7 @@ describe("L3D-T7: the texts of the feed, in both languages", () => {
 describe("RUG-05: the card C48 of the review is the creator view's alone (RG15 amended, RG102, D78, E07.6)", () => {
   const countries = (list: string) => `countries:${list}`;
 
-  it("writes the brand with its dated badge, the title, the deadline, then the work with the nature and the notice, the countries, the topics", () => {
+  it("writes the brand with its dated badge, the title, the deadline, the work with the nature, the notice, the countries, the topics", () => {
     const { campaign, brand } = card(1);
     expect(feedCardOf(campaign, brand, LABELS, countries)).toEqual({
       brandName: "Maison Aurore",
@@ -450,11 +467,10 @@ describe("RUG-05: the card C48 of the review is the creator view's alone (RG15 a
       badge: "badge/2026-10-03T09:00:00.000Z",
       title: "Campagne 1",
       deadline: "date/2027-02-10",
-      meta: [
-        "2x reference.network/instagram reference.format/instagram_reel · nature/cash · notice",
-        "countries:country/FR, country/BE",
-        "reference.topic/beauty, reference.topic/fitness",
-      ],
+      work: "2x reference.network/instagram reference.format/instagram_reel · nature/cash",
+      notice: "notice",
+      countries: "countries:country/FR, country/BE",
+      topics: "reference.topic/beauty, reference.topic/fitness",
     });
   });
 
@@ -480,7 +496,10 @@ describe("RUG-05: the card C48 of the review is the creator view's alone (RG15 a
       badge: null,
       title: null,
       deadline: null,
-      meta: ["notice"],
+      work: null,
+      notice: "notice",
+      countries: null,
+      topics: null,
     });
     const written = JSON.stringify(
       feedCardOf(campaign, card(2).brand, LABELS, countries),

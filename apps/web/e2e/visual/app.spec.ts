@@ -344,6 +344,11 @@ const CASES_OF_COUPLE: Readonly<Record<string, string>> = {
   "E18.1:close": "RUG-T4, E18.1-T01, E18.1-CA15",
   "E18.1:validation": "RUG-T4, E18.1-T01, E18.1-CA03",
   "E18.1:corriger": "RUG-T4, E18.1-T02, E18.1-CA05",
+  "E08.1:fil":
+    "RUG-T4, E08.1-T01, E08.1-CA01, E08.1-CA02, E08.1-CA03, E08.1-CA05, E08.1-CA06, E08.1-CA07, E08.1-CA08",
+  "E08.1:vide": "RUG-T4, E08.1-T02, E08.1-CA09",
+  "E08.2:fiche":
+    "RUG-T4, E08.2-T01, E08.2-CA01, E08.2-CA02, E08.2-CA04, E08.2-CA05, E08.2-CA06, E08.2-CA07, E08.2-CA08, E08.2-CA09, E08.2-CA10",
 };
 
 for (const couple of VISUAL_COUPLES) {

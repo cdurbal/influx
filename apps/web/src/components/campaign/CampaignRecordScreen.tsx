@@ -1,38 +1,39 @@
 "use client";
 
-// The record of an open campaign for a creator, C6 (docs/mvp/09 RG32, RG40, RG80 to RG82, RG102; 11 RG16, RG22 to
-// RG24; 17 §5.6; D46, D48, D78; jalons/l3d, commit 05): everything a card carries, plus the brief, the product, the
-// usage rights, the languages and the brand WITHOUT contact (the role of its contact person, never a name, an
-// e-mail or a phone), then the notices of RG40 and RG32 when they apply. The drawing is CampaignReadBody, the one
-// the brand reads as "Ce que voit un créateur" (RG102); the rows are campaign-preview-view.ts, the words the
-// translation files, the state use-open-campaign-record.ts. A campaign that is no longer open (unknown, paused,
-// closed, greyed, a brand suspended: the same refusal, T14) is said in words, « Cette campagne n'est plus ouverte »
-// (RG24), never as a technical error. No button of application (Lot 4), no link, address or form to contact the
-// brand (RG81), no figure (CLAUDE.md §2, D48, D78). The reading is journaled by the API alone (RG22).
+// The record of an open campaign for a creator, E08.2 (docs/mvp/09 RG32, RG40, RG80 to RG82, RG102; 11 RG16, RG22 to
+// RG24; 17 §5.6 as RUG-00 amends it, D98; D46, D48, D78; jalons/rug, commit 08, modele-po.md E08-Q5, modele-ux.md §6,
+// modele-secu.md §2 to §4): the way back to the feed, then the reading CampaignReadBody, the one the brand reads as « Ce
+// que voit un créateur » (RG102), drawn from campaign-read-view.ts with the facts apps/api compared. A campaign that is
+// no longer open (unknown, paused, closed, greyed, a brand suspended: the same refusal, T14) is one state, « Cette
+// campagne n'est plus ouverte » (RG24, E08-Q5), never a technical error, with the way to the open campaigns. No button
+// of application (Lot 4), no link, address or form to contact the brand (RG81), no figure (CLAUDE.md §2, D48, D78). The
+// reading is journaled by the API alone (RG22); the state is use-open-campaign-record.ts.
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, type ReactNode } from "react";
 import {
   BACK_ICON_CLASSES,
   BACK_LINK_CLASSES,
 } from "@/components/account/account-classes";
-import { TEXT_LINK_CLASSES } from "@/components/auth/auth-classes";
 import { useOnline } from "@/components/auth/use-online";
 import { useMember } from "@/components/member/member-context";
-import { Card } from "@/components/member/ui/Card";
 import { Button } from "@/components/member/ui/Button";
+import { EmptyState } from "@/components/member/ui/EmptyState";
 import { Notice } from "@/components/member/ui/Notice";
 import { PageBackContext, PageHeader } from "@/components/member/ui/PageHeader";
-import { ErrorNotice } from "@/components/ui/ErrorNotice";
+import { Skeleton } from "@/components/member/ui/Skeleton";
+import { buttonClasses } from "@/components/member/ui/button-classes";
 import { ChevronLeftIcon } from "@/components/ui/icons";
 import { Link } from "@/i18n/navigation";
-import { CAMPAIGNS_PAGE, memberPageHref } from "@/lib/member-paths";
+import type { AppLocale } from "@/i18n/routing";
+import {
+  CAMPAIGNS_PAGE,
+  memberPageHref,
+  memberPagePath,
+} from "@/lib/member-paths";
 import { CAMPAIGN_PAGE_CLASSES } from "./campaign-classes";
 import { previewLabelsOf } from "./campaign-preview-labels";
-import {
-  previewBrandOf,
-  previewNoticesOf,
-  previewSectionsOf,
-} from "./campaign-preview-view";
+import { campaignReadViewOf, type ReadLabels } from "./campaign-read-view";
+import { civilDayOf } from "./campaign-view";
 import { CampaignReadBody } from "./CampaignReadBody";
 import type { FeedFailure } from "./open-campaigns-view";
 import { useOpenCampaignRecord } from "./use-open-campaign-record";
@@ -41,48 +42,33 @@ export function CampaignRecordScreen({ id }: { id: string }) {
   const t = useTranslations("campaign");
   const tBrand = useTranslations("brandProfile");
   const tAccount = useTranslations("account");
-  const locale = useLocale();
+  const locale = useLocale() as AppLocale;
   const online = useOnline();
   const { signedOut } = useMember();
   const state = useOpenCampaignRecord(id, {
     onSignedOut: () => signedOut(null),
   });
-  const labels = useMemo(
-    () => previewLabelsOf(t, tBrand, locale),
-    [t, tBrand, locale],
-  );
+  const labels = useMemo<ReadLabels>(() => {
+    const list = new Intl.ListFormat(locale, { type: "conjunction" });
+    return {
+      ...previewLabelsOf(t, tBrand, locale),
+      list: (items) => list.format(items),
+    };
+  }, [t, tBrand, locale]);
   const { record } = state;
-  const sections = useMemo(
-    () =>
-      record === null
-        ? []
-        : previewSectionsOf(
-            {
-              campaign: record.campaign,
-              brand: record.brand,
-              remunerationNotice: record.remunerationNotice,
-            },
-            labels,
-          ),
-    [record, labels],
-  );
-  const brand = useMemo(
+  const view = useMemo(
     () =>
       record === null
         ? null
-        : previewBrandOf(
+        : campaignReadViewOf(
             {
               campaign: record.campaign,
               brand: record.brand,
-              remunerationNotice: record.remunerationNotice,
+              facts: record.comparedFacts.campaign,
             },
-            labels,
+            { t, labels, locale, today: civilDayOf(new Date()) },
           ),
-    [record, labels],
-  );
-  const notices = useMemo(
-    () => (record === null ? [] : previewNoticesOf(record.campaign)),
-    [record],
+    [record, t, labels, locale],
   );
 
   const failureText = (
@@ -110,67 +96,77 @@ export function CampaignRecordScreen({ id }: { id: string }) {
       {t("record.back")}
     </Link>
   );
+  const offline = online ? null : (
+    <Notice tone="warning">{tAccount("offline")}</Notice>
+  );
+
+  if (state.phase === "ready" && view !== null) {
+    return (
+      <div className={CAMPAIGN_PAGE_CLASSES} data-campaign-record="">
+        {offline}
+        <div>{back}</div>
+        <CampaignReadBody
+          view={view}
+          untitled={t("list.untitled")}
+          logo={
+            state.logo === null
+              ? undefined
+              : `data:${state.logo.contentType};base64,${state.logo.data}`
+          }
+          titleLevel="h1"
+          brandPageHref={memberPagePath("creatorBrandPage", locale, id)}
+          profileHref={memberPagePath("accountProfile", locale)}
+          inert={false}
+        />
+      </div>
+    );
+  }
 
   let title: string;
   let body: ReactNode;
   if (state.phase === "gone") {
+    // The one answer of RG24 (E08-Q5): no title, no brand, nothing held from the feed.
     title = t("record.gone.title");
     body = (
-      <Card>
-        <p className="text-md text-text-secondary">{t("record.gone.text")}</p>
-        <Link
-          href={memberPageHref(CAMPAIGNS_PAGE, locale)}
-          className={TEXT_LINK_CLASSES}
-        >
-          {t("record.back")}
-        </Link>
-      </Card>
+      <EmptyState
+        kind="closed"
+        title={t("record.gone.text")}
+        action={
+          <Link
+            href={memberPageHref(CAMPAIGNS_PAGE, locale)}
+            className={buttonClasses("secondary")}
+            data-record-gone-link=""
+          >
+            {t("record.gone.link")}
+          </Link>
+        }
+      />
     );
-  } else if (record === null) {
+  } else if (state.phase === "failed") {
     title = t("feed.title");
-    body =
-      state.phase === "failed" ? (
-        <div className="flex flex-col gap-4">
-          <ErrorNotice>
-            {failureText(state.failure, state.retryAfterSeconds)}
-          </ErrorNotice>
-          {state.failure === "forbidden" ? null : (
+    body = (
+      <EmptyState
+        kind="error"
+        title={failureText(state.failure, state.retryAfterSeconds)}
+        action={
+          state.failure === "forbidden" ? undefined : (
             <Button variant="secondary" onClick={state.reload}>
               {t("record.retry")}
             </Button>
-          )}
-        </div>
-      ) : (
-        <p role="status" className="text-sm text-text-secondary">
-          {t("record.loading")}
-        </p>
-      );
-  } else {
-    title = record.campaign.title ?? t("list.untitled");
-    body = (
-      <CampaignReadBody
-        heading={t("record.campaign")}
-        sections={sections}
-        brand={brand}
-        logo={state.logo}
-        notices={notices}
-        brandPageHref={memberPageHref("creatorBrandPage", locale, id)}
+          )
+        }
       />
     );
+  } else {
+    title = t("feed.title");
+    body = <Skeleton shape="line" count={4} label={t("record.loading")} />;
   }
 
   return (
     <PageBackContext value={back}>
       <div className={CAMPAIGN_PAGE_CLASSES} data-campaign-record="">
-        {online ? null : <Notice tone="warning">{tAccount("offline")}</Notice>}
+        {offline}
         <PageHeader title={title} />
-        {record === null || state.phase === "gone" ? null : (
-          <div data-campaign-notice="noApplication">
-            <Notice tone="info" announce={false}>
-              {t("record.noApplication")}
-            </Notice>
-          </div>
-        )}
         {body}
       </div>
     </PageBackContext>
