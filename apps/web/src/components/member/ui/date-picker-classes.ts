@@ -38,7 +38,7 @@ export const DATE_PICKER_MONTH_CLASSES =
 export const DATE_PICKER_GRID_CLASSES = "w-full table-fixed border-collapse";
 
 export const DATE_PICKER_WEEKDAY_CLASSES =
-  "h-(--size-touch-target) p-0 text-center text-sm font-normal text-text-secondary";
+  "h-(--size-touch-target) p-0 text-center text-sm font-regular text-text-secondary";
 
 /** A cell of a day: the whole cell is the target, 44 px high; a cell of the months around is empty. */
 export function datePickerCellClasses(choosable: boolean): string {
