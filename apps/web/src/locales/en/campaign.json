@@ -101,7 +101,36 @@
     "rateLimitedWait": "You are reading campaigns very often. Please try again in {seconds, plural, one {# second} other {# seconds}}.",
     "retry": "Try again",
     "noApplication": "Applying is not available yet: this page lets you read the campaign.",
-    "brandPageLink": "See the brand page"
+    "brandPageLink": "See the brand page",
+    "essentials": "The essentials",
+    "applications": "Applications",
+    "until": "Until {date}",
+    "daysLeft": "{days, plural, =0 {Last day} one {# day} other {# days}}",
+    "closedSince": "Applications closed since {date}",
+    "suspended": "On hold",
+    "untilResume": "until it resumes",
+    "publication": "Publication",
+    "dueBefore": "content delivered before {date}",
+    "work": {
+      "title": "Content requested",
+      "line": "{network}: {items}"
+    },
+    "reviewBy": {
+      "brand": "reviewed by you within {delay}",
+      "creator": "reviewed by the brand within {delay}"
+    },
+    "counterpart": "Compensation",
+    "brief": {
+      "title": "The brief",
+      "more": "Read more",
+      "less": "Show less"
+    },
+    "expected": {
+      "title": "What is expected"
+    },
+    "conditions": {
+      "title": "Rights and conditions"
+    }
   },
   "brandPage": {
     "title": "Brand page",
@@ -219,10 +248,9 @@
     "contact": "To discuss it, contact INFLUX from the help on the sign-in screen."
   },
   "lifecycle": {
-    "title": "Campaign life",
     "published": "Your campaign is visible to creators. Paused, it no longer accepts applications; conversations already open are not affected.",
     "paused": "Your campaign is paused: it no longer accepts applications. Resume it whenever you like, with no new review.",
-    "closed": "This campaign is over: it cannot be reopened.",
+    "closed": "This campaign is over: it cannot be reopened. Nothing is erased.",
     "pause": "Pause campaign",
     "pausing": "Pausing…",
     "resume": "Resume campaign",
@@ -241,7 +269,9 @@
       "unavailable": "This action could not be done. Try again in a moment.",
       "notAllowed": "This action is no longer possible: the campaign changed state. Its current state is shown.",
       "pausedByInflux": "This campaign was paused by the INFLUX team: only it can resume it. Contact it from the help on the sign-in screen."
-    }
+    },
+    "pausedByInflux": "Your campaign is paused: INFLUX paused it. It no longer accepts applications.",
+    "pausedNoOrigin": "Your campaign is paused: it no longer accepts applications."
   },
   "form": {
     "loading": "Loading your campaign…",
@@ -249,7 +279,6 @@
     "retry": "Try again",
     "back": "My campaigns",
     "backPrefix": "Back to",
-    "locked": "This campaign can no longer be edited: it is under review or already published.",
     "stepsLabel": "Campaign steps",
     "stepName": "{number}. {title}",
     "steps": {
@@ -698,5 +727,50 @@
     },
     "searchLink": "Look for creators in the meantime",
     "listLink": "See my campaigns"
+  },
+  "brandRecord": {
+    "publishedOn": "published on {date}",
+    "sentOn": "sent on {date} at {time}",
+    "reviewedOn": "reviewed on {date} by your account manager",
+    "pending": "An INFLUX account manager is reviewing it; you will receive an e-mail when it opens or if it needs correcting. While it is under review, it can no longer be edited.",
+    "rejectedLead": "Your campaign was not published:",
+    "fix": "Correct my campaign",
+    "fixShort": "Correct",
+    "history": {
+      "title": "History",
+      "created": "You created the campaign.",
+      "sent": "You sent the campaign to INFLUX for review.",
+      "published": "Your INFLUX account manager published the campaign.",
+      "rejected": "Your account manager asked for a correction to the campaign.",
+      "paused": "You paused the campaign.",
+      "pausedByInflux": "INFLUX paused the campaign.",
+      "closed": "You closed the campaign."
+    },
+    "aside": {
+      "caption": "of applications, until {date}",
+      "since": "since {date}",
+      "toCorrect": "then to send back to INFLUX",
+      "review": "reviewed by an INFLUX account manager"
+    },
+    "follow": {
+      "title": "Follow-up",
+      "who": "Your INFLUX account manager",
+      "text": "The financial terms of this campaign are negotiated with them."
+    },
+    "search": "Look for creators",
+    "pauseText": "It no longer accepts applications; conversations already open are not affected. You can resume it whenever you like, with no new review.",
+    "pauseTextShort": "It no longer accepts applications; you can resume it whenever you like.",
+    "resumeText": "It accepts applications again, with no new review.",
+    "resumeButton": "Resume the campaign",
+    "closeCheck": "I understand this is final",
+    "closeCheckRequired": "Tick to confirm.",
+    "bar": {
+      "days": "{days, plural, =0 {Last day of applications} one {# day of applications} other {# days of applications}}",
+      "manage": "Manage"
+    },
+    "notFound": {
+      "title": "Campaign not found",
+      "text": "It does not exist, or it is not available from your account."
+    }
   }
 }

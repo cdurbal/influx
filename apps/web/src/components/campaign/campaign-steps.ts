@@ -167,8 +167,7 @@ export function isStepStarted(
 
 /**
  * What the address of a campaign shows: a step of the wizard, the review before sending (E07.6), the page told once
- * right after the sending (E07.7), or the record of a campaign the brand no longer writes (from RUG-07, E18; until then
- * the record of the transition, RUG-A §4).
+ * right after the sending (E07.7), or the record of a campaign the brand no longer writes (E18.1).
  */
 export type CampaignScreen =
   | { kind: "step"; step: CampaignStep }
@@ -177,9 +176,9 @@ export type CampaignScreen =
   | { kind: "record" };
 
 /**
- * The screen of an address for a state (RUG-A §1): a draft, and until RUG-07 a refused campaign, has the wizard (the
- * step asked, the review asked, else the first step with a gap, else the review); a campaign the brand has just sent
- * from this page reads as « Campagne envoyée » (`justSent`, a flag of memory: reloaded or left, the record, E07-Q21);
+ * The screen of an address for a state (RUG-A §1): a draft has the wizard (the step asked, the review asked, else the
+ * first step with a gap, else the review); a refused campaign has it only when a step or the review is asked (« Corriger »
+ * leads there), its record otherwise; a campaign the brand has just sent from this page reads as « Campagne envoyée » (`justSent`, a flag of memory: reloaded or left, the record, E07-Q21);
  * every other state has its record, whatever the address. An unreadable step counts as absent (`stepOfQuery`).
  */
 export function campaignScreenOf(
@@ -199,6 +198,9 @@ export function campaignScreenOf(
   }
   if (asked === "review") {
     return { kind: "review" };
+  }
+  if (status === "rejected") {
+    return { kind: "record" };
   }
   const first = firstIncompleteStepOf(missing);
   return first === null ? { kind: "review" } : { kind: "step", step: first };

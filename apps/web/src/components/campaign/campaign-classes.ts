@@ -116,3 +116,38 @@ export const BRAND_PAGE_GLANCE_CLASSES = [
   "[&_[data-key-figure=verified]+div+div]:border-l-(length:--border-width-thin)",
   "[&_[data-key-figure=verified]+div:last-child]:col-span-2 [&>dl>div:only-child]:col-span-2",
 ].join(" ");
+
+/**
+ * The record of a campaign of a brand (E18.1; docs/mvp/22-refonte-ux-ui/ecrans/E18 §2, modele-ux.md §5): the head, its
+ * title at `text-title-detail` (26 / 30 / 34 px by the media queries of the tokens, never fluid) stopping at the
+ * measure of a text, the line of the state and the notice; the box of the follow-up with its figure
+ * (`text-aside-figure`), the commercial without a name, the gestures; the bar below 1 024 px keeps its reserve.
+ */
+export const RECORD_PAGE_CLASSES = "flex flex-col gap-5";
+export const RECORD_BAR_RESERVE_CLASSES =
+  "max-lg:pb-(--size-mobile-space-reading)";
+export const RECORD_HEAD_CLASSES = "flex flex-col gap-3";
+export const RECORD_TITLE_CLASSES =
+  "max-w-(--measure-text) text-balance font-display text-title-detail font-extrabold tracking-heading text-text-primary";
+export const RECORD_STATE_LINE_CLASSES =
+  "flex flex-wrap items-center gap-2 text-sm text-text-secondary";
+export const RECORD_SENTENCE_CLASSES =
+  "max-w-(--measure-wide) text-sm text-text-secondary";
+export const RECORD_NOTICE_BODY_CLASSES = "flex flex-col items-start gap-2";
+export const RECORD_ASIDE_CLASSES = "flex flex-col gap-4";
+export const RECORD_ASIDE_FIGURE_CLASSES =
+  "font-display text-aside-figure font-extrabold";
+export const RECORD_ALERT_CLASSES = "text-feedback-warning-text";
+export const RECORD_CAPTION_CLASSES = "text-sm text-text-secondary";
+export const RECORD_WHO_CLASSES = "flex items-center gap-3";
+export const RECORD_BUTTON_BLOCK_CLASSES = "w-full justify-center";
+export const RECORD_GESTURES_CLASSES =
+  "flex flex-col border-t-(length:--border-width-thin) border-border-default";
+export const RECORD_GESTURE_TEXT_CLASSES = "text-xs text-text-secondary";
+export const RECORD_GESTURE_BODY_CLASSES = "flex flex-col items-start gap-3";
+/** The sub-heads of « Ce qui est attendu » and their bullets. */
+export const RECORD_LABEL_CLASSES = "text-sm font-semibold text-text-secondary";
+export const RECORD_BULLETS_CLASSES = "flex list-disc flex-col gap-2 pl-5";
+/** The suivi of a phone, at the foot of the page: a rule above, 16 px between its blocks. */
+export const RECORD_FOLLOW_CLASSES =
+  "flex flex-col gap-4 border-t-(length:--border-width-thin) border-border-default pt-5 lg:hidden";

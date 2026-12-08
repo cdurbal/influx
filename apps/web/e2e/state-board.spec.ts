@@ -60,6 +60,7 @@ const COMPONENTS = [
   "reading-layout",
   "preview-frame",
   "brand-hero",
+  "timeline",
   "network-accordion",
   "portfolio-grid",
   "deliverables-picker",
@@ -124,6 +125,7 @@ const FAMILIES = {
     "reading-layout",
     "preview-frame",
     "brand-hero",
+    "timeline",
   ],
 } as const satisfies Record<string, readonly (typeof COMPONENTS)[number][]>;
 
@@ -2572,4 +2574,42 @@ test("RUB-AN2 09b: the gallery fades without a scale, a visual of the mosaic dim
   await expect(
     board.getByRole("region", { name: "Ajout à ma sélection" }),
   ).toBeVisible();
+});
+
+test("RUG-07 C53: the history of a brand reads day by day, its time in a column of 8 rem from 640 px and above its sentence below, a `time` dated on each line, no actor, and axe finds nothing", async ({
+  page,
+}) => {
+  const board = await openFamily(page, "reading");
+  const cell = (state: string) =>
+    board.locator(
+      `[data-board-component="timeline"] [data-board-state="${state}"]`,
+    );
+  const days = cell("days").locator("[data-timeline]");
+  await expect(days.locator("p")).toHaveCount(2);
+  const line = days.locator("li").first();
+  // A wide window: the time in the column of 8 rem, the sentence beside it.
+  expect(
+    await line.evaluate(
+      (element) => getComputedStyle(element).gridTemplateColumns.split(" ")[0],
+    ),
+  ).toBe("128px");
+  const wideTime = (await line.locator("time").boundingBox())!;
+  const wideSentence = (await line.locator("> span").boundingBox())!;
+  expect(wideSentence.x - wideTime.x).toBeCloseTo(140, 0);
+  // The empty one says its words, and nothing else.
+  await expect(cell("empty").locator("[data-timeline]")).toHaveText(
+    "Aucune activité pour le moment.",
+  );
+  await expectNoAxeViolation(page, "timeline, fr, 1 440", { wcag22: true });
+
+  // A phone: the time above the sentence, on the same left edge.
+  await page.setViewportSize({ width: 375, height: 812 });
+  const time = (await line.locator("time").boundingBox())!;
+  const sentence = (await line.locator("> span").boundingBox())!;
+  expect(sentence.y).toBeGreaterThan(time.y);
+  expect(Math.abs(sentence.x - time.x)).toBeLessThan(1);
+  expect(
+    await line.evaluate((element) => getComputedStyle(element).display),
+  ).toBe("flex");
+  await expectNoAxeViolation(page, "timeline, fr, 375", { wcag22: true });
 });

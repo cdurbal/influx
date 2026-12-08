@@ -10,6 +10,7 @@ import { ReadingLayout } from "@/components/member/ui/ReadingLayout";
 import { ReasonList } from "@/components/member/ui/ReasonList";
 import { Section } from "@/components/member/ui/Section";
 import { StatusBadge } from "@/components/member/ui/StatusBadge";
+import { Timeline } from "@/components/member/ui/Timeline";
 import {
   MobileActionBar,
   StickyAside,
@@ -194,6 +195,35 @@ const TEXTS = {
   heroBadge: "Marque vérifiée · 3 novembre 2026",
   heroMeta: "Alimentation et boissons · Belgique",
   heroOtherMeta: "Beauté · France",
+  timelineTitle: "Historique",
+  timelineNote:
+    "C53, variante marque : les événements groupés par jour, le plus récent d'abord, l'heure en tertiaire dans une " +
+    "colonne de 8 rem dès 640 px, au-dessus de la phrase au-dessous ; jamais d'acteur ni de lectures (RU-37). Sans " +
+    "événement, ses mots ou rien.",
+  timelineStates: { days: "Deux jours", empty: "Sans événement" },
+  timelineEmpty: "Aucune activité pour le moment.",
+  timelineGroups: [
+    {
+      day: "24 novembre 2026",
+      items: [
+        { time: "10:02", text: "Vous avez clôturé la campagne." },
+        { time: "09:10", text: "Vous avez mis la campagne en pause." },
+      ],
+    },
+    {
+      day: "22 novembre 2026",
+      items: [
+        {
+          time: "15:40",
+          text: "Votre commercial INFLUX a publié la campagne.",
+        },
+        {
+          time: "10:12",
+          text: "Vous avez envoyé la campagne à INFLUX pour validation.",
+        },
+      ],
+    },
+  ],
 } as const;
 
 const VISUAL_SOURCES = [
@@ -447,6 +477,24 @@ export function ReadingBoard() {
           bare
         >
           <BrandHero name={TEXTS.heroOther} meta={TEXTS.heroOtherMeta} />
+        </BoardState>
+      </BoardSection>
+
+      <BoardSection
+        component="timeline"
+        title={TEXTS.timelineTitle}
+        note={TEXTS.timelineNote}
+      >
+        <BoardState state="days" label={TEXTS.timelineStates.days} bare>
+          <Timeline
+            groups={TEXTS.timelineGroups.map((group) => ({
+              day: group.day,
+              items: group.items.map((item) => ({ ...item })),
+            }))}
+          />
+        </BoardState>
+        <BoardState state="empty" label={TEXTS.timelineStates.empty} bare>
+          <Timeline groups={[]} emptyLabel={TEXTS.timelineEmpty} />
         </BoardState>
       </BoardSection>
     </>

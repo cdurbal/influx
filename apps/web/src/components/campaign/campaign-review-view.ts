@@ -66,12 +66,12 @@ export type CampaignRecapInput = {
 };
 
 /** Between two facts of one answer: a sign of no language. */
-const SEPARATOR = " · ";
+export const SEPARATOR = " · ";
 
 /** Between the items of a short list. */
 const JOIN = ", ";
 
-function labelOf(
+export function labelOf(
   options: readonly ChoiceOption[],
   code: string | null,
 ): string | null {
@@ -80,7 +80,7 @@ function labelOf(
     : (options.find((option) => option.code === code)?.label ?? code);
 }
 
-function labelsOf(
+export function labelsOf(
   options: readonly ChoiceOption[],
   codes: readonly string[],
 ): string | null {
@@ -100,7 +100,7 @@ function answer(
     : [{ label, value: value.trim(), ...(internal ? { internal } : {}) }];
 }
 
-function joined(parts: readonly (string | null)[]): string | null {
+export function joined(parts: readonly (string | null)[]): string | null {
   const written = parts.filter(
     (part): part is string => part !== null && part.trim() !== "",
   );
@@ -183,7 +183,7 @@ function audienceOf({ t, draft, options }: CampaignRecapInput) {
 }
 
 /** The product in one ICU sentence (E07-Q22), once what it needs is answered; nothing before. */
-function productLineOf({ t, draft }: CampaignRecapInput): string | null {
+export function productLineOf({ t, draft }: CampaignRecapInput): string | null {
   if (draft.productIsSent === false) {
     return t("review.productLine", { sent: "no", keeps: "no", shipping: "" });
   }

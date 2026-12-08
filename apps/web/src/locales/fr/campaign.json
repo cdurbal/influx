@@ -101,7 +101,36 @@
     "rateLimitedWait": "Vous consultez les campagnes très souvent. Réessayez dans {seconds, plural, one {# seconde} other {# secondes}}.",
     "retry": "Réessayer",
     "noApplication": "La candidature n'est pas encore disponible : cette page sert à découvrir la campagne.",
-    "brandPageLink": "Voir la page de la marque"
+    "brandPageLink": "Voir la page de la marque",
+    "essentials": "L'essentiel",
+    "applications": "Candidatures",
+    "until": "Jusqu'au {date}",
+    "daysLeft": "{days, plural, =0 {Dernier jour} one {# jour} other {# jours}}",
+    "closedSince": "Candidatures closes depuis le {date}",
+    "suspended": "Suspendues",
+    "untilResume": "jusqu'à la reprise",
+    "publication": "Publication",
+    "dueBefore": "contenus livrés avant le {date}",
+    "work": {
+      "title": "Contenus demandés",
+      "line": "{network} : {items}"
+    },
+    "reviewBy": {
+      "brand": "validation par vous sous {delay}",
+      "creator": "validation par la marque sous {delay}"
+    },
+    "counterpart": "Contrepartie",
+    "brief": {
+      "title": "Le brief",
+      "more": "Lire la suite",
+      "less": "Réduire"
+    },
+    "expected": {
+      "title": "Ce qui est attendu"
+    },
+    "conditions": {
+      "title": "Droits et conditions"
+    }
   },
   "brandPage": {
     "title": "Page de la marque",
@@ -219,10 +248,9 @@
     "contact": "Pour en discuter, contactez INFLUX depuis l'aide de l'écran de connexion."
   },
   "lifecycle": {
-    "title": "Vie de la campagne",
     "published": "Votre campagne est visible des créateurs. En pause, elle n'accepte plus de candidature ; les échanges déjà ouverts ne sont pas touchés.",
     "paused": "Votre campagne est en pause : elle n'accepte plus de candidature. Reprenez-la quand vous voulez, sans nouvelle validation.",
-    "closed": "Cette campagne est terminée : elle ne se rouvre pas.",
+    "closed": "Cette campagne est terminée : elle ne se rouvre pas. Aucune donnée n'est effacée.",
     "pause": "Mettre en pause",
     "pausing": "Mise en pause…",
     "resume": "Reprendre",
@@ -241,7 +269,9 @@
       "unavailable": "Cette action n'a pas pu être faite. Réessayez dans un instant.",
       "notAllowed": "Cette action n'est plus possible : la campagne a changé d'état. Son état à jour est affiché.",
       "pausedByInflux": "Cette campagne a été mise en pause par l'équipe INFLUX : elle seule peut la reprendre. Contactez-la depuis l'aide de l'écran de connexion."
-    }
+    },
+    "pausedByInflux": "Votre campagne est en pause : INFLUX l'a mise en pause. Elle n'accepte plus de candidature.",
+    "pausedNoOrigin": "Votre campagne est en pause : elle n'accepte plus de candidature."
   },
   "form": {
     "loading": "Chargement de votre campagne…",
@@ -249,7 +279,6 @@
     "retry": "Réessayer",
     "back": "Mes campagnes",
     "backPrefix": "Retour à",
-    "locked": "Cette campagne n'est plus modifiable : elle est en cours d'examen ou déjà publiée.",
     "stepsLabel": "Étapes de la campagne",
     "stepName": "{number}. {title}",
     "steps": {
@@ -698,5 +727,50 @@
     },
     "searchLink": "Chercher des créateurs en attendant",
     "listLink": "Voir mes campagnes"
+  },
+  "brandRecord": {
+    "publishedOn": "publiée le {date}",
+    "sentOn": "envoyée le {date} à {time}",
+    "reviewedOn": "relue le {date} par votre commercial",
+    "pending": "Un commercial INFLUX la relit ; vous recevrez un e-mail à l'ouverture ou s'il faut la corriger. Pendant la relecture, elle n'est plus modifiable.",
+    "rejectedLead": "Votre campagne n'a pas été publiée :",
+    "fix": "Corriger ma campagne",
+    "fixShort": "Corriger",
+    "history": {
+      "title": "Historique",
+      "created": "Vous avez créé la campagne.",
+      "sent": "Vous avez envoyé la campagne à INFLUX pour validation.",
+      "published": "Votre commercial INFLUX a publié la campagne.",
+      "rejected": "Votre commercial a demandé une correction de la campagne.",
+      "paused": "Vous avez mis la campagne en pause.",
+      "pausedByInflux": "INFLUX a mis la campagne en pause.",
+      "closed": "Vous avez clôturé la campagne."
+    },
+    "aside": {
+      "caption": "de candidatures, jusqu'au {date}",
+      "since": "depuis le {date}",
+      "toCorrect": "puis à renvoyer à INFLUX",
+      "review": "relue par un commercial INFLUX"
+    },
+    "follow": {
+      "title": "Suivi",
+      "who": "Votre commercial INFLUX",
+      "text": "Les conditions financières de cette campagne se négocient avec lui."
+    },
+    "search": "Chercher des créateurs",
+    "pauseText": "Elle n'accepte plus de candidature ; les échanges déjà ouverts ne sont pas touchés. Vous la reprenez quand vous voulez, sans nouvelle validation.",
+    "pauseTextShort": "Elle n'accepte plus de candidature ; vous la reprenez quand vous voulez.",
+    "resumeText": "Elle accepte de nouveau les candidatures, sans nouvelle validation.",
+    "resumeButton": "Reprendre la campagne",
+    "closeCheck": "Je comprends que c'est définitif",
+    "closeCheckRequired": "Cochez pour confirmer.",
+    "bar": {
+      "days": "{days, plural, =0 {Dernier jour de candidatures} one {# jour de candidatures} other {# jours de candidatures}}",
+      "manage": "Gérer"
+    },
+    "notFound": {
+      "title": "Campagne introuvable",
+      "text": "Elle n'existe pas, ou elle n'est pas accessible depuis votre compte."
+    }
   }
 }

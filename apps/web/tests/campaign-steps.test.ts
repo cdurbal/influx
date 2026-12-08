@@ -187,6 +187,17 @@ describe("RUG-T2: the screen of an address (RUG-A §1)", () => {
     });
   });
 
+  it("opens the record of a refused campaign when no step is asked, E18 (RUG-07)", () => {
+    expect(campaignScreenOf("rejected", ["audienceTopics"], null)).toEqual({
+      kind: "record",
+    });
+    expect(campaignScreenOf("rejected", [], null)).toEqual({ kind: "record" });
+    expect(campaignScreenOf("rejected", [], 2)).toEqual({
+      kind: "step",
+      step: 2,
+    });
+  });
+
   it("opens the record for every other state, whatever the address asks", () => {
     for (const status of CAMPAIGN_STATUSES) {
       if (status === "draft" || status === "rejected") {

@@ -2888,6 +2888,165 @@ const CAMPAIGN_LIST_COUPLES: readonly VisualCouple[] = [
   ),
 ];
 
+// The record of a campaign of a brand (RUG-07; E18.1, matrix of E18-campagne-marque.md), against proto-campagne-marque.html,
+// in its five states: published, paused, closed, being reviewed, to correct. The brand opens its list, then the campaign
+// (the way a brand reaches it); the campaign is written by the API's own routes and the base (the decision is L3C's).
+const RECORD = "[data-campaign-record-brand]";
+const RECORD_STATE_LINE = `${RECORD} header > p:first-of-type`;
+const RECORD_LINES = [
+  { name: "E18.1-S02", mockup: ".crumb", app: `${RECORD} > div:first-child a` },
+  { name: "E18.1-S03", mockup: ".rhead h1", app: `${RECORD} h1` },
+  {
+    name: "E18.1-S04",
+    mockup: ".rhead .badge:not([hidden])",
+    app: `${RECORD_STATE_LINE} > span:first-child`,
+  },
+  { name: "E18.1-S05", mockup: ".rhead p.row", app: RECORD_STATE_LINE },
+  {
+    name: "E18.1-S11",
+    mockup: ".ess > div:nth-child(1)",
+    app: "[data-record-essentials] > div:nth-child(1)",
+  },
+  {
+    name: "E18.1-S12",
+    mockup: ".ess > div:nth-child(2)",
+    app: "[data-record-essentials] > div:nth-child(2)",
+  },
+  {
+    name: "E18.1-S13",
+    mockup: ".ess > div:nth-child(3)",
+    app: "[data-record-essentials] > div:nth-child(3)",
+  },
+  {
+    name: "E18.1-S14",
+    mockup: ".ess > div:nth-child(4)",
+    app: "[data-record-essentials] > div:nth-child(4)",
+  },
+  { name: "E18.1-S15", mockup: "#brief", app: "[data-record-brief]" },
+  {
+    name: "E18.1-S16",
+    mockup: ".bullets",
+    app: "[data-record-section=expected] ul",
+  },
+  {
+    name: "E18.1-S18",
+    mockup: "#h-cond + dl",
+    app: "[data-record-section=conditions] dl",
+  },
+  {
+    name: "E18.1-S19",
+    mockup: "#h-who + dl",
+    app: "[data-record-section=who] dl",
+  },
+  { name: "E18.1-S20", mockup: ".zone-int", app: "[data-record-internal]" },
+  {
+    name: "E18.1-S21",
+    mockup: "#hist",
+    app: "[data-record-section=history] ul",
+  },
+  { name: "E18.1-S22", mockup: ".box .big", app: "[data-record-aside-figure]" },
+  {
+    name: "E18.1-S23",
+    mockup: ".box .who",
+    app: "[data-record-aside] [data-record-commercial]",
+  },
+  {
+    name: "E18.1-S30",
+    mockup: ".mbar:not([hidden])",
+    app: "[data-mobile-action-bar]",
+  },
+] as const;
+
+function campaignRecordCouple(
+  state: "publiee" | "pause" | "close" | "validation" | "corriger",
+  campaign: "published" | "paused" | "closed" | "pending_review" | "rejected",
+  extra: VisualCouple["matrix"],
+): VisualCouple {
+  return {
+    id: `E18.1:${state}`,
+    mockup: { file: "proto-campagne-marque.html", state },
+    app: {
+      front: "web",
+      path: "/fr/campagnes",
+      load: { space: "brand", options: { campaigns: [campaign] } },
+      ready: "[data-list-group]",
+      prepare: async (page) => {
+        // a closed campaign sits in the fold of what is over
+        const over = page.locator("[data-list-group=done] summary");
+        if ((await over.count()) > 0) {
+          await over.click();
+        }
+        await page
+          .locator(`${CAMPAIGN_LIST_ROW} p a[class*="after:absolute"]`)
+          .first()
+          .click();
+        await page.locator(RECORD).waitFor({ state: "attached" });
+      },
+    },
+    structure: { mockup: ".m-page", app: ACCOUNT_PAGE },
+    parts: [],
+    matrix: [...RECORD_LINES, ...extra] as VisualCouple["matrix"],
+    zones: [{ name: "content", mockup: ".m-page", app: ACCOUNT_PAGE }],
+    masks: [],
+    // The addresses of the links, and the dates and the times of the base (its real instants, the mockup's frozen ones).
+    variables: [
+      /(?<=\/url: ).+/,
+      /\d{1,2}(?:er)? (?:janv|févr|mars|avr|mai|juin|juil|août|sept|oct|nov|déc)[a-zéû]*\.?(?: \d{4})?/,
+      /\d{1,2} h \d{2}/,
+      /\d{2}:\d{2}/,
+    ],
+  };
+}
+
+const RECORD_SENTENCE = {
+  name: "E18.1-S07",
+  mockup: ".rhead > p.sm",
+  app: "[data-record-sentence]",
+} as const;
+const RECORD_FOLLOW = [
+  { name: "E18.1-S24", mockup: ".box > p.sm", app: "[data-record-negotiate]" },
+  {
+    name: "E18.1-S25",
+    mockup: ".box .btn--secondary",
+    app: "[data-record-aside] [data-record-preview-link]",
+  },
+  {
+    name: "E18.1-S27",
+    mockup: ".box .rare",
+    app: "[data-record-gestures=aside] > div",
+  },
+  { name: "E18.1-S31", mockup: ".m-acts", app: "[data-record-follow]" },
+] as const;
+
+const CAMPAIGN_RECORD_COUPLES: readonly VisualCouple[] = [
+  campaignRecordCouple("publiee", "published", [
+    RECORD_SENTENCE,
+    ...RECORD_FOLLOW,
+  ]),
+  campaignRecordCouple("pause", "paused", [RECORD_SENTENCE, ...RECORD_FOLLOW]),
+  campaignRecordCouple("close", "closed", [RECORD_SENTENCE, RECORD_FOLLOW[3]]),
+  campaignRecordCouple("validation", "pending_review", [
+    {
+      name: "E18.1-S08",
+      mockup: ".notice--info",
+      app: "[data-record-notice=pending]",
+    },
+    RECORD_FOLLOW[3],
+  ]),
+  campaignRecordCouple("corriger", "rejected", [
+    {
+      name: "E18.1-S09",
+      mockup: ".notice--warning",
+      app: "[data-record-notice=rejected]",
+    },
+    {
+      name: "E18.1-S10",
+      mockup: ".notice .btn--primary",
+      app: "[data-record-fix]",
+    },
+  ]),
+];
+
 const ENTRY_ROOT = '[data-theme="keo"] > .min-h-dvh';
 const ENTRY_HEADER = `${ENTRY_ROOT} > header`;
 const ENTRY_MAIN = `${ENTRY_ROOT} > main`;
@@ -3465,6 +3624,7 @@ export const VISUAL_COUPLES: readonly VisualCouple[] = [
   ...CAMPAIGN_REVIEW_COUPLES,
   // RUG-06: « Mes campagnes » of a brand, in its four states (E12.1).
   ...CAMPAIGN_LIST_COUPLES,
+  ...CAMPAIGN_RECORD_COUPLES,
 ];
 
 const COUPLE_ID = /^(E\d{2}[a-z]?(?:\.\d)?):([a-z0-9-]+)$/;

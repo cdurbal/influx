@@ -947,8 +947,13 @@ test("L3B-E2: the budget, the calendar and the submission in French at 1 440 px:
   // Once: the page drawn again is the record of a campaign being reviewed, never the screen of a sending.
   await page.reload();
   await expect(
-    page.getByText(copy.status.label.pending_review, { exact: true }),
+    page
+      .locator("[data-campaign-record-brand=pending_review] header")
+      .getByText(copy.status.label.pending_review, { exact: true }),
   ).toBeVisible();
+  await expect(page.locator("[data-record-notice=pending]")).toContainText(
+    copy.brandRecord.pending,
+  );
   await expect(page.locator("[data-sent]")).toHaveCount(0);
 });
 

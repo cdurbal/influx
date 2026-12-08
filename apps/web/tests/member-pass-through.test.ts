@@ -68,6 +68,7 @@ import {
 import { TagPicker } from "@/components/member/ui/TagPicker";
 import { TextAreaField } from "@/components/member/ui/TextAreaField";
 import { TextField } from "@/components/member/ui/TextField";
+import { Timeline } from "@/components/member/ui/Timeline";
 import { VerifiedBadge } from "@/components/member/ui/VerifiedBadge";
 import { Wizard } from "@/components/member/ui/Wizard";
 import { passThroughOf } from "@/components/member/ui/pass-through";
@@ -551,6 +552,11 @@ const RENDERINGS = {
     ),
   ],
   TextField: [shape("field", TextField, TEXT, FIELD)],
+  Timeline: [
+    shape("history", Timeline, {
+      groups: [{ day: "Today", items: [{ time: "09:41", text: "Created" }] }],
+    }),
+  ],
   VerifiedBadge: [shape("badge", VerifiedBadge, { text: "Verified" })],
   Wizard: [
     shape("wizard", Wizard, {

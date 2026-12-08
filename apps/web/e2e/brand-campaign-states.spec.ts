@@ -1,8 +1,8 @@
 // The states of a campaign and the passages of a brand (docs/mvp/09 RG3, RG8, RG9, RG10, RG90, RG109, CA59, CA74;
 // 17 §4.9; jalons/l3c, commit 10, L3C-E3): the six states written in the list with the reason of a refusal and the
 // step that follows (French, 375 px, axe); a published campaign paused, resumed, then closed behind a confirmation
-// that says it is final (English, 1 440 px, axe); a pause of INFLUX the brand cannot lift, and a refused campaign
-// that stays editable (French). The brand and its campaigns are written by the API's routes and the base (the
+// that says it is final (English, 1 440 px, axe) on the record E18.1 (jalons/rug, commit 07); a pause of INFLUX the
+// brand cannot lift, and a refused campaign whose record says its reason and leads to « Corriger » (French). The brand and its campaigns are written by the API's routes and the base (the
 // decisions are not under test); the texts are the locale files', never copies. No amount anywhere. Budget 5 s.
 import enCampaign from "@/locales/en/campaign.json" with { type: "json" };
 import frCampaign from "@/locales/fr/campaign.json" with { type: "json" };
@@ -16,7 +16,6 @@ import {
   withdrawOpenEntries,
 } from "./support/campaign-states";
 import { expect, open, test, title } from "./support/journey";
-import { computed, contrast, rgbaOf, tokenColor } from "./support/rendering";
 import { withSql } from "./support/verification-cycle";
 
 test.afterAll(async () => {
@@ -132,6 +131,26 @@ test("L3C-E3 L3D-T1: my campaigns tell their six states in words, with the reaso
   await expectNoAxeViolation(page, "my campaigns states, fr, 375", {
     wcag22: true,
   });
+
+  // E18.1: the record of the refused campaign says the reason, `Corriger ma campagne` leads to the review, and the
+  // bar of a phone carries the same gesture; no passage of the cycle is offered
+  await open(page, `/fr/campagnes/${ids[5]}`);
+  const record = page.locator("[data-campaign-record-brand=rejected]");
+  await expect(record.locator("[data-record-notice=rejected]")).toContainText(
+    copy.brandRecord.rejectedLead,
+  );
+  await expect(record.locator("[data-record-reason]")).toHaveText(
+    copy.rejection.contact_in_text,
+  );
+  const fixLink = record.getByRole("link", { name: copy.brandRecord.fix });
+  await expect(fixLink).toHaveAttribute(
+    "href",
+    new RegExp(`/fr/campagnes/${ids[5]}\\?step=verifier$`),
+  );
+  await expect(record.locator("[data-record-bar-action=fix]")).toHaveText(
+    copy.brandRecord.fixShort,
+  );
+  await expect(record.locator("[data-record-gestures] summary")).toHaveCount(0);
   await withdrawOpenEntries(ids);
 });
 
@@ -160,45 +179,72 @@ test("L3C-E3 L3D-T1: a brand pauses, resumes and closes its published campaign, 
     wcag22: true,
   });
 
+  // E18.1: the record, its gestures folded in the box (the same ones are in the « Follow-up » of a phone, hidden here)
   await open(page, `/en/campaigns/${id}`);
+  const record = page.locator("[data-campaign-record-brand]");
+  const aside = page.locator("[data-record-gestures=aside]");
+  const gesture = (name: "pause" | "resume" | "close") =>
+    aside.locator(`[data-record-gesture=${name}]`);
+  const unfold = (label: string) =>
+    aside.locator("summary", { hasText: label }).click();
+  await expect(record).toHaveAttribute(
+    "data-campaign-record-brand",
+    "published",
+  );
   await expect(
-    page.getByText(copy.status.label.published, { exact: true }),
+    record.getByText(copy.status.label.published, { exact: true }),
   ).toBeVisible();
-  await page.getByRole("button", { name: copy.lifecycle.pause }).click();
-  await expect(page.getByText(copy.lifecycle.done.pause)).toBeVisible();
-  await expect(
-    page.getByText(copy.status.label.paused, { exact: true }),
-  ).toBeVisible();
+  await expect(gesture("pause")).toBeHidden();
+  await unfold(copy.lifecycle.pause);
+  await gesture("pause").click();
+  await expect(page.locator("[data-record-outcome=done]")).toContainText(
+    copy.lifecycle.done.pause,
+  );
+  await expect(record).toHaveAttribute("data-campaign-record-brand", "paused");
+  await expect(page.locator("[data-record-sentence=paused]")).toHaveText(
+    copy.lifecycle.paused,
+  );
   expect(await campaignStateOf(id)).toBe("paused");
 
-  await page.getByRole("button", { name: copy.lifecycle.resume }).click();
-  await expect(page.getByText(copy.lifecycle.done.resume)).toBeVisible();
-  await expect(
-    page.getByText(copy.status.label.published, { exact: true }),
-  ).toBeVisible();
+  // a pause of the brand is lifted by « Resume »
+  await unfold(copy.lifecycle.resume);
+  await gesture("resume").click();
+  await expect(page.locator("[data-record-outcome=done]")).toContainText(
+    copy.lifecycle.done.resume,
+  );
+  await expect(record).toHaveAttribute(
+    "data-campaign-record-brand",
+    "published",
+  );
+  expect(await campaignStateOf(id)).toBe("published");
 
-  // closing says it is final BEFORE it is done; cancelling changes nothing
-  await page.getByRole("button", { name: copy.lifecycle.close }).click();
-  await expect(page.getByText(copy.lifecycle.closeWarning)).toBeVisible();
+  // closing says it is final BEFORE it is done, asks its box ticked and says so when it is not; cancelling folds it
+  // back and changes nothing
+  await unfold(copy.lifecycle.close);
+  await expect(aside.getByText(copy.lifecycle.closeWarning)).toBeVisible();
+  await gesture("close").click();
+  await expect(
+    aside.getByText(copy.brandRecord.closeCheckRequired),
+  ).toBeVisible();
+  expect(await campaignStateOf(id)).toBe("published");
   await expectNoAxeViolation(page, "campaign closing confirmation, en, 1 440", {
     wcag22: true,
   });
-  await page.getByRole("button", { name: copy.lifecycle.cancel }).click();
-  await expect(page.getByText(copy.lifecycle.closeWarning)).toHaveCount(0);
+  await aside.getByRole("button", { name: copy.lifecycle.cancel }).click();
+  await expect(aside.getByText(copy.lifecycle.closeWarning)).toBeHidden();
   expect(await campaignStateOf(id)).toBe("published");
 
-  await page.getByRole("button", { name: copy.lifecycle.close }).click();
-  await page.getByRole("button", { name: copy.lifecycle.closeConfirm }).click();
-  await expect(page.getByText(copy.lifecycle.done.close)).toBeVisible();
-  await expect(
-    page.getByText(copy.status.label.closed, { exact: true }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: copy.lifecycle.pause }),
-  ).toHaveCount(0);
-  await expect(
-    page.getByRole("button", { name: copy.lifecycle.close }),
-  ).toHaveCount(0);
+  await unfold(copy.lifecycle.close);
+  await aside.getByLabel(copy.brandRecord.closeCheck).check();
+  await gesture("close").click();
+  await expect(page.locator("[data-record-outcome=done]")).toContainText(
+    copy.lifecycle.done.close,
+  );
+  await expect(record).toHaveAttribute("data-campaign-record-brand", "closed");
+  await expect(record.locator("[data-record-sentence=closed]")).toHaveText(
+    copy.lifecycle.closed,
+  );
+  await expect(page.locator("[data-record-gesture]")).toHaveCount(0);
   expect(await campaignStateOf(id)).toBe("closed");
 });
 
@@ -224,49 +270,25 @@ test("L3C-E3 L3D-T1: a pause of INFLUX is not the brand's to lift, and a refused
     }),
   ]);
 
+  // E18-Q7: a pause of INFLUX says so, without a name, and offers no « Reprendre »; the brand can still close
   await open(page, `/fr/campagnes/${paused}`);
-  await page.getByRole("button", { name: copy.lifecycle.resume }).click();
+  const record = page.locator("[data-campaign-record-brand=paused]");
   await expect(
-    page.getByText(copy.lifecycle.failed.pausedByInflux),
-  ).toBeVisible();
+    record.locator("[data-record-sentence=pausedByInflux]"),
+  ).toHaveText(copy.lifecycle.pausedByInflux);
   await expect(
-    page.getByText(copy.status.label.paused, { exact: true }),
+    page.getByRole("button", { name: copy.lifecycle.resume }),
+  ).toHaveCount(0);
+  await expect(page.locator("[data-record-gesture=resume]")).toHaveCount(0);
+  await expect(record.locator("[data-record-held]").first()).toHaveText(
+    copy.status.paused,
+  );
+  await expect(
+    record.locator("[data-record-gestures=aside] summary", {
+      hasText: copy.lifecycle.close,
+    }),
   ).toBeVisible();
   expect(await campaignStateOf(paused)).toBe("paused");
-
-  // X3: the locked form (step 1) still shows what is chosen: a checked radio is a drawn shape that reads on the
-  // card and differs from an unchecked one (never the browser's grey), and a locked value stays readable
-  const card = await tokenColor(page, "--color-surface-card");
-  const raised = await tokenColor(page, "--color-surface-raised");
-  if (card === null || raised === null) {
-    throw new Error("a surface token is not declared");
-  }
-  const checked = page.locator('input[name="productIsSent"]:checked');
-  const unchecked = page.locator('input[name="productIsSent"]:not(:checked)');
-  await expect(checked).toBeDisabled();
-  expect(await computed(checked, "appearance")).toBe("none");
-  const mark = rgbaOf(await computed(checked, "background-color"));
-  const ring = rgbaOf(await computed(checked, "border-top-color"));
-  const emptyRing = rgbaOf(await computed(unchecked, "border-top-color"));
-  const emptyGround = rgbaOf(await computed(unchecked, "background-color"));
-  if (
-    mark === null ||
-    ring === null ||
-    emptyRing === null ||
-    emptyGround === null
-  ) {
-    throw new Error("a radio color is unread");
-  }
-  expect(contrast(mark, card)).toBeGreaterThanOrEqual(3);
-  expect(contrast(ring, card)).toBeGreaterThanOrEqual(3);
-  expect(contrast(emptyRing, card)).toBeGreaterThanOrEqual(3);
-  expect(emptyGround.a).toBe(0);
-  expect(mark.a).toBe(1);
-  const currency = rgbaOf(
-    await computed(page.locator('select[name="currency"]'), "color"),
-  );
-  if (currency === null) throw new Error("the currency color is unread");
-  expect(contrast(currency, raised)).toBeGreaterThanOrEqual(4.5);
 
   // E12-Q3: a refusal to talk about says its sentence at the row, with the message of the agent as served, and gives
   // no gesture of correction (no « Corriger », the row alone leads to the campaign)
@@ -284,20 +306,23 @@ test("L3C-E3 L3D-T1: a pause of INFLUX is not the brand's to lift, and a refused
   ).toHaveCount(0);
   await expect(refusedRow.getByRole("link")).toHaveCount(1);
 
+  // E18: the record of that refusal says its reason and the message, tells to contact INFLUX, and has neither a
+  // correction nor a gesture of the cycle (the campaign is not written again before INFLUX has talked)
   await open(page, `/fr/campagnes/${refused}`);
+  const refusedRecord = page.locator("[data-campaign-record-brand=rejected]");
   await expect(
-    page.getByText(copy.status.label.rejected, { exact: true }),
+    refusedRecord
+      .locator("header")
+      .getByText(copy.status.label.rejected, { exact: true }),
   ).toBeVisible();
+  await expect(refusedRecord.locator("[data-record-reason]")).toHaveText(
+    copy.rejection.other,
+  );
+  await expect(refusedRecord.getByText(message)).toBeVisible();
+  await expect(refusedRecord.getByText(copy.refusal.contact)).toBeVisible();
+  await expect(refusedRecord.locator("[data-record-fix]")).toHaveCount(0);
   await expect(
-    page.getByText(
-      copy.status.rejected.replace("{reason}", copy.rejection.other),
-    ),
-  ).toBeVisible();
-  await expect(page.getByText(message)).toBeVisible();
-  await expect(page.getByText(copy.refusal.contact)).toBeVisible();
-  // still written by the brand, and no passage is offered on a refused campaign
-  await expect(page.locator("fieldset[disabled]")).toHaveCount(0);
-  await expect(
-    page.getByRole("button", { name: copy.lifecycle.close }),
+    refusedRecord.locator("[data-record-gestures] summary"),
   ).toHaveCount(0);
+  await expect(page.locator("fieldset[disabled]")).toHaveCount(0);
 });

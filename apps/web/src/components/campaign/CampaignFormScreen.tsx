@@ -7,8 +7,8 @@
 // on its first step with a gap, the review when nothing is missing; the focus and an announcement follow each change of
 // screen, never the first load. Every hook lives here, above the steps, so that a change of step loses nothing
 // (`flush()` sends what the pause still holds). The review is « Vérifier et envoyer » (E07.6, CampaignReview.tsx), the
-// sending is told once by « Campagne envoyée » (E07.7, CampaignSent.tsx, a flag of memory); until RUG-07 a campaign the
-// brand no longer writes reads as the record of the transition (RUG-A §4): its state, its passages, its five steps set.
+// sending is told once by « Campagne envoyée » (E07.7, CampaignSent.tsx, a flag of memory); a campaign the brand no
+// longer writes, and a refused one asked without a step, is its record (E18.1, CampaignRecord.tsx, RUG-A §1, §4).
 // This file draws; the state is use-campaign.ts, the rules campaign-steps.ts,
 // campaign-view.ts and apps/api. The page of a brand: a creator, another brand's campaign and an identifier that is
 // nobody's all reach a page that does not exist, as the API answers (T14). No amount is entered, shown or computed
@@ -49,8 +49,6 @@ import type { SaveStatusProps } from "@/components/member/ui/SaveStatus";
 import { Skeleton } from "@/components/member/ui/Skeleton";
 import { StatusBadge } from "@/components/member/ui/StatusBadge";
 import { Wizard } from "@/components/member/ui/Wizard";
-import { SECTION_TITLE } from "@/components/member/ui/heading-classes";
-import { cn } from "@/components/ui/class-names";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { ChevronLeftIcon, TriangleAlertIcon } from "@/components/ui/icons";
 import { Link } from "@/i18n/navigation";
@@ -68,8 +66,8 @@ import {
 import { CampaignAudienceFields } from "./CampaignAudienceFields";
 import { CampaignBudgetFields } from "./CampaignBudgetFields";
 import { CampaignCalendarFields } from "./CampaignCalendarFields";
-import { CampaignLifecyclePanel } from "./CampaignLifecyclePanel";
 import { CampaignOfferFields } from "./CampaignOfferFields";
+import { CampaignRecord } from "./CampaignRecord";
 import { CampaignReview } from "./CampaignReview";
 import { CampaignSent } from "./CampaignSent";
 import { CampaignStatusText } from "./CampaignStatusText";
@@ -409,12 +407,12 @@ function LoadedCampaign({
 
   if (screen.kind === "record") {
     return (
-      <TransitionalRecord
-        state={state}
+      <CampaignRecord
         campaign={campaign}
-        fields={fields}
-        layerId={layerId}
-        deliverables={deliverables}
+        locale={locale}
+        back={back}
+        onChanged={state.adoptCampaign}
+        onStale={state.refreshCampaign}
       />
     );
   }
@@ -695,95 +693,4 @@ function StepFields({
     case 5:
       return <CampaignCalendarFields {...fields} stepLayerId={layerId} />;
   }
-}
-
-/**
- * The record of the transition (RUG-A §4), until RUG-07 draws E18: the state in words (CA74), the passages of a
- * published campaign, and the five steps, set. The success of a sending is E07.7's (CampaignSent.tsx).
- */
-function TransitionalRecord({
-  state,
-  campaign,
-  fields,
-  layerId,
-  deliverables,
-}: {
-  state: CampaignState;
-  campaign: CampaignResponse;
-  fields: CampaignFieldsProps;
-  layerId: string;
-  deliverables: DeliverablesState;
-}) {
-  const t = useTranslations("campaign");
-  return (
-    <>
-      <PageHeader
-        title={campaign.title === null ? t("wizard.untitled") : campaign.title}
-      />
-      <div className="flex flex-wrap items-center gap-3">
-        <StatusBadge tone={STATUS_TONES[campaign.status]}>
-          {t(`status.label.${campaign.status}`)}
-        </StatusBadge>
-        <CampaignStatusText
-          status={campaign.status}
-          refusal={campaign.refusal}
-        />
-      </div>
-      <CampaignLifecyclePanel
-        campaign={campaign}
-        onChanged={state.adoptCampaign}
-        onStale={state.refreshCampaign}
-      />
-      <Notice tone="info">{t("form.locked")}</Notice>
-      <fieldset disabled className={CAMPAIGN_FIELDSET_CLASSES}>
-        {CAMPAIGN_WIZARD_STEPS.map((step) => (
-          <section
-            key={step}
-            aria-labelledby={`campaign-record-step-${step}`}
-            className="flex flex-col gap-4"
-          >
-            <h2
-              id={`campaign-record-step-${step}`}
-              className={cn(SECTION_TITLE, "text-text-primary")}
-            >
-              {t(`form.steps.${step}.title`)}
-            </h2>
-            {step === 1 ? (
-              <>
-                <LayerBadge
-                  id={layerId}
-                  layer="public"
-                  label={t("layer.public")}
-                  wrap
-                />
-                <CampaignOfferFields {...fields} stepLayerId={layerId} />
-              </>
-            ) : step === 2 || step === 3 || step === 5 ? (
-              <>
-                <LayerBadge
-                  id={`${layerId}-${step}`}
-                  layer="public"
-                  label={t("layer.public")}
-                  wrap
-                />
-                <StepFields
-                  step={step}
-                  fields={fields}
-                  layerId={`${layerId}-${step}`}
-                  deliverables={deliverables}
-                />
-              </>
-            ) : (
-              <StepFields
-                step={step}
-                fields={fields}
-                layerId={layerId}
-                deliverables={deliverables}
-              />
-            )}
-          </section>
-        ))}
-      </fieldset>
-    </>
-  );
 }

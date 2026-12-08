@@ -73,6 +73,7 @@ export const CATALOGUE_MODULES: readonly string[] = [
   "TagPicker.tsx",
   "TextAreaField.tsx",
   "TextField.tsx",
+  "Timeline.tsx",
   "VerifiedBadge.tsx",
   "Wizard.tsx",
 ];
