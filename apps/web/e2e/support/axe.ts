@@ -21,6 +21,12 @@ const WCAG_AA_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 const WCAG_22_TAGS = [...WCAG_AA_TAGS, "wcag22aa"];
 
 /**
+ * The longest a pass waits for the finite animations of the page to end: the longest of the tokens is
+ * `--duration-celebrate` (900 ms), several of them may run one after the other on a slow runner.
+ */
+const ANIMATIONS_END_TIMEOUT_MS = 5_000;
+
+/**
  * The order of the headings (axe `heading-order`, a best practice outside the WCAG tags run below): the
  * screens whose card names it (E14.2-T01) ask for it, after a pass of `expectNoAxeViolation`.
  */
@@ -60,6 +66,29 @@ export async function expectNoAxeViolation(
     // Evaluated by the DevTools protocol, which the page's CSP does not govern: an injected
     // <script> would be refused by the backoffice's (no 'strict-dynamic', 03 §6.5), rightly.
     await page.evaluate(axe.source);
+  }
+  // RUG-fix-2 (J2): axe measures the colours as drawn at this instant, so a step of the wizard coming in by
+  // `fade-in` is read at an intermediate opacity, a false `color-contrast` (slowed by CDP: found at 0.15 and 0.4).
+  // Every finite animation ends first; `spin` and `skeleton` repeat forever and are left running (polled, not
+  // `animation.finished`).
+  try {
+    await page.waitForFunction(
+      () =>
+        document
+          .getAnimations()
+          .every(
+            (animation) =>
+              animation.playState !== "running" ||
+              animation.effect?.getTiming().iterations === Infinity,
+          ),
+      undefined,
+      { timeout: ANIMATIONS_END_TIMEOUT_MS },
+    );
+  } catch (error) {
+    throw new Error(
+      `axe, ${screen}: a finite animation still runs after ${String(ANIMATIONS_END_TIMEOUT_MS)} ms, the colours would be read mid-way`,
+      { cause: error },
+    );
   }
   const violations = await page.evaluate(async (tags) => {
     const runner = (
