@@ -40,7 +40,6 @@ const LABELS: PreviewLabels = {
     `${quantity}x ${network} ${format}`,
   nature: (kind) => `nature/${kind}`,
   notice: "notice",
-  section: (id) => `section/${id}`,
   badge: (since) => `badge/${since}`,
 };
 

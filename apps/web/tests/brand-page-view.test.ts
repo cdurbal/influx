@@ -27,7 +27,6 @@ const LABELS: BrandPageLabels = {
     `${quantity}x ${network} ${format}`,
   nature: (kind) => `nature/${kind}`,
   notice: "notice",
-  section: (id) => `section/${id}`,
   badge: (since) => `badge/${since}`,
   list: (items) => items.join(" + "),
 };

@@ -300,6 +300,25 @@ export function CampaignReadBody({
         </div>
       )}
       {profileLink("md")}
+      {inert ? (
+        // The replica of « Voir mon profil » (S-6): read as text, never a command (no button, link or tabindex), and
+        // followed by the sentence that says why it does nothing here.
+        <>
+          <span
+            aria-disabled="true"
+            className={cn(
+              buttonClasses("secondary", "md"),
+              RECORD_BUTTON_BLOCK_CLASSES,
+            )}
+            data-read-profile-replica=""
+          >
+            {t("record.profileButton")}
+          </span>
+          <p className={RECORD_CAPTION_CLASSES} data-read-profile-note="">
+            {t("preview.inertButton")}
+          </p>
+        </>
+      ) : null}
     </div>
   );
 

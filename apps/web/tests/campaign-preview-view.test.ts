@@ -1,11 +1,12 @@
-// "What a creator sees" of a campaign (docs/mvp/09 RG102, CA15, CA68; D48, D78; jalons/l3b, commit 11): the
-// rows drawn from the answer of the creator view and from nothing else, no row for what the answer does not
-// hold, the nature of the consideration and the notice and never a figure, the brand as published, and the
-// texts of the translation files that no row may lack. Pure functions, no browser.
+// "What a creator sees" of a campaign (docs/mvp/09 RG102, CA15, CA68; D48, D78; jalons/l3b, commit 11; jalons/rug,
+// commit 09): the brand as published, drawn from the answer of the creator view and from nothing else, the notices of
+// the answer, the way back of the preview, and the texts of the translation files that no row of the reading may
+// lack (the rows of the campaign themselves are campaign-read-view.test.ts). Pure functions, no browser.
 import {
   campaignCreatorViewResponseSchema,
   type CampaignCreatorViewResponse,
 } from "@influx/contracts/campaign-creator-view";
+import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
 import enBrandProfile from "@/locales/en/brand-profile.json";
 import enCampaign from "@/locales/en/campaign.json";
@@ -17,10 +18,9 @@ import {
   previewNoticesOf,
   previewOriginOf,
   previewOriginQuery,
-  previewSectionsOf,
   type PreviewLabels,
-  type PreviewRow,
 } from "@/components/campaign/campaign-preview-view";
+import { campaignReadViewOf } from "@/components/campaign/campaign-read-view";
 
 /** Labels that write where each word comes from, so that a row is traced to its source. */
 const LABELS: PreviewLabels = {
@@ -35,7 +35,6 @@ const LABELS: PreviewLabels = {
     `${quantity}x ${network} ${format}`,
   nature: (kind) => `nature/${kind}`,
   notice: "notice",
-  section: (id) => `section/${id}`,
   badge: (since) => `badge/${since}`,
 };
 
@@ -110,156 +109,6 @@ function answer(
   });
 }
 
-const EMPTY_CAMPAIGN: Partial<CampaignCreatorViewResponse["campaign"]> = {
-  title: null,
-  campaignType: null,
-  publicSummary: null,
-  brief: null,
-  productDescription: null,
-  productSector: null,
-  restrictions: null,
-  keyMessages: [],
-  productIsSent: null,
-  creatorKeepsProduct: null,
-  shippingCostsBorneBy: null,
-  deliverables: [],
-  networks: [],
-  usageRights: null,
-  usageRightsDuration: null,
-  usageRightsTerritoryScope: null,
-  usageRightsTerritories: [],
-  exclusivity: null,
-  contentReviewDelay: null,
-  audienceCountries: [],
-  audienceLanguages: [],
-  audienceTopics: [],
-  audienceBands: [],
-  audienceAgeBands: [],
-  audienceGender: null,
-  remunerationKind: null,
-  creatorsWanted: null,
-  applicationsCloseOn: null,
-  contentDueOn: null,
-  startsOn: null,
-  endsOn: null,
-  requestedItems: [],
-};
-
-function rowsOf(sections: ReturnType<typeof previewSectionsOf>): PreviewRow[] {
-  return sections.flatMap((section) => section.rows);
-}
-
-describe("L3B-11: the campaign as a creator sees it, from the answer alone (RG102, CA68)", () => {
-  it("writes the sections in the order a creator reads them, each row from its own key of the answer", () => {
-    const sections = previewSectionsOf(answer(), LABELS);
-    expect(sections.map((section) => section.id)).toEqual([
-      "offer",
-      "product",
-      "work",
-      "audience",
-      "remuneration",
-      "calendar",
-    ]);
-    const byKey = Object.fromEntries(
-      rowsOf(sections).map((row) => [row.key, row]),
-    );
-    expect(byKey.campaignType).toMatchObject({
-      label: "campaign:campaignType",
-      text: "campaign_type/product_review",
-    });
-    expect(byKey.brief).toMatchObject({
-      kind: "paragraph",
-      text: "Un brief.\nSur deux lignes.",
-    });
-    expect(byKey.keyMessages).toMatchObject({
-      kind: "list",
-      items: ["Un message clé de plus de dix caractères"],
-    });
-    expect(byKey.deliverables).toMatchObject({
-      kind: "list",
-      items: ["2x reference.network/instagram reference.format/instagram_reel"],
-    });
-    expect(byKey.usageRightsTerritories).toMatchObject({
-      text: "country/FR, country/BE",
-    });
-    expect(byKey.productIsSent).toMatchObject({ text: "yes" });
-    expect(byKey.creatorKeepsProduct).toMatchObject({ text: "no" });
-    expect(byKey.startsOn).toMatchObject({ text: "date/2027-03-01" });
-    expect(byKey.exclusivity).toMatchObject({ text: "exclusivity/le_1m" });
-    expect(byKey.productSector).toMatchObject({
-      text: "reference.sector/beauty_personal_care",
-    });
-  });
-
-  it("makes no row for what the answer does not hold, and no section for a block that is empty", () => {
-    const sections = previewSectionsOf(answer(EMPTY_CAMPAIGN), LABELS);
-    // Nothing is left but the notice of the answer: the sections that hold only absences are gone.
-    expect(sections.map((section) => section.id)).toEqual(["remuneration"]);
-    expect(rowsOf(sections).map((row) => row.key)).toEqual([
-      "remunerationNotice",
-    ]);
-    const partial = previewSectionsOf(
-      answer({
-        ...EMPTY_CAMPAIGN,
-        brief: "   ",
-        applicationsCloseOn: "2027-02-10",
-      }),
-      LABELS,
-    );
-    expect(partial.map((section) => section.id)).toEqual([
-      "remuneration",
-      "calendar",
-    ]);
-    expect(rowsOf(partial).map((row) => row.key)).not.toContain("brief");
-  });
-
-  it("shows the nature of the consideration then the notice, and never a figure, a band or a currency (D48, D78, CA68)", () => {
-    const remuneration = previewSectionsOf(answer(), LABELS).find(
-      (section) => section.id === "remuneration",
-    );
-    expect(remuneration?.rows).toEqual([
-      {
-        key: "remunerationKind",
-        label: "campaign:remunerationKind",
-        kind: "text",
-        text: "nature/cash",
-      },
-      {
-        key: "creatorsWanted",
-        label: "campaign:creatorsWanted",
-        kind: "text",
-        text: "3",
-      },
-      {
-        key: "remunerationNotice",
-        label: "campaign:remunerationNotice",
-        kind: "text",
-        text: "notice",
-      },
-    ]);
-    // The answer carries none of the internal fields, so the rows cannot: the keys drawn are the contract's.
-    const drawn = rowsOf(previewSectionsOf(answer(), LABELS)).map(
-      (row) => row.key,
-    );
-    for (const internal of [
-      "budgetBand",
-      "productValueBand",
-      "currency",
-      "internalReference",
-      "budgetTotal",
-      "maxApplications",
-    ]) {
-      expect(drawn).not.toContain(internal);
-    }
-  });
-
-  it("draws the title as the heading of the page, not as a row", () => {
-    expect(
-      rowsOf(previewSectionsOf(answer(), LABELS)).map((r) => r.key),
-    ).not.toContain("title");
-  });
-});
-
 describe("L3B-11: the brand as a creator sees it (06 RG73, CA64, CA15)", () => {
   it("is none while the profile is not published", () => {
     expect(previewBrandOf(answer({}, null), LABELS)).toBeNull();
@@ -321,27 +170,34 @@ describe("L3B-11: the brand as a creator sees it (06 RG73, CA64, CA15)", () => {
 });
 
 describe("L3B-11: the words of the preview in both languages (04 R8, CA23)", () => {
-  const rowKeys = rowsOf(previewSectionsOf(answer(), LABELS)).map(
-    (row) => row.key,
+  // The rows the reading draws for a whole answer (RG102: the preview and the creator's record are one composition).
+  const wholeReading = campaignReadViewOf(
+    { campaign: answer().campaign, brand: answer().brand, facts: null },
+    {
+      t: createTranslator({
+        locale: "fr",
+        messages: { campaign: frCampaign },
+        namespace: "campaign",
+      }) as unknown as Parameters<typeof campaignReadViewOf>[1]["t"],
+      labels: { ...LABELS, list: (items) => items.join(", ") },
+      locale: "fr",
+      today: "2027-02-01",
+    },
   );
+  const rowKeys = [
+    ...wholeReading.about,
+    ...wholeReading.conditions,
+    ...wholeReading.who,
+  ].map((line) => line.key);
 
-  it("has a label for every row of a whole answer, a title for every section, in French and English", () => {
+  it("has a label for every row of a whole answer, in French and English", () => {
+    expect(rowKeys.length).toBeGreaterThan(10);
     for (const copy of [frCampaign, enCampaign]) {
       for (const key of rowKeys) {
         expect(
           copy.preview.rows[key as keyof typeof copy.preview.rows],
           key,
         ).toEqual(expect.any(String));
-      }
-      for (const id of [
-        "offer",
-        "product",
-        "work",
-        "audience",
-        "remuneration",
-        "calendar",
-      ] as const) {
-        expect(copy.preview.sections[id], id).toEqual(expect.any(String));
       }
       expect(copy.meta.preview).toEqual(expect.any(String));
       expect(copy.preview.link).toEqual(expect.any(String));
@@ -386,13 +242,8 @@ describe("L3B-11: the words of the preview in both languages (04 R8, CA23)", () 
 describe("L3B-fix-1: the way back of the preview returns where it was opened (L3BU-1)", () => {
   it("returns to the step the preview was opened from, and the link says it", () => {
     expect(previewOriginQuery(4)).toBe("?from=4");
-    expect(previewOriginOf("4")).toEqual({ to: "campaign", step: 4 });
-    expect(previewOriginOf(["2", "5"])).toEqual({ to: "campaign", step: 2 });
-  });
-
-  it("returns to the list when the preview was opened from the list", () => {
-    expect(previewOriginQuery("list")).toBe("?from=list");
-    expect(previewOriginOf("list")).toEqual({ to: "list" });
+    expect(previewOriginOf("4")).toEqual({ step: 4 });
+    expect(previewOriginOf(["2", "5"])).toEqual({ step: 2 });
   });
 
   it("returns to the review when the preview was opened from it, its word in the language of the page (RUG-05)", () => {
@@ -400,19 +251,13 @@ describe("L3B-fix-1: the way back of the preview returns where it was opened (L3
     expect(previewOriginQuery("review", "en")).toBe("?from=review");
     expect(previewOriginQuery(3, "fr")).toBe("?from=3");
     for (const value of ["verifier", "review"]) {
-      expect(previewOriginOf(value), value).toEqual({
-        to: "campaign",
-        step: "review",
-      });
+      expect(previewOriginOf(value), value).toEqual({ step: "review" });
     }
   });
 
   it("returns to the campaign itself when the origin is absent or unknown", () => {
-    for (const value of [undefined, "", "0", "6", "step", "LIST", []]) {
-      expect(previewOriginOf(value), String(value)).toEqual({
-        to: "campaign",
-        step: null,
-      });
+    for (const value of [undefined, "", "0", "6", "step", "list", []]) {
+      expect(previewOriginOf(value), String(value)).toEqual({ step: null });
     }
   });
 });

@@ -72,8 +72,6 @@
     "rateLimitedWait": "You are reading campaigns very often. Please try again in {seconds, plural, one {# second} other {# seconds}}.",
     "retry": "Try again",
     "card": {
-      "open": "View the campaign",
-      "publishedOn": "Published on {date}",
       "deadline": "Applications until {date}",
       "period": {
         "range": "From {from} to {to}",
@@ -377,17 +375,9 @@
     "empty": "Nothing to show yet: complete the steps of the campaign and the preview will follow.",
     "brandTitle": "The brand",
     "brandUnpublished": "Your brand profile is not published yet: a creator would see neither your name nor your presentation.",
-    "logoAlt": "Brand logo",
+    "inertButton": "This button is inactive in the preview: a creator would see their own profile there.",
     "deliverable": "{quantity} × {network} · {format}",
     "link": "See what a creator sees",
-    "sections": {
-      "offer": "The offer",
-      "product": "The product",
-      "work": "The work expected",
-      "audience": "The audience aimed at",
-      "remuneration": "The remuneration",
-      "calendar": "The calendar"
-    },
     "rows": {
       "campaignType": "Campaign type",
       "publicSummary": "Summary",

@@ -1272,12 +1272,40 @@ test("L3B-E3: what a creator sees, in French at 1 440 px: reached from the revie
     copy.preview.banner,
   );
   const creatorView = page.locator("[data-creator-preview]");
+  // The strip C66 comes before the page title and, with the way back, stays outside the region (RUG-09, S-6).
+  const strip = page.locator('[data-preview-frame="strip"]');
+  await expect(strip.locator("[data-preview-banner]")).toBeVisible();
+  await expect(strip.getByRole("heading", { level: 1 })).toHaveText(
+    copy.preview.title,
+  );
+  await expect(creatorView.locator("[data-preview-banner]")).toHaveCount(0);
+  expect(
+    await page.evaluate(() => {
+      const banner = document.querySelector("[data-preview-banner]");
+      const heading = document.querySelector("main h1");
+      return (
+        banner !== null &&
+        heading !== null &&
+        (banner.compareDocumentPosition(heading) &
+          Node.DOCUMENT_POSITION_FOLLOWING) !==
+          0
+      );
+    }),
+  ).toBe(true);
   await expect(
     creatorView.getByRole("heading", {
       level: 2,
       name: "Test de notre nouvelle gamme de soins",
     }),
   ).toBeVisible();
+  // « Voir mon profil » is a replica read as text, followed by its sentence: no command (S-6).
+  const replica = creatorView.locator("[data-read-profile-replica]");
+  await expect(replica).toHaveText(copy.record.profileButton);
+  await expect(replica).not.toHaveAttribute("href", /.*/u);
+  await expect(replica).not.toHaveAttribute("tabindex", /.*/u);
+  await expect(creatorView.locator("[data-read-profile-note]")).toHaveText(
+    copy.preview.inertButton,
+  );
 
   // The nature and the notice in « L'essentiel », no figure; the brand as published, no profile notice.
   const remuneration = creatorView.locator("[data-preview-section=essentials]");

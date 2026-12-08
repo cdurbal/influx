@@ -70,7 +70,6 @@ export function previewLabelsOf(
       t("preview.deliverable", { quantity, network, format }),
     nature: (kind) => own(`remuneration.${kind}`) ?? kind,
     notice: t("budget.negotiate"),
-    section: (id) => t(`preview.sections.${id}`),
     badge: (since) =>
       tBrand("badge.label", {
         date: new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(

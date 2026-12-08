@@ -16,7 +16,7 @@
 | 06 | 06.md | commit | sonnet | high | dev-react-node | fait | E12.1 : 3 groupes C06, motif typé, `contact` sans « Corriger », notice D86 par état, création ouverte ; CA2-bis en base (4 profils) ; 4 couples soumis à F1 |
 | 07 | 07.md | commit | sonnet | high | dev-react-node | fait | E18.1 : lecture C40, encadré C39 sans nom, historique C53 (Timeline), cycle inchangé, Reprendre si pause marque ; form.locked retiré ; 5 couples F1 ; I-4 dû |
 | 08 | 08.md | commit | opus | high | dev-react-node | fait | E08.1 grille C48 sans filtre, délai en jours ; E08.2 C40 partagé avec l'aperçu, faits servis ; aucun montant ni contact ; 3 couples F1 ; I-4 dû |
-| 09 | 09.md | commit | sonnet | high | dev-react-node | à faire | |
+| 09 | 09.md | commit | sonnet | high | dev-react-node | fait | C66 avant le h1, réplique inerte S-6 + phrase ; from=list, previewSectionsOf, clés mortes retirés ; aucun montant ni site ; budget non mesuré ; I-4 dû |
 | U | ux.md | ux | sonnet | high | expert-ux | à faire | |
 | F1 | F1.md | fondateur | — | — | fondateur | à faire | |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
