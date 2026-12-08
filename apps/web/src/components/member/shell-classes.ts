@@ -23,7 +23,7 @@ export const SKIP_LINK_CLASSES = cn(
  */
 export const COLUMN_CLASSES = cn(
   "contents",
-  "lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:overflow-y-auto lg:bg-surface-page",
+  "lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:overflow-y-auto lg:scrollbar-none lg:bg-surface-page",
   "lg:border-r-(length:--border-width-thin) lg:border-border-default",
 );
 

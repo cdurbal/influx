@@ -89,7 +89,7 @@ export const RAIL_CLASSES = cn(
   "flex flex-wrap items-center gap-x-4 gap-y-2 border-border-default bg-surface-page px-page-gutter py-2",
   "max-lg:border-b-(length:--border-width-thin)",
   "lg:sticky lg:top-0 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:h-dvh lg:self-start",
-  "lg:flex-col lg:flex-nowrap lg:items-stretch lg:gap-0 lg:overflow-y-auto lg:px-0 lg:py-0",
+  "lg:flex-col lg:flex-nowrap lg:items-stretch lg:gap-0 lg:overflow-y-auto lg:scrollbar-none lg:px-0 lg:py-0",
   "lg:border-r-(length:--border-width-thin)",
 );
 
