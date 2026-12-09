@@ -4,26 +4,23 @@
 
 ## 1. Direction artistique photographique
 - **Ton & lumière :** Clair-obscur éditorial, ombres profondes compatibles `#0a0a0a`, zéro fond blanc studio, zéro pose commerciale stéréotypée.
-- **Équilibre métier :** 4 visuels **Créateurs** (Mode, Tournage smartphone/ring light, Sport, Voyage) + 3 visuels **Marques / Campagnes** (Parfum luxe, Skincare minimaliste, Direction Food sombre).
-- **Hygiène légale & marque :** 100 % Pexels License (usage commercial libre sans restriction), 0 marque ou logo tiers lisible, hébergement local obligatoire (conforme `next.config.ts` / CA11).
+- **Équilibre métier :** 5 visuels **Créateurs** (Mode clair-obscur ×2, Tournage smartphone/ring light, Sport, Voyage) + 3 visuels **Marques / Campagnes** (Parfum luxe, Skincare minimaliste, Direction Food sombre).
+- **Hygiène légale & garde-fou G4 (`apps/web/tests/guards.test.ts`) :**
+  - 100 % Pexels License (usage commercial libre sans restriction), 0 marque ou logo tiers lisible, hébergement local obligatoire (`next.config.ts` / CA11).
+  - Conformément à G4, chaque nouvelle photo réside directement dans `apps/web/src/content/images/` sous le format `img-conn-01.jpg` à `img-conn-08.jpg` et est déclarée dans `apps/web/src/content/images/CREDITS.md` (auteur `@handle`, page source `/photo/`, `Licence Pexels`).
+  - Next.js `<Image>` convertit et délivre automatiquement ces imports statiques (`StaticImageData`) en **AVIF / WebP** à l'exécution selon le navigateur et les `sizes`.
 
 ---
 
-## 2. Catalogue des 7 visuels retenus et placement spatial
+## 2. Catalogue des 8 visuels retenus et placement
 
-| Slot CSS | Fichier cible (`hero-connection/`) | Source Pexels | Rôle métier | Profondeur `data-z` | Ratio & taille cible WebP | Point focal (`object-position`) | Affiché Mobile `<1024px` |
-|---|---|---|---|---|---|---|---|
-| `p-1` (haut-gauche) | `creator-editorial.webp` | [Pexels #15792394](https://www.pexels.com/photo/15792394/) | Créateur Mode | `+50` (avant-plan) | `3:4` · `440×587` (~32 Ko) | `42% 30%` | Oui (carte 1) |
-| `p-2` (haut-droite) | `brand-perfume.webp` | [Pexels #31707005](https://www.pexels.com/photo/31707005/) | Campagne Luxe | `+70` (avant-plan) | `4:3` · `520×390` (~28 Ko) | `68% 48%` | Oui (carte 2 centrale) |
-| `p-3` (bas-gauche) | `creator-filming.webp` | [Pexels #12673815](https://www.pexels.com/photo/12673815/) | Créateur Tournage | `+40` (avant-plan) | `4:3` · `500×375` (~30 Ko) | `40% 35%` | Oui (carte 3) |
-| `p-4` (bas-droite) | `creator-sport.webp` | [Pexels #8875199](https://www.pexels.com/photo/8875199/) | Créateur Sport | `+65` (avant-plan) | `3:4` · `440×587` (~26 Ko) | `50% 22%` | Non |
-| `p-5` (fond haut-gauche) | `brand-skincare.webp` | [Pexels #12969358](https://www.pexels.com/photo/12969358/) | Campagne Skincare | `-60` (arrière-plan) | `1:1` · `340×340` (~20 Ko) | `50% 50%` | Non |
-| `p-6` (fond bas-droite) | `brand-food.webp` | [Pexels #18864414](https://www.pexels.com/photo/18864414/) | Campagne Food | `-40` (arrière-plan) | `4:3` · `380×285` (~22 Ko) | `50% 50%` | Non |
-| `p-7` (fond bas-gauche) | `creator-travel.webp` | [Pexels #17913128](https://www.pexels.com/photo/17913128/) | Créateur Voyage | `-50` (arrière-plan) | `3:4` · `320×427` (~22 Ko) | `55% 45%` | Non |
-
----
-
-## 3. Pipeline d'optimisation
-- Conversion en **WebP qualité 82** (ou AVIF/WebP via `next/image` avec import statique `StaticImageData`), poids cumulé cible **< 200 Ko** pour les 7 visuels desktop, **< 85 Ko** pour les 3 visuels mobile.
-- Attributs `priority` (`loading="eager"`, `fetchPriority="high"`) uniquement sur les 3 visuels visibles sur mobile/avant-plan (`p-1`, `p-2`, `p-3`), `loading="lazy"` sur les plans secondaires (`p-5`, `p-6`, `p-7`).
-- Mise à jour obligatoire de `apps/web/src/content/images/CREDITS.md` (garde-fou G4).
+| Slot | Fichier (`src/content/images/`) | ID Pexels | Rôle métier | Profondeur `data-z` | Point focal (`ImageFocus`) | Usage |
+|---|---|---|---|---|---|---|
+| `p-1` | `img-conn-01.jpg` | `#15792394` | Créateur Mode | `+50` (avant-plan) | `45% center` | Hero desktop + mobile (carte 1) |
+| `p-2` | `img-conn-02.jpg` | `#31707005` | Campagne Luxe | `+70` (avant-plan) | `70% center` | Hero desktop + mobile (carte 2 centrale) |
+| `p-3` | `img-conn-03.jpg` | `#6333683` | Créateur Tournage | `+40` (avant-plan) | `35% center` | Hero desktop + mobile (carte 3) |
+| `p-4` | `img-conn-04.jpg` | `#8875199` | Créateur Sport | `+65` (avant-plan) | `center 35%` | Hero desktop + mosaïque Réseau créateurs |
+| `p-5` | `img-conn-05.jpg` | `#12969358` | Campagne Skincare | `-60` (arrière-plan) | `center` | Hero desktop |
+| `p-6` | `img-conn-06.jpg` | `#18864414` | Campagne Food | `-40` (arrière-plan) | `center` | Hero desktop |
+| `p-7` | `img-conn-07.jpg` | `#17913128` | Créateur Voyage | `-50` (arrière-plan) | `55% center` | Hero desktop + mosaïque Réseau créateurs |
+| `cre-alt` | `img-conn-08.jpg` | `#34921744` | Portrait Créatrice | — | `center 35%` | Mosaïque Réseau créateurs (Section 4) |
