@@ -69,8 +69,8 @@ const FRAGMENT_SHADER_SOURCE = `
     float glow = exp(-dot(delta, delta) / 0.18);
 
     vec3 col = mix(u_base, u_deep, smoothstep(0.32, 0.82, field));
-    col += u_brand * (pow(smoothstep(0.6, 0.94, field), 2.0) * 0.16 + glow * 0.12);
-    gl_FragColor = vec4(col, 0.86);
+    col += u_brand * (pow(smoothstep(0.6, 0.94, field), 2.0) * 0.13 + glow * 0.068);
+    gl_FragColor = vec4(col, 0.84);
   }
 `;
 

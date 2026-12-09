@@ -28,7 +28,10 @@ export async function HeroSection() {
     >
       <HeroSpatialStage />
 
-      <div className="relative z-(--z-raised) mx-auto flex w-full max-w-(--container-narrow) flex-col items-start gap-4 px-page-gutter py-section-header text-left lg:items-center lg:px-4 lg:text-center">
+      <div
+        data-hero-core=""
+        className="relative z-(--z-raised) mx-auto flex w-full max-w-(--container-narrow) flex-col items-start gap-4 px-page-gutter py-section-header text-left lg:items-center lg:px-4 lg:text-center"
+      >
         <p
           aria-hidden="true"
           className="inline-flex items-center gap-2 rounded-pill border-(length:--border-width-thin) border-border-selected bg-surface-card px-inset-button-x py-2 text-xs font-semibold text-text-primary shadow-md"

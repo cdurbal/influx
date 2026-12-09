@@ -29,9 +29,9 @@ const FOCUS_LINE_WIDTH = 2.2;
 const BASE_BEAD_RADIUS = 2.6;
 const FOCUS_BEAD_RADIUS = 4.2;
 const PULSE_SHADOW_BLUR = 14;
-const CORE_MAX_WIDTH = 820;
-const CORE_MAX_HEIGHT = 640;
-const CORE_VEIL_ALPHA = 0.78;
+const CORE_PAD_X = 48;
+const CORE_PAD_Y = 36;
+const CORE_VEIL_ALPHA = 0.66;
 
 /**
  * Full-bleed Canvas 2D generative constellation for THE CONNECTION Hero:
@@ -165,30 +165,6 @@ export function HeroConnectionCanvas({
           const bx = inv * inv * originX + 2 * inv * u * ctrlX + u * u * cx;
           const by = inv * inv * originY + 2 * inv * u * ctrlY + u * u * cy;
 
-          // 3. Soft translucent obsidian backdrop behind the central headline core (.center-core)
-          const coreWidth = Math.min(width * 0.56, CORE_MAX_WIDTH);
-          const coreHeight = Math.min(height * 0.72, CORE_MAX_HEIGHT);
-          const coreRadius = Math.max(coreWidth, coreHeight) * 0.56;
-          const coreVeil = ctx.createRadialGradient(
-            cx,
-            cy,
-            0,
-            cx,
-            cy,
-            coreRadius,
-          );
-          coreVeil.addColorStop(0, theme.surfacePageCss);
-          coreVeil.addColorStop(0.55, theme.surfacePageCss);
-          coreVeil.addColorStop(1, "transparent");
-          ctx.globalAlpha = CORE_VEIL_ALPHA;
-          ctx.fillStyle = coreVeil;
-          ctx.fillRect(
-            cx - coreWidth * 0.5,
-            cy - coreHeight * 0.5,
-            coreWidth,
-            coreHeight,
-          );
-
           ctx.globalAlpha = 1;
           ctx.fillStyle = brand;
           ctx.shadowColor = brand;
@@ -208,22 +184,38 @@ export function HeroConnectionCanvas({
         index += 1;
       }
 
-      // 3. Soft translucent obsidian backdrop behind the central headline core (.center-core)
-      const coreWidth = Math.min(width * 0.58, CORE_MAX_WIDTH);
-      const coreHeight = Math.min(height * 0.8, CORE_MAX_HEIGHT);
-      const coreRadius = Math.max(coreWidth, coreHeight) * 0.52;
-      const coreVeil = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreRadius);
+      // 3. Soft translucent obsidian veil dynamically fitted to the live central text block
+      const coreNode = stage.parentElement?.querySelector("[data-hero-core]");
+      const coreRect = coreNode?.getBoundingClientRect();
+      const coreLeft = coreRect
+        ? coreRect.left - stageRect.left - CORE_PAD_X
+        : cx - width * 0.28;
+      const coreTop = coreRect
+        ? coreRect.top - stageRect.top - CORE_PAD_Y
+        : cy - height * 0.42;
+      const coreWidth = coreRect
+        ? coreRect.width + CORE_PAD_X * 2
+        : width * 0.56;
+      const coreHeight = coreRect
+        ? coreRect.height + CORE_PAD_Y * 2
+        : height * 0.84;
+      const coreCenterX = coreLeft + coreWidth * 0.5;
+      const coreCenterY = coreTop + coreHeight * 0.5;
+      const coreRadius = Math.max(coreWidth, coreHeight) * 0.56;
+      const coreVeil = ctx.createRadialGradient(
+        coreCenterX,
+        coreCenterY,
+        0,
+        coreCenterX,
+        coreCenterY,
+        coreRadius,
+      );
       coreVeil.addColorStop(0, theme.surfacePageCss);
-      coreVeil.addColorStop(0.42, theme.surfacePageCss);
+      coreVeil.addColorStop(0.55, theme.surfacePageCss);
       coreVeil.addColorStop(1, "transparent");
       ctx.globalAlpha = CORE_VEIL_ALPHA;
       ctx.fillStyle = coreVeil;
-      ctx.fillRect(
-        cx - coreWidth * 0.5,
-        cy - coreHeight * 0.5,
-        coreWidth,
-        coreHeight,
-      );
+      ctx.fillRect(coreLeft, coreTop, coreWidth, coreHeight);
 
       ctx.globalAlpha = 1;
     };
