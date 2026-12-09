@@ -3,6 +3,7 @@ import { AudienceDoors } from "@/components/ui/AudienceDoors";
 import { CheckIcon } from "@/components/ui/icons";
 import { mutedTitleTags } from "@/components/ui/rich-text";
 import { HeroMobileStrip } from "./hero/HeroMobileStrip";
+import { HeroSpatialStage } from "./hero/HeroSpatialStage";
 
 /**
  * Section 1 (THE CONNECTION — Spatial Constellation SSR Core):
@@ -26,6 +27,8 @@ export async function HeroSection() {
       >
         <div className="absolute top-(--inset-hero-halo-top) left-(--inset-hero-halo-left) z-(--z-behind) h-(--size-hero-halo-height) w-(--size-hero-halo-width) rotate-hero-halo bg-overlay-hero-halo blur-hero-halo" />
       </div>
+
+      <HeroSpatialStage />
 
       <div className="relative z-(--z-raised) mx-auto flex w-full max-w-(--container-narrow) flex-col items-start gap-4 px-page-gutter py-section-block text-left lg:items-center lg:text-center">
         <p
