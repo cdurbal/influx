@@ -157,6 +157,8 @@ F1 reste ouverte, recette refaite après les fix.
 | 2 | « La marque doit pouvoir supprimer les campagnes en brouillon et les campagnes non validées. » | fix-5, fix-6 |
 | 3 | « Quand un champ est mal saisi (par exemple nombre de caractères minimum requis), il doit être marqué en erreur dans la page même, sans attendre l'écran « Vérifier et envoyer ». » | fix-4 |
 | 4 | « La marque doit pouvoir téléverser des photos, facultatives, et ces images doivent s'afficher dans l'aperçu comme pour les profils créateur » (maquette `proto-apercu.html`) | fix-7 à fix-12 |
+| 5 | 2026-12-09 : « Je veux que l'upload des photos soit après le "Résumé public" de la premiere page de la création de campagne et que ce cham apparaisse tout le temps meme si c'est facultatif » | fix-13 |
+| 6 | 2026-12-09 : « je veux egalement que dans la page recapitulatif de chaque campagne […] les photo soient affiché s'il y en a », puis « ajoute la galerie à la vérification aussi » | fix-14 |
 
 **Décisions du fondateur, 2026-12-08, mot pour mot (D99, écrite par fix-5) :**
 - « Suppression = retrait journalisé : la campagne disparaît pour la marque et le créateur, la ligne reste en base marquée
@@ -190,12 +192,15 @@ F1 reste ouverte, recette refaite après les fix.
   de décider (fix-10) et refuse, par les motifs existants, une photo portant une coordonnée, un code à scanner ou un
   montant (RG45, D78) ; pas de file de photos à part.
 - (c) Photos écrites en brouillon et refusée seulement (gel de 0303), ordre de dépôt sans réordonnancement, servies aux
-  créateurs depuis l'instantané publié (0308) ; place : étape 1 de E07, pli « Facultatif ».
+  créateurs depuis l'instantané publié (0308) ; place : étape 1 de E07, juste après le résumé public, toujours
+  affichées, titre « (facultatif) » (retour 5, fix-13, amende le pli « Facultatif » de la réponse 3) ; galerie C34 sur la
+  fiche E18.1 de la marque et sur « Vérifier et envoyer » quand la campagne en a (retour 6, fix-14).
 - (d) Stockage : compartiment R2 `portfolio` réutilisé (réponse 2 ci-dessous) ; aucune création de compartiment ni de
   jeton, aucune action du fondateur avant la recette.
 - (e) Invariants 2 et 5 de la fiche levés pour fix-5 à fix-12 ; RUG-T3 étendu aux seuls appels neufs, listés.
 
-**Budget e2e** : fix-3 +3 s, fix-4 +3 s, fix-6 +2 s, fix-10 +2 s, fix-11 +3 s, fix-12 +3 s = **+16 s** au-delà des
+**Budget e2e** : fix-3 +3 s, fix-4 +3 s, fix-6 +2 s, fix-10 +2 s, fix-11 +3 s, fix-12 +3 s = **+16 s**
+(fix-13 0 s, fix-14 +2 s, hors budget accordé) au-delà des
 +20 s du jalon et des ~+5 s de fix-1, accordé par la validation des lignes.
 
 ## Revue

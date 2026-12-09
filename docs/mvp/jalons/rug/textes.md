@@ -185,12 +185,12 @@ Titres, aide et minimums par champ. Les minimums sont ceux du domaine (`limits.t
 
 Gardées sans changement, valeurs aux locales : `campaign:campaign_type.*` (7). Les sept types servis ; jamais ceux de la maquette.
 
-Photos de la campagne (fix-11, D99) : clés `campaign:photos.*`, toutes nouvelles, aucune gelée ; le pli de l'étape 1 compte une entrée de plus (`wizard.fold` à 4).
+Photos de la campagne (fix-11, D99) : clés `campaign:photos.*`, toutes nouvelles, aucune gelée ; le pli de l'étape 1 compte une entrée de plus (`wizard.fold` à 4). *fix-13 (2026-12-09) : les photos sortent du pli, juste après le résumé public, titre suivi de `campaign:field.optional` ; le pli revient à 3.*
 | Clé | FR | EN | Statut | Note |
 |---|---|---|---|---|
-| `campaign:photos.title` | `Photos de la campagne` | `Campaign photos` | nouvelle (fix-11) | étiquette du groupe, dans le pli « Facultatif » |
+| `campaign:photos.title` | `Photos de la campagne` | `Campaign photos` | nouvelle (fix-11) | étiquette du groupe, après le résumé public, suivie de « (facultatif) » (fix-13) |
 | `campaign:photos.notice` | `Les photos sont examinées avec la campagne par l'équipe INFLUX. N'y montrez ni coordonnées ni prix.` | `The photos are reviewed with the campaign by the INFLUX team. Show no contact details and no price in them.` | nouvelle (fix-11) | RG45, D78 ; lue par la tuile de dépôt |
-| `campaign:photos.help` | `Facultatif. PNG, JPEG ou WebP, 8 Mo au plus, 320 px au moins sur le plus grand côté. Les informations cachées du fichier (lieu, appareil) sont retirées au dépôt.` | `Optional. PNG, JPEG or WebP, 8 MB at most, 320 px at least on the longest side. The hidden information of the file (place, device) is removed on upload.` | nouvelle (fix-11) | formats et retrait des métadonnées |
+| `campaign:photos.help` | `PNG, JPEG ou WebP, 8 Mo au plus, 320 px au moins sur le plus grand côté. Les informations cachées du fichier (lieu, appareil) sont retirées au dépôt.` | `PNG, JPEG or WebP, 8 MB at most, 320 px at least on the longest side. The hidden information of the file (place, device) is removed on upload.` | nouvelle (fix-11), modifiée (fix-13) | formats et retrait des métadonnées ; « Facultatif. » retiré, dit par le titre |
 | `campaign:photos.count` | `{count, plural, =0 {Aucune photo déposée} one {# photo déposée} other {# photos déposées}} sur 3` | `{count, plural, =0 {No photo uploaded} one {# photo uploaded} other {# photos uploaded}} of 3` | nouvelle (fix-11) | trois au plus (D99) |
 | `campaign:photos.full` | `Vous avez déposé 3 photos, le maximum : retirez-en une pour en changer.` | `You have uploaded 3 photos, the maximum: remove one to change it.` | nouvelle (fix-11) | tuile absente à trois |
 | `campaign:photos.add / uploading / imageLoading` | `Déposer une photo / Envoi… / Chargement de la photo…` | `Upload a photo / Sending… / Loading the photo…` | nouvelle (fix-11) | tuile, état du dépôt, image en lecture |
