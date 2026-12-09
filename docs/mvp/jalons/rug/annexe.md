@@ -151,6 +151,9 @@ passes de `creator-portfolio.spec.ts`. Avant F1.
 2026-12-08, réponse à F1 Q1 : quatre retours, chacun couvert par des lignes `fix` (`à valider`). Q2 à Q5 sans réponse :
 F1 reste ouverte, recette refaite après les fix.
 
+**2026-12-10 : recette refaite sur `staging` et validée par le fondateur (« je valide la recette »)** : Q1 à Q5 acceptées (11 écrans
+et aperçu, places RU-26, écarts N1 à N3, textes anglais, états sans maquette). F1 close ; la revue R peut s'ouvrir.
+
 | # | Retour du fondateur, mot pour mot | Lignes |
 |---|---|---|
 | 1 | « Les champs date de l'assistant de campagne doivent avoir un date picker. » | fix-3 |

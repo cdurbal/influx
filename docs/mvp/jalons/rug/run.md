@@ -32,6 +32,6 @@
 | fix-12 | fix-12.md | fix | sonnet | high | dev-react-node | fait | C34 sous l'en-tête de E08.2 et de l'aperçu ; première photo en tête de C48 (fil, E07.6) ; une lecture par image ; MediaGallery intact ; e2e ≈ +8 s |
 | fix-13 | fix-13.md | fix | opus | xhigh | — | fait | Fondateur 2026-12-09 : photos juste après le résumé public, hors du pli, « (facultatif) » ; pli à 3 ; couples E07.1 réécrits ; e2e 0 s |
 | fix-14 | fix-14.md | fix | opus | xhigh | — | fait | Fondateur 2026-12-09 : galerie C34 sur la fiche E18.1 et sur E07.6, une lecture par photo (l'assistant ne lit qu'à l'étape 1) ; e2e ≈ +3 s |
-| F1 | F1.md | fondateur | — | — | fondateur | à faire | 2026-12-08 : Q1, 4 retours → fix-3 à fix-12, réponses 1 à 3 en annexe, aucune action R2 ; Q2 à Q5 sans réponse, recette refaite après les fix |
+| F1 | F1.md | fondateur | — | — | fondateur | fait | 2026-12-10 : recette sur staging validée par le fondateur (Q1 à Q5 : oui) après fix-3 à fix-14 ; retours 1 à 5 soldés, aucune action R2 |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | |
