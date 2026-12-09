@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { HeroConnectionCanvas } from "./HeroConnectionCanvas";
 import { HeroOrbitPlanes } from "./HeroOrbitPlanes";
 
 export type HeroPointerState = {
@@ -84,6 +85,13 @@ export function HeroSpatialStage() {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 hidden overflow-hidden perspective-hero-card lg:block"
     >
+      <HeroConnectionCanvas
+        stageRef={stageRef}
+        planeRefs={planeRefs}
+        hoveredIdRef={hoveredIdRef}
+        isVisibleRef={isVisibleRef}
+        pointerRef={pointerRef}
+      />
       <HeroOrbitPlanes
         worldRef={worldRef}
         planeRefs={planeRefs}
