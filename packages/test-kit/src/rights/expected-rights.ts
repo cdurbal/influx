@@ -2225,6 +2225,24 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
       },
     }),
   },
+  {
+    table: "campaigns.campaign_photos",
+    source:
+      "0340 (RUG fix-7, D99; 09 RG45): the photos of a campaign, three at most, written by the doors " +
+      "of influx_campaign_definer only; influx_creator, influx_agent and influx_admin NOTHING (fix-9)",
+    probeColumn: "advertiser_account_id",
+    ownerColumn: "advertiser_account_id",
+    expected: {
+      influx_advertiser: {
+        select: {
+          form: "propre",
+          source:
+            "D99: the brand reads the photos of the campaigns it reads (never a withdrawn one), " +
+            "never the checksum nor the purge (column grants)",
+        },
+      },
+    },
+  },
   // 0314 (L3D commit 02, l3d/modele.md §6): the journal of the creator's reads of the open campaigns.
   // No right for any execution role: written and counted by the doors of influx_campaign_feed_definer
   // only, exported and deleted by the erasure (influx_privacy_definer); influx_creator NOTHING on it
@@ -7984,6 +8002,107 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   "influx_campaign_definer|column|campaigns.campaign_review_entries.claimed_by_account_id|UPDATE",
   "influx_campaign_definer|column|campaigns.campaign_review_entries.claimed_at|UPDATE",
   "influx_campaign_definer|column|campaigns.campaign_review_entries.claim_expires_at|UPDATE",
+  // 0340 (RUG fix-7, D99, 09 RG45): the photos of a campaign. The brand reads its own (never the
+  // checksum nor the purge) and executes the five doors; their owner writes the caller's photos and
+  // its daily usage of the bucket portfolio, reads the quota of that bucket; the purge takes the
+  // uploads and the withdrawn photos; the export reads them without their key, the erasure purges them.
+  // Never a right of influx_creator, influx_agent nor influx_admin (fix-9)
+  ...[
+    "advertiser_account_id",
+    "byte_size",
+    "campaign_id",
+    "created_at",
+    "exif_stripped",
+    "height",
+    "id",
+    "object_key",
+    "position",
+    "purged_at",
+    "received_bytes",
+    "retention_due_at",
+    "state",
+    "stored_at",
+    "updated_at",
+    "width",
+    "withdrawn_at",
+  ].map(
+    (column) =>
+      `influx_advertiser|column|campaigns.campaign_photos.${column}|SELECT`,
+  ),
+  ...[
+    "begin_campaign_photo_upload(uuid,integer)",
+    "discard_campaign_photo_upload(uuid)",
+    "fail_campaign_photo_upload(uuid)",
+    "remove_own_campaign_photo(uuid)",
+    "store_campaign_photo(uuid,integer,integer,integer,text)",
+  ].flatMap((door) => [
+    `influx_advertiser|function|campaigns.${door}|EXECUTE`,
+    `influx_campaign_definer|function|campaigns.${door}|EXECUTE`,
+  ]),
+  ...(
+    [
+      ["advertiser_account_id", "INSERT,SELECT"],
+      ["byte_size", "SELECT,UPDATE"],
+      ["campaign_id", "INSERT,SELECT"],
+      ["checksum", "SELECT,UPDATE"],
+      ["created_at", "SELECT"],
+      ["exif_stripped", "UPDATE"],
+      ["height", "UPDATE"],
+      ["id", "SELECT"],
+      ["object_key", "SELECT"],
+      ["position", "SELECT,UPDATE"],
+      ["received_bytes", "INSERT,SELECT"],
+      ["state", "SELECT,UPDATE"],
+      ["stored_at", "SELECT,UPDATE"],
+      ["width", "UPDATE"],
+    ] as const
+  ).map(
+    ([column, privileges]) =>
+      `influx_campaign_definer|column|campaigns.campaign_photos.${column}|${privileges}`,
+  ),
+  "influx_campaign_definer|table|campaigns.campaign_photos|DELETE",
+  "influx_campaign_definer|column|profiles.storage_daily_usage.account_id|INSERT,SELECT",
+  "influx_campaign_definer|column|profiles.storage_daily_usage.bucket_id|INSERT,SELECT",
+  "influx_campaign_definer|column|profiles.storage_daily_usage.received_bytes|SELECT,UPDATE",
+  "influx_campaign_definer|column|profiles.storage_daily_usage.upload_count|SELECT,UPDATE",
+  "influx_campaign_definer|column|profiles.storage_daily_usage.usage_day|INSERT,SELECT",
+  "influx_campaign_definer|column|profiles.storage_quotas.bucket_id|SELECT",
+  "influx_campaign_definer|column|profiles.storage_quotas.max_bytes_per_day|SELECT",
+  "influx_campaign_definer|column|profiles.storage_quotas.max_uploads_per_day|SELECT",
+  ...(
+    [
+      ["created_at", "SELECT"],
+      ["id", "SELECT"],
+      ["last_purge_attempt_at", "SELECT,UPDATE"],
+      ["object_key", "SELECT"],
+      ["purge_attempts", "SELECT,UPDATE"],
+      ["purge_requested_at", "SELECT"],
+      ["retention_due_at", "SELECT"],
+      ["state", "SELECT,UPDATE"],
+    ] as const
+  ).map(
+    ([column, privileges]) =>
+      `influx_maintenance_definer|column|campaigns.campaign_photos.${column}|${privileges}`,
+  ),
+  ...(
+    [
+      ["advertiser_account_id", "SELECT"],
+      ["byte_size", "SELECT"],
+      ["campaign_id", "SELECT"],
+      ["created_at", "SELECT"],
+      ["height", "SELECT"],
+      ["id", "SELECT"],
+      ["position", "SELECT,UPDATE"],
+      ["purged_at", "SELECT"],
+      ["state", "SELECT,UPDATE"],
+      ["stored_at", "SELECT"],
+      ["width", "SELECT"],
+      ["withdrawn_at", "SELECT"],
+    ] as const
+  ).map(
+    ([column, privileges]) =>
+      `influx_privacy_definer|column|campaigns.campaign_photos.${column}|${privileges}`,
+  ),
 ];
 
 /**
@@ -8633,4 +8752,12 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   "search.read_open_campaigns_of_brand(uuid)": "influx_campaign_feed_definer",
   // 0339 (RUG fix-5, D99): the withdrawal of a campaign never published, by its brand
   "campaigns.withdraw_own_campaign(uuid)": "influx_campaign_definer",
+  // 0340 (RUG fix-7, D99): the photos of a campaign, by its brand
+  "campaigns.begin_campaign_photo_upload(uuid,integer)":
+    "influx_campaign_definer",
+  "campaigns.discard_campaign_photo_upload(uuid)": "influx_campaign_definer",
+  "campaigns.fail_campaign_photo_upload(uuid)": "influx_campaign_definer",
+  "campaigns.store_campaign_photo(uuid,integer,integer,integer,text)":
+    "influx_campaign_definer",
+  "campaigns.remove_own_campaign_photo(uuid)": "influx_campaign_definer",
 };

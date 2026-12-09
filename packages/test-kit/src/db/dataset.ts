@@ -232,6 +232,16 @@ export const SHORTLIST_ID_A = "00000000-0000-4000-8000-00000000ff30";
 export const PARTY_BLOCK_ID_B = "00000000-0000-4000-8000-00000000ff31";
 export const DATASET_BLOCK_REASON = "dataset_probe";
 
+/**
+ * 0340 (RUG fix-7, D99): one PURGED photo per draft campaign (withdrawn, its object removed: rows only,
+ * no object in Storage), so that T2 observes `propre` against account B. Inert: no place held, nothing
+ * for the purge task.
+ */
+export const CAMPAIGN_PHOTO_IDS = {
+  a: "00000000-0000-4000-8000-00000000ff32",
+  b: "00000000-0000-4000-8000-00000000ff33",
+} as const;
+
 export function isInternalRole(role: BusinessRoleName): boolean {
   return role === "agent" || role === "admin";
 }
@@ -574,6 +584,17 @@ export async function loadDataSet(migration: postgres.Sql): Promise<DataSet> {
       await tx`
         insert into campaigns.campaign_requested_items (campaign_id, slot, item_code)
         values (${campaign}, 1, ${rows.item}) on conflict do nothing`;
+      // 0340 (RUG fix-7): a purged photo of the draft (CAMPAIGN_PHOTO_IDS), inert
+      await tx`
+        insert into campaigns.campaign_photos
+          (id, campaign_id, advertiser_account_id, state, received_bytes, byte_size, width, height,
+           checksum, exif_stripped, stored_at, withdrawn_at, retention_due_at, purge_requested_at,
+           purged_at)
+        values (${CAMPAIGN_PHOTO_IDS[side]}, ${campaign}, ${accountIdOf("advertiser", side)},
+                'purged', 40000, 20000, 1080, 1350,
+                encode(sha256(${`t2-campaign-photo-${side}`}::bytea), 'hex'), true, now(), now(),
+                now(), now(), now())
+        on conflict do nothing`;
     }
     // 0216 (L2D): the storefront of each creator and one row in each of its lists, so that
     // `propre` is observable against account B; the T2 insert templates add other codes to A.

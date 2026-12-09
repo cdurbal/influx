@@ -1743,6 +1743,20 @@ est la plus largement corrigée de cette version.
 > politiques de lecture de la marque, d'un agent, d'un admin, de file 7 et des deux recherches de créateurs ; les
 > politiques de l'export, de l'effacement, des pistes et de la maintenance sont inchangées.
 
+> **Note du 2026-12-09 (RUG fix-7, D99, `0340`, signalé I-4).** Photos d'une campagne, **trois au plus**, facultatives
+> (`09` RG45) : table `campaigns.campaign_photos` (RLS forcée), une ligne par objet du compartiment **`portfolio`
+> réutilisé**, écrite avant l'objet ; clé générée par la base `campaign/<id>.webp` (ni compte, ni marque, ni campagne) ;
+> `campaign_id` et `advertiser_account_id` (FK composite vers la campagne de sa marque), état `uploading`, `stored`,
+> `withdrawn`, `purging`, `purged` (modèle de `0242`), `position` 1 à 3 tenue par une photo posée seulement (unique par
+> campagne, ordre de dépôt, compactée au retrait), octets reçus, taille, côtés et SHA-256 du WebP, dates de pose, de
+> retrait, de rétention (`portfolio_retention_days`) et de purge. Écrite par les seules portes de la marque
+> (`begin_campaign_photo_upload`, `discard_…`, `fail_…`, `store_campaign_photo`, `remove_own_campaign_photo`), en
+> brouillon et refusée seulement (55000 `campaign_not_editable`), quotas journaliers du seau `portfolio` partagés (54000) ;
+> une campagne retirée emporte ses photos (`withdraw_own_campaign`), la purge de `0242` les supprime à échéance,
+> l'effacement les passe en purge sur-le-champ ; l'export les liste sans clé. Lue par sa marque tant qu'elle lit la
+> campagne ; aucun droit créateur, agent ni admin (fix-9). Registre : `campaign.photo_deposited`,
+> `campaign.photo_withdrawn` (exportés).
+
 > **Note de modélisation.** Une colonne générée ne peut pas lire une autre table ; le caractère
 > sensible du secteur se lit donc par jointure sur `reference.sectors.is_sensitive`. C'est une
 > jointure sur une table de dix lignes : aucune raison de la dénormaliser. **`09` RG84 va plus

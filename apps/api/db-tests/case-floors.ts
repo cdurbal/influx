@@ -19,6 +19,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/campaigns-submission.test.ts": 33,
   // RUG fix-5 (D99): the withdrawal of a campaign never published, its door, its reads, its route (T14)
   "db-tests/campaigns-withdrawal.test.ts": 14,
+  // RUG fix-7 (D99): the photos of a campaign, their doors, quotas, purge, export, erasure, rights
+  "db-tests/campaigns-photos.test.ts": 11,
   // L3G-01 (L3G-T1): one path for the unknown and the excluded, a lock waited 1 s at most
   "db-tests/creator-profile-door.test.ts": 22,
   // L3G-04 (L3G-T4): the agents' identified door, TM12.5, T1-R by couple, T14, the journal

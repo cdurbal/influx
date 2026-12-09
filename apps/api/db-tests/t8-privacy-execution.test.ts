@@ -4406,6 +4406,8 @@ describe("L3B-T7 the campaigns of 0303 to 0305 in the export and the erasure (03
       reviews: [],
       snapshots: [],
       interventions: [],
+      // 0340 (RUG fix-7, D99): its photos, none here
+      photos: [],
       created_at: "2026-01-02T09:00:00.000Z",
       updated_at: expect.stringMatching(/Z$/),
     });

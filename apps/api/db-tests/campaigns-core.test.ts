@@ -978,6 +978,21 @@ describe("L3B-T3 the codes of Lot 3 and the closed lists (04 §4.3, modele §3)"
         severity: "info",
         export_class: "exported",
       },
+      // 0340 (RUG fix-7, D99): the brand puts a photo on its campaign, or withdraws it
+      {
+        code: "campaign.photo_deposited",
+        domain: "campaigns",
+        subject_type: "campaign_photo",
+        severity: "info",
+        export_class: "exported",
+      },
+      {
+        code: "campaign.photo_withdrawn",
+        domain: "campaigns",
+        subject_type: "campaign_photo",
+        severity: "info",
+        export_class: "exported",
+      },
       {
         code: "campaign.published",
         domain: "campaigns",
@@ -1109,7 +1124,7 @@ describe("L3B-T3 TM11: the Drizzle declaration of campaigns.ts has the columns o
       ),
     );
     // twelve tables of 0303, plus authorization_declaration_texts (0305), campaign_review_entries
-    // (0307), campaign_published_snapshots (0308), agent_interventions (0309)
-    expect(Object.keys(declared)).toHaveLength(16);
+    // (0307), campaign_published_snapshots (0308), agent_interventions (0309), campaign_photos (0340)
+    expect(Object.keys(declared)).toHaveLength(17);
   });
 });
