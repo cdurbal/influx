@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { HeroChromaFilter } from "./HeroChromaFilter";
 import { HeroConnectionCanvas } from "./HeroConnectionCanvas";
+import { HeroFluidAtmosphere } from "./HeroFluidAtmosphere";
 import { HeroOrbitPlanes } from "./HeroOrbitPlanes";
 
 export type HeroPointerState = {
@@ -87,6 +88,11 @@ export function HeroSpatialStage() {
       className="pointer-events-none absolute inset-0 hidden overflow-hidden perspective-hero-card lg:block"
     >
       <HeroChromaFilter />
+      <HeroFluidAtmosphere
+        stageRef={stageRef}
+        isVisibleRef={isVisibleRef}
+        pointerRef={pointerRef}
+      />
       <HeroConnectionCanvas
         stageRef={stageRef}
         planeRefs={planeRefs}
