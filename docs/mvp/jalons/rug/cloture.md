@@ -20,3 +20,13 @@ Grille `testeur`.
 **Prouver :** documentation seule pour le commit de clôture ; le hook régénère `INDEX.md`.
 **Arrêt si :** une case reste sans preuve ; un constat « bloquant » ou « jalon » reste ouvert ; un commit signalé par
 S n'a pas de marqueur.
+
+**I-4 (revue R, `expert-cybersecurite`, 2026-12-10 : 0 bloquant, aucun veto).** Commits à attester : 02 `b5086126`, 04
+`bbcb2a22`, 05 `0123dbc5`, 07 `e0e59a10`, 08 `d271056c`, 09 `ca5f1e15`, fix-5 `b03a522c`, fix-6 `9def80d0`, fix-7
+`36ff72e2`, fix-8 `dc69c9be`, fix-9 `f3fd1b34`, fix-10 `c4be8eaa`, fix-11 `ab80945e`, fix-12 `9519d72b`, fix-14
+`05efd365`, liens `a0ee90e8`. `fix-18` (porte, si A) : I-4 dû, son SHA ajouté seulement après sa relecture par
+`expert-cybersecurite`. Corps du commit C, mot pour mot :
+```
+security-reviewed: 2026-12-10
+security-reviewed: 2026-12-10 covers b5086126 bbcb2a22 0123dbc5 e0e59a10 d271056c ca5f1e15 b03a522c 9def80d0 36ff72e2 dc69c9be f3fd1b34 c4be8eaa ab80945e 9519d72b 05efd365 a0ee90e8
+```

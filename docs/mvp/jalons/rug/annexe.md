@@ -207,3 +207,65 @@ et aperçu, places RU-26, écarts N1 à N3, textes anglais, états sans maquette
 +20 s du jalon et des ~+5 s de fix-1, accordé par la validation des lignes.
 
 ## Revue
+`testeur` et `expert-cybersecurite`, 2026-12-10, plage du jalon jusqu'à `a0ee90e8` (après F1). **Décompte : 0 bloquant ;
+4 « jalon »** (RUGS-1 = RUGT-1, RUGT-2 à 4) → `fix-15`, `fix-16`, `fix-19`, `fix-20` ; **5 avant production** (RUGS-2, 3,
+RUGT-5 à 7) ; **12 plus tard** (RUGS-4 à 7, RUGT-8 à 15). Aucun veto. RUGS-2 → `fix-18` (arbitrage ci-dessous) ;
+RUGT-7 et RUGT-15 → `fix-17` (pour que `pnpm check` de C ne bute pas sur un rouge de hasard). Lignes `fix` à valider.
+Vérifié sans constat (sécurité) : retrait D99 (porte, RLS, registre, gel), portes des photos, IDOR fermé, relais
+(empreinte `09d7e1a3…`), ré-encodage, D60, D78, front (sources `data:`), RUG-T1 et T16 verts.
+
+| Id | Gravité | Fichier:ligne | Constat | Décision |
+|---|---|---|---|---|
+| RUGS-1 = RUGT-1 | jalon | `apps/api/db-tests/campaigns-photos.test.ts:1019-1020, 1078-1079` | Lecture agent et admin sans borne : photos `stored` d'e2e interrompus en base locale, 4 lignes au lieu de 2 ; CI verte (base neuve) ; aucun effet de sécurité | `fix-15` |
+| RUGT-2 | jalon | `e2e/support/campaign-calendar.ts:6` ; `creator-campaigns.spec.ts:92-100, 177-181` | Graine et attente en jour UTC + 10, écran en jour civil local (`campaign-view.ts:460`, `campaign-record-view.ts:44`) : « 9 jours » entre 00:00 et 01:00 à Paris (02:00 l'été) ; défaut du test | `fix-16` |
+| RUGT-3 | jalon | annexe l. 30-32, 205-207 ; `run.md` ; corps de commit | Budget e2e en trois comptes contradictoires | `fix-20` (docs), mesure en C |
+| RUGT-4 | jalon | `e2e/visual/app-deviations.ts:1027` ; `tests/visual-compare.test.ts:802-807` | 179 écarts `RUG-…` toujours `submitted` après F1 (Q3 accepté) ; garde assouplie ; aucune ligne des couples RUG en `06b` §7 | `fix-19`, avant C |
+| RUGS-2 | avant production | `apps/backoffice/src/components/CampaignPhotosBlock.tsx`, `CampaignReviewEntryScreen.tsx` ; `0313:371` | Lecture au geste et aucune porte : un agent peut publier une photo jamais vue (numéro, QR code, montant), l'examen humain étant le seul contrôle (D99 (b), D46, D78) | `fix-18`, question au fondateur |
+| RUGS-3 | avant production | `48cee3cb` (`gsap`) ; `dc6b4c5f` (`skills-lock.json`) | `pnpm audit` à la porte de `production` ; skill tierce épinglée : vérifier qu'elle reste hors de la chaîne de build | reliquat (C) |
+| RUGT-5 | avant production | `tests/campaign-preview-view.test.ts` (`ca5f1e15`) | Plancher baissé de 18 à 13, contre la lettre de l'invariant 15 ; garanties reprises par `campaign-read-view.test.ts:308` | à entériner en C |
+| RUGT-6 | avant production | `lock_own_campaign`, `FOR UPDATE`, 23505 | Aucun test de concurrence retrait, publication, prise d'un agent, ni deux dépôts simultanés de la 3e photo | « non couvert » au reliquat |
+| RUGT-7 | avant production | `apps/api/tests/brevo-transactional.test.ts:134-142, 218-241` | Deux cas instables sous charge (`timeoutMs: 100` contre la réception par la doublure, borne `< 900`) ; hors RUG | `fix-17` |
+| RUGS-4 | plus tard | `0341:381-390` | Contexte `campaign_record` déclaratif : tout agent aal2 lit les photos d'un brouillon jamais soumis ; moindre privilège : `submitted_at is not null` (1 h) | reliquat |
+| RUGS-5 | plus tard | `GET /v1/me/campaigns/:id/photos/:photoId/image` | Sans plafond par adresse (régime de la lecture propriétaire du portfolio) ; `MEMBER_ROUTE_ADDRESS_RATES` si l'usage le justifie | reliquat |
+| RUGS-6 | plus tard | D99 (4) (a) ; export | Campagne retirée gardée sans durée jusqu'à l'effacement ; export des photos en métadonnées seules : rétention, portabilité (`expert-conformite-rgpd`, Lot 6) | reliquat |
+| RUGS-7 | plus tard | fix-3 (`DateField`, G8) ; `35a20bf3` (`shell-classes.ts`) | Invariant 2 : `apps/backoffice/src` touché hors D99 ; `35a20bf3` sans ligne dans `run.md` | écart consigné en C |
+| RUGT-8 | plus tard | RG26 ; `campaign-record-view.ts:44` | Grisé RG26 au jour UTC (serveur), jours restants au jour local du lecteur : 1 jour d'écart au plus | `06b` (C) |
+| RUGT-9 | plus tard | `use-campaign.ts` (`adopt`, `missingShownOf`) | Erreur « requis » encore affichée après correction jusqu'à la réponse (~600 ms + aller-retour), contre C19 | reliquat |
+| RUGT-10 | plus tard | `campaigns-withdrawal` + `campaigns-photos` | Premier run combiné : crochet en échec (14 cas sautés, 428 s), non reproduit | reliquat |
+| RUGT-11 | plus tard | `CampaignPhotosBlock.tsx` | Sans test unitaire (couvert par `campaign-review.spec.ts:206`) | reliquat |
+| RUGT-12 | plus tard | `1523aae0` (fix-13) | Le corps ne liste pas l'assertion remplacée du titre des photos (« (facultatif) ») | reliquat |
+| RUGT-13 | plus tard | route des photos, `reencodePortfolio` | SVG, HTML polyglotte, dimensions géantes : hérités, non retestés ici | reliquat |
+| RUGT-14 | plus tard | run 48425709445, « Static checks » | Annotation « exit code 1 » sur un job vert (signal I-4 probable) | à confirmer en C |
+| RUGT-15 | plus tard | `apps/web/tests/case-floors.ts:60` | Plancher de `relay.test.ts` à 80 contre 81 exécutés (cas de 8 Mio de fix-11) | `fix-17` |
+
+### Jalon (détail)
+- **RUGS-1 = RUGT-1 · `fix-15`.** `select id from campaigns.campaign_photos` sans borne, puis `toEqual(both)` : l'agent et
+  l'admin lisent à bon droit (`campaign_photos_internal_select`, 0341) les 2 photos laissées par des e2e interrompus
+  (comptes `@example`, campagnes `pending_review`). Correctif : borner à `campaign_id = any(<campagnes du jeu>)` ou
+  comparer sur `CAMPAIGN_PHOTO_IDS` ; `test:db` du domaine photos relancé.
+- **RUGT-2 · `fix-16`.** Vu à 00:25 heure de Paris (« attendu 10 jours, reçu 9 jours »). Correctif : attentes d'un délai
+  affiché tirées du jour civil local (`localCivilDateIn`) ou `timezoneId: "UTC"` au contexte ; relancer `RUG-fix-12` et
+  `RUG-fix-1` de `creator-campaigns`, non mesurés ; vérifier de même `brand-campaign.spec.ts:1220-1271`.
+- **RUGT-3 · `fix-20`.** Annexe : fix-4 +3 s, fix-11 +3, fix-12 +3, fix-10 +2, fix-14 +2 (+16, ~+5 fix-1, +20 jalon) ;
+  corps : fix-4 +5,7, fix-11 ~+5, fix-12 ~+5 ; `run.md` : fix-11 et fix-12 « +8 s ». Mesure locale (2 workers) : RUG-fix-4
+  4,5 s ; RUG-fix-11 7,5 s ; photos du backoffice 3,0 s ; RUG-fix-1 (états) 1,7 s ; RUG-T2 4,7 s ; calendrier de fix-3 dans
+  « L3B-E2 budget » (12,2 s) ; fix-6 dans le cas des états (5,2 s). En C : médiane des rapports JSON
+  (`packages/test-kit/src/e2e-durations.ts`) sur les cas ajoutés (02 à 09, fix-1, 3, 4, 6, 10, 11, 12, 14) contre le run
+  47750672053 (320 s) ; le fondateur entérine par écrit le chiffre et un éventuel dépassement.
+- **RUGT-4 · `fix-19`.** F1 a accepté Q3 : `rug()` en `granted` par cause (modèle RUF), une ligne en `06b` §7, assertion
+  resserrée à `granted` ; recalage éventuel des couples dans ce commit `test(web)`, avant celui de clôture.
+
+### Question au fondateur (RUGS-2, `fix-18`)
+La file 7 ouvre les photos au geste (fix-10) ; rien n'empêche de publier une campagne dont une photo n'a jamais été
+ouverte, alors que l'examen humain est le seul contrôle de leur contenu (D99 (4) (b)).
+- **A (proposée, `fix-18`)** : la publication est refusée (`photos_unread`) tant que l'agent qui décide n'a pas ouvert
+  chaque photo depuis la dernière soumission (ligne `campaign.photo_read`, contexte `review_entry`) ; refuser reste
+  possible sans lecture. Base, API, backoffice : 0,5 à 1 j, I-4 dû.
+- **B** : les photos s'affichent d'elles-mêmes à l'ouverture de l'entrée, sous la prise en charge vivante (une ligne de
+  registre par photo), sans porte ; contrôle unique, mais abandonne la lecture au geste de fix-10.
+- **Report** : risque accepté sur `main`, RUGS-2 au reliquat avant production.
+Réponse attendue : A, B ou report. B réécrit `fix-18` ; report : `fix-18` `ignoré`.
+
+### À la clôture (C)
+I-4 : liste et lignes d'attestation dans `cloture.md`. À solder ou reporter par C : RUGS-3, RUGS-7, RUGT-5, RUGT-6,
+RUGT-8, RUGT-14 ; le reste du « plus tard » au reliquat (`21` §8), une ligne par groupe.
