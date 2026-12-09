@@ -29,8 +29,8 @@
 // published replaces the button by the notice of D86; a sending is told once by E07.7 (E07.6-T01 to T03, E07.7-T01).
 // RUG-fix-4 (F1 return 3): a field left after an entry, and the fields of a step left, are marked in the page with the
 // review's message, from the API's count of what is missing; a field only crossed and the first display mark nothing.
-// RUG-fix-11 (F1 return 4, D99): the fold of step 1 holds the photos of the campaign, up to three, none required: the
-// deposit through the real API, the tile gone at three, the removal confirmed, the refusals told, the file name nowhere,
+// RUG-fix-11 (F1 return 4, D99), RUG-fix-13 (founder, 2026-12-09): the photos of the campaign follow the public summary
+// of step 1, always shown and told « (facultatif) », up to three, none required: the deposit through the real API, the tile gone at three, the removal confirmed, the refusals told, the file name nowhere,
 // the calls of the gestures the only ones (RUG-T3), the photos counted at the review, a campaign sent meanwhile frozen.
 import { statSync } from "node:fs";
 import { connectAsMigrationRole } from "@influx/test-kit/db";
@@ -749,7 +749,7 @@ function campaignCallShapes(calls: readonly string[]): string[] {
   );
 }
 
-test("RUG-fix-11: the photos of a campaign, three at most and none required, in the fold of step 1: deposited, opened, removed after a confirmation, refused with their words, counted at the review, in French at 375 px, then in English at 1 440 px, a campaign sent meanwhile frozen (D99, RG45, RUG-T3, RUG-AX)", async ({
+test("RUG-fix-11: the photos of a campaign, three at most and none required, after the public summary of step 1 and never folded: deposited, opened, removed after a confirmation, refused with their words, counted at the review, in French at 375 px, then in English at 1 440 px, a campaign sent meanwhile frozen (D99, RG45, RUG-T3, RUG-AX)", async ({
   page,
 }) => {
   const fr = COPY.fr;
@@ -797,14 +797,34 @@ test("RUG-fix-11: the photos of a campaign, three at most and none required, in 
       }),
     });
 
-  // The fold « Facultatif » counts the photos with the three fields it already held; the tile reads the sentence of the
-  // review and the label of the layer before a first deposit; no photo is asked (nothing missing for it).
+  // RUG-fix-13: the photos come right after the public summary, before the brief, shown with the fold closed and told
+  // « (facultatif) »; the fold counts its three fields only. The tile reads the sentence of the review and the label of
+  // the layer before a first deposit; no photo is asked (nothing missing for it).
   await open(page, `/fr/campagnes/${id}?step=1`);
-  await page.locator("[data-fold] > summary").click();
+  await expect(page.locator("[data-fold]")).not.toHaveAttribute("open");
   await expect(page.locator("[data-fold] > summary")).toContainText(
-    filled(fr.wizard.fold, { count: 4 }),
+    filled(fr.wizard.fold, { count: 3 }),
   );
-  await expect(group.getByText(fr.photos.title, { exact: true })).toBeVisible();
+  await expect(
+    page.locator("[data-fold] [data-section=campaign-photos]"),
+  ).toHaveCount(0);
+  expect(
+    await page.evaluate(() => {
+      const summary = document.getElementById("campaign-publicSummary");
+      const brief = document.getElementById("campaign-brief");
+      const photos = document.querySelector("[data-section=campaign-photos]");
+      const follows = (a: Node | null, b: Node | null) =>
+        a !== null &&
+        b !== null &&
+        (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+      return follows(summary, photos) && follows(photos, brief);
+    }),
+  ).toBe(true);
+  await expect(
+    group.getByText(`${fr.photos.title} (${fr.field.optional})`, {
+      exact: true,
+    }),
+  ).toBeVisible();
   await expect(group.getByText(fr.photos.notice)).toBeVisible();
   await expect(group.getByText(fr.photos.help)).toBeVisible();
   await expect(tile).toHaveAccessibleName(fr.photos.add);
@@ -951,8 +971,11 @@ test("RUG-fix-11: the photos of a campaign, three at most and none required, in 
   // again), and a campaign sent meanwhile no longer takes a photo: the screen reads it and shows its record, frozen.
   await page.setViewportSize({ width: 1440, height: 900 });
   await open(page, `/en/campaigns/${id}?step=1`);
-  await page.locator("[data-fold] > summary").click();
-  await expect(group.getByText(en.photos.title, { exact: true })).toBeVisible();
+  await expect(
+    group.getByText(`${en.photos.title} (${en.field.optional})`, {
+      exact: true,
+    }),
+  ).toBeVisible();
   await expect(items).toHaveCount(2);
   await expect(
     group.getByText(PHOTOS_COUNT.en(2), { exact: true }),
@@ -979,7 +1002,6 @@ test("RUG-fix-11: the photos of a campaign, three at most and none required, in 
     completeCampaignBody("A trial of our new skincare range"),
   );
   await open(page, `/en/campaigns/${sentId}?step=1`);
-  await page.locator("[data-fold] > summary").click();
   await expect(tile).toBeVisible();
   const submitted = await page.request.post(
     `/api/v1/me/campaigns/${sentId}/submit`,

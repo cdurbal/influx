@@ -737,7 +737,7 @@
     "count": "{count, plural, =0 {Aucune photo déposée} one {# photo déposée} other {# photos déposées}} sur 3",
     "full": "Vous avez déposé 3 photos, le maximum : retirez-en une pour en changer.",
     "notice": "Les photos sont examinées avec la campagne par l'équipe INFLUX. N'y montrez ni coordonnées ni prix.",
-    "help": "Facultatif. PNG, JPEG ou WebP, 8 Mo au plus, 320 px au moins sur le plus grand côté. Les informations cachées du fichier (lieu, appareil) sont retirées au dépôt.",
+    "help": "PNG, JPEG ou WebP, 8 Mo au plus, 320 px au moins sur le plus grand côté. Les informations cachées du fichier (lieu, appareil) sont retirées au dépôt.",
     "close": "Fermer",
     "retry": "Réessayer le dépôt",
     "removeNamed": "Retirer la photo {position}",

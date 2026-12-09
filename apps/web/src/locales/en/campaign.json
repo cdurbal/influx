@@ -737,7 +737,7 @@
     "count": "{count, plural, =0 {No photo uploaded} one {# photo uploaded} other {# photos uploaded}} of 3",
     "full": "You have uploaded 3 photos, the maximum: remove one to change it.",
     "notice": "The photos are reviewed with the campaign by the INFLUX team. Show no contact details and no price in them.",
-    "help": "Optional. PNG, JPEG or WebP, 8 MB at most, 320 px at least on the longest side. The hidden information of the file (place, device) is removed on upload.",
+    "help": "PNG, JPEG or WebP, 8 MB at most, 320 px at least on the longest side. The hidden information of the file (place, device) is removed on upload.",
     "close": "Close",
     "retry": "Try the upload again",
     "removeNamed": "Remove photo {position}",

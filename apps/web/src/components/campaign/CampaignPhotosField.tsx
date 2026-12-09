@@ -1,7 +1,7 @@
 "use client";
 
-// The photos of a campaign, in the fold « Facultatif » of step 1 (E07.1, C45 `edit`; docs/mvp/09 RG45; D99; jalons/rug,
-// fix-11): up to three, none required, as a grid of 4 / 3 thumbnails each named by its place and its state and opened
+// The photos of a campaign, right after the public summary of step 1, always shown and told « (facultatif) » as the
+// delivery date is (E07.1, C45 `edit`; docs/mvp/09 RG45; D99; jalons/rug, fix-11, fix-13): up to three, none required, as a grid of 4 / 3 thumbnails each named by its place and its state and opened
 // in its dialog (C27), the dashed tile of the deposit while fewer than three and while the campaign is written (a
 // draft or a refused one). Under the grid, always, the sentence that the photos are read with the campaign and carry
 // no contact and no price (RG45, D78), the formats, the count, the full notice, and the failure of a deposit. It
@@ -12,7 +12,10 @@ import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, type ChangeEvent } from "react";
 import { useAnnouncer } from "@/components/member/ui/Announcer";
 import { Button } from "@/components/member/ui/Button";
-import { MEMBER_FIELD_HELP_CLASSES } from "@/components/member/ui/field-classes";
+import {
+  MEMBER_FIELD_HELP_CLASSES,
+  MEMBER_FIELD_REQUIRED_CLASSES,
+} from "@/components/member/ui/field-classes";
 import {
   PortfolioGrid,
   portfolioThumbId,
@@ -39,6 +42,9 @@ export function CampaignPhotosField({
   stepLayerId: string;
 }) {
   const t = useTranslations("campaign.photos");
+  const tField = useTranslations("campaign.field");
+  // « (facultatif) » after the title, as Field.tsx tells an optional field outside a fold (the delivery date).
+  const optionalText = ` (${tField("optional")})`;
   const announce = useAnnouncer();
   const ids = useId();
   const titleId = `${ids}-title`;
@@ -136,6 +142,7 @@ export function CampaignPhotosField({
     >
       <p id={titleId} className="text-md font-semibold text-text-primary">
         {t("title")}
+        <span className={MEMBER_FIELD_REQUIRED_CLASSES}>{optionalText}</span>
       </p>
       <input
         ref={picker}

@@ -1,15 +1,15 @@
 "use client";
 
 // Step 1 of the wizard of a campaign, « L'offre » (E07.1; docs/mvp/17 §4.3; 09 RG16 to RG27, RG110; jalons/rug, commit
-// 02, modele-ux.md §2, modele-secu.md §1): the title, the type, the public summary, the brief, the product and its
-// category, visible without a fold; then the fold « Facultatif » with the key messages (1 to 5, E07-Q5), the
+// 02, modele-ux.md §2, modele-secu.md §1): the title, the type, the public summary, the photos, the brief, the product
+// and its category, visible without a fold; then the fold « Facultatif » with the key messages (1 to 5, E07-Q5), the
 // prohibitions and, in the box of what is never published (C24), the internal reference. One label of the layer for
 // the step (« Public », C14 `wrap`), described by each of its fields (E07-Q12); the box carries its own. Every free text
 // says when it holds what RG21 to RG23 forbid (a contact, a link, an amount) under the field (C19), a warning that
 // blocks nothing. The minimums of the texts are the domain's, told in their help (E07-Q10). The product sent and its
-// value are step 4's (RUG-A §2). The fold also holds the photos of the campaign (up to three, none required, D99, fix-11,
-// CampaignPhotosField.tsx): the one place where a file is asked (RG45 as D99 amends it), never a contact nor a price; no
-// amount typed (D78). Fields display the draft and report a change: the rules are campaign-view.ts's and apps/api's.
+// value are step 4's (RUG-A §2). The photos of the campaign (up to three, none required, D99, fix-11,
+// CampaignPhotosField.tsx) follow the public summary, always shown, never folded (founder, F1 of RUG, 2026-12-09): the
+// one place where a file is asked (RG45 as D99 amends it), never a contact nor a price; no amount typed (D78). Fields display the draft and report a change: the rules are campaign-view.ts's and apps/api's.
 import { useTranslations } from "next-intl";
 import { Disclosure } from "@/components/member/ui/Disclosure";
 import { FieldGrid } from "@/components/member/ui/Field";
@@ -44,9 +44,6 @@ export const OFFER_FOLD_KEYS = [
   "restrictions",
   "internalReference",
 ] as const satisfies readonly DraftKey[];
-
-/** What the fold holds in all: those three fields and the photos of the campaign (D99), which are no field of the draft. */
-export const OFFER_FOLD_COUNT = OFFER_FOLD_KEYS.length + 1;
 
 export function CampaignOfferFields({
   draft,
@@ -121,6 +118,11 @@ export function CampaignOfferFields({
           [draft.publicSummary],
         )}
       />
+      <CampaignPhotosField
+        state={photos}
+        editable={photosEditable}
+        stepLayerId={stepLayerId}
+      />
       <TextAreaField
         id={controlIdOf("brief")}
         name="brief"
@@ -172,7 +174,7 @@ export function CampaignOfferFields({
       </FieldGrid>
       <Disclosure
         variant="optional"
-        summary={t("wizard.fold", { count: OFFER_FOLD_COUNT })}
+        summary={t("wizard.fold", { count: OFFER_FOLD_KEYS.length })}
         forceOpen={foldForced}
         data-fold=""
       >
@@ -199,11 +201,6 @@ export function CampaignOfferFields({
               t("fields.restrictions.help"),
               [draft.restrictions],
             )}
-          />
-          <CampaignPhotosField
-            state={photos}
-            editable={photosEditable}
-            stepLayerId={stepLayerId}
           />
           <InternalReferenceBox draft={draft} errors={errors} change={change} />
         </div>
