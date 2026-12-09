@@ -29,7 +29,7 @@ export async function HeroAudienceDoors({
         className,
       )}
     >
-      <div className="flex flex-col items-start gap-2 lg:items-center">
+      <div className="flex w-full flex-col items-start gap-2 sm:w-auto lg:items-center">
         <p
           id={advertiserLineId}
           className="text-xs font-semibold uppercase tracking-overline text-text-tertiary"
@@ -40,11 +40,12 @@ export async function HeroAudienceDoors({
           href={memberPageHref("signupAdvertiser", locale)}
           variant="primary"
           aria-describedby={advertiserLineId}
+          className="w-full sm:w-auto"
         >
           {t("cta.advertiser")}
         </LinkButton>
       </div>
-      <div className="flex flex-col items-start gap-2 lg:items-center">
+      <div className="flex w-full flex-col items-start gap-2 sm:w-auto lg:items-center">
         <p
           id={creatorLineId}
           className="text-xs font-semibold uppercase tracking-overline text-text-tertiary"
@@ -55,6 +56,7 @@ export async function HeroAudienceDoors({
           href={memberPageHref("signupCreator", locale)}
           variant="secondary"
           aria-describedby={creatorLineId}
+          className="w-full sm:w-auto"
         >
           {t("cta.creator")}
         </LinkButton>

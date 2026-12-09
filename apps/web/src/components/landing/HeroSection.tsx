@@ -30,7 +30,7 @@ export async function HeroSection() {
 
       <div
         data-hero-core=""
-        className="relative z-(--z-raised) mx-auto flex w-full max-w-(--container-narrow) flex-col items-start gap-4 px-page-gutter py-section-header text-left lg:items-center lg:px-4 lg:text-center"
+        className="relative z-(--z-raised) mx-auto flex w-full max-w-(--container-narrow) flex-col items-start gap-4 px-page-gutter py-section-header text-left lg:items-center lg:px-9 lg:text-center xl:px-4"
       >
         <p
           aria-hidden="true"
