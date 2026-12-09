@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>INFLUX — Creative Reset 02 : SPATIAL CONSTELLATION (3D Orbit & Live Flux)</title>
+    <style>
+      @font-face { font-family: "Manrope"; src: url("../../../packages/ui/src/styles/fonts/manrope-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+      @font-face { font-family: "Source Sans 3"; src: url("../../../packages/ui/src/styles/fonts/source-sans-3-latin-wght-normal.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+
+      :root {
+        --bg-page: #0a0a0a;
+        --brand: #1dd68a;
+        --brand-hover: #4de4a6;
+        --text-primary: #f5f5f7;
+        --text-secondary: #a1a1aa;
+        --text-tertiary: #86868f;
+        --gutter: clamp(20px, 4vw, 52px);
+        --font-display: "Manrope", system-ui, sans-serif;
+        --font-body: "Source Sans 3", system-ui, sans-serif;
+      }
+
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { height: 100%; background: var(--bg-page); color: var(--text-primary); font-family: var(--font-body); overflow-x: hidden; }
+      img { display: block; width: 100%; height: 100%; object-fit: cover; }
+      a { color: inherit; text-decoration: none; }
+
+      header {
+        position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+        background: linear-gradient(180deg, rgba(10,10,10,0.9) 0%, rgba(10,10,10,0) 100%);
+        padding: 0 var(--gutter);
+      }
+      .header-inner { display: flex; align-items: center; height: 74px; gap: 28px; max-width: 1440px; margin-inline: auto; }
+      .logo { font-family: var(--font-display); font-size: 20px; font-weight: 800; letter-spacing: 0.08em; }
+      nav { display: flex; gap: 24px; margin-left: 16px; font-size: 14px; color: rgba(245,245,247,0.72); }
+      .header-actions { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        min-height: 46px; padding: 0 24px; border-radius: 999px;
+        font-family: var(--font-display); font-size: 14px; font-weight: 700;
+        border: 1px solid transparent; cursor: pointer;
+        transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s, border-color 0.2s;
+      }
+      .btn:hover { transform: translateY(-2px); }
+      .btn-primary { background: var(--brand); color: #0a0a0a; box-shadow: 0 0 32px rgba(29,214,138,0.28); }
+      .btn-primary:hover { background: var(--brand-hover); }
+      .btn-secondary { border-color: rgba(245,245,247,0.34); background: rgba(14,14,16,0.65); backdrop-filter: blur(12px); color: var(--text-primary); }
+      .btn-secondary:hover { border-color: var(--text-primary); }
+      .btn-text { background: none; color: rgba(245,245,247,0.82); padding: 0 12px; }
+      .lang-pill { border: 1px solid rgba(255,255,255,0.2); border-radius: 999px; padding: 6px 12px; font-size: 12px; }
+
+      /* FULL-VIEWPORT 3D SPATIAL UNIVERSE */
+      .spatial-hero {
+        position: relative; width: 100vw; min-height: 100vh;
+        display: flex; align-items: center; justify-content: center;
+        overflow: hidden; perspective: 1400px;
+        background: radial-gradient(circle at 50% 50%, #101915 0%, #0a0a0a 65%);
+      }
+
+      /* Live Connection Fluxes & Particle Field Canvas */
+      #flux-canvas {
+        position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none;
+      }
+
+      /* 3D Spatial Camera World */
+      .world-3d {
+        position: absolute; inset: 0; z-index: 4;
+        transform-style: preserve-3d;
+        pointer-events: none;
+      }
+
+      .orbit-plane {
+        position: absolute; pointer-events: auto;
+        border-radius: 16px; overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: #131315;
+        box-shadow: 0 30px 70px rgba(0, 0, 0, 0.78);
+        transition: border-color 0.3s, box-shadow 0.3s, filter 0.3s;
+        will-change: transform;
+      }
+      .orbit-plane:hover {
+        border-color: var(--brand);
+        box-shadow: 0 0 40px rgba(29, 214, 138, 0.25), 0 36px 80px rgba(0, 0, 0, 0.9);
+        z-index: 15 !important;
+      }
+      .orbit-plane img { transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+      .orbit-plane:hover img { transform: scale(1.06); }
+
+      /* 360-degree Spatial Perimeter Placement (NO right-side card cluster!) */
+      .p-1 { left: 4%; top: 13%; width: 175px; aspect-ratio: 3/4; opacity: 0.92; }
+      .p-2 { right: 5%; top: 12%; width: 220px; aspect-ratio: 4/3; opacity: 0.92; }
+      .p-3 { left: 2%; bottom: 10%; width: 210px; aspect-ratio: 4/3; opacity: 0.88; }
+      .p-4 { right: 4%; bottom: 9%; width: 180px; aspect-ratio: 3/4; opacity: 0.92; }
+      .p-5 { left: 20%; top: 9%; width: 135px; aspect-ratio: 1/1; opacity: 0.58; filter: brightness(0.85); }
+      .p-6 { right: 22%; bottom: 7%; width: 150px; aspect-ratio: 4/3; opacity: 0.62; filter: brightness(0.85); }
+      .p-7 { left: 19%; bottom: 6%; width: 126px; aspect-ratio: 3/4; opacity: 0.56; filter: brightness(0.85); }
+
+      /* Optical Center Core — Monumental Centered Copy */
+      .center-core {
+        position: relative; z-index: 20;
+        max-width: 780px; width: 100%; padding: 48px 36px; text-align: center;
+        display: flex; flex-direction: column; align-items: center;
+        background: radial-gradient(circle at 50% 50%, rgba(10, 10, 10, 0.92) 0%, rgba(10, 10, 10, 0.72) 58%, rgba(10, 10, 10, 0) 100%);
+      }
+      .signal-chip {
+        display: inline-flex; align-items: center; gap: 9px;
+        padding: 8px 16px; border-radius: 999px; margin-bottom: 18px;
+        background: rgba(19, 19, 21, 0.88); border: 1px solid rgba(29, 214, 138, 0.5);
+        box-shadow: 0 0 28px rgba(29, 214, 138, 0.16);
+        font-family: var(--font-display); font-size: 13px; font-weight: 600;
+      }
+      .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--brand); }
+      .overline {
+        font-family: var(--font-display); font-size: 12px; font-weight: 700;
+        letter-spacing: 0.18em; text-transform: uppercase; color: var(--brand);
+      }
+      h1 {
+        font-family: var(--font-display); font-size: clamp(32px, 4.1vw, 56px);
+        font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; margin-top: 12px;
+      }
+      .muted { color: var(--text-secondary); font-weight: 500; }
+      .hero-lead { font-size: 17px; color: rgba(245, 245, 247, 0.8); max-width: 56ch; margin-top: 18px; line-height: 1.55; }
+      .doors { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 26px; }
+      .door-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+      .door-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-tertiary); font-weight: 600; }
+      .reassurance { margin-top: 20px; font-size: 13px; color: var(--text-secondary); }
+
+      /* Mobile Bespoke Layout */
+      .mobile-strip { display: none; }
+      @media (max-width: 1023px) {
+        nav, .header-actions .btn { display: none; }
+        .spatial-hero { flex-direction: column; justify-content: flex-start; padding: 92px var(--gutter) 44px; min-height: 100svh; }
+        .world-3d { display: none; }
+        .center-core { padding: 0; text-align: left; align-items: flex-start; background: none; }
+        h1 { font-size: 31px; }
+        .doors { width: 100%; justify-content: flex-start; }
+        .door-col { width: 100%; align-items: flex-start; }
+        .door-col .btn { width: 100%; }
+        .mobile-strip {
+          position: relative; z-index: 10; margin-top: 28px; width: 100%;
+          display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+        }
+        .mobile-strip .m-card { border-radius: 14px; overflow: hidden; aspect-ratio: 3/4; border: 1px solid rgba(255,255,255,0.12); }
+        .mobile-strip .m-card:nth-child(2) { transform: translateY(-10px); border-color: rgba(29,214,138,0.45); }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="header-inner">
+        <a href="#" class="logo">INFLUX</a>
+        <nav aria-label="Navigation principale">
+          <a href="#methode">Méthode</a><a href="#createurs">Créateurs</a><a href="#cas-usage">Cas d’usage</a><a href="#tarifs">Tarifs</a><a href="#faq">FAQ</a>
+        </nav>
+        <div class="header-actions">
+          <a href="#inscription" class="btn btn-primary">Créer mon compte</a>
+          <a href="#inscription" class="btn btn-text">Me connecter</a>
+          <span class="lang-pill">FR</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="spatial-hero" aria-labelledby="hero-title">
+        <canvas id="flux-canvas" aria-hidden="true"></canvas>
+
+        <div class="world-3d" id="world-3d">
+          <div class="orbit-plane p-1" data-z="50" data-role="creator"><img src="./assets-v2/ed-editorial-creator-2.jpg" alt="Portrait éditorial de créateur mode" /></div>
+          <div class="orbit-plane p-2" data-z="70" data-role="brand"><img src="./assets-v2/ed-luxury-brand-2.jpg" alt="Campagne parfum de luxe sur fond noir" /></div>
+          <div class="orbit-plane p-3" data-z="40" data-role="creator"><img src="./assets/cand-filming-3.jpg" alt="Créateur en tournage avec ring light" /></div>
+          <div class="orbit-plane p-4" data-z="65" data-role="creator"><img src="./assets-v2/ed-sport-moody-2.jpg" alt="Portrait créateur sport en studio" /></div>
+          <div class="orbit-plane p-5" data-z="-60" data-role="brand"><img src="./assets/cand-beauty-1.jpg" alt="Produits cosmétiques de marque" /></div>
+          <div class="orbit-plane p-6" data-z="-40" data-role="brand"><img src="./assets-v2/ed-food-dark-2.jpg" alt="Direction artistique culinaire sombre" /></div>
+          <div class="orbit-plane p-7" data-z="-50" data-role="creator"><img src="./assets-v2/ed-travel-editorial-1.jpg" alt="Créateur voyage au coucher du soleil" /></div>
+        </div>
+
+        <div class="center-core" id="center-core">
+          <div class="signal-chip"><span class="dot" aria-hidden="true"></span> Nouvelle proposition reçue</div>
+          <p class="overline">Marketplace marques et créateurs</p>
+          <h1 id="hero-title">Marques et créateurs : <span class="muted">de la rencontre à l’accord, avec un commercial à vos côtés</span></h1>
+          <p class="hero-lead">Les marques trouvent des créateurs vérifiés, les créateurs des campagnes qui leur ressemblent. Un commercial INFLUX valide chaque mise en relation, participe aux échanges et prépare le contrat.</p>
+          <div class="doors">
+            <div class="door-col"><span class="door-label">Vous êtes une marque</span><a href="#campagne" class="btn btn-primary">Créer une campagne</a></div>
+            <div class="door-col"><span class="door-label">Vous créez du contenu</span><a href="#offres" class="btn btn-secondary">Recevoir des offres</a></div>
+          </div>
+          <p class="reassurance"><span style="color:var(--brand);">✓</span> Inscription gratuite. Commission INFLUX uniquement sur les collaborations conclues.</p>
+        </div>
+
+        <div class="mobile-strip" aria-hidden="true">
+          <div class="m-card"><img src="./assets-v2/ed-editorial-creator-2.jpg" alt="" /></div>
+          <div class="m-card"><img src="./assets-v2/ed-luxury-brand-2.jpg" alt="" /></div>
+          <div class="m-card"><img src="./assets/cand-filming-3.jpg" alt="" /></div>
+        </div>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const canvas = document.getElementById("flux-canvas");
+        const ctx = canvas.getContext("2d");
+        const planes = Array.from(document.querySelectorAll(".orbit-plane"));
+        const world = document.getElementById("world-3d");
+        let W = 0, H = 0, hoveredPlane = null;
+        const mouse = { x: 0.5, y: 0.5, px: 0, py: 0, active: false };
+
+        function resize() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          W = window.innerWidth; H = window.innerHeight;
+          canvas.width = W * dpr; canvas.height = H * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        window.addEventListener("resize", resize);
+        resize();
+
+        // Ambient spatial particles
+        const particles = Array.from({ length: 90 }, () => ({
+          x: Math.random() * W, y: Math.random() * H,
+          vx: (Math.random() - 0.5) * 0.32, vy: (Math.random() - 0.5) * 0.32,
+          r: Math.random() * 1.8 + 0.6, a: Math.random() * 0.5 + 0.15,
+        }));
+
+        planes.forEach((el) => {
+          el.addEventListener("mouseenter", () => { hoveredPlane = el; });
+          el.addEventListener("mouseleave", () => { hoveredPlane = null; });
+        });
+
+        // GSAP 3D Camera Inertia
+        if (window.gsap && !reduced && window.innerWidth >= 1024) {
+          gsap.from(".orbit-plane", { scale: 0.85, opacity: 0.01, duration: 0.8, stagger: 0.07, ease: "power3.out", clearProps: "opacity,scale" });
+          const rotY = gsap.quickTo(world, "rotationY", { duration: 0.9, ease: "power3.out" });
+          const rotX = gsap.quickTo(world, "rotationX", { duration: 0.9, ease: "power3.out" });
+          const planeMovers = planes.map((el) => ({
+            z: Number(el.dataset.z) || 30,
+            qx: gsap.quickTo(el, "x", { duration: 0.8, ease: "power3.out" }),
+            qy: gsap.quickTo(el, "y", { duration: 0.8, ease: "power3.out" }),
+          }));
+
+          window.addEventListener("pointermove", (e) => {
+            const nx = (e.clientX / W - 0.5) * 2;
+            const ny = (e.clientY / H - 0.5) * 2;
+            mouse.x = e.clientX; mouse.y = e.clientY; mouse.active = true;
+            rotY(nx * 5.5);
+            rotX(-ny * 4.5);
+            planeMovers.forEach(({ z, qx, qy }) => {
+              qx(nx * (z * 0.42));
+              qy(ny * (z * 0.32));
+            });
+          });
+        }
+
+        function draw(t) {
+          ctx.clearRect(0, 0, W, H);
+          const cx = W * 0.5, cy = H * 0.5;
+
+          // 1. Drifting emerald/pearl starfield particles
+          for (const p of particles) {
+            if (!reduced) {
+              p.x = (p.x + p.vx + W) % W;
+              p.y = (p.y + p.vy + H) % H;
+            }
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(29, 214, 138, ${p.a * 0.55})`;
+            ctx.fill();
+          }
+
+          // 2. Live Bezier Energy Arcs connecting 3D Photo Planes through INFLUX Center Hub
+          if (W >= 1024) {
+            const sec = t * 0.001;
+            planes.forEach((el, i) => {
+              const r = el.getBoundingClientRect();
+              const px = r.left + r.width * 0.5;
+              const py = r.top + r.height * 0.5;
+              const isFocus = hoveredPlane === el;
+              const mx = (px + cx) * 0.5 + Math.sin(sec + i) * 28 + (mouse.active ? (mouse.x - cx) * 0.08 : 0);
+              const my = (py + cy) * 0.5 + Math.cos(sec * 0.8 + i) * 24 + (mouse.active ? (mouse.y - cy) * 0.08 : 0);
+
+              ctx.beginPath();
+              ctx.moveTo(px, py);
+              ctx.quadraticCurveTo(mx, my, cx, cy);
+              ctx.strokeStyle = isFocus ? "rgba(29, 214, 138, 0.85)" : "rgba(29, 214, 138, 0.22)";
+              ctx.lineWidth = isFocus ? 2.2 : 1.1;
+              ctx.stroke();
+
+              // Luminous traveling pulse bead along the Bezier curve
+              if (!reduced) {
+                const u = ((sec * 0.32 + i * 0.17) % 1);
+                const bx = (1 - u) * (1 - u) * px + 2 * (1 - u) * u * mx + u * u * cx;
+                const by = (1 - u) * (1 - u) * py + 2 * (1 - u) * u * my + u * u * cy;
+                ctx.beginPath();
+                ctx.arc(bx, by, isFocus ? 4.2 : 2.6, 0, Math.PI * 2);
+                ctx.fillStyle = "#1dd68a";
+                ctx.shadowColor = "#1dd68a";
+                ctx.shadowBlur = 14;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+              }
+            });
+          }
+
+          if (!reduced) requestAnimationFrame(draw);
+        }
+        requestAnimationFrame(draw);
+      })();
+    </script>
+  </body>
+</html>

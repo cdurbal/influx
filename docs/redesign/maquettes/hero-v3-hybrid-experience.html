@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>INFLUX — Hero Variante 3 : Hybrid Experience</title>
+    <style>
+      @font-face { font-family: "Manrope"; src: url("../../../packages/ui/src/styles/fonts/manrope-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+      @font-face { font-family: "Source Sans 3"; src: url("../../../packages/ui/src/styles/fonts/source-sans-3-latin-wght-normal.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+
+      :root {
+        --bg-page: #0a0a0a; --bg-card: #131315; --bg-raised: #1a1a1d;
+        --brand: #1dd68a; --brand-hover: #4de4a6;
+        --text-primary: #f5f5f7; --text-secondary: #a1a1aa; --text-tertiary: #86868f;
+        --border-subtle: #1c1c1f; --border-default: #26262b;
+        --container: 1280px; --gutter: clamp(20px, 4vw, 48px);
+        --font-display: "Manrope", system-ui, sans-serif; --font-body: "Source Sans 3", system-ui, sans-serif;
+      }
+
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { background: var(--bg-page); color: var(--text-primary); font-family: var(--font-body); line-height: 1.55; overflow-x: hidden; }
+      img { display: block; width: 100%; height: 100%; object-fit: cover; }
+      a { color: inherit; text-decoration: none; }
+
+      .wrap { max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
+      header { position: sticky; top: 0; z-index: 40; background: rgba(10,10,10,0.88); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-subtle); }
+      .header-inner { display: flex; align-items: center; height: 72px; gap: 24px; }
+      .logo { font-family: var(--font-display); font-size: 20px; font-weight: 800; letter-spacing: 0.04em; }
+      nav { display: flex; gap: 20px; margin-left: 16px; font-size: 14px; color: var(--text-secondary); }
+      .header-actions { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+      .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 22px; border-radius: 999px; font-family: var(--font-display); font-size: 15px; font-weight: 600; border: 1px solid transparent; transition: transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease; cursor: pointer; }
+      .btn:hover { transform: translateY(-2px); }
+      .btn-primary { background: var(--brand); color: #0a0a0a; box-shadow: 0 0 26px rgba(29,214,138,0.22); }
+      .btn-primary:hover { background: var(--brand-hover); }
+      .btn-secondary { border-color: #74747c; color: var(--text-primary); background: rgba(255,255,255,0.03); }
+      .lang-pill { border: 1px solid var(--border-default); border-radius: 999px; padding: 6px 12px; font-size: 13px; color: var(--text-secondary); }
+
+      /* Hero Hybrid Experience */
+      .hero { position: relative; min-height: calc(100vh - 72px); display: flex; align-items: center; padding: clamp(28px, 4vw, 56px) 0; overflow: hidden; }
+      .atmosphere-dots {
+        position: absolute; inset: 0; pointer-events: none; opacity: 0.18;
+        background-image: radial-gradient(rgba(255,255,255,0.2) 1px, transparent 1px);
+        background-size: 26px 26px;
+        mask-image: radial-gradient(circle at 68% 48%, black 20%, transparent 72%);
+      }
+      .atmosphere-glow {
+        position: absolute; right: 4%; top: 5%; width: 560px; height: 560px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(29,214,138,0.16) 0%, rgba(29,214,138,0) 68%);
+        pointer-events: none; filter: blur(26px);
+      }
+      .hero-grid { position: relative; display: grid; grid-template-columns: 0.94fr 1.06fr; gap: clamp(28px, 4vw, 56px); align-items: center; }
+
+      .overline { font-family: var(--font-display); font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--brand); }
+      h1 { font-family: var(--font-display); font-size: clamp(32px, 3.6vw, 48px); font-weight: 800; letter-spacing: -0.025em; line-height: 1.08; margin-top: 12px; }
+      .muted { color: var(--text-secondary); font-weight: 500; }
+      .hero-lead { font-size: 17px; color: var(--text-secondary); margin-top: 18px; max-width: 50ch; }
+      .doors { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 24px; }
+      .door-col { display: flex; flex-direction: column; gap: 6px; }
+      .door-label { font-size: 12px; color: var(--text-tertiary); font-weight: 600; }
+      .reassurance { display: flex; align-items: center; gap: 10px; margin-top: 18px; font-size: 14px; color: var(--text-secondary); }
+      .check-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--brand); color: var(--brand); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; }
+
+      /* Hybrid Stage */
+      .hybrid-stage { position: relative; height: 560px; width: 100%; }
+      .connections-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
+      .beam-bg { fill: none; stroke: rgba(29, 214, 138, 0.25); stroke-width: 1.5; }
+      .beam-pulse { fill: none; stroke: #1dd68a; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 52 220; }
+
+      .h-card {
+        position: absolute; border-radius: 20px; overflow: hidden;
+        background: var(--bg-card); border: 1px solid rgba(255,255,255,0.12);
+        box-shadow: 0 32px 72px rgba(0,0,0,0.74);
+        will-change: transform;
+        transition: border-color 0.25s ease;
+      }
+      .h-card:hover { border-color: rgba(29,214,138,0.55); }
+      .h-card img { transition: transform 0.5s ease, filter 0.35s ease; }
+      .h-card:hover img { transform: scale(1.03); }
+
+      /* Video frame 9:14 (Creator) */
+      .h-phone {
+        right: 4%; top: 18px; width: 46%; aspect-ratio: 9/13.5; z-index: 3;
+        padding: 8px; border-radius: 26px; background: linear-gradient(155deg, #27272e, #0f0f12);
+      }
+      .h-phone-inner { position: relative; width: 100%; height: 100%; border-radius: 19px; overflow: hidden; }
+      .video-hud {
+        position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 14px;
+        background: linear-gradient(180deg, rgba(0,0,0,0.35) 0%, transparent 35%, rgba(0,0,0,0.55) 100%);
+      }
+      .hud-pill { display: inline-flex; align-items: center; gap: 6px; width: fit-content; padding: 5px 11px; border-radius: 999px; background: rgba(10,10,10,0.76); backdrop-filter: blur(8px); font-size: 12px; font-weight: 600; }
+
+      /* Brand Campaign card */
+      .h-brand { left: 0; top: 38px; width: 42%; aspect-ratio: 4/3; z-index: 2; }
+      /* Creator Editorial card */
+      .h-beauty { left: 6%; bottom: 26px; width: 34%; aspect-ratio: 3/4; z-index: 5; }
+
+      /* Mediation Node */
+      .h-hub {
+        position: absolute; left: 46%; top: 54%; transform: translate(-50%, -50%); z-index: 8;
+        display: inline-flex; align-items: center; gap: 10px; white-space: nowrap;
+        padding: 12px 20px; border-radius: 999px;
+        background: rgba(19, 19, 21, 0.94); backdrop-filter: blur(12px);
+        border: 1px solid rgba(29, 214, 138, 0.6);
+        box-shadow: 0 0 0 6px rgba(29, 214, 138, 0.1), 0 18px 42px rgba(0,0,0,0.75);
+        font-family: var(--font-display); font-size: 14px; font-weight: 700;
+      }
+      .hub-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--brand); }
+
+      @media (max-width: 960px) {
+        nav, .header-actions .btn { display: none; }
+        .hero { min-height: auto; padding: 28px 0 44px; }
+        .hero-grid { grid-template-columns: 1fr; gap: 28px; }
+        .hybrid-stage { height: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .connections-svg, .h-beauty { display: none; }
+        .h-card { position: relative; inset: auto; width: 100% !important; aspect-ratio: 4/5 !important; }
+        .h-phone { padding: 6px; border-radius: 18px; }
+        .h-phone-inner { border-radius: 13px; }
+        .h-hub { position: relative; left: auto; top: auto; transform: none; grid-column: span 2; justify-self: center; margin-top: 4px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap header-inner">
+        <a href="#" class="logo">INFLUX</a>
+        <nav aria-label="Navigation principale">
+          <a href="#methode">Méthode</a><a href="#createurs">Créateurs</a><a href="#cas-usage">Cas d’usage</a><a href="#tarifs">Tarifs</a><a href="#faq">FAQ</a>
+        </nav>
+        <div class="header-actions">
+          <a href="#inscription" class="btn btn-primary">Créer mon compte</a>
+          <a href="#inscription" class="btn btn-secondary">Me connecter</a>
+          <span class="lang-pill">FR</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="atmosphere-dots" aria-hidden="true"></div>
+        <div class="atmosphere-glow" aria-hidden="true"></div>
+        <div class="wrap hero-grid">
+          <div class="hero-copy">
+            <p class="overline">Marketplace marques et créateurs</p>
+            <h1 id="hero-title">Marques et créateurs : <span class="muted">de la rencontre à l’accord, avec un commercial à vos côtés</span></h1>
+            <p class="hero-lead">Les marques trouvent des créateurs vérifiés, les créateurs des campagnes qui leur ressemblent. Un commercial INFLUX valide chaque mise en relation, participe aux échanges et prépare le contrat.</p>
+            <div class="doors">
+              <div class="door-col"><span class="door-label">Vous êtes une marque</span><a href="#campagne" class="btn btn-primary">Créer une campagne</a></div>
+              <div class="door-col"><span class="door-label">Vous créez du contenu</span><a href="#offres" class="btn btn-secondary">Recevoir des offres</a></div>
+            </div>
+            <p class="reassurance"><span class="check-dot" aria-hidden="true">✓</span> Inscription gratuite. Commission INFLUX uniquement sur les collaborations conclues.</p>
+          </div>
+
+          <div class="hybrid-stage">
+            <svg class="connections-svg" viewBox="0 0 600 560" preserveAspectRatio="none" aria-hidden="true">
+              <path class="beam-bg" d="M 140 150 Q 210 240 276 302" />
+              <path class="beam-pulse" d="M 140 150 Q 210 240 276 302" />
+              <path class="beam-bg" d="M 140 430 Q 210 360 276 302" />
+              <path class="beam-pulse" d="M 140 430 Q 210 360 276 302" />
+              <path class="beam-bg" d="M 430 240 Q 350 270 276 302" />
+              <path class="beam-pulse" d="M 430 240 Q 350 270 276 302" />
+            </svg>
+
+            <div class="h-card h-brand" data-depth="0.22">
+              <img src="./assets/cand-beauty-1.jpg" alt="Produits cosmétiques de marque préparés pour une campagne" />
+            </div>
+
+            <div class="h-card h-phone" data-depth="0.32">
+              <div class="h-phone-inner">
+                <img src="./assets/cand-filming-3.jpg" alt="Créateur filmant face à un ring light avec son smartphone" />
+                <div class="video-hud" aria-hidden="true">
+                  <span class="hud-pill">▶ Format court</span>
+                  <span class="hud-pill">👁 1,2M</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="h-card h-beauty" data-depth="0.44">
+              <img src="./assets/cand-fashion-4.jpg" alt="Portrait éditorial de créatrice beauté en studio" />
+            </div>
+
+            <div class="h-hub" data-depth="0.52"><span class="hub-dot" aria-hidden="true"></span> Nouvelle proposition reçue</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+    <script>
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const finePointer = window.matchMedia("(pointer: fine)").matches;
+      if (window.gsap && !reduced) {
+        gsap.from(".hero-copy > *", { y: 14, opacity: 0.01, duration: 0.5, stagger: 0.06, ease: "power3.out", clearProps: "transform,opacity" });
+        gsap.from(".h-card", { y: 18, opacity: 0.01, duration: 0.55, stagger: 0.08, delay: 0.1, ease: "power3.out", clearProps: "transform,opacity" });
+        gsap.to(".beam-pulse", { strokeDashoffset: -272, duration: 2.5, repeat: -1, ease: "none" });
+
+        if (finePointer && window.innerWidth >= 1024) {
+          const items = Array.from(document.querySelectorAll("[data-depth]")).map((el) => ({
+            depth: Number(el.dataset.depth),
+            qx: gsap.quickTo(el, "x", { duration: 0.6, ease: "power3.out" }),
+            qy: gsap.quickTo(el, "y", { duration: 0.6, ease: "power3.out" }),
+          }));
+          window.addEventListener("pointermove", (e) => {
+            const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+            const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+            items.forEach(({ depth, qx, qy }) => { qx(nx * depth * 24); qy(ny * depth * 18); });
+          });
+        }
+      }
+    </script>
+  </body>
+</html>

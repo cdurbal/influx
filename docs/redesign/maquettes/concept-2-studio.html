@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>INFLUX — Concept 2 : Studio de Production & Scène Vivante</title>
+    <style>
+      @font-face {
+        font-family: "Manrope";
+        src: url("../../../packages/ui/src/styles/fonts/manrope-latin-wght-normal.woff2") format("woff2");
+        font-weight: 200 800;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Source Sans 3";
+        src: url("../../../packages/ui/src/styles/fonts/source-sans-3-latin-wght-normal.woff2") format("woff2");
+        font-weight: 200 900;
+        font-display: swap;
+      }
+
+      :root {
+        --bg-page: #0a0a0a;
+        --bg-muted: #111113;
+        --bg-card: #131315;
+        --bg-raised: #1a1a1d;
+        --brand: #1dd68a;
+        --brand-hover: #4de4a6;
+        --text-primary: #f5f5f7;
+        --text-secondary: #a1a1aa;
+        --text-tertiary: #86868f;
+        --border-subtle: #1c1c1f;
+        --border-default: #26262b;
+        --container: 1260px;
+        --gutter: clamp(20px, 4vw, 48px);
+        --font-display: "Manrope", system-ui, sans-serif;
+        --font-body: "Source Sans 3", system-ui, sans-serif;
+      }
+
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html { scroll-behavior: smooth; background: var(--bg-page); color: var(--text-primary); font-family: var(--font-body); }
+      body { line-height: 1.6; overflow-x: hidden; }
+      img { display: block; width: 100%; height: 100%; object-fit: cover; }
+      a { color: inherit; text-decoration: none; }
+
+      .wrap { max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
+      .overline { font-family: var(--font-display); font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--brand); }
+      h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.025em; line-height: 1.08; }
+      .muted { color: var(--text-secondary); font-weight: 500; }
+
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        min-height: 46px; padding: 0 22px; border-radius: 999px;
+        font-family: var(--font-display); font-size: 15px; font-weight: 600;
+        transition: transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+        cursor: pointer; border: 1px solid transparent;
+      }
+      .btn:hover { transform: translateY(-2px); }
+      .btn-primary { background: var(--brand); color: #0a0a0a; box-shadow: 0 0 28px rgba(29, 214, 138, 0.22); }
+      .btn-primary:hover { background: var(--brand-hover); }
+      .btn-secondary { border-color: #52525b; color: var(--text-primary); background: rgba(255,255,255,0.03); }
+      .btn-secondary:hover { border-color: var(--text-primary); }
+
+      header {
+        position: sticky; top: 0; z-index: 40;
+        background: rgba(10, 10, 10, 0.85); backdrop-filter: blur(14px);
+        border-bottom: 1px solid var(--border-subtle);
+      }
+      .header-inner { display: flex; align-items: center; height: 72px; gap: 28px; }
+      .logo { font-family: var(--font-display); font-size: 20px; font-weight: 800; letter-spacing: 0.04em; }
+      nav { display: flex; gap: 20px; margin-left: 16px; }
+      nav a { font-size: 14px; color: var(--text-secondary); padding: 6px 10px; border-radius: 999px; transition: background 0.18s, color 0.18s; }
+      nav a:hover { color: var(--text-primary); background: var(--bg-raised); }
+      .header-actions { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+      .lang-pill { border: 1px solid var(--border-default); border-radius: 999px; padding: 6px 12px; font-size: 13px; color: var(--text-secondary); }
+
+      /* Hero Studio */
+      .hero { position: relative; padding: clamp(32px, 4.5vw, 60px) 0 clamp(56px, 7vw, 88px); overflow: hidden; }
+      .hero-glow {
+        position: absolute; right: 6%; top: -60px; width: 520px; height: 520px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(29, 214, 138, 0.16) 0%, rgba(29, 214, 138, 0) 70%);
+        pointer-events: none; filter: blur(20px);
+      }
+      .hero-grid { position: relative; display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(28px, 4vw, 56px); align-items: center; }
+      .hero h1 { font-size: clamp(34px, 3.9vw, 52px); font-weight: 800; margin-top: 12px; }
+      .hero-lead { font-size: 18px; color: var(--text-secondary); margin-top: 18px; max-width: 50ch; }
+      .doors { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 26px; }
+      .door-col { display: flex; flex-direction: column; gap: 6px; }
+      .door-label { font-size: 12px; color: var(--text-tertiary); font-weight: 600; }
+      .reassurance { display: flex; align-items: center; gap: 10px; margin-top: 18px; font-size: 14px; color: var(--text-secondary); }
+
+      /* Stratified Stage */
+      .stage { position: relative; display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 18px; align-items: center; }
+      .brand-card {
+        background: rgba(19, 19, 21, 0.9); border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 18px; padding: 12px; box-shadow: 0 24px 50px rgba(0,0,0,0.5);
+        transform: translateY(20px);
+      }
+      .brand-card .img-box { aspect-ratio: 1/1; border-radius: 12px; overflow: hidden; }
+      .phone-stage {
+        position: relative; aspect-ratio: 9/14; border-radius: 28px; padding: 10px;
+        background: linear-gradient(160deg, #27272d, #0f0f12);
+        border: 1px solid rgba(255,255,255,0.14);
+        box-shadow: 0 36px 80px rgba(0,0,0,0.75);
+      }
+      .phone-screen { position: relative; width: 100%; height: 100%; border-radius: 20px; overflow: hidden; }
+      .video-hud {
+        position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 16px;
+        background: linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 35%, rgba(0,0,0,0.55) 100%);
+      }
+      .hud-pill { display: inline-flex; align-items: center; gap: 6px; width: fit-content; padding: 6px 12px; border-radius: 999px; background: rgba(10,10,10,0.75); backdrop-filter: blur(8px); font-size: 13px; font-weight: 600; }
+      .proposal-chip {
+        position: absolute; left: 6%; bottom: 16%; z-index: 10;
+        display: inline-flex; align-items: center; gap: 10px;
+        padding: 12px 18px; border-radius: 14px;
+        background: rgba(26, 26, 29, 0.92); backdrop-filter: blur(12px);
+        border: 1px solid rgba(29, 214, 138, 0.5);
+        box-shadow: 0 18px 40px rgba(0,0,0,0.65); font-size: 14px; font-weight: 600;
+      }
+
+      section { padding: clamp(64px, 7vw, 104px) 0; }
+      .bg-muted { background: var(--bg-muted); }
+      .section-head { max-width: 68ch; margin-bottom: 40px; }
+      .section-head h2 { font-size: clamp(28px, 3.2vw, 42px); margin-top: 10px; }
+      .section-head p { font-size: 18px; color: var(--text-secondary); margin-top: 14px; }
+
+      /* Problem */
+      .problem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+      .pain-cards { display: flex; flex-direction: column; gap: 12px; margin: 24px 0; }
+      .pain-item { background: var(--bg-card); border: 1px solid var(--border-default); border-radius: 14px; padding: 16px 18px; font-size: 15px; }
+
+      /* Method */
+      .method-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: start; }
+      .acc-list { display: flex; flex-direction: column; gap: 10px; }
+      .acc-item { background: var(--bg-card); border: 1px solid var(--border-default); border-radius: 14px; padding: 0 20px; }
+      .acc-item.open { border-color: rgba(29,214,138,0.45); }
+      .acc-btn { width: 100%; background: none; border: none; color: var(--text-primary); display: flex; justify-content: space-between; align-items: center; padding: 18px 0; font-family: var(--font-display); font-size: 17px; font-weight: 600; cursor: pointer; text-align: left; }
+      .acc-body { padding-bottom: 18px; color: var(--text-secondary); font-size: 15px; display: none; }
+      .acc-item.open .acc-body { display: block; }
+
+      /* Creator Banner */
+      .creator-banner {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center;
+        background: linear-gradient(135deg, #131315 0%, #0f1d16 100%);
+        border: 1px solid var(--border-default); border-radius: 24px; padding: clamp(28px, 4vw, 52px);
+      }
+      .creator-mosaic { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+      .creator-mosaic .tile { border-radius: 14px; overflow: hidden; aspect-ratio: 3/4; border: 1px solid rgba(255,255,255,0.08); }
+
+      /* Bento Use Cases */
+      .bento { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; }
+      .bento-card {
+        position: relative; border-radius: 20px; overflow: hidden; background: var(--bg-card);
+        border: 1px solid var(--border-default); display: flex; flex-direction: column;
+        transition: transform 0.2s ease, border-color 0.2s ease;
+      }
+      .bento-card:hover { transform: translateY(-2px); border-color: rgba(29,214,138,0.4); }
+      .bento-card:hover img { transform: scale(1.03); }
+      .bento-card img { transition: transform 0.45s ease; }
+      .bento-lg { grid-column: span 7; }
+      .bento-sm { grid-column: span 5; }
+      .bento-md { grid-column: span 6; }
+      .bento-media { aspect-ratio: 16/9; overflow: hidden; }
+      .bento-body { padding: 24px; }
+      .bento-body h3 { font-size: 21px; margin-bottom: 8px; }
+      .bento-body p { color: var(--text-secondary); font-size: 15px; }
+
+      /* Steps */
+      .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+      .step-box { background: var(--bg-card); border: 1px solid var(--border-default); border-radius: 18px; overflow: hidden; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+      .step-media { position: relative; aspect-ratio: 4/3; border-radius: 12px; overflow: hidden; }
+      .gauge { position: absolute; inset-x: 12px; bottom: 12px; left: 12px; right: 12px; background: rgba(10,10,10,0.88); border: 1px solid var(--border-default); border-radius: 10px; padding: 10px; font-size: 13px; }
+      .gauge-bar { height: 6px; border-radius: 999px; background: #26262b; margin-top: 6px; overflow: hidden; }
+      .gauge-bar > span { display: block; width: 80%; height: 100%; background: var(--brand); }
+
+      /* Pricing 12-col */
+      .pricing-card {
+        background: linear-gradient(145deg, #1a1a1f, #101012);
+        border: 1px solid #2e2e36; border-radius: 24px; padding: clamp(28px, 4vw, 48px);
+        display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 36px; align-items: center;
+      }
+
+      /* Why */
+      .why-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+      .why-card { position: relative; border-radius: 20px; overflow: hidden; border: 1px solid var(--border-default); background: var(--bg-card); }
+      .why-card .img-wrap { aspect-ratio: 4/3; overflow: hidden; }
+      .why-card .body { padding: 22px; }
+
+      /* Footer */
+      footer { background: var(--bg-muted); border-top: 1px solid var(--border-subtle); padding: 56px 0 36px; }
+      .footer-grid { display: grid; grid-template-columns: 1.4fr 0.8fr 0.8fr; gap: 40px; padding-bottom: 32px; border-bottom: 1px solid var(--border-default); }
+      .footer-links { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 10px; color: var(--text-secondary); font-size: 14px; }
+
+      @media (max-width: 960px) {
+        nav { display: none; }
+        .hero-grid, .problem-grid, .method-grid, .creator-banner, .steps-grid, .pricing-card, .why-grid, .footer-grid { grid-template-columns: 1fr; }
+        .bento-lg, .bento-sm, .bento-md { grid-column: span 12; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap header-inner">
+        <a href="#" class="logo">INFLUX</a>
+        <nav aria-label="Navigation principale">
+          <a href="#methode">Méthode</a><a href="#createurs">Créateurs</a><a href="#cas-usage">Cas d’usage</a><a href="#tarifs">Tarifs</a><a href="#faq">FAQ</a>
+        </nav>
+        <div class="header-actions">
+          <a href="#inscription" class="btn btn-primary">Créer mon compte</a>
+          <a href="#inscription" class="btn btn-secondary">Me connecter</a>
+          <span class="lang-pill">FR</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-glow"></div>
+        <div class="wrap hero-grid">
+          <div>
+            <p class="overline">Marketplace marques et créateurs</p>
+            <h1>Marques et créateurs : <span class="muted">de la rencontre à l’accord, avec un commercial à vos côtés</span></h1>
+            <p class="hero-lead">Les marques trouvent des créateurs vérifiés, les créateurs des campagnes qui leur ressemblent. Un commercial INFLUX valide chaque mise en relation, participe aux échanges et prépare le contrat.</p>
+            <div class="doors">
+              <div class="door-col"><span class="door-label">Vous êtes une marque</span><a href="#inscription" class="btn btn-primary">Créer une campagne</a></div>
+              <div class="door-col"><span class="door-label">Vous créez du contenu</span><a href="#inscription" class="btn btn-secondary">Recevoir des offres</a></div>
+            </div>
+            <p class="reassurance">✓ Inscription gratuite. Commission INFLUX uniquement sur les collaborations conclues.</p>
+          </div>
+          <div class="stage">
+            <div class="brand-card">
+              <div class="img-box"><img src="../../../apps/web/src/content/images/img-hero-02.jpg" alt="" /></div>
+            </div>
+            <div class="phone-stage">
+              <div class="phone-screen">
+                <img src="../../../apps/web/src/content/images/img-hero-01.jpg" alt="Mains photographiant au smartphone un produit tout juste sorti de son colis" />
+                <div class="video-hud">
+                  <span class="hud-pill">▶ Format court</span>
+                  <span class="hud-pill">👁 1,2M</span>
+                </div>
+              </div>
+            </div>
+            <div class="proposal-chip">● Nouvelle proposition reçue</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="bg-muted">
+        <div class="wrap problem-grid">
+          <div>
+            <p class="overline">Ce qui freine vos campagnes</p>
+            <h2 style="font-size: clamp(28px, 3.2vw, 42px); margin-top: 10px;">Entre relances et accords informels, <span class="muted">les collaborations s’enlisent</span></h2>
+            <p style="font-size: 18px; color: var(--text-secondary); margin-top: 14px;">Messages sans réponse, tarifs flous, accords passés en quelques lignes : sans cadre commun, chaque collaboration repart de zéro.</p>
+            <div class="pain-cards">
+              <div class="pain-item">Des heures à repérer des profils, sans savoir si leurs statistiques sont fiables.</div>
+              <div class="pain-item">Des relances dispersées entre e-mails, réseaux et messageries.</div>
+              <div class="pain-item">Des accords passés en quelques lignes, sans contrat écrit ni personne pour faire le lien.</div>
+            </div>
+            <p style="color:var(--text-secondary);margin-bottom:20px;">Marque, créateur et commercial INFLUX échangent au même endroit : vos coordonnées ne sont jamais communiquées.</p>
+            <a href="#inscription" class="btn btn-primary">Créer une campagne</a>
+          </div>
+          <div style="border-radius:20px;overflow:hidden;border:1px solid var(--border-default);aspect-ratio:4/5;">
+            <img src="../../../apps/web/src/content/images/img-problem-01.jpg" alt="" />
+          </div>
+        </div>
+      </section>
+
+      <section id="methode">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="overline">Notre méthode</p>
+            <h2>Du brief à la publication, <span class="muted">un commercial INFLUX à chaque étape</span></h2>
+            <p>Chaque mise en relation est validée, puis suivie jusqu’à la publication par un commercial INFLUX nommé. Tout se passe dans la plateforme et reste tracé, pour protéger la marque comme le créateur.</p>
+          </div>
+          <div class="method-grid">
+            <div class="acc-list">
+              <div class="acc-item open"><button class="acc-btn" type="button"><span>1. Vous publiez votre brief</span><span>−</span></button><div class="acc-body">Produit, objectifs, formats, budget, période et public visé : vous décrivez votre campagne, et l’équipe la relit avant sa mise en ligne. Vous pouvez aussi parcourir les profils vérifiés, présentés avec une identité masquée.</div></div>
+              <div class="acc-item"><button class="acc-btn" type="button"><span>2. INFLUX valide chaque mise en relation</span><span>+</span></button><div class="acc-body">Votre demande de contact, la candidature d’un créateur ou une proposition de notre équipe : un commercial INFLUX examine chaque mise en relation sous un jour ouvré et motive chacun de ses choix.</div></div>
+              <div class="acc-item"><button class="acc-btn" type="button"><span>3. Chacun accepte, puis les identités sont révélées</span><span>+</span></button><div class="acc-body">La marque et le créateur acceptent la mise en relation. Pseudos et noms ne sont communiqués qu’une fois les deux accords donnés ; les e-mails et numéros de téléphone, jamais.</div></div>
+              <div class="acc-item"><button class="acc-btn" type="button"><span>4. Une conversation à trois</span><span>+</span></button><div class="acc-body">La marque, le créateur et votre commercial INFLUX, nommé, échangent dans une messagerie dédiée : livrables, calendrier, droits d’utilisation, prix. Les messages sont conservés.</div></div>
+              <div class="acc-item"><button class="acc-btn" type="button"><span>5. Un contrat préparé par votre commercial</span><span>+</span></button><div class="acc-body">Une fois l’accord trouvé, votre commercial prépare le contrat et vous l’envoie pour signature. Il précise le montant, la commission INFLUX incluse, les livrables et les modalités de paiement.</div></div>
+              <div class="acc-item"><button class="acc-btn" type="button"><span>6. Publication et suivi</span><span>+</span></button><div class="acc-body">Le créateur publie, la marque valide : votre commercial suit la collaboration jusqu’au bout et reste votre interlocuteur en cas de difficulté.</div></div>
+            </div>
+            <div style="border-radius:20px;overflow:hidden;border:1px solid var(--border-default);aspect-ratio:4/5;">
+              <img src="../../../apps/web/src/content/images/img-method-01.jpg" alt="" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="createurs" class="bg-muted">
+        <div class="wrap">
+          <div class="creator-banner">
+            <div>
+              <p class="overline">Réseau de créateurs</p>
+              <h2 style="font-size: clamp(28px, 3.2vw, 40px); margin-top: 10px;">Votre profil présenté par l’équipe <span class="muted">aux marques de votre univers</span></h2>
+              <p style="color: var(--text-secondary); margin: 14px 0 26px; font-size: 17px;">Complétez votre profil, faites vérifier vos statistiques et consultez les campagnes ouvertes. Votre pseudo n’est communiqué à une marque que lorsque vous acceptez la mise en relation.</p>
+              <a href="#inscription" class="btn btn-secondary">Recevoir des offres</a>
+            </div>
+            <div class="creator-mosaic">
+              <div class="tile"><img src="../../../apps/web/src/content/images/img-cre-04.jpg" alt="" /></div>
+              <div class="tile"><img src="../../../apps/web/src/content/images/img-cre-05.jpg" alt="" /></div>
+              <div class="tile"><img src="../../../apps/web/src/content/images/img-cre-06.jpg" alt="" /></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="cas-usage">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="overline">Cas d’usage</p>
+            <h2>Votre objectif <span class="muted">guide le choix des créateurs</span></h2>
+            <p>Contenus pour vos canaux, offre à relayer, sortie d’un produit ou présence dans la durée : indiquez votre objectif dans le brief, l’équipe s’en sert pour choisir les profils.</p>
+          </div>
+          <div class="bento">
+            <article class="bento-card bento-lg">
+              <div class="bento-media"><img src="../../../apps/web/src/content/images/img-use-03.jpg" alt="Main photographiant une tarte aux fruits avec un smartphone" /></div>
+              <div class="bento-body"><h3>Des contenus pour vos canaux</h3><p>Des photos et vidéos tournées par des créateurs, à publier sur vos pages et publicités. Durée et supports d’utilisation sont fixés dans le contrat.</p><p style="margin-top:10px;font-size:13px;color:var(--text-tertiary);"><strong>Formats :</strong> photo produit, vidéo tutoriel, témoignage</p></div>
+            </article>
+            <article class="bento-card bento-sm">
+              <div class="bento-media"><img src="../../../apps/web/src/content/images/img-use-04.jpg" alt="Mains tenant un smartphone et une carte bancaire pour un achat en ligne" /></div>
+              <div class="bento-body"><h3>Mettre en avant une offre</h3><p>Un code de réduction ou une offre limitée, relayés par des créateurs ; vous suivez les ventes avec vos propres outils.</p><p style="margin-top:10px;font-size:13px;color:var(--text-tertiary);"><strong>Formats :</strong> code promo en story, vidéo courte, post</p></div>
+            </article>
+            <article class="bento-card bento-md">
+              <div class="bento-media"><img src="../../../apps/web/src/content/images/img-use-01.jpg" alt="Boîtes d’emballage en carton kraft sur fond orange" /></div>
+              <div class="bento-body"><h3>Sortir un nouveau produit</h3><p>Faites découvrir votre produit dès sa sortie, à une audience déjà sensible à votre univers.</p><p style="margin-top:10px;font-size:13px;color:var(--text-tertiary);"><strong>Formats :</strong> unboxing, vidéo courte, story</p></div>
+            </article>
+            <article class="bento-card bento-md">
+              <div class="bento-media"><img src="../../../apps/web/src/content/images/img-use-02.jpg" alt="Public en silhouette filmant un concert avec des smartphones" /></div>
+              <div class="bento-body"><h3>Prendre place dans une communauté</h3><p>Installez votre marque dans la durée, auprès de créateurs dont la ligne éditoriale vous ressemble.</p><p style="margin-top:10px;font-size:13px;color:var(--text-tertiary);"><strong>Formats :</strong> post, série de stories, vidéo longue</p></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="bg-muted">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="overline">Pour commencer</p>
+            <h2>Trois étapes pour démarrer, <span class="muted">que vous soyez marque ou créateur</span></h2>
+            <p>L’inscription est gratuite et ne demande que l’essentiel. Plus votre profil est complet, mieux l’équipe peut vous proposer des mises en relation pertinentes.</p>
+          </div>
+          <div class="steps-grid">
+            <article class="step-box"><div class="step-media"><img src="../../../apps/web/src/content/images/img-step-01.jpg" alt="" /></div><h3>1. Créez votre compte gratuit</h3><p style="color:var(--text-secondary);"><strong>Marques :</strong> Quelques informations suffisent pour ouvrir votre compte entreprise.</p><p style="color:var(--text-secondary);"><strong>Créateurs :</strong> Quelques informations suffisent, avec l’attestation que vous avez 18 ans ou plus.</p></article>
+            <article class="step-box"><div class="step-media"><img src="../../../apps/web/src/content/images/img-step-02.jpg" alt="" /><div class="gauge">Profil complété à 80 %<div class="gauge-bar"><span></span></div></div></div><h3>2. Complétez votre profil</h3><p style="color:var(--text-secondary);"><strong>Marques :</strong> Secteur, produits, objectifs, budget indicatif : l’équipe cible mieux ses propositions.</p><p style="color:var(--text-secondary);"><strong>Créateurs :</strong> Réseaux, thématiques, audience, formats et tarifs, puis vérification de vos statistiques.</p></article>
+            <article class="step-box"><div class="step-media"><img src="../../../apps/web/src/content/images/img-step-03.jpg" alt="" /></div><h3>3. Recevez des propositions</h3><p style="color:var(--text-secondary);"><strong>Marques :</strong> L’équipe vous propose des créateurs vérifiés, avec le motif de chaque choix ; vous pouvez aussi demander vous-même un contact.</p><p style="color:var(--text-secondary);"><strong>Créateurs :</strong> L’équipe vous propose des campagnes adaptées ; vous acceptez ou refusez.</p></article>
+          </div>
+        </div>
+      </section>
+
+      <section id="tarifs">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="overline">Tarifs</p>
+            <h2>Gratuit à l’inscription, <span class="muted">commission seulement sur collaboration conclue</span></h2>
+          </div>
+          <div class="pricing-card">
+            <p style="font-family:var(--font-display);font-size:20px;font-weight:600;line-height:1.45;">La commission INFLUX rémunère un service : la sélection des créateurs, la validation de chaque mise en relation, l’accompagnement par un commercial et la préparation du contrat. Elle est incluse dans le montant de la collaboration, jamais ajoutée, et rien n’est dû à INFLUX sans collaboration conclue.</p>
+            <div style="border-left:1px solid var(--border-default);padding-left:28px;display:flex;flex-direction:column;gap:14px;color:var(--text-secondary);">
+              <p>Côté marque : le montant de la collaboration est votre coût total, commission INFLUX comprise.</p>
+              <p>Côté créateur : avant tout engagement, votre commercial INFLUX vous indique ce que vous percevez, et le contrat l’écrit.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="bg-muted">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="overline">Pourquoi INFLUX</p>
+            <h2>Tout est fait <span class="muted">pour que la collaboration aboutisse</span></h2>
+            <p>Une équipe qui sélectionne, un commercial qui accompagne, un seul endroit pour tout suivre : voici ce que la commission INFLUX vous apporte.</p>
+          </div>
+          <div class="why-grid">
+            <article class="why-card"><div class="img-wrap"><img src="../../../apps/web/src/content/images/img-why-01.jpg" alt="" /></div><div class="body"><h3>Une sélection faite par notre équipe</h3><p style="color:var(--text-secondary);margin-top:8px;">Chaque proposition est préparée par l’équipe, à partir de votre brief et de profils aux statistiques vérifiées. Vous savez pourquoi chaque créateur vous est proposé.</p></div></article>
+            <article class="why-card"><div class="img-wrap"><img src="../../../apps/web/src/content/images/img-why-02.jpg" alt="" /></div><div class="body"><h3>Un commercial à vos côtés</h3><p style="color:var(--text-secondary);margin-top:8px;">Un commercial INFLUX nommé participe à chaque conversation, aide la marque et le créateur à s’accorder sur les livrables et le prix, puis prépare le contrat.</p></div></article>
+            <article class="why-card"><div class="img-wrap"><img src="../../../apps/web/src/content/images/img-why-03.jpg" alt="" /></div><div class="body"><h3>Tout reste dans INFLUX</h3><p style="color:var(--text-secondary);margin-top:8px;">Recherche, échanges et suivi de la collaboration sont réunis au même endroit, sans jamais partager vos coordonnées. En cas de désaccord, ce qui a été convenu est facile à retrouver.</p></div></article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <div class="footer-grid">
+          <div><p class="logo">INFLUX</p><p style="color:var(--text-secondary);margin-top:10px;">Des créateurs vérifiés, des mises en relation validées, un commercial à vos côtés : la marketplace des marques et des créateurs.</p></div>
+          <div><h3>Navigation</h3><ul class="footer-links"><li>Méthode</li><li>Créateurs</li><li>Cas d’usage</li><li>Tarifs</li><li>FAQ</li></ul></div>
+          <div><h3>Informations légales</h3><ul class="footer-links"><li>Conditions d’utilisation</li><li>Confidentialité</li><li>Politique cookies</li></ul></div>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      document.querySelectorAll(".acc-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = btn.closest(".acc-item");
+          item.classList.toggle("open");
+          btn.lastElementChild.textContent = item.classList.contains("open") ? "−" : "+";
+        });
+      });
+    </script>
+  </body>
+</html>

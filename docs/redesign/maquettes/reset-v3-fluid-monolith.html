@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>INFLUX — Creative Reset 03 : FLUID MONOLITH (WebGL Shader + Kinetic Portals)</title>
+    <style>
+      @font-face { font-family: "Manrope"; src: url("../../../packages/ui/src/styles/fonts/manrope-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+      @font-face { font-family: "Source Sans 3"; src: url("../../../packages/ui/src/styles/fonts/source-sans-3-latin-wght-normal.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+
+      :root {
+        --bg-page: #0a0a0a;
+        --brand: #1dd68a;
+        --brand-hover: #4de4a6;
+        --text-primary: #f5f5f7;
+        --text-secondary: #a1a1aa;
+        --text-tertiary: #86868f;
+        --gutter: clamp(20px, 4vw, 52px);
+        --font-display: "Manrope", system-ui, sans-serif;
+        --font-body: "Source Sans 3", system-ui, sans-serif;
+      }
+
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { height: 100%; background: var(--bg-page); color: var(--text-primary); font-family: var(--font-body); overflow-x: hidden; }
+      img { display: block; width: 100%; height: 100%; object-fit: cover; }
+      a { color: inherit; text-decoration: none; }
+
+      header {
+        position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+        background: rgba(10, 10, 10, 0.72); backdrop-filter: blur(14px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 0 var(--gutter);
+      }
+      .header-inner { display: flex; align-items: center; height: 68px; gap: 28px; max-width: 1440px; margin-inline: auto; }
+      .logo { font-family: var(--font-display); font-size: 20px; font-weight: 800; letter-spacing: 0.08em; }
+      nav { display: flex; gap: 24px; margin-left: 16px; font-size: 14px; color: rgba(245,245,247,0.72); }
+      .header-actions { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center;
+        min-height: 44px; padding: 0 22px; border-radius: 999px;
+        font-family: var(--font-display); font-size: 14px; font-weight: 700;
+        border: 1px solid transparent; cursor: pointer;
+        transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s, border-color 0.2s;
+      }
+      .btn:hover { transform: translateY(-2px); }
+      .btn-primary { background: var(--brand); color: #0a0a0a; }
+      .btn-primary:hover { background: var(--brand-hover); }
+      .btn-secondary { border-color: rgba(245,245,247,0.34); background: rgba(10,10,10,0.45); color: var(--text-primary); }
+      .btn-secondary:hover { border-color: var(--text-primary); }
+      .btn-text { background: none; color: rgba(245,245,247,0.82); padding: 0 12px; }
+      .lang-pill { border: 1px solid rgba(255,255,255,0.2); border-radius: 999px; padding: 5px 12px; font-size: 12px; }
+
+      /* FULL-VIEWPORT FLUID MONOLITH HERO */
+      .monolith-hero {
+        position: relative; width: 100vw; min-height: 100vh;
+        display: flex; flex-direction: column; justify-content: space-between;
+        padding-top: 86px; overflow: hidden; background: #0a0a0a;
+      }
+
+      /* Live GLSL FBM Fluid Atmosphere Shader Ground */
+      #fluid-bg {
+        position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none;
+      }
+
+      /* Upper Monumental Editorial Architecture (Full-Width, NO left/right cards) */
+      .upper-band {
+        position: relative; z-index: 10;
+        max-width: 1440px; width: 100%; margin-inline: auto; padding: 14px var(--gutter) 24px;
+        display: grid; grid-template-columns: 1.3fr 0.7fr; gap: clamp(24px, 4vw, 56px); align-items: end;
+      }
+      .overline-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+      .overline { font-family: var(--font-display); font-size: 12px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--brand); }
+      .signal-inline {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 4px 12px; border-radius: 999px;
+        background: rgba(29, 214, 138, 0.12); border: 1px solid rgba(29, 214, 138, 0.42);
+        font-family: var(--font-display); font-size: 12px; font-weight: 600; color: var(--text-primary);
+      }
+      .signal-inline::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--brand); }
+
+      h1 {
+        font-family: var(--font-display); font-size: clamp(30px, 3.8vw, 52px);
+        font-weight: 800; letter-spacing: -0.03em; line-height: 1.05;
+      }
+      .muted { color: rgba(245, 245, 247, 0.58); font-weight: 500; }
+
+      .upper-right { display: flex; flex-direction: column; gap: 14px; }
+      .hero-lead { font-size: 15.5px; color: rgba(245, 245, 247, 0.8); line-height: 1.5; }
+      .doors { display: flex; flex-wrap: wrap; gap: 12px; }
+      .door-col { display: flex; flex-direction: column; gap: 4px; }
+      .door-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-tertiary); font-weight: 600; }
+      .reassurance { font-size: 12.5px; color: var(--text-secondary); }
+
+      /* Lower Full-Bleed Kinetic Portal Ribbon (6 Vertical Chromatic Portals + Arching Connections) */
+      .portal-stage {
+        position: relative; z-index: 10; width: 100%; height: 48vh; min-height: 330px;
+        padding: 18px var(--gutter) 24px;
+        display: flex; flex-direction: column;
+      }
+      .portal-arcs {
+        position: absolute; left: 0; right: 0; top: -12px; height: 42px;
+        width: 100%; pointer-events: none; z-index: 12;
+      }
+      .arc-line { fill: none; stroke: rgba(29, 214, 138, 0.35); stroke-width: 1.4; }
+      .arc-pulse { fill: none; stroke: #1dd68a; stroke-width: 2.2; stroke-dasharray: 42 240; animation: flowArc 3.2s linear infinite; }
+      @keyframes flowArc { to { stroke-dashoffset: -282; } }
+
+      .portal-ribbon {
+        position: relative; z-index: 10; flex: 1; display: flex; gap: 10px;
+        max-width: 1440px; width: 100%; margin-inline: auto;
+      }
+      .portal {
+        position: relative; flex: 1; border-radius: 18px; overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.12); background: #131315;
+        transition: flex 0.55s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s, transform 0.3s;
+        cursor: pointer;
+      }
+      .portal:hover, .portal.is-lead { flex: 2.15; border-color: rgba(29, 214, 138, 0.65); }
+      .portal-ribbon:hover .portal:not(:hover) { flex: 0.85; filter: brightness(0.68) saturate(0.8); }
+      .portal img {
+        transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s;
+      }
+      .portal:hover img {
+        transform: scale(1.06);
+        filter: url(#chroma-shift);
+      }
+      .portal-edge-glow {
+        position: absolute; inset: 0; pointer-events: none;
+        background: linear-gradient(180deg, rgba(29,214,138,0.0) 60%, rgba(10,10,10,0.65) 100%);
+      }
+
+      @media (max-width: 960px) {
+        nav, .header-actions .btn { display: none; }
+        .upper-band { grid-template-columns: 1fr; gap: 16px; }
+        h1 { font-size: 30px; }
+        .doors .door-col { flex: 1 1 100%; }
+        .doors .btn { width: 100%; }
+        .portal-stage { height: auto; min-height: 0; padding-bottom: 32px; }
+        .portal-arcs { display: none; }
+        .portal-ribbon { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .portal { aspect-ratio: 4/5; }
+        .portal:nth-child(n+5) { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .arc-pulse { animation: none; }
+        #fluid-bg { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Subtle SVG Chromatic Aberration Filter triggered on portal interaction -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <filter id="chroma-shift">
+          <feColorMatrix type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" in="SourceGraphic" result="red" />
+          <feOffset in="red" dx="2.5" dy="0" result="redShift" />
+          <feColorMatrix type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" in="SourceGraphic" result="green" />
+          <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" in="SourceGraphic" result="blue" />
+          <feOffset in="blue" dx="-2.5" dy="0" result="blueShift" />
+          <feBlend mode="screen" in="redShift" in2="green" result="rg" />
+          <feBlend mode="screen" in="rg" in2="blueShift" />
+        </filter>
+      </defs>
+    </svg>
+
+    <header>
+      <div class="header-inner">
+        <a href="#" class="logo">INFLUX</a>
+        <nav aria-label="Navigation principale">
+          <a href="#methode">Méthode</a><a href="#createurs">Créateurs</a><a href="#cas-usage">Cas d’usage</a><a href="#tarifs">Tarifs</a><a href="#faq">FAQ</a>
+        </nav>
+        <div class="header-actions">
+          <a href="#inscription" class="btn btn-primary">Créer mon compte</a>
+          <a href="#inscription" class="btn btn-text">Me connecter</a>
+          <span class="lang-pill">FR</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="monolith-hero" aria-labelledby="hero-title">
+        <canvas id="fluid-bg" aria-hidden="true"></canvas>
+
+        <div class="upper-band">
+          <div>
+            <div class="overline-row">
+              <p class="overline">Marketplace marques et créateurs</p>
+              <span class="signal-inline">Nouvelle proposition reçue</span>
+            </div>
+            <h1 id="hero-title">Marques et créateurs : <span class="muted">de la rencontre à l’accord, avec un commercial à vos côtés</span></h1>
+          </div>
+
+          <div class="upper-right">
+            <p class="hero-lead">Les marques trouvent des créateurs vérifiés, les créateurs des campagnes qui leur ressemblent. Un commercial INFLUX valide chaque mise en relation, participe aux échanges et prépare le contrat.</p>
+            <div class="doors">
+              <div class="door-col"><span class="door-label">Vous êtes une marque</span><a href="#campagne" class="btn btn-primary">Créer une campagne</a></div>
+              <div class="door-col"><span class="door-label">Vous créez du contenu</span><a href="#offres" class="btn btn-secondary">Recevoir des offres</a></div>
+            </div>
+            <p class="reassurance"><span style="color:var(--brand);">✓</span> Inscription gratuite. Commission INFLUX uniquement sur les collaborations conclues.</p>
+          </div>
+        </div>
+
+        <div class="portal-stage">
+          <svg class="portal-arcs" viewBox="0 0 1440 42" preserveAspectRatio="none" aria-hidden="true">
+            <path class="arc-line" d="M 180 38 Q 420 -8 660 38" />
+            <path class="arc-pulse" d="M 180 38 Q 420 -8 660 38" />
+            <path class="arc-line" d="M 480 38 Q 760 -10 1040 38" />
+            <path class="arc-pulse" d="M 480 38 Q 760 -10 1040 38" />
+            <path class="arc-line" d="M 780 38 Q 1030 -6 1280 38" />
+            <path class="arc-pulse" d="M 780 38 Q 1030 -6 1280 38" />
+          </svg>
+
+          <div class="portal-ribbon">
+            <div class="portal is-lead"><img src="./assets-v2/ed-editorial-creator-2.jpg" style="object-position: 42% 30%;" alt="Portrait éditorial de créateur mode" /><div class="portal-edge-glow"></div></div>
+            <div class="portal"><img src="./assets-v2/ed-luxury-brand-2.jpg" style="object-position: 72% 48%;" alt="Campagne marque parfum sur fond noir" /><div class="portal-edge-glow"></div></div>
+            <div class="portal"><img src="./assets/cand-filming-3.jpg" style="object-position: 38% 35%;" alt="Créateur en tournage smartphone" /><div class="portal-edge-glow"></div></div>
+            <div class="portal"><img src="./assets-v2/ed-food-dark-2.jpg" style="object-position: 50% 50%;" alt="Nature morte culinaire sombre" /><div class="portal-edge-glow"></div></div>
+            <div class="portal"><img src="./assets-v2/ed-sport-moody-2.jpg" style="object-position: 50% 22%;" alt="Portrait créateur sport en studio" /><div class="portal-edge-glow"></div></div>
+            <div class="portal"><img src="./assets-v2/ed-travel-editorial-1.jpg" style="object-position: 62% 55%;" alt="Créateur voyage au coucher du soleil" /><div class="portal-edge-glow"></div></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      // Live WebGL GLSL Fluid Emerald & Obsidian Caustic Atmosphere Shader (Zero CORS, Zero Dependencies)
+      (function () {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || window.innerWidth <= 960) return;
+        const canvas = document.getElementById("fluid-bg");
+        const gl = canvas.getContext("webgl", { alpha: false, preserveDrawingBuffer: true });
+        if (!gl) return;
+
+        const vs = `attribute vec2 p; varying vec2 v; void main(){ v = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`;
+        const fs = `precision mediump float; varying vec2 v;
+          uniform float u_t; uniform vec2 u_m; uniform float u_a;
+          float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+          float noise(vec2 p){
+            vec2 i = floor(p), f = fract(p);
+            f = f * f * (3.0 - 2.0 * f);
+            return mix(mix(hash(i), hash(i + vec2(1,0)), f.x), mix(hash(i + vec2(0,1)), hash(i + vec2(1,1)), f.x), f.y);
+          }
+          float fbm(vec2 p){
+            float val = 0.0, amp = 0.5;
+            for(int i = 0; i < 4; i++){ val += amp * noise(p); p *= 2.05; amp *= 0.5; }
+            return val;
+          }
+          void main(){
+            vec2 uv = v;
+            vec2 m = u_m;
+            vec2 q = vec2(fbm(uv * 2.4 + vec2(u_t * 0.08, -u_t * 0.05)), fbm(uv * 2.4 + vec2(5.2, 1.3) - u_t * 0.06));
+            float f = fbm(uv * 2.6 + 2.2 * q + (m - 0.5) * 0.45);
+            float ptrGlow = exp(-dot((uv - m) * vec2(u_a, 1.0), (uv - m) * vec2(u_a, 1.0)) / 0.16);
+            vec3 obsidian = vec3(0.039, 0.039, 0.043);
+            vec3 deepEmerald = vec3(0.045, 0.16, 0.11);
+            vec3 brandEmerald = vec3(0.114, 0.839, 0.541);
+            vec3 tealHighlight = vec3(0.235, 0.812, 0.812);
+
+            vec3 col = mix(obsidian, deepEmerald, smoothstep(0.28, 0.78, f));
+            col += brandEmerald * pow(smoothstep(0.54, 0.92, f), 2.0) * 0.24;
+            col += mix(brandEmerald, tealHighlight, 0.35) * ptrGlow * 0.16;
+            gl_FragColor = vec4(col, 1.0);
+          }`;
+
+        function sh(t, s){ const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }
+        const pr = gl.createProgram();
+        gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs));
+        gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs));
+        gl.bindAttribLocation(pr, 0, "p"); gl.linkProgram(pr); gl.useProgram(pr);
+
+        const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+        const mouse = { x: 0.55, y: 0.42, tx: 0.55, ty: 0.42 };
+        window.addEventListener("pointermove", (e) => {
+          mouse.tx = e.clientX / window.innerWidth;
+          mouse.ty = 1.0 - e.clientY / window.innerHeight;
+        });
+
+        function resize() {
+          canvas.width = Math.floor(window.innerWidth * 0.75);
+          canvas.height = Math.floor(window.innerHeight * 0.75);
+          gl.viewport(0, 0, canvas.width, canvas.height);
+        }
+        window.addEventListener("resize", resize); resize();
+
+        function loop(now) {
+          mouse.x += (mouse.tx - mouse.x) * 0.08;
+          mouse.y += (mouse.ty - mouse.y) * 0.08;
+          gl.uniform1f(gl.getUniformLocation(pr, "u_t"), now * 0.001);
+          gl.uniform2f(gl.getUniformLocation(pr, "u_m"), mouse.x, mouse.y);
+          gl.uniform1f(gl.getUniformLocation(pr, "u_a"), canvas.width / canvas.height);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+          requestAnimationFrame(loop);
+        }
+        requestAnimationFrame(loop);
+      })();
+
+      // Keep hovered portal as active lead when leaving
+      const portals = document.querySelectorAll(".portal");
+      portals.forEach((p) => {
+        p.addEventListener("mouseenter", () => {
+          portals.forEach((x) => x.classList.remove("is-lead"));
+          p.classList.add("is-lead");
+        });
+      });
+    </script>
+  </body>
+</html>

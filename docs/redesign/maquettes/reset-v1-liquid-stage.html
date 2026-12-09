@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>INFLUX — Creative Reset 01 : LIQUID STAGE (WebGL Chromatic Fluid)</title>
+    <style>
+      @font-face { font-family: "Manrope"; src: url("../../../packages/ui/src/styles/fonts/manrope-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+      @font-face { font-family: "Source Sans 3"; src: url("../../../packages/ui/src/styles/fonts/source-sans-3-latin-wght-normal.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+
+      :root {
+        --bg-page: #0a0a0a;
+        --brand: #1dd68a;
+        --brand-hover: #4de4a6;
+        --text-primary: #f5f5f7;
+        --text-secondary: #a1a1aa;
+        --text-tertiary: #86868f;
+        --border-subtle: rgba(255, 255, 255, 0.1);
+        --gutter: clamp(20px, 4vw, 56px);
+        --font-display: "Manrope", system-ui, sans-serif;
+        --font-body: "Source Sans 3", system-ui, sans-serif;
+      }
+
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { height: 100%; background: var(--bg-page); color: var(--text-primary); font-family: var(--font-body); overflow-x: hidden; }
+      a { color: inherit; text-decoration: none; }
+
+      /* Floating Minimal Header */
+      header {
+        position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+        background: linear-gradient(180deg, rgba(10, 10, 10, 0.85) 0%, rgba(10, 10, 10, 0) 100%);
+        padding: 0 var(--gutter);
+      }
+      .header-inner { display: flex; align-items: center; height: 74px; gap: 28px; max-width: 1440px; margin-inline: auto; }
+      .logo { font-family: var(--font-display); font-size: 20px; font-weight: 800; letter-spacing: 0.08em; }
+      nav { display: flex; gap: 24px; margin-left: 16px; font-size: 14px; color: rgba(245, 245, 247, 0.72); }
+      nav a:hover { color: var(--text-primary); }
+      .header-actions { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        min-height: 46px; padding: 0 24px; border-radius: 999px;
+        font-family: var(--font-display); font-size: 14px; font-weight: 700;
+        border: 1px solid transparent; cursor: pointer;
+        transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s, border-color 0.2s;
+      }
+      .btn:hover { transform: translateY(-2px); }
+      .btn-primary { background: var(--brand); color: #0a0a0a; }
+      .btn-primary:hover { background: var(--brand-hover); }
+      .btn-secondary { border-color: rgba(245, 245, 247, 0.35); background: rgba(10, 10, 10, 0.45); backdrop-filter: blur(10px); color: var(--text-primary); }
+      .btn-secondary:hover { border-color: var(--text-primary); background: rgba(10, 10, 10, 0.72); }
+      .btn-text { background: none; color: rgba(245, 245, 247, 0.85); padding: 0 12px; }
+      .lang-pill { border: 1px solid rgba(255,255,255,0.2); border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600; backdrop-filter: blur(8px); }
+
+      /* FULL-BLEED CINEMATIC LIQUID STAGE */
+      .liquid-hero {
+        position: relative; width: 100vw; min-height: 100vh;
+        display: flex; flex-direction: column; justify-content: space-between;
+        padding: 96px var(--gutter) clamp(24px, 3.5vw, 44px);
+        overflow: hidden; background: #0a0a0a;
+      }
+
+      /* Fullscreen WebGL Canvas + Static Fallback */
+      .stage-media {
+        position: absolute; inset: 0; z-index: 1; overflow: hidden;
+      }
+      .stage-fallback {
+        position: absolute; inset: 0; width: 100%; height: 100%;
+        object-fit: cover; object-position: center 22%;
+        opacity: 0.92;
+      }
+      #gl-canvas {
+        position: absolute; inset: 0; width: 100%; height: 100%;
+        display: block; z-index: 2; cursor: crosshair;
+      }
+
+      /* Cinematic dark readability scrim (preserves center-top photographic drama) */
+      .stage-vignette {
+        position: absolute; inset: 0; z-index: 3; pointer-events: none;
+        background:
+          radial-gradient(circle at 52% 36%, rgba(10, 10, 10, 0.08) 0%, rgba(10, 10, 10, 0.56) 72%, rgba(10, 10, 10, 0.88) 100%),
+          linear-gradient(180deg, rgba(10, 10, 10, 0.55) 0%, rgba(10, 10, 10, 0.05) 32%, rgba(10, 10, 10, 0.72) 70%, rgba(10, 10, 10, 0.96) 100%);
+      }
+
+      /* Top Signal Rail */
+      .top-rail {
+        position: relative; z-index: 10; max-width: 1440px; width: 100%; margin-inline: auto;
+        display: flex; align-items: center; justify-content: space-between; gap: 16px;
+        pointer-events: none;
+      }
+      .overline {
+        font-family: var(--font-display); font-size: 12px; font-weight: 700;
+        letter-spacing: 0.18em; text-transform: uppercase; color: var(--brand);
+      }
+      .live-signal {
+        pointer-events: auto;
+        display: inline-flex; align-items: center; gap: 10px;
+        padding: 9px 16px; border-radius: 999px;
+        background: rgba(14, 14, 16, 0.72); backdrop-filter: blur(14px);
+        border: 1px solid rgba(29, 214, 138, 0.45);
+        font-family: var(--font-display); font-size: 13px; font-weight: 600;
+      }
+      .signal-dot {
+        width: 8px; height: 8px; border-radius: 50%; background: var(--brand);
+        box-shadow: 0 0 12px var(--brand);
+        animation: pulse 2.2s ease-in-out infinite;
+      }
+      @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: 0.6; } }
+
+      /* Bottom Architectural Band (NO 2-col card split!) */
+      .bottom-architecture {
+        position: relative; z-index: 10; max-width: 1440px; width: 100%; margin-inline: auto;
+        display: grid; grid-template-columns: 1.25fr 0.75fr; gap: clamp(24px, 4vw, 64px);
+        align-items: end;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+        padding-top: clamp(20px, 2.5vw, 32px);
+      }
+      h1 {
+        font-family: var(--font-display); font-size: clamp(32px, 4.1vw, 58px);
+        font-weight: 800; letter-spacing: -0.03em; line-height: 1.04;
+      }
+      .muted { color: rgba(245, 245, 247, 0.62); font-weight: 500; }
+
+      .action-cluster { display: flex; flex-direction: column; gap: 18px; }
+      .hero-lead { font-size: 16px; line-height: 1.55; color: rgba(245, 245, 247, 0.82); }
+      .doors { display: flex; flex-wrap: wrap; gap: 14px; }
+      .door-col { display: flex; flex-direction: column; gap: 5px; }
+      .door-label { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-secondary); font-weight: 600; }
+      .reassurance { font-size: 13px; color: var(--text-secondary); display: flex; align-items: center; gap: 8px; }
+
+      /* Interactive Scene Switcher Dots (Iconic only, zero invented copy) */
+      .scene-switcher {
+        position: relative; z-index: 10; max-width: 1440px; width: 100%; margin-inline: auto;
+        display: flex; align-items: center; justify-content: space-between; margin-top: 20px;
+      }
+      .scene-rail { display: flex; align-items: center; gap: 10px; }
+      .scene-pill {
+        width: 44px; height: 4px; border-radius: 999px; border: none; cursor: pointer;
+        background: rgba(255, 255, 255, 0.22); transition: background 0.25s, width 0.25s;
+      }
+      .scene-pill.active { width: 72px; background: var(--brand); }
+      .pause-btn {
+        width: 34px; height: 34px; border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.24); background: rgba(10, 10, 10, 0.55);
+        color: var(--text-primary); cursor: pointer; font-size: 12px;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+
+      @media (max-width: 640px) {
+        nav, .header-actions .btn { display: none; }
+        .liquid-hero { min-height: 100svh; padding-top: 84px; justify-content: flex-end; gap: 20px; }
+        .top-rail { position: absolute; top: 82px; left: var(--gutter); right: var(--gutter); width: auto; flex-wrap: wrap; }
+        .bottom-architecture { grid-template-columns: 1fr; gap: 18px; }
+        h1 { font-size: 30px; }
+        .doors .door-col { flex: 1 1 100%; }
+        .doors .btn { width: 100%; }
+        #gl-canvas { display: none; }
+      }
+      @media (max-width: 960px) {
+        nav, .header-actions .btn { display: none; }
+        .bottom-architecture { grid-template-columns: 1fr; gap: 18px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .signal-dot { animation: none; }
+        #gl-canvas { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="header-inner">
+        <a href="#" class="logo">INFLUX</a>
+        <nav aria-label="Navigation principale">
+          <a href="#methode">Méthode</a><a href="#createurs">Créateurs</a><a href="#cas-usage">Cas d’usage</a><a href="#tarifs">Tarifs</a><a href="#faq">FAQ</a>
+        </nav>
+        <div class="header-actions">
+          <a href="#inscription" class="btn btn-primary">Créer mon compte</a>
+          <a href="#inscription" class="btn btn-text">Me connecter</a>
+          <span class="lang-pill">FR</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="liquid-hero" aria-labelledby="hero-title">
+        <div class="stage-media">
+          <img class="stage-fallback" id="fallback-img" src="./assets-v2/ed-editorial-creator-2.jpg" alt="Portrait éditorial de créateur en studio sombre" />
+          <canvas id="gl-canvas" aria-hidden="true"></canvas>
+          <div class="stage-vignette" aria-hidden="true"></div>
+        </div>
+
+        <div class="top-rail">
+          <p class="overline">Marketplace marques et créateurs</p>
+          <div class="live-signal"><span class="signal-dot" aria-hidden="true"></span> Nouvelle proposition reçue</div>
+        </div>
+
+        <div>
+          <div class="bottom-architecture">
+            <h1 id="hero-title">Marques et créateurs : <span class="muted">de la rencontre à l’accord, avec un commercial à vos côtés</span></h1>
+            <div class="action-cluster">
+              <p class="hero-lead">Les marques trouvent des créateurs vérifiés, les créateurs des campagnes qui leur ressemblent. Un commercial INFLUX valide chaque mise en relation, participe aux échanges et prépare le contrat.</p>
+              <div class="doors">
+                <div class="door-col">
+                  <span class="door-label">Vous êtes une marque</span>
+                  <a href="#campagne" class="btn btn-primary">Créer une campagne</a>
+                </div>
+                <div class="door-col">
+                  <span class="door-label">Vous créez du contenu</span>
+                  <a href="#offres" class="btn btn-secondary">Recevoir des offres</a>
+                </div>
+              </div>
+              <p class="reassurance"><span style="color:var(--brand);">✓</span> Inscription gratuite. Commission INFLUX uniquement sur les collaborations conclues.</p>
+            </div>
+          </div>
+
+          <div class="scene-switcher">
+            <div class="scene-rail" role="tablist" aria-label="Scènes visuelles">
+              <button class="scene-pill active" data-scene="0" aria-label="Scène 1"></button>
+              <button class="scene-pill" data-scene="1" aria-label="Scène 2"></button>
+              <button class="scene-pill" data-scene="2" aria-label="Scène 3"></button>
+              <button class="scene-pill" data-scene="3" aria-label="Scène 4"></button>
+            </div>
+            <button class="pause-btn" id="toggle-auto" aria-label="Mettre en pause la transition">❚❚</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="./assets-v2/webgl-textures.js"></script>
+    <script>
+      (function () {
+        const keys = ["creator1", "brand1", "filming", "travel"];
+        const fallbackPaths = [
+          "./assets-v2/ed-editorial-creator-2.jpg",
+          "./assets-v2/ed-luxury-brand-2.jpg",
+          "./assets/cand-filming-3.jpg",
+          "./assets-v2/ed-travel-editorial-1.jpg",
+        ];
+        const fallbackImg = document.getElementById("fallback-img");
+        const pills = Array.from(document.querySelectorAll(".scene-pill"));
+        const pauseBtn = document.getElementById("toggle-auto");
+
+        let cur = 0, next = 1, mixVal = 0, transitioning = false, paused = false;
+        let glReady = false;
+        let shock = 0;
+
+        function goScene(idx) {
+          if (idx === cur && !transitioning) return;
+          next = idx;
+          pills.forEach((p, i) => p.classList.toggle("active", i === idx));
+          if (!glReady) {
+            cur = idx;
+            if (fallbackImg) fallbackImg.src = fallbackPaths[idx];
+            return;
+          }
+          mixVal = 0;
+          transitioning = true;
+          shock = 1.0;
+        }
+        pills.forEach((p) => p.addEventListener("click", () => goScene(Number(p.dataset.scene))));
+        pauseBtn.addEventListener("click", () => {
+          paused = !paused;
+          pauseBtn.textContent = paused ? "▶" : "❚❚";
+        });
+
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const canvas = document.getElementById("gl-canvas");
+        if (reduced || window.innerWidth <= 640 || !canvas || !window.__INFLUX_TEXTURES__) return;
+
+        const gl = canvas.getContext("webgl", { alpha: false, antialias: false, preserveDrawingBuffer: true });
+        if (!gl) return;
+
+        const VERT = `attribute vec2 a_pos; varying vec2 v_uv; void main(){ v_uv = a_pos * 0.5 + 0.5; gl_Position = vec4(a_pos, 0.0, 1.0); }`;
+
+        const FLOW_FRAG = `precision mediump float; varying vec2 v_uv;
+          uniform sampler2D u_prev; uniform vec2 u_ptr; uniform vec2 u_vel;
+          uniform float u_aspect; uniform vec2 u_texel;
+          void main(){
+            vec4 c = texture2D(u_prev, v_uv);
+            vec4 n = texture2D(u_prev, v_uv + vec2(u_texel.x,0.0)) + texture2D(u_prev, v_uv - vec2(u_texel.x,0.0))
+                   + texture2D(u_prev, v_uv + vec2(0.0,u_texel.y)) + texture2D(u_prev, v_uv - vec2(0.0,u_texel.y));
+            vec2 fl = (mix(c.xy, n.xy * 0.25, 0.44) - 0.5) * 2.0 * 0.982;
+            fl = sign(fl) * max(abs(fl) - vec2(0.003), vec2(0.0));
+            vec2 d = (v_uv - u_ptr) * vec2(u_aspect, 1.0);
+            float g = exp(-dot(d, d) / 0.032);
+            fl = clamp(fl + u_vel * g * 2.2, -1.0, 1.0);
+            gl_FragColor = vec4(fl * 0.5 + 0.5, 0.0, 1.0);
+          }`;
+
+        const DRAW_FRAG = `precision mediump float; varying vec2 v_uv;
+          uniform sampler2D u_texA; uniform sampler2D u_texB; uniform sampler2D u_flow;
+          uniform vec2 u_coverA; uniform vec2 u_coverB; uniform float u_mix;
+          uniform float u_time; uniform vec2 u_ptr; uniform float u_aspect; uniform float u_shock;
+          vec2 sampleFlow(vec2 p){ vec2 f = (texture2D(u_flow, p).xy - 0.5) * 2.0; return sign(f) * max(abs(f) - vec2(0.004), vec2(0.0)); }
+          vec3 sampleCover(sampler2D t, vec2 uv, vec2 cov, vec2 disp, float chroma){
+            vec2 cUv = (uv - 0.5) * cov + 0.5;
+            cUv.y = 1.0 - cUv.y;
+            vec2 cOff = disp * chroma + vec2(0.0035 * chroma, 0.0);
+            float r = texture2D(t, clamp(cUv - disp - cOff, 0.002, 0.998)).r;
+            float g = texture2D(t, clamp(cUv - disp, 0.002, 0.998)).g;
+            float b = texture2D(t, clamp(cUv - disp + cOff, 0.002, 0.998)).b;
+            return vec3(r, g, b);
+          }
+          void main(){
+            vec2 fl = sampleFlow(v_uv);
+            float mag = length(fl);
+            vec2 toPtr = (v_uv - u_ptr) * vec2(u_aspect, 1.0);
+            float dist = length(toPtr);
+
+            // Living ambient silk wave + interactive lens bulge + shockwave ripple
+            float ambientWaveX = sin(v_uv.y * 7.5 + u_time * 1.1) * 0.0055;
+            float ambientWaveY = cos(v_uv.x * 6.0 - u_time * 0.9) * 0.0045;
+            float lensPull = exp(-dist * dist / 0.065) * 0.022;
+            float ringWave = sin(dist * 26.0 - u_time * 5.0) * exp(-dist * 3.2) * u_shock * 0.032;
+            float morphDisp = sin(u_mix * 3.14159) * 0.055;
+
+            vec2 disp = fl * 0.085
+                      + normalize(toPtr + vec2(0.0001)) * (lensPull + ringWave)
+                      + vec2(ambientWaveX + morphDisp * sin(v_uv.y * 10.0), ambientWaveY);
+
+            float chroma = 0.08 + mag * 0.45 + exp(-dist * dist / 0.05) * 0.35 + morphDisp * 1.8 + u_shock * 0.4;
+
+            vec3 colA = sampleCover(u_texA, v_uv, u_coverA, disp, chroma);
+            vec3 colB = sampleCover(u_texB, v_uv, u_coverB, -disp * 0.85, chroma);
+            vec3 col = mix(colA, colB, smoothstep(0.0, 1.0, u_mix));
+
+            // Liquid emerald caustic sheen along cursor & ripple crest
+            float aura = exp(-dist * dist / 0.14);
+            col += vec3(0.11, 0.84, 0.54) * (mag * 0.18 + aura * 0.11 + u_shock * 0.08);
+            gl_FragColor = vec4(col, 1.0);
+          }`;
+
+        function compile(type, src) {
+          const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+          if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error("Shader error:", gl.getShaderInfoLog(s));
+          return s;
+        }
+        function makeProg(frag) {
+          const p = gl.createProgram();
+          gl.attachShader(p, compile(gl.VERTEX_SHADER, VERT));
+          gl.attachShader(p, compile(gl.FRAGMENT_SHADER, frag));
+          gl.bindAttribLocation(p, 0, "a_pos");
+          gl.linkProgram(p);
+          return p;
+        }
+
+        const pFlow = makeProg(FLOW_FRAG);
+        const pDraw = makeProg(DRAW_FRAG);
+
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(0);
+        gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+        const FS = 128;
+        function makeFBO() {
+          const tex = gl.createTexture();
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, FS, FS, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          const fb = gl.createFramebuffer();
+          gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+          gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+          gl.clearColor(0.5, 0.5, 0.0, 1.0);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+          return { tex, fb };
+        }
+        const fbos = [makeFBO(), makeFBO()];
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+        const textures = [];
+        let loaded = 0;
+
+        function makeImageTex(dataUrl, idx) {
+          const img = new Image();
+          img.onload = () => {
+            const t = gl.createTexture();
+            gl.bindTexture(gl.TEXTURE_2D, t);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+            textures[idx] = { tex: t, aspect: img.width / img.height };
+            loaded++;
+            if (loaded === keys.length) start();
+          };
+          img.src = dataUrl;
+        }
+        keys.forEach((k, i) => makeImageTex(window.__INFLUX_TEXTURES__[k], i));
+
+        function coverScale(canvasAspect, imgAspect) {
+          return canvasAspect > imgAspect ? [1.0, imgAspect / canvasAspect] : [canvasAspect / imgAspect, 1.0];
+        }
+
+        let ptr = { x: 0.5, y: 0.52, tx: 0.5, ty: 0.52, vx: 0, vy: 0, moved: false };
+        let ping = 0;
+
+        function resize() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+          canvas.width = Math.floor(canvas.clientWidth * dpr);
+          canvas.height = Math.floor(canvas.clientHeight * dpr);
+        }
+        window.addEventListener("resize", resize);
+        resize();
+
+        window.addEventListener("pointermove", (e) => {
+          const rect = canvas.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          const nx = (e.clientX - rect.left) / rect.width;
+          const ny = 1.0 - (e.clientY - rect.top) / rect.height;
+          ptr.vx = Math.max(-1, Math.min(1, (nx - ptr.tx) * 22));
+          ptr.vy = Math.max(-1, Math.min(1, (ny - ptr.ty) * 22));
+          ptr.tx = nx; ptr.ty = ny; ptr.moved = true;
+        });
+
+        canvas.addEventListener("click", () => {
+          shock = 1.0;
+          goScene((cur + 1) % keys.length);
+        });
+
+        let lastSwitch = performance.now();
+        function start() {
+          glReady = true;
+          shock = 0.65;
+          function tick(now) {
+            const sec = now * 0.001;
+            // Gentle autonomous orbital drift when user hasn't moved mouse yet
+            if (!ptr.moved) {
+              const ox = 0.5 + Math.cos(sec * 0.55) * 0.18;
+              const oy = 0.52 + Math.sin(sec * 0.72) * 0.12;
+              ptr.vx = (ox - ptr.x) * 6.0;
+              ptr.vy = (oy - ptr.y) * 6.0;
+              ptr.x = ox; ptr.y = oy;
+            } else {
+              ptr.x += (ptr.tx - ptr.x) * 0.18;
+              ptr.y += (ptr.ty - ptr.y) * 0.18;
+            }
+
+            if (!paused && !transitioning && now - lastSwitch > 4800) {
+              goScene((cur + 1) % textures.length);
+              lastSwitch = now;
+            }
+            if (transitioning) {
+              mixVal += 0.022;
+              if (mixVal >= 1) {
+                cur = next; mixVal = 0; transitioning = false; lastSwitch = now;
+              }
+            }
+            shock *= 0.94;
+
+            const cAspect = canvas.width / canvas.height;
+            const src = fbos[ping], dst = fbos[1 - ping];
+            gl.bindFramebuffer(gl.FRAMEBUFFER, dst.fb);
+            gl.viewport(0, 0, FS, FS);
+            gl.useProgram(pFlow);
+            gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, src.tex);
+            gl.uniform1i(gl.getUniformLocation(pFlow, "u_prev"), 0);
+            gl.uniform2f(gl.getUniformLocation(pFlow, "u_ptr"), ptr.x, ptr.y);
+            gl.uniform2f(gl.getUniformLocation(pFlow, "u_vel"), ptr.vx, ptr.vy);
+            gl.uniform1f(gl.getUniformLocation(pFlow, "u_aspect"), cAspect);
+            gl.uniform2f(gl.getUniformLocation(pFlow, "u_texel"), 1 / FS, 1 / FS);
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+            ping = 1 - ping;
+            ptr.vx *= 0.86; ptr.vy *= 0.86;
+
+            gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+            gl.viewport(0, 0, canvas.width, canvas.height);
+            gl.useProgram(pDraw);
+            const tA = textures[cur], tB = textures[next];
+            const covA = coverScale(cAspect, tA.aspect);
+            const covB = coverScale(cAspect, tB.aspect);
+
+            gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tA.tex);
+            gl.uniform1i(gl.getUniformLocation(pDraw, "u_texA"), 0);
+            gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tB.tex);
+            gl.uniform1i(gl.getUniformLocation(pDraw, "u_texB"), 1);
+            gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, dst.tex);
+            gl.uniform1i(gl.getUniformLocation(pDraw, "u_flow"), 2);
+            gl.uniform2f(gl.getUniformLocation(pDraw, "u_coverA"), covA[0], covA[1]);
+            gl.uniform2f(gl.getUniformLocation(pDraw, "u_coverB"), covB[0], covB[1]);
+            gl.uniform1f(gl.getUniformLocation(pDraw, "u_mix"), transitioning ? mixVal : 0.0);
+            gl.uniform1f(gl.getUniformLocation(pDraw, "u_time"), sec);
+            gl.uniform2f(gl.getUniformLocation(pDraw, "u_ptr"), ptr.x, ptr.y);
+            gl.uniform1f(gl.getUniformLocation(pDraw, "u_aspect"), cAspect);
+            gl.uniform1f(gl.getUniformLocation(pDraw, "u_shock"), shock);
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+            requestAnimationFrame(tick);
+          }
+          requestAnimationFrame(tick);
+        }
+      })();
+    </script>
+  </body>
+</html>
