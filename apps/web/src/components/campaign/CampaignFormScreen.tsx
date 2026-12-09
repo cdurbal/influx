@@ -230,12 +230,6 @@ function LoadedCampaign({
   const tBrand = useTranslations("brandProfile");
   const announce = useAnnouncer();
   const { showProfileSteps, signedOut } = useMember();
-  // The photos of the campaign (D99, fix-11): above the steps, so that a change of step loses nothing and the review
-  // reads the same list.
-  const photos = useCampaignPhotos(campaign.id, campaign.photos, {
-    onSignedOut: () => signedOut(null),
-    onCampaignRead: state.adoptCampaign,
-  });
   const options = useMemo(
     () => campaignOptionsOf(t, tBrand, locale, campaign.references),
     [t, tBrand, locale, campaign.references],
@@ -258,6 +252,14 @@ function LoadedCampaign({
     asked,
     state.submitState === "done",
   );
+  // The photos of the campaign (D99, fix-11): above the steps, so that a change of step loses nothing and the review
+  // reads the same list; their bytes are read by step 1 only, which draws them: the review and the record read their own
+  // (fix-14), so that no photo is read twice for one display.
+  const photos = useCampaignPhotos(campaign.id, campaign.photos, {
+    onSignedOut: () => signedOut(null),
+    onCampaignRead: state.adoptCampaign,
+    readImages: screen.kind === "step" && screen.step === 1,
+  });
   const screenKey = screenKeyOf(screen);
   const goTo = useCallback(
     (target: CampaignStep | "review") => {

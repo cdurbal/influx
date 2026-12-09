@@ -3,7 +3,8 @@
 // The record of a campaign a brand no longer writes (E18.1; docs/mvp/09 RG3, RG8 to RG10, RG72, RG83, RG90, RG102, D48,
 // D78; 17 §4.9; jalons/rug, commit 07, modele-po.md E18-Q3, Q6, Q7, Q9, Q10, Q12, modele-archi.md §4, §5, modele-ux.md
 // §5, modele-secu.md §1, §4, S-3), in the layout of a reading (C40): the head with its state in words (a sentence, or the
-// notice of a review or of a refusal), then the essentials, the brief, what is expected, the rights and conditions,
+// notice of a review or of a refusal), then the photos of the campaign in the gallery C34 when it holds some (D99,
+// founder 2026-12-09, fix-14: each read once through the brand's own route), then the essentials, the brief, what is expected, the rights and conditions,
 // whom it aims at, the budget under the layer of what is never published, and the history (C53); beside it the box of
 // the follow-up (C39: the days or the state, the commercial INFLUX without a name, the gestures of the cycle), and, under
 // 1 024 px, its bar and its « Suivi » at the foot of the page. The cycle is the screen's before RUG: pause, resume,
@@ -22,6 +23,7 @@ import {
   type ComponentType,
   type ReactNode,
 } from "react";
+import { useMember } from "@/components/member/member-context";
 import { useAnnouncer } from "@/components/member/ui/Announcer";
 import { Button } from "@/components/member/ui/Button";
 import { Disclosure } from "@/components/member/ui/Disclosure";
@@ -83,7 +85,9 @@ import {
   RECORD_TITLE_CLASSES,
   RECORD_WHO_CLASSES,
 } from "./campaign-classes";
+import { readCampaignPhotoImage } from "./campaign-api";
 import { campaignOptionsOf, bandOptionsOf } from "./campaign-options";
+import { CampaignPhotoGallery } from "./CampaignPhotoGallery";
 import { BriefText, Bullets } from "./ReadingParts";
 import {
   campaignHistoryOf,
@@ -110,6 +114,7 @@ import {
   useCampaignPassage,
   type CampaignPassage,
 } from "./use-campaign-passage";
+import { useCampaignPhotoSources } from "./use-campaign-photo-sources";
 type Translate = ReturnType<typeof useTranslations<"campaign">>;
 
 const ESSENTIAL_ICONS: Readonly<
@@ -155,7 +160,14 @@ export function CampaignRecord({
     return tBrand.has(key) ? tBrand(key) : code;
   };
   const announce = useAnnouncer();
+  const { signedOut } = useMember();
   const passage = useCampaignPassage({ campaign, onChanged, onStale });
+  // The photos the campaign lists, each read once through the brand's own route (D99); one that fails is dropped.
+  const photos = useCampaignPhotoSources(
+    campaign.photos,
+    (photoId) => readCampaignPhotoImage(campaign.id, photoId),
+    () => signedOut(null),
+  );
   const today = civilDayOf(new Date());
   const essentialsId = useId();
 
@@ -477,6 +489,7 @@ export function CampaignRecord({
           </div>
         )}
       </header>
+      <CampaignPhotoGallery photos={photos} data-record-section="photos" />
       <ReadingLayout
         main={main}
         aside={asideBody}

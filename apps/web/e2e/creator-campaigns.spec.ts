@@ -15,8 +15,9 @@
 // contact and the internal block that reach neither the address, the page nor an answer, one `brand-campaigns` per
 // display; then in English at 1 440 px, from the answers it would give, a brand with its badge, both facts and more
 // campaigns than listed, then the states without a mockup, down to the record and its campaigns refused. The last
-// journey (RUG-fix-12, D99) draws the photos of a campaign: the gallery of the preview and of the record, the first
-// photo on the card of the feed and of the review, each read once, a campaign without a photo unchanged.
+// journey (RUG-fix-12, D99) draws the photos of a campaign: the gallery of the preview, of the brand's own record
+// (RUG-fix-14) and of the creator's record, the first photo on the card of the feed and of the review, each read once, a
+// campaign without a photo unchanged.
 import type { Locator, Page, Response } from "@playwright/test";
 import { seedMember } from "./support/account";
 import { expectNoAxeViolation } from "./support/axe";
@@ -1095,7 +1096,17 @@ test("RUG-fix-12: the photos of a campaign in the preview of the brand, on the r
   });
   expect(filled.status(), await filled.text()).toBe(200);
 
-  // E07.6: the first photo of the creator view heads the card of the review, and its preview carries the gallery.
+  // E07.6: the first photo of the creator view heads the card of the review, and its preview carries the gallery;
+  // RUG-fix-14 (founder, 2026-12-09): the review draws the same gallery under the card, the photo read once for both
+  // (step 1 alone reads the bytes of the wizard).
+  const reviewReads: string[] = [];
+  const countReviewRead = (request: { url: () => string }) => {
+    const path = new URL(request.url()).pathname;
+    if (/\/photos\/[0-9a-f-]{36}\/image$/u.test(path)) {
+      reviewReads.push(path);
+    }
+  };
+  page.on("request", countReviewRead);
   await page.setViewportSize({ width: 375, height: 900 });
   await open(page, `/fr/campagnes/${ids.draft}?step=verifier`);
   const reviewCard = page.locator("[data-review-feed-card]");
@@ -1104,11 +1115,59 @@ test("RUG-fix-12: the photos of a campaign in the preview of the brand, on the r
     "alt",
     "",
   );
+  const reviewPhotos = page.locator("[data-review-photos]");
+  await expect(reviewPhotos.locator(":scope > p")).toHaveText(
+    frCampaign.photos.title,
+  );
+  await expectDrawn(reviewPhotos.locator("[data-gallery-carousel] img"), 1);
+  expect((await galleryOf(reviewPhotos)).alts).toEqual(["Photo 1 sur 1"]);
+  expect(reviewReads).toHaveLength(1);
+  page.off("request", countReviewRead);
+  await expectNoAxeViolation(page, "campaign review with a photo, fr, 375", {
+    wcag22: true,
+  });
   await open(page, `/fr/campagnes/${ids.photos}/apercu`);
   const preview = page.locator("[data-creator-preview]");
   await expectDrawn(preview.locator("[data-gallery-carousel] img"), 2);
   const previewGallery = await galleryOf(preview);
   expect(previewGallery.alts).toEqual(["Photo 1 sur 2", "Photo 2 sur 2"]);
+
+  // RUG-fix-14 (founder, 2026-12-09): the brand's own record of the campaign draws the same gallery under its head, each
+  // photo read once through the brand's route; the record of a campaign without a photo draws none.
+  const brandReads: string[] = [];
+  const countBrandRead = (request: { url: () => string }) => {
+    const path = new URL(request.url()).pathname;
+    if (
+      /\/me\/campaigns\/[0-9a-f-]{36}\/photos\/[0-9a-f-]{36}\/image$/u.test(
+        path,
+      )
+    ) {
+      brandReads.push(path);
+    }
+  };
+  page.on("request", countBrandRead);
+  await open(page, `/fr/campagnes/${ids.photos}`);
+  const brandRecord = page.locator("[data-campaign-record-brand]");
+  await expectDrawn(brandRecord.locator("[data-gallery-carousel] img"), 2);
+  await expect(
+    brandRecord.locator("[data-record-section=photos]"),
+  ).toBeVisible();
+  expect(await galleryOf(brandRecord)).toEqual(previewGallery);
+  expect(brandReads).toHaveLength(2);
+  expect(new Set(brandReads).size).toBe(2);
+  page.off("request", countBrandRead);
+  await expectNoAxeViolation(
+    page,
+    "brand campaign record with photos, fr, 375",
+    {
+      wcag22: true,
+    },
+  );
+  await open(page, `/fr/campagnes/${ids.plain}`);
+  await expect(
+    page.getByRole("heading", { level: 1, name: titles.plain }),
+  ).toBeVisible();
+  await expect(page.locator("[data-media-gallery]")).toHaveCount(0);
 
   // The creator: the feed card of the campaign with photos heads with its first photo only, the other has none.
   await signInAsCreator(page, "fr");

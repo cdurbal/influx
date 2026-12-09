@@ -16,7 +16,6 @@ import { useId, type ComponentType } from "react";
 import { ActionLink } from "@/components/member/ui/ActionLink";
 import { KeyFigures } from "@/components/member/ui/KeyFigures";
 import { LogoPlate } from "@/components/member/ui/LogoPlate";
-import { MediaGallery } from "@/components/member/ui/MediaGallery";
 import { Notice } from "@/components/member/ui/Notice";
 import { PropertyList } from "@/components/member/ui/PropertyList";
 import { ReadingLayout } from "@/components/member/ui/ReadingLayout";
@@ -52,6 +51,7 @@ import {
   RECORD_TITLE_CLASSES,
 } from "./campaign-classes";
 import type { ReadEssential, ReadRow, ReadView } from "./campaign-read-view";
+import { CampaignPhotoGallery } from "./CampaignPhotoGallery";
 import { BriefText, Bullets } from "./ReadingParts";
 
 type Icon = ComponentType<{ className?: string; "aria-hidden"?: "true" }>;
@@ -379,23 +379,7 @@ export function CampaignReadBody({
           </Notice>
         ))}
       </header>
-      {photos.length === 0 ? null : (
-        <MediaGallery
-          data-preview-section="photos"
-          items={photos.map((src, index) => ({
-            src,
-            alt: t("record.gallery.photo", {
-              position: index + 1,
-              total: photos.length,
-            }),
-          }))}
-          title={t("record.gallery.label")}
-          allLabel={t("record.gallery.all", { count: photos.length })}
-          closeLabel={t("record.gallery.close")}
-          // never drawn: the gallery is not mounted without a photo
-          emptyLabel=""
-        />
-      )}
+      <CampaignPhotoGallery photos={photos} data-preview-section="photos" />
       <ReadingLayout
         main={main}
         aside={aside}

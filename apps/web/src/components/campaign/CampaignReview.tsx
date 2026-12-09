@@ -6,7 +6,8 @@
 // then replaces the button), what is missing as long as something is (C20, a link per field to its step, focused and
 // announced by a click on « Envoyer »), the card a creator reads in the feed (C48) from the creator's own answer alone
 // (`GET …/creator-view`, read at each arrival once the draft is saved: never the brand profile, never a
-// reconstitution, RG102), the recap of what was entered (C42, the internal lines marked), the declaration of RG85 when
+// reconstitution, RG102), the photos of that answer in the gallery C34 when it has some (D99, fix-14: each read
+// once, the first one heading the card), the recap of what was entered (C42, the internal lines marked), the declaration of RG85 when
 // the category is sensitive (its text the base's, its box never pre-ticked), what stopped a sending, the actions and
 // the sentence under them. The API alone says what is missing (RU-33); no delay is promised (D94); no amount, rate,
 // net or price (CLAUDE.md §2, D48, D78).
@@ -39,6 +40,7 @@ import {
   memberStepPath,
 } from "@/lib/member-paths";
 import { campaignOptionsOf, bandOptionsOf } from "./campaign-options";
+import { CampaignPhotoGallery } from "./CampaignPhotoGallery";
 import { previewLabelsOf } from "./campaign-preview-labels";
 import { previewOriginQuery } from "./campaign-preview-view";
 import {
@@ -47,7 +49,6 @@ import {
   type CampaignRecapAnswer,
 } from "./campaign-review-view";
 import { readCampaignPhotoImage } from "./campaign-api";
-import { photosInOrderOf } from "./campaign-photos-view";
 import { CAMPAIGN_WIZARD_STEPS, missingOfStep } from "./campaign-steps";
 import {
   controlIdOf,
@@ -99,6 +100,13 @@ export function CampaignReview({
     onSignedOut: () => signedOut(null),
     before: state.flush,
   });
+  // The photos of the creator view, each read once through the brand's own route (D99): the gallery, and the first
+  // one at the head of the card, as in the feed; one that does not come is dropped.
+  const photos = useCampaignPhotoSources(
+    preview.preview?.campaign.photos,
+    (photoId) => readCampaignPhotoImage(campaign.id, photoId),
+    () => signedOut(null),
+  );
 
   // A refusal of the API for a profile not published (a race): told, then the profile is read again, so that the
   // notice of D86 takes the place of the button.
@@ -207,8 +215,8 @@ export function CampaignReview({
         </p>
         {preview.phase === "ready" && preview.preview !== null ? (
           <ReviewCard
-            campaignId={campaign.id}
             response={preview.preview}
+            photo={photos[0]}
             logo={
               preview.logo === null
                 ? undefined
@@ -245,6 +253,12 @@ export function CampaignReview({
           {t("review.card.link")}
         </ActionLink>
       </div>
+      {photos.length === 0 ? null : (
+        <div data-review-photos="" className="flex flex-col gap-2">
+          <p className="font-semibold text-text-primary">{t("photos.title")}</p>
+          <CampaignPhotoGallery photos={photos} />
+        </div>
+      )}
       {hasInternal ? (
         <p id={legendId} className="text-sm text-text-secondary">
           {t("review.internalLegend")}
@@ -368,34 +382,23 @@ function ProfileNotice({
 
 /** The card a creator reads in the feed (C48), from the creator view alone (S-5): never a field of the draft. */
 function ReviewCard({
-  campaignId,
   response,
+  photo,
   logo,
   href,
 }: {
-  campaignId: string;
   response: NonNullable<ReturnType<typeof useCampaignPreview>["preview"]>;
+  /** The first photo of the creator view, as a `data:` source; none, a card without a photo (D99). */
+  photo: string | undefined;
   logo: string | undefined;
   href: string;
 }) {
   const t = useTranslations("campaign");
   const tBrand = useTranslations("brandProfile");
   const locale = useLocale();
-  const { signedOut } = useMember();
   const labels = useMemo(
     () => previewLabelsOf(t, tBrand, locale),
     [t, tBrand, locale],
-  );
-  // The first photo of the creator view heads the card, as it heads the card of the feed (D99), read once through the
-  // brand's own route; one that does not come is dropped.
-  const firstPhoto = useMemo(
-    () => photosInOrderOf(response.campaign.photos).slice(0, 1),
-    [response.campaign.photos],
-  );
-  const [photo] = useCampaignPhotoSources(
-    firstPhoto,
-    (photoId) => readCampaignPhotoImage(campaignId, photoId),
-    () => signedOut(null),
   );
   const card = feedCardOf(
     response.campaign,

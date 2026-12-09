@@ -59,6 +59,11 @@ export function useCampaignPhotos(
     onSignedOut: () => void;
     /** The campaign read again after a refusal that says its state moved (sent meanwhile): the screen takes it. */
     onCampaignRead: (campaign: CampaignResponse) => void;
+    /**
+     * The screen draws the photos from this state (step 1): their bytes are read. The review and the record read their
+     * own once (fix-14), so that no photo is read twice for one display.
+     */
+    readImages: boolean;
   },
 ): CampaignPhotosState {
   const [photos, setPhotos] = useState<readonly CampaignPhoto[]>(() =>
@@ -197,7 +202,11 @@ export function useCampaignPhotos(
   );
 
   // The bytes of each photo are read once, as they come into the list: the list is light, the images are not.
+  const { readImages } = options;
   useEffect(() => {
+    if (!readImages) {
+      return;
+    }
     for (const photo of photos) {
       if (asked.current.has(photo.id)) {
         continue;
@@ -214,7 +223,7 @@ export function useCampaignPhotos(
         }
       });
     }
-  }, [campaignId, photos]);
+  }, [campaignId, photos, readImages]);
 
   return {
     photos,
