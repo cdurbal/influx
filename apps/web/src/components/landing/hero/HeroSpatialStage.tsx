@@ -93,9 +93,11 @@ export function HeroSpatialStage() {
         pointerRef={pointerRef}
       />
       <HeroOrbitPlanes
+        stageRef={stageRef}
         worldRef={worldRef}
         planeRefs={planeRefs}
         hoveredIdRef={hoveredIdRef}
+        isVisibleRef={isVisibleRef}
       />
     </div>
   );
