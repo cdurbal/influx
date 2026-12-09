@@ -33,9 +33,11 @@ import { memberPageHref, stepQueryOf } from "@/lib/member-paths";
 import { CAMPAIGN_PAGE_CLASSES } from "./campaign-classes";
 import { previewLabelsOf } from "./campaign-preview-labels";
 import type { PreviewOrigin } from "./campaign-preview-view";
+import { readCampaignPhotoImage } from "./campaign-api";
 import { campaignReadViewOf, type ReadLabels } from "./campaign-read-view";
 import { civilDayOf } from "./campaign-view";
 import { CampaignReadBody } from "./CampaignReadBody";
+import { useCampaignPhotoSources } from "./use-campaign-photo-sources";
 import { useCampaignPreview } from "./use-campaign-preview";
 
 /** The page of a brand; any other role finds a page that does not exist (18 T14.3, T14.4). */
@@ -75,6 +77,12 @@ function CampaignPreviewView({
     };
   }, [t, tBrand, locale]);
   const { preview } = state;
+  // The photos of the creator view, each read once through the brand's own route (D99); one that fails is dropped.
+  const photos = useCampaignPhotoSources(
+    preview?.campaign.photos,
+    (photoId) => readCampaignPhotoImage(id, photoId),
+    () => signedOut(null),
+  );
   // The composition of the creator's record (RG102), drawn inert: no fact is served to a brand (RUG-A §4).
   const view = useMemo(
     () =>
@@ -133,6 +141,7 @@ function CampaignPreviewView({
         brandPageHref={null}
         profileHref={null}
         inert
+        photos={photos}
       />
     );
   }

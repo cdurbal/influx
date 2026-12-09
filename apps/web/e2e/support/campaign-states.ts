@@ -3,9 +3,11 @@
 // state INFLUX alone gives, straight into the local stack by the migration role, as a decision would. The decider
 // is a colleague seeded by the journey. Nothing here is an amount, a rate or a price.
 import type { Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
 import { completeCampaignBody } from "./campaign-review";
 import { expect } from "./journey";
 import { WEB_ORIGIN } from "./servers";
+import { EVIDENCE_FIXTURE } from "./verification";
 import { withSql } from "./verification-cycle";
 
 /** What a page's own script sends, which a request of the test runner does not (03 §6.4 A4). */
@@ -49,6 +51,8 @@ export async function seedCampaignInState(
     refusal?: SeededRefusal;
     /** Fields of the body that replace the whole campaign's own (L3D-05: the heaviest usage rights). */
     overrides?: Record<string, unknown>;
+    /** Photos deposited through the brand's own route before the state is given (three at most, D99). */
+    photos?: number;
   },
 ): Promise<string> {
   const { title, state, decider } = options;
@@ -58,6 +62,22 @@ export async function seedCampaignInState(
     state !== "draft",
     options.overrides ?? {},
   );
+  if ((options.photos ?? 0) > 0) {
+    const bytes = readFileSync(EVIDENCE_FIXTURE);
+    for (let sent = 0; sent < (options.photos ?? 0); sent += 1) {
+      const deposited = await page.request.put(
+        `/api/v1/me/campaigns/${id}/photos`,
+        {
+          data: bytes,
+          headers: {
+            ...SAME_ORIGIN,
+            "content-type": "application/octet-stream",
+          },
+        },
+      );
+      expect(deposited.status(), await deposited.text()).toBe(200);
+    }
+  }
   if (state === "draft") {
     return id;
   }

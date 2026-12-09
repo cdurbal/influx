@@ -21,9 +21,9 @@
 | E12.1 Mes campagnes (06 ; fix-6) | 31 | 30 | 1 | 0 | 3 |
 | E18.1 Fiche de campagne de la marque (07) | 19 | 54 | 1 | 0 | 4 |
 | E08.1 Fil des campagnes (08) | 16 | 3 | 1 | 0 | 0 |
-| E08.2 Fiche de campagne du créateur (08) | 12 | 12 | 1 | 3 | 0 |
+| E08.2 Fiche de campagne du créateur (08 ; fix-12) | 12 | 16 | 1 | 3 | 0 |
 | Aperçu « Ce que voit un créateur » (09) | 13 | 1 | 0 | 0 | 7 |
-| **Total** | 307 | 201 | 21 | 9 | 45 |
+| **Total** | 307 | 205 | 21 | 9 | 45 |
 
 ## Clés gelées (RU-30, base de RUG-T1)
 Recopiées sans changement, FR et EN, sous l'écran qui les montre ; texte entier, visible sans geste, jamais « Public » ni « Interne » seul (`modele-secu.md` §1). La déclaration RG85 n'a pas de clé (texte de la base, case décochée à chaque arrivée).
@@ -599,6 +599,10 @@ Aucun montant, aucune tranche, aucune valeur, aucun contact, aucun site (D48, D7
 | `campaign:disclosure.notice` | `Votre publication devra indiquer son caractère commercial, selon les règles de votre pays et de celui de l'audience. INFLUX vous rappelle cette obligation sans en garantir la conformité locale.` | `Your post must state that it is commercial, under the rules of your country and of your audience's. INFLUX reminds you of this obligation without guaranteeing local compliance.` | gelée RU-30 | RG40, jamais repliée |
 | `campaign:preview.brandTitle` | `La marque` | `The brand` | gardée | « La marque » : présentation et lien de la marque |
 | `campaign:record.brandPageLink` | `Voir la page de la marque` | `See the brand page` | gardée | lien vers la page de la marque ; rendu en texte simple dans l'aperçu |
+| `campaign:record.gallery.label` | `Photos de la campagne` | `Campaign photos` | nouvelle (fix-12) | nom de la galerie C34 et titre de son dialogue, sur E08.2 et l'aperçu ; la galerie n'est pas montée sans photo |
+| `campaign:record.gallery.photo` | `Photo {position} sur {total}` | `Photo {position} of {total}` | nouvelle (fix-12) | nom de chaque photo (texte de l'image et du bouton) ; aucun nom de fichier |
+| `campaign:record.gallery.all` | `Voir les {count} photos` | `See all {count} photos` | nouvelle (fix-12) | bouton de la mosaïque, dès deux photos |
+| `campaign:record.gallery.close` | `Fermer la galerie` | `Close the gallery` | nouvelle (fix-12) | chevron du dialogue |
 
 ## Aperçu « Ce que voit un créateur » (09)
 Composition d'E08.2 sur `creator-view` seul (RG102) ; bandeau C66 avant le `h1`. Le bouton « Voir mon profil » est une réplique inerte : ni `button`, ni lien, ni `tabindex`, lue comme texte et suivie de sa phrase (S-6). Sans marque publiée : `preview.brandUnpublished` en C17 information dans « La marque ».

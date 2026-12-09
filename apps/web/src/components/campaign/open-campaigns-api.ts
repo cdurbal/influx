@@ -6,10 +6,12 @@
 import {
   openCampaignBrandCampaignsResponseSchema,
   openCampaignBrandLogoResponseSchema,
+  openCampaignPhotoResponseSchema,
   openCampaignRecordResponseSchema,
   openCampaignsResponseSchema,
   type OpenCampaignBrandCampaignsResponse,
   type OpenCampaignBrandLogoResponse,
+  type OpenCampaignPhotoResponse,
   type OpenCampaignRecordResponse,
   type OpenCampaignSort,
   type OpenCampaignsResponse,
@@ -65,5 +67,20 @@ export function readOpenCampaignRecord(
     "GET",
     `${OPEN_CAMPAIGNS_PATH}/${id}`,
     openCampaignRecordResponseSchema,
+  );
+}
+
+/**
+ * One photo of the current snapshot of an open campaign, as JSON in base64 (D99, 0341): never an address. A photo the
+ * snapshot does not list, a campaign that is not visible: the same 404 as the record (RG24).
+ */
+export function readOpenCampaignPhoto(
+  id: string,
+  photoId: string,
+): Promise<RelayResult<OpenCampaignPhotoResponse>> {
+  return callRelay(
+    "GET",
+    `${OPEN_CAMPAIGNS_PATH}/${id}/photos/${photoId}`,
+    openCampaignPhotoResponseSchema,
   );
 }

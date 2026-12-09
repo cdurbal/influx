@@ -3,7 +3,7 @@
 // 120 ms on the curve `standard`, the lift under `motion-safe:` only (colours alone under reduced motion). The brand
 // with its plate of 32 px, the title in Manrope 700 as the stretched link, the deadline with its icon (the warning
 // colour and the alert icon when it is close: never the colour alone), the meta at 14 px. A closed card neither lifts
-// nor links.
+// nor links. The first photo of the campaign, when it has one, heads the card (4 / 3, 8 px corners, cropped).
 import { cn } from "@/components/ui/class-names";
 
 const FEED_CARD_SHAPE_CLASSES = cn(
@@ -19,6 +19,10 @@ export const FEED_CARD_CLASSES = cn(
 
 /** A closed card: flat, its state in words. */
 export const FEED_CARD_CLOSED_CLASSES = FEED_CARD_SHAPE_CLASSES;
+
+/** The first photo of the campaign, at the head of the card: 4 / 3, cropped, decorative (D99, C48). */
+export const FEED_CARD_PHOTO_CLASSES =
+  "aspect-photo w-full rounded-md bg-surface-raised object-cover";
 
 /** The brand: its plate, its name at 14 px in secondary text. */
 export const FEED_CARD_BRAND_CLASSES =

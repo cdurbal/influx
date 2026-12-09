@@ -35,7 +35,9 @@ import { previewLabelsOf } from "./campaign-preview-labels";
 import { campaignReadViewOf, type ReadLabels } from "./campaign-read-view";
 import { civilDayOf } from "./campaign-view";
 import { CampaignReadBody } from "./CampaignReadBody";
+import { readOpenCampaignPhoto } from "./open-campaigns-api";
 import type { FeedFailure } from "./open-campaigns-view";
+import { useCampaignPhotoSources } from "./use-campaign-photo-sources";
 import { useOpenCampaignRecord } from "./use-open-campaign-record";
 
 export function CampaignRecordScreen({ id }: { id: string }) {
@@ -56,6 +58,12 @@ export function CampaignRecordScreen({ id }: { id: string }) {
     };
   }, [t, tBrand, locale]);
   const { record } = state;
+  // The photos of the snapshot, each read once through the creator's own route (D99); one that fails is dropped.
+  const photos = useCampaignPhotoSources(
+    record?.campaign.photos,
+    (photoId) => readOpenCampaignPhoto(id, photoId),
+    () => signedOut(null),
+  );
   const view = useMemo(
     () =>
       record === null
@@ -117,6 +125,7 @@ export function CampaignRecordScreen({ id }: { id: string }) {
           brandPageHref={memberPagePath("creatorBrandPage", locale, id)}
           profileHref={memberPagePath("accountProfile", locale)}
           inert={false}
+          photos={photos}
         />
       </div>
     );

@@ -289,4 +289,18 @@ describe("RUB-T9: the card of the feed (C48)", () => {
     expect(markup.match(/<a /g)).toHaveLength(1);
     expect(feedCard()).not.toContain("border-dashed");
   });
+
+  it("heads the card with the first photo of the campaign, decorative and at 4 / 3, and is the card it was without one (D99, RUG fix-12)", () => {
+    const photo = "data:image/webp;base64,AAAA";
+    const markup = feedCard({ photo });
+    expect(markup).toMatch(
+      /<article[^>]*><img src="data:image\/webp;base64,AAAA" alt="" data-feed-photo="" class="[^"]*aspect-photo[^"]*object-cover[^"]*"\/><div/,
+    );
+    expect(markup.match(/<img /g)).toHaveLength(1);
+    expect(markup.match(/<a /g)).toHaveLength(1);
+    expect(feedCard()).not.toContain("data-feed-photo");
+    expect(feedCard({ photo, closed: "Applications closed" })).toContain(
+      "data-feed-photo",
+    );
+  });
 });

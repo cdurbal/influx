@@ -46,6 +46,8 @@ import {
   reviewProfileNoticeOf,
   type CampaignRecapAnswer,
 } from "./campaign-review-view";
+import { readCampaignPhotoImage } from "./campaign-api";
+import { photosInOrderOf } from "./campaign-photos-view";
 import { CAMPAIGN_WIZARD_STEPS, missingOfStep } from "./campaign-steps";
 import {
   controlIdOf,
@@ -57,6 +59,7 @@ import {
 import { feedCardMetaOf } from "./feed-card-meta";
 import { feedCardOf } from "./open-campaigns-view";
 import type { CampaignState } from "./use-campaign";
+import { useCampaignPhotoSources } from "./use-campaign-photo-sources";
 import { useCampaignPreview } from "./use-campaign-preview";
 import {
   DECLARATION_CONTROL_ID,
@@ -204,6 +207,7 @@ export function CampaignReview({
         </p>
         {preview.phase === "ready" && preview.preview !== null ? (
           <ReviewCard
+            campaignId={campaign.id}
             response={preview.preview}
             logo={
               preview.logo === null
@@ -364,10 +368,12 @@ function ProfileNotice({
 
 /** The card a creator reads in the feed (C48), from the creator view alone (S-5): never a field of the draft. */
 function ReviewCard({
+  campaignId,
   response,
   logo,
   href,
 }: {
+  campaignId: string;
   response: NonNullable<ReturnType<typeof useCampaignPreview>["preview"]>;
   logo: string | undefined;
   href: string;
@@ -375,9 +381,21 @@ function ReviewCard({
   const t = useTranslations("campaign");
   const tBrand = useTranslations("brandProfile");
   const locale = useLocale();
+  const { signedOut } = useMember();
   const labels = useMemo(
     () => previewLabelsOf(t, tBrand, locale),
     [t, tBrand, locale],
+  );
+  // The first photo of the creator view heads the card, as it heads the card of the feed (D99), read once through the
+  // brand's own route; one that does not come is dropped.
+  const firstPhoto = useMemo(
+    () => photosInOrderOf(response.campaign.photos).slice(0, 1),
+    [response.campaign.photos],
+  );
+  const [photo] = useCampaignPhotoSources(
+    firstPhoto,
+    (photoId) => readCampaignPhotoImage(campaignId, photoId),
+    () => signedOut(null),
   );
   const card = feedCardOf(
     response.campaign,
@@ -389,6 +407,7 @@ function ReviewCard({
     <FeedCard
       data-review-feed-card=""
       href={href}
+      photo={photo}
       brand={card.brandName ?? t("review.brandPlaceholder")}
       logo={card.brandName === null ? undefined : logo}
       logoMissing={card.brandName === null ? "dashed" : "initials"}

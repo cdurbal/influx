@@ -8,6 +8,7 @@ import {
   FEED_CARD_DUE_ICON_CLASSES,
   FEED_CARD_LINK_CLASSES,
   FEED_CARD_META_CLASSES,
+  FEED_CARD_PHOTO_CLASSES,
   FEED_CARD_TITLE_CLASSES,
   feedCardDueClasses,
 } from "./feed-card-classes";
@@ -19,6 +20,11 @@ import { passThroughOf, type PassThroughProps } from "./pass-through";
 export type FeedCardProps = {
   /** The page of the campaign: the one link of the card, its title. */
   href: string;
+  /**
+   * The first photo of the campaign, a `data:` source (D99): at the head of the card, 4 / 3, decorative (the title says
+   * what the card is about). Absent, the card is what it was.
+   */
+  photo?: string;
   /** The name of the brand. */
   brand: string;
   /** The logo of the brand, a URL or a `data:` source; absent, its initials on the plate. */
@@ -48,11 +54,12 @@ export type FeedCardProps = {
 
 /**
  * The card of the feed of campaigns (C48): the brand, the title as the one link of the card, the deadline, the meta.
- * No button and no amount (D78): the card opens the campaign, the rest is negotiated with the agent. A closed card
- * writes its state and links nowhere. It reads no address and no session.
+ * With the first photo of the campaign above them when it has one (D99). No button and no amount (D78): the card opens
+ * the campaign, the rest is negotiated with the agent. A closed card writes its state and links nowhere. It reads no address and no session.
  */
 export function FeedCard({
   href,
+  photo,
   brand,
   logo,
   logoMissing,
@@ -80,6 +87,16 @@ export function FeedCard({
         className,
       )}
     >
+      {photo === undefined ? null : (
+        // A `data:` source built by the API's own relay: next/image has nothing to optimise.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={photo}
+          alt=""
+          data-feed-photo=""
+          className={FEED_CARD_PHOTO_CLASSES}
+        />
+      )}
       <div className={FEED_CARD_BRAND_CLASSES}>
         {/* The plate stands for the name written beside it: hidden, so that the brand is read once. */}
         <span aria-hidden="true">

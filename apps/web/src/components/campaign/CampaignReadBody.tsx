@@ -3,12 +3,12 @@
 // The one drawing of a campaign as a creator reads it (E08.2; docs/mvp/09 RG32, RG40, RG80, RG81, RG102; 17 §5.6 as
 // RUG-00 amends it, D98; D46, D48, D78; jalons/rug, commit 08, modele-ux.md §6, modele-secu.md S-2, S-4): the head (the
 // brand with its dated badge, its sector and country, the title), the notices of RG40 and RG32 under it, never folded,
-// then the reading C40: « L'essentiel » (C35), « Ce qui vous concerne » (C36, the facts apps/api served), the campaign,
+// then the photos of the campaign in the gallery C34 (D99, none without a photo), then the reading C40: « L'essentiel » (C35), « Ce qui vous concerne » (C36, the facts apps/api served), the campaign,
 // the brief (« Lire la suite »), what is expected, the rights and conditions, whom it aims at, the brand and its page
 // (RUI-05), and « Pour candidater » closing the column at every width (E08-Q7, S-4); beside it the box C39 (the days left,
 // « Voir mon profil »), and under 1 024 px its bar. Shared by the creator's record and the brand's preview (RG102), so
 // that the brand reads exactly what the creator reads; `inert` (the preview) draws no command: the brief whole, no
-// link, no button, no bar (CA15, S-6). The words come from campaign-read-view.ts and the translation files; nothing is
+// link, no button, no bar (CA15, S-6), the gallery of the photos apart: it only opens a picture, never a way to the brand. The words come from campaign-read-view.ts and the translation files; nothing is
 // decided here. Nothing in it is a way to contact the brand (RG81), and no amount, band, rate or net is drawn
 // (CLAUDE.md §2, D48, D78).
 import { useTranslations } from "next-intl";
@@ -16,6 +16,7 @@ import { useId, type ComponentType } from "react";
 import { ActionLink } from "@/components/member/ui/ActionLink";
 import { KeyFigures } from "@/components/member/ui/KeyFigures";
 import { LogoPlate } from "@/components/member/ui/LogoPlate";
+import { MediaGallery } from "@/components/member/ui/MediaGallery";
 import { Notice } from "@/components/member/ui/Notice";
 import { PropertyList } from "@/components/member/ui/PropertyList";
 import { ReadingLayout } from "@/components/member/ui/ReadingLayout";
@@ -73,6 +74,7 @@ export function CampaignReadBody({
   brandPageHref,
   profileHref,
   inert,
+  photos,
 }: {
   view: ReadView;
   /** The words of a campaign without a title yet (the brand's preview of a draft). */
@@ -87,6 +89,12 @@ export function CampaignReadBody({
   profileHref: string | null;
   /** The preview of the brand: nothing in it is a command (CA15, S-6). */
   inert: boolean;
+  /**
+   * The pictures of the photos of the campaign, in their places, as `data:` sources (D99), read by the screen through
+   * the route of its reader; none, a gallery that is not drawn. The gallery C34 is the same for the creator and the
+   * preview (RG102).
+   */
+  photos: readonly string[];
 }) {
   const t = useTranslations("campaign");
   const essentialsId = useId();
@@ -371,6 +379,23 @@ export function CampaignReadBody({
           </Notice>
         ))}
       </header>
+      {photos.length === 0 ? null : (
+        <MediaGallery
+          data-preview-section="photos"
+          items={photos.map((src, index) => ({
+            src,
+            alt: t("record.gallery.photo", {
+              position: index + 1,
+              total: photos.length,
+            }),
+          }))}
+          title={t("record.gallery.label")}
+          allLabel={t("record.gallery.all", { count: photos.length })}
+          closeLabel={t("record.gallery.close")}
+          // never drawn: the gallery is not mounted without a photo
+          emptyLabel=""
+        />
+      )}
       <ReadingLayout
         main={main}
         aside={aside}

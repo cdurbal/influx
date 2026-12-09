@@ -14,8 +14,10 @@
 // brand E05b.1 (RUI line 05): from the record in French at 375 px against the base, with markers of the website, the
 // contact and the internal block that reach neither the address, the page nor an answer, one `brand-campaigns` per
 // display; then in English at 1 440 px, from the answers it would give, a brand with its badge, both facts and more
-// campaigns than listed, then the states without a mockup, down to the record and its campaigns refused.
-import type { Page, Response } from "@playwright/test";
+// campaigns than listed, then the states without a mockup, down to the record and its campaigns refused. The last
+// journey (RUG-fix-12, D99) draws the photos of a campaign: the gallery of the preview and of the record, the first
+// photo on the card of the feed and of the review, each read once, a campaign without a photo unchanged.
+import type { Locator, Page, Response } from "@playwright/test";
 import { seedMember } from "./support/account";
 import { expectNoAxeViolation } from "./support/axe";
 import { retireInternals, runTag, seedColleague } from "./support/backoffice";
@@ -25,6 +27,7 @@ import { brandAccount, completeCampaignBody } from "./support/campaign-review";
 import { seedCampaignInState } from "./support/campaign-states";
 import { expect, open, test } from "./support/journey";
 import { longWord, overflowsOf } from "./support/overflow";
+import { WEB_ORIGIN } from "./support/servers";
 import { withSql } from "./support/verification-cycle";
 import enBrandProfile from "@/locales/en/brand-profile.json" with { type: "json" };
 import enCampaign from "@/locales/en/campaign.json" with { type: "json" };
@@ -1021,4 +1024,174 @@ test("RUG-fix-1: words with no space in the title, the brief and the brand wrap 
       )
       .toEqual([]);
   }
+});
+
+/** The pictures of a gallery as its carousel holds them (the DOM of both layouts is there at any width). */
+async function galleryOf(
+  scope: Locator,
+): Promise<{ alts: string[]; sources: string[] }> {
+  const pictures = scope.locator(
+    "[data-gallery-carousel] [data-gallery-visual] img",
+  );
+  return {
+    alts: await pictures.evaluateAll((images) =>
+      images.map((image) => (image as HTMLImageElement).alt),
+    ),
+    sources: await pictures.evaluateAll((images) =>
+      images.map((image) => (image as HTMLImageElement).src),
+    ),
+  };
+}
+
+/** Every picture of the page that matches has been decoded (a `data:` source that came, never a broken image). */
+async function expectDrawn(pictures: Locator, count: number): Promise<void> {
+  await expect(pictures).toHaveCount(count);
+  await expect
+    .poll(() =>
+      pictures.evaluateAll((images) =>
+        images.every(
+          (image) =>
+            (image as HTMLImageElement).complete &&
+            (image as HTMLImageElement).naturalWidth > 0,
+        ),
+      ),
+    )
+    .toBe(true);
+}
+
+test("RUG-fix-12: the photos of a campaign in the preview of the brand, on the record and on the card of the feed of the creator, in French at 375 px then in English at 1 440 px, the same for the preview and the record, none read twice, a campaign without a photo unchanged (D99, RG102, RUG-T7)", async ({
+  page,
+}) => {
+  const tag = runTag("G");
+  const agent = await seedColleague("agent", "Gaelle");
+  const brand = await brandAccount(page, {
+    name: tag,
+    ownerAgentId: agent.accountId,
+  });
+  ownBrand(brand.accountId);
+  const titles = { photos: `Avec photos ${tag}`, plain: `Sans photo ${tag}` };
+  const ids = {
+    photos: await seedCampaignInState(page, {
+      title: titles.photos,
+      state: "published",
+      decider: agent.accountId,
+      photos: 2,
+    }),
+    plain: await seedCampaignInState(page, {
+      title: titles.plain,
+      state: "published",
+      decider: agent.accountId,
+    }),
+    draft: await seedCampaignInState(page, {
+      title: `Brouillon ${tag}`,
+      state: "draft",
+      decider: agent.accountId,
+      photos: 1,
+    }),
+  };
+  const filled = await page.request.patch(`/api/v1/me/campaigns/${ids.draft}`, {
+    data: completeCampaignBody(`Brouillon ${tag}`),
+    headers: { origin: WEB_ORIGIN, "sec-fetch-site": "same-origin" },
+  });
+  expect(filled.status(), await filled.text()).toBe(200);
+
+  // E07.6: the first photo of the creator view heads the card of the review, and its preview carries the gallery.
+  await page.setViewportSize({ width: 375, height: 900 });
+  await open(page, `/fr/campagnes/${ids.draft}?step=verifier`);
+  const reviewCard = page.locator("[data-review-feed-card]");
+  await expectDrawn(reviewCard.locator("img[data-feed-photo]"), 1);
+  await expect(reviewCard.locator("img[data-feed-photo]")).toHaveAttribute(
+    "alt",
+    "",
+  );
+  await open(page, `/fr/campagnes/${ids.photos}/apercu`);
+  const preview = page.locator("[data-creator-preview]");
+  await expectDrawn(preview.locator("[data-gallery-carousel] img"), 2);
+  const previewGallery = await galleryOf(preview);
+  expect(previewGallery.alts).toEqual(["Photo 1 sur 2", "Photo 2 sur 2"]);
+
+  // The creator: the feed card of the campaign with photos heads with its first photo only, the other has none.
+  await signInAsCreator(page, "fr");
+  await open(page, "/fr/campagnes");
+  const withPhotos = page
+    .locator("[data-feed-card]")
+    .filter({ hasText: titles.photos });
+  const without = page
+    .locator("[data-feed-card]")
+    .filter({ hasText: titles.plain });
+  await expect(without).toBeVisible();
+  await expectDrawn(withPhotos.locator("img[data-feed-photo]"), 1);
+  await expect(withPhotos.locator("img[data-feed-photo]")).toHaveAttribute(
+    "alt",
+    "",
+  );
+  await expect(without.locator("img")).toHaveCount(0);
+  expect(await withPhotos.innerText()).not.toMatch(/€|EUR/u);
+
+  // The record, at 375 px: the carousel alone, the two photos named by their place, each read once, the same as the
+  // preview the brand read (RG102).
+  const reads: string[] = [];
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (/\/photos\/[0-9a-f-]{36}$/u.test(path)) {
+      reads.push(path);
+    }
+  });
+  await open(page, `/fr/campagnes/${ids.photos}`);
+  const record = page.locator("[data-campaign-record]");
+  await expectDrawn(record.locator("[data-gallery-carousel] img"), 2);
+  await expect(record.locator("[data-gallery-carousel]")).toBeVisible();
+  await expect(record.locator("[data-gallery-mosaic]")).toBeHidden();
+  expect(await galleryOf(record)).toEqual(previewGallery);
+  expect(reads).toHaveLength(2);
+  expect(new Set(reads).size).toBe(2);
+  await expect(
+    record.getByRole("region", { name: frCampaign.record.gallery.label }),
+  ).toBeVisible();
+  expect(await record.innerText()).not.toMatch(/€|EUR/u);
+  expect(
+    await overflowsOf(page, { "record gallery": "[data-media-gallery]" }),
+  ).toEqual([]);
+  await expectNoAxeViolation(page, "campaign record with photos, fr, 375", {
+    wcag22: true,
+  });
+
+  // Without a photo: no gallery on the record.
+  await open(page, `/fr/campagnes/${ids.plain}`);
+  await expect(
+    page.getByRole("heading", { level: 1, name: titles.plain }),
+  ).toBeVisible();
+  await expect(page.locator("[data-media-gallery]")).toHaveCount(0);
+
+  // English at 1 440 px: the mosaic alone, its button, the dialog by the keyboard and its way back.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, `/en/campaigns/${ids.photos}`);
+  const enRecord = page.locator("[data-campaign-record]");
+  await expect(enRecord.locator("[data-gallery-mosaic]")).toBeVisible();
+  await expect(enRecord.locator("[data-gallery-carousel]")).toBeHidden();
+  await expectDrawn(enRecord.locator("[data-gallery-mosaic] img"), 2);
+  expect((await galleryOf(enRecord)).alts).toEqual([
+    "Photo 1 of 2",
+    "Photo 2 of 2",
+  ]);
+  await expect(
+    enRecord.getByRole("button", { name: "See all 2 photos" }),
+  ).toBeVisible();
+  const first = enRecord.locator(
+    '[data-gallery-mosaic] [data-gallery-visual="0"]',
+  );
+  await first.focus();
+  await page.keyboard.press("Enter");
+  const dialog = page.locator('[data-dialog="gallery"]');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator("figure")).toHaveCount(2);
+  await expect(
+    dialog.getByRole("button", { name: enCampaign.record.gallery.close }),
+  ).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(first).toBeFocused();
+  await expectNoAxeViolation(page, "campaign record with photos, en, 1440", {
+    wcag22: true,
+  });
 });

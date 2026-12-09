@@ -10,6 +10,7 @@
 // can do), the grid, unreadable and refused (a suspended profile, a read too soon). The list, its order, its count and
 // its cap are the API's: nothing here ranks, filters or counts, and no amount, range or net is shown (CLAUDE.md §2, D48,
 // D78). The page is the one a brand reads as "Mes campagnes"; the screen follows the real role (CampaignsScreen).
+import type { CampaignPhoto } from "@influx/contracts/campaign";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { useOnline } from "@/components/auth/use-online";
@@ -42,7 +43,10 @@ import {
 import { previewLabelsOf } from "./campaign-preview-labels";
 import { civilDayOf } from "./campaign-view";
 import { feedCardMetaOf } from "./feed-card-meta";
-import { readOpenCampaignBrandLogo } from "./open-campaigns-api";
+import {
+  readOpenCampaignBrandLogo,
+  readOpenCampaignPhoto,
+} from "./open-campaigns-api";
 import {
   feedCardViewOf,
   FEED_SORTS,
@@ -50,6 +54,7 @@ import {
   type FeedCardView,
   type FeedFailure,
 } from "./open-campaigns-view";
+import { useCampaignPhotoSources } from "./use-campaign-photo-sources";
 import { useOpenCampaigns } from "./use-open-campaigns";
 
 /** The three skeletons of the first reading (17 §5.5, « chargement »): the page says it is loading, once. */
@@ -74,14 +79,16 @@ export function CampaignFeedScreen() {
       return [];
     }
     const today = civilDayOf(new Date());
-    return state.items.map((card) =>
-      feedCardViewOf(
+    return state.items.map((card) => ({
+      view: feedCardViewOf(
         card,
         labels,
         (countries) => t("feed.card.countries", { countries }),
         today,
       ),
-    );
+      // the first photo of the campaign alone (D99): the card of the API carries no more
+      photos: card.campaign.photos,
+    }));
   }, [state, labels, t]);
 
   // The count is announced at each change (E08.1-CA02): after the first page, a sort, a page added.
@@ -157,9 +164,9 @@ export function CampaignFeedScreen() {
     body = (
       <>
         <ul aria-label={t("feed.title")} className={FEED_LIST_CLASSES}>
-          {cards.map((view) => (
+          {cards.map(({ view, photos }) => (
             <li key={view.id} className="flex">
-              <OpenCampaignCard view={view} locale={locale} />
+              <OpenCampaignCard view={view} photos={photos} locale={locale} />
             </li>
           ))}
         </ul>
@@ -260,12 +267,16 @@ export function CampaignFeedScreen() {
  */
 function OpenCampaignCard({
   view,
+  photos,
   locale,
 }: {
   view: FeedCardView;
+  /** The first photo of the campaign, `[]` without one (D99). */
+  photos: readonly CampaignPhoto[];
   locale: AppLocale;
 }) {
   const t = useTranslations("campaign");
+  const { signedOut } = useMember();
   const [logo, setLogo] = useState<string | undefined>(undefined);
   const { id, card } = view;
   useEffect(() => {
@@ -283,9 +294,16 @@ function OpenCampaignCard({
       current = false;
     };
   }, [id, card.hasLogo]);
+  // A greyed card opens nothing and keeps its plain shape: its photo is not asked (RG26).
+  const [photo] = useCampaignPhotoSources(
+    view.closed ? undefined : photos,
+    (photoId) => readOpenCampaignPhoto(id, photoId),
+    () => signedOut(null),
+  );
   const { due } = view;
   return (
     <FeedCard
+      photo={photo}
       href={memberPagePath(CAMPAIGN_PAGE, locale, id)}
       brand={card.brandName ?? ""}
       logo={logo}

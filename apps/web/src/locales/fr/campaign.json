@@ -119,6 +119,12 @@
     "retry": "Réessayer",
     "noApplication": "La candidature n'est pas encore disponible : cette page sert à découvrir la campagne.",
     "brandPageLink": "Voir la page de la marque",
+    "gallery": {
+      "label": "Photos de la campagne",
+      "photo": "Photo {position} sur {total}",
+      "all": "Voir les {count} photos",
+      "close": "Fermer la galerie"
+    },
     "essentials": "L'essentiel",
     "applications": "Candidatures",
     "until": "Jusqu'au {date}",

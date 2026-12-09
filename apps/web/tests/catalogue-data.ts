@@ -84,7 +84,6 @@ export const UNCALLED_MODULES: readonly string[] = [
   "CardActions",
   "FilterBar",
   "FiltersDialog",
-  "MediaGallery",
   "Pager",
   "PhotoCard",
   "RangeBar",

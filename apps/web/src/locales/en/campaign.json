@@ -119,6 +119,12 @@
     "retry": "Try again",
     "noApplication": "Applying is not available yet: this page lets you read the campaign.",
     "brandPageLink": "See the brand page",
+    "gallery": {
+      "label": "Campaign photos",
+      "photo": "Photo {position} of {total}",
+      "all": "See all {count} photos",
+      "close": "Close the gallery"
+    },
     "essentials": "The essentials",
     "applications": "Applications",
     "until": "Until {date}",
