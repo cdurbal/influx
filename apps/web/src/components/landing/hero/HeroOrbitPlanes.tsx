@@ -22,6 +22,7 @@ export type HeroOrbitPlanesProps = {
 };
 
 const DESKTOP_MIN_WIDTH = 1024;
+const STAGE_PERSPECTIVE = 1400;
 const CAMERA_ROT_Y_MAX = 5.5;
 const CAMERA_ROT_X_MAX = 4.5;
 const PARALLAX_X_FACTOR = 0.42;
@@ -29,8 +30,9 @@ const PARALLAX_Y_FACTOR = 0.32;
 
 /**
  * Seven curated editorial planes arranged 360 degrees around the central Hero core on desktop
- * (>= lg). On fine-pointer desktop viewports without reduced motion, GSAP orchestrates a staged
- * entrance and damped 3D camera parallax proportional to each plane's depthZ.
+ * (>= lg). Without reduced motion, GSAP orchestrates a staged entrance and damped 3D camera
+ * parallax proportional to each plane's depthZ on any desktop pointer movement (mouse, trackpad,
+ * or pen — including hybrid touchscreen laptops).
  */
 export function HeroOrbitPlanes({
   stageRef,
@@ -49,7 +51,6 @@ export function HeroOrbitPlanes({
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-    const finePointer = window.matchMedia("(pointer: fine)").matches;
     if (reducedMotion || window.innerWidth < DESKTOP_MIN_WIDTH) {
       return;
     }
@@ -65,46 +66,47 @@ export function HeroOrbitPlanes({
       return;
     }
 
+    let rotY: gsap.QuickToFunc | null = null;
+    let rotX: gsap.QuickToFunc | null = null;
+    let movers: Array<{
+      depthZ: number;
+      qx: gsap.QuickToFunc;
+      qy: gsap.QuickToFunc;
+    }> = [];
+
     const ctx = gsap.context(() => {
+      gsap.set(stage, { perspective: STAGE_PERSPECTIVE });
       gsap.set(world, { transformStyle: "preserve-3d" });
 
       gsap.from(
         planes.map((entry) => entry.node),
         {
           scale: 0.88,
-          opacity: 0.01,
           duration: 0.78,
           stagger: 0.07,
           ease: "power3.out",
-          clearProps: "opacity,scale",
         },
       );
+
+      rotY = gsap.quickTo(world, "rotationY", {
+        duration: 0.9,
+        ease: "power3.out",
+      });
+      rotX = gsap.quickTo(world, "rotationX", {
+        duration: 0.9,
+        ease: "power3.out",
+      });
+
+      movers = planes.map(({ node, depthZ }) => ({
+        depthZ,
+        qx: gsap.quickTo(node, "x", { duration: 0.8, ease: "power3.out" }),
+        qy: gsap.quickTo(node, "y", { duration: 0.8, ease: "power3.out" }),
+      }));
     }, stage);
 
-    if (!finePointer) {
-      return () => {
-        ctx.revert();
-      };
-    }
-
-    const rotY = gsap.quickTo(world, "rotationY", {
-      duration: 0.9,
-      ease: "power3.out",
-    });
-    const rotX = gsap.quickTo(world, "rotationX", {
-      duration: 0.9,
-      ease: "power3.out",
-    });
-
-    const movers = planes.map(({ node, depthZ }) => ({
-      depthZ,
-      qx: gsap.quickTo(node, "x", { duration: 0.8, ease: "power3.out" }),
-      qy: gsap.quickTo(node, "y", { duration: 0.8, ease: "power3.out" }),
-    }));
-
     const resetCamera = () => {
-      rotY(0);
-      rotX(0);
+      rotY?.(0);
+      rotX?.(0);
       for (const mover of movers) {
         mover.qx(0);
         mover.qy(0);
@@ -112,7 +114,11 @@ export function HeroOrbitPlanes({
     };
 
     const handlePointerMove = (event: PointerEvent) => {
-      if (!isVisibleRef.current || window.innerWidth < DESKTOP_MIN_WIDTH) {
+      if (
+        event.pointerType === "touch" ||
+        !isVisibleRef.current ||
+        window.innerWidth < DESKTOP_MIN_WIDTH
+      ) {
         return;
       }
       const rect = stage.getBoundingClientRect();
@@ -121,8 +127,8 @@ export function HeroOrbitPlanes({
       }
       const nx = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
       const ny = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
-      rotY(nx * CAMERA_ROT_Y_MAX);
-      rotX(-ny * CAMERA_ROT_X_MAX);
+      rotY?.(nx * CAMERA_ROT_Y_MAX);
+      rotX?.(-ny * CAMERA_ROT_X_MAX);
       for (const mover of movers) {
         mover.qx(nx * mover.depthZ * PARALLAX_X_FACTOR);
         mover.qy(ny * mover.depthZ * PARALLAX_Y_FACTOR);

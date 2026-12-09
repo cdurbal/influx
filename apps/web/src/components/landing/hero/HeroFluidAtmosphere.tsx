@@ -12,7 +12,7 @@ type HeroFluidAtmosphereProps = {
 
 const DESKTOP_MIN_WIDTH = 1024;
 const RESOLUTION_SCALE = 0.65;
-const POINTER_SMOOTHING = 0.07;
+const POINTER_SMOOTHING = 0.08;
 
 const VERTEX_SHADER_SOURCE = `
   attribute vec2 a_pos;
@@ -68,16 +68,9 @@ const FRAGMENT_SHADER_SOURCE = `
     vec2 delta = (v_uv - u_pointer) * vec2(u_aspect, 1.0);
     float glow = exp(-dot(delta, delta) / 0.18);
 
-    vec2 centered = (v_uv - 0.5) * vec2(u_aspect * 0.65, 1.0);
-    float vignette = 1.0 - smoothstep(0.35, 1.05, length(centered));
-
-    vec3 col = mix(
-      u_base,
-      u_deep,
-      smoothstep(0.32, 0.82, field) * (0.45 + 0.55 * vignette)
-    );
-    col += u_brand * (pow(smoothstep(0.6, 0.94, field), 2.0) * 0.15 + glow * 0.085);
-    gl_FragColor = vec4(col, 1.0);
+    vec3 col = mix(u_base, u_deep, smoothstep(0.32, 0.82, field));
+    col += u_brand * (pow(smoothstep(0.6, 0.94, field), 2.0) * 0.16 + glow * 0.12);
+    gl_FragColor = vec4(col, 0.86);
   }
 `;
 
@@ -101,9 +94,9 @@ function compileShader(
 
 /**
  * Full-bleed WebGL 1 GLSL FBM obsidian-and-emerald light-field shader behind the Spatial
- * Constellation Hero. Runs at 65% resolution scale on desktop viewports only, reads live brand
- * tokens from tokens.css at runtime, pauses automatically outside the viewport, and degrades
- * silently to the static CSS background when WebGL is unavailable or reduced motion is enabled.
+ * Constellation Hero. Uses alpha: true so the dark obsidian surface can never flash white if WebGL
+ * is unavailable or lost, stays safe across React StrictMode remounts (never poisons the canvas via
+ * WEBGL_lose_context), reads live brand tokens from tokens.css, and follows the pointer smoothly.
  */
 export function HeroFluidAtmosphere({
   stageRef,
@@ -127,13 +120,14 @@ export function HeroFluidAtmosphere({
     }
 
     const gl = canvas.getContext("webgl", {
-      alpha: false,
+      alpha: true,
       antialias: false,
       depth: false,
       stencil: false,
+      premultipliedAlpha: false,
       powerPreference: "low-power",
     });
-    if (!gl) {
+    if (!gl || gl.isContextLost()) {
       return;
     }
 
@@ -234,8 +228,29 @@ export function HeroFluidAtmosphere({
     };
     canvas.addEventListener("webglcontextlost", handleContextLost);
 
+    const draw = (now: number) => {
+      if (
+        contextLost ||
+        gl.isContextLost() ||
+        !canvas.width ||
+        !canvas.height
+      ) {
+        return;
+      }
+      const pointer = pointerRef.current;
+      const targetX = pointer.active ? pointer.nx * 0.5 + 0.5 : 0.5;
+      const targetY = pointer.active ? 0.5 - pointer.ny * 0.5 : 0.5;
+      smoothX += (targetX - smoothX) * POINTER_SMOOTHING;
+      smoothY += (targetY - smoothY) * POINTER_SMOOTHING;
+
+      gl.uniform1f(uTime, now * 0.001);
+      gl.uniform2f(uPointer, smoothX, smoothY);
+      gl.uniform1f(uAspect, canvas.width / Math.max(1, canvas.height));
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    };
+
     const resize = () => {
-      if (contextLost) {
+      if (contextLost || gl.isContextLost()) {
         return;
       }
       const rect = stage.getBoundingClientRect();
@@ -255,30 +270,20 @@ export function HeroFluidAtmosphere({
     };
 
     resize();
+    draw(performance.now());
     canvas.dataset.fluidState = "active";
 
     const resizeObserver = new ResizeObserver(() => {
       resize();
+      if (isVisibleRef.current) {
+        draw(performance.now());
+      }
     });
     resizeObserver.observe(stage);
 
     const tick = (now: number) => {
-      if (
-        !contextLost &&
-        isVisibleRef.current &&
-        canvas.width > 0 &&
-        canvas.height > 0
-      ) {
-        const pointer = pointerRef.current;
-        const targetX = pointer.active ? pointer.nx * 0.5 + 0.5 : 0.5;
-        const targetY = pointer.active ? 0.5 - pointer.ny * 0.5 : 0.5;
-        smoothX += (targetX - smoothX) * POINTER_SMOOTHING;
-        smoothY += (targetY - smoothY) * POINTER_SMOOTHING;
-
-        gl.uniform1f(uTime, now * 0.001);
-        gl.uniform2f(uPointer, smoothX, smoothY);
-        gl.uniform1f(uAspect, canvas.width / Math.max(1, canvas.height));
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      if (isVisibleRef.current) {
+        draw(now);
       }
       rafId = window.requestAnimationFrame(tick);
     };
@@ -292,12 +297,11 @@ export function HeroFluidAtmosphere({
       resizeObserver.disconnect();
       canvas.removeEventListener("webglcontextlost", handleContextLost);
       delete canvas.dataset.fluidState;
-      if (!contextLost) {
+      if (!contextLost && !gl.isContextLost()) {
         gl.deleteBuffer(buffer);
         gl.deleteProgram(program);
         gl.deleteShader(vertexShader);
         gl.deleteShader(fragmentShader);
-        gl.getExtension("WEBGL_lose_context")?.loseContext();
       }
     };
   }, [stageRef, isVisibleRef, pointerRef]);

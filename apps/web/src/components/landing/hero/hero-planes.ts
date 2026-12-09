@@ -72,7 +72,7 @@ export const HERO_ORBIT_PLANES: readonly HeroOrbitPlane[] = [
     tier: "background",
     depthZ: -60,
     aspectClass: "aspect-square",
-    positionClass: "left-[20%] top-[10%] w-[9%] opacity-60",
+    positionClass: "left-[20%] top-[8%] w-[9%] opacity-60 brightness-85",
     visibilityClass: "hidden xl:block",
   },
   {
@@ -82,7 +82,7 @@ export const HERO_ORBIT_PLANES: readonly HeroOrbitPlane[] = [
     tier: "background",
     depthZ: -40,
     aspectClass: "aspect-4/3",
-    positionClass: "right-[22%] bottom-[7%] w-[10%] opacity-65",
+    positionClass: "right-[22%] bottom-[7%] w-[10%] opacity-65 brightness-85",
     visibilityClass: "hidden xl:block",
   },
   {
@@ -92,7 +92,7 @@ export const HERO_ORBIT_PLANES: readonly HeroOrbitPlane[] = [
     tier: "background",
     depthZ: -50,
     aspectClass: "aspect-3/4",
-    positionClass: "bottom-[6%] left-[19%] w-[9%] opacity-60",
+    positionClass: "bottom-[6%] left-[19%] w-[9%] opacity-60 brightness-85",
     visibilityClass: "hidden xl:block",
   },
 ] as const;

@@ -8,6 +8,7 @@ export type HeroThemeColors = {
   readonly surfacePage: NormalizedRgb;
   readonly brandSubtle: NormalizedRgb;
   readonly brandPrimary: NormalizedRgb;
+  readonly surfacePageCss: string;
   readonly brandCss: string;
 };
 
@@ -42,6 +43,7 @@ export function readHeroThemeColors(root?: Element | null): HeroThemeColors {
       surfacePage: DEFAULT_SURFACE_RGB,
       brandSubtle: DEFAULT_SUBTLE_RGB,
       brandPrimary: DEFAULT_BRAND_RGB,
+      surfacePageCss: "transparent",
       brandCss: "currentColor",
     };
   }
@@ -54,6 +56,7 @@ export function readHeroThemeColors(root?: Element | null): HeroThemeColors {
     surfacePage: parseHexToNormalizedRgb(pageRaw, DEFAULT_SURFACE_RGB),
     brandSubtle: parseHexToNormalizedRgb(subtleRaw, DEFAULT_SUBTLE_RGB),
     brandPrimary: parseHexToNormalizedRgb(brandRaw, DEFAULT_BRAND_RGB),
+    surfacePageCss: pageRaw || "transparent",
     brandCss: brandRaw || "currentColor",
   };
 }
