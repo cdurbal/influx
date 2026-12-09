@@ -2059,6 +2059,8 @@ describe("L3E-T6 the order and the identified view (10 RG4, RG5; D11; TM12.5)", 
       "influx_agent search.release_team_selection_request(uuid)",
       // 0328 (L3G-04): the agents' identified door, its own owner (TM12.5)
       "influx_agent search.search_creators_identified(jsonb,text,integer,uuid,uuid)",
+      // 0341 (RUG fix-9, D99): the creator's door of a photo of the snapshot, the owner of the feed
+      "influx_creator search.read_open_campaign_photo(uuid,uuid)",
       // 0337 (RUD-07, S-3): the creator's door of the brand page, the owner of the feed (no engine)
       "influx_creator search.read_open_campaigns_of_brand(uuid)",
     ]);

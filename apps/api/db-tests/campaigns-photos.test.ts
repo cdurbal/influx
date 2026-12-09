@@ -1014,7 +1014,7 @@ describe("RUG-fix-7 the purge, the export and the erasure of the photos (D99; 02
 // ---------------------------------------------------------------------------------------------
 
 describe("RUG-fix-7 the rights on the photos and what the base holds (T2; 03 P8)", () => {
-  it("the brand reads its own photos only, never another brand's, and writes none directly (42501); creator, agent and admin read nothing (fix-9)", async () => {
+  it("the brand reads its own photos only, never another brand's, and writes none directly (42501); the creator reads nothing, agent and admin the photos of the campaigns they read, never the key (fix-9, 0341)", async () => {
     const outcome = await scenario(async (tx) => {
       const select =
         "select id::text from campaigns.campaign_photos order by id";
@@ -1052,7 +1052,10 @@ describe("RUG-fix-7 the rights on the photos and what the base holds (T2; 03 P8)
       const creator = await asCreator(tx, () => run(tx, select));
       const agent = await asAgent(tx, () => run(tx, select));
       const admin = await asAdmin(tx, adminA, () => run(tx, select));
-      return { own, other, writes, creator, agent, admin };
+      const agentKey = await asAgent(tx, () =>
+        run(tx, "select object_key from campaigns.campaign_photos"),
+      );
+      return { own, other, writes, creator, agent, admin, agentKey };
     });
     expect(outcome.own).toEqual({
       outcome: "rows",
@@ -1066,8 +1069,15 @@ describe("RUG-fix-7 the rights on the photos and what the base holds (T2; 03 P8)
       expect(answer, write).toEqual(refused(INSUFFICIENT_PRIVILEGE));
     }
     expect(outcome.creator).toEqual(refused(INSUFFICIENT_PRIVILEGE));
-    expect(outcome.agent).toEqual(refused(INSUFFICIENT_PRIVILEGE));
-    expect(outcome.admin).toEqual(refused(INSUFFICIENT_PRIVILEGE));
+    // 0341 (fix-9): agent and admin read the identifier, place and state of the photos of the
+    // campaigns they read (both data set drafts), never the key of Storage
+    const both = {
+      outcome: "rows",
+      rows: [{ id: CAMPAIGN_PHOTO_IDS.a }, { id: CAMPAIGN_PHOTO_IDS.b }],
+    };
+    expect(outcome.agent).toEqual(both);
+    expect(outcome.admin).toEqual(both);
+    expect(outcome.agentKey).toEqual(refused(INSUFFICIENT_PRIVILEGE));
   });
 
   it("the base holds three places, one photo per place, a forward life and a whole stored output (23514, 23505, 55000 photo_state)", async () => {

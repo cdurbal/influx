@@ -36,6 +36,9 @@ import {
 } from "./campaign-creator-view.ts";
 import {
   campaignDeliverableSchema,
+  campaignPhotoImageResponseSchema,
+  campaignPhotoParamsSchema,
+  campaignPhotosSchema,
   campaignRejectionReasonCodeSchema,
   campaignStatusSchema,
   contentReviewDelaySchema,
@@ -365,8 +368,50 @@ export const campaignFieldsSchema = z.strictObject({
   endsOn: civilDateSchema.nullable(),
   maxApplications: z.number().int().nullable(),
   requestedItems: z.array(z.string()),
+  /**
+   * The stored photos in their places (D99, 0341), [] without one: an identifier and a place; the
+   * bytes are read one by one by `GET /v1/bo/campaigns/:id/photos/:photoId`, journaled.
+   */
+  photos: campaignPhotosSchema,
 });
 export type CampaignFields = z.infer<typeof campaignFieldsSchema>;
+
+/**
+ * D99 (b), 0341: where the agent reads a photo, named by the register line of each read: the OPEN entry
+ * of queue 7 under his live claim (`review_entry`), or the record of the campaign (`campaign_record`).
+ */
+export const CAMPAIGN_PHOTO_READ_CONTEXTS = [
+  "review_entry",
+  "campaign_record",
+] as const;
+export const campaignPhotoReadContextSchema = z.enum(
+  CAMPAIGN_PHOTO_READ_CONTEXTS,
+);
+export type CampaignPhotoReadContext = z.infer<
+  typeof campaignPhotoReadContextSchema
+>;
+
+/** `GET /v1/bo/campaigns/:id/photos/:photoId`: the campaign's identifier and the photo's, opaque. */
+export const campaignAgentPhotoParamsSchema = campaignPhotoParamsSchema;
+
+/** Its query: the context, required (a read outside one is refused, 400). */
+export const campaignAgentPhotoQuerySchema = z.strictObject({
+  context: campaignPhotoReadContextSchema,
+});
+export type CampaignAgentPhotoQuery = z.infer<
+  typeof campaignAgentPhotoQuerySchema
+>;
+
+/**
+ * Its answer: the photo relayed as JSON like a visual (type, sides, base64 bounded), one register line
+ * `campaign.photo_read` per read; never a key, an address of Storage or a token. Any photo the agent
+ * may not read answers the 404 of the backoffice, one body.
+ */
+export const campaignAgentPhotoResponseSchema =
+  campaignPhotoImageResponseSchema;
+export type CampaignAgentPhotoResponse = z.infer<
+  typeof campaignAgentPhotoResponseSchema
+>;
 
 /** The state and the cycle of the campaign (09 RG3, RG8, RG9). */
 export const campaignCycleSchema = z.strictObject({
@@ -441,8 +486,9 @@ export const campaignRecordResponseSchema = z.strictObject({
   interventions: z.array(campaignInterventionSchema),
   /**
    * RUD-07 (E17-Q03): what a creator reads of the campaign, read only: the CURRENT snapshot as it is
-   * served (`campaignCreatorViewSchema`) and the public view of the published brand profile (null while it
-   * is not published); null before the first publication. Never the contact nor the website.
+   * served (`campaignCreatorViewSchema`, its photos included, [] for a snapshot published before 0341) and
+   * the public view of the published brand profile (null while it is not published); null before the
+   * first publication. Never the contact nor the website.
    */
   creatorView: z
     .strictObject({

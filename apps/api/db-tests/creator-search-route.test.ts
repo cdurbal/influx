@@ -437,6 +437,8 @@ describe("L3E-T8 the entry closed, the cap and the journal (10 RG63, RG66; CA41,
       // RUD-07 (RU-24, S-3): the brand page, 10 campaigns at most, neither an export nor a size of page
       "GET /v1/open-campaigns/:id/brand-campaigns",
       "GET /v1/open-campaigns/:id/brand-logo",
+      // RUG fix-9 (D99, 0341): a photo of the current snapshot, neither an export nor a size of page
+      "GET /v1/open-campaigns/:id/photos/:photoId",
       "POST /v1/creator-search",
     ]);
     // no route of the whole server exports a search, in any format (C(17))

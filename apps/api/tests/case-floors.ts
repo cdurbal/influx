@@ -63,7 +63,7 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/provider-recording.test.ts": 17,
   // RUD-08: +1, the failures of the synchronisation by line in the inventory; RUG fix-5 +1 (the
   // withdrawal) and fix-8 +3 (the photos of a campaign)
-  "tests/public-rate.test.ts": 245,
+  "tests/public-rate.test.ts": 247,
   "tests/route-models.test.ts": 2,
   "tests/queue-emails-written-by-influx.test.ts": 10,
   "tests/reconciliation-reads.test.ts": 2,

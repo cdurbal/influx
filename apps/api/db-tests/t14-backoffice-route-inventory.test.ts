@@ -174,6 +174,8 @@ const ROUTES: Readonly<Record<string, { body?: object }>> = {
   // RUD-03 (RU-42, S-1): the bytes of one visual of a creator record, at the gesture, journaled
   "GET /v1/bo/creators/:id/visuals/:visualId": {},
   "POST /v1/bo/campaigns/:id/creator-prefill": {},
+  // RUG fix-9 (D99 (b), 0341): the bytes of one photo of a campaign, at the gesture, journaled
+  "GET /v1/bo/campaigns/:id/photos/:photoId": {},
   // L3G 10: queue 9, the requests for a selection by the team (0330), and the search settings (0333)
   "GET /v1/bo/team-selection/entries": {},
   "POST /v1/bo/team-selection/entries/search": { body: {} },
@@ -488,14 +490,17 @@ function concrete(route: string, id: string): { method: Method; url: string } {
   const [method = "", path = ""] = route.split(" ");
   // L2C 18b: the logo of an entry is named by a query (the route model keeps one `:id`)
   // RUD-03: a visual of a creator record is read in a context named by a query
+  // RUG fix-9: so is a photo of a campaign
   const query = path.endsWith("/logo")
     ? `?logo=${NIL}`
     : path.endsWith("/:visualId")
       ? "?context=account_record"
-      : "";
+      : path.endsWith("/:photoId")
+        ? "?context=campaign_record"
+        : "";
   return {
     method: method as Method,
-    url: `${path.replace(":id", id).replace(":evidenceId", NIL).replace(":badgeId", NIL).replace(":itemId", NIL).replace(":visualId", NIL)}${query}`,
+    url: `${path.replace(":id", id).replace(":evidenceId", NIL).replace(":badgeId", NIL).replace(":itemId", NIL).replace(":visualId", NIL).replace(":photoId", NIL)}${query}`,
   };
 }
 
@@ -771,6 +776,8 @@ describe("T14.3, T14.4: an object that is not the caller's answers like one that
         "POST /v1/bo/campaigns/:id/close",
         // L3G 09: a campaign of the caller's own account is a draft: not admitted, an unknown one (0329)
         "POST /v1/bo/campaigns/:id/creator-prefill",
+        // RUG fix-9 (0341): a photo of the caller's own campaign is refused by the door (42501)
+        "GET /v1/bo/campaigns/:id/photos/:photoId",
       ].map((route) => [
         route,
         async () => [

@@ -7,6 +7,7 @@
 // routes removes the campaigns, and the internal profiles are deactivated when the file ends.
 import type { LightMyRequestResponse } from "fastify";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
+import type { ObjectStore } from "../src/platform/storage.ts";
 import {
   BACKOFFICE_ORIGIN,
   BACKOFFICE_SECRET,
@@ -103,9 +104,14 @@ function sha256(bytes: Buffer): Buffer {
   return createHash("sha256").update(bytes).digest();
 }
 
-export async function openReviewKit(): Promise<ReviewKit> {
+/** `storage`: the Storage of the server (RUG fix-9: the photos of a campaign); none by default. */
+export async function openReviewKit(
+  options: { storage?: ObjectStore } = {},
+): Promise<ReviewKit> {
   const fx = await openCampaignRouteFixtures();
-  const server = fx.server();
+  const server = fx.server(
+    options.storage === undefined ? {} : { storage: options.storage },
+  );
   const internals: string[] = [];
   const brands: string[] = [];
   let sensitive: string | undefined;

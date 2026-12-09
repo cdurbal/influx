@@ -71,6 +71,8 @@ const CARD_CAMPAIGN_KEYS = [
   "applicationsCloseOn",
   "startsOn",
   "endsOn",
+  // D99 (0341): the first photo of the snapshot alone, [] without one
+  "photos",
 ];
 const CARD_BRAND_KEYS = [
   "companyName",

@@ -53,6 +53,7 @@ import { ApiError, RequestValidationError } from "../../platform/errors.ts";
 import type { ObjectStore } from "../../platform/storage.ts";
 import { withBackofficeSession } from "../identity/backoffice-session.ts";
 import type { IdentityApp } from "../identity/routes.ts";
+import { registerBackofficeCampaignPhotoRoutes } from "./campaign-photo-routes.ts";
 import { registerCampaignQueueRoutes } from "./campaign-queue-routes.ts";
 import { registerCreatorQueueRoutes } from "./creator-queues-routes.ts";
 import { registerBackofficeQueueOverviewRoutes } from "./queues-overview-routes.ts";
@@ -249,6 +250,8 @@ export function registerBackofficeQueueRoutes(
   registerCreatorQueueRoutes(app, dependencies);
   // Queue 7 and the record of a campaign (L3C 07): campaign-queue-routes.ts
   registerCampaignQueueRoutes(app, dependencies);
+  // The photos of a campaign under review or on its record, journaled one by one (RUG fix-9, 0341)
+  registerBackofficeCampaignPhotoRoutes(app, dependencies);
   // Queue 9, the requests for a selection by the team (L3G 10): team-selection-queue-routes.ts
   registerTeamSelectionQueueRoutes(app, dependencies);
   // The reads across the nine queues (RUD-01): overview and attention, queues-overview-routes.ts

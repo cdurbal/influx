@@ -96,3 +96,43 @@ export async function callOpenCampaignLogoDoor(
     activatedAt: row.activated_at,
   };
 }
+
+/** The row of search.read_open_campaign_photo(id, photo) (0341): the key never leaves this process. */
+export type OpenCampaignPhotoRow =
+  | { visible: false }
+  | { visible: true; objectKey: string; width: number; height: number };
+
+export async function callOpenCampaignPhotoDoor(
+  tx: Transaction,
+  campaignId: string,
+  photoId: string,
+): Promise<OpenCampaignPhotoRow> {
+  const rows = await tx.execute<{
+    visible: boolean;
+    object_key: string | null;
+    width: number | null;
+    height: number | null;
+  }>(
+    sql`select p.visible, p.object_key, p.width, p.height
+          from search.read_open_campaign_photo(${campaignId}::uuid, ${photoId}::uuid) p`,
+  );
+  const row = rows[0];
+  if (row === undefined) {
+    // the door returns one row in every case: none is a fault of the base, not an invisible photo
+    throw new Error("search.read_open_campaign_photo returned no row");
+  }
+  if (
+    row.visible !== true ||
+    row.object_key === null ||
+    row.width === null ||
+    row.height === null
+  ) {
+    return { visible: false };
+  }
+  return {
+    visible: true,
+    objectKey: row.object_key,
+    width: Number(row.width),
+    height: Number(row.height),
+  };
+}

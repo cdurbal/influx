@@ -5,6 +5,8 @@
 // - GET /v1/open-campaigns/:id         the record of an OPEN campaign: the published snapshot whole,
 //                                      the published brand profile whole, the notice of D78;
 // - GET /v1/open-campaigns/:id/brand-logo  the logo of the brand of a visible campaign, relayed;
+// - GET /v1/open-campaigns/:id/photos/:photoId  D99: a photo of the CURRENT snapshot of a visible
+//                                      campaign (the first alone for a greyed one), relayed (0341);
 // - GET /v1/open-campaigns/:id/brand-campaigns  RUD-07 (RU-24): the brand page under an open campaign,
 //                                      the open campaigns of its brand the reader sees, 10 at most.
 // The campaign is ALWAYS the creator view of the base (campaignCreatorViewSchema, the snapshot L3C
@@ -21,6 +23,11 @@ import {
   campaignBrandViewSchema,
   campaignCreatorViewSchema,
 } from "./campaign-creator-view.ts";
+import {
+  campaignPhotoImageResponseSchema,
+  campaignPhotoParamsSchema,
+  campaignPhotosSchema,
+} from "./campaign.ts";
 import { countryCodeSchema } from "./signup.ts";
 
 /** A civil date as the base writes it, YYYY-MM-DD (the UTC day of the first publication). */
@@ -52,17 +59,22 @@ export const OPEN_CAMPAIGNS_PAGE_CAP_ISSUE = "page_cap";
 export const openCampaignParamsSchema = z.strictObject({ id: z.uuid() });
 export type OpenCampaignParams = z.infer<typeof openCampaignParamsSchema>;
 
-/** What a card shows of the campaign (RG15 at the pilot, modele §3): a pick of the creator view. */
-export const openCampaignCardCampaignSchema = campaignCreatorViewSchema.pick({
-  title: true,
-  audienceTopics: true,
-  deliverables: true,
-  remunerationKind: true,
-  audienceCountries: true,
-  startsOn: true,
-  endsOn: true,
-  applicationsCloseOn: true,
-});
+/**
+ * What a card shows of the campaign (RG15 at the pilot, modele §3): a pick of the creator view, and of
+ * its photos the FIRST alone (D99 « carte C48 du fil (première photo) »), [] without one.
+ */
+export const openCampaignCardCampaignSchema = campaignCreatorViewSchema
+  .pick({
+    title: true,
+    audienceTopics: true,
+    deliverables: true,
+    remunerationKind: true,
+    audienceCountries: true,
+    startsOn: true,
+    endsOn: true,
+    applicationsCloseOn: true,
+  })
+  .extend({ photos: campaignPhotosSchema.max(1) });
 export type OpenCampaignCardCampaign = z.infer<
   typeof openCampaignCardCampaignSchema
 >;
@@ -169,6 +181,22 @@ export const openCampaignBrandLogoResponseSchema = z.strictObject({
 });
 export type OpenCampaignBrandLogoResponse = z.infer<
   typeof openCampaignBrandLogoResponseSchema
+>;
+
+/** The path of a photo of an open campaign: the campaign's identifier and the photo's, both opaque. */
+export const openCampaignPhotoParamsSchema = campaignPhotoParamsSchema;
+export type OpenCampaignPhotoParams = z.infer<
+  typeof openCampaignPhotoParamsSchema
+>;
+
+/**
+ * GET /v1/open-campaigns/:id/photos/:photoId (D99, 0341): a photo listed by the current snapshot of a
+ * visible campaign, relayed as JSON like a visual (type, sides, base64 bounded); never a key, an
+ * address of Storage or a token. Any other photo or campaign: the 404 of RG24, one answer.
+ */
+export const openCampaignPhotoResponseSchema = campaignPhotoImageResponseSchema;
+export type OpenCampaignPhotoResponse = z.infer<
+  typeof openCampaignPhotoResponseSchema
 >;
 
 /** The campaigns a brand page lists at most (RU-24, 03 C(48)): never a directory. */

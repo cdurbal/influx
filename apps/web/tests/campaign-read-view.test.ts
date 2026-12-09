@@ -51,6 +51,9 @@ function translator(locale: "fr" | "en"): Translator {
 
 const T = translator("fr");
 
+/** A photo of the snapshot (D99, 0341): an identifier and a place, never a key. */
+const PHOTO = "3f1b2c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d";
+
 const CREATOR_VIEW = {
   title: "Test de notre gamme",
   campaignType: "product_review",
@@ -87,6 +90,7 @@ const CREATOR_VIEW = {
   startsOn: "2027-03-01",
   endsOn: "2027-04-01",
   requestedItems: ["motivation_message"],
+  photos: [{ id: PHOTO, position: 1 }],
 } as const;
 
 const BRAND_VIEW: NonNullable<CampaignCreatorViewResponse["brand"]> = {
@@ -144,6 +148,7 @@ const EMPTY_CAMPAIGN: Partial<CampaignCreatorView> = {
   startsOn: null,
   endsOn: null,
   requestedItems: [],
+  photos: [],
 };
 
 /** The creator view as the contract parses it: a key the schema refuses fails here before it fails a line. */
@@ -264,6 +269,8 @@ describe("RUG-08: every value of the creator view has its place in the reading, 
       essential(v, "publication")?.value.endsWith("1er avril 2027") === true,
     requestedItems: (v) =>
       v.expected.requestedItems[0] === "requested_item/motivation_message",
+    // D99 (0341): the photos are the gallery's above the reading (RUG fix-12), never a line of it
+    photos: (v) => !JSON.stringify(v).includes(PHOTO),
   };
 
   it("draws each key the contract serves, the networks by the lines of the deliverables", () => {

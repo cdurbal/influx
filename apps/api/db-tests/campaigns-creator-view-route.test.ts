@@ -64,7 +64,7 @@ const CONTACT_PHONE = "+33612398745";
 const CONTACT_URL = "https://www.example.test/l3b08-contact-page";
 const PRESENTATION = `L3B08 presentation of the brand ${"p".repeat(120)}`;
 
-/** The 32 keys of campaigns.campaign_creator_view(uuid) (0305), in its order (modele §6). */
+/** The 33 keys of campaigns.campaign_creator_view(uuid) (0305, 0341), in its order (modele §6). */
 const VIEW_KEYS = [
   "title",
   "campaignType",
@@ -98,6 +98,7 @@ const VIEW_KEYS = [
   "startsOn",
   "endsOn",
   "requestedItems",
+  "photos",
 ];
 
 /** Names that no answer served toward a creator may hold, at any depth (modele §6, D78, RG98). */
@@ -329,7 +330,7 @@ afterAll(async () => {
 });
 
 describe("L3B-T9 the brand's preview is what a creator sees, on the raw payload (CA68, RG102)", () => {
-  it("CA68: serves the base's own constructor as it is, the 32 keys of modele §6 and nothing else, with the notice of D78", async () => {
+  it("CA68: serves the base's own constructor as it is, the 33 keys of modele §6 and 0341 and nothing else, with the notice of D78", async () => {
     const response = await preview(campaign.id, owner.session);
     expect(response.statusCode, response.body).toBe(200);
     expect(response.headers["cache-control"]).toBe("no-store");

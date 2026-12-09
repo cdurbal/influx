@@ -986,6 +986,14 @@ describe("L3B-T3 the codes of Lot 3 and the closed lists (04 §4.3, modele §3)"
         severity: "info",
         export_class: "exported",
       },
+      // 0341 (RUG fix-9, D99): an agent reads a photo of a campaign under review or on its record
+      {
+        code: "campaign.photo_read",
+        domain: "campaigns",
+        subject_type: "campaign",
+        severity: "sensitive",
+        export_class: "exported",
+      },
       {
         code: "campaign.photo_withdrawn",
         domain: "campaigns",

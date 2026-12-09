@@ -504,6 +504,8 @@ describe("L3D-T2 the rights of the doors (modele §1; TM5.6, L3C-T3)", () => {
     expect(functions.map((row) => row.name).sort()).toEqual([
       "search.read_open_campaign(uuid)",
       "search.read_open_campaign_brand_logo(uuid)",
+      // 0341 (RUG fix-9, D99): a photo of the current snapshot, the fifth door of the creator
+      "search.read_open_campaign_photo(uuid,uuid)",
       "search.read_open_campaigns(text,integer)",
       // 0337 (RUD-07, S-3): the brand page under an open campaign, the fourth door of the creator
       "search.read_open_campaigns_of_brand(uuid)",

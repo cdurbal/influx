@@ -794,7 +794,8 @@ describe("L3C-T3 TM5.6 the snapshot is campaign_creator_view() at the decision (
     expect(Object.keys(outcome)).not.toEqual(
       expect.arrayContaining(["currency"]),
     );
-    expect(Object.keys(outcome)).toHaveLength(32);
+    // the 33 keys of the creator view (0305; `photos`, 0341)
+    expect(Object.keys(outcome)).toHaveLength(33);
   });
 
   it("L3C-T3 TM5.6 the base refuses a snapshot carrying an internal key (CHECK campaign_published_snapshots_no_internal_keys)", async () => {

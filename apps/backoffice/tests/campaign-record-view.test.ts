@@ -85,6 +85,7 @@ function fields(changes: Partial<CampaignFields> = {}): CampaignFields {
     endsOn: "2027-01-09",
     maxApplications: null,
     requestedItems: [],
+    photos: [],
     ...changes,
   };
 }

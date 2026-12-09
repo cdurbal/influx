@@ -2,10 +2,13 @@
 // CA75; D48, D78; jalons/l3b/modele.md §6, commit 08). ONE contract, reused AS IT IS by L3C (the
 // snapshot of a published campaign) and L3D (the creator's read of a published campaign): never a
 // copy, never a second shape. The screen draws what it is given and never rebuilds it (RG102).
-// - `campaignCreatorViewSchema`: exactly the 32 keys of campaigns.campaign_creator_view(uuid) (0305),
-//   an ALLOW-LIST whose keys are always present (null, []). Never the currency, a band (budget or
-//   product value), the total budget, the internal reference, the declaration of RG85, the
-//   sensitivity of the sector, the state, an identifier nor max_applications (modele §6, D78).
+// - `campaignCreatorViewSchema`: exactly the 33 keys of campaigns.campaign_creator_view(uuid) (0305,
+//   0341), an ALLOW-LIST whose keys are always present (null, []). Never the currency, a band (budget
+//   or product value), the total budget, the internal reference, the declaration of RG85, the
+//   sensitivity of the sector, the state, an identifier of the campaign, the brand or an account,
+//   max_applications nor the key of a photo (modele §6, D78; a photo by its own id and place, D99).
+// - `campaignSnapshotSchema`: the same view read from a STORED snapshot; one published before 0341
+//   holds no `photos` and showed none, read as [] (EC-RUG-fix-9-5), never rewritten.
 // - `campaignBrandViewSchema`: the PUBLISHED brand profile, read live (RG2, 06 RG73, RG74 "before"):
 //   the public identity, the expectations, the badge and its date, the ROLE of the contact person;
 //   never the first name, an e-mail, a phone, a contact page (06 RG38, CA64), the registered name, a
@@ -23,6 +26,7 @@ import {
 } from "./brand-profile.ts";
 import {
   campaignDeliverableSchema,
+  campaignPhotosSchema,
   contentReviewDelaySchema,
   remunerationKindSchema,
   shippingPayerSchema,
@@ -35,7 +39,7 @@ import { countryCodeSchema } from "./signup.ts";
 const civilDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 /**
- * The campaign as a creator sees it (09 RG98; modele §6): the 32 keys of
+ * The campaign as a creator sees it (09 RG98; modele §6): the 33 keys of
  * campaigns.campaign_creator_view(uuid), in its order. L3C and L3D reuse this schema as it is.
  */
 export const campaignCreatorViewSchema = z.strictObject({
@@ -73,8 +77,21 @@ export const campaignCreatorViewSchema = z.strictObject({
   startsOn: civilDateSchema.nullable(),
   endsOn: civilDateSchema.nullable(),
   requestedItems: z.array(z.string()),
+  /**
+   * The stored photos in their places (D99, 0341), [] without one: an identifier and a place, never a
+   * key, an address, a size nor a date; the bytes have their own relays.
+   */
+  photos: campaignPhotosSchema,
 });
 export type CampaignCreatorView = z.infer<typeof campaignCreatorViewSchema>;
+
+/**
+ * The creator view as a stored snapshot holds it (0308, 0313): a snapshot published before 0341 has no
+ * `photos` and showed none, read as [] (EC-RUG-fix-9-5); every other key as strict as the view.
+ */
+export const campaignSnapshotSchema = campaignCreatorViewSchema.extend({
+  photos: campaignPhotosSchema.default([]),
+});
 
 /** The badge « Marque vérifiée » while it holds, and the day it was granted (06 RG74): never the evidence. */
 export const campaignBrandBadgeSchema = z.strictObject({

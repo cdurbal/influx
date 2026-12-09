@@ -4,6 +4,10 @@
 // - GET /v1/open-campaigns?sort=recent|deadline&page=1..50   a page of the feed
 // - GET /v1/open-campaigns/:id                                the record of an OPEN campaign
 // - GET /v1/open-campaigns/:id/brand-logo                     the logo of its brand, relayed as JSON
+// - GET /v1/open-campaigns/:id/photos/:photoId                D99 (0341): a photo of its CURRENT snapshot
+//                                                              (the first alone for a greyed campaign),
+//                                                              relayed as JSON; outside the bucket and
+//                                                              never journaled, as the logo
 // - GET /v1/open-campaigns/:id/brand-campaigns                RUD-07 (RU-24, S-3): the brand page, the
 //                                                              open campaigns of its brand the reader
 //                                                              sees, 10 at most (0337), journaled
@@ -23,12 +27,16 @@ import {
   openCampaignBrandCampaignsResponseSchema,
   openCampaignBrandLogoResponseSchema,
   openCampaignParamsSchema,
+  openCampaignPhotoParamsSchema,
+  openCampaignPhotoResponseSchema,
   openCampaignRecordResponseSchema,
   openCampaignsQuerySchema,
   openCampaignsResponseSchema,
   type OpenCampaignBrandCampaignsResponse,
   type OpenCampaignBrandLogoResponse,
   type OpenCampaignParams,
+  type OpenCampaignPhotoParams,
+  type OpenCampaignPhotoResponse,
   type OpenCampaignRecordResponse,
   type OpenCampaignsQuery,
   type OpenCampaignsResponse,
@@ -42,6 +50,7 @@ import {
   type MemberContext,
 } from "../../identity/member-session.ts";
 import type { IdentityApp } from "../../identity/routes.ts";
+import { relayCampaignPhoto } from "../../campaigns/photo-relay.ts";
 import { BRAND_LOGO_BUCKET, brandLogoOf } from "../../profiles/brand-logo.ts";
 import {
   isRefusal,
@@ -50,7 +59,10 @@ import {
   readOpenCampaignsOfBrand,
   type OpenCampaignRefusal,
 } from "./open-campaigns.ts";
-import { callOpenCampaignLogoDoor } from "./repository.ts";
+import {
+  callOpenCampaignLogoDoor,
+  callOpenCampaignPhotoDoor,
+} from "./repository.ts";
 
 export type OpenCampaignRoutesDependencies = {
   database: ApiDatabase;
@@ -249,6 +261,41 @@ export function registerOpenCampaignRoutes(
           updatedAt: row.activatedAt,
         }),
       };
+    },
+  );
+
+  // D99 (c), 0341: a stored photo the CURRENT snapshot lists, by the key of the base; any other photo
+  // or campaign, known or not, the 404 of a route that does not exist (RG24, T14)
+  app.get(
+    `${OPEN_CAMPAIGN_ROUTE}/photos/:photoId`,
+    {
+      schema: {
+        params: openCampaignPhotoParamsSchema,
+        response: { 200: openCampaignPhotoResponseSchema },
+      },
+    },
+    async (request, reply): Promise<OpenCampaignPhotoResponse> => {
+      void reply.header("x-content-type-options", "nosniff");
+      const campaignId = campaignOf(request);
+      const photoId = (
+        request.params as OpenCampaignPhotoParams
+      ).photoId.toLowerCase();
+      const row = await asCreator(request, reply, (tx) =>
+        callOpenCampaignPhotoDoor(tx, campaignId, photoId),
+      );
+      if (!row.visible) {
+        throw new ApiError("not_found");
+      }
+      const image = await relayCampaignPhoto(
+        store,
+        request.log,
+        row,
+        "search.open_campaigns.photo",
+      );
+      if (image === null) {
+        throw new ApiError("not_found");
+      }
+      return image;
     },
   );
 }

@@ -452,6 +452,11 @@ describe("L3E-T3 the rights of the new objects (T2; fiche invariants 1, 15)", ()
         role: "influx_creator",
         name: "search.read_open_campaign_brand_logo(uuid)",
       },
+      // 0341 (RUG fix-9, D99): a photo of the current snapshot of a visible campaign
+      {
+        role: "influx_creator",
+        name: "search.read_open_campaign_photo(uuid,uuid)",
+      },
       {
         role: "influx_creator",
         name: "search.read_open_campaigns(text,integer)",

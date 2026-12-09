@@ -2229,19 +2229,31 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
     table: "campaigns.campaign_photos",
     source:
       "0340 (RUG fix-7, D99; 09 RG45): the photos of a campaign, three at most, written by the doors " +
-      "of influx_campaign_definer only; influx_creator, influx_agent and influx_admin NOTHING (fix-9)",
-    probeColumn: "advertiser_account_id",
+      "of influx_campaign_definer only; influx_creator NOTHING (its door of 0341 relays the bytes); " +
+      "0341 (RUG fix-9): agent and admin read four columns, never the key",
+    probeColumn: "campaign_id",
     ownerColumn: "advertiser_account_id",
-    expected: {
-      influx_advertiser: {
-        select: {
-          form: "propre",
-          source:
-            "D99: the brand reads the photos of the campaigns it reads (never a withdrawn one), " +
-            "never the checksum nor the purge (column grants)",
+    expected: merge(
+      {
+        influx_advertiser: {
+          select: {
+            form: "propre",
+            source:
+              "D99: the brand reads the photos of the campaigns it reads (never a withdrawn one), " +
+              "never the checksum nor the purge (column grants)",
+          },
         },
       },
-    },
+      forRoles(INTERNAL, {
+        select: {
+          form: "autorisé",
+          source:
+            "0341 (D99 (b)): agent and admin read the identifier, place and state of the photos of a " +
+            "campaign they read in aal2 (never withdrawn, never of their own account); the bytes go " +
+            "through the journaled door campaigns.read_campaign_photo_for_agent()",
+        },
+      }),
+    ),
   },
   // 0314 (L3D commit 02, l3d/modele.md §6): the journal of the creator's reads of the open campaigns.
   // No right for any execution role: written and counted by the doors of influx_campaign_feed_definer
@@ -8006,7 +8018,7 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   // checksum nor the purge) and executes the five doors; their owner writes the caller's photos and
   // its daily usage of the bucket portfolio, reads the quota of that bucket; the purge takes the
   // uploads and the withdrawn photos; the export reads them without their key, the erasure purges them.
-  // Never a right of influx_creator, influx_agent nor influx_admin (fix-9)
+  // Never a right of influx_creator; agent and admin from 0341 (below)
   ...[
     "advertiser_account_id",
     "byte_size",
@@ -8103,6 +8115,35 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     ([column, privileges]) =>
       `influx_privacy_definer|column|campaigns.campaign_photos.${column}|${privileges}`,
   ),
+  // 0341 (RUG fix-9, D99 (b), (c)): the photos read beyond their brand. Agent and admin read four
+  // columns in aal2, never the key; the owner of queue 7 reads what the creator view and the agent's
+  // door need; the owner of the creator's doors a stored photo of the current snapshot, never its
+  // place, size, checksum, account nor date. The two doors: EXECUTE to their callers alone
+  ...["campaign_id", "id", "position", "state"].flatMap((column) => [
+    `influx_admin|column|campaigns.campaign_photos.${column}|SELECT`,
+    `influx_agent|column|campaigns.campaign_photos.${column}|SELECT`,
+  ]),
+  ...[
+    "campaign_id",
+    "height",
+    "id",
+    "object_key",
+    "position",
+    "state",
+    "width",
+  ].map(
+    (column) =>
+      `influx_campaign_review_definer|column|campaigns.campaign_photos.${column}|SELECT`,
+  ),
+  ...["campaign_id", "height", "id", "object_key", "state", "width"].map(
+    (column) =>
+      `influx_campaign_feed_definer|column|campaigns.campaign_photos.${column}|SELECT`,
+  ),
+  "influx_campaign_feed_definer|function|search.read_open_campaign_photo(uuid,uuid)|EXECUTE",
+  "influx_creator|function|search.read_open_campaign_photo(uuid,uuid)|EXECUTE",
+  "influx_admin|function|campaigns.read_campaign_photo_for_agent(uuid,uuid,text)|EXECUTE",
+  "influx_agent|function|campaigns.read_campaign_photo_for_agent(uuid,uuid,text)|EXECUTE",
+  "influx_campaign_review_definer|function|campaigns.read_campaign_photo_for_agent(uuid,uuid,text)|EXECUTE",
 ];
 
 /**
@@ -8760,4 +8801,9 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   "campaigns.store_campaign_photo(uuid,integer,integer,integer,text)":
     "influx_campaign_definer",
   "campaigns.remove_own_campaign_photo(uuid)": "influx_campaign_definer",
+  // 0341 (RUG fix-9, D99): a photo of the current snapshot read by a creator; one read by an agent,
+  // journaled
+  "search.read_open_campaign_photo(uuid,uuid)": "influx_campaign_feed_definer",
+  "campaigns.read_campaign_photo_for_agent(uuid,uuid,text)":
+    "influx_campaign_review_definer",
 };

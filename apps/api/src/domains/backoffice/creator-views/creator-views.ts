@@ -7,7 +7,7 @@
 // link to apps/web. Each read rides on the journal of the route that serves it.
 import type { RevisionValue } from "@influx/contracts/backoffice-queues";
 import {
-  campaignCreatorViewSchema,
+  campaignSnapshotSchema,
   type CampaignBrandView,
   type CampaignCreatorView,
 } from "@influx/contracts/campaign-creator-view";
@@ -68,7 +68,8 @@ export async function creatorAnonymousViewForAgent(
 
 /**
  * E17-Q03: the CURRENT snapshot of a campaign as it is served to the creators, and the public view of its
- * brand; null before the first publication.
+ * brand; null before the first publication. Its photos are those of the snapshot (D99, 0341), [] for one
+ * published before 0341 (EC-RUG-fix-9-5); their bytes go through the journaled door of 0341.
  */
 export async function campaignCreatorViewForAgent(
   tx: Transaction,
@@ -82,7 +83,7 @@ export async function campaignCreatorViewForAgent(
     return null;
   }
   return {
-    campaign: campaignCreatorViewSchema.parse(snapshot.payload),
+    campaign: campaignSnapshotSchema.parse(snapshot.payload),
     brand: await brandPublicViewForAgent(tx, snapshot.advertiserAccountId),
   };
 }

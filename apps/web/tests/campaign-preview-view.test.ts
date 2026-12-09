@@ -73,6 +73,7 @@ const CREATOR_VIEW = {
   startsOn: "2027-03-01",
   endsOn: "2027-04-01",
   requestedItems: ["motivation_message"],
+  photos: [],
 } as const;
 
 const BRAND_VIEW: NonNullable<CampaignCreatorViewResponse["brand"]> = {

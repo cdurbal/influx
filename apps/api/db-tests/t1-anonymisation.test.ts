@@ -1980,6 +1980,8 @@ describe("L3D-T6: L3D (commit 03): the open campaigns join the sweeps", () => {
         `GET ${OPEN_CAMPAIGNS}/:id/brand-logo`,
         // RUD-07 (RU-24, 0337): the brand page under an open campaign
         `GET ${OPEN_CAMPAIGNS}/:id/brand-campaigns`,
+        // RUG fix-9 (D99, 0341): a photo of the current snapshot of a visible campaign
+        `GET ${OPEN_CAMPAIGNS}/:id/photos/:photoId`,
       ].sort(),
     );
   });

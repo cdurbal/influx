@@ -1757,6 +1757,15 @@ est la plus largement corrigée de cette version.
 > campagne ; aucun droit créateur, agent ni admin (fix-9). Registre : `campaign.photo_deposited`,
 > `campaign.photo_withdrawn` (exportés).
 
+> **Note du 2026-12-09 (RUG fix-9, D99 (b), (c), `0341`, signalé I-4).** `campaign_creator_view()` porte une 33ᵉ clé
+> `photos` (`[{ id, position }]` des photos posées, par place ; jamais la clé), donc l'instantané d'une publication ;
+> un instantané publié avant `0341` n'en a pas et se lit `[]` (EC-RUG-fix-9-5). Agent et admin lisent
+> (`id`, `campaign_id`, `state`, `position`) en aal2, jamais la clé ; les octets passent par
+> `campaigns.read_campaign_photo_for_agent(campagne, photo, contexte)` (`review_entry` sous verrou vivant de l'entrée de
+> file 7, ou `campaign_record`), une ligne `campaign.photo_read` {context, photo_id} par photo lue. Le créateur n'a
+> aucun droit : `search.read_open_campaign_photo(campagne, photo)` sert une photo de l'instantané courant d'une campagne
+> visible (la première seule si grisée), lue dans le seau `portfolio` existant, non journalisée, au régime du logo.
+
 > **Note de modélisation.** Une colonne générée ne peut pas lire une autre table ; le caractère
 > sensible du secteur se lit donc par jointure sur `reference.sectors.is_sensitive`. C'est une
 > jointure sur une table de dix lignes : aucune raison de la dénormaliser. **`09` RG84 va plus

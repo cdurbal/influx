@@ -840,6 +840,8 @@ const CREATOR_VIEW_KEYS = [
   "startsOn",
   "endsOn",
   "requestedItems",
+  // D99 (0341): the stored photos, [{id, position}]
+  "photos",
 ].sort();
 
 async function creatorViewOf(
@@ -862,7 +864,7 @@ async function creatorViewOf(
 }
 
 describe("L3B-T6 the creator view is an allow-list without currency, band, budget nor declaration (CA68, D78)", () => {
-  it("L3B-T6 holds exactly the 32 keys of modele §6, even on an empty draft", async () => {
+  it("L3B-T6 holds exactly the 33 keys of modele §6 and 0341, even on an empty draft", async () => {
     const outcome = await scenario(async (tx) => {
       await tx`
         delete from campaigns.campaign_key_messages where campaign_id = ${campaignA}`;

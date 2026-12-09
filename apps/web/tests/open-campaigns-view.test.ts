@@ -62,6 +62,7 @@ function card(n: number, over: Partial<OpenCampaignCard> = {}) {
       startsOn: "2027-03-01",
       endsOn: "2027-04-01",
       applicationsCloseOn: "2027-02-10",
+      photos: [],
     },
     brand: {
       companyName: "Maison Aurore",
@@ -154,6 +155,7 @@ describe("L3D-T7, RUG-08: a card is drawn from the answer alone (RG15 as RUG-00 
         startsOn: null,
         endsOn: null,
         applicationsCloseOn: null,
+        photos: [],
       },
       brand: {
         companyName: "Maison Sobre",

@@ -24,6 +24,9 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // RUG fix-8 (D99): the photos of a campaign through apps/api: deposit, refusals, freeze, quotas, slots,
   // failures, removal, read, T14, D60
   "db-tests/campaigns-photos-route.test.ts": 17,
+  // RUG fix-9 (D99): the photos read beyond their brand: the snapshot, the creator's door and route, the
+  // agent's journaled door and route, the states, the bucket, T14, the rights
+  "db-tests/campaigns-photos-reads.test.ts": 12,
   // L3G-01 (L3G-T1): one path for the unknown and the excluded, a lock waited 1 s at most
   "db-tests/creator-profile-door.test.ts": 22,
   // L3G-04 (L3G-T4): the agents' identified door, TM12.5, T1-R by couple, T14, the journal

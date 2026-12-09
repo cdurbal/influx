@@ -73,6 +73,8 @@ const SESSION_ROUTES: readonly string[] = [
   "GET /v1/open-campaigns",
   "GET /v1/open-campaigns/:id",
   "GET /v1/open-campaigns/:id/brand-logo",
+  // RUG fix-9 (D99): a photo of a visible campaign (its address bound: platform/member-rate.ts)
+  "GET /v1/open-campaigns/:id/photos/:photoId",
   // RUD-07 (RU-24): the brand page under an open campaign (its address bound: platform/member-rate.ts)
   "GET /v1/open-campaigns/:id/brand-campaigns",
   // L3E 08: the brand's creator search (its address bound: platform/member-rate.ts)
@@ -176,6 +178,8 @@ const SESSION_ROUTES: readonly string[] = [
   "POST /v1/bo/accounts/:id/campaigns/search",
   // RUD-03: the bytes of a visual of a creator record, at the gesture, behind the backoffice session
   "GET /v1/bo/creators/:id/visuals/:visualId",
+  // RUG fix-9 (D99 (b)): the bytes of a photo of a campaign, at the gesture, behind the backoffice session
+  "GET /v1/bo/campaigns/:id/photos/:photoId",
   "GET /v1/bo/queues/profiles-advertiser/entries",
   "POST /v1/bo/queues/profiles-advertiser/entries/search",
   "POST /v1/bo/queues/profiles-advertiser/entries/:id/open",

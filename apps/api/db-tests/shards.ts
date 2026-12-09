@@ -31,6 +31,9 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     "db-tests/campaigns-withdrawal.test.ts",
     // RUG fix-7: a new file (rolled-back transactions, 11 cases, a few seconds locally), in shard 1
     "db-tests/campaigns-photos.test.ts",
+    // RUG fix-9: a new file (committed fixtures and a Storage double, 12 cases), in shard 1, fix-8
+    // having gone to shard 2
+    "db-tests/campaigns-photos-reads.test.ts",
     // L3F-03: a new file, in the shorter shard in CI (4:07 against 4:57 at 6ae8c94)
     "db-tests/creator-profile-door.test.ts",
     // L3G-04: a new file (about 3 s locally), in the shorter shard in CI (5:08 against 5:54 at ada8c8d)

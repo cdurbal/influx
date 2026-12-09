@@ -2,8 +2,9 @@
 // contract (docs/mvp/11 RG15, RG16, RG21, RG24, RG35; 09 RG98; D46, D48, D78; jalons/l3d/modele.md §3,
 // §4; fiche invariants 1, 2, 5). Nothing is read here but what a door returned, and every answer is
 // checked WHOLE and strict before anything is chosen from it:
-// - the campaign: the published snapshot, through campaignCreatorViewSchema as it is (L3C froze it
-//   from campaigns.campaign_creator_view()); the card keeps the keys of its `.pick()` of that schema;
+// - the campaign: the published snapshot, through campaignSnapshotSchema (the creator view as L3C froze
+//   it from campaigns.campaign_creator_view(), its photos [] when published before 0341); the card
+//   keeps the keys of its `.pick()` of that schema and the FIRST photo alone (D99);
 // - the brand: the row of search.brand_public_row(), through publishedBrandPublicRowSchema (the exact
 //   keys of PublishedBrandPublicRow), then brandPublicViewOf(), THE one mapping of the public view
 //   (profiles/brand-public-view.ts); the card keeps the keys of its `.pick()` of the public view;
@@ -11,7 +12,7 @@
 // A door's answer of another shape fails here (a 500), rather than reach a creator.
 import {
   CAMPAIGN_REMUNERATION_NOTICE,
-  campaignCreatorViewSchema,
+  campaignSnapshotSchema,
 } from "@influx/contracts/campaign-creator-view";
 import {
   openCampaignBrandCampaignsResponseSchema,
@@ -63,7 +64,7 @@ const feedItemSchema = z.strictObject({
   id: z.uuid(),
   publishedOn: civilDateSchema,
   applicationsClosed: z.boolean(),
-  campaign: campaignCreatorViewSchema,
+  campaign: campaignSnapshotSchema,
   brand: publishedBrandPublicRowSchema,
 });
 
@@ -88,7 +89,7 @@ const recordAnswerSchema = z.discriminatedUnion("outcome", [
     outcome: z.literal("served"),
     id: z.uuid(),
     publishedOn: civilDateSchema,
-    campaign: campaignCreatorViewSchema,
+    campaign: campaignSnapshotSchema,
     brand: publishedBrandPublicRowSchema,
   }),
   z.strictObject({ outcome: z.literal("refused") }),
@@ -107,13 +108,19 @@ function pickOf<Schema extends z.ZodObject>(
   );
 }
 
-/** A card of the feed (RG15 at the pilot, modele §3): picks of the two views, nothing of its own. */
+/**
+ * A card of the feed (RG15 at the pilot, modele §3): picks of the two views, nothing of its own; of the
+ * photos of the snapshot, the first alone (D99 « carte C48 du fil (première photo) »).
+ */
 function cardOf(item: z.infer<typeof feedItemSchema>): OpenCampaignCard {
   return openCampaignCardSchema.parse({
     id: item.id,
     publishedOn: item.publishedOn,
     applicationsClosed: item.applicationsClosed,
-    campaign: pickOf(openCampaignCardCampaignSchema, item.campaign),
+    campaign: pickOf(openCampaignCardCampaignSchema, {
+      ...item.campaign,
+      photos: item.campaign.photos.slice(0, 1),
+    }),
     brand: pickOf(openCampaignCardBrandSchema, brandPublicViewOf(item.brand)),
     remunerationNotice: CAMPAIGN_REMUNERATION_NOTICE,
   });

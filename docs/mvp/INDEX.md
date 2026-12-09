@@ -112,48 +112,48 @@
 | 2764 | 11 | ↳ 21.9 Ce que cet addendum demande aux autres agents |  |
 | 2775 | 6 | ↳ Sources (vérifiées le 2026-10-28) |  |
 
-## 03-matrice-des-droits-et-rls.md (~70k tokens)
+## 03-matrice-des-droits-et-rls.md (~71k tokens)
 
 | Ligne | Lignes | Section | RG citées |
 |---|---|---|---|
 | 51 | 27 | 0. Ce qu'il faut retenir si l'on ne lit qu'une page |  |
 | 78 | 74 | 1. Les cinq rôles |  |
 | 152 | 24 | 2. Conventions de lecture de la matrice |  |
-| 176 | 686 | 3. La matrice des droits | RG1–RG146 |
+| 176 | 697 | 3. La matrice des droits | RG1–RG146 |
 | 178 | 55 | ↳ 3.1 Domaine `identity` — comptes, rôles, CGU, sessions | RG5 |
 | 233 | 85 | ↳ 3.2 Domaine `profiles` — profils marque, profils créateur, pièces de vérification, badge | RG77–RG78 |
-| 318 | 149 | ↳ 3.3 Domaine `campaigns` et `search` | RG1–RG101 |
-| 467 | 215 | ↳ 3.4 Domaine `matching` et `messaging` | RG5–RG146 |
-| 682 | 76 | ↳ 3.5 Domaines `billing` (pipeline commercial), `leads` et `backoffice` | RG1–RG39 |
-| 758 | 28 | ↳ 3.6 Domaine `audit` — le registre |  |
-| 786 | 76 | ↳ 3.7 Lectures additives du jalon RUD (Lot 3bis, D87, D93) | RG36–RG73 |
-| 862 | 476 | 4. Les principes de Row Level Security | RG4–RG165 |
-| 867 | 15 | ↳ P1 — Refus par défaut, sur toutes les tables, sans exception |  |
-| 882 | 53 | ↳ P2 — L'API se connecte avec le rôle de l'utilisateur, jamais avec un rôle qui contourne la RLS |  |
-| 935 | 22 | ↳ P3 — Le rôle métier est lu en base, jamais dans le jeton |  |
-| 957 | 16 | ↳ P4 — Toute condition d'accès est **positive** et échoue en refus |  |
-| 973 | 34 | ↳ P5 — L'anonymisation est une séparation d'objets, doublée d'une absence de droit |  |
-| 1007 | 22 | ↳ P6 — Aucune table métier dans le schéma `public` |  |
-| 1029 | 199 | ↳ P7 — La liste **nommée et fermée** des opérations autorisées à s'élever | RG4–RG165 |
-| 1228 | 52 | ↳ P8 — L'append-only est réel, pas conventionnel |  |
-| 1280 | 11 | ↳ P9 — Ce que la RLS ne sait pas faire, et qui le fait à sa place |  |
-| 1291 | 47 | ↳ P10 — Les politiques du Storage |  |
-| 1338 | 140 | 5. La lecture d'une conversation par un agent non participant | RG132–RG134 |
-| 1478 | 426 | 6. Réponse aux neuf points du §14.1 de `02-architecture-3-espaces.md` | RG57 |
-| 1480 | 83 | ↳ 6.1 — Point 1 : D37 dans son ensemble | RG57 |
-| 1563 | 35 | ↳ 6.2 — Point 2 : `aal2` vérifié dans les politiques RLS |  |
-| 1598 | 20 | ↳ 6.3 — Point 3 : le rôle métier lu en base plutôt que dans le jeton |  |
-| 1618 | 76 | ↳ 6.4 — Point 4 : le passe-plat |  |
-| 1694 | 74 | ↳ 6.5 — Point 5 : les trois CSP et les en-têtes de sécurité |  |
-| 1768 | 25 | ↳ 6.6 — Point 6 : l'exception E1, téléversement direct vers le Storage |  |
-| 1793 | 31 | ↳ 6.7 — Point 7 : la liste des opérations autorisées à utiliser `service_role` |  |
-| 1824 | 37 | ↳ 6.8 — Point 8 : les trois verrous du garde-fou `staging` |  |
-| 1861 | 43 | ↳ 6.9 — Point 9 : inscription et récupération du second facteur du backoffice |  |
-| 1904 | 32 | 7. L'isolement du backoffice |  |
-| 1936 | 39 | 8. Les tests de sécurité exigés |  |
-| 1975 | 62 | 9. Verdict d'étape | RG49–RG55 |
-| 2037 | 41 | 10. Ce qui sort de mon périmètre |  |
-| 2078 | 17 | 11. Mises à jour attendues dans les autres documents |  |
+| 318 | 160 | ↳ 3.3 Domaine `campaigns` et `search` | RG1–RG101 |
+| 478 | 215 | ↳ 3.4 Domaine `matching` et `messaging` | RG5–RG146 |
+| 693 | 76 | ↳ 3.5 Domaines `billing` (pipeline commercial), `leads` et `backoffice` | RG1–RG39 |
+| 769 | 28 | ↳ 3.6 Domaine `audit` — le registre |  |
+| 797 | 76 | ↳ 3.7 Lectures additives du jalon RUD (Lot 3bis, D87, D93) | RG36–RG73 |
+| 873 | 476 | 4. Les principes de Row Level Security | RG4–RG165 |
+| 878 | 15 | ↳ P1 — Refus par défaut, sur toutes les tables, sans exception |  |
+| 893 | 53 | ↳ P2 — L'API se connecte avec le rôle de l'utilisateur, jamais avec un rôle qui contourne la RLS |  |
+| 946 | 22 | ↳ P3 — Le rôle métier est lu en base, jamais dans le jeton |  |
+| 968 | 16 | ↳ P4 — Toute condition d'accès est **positive** et échoue en refus |  |
+| 984 | 34 | ↳ P5 — L'anonymisation est une séparation d'objets, doublée d'une absence de droit |  |
+| 1018 | 22 | ↳ P6 — Aucune table métier dans le schéma `public` |  |
+| 1040 | 199 | ↳ P7 — La liste **nommée et fermée** des opérations autorisées à s'élever | RG4–RG165 |
+| 1239 | 52 | ↳ P8 — L'append-only est réel, pas conventionnel |  |
+| 1291 | 11 | ↳ P9 — Ce que la RLS ne sait pas faire, et qui le fait à sa place |  |
+| 1302 | 47 | ↳ P10 — Les politiques du Storage |  |
+| 1349 | 140 | 5. La lecture d'une conversation par un agent non participant | RG132–RG134 |
+| 1489 | 426 | 6. Réponse aux neuf points du §14.1 de `02-architecture-3-espaces.md` | RG57 |
+| 1491 | 83 | ↳ 6.1 — Point 1 : D37 dans son ensemble | RG57 |
+| 1574 | 35 | ↳ 6.2 — Point 2 : `aal2` vérifié dans les politiques RLS |  |
+| 1609 | 20 | ↳ 6.3 — Point 3 : le rôle métier lu en base plutôt que dans le jeton |  |
+| 1629 | 76 | ↳ 6.4 — Point 4 : le passe-plat |  |
+| 1705 | 74 | ↳ 6.5 — Point 5 : les trois CSP et les en-têtes de sécurité |  |
+| 1779 | 25 | ↳ 6.6 — Point 6 : l'exception E1, téléversement direct vers le Storage |  |
+| 1804 | 31 | ↳ 6.7 — Point 7 : la liste des opérations autorisées à utiliser `service_role` |  |
+| 1835 | 37 | ↳ 6.8 — Point 8 : les trois verrous du garde-fou `staging` |  |
+| 1872 | 43 | ↳ 6.9 — Point 9 : inscription et récupération du second facteur du backoffice |  |
+| 1915 | 32 | 7. L'isolement du backoffice |  |
+| 1947 | 39 | 8. Les tests de sécurité exigés |  |
+| 1986 | 62 | 9. Verdict d'étape | RG49–RG55 |
+| 2048 | 41 | 10. Ce qui sort de mon périmètre |  |
+| 2089 | 17 | 11. Mises à jour attendues dans les autres documents |  |
 
 ## 04-modele-de-donnees-mvp.md (~165k tokens)
 
@@ -167,27 +167,27 @@
 | 404 | 65 | ↳ 4.1 `influx` — fonctions de contexte |  |
 | 469 | 99 | ↳ 4.2 `reference` — les listes fermées partagées | RG18–RG115 |
 | 568 | 238 | ↳ 4.3 `audit` — le registre chaîné | RG1–RG109 |
-| 806 | 4788 | 5. Le schéma, domaine par domaine | RG2–RG163 |
+| 806 | 4797 | 5. Le schéma, domaine par domaine | RG2–RG163 |
 | 808 | 448 | ↳ 5.1 `identity` — comptes, rôles, CGU, consentement, santé de l'adresse (Lots 0 et 1) | RG18–RG106 |
 | 1256 | 281 | ↳ 5.2 `profiles` — le profil marque et le profil créateur en trois objets (Lot 2) | RG7–RG86 |
 | 1537 | 167 | ↳ 5.3 `verification` — preuves, badge, péremption (Lot 2) | RG34–RG78 |
-| 1704 | 441 | ↳ 5.4 `campaigns` — campagnes et blocs (Lot 3) | RG3–RG103 |
-| 2145 | 338 | ↳ 5.5 `search` — journal de recherche et sélections (Lot 3) | RG2–RG101 |
-| 2483 | 929 | ↳ 5.6 `matching` — l'objet pivot (Lot 4) | RG28–RG119 |
-| 3412 | 999 | ↳ 5.7 `messaging` — la conversation à trois (Lot 4) | RG13–RG146 |
-| 4411 | 365 | ↳ 5.8 `leads` — la file de synchronisation (Lot 1) | RG35–RG163 |
-| 4776 | 381 | ↳ 5.9 `billing` — les taux (vides) et les affaires | RG33–RG95 |
-| 5157 | 394 | ↳ 5.10 `backoffice` — pilotage interne | RG6–RG131 |
-| 5551 | 43 | ↳ 5.11 Le stockage de fichiers (Cloudflare R2, D90 — gardes SQL `storage.*` conservées) |  |
-| 5594 | 207 | 6. Les politiques RLS — principes et exemples | RG122 |
-| 5801 | 282 | 7. Réponse aux six points du §14.2 du document `02` |  |
-| 6083 | 38 | 8. Les règles argent, même sans calcul au MVP |  |
-| 6121 | 134 | 9. Conservation, suppression, anonymisation | RG3–RG112 |
-| 6255 | 165 | 10. Les index, et la requête qui justifie chacun | RG8–RG134 |
-| 6420 | 204 | 11. Plan de migrations | RG1–RG163 |
-| 6624 | 177 | 12. Ce qui reste ouvert | RG22–RG123 |
-| 6801 | 36 | 13. Impacts sur le code existant | RG11–RG72 |
-| 6837 | 44 | 14. Checklist de la skill `supabase-schema` | RG106 |
+| 1704 | 450 | ↳ 5.4 `campaigns` — campagnes et blocs (Lot 3) | RG3–RG103 |
+| 2154 | 338 | ↳ 5.5 `search` — journal de recherche et sélections (Lot 3) | RG2–RG101 |
+| 2492 | 929 | ↳ 5.6 `matching` — l'objet pivot (Lot 4) | RG28–RG119 |
+| 3421 | 999 | ↳ 5.7 `messaging` — la conversation à trois (Lot 4) | RG13–RG146 |
+| 4420 | 365 | ↳ 5.8 `leads` — la file de synchronisation (Lot 1) | RG35–RG163 |
+| 4785 | 381 | ↳ 5.9 `billing` — les taux (vides) et les affaires | RG33–RG95 |
+| 5166 | 394 | ↳ 5.10 `backoffice` — pilotage interne | RG6–RG131 |
+| 5560 | 43 | ↳ 5.11 Le stockage de fichiers (Cloudflare R2, D90 — gardes SQL `storage.*` conservées) |  |
+| 5603 | 207 | 6. Les politiques RLS — principes et exemples | RG122 |
+| 5810 | 282 | 7. Réponse aux six points du §14.2 du document `02` |  |
+| 6092 | 38 | 8. Les règles argent, même sans calcul au MVP |  |
+| 6130 | 134 | 9. Conservation, suppression, anonymisation | RG3–RG112 |
+| 6264 | 165 | 10. Les index, et la requête qui justifie chacun | RG8–RG134 |
+| 6429 | 204 | 11. Plan de migrations | RG1–RG163 |
+| 6633 | 177 | 12. Ce qui reste ouvert | RG22–RG123 |
+| 6810 | 36 | 13. Impacts sur le code existant | RG11–RG72 |
+| 6846 | 44 | 14. Checklist de la skill `supabase-schema` | RG106 |
 
 ## 05-spec-inscription-et-leads.md (~42k tokens)
 

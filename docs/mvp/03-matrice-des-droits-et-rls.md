@@ -463,6 +463,17 @@ create policy creator_identity_read_after_reveal
   ouverte de file 7 de son appelant (politique propre). Une campagne retirée sort des politiques de lecture de
   `influx_advertiser`, `influx_agent`, `influx_admin`, `influx_campaign_review_definer` et des deux propriétaires de la
   recherche de créateurs (listes, instantanés, entrées et interventions par jointure) ; export et effacement la gardent.
+  *Amendé par RUG fix-9 (2026-12-09, D99 (b), (c), `0341`, signalé I-4).* Photos d'une campagne lues hors de sa
+  marque : `influx_agent` et `influx_admin` lisent (`id`, `campaign_id`, `state`, `position`) de
+  `campaigns.campaign_photos` en aal2, jamais la clé ni les côtés ; les octets par
+  `campaigns.read_campaign_photo_for_agent(campagne, photo, contexte)` (SECURITY DEFINER de
+  `influx_campaign_review_definer`, `EXECUTE` aux deux seuls ; verrou vivant de l'entrée ouverte de file 7 pour
+  `review_entry`, fiche pour `campaign_record` ; 42501 sans ligne sinon ; une ligne `campaign.photo_read` par photo lue).
+  `influx_creator` aucun droit sur la table ni sur le schéma `campaigns` (TM5.6) :
+  `search.read_open_campaign_photo(campagne, photo)` (SECURITY DEFINER de `influx_campaign_feed_definer`, `EXECUTE` au
+  créateur seul) sert une photo posée de l'instantané courant d'une campagne de `search.visible_campaigns`, la première
+  seule si grisée, « invisible » sinon (RG24). `influx_campaign_review_definer` lit ce que la vue créateur et la porte de
+  l'agent demandent, `influx_campaign_feed_definer` une photo posée de l'instantané courant d'une campagne publiée.
 
 ### 3.4 Domaine `matching` et `messaging`
 

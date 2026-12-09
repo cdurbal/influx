@@ -12,6 +12,7 @@
 import {
   CAMPAIGN_UNSERVED_VALUE_FIELDS,
   type CampaignFields,
+  type CampaignPhotoReadContext,
   type CampaignRejectionReasonCode,
   type CampaignRecordResponse,
 } from "@influx/contracts/campaign-review";
@@ -240,6 +241,7 @@ type CampaignRow = {
   audience_age_bands: string[];
   audience_topics: string[];
   requested_items: string[];
+  photos: CampaignFields["photos"];
 };
 
 /** A list of one child table as JSON, in its order: the pool fetches no array type. */
@@ -298,7 +300,12 @@ export async function readCampaignView(
            ${listOf("campaign_audience_bands", "audience_band_code", "audience_band_code")} as audience_bands,
            ${listOf("campaign_audience_age_bands", "age_band_code", "age_band_code")} as audience_age_bands,
            ${listOf("campaign_topics", "topic_code", "slot")} as audience_topics,
-           ${listOf("campaign_requested_items", "item_code", "slot")} as requested_items
+           ${listOf("campaign_requested_items", "item_code", "slot")} as requested_items,
+           -- D99 (0341): the stored photos in their places; never the key (no right on its column)
+           coalesce((select jsonb_agg(jsonb_build_object('id', p.id, 'position', p.position)
+                                      order by p.position)
+                       from campaigns.campaign_photos p
+                      where p.campaign_id = c.id and p.state = 'stored'), '[]'::jsonb) as photos
       from campaigns.campaigns c
       left join identity.accounts ow on ow.id = c.owner_agent_id
      where c.id = ${campaignId}::uuid`);
@@ -364,8 +371,45 @@ export async function readCampaignView(
       endsOn: r.ends_on,
       maxApplications: r.max_applications,
       requestedItems: r.requested_items,
+      photos: r.photos,
     },
   };
+}
+
+/** The key and sides of ONE photo the journaled door of 0341 hands over; never leaves this process. */
+export type CampaignPhotoObject = {
+  objectKey: string;
+  width: number;
+  height: number;
+};
+
+/**
+ * D99 (b), 0341: ONE stored photo of THIS campaign, at the agent's gesture, by the journaled door
+ * campaigns.read_campaign_photo_for_agent(), which writes one `campaign.photo_read` {context, photo_id}
+ * line on the campaign in the transaction that hands the key over. Every refusal of the door is 42501
+ * (rolled back, no line); the route answers it as an unknown campaign.
+ */
+export async function readCampaignPhotoForAgent(
+  tx: Transaction,
+  campaignId: string,
+  photoId: string,
+  context: CampaignPhotoReadContext,
+): Promise<CampaignPhotoObject | null> {
+  const [row] = await tx.execute<{
+    object_key: string;
+    width: number;
+    height: number;
+  }>(sql`
+    select r.object_key, r.width, r.height
+      from campaigns.read_campaign_photo_for_agent(
+             ${campaignId}::uuid, ${photoId}::uuid, ${context}) r`);
+  return row === undefined
+    ? null
+    : {
+        objectKey: row.object_key,
+        width: Number(row.width),
+        height: Number(row.height),
+      };
 }
 
 // ---------------------------------------------------------------------------------------------

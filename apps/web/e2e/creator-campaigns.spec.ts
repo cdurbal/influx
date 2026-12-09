@@ -288,6 +288,7 @@ test("L3D-E1: the feed says what happens: a refusal and an error retried, « Voi
       endsOn: null,
       // The first card closes tomorrow: its delay in the tone of an alert (E08.1-S08, CA07).
       applicationsCloseOn: n === 1 ? civilDateIn(1) : null,
+      photos: [],
     },
     brand: {
       companyName: `Marque ${n}`,
@@ -749,6 +750,7 @@ function mockRecord(id: string) {
       startsOn: null,
       endsOn: null,
       requestedItems: [],
+      photos: [],
     },
     brand: {
       companyName: "Atelier Seve",
