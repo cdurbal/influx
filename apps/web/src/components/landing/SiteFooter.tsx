@@ -19,19 +19,22 @@ const LEGAL_LINKS: readonly {
 ];
 
 /**
- * Footer (02 §3.19): brand, navigation and the legal documents, linked to their localized pages
- * (J9 commit 5). No company name, legal form, address or registration number (CA12, D25).
+ * Footer (Concept 2 — Studio): brand, section navigation, legal links and trust strip on obsidian
+ * surface, preserving all localized texts, landmarks and legal routes (CA12, D25).
  */
 export async function SiteFooter() {
   const t = await getTranslations("landing");
   const locale = await getLocale();
 
   return (
-    <footer className="bg-surface-muted text-text-primary">
+    <footer
+      data-studio-section="footer"
+      className="bg-surface-page text-text-primary"
+    >
       <div className="mx-auto flex max-w-(--container-max) flex-col gap-8 px-page-gutter py-section-block">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-12 lg:gap-grid-gap">
           <div className="flex flex-col gap-3 lg:col-span-5">
-            <p className="text-heading-3 font-extrabold tracking-display">
+            <p className="text-heading-3 font-extrabold tracking-display text-text-primary">
               {t("common.brandName")}
             </p>
             <p className="max-w-(--measure-text) text-md text-text-secondary">
@@ -40,7 +43,9 @@ export async function SiteFooter() {
           </div>
 
           <div className="flex flex-col gap-3 lg:col-span-3">
-            <h2 className="text-md font-semibold">{t("footer.navTitle")}</h2>
+            <h2 className="text-sm font-bold uppercase tracking-overline text-text-tertiary">
+              {t("footer.navTitle")}
+            </h2>
             <nav aria-label={t("footer.navLabel")}>
               <ul className="-ml-3 flex flex-col">
                 {LANDING_NAV_IDS.map((id) => (
@@ -62,7 +67,9 @@ export async function SiteFooter() {
           </div>
 
           <div className="flex flex-col gap-3 lg:col-span-4">
-            <h2 className="text-md font-semibold">{t("footer.legalTitle")}</h2>
+            <h2 className="text-sm font-bold uppercase tracking-overline text-text-tertiary">
+              {t("footer.legalTitle")}
+            </h2>
             <ul className="-ml-3 flex flex-col">
               {LEGAL_LINKS.map(({ id, document }) => (
                 <li key={id}>
@@ -79,22 +86,22 @@ export async function SiteFooter() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-4 border-t-(length:--border-width-thin) border-border-default pt-6 lg:flex-row lg:items-center lg:justify-between">
-          <p className="text-xs text-text-secondary">{t("footer.copyright")}</p>
+        <div className="flex flex-col gap-4 border-t-(length:--border-width-thin) border-border-subtle pt-6 lg:flex-row lg:items-center lg:justify-between">
+          <p className="text-xs text-text-tertiary">{t("footer.copyright")}</p>
           <ul className="flex flex-col gap-2 text-sm text-text-secondary sm:flex-row sm:flex-wrap sm:gap-x-6">
             <li className="flex items-center gap-2">
               <FileCheckIcon
                 aria-hidden="true"
-                className="size-(--size-icon-sm) shrink-0"
+                className="size-(--size-icon-sm) shrink-0 text-text-brand"
               />
-              {t("footer.trust.validated")}
+              <span>{t("footer.trust.validated")}</span>
             </li>
             <li className="flex items-center gap-2">
               <LockIcon
                 aria-hidden="true"
-                className="size-(--size-icon-sm) shrink-0"
+                className="size-(--size-icon-sm) shrink-0 text-text-brand"
               />
-              {t("footer.trust.privacy")}
+              <span>{t("footer.trust.privacy")}</span>
             </li>
           </ul>
         </div>

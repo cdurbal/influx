@@ -17,30 +17,38 @@ const PHOTO_IDS: Record<WhyInfluxItemId, PhotoId> = {
   allInInflux: "why03",
 };
 
-/** Section 13 (02 §3.15): three reasons to choose INFLUX. */
+/** Section 8 (Concept 2 — Studio): three elevated editorial cards explaining INFLUX's human value. */
 export async function WhyInfluxSection() {
   const t = await getTranslations("landing.whyInflux");
 
   return (
-    <section aria-labelledby="why-influx-title" className="bg-surface-page">
+    <section
+      aria-labelledby="why-influx-title"
+      data-studio-section="why-influx"
+      className="border-b-(length:--border-width-thin) border-border-subtle bg-surface-muted"
+    >
       <div className="mx-auto flex max-w-(--container-max) flex-col gap-section-header px-page-gutter py-section-block">
         <SectionHeader
           titleId="why-influx-title"
           overline={t("overline")}
           title={t.rich("title", mutedTitleTags)}
           lead={t("lead")}
+          alignStart
         />
         <ul className="grid grid-cols-1 gap-grid-gap lg:grid-cols-3">
           {ITEM_IDS.map((id) => (
             <li
               key={id}
-              className="flex flex-col overflow-hidden rounded-lg bg-surface-card shadow-sm"
+              data-studio-item="why-card"
+              className="group flex flex-col overflow-hidden rounded-xl border-(length:--border-width-thin) border-border-default bg-surface-card shadow-md transition-colors duration-(--duration-base) hover:border-border-strong"
             >
-              <ResponsiveImage
-                image={landingPhoto(PHOTO_IDS[id])}
-                sizes="thirdDesktop"
-                className="aspect-3/2 w-full"
-              />
+              <div className="overflow-hidden">
+                <ResponsiveImage
+                  image={landingPhoto(PHOTO_IDS[id])}
+                  sizes="thirdDesktop"
+                  className="aspect-4/3 w-full motion-safe:transition-transform motion-safe:duration-(--duration-slow) motion-safe:group-hover:scale-105"
+                />
+              </div>
               <div className="flex flex-col gap-stack-sm p-inset-card">
                 <h3 className="text-heading-3 font-semibold text-text-primary">
                   {t(`items.${id}.title`)}
