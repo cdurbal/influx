@@ -346,7 +346,7 @@ export function LandingScrollChoreography() {
         }
       }
 
-      // 07. Pricing — 3D metal-card un-tilt + diagonal metallic sheen sweep
+      // 07. Pricing — deterministic vertical rise + inner content reveal + diagonal metallic sheen
       const pricingSec = document.querySelector<HTMLElement>(
         '[data-studio-section="pricing"]',
       );
@@ -354,15 +354,27 @@ export function LandingScrollChoreography() {
         const pricingCard = pricingSec.querySelector(
           '[data-studio-item="pricing-card"]',
         );
+        const pricingInner = pricingCard?.querySelector(".grid");
         const sheen = pricingSec.querySelector("[data-studio-sheen]");
         if (pricingCard) {
           gsap.from(pricingCard, {
-            y: 36,
-            rotationX: 7,
-            scale: 0.96,
+            y: 28,
+            duration: 0.8,
+            ease: "power3.out",
+            immediateRender: false,
+            clearProps: "transform",
+            scrollTrigger: {
+              trigger: pricingCard,
+              start: "top 86%",
+              once: true,
+            },
+          });
+        }
+        if (pricingInner && pricingCard) {
+          gsap.from(pricingInner, {
+            y: 18,
             opacity: 0,
-            transformPerspective: 1000,
-            duration: 0.85,
+            duration: 0.7,
             ease: "power3.out",
             clearProps: "transform,opacity",
             scrollTrigger: {

@@ -294,7 +294,7 @@
       "outline-style": "none",
       "outline-color": "rgb(245, 245, 247)",
       "outline-offset": "0px",
-      "opacity": "0"
+      "opacity": "1"
     },
     "section": {
       "display": "block",
@@ -676,7 +676,7 @@
       "outline-style": "none",
       "outline-color": "rgb(245, 245, 247)",
       "outline-offset": "0px",
-      "opacity": "0"
+      "opacity": "1"
     },
     "section": {
       "display": "block",
@@ -1058,7 +1058,7 @@
       "outline-style": "none",
       "outline-color": "rgb(245, 245, 247)",
       "outline-offset": "0px",
-      "opacity": "0"
+      "opacity": "1"
     },
     "section": {
       "display": "block",
@@ -1440,7 +1440,7 @@
       "outline-style": "none",
       "outline-color": "rgb(245, 245, 247)",
       "outline-offset": "0px",
-      "opacity": "0"
+      "opacity": "1"
     },
     "section": {
       "display": "block",
