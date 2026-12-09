@@ -3497,6 +3497,24 @@ export const messages = {
       alerts: "Contrôles et alertes",
       decision: "Décision",
     },
+    photos: {
+      title: (count: number) => `Photos (${count})`,
+      lead: "Photos facultatives déposées par la marque, trois au plus. La lecture d’une photo est enregistrée : n’affichez que celles dont vous avez besoin.",
+      reviewLead:
+        "Elles se contrôlent avec la campagne : une photo qui porte une coordonnée, un code à scanner ou un montant se refuse avec un motif de la liste.",
+      none: "Aucune photo déposée.",
+      holderOnly:
+        "Les photos ne sont lisibles que par la personne qui a pris l’entrée en charge.",
+      closed:
+        "L’entrée est close : les photos se lisent depuis la fiche de la campagne.",
+      order: (position: number) => `Photo ${position}`,
+      alt: (position: string) => `${position} de la campagne`,
+      show: "Afficher la photo",
+      shown: "Photo affichée",
+      loading: "Chargement de la photo…",
+      failed:
+        "La photo n’a pas pu être lue pour l’instant. La décision n’en dépend pas : réessayez avec le bouton.",
+    },
     enhanced: {
       title: "Revue renforcée — catégorie de produit sensible",
       single:

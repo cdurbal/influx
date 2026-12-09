@@ -61,6 +61,10 @@ export async function removeOwnCampaigns(): Promise<void> {
       await tx`
         delete from campaigns.campaign_review_entries
          where advertiser_account_id = any(${ids}::uuid[])`;
+      // 0340 (RUG fix-8): a campaign carries its photos (their objects stay in the local bucket)
+      await tx`
+        delete from campaigns.campaign_photos
+         where advertiser_account_id = any(${ids}::uuid[])`;
       await tx`
         delete from campaigns.campaigns
          where advertiser_account_id = any(${ids}::uuid[])`;

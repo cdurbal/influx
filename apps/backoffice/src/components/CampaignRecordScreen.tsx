@@ -21,6 +21,7 @@ import {
   SMALL_SECONDARY_CLASSES,
 } from "./bo-classes";
 import { accountHref, recordTitle } from "./campaign-record-view";
+import { CampaignPhotosBlock } from "./CampaignPhotosBlock";
 import { CampaignRecordActions } from "./CampaignRecordActions";
 import {
   CycleBlock,
@@ -122,6 +123,11 @@ export function CampaignRecordScreen({ id }: { id: string }) {
       <CycleBlock record={record} />
       <InternalBlock record={record} />
       <RecordCampaignBlock record={record} />
+      <CampaignPhotosBlock
+        campaignId={record.id}
+        photos={record.fields.photos}
+        reading={{ kind: "read", context: "campaign_record" }}
+      />
       {isCompatibleOffered(record.cycle.status) ? (
         <CompatibleCreatorsBlock campaignId={id} />
       ) : null}

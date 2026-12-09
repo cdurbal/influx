@@ -11,6 +11,8 @@
 // an image. On display the image takes the focus (the button that held it is gone, L2GU-10) and the status
 // region says « Visuel affiché »; ‹i› (the screen's `showTicket`) shows the `next` visual without a click
 // (L2GU-21).
+// The photos of a campaign under review (queue 7 and the record, D99 (b), RUG fix-10) are read the same way,
+// by the route of the agent: only the words differ (`texts`), and no ‹i›. The twin of nothing (G8).
 import type { ReviewImageResponse } from "@influx/contracts/creator-queues";
 import type { RelayResult } from "@influx/web-platform/relay-client";
 import { useEffect, useRef, useState } from "react";
@@ -19,7 +21,19 @@ import { HELP_CLASSES } from "./auth-classes";
 import { SMALL_SECONDARY_CLASSES } from "./bo-classes";
 import { bytesOf } from "./use-review-logo";
 
-const t = messages.creatorReview.visuals;
+const VISUAL_TEXTS = messages.creatorReview.visuals;
+
+/** The words of the button and of the status region; the visuals of a profile by default. */
+export type VisualTexts = {
+  show: string;
+  shown: string;
+  loading: string;
+  failed: string;
+  keyHint?: string;
+};
+
+/** What a read gives back: the image alone (a visual of a profile also says its state). */
+type ImageRead = Pick<ReviewImageResponse, "image">;
 
 const IMAGE_CLASSES =
   "max-h-96 max-w-full rounded-md border-(length:--border-width-thin) border-border-default bg-surface-raised object-contain";
@@ -37,9 +51,10 @@ export function CreatorVisual({
   showTicket = 0,
   next = false,
   onShown,
+  texts = VISUAL_TEXTS,
 }: {
   /** The journaled read of this visual, by the route of the queue (it throws on an id outside the UUID shape). */
-  read: () => Promise<RelayResult<ReviewImageResponse>>;
+  read: () => Promise<RelayResult<ImageRead>>;
   /** « Visuel 2 »: the place of the visual, written, for the button. */
   position: string;
   /** The alternative text of the image once drawn. */
@@ -50,7 +65,10 @@ export function CreatorVisual({
   next?: boolean;
   /** Called once the image is drawn: the screen remembers which visuals were shown. */
   onShown?: () => void;
+  /** The words: those of a visual of a profile unless the caller gives its own. */
+  texts?: VisualTexts;
 }) {
+  const t = texts;
   const [state, setState] = useState<VisualState>({ kind: "idle" });
   const alive = useRef(true);
   const url = useRef<string | null>(null);
@@ -145,7 +163,7 @@ export function CreatorVisual({
           <span className="sr-only"> {position}</span>
           {next ? (
             <span aria-hidden="true" className="ml-2">
-              {t.keyHint}
+              {t.keyHint ?? VISUAL_TEXTS.keyHint}
             </span>
           ) : null}
         </button>

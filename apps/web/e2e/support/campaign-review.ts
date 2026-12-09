@@ -4,10 +4,12 @@
 // decision. The brand is given to a colleague, so that a journey reads its own entries alone, by `?owner=`
 // (15 RG36), whatever other journeys left in the queue. Dates are derived from the UTC day of the run (L3C-01).
 import type { Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
 import { seedMember } from "./account";
 import { campaignCalendar } from "./campaign-calendar";
 import { expect } from "./journey";
 import { BACKOFFICE_ORIGIN, WEB_ORIGIN } from "./servers";
+import { EVIDENCE_FIXTURE } from "./verification";
 import { withSql } from "./verification-cycle";
 
 /** What a page's own script sends, which a request of the test runner does not (03 §6.4 A4). */
@@ -24,6 +26,8 @@ export type SubmittedCampaign = {
   entryId: string;
   title: string;
   brandName: string;
+  /** The photos the brand deposited before submitting, in their places (D99). */
+  photos: { id: string; position: number }[];
 };
 
 /** A whole campaign, budget and calendar included, as the form would have saved it (the band, no amount: D78). */
@@ -102,6 +106,8 @@ export async function submittedCampaign(
     ownerAgentId: string;
     sensitive?: boolean;
     brief?: string;
+    /** Photos deposited through the brand's own route (three at most), as the draft allows them (D99). */
+    photos?: number;
   },
 ): Promise<SubmittedCampaign> {
   const brandName = `Maison ${options.title.slice(0, 24)}`;
@@ -120,6 +126,22 @@ export async function submittedCampaign(
     headers: SAME_ORIGIN,
   });
   expect(saved.status()).toBe(200);
+  const photos: { id: string; position: number }[] = [];
+  const bytes = readFileSync(EVIDENCE_FIXTURE);
+  for (let sent = 0; sent < (options.photos ?? 0); sent += 1) {
+    const deposited = await page.request.put(
+      `/api/v1/me/campaigns/${campaignId}/photos`,
+      {
+        data: bytes,
+        headers: { ...SAME_ORIGIN, "content-type": "application/octet-stream" },
+      },
+    );
+    expect(deposited.status(), await deposited.text()).toBe(200);
+    const body = (await deposited.json()) as {
+      deposited: { id: string; position: number };
+    };
+    photos.push(body.deposited);
+  }
   const submitted = await page.request.post(
     `/api/v1/me/campaigns/${campaignId}/submit`,
     {
@@ -141,7 +163,26 @@ export async function submittedCampaign(
     entryId,
     title: options.title,
     brandName,
+    photos,
   };
+}
+
+/** The reads of the photos of a campaign the register holds, in order: one `campaign.photo_read` line per read (D99). */
+export async function photoReadsOf(
+  campaignId: string,
+): Promise<{ context: string; photoId: string }[]> {
+  return withSql(async (sql) => {
+    const lines = await sql<
+      { payload: { context: string; photo_id: string } }[]
+    >`
+      select payload from audit.audit_events
+       where subject_id = ${campaignId} and event_type = 'campaign.photo_read'
+       order by seq`;
+    return lines.map((line) => ({
+      context: line.payload.context,
+      photoId: line.payload.photo_id,
+    }));
+  });
 }
 
 /** A colleague holds the entry for 30 minutes, as the opening of the entry would have left it (15 C1, C2). */

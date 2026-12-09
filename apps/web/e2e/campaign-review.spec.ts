@@ -9,6 +9,8 @@
 // suspended in the meantime blocks the publication and leaves the refusal. The campaigns waiting are written by
 // the API's own routes (the brand's screens are not under test); the decisions are the screens'. The texts are
 // the locale files', never copies. No amount, rate or price anywhere: the budget is a band by its label (D78, D48).
+// The photos of the campaign (D99, RUG fix-10) are read one by one at the agent's gesture, by the holder of the claim
+// only, one line of the register per read; a failed read is a sentence and blocks nothing.
 import { messages as bo } from "../../backoffice/src/messages/fr";
 import { expectNoAxeViolation } from "./support/axe";
 import {
@@ -21,6 +23,7 @@ import { ownBrand, removeOwnCampaigns } from "./support/campaign-cleanup";
 import {
   campaignDecisionOf,
   holdEntry,
+  photoReadsOf,
   submittedCampaign,
   suspendBrand,
 } from "./support/campaign-review";
@@ -34,6 +37,7 @@ test.afterAll(async () => {
 
 const L = bo.campaignQueue;
 const R = bo.campaignReview;
+const P = R.photos;
 const CONTACT = "ecrire@exemple-e2e.test";
 const BRIEF_WITH_CONTACT = [
   "Notre gamme de soins du visage sort en janvier. Nous voulons des vidéos courtes où le créateur essaie les produits pendant une semaine, raconte ce qu'il observe, montre sa routine du matin et du soir, et donne un avis honnête.",
@@ -110,6 +114,10 @@ test("an agent reads the campaigns to validate, opens one, reads the brief whole
   const fields = page.getByRole("region", { name: R.sections.campaign });
   await expect(fields).toContainText("1 000 à 2 500");
   await expect(fields).toContainText("2 × Instagram, Instagram reel");
+  // no photo: a sentence, no button
+  const noPhoto = page.getByRole("region", { name: P.title(0) });
+  await expect(noPhoto).toContainText(P.none);
+  await expect(noPhoto.getByRole("button")).toHaveCount(0);
   await expect(page.locator("[data-campaign-brief]")).toHaveText(
     BRIEF_WITH_CONTACT,
   );
@@ -164,6 +172,7 @@ test("an entry held by a colleague is read, never decided: « En cours — Lou �
   const campaign = await submittedCampaign(page, {
     title: `Soins ${runTag("B")}`,
     ownerAgentId: owner.accountId,
+    photos: 1,
   });
   ownBrand(campaign.accountId);
   await holdEntry(campaign.entryId, holder.accountId);
@@ -183,10 +192,75 @@ test("an entry held by a colleague is read, never decided: « En cours — Lou �
     page.getByRole("button", { name: R.decision.publish, exact: true }),
   ).toHaveCount(0);
   await expect(page.getByText(TAKEN)).toHaveCount(0);
+  // the photo is listed, never read by a reader who does not hold the entry
+  const held = page.getByRole("region", { name: P.title(1) });
+  await expect(held).toContainText(P.holderOnly);
+  await expect(held.getByRole("button")).toHaveCount(0);
+  expect(await photoReadsOf(campaign.campaignId)).toEqual([]);
   // nothing was decided, nothing was taken from the holder
   const kept = await campaignDecisionOf(campaign.campaignId);
   expect(kept.status).toBe("pending_review");
   expect(kept.entries.map((entry) => entry.state)).toEqual(["open"]);
+});
+
+test("an agent reads the photos of a campaign at his gesture only: none when the screen opens, one register line per photo read, a failed read is a sentence and blocks nothing (D99, 09 RG5)", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const owner = await commercial();
+  const campaign = await submittedCampaign(page, {
+    title: `Photos ${runTag("E")}`,
+    ownerAgentId: owner.accountId,
+    photos: 2,
+  });
+  ownBrand(campaign.accountId);
+  const [first, second] = campaign.photos;
+  expect(first?.position).toBe(1);
+  expect(second?.position).toBe(2);
+  await seedInternal(page, "agent", "Lou");
+
+  await page.goto(entryAddress(campaign.entryId));
+  await expect(page.getByText(TAKEN)).toBeVisible();
+  const block = page.getByRole("region", { name: P.title(2) });
+  await expect(block).toBeVisible();
+  const photos = block.locator("[data-photo]");
+  await expect(photos).toHaveCount(2);
+  // nothing is read by the opening of the screen: no image, no line of the register
+  await expect(block.locator("img")).toHaveCount(0);
+  expect(await photoReadsOf(campaign.campaignId)).toEqual([]);
+
+  // the first photo, at the gesture: drawn from a blob, focused, one line
+  await photos.first().getByRole("button", { name: P.show }).click();
+  await expect(photos.first().locator("img")).toHaveAttribute("src", /^blob:/);
+  await expect(photos.first().locator("img")).toBeFocused();
+  expect(await photoReadsOf(campaign.campaignId)).toEqual([
+    { context: "review_entry", photoId: first?.id },
+  ]);
+
+  // the second read fails (the network): a sentence, the button stays, no line, the decision is still offered
+  const address = `**/api/v1/bo/campaigns/${campaign.campaignId}/photos/${second?.id}?**`;
+  await page.route(address, (route) => route.abort());
+  await photos.nth(1).getByRole("button", { name: P.show }).click();
+  await expect(page.getByText(P.failed)).toBeVisible();
+  await expect(
+    photos.nth(1).getByRole("button", { name: P.show }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: R.decision.publish, exact: true }),
+  ).toBeVisible();
+  expect(await photoReadsOf(campaign.campaignId)).toHaveLength(1);
+
+  // read again: the second photo, a second line
+  await page.unroute(address);
+  await photos.nth(1).getByRole("button", { name: P.show }).click();
+  await expect(photos.nth(1).locator("img")).toHaveAttribute("src", /^blob:/);
+  expect(await photoReadsOf(campaign.campaignId)).toEqual([
+    { context: "review_entry", photoId: first?.id },
+    { context: "review_entry", photoId: second?.id },
+  ]);
+  await expectNoAxeViolation(page, "campaign review entry photos, 1 440", {
+    wcag22: true,
+  });
 });
 
 test("a second opinion on a sensitive campaign is facultative: asked, the entry is given back, readable by all, and a colleague publishes it (09 RG85, CA56; D84; 17b §3.8)", async ({

@@ -46,6 +46,7 @@ import {
   ClosedBlock,
   FirstOpinionBlock,
 } from "./CampaignReviewBlocks";
+import { CampaignPhotosBlock } from "./CampaignPhotosBlock";
 import {
   CampaignReviewDecision,
   type CampaignPanel,
@@ -201,6 +202,17 @@ export function CampaignReviewEntryScreen({ id }: { id: string }) {
             <FirstOpinionBlock view={view} mode={mode} />
             <BrandBlock view={view} />
             <CampaignBlock view={view} />
+            <CampaignPhotosBlock
+              campaignId={view.campaignId}
+              photos={view.campaign.photos}
+              reading={
+                mode === "deciding"
+                  ? { kind: "read", context: "review_entry" }
+                  : mode === "closed"
+                    ? { kind: "closed" }
+                    : { kind: "holder-only" }
+              }
+            />
             <BriefBlock view={view} />
             <AlertsBlock view={view} />
             {mode === "deciding" ? (

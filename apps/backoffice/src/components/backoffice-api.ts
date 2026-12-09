@@ -101,6 +101,7 @@ import {
   type TeamSelectionEntriesSearchBody,
 } from "@influx/contracts/backoffice-queues";
 import {
+  campaignAgentPhotoResponseSchema,
   campaignEntriesResponseSchema,
   campaignPassageResponseSchema,
   campaignRecordResponseSchema,
@@ -110,8 +111,10 @@ import {
   openCampaignEntryResponseSchema,
   publishCampaignEntryResponseSchema,
   rejectCampaignEntryResponseSchema,
+  type CampaignAgentPhotoResponse,
   type CampaignEntriesResponse,
   type CampaignEntriesSearchBody,
+  type CampaignPhotoReadContext,
   type CampaignPassageRequest,
   type CampaignPassageResponse,
   type CampaignRecordResponse,
@@ -1340,6 +1343,25 @@ export function readCampaignRecord(
     "GET",
     `${CAMPAIGNS}/${idSegment(id)}`,
     campaignRecordResponseSchema,
+  );
+}
+
+/**
+ * A photo of the campaign, by the id the entry or the record served (D99 (b), 09 RG5): one line of the register per
+ * read, so the screen asks when the agent asks, never on its own. `review_entry`: the holder of the live claim of
+ * the open entry; `campaign_record`: the record of the campaign.
+ */
+export function readCampaignPhoto(
+  campaignId: string,
+  photoId: string,
+  context: CampaignPhotoReadContext,
+): Promise<RelayResult<CampaignAgentPhotoResponse>> {
+  return callRelay(
+    "GET",
+    `${CAMPAIGNS}/${idSegment(campaignId)}/photos/${idSegment(photoId)}`,
+    campaignAgentPhotoResponseSchema,
+    undefined,
+    { context },
   );
 }
 
