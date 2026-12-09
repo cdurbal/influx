@@ -718,6 +718,51 @@
     "25000_50000": "25\u202f000 à 50\u202f000\u00a0{currency}",
     "50000_plus": "50\u202f000\u00a0{currency} et plus"
   },
+  "photos": {
+    "title": "Photos de la campagne",
+    "add": "Déposer une photo",
+    "uploading": "Envoi…",
+    "imageLoading": "Chargement de la photo…",
+    "thumb": "Photo {position}, {state}",
+    "item": "Photo {position}",
+    "state": {
+      "stored": "Déposée"
+    },
+    "count": "{count, plural, =0 {Aucune photo déposée} one {# photo déposée} other {# photos déposées}} sur 3",
+    "full": "Vous avez déposé 3 photos, le maximum : retirez-en une pour en changer.",
+    "notice": "Les photos sont examinées avec la campagne par l'équipe INFLUX. N'y montrez ni coordonnées ni prix.",
+    "help": "Facultatif. PNG, JPEG ou WebP, 8 Mo au plus, 320 px au moins sur le plus grand côté. Les informations cachées du fichier (lieu, appareil) sont retirées au dépôt.",
+    "close": "Fermer",
+    "retry": "Réessayer le dépôt",
+    "removeNamed": "Retirer la photo {position}",
+    "removeNow": "Retirer la photo {position} maintenant",
+    "removeConfirm": "Retirer ?",
+    "removeKeep": "Garder",
+    "removeKeepNamed": "Garder la photo {position}",
+    "short": {
+      "remove": "Retirer"
+    },
+    "status": {
+      "uploaded": "Photo déposée.",
+      "removed": "Photo retirée."
+    },
+    "errors": {
+      "empty": "Ce fichier est vide. Choisissez une image PNG, JPEG ou WebP.",
+      "tooLarge": "Ce fichier dépasse 8 Mo. Choisissez une image plus légère, au format PNG, JPEG ou WebP.",
+      "unsupported_type": "Ce format n'est pas accepté. Choisissez une image PNG, JPEG ou WebP (pas de PDF).",
+      "undecodable": "Cette image ne peut pas être lue. Essayez un autre fichier PNG, JPEG ou WebP.",
+      "too_many_pixels": "Cette image est trop grande : 4 096 px par côté au plus.",
+      "too_small": "Cette image est trop petite : son plus grand côté doit faire 320 px au moins.",
+      "output_too_large": "Cette image reste trop lourde après traitement. Choisissez une image plus simple.",
+      "quota": "Vous avez atteint le nombre de dépôts autorisés pour aujourd'hui. Réessayez plus tard.",
+      "campaign_photos_full": "Vous avez déposé 3 photos, le maximum : retirez-en une pour en changer.",
+      "campaign_not_editable": "Cette campagne n'est plus modifiable : les photos ne peuvent pas changer.",
+      "conflict": "Cette action n'est plus possible : la liste des photos vient d'être relue. Vérifiez-la.",
+      "unavailable": "Cette action n'a pas abouti : le service ne répond pas. Réessayez dans un instant."
+    },
+    "recapLabel": "Photos",
+    "recapCount": "{count, plural, one {# photo} other {# photos}}"
+  },
   "review": {
     "title": "Vérifier et envoyer",
     "lead": "Relisez votre campagne. Un commercial INFLUX la relit avant de l'ouvrir aux créateurs.",

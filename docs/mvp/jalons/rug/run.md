@@ -28,7 +28,7 @@
 | fix-8 | fix-8.md | fix | opus | xhigh | dev-react-node | fait | PUT, DELETE, GET image sous …/photos ; campaign/<id>.webp dans portfolio ; ré-encodage, quotas des visuels ; photos [{id,position}] ; 17 cas ; relais à fix-11 |
 | fix-9 | fix-9.md | fix | opus | xhigh | dev-react-node | fait | 0341 : photos {id, position} dans la vue créateur et l'instantané ; porte créateur au régime du logo ; agent journalisé, verrou ou fiche ; 12 cas ; I-4 dû |
 | fix-10 | fix-10.md | fix | sonnet | high | dev-react-node | fait | Bloc « Photos (n) » file 7 et fiche : un bouton par photo, lecture au geste, une ligne de registre ; échec dit ; CreatorVisual + texts ; aucun motif |
-| fix-11 | fix-11.md | fix | sonnet | high | dev-react-node | à faire | Validé 2026-12-08 ; F1 retour 4 : photos à l'étape 1 de E07 (3 au plus, facultatives), PortfolioGrid, retrait confirmé ; nom de fichier jamais montré |
+| fix-11 | fix-11.md | fix | sonnet | high | dev-react-node | fait | Photos au pli de l'étape 1 (3 au plus) : PortfolioGrid, C27, retrait confirmé ; relais 8 Mio ; récap E07.6 ; RUG-T3 ; nom de fichier jamais montré ; e2e +8 s |
 | fix-12 | fix-12.md | fix | sonnet | high | dev-react-node | à faire | Validé 2026-12-08 ; F1 retour 4 : C34 sur E08.2 et l'aperçu (RG102), première photo en tête de C48 (fil, E07.6) ; MediaGallery et jumeau intacts ; aucun montant |
 | F1 | F1.md | fondateur | — | — | fondateur | à faire | 2026-12-08 : Q1, 4 retours → fix-3 à fix-12, réponses 1 à 3 en annexe, aucune action R2 ; Q2 à Q5 sans réponse, recette refaite après les fix |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |

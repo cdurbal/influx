@@ -539,6 +539,21 @@ describe("PP-9: body size and delay", () => {
     expect(received).toHaveLength(2);
   });
 
+  // D99 (RUG fix-11): 8 MiB on the deposit of a photo of a campaign, and there only.
+  const photosPath =
+    "/api/v1/me/campaigns/0d6c1b9e-3f7a-4c52-9a1e-6b2f8d4c7e10/photos";
+
+  it("forwards 8 MiB exactly on the deposit of a photo of a campaign, refuses one byte more", async () => {
+    await call(photosPath, { method: "PUT", body: "x".repeat(8_388_608) });
+    expect(received[0]?.body.byteLength).toBe(8_388_608);
+    const over = await call(photosPath, {
+      method: "PUT",
+      body: "x".repeat(8_388_609),
+    });
+    await expectRefusal(over, 413, "payload_too_large");
+    expect(received).toHaveLength(1);
+  });
+
   it("keeps 2 MiB for any other method or path, an uppercase identifier included", async () => {
     for (const [method, path] of [
       ["POST", evidencePath],
@@ -549,6 +564,10 @@ describe("PP-9: body size and delay", () => {
       ["POST", portfolioPath],
       ["PUT", `${portfolioPath}/order`],
       ["PATCH", `${portfolioPath}/0d6c1b9e-3f7a-4c52-9a1e-6b2f8d4c7e10`],
+      ["POST", photosPath],
+      ["PUT", `${photosPath}/0d6c1b9e-3f7a-4c52-9a1e-6b2f8d4c7e10`],
+      ["PUT", photosPath.replace("/photos", "")],
+      ["PUT", photosPath.replace("0d6c1b9e", "0D6C1B9E")],
     ] as const) {
       const response = await call(path, {
         method,

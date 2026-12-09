@@ -71,6 +71,7 @@ export function CampaignReview({
   campaign,
   draft,
   locale,
+  photoCount,
   onFieldLink,
   onBack,
 }: {
@@ -78,6 +79,8 @@ export function CampaignReview({
   campaign: CampaignResponse;
   draft: CampaignDraft;
   locale: AppLocale;
+  /** How many photos the campaign holds (D99), asked of none: the recap of step 1 counts them. */
+  photoCount: number;
   /** A link to a field was followed: the screen focuses its control once its step is drawn. */
   onFieldLink: (key: DraftKey) => void;
   /** « Revenir à l'étape 5 ». */
@@ -147,6 +150,7 @@ export function CampaignReview({
     locale,
     draft,
     options,
+    photoCount,
     bands: bandOptionsOf(t, campaign.references, draft.currency),
     formatLabel: (code) => {
       const key = `reference.format.${code}` as Parameters<typeof tBrand>[0];

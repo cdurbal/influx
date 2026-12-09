@@ -1967,7 +1967,8 @@ const campaignField = (key: string) => `#campaign-${key}`;
 
 async function openCampaignDraft(page: Page): Promise<void> {
   await page.getByRole("button", { name: frCampaign.list.create }).click();
-  await page.locator(`${WIZARD} section h2`).waitFor();
+  // The title of the step: the h2 shown, the dialog of a photo (RUG-fix-11) keeping its own, closed, in the same section.
+  await page.locator(`${WIZARD} section h2:visible`).waitFor();
   await page.locator(campaignField("title")).fill("Collection solaire 2027");
   await page
     .locator(campaignField("publicSummary"))
@@ -2054,7 +2055,7 @@ async function reachCampaignStep(
   for (let reached = 1; reached < step; reached += 1) {
     await page.getByRole("button", { name: /^Continuer/u }).click();
     await page.waitForURL(new RegExp(`[?]step=${reached + 1}$`, "u"));
-    await page.locator(`${WIZARD} section h2`).waitFor();
+    await page.locator(`${WIZARD} section h2:visible`).waitFor();
   }
 }
 

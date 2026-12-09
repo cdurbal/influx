@@ -128,7 +128,11 @@ const WHOLE: CampaignResponse = {
   endsOn: "2027-02-28",
 } as CampaignResponse;
 
-function recapOf(campaign: CampaignResponse, locale: "fr" | "en") {
+function recapOf(
+  campaign: CampaignResponse,
+  locale: "fr" | "en",
+  photoCount?: number,
+) {
   const messages = locale === "fr" ? frCampaign : enCampaign;
   const t = createTranslator({
     locale,
@@ -148,6 +152,7 @@ function recapOf(campaign: CampaignResponse, locale: "fr" | "en") {
     options: campaignOptionsOf(t, tBrand, locale, campaign.references),
     bands: bandOptionsOf(t, campaign.references, draft.currency),
     formatLabel: (code) => `format/${code}`,
+    photoCount,
   });
 }
 
@@ -208,6 +213,23 @@ describe("RUG-05: the answers of the recap (E07.6-S13 to S18, E07-Q20)", () => {
       { label: "Livraison", value: "non précisée" },
       { label: "Publication", value: "du 01/02/2027 au 28/02/2027" },
     ]);
+  });
+
+  it("writes the photos of the campaign as a count at the end of step 1, in both languages, and omits the line without a photo (D99, fix-11)", () => {
+    for (const [locale, copy] of [
+      ["fr", frCampaign],
+      ["en", enCampaign],
+    ] as const) {
+      const none = recapOf(WHOLE, locale, 0)[1].map((line) => line.label);
+      expect(none).not.toContain(copy.photos.recapLabel);
+      expect(recapOf(WHOLE, locale)[1].map((line) => line.label)).toEqual(none);
+      const one = recapOf(WHOLE, locale, 1)[1];
+      const three = recapOf(WHOLE, locale, 3)[1];
+      expect(one.at(-1)?.label).toBe(copy.photos.recapLabel);
+      expect(one.at(-1)?.value).toBe("1 photo");
+      expect(three.at(-1)?.value).toBe("3 photos");
+      expect(three.at(-1)?.internal).toBeUndefined();
+    }
   });
 
   it("marks the value of the product and the band internal, and those two only; the internal reference is not a line (D78)", () => {

@@ -63,6 +63,8 @@ export type CampaignRecapInput = {
   bands: readonly ChoiceOption[];
   /** The label of a format of a network (the brand profile's vocabulary). */
   formatLabel: (code: string) => string;
+  /** How many photos the campaign holds (D99, none required): the line of step 1 is omitted without one. */
+  photoCount?: number;
 };
 
 /** Between two facts of one answer: a sign of no language. */
@@ -107,7 +109,7 @@ export function joined(parts: readonly (string | null)[]): string | null {
   return written.length === 0 ? null : written.join(SEPARATOR);
 }
 
-function offerOf({ t, draft, options }: CampaignRecapInput) {
+function offerOf({ t, draft, options, photoCount }: CampaignRecapInput) {
   return [
     ...answer(t("review.rows.title"), draft.title),
     ...answer(
@@ -121,6 +123,13 @@ function offerOf({ t, draft, options }: CampaignRecapInput) {
         draft.productDescription,
         labelOf(options.sectors, draft.productSector),
       ]),
+    ),
+    // D99, fix-11: the photos are optional, and only their number is written (the images are on step 1).
+    ...answer(
+      t("photos.recapLabel"),
+      photoCount === undefined || photoCount === 0
+        ? null
+        : t("photos.recapCount", { count: photoCount }),
     ),
   ];
 }

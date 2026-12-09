@@ -6,11 +6,17 @@
 import {
   campaignListResponseSchema,
   campaignPassageResponseSchema,
+  campaignPhotoImageResponseSchema,
+  campaignPhotoRemovalResponseSchema,
+  campaignPhotoUploadResponseSchema,
   campaignResponseSchema,
   campaignWithdrawalResponseSchema,
   submitCampaignResponseSchema,
   type CampaignListResponse,
   type CampaignPassageResponse,
+  type CampaignPhotoImageResponse,
+  type CampaignPhotoRemovalResponse,
+  type CampaignPhotoUploadResponse,
   type CampaignResponse,
   type CampaignWithdrawalResponse,
   type DeclarationLocale,
@@ -112,5 +118,45 @@ export function withdrawCampaign(
     `${CAMPAIGNS_PATH}/${id}/withdraw`,
     campaignWithdrawalResponseSchema,
     {},
+  );
+}
+
+/**
+ * The deposit of a photo of a campaign (D99, 0340): the raw bytes of ONE file, as they are; neither its declared type
+ * nor its name ever leaves the browser (T9.5, T9.9). The answer is the photo stored and the photos as they now stand.
+ */
+export function uploadCampaignPhoto(
+  id: string,
+  file: Blob,
+): Promise<RelayResult<CampaignPhotoUploadResponse>> {
+  return callRelay(
+    "PUT",
+    `${CAMPAIGNS_PATH}/${id}/photos`,
+    campaignPhotoUploadResponseSchema,
+    file,
+  );
+}
+
+/** The removal of a photo: the places after it are compacted, and the answer is the photos as they now stand. */
+export function removeCampaignPhoto(
+  id: string,
+  photoId: string,
+): Promise<RelayResult<CampaignPhotoRemovalResponse>> {
+  return callRelay(
+    "DELETE",
+    `${CAMPAIGNS_PATH}/${id}/photos/${photoId}`,
+    campaignPhotoRemovalResponseSchema,
+  );
+}
+
+/** One photo of the campaign as JSON in base64, never an address (T9.2). */
+export function readCampaignPhotoImage(
+  id: string,
+  photoId: string,
+): Promise<RelayResult<CampaignPhotoImageResponse>> {
+  return callRelay(
+    "GET",
+    `${CAMPAIGNS_PATH}/${id}/photos/${photoId}/image`,
+    campaignPhotoImageResponseSchema,
   );
 }

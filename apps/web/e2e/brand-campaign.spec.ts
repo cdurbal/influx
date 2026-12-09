@@ -29,6 +29,10 @@
 // published replaces the button by the notice of D86; a sending is told once by E07.7 (E07.6-T01 to T03, E07.7-T01).
 // RUG-fix-4 (F1 return 3): a field left after an entry, and the fields of a step left, are marked in the page with the
 // review's message, from the API's count of what is missing; a field only crossed and the first display mark nothing.
+// RUG-fix-11 (F1 return 4, D99): the fold of step 1 holds the photos of the campaign, up to three, none required: the
+// deposit through the real API, the tile gone at three, the removal confirmed, the refusals told, the file name nowhere,
+// the calls of the gestures the only ones (RUG-T3), the photos counted at the review, a campaign sent meanwhile frozen.
+import { statSync } from "node:fs";
 import { connectAsMigrationRole } from "@influx/test-kit/db";
 import type { Page } from "@playwright/test";
 import enBrandProfile from "@/locales/en/brand-profile.json" with { type: "json" };
@@ -42,8 +46,11 @@ import { seedMember } from "./support/account";
 import { expectNoAxeViolation } from "./support/axe";
 import { campaignCalendar, civilDateIn } from "./support/campaign-calendar";
 import { ownBrand, removeOwnCampaigns } from "./support/campaign-cleanup";
+import { completeCampaignBody } from "./support/campaign-review";
 import { expect, open, reload, test, title } from "./support/journey";
+import { settled } from "./support/rendering";
 import { WEB_ORIGIN } from "./support/servers";
+import { EVIDENCE_FIXTURE, PDF_REPORT } from "./support/verification";
 
 // L3CT-1: the campaigns of the journeys leave the stack after the file (outside the time of the cases)
 test.afterAll(async () => {
@@ -290,8 +297,18 @@ const nextPatchOf = (page: Page, id: string) =>
     .then((request) => request.postDataJSON() as Record<string, unknown>);
 
 async function noFileField(page: Page): Promise<void> {
-  // CA16, RG45: nothing attached to a campaign, no button of file anywhere on the page.
-  await expect(page.locator("input[type=file]")).toHaveCount(0);
+  // CA16, RG45 as D99 amends them (RUG-fix-11, replaced assertion): nothing attached to a campaign but its photos, the
+  // one button of file of the page is the picker of the photos of step 1; anywhere else, none.
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          [...document.querySelectorAll("input[type=file]")].filter(
+            (input) => input.closest("[data-section=campaign-photos]") === null,
+          ).length,
+      ),
+    )
+    .toBe(0);
 }
 
 test("E01.1-T03: L3B-E1: my campaigns: the invitation to write waits for a published profile, then the first draft opens on its first step (CA2, CA74, 17 §2.4, D74)", async ({
@@ -707,6 +724,282 @@ test("L3B-E1: the form in English at 1 440 px: a campaign taken up where it was 
   );
   await expect(page.getByText(copy.fieldErrors.ugcRequiresRights)).toHaveCount(
     0,
+  );
+});
+
+/** "2 photos déposées sur 3" · "2 photos uploaded of 3": the plural of the translation, told as the screen reads it. */
+const PHOTOS_COUNT = {
+  fr: (count: number) =>
+    count === 0
+      ? "Aucune photo déposée sur 3"
+      : `${count} ${count < 2 ? "photo déposée" : "photos déposées"} sur 3`,
+  en: (count: number) =>
+    count === 0
+      ? "No photo uploaded of 3"
+      : `${count} ${count === 1 ? "photo" : "photos"} uploaded of 3`,
+} as const;
+
+/** The routes of the calls a page made on the campaigns of the brand, identifiers replaced: « PUT :id/photos ». */
+function campaignCallShapes(calls: readonly string[]): string[] {
+  return calls.map((call) =>
+    call.replaceAll(
+      /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g,
+      ":id",
+    ),
+  );
+}
+
+test("RUG-fix-11: the photos of a campaign, three at most and none required, in the fold of step 1: deposited, opened, removed after a confirmation, refused with their words, counted at the review, in French at 375 px, then in English at 1 440 px, a campaign sent meanwhile frozen (D99, RG45, RUG-T3, RUG-AX)", async ({
+  page,
+}) => {
+  const fr = COPY.fr;
+  const en = COPY.en;
+  await page.setViewportSize({ width: 375, height: 900 });
+  const member = await seedMember(page, {
+    role: "advertiser",
+    language: "fr",
+    acceptTerms: true,
+    sessions: ["chrome.windows"],
+  });
+  ownBrand(member.accountId);
+  await publishProfile(member.accountId);
+  const id = await draftThroughApi(page, {
+    title: "Test de notre nouvelle gamme de soins",
+  });
+
+  // RUG-T3: every call the page makes on the campaigns of the brand, and the headers of each deposit.
+  const calls: string[] = [];
+  const puts: Record<string, string>[] = [];
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (!path.startsWith("/api/v1/me/campaigns/")) {
+      return;
+    }
+    calls.push(
+      `${request.method()} ${path.slice("/api/v1/me/campaigns/".length)}`,
+    );
+    if (request.method() === "PUT" && path.endsWith("/photos")) {
+      void request.allHeaders().then((headers) => puts.push(headers));
+    }
+  });
+
+  const group = page.locator("[data-section=campaign-photos]");
+  const items = group.locator("[data-campaign-photo-item]");
+  const tile = group.locator("[data-portfolio-drop]");
+  const picker = group.locator("input[type=file]");
+  const dialog = page.locator("[data-campaign-photo-dialog]");
+  const announcer = page.locator("[data-announcer]");
+  const thumb = (copy: typeof fr | typeof en, position: number) =>
+    group.getByRole("button", {
+      name: filled(copy.photos.thumb, {
+        position,
+        state: copy.photos.state.stored,
+      }),
+    });
+
+  // The fold « Facultatif » counts the photos with the three fields it already held; the tile reads the sentence of the
+  // review and the label of the layer before a first deposit; no photo is asked (nothing missing for it).
+  await open(page, `/fr/campagnes/${id}?step=1`);
+  await page.locator("[data-fold] > summary").click();
+  await expect(page.locator("[data-fold] > summary")).toContainText(
+    filled(fr.wizard.fold, { count: 4 }),
+  );
+  await expect(group.getByText(fr.photos.title, { exact: true })).toBeVisible();
+  await expect(group.getByText(fr.photos.notice)).toBeVisible();
+  await expect(group.getByText(fr.photos.help)).toBeVisible();
+  await expect(tile).toHaveAccessibleName(fr.photos.add);
+  await expect(tile).toHaveAccessibleDescription(
+    new RegExp(fr.photos.notice.replaceAll(/[.*+?^${}()|[\]\\]/g, "\\$&")),
+  );
+  await expect(items).toHaveCount(0);
+  await expect(
+    group.getByText(PHOTOS_COUNT.fr(0), { exact: true }),
+  ).toBeVisible();
+  await expect(picker).toHaveAttribute(
+    "accept",
+    "image/png,image/jpeg,image/webp",
+  );
+
+  // A file that is no image is refused by the API with its reason, in words; nothing is listed.
+  await picker.setInputFiles(PDF_REPORT);
+  await expect(
+    group.getByText(fr.photos.errors.unsupported_type),
+  ).toBeVisible();
+  await expect(items).toHaveCount(0);
+
+  // Three deposits by the screen, drawn from what the API stored and never from an address; at three the tile goes and
+  // the focus it held goes to the last photo; the file leaves as raw bytes, its name nowhere (RUF-S §4 as D99 reuses it).
+  for (const count of [1, 2, 3]) {
+    await picker.setInputFiles(EVIDENCE_FIXTURE);
+    await expect(items).toHaveCount(count);
+    await expect(
+      group.getByText(PHOTOS_COUNT.fr(count), { exact: true }),
+    ).toBeVisible();
+  }
+  await expect(tile).toHaveCount(0);
+  await expect(group.getByText(fr.photos.full)).toBeVisible();
+  await expect(announcer).toHaveText(fr.photos.status.uploaded);
+  await expect(items.last().getByRole("button")).toBeFocused();
+  await expect(
+    group
+      .locator("[data-item-state]")
+      .filter({ hasText: fr.photos.state.stored }),
+  ).toHaveCount(3);
+  await expect(group.locator("img").first()).toHaveAttribute(
+    "src",
+    /^data:image\/webp;base64,/,
+  );
+  await expect.poll(() => puts.length).toBe(4);
+  for (const headers of puts) {
+    expect(headers["content-type"]).toBe("application/octet-stream");
+    expect(JSON.stringify(headers)).not.toMatch(/geotagged|rapport-agence/);
+  }
+  expect(puts[0]?.["content-length"]).toBe(String(PDF_REPORT.buffer.length));
+  expect(puts[3]?.["content-length"]).toBe(
+    String(statSync(EVIDENCE_FIXTURE).size),
+  );
+  expect(await page.locator("main").innerText()).not.toMatch(
+    /geotagged|rapport-agence/,
+  );
+  await noFileField(page);
+  await expectNoAxeViolation(page, "campaign step 1, photos, fr, 375", {
+    wcag22: true,
+  });
+
+  // A photo opened in its dialog (C27): its place, its state, its image; the removal asks first, « Garder » changes
+  // nothing and gives the focus back, « Retirer » compacts the places and tells it.
+  await thumb(fr, 2).click();
+  await expect(dialog).toBeVisible();
+  await expect(
+    dialog.getByRole("heading", {
+      name: filled(fr.photos.item, { position: 2 }),
+    }),
+  ).toBeVisible();
+  await expect(dialog.getByText(fr.photos.state.stored)).toBeVisible();
+  await expect(dialog.locator("img")).toHaveAttribute(
+    "src",
+    /^data:image\/webp;base64,/,
+  );
+  expect(await dialog.innerText()).not.toMatch(/geotagged|rapport-agence/);
+  await settled(dialog);
+  await expectNoAxeViolation(page, "campaign step 1, photo dialog, fr, 375", {
+    wcag22: true,
+  });
+  const removeFirst = dialog.getByRole("button", {
+    name: filled(fr.photos.removeNamed, { position: 2 }),
+  });
+  await removeFirst.click();
+  await expect(dialog.getByText(fr.photos.removeConfirm)).toBeVisible();
+  await expect(
+    dialog.getByRole("button", {
+      name: filled(fr.photos.removeKeepNamed, { position: 2 }),
+    }),
+  ).toBeFocused();
+  await dialog
+    .getByRole("button", {
+      name: filled(fr.photos.removeKeepNamed, { position: 2 }),
+    })
+    .click();
+  await expect(removeFirst).toBeFocused();
+  await expect(items).toHaveCount(3);
+  await removeFirst.click();
+  await dialog
+    .getByRole("button", {
+      name: filled(fr.photos.removeNow, { position: 2 }),
+    })
+    .click();
+  await expect(dialog).toBeHidden();
+  await expect(items).toHaveCount(2);
+  await expect(
+    group.getByText(PHOTOS_COUNT.fr(2), { exact: true }),
+  ).toBeVisible();
+  await expect(announcer).toHaveText(fr.photos.status.removed);
+  await expect(tile).toBeVisible();
+  // the places are compacted: the photo that was third is second, and takes the focus
+  await expect(thumb(fr, 2)).toBeFocused();
+
+  // The photos are the campaign's own, read again from the base by a new page, and counted at the review (E07.6, step 1);
+  // the same page in English below reads them as well.
+  await open(page, `/fr/campagnes/${id}?step=review`);
+  await expect(
+    page.locator("[data-review]").getByText("2 photos"),
+  ).toBeVisible();
+
+  // RUG-T3: the calls of the gestures are the three of the photos, nothing else wrote: no save carries a photo.
+  const shapes = campaignCallShapes(calls);
+  expect(shapes.filter((call) => call === "PUT :id/photos")).toHaveLength(4);
+  expect(
+    shapes.filter((call) => call === "DELETE :id/photos/:id"),
+  ).toHaveLength(1);
+  expect(
+    shapes.filter(
+      (call) =>
+        call.startsWith("PUT") ||
+        call.startsWith("DELETE") ||
+        call.startsWith("POST") ||
+        call.startsWith("PATCH"),
+    ),
+  ).toEqual([
+    "PUT :id/photos",
+    "PUT :id/photos",
+    "PUT :id/photos",
+    "PUT :id/photos",
+    "DELETE :id/photos/:id",
+  ]);
+
+  // The same brand in English at 1 440 px: the photos of the campaign are there, a third is added (the tile goes
+  // again), and a campaign sent meanwhile no longer takes a photo: the screen reads it and shows its record, frozen.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, `/en/campaigns/${id}?step=1`);
+  await page.locator("[data-fold] > summary").click();
+  await expect(group.getByText(en.photos.title, { exact: true })).toBeVisible();
+  await expect(items).toHaveCount(2);
+  await expect(
+    group.getByText(PHOTOS_COUNT.en(2), { exact: true }),
+  ).toBeVisible();
+  await expect(tile).toHaveAccessibleName(en.photos.add);
+  await picker.setInputFiles({
+    name: "x.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.alloc(0),
+  });
+  await expect(group.getByText(en.photos.errors.empty)).toBeVisible();
+  await picker.setInputFiles(EVIDENCE_FIXTURE);
+  await expect(items).toHaveCount(3);
+  await expect(tile).toHaveCount(0);
+  await expect(group.getByText(en.photos.full)).toBeVisible();
+  await expect(announcer).toHaveText(en.photos.status.uploaded);
+  await noFileField(page);
+  await expectNoAxeViolation(page, "campaign step 1, photos, en, 1440", {
+    wcag22: true,
+  });
+
+  const sentId = await draftThroughApi(
+    page,
+    completeCampaignBody("A trial of our new skincare range"),
+  );
+  await open(page, `/en/campaigns/${sentId}?step=1`);
+  await page.locator("[data-fold] > summary").click();
+  await expect(tile).toBeVisible();
+  const submitted = await page.request.post(
+    `/api/v1/me/campaigns/${sentId}/submit`,
+    {
+      data: {},
+      headers: SAME_ORIGIN,
+    },
+  );
+  expect(submitted.status(), await submitted.text()).toBe(200);
+  const refusal = page.waitForResponse(
+    (response) =>
+      response.request().method() === "PUT" &&
+      response.url().endsWith(`/me/campaigns/${sentId}/photos`),
+  );
+  await picker.setInputFiles(EVIDENCE_FIXTURE);
+  expect((await refusal).status()).toBe(409);
+  await expect(page.locator("[data-record-section=essentials]")).toBeVisible();
+  await expect(page.locator("input[type=file]")).toHaveCount(0);
+  expect((await storedCampaignOf(member.accountId))?.status).toBe(
+    "pending_review",
   );
 });
 

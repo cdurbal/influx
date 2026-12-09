@@ -718,6 +718,51 @@
     "25000_50000": "25,000 to 50,000\u00a0{currency}",
     "50000_plus": "50,000\u00a0{currency} or more"
   },
+  "photos": {
+    "title": "Campaign photos",
+    "add": "Upload a photo",
+    "uploading": "Sending…",
+    "imageLoading": "Loading the photo…",
+    "thumb": "Photo {position}, {state}",
+    "item": "Photo {position}",
+    "state": {
+      "stored": "Uploaded"
+    },
+    "count": "{count, plural, =0 {No photo uploaded} one {# photo uploaded} other {# photos uploaded}} of 3",
+    "full": "You have uploaded 3 photos, the maximum: remove one to change it.",
+    "notice": "The photos are reviewed with the campaign by the INFLUX team. Show no contact details and no price in them.",
+    "help": "Optional. PNG, JPEG or WebP, 8 MB at most, 320 px at least on the longest side. The hidden information of the file (place, device) is removed on upload.",
+    "close": "Close",
+    "retry": "Try the upload again",
+    "removeNamed": "Remove photo {position}",
+    "removeNow": "Remove photo {position} now",
+    "removeConfirm": "Remove?",
+    "removeKeep": "Keep",
+    "removeKeepNamed": "Keep photo {position}",
+    "short": {
+      "remove": "Remove"
+    },
+    "status": {
+      "uploaded": "Photo uploaded.",
+      "removed": "Photo removed."
+    },
+    "errors": {
+      "empty": "This file is empty. Choose a PNG, JPEG or WebP image.",
+      "tooLarge": "This file is over 8 MB. Choose a lighter image, in PNG, JPEG or WebP.",
+      "unsupported_type": "This format is not accepted. Choose a PNG, JPEG or WebP image (no PDF).",
+      "undecodable": "This image cannot be read. Try another PNG, JPEG or WebP file.",
+      "too_many_pixels": "This image is too large: 4,096 px per side at most.",
+      "too_small": "This image is too small: its longest side must be at least 320 px.",
+      "output_too_large": "This image is still too heavy after processing. Choose a simpler one.",
+      "quota": "You have reached the number of uploads allowed for today. Try again later.",
+      "campaign_photos_full": "You have uploaded 3 photos, the maximum: remove one to change it.",
+      "campaign_not_editable": "This campaign can no longer be changed: its photos cannot change.",
+      "conflict": "This action is no longer possible: the list of photos has just been read again. Check it.",
+      "unavailable": "This action did not go through: the service is not answering. Try again in a moment."
+    },
+    "recapLabel": "Photos",
+    "recapCount": "{count, plural, one {# photo} other {# photos}}"
+  },
   "review": {
     "title": "Review and send",
     "lead": "Read your campaign through. An INFLUX account manager reviews it before it opens to creators.",

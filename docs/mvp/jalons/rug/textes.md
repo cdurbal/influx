@@ -11,7 +11,7 @@
 | Écran | gardées | nouvelles | modifiées | gelées | retirées |
 |---|---|---|---|---|---|
 | Commun, assistant de campagne (02 ; E07.1 à E07.5) | 49 | 31 | 6 | 3 | 13 |
-| E07.1 L'offre (02) | 25 | 2 | 2 | 0 | 0 |
+| E07.1 L'offre (02 ; fix-11) | 25 | 37 | 2 | 0 | 0 |
 | E07.2 Le travail attendu (03) | 27 | 9 | 1 | 0 | 4 |
 | E07.3 Pour qui (03) | 25 | 8 | 0 | 0 | 1 |
 | E07.4 Le budget (04) | 31 | 2 | 0 | 2 | 4 |
@@ -184,6 +184,22 @@ Titres, aide et minimums par champ. Les minimums sont ceux du domaine (`limits.t
 | `campaign:fields.internalReference.help` | `Votre code de projet ou de bon de commande, pour vous y retrouver. Elle n'est jamais publiée.` | `Your project or purchase-order code, to tell your campaigns apart. It is never published.` | modifiée | dans le C24 ; jamais « visible d'un créateur » (S §1) |
 
 Gardées sans changement, valeurs aux locales : `campaign:campaign_type.*` (7). Les sept types servis ; jamais ceux de la maquette.
+
+Photos de la campagne (fix-11, D99) : clés `campaign:photos.*`, toutes nouvelles, aucune gelée ; le pli de l'étape 1 compte une entrée de plus (`wizard.fold` à 4).
+| Clé | FR | EN | Statut | Note |
+|---|---|---|---|---|
+| `campaign:photos.title` | `Photos de la campagne` | `Campaign photos` | nouvelle (fix-11) | étiquette du groupe, dans le pli « Facultatif » |
+| `campaign:photos.notice` | `Les photos sont examinées avec la campagne par l'équipe INFLUX. N'y montrez ni coordonnées ni prix.` | `The photos are reviewed with the campaign by the INFLUX team. Show no contact details and no price in them.` | nouvelle (fix-11) | RG45, D78 ; lue par la tuile de dépôt |
+| `campaign:photos.help` | `Facultatif. PNG, JPEG ou WebP, 8 Mo au plus, 320 px au moins sur le plus grand côté. Les informations cachées du fichier (lieu, appareil) sont retirées au dépôt.` | `Optional. PNG, JPEG or WebP, 8 MB at most, 320 px at least on the longest side. The hidden information of the file (place, device) is removed on upload.` | nouvelle (fix-11) | formats et retrait des métadonnées |
+| `campaign:photos.count` | `{count, plural, =0 {Aucune photo déposée} one {# photo déposée} other {# photos déposées}} sur 3` | `{count, plural, =0 {No photo uploaded} one {# photo uploaded} other {# photos uploaded}} of 3` | nouvelle (fix-11) | trois au plus (D99) |
+| `campaign:photos.full` | `Vous avez déposé 3 photos, le maximum : retirez-en une pour en changer.` | `You have uploaded 3 photos, the maximum: remove one to change it.` | nouvelle (fix-11) | tuile absente à trois |
+| `campaign:photos.add / uploading / imageLoading` | `Déposer une photo / Envoi… / Chargement de la photo…` | `Upload a photo / Sending… / Loading the photo…` | nouvelle (fix-11) | tuile, état du dépôt, image en lecture |
+| `campaign:photos.thumb / item / state.stored` | `Photo {position}, {state} / Photo {position} / Déposée` | `Photo {position}, {state} / Photo {position} / Uploaded` | nouvelle (fix-11) | nom accessible de la vignette, titre du dialogue C27 ; aucun nom de fichier |
+| `campaign:photos.removeNamed / removeNow / removeConfirm / removeKeep / removeKeepNamed / short.remove` | `Retirer la photo {position} / … maintenant / Retirer ? / Garder / Garder la photo {position} / Retirer` | `Remove photo {position} / … now / Remove? / Keep / Keep photo {position} / Remove` | nouvelle (fix-11) | retrait en deux gestes, comme un visuel du portfolio |
+| `campaign:photos.close / retry` | `Fermer / Réessayer le dépôt` | `Close / Try the upload again` | nouvelle (fix-11) | seul un service muet laisse le même fichier à renvoyer |
+| `campaign:photos.status.uploaded / status.removed` | `Photo déposée. / Photo retirée.` | `Photo uploaded. / Photo removed.` | nouvelle (fix-11) | annonce polie C29 |
+| `campaign:photos.errors.*` | `12 clés : empty, tooLarge, unsupported_type, undecodable, too_many_pixels, too_small, output_too_large, quota, campaign_photos_full, campaign_not_editable, conflict, unavailable` | `les 12 mêmes` | nouvelle (fix-11) | les motifs d'un visuel (T9.4) et les deux conflits de 0340 |
+| `campaign:photos.recapLabel / recapCount` | `Photos / {count, plural, one {# photo} other {# photos}}` | `Photos / {count, plural, one {# photo} other {# photos}}` | nouvelle (fix-11) | E07.6 : ligne de l'étape 1, omise sans photo |
 
 ## E07.2 Le travail attendu (03)
 Un `fieldset` par réseau coché ; le groupe « Contenus livrés à la marque » (UGC) en dernier. Forme par le nombre de choix servis (B §2) : radios C21 de 4 à 6, liste au-delà ; libellés courts de E07-Q3 pour les droits d'usage (`usage_right.*` garde ses phrases longues, lues par E18, E08.2 et l'aperçu).

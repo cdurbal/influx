@@ -260,7 +260,7 @@ export const RELAY_FILE_SHA256: Readonly<Record<string, string>> = {
   [RELAY_FILES.route]:
     "a79a3d1dad364cdc19058c3818a29f98a03b341469ad11c43eb2809bbe1f57d6",
   [RELAY_FILES.relay]:
-    "2fb8854e42891027ffbe6a8b596f6e54e6bf8b41bd208865bcb7bde7f414f935",
+    "09d7e1a3d5b6c3de7f4c8dee5369611b0c588a83efa86880d61c7b0e578a2b10",
   [RELAY_FILES.apiClient]:
     "36c772dca55144f0334ca40df0a51227264bcdcebae39626ad0534201d0c5985",
   [RELAY_FILES.config]:

@@ -94,9 +94,15 @@ import {
   queryOfScreen,
   type CampaignScreen,
 } from "./campaign-steps";
-import { controlIdOf, STATUS_TONES, type DraftKey } from "./campaign-view";
+import {
+  controlIdOf,
+  isEditable,
+  STATUS_TONES,
+  type DraftKey,
+} from "./campaign-view";
 import type { CampaignStep } from "./campaign-domain";
 import { useCampaign, type CampaignState } from "./use-campaign";
+import { useCampaignPhotos } from "./use-campaign-photos";
 
 /** The key of a screen, for the effects that follow a change of it (a step, the review, the record). */
 function screenKeyOf(screen: CampaignScreen): string {
@@ -223,7 +229,13 @@ function LoadedCampaign({
   const t = useTranslations("campaign");
   const tBrand = useTranslations("brandProfile");
   const announce = useAnnouncer();
-  const { showProfileSteps } = useMember();
+  const { showProfileSteps, signedOut } = useMember();
+  // The photos of the campaign (D99, fix-11): above the steps, so that a change of step loses nothing and the review
+  // reads the same list.
+  const photos = useCampaignPhotos(campaign.id, campaign.photos, {
+    onSignedOut: () => signedOut(null),
+    onCampaignRead: state.adoptCampaign,
+  });
   const options = useMemo(
     () => campaignOptionsOf(t, tBrand, locale, campaign.references),
     [t, tBrand, locale, campaign.references],
@@ -490,6 +502,7 @@ function LoadedCampaign({
           campaign={campaign}
           draft={draft}
           locale={locale}
+          photoCount={photos.photos.length}
           onFieldLink={focusField}
           onBack={() => moveTo(5)}
         />
@@ -498,7 +511,12 @@ function LoadedCampaign({
     case 1:
       content = (
         <fieldset className={CAMPAIGN_FIELDSET_CLASSES}>
-          <CampaignOfferFields {...fields} stepLayerId={layerId} />
+          <CampaignOfferFields
+            {...fields}
+            stepLayerId={layerId}
+            photos={photos}
+            photosEditable={isEditable(campaign.status)}
+          />
         </fieldset>
       );
       break;

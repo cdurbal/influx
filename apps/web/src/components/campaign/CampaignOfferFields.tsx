@@ -7,8 +7,9 @@
 // the step (« Public », C14 `wrap`), described by each of its fields (E07-Q12); the box carries its own. Every free text
 // says when it holds what RG21 to RG23 forbid (a contact, a link, an amount) under the field (C19), a warning that
 // blocks nothing. The minimums of the texts are the domain's, told in their help (E07-Q10). The product sent and its
-// value are step 4's (RUG-A §2). No file is asked (RG45), no amount typed (D78). Fields display the draft and report a
-// change: the rules are campaign-view.ts's and apps/api's.
+// value are step 4's (RUG-A §2). The fold also holds the photos of the campaign (up to three, none required, D99, fix-11,
+// CampaignPhotosField.tsx): the one place where a file is asked (RG45 as D99 amends it), never a contact nor a price; no
+// amount typed (D78). Fields display the draft and report a change: the rules are campaign-view.ts's and apps/api's.
 import { useTranslations } from "next-intl";
 import { Disclosure } from "@/components/member/ui/Disclosure";
 import { FieldGrid } from "@/components/member/ui/Field";
@@ -33,7 +34,9 @@ import {
   type CampaignFieldsProps,
 } from "./campaign-field-texts";
 import { controlIdOf, type DraftKey } from "./campaign-view";
+import { CampaignPhotosField } from "./CampaignPhotosField";
 import { KeyMessagesField } from "./KeyMessagesField";
+import type { CampaignPhotosState } from "./use-campaign-photos";
 
 /** What the fold of the step holds, one each in its count (E07.1-S26): the key messages, the prohibitions, the reference. */
 export const OFFER_FOLD_KEYS = [
@@ -42,15 +45,24 @@ export const OFFER_FOLD_KEYS = [
   "internalReference",
 ] as const satisfies readonly DraftKey[];
 
+/** What the fold holds in all: those three fields and the photos of the campaign (D99), which are no field of the draft. */
+export const OFFER_FOLD_COUNT = OFFER_FOLD_KEYS.length + 1;
+
 export function CampaignOfferFields({
   draft,
   errors,
   options,
   change,
   stepLayerId,
+  photos,
+  photosEditable,
 }: CampaignFieldsProps & {
   /** The id of the label of the layer of the step, which describes each public field (E07-Q12). */
   stepLayerId: string;
+  /** The photos of the campaign, held above the steps so that a change of step loses nothing (D99). */
+  photos: CampaignPhotosState;
+  /** A draft or a refused campaign: the photos may change. */
+  photosEditable: boolean;
 }) {
   const t = useTranslations("campaign");
   const texts = useCampaignFieldTexts(errors, draft);
@@ -160,7 +172,7 @@ export function CampaignOfferFields({
       </FieldGrid>
       <Disclosure
         variant="optional"
-        summary={t("wizard.fold", { count: OFFER_FOLD_KEYS.length })}
+        summary={t("wizard.fold", { count: OFFER_FOLD_COUNT })}
         forceOpen={foldForced}
         data-fold=""
       >
@@ -187,6 +199,11 @@ export function CampaignOfferFields({
               t("fields.restrictions.help"),
               [draft.restrictions],
             )}
+          />
+          <CampaignPhotosField
+            state={photos}
+            editable={photosEditable}
+            stepLayerId={stepLayerId}
           />
           <InternalReferenceBox draft={draft} errors={errors} change={change} />
         </div>

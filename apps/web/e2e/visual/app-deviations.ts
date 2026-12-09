@@ -991,7 +991,7 @@ function ruf(
  */
 export const RUG_CAUSES = {
   campaignStep1:
-    "E07.1 as RUG-02 delivers it (rug/modele-ux.md §1, §2; rug/textes.md): the segments links of C41 in a list named « Étapes » (RU-32), the steps also in the column under « Campagnes » (D97, F0 Q4 a), the way back « Retour à Mes campagnes », the sentence of the draft state (`status.draft`) under the name, the count of what the API says is missing for a fresh draft, the save in C25 (`save.idle`), no « Aperçu » toggle (EC-RUG-B-1), one label of layer for the step with its frozen words (C14 `wrap`, `layer.public`), « (obligatoire) » and the help of each field with its minimum (E07-Q10), the selects at « Choisir… » for a draft with nothing chosen, every type and sector the application knows, the fold « Facultatif ({n}) » (C26), « Continuer : Le travail attendu » without the arrow; the lines under a difference above move by what it adds",
+    "E07.1 as RUG-02 delivers it (rug/modele-ux.md §1, §2; rug/textes.md): the segments links of C41 in a list named « Étapes » (RU-32), the steps also in the column under « Campagnes » (D97, F0 Q4 a), the way back « Retour à Mes campagnes », the sentence of the draft state (`status.draft`) under the name, the count of what the API says is missing for a fresh draft, the save in C25 (`save.idle`), no « Aperçu » toggle (EC-RUG-B-1), one label of layer for the step with its frozen words (C14 `wrap`, `layer.public`), « (obligatoire) » and the help of each field with its minimum (E07-Q10), the selects at « Choisir… » for a draft with nothing chosen, every type and sector the application knows, the fold « Facultatif ({n}) » (C26) holding, as RUG-fix-11 amends it (F1 return 4, D99; rug/textes.md E07.1), the photos of the campaign after the prohibitions: the group « Photos de la campagne » with its dashed tile of deposit (a plus icon more), the sentence of the review, the formats and the count, the fold counting one entry more, « Continuer : Le travail attendu » without the arrow; the lines under a difference above move by what it adds",
   campaignStep2:
     "E07.2 as RUG-03 delivers it (rug/modele-ux.md §3; rug/textes.md): the shell of step 1 (the way back, the sentence of the draft state, the count of what the API says is missing, the save in C25, no « Aperçu »), one label of layer for the step (C14 `wrap`), « (obligatoire) » and the help of each field, every network the application knows in the choice of networks (C21, a fieldset) and under it the formats of each ticked network and the UGC ones in C46 groups with a quantity of 0 to 20 (RU-32, at most 10 lines), the usage rights as four radios of C21 with their short labels (EC-RUG-03-1), the duration, the territory and the countries in a block that opens under the rights, the review delay at « Choisir… »; the lines under a difference above move by what it adds",
   campaignStep3:
@@ -16905,7 +16905,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 47: null → "      - option \\"Éducation et formation\\""',
         'N1 page: aria line 47: null → "      - option \\"Électronique\\""',
         'N1 page: aria line 47: null → "    - combobox \\"Catégorie du produit (obligatoire)\\":"',
-        'N1 page: aria line 47: null → "    - group: Facultatif (3)"',
+        'N1 page: aria line 47: null → "    - group: Facultatif (4)"',
         'N1 page: aria line 47: null → "    - paragraph: 0 / 4 000 caractères"',
         'N1 page: aria line 47: null → "    - paragraph: 150 / 400 caractères"',
         'N1 page: aria line 47: null → "    - paragraph: 47 / 600 caractères"',
@@ -16921,7 +16921,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 47: null → "    - textbox \\"Résumé public (obligatoire)\\": Nous cherchons des créatrices et créateurs lifestyle pour présenter notre collection de lunettes de soleil 2027, en Reels et en stories, au printemps."',
         'N1 page: aria line 47: null → "- \'button \\"Continuer : Le travail attendu\\"\'"',
         'N1 page: aria line 47: null → "- paragraph: Enregistré automatiquement"',
-        "N1 page: icons: chevron-left,eye,globe,chevron-down,chevron-down,chevron-right,eye-off,check,arrow-right → chevron-left,globe,chevron-right,plus,eye-off,clock",
+        "N1 page: icons: chevron-left,eye,globe,chevron-down,chevron-down,chevron-right,eye-off,check,arrow-right → chevron-left,globe,chevron-right,plus,plus,eye-off,clock",
         "N2 E07.1-S15[0] <button> width: 297.46875 → 273.453125 (24.02 px > 1 px)",
       ],
     ),
@@ -17033,7 +17033,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 46: null → "      - option \\"Électronique\\""',
         'N1 page: aria line 46: null → "    - combobox \\"Catégorie du produit (obligatoire)\\":"',
         'N1 page: aria line 46: null → "    - combobox \\"Type de campagne (obligatoire)\\":"',
-        'N1 page: aria line 46: null → "    - group: Facultatif (3)"',
+        'N1 page: aria line 46: null → "    - group: Facultatif (4)"',
         'N1 page: aria line 46: null → "    - paragraph: 0 / 4 000 caractères"',
         'N1 page: aria line 46: null → "    - paragraph: 150 / 400 caractères"',
         'N1 page: aria line 46: null → "    - paragraph: 47 / 600 caractères"',
@@ -17050,7 +17050,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 46: null → "    - textbox \\"Résumé public (obligatoire)\\": Nous cherchons des créatrices et créateurs lifestyle pour présenter notre collection de lunettes de soleil 2027, en Reels et en stories, au printemps."',
         'N1 page: aria line 46: null → "    - textbox \\"Titre de la campagne (obligatoire)\\": Collection solaire 2027"',
         'N1 page: aria line 46: null → "- \'button \\"Continuer : Le travail attendu\\"\'"',
-        "N1 page: icons: chevron-left,check,eye,globe,chevron-down,chevron-down,chevron-right,eye-off,arrow-right → chevron-left,clock,globe,chevron-right,plus,eye-off",
+        "N1 page: icons: chevron-left,check,eye,globe,chevron-down,chevron-down,chevron-right,eye-off,arrow-right → chevron-left,clock,globe,chevron-right,plus,plus,eye-off",
         "N2 E07.1-S03[0] <h1> y: 121.6875 → 141.6875 (20.00 px > 1 px)",
         "N2 E07.1-S04[0] <span> y: 160.6875 → 175.6875 (15.00 px > 1 px)",
         "N2 E07.1-S06[0] <span> y: 197.828125 → 212.828125 (15.00 px > 1 px)",

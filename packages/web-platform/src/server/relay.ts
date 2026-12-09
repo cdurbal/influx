@@ -38,8 +38,8 @@ export const MAX_BODY_BYTES = 2_097_152;
 /**
  * 03 PP-9, amended by D82 (1), (7): the ONLY exceptions to MAX_BODY_BYTES, by method and raw API path
  * (the query is not part of it). The deposit of a piece of verification and the deposit of a visual of
- * the portfolio, one image of 8 MiB at most each (the identifier as apps/api writes it, lowercase).
- * Nothing else is read about the request.
+ * the portfolio, and (D99, RUG fix-11) the deposit of a photo of a campaign, one image of 8 MiB at most each
+ * (the identifier as apps/api writes it, lowercase). Nothing else is read about the request.
  */
 export const BODY_LIMIT_EXCEPTIONS: readonly {
   method: string;
@@ -54,6 +54,11 @@ export const BODY_LIMIT_EXCEPTIONS: readonly {
   {
     method: "PUT",
     path: /^\/v1\/me\/creator-profile\/portfolio$/,
+    maxBytes: 8_388_608,
+  },
+  {
+    method: "PUT",
+    path: /^\/v1\/me\/campaigns\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/photos$/,
     maxBytes: 8_388_608,
   },
 ];
