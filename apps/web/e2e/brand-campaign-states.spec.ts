@@ -266,10 +266,16 @@ test("L3C-E3 L3D-T1: my campaigns tell their six states in words, with the reaso
   const fixLink = record.getByRole("link", { name: copy.brandRecord.fix });
   await expect(fixLink).toHaveAttribute(
     "href",
-    new RegExp(`/fr/campagnes/${ids[5]}\\?step=verifier$`),
+    // anchored: an unanchored pattern also matches `/fr/fr/campagnes/...`, the doubled prefix of a prefixed href given
+    // to the localized Link
+    new RegExp(`^/fr/campagnes/${ids[5]}\\?step=verifier$`),
   );
   await expect(record.locator("[data-record-bar-action=fix]")).toHaveText(
     copy.brandRecord.fixShort,
+  );
+  await expect(record.locator("[data-record-bar-action=fix]")).toHaveAttribute(
+    "href",
+    `/fr/campagnes/${ids[5]}?step=verifier`,
   );
   await expect(record.locator("[data-record-gestures] summary")).toHaveCount(0);
   await withdrawOpenEntries(ids);
@@ -371,6 +377,10 @@ test("L3C-E3 L3D-T1: a brand pauses, resumes and closes its published campaign, 
   await expect(
     record.getByText(copy.status.label.published, { exact: true }),
   ).toBeVisible();
+  // the way to what a creator sees is one prefix, not two (the localized Link adds the language itself)
+  await expect(
+    page.locator("[data-record-aside] [data-record-preview-link]"),
+  ).toHaveAttribute("href", `/en/campaigns/${id}/preview`);
   await expect(gesture("pause")).toBeHidden();
   await unfold(copy.lifecycle.pause);
   await gesture("pause").click();

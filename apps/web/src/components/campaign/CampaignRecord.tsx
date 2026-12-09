@@ -63,8 +63,7 @@ import type { AppLocale } from "@/i18n/routing";
 import {
   CAMPAIGN_PAGE,
   memberPageHref,
-  memberPagePath,
-  memberStepPath,
+  memberStepHref,
 } from "@/lib/member-paths";
 import {
   RECORD_ALERT_CLASSES,
@@ -207,7 +206,8 @@ export function CampaignRecord({
     }
   }, [passage.outcome, announce, t]);
 
-  const previewHref = memberPagePath(
+  // Both go to the localized `Link`, which adds the language prefix itself: the unprefixed addresses.
+  const previewHref = memberPageHref(
     "advertiserCampaignPreview",
     locale,
     campaign.id,
@@ -215,7 +215,7 @@ export function CampaignRecord({
   const fixHref =
     fix === null
       ? null
-      : memberStepPath(CAMPAIGN_PAGE, locale, fix.to, campaign.id);
+      : memberStepHref(CAMPAIGN_PAGE, locale, fix.to, campaign.id);
   const title =
     campaign.title === null || campaign.title.trim() === ""
       ? t("wizard.untitled")
