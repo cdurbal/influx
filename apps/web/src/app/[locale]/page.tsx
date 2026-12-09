@@ -5,6 +5,7 @@ import { CreatorNetworkSection } from "@/components/landing/CreatorNetworkSectio
 import { FaqSection } from "@/components/landing/FaqSection";
 import { HeroSection } from "@/components/landing/HeroSection";
 import { HowItWorksSection } from "@/components/landing/HowItWorksSection";
+import { LandingScrollChoreography } from "@/components/landing/LandingScrollChoreography";
 import { MethodSection } from "@/components/landing/MethodSection";
 import { PricingSection } from "@/components/landing/PricingSection";
 import { ProblemSection } from "@/components/landing/ProblemSection";
@@ -30,6 +31,7 @@ export default async function LandingPage({ params }: PageProps<"/[locale]">) {
 
   return (
     <>
+      <LandingScrollChoreography />
       <SiteHeader />
       <main id="main">
         <HeroSection />
