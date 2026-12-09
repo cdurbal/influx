@@ -6,7 +6,8 @@
 //   address of R2 ever leaves apps/api (T9.2, T9.6, T9.7).
 // - Every key is checked before any URL construction or signature against the shape the base
 //   generates for its bucket (0204 and 0242: `<account_id>/<id>.webp`; 0223:
-//   `<account_id>/<request_id>/<id>.webp`; T9.3, T9.9). Anything else is refused without a call.
+//   `<account_id>/<request_id>/<id>.webp`; 0340: `campaign/<id>.webp` in portfolio; T9.3, T9.9).
+//   Anything else is refused without a call.
 // - An error HTTP >= 400 reads at most 8,192 bytes and extracts `<Code>` only, never `<Message>`,
 //   `<Key>`, the URL, Authorization or credentials (D60).
 import { createHash, createHmac } from "node:crypto";
@@ -54,8 +55,11 @@ export const OBJECT_KEY_PATTERNS: Readonly<Record<StorageBucket, RegExp>> = {
   "brand-logo": new RegExp(`^${UUID}/${UUID}\\.webp$`),
   /** `<account uuid>/<request uuid>/<object uuid>.webp` (0223). */
   "verification-evidence": new RegExp(`^${UUID}/${UUID}/${UUID}\\.webp$`),
-  /** `<account uuid>/<visual uuid>.webp` (0242). */
-  portfolio: new RegExp(`^${UUID}/${UUID}\\.webp$`),
+  /**
+   * `<account uuid>/<visual uuid>.webp` (0242), or `campaign/<photo uuid>.webp` (0340, D99 (d): the
+   * photos of a campaign in the same bucket; nothing else, never both shapes mixed).
+   */
+  portfolio: new RegExp(`^(?:${UUID}|campaign)/${UUID}\\.webp$`),
 };
 
 export type StorageFailure = {

@@ -240,6 +240,13 @@ export async function openCampaignRouteFixtures(): Promise<CampaignRouteFixtures
           await tx`
             delete from campaigns.campaign_review_entries
              where advertiser_account_id = any(${accounts}::uuid[])`;
+          // 0340 (RUG fix-8): a campaign carries its photos (their objects live in the double of the file)
+          await tx`
+            delete from campaigns.campaign_photos
+             where advertiser_account_id = any(${accounts}::uuid[])`;
+          await tx`
+            delete from profiles.storage_daily_usage
+             where account_id = any(${accounts}::uuid[])`;
           await tx`
             delete from campaigns.campaigns
              where advertiser_account_id = any(${accounts}::uuid[])`;

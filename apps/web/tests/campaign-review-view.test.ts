@@ -86,6 +86,7 @@ const BLANK = {
   pauseOrigin: null,
   campaignClosedAt: null,
   reviews: [],
+  photos: [],
   authorizationsDeclaredAt: null,
   sectorIsSensitive: false,
   refusal: null,

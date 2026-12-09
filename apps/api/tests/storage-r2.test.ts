@@ -276,6 +276,59 @@ describe("R2B-T1: ObjectStore against startS3Double()", () => {
     expect(double.requests).toEqual([]);
   });
 
+  it("RUG fix-8: takes a photo of a campaign, campaign/<uuid>.webp, in portfolio alone, and no other shape of it (0340, D99 (d); T9.3, T9.9)", async () => {
+    const { double, config } = await openDouble();
+    const store = createObjectStore(config);
+    const photo = randomUUID();
+    const key = `campaign/${photo}.webp`;
+    expect(isObjectKey("portfolio", key)).toBe(true);
+    // the visuals of 0242 keep their shape
+    expect(isObjectKey("portfolio", validKey("portfolio"))).toBe(true);
+    const badKeys: [StorageBucket, string][] = [
+      ["brand-logo", key],
+      ["verification-evidence", key],
+      ["portfolio", `Campaign/${photo}.webp`],
+      ["portfolio", key.toUpperCase().replace("CAMPAIGN", "campaign")],
+      ["portfolio", `campaigns/${photo}.webp`],
+      ["portfolio", `campaign/${photo}.png`],
+      ["portfolio", `campaign/${randomUUID()}/${photo}.webp`],
+      ["portfolio", `${randomUUID()}/campaign/${photo}.webp`],
+      ["portfolio", `campaign/../${photo}.webp`],
+      ["portfolio", `/campaign/${photo}.webp`],
+      ["portfolio", `campaign/${photo}.webp\n`],
+    ];
+    for (const [bucket, bad] of badKeys) {
+      expect(isObjectKey(bucket, bad), `${bucket} ${bad}`).toBe(false);
+      expect(await store.read(bucket, bad)).toEqual({
+        ok: false,
+        reason: "rejected",
+        status: null,
+        errorCode: "invalid_key",
+      });
+    }
+    expect(double.requests).toEqual([]);
+
+    // written, read and removed under its key, in the physical bucket of the portfolio
+    const bytes = new Uint8Array([7, 8, 9]);
+    expect(await store.write("portfolio", key, bytes, "image/webp")).toEqual({
+      ok: true,
+      value: null,
+    });
+    const read = await store.read("portfolio", key);
+    expect(read.ok && read.value !== null && [...read.value]).toEqual([
+      7, 8, 9,
+    ]);
+    expect(await store.remove("portfolio", key)).toEqual({
+      ok: true,
+      value: null,
+    });
+    expect(double.requests.map((request) => request.path)).toEqual([
+      `/test-portfolio/${key}`,
+      `/test-portfolio/${key}`,
+      `/test-portfolio/${key}`,
+    ]);
+  });
+
   it("refuses overwriting an existing object with 412 PreconditionFailed (If-None-Match: '*')", async () => {
     const { double, config } = await openDouble();
     const store = createObjectStore(config);

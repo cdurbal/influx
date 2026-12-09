@@ -107,6 +107,7 @@ const BASE = {
       state: "published",
     },
   ],
+  photos: [],
   authorizationsDeclaredAt: null,
   sectorIsSensitive: false,
   missingRequired: [],

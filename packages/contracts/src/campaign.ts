@@ -14,6 +14,11 @@
 // amount is computed, no commission, no net (CLAUDE.md §2, D48, D78).
 import { z } from "./zod.ts";
 import { exclusivityBandSchema } from "./brand-profile.ts";
+import {
+  PORTFOLIO_MAX_UPLOAD_BYTES,
+  PORTFOLIO_UPLOAD_REJECTIONS,
+  portfolioImageResponseSchema,
+} from "./creator-portfolio.ts";
 import { countryCodeSchema } from "./signup.ts";
 
 /** The six states of a campaign (09 RG3, 0303). The brand writes none of them but by submitting. */
@@ -410,6 +415,89 @@ export const campaignReviewLineSchema = z.strictObject({
 });
 export type CampaignReviewLine = z.infer<typeof campaignReviewLineSchema>;
 
+/** D99, 09 RG45: three photos at most on a campaign, all optional (0340). */
+export const CAMPAIGN_PHOTOS_MAX = 3;
+/**
+ * The deposit of a photo: the raw bytes of ONE image, 8 MiB at most, as a visual of the portfolio (D99: « même
+ * stockage et même contrôle que les visuels des créateurs »; the bucket `portfolio` reused, D99 (d)).
+ */
+export const CAMPAIGN_PHOTO_MAX_UPLOAD_BYTES = PORTFOLIO_MAX_UPLOAD_BYTES;
+/** The reasons of an `image_rejected` on the deposit (path `photos`): those of a visual (T9.4). */
+export const CAMPAIGN_PHOTO_UPLOAD_REJECTIONS = PORTFOLIO_UPLOAD_REJECTIONS;
+export type CampaignPhotoUploadRejection =
+  (typeof CAMPAIGN_PHOTO_UPLOAD_REJECTIONS)[number];
+
+/**
+ * The issues of a 409 `conflict` on the photo routes, the DETAIL of the doors of 0340: path `status`,
+ * `campaign_not_editable` (a campaign neither draft nor refused: the freeze of 0303); path `photos`,
+ * `campaign_photos_full` (three places taken, an upload in progress holding one).
+ */
+export const CAMPAIGN_PHOTO_CONFLICT_ISSUES = [
+  "campaign_not_editable",
+  "campaign_photos_full",
+] as const;
+export type CampaignPhotoConflictIssue =
+  (typeof CAMPAIGN_PHOTO_CONFLICT_ISSUES)[number];
+
+/**
+ * One photo of a campaign as its brand reads it: its identifier and its place 1 to 3, the order of deposit
+ * (D99, no reordering). Never a key of Storage, a checksum nor a name of file (T9.2, T9.9); the bytes are
+ * read by `…/photos/:photoId/image`, never here.
+ */
+export const campaignPhotoSchema = z.strictObject({
+  id: z.uuid(),
+  position: z.number().int().min(1).max(CAMPAIGN_PHOTOS_MAX),
+});
+export type CampaignPhoto = z.infer<typeof campaignPhotoSchema>;
+
+/** The stored photos of a campaign, in their places. */
+export const campaignPhotosSchema = z
+  .array(campaignPhotoSchema)
+  .max(CAMPAIGN_PHOTOS_MAX);
+
+/** The path of one photo: the campaign's own identifier and the photo's, both opaque. */
+export const campaignPhotoParamsSchema = z.strictObject({
+  id: z.uuid(),
+  photoId: z.uuid(),
+});
+export type CampaignPhotoParams = z.infer<typeof campaignPhotoParamsSchema>;
+
+/** The query of PUT …/photos: none (a name of file is never read, T9.9); anything is refused. */
+export const campaignPhotoUploadQuerySchema = z.strictObject({});
+
+/**
+ * PUT /v1/me/campaigns/:id/photos: the photo stored (`deposited`), re-encoded without any metadata, in the next
+ * place, and the photos of the campaign as they now stand. The body is the raw file (application/octet-stream),
+ * never a name. Not `photo`: that name is one of RG18 (07), which TM11 keeps out of every answer to a brand.
+ */
+export const campaignPhotoUploadResponseSchema = z.strictObject({
+  deposited: campaignPhotoSchema,
+  photos: campaignPhotosSchema,
+});
+export type CampaignPhotoUploadResponse = z.infer<
+  typeof campaignPhotoUploadResponseSchema
+>;
+
+/**
+ * DELETE /v1/me/campaigns/:id/photos/:photoId: the photo withdrawn (its object kept as a visual's, then purged),
+ * the places after it compacted; the photos as they now stand. Already withdrawn: nothing written, the same answer.
+ */
+export const campaignPhotoRemovalResponseSchema = z.strictObject({
+  photos: campaignPhotosSchema,
+});
+export type CampaignPhotoRemovalResponse = z.infer<
+  typeof campaignPhotoRemovalResponseSchema
+>;
+
+/**
+ * GET /v1/me/campaigns/:id/photos/:photoId/image: the photo relayed as JSON like a visual (type, sides, base64
+ * bounded), for the screen to draw from a `blob:`. Never a key, an address of Storage or a token.
+ */
+export const campaignPhotoImageResponseSchema = portfolioImageResponseSchema;
+export type CampaignPhotoImageResponse = z.infer<
+  typeof campaignPhotoImageResponseSchema
+>;
+
 /**
  * GET /v1/me/campaigns/:id: the campaign of the session's own account, as stored (null, `[]` when
  * not entered), what is still missing to submit it, whether its sector asks the declaration of
@@ -475,6 +563,8 @@ export const campaignResponseSchema = z.strictObject({
    * is the decision `published`.
    */
   reviews: z.array(campaignReviewLineSchema).max(CAMPAIGN_REVIEW_LINES_MAX),
+  /** Its stored photos in their places, three at most (D99, 0340); `[]` when none. */
+  photos: campaignPhotosSchema,
   /** The instant the declaration of RG85 was ticked at the last submission; null when none. */
   authorizationsDeclaredAt: z.iso.datetime().nullable(),
   /** The sector of the product asks the declaration of RG85 (09 RG84): read by join, never stored. */

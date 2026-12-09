@@ -144,6 +144,9 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     // RUD-07: the brand page, the compared facts and the previews (committed fixtures, 11 cases, about 11 s
     // locally), in shard 2, the door file of RUD-07 having gone to shard 1
     "db-tests/rud-brand-page-route.test.ts",
+    // RUG fix-8: a new file (committed fixtures and s3-double, 17 cases, about 5 s locally), in shard 2,
+    // fix-5 and fix-7 having gone to shard 1
+    "db-tests/campaigns-photos-route.test.ts",
     "db-tests/campaigns-creator-feed.test.ts",
     "db-tests/campaigns-creator-view-route.test.ts",
     "db-tests/campaigns-lifecycle.test.ts",

@@ -10,6 +10,7 @@
 // No amount is computed here and no column the brand holds no right on is named (D78).
 import {
   CAMPAIGN_REVIEW_LINES_MAX,
+  type CampaignPhoto,
   type CampaignRefusal,
   type CampaignReviewLine,
 } from "@influx/contracts/campaign";
@@ -88,6 +89,9 @@ export type StoredRefusal = Omit<CampaignRefusal, "followUp">;
 /** One examination of the campaign, by the columns the brand holds on its entries (0307 §5.1). */
 export type StoredReviewLine = CampaignReviewLine;
 
+/** One stored photo of the campaign, in its place (D99, 0340). */
+export type StoredCampaignPhoto = CampaignPhoto;
+
 /** The campaign as stored: what `campaigns.campaigns` and its child tables hold, nothing computed. */
 export type StoredCampaign = {
   id: string;
@@ -131,6 +135,8 @@ export type StoredCampaign = {
   campaignClosedAt: string | null;
   /** The examinations, the most recent first, 20 at most: dates and state, never an agent nor a lock. */
   reviews: StoredReviewLine[];
+  /** Its stored photos in their places (D99, 0340): identifier and place, never a key. */
+  photos: StoredCampaignPhoto[];
   /** The sector of the product is sensitive (09 RG84), read by join, never copied (modele §2). */
   sectorIsSensitive: boolean;
   /** Why INFLUX refused it, while the campaign is `rejected`; null in every other state (RG10, CA59). */
@@ -176,6 +182,7 @@ type StoredRow = {
   pause_origin: "brand" | "influx" | null;
   closed_at: string | null;
   reviews: StoredReviewLine[];
+  photos: StoredCampaignPhoto[];
   sector_is_sensitive: boolean;
   refusal: StoredRefusal | null;
   deliverables: StoredDeliverable[];
@@ -224,6 +231,17 @@ function reviewsColumn(): SQL {
                                  limit ${CAMPAIGN_REVIEW_LINES_MAX}) r), '[]'::jsonb)`;
 }
 
+/**
+ * The stored photos of the campaign in their places, as JSON (D99, 0340): the columns the brand holds on its
+ * photos while it reads their campaign (0340 §4), never the key nor a size.
+ */
+function photosColumn(): SQL {
+  return sql`coalesce((select jsonb_agg(jsonb_build_object('id', p.id, 'position', p.position)
+                                        order by p.position)
+                         from campaigns.campaign_photos p
+                        where p.campaign_id = c.id and p.state = 'stored'), '[]'::jsonb)`;
+}
+
 function toStored(row: StoredRow): StoredCampaign {
   return {
     id: row.id,
@@ -267,6 +285,7 @@ function toStored(row: StoredRow): StoredCampaign {
     pauseOrigin: row.pause_origin,
     campaignClosedAt: row.closed_at,
     reviews: row.reviews,
+    photos: row.photos,
     sectorIsSensitive: row.sector_is_sensitive === true,
     refusal: row.refusal,
     keyMessages: row.keyMessages,
@@ -316,6 +335,7 @@ async function selectOwnCampaigns(
            c.pause_origin,
            to_char(c.closed_at at time zone 'UTC', ${ISO_UTC}) as closed_at,
            ${reviewsColumn()} as reviews,
+           ${photosColumn()} as photos,
            coalesce((select s.is_sensitive from reference.sectors s
                       where s.code = c.sector_code), false) as sector_is_sensitive,
            ${refusalColumn()} as refusal,

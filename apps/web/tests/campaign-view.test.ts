@@ -107,6 +107,7 @@ const CAMPAIGN: CampaignResponse = {
   pauseOrigin: null,
   campaignClosedAt: null,
   reviews: [],
+  photos: [],
   authorizationsDeclaredAt: null,
   sectorIsSensitive: false,
   refusal: null,

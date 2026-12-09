@@ -65,6 +65,10 @@ const SESSION_ROUTES: readonly string[] = [
   "POST /v1/me/campaigns/:id/close",
   // RUG fix-5 (D99): the withdrawal of a campaign never published
   "POST /v1/me/campaigns/:id/withdraw",
+  // RUG fix-8 (D99): the photos of a campaign, deposit, removal and read
+  "PUT /v1/me/campaigns/:id/photos",
+  "DELETE /v1/me/campaigns/:id/photos/:photoId",
+  "GET /v1/me/campaigns/:id/photos/:photoId/image",
   // L3D 03: the creator's read of the open campaigns (its address bound: platform/member-rate.ts)
   "GET /v1/open-campaigns",
   "GET /v1/open-campaigns/:id",

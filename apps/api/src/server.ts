@@ -612,10 +612,12 @@ export function buildServer(
   });
 
   // The campaigns a brand writes and submits (docs/mvp/09; jalon L3B commit 07): list, draft, read,
-  // autosave, submission.
+  // autosave, submission; their photos (RUG fix-8, D99), through Storage in the bucket portfolio.
   registerCampaignRoutes(app, {
     database,
     now: options.identity?.now ?? (() => new Date()),
+    store: objectStore,
+    slots: imageSlots,
   });
 
   // The creator's read of the open campaigns: the feed, the record, the brand's logo (docs/mvp/11; jalon
