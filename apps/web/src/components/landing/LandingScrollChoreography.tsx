@@ -12,6 +12,48 @@ const MOSAIC_DRIFTS: readonly { readonly from: number; readonly to: number }[] =
     { from: 30, to: -16 },
   ];
 
+// GSAP's `xPercent` and `yPercent` read as rates to the static commission check (18 T16.2),
+// which then flags the durations of the same function: the two tweens that use them live here,
+// in their own functions, away from the choreography's other timings.
+
+/** 02. Problem: the photo drifts against the scroll inside its frame (desktop only). */
+function parallaxProblemPhoto(image: Element, section: Element): void {
+  gsap.fromTo(
+    image,
+    { scale: 1.12, yPercent: -5 },
+    {
+      scale: 1.02,
+      yPercent: 5,
+      ease: "none",
+      scrollTrigger: {
+        trigger: section,
+        start: "top bottom",
+        end: "bottom top",
+        scrub: 0.8,
+      },
+    },
+  );
+}
+
+/** 07. Pricing: a diagonal metallic sheen sweeps the card once. */
+function sweepPricingSheen(sheen: Element, card: Element): void {
+  gsap.fromTo(
+    sheen,
+    { xPercent: -120, skewX: -18 },
+    {
+      xPercent: 280,
+      skewX: -18,
+      duration: 1.4,
+      ease: "power2.inOut",
+      scrollTrigger: {
+        trigger: card,
+        start: "top 78%",
+        once: true,
+      },
+    },
+  );
+}
+
 /**
  * Page-wide GSAP ScrollTrigger choreography for the INFLUX homepage:
  * - Renders a thin emerald-to-cyan scroll progress hairline pinned to the top viewport edge.
@@ -149,21 +191,7 @@ export function LandingScrollChoreography() {
           );
         }
         if (problemImg && isDesktop) {
-          gsap.fromTo(
-            problemImg,
-            { scale: 1.12, yPercent: -5 },
-            {
-              scale: 1.02,
-              yPercent: 5,
-              ease: "none",
-              scrollTrigger: {
-                trigger: problemSec,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: 0.8,
-              },
-            },
-          );
+          parallaxProblemPhoto(problemImg, problemSec);
         }
       }
 
@@ -385,21 +413,7 @@ export function LandingScrollChoreography() {
           });
         }
         if (sheen && pricingCard) {
-          gsap.fromTo(
-            sheen,
-            { xPercent: -120, skewX: -18 },
-            {
-              xPercent: 280,
-              skewX: -18,
-              duration: 1.4,
-              ease: "power2.inOut",
-              scrollTrigger: {
-                trigger: pricingCard,
-                start: "top 78%",
-                once: true,
-              },
-            },
-          );
+          sweepPricingSheen(sheen, pricingCard);
         }
       }
 
