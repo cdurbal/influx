@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { HeroChromaFilter } from "./HeroChromaFilter";
 import { HeroConnectionCanvas } from "./HeroConnectionCanvas";
 import { HeroOrbitPlanes } from "./HeroOrbitPlanes";
 
@@ -85,6 +86,7 @@ export function HeroSpatialStage() {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 hidden overflow-hidden perspective-hero-card lg:block"
     >
+      <HeroChromaFilter />
       <HeroConnectionCanvas
         stageRef={stageRef}
         planeRefs={planeRefs}

@@ -5,6 +5,7 @@ import { useEffect, type RefObject } from "react";
 import { cn } from "@/components/ui/class-names";
 import { ResponsiveImage } from "@/components/ui/ResponsiveImage";
 import { connectionPhoto } from "@/content/hero-connection-images";
+import { HERO_CHROMA_FILTER_ID } from "./HeroChromaFilter";
 import { HERO_ORBIT_PLANES } from "./hero-planes";
 
 export type HeroOrbitPlanesProps = {
@@ -168,12 +169,26 @@ export function HeroOrbitPlanes({
           }}
           data-hero-plane={plane.id}
           data-hero-depth={plane.depthZ}
-          onPointerEnter={() => {
+          onPointerEnter={(event) => {
             hoveredIdRef.current = plane.id;
+            if (
+              !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+            ) {
+              const media = event.currentTarget.firstElementChild;
+              if (media) {
+                gsap.set(media, {
+                  filter: `url(#${HERO_CHROMA_FILTER_ID})`,
+                });
+              }
+            }
           }}
-          onPointerLeave={() => {
+          onPointerLeave={(event) => {
             if (hoveredIdRef.current === plane.id) {
               hoveredIdRef.current = null;
+            }
+            const media = event.currentTarget.firstElementChild;
+            if (media) {
+              gsap.set(media, { clearProps: "filter" });
             }
           }}
           className={cn(
