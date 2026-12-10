@@ -440,6 +440,7 @@ const RENDERINGS = {
       onOpen: noop,
       loadingLabel: "Loading",
     }),
+    shape("stack", PortfolioGrid, { variant: "stack", items: [] }),
   ],
   PreviewFrame: [
     shape("frame", PreviewFrame, {

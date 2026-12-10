@@ -107,8 +107,11 @@ export const CARD_ACTIONS_CLASSES = "flex flex-col gap-3";
 
 export const CARD_ACTION_ROW_CLASSES = "flex flex-wrap items-center gap-3";
 
-/** The lists of « Mes sélections »: one card per list, in a grid from md. */
-export const LISTS_GRID_CLASSES = "grid grid-cols-1 gap-4 md:grid-cols-2";
+/**
+ * A list just made is the first row (the newest comes first): its ground flashes once over 320 ms, instant under
+ * reduced motion (02c C06 « nouvelle »). The row is not the component's to mark, so the list does it.
+ */
+export const LIST_FRESH_CLASSES = "[&>li:first-child]:animate-flash";
 
 /** The creators of a list: one column, two from xl, like the grid of the search. */
 export const LIST_ITEMS_CLASSES = "grid grid-cols-1 gap-4 xl:grid-cols-2";

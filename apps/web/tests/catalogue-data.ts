@@ -102,9 +102,9 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
       "creator-profile/CreatorMyProfile",
       "creator-profile/CreatorProfileScreen",
       // the search's left with RUH-03 (the tranche, the heart and the refusals said by C29, the loading by C09), the
-      // profile's with RUH-04 (its loading by C09)
+      // profile's with RUH-04 (its loading by C09), « Mes sélections »' with RUH-06 (its loading by C09, a list made said
+      // by C29)
       "creator-search/ShortlistScreen",
-      "creator-search/ShortlistsScreen",
       "legal/LegalDocumentView",
       "member/ui/Announcer",
       "member/ui/ChoiceGroup",

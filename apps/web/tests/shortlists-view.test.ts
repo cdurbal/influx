@@ -45,7 +45,10 @@ import {
   detailReducer,
   INITIAL_DETAIL,
   INITIAL_SELECTION,
+  lastAddedOf,
   listOf,
+  listThumbsOf,
+  listVisualRefsOf,
   membersOf,
   messageOf,
   messageProblemOf,
@@ -1249,5 +1252,126 @@ describe("L3F-T11: the words of the profile, the lists and the request (D45, D46
     ]) {
       expect(text).not.toMatch(/mail|téléphone|phone|contact/i);
     }
+  });
+});
+
+describe("RUH-06: the rows of « Mes sélections » (E09.1-S10, S12)", () => {
+  const NOW = new Date("2026-12-10T15:00:00.000Z");
+  const ZONE = "Europe/Paris";
+  const added = (iso: string | null, locale: "fr" | "en" = "fr") =>
+    lastAddedOf(iso, NOW, locale, ZONE);
+
+  it("says nothing of a list that counts no creator: the line is left out, never a date of modification", () => {
+    expect(added(null)).toBeNull();
+  });
+
+  it("says just now, today, yesterday by the reader's days, then a short date without the year of the year", () => {
+    expect(added("2026-12-10T14:58:00.000Z")).toEqual({
+      when: "now",
+      date: "",
+    });
+    // a clock a little behind the base's is still « à l'instant »
+    expect(added("2026-12-10T15:03:00.000Z")).toEqual({
+      when: "now",
+      date: "",
+    });
+    expect(added("2026-12-10T08:00:00.000Z")).toEqual({
+      when: "today",
+      date: "",
+    });
+    expect(added("2026-12-09T23:30:00.000Z")).toEqual({
+      when: "today",
+      date: "",
+    });
+    expect(added("2026-12-09T20:00:00.000Z")).toEqual({
+      when: "yesterday",
+      date: "",
+    });
+    expect(added("2026-11-12T10:00:00.000Z")).toEqual({
+      when: "other",
+      date: "12 nov.",
+    });
+    expect(added("2026-11-12T10:00:00.000Z", "en")).toEqual({
+      when: "other",
+      date: "Nov 12",
+    });
+  });
+
+  it("adds the year to a date of another year, and counts the days in the reader's zone, not in UTC", () => {
+    expect(added("2025-11-12T10:00:00.000Z")?.date).toBe("12 nov. 2025");
+    // 23:30 UTC on the 9th is 00:30 on the 10th in Paris: today, though UTC says yesterday
+    expect(added("2026-12-09T23:30:00.000Z")?.when).toBe("today");
+    expect(
+      lastAddedOf("2026-12-09T23:30:00.000Z", NOW, "fr", "UTC")?.when,
+    ).toBe("yesterday");
+  });
+
+  it("writes the line in both languages from the one message, the date only for the other days", () => {
+    for (const [messages, expected] of [
+      [
+        frCreatorSearch,
+        [
+          "Dernier ajout à l'instant",
+          "Dernier ajout hier",
+          "Dernier ajout le 12 nov.",
+        ],
+      ],
+      [
+        enCreatorSearch,
+        ["Last added just now", "Last added yesterday", "Last added on Nov 12"],
+      ],
+    ] as const) {
+      const locale = messages === frCreatorSearch ? "fr" : "en";
+      const t = createTranslator({
+        locale,
+        messages: { lists: messages.lists },
+      });
+      expect(
+        [
+          added("2026-12-10T14:59:00.000Z", locale),
+          added("2026-12-09T20:00:00.000Z", locale),
+          added("2026-11-12T10:00:00.000Z", locale),
+        ].map((line) => t("lists.lastAdded", line ?? {})),
+      ).toEqual(expected);
+    }
+  });
+
+  const VISUAL_A = "11111111-1111-4111-8111-111111111111";
+  const VISUAL_B = "22222222-2222-4222-8222-222222222222";
+  const VISUAL_C = "33333333-3333-4333-8333-333333333333";
+  const withVisuals = (ids: readonly string[]): ShortlistSummary => ({
+    ...list("l1", "Winter", ids.length),
+    visuals: ids.map((visualId, index) => ({
+      alias: `AL${index}XYZ`,
+      visualId,
+    })),
+  });
+
+  it("reads the visuals the lists came with, once each, and no other", () => {
+    expect(
+      listVisualRefsOf([
+        withVisuals([VISUAL_A, VISUAL_B]),
+        list("l2", "Empty", 0),
+      ]),
+    ).toEqual([
+      { alias: "AL0XYZ", visualId: VISUAL_A },
+      { alias: "AL1XYZ", visualId: VISUAL_B },
+    ]);
+    expect(listVisualRefsOf([])).toEqual([]);
+  });
+
+  it("draws the thumbnails in order: a picture once read, its ground before, nothing for one that did not come", () => {
+    const winter = withVisuals([VISUAL_A, VISUAL_B, VISUAL_C]);
+    const images = { [VISUAL_A]: { contentType: "image/webp", data: "AAAA" } };
+    expect(listThumbsOf(winter, images, new Set([VISUAL_C]))).toEqual([
+      { id: VISUAL_A, src: "data:image/webp;base64,AAAA" },
+      { id: VISUAL_B },
+    ]);
+    expect(listThumbsOf(list("l2", "Empty", 0), {}, new Set())).toEqual([]);
+  });
+
+  it("gives a thumbnail an opaque identifier and nothing of the creator (RUH-T2)", () => {
+    const thumbs = listThumbsOf(withVisuals([VISUAL_A]), {}, new Set());
+    expect(JSON.stringify(thumbs)).not.toMatch(/AL0XYZ/);
   });
 });

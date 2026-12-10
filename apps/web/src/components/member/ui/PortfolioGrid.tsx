@@ -10,9 +10,13 @@ import {
   PORTFOLIO_GRID_CLASSES,
   PORTFOLIO_IMAGE_CLASSES,
   PORTFOLIO_LOADING_CLASSES,
+  PORTFOLIO_STACK_CLASSES,
+  PORTFOLIO_STACK_EMPTY_CLASSES,
+  PORTFOLIO_STACK_IMAGE_CLASSES,
   PORTFOLIO_STATE_CLASSES,
   PORTFOLIO_THUMB_CLASSES,
   portfolioCellClasses,
+  portfolioStackThumbClasses,
   portfolioStateIconClasses,
   type PortfolioStateTone,
 } from "./portfolio-grid-classes";
@@ -40,7 +44,7 @@ export type PortfolioGridItem = {
 };
 
 export type PortfolioGridProps = {
-  /** `edit`: the creator's own grid, every thumbnail a button that opens it; `thumbs` and `stack` come with their screen. */
+  /** `edit`: the creator's own grid, every thumbnail a button that opens it; `thumbs` comes with its screen. */
   variant: "edit";
   items: readonly PortfolioGridItem[];
   /** How many visuals the portfolio holds at most: the tile of the deposit goes away when it is reached. */
@@ -63,6 +67,17 @@ export type PortfolioGridProps = {
   className?: string;
 };
 
+/** One thumbnail of the pile: its identifier (opaque, never an alias) and its picture, absent while it is read. */
+export type PortfolioStackItem = { id: string; src?: string };
+
+export type PortfolioStackProps = {
+  /** `stack`: the pile of up to three thumbnails that leads a row of « Mes sélections » (E09.1-S10). */
+  variant: "stack";
+  /** The visuals the screen drew, in order, three at most; none draws the dashed tile. */
+  items: readonly PortfolioStackItem[];
+  className?: string;
+};
+
 /** The id of the thumbnail of a visual: where the screen sends the focus back. */
 export function portfolioThumbId(id: string): string {
   return `portfolio-thumb-${id}`;
@@ -74,7 +89,54 @@ export function portfolioThumbId(id: string): string {
  * in, never at the first drawing. The component holds no rule: what is shown, in which order and in which state is
  * the screen's.
  */
-export function PortfolioGrid({
+export function PortfolioGrid(
+  props: (PortfolioGridProps | PortfolioStackProps) & PassThroughProps,
+) {
+  if (props.variant === "stack") {
+    return <PortfolioStack {...props} />;
+  }
+  return <PortfolioEditGrid {...props} />;
+}
+
+/**
+ * The pile of a list of the brand (C45 `stack`, E09.1-S10): up to three thumbnails of 56 × 42 px, each one over the
+ * edge of the one before by 24 px and outlined in the colour of the page, or one dashed tile when the list has no
+ * visual to show. Decoration: the pictures say nothing of a creator (`alt=""`), the row's words say the list.
+ */
+function PortfolioStack({
+  items,
+  className,
+  variant,
+  ...rest
+}: PortfolioStackProps & PassThroughProps) {
+  return (
+    <span
+      {...passThroughOf(rest)}
+      aria-hidden="true"
+      data-variant={variant}
+      className={cn(PORTFOLIO_STACK_CLASSES, className)}
+    >
+      {items.length === 0 ? (
+        <span className={PORTFOLIO_STACK_EMPTY_CLASSES} />
+      ) : (
+        items.map((item, index) => (
+          <span key={item.id} className={portfolioStackThumbClasses(index)}>
+            {item.src === undefined ? null : (
+              // eslint-disable-next-line @next/next/no-img-element -- a data: source built by the front
+              <img
+                src={item.src}
+                alt=""
+                className={PORTFOLIO_STACK_IMAGE_CLASSES}
+              />
+            )}
+          </span>
+        ))
+      )}
+    </span>
+  );
+}
+
+function PortfolioEditGrid({
   items,
   max,
   onOpen,

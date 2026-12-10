@@ -4,7 +4,8 @@
 // the visuals read once from stored objects, the region the base serves, the key figures, the line and the audience of
 // the main network, only « Ajouter à ma sélection » and the request, nothing identifying, jalons/ruh line 04; the
 // reading cut at four lines, the box of the private selection, its choice of the list and a new list, the bar and the
-// block below 1 024 px, jalons/ruh line 05; in French at 375 px, a profile without a visual), builds a list from
+// block below 1 024 px, jalons/ruh line 05; then « Mes sélections » in rows with their piles of thumbnails, their last
+// addition and the panel of a new one, jalons/ruh line 06, E09.1-T01 to T03; in French at 375 px, a profile without a visual), builds a list from
 // its cards and manages it (French, 375 px, axe: the hearts of the photo cards and the bar « Ma sélection » above the
 // bottom bar, jalons/ruh line 03, E02.1-T04, T05, RUH-T3; the page of its lists, its
 // page: rename, attach to a campaign, note, remove, delete) and asks the INFLUXX team for a selection with the search
@@ -76,10 +77,15 @@ test("L3F-E2: a brand opens a profile: the card whole, three visuals, the region
     let opens = 0;
     // and the writes of the lists (RUH-T3, A §1: `POST` a list, `PUT` and `DELETE` an item, nothing else)
     const writes: string[] = [];
+    // and the reads of one list (RUH-06: « Mes sélections » reads the lists once, never one read per list)
+    let listReads = 0;
     page.on("request", (request) => {
       const { pathname } = new URL(request.url());
       const list =
         /^\/api\/v1\/me\/shortlists(\/[^/]+(\/items\/[^/]+)?)?$/.exec(pathname);
+      if (list?.[1] !== undefined && request.method() === "GET") {
+        listReads += 1;
+      }
       if (list !== null && request.method() !== "GET") {
         writes.push(
           `${request.method()} ${list[2] === undefined ? (list[1] === undefined ? "list" : "one") : "item"}`,
@@ -415,6 +421,72 @@ test("L3F-E2: a brand opens a profile: the card whole, three visuals, the region
       "aria-pressed",
       "true",
     );
+
+    // E09.1-T01, T03, RUH-T2, RUH-T3: « My selections » (E09.1) in rows: the newest list first with its pile of one
+    // thumbnail (its only creator holds one visual, read once from the visuals the list came with), its campaign, its
+    // count and the day of its last addition; the older, empty one with the dashed tile and neither date nor count of
+    // creators; no read of one list, no write; nothing of a creator in a row but a picture without a name
+    const readsBefore = new Map(reads);
+    const listReadsBefore = listReads;
+    const writesBefore = writes.length;
+    await open(page, "/en/creators/selections");
+    await expect(title(page)).toHaveText(copy.lists.title);
+    await expect(main.getByText(copy.lists.private)).toBeVisible();
+    const rows = main.locator("[data-shortlist-rows] > li");
+    await expect(rows).toHaveCount(2);
+    const [winter, firstList] = [rows.nth(0), rows.nth(1)];
+    await expect(winter.getByRole("link")).toHaveText("Winter");
+    await expect(winter).toContainText(copy.lists.noCampaign);
+    await expect(winter).toContainText("1 creator");
+    await expect(winter).toContainText(/Last added (just now|today)/);
+    const thumbs = winter.locator('img[src^="data:image/webp"]');
+    await expect(thumbs).toHaveCount(1);
+    await expect(thumbs.first()).toHaveAttribute("alt", "");
+    await expect(firstList.getByRole("link")).toHaveText(
+      copy.shortlist.defaultName,
+    );
+    await expect(firstList).toContainText("No creator");
+    await expect(firstList).not.toContainText("Last added");
+    await expect(firstList.locator("img")).toHaveCount(0);
+    expect(
+      await main.locator("[data-shortlist-rows] > li").first().innerHTML(),
+    ).not.toContain(visual.alias);
+    expect(reads.get(visual.alias) ?? 0).toBe(
+      (readsBefore.get(visual.alias) ?? 0) + 1,
+    );
+    expect(listReads).toBe(listReadsBefore);
+    expect(writes).toHaveLength(writesBefore);
+    await expectNoAxeViolation(page, "shortlists, en, 1440", { wcag22: true });
+
+    // E09.1-T02, RUH-T6: « New selection » opens the panel (the button says so), the focus goes to the name; an empty
+    // name sends nothing; « Cancel » folds it and gives the focus back; a name and « Create » put the new list first,
+    // flashing, announced, with the focus on its link
+    const opener = main.getByRole("button", { name: copy.lists.form.title });
+    await expect(opener).toHaveAttribute("aria-expanded", "false");
+    await opener.click();
+    await expect(opener).toHaveAttribute("aria-expanded", "true");
+    const panel = main.locator("[data-new-shortlist-panel]");
+    const nameField = panel.getByLabel(copy.lists.form.name);
+    await expect(nameField).toBeFocused();
+    await panel.locator("[data-shortlist-submit]").click();
+    await expect(panel).toContainText(copy.lists.problem.empty);
+    await panel.getByRole("button", { name: copy.list.delete.cancel }).click();
+    await expect(panel).toHaveCount(0);
+    await expect(opener).toBeFocused();
+    await expect(opener).toHaveAttribute("aria-expanded", "false");
+    await opener.click();
+    await nameField.fill("Spring ideas");
+    await panel.locator("[data-shortlist-submit]").click();
+    await expect(panel).toHaveCount(0);
+    await expect(rows).toHaveCount(3);
+    await expect(rows.first().getByRole("link")).toHaveText("Spring ideas");
+    await expect(rows.first().getByRole("link")).toBeFocused();
+    await expect(page.locator("[data-announcer]")).toHaveText(
+      "Selection “Spring ideas” created.",
+    );
+    await expect(rows.first()).toContainText("No creator");
+    expect(writes.slice(writesBefore)).toEqual(["POST list"]);
+    expect(listReads).toBe(listReadsBefore);
   });
 });
 
@@ -531,10 +603,10 @@ test("E01.1-T04, E01.1-CA12: L3F-E2: the panel sticks above the bottom bar, the 
     await expect(page).toHaveURL(/\/fr\/createurs\/selections\/[0-9a-f-]{36}$/);
     await open(page, "/fr/createurs/selections");
     await expect(title(page)).toHaveText(copy.lists.title);
-    const listCard = main.locator("[data-shortlist]");
+    const listCard = main.locator("[data-shortlist-rows] > li");
     await expect(listCard).toHaveCount(1);
     await expect(listCard).toContainText("2 créateurs");
-    await listCard.locator("[data-open-shortlist]").click();
+    await listCard.getByRole("link").click();
     await expect(page).toHaveURL(/\/fr\/createurs\/selections\/[0-9a-f-]{36}$/);
 
     // rename it and attach it to a campaign: the base keeps both
@@ -599,9 +671,13 @@ test("E01.1-T04, E01.1-CA12: L3F-E2: the panel sticks above the bottom bar, the 
     );
     await main.locator("[data-delete-confirmed]").click();
     await expect(page).toHaveURL(/\/fr\/createurs\/selections$/);
-    await expect(main.locator('[data-state="no_lists"]')).toHaveText(
-      copy.lists.empty,
-    );
+    // E09.1-T01 (liste-vide): the empty state, a title, a sentence and one action to the search
+    const noLists = main.locator('[data-state="no_lists"]');
+    await expect(noLists).toContainText(copy.lists.emptyState.title);
+    await expect(noLists).toContainText(copy.lists.emptyState.text);
+    await expect(
+      noLists.getByRole("link", { name: copy.lists.toSearch }),
+    ).toBeVisible();
     expect(await listsOf(brand.accountId)).toEqual([]);
     await expectNoAxeViolation(page, "shortlists, fr, 375", { wcag22: true });
   });

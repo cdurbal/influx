@@ -177,9 +177,9 @@ describe("RUG-T1: the regulatory keys of the campaigns keep their opening value 
 
 describe("RUH-T1: the regulatory keys of the search and of the preview keep their opening value (RU-30)", () => {
   // the 17 of the opening, then the keys born in 01 as their line writes them: S04 of E02b.1 with line 04; S22, S36,
-  // S40 and S42 with line 05
-  it("holds the 17 keys of the opening and those written since (22), the same in French and in English", () => {
-    expect(Object.keys(RUH_SNAPSHOT.fr)).toHaveLength(22);
+  // S40 and S42 with line 05; S03 of E09.1 with line 06
+  it("holds the 17 keys of the opening and those written since (23), the same in French and in English", () => {
+    expect(Object.keys(RUH_SNAPSHOT.fr)).toHaveLength(23);
     expect(Object.keys(RUH_SNAPSHOT.en)).toEqual(Object.keys(RUH_SNAPSHOT.fr));
   });
 

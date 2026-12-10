@@ -13,7 +13,7 @@
 | 03 | 03.md | commit | opus | high | dev-react-node | fait | Cartes C31 (1 visuel, 3 au geste), barre « Ma sélection », C26, C32 ; SelectionPanel supprimé ; EC-RUH-03-1 à 4 ; couples proto-recherche reportés |
 | 04 | 04.md | commit | opus | high | dev-react-node | fait | Tête, C34 (8 visuels, galerie), C35, C37, badges datés + RG10 ; une lecture par alias ; ShortlistsLink supprimé ; EC-RUH-04-1 : alt = légende (jumeau C34 figé) |
 | 05 | 05.md | commit | opus | high | dev-react-node | fait | C36 à C40, encadré C39, barre S42 et bloc sous 1 024 ; 3 boutons, un état ; liste choisie ou créée sans relire le profil ; 4 clés gelées ; EC-RUH-05-1 à 3 |
-| 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | |
+| 06 | 06.md | commit | sonnet | high | dev-react-node | fait | C06 `lists` + pile C45 `stack` (3 vignettes, aucune lecture par liste) ; C05 replié ; dernier ajout ; 1 clé gelée ; jumeau RowList figé ; EC-RUH-06-1 à 3 |
 | 07 | 07.md | commit | sonnet | high | dev-react-node | à faire | |
 | 08 | 08.md | commit | sonnet | high | dev-react-node | à faire | |
 | 09 | 09.md | commit | opus | high | dev-react-node | à faire | |

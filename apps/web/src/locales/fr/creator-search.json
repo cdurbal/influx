@@ -279,12 +279,16 @@
   },
   "lists": {
     "title": "Mes sélections",
-    "explain": "Vos sélections sont privées : aucun créateur n'est prévenu et rien ne sort d'INFLUXX. Elles servent à garder vos idées et à les rattacher à une campagne.",
+    "private": "Privées : aucun créateur n'est prévenu et rien ne sort d'INFLUXX.",
     "loading": "Chargement de vos sélections…",
     "failed": "Vos sélections n'ont pas pu être chargées.",
     "closed": "La recherche n'est pas encore ouverte : vos sélections seront disponibles à son ouverture.",
     "notPublished": "Publiez votre profil de marque pour utiliser vos sélections.",
-    "empty": "Vous n'avez pas encore de sélection. Ajoutez des créateurs depuis la recherche, ou créez une sélection ci-dessous.",
+    "emptyState": {
+      "title": "Gardez ici les créateurs qui vous plaisent",
+      "text": "Touchez le cœur d'un profil dans la recherche : il rejoint votre sélection. Vous pourrez comparer les profils, y ajouter vos notes et demander l'avis de l'équipe INFLUXX."
+    },
+    "lastAdded": "{when, select, now {Dernier ajout à l'instant} today {Dernier ajout aujourd'hui} yesterday {Dernier ajout hier} other {Dernier ajout le {date}}}",
     "toSearch": "Chercher des créateurs",
     "count": "{count, plural, =0 {Aucun créateur} one {# créateur} other {# créateurs}}",
     "campaign": "Campagne : {title}",
@@ -301,7 +305,7 @@
       "campaign": "Campagne (facultatif)",
       "campaignHelp": "Rattacher la sélection à une campagne la relie à son besoin ; vous pouvez la détacher plus tard.",
       "create": "Créer la sélection",
-      "created": "Sélection créée."
+      "created": "Sélection « {name} » créée."
     }
   },
   "list": {

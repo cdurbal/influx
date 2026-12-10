@@ -20,6 +20,7 @@ import {
   type ShortlistItem,
   type ShortlistReadResponse,
   type ShortlistSummary,
+  type ShortlistVisual,
   type ShortlistsResponse,
 } from "@influx/contracts/shortlists";
 import type { RelayResult } from "@influx/web-platform/relay-client";
@@ -1009,4 +1010,105 @@ export function requestHref(locale: AppLocale, place: SearchPlace): string {
 /** The path of one of the brand's lists. */
 export function shortlistHref(locale: AppLocale, listId: string): string {
   return memberPageHref("advertiserShortlist", locale, listId);
+}
+
+// --- « Mes sélections » (jalons/ruh line 06) ---------------------------------------------------------------------
+
+/** « À l'instant »: a last addition this recent (or dated after the reader's clock) is said as just now. */
+const LAST_ADDED_NOW_MS = 5 * 60 * 1000;
+
+/** When the last creator was added to a list, as the ICU message `lists.lastAdded` takes it. */
+export type LastAdded = {
+  when: "now" | "today" | "yesterday" | "other";
+  /** The short date of `other`, in the language (« 12 nov. », with the year when it is not this one); else empty. */
+  date: string;
+};
+
+/** The civil day of an instant in a time zone, as a number of days, so that two days subtract. */
+function civilDayOf(instant: Date, timeZone: string | undefined): number {
+  const [year, month, day] = new Intl.DateTimeFormat("en-CA", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    ...(timeZone === undefined ? {} : { timeZone }),
+  })
+    .format(instant)
+    .split("-")
+    .map(Number);
+  return Date.UTC(year ?? 0, (month ?? 1) - 1, day ?? 1) / 86_400_000;
+}
+
+/**
+ * The line « Dernier ajout … » of a row (E09.1-S12): the addition the base dates (`lastAddedAt`), never a date of
+ * modification; null when the list has none (the line is then left out). `now` and `timeZone` are the reader's unless
+ * a test fixes them.
+ */
+export function lastAddedOf(
+  iso: string | null,
+  now: Date,
+  locale: AppLocale,
+  timeZone?: string,
+): LastAdded | null {
+  if (iso === null) {
+    return null;
+  }
+  const added = new Date(iso);
+  if (now.getTime() - added.getTime() < LAST_ADDED_NOW_MS) {
+    return { when: "now", date: "" };
+  }
+  const days = civilDayOf(now, timeZone) - civilDayOf(added, timeZone);
+  if (days <= 0) {
+    return { when: "today", date: "" };
+  }
+  if (days === 1) {
+    return { when: "yesterday", date: "" };
+  }
+  const sameYear =
+    new Intl.DateTimeFormat("en", {
+      year: "numeric",
+      ...(timeZone === undefined ? {} : { timeZone }),
+    }).format(added) ===
+    new Intl.DateTimeFormat("en", {
+      year: "numeric",
+      ...(timeZone === undefined ? {} : { timeZone }),
+    }).format(now);
+  return {
+    when: "other",
+    date: new Intl.DateTimeFormat(locale, {
+      day: "numeric",
+      month: "short",
+      ...(sameYear ? {} : { year: "numeric" }),
+      ...(timeZone === undefined ? {} : { timeZone }),
+    }).format(added),
+  };
+}
+
+/** The visuals of every list, each one to be read once (RG66: the identifiers `GET /v1/me/shortlists` served, no more). */
+export function listVisualRefsOf(
+  lists: readonly ShortlistSummary[],
+): ShortlistVisual[] {
+  return lists.flatMap((list) => list.visuals);
+}
+
+/**
+ * The thumbnails of a list (C45 `stack`, E09.1-S10): its served visuals, three at most, newest first, each with its
+ * picture once read; one that did not come is dropped (RG84: a row without a picture is a row), and a visual not read
+ * yet stays as its ground. Nothing here names a creator: the identifier is opaque (RUH-T2).
+ */
+export function listThumbsOf(
+  list: ShortlistSummary,
+  images: Readonly<Record<string, { contentType: string; data: string }>>,
+  failed: ReadonlySet<string>,
+): { id: string; src?: string }[] {
+  return list.visuals
+    .filter((visual) => !failed.has(visual.visualId))
+    .map((visual) => {
+      const image = images[visual.visualId];
+      return image === undefined
+        ? { id: visual.visualId }
+        : {
+            id: visual.visualId,
+            src: `data:${image.contentType};base64,${image.data}`,
+          };
+    });
 }

@@ -218,12 +218,16 @@ const TEXTS = {
   portfolioNote:
     "C45 `edit` : trois colonnes égales à toute largeur, 12 px entre les vignettes 4 / 3 ; chaque vignette est un " +
     "bouton nommé par sa place et son état, l'état écrit dessous (icône et mot). La case en tirets « Déposer un " +
-    "visuel » reste tant que moins de 8 ; elle dit « Envoi… » pendant un dépôt. Jamais le nom d'un fichier.",
+    "visuel » reste tant que moins de 8 ; elle dit « Envoi… » pendant un dépôt. Jamais le nom d'un fichier. " +
+    "C45 `stack` : la pile d'une ligne de « Mes sélections », trois vignettes de 56 px en 4 / 3 chevauchées de 24 px, " +
+    "contour de la couleur de la page ; décor sans nom ni texte alternatif ; sans visuel, une case en tirets.",
   portfolioStates: {
     empty: "Vide",
     filled: "Trois visuels",
     sending: "Envoi",
     full: "Plein",
+    stack: "Pile de trois",
+    stackEmpty: "Pile sans visuel",
   },
   portfolioAdd: "Déposer un visuel",
   portfolioSending: "Envoi…",
@@ -942,6 +946,19 @@ function PortfolioStates() {
           />
         </BoardState>
       ))}
+      <BoardState state="stack" label={TEXTS.portfolioStates.stack}>
+        <PortfolioGrid
+          variant="stack"
+          items={[
+            { id: "board-stack-0" },
+            { id: "board-stack-1" },
+            { id: "board-stack-2" },
+          ]}
+        />
+      </BoardState>
+      <BoardState state="stack-empty" label={TEXTS.portfolioStates.stackEmpty}>
+        <PortfolioGrid variant="stack" items={[]} />
+      </BoardState>
     </BoardSection>
   );
 }

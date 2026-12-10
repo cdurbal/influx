@@ -15,7 +15,10 @@ import {
   memberControlClasses,
 } from "@/components/member/ui/field-classes";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
-import { FORM_CLASSES } from "./creator-search-classes";
+import {
+  CARD_ACTION_ROW_CLASSES,
+  FORM_CLASSES,
+} from "./creator-search-classes";
 import {
   nameProblemOf,
   SHORTLIST_NAME_MAX,
@@ -32,6 +35,8 @@ export function ShortlistForm({
   savedText,
   clearOnSuccess,
   onSubmit,
+  nameId,
+  cancel,
 }: {
   initialName: string;
   initialCampaignId: string | null;
@@ -44,6 +49,10 @@ export function ShortlistForm({
     name: string,
     campaignId: string | null,
   ) => Promise<SelectionOutcome>;
+  /** The id of the name field, where a screen that opens the form sends the focus (E09.1-S04). */
+  nameId?: string;
+  /** « Annuler » beside the action, for a form a screen opens and folds (E09.1-S08). */
+  cancel?: { label: string; onCancel: () => void };
 }) {
   const t = useTranslations("creatorSearch");
   const [name, setName] = useState(initialName);
@@ -101,6 +110,7 @@ export function ShortlistForm({
       data-shortlist-form=""
     >
       <TextField
+        id={nameId}
         name="shortlist-name"
         label={t("lists.form.name")}
         value={name}
@@ -156,10 +166,17 @@ export function ShortlistForm({
           <span data-shortlist-saved="">{savedText}</span>
         </Notice>
       ) : null}
-      <div>
+      <div
+        className={cancel === undefined ? undefined : CARD_ACTION_ROW_CLASSES}
+      >
         <Button type="submit" aria-disabled={busy} data-shortlist-submit="">
           {submitLabel}
         </Button>
+        {cancel === undefined ? null : (
+          <Button variant="text" onClick={cancel.onCancel}>
+            {cancel.label}
+          </Button>
+        )}
       </div>
     </form>
   );

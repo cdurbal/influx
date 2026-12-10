@@ -279,12 +279,16 @@
   },
   "lists": {
     "title": "My selections",
-    "explain": "Your selections are private: no creator is told and nothing leaves INFLUXX. They keep your ideas and attach them to a campaign.",
+    "private": "Private: no creator is told and nothing leaves INFLUXX.",
     "loading": "Loading your selections…",
     "failed": "Your selections could not be loaded.",
     "closed": "Search is not open yet: your selections will be available when it opens.",
     "notPublished": "Publish your brand profile to use your selections.",
-    "empty": "You have no selection yet. Add creators from the search, or make a selection below.",
+    "emptyState": {
+      "title": "Keep the creators you like here",
+      "text": "Select the heart on a profile in the search: it joins your selection. You will be able to compare the profiles, add your notes to them and ask the INFLUXX team for its view."
+    },
+    "lastAdded": "{when, select, now {Last added just now} today {Last added today} yesterday {Last added yesterday} other {Last added on {date}}}",
     "toSearch": "Search for creators",
     "count": "{count, plural, =0 {No creator} one {# creator} other {# creators}}",
     "campaign": "Campaign: {title}",
@@ -301,7 +305,7 @@
       "campaign": "Campaign (optional)",
       "campaignHelp": "Attaching the selection to a campaign links it to its need; you can detach it later.",
       "create": "Create the selection",
-      "created": "Selection created."
+      "created": "Selection “{name}” created."
     }
   },
   "list": {

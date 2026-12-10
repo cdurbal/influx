@@ -63,3 +63,26 @@ export const PORTFOLIO_ADD_CLASSES = cn(
 );
 
 export const PORTFOLIO_ADD_ICON_CLASSES = "size-(--size-icon-lg) shrink-0";
+
+/**
+ * The pile of a row of « Mes sélections » (C45 `stack`, E09.1-S10): thumbnails of `size-thumb` (56 px) in 4 / 3, the
+ * next one 24 px over the edge of the one before (`-ml-5`), each outlined in the colour of the page so that the edges
+ * read; `surface-card` is the ground while a picture is read. The tile of a list without a visual is the same box,
+ * dashed.
+ */
+export const PORTFOLIO_STACK_CLASSES = "flex shrink-0 items-center";
+
+export function portfolioStackThumbClasses(index: number): string {
+  return cn(
+    "block aspect-photo w-(--size-thumb) shrink-0 overflow-hidden rounded-sm bg-surface-card",
+    "border-(length:--border-width-thick) border-surface-page",
+    index > 0 && "-ml-5",
+  );
+}
+
+export const PORTFOLIO_STACK_IMAGE_CLASSES = "size-full object-cover";
+
+export const PORTFOLIO_STACK_EMPTY_CLASSES = cn(
+  "block aspect-photo w-(--size-thumb) shrink-0 rounded-sm",
+  "border-(length:--border-width-thin) border-dashed border-border-strong",
+);

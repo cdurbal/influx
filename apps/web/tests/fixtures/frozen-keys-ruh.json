@@ -22,7 +22,8 @@
     "creator-search:profile.networksNote": "Les marques voient des tranches. Pseudo, liens et chiffres exacts : après la mise en relation.",
     "creator-search:profile.selection.private": "Ajouter ce profil ne prévient aucun créateur.",
     "creator-search:profile.costs": "Les coûts se négocient avec votre commercial INFLUXX, qui organise la mise en relation.",
-    "creator-search:profile.bar.private": "Privé : aucun créateur prévenu"
+    "creator-search:profile.bar.private": "Privé : aucun créateur prévenu",
+    "creator-search:lists.private": "Privées : aucun créateur n'est prévenu et rien ne sort d'INFLUXX."
   },
   "en": {
     "creator-search:tooNarrow.title": "Your search is too narrow to be displayed.",
@@ -46,6 +47,7 @@
     "creator-search:profile.networksNote": "Brands see ranges. Handle, links and exact figures: after an introduction.",
     "creator-search:profile.selection.private": "Adding this profile does not tell any creator.",
     "creator-search:profile.costs": "Costs are negotiated with your INFLUXX account manager, who organises the introduction.",
-    "creator-search:profile.bar.private": "Private: no creator is told"
+    "creator-search:profile.bar.private": "Private: no creator is told",
+    "creator-search:lists.private": "Private: no creator is told and nothing leaves INFLUXX."
   }
 }
