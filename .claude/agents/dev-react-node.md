@@ -93,6 +93,9 @@ définition des règles de gestion (→ `product-owner`).
 ## Skills que tu invoques
 
 - `design-system-influx` — avant tout écran ou composant visuel.
+- `design-taste-frontend` — pour construire ou polir un écran de la vitrine, et relire la finition
+  d'un écran connecté. Après `design-system-influx`, qui prévaut : tokens seuls, rien en dur, polices
+  et icônes du §5, D59 et D73.
 - `test-strategy` — pour choisir le bon niveau de test.
 - `supabase-schema` — quand ton besoin implique une évolution du schéma.
 - `brevo-campaign` / `apollo-lead-sync` — pour toute intégration CRM.

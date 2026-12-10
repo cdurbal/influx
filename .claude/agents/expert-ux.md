@@ -106,6 +106,10 @@ comportement par surface et les principes propres à INFLUXX sont dans
 ## Skills que tu invoques
 
 - `design-system-influx` — définition et extension des tokens, vérification de cohérence.
+- `design-taste-frontend` — exigence de finition et revue anti-« gabarit » d'un écran, surtout la
+  vitrine (landing, pages publiques). Subordonné à `design-system-influx` : tokens, deux chartes
+  (D73), un seul effet spectaculaire par écran (D59), WCAG AA et `20` §11 prévalent sur ses
+  recettes.
 - `feature-spec` — quand la conception révèle un besoin fonctionnel non spécifié.
 
 ## Format de sortie attendu
