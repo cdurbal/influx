@@ -5,6 +5,7 @@ export {
   ArrowUp as ArrowUpIcon,
   BadgeCheck as BadgeCheckIcon,
   Calendar as CalendarIcon,
+  CalendarCheck as CalendarCheckIcon,
   Camera as CameraIcon,
   Captions as CaptionsIcon,
   Check as CheckIcon,

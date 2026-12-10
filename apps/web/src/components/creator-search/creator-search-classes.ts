@@ -127,9 +127,83 @@ export const PROFILE_HEAD_CLASSES = "flex flex-col gap-5";
 /** The gallery of the head: under the title from 768 px; below, edge to edge (E02b §2 zone 2). */
 export const PROFILE_GALLERY_CLASSES = "md:order-last max-md:-mx-page-gutter";
 
-/** The body: the sections one under the other, in the reading column (C40 comes with line 05). */
-export const PROFILE_BODY_CLASSES =
-  "flex w-full max-w-(--container-narrow) flex-col";
+/**
+ * The page of the profile (E02b §2, jalons/ruh line 05): the frame and, below 1 024 px, the room of the bar S42 fixed
+ * over the bottom bar (`--size-mobile-space-reading`, 4,25 rem), so that it never hides the end of the page (CA22).
+ */
+export const PROFILE_SCREEN_CLASSES = cn(
+  SEARCH_PAGE_CLASSES,
+  "max-lg:pb-(--size-mobile-space-reading)",
+);
+
+/** « Ajouter à ma sélection » beside the title (S05): from 768 px; below, the bar S42 holds the gesture. */
+export const PROFILE_SAVE_CLASSES = "flex flex-col gap-2 max-md:hidden";
+
+/** S19: its icon of 16 px and 12 px of secondary text. */
+export const PROFILE_NOT_A_SCORE_CLASSES =
+  "flex items-start gap-2 text-xs text-text-secondary";
+
+/** The note of vigilance after the last reason (B Q7): the grid of a reason of C36, its icon of warning. */
+export const PROFILE_VIGILANCE_CLASSES =
+  "grid grid-cols-[var(--size-icon-lg)_minmax(0,1fr)] gap-4";
+
+export const PROFILE_VIGILANCE_ICON_CLASSES =
+  "size-(--size-icon-lg) text-feedback-warning-icon";
+
+/** The presentation (S20): the creator's own line breaks, cut at four lines until « Lire la suite ». */
+export const PROFILE_BIO_CLASSES = "wrap-anywhere whitespace-pre-line text-md";
+
+export const PROFILE_BIO_CLAMP_CLASSES = "line-clamp-4";
+
+/** « Ligne éditoriale et offre » (S30): its groups in two columns from 640 px, 24 px apart. */
+export const PROFILE_OFFER_GRID_CLASSES =
+  "grid grid-cols-1 gap-5 form:grid-cols-2";
+
+export const PROFILE_OFFER_GROUP_CLASSES = "flex min-w-0 flex-col gap-2";
+
+/** The availability of the box (S35): a wide pill, its icon in the tone of success, 14 px semibold. */
+export const PROFILE_AVAILABILITY_CLASSES = cn(
+  "flex items-center justify-center gap-2 rounded-card p-3 text-sm font-semibold",
+  "border-(length:--border-width-thin) border-border-default",
+);
+
+export const PROFILE_AVAILABILITY_ICON_CLASSES =
+  "size-(--size-icon-md) shrink-0 text-feedback-success-icon";
+
+/** The title of the box and its sentence (S36). */
+export const PROFILE_BOX_HEAD_CLASSES = "flex flex-col gap-1";
+
+/** « Dans « {nom} » · n créateurs » (S39): the tone of success, 600, entering in a fade (none under reduced motion). */
+export const PROFILE_IN_LIST_CLASSES =
+  "flex items-center gap-2 font-semibold text-feedback-success-text motion-safe:animate-fade-in";
+
+export const PROFILE_IN_LIST_ICON_CLASSES = "size-(--size-icon-md) shrink-0";
+
+/** The filet of the box over the sentence of the costs (S40). */
+export const PROFILE_RULE_CLASSES =
+  "border-t-(length:--border-width-thin) border-border-default";
+
+/** The heart of a button of the selection: filled once the creator is in the list (a shape, never the colour alone). */
+export const PROFILE_HEART_CLASSES = "size-(--size-icon-md) shrink-0";
+
+export const PROFILE_HEART_HELD_CLASSES = "fill-current";
+
+/** The choice of the list (S37) and the form of a new one. */
+export const PROFILE_PICKER_CLASSES = "flex flex-col gap-3";
+
+export const PROFILE_PICKER_FIELD_CLASSES = "flex min-w-0 flex-col gap-1";
+
+export const PROFILE_PICKER_ACTIONS_CLASSES =
+  "flex flex-wrap items-center gap-3";
+
+/** The block « Ma sélection privée » that ends the column below 1 024 px (B Q8); from 1 024 px the box holds it all. */
+export const PROFILE_END_CLASSES = "lg:hidden";
+
+/** The words of the bar S42: the availability over « Privé : aucun créateur prévenu ». */
+export const PROFILE_BAR_TITLE_CLASSES =
+  "font-display text-sm font-bold text-text-primary";
+
+export const PROFILE_BAR_NOTE_CLASSES = "text-xs text-text-secondary";
 
 /** « Profil {alias} » (S03): 14 px Manrope, the primary text. */
 export const PROFILE_NAME_CLASSES =

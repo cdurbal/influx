@@ -492,6 +492,26 @@ export type ProfileAudience = {
   gender: string | null;
 };
 
+/** One reason of « Proposé car » (C36, S18): its code (the screen draws its icon), its words, its precision if written. */
+export type ProfileReason = {
+  code: OpenedProfile["reasons"][number]["code"];
+  text: string;
+  /** The line under the reason (S18), for the two reasons E02b §4 writes one for; null for the others. */
+  detail: string | null;
+};
+
+/**
+ * « Ligne éditoriale et offre » (S30 to S34): the other topics, the tones and the formats as chips (C38), the terms as
+ * rows (C07) with the exclusivity and the counterpart (E02b-Q10). The same values as the rows of the card
+ * (`card.sections`), in the words of the profile; never a price (RG103).
+ */
+export type ProfileOffer = {
+  topics: string[];
+  tones: string[];
+  formats: string[];
+  conditions: PreviewRow[];
+};
+
 /** The parts of the line S10, the region apart so that it carries its field (`data-field`, A §4). */
 export type ProfileHeadline = {
   before: string;
@@ -527,7 +547,13 @@ export type AnonymousProfileView = {
   badgeNotice: string[];
   audience: ProfileAudience | null;
   reasons: string[];
+  /** The same reasons with their code and their precision (C36, line 05). */
+  reasonItems: ProfileReason[];
   vigilance: string | null;
+  /** S30 to S34; null when nothing of the editorial line nor of the terms is served. */
+  offer: ProfileOffer | null;
+  /** S35, S42: « Disponible sous 2 semaines », the availability served; null without one. */
+  availability: string | null;
 };
 
 /** The words of a code of a group, or the code itself when the group has no words for it. */
@@ -774,6 +800,81 @@ function audienceOf(
   };
 }
 
+/** The reasons E02b §4 writes a precision for (S18): the criterion of the brand that the reason meets. */
+const REASON_DETAILS: ReadonlySet<string> = new Set([
+  "topic_match",
+  "audience_country_match",
+]);
+
+/** S18: each reason in the order of the API (RG41), its words, its precision when E02b §4 writes one. */
+function reasonItemsOf(
+  profile: OpenedProfile,
+  labels: SearchLabels,
+): ProfileReason[] {
+  const texts = reasonTextsOf(profile, labels);
+  return profile.reasons.map((reason, index) => ({
+    code: reason.code,
+    text: texts[index] ?? "",
+    detail: REASON_DETAILS.has(reason.code)
+      ? labels.text(`profile.reasonDetail.${reason.code}`)
+      : null,
+  }));
+}
+
+/** The words of the terms of S34 (E02b §4, E02b-Q10), by the field of their row; a row of another field keeps its own. */
+const CONDITION_LABELS: Readonly<Record<string, string>> = {
+  deliveryLead: "profile.delivery",
+  travelScope: "profile.travel",
+  maxExclusivity: "profile.exclusivity",
+  acceptsNonMonetary: "profile.nonMonetary",
+};
+
+/** S30 to S34: the values of the card's rows `editorial` and `conditions`, as chips and as rows; null when none. */
+function offerOf(
+  profile: OpenedProfile,
+  card: PreviewCard,
+  labels: SearchLabels,
+): ProfileOffer | null {
+  const { secondaryTopics, tones, formats } = profile.creator;
+  const offer: ProfileOffer = {
+    topics: secondaryTopics.map(labels.card.topic),
+    tones: tones.map((code) => wordsOf(labels, "reference.tone", code)),
+    formats: formats.map(labels.card.format),
+    conditions: card.sections.conditions.map((row) => {
+      const key = CONDITION_LABELS[row.field];
+      return key === undefined ? row : { ...row, label: labels.text(key) };
+    }),
+  };
+  return offer.topics.length +
+    offer.tones.length +
+    offer.formats.length +
+    offer.conditions.length ===
+    0
+    ? null
+    : offer;
+}
+
+/**
+ * The other list of the brand, already read, that holds the creator while the box shows another (B Q6): « Ce profil est
+ * déjà dans « {nom} » ». Only the lists the screen has read are known; none is read for this (A §1, RUH-T3).
+ */
+export function elsewhereListOf(
+  state: SelectionState,
+  activeId: string | null,
+  alias: string,
+): ShortlistSummary | null {
+  if (state.phase !== "ready") {
+    return null;
+  }
+  return (
+    state.lists.find(
+      (list) =>
+        list.id !== activeId &&
+        (state.members[list.id]?.includes(alias) ?? false),
+    ) ?? null
+  );
+}
+
 /**
  * The visuals of C34 (E02b.1-S06 to S09, S43; A §3): every approved one of the card in the creator's order, its picture
  * once read and the ground before, a visual the API did not serve gone and the others counted again. Each is a button
@@ -870,7 +971,10 @@ export function profileViewOf(
       : [],
     audience: audienceOf(profile, labels),
     reasons: reasonTextsOf(profile, labels),
+    reasonItems: reasonItemsOf(profile, labels),
     vigilance: vigilanceTextOf(profile, labels),
+    offer: offerOf(profile, drawn, labels),
+    availability: drawn.sections.availability[0]?.value ?? null,
   };
 }
 

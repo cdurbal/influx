@@ -210,7 +210,6 @@
     "title": "Anonymous profile",
     "anonymous": "Anonymous profile: no identity is visible before an introduction.",
     "region": "Region of residence",
-    "private": "Adding to your selection or asking for a selection does not tell any creator.",
     "loading": "Opening the profile…",
     "gone": "This profile is no longer available.",
     "rateLimited": "You have opened many profiles today. Come back later, or ask the INFLUXX team for a selection.",
@@ -243,6 +242,39 @@
       "network": "Network",
       "countries": "Countries",
       "ages": "Ages"
+    },
+    "reasonDetail": {
+      "topic_match": "It matches your “Topic” criterion.",
+      "audience_country_match": "The audience country of your search."
+    },
+    "notAScore": "Suggested because: it is not a score. The “Relevance” sort counts the criteria met.",
+    "presentation": "Presentation",
+    "readMore": "Read more",
+    "readLess": "Show less",
+    "networksNote": "Brands see ranges. Handle, links and exact figures: after an introduction.",
+    "editorial": "Editorial line and offer",
+    "topics": "Topics",
+    "tone": "Tone",
+    "formats": "Formats",
+    "conditions": "Terms",
+    "delivery": "Usual delivery time",
+    "travel": "Travel",
+    "exclusivity": "Exclusivity",
+    "nonMonetary": "Non-monetary counterpart",
+    "selection": {
+      "title": "My private selection",
+      "private": "Adding this profile does not tell any creator.",
+      "label": "Selection",
+      "option": "{name} ({count, plural, =0 {no creator} one {# creator} other {# creators}})",
+      "new": "New selection…",
+      "in": "In “{name}” · {count, plural, one {# creator} other {# creators}}",
+      "elsewhere": "This profile is already in “{name}”"
+    },
+    "costs": "Costs are negotiated with your INFLUXX account manager, who organises the introduction.",
+    "bar": {
+      "private": "Private: no creator is told",
+      "add": "Add",
+      "added": "Added"
     }
   },
   "lists": {

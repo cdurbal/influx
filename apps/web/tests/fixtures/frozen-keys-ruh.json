@@ -18,7 +18,11 @@
     "creator-profile:preview.afterEmpty.nothingIdentified": "Pour l'instant, une marque mise en relation avec vous verrait la même carte qu'avant : les réseaux de votre carte n'ont encore ni pseudo, ni lien, ni chiffre exact à montrer. Jamais votre e-mail ni votre téléphone.",
     "creator-profile:preview.notPublished": "Votre profil n'est pas encore publié : aucune marque ne le voit. Voici ce qu'elle verrait une fois qu'il le sera.",
     "creator-profile:preview.observed": "Chiffres constatés par INFLUXX : ils ne s'affichent pas dans cet aperçu.",
-    "creator-search:profile.anonymous": "Profil anonyme : aucune identité visible avant la mise en relation."
+    "creator-search:profile.anonymous": "Profil anonyme : aucune identité visible avant la mise en relation.",
+    "creator-search:profile.networksNote": "Les marques voient des tranches. Pseudo, liens et chiffres exacts : après la mise en relation.",
+    "creator-search:profile.selection.private": "Ajouter ce profil ne prévient aucun créateur.",
+    "creator-search:profile.costs": "Les coûts se négocient avec votre commercial INFLUXX, qui organise la mise en relation.",
+    "creator-search:profile.bar.private": "Privé : aucun créateur prévenu"
   },
   "en": {
     "creator-search:tooNarrow.title": "Your search is too narrow to be displayed.",
@@ -38,6 +42,10 @@
     "creator-profile:preview.afterEmpty.nothingIdentified": "For now, a brand introduced to you would see the same card as before: the networks on your card have no handle, link or exact figure to show yet. Never your e-mail or your phone number.",
     "creator-profile:preview.notPublished": "Your profile is not published yet: no brand sees it. This is what a brand would see once it is.",
     "creator-profile:preview.observed": "Figures observed by INFLUXX: they are not shown in this preview.",
-    "creator-search:profile.anonymous": "Anonymous profile: no identity is visible before an introduction."
+    "creator-search:profile.anonymous": "Anonymous profile: no identity is visible before an introduction.",
+    "creator-search:profile.networksNote": "Brands see ranges. Handle, links and exact figures: after an introduction.",
+    "creator-search:profile.selection.private": "Adding this profile does not tell any creator.",
+    "creator-search:profile.costs": "Costs are negotiated with your INFLUXX account manager, who organises the introduction.",
+    "creator-search:profile.bar.private": "Private: no creator is told"
   }
 }

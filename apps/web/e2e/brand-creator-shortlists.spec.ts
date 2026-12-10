@@ -2,8 +2,9 @@
 // RG51, RG55, RG61, RG63; 17 §4.4, §4.9, §7.1; D38, D45, D46, D48, D78; jalons/l3f, commit 11, L3F-E2): a brand opens
 // a profile from its search (English, 1 440 px then 375 px, axe: its head, the mosaic, the gallery and the carousel of
 // the visuals read once from stored objects, the region the base serves, the key figures, the line and the audience of
-// the main network, only « Ajouter à ma sélection » and the request, nothing identifying, jalons/ruh line 04; in French
-// at 375 px, a profile without a visual), builds a list from
+// the main network, only « Ajouter à ma sélection » and the request, nothing identifying, jalons/ruh line 04; the
+// reading cut at four lines, the box of the private selection, its choice of the list and a new list, the bar and the
+// block below 1 024 px, jalons/ruh line 05; in French at 375 px, a profile without a visual), builds a list from
 // its cards and manages it (French, 375 px, axe: the hearts of the photo cards and the bar « Ma sélection » above the
 // bottom bar, jalons/ruh line 03, E02.1-T04, T05, RUH-T3; the page of its lists, its
 // page: rename, attach to a campaign, note, remove, delete) and asks the INFLUXX team for a selection with the search
@@ -46,6 +47,12 @@ const FIVE = Array.from({ length: 5 }, () => ({
   region: "FR-IDF",
 }));
 const CAPTION = "Mon plat du jour";
+/** A presentation longer than four lines of the reading column at 1 440 px (E02b.1-S20, S21). */
+const LONG_BIO = Array.from(
+  { length: 5 },
+  (_, index) =>
+    `Semaine ${index + 1} : des recettes de saison pour toute la famille, testées en cuisine et filmées en lumière naturelle, avec des produits simples.`,
+).join(" ");
 
 test("L3F-E2: a brand opens a profile: the card whole, three visuals, the region, two actions and nothing identifying (RG15, RG48, RG50, RG55), in English at 1 440 px", async ({
   page,
@@ -54,7 +61,7 @@ test("L3F-E2: a brand opens a profile: the card whole, three visuals, the region
   const agent = await seedColleague("agent", "Alice");
   await seedSearchableCreators(FIVE, PROFILE_COUNTRY);
   const visual = await seedCreatorWithVisuals(page, {
-    spec: { topic: "pets", region: "FR-IDF" },
+    spec: { topic: "pets", region: "FR-IDF", bio: LONG_BIO },
     country: PROFILE_COUNTRY,
     visuals: 3,
     agentId: agent.accountId,
@@ -67,8 +74,17 @@ test("L3F-E2: a brand opens a profile: the card whole, three visuals, the region
     const reads = new Map<string, number>();
     // and the profile it opens (RG66: one read per alias, never again for the gallery, a width or a re-render)
     let opens = 0;
+    // and the writes of the lists (RUH-T3, A §1: `POST` a list, `PUT` and `DELETE` an item, nothing else)
+    const writes: string[] = [];
     page.on("request", (request) => {
       const { pathname } = new URL(request.url());
+      const list =
+        /^\/api\/v1\/me\/shortlists(\/[^/]+(\/items\/[^/]+)?)?$/.exec(pathname);
+      if (list !== null && request.method() !== "GET") {
+        writes.push(
+          `${request.method()} ${list[2] === undefined ? (list[1] === undefined ? "list" : "one") : "item"}`,
+        );
+      }
       const read = /\/profiles\/([^/]+)\/visuals\/[^/?]+$/.exec(pathname);
       if (read?.[1] !== undefined) {
         reads.set(read[1], (reads.get(read[1]) ?? 0) + 1);
@@ -114,6 +130,8 @@ test("L3F-E2: a brand opens a profile: the card whole, three visuals, the region
     // E02b.1-T01: the title (no short title was written: the title of the page), « Profile {alias} » the one name, the
     // sentence of anonymity; no pastille of the alias, no date of sign-up (E02b-Q5)
     await expect(title(page)).toHaveText(copy.profile.title);
+    // the title takes the focus on arrival (B §5, E02b §5)
+    await expect(title(page)).toBeFocused();
     const profileName = `Profile ${visual.alias}`;
     await expect(main.getByText(profileName, { exact: true })).toBeVisible();
     await expect(main.getByText(copy.profile.anonymous)).toBeVisible();
@@ -175,12 +193,45 @@ test("L3F-E2: a brand opens a profile: the card whole, three visuals, the region
       enCreatorProfile.preview.share.ge_80,
     );
     await expect(profile.locator("[data-reasons] li").first()).toBeVisible();
+    await expect(profile.locator("[data-reasons]")).toContainText(
+      copy.profile.notAScore,
+    );
+    // S22: what a brand sees of the lines and when, frozen (RU-30)
+    await expect(profile.locator("[data-networks]")).toContainText(
+      copy.profile.networksNote,
+    );
 
-    // two actions, two only: the add button and the request; nothing leads to an introduction
-    await expect(profile.getByRole("button")).toHaveCount(1);
+    // E02b.1-T05: the presentation cut at four lines, « Read more » opens it whole and « Show less » cuts it again
+    const bio = profile.locator('[data-field="bio"]');
+    const readMore = profile.locator("[data-read-more]");
+    const cut = (await bio.boundingBox())?.height ?? 0;
+    await expect(readMore).toHaveText(copy.profile.readMore);
+    await expect(readMore).toHaveAttribute("aria-expanded", "false");
+    await readMore.click();
+    await expect(readMore).toHaveText(copy.profile.readLess);
+    await expect(readMore).toHaveAttribute("aria-expanded", "true");
+    expect((await bio.boundingBox())?.height ?? 0).toBeGreaterThan(cut);
+    await readMore.click();
+    await expect(readMore).toHaveAttribute("aria-expanded", "false");
+
+    // E02b.1-T01, T02: the box beside the reading from 1 024 px (C39): the sentence of the selection, the add, the costs
+    // (S40, frozen) and the request (S41); its block below 1 024 px and the bar are away
+    const box = profile.locator("[data-sticky-aside]");
+    await expect(box).toBeVisible();
+    await expect(box).toContainText(copy.profile.selection.private);
+    await expect(box.locator("[data-costs]")).toHaveText(copy.profile.costs);
+    await expect(main.locator("[data-selection-end]")).toBeHidden();
+    await expect(main.locator("[data-profile-bar]")).toBeHidden();
+
+    // two actions, two only (RG55): the add (S05 by the title, S38 in the box, one state) and the request; « Read
+    // more » is the one other button; nothing leads to an introduction
+    await expect(profile.getByRole("button")).toHaveCount(2);
     await expect(profile.locator("[data-add-to-selection]")).toHaveText(
       copy.shortlist.add,
     );
+    const save = main.locator("[data-add-to-selection-mirror]:visible");
+    await expect(save).toHaveCount(1);
+    await expect(save).toHaveText(copy.shortlist.add);
     await expect(
       profile.getByRole("link", { name: copy.request.link }),
     ).toHaveAttribute(
@@ -241,6 +292,25 @@ test("L3F-E2: a brand opens a profile: the card whole, three visuals, the region
     expect((strip?.y ?? 0) + (strip?.height ?? 0)).toBeLessThanOrEqual(
       (await title(page).boundingBox())?.y ?? 0,
     );
+    // E02b.1-T02 below 1 024 px (B Q8): the bar over the bottom bar, its few words (frozen) and « Add »; the block
+    // « My private selection » ends the column with the costs and the request, never hidden by the bar (CA22)
+    const bar = main.locator("[data-profile-bar]");
+    await expect(bar).toBeVisible();
+    await expect(bar).toContainText(copy.profile.bar.private);
+    await expect(bar.locator("[data-add-to-selection-mirror]")).toHaveText(
+      copy.profile.bar.add,
+    );
+    await expect(box).toBeHidden();
+    const end = main.locator("[data-selection-end]");
+    await expect(end).toBeVisible();
+    await expect(end.locator("[data-costs]")).toHaveText(copy.profile.costs);
+    const endRequest = end.getByRole("link", { name: copy.request.link });
+    await endRequest.scrollIntoViewIfNeeded();
+    await page.mouse.wheel(0, 10_000);
+    const endBox = await endRequest.boundingBox();
+    expect((endBox?.y ?? 0) + (endBox?.height ?? 0)).toBeLessThanOrEqual(
+      (await bar.boundingBox())?.y ?? 0,
+    );
     await expectNoAxeViolation(page, "anonymous profile, en, 375", {
       wcag22: true,
     });
@@ -248,17 +318,23 @@ test("L3F-E2: a brand opens a profile: the card whole, three visuals, the region
     expect(opens).toBe(1);
     await page.setViewportSize({ width: 1440, height: 900 });
 
-    // the add: the list is made on the spot, the creator is in it, and the base kept exactly that
-    await profile.locator("[data-add-to-selection]").click();
-    await expect(profile.locator("[data-add-to-selection]")).toHaveAttribute(
-      "data-held",
-      "yes",
+    // RUH-T6, E02b.1-T02: the add by the keyboard alone, from the title (the focus of the arrival) to S05; the list is
+    // made on the spot, the three buttons follow the API, S39 names the list and its count, the region says it
+    await title(page).focus();
+    await page.keyboard.press("Tab");
+    await expect(save).toBeFocused();
+    await page.keyboard.press("Enter");
+    const add = profile.locator("[data-add-to-selection]");
+    await expect(add).toHaveAttribute("data-held", "yes");
+    await expect(add).toHaveAttribute("aria-pressed", "true");
+    await expect(add).toHaveText(copy.shortlist.remove);
+    await expect(save).toHaveAttribute("aria-pressed", "true");
+    await expect(box.locator("[data-in-list]")).toHaveText(
+      `In “${copy.shortlist.defaultName}” · 1 creator`,
     );
-    await expect(
-      profile.getByText(
-        copy.shortlist.inList.replace("{name}", copy.shortlist.defaultName),
-      ),
-    ).toBeVisible();
+    await expect(page.locator("[data-announcer]")).toHaveText(
+      `Profile ${visual.alias} added to “${copy.shortlist.defaultName}” (1 creator).`,
+    );
     expect(await listsOf(brand.accountId)).toEqual([
       {
         name: copy.shortlist.defaultName,
@@ -270,6 +346,63 @@ test("L3F-E2: a brand opens a profile: the card whole, three visuals, the region
     await expectNoAxeViolation(page, "anonymous profile, en, 1440", {
       wcag22: true,
     });
+
+    // taken out by S38: the choice of the list comes back (S37), the lists with their count, then « New selection… »
+    await add.click();
+    await expect(add).toHaveAttribute("data-held", "no");
+    await expect(page.locator("[data-announcer]")).toHaveText(
+      `Profile ${visual.alias} removed from “${copy.shortlist.defaultName}” (no creator).`,
+    );
+    const choice = box.locator("[data-list-choice]");
+    await expect(choice.locator("option")).toHaveText([
+      `${copy.shortlist.defaultName} (no creator)`,
+      copy.profile.selection.new,
+    ]);
+    // E02b-Q6: a new list, named in the box; an empty name sends nothing
+    await choice.selectOption({ label: copy.profile.selection.new });
+    const listName = box.getByLabel(copy.lists.form.name);
+    await expect(listName).toBeFocused();
+    await box.locator("[data-create-list]").click();
+    await expect(box).toContainText(copy.lists.problem.empty);
+    await listName.fill("Winter");
+    await box.locator("[data-create-list]").click();
+    // the address takes the new list, the profile is not opened again (A §1, RG66), the add follows the list chosen
+    await expect(page).toHaveURL(/[?&]list=[0-9a-f-]{36}$/);
+    await expect(choice.locator("option:checked")).toHaveText(
+      "Winter (no creator)",
+    );
+    await expect(add).toHaveAttribute("data-held", "no");
+    await add.click();
+    await expect(add).toHaveAttribute("data-held", "yes");
+    await expect(box.locator("[data-in-list]")).toHaveText(
+      "In “Winter” · 1 creator",
+    );
+    await expect(
+      profile.getByRole("link", { name: copy.request.link }),
+    ).toHaveAttribute("href", /[?&]list=[0-9a-f-]{36}$/);
+    expect(await listsOf(brand.accountId)).toEqual([
+      {
+        name: "Winter",
+        campaignId: null,
+        aliases: [visual.alias],
+        notes: [null],
+      },
+      {
+        name: copy.shortlist.defaultName,
+        campaignId: null,
+        aliases: [],
+        notes: [],
+      },
+    ]);
+    // RUH-T3: the writes are these and no other, the profile was read once
+    expect(writes).toEqual([
+      "POST list",
+      "PUT item",
+      "DELETE item",
+      "POST list",
+      "PUT item",
+    ]);
+    expect(opens).toBe(1);
 
     // back to the search: « My private selection » of the band counts the creator, whose heart is filled
     await main.getByRole("link", { name: copy.profile.back }).click();

@@ -2,20 +2,32 @@
 
 // The anonymous profile a brand opens from its search (E02b.1; docs/mvp/10 RG1, RG15, RG41, RG42, RG48, RG50, RG51,
 // RG55, RG61, RG65, RG66; 17 §4.4, §7.1; 08 RG4, RG7, RG10; D38, D45, D46, D48, D78; jalons/l3f commit 11, jalons/ruh
-// line 04): the way back to the search, its gallery (C34: a carousel above the title below 768 px, a mosaic under it
-// from 768 px, the whole-screen dialog), the title, « Profil {alias} », the one name, and the sentence of anonymity;
-// then who the creator is (S10, S11, the region when the base serves it, RG15), the key figures of the main line (C35)
-// and the date of its figures; « Proposé car » and the note of vigilance; the two actions the pilot has (RG55): « Ajouter
-// à ma sélection » and « Demander une sélection à l'équipe INFLUXX » (permanent, RG61); each listed line with its dated
-// badges, its figures and their source, and the sentence of 08 RG10 once a badge is shown; the bands of the audience of
-// the main line, named (C37); the offer. No other button: nothing leads to an introduction, which is Lot 4. No pastille
-// of the alias, no date of sign-up (E02b-Q5). Opening the profile is journaled and bounded by the base (RG66, T15.2):
-// one read per alias, never again for a gallery, a width or a re-render; an alias unknown, excluded or malformed is told
-// once, « ce profil n'est plus disponible » (CA49). The page of a brand: any other role finds no such page (18 T14.3,
-// T14.4). The profile is the answer of the API as it is (shortlists-view.ts), never a reconstitution.
+// lines 04 and 05): the way back to the search, its gallery (C34: a carousel above the title below 768 px, a mosaic under
+// it from 768 px, the whole-screen dialog), the title, which takes the focus on arrival, « Profil {alias} », the one
+// name, the sentence of anonymity and, from 768 px, « Ajouter à ma sélection » (S05). Then the reading (C40): who the
+// creator is (S10, S11, the region when the base serves it, RG15), the key figures of the main line (C35) and the date
+// of its figures; « Proposé car » (C36) and the note of vigilance; the presentation cut at four lines; each listed line
+// with its dated badges, its figures and their source, and the sentence of 08 RG10 once a badge is shown; the bands of
+// the audience of the main line, named (C37); the editorial line and the offer (C38, C07). Beside it from 1 024 px the
+// box of the private selection (C39, ProfileSelection.tsx); below, its block at the end of the column and the bar S42.
+// The two actions the pilot has (RG55): « Ajouter à ma sélection », three buttons of one state, and « Demander une
+// sélection à l'équipe INFLUXX » (permanent, RG61). No other button: nothing leads to an introduction, which is Lot 4.
+// No pastille of the alias, no date of sign-up (E02b-Q5), no amount (D48, D78). Opening the profile is journaled and
+// bounded by the base (RG66, T15.2): one read per alias, never again for a gallery, a width, a list chosen or a
+// re-render; an alias unknown, excluded or malformed is told once, « ce profil n'est plus disponible » (CA49). The page
+// of a brand: any other role finds no such page (18 T14.3, T14.4). The profile is the answer of the API as it is
+// (shortlists-view.ts), never a reconstitution.
 import { notFound } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Fragment,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type { ReactNode } from "react";
 import { TEXT_LINK_CLASSES } from "@/components/auth/auth-classes";
 import { useOnline } from "@/components/auth/use-online";
@@ -24,40 +36,60 @@ import {
   BACK_LINK_CLASSES,
 } from "@/components/account/account-classes";
 import { useMember } from "@/components/member/member-context";
+import { ActionLink } from "@/components/member/ui/ActionLink";
+import { Button } from "@/components/member/ui/Button";
 import { buttonClasses } from "@/components/member/ui/button-classes";
 import { Card } from "@/components/member/ui/Card";
+import { ChipList } from "@/components/member/ui/ChipList";
 import { CARD_TITLE } from "@/components/member/ui/heading-classes";
 import { KeyFigures } from "@/components/member/ui/KeyFigures";
 import { MediaGallery } from "@/components/member/ui/MediaGallery";
 import { Notice } from "@/components/member/ui/Notice";
 import { PageBackContext, PageHeader } from "@/components/member/ui/PageHeader";
 import { PAGE_HEADER_ABOVE_CLASSES } from "@/components/member/ui/page-header-classes";
+import {
+  passThroughOf,
+  type PassThroughProps,
+} from "@/components/member/ui/pass-through";
 import { PropertyList } from "@/components/member/ui/PropertyList";
 import { RangeBar } from "@/components/member/ui/RangeBar";
+import { ReadingLayout } from "@/components/member/ui/ReadingLayout";
+import { ReasonList } from "@/components/member/ui/ReasonList";
 import { Section } from "@/components/member/ui/Section";
+import { sectionClasses } from "@/components/member/ui/section-classes";
 import { Skeleton } from "@/components/member/ui/Skeleton";
+import { MobileActionBar } from "@/components/member/ui/StickyAside";
 import { VerifiedBadge } from "@/components/member/ui/VerifiedBadge";
 import { cn } from "@/components/ui/class-names";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import {
+  CalendarCheckIcon,
   ChevronLeftIcon,
   CircleAlertIcon,
+  CircleCheckIcon,
   EyeOffIcon,
+  GlobeIcon,
+  ImagesIcon,
+  InfoIcon,
+  ListChecksIcon,
+  MapPinIcon,
   StarIcon,
+  TrendingUpIcon,
+  UsersIcon,
 } from "@/components/ui/icons";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { memberPageHref } from "@/lib/member-paths";
-import { AddToSelectionButton } from "./AddToSelectionButton";
 import { openCreatorProfile } from "./creator-search-api";
 import {
-  CARD_ACTION_ROW_CLASSES,
-  CARD_ACTIONS_CLASSES,
   PROFILE_ANONYMOUS_CLASSES,
   PROFILE_AUDIENCE_GROUP_CLASSES,
   PROFILE_AUDIENCE_GROUPS_CLASSES,
   PROFILE_AUDIENCE_TITLE_CLASSES,
   PROFILE_BADGES_CLASSES,
-  PROFILE_BODY_CLASSES,
+  PROFILE_BAR_NOTE_CLASSES,
+  PROFILE_BAR_TITLE_CLASSES,
+  PROFILE_BIO_CLAMP_CLASSES,
+  PROFILE_BIO_CLASSES,
   PROFILE_GALLERY_CLASSES,
   PROFILE_HEAD_CLASSES,
   PROFILE_LINE_ICON_CLASSES,
@@ -66,27 +98,44 @@ import {
   PROFILE_NETWORK_HEAD_CLASSES,
   PROFILE_NETWORK_NAME_CLASSES,
   PROFILE_NETWORKS_CLASSES,
+  PROFILE_NOT_A_SCORE_CLASSES,
   PROFILE_NOTE_CLASSES,
+  PROFILE_OFFER_GRID_CLASSES,
+  PROFILE_OFFER_GROUP_CLASSES,
   PROFILE_PRIMARY_CLASSES,
+  PROFILE_SAVE_CLASSES,
+  PROFILE_SCREEN_CLASSES,
+  PROFILE_VIGILANCE_CLASSES,
+  PROFILE_VIGILANCE_ICON_CLASSES,
   profileKeyFiguresClasses,
   SEARCH_PAGE_CLASSES,
-  SEARCH_REASON_LIST_CLASSES,
 } from "./creator-search-classes";
 import { cardVisualsOf, waitOf, type SearchQuery } from "./creator-search-view";
 import {
+  ProfileSelectionBox,
+  ProfileSelectionEnd,
+  refusalIdOf,
+  SelectionHeart,
+  SelectionRefusal,
+  type ProfileSelectionProps,
+} from "./ProfileSelection";
+import {
   PROFILE_VISUALS_SHOWN,
   profileGalleryOf,
+  profileHref,
   profileScreenOf,
   profileViewOf,
   requestHref,
   searchHref,
   type AnonymousProfileView,
   type OpenedProfile,
+  type ProfileReason,
   type ProfileScreen,
   type SearchPlace,
 } from "./shortlists-view";
 import { useVisualImages } from "./use-card-visuals";
 import { useSearchLabels } from "./use-search-labels";
+import { useSelectionToggle } from "./use-selection-toggle";
 import { useShortlists } from "./use-shortlists";
 
 /** The page of a brand; any other role finds a page that does not exist (18 T14.3, T14.4). */
@@ -308,11 +357,20 @@ function OpenedProfileView({
 }) {
   const t = useTranslations("creatorSearch");
   const locale = useLocale();
+  const router = useRouter();
   const labels = useSearchLabels();
   const selection = useShortlists({
     preferredId: place.listId,
     onSignedOut,
   });
+  const toggle = useSelectionToggle(selection, alias);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const saveRefusalId = useId();
+  const barRefusalId = useId();
+  // after the navigation that opened it, the focus is on the title (B §5, E02b §5)
+  useEffect(() => {
+    titleRef.current?.focus({ preventScroll: true });
+  }, []);
   const view = useMemo(() => {
     const list = new Intl.ListFormat(locale, { type: "conjunction" });
     return profileViewOf(profile, labels, (items) => list.format(items));
@@ -327,8 +385,20 @@ function OpenedProfileView({
     () => profileGalleryOf(view.card, visuals.images, visuals.failed, labels),
     [view.card, visuals.images, visuals.failed, labels],
   );
+  const box: ProfileSelectionProps = {
+    alias,
+    selection,
+    toggle,
+    availability: view.availability,
+    requestHref: `/${locale}${requestHref(locale, place)}`,
+    // another list: the address takes it, the page is not opened again (A §1, RG66)
+    onChoose: (listId) =>
+      router.replace(profileHref(alias, locale, { ...place, listId }), {
+        scroll: false,
+      }),
+  };
   return (
-    <div className={SEARCH_PAGE_CLASSES}>
+    <div className={PROFILE_SCREEN_CLASSES}>
       {offline}
       <div className={PROFILE_HEAD_CLASSES}>
         <div className={PAGE_HEADER_ABOVE_CLASSES}>{back}</div>
@@ -347,6 +417,27 @@ function OpenedProfileView({
         <PageBackContext value={null}>
           <PageHeader
             title={view.title ?? t("profile.title")}
+            titleRef={titleRef}
+            actions={
+              <div className={PROFILE_SAVE_CLASSES}>
+                <ActionLink
+                  variant="save"
+                  pressed={toggle.held}
+                  aria-disabled={toggle.busy || toggle.waiting}
+                  aria-describedby={refusalIdOf(toggle, "title", saveRefusalId)}
+                  data-add-to-selection-mirror={alias}
+                  data-held={toggle.held ? "yes" : "no"}
+                  onClick={() => void toggle.press("title")}
+                >
+                  {toggle.held ? t("shortlist.remove") : t("shortlist.add")}
+                </ActionLink>
+                <SelectionRefusal
+                  id={saveRefusalId}
+                  toggle={toggle}
+                  from="title"
+                />
+              </div>
+            }
             meta={
               <div className="flex flex-col gap-2">
                 <p className={PROFILE_NAME_CLASSES}>{view.name}</p>
@@ -362,37 +453,61 @@ function OpenedProfileView({
           />
         </PageBackContext>
       </div>
-      <div data-profile={alias} className={PROFILE_BODY_CLASSES}>
-        <SummarySection view={view} />
-        <ReasonsSection view={view} vigilance={profile.vigilance} />
-        <div className={cn(CARD_ACTIONS_CLASSES, "pb-6")}>
-          <AddToSelectionButton selection={selection} alias={alias} />
-          <div className={CARD_ACTION_ROW_CLASSES}>
-            <Link
-              href={requestHref(locale, place)}
-              data-profile-request=""
-              className={buttonClasses("secondary")}
-            >
-              {t("request.link")}
-            </Link>
-            <Link
-              href={memberPageHref("advertiserShortlists", locale)}
-              className={TEXT_LINK_CLASSES}
-            >
-              {t("panel.all")}
-            </Link>
-          </div>
-          <p className="text-sm text-text-secondary">{t("profile.private")}</p>
-        </div>
-        <NetworksSection view={view} />
-        <AudienceSection view={view} />
-        <OfferSection view={view} />
-      </div>
+      <ReadingLayout
+        data-profile={alias}
+        asideLabel={t("profile.selection.title")}
+        main={
+          <>
+            <SummarySection view={view} />
+            <ReasonsSection view={view} vigilance={profile.vigilance} />
+            <PresentationSection bio={view.card.bio} />
+            <NetworksSection view={view} />
+            <AudienceSection view={view} />
+            <OfferSection view={view} />
+            <ProfileSelectionEnd {...box} />
+          </>
+        }
+        aside={<ProfileSelectionBox {...box} />}
+      />
+      <MobileActionBar
+        label={t("profile.selection.title")}
+        data-profile-bar=""
+        text={
+          toggle.refusal?.from === "bar" ? (
+            <SelectionRefusal id={barRefusalId} toggle={toggle} from="bar" />
+          ) : (
+            <>
+              {view.availability === null ? null : (
+                <span className={PROFILE_BAR_TITLE_CLASSES}>
+                  {view.availability}
+                </span>
+              )}
+              <span className={PROFILE_BAR_NOTE_CLASSES}>
+                {t("profile.bar.private")}
+              </span>
+            </>
+          )
+        }
+        action={
+          <Button
+            size="bar"
+            pressed={toggle.held}
+            aria-disabled={toggle.busy || toggle.waiting}
+            aria-describedby={refusalIdOf(toggle, "bar", barRefusalId)}
+            icon={<SelectionHeart held={toggle.held} />}
+            data-add-to-selection-mirror={alias}
+            data-held={toggle.held ? "yes" : "no"}
+            onClick={() => void toggle.press("bar")}
+          >
+            {toggle.held ? t("profile.bar.added") : t("profile.bar.add")}
+          </Button>
+        }
+      />
     </div>
   );
 }
 
-/** S10 to S17: who the creator is, the bio, the key figures of the main line and the date of its figures. */
+/** S10 to S17: who the creator is, the key figures of the main line and the date of its figures. */
 function SummarySection({ view }: { view: AnonymousProfileView }) {
   const { headline } = view;
   return (
@@ -415,11 +530,6 @@ function SummarySection({ view }: { view: AnonymousProfileView }) {
       }
       description={view.summary ?? undefined}
     >
-      {view.card.bio === null ? null : (
-        <p data-field="bio" className="whitespace-pre-line text-md">
-          {view.card.bio}
-        </p>
-      )}
       {view.keyFigures === null ? null : (
         <div
           role="group"
@@ -439,7 +549,51 @@ function SummarySection({ view }: { view: AnonymousProfileView }) {
   );
 }
 
-/** « Proposé car » in the order of the API (RG41) and the note of vigilance after the last reason (RG42). */
+/** The icon of a reason (C36): what it is about, never a mark of a badge (the badge is dated, 08 RG4). */
+const REASON_ICONS: Record<ProfileReason["code"], typeof MapPinIcon> = {
+  topic_match: ListChecksIcon,
+  primary_topic: ListChecksIcon,
+  network_match: UsersIcon,
+  audience_country_match: MapPinIcon,
+  campaign_audience_country: MapPinIcon,
+  main_audience: MapPinIcon,
+  language_match: GlobeIcon,
+  format_match: ImagesIcon,
+  campaign_format: ImagesIcon,
+  audience_verified: CircleCheckIcon,
+  account_verified: CircleCheckIcon,
+  figures_fresh: TrendingUpIcon,
+  available: CalendarCheckIcon,
+};
+
+/** A section whose `h2` is read off screen (S18, S20): « Proposé car », « Présentation ». */
+function HiddenTitleSection({
+  title,
+  children,
+  ...rest
+}: {
+  title: string;
+  children: ReactNode;
+} & PassThroughProps) {
+  const titleId = useId();
+  return (
+    <section
+      {...passThroughOf(rest)}
+      aria-labelledby={titleId}
+      className={sectionClasses("reading", true)}
+    >
+      <h2 id={titleId} className="sr-only">
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+/**
+ * S18, S19 (C36): « Proposé car » in the order of the API (RG41), each reason its icon, its words and its precision;
+ * the note of vigilance after the last reason (RG42, B Q7); once, « ce n'est pas un score » (CA12).
+ */
 function ReasonsSection({
   view,
   vigilance,
@@ -449,34 +603,92 @@ function ReasonsSection({
 }) {
   const t = useTranslations("creatorSearch");
   return (
-    <Section variant="reading" title={t("reasons.title")} data-reasons="">
-      <ul className={SEARCH_REASON_LIST_CLASSES}>
-        {view.reasons.map((text, index) => (
-          <li key={index}>{text}</li>
-        ))}
-      </ul>
+    <HiddenTitleSection title={t("reasons.title")} data-reasons="">
+      <ReasonList
+        items={view.reasonItems.map((reason) => ({
+          icon: REASON_ICONS[reason.code],
+          title: reason.text,
+          // C36 as delivered writes a sentence under each fact: none for a reason E02b §4 gives no precision
+          body: reason.detail ?? "",
+        }))}
+      />
       {view.vigilance === null ? null : (
-        <p
-          data-vigilance={vigilance}
-          className="flex items-start gap-2 text-sm"
-        >
+        <p data-vigilance={vigilance} className={PROFILE_VIGILANCE_CLASSES}>
           <CircleAlertIcon
             aria-hidden="true"
-            className="size-(--size-icon-md) shrink-0 text-feedback-warning-icon"
+            className={PROFILE_VIGILANCE_ICON_CLASSES}
           />
-          <span>{t("reasons.vigilance", { text: view.vigilance })}</span>
+          <span className="font-semibold">
+            {t("reasons.vigilance", { text: view.vigilance })}
+          </span>
         </p>
       )}
-    </Section>
+      <p className={PROFILE_NOT_A_SCORE_CLASSES}>
+        <InfoIcon aria-hidden="true" className={PROFILE_LINE_ICON_CLASSES} />
+        <span>{t("profile.notAScore")}</span>
+      </p>
+    </HiddenTitleSection>
   );
 }
 
 /**
- * S22 to S24: each listed line, its name, « Compte principal », its badges dated in words (08 RG4; the help of RG7
+ * S20, S21: the presentation, whole in the first paint; measured once laid out, cut at four lines with « Lire la
+ * suite » only when it overflows them, measured again when the window changes; no height animated (E02b §5, CA13).
+ */
+function PresentationSection({ bio }: { bio: string | null }) {
+  const t = useTranslations("creatorSearch");
+  const paragraph = useRef<HTMLParagraphElement>(null);
+  const [open, setOpen] = useState(false);
+  const [overflows, setOverflows] = useState(false);
+  const bioId = useId();
+  useLayoutEffect(() => {
+    const element = paragraph.current;
+    if (element === null || open) {
+      return;
+    }
+    const measure = () =>
+      setOverflows(element.scrollHeight > element.clientHeight + 1);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [open, bio]);
+  if (bio === null) {
+    return null;
+  }
+  return (
+    <HiddenTitleSection title={t("profile.presentation")} data-presentation="">
+      <p
+        ref={paragraph}
+        id={bioId}
+        data-field="bio"
+        className={cn(PROFILE_BIO_CLASSES, !open && PROFILE_BIO_CLAMP_CLASSES)}
+      >
+        {bio}
+      </p>
+      {overflows || open ? (
+        <Button
+          variant="secondary"
+          aria-expanded={open}
+          aria-controls={bioId}
+          className="self-start"
+          data-read-more=""
+          onClick={() => setOpen((value) => !value)}
+        >
+          {open ? t("profile.readLess") : t("profile.readMore")}
+        </Button>
+      ) : null}
+    </HiddenTitleSection>
+  );
+}
+
+/**
+ * S22 to S24: « Réseaux » and its sentence (frozen, RU-30: what a brand sees and when), each listed line, its name, « Compte principal », its badges dated in words (08 RG4; the help of RG7
  * beside the account's), its figures as bands (D61, RG113) and their source and date (RG49); under the lines, once a
  * badge is shown, the sentences of 08 RG10, never folded.
  */
 function NetworksSection({ view }: { view: AnonymousProfileView }) {
+  const t = useTranslations("creatorSearch");
   const tProfile = useTranslations("creatorProfile");
   if (view.networks.length === 0) {
     return null;
@@ -485,6 +697,7 @@ function NetworksSection({ view }: { view: AnonymousProfileView }) {
     <Section
       variant="reading"
       title={tProfile("preview.sections.networks")}
+      description={t("profile.networksNote")}
       data-networks=""
     >
       <ul className={PROFILE_NETWORKS_CLASSES}>
@@ -588,23 +801,48 @@ function AudienceSection({ view }: { view: AnonymousProfileView }) {
   );
 }
 
-/** The topics, tones and formats, the conditions and the availability, as rows until line 05 gives them their forms. */
+/**
+ * S30 to S34: « Ligne éditoriale et offre », the other topics, the tones and the formats as chips (C38), the terms as
+ * rows (C07) with the exclusivity and the counterpart (E02b-Q10); a group not served is not drawn. Never a price.
+ */
 function OfferSection({ view }: { view: AnonymousProfileView }) {
-  const tProfile = useTranslations("creatorProfile");
-  const { editorial, conditions, availability } = view.card.sections;
-  const rows = [...editorial, ...conditions, ...availability];
-  if (rows.length === 0) {
+  const t = useTranslations("creatorSearch");
+  const { offer } = view;
+  if (offer === null) {
     return null;
   }
+  const chips = [
+    ["topics", offer.topics],
+    ["tone", offer.tones],
+    ["formats", offer.formats],
+  ] as const;
   return (
-    <Section
-      variant="reading"
-      title={tProfile("preview.sections.offer")}
-      data-offer=""
-    >
-      <PropertyList
-        items={rows.map((row) => ({ label: row.label, value: row.value }))}
-      />
+    <Section variant="reading" title={t("profile.editorial")} data-offer="">
+      <div className={PROFILE_OFFER_GRID_CLASSES}>
+        {chips.map(([key, items]) =>
+          items.length === 0 ? null : (
+            <div key={key} className={PROFILE_OFFER_GROUP_CLASSES}>
+              <h3 className={PROFILE_AUDIENCE_TITLE_CLASSES}>
+                {t(`profile.${key}`)}
+              </h3>
+              <ChipList items={items} label={t(`profile.${key}`)} />
+            </div>
+          ),
+        )}
+        {offer.conditions.length === 0 ? null : (
+          <div className={PROFILE_OFFER_GROUP_CLASSES}>
+            <h3 className={PROFILE_AUDIENCE_TITLE_CLASSES}>
+              {t("profile.conditions")}
+            </h3>
+            <PropertyList
+              items={offer.conditions.map((row) => ({
+                label: row.label,
+                value: row.value,
+              }))}
+            />
+          </div>
+        )}
+      </div>
     </Section>
   );
 }

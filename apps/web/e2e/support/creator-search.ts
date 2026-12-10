@@ -89,8 +89,11 @@ export async function withSearchSwitch<Result>(
   }
 }
 
-/** One creator to seed: his main topic (the facet F1 a journey filters on) and, if any, his region of residence (RG15). */
-export type CreatorSpec = { topic: string; region?: string };
+/**
+ * One creator to seed: his main topic (the facet F1 a journey filters on), if any his region of residence (RG15) and his
+ * presentation (E02b.1-S20).
+ */
+export type CreatorSpec = { topic: string; region?: string; bio?: string };
 
 /**
  * A creator made published and searchable in `country`, inside `tx`: one listed Instagram line of EXACT_FOLLOWERS
@@ -135,6 +138,7 @@ async function makeSearchable(
        set status = 'published', published_at = now() - interval '40 days',
            is_searchable = true, primary_topic_code = ${spec.topic},
            residence_region_code = ${spec.region ?? null},
+           bio = coalesce(${spec.bio ?? null}, bio),
            main_audience_country = ${country}, main_audience_share_band = 'ge_80'
      where account_id = ${accountId}
      returning alias`;

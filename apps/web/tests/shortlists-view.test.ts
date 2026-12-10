@@ -41,6 +41,7 @@ import {
 import {
   activeListIdOf,
   deadlineTextOf,
+  elsewhereListOf,
   detailReducer,
   INITIAL_DETAIL,
   INITIAL_SELECTION,
@@ -998,6 +999,133 @@ describe("RUH-04: the anonymous profile, its head, gallery and figures (E02b.1, 
     for (const row of rows) {
       expect(sectioned).toContainEqual(row);
     }
+  });
+});
+
+describe("RUH-05: the anonymous profile, its reading and its box (E02b.1, RG41, RG51, RG55, RG103, D48)", () => {
+  /** The full profile with the reasons given, the exclusivity, the usage rights and an offer served as the API serves it. */
+  function readingProfileOf(): OpenedProfile {
+    const base = fullProfileOf(null);
+    const response = creatorSearchProfileResponseSchema.parse({
+      ...base,
+      creator: {
+        ...base.creator,
+        maxExclusivity: "le_3m",
+        usageRights: [{ code: "organic_repost", inclusion: "included" }],
+        acceptsNonMonetary: true,
+      },
+      reasons: [
+        { code: "topic_match", params: { topic: "food" } },
+        {
+          code: "audience_country_match",
+          params: { country: "BE", shareBand: "50_80" },
+        },
+        { code: "language_match", params: { language: "fr" } },
+      ],
+      vigilance: "stale_figures",
+    });
+    if (response.state !== "profile") {
+      throw new Error("a profile was built");
+    }
+    return response;
+  }
+
+  it("E02b.1-T04: « Proposé car » in the order of the API (RG41), each reason its words, the precision of S18 for two of them only", () => {
+    const view = profileViewOf(readingProfileOf(), FR_ICU);
+    expect(view.reasonItems.map((reason) => reason.code)).toEqual([
+      "topic_match",
+      "audience_country_match",
+      "language_match",
+    ]);
+    expect(view.reasonItems.map((reason) => reason.text)).toEqual(view.reasons);
+    expect(view.reasonItems.map((reason) => reason.detail)).toEqual([
+      frCreatorSearch.profile.reasonDetail.topic_match,
+      frCreatorSearch.profile.reasonDetail.audience_country_match,
+      null,
+    ]);
+    expect(view.vigilance).toBe(frCreatorSearch.vigilance.stale_figures);
+    // no score (CA12): a share is the band served, never a computed match
+    for (const reason of view.reasonItems) {
+      expect(`${reason.text} ${reason.detail ?? ""}`).not.toMatch(/score/i);
+    }
+  });
+
+  it("E02b.1-T04, E02b-Q10: the editorial line as chips and the terms as rows, the values of the card's rows, the exclusivity and the counterpart named, no price", () => {
+    const profile = readingProfileOf();
+    const view = profileViewOf(profile, EN_ICU);
+    const { offer } = view;
+    expect(offer?.topics).toEqual(["family"].map(EN_ICU.card.topic));
+    expect(offer?.tones).toEqual([
+      EN_ICU.card.text("reference.tone.inspiring"),
+    ]);
+    expect(offer?.formats).toEqual(
+      profile.creator.formats.map(EN_ICU.card.format),
+    );
+    const { conditions } = view.card.sections;
+    expect(offer?.conditions.map((row) => row.field)).toEqual(
+      conditions.map((row) => row.field),
+    );
+    expect(offer?.conditions.map((row) => row.value)).toEqual(
+      conditions.map((row) => row.value),
+    );
+    const labelOf = (field: string) =>
+      offer?.conditions.find((row) => row.field === field)?.label;
+    expect(labelOf("deliveryLead")).toBe(enCreatorSearch.profile.delivery);
+    expect(labelOf("travelScope")).toBe(enCreatorSearch.profile.travel);
+    expect(labelOf("maxExclusivity")).toBe(enCreatorSearch.profile.exclusivity);
+    expect(labelOf("acceptsNonMonetary")).toBe(
+      enCreatorSearch.profile.nonMonetary,
+    );
+    // the usage rights keep the words of their row (included, optional)
+    expect(labelOf("usageRights")).toBe(
+      conditions.find((row) => row.field === "usageRights")?.label,
+    );
+    expect(view.availability).toBe(view.card.sections.availability[0]?.value);
+    const written = JSON.stringify([offer, view.availability]);
+    for (const forbidden of ["€", "EUR", "$", "commission", "tarif", "price"]) {
+      expect(written, forbidden).not.toContain(forbidden);
+    }
+  });
+
+  it("draws no group of the offer that is not served, and no offer at all without one", () => {
+    const base = profileOf(null);
+    const bare = creatorSearchProfileResponseSchema.parse({
+      ...base,
+      creator: { ...base.creator, formats: [], availability: null },
+    });
+    if (bare.state !== "profile") {
+      throw new Error("a profile was built");
+    }
+    const view = profileViewOf(bare, FR_ICU);
+    // the counterpart is always served (a yes or a no): the terms stay, alone
+    expect(view.offer).toEqual({
+      topics: [],
+      tones: [],
+      formats: [],
+      conditions: [
+        {
+          field: "acceptsNonMonetary",
+          label: frCreatorSearch.profile.nonMonetary,
+          value: FR_ICU.card.text("field.no"),
+        },
+      ],
+    });
+    expect(view.availability).toBeNull();
+  });
+
+  it("B Q6: names another list already read that holds the creator, never the active one, never a list not read", () => {
+    const state = READY(
+      [list(LIST_A, "Rentrée", 2), list(LIST_B, "Hiver", 1)],
+      { [LIST_B]: ["7K3M"] },
+    );
+    expect(elsewhereListOf(state, LIST_A, "7K3M")?.name).toBe("Hiver");
+    expect(elsewhereListOf(state, LIST_B, "7K3M")).toBeNull();
+    expect(elsewhereListOf(state, LIST_A, "9ZZZ")).toBeNull();
+    // the list A is not read: what it holds is not known, so nothing is said
+    expect(
+      elsewhereListOf(READY([list(LIST_A, "Rentrée", 2)]), null, "7K3M"),
+    ).toBeNull();
+    expect(elsewhereListOf(INITIAL_SELECTION, LIST_A, "7K3M")).toBeNull();
   });
 });
 

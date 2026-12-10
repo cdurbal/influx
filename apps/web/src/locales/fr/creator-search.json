@@ -210,7 +210,6 @@
     "title": "Profil anonyme",
     "anonymous": "Profil anonyme : aucune identité visible avant la mise en relation.",
     "region": "Région de résidence",
-    "private": "Ajouter à votre sélection ou demander une sélection ne prévient aucun créateur.",
     "loading": "Ouverture du profil…",
     "gone": "Ce profil n'est plus disponible.",
     "rateLimited": "Vous avez ouvert beaucoup de profils aujourd'hui. Revenez plus tard, ou demandez une sélection à l'équipe INFLUXX.",
@@ -243,6 +242,39 @@
       "network": "Réseau",
       "countries": "Pays",
       "ages": "Âges"
+    },
+    "reasonDetail": {
+      "topic_match": "Elle correspond à votre critère « Thématique ».",
+      "audience_country_match": "Le pays d'audience de votre recherche."
+    },
+    "notAScore": "Proposé car : ce n'est pas un score. Le tri « Pertinence » compte les critères satisfaits.",
+    "presentation": "Présentation",
+    "readMore": "Lire la suite",
+    "readLess": "Réduire",
+    "networksNote": "Les marques voient des tranches. Pseudo, liens et chiffres exacts : après la mise en relation.",
+    "editorial": "Ligne éditoriale et offre",
+    "topics": "Thématiques",
+    "tone": "Ton",
+    "formats": "Formats",
+    "conditions": "Conditions",
+    "delivery": "Délai habituel",
+    "travel": "Déplacements",
+    "exclusivity": "Exclusivité",
+    "nonMonetary": "Contrepartie non monétaire",
+    "selection": {
+      "title": "Ma sélection privée",
+      "private": "Ajouter ce profil ne prévient aucun créateur.",
+      "label": "Sélection",
+      "option": "{name} ({count, plural, =0 {aucun créateur} one {# créateur} other {# créateurs}})",
+      "new": "Nouvelle sélection…",
+      "in": "Dans « {name} » · {count, plural, one {# créateur} other {# créateurs}}",
+      "elsewhere": "Ce profil est déjà dans « {name} »"
+    },
+    "costs": "Les coûts se négocient avec votre commercial INFLUXX, qui organise la mise en relation.",
+    "bar": {
+      "private": "Privé : aucun créateur prévenu",
+      "add": "Ajouter",
+      "added": "Ajouté"
     }
   },
   "lists": {
