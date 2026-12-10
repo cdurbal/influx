@@ -2,7 +2,7 @@
 | # | Fichier | Type | Modèle | Effort | Agent | État | Note |
 |---|---|---|---|---|---|---|---|
 | F0 | F0.md | fondateur | — | — | fondateur | fait | « oui à tout, recommandations retenues » (2026-12-10) : Q5 = a (ligne 10 faite), Q7 hors RUH, Q2 relu à F1 |
-| P | P.md | arbitrage | sonnet | high | product-owner | à faire | |
+| P | P.md | arbitrage | sonnet | high | product-owner | fait | RG16 tient à l'issue (publication), plus à l'envoi ; audience close par conséquence sans RG60 ; carte 3 visuels, profil 8 |
 | M | M.md | arbitrage | opus | high | expert-matching | à faire | |
 | A | A.md | arbitrage | opus | xhigh | architecte | à faire | |
 | B | B.md | arbitrage | sonnet | high | expert-ux | à faire | |
