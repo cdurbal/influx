@@ -337,7 +337,7 @@ test("a creator redeposits a badge to refresh without proving ownership again, s
   ).toBeVisible();
   await expect(page.locator("[data-code-validity]")).toBeVisible();
 
-  // E14.4-T03: the contest reversed, on its own screen, with INFLUX's apologies and nothing left to ask again.
+  // E14.4-T03: the contest reversed, on its own screen, with INFLUXX's apologies and nothing left to ask again.
   await decideDisputeOfRefusal(requestId, "overturned");
   await open(
     page,

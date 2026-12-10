@@ -1,4 +1,4 @@
-// Queue 9, « sélection par l'équipe INFLUX », in words (docs/mvp/10 RG61, RG84; 15 RG26 to RG28, C1 to C3, AL23;
+// Queue 9, « sélection par l'équipe INFLUXX », in words (docs/mvp/10 RG61, RG84; 15 RG26 to RG28, C1 to C3, AL23;
 // 17b §2, I13; jalons/l3g/modele.md §5, §8; l3g-fiche invariants 11, 12, 13; L3G-13). Pure functions, outside the
 // components. No rule is decided here (apps/api says what is overdue, who holds what, which requests the caller may
 // see, and the database refuses what is not allowed): this module words the list, adapts the opening to the frame

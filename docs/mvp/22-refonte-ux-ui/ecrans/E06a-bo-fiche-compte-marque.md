@@ -59,7 +59,7 @@ Titre de page `text-title-page` 32 px de ligne ; titres de section `text-md` gra
 | E06.1-S21 | Badges | C58 | Tableau : Badge (coche `verified-text`), État (badge), Attribué (date par auteur), Échéance | Toujours ; vide : phrase existante | marque, `#h-badge` | E06.1-CA09 | E06.1-T04 |
 | E06.1-S22 | Activité | C53 | Titre, « Tout l'historique » ; jours en surtitre, phrases : heure, auteur, acte | Toujours ; vide : `historyEmpty` | marque, `#h-act` | E06.1-CA10 | E06.1-T02 |
 | E06.1-S23 | Activité | C26 | « Consultations de la fiche : {n} cette semaine, par {n} agents », repli, lignes par jour | Toujours | marque, `details.reads` | E06.1-CA10 | E06.1-T02 |
-| E06.1-S24 | Compte | C07 | Propriétés `text-xs` : Adresse e-mail et délivrabilité, Raison sociale, Consentement et sa source, Source et UTM, Responsable et depuis ; sous-ligne tertiaire | Marque ; site d'origine et « a connu INFLUX par » ajoutés en sous-lignes (E06-Q11) | marque, `#h-acc` | E06.1-CA11 | E06.1-T01 |
+| E06.1-S24 | Compte | C07 | Propriétés `text-xs` : Adresse e-mail et délivrabilité, Raison sociale, Consentement et sa source, Source et UTM, Responsable et depuis ; sous-ligne tertiaire | Marque ; site d'origine et « a connu INFLUXX par » ajoutés en sous-lignes (E06-Q11) | marque, `#h-acc` | E06.1-CA11 | E06.1-T01 |
 | E06.1-S25 | Synchronisation | C13 | Brevo et Apollo : état avec icône, cause en clair, date, prochaine tentative ; succès `feedback-success-text`, échec `feedback-warning-text` | Toujours | marque, `ul.sync` | E06.1-CA12 | E06.1-T06 |
 | E06.1-S26 | Synchronisation | C10 | « Rejouer maintenant », bouton texte, icône ; en cours « Envoi en cours… » | État `failed` seul | marque, `#ap-retry` | E06.1-CA12 | E06.1-T06 |
 | E06.1-S27 | Interlocuteur | C62 | Cadre de vue identifiée : barre 4 px, fond `bo-identified-bg`, chapeau en capitales ; Prénom, Fonction, E-mail, Téléphone ; phrase D46 ; la page de contact servie est ajoutée | Marque | marque, `#h-contact .idv` | E06.1-CA13 | E06.1-T01 |
@@ -126,7 +126,7 @@ Backoffice en français seul : `apps/backoffice/src/messages/fr.ts`, sans fichie
 - **E06.1-CA08** Chaque campagne mène à sa fiche E17 ; aucun montant, tranche ni devise dans le tableau.
 - **E06.1-CA09** Tous les états de badge (actif, à rafraîchir, à reconfirmer, expiré, retiré, remplacé), la demande vivante, la contestation et le geste de retrait restent présents.
 - **E06.1-CA10** L'activité est en phrases, sans code technique ; l'historique complet reste atteignable et paginé ; aucune donnée de `15` RG43.
-- **E06.1-CA11** E-mail, délivrabilité, consentement et source, UTM, site d'origine, « a connu INFLUX par » et historique des responsables sont tous lisibles.
+- **E06.1-CA11** E-mail, délivrabilité, consentement et source, UTM, site d'origine, « a connu INFLUXX par » et historique des responsables sont tous lisibles.
 - **E06.1-CA12** Rejeu offert au seul état `failed`, jamais pour un cas normal, dont la phrase « Pas de rejeu… » est affichée.
 - **E06.1-CA13** E-mail, téléphone et lien de l'interlocuteur n'apparaissent que dans le cadre de vue identifiée, avec la phrase D46 ; le symbole ▮ a un équivalent textuel.
 - **E06.1-CA14** Aucun lien mort : « page publique » n'est rendu que si sa cible existe pour un agent.
@@ -157,7 +157,7 @@ Backoffice en français seul : `apps/backoffice/src/messages/fr.ts`, sans fichie
 | Corriger, rôle, Brevo, données | 4 sections, `:168-576` | replis de « Gestes rares » | réutiliser la logique |
 | Historique | codes, `:578-621` | phrases par jour | faire évoluer |
 
-Bloc actuel sans place dans la maquette (à rendre quand même, E06-Q08 à Q11) : colonne « Retrait », demande de retrait vivante, contestation ; cibles et demandes de vérification ; levée Brevo ; détail, échéance, exécution, export des demandes « mes données » ; commentaire et statut de la correction ; raison sociale de la nouvelle marque ; page de contact ; site d'origine et « a connu INFLUX par » ; responsables successifs ; historique de plus de 50 lignes ; compte suspendu ou supprimé ; « décision après l'échéance » ; « Réseau ajouté, en attente de validation » ; phrases de masquage (`accountBrand.masked`, `portfolioMasked`, `15` RG123).
+Bloc actuel sans place dans la maquette (à rendre quand même, E06-Q08 à Q11) : colonne « Retrait », demande de retrait vivante, contestation ; cibles et demandes de vérification ; levée Brevo ; détail, échéance, exécution, export des demandes « mes données » ; commentaire et statut de la correction ; raison sociale de la nouvelle marque ; page de contact ; site d'origine et « a connu INFLUXX par » ; responsables successifs ; historique de plus de 50 lignes ; compte suspendu ou supprimé ; « décision après l'échéance » ; « Réseau ajouté, en attente de validation » ; phrases de masquage (`accountBrand.masked`, `portfolioMasked`, `15` RG123).
 
 Données requises :
 | Donnée affichée par la maquette | Servie aujourd'hui ? (route API, fichier:ligne) | Écart |
@@ -186,7 +186,7 @@ Transverses : X3 sans objet ; X8 (régions `#h-badge` et `.idv` sans focus à 37
 | E06-Q08 | « Données personnelles » ne montre qu'une phrase ; le code gère liste, échéance, exécution, export, levée Brevo | Perte de fonction RGPD | Mettre ces contenus dans le repli, forme C06 et C18 | product-owner | oui |
 | E06-Q09 | Retrait de badge et lancement de vérification sans représentation ; colonne Action absente du tableau | Gestes perdus | Action en fin de ligne (bouton texte) et panneau C05 sous le tableau ; S07 ouvre le choix de cible | expert-ux | oui |
 | E06-Q10 | Compte suspendu ou supprimé non montré (`17b` §3.6 : bandeau ; RG80 : lecture seule) | État indéfini | Badge warning ou neutre, bandeau C17, gestes absents | product-owner | non |
-| E06-Q11 | Site d'origine, « a connu INFLUX par », responsables successifs (`15` RG49) absents | Perte d'information | Sous-lignes de Source et de Responsable, repli « Historique » | product-owner | non |
+| E06-Q11 | Site d'origine, « a connu INFLUXX par », responsables successifs (`15` RG49) absents | Perte d'information | Sous-lignes de Source et de Responsable, repli « Historique » | product-owner | non |
 | E06-Q14 | Identifiants internes (D84, D86, D46) écrits à l'écran | Jargon | Retirer les identifiants, garder la phrase | expert-marketing | non |
 | E06-Q15 | Rejeu en un clic ; l'API exige `reasonCode` (`backoffice-actions.ts`) et `05` RG101 un aperçu | Appel refusé | Panneau `ReplayPanel` compact sous la ligne | product-owner | non |
 | E06-Q16 | Ordre des blocs différent de `15` RG41 « ordre imposé » ; 07 le déclare à arbitrer | Spécification à amender | Amender `15` RG41 et `17b` §3.5 | product-owner | non |

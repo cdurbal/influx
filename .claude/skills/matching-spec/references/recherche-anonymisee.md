@@ -83,7 +83,7 @@ est portée par le type, pas par la discipline du développeur.
 **Pourquoi c'est écrit en majuscules :** c'est le bug le plus probable et le plus grave du MVP.
 Il ne se voit pas à l'écran, il ne fait échouer aucun test fonctionnel, il ne provoque aucune
 erreur — et il détruit d'un seul coup D16, l'arbitrage A2, la confiance des créateurs et le
-modèle économique, puisqu'une marque qui obtient un `@` n'a plus besoin d'INFLUX. Toute revue de
+modèle économique, puisqu'une marque qui obtient un `@` n'a plus besoin d'INFLUXX. Toute revue de
 la recherche commence par cette vérification, avant toute considération d'ergonomie.
 
 ## A5 — Seuil de k-anonymat et porte de sortie commerciale
@@ -97,7 +97,7 @@ la recherche commence par cette vérification, avant toute considération d'ergo
 - L'écran propose **deux à trois élargissements pré-construits** (retirer le filtre le plus
   restrictif, élargir la tranche d'audience, ajouter un pays voisin), formulés de façon grossière
   et sans annoncer de décompte.
-- **Bouton « Demander une sélection à l'équipe INFLUX »** : crée une demande au backoffice
+- **Bouton « Demander une sélection à l'équipe INFLUXX »** : crée une demande au backoffice
   reprenant les critères saisis. Ce n'est pas une impasse, c'est **un lead qualifié dont le brief
   est déjà écrit** — exactement le créneau où le commercial vaut plus que l'algorithme. Le taux
   d'usage de ce bouton est un indicateur à part entière (A13).
@@ -139,7 +139,7 @@ format est renvoyée en V2.
 | **Ajouter à ma sélection** | Shortlist privée de l'annonceur | Aucune notification au créateur, aucune révélation |
 | **Demander une mise en relation** | Crée une entrée dans la **file de validation** | N'ouvre **pas** de conversation et ne révèle rien |
 
-Le libellé de la seconde action doit énoncer le processus : « un commercial INFLUX valide votre
+Le libellé de la seconde action doit énoncer le processus : « un commercial INFLUXX valide votre
 demande et vous met en relation ». Promettre un contact immédiat, c'est fabriquer la déception.
 
 Variantes d'état : *déjà en relation* → « Ouvrir la conversation » ; *demande déjà en file* →

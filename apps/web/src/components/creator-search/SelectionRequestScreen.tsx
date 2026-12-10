@@ -1,11 +1,11 @@
 "use client";
 
-// « Demander une sélection à l'équipe INFLUX » (docs/mvp/10 RG1, RG61, RG63; 17 §4.4, §4.9; D45, D46, D48, D78;
+// « Demander une sélection à l'équipe INFLUXX » (docs/mvp/10 RG1, RG61, RG63; 17 §4.4, §4.9; D45, D46, D48, D78;
 // jalons/l3f, commits 10 and 11): the child of M4 that the permanent button leads to. It takes the criteria and the
 // campaign of the search back from the address (reprise), asks for a free message of a few words (optional, bounded:
-// no e-mail nor telephone, everything goes through INFLUX) and sends the request to the INFLUX team alone. The
+// no e-mail nor telephone, everything goes through INFLUXX) and sends the request to the INFLUXX team alone. The
 // confirmation names a DELAY (the day the team answers by, as the base fixed it), never a promise of a result or of a
-// contact; no creator is told, nothing leaves INFLUX (D45, CA64). The request stays possible with the search closed
+// contact; no creator is told, nothing leaves INFLUXX (D45, CA64). The request stays possible with the search closed
 // (RG61, permanent). The page of a brand: any other role finds no such page.
 import { notFound } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";

@@ -51,8 +51,8 @@ Même adresse que E07 et E08 : marque + brouillon → E07 ; marque + autre état
 | E18.1-S19 | Pour qui | C07 | Pays visés, Thématiques, Taille d'audience | toujours | `#h-who + dl` | E18.1-CA09 | E18.1-T01 |
 | E18.1-S20 | Budget | C24, C07 | Encadré : Budget par créateur, Créateurs recherchés, Référence interne, phrase commission | toujours (E18-Q4) | `.zone-int` | E18.1-CA07 | E18.1-T01 |
 | E18.1-S21 | Historique | C53 | Lignes {date} · {heure} et phrase, la plus récente en premier | selon état | `#hist` | E18.1-CA10 | E18.1-T01 |
-| E18.1-S22 | Encadré | C39 | Ligne de tête : {n} jours et « de candidatures, jusqu'au {date} » ; En pause, Close « depuis le {date} » ; En relecture « réponse sous 1 jour ouvré » ; À corriger « puis à renvoyer à INFLUX » | un par état, ≥ 1 024 | `.box .big` | E18.1-CA11 | E18.1-T01 |
-| E18.1-S23 | Encadré | C33 | Commercial : avatar 40, nom, « votre commercial INFLUX » | toujours | `.who` | E18.1-CA12 | E18.1-T01 |
+| E18.1-S22 | Encadré | C39 | Ligne de tête : {n} jours et « de candidatures, jusqu'au {date} » ; En pause, Close « depuis le {date} » ; En relecture « réponse sous 1 jour ouvré » ; À corriger « puis à renvoyer à INFLUXX » | un par état, ≥ 1 024 | `.box .big` | E18.1-CA11 | E18.1-T01 |
+| E18.1-S23 | Encadré | C33 | Commercial : avatar 40, nom, « votre commercial INFLUXX » | toujours | `.who` | E18.1-CA12 | E18.1-T01 |
 | E18.1-S24 | Encadré | C18 | « Il vous présente les candidatures… » 14 px | publiee, pause, ≥ 1 024 | `.box p.sm` | E18.1-CA12 | E18.1-T01 |
 | E18.1-S25 | Encadré | C10 | « Voir ce que voit un créateur », œil, nouvel onglet | tous sauf corriger | `.box .btn--secondary` | E18.1-CA13 | E18.1-T04 |
 | E18.1-S26 | Encadré | C10 | « Chercher des créateurs » | publiee, pause, ≥ 1 024 | `.box` | E18.1-CA13 | E18.1-T01 |
@@ -71,7 +71,7 @@ Clés : `apps/web/src/locales/{fr,en}/campaign.json`. EN absent : « à écrire 
 | S04 | Publiée · En pause · Close · En cours de validation · À corriger | Published · Paused · à écrire · Being reviewed · To correct | `status.label.*` (Close : E18-Q3, clé « Clôturée ») |
 | S05, S06 | publiée le {date} · {référence} · envoyée le {date} à {h} h {mm} · relue le {date} par votre commercial | à écrire | nouvelle |
 | S07 | Votre campagne est visible des créateurs. En pause, elle n'accepte plus de candidature ; les échanges déjà ouverts ne sont pas touchés. · Votre campagne est en pause : elle n'accepte plus de candidature. Reprenez-la quand vous voulez, sans nouvelle validation. · Cette campagne est terminée : elle ne se rouvre pas. Aucune donnée n'est effacée. | = les deux premiers ; le troisième à écrire | `lifecycle.published`, `.paused` ; nouvelle (`lifecycle.closed` sans la 2e phrase) |
-| S08 | Un commercial INFLUX la relit sous 1 jour ouvré ; vous recevrez un e-mail à l'ouverture ou s'il faut la corriger. Pendant la relecture, elle n'est plus modifiable. | à écrire | nouvelle |
+| S08 | Un commercial INFLUXX la relit sous 1 jour ouvré ; vous recevrez un e-mail à l'ouverture ou s'il faut la corriger. Pendant la relecture, elle n'est plus modifiable. | à écrire | nouvelle |
 | S09, S10 | Votre campagne n'a pas été publiée : {motif} · Corriger ma campagne | Your campaign was not published: {reason} ; à écrire | `status.rejected`, `rejection.*` (espace fine et gras : nouvelle) ; nouvelle |
 | S11 | Candidatures · Jusqu'au {date} · dans {n} jours · Suspendues · jusqu'à la reprise · Closes le {date} | à écrire | nouvelle |
 | S12, S13 | Publication · Du {date} au {date} · contenus livrés avant le {date} · Contenus demandés · {réseau} : {n} {format} · validation par vous sous {délai} | à écrire | nouvelle |
@@ -79,10 +79,10 @@ Clés : `apps/web/src/locales/{fr,en}/campaign.json`. EN absent : « à écrire 
 | S15 à S17 | L'essentiel · Le brief · Lire la suite · Réduire · Ce qui est attendu · Messages clés · Interdits et points de vigilance | `fields.keyMessages.label`, `.restrictions.label` = ; le reste à écrire | existantes et nouvelles |
 | S18 | Droits et conditions · Droits d'usage · Exclusivité · Produit · Langue de publication | à écrire | nouvelle (`preview.rows.usageRights` : « Droits d'usage » = Usage rights à vérifier) |
 | S19 | Pour qui · Pays visés · Thématiques · Taille d'audience | For whom · Countries aimed at ; le reste à écrire | `form.steps.3.title`, `fields.audienceCountries.label` ; nouvelle |
-| S20 | Le budget · Visible uniquement par vous et l'équipe INFLUX, jamais par un créateur · Budget par créateur · Créateurs recherchés · Référence interne · Commission incluse, précisée par votre commercial. Les montants se négocient avec lui. | The budget · Internal reference ; le reste à écrire | `form.steps.4.title`, `fields.internalReference.label` ; nouvelle |
-| S21 | Historique · Vous avez clos la campagne. · Vous avez mis la campagne en pause. · Votre commercial a demandé une correction : {champ}. · Votre commercial INFLUX a publié la campagne. · Vous avez envoyé la campagne à INFLUX pour validation. · Vous avez créé la campagne. | à écrire | nouvelle |
-| S22 | {n} jours · de candidatures, jusqu'au {date} · En pause · depuis le {date} · Close · En relecture · réponse sous 1 jour ouvré · À corriger · puis à renvoyer à INFLUX | à écrire | nouvelle |
-| S23, S24 | {prénom I.} · votre commercial INFLUX · Il vous présente les candidatures et les créateurs qu'il vous propose. Les mises en relation arrivent avec la messagerie. | à écrire | nouvelle |
+| S20 | Le budget · Visible uniquement par vous et l'équipe INFLUXX, jamais par un créateur · Budget par créateur · Créateurs recherchés · Référence interne · Commission incluse, précisée par votre commercial. Les montants se négocient avec lui. | The budget · Internal reference ; le reste à écrire | `form.steps.4.title`, `fields.internalReference.label` ; nouvelle |
+| S21 | Historique · Vous avez clos la campagne. · Vous avez mis la campagne en pause. · Votre commercial a demandé une correction : {champ}. · Votre commercial INFLUXX a publié la campagne. · Vous avez envoyé la campagne à INFLUXX pour validation. · Vous avez créé la campagne. | à écrire | nouvelle |
+| S22 | {n} jours · de candidatures, jusqu'au {date} · En pause · depuis le {date} · Close · En relecture · réponse sous 1 jour ouvré · À corriger · puis à renvoyer à INFLUXX | à écrire | nouvelle |
+| S23, S24 | {prénom I.} · votre commercial INFLUXX · Il vous présente les candidatures et les créateurs qu'il vous propose. Les mises en relation arrivent avec la messagerie. | à écrire | nouvelle |
 | S25, S26 | Voir ce que voit un créateur · Chercher des créateurs | See what a creator sees · à écrire | `preview.link` · nouvelle |
 | S27 | Mettre en pause · Elle n'accepte plus de candidature ; les échanges déjà ouverts ne sont pas touchés. Vous la reprenez quand vous voulez, sans nouvelle validation. (mobile : Elle n'accepte plus de candidature ; vous la reprenez quand vous voulez.) | Pause campaign ; à écrire | `lifecycle.pause` ; nouvelle |
 | S28 | Reprendre · Elle accepte de nouveau les candidatures, sans nouvelle validation. · Reprendre la campagne | Resume campaign (« Reprendre ») ; à écrire | `lifecycle.resume` ; nouvelle |
@@ -93,7 +93,7 @@ Clés : `apps/web/src/locales/{fr,en}/campaign.json`. EN absent : « à écrire 
 ## 5. Interactions, états, responsive, clavier
 - « Lire la suite » : bascule `aria-expanded`, « Réduire ». Retour → E12. « Corriger ma campagne » → E07.1. « Voir ce que voit un créateur » → `/campagnes/[id]/apercu` (nouvel onglet). « Chercher des créateurs » → `/createurs`.
 - Pause : repli → bouton → `POST pause` → état pause, annonce ; reprise idem, sans annonce dans la maquette (proposé : `lifecycle.done.resume`). Clôture : case → bouton actif → `POST close` → état close, annonce. La case remplace la confirmation en deux temps du code (préserver le refus d'un double appel).
-- États. Geste en cours : non montré : `lifecycle.pausing`, `resuming`, `closing`, `aria-disabled` préservés (`CampaignLifecyclePanel.tsx:24-28`) ; proposé : dans le bouton. Échec : non montré : `lifecycle.failed.*` préservé, C17 erreur sous le repli, focus (`:57-61`, `:80-84`). Pause d'INFLUX : non montrée : pas de « Reprendre », texte `failed.pausedByInflux` proposé avant le clic (E18-Q7). Refus « contact » : `refusal.contact` sans « Corriger ». Chargement, indisponible, introuvable, hors ligne : préservés (`CampaignFormScreen.tsx:131`, `:150-170`) ; proposé : C09 de la grille, C08, C17. Champs facultatifs vides : lignes absentes. Brief court : pas de « Lire la suite ».
+- États. Geste en cours : non montré : `lifecycle.pausing`, `resuming`, `closing`, `aria-disabled` préservés (`CampaignLifecyclePanel.tsx:24-28`) ; proposé : dans le bouton. Échec : non montré : `lifecycle.failed.*` préservé, C17 erreur sous le repli, focus (`:57-61`, `:80-84`). Pause d'INFLUXX : non montrée : pas de « Reprendre », texte `failed.pausedByInflux` proposé avant le clic (E18-Q7). Refus « contact » : `refusal.contact` sans « Corriger ». Chargement, indisponible, introuvable, hors ligne : préservés (`CampaignFormScreen.tsx:131`, `:150-170`) ; proposé : C09 de la grille, C08, C17. Champs facultatifs vides : lignes absentes. Brief court : pas de « Lire la suite ».
 - Responsive. 1440, 1280 : deux colonnes, encadré collant. 768 et 375 : une colonne, encadré absent, barre fixe, « Suivi » en fin de page ; « Gérer », « Reprendre » mènent à `#acts`. « Chercher des créateurs » et S24 absents sous 1 024.
 - Clavier : `details` natifs ; case et bouton dans l'ordre ; focus rendu au résumé du repli après annulation (non montré : le repli se referme). Focus sur le `h1` après E07.7 (E07-Q21). Animation : chevron `rotate` 180°, `duration-fast` ; nulle si mouvement réduit.
 
@@ -119,7 +119,7 @@ Clés : `apps/web/src/locales/{fr,en}/campaign.json`. EN absent : « à écrire 
 | ID | Niveau (unitaire, e2e, visuel, a11y) | Fichier (existant à adapter / nouveau) | Ce qu'il prouve |
 |---|---|---|---|
 | E18.1-T01 | e2e, a11y | `apps/web/e2e/brand-campaign-states.spec.ts` (« six states in words ») | cinq états, textes, dates, axe (dont `dl`) |
-| E18.1-T02 | e2e | idem (« pauses, resumes and closes », « a pause of INFLUX… ») | gestes, confirmation, refus, motif |
+| E18.1-T02 | e2e | idem (« pauses, resumes and closes », « a pause of INFLUXX… ») | gestes, confirmation, refus, motif |
 | E18.1-T03 | visuel | `apps/web/e2e/wizard-visual.spec.ts` (nouveau) | 5 états, 1440, 1280, 768, 375, barre fixe |
 | E18.1-T04 | e2e | `apps/web/e2e/brand-campaign.spec.ts` (L3B-E3) | aperçu depuis E18, même contenu servi |
 | E18.1-T05 | unitaire | `apps/web/tests/campaign-view.test.ts`, `campaign-preview-view.test.ts` | rubriques, jours restants, historique |
@@ -145,12 +145,12 @@ Hors lot : candidatures, mises en relation dans l'encadré (Lot 4) ; « modifier
 | ID | Constat (maquette / code / spec, références exactes) | Effet sur le développement | Proposition | Arbitre | Bloquant ? |
 |---|---|---|---|---|---|
 | E18-Q1 | Référence `CMP-2026-0418` sans colonne ni règle ; référence interne `PO-…` réelle | Donnée inventée | Retirer la référence, garder la date | architecte | oui |
-| E18-Q2 | Commercial nommé avant toute mise en relation ; D45, D47 : nommé dans la conversation ; `09` RG97 : attribution seulement | Règle de révélation | Nommer dès l'attribution, ou « Votre commercial INFLUX » sans nom | fondateur | oui |
+| E18-Q2 | Commercial nommé avant toute mise en relation ; D45, D47 : nommé dans la conversation ; `09` RG97 : attribution seulement | Règle de révélation | Nommer dès l'attribution, ou « Votre commercial INFLUXX » sans nom | fondateur | oui |
 | E18-Q3 | « Close » ici, « Clôturée » en E12 et `status.label.closed` ; « clos » dans l'historique | Vocabulaire | « Clôturée » partout | product-owner | non |
 | E18-Q4 | Créateurs recherchés dans l'encadré interne ; RG66, RG98 : publié | Texte faux | Les sortir de l'encadré (E07-Q2) | fondateur | oui |
 | E18-Q5 | Historique (auteur, heure, « le brief ») sans service ; motif réduit à un mot | Écart d'API | Historique limité à création, envoi, publication, pause, clôture, refus, depuis les dates servies ; détail du refus dans S09 | architecte | oui |
 | E18-Q6 | Type, résumé public, produit décrit, catégorie, délai, éléments attendus, plafond, âges, genre, langues multiples absents ; `17` §4.9 : « les 8 blocs en lecture » | Lecture incomplète | Suivre la maquette ; compléter par l'aperçu | fondateur | non |
-| E18-Q7 | « En pause depuis… » : origine de la pause (marque ou INFLUX) non montrée ; « Reprendre » proposé dans les deux cas | Action refusée après clic | Masquer « Reprendre » si `pause_origin = influx`, avec la phrase | product-owner | oui |
+| E18-Q7 | « En pause depuis… » : origine de la pause (marque ou INFLUXX) non montrée ; « Reprendre » proposé dans les deux cas | Action refusée après clic | Masquer « Reprendre » si `pause_origin = influx`, avec la phrase | product-owner | oui |
 | E18-Q8 | Une adresse pour E07 et E18 : le rejet doit-il ouvrir la fiche ou le formulaire ? | Routage | E18 par défaut, formulaire à `?step` | architecte | non |
 | E18-Q9 | « sous 1 jour ouvré », « En relecture » : paramètre et revue renforcée (E07-Q17) | Délai faux | Idem | product-owner | non |
 | E18-Q10 | Téléphone : clôture sans case, texte abrégé, lien au lieu d'un bouton ; pas de « Suivi » à corriger | Garde-fou perdu | Même case et même texte à toutes les largeurs | product-owner | oui |

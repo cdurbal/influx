@@ -16,7 +16,7 @@ livre la campagne publiée, sa lecture par le créateur, la recherche, les séle
 | D38 : masse critique, ouverture globale ou par thématique (`10` Q9) | Fondateur + `chef-de-projet` | Clôture du lot (`18` §10, non automatisable) ; mécanisme livré interrupteur fermé (L3E, L3G) | Ouverte |
 | Valeurs de `reference.price_bands` par devise (budget par créateur, valeur de dotation) et devises proposées | Fondateur + `expert-paiement-facturation` | L3B (référentiel, L2AT-5) | Méthode tranchée 2026-11-13 (question 2) : grille par devise proposée par `expert-paiement-facturation`, validée par le fondateur avant L3B ; nets nuls (D48) |
 | `09` Q16 : rangement de la tranche de budget (`campaign_price_bands`, contrainte reformulée, devise sans tranche refusée) | `expert-database` sous `architecte` | L3B (migration des campagnes) | Hypothèse écrite ; arbitrage en ligne 01 de L3B |
-| `10` RG61 et file 9 `team_selection` (`17b` §1.3) : aucune table dans `04` §5.5 | `chef-de-projet` (lot) ; `expert-database` sous `architecte` (rangement) | L3F, L3G | Ouverte ; hypothèse : table et file 9 minimale (prise en charge, clôture motivée), réponse par proposition INFLUX au Lot 4 |
+| `10` RG61 et file 9 `team_selection` (`17b` §1.3) : aucune table dans `04` §5.5 | `chef-de-projet` (lot) ; `expert-database` sous `architecte` (rangement) | L3F, L3G | Ouverte ; hypothèse : table et file 9 minimale (prise en charge, clôture motivée), réponse par proposition INFLUXX au Lot 4 |
 | Frontière Lot 3 / Lot 4 (ci-dessus) | Fondateur + `chef-de-projet` | L3D, L3F | ✅ Tranchée 2026-11-13 (question 1) |
 | `10` Q11, RG28 : geste de blocage entre parties (qui, depuis où) | `product-owner` + `expert-conformite-rgpd` | L3E (table `party_blocks`, exclusion) | ✅ 2026-11-13 (question 3) : table et exclusion au Lot 3, geste au Lot 4 depuis la conversation ; silencieux, motif typé (hypothèse de `10` Q11) |
 | Skills de plus de 10 Ko hors domaine : `lead-pipeline`, `brevo-campaign` | Fondateur | Aucun | ✅ 2026-11-13 (question 4) : allègement au Lot 5 ; L3C n'en lit que les tranches utiles |
@@ -93,7 +93,7 @@ A, B, C, D, E, F, G (un seul fil de travail).
 
 ## Questions au fondateur
 1. Frontière : candidature et « Demander une mise en relation » au Lot 4, la carte du Lot 3 n'offrant
-   que « Ajouter à ma sélection » et « Demander une sélection à l'équipe INFLUX » ? *Recommandé : oui.*
+   que « Ajouter à ma sélection » et « Demander une sélection à l'équipe INFLUXX » ? *Recommandé : oui.*
 2. `price_bands` : `expert-paiement-facturation` propose une grille par devise, validée par vous avant
    L3B ? *Recommandé : oui, nets nuls (D48).*
 3. Blocage entre parties : table et exclusion au Lot 3, geste au Lot 4 (depuis la conversation) ?

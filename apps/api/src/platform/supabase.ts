@@ -9,7 +9,7 @@
 // - No GoTrue token survives the request that obtained it (rule 2): once the identity is read,
 //   the session is signed out through the administration API. A token is never returned, stored,
 //   logged or put in a cookie.
-// - INFLUX verifies no JWT (rule 3): the identity is the user id and address that GoTrue returns
+// - INFLUXX verifies no JWT (rule 3): the identity is the user id and address that GoTrue returns
 //   in its answer to apps/api. What the caller compares with the account is its own business.
 // - Nothing GoTrue answers is logged or returned as is: an error is reduced to GoTrue's error
 //   code and the HTTP status (rule 7).

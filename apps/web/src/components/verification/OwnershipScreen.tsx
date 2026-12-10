@@ -3,11 +3,11 @@
 // "Faire vérifier mon compte" (docs/mvp/17 §5.3, C3; 22-refonte-ux-ui E14.2; 08 §C, RG1 to RG7, RG21 to
 // RG24, RG28, RG29, RG96; jalons/l2e, commit 18, redrawn by jalons/rui, line 02): the proof of ownership of
 // ONE network line, in two steps. 1. what the badge states and does not state BEFORE the code, then the
-// code, « Copier », where to paste it, how long it is valid, what INFLUX never asks and never accepts, and
+// code, « Copier », where to paste it, how long it is valid, what INFLUXX never asks and never accepts, and
 // what the brands will read; 2. the request sent, with the code while it lives (a request an agent opened is
 // sent at once with its code, D83, L2FU-1; who opened it is not said). The screen is the API's own state read
 // back (a request left half-way is taken back at its own step) and a visit writes nothing (E14-Q2); it grants
-// nothing: an INFLUX agent reads the code online and decides by hand (RG9, RG25). The page of a creator: any
+// nothing: an INFLUXX agent reads the code online and decides by hand (RG9, RG25). The page of a creator: any
 // other role finds no such page. This file draws; the steps and the refusals are verification-view.ts, the
 // gestures use-ownership-journey.ts. No amount, rate, net or price (D78); no identifier of the account.
 import type { OwnCode, OwnRequest } from "@influx/contracts/verification";
@@ -371,7 +371,7 @@ function Preview({ network }: { network: string }) {
   );
 }
 
-/** What INFLUX never asks (RG28), always in view where a code is spoken of (E14.2-CA05). */
+/** What INFLUXX never asks (RG28), always in view where a code is spoken of (E14.2-CA05). */
 function NeverAsk() {
   const t = useTranslations("verification");
   return (

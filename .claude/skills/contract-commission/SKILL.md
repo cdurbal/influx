@@ -1,12 +1,12 @@
 ---
 name: contract-commission
-description: Appliquer la commission INFLUX de 35 % (part annonceur 20 % + part créateur 15 %) — calcul, arrondi, historisation des taux, net créateur, devise, pays ouverts, structure du contrat d'intermédiation, facturation, encaissement et reversement via le prestataire de paiement. À utiliser pour toute fonctionnalité touchant un montant, un contrat, une facture, un paiement ou un reversement.
+description: Appliquer la commission INFLUXX de 35 % (part annonceur 20 % + part créateur 15 %) — calcul, arrondi, historisation des taux, net créateur, devise, pays ouverts, structure du contrat d'intermédiation, facturation, encaissement et reversement via le prestataire de paiement. À utiliser pour toute fonctionnalité touchant un montant, un contrat, une facture, un paiement ou un reversement.
 disable-model-invocation: true
 ---
 
 # Commission 35 % et contractualisation
 
-La commission de 35 % est le revenu unique d'INFLUX. Son calcul doit être exact, traçable et
+La commission de 35 % est le revenu unique d'INFLUXX. Son calcul doit être exact, traçable et
 défendable devant un annonceur, un créateur, un comptable et un contrôleur.
 
 Agents concernés : `expert-paiement-facturation` (principal), `expert-conformite-rgpd`,
@@ -14,7 +14,7 @@ Agents concernés : `expert-paiement-facturation` (principal), `expert-conformit
 
 ## Invariants
 
-1. **Taux par défaut : 35 %** du montant du contrat signé via INFLUX, répartis en **part
+1. **Taux par défaut : 35 %** du montant du contrat signé via INFLUXX, répartis en **part
    annonceur 20 %** et **part créateur 15 %**. **Le montant du contrat est le coût total pour
    l'annonceur** : la commission est incluse, jamais ajoutée.
 2. **Les deux taux sont des données en base, jamais des constantes de code.** Paramétrables, avec
@@ -33,9 +33,9 @@ Agents concernés : `expert-paiement-facturation` (principal), `expert-conformit
    horodatage, déclencheur.
 9. **Contrat possible uniquement entre parties situées dans des pays ouverts** (D26), vérifié
    côté serveur à la création et à la signature.
-10. **INFLUX encaisse et reverse via un prestataire de paiement agréé** (D8 tranchée, prestataire
-    D9) : l'annonceur paie le montant du contrat, INFLUX retient les deux parts, le net créateur
-    est reversé après validation de la publication. Aucune donnée de carte chez INFLUX.
+10. **INFLUXX encaisse et reverse via un prestataire de paiement agréé** (D8 tranchée, prestataire
+    D9) : l'annonceur paie le montant du contrat, INFLUXX retient les deux parts, le net créateur
+    est reversé après validation de la publication. Aucune donnée de carte chez INFLUXX.
 
 ## Calculer
 
@@ -50,7 +50,7 @@ net_createur   = montant_contrat − commission
 
 - [ ] **Règle d'arrondi** unique (sens et précision) sur chaque part et dans chaque devise,
       sans jamais casser l'identité (D19).
-- [ ] **Attribution du reliquat d'arrondi** : à INFLUX ou au créateur — à trancher, puis figer (D19).
+- [ ] **Attribution du reliquat d'arrondi** : à INFLUXX ou au créateur — à trancher, puis figer (D19).
 - [ ] **Traitement fiscal** : montants hors taxes ou taxes comprises, TVA / GST / sales tax sur
       chaque part selon le pays de la société et celui des parties (D7).
 - [ ] **Structure des factures** des deux parts : qui facture quoi à qui (D23).
@@ -63,12 +63,12 @@ Toute règle financière est accompagnée d'un exemple chiffré complet, avec sa
 
 | Élément | Valeur |
 |---|---|
-| Montant du contrat (coût total annonceur, encaissé par INFLUX) | 2 000,00 EUR |
+| Montant du contrat (coût total annonceur, encaissé par INFLUXX) | 2 000,00 EUR |
 | Taux part annonceur (figé à la signature) | 20 % |
 | Taux part créateur (figé à la signature) | 15 % |
-| Part annonceur INFLUX | 400,00 EUR |
-| Part créateur INFLUX | 300,00 EUR |
-| Commission INFLUX totale (35 %) | 700,00 EUR |
+| Part annonceur INFLUXX | 400,00 EUR |
+| Part créateur INFLUXX | 300,00 EUR |
+| Commission INFLUXX totale (35 %) | 700,00 EUR |
 | Net créateur reversé | 1 300,00 EUR |
 | Vérification | 400,00 + 300,00 + 1 300,00 = 2 000,00 ✅ |
 
@@ -99,7 +99,7 @@ Toute règle financière est accompagnée d'un exemple chiffré complet, avec sa
 | Date et heure de signature | Fait générateur |
 | Identité des parties | Preuve |
 | Version et langue des conditions acceptées | Défense en cas de litige |
-| Mise en relation d'origine | Preuve que le contrat passe bien par INFLUX |
+| Mise en relation d'origine | Preuve que le contrat passe bien par INFLUXX |
 | Références de paiement, de reversement et de remboursement chez le prestataire | Rapprochement comptable |
 
 > Conserver **les composantes du calcul**, pas seulement le résultat.
@@ -109,13 +109,13 @@ Toute règle financière est accompagnée d'un exemple chiffré complet, avec sa
 Préparé par `expert-conformite-rgpd` et `expert-paiement-facturation`, **validé par un
 professionnel du droit avant mise en ligne**. Doit couvrir au minimum :
 
-- Identification des parties et d'INFLUX comme intermédiaire
+- Identification des parties et d'INFLUXX comme intermédiaire
 - Objet : mise en relation et prestation de l'influenceur
 - Description de la prestation : formats, livrables, délais, droits d'utilisation des contenus
 - **Montant, devise, taux de commission (35 %) et ses deux parts (20 % annonceur, 15 %
   créateur), commission et net créateur — énoncés explicitement**
-- Modalités de paiement via INFLUX, conservation des fonds, échéances et conditions de reversement
-- Clause de non-contournement (contrat conclu hors plateforme après mise en relation INFLUX)
+- Modalités de paiement via INFLUXX, conservation des fonds, échéances et conditions de reversement
+- Clause de non-contournement (contrat conclu hors plateforme après mise en relation INFLUXX)
 - Annulation, litige, remboursement, résiliation
 - Obligations légales de l'influenceur selon le pays (mention du caractère commercial de la
   publication, règles de l'influence commerciale — D21)
@@ -130,7 +130,7 @@ professionnel du droit avant mise en ligne**. Doit couvrir au minimum :
   engagement**. Une commission découverte après signature expose à un risque de pratique
   commerciale trompeuse.
 - Tout écran ou document affichant un montant distingue explicitement **montant du contrat**,
-  **commission INFLUX** (et ses deux parts) et **net créateur**, toujours avec la devise.
+  **commission INFLUXX** (et ses deux parts) et **net créateur**, toujours avec la devise.
 - **L'influenceur connaît son net avant de signer**, jamais après.
 
 ## Tests exigés (zone la plus testée du projet)

@@ -1,9 +1,9 @@
 // The Apollo double (docs/mvp/16 RG148, skill apollo-lead-sync "Tests"): a fake Apollo on the
 // LOOPBACK only, for the tests and for local development. No test ever reaches Apollo.
 // - It answers, like Apollo and from the exchanges of apollo-exchanges.ts, the two operations
-//   INFLUX uses: create `POST /api/v1/contacts` (with `run_dedupe`: an address already known gives
+//   INFLUXX uses: create `POST /api/v1/contacts` (with `run_dedupe`: an address already known gives
 //   back the same contact, never a duplicate) and update `PUT /api/v1/contacts/{id}`. Every answer
-//   carries Apollo's own enriched fields (ENRICHED_FIELDS), which INFLUX must never read back (05
+//   carries Apollo's own enriched fields (ENRICHED_FIELDS), which INFLUXX must never read back (05
 //   RG85). It keeps the contacts it was given and records every request.
 // - Nothing else exists here: no sequence, no mailbox, no enrichment call. A request on any other
 //   path is answered 404 and recorded, so that a test sees it. An unknown contact id is 422, as

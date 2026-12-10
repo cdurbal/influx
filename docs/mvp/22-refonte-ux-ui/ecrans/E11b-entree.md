@@ -41,7 +41,7 @@ API : GET `/v1/terms/current`, POST `/v1/signup`, POST `/v1/auth/journey/reset` 
 | E11.5-S10 | Engagements | C21 | Attestation 18 ans : case 24 px, texte, aide `text-sm` | Marque dans la maquette ; contredit par RG11 (E11-Q15) | `#c-age-l` | E11.5-CA06 | E11.5-T02 |
 | E11.5-S11 | Engagements | C21 | CGU : case, texte, lien souligné « Lire les CGU » | Toujours | `#c-cgu-l` | E11.5-CA07 | E11.5-T04 |
 | E11.5-S12 | Engagements | C21 | Consentement marque : case, texte, aide de retrait `text-sm` | Marque | `#c-mkt-l` | E11.5-CA08 | E11.5-T02 |
-| E11.5-S13 | Facultatif | C18 | « Comment avez-vous connu INFLUX ? (facultatif) », liste 320 × 48 | Toujours | `#i-src` | E11.5-CA09 | E11.5-T02 |
+| E11.5-S13 | Facultatif | C18 | « Comment avez-vous connu INFLUXX ? (facultatif) », liste 320 × 48 | Toujours | `#i-src` | E11.5-CA09 | E11.5-T02 |
 | E11.5-S14 | Action | C10 | « Créer mon compte » principal pleine largeur 44,8 px, jamais désactivé | Toujours | `#create` | E11.5-CA10 | E11.5-T02 |
 | E11.5-S15 | Action | C18 | Phrase d'arrivée `text-xs` `text-secondary` centrée | Toujours | `form > .xs` | E11.5-CA10 | E11.5-T01 |
 | E11.6-S01 | Méta | C50 | Comme E11.5-S01 à S04 ; `h1` créateur | Toujours | `infos-createur` | E11.6-CA01 | E11.6-T01 |
@@ -78,18 +78,18 @@ EN « à écrire » = à écrire (expert-marketing). Clés : `auth.json`, sous `
 | E11.5-S08 | Langue de communication · La langue de vos e-mails et de votre espace. · Français · English | valeurs des clés | `language.legend`, `.help` ; `auth.language.*` |
 | E11.5-S09, E11.6-S04 | Vous vous inscrivez en tant que · Particulier · Professionnel (société, entreprise individuelle, agence) | You are signing up as · An individual · A business (company, sole trader, agency) | `status.*` |
 | E11.6-S05 | Indiquez si vous êtes particulier ou professionnel. | à écrire | diffère de `status.errors.required` |
-| E11.5-S10, E11.6-S06 | Je certifie avoir 18 ans ou plus. · Les personnes de moins de 18 ans ne peuvent pas utiliser INFLUX. | valeurs des clés | `adult.label`, `.help` |
+| E11.5-S10, E11.6-S06 | Je certifie avoir 18 ans ou plus. · Les personnes de moins de 18 ans ne peuvent pas utiliser INFLUXX. | valeurs des clés | `adult.label`, `.help` |
 | E11.5-S11 | J'accepte les conditions générales d'utilisation. · Lire les CGU | I accept the terms of use. · Read the terms | `terms.label`, `.read` |
-| E11.5-S12 | J'accepte que mes coordonnées professionnelles soient enregistrées dans Brevo et Apollo.io, les outils d'INFLUX, pour recevoir les e-mails commerciaux d'INFLUX destinés aux marques et être contacté par un commercial. | à écrire | diffère de `consent.advertiser.label` (E11-Q16) |
-| E11.6-S08 | J'accepte que mes coordonnées soient enregistrées dans Brevo et Apollo.io, les outils d'INFLUX, pour recevoir les e-mails commerciaux d'INFLUX destinés aux créateurs et être contacté par un commercial. | à écrire | diffère de `consent.creator.label` (E11-Q16) |
+| E11.5-S12 | J'accepte que mes coordonnées professionnelles soient enregistrées dans Brevo et Apollo.io, les outils d'INFLUXX, pour recevoir les e-mails commerciaux d'INFLUXX destinés aux marques et être contacté par un commercial. | à écrire | diffère de `consent.advertiser.label` (E11-Q16) |
+| E11.6-S08 | J'accepte que mes coordonnées soient enregistrées dans Brevo et Apollo.io, les outils d'INFLUXX, pour recevoir les e-mails commerciaux d'INFLUXX destinés aux créateurs et être contacté par un commercial. | à écrire | diffère de `consent.creator.label` (E11-Q16) |
 | E11.5-S12, E11.6-S08 | Vous pourrez retirer cet accord à tout moment depuis votre espace. | à écrire | nouvelle (dans le libellé aujourd'hui) |
-| E11.5-S13 | Comment avez-vous connu INFLUX ? (facultatif) | How did you hear about INFLUX? (optional) | `heardFrom.label` |
+| E11.5-S13 | Comment avez-vous connu INFLUXX ? (facultatif) | How did you hear about INFLUXX? (optional) | `heardFrom.label` |
 | E11.5-S13 | Un moteur de recherche · Les réseaux sociaux · Un événement · Le bouche-à-oreille · Autre | valeurs des clés (6 réponses) | `heardFrom.options.*` (E11-Q19) |
 | E11.5-S14 | Créer mon compte | Create my account | `submit` |
 | E11.5-S15 | Vous arrivez ensuite directement sur votre accueil. | à écrire | nouvelle (remplace `success.*`) |
 | E11.7-S01 | Inscription créateur (ou Inscription marque) | à écrire | nouvelles (communes E11.2-S01) |
-| E11.7-S02 | Vous avez déjà un compte INFLUX | You already have an INFLUX account | `auth.roleMismatch.title` |
-| E11.7-S03 | Cette adresse est déjà associée à un compte {marque}. Un compte INFLUX porte un seul rôle : utilisez une autre adresse pour créer un compte {créateur}. | à écrire | diffère de `auth.roleMismatch.notice` (« … pour créer un second compte. ») |
+| E11.7-S02 | Vous avez déjà un compte INFLUXX | You already have an INFLUXX account | `auth.roleMismatch.title` |
+| E11.7-S03 | Cette adresse est déjà associée à un compte {marque}. Un compte INFLUXX porte un seul rôle : utilisez une autre adresse pour créer un compte {créateur}. | à écrire | diffère de `auth.roleMismatch.notice` (« … pour créer un second compte. ») |
 | E11.7-S04 | Accéder à mon espace {marque} | à écrire | diffère de `auth.goToSpace` |
 | E11.7-S05 | Utiliser une autre adresse | à écrire | proche de `auth.restart` |
 
@@ -156,7 +156,7 @@ Données requises : POST `/v1/signup` (`packages/contracts/src/signup.ts:189-206
 | E11-Q16 | Consentement réécrit : « être contacté par un commercial » au lieu de « à des fins de prospection commerciale » ; « Cet accord est requis pour créer un compte » retiré ; retrait sorti du libellé. RG31 (finalité prospection citée), RG127, RG32, D63 (juriste) ; `ecran-11` §3 affirme reprendre le texte actuel | Preuve juridique modifiée | Garder mot pour mot `consent.*.label` ; aide de retrait supprimée | expert-conformite-rgpd, fondateur | oui |
 | E11-Q17 | CGU et consentement sans filet entre eux ; 17 §3.4 et RG23 « séparées par un filet » | Séparation visuelle | Filet `border-subtle` entre les deux lignes | expert-conformite-rgpd | oui |
 | E11-Q18 | Aucun « Changer » à l'étape 3 ; RG3 : rappelé et modifiable à l'écran 3 ; la porte le promet | Retour impossible | « Changer » dans la méta, comme à l'étape 1 | product-owner | oui |
-| E11-Q19 | 5 réponses d'origine, libellés différents ; RG120 et contrat : 6 (« un commercial INFLUX » manque) | Donnée d'acquisition perdue | Garder les 6 clés | expert-marketing | non |
+| E11-Q19 | 5 réponses d'origine, libellés différents ; RG120 et contrat : 6 (« un commercial INFLUXX » manque) | Donnée d'acquisition perdue | Garder les 6 clés | expert-marketing | non |
 | E11-Q20 | Manques du nom d'entreprise et messages d'erreur par case absents ; 17 §3.5 exige liste ET message par champ ; couleur seule sur la case (WCAG 1.4.1) | Textes à ajouter | « Le nom de votre entreprise » ; message `errors.required` de chaque clé sous la case | expert-ux | non |
 | E11-Q21 | Focus au résumé ; RG115 et 17 §3.4 : premier champ invalide | Comportement | Focus au résumé (07, C7) ; amender RG115 | product-owner | non |
 | E11-Q22 | « Utiliser une autre adresse » : la session du compte existant est ouverte (RG67) ; aucun comportement défini ; 17 §2.5 veut un bandeau dans l'espace du rôle réel | Session fermée ou non ; sens créateur → marque non dessiné | POST logout puis étape e-mail de la porte ; textes symétriques | product-owner, expert-cybersecurite | oui |

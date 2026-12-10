@@ -1,5 +1,5 @@
 // The e-mail `auth.login_code` (docs/mvp/16 RG156, RG158, RG159; 05 RG49, RG135; 03 A-7, A-8).
-// Texts live in INFLUX's translation files (src/locales/<language>/email.json); Brevo only
+// Texts live in INFLUXX's translation files (src/locales/<language>/email.json); Brevo only
 // carries them (16 RG67). Order of the body, imposed: title, code, phrase, validity, context,
 // "not you?", "never", reason. No link, no image, no country, no IP address, no name, no role,
 // nothing that says whether an account exists; the same e-mail for a sign-up and a sign-in.

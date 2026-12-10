@@ -1,6 +1,6 @@
 // The e-mail `privacy.request_received`, the acknowledgement of a "mes données" request (docs/mvp/16
 // RG160, CA117; 15 RG73; J7 decision 6, EC-14). Queued P1 by backoffice.submit_data_subject_request()
-// (0120) and written by the worker at consumption from INFLUX's translation files
+// (0120) and written by the worker at consumption from INFLUXX's translation files
 // (src/locales/<language>/email.json), like auth.new_device (16 RG67, RG157): decision of architecte
 // on 2026-10-14, no Brevo template. Order of the body, as RG160 point 6 lists it: title, receipt,
 // what happens next, deadline, where to follow it, "not you?" and its three steps, "never", reason.

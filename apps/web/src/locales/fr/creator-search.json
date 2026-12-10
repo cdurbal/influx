@@ -11,8 +11,8 @@
     "explain": "La recherche se fait par critères, pour protéger l'anonymat des créateurs."
   },
   "request": {
-    "link": "Demander une sélection à l'équipe INFLUX",
-    "hint": "Vous décrivez votre besoin, l'équipe INFLUX vous propose une sélection."
+    "link": "Demander une sélection à l'équipe INFLUXX",
+    "hint": "Vous décrivez votre besoin, l'équipe INFLUXX vous propose une sélection."
   },
   "filters": {
     "title": "Critères de recherche",
@@ -113,13 +113,13 @@
   },
   "tooNarrow": {
     "title": "Votre recherche est trop précise pour être affichée.",
-    "text": "Élargissez un critère, ou demandez une sélection à l'équipe INFLUX.",
+    "text": "Élargissez un critère, ou demandez une sélection à l'équipe INFLUXX.",
     "widen": "Pour élargir :",
     "remove": "Retirer le critère « {facet} »",
     "loosen": "Retirer la part d'audience"
   },
   "rateLimited": {
-    "text": "Vous avez atteint la limite de recherches. Revenez plus tard, ou demandez une sélection à l'équipe INFLUX.",
+    "text": "Vous avez atteint la limite de recherches. Revenez plus tard, ou demandez une sélection à l'équipe INFLUXX.",
     "waitMinutes": "{count, plural, one {Nouvelle recherche possible dans environ # minute.} other {Nouvelle recherche possible dans environ # minutes.}}",
     "waitHours": "{count, plural, one {Nouvelle recherche possible dans environ # heure.} other {Nouvelle recherche possible dans environ # heures.}}",
     "kept": "Les résultats déjà affichés restent lisibles."
@@ -136,20 +136,20 @@
     "retry": "Réessayer"
   },
   "selectionRequest": {
-    "title": "Demander une sélection à l'équipe INFLUX",
-    "explain": "Décrivez votre besoin : l'équipe INFLUX valide votre demande et vous propose une sélection de créateurs. Aucun créateur n'est prévenu.",
+    "title": "Demander une sélection à l'équipe INFLUXX",
+    "explain": "Décrivez votre besoin : l'équipe INFLUXX valide votre demande et vous propose une sélection de créateurs. Aucun créateur n'est prévenu.",
     "recap": "Critères repris de votre recherche",
     "recapNone": "Aucun critère : votre demande portera sur l'ensemble du catalogue.",
     "back": "Créateurs",
     "campaign": "Campagne concernée (facultatif)",
     "message": "Votre besoin en quelques mots (facultatif)",
-    "messageHelp": "Le type de profils, le ton, le calendrier. N'indiquez ni e-mail ni téléphone : tout passe par INFLUX.",
+    "messageHelp": "Le type de profils, le ton, le calendrier. N'indiquez ni e-mail ni téléphone : tout passe par INFLUXX.",
     "counter": "{count} / {max} caractères",
     "submit": "Envoyer ma demande",
     "sending": "Envoi en cours…",
     "sent": {
-      "title": "Votre demande est transmise à l'équipe INFLUX",
-      "text": "L'équipe INFLUX vous répondra d'ici le {date}.",
+      "title": "Votre demande est transmise à l'équipe INFLUXX",
+      "text": "L'équipe INFLUXX vous répondra d'ici le {date}.",
       "note": "Ce délai est celui de la réponse de l'équipe, pas un nombre de profils garanti. Aucun créateur n'est prévenu.",
       "back": "Retour à la recherche"
     },
@@ -202,14 +202,14 @@
     "private": "Ajouter à votre sélection ou demander une sélection ne prévient aucun créateur.",
     "loading": "Ouverture du profil…",
     "gone": "Ce profil n'est plus disponible.",
-    "rateLimited": "Vous avez ouvert beaucoup de profils aujourd'hui. Revenez plus tard, ou demandez une sélection à l'équipe INFLUX.",
+    "rateLimited": "Vous avez ouvert beaucoup de profils aujourd'hui. Revenez plus tard, ou demandez une sélection à l'équipe INFLUXX.",
     "waitMinutes": "{count, plural, one {Nouvelle ouverture possible dans environ # minute.} other {Nouvelle ouverture possible dans environ # minutes.}}",
     "waitHours": "{count, plural, one {Nouvelle ouverture possible dans environ # heure.} other {Nouvelle ouverture possible dans environ # heures.}}",
     "failed": "Impossible d'ouvrir ce profil pour le moment."
   },
   "lists": {
     "title": "Mes sélections",
-    "explain": "Vos sélections sont privées : aucun créateur n'est prévenu et rien ne sort d'INFLUX. Elles servent à garder vos idées et à les rattacher à une campagne.",
+    "explain": "Vos sélections sont privées : aucun créateur n'est prévenu et rien ne sort d'INFLUXX. Elles servent à garder vos idées et à les rattacher à une campagne.",
     "loading": "Chargement de vos sélections…",
     "failed": "Vos sélections n'ont pas pu être chargées.",
     "closed": "La recherche n'est pas encore ouverte : vos sélections seront disponibles à son ouverture.",

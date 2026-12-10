@@ -1,4 +1,4 @@
-// Contract of the identified creator search of the INFLUX agents (docs/mvp/10 RG4, RG9, RG62, RG71 to
+// Contract of the identified creator search of the INFLUXX agents (docs/mvp/10 RG4, RG9, RG62, RG71 to
 // RG73, RG76, RG78; 17b §3.3; CA56, CA58, CA61; D45, D46, D48, D78; jalons/l3g/modele.md §1 to §4, §8,
 // which PREVAILS for every name). Shared by apps/api and apps/backoffice. Two routes, for an agent or an
 // administrator alone (a member gets the 404 of a route that does not exist):

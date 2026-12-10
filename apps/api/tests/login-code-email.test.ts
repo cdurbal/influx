@@ -24,32 +24,32 @@ function render(
 describe("16 RG156: content and order", () => {
   it("writes the French text in the imposed order, the code alone on its line", () => {
     const { subject, text } = render();
-    expect(subject).toBe("Votre code de connexion INFLUX");
+    expect(subject).toBe("Votre code de connexion INFLUXX");
     const lines = text.split("\n").filter((line) => line !== "");
     expect(lines).toEqual([
       "Votre code de connexion",
-      "Saisissez ce code sur l'écran INFLUX où vous l'avez demandé :",
+      "Saisissez ce code sur l'écran INFLUXX où vous l'avez demandé :",
       "482913",
       "Phrase de correspondance : ancre lune",
       "Elle doit être identique à celle affichée sur cet écran. Si elle est différente, ne saisissez pas ce code.",
       "Ce code est valable 10 minutes et une seule fois, uniquement dans l'onglet où vous l'avez demandé.",
       "Demande reçue le 28 septembre 2026 à 21:05 (UTC), depuis Firefox sur Windows.",
-      "Vous n'avez rien demandé ? Ignorez cet e-mail : sans ce code, personne ne peut se connecter à INFLUX avec votre adresse.",
-      "INFLUX ne vous demandera jamais ce code, ni par téléphone, ni par e-mail, ni par message. Ne le communiquez à personne.",
+      "Vous n'avez rien demandé ? Ignorez cet e-mail : sans ce code, personne ne peut se connecter à INFLUXX avec votre adresse.",
+      "INFLUXX ne vous demandera jamais ce code, ni par téléphone, ni par e-mail, ni par message. Ne le communiquez à personne.",
       // The exact texts of 16 RG155 and RG156 give "parce que un" (no elision): reported.
-      "Vous recevez cet e-mail parce que un code de connexion a été demandé pour cette adresse sur INFLUX. Il ne s'agit pas d'un e-mail commercial.",
+      "Vous recevez cet e-mail parce que un code de connexion a été demandé pour cette adresse sur INFLUXX. Il ne s'agit pas d'un e-mail commercial.",
     ]);
   });
 
   it("writes the English text, the phrase kept as shown on the page (RG129)", () => {
     const { subject, text } = render({ locale: "en", phrase: "ancre lune" });
-    expect(subject).toBe("Your INFLUX sign-in code");
+    expect(subject).toBe("Your INFLUXX sign-in code");
     expect(text).toContain("Matching phrase: ancre lune");
     expect(text).toContain(
       "Request received on September 28, 2026 at 9:05 PM (UTC) from Firefox on Windows.",
     );
     expect(text).toContain(
-      "You are receiving this email because a sign-in code was requested for this address on INFLUX.",
+      "You are receiving this email because a sign-in code was requested for this address on INFLUXX.",
     );
   });
 

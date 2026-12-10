@@ -647,7 +647,7 @@ export function buildServer(
     store: objectStore,
   });
 
-  // The brand's private shortlists and its request for a selection by the INFLUX team (docs/mvp/10;
+  // The brand's private shortlists and its request for a selection by the INFLUXX team (docs/mvp/10;
   // jalon L3F commit 08), through the doors of the schema search (0324, 0325): no Storage, no outbox.
   registerShortlistRoutes(app, {
     database,

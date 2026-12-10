@@ -6,7 +6,7 @@
 > `messaging-spec` (apartés, par renvoi), `backoffice-ops` (niveaux de confirmation, par renvoi).
 >
 > **Ce que ce document produit :** la **carte des références de comportement** par surface, les
-> **sept principes** propres à INFLUX qu'aucune référence ne fournit, les **niveaux de
+> **sept principes** propres à INFLUXX qu'aucune référence ne fournit, les **niveaux de
 > confirmation** des actions, la **règle de provenance des montants**, la **conception UX des
 > apartés** (D47), les **angles morts** du dark theme et, depuis D73, la **charte KEO Emerald des
 > espaces connectés** (§11 : correspondance des tokens, contrastes, typographie, ce qu'on ne prend
@@ -44,7 +44,7 @@ cohérent.
 `tokens-backoffice.css` (`17b` §6.5). Depuis D73, les mêmes noms de rôle portent deux jeux de
 valeurs selon le registre : vitrine (D6, D59) et espaces connectés (KEO Emerald, §11.3).
 
-**Test en revue :** *sans le logo, reconnaît-on INFLUX, ou la référence ?* Un écran où l'on
+**Test en revue :** *sans le logo, reconnaît-on INFLUXX, ou la référence ?* Un écran où l'on
 reconnaît Linear est refusé, même s'il n'utilise que des tokens.
 
 ---
@@ -68,13 +68,13 @@ Chaque ligne dit **ce qu'on prend** et, aussi important, **ce qu'on ne prend pas
 
 | Surface | Référence de comportement | Ce qu'on prend | Ce qu'on ne prend pas | Spécifié dans |
 |---|---|---|---|---|
-| **Landing** | wekollab.fr (fonction des blocs) ; Vercel (grille de sobriété) | Compréhension en 10 s, deux portes d'entrée, un bouton principal par section, animations courtes à l'entrée | Le monochrome sans visages : INFLUX vend une relation humaine, pas un outil de développeur | `docs/landing-page/02` ; direction d'effets : D59 |
+| **Landing** | wekollab.fr (fonction des blocs) ; Vercel (grille de sobriété) | Compréhension en 10 s, deux portes d'entrée, un bouton principal par section, animations courtes à l'entrée | Le monochrome sans visages : INFLUXX vend une relation humaine, pas un outil de développeur | `docs/landing-page/02` ; direction d'effets : D59 |
 | **Espace créateur** (mobile) | Les statistiques pro d'Instagram et de TikTok ; Malt | La **forme et le vocabulaire** des chiffres d'audience que le créateur lit déjà chaque jour ; la candidature courte ; la complétude de profil | La complétude gamifiée (pourcentage flatteur) : elle reste **factuelle** (`07` RG90) | `17` §5 |
 | **Recherche côté marque** | Airbnb | Filtres + liste + fiche ; **l'emplacement approximatif avant réservation, exact après** = les tranches avant la révélation ; badges de confiance | La photo, le compteur exact de résultats, le contact direct (`17` §1.2) | `17` §4.4, §7.1 |
 | **Double acceptation et révélation** | L'invitation LinkedIn ; le « match » réciproque | Accepter ou décliner une proposition nommée ; révélation **simultanée** à la seconde acceptation (D45) | Le ton ludique, l'animation festive, le geste de balayage | `17` §7.2 |
 | **Messagerie, côté membres** | Messageries grand public (bulles) ; Slack Connect | Des bulles familières ; **l'organisation écrite à côté de chaque nom** | La palette WhatsApp, les pièces jointes libres, les liens cliquables (`12` RG36, RG41) | `17` §4.7 ; apartés : §7 |
 | **Messagerie, côté commercial** | Intercom, Front | La zone de saisie qui **bascule visiblement** entre « répondre » et « note interne » ; attribution et délai visibles | Les réponses automatiques : le commercial écrit lui-même, nommé | `17b` §3.4.b ; apartés : §7 |
-| **Files du backoffice** | Linear | File au clavier (`j`/`k`), filtres en puces, statuts écrits, détail sans perdre la file | Les gris très pâles (sous le contraste AA) ; le tri individuel : INFLUX partage ses files avec **verrou de prise en charge** | `17b` §4.1, §4.2, §4.11 |
+| **Files du backoffice** | Linear | File au clavier (`j`/`k`), filtres en puces, statuts écrits, détail sans perdre la file | Les gris très pâles (sous le contraste AA) ; le tri individuel : INFLUXX partage ses files avec **verrou de prise en charge** | `17b` §4.1, §4.2, §4.11 |
 | **Affaires et pipeline** | Pipedrive ou Attio (pipeline) ; Stripe (montants) | Colonnes par étape, fiche + fil d'activité ; chiffres tabulaires, devise écrite, chronologie, badges sobres | La **décomposition calculée** montant → frais → net ; tout pourcentage | `14`, `17b` ; §6 ici |
 | **Actions rapides** | Raycast | `⌘K` partout, action sans changer d'écran, raccourci affiché dans le libellé du bouton | L'exécution sans confirmation : voir les trois niveaux, §5 | `17b` §1.5, §4.11 |
 | **Navigation des espaces connectés** (desktop) — *D73, 2026-10-28* | Railway (tableau de bord ; observé dans le produit, la documentation publique ne décrit pas la barre latérale) | Colonne **fixe à gauche, pleine hauteur, à filet**, qui défile seule ; **en-tête de colonne qui dit où l'on est** ; items **icône + libellé** sur une ligne, état actif par surface remplie ; **pied de colonne** (aide, compte) ; pages d'une rubrique en **sous-menu de la colonne**, ouvert sur la rubrique active (D74, 2026-10-29 ; amende D73, qui les plaçait en liens en tête de contenu) ; au backoffice, `⌘K` et « `g` puis touche » | Le **sélecteur** d'espace de travail, de projet ou d'environnement (un rôle par compte, D41 ; au backoffice l'environnement est un marqueur écrit, jamais un sélecteur) ; le **repli en icônes** (libellés obligatoires, `17` §2.2 ; aucun stockage pour mémoriser un repli, D37) ; l'**accent violet** de Railway (le violet est réservé à la vue identifiée, `17b` §6.2) ; l'esthétique développeur (monospace partout, canevas) ; les actions révélées au seul survol | `17` §2.2, §2.3 ; `17b` §1.7 ; §11 |
@@ -94,7 +94,7 @@ sert à comprendre les conventions du métier, jamais à en copier l'apparence.
 
 ---
 
-## 4. Sept principes propres à INFLUX
+## 4. Sept principes propres à INFLUXX
 
 Aucune référence ne les fournit : ils viennent du modèle de place de marché courtée.
 
@@ -104,7 +104,7 @@ Aucune référence ne les fournit : ils viennent du modèle de place de marché 
 | **P2** | **Chaque zone de saisie annonce qui lira le message** | Avec le fil commun, deux apartés et la note interne, le commercial a **quatre audiences** dans un seul écran | La phrase d'audience nomme les lecteurs, est visible sans interaction et change avec le canal | `17b` §3.4.b ; §7 |
 | **P3** | **Chaque montant dit qui l'a saisi et quand** | Au MVP, rien n'est calculé : un montant sans auteur ressemble à un résultat de calcul | Aucun montant sans auteur et date au backoffice ; aucun taux ; aucun montant déduit d'un taux | `CLAUDE.md` §2, `14` RG73 ; §6 |
 | **P4** | **La révélation est un moment, pas un changement d'état** | C'est l'instant le plus sensible du produit et le fait générateur de la créance | Écran plein, humain nommé, horodatage affiché ; jamais une carte qui se dévoile en rafraîchissant une liste | D45, `17` §7.2 |
-| **P5** | **Le commercial est une personne** | Son métier *est* le produit ; un logo ne négocie pas | Partout où il agit : « Prénom — INFLUX », rôle écrit, photo **facultative, au choix de l'agent** (sinon initiales) ; jamais signé « l'équipe » dans une mise en relation | `12` RG5, RG7 |
+| **P5** | **Le commercial est une personne** | Son métier *est* le produit ; un logo ne négocie pas | Partout où il agit : « Prénom — INFLUXX », rôle écrit, photo **facultative, au choix de l'agent** (sinon initiales) ; jamais signé « l'équipe » dans une mise en relation | `12` RG5, RG7 |
 | **P6** | **Le délai est promis et visible** | Un délai affiché puis tenu construit la confiance ; un silence la détruit | Tout état d'attente dit **qui** doit agir et **avant quand** | D39, D45, D49, `10` RG52 |
 | **P7** | **La couleur ne porte jamais seule une information** | Daltonisme, impression, capture recadrée | Chaque état a un texte ou une forme ; la couleur ne fait que renforcer | `CLAUDE.md` §4 |
 
@@ -112,7 +112,7 @@ Aucune référence ne les fournit : ils viennent du modèle de place de marché 
 
 ## 5. Trois niveaux de confirmation
 
-Raycast confirme le moins possible. Chez INFLUX, presque tout est journalisé et beaucoup d'actions
+Raycast confirme le moins possible. Chez INFLUXX, presque tout est journalisé et beaucoup d'actions
 sont visibles d'un membre. Le niveau dépend de la **portée** de l'action, pas de sa fréquence.
 
 | Niveau | Portée | Exemples | Traitement |
@@ -193,18 +193,18 @@ décisions la préviennent.
 Mobile 375 — onglet privé ouvert
 ┌───────────────────────────────────────────┐
 │ [◁]  MER-2026-000123 · Rentrée beauté     │  en-tête permanent (17 §4.7),
-│      Marque Alpha · Thomas — INFLUX       │  inchangé
+│      Marque Alpha · Thomas — INFLUXX       │  inchangé
 ├───────────────────────────────────────────┤
-│ À trois │ [i:lock] Vous et INFLUX · 2 │ Documents │  onglets : libellé écrit,
+│ À trois │ [i:lock] Vous et INFLUXX · 2 │ Documents │  onglets : libellé écrit,
 │         └━━━━━━━━━━━━━━━━━━━━━━━━━━━━┘            │  non-lus en chiffres
 ├───────────────────────────────────────────┤
-│ [i:lock] Échange privé avec INFLUX.       │  bandeau fixe, ne défile pas
+│ [i:lock] Échange privé avec INFLUXX.       │  bandeau fixe, ne défile pas
 │ Marque Alpha ne voit pas ces messages.    │  jamais « seuls vous et… »
-│ Suivi par : Thomas — INFLUX               │  (12 RG142)
+│ Suivi par : Thomas — INFLUXX               │  (12 RG142)
 │            [· Qui peut lire cet échange ?] │
 ├───────────────────────────────────────────┤
 │ ┌─────────────────────────┐               │
-│ │ Thomas — INFLUX [INFLUX]│               │  bulle agent de 17 §4.7
+│ │ Thomas — INFLUXX [INFLUXX]│               │  bulle agent de 17 §4.7
 │ │ Quel est votre tarif    │               │
 │ │ plancher pour 2 reels ? │               │
 │ │ 10 h 12                 │               │
@@ -215,10 +215,10 @@ Mobile 375 — onglet privé ouvert
 │               │ 10 h 20                 │ │  dans un aparté
 │               └─────────────────────────┘ │
 ├───────────────────────────────────────────┤
-│ [i:lock] Lu par Thomas — INFLUX.          │  phrase d'audience, toujours
+│ [i:lock] Lu par Thomas — INFLUXX.          │  phrase d'audience, toujours
 │ Marque Alpha ne le verra pas.             │  visible, au-dessus du champ
 │ ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓ │  cadre 2 px
-│ ┃ Écrire en privé à INFLUX…             ┃ │  color-chat-private-border
+│ ┃ Écrire en privé à INFLUXX…             ┃ │  color-chat-private-border
 │ ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛ │
 │                     [■ Envoyer en privé]  │
 └───────────────────────────────────────────┘
@@ -226,16 +226,16 @@ Mobile 375 — onglet privé ouvert
 
 | Élément | Décision |
 |---|---|
-| Libellé de l'onglet | **« Vous et INFLUX »**, pas le prénom de l'agent : longueur stable, et juste quand plusieurs agents participent (`12` RG116). Les prénoms figurent dans le bandeau et la phrase d'audience |
+| Libellé de l'onglet | **« Vous et INFLUXX »**, pas le prénom de l'agent : longueur stable, et juste quand plusieurs agents participent (`12` RG116). Les prénoms figurent dans le bandeau et la phrase d'audience |
 | Bandeau | Fixe en tête du canal : icône cadenas, phrase qui nomme l'autre partie, **agents participants actifs nommés** (`12` RG129). Lien « Qui peut lire cet échange ? » vers le sixième point de l'information sur la supervision (`12` RG141). **Jamais « seuls vous et … »** : un autre agent peut lire avec motif (`12` RG142) |
 | Onglet « À trois » | Aucune trace d'un aparté donné : ni message système, ni compteur, ni mention (principe 1 de l'additif) |
-| Notifications | « ⟨Prénom⟩ — INFLUX vous a écrit en privé », sans le texte (`12` RG90) |
+| Notifications | « ⟨Prénom⟩ — INFLUXX vous a écrit en privé », sans le texte (`12` RG90) |
 
 ### 7.4 Côté commercial
 
 ```
 ┌ MER-2026-000118 · Conversation ──────────────────────────────────────────── ▮ ┐
-│ ⟨raison sociale⟩  ·  ⟨alias⟩ / ⟨nom réel⟩  ·  INFLUX ⟨Prénom Nom⟩ (vous)       │  17b §3.4.b
+│ ⟨raison sociale⟩  ·  ⟨alias⟩ / ⟨nom réel⟩  ·  INFLUXX ⟨Prénom Nom⟩ (vous)       │  17b §3.4.b
 ├────────────────────────────────────────────────────────────────────────────────┤
 │ À trois · 0 │ [i:lock] ⟨raison sociale⟩ · 1 │ [i:lock] ⟨alias⟩ ✎ brouillon │ Documents │
 ├────────────────────────────────────────────────────────────────────────────────┤
@@ -246,7 +246,7 @@ Mobile 375 — onglet privé ouvert
 │  ┌───────────────────────────────────────┐                                     │
 │  │ ⟨texte brut⟩                           │                                     │
 │  └───────────────────────────────────────┘                                     │
-│                INFLUX · ⟨Prénom Nom⟩ · 13/09 11 h 10                           │
+│                INFLUXX · ⟨Prénom Nom⟩ · 13/09 11 h 10                           │
 │              ┌───────────────────────────────────────┐                         │
 │              │ ⟨texte brut⟩                           │                         │
 │              └───────────────────────────────────────┘                         │
@@ -262,8 +262,8 @@ Mobile 375 — onglet privé ouvert
 | Élément | Décision |
 |---|---|
 | Onglets | Quatre, **toujours dans cet ordre** : À trois · aparté marque · aparté créateur · Documents. Non-lus en chiffres, brouillon signalé par écrit |
-| Alignements | Ceux du fil commun (`17b` §3.4.b) : **marque à gauche, créateur à droite, INFLUX centré**. Dans un aparté, le côté de la bulle suffit à dire avec qui l'on parle |
-| Note interne | Reste une affordance **séparée** du canal (`17b` §3.4.b, `15` RG46), avec sa propre phrase : « Note interne — lue par l'équipe INFLUX seulement, jamais par les membres » |
+| Alignements | Ceux du fil commun (`17b` §3.4.b) : **marque à gauche, créateur à droite, INFLUXX centré**. Dans un aparté, le côté de la bulle suffit à dire avec qui l'on parle |
+| Note interne | Reste une affordance **séparée** du canal (`17b` §3.4.b, `15` RG46), avec sa propre phrase : « Note interne — lue par l'équipe INFLUXX seulement, jamais par les membres » |
 | Clavier | Passage d'onglet par les flèches dans la liste d'onglets (motif ARIA standard). **Aucun raccourci n'envoie dans un autre canal que celui affiché** |
 | Lecture journalisée | Inchangée : l'ouverture d'un aparté par un agent non participant passe par « Lire ce fil (lecture journalisée) » (`17b` §3.4, `12` RG55) |
 
@@ -296,19 +296,19 @@ avec les mêmes textes adaptés.
 | Clé | Français | English |
 |---|---|---|
 | `chat.channel.common.tab` | À trois | All three |
-| `chat.channel.private.tab` | Vous et INFLUX | You & INFLUX |
-| `chat.channel.private.banner` | Échange privé avec INFLUX. {otherParty} ne voit pas ces messages. | Private conversation with INFLUX. {otherParty} can't see these messages. |
+| `chat.channel.private.tab` | Vous et INFLUXX | You & INFLUXX |
+| `chat.channel.private.banner` | Échange privé avec INFLUXX. {otherParty} ne voit pas ces messages. | Private conversation with INFLUXX. {otherParty} can't see these messages. |
 | `chat.channel.private.followedBy` | Suivi par : {agentNames} | Followed by: {agentNames} |
 | `chat.channel.private.whoCanRead` | Qui peut lire cet échange ? | Who can read this conversation? |
 | `chat.composer.audience.common` | Lu par {otherParty} et {agentNames}. | Read by {otherParty} and {agentNames}. |
 | `chat.composer.audience.private` | Lu par {agentNames}. {otherParty} ne le verra pas. | Read by {agentNames}. {otherParty} won't see it. |
-| `chat.paused.privateHint` | La conversation est en pause. Vous pouvez toujours écrire en privé à INFLUX. | This conversation is paused. You can still write privately to INFLUX. |
-| `chat.composer.placeholder.private` | Écrire en privé à INFLUX… | Write privately to INFLUX… |
+| `chat.paused.privateHint` | La conversation est en pause. Vous pouvez toujours écrire en privé à INFLUXX. | This conversation is paused. You can still write privately to INFLUXX. |
+| `chat.composer.placeholder.private` | Écrire en privé à INFLUXX… | Write privately to INFLUXX… |
 | `chat.composer.send.private` | Envoyer en privé | Send privately |
 | `chat.channel.draftMarker` | brouillon | draft |
-| `chat.channel.private.empty.advertiser` | Dites ici à INFLUX ce que vous ne direz pas devant le créateur : votre budget maximum, une hésitation, une question. | Tell INFLUX here what you'd rather not say in front of the creator: your top budget, a doubt, a question. |
-| `chat.channel.private.empty.creator` | Dites ici à INFLUX ce que vous ne direz pas devant la marque : votre tarif plancher, une hésitation, une question. | Tell INFLUX here what you'd rather not say in front of the brand: your lowest rate, a doubt, a question. |
-| `chat.notification.private` | {agentName} — INFLUX vous a écrit en privé | {agentName} — INFLUX sent you a private message |
+| `chat.channel.private.empty.advertiser` | Dites ici à INFLUXX ce que vous ne direz pas devant le créateur : votre budget maximum, une hésitation, une question. | Tell INFLUXX here what you'd rather not say in front of the creator: your top budget, a doubt, a question. |
+| `chat.channel.private.empty.creator` | Dites ici à INFLUXX ce que vous ne direz pas devant la marque : votre tarif plancher, une hésitation, une question. | Tell INFLUXX here what you'd rather not say in front of the brand: your lowest rate, a doubt, a question. |
+| `chat.notification.private` | {agentName} — INFLUXX vous a écrit en privé | {agentName} — INFLUXX sent you a private message |
 
 ### 7.8 Accessibilité
 
@@ -334,7 +334,7 @@ avec les mêmes textes adaptés.
 | **Vert d'action / vert de succès** | Un badge « Acceptée » vert ressemble à un bouton | Séparés dans les tokens (succès en sarcelle) ; `CLAUDE.md` §4 aligné le 2026-09-24 (Q5) | Fondateur | Fait |
 | **Maquette** | La messagerie de la maquette reprend la palette de WhatsApp Web, en dur : l'écran central du modèle ressemble à une autre marque devant les partenaires | À corriger si `chef-de-projet` juge que cela fausse la vision présentée (`CLAUDE.md` §12) | `chef-de-projet` | Avant les démonstrations |
 | **Émeraude et sarcelle** *(D73)* | Le vert KEO `#1dd68a` (teinte 155°) n'est qu'à 17° de la sarcelle de succès `#2dd4bf` (172°), contre 28° avec le vert de la vitrine | **Tranché le 2026-10-28** : sous KEO, succès `#3ccfcf` (180°, écart 25°), valeur de la palette KEO ; seuil de 20° vérifié par la garde G3d ; la forme reste un second séparateur (le plein est réservé à l'action) (§11.3) | `expert-ux` | Fait |
-| **Ressemblance avec Spotify** *(D73)* | Vert vif sur noir et pilules : on reconnaît la référence avant INFLUX | Halo, ombre lumineuse du bouton, agrandissement et soulèvement gardés, panneaux flottants si pertinents (F6, fondateur, 2026-10-29) ; signatures INFLUX mises en avant (§11.7) | `expert-ux` | Jalon DS |
+| **Ressemblance avec Spotify** *(D73)* | Vert vif sur noir et pilules : on reconnaît la référence avant INFLUXX | Halo, ombre lumineuse du bouton, agrandissement et soulèvement gardés, panneaux flottants si pertinents (F6, fondateur, 2026-10-29) ; signatures INFLUXX mises en avant (§11.7) | `expert-ux` | Jalon DS |
 | **Deux verts de marque** *(D73)* | Vitrine `#29e075`, espaces `#1dd68a`, sur deux écrans consécutifs (porte, puis inscription) | **Tranché le 2026-10-29 (F2)** : un seul vert, `#1dd68a`, vitrine comprise (commit DS-14, revue visuelle D59) | Fondateur | Fait |
 | **Polices sur 4G** *(D73)* | Deux familles web au lieu de la police système : poids au premier affichage, saut de mise en page | Fichiers variables auto-hébergés, sous-ensembles latins, métriques de repli ajustées, chargés par les seuls gabarits KEO (§11.5) ; poids mesuré au jalon | `dev-react-node` + `expert-ux` | Jalon DS |
 
@@ -444,7 +444,7 @@ Revue visuelle D59 avant la mise en ligne de la vitrine.
 | Densité propre à chaque registre ; mobile-first des espaces membres ; lignes de 36 px au backoffice | §2 |
 | Tokens seuls, aucune valeur en dur | CA22, G3 |
 
-### 11.3 Correspondance KEO → tokens INFLUX
+### 11.3 Correspondance KEO → tokens INFLUXX
 
 Les noms par rôle existants sont conservés. **Origine** : *KEO* = valeur de `keo-emerald.css` ;
 *validée* = valeur déjà arbitrée ; *alias* = renvoi à un autre token ; *(nouveau)* = nom créé par
@@ -481,7 +481,7 @@ D73. La colonne **Écart** signale chaque rôle où l'affectation diffère de la
 | `color-text-on-action`, `-on-accent` | `#04150d` | KEO `brand-on-primary` | Texte sur le vert | — |
 | `color-text-inverse` | `#07130d` | KEO | Chiffre de la pastille de compteur | — |
 | `color-text-brand` | `#1dd68a` | KEO | Mot-clé, lien au survol ; jamais en texte courant ni sur un montant | — |
-| `color-text-brand-strong` | `#4de4a6` | KEO (`hover`) | Texte vert posé sur `brand-subtle-bg` | Affectation INFLUX |
+| `color-text-brand-strong` | `#4de4a6` | KEO (`hover`) | Texte vert posé sur `brand-subtle-bg` | Affectation INFLUXX |
 | `color-text-on-danger` | alias `text-primary` | D72 | Texte du bouton rouge | — |
 
 **Surfaces** (échelle KEO `bg`, `surface-1` à `surface-5` → rôles)
@@ -900,7 +900,7 @@ montants, « Brouillon sauvegardé automatiquement ».
 | K1 | Succès `#4ade80` | Vert, à 13° du vert de marque : un état « Acceptée » ressemblerait à un bouton (§8, D6) | Sarcelle `#3ccfcf` (180°, valeur KEO réaffectée, §11.3) |
 | K2 | Erreur `#ff5a5f` et fond `rgba(…, .14)` | Rouge translucide interdit (D72, G3b) | Rouge opaque de D72 |
 | K3 | Fonds « subtils » en `rgba` (marque, succès, alerte, info) et contours `rgba(…, .3)` | Une teinte translucide change de valeur selon la surface : contraste imprévisible, invérifiable une fois pour toutes | Fonds et contours opaques déjà validés |
-| K4 | Badge « Séquestre INFLUX », `platform-escrow` `#3ccfcf` | Aucun encaissement au MVP (A1 ; D7 et D23 en V2) : « séquestre » promet une garde de fonds qui n'existe pas, activité réglementée de surcroît | Rien. Les montants suivent §6. La teinte `#3ccfcf`, elle, devient le succès (K1) |
+| K4 | Badge « Séquestre INFLUXX », `platform-escrow` `#3ccfcf` | Aucun encaissement au MVP (A1 ; D7 et D23 en V2) : « séquestre » promet une garde de fonds qui n'existe pas, activité réglementée de surcroît | Rien. Les montants suivent §6. La teinte `#3ccfcf`, elle, devient le succès (K1) |
 | K5 | « Match brief : Audience B2B SaaS compatible » et son point bleu | Pas de matching au MVP (D11) ; une suggestion dit « Proposé car : … » avec des raisons vérifiables (`10` RG41) ; point de couleur seul (P7) | « Proposé car : … » quand la suggestion existera |
 | K6 | Émoji cadenas dans l'onglet d'aparté | Rendu variable selon le système, hors tokens, nom accessible imprévisible | Icône `lucide` `lock`, décorative, et texte (§7) |
 | K7 | Commission convenue en vert | Un montant vert se lit comme un gain ou un lien | `text-primary`, chiffres tabulaires, provenance (§6, `17b` §4.10) |
@@ -908,7 +908,7 @@ montants, « Brouillon sauvegardé automatiquement ».
 | K9 | Agrandissement au survol, réduction à l'appui, carte qui se soulève, `transition: all` | Agrandissement, soulèvement et **réduction à l'appui reprise** (F6, 2026-10-29 ; D75 RK-2) ; dans la maquette, non coupés par `prefers-reduced-motion`, en `transition: all`, avec décalage de mise en page : `transition: all` **toujours écarté** | Agrandissement 1,03 et réduction 0,98 des boutons, soulèvement des cartes, sous `motion-safe:`, transitions nommées, sans décalage (§11.5) |
 | K10 | Textes en 11 px (surtitres, provenance, légendes) | Sous le plancher de 12 px, en gris et en capitales de surcroît | `text-xs` minimum ; surtitre en Manrope 700 capitales, **`text-secondary`** (D75), jamais vert |
 | K11 | Carte anonymisée avec « 14 vidéos » et « 420 / post » exacts, « Rythme » en vert, identifiant `#CRT-84920` | Avant la révélation, métriques en tranches (D61, `10` F24-F25) ; une carte se réfère à un alias, jamais à un identifiant de compte (`10` RG65) | Tranches, alias, `text-primary` |
-| K12 | Badge « Vérifié INFLUX » générique, près du titre | Badge par réseau, daté, avec ce qu'il n'affirme pas (`08` RG4, RG10) ; une coche bleue près d'un nom imite celle des réseaux sociaux | Badge vérifié (§11.3, §11.8) |
+| K12 | Badge « Vérifié INFLUXX » générique, près du titre | Badge par réseau, daté, avec ce qu'il n'affirme pas (`08` RG4, RG10) ; une coche bleue près d'un nom imite celle des réseaux sociaux | Badge vérifié (§11.3, §11.8) |
 | K13 | Noms de marque et de créateur colorés (sable, rose) dans le tableau | Rôle porté par la couleur d'un nom : bruit sur huit heures, déjà refusé pour la messagerie (§3.1) | Point de rôle et rôle écrit, noms en `text-primary` |
 | K14 | Filet gauche vert de 4 px sur une ligne | 4 px à gauche est la forme de la vue identifiée (`17b` §4.9) | Filet de 2 px `brand-primary` (`17b` §4.1) |
 | K15 | « VUE IDENTIFIÉE » en pastille, dans un coin | Une pastille se perd sur une capture recadrée | Barre de 4 px sur la zone et chapeau écrit, violet conservé |
@@ -917,16 +917,16 @@ montants, « Brouillon sauvegardé automatiquement ».
 | K18 | Focus du champ par bordure verte, `outline: none` | Indicateur de focus supprimé (WCAG 2.4.7) | Anneau `focus-ring` ; contour `border-strong` des champs ; **confirmé par D75** (RK-14) |
 | K19 | Polices et Tailwind chargés depuis des CDN tiers | Sécurité de contenu, adresse IP transmise à un tiers, poids sur 4G | Polices auto-hébergées, Tailwind compilé |
 | K20 | Valeurs hexadécimales dans les classes, classes `spotify-*`, surfaces numérotées | CA22, G3 ; nommage par référence ou par numéro au lieu du rôle | Tokens par rôle |
-| K21 | « Rencontre directe », « Zéro commission cachée », « INFLUX MARKETPLACE » | Contraire au modèle courté (D45) et au discours du pilote (D48) | Hors périmètre (vitrine, `expert-marketing`) |
+| K21 | « Rencontre directe », « Zéro commission cachée », « INFLUXX MARKETPLACE » | Contraire au modèle courté (D45) et au discours du pilote (D48) | Hors périmètre (vitrine, `expert-marketing`) |
 | K22 | Colonne « Délai SLA » | Jargon | « Échéance » |
 | K23 | `surface-5`, `neutral-border-strong`, `platform-available`, `data-4` à `data-6` | Sans usage, ou en conflit (vert d'état, couleurs de rôle, couleur du succès) | Non repris (§11.3) |
 
-### 11.7 Test du logo : INFLUX, pas Spotify
+### 11.7 Test du logo : INFLUXX, pas Spotify
 
 La maquette se dit « inspirée de Spotify ». Le fondateur en a choisi la palette et les formes, pas la
-ressemblance. Test de §1 : *sans le logo, reconnaît-on INFLUX ou Spotify ?*
+ressemblance. Test de §1 : *sans le logo, reconnaît-on INFLUXX ou Spotify ?*
 
-| Signature de Spotify | Dans la maquette | Traitement INFLUX |
+| Signature de Spotify | Dans la maquette | Traitement INFLUXX |
 |---|---|---|
 | Vert vif sur noir | `#1dd68a` sur `#0a0b0a` | Gardé (choix du fondateur). Plus émeraude (155° contre 141° pour le vert de Spotify), et **rare** : action principale, indicateur d'item actif, sélection ; jamais en texte courant, sur un montant ou un état |
 | Panneaux arrondis flottants séparés par des gouttières noires | Cartes partout | Autorisés là où ils sont pertinents (choix du fondateur, F6), jugés par `expert-ux` écran par écran ; la colonne de navigation garde son gabarit (`17` §2.2) tant que la relecture de DS-6 ne le change pas |
@@ -935,11 +935,11 @@ ressemblance. Test de §1 : *sans le logo, reconnaît-on INFLUX ou Spotify ?*
 | La grande pilule verte comme geste central | Bouton principal | Gardée : une seule action principale par écran, libellé verbe + objet, ombre lumineuse par token (F6) |
 | Grilles de vignettes carrées | — | Les espaces montrent des listes, des tableaux et des personnes nommées |
 
-**Ce qui signe INFLUX** et doit se voir sur chaque gabarit : le commercial nommé (« Prénom —
-INFLUX », P5), les statuts écrits et datés (P6), la provenance à côté de chaque montant (P3), la paire
+**Ce qui signe INFLUXX** et doit se voir sur chaque gabarit : le commercial nommé (« Prénom —
+INFLUXX », P5), les statuts écrits et datés (P6), la provenance à côté de chaque montant (P3), la paire
 de couleurs de rôle en marque visuelle, la barre violette de la vue identifiée au backoffice. Avant
 le Lot 4 *(L2AU-1 à L2AU-3, test du logo de L2A)* : la ligne de médiation sous le `h1` de l'écran 1
-(« Un commercial INFLUX vous accompagne jusqu'à la mise en relation », sans délai), la pastille de
+(« Un commercial INFLUXX vous accompagne jusqu'à la mise en relation », sans délai), la pastille de
 rôle de l'en-tête à toutes les largeurs, et des liens soulignés (WCAG 1.4.1), jamais tenus par la
 seule graisse.
 
@@ -950,7 +950,7 @@ jamais vert** ; commercial nommé et statuts datés **visibles au premier écran
 du logo refait par `expert-ux` en fin de jalon RK.
 
 **En revue :** une capture de chaque gabarit, logo masqué, montrée à deux personnes extérieures au
-projet. Si l'une cite Spotify en premier, on renforce d'abord les signatures INFLUX ; retirer un effet
+projet. Si l'une cite Spotify en premier, on renforce d'abord les signatures INFLUXX ; retirer un effet
 gardé par le fondateur (F6) ou une couleur revient au fondateur.
 
 ### 11.8 Gabarits et composants
@@ -964,7 +964,7 @@ gardé par le fondateur (F6) ou une couleur revient au fondateur.
 | Backoffice, poste de travail (≥ 1 024 px) : rail, bande de tête, lignes de 36 px | `17b` §1.7 |
 | Backoffice de 768 à 1 023 px : backoffice complet, navigation en liste horizontale compacte sous la bande. *(RU-19, D88)* La bande existante reste, compteurs compris ; ces largeurs du backoffice sont **hors comparaison** aux maquettes (N1 à N3, `18` §12.8) | `17b` §1.7 |
 | Backoffice sous 768 px de large ou 500 px de haut (F7) : écran « poste de travail » jusqu'aux vues D58 ; *(RU-20, D88)* comportement ci-dessous | `17b` §1.7 |
-| Page autonome KEO (inscription, connexion, déconnecté, compte supprimé, CGU à ré-accepter) : INFLUX et langue en tête, une colonne `container-narrow`, aucune navigation. Les pages légales publiques gardent le gabarit de la vitrine | `17` §3, §6.7 |
+| Page autonome KEO (inscription, connexion, déconnecté, compte supprimé, CGU à ré-accepter) : INFLUXX et langue en tête, une colonne `container-narrow`, aucune navigation. Les pages légales publiques gardent le gabarit de la vitrine | `17` §3, §6.7 |
 
 Règles communes (arbitrées par `chef-de-projet` le 2026-10-28) : **un seul `<nav>` « Navigation
 principale », rendu une fois et restylé par le CSS** selon la largeur (`02` §21.5), sans détection de

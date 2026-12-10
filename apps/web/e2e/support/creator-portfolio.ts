@@ -198,7 +198,7 @@ export async function declareCity(page: Page, city: string): Promise<void> {
   expect(changed.ok()).toBe(true);
 }
 
-/** The values only INFLUX reads on a creator (RUBS-4): written by `seedInternalValues`, absent from every card (RUFS-5). */
+/** The values only INFLUXX reads on a creator (RUBS-4): written by `seedInternalValues`, absent from every card (RUFS-5). */
 export const INTERNAL_VALUES = [
   "Prenomsecret",
   "Nomsecret",

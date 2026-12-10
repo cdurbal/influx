@@ -152,7 +152,7 @@ describe("L3C-U9.2: the cycle and the internal block (09 RG3, RG83, D48, D78)", 
     expect(shown[t.cycle.closedAt]).toBeUndefined();
   });
 
-  it("a campaign paused by INFLUX says since when and who asked; a closed one says when", () => {
+  it("a campaign paused by INFLUXX says since when and who asked; a closed one says when", () => {
     const paused = labelled(
       cycleFacts(
         record(
@@ -169,7 +169,7 @@ describe("L3C-U9.2: the cycle and the internal block (09 RG3, RG83, D48, D78)", 
       ),
     );
     expect(paused[t.cycle.status]).toBe("en pause");
-    expect(paused[t.cycle.pauseOrigin]).toBe("INFLUX");
+    expect(paused[t.cycle.pauseOrigin]).toBe("INFLUXX");
     expect(paused[t.cycle.owner]).toBe("Alice");
     expect(paused[t.cycle.snapshot]).toBe("version 2");
     const closed = labelled(

@@ -1,4 +1,4 @@
-// The brand's request for a selection by the INFLUX team, from the answer of the door of the base to the
+// The brand's request for a selection by the INFLUXX team, from the answer of the door of the base to the
 // strict contract (docs/mvp/10 RG61, CA39, CA64; D45, D46; jalons/l3f/modele.md §6, §8; fiche
 // invariants 6, 10). The door's answer is checked WHOLE and strict before anything is chosen from it:
 // `requested` carries the deadline of the team's answer and nothing else (no identifier of the request,

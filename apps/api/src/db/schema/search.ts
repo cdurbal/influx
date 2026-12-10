@@ -197,7 +197,7 @@ export const shortlistItems = searchSchema.table(
 );
 
 /**
- * 0325: the brand's requests for a selection by the INFLUX team (l3f/modele.md §6; 10 RG61): every
+ * 0325: the brand's requests for a selection by the INFLUXX team (l3f/modele.md §6; 10 RG61): every
  * criterion, the campaign, the language, the deadline of queue 9; the message read by agents alone.
  * 0330 (l3g/modele.md §5): the claim and the closure of queue 9 (reason, agent, date; note iff other).
  */

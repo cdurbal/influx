@@ -22,7 +22,7 @@ const ADVERTISER = {
   marketingConsent: true,
   consentWordingKey: CONSENT_WORDING_KEYS.advertiser,
   consentWording:
-    "I agree that INFLUX records my details in Brevo and Apollo.io.",
+    "I agree that INFLUXX records my details in Brevo and Apollo.io.",
   displayLocale: "en",
 } as const;
 
@@ -37,7 +37,7 @@ const CREATOR = {
   marketingConsent: true,
   consentWordingKey: CONSENT_WORDING_KEYS.creator,
   consentWording:
-    "J'accepte qu'INFLUX enregistre mes coordonnées dans Brevo et Apollo.io.",
+    "J'accepte qu'INFLUXX enregistre mes coordonnées dans Brevo et Apollo.io.",
   displayLocale: "fr",
 } as const;
 

@@ -9,7 +9,7 @@
   "hub": {
     "return": "Revenir à mes vérifications",
     "title": "Mes vérifications",
-    "lead": "Un badge dit ce qu'un agent INFLUX a constaté lui-même, sur pièce, à une date donnée. Il s'affiche à côté du réseau concerné.",
+    "lead": "Un badge dit ce qu'un agent INFLUXX a constaté lui-même, sur pièce, à une date donnée. Il s'affiche à côté du réseau concerné.",
     "due": {
       "title": "{count, plural, one {# vérification demande votre attention} other {# vérifications demandent votre attention}}",
       "resume": "{network} : {level, select, audience {dépôt à reprendre} other {vérification du compte à reprendre}}",
@@ -38,25 +38,25 @@
     "badge": {
       "accountVerified": {
         "label": "Compte vérifié — {network}, le {date}",
-        "help": "INFLUX a constaté que ce compte appartient au créateur inscrit."
+        "help": "INFLUXX a constaté que ce compte appartient au créateur inscrit."
       },
       "audienceVerified": {
         "label": "Audience vérifiée — {network}, le {date}",
-        "help": "Chiffres constatés par INFLUX sur le tableau de bord {network}, période du {start} au {end}. INFLUX ne se prononce pas sur l'authenticité des abonnés."
+        "help": "Chiffres constatés par INFLUXX sur le tableau de bord {network}, période du {start} au {end}. INFLUXX ne se prononce pas sur l'authenticité des abonnés."
       },
       "toRefresh": "Audience vérifiée le {date} — vérification à rafraîchir.",
       "toReconfirm": "Compte vérifié le {date} — à reconfirmer après un changement d'identifiant.",
       "brandVerified": {
-        "help": "INFLUX a constaté, à la date affichée, que cette marque contrôle son domaine et que son immatriculation existe dans un registre public. INFLUX ne se prononce ni sur sa solvabilité, ni sur la qualité de ses campagnes."
+        "help": "INFLUXX a constaté, à la date affichée, que cette marque contrôle son domaine et que son immatriculation existe dans un registre public. INFLUXX ne se prononce ni sur sa solvabilité, ni sur la qualité de ses campagnes."
       }
     },
     "figures": {
-      "observed": "Constaté par INFLUX le {date}.",
+      "observed": "Constaté par INFLUXX le {date}.",
       "declared": "Déclaré par le créateur le {date}."
     },
     "ownership": {
       "instructions": "Collez ce code dans la biographie de votre compte {network}. Nous le constatons nous-mêmes en ligne. Vous pourrez le retirer dès que le constat est enregistré.",
-      "neverAsk": "INFLUX ne vous demandera jamais votre mot de passe, ni un accès à votre compte, ni un code reçu par message.",
+      "neverAsk": "INFLUXX ne vous demandera jamais votre mot de passe, ni un accès à votre compte, ni un code reçu par message.",
       "codeExpiry": "Ce code est valable jusqu'au {date}."
     },
     "evidence": {
@@ -75,7 +75,7 @@
       "removed": "Votre audience vérifiée a expiré. Vos chiffres sont de nouveau affichés comme déclarés."
     },
     "reconfirm": {
-      "notice": "Vous avez modifié l'identifiant de votre compte {network}. Pour conserver votre badge, refaites la preuve de propriété depuis votre espace INFLUX."
+      "notice": "Vous avez modifié l'identifiant de votre compte {network}. Pour conserver votre badge, refaites la preuve de propriété depuis votre espace INFLUXX."
     },
     "revoked": {
       "notice": "Votre badge a été retiré : {reason}"
@@ -84,7 +84,7 @@
       "open": "Vous pouvez contester cette décision pendant 30 jours."
     },
     "advertiser": {
-      "disclaimer": "Ce badge indique qu'un chiffre a été constaté sur pièce par INFLUX à la date affichée. Il ne garantit ni l'authenticité des abonnés, ni les résultats d'une campagne."
+      "disclaimer": "Ce badge indique qu'un chiffre a été constaté sur pièce par INFLUXX à la date affichée. Il ne garantit ni l'authenticité des abonnés, ni les résultats d'une campagne."
     }
   },
   "line": {
@@ -96,7 +96,7 @@
     "audience": "Audience",
     "needIdentifier": "Renseignez d'abord le pseudo et le lien de ce compte : sans eux, l'agent ne sait pas où chercher le code.",
     "absent": {
-      "account": "Pas encore vérifié. Un agent INFLUX constate que ce compte vous appartient en lisant un code sur votre profil public.",
+      "account": "Pas encore vérifié. Un agent INFLUXX constate que ce compte vous appartient en lisant un code sur votre profil public.",
       "audience": "Pas encore vérifiée.",
       "audienceNeedsAccount": "L'audience se vérifie une fois la propriété du compte constatée sur ce réseau."
     },
@@ -120,8 +120,8 @@
       "forged_evidence": "Une pièce ou une information fournie pour cette vérification s'est révélée inexacte.",
       "account_closed": "Le compte de réseau social concerné a été supprimé, fermé ou n'est plus accessible.",
       "owner_changed": "Le compte de réseau social concerné a changé de titulaire.",
-      "terms_breach": "Votre profil ne respecte pas les conditions d'utilisation d'INFLUX.",
-      "influx_error": "INFLUX a accordé ce badge par erreur. Vous n'y êtes pour rien et nous vous présentons nos excuses.",
+      "terms_breach": "Votre profil ne respecte pas les conditions d'utilisation d'INFLUXX.",
+      "influx_error": "INFLUXX a accordé ce badge par erreur. Vous n'y êtes pour rien et nous vous présentons nos excuses.",
       "company_dissolved": "La société a été radiée du registre public.",
       "domain_transferred": "Le domaine de votre site a changé de titulaire."
     }
@@ -149,7 +149,7 @@
       "textRequired": "obligatoire",
       "textRequiredOther": "obligatoire pour « Autre raison »",
       "textOptional": "Facultative pour cette raison.",
-      "textHelp": "N'indiquez ni adresse e-mail, ni lien, ni numéro de téléphone : tout se passe dans INFLUX.",
+      "textHelp": "N'indiquez ni adresse e-mail, ni lien, ni numéro de téléphone : tout se passe dans INFLUXX.",
       "noAttachment": "Les pièces jointes ne sont pas acceptées ici. Pour apporter un nouveau justificatif, déposez une nouvelle demande de vérification.",
       "characters": "{count} / {max} caractères",
       "submit": "Envoyer ma contestation",
@@ -184,16 +184,16 @@
       "title": "Issue de votre contestation",
       "decision_confirmed": "Après réexamen, la décision est maintenue pour son motif initial : {reason}",
       "decision_confirmedBare": "Après réexamen, la décision est maintenue.",
-      "new_request_needed": "Après réexamen, votre contestation ne peut aboutir en l'état : vous pouvez déposer une nouvelle demande depuis votre espace INFLUX.",
-      "other": "Après réexamen, la décision est maintenue. Le message de l'équipe INFLUX :",
-      "decision_overturned": "Après réexamen, INFLUX revient sur sa décision et vous présente ses excuses : votre badge « {badge} » est accordé à la date du {date}."
+      "new_request_needed": "Après réexamen, votre contestation ne peut aboutir en l'état : vous pouvez déposer une nouvelle demande depuis votre espace INFLUXX.",
+      "other": "Après réexamen, la décision est maintenue. Le message de l'équipe INFLUXX :",
+      "decision_overturned": "Après réexamen, INFLUXX revient sur sa décision et vous présente ses excuses : votre badge « {badge} » est accordé à la date du {date}."
     },
     "failure": {
       "notDisputable": "Cette décision ne peut pas être contestée.",
       "alreadyDisputed": "Cette décision a déjà été contestée.",
       "windowClosed": "Le délai pour contester cette décision est écoulé.",
       "gone": "Cette décision n'existe plus. L'écran vient d'être mis à jour.",
-      "directContact": "Votre texte contient une adresse e-mail, un lien ou un numéro de téléphone. Retirez-les : tout se passe dans INFLUX.",
+      "directContact": "Votre texte contient une adresse e-mail, un lien ou un numéro de téléphone. Retirez-les : tout se passe dans INFLUXX.",
       "textRequired": "Expliquez votre contestation avec vos propres mots.",
       "invalidText": "Votre texte n'est pas accepté : il doit compter de 1 à 1 000 caractères, sans caractère de commande.",
       "invalidReason": "Cette raison n'est pas acceptée : choisissez-en une dans la liste.",
@@ -206,7 +206,7 @@
     "refused": "Demande refusée le {date}"
   },
   "refusal": {
-    "agentMessage": "Précision de l'équipe INFLUX :",
+    "agentMessage": "Précision de l'équipe INFLUXX :",
     "reason": {
       "missing_evidence": "Aucune pièce n'a été jointe à votre demande.",
       "evidence_too_old": "La période affichée sur votre capture se termine il y a plus de 30 jours.",
@@ -220,17 +220,17 @@
       "evidence_suspected_forgery": "Nous ne pouvons pas retenir cette pièce.",
       "shared_account": "Ce compte semble géré par plusieurs personnes. Nous ne pouvons pas établir sa propriété pour une personne identifiée.",
       "agency_managed": "Les comptes gérés par une agence ne sont pas pris en charge pour le moment.",
-      "terms_breach": "Votre profil ne respecte pas les conditions d'utilisation d'INFLUX.",
-      "minor": "INFLUX est réservé aux personnes majeures : nous ne pouvons pas traiter votre demande.",
+      "terms_breach": "Votre profil ne respecte pas les conditions d'utilisation d'INFLUXX.",
+      "minor": "INFLUXX est réservé aux personnes majeures : nous ne pouvons pas traiter votre demande.",
       "account_unavailable": "Votre demande ne peut pas être traitée tant que votre compte est suspendu.",
-      "other": "Votre demande n'a pas pu être acceptée en l'état. Le message de l'équipe INFLUX :"
+      "other": "Votre demande n'a pas pu être acceptée en l'état. Le message de l'équipe INFLUXX :"
     },
     "next": {
       "redeposit": "Vous pourrez déposer une nouvelle pièce, puis redemander la vérification.",
       "restartOwnership": "Vous pouvez recommencer la preuve de propriété : un nouveau code vous sera donné.",
       "makePublic": "Rendez votre compte public le temps du constat, puis redemandez la vérification.",
       "askOwnershipFirst": "Faites d'abord vérifier la propriété de ce compte.",
-      "contact": "Pour en discuter, contactez INFLUX depuis l'aide de l'écran de connexion.",
+      "contact": "Pour en discuter, contactez INFLUXX depuis l'aide de l'écran de connexion.",
       "none": "Aucune nouvelle demande n'est possible pour le moment."
     }
   },
@@ -247,17 +247,17 @@
     },
     "affirm": {
       "title": "Ce que ce badge affirme",
-      "intro": "Quand un agent INFLUX aura constaté le code sur votre profil, le badge affirme quatre choses, et pas une de plus.",
+      "intro": "Quand un agent INFLUXX aura constaté le code sur votre profil, le badge affirme quatre choses, et pas une de plus.",
       "yesTitle": "Ce que le badge « Compte vérifié » affirme",
       "items": {
         "fact": "Qu'un fait précis a été constaté : ici, que ce compte appartient au créateur inscrit.",
         "evidence": "Qu'il a été constaté sur pièce, pas sur déclaration : l'agent lit le code sur votre profil public.",
-        "agent": "Qu'il a été constaté par un agent INFLUX nommé. Son nom reste interne.",
+        "agent": "Qu'il a été constaté par un agent INFLUXX nommé. Son nom reste interne.",
         "date": "Qu'il a été constaté à une date donnée, depuis une source donnée : la date s'affiche à côté du badge."
       },
       "not": {
         "title": "Ce qu'il n'affirme pas",
-        "authenticity": "INFLUX ne se prononce pas sur l'authenticité des abonnés.",
+        "authenticity": "INFLUXX ne se prononce pas sur l'authenticité des abonnés.",
         "stability": "Que l'audience restera stable.",
         "performance": "Quelle performance une campagne obtiendra.",
         "quality": "Que le créateur est sérieux, professionnel, fiable ou de qualité.",
@@ -268,7 +268,7 @@
         "example": "Exemple : la date affichée sera celle du constat.",
         "never": "Jamais affichés : le pseudo de votre compte, un lien vers votre profil, le nom de l'agent, les notes internes."
       },
-      "todo": "Pour l'obtenir, INFLUX vous donne un code à coller dans la biographie de votre compte {network}. Un agent le lit en ligne, sans être connecté. Cela prend quelques minutes.",
+      "todo": "Pour l'obtenir, INFLUXX vous donne un code à coller dans la biographie de votre compte {network}. Un agent le lit en ligne, sans être connecté. Cela prend quelques minutes.",
       "continue": "J'ai compris, obtenir mon code"
     },
     "code": {
@@ -313,7 +313,7 @@
       "renewHelp": "Un nouveau code remplace aussitôt le précédent."
     },
     "confirm": {
-      "body": "Demande envoyée. Un agent INFLUX vérifiera votre compte.",
+      "body": "Demande envoyée. Un agent INFLUXX vérifiera votre compte.",
       "keepCode": "Laissez le code dans votre biographie jusqu'à ce que le constat soit enregistré. Vous pourrez alors le retirer.",
       "state": "L'état de la demande est visible dans la ligne de ce réseau de votre profil.",
       "back": "Voir l'état sur mon profil"
@@ -329,27 +329,27 @@
     "conditionMet": "condition remplie",
     "locked": {
       "title": "Faites d'abord vérifier la propriété du compte",
-      "body": "Un agent INFLUX constate vos chiffres sur le tableau de bord d'un compte dont il sait qu'il vous appartient. La propriété de votre compte {network} doit donc être vérifiée avant son audience.",
+      "body": "Un agent INFLUXX constate vos chiffres sur le tableau de bord d'un compte dont il sait qu'il vous appartient. La propriété de votre compte {network} doit donc être vérifiée avant son audience.",
       "cta": "Faire vérifier mon compte {network}"
     },
     "affirm": {
       "title": "Ce que ce badge affirme",
-      "intro": "Quand un agent INFLUX aura constaté vos chiffres sur le tableau de bord de {network}, le badge affirme quatre choses, et pas une de plus.",
+      "intro": "Quand un agent INFLUXX aura constaté vos chiffres sur le tableau de bord de {network}, le badge affirme quatre choses, et pas une de plus.",
       "yesTitle": "Ce que le badge « Audience vérifiée » affirme",
       "items": {
         "fact": "Que vos chiffres d'audience ont été constatés : abonnés, rythme de publication, commentaires moyens par publication.",
         "evidence": "Qu'ils l'ont été sur pièce, pas sur déclaration : une capture du tableau de bord natif de {network}.",
-        "agent": "Qu'ils l'ont été par un agent INFLUX nommé. Son nom reste interne.",
+        "agent": "Qu'ils l'ont été par un agent INFLUXX nommé. Son nom reste interne.",
         "date": "Qu'ils l'ont été à une date donnée, sur une période donnée : la date, la période et la source s'affichent à côté du badge."
       },
       "refresh": "Votre badge d'audience est à rafraîchir : déposez une capture récente pour en obtenir un nouveau, daté du jour du nouveau constat.",
-      "todo": "Pour l'obtenir, vous déposez une ou plusieurs captures du tableau de bord natif de {network}. Un agent INFLUX lit lui-même les chiffres : vous n'avez rien à saisir.",
+      "todo": "Pour l'obtenir, vous déposez une ou plusieurs captures du tableau de bord natif de {network}. Un agent INFLUXX lit lui-même les chiffres : vous n'avez rien à saisir.",
       "continue": "J'ai compris, déposer mes captures",
       "continueRefresh": "Déposer une capture récente"
     },
     "preview": {
       "title": "Ce que les marques verront",
-      "help": "Chiffres constatés par INFLUX sur le tableau de bord {network}, avec la période couverte par votre capture. INFLUX ne se prononce pas sur l'authenticité des abonnés.",
+      "help": "Chiffres constatés par INFLUXX sur le tableau de bord {network}, avec la période couverte par votre capture. INFLUXX ne se prononce pas sur l'authenticité des abonnés.",
       "example": "Exemple : la date affichée sera celle du constat.",
       "public": {
         "title": "Visible d'une marque",
@@ -393,7 +393,7 @@
         "why": "Un espace analytique montre souvent des informations sur d'autres personnes : une capture trop large est refusée, puis supprimée aussitôt."
       },
       "formats": "PNG, JPEG ou WebP, {size} Mo au plus par image. Les PDF sont refusés : faites une capture d'écran.",
-      "private": "Vos captures ne sont lues que par les agents INFLUX, jamais par une marque. Le nom du fichier n'est ni lu ni conservé, et les données cachées de l'image, comme le lieu de la prise de vue, sont supprimées.",
+      "private": "Vos captures ne sont lues que par les agents INFLUXX, jamais par une marque. Le nom du fichier n'est ni lu ni conservé, et les données cachées de l'image, comme le lieu de la prise de vue, sont supprimées.",
       "pieces": {
         "title": "Vos captures",
         "none": "Aucune capture déposée pour le moment.",
@@ -440,8 +440,8 @@
     },
     "sent": {
       "title": "Demande envoyée",
-      "body": "Demande envoyée. Un agent INFLUX constatera vos chiffres sur vos captures.",
-      "private": "Vos captures ne sont lues que par les agents INFLUX."
+      "body": "Demande envoyée. Un agent INFLUXX constatera vos chiffres sur vos captures.",
+      "private": "Vos captures ne sont lues que par les agents INFLUXX."
     },
     "done": {
       "title": "Audience vérifiée",
@@ -475,13 +475,13 @@
     },
     "affirm": {
       "title": "Ce que ce badge affirme",
-      "intro": "Quand un agent INFLUX aura contrôlé votre domaine et votre immatriculation, le badge « Marque vérifiée » affirme exactement deux choses, et pas une de plus.",
+      "intro": "Quand un agent INFLUXX aura contrôlé votre domaine et votre immatriculation, le badge « Marque vérifiée » affirme exactement deux choses, et pas une de plus.",
       "yesTitle": "Ce que le badge « Marque vérifiée » affirme",
       "items": {
         "domain": "Que le domaine de votre site est contrôlé par votre marque : l'agent retrouve en ligne un code que vous publiez sur ce domaine.",
         "registration": "Que l'immatriculation déclarée existe dans un registre public : l'agent la consulte lui-même."
       },
-      "byHand": "Il est attribué à la main, par un agent INFLUX nommé, à une date donnée : la date s'affiche à côté du badge.",
+      "byHand": "Il est attribué à la main, par un agent INFLUXX nommé, à une date donnée : la date s'affiche à côté du badge.",
       "refresh": "Votre badge est à rafraîchir : une nouvelle demande donnera un badge daté du jour du nouveau contrôle.",
       "not": {
         "title": "Ce qu'il n'affirme pas",
@@ -495,7 +495,7 @@
         "example": "Exemple : la date affichée sera celle du contrôle.",
         "never": "Jamais affichés : la raison sociale, le pays et le numéro d'immatriculation de votre société, le nom de l'agent, les notes internes."
       },
-      "todo": "Pour l'obtenir, INFLUX vous donne un code à publier sur votre domaine, puis vous indiquez la raison sociale, le pays et le numéro d'immatriculation de votre société. Ces trois informations restent internes : un créateur ne les voit jamais.",
+      "todo": "Pour l'obtenir, INFLUXX vous donne un code à publier sur votre domaine, puis vous indiquez la raison sociale, le pays et le numéro d'immatriculation de votre société. Ces trois informations restent internes : un créateur ne les voit jamais.",
       "continue": "J'ai compris, obtenir mon code",
       "back": "Retour à mon profil de marque"
     },
@@ -514,7 +514,7 @@
         }
       },
       "public": "Le code doit pouvoir être lu sans connexion : s'il n'est pas visible publiquement, le domaine n'est pas contrôlé.",
-      "neverAsk": "INFLUX ne vous demandera jamais votre mot de passe, ni un accès à votre hébergement ou au gestionnaire de votre domaine.",
+      "neverAsk": "INFLUXX ne vous demandera jamais votre mot de passe, ni un accès à votre hébergement ou au gestionnaire de votre domaine.",
       "screenshot": "Seul le code lu en ligne par l'agent compte : la capture d'écran d'un enregistrement ou d'une page ne vaut pas preuve.",
       "submit": "J'ai publié le code, envoyer ma demande",
       "sending": "Envoi en cours…"
@@ -538,7 +538,7 @@
     },
     "sent": {
       "title": "Demande envoyée",
-      "body": "Demande envoyée. Un agent INFLUX contrôlera votre domaine et votre immatriculation.",
+      "body": "Demande envoyée. Un agent INFLUXX contrôlera votre domaine et votre immatriculation.",
       "keepCode": "Laissez le code en place sur votre domaine jusqu'à ce que le contrôle soit enregistré. Vous pourrez alors le retirer.",
       "state": "L'état de la demande est visible sur « Mon profil de marque », à la ligne du badge.",
       "back": "Voir l'état sur mon profil de marque"
@@ -558,10 +558,10 @@
       "reason": {
         "domain_code_not_found": "Nous n'avons trouvé le code ni dans les enregistrements DNS de votre domaine, ni sur une page de votre site.",
         "registration_not_found": "Cette immatriculation est introuvable dans le registre public de votre pays.",
-        "registration_unverifiable_country": "Immatriculation non vérifiable dans ce pays : INFLUX n'y consulte encore aucun registre public gratuit. Vous pourrez redemander le badge dès qu'une source sera ajoutée.",
+        "registration_unverifiable_country": "Immatriculation non vérifiable dans ce pays : INFLUXX n'y consulte encore aucun registre public gratuit. Vous pourrez redemander le badge dès qu'une source sera ajoutée.",
         "name_mismatch": "La raison sociale saisie ne correspond pas à celle du registre.",
         "account_unavailable": "Votre demande ne peut pas être traitée tant que votre compte est suspendu.",
-        "other": "Votre demande n'a pas pu être acceptée en l'état. Le message de l'équipe INFLUX :"
+        "other": "Votre demande n'a pas pu être acceptée en l'état. Le message de l'équipe INFLUXX :"
       },
       "next": {
         "retryCode": "Vérifiez que le code est bien publié sur votre domaine, puis redemandez le badge : un nouveau code vous sera donné.",

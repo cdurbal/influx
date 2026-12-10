@@ -1,4 +1,4 @@
-# Landing page INFLUX : revue UX du rendu implémenté (étape 6)
+# Landing page INFLUXX : revue UX du rendu implémenté (étape 6)
 
 > **Rédigé par :** `expert-ux` (skill `design-system-influx`), le 2026-09-17.
 > **Référentiel :** `02-ux-wireframes.md`, `03-tokens-provisoires.md`, `05-images.md`,
@@ -132,7 +132,7 @@ du bon côté, mais par chance.
   focalisable ; légende « vérifié » puis mention `ph.creatorCards.sourceNote` sur la ligne
   suivante, dans les trois sections.
 - **Tarifs (section 12)** : texte statique uniquement, aucun calcul ; libellés complets à toutes les
-  largeurs (« Part annonceur INFLUX », « Part créateur INFLUX », « dont part annonceur (20 %) »…),
+  largeurs (« Part annonceur INFLUXX », « Part créateur INFLUXX », « dont part annonceur (20 %) »…),
   sans abréviation ; montants insécables (`whitespace-nowrap`) ; `caption`, `th scope="col"` et
   `scope="row"` ; en-têtes de colonnes masqués sous `md` ; parts introduites par « dont » ; ligne
   net créateur mise en avant par taille, graisse et filet ; vérification avec chaque montant
@@ -160,7 +160,7 @@ règles du CSS compilé ; elles sont à confirmer visuellement, en priorité :
 ## 5. Ce qui reste à valider par le fondateur
 
 1. **Palette D6, sur le rendu local** (étape 7), une fois les lignes 1 à 4 corrigées pour ne pas
-   juger une mise en page cassée : vert INFLUX `#0B7D45` pour les actions, vert éclat `#1FD17A`
+   juger une mise en page cassée : vert INFLUXX `#0B7D45` pour les actions, vert éclat `#1FD17A`
    pour le bandeau chiffre clé, quasi-noir `#0A0A0A`, jaune du bandeau Maquette `#FFD978`. Points
    d'attention : le bandeau vert éclat juste sous le hero est-il trop vif ? Le bouton principal vert
    profond se distingue-t-il assez du bouton secondaire noir sur la section sombre (contour perçu

@@ -161,7 +161,7 @@ async function signUp(
         ${role === "creator" ? "individual" : null}::identity.declared_status,
         ${role === "creator"}, ${role === "creator" ? null : "Maison L2D"},
         ${termsInForce}::uuid, true, 'signup.consent.marketing',
-        'I agree to receive news from INFLUX.', 'fr')`;
+        'I agree to receive news from INFLUXX.', 'fr')`;
   await tx.unsafe("reset role");
   if (row === undefined) {
     throw new Error("provision_account returned no row");

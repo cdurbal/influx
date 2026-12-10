@@ -264,7 +264,7 @@ describe("L2F-11 the withdrawal of a badge and the badges of an account (08 RG73
           requiresMemberMessage: true,
           escalatesToAdmin: true,
           message:
-            "Votre profil ne respecte pas les conditions d'utilisation d'INFLUX.",
+            "Votre profil ne respecte pas les conditions d'utilisation d'INFLUXX.",
         },
       ],
     };

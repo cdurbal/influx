@@ -1,4 +1,4 @@
-// The identified creator search of the INFLUX agents, from the answer of the doors of the base to the
+// The identified creator search of the INFLUXX agents, from the answer of the doors of the base to the
 // strict contract (docs/mvp/10 RG71 to RG73, RG78; CA56, CA58; D45, D46, D48, D78; jalons/l3g/modele.md
 // §1, §4, §8; fiche invariants 2, 4, 5, 12). The door's answer is checked WHOLE and strict before
 // anything else is read:

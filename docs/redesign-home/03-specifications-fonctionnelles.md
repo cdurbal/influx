@@ -13,12 +13,12 @@ Aucun texte n'est ajouté, reformulé, corrigé ou supprimé. Toutes les chaîne
 |---|---|---|
 | `landing.hero.overline` | `Marketplace marques et créateurs` | `Brand and creator marketplace` |
 | `landing.hero.title` | `Marques et créateurs : <muted>de la rencontre à l’accord, avec un commercial à vos côtés</muted>` | `Brands and creators: <muted>from introduction to agreement, with an account manager by your side</muted>` |
-| `landing.hero.lead` | `Les marques trouvent des créateurs vérifiés, les créateurs des campagnes qui leur ressemblent. Un commercial INFLUX valide chaque mise en relation, participe aux échanges et prépare le contrat.` | `Brands find verified creators, and creators find campaigns that fit them. An INFLUX account manager approves every introduction, joins the conversation and prepares the contract.` |
+| `landing.hero.lead` | `Les marques trouvent des créateurs vérifiés, les créateurs des campagnes qui leur ressemblent. Un commercial INFLUXX valide chaque mise en relation, participe aux échanges et prépare le contrat.` | `Brands find verified creators, and creators find campaigns that fit them. An INFLUXX account manager approves every introduction, joins the conversation and prepares the contract.` |
 | `landing.common.doors.advertiserAudience` | `Vous êtes une marque` | `You’re a brand` |
 | `landing.common.cta.advertiser` | `Créer une campagne` | `Create a campaign` |
 | `landing.common.doors.creatorAudience` | `Vous créez du contenu` | `You create content` |
 | `landing.common.cta.creator` | `Recevoir des offres` | `Get brand deals` |
-| `landing.hero.reassurance` | `Inscription gratuite. Commission INFLUX uniquement sur les collaborations conclues.` | `Free to sign up. INFLUX commission only on concluded collaborations.` |
+| `landing.hero.reassurance` | `Inscription gratuite. Commission INFLUXX uniquement sur les collaborations conclues.` | `Free to sign up. INFLUXX commission only on concluded collaborations.` |
 | `landing.hero.visualChip` | `Nouvelle proposition reçue` | `New proposal received` |
 
 > **Contrôle automatisé :** un test de comparaison de texte (`textContent` normalisé du Hero avant/après sur `/fr` et `/en`) prouve l'égalité stricte à 100 %.

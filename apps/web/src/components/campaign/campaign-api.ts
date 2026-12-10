@@ -108,7 +108,7 @@ export function passCampaign(
 
 /**
  * The withdrawal of a campaign never published (D99, 0339): a draft, a refused or a submitted one leaves the brand's
- * lists and INFLUX's review for good; the answer is its instant only, and the campaign is unknown afterwards (404).
+ * lists and INFLUXX's review for good; the answer is its instant only, and the campaign is unknown afterwards (404).
  */
 export function withdrawCampaign(
   id: string,

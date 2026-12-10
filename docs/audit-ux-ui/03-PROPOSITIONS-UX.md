@@ -41,7 +41,7 @@ pas encore. Ils sont tous construits à partir des tokens actuels.
   ```
   Accueil                                                       h1
   Les campagnes ouvertes sont déjà consultables. Un profil complet aide
-  votre commercial INFLUX à vous proposer aux marques.          chapeau
+  votre commercial INFLUXX à vous proposer aux marques.          chapeau
   À FAIRE  (absent si rien)                                     surtitre
   • Faites vérifier votre compte Instagram           Vérifier ›
   Dernières campagnes ouvertes              [◦ Voir toutes les campagnes]
@@ -107,14 +107,14 @@ pas encore. Ils sont tous construits à partir des tokens actuels.
 - **Situation** : écran de succès générique, puis un accueil qui ne salue pas.
 - **Solution** : après « Créer mon compte », arrivée directe sur l'accueil du rôle. Un bloc de
   première visite remplace l'écran de succès ; il s'efface quand la checklist est terminée.
-  - **Marque.** FR : « Bienvenue sur INFLUX. Trouvez des créateurs crédibles pour vos campagnes :
-    vous les découvrez sous forme de profils anonymes, et votre commercial INFLUX organise la mise
-    en relation. » EN : « Welcome to INFLUX. Find credible creators for your campaigns: you
-    discover them as anonymous profiles, and your INFLUX account manager arranges the
+  - **Marque.** FR : « Bienvenue sur INFLUXX. Trouvez des créateurs crédibles pour vos campagnes :
+    vous les découvrez sous forme de profils anonymes, et votre commercial INFLUXX organise la mise
+    en relation. » EN : « Welcome to INFLUXX. Find credible creators for your campaigns: you
+    discover them as anonymous profiles, and your INFLUXX account manager arranges the
     introduction. »
-  - **Créateur.** FR : « Bienvenue sur INFLUX. Découvrez les campagnes des marques ; votre
-    commercial INFLUX vous propose à celles qui vous correspondent. » EN : « Welcome to INFLUX.
-    Browse brand campaigns; your INFLUX account manager puts you forward to the ones that suit
+  - **Créateur.** FR : « Bienvenue sur INFLUXX. Découvrez les campagnes des marques ; votre
+    commercial INFLUXX vous propose à celles qui vous correspondent. » EN : « Welcome to INFLUXX.
+    Browse brand campaigns; your INFLUXX account manager puts you forward to the ones that suit
     you. »
   - Juste dessous : la checklist d'activation (B6).
 - **Contraintes** : aucun montant ni promesse de rémunération (D48, D78) ; pas de vidéo, pas de
@@ -129,7 +129,7 @@ pas encore. Ils sont tous construits à partir des tokens actuels.
   Bien démarrer · 1 sur 4                     ▓▓▓░░░░░░░░░
   ✓ Créer votre compte
   ○ Compléter votre profil : 10 informations      Secteur · Marchés · Réseaux… ›
-  ○ Faire valider votre profil · examen par l'équipe INFLUX, délai de la file
+  ○ Faire valider votre profil · examen par l'équipe INFLUXX, délai de la file
   ○ Créer votre première campagne (brouillon possible dès maintenant, D86)
   🔒 Faire valider la campagne · après la validation du profil
   🔒 Rechercher des créateurs · après la validation du profil
@@ -152,7 +152,7 @@ pas encore. Ils sont tous construits à partir des tokens actuels.
     une campagne. Il reste 10 informations à compléter. [Compléter mon profil] » (une clé propre à
     la liste, au lieu de celle de la soumission) ;
   - le délai d'examen annoncé à la soumission du profil et dans la checklist : « Examiné par
-    l'équipe INFLUX sous ⟨délai⟩ ». C'est 8 heures ouvrées dans la configuration actuelle de la
+    l'équipe INFLUXX sous ⟨délai⟩ ». C'est 8 heures ouvrées dans la configuration actuelle de la
     file ; la valeur est lue dans cette configuration, jamais écrite en dur ;
   - les cartes verrouillées deviennent des tâches de la checklist, avec leur raison (B6).
 - **Tranché par le fondateur le 2026-11-22 (D86, CA2-bis)** : la marque peut **créer un
@@ -245,7 +245,7 @@ Règles communes :
 ### C9 · Zone interne lisible (U30)
 - **Solution** : un encart « interne » commun : fond `surface-page`, contour **en tirets**
   `border-strong`, `radius-md`, en-tête avec l'icône `EyeOff` et le titre écrit « Visible
-  uniquement par vous et l'équipe INFLUX », sans badge sur chaque champ. Même encart pour le budget
+  uniquement par vous et l'équipe INFLUXX », sans badge sur chaque champ. Même encart pour le budget
   de campagne. Forme et texte, jamais la couleur seule.
 - **Un sujet à la fois** (guide d'onboarding) : dans le bloc 1 du profil créateur, les champs
   d'identité légale sont regroupés en fin de bloc, dans l'encart, au lieu d'être intercalés entre
@@ -292,7 +292,7 @@ Règles communes :
     ☐ J'accepte les conditions générales d'utilisation. *   Lire les CGU
     ☐ J'accepte que mes coordonnées soient enregistrées… *
   ─────────────────────────────────────────
-  Comment avez-vous connu INFLUX ? (facultatif)
+  Comment avez-vous connu INFLUXX ? (facultatif)
   [■ Créer mon compte]
   ```
 - **Alternative** : découper en deux écrans (« Vous », puis « Vos engagements »). Écartée pour
@@ -379,7 +379,7 @@ Règles communes :
     (logo sur pastille, nom, badge vérifié, faits), avec les encarts obligatoires ;
   - sous `lg`, la marque en tête ;
   - côté créateur, à la place de l'impasse : « La candidature n'est pas encore ouverte dans
-    INFLUX. D'ici là, votre profil est ce que regarde un commercial INFLUX… », et « Compléter mon
+    INFLUXX. D'ici là, votre profil est ce que regarde un commercial INFLUXX… », et « Compléter mon
     profil » si le profil est incomplet.
 - **Effort** : M.
 
@@ -390,7 +390,7 @@ Règles communes :
   - les créateurs en cartes compactes (D1), la note privée repliée ;
   - « Supprimer la sélection » en bouton texte de danger en pied ;
   - liste des sélections en `RowList` ;
-  - prochaine étape : « Demander une sélection à l'équipe INFLUX ».
+  - prochaine étape : « Demander une sélection à l'équipe INFLUXX ».
 - **Effort** : M.
 
 ### D8 · Campagne publiée : lecture plutôt que formulaire inerte (U19)

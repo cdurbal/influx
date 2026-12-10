@@ -10,8 +10,8 @@ import {
 } from "../src/domains/ops/probe.ts";
 
 const ORIGINS = {
-  web: "https://influx.example",
-  backoffice: "https://bo.influx.example",
+  web: "https://influxx-app.com",
+  backoffice: "https://bo.influxx-app.com",
   api: "http://api.railway.internal:3100",
 };
 
@@ -33,9 +33,9 @@ function dependencies(fetch: typeof globalThis.fetch, stepMs = 40) {
 describe("probeUrlsOf: the four targets (02 §20.5)", () => {
   it("loads /fr and /en of the site, / of the backoffice and /health of the api", () => {
     expect(probeUrlsOf(ORIGINS)).toEqual({
-      web_home_fr: "https://influx.example/fr",
-      web_home_en: "https://influx.example/en",
-      backoffice_sign_in: "https://bo.influx.example/",
+      web_home_fr: "https://influxx-app.com/fr",
+      web_home_en: "https://influxx-app.com/en",
+      backoffice_sign_in: "https://bo.influxx-app.com/",
       api_health: "http://api.railway.internal:3100/health",
     });
   });
@@ -46,7 +46,7 @@ describe("probeTarget: one check, judged and timed", () => {
     const seen: RequestInit[] = [];
     const result = await probeTarget(
       "web_home_fr",
-      "https://influx.example/fr",
+      "https://influxx-app.com/fr",
       dependencies(async (_url, init) => {
         seen.push(init ?? {});
         return new Response("<html></html>", { status: 200 });
@@ -92,7 +92,7 @@ describe("probeTarget: one check, judged and timed", () => {
   it("is down on a refused connection, and on a time-out", async () => {
     const refused = await probeTarget(
       "backoffice_sign_in",
-      "https://bo.influx.example/",
+      "https://bo.influxx-app.com/",
       dependencies(() => Promise.reject(new TypeError("fetch failed"))),
     );
     expect(refused).toEqual(
@@ -104,7 +104,7 @@ describe("probeTarget: one check, judged and timed", () => {
     );
     const late = await probeTarget(
       "backoffice_sign_in",
-      "https://bo.influx.example/",
+      "https://bo.influxx-app.com/",
       dependencies(
         (_url, init) =>
           new Promise((_resolve, reject) => {

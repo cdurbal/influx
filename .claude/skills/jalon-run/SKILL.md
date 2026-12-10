@@ -1,6 +1,6 @@
 ---
 name: jalon-run
-description: Orchestre un jalon INFLUX préparé (D77) — chaque ligne de run.md dans un sous-agent neuf au modèle et à l'effort prévus, push et CI selon D76, revue de fin de jalon, arrêts obligatoires (prompts à valider, revue qui demande un correctif, échec répété, décision manquante, CI rouge, recette). Invocation manuelle seulement.
+description: Orchestre un jalon INFLUXX préparé (D77) — chaque ligne de run.md dans un sous-agent neuf au modèle et à l'effort prévus, push et CI selon D76, revue de fin de jalon, arrêts obligatoires (prompts à valider, revue qui demande un correctif, échec répété, décision manquante, CI rouge, recette). Invocation manuelle seulement.
 disable-model-invocation: true
 argument-hint: "<id> [jusqu-a <n>] [valider <n,…|tout>] [escalade <n>]"
 ---

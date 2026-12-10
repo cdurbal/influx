@@ -349,7 +349,7 @@ describe("a refusal: its text and what the creator can do next (08 RG56, RG57)",
       const next = EXPECTED[code][where];
       expect(view.reason).toBe(code);
       expect(view.next).toBe(next);
-      // « contactez INFLUX » is said after the next step for `other` alone, and is the step itself elsewhere
+      // « contactez INFLUXX » is said after the next step for `other` alone, and is the step itself elsewhere
       expect(view.contactToo).toBe(code === "other");
       // a button only where a new proof, a new deposit or the public account is the step
       const opens =
@@ -408,7 +408,7 @@ describe("a refusal: its text and what the creator can do next (08 RG56, RG57)",
   it("reads a reason of the brands' list on a creator's request as `other`, never as a blank", () => {
     const view = refusalViewOf(refusal("name_mismatch"), OWNERSHIP);
     expect(view.reason).toBe("other");
-    // `other` gives the next step of its level, then says to contact INFLUX (08 RG57, signed in L2E-25)
+    // `other` gives the next step of its level, then says to contact INFLUXX (08 RG57, signed in L2E-25)
     expect(view.next).toBe("restartOwnership");
     expect(view.contactToo).toBe(true);
   });
@@ -1207,10 +1207,10 @@ describe("the sentence under a badge that needs an action (08 RG10, RG70, RG78; 
       'Your "Brand verified" badge needs refreshing. It stays visible with its date until {date}.',
     );
     expect(frVerification.verif.reconfirm.notice).toBe(
-      "Vous avez modifié l'identifiant de votre compte {network}. Pour conserver votre badge, refaites la preuve de propriété depuis votre espace INFLUX.",
+      "Vous avez modifié l'identifiant de votre compte {network}. Pour conserver votre badge, refaites la preuve de propriété depuis votre espace INFLUXX.",
     );
     expect(enVerification.verif.reconfirm.notice).toBe(
-      "You changed the handle of your {network} account. To keep your badge, prove ownership again from your INFLUX space.",
+      "You changed the handle of your {network} account. To keep your badge, prove ownership again from your INFLUXX space.",
     );
   });
 });
@@ -1275,13 +1275,13 @@ describe("the translation files of the verification (08 RG6, RG93; fiche invaria
 
   it("says the follower authenticity is not claimed, beside the badge and in the list of what it does not state", () => {
     expect(frVerification.verif.badge.audienceVerified.help).toContain(
-      "INFLUX ne se prononce pas sur l'authenticité des abonnés",
+      "INFLUXX ne se prononce pas sur l'authenticité des abonnés",
     );
     expect(frVerification.ownership.affirm.not.authenticity).toBe(
-      "INFLUX ne se prononce pas sur l'authenticité des abonnés.",
+      "INFLUXX ne se prononce pas sur l'authenticité des abonnés.",
     );
     expect(enVerification.ownership.affirm.not.authenticity).toBe(
-      "INFLUX makes no claim about follower authenticity.",
+      "INFLUXX makes no claim about follower authenticity.",
     );
   });
 });

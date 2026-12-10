@@ -507,11 +507,11 @@ describe("withPasswordSession (J3-C rules 2 and 4, J3-A c1, c5)", () => {
           body: {
             id: FACTOR,
             type: "totp",
-            friendly_name: "INFLUX",
+            friendly_name: "INFLUXX",
             totp: {
               qr_code: "<svg>qr</svg>",
               secret: "JBSWY3DPEHPK3PXP",
-              uri: "otpauth://totp/INFLUX:a@example.test?secret=JBSWY3DPEHPK3PXP",
+              uri: "otpauth://totp/INFLUXX:a@example.test?secret=JBSWY3DPEHPK3PXP",
             },
           },
         };
@@ -565,7 +565,7 @@ describe("withPasswordSession (J3-C rules 2 and 4, J3-A c1, c5)", () => {
       CONTEXT,
       USER_A.email,
       "a long enough password",
-      async (session) => session.enrollTotp("INFLUX", "INFLUX"),
+      async (session) => session.enrollTotp("INFLUXX", "INFLUXX"),
     );
     expect(outcome).toEqual({
       ok: true,
@@ -575,7 +575,7 @@ describe("withPasswordSession (J3-C rules 2 and 4, J3-A c1, c5)", () => {
           factorId: FACTOR,
           qrCodeSvg: "<svg>qr</svg>",
           secret: "JBSWY3DPEHPK3PXP",
-          uri: "otpauth://totp/INFLUX:a@example.test?secret=JBSWY3DPEHPK3PXP",
+          uri: "otpauth://totp/INFLUXX:a@example.test?secret=JBSWY3DPEHPK3PXP",
         },
       },
     });
@@ -583,9 +583,9 @@ describe("withPasswordSession (J3-C rules 2 and 4, J3-A c1, c5)", () => {
       (request) => request.path === "/auth/v1/factors",
     );
     expect(enrollment?.body).toEqual({
-      friendly_name: "INFLUX",
+      friendly_name: "INFLUXX",
       factor_type: "totp",
-      issuer: "INFLUX",
+      issuer: "INFLUXX",
     });
     expect(enrollment?.headers.authorization).toBe(`Bearer ${ACCESS_TOKEN_A}`);
   });

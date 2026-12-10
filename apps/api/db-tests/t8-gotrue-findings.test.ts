@@ -663,7 +663,7 @@ describe("G-1 point 3: a GoTrue session obtained directly", () => {
     });
   });
 
-  it("(f) as found (G-1 c, EC-55, S-11): a member without TOTP sets a GoTrue password, which then opens GoTrue sessions, never an INFLUX one", async () => {
+  it("(f) as found (G-1 c, EC-55, S-11): a member without TOTP sets a GoTrue password, which then opens GoTrue sessions, never an INFLUXX one", async () => {
     const user = await newUser("g1-member");
     const token = await directSession(user.email);
     const password = "a-password-chosen-by-the-attacker";

@@ -110,7 +110,7 @@ function requiredFieldOf(code: string): string {
   return code.replace(/_([a-z])/g, (_, letter: string) => letter.toUpperCase());
 }
 
-/** The profile as packages/domain reads it: the entered values, never a decision of INFLUX (RG88). */
+/** The profile as packages/domain reads it: the entered values, never a decision of INFLUXX (RG88). */
 function profileInputOf(stored: StoredCreatorProfile): CreatorProfileInput {
   return {
     headline: stored.headline,
@@ -470,7 +470,7 @@ export async function saveCreatorProfile(
  * POST submit: "Publier mon profil" (07 RG4, RG10). The door of 0243 answers the required fields still
  * missing, in the order of the form (nothing is written: the profile keeps its state, RG90), or moves a
  * `draft` or `rejected` profile to `pending_review` and opens its entry in queue 2; a profile already
- * waiting answers as it is. A published or suspended one is left by a decision of INFLUX alone (RG5): 409.
+ * waiting answers as it is. A published or suspended one is left by a decision of INFLUXX alone (RG5): 409.
  * The detection of RG27 only warns: a bio holding an identifier is submitted and signalled to the agent.
  */
 export async function submitCreatorProfile(

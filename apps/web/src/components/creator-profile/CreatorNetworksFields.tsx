@@ -82,7 +82,7 @@ const ROW_ICON_CLASSES =
 const SENTENCE_CLASSES = "flex items-start gap-2 text-sm text-text-secondary";
 const FIGURES_CAPTION_CLASSES =
   "flex items-center gap-2 text-sm text-text-secondary";
-// « Constaté par INFLUX » and « déclaré par vous » never look alike (08 RG19, L2E commit 19): the observed
+// « Constaté par INFLUXX » and « déclaré par vous » never look alike (08 RG19, L2E commit 19): the observed
 // caption carries the badge's own icon, a bold weight and the verified tint of the badge, the declared one
 // the clock and the plain text. The words say the source on their own, the colour never does it alone.
 const OBSERVED_CAPTION_CLASSES =

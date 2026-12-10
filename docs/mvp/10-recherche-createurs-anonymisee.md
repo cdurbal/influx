@@ -17,7 +17,7 @@
 > **Skills appliquées :** `matching-spec` Partie A (règle de continuité A1, règle d'or des tranches
 > A2, champs interdits A3, anonymisation par la base A4, k-anonymat A5, carte A6, tri A7, exclusions
 > A8, garde-fous A9, vue commerciale A10, facettes A11, conformité A12, mesure A13, cas de test A14),
-> `feature-spec` (format de sortie, 8 cas limites, 7 contrôles INFLUX).
+> `feature-spec` (format de sortie, 8 cas limites, 7 contrôles INFLUXX).
 >
 > **Documents qui contraignent celui-ci :** `CLAUDE.md` (source de vérité, §2 modèle économique) ·
 > `docs/mvp/00-cadrage-mvp-v2.md` (arbitrages A1 à A12, Lot 3, **D38**, **D39**) ·
@@ -57,14 +57,14 @@
 
 **Permettre à une marque de trouver seule, en moins de deux minutes, une poignée de créateurs
 crédibles pour son besoin — sans qu'aucun résultat, aucune explication et aucune réponse d'API ne
-lui donne le moyen de retrouver ces créateurs hors d'INFLUX.**
+lui donne le moyen de retrouver ces créateurs hors d'INFLUXX.**
 
 Quatre raisons d'être, dans cet ordre :
 
 1. **Commerciale.** La recherche est le seul écran où une marque se sert elle-même. Sans elle, chaque
-   mise en relation coûte un commercial, et le plafond de croissance d'INFLUX devient humain avant
+   mise en relation coûte un commercial, et le plafond de croissance d'INFLUXX devient humain avant
    d'être technique.
-2. **Protection du modèle économique.** Une marque qui obtient un `@` n'a plus besoin d'INFLUX et la
+2. **Protection du modèle économique.** Une marque qui obtient un `@` n'a plus besoin d'INFLUXX et la
    commission de 35 % disparaît. La recherche est l'écran qui expose le plus de profils au plus grand
    nombre : c'est la surface d'attaque principale du produit.
 3. **Préparation de D11.** Le journal des recherches — filtres appliqués, rang affiché, rang cliqué,
@@ -72,7 +72,7 @@ Quatre raisons d'être, dans cet ordre :
    autrement qu'à l'intuition. Il se collecte maintenant ou jamais (`matching-spec` A1).
 4. **Outil du commercial.** La même recherche, en vue identifiée, remplace la mémoire du fondateur
    par un outil reproductible par un nouvel arrivant. C'est le point de départ de la **proposition
-   INFLUX** du Lot 4.
+   INFLUXX** du Lot 4.
 
 ---
 
@@ -80,10 +80,10 @@ Quatre raisons d'être, dans cet ordre :
 
 | Acteur | Ce qu'il fait dans ce périmètre |
 |---|---|
-| **Marque** (rôle `advertiser`) | Lance une recherche, applique des facettes, consulte des cartes anonymes, ajoute à une sélection, demande une mise en relation, demande une sélection à l'équipe INFLUX |
+| **Marque** (rôle `advertiser`) | Lance une recherche, applique des facettes, consulte des cartes anonymes, ajoute à une sélection, demande une mise en relation, demande une sélection à l'équipe INFLUXX |
 | **Créateur** | **N'agit pas dans ce périmètre.** Il y est **exposé** : il apparaît ou non, sous son alias, selon son état de profil et son interrupteur de visibilité. Il n'est **jamais** notifié d'une consultation (document `07` RG105) |
-| **Commercial INFLUX** (rôle `agent`) | Utilise la **même recherche en vue identifiée** : identités visibles, brouillons visibles, sélection multiple, filtrage par campagne, préparation d'une proposition INFLUX. Traite les demandes « sélection par l'équipe » |
-| **Administrateur INFLUX** (rôle `admin`) | Tout ce qui précède, plus : ouverture et fermeture de la recherche (D38), réglage des paramètres (seuil, plafonds, facettes ouvertes), traitement des alertes d'aspiration |
+| **Commercial INFLUXX** (rôle `agent`) | Utilise la **même recherche en vue identifiée** : identités visibles, brouillons visibles, sélection multiple, filtrage par campagne, préparation d'une proposition INFLUXX. Traite les demandes « sélection par l'équipe » |
+| **Administrateur INFLUXX** (rôle `admin`) | Tout ce qui précède, plus : ouverture et fermeture de la recherche (D38), réglage des paramètres (seuil, plafonds, facettes ouvertes), traitement des alertes d'aspiration |
 | **Système** | Applique les exclusions, compte pour le k-anonymat, trie, compose l'explication, plafonne la pagination et le débit, journalise chaque recherche et chaque impression, alerte sur les volumes anormaux |
 
 > **Deux populations, deux écrans.** Ce document ne décrit **que** la recherche de créateurs par une
@@ -103,19 +103,19 @@ Quatre raisons d'être, dans cet ordre :
 - **US2** — En tant que **marque**, je veux comprendre **pourquoi** chaque profil m'est proposé, afin
   de juger la liste au lieu de la subir.
 - **US3** — En tant que **marque**, je veux savoir **quand les chiffres ont été mis à jour** et **ce
-  qui a été vérifié par INFLUX**, afin de savoir ce que je peux croire.
+  qui a été vérifié par INFLUXX**, afin de savoir ce que je peux croire.
 - **US4** — En tant que **marque**, je veux constituer une sélection privée avant de m'engager, afin
   de comparer tranquillement puis de demander plusieurs mises en relation d'un coup.
 - **US5** — En tant que **marque**, je veux demander une mise en relation depuis une carte, afin de
   passer à la conversation sans changer d'outil.
 - **US6** — En tant que **marque** dont la recherche ne donne rien, je veux qu'on me propose
-  d'élargir ou de confier ma demande à l'équipe INFLUX, afin de ne pas rester devant un écran vide.
+  d'élargir ou de confier ma demande à l'équipe INFLUXX, afin de ne pas rester devant un écran vide.
 - **US7** — En tant que **marque**, je veux partir de ma campagne et retrouver les créateurs qui lui
   correspondent, afin de ne pas ressaisir mon brief sous forme de filtres.
 
 ### Créateur
 
-- **US8** — En tant que **créateur**, je veux qu'aucune marque ne puisse me retrouver hors d'INFLUX
+- **US8** — En tant que **créateur**, je veux qu'aucune marque ne puisse me retrouver hors d'INFLUXX
   à partir de ce qu'elle voit dans la recherche, afin de ne pas être court-circuité.
 - **US9** — En tant que **créateur**, je veux savoir que je figure dans un annuaire consultable sous
   forme anonymisée, ce qui y est visible, et comment m'en retirer, afin de garder le contrôle.
@@ -154,7 +154,7 @@ Quatre raisons d'être, dans cet ordre :
 **RG1** — La recherche de créateurs est accessible à un compte **marque authentifié dont le profil
 est `publié`**. Un compte marque en brouillon, en attente de validation, refusé ou suspendu n'y
 accède pas : il voit à la place le formulaire de critères et le bouton **« Demander une sélection à
-l'équipe INFLUX »** (RG61). Un catalogue de créateurs n'est pas un écran de démonstration : on ne
+l'équipe INFLUXX »** (RG61). Un catalogue de créateurs n'est pas un écran de démonstration : on ne
 l'ouvre qu'à un demandeur qualifié.
 
 **RG2** — **L'ouverture de la recherche aux marques est portée par un paramètre en table**
@@ -282,7 +282,7 @@ géographique ouverte côté créateur est **F20 (pays + mobilité)**.
 |---|---|---|---|
 | **G1** | Statut déclaré (particulier / professionnel) | Couche **N** du profil créateur | C'est une donnée interne (document `07`, bloc 2). Exposée, elle hiérarchise les créateurs sur un critère qui ne dit rien de la qualité du travail |
 | **G2** | État du profil (brouillon, en attente, publié, refusé, suspendu) | Couche N | Permet la relance commerciale ; révélerait sinon l'existence de profils non publiés |
-| **G3** | Date du dernier contact INFLUX | Backoffice | Donnée commerciale interne |
+| **G3** | Date du dernier contact INFLUXX | Backoffice | Donnée commerciale interne |
 | **G4** | Charge en cours (mises en relation ouvertes) | Lot 4 | Évite de surcharger un créateur ; sans objet avant le Lot 4 |
 | **G5** | Déjà proposé à cette campagne | Lot 4 | Évite les doublons de proposition |
 | **G6** | **Jamais proposé à personne** | Lot 4 | **Filtre d'équité** : c'est le moyen concret de corriger l'iniquité d'exposition mesurée en RG87 |
@@ -319,7 +319,7 @@ total »**. Aucun écran de recherche n'affiche, ne calcule ni ne laisse deviner
 (document `07` RG70).
 
 **RG20** — La facette **F5 (engagement)** ne propose que des valeurs **vérifiées**. Un créateur dont
-l'engagement n'est pas constaté par INFLUX est **absent des résultats quand F5 est active**, et
+l'engagement n'est pas constaté par INFLUXX est **absent des résultats quand F5 est active**, et
 **présent quand elle ne l'est pas** — sans mention « non vérifié » nulle part (document `07` RG48).
 
 **RG21** — La facette **F16 (disponibilité)** est toujours restituée **avec la date de déclaration**
@@ -594,7 +594,7 @@ interdits reviennent.
 > exclu depuis disparaît de la lecture **sans trace ni compte** et revient s'il redevient visible.
 > Aucune notification, aucune ligne d'outbox, aucune mise en relation (CA52, D45).
 
-**RG52** — Le libellé de la seconde action **énonce le processus** : « un commercial INFLUX valide
+**RG52** — Le libellé de la seconde action **énonce le processus** : « un commercial INFLUXX valide
 votre demande et vous met en relation ». Promettre un contact immédiat, c'est fabriquer la déception
 — et le délai de traitement de cette file est le risque produit de premier rang (**D39**).
 
@@ -615,7 +615,7 @@ C'est **le seul lien entre ce que la marque a cherché et ce qu'elle a signé** 
 **RG55 — Séquencement.** La **mécanique complète** de la demande de mise en relation (file, prise en
 charge, motif de refus, révélation, conversation) relève du **Lot 4** et de la skill
 `intermediation-tracking`. Si la recherche est mise en ligne **avant** le Lot 4, la carte n'expose
-que **« Ajouter à ma sélection »** et **« Demander une sélection à l'équipe INFLUX »** (RG61) : on
+que **« Ajouter à ma sélection »** et **« Demander une sélection à l'équipe INFLUXX »** (RG61) : on
 n'affiche jamais un bouton dont la suite n'existe pas.
 
 **RG56** — Une **troisième action « ne plus me proposer ce profil »** serait un excellent signal
@@ -634,7 +634,7 @@ décompte devient un oracle : « 4 résultats → j'ajoute un filtre → 0 résu
 l'avoir jamais affiché. Message unique :
 
 > **« Votre recherche est trop précise pour être affichée. Élargissez un critère, ou demandez une
-> sélection à l'équipe INFLUX. »**
+> sélection à l'équipe INFLUXX. »**
 
 **RG59 — Le nombre de résultats n'est jamais affiché en valeur exacte**, même au-dessus du seuil : il
 est présenté **en tranche** (5-9 · 10-24 · 25-49 · 50 et plus). Un compteur exact permet une attaque
@@ -648,7 +648,7 @@ alternatives** : un élargissement calculé sur des décomptes réels serait lui
 formulations sont grossières et **n'annoncent aucun décompte** : « retirer le filtre de tarif » (*sans objet au pilote, F12 suspendue, D78*),
 « élargir la tranche d'audience », « ajouter un pays voisin ».
 
-**RG61 — Bouton « Demander une sélection à l'équipe INFLUX ».** Il crée une **demande au backoffice**
+**RG61 — Bouton « Demander une sélection à l'équipe INFLUXX ».** Il crée une **demande au backoffice**
 reprenant **tous les critères saisis**, la campagne d'origine le cas échéant, et la langue de la
 marque. Ce n'est pas une impasse : c'est **un lead qualifié dont le brief est déjà écrit** —
 exactement le créneau où le commercial vaut plus que l'algorithme. Le bouton est présent **en
@@ -668,7 +668,7 @@ de la marque, message libre de 1 000 caractères au plus lu des seuls agents), m
   ses profils sont masqués, la demande est acceptée avec zéro créateur.
 - **RG61.5** — Joindre une sélection ne prévient aucun créateur, ne révèle rien à la marque et n'ouvre
   aucune conversation (D45, D46, CA64).
-- **RG61.6** — L'écran et la confirmation disent « l'équipe INFLUX verra les profils de cette
+- **RG61.6** — L'écran et la confirmation disent « l'équipe INFLUXX verra les profils de cette
   sélection ; votre commercial revient vers vous avec une proposition », sans promesse de contact ni
   mention de lot (RG52, RG55).
 
@@ -834,7 +834,7 @@ contredire.**
 **RG80 — Pourquoi cette règle est écrite en majuscules :** c'est le bug le plus probable et le plus
 grave du MVP. Il ne se voit pas à l'écran, il ne fait échouer aucun test fonctionnel, il ne provoque
 aucune erreur — **et il détruit d'un seul coup D16, l'arbitrage A2, la confiance des créateurs et le
-modèle économique**, puisqu'une marque qui obtient un `@` n'a plus besoin d'INFLUX. **Toute revue de
+modèle économique**, puisqu'une marque qui obtient un `@` n'a plus besoin d'INFLUXX. **Toute revue de
 la recherche commence par cette vérification, avant toute considération d'ergonomie.**
 
 **RG81 — Les tranches sont calculées et stockées, jamais arrondies à l'affichage** (document `07`
@@ -914,18 +914,18 @@ dur**. L'explication de RG41 est composée **de fragments traduits**, jamais d'u
 | `search.warning.staleFigures` | Point de vigilance : chiffres mis à jour il y a plus de 90 jours. | Heads-up: figures last updated more than 90 days ago. |
 | `search.warning.newProfile` | Point de vigilance : profil récent. | Heads-up: recently published profile. |
 | `search.warning.otherCurrency` *(suspendue, D78)* | Point de vigilance : tarif déclaré dans une autre devise. | Heads-up: rate declared in another currency. |
-| `search.kAnonymity.blocked` | Votre recherche est trop précise pour être affichée. Élargissez un critère, ou demandez une sélection à l'équipe INFLUX. | Your search is too specific to be displayed. Broaden one criterion, or ask the INFLUX team for a selection. |
+| `search.kAnonymity.blocked` | Votre recherche est trop précise pour être affichée. Élargissez un critère, ou demandez une sélection à l'équipe INFLUXX. | Your search is too specific to be displayed. Broaden one criterion, or ask the INFLUXX team for a selection. |
 | `search.results.countBand` | Environ {band} profils correspondent. | About {band} profiles match. |
 | `search.action.shortlist` | Ajouter à ma sélection | Add to my selection |
 | `search.action.request` | Demander une mise en relation | Request an introduction |
-| `search.action.requestHint` | Un commercial INFLUX valide votre demande et vous met en relation. | An INFLUX account manager reviews your request and puts you in touch. |
+| `search.action.requestHint` | Un commercial INFLUXX valide votre demande et vous met en relation. | An INFLUXX account manager reviews your request and puts you in touch. |
 | `search.action.requestSent` | Demande envoyée le {date}. | Request sent on {date}. |
 | `search.action.openConversation` | Ouvrir la conversation | Open the conversation |
 | `search.state.alreadyIntroduced` | Vous êtes déjà en relation avec ce profil. | You are already in touch with this profile. |
-| `search.action.askTeam` | Demander une sélection à l'équipe INFLUX | Ask the INFLUX team for a selection |
+| `search.action.askTeam` | Demander une sélection à l'équipe INFLUXX | Ask the INFLUXX team for a selection |
 | `search.closed.notice` | La recherche ouvrira lorsque notre catalogue sera assez fourni. En attendant, décrivez votre besoin : notre équipe vous propose une sélection. | Search will open once our catalogue is large enough. In the meantime, describe your need: our team will send you a selection. |
 | `search.price.label` *(suspendue, D78)* | Budget par collaboration, coût total | Budget per collaboration, total cost |
-| `search.rateLimit.reached` | Vous avez atteint la limite de recherches pour aujourd'hui. Revenez demain, ou demandez une sélection à l'équipe INFLUX. | You have reached today's search limit. Come back tomorrow, or ask the INFLUX team for a selection. |
+| `search.rateLimit.reached` | Vous avez atteint la limite de recherches pour aujourd'hui. Revenez demain, ou demandez une sélection à l'équipe INFLUXX. | You have reached today's search limit. Come back tomorrow, or ask the INFLUXX team for a selection. |
 | `search.currency.mixed` *(suspendue, D78)* | Les créateurs qui tarifent dans une autre devise ne sont pas comparés automatiquement. | Creators pricing in another currency are not automatically compared. |
 
 *Au pilote (D78), `search.reason.priceFit`, `search.warning.otherCurrency`, `search.price.label` et
@@ -1009,7 +1009,7 @@ dur**. L'explication de RG41 est composée **de fragments traduits**, jamais d'u
 | Le stockage des visuels est indisponible | Les cartes s'affichent **sans image**, jamais avec un emplacement cassé |
 | L'écriture du journal de recherche échoue | **La recherche n'est pas servie.** Une recherche non journalisée est une recherche non traçable : le journal est une condition, pas un effet de bord |
 | Le service de traduction des fragments d'explication est indisponible | La carte s'affiche **sans la ligne d'explication**, jamais avec une clé technique ni une phrase moitié traduite |
-| Brevo ou Apollo indisponibles | **Sans effet** : la recherche n'émet aucun événement de lead (RG92 du contrôle INFLUX n° 3) |
+| Brevo ou Apollo indisponibles | **Sans effet** : la recherche n'émet aucun événement de lead (RG92 du contrôle INFLUXX n° 3) |
 | Le calcul quotidien des compteurs de masse critique échoue | La valeur de la veille est conservée ; alerte au backoffice ; **aucune ouverture automatique** (RG2) |
 
 **7 — Abandon en cours de parcours**
@@ -1034,15 +1034,15 @@ dur**. L'explication de RG41 est composée **de fragments traduits**, jamais d'u
 | Le seuil de k-anonymat est relevé de 5 à 8 | S'applique aux recherches suivantes ; journalisé ; mesure avant / après (RG88) |
 | Un blocage est retiré | Le profil réapparaît dans les recherches suivantes, **sans notification à personne** |
 
-### La checklist INFLUX de la skill `feature-spec`
+### La checklist INFLUXX de la skill `feature-spec`
 
 | # | Contrôle | Réponse pour ce document |
 |---|---|---|
-| 1 | **Montants** — montant du contrat, commission INFLUX, net créateur | **Aucun montant de contrat, aucune facture, aucun calcul de commission (A1).** Les seuls montants sont des **tranches** : le **tarif indicatif du créateur, exprimé en coût total pour l'annonceur, commission de 35 % incluse** (RG19, document `07` RG65) et la **tranche de budget indicatif de la marque** (document `06` RG31). Le libellé du filtre le dit : « budget par collaboration, coût total ». **Aucun net créateur n'apparaît dans un écran de recherche** (RG19, document `07` RG70). **Aucune conversion de devise** (RG18, D27). *Au pilote (D78) : aucune tranche de tarif n'est servie, filtrée ni triée (F12 suspendue).* |
+| 1 | **Montants** — montant du contrat, commission INFLUXX, net créateur | **Aucun montant de contrat, aucune facture, aucun calcul de commission (A1).** Les seuls montants sont des **tranches** : le **tarif indicatif du créateur, exprimé en coût total pour l'annonceur, commission de 35 % incluse** (RG19, document `07` RG65) et la **tranche de budget indicatif de la marque** (document `06` RG31). Le libellé du filtre le dit : « budget par collaboration, coût total ». **Aucun net créateur n'apparaît dans un écran de recherche** (RG19, document `07` RG70). **Aucune conversion de devise** (RG18, D27). *Au pilote (D78) : aucune tranche de tarif n'est servie, filtrée ni triée (F12 suspendue).* |
 | 2 | **Traçabilité / contournement** | **C'est le sujet central du document.** Aucune URL, aucun `@`, aucun pseudo, aucune valeur exacte dans la réponse servie à une marque (RG48) ; anonymisation **portée par la base** (RG79) ; **pas de recherche en texte libre** (RG6) ; **pas d'identifiant devinable** (RG65) ; **export interdit à tous** (RG63) ; pagination et débit plafonnés ; **décompte en tranche** (RG59) ; message identique à 0 et 4 résultats (RG58) ; visuels modérés un par un (RG69). **Risque résiduel assumé et signalé :** une marque déterminée peut recouper thématique + pays + tranche d'audience + visuels et tenter une recherche d'image inversée. Les parades sont la modération du portfolio, le k-anonymat, la détection d'affinage et la journalisation ; la parade ultime reste **Q2** (visages dans le portfolio, question ouverte du document `07`) |
 | 3 | **Leads** — ce qui part vers Brevo et Apollo | **Rien.** La recherche **n'émet aucun événement de lead** et **n'envoie aucun attribut** vers Brevo ou Apollo. Une recherche décrit ce qu'une marque cherche : une information commerciale, collectée pour deux finalités déclarées (garde-fou et amélioration produit, RG67), **pas pour du ciblage marketing**. Toute exploitation marketing du journal de recherche serait un détournement de finalité et exige une base légale distincte — question ouverte **Q7** |
 | 4 | **Backoffice** — contrepartie interne | **Détaillée en §H et RG83 :** vue commerciale identifiée, sélection multiple, filtrage par campagne, relance des brouillons, traitement des demandes « sélection par l'équipe », traitement des alertes d'aspiration, ouverture / fermeture de la recherche (D38), réglage des facettes et des plafonds, tableau de bord des indicateurs de RG86. Toutes les actions sont **journalisées nominativement** (RG78) |
-| 5 | **Matching hybride** | **Aucun algorithme (D11).** La voie « automatique » se réduit à **des filtres et un tri composite déterministe et explicable** (RG35 à RG44). La voie humaine est complète et prioritaire : **proposition INFLUX** depuis la vue commerciale (RG74), demande de sélection par l'équipe (RG61), correction du pré-remplissage issu d'une campagne (RG73). **Toute intervention humaine est tracée et constitue le jeu de données de D11** (RG54, RG66, RG73) |
+| 5 | **Matching hybride** | **Aucun algorithme (D11).** La voie « automatique » se réduit à **des filtres et un tri composite déterministe et explicable** (RG35 à RG44). La voie humaine est complète et prioritaire : **proposition INFLUXX** depuis la vue commerciale (RG74), demande de sélection par l'équipe (RG61), correction du pré-remplissage issu d'une campagne (RG73). **Toute intervention humaine est tracée et constitue le jeu de données de D11** (RG54, RG66, RG73) |
 | 6 | **Deux populations** | Ce document ne traite **que** la recherche de créateurs, par une marque et par un commercial. Le créateur y est **exposé, jamais acteur** (RG8). La **recherche de campagnes côté créateur** est un autre écran, qui réutilise **la taxonomie et les bornes de ce document** et rien d'autre. **D41** : un rôle par compte |
 | 7 | **Données personnelles** — avis de `expert-conformite-rgpd` | **Obligatoire, avec veto, avant l'ouverture de la recherche.** Points soumis : seuil de k-anonymat et sa mécanique anti-oracle (RG57 à RG60), **double finalité et durée de conservation du journal** (RG67), information des créateurs sur l'annuaire anonymisé et sur la journalisation (**Q1**, cohérent avec Q10 du document `07`), absence de décision individuelle automatisée (**aucun scoring : l'article 22 n'est pas déclenché**, mais l'information reste due), exclusion silencieuse fondée sur les secteurs refusés (RG31), facettes F9/F10 portant exclusivement sur l'audience (RG24), exploitation du journal (**Q7**) |
 
@@ -1200,7 +1200,7 @@ requête alternative n'a été exécutée** pour les choisir.
 **CA38** — *Étant donné* une recherche bloquée, *quand* on consulte le journal, *alors* l'indicateur
 de blocage par k-anonymat est enregistré.
 
-**CA39** — *Étant donné* le bouton « Demander une sélection à l'équipe INFLUX », *quand* la marque
+**CA39** — *Étant donné* le bouton « Demander une sélection à l'équipe INFLUXX », *quand* la marque
 clique, *alors* une demande est créée au backoffice **avec tous les critères saisis**, la campagne
 d'origine le cas échéant, et la langue de la marque.
 *Amendé le 2026-11-20 (L3FU-9, RG61.1 à RG61.6) :*
@@ -1378,7 +1378,7 @@ Tables prévues et utilisées telles quelles : `search.search_queries`, `search.
 
 | Intégration | Ce que ce document exige |
 |---|---|
-| **Brevo** | **Aucune.** La recherche n'émet aucun événement de lead et n'enrichit aucun contact (contrôle INFLUX n° 3) |
+| **Brevo** | **Aucune.** La recherche n'émet aucun événement de lead et n'enrichit aucun contact (contrôle INFLUXX n° 3) |
 | **Apollo.io** | **Aucune.** Périmètre inchangé |
 | **Supabase Storage** | Lecture des **visuels approuvés uniquement**, depuis le compartiment public ; aucun accès aux pièces de vérification, dans aucun cas (`03` C(13)) |
 | **next-intl** | Fragments d'explication et messages de RG89 en FR et EN, format ICU, parité des clés vérifiée à la compilation |

@@ -1,4 +1,4 @@
-// Route of the brand's request for a selection by the INFLUX team (docs/mvp/10 RG1, RG61, RG63; CA39,
+// Route of the brand's request for a selection by the INFLUXX team (docs/mvp/10 RG1, RG61, RG63; CA39,
 // CA64; 18 T14; D45, D46; jalons/l3f/modele.md §6, §8; fiche invariants 6, 10, 15). Web surface only,
 // member session required, advertiser role only.
 // - POST /v1/me/selection-requests  {filters, campaignId?, message?}  the deadline of the team's answer

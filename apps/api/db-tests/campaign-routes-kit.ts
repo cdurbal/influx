@@ -49,7 +49,7 @@ export type CampaignRouteFixtures = {
     role: "advertiser" | "creator",
     options?: { acceptTerms?: boolean },
   ): Promise<Member>;
-  /** The profile of a brand in the state INFLUX would give it (no decision exists in these files). */
+  /** The profile of a brand in the state INFLUXX would give it (no decision exists in these files). */
   setProfileStatus(member: Member, status: string): Promise<void>;
   /**
    * A server with its own captured log stream (Storage: the adapter, or the double given; the clock

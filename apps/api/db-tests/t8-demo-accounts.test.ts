@@ -232,7 +232,7 @@ describe("J3 « Terminé quand »: the four demo accounts reach their own space"
             testRecipients: [],
             apiKey: "local-double-key",
             baseUrl: double.baseUrl,
-            senderEmail: "no-reply@tx.influx.example",
+            senderEmail: "no-reply@tx.influxx-app.com",
           },
           {
             logger: {

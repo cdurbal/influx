@@ -4,14 +4,14 @@
 // journal written by the database, RG142 on the attributes read back from the double, the local
 // belt of 16 RG90 (one welcome per account, replay included), the guards of the read (a line of
 // this worker, a Brevo line only), and the notice of a changed address to both addresses (RG58,
-// J7 commit 7), and the e-mail auth.new_device written by INFLUX from the session named by its line
+// J7 commit 7), and the e-mail auth.new_device written by INFLUXX from the session named by its line
 // (05 RG142, 16 RG157, J7 commit 8), and the acknowledgement privacy.request_received written from
 // the request named by its line (16 RG160, 0128). The connectors alone are in tests/brevo-connector.
 // Accounts and lines are COMMITTED by the migration role (the worker reads in its own
 // transactions); the other pending lines of the stack are held while the worker claims, as in
 // tm1-worker-loop. The setting brevo_list_ids is set for the file and LEFT in place: since 0145 a
 // Brevo id once set never goes back to null (05 RG163 (1)), and every file that needs list ids sets
-// its own (a replacement). No template id is written (D69: every queue e-mail is written by INFLUX,
+// its own (a replacement). No template id is written (D69: every queue e-mail is written by INFLUXX,
 // 16 RG67; the guard of brevo_template_ids is tm1-sync-settings-guard-journal).
 import {
   startBrevoDouble,
@@ -247,7 +247,7 @@ async function turn(): Promise<number> {
       testRecipients: [...emails],
       apiKey: "local-double-key",
       baseUrl: double.baseUrl,
-      senderTransactional: "no-reply@tx.influx.example",
+      senderTransactional: "no-reply@tx.influxx-app.com",
       suppressionListId: null,
     },
     {
@@ -350,7 +350,7 @@ describe("05 CA38, CA40, 16 RG142: a sign-up reaches Brevo through the real queu
     expect(welcomeLine.status).toBe("succeeded");
     expect(double.delivered).toHaveLength(1);
     expect(double.delivered[0]?.body.templateId).toBeUndefined();
-    expect(double.delivered[0]?.body.subject).toBe("Bienvenue sur INFLUX");
+    expect(double.delivered[0]?.body.subject).toBe("Bienvenue sur INFLUXX");
     const journal = await migration<
       { priority: string; locale: string; provider_message_id: string }[]
     >`
@@ -373,7 +373,7 @@ describe("05 CA38, CA40, 16 RG142: a sign-up reaches Brevo through the real queu
     expect(stored?.attributes.COMPANY).toBe(LEGAL_NAME);
     expect(stored?.listIds).toEqual([LISTS.advertisers]);
     expect(double.delivered[0]?.body).toMatchObject({
-      subject: "Welcome to INFLUX",
+      subject: "Welcome to INFLUXX",
       tags: ["account.welcome_advertiser"],
     });
     expect(double.delivered[0]?.body.templateId).toBeUndefined();
@@ -769,7 +769,7 @@ describe("16 RG160, CA117: privacy.request_received, written from the request of
     expect(message?.body.to).toEqual([{ email: emails[0] }]);
     expect(message?.body.templateId).toBeUndefined();
     expect(message?.body.subject).toBe(
-      "Your INFLUX data export request has been received",
+      "Your INFLUXX data export request has been received",
     );
     expect(message?.body.textContent).toMatch(/\((EDT|EST)\)\./);
     expect(message?.body.textContent).toContain(
@@ -889,7 +889,7 @@ describe("06 RG66, RG69, L2C commit 09: profile.decision, written from the decis
   }
 
   for (const language of ["fr", "en"] as const) {
-    it(`${language}: a publication, and a refusal for each of the eight reasons, each e-mail with its code, written by INFLUX, journaled P1`, async () => {
+    it(`${language}: a publication, and a refusal for each of the eight reasons, each e-mail with its code, written by INFLUXX, journaled P1`, async () => {
       const texts = (language === "fr" ? french : english).email
         .profileDecision;
       const cases: {
@@ -1188,7 +1188,7 @@ describe("L2G commit 10, 07 RG96, RG99, RG107, RG108: the creator decisions and 
   }
 
   for (const language of ["fr", "en"] as const) {
-    it(`${language}: a publication, a refusal for each reason of RG96 and a revision, each e-mail with its code, written by INFLUX, journaled P1`, async () => {
+    it(`${language}: a publication, a refusal for each reason of RG96 and a revision, each e-mail with its code, written by INFLUXX, journaled P1`, async () => {
       const texts = (language === "fr" ? french : english).email
         .creatorProfileDecision;
       const cases: {
@@ -2687,7 +2687,7 @@ describe("L2E commit 16, 08 RG92, RG94, fiche invariants 14 and 17: the verifica
     });
   });
 
-  describe("the five e-mails, written by INFLUX and journaled P1, with their own code", () => {
+  describe("the five e-mails, written by INFLUXX and journaled P1, with their own code", () => {
     it("CA34, CA61: a granted audience badge in French, an account badge, a brand badge in English: date and source, no figure, no handle, no link", async () => {
       const creator = await createAccount({ role: "creator", language: "fr" });
       const creatorAddress = emails[emails.length - 1];
@@ -2723,7 +2723,7 @@ describe("L2E commit 16, 08 RG92, RG94, fiche invariants 14 and 17: the verifica
       expect(await lineRow(first)).toMatchObject({ status: "succeeded" });
       expect(await lineRow(second)).toMatchObject({ status: "succeeded" });
       const fr = messageTo(creatorAddress);
-      expect(fr?.body.subject).toBe("Votre badge INFLUX est accordé");
+      expect(fr?.body.subject).toBe("Votre badge INFLUXX est accordé");
       expect(fr?.body.tags).toEqual(["verification.decision"]);
       expect(fr?.body.templateId).toBeUndefined();
       expect(String(fr?.body.textContent)).toContain(
@@ -2731,10 +2731,10 @@ describe("L2E commit 16, 08 RG92, RG94, fiche invariants 14 and 17: the verifica
       );
       expect(String(fr?.body.textContent)).toContain("3 novembre 2026");
       expect(String(fr?.body.textContent)).toContain(
-        "INFLUX ne se prononce pas sur l'authenticité des abonnés.",
+        "INFLUXX ne se prononce pas sur l'authenticité des abonnés.",
       );
       const en = messageTo(brandAddress);
-      expect(en?.body.subject).toBe("Your INFLUX badge is granted");
+      expect(en?.body.subject).toBe("Your INFLUXX badge is granted");
       expect(String(en?.body.textContent)).toContain("Brand verified");
       expect(String(en?.body.textContent)).toContain("October 20, 2026");
       for (const sent of [fr, en]) {

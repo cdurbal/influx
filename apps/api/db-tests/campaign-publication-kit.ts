@@ -1,4 +1,4 @@
-// A campaign put in the published (or paused) state as INFLUX would, for the fixtures of the campaign
+// A campaign put in the published (or paused) state as INFLUXX would, for the fixtures of the campaign
 // tests (0308, L3C-03). From 0308 a published or paused campaign carries its snapshot
 // (campaigns_published_needs_review): this writes, as the connection given (the migration role or the
 // local superuser, outside the freeze), a published entry of queue 7, a snapshot naming it and the

@@ -7,7 +7,7 @@ Colonnes : services Railway porteurs (`web`, `backoffice`, `api`, `worker`), exp
 §5 (« Liste fermée (D70) »). Elle fait foi pour les **noms** exigés ; ce catalogue donne le **sens** de
 chaque variable. En cas d'écart, le runbook et `apps/api/src/config/schema.ts` l'emportent : corriger ici.
 
-## Plateforme INFLUX
+## Plateforme INFLUXX
 
 | Variable | Porteurs | Exposition | `staging` vs `production` |
 |---|---|---|---|
@@ -26,7 +26,7 @@ chaque variable. En cas d'écart, le runbook et `apps/api/src/config/schema.ts` 
 | `SUPABASE_URL` | api · worker (purge E-4) | **Serveur uniquement** | **Deux projets Supabase distincts**, jamais deux schémas d'un même projet (`02` §12.2) |
 | `SUPABASE_SECRET_KEY` : clé d'API HTTP (ex-`SUPABASE_SERVICE_ROLE_KEY`, `sb_secret_…`), à ne pas confondre avec le rôle Postgres `service_role`, **utilisé nulle part** | api · worker (purge E-4) | **Secrète, jamais dans un bundle.** Usage limité à **GoTrue (Auth)** et aux **URL signées du Storage** (jusqu'à la bascule R2B, D90), **jamais pour atteindre une table** | **Une clé par projet et par service** (`influx-api`, `influx-worker`), révocable séparément (EC-46) ; clés héritées `anon` / `service_role` désactivées |
 
-`SUPABASE_PUBLISHABLE_KEY` et `SUPABASE_JWKS_URL` sont **retirées** (EC-46) : INFLUX ne vérifie aucun
+`SUPABASE_PUBLISHABLE_KEY` et `SUPABASE_JWKS_URL` sont **retirées** (EC-46) : INFLUXX ne vérifie aucun
 JWT, tout appel à GoTrue porte la clé secrète. Sur les projets hébergés, la clé *publishable* est
 désactivée si la plateforme le permet (`21` G-1).
 

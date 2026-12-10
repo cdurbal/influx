@@ -30,7 +30,7 @@ C46) ; décisions d'agent (RUJ).
    consentement de marque, visage, badge D34, visibilité RG8), FR et EN inchangés (RUF-T1).
 7. Ni tarif, ni montant, ni net, ni taux, ni « € » côté créateur (D48, D78) ; `data-net-creator` et
    `data-advertiser-share` absents (`creator-profile.spec.ts:650`) ; aucun délai chiffré (D94).
-8. Champs « Visible par INFLUX seulement » (C24 : identité légale et contact du créateur ; site et interlocuteur de la
+8. Champs « Visible par INFLUXX seulement » (C24 : identité légale et contact du créateur ; site et interlocuteur de la
    marque) jamais dans une lecture de l'autre partie, preuve serveur citée ou ajoutée (RUBS-4, RUF-T6) ; site jamais
    montré à un créateur (RU-23) ; nom du fichier d'un logo ou d'un visuel jamais montré.
 9. Badge par réseau, daté, jamais la couleur seule (`08` RG4, RG13) ; « Compte vérifié » requis nommé et relié à

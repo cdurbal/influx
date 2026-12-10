@@ -1,6 +1,6 @@
 # Demandes « mes données » : procédure de l'administrateur (J7, EC-14 ; outil du J8)
 
-> **Public :** l'administrateur INFLUX (`admin`) qui instruit et exécute une demande, et le
+> **Public :** l'administrateur INFLUXX (`admin`) qui instruit et exécute une demande, et le
 > fondateur. **Statut :** procédure du MVP. Contenu de l'export, délai et clôture **validés avec
 > corrections par `expert-conformite-rgpd` le 2026-10-14** (intégrées ici, bloquantes à
 > l'homologation du Lot 6) ; remise de l'export **tranchée par `expert-cybersecurite` le 2026-10-14**
@@ -19,7 +19,7 @@
 |---|---|
 | Dépôt depuis l'espace membre : **export** (`access`) ou **suppression** (`erasure`), chacun après un **code frais** de sa finalité (`data_export`, `account_deletion`) | Les autres types (rectification, opposition, limitation, portabilité seule) et les demandes reçues par e-mail ou à l'oral (`0502`, Lot 5) |
 | Une ligne dans `backoffice.data_subject_requests` : `received_at`, `due_at` = la plus proche de réception + **30 jours** et réception + **un mois** (UTC, `0127`), figé | L'écran de la file 14 (Lot 5) ; la clôture à la main d'une issue autre que `satisfaite` (refus, sans objet : `0502`) |
-| L'accusé de réception `privacy.request_received` (P1, par la file), **écrit par INFLUX** (`16` RG160, `0128`), sans lien | La suppression chez Apollo (Lot 5) : une demande dont Apollo a reçu le contact reste ouverte (§5) |
+| L'accusé de réception `privacy.request_received` (P1, par la file), **écrit par INFLUXX** (`16` RG160, `0128`), sans lien | La suppression chez Apollo (Lot 5) : une demande dont Apollo a reçu le contact reste ouverte (§5) |
 | **Approbation** de l'exécution par un `admin`, 2V + R, depuis la fiche du compte (`POST /v1/bo/dual-control`, action `privacy.approve_data_request`, motif `request_instructed` ; `0137`) | Les tables des Lots 2 à 4 (profils, messagerie, affaires) |
 | **Exécution** par le worker, sur son pool `PRIVACY_DATABASE_URL` (E-5) : export produit par la base ou anonymisation, `account.deleted` vers Brevo (suppression du contact) et Apollo (noté `skipped`), utilisateur Supabase Auth supprimé | L'écran de la fiche (commit 9 du J8) : d'ici là, par l'API |
 | **Clôture** automatique `satisfaite`, `completed_at`, après confirmation de Brevo (`15` RG79) ; registre `privacy.*` à chaque étape | |
@@ -72,7 +72,7 @@ complétée par `expert-conformite-rgpd` le 2026-10-14 (un accès incomplet manq
 |---|---|
 | Compte | `identity.accounts`, `identity.account_roles` : rôle, adresse, vérification et état de délivrabilité de l'adresse, pays, langue, fuseau, nom affiché, statut du compte, attestation 18+ et sa date, statut déclaré, source d'acquisition déclarée, dates de création et de dernière activité, commercial référent (prénom) |
 | Profil de marque | `profiles.advertiser_profiles` : raison sociale (annonceur seulement) |
-| Profil créateur | `profiles.creator_*` (L2D, `0219`) : vitrine saisie et dérivée, listes, identité (couche N), lignes de réseau avec chiffres exacts, tranches et audience détaillée, secteurs refusés, historique des chiffres (un agent apparaît comme « INFLUX ») ; jamais `public_ref` ni l'identifiant d'une ligne. À l'effacement : vitrine gardée (alias, pays) `suspended`, le reste vidé ou supprimé |
+| Profil créateur | `profiles.creator_*` (L2D, `0219`) : vitrine saisie et dérivée, listes, identité (couche N), lignes de réseau avec chiffres exacts, tranches et audience détaillée, secteurs refusés, historique des chiffres (un agent apparaît comme « INFLUXX ») ; jamais `public_ref` ni l'identifiant d'une ligne. À l'effacement : vitrine gardée (alias, pays) `suspended`, le reste vidé ou supprimé |
 | Consentements | `identity.consent_events` : finalité, accordé ou retiré, date, origine, éléments de preuve (`evidence`) |
 | Conditions acceptées | `identity.terms_acceptances` : version, date, nature, canal, langue, **adresse IP et navigateur enregistrés** |
 | Sessions | `identity.sessions` : création, dernière activité, navigateur (« famille sur système ») ; **jamais** l'empreinte du jeton |
@@ -81,7 +81,7 @@ complétée par `expert-conformite-rgpd` le 2026-10-14 (un accès incomplet manq
 | Incidents de délivrance | `identity.email_delivery_incidents` : type, date, adresse concernée |
 | Signalements de secours | `backoffice.code_delivery_reports` dont `login_email` ou `contact_email` est une adresse, actuelle ou ancienne, du compte : adresses, message, date, statut |
 | Événements reçus de Brevo | `leads.brevo_inbound_outcomes` du compte (désinscription, plainte, rebond), dans la fenêtre de 30 jours |
-| Journal d'activité | `audit.audit_events` dont le compte est l'acteur ou le sujet, **codes `exported` seulement** (`audit.event_types.export_class`, F3 : `archives/jalons/l3a/f3.md`) : code et date ; un agent apparaît comme « INFLUX » ; aucun hachage de chaîne ; les codes exclus révèlent une mesure de sécurité interne ou la donnée d'un tiers |
+| Journal d'activité | `audit.audit_events` dont le compte est l'acteur ou le sujet, **codes `exported` seulement** (`audit.event_types.export_class`, F3 : `archives/jalons/l3a/f3.md`) : code et date ; un agent apparaît comme « INFLUXX » ; aucun hachage de chaîne ; les codes exclus révèlent une mesure de sécurité interne ou la donnée d'un tiers |
 | Rapports d'erreur | `ops.error_occurrences` du compte : date, page, message, navigateur résumé |
 | Demandes « mes données » | `backoffice.data_subject_requests` du demandeur |
 | Destinataires | `leads.contact_sync_states` (Brevo, Apollo) : identifiant externe, dernier état, désinscription. Brevo : attributs (`16` §M4), listes, liste noire, envois et événements rattachés au contact. Apollo : « aucune donnée transmise » tant que le connecteur est `skipped` |
@@ -173,7 +173,7 @@ figée par la base.
 - Exporter les messages, notes ou pièces d'un tiers (`15` RG81).
 - Écrire à la main dans `backoffice.data_subject_requests` ou dans les tables du compte.
 - Recopier une adresse, un nom ou le contenu d'une demande dans un journal, un ticket ou une
-  messagerie hors INFLUX (D60).
+  messagerie hors INFLUXX (D60).
 - Déléguer l'exécution à un `agent` : il instruit, l'`admin` exécute (`15` RG76).
 
 ## 8. Points ouverts pour un juriste (droit anglais et UE)

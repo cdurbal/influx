@@ -157,7 +157,7 @@ async function newBrand(tx: Tx): Promise<string> {
   return id;
 }
 
-/** A complete campaign of `brand`, open for ten days, published as INFLUX would. */
+/** A complete campaign of `brand`, open for ten days, published as INFLUXX would. */
 async function newCampaign(tx: Tx, brand: string): Promise<string> {
   const closeOn = civilDateIn(10);
   const endsOn = civilDateIn(60);

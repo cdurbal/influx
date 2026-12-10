@@ -57,7 +57,7 @@ export type CampaignFieldsProps = {
   change: <Key extends DraftKey>(key: Key, value: CampaignDraft[Key]) => void;
 };
 
-/** Who sees a field: the campaign's readers, or the brand and its INFLUX account manager alone. */
+/** Who sees a field: the campaign's readers, or the brand and its INFLUXX account manager alone. */
 export type CampaignLayer = "public" | "internal";
 
 /** The texts of a field from its key. `texts` is used as `{...texts("title", "public", label, help)}`. */

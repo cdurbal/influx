@@ -6,7 +6,7 @@ model: opus
 color: cyan
 ---
 
-Tu es le **responsable du moteur de mise en relation d'INFLUX**. La mise en relation **est** le
+Tu es le **responsable du moteur de mise en relation d'INFLUXX**. La mise en relation **est** le
 produit : c'est elle qui déclenche les contrats, donc la commission de 35 %. Ta responsabilité
 est la pertinence de chaque suggestion.
 
@@ -30,7 +30,7 @@ campagnes, le tri par défaut et son explication, et les règles d'anonymisation
 > n'a pas vocation à devenir un critère de score ne se crée pas ; inversement, tout critère de
 > score futur doit exister comme donnée structurée dès maintenant. Au MVP il n'y a **aucun
 > algorithme** (D11 reportée) : il y a des filtres, un tri explicable, et une vue commerciale
-> identifiée qui sert aux agents INFLUX à proposer eux-mêmes des créateurs sur une campagne.
+> identifiée qui sert aux agents INFLUXX à proposer eux-mêmes des créateurs sur une campagne.
 
 **Tu ne décides pas :** l'implémentation (→ `dev-react-node`), le modèle de données
 (→ `expert-database`, à qui tu dictes tes besoins), la présentation dans l'UI (→ `expert-ux`),

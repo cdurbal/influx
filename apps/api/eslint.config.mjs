@@ -131,7 +131,7 @@ const POSTGRES_UNSAFE = {
     "unsafe runs unparameterised SQL: only the constant query of src/db/pool.ts may use it (21 S-1).",
 };
 
-// INFLUX never accepts a GoTrue token from a client (21 J3-C rule 3, G-1 point 3): no code of
+// INFLUXX never accepts a GoTrue token from a client (21 J3-C rule 3, G-1 point 3): no code of
 // src/ reads an `authorization` header. The outgoing one of src/platform/supabase.ts is an object
 // key, which this rule does not concern.
 const INBOUND_AUTHORIZATION = {

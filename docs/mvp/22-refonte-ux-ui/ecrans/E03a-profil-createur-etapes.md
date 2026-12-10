@@ -116,7 +116,7 @@ Clés de `apps/web/src/locales/{fr,en}/creator-profile.json`. « X » = à écri
 | E03.1-S13 | Titre court · Votre activité en une ligne, de 20 à 120 caractères. Sans pseudo, sans lien, sans nom de marque. · {n} / 120 caractères | Short title · X · {n} / 120 characters | `fields.headline.label` ; aide nouvelle ; `field.characters` |
 | E03.1-S14 | Bio · De 150 à 800 caractères, sans coordonnées. | Bio · X | `fields.bio.label` ; nouvelle |
 | E03.1-S15 | Collaborations avec des marques · Aucune · De 1 à 5 · De 6 à 20 · Plus de 20 | X · None · 1 to 5 · 6 to 20 · More than 20 | nouvelle ; `experience.*` |
-| E03.1-S16 | Visible uniquement par vous et l'équipe INFLUX | X (existant avec point) | `layer.internal` sans point |
+| E03.1-S16 | Visible uniquement par vous et l'équipe INFLUXX | X (existant avec point) | `layer.internal` sans point |
 | E03.1-S17 | Prénom légal · Nom légal · Téléphone · Format international. | Legal first name · Legal last name · Phone · X | `fields.*` ; nouvelle |
 | E03.1-S18 | Facultatif, à compléter plus tard (2) · E-mail de contact · Sinon, votre adresse de connexion est utilisée. · Ville de résidence | X · Contact e-mail · X · City of residence | nouvelle ; `fields.*` |
 | E03.1-S08 (étape 2) | Votre ligne éditoriale · Ce dont vous parlez, et dans quelle langue. Environ 1 min. | X | nouvelle |
@@ -200,7 +200,7 @@ Hors lot : aucun.
 ## 9. Contradictions, manques et décisions
 | ID | Constat | Effet sur le développement | Proposition | Arbitre | Bloquant ? |
 |---|---|---|---|---|---|
-| E03-Q1 | « Compte vérifié » est obligatoire (`required.ts:43`, `08` RG16) et absent de l'assistant, du récapitulatif et des manques | profil jamais publiable sans que le créateur sache pourquoi | ligne d'état par réseau à l'étape 3 (annoncée par l'écran 14) + manque « un compte vérifié par INFLUX » menant à E14.1 | fondateur | oui |
+| E03-Q1 | « Compte vérifié » est obligatoire (`required.ts:43`, `08` RG16) et absent de l'assistant, du récapitulatif et des manques | profil jamais publiable sans que le créateur sache pourquoi | ligne d'état par réseau à l'étape 3 (annoncée par l'écran 14) + manque « un compte vérifié par INFLUXX » menant à E14.1 | fondateur | oui |
 | E03-Q2 | Reprise « à cette étape » : aucune étape mémorisée ; aucune adresse d'étape | lien de reprise, retour du navigateur | paramètre d'adresse par étape ; sans lui, première étape incomplète selon `missingRequired` | architecte | oui |
 | E03-Q3 | Champs absents de la maquette (§1) : pays de résidence, langue, déplacements, pseudonyme, autres pays, UGC, `media_buy`, exclusivité, contrepartie, portfolio complet, visibilité dans la recherche ; étapes 2 et 4 hors sélecteur, donc non relues comme états | données perdues si recopié tel quel | étape 2 repli : résidence, langue, déplacements ; étape 3 repli : pseudonyme ; étape 4 : « Ajouter un pays » ; étape 5 repli : exclusivité, contrepartie, 3 droits ; visibilité sur E03.7 ; faire valider les étapes 2 et 4 | fondateur | oui |
 | E03-Q4 | Étiquette de couche par champ imposée (`07` RG21, RG112, `17` §5.2) ; maquette : zone interne + une phrase, rien sur les champs publics (07 §7.2, C4 « à valider ») | forme de tous les champs | une étiquette par groupe (étape 1 publique, zone interne, étape 3 révélée) | product-owner, expert-conformite-rgpd | oui |

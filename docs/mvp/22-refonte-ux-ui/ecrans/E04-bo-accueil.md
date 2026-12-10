@@ -56,7 +56,7 @@
 | E04.1-S04 | Bande | C57 | Identité « Prénom N. · Rôle », à droite, texte 14 px | session lue | matin, `.bo-env > span:last-child` | E04.1-CA04 | E04.1-T03 |
 | E04.1-S05 | Bande | C17 | Bandeaux code de secours et contrôle par les pairs, sous la barre 1 | conditions de `me` | non montré, conservé | E04.1-CA03 | E04.1-T03 |
 | E04.1-S06 | Rail | C57 | `aside` 240 px, `surface-page`, filet droit `border-default`, défilement propre | dès 1024 px | matin, `.bo-rail` | E04.1-CA01 | E04.1-T07 |
-| E04.1-S07 | Rail | C57 | INFLUX (`font-display` 16 px gras) et « Backoffice » (14 px 600 `text-secondary`), lien vers `/accueil` ; `p` 24 16 16 px | dès 1024 px | matin, `.bo-rail__head` | E04.1-CA01 | E04.1-T03 |
+| E04.1-S07 | Rail | C57 | INFLUXX (`font-display` 16 px gras) et « Backoffice » (14 px 600 `text-secondary`), lien vers `/accueil` ; `p` 24 16 16 px | dès 1024 px | matin, `.bo-rail__head` | E04.1-CA01 | E04.1-T03 |
 | E04.1-S08 | Rail | C57 | Entrée : icône 20 px + libellé 14 px, hauteur 36 px, `px` 12, `gap` 12, `radius-md` ; survol `nav-item-hover-bg` | entrées ouvertes au rôle | matin, `.bo-nav a` | E04.1-CA05 | E04.1-T02 |
 | E04.1-S09 | Rail | C57 | Entrée courante : fond `nav-item-active-bg`, filet gauche 2 px `nav-item-active-indicator`, libellé 600, `aria-current="page"` | page courante | matin, `a.is-current` | E04.1-CA05 | E04.1-T02 |
 | E04.1-S10 | Rail | C57, C16 | « Files » en ancêtre (600, sans surface) avec le total à traiter en chiffres tabulaires | toujours | matin, `#rail-total` | E04.1-CA06 | E04.1-T06 |

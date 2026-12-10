@@ -1,6 +1,6 @@
 ---
 name: lot-decoupe
-description: Découpe un lot du MVP INFLUX en jalons (D77) — écrit docs/mvp/jalons/lot<N>-plan.md à partir du cadrage, du plan et de l'index, puis s'arrête pour la validation du fondateur. Invocation manuelle seulement.
+description: Découpe un lot du MVP INFLUXX en jalons (D77) — écrit docs/mvp/jalons/lot<N>-plan.md à partir du cadrage, du plan et de l'index, puis s'arrête pour la validation du fondateur. Invocation manuelle seulement.
 disable-model-invocation: true
 argument-hint: "<numéro du lot> [force]"
 ---

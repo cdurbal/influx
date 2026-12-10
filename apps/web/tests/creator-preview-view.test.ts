@@ -305,7 +305,7 @@ describe("L2G-14: what a brand cannot read before an introduction (RG102)", () =
       true,
     );
     expect(observed?.figures).toBe(
-      "Constatés par INFLUX · chiffres au date:2026-10-25",
+      "Constatés par INFLUXX · chiffres au date:2026-10-25",
     );
     expect(card.networks[0]?.observedNote).toBeNull();
     expect(

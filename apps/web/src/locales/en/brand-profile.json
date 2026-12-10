@@ -7,10 +7,10 @@
   "layer": {
     "public": "Visible to all creators.",
     "revealed": "Visible only after an introduction is opened.",
-    "internal": "Visible only to the INFLUX team."
+    "internal": "Visible only to the INFLUXX team."
   },
   "status": {
-    "pending": "Your profile is being reviewed by the INFLUX team.",
+    "pending": "Your profile is being reviewed by the INFLUXX team.",
     "pendingWithPublished": "Your changes are being reviewed. Your profile remains visible in its previous version.",
     "rejected": "Your profile was not published: {reason}",
     "revisionRefused": "Your changes were not published: {reason} Your profile remains visible in its previous version.",
@@ -24,14 +24,14 @@
     "notice": "Indicative budget per collaboration, for information only — it is not a commitment."
   },
   "contact": {
-    "revealNotice": "Conversations continue inside INFLUX, with your contact and the INFLUX account manager. These details let you identify who you are talking to."
+    "revealNotice": "Conversations continue inside INFLUXX, with your contact and the INFLUXX account manager. These details let you identify who you are talking to."
   },
   "badge": {
     "label": "Brand verified on {date} — domain and company registration checked.",
     "toRefresh": "Brand verified on {date} — verification needs refreshing."
   },
   "errors": {
-    "contactInPublicText": "Your text contains what looks like direct contact details. Please remove them: conversations with creators take place in INFLUX."
+    "contactInPublicText": "Your text contains what looks like direct contact details. Please remove them: conversations with creators take place in INFLUXX."
   },
   "search": {
     "blockedUntilPublished": "Publish your profile to search for creators."
@@ -195,10 +195,10 @@
   },
   "statusText": {
     "draft": "Not visible to creators.",
-    "pendingSince": "Submitted on {date}. An INFLUX account manager reviews it. You can still edit your profile.",
-    "published": "Your profile is published. You can edit it here: the name, logo, presentation, website, contact role and main sector are reviewed by the INFLUX team before they take effect; everything else applies at once.",
-    "rejectedReason": "the INFLUX team will tell you why. Fix your profile, then submit it again.",
-    "suspended": "Your profile is suspended: it can no longer be edited. Contact the INFLUX team to find out more.",
+    "pendingSince": "Submitted on {date}. An INFLUXX account manager reviews it. You can still edit your profile.",
+    "published": "Your profile is published. You can edit it here: the name, logo, presentation, website, contact role and main sector are reviewed by the INFLUXX team before they take effect; everything else applies at once.",
+    "rejectedReason": "the INFLUXX team will tell you why. Fix your profile, then submit it again.",
+    "suspended": "Your profile is suspended: it can no longer be edited. Contact the INFLUXX team to find out more.",
     "rejectedNext": "Fix your profile, then submit it again."
   },
   "fields": {
@@ -230,11 +230,11 @@
     "website": {
       "label": "Website",
       "placeholder": "example.com",
-      "help": "It helps your INFLUX account manager check the brand. It is never shown to a creator."
+      "help": "It helps your INFLUXX account manager check the brand. It is never shown to a creator."
     },
     "presentation": {
       "label": "Presentation",
-      "help": "What you do, your tone, what makes you stand out. 120 to 1,000 characters, with no contact details or link: everything goes through INFLUX."
+      "help": "What you do, your tone, what makes you stand out. 120 to 1,000 characters, with no contact details or link: everything goes through INFLUXX."
     },
     "topics": {
       "label": "Topics"
@@ -280,7 +280,7 @@
     }
   },
   "contactBlock": {
-    "notice": "The first name is visible only to the creator concerned, once an introduction is opened. The e-mail, phone and contact page stay visible to the INFLUX team only, never to a creator."
+    "notice": "The first name is visible only to the creator concerned, once an introduction is opened. The e-mail, phone and contact page stay visible to the INFLUXX team only, never to a creator."
   },
   "fieldErrors": {
     "required": "Required to submit your profile.",
@@ -297,9 +297,9 @@
     "retry": "Changes not saved — trying again in 5 s."
   },
   "submit": {
-    "label": "Send to INFLUX for review",
+    "label": "Send to INFLUXX for review",
     "busy": "Sending…",
-    "done": "Profile sent. An INFLUX account manager reviews it.",
+    "done": "Profile sent. An INFLUXX account manager reviews it.",
     "unavailable": "We couldn't submit your profile. Your information is kept; try again in a moment.",
     "unsaved": "Your latest changes are not saved yet. Try again in a few seconds.",
     "locked": "Your profile can't be submitted in this state."
@@ -320,8 +320,8 @@
       "removing": "Removing the logo…",
       "uploaded": "Logo saved.",
       "removed": "Logo removed.",
-      "uploadedInReview": "Logo sent: it will be visible once the INFLUX team has reviewed it.",
-      "removedInReview": "Logo removal sent: it will apply once the INFLUX team has reviewed it."
+      "uploadedInReview": "Logo sent: it will be visible once the INFLUXX team has reviewed it.",
+      "removedInReview": "Logo removal sent: it will apply once the INFLUXX team has reviewed it."
     },
     "errors": {
       "empty": "This file is empty. Choose a PNG, JPEG or WebP image.",
@@ -338,7 +338,7 @@
       "loadFailed": "The logo could not be loaded."
     },
     "review": {
-      "regime": "A new logo is reviewed by the INFLUX team before it is visible; the current logo stays displayed until then.",
+      "regime": "A new logo is reviewed by the INFLUXX team before it is visible; the current logo stays displayed until then.",
       "set": "Your new logo is being reviewed. The current logo stays displayed.",
       "clear": "The removal of your logo is being reviewed. The current logo stays displayed."
     },
@@ -354,9 +354,9 @@
     }
   },
   "review": {
-    "regime": "A change is reviewed by the INFLUX team before it is visible; the current version stays displayed until then.",
+    "regime": "A change is reviewed by the INFLUXX team before it is visible; the current version stays displayed until then.",
     "pending": "Being reviewed: your version is not visible yet, the previous version stays displayed.",
-    "regimeWebsite": "A change is reviewed by the INFLUX team before it takes effect; the current version is kept until then.",
+    "regimeWebsite": "A change is reviewed by the INFLUXX team before it takes effect; the current version is kept until then.",
     "pendingWebsite": "Being reviewed: your change has not taken effect yet."
   },
   "wizard": {
@@ -402,12 +402,12 @@
       }
     },
     "draftNote": "no creator sees it before it is published",
-    "salesFold": "For your INFLUX account manager, optional ({count, number})",
+    "salesFold": "For your INFLUXX account manager, optional ({count, number})",
     "review": {
       "count": "Review",
       "remaining": "Only the review left",
       "title": "Check and send",
-      "intro": "Read your profile again. An INFLUX account manager reviews it before publishing it. In the meantime, you can already prepare a draft campaign.",
+      "intro": "Read your profile again. An INFLUXX account manager reviews it before publishing it. In the meantime, you can already prepare a draft campaign.",
       "afterNote": "You will be able to edit your profile once it is published, from “My brand profile”."
     },
     "backToStep": "Back to step {step, number}",
@@ -457,11 +457,11 @@
   },
   "sent": {
     "at": "sent today at {time}",
-    "notice": "Your profile has been sent to INFLUX. An account manager reviews it; you will receive an e-mail when it is published or if it needs correcting.",
-    "announce": "Profile sent to INFLUX.",
+    "notice": "Your profile has been sent to INFLUXX. An account manager reviews it; you will receive an e-mail when it is published or if it needs correcting.",
+    "announce": "Profile sent to INFLUXX.",
     "next": {
       "title": "What happens next",
-      "review": "An INFLUX account manager reviews your profile: name, logo, presentation, sector.",
+      "review": "An INFLUXX account manager reviews your profile: name, logo, presentation, sector.",
       "published": "Once published, it is visible to creators, and your campaigns can be sent.",
       "badge": "You can also request the “Brand verified” badge from “My brand profile”."
     },

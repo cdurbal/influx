@@ -1,11 +1,11 @@
 ---
 name: profile-verification
-description: Vérifier un profil INFLUX et attribuer le badge « Vérifié », toujours attribué à la main par un agent INFLUX (commercial ou administrateur) — ce que le badge affirme et ce qu'il n'affirme pas, les trois niveaux, les pièces acceptées par réseau et leur fraîcheur, la procédure de l'agent qui saisit lui-même les chiffres constatés, la liste fermée des motifs de refus, la péremption à 90 jours, le retrait et la contestation. À invoquer dès qu'une story touche une preuve d'audience, la propriété d'un compte, l'immatriculation d'une marque, le badge ou son affichage.
+description: Vérifier un profil INFLUXX et attribuer le badge « Vérifié », toujours attribué à la main par un agent INFLUXX (commercial ou administrateur) — ce que le badge affirme et ce qu'il n'affirme pas, les trois niveaux, les pièces acceptées par réseau et leur fraîcheur, la procédure de l'agent qui saisit lui-même les chiffres constatés, la liste fermée des motifs de refus, la péremption à 90 jours, le retrait et la contestation. À invoquer dès qu'une story touche une preuve d'audience, la propriété d'un compte, l'immatriculation d'une marque, le badge ou son affichage.
 ---
 
 # Vérifier un profil et attribuer le badge
 
-Le badge est la seule chose, sur un profil INFLUX, qui n'est pas déclarative. C'est ce qui lui
+Le badge est la seule chose, sur un profil INFLUXX, qui n'est pas déclarative. C'est ce qui lui
 donne sa valeur — et c'est exactement pour cela qu'il est dangereux : **une marque qui s'y fie et
 qui découvre des chiffres faux se retourne contre la plateforme, pas contre le créateur.**
 
@@ -14,11 +14,11 @@ Agents concernés : `product-owner` (principal), `expert-conformite-rgpd` (**vet
 
 ## Principe directeur
 
-> **Le badge engage la responsabilité d'INFLUX.** Il ne dit jamais qu'un créateur est bon : il dit
+> **Le badge engage la responsabilité d'INFLUXX.** Il ne dit jamais qu'un créateur est bon : il dit
 > qu'un **fait précis** a été **constaté sur pièce**, par une **personne nommée**, à une **date
 > donnée**.
 
-Le badge est **toujours attribué à la main par un agent INFLUX nommé** — rôle `agent` ou `admin`
+Le badge est **toujours attribué à la main par un agent INFLUXX nommé** — rôle `agent` ou `admin`
 (`docs/mvp/03-matrice-des-droits-et-rls.md` §3.2, `docs/mvp/08-verification-et-badge.md` RG9). Aucune
 attribution automatique, aucune attribution par un connecteur d'API, aucune attribution par lot au
 MVP. Le **retrait**, lui, exige une double validation (voir D51).
@@ -33,15 +33,15 @@ crée l'engagement**, pas la procédure interne.
 | Le badge affirme | Le badge n'affirme **jamais** |
 |---|---|
 | Que le compte appartient bien à la personne inscrite | Que le créateur est bon, sérieux ou professionnel |
-| Que les chiffres affichés ont été **constatés sur pièce** par un agent INFLUX | **Que les abonnés sont authentiques** |
+| Que les chiffres affichés ont été **constatés sur pièce** par un agent INFLUXX | **Que les abonnés sont authentiques** |
 | La **date** de ce constat | Que l'audience restera stable |
 | La **source** du constat (tableau de bord natif du réseau) | Quelle performance une campagne obtiendra |
 | Pour une marque : que le domaine et l'immatriculation ont été contrôlés | Que la marque est solvable ou qu'elle paiera |
 
 **Règle non négociable n° 1 : le badge ne garantit ni l'authenticité des abonnés, ni la
 performance future, ni la qualité du créateur.** Il garantit qu'un chiffre a été constaté sur
-pièce à une date donnée par un agent INFLUX. Toute formulation qui laisse croire autre chose est
-fausse, et c'est INFLUX qui en répond.
+pièce à une date donnée par un agent INFLUXX. Toute formulation qui laisse croire autre chose est
+fausse, et c'est INFLUXX qui en répond.
 
 Conséquences opérationnelles, à appliquer sans discussion :
 
@@ -54,7 +54,7 @@ Conséquences opérationnelles, à appliquer sans discussion :
 5. **Test de rédaction à appliquer à chaque libellé** : « suis-je capable de défendre cette phrase
    devant une marque mécontente, pièce en main ? » Si la réponse est non, le libellé est à
    réécrire.
-6. Sur l'authenticité de l'audience en particulier : INFLUX ne dispose d'aucun outil de détection
+6. Sur l'authenticité de l'audience en particulier : INFLUXX ne dispose d'aucun outil de détection
    de faux abonnés au MVP. Le produit ne doit donc **rien** dire, ni laisser entendre, sur ce
    sujet — ni dans le badge, ni dans l'aide, ni dans le discours commercial.
 
@@ -89,9 +89,9 @@ d'audience.**
 
 | Réseau | Compte vérifié | Audience vérifiée |
 |---|---|---|
-| **Instagram** | Code INFLUX collé dans la bio, constaté par l'agent | Capture des statistiques du compte professionnel : abonnés, couverture, période affichée, pays principaux |
-| **TikTok** | Code INFLUX collé dans la bio | Capture de l'espace analytique : abonnés, vues, période, territoires |
-| **YouTube** | Code INFLUX dans la description de la chaîne | Capture de l'espace créateur : abonnés, vues, période, pays |
+| **Instagram** | Code INFLUXX collé dans la bio, constaté par l'agent | Capture des statistiques du compte professionnel : abonnés, couverture, période affichée, pays principaux |
+| **TikTok** | Code INFLUXX collé dans la bio | Capture de l'espace analytique : abonnés, vues, période, territoires |
+| **YouTube** | Code INFLUXX dans la description de la chaîne | Capture de l'espace créateur : abonnés, vues, période, pays |
 | **Autres réseaux** | Même principe : code dans un champ modifiable et public du profil | Capture de l'outil natif équivalent, mêmes exigences |
 
 **Métriques prioritaires (D61, fondateur, 2026-09-25).** En plus des abonnés lus sur la capture,
@@ -143,7 +143,7 @@ Déroulé :
 
 ## Étape 5 — Prouver la propriété du compte
 
-13. INFLUX **génère un code** à usage unique, rattaché au créateur et au réseau, avec une durée de
+13. INFLUXX **génère un code** à usage unique, rattaché au créateur et au réseau, avec une durée de
     validité courte (à fixer, quelques jours).
 14. Le créateur **colle temporairement ce code** dans un champ public et modifiable de son profil
     (bio, description de chaîne).
@@ -170,11 +170,11 @@ connecté, attestation sur l'honneur, lien de profil seul.
 | **Pièce illisible ou rognée** | « La période ou le compte ne sont pas lisibles sur votre capture. » | Redéposer |
 | **Source non acceptée** | « Seules les statistiques officielles du réseau sont acceptées. » | Redéposer depuis l'outil natif |
 | **Compte non prouvé** | « Le code de vérification n'a pas été trouvé sur votre profil. » | Recommencer la preuve de propriété |
-| **Incohérence entre les pièces** | « Les informations fournies ne concordent pas. » | Contacter INFLUX |
-| **Soupçon de document modifié** | « Nous ne pouvons pas retenir cette pièce. » | Contacter INFLUX |
+| **Incohérence entre les pièces** | « Les informations fournies ne concordent pas. » | Contacter INFLUXX |
+| **Soupçon de document modifié** | « Nous ne pouvons pas retenir cette pièce. » | Contacter INFLUXX |
 | **Profil non conforme aux CGU** | Message dédié selon le cas | Selon le cas |
 | **Créateur mineur** | Message dédié (étape 10) | Aucun recours au MVP (D15) |
-| **Autre** | Message rédigé par l'agent | Contacter INFLUX |
+| **Autre** | Message rédigé par l'agent | Contacter INFLUXX |
 
 18. « Autre » est un motif **exceptionnel et surveillé** : sa fréquence est un indicateur. S'il
     dépasse un seuil, c'est que la liste est incomplète et qu'il faut l'étendre.
@@ -217,7 +217,7 @@ septembre est une information fausse présentée comme vérifiée.
 24. Les pièces vivent dans un **compartiment privé**, séparé des données de profil.
 25. **Règle non négociable : une pièce de vérification n'est jamais accessible à un annonceur, dans
     aucun cas** — y compris à sa demande, y compris via un commercial, y compris « juste pour
-    rassurer ». Ce qu'INFLUX transmet, c'est son constat, pas la pièce.
+    rassurer ». Ce qu'INFLUXX transmet, c'est son constat, pas la pièce.
 26. **Tout accès d'un agent à une pièce est journalisé** (cf. `backoffice-ops`).
 27. **Conservation bornée** : durée écrite, suppression à l'échéance. Une pièce périmée n'a plus
     de raison d'être conservée. Modélisation avec `supabase-schema`, durée validée par
@@ -245,7 +245,7 @@ le badge doit débloquer :
 29. **Facette de recherche** côté marque et côté commercial.
 30. **Campagnes réservables aux profils vérifiés** : c'est le levier qui rend le badge désirable et
     qui finance l'effort de vérification.
-31. **Exclusion des non-vérifiés de certaines propositions INFLUX**, à la main du commercial.
+31. **Exclusion des non-vérifiés de certaines propositions INFLUXX**, à la main du commercial.
 32. Affichage du badge partout où un profil apparaît : résultat de recherche, fiche, en-tête de
     conversation, candidature.
 

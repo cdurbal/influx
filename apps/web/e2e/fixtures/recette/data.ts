@@ -90,7 +90,7 @@ export const CREATOR_DATA = {
   },
   /**
    * What the verification hub reads: the main line (Instagram, written by the seed) with its two
-   * levels, a TikTok line to reconfirm, a YouTube line whose badge INFLUX withdrew by its own error,
+   * levels, a TikTok line to reconfirm, a YouTube line whose badge INFLUXX withdrew by its own error,
    * a Twitch line whose request was refused.
    */
   verification: [

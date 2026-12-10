@@ -77,7 +77,7 @@ moins une option** dans les sections qui suivent.
 | # | Contrainte métier | Origine | Ce qu'elle impose techniquement |
 |---|---|---|---|
 | **C1** | La marque cherche des créateurs **anonymisés** : pseudos, `@`, liens, captures masqués tant que la mise en relation n'est pas ouverte | A2, D16 | L'anonymisation doit être **exécutoire en base**, et les requêtes doivent être **écrites par le serveur**, jamais par le navigateur (k-anonymat, pagination plafonnée, export interdit sont des règles de *forme de requête*, pas de ligne) |
-| **C2** | Trois déclencheurs alimentent une **file de validation** ; la proposition INFLUX la court-circuite mais produit le même objet | A3bis, doc 01 §4 | Un objet `introduction` unique, un service applicatif qui porte la machine à états, et une opération **transactionnelle** : révélation + conversation + événement chaîné + e-mails, tout ou rien |
+| **C2** | Trois déclencheurs alimentent une **file de validation** ; la proposition INFLUXX la court-circuite mais produit le même objet | A3bis, doc 01 §4 | Un objet `introduction` unique, un service applicatif qui porte la machine à états, et une opération **transactionnelle** : révélation + conversation + événement chaîné + e-mails, tout ou rien |
 | **C3** | Conversation à trois, commercial **visible et nommé** ; **chaque lecture par un agent est journalisée** | A3, A10 | Une politique RLS ne sait pas écrire une ligne : il faut une fonction `SECURITY DEFINER` et **retirer tout autre chemin de lecture** au rôle agent |
 | **C4** | Registre d'audit **append-only chaîné**, impossible à réécrire | M4 | `REVOKE UPDATE, DELETE` + trigger + chaînage par empreinte + **sérialisation des écritures** + vérification périodique. Rien de tout cela n'est exprimable dans un ORM |
 | **C5** | Contrat et paiement **hors application** ; le commercial saisit montant et commission | A1, A8 | **Aucun taux, aucune multiplication** nulle part. Table `commission_rates` créée et vide |
@@ -244,7 +244,7 @@ Règles d'exécution, non négociables :
 
 ### Contexte
 
-Le backoffice est le seul endroit d'INFLUX qui voit **toutes les identités de créateurs, toutes les
+Le backoffice est le seul endroit d'INFLUXX qui voit **toutes les identités de créateurs, toutes les
 conversations et toutes les affaires** (C7). C'est aussi la surface qui porte les actions les plus
 lourdes de conséquences : validation d'une mise en relation, révélation d'identité, suspension d'un
 compte, envoi d'e-mails, saisie des montants. D12 était ouverte depuis le 2026-09-16 ; le cadrage du
@@ -992,7 +992,7 @@ front. Les mélanger doit être une erreur de compilation.
 | **Codes** | Union **fermée** déclarée dans `packages/contracts`. Le front traduit `code` en clé de traduction ; **`message` n'est jamais affiché tel quel** (il est en anglais, technique, et peut contenir du contexte) |
 | **Statuts HTTP** | `400` validation · `401` non authentifié · `403` interdit · `404` introuvable · `409` conflit d'état (transition interdite, double traitement d'une file) · `429` limitation de débit · `500` erreur interne (jamais de détail) |
 | **Identifiant de requête** | Généré par Fastify, renvoyé dans l'enveloppe et présent dans chaque ligne de journal. Affiché discrètement au backoffice sur les erreurs, pour le diagnostic |
-| **Idempotence** | En-tête `Idempotency-Key` **obligatoire** sur les créations à effet externe ou multiple : proposition INFLUX sur plusieurs créateurs, envoi d'e-mails, saisie d'une affaire. Réponse rejouée à l'identique pendant 24 h |
+| **Idempotence** | En-tête `Idempotency-Key` **obligatoire** sur les créations à effet externe ou multiple : proposition INFLUXX sur plusieurs créateurs, envoi d'e-mails, saisie d'une affaire. Réponse rejouée à l'identique pendant 24 h |
 | **Pagination** | Par curseur, **plafonnée** côté serveur (le client ne choisit pas la taille au-delà du plafond) |
 
 ### 9.3 Comment l'authentification circule
@@ -1182,7 +1182,7 @@ toute table nouvelle absente de la matrice des droits) est dans `docs/mvp/03-mat
 | **File `outbox_events`** | Contacts Brevo, contacts Apollo, **e-mails transactionnels de mise en relation** (M2), désinscriptions, propagation des suppressions | Interrogation toutes les 2 s en activité, 5 s au repos |
 | **Relances commerciales** | `signed` sans commission facturée à J+7 · `commission_invoiced` sans encaissement à J+30 · fil silencieux à 14 j (document `01` §6.4) | Tâche quotidienne |
 | **Intégrité du registre** | **Vérification de la chaîne d'empreintes** et des trous de séquence, alerte sur rupture (M4, point 4 : « une chaîne jamais vérifiée n'est pas une chaîne ») | Tâche nocturne |
-| **Péremptions** | Badge à 90 jours (D34), propositions INFLUX non acceptées (document `01` §4.3), codes d'authentification expirés | Tâche quotidienne |
+| **Péremptions** | Badge à 90 jours (D34), propositions INFLUXX non acceptées (document `01` §4.3), codes d'authentification expirés | Tâche quotidienne |
 | **Rétention** | Purges définies par `expert-conformite-rgpd`. **Jamais le registre d'audit** | Tâche quotidienne |
 
 ### 11.2 Déploiement
@@ -1277,7 +1277,7 @@ démarrage : une variable requise manquante fait **échouer le démarrage** avec
 | `INFLUX_PUBLIC_BACKOFFICE_URL` — *ajoutée le 2026-09-27 (`21` J1-F)* | — | — | ✔ | ✔ (J9) | Publique — origine de la surface `backoffice` pour le contrôle d'origine A4 (`03` §6.4) ; côté `worker`, cible de la sonde avec `INFLUX_PUBLIC_SITE_URL` (§20.5), les trois cibles ensemble |
 | `SUPABASE_URL` | — | — | ✔ | ✔ (J7) | **Serveur uniquement**, non secrète. Côté `worker`, avec `SUPABASE_SECRET_KEY` (les deux ou aucune, requises en production) |
 | `SUPABASE_SECRET_KEY` — **clé d'API HTTP**, à ne pas confondre avec le rôle Postgres `service_role`, qui n'est utilisé nulle part | — | — | ✔ (J3) | ✔ (J6) | **Secrète, jamais dans un bundle. Une clé par service** (`api`, `worker`), révocable séparément (*2026-09-27, `21` EC-46*). Usage limité à GoTrue (création d'utilisateur, code, second facteur ; côté `worker`, la seule purge E-4 des utilisateurs orphelins) et aux URL signées du Storage *(D90, Lot 3ter : stockage d'images migré vers Cloudflare R2 via `R2_*` ; en `R2C`, usage restreint au seul GoTrue)*. **Jamais pour atteindre une table** |
-| ~~`SUPABASE_PUBLISHABLE_KEY`~~, ~~`SUPABASE_JWKS_URL`~~ | — | — | — | — | **Retirées le 2026-09-27** (`21` EC-46) : tout appel à GoTrue porte la clé secrète, et INFLUX ne vérifie aucun JWT (`21` J3-C règle 3). Sur les projets hébergés, la clé *publishable* est désactivée si la plateforme le permet (`21` G-1) |
+| ~~`SUPABASE_PUBLISHABLE_KEY`~~, ~~`SUPABASE_JWKS_URL`~~ | — | — | — | — | **Retirées le 2026-09-27** (`21` EC-46) : tout appel à GoTrue porte la clé secrète, et INFLUXX ne vérifie aucun JWT (`21` J3-C règle 3). Sur les projets hébergés, la clé *publishable* est désactivée si la plateforme le permet (`21` G-1) |
 | `BREVO_API_KEY` | — | — | ✔ | ✔ | **Secrète. Deux clés distinctes par environnement**, une pour `api` (code de connexion `P0`, D43 ; alertes D60), une pour `worker` (*2026-09-27, `21` EC-19*) |
 | `BREVO_API_BASE_URL`, `BREVO_MODE`, `BREVO_TEST_RECIPIENTS`, `BREVO_SENDER_TRANSACTIONAL` | — | — | ✔ | ✔ | Garde-fous du §12.4 appliqués **aussi** à `api`, dès le premier envoi du code (`16` §M8) |
 | `BREVO_SENDER_MARKETING`, `BREVO_SENDER_PROSPECTING`, `BREVO_SUPPRESSION_LIST_ID` | — | — | — | ✔ | `16` §M8 |
@@ -1785,7 +1785,7 @@ l'adresse, du demandeur ou du fournisseur** :
 > d'envoyer : un contrôle préalable transformerait un état interne en oracle. La cause (a) n'est
 > affichée que sur un **refus du fournisseur portant sur l'adresse elle-même**. Il reste alors un
 > oracle résiduel étroit : si Brevo a l'adresse sur sa propre liste de suppression parce qu'elle a
-> rebondi chez nous, un attaquant apprend que cette adresse a déjà reçu un e-mail d'INFLUX. C'est
+> rebondi chez nous, un attaquant apprend que cette adresse a déjà reçu un e-mail d'INFLUXX. C'est
 > très en deçà d'une énumération de comptes, ce n'est pas exploitable à l'échelle (20 demandes par
 > heure et par IP, `05` RG44), et le rendre impossible coûterait d'afficher un message unique —
 > précisément ce que `05` RG60 refuse. **Risque résiduel accepté, écrit ici pour qu'il soit refusé
@@ -1825,7 +1825,7 @@ cumulatives :
 3. **L'échec ne serait pas connu du gestionnaire**, donc impossible à afficher : la décision (a)
    perdrait sa raison d'être.
 4. **Le contenu de `05` RG49 et `16` RG100** (langue du destinataire, heure et contexte de la
-   demande, mention « INFLUX ne vous demandera jamais ce code », **aucun lien**, version de gabarit
+   demande, mention « INFLUXX ne vous demandera jamais ce code », **aucun lien**, version de gabarit
    journalisée) n'est pas tenable dans des gabarits que nous n'instrumentons pas.
 
 **Le « Send Email Hook » de Supabase Auth est écarté pour une raison dirimante** : c'est GoTrue, un
@@ -1923,7 +1923,7 @@ précisément parce qu'il conclut cela.
 | **4** | **Aucune transaction ouverte** à partir d'ici (G4) | C'est le point à ne pas rater : plus aucun verrou n'est tenu pendant les appels externes |
 | **5** | GoTrue, appel 1 : **créer l'utilisateur, inconditionnellement** | L'erreur « existe déjà » est **avalée**. Inconditionnel = pas de branche = pas d'oracle temporel (R1) |
 | **6** | GoTrue, appel 2 : **générer le code à 6 chiffres sans qu'aucun e-mail parte** | Délai d'attente cumulé des étapes 5-6 : **2 000 ms**. Le code reste **en mémoire**, jamais écrit |
-| **7** | Brevo : **un envoi transactionnel unitaire**, gabarit `auth.login_code`, en-tête `Idempotency-Key` de l'étape 3 | **Une seule tentative**, délai d'attente **3 000 ms**. Un destinataire, jamais de copie (RG91). Contenu : RG49 (pas de code dans l'objet, aucun lien, heure et contexte, phrase de correspondance, mention « INFLUX ne vous demandera jamais ce code ») |
+| **7** | Brevo : **un envoi transactionnel unitaire**, gabarit `auth.login_code`, en-tête `Idempotency-Key` de l'étape 3 | **Une seule tentative**, délai d'attente **3 000 ms**. Un destinataire, jamais de copie (RG91). Contenu : RG49 (pas de code dans l'objet, aucun lien, heure et contexte, phrase de correspondance, mention « INFLUXX ne vous demandera jamais ce code ») |
 | **8** | **Transaction n° 2**, élevée, **E-1** | `status = 'sent'` + `provider_message_id` + `sent_at`, **ou** `status = 'failed'` + `failure_code` + `failed_at`. Aucune autre colonne n'est réécrite (table append-only pour le reste) |
 | **9** | Poser le **cookie de parcours** (15 min, `__Host-`, `httpOnly`, `SameSite=Lax`) — **uniquement si l'issue est `sent`** | Il porte l'adresse normalisée et la phrase de correspondance (RG47, RG48). **Il ne porte jamais le code** |
 | **10** | Rendre la réponse à `max(temps écoulé, 1 000 ms)` | Sur **toutes** les issues, y compris (c) et la validation en échec |
@@ -2100,7 +2100,7 @@ La surveillance doit permettre de répondre, à tout moment et sans lire de code
 | Issue | Insuffisant | **Retenue par le fondateur** | Première recommandation, **écartée** | Surdimensionné |
 
 **Pourquoi B tient au volume du pilote** : quelques centaines d'événements par jour, une équipe de
-deux ou trois personnes. On y gagne : aucune donnée ne sort d'INFLUX, aucun contrat de sous-traitance,
+deux ou trois personnes. On y gagne : aucune donnée ne sort d'INFLUXX, aucun contrat de sous-traitance,
 rien à ajouter à la politique de confidentialité, aucun abonnement. On y perd : du développement, un
 confort moindre, et l'angle mort du §20.9.
 
@@ -2153,7 +2153,7 @@ Tout est stocké dans un **schéma `ops`** (un schéma par domaine, D5), modéli
   départ, la page, la version, le navigateur et le message suffisent le plus souvent à reproduire.
   La traduction des piles (cartes de source conservées en privé, jamais servies) n'est ajoutée **que
   si le besoin se confirme pendant le rodage**, sur décision de `dev-react-node`.
-- **Rien ne quitte INFLUX**, aucun cookie ni stockage local n'est utilisé : l'exemption de
+- **Rien ne quitte INFLUXX**, aucun cookie ni stockage local n'est utilisé : l'exemption de
   consentement est bien plus simple à établir qu'avec un tiers, mais reste **à confirmer par
   `expert-conformite-rgpd`**.
 
@@ -2242,7 +2242,7 @@ mesure, elle ne se suppose pas.
 | Normal | Dégradé | **Défaut interne** : requête lente, base, fournisseur externe (Brevo) | L'écran « Santé technique » désigne la route, `pg_stat_statements` la requête |
 | Chute brutale | — | Site injoignable ou panne en amont | Sonde interne, état de Railway et de Supabase |
 
-**Le premier suspect d'un pic est INFLUX lui-même** : un envoi de masse Brevo depuis le backoffice
+**Le premier suspect d'un pic est INFLUXX lui-même** : un envoi de masse Brevo depuis le backoffice
 (`16`) ou une campagne marketing ramène des milliers de visiteurs en quelques minutes. L'heure des
 envois, déjà journalisée (`16`), est à rapprocher de l'heure du pic. Les pages publiques étant
 pré-rendues (D1), un pic sur la landing charge peu l'API ; c'est l'inscription (envoi synchrone du
@@ -2300,7 +2300,7 @@ Mécanismes :
 
 | Situation | Ce qui se passe | Parade sans outil externe |
 |---|---|---|
-| **Panne complète de Railway** | Le site, la sonde et les alertes tombent ensemble : **INFLUX ne prévient personne**. On l'apprend par un utilisateur ou par Railway | S'abonner aux **notifications par e-mail des pages d'état** de Railway, Supabase et Brevo. Ce n'est pas un outil de surveillance : ce sont nos prestataires actuels qui annoncent leurs propres pannes |
+| **Panne complète de Railway** | Le site, la sonde et les alertes tombent ensemble : **INFLUXX ne prévient personne**. On l'apprend par un utilisateur ou par Railway | S'abonner aux **notifications par e-mail des pages d'état** de Railway, Supabase et Brevo. Ce n'est pas un outil de surveillance : ce sont nos prestataires actuels qui annoncent leurs propres pannes |
 | **Base injoignable** | Les erreurs ne sont plus enregistrées (journaux Railway seulement) et l'écran est vide | Le worker le détecte (le `/health` de l'API vérifie la base) et alerte directement par Brevo, avec les destinataires lus dans la variable d'environnement (§20.5) |
 | **Brevo en panne** | Aucun e-mail d'alerte ne part | Les alertes restent visibles au backoffice. Et comme les membres ne reçoivent plus leur code de connexion (D43), la panne ne passe pas inaperçue |
 

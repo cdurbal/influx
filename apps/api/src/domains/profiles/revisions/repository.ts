@@ -123,7 +123,7 @@ export type StoredRefusal = Omit<BrandRefusal, "message" | "reasonCode"> & {
 };
 
 /**
- * The last decision of INFLUX when it is a refusal and nothing newer is under examination (06
+ * The last decision of INFLUXX when it is a refusal and nothing newer is under examination (06
  * RG10: the brand corrects and submits again; the refusal then gives way to the open entry). The
  * member text is the agent's own (`other` only); the internal comment is not readable by the brand.
  */

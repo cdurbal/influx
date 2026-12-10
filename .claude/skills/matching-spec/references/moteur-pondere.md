@@ -87,7 +87,7 @@ des propositions, sinon la marketplace ne démarre pas. Spécifier :
 
 - [ ] Où l'agent voit-il les suggestions et leur explication ?
 - [ ] Comment force-t-il une mise en relation hors suggestion ? (au MVP : la **proposition
-      INFLUX** depuis la vue commerciale identifiée, A10)
+      INFLUXX** depuis la vue commerciale identifiée, A10)
 - [ ] Comment écarte-t-il une suggestion, et avec quel motif **typé** ?
 - [ ] Comment son action est-elle tracée et réexploitée ?
 - [ ] Quels seuils déclenchent une alerte à l'équipe (campagne sans aucune proposition, profil

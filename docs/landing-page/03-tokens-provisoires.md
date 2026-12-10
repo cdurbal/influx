@@ -1,4 +1,4 @@
-# Landing page INFLUX : tokens de design
+# Landing page INFLUXX : tokens de design
 
 > **Portée depuis le 2026-10-28 (D73) : la vitrine seulement.** Les valeurs de ce document ne
 > régissent plus que la **vitrine** (page d'accueil publique, pages légales publiques, page 404,
@@ -48,7 +48,7 @@
 La proposition repose sur **deux verts complémentaires**, recalibrés pour rester lisibles et
 « premium » sur un fond quasi noir :
 
-- **Vert INFLUX** `#22C55E` : vert riche, utilisé comme fond quand un texte **noir** doit se
+- **Vert INFLUXX** `#22C55E` : vert riche, utilisé comme fond quand un texte **noir** doit se
   poser dessus (segment « part créateur » de la barre de répartition, par exemple).
 - **Vert éclat** `#29E075` : vert vif, signature de la marque en dark — c'est la couleur des
   actions principales, du texte de marque sur fond sombre et de la sélection. Toujours avec du
@@ -119,7 +119,7 @@ La proposition repose sur **deux verts complémentaires**, recalibrés pour rest
 
 | Famille | `-text` | `-bg` | `-border` | `-icon` | Usage |
 |---|---|---|---|---|---|
-| `color-feedback-success` | `#2DD4BF` | `#0D2B28` | `#146B62` | `#2DD4BF` | Confirmation d'une action réussie. Teinte sarcelle, distincte du vert INFLUX. Toujours avec icône coche + texte. |
+| `color-feedback-success` | `#2DD4BF` | `#0D2B28` | `#146B62` | `#2DD4BF` | Confirmation d'une action réussie. Teinte sarcelle, distincte du vert INFLUXX. Toujours avec icône coche + texte. |
 | `color-feedback-warning` | `#FBBF24` | `#2B2008` | `#92650A` | `#FBBF24` | Alerte non bloquante |
 | `color-feedback-error` | `#F87171` | `#2B1212` | `#8F2E2E` | `#F87171` | Erreurs de champ et récapitulatif d'erreurs. Toujours avec icône + texte. |
 | `color-feedback-info` | `#60A5FA` | `#0F1F33` | `#2F5A99` | `#60A5FA` | Information (pays ouverts aux contrats, message final « maquette, rien n'a été envoyé ») |
@@ -211,9 +211,9 @@ dark. Rappel des seuils : **4,5:1** texte courant, **3:1** texte large et compos
 | `color-focus-ring-inverse` #0A0A0A | `color-surface-inverse-raised` #E8E8EA | 16,18:1 | ✅ | Idem, surface claire surélevée |
 
 **Barre de répartition du montant du contrat (section 12).** Segments adjacents : blanc cassé
-`#F5F5F7` (part annonceur 20 %) contre vert INFLUX `#22C55E` (part créateur 15 %) : **2,09:1**,
+`#F5F5F7` (part annonceur 20 %) contre vert INFLUXX `#22C55E` (part créateur 15 %) : **2,09:1**,
 séparés par un filet `color-border-strong` (les segments sont décoratifs, jamais seuls porteurs
-d'information) ; vert INFLUX `#22C55E` contre vert profond `#0F2118` (net créateur 65 %) :
+d'information) ; vert INFLUXX `#22C55E` contre vert profond `#0F2118` (net créateur 65 %) :
 **7,37:1**. La barre reste décorative : la même information figure en texte dans la légende et
 dans le tableau d'exemple.
 
@@ -493,7 +493,7 @@ au texte).
 1. **Dark theme par défaut** sur toute la plateforme (pas seulement la landing) : fond noir
    profond nuancé `#0A0A0A`, jamais de noir pur `#000000`, surfaces qui s'éclaircissent par
    élévation (`#111113` → `#131315` → `#1A1A1D` → `#1F1F23`).
-2. **Les deux verts recalibrés pour le dark** : vert INFLUX `#22C55E` (fonds nécessitant du texte
+2. **Les deux verts recalibrés pour le dark** : vert INFLUXX `#22C55E` (fonds nécessitant du texte
    noir) et vert éclat `#29E075` (actions principales, texte de marque sur fond sombre, sélection)
    — l'un et l'autre choisis pour rester au-dessus des seuils WCAG AA sur fond quasi noir (§3).
 3. **Les sections « inverse »** (footer, appel final) restent volontairement **claires**

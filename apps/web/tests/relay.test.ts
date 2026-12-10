@@ -192,7 +192,7 @@ describe("PP-5: allow-list of request headers (21 J1-J A4)", () => {
         accept: "application/json",
         "accept-language": "fr-FR",
         "idempotency-key": "key-1",
-        origin: "https://influx.example",
+        origin: "https://influxx-app.com",
         "sec-fetch-site": "same-origin",
         "brevo-webhook-token": "header-token",
         "x-middleware-subrequest": "middleware",
@@ -212,7 +212,7 @@ describe("PP-5: allow-list of request headers (21 J1-J A4)", () => {
       accept: "application/json",
       "accept-language": "fr-FR",
       "idempotency-key": "key-1",
-      origin: "https://influx.example",
+      origin: "https://influxx-app.com",
       "sec-fetch-site": "same-origin",
       "brevo-webhook-token": "header-token",
       "x-influx-internal": SECRET,
@@ -339,14 +339,14 @@ describe("C-2: what Node's fetch changes on the way to apps/api", () => {
     await call("/api/v1/status", {
       method: "POST",
       headers: {
-        origin: "https://influx.example",
+        origin: "https://influxx-app.com",
         "sec-fetch-site": "same-origin",
         "sec-fetch-mode": "navigate",
       },
       body: "{}",
     });
     const headers = received[0]?.headers ?? {};
-    expect(headers.origin).toBe("https://influx.example");
+    expect(headers.origin).toBe("https://influxx-app.com");
     expect(headers["sec-fetch-site"]).toBe("same-origin");
     expect(headers["sec-fetch-mode"]).toBe("cors");
   });

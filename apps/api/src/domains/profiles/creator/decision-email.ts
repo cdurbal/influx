@@ -2,7 +2,7 @@
 // creator profile (queue 2) and to the moderation of one visual (queue 3) (docs/mvp/07 RG78, RG79,
 // RG96, RG97, RG99; jalons/l2g/modele.md EC-L2G-8, textes.md). Queued P1 by the decisions of 0244
 // (one decision = one e-mail, keys creator_profile.decision:<entry> and portfolio.decision:<item>)
-// and written by the worker at consumption from INFLUX's translation files
+// and written by the worker at consumption from INFLUXX's translation files
 // (src/locales/<language>/email.json, `creatorProfileDecision` and `portfolioDecision`), like
 // profile.decision for a brand: no Brevo template (D69), no link nor domain in the text (RG158, the
 // output check of the connector refuses any), no amount (D48, D78).

@@ -6,7 +6,7 @@ l. 336-359 ; `BrandHome.tsx` l. 135-145 ; `tests/brand-profile-form.test.ts` l. 
 **Livrer :**
 - `06` d'abord, même commit : RG84 l. 603 et exemple autorisé de RG61 l. 473, « pour publier » →
   « pour soumettre », « to publish » → « to submit » (forme de `09` l. 808 : la marque soumet,
-  INFLUX publie) ; écart `EC-L2B-fix-1-1` en fiche. Puis les deux `brand-profile.json`, mot pour mot.
+  INFLUXX publie) ; écart `EC-L2B-fix-1-1` en fiche. Puis les deux `brand-profile.json`, mot pour mot.
 - Cas neufs, section des libellés : `publish.missing` formaté par l'ICU de next-intl, FR et EN, avec
   un puis deux champs : chaque nom figure dans le texte, singulier et pluriel justes, verbe de
   soumission ; aucune promesse chiffrée (ni `%`, ni nombre hors `count`) — CA38.

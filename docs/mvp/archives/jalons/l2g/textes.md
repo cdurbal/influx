@@ -2,21 +2,21 @@
 > `architecte`, 2026-11-11. Fait partie du modèle. Textes neufs **à relire par le fondateur avant `production`** (`21` §5.8, D48) ; sans lien, chiffre, identifiant de réseau ni légende (D69, RG158). Format : clé — FR · EN. Les messages de RG96 sont ceux de `07` l. 861-870, traduits.
 
 ## 1. `apps/api/src/locales/{fr,en}/email.json` — `email.creatorProfileDecision`
-- `published.subject` — Votre profil créateur INFLUX est publié · Your INFLUX creator profile is published
-- `published.preheader` — Un commercial INFLUX a relu et publié votre profil. · An INFLUX sales representative reviewed and published your profile.
+- `published.subject` — Votre profil créateur INFLUXX est publié · Your INFLUXX creator profile is published
+- `published.preheader` — Un commercial INFLUXX a relu et publié votre profil. · An INFLUXX sales representative reviewed and published your profile.
 - `published.title` — Votre profil est publié · Your profile is published
-- `published.body` — Un commercial INFLUX a relu votre profil et l'a publié. Seule sa version anonyme, sous votre alias, peut être présentée aux marques. · An INFLUX sales representative reviewed your profile and published it. Only its anonymous version, under your alias, can be shown to brands.
+- `published.body` — Un commercial INFLUXX a relu votre profil et l'a publié. Seule sa version anonyme, sous votre alias, peut être présentée aux marques. · An INFLUXX sales representative reviewed your profile and published it. Only its anonymous version, under your alias, can be shown to brands.
 - `published.edit` — Si vous modifiez ensuite votre titre, votre bio, une légende, un visuel, un réseau, un pseudo ou un lien, la modification sera relue avant d'être publiée ; en attendant, la version publiée reste en place. Vos chiffres, thématiques et disponibilités changent aussitôt. · If you later change your headline, bio, a caption, a visual, a network, a handle or a link, the change will be reviewed before it is published; meanwhile, the published version stays in place. Your figures, topics and availability change at once.
-- `rejected.subject` — Votre profil créateur INFLUX n'a pas été publié · Your INFLUX creator profile was not published
+- `rejected.subject` — Votre profil créateur INFLUXX n'a pas été publié · Your INFLUXX creator profile was not published
 - `rejected.title` — Votre profil n'a pas été publié · Your profile was not published
-- `rejected.body` — Un commercial INFLUX a relu votre profil et ne l'a pas publié en l'état. · An INFLUX sales representative reviewed your profile and did not publish it as it stands.
-- `revisionApproved.subject` — Votre modification de profil INFLUX est publiée · Your INFLUX profile change is published
-- `revisionApproved.body` — Un commercial INFLUX a relu votre modification et l'a publiée. · An INFLUX sales representative reviewed your change and published it.
-- `revisionRejected.subject` — Votre modification de profil INFLUX n'a pas été publiée · Your INFLUX profile change was not published
-- `revisionRejected.body` — Un commercial INFLUX a relu votre modification et ne l'a pas publiée. Votre profil reste visible dans sa version précédente. · An INFLUX sales representative reviewed your change and did not publish it. Your profile stays visible in its previous version.
-- `why` — votre profil créateur a été relu par un commercial INFLUX · your creator profile was reviewed by an INFLUX sales representative
-- `nextStep.fix` — Corrigez-le depuis votre espace INFLUX : votre correction sera relue à son tour. · Correct it from your INFLUX space: your correction will be reviewed in turn.
-- `nextStep.contact` — Pour en discuter, contactez INFLUX depuis l'aide de l'écran de connexion. · To discuss it, contact INFLUX from the help on the sign-in screen.
+- `rejected.body` — Un commercial INFLUXX a relu votre profil et ne l'a pas publié en l'état. · An INFLUXX sales representative reviewed your profile and did not publish it as it stands.
+- `revisionApproved.subject` — Votre modification de profil INFLUXX est publiée · Your INFLUXX profile change is published
+- `revisionApproved.body` — Un commercial INFLUXX a relu votre modification et l'a publiée. · An INFLUXX sales representative reviewed your change and published it.
+- `revisionRejected.subject` — Votre modification de profil INFLUXX n'a pas été publiée · Your INFLUXX profile change was not published
+- `revisionRejected.body` — Un commercial INFLUXX a relu votre modification et ne l'a pas publiée. Votre profil reste visible dans sa version précédente. · An INFLUXX sales representative reviewed your change and did not publish it. Your profile stays visible in its previous version.
+- `why` — votre profil créateur a été relu par un commercial INFLUXX · your creator profile was reviewed by an INFLUXX sales representative
+- `nextStep.fix` — Corrigez-le depuis votre espace INFLUXX : votre correction sera relue à son tour. · Correct it from your INFLUXX space: your correction will be reviewed in turn.
+- `nextStep.contact` — Pour en discuter, contactez INFLUXX depuis l'aide de l'écran de connexion. · To discuss it, contact INFLUXX from the help on the sign-in screen.
 
 `reason.<code>` (étape suivante : colonne `next_step`) :
 - `identifier_in_text` — Votre titre ou votre bio contient un pseudo, un @, un lien ou un nom. Ces informations ne sont visibles qu'une fois la mise en relation ouverte. · Your headline or bio contains a handle, an @, a link or a name. This information is only visible once an introduction is opened.
@@ -26,19 +26,19 @@
 - `network_link_inconsistent` — Le lien déclaré ne correspond pas au réseau choisi. · The link you entered does not match the network you chose.
 - `figures_inconsistent` — Les chiffres déclarés ne sont pas cohérents entre eux. · The figures you entered are not consistent with each other.
 - `topic_inconsistent` — La thématique déclarée ne correspond pas au contenu montré. · The topic you chose does not match the content you show.
-- `illicit_content` — Le contenu de votre profil ne peut pas être publié : il est contraire à la loi ou aux conditions d'utilisation d'INFLUX. · The content of your profile cannot be published: it goes against the law or INFLUX's terms of use.
-- `age_doubt` — INFLUX est réservé aux personnes majeures : nous ne pouvons pas publier votre profil en l'état. · INFLUX is for adults only: we cannot publish your profile as it stands.
-- `other` — Le message de l'équipe INFLUX : · The message from the INFLUX team:
+- `illicit_content` — Le contenu de votre profil ne peut pas être publié : il est contraire à la loi ou aux conditions d'utilisation d'INFLUXX. · The content of your profile cannot be published: it goes against the law or INFLUXX's terms of use.
+- `age_doubt` — INFLUXX est réservé aux personnes majeures : nous ne pouvons pas publier votre profil en l'état. · INFLUXX is for adults only: we cannot publish your profile as it stands.
+- `other` — Le message de l'équipe INFLUXX : · The message from the INFLUXX team:
 
 ## 2. `email.portfolioDecision` (paramètre `{date}` : jour du dépôt, format de la langue)
-- `approved.subject` — Votre visuel INFLUX est approuvé · Your INFLUX visual is approved
-- `approved.body` — Un commercial INFLUX a approuvé le visuel que vous avez déposé le {date}. Il fait désormais partie de la version anonyme de votre profil. · An INFLUX sales representative approved the visual you uploaded on {date}. It is now part of the anonymous version of your profile.
+- `approved.subject` — Votre visuel INFLUXX est approuvé · Your INFLUXX visual is approved
+- `approved.body` — Un commercial INFLUXX a approuvé le visuel que vous avez déposé le {date}. Il fait désormais partie de la version anonyme de votre profil. · An INFLUXX sales representative approved the visual you uploaded on {date}. It is now part of the anonymous version of your profile.
 - `approved.replacement` — Il remplace le visuel précédent, retiré de votre profil. · It replaces the previous visual, removed from your profile.
-- `rejected.subject` — Votre visuel INFLUX n'a pas été approuvé · Your INFLUX visual was not approved
-- `rejected.body` — Un commercial INFLUX n'a pas approuvé le visuel que vous avez déposé le {date}. · An INFLUX sales representative did not approve the visual you uploaded on {date}.
+- `rejected.subject` — Votre visuel INFLUXX n'a pas été approuvé · Your INFLUXX visual was not approved
+- `rejected.body` — Un commercial INFLUXX n'a pas approuvé le visuel que vous avez déposé le {date}. · An INFLUXX sales representative did not approve the visual you uploaded on {date}.
 - `rejected.replacement` — Le visuel précédent reste en place. · The previous visual stays in place.
-- `rejected.nextStep` — Vous pouvez déposer un autre visuel depuis votre espace INFLUX. Le fichier refusé sera supprimé dans {days} jours. · You can upload another visual from your INFLUX space. The rejected file will be deleted in {days} days.
-- `why` — un visuel de votre portfolio a été relu par un commercial INFLUX · a visual of your portfolio was reviewed by an INFLUX sales representative
+- `rejected.nextStep` — Vous pouvez déposer un autre visuel depuis votre espace INFLUXX. Le fichier refusé sera supprimé dans {days} jours. · You can upload another visual from your INFLUXX space. The rejected file will be deleted in {days} days.
+- `why` — un visuel de votre portfolio a été relu par un commercial INFLUXX · a visual of your portfolio was reviewed by an INFLUXX sales representative
 
 `reason.<code>` (grille `07` RG79, puis RG82, RG83) :
 - `watermark` — Le visuel porte un filigrane, une signature ou un logo personnel. · The visual carries a watermark, a signature or a personal logo.
@@ -47,7 +47,7 @@
 - `text_naming_account_or_brand` — Un texte du visuel cite votre compte, ou une marque sans votre déclaration d'autorisation. · Text in the visual names your account, or a brand without your authorisation statement.
 - `identifiable_place` — Le visuel permet de reconnaître un lieu : enseigne, plaque d'immatriculation, numéro de rue ou lieu connu. · The visual makes a place recognisable: a shop sign, a number plate, a street number or a known location.
 - `statistics_screenshot` — Une capture de statistiques n'est pas admise au portfolio : elle montre votre pseudo. · A statistics screenshot is not allowed in the portfolio: it shows your handle.
-- `illicit_content` — Le visuel est contraire à la loi ou aux conditions d'utilisation d'INFLUX. · The visual goes against the law or INFLUX's terms of use.
+- `illicit_content` — Le visuel est contraire à la loi ou aux conditions d'utilisation d'INFLUXX. · The visual goes against the law or INFLUXX's terms of use.
 - `caption_identifier` — La légende contient un pseudo, un @, un lien ou un nom. · The caption contains a handle, an @, a link or a name.
 - `caption_brand_unauthorised` — La légende cite une marque sans que vous ayez déclaré y être autorisé. · The caption names a brand without your statement that you are allowed to.
 
@@ -55,7 +55,7 @@
 Reprises de `07` l. 972-994 sans changement : `publish.missing`, `portfolio.notice`, `portfolio.pending`, `portfolio.brandConsent`, `visibility.off`, `status.pendingWithPublished`, `status.rejected`, `errors.identifierInText`. Motifs affichés : `rejection.<code>` et `portfolio.reason.<code>` = textes des §1 et §2.
 - `state.draft` (L2DU-15) — En cours de saisie · In progress
 - `required.portfolio` — au moins 3 visuels déposés · at least 3 uploaded visuals
-- `required.accountVerified` — un compte vérifié par INFLUX · an account verified by INFLUX
+- `required.accountVerified` — un compte vérifié par INFLUXX · an account verified by INFLUXX
 - `portfolio.faceNotice` (RG79 contrôle 6, D79 (5)) — Un visage est admis, mais il peut permettre de vous retrouver par une recherche d'image. · A face is allowed, but it can let someone find you through an image search.
 - `portfolio.approved` — Approuvé · Approved
 - `portfolio.rejected` — Refusé : {reason} · Rejected: {reason}

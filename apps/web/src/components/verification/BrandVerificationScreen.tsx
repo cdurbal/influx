@@ -8,7 +8,7 @@
 // two ways to publish it (a DNS TXT record or a page of the domain), how long it is valid, and ONLY THERE
 // the internal block of RG46 (legal name, country, number), asked at the request and never before (RG47),
 // in the internal layer; 3. the follow-up. The screen is the API's own state read back (a request left
-// half-way is taken back at its own screen) and a visit writes nothing; it grants nothing: an INFLUX agent
+// half-way is taken back at its own screen) and a visit writes nothing; it grants nothing: an INFLUXX agent
 // looks at the domain and at a public register by hand and decides (RG49, RG52). The follow-up shows the
 // code again while it lives (a request an agent opened is sent at once, D83; the TXT record or the page
 // stays possible, L2FU-1). The page of a brand: any other role finds no such page. This file draws; the

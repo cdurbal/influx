@@ -1,4 +1,4 @@
-# INFLUX — Audit de la page d'accueil & Propositions de concepts artistiques
+# INFLUXX — Audit de la page d'accueil & Propositions de concepts artistiques
 
 > **Statut :** Étape 1 — Audit et conception uniquement (aucune modification de code effectuée).
 > **Périmètre :** Page d'accueil publique uniquement (`apps/web/src/app/[locale]/page.tsx`).
@@ -70,10 +70,10 @@ L'inspection visuelle des captures actuelles met en évidence plusieurs faibless
 2. **Section `CreatorNetworkSection` vide visuellement** : elle ne contient qu'un titre, un paragraphe et un bouton sur fond plat `#0a0a0a`, sans aucune mise en scène photographique ni représentation du réseau de créateurs.
 3. **Répétition de grille entre sections** : `UseCasesSection` (grille 2×2 de cartes identiques), `HowItWorksSection` (grille 3 colonnes avec photo au-dessus) et `WhyInfluxSection` (grille 3 colonnes avec photo au-dessus) répètent exactement le même gabarit visuel.
 4. **Section `PricingSection` déséquilibrée** : un seul bloc `metal-card` occupe 8 colonnes à gauche en laissant 4 colonnes totalement vides à droite.
-5. **Absence d'histoire visuelle autour de la médiation humaine** : la spécificité d'INFLUX (Marque ↔ Commercial INFLUX nommé ↔ Créateur vérifié anonymisé jusqu'au double accord) est expliquée en texte mais peu incarnée visuellement.
+5. **Absence d'histoire visuelle autour de la médiation humaine** : la spécificité d'INFLUXX (Marque ↔ Commercial INFLUXX nommé ↔ Créateur vérifié anonymisé jusqu'au double accord) est expliquée en texte mais peu incarnée visuellement.
 6. **Manque de profondeur et de vie** : aucune animation d'entrée (`data-enter`), aucune micro-interaction au survol sur les visuels/cartes, aucun rythme visuel différencié d'une section à l'autre.
 
-### 1.6 Principes Taste Skill appliqués à INFLUX
+### 1.6 Principes Taste Skill appliqués à INFLUXX
 Conformément au guide `design-taste-frontend` :
 - **Equal edges** : alignement strict sur les bords du conteneur (`.wrap` / `--container-max`), zéro débordement horizontal jusqu'à 320 px.
 - **One section per screen & rythme varié** : chaque section tient son rôle sur 1 à 2 écrans, avec une composition distincte par section (jamais deux grilles identiques consécutives).
@@ -88,7 +88,7 @@ Conformément au guide `design-taste-frontend` :
 
 ### Concept 1 — « L'Éditorial Tripartite » (Direction Magazine & Studio Créatif)
 
-- **Concept créatif** : Traiter INFLUX comme une **maison d'édition et de courtage créatif haut de gamme** (à la croisée d'un studio international et d'un média culturel). La page met en scène la rencontre entre trois acteurs — la **Marque**, le **Commercial INFLUX** et le **Créateur** — avec des filets architecturaux fins (`1px`), une typographie statutaire et des cadrages photographiques éditoriaux.
+- **Concept créatif** : Traiter INFLUXX comme une **maison d'édition et de courtage créatif haut de gamme** (à la croisée d'un studio international et d'un média culturel). La page met en scène la rencontre entre trois acteurs — la **Marque**, le **Commercial INFLUXX** et le **Créateur** — avec des filets architecturaux fins (`1px`), une typographie statutaire et des cadrages photographiques éditoriaux.
 - **Principe de composition** : Alternance rigoureuse entre asymétrie éditoriale (7/5, 5/7), bandes typographiques pleine largeur et diptyques photographiques. Aucune grille de cartes répétitives : chaque section possède sa propre géométrie.
 - **Traitement du hero** :
   - Grille 12 colonnes respirante (tout tient dans `1440×900` avec marge).
@@ -110,7 +110,7 @@ Conformément au guide `design-taste-frontend` :
   6. *Cas d'usage* : disposition en **liste magazine 2×2 asymétrique** (photos plein bord + filets séparateurs).
   7. *Comment ça marche* : frise horizontale en 3 temps reliés par une ligne continue (desktop) / timeline verticale (mobile).
   8. *Tarifs* : diptyque pleine largeur avec carte noire `metal-card` centrée/équilibrée.
-  9. *Pourquoi INFLUX* : 3 colonnes éditoriales à grand format vertical (`3/4`) sans boîtes lourdes.
+  9. *Pourquoi INFLUXX* : 3 colonnes éditoriales à grand format vertical (`3/4`) sans boîtes lourdes.
   10. *FAQ & Portes finales & Footer* : FAQ sticky 4/8, finale éditoriale 6/6, footer structuré.
 
 ---
@@ -139,7 +139,7 @@ Conformément au guide `design-taste-frontend` :
   6. *Cas d'usage* : **Bento asymétrique** (4 cas d'usage avec hiérarchie visuelle différenciée).
   7. *Comment ça marche* : 3 étapes avec aperçus visuels intégrés et jauge `80 %` mise en valeur.
   8. *Tarifs* : carte noire `metal-card` pleine largeur 12 colonnes divisée en 2 volets (service inclus / engagement marque-créateur).
-  9. *Pourquoi INFLUX* : 3 piliers en cartes hautes avec superposition typographique soignée sur le bas des photos.
+  9. *Pourquoi INFLUXX* : 3 piliers en cartes hautes avec superposition typographique soignée sur le bas des photos.
   10. *FAQ & Portes finales & Footer* : FAQ aérée, portes finales en vis-à-vis, footer sobre.
 
 ---
@@ -151,14 +151,14 @@ Conformément au guide `design-taste-frontend` :
 - **Traitement du hero** :
   - **Hero panoramique en deux registres** :
     - Registre supérieur : titre centré ou ancré à gauche sur 8 colonnes avec une présence typographique imposante, accompagné immédiatement des deux portes (`Créer une campagne` / `Recevoir des offres`) et de la réassurance.
-    - Registre inférieur (toujours visible dans le premier écran desktop `1440×900`) : **scène panoramique tripartite** réunissant côte à côte l'univers Marque (`hero02`), le nœud de validation INFLUX (`Nouvelle proposition reçue`), et l'aperçu Créateur (`hero01`) dans un cadre monolithique sombre.
+    - Registre inférieur (toujours visible dans le premier écran desktop `1440×900`) : **scène panoramique tripartite** réunissant côte à côte l'univers Marque (`hero02`), le nœud de validation INFLUXX (`Nouvelle proposition reçue`), et l'aperçu Créateur (`hero01`) dans un cadre monolithique sombre.
 - **Choix photographiques** : Photographies traitées comme des tirages encadrés dans une architecture sombre (ratios uniformes par bande, coins nets/subtils `rounded-lg`, zéro surcharge d'icônes décoratives).
 - **Animations envisagées** :
   - Entrée lente et maîtrisée du monolithe hero.
   - Transition de bordure et d'éclairage de surface au survol des blocs (`#131315` → `#1a1a1d`).
   - Révélation douce des réponses FAQ et des étapes de la méthode.
 - **Valorisation Marques & Créateurs** :
-  - Chaque section sépare clairement la promesse **Marque** et la promesse **Créateur** tout en plaçant le **Commercial INFLUX** comme axe central.
+  - Chaque section sépare clairement la promesse **Marque** et la promesse **Créateur** tout en plaçant le **Commercial INFLUXX** comme axe central.
   - `PricingSection` devient une **pièce maîtresse monolithique** (carte noire façon « carte privée » sur toute la largeur du conteneur, bordure métallique subtile, deux colonnes internes marque/créateur).
 - **Organisation visuelle par section** :
   1. *Header* : barre architecturale bordée d'un filet bas fin.
@@ -169,7 +169,7 @@ Conformément au guide `design-taste-frontend` :
   6. *Cas d'usage* : grille architecturale 2×2 à bordures continues (façon damier de précision sans ombre lourde).
   7. *Comment ça marche* : 3 colonnes alignées au cordeau avec numérotation architecturale.
   8. *Tarifs* : monolithe `metal-card` 12 colonnes équilibré.
-  9. *Pourquoi INFLUX* : 3 colonnes monolithiques avec photos en tête.
+  9. *Pourquoi INFLUXX* : 3 colonnes monolithiques avec photos en tête.
   10. *FAQ & Portes finales & Footer* : FAQ en grille 4/8, bloc final encadré pleine largeur, footer architectural.
 
 ---

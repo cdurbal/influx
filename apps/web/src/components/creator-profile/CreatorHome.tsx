@@ -5,7 +5,7 @@
 // the profile is published, one card « Bien démarrer » of five tasks (C43) then the latest open campaigns; once
 // published, what is left to do on the networks, the campaigns and the profile; suspended, one notice and nothing to do.
 // What the cards say is decided in `creator-home-view.ts`, what is read in `use-creator-home.ts`; this file draws. No
-// amount, rate, net, tariff or delay: the profile is read by a commercial INFLUX, never for how long (D48, D78, RU-29),
+// amount, rate, net, tariff or delay: the profile is read by a commercial INFLUXX, never for how long (D48, D78, RU-29),
 // and the completeness is the creator's own (07 RG90). The sign-out and the address live in the column only (L2AU-4).
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";

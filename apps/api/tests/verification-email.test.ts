@@ -65,7 +65,7 @@ const EXPIRES_AT = new Date("2027-02-01T10:00:00.000Z");
 
 function bodyOf(email: ReturnType<typeof renderVerificationEmail>) {
   return {
-    sender: { name: "INFLUX", email: "no-reply@tx.influx.example" },
+    sender: { name: "INFLUXX", email: "no-reply@tx.influxx-app.com" },
     to: [{ email: "lena@example.test" }],
     subject: email.subject,
     htmlContent: email.html,
@@ -121,10 +121,10 @@ describe("the closed lists, in both languages (08 RG57; 06 RG51, RG52; modele §
       "Votre demande ne peut pas être traitée tant que votre compte est suspendu.",
     );
     expect(creator.terms_breach).toBe(
-      "Votre profil ne respecte pas les conditions d'utilisation d'INFLUX.",
+      "Votre profil ne respecte pas les conditions d'utilisation d'INFLUXX.",
     );
     expect(creator.minor).toBe(
-      "INFLUX est réservé aux personnes majeures : nous ne pouvons pas traiter votre demande.",
+      "INFLUXX est réservé aux personnes majeures : nous ne pouvons pas traiter votre demande.",
     );
     expect(brand.domain_code_not_found).toBe(
       "Nous n'avons trouvé le code ni dans les enregistrements DNS de votre domaine, ni sur une page de votre site.",
@@ -140,10 +140,10 @@ describe("the closed lists, in both languages (08 RG57; 06 RG51, RG52; modele §
   it("gives the messages of modele §5 word for word in English", () => {
     const brand = english.email.verificationDecision.reason.brand;
     expect(brand.registration_unverifiable_country).toBe(
-      "Registration cannot be checked in this country: INFLUX does not yet consult a free public register there. You can request the badge again once a source is added.",
+      "Registration cannot be checked in this country: INFLUXX does not yet consult a free public register there. You can request the badge again once a source is added.",
     );
     expect(english.email.verificationDecision.reason.creator.minor).toBe(
-      "INFLUX is for adults only: we cannot process your request.",
+      "INFLUXX is for adults only: we cannot process your request.",
     );
   });
 
@@ -330,7 +330,7 @@ describe("what is written", () => {
       }
     });
 
-    it(`${locale}: a granted badge says what, where and when, never a figure, and an audience one says what INFLUX does not claim`, () => {
+    it(`${locale}: a granted badge says what, where and when, never a figure, and an audience one says what INFLUXX does not claim`, () => {
       const audience = renderVerificationEmail({
         ...common,
         kind: "granted",
@@ -348,8 +348,8 @@ describe("what is written", () => {
       );
       expect(audience.text).toContain(
         locale === "fr"
-          ? "INFLUX ne se prononce pas sur l'authenticité des abonnés."
-          : "INFLUX makes no claim about follower authenticity.",
+          ? "INFLUXX ne se prononce pas sur l'authenticité des abonnés."
+          : "INFLUXX makes no claim about follower authenticity.",
       );
       expect(audience.text).toContain(
         locale === "fr" ? "1 février 2027" : "February 1, 2027",
@@ -455,7 +455,7 @@ describe("what is written", () => {
     }
   });
 
-  it("what the member can do next follows RG57's last column: redeposit, restart, make public, ask for the account badge first, contact INFLUX, or nothing", () => {
+  it("what the member can do next follows RG57's last column: redeposit, restart, make public, ask for the account badge first, contact INFLUXX, or nothing", () => {
     const fr = french.email.verificationDecision.nextStep;
     const next = (code: (typeof CREATOR_REASONS)[number]) =>
       renderVerificationEmail({

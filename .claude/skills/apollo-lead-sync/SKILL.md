@@ -1,11 +1,11 @@
 ---
 name: apollo-lead-sync
-description: Synchroniser les leads INFLUX vers Apollo.io pour la prospection commerciale — périmètre des profils synchronisés (décision D33), qualification préalable, mapping des champs entreprise et contact, alimentation des séquences, gestion des erreurs et conformité de la prospection selon le pays. À utiliser pour toute connexion à Apollo.io.
+description: Synchroniser les leads INFLUXX vers Apollo.io pour la prospection commerciale — périmètre des profils synchronisés (décision D33), qualification préalable, mapping des champs entreprise et contact, alimentation des séquences, gestion des erreurs et conformité de la prospection selon le pays. À utiliser pour toute connexion à Apollo.io.
 ---
 
 # Synchronisation Apollo.io
 
-Apollo.io est l'outil de prospection commerciale sortante d'INFLUX.
+Apollo.io est l'outil de prospection commerciale sortante d'INFLUXX.
 
 **Le périmètre des profils synchronisés n'est pas tranché.** Le fondateur a arbitré le 2026-09-18
 (**A7**) que **tous les inscrits** y partent, créateurs particuliers compris — **contre la
@@ -39,7 +39,7 @@ Agents concernés : `expert-integrations-api` (principal), `expert-marketing`,
    valeur.
 3. **Jamais bloquant.** Une inscription réussit même si Apollo est indisponible : traitement
    asynchrone via le pipeline de leads (skill `lead-pipeline`).
-4. **Idempotence.** Rejouer ne crée pas de doublon. Clé d'idempotence stable côté INFLUX.
+4. **Idempotence.** Rejouer ne crée pas de doublon. Clé d'idempotence stable côté INFLUXX.
 5. **Droit d'opposition respecté.** Une opposition ou une demande de suppression se propage vers
    Apollo. Le contact est retiré des séquences en cours.
 6. **Clé API côté serveur uniquement**, distincte par environnement. *Depuis D70 (2026-10-18)*,
@@ -91,7 +91,7 @@ Les deux options doivent rester ouvrables **sans réécriture**.
 | **Valeur par défaut au Lot 1** | **annonceurs + créateurs professionnels.** C'est une **position d'attente conservatrice** tant que le juriste n'a pas validé l'instruction du fondateur, **pas un contre-arbitrage** : le fondateur bascule le drapeau sur *tous les inscrits* quand il le décide, sans redéploiement — c'est précisément à cela que sert le drapeau. |
 | **Interrupteur d'arrêt** | Une variable d'environnement permet de couper l'intégration par environnement, indépendamment du périmètre (skill `env-secrets`). |
 | **Statut déclaré** | Le champ **« particulier / professionnel »** est **capté dès l'inscription** (Lot 1). Sans lui, l'option recommandée devient inapplicable rétroactivement, et D33 se referme de fait par défaut. |
-| **Pas de réimport d'enrichissement** | Par défaut, **aucune donnée enrichie par Apollo n'est réimportée dans INFLUX** : la réimporter déclencherait l'obligation d'information de l'art. 14 côté INFLUX. Toute exception est une décision explicite de `expert-conformite-rgpd`, documentée. |
+| **Pas de réimport d'enrichissement** | Par défaut, **aucune donnée enrichie par Apollo n'est réimportée dans INFLUXX** : la réimporter déclencherait l'obligation d'information de l'art. 14 côté INFLUXX. Toute exception est une décision explicite de `expert-conformite-rgpd`, documentée. |
 | **Information des personnes** | La politique de confidentialité et la mention à l'inscription citent **Apollo et la finalité de prospection dès le Lot 1**, quel que soit le périmètre retenu. |
 
 ## Critères de qualification (à valider par `expert-marketing`)
@@ -126,21 +126,21 @@ quota et dégrade les performances commerciales. La qualification s'applique **a
       aucun réimport de données enrichies. **Ces contrôles sont une condition de la levée du veto,
       pas une option.**
 
-Un lead qui ne passe pas la qualification est **conservé dans INFLUX** et journalisé comme non
+Un lead qui ne passe pas la qualification est **conservé dans INFLUXX** et journalisé comme non
 éligible, avec le motif. Il pourra devenir éligible plus tard : la qualification est réévaluable.
 
 ## Mapping des champs
 
-Documenter champ par champ (nom INFLUX, nom Apollo, type, valeur par défaut, comportement si
+Documenter champ par champ (nom INFLUXX, nom Apollo, type, valeur par défaut, comportement si
 absent). À couvrir au minimum :
 
 | Catégorie | Champs |
 |---|---|
 | Contact | prénom, nom, e-mail professionnel, fonction, téléphone si fourni |
 | Entreprise | raison sociale, site web, secteur, taille si connue |
-| Contexte INFLUX | date d'inscription, pays, langue, pays ouvert aux contrats (oui/non), complétude du profil, budget indicatif et devise, campagne publiée (oui/non), source d'acquisition, **type de profil** (annonceur / créateur), **statut déclaré** (particulier / professionnel), **périmètre de synchronisation appliqué** (valeur du drapeau au moment de l'envoi) |
+| Contexte INFLUXX | date d'inscription, pays, langue, pays ouvert aux contrats (oui/non), complétude du profil, budget indicatif et devise, campagne publiée (oui/non), source d'acquisition, **type de profil** (annonceur / créateur), **statut déclaré** (particulier / professionnel), **périmètre de synchronisation appliqué** (valeur du drapeau au moment de l'envoi) |
 
-Le contexte INFLUX est ce qui permet à l'équipe commerciale de personnaliser son approche :
+Le contexte INFLUXX est ce qui permet à l'équipe commerciale de personnaliser son approche :
 c'est la valeur ajoutée de la synchronisation, ne pas l'omettre.
 
 > **Le mapping d'un créateur n'est pas celui d'un annonceur.** La notion d'entreprise peut être
@@ -162,7 +162,7 @@ Définies par `expert-marketing`, implémentées ici. Principes :
 - **Sortie automatique de séquence** dès qu'un contrat est signé, qu'une **mise en relation courtée
   est ouverte** ou qu'un agent interne prend la main : un prospect pris en charge par un commercial
   ne doit plus recevoir de séquence de prospection automatique.
-- **Retour d'information vers INFLUX** : état de la séquence, réponses obtenues, si l'API le
+- **Retour d'information vers INFLUXX** : état de la séquence, réponses obtenues, si l'API le
   permet, pour alimenter le backoffice.
 
 ## Gestion des erreurs
@@ -184,9 +184,9 @@ Définies par `expert-marketing`, implémentées ici. Principes :
 - **La base légale dépend aussi de la qualité de la personne.** Un créateur **particulier** n'est
   pas couvert par le raisonnement B2B — c'est tout l'objet de **D33**.
 - **Données enrichies : art. 14 RGPD.** Toute donnée obtenue autrement qu'auprès de la personne
-  déclenche une obligation d'information renforcée. D'où la règle : **aucun réimport dans INFLUX**
+  déclenche une obligation d'information renforcée. D'où la règle : **aucun réimport dans INFLUXX**
   des données enrichies par Apollo sans décision explicite et documentée.
-- Les messages de prospection identifient clairement INFLUX et sa finalité, et portent un moyen
+- Les messages de prospection identifient clairement INFLUXX et sa finalité, et portent un moyen
   d'opposition simple et immédiat.
 - **`expert-conformite-rgpd` valide la base légale et les mentions pour chaque pays avant la
   première séquence dans ce pays.** Son **veto sur D33 reste ouvert**, et la **validation d'un
@@ -202,7 +202,7 @@ sortie de séquence après signature.
 
 - [ ] Documentation officielle consultée
 - [ ] Critères de qualification appliqués avant appel
-- [ ] Mapping documenté, contexte INFLUX inclus
+- [ ] Mapping documenté, contexte INFLUXX inclus
 - [ ] Idempotence en place
 - [ ] Sortie de séquence automatique après signature ou reprise en main humaine
 - [ ] Clé en variable d'environnement, distincte par environnement

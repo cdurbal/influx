@@ -55,7 +55,7 @@ const REASONS: ReviewReason[] = [
     code: "other",
     position: 8,
     requiresMemberMessage: true,
-    message: "Le message de INFLUX :",
+    message: "Le message de INFLUXX :",
     nextStep: "Corrigez.",
   },
 ];
@@ -76,7 +76,7 @@ const VERIFICATION_REASONS: VerificationReasonRow[] = [
     requiresMemberMessage: true,
     escalatesToAdmin: false,
     purgesEvidence: false,
-    message: "Le message de INFLUX :",
+    message: "Le message de INFLUXX :",
     nextStep: "Deposez une nouvelle demande.",
   },
 ];

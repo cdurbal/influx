@@ -1,6 +1,6 @@
-# Lot 2 — Vérification des profils et badge : ce qu'INFLUX affirme, sur quelles pièces, et pour combien de temps
+# Lot 2 — Vérification des profils et badge : ce qu'INFLUXX affirme, sur quelles pièces, et pour combien de temps
 
-> **✳️ Additif du 2026-09-30 — D65 (arbitrage du fondateur) : connexion OAuth YouTube en fin de MVP et trajectoire de remplacement des challenges de bio.** En fin de MVP (Lot 6 / transition V2), INFLUX intègre la **connexion OAuth pour YouTube** afin de valider la propriété d'une chaîne et de remonter ses métriques directement. Pour les autres réseaux (Instagram, TikTok, etc.), le **challenge de bio temporaire** (code public constaté par un agent, §C RG21 à RG30) demeure le procédé nominal de départ au MVP, avec pour vocation d'être **progressivement remplacé par du OAuth** au fur et à mesure des accords et agréments API. Voir `decisions.md` (D65).
+> **✳️ Additif du 2026-09-30 — D65 (arbitrage du fondateur) : connexion OAuth YouTube en fin de MVP et trajectoire de remplacement des challenges de bio.** En fin de MVP (Lot 6 / transition V2), INFLUXX intègre la **connexion OAuth pour YouTube** afin de valider la propriété d'une chaîne et de remonter ses métriques directement. Pour les autres réseaux (Instagram, TikTok, etc.), le **challenge de bio temporaire** (code public constaté par un agent, §C RG21 à RG30) demeure le procédé nominal de départ au MVP, avec pour vocation d'être **progressivement remplacé par du OAuth** au fur et à mesure des accords et agréments API. Voir `decisions.md` (D65).
 
 > **Date :** 2026-09-19 · **Auteur :** agent `product-owner` · **Statut :** spécification complète de
 > la vérification et du badge (Lot 2), soumise à la validation de `chef-de-projet`, avec **avis
@@ -37,7 +37,7 @@
 > commission** n'existe dans ce périmètre (arbitrage **A1**). Le badge ne porte **aucun montant**,
 > d'aucune sorte.
 >
-> **Le point qui commande tout le reste :** *le libellé du badge engage la responsabilité d'INFLUX.*
+> **Le point qui commande tout le reste :** *le libellé du badge engage la responsabilité d'INFLUXX.*
 > Une marque qui se fie au badge et découvre des chiffres faux se retourne contre la plateforme, pas
 > contre le créateur. Le §A n'est donc pas une introduction : c'est la règle la plus contraignante du
 > document, et toutes les autres en découlent.
@@ -47,16 +47,16 @@
 ## Besoin
 
 **Donner à une marque une seule information non déclarative sur un créateur — un chiffre constaté sur
-pièce, à une date donnée, par une personne nommée — sans jamais lui laisser croire qu'INFLUX garantit
+pièce, à une date donnée, par une personne nommée — sans jamais lui laisser croire qu'INFLUXX garantit
 quoi que ce soit d'autre.**
 
 Trois raisons d'être, dans cet ordre :
 
 1. **Commerciale.** Tout le reste d'un profil créateur est déclaratif : les thématiques, les formats,
-   les tarifs, les chiffres d'audience. Le badge est la seule chose qu'un commercial INFLUX peut
+   les tarifs, les chiffres d'audience. Le badge est la seule chose qu'un commercial INFLUXX peut
    défendre en rendez-vous. Sans lui, la plateforme vend des déclarations.
-2. **Juridique.** Un badge est une affirmation publique d'INFLUX sur un tiers. Mal rédigé, il crée une
-   obligation qu'INFLUX ne peut pas tenir : le MVP **ne dispose d'aucun outil de détection de faux
+2. **Juridique.** Un badge est une affirmation publique d'INFLUXX sur un tiers. Mal rédigé, il crée une
+   obligation qu'INFLUXX ne peut pas tenir : le MVP **ne dispose d'aucun outil de détection de faux
    abonnés**, et n'en aura pas avant d'avoir tranché la question ouverte **Q3**.
 3. **Opérationnelle.** La vérification est entièrement manuelle. Si la procédure n'est pas écrite au
    geste près, elle est ingérable dès la cinquantième demande, et deux agents ne rendront jamais la
@@ -71,8 +71,8 @@ Trois raisons d'être, dans cet ordre :
 | **Créateur** | Demande un niveau de vérification, colle un code dans la bio de son réseau, dépose des captures, corrige, redépose, conteste, rafraîchit |
 | **Annonceur** | **Lit** un badge et sa date. Il ne demande rien, ne voit aucune pièce, et n'a **aucun** moyen d'en obtenir une (**C(13)**) |
 | **Marque** (même compte annonceur) | Demande le badge « Marque vérifiée » — parcours détaillé dans `06` §E ; seules les règles communes de ce document s'y appliquent en plus |
-| **Commercial INFLUX** (rôle `agent`) | Prend une demande en charge, constate le code en ligne, ouvre les pièces, **saisit lui-même les valeurs constatées**, accorde ou refuse avec un motif typé, demande un retrait |
-| **Administrateur INFLUX** (rôle `admin`) | Tout ce qui précède, plus : approbation d'un retrait de badge (**2V**), suppression d'une pièce, traitement d'une contestation, gestion des paramètres |
+| **Commercial INFLUXX** (rôle `agent`) | Prend une demande en charge, constate le code en ligne, ouvre les pièces, **saisit lui-même les valeurs constatées**, accorde ou refuse avec un motif typé, demande un retrait |
+| **Administrateur INFLUXX** (rôle `admin`) | Tout ce qui précède, plus : approbation d'un retrait de badge (**2V**), suppression d'une pièce, traitement d'une contestation, gestion des paramètres |
 | **Système** | Génère et périme les codes, calcule les tranches publiées à partir des valeurs constatées, envoie les rappels J-15, fait passer les badges en « à rafraîchir » puis en « expiré », purge les pièces, journalise |
 
 > **Deux populations, deux parcours.** Les §C, §D et §E ne concernent **que** le créateur. La marque
@@ -139,27 +139,27 @@ Trois raisons d'être, dans cet ordre :
 
 ### A — Ce que le badge affirme, et ce qu'il n'affirme pas
 
-> C'est **le libellé affiché** qui crée l'engagement d'INFLUX, pas la procédure interne. Cette section
+> C'est **le libellé affiché** qui crée l'engagement d'INFLUXX, pas la procédure interne. Cette section
 > prime sur toutes les autres : en cas de contradiction entre une règle de procédure et une règle du
 > §A, c'est le §A qui gagne.
 
-**RG1** — Un badge INFLUX affirme **exactement quatre choses**, et rien d'autre :
+**RG1** — Un badge INFLUXX affirme **exactement quatre choses**, et rien d'autre :
 
 | Ce que le badge affirme | Preuve associée |
 |---|---|
 | Qu'un **fait précis** a été constaté (propriété d'un compte, valeur d'audience, existence d'une société) | La pièce ou le constat en ligne |
 | Qu'il a été constaté **sur pièce**, pas sur déclaration | La pièce déposée, ou le constat effectué par l'agent lui-même |
-| Qu'il a été constaté par **un agent INFLUX nommé** | Identité de l'agent, conservée en interne |
+| Qu'il a été constaté par **un agent INFLUXX nommé** | Identité de l'agent, conservée en interne |
 | Qu'il a été constaté **à une date donnée**, sur une **période donnée**, depuis une **source donnée** | Horodatage, période lisible sur la pièce, source (tableau de bord natif du réseau) |
 
-**RG2** — Un badge INFLUX **n'affirme jamais**, sous aucune forme, ni dans le libellé, ni dans l'aide,
+**RG2** — Un badge INFLUXX **n'affirme jamais**, sous aucune forme, ni dans le libellé, ni dans l'aide,
 ni dans une infobulle, ni dans un e-mail, ni dans un discours commercial :
 
 | Ce que le badge n'affirme jamais | Pourquoi c'est interdit |
 |---|---|
-| **Que les abonnés sont authentiques** | INFLUX **ne dispose d'aucun outil de détection de faux abonnés au MVP**. Toute mention, même prudente, serait une affirmation sans moyen de preuve |
+| **Que les abonnés sont authentiques** | INFLUXX **ne dispose d'aucun outil de détection de faux abonnés au MVP**. Toute mention, même prudente, serait une affirmation sans moyen de preuve |
 | Que l'audience restera stable | Le constat porte sur une période passée, il ne prédit rien |
-| Quelle performance une campagne obtiendra | INFLUX n'a aucune donnée de performance au MVP |
+| Quelle performance une campagne obtiendra | INFLUXX n'a aucune donnée de performance au MVP |
 | Que le créateur est sérieux, professionnel, fiable ou de qualité | Ce n'est pas mesuré, donc ce n'est pas affirmé |
 | Que le créateur respectera ses engagements | Aucun contrat n'existe dans le périmètre (**A1**) |
 | Pour une marque : qu'elle est solvable ou qu'elle paiera | `06` RG50 |
@@ -179,14 +179,14 @@ source du constat**. Un badge qui ne dit pas d'où vient le chiffre ne se défen
 
 **RG6** — Aucun libellé de badge ne contient de superlatif, de mention de confiance, de mention de
 certification, ni d'étoile. Sont **interdits** : « Créateur vérifié », « Profil de confiance »,
-« Certifié », « Créateur premium », « Top créateur », « Recommandé par INFLUX ».
+« Certifié », « Créateur premium », « Top créateur », « Recommandé par INFLUXX ».
 
 **RG7** — Le badge est accompagné, partout où il est affiché à un annonceur, d'un accès à une
 **explication courte** rappelant ce qu'il affirme et ce qu'il n'affirme pas. Cette explication est
 **au même endroit que le badge**, pas dans une page d'aide qu'il faut chercher.
 
 **RG8** — Aucun écran, aucun e-mail et aucune donnée de ce périmètre ne contient de montant de
-contrat, de taux de commission, de commission INFLUX ni de net créateur (**A1**). Le badge ne porte
+contrat, de taux de commission, de commission INFLUXX ni de net créateur (**A1**). Le badge ne porte
 aucun montant, et n'a aucun effet sur un montant.
 
 **RG9** — **Le badge est attribué à la main par un agent ou un administrateur, jamais autrement.**
@@ -200,12 +200,12 @@ fondateur et relire par un juriste avant tout affichage — **Q1**) :
 
 | Niveau | Français | English |
 |---|---|---|
-| **Compte vérifié** | « Compte vérifié — {réseau}, le {date} » · sous-ligne : « INFLUX a constaté que ce compte appartient au créateur inscrit. » | "Account verified — {network}, on {date}" · "INFLUX confirmed this account belongs to the registered creator." |
-| **Audience vérifiée** | « Audience vérifiée — {réseau}, le {date} » · sous-ligne : « Chiffres constatés par INFLUX sur le tableau de bord {réseau}, période du {début} au {fin}. INFLUX ne se prononce pas sur l'authenticité des abonnés. » | "Audience verified — {network}, on {date}" · "Figures observed by INFLUX in the {network} native dashboard, period {start} to {end}. INFLUX makes no claim about follower authenticity." |
+| **Compte vérifié** | « Compte vérifié — {réseau}, le {date} » · sous-ligne : « INFLUXX a constaté que ce compte appartient au créateur inscrit. » | "Account verified — {network}, on {date}" · "INFLUXX confirmed this account belongs to the registered creator." |
+| **Audience vérifiée** | « Audience vérifiée — {réseau}, le {date} » · sous-ligne : « Chiffres constatés par INFLUXX sur le tableau de bord {réseau}, période du {début} au {fin}. INFLUXX ne se prononce pas sur l'authenticité des abonnés. » | "Audience verified — {network}, on {date}" · "Figures observed by INFLUXX in the {network} native dashboard, period {start} to {end}. INFLUXX makes no claim about follower authenticity." |
 | **Marque vérifiée** | « Marque vérifiée le {date} — domaine et immatriculation contrôlés. » (repris de `06` RG49) | "Brand verified on {date} — domain and company registration checked." |
 | **État « à rafraîchir »** | « Audience vérifiée le {date} — vérification à rafraîchir. » | "Audience verified on {date} — verification needs refreshing." |
 
-La mention « INFLUX ne se prononce pas sur l'authenticité des abonnés » est **la contrepartie exacte
+La mention « INFLUXX ne se prononce pas sur l'authenticité des abonnés » est **la contrepartie exacte
 de l'absence d'outil de détection**. Elle n'est ni négociable, ni déplaçable dans une page d'aide,
 tant que **Q3** n'est pas tranchée.
 
@@ -215,7 +215,7 @@ tant que **Q3** n'est pas tranchée.
 
 | Niveau | Population | Ce qui est vérifié | Comment | Portée |
 |---|---|---|---|---|
-| **Compte vérifié** | Créateur | La **propriété** du compte sur le réseau | Code INFLUX constaté en ligne par l'agent (§C) | **Par réseau** |
+| **Compte vérifié** | Créateur | La **propriété** du compte sur le réseau | Code INFLUXX constaté en ligne par l'agent (§C) | **Par réseau** |
 | **Audience vérifiée** | Créateur | Les **valeurs d'audience** | Capture du tableau de bord natif, constatée et saisie par l'agent (§D) | **Par réseau** |
 | **Marque vérifiée** | Annonceur | Le **domaine** et l'**immatriculation** | Code de domaine + registre public (`06` §E) | Par compte |
 
@@ -236,7 +236,7 @@ le {date} ».
 
 | Niveau obtenu | Effet produit | Lot |
 |---|---|---|
-| **Compte vérifié** (≥ 1 réseau) | Le profil créateur devient publiable ; il devient éligible à une proposition INFLUX ; la mention « propriété du compte constatée » s'affiche | 2 |
+| **Compte vérifié** (≥ 1 réseau) | Le profil créateur devient publiable ; il devient éligible à une proposition INFLUXX ; la mention « propriété du compte constatée » s'affiche | 2 |
 | **Audience vérifiée** (par réseau) | La **tranche d'engagement** du réseau devient affichable (elle reste **nulle** sans vérification, `04` §5.2) ; les **trois métriques prioritaires** (`07` RG113 : tranche d'audience, rythme de publication, tranche de commentaires) sont marquées « constatées » et non « déclarées » (RG38bis) | 2 |
 | **Audience vérifiée** (par réseau) | **Facette de recherche « profils vérifiés »** côté marque et côté commercial | 3 |
 | **Audience vérifiée** (par réseau) | **Campagnes réservables aux profils vérifiés** — option de la campagne, **désactivée au lancement** (voir RG18) | 3 |
@@ -258,7 +258,7 @@ L'activation est un **paramètre en table**, pas un déploiement. Raison : rése
 le badge désirable, mais réduit le vivier au moment précis où il est le plus fragile (**Q4**).
 
 **RG19** — Partout où un chiffre d'audience est affiché, il porte **son origine** : « constaté par
-INFLUX le {date} » ou « déclaré par le créateur le {date} ». Les deux ne se ressemblent jamais
+INFLUXX le {date} » ou « déclaré par le créateur le {date} ». Les deux ne se ressemblent jamais
 visuellement, et **la couleur n'est jamais le seul porteur de la distinction**.
 
 **RG20** — Les valeurs publiées sont **des tranches, jamais des valeurs exactes** — y compris
@@ -269,7 +269,7 @@ saisit jamais une tranche à la main.
 
 ### C — Prouver la propriété d'un compte
 
-**RG21** — INFLUX **génère un code** à usage unique, rattaché au triplet (compte, réseau, demande),
+**RG21** — INFLUXX **génère un code** à usage unique, rattaché au triplet (compte, réseau, demande),
 non devinable, non séquentiel, distinct de tout autre code du produit. Format proposé : `INFLUX-` +
 8 caractères alphanumériques majuscules sans caractères ambigus.
 
@@ -300,11 +300,11 @@ n'est ouverte au MVP.**
 
 **RG28** — Alternatives **explicitement refusées**, à inscrire dans l'aide : message privé envoyé
 depuis le compte, capture d'un espace connecté, capture du champ de bio, attestation sur l'honneur,
-lien de profil seul, appel vidéo, transmission d'identifiants (qu'INFLUX ne demande **jamais**).
+lien de profil seul, appel vidéo, transmission d'identifiants (qu'INFLUXX ne demande **jamais**).
 
-**RG29** — **INFLUX ne demande jamais le mot de passe d'un réseau, ni un accès délégué, ni un code
+**RG29** — **INFLUXX ne demande jamais le mot de passe d'un réseau, ni un accès délégué, ni un code
 reçu par un créateur.** Cette phrase figure dans l'écran de demande et dans l'e-mail associé : c'est
-la meilleure protection contre quelqu'un qui se ferait passer pour INFLUX.
+la meilleure protection contre quelqu'un qui se ferait passer pour INFLUXX.
 
 **RG30** — « Compte vérifié » **ne se périme pas au calendrier** : la propriété d'un compte ne change
 pas toute seule. Elle est **re-contrôlée** dans trois cas : à chaque demande d'audience sur le même
@@ -373,7 +373,7 @@ intermédiaire entre « constaté » et « déclaré ».
 
 **RG40** — La **valeur déclarée par le créateur reste visible à part**, étiquetée « déclaré », et
 **n'est jamais écrasée** par la valeur constatée. Les deux coexistent : l'une est ce que dit le
-créateur, l'autre ce qu'a vu INFLUX.
+créateur, l'autre ce qu'a vu INFLUXX.
 
 **RG41** — **L'écart entre le déclaré et le constaté est conservé et affiché à l'agent**, jamais
 publié. C'est un signal commercial : un créateur qui déclare 120 000 abonnés quand la capture en
@@ -435,7 +435,7 @@ calculé. L'agent en prend connaissance ; il ne le modifie pas.
 pas de « à revoir plus tard », pas de badge partiel, pas de badge dégradé.
 
 **RG50** — Une seule exception au caractère binaire de la décision : **« à réexaminer »**, réservé aux
-cas où l'examen est matériellement impossible **du fait d'INFLUX ou d'un tiers** (pièce illisible pour
+cas où l'examen est matériellement impossible **du fait d'INFLUXX ou d'un tiers** (pièce illisible pour
 raison technique, réseau inaccessible, registre public en panne). L'entrée **retourne dans la file**
 avec un motif interne, elle n'est **jamais** close, et son ancienneté **continue de courir**.
 
@@ -479,16 +479,16 @@ sont ceux de `06` RG66, distincts) :
 | `ownership_not_proven` | Compte non prouvé | « Le code de vérification n'a pas été trouvé sur votre profil. » | Recommencer la preuve de propriété |
 | `account_not_public` | Compte non consultable publiquement | « Nous n'avons pas pu consulter votre profil sans être connectés. Rendez-le public le temps du constat, ou renoncez à la vérification de ce réseau. » | Rendre public, puis redemander |
 | `ownership_prerequisite` | Audience demandée sans propriété établie | « Nous vérifions d'abord que ce compte vous appartient, avant de constater vos chiffres. » | Demander d'abord « Compte vérifié » |
-| `evidence_inconsistent` | Incohérence entre les pièces | « Les informations fournies ne concordent pas. » | Contacter INFLUX |
-| `evidence_suspected_forgery` | Soupçon de document modifié | « Nous ne pouvons pas retenir cette pièce. » | Contacter INFLUX |
-| `shared_account` | Compte partagé entre plusieurs personnes | « Ce compte semble géré par plusieurs personnes. Nous ne pouvons pas établir sa propriété pour une personne identifiée. » | Contacter INFLUX |
+| `evidence_inconsistent` | Incohérence entre les pièces | « Les informations fournies ne concordent pas. » | Contacter INFLUXX |
+| `evidence_suspected_forgery` | Soupçon de document modifié | « Nous ne pouvons pas retenir cette pièce. » | Contacter INFLUXX |
+| `shared_account` | Compte partagé entre plusieurs personnes | « Ce compte semble géré par plusieurs personnes. Nous ne pouvons pas établir sa propriété pour une personne identifiée. » | Contacter INFLUXX |
 | `agency_managed` | Compte géré par une agence | « Les comptes gérés par une agence ne sont pas pris en charge pour le moment. » | Aucun recours au MVP |
 | `terms_breach` | Profil non conforme aux CGU | Message dédié selon le cas | Selon le cas |
 | `minor` | Créateur mineur | Message dédié (**D15**) | **Aucun recours au MVP** |
-| `account_unavailable` | Compte suspendu ou en cours de suppression | « Votre demande ne peut pas être traitée tant que votre compte est suspendu. » | Contacter INFLUX |
-| `other` | Autre | Message rédigé par l'agent, **en complément** d'une explication | Contacter INFLUX |
+| `account_unavailable` | Compte suspendu ou en cours de suppression | « Votre demande ne peut pas être traitée tant que votre compte est suspendu. » | Contacter INFLUXX |
+| `other` | Autre | Message rédigé par l'agent, **en complément** d'une explication | Contacter INFLUXX |
 
-*Amendé à la clôture de L2E (ligne 25 ; écart signé par le fondateur le 2026-11-08) : la colonne « Ce qu'il peut faire » se lit **par niveau**, non du seul motif. Propriété : tout motif rouvre la preuve de propriété, sauf `account_not_public` (inchangé) et les motifs d'équipe sans bouton (`evidence_suspected_forgery`, `shared_account`, `terms_breach`, `account_unavailable`, `agency_managed`, `minor`). Audience, propriété établie : les cinq motifs de pièce, `ownership_not_proven` et `ownership_prerequisite` rouvrent le dépôt ; propriété non établie : aucun bouton, la phrase demande la propriété d'abord (RG12). `other` : la suite du niveau, puis « Contacter INFLUX ». Au backoffice, les six motifs de pièce ne sont ni proposés ni acceptés sur le niveau propriété.*
+*Amendé à la clôture de L2E (ligne 25 ; écart signé par le fondateur le 2026-11-08) : la colonne « Ce qu'il peut faire » se lit **par niveau**, non du seul motif. Propriété : tout motif rouvre la preuve de propriété, sauf `account_not_public` (inchangé) et les motifs d'équipe sans bouton (`evidence_suspected_forgery`, `shared_account`, `terms_breach`, `account_unavailable`, `agency_managed`, `minor`). Audience, propriété établie : les cinq motifs de pièce, `ownership_not_proven` et `ownership_prerequisite` rouvrent le dépôt ; propriété non établie : aucun bouton, la phrase demande la propriété d'abord (RG12). `other` : la suite du niveau, puis « Contacter INFLUXX ». Au backoffice, les six motifs de pièce ne sont ni proposés ni acceptés sur le niveau propriété.*
 
 **RG58** — Le motif **`other` est exceptionnel et surveillé** : s'il dépasse **10 % des refus sur un
 mois**, la liste est réputée incomplète et doit être étendue. Ce seuil est un indicateur du tableau de
@@ -548,7 +548,7 @@ deux états distincts, affichés distinctement.**
 
 **RG69** — **Un badge « Audience vérifiée » se périme au bout de 90 jours** (**D34**), comptés à partir
 de la **date de décision**. Sans péremption, un badge devient un mensonge en six mois — et un mensonge
-dont INFLUX répond.
+dont INFLUXX répond.
 
 **RG70** — Cycle de vie du badge d'audience :
 
@@ -577,9 +577,9 @@ constaté est une friction sans contrepartie.
 | `account_closed` | Compte du réseau supprimé, fermé ou devenu inaccessible | Oui | Non |
 | `owner_changed` | Changement de titulaire du compte | Oui | Administrateur |
 | `terms_breach` | Manquement grave aux CGU | Oui | Administrateur |
-| `influx_error` | **Erreur d'INFLUX** : badge accordé à tort | Oui, avec excuses explicites | Administrateur |
+| `influx_error` | **Erreur d'INFLUXX** : badge accordé à tort | Oui, avec excuses explicites | Administrateur |
 
-*Amendé à la clôture de L2F (`0231`, `06` RG55) : la liste vit en table `revocation_reasons`, avec une colonne `levels`. Côté créateur : les cinq codes ci-dessus, inchangés. Côté marque : `forged_evidence`, `terms_breach`, `influx_error` (communs) et deux codes neufs, `company_dissolved` et `domain_transferred` ; `account_closed` et `owner_changed` restent propres au créateur. `terms_breach` exige un message de l'agent au membre (20 à 500 caractères) ; `influx_error` présente les excuses d'INFLUX et n'accuse jamais le membre.*
+*Amendé à la clôture de L2F (`0231`, `06` RG55) : la liste vit en table `revocation_reasons`, avec une colonne `levels`. Côté créateur : les cinq codes ci-dessus, inchangés. Côté marque : `forged_evidence`, `terms_breach`, `influx_error` (communs) et deux codes neufs, `company_dissolved` et `domain_transferred` ; `account_closed` et `owner_changed` restent propres au créateur. `terms_breach` exige un message de l'agent au membre (20 à 500 caractères) ; `influx_error` présente les excuses d'INFLUXX et n'accuse jamais le membre.*
 
 **RG74** — `influx_error` existe parce qu'un agent se trompe. Sans ce motif, une erreur interne se
 range sous un motif qui accuse le créateur — ce qui est à la fois faux et déloyal. Sa fréquence est
@@ -614,7 +614,7 @@ contrôler » est créée dans la file et le commercial est alerté. L'agent dé
 il constate que le compte est le même et enregistre son constat, soit il **exige une nouvelle preuve de
 propriété**, et le badge « Compte vérifié » passe alors en **« à reconfirmer »** (visible du créateur,
 **non affiché comme actif** à un annonceur) jusqu'au nouveau constat. Hypothèse retenue faute
-d'automatisme : INFLUX n'a aucun moyen de détecter seul un changement d'identifiant au MVP.
+d'automatisme : INFLUXX n'a aucun moyen de détecter seul un changement d'identifiant au MVP.
 
 *Amendé à la clôture de L2F (`0233`, file 6 `identity_change_review`) : un déclencheur sur la seule colonne `handle` d'une ligne dont « Compte vérifié » est `active` ouvre une entrée (une `open` par ligne, mise à jour à chaque changement, retour à l'ancien identifiant = `withdrawn`, `reverted`) ; ancien et nouvel identifiants restent internes, jamais au registre ni en file d'envoi. « Même compte » : constat tapé, égal au déclaré (22023 `observed_handle_mismatch`, comme tout octroi depuis `0228`), badge jamais réécrit ; « preuve exigée » : compte et audience tenue en `to_reconfirm`, ligne publique au déclaré, e-mail `reconfirm_required`. Une audience est refusée tant qu'une entrée est ouverte. Limite connue (L2FS-4, avant production) : l'unicité compare l'identifiant du constat, non l'identifiant confirmé en file 6.*
 
@@ -623,7 +623,7 @@ et il le dit. Une chute déclarée ou constatée de plus de **40 %** par rapport
 déclenche une **alerte interne** et la possibilité, pour l'agent, de **demander un rafraîchissement
 anticipé**. Aucune mention publique, aucun retrait automatique.
 
-**RG80** — **Soupçon de faux abonnés** : INFLUX ne dispose d'aucun outil de détection au MVP.
+**RG80** — **Soupçon de faux abonnés** : INFLUXX ne dispose d'aucun outil de détection au MVP.
 Conséquences, sans exception : le soupçon **n'est jamais un motif de refus** à lui seul ; il ne produit
 **aucune mention publique** ; il est enregistré en **note interne** et en alerte au commercial ; un
 administrateur peut décider de **ne pas proposer** le profil à une marque, ce qui est une décision
@@ -638,7 +638,7 @@ de portfolio, avec ses propres limites de type et de taille (`03` §6.6, **E1-1*
 **RG82** — **Une pièce de vérification n'est jamais accessible à un annonceur, dans aucun cas** — y
 compris à sa demande, y compris après révélation d'identité, y compris sur une mise en relation
 ouverte, y compris si le créateur y consent, y compris par l'intermédiaire d'un commercial
-(**C(13)**). Ce qu'INFLUX transmet, c'est **son constat**, jamais la pièce. L'interdiction est mise en
+(**C(13)**). Ce qu'INFLUXX transmet, c'est **son constat**, jamais la pièce. L'interdiction est mise en
 œuvre par **absence de droit, absence de route et absence du champ dans tout schéma de réponse**
 accessible au rôle annonceur — pas par un masquage d'interface.
 
@@ -657,7 +657,7 @@ texte libre, donc un vecteur de coordonnées.
 
 **RG86** — **Conservation bornée.** Chaque pièce porte une **date de purge obligatoire dès son dépôt**.
 Durée : **45 jours après la décision** (**Q2** tranchée le 2026-11-01 : délai de contestation de 30 jours et une marge ; `04` §9). À l'échéance, la pièce
-est supprimée ; **le constat, lui, est conservé 3 ans** — c'est le constat qui engage INFLUX, pas la
+est supprimée ; **le constat, lui, est conservé 3 ans** — c'est le constat qui engage INFLUXX, pas la
 pièce. Durées soumises à **`expert-conformite-rgpd` (veto)** — **Q2**.
 
 **RG87** — **Les captures contiennent des données de tiers.** Un espace analytique affiche presque
@@ -673,7 +673,7 @@ français et en anglais :
 
 **RG88** — **Une pièce trop large est refusée, pas tolérée.** Le motif `evidence_too_wide` existe pour
 cela (RG57). **La pièce refusée pour ce motif est supprimée immédiatement**, pas conservée jusqu'à sa
-date de purge : INFLUX n'a aucune raison de garder les données de tiers d'une pièce qu'il n'a pas
+date de purge : INFLUXX n'a aucune raison de garder les données de tiers d'une pièce qu'il n'a pas
 retenue.
 
 **RG89** — Ce qui est **publié** et ce qui ne l'est **jamais** :
@@ -693,9 +693,9 @@ retenue.
 relation.
 
 **RG91** — **Risque de contournement signalé.** La vérification, par nature, met en contact un agent
-INFLUX et un créateur autour d'un compte de réseau social. Trois garde-fous : le code de propriété ne
+INFLUXX et un créateur autour d'un compte de réseau social. Trois garde-fous : le code de propriété ne
 contient **aucune coordonnée** ni aucun lien ; **aucun échange de la procédure ne sort de la
-plateforme** (tous les messages sont transactionnels, depuis INFLUX) ; l'agent **ne contacte jamais un
+plateforme** (tous les messages sont transactionnels, depuis INFLUXX) ; l'agent **ne contacte jamais un
 créateur sur son réseau** pour une question de vérification. Une prise de contact d'un agent depuis un
 réseau social est un manquement, pas une initiative commerciale.
 
@@ -713,15 +713,15 @@ d'appréciation exportée hors du périmètre qui la justifie.
 | Clé | Français | English |
 |---|---|---|
 | `verif.badge.accountVerified` | Compte vérifié — {network}, le {date} | Account verified — {network}, on {date} |
-| `verif.badge.accountVerified.help` | INFLUX a constaté que ce compte appartient au créateur inscrit. | INFLUX confirmed this account belongs to the registered creator. |
+| `verif.badge.accountVerified.help` | INFLUXX a constaté que ce compte appartient au créateur inscrit. | INFLUXX confirmed this account belongs to the registered creator. |
 | `verif.badge.audienceVerified` | Audience vérifiée — {network}, le {date} | Audience verified — {network}, on {date} |
-| `verif.badge.audienceVerified.help` | Chiffres constatés par INFLUX sur le tableau de bord {network}, période du {start} au {end}. INFLUX ne se prononce pas sur l'authenticité des abonnés. | Figures observed by INFLUX in the {network} native dashboard, period {start} to {end}. INFLUX makes no claim about follower authenticity. |
+| `verif.badge.audienceVerified.help` | Chiffres constatés par INFLUXX sur le tableau de bord {network}, période du {start} au {end}. INFLUXX ne se prononce pas sur l'authenticité des abonnés. | Figures observed by INFLUXX in the {network} native dashboard, period {start} to {end}. INFLUXX makes no claim about follower authenticity. |
 | `verif.badge.toRefresh` | Audience vérifiée le {date} — vérification à rafraîchir. | Audience verified on {date} — verification needs refreshing. |
 | `verif.badge.toReconfirm` | Compte vérifié le {date} — à reconfirmer après un changement d'identifiant. | Account verified on {date} — to be reconfirmed after a handle change. |
-| `verif.figures.observed` | Constaté par INFLUX le {date}. | Observed by INFLUX on {date}. |
+| `verif.figures.observed` | Constaté par INFLUXX le {date}. | Observed by INFLUXX on {date}. |
 | `verif.figures.declared` | Déclaré par le créateur le {date}. | Declared by the creator on {date}. |
 | `verif.ownership.instructions` | Collez ce code dans la biographie de votre compte {network}. Nous le constatons nous-mêmes en ligne. Vous pourrez le retirer dès que le constat est enregistré. | Paste this code into your {network} bio. We check it online ourselves. You can remove it as soon as the check is recorded. |
-| `verif.ownership.neverAsk` | INFLUX ne vous demandera jamais votre mot de passe, ni un accès à votre compte, ni un code reçu par message. | INFLUX will never ask for your password, access to your account, or a code you received by message. |
+| `verif.ownership.neverAsk` | INFLUXX ne vous demandera jamais votre mot de passe, ni un accès à votre compte, ni un code reçu par message. | INFLUXX will never ask for your password, access to your account, or a code you received by message. |
 | `verif.ownership.codeExpiry` | Ce code est valable jusqu'au {date}. | This code is valid until {date}. |
 | `verif.evidence.instructions` | Ce que nous devons voir : le nom de votre compte, la période affichée, le nombre d'abonnés. Masquez ou recadrez tout ce qui concerne d'autres personnes. | What we need to see: your account name, the period shown, your follower count. Hide or crop anything about other people. |
 | `verif.evidence.freshness` | Votre capture doit couvrir une période se terminant il y a moins de 30 jours. | Your screenshot must cover a period ending less than 30 days ago. |
@@ -733,7 +733,7 @@ d'appréciation exportée hors du périmètre qui la justifie.
 | `verif.expiry.removed` | Votre audience vérifiée a expiré. Vos chiffres sont de nouveau affichés comme déclarés. | Your verified audience has expired. Your figures are shown as declared again. |
 | `verif.revoked.notice` | Votre badge a été retiré : {reason} | Your badge was removed: {reason} |
 | `verif.dispute.open` | Vous pouvez contester cette décision pendant 30 jours. | You can appeal this decision for 30 days. |
-| `verif.advertiser.disclaimer` | Ce badge indique qu'un chiffre a été constaté sur pièce par INFLUX à la date affichée. Il ne garantit ni l'authenticité des abonnés, ni les résultats d'une campagne. | This badge means a figure was checked by INFLUX against evidence on the date shown. It does not guarantee follower authenticity or campaign results. |
+| `verif.advertiser.disclaimer` | Ce badge indique qu'un chiffre a été constaté sur pièce par INFLUXX à la date affichée. Il ne garantit ni l'authenticité des abonnés, ni les résultats d'une campagne. | This badge means a figure was checked by INFLUXX against evidence on the date shown. It does not guarantee follower authenticity or campaign results. |
 
 *(RUI-00, D95, 2026-12-04, RU-29)* `verif.request.pending` ne porte plus aucun délai chiffré (elle sert aussi au suivi « Marque vérifiée ») ; le SLA du backoffice (RG65) est inchangé.
 
@@ -815,7 +815,7 @@ un administrateur, journalisée nominativement, avec l'ancienne et la nouvelle v
 | Deux demandes sur le même (compte, réseau, niveau) | Une seule active ; la seconde affiche « demande déjà en cours depuis le {date} » (RG14) |
 | Double clic sur « demander la vérification » | Une seule entrée créée ; la seconde soumission est sans effet |
 | La même capture est déposée deux fois | Remplacement, l'ancienne est purgée immédiatement ; l'examen repart à zéro |
-| Deux comptes INFLUX déclarent **le même identifiant de réseau** | **Alerte forte à l'agent.** Le code de propriété ne peut être constaté que sur un seul : le premier constat gagne, le second est refusé `ownership_not_proven`, et les deux comptes sont escaladés |
+| Deux comptes INFLUXX déclarent **le même identifiant de réseau** | **Alerte forte à l'agent.** Le code de propriété ne peut être constaté que sur un seul : le premier constat gagne, le second est refusé `ownership_not_proven`, et les deux comptes sont escaladés |
 | Un créateur déjà vérifié redemande le même niveau | Proposé comme **rafraîchissement**, pas comme nouvelle demande ; le badge en cours reste actif pendant l'examen |
 | Un badge actif et un badge « à rafraîchir » coexistent sur le même triplet | Impossible : un seul badge actif ou « à rafraîchir » par triplet (contrainte d'unicité, `04` §5.3) |
 
@@ -872,11 +872,11 @@ un administrateur, journalisée nominativement, avec l'ancienne et la nouvelle v
 |---|---|
 | **Badge obtenu puis profil dépublié** par le créateur | Le badge **reste en base, actif, avec sa date**, et **cesse d'être affiché** puisque le profil ne l'est plus. À la republication : s'il n'a pas expiré, il réapparaît **avec sa date d'origine** ; s'il a expiré entre-temps, il réapparaît en « à rafraîchir » ou pas du tout, selon l'échéance. **La date n'est jamais rafraîchie par une republication** |
 | Le créateur supprime le réseau de son profil | Le badge de ce réseau est retiré avec le motif `account_closed`, sans escalade ; les autres réseaux ne sont pas affectés |
-| **Compte de réseau supprimé après vérification** | Retrait `account_closed`, notification. **La détection est humaine au MVP** (rafraîchissement, signalement d'une marque, constat d'un agent) : INFLUX n'a aucun connecteur d'API et ne prétend pas le contraire |
+| **Compte de réseau supprimé après vérification** | Retrait `account_closed`, notification. **La détection est humaine au MVP** (rafraîchissement, signalement d'une marque, constat d'un agent) : INFLUXX n'a aucun connecteur d'API et ne prétend pas le contraire |
 | Un badge est retiré alors qu'une mise en relation est ouverte | Le badge disparaît des écrans ; **la mise en relation n'est pas affectée** ; le commercial en est informé et décide de ce qu'il dit à la marque |
 | Une pièce est reconnue fausse après l'attribution | Retrait `forged_evidence`, escalade administrateur, journalisation, notification ; le compte est examiné au titre des CGU |
-| INFLUX découvre avoir accordé un badge à tort | Retrait `influx_error`, message assumant l'erreur, aucune imputation au créateur (RG74) |
-| Le compte est supprimé (droit à l'effacement, Lot 1) | Badges et demandes sont **anonymisés avec le compte** ; les pièces sont supprimées ; **les décisions et leur journal sont conservés sous forme pseudonyme** au titre de la responsabilité d'INFLUX sur ce qu'il a affirmé (hypothèse conservatrice, **Q2**) |
+| INFLUXX découvre avoir accordé un badge à tort | Retrait `influx_error`, message assumant l'erreur, aucune imputation au créateur (RG74) |
+| Le compte est supprimé (droit à l'effacement, Lot 1) | Badges et demandes sont **anonymisés avec le compte** ; les pièces sont supprimées ; **les décisions et leur journal sont conservés sous forme pseudonyme** au titre de la responsabilité d'INFLUXX sur ce qu'il a affirmé (hypothèse conservatrice, **Q2**) |
 | Une contestation aboutit en faveur du créateur | Le badge est **réattribué avec une nouvelle date de décision**, jamais avec l'ancienne ; l'issue est journalisée et notifiée |
 
 ### Les neuf cas limites demandés au cadrage
@@ -893,12 +893,12 @@ un administrateur, journalisée nominativement, avec l'ancienne et la nouvelle v
 | **Badge obtenu puis profil dépublié** | Badge conservé en base et masqué ; réaffiché avec **sa date d'origine** à la republication, ou en « à rafraîchir » s'il a expiré entre-temps |
 | **Deux demandes simultanées sur le même profil** | Verrou : une seule prise en charge possible, le second agent voit « En cours — {prénom} » (RG64) |
 
-### La checklist INFLUX de la skill `feature-spec`
+### La checklist INFLUXX de la skill `feature-spec`
 
 | # | Contrôle | Réponse pour ce document |
 |---|---|---|
-| 1 | **Montants** — montant du contrat, commission INFLUX, net créateur | **Aucun montant d'aucune sorte.** Le badge ne porte ni montant, ni taux, ni commission (**A1**, RG8). Les seules valeurs manipulées sont des volumes d'audience, publiés en tranches |
-| 2 | **Traçabilité / contournement** | **Signalé et traité.** Le badge ne révèle **jamais** l'identifiant du compte avant révélation (RG90, **D16**) ; le code de propriété ne contient aucune coordonnée ; aucun échange de la procédure ne sort d'INFLUX ; **un agent ne contacte jamais un créateur sur son réseau** (RG91). **Risque résiduel assumé :** un agent INFLUX connaît, par nature, l'identifiant du compte qu'il vérifie — la parade est la journalisation nominative, pas une restriction technique |
+| 1 | **Montants** — montant du contrat, commission INFLUXX, net créateur | **Aucun montant d'aucune sorte.** Le badge ne porte ni montant, ni taux, ni commission (**A1**, RG8). Les seules valeurs manipulées sont des volumes d'audience, publiés en tranches |
+| 2 | **Traçabilité / contournement** | **Signalé et traité.** Le badge ne révèle **jamais** l'identifiant du compte avant révélation (RG90, **D16**) ; le code de propriété ne contient aucune coordonnée ; aucun échange de la procédure ne sort d'INFLUXX ; **un agent ne contacte jamais un créateur sur son réseau** (RG91). **Risque résiduel assumé :** un agent INFLUXX connaît, par nature, l'identifiant du compte qu'il vérifie — la parade est la journalisation nominative, pas une restriction technique |
 | 3 | **Leads** — ce qui part vers Brevo et Apollo, avec quel consentement | **Deux attributs seulement** : état du badge et sa date, sous consentement du Lot 1 (RG92). Pièces, valeurs exactes, écarts, motifs de refus et notes internes **ne partent jamais**. Les notifications de ce périmètre sont **transactionnelles**, sans consentement requis, hors nurturing (RG94) |
 | 4 | **Backoffice** — contrepartie interne | **C'est l'essentiel du document** : §E (procédure pas à pas), §F (motifs typés et messages), §G (file, tri, verrou, SLA **1 jour ouvré**, dépassement), §H (retrait avec double validation, contestation), §I (journalisation de chaque consultation de pièce), RG98 et RG99 (densité, raccourcis, interdits) |
 | 5 | **Matching hybride** | **Aucun algorithme (D11).** La voie algorithmique est ici **volontairement absente** : aucune attribution automatique, aucun score, aucun connecteur d'API (RG9). La voie humaine est intégralement spécifiée et **journalisée nominativement**. Ce que le badge alimente pour plus tard : la facette « vérifié » (Lot 3) et la fiabilité des tranches d'audience, données d'entrée du futur moteur |
@@ -916,7 +916,7 @@ constaté, la date, la source, et il n'affirme ni authenticité des abonnés, ni
 qualité du créateur.
 
 **CA2** — *Étant donné* le badge « Audience vérifiée », *quand* il est affiché à un annonceur, *alors*
-la mention « INFLUX ne se prononce pas sur l'authenticité des abonnés » est accessible **au même
+la mention « INFLUXX ne se prononce pas sur l'authenticité des abonnés » est accessible **au même
 endroit que le badge**, pas dans une page d'aide distante.
 
 **CA3** — *Étant donné* n'importe quel emplacement d'affichage d'un badge (recherche, fiche,
@@ -968,7 +968,7 @@ l'examine, *alors* **elle ne permet jamais d'accorder** le niveau « Compte vér
 *quand* l'agent tente le constat, *alors* la demande est refusée avec `account_not_public` et le
 message propose les deux options de RG27.
 
-**CA16** — *Étant donné* l'écran de demande, *quand* on le lit, *alors* il indique qu'INFLUX ne demande
+**CA16** — *Étant donné* l'écran de demande, *quand* on le lit, *alors* il indique qu'INFLUXX ne demande
 **jamais** de mot de passe, d'accès délégué ni de code reçu par message.
 
 **CA17** — *Étant donné* un code non collé, *quand* 7 jours s'écoulent, *alors* la demande passe en
@@ -1090,7 +1090,7 @@ une **confirmation différée journalisée** avec deux horodatages.
 badge a **disparu partout immédiatement** et **aucun historique** de badge n'est visible.
 
 **CA51** — *Étant donné* chacun des cinq motifs de retrait, *quand* le retrait est enregistré, *alors*
-le créateur est notifié avec le message associé, et le motif `influx_error` assume l'erreur d'INFLUX
+le créateur est notifié avec le message associé, et le motif `influx_error` assume l'erreur d'INFLUXX
 sans l'imputer au créateur.
 
 **CA52** — *Étant donné* un refus notifié il y a 10 jours, *quand* le créateur conteste, *alors* la
@@ -1161,7 +1161,7 @@ pièces et les informations de la demande sont **conservées**.
 | Espace | Écran | Remarque |
 |---|---|---|
 | Membre créateur | « Vérifier mes comptes » — liste des réseaux déclarés, état de chacun | Badge **par réseau**, jamais global (RG13) |
-| Membre créateur | Preuve de propriété — code, marche à suivre par réseau, délai de validité | Mention « INFLUX ne demande jamais votre mot de passe » (RG29) |
+| Membre créateur | Preuve de propriété — code, marche à suivre par réseau, délai de validité | Mention « INFLUXX ne demande jamais votre mot de passe » (RG29) |
 | Membre créateur | Dépôt des pièces d'audience — instructions de capture, exemples visuels de bon et mauvais cadrage | **Les instructions sont l'écran, pas une note en bas de page** (RG87) |
 | Membre créateur | « Ce que verra une marque » — prévisualisation du badge et des tranches | RG96 |
 | Membre créateur | Suivi de la demande : en attente, refusée avec motif, accordée, expirée | Quatre états, quatre messages (RG95) |
@@ -1274,7 +1274,7 @@ redéploiement, chaque modification étant journalisée.
 
 | # | Question | Hypothèse retenue en attendant | Arbitre | Échéance |
 |---|---|---|---|---|
-| **Q1** | *Hypothèse validée pour `staging` le 2026-11-01 (fondateur, D34) : libellés de RG10, péremptions de la colonne suivante, en table ; relecture du juriste avant `production`.* **D34 — libellés définitifs des trois badges**, en français et en anglais, et **durée exacte de péremption**. Le libellé engage la responsabilité d'INFLUX : il doit être relu par un juriste **avant tout affichage** | Libellés de **RG10**, péremption **90 jours** pour l'audience, **aucune péremption calendaire** pour « Compte vérifié », **12 mois** pour « Marque vérifiée » (`06` RG54) | **Fondateur** + `product-owner` + `expert-conformite-rgpd` + juriste | Lot 2, **avant tout affichage** |
+| **Q1** | *Hypothèse validée pour `staging` le 2026-11-01 (fondateur, D34) : libellés de RG10, péremptions de la colonne suivante, en table ; relecture du juriste avant `production`.* **D34 — libellés définitifs des trois badges**, en français et en anglais, et **durée exacte de péremption**. Le libellé engage la responsabilité d'INFLUXX : il doit être relu par un juriste **avant tout affichage** | Libellés de **RG10**, péremption **90 jours** pour l'audience, **aucune péremption calendaire** pour « Compte vérifié », **12 mois** pour « Marque vérifiée » (`06` RG54) | **Fondateur** + `product-owner` + `expert-conformite-rgpd` + juriste | Lot 2, **avant tout affichage** |
 | **Q2** | ✅ ***Tranchée le 2026-11-01 (fondateur) : pièces supprimées 45 jours après la décision (RG86) ; constats conservés 3 ans, sous forme pseudonyme après suppression du compte ; pièce trop large supprimée aussitôt (RG88) ; revue `expert-conformite-rgpd` au Lot 6.*** **Données de tiers dans les captures** : base légale du traitement, information des personnes concernées, suffisance des instructions de capture, **durée de conservation des pièces (90 jours après décision)** et **des constats (3 ans)**, conservation des constats après suppression du compte, délai de contestation (30 jours) | Durées ci-contre, suppression immédiate des pièces trop larges (RG88), constats conservés sous forme pseudonyme après suppression de compte | `expert-conformite-rgpd` (**veto**) | Lot 2, **bloquant avant mise en ligne** |
 | **Q3** | **Détection de faux abonnés** : acquérir un outil tiers, ou assumer durablement que le badge ne dit rien sur l'authenticité ? Tant que la réponse est « assumer », la mention de RG10 est obligatoire et non déplaçable | **Assumer** : aucun outil, aucune affirmation, mention explicite | **Fondateur** | Après le pilote |
 | **Q4** | **Campagnes réservées aux profils vérifiés** : levier de désirabilité du badge, en tension directe avec **D38** (masse critique). Activer trop tôt vide les campagnes ; activer trop tard rend le badge inutile | Option **présente en base, désactivée par paramètre** au lancement (RG18) | `chef-de-projet` + **Fondateur** | Avant le Lot 3 |
@@ -1282,6 +1282,6 @@ redéploiement, chaque modification étant journalisée.
 | **Q6** | ✅ ***Tranchée le 2026-11-01 (fondateur) : oui, 1 jour ouvré.*** **SLA de la file de vérification : 1 jour ouvré comme la file de validation (D39) ?** La vérification est moins urgente commercialement qu'une mise en relation, mais un créateur non vérifié ne peut pas publier (RG16) — le délai bloque donc l'entrée dans le produit | **Oui, 1 jour ouvré**, valeur unique pour toutes les files, paramétrable par file (RG65) | `chef-de-projet` + **Fondateur** | Lot 2 |
 | **Q7** | ✅ ***Tranchée le 2026-09-24 (D51) : la matrice — agent + approbation d'un administrateur distinct.*** **Qui peut retirer un badge** : `03` §3.2 autorise un agent avec double validation, `06` réserve le retrait à un administrateur. Les deux documents doivent dire la même chose | **La matrice** : agent + approbation d'un administrateur distinct, ou confirmation différée journalisée (RG75). `06` à aligner | `architecte` + `product-owner` | Lot 2 |
 | **Q8** | ✅ ***Tranchée le 2026-11-01 (fondateur) : oui, « Compte vérifié » requis pour publier (RG16).*** **Faut-il exiger « Compte vérifié » pour publier un profil créateur ?** C'est une friction réelle à l'entrée, au moment où la plateforme a le plus besoin de profils | **Oui** (RG16) : sans elle, une audience affichée peut appartenir à n'importe qui, et le produit ment dès la première recherche | **Fondateur** + `chef-de-projet` | **Avant le Lot 3** |
-| **Q9** | **Un créateur peut-il refuser que son badge soit affiché** tout en restant publié ? Cas d'un créateur discret, ou en désaccord avec la tranche publiée | **Non au MVP** : le badge est un constat d'INFLUX, pas une donnée du créateur. Le droit d'opposition s'exerce en se retirant de la recherche (`is_searchable`) | `expert-conformite-rgpd` + `product-owner` | Lot 3 |
+| **Q9** | **Un créateur peut-il refuser que son badge soit affiché** tout en restant publié ? Cas d'un créateur discret, ou en désaccord avec la tranche publiée | **Non au MVP** : le badge est un constat d'INFLUXX, pas une donnée du créateur. Le droit d'opposition s'exerce en se retirant de la recherche (`is_searchable`) | `expert-conformite-rgpd` + `product-owner` | Lot 3 |
 | **Q10** | ✅ ***Tranchée le 2026-11-01 (fondateur) : audience : nano < 10 000 · micro 10 000 à 49 999 · mid 50 000 à 499 999 · macro 500 000 à 999 999 · méga ≥ 1 000 000 ; engagement : < 1 % · 1 à 3 % · 3 à 6 % · ≥ 6 % ; valeurs de départ en table, identiques partout.*** **Bornes des tranches d'audience et d'engagement** publiées : elles doivent être **identiques** côté créateur, côté recherche et côté campagne, et il n'existe pas encore de référentiel d'engagement | Bornes à écrire dans `reference.audience_bands` et un nouveau `reference.engagement_bands` | `expert-matching` + `product-owner` | Avant le Lot 3 |
-| **Q11** | **Conduite à tenir en cas de signalement de faux abonnés par une marque**, alors qu'INFLUX n'a aucun moyen de preuve : que répond-on, et que fait-on du badge ? | Note interne, aucune mention publique, aucun retrait sans pièce (RG80) ; réponse type à rédiger | `chef-de-projet` + `expert-conformite-rgpd` | Lot 3 |
+| **Q11** | **Conduite à tenir en cas de signalement de faux abonnés par une marque**, alors qu'INFLUXX n'a aucun moyen de preuve : que répond-on, et que fait-on du badge ? | Note interne, aucune mention publique, aucun retrait sans pièce (RG80) ; réponse type à rédiger | `chef-de-projet` + `expert-conformite-rgpd` | Lot 3 |

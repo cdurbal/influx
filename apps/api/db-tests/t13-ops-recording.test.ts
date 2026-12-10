@@ -273,7 +273,7 @@ describe("POST /v1/ops/client-errors (02 §20.5)", () => {
       kind: "error",
       errorType: "TypeError",
       message,
-      stack: `TypeError: x\n    at render (https://influx.example/_next/static/chunks/app.js:1:200)`,
+      stack: `TypeError: x\n    at render (https://influxx-app.com/_next/static/chunks/app.js:1:200)`,
       page,
     };
   }

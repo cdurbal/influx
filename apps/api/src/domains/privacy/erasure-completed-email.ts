@@ -1,6 +1,6 @@
 // The e-mail `privacy.erasure_completed`: the account is deleted (D72; 16 RG160 bis; zone-de-danger
 // fiche §2.3). Queued P1 by privacy.execute_request() (0150) and written by the worker at
-// consumption from INFLUX's translation files, like privacy.export_ready. It is the ANSWER of the
+// consumption from INFLUXX's translation files, like privacy.export_ready. It is the ANSWER of the
 // request (art. 12(3)): what was deleted, what is kept and why, and that a new sign-up is a new
 // account. Unlike the acknowledgement (RG160) it states a fact already done. To the address held
 // since the execution only, no link, no domain, no address, nothing but the date of the deletion

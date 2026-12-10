@@ -178,7 +178,7 @@ test("a published campaign is paused, resumed and closed by an agent: a reason e
   await pause.getByRole("button", { name: C.passage.pause.confirm }).click();
   await expect(page.getByText(C.passage.pause.done)).toBeVisible();
   await expect(cycle).toContainText("en pause");
-  await expect(cycle).toContainText("INFLUX");
+  await expect(cycle).toContainText("INFLUXX");
 
   await page.getByRole("button", { name: C.actions.resume }).click();
   const resume = page.getByRole("form", { name: C.passage.resume.title });

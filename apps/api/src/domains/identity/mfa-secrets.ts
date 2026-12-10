@@ -1,4 +1,4 @@
-// The secrets of the backoffice second factor that INFLUX holds itself (docs/mvp/03 MFA-3; 21 §4,
+// The secrets of the backoffice second factor that INFLUXX holds itself (docs/mvp/03 MFA-3; 21 §4,
 // J3-C rule 9, EC-17, G-1 point 2): recovery codes and enrollment tokens. Drawn by node:crypto,
 // kept in the database as SHA-256 only (80 and 256 random bits: no slow hash needed, J3-B), never
 // logged.

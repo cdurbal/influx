@@ -37,13 +37,13 @@
 ## Besoin
 
 **Permettre à une marque de dire en moins de dix minutes qui elle est, ce qu'elle cherche et à qui
-un créateur aura affaire — sans jamais exposer de coordonnée directe tant qu'INFLUX n'a pas ouvert
+un créateur aura affaire — sans jamais exposer de coordonnée directe tant qu'INFLUXX n'a pas ouvert
 la mise en relation.**
 
 Trois raisons d'être, dans cet ordre :
 
 1. **Commerciale.** Un créateur qui ne sait pas qui le sollicite ne répond pas. Le profil marque est
-   ce qui rend une campagne et une proposition INFLUX crédibles : sans lui, le commercial vend une
+   ce qui rend une campagne et une proposition INFLUXX crédibles : sans lui, le commercial vend une
    marque anonyme, ce qui est plus difficile que de vendre un créateur anonyme.
 2. **Produit.** La campagne (Lot 3) et la mise en relation (Lot 4) n'affichent pas d'identité de
    marque propre : elles affichent **ce profil**. Un profil vide rend les deux lots suivants creux.
@@ -60,8 +60,8 @@ Trois raisons d'être, dans cet ordre :
 |---|---|
 | **Annonceur** (titulaire du compte marque) | Complète son profil, le soumet, le corrige, demande le badge « Marque vérifiée », consulte sa complétude |
 | **Créateur** | **Lit** un profil marque dans deux contextes seulement : une campagne publiée, une mise en relation ouverte. Il ne recherche jamais une marque |
-| **Commercial INFLUX** (rôle `agent`) | Valide ou refuse un profil avec un motif typé, modère les textes et le logo, corrige un champ, instruit la vérification, attribue **ou retire** le badge (retrait sous double validation, voir `03`), appelle l'interlocuteur |
-| **Administrateur INFLUX** (rôle `admin`) | Tout ce qui précède, sans restriction, plus : suspension d'un profil, correction d'un champ interne, export |
+| **Commercial INFLUXX** (rôle `agent`) | Valide ou refuse un profil avec un motif typé, modère les textes et le logo, corrige un champ, instruit la vérification, attribue **ou retire** le badge (retrait sous double validation, voir `03`), appelle l'interlocuteur |
+| **Administrateur INFLUXX** (rôle `admin`) | Tout ce qui précède, sans restriction, plus : suspension d'un profil, correction d'un champ interne, export |
 | **Système** | Calcule la complétude, détecte les coordonnées dans les textes, détecte les doublons de domaine, émet les événements de leads, périme le badge |
 | **Brevo / Apollo.io** (externes) | Reçoivent les attributs d'enrichissement du contact, dans les limites du consentement et du périmètre du Lot 1 |
 
@@ -78,7 +78,7 @@ Trois raisons d'être, dans cet ordre :
 - **US1** — En tant qu'**annonceur**, je veux décrire ma marque en partant de ce que j'ai déjà donné
   à l'inscription, afin de ne jamais retaper la même information.
 - **US2** — En tant qu'**annonceur**, je veux dire ce que je cherche (thématiques, réseaux, formats,
-  budget indicatif), afin que les créateurs et le commercial INFLUX sachent immédiatement si mon
+  budget indicatif), afin que les créateurs et le commercial INFLUXX sachent immédiatement si mon
   besoin les concerne.
 - **US3** — En tant qu'**annonceur**, je veux savoir, champ par champ, qui voit quoi, afin de ne pas
   découvrir après coup qu'une information que je croyais interne est affichée.
@@ -171,7 +171,7 @@ alerte sur le tableau de bord du backoffice. Ces deux valeurs sont **des paramè
 des constantes (voir **Q6**).
 
 **RG8** — Tant que son profil n'est pas publié, une marque **peut** : compléter son profil, préparer
-une campagne en brouillon, utiliser le canal « demander une sélection à l'équipe INFLUX ». Elle **ne
+une campagne en brouillon, utiliser le canal « demander une sélection à l'équipe INFLUXX ». Elle **ne
 peut pas** : publier une campagne, lancer une recherche de créateurs, demander une mise en relation.
 
 > Cette règle est une protection, pas une friction gratuite : sans elle, un concurrent crée un
@@ -202,7 +202,7 @@ dépubliées (contrainte pour le Lot 3) ; ses mises en relation déjà ouvertes 
 participants et au commercial (contrainte pour le Lot 4). La suspension n'efface **aucune** donnée.
 
 **RG12** — Aucun écran, aucun e-mail et aucune donnée de ce périmètre ne contient de montant de
-contrat, de taux de commission, de commission INFLUX ni de net créateur (**A1**). Le seul montant
+contrat, de taux de commission, de commission INFLUXX ni de net créateur (**A1**). Le seul montant
 est la **tranche de budget indicatif par collaboration** de RG31, qui est exprimée en tranche, avec
 sa devise, et **n'est ni un engagement, ni un prix, ni une assiette de calcul**.
 
@@ -366,8 +366,8 @@ texte ne promet de mémoire après rechargement.
 | Champ | Obligatoire pour publier | Couche | Format | Qui le voit |
 |---|---|---|---|---|
 | Fonction | **Oui** | **Publique** | Liste fermée : dirigeant · marketing · partenariats et influence · communication · e-commerce · achats · agence mandatée | Tout créateur, dans les deux contextes de RG73 |
-| Prénom | Non | **Masquée** | Texte, ≤ 40 caractères | INFLUX en permanence ; le créateur après révélation |
-| Adresse e-mail professionnelle | Non (par défaut : l'adresse de connexion) | **Interne** | Adresse e-mail | **INFLUX uniquement — jamais un membre** (D46) |
+| Prénom | Non | **Masquée** | Texte, ≤ 40 caractères | INFLUXX en permanence ; le créateur après révélation |
+| Adresse e-mail professionnelle | Non (par défaut : l'adresse de connexion) | **Interne** | Adresse e-mail | **INFLUXX uniquement — jamais un membre** (D46) |
 | Téléphone | Non (fortement incité) | **Interne** | Indicatif pays + numéro | Idem |
 | Page de contact | Non | **Interne** | URL `https://` | Idem |
 
@@ -394,7 +394,7 @@ sur l'écran.**
 
 **RG40** — Les coordonnées de l'interlocuteur ne figurent **jamais** : dans une campagne publiée,
 dans un résultat de recherche de campagnes, dans une notification e-mail envoyée à un créateur, dans
-un export, ni dans le texte d'une proposition INFLUX. Ce sont quatre chemins de fuite distincts, et
+un export, ni dans le texte d'une proposition INFLUXX. Ce sont quatre chemins de fuite distincts, et
 chacun doit être testé séparément.
 
 **RG41** — Toute **consultation** du bloc révélé par un créateur est journalisée (compte, mise en
@@ -403,7 +403,7 @@ l'ouverture décidée par D40, et c'est ce qui permettra de mesurer si la révé
 conversations qui s'éteignent.
 
 **RG42** — Le bloc révélé est accompagné d'une mention fixe, dans la langue du créateur : **« Les
-échanges se poursuivent dans INFLUX, avec votre interlocuteur et le commercial INFLUX. »**
+échanges se poursuivent dans INFLUXX, avec votre interlocuteur et le commercial INFLUXX. »**
 *(Seconde phrase d'origine supprimée le 2026-09-24 : depuis D46, aucune coordonnée n'est révélée.)* Aucune formulation n'invite à
 écrire hors plateforme.
 
@@ -442,9 +442,9 @@ public. Il est attribué **à la main**, par un agent nommé, à une date donné
 
 **RG50** — Le badge **n'affirme jamais** : que la marque est solvable, qu'elle paiera, qu'elle est
 sérieuse, qu'elle a déjà travaillé avec des créateurs, ni que ses campagnes sont de qualité. Tout
-libellé laissant croire l'une de ces choses est faux, et c'est INFLUX qui en répond.
+libellé laissant croire l'une de ces choses est faux, et c'est INFLUXX qui en répond.
 
-**RG51** — Le contrôle du domaine suit le mécanisme de preuve de propriété : INFLUX génère un code à
+**RG51** — Le contrôle du domaine suit le mécanisme de preuve de propriété : INFLUXX génère un code à
 usage unique ; la marque le publie dans un enregistrement DNS `TXT` **ou** sur une page de son
 domaine ; **l'agent constate lui-même le code en ligne** et enregistre son constat (horodatage +
 identité de l'agent). Une capture d'écran fournie par la marque ne vaut pas preuve : elle se
@@ -475,11 +475,11 @@ déclaration reconnue fausse, société radiée, changement de titulaire du doma
 aux CGU. Chaque retrait porte un motif typé, est journalisé nominativement et est notifié à la
 marque.
 
-*Amendé à la clôture de L2F (`0231`, `08` RG73) : cinq motifs pour la marque, `forged_evidence`, `terms_breach`, `influx_error` (excuses d'INFLUX, jamais d'accusation) et deux neufs, `company_dissolved` et `domain_transferred` ; `account_closed` et `owner_changed` sont propres au créateur. Le retrait passe par la double validation (`03` §3.2) ; la marque ne conteste pas, elle corrige et resoumet (`08` RG77).*
+*Amendé à la clôture de L2F (`0231`, `08` RG73) : cinq motifs pour la marque, `forged_evidence`, `terms_breach`, `influx_error` (excuses d'INFLUXX, jamais d'accusation) et deux neufs, `company_dissolved` et `domain_transferred` ; `account_closed` et `owner_changed` sont propres au créateur. Le retrait passe par la double validation (`03` §3.2) ; la marque ne conteste pas, elle corrige et resoumet (`08` RG77).*
 
 **RG56** — Les pièces et les constats de vérification vivent en **stockage privé**. **Aucun
 créateur n'y accède, dans aucun cas** — y compris à sa demande, y compris par l'intermédiaire d'un
-commercial. Ce qu'INFLUX transmet, c'est son constat, jamais la pièce. Tout accès d'un agent à une
+commercial. Ce qu'INFLUXX transmet, c'est son constat, jamais la pièce. Tout accès d'un agent à une
 pièce est journalisé.
 
 ### F — Indicateur de complétude
@@ -501,7 +501,7 @@ recette F1).
 | Confiance | Domaine renseigné 5 · badge « Marque vérifiée » **demandé** 10 | **15** |
 | Interlocuteur | Fonction 3 · téléphone 4 · e-mail professionnel 3 | **10** |
 
-**RG59** — La complétude **ne dépend jamais d'une action d'INFLUX**. Le score compte une demande de
+**RG59** — La complétude **ne dépend jamais d'une action d'INFLUXX**. Le score compte une demande de
 badge **déposée**, jamais un badge **obtenu** ; il compte des champs **saisis**, jamais des champs
 **validés**. Sinon la file interne pénaliserait l'annonceur pour un retard qui n'est pas le sien.
 
@@ -527,7 +527,7 @@ effort à la question « qui verra cette information ? ».
 
 *Amendé par `RUF-00` (D96, 2026-12-05)* : sans jauge (RG61), l'étiquette de couche est portée **par étape et par zone interne**,
 reliée à chaque champ (`aria-describedby`) ; un champ d'une autre couche porte la sienne. La **fonction** de l'interlocuteur est
-**publique**, hors zone interne ; le **prénom** est **révélé** à la mise en relation, jamais sous « INFLUX seulement » ; e-mail,
+**publique**, hors zone interne ; le **prénom** est **révélé** à la mise en relation, jamais sous « INFLUXX seulement » ; e-mail,
 téléphone, page de contact et site web sont **internes**.
 
 ### G — Backoffice : validation, correction, supervision
@@ -557,11 +557,11 @@ marque, dans sa langue :
 | Coordonnée directe dans un champ public | « Votre présentation contient une adresse, un numéro ou un lien de contact. Les coordonnées ne sont visibles qu'une fois la mise en relation ouverte. » | Corriger et resoumettre |
 | Présentation trop courte ou incompréhensible | « Votre présentation ne permet pas à un créateur de comprendre votre activité. » | Compléter |
 | Logo non conforme | « Votre logo comporte des coordonnées ou n'est pas lisible. » | Remplacer |
-| Nom commercial trompeur | « Le nom déclaré correspond à une marque que vous ne semblez pas représenter. » | Contacter INFLUX |
+| Nom commercial trompeur | « Le nom déclaré correspond à une marque que vous ne semblez pas représenter. » | Contacter INFLUXX |
 | Secteur manifestement incohérent | « Le secteur déclaré ne correspond pas à votre activité. » | Corriger |
-| Contenu illicite ou contraire aux CGU | « Votre profil contient un élément contraire aux conditions d'utilisation d'INFLUX. » / « Your profile contains content that breaches the INFLUX terms of use. » *(message unique au L2C, `l2c/file.md` A6 ; relu en porte de production, `21` §5.8)* | Corriger |
-| Doublon d'une marque déjà inscrite | « Cette marque dispose déjà d'un compte INFLUX. » | Contacter INFLUX |
-| Autre | Message rédigé par l'agent, en complément d'une explication | Contacter INFLUX |
+| Contenu illicite ou contraire aux CGU | « Votre profil contient un élément contraire aux conditions d'utilisation d'INFLUXX. » / « Your profile contains content that breaches the INFLUXX terms of use. » *(message unique au L2C, `l2c/file.md` A6 ; relu en porte de production, `21` §5.8)* | Corriger |
+| Doublon d'une marque déjà inscrite | « Cette marque dispose déjà d'un compte INFLUXX. » | Contacter INFLUXX |
+| Autre | Message rédigé par l'agent, en complément d'une explication | Contacter INFLUXX |
 
 *Amendé à la clôture de L2E (EC-L2E-11, `l2e/modele.md` §5) : RG66 ne porte que le refus du **profil**. Les refus de la demande « Marque vérifiée » ont leur liste fermée propre : `domain_code_not_found`, `registration_not_found`, `registration_unverifiable_country` (RG52), `name_mismatch`, `account_unavailable`, `other`, avec les textes de `modele.md` §5.*
 
@@ -669,16 +669,16 @@ explicite.
 | `brandProfile.publish.missing` | Il manque {count, plural, one {# information} other {# informations}} pour soumettre votre profil : {fields}. | {count, plural, one {# piece of information is} other {# pieces of information are}} missing to submit your profile: {fields}. |
 | `brandProfile.layer.public` | Visible de tous les créateurs. | Visible to all creators. |
 | `brandProfile.layer.revealed` | Visible uniquement après l'ouverture d'une mise en relation. | Visible only after an introduction is opened. |
-| `brandProfile.layer.internal` | Visible uniquement par l'équipe INFLUX. | Visible only to the INFLUX team. |
-| `brandProfile.status.pending` | Votre profil est en cours de validation par l'équipe INFLUX. | Your profile is being reviewed by the INFLUX team. |
+| `brandProfile.layer.internal` | Visible uniquement par l'équipe INFLUXX. | Visible only to the INFLUXX team. |
+| `brandProfile.status.pending` | Votre profil est en cours de validation par l'équipe INFLUXX. | Your profile is being reviewed by the INFLUXX team. |
 | `brandProfile.status.pendingWithPublished` | Vos modifications sont en cours de validation. Votre profil reste visible dans sa version précédente. | Your changes are being reviewed. Your profile remains visible in its previous version. |
 | `brandProfile.status.rejected` | Votre profil n'a pas été publié : {reason} | Your profile was not published: {reason} |
 | `brandProfile.website.normalized` | Nous avons conservé le domaine {domain}. Une page de contact se renseigne dans le bloc « votre interlocuteur ». | We kept the domain {domain}. A contact page belongs in the "your contact" section. |
 | `brandProfile.budget.notice` | Budget indicatif par collaboration, à titre d'information — il ne vaut pas engagement. | Indicative budget per collaboration, for information only — it is not a commitment. |
-| `brandProfile.contact.revealNotice` | Les échanges se poursuivent dans INFLUX, avec votre interlocuteur et le commercial INFLUX. Ces coordonnées vous permettent d'identifier votre interlocuteur. | Conversations continue inside INFLUX, with your contact and the INFLUX account manager. These details let you identify who you are talking to. |
+| `brandProfile.contact.revealNotice` | Les échanges se poursuivent dans INFLUXX, avec votre interlocuteur et le commercial INFLUXX. Ces coordonnées vous permettent d'identifier votre interlocuteur. | Conversations continue inside INFLUXX, with your contact and the INFLUXX account manager. These details let you identify who you are talking to. |
 | `brandProfile.badge.label` | Marque vérifiée le {date} — domaine et immatriculation contrôlés. | Brand verified on {date} — domain and company registration checked. |
 | `brandProfile.badge.toRefresh` | Marque vérifiée le {date} — vérification à rafraîchir. | Brand verified on {date} — verification needs refreshing. |
-| `brandProfile.errors.contactInPublicText` | Votre texte contient ce qui ressemble à une coordonnée directe. Retirez-la : les échanges avec les créateurs se font dans INFLUX. *(Libellé corrigé le 2026-09-24, D46.)* | Your text contains what looks like direct contact details. Please remove them: conversations with creators take place in INFLUX. |
+| `brandProfile.errors.contactInPublicText` | Votre texte contient ce qui ressemble à une coordonnée directe. Retirez-la : les échanges avec les créateurs se font dans INFLUXX. *(Libellé corrigé le 2026-09-24, D46.)* | Your text contains what looks like direct contact details. Please remove them: conversations with creators take place in INFLUXX. |
 | `brandProfile.search.blockedUntilPublished` | Publiez votre profil pour rechercher des créateurs. | Publish your profile to search for creators. |
 
 *Amendé par `RUF-00` (D96, 2026-12-05)* : clés relues en FR et EN par `RUF-01` (textes dans `archives/jalons/ruf/textes.md`, relus en F1), sens de RG9
@@ -785,11 +785,11 @@ zone, reliée au champ, ou la sienne s'il diffère.
 | Un badge est retiré après avoir été affiché sur une campagne | La campagne cesse immédiatement d'afficher le badge ; aucun historique de badge n'est affiché aux créateurs |
 | Le compte est supprimé (Lot 1) | Le profil est anonymisé avec le compte ; les mises en relation et leurs horodatages de révélation sont conservés sous forme pseudonyme |
 
-### La checklist INFLUX de la skill `feature-spec`
+### La checklist INFLUXX de la skill `feature-spec`
 
 | # | Contrôle | Réponse pour ce document |
 |---|---|---|
-| 1 | **Montants** — montant du contrat, commission INFLUX, net créateur | **Aucun.** Le seul montant est la **tranche de budget indicatif par collaboration**, avec sa devise et sa mention « ne vaut pas engagement » (RG12, RG30, RG31). Aucun net créateur n'est affiché à une marque (RG32). A1 interdit tout calcul de commission dans ce périmètre |
+| 1 | **Montants** — montant du contrat, commission INFLUXX, net créateur | **Aucun.** Le seul montant est la **tranche de budget indicatif par collaboration**, avec sa devise et sa mention « ne vaut pas engagement » (RG12, RG30, RG31). Aucun net créateur n'est affiché à une marque (RG32). A1 interdit tout calcul de commission dans ce périmètre |
 | 2 | **Traçabilité / contournement** | **C'est le sujet central du document.** D40 est appliquée, précisée par D46 : prénom masqué jusqu'à la révélation, e-mail, téléphone et page de contact **jamais** montrés à un membre (RG35 à RG43) ; site réduit au domaine (RG17) ; réseaux sociaux de la marque non collectés (RG44) ; aucun annuaire des marques (RG4) ; textes et logo modérés (RG16, RG18, RG19). **Risque résiduel assumé et signalé :** après révélation, chaque partie dispose d'un moyen de joindre l'autre hors plateforme. La parade principale reste le commercial présent dans la conversation (cadrage §2.2c) ; la parade mesurable est la journalisation de chaque consultation du bloc révélé (RG41) |
 | 3 | **Leads** — ce qui part vers Brevo et Apollo, avec quel consentement | Détaillé en RG78 à RG81 : `profile.completed` à la première publication, attributs d'enrichissement listés, **bloc interne et coordonnées de l'interlocuteur exclus**, consentement du Lot 1 relu à la consommation |
 | 4 | **Backoffice** — contrepartie interne | Détaillée en RG63 à RG72 : file dédiée, verrou anti-double-traitement, motifs typés, corrections journalisées, alerte de doublon, tableau de bord, badge et sa péremption |
@@ -1060,7 +1060,7 @@ fichier) vivent **en table**, modifiables sans redéploiement, chaque modificati
 
 | Exclu | Pourquoi | Quand cela revient |
 |---|---|---|
-| Annuaire ou recherche de marques par les créateurs | **RG4** : contournement symétrique ; aucune marque ne doit être joignable sans passer par INFLUX | Jamais sous cette forme |
+| Annuaire ou recherche de marques par les créateurs | **RG4** : contournement symétrique ; aucune marque ne doit être joignable sans passer par INFLUXX | Jamais sous cette forme |
 | Plusieurs utilisateurs pour une même marque | Un compte par marque suffit au pilote ; les rôles internes à l'entreprise supposent un modèle d'organisation | Après le pilote |
 | Nom, prénom et coordonnées de plusieurs interlocuteurs | Même raison ; un seul interlocuteur au MVP | Après le pilote |
 | Comptes de réseaux sociaux de la marque | **RG44** : vecteur de contournement direct | Non planifié |

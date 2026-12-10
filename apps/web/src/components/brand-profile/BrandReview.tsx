@@ -3,7 +3,7 @@
 // « Vérifier et envoyer » (E10.4; docs/mvp/06 RG5, RG7, RG61; 17 §4.2; jalons/ruf, commit 09, modele-ux.md §3), the
 // body of the last screen of the wizard: what is missing after a click (C20, a link per missing field to its step), the
 // card a creator reads (never the website nor the contact person), the recap of every value entered (C42), the line of
-// the badge, and « Envoyer à INFLUX pour validation », never disabled (RG5): the API alone says what is missing (RU-33).
+// the badge, and « Envoyer à INFLUXX pour validation », never disabled (RG5): the API alone says what is missing (RU-33).
 // The draft is saved before the send; a refusal of the service, of an unsaved entry or of a state that does not allow
 // it is told next to the button. A salesperson reads before publishing; no delay is promised (D94). The badge is
 // optional and never stops the sending (E10-Q20). No amount, rate, net or price (D48, D78).

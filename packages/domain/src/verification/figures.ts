@@ -62,7 +62,7 @@ export function checkObservedFigures(
 }
 
 export type FigureGap = {
-  /** Observed minus declared: negative when the creator declared more than INFLUX saw. */
+  /** Observed minus declared: negative when the creator declared more than INFLUXX saw. */
   readonly difference: number;
   /** The distance between the two, whatever its sign. */
   readonly distance: number;

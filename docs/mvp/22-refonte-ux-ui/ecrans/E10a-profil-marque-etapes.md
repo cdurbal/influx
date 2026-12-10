@@ -49,7 +49,7 @@
 | E10.1-S20 | Identité | C18 | Taille de l'entreprise : liste | toujours | `#f-size` | E10.1-CA09 | E10.1-T01 |
 | E10.1-S21 | Identité | C18 | Présentation : aide, 4 lignes, compteur | toujours | `#f-pres` | E10.1-CA09 | E10.1-T01 |
 | E10.1-S22 | Facultatif | C26, C23 | « Facultatif, à compléter plus tard (2) » : secteurs secondaires | replié | `#f-sec2` | E10.1-CA09 | E10.1-T01 |
-| E10.1-S23 | Facultatif | C18, C14 | Site web, badge « Visible des agents INFLUX seulement », aide (E10-Q1) | replié | `#f-web` | E10.1-CA11 | E10.1-T01 |
+| E10.1-S23 | Facultatif | C18, C14 | Site web, badge « Visible des agents INFLUXX seulement », aide (E10-Q1) | replié | `#f-web` | E10.1-CA11 | E10.1-T01 |
 | E10.2-S01 | Attentes | C23 | Thématiques : étiquettes, liste 320, « Ajouter » | toujours, 3 au plus | `#tags-top` | E10.2-CA01 | E10.2-T01 |
 | E10.2-S02 | Réseaux | C21 | « Réseaux et formats », aide, cases des réseaux | toujours | `#nets` | E10.2-CA02 | E10.2-T01 |
 | E10.2-S03 | Réseaux | C46 | Un groupe de formats par réseau coché : surtitre, cases, filets | réseau coché | `.fmts__net` | E10.2-CA02 | E10.2-T01 |
@@ -87,15 +87,15 @@ Clés : `apps/web/src/locales/{fr,en}/brand-profile.json`. EN absent : « à éc
 | S17 | Nom de la marque · Le nom sous lequel les créateurs vous connaissent. La raison sociale reste dans votre compte. | à écrire | nouvelle (`fields.companyName` diffère) |
 | S18, S20 | Pays du siège · Taille de l'entreprise | à écrire | nouvelle (`fields.country`, `.companySize` diffèrent) |
 | S19 | Secteur principal · Secteurs réglementés | Main sector · à écrire | `fields.primarySector.label` · nouvelle |
-| S21 | Présentation · Ce que vous faites, votre ton, ce qui vous rend singulier. Ni coordonnée, ni lien : tout passe par INFLUX. · {n} / {max} caractères | Presentation · à écrire · = | `fields.presentation.label` · nouvelle · `field.characters` |
+| S21 | Présentation · Ce que vous faites, votre ton, ce qui vous rend singulier. Ni coordonnée, ni lien : tout passe par INFLUXX. · {n} / {max} caractères | Presentation · à écrire · = | `fields.presentation.label` · nouvelle · `field.characters` |
 | S22 | Secteurs secondaires · Trois au plus. · Choisir un secteur… | Secondary sectors · à écrire | `fields.secondarySectors.label` · nouvelle |
-| S23 | Site web · Visible des agents INFLUX seulement · Il aide votre commercial à vérifier la marque. Il n'est jamais montré à un créateur. | Website · à écrire | `fields.website.label` · nouvelle |
+| S23 | Site web · Visible des agents INFLUXX seulement · Il aide votre commercial à vérifier la marque. Il n'est jamais montré à un créateur. | Website · à écrire | `fields.website.label` · nouvelle |
 | E10.2-S01 | Thématiques · Choisir une thématique… | à écrire | nouvelle (`fields.topics.label` diffère) |
 | E10.2-S02 à S04 | Réseaux et formats · Cochez un réseau : ses formats apparaissent dessous. Décocher un réseau garde vos formats en mémoire. · Cochez au moins un réseau pour choisir des formats. | à écrire | nouvelle ; réseaux : `reference.network.*` |
 | E10.2-S05 à S07 | Pays d'audience recherchés · Vos marchés · Choisir un pays… · Langues de travail · Choisir une langue… | Working languages ; le reste à écrire | `fields.workingLanguages.label` ; nouvelle |
 | E10.2-S08, S09 | Droits d'usage habituels · Exclusivité habituelle · Rythme de collaboration | = | `fields.usageRights`, `.exclusivityBand`, `.collaborationRhythm` |
 | E10.2-S10 | Proposez-vous des contreparties en produits ? · Oui · Non | à écrire · Yes · No | nouvelle · `field.yes`, `field.no` |
-| E10.3-S01, S02 | Visible uniquement par vous et l'équipe INFLUX · À la mise en relation, un créateur voit seulement le prénom et la fonction. Jamais l'e-mail ni le téléphone : les échanges passent par INFLUX. | à écrire | nouvelle (`contactBlock.notice` proche) |
+| E10.3-S01, S02 | Visible uniquement par vous et l'équipe INFLUXX · À la mise en relation, un créateur voit seulement le prénom et la fonction. Jamais l'e-mail ni le téléphone : les échanges passent par INFLUXX. | à écrire | nouvelle (`contactBlock.notice` proche) |
 | E10.3-S03, S04 | Fonction · Prénom (facultatif) | Role · First name | `fields.contactRole.label`, `.contactFirstName.label` |
 | E10.3-S05 à S07 | Pour votre commercial, facultatif (3) · E-mail professionnel · Celui de votre compte, si vide · Téléphone · Page de contact | à écrire · Work e-mail · à écrire · Phone · Contact page | nouvelle ; `fields.contactEmail`, `.contactPhone`, `.contactUrl` |
 
@@ -154,8 +154,8 @@ Données requises : tout est servi par `GET /v1/me/brand-profile`, **sauf le ré
 ## 9. Contradictions, manques et décisions
 | ID | Constat (maquette / code / spec, références exactes) | Effet sur le développement | Proposition | Arbitre | Bloquant ? |
 |---|---|---|---|---|---|
-| E10-Q1 | Site « Visible des agents INFLUX seulement », « jamais montré à un créateur » ; `06` RG15, RG17, D40 : publique ; l'API le sert au créateur (`campaign-creator-view.ts:101`) | Promesse fausse à l'écran | Décider la règle ; si interne, retirer le site de la vue créateur, des aperçus et de `09` RG98 | fondateur | oui |
-| E10-Q2 | Fonction en texte libre et sous « Visible uniquement par vous et l'équipe INFLUX » ; RG35, RG36 : liste fermée de sept, publique | Valeur refusée par l'API ; texte faux | Liste C18 des `contactRole.*`, hors de l'encadré interne, badge public | fondateur | oui |
+| E10-Q1 | Site « Visible des agents INFLUXX seulement », « jamais montré à un créateur » ; `06` RG15, RG17, D40 : publique ; l'API le sert au créateur (`campaign-creator-view.ts:101`) | Promesse fausse à l'écran | Décider la règle ; si interne, retirer le site de la vue créateur, des aperçus et de `09` RG98 | fondateur | oui |
+| E10-Q2 | Fonction en texte libre et sous « Visible uniquement par vous et l'équipe INFLUXX » ; RG35, RG36 : liste fermée de sept, publique | Valeur refusée par l'API ; texte faux | Liste C18 des `contactRole.*`, hors de l'encadré interne, badge public | fondateur | oui |
 | E10-Q3 | SVG accepté ; D80 : PNG, JPEG, WebP ; nom de fichier annoncé et au récapitulatif, contre `LogoField.tsx:8` ; aucun retrait | Formats, fuite, fonction perdue | Formats du code ; « Logo ajouté. » ; garder « Retirer le logo » | product-owner | non |
 | E10-Q4 | Pays du siège modifiable ; code : lecture, modifié dans « Mes informations » (`ProfileFields.tsx:120-130`) | Champ impossible | Valeur C07 avec lien vers « Mes informations » | product-owner | oui |
 | E10-Q5 | Marchés et langues à l'étape 2 ; `06` RG15 les range dans l'identité | `SECTION_OF_KEY` à refondre | Suivre la maquette ; table étape par champ dans `packages/domain` | architecte | non |

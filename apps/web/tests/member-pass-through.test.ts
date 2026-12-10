@@ -178,7 +178,7 @@ const RENDERINGS = {
   AuthLayout: [
     shape("layout", AuthLayout, {
       width: "form",
-      brand: { label: "INFLUX", href: "/fr" },
+      brand: { label: "INFLUXX", href: "/fr" },
       children: "Body",
     }),
   ],

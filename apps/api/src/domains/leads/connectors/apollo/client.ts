@@ -6,7 +6,7 @@
 //   authentication  401, 403: the destination stops an hour, pino error, a human acts
 //   permanent       any other 4xx: failed, visible, replayable
 // Of an answer, the contact id is read and NOTHING else (05 RG85: no enriched data comes back
-// into INFLUX). Nothing of a request or of Apollo's message reaches a log line or a cause: the
+// into INFLUXX). Nothing of a request or of Apollo's message reaches a log line or a cause: the
 // HTTP status at most (D60, 05 RG99). Never imported by the HTTP process (apollo-guard.test.ts).
 import type { CallResult } from "../../connector.ts";
 import type { ApolloContactBody } from "./mapping.ts";

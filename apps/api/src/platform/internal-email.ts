@@ -1,4 +1,4 @@
-// The internal e-mails of INFLUX (docs/mvp/16 §H; D36: French then English in the same e-mail, the
+// The internal e-mails of INFLUXX (docs/mvp/16 §H; D36: French then English in the same e-mail, the
 // language of the backoffice being open): the critical alert of EC-44 (domains/identity) and the
 // technical alerts of D60 (domains/ops, 15 RG165). Fixed texts from src/locales/<language>/
 // email.json, values formatted here, always in UTC; never an address, an IP, a name nor a code.

@@ -264,7 +264,7 @@ pas toutes relues. Contrôles (sécurité) : `frozen-keys`, `client-links`, `pro
 - RUFT-12 : logique dupliquée `creator-profile-steps.ts:262-299` et `brand-profile-steps.ts:205-240` (`StepState`,
   `stepsToCompleteOf`, `minutesLeftOf`…), à extraire sous `member/`.
 - RUFS-4 : site et nom légal de marque partent vers Apollo (`apollo/mapping.ts`, `apollo-connector.test.ts:659`), le libellé
-  gelé disant « Visible uniquement par l'équipe INFLUX » ; porté par D33 et la revue RGPD du Lot 6, rien dans RUF.
+  gelé disant « Visible uniquement par l'équipe INFLUXX » ; porté par D33 et la revue RGPD du Lot 6, rien dans RUF.
 
 ### Plus tard
 - RUFT-13 : specs de plus de 700 lignes en peu de tests (`creator-profile` 2, `creator-portfolio` 1).

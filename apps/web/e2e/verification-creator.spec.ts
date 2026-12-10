@@ -207,7 +207,7 @@ test("a creator proves the ownership of a network account in French, from the li
   expect(opened).toEqual([]);
 
   // The code step: the code the API issued (INFLUX- and eight signs of 31), « Copier », where, how long, what
-  // INFLUX never asks, what it does not accept (RG21 to RG24, RG28, RG29).
+  // INFLUXX never asks, what it does not accept (RG21 to RG24, RG28, RG29).
   await proceed.dblclick();
   const code = page.locator("[data-ownership-code] [data-code-box-value]");
   await expect(code).toHaveText(/^INFLUX-[2-9A-HJKMNP-Z]{8}$/);
@@ -415,7 +415,7 @@ test("a creator proves the ownership of a network account in French, from the li
   await expect(audienceRow(page)).toContainText(copy.line.absent.audience);
 });
 
-test("a creator proves the ownership of a network account in English, from the line to the badge, then appeals a badge withdrawn by INFLUX's own error (08 RG73, RG77, RG93, RG96, RG97, CA52; E14.4-CA02, E14.4-CA05)", async ({
+test("a creator proves the ownership of a network account in English, from the line to the badge, then appeals a badge withdrawn by INFLUXX's own error (08 RG73, RG77, RG93, RG96, RG97, CA52; E14.4-CA02, E14.4-CA05)", async ({
   page,
 }) => {
   const copy = COPY.en.own;
@@ -428,7 +428,7 @@ test("a creator proves the ownership of a network account in English, from the l
   });
   await seedLines(accountId, false);
   const agent = await seedColleague("agent", "Noa");
-  // Another line whose badge INFLUX withdrew by its own error, read at the end of the case (RG73, RG77).
+  // Another line whose badge INFLUXX withdrew by its own error, read at the end of the case (RG73, RG77).
   const badgeId = await withSql(async (sql) => {
     await seedNetworkLine(sql, accountId, "tiktok", "camille_tt");
     return seedRevokedBadge(sql, accountId, agent.accountId, {
@@ -850,7 +850,7 @@ test("E14.3-T01, E14.3-T02, E14.3-CA01, E14.3-CA02, E14.3-CA03, E14.3-CA04, E14.
   );
   await expect(badge).toContainText(`tableau de bord ${network}, période du`);
   await expect(badge).toContainText(
-    "INFLUX ne se prononce pas sur l'authenticité des abonnés",
+    "INFLUXX ne se prononce pas sur l'authenticité des abonnés",
   );
   await expect(main.getByText(/Ce badge arrive à échéance le/)).toBeVisible();
   await expectAxe(page, "audience, granted, fr", [1440, 375]);

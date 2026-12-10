@@ -7,7 +7,7 @@ Grille `product-owner`. Skill : `feature-spec`.
 **Livrer :** `docs/mvp/jalons/rug/modele-po.md`, 10 Ko au plus, une ligne par question : réponse, règle touchée,
 amendement à faire en 00.
 - Bloquantes : E07-Q6 (format décoché, UGC), Q8 (reprise), Q16 (textes D86 par état du profil), Q17 (RG85, revue
-  renforcée, sans délai) ; E12-Q3 (`contact`), Q4 (notice selon le profil) ; E18-Q7 (pause d'INFLUX), Q10 (clôture à
+  renforcée, sans délai) ; E12-Q3 (`contact`), Q4 (notice selon le profil) ; E18-Q7 (pause d'INFLUXX), Q10 (clôture à
   toute largeur) ; E08-Q2, Q5 (part de RU-35, selon F0 Q6) ; part de F0 Q5.
 - Non bloquantes : E07-Q4, Q9, Q10, Q11 (erreur contre « À vérifier »), Q12, Q15 ; E12-Q2, Q5, Q9 ; E18-Q3
   (« Clôturée »), Q9, Q12 ; E08-Q4 (part règle).

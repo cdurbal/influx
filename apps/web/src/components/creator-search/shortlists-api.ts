@@ -1,4 +1,4 @@
-// Calls of the brand's private lists and of its request to the INFLUX team (docs/mvp/10 RG51, RG61, RG63, RG65; 17
+// Calls of the brand's private lists and of its request to the INFLUXX team (docs/mvp/10 RG51, RG61, RG63, RG65; 17
 // §4.4, §4.9; jalons/l3f, commit 11). Each one goes through the same-origin relay and reads the answer with the schema
 // of packages/contracts. No rule lives here: the base and apps/api decide what a list holds, what a creator may be
 // added, how many lists and how often. A list is its opaque identifier, a creator its alias; nothing else is sent.
@@ -106,7 +106,7 @@ export function noteShortlistItem(
   );
 }
 
-/** The request for a selection by the INFLUX team (RG61): the criteria, the campaign, a message read by agents alone. */
+/** The request for a selection by the INFLUXX team (RG61): the criteria, the campaign, a message read by agents alone. */
 export function requestTeamSelection(
   body: SelectionRequestBody,
 ): Promise<RelayResult<SelectionRequestResponse>> {

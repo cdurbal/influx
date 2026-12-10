@@ -176,7 +176,7 @@ const brevoApiBaseUrl = z.preprocess(
 );
 
 /**
- * Public origin of a surface (`https://influx.example`, `http://localhost:3000`): scheme, host
+ * Public origin of a surface (`https://influxx-app.com`, `http://localhost:3000`): scheme, host
  * and port only, compared as is to the `origin` header of a write (03 §6.4 A4). Normalised by
  * URL (lower-case host, default port removed), as a browser serialises it.
  */
@@ -1110,7 +1110,7 @@ type BrevoIdVariable = keyof typeof BREVO_ID_VARIABLES;
 
 /**
  * D69: the template variables of D68, withdrawn with the Brevo templates (every queue e-mail is
- * written by INFLUX). Refused when set, so that a stale configuration is noticed, never ignored.
+ * written by INFLUXX). Refused when set, so that a stale configuration is noticed, never ignored.
  */
 export const WITHDRAWN_BREVO_TEMPLATE_VARIABLES = [
   "BREVO_TEMPLATE_ID_WELCOME_ADVERTISER",
@@ -1513,7 +1513,7 @@ export const workerEnvSchema = z
           code: "custom",
           path: [variable],
           message:
-            "is no longer read (D69: the e-mails are written by INFLUX, remove it)",
+            "is no longer read (D69: the e-mails are written by INFLUXX, remove it)",
         });
       }
     }

@@ -642,7 +642,7 @@ export type SignInAccount = {
   /** Null for a member account, which has no internal profile. */
   profileIsActive: boolean | null;
   isBreakGlass: boolean;
-  /** G-1 point 1: the only factor INFLUX challenges; null until the enrollment. */
+  /** G-1 point 1: the only factor INFLUXX challenges; null until the enrollment. */
   mfaFactorId: string | null;
 };
 

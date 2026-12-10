@@ -636,12 +636,12 @@ describe("RUB-T3: the layer badge, its wrap and its icon alone (C14), the role b
       createElement(LayerBadge, {
         layer: "internal",
         iconOnly: true,
-        label: "INFLUX team only",
+        label: "INFLUXX team only",
       }),
     );
     expect(iconOnly).toContain("data-layer-icon-only");
     expect(iconOnly).toContain('role="button"');
-    expect(iconOnly).toContain("INFLUX team only");
+    expect(iconOnly).toContain("INFLUXX team only");
     expect(iconOnly).toContain("overflow-hidden");
     expect(iconOnly).not.toContain("rounded-md");
   });

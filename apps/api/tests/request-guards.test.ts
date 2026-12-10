@@ -77,7 +77,7 @@ describe("A4: a write is refused unless it comes from the surface's own origin (
       {
         referer: `${WEB_ORIGIN}/fr`,
         "sec-fetch-mode": "cors",
-        host: "influx.example",
+        host: "influxx-app.com",
       },
     ],
   ])(

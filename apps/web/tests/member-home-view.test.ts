@@ -169,7 +169,7 @@ describe("E01.1-T02: the five tasks of a brand that is not published", () => {
     expect(doneCountOf(complete)).toBe(2);
   });
 
-  it("writes « being reviewed » with no link and no delay while INFLUX examines the profile", () => {
+  it("writes « being reviewed » with no link and no delay while INFLUXX examines the profile", () => {
     const tasks = brandTasksOf(
       summary({
         status: "pending_review",
@@ -187,7 +187,7 @@ describe("E01.1-T02: the five tasks of a brand that is not published", () => {
     );
   });
 
-  it("asks nothing of the profile while INFLUX examines it, even if a field is still missing (the column does not either)", () => {
+  it("asks nothing of the profile while INFLUXX examines it, even if a field is still missing (the column does not either)", () => {
     const tasks = brandTasksOf(
       summary({ status: "pending_review", missingRequired: ["presentation"] }),
       NO_CAMPAIGN,

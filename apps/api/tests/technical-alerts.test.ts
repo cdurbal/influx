@@ -751,13 +751,13 @@ describe("recipients (15 RG165): on_call from the variable, admin from the base"
           {},
           { recipientRoles: ["on_call", "admin", "agent"] },
         ),
-        ["Ops@Influx.example", "dev@influx.example"],
-        ["ops@influx.example", "admin@influx.example"],
+        ["Ops@Influxx-app.com", "dev@influxx-app.com"],
+        ["ops@influxx-app.com", "admin@influxx-app.com"],
       ),
     ).toEqual([
-      "ops@influx.example",
-      "dev@influx.example",
-      "admin@influx.example",
+      "ops@influxx-app.com",
+      "dev@influxx-app.com",
+      "admin@influxx-app.com",
     ]);
     expect(
       recipientsOf(

@@ -1,6 +1,6 @@
 // Backoffice twin of the member module (G8b, archives/jalons/ruc/modele-archi.md §2): same names, same
 // values, no figure of its own in 02a and 02b.
-// Classes of the internal zone (C24; docs/mvp/22-refonte-ux-ui/02a C24): the fields only INFLUX sees, on the page
+// Classes of the internal zone (C24; docs/mvp/22-refonte-ux-ui/02a C24): the fields only INFLUXX sees, on the page
 // ground inside a dashed `border-strong` frame, 12 px corners, 16 px of padding, 24 px between its parts. The dash
 // and the title with its crossed eye tell what the zone is: the frame is never the only sign.
 

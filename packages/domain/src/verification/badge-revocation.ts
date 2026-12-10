@@ -5,7 +5,7 @@
 // confirms and executes a withdrawal, EC-L2F-06-2); `requiresMemberMessage` asks for the agent's own
 // message to the member (20 to 500 characters), refused for the others. Five reasons stand for a
 // creator badge (RG73) and five for a brand badge (06 RG55); `influx_error` is for both and presents
-// INFLUX's apologies, never an accusation. The sentences are the translation files', by code.
+// INFLUXX's apologies, never an accusation. The sentences are the translation files', by code.
 import { isMemberMessage } from "./limits.ts";
 import type { VerificationLevel } from "./levels.ts";
 

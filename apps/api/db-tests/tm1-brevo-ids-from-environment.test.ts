@@ -1,6 +1,6 @@
 // D68 (founder, 2026-10-17), amended by D69 (2026-10-18) — leads.apply_brevo_ids_from_environment()
 // (migrations 0139, 0140): the worker writes the Brevo LIST ids of its environment into
-// leads.sync_settings at start; no template id any more (every queue e-mail is written by INFLUX).
+// leads.sync_settings at start; no template id any more (every queue e-mail is written by INFLUXX).
 // Only the sub-keys given are merged, never a null (05 RG163); a change is journaled
 // settings.changed (reason environment, EC-J8-28 subject) by the trigger of leads.sync_settings
 // (0145), exactly once; influx_worker executes it, no other role of ours does. 0146 (J9 D67-b): it

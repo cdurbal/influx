@@ -82,7 +82,7 @@ export const SEARCH_RESULTS_CLASSES = "grid grid-cols-1 gap-4 xl:grid-cols-2";
 export const SEARCH_SKELETON_CLASSES =
   "h-(--size-feed-skeleton) rounded-card border-(length:--border-width-thin) border-border-default bg-surface-card";
 
-/** « Proposé car »: an affirmation of INFLUX, not a statement of the creator, so it sits on a raised ground. */
+/** « Proposé car »: an affirmation of INFLUXX, not a statement of the creator, so it sits on a raised ground. */
 export const SEARCH_REASONS_CLASSES = cn(
   "flex flex-col gap-2 rounded-md bg-surface-raised p-4",
   "border-(length:--border-width-thin) border-border-default",

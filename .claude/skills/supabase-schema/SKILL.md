@@ -1,9 +1,9 @@
 ---
 name: supabase-schema
-description: Modéliser une entité, écrire une migration ou définir des politiques Row Level Security sur la base Supabase/PostgreSQL d'INFLUX. À utiliser avant toute création ou modification de table, et pour toute question de rétention, d'index ou d'accès aux données.
+description: Modéliser une entité, écrire une migration ou définir des politiques Row Level Security sur la base Supabase/PostgreSQL d'INFLUXX. À utiliser avant toute création ou modification de table, et pour toute question de rétention, d'index ou d'accès aux données.
 ---
 
-# Modéliser et faire évoluer la base INFLUX
+# Modéliser et faire évoluer la base INFLUXX
 
 Objectif : une base qui dit la vérité métier, protège les données par défaut et supporte les
 obligations comptables et légales.

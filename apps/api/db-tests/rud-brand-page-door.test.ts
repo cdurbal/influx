@@ -181,7 +181,7 @@ async function newBrand(tx: Tx): Promise<string> {
   return id;
 }
 
-/** A complete campaign of `brand`, published as INFLUX would; `closeIn` days to its deadline. */
+/** A complete campaign of `brand`, published as INFLUXX would; `closeIn` days to its deadline. */
 async function newCampaign(
   tx: Tx,
   brand: string,

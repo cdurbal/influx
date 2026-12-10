@@ -54,7 +54,7 @@ const SUPPRESSION_LIST = 7;
 
 const SETTINGS: Record<string, unknown> = {
   brevo_list_ids: { advertisers: ADVERTISERS_LIST, creators: CREATORS_LIST },
-  // D69: every queue e-mail is written by INFLUX, no Brevo template id is read
+  // D69: every queue e-mail is written by INFLUXX, no Brevo template id is read
   brevo_template_ids: {},
 };
 
@@ -189,7 +189,7 @@ function connectors(setup: Setup = {}): {
       testRecipients: [EMAIL],
       apiKey: "local-double-key",
       baseUrl: double.baseUrl,
-      senderTransactional: "no-reply@tx.influx.example",
+      senderTransactional: "no-reply@tx.influxx-app.com",
       suppressionListId: SUPPRESSION_LIST,
       ...setup.settings,
     },
@@ -774,12 +774,12 @@ describe("operation 6: the welcome e-mail (05 RG76, RG86; 16 RG89, RG90; CA40, C
       `account.welcome:${ACCOUNT}`,
     );
     expect(message?.body).toMatchObject({
-      sender: { name: "INFLUX", email: "no-reply@tx.influx.example" },
+      sender: { name: "INFLUXX", email: "no-reply@tx.influxx-app.com" },
       to: [{ email: EMAIL }],
-      subject: "Bienvenue sur INFLUX",
+      subject: "Bienvenue sur INFLUXX",
       tags: ["account.welcome_creator"],
     });
-    // D69 (16 RG67): written by INFLUX, Brevo only carries it
+    // D69 (16 RG67): written by INFLUXX, Brevo only carries it
     expect(message?.body).not.toHaveProperty("templateId");
     expect(message?.body).not.toHaveProperty("params");
     expect(message?.body.textContent).toContain(
@@ -804,7 +804,7 @@ describe("operation 6: the welcome e-mail (05 RG76, RG86; 16 RG89, RG90; CA40, C
       }),
       state({ role: "advertiser", preferredLanguage: "en" }),
     );
-    expect(double.delivered[0]?.body.subject).toBe("Welcome to INFLUX");
+    expect(double.delivered[0]?.body.subject).toBe("Welcome to INFLUXX");
     expect(double.delivered[0]?.body.textContent).toContain(
       "Your brand account is ready",
     );
@@ -1263,10 +1263,10 @@ describe("05 RG58, J7 commit 7: the notice of a changed address, to both address
     expect(double.messages).toHaveLength(1);
     const [message] = double.messages;
     expect(message?.body.to).toEqual([{ email: EMAIL }]);
-    // D69: the text of INFLUX for the old address, which never names the new one
+    // D69: the text of INFLUXX for the old address, which never names the new one
     expect(message?.body).not.toHaveProperty("templateId");
     expect(message?.body.subject).toBe(
-      "L'adresse de votre compte INFLUX a changé",
+      "L'adresse de votre compte INFLUXX a changé",
     );
     expect(String(message?.body.textContent)).not.toContain(NEW_EMAIL);
     expect(message?.body.tags).toEqual(["auth.email_changed_notice"]);
@@ -1328,7 +1328,7 @@ describe("05 RG58, J7 commit 7: the notice of a changed address, to both address
     );
     const [message] = double.messages;
     expect(message?.body.subject).toBe(
-      "This address is now the one of your INFLUX account",
+      "This address is now the one of your INFLUXX account",
     );
     expect(String(message?.body.textContent)).not.toContain(EMAIL);
     expect(message?.body).not.toHaveProperty("templateId");
@@ -1350,7 +1350,7 @@ describe("05 RG58, J7 commit 7: the notice of a changed address, to both address
   });
 });
 
-describe("05 RG141, RG142, J7 commit 8: auth.new_device, written by INFLUX without any link (16 RG157, RG158)", () => {
+describe("05 RG141, RG142, J7 commit 8: auth.new_device, written by INFLUXX without any link (16 RG157, RG158)", () => {
   const SESSION = "7e1f0a2b-3c4d-4e5f-8a9b-0c1d2e3f4a5b";
   const DAY_KEY = `auth.new_device:${ACCOUNT}:safari.ios:2026-10-14`;
 
@@ -1378,7 +1378,7 @@ describe("05 RG141, RG142, J7 commit 8: auth.new_device, written by INFLUX witho
   }
 
   it("sends the text of RG157 in the account's language, no template, no parameter, under the day's key", async () => {
-    // no template id is ever configured for this code: the text is INFLUX's (16 RG67)
+    // no template id is ever configured for this code: the text is INFLUXX's (16 RG67)
     const prepared = await prepare(signalling(), newDevice(), state({}, {}));
     expect(prepared.kind === "mapped" && prepared.description).toEqual({
       operation: "send_transactional",
@@ -1405,7 +1405,7 @@ describe("05 RG141, RG142, J7 commit 8: auth.new_device, written by INFLUX witho
     ]);
     expect(message?.body.to).toEqual([{ email: EMAIL }]);
     expect(message?.body.subject).toBe(
-      "Nouvelle connexion à votre compte INFLUX",
+      "Nouvelle connexion à votre compte INFLUXX",
     );
     expect(message?.body.textContent).toContain(
       "le 14 octobre 2026 à 09:30 (UTC) depuis Safari sur iOS.",
@@ -1420,7 +1420,7 @@ describe("05 RG141, RG142, J7 commit 8: auth.new_device, written by INFLUX witho
       state({ marketingEmailConsent: false, preferredLanguage: "en" }, {}),
     );
     expect(double.messages[0]?.body.subject).toBe(
-      "New sign-in to your INFLUX account",
+      "New sign-in to your INFLUXX account",
     );
   });
 
@@ -1475,7 +1475,7 @@ describe("05 RG141, RG142, J7 commit 8: auth.new_device, written by INFLUX witho
 
   it("RG158 and RG137: the output check refuses a template, a parameter, and anything like a link", () => {
     const body = {
-      sender: { name: "INFLUX", email: "no-reply@tx.influx.example" },
+      sender: { name: "INFLUXX", email: "no-reply@tx.influxx-app.com" },
       to: [{ email: EMAIL }],
       subject: "s",
       htmlContent: "<p>h</p>",
@@ -1488,15 +1488,15 @@ describe("05 RG141, RG142, J7 commit 8: auth.new_device, written by INFLUX witho
     ).toEqual(["params", "templateId"]);
     for (const link of [
       '<a href="x">y</a>',
-      "https://influx.example",
-      "voir influx.example://x",
+      "https://influxx-app.com",
+      "voir influxx-app.com://x",
       "mailto:a",
-      "www.influx.example",
+      "www.influxx-app.com",
       "<A >",
       // RG160 point 5: neither an address nor a domain name
       "écrivez à support@x",
-      "rendez-vous sur influx.example",
-      "INFLUX.COM",
+      "rendez-vous sur influxx-app.com",
+      "INFLUXX.COM",
     ]) {
       expect(
         checkRenderedTransactionalOutput({ ...body, htmlContent: link }),
@@ -1510,7 +1510,7 @@ describe("05 RG141, RG142, J7 commit 8: auth.new_device, written by INFLUX witho
   });
 });
 
-describe("16 RG160, CA117: privacy.request_received, written by INFLUX without any link (architecte, 2026-10-14)", () => {
+describe("16 RG160, CA117: privacy.request_received, written by INFLUXX without any link (architecte, 2026-10-14)", () => {
   const REQUEST = "3c2b1a0f-9e8d-4c7b-8a69-584736251403";
   const EXPORT = {
     type: "access",
@@ -1539,7 +1539,7 @@ describe("16 RG160, CA117: privacy.request_received, written by INFLUX without a
   }
 
   it("sends the text of RG160 in the account's language and time zone, no template, whatever the consent", async () => {
-    // no template id is configured for this code any more (0128): the text is INFLUX's (16 RG67)
+    // no template id is configured for this code any more (0128): the text is INFLUXX's (16 RG67)
     const prepared = await prepare(
       acknowledging({ timeZone: "America/Toronto", welcomeSent: true }),
       acknowledgement(),
@@ -1570,11 +1570,11 @@ describe("16 RG160, CA117: privacy.request_received, written by INFLUX without a
     ]);
     expect(message?.body.to).toEqual([{ email: EMAIL }]);
     expect(message?.body.subject).toBe(
-      "Your INFLUX data export request has been received",
+      "Your INFLUXX data export request has been received",
     );
     const text = String(message?.body.textContent);
     expect(text).toMatch(
-      /submitted from your INFLUX account on October 14, 2026 at 5:00\sPM \(EDT\)\./,
+      /submitted from your INFLUXX account on October 14, 2026 at 5:00\sPM \(EDT\)\./,
     );
     expect(text).toContain("by November 13, 2026 at the latest.");
     expect(message?.body.tags).toEqual(["privacy.request_received"]);
@@ -1778,7 +1778,7 @@ describe("04 §9.2, 15 RG79, J8 commit 8: account.deleted deletes the contact of
   });
 });
 
-describe("runbook demandes-rgpd §4, J8 commit 8: privacy.export_ready, written by INFLUX without any link", () => {
+describe("runbook demandes-rgpd §4, J8 commit 8: privacy.export_ready, written by INFLUXX without any link", () => {
   const REQUEST = "7f6e5d4c-3b2a-4918-87a6-f5e4d3c2b1a0";
   const EXPORT = "8a7f6e5d-4c3b-4a29-9817-a6f5e4d3c2b1";
   const ACCESS = {
@@ -1837,7 +1837,7 @@ describe("runbook demandes-rgpd §4, J8 commit 8: privacy.export_ready, written 
     expect(message?.body).not.toHaveProperty("templateId");
     expect(message?.body).not.toHaveProperty("attachment");
     expect(message?.body.subject).toBe(
-      "Votre export de données INFLUX est disponible",
+      "Votre export de données INFLUXX est disponible",
     );
     const text = String(message?.body.textContent);
     expect(text).toContain(
@@ -1904,7 +1904,7 @@ describe("D72, 16 RG160 bis: privacy.erasure_completed answers an erasure after 
     const [message] = double.delivered;
     expect(message?.body).toMatchObject({
       to: [{ email: EMAIL }],
-      subject: "Your INFLUX account has been deleted",
+      subject: "Your INFLUXX account has been deleted",
       tags: ["privacy.erasure_completed"],
     });
     expect(message?.body.textContent).toMatch(
@@ -2030,7 +2030,7 @@ describe("L2C commit 09, 06 RG66, RG69: profile.decision answers the examination
     const [message] = double.delivered;
     expect(message?.body).toMatchObject({
       to: [{ email: EMAIL }],
-      subject: "Your INFLUX brand profile is published",
+      subject: "Your INFLUXX brand profile is published",
       tags: ["profile.decision"],
     });
     expect(message?.body.templateId).toBeUndefined();
@@ -2056,10 +2056,10 @@ describe("L2C commit 09, 06 RG66, RG69: profile.decision answers the examination
     });
     const [message] = double.delivered;
     expect(message?.body.subject).toBe(
-      "Votre profil marque INFLUX n'a pas été publié",
+      "Votre profil marque INFLUXX n'a pas été publié",
     );
     expect(message?.body.textContent).toContain(
-      "Cette marque dispose déjà d'un compte INFLUX.",
+      "Cette marque dispose déjà d'un compte INFLUXX.",
     );
   });
 
@@ -2579,7 +2579,7 @@ describe("L2G commit 10, 07 RG96, RG99: creator_profile.decision answers the exa
     const [message] = double.delivered;
     expect(message?.body).toMatchObject({
       to: [{ email: EMAIL }],
-      subject: "Your INFLUX creator profile is published",
+      subject: "Your INFLUXX creator profile is published",
       tags: ["creator_profile.decision"],
     });
     expect(message?.body.templateId).toBeUndefined();
@@ -2596,7 +2596,7 @@ describe("L2G commit 10, 07 RG96, RG99: creator_profile.decision answers the exa
     });
     await run(approved.transactional, decided());
     expect(double.delivered[0]?.body.subject).toBe(
-      "Votre modification de profil INFLUX est publiée",
+      "Votre modification de profil INFLUXX est publiée",
     );
     const refused = connectors({
       creatorDecision: {
@@ -2612,7 +2612,7 @@ describe("L2G commit 10, 07 RG96, RG99: creator_profile.decision answers the exa
       decided("6d1e2f3a-4b5c-4d6e-9f7a-8b9c0d1e2f3b"),
     );
     expect(double.delivered[1]?.body.subject).toBe(
-      "Votre modification de profil INFLUX n'a pas été publiée",
+      "Votre modification de profil INFLUXX n'a pas été publiée",
     );
     expect(double.delivered[1]?.body.textContent).toContain(
       "Votre profil reste visible dans sa version précédente.",
@@ -2630,14 +2630,14 @@ describe("L2G commit 10, 07 RG96, RG99: creator_profile.decision answers the exa
     await run(transactional, decided());
     const [message] = double.delivered;
     expect(message?.body.subject).toBe(
-      "Votre profil créateur INFLUX n'a pas été publié",
+      "Votre profil créateur INFLUXX n'a pas été publié",
     );
     expect(message?.body.htmlContent).toContain(
       "Votre bio &lt;b&gt;mélange&lt;/b&gt; deux univers &amp; deux activités.",
     );
     expect(message?.body.htmlContent).not.toContain("<b>");
     expect(message?.body.textContent).toContain(
-      "Le message de l'équipe INFLUX :",
+      "Le message de l'équipe INFLUXX :",
     );
   });
 
@@ -2745,7 +2745,7 @@ describe("L2G commit 10, 07 RG78, RG79, RG99: portfolio.decision answers the mod
     const [message] = double.delivered;
     expect(message?.body).toMatchObject({
       to: [{ email: EMAIL }],
-      subject: "Your INFLUX visual is approved",
+      subject: "Your INFLUXX visual is approved",
       tags: ["portfolio.decision"],
     });
     expect(message?.body.templateId).toBeUndefined();
@@ -2779,7 +2779,7 @@ describe("L2G commit 10, 07 RG78, RG79, RG99: portfolio.decision answers the mod
     );
     const text = double.delivered[1]?.body.textContent ?? "";
     expect(double.delivered[1]?.body.subject).toBe(
-      "Votre visuel INFLUX n'a pas été approuvé",
+      "Votre visuel INFLUXX n'a pas été approuvé",
     );
     expect(text).toContain(
       "Le visuel porte un filigrane, une signature ou un logo personnel.",
@@ -2930,7 +2930,7 @@ describe("L2E commit 16, 08 RG92, RG94: the badge level of a contact, the verifi
     });
   });
 
-  describe("the five e-mails, written by INFLUX from the facts read at consumption", () => {
+  describe("the five e-mails, written by INFLUXX from the facts read at consumption", () => {
     it("the four queue codes are worker-rendered e-mails", () => {
       for (const code of [
         "verification.received",
@@ -2954,7 +2954,7 @@ describe("L2E commit 16, 08 RG92, RG94: the badge level of a contact, the verifi
       const [message] = double.delivered;
       expect(message?.body).toMatchObject({
         to: [{ email: EMAIL }],
-        subject: "Your INFLUX badge is granted",
+        subject: "Your INFLUXX badge is granted",
         tags: ["verification.decision"],
       });
       expect(message?.body.templateId).toBeUndefined();
@@ -3127,7 +3127,7 @@ describe("L2E commit 16, 08 RG92, RG94: the badge level of a contact, the verifi
       const text = textOfFirstMessage();
       expect(text).toContain("Audience vérifiée — Instagram");
       expect(text).toContain(
-        "INFLUX ne vous demandera jamais votre mot de passe",
+        "INFLUXX ne vous demandera jamais votre mot de passe",
       );
     });
 
@@ -3144,7 +3144,7 @@ describe("L2E commit 16, 08 RG92, RG94: the badge level of a contact, the verifi
       const text = textOfFirstMessage();
       expect(text).toContain("Instagram");
       expect(text).toContain(
-        "INFLUX ne vous demandera jamais votre mot de passe",
+        "INFLUXX ne vous demandera jamais votre mot de passe",
       );
       expect(text).not.toMatch(/INFLUX-[A-Z0-9]{8}/);
       for (const override of [
@@ -3321,7 +3321,7 @@ describe("L2F commit 12, 08 RG93, RG94: the eight e-mails of the life of the bad
     return double.delivered[0]?.body ?? {};
   }
 
-  it("the eight codes are worker-rendered e-mails, written by INFLUX, never from a Brevo template", () => {
+  it("the eight codes are worker-rendered e-mails, written by INFLUXX, never from a Brevo template", () => {
     for (const code of CODES) {
       expect(WORKER_RENDERED_EMAILS).toContain(code);
     }
@@ -3468,7 +3468,7 @@ describe("L2F commit 12, 08 RG93, RG94: the eight e-mails of the life of the bad
     });
     await run(transactional, badgeLine("verification.revoked_notice"));
     expect(String(body().textContent)).toContain(
-      "INFLUX granted this badge by mistake. You are not at fault, and we apologise.",
+      "INFLUXX granted this badge by mistake. You are not at fault, and we apologise.",
     );
   });
 
@@ -3564,7 +3564,7 @@ describe("L2F commit 12, 08 RG93, RG94: the eight e-mails of the life of the bad
       badgeLine("verification.dispute_outcome"),
     );
     const text = String(body().textContent);
-    expect(text).toContain("Le message de l'équipe INFLUX :");
+    expect(text).toContain("Le message de l'équipe INFLUXX :");
     expect(text).toContain("Merci de redéposer une capture récente.");
   });
 
@@ -3666,7 +3666,7 @@ describe("L2F commit 12, 08 RG93, RG94: the eight e-mails of the life of the bad
     );
     const creatorText = String(body().textContent);
     expect(creatorText).toContain(
-      "Your INFLUX salesperson started the verification of your Instagram account. Find the code to publish in your INFLUX space.",
+      "Your INFLUXX salesperson started the verification of your Instagram account. Find the code to publish in your INFLUXX space.",
     );
 
     double.reset();
@@ -3676,7 +3676,7 @@ describe("L2F commit 12, 08 RG93, RG94: the eight e-mails of the life of the bad
       badgeLine("verification.agent_opened_notice"),
     );
     expect(String(body().textContent)).toContain(
-      "Si une action de votre part est nécessaire, elle est indiquée dans votre espace INFLUX.",
+      "Si une action de votre part est nécessaire, elle est indiquée dans votre espace INFLUXX.",
     );
 
     const { transactional } = connectors({

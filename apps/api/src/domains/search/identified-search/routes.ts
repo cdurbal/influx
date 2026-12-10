@@ -1,4 +1,4 @@
-// Routes of the identified creator search of the INFLUX agents (docs/mvp/10 RG4, RG9, RG62, RG71 to RG73,
+// Routes of the identified creator search of the INFLUXX agents (docs/mvp/10 RG4, RG9, RG62, RG71 to RG73,
 // RG76, RG78; CA56, CA58, CA61; 17b §3.3; 18 T14, TM12.3, TM12.5; jalons/l3g/modele.md §1, §4, §8; fiche
 // invariants 2, 4, 5, 7, 8, 12, 14). Backoffice surface: the aal2 guard of server.ts runs first, then each
 // handler reads through withBackofficeSession() (agent and administrator alike); a member never reaches

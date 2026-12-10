@@ -798,7 +798,7 @@ describe("L3B-T3 the freeze outside draft and rejected (modele §4, 55000 campai
   });
 });
 
-describe("L3B-T3 the creator and INFLUX hold nothing on campaigns.* at L3B (D78, TM5.6)", () => {
+describe("L3B-T3 the creator and INFLUXX hold nothing on campaigns.* at L3B (D78, TM5.6)", () => {
   it("L3B-T3 refuses the creator every table of the schema, and grants him no USAGE", async () => {
     const outcome = await scenario((tx) =>
       actAsMember(

@@ -444,7 +444,7 @@ const CATEGORIES = [
 
 const NOTICE = {
   language: "en",
-  title: "Your data held by INFLUX",
+  title: "Your data held by INFLUXX",
   categories: Object.fromEntries(
     CATEGORIES.map((key) => [key, `Purpose and retention of ${key}`]),
   ),

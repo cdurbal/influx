@@ -134,7 +134,9 @@ describe("B-1, EC-57: rules of a new password", () => {
     expect(localPasswordVerdict("my Camille.Martin phrase", EMAIL)).toBe(
       "context",
     );
-    expect(localPasswordVerdict("joining INFLUX today", EMAIL)).toBe("context");
+    expect(localPasswordVerdict("joining INFLUXX today", EMAIL)).toBe(
+      "context",
+    );
     expect(localPasswordVerdict("four random words here", EMAIL)).toBe(
       "accepted",
     );
@@ -200,7 +202,7 @@ describe("J3S-5: a chosen password reaches GoTrue only once B-1 accepts it", () 
       ["compromised", FINE, "compromised"],
       ["unavailable", FINE, "check_unavailable"],
       ["clear", "qwerty7", "too_short"],
-      ["clear", "joining INFLUX today", "context"],
+      ["clear", "joining INFLUXX today", "context"],
     ] as const) {
       const refused = gate(verdict);
       expect(await refused.run(password)).toEqual({ verdict: expected });

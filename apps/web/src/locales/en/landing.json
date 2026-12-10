@@ -1,10 +1,10 @@
 {
   "meta": {
-    "title": "INFLUX: the marketplace for brands and creators",
-    "description": "Brands: verified creators. Creators: campaigns that fit you. An INFLUX account manager approves every introduction and supports you all the way to an agreement."
+    "title": "INFLUXX: the marketplace for brands and creators",
+    "description": "Brands: verified creators. Creators: campaigns that fit you. An INFLUXX account manager approves every introduction and supports you all the way to an agreement."
   },
   "common": {
-    "brandName": "INFLUX",
+    "brandName": "INFLUXX",
     "cta": {
       "advertiser": "Create a campaign",
       "creator": "Get brand deals",
@@ -37,8 +37,8 @@
   "hero": {
     "overline": "Brand and creator marketplace",
     "title": "Brands and creators: <muted>from introduction to agreement, with an account manager by your side</muted>",
-    "lead": "Brands find verified creators, and creators find campaigns that fit them. An INFLUX account manager approves every introduction, joins the conversation and prepares the contract.",
-    "reassurance": "Free to sign up. INFLUX commission only on concluded collaborations.",
+    "lead": "Brands find verified creators, and creators find campaigns that fit them. An INFLUXX account manager approves every introduction, joins the conversation and prepares the contract.",
+    "reassurance": "Free to sign up. INFLUXX commission only on concluded collaborations.",
     "visualChip": "New proposal received"
   },
   "problem": {
@@ -50,20 +50,20 @@
       "followUp": "Follow-ups scattered across emails, social networks and chat apps.",
       "contract": "Deals agreed in a few lines, with no written contract and no one to bridge the gap."
     },
-    "privacyNote": "The brand, the creator and the INFLUX account manager talk in one place: your contact details are never shared."
+    "privacyNote": "The brand, the creator and the INFLUXX account manager talk in one place: your contact details are never shared."
   },
   "method": {
     "overline": "Our method",
-    "title": "From brief to publication, <muted>an INFLUX account manager at every step</muted>",
-    "lead": "Every introduction is approved, then followed through to publication by a named INFLUX account manager. Everything happens on the platform and stays on record, protecting brands and creators alike.",
+    "title": "From brief to publication, <muted>an INFLUXX account manager at every step</muted>",
+    "lead": "Every introduction is approved, then followed through to publication by a named INFLUXX account manager. Everything happens on the platform and stays on record, protecting brands and creators alike.",
     "steps": {
       "brief": {
         "title": "You publish your brief",
         "body": "Product, goals, formats, budget, timing and target audience: you describe your campaign, and our team reviews it before it goes live. You can also browse verified profiles, shown with their identity hidden."
       },
       "introduction": {
-        "title": "INFLUX approves every introduction",
-        "body": "Your contact request, a creator’s application or a suggestion from our team: an INFLUX account manager reviews every introduction within one business day and explains each decision."
+        "title": "INFLUXX approves every introduction",
+        "body": "Your contact request, a creator’s application or a suggestion from our team: an INFLUXX account manager reviews every introduction within one business day and explains each decision."
       },
       "acceptance": {
         "title": "Both sides accept, then identities are revealed",
@@ -71,11 +71,11 @@
       },
       "conversation": {
         "title": "A three-way conversation",
-        "body": "The brand, the creator and your named INFLUX account manager talk in a dedicated messaging space: deliverables, timing, usage rights, price. Messages are kept."
+        "body": "The brand, the creator and your named INFLUXX account manager talk in a dedicated messaging space: deliverables, timing, usage rights, price. Messages are kept."
       },
       "contract": {
         "title": "A contract prepared by your account manager",
-        "body": "Once you agree, your account manager prepares the contract and sends it to you for signature. It states the amount, the included INFLUX commission, the deliverables and the payment terms."
+        "body": "Once you agree, your account manager prepares the contract and sends it to you for signature. It states the amount, the included INFLUXX commission, the deliverables and the payment terms."
       },
       "delivery": {
         "title": "Publication and follow-up",
@@ -146,16 +146,16 @@
   "pricing": {
     "overline": "Pricing",
     "title": "Free to sign up, <muted>commission only on a concluded collaboration</muted>",
-    "lead": "The INFLUX commission pays for a service: hand-picking creators, approving every introduction, support from an account manager and preparing the contract. It is included in the collaboration amount, never added on top, and nothing is owed to INFLUX without a concluded collaboration.",
+    "lead": "The INFLUXX commission pays for a service: hand-picking creators, approving every introduction, support from an account manager and preparing the contract. It is included in the collaboration amount, never added on top, and nothing is owed to INFLUXX without a concluded collaboration.",
     "audience": {
-      "advertiser": "For brands: the collaboration amount is your total cost, INFLUX commission included.",
-      "creator": "For creators: before you commit, your INFLUX account manager tells you what you will receive, and the contract puts it in writing."
+      "advertiser": "For brands: the collaboration amount is your total cost, INFLUXX commission included.",
+      "creator": "For creators: before you commit, your INFLUXX account manager tells you what you will receive, and the contract puts it in writing."
     }
   },
   "whyInflux": {
-    "overline": "Why INFLUX",
+    "overline": "Why INFLUXX",
     "title": "Built to see <muted>every collaboration through</muted>",
-    "lead": "A team that selects, an account manager who supports you, one place to follow everything: this is what the INFLUX commission gets you.",
+    "lead": "A team that selects, an account manager who supports you, one place to follow everything: this is what the INFLUXX commission gets you.",
     "items": {
       "qualifiedMatching": {
         "title": "A selection made by our team",
@@ -163,10 +163,10 @@
       },
       "dedicatedAgent": {
         "title": "An account manager by your side",
-        "body": "A named INFLUX account manager joins every conversation, helps the brand and the creator agree on deliverables and price, then prepares the contract."
+        "body": "A named INFLUXX account manager joins every conversation, helps the brand and the creator agree on deliverables and price, then prepares the contract."
       },
       "allInInflux": {
-        "title": "Everything stays in INFLUX",
+        "title": "Everything stays in INFLUXX",
         "body": "Search, conversations and follow-up of the collaboration all live in one place, without ever sharing your contact details. If there’s a disagreement, what was agreed is easy to find."
       }
     }
@@ -177,43 +177,43 @@
     "lead": "Money, countries, profiles, conversations: the essentials, for brands and creators alike.",
     "items": {
       "signupCost": {
-        "question": "Does it cost anything to sign up for INFLUX?",
-        "answer": "No. Signing up is free for brands and creators alike, with no subscription. INFLUX only earns money through a commission on collaborations concluded through the platform: as long as no collaboration is concluded, you pay nothing to INFLUX."
+        "question": "Does it cost anything to sign up for INFLUXX?",
+        "answer": "No. Signing up is free for brands and creators alike, with no subscription. INFLUXX only earns money through a commission on collaborations concluded through the platform: as long as no collaboration is concluded, you pay nothing to INFLUXX."
       },
       "commission": {
-        "question": "How much does INFLUX cost, and what does the creator get?",
-        "answer": "The INFLUX commission is included in the amount of each collaboration, which is the brand’s total cost: it is never added on top. Before you commit, your INFLUX account manager tells you its amount and what the creator receives, and the contract then puts it in writing."
+        "question": "How much does INFLUXX cost, and what does the creator get?",
+        "answer": "The INFLUXX commission is included in the amount of each collaboration, which is the brand’s total cost: it is never added on top. Before you commit, your INFLUXX account manager tells you its amount and what the creator receives, and the contract then puts it in writing."
       },
       "payment": {
         "question": "How does payment work?",
-        "answer": "Payment terms are set in the contract your INFLUX account manager prepares with you: amount, schedule and what the creator receives. INFLUX never asks for your bank details to use the platform."
+        "answer": "Payment terms are set in the contract your INFLUXX account manager prepares with you: amount, schedule and what the creator receives. INFLUXX never asks for your bank details to use the platform."
       },
       "currency": {
         "question": "Which currency are collaborations in?",
-        "answer": "Each collaboration uses a single currency, agreed with your account manager and stated in the contract: the amount and the INFLUX commission are both expressed in that currency."
+        "answer": "Each collaboration uses a single currency, agreed with your account manager and stated in the contract: the amount and the INFLUXX commission are both expressed in that currency."
       },
       "openCountries": {
-        "question": "Is INFLUX open in my country?",
+        "question": "Is INFLUXX open in my country?",
         "answer": "Yes. Sign-up and introductions are open worldwide, and the platform is available in French and English."
       },
       "hiddenHandles": {
         "question": "Why is creators’ identity hidden?",
-        "answer": "So that choices rest on verified information and the collaboration is built on INFLUX. Before the introduction, the brand sees topics, audience, verified stats, portfolio and the “verified” badge. Usernames and social links are shared once the brand and the creator have both accepted the introduction. Email addresses and phone numbers are never shared, on either side."
+        "answer": "So that choices rest on verified information and the collaboration is built on INFLUXX. Before the introduction, the brand sees topics, audience, verified stats, portfolio and the “verified” badge. Usernames and social links are shared once the brand and the creator have both accepted the introduction. Email addresses and phone numbers are never shared, on either side."
       },
       "messaging": {
-        "question": "Why does an INFLUX account manager join the conversation?",
-        "answer": "Because that is what gets collaborations over the line. Every introduction opens a three-way conversation: the brand, the creator and a named INFLUX account manager, who helps you reach an agreement and then prepares the contract. They can also talk privately with each of you. Messages are kept and may be read by the INFLUX team to support you; every such reading is logged."
+        "question": "Why does an INFLUXX account manager join the conversation?",
+        "answer": "Because that is what gets collaborations over the line. Every introduction opens a three-way conversation: the brand, the creator and a named INFLUXX account manager, who helps you reach an agreement and then prepares the contract. They can also talk privately with each of you. Messages are kept and may be read by the INFLUXX team to support you; every such reading is logged."
       },
       "eligibility": {
         "question": "Who can join as a creator, and how are profiles verified?",
-        "answer": "Any creator aged 18 or older, whether an individual or a professional, wherever they live. People under 18 are not accepted. Our team checks the stats provided and the ownership of each account, for example with a code added to the bio. Checked profiles get the “verified” badge. INFLUX makes no claim about follower authenticity."
+        "answer": "Any creator aged 18 or older, whether an individual or a professional, wherever they live. People under 18 are not accepted. Our team checks the stats provided and the ownership of each account, for example with a code added to the bio. Checked profiles get the “verified” badge. INFLUXX makes no claim about follower authenticity."
       }
     }
   },
   "signupDoors": {
     "overline": "Create an account",
     "title": "Your next collaboration <muted>starts here</muted>",
-    "lead": "Brands, publish your brief. Creators, complete your profile. The INFLUX team makes the introductions and supports you all the way to an agreement.",
+    "lead": "Brands, publish your brief. Creators, complete your profile. The INFLUXX team makes the introductions and supports you all the way to an agreement.",
     "reassurance": {
       "free": "No subscription: signing up is free",
       "progressive": "Complete your profile at your own pace",
@@ -230,9 +230,9 @@
       "privacy": "Privacy policy",
       "cookies": "Cookie policy"
     },
-    "copyright": "© 2026 INFLUX",
+    "copyright": "© 2026 INFLUXX",
     "trust": {
-      "validated": "Every introduction approved by an INFLUX account manager",
+      "validated": "Every introduction approved by an INFLUXX account manager",
       "privacy": "Your contact details are never shared"
     }
   },

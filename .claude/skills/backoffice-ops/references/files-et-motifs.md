@@ -15,12 +15,12 @@ recopier ici la liste des files, elle se périme.
 | Groupe | Ce qu'il porte |
 |---|---|
 | Faire entrer dans le produit | Profils marque et créateur, visuels de portfolio, vérification et badge, identifiants modifiés, campagnes |
-| Faire se rencontrer | Demandes de contact et candidatures, sélection par l'équipe INFLUX : le groupe qui porte le chiffre d'affaires |
+| Faire se rencontrer | Demandes de contact et candidatures, sélection par l'équipe INFLUXX : le groupe qui porte le chiffre d'affaires |
 | Protéger | Signalements, documents, contestations de badge |
 | Faire fonctionner la machine | Échecs de synchronisation, échecs d'envoi, adresses injoignables |
 | Obligations et contrôles | Demandes de données personnelles, actions en attente de seconde validation |
 
-*(La proposition INFLUX ne passe pas par une file : le commercial est déjà le décideur et
+*(La proposition INFLUXX ne passe pas par une file : le commercial est déjà le décideur et
 s'attribue l'affaire d'office, `15` RG29 file 8 ; cf. `intermediation-tracking`.)*
 
 ### Les sept points à spécifier pour chaque file

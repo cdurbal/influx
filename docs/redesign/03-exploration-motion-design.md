@@ -1,4 +1,4 @@
-# INFLUX — Exploration Motion Design & Bibliothèques d'effets visuels
+# INFLUXX — Exploration Motion Design & Bibliothèques d'effets visuels
 
 > **Stack cible :** Next.js `16.4.6` (App Router), React `19.3.0`, Tailwind CSS v4 (`@tailwindcss/postcss` avec `@theme static` et `--*: initial`), `lucide-react`, `@influx/ui/tokens.css`.
 > **Contrainte :** Conserver le CSS global intact, respecter `prefers-reduced-motion`, et garantir une version statique fiable sur mobile et sans WebGL.
@@ -7,7 +7,7 @@
 
 ## 1. Benchmark des bibliothèques explorées
 
-| Bibliothèque | Intérêt pour INFLUX Hero | Compatibilité Stack (Next 16 / React 19 / Tailwind v4 strict) | Poids / Performance | Verdict |
+| Bibliothèque | Intérêt pour INFLUXX Hero | Compatibilité Stack (Next 16 / React 19 / Tailwind v4 strict) | Poids / Performance | Verdict |
 |---|---|---|---|---|
 | **GSAP (`gsap`)** | Référence absolue pour la chorégraphie d'entrée séquencée (timeline), le tracé SVG (`strokeDashoffset` / `DrawSVG` manuel) et la parallaxe fluide au curseur (`gsap.quickTo`). | **Excellente** : agnostique au framework, fonctionne proprement dans un composant client React 19 (`useEffect` + `gsap.context()`). | ~23 Ko gzip (core seul). | **RETENUE** (moteur principal des séquences et de la parallaxe). |
 | **Motion (`motion` / Framer Motion)** | Idéal pour les transitions déclaratives et ressorts (`spring`) sur interactions React. | Bonne avec React 19 (`motion/react`), mais redondante si GSAP gère déjà la timeline du Hero. | ~34 Ko gzip. | **NON RETENUE** pour éviter deux moteurs d'animation sur le même écran. |
@@ -22,12 +22,12 @@
 ## 2. Analyse des 4 axes d'effets visuels
 
 ### A. Connected Universe (Lignes & points de connexion animés)
-- **Mécanisme** : Un graphe SVG vectoriel superposé aux cartes de la scène droite relie les **Profils Créateurs** (nœuds gauche/haut) au **Nœud central INFLUX (« Nouvelle proposition reçue »)** puis à la **Campagne Marque** (nœud droit/bas).
+- **Mécanisme** : Un graphe SVG vectoriel superposé aux cartes de la scène droite relie les **Profils Créateurs** (nœuds gauche/haut) au **Nœud central INFLUXX (« Nouvelle proposition reçue »)** puis à la **Campagne Marque** (nœud droit/bas).
 - **Animation** : Impulsions lumineuses (`#1dd68a`) circulant le long des courbes de Bézier (`stroke-dasharray` + `stroke-dashoffset` pilotés par GSAP), avec un léger halo sur les nœuds à chaque passage.
 - **Repli statique / `reduced-motion`** : Les courbes et nœuds restent visibles en trait fin émeraude (`opacity: 0.45`), sans impulsion mobile.
 
 ### B. Floating Layers (Plans de profondeur & parallaxe curseur)
-- **Mécanisme** : 3 plans de profondeur (`z-index` et `data-depth="0.15 | 0.3 | 0.5"`) : arrière-plan (cartes secondaires légèrement atténuées), plan intermédiaire (carte Marque + carte Créateur), premier plan (badge de médiation INFLUX + carte Story).
+- **Mécanisme** : 3 plans de profondeur (`z-index` et `data-depth="0.15 | 0.3 | 0.5"`) : arrière-plan (cartes secondaires légèrement atténuées), plan intermédiaire (carte Marque + carte Créateur), premier plan (badge de médiation INFLUXX + carte Story).
 - **Animation** : `gsap.quickTo(el, "x" / "y", { duration: 0.6, ease: "power3.out" })` sur `pointermove` (desktop uniquement, `pointer: fine`), avec amplitude bornée à ±14 px pour ne jamais décaler les bords ni fatiguer l'œil.
 - **Mobile** : Désactivé (`pointer: coarse` ou `< 1024px`) ; composition empilée/compacte sans flottement continu.
 
@@ -39,7 +39,7 @@
 
 ---
 
-## 3. Règles strictes de Motion Design pour INFLUX
+## 3. Règles strictes de Motion Design pour INFLUXX
 1. **Zéro masquage des textes/CTA** : le H1, le lead et les deux boutons (`Créer une campagne`, `Recevoir des offres`) sont **immédiatement lisibles dès le premier frame** (animation subtile d'opacité/translation ≤ 12 px et ≤ 450 ms, jamais `opacity: 0` bloquant).
 2. **Entrée séquencée** : `0 ms` colonne texte → `120 ms` cartes principales → `260 ms` tracé des connexions → `380 ms` nœud « Nouvelle proposition reçue ».
 3. **`prefers-reduced-motion: reduce`** : toutes les timelines GSAP et animations CSS sont immédiatement court-circuitées (`gsap.matchMedia()`).

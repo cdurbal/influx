@@ -29,7 +29,7 @@ const SKIP_CAUSES: Readonly<Record<string, SyncCause>> = {
 };
 
 /**
- * 05 RG160: what an INFLUX setting lacks is an incident, never a normal case. The code of the line
+ * 05 RG160: what an INFLUXX setting lacks is an incident, never a normal case. The code of the line
  * names the setting (RG164); a Brevo list is that of the role of the account. Never a value.
  */
 function configurationSetting(
@@ -78,7 +78,7 @@ function errorCause(code: string | null): SyncCause {
   return ERROR_CAUSES[bare] ?? "other_failure";
 }
 
-/** The raw codes of a missing INFLUX setting (configurationSetting), as written by the worker. */
+/** The raw codes of a missing INFLUXX setting (configurationSetting), as written by the worker. */
 const CONFIGURATION_CODES = [
   "list_not_configured",
   "template_not_configured",

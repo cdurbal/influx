@@ -153,7 +153,7 @@ export async function listSyncFailures(
 
 /**
  * 05 RG100: the normal cases apart, by destination: the pairs whose last state is `skipped`, without a
- * live line, a missing INFLUX setting excepted (an incident, RG160, never a normal case).
+ * live line, a missing INFLUXX setting excepted (an incident, RG160, never a normal case).
  */
 export async function normalSyncCases(
   tx: Transaction,

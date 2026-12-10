@@ -12,7 +12,7 @@ export const SCREEN_CLASSES = cn(
   "px-page-gutter py-section-header bg-header-glow bg-no-repeat",
 );
 
-/** The standalone head of a page: INFLUX, a step line when there is one. */
+/** The standalone head of a page: INFLUXX, a step line when there is one. */
 export const AUTH_HEAD_CLASSES = "flex flex-col gap-3 py-4";
 
 export const BRAND_CLASSES =

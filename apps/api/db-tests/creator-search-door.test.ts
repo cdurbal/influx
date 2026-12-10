@@ -1276,7 +1276,7 @@ describe("L3E-T6 the exclusions E1 to E6, silent and out of the count (10 RG26 t
     expect(outcome.leaked).toEqual([]);
   });
 
-  it("L3E-T6 CA20: a block of the pair, posed by the brand, the creator or INFLUX, removes the creator silently; lifted, the creator returns; another brand still sees it", async () => {
+  it("L3E-T6 CA20: a block of the pair, posed by the brand, the creator or INFLUXX, removes the creator silently; lifted, the creator returns; another brand still sees it", async () => {
     const outcome = await scenario(async (tx) => {
       const brand = await newBrand(tx);
       const other = await newBrand(tx);

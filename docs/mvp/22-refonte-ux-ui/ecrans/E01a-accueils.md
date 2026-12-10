@@ -31,8 +31,8 @@ API appelée aujourd'hui : GET `/v1/me`, GET `/v1/me/brand-profile`, POST `/v1/a
 |---|---|---|---|---|---|---|---|
 | E01.0-S01 | Coquille | C56 | Lien d'évitement « Aller au contenu », premier focalisable | Toujours, visible au focus | non montré (existant) | E01.0-CA05 | E01.0-T02 |
 | E01.0-S02 | Coquille | C56 | Grille colonne 256 px + contenu | ≥ 1 024 px | tous, `.m-shell` | E01.0-CA01 | E01.0-T01 |
-| E01.0-S03 | En-tête | C56 | INFLUX, `font-display` 700 16 px, cible 44 px, vers l'accueil du rôle | Toujours | tous, `.m-brand` | E01.0-CA01 | E01.0-T01 |
-| E01.0-S04 | En-tête | C15 | Pastille neutre « Espace marque » (point `color-role-advertiser` 12 px) ou « Espace créateur », 31,7 px de haut ; sous INFLUX dans la colonne, à sa droite sous 1 024 px | Compte lu | tous, `.role` | E01.0-CA01 | E01.0-T01 |
+| E01.0-S03 | En-tête | C56 | INFLUXX, `font-display` 700 16 px, cible 44 px, vers l'accueil du rôle | Toujours | tous, `.m-brand` | E01.0-CA01 | E01.0-T01 |
+| E01.0-S04 | En-tête | C15 | Pastille neutre « Espace marque » (point `color-role-advertiser` 12 px) ou « Espace créateur », 31,7 px de haut ; sous INFLUXX dans la colonne, à sa droite sous 1 024 px | Compte lu | tous, `.role` | E01.0-CA01 | E01.0-T01 |
 | E01.0-S05 | En-tête | C10 | « English » / « Français » : pilule secondaire `md` 105,7 × 46,8 px | < 1 024 px | tous, `.m-head .btn` | E01.0-CA06 | E01.0-T02 |
 | E01.0-S06 | Navigation | C56 | Entrée : icône `size-icon-md` + libellé, 44 px, `radius-md`, padding `spacing-3`, gap `spacing-3`, `text-md`, `text-secondary` ; survol `nav-item-hover-bg` | ≥ 1 024 px | tous, `.m-nav__link` | E01.0-CA02 | E01.0-T01 |
 | E01.0-S07 | Navigation | C56 | Entrée courante : fond `nav-item-active-bg`, 600, `text-primary`, filet gauche 2 px (`border-width-thick`) inséré de `spacing-2` en haut et en bas, `aria-current` | Page de l'entrée | tous, `.is-current` | E01.0-CA02 | E01.0-T01 |
@@ -94,13 +94,13 @@ EN « à écrire » = à écrire (expert-marketing). Locales : `apps/web/src/loc
 | E01.0-S15 | Connecté avec {claire.morel@example.test} | Signed in as {email} | `auth.json` `home.signedInAs` |
 | E01.0-S16 | Se déconnecter | Sign out | `shell.footer.signOut` |
 | E01.1-S01 | Accueil | à écrire | nouvelle (aujourd'hui `auth.home.advertiser.title` = « Espace marque ») |
-| E01.1-S02 | Bienvenue sur INFLUX | à écrire | nouvelle |
-| E01.1-S03 | Trouvez des créateurs crédibles pour vos campagnes : vous les découvrez sous forme de profils anonymes, et votre commercial INFLUX organise la mise en relation. | à écrire | nouvelle |
+| E01.1-S02 | Bienvenue sur INFLUXX | à écrire | nouvelle |
+| E01.1-S03 | Trouvez des créateurs crédibles pour vos campagnes : vous les découvrez sous forme de profils anonymes, et votre commercial INFLUXX organise la mise en relation. | à écrire | nouvelle |
 | E01.1-S05 | Bien démarrer · {1} sur 5 | à écrire | nouvelles |
 | E01.1-S07 | Créer votre compte · Fait | à écrire | nouvelles |
 | E01.1-S08 | Compléter votre profil de marque · {10} informations : {secteur principal, taille d'entreprise, marchés visés} et {7} autres. | à écrire | nouvelles (libellés : `brand-profile.json` `fields.*.label`) |
 | E01.1-S09 | Compléter mon profil | Complete my profile | `member.json` `shell.accountState.complete` |
-| E01.1-S10 | Faire valider votre profil · Après le profil complet. Examen par l'équipe INFLUX sous {8 heures ouvrées}. | à écrire | nouvelles |
+| E01.1-S10 | Faire valider votre profil · Après le profil complet. Examen par l'équipe INFLUXX sous {8 heures ouvrées}. | à écrire | nouvelles |
 | E01.1-S11 | Préparer votre première campagne · Possible dès maintenant. Le brouillon s'enregistre au fur et à mesure ; il part en validation une fois votre profil publié. | à écrire | nouvelles |
 | E01.1-S12 | Créer un brouillon | à écrire | nouvelle |
 | E01.1-S13 | Rechercher des créateurs · Après la validation de votre profil. | Search for creators · à écrire | `brand-profile.json` `home.locked.search.title` · nouvelle |
@@ -124,12 +124,12 @@ EN « à écrire » = à écrire (expert-marketing). Locales : `apps/web/src/loc
 - **Interactions** : entrée de navigation → page, focus au `h1`. « English » → même page dans l'autre langue. « Se déconnecter » → POST logout → page autonome « Vous êtes déconnecté » (existant). Tâche 2 et bloc d'état → `/compte/profil`, focus sur le premier champ manquant (`ecran-1` §4). « Créer un brouillon » et « Créer une campagne » → POST `/v1/me/campaigns` → `/campagnes/{id}` ; échec : `campaign.list.createFailed` (C17 + annonce). « Corriger » → `/campagnes/{id}`. Ligne de campagne ou de sélection → sa page. Aucune confirmation.
 - **États** : chargement, erreur, hors ligne, campagne vide, sélection vide, profil `pending_review`, `rejected`, `suspended` : non montrés. Actuel préservé : chargement `BrandHome.tsx:57`, illisible + « Réessayer » `:86`, état écrit `ProfileStateNotice` `:106`. Représentation proposée : C09 par zone ; C08 par zone ; liste vide = `campaign.list.empty.*` dans la section ; voir E01-Q1 pour les autres états de profil. Permission : autre rôle → redirection.
 - **Responsive** : 1440 et 1280 : colonne + `home-grid` deux colonnes. 1 024 à 1 279 : colonne + contenu une colonne de 768 px max. 768 et 375 : en-tête + barre du bas ; bloc d'état et pied masqués (déconnexion : E20.1). À 375 : badge et date de campagne sous le titre (grille `"t c" "m c"` sous 768 px) ; actions des tâches sous le texte, sur toute la largeur de la ligne (`grid-column: 1 / -1`, même position que la maquette) ; notice « À traiter » : « Corriger » à la ligne.
-- **Clavier** : lien d'évitement → INFLUX → langue (< 1 024) → entrées → état → pied → contenu. Lignes `cover` : anneau dessiné sur toute la ligne, intérieur (`-focus-ring-width`).
+- **Clavier** : lien d'évitement → INFLUXX → langue (< 1 024) → entrées → état → pied → contenu. Lignes `cover` : anneau dessiné sur toute la ligne, intérieur (`-focus-ring-width`).
 - **Annonces** : échec de création et de chargement seulement.
 - **Animations** : ligne et entrée `background-color` `duration-fast` `ease-standard` ; chevron `.go` `translate 2px` au survol, `duration-fast`, absent sous mouvement réduit ; pilules `scale` hover/press (existant) ; jauge `width` `duration-slow` `ease-standard`.
 
 ## 6. Critères d'acceptation
-- **E01.0-CA01** À 1440 et 1024 px : colonne de 256 px, en-tête INFLUX puis pastille de rôle en dessous ; à 375 px : en-tête de 64 px, INFLUX, pastille, langue sur une ligne, sans débordement à 320 px.
+- **E01.0-CA01** À 1440 et 1024 px : colonne de 256 px, en-tête INFLUXX puis pastille de rôle en dessous ; à 375 px : en-tête de 64 px, INFLUXX, pastille, langue sur une ligne, sans débordement à 320 px.
 - **E01.0-CA02** Entrée courante : fond, filet gauche 2 px et graisse 600 ; entrée ancêtre sans fond ni filet ; un seul `aria-current="page"` par page.
 - **E01.0-CA03** Barre du bas : 56 px hors zone iOS, 3 cellules (créateur) ou 4 (marque) aujourd'hui, jamais plus de 5 ; aucune sous-entrée.
 - **E01.0-CA04** Bloc d'état : texte seul et lien « › », aucune pilule ; absent sous 1 024 px ; rien après « Publié ».
@@ -198,7 +198,7 @@ Hors lot : compteurs de messages et de mises en relation, « ce qui attend votre
 | E01-Q1 | La maquette montre « première visite » et « active » sans règle de bascule ; profil complet non soumis, `pending_review`, `rejected`, `suspended` et « publié sans campagne » non dessinés (`06` RG84, 17 §2.4) | Composition de l'accueil indéterminée entre l'inscription et la publication | Liste affichée tant que les 5 tâches ne sont pas faites ; tâche 3 : « Envoyer… » quand complet, « En cours d'examen » quand soumis, motif quand refusé ; vue active dès la publication, « Bien démarrer » retirée | product-owner | oui |
 | E01-Q2 | « sous 8 heures ouvrées » (marque) contre « 1 jour ouvré » (`06` RG7) et « 1 jour ouvré » chez le créateur ; `ecran-1` §6 veut le délai « lu dans la configuration », aucun contrat membre ne le sert | Texte impossible à tenir | Servir le délai de la file à l'espace membre, ou texte sans chiffre | product-owner, architecte | oui |
 | E01-Q3 | 17 §4.1 impose « Bonjour, {nom} », un bloc de complétude et « Créer une campagne » principal ; la maquette validée dit « Accueil », un badge et un bouton secondaire ; 17 §2.3 veut la zone « centrée » | Spec à amender | La maquette prime ; amender 17 §2.3, §2.4, §4.1 | product-owner | non |
-| E01-Q4 | « Compléter mon profil » : le code affiche « Soumettre mon profil » quand il ne manque rien (`brand-profile-view.ts:562`) ; libellé cible non montré (U63) | Libellé du bloc d'état et de la tâche | Reprendre le libellé de E10 (« Envoyer à INFLUX pour validation ») | product-owner | non |
+| E01-Q4 | « Compléter mon profil » : le code affiche « Soumettre mon profil » quand il ne manque rien (`brand-profile-view.ts:562`) ; libellé cible non montré (U63) | Libellé du bloc d'état et de la tâche | Reprendre le libellé de E10 (« Envoyer à INFLUXX pour validation ») | product-owner | non |
 | E01-Q5 | Dates « 22 nov. » ; `formatDate` du code : `dateStyle long` | Rendu | `Intl` jour + mois abrégé, année si différente, dans la langue | expert-ux | non |
 | E01-Q6 | Quand les tâches 4 et 5 sont-elles faites ? Non défini | Compteur | Tâche 4 : dès qu'une campagne existe ; tâche 5 : dès la publication (la première recherche n'est pas tracée) | product-owner | non |
 | E01-Q7 | Nombre de sélections affichées et absence de « Voir toutes » non définis | Longueur de la colonne droite | 3 au plus, lien vers « Mes sélections » | expert-ux | non |

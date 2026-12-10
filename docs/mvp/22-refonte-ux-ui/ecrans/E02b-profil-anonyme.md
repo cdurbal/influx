@@ -60,7 +60,7 @@ Contenu C01 `container-max` ; écart vertical `spacing-5` (24 px). Sous-entrée 
 | E02b.1-S14 | Résumé | C35 | Case 2 : tranche d'abonnés, « abonnés · {niveau} » | tranche servie | `.keyfig > div` 2 | E02b.1-CA10 | E02b.1-T04 |
 | E02b.1-S15 | Résumé | C35 | Case 3 : rythme, « publications par semaine » | fréquence servie | `.keyfig > div` 3 | E02b.1-CA10 | E02b.1-T04 |
 | E02b.1-S16 | Résumé | C35 | Case 4 : tranche de commentaires, « commentaires par publication » | tranche servie | `.keyfig > div` 4 | E02b.1-CA10 | E02b.1-T04 |
-| E02b.1-S17 | Résumé | C33 | Pastille 48 px « 93 », alias, « Sur INFLUX depuis … · chiffres mis à jour le … » | date servie ; pastille : E02b-Q5 | `.who` | E02b.1-CA11 | E02b.1-T01 |
+| E02b.1-S17 | Résumé | C33 | Pastille 48 px « 93 », alias, « Sur INFLUXX depuis … · chiffres mis à jour le … » | date servie ; pastille : E02b-Q5 | `.who` | E02b.1-CA11 | E02b.1-T01 |
 | E02b.1-S18 | Proposé car | C36 | `h2` masqué, une ligne par raison : icône 24 px, texte 600, précision `text-sm` secondaire ; écart 24 px | 2 à 4 raisons servies | `.reasons li` | E02b.1-CA12 | E02b.1-T01 |
 | E02b.1-S19 | Proposé car | C36 | Icône `info` et « Proposé car : ce n'est pas un score… », `text-xs` | toujours | `.reasons + p` | E02b.1-CA12 | E02b.1-T01 |
 | E02b.1-S20 | Présentation | C26 | `h2` masqué, bio max 40rem, 4 lignes coupées | bio servie | `#bio` | E02b.1-CA13 | E02b.1-T05 |
@@ -84,7 +84,7 @@ Contenu C01 `container-max` ; écart vertical `spacing-5` (24 px). Sous-entrée 
 | E02b.1-S38 | Encadré | C10 | Bouton principal pleine largeur « Ajouter à ma sélection », cœur ; devient secondaire « Retirer de ma sélection » | toujours | `#box-add` | E02b.1-CA05 | E02b.1-T02 |
 | E02b.1-S39 | Encadré | C19 | Icône `circle-check`, « Dans « Ma sélection » · 3 créateurs », texte succès 600 | ajouté | ajoute `#added` | E02b.1-CA05 | E02b.1-T02 |
 | E02b.1-S40 | Encadré | C03 | Filet, phrase des coûts, `text-sm` secondaire | toujours | `.rule + p` | E02b.1-CA20 | E02b.1-T01 |
-| E02b.1-S41 | Encadré | C11 | Lien « Demander une sélection à l'équipe INFLUX », `sparkles` | toujours ; sous 1024 px : E02b-Q8 | `.box .go` | E02b.1-CA21 | E02b.1-T01 |
+| E02b.1-S41 | Encadré | C11 | Lien « Demander une sélection à l'équipe INFLUXX », `sparkles` | toujours ; sous 1024 px : E02b-Q8 | `.box .go` | E02b.1-CA21 | E02b.1-T01 |
 | E02b.1-S42 | Téléphone | C39 | Barre fixe : disponibilité, « Privé : aucun créateur prévenu », bouton « Ajouter » / « Ajouté » (40 px) | sous 1024 px | `.mbar` | E02b.1-CA22 | E02b.1-T02 |
 | E02b.1-S43 | Galerie | C34 | Plein écran : fermer (chevron gauche, focus initial), titre « Portfolio · Profil {alias} », figures 4:3 légendées | ouverte | galerie `#gal` | E02b.1-CA23 | E02b.1-T03 |
 | E02b.1-S44 | Annonces | C29 | Région polie unique | toujours | `#announcer` | E02b.1-CA24 | E02b.1-T02 |
@@ -108,9 +108,9 @@ Contenu C01 `container-max` ; écart vertical `spacing-5` (24 px). Sous-entrée 
 | S14 | {tranche} ; abonnés · {niveau} | à écrire (expert-marketing) | nouvelle |
 | S15 | Plusieurs ; publications par semaine | à écrire (expert-marketing) | nouvelle ; existante `reference.publication_frequency.*` |
 | S16 | commentaires par publication | à écrire (expert-marketing) | nouvelle ; tranche `reference.comment_band.*` |
-| S17 | Sur INFLUX depuis {mois} · chiffres mis à jour le {date} | à écrire (expert-marketing) | nouvelle, moitié interdite (E02b-Q5) |
+| S17 | Sur INFLUXX depuis {mois} · chiffres mis à jour le {date} | à écrire (expert-marketing) | nouvelle, moitié interdite (E02b-Q5) |
 | S18 | Proposé car ; {raison} | Suggested because | `reasons.title`, `reason.*` ; précisions : nouvelles |
-| S18 | Elle correspond à votre critère « Thématique ». ; Le pays d'audience de votre recherche. ; Chiffres constatés par INFLUX le {date}, sur le tableau de bord du réseau. | à écrire (expert-marketing) | nouvelles |
+| S18 | Elle correspond à votre critère « Thématique ». ; Le pays d'audience de votre recherche. ; Chiffres constatés par INFLUXX le {date}, sur le tableau de bord du réseau. | à écrire (expert-marketing) | nouvelles |
 | S19 | Proposé car : ce n'est pas un score. Le tri « Pertinence » compte les critères satisfaits. | à écrire (expert-marketing) | nouvelle |
 | S20 | Présentation | Presentation | `brandProfile.fields.presentation.label` (autre espace) : nouvelle |
 | S21 | Lire la suite ; Réduire | à écrire (expert-marketing) | nouvelles |
@@ -120,15 +120,15 @@ Contenu C01 `container-max` ; écart vertical `spacing-5` (24 px). Sous-entrée 
 | S25 | Audience | Audience | `preview.sections.audience` |
 | S26 | Réseau | à écrire (expert-marketing) | nouvelle |
 | S27, S28 | Pays ; Âges | à écrire (expert-marketing) | nouvelles |
-| S29 | Audience majoritairement féminine (plus de 50 %). Tranches déclarées par le créateur ; chiffres d'audience vérifiés par INFLUX sur {réseau}. | à écrire (expert-marketing) | nouvelle ; `preview.gender.*` |
+| S29 | Audience majoritairement féminine (plus de 50 %). Tranches déclarées par le créateur ; chiffres d'audience vérifiés par INFLUXX sur {réseau}. | à écrire (expert-marketing) | nouvelle ; `preview.gender.*` |
 | S30 à S33 | Ligne éditoriale et offre ; Thématiques ; Ton ; Formats | à écrire (expert-marketing) | nouvelles |
 | S34 | Conditions ; Délai habituel ; Droits d'usage ; Déplacements | à écrire (expert-marketing) | nouvelles ; valeurs `offer.delivery.*`, `travel.*` |
 | S35, S42 | Disponible sous 2 semaines | à écrire (expert-marketing) | nouvelle ; existante `offer.availability.lt_2w` |
 | S36 | Ma sélection privée ; Ajouter ce profil ne prévient aucun créateur. | à écrire (expert-marketing) | nouvelles (proche : `panel.private`) |
 | S37 | Sélection ; {nom} ({n} créateurs) ; Nouvelle sélection… | à écrire (expert-marketing) | nouvelles |
 | S39 | Dans « {nom} » · {n} créateurs | à écrire (expert-marketing) | nouvelle (proche : `shortlist.inList`) |
-| S40 | Les coûts se négocient avec votre commercial INFLUX, qui organise la mise en relation. | à écrire (expert-marketing) | nouvelle |
-| S41 | Demander une sélection à l'équipe INFLUX | Ask the INFLUX team for a selection | `request.link` |
+| S40 | Les coûts se négocient avec votre commercial INFLUXX, qui organise la mise en relation. | à écrire (expert-marketing) | nouvelle |
+| S41 | Demander une sélection à l'équipe INFLUXX | Ask the INFLUXX team for a selection | `request.link` |
 | S42 | Privé : aucun créateur prévenu ; Ajouter ; Ajouté | à écrire (expert-marketing) | nouvelles |
 | S43 | Fermer la galerie ; Portfolio · Profil {alias} | à écrire (expert-marketing) | nouvelles |
 | S44 | Profil {alias} ajouté à « {nom} » ({n} créateurs). ; Profil {alias} retiré de « {nom} » ({n} créateurs). | à écrire (expert-marketing) | nouvelles (communes à E02) |
@@ -234,7 +234,7 @@ Données requises :
 | Genre | `female_majority`, `male_majority`, `mixed` | « plus de 50 % » à retirer |
 | Visuels | oui, 8 au plus | E02b-Q3 |
 | Date des chiffres, source | oui (`figuresMeasuredAt`, `figuresSource`) | aucun |
-| Ancienneté sur INFLUX | non | E02b-Q5 |
+| Ancienneté sur INFLUXX | non | E02b-Q5 |
 | Listes et nombres | oui (`GET /v1/me/shortlists`) | aucun |
 | Précisions des raisons (critère satisfait, date du constat) | code et paramètres seulement | texte à composer par code |
 
@@ -249,12 +249,12 @@ Transverses : X1 (`text-lead` des chiffres clés), X2, X3 (640 px), X5, X6 (S26)
 | E02b-Q1 | Barres « 30 à 50 % », « 10 à 30 % », « moins de 10 % » ; projection : 10–25, 25–50, plus de 50, et autre jeu pour le pays principal | Barres fausses | Dessiner les tranches servies ; ne jamais montrer un pays sous 10 % | expert-matching | oui |
 | E02b-Q2 | Sélecteur de réseau sur l'audience : données du seul réseau principal (`creator-projection.ts:55-64`) | Deux choix sans données | Retirer S26 et nommer le réseau principal, ou étendre la projection (RG50, RLS) | architecte | oui |
 | E02b-Q3 | Six visuels, mosaïque de cinq ; RG50 et `17` §7.1 : trois ; code `PROFILE_VISUALS_SHOWN = 3` ; formes à 1, 2, 3, 4 visuels non montrées | Galerie et mosaïque | Amender RG50 (tous les visuels approuvés, 8 au plus) et dessiner les formes réduites | product-owner | oui |
-| E02b-Q4 | Badges sans date (S13, S23) ; `08` RG4 : défaut bloquant ; mention « INFLUX ne se prononce pas sur l'authenticité » non déplaçable (`08` RG10) absente | Libellés | « {badge} · {réseau}, le {date} » et la mention sous S22 | product-owner | oui |
-| E02b-Q5 | Pastille « 93 » (deux premiers caractères de l'alias) contre `17` §7.1 règle 2 (aucun avatar, aucune initiale, aucune pastille stable) ; « Sur INFLUX depuis novembre 2026 » : non servi, date d'inscription exclue (`10` l. 344) | S17 | Garder alias et date des chiffres ; retirer pastille et ancienneté | product-owner | oui |
+| E02b-Q4 | Badges sans date (S13, S23) ; `08` RG4 : défaut bloquant ; mention « INFLUXX ne se prononce pas sur l'authenticité » non déplaçable (`08` RG10) absente | Libellés | « {badge} · {réseau}, le {date} » et la mention sous S22 | product-owner | oui |
+| E02b-Q5 | Pastille « 93 » (deux premiers caractères de l'alias) contre `17` §7.1 règle 2 (aucun avatar, aucune initiale, aucune pastille stable) ; « Sur INFLUXX depuis novembre 2026 » : non servi, date d'inscription exclue (`10` l. 344) | S17 | Garder alias et date des chiffres ; retirer pastille et ancienneté | product-owner | oui |
 | E02b-Q6 | « Nouvelle sélection… » dans une liste déroulante, sans formulaire ; changer de liste quand le profil est déjà dans une autre | S37 | Choix = champ nom et « Créer la sélection » dans l'encadré ; l'état suit la liste choisie | expert-ux | oui |
 | E02b-Q7 | Point de vigilance (RG42) absent de la maquette | Règle perdue | Ligne après S18, icône `circle-alert` | expert-ux | oui |
 | E02b-Q8 | Sous 1024 px, l'encadré est masqué : choix de liste, phrase des coûts et demande de sélection disparaissent ; RG61 : permanente | Fonctions perdues sur téléphone | Reporter S37, S40, S41 en fin de page sous 1024 px | expert-ux | oui |
 | E02b-Q9 | Région en nom (« Bruxelles-Capitale ») ; aucune liste de noms (EC-L3F-11-1, L3FU-6) | S10 | Liste de noms FR/EN, ou pays seul en attendant | architecte | non |
 | E02b-Q10 | Exclusivité et contrepartie non monétaire servies, absentes de la maquette ; CA6 : mêmes champs que la carte | S34 | Deux lignes ajoutées à « Conditions » | expert-ux | oui |
 | E02b-Q11 | Portée et engagement vérifié servis, absents de S24 (`07` RG48, RG113) | S24 | Les ajouter après les trois métriques | expert-matching | oui |
-| E02b-Q12 | « Chiffres constatés par INFLUX le 22 novembre 2026 » : date du badge, pas du constat des chiffres ; date exacte dans une raison (RG41 règle 2 : vérifiable sur la page) | Texte S18 | Utiliser `figuresMeasuredAt` de la ligne | expert-matching | non |
+| E02b-Q12 | « Chiffres constatés par INFLUXX le 22 novembre 2026 » : date du badge, pas du constat des chiffres ; date exacte dans une raison (RG41 règle 2 : vérifiable sur la page) | Texte S18 | Utiliser `figuresMeasuredAt` de la ligne | expert-matching | non |

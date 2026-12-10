@@ -219,7 +219,7 @@ describe("RUG-07: the head, the sentence and the gestures of each state (E18-Q7,
     expect(recordMetaOf(campaign({ status: "draft" }))).toBeNull();
   });
 
-  it("says a pause by its origin, INFLUX without a name, neutral when the answer does not attribute it", () => {
+  it("says a pause by its origin, INFLUXX without a name, neutral when the answer does not attribute it", () => {
     expect(recordSentenceOf(BASE)).toBe("published");
     expect(recordSentenceOf(campaign({ status: "closed" }))).toBe("closed");
     expect(
@@ -362,7 +362,7 @@ describe("RUG-07: the history (C53, E18.1-CA10, RU-37)", () => {
     ]);
   });
 
-  it("tells a pause of INFLUX without a name and none whose origin is not served", () => {
+  it("tells a pause of INFLUXX without a name and none whose origin is not served", () => {
     expect(
       campaignHistoryOf(
         campaign({

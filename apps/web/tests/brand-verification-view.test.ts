@@ -527,7 +527,7 @@ describe("the translation files of the brand verification (06 RG50, RG84; fiche 
       }
     }
     expect(frBrandProfile.layer.internal).toBe(
-      "Visible uniquement par l'équipe INFLUX.",
+      "Visible uniquement par l'équipe INFLUXX.",
     );
   });
 

@@ -1,9 +1,9 @@
 // The e-mails `account.welcome_advertiser` and `account.welcome_creator` (05 RG86, RG76; 16 RG90).
-// Queued P1 at the creation of the account and written by the worker at consumption from INFLUX's
+// Queued P1 at the creation of the account and written by the worker at consumption from INFLUXX's
 // translation files (src/locales/<language>/email.json); Brevo only carries them (16 RG67, D69).
 // One text per role, in the account's language, whatever the marketing consent; no promotional
 // content (RG86), no amount nor percentage (D48), no link of any kind (D69: the RG158 output check
-// holds on every e-mail INFLUX writes), no name, no address.
+// holds on every e-mail INFLUXX writes), no name, no address.
 import type { UiLocale } from "@influx/contracts/auth";
 import english from "../../locales/en/email.json" with { type: "json" };
 import french from "../../locales/fr/email.json" with { type: "json" };

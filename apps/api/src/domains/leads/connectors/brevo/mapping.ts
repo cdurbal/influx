@@ -1,7 +1,7 @@
-// The mapping of an INFLUX account to a Brevo contact (docs/mvp/16 §M4, RG141 to RG143, with the
+// The mapping of an INFLUXX account to a Brevo contact (docs/mvp/16 §M4, RG141 to RG143, with the
 // acquisition attributes of EC-11) and the output check of every body sent to Brevo (16 RG137):
 // a name outside the closed lists below REFUSES the call; nothing is ever cleaned silently.
-// RG142: a field absent from INFLUX is sent empty (""), never filled with an invented value; the
+// RG142: a field absent from INFLUXX is sent empty (""), never filled with an invented value; the
 // defaults are those of the §M4 table itself.
 import type {
   BrandProfileAttributes,
@@ -93,7 +93,7 @@ const TRANSACTIONAL_BODY_FIELDS = new Set([
   "tags",
 ]);
 export const TRANSACTIONAL_PARAMS = ["LANGUAGE"] as const;
-/** Operation 6 of an e-mail written by INFLUX itself (16 RG67): its text, no template. */
+/** Operation 6 of an e-mail written by INFLUXX itself (16 RG67): its text, no template. */
 const RENDERED_TRANSACTIONAL_BODY_FIELDS = new Set([
   "sender",
   "to",
@@ -104,7 +104,7 @@ const RENDERED_TRANSACTIONAL_BODY_FIELDS = new Set([
 ]);
 /**
  * 16 RG158, RG160 point 5: anything that could be a link, whatever its form, an e-mail address
- * (`@`) or a domain name (a dot between a letter or digit and two letters: `influx.example`).
+ * (`@`) or a domain name (a dot between a letter or digit and two letters: `influxx-app.com`).
  */
 const LINK_PATTERN =
   /<a[\s>]|href\s*=|[a-z][a-z0-9+.-]*:\/\/|mailto:|www\.|@|[a-z0-9-]\.[a-z]{2,}/i;
@@ -277,7 +277,7 @@ export function checkTransactionalOutput(
 }
 
 /**
- * 16 RG137 on operation 6 of an e-mail written by INFLUX (auth.new_device, privacy.request_received):
+ * 16 RG137 on operation 6 of an e-mail written by INFLUXX (auth.new_device, privacy.request_received):
  * the names refused, sorted; a text that holds anything like a link is refused by its name too
  * (RG158, RG160).
  */

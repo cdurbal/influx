@@ -54,7 +54,7 @@ pour tout 404, sans titre ni marque, même tenus en mémoire du fil ; carte clos
 `/campagnes/[id]` d'autrui ou inconnue : un seul état (T14.3, `t14-campaigns-route.test.ts`).
 
 ## 4. RG81, RU-37, RU-23, fichiers
-- Aucun contact de la marque ; aucun commercial nommé (« votre commercial », pause `influx` = « INFLUX ») ; aucun
+- Aucun contact de la marque ; aucun commercial nommé (« votre commercial », pause `influx` = « INFLUXX ») ; aucun
   `owner` servi à la marque.
 - **C53 membre** : `actor` et `reads` **sortent du type des props**, pas seulement inutilisés (test de catalogue) ;
   lignes de `campaignHistoryOf` faites de clés et de dates servies, jamais d'un texte libre ; `reviews` sans agent
@@ -79,7 +79,7 @@ pour tout 404, sans titre ni marque, même tenus en mémoire du fil ; carte clos
 | 02 | **oui (ajouté)** | `?step=`, historique (§5) ; C24 de la référence (§1) ; bloc produit transitoire ; `flush` |
 | 04 | oui (plan) | C24 valeur, devise, tranche (D78, RU-31) ; S-1 ; bloc créateur retiré, S-7 |
 | 05 | oui (plan) | RG85 (§1) ; notice D86 (`suspended` neutre) ; carte S-5 ; badge daté S-2 |
-| 07 | **oui (ajouté)** | Valeurs internes de la marque S-3 ; C53 (§4) ; pause INFLUX sans nom (RU-37) |
+| 07 | **oui (ajouté)** | Valeurs internes de la marque S-3 ; C53 (§4) ; pause INFLUXX sans nom (RU-37) |
 | 08 | oui (plan) | Aucun montant (§2) ; RG24 (§3) ; S-2 ; S-4 ; aucun contact |
 | 09 | oui (plan) | Aperçu : `creator-view` seul, S-6, lien de marque en texte |
 | 00, 01, X1 | non | Documents ; X1 à comportement constant |

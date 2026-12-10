@@ -3,7 +3,7 @@
 
 **Mode d'emploi.** Chaque écran porte ses clés, FR et EN, dans son commit ; ce document n'écrit aucune locale. Lire le commun de l'assistant et la seule section de son écran (`Grep "^## E07.4"`). Clé : `fichier:chemin` ; `campaign:` = `campaign.json`, `brand-profile:` = `brand-profile.json`, `member:` = `member.json` (`apps/web/src/locales/{fr,en}/`). Une clé figure une fois, sous le premier écran qui la montre (E07.1 à E07.7, E12.1, E18.1, E08.1, E08.2, aperçu) ; les clés de lecture partagées par E18, E08.2 et l'aperçu sont écrites sous E18.1 (`record.*`) et E07.6 (`feed.card.*`, `preview.rows.*`). Les noms de clés neuves peuvent être ajustés au commit, pas les textes.
 - **Statuts.** « gardée » : clé et valeur de l'existant ; « nouvelle » : à créer ; « modifiée » : clé existante, valeur nouvelle ; « gelée RU-30 » : valeur de l'ouverture (`70c12594`, locales inchangées depuis), sans changement (8 clés de `campaign:`, `modele-secu.md` §1, base de RUG-T1, plus `brand-profile:badge.label`, gelée par RUI-T1) ; « retirée » : supprimée dans le commit nommé, avec son dernier appelant (la garder s'il en reste un). Une clé absente d'ici reste inchangée.
-- **Typographie.** Celle des fichiers existants. EN : orthographe britannique, guillemets “ ” dans les textes neufs, « INFLUX account manager » pour « commercial INFLUX ». `{date}` : date mise en forme par l'écran dans la langue (courte au récapitulatif, jj/mm/aaaa en FR et dd/mm/yyyy en EN, D25 ; en toutes lettres ailleurs) ; `{time}` : heure par l'écran ; listes (`{items}`, `{countries}`, `{topics}`) : `Intl.ListFormat`.
+- **Typographie.** Celle des fichiers existants. EN : orthographe britannique, guillemets “ ” dans les textes neufs, « INFLUXX account manager » pour « commercial INFLUXX ». `{date}` : date mise en forme par l'écran dans la langue (courte au récapitulatif, jj/mm/aaaa en FR et dd/mm/yyyy en EN, D25 ; en toutes lettres ailleurs) ; `{time}` : heure par l'écran ; listes (`{items}`, `{countries}`, `{topics}`) : `Intl.ListFormat`.
 - **Bornes tenues.** Aucun montant, taux, net, tarif ni « € » (D48, D78) ; aucun délai de traitement chiffré (D94, RU-29 : ni « sous 1 jour ouvré » ni durée de revue) ; aucun nom de commercial avant la relation (RU-37) ; aucune promesse du Lot 4 (candidature, messagerie, « votre commercial vous présente les candidatures », F0 Q7) ; aucune mémoire après rechargement promise (P E07-Q6) ; jamais un nom de fichier ; le mot « soumettre » devient « envoyer » côté marque (S24 de `E07b`).
 - **Jours restants** (E18-Q12, `record.daysLeft`, `feed.card.daysLeft*`) : différence de dates civiles, calculée par l'écran ; 0 = « Dernier jour ». Ce sont des échéances de candidature, jamais un délai de traitement.
 
@@ -39,9 +39,9 @@ Recopiées sans changement, FR et EN, sous l'écran qui les montre ; texte entie
 ## Maquettes non reprises
 Déjà arbitrées (P, B, S, `06b` §8) ; aucun de ces textes n'est écrit :
 - « sous 1 jour ouvré » et « réponse sous 1 jour ouvré » (E07b S03, S04, E07.7-S03 ; E12 S09, S20 ; E18 S08, S22) : RU-29, D94 ; remplacés par des formules sans chiffre.
-- « Public : visible des créateurs une fois la campagne ouverte » (E07a S17, E07c) : clé `layer.public` gelée ; « Visible uniquement par vous et l'équipe INFLUX, jamais par un créateur » (E07c, E18 S20) : `layer.internal` et `form.internalNotice` gelées ; « Commission incluse, précisée par votre commercial. Les montants se négocient avec lui. » (E07c, E18 S14, S20) : `budget.bandBrand` et `budget.negotiate` gelées.
-- « montant à négocier avec votre commercial », « Montant à négocier avec votre commercial INFLUX. » (E08 S05, S11) : `budget.negotiate` (D48).
-- « {prénom I.} · votre commercial INFLUX » (E18 S23) : aucun nom avant la relation (RU-37, E18-Q2).
+- « Public : visible des créateurs une fois la campagne ouverte » (E07a S17, E07c) : clé `layer.public` gelée ; « Visible uniquement par vous et l'équipe INFLUXX, jamais par un créateur » (E07c, E18 S20) : `layer.internal` et `form.internalNotice` gelées ; « Commission incluse, précisée par votre commercial. Les montants se négocient avec lui. » (E07c, E18 S14, S20) : `budget.bandBrand` et `budget.negotiate` gelées.
+- « montant à négocier avec votre commercial », « Montant à négocier avec votre commercial INFLUXX. » (E08 S05, S11) : `budget.negotiate` (D48).
+- « {prénom I.} · votre commercial INFLUXX » (E18 S23) : aucun nom avant la relation (RU-37, E18-Q2).
 - « Votre commercial vous présente les candidatures… », « Les mises en relation arrivent avec la messagerie » (E07.7-S04, E18 S24), « La candidature ouvrira avec la messagerie » (E08.2-S11) : promesses du Lot 4, retirées (F0 Q7, E07-Q25) ; remplacées par `record.noApplication`, `application.validationNotice`, `budget.negotiate`.
 - « Voir mon profil de marque » (E07b S05, profil en validation) : pas de lien en `pending_review` (B §3). « Votre commercial a demandé une correction : {champ} » (E18 S21) : le champ n'est pas servi, phrase sans champ.
 - « Close », « clos » (E07b, E18 S04, S22, S32) : « Clôturée » partout (E18-Q3). « En relecture » (E18 S22) : « En cours de validation » (E18-Q9). « Closes le {date} » (E18 S11, E08 S05) : « Candidatures closes depuis le {date} » (E18-Q12, RG72).
@@ -56,7 +56,7 @@ Déjà arbitrées (P, B, S, `06b` §8) ; aucun de ces textes n'est écrit :
 **Textes de maquette contraires à une règle, non arbitrés : à signaler à P, non écrits** (choix le plus sûr, relus à F1) :
 | ID | Maquette | Règle | Écrit |
 |---|---|---|---|
-| EC-RUG-01-1 | « personne d'autre que vous ne le voit avant l'envoi » (E07a S06 ; E12 S19) | RG7 : INFLUX relit avant de publier (précédent EC-RUF-01-4) | « aucun créateur ne le voit » (`status.draft`, `list.draftHint`) |
+| EC-RUG-01-1 | « personne d'autre que vous ne le voit avant l'envoi » (E07a S06 ; E12 S19) | RG7 : INFLUXX relit avant de publier (précédent EC-RUF-01-4) | « aucun créateur ne le voit » (`status.draft`, `list.draftHint`) |
 | EC-RUG-01-2 | « Vous reprendrez à cette étape » (E07a S11) | RU-32 : reprise à la première étape incomplète | « Vous pourrez reprendre depuis “Mes campagnes” » (`wizard.leaveNotice`) |
 | EC-RUG-01-3 | « Un {format} de moins · de plus » (E07a E07.2-S03) | genre grammatical des formats, non traduisible par morceaux (RU-14) | « Diminuer · Augmenter le nombre de {format} » |
 | EC-RUG-01-4 | « Choisir une thématique… » (E07a E07.3) | existant et RUF : « Ajouter … » pour les listes à puces | « Ajouter une thématique… » |
@@ -67,7 +67,7 @@ Déjà arbitrées (P, B, S, `06b` §8) ; aucun de ces textes n'est écrit :
 ## À constater par les écrans (aucun texte ne le règle)
 - **05, E07.6** : la carte C48 montre la date de l'échéance (`feed.card.deadline`), le fil (08) les jours restants (`feed.card.daysLeft*`) : même composant, deux propriétés ; le badge garde sa date (S-2).
 - **06, E12.1** : la ligne d'un brouillon ne porte ni « Reprendre » ni « Consulter » (la ligne entière est le lien, E12-Q9) : `list.resume`, `list.view` partent.
-- **07, E18.1** : la pause d'INFLUX sans nom et la pause sans origine servie n'ont aucun bouton ; la barre basse n'est pas dessinée.
+- **07, E18.1** : la pause d'INFLUXX sans nom et la pause sans origine servie n'ont aucun bouton ; la barre basse n'est pas dessinée.
 - **Limites des lectures** : `creator-view` ne sert aucun commercial, aucun contact, aucun site, aucun nom de fichier ; aucun texte ci-dessous ne les suppose.
 
 ## Commun, assistant de campagne (02 ; E07.1 à E07.5)
@@ -87,9 +87,9 @@ Cadre C41, enregistrement, états. `{minutes}` : 15, puis la somme des étapes r
 | `campaign:wizard.untitled` | `Sans titre` | `Untitled` | nouvelle | nom du brouillon sans titre (tête, colonne) |
 | `campaign:status.label.draft` | `Brouillon` | `Draft` | gardée |  |
 | `campaign:status.label.rejected` | `À corriger` | `To correct` | gardée | badge C13 « À corriger » (E07-Q18) |
-| `campaign:status.draft` | `Brouillon enregistré automatiquement. Aucun créateur ne le voit tant que vous ne l'avez pas envoyé à INFLUX.` | `Draft saved automatically. No creator sees it until you send it to INFLUX.` | modifiée | EC-RUG-01-1 ; « soumis » devient « envoyé » |
+| `campaign:status.draft` | `Brouillon enregistré automatiquement. Aucun créateur ne le voit tant que vous ne l'avez pas envoyé à INFLUXX.` | `Draft saved automatically. No creator sees it until you send it to INFLUXX.` | modifiée | EC-RUG-01-1 ; « soumis » devient « envoyé » |
 | `campaign:status.rejected` | `Votre campagne n'a pas été publiée : {reason}` | `Your campaign was not published: {reason}` | gardée | motif en C17 sous la tête ; `{reason}` : `rejection.*` |
-| `campaign:status.rejectedNoReason` | `Votre campagne n'a pas été publiée. Corrigez-la, puis envoyez-la de nouveau à INFLUX.` | `Your campaign was not published. Correct it, then send it to INFLUX again.` | modifiée | « soumettre » devient « envoyer » |
+| `campaign:status.rejectedNoReason` | `Votre campagne n'a pas été publiée. Corrigez-la, puis envoyez-la de nouveau à INFLUXX.` | `Your campaign was not published. Correct it, then send it to INFLUXX again.` | modifiée | « soumettre » devient « envoyer » |
 | `campaign:wizard.progress` | `Étape {step, number} sur {total, number}` | `Step {step, number} of {total, number}` | nouvelle | E07a S04 |
 | `campaign:wizard.review` | `Vérification` | `Review` | nouvelle | suite de la jauge sur E07.6 ; ligne de la colonne : `review.title` |
 | `campaign:wizard.segment` | `Étape {step, number} : {title}, {state, select, current {en cours} done {faite} gap {à compléter} other {à venir}}` | `Step {step, number}: {title}, {state, select, current {current} done {done} gap {to complete} other {to come}}` | nouvelle | états de B §1 : `current`, `done`, `gap`, `todo` (= `other`) ; E07a S07 |
@@ -113,7 +113,7 @@ Cadre C41, enregistrement, états. `{minutes}` : 15, puis la somme des étapes r
 | `campaign:form.steps.1.lead` | `Ce que vous proposez, et sur quel produit. Environ {minutes, number} min.` | `What you offer, and for which product. About {minutes, number} min.` | nouvelle | E07a S16 ; `{minutes}` lu de la table des étapes (5) |
 | `campaign:form.steps.2.lead` | `Les contenus demandés et ce que vous ferez de ces contenus. Environ {minutes, number} min.` | `The content you ask for and what you will do with it. About {minutes, number} min.` | nouvelle | 3 |
 | `campaign:form.steps.3.lead` | `Les créateurs que vous cherchez, par leur audience. Environ {minutes, number} min.` | `The creators you are looking for, through their audience. About {minutes, number} min.` | nouvelle | 2 |
-| `campaign:form.steps.4.lead` | `Le produit envoyé, puis votre budget, qui reste entre vous et INFLUX. Environ {minutes, number} min.` | `The product you send, then your budget, which stays between you and INFLUX. About {minutes, number} min.` | nouvelle | 2 |
+| `campaign:form.steps.4.lead` | `Le produit envoyé, puis votre budget, qui reste entre vous et INFLUXX. Environ {minutes, number} min.` | `The product you send, then your budget, which stays between you and INFLUXX. About {minutes, number} min.` | nouvelle | 2 |
 | `campaign:form.steps.5.lead` | `Les dates, dans l'ordre où elles arrivent. Environ {minutes, number} min.` | `The dates, in the order they come. About {minutes, number} min.` | nouvelle | 3 |
 | `campaign:save.saving` | `Enregistrement…` | `Saving…` | gardée |  |
 | `campaign:save.failedTitle` | `Votre saisie n'est pas encore enregistrée` | `Your entry is not saved yet` | gardée |  |
@@ -131,7 +131,7 @@ Cadre C41, enregistrement, états. `{minutes}` : 15, puis la somme des étapes r
 | `campaign:field.format` | `Format` | `Format` | gardée |  |
 | `campaign:layer.public` | `Publié : visible des créateurs.` | `Published: visible to creators.` | gelée RU-30 | titre de chaque bloc public des étapes 1, 2, 3, 5 et du bloc produit de 4 (C14 `wrap`, `aria-describedby`) |
 | `campaign:layer.internal` | `Interne : jamais publié.` | `Internal: never published.` | gelée RU-30 | titre de chaque C24 (référence, valeur du produit, devise, tranche) |
-| `campaign:form.internalNotice` | `Cet encart n'est jamais publié : seuls vous et votre commercial INFLUX le voient.` | `This box is never published: only you and your INFLUX account manager see it.` | gelée RU-30 | corps de chaque C24 |
+| `campaign:form.internalNotice` | `Cet encart n'est jamais publié : seuls vous et votre commercial INFLUXX le voient.` | `This box is never published: only you and your INFLUXX account manager see it.` | gelée RU-30 | corps de chaque C24 |
 | `campaign:fieldErrors.required` | `À renseigner ou à corriger avant d'envoyer la campagne.` | `To fill in or correct before sending the campaign.` | modifiée | « soumettre » devient « envoyer » |
 | `account:offline` | `Vous êtes hors ligne. Reconnectez-vous à Internet pour enregistrer vos modifications.` | `You are offline. Reconnect to the Internet to save your changes.` | gardée | C17 en tête du cadre (B §7) |
 | `campaign:form.step` | `Étape {step} sur {total}` | `Step {step} of {total}` | retirée | 02 : remplacée par `wizard.progress` |
@@ -144,7 +144,7 @@ Cadre C41, enregistrement, états. `{minutes}` : 15, puis la somme des étapes r
 | `campaign:form.steps.1.question` | `Qu'est-ce que vous proposez, et sur quoi ?` | `What are you offering, and what is it about?` | retirée |  |
 | `campaign:form.steps.2.question` | `Qu'est-ce que le créateur doit produire, et qu'en ferez-vous ?` | `What must the creator produce, and what will you do with it?` | retirée |  |
 | `campaign:form.steps.3.question` | `Quelle audience visez-vous ?` | `Which audience are you aiming at?` | retirée |  |
-| `campaign:form.steps.4.question` | `Combien payez-vous par créateur, commission INFLUX incluse ?` | `How much do you pay per creator, INFLUX commission included?` | retirée |  |
+| `campaign:form.steps.4.question` | `Combien payez-vous par créateur, commission INFLUXX incluse ?` | `How much do you pay per creator, INFLUXX commission included?` | retirée |  |
 | `campaign:form.steps.5.question` | `Quand, et que doit envoyer un créateur ?` | `When, and what must a creator send?` | retirée |  |
 | `campaign:form.locked` | `Cette campagne n'est plus modifiable : elle est en cours d'examen ou déjà publiée.` | `This campaign can no longer be edited: it is under review or already published.` | retirée | 07 : avec la fiche transitoire (campagne figée = E18) |
 
@@ -189,7 +189,7 @@ Photos de la campagne (fix-11, D99) : clés `campaign:photos.*`, toutes nouvelle
 | Clé | FR | EN | Statut | Note |
 |---|---|---|---|---|
 | `campaign:photos.title` | `Photos de la campagne` | `Campaign photos` | nouvelle (fix-11) | étiquette du groupe, après le résumé public, suivie de « (facultatif) » (fix-13) |
-| `campaign:photos.notice` | `Les photos sont examinées avec la campagne par l'équipe INFLUX. N'y montrez ni coordonnées ni prix.` | `The photos are reviewed with the campaign by the INFLUX team. Show no contact details and no price in them.` | nouvelle (fix-11) | RG45, D78 ; lue par la tuile de dépôt |
+| `campaign:photos.notice` | `Les photos sont examinées avec la campagne par l'équipe INFLUXX. N'y montrez ni coordonnées ni prix.` | `The photos are reviewed with the campaign by the INFLUXX team. Show no contact details and no price in them.` | nouvelle (fix-11) | RG45, D78 ; lue par la tuile de dépôt |
 | `campaign:photos.help` | `PNG, JPEG ou WebP, 8 Mo au plus, 320 px au moins sur le plus grand côté. Les informations cachées du fichier (lieu, appareil) sont retirées au dépôt.` | `PNG, JPEG or WebP, 8 MB at most, 320 px at least on the longest side. The hidden information of the file (place, device) is removed on upload.` | nouvelle (fix-11), modifiée (fix-13) | formats et retrait des métadonnées ; « Facultatif. » retiré, dit par le titre |
 | `campaign:photos.count` | `{count, plural, =0 {Aucune photo déposée} one {# photo déposée} other {# photos déposées}} sur 3` | `{count, plural, =0 {No photo uploaded} one {# photo uploaded} other {# photos uploaded}} of 3` | nouvelle (fix-11) | trois au plus (D99) |
 | `campaign:photos.full` | `Vous avez déposé 3 photos, le maximum : retirez-en une pour en changer.` | `You have uploaded 3 photos, the maximum: remove one to change it.` | nouvelle (fix-11) | tuile absente à trois |
@@ -223,7 +223,7 @@ Un `fieldset` par réseau coché ; le groupe « Contenus livrés à la marque »
 | `campaign:fields.usageRightsTerritories.add` | `Ajouter un pays…` | `Add a country…` | gardée |  |
 | `campaign:fields.exclusivity.label` | `Exclusivité sectorielle demandée` | `Sector exclusivity requested` | gardée |  |
 | `campaign:fields.contentReviewDelay.label` | `Délai de validation des contenus` | `Time to review the content` | gardée |  |
-| `campaign:fields.contentReviewDelay.help` | `Vous vous engagez à répondre sous ce délai. INFLUX ne reçoit et ne valide aucun livrable.` | `You commit to answer within this time. INFLUX does not receive or validate any deliverable.` | gardée | dit que INFLUX ne reçoit aucun livrable ; la phrase de la maquette ne le dit pas |
+| `campaign:fields.contentReviewDelay.help` | `Vous vous engagez à répondre sous ce délai. INFLUXX ne reçoit et ne valide aucun livrable.` | `You commit to answer within this time. INFLUXX does not receive or validate any deliverable.` | gardée | dit que INFLUXX ne reçoit aucun livrable ; la phrase de la maquette ne le dit pas |
 | `campaign:field.line` | `Ligne {number}` | `Line {number}` | retirée | 03 : avec `DeliverablesField` |
 | `campaign:field.addLine` | `Ajouter un livrable` | `Add a deliverable` | retirée | 03 |
 | `campaign:field.removeLine` | `Retirer le livrable {number}` | `Remove deliverable {number}` | retirée | 03 |
@@ -259,7 +259,7 @@ Listes à puces C23 (pays, langues, thématiques), tailles, âges, genre. Descri
 | `campaign:fields.audienceBands.label` | `Taille d'audience souhaitée` | `Audience size wished` | gardée |  |
 | `campaign:fields.audienceBands.help` | `En tranches, jamais un nombre exact.` | `As bands, never an exact number.` | gardée |  |
 | `campaign:fields.audienceAgeBands.label` | `Tranches d'âge de l'audience` | `Age bands of the audience` | gardée |  |
-| `campaign:fields.audienceAgeBands.help` | `Aucune tranche en dessous de 18 ans : INFLUX n'ouvre pas ce sujet.` | `No band under 18: INFLUX does not open this subject.` | gardée | aucune tranche sous 18 ans |
+| `campaign:fields.audienceAgeBands.help` | `Aucune tranche en dessous de 18 ans : INFLUXX n'ouvre pas ce sujet.` | `No band under 18: INFLUXX does not open this subject.` | gardée | aucune tranche sous 18 ans |
 | `campaign:fields.audienceGender.label` | `Répartition de genre de l'audience` | `Gender split of the audience` | gardée |  |
 | `campaign:fields.audienceGender.help` | `Facultatif. Elle décrit l'audience, jamais le créateur ; sans choix, elle est indifférente.` | `Optional. It describes the audience, never the creator; without a choice, it is no preference.` | gardée |  |
 | `campaign:form.blocks.audienceMore` | `Précisions facultatives` | `Optional details` | retirée | 03 : remplacée par `wizard.fold` |
@@ -277,14 +277,14 @@ Produit envoyé (bloc public), nature de la rémunération et nombre de créateu
 | `campaign:fields.creatorKeepsProduct.help` | `Un produit à rendre n'est pas une rémunération.` | `A product to be returned is not a payment.` | gardée |  |
 | `campaign:fields.shippingCostsBorneBy.label` | `Frais d'envoi et de retour` | `Shipping and return costs` | gardée |  |
 | `campaign:fields.productValueBand.label` | `Valeur du produit envoyé` | `Value of the product sent` | gardée |  |
-| `campaign:fields.productValueBand.help` | `En tranche, jamais une valeur exacte. Seul votre commercial INFLUX la voit.` | `As a band, never an exact value. Only your INFLUX account manager sees it.` | gardée | relue : jamais « visible d'un créateur » (S §1) |
+| `campaign:fields.productValueBand.help` | `En tranche, jamais une valeur exacte. Seul votre commercial INFLUXX la voit.` | `As a band, never an exact value. Only your INFLUXX account manager sees it.` | gardée | relue : jamais « visible d'un créateur » (S §1) |
 | `campaign:fields.currency.label` | `Devise de la campagne` | `Campaign currency` | gardée |  |
 | `campaign:fields.currency.help` | `Une seule devise pour toute la campagne : elle sert à la valeur du produit et au budget.` | `One currency for the whole campaign: it serves the value of the product and the budget.` | gardée |  |
 | `campaign:fields.remunerationKind.label` | `Nature de la rémunération` | `Nature of the compensation` | gardée |  |
 | `campaign:fields.budgetBand.label` | `Tranche de budget par créateur` | `Budget band per creator` | gardée |  |
-| `campaign:budget.bandBrand` | `Tranche de budget par créateur : ce que vous payez au total, commission INFLUX incluse. Seul votre commercial INFLUX la voit.` | `Budget band per creator: the total amount you pay, INFLUX commission included. Only your INFLUX account manager sees it.` | gelée RU-30 | dans le C24 ; remplace « Commission incluse, précisée par votre commercial. Les montants se négocient avec lui. » |
+| `campaign:budget.bandBrand` | `Tranche de budget par créateur : ce que vous payez au total, commission INFLUXX incluse. Seul votre commercial INFLUXX la voit.` | `Budget band per creator: the total amount you pay, INFLUXX commission included. Only your INFLUXX account manager sees it.` | gelée RU-30 | dans le C24 ; remplace « Commission incluse, précisée par votre commercial. Les montants se négocient avec lui. » |
 | `campaign:budget.negotiate` | `À négocier avec votre commercial.` | `To be negotiated with your account manager.` | gelée RU-30 | aussi sur la carte, E18, E08.2, aperçu (S-4) |
-| `campaign:budget.internalPilot` | `Votre budget n'est jamais publié : seul votre commercial INFLUX le voit.` | `Your budget is never published: only your INFLUX account manager sees it.` | gardée | relue : « n'est jamais publié » (S §1) |
+| `campaign:budget.internalPilot` | `Votre budget n'est jamais publié : seul votre commercial INFLUXX le voit.` | `Your budget is never published: only your INFLUXX account manager sees it.` | gardée | relue : « n'est jamais publié » (S §1) |
 | `campaign:budget.giftOnly` | `Dotation seule : aucune tranche de budget n'est demandée. La valeur du produit se renseigne à l'étape 1.` | `Gifted product only: no budget band is asked. The value of the product is entered in step 1.` | gardée | C17 information à la place de la tranche (dotation seule) |
 | `campaign:budget.chooseCurrency` | `Choisissez d'abord la devise.` | `Choose the currency first.` | gardée | aide liée à la liste désactivée |
 | `campaign:fields.creatorsWanted.label` | `Nombre de créateurs recherchés` | `Number of creators wanted` | gardée |  |
@@ -333,7 +333,7 @@ Ordre : tête, notice D86, manques C20, carte, récapitulatif, déclaration RG85
 | Clé | FR | EN | Statut | Note |
 |---|---|---|---|---|
 | `campaign:review.title` | `Vérifier et envoyer` | `Review and send` | nouvelle | `h1` et ligne de la colonne ; E07b S03 |
-| `campaign:review.lead` | `Relisez votre campagne. Un commercial INFLUX la relit avant de l'ouvrir aux créateurs.` | `Read your campaign through. An INFLUX account manager reviews it before it opens to creators.` | nouvelle | sans « sous 1 jour ouvré » (RU-29) |
+| `campaign:review.lead` | `Relisez votre campagne. Un commercial INFLUXX la relit avant de l'ouvrir aux créateurs.` | `Read your campaign through. An INFLUXX account manager reviews it before it opens to creators.` | nouvelle | sans « sous 1 jour ouvré » (RU-29) |
 | `campaign:review.profile.unpublished` | `Vous pourrez faire valider cette campagne une fois votre profil publié.` | `You will be able to have this campaign validated once your profile is published.` | nouvelle | D86 (3) ; `draft`, `rejected` : C17 avertissement, avec le lien ci-dessous |
 | `campaign:review.profile.complete` | `Compléter mon profil de marque` | `Complete my brand profile` | nouvelle | lien C11 vers les manques du profil |
 | `campaign:review.profile.pending` | `Votre profil de marque est en cours de validation. Vous pourrez faire valider cette campagne une fois votre profil publié.` | `Your brand profile is being reviewed. You will be able to have this campaign validated once your profile is published.` | nouvelle | `pending_review` : C17 information, sans lien, sans délai |
@@ -362,7 +362,7 @@ Ordre : tête, notice D86, manques C20, carte, récapitulatif, déclaration RG85
 | `campaign:review.productLine` | `{sent, select, yes {Produit envoyé, {keeps, select, yes {conservé par le créateur} other {à rendre par le créateur}}, {shipping, select, brand {envoi à votre charge} other {envoi à la charge du créateur}}} other {Aucun produit envoyé}}` | `{sent, select, yes {Product sent, {keeps, select, yes {kept by the creator} other {to be returned by the creator}}, {shipping, select, brand {shipping at your cost} other {shipping at the creator's cost}}} other {No product sent}}` | nouvelle | E07-Q22 : une phrase ICU entière, jamais composée par morceaux |
 | `campaign:review.perCreator` | `{band} par créateur` | `{band} per creator` | nouvelle | `{band}` : `price_band.*` (devise incluse) ; ligne interne |
 | `campaign:review.creatorsCount` | `{count, plural, one {# créateur} other {# créateurs}}` | `{count, plural, one {# creator} other {# creators}}` | nouvelle |  |
-| `campaign:review.internalLegend` | `Les lignes marquées « Interne » ne sont jamais publiées : seuls vous et votre commercial INFLUX les voient.` | `Lines marked “Internal” are never published: only you and your INFLUX account manager see them.` | nouvelle | légende en `aria-describedby` des lignes `layer.internal` (S §7) |
+| `campaign:review.internalLegend` | `Les lignes marquées « Interne » ne sont jamais publiées : seuls vous et votre commercial INFLUXX les voient.` | `Lines marked “Internal” are never published: only you and your INFLUXX account manager see them.` | nouvelle | légende en `aria-describedby` des lignes `layer.internal` (S §7) |
 | `campaign:review.dates.applications` | `Candidatures` | `Applications` | nouvelle | E07b S18 |
 | `campaign:review.dates.delivery` | `Livraison` | `Delivery` | nouvelle |  |
 | `campaign:review.dates.publication` | `Publication` | `Publication` | nouvelle |  |
@@ -370,14 +370,14 @@ Ordre : tête, notice D86, manques C20, carte, récapitulatif, déclaration RG85
 | `campaign:review.dates.range` | `du {from} au {to}` | `from {from} to {to}` | nouvelle |  |
 | `campaign:review.dates.unspecified` | `non précisée` | `not specified` | nouvelle | date de livraison facultative |
 | `campaign:review.toComplete` | `À compléter : {field}` | `To complete: {field}` | nouvelle | `{field}` : nom du champ à initiale minuscule, par l'écran |
-| `campaign:publish.sensitiveNotice` | `La catégorie de ce produit appelle une relecture plus attentive par INFLUX avant l'ouverture aux créateurs.` | `This product category calls for a closer review by INFLUX before the campaign opens to creators.` | modifiée | S §1 : ni chiffre ni durée ni second avis ; côté marque seul (E07.6, E07.7, E12, E18), jamais dans C48, l'aperçu ni E08 (RG98) |
+| `campaign:publish.sensitiveNotice` | `La catégorie de ce produit appelle une relecture plus attentive par INFLUXX avant l'ouverture aux créateurs.` | `This product category calls for a closer review by INFLUXX before the campaign opens to creators.` | modifiée | S §1 : ni chiffre ni durée ni second avis ; côté marque seul (E07.6, E07.7, E12, E18), jamais dans C48, l'aperçu ni E08 (RG98) |
 | `campaign:publish.declarationRequired` | `Cochez cette déclaration pour envoyer la campagne.` | `Tick this declaration to send the campaign.` | modifiée | RG85 ; erreur de la case |
 | `campaign:publish.busy` | `Envoi en cours…` | `Sending…` | gardée | libellé du bouton pendant l'envoi, `aria-disabled` |
 | `campaign:publish.unavailable` | `La campagne n'a pas pu être envoyée pour le moment. Réessayez dans un instant.` | `The campaign could not be sent right now. Try again in a moment.` | modifiée | S24 |
 | `campaign:publish.unsaved` | `Votre dernière saisie n'est pas encore enregistrée. Attendez la fin de l'enregistrement, puis envoyez à nouveau.` | `Your last entry is not saved yet. Wait for the save to finish, then send again.` | modifiée |  |
 | `campaign:publish.invalid` | `Corrigez d'abord {count, plural, one {le champ refusé} other {les champs refusés}}, puis envoyez à nouveau :` | `First correct {count, plural, one {the field that was refused} other {the fields that were refused}}, then send again:` | modifiée |  |
 | `campaign:publish.locked` | `Cette campagne n'est plus modifiable : elle ne peut pas être envoyée à nouveau.` | `This campaign can no longer be edited: it cannot be sent again.` | modifiée |  |
-| `campaign:review.send` | `Envoyer à INFLUX pour validation` | `Send to INFLUX for review` | nouvelle | E07b S21 |
+| `campaign:review.send` | `Envoyer à INFLUXX pour validation` | `Send to INFLUXX for review` | nouvelle | E07b S21 |
 | `campaign:review.back` | `Revenir à l'étape 5` | `Back to step 5` | nouvelle | seul retour avec profil non publié |
 | `campaign:review.afterSend` | `Après l'envoi, la campagne n'est plus modifiable pendant la relecture.` | `Once sent, the campaign can no longer be edited during the review.` | nouvelle | E07b S23 |
 | `campaign:review.draftKept` | `Votre brouillon reste enregistré et modifiable.` | `Your draft stays saved and editable.` | nouvelle |  |
@@ -386,7 +386,7 @@ Ordre : tête, notice D86, manques C20, carte, récapitulatif, déclaration RG85
 | `campaign:publish.ready` | `Toutes les informations obligatoires sont renseignées : vous pouvez soumettre votre campagne.` | `All the required information is filled in: you can submit your campaign.` | retirée | 05 |
 | `campaign:publish.listTitle` | `À compléter avant de soumettre` | `To complete before submitting` | retirée | 05 |
 | `campaign:publish.button` | `Soumettre ma campagne` | `Submit my campaign` | retirée | 05 : remplacée par `review.send` |
-| `campaign:publish.explain` | `Un commercial INFLUX relit la campagne avant sa publication. Une fois soumise, elle n'est plus modifiable pendant l'examen.` | `An INFLUX account manager reviews the campaign before it is published. Once submitted, it cannot be edited during the review.` | retirée | 05 : remplacée par `review.lead` |
+| `campaign:publish.explain` | `Un commercial INFLUXX relit la campagne avant sa publication. Une fois soumise, elle n'est plus modifiable pendant l'examen.` | `An INFLUXX account manager reviews the campaign before it is published. Once submitted, it cannot be edited during the review.` | retirée | 05 : remplacée par `review.lead` |
 | `campaign:publish.submittedTitle` | `Votre campagne est soumise.` | `Your campaign is submitted.` | retirée | 05 : remplacée par E07.7 |
 | `campaign:publish.submittedText` | `Elle n'est plus modifiable pendant l'examen.` | `It cannot be edited during the review.` | retirée | 05 |
 | `campaign:publish.backToList` | `Retour à mes campagnes` | `Back to my campaigns` | retirée | 05 |
@@ -401,9 +401,9 @@ Affichée une fois après l'envoi, adresse nue, `h1` focalisé ; rechargée ou q
 |---|---|---|---|---|
 | `campaign:status.label.pending_review` | `En cours de validation` | `Being reviewed` | gardée | `h1` focalisé (E07.7-S02) |
 | `campaign:sent.at` | `Envoyée aujourd'hui à {time}` | `Sent today at {time}` | nouvelle | méta du `h1` |
-| `campaign:sent.text` | `Votre campagne est envoyée à INFLUX. Un commercial la relit ; vous recevrez un e-mail à l'ouverture ou s'il faut la corriger.` | `Your campaign has been sent to INFLUX. An account manager reviews it; you will receive an e-mail when it opens or if it needs correcting.` | nouvelle | sans délai chiffré ; l'e-mail de décision existe (`campaign-decision-email.ts`) |
+| `campaign:sent.text` | `Votre campagne est envoyée à INFLUXX. Un commercial la relit ; vous recevrez un e-mail à l'ouverture ou s'il faut la corriger.` | `Your campaign has been sent to INFLUXX. An account manager reviews it; you will receive an e-mail when it opens or if it needs correcting.` | nouvelle | sans délai chiffré ; l'e-mail de décision existe (`campaign-decision-email.ts`) |
 | `campaign:sent.next.title` | `La suite` | `What happens next` | nouvelle |  |
-| `campaign:sent.next.review` | `Un commercial INFLUX relit la campagne : titre, résumé, brief, budget.` | `An INFLUX account manager reviews the campaign: title, summary, brief and budget.` | nouvelle |  |
+| `campaign:sent.next.review` | `Un commercial INFLUXX relit la campagne : titre, résumé, brief, budget.` | `An INFLUXX account manager reviews the campaign: title, summary, brief and budget.` | nouvelle |  |
 | `campaign:sent.next.open` | `Une fois validée, elle s'ouvre aux créateurs et apparaît dans leur fil jusqu'au {date}.` | `Once approved, it opens to creators and appears in their feed until {date}.` | nouvelle | `{date}` : date limite de candidature |
 | `campaign:sent.searchLink` | `Chercher des créateurs en attendant` | `Look for creators in the meantime` | nouvelle |  |
 | `campaign:sent.listLink` | `Voir mes campagnes` | `See my campaigns` | nouvelle |  |
@@ -425,7 +425,7 @@ Trois groupes (« À faire », « En cours », « Terminées »), compteur terti
 | `campaign:list.groups.running` | `En cours` | `In progress` | nouvelle |  |
 | `campaign:list.groups.done` | `Terminées` | `Finished` | nouvelle |  |
 | `campaign:list.row.missing` | `{count, plural, one {# information manquante} other {# informations manquantes}}` | `{count, plural, one {# detail missing} other {# details missing}}` | nouvelle | `missingCount` servi, jamais recalculé |
-| `campaign:list.row.pending` | `relue par un commercial INFLUX` | `being reviewed by an INFLUX account manager` | nouvelle | à la place de « réponse sous 1 jour ouvré » (RU-29) |
+| `campaign:list.row.pending` | `relue par un commercial INFLUXX` | `being reviewed by an INFLUXX account manager` | nouvelle | à la place de « réponse sous 1 jour ouvré » (RU-29) |
 | `campaign:list.row.until` | `candidatures jusqu'au {date}` | `applications until {date}` | nouvelle |  |
 | `campaign:list.row.paused` | `candidatures suspendues` | `applications on hold` | nouvelle |  |
 | `campaign:list.row.reason` | `Motif : {reason}` | `Reason: {reason}` | nouvelle | `{reason}` : `rejection.*` ; jamais « motif de votre commercial » (E12-Q5) |
@@ -435,23 +435,23 @@ Trois groupes (« À faire », « En cours », « Terminées »), compteur terti
 | `campaign:list.withdraw.actionLabel` | `Supprimer la campagne {title}` | `Delete the campaign {title}` | nouvelle (fix-6) | nom accessible, titre complet |
 | `campaign:list.withdraw.title` | `Supprimer cette campagne ?` | `Delete this campaign?` | nouvelle (fix-6) | titre du dialogue C27 |
 | `campaign:list.withdraw.lead` | `« {title} » disparaît de vos campagnes : vous ne pourrez plus l'ouvrir ni la modifier. La suppression est définitive.` | `“{title}” leaves your campaigns: you will no longer be able to open or change it. Deleting is final.` | nouvelle (fix-6) | ce qui disparaît, définitif (retrait journalisé, D99) |
-| `campaign:list.withdraw.pending` | `Elle est en cours de validation : elle sort aussi de l'examen de votre commercial INFLUX.` | `It is being reviewed: it also leaves the review of your INFLUX account manager.` | nouvelle (fix-6) | `pending_review` seulement ; sans nom ni délai (RU-29, RU-37) |
+| `campaign:list.withdraw.pending` | `Elle est en cours de validation : elle sort aussi de l'examen de votre commercial INFLUXX.` | `It is being reviewed: it also leaves the review of your INFLUXX account manager.` | nouvelle (fix-6) | `pending_review` seulement ; sans nom ni délai (RU-29, RU-37) |
 | `campaign:list.withdraw.cancel` | `Annuler` | `Cancel` | nouvelle (fix-6) | premier bouton, focus à l'ouverture |
 | `campaign:list.withdraw.confirm` | `Supprimer` | `Delete` | nouvelle (fix-6) | bouton danger, dernier |
 | `campaign:list.withdraw.busy` | `Suppression…` | `Deleting…` | nouvelle (fix-6) | pendant l'appel |
 | `campaign:list.withdraw.done` | `La campagne « {title} » est supprimée.` | `The campaign “{title}” is deleted.` | nouvelle (fix-6) | annonce polie C29 ; focus au titre de la page |
 | `campaign:list.withdraw.failed` | `La campagne n'a pas pu être supprimée. Réessayez dans un instant.` | `The campaign could not be deleted. Try again in a moment.` | nouvelle (fix-6) | C17 dans le dialogue, rien de retiré |
 | `campaign:list.withdraw.notAllowed` | `Cette campagne ne peut plus être supprimée : son état a changé. Rechargez la page pour le voir.` | `This campaign can no longer be deleted: its state has changed. Reload the page to see it.` | nouvelle (fix-6) | 409 `campaign_not_withdrawable` ; C17 dans le dialogue |
-| `campaign:list.draftHint` | `Un brouillon reste le vôtre tant que vous ne l'avez pas envoyé à INFLUX : aucun créateur ne le voit.` | `A draft stays yours until you send it to INFLUX: no creator sees it.` | nouvelle | EC-RUG-01-1 |
+| `campaign:list.draftHint` | `Un brouillon reste le vôtre tant que vous ne l'avez pas envoyé à INFLUXX : aucun créateur ne le voit.` | `A draft stays yours until you send it to INFLUXX: no creator sees it.` | nouvelle | EC-RUG-01-1 |
 | `campaign:list.profile.unpublished` | `Vous pouvez préparer vos campagnes dès maintenant. Vous pourrez les faire valider une fois votre profil de marque publié.` | `You can prepare your campaigns right now. You will be able to have them validated once your brand profile is published.` | nouvelle | `draft`, `rejected` : avec le lien `list.profile.complete` ; sans délai (RU-29) |
 | `campaign:list.profile.complete` | `Compléter mon profil de marque` | `Complete my brand profile` | nouvelle | lien C11 |
 | `campaign:list.profile.pending` | `Votre profil de marque est en cours de validation. Vous pouvez préparer vos campagnes dès maintenant ; vous pourrez les faire valider une fois votre profil publié.` | `Your brand profile is being reviewed. You can prepare your campaigns right now; you will be able to have them validated once your profile is published.` | nouvelle | `pending_review` : sans lien |
 | `campaign:list.profile.suspended` | `Votre profil de marque n'est pas publié pour le moment.` | `Your brand profile is not published for now.` | nouvelle | `suspended` : neutre, ni motif ni lien |
-| `campaign:list.empty.text` | `Une campagne décrit ce que vous proposez à des créateurs. Elle s'enregistre au fil de la saisie ; un commercial INFLUX la relit avant de l'ouvrir.` | `A campaign describes what you offer to creators. It saves as you go; an INFLUX account manager reviews it before it opens.` | modifiée | E12 S22 ; sans le détail des cinq éléments (portés par les lignes ci-dessous) |
+| `campaign:list.empty.text` | `Une campagne décrit ce que vous proposez à des créateurs. Elle s'enregistre au fil de la saisie ; un commercial INFLUXX la relit avant de l'ouvrir.` | `A campaign describes what you offer to creators. It saves as you go; an INFLUXX account manager reviews it before it opens.` | modifiée | E12 S22 ; sans le détail des cinq éléments (portés par les lignes ci-dessous) |
 | `campaign:list.empty.title` | `Votre première campagne` | `Your first campaign` | gardée |  |
 | `campaign:list.empty.offer` | `L'offre et le travail attendu` | `The offer and the work expected` | nouvelle |  |
-| `campaign:list.empty.audience` | `Les créateurs visés et votre budget, qui reste entre vous et INFLUX` | `The creators you aim at and your budget, which stays between you and INFLUX` | nouvelle |  |
-| `campaign:list.empty.calendar` | `Le calendrier, puis l'envoi à INFLUX` | `The calendar, then sending it to INFLUX` | nouvelle |  |
+| `campaign:list.empty.audience` | `Les créateurs visés et votre budget, qui reste entre vous et INFLUXX` | `The creators you aim at and your budget, which stays between you and INFLUXX` | nouvelle |  |
+| `campaign:list.empty.calendar` | `Le calendrier, puis l'envoi à INFLUXX` | `The calendar, then sending it to INFLUXX` | nouvelle |  |
 | `campaign:list.empty.duration` | `Environ {minutes, number} minutes.` | `About {minutes, number} minutes.` | nouvelle | `{minutes}` : somme de la table des étapes (15) |
 | `member:shell.accountState.state` | `Profil : {state}` | `Profile: {state}` | gardée |  |
 | `member:shell.accountState.complete` | `Compléter mon profil` | `Complete my profile` | gardée | E12 S23 ; EN « Complete my profile » confirmé |
@@ -461,7 +461,7 @@ Trois groupes (« À faire », « En cours », « Terminées »), compteur terti
 
 Gardées sans changement, valeurs aux locales : `campaign:status.label.published` (1) ; `campaign:status.label.paused` (1) ; `campaign:status.label.closed` (1). « Clôturée » partout (E18-Q3), historique compris ; « Close » et « clos » retirés de la maquette ; « Candidatures closes » reste le seul libellé de la date limite passée (`feed.closed`).
 
-Gardées sans changement, valeurs aux locales : `campaign:rejection.*` (14) ; `campaign:refusal.*` (2). RG90, inchangées (S §1). `illicit_content` et `other` finissent par « Le message de l'équipe INFLUX : » ; le message de l'agent n'est montré que pour ces deux motifs. EC-RUG-01-6 pour `refusal.fix`.
+Gardées sans changement, valeurs aux locales : `campaign:rejection.*` (14) ; `campaign:refusal.*` (2). RG90, inchangées (S §1). `illicit_content` et `other` finissent par « Le message de l'équipe INFLUXX : » ; le message de l'agent n'est montré que pour ces deux motifs. EC-RUG-01-6 pour `refusal.fix`.
 
 ## E18.1 Fiche de campagne de la marque (07)
 Fiche de la maquette complétée par l'aperçu (E18-Q6) ; clés de lecture partagées avec E08.2 sous `record.*`. Aucun nom de commercial (RU-37) ; « Reprendre » seulement si la marque a mis en pause (E18-Q7) ; « Clôturée » partout. Valeurs internes (référence, tranche, valeur du produit, devise) sous C24 : `layer.internal`, `form.internalNotice`, `budget.bandBrand` ; nature et créateurs recherchés sont publics (S-1).
@@ -473,9 +473,9 @@ Fiche de la maquette complétée par l'aperçu (E18-Q6) ; clés de lecture parta
 | `campaign:lifecycle.published` | `Votre campagne est visible des créateurs. En pause, elle n'accepte plus de candidature ; les échanges déjà ouverts ne sont pas touchés.` | `Your campaign is visible to creators. Paused, it no longer accepts applications; conversations already open are not affected.` | gardée |  |
 | `campaign:lifecycle.paused` | `Votre campagne est en pause : elle n'accepte plus de candidature. Reprenez-la quand vous voulez, sans nouvelle validation.` | `Your campaign is paused: it no longer accepts applications. Resume it whenever you like, with no new review.` | gardée |  |
 | `campaign:lifecycle.closed` | `Cette campagne est terminée : elle ne se rouvre pas. Aucune donnée n'est effacée.` | `This campaign is over: it cannot be reopened. Nothing is erased.` | modifiée | E18 S07 |
-| `campaign:lifecycle.pausedByInflux` | `Votre campagne est en pause : INFLUX l'a mise en pause. Elle n'accepte plus de candidature.` | `Your campaign is paused: INFLUX paused it. It no longer accepts applications.` | nouvelle | `pauseOrigin = influx` : phrase fixe, sans nom, sans bouton (E18-Q7) |
+| `campaign:lifecycle.pausedByInflux` | `Votre campagne est en pause : INFLUXX l'a mise en pause. Elle n'accepte plus de candidature.` | `Your campaign is paused: INFLUXX paused it. It no longer accepts applications.` | nouvelle | `pauseOrigin = influx` : phrase fixe, sans nom, sans bouton (E18-Q7) |
 | `campaign:lifecycle.pausedNoOrigin` | `Votre campagne est en pause : elle n'accepte plus de candidature.` | `Your campaign is paused: it no longer accepts applications.` | nouvelle | pause sans origine servie : phrase neutre, aucun bouton |
-| `campaign:brandRecord.pending` | `Un commercial INFLUX la relit ; vous recevrez un e-mail à l'ouverture ou s'il faut la corriger. Pendant la relecture, elle n'est plus modifiable.` | `An INFLUX account manager is reviewing it; you will receive an e-mail when it opens or if it needs correcting. While it is under review, it can no longer be edited.` | nouvelle | E18 S08, sans « sous 1 jour ouvré » |
+| `campaign:brandRecord.pending` | `Un commercial INFLUXX la relit ; vous recevrez un e-mail à l'ouverture ou s'il faut la corriger. Pendant la relecture, elle n'est plus modifiable.` | `An INFLUXX account manager is reviewing it; you will receive an e-mail when it opens or if it needs correcting. While it is under review, it can no longer be edited.` | nouvelle | E18 S08, sans « sous 1 jour ouvré » |
 | `campaign:brandRecord.rejectedLead` | `Votre campagne n'a pas été publiée :` | `Your campaign was not published:` | nouvelle | gras, suivi du motif typé (E18 S09) ; `status.rejected` reste pour l'assistant |
 | `campaign:brandRecord.fix` | `Corriger ma campagne` | `Correct my campaign` | nouvelle | mène à la reprise (`campaignResumeOf`) |
 | `campaign:brandRecord.fixShort` | `Corriger` | `Correct` | nouvelle | barre basse |
@@ -500,18 +500,18 @@ Fiche de la maquette complétée par l'aperçu (E18-Q6) ; clés de lecture parta
 | `campaign:record.conditions.title` | `Droits et conditions` | `Rights and conditions` | nouvelle | droits d'usage, exclusivité, produit, langue de publication |
 | `campaign:brandRecord.history.title` | `Historique` | `History` | nouvelle | C53 membre, variante `brand` (RU-18) ; ni acteur ni lectures |
 | `campaign:brandRecord.history.created` | `Vous avez créé la campagne.` | `You created the campaign.` | nouvelle | `createdAt` |
-| `campaign:brandRecord.history.sent` | `Vous avez envoyé la campagne à INFLUX pour validation.` | `You sent the campaign to INFLUX for review.` | nouvelle |  |
-| `campaign:brandRecord.history.published` | `Votre commercial INFLUX a publié la campagne.` | `Your INFLUX account manager published the campaign.` | nouvelle | sans nom |
+| `campaign:brandRecord.history.sent` | `Vous avez envoyé la campagne à INFLUXX pour validation.` | `You sent the campaign to INFLUXX for review.` | nouvelle |  |
+| `campaign:brandRecord.history.published` | `Votre commercial INFLUXX a publié la campagne.` | `Your INFLUXX account manager published the campaign.` | nouvelle | sans nom |
 | `campaign:brandRecord.history.rejected` | `Votre commercial a demandé une correction de la campagne.` | `Your account manager asked for a correction to the campaign.` | nouvelle | sans champ : non servi ; le motif est au-dessus (C17) |
 | `campaign:brandRecord.history.paused` | `Vous avez mis la campagne en pause.` | `You paused the campaign.` | nouvelle | `pauseOrigin = brand` |
-| `campaign:brandRecord.history.pausedByInflux` | `INFLUX a mis la campagne en pause.` | `INFLUX paused the campaign.` | nouvelle | `pauseOrigin = influx`, sans nom |
+| `campaign:brandRecord.history.pausedByInflux` | `INFLUXX a mis la campagne en pause.` | `INFLUXX paused the campaign.` | nouvelle | `pauseOrigin = influx`, sans nom |
 | `campaign:brandRecord.history.closed` | `Vous avez clôturé la campagne.` | `You closed the campaign.` | nouvelle | « Clôturée » partout (E18-Q3) |
 | `campaign:brandRecord.aside.caption` | `de candidatures, jusqu'au {date}` | `of applications, until {date}` | nouvelle | sous `record.daysLeft` |
 | `campaign:brandRecord.aside.since` | `depuis le {date}` | `since {date}` | nouvelle | sous « En pause » |
-| `campaign:brandRecord.aside.toCorrect` | `puis à renvoyer à INFLUX` | `then to send back to INFLUX` | nouvelle | sous « À corriger » |
-| `campaign:brandRecord.aside.review` | `relue par un commercial INFLUX` | `reviewed by an INFLUX account manager` | nouvelle | sous « En cours de validation » ; sans délai |
+| `campaign:brandRecord.aside.toCorrect` | `puis à renvoyer à INFLUXX` | `then to send back to INFLUXX` | nouvelle | sous « À corriger » |
+| `campaign:brandRecord.aside.review` | `relue par un commercial INFLUXX` | `reviewed by an INFLUXX account manager` | nouvelle | sous « En cours de validation » ; sans délai |
 | `campaign:brandRecord.follow.title` | `Suivi` | `Follow-up` | nouvelle | repère nommé ; E18 S30 |
-| `campaign:brandRecord.follow.who` | `Votre commercial INFLUX` | `Your INFLUX account manager` | nouvelle | sans nom (RU-37) |
+| `campaign:brandRecord.follow.who` | `Votre commercial INFLUXX` | `Your INFLUXX account manager` | nouvelle | sans nom (RU-37) |
 | `campaign:brandRecord.follow.text` | `Les conditions financières de cette campagne se négocient avec lui.` | `The financial terms of this campaign are negotiated with them.` | nouvelle | D48 ; ne promet rien du Lot 4 |
 | `campaign:brandRecord.search` | `Chercher des créateurs` | `Look for creators` | nouvelle | E18 S26 |
 | `campaign:brandRecord.pauseText` | `Elle n'accepte plus de candidature ; les échanges déjà ouverts ne sont pas touchés. Vous la reprenez quand vous voulez, sans nouvelle validation.` | `It no longer accepts applications; conversations already open are not affected. You can resume it whenever you like, with no new review.` | nouvelle | E18 S27 |
@@ -536,7 +536,7 @@ Fiche de la maquette complétée par l'aperçu (E18-Q6) ; clés de lecture parta
 | `campaign:status.paused` | `Campagne en pause — les candidatures sont suspendues.` | `Campaign paused — applications are on hold.` | gardée | phrase de suivi d'une pause sans bouton ; E18 S32 |
 | `campaign:preview.link` | `Voir ce que voit un créateur` | `See what a creator sees` | gardée | E18 S25 |
 | `campaign:lifecycle.title` | `Vie de la campagne` | `Campaign life` | retirée | 07 : panneau « Vie de la campagne » remplacé par C39 et les replis |
-| `campaign:status.pending` | `Votre campagne est en cours de validation par l'équipe INFLUX.` | `Your campaign is being reviewed by the INFLUX team.` | retirée | 07 |
+| `campaign:status.pending` | `Votre campagne est en cours de validation par l'équipe INFLUXX.` | `Your campaign is being reviewed by the INFLUXX team.` | retirée | 07 |
 | `campaign:status.published` | `Votre campagne est publiée : les créateurs peuvent la lire.` | `Your campaign is published: creators can read it.` | retirée | 07 |
 | `campaign:status.closed` | `Cette campagne est clôturée.` | `This campaign is closed.` | retirée | 07 |
 
@@ -559,7 +559,7 @@ Carte C48 : titre `h2` contenant le lien, marque (nom, logo, badge `brand-profil
 | `campaign:feed.capReached` | `Liste limitée : {count} campagnes affichées sur {total}.` | `List limited: {count} campaigns shown out of {total}.` | gardée | C17 information |
 | `campaign:feed.moreFailed` | `La suite n'a pas pu être chargée. Réessayez dans un instant.` | `More campaigns could not be loaded. Try again in a moment.` | nouvelle | C17 erreur + « Réessayer » (B §6) |
 | `campaign:feed.empty.title` | `Aucune campagne ouverte pour le moment.` | `No open campaign for now.` | gardée |  |
-| `campaign:feed.empty.text` | `Complétez votre profil : c'est ce que regarde un commercial INFLUX quand il rapproche une marque d'un créateur.` | `Complete your profile: it is what an INFLUX account manager looks at when matching a brand with a creator.` | gardée | garde de E08-Q8 ; la phrase de la maquette est invérifiable |
+| `campaign:feed.empty.text` | `Complétez votre profil : c'est ce que regarde un commercial INFLUXX quand il rapproche une marque d'un créateur.` | `Complete your profile: it is what an INFLUXX account manager looks at when matching a brand with a creator.` | gardée | garde de E08-Q8 ; la phrase de la maquette est invérifiable |
 | `campaign:feed.empty.profileLink` | `Aller à mon profil` | `Go to my profile` | gardée |  |
 | `campaign:feed.unavailable` | `Nous ne parvenons pas à afficher les campagnes pour le moment. Réessayez dans quelques minutes.` | `We cannot show the campaigns right now. Please try again in a few minutes.` | gardée |  |
 | `campaign:feed.forbidden` | `Les campagnes ne sont pas accessibles avec l'état actuel de votre compte.` | `Campaigns are not available with the current state of your account.` | gardée |  |
@@ -591,12 +591,12 @@ Aucun montant, aucune tranche, aucune valeur, aucun contact, aucun site (D48, D7
 | `campaign:record.productLine` | `{sent, select, yes {Envoyé{keeps, select, yes {, vous le conservez} other {, à rendre}} ; envoi à la charge {shipping, select, brand {de la marque} other {du créateur}}} other {Aucun produit envoyé}}` | `{sent, select, yes {Sent{keeps, select, yes {, you keep it} other {, to be returned}}; shipping paid by {shipping, select, brand {the brand} other {the creator}}} other {No product sent}}` | nouvelle | voix du créateur (E08.2-S09) ; E18 et E07.6 : `review.productLine` |
 | `campaign:record.noApplication` | `La candidature n'est pas encore disponible : cette page sert à découvrir la campagne.` | `Applying is not available yet: this page lets you read the campaign.` | gardée | relue : sans date ni promesse (S §1) ; ouvre le bloc « Pour candidater » |
 | `campaign:record.apply.title` | `Pour candidater` | `To apply` | nouvelle | `section` + `h2`, clôt la colonne à toute largeur (B §6) |
-| `campaign:application.validationNotice` | `Candidater n'ouvre pas de conversation : la candidature est examinée par un commercial INFLUX.` | `Applying does not open a conversation: the application is reviewed by an INFLUX account manager.` | gelée RU-30 | mot pour mot, suivi de `budget.negotiate` |
+| `campaign:application.validationNotice` | `Candidater n'ouvre pas de conversation : la candidature est examinée par un commercial INFLUXX.` | `Applying does not open a conversation: the application is reviewed by an INFLUXX account manager.` | gelée RU-30 | mot pour mot, suivi de `budget.negotiate` |
 | `campaign:record.aside.caption` | `pour candidater, jusqu'au {date}` | `to apply, until {date}` | nouvelle | sous `record.daysLeft` dans l'encadré ≥ 1 024 px |
 | `campaign:record.bar.caption` | `pour candidater` | `to apply` | nouvelle | barre sous 1 024 px |
 | `campaign:record.profileButton` | `Voir mon profil` | `See my profile` | nouvelle | bouton ; inerte dans l'aperçu |
 | `campaign:usageRights.warning` | `Ce que devient votre contenu : cette campagne demande un achat média illimité et mondial. Votre contenu pourra être diffusé sans limite de durée ni de pays. Vérifiez ces conditions avant de vous engager.` | `What becomes of your content: this campaign requires unlimited worldwide paid media rights. Your content may be used with no time or country limit. Check these conditions before you commit.` | gelée RU-30 | RG32, jamais repliée |
-| `campaign:disclosure.notice` | `Votre publication devra indiquer son caractère commercial, selon les règles de votre pays et de celui de l'audience. INFLUX vous rappelle cette obligation sans en garantir la conformité locale.` | `Your post must state that it is commercial, under the rules of your country and of your audience's. INFLUX reminds you of this obligation without guaranteeing local compliance.` | gelée RU-30 | RG40, jamais repliée |
+| `campaign:disclosure.notice` | `Votre publication devra indiquer son caractère commercial, selon les règles de votre pays et de celui de l'audience. INFLUXX vous rappelle cette obligation sans en garantir la conformité locale.` | `Your post must state that it is commercial, under the rules of your country and of your audience's. INFLUXX reminds you of this obligation without guaranteeing local compliance.` | gelée RU-30 | RG40, jamais repliée |
 | `campaign:preview.brandTitle` | `La marque` | `The brand` | gardée | « La marque » : présentation et lien de la marque |
 | `campaign:record.brandPageLink` | `Voir la page de la marque` | `See the brand page` | gardée | lien vers la page de la marque ; rendu en texte simple dans l'aperçu |
 | `campaign:record.gallery.label` | `Photos de la campagne` | `Campaign photos` | nouvelle (fix-12) | nom de la galerie C34 et titre de son dialogue, sur E08.2 et l'aperçu ; la galerie n'est pas montée sans photo |
@@ -609,7 +609,7 @@ Composition d'E08.2 sur `creator-view` seul (RG102) ; bandeau C66 avant le `h1`.
 | Clé | FR | EN | Statut | Note |
 |---|---|---|---|---|
 | `campaign:preview.title` | `Ce que voit un créateur` | `What a creator sees` | gardée |  |
-| `campaign:preview.banner` | `Aperçu : voici votre campagne telle qu'un créateur la verrait, exactement comme INFLUX la lui présente. Rien n'est envoyé ni publié depuis cette page.` | `Preview: this is your campaign as a creator would see it, exactly as INFLUX presents it to them. Nothing is sent or published from this page.` | gardée | garde « exactement » et « rien n'est envoyé ni publié » (RG102) |
+| `campaign:preview.banner` | `Aperçu : voici votre campagne telle qu'un créateur la verrait, exactement comme INFLUXX la lui présente. Rien n'est envoyé ni publié depuis cette page.` | `Preview: this is your campaign as a creator would see it, exactly as INFLUXX presents it to them. Nothing is sent or published from this page.` | gardée | garde « exactement » et « rien n'est envoyé ni publié » (RG102) |
 | `campaign:preview.back` | `Retour à la campagne` | `Back to the campaign` | gardée |  |
 | `campaign:preview.loading` | `Chargement de l'aperçu…` | `Loading the preview…` | gardée |  |
 | `campaign:preview.unavailable` | `Nous ne parvenons pas à afficher cet aperçu pour le moment. Réessayez dans quelques minutes.` | `We can't show this preview right now. Please try again in a few minutes.` | gardée |  |

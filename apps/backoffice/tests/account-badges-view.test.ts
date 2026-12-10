@@ -151,7 +151,7 @@ describe("L2F-18 the state and the date of a badge are written", () => {
       revokedForWords(
         badge({ state: "revoked", revocationReasonCode: "influx_error" }),
       ),
-    ).toBe("motif : Badge accordé par erreur par INFLUX");
+    ).toBe("motif : Badge accordé par erreur par INFLUXX");
     expect(revokedForWords(badge())).toBeNull();
   });
 

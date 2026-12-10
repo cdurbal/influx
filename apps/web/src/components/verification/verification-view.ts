@@ -231,7 +231,7 @@ function isCreatorReason(code: string): code is CreatorRejectionReasonCode {
 
 /**
  * The reasons that point at the team or at the end of the road, never at a new deposit or a new code:
- * their next step is the same at both levels (contact INFLUX, or none).
+ * their next step is the same at both levels (contact INFLUXX, or none).
  */
 const HELD_BY_THE_TEAM: ReadonlySet<CreatorRejectionReasonCode> = new Set([
   "evidence_suspected_forgery",
@@ -293,7 +293,7 @@ function nextStepOf(
 export type RefusalView = {
   reason: CreatorRejectionReasonCode;
   next: NextStep;
-  /** `other` gives the next step of its level, then says to contact INFLUX (08 RG57: the explanation is the agent's). */
+  /** `other` gives the next step of its level, then says to contact INFLUXX (08 RG57: the explanation is the agent's). */
   contactToo: boolean;
   /** The agent's own message, only for the reasons that carry one and only when he wrote it (RG56). */
   agentMessage: string | null;

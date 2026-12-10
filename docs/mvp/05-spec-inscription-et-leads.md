@@ -28,7 +28,7 @@
 
 ## Besoin
 
-**Permettre à n'importe qui, partout dans le monde, de créer en moins d'une minute un compte INFLUX
+**Permettre à n'importe qui, partout dans le monde, de créer en moins d'une minute un compte INFLUXX
 réel — annonceur ou créateur — et de s'y reconnecter sans mot de passe, en faisant de chaque
 inscription un contact vivant dans Brevo et, quand c'est autorisé, un prospect dans Apollo, sans
 qu'une panne d'un service externe n'empêche jamais quelqu'un de s'inscrire.**
@@ -51,8 +51,8 @@ Trois raisons d'être, dans cet ordre :
 |---|---|
 | **Visiteur annonceur** (marque, e-commerçant, PME) | Crée un compte depuis la porte annonceur, se reconnecte, gère son consentement, ses données |
 | **Visiteur créateur** (influenceur majeur, particulier ou professionnel) | Crée un compte depuis la porte créateur, se reconnecte, gère son consentement, ses données |
-| **Commercial INFLUX** (rôle `agent`) | Consulte la liste des inscrits, lit l'état de synchronisation et sa cause, rejoue les échecs, corrige une déclaration |
-| **Administrateur INFLUX** (rôle `admin`) | Tout ce qui précède, plus : changement de rôle d'un compte, correction d'une adresse injoignable, bascule du périmètre Apollo, export |
+| **Commercial INFLUXX** (rôle `agent`) | Consulte la liste des inscrits, lit l'état de synchronisation et sa cause, rejoue les échecs, corrige une déclaration |
+| **Administrateur INFLUXX** (rôle `admin`) | Tout ce qui précède, plus : changement de rôle d'un compte, correction d'une adresse injoignable, bascule du périmètre Apollo, export |
 | **Système — pipeline de leads** | Émet les événements, les consomme vers Brevo et Apollo, réessaie, journalise |
 | **Système — service d'envoi d'e-mails** | Délivre le code de connexion et les e-mails transactionnels. **Sa disponibilité est la disponibilité du produit** |
 | **Brevo** (externe) | Base de contacts, scénarios de nurturing, envoi transactionnel, retour des désinscriptions et des plaintes |
@@ -69,7 +69,7 @@ Trois raisons d'être, dans cet ordre :
 ### Inscription
 
 - **US1** — En tant que **visiteur annonceur**, je veux créer un compte en donnant mon e-mail, le nom
-  de mon entreprise, mon pays et ma langue, afin d'entrer dans INFLUX sans remplir un dossier.
+  de mon entreprise, mon pays et ma langue, afin d'entrer dans INFLUXX sans remplir un dossier.
 - **US2** — En tant que **visiteur créateur**, je veux créer un compte en donnant mon e-mail, mon
   pays, ma langue, mon statut et en attestant ma majorité, afin de ne fournir mon profil détaillé que
   plus tard, quand j'aurai vu ce que la plateforme m'apporte.
@@ -146,7 +146,7 @@ reste modifiable jusqu'à la création du compte.
 **RG4** — Tout changement de profil **décoche la case de consentement marketing** et efface les champs
 propres au profil abandonné. Un accord donné sous un libellé ne vaut pas sous un autre.
 
-**RG5** — Aucun compte INFLUX n'existe tant que l'écran 3 n'a pas été validé. Un abandon avant cette
+**RG5** — Aucun compte INFLUXX n'existe tant que l'écran 3 n'a pas été validé. Un abandon avant cette
 validation ne crée ni compte, ni rôle, ni acceptation de CGU, ni consentement, ni lead, et ne
 déclenche aucun envoi vers Brevo ou Apollo.
 
@@ -274,7 +274,7 @@ l'information reste consultable dans le backoffice.
 
 **RG29** — Aucune inscription n'est enregistrée sans acceptation de CGU. S'il devenait techniquement
 possible de créer un compte sans elle (import, correction manuelle, script), ce serait un défaut
-bloquant : c'est la preuve qui fonde la rémunération d'INFLUX.
+bloquant : c'est la preuve qui fonde la rémunération d'INFLUXX.
 
 ### E — Consentement marketing
 
@@ -305,7 +305,7 @@ si `expert-conformite-rgpd` exige deux cases, seule la présentation change, pas
 
 **RG34** — Le consentement est retirable **à tout moment**, en **une seule action**, depuis l'espace
 membre, sans justification et sans contacter personne. Le retrait prend effet **immédiatement dans
-INFLUX**, avant même sa propagation vers Brevo et Apollo.
+INFLUXX**, avant même sa propagation vers Brevo et Apollo.
 
 **RG35** — Le retrait du consentement **n'affecte jamais les e-mails transactionnels**, à commencer
 par le **code de connexion**. Un retrait de consentement qui empêcherait quelqu'un de se connecter
@@ -364,7 +364,7 @@ langue, emplacements et listes de mots fixés par RG128 à RG134, additif en fin
 
 **RG49** — L'e-mail contenant le code : ne porte **jamais le code dans son objet** ; ne contient
 **aucun lien de connexion** ; indique l'heure de la demande et le contexte (navigateur, pays
-approximatif) ; porte la mention **« INFLUX ne vous demandera jamais ce code »** ; existe en français
+approximatif) ; porte la mention **« INFLUXX ne vous demandera jamais ce code »** ; existe en français
 et en anglais et part dans la langue de la page où la demande a été faite (ou du compte, s'il existe).
 *(J3, 2026-09-27 : **sans pays** tant qu'EC-43 est ouvert — le contexte se limite à l'heure et au
 navigateur ; texte exact : `16` RG156 ; règles : RG135.)*
@@ -414,7 +414,7 @@ membre en est informé, une fois les deux codes saisis seulement ; l'ancienne ad
 vigueur.*)* *(J9, commit 3 : le code envoyé à la nouvelle adresse compte sur les plafonds de RG44,
 par adresse IP puis par adresse, quel que soit le compte demandeur ; au-delà, refus avant que le code
 frais ne soit consommé (A2). Une nouvelle adresse retenue chez le fournisseur d'identité par un
-utilisateur sans compte INFLUX — un code demandé pour elle — n'est pas « déjà utilisée » : cet
+utilisateur sans compte INFLUXX — un code demandé pour elle — n'est pas « déjà utilisée » : cet
 utilisateur est supprimé, puis le changement réessayé (C5.c).)*
 
 ### G — L'e-mail qui n'arrive pas
@@ -464,7 +464,7 @@ créateur.
 
 **RG67** — Si l'adresse correspond à un compte d'un **autre rôle** que la porte empruntée, la session
 est ouverte, la personne est routée vers l'espace de son rôle réel, et un message explique qu'un
-compte INFLUX porte **un seul rôle** (D41) et qu'un second compte exige une autre adresse. Ce message
+compte INFLUXX porte **un seul rôle** (D41) et qu'un second compte exige une autre adresse. Ce message
 n'apparaît **jamais avant** la vérification du code. *(RUE-00, D94, E11-Q22)* Ce message est l'écran E11.7 (`17` §2.5) :
 « Accéder à mon espace » mène à l'accueil du rôle réel ; « Utiliser une autre adresse » appelle `POST /v1/auth/logout`
 (cette session seule) puis rouvre l'étape e-mail de la porte empruntée, champ vide ; si la déconnexion échoue,
@@ -477,7 +477,7 @@ vers l'espace interne, qui a son propre hôte et son propre mode de connexion (m
 facteur). Traiter ce cas plus tôt réintroduirait l'énumération de comptes.
 
 **RG69** — Un compte **suspendu** suit le même parcours jusqu'à la vérification, puis n'ouvre aucune
-session : un message neutre invite à contacter INFLUX. Les sessions existantes sont révoquées
+session : un message neutre invite à contacter INFLUXX. Les sessions existantes sont révoquées
 immédiatement au moment de la suspension.
 
 **RG70** — L'adresse d'un compte **supprimé ou anonymisé** est traitée comme inconnue. Une nouvelle
@@ -546,7 +546,7 @@ objectifs de 99 %.
 **RG80** — Le consentement est relu à la consommation (RG37). Sans consentement, la ligne passe en
 **« ignoré »** avec le motif, **jamais en « échec »**.
 *Précisée le 2026-10-17 (D67) :* la réciproque est vraie. Une ligne bloquée par un **réglage
-manquant d'INFLUX** (liste, modèle, réglage Apollo, clé en production) n'est **jamais** « ignorée » :
+manquant d'INFLUXX** (liste, modèle, réglage Apollo, clé en production) n'est **jamais** « ignorée » :
 c'est un échec de nature incident (RG160).
 
 **RG81** — Le **périmètre Apollo** est lu **en configuration à chaque consommation d'événement**, jamais
@@ -568,7 +568,7 @@ décider d'un envoi.
 **RG82** — Un lead n'est envoyé à Apollo que s'il passe **toute** la qualification, évaluée avant
 l'appel : adresse vérifiée · absence d'opposition · pays du contact figurant dans la liste des pays où
 la prospection est validée · périmètre autorisé (RG81) · base légale satisfaite (RG83) · statut déclaré
-renseigné · pour un annonceur, entreprise identifiée. Un lead non qualifié est **conservé dans INFLUX**,
+renseigné · pour un annonceur, entreprise identifiée. Un lead non qualifié est **conservé dans INFLUXX**,
 marqué « ignoré » avec son motif, et **réévaluable** plus tard.
 
 **RG83** — La **base légale** de la synchronisation Apollo est elle aussi lue en configuration, avec
@@ -588,8 +588,8 @@ est lue en configuration, **vide par défaut** ; un lead d'un pays exclu n'est p
 marquée « ignoré — pays exclu de la prospection » (`country_excluded`). Une liste illisible reste une
 abstention (aucun envoi). La base légale (RG83) et le périmètre (RG81) s'appliquent toujours.
 
-**RG85** — **Aucune donnée enrichie par Apollo n'est réimportée dans INFLUX.** La réimporter
-déclencherait une obligation d'information supplémentaire à la charge d'INFLUX. Toute exception est une
+**RG85** — **Aucune donnée enrichie par Apollo n'est réimportée dans INFLUXX.** La réimporter
+déclencherait une obligation d'information supplémentaire à la charge d'INFLUXX. Toute exception est une
 décision explicite et écrite de `expert-conformite-rgpd`.
 
 **RG86** — Un **e-mail de bienvenue transactionnel** part à la création du compte, **indépendamment du
@@ -601,7 +601,7 @@ liste fermée d'adresses internes, avec des clés distinctes par environnement. 
 depuis un environnement de test est un incident à déclarer.**
 
 **RG88** — Le **mapping des attributs** envoyés à Brevo et à Apollo est documenté **champ par champ**
-(nom INFLUX, nom externe, type, valeur par défaut, comportement si absent) et couvre au minimum : type
+(nom INFLUXX, nom externe, type, valeur par défaut, comportement si absent) et couvre au minimum : type
 de profil, statut déclaré, langue, pays, date d'inscription, source d'inscription, étape de funnel,
 consentement (valeur, date, source), et — pour Apollo — le **périmètre appliqué au moment de l'envoi**.
 **Un champ absent est envoyé vide, jamais rempli d'une valeur inventée** : remplir un champ
@@ -615,13 +615,13 @@ canal **dont la signature est vérifiée**, traités de façon **idempotente**, 
 synchronisation du contact.
 
 **RG90** — **Sur la désinscription, Brevo fait foi.** Une désinscription faite chez Brevo est vraie dans
-INFLUX, même si INFLUX pensait le contraire.
+INFLUXX, même si INFLUXX pensait le contraire.
 
 **RG91** — Un **rapprochement quotidien** récupère les désinscriptions et plaintes des **48 dernières
 heures** chez Brevo et rattrape celles dont le retour immédiat s'est perdu. L'écart constaté est un
 indicateur de santé, visible au backoffice.
 
-**RG92** — Un retrait de consentement fait dans INFLUX prend effet **immédiatement dans INFLUX** et
+**RG92** — Un retrait de consentement fait dans INFLUXX prend effet **immédiatement dans INFLUXX** et
 part vers Brevo et Apollo en **priorité sur toute la file** (RG78), avec un objectif de prise en charge
 **inférieur à 5 minutes**. Il est enregistré même si la propagation échoue, et l'échec de propagation
 est visible et rejouable.
@@ -760,10 +760,10 @@ langue. Aucun message n'est écrit en dur dans le code.
 | `auth.code.resend.limit` | Vous avez demandé plusieurs codes. Utilisez le dernier code reçu : il reste valide. | You have requested several codes. Use the last code you received: it is still valid. |
 | `auth.email.errors.undeliverable` | Nous ne parvenons pas à envoyer d'e-mail à cette adresse. Vérifiez-la, ou utilisez une autre adresse. | We cannot deliver email to this address. Check it, or use another address. |
 | `auth.errors.serviceUnavailable` | Nous ne parvenons pas à envoyer votre code pour le moment. Réessayez dans quelques minutes. | We cannot send your code right now. Please try again in a few minutes. |
-| `auth.roleMismatch.notice` | Cette adresse est déjà associée à un compte {role}. Un compte INFLUX porte un seul rôle : utilisez une autre adresse pour créer un second compte. | This address is already linked to a {role} account. An INFLUX account holds a single role: use another address to create a second account. |
-| `auth.internalAccount.notice` | Ce compte s'utilise depuis l'espace interne d'INFLUX. | This account is used from the INFLUX internal workspace. |
-| `auth.suspended.notice` | Ce compte n'est pas accessible. Contactez INFLUX. | This account is not accessible. Please contact INFLUX. |
-| `signup.success.title` | Votre compte INFLUX est créé. | Your INFLUX account is ready. |
+| `auth.roleMismatch.notice` | Cette adresse est déjà associée à un compte {role}. Un compte INFLUXX porte un seul rôle : utilisez une autre adresse pour créer un second compte. | This address is already linked to a {role} account. An INFLUXX account holds a single role: use another address to create a second account. |
+| `auth.internalAccount.notice` | Ce compte s'utilise depuis l'espace interne d'INFLUXX. | This account is used from the INFLUXX internal workspace. |
+| `auth.suspended.notice` | Ce compte n'est pas accessible. Contactez INFLUXX. | This account is not accessible. Please contact INFLUXX. |
+| `signup.success.title` | Votre compte INFLUXX est créé. | Your INFLUXX account is ready. |
 
 **RG113** — **Aucun message, aucun code de réponse et aucun temps de réponse ne révèle l'existence d'un
 compte avant la vérification du code.** Cela vaut pour l'écran 1, pour le renvoi de code et pour toute
@@ -860,18 +860,18 @@ marque n'est jamais le seul porteur d'un état.
 
 | Situation | Comportement attendu |
 |---|---|
-| Retrait du consentement après inscription | Effet immédiat dans INFLUX, propagation prioritaire, compte intact (RG92, RG94) |
+| Retrait du consentement après inscription | Effet immédiat dans INFLUXX, propagation prioritaire, compte intact (RG92, RG94) |
 | Changement d'adresse e-mail | Double confirmation obligatoire ; tant qu'elle n'est pas complète, l'ancienne adresse reste la bonne (RG58) |
 | Demande de suppression du compte | Re-authentification par code, puis anonymisation **automatique** au tour suivant du worker, sans validation d'un `admin` (D72) ; toutes les sessions sont fermées au dépôt ; propagation prioritaire vers Brevo et Apollo (RG57, RG73) |
 | Changement de rôle demandé par un membre | Refusé en libre-service au MVP ; un administrateur peut le faire, avec motif et journal (RG108, Q9) |
 | Nouvelle version des CGU refusée | Déconnexion sans suppression du compte ; l'état est visible au backoffice (RG28) |
 | Nouvelle inscription après suppression | Autorisée, compte neuf (RG70) |
 
-### La checklist INFLUX de la skill `feature-spec`
+### La checklist INFLUXX de la skill `feature-spec`
 
 | # | Contrôle | Réponse pour ce lot |
 |---|---|---|
-| 1 | **Montants** — montant du contrat, commission INFLUX, net créateur | **Sans objet et interdit.** Aucun champ, aucun calcul, aucun affichage de montant ni de taux dans ce périmètre (RG9). A1 place contrat et paiement hors application ; la table des taux reste vide |
+| 1 | **Montants** — montant du contrat, commission INFLUXX, net créateur | **Sans objet et interdit.** Aucun champ, aucun calcul, aucun affichage de montant ni de taux dans ce périmètre (RG9). A1 place contrat et paiement hors application ; la table des taux reste vide |
 | 2 | **Traçabilité / contournement** | **Risque réduit par construction, un point de vigilance.** L'inscription ne collecte aucune coordonnée directe (ni téléphone, ni site, ni pseudo, ni lien) — précisément pour ne pas constituer un annuaire de contournement (RG16, RG21). **Le point à surveiller est le canal de secours** (RG65) : il doit rester un canal d'assistance, jamais un moyen de faire circuler des coordonnées entre deux membres. `expert-ux` et `expert-cybersecurite` doivent le vérifier à la conception |
 | 3 | **Leads** — ce qui part vers Brevo et Apollo, avec quel consentement | Détaillé de RG72 à RG88 : e-mail de bienvenue sans consentement (transactionnel), contact Brevo avec consentement, contact Apollo selon périmètre (RG81), base légale (RG83), pays validés (RG84) et qualification (RG82) |
 | 4 | **Backoffice** — contrepartie interne | Détaillée de RG97 à RG108 : liste des inscrits, cause en clair, rejeu unitaire et en lot, alertes, corrections, bascule du périmètre Apollo |
@@ -1087,7 +1087,7 @@ contact est retiré des séquences Apollo.
 ### Désinscriptions dans les deux sens
 
 **CA52** — *Étant donné* un contact qui se désinscrit depuis un e-mail Brevo, *quand* le retour est
-reçu, *alors* le consentement passe à « retiré » dans INFLUX avec la source « retour Brevo », et le
+reçu, *alors* le consentement passe à « retiré » dans INFLUXX avec la source « retour Brevo », et le
 membre le voit dans son espace.
 
 **CA53** — *Étant donné* un retour de désinscription perdu, *quand* le rapprochement quotidien
@@ -1297,7 +1297,7 @@ l'invitation. L'adresse saisie à l'inscription peut différer de celle de l'inv
 **RG118** — L'**e-mail d'invitation** est un envoi à une personne non inscrite : il suit **les règles
 de la saisie libre** du backoffice (`16`, source 3, **D35**) — plafonds par rôle, pays où la
 prospection est validée, lien de désinscription, journalisation nominative. Un commercial peut aussi
-transmettre le lien lui-même (message, rendez-vous) : l'invitation vaut alors sans e-mail d'INFLUX.
+transmettre le lien lui-même (message, rendez-vous) : l'invitation vaut alors sans e-mail d'INFLUXX.
 
 **RG119** — À l'inscription par un code valide, le commercial auteur de l'invitation devient le
 **commercial responsable du compte** (`backoffice.ownership_assignments`), et la source
@@ -1309,8 +1309,8 @@ utilisée n'empêche jamais l'inscription : elle est simplement sans effet d'att
 **RG120** — Chaque inscription enregistre sa **source d'acquisition**, une fois, à la création du
 compte : les paramètres **UTM** (`utm_source`, `utm_medium`, `utm_campaign`), le **site d'origine**
 (domaine seulement, jamais l'adresse complète), le **code d'invitation** éventuel, et la **réponse à
-la question facultative** « Comment avez-vous connu INFLUX ? » (liste fermée : recherche en ligne ·
-réseaux sociaux · bouche-à-oreille · un commercial INFLUX · un événement · autre). Ces valeurs ne
+la question facultative** « Comment avez-vous connu INFLUXX ? » (liste fermée : recherche en ligne ·
+réseaux sociaux · bouche-à-oreille · un commercial INFLUXX · un événement · autre). Ces valeurs ne
 sont jamais modifiées ensuite.
 
 **RG121** — **Aucun traceur de suivi entre visites.** Seuls les paramètres présents **dans la session
@@ -1444,7 +1444,7 @@ critères 5 à 9, par la relecture de RG134.
    « amande » (homophone d'« amende ») ; *cabbage*, *bread*, *dough*, *mint*, *peanut*, *cashew*).
 8. **Aucun mot dont le sens premier est une marque**, un produit ou un service (écartés : « kayak »,
    « citron », « domino », *apple*, *orange*, *jaguar*, *lotus*, *meerkat*, *octopus*, *juniper*).
-9. **Aucun mot du vocabulaire d'INFLUX ni de la connexion** (code, clé, compte, lien, marque,
+9. **Aucun mot du vocabulaire d'INFLUXX ni de la connexion** (code, clé, compte, lien, marque,
    campagne, contrat, porte, fil, bouton, cookie, session…) : une phrase ne doit jamais se lire comme
    une instruction.
 
@@ -1517,7 +1517,7 @@ ne dépend d'un mot donné.
 **RG135 — Contenu de l'e-mail `auth.login_code`.** Exactement les éléments de `16` RG156, dans cet
 ordre, et rien d'autre : le code, la phrase de correspondance, la durée et les conditions de validité,
 **l'heure de la demande et le navigateur**, la conduite à tenir si l'on n'a rien demandé, la mention
-« INFLUX ne vous demandera jamais ce code », la phrase qui explique pourquoi on reçoit l'e-mail
+« INFLUXX ne vous demandera jamais ce code », la phrase qui explique pourquoi on reçoit l'e-mail
 (`16` RG102). **Aucun pays**, aucune adresse IP, aucun nom, aucun rôle, **aucun lien** (`16` RG158),
 et **aucune indication qu'un compte existe ou non** : le même e-mail part pour une inscription et
 pour une connexion.
@@ -1697,7 +1697,7 @@ ne part.
 | # | Question | Hypothèse retenue en attendant | Arbitre | Échéance |
 |---|---|---|---|---|
 | **Q14** | **Le navigateur n'arrive pas jusqu'à `apps/api`.** L'en-tête `user-agent` ne figure pas dans la liste blanche du passe-plat (`03` PP-5). Sans lui, ni l'e-mail du code (A-8, RG49), ni `user_agent_summary` (EC-2, RG-J3-5), ni le signal « navigateur inconnu » ne peuvent citer le navigateur | E-mail écrit **sans le navigateur** (variante de `16` RG156) ; résumé « non identifié ». Options : ajouter `user-agent` à PP-5 (la chaîne brute n'est ni conservée ni journalisée, seul le résumé l'est) — avec ré-épinglage de `relay.ts` (PP-12) | `architecte` + **`expert-cybersecurite` (veto)** | **Avant le commit 8** (e-mail) et le commit 9 (sessions) — **Tranchée par `expert-cybersecurite` le 2026-09-27 : relayé, sous conditions.** Le passe-plat retransmet l'agent du navigateur **sous le nom `client-user-agent`**, seulement s'il correspond à `^[\x20-\x7E]{1,512}$`, sans troncature ni analyse (`03` PP-5) ; `apps/api` le lit après le secret interne, le re-valide et le **résume elle-même** en une valeur d'une liste fermée « famille + système » (dont « non identifié ») ; **seul le résumé est stocké** (`identity.sessions`, contrainte de format demandée à `expert-database`) ; **ni la chaîne brute ni le résumé ne sont journalisés** ; jamais transmis à GoTrue ; l'e-mail ne reçoit que le libellé traduit, « non identifié » ⇒ `contextNoBrowser` (RG135). Commit dédié avant le commit 8, empreinte PP-12 mise à jour dans le même commit. **Reste à `architecte`** : l'emplacement de la liste fermée partagée avec les fronts ; son contenu à `product-owner` (RG-J3-5). Détail et tests : `21` §4, « Revue de sécurité des commits 1 à 4 du J3 » |
-| **Q15** | **Valeur réelle de la phrase contre un site d'hameçonnage qui relaie.** La phrase est renvoyée à celui qui fait la demande : un site contrefait qui relaie la demande à INFLUX reçoit la phrase et peut l'afficher. Elle protège contre les sites qui ne relaient pas, et aide à reconnaître le dernier e-mail reçu ; elle ne protège pas contre un relais en temps réel | RG48 maintenue telle quelle (coût nul). Complément possible : citer dans l'e-mail, en texte, le **nom de domaine officiel** où saisir le code, une fois les domaines réservés (`docs/mvp/prerequis.md` §14.3) — à peser contre la transformation automatique d'un nom de domaine en lien par les messageries | **`expert-cybersecurite`** | Avant la mise en ligne du Lot 1 |
+| **Q15** | **Valeur réelle de la phrase contre un site d'hameçonnage qui relaie.** La phrase est renvoyée à celui qui fait la demande : un site contrefait qui relaie la demande à INFLUXX reçoit la phrase et peut l'afficher. Elle protège contre les sites qui ne relaient pas, et aide à reconnaître le dernier e-mail reçu ; elle ne protège pas contre un relais en temps réel | RG48 maintenue telle quelle (coût nul). Complément possible : citer dans l'e-mail, en texte, le **nom de domaine officiel** où saisir le code, une fois les domaines réservés (`docs/mvp/prerequis.md` §14.3) — à peser contre la transformation automatique d'un nom de domaine en lien par les messageries | **`expert-cybersecurite`** | Avant la mise en ligne du Lot 1 |
 | **Q16** | **Relecture des listes de mots** par des locuteurs natifs (français, anglais ; portugais pour le critère 6 de RG133) | Listes de RG133 utilisables en local et sur `staging` | `expert-marketing` | Avant la mise en ligne du Lot 1 |
 | **Q17** | **Aucun lien dans les e-mails `auth.login_code` et `auth.new_device`**, y compris vers les préférences (dérogation à `16` RG102, `16` RG158) | Appliquée : zéro lien dans les deux e-mails de sécurité | `expert-cybersecurite` + `expert-conformite-rgpd` | Avant la mise en ligne du Lot 1 |
 
@@ -1716,8 +1716,8 @@ ne part.
 > et **précise** RG80, RG81. **Inchangés** : RG80 et RG103 pour l'absence de consentement, RG84
 > (liste de pays vide = abstention voulue), les verrous de `staging` de `02` §12.4.
 
-**RG160 — Ce qui manque à INFLUX n'est jamais « ignoré ».** Une ligne de file qui ne peut pas être
-traitée parce qu'un **réglage d'INFLUX** manque ou est illisible passe en **échec**, de nature
+**RG160 — Ce qui manque à INFLUXX n'est jamais « ignoré ».** Une ligne de file qui ne peut pas être
+traitée parce qu'un **réglage d'INFLUXX** manque ou est illisible passe en **échec**, de nature
 **incident** (RG99, RG100), et non en « ignoré ». Liste fermée :
 
 | Code de la ligne | Situation | Destination |
@@ -1784,7 +1784,7 @@ inscrit** manque ou est illisible :
 
 1. `brevo_list_ids` : `advertisers` **et** `creators`, entiers positifs ;
 2. ~~`brevo_template_ids`~~ *(caduc depuis D69, aligné à la clôture du J9 : tous les e-mails de la
-   file sont rédigés par INFLUX, aucun modèle Brevo n'est contrôlé)* ;
+   file sont rédigés par INFLUXX, aucun modèle Brevo n'est contrôlé)* ;
 3. `retry_schedule` lisible ; `rate_limits` porteur d'un plafond pour chaque destination dotée d'une
    clé ;
 4. si `APOLLO_API_KEY` est présente : `apollo_scope`, `apollo_legal_basis` et

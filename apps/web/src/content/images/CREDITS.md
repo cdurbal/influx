@@ -7,7 +7,7 @@ marque** : la garde qui remplace G4 (`18` §5) refuse toute image de `apps/web` 
 Toutes proviennent de Pexels, sous
 [licence Pexels](https://www.pexels.com/license/) : usage gratuit, attribution non obligatoire
 (faite ici), interdiction notamment de laisser entendre que les personnes ou marques visibles
-soutiennent INFLUX. Aucune image ne provient de wekollab.fr.
+soutiennent INFLUXX. Aucune image ne provient de wekollab.fr.
 
 Téléchargées le 2026-09-17 par `curl` depuis l'URL de fichier vérifiée (paramètres
 `auto=compress&cs=tinysrgb&w=1600`). Elles ont quitté le module fictif au J9 (commit 5) : les

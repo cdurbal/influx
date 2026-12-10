@@ -1088,7 +1088,7 @@ describe("G6 and annex 3 replaced: no fictitious module, mockup constant or bann
 
   it("carries none of the former fictitious values (CA15)", () => {
     const fictitiousValues = [
-      "contact@influx.example",
+      "contact@influxx-app.com",
       "Lysmouré",
       "Kaffrune",
       "Ondarive",

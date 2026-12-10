@@ -1,4 +1,4 @@
-# Landing page INFLUX : rapport de tests (étape 6)
+# Landing page INFLUXX : rapport de tests (étape 6)
 
 > **Rédigé par :** `testeur` (skill `test-strategy`), le 2026-09-17.
 > **Build testé :** `feat/landing-page`, non commité ; serveur de production local (`corepack pnpm --filter @influx/web start`, port 3000), arrêté en fin de session (port libéré, vérifié par `netstat`).
@@ -32,7 +32,7 @@ Tout le reste est conforme ou mineur : qualité (typecheck, lint, 33 tests, buil
 | CA9 | OK | Consentement marketing non coché au départ, distinct des CGU ; décoché après passage annonceur → créateur (CGU conservées). Champs : profil, e-mail, entreprise (annonceur seul), pays, langue, majorité (créateur seul), CGU |
 | CA10 | OK | Champ vide → message texte relié par `aria-describedby`, `aria-invalid="true"` (sauf radios, choix documenté), focus sur le premier champ en erreur, aux 3 étapes et pour les 2 profils. Retour à l'étape 2 : e-mail, entreprise et pays conservés. Rechargement : étape 1, rien de coché. `screens/*-form-step2-errors.png`, `*-form-creator-step3-errors.png` |
 | CA11 | OK | Accepter, Refuser et Personnaliser avec le même style (`fr-1440-viewport.png`). Refuser ferme la bannière, qui revient au rechargement. Hôtes contactés à chaque largeur et langue : `localhost:3000` uniquement |
-| CA12 | OK | Pied de page (`slice-fr-1440-06.png`) : « © 2026 INFLUX », sans raison sociale, adresse ni immatriculation |
+| CA12 | OK | Pied de page (`slice-fr-1440-06.png`) : « © 2026 INFLUXX », sans raison sociale, adresse ni immatriculation |
 | CA13 | OK | `<meta name="robots" content="noindex, nofollow">` en FR et EN |
 | CA14 | OK | Bandeau visible sans défiler à toutes les largeurs (bas du bandeau à 40-109 px). Constante `IS_MOCKUP`, garde G6 |
 | CA15 | OK | Recherche des valeurs de 04 §3 (15 marques, e-mail, 1240, 2400, 3,6, +38/24/52/31/45, mentions) : présentes seulement dans `src/content/placeholders/` et dans `tests/guards.test.ts` (listes de garde). « 3.6 % » et « +38 % » apparaissent aussi dans deux commentaires de code (A9). Import du module limité à `layout.tsx` et `page.tsx` |

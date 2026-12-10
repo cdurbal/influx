@@ -1,5 +1,5 @@
 // What the creator profile rules read (docs/mvp/07 RG16; jalons/l2d/modele.md). Values as the creator
-// entered them, codes as the reference lists hold them; nothing here comes from a decision of INFLUX
+// entered them, codes as the reference lists hold them; nothing here comes from a decision of INFLUXX
 // (RG88) and nothing is a price (D78, D48): no field for a rate card, a currency or a net exists.
 
 /** A row of the audience of one network line: a code and the whole percentage typed for it. */
@@ -70,7 +70,7 @@ export type CreatorProfileInput = {
   // Block 7, trust (RG87, RG88): a badge request FILED on one of his lines, never a badge obtained.
   readonly badgeRequested?: boolean;
   // « Compte vérifié » active on one of the lines (08 RG16, D79 (6)): read by the list of the required
-  // fields ONLY, never by the score (RG88: nothing INFLUX decides moves the score).
+  // fields ONLY, never by the score (RG88: nothing INFLUXX decides moves the score).
   readonly accountVerified?: boolean;
 };
 

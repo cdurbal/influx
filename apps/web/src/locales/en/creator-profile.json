@@ -57,20 +57,20 @@
       "count": "Review",
       "remaining": "Only the review left",
       "title": "Check and publish",
-      "intro": "Read your answers again. An INFLUX account manager reviews your profile before publishing it."
+      "intro": "Read your answers again. An INFLUXX account manager reviews your profile before publishing it."
     }
   },
   "alias": {
     "name": "Profile {alias}",
     "explain": "Brands see you as {alias}: never your handle before an introduction.",
     "reveal": "Your handle, your links and your exact figures are only shared with them at that point, and with them alone.",
-    "forLife": "Your alias is assigned for life: neither you nor INFLUX can change it.",
+    "forLife": "Your alias is assigned for life: neither you nor INFLUXX can change it.",
     "none": "Your alias will be assigned when your profile opens."
   },
   "layer": {
     "public": "Visible to every registered brand.",
     "revealed": "Visible only after an introduction is opened.",
-    "internal": "Visible only to you and the INFLUX team."
+    "internal": "Visible only to you and the INFLUXX team."
   },
   "summary": {
     "complete": "Complete",
@@ -123,7 +123,7 @@
     "formats": "formats offered",
     "availability": "availability",
     "portfolio": "at least 3 uploaded visuals",
-    "accountVerified": "an account verified by INFLUX"
+    "accountVerified": "an account verified by INFLUXX"
   },
   "field": {
     "required": "required",
@@ -221,7 +221,7 @@
     },
     "refusedSectors": {
       "label": "Sectors you refuse",
-      "help": "No brand and no message is told of it, and nothing is counted: this choice stays between you and the INFLUX team."
+      "help": "No brand and no message is told of it, and nothing is counted: this choice stays between you and the INFLUXX team."
     }
   },
   "experience": {
@@ -273,7 +273,7 @@
     "confirm": "Confirm my figures",
     "source": {
       "declared": "Source: declared by you",
-      "agent_observed": "Source: verified by INFLUX"
+      "agent_observed": "Source: verified by INFLUXX"
     },
     "dated": "{source} · figures as of {date}",
     "undated": "{source} · figures to confirm",
@@ -390,7 +390,7 @@
     "hint": "Average the comments on your last 12 posts, leaving out giveaways."
   },
   "engagement": {
-    "unverified": "Your engagement rate is not shown to brands until INFLUX has verified it."
+    "unverified": "Your engagement rate is not shown to brands until INFLUXX has verified it."
   },
   "offer": {
     "negotiation": "Costs are negotiated with your sales contact.",
@@ -429,7 +429,7 @@
     }
   },
   "audience": {
-    "intro": "These percentages describe your audience, not you. Your exact percentages are only shared with brands once an introduction is opened. What is missing to reach 100 % shows as “others”: INFLUX never fills it in for you.",
+    "intro": "These percentages describe your audience, not you. Your exact percentages are only shared with brands once an introduction is opened. What is missing to reach 100 % shows as “others”: INFLUXX never fills it in for you.",
     "network": "Network",
     "noLines": "First add a network at step 3: the audience is filled in network by network.",
     "noLinesLink": "Go to step 3",
@@ -518,7 +518,7 @@
       "text_naming_account_or_brand": "Text in the visual names your account, or a brand without your authorisation statement.",
       "identifiable_place": "The visual makes a place recognisable: a shop sign, a number plate, a street number or a known location.",
       "statistics_screenshot": "A statistics screenshot is not allowed in the portfolio: it shows your handle.",
-      "illicit_content": "The visual goes against the law or INFLUX's terms of use.",
+      "illicit_content": "The visual goes against the law or INFLUXX's terms of use.",
       "caption_identifier": "The caption contains a handle, an at sign, a link or a name.",
       "caption_brand_unauthorised": "The caption names a brand without your statement that you are allowed to."
     },
@@ -528,7 +528,7 @@
       "removed": "Visual removed.",
       "ordered": "Order saved.",
       "captionApplied": "Caption saved.",
-      "captionPending": "Caption sent: it will be visible once the INFLUX team has reviewed it.",
+      "captionPending": "Caption sent: it will be visible once the INFLUXX team has reviewed it.",
       "moved": "Visual moved to position {position} of {total}."
     },
     "errors": {
@@ -569,15 +569,15 @@
   },
   "publish": {
     "action": "Publish my profile",
-    "submitted": "Profile sent. An INFLUX account manager reviews it before publishing it.",
+    "submitted": "Profile sent. An INFLUXX account manager reviews it before publishing it.",
     "failed": "Your profile could not be submitted. Please try again in a moment.",
     "missingTitle": "{count, plural, one {# detail is missing to publish your profile} other {# details are missing to publish your profile}}",
     "missingItem": "Step {step, number} — {missing}",
-    "missingAccount": "My verifications — an account verified by INFLUX",
+    "missingAccount": "My verifications — an account verified by INFLUXX",
     "sentAnnounce": "Profile sent."
   },
   "frozen": {
-    "pending_review": "Your profile is being reviewed: it cannot be edited until the INFLUX team replies.",
+    "pending_review": "Your profile is being reviewed: it cannot be edited until the INFLUXX team replies.",
     "suspended": "Your profile is suspended: it cannot be edited for now."
   },
   "status": {
@@ -589,8 +589,8 @@
     "revisionKept": "Your profile stays visible in its previous version."
   },
   "refusal": {
-    "fix": "Correct it from your INFLUX space: your correction will be reviewed in turn.",
-    "contact": "To discuss it, contact INFLUX from the help on the sign-in screen."
+    "fix": "Correct it from your INFLUXX space: your correction will be reviewed in turn.",
+    "contact": "To discuss it, contact INFLUXX from the help on the sign-in screen."
   },
   "rejection": {
     "identifier_in_text": "Your headline or bio contains a handle, an at sign, a link or a name. This information is only visible once an introduction is opened.",
@@ -600,9 +600,9 @@
     "network_link_inconsistent": "The link you entered does not match the network you chose.",
     "figures_inconsistent": "The figures you entered are not consistent with each other.",
     "topic_inconsistent": "The topic you chose does not match the content you show.",
-    "illicit_content": "The content of your profile cannot be published: it goes against the law or INFLUX's terms of use.",
-    "age_doubt": "INFLUX is for adults only: we cannot publish your profile as it stands.",
-    "other": "The message from the INFLUX team:"
+    "illicit_content": "The content of your profile cannot be published: it goes against the law or INFLUXX's terms of use.",
+    "age_doubt": "INFLUXX is for adults only: we cannot publish your profile as it stands.",
+    "other": "The message from the INFLUXX team:"
   },
   "revisionField": {
     "headline": "headline",
@@ -613,8 +613,8 @@
     "network_url": "a network link"
   },
   "trust": {
-    "verified": "Your account is verified by INFLUX.",
-    "missing": "An account verified by INFLUX is needed to publish your profile. You ask for it from “My verifications”.",
+    "verified": "Your account is verified by INFLUXX.",
+    "missing": "An account verified by INFLUXX is needed to publish your profile. You ask for it from “My verifications”.",
     "go": "Go to My verifications"
   },
   "visibility": {
@@ -653,10 +653,10 @@
       "reach": "Average reach per post"
     },
     "exact": "exact figure: {value}",
-    "observed": "Figures observed by INFLUX: they are not shown in this preview.",
+    "observed": "Figures observed by INFLUXX: they are not shown in this preview.",
     "source": {
       "declared": "Declared by the creator",
-      "agent_observed": "Observed by INFLUX"
+      "agent_observed": "Observed by INFLUXX"
     },
     "figuresAt": "{source} · figures as of {date}",
     "figuresUndated": "{source} · figures not dated",

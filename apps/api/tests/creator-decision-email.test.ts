@@ -27,7 +27,7 @@ function bodyOf(
   code: string,
 ) {
   return {
-    sender: { name: "INFLUX", email: "no-reply@tx.influx.example" },
+    sender: { name: "INFLUXX", email: "no-reply@tx.influxx-app.com" },
     to: [{ email: "lena@example.test" }],
     subject: email.subject,
     htmlContent: email.html,
@@ -113,7 +113,7 @@ describe("the translation files: the closed lists of RG96 and RG79, in both lang
       "Il faut au moins 3 éléments déposés pour publier votre profil.",
     );
     expect(reason.age_doubt).toBe(
-      "INFLUX est réservé aux personnes majeures : nous ne pouvons pas publier votre profil en l'état.",
+      "INFLUXX est réservé aux personnes majeures : nous ne pouvons pas publier votre profil en l'état.",
     );
   });
 });

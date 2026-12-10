@@ -19,7 +19,7 @@ applique les choix du fondateur, sans toucher à la vitrine ni à aucune règle 
 |---|---|---|
 | Marque | Bouton principal lumineux et vivant, titres homogènes, badges lisibles | Premier écran après l'inscription conforme à la promesse visuelle de la landing : crédibilité auprès de celui qui paie la commission |
 | Créateur (téléphone) | Sensation d'appui sur les boutons (seul mouvement sans survol), plus de cadre blanc parasite | Qualité perçue sur le support principal du créateur |
-| Commercial INFLUX | En-tête de tableau lisible, ligne survolée repérée, sous-titres homogènes | Repérage plus rapide dans les listes, huit heures par jour |
+| Commercial INFLUXX | En-tête de tableau lisible, ligne survolée repérée, sous-titres homogènes | Repérage plus rapide dans les listes, huit heures par jour |
 | Équipe produit | Primitives justes et gardes qui prouvent le rendu | Le Lot 2 hérite de composants vérifiés à l'écran, pas seulement dans le code |
 
 Aucun effet sur la commission, la traçabilité ni les leads : **aucune règle métier, aucune donnée,

@@ -257,7 +257,7 @@ describe("RUD-T08 E18-Q5: the cycle and the dates of the examinations, as the br
     expect(record.campaignClosedAt).toEqual(expect.any(String));
   });
 
-  it("RUD-T08.2 serves a pause of INFLUX as such", async () => {
+  it("RUD-T08.2 serves a pause of INFLUXX as such", async () => {
     const brand = await kit.newBrand({ owner: holder.accountId });
     const submitted = await kit.submitCampaign(brand);
     await publishAsInflux(kit.fx.migration, submitted.campaignId, "paused");

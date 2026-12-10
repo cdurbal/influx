@@ -33,7 +33,7 @@ export type SignupDraft = {
   adultAttested: boolean;
   termsAccepted: boolean;
   marketingConsent: boolean;
-  /** The optional "How did you hear about INFLUX?" (05 RG120); "" when not answered. */
+  /** The optional "How did you hear about INFLUXX?" (05 RG120); "" when not answered. */
   heardFrom: HeardFrom | "";
 };
 

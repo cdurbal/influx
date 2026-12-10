@@ -2,7 +2,7 @@
 // EC-L2D-5). The only place in the code where it is computed: the API stores it, the screens show
 // it, nobody recomputes it (a `*Completeness*` function outside this package fails a guard).
 // The weights are RG87 exactly, and they add up to 100 by construction. The score counts what the
-// creator entered, never what INFLUX decided (RG88): no moderation state, no badge, no approval is an
+// creator entered, never what INFLUXX decided (RG88): no moderation state, no badge, no approval is an
 // input. It opens no right (RG89): publication depends on the required fields.
 // From L2E the badge request can be earned, as a request FILED (RG88), never a badge obtained; from
 // L2G the portfolio can, as visuals DEPOSITED, never approved: every criterion is offered and a full

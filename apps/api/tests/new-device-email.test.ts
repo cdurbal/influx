@@ -24,17 +24,17 @@ function render(
 describe("content and order (16 RG157)", () => {
   it("writes the French text, steps numbered, the reason last", () => {
     const { subject, text } = render();
-    expect(subject).toBe("Nouvelle connexion à votre compte INFLUX");
+    expect(subject).toBe("Nouvelle connexion à votre compte INFLUXX");
     expect(text.split("\n").filter((line) => line !== "")).toEqual([
       "Nouvelle connexion depuis un nouveau navigateur",
-      "Une connexion à votre compte INFLUX a eu lieu le 14 octobre 2026 à 09:30 (UTC) depuis Safari sur iOS. Ce navigateur n'avait pas été utilisé sur votre compte au cours des 30 derniers jours.",
+      "Une connexion à votre compte INFLUXX a eu lieu le 14 octobre 2026 à 09:30 (UTC) depuis Safari sur iOS. Ce navigateur n'avait pas été utilisé sur votre compte au cours des 30 derniers jours.",
       "Si c'était vous, vous n'avez rien à faire.",
       "Si ce n'était pas vous :",
       "1. Sécurisez d'abord votre boîte e-mail (changez son mot de passe) : c'est elle qui reçoit vos codes de connexion.",
-      "2. Connectez-vous à INFLUX, ouvrez « Mes sessions » et choisissez « Fermer toutes les sessions ».",
-      "3. Si vous ne parvenez pas à vous connecter, contactez INFLUX depuis l'aide de l'écran de connexion.",
-      "INFLUX ne vous demandera jamais votre code de connexion.",
-      "Vous recevez cet e-mail parce que une connexion à votre compte INFLUX a eu lieu depuis un nouveau navigateur. Il ne s'agit pas d'un e-mail commercial.",
+      "2. Connectez-vous à INFLUXX, ouvrez « Mes sessions » et choisissez « Fermer toutes les sessions ».",
+      "3. Si vous ne parvenez pas à vous connecter, contactez INFLUXX depuis l'aide de l'écran de connexion.",
+      "INFLUXX ne vous demandera jamais votre code de connexion.",
+      "Vous recevez cet e-mail parce que une connexion à votre compte INFLUXX a eu lieu depuis un nouveau navigateur. Il ne s'agit pas d'un e-mail commercial.",
     ]);
   });
 
@@ -43,9 +43,9 @@ describe("content and order (16 RG157)", () => {
       locale: "en",
       browser: "firefox.windows",
     });
-    expect(subject).toBe("New sign-in to your INFLUX account");
+    expect(subject).toBe("New sign-in to your INFLUXX account");
     expect(text).toContain(
-      "Someone signed in to your INFLUX account on October 14, 2026 at 9:30 AM (UTC) from Firefox on Windows.",
+      "Someone signed in to your INFLUXX account on October 14, 2026 at 9:30 AM (UTC) from Firefox on Windows.",
     );
     expect(text).toContain("If this wasn't you:");
     expect(html).toContain(

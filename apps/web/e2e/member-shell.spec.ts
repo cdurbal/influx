@@ -1026,7 +1026,7 @@ test("RUB-T10, E01.0-T01, E01.0-CA01, E01.0-CA02, E01.0-CA03, E01.0-CA04, E01.0-
   await openHome(page, "fr", "advertiser");
   const aside = accountAside(page);
   const banner = page.getByRole("banner");
-  const brand = banner.getByRole("link", { name: "INFLUX", exact: true });
+  const brand = banner.getByRole("link", { name: "INFLUXX", exact: true });
   const pill = banner.getByText(MEMBER.fr.space.advertiser, { exact: true });
   const headerLanguage = banner.locator('a[hreflang="en"]');
   const footLanguage = aside.locator('a[hreflang="en"]');
@@ -1051,7 +1051,7 @@ test("RUB-T10, E01.0-T01, E01.0-CA01, E01.0-CA02, E01.0-CA03, E01.0-CA04, E01.0-
   for (const width of [1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     const where = `${width} px`;
-    // CA01: the column of 256 px, INFLUX then the pill under it.
+    // CA01: the column of 256 px, INFLUXX then the pill under it.
     const column = await boxOf(mainNavigation(page, "fr").locator(".."));
     expect(column.width, where).toBe(256);
     const [top, role] = [await boxOf(brand), await boxOf(pill)];

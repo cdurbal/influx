@@ -97,7 +97,7 @@ export type ConsentResponse = z.infer<typeof consentResponseSchema>;
 
 /**
  * PUT /v1/me/consent (05 RG34, RG92, RG94): one gesture, no justification; effective at once in
- * INFLUX, propagated after (consent.revoked, priority 0). Never touches the account, a session nor
+ * INFLUXX, propagated after (consent.revoked, priority 0). Never touches the account, a session nor
  * the transactional e-mails (RG35, CA36).
  */
 export const updateConsentBodySchema = z.strictObject({

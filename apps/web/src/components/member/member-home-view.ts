@@ -122,7 +122,7 @@ function profileTaskOf(summary: BrandProfileSummary): HomeTask {
 
 /**
  * The review: locked while the profile is not complete, a way to send it once it is, « being reviewed » (no link,
- * no figure) while INFLUX examines it, the reason and a way back once it was refused (E01-Q1, E01-Q4). The pill goes
+ * no figure) while INFLUXX examines it, the reason and a way back once it was refused (E01-Q1, E01-Q4). The pill goes
  * to this row only when the profile row has none to give.
  */
 function reviewTaskOf(
@@ -226,7 +226,7 @@ export function doneCountOf(tasks: readonly HomeTask[]): number {
 
 // --- The active view: what to correct, the campaigns, the lists (E01.1-S15 to S31) ----------------------------------
 
-/** The campaigns INFLUX refused, in the order served (E01-Q3: « À traiter » is these alone before Lot 4). */
+/** The campaigns INFLUXX refused, in the order served (E01-Q3: « À traiter » is these alone before Lot 4). */
 export function campaignsToFixOf(
   campaigns: readonly CampaignSummary[],
 ): readonly CampaignSummary[] {

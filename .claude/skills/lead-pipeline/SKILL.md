@@ -1,12 +1,12 @@
 ---
 name: lead-pipeline
-description: Concevoir ou faire évoluer le pipeline événementiel de capture et de distribution des leads INFLUX vers Brevo et Apollo.io — émission d'événements, file d'attente, réessais, idempotence, journalisation et supervision au backoffice. À utiliser dès qu'une fonctionnalité capte un lead ou modifie la synchronisation CRM.
+description: Concevoir ou faire évoluer le pipeline événementiel de capture et de distribution des leads INFLUXX vers Brevo et Apollo.io — émission d'événements, file d'attente, réessais, idempotence, journalisation et supervision au backoffice. À utiliser dès qu'une fonctionnalité capte un lead ou modifie la synchronisation CRM.
 ---
 
 # Pipeline de capture et distribution des leads
 
 Chaque inscription vaut de l'argent : elle doit arriver dans Brevo et, si elle est qualifiée,
-dans Apollo.io. Ce pipeline est le système nerveux commercial d'INFLUX.
+dans Apollo.io. Ce pipeline est le système nerveux commercial d'INFLUXX.
 
 Agents concernés : `architecte` (principal), `expert-integrations-api`, `expert-database`,
 `expert-marketing`.

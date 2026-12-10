@@ -1,19 +1,19 @@
-# Landing page INFLUX : contenus FR / EN
+# Landing page INFLUXX : contenus FR / EN
 
 > **✅ Textes réécrits le 2026-09-24 pour le MVP courté, sans taux (arbitrage D48).** Les fichiers
 > `apps/web/src/locales/fr/landing.json` et `en/landing.json` **font désormais foi** pour la
 > formulation exacte ; le reste de ce document conserve la version du 2026-09-17 pour mémoire, et
-> ses mentions du contrat signé dans INFLUX, du paiement par un prestataire, du net reversé, des
+> ses mentions du contrat signé dans INFLUXX, du paiement par un prestataire, du net reversé, des
 > pays ouverts et du barème de 35 % **ne s'appliquent plus**.
 >
 > | Section | Ce qui a changé |
 > |---|---|
-> | En-tête, héros, pied de page | Le commercial INFLUX qui valide, accompagne et prépare le contrat remplace « contrat et paiement sécurisés dans INFLUX » |
+> | En-tête, héros, pied de page | Le commercial INFLUXX qui valide, accompagne et prépare le contrat remplace « contrat et paiement sécurisés dans INFLUXX » |
 > | Méthode (6 étapes) | Brief → validation de la mise en relation (1 jour ouvré) → **acceptation des deux parties, puis révélation** (D45) → conversation à trois → contrat préparé par le commercial → publication et suivi (D52) |
 > | Tarifs | **Aucun taux, aucun exemple chiffré, aucun net** (D48) : commission incluse, jamais ajoutée, précisée par le commercial avant tout engagement |
-> | Pourquoi INFLUX | « Un contrat et un paiement sécurisés » devient « Un commercial à vos côtés » |
-> | FAQ | Paiement fixé au contrat préparé par le commercial ; ouverture mondiale sans « pays ouverts » ; profils anonymes jusqu'à l'acceptation ; e-mails et téléphones jamais communiqués (D46) ; conversation à trois, apartés et consultation journalisée annoncés (D47, A10) ; mention « INFLUX ne se prononce pas sur l'authenticité des abonnés » (`08` RG10) |
-> | Conversation d'exemple | Devient une conversation **à trois** : le commercial INFLUX y intervient |
+> | Pourquoi INFLUXX | « Un contrat et un paiement sécurisés » devient « Un commercial à vos côtés » |
+> | FAQ | Paiement fixé au contrat préparé par le commercial ; ouverture mondiale sans « pays ouverts » ; profils anonymes jusqu'à l'acceptation ; e-mails et téléphones jamais communiqués (D46) ; conversation à trois, apartés et consultation journalisée annoncés (D47, A10) ; mention « INFLUXX ne se prononce pas sur l'authenticité des abonnés » (`08` RG10) |
+> | Conversation d'exemple | Devient une conversation **à trois** : le commercial INFLUXX y intervient |
 >
 > **Avant la mise en ligne :** relecture par `expert-marketing` (ton, conversion) et par
 > `expert-conformite-rgpd` (**veto**, risque de promesse trompeuse, mention de la supervision), et
@@ -30,7 +30,7 @@
 > `02-ux-wireframes.md` (blocs, clés, longueurs), `05-images.md` (textes alternatifs).
 > **Destinataires :** `expert-paiement-facturation` et `expert-conformite-rgpd` (étape 4),
 > `dev-react-node` (étape 5), `testeur` (étape 6).
-> **Originalité (CA4) :** tous les textes ont été écrits pour INFLUX à partir de sa proposition de
+> **Originalité (CA4) :** tous les textes ont été écrits pour INFLUXX à partir de sa proposition de
 > valeur. La première version a été rédigée **sans consulter** les textes de wekollab.fr ; la
 > révision du 2026-09-17 a été faite à partir de `07-revue-conformite.md`, qui cite de courts
 > extraits du site pour signaler les rapprochements à supprimer. Seule la structure des blocs
@@ -44,7 +44,7 @@
 | Texte à copier | Le contenu de la cellule, tel quel. Les gabarits ICU sont entre backticks : copier sans les backticks. |
 | Typographie FR | Apostrophe `’` (U+2019), déjà présente dans les cellules. **Espaces insécables : les cellules contiennent des espaces ordinaires, pour rester lisibles dans ce document.** En écrivant `landing.json` et le module fictif, `dev-react-node` remplace, dans les textes FR uniquement : l'espace avant `?`, `;`, `!`, `%` et l'espace entre les milliers (`2 000,00`, `1 300,00`) par U+202F ; l'espace avant `:` et avant `€`, et les espaces intérieurs de `« »`, par U+00A0. Les gabarits ICU (`::percent`, `::compact-short`) produisent eux-mêmes les bons espaces. |
 | Typographie EN | Apostrophe `’` aussi (aucun piège d'échappement ICU). |
-| Montants | Texte statique, jamais calculé : FR `2 000,00 €`, EN `€2,000.00` ; taux FR `35 %`, EN `35%`. Tout montant est étiqueté (montant du contrat, commission INFLUX ou une de ses parts, net créateur) avec sa devise (CA21). |
+| Montants | Texte statique, jamais calculé : FR `2 000,00 €`, EN `€2,000.00` ; taux FR `35 %`, EN `35%`. Tout montant est étiqueté (montant du contrat, commission INFLUXX ou une de ses parts, net créateur) avec sa devise (CA21). |
 | Champs obligatoires | Les libellés ne contiennent pas l'astérisque : le composant l'ajoute (à confirmer par `expert-ux`). |
 
 **Vocabulaire fixe FR / EN** (à reprendre à l'identique dans les écrans et e-mails des lots suivants) :
@@ -55,9 +55,9 @@
 | créateur | creator |
 | mise en relation | introduction |
 | montant du contrat (coût total pour l'annonceur) | contract amount (total cost to the advertiser) |
-| commission INFLUX | INFLUX commission |
-| part annonceur · part créateur (sous « commission INFLUX totale ») | advertiser share · creator share |
-| part annonceur INFLUX · part créateur INFLUX (libellé isolé, ex. légende de la barre) | INFLUX advertiser share · INFLUX creator share |
+| commission INFLUXX | INFLUXX commission |
+| part annonceur · part créateur (sous « commission INFLUXX totale ») | advertiser share · creator share |
+| part annonceur INFLUXX · part créateur INFLUXX (libellé isolé, ex. légende de la barre) | INFLUXX advertiser share · INFLUXX creator share |
 | net créateur (reversé) | net paid to the creator · creator’s net amount |
 | prestataire de paiement agréé | licensed payment provider |
 | vérifié (badge) | verified |
@@ -66,18 +66,18 @@
 
 ### Annonceurs (marques, e-commerçants, PME)
 
-- **Message clé :** publiez votre brief ; l'équipe INFLUX vous propose des créateurs vérifiés, puis vous échangez, signez et payez au même endroit, pour un coût total connu avant de signer.
-- **Bénéfices à répéter :** du temps gagné (la sélection est faite par l'équipe), un budget maîtrisé (commission incluse dans le montant du contrat), un cadre sûr (contrat et paiement dans INFLUX).
+- **Message clé :** publiez votre brief ; l'équipe INFLUXX vous propose des créateurs vérifiés, puis vous échangez, signez et payez au même endroit, pour un coût total connu avant de signer.
+- **Bénéfices à répéter :** du temps gagné (la sélection est faite par l'équipe), un budget maîtrisé (commission incluse dans le montant du contrat), un cadre sûr (contrat et paiement dans INFLUXX).
 - **Ton :** direct, concret, vouvoiement, phrases courtes ; aucun superlatif invérifiable ; tout chiffre porte sa source.
 - **Commission :** présentée d'emblée comme le prix d'un service, avec sa répartition 20 % / 15 %, jamais comme un détail à découvrir.
-- **Interdits :** algorithme ou IA de mise en relation, recherche libre de créateurs, statistiques automatiques, pays ouverts nommés, dates d'ouverture ; « payer à INFLUX », qui détient les fonds, moment du paiement, sort de la commission en cas d'annulation (06, T2 et T3).
+- **Interdits :** algorithme ou IA de mise en relation, recherche libre de créateurs, statistiques automatiques, pays ouverts nommés, dates d'ouverture ; « payer à INFLUXX », qui détient les fonds, moment du paiement, sort de la commission en cas d'annulation (06, T2 et T3).
 
 ### Créateurs de contenu (majeurs, particuliers ou professionnels)
 
-- **Message clé :** l'équipe vous présente à des marques qui correspondent à votre contenu ; vous connaissez votre net créateur avant de signer, et il vous est reversé via INFLUX une fois votre publication validée.
+- **Message clé :** l'équipe vous présente à des marques qui correspondent à votre contenu ; vous connaissez votre net créateur avant de signer, et il vous est reversé via INFLUXX une fois votre publication validée.
 - **Bénéfices à répéter :** des opportunités rémunérées sans prospecter, un pseudo masqué jusqu'à la signature, un net connu d'avance.
 - **Ton :** chaleureux et respectueux du métier ; vouvoiement sur cette page commune (le tutoiement pourra être testé sur la page créateurs du Lot 1).
-- **Argent :** toujours distinguer montant du contrat, commission INFLUX et net créateur ; le net vaut 65 % du montant du contrat avec les taux standard.
+- **Argent :** toujours distinguer montant du contrat, commission INFLUXX et net créateur ; le net vaut 65 % du montant du contrat avec les taux standard.
 - **Interdits :** promesse d'un volume de propositions ou d'un revenu, connexion automatique aux réseaux, délai de reversement.
 
 ## 2. Contenus par bloc
@@ -96,7 +96,7 @@ Ordre de `02-ux-wireframes.md` §3.
 
 | Clé | FR | EN |
 |---|---|---|
-| `landing.common.brandName` (6) | INFLUX | INFLUX |
+| `landing.common.brandName` (6) | INFLUXX | INFLUXX |
 | `landing.header.navLabel` (30) | Navigation principale | Main navigation |
 | `landing.header.nav.method` (14) | Méthode | Our method |
 | `landing.header.nav.creators` (14) | Créateurs | Creators |
@@ -105,7 +105,7 @@ Ordre de `02-ux-wireframes.md` §3.
 | `landing.header.nav.faq` (14) | FAQ | FAQ |
 | `landing.header.menuButton` (12) | Menu | Menu |
 | `landing.header.contactLabel` (30) | Contact par e-mail : | Contact by email: |
-| `ph.contact.email` (32) | contact@influx.example | contact@influx.example |
+| `ph.contact.email` (32) | contact@influxx-app.com | contact@influxx-app.com |
 | `landing.header.languageSwitcher.label` (20) | Langue du site | Site language |
 | `landing.header.languageSwitcher.fr` (3) | FR | FR |
 | `landing.header.languageSwitcher.frName` (12) | Français | Français |
@@ -126,12 +126,12 @@ marque, l'autre celle du créateur. **Bouton annonceur** : « Créer une campagn
 |---|---|---|
 | `landing.hero.overline` (40) | Marketplace marques et créateurs | Brand and creator marketplace |
 | `landing.hero.title` (70) | Marques et créateurs : de la rencontre au contrat, au même endroit | Brands and creators: from introduction to contract, in one place |
-| `landing.hero.lead` (170) | L’équipe INFLUX propose aux marques des créateurs vérifiés et aux créateurs des campagnes qui leur ressemblent. Messagerie, contrat et paiement : tout se passe ici. | The INFLUX team introduces brands to verified creators, and creators to campaigns that fit them. Messaging, contract and payment all happen here. |
+| `landing.hero.lead` (170) | L’équipe INFLUXX propose aux marques des créateurs vérifiés et aux créateurs des campagnes qui leur ressemblent. Messagerie, contrat et paiement : tout se passe ici. | The INFLUXX team introduces brands to verified creators, and creators to campaigns that fit them. Messaging, contract and payment all happen here. |
 | `landing.common.doors.advertiserAudience` (30) | Vous êtes une marque | You’re a brand |
 | `landing.common.doors.creatorAudience` (30) | Vous créez du contenu | You create content |
 | `landing.common.cta.advertiser` (20) | *(voir 2.2)* | *(see 2.2)* |
 | `landing.common.cta.creator` (20) | *(voir 2.2)* | *(see 2.2)* |
-| `landing.hero.reassurance` (90) | Inscription gratuite. Commission INFLUX uniquement sur les contrats signés. | Free to sign up. INFLUX commission only on signed contracts. |
+| `landing.hero.reassurance` (90) | Inscription gratuite. Commission INFLUXX uniquement sur les contrats signés. | Free to sign up. INFLUXX commission only on signed contracts. |
 | `landing.hero.visualChip` (36) | Nouvelle proposition reçue | New proposal received |
 | `ph.images.hero01.alt` (125) | Mains photographiant au smartphone un produit tout juste sorti de son colis | Hands photographing a freshly unboxed product with a smartphone |
 
@@ -140,15 +140,15 @@ comment (équipe, messagerie, contrat, paiement), les lignes de public disent o�
 
 ### 2.4 Section 2 : Bandeau chiffre clé (`KeyFigureSection`)
 
-Le chiffre retenu est celui qui compte pour INFLUX : des **contrats signés**. Au Lot 1, le même
+Le chiffre retenu est celui qui compte pour INFLUXX : des **contrats signés**. Au Lot 1, le même
 gabarit recevra la valeur réelle ; tant qu'elle n'existe pas, la section n'est pas rendue.
 
 | Clé | FR | EN |
 |---|---|---|
-| `landing.keyFigure.srTitle` (30) | INFLUX en chiffres | INFLUX in numbers |
+| `landing.keyFigure.srTitle` (30) | INFLUXX en chiffres | INFLUXX in numbers |
 | `ph.keyFigure.value` (nombre) | 1240 | 1240 |
-| `landing.keyFigure.statement` (90 rendu) | `{value, plural, one {# contrat signé} other {# contrats signés}} entre marques et créateurs dans INFLUX` | `{value, plural, one {# contract signed} other {# contracts signed}} between brands and creators on INFLUX` |
-| *Rendu attendu* | 1 240 contrats signés entre marques et créateurs dans INFLUX | 1,240 contracts signed between brands and creators on INFLUX |
+| `landing.keyFigure.statement` (90 rendu) | `{value, plural, one {# contrat signé} other {# contrats signés}} entre marques et créateurs dans INFLUXX` | `{value, plural, one {# contract signed} other {# contracts signed}} between brands and creators on INFLUXX` |
+| *Rendu attendu* | 1 240 contrats signés entre marques et créateurs dans INFLUXX | 1,240 contracts signed between brands and creators on INFLUXX |
 | `ph.keyFigure.sourceNote` (60) | Donnée fictive, affichée pour la maquette | Fictitious figure, shown for the mockup |
 
 ### 2.5 Section 3 : Vitrine de créateurs (`CreatorShowcaseSection`)
@@ -212,7 +212,7 @@ du taux d'engagement), pour ne pas cumuler les ressemblances avec la référence
 
 | Clé | FR | EN |
 |---|---|---|
-| `landing.brandLogos.title` (50) | Ils publient leurs campagnes sur INFLUX | Brands running their campaigns on INFLUX |
+| `landing.brandLogos.title` (50) | Ils publient leurs campagnes sur INFLUXX | Brands running their campaigns on INFLUXX |
 | `landing.common.carousel.pause` (40) | Mettre en pause le défilement | Pause the scrolling |
 | `ph.brandLogos.sourceNote` (60) | Marques fictives, inventées pour la maquette | Fictitious brands, invented for the mockup |
 
@@ -243,7 +243,7 @@ affiché. Vérification de non-correspondance : section 3.2.
 | Clé | FR | EN |
 |---|---|---|
 | `landing.caseStudies.overline` (40) | Études de cas | Case studies |
-| `landing.caseStudies.title` (70) | Campagnes signées et livrées dans INFLUX | Campaigns signed and delivered on INFLUX |
+| `landing.caseStudies.title` (70) | Campagnes signées et livrées dans INFLUXX | Campaigns signed and delivered on INFLUXX |
 | `landing.caseStudies.lead` (180) | Chaque exemple précise le secteur, les formats, la durée et le nombre de créateurs, avec l’indicateur suivi par la marque. | Each example shows the sector, formats, duration and number of creators, along with the metric the brand tracked. |
 | `landing.caseStudies.metricDisplay` (10 rendu) | `{value, number, ::percent sign-always}` | `{value, number, ::percent sign-always}` |
 | *Rendu attendu (cas 1)* | +38 % | +38% |
@@ -289,11 +289,11 @@ par la marque avec ses propres outils ; aucun montant.
 | `landing.problem.painPoints.search` (90) | Des heures à repérer des profils, sans savoir si leurs statistiques sont fiables. | Hours spent spotting profiles, without knowing if their stats are reliable. |
 | `landing.problem.painPoints.followUp` (90) | Des relances dispersées entre e-mails, réseaux et messageries. | Follow-ups scattered across emails, social networks and chat apps. |
 | `landing.problem.painPoints.contract` (90) | Des accords informels, sans contrat écrit ni paiement sécurisé. | Informal deals, with no written contract and no secure payment. |
-| `landing.problem.conversation.frameTitle` (30) | Messagerie INFLUX | INFLUX messaging |
+| `landing.problem.conversation.frameTitle` (30) | Messagerie INFLUXX | INFLUXX messaging |
 | `landing.problem.conversation.advertiserRole` (16) | Marque | Brand |
 | `landing.problem.conversation.creatorRole` (16) | Créateur | Creator |
-| `landing.problem.conversation.systemEvent` (50) | Proposition de contrat envoyée dans INFLUX | Contract proposal sent in INFLUX |
-| `landing.problem.conversation.caption` (120) | Échanges, contrat et paiement restent dans INFLUX : nul besoin de partager vos coordonnées. | Messages, contract and payment stay in INFLUX: no need to share your contact details. |
+| `landing.problem.conversation.systemEvent` (50) | Proposition de contrat envoyée dans INFLUXX | Contract proposal sent in INFLUXX |
+| `landing.problem.conversation.caption` (120) | Échanges, contrat et paiement restent dans INFLUXX : nul besoin de partager vos coordonnées. | Messages, contract and payment stay in INFLUXX: no need to share your contact details. |
 | `ph.problem.conversation.sourceNote` (60) | Conversation fictive, écrite pour la maquette | Fictitious conversation, written for the mockup |
 | `landing.common.cta.advertiser` (20) | *(voir 2.2)* | *(see 2.2)* |
 
@@ -318,17 +318,17 @@ qui détient les fonds (D9) ; conservation des messages sans promesse de durée 
 |---|---|---|
 | `landing.method.overline` (40) | Notre méthode | Our method |
 | `landing.method.title` (70) | Du brief au reversement, six étapes suivies par l’équipe | From brief to payout, six steps overseen by our team |
-| `landing.method.lead` (180) | L’équipe INFLUX intervient à chaque étape clé. Tout se passe dans la plateforme et reste tracé, pour protéger la marque comme le créateur. | The INFLUX team steps in at key stages. Everything happens on the platform and stays on record, protecting brands and creators alike. |
+| `landing.method.lead` (180) | L’équipe INFLUXX intervient à chaque étape clé. Tout se passe dans la plateforme et reste tracé, pour protéger la marque comme le créateur. | The INFLUXX team steps in at key stages. Everything happens on the platform and stays on record, protecting brands and creators alike. |
 | `landing.method.steps.brief.title` (32) | Vous publiez votre brief | You publish your brief |
-| `landing.method.steps.brief.body` (220) | Produit, objectifs, formats, budget (commission INFLUX incluse), période et public visé : vous décrivez votre campagne. L’équipe la relit et la valide avant sa mise en ligne. | Product, goals, formats, budget (INFLUX commission included), timing and target audience: you describe your campaign. Our team reviews and approves it before it goes live. |
+| `landing.method.steps.brief.body` (220) | Produit, objectifs, formats, budget (commission INFLUXX incluse), période et public visé : vous décrivez votre campagne. L’équipe la relit et la valide avant sa mise en ligne. | Product, goals, formats, budget (INFLUXX commission included), timing and target audience: you describe your campaign. Our team reviews and approves it before it goes live. |
 | `landing.method.steps.teamSelection.title` (32) | Nous sélectionnons des créateurs | We hand-pick creators |
-| `landing.method.steps.teamSelection.body` (220) | Une personne de l’équipe INFLUX choisit des créateurs vérifiés selon votre brief et motive chaque proposition. Vous acceptez ou refusez, pseudos masqués jusqu’à la signature. | Someone from the INFLUX team picks verified creators for your brief and explains each suggestion. You accept or decline, with usernames hidden until signing. |
-| `landing.method.steps.messaging.title` (32) | Vous échangez dans INFLUX | You talk it through in INFLUX |
+| `landing.method.steps.teamSelection.body` (220) | Une personne de l’équipe INFLUXX choisit des créateurs vérifiés selon votre brief et motive chaque proposition. Vous acceptez ou refusez, pseudos masqués jusqu’à la signature. | Someone from the INFLUXX team picks verified creators for your brief and explains each suggestion. You accept or decline, with usernames hidden until signing. |
+| `landing.method.steps.messaging.title` (32) | Vous échangez dans INFLUXX | You talk it through in INFLUXX |
 | `landing.method.steps.messaging.body` (220) | Livrables, dates, ton : vous précisez les détails avec le créateur dans une messagerie dédiée à chaque mise en relation, où vos échanges sont conservés. | Deliverables, dates, tone: you settle the details with the creator in a messaging space dedicated to each introduction, where your conversations are kept. |
-| `landing.method.steps.contract.title` (32) | Le contrat se signe dans INFLUX | You sign the contract in INFLUX |
-| `landing.method.steps.contract.body` (220) | Le contrat indique, dans une seule devise, son montant, la commission INFLUX incluse et ses deux parts, et le net créateur. Il n’est possible qu’entre parties situées dans des pays ouverts aux contrats. | The contract states, in a single currency, its amount, the included INFLUX commission and its two shares, and the creator’s net amount. It’s only available when both parties are in countries open to contracts. |
-| `landing.method.steps.securePayment.title` (32) | La marque paie via INFLUX | The brand pays through INFLUX |
-| `landing.method.steps.securePayment.body` (220) | Le paiement passe par un prestataire de paiement agréé. Le montant payé est celui du contrat, commission INFLUX incluse ; le net créateur est reversé après la validation de la publication. | Payment goes through a licensed payment provider. The amount paid is the contract amount, INFLUX commission included; the creator’s net amount is paid out after the publication is approved. |
+| `landing.method.steps.contract.title` (32) | Le contrat se signe dans INFLUXX | You sign the contract in INFLUXX |
+| `landing.method.steps.contract.body` (220) | Le contrat indique, dans une seule devise, son montant, la commission INFLUXX incluse et ses deux parts, et le net créateur. Il n’est possible qu’entre parties situées dans des pays ouverts aux contrats. | The contract states, in a single currency, its amount, the included INFLUXX commission and its two shares, and the creator’s net amount. It’s only available when both parties are in countries open to contracts. |
+| `landing.method.steps.securePayment.title` (32) | La marque paie via INFLUXX | The brand pays through INFLUXX |
+| `landing.method.steps.securePayment.body` (220) | Le paiement passe par un prestataire de paiement agréé. Le montant payé est celui du contrat, commission INFLUXX incluse ; le net créateur est reversé après la validation de la publication. | Payment goes through a licensed payment provider. The amount paid is the contract amount, INFLUXX commission included; the creator’s net amount is paid out after the publication is approved. |
 | `landing.method.steps.publicationPayout.title` (32) | Validation, puis reversement | Approval, then payout |
 | `landing.method.steps.publicationPayout.body` (220) | Le créateur dépose la preuve de publication, la marque la valide, puis le net créateur lui est reversé. Au premier contrat, il renseigne son identité et ses coordonnées bancaires auprès du prestataire. | The creator uploads proof of publication, the brand approves it, then the creator’s net amount is paid out. On a first contract, the creator verifies their identity and bank details with the provider. |
 
@@ -427,13 +427,13 @@ prestataire ni pays nommé.
 |---|---|---|
 | `landing.pricing.overline` (40) | Tarifs transparents | Transparent pricing |
 | `landing.pricing.title` (70) | Gratuit à l’inscription, commission seulement sur contrat signé | Free to join, commission only on signed contracts |
-| `landing.pricing.lead` (180) | La commission INFLUX est le prix d’un service : sélection des créateurs par l’équipe, messagerie dédiée, contrat et paiement sécurisés. Rien n’est dû à INFLUX sans contrat signé. | The INFLUX commission is the price of a service: team-selected creators, dedicated messaging, secure contract and payment. Nothing is owed to INFLUX without a signed contract. |
-| `landing.pricing.rate.label` (30) | Commission INFLUX | INFLUX commission |
+| `landing.pricing.lead` (180) | La commission INFLUXX est le prix d’un service : sélection des créateurs par l’équipe, messagerie dédiée, contrat et paiement sécurisés. Rien n’est dû à INFLUXX sans contrat signé. | The INFLUXX commission is the price of a service: team-selected creators, dedicated messaging, secure contract and payment. Nothing is owed to INFLUXX without a signed contract. |
+| `landing.pricing.rate.label` (30) | Commission INFLUXX | INFLUXX commission |
 | `landing.pricing.rate.total` (6) | 35 % | 35% |
 | `landing.pricing.rate.included` (70) | incluse dans le montant du contrat, jamais ajoutée | included in the contract amount, never added on top |
-| `landing.pricing.rate.legend.advertiserShare.label` (24) | Part annonceur INFLUX | INFLUX advertiser share |
+| `landing.pricing.rate.legend.advertiserShare.label` (24) | Part annonceur INFLUXX | INFLUXX advertiser share |
 | `landing.pricing.rate.legend.advertiserShare.value` (6) | 20 % | 20% |
-| `landing.pricing.rate.legend.creatorShare.label` (24) | Part créateur INFLUX | INFLUX creator share |
+| `landing.pricing.rate.legend.creatorShare.label` (24) | Part créateur INFLUXX | INFLUXX creator share |
 | `landing.pricing.rate.legend.creatorShare.value` (6) | 15 % | 15% |
 | `landing.pricing.rate.legend.netCreator.label` (24) | Net créateur | Creator’s net amount |
 | `landing.pricing.rate.legend.netCreator.value` (6) | 65 % | 65% |
@@ -442,7 +442,7 @@ prestataire ni pays nommé.
 | `landing.pricing.example.columnAmount` (20) | Montant | Amount |
 | `landing.pricing.example.contractAmount.label` (60) | Montant du contrat (coût total pour l’annonceur) | Contract amount (total cost to the advertiser) |
 | `landing.pricing.example.contractAmount.value` (12) | 2 000,00 € | €2,000.00 |
-| `landing.pricing.example.commissionTotal.label` (50) | Commission INFLUX totale (35 %) | Total INFLUX commission (35%) |
+| `landing.pricing.example.commissionTotal.label` (50) | Commission INFLUXX totale (35 %) | Total INFLUXX commission (35%) |
 | `landing.pricing.example.commissionTotal.value` (12) | 700,00 € | €700.00 |
 | `landing.pricing.example.advertiserShare.label` (50) | dont part annonceur (20 %) | of which advertiser share (20%) |
 | `landing.pricing.example.advertiserShare.value` (12) | 400,00 € | €400.00 |
@@ -451,16 +451,16 @@ prestataire ni pays nommé.
 | `landing.pricing.example.netCreator.label` (40) | Net créateur reversé | Net paid to the creator |
 | `landing.pricing.example.netCreator.value` (12) | 1 300,00 € | €1,300.00 |
 | `landing.pricing.example.check` (**140**, relevée de 70 : 06 #13) | Vérification : 400,00 € (part annonceur) + 300,00 € (part créateur) + 1 300,00 € (net créateur) = 2 000,00 € (montant du contrat) | Check: €400.00 (advertiser share) + €300.00 (creator share) + €1,300.00 (creator’s net amount) = €2,000.00 (contract amount) |
-| `landing.pricing.audience.advertiser` (140) | Côté annonceur (la marque) : vous payez le montant du contrat, qui inclut déjà toute la commission INFLUX. | Advertiser (the brand): you pay the contract amount, which already includes the full INFLUX commission. |
+| `landing.pricing.audience.advertiser` (140) | Côté annonceur (la marque) : vous payez le montant du contrat, qui inclut déjà toute la commission INFLUXX. | Advertiser (the brand): you pay the contract amount, which already includes the full INFLUXX commission. |
 | `landing.pricing.audience.creator` (140) | Côté créateur : vous connaissez votre net créateur avant de signer, soit 65 % du montant du contrat avec les taux standard. | Creator: you see your net amount before signing, which is 65% of the contract amount at standard rates. |
-| `landing.pricing.notes.currency` (120) | Exemple en euros. Chaque contrat est établi dans une seule devise, choisie dans la liste proposée par INFLUX. | Example in euros. Each contract uses a single currency, chosen from the list offered by INFLUX. |
+| `landing.pricing.notes.currency` (120) | Exemple en euros. Chaque contrat est établi dans une seule devise, choisie dans la liste proposée par INFLUXX. | Example in euros. Each contract uses a single currency, chosen from the list offered by INFLUXX. |
 | `landing.pricing.notes.taxes` (160) | L’exemple ne détaille pas les taxes. Celles qui s’appliquent au contrat dépendent des pays et du statut de chacun ; elles sont indiquées avant la signature. | The example doesn’t break down taxes. Taxes that apply to the contract depend on the countries and each party’s status; they are shown before signing. |
-| `landing.pricing.phone.caption` (120) | Illustration : avant de signer, le créateur voit le montant du contrat, la commission INFLUX incluse et le net créateur. | Illustration: before signing, the creator sees the contract amount, the included INFLUX commission and their net amount. |
+| `landing.pricing.phone.caption` (120) | Illustration : avant de signer, le créateur voit le montant du contrat, la commission INFLUXX incluse et le net créateur. | Illustration: before signing, the creator sees the contract amount, the included INFLUXX commission and their net amount. |
 | `landing.pricing.phone.screenTitle` (30) | Proposition de contrat | Contract proposal |
 | `landing.pricing.phone.netLabel` (30) | Votre net créateur reversé | Your net amount paid out |
 | `landing.pricing.phone.netValue` (12) | 1 300,00 € | €1,300.00 |
-| `landing.pricing.phone.contractLine` (60) | sur un contrat de 2 000,00 €, commission INFLUX incluse | on a €2,000.00 contract, INFLUX commission included |
-| `landing.pricing.phone.commissionLine` (60) **nouvelle** | Commission INFLUX (35 %) : 700,00 € | INFLUX commission (35%): €700.00 |
+| `landing.pricing.phone.contractLine` (60) | sur un contrat de 2 000,00 €, commission INFLUXX incluse | on a €2,000.00 contract, INFLUXX commission included |
+| `landing.pricing.phone.commissionLine` (60) **nouvelle** | Commission INFLUXX (35 %) : 700,00 € | INFLUXX commission (35%): €700.00 |
 | `landing.pricing.phone.sharesLine` (60) **nouvelle** | dont part annonceur 400,00 € et part créateur 300,00 € | of which advertiser share €400.00 and creator share €300.00 |
 | `landing.pricing.phone.fakeButton` (20) | Accepter le contrat | Accept the contract |
 
@@ -473,20 +473,20 @@ maximale portée à **140**, à reporter dans `02` §3.14.
 
 **Lecture de contrôle de l'exemple** (identité comptable de `CLAUDE.md` §3) : montant du contrat
 2 000,00 € = part annonceur 400,00 € (20 %) + part créateur 300,00 € (15 %) + net créateur
-1 300,00 € (65 %) ; commission INFLUX totale = 400,00 € + 300,00 € = 700,00 € (35 %).
+1 300,00 € (65 %) ; commission INFLUXX totale = 400,00 € + 300,00 € = 700,00 € (35 %).
 
-### 2.15 Section 13 : Pourquoi INFLUX (`WhyInfluxSection`)
+### 2.15 Section 13 : Pourquoi INFLUXX (`WhyInfluxSection`)
 
 | Clé | FR | EN |
 |---|---|---|
-| `landing.whyInflux.overline` (40) | Pourquoi INFLUX | Why INFLUX |
+| `landing.whyInflux.overline` (40) | Pourquoi INFLUXX | Why INFLUXX |
 | `landing.whyInflux.title` (70) | Tout est fait pour que la collaboration aboutisse | Built to see every collaboration through |
-| `landing.whyInflux.lead` (180) | Une équipe qui sélectionne, un cadre qui protège, un seul endroit pour tout suivre : voici ce que la commission INFLUX vous apporte. | A team that selects, a framework that protects, one place to follow everything: that’s what the INFLUX commission pays for. |
+| `landing.whyInflux.lead` (180) | Une équipe qui sélectionne, un cadre qui protège, un seul endroit pour tout suivre : voici ce que la commission INFLUXX vous apporte. | A team that selects, a framework that protects, one place to follow everything: that’s what the INFLUXX commission pays for. |
 | `landing.whyInflux.items.qualifiedMatching.title` (40) | Une sélection faite par notre équipe | A selection made by our team |
 | `landing.whyInflux.items.qualifiedMatching.body` (180) | Chaque proposition est préparée par l’équipe, à partir de votre brief et de profils aux statistiques vérifiées. Vous savez pourquoi chaque créateur vous est proposé. | Every suggestion is prepared by our team, based on your brief and on profiles with verified stats. You know why each creator is suggested to you. |
 | `landing.whyInflux.items.secureContract.title` (40) | Un contrat et un paiement sécurisés | A secure contract and payment |
-| `landing.whyInflux.items.secureContract.body` (180) | Le contrat affiche son montant, sa devise, la commission INFLUX incluse et le net créateur. Paiement via un prestataire agréé ; net reversé après validation de la publication. | The contract shows its amount, currency, the included INFLUX commission and the creator’s net amount. Payment via a licensed provider; net paid out once the content is approved. |
-| `landing.whyInflux.items.allInInflux.title` (40) | Tout reste dans INFLUX | Everything stays in INFLUX |
+| `landing.whyInflux.items.secureContract.body` (180) | Le contrat affiche son montant, sa devise, la commission INFLUXX incluse et le net créateur. Paiement via un prestataire agréé ; net reversé après validation de la publication. | The contract shows its amount, currency, the included INFLUXX commission and the creator’s net amount. Payment via a licensed provider; net paid out once the content is approved. |
+| `landing.whyInflux.items.allInInflux.title` (40) | Tout reste dans INFLUXX | Everything stays in INFLUXX |
 | `landing.whyInflux.items.allInInflux.body` (180) | Messages, contrat et paiement sont réunis au même endroit, sans besoin d’échanger vos coordonnées. En cas de désaccord, ce qui a été convenu est facile à retrouver. | Messages, contract and payment sit in one place, with no need to swap contact details. If there’s a disagreement, what was agreed is easy to find. |
 
 Le troisième argument explique pourquoi tout passe par la plateforme sous l'angle de la protection
@@ -494,7 +494,7 @@ des deux parties, sans menace ni allusion au contournement.
 
 ### 2.16 Section 14 : FAQ (`FaqSection`)
 
-Huit questions propres à INFLUX, dans l'ordre et avec les identifiants des wireframes. Tout montant
+Huit questions propres à INFLUXX, dans l'ordre et avec les identifiants des wireframes. Tout montant
 est étiqueté et accompagné de sa devise ; aucun prestataire, pays ouvert ni délai n'est nommé.
 
 | Clé | FR | EN |
@@ -502,20 +502,20 @@ est étiqueté et accompagné de sa devise ; aucun prestataire, pays ouvert ni d
 | `landing.faq.overline` (40) | Questions fréquentes | Frequently asked questions |
 | `landing.faq.title` (70) | Tout savoir avant de vous inscrire | What to know before you sign up |
 | `landing.faq.lead` (180) | Argent, pays, profils, messagerie : l’essentiel à savoir, pour les marques comme pour les créateurs. | Money, countries, profiles, messaging: the essentials, for brands and creators alike. |
-| `landing.faq.items.signupCost.question` (90) | L’inscription sur INFLUX est-elle payante ? | Does it cost anything to sign up for INFLUX? |
-| `landing.faq.items.signupCost.answer` (400) | Non. L’inscription est gratuite pour les marques comme pour les créateurs, sans abonnement. INFLUX se rémunère uniquement par une commission sur les contrats signés dans la plateforme : tant qu’aucun contrat n’est signé, vous ne payez rien à INFLUX. | No. Signing up is free for brands and creators alike, with no subscription. INFLUX only earns money through a commission on contracts signed on the platform: as long as no contract is signed, you pay nothing to INFLUX. |
-| `landing.faq.items.commission.question` (90) | Combien coûte INFLUX, et combien touche le créateur ? | How much does INFLUX cost, and what does the creator get? |
-| `landing.faq.items.commission.answer` (400) | La commission INFLUX est de 35 % du montant du contrat : 20 % de part annonceur et 15 % de part créateur, incluses dans ce montant, qui est le coût total pour la marque. Exemple en euros : sur un contrat de 2 000,00 €, la commission INFLUX est de 700,00 € (dont 400,00 € de part annonceur et 300,00 € de part créateur) et le net créateur est de 1 300,00 €. Détail dans la section Tarifs. | The INFLUX commission is 35% of the contract amount: a 20% advertiser share and a 15% creator share, both included in that amount, which is the brand’s total cost. Example in euros: on a €2,000.00 contract, the INFLUX commission is €700.00 (of which €400.00 advertiser share and €300.00 creator share) and the net paid to the creator is €1,300.00. Details in the Pricing section. |
+| `landing.faq.items.signupCost.question` (90) | L’inscription sur INFLUXX est-elle payante ? | Does it cost anything to sign up for INFLUXX? |
+| `landing.faq.items.signupCost.answer` (400) | Non. L’inscription est gratuite pour les marques comme pour les créateurs, sans abonnement. INFLUXX se rémunère uniquement par une commission sur les contrats signés dans la plateforme : tant qu’aucun contrat n’est signé, vous ne payez rien à INFLUXX. | No. Signing up is free for brands and creators alike, with no subscription. INFLUXX only earns money through a commission on contracts signed on the platform: as long as no contract is signed, you pay nothing to INFLUXX. |
+| `landing.faq.items.commission.question` (90) | Combien coûte INFLUXX, et combien touche le créateur ? | How much does INFLUXX cost, and what does the creator get? |
+| `landing.faq.items.commission.answer` (400) | La commission INFLUXX est de 35 % du montant du contrat : 20 % de part annonceur et 15 % de part créateur, incluses dans ce montant, qui est le coût total pour la marque. Exemple en euros : sur un contrat de 2 000,00 €, la commission INFLUXX est de 700,00 € (dont 400,00 € de part annonceur et 300,00 € de part créateur) et le net créateur est de 1 300,00 €. Détail dans la section Tarifs. | The INFLUXX commission is 35% of the contract amount: a 20% advertiser share and a 15% creator share, both included in that amount, which is the brand’s total cost. Example in euros: on a €2,000.00 contract, the INFLUXX commission is €700.00 (of which €400.00 advertiser share and €300.00 creator share) and the net paid to the creator is €1,300.00. Details in the Pricing section. |
 | `landing.faq.items.payment.question` (90) | Comment se passe le paiement, et quand le créateur est-il payé ? | How does payment work, and when is the creator paid? |
-| `landing.faq.items.payment.answer` (400) | La marque paie le montant du contrat dans INFLUX, via un prestataire de paiement agréé. Le net créateur, soit le montant du contrat moins la commission INFLUX, est reversé au créateur via ce prestataire après la validation de la publication par la marque. Au premier contrat, le créateur vérifie son identité et renseigne ses coordonnées bancaires auprès du prestataire. | The brand pays the contract amount on INFLUX, through a licensed payment provider. The creator’s net amount, meaning the contract amount minus the INFLUX commission, is paid out to the creator through that provider once the brand approves the publication. On their first contract, creators verify their identity and add their bank details with the provider. |
+| `landing.faq.items.payment.answer` (400) | La marque paie le montant du contrat dans INFLUXX, via un prestataire de paiement agréé. Le net créateur, soit le montant du contrat moins la commission INFLUXX, est reversé au créateur via ce prestataire après la validation de la publication par la marque. Au premier contrat, le créateur vérifie son identité et renseigne ses coordonnées bancaires auprès du prestataire. | The brand pays the contract amount on INFLUXX, through a licensed payment provider. The creator’s net amount, meaning the contract amount minus the INFLUXX commission, is paid out to the creator through that provider once the brand approves the publication. On their first contract, creators verify their identity and add their bank details with the provider. |
 | `landing.faq.items.currency.question` (90) | Dans quelle devise et quelle langue les contrats sont-ils établis ? | Which currency and language are contracts in? |
-| `landing.faq.items.currency.answer` (400) | Chaque contrat est établi dans une seule devise, choisie parmi la liste proposée par INFLUX : le montant du contrat, la commission INFLUX et le net créateur sont tous exprimés dans cette devise. La plateforme et les contrats sont disponibles en français et en anglais. | Each contract uses a single currency, chosen from the list offered by INFLUX: the contract amount, the INFLUX commission and the creator’s net amount are all stated in that currency. The platform and contracts are available in French and English. |
+| `landing.faq.items.currency.answer` (400) | Chaque contrat est établi dans une seule devise, choisie parmi la liste proposée par INFLUXX : le montant du contrat, la commission INFLUXX et le net créateur sont tous exprimés dans cette devise. La plateforme et les contrats sont disponibles en français et en anglais. | Each contract uses a single currency, chosen from the list offered by INFLUXX: the contract amount, the INFLUXX commission and the creator’s net amount are all stated in that currency. The platform and contracts are available in French and English. |
 | `landing.faq.items.openCountries.question` (90) | Puis-je signer un contrat depuis mon pays ? | Can I sign a contract from my country? |
 | `landing.faq.items.openCountries.answer` (400) | L’inscription est ouverte partout dans le monde. Les contrats, eux, s’ouvrent pays par pays, après validation juridique, fiscale et de paiement ; un contrat n’est possible que si la marque et le créateur sont chacun situés dans un pays ouvert. Si le vôtre ne l’est pas encore, votre compte reste actif et nous vous prévenons dès son ouverture. | Anyone can sign up, wherever they are. Contracts, however, open country by country, after legal, tax and payment checks: a contract is only possible if the brand and the creator are each located in an open country. If yours isn’t open yet, your account stays active and we’ll let you know as soon as it opens. |
 | `landing.faq.items.hiddenHandles.question` (90) | Pourquoi les pseudos des créateurs sont-ils masqués ? | Why are creators’ usernames hidden? |
-| `landing.faq.items.hiddenHandles.answer` (400) | Pour que le choix repose sur des éléments vérifiés et que la collaboration se conclue dans INFLUX, où contrat et paiement protègent les deux parties. Avant la signature, la marque voit les thématiques, l’audience, les statistiques vérifiées, le portfolio et le badge « vérifié ». Le pseudo et les liens vers les réseaux lui sont communiqués une fois le contrat signé. | So that choices rest on verified information and the collaboration is concluded in INFLUX, where the contract and payment protect both parties. Before signing, the brand sees topics, audience, verified stats, portfolio and the “verified” badge. Usernames and social links are shared with the brand once the contract is signed. |
-| `landing.faq.items.messaging.question` (90) | Pourquoi les échanges passent-ils par la messagerie INFLUX ? | Why do conversations go through INFLUX messaging? |
-| `landing.faq.items.messaging.answer` (400) | Parce que c’est ce qui vous protège. Les messages sont conservés et rattachés à la mise en relation : en cas de désaccord sur ce qui a été convenu, chacun peut s’y référer. Le contrat et le paiement sécurisé n’existent que dans INFLUX, et c’est aussi ce qui permet à l’équipe de vous accompagner jusqu’au reversement du net créateur. | Because it protects you. Messages are kept and linked to the introduction, so if there’s a disagreement about what was agreed, everyone can refer back to them. The contract and secure payment only exist in INFLUX, which is also how our team can support you all the way to the creator’s payout. |
+| `landing.faq.items.hiddenHandles.answer` (400) | Pour que le choix repose sur des éléments vérifiés et que la collaboration se conclue dans INFLUXX, où contrat et paiement protègent les deux parties. Avant la signature, la marque voit les thématiques, l’audience, les statistiques vérifiées, le portfolio et le badge « vérifié ». Le pseudo et les liens vers les réseaux lui sont communiqués une fois le contrat signé. | So that choices rest on verified information and the collaboration is concluded in INFLUXX, where the contract and payment protect both parties. Before signing, the brand sees topics, audience, verified stats, portfolio and the “verified” badge. Usernames and social links are shared with the brand once the contract is signed. |
+| `landing.faq.items.messaging.question` (90) | Pourquoi les échanges passent-ils par la messagerie INFLUXX ? | Why do conversations go through INFLUXX messaging? |
+| `landing.faq.items.messaging.answer` (400) | Parce que c’est ce qui vous protège. Les messages sont conservés et rattachés à la mise en relation : en cas de désaccord sur ce qui a été convenu, chacun peut s’y référer. Le contrat et le paiement sécurisé n’existent que dans INFLUXX, et c’est aussi ce qui permet à l’équipe de vous accompagner jusqu’au reversement du net créateur. | Because it protects you. Messages are kept and linked to the introduction, so if there’s a disagreement about what was agreed, everyone can refer back to them. The contract and secure payment only exist in INFLUXX, which is also how our team can support you all the way to the creator’s payout. |
 | `landing.faq.items.eligibility.question` (90) | Qui peut s’inscrire comme créateur, et comment les profils sont-ils vérifiés ? | Who can join as a creator, and how are profiles verified? |
 | `landing.faq.items.eligibility.answer` (400) | Tout créateur de 18 ans ou plus, particulier ou professionnel, quel que soit son pays. Les personnes de moins de 18 ans ne sont pas acceptées. L’équipe contrôle les statistiques transmises et la propriété de chaque compte, par exemple avec un code à placer dans la bio. Un profil contrôlé reçoit le badge « vérifié ». Au premier contrat, le créateur vérifie aussi son identité auprès du prestataire de paiement. | Any creator aged 18 or older, whether an individual or a professional, wherever they live. People under 18 are not accepted. Our team checks the stats provided and the ownership of each account, for example with a code added to the bio. Checked profiles get the “verified” badge. On their first contract, creators also verify their identity with the payment provider. |
 | `landing.faq.contactPrompt` (60) | Une autre question ? Écrivez-nous : | Another question? Write to us: |
@@ -525,7 +525,7 @@ Longueurs les plus proches de la limite : `eligibility.answer` (FR 388 / 400) et
 `commission.answer` (FR 387 / 400). Toute retouche de ces deux réponses doit être recomptée.
 
 **Révision :** `payment.answer` remplacée par le texte de 06 #2 (bloquant, repris tel quel ; il
-prime sur 07 ligne 24) ; « commission INFLUX » dans `currency.answer` (06 #15) ; « net créateur » à
+prime sur 07 ligne 24) ; « commission INFLUXX » dans `currency.answer` (06 #15) ; « net créateur » à
 la fin de `messaging.answer` (06 #17) ; `eligibility.answer` alignée sur le nouveau libellé de
 d'âge (« 18 ans ou plus », D15 précisée le 2026-10-08, qui remplace 07 ligne 19).
 
@@ -534,7 +534,7 @@ d'âge (« 18 ans ou plus », D15 précisée le 2026-10-08, qui remplace 07 lign
 | Clé | FR | EN |
 |---|---|---|
 | `landing.finalCta.title` (60) | Votre prochaine collaboration commence ici | Your next collaboration starts here |
-| `landing.finalCta.lead` (140) | Marques, publiez votre brief. Créateurs, complétez votre profil. L’équipe INFLUX fait les présentations. | Brands, publish your brief. Creators, complete your profile. The INFLUX team makes the introductions. |
+| `landing.finalCta.lead` (140) | Marques, publiez votre brief. Créateurs, complétez votre profil. L’équipe INFLUXX fait les présentations. | Brands, publish your brief. Creators, complete your profile. The INFLUXX team makes the introductions. |
 | `landing.common.doors.*`, `landing.common.cta.*` | *(voir 2.2 et 2.3)* | *(see 2.2 and 2.3)* |
 
 **Cartes fictives** : `ph.finalCta.cards.<n>`, `verified` à `true`.
@@ -589,14 +589,14 @@ libellé et erreur d'âge (« 18 ans ou plus », D15 précisée le 2026-10-08, r
 | `country.errors.required` (80) | Sélectionnez votre pays. | Select your country. |
 | `language.legend` (40) | Langue de communication | Communication language |
 | `adult.label` (120) | J’atteste avoir 18 ans ou plus. | I confirm I am 18 or older. |
-| `adult.hint` (100) | Les mineurs ne peuvent pas s’inscrire comme créateurs sur INFLUX. | Minors cannot sign up as creators on INFLUX. |
+| `adult.hint` (100) | Les mineurs ne peuvent pas s’inscrire comme créateurs sur INFLUXX. | Minors cannot sign up as creators on INFLUXX. |
 | `adult.errors.required` (100) | Confirmez avoir 18 ans ou plus pour continuer. | Confirm you are 18 or older to continue. |
-| `terms.label` (120) | J’accepte les conditions générales d’utilisation d’INFLUX. | I accept the INFLUX terms of use. |
+| `terms.label` (120) | J’accepte les conditions générales d’utilisation d’INFLUXX. | I accept the INFLUXX terms of use. |
 | `terms.errors.required` (80) | Acceptez les conditions générales d’utilisation pour créer votre compte. | Accept the terms of use to create your account. |
-| `marketingConsent.labelAdvertiser` (160) | J’accepte de recevoir les e-mails commerciaux d’INFLUX (conseils, nouveautés, offres) et que son équipe commerciale me contacte (facultatif). | I agree to receive marketing emails from INFLUX (tips, news, offers) and to be contacted by its sales team (optional). |
-| `marketingConsent.labelCreator` (160) | J’accepte de recevoir par e-mail les conseils, actualités et invitations d’INFLUX (facultatif). Les propositions de campagnes n’en dépendent pas. | I agree to receive tips, news and invitations from INFLUX by email (optional). Campaign proposals don’t depend on this. |
+| `marketingConsent.labelAdvertiser` (160) | J’accepte de recevoir les e-mails commerciaux d’INFLUXX (conseils, nouveautés, offres) et que son équipe commerciale me contacte (facultatif). | I agree to receive marketing emails from INFLUXX (tips, news, offers) and to be contacted by its sales team (optional). |
+| `marketingConsent.labelCreator` (160) | J’accepte de recevoir par e-mail les conseils, actualités et invitations d’INFLUXX (facultatif). Les propositions de campagnes n’en dépendent pas. | I agree to receive tips, news and invitations from INFLUXX by email (optional). Campaign proposals don’t depend on this. |
 | `marketingConsent.hint` (120) | Vous pouvez retirer ce consentement à tout moment, depuis votre compte ou via le lien présent dans chaque e-mail. | You can withdraw this consent at any time, from your account or via the link in every email. |
-| `privacyNotice` (200) | INFLUX utilise ces informations pour gérer votre compte et, avec votre accord, vous envoyer ses e-mails commerciaux. Vos données et vos droits sont décrits dans la politique de confidentialité. | INFLUX uses this information to manage your account and, with your consent, to send you marketing emails. Your data and rights are described in the privacy policy. |
+| `privacyNotice` (200) | INFLUXX utilise ces informations pour gérer votre compte et, avec votre accord, vous envoyer ses e-mails commerciaux. Vos données et vos droits sont décrits dans la politique de confidentialité. | INFLUXX uses this information to manage your account and, with your consent, to send you marketing emails. Your data and rights are described in the privacy policy. |
 | `ph.startForm.mockupNotice.title` (50) | Maquette : rien n’a été envoyé | Mockup: nothing was sent |
 | `ph.startForm.mockupNotice.body` (200) | Cette page est une maquette. Aucune donnée n’a été transmise ni enregistrée, et aucun compte n’a été créé. Les informations saisies disparaissent si vous rechargez la page. | This page is a mockup. No data was sent or stored, and no account was created. Anything you entered disappears when you reload the page. |
 | `ph.startForm.mockupNotice.restart` (20) | Recommencer | Start over |
@@ -611,7 +611,7 @@ de confiance ne décrivent que des faits du MVP, sans label ni nom de prestatair
 
 | Clé | FR | EN |
 |---|---|---|
-| `landing.common.brandName` (6) | INFLUX | INFLUX |
+| `landing.common.brandName` (6) | INFLUXX | INFLUXX |
 | `landing.footer.tagline` (90) | Sélection, contrat et paiement : la marketplace des marques et des créateurs. | Selection, contract and payment: the marketplace for brands and creators. |
 | `landing.footer.navTitle` (20) | Navigation | Navigation |
 | `landing.footer.navLabel` (30) | Navigation du pied de page | Footer navigation |
@@ -624,8 +624,8 @@ de confiance ne décrivent que des faits du MVP, sans label ni nom de prestatair
 | `landing.footer.legal.cookies` (30) | Politique cookies | Cookie policy |
 | `landing.footer.contactTitle` (20) | Contact | Contact |
 | `ph.contact.email` (32) | *(voir 2.2)* | *(see 2.2)* |
-| `landing.footer.copyright` (40) | © 2026 INFLUX | © 2026 INFLUX |
-| `landing.footer.trust.contract` (50) | Contrats signés et conservés dans INFLUX | Contracts signed and stored in INFLUX |
+| `landing.footer.copyright` (40) | © 2026 INFLUXX | © 2026 INFLUXX |
+| `landing.footer.trust.contract` (50) | Contrats signés et conservés dans INFLUXX | Contracts signed and stored in INFLUXX |
 | `landing.footer.trust.payment` (50) | Paiement via un prestataire de paiement agréé | Payments through a licensed payment provider |
 
 L'année est écrite en dur (pas de date calculée dans le composant) ; elle se met à jour à chaque
@@ -658,8 +658,8 @@ Texte générique : les finalités réelles des cookies seront fixées au Lot 1 
 
 | Clé | FR | EN |
 |---|---|---|
-| `landing.meta.title` (60) | INFLUX : la marketplace qui réunit marques et créateurs | INFLUX: the marketplace for brands and creators |
-| `landing.meta.description` (155) | Marques : des créateurs vérifiés, sélectionnés par notre équipe. Créateurs : des propositions de marques. Contrat et paiement sécurisés dans INFLUX. | Brands: verified creators, hand-picked by our team. Creators: proposals from brands. Secure contracts and payments on INFLUX. |
+| `landing.meta.title` (60) | INFLUXX : la marketplace qui réunit marques et créateurs | INFLUXX: the marketplace for brands and creators |
+| `landing.meta.description` (155) | Marques : des créateurs vérifiés, sélectionnés par notre équipe. Créateurs : des propositions de marques. Contrat et paiement sécurisés dans INFLUXX. | Brands: verified creators, hand-picked by our team. Creators: proposals from brands. Secure contracts and payments on INFLUXX. |
 
 ## 3. Inventaire du fictif
 
@@ -671,7 +671,7 @@ Règle de tri de `01-architecture.md` §6.1 : inventé, ou propre à la maquette
 | # | Clé `ph.*` | Contenu inventé | Nature | Bloc |
 |---|---|---|---|---|
 | 1 | `ph.mockupBanner.regionLabel`, `.label`, `.detail` | Textes du bandeau « Maquette » | Propre à la maquette | 2.1 |
-| 2 | `ph.contact.email` | `contact@influx.example` (domaine réservé, RFC 2606) | E-mail fictif | 2.2, 2.16, 2.19 |
+| 2 | `ph.contact.email` | `contact@influxx-app.com` (domaine réservé, RFC 2606) | E-mail fictif | 2.2, 2.16, 2.19 |
 | 3 | `ph.images.hero01.alt` | Texte alternatif de IMG-HERO-01 (et la photo elle-même) | Photo d'illustration | 2.3 |
 | 4 | `ph.keyFigure.value` | 1240 contrats signés | Compteur inventé | 2.4 |
 | 5 | `ph.keyFigure.sourceNote` | « Donnée fictive, affichée pour la maquette » | Mention de source | 2.4 |
@@ -747,7 +747,7 @@ sortent jamais de la maquette. `expert-conformite-rgpd` a refait la recherche po
 | F2 | Titre du hero (test des 10 secondes, CA3) | « Marques et créateurs : de la rencontre au contrat, au même endroit » |
 | F3 | Vocabulaire public | « marque » dans les textes ; « annonceur » réservé aux libellés financiers (part annonceur) et au choix de profil (« Marque ou annonceur ») |
 | F4 | Vouvoiement pour les deux publics sur la page commune | Oui ; tutoiement à tester éventuellement sur la page créateurs du Lot 1 |
-| F5 | « Sans abonnement » et « INFLUX se rémunère uniquement par une commission » (hero, FAQ, formulaire) | Maintenir s'ils sont vrais au lancement ; ils excluent aussi toute marge sur le change et toute refacturation des frais de paiement (06, T6) |
+| F5 | « Sans abonnement » et « INFLUXX se rémunère uniquement par une commission » (hero, FAQ, formulaire) | Maintenir s'ils sont vrais au lancement ; ils excluent aussi toute marge sur le change et toute refacturation des frais de paiement (06, T6) |
 | F6 | « Avec les taux standard » (section 12, public créateur) | Maintenir en section 12 uniquement, recommandation de `expert-paiement-facturation` (06, T7) ; aucun taux particulier annoncé publiquement |
 | F7 | Chiffre clé exprimé en **contrats signés** (fictif : 1 240) | Aligné sur la seule conversion qui compte ; la section disparaît tant qu'il n'y a pas de valeur réelle |
 
@@ -755,7 +755,7 @@ Les autres décisions demandées par les revues sont à trancher dans ces docume
 recopiées ici : `06-revue-paiement.md` §4 (T1 à T10 : taxes, sort de la commission, détention des
 fonds, devises, frais du prestataire…) et `07-revue-conformite.md` §4 (FC3 à FC9 : base légale
 d'Apollo.io, déploiement de la maquette, captures d'écran, structure de la page du Lot 1, nom
-INFLUX, fonctions non encore ouvertes, photos des cartes).
+INFLUXX, fonctions non encore ouvertes, photos des cartes).
 
 ### `expert-paiement-facturation` (CA19 à CA21)
 
@@ -781,7 +781,7 @@ de la revue) sur les points suivants :
 | R13 | Ligne 10 : indicateur du résultat mis en avant remplacé (taux de clic des stories au lieu du taux d'engagement) en plus du titre (2.6) |
 | R14 | Ligne 19 : réponse FAQ `eligibility` alignée sur le libellé d'âge (« 18 ans ou plus », D15 précisée le 2026-10-08) |
 | R15 | Ligne 20 non reprise : « depuis votre compte » maintenu dans `marketingConsent.hint`, car `cadrage-mvp.md` §3 prévoit le retrait du consentement en libre-service dès le MVP ; à retirer si ce retrait n'est pas livré au Lot 1 |
-| R16 | Lignes 21, 22, 25 et 26 : sans modification de texte pour la maquette (information complète, e-mail d'ouverture d'un pays, mention « INFLUX ouvre par étapes », recherche d'antériorité sur le nom) ; à traiter au Lot 1 |
+| R16 | Lignes 21, 22, 25 et 26 : sans modification de texte pour la maquette (information complète, e-mail d'ouverture d'un pays, mention « INFLUXX ouvre par étapes », recherche d'antériorité sur le nom) ; à traiter au Lot 1 |
 
 ### Autres agents
 
@@ -789,6 +789,6 @@ de la revue) sur les points suivants :
 |---|---|
 | `architecte`, `dev-react-node` | `ph.featuredResult.trend` en objet `{ value, months }` ; squelettes ICU utilisés : `::percent .0`, `::percent sign-always`, `::sign-always .0`, `::compact-short` ; pluriels ICU pour le chiffre clé et le compteur de créateurs |
 | `expert-ux` | Astérisque ajouté par le composant et non par les libellés ; tenue à 320 px des libellés les plus longs (`landing.hero.title`, `landing.pricing.example.contractAmount.label`, `landing.pricing.example.check`, `landing.faq.items.eligibility.question`) |
-| `expert-ux` (reports dans `02` et `05`) | Nouvel ordre des cas d'usage (`02` §3.12, `05` §4.6) ; emplacement des trois nouvelles mentions `ph.*.sourceNote` ; deux libellés de consentement selon le profil (`02` §3.18) ; deux nouvelles lignes du téléphone et longueur maximale de `landing.pricing.example.check` portée à 140 (`02` §3.14) ; légende de la barre « Part annonceur INFLUX » / « Part créateur INFLUX » |
+| `expert-ux` (reports dans `02` et `05`) | Nouvel ordre des cas d'usage (`02` §3.12, `05` §4.6) ; emplacement des trois nouvelles mentions `ph.*.sourceNote` ; deux libellés de consentement selon le profil (`02` §3.18) ; deux nouvelles lignes du téléphone et longueur maximale de `landing.pricing.example.check` portée à 140 (`02` §3.14) ; légende de la barre « Part annonceur INFLUXX » / « Part créateur INFLUXX » |
 | `testeur` | Longueurs recomptées à la main dans ce document (pas d'exécution de script possible dans cette session) : à vérifier automatiquement à l'étape 6, en particulier `landing.pricing.phone.caption` (120 / 120), `landing.faq.items.eligibility.answer` (388 / 400) et `landing.faq.items.commission.answer` (387 / 400) |
 

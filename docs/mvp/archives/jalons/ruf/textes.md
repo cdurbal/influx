@@ -3,11 +3,11 @@
 
 **Mode d'emploi.** Chaque écran porte ses clés, FR et EN, dans son commit ; ce document n'écrit aucune locale. Lire le commun de son espace et la seule section de son écran (`Grep "^## E03.4"`). Clé : `fichier:chemin` ; `creator` = `creator-profile.json`, `brand` = `brand-profile.json`, les autres du nom du fichier (`apps/web/src/locales/{fr,en}/`). Une clé figure une fois, sous le premier écran qui la montre. Les noms de clés neuves peuvent être ajustés au commit, pas les textes.
 - **Statuts.** « gardée » : clé et valeur de l'existant ; « nouvelle » : à créer ; « modifiée » : clé existante, valeur nouvelle ; « gelée RU-30 » : valeur de l'ouverture (`2533fdde`), sans changement (16 clés, `modele-secu.md` §1, base de RUF-T1) ; « retirée » : supprimée dans le commit nommé, avec son dernier appelant (la garder s'il en reste un). Une clé absente d'ici reste inchangée.
-- **Typographie.** Celle des fichiers existants. EN : orthographe britannique, guillemets “ ” dans les textes neufs, « INFLUX account manager » pour « commercial INFLUX ».
+- **Typographie.** Celle des fichiers existants. EN : orthographe britannique, guillemets “ ” dans les textes neufs, « INFLUXX account manager » pour « commercial INFLUXX ».
 - **Bornes tenues.** Aucun montant, taux, net, tarif ni « € » (D48, D78) ; aucun délai de traitement chiffré (D94) ; aucune mémoire après rechargement promise (P E10-Q6) ; jamais un nom de fichier.
 
 ## Maquettes non reprises
-Déjà arbitrées (P, B, S, `06b` §8) : « sous 1 jour ouvré » ; « jamais votre nom » ; phrases de manques propres à la maquette ; « Public : visible des créateurs… » et « Visible des agents INFLUX seulement » (clés `layer.*` gelées) ; zone « vous et l'équipe INFLUX » côté marque ; phrase D46 de la maquette ; SVG, nom du fichier du logo ; « Secteurs réglementés » ; « Choisir… » et « Ajouter » de C23 ; « Trois au plus » et « 1 500 caractères » ; phrase du badge « Un agent INFLUX vérifie l'existence de la société » ; « En cours de validation ».
+Déjà arbitrées (P, B, S, `06b` §8) : « sous 1 jour ouvré » ; « jamais votre nom » ; phrases de manques propres à la maquette ; « Public : visible des créateurs… » et « Visible des agents INFLUXX seulement » (clés `layer.*` gelées) ; zone « vous et l'équipe INFLUXX » côté marque ; phrase D46 de la maquette ; SVG, nom du fichier du logo ; « Secteurs réglementés » ; « Choisir… » et « Ajouter » de C23 ; « Trois au plus » et « 1 500 caractères » ; phrase du badge « Un agent INFLUXX vérifie l'existence de la société » ; « En cours de validation ».
 
 **Textes de maquette contraires à une règle, non arbitrés : à signaler à P, non écrits** (choix le plus sûr, relus à F1) :
 | ID | Maquette | Règle | Écrit |
@@ -15,7 +15,7 @@ Déjà arbitrées (P, B, S, `06b` §8) : « sous 1 jour ouvré » ; « jamais vo
 | EC-RUF-01-1 | « Vous reprendrez à cette étape » | RU-32 : reprise à la première étape incomplète | « Vous pourrez reprendre… » |
 | EC-RUF-01-2 | Bio : « sans coordonnées » seul | `07` RG27 : ni pseudo ni lien | les trois interdits |
 | EC-RUF-01-3 | « Les marques n'en voient que des tranches » | `07`, couche révélée : exacts après la mise en relation | « Avant toute mise en relation, … » |
-| EC-RUF-01-4 | « personne d'autre que vous ne le voit avant la publication » | `06` RG7 : INFLUX relit avant de publier | « aucun créateur ne le voit avant la publication » |
+| EC-RUF-01-4 | « personne d'autre que vous ne le voit avant la publication » | `06` RG7 : INFLUXX relit avant de publier | « aucun créateur ne le voit avant la publication » |
 | EC-RUF-01-5 | « jamais le site web ni l'interlocuteur » | `06` RG35 : la fonction est publique | « … ni les coordonnées de l'interlocuteur » |
 | EC-RUF-01-6 | « contreparties en produits » | `06` bloc 2 : contrepartie non monétaire | « non monétaires (produits, services, invitations) » |
 
@@ -110,7 +110,7 @@ Cadre C41, enregistrement, états. `{minutes}` : 12, puis la somme des étapes r
 | `creator:field.removed` | `Retiré : {label}.` | `Removed: {label}.` | nouvelle | annonce de C23 |
 | `creator:layer.public` | `Visible de toutes les marques inscrites.` | `Visible to every registered brand.` | gelée RU-30 | étiquette d'étape 1, 2, 5 (C14 `wrap`) |
 | `creator:layer.revealed` | `Visible uniquement après l'ouverture d'une mise en relation.` | `Visible only after an introduction is opened.` | gelée RU-30 | étapes 3 et 4 |
-| `creator:layer.internal` | `Visible uniquement par vous et l'équipe INFLUX.` | `Visible only to you and the INFLUX team.` | gelée RU-30 | titre de C24, point gardé (S §1) ; légende de « (privé) » |
+| `creator:layer.internal` | `Visible uniquement par vous et l'équipe INFLUXX.` | `Visible only to you and the INFLUXX team.` | gelée RU-30 | titre de C24, point gardé (S §1) ; légende de « (privé) » |
 | `creator:state.draft` | `En cours de saisie` | `In progress` | gardée |  |
 | `creator:state.pending_review` | `En attente de validation` | `Awaiting review` | gardée | « En attente de validation » partout (P E03-Q17) |
 | `creator:state.published` | `Publié` | `Published` | gardée |  |
@@ -124,7 +124,7 @@ Cadre C41, enregistrement, états. `{minutes}` : 12, puis la somme des étapes r
 | `creator:alias.explain` | `Les marques vous voient sous le nom {alias} : jamais votre pseudo avant une mise en relation.` | `Brands see you as {alias}: never your handle before an introduction.` | modifiée | S §1 ; `{alias}` = `alias.name`, en gras par le composant |
 | `creator:alias.name` | `Profil {alias}` | `Profile {alias}` | gardée |  |
 | `creator:alias.reveal` | `Votre pseudo, vos liens et vos chiffres exacts ne leur sont communiqués qu'à ce moment-là, et à elles seules.` | `Your handle, your links and your exact figures are only shared with them at that point, and with them alone.` | gardée | sous la phrase d'alias (sens gardé, S §1) |
-| `creator:alias.forLife` | `L'alias est attribué à vie : ni vous, ni INFLUX ne pouvez le changer.` | `Your alias is assigned for life: neither you nor INFLUX can change it.` | gardée | sous la phrase d'alias ; assertion e2e existante |
+| `creator:alias.forLife` | `L'alias est attribué à vie : ni vous, ni INFLUXX ne pouvez le changer.` | `Your alias is assigned for life: neither you nor INFLUXX can change it.` | gardée | sous la phrase d'alias ; assertion e2e existante |
 | `creator:alias.none` | `Votre alias vous sera attribué avec l'ouverture de votre profil.` | `Your alias will be assigned when your profile opens.` | gardée |  |
 | `creator:fields.headline.label` | `Titre court` | `Short title` | gardée |  |
 | `creator:fields.headline.help` | `Votre activité en une ligne, de 20 à 120 caractères. Sans pseudo, sans lien, sans nom de marque.` | `Your activity in one line, 20 to 120 characters. No handle, no link, no brand name.` | modifiée |  |
@@ -200,7 +200,7 @@ Gardées sans changement, valeurs aux locales : `creator:reference.tone.*` (7, �
 | `creator:networks.fields.engagement.label` | `Taux d'engagement (%)` | `Engagement rate (%)` | gardée | nom accessible |
 | `creator:networks.fields.engagement.short` | `Taux d'engagement` | `Engagement rate` | nouvelle | libellé visible, « % » après le champ |
 | `creator:networks.fields.engagement.help` | `Entre 0 et 100, jusqu'à deux décimales.` | `Between 0 and 100, up to two decimals.` | gardée |  |
-| `creator:engagement.unverified` | `Votre taux d'engagement n'est pas affiché aux marques tant qu'il n'a pas été constaté par INFLUX.` | `Your engagement rate is not shown to brands until INFLUX has verified it.` | gardée |  |
+| `creator:engagement.unverified` | `Votre taux d'engagement n'est pas affiché aux marques tant qu'il n'a pas été constaté par INFLUXX.` | `Your engagement rate is not shown to brands until INFLUXX has verified it.` | gardée |  |
 | `creator:networks.fields.pseudonym.label` | `Pseudonyme` | `Pseudonym` | gardée |  |
 | `creator:networks.fields.pseudonym.help` | `Votre nom de scène, s'il diffère de votre pseudo.` | `Your stage name, if it differs from your handle.` | gardée |  |
 | `creator:networks.bands.seen` | `Les marques voient : {band}` | `Brands see: {band}` | gardée | compte principal seul (P E03-Q5) |
@@ -240,7 +240,7 @@ Chaque groupe garde sa légende visible nommant l'audience ; libellé court visi
 |---|---|---|---|---|
 | `creator:wizard.steps.4.title` | `Votre audience` | `Your audience` | nouvelle |  |
 | `creator:wizard.steps.4.intro` | `Qui vous suit, réseau par réseau. Avant toute mise en relation, les marques n'en voient que des tranches. Environ 2 min.` | `Who follows you, network by network. Before any introduction, brands only see bands of it. About 2 min.` | nouvelle | EC-RUF-01-3 |
-| `creator:audience.intro` | `Ces pourcentages décrivent votre audience, pas vous. Vos pourcentages exacts ne sont communiqués aux marques qu'une fois la mise en relation ouverte. Ce qui manque pour atteindre 100 % s'affiche comme « autres » : INFLUX ne complète jamais à votre place.` | `These percentages describe your audience, not you. Your exact percentages are only shared with brands once an introduction is opened. What is missing to reach 100 % shows as “others”: INFLUX never fills it in for you.` | modifiée | la consigne dit déjà les tranches |
+| `creator:audience.intro` | `Ces pourcentages décrivent votre audience, pas vous. Vos pourcentages exacts ne sont communiqués aux marques qu'une fois la mise en relation ouverte. Ce qui manque pour atteindre 100 % s'affiche comme « autres » : INFLUXX ne complète jamais à votre place.` | `These percentages describe your audience, not you. Your exact percentages are only shared with brands once an introduction is opened. What is missing to reach 100 % shows as “others”: INFLUXX never fills it in for you.` | modifiée | la consigne dit déjà les tranches |
 | `creator:audience.network` | `Réseau` | `Network` | nouvelle | choix C22 |
 | `creator:audience.countries.legend` | `Pays de votre audience` | `Countries of your audience` | gardée |  |
 | `creator:audience.countries.main` | `Pays principal de votre audience` | `Main country of your audience` | gardée | nom accessible |
@@ -351,7 +351,7 @@ Aucun montant (D48, D78). Formats : `brand:reference.format.*` actuels (E03-Q8).
 | `creator:fields.usageOptional.help` | `Les droits que vous pouvez accorder en plus, à discuter avec votre commercial. Un droit ne figure que dans une des deux listes.` | `The rights you can grant on top, to discuss with your sales contact. A right is in one of the two lists only.` | retirée | 06 |
 | `creator:fields.deliveryLead.label` | `Délai de livraison habituel` | `Usual delivery time` | gardée |  |
 | `creator:fields.refusedSectors.label` | `Secteurs refusés` | `Sectors you refuse` | gardée |  |
-| `creator:fields.refusedSectors.help` | `Aucune marque ni aucun message n'en est informé, et rien n'est compté : ce choix reste entre vous et l'équipe INFLUX.` | `No brand and no message is told of it, and nothing is counted: this choice stays between you and the INFLUX team.` | gardée | porte l'étiquette interne |
+| `creator:fields.refusedSectors.help` | `Aucune marque ni aucun message n'en est informé, et rien n'est compté : ce choix reste entre vous et l'équipe INFLUXX.` | `No brand and no message is told of it, and nothing is counted: this choice stays between you and the INFLUXX team.` | gardée | porte l'étiquette interne |
 | `creator:offer.sectorsFold` | `Choisir les secteurs refusés ({count, plural, =0 {aucun choix} one {# choix} other {# choix}})` | `Choose the refused sectors ({count, plural, =0 {none chosen} one {# chosen} other {# chosen}})` | gardée |  |
 | `creator:fields.maxExclusivity.label` | `Exclusivité sectorielle acceptée` | `Sector exclusivity accepted` | gardée |  |
 | `creator:fields.maxExclusivity.help` | `La durée maximale pendant laquelle vous acceptez de ne pas travailler avec une marque concurrente.` | `The longest period during which you agree not to work with a competing brand.` | gardée |  |
@@ -367,11 +367,11 @@ Manques = `required.*` des codes de `missingRequired` (P E03-Q7), jamais les phr
 | `creator:wizard.review.count` | `Vérification` | `Review` | nouvelle |  |
 | `creator:wizard.review.remaining` | `Plus que la relecture` | `Only the review left` | nouvelle |  |
 | `creator:wizard.review.title` | `Vérifier et publier` | `Check and publish` | nouvelle |  |
-| `creator:wizard.review.intro` | `Relisez vos réponses. Un commercial INFLUX relit votre profil avant de le publier.` | `Read your answers again. An INFLUX account manager reviews your profile before publishing it.` | nouvelle |  |
-| `creator:publish.review` | `Un commercial INFLUX relit votre profil avant de le publier.` | `An INFLUX salesperson reviews your profile before publishing it.` | retirée | 07 ; remplacée par `wizard.review.intro` |
+| `creator:wizard.review.intro` | `Relisez vos réponses. Un commercial INFLUXX relit votre profil avant de le publier.` | `Read your answers again. An INFLUXX account manager reviews your profile before publishing it.` | nouvelle |  |
+| `creator:publish.review` | `Un commercial INFLUXX relit votre profil avant de le publier.` | `An INFLUXX salesperson reviews your profile before publishing it.` | retirée | 07 ; remplacée par `wizard.review.intro` |
 | `creator:publish.missingTitle` | `{count, plural, one {Il manque # information pour publier votre profil} other {Il manque # informations pour publier votre profil}}` | `{count, plural, one {# detail is missing to publish your profile} other {# details are missing to publish your profile}}` | nouvelle | titre de C20 ; annoncé avec un point |
 | `creator:publish.missingItem` | `Étape {step, number} — {missing}` | `Step {step, number} — {missing}` | nouvelle |  |
-| `creator:publish.missingAccount` | `Mes vérifications — un compte vérifié par INFLUX` | `My verifications — an account verified by INFLUX` | nouvelle | manque sans étape |
+| `creator:publish.missingAccount` | `Mes vérifications — un compte vérifié par INFLUXX` | `My verifications — an account verified by INFLUXX` | nouvelle | manque sans étape |
 | `creator:publish.missing` | `Il manque {count, plural, one {# information} other {# informations}} pour publier votre profil : {fields}.` | `{count, plural, one {# piece of information is} other {# pieces of information are}} missing to publish your profile: {fields}.` | retirée | 07 ; remplacée par C20 |
 | `creator:recap.sectionTitle` | `{step, number}. {title}` | `{step, number}. {title}` | nouvelle | aussi lignes d'E03.7 |
 | `creator:recap.edit` | `Modifier` | `Edit` | nouvelle | C42 ajoute « : {étape} » |
@@ -384,8 +384,8 @@ Manques = `required.*` des codes de `missingRequired` (P E03-Q7), jamais les phr
 | `creator:recap.countryShare` | `{country}, {share, number} %` | `{country}, {share, number} %` | nouvelle |  |
 | `creator:publish.action` | `Publier mon profil` | `Publish my profile` | gardée |  |
 | `creator:publish.failed` | `Votre profil n'a pas pu être soumis. Réessayez dans un instant.` | `Your profile could not be submitted. Please try again in a moment.` | gardée |  |
-| `creator:trust.verified` | `Votre compte est vérifié par INFLUX.` | `Your account is verified by INFLUX.` | gardée |  |
-| `creator:trust.missing` | `Un compte vérifié par INFLUX est nécessaire pour publier votre profil. Vous le demandez depuis « Mes vérifications ».` | `An account verified by INFLUX is needed to publish your profile. You ask for it from “My verifications”.` | modifiée | plus de « bloc » ; aussi C17 d'E03.7 |
+| `creator:trust.verified` | `Votre compte est vérifié par INFLUXX.` | `Your account is verified by INFLUXX.` | gardée |  |
+| `creator:trust.missing` | `Un compte vérifié par INFLUXX est nécessaire pour publier votre profil. Vous le demandez depuis « Mes vérifications ».` | `An account verified by INFLUXX is needed to publish your profile. You ask for it from “My verifications”.` | modifiée | plus de « bloc » ; aussi C17 d'E03.7 |
 | `creator:trust.go` | `Aller à Mes vérifications` | `Go to My verifications` | modifiée |  |
 | `creator:visibility.label` | `Visible dans la recherche` | `Visible in search` | gelée RU-30 |  |
 | `creator:visibility.on` | `Les marques pourront vous trouver dans la recherche, une fois votre profil publié.` | `Brands will be able to find you in search, once your profile is published.` | gelée RU-30 |  |
@@ -401,7 +401,7 @@ Gardées sans changement, valeurs aux locales : `creator:required.*` (17).
 |---|---|---|---|---|
 | `creator:preview.title` | `Ce que voit une marque` | `What a brand sees` | gardée | « Ce que voit une marque » |
 | `creator:state.rejected` | `À corriger` | `To correct` | modifiée | AP4 ; colonne et accueil compris |
-| `creator:publish.submitted` | `Profil envoyé. Un commercial INFLUX le relit avant de le publier.` | `Profile sent. An INFLUX account manager reviews it before publishing it.` | modifiée | RU-29 : sans délai |
+| `creator:publish.submitted` | `Profil envoyé. Un commercial INFLUXX le relit avant de le publier.` | `Profile sent. An INFLUXX account manager reviews it before publishing it.` | modifiée | RU-29 : sans délai |
 | `creator:publish.sentAnnounce` | `Profil envoyé.` | `Profile sent.` | nouvelle |  |
 | `creator:summary.incomplete` | `À compléter` | `To complete` | gardée | état « À compléter » |
 | `creator:lines.enrich` | `À enrichir : {field}` | `To enrich: {field}` | nouvelle |  |
@@ -493,7 +493,7 @@ Titre, pied et retour : `wizard.editTitle`, `wizard.backToProfile`, `wizard.back
 | `brand:field.no` | `Non` | `No` | gardée |  |
 | `brand:layer.public` | `Visible de tous les créateurs.` | `Visible to all creators.` | gelée RU-30 | étapes 1 et 2 ; ligne « fonction » (maquette E10.1-S12 non reprise) |
 | `brand:layer.revealed` | `Visible uniquement après l'ouverture d'une mise en relation.` | `Visible only after an introduction is opened.` | gelée RU-30 | prénom |
-| `brand:layer.internal` | `Visible uniquement par l'équipe INFLUX.` | `Visible only to the INFLUX team.` | gelée RU-30 | site, zone interne (maquette « Visible des agents INFLUX seulement » non reprise) |
+| `brand:layer.internal` | `Visible uniquement par l'équipe INFLUXX.` | `Visible only to the INFLUXX team.` | gelée RU-30 | site, zone interne (maquette « Visible des agents INFLUXX seulement » non reprise) |
 | `brand:state.label` | `État : {state}` | `Status: {state}` | gardée |  |
 | `brand:state.draft` | `Brouillon` | `Draft` | gardée |  |
 | `brand:state.pending_review` | `En attente de validation` | `Awaiting review` | gardée | P E10-Q21 |
@@ -524,7 +524,7 @@ Gardées sans changement, valeurs aux locales : `brand:fieldErrors.*` (6, `empti
 | `brand:logo.alt` | `Aperçu de votre logo` | `Preview of your logo` | gardée |  |
 | `brand:logo.pendingAlt` | `Aperçu du logo proposé, en cours de validation` | `Preview of the proposed logo, being reviewed` | gardée |  |
 | `brand:logo.pendingCaption` | `En cours de validation` | `Being reviewed` | gardée |  |
-| `brand:logo.review.regime` | `Un nouveau logo est examiné par l'équipe INFLUX avant d'être visible ; le logo actuel reste affiché d'ici là.` | `A new logo is reviewed by the INFLUX team before it is visible; the current logo stays displayed until then.` | gardée | EC-L2C-15-1 |
+| `brand:logo.review.regime` | `Un nouveau logo est examiné par l'équipe INFLUXX avant d'être visible ; le logo actuel reste affiché d'ici là.` | `A new logo is reviewed by the INFLUXX team before it is visible; the current logo stays displayed until then.` | gardée | EC-L2C-15-1 |
 | `brand:logo.review.set` | `Votre nouveau logo est en cours de validation. Le logo actuel reste affiché.` | `Your new logo is being reviewed. The current logo stays displayed.` | gardée | EC-L2C-15-1 |
 | `brand:logo.review.clear` | `Le retrait de votre logo est en cours de validation. Le logo actuel reste affiché.` | `The removal of your logo is being reviewed. The current logo stays displayed.` | gardée | EC-L2C-15-1 |
 | `brand:fields.companyName.label` | `Nom de la marque` | `Brand name` | modifiée | aussi nom du manque et repère de la carte vivante |
@@ -535,17 +535,17 @@ Gardées sans changement, valeurs aux locales : `brand:fieldErrors.*` (6, `empti
 | `brand:fields.primarySector.label` | `Secteur principal` | `Main sector` | gardée | groupe « Secteurs réglementés » non repris (`06b` §8) |
 | `brand:fields.companySize.label` | `Taille de l'entreprise` | `Size of the company` | modifiée |  |
 | `brand:fields.presentation.label` | `Présentation` | `Presentation` | gardée |  |
-| `brand:fields.presentation.help` | `Ce que vous faites, votre ton, ce qui vous rend singulier. De 120 à 1 000 caractères, sans coordonnée ni lien : tout passe par INFLUX.` | `What you do, your tone, what makes you stand out. 120 to 1,000 characters, with no contact details or link: everything goes through INFLUX.` | modifiée | reprend `presentation.hint` |
-| `brand:fields.presentation.hint` | `Pas d'adresse, de numéro ni de lien dans ce texte : les échanges avec les créateurs se font dans INFLUX.` | `No address, number or link in this text: conversations with creators take place in INFLUX.` | retirée | 08 |
-| `brand:errors.contactInPublicText` | `Votre texte contient ce qui ressemble à une coordonnée directe. Retirez-la : les échanges avec les créateurs se font dans INFLUX.` | `Your text contains what looks like direct contact details. Please remove them: conversations with creators take place in INFLUX.` | gardée |  |
+| `brand:fields.presentation.help` | `Ce que vous faites, votre ton, ce qui vous rend singulier. De 120 à 1 000 caractères, sans coordonnée ni lien : tout passe par INFLUXX.` | `What you do, your tone, what makes you stand out. 120 to 1,000 characters, with no contact details or link: everything goes through INFLUXX.` | modifiée | reprend `presentation.hint` |
+| `brand:fields.presentation.hint` | `Pas d'adresse, de numéro ni de lien dans ce texte : les échanges avec les créateurs se font dans INFLUXX.` | `No address, number or link in this text: conversations with creators take place in INFLUXX.` | retirée | 08 |
+| `brand:errors.contactInPublicText` | `Votre texte contient ce qui ressemble à une coordonnée directe. Retirez-la : les échanges avec les créateurs se font dans INFLUXX.` | `Your text contains what looks like direct contact details. Please remove them: conversations with creators take place in INFLUXX.` | gardée |  |
 | `brand:fields.secondarySectors.label` | `Secteurs secondaires` | `Secondary sectors` | gardée |  |
 | `brand:fields.website.label` | `Site web` | `Website` | gardée |  |
 | `brand:fields.website.placeholder` | `exemple.com` | `example.com` | gardée |  |
-| `brand:fields.website.help` | `Il aide votre commercial à vérifier la marque. Il n'est jamais montré à un créateur.` | `It helps your INFLUX account manager check the brand. It is never shown to a creator.` | nouvelle |  |
+| `brand:fields.website.help` | `Il aide votre commercial à vérifier la marque. Il n'est jamais montré à un créateur.` | `It helps your INFLUXX account manager check the brand. It is never shown to a creator.` | nouvelle |  |
 | `brand:website.normalized` | `Nous avons conservé le domaine {domain}. Une page de contact se renseigne à l'étape 3, « Votre interlocuteur ».` | `We kept the domain {domain}. A contact page belongs in step 3, “Your contact person”.` | modifiée |  |
-| `brand:review.regime` | `Une modification est examinée par l'équipe INFLUX avant d'être visible ; la version actuelle reste affichée d'ici là.` | `A change is reviewed by the INFLUX team before it is visible; the current version stays displayed until then.` | gardée | EC-L2C-15-1 ; nom, présentation, fonction, secteur principal |
+| `brand:review.regime` | `Une modification est examinée par l'équipe INFLUXX avant d'être visible ; la version actuelle reste affichée d'ici là.` | `A change is reviewed by the INFLUXX team before it is visible; the current version stays displayed until then.` | gardée | EC-L2C-15-1 ; nom, présentation, fonction, secteur principal |
 | `brand:review.pending` | `En cours de validation : votre version n'est pas encore visible, la version précédente reste affichée.` | `Being reviewed: your version is not visible yet, the previous version stays displayed.` | gardée | EC-L2C-15-1 |
-| `brand:review.regimeWebsite` | `Une modification est examinée par l'équipe INFLUX avant d'être prise en compte ; la version actuelle est conservée d'ici là.` | `A change is reviewed by the INFLUX team before it takes effect; the current version is kept until then.` | nouvelle | site (P E10-Q16) |
+| `brand:review.regimeWebsite` | `Une modification est examinée par l'équipe INFLUXX avant d'être prise en compte ; la version actuelle est conservée d'ici là.` | `A change is reviewed by the INFLUXX team before it takes effect; the current version is kept until then.` | nouvelle | site (P E10-Q16) |
 | `brand:review.pendingWebsite` | `En cours de validation : votre modification n'est pas encore prise en compte.` | `Being reviewed: your change has not taken effect yet.` | nouvelle | site |
 | `brand:completeness.label` | `Complétude du profil` | `Profile completeness` | retirée | 08 ; aucune jauge |
 | `brand:completeness.value` | `{score, number} %` | `{score, number}%` | retirée | 08 |
@@ -584,18 +584,18 @@ Titre de zone : `layer.internal`. Maquette S02 non reprise : la phrase est `cont
 |---|---|---|---|---|
 | `brand:wizard.steps.3.title` | `Votre interlocuteur` | `Your contact person` | nouvelle |  |
 | `brand:wizard.steps.3.intro` | `La personne qui suit les collaborations chez vous. Environ 1 min.` | `The person who follows collaborations on your side. About 1 min.` | nouvelle |  |
-| `brand:contactBlock.notice` | `Le prénom est visible du seul créateur concerné, après l'ouverture d'une mise en relation. L'e-mail, le téléphone et la page de contact restent visibles de l'équipe INFLUX uniquement, jamais d'un créateur.` | `The first name is visible only to the creator concerned, once an introduction is opened. The e-mail, phone and contact page stay visible to the INFLUX team only, never to a creator.` | gelée RU-30 | avant les champs |
+| `brand:contactBlock.notice` | `Le prénom est visible du seul créateur concerné, après l'ouverture d'une mise en relation. L'e-mail, le téléphone et la page de contact restent visibles de l'équipe INFLUXX uniquement, jamais d'un créateur.` | `The first name is visible only to the creator concerned, once an introduction is opened. The e-mail, phone and contact page stay visible to the INFLUXX team only, never to a creator.` | gelée RU-30 | avant les champs |
 | `brand:fields.contactRole.label` | `Fonction` | `Role` | gardée | étiquette `layer.public` |
 | `brand:fields.contactFirstName.label` | `Prénom` | `First name` | gardée | suivi de `field.optional` ; étiquette `layer.revealed` |
-| `brand:wizard.salesFold` | `Pour votre commercial, facultatif ({count, number})` | `For your INFLUX account manager, optional ({count, number})` | nouvelle |  |
+| `brand:wizard.salesFold` | `Pour votre commercial, facultatif ({count, number})` | `For your INFLUXX account manager, optional ({count, number})` | nouvelle |  |
 | `brand:fields.contactEmail.label` | `E-mail professionnel` | `Work e-mail` | gardée |  |
 | `brand:fields.contactEmail.help` | `S'il est vide, l'adresse de connexion est utilisée.` | `If left empty, your sign-in address is used.` | gardée | dit « Celui de votre compte, si vide » |
 | `brand:fields.contactPhone.label` | `Téléphone` | `Phone` | gardée |  |
 | `brand:fields.contactPhone.help` | `Format international, par exemple +33612345678.` | `International format, for example +33612345678.` | gardée |  |
 | `brand:fields.contactUrl.label` | `Page de contact` | `Contact page` | gardée |  |
 | `brand:fields.contactUrl.help` | `Adresse complète, en https.` | `Full address, in https.` | gardée |  |
-| `brand:submit.label` | `Envoyer à INFLUX pour validation` | `Send to INFLUX for review` | modifiée | page transitoire (08), E10.4 |
-| `brand:submit.done` | `Profil envoyé. Un commercial INFLUX le relit.` | `Profile sent. An INFLUX account manager reviews it.` | modifiée | RU-29 ; page transitoire (08), retirée en 09 |
+| `brand:submit.label` | `Envoyer à INFLUXX pour validation` | `Send to INFLUXX for review` | modifiée | page transitoire (08), E10.4 |
+| `brand:submit.done` | `Profil envoyé. Un commercial INFLUXX le relit.` | `Profile sent. An INFLUXX account manager reviews it.` | modifiée | RU-29 ; page transitoire (08), retirée en 09 |
 
 Gardées sans changement, valeurs aux locales : `brand:contactRole.*` (7).
 
@@ -605,7 +605,7 @@ Gardées sans changement, valeurs aux locales : `brand:contactRole.*` (7).
 | `brand:wizard.review.count` | `Vérification` | `Review` | nouvelle |  |
 | `brand:wizard.review.remaining` | `Plus que la relecture` | `Only the review left` | nouvelle |  |
 | `brand:wizard.review.title` | `Vérifier et envoyer` | `Check and send` | nouvelle |  |
-| `brand:wizard.review.intro` | `Relisez votre profil. Un commercial INFLUX le relit avant de le publier. En attendant, vous pouvez déjà préparer une campagne en brouillon.` | `Read your profile again. An INFLUX account manager reviews it before publishing it. In the meantime, you can already prepare a draft campaign.` | nouvelle | RG8 ; sans délai |
+| `brand:wizard.review.intro` | `Relisez votre profil. Un commercial INFLUXX le relit avant de le publier. En attendant, vous pouvez déjà préparer une campagne en brouillon.` | `Read your profile again. An INFLUXX account manager reviews it before publishing it. In the meantime, you can already prepare a draft campaign.` | nouvelle | RG8 ; sans délai |
 | `brand:publish.missing` | `Il manque {count, plural, one {# information} other {# informations}} pour soumettre votre profil : {fields}.` | `{count, plural, one {# piece of information is} other {# pieces of information are}} missing to submit your profile: {fields}.` | gardée | clé de `06` RG84, testée |
 | `brand:publish.missingTitle` | `{count, plural, one {Il manque # information pour envoyer votre profil} other {Il manque # informations pour envoyer votre profil}}` | `{count, plural, one {# detail is missing to send your profile} other {# details are missing to send your profile}}` | nouvelle |  |
 | `brand:publish.missingItem` | `Étape {step, number} — {field}` | `Step {step, number} — {field}` | nouvelle |  |
@@ -652,10 +652,10 @@ Gardées sans changement, valeurs aux locales : `verification:brandBlock.cta.*` 
 | Clé | FR | EN | Statut | Note |
 |---|---|---|---|---|
 | `brand:sent.at` | `envoyé aujourd'hui à {time}` | `sent today at {time}` | nouvelle | fuseau du navigateur (E10-Q23) |
-| `brand:sent.notice` | `Votre profil est envoyé à INFLUX. Un commercial le relit ; vous recevrez un e-mail à la publication ou s'il faut le corriger.` | `Your profile has been sent to INFLUX. An account manager reviews it; you will receive an e-mail when it is published or if it needs correcting.` | nouvelle | RU-29 : sans délai |
-| `brand:sent.announce` | `Profil envoyé à INFLUX.` | `Profile sent to INFLUX.` | nouvelle |  |
+| `brand:sent.notice` | `Votre profil est envoyé à INFLUXX. Un commercial le relit ; vous recevrez un e-mail à la publication ou s'il faut le corriger.` | `Your profile has been sent to INFLUXX. An account manager reviews it; you will receive an e-mail when it is published or if it needs correcting.` | nouvelle | RU-29 : sans délai |
+| `brand:sent.announce` | `Profil envoyé à INFLUXX.` | `Profile sent to INFLUXX.` | nouvelle |  |
 | `brand:sent.next.title` | `La suite` | `What happens next` | nouvelle |  |
-| `brand:sent.next.review` | `Un commercial INFLUX relit votre profil : nom, logo, présentation, secteur.` | `An INFLUX account manager reviews your profile: name, logo, presentation, sector.` | nouvelle |  |
+| `brand:sent.next.review` | `Un commercial INFLUXX relit votre profil : nom, logo, présentation, secteur.` | `An INFLUXX account manager reviews your profile: name, logo, presentation, sector.` | nouvelle |  |
 | `brand:sent.next.published` | `Une fois publié, il est visible des créateurs, et vos campagnes peuvent être envoyées.` | `Once published, it is visible to creators, and your campaigns can be sent.` | nouvelle |  |
 | `brand:sent.next.badge` | `Vous pouvez aussi demander le badge « Marque vérifiée » depuis « Mon profil de marque ».` | `You can also request the “Brand verified” badge from “My brand profile”.` | nouvelle | P E10-Q20 : pas « ensuite » |
 | `brand:sent.prepareCampaign` | `Préparer une campagne en attendant` | `Prepare a campaign in the meantime` | nouvelle |  |
@@ -672,16 +672,16 @@ Gardées sans changement, valeurs aux locales : `verification:brandBlock.cta.*` 
 | `brand:lines.enrichField.logo` | `logo` | `logo` | nouvelle |  |
 | `brand:lines.enrichField.usageRights` | `droits d'usage` | `usage rights` | nouvelle |  |
 | `brand:lines.help` | `Chaque ligne rouvre son étape seule ; vos modifications s'enregistrent au fil de la saisie.` | `Each line reopens its own step; your changes are saved as you type.` | nouvelle | absent si suspendu |
-| `brand:status.pending` | `Votre profil est en cours de validation par l'équipe INFLUX.` | `Your profile is being reviewed by the INFLUX team.` | gardée |  |
-| `brand:statusText.pendingSince` | `Soumis le {date}. Un commercial INFLUX le relit. Vous pouvez encore modifier votre profil.` | `Submitted on {date}. An INFLUX account manager reviews it. You can still edit your profile.` | modifiée | RU-29 |
+| `brand:status.pending` | `Votre profil est en cours de validation par l'équipe INFLUXX.` | `Your profile is being reviewed by the INFLUXX team.` | gardée |  |
+| `brand:statusText.pendingSince` | `Soumis le {date}. Un commercial INFLUXX le relit. Vous pouvez encore modifier votre profil.` | `Submitted on {date}. An INFLUXX account manager reviews it. You can still edit your profile.` | modifiée | RU-29 |
 | `brand:status.pendingWithPublished` | `Vos modifications sont en cours de validation. Votre profil reste visible dans sa version précédente.` | `Your changes are being reviewed. Your profile remains visible in its previous version.` | gardée |  |
 | `brand:status.pendingFields` | `En cours de validation : {fields}.` | `Being reviewed: {fields}.` | nouvelle | `pendingChanges` |
 | `brand:status.revisionRefused` | `Vos modifications n'ont pas été publiées : {reason} Votre profil reste visible dans sa version précédente.` | `Your changes were not published: {reason} Your profile remains visible in its previous version.` | gardée | EC-L2C-15-1 |
 | `brand:status.rejected` | `Votre profil n'a pas été publié : {reason}` | `Your profile was not published: {reason}` | gardée |  |
-| `brand:statusText.rejectedReason` | `le motif vous est précisé par l'équipe INFLUX. Corrigez votre profil puis soumettez-le de nouveau.` | `the INFLUX team will tell you why. Fix your profile, then submit it again.` | gardée |  |
+| `brand:statusText.rejectedReason` | `le motif vous est précisé par l'équipe INFLUXX. Corrigez votre profil puis soumettez-le de nouveau.` | `the INFLUXX team will tell you why. Fix your profile, then submit it again.` | gardée |  |
 | `brand:statusText.rejectedNext` | `Corrigez votre profil puis soumettez-le de nouveau.` | `Fix your profile, then submit it again.` | gardée |  |
 | `brand:statusText.draft` | `Non visible des créateurs.` | `Not visible to creators.` | gardée |  |
-| `brand:statusText.suspended` | `Votre profil est suspendu : il ne peut plus être modifié. Contactez l'équipe INFLUX pour en savoir plus.` | `Your profile is suspended: it can no longer be edited. Contact the INFLUX team to find out more.` | gardée | EC-L2C-15-1 |
+| `brand:statusText.suspended` | `Votre profil est suspendu : il ne peut plus être modifié. Contactez l'équipe INFLUXX pour en savoir plus.` | `Your profile is suspended: it can no longer be edited. Contact the INFLUXX team to find out more.` | gardée | EC-L2C-15-1 |
 | `brand:status.fix` | `Corriger mon profil` | `Correct my profile` | nouvelle | marque refusée (B §1) |
 | `brand:wizard.profileAnnounce` | `Mon profil de marque.` | `My brand profile.` | nouvelle |  |
 
@@ -690,7 +690,7 @@ Titre, pied et retour : `wizard.editTitle`, `wizard.backToProfile`. Publié : ba
 | Clé | FR | EN | Statut | Note |
 |---|---|---|---|---|
 | `brand:wizard.editNote` | `Modification enregistrée au fil de la saisie` | `Changes are saved as you type` | nouvelle |  |
-| `brand:statusText.published` | `Votre profil est publié. Vous pouvez le modifier ici : le nom, le logo, la présentation, le site, la fonction de l'interlocuteur et le secteur principal sont examinés par l'équipe INFLUX avant d'être pris en compte ; le reste s'applique tout de suite.` | `Your profile is published. You can edit it here: the name, logo, presentation, website, contact role and main sector are reviewed by the INFLUX team before they take effect; everything else applies at once.` | modifiée | EC-L2C-15-1 : le site n'est plus « visible » ; aussi E10.6 et accueil |
+| `brand:statusText.published` | `Votre profil est publié. Vous pouvez le modifier ici : le nom, le logo, la présentation, le site, la fonction de l'interlocuteur et le secteur principal sont examinés par l'équipe INFLUXX avant d'être pris en compte ; le reste s'applique tout de suite.` | `Your profile is published. You can edit it here: the name, logo, presentation, website, contact role and main sector are reviewed by the INFLUXX team before they take effect; everything else applies at once.` | modifiée | EC-L2C-15-1 : le site n'est plus « visible » ; aussi E10.6 et accueil |
 
 ## Aperçu de marque, `/compte/profil/apercu` (09)
 E05b.1 en aperçu (A §7). Titre : `preview.heading` ; retour : `page.title` ; « Réessayer » : `page.retry`. Les libellés de `campaign.brandPage` sont ceux que lit un créateur : gardés mot pour mot.
@@ -700,10 +700,10 @@ E05b.1 en aperçu (A §7). Titre : `preview.heading` ; retour : `page.title` ; �
 | `brand:preview.loading` | `Chargement de l'aperçu…` | `Loading the preview…` | nouvelle |  |
 | `brand:preview.unavailable` | `Nous ne parvenons pas à afficher l'aperçu pour le moment. Réessayez dans quelques minutes.` | `We cannot show the preview right now. Try again in a few minutes.` | nouvelle |  |
 | `brand:preview.empty` | `Aucun créateur ne voit votre page pour le moment. L'aperçu s'affiche une fois votre profil publié.` | `No creator sees your page for now. The preview appears once your profile is published.` | nouvelle | `brand: null` |
-| `account:meta.profilePreview` | `Aperçu de mon profil — INFLUX` | `My profile preview — INFLUX` | modifiée | `<title>` sans rôle (A §7) |
+| `account:meta.profilePreview` | `Aperçu de mon profil — INFLUXX` | `My profile preview — INFLUXX` | modifiée | `<title>` sans rôle (A §7) |
 | `campaign:brandPage.glance.title` | `En bref` | `At a glance` | gardée |  |
 | `campaign:brandPage.glance.size` | `Taille` | `Size` | gardée |  |
-| `campaign:brandPage.glance.badgeTerm` | `Contrôle INFLUX` | `INFLUX check` | gardée |  |
+| `campaign:brandPage.glance.badgeTerm` | `Contrôle INFLUXX` | `INFLUXX check` | gardée |  |
 | `member:shell.accountState.state` | `Profil : {state}` | `Profile: {state}` | gardée | colonne, inchangée |
 
 Gardées sans changement, valeurs aux locales : `campaign:brandPage.presentation.*` (2) ; `campaign:brandPage.looking.*` (5) ; `campaign:brandPage.work.*` (6).

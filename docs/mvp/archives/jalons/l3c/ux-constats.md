@@ -61,11 +61,11 @@ l. 131 FR/EN : « en cours d'examen ou déjà publiée » sous l'état « Clôtu
 
 **L3CU-7 — « L'aide de l'écran de connexion » dite à une marque connectée.** `campaign.json` l. 97
 (`refusal.contact`) et l. 121 (`pausedByInflux`), FR/EN : valable en e-mail, faux dans l'espace. Correctif :
-« contactez votre commercial INFLUX ».
+« contactez votre commercial INFLUXX ».
 
-**L3CU-8 — « Reprendre » sur une pause d'INFLUX (EC-L3C-10-4).** `CampaignLifecyclePanel.tsx` l. 169-178 et
+**L3CU-8 — « Reprendre » sur une pause d'INFLUXX (EC-L3C-10-4).** `CampaignLifecyclePanel.tsx` l. 169-178 et
 `lifecycle.paused` FR l. 102 (« Reprenez-la quand vous voulez ») mènent à un échec certain, ensuite bien
-expliqué. Correctif : servir l'origine de la pause, masquer « Reprendre », dire « mise en pause par INFLUX ».
+expliqué. Correctif : servir l'origine de la pause, masquer « Reprendre », dire « mise en pause par INFLUXX ».
 
 **L3CU-9 — Vocabulaire de la clôture.** BO : « close » (`fr.ts` 3486), « Close » (3718, lu comme un verbe),
 « Clore » (3780) ; marque : « Clôturée / Clôturer ». Correctif : « clôturée / Clôturer » partout.

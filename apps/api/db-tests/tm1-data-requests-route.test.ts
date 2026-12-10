@@ -187,7 +187,7 @@ function app(options: { reportFloorMs?: number } = {}) {
           testRecipients: [],
           apiKey: "local-double-key",
           baseUrl: double.baseUrl,
-          senderEmail: "no-reply@tx.influx.example",
+          senderEmail: "no-reply@tx.influxx-app.com",
         },
         {
           logger: {

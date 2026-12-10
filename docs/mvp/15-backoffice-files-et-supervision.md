@@ -28,13 +28,13 @@
 
 ## Besoin
 
-**Donner à l'équipe INFLUX un poste de travail unique — un seul endroit où l'on voit ce qu'il y a à
+**Donner à l'équipe INFLUXX un poste de travail unique — un seul endroit où l'on voit ce qu'il y a à
 faire, où on le fait, et où l'on sait ce que ça a rapporté — sans jamais qu'une action soit anonyme,
 sans motif, ou invisible.**
 
 Trois raisons de le traiter comme un produit et non comme un écran d'administration :
 
-1. **Le plafond de croissance d'INFLUX est humain, pas technique** (`00` §10.1, R1). Chaque mise en
+1. **Le plafond de croissance d'INFLUXX est humain, pas technique** (`00` §10.1, R1). Chaque mise en
    relation mobilise un commercial. **Chaque clic économisé ici est de la capacité commerciale
    gagnée** ; un écran interne mal conçu coûte directement du chiffre d'affaires.
 2. **Le backoffice voit tout** : toutes les identités, toutes les conversations, toutes les affaires
@@ -51,8 +51,8 @@ Trois raisons de le traiter comme un produit et non comme un écran d'administra
 
 | Acteur | Ce qu'il fait ici |
 |---|---|
-| **Commercial INFLUX** (rôle `agent`) | Son poste de travail. Il consulte son tableau de bord, prend en charge des entrées de file, décide avec motif, consulte des fiches de compte, annote, suspend, réattribue, traite ses alertes, instruit les demandes relatives aux données personnelles |
-| **Administrateur INFLUX** (rôle `admin`) | Tout ce qui précède, **plus** : gestion des comptes internes et des rôles, plafonds, levée de suspension, levée de verrou orphelin, exécution des exports et des anonymisations, seconde validation des actions irréversibles, revue hebdomadaire des contrôles |
+| **Commercial INFLUXX** (rôle `agent`) | Son poste de travail. Il consulte son tableau de bord, prend en charge des entrées de file, décide avec motif, consulte des fiches de compte, annote, suspend, réattribue, traite ses alertes, instruit les demandes relatives aux données personnelles |
+| **Administrateur INFLUXX** (rôle `admin`) | Tout ce qui précède, **plus** : gestion des comptes internes et des rôles, plafonds, levée de suspension, levée de verrou orphelin, exécution des exports et des anonymisations, seconde validation des actions irréversibles, revue hebdomadaire des contrôles |
 | **Système** (worker) | Calcule les échéances, expire les verrous, lève et referme les alertes d'état, exécute les purges, envoie les récapitulatifs, vérifie la chaîne du registre |
 | **Marque** et **créateur** (rôles `advertiser`, `creator`) | **Ne voient rien de ce document.** Ils en subissent les effets : une suspension, une décision motivée, une réponse à une demande de données. Chaque effet visible pour eux est spécifié ici avec son message |
 | **Fondateur** | Destinataire de trois alertes qui ne s'adressent qu'à lui : connexion au compte de secours, rupture de la chaîne du registre, revue hebdomadaire des actions passées en contrôle affaibli |
@@ -140,8 +140,8 @@ calculé nulle part au MVP.
 | Notion | Libellé imposé | Origine |
 |---|---|---|
 | Le coût total pour l'annonceur | **« Montant négocié »** | `billing.deals.negotiated_amount`, saisi par le commercial (`01` §6.2) |
-| Ce qui revient à INFLUX | **« Commission convenue »** | `agreed_commission_amount`, saisi par le commercial |
-| Ce qu'INFLUX a effectivement reçu | **« Commission encaissée »** | `commission_received_amount`, saisi par le commercial |
+| Ce qui revient à INFLUXX | **« Commission convenue »** | `agreed_commission_amount`, saisi par le commercial |
+| Ce qu'INFLUXX a effectivement reçu | **« Commission encaissée »** | `commission_received_amount`, saisi par le commercial |
 
 **Chaque montant est toujours affiché avec sa devise.** Aucun total toutes devises confondues,
 aucune conversion, aucun taux de change : un agrégat est **toujours par devise** (**D27** non
@@ -180,7 +180,7 @@ compte interne ; il n'a **aucun effet** sur les horodatages enregistrés, toujou
 
 **RG13** — **Aucun contenu écrit par un membre n'est jamais rendu en HTML dans le backoffice**
 (`03` BO-4, constat bloquant B10). Les briefs, messages, motifs et noms sont affichés en texte brut.
-C'est le scénario d'attaque le plus rentable contre INFLUX : un script écrit par un membre,
+C'est le scénario d'attaque le plus rentable contre INFLUXX : un script écrit par un membre,
 exécuté avec la session d'un agent qui voit toutes les identités du produit.
 
 ---
@@ -213,7 +213,7 @@ produit, pas une préférence de mise en page : il va du plus urgent au plus inf
 | **2** | **Les files** | **Une ligne par file du catalogue §C** : volume en attente, **ancienneté de la plus ancienne entrée**, nombre hors délai, nombre sans preneur au-delà de l'objectif interne, nombre pris en charge par un collègue | File hors délai, file dont l'ancienneté dépasse **deux fois** son délai, file sans aucune entrée nouvelle depuis 24 h ouvrées |
 | **3** | **Mes affaires** | Affaires dont je suis responsable, **par état** (`01` §6.1), avec montant négocié et devise ; affaires silencieuses ; mises en relation révélées **sans état d'affaire** depuis 30 jours | Silence de 14 jours, absence d'état d'affaire à 30 jours |
 | **4** | **Ma semaine** | **Commission convenue** et **commission encaissée** de la semaine en cours, **par devise**, et leur écart ; rappel des quatre semaines précédentes | Écart convenue / encaissée qui grandit d'une semaine sur l'autre |
-| **5** | **Mon activité** | **Mises en relation traitées cette semaine**, propositions INFLUX envoyées et leur taux d'acceptation, délai médian de mes décisions | Aucun seuil : c'est une mesure, pas une notation |
+| **5** | **Mon activité** | **Mises en relation traitées cette semaine**, propositions INFLUXX envoyées et leur taux d'acceptation, délai médian de mes décisions | Aucun seuil : c'est une mesure, pas une notation |
 
 **RG19** — **Le bloc 4 n'exécute aucune arithmétique interdite.** « Commission convenue » est la
 **somme** des `agreed_commission_amount` des affaires `signed` et `commission_invoiced` ;
@@ -296,8 +296,8 @@ les motifs et les messages ; ce document-ci ne fait autorité que sur les colonn
 | 5 | `verification_disputes` | **Contestations de badge** | Contestation d'un refus ou d'un retrait, sous 30 j | `08` RG77 | **5 j ouvrés** *(proposition, Q2)* | 1 j ouvré | 30 min | `agent` **différent du décideur**, sinon `admin` | Non |
 | 6 | `identity_change_review` | **Identifiants modifiés à contrôler** | Déclaration d'un changement de pseudo après vérification | `08` RG78 | **1 j ouvré** | 4 h ouvrées | 30 min | `agent`, `admin` | Non |
 | 7 | `campaigns` | **Campagnes à valider** | Soumission d'une campagne | `09` RG87–RG97 | **1 j ouvré**, **2 j** en revue renforcée | 4 h ouvrées | 30 min | `agent`, `admin` ; **revue renforcée : une personne publie, second avis facultatif** (`09` RG85, D84) | Non |
-| 8 | `introductions` | **Demandes de contact et candidatures** — file unique, filtre par origine | Déclencheurs 1 et 2 (`10`, `11`). La **proposition INFLUX ne passe pas par la file** | `13` §B à §D, `11` §I | **1 j ouvré** (**D39**) | **4 h ouvrées** (`13` RG17) | 30 min | `agent`, `admin` | **Interdite** (`13` RG50) |
-| 9 | `team_selection` | **Demandes « sélection par l'équipe INFLUX »** — *déclarée par `0325` (L3F) : demandes dans `search.selection_requests`, délai figé au dépôt ; prise (verrou `claim_expiry_minutes`), relâche, prolongation et clôture motivée par `0330` (L3G-06 : `off_brief`, `motive_insufficient`, `contact_details_in_text`, `campaign_closed`, `duplicate`, `other` avec note), sans reprise forcée, AL23 chargée ; écran au L3G-13* | Bouton de la recherche anonymisée | `10` RG61, RG84 | **1 j ouvré** *(proposition, Q3)* | 4 h ouvrées | 30 min | `agent`, `admin` | Non |
+| 8 | `introductions` | **Demandes de contact et candidatures** — file unique, filtre par origine | Déclencheurs 1 et 2 (`10`, `11`). La **proposition INFLUXX ne passe pas par la file** | `13` §B à §D, `11` §I | **1 j ouvré** (**D39**) | **4 h ouvrées** (`13` RG17) | 30 min | `agent`, `admin` | **Interdite** (`13` RG50) |
+| 9 | `team_selection` | **Demandes « sélection par l'équipe INFLUXX »** — *déclarée par `0325` (L3F) : demandes dans `search.selection_requests`, délai figé au dépôt ; prise (verrou `claim_expiry_minutes`), relâche, prolongation et clôture motivée par `0330` (L3G-06 : `off_brief`, `motive_insufficient`, `contact_details_in_text`, `campaign_closed`, `duplicate`, `other` avec note), sans reprise forcée, AL23 chargée ; écran au L3G-13* | Bouton de la recherche anonymisée | `10` RG61, RG84 | **1 j ouvré** *(proposition, Q3)* | 4 h ouvrées | 30 min | `agent`, `admin` | Non |
 | 10 | `reports` | **Signalements** | Signalement émis depuis un fil | `12` RG79–RG85 | **1 j ouvré** | 4 h ouvrées | 30 min | `agent`, `admin` | Non |
 | 11 | `documents` | **Documents à contrôler** *(si le canal est retenu — `12` Q5)* | Dépôt d'un document dans un fil | `12` §F | **1 j ouvré** | 4 h ouvrées | 30 min | `agent`, `admin` | Non |
 | 12 | `lead_sync_failures` | **Échecs de synchronisation Brevo / Apollo** | Ligne `failed` de `outbox_events` | `05` RG99–RG104 | **2 j ouvrés** *(proposition, Q4)* | — | **Aucun** (RG30) | `agent`, `admin` | **Oui** — rejeu en lot, plafond 200 |
@@ -469,11 +469,11 @@ rôle interne **n'agit jamais sur son propre compte** (`03` C(3)).
 | Motif | Message au titulaire | Escalade | Réversible |
 |---|---|---|---|
 | `terms_breach` | « Votre compte est suspendu pour manquement aux conditions générales d'utilisation. Notre équipe vous contacte. » | Administrateur | Oui |
-| `suspected_circumvention` | Message neutre : « Votre compte est temporairement suspendu. Un membre de l'équipe INFLUX vous contacte. » | **Administrateur, obligatoire** | Oui |
+| `suspected_circumvention` | Message neutre : « Votre compte est temporairement suspendu. Un membre de l'équipe INFLUXX vous contacte. » | **Administrateur, obligatoire** | Oui |
 | `fraudulent_identity` | « Nous n'avons pas pu confirmer l'identité ou la représentation déclarée sur votre compte. » | Administrateur | Oui |
 | `illicit_content` | « Un contenu publié sur votre compte est contraire à nos conditions. » | Administrateur | Oui |
 | `report_upheld` | Message dédié selon la mesure (`12` RG84) | Non | Oui |
-| `unpaid_commission` | « Une commission convenue avec INFLUX reste impayée. Notre équipe vous contacte. » | Administrateur | Oui |
+| `unpaid_commission` | « Une commission convenue avec INFLUXX reste impayée. Notre équipe vous contacte. » | Administrateur | Oui |
 | `account_holder_request` | « Votre compte est mis en pause à votre demande. » | Non | Oui |
 | `other` | Message rédigé par l'agent, **en complément** d'une explication typée | Administrateur | Oui |
 
@@ -495,7 +495,7 @@ client qui ne contourne pas est une relation commerciale détruite.
 | **Brevo / Apollo** | Un `lead.updated` part. **Une suspension n'est ni un retrait de consentement, ni une suppression** : aucun contact n'est effacé chez un sous-traitant sur cette seule base |
 | **Notifications** | Le titulaire reçoit le message du motif. **Aucune autre partie n'est informée de la suspension ni de son motif** |
 
-**RG55 — Liste fermée des motifs de levée de suspension** : `erreur_interne` (INFLUX s'est trompé —
+**RG55 — Liste fermée des motifs de levée de suspension** : `erreur_interne` (INFLUXX s'est trompé —
 message avec excuses explicites), `situation_regularisee`, `decision_revue`, `fin_de_la_mesure`,
 `other` (commentaire interne obligatoire).
 
@@ -614,7 +614,7 @@ auteur. La part de `faux_positif` par code est l'indicateur qui dit si un seuil 
 
 **RG70** — **Les alertes ne partent jamais vers Brevo ni vers Apollo**, sous aucune forme, y compris
 agrégée. Pas plus que les notes internes, les motifs de suspension, les états d'affaire et les
-montants. Ce sont des données internes d'INFLUX.
+montants. Ce sont des données internes d'INFLUXX.
 
 ---
 
@@ -738,7 +738,7 @@ plusieurs objets qui n'y figure pas n'existe pas.
 | Code | Action | Plafond par lot | Qui | Contrôle | Réversibilité annoncée |
 |---|---|---|---|---|---|
 | **M1** | **Rejeu en lot** des échecs de synchronisation | **200 lignes** (`05` RG101) | `agent`, `admin` | Aperçu + confirmation séparée, **sans `2V`** (EC-J8-19, revue `expert-cybersecurite` 2026-10-16 : même ligne et même clé, état relu à la consommation, lignes sans consentement refusées, lot journalisé) | **Sans objet** : le rejeu est idempotent, aucun doublon, aucun e-mail renvoyé |
-| **M2** | **Proposition INFLUX** vers plusieurs créateurs | **20 par envoi**, **60 par jour et par commercial** (`13` RG53) | `agent`, `admin` | Aperçu + confirmation séparée (`13` RG55) | **Réversible tant que rien n'est révélé** : retrait avec motif (`13` RG63) |
+| **M2** | **Proposition INFLUXX** vers plusieurs créateurs | **20 par envoi**, **60 par jour et par commercial** (`13` RG53) | `agent`, `admin` | Aperçu + confirmation séparée (`13` RG55) | **Réversible tant que rien n'est révélé** : retrait avec motif (`13` RG63) |
 | **M3** | **Envoi d'e-mails Brevo** | Plafonds par rôle et par source (**D35**, `04` `email_send_limits`) | `agent`, `admin` | `2V` + re-authentification + **fenêtre d'annulation de 5 min** | **Irréversible passé la fenêtre.** Dit en toutes lettres avant l'envoi |
 | **M4** | **Modération en lot des visuels d'un même profil** | **20** | `agent`, `admin` | Aperçu + confirmation séparée, **motif commun** de la liste de `07` RG97 | Réversible : un visuel refusé peut être approuvé ensuite |
 | **M5** | **Transfert de portefeuille** d'un agent vers un autre | **200 objets** | `admin` | `2V` + re-authentification | Réversible par une nouvelle réattribution — **sauf les annonces déjà publiées dans les fils** |
@@ -769,7 +769,7 @@ aussi importante que la précédente, parce que chacune paraîtra un jour être 
 | **Valider ou refuser en lot** dans la file `introductions` | Chaque décision engage une révélation d'identité et une affaire (`13` RG50) |
 | **Suspendre en lot** | Une suspension coupe l'accès en pleine négociation. Elle se décide compte par compte |
 | **Supprimer ou anonymiser en lot** | Irréversible, et croise des affaires en cours |
-| **Attribuer ou retirer des badges en lot** | Le badge est une affirmation d'INFLUX sur une personne (`08` RG2) |
+| **Attribuer ou retirer des badges en lot** | Le badge est une affirmation d'INFLUXX sur une personne (`08` RG2) |
 | **Clore des affaires en lot** | Sort du pipeline et fausse les indicateurs |
 | **Exporter l'annuaire**, sous quelque forme que ce soit | §I, `03` C(17) |
 | **Publier en lot des profils ou des campagnes** | La validation est un examen, pas un tampon |
@@ -858,7 +858,7 @@ journalisés, **jamais sur son propre compte** :
 | Plafond | Valeur de départ | Table |
 |---|---|---|
 | Destinataires par envoi d'e-mails, et par jour | **D35** | `backoffice.email_send_limits` |
-| Propositions INFLUX par jour et par commercial | 60 | `operational_settings` |
+| Propositions INFLUXX par jour et par commercial | 60 | `operational_settings` |
 | Créateurs par proposition | 20 | `operational_settings` |
 | Conversations distinctes lues par 24 h avant alerte | 40 | `operational_settings` |
 | Exports par jour | 5 | `operational_settings` |
@@ -1040,12 +1040,12 @@ langue du membre, pas dans celle de l'agent.
 | **Une demande `2V` confirmée trois jours plus tard** | Impossible : elle a expiré à 24 h, rien n'a été exécuté, le demandeur a été informé (RG31) |
 | **Un seuil d'alerte manifestement faux** | Le volume d'instances ouvertes du même code dépasse 50 → alerte de second rang à l'`admin` (RG67). On corrige le seuil, on ne masque pas l'alerte |
 
-### La checklist INFLUX de `feature-spec`
+### La checklist INFLUXX de `feature-spec`
 
 | # | Contrôle | Réponse |
 |---|---|---|
 | 1 | **Montants** | **Oui, partout.** Trois libellés imposés et jamais interchangeables — *montant négocié*, *commission convenue*, *commission encaissée* — toujours avec leur devise, **jamais de total toutes devises**, **jamais de net créateur** (il n'est calculé nulle part au MVP), **jamais de taux ni de multiplication** (RG4, RG5, RG19) |
-| 2 | **Traçabilité** | **Risque business signalé explicitement.** Le backoffice est le seul endroit d'INFLUX où l'annuaire complet, identités et coordonnées comprises, est lisible. **Le vecteur de contournement n'est plus l'utilisateur, c'est l'interne.** Parades : export de l'annuaire impossible pour tous les rôles (§I), pagination plafonnée et défilement infini interdit (RG34), débit limité et recherche partielle journalisée (RG50), alerte sur volume anormal de fiches consultées (AL21), lecture de conversation journalisée avec motif, plafond d'exports (RG96) |
+| 2 | **Traçabilité** | **Risque business signalé explicitement.** Le backoffice est le seul endroit d'INFLUXX où l'annuaire complet, identités et coordonnées comprises, est lisible. **Le vecteur de contournement n'est plus l'utilisateur, c'est l'interne.** Parades : export de l'annuaire impossible pour tous les rôles (§I), pagination plafonnée et défilement infini interdit (RG34), débit limité et recherche partielle journalisée (RG50), alerte sur volume anormal de fiches consultées (AL21), lecture de conversation journalisée avec motif, plafond d'exports (RG96) |
 | 3 | **Leads** | **Aucune nouvelle collecte.** Le backoffice **lit** l'état de synchronisation et **rejoue**. Il **émet** trois événements seulement : `lead.updated` sur correction d'un champ (`05` RG108), `consent.revoked` et `account.deleted` sur demande de données personnelles, **tous deux en priorité** (RG79). **Ne partent jamais** vers Brevo ni Apollo : notes internes, motifs de suspension, alertes, états d'affaire, montants (RG70) |
 | 4 | **Backoffice** | **C'est l'objet même du document.** |
 | 5 | **Matching hybride** | **Aucun algorithme (D11).** Ce document ne touche ni au scoring, ni au tri des résultats de recherche. La **voie humaine** est intégralement tracée : chaque décision, chaque réattribution, chaque suspension, chaque lecture privilégiée porte son auteur, sa date et son motif — et **c'est ce corpus qui constituera le jeu de données de D11** |
@@ -1487,7 +1487,7 @@ des codes et des identifiants **et aucune donnée personnelle**.
 |---|---|---|---|---|
 | **Q1** | **Contradiction entre `05` RG106 (export admin de la liste des inscrits) et `03` C(17) (export de l'annuaire interdit à tous)**. La liste des inscrits *est* l'annuaire : les deux règles ne peuvent pas coexister | **`05` RG106 abrogé** (RG92). Le besoin est couvert par l'export agrégé E4, sans ligne nominative | `chef-de-projet` + **`expert-cybersecurite` (veto)** | **Avant le Lot 5** |
 | **Q2** | **SLA de la file des contestations de badge** : `08` RG77 fixe un délai de recevabilité de 30 jours mais **aucun délai de traitement** | **5 jours ouvrés** (RG29, file 5). Plus long que les autres files, parce qu'une contestation demande un réexamen, pas un examen | **Fondateur** + `product-owner`, rattaché à **D39** | Lot 5 |
-| **Q3** | **SLA de la file « sélection par l'équipe INFLUX »** : `10` RG84 parle d'un « délai paramétré » sans jamais en fixer la valeur | **1 jour ouvré**, aligné sur les autres files. C'est un lead qualifié dont le brief est écrit : le faire attendre est le plus coûteux des retards | **Fondateur** + `chef-de-projet`, rattaché à **D39** | Lot 5 |
+| **Q3** | **SLA de la file « sélection par l'équipe INFLUXX »** : `10` RG84 parle d'un « délai paramétré » sans jamais en fixer la valeur | **1 jour ouvré**, aligné sur les autres files. C'est un lead qualifié dont le brief est écrit : le faire attendre est le plus coûteux des retards | **Fondateur** + `chef-de-projet`, rattaché à **D39** | Lot 5 |
 | **Q4** | **SLA des files `lead_sync_failures` et `email_delivery_incidents`** : `05` fixe des objectifs de synchronisation (1 h, 24 h) mais **aucun délai de traitement d'un échec**. Or `05` RG105 pose une cible de **zéro échec non traité** | **2 jours ouvrés**. En deçà, l'objectif est irréaliste ; au-delà, « zéro échec non traité » n'a plus de sens. Depuis **D37**, une adresse injoignable est un **compte inaccessible**, pas une gêne marketing : ce délai n'est pas confortable | **Fondateur** + `expert-integrations-api` | Lot 5 |
 | **Q5** | **Harmonisation du tri par défaut.** `06`, `07`, `08`, `09` écrivent « ancienneté croissante » ; `13` RG19 écrit « échéance croissante ». Les deux donnent le même ordre **tant que le délai est uniforme dans une file** — ce qui est faux pour `campaigns` (1 j / 2 j en revue renforcée) | **Échéance croissante partout** (RG27 C5). C'est le seul tri qui reste juste quand deux délais coexistent | `product-owner` + `expert-ux` | Lot 5 |
 | **Q6** | **Le droit à la limitation du traitement est-il dans le périmètre ?** `04` §5.10 le prévoit (6 types) ; `CLAUDE.md` §6 en cite cinq | **Oui, retenu** : coût marginal nul puisque la table le prévoit, et son absence serait un manquement. `CLAUDE.md` §6 est à compléter | **`expert-conformite-rgpd` (veto)** | Lot 5 |
@@ -1571,7 +1571,7 @@ automatique (RG65) — **à une exception près, AL42, explicitée ci-dessous**.
 
 - **AL42 est la seule alerte du catalogue qui déclenche une action automatique** — la suspension
   des envois marketing. Elle ne contredit pas RG65 (« aucune alerte ne déclenche de sanction
-  automatique ») : **aucune personne n'est sanctionnée**, c'est INFLUX qui cesse d'écrire. La
+  automatique ») : **aucune personne n'est sanctionnée**, c'est INFLUXX qui cesse d'écrire. La
   suspension est conservatrice, et **la reprise, elle, est toujours humaine** (`16` RG124).
 - **AL48 est la plus importante des sept, et de loin.** Les six autres protègent du chiffre
   d'affaires ; celle-ci protège l'accès au produit. Elle a sa place au **bloc 7** du tableau de
@@ -1676,7 +1676,7 @@ Brevo** et les six compensations retenues (`16` **Q3**).
 
 **RG165** — Les alertes techniques de D60 (`02` §20.5, §20.6) complètent le catalogue de RG68, au même format et
 sous le même régime que RG126 (RG63 à RG70) : **aucune liste parallèle**. Chacune s'affiche à l'écran « Santé
-technique » **et** part **par e-mail** (flux transactionnel Brevo, texte rédigé par INFLUX, FR puis EN) : code, titre,
+technique » **et** part **par e-mail** (flux transactionnel Brevo, texte rédigé par INFLUXX, FR puis EN) : code, titre,
 instant UTC, valeur mesurée et seuil, **rien de `02` §20.8** (ni adresse, ni IP, ni URL complète, ni message d'erreur
 brut). RG70 reste vrai : rien ne part vers les contacts ni les listes Brevo, ni vers Apollo. **Destinataires** :
 `astreinte` = les adresses de la variable `OPS_ALERT_RECIPIENTS`, **jamais une adresse en base** ; `admin` = les

@@ -9,8 +9,8 @@ import { createWorkerMonitor } from "../src/domains/ops/worker-monitor.ts";
 import type { TransactionalEmail } from "../src/platform/brevo-transactional.ts";
 
 const ORIGINS = {
-  web: "https://influx.example",
-  backoffice: "https://bo.influx.example",
+  web: "https://influxx-app.com",
+  backoffice: "https://bo.influxx-app.com",
   api: "http://api.railway.internal:3100",
 };
 
@@ -51,7 +51,7 @@ describe("worker monitor without the base (02 §20.9)", () => {
           };
         },
       },
-      onCallRecipients: ["ops@influx.example"],
+      onCallRecipients: ["ops@influxx-app.com"],
       instance: "test",
       logger,
       fetch: async (url) =>
@@ -68,7 +68,7 @@ describe("worker monitor without the base (02 §20.9)", () => {
     at += 60_000;
     await monitor.tick();
     expect(sent.map((email) => [email.template, email.to])).toEqual([
-      ["internal.technical_alert", "ops@influx.example"],
+      ["internal.technical_alert", "ops@influxx-app.com"],
     ]);
     expect(sent[0]?.subject).toContain("AL49");
     expect(sent[0]?.text).toContain("/health");
@@ -103,7 +103,7 @@ describe("worker monitor without the base (02 §20.9)", () => {
           return { status: "sent", messageId: "<1@brevo>" };
         },
       },
-      onCallRecipients: ["ops@influx.example"],
+      onCallRecipients: ["ops@influxx-app.com"],
       instance: "test",
       logger: { info: () => undefined, warn: () => undefined },
       sleep: async () => undefined,

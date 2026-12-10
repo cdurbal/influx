@@ -8,7 +8,7 @@ contraste ou de police. Les valeurs et contrastes calculés font foi dans `docs/
 
 | Élément | Règle |
 |---|---|
-| Nom | **INFLUX**, toujours en capitales |
+| Nom | **INFLUXX**, toujours en capitales |
 | Thème | **Dark theme par défaut sur toute la plateforme** (vitrine, espaces membres, backoffice) — D6, tranchée par le fondateur le 2026-09-17 |
 | Charte par registre | **Vitrine** (landing, pages légales publiques, 404, bandeau cookies) : valeurs D6, direction D59 (carte métallisée, un seul effet spectaculaire par écran). **Espaces connectés** (espaces marque et créateur, inscription, connexion, texte des CGU affiché dans le parcours, backoffice) : **KEO Emerald**, D73 (`20` §11). Un seul `tokens.css` par front : `@theme` porte la vitrine, le bloc `[data-theme="keo"]` re-valorise les mêmes noms ; attribut posé par `app/[locale]/(member)/layout.tsx` (web) et sur `<html>` (backoffice) (`02` §21.3) |
 | Fond | **Noir profond nuancé, jamais de noir pur** (`color-surface-page`, `#0a0b0a` en KEO). **Aucune section claire pleine largeur**. Les tokens `*-inverse` ne servent qu'à des accents de petite taille (pastille de compteur, pastille derrière un logo) |
@@ -59,7 +59,7 @@ marque casse la sémantique des états, et un état ressemble à une action.
 | **Rouge sur surface claire** | Le texte d'erreur tient 4,53:1 sur `surface-hover`, 3,91:1 sur `surface-active` : jamais au-delà de `surface-hover` |
 | **Translucide** | Pas de fond en `rgba` pour une couleur d'état : sa valeur change selon la surface et son contraste devient invérifiable. Interdit pour le rouge (G3b), évité partout ailleurs. Seul `color-mix(in srgb, var(--color-brand-primary) N%, transparent)` est admis, dans les tokens d'ombre du bouton et de halo d'en-tête du bloc KEO (D75 RK-A), jamais dans un `--color-*` |
 | **Émeraude et sarcelle** | La sarcelle de la vitrine `#2dd4bf` n'est qu'à 17° du vert KEO : sous KEO, le succès est `#3ccfcf` (25°). Toute nouvelle teinte de succès ou d'action se vérifie contre le seuil de 20° (G3d) ; la forme reste un second séparateur (plein = action ; succès en contour + icône + mot) |
-| **Ressemblance avec Spotify** | Vert vif sur noir, pilules, halo, ombre lumineuse du bouton, agrandissement, soulèvement et panneaux flottants (gardés, F6, D75) : les signatures INFLUX doivent se voir sur chaque gabarit ; panneau flottant seulement s'il sert l'écran (`20` §11.7) |
+| **Ressemblance avec Spotify** | Vert vif sur noir, pilules, halo, ombre lumineuse du bouton, agrandissement, soulèvement et panneaux flottants (gardés, F6, D75) : les signatures INFLUXX doivent se voir sur chaque gabarit ; panneau flottant seulement s'il sert l'écran (`20` §11.7) |
 | **Polices** | `next/font/local`, fichiers variables versionnés, sous-ensembles latins, métriques de repli ajustées ; **aucun appel à Google Fonts** (`next/font/google` interdit) ; chargées par les deux seules mises en page KEO, jamais par la vitrine |
 | **E-mails** | Les clients de messagerie inversent les couleurs à leur manière. Un e-mail (dont le **code de connexion**, D43) a son propre gabarit, **testé en clair et en sombre** ; ce n'est pas une copie du dark theme |
 | **Lecture en extérieur** | Un fond sombre se lit moins bien en plein soleil. Les écrans créateur se testent **dehors, sur un vrai téléphone**, pas seulement au bureau |

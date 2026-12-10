@@ -2,7 +2,7 @@
 
 > **⚠️ Régime du pilote — D48 (arbitrage du fondateur du 2026-09-24).** Pendant le pilote, **aucun taux ni aucun net créateur estimé n'est affiché**, ni aux marques ni aux créateurs. Toutes les mentions du « net créateur estimé » et du pourcentage de commission dans ce document sont **suspendues** jusqu'à nouvel arbitrage ; la commission est présentée comme « incluse, précisée par votre commercial ». Voir `CLAUDE.md` §2 et `decisions.md` (D48).
 
-> **✳️ Additif du 2026-09-25 — D61 (arbitrage du fondateur) : trois métriques prioritaires par réseau.** Pour chaque réseau déclaré, INFLUX suit **en priorité** trois chiffres : **(1) la taille de la communauté** (nombre d'abonnés), **(2) le rythme de publication**, **(3) le nombre moyen de commentaires par publication**. Les trois sont **obligatoires** sur chaque ligne de réseau, **affichés en tête de ligne**, **constatés** lors de la vérification et **historisés**. Le taux d'engagement et la portée moyenne deviennent des indicateurs **secondaires**, facultatifs. Règles : **§E bis (RG113 à RG119)** ; cas limites et critères d'acceptation dédiés ; questions ouvertes **Q15 à Q18**. Voir `decisions.md` (D61).
+> **✳️ Additif du 2026-09-25 — D61 (arbitrage du fondateur) : trois métriques prioritaires par réseau.** Pour chaque réseau déclaré, INFLUXX suit **en priorité** trois chiffres : **(1) la taille de la communauté** (nombre d'abonnés), **(2) le rythme de publication**, **(3) le nombre moyen de commentaires par publication**. Les trois sont **obligatoires** sur chaque ligne de réseau, **affichés en tête de ligne**, **constatés** lors de la vérification et **historisés**. Le taux d'engagement et la portée moyenne deviennent des indicateurs **secondaires**, facultatifs. Règles : **§E bis (RG113 à RG119)** ; cas limites et critères d'acceptation dédiés ; questions ouvertes **Q15 à Q18**. Voir `decisions.md` (D61).
 
 > **Date :** 2026-09-19 · **Auteur :** agent `product-owner` · **Statut :** spécification complète du
 > profil créateur (Lot 2), soumise à la validation de `chef-de-projet`, avec **avis obligatoire
@@ -40,7 +40,7 @@
 > **Invariant rappelé :** aucun contrat, aucune facture, aucun encaissement n'existe dans ce
 > périmètre (arbitrage **A1**). Le **net créateur estimé** de §G n'est **pas** un calcul de
 > commission sur un contrat : c'est l'affichage pédagogique, en tranches, de ce qu'un tarif
-> indicatif laisserait au créateur **si** il était un jour contractualisé via INFLUX.
+> indicatif laisserait au créateur **si** il était un jour contractualisé via INFLUXX.
 >
 > **Prolongement du Lot 1 :** ce document ne redemande **jamais** une information déjà collectée à
 > l'inscription (`05-spec-inscription-et-leads.md` RG17). Toute redemande serait un défaut.
@@ -51,16 +51,16 @@
 
 **Permettre à un créateur de décrire en moins de quinze minutes ce qu'il fait, pour qui, à quel prix
 et avec quel résultat — sans que rien de ce qu'il écrit ou dépose ne permette à une marque de le
-retrouver hors d'INFLUX avant que la mise en relation ne soit ouverte.**
+retrouver hors d'INFLUXX avant que la mise en relation ne soit ouverte.**
 
 Quatre raisons d'être, dans cet ordre :
 
-1. **Commerciale.** Le profil créateur **est** le catalogue d'INFLUX. Un annonceur qui ne trouve
+1. **Commerciale.** Le profil créateur **est** le catalogue d'INFLUXX. Un annonceur qui ne trouve
    rien de crédible à consulter ne revient pas, et le commercial n'a rien à vendre.
 2. **Produit.** La recherche anonymisée (Lot 3), la demande de mise en relation et la proposition
-   INFLUX n'affichent pas autre chose que **ce profil**. Un profil vide rend les lots suivants creux.
+   INFLUXX n'affichent pas autre chose que **ce profil**. Un profil vide rend les lots suivants creux.
 3. **Protection du modèle économique.** C'est ici que se joue **A2 / D16** : un pseudo, un `@`, un
-   lien ou un filigrane sur une image, et la marque n'a plus besoin d'INFLUX. Le risque n'est pas
+   lien ou un filigrane sur une image, et la marque n'a plus besoin d'INFLUXX. Le risque n'est pas
    théorique : il est **visuel et textuel**, il passe par la bio et par le portfolio.
 4. **Confiance du créateur.** Un créateur qui ne comprend pas ce qui est visible de qui ne remplit
    pas son profil. La colonne « couche » du tableau central de §B n'est pas une commodité de
@@ -74,8 +74,8 @@ Quatre raisons d'être, dans cet ordre :
 |---|---|
 | **Créateur** (titulaire du compte) | Complète son profil, déclare ses réseaux, son audience, son offre, dépose son portfolio, demande ses badges, soumet, corrige, consulte sa complétude et son net estimé |
 | **Annonceur** | **Lit** un profil créateur dans deux régimes : anonymisé (recherche, sélection, proposition) et identifié (après ouverture de la mise en relation). Il n'écrit jamais rien sur un profil créateur |
-| **Commercial INFLUX** (rôle `agent`) | Valide ou refuse un profil avec un motif typé, **modère le portfolio visuel par visuel**, corrige un champ, constate les chiffres et attribue les badges, relance un profil en brouillon |
-| **Administrateur INFLUX** (rôle `admin`) | Tout ce qui précède, plus : suspension d'un profil, retrait d'un badge, correction d'un champ interne, traitement d'une demande RGPD |
+| **Commercial INFLUXX** (rôle `agent`) | Valide ou refuse un profil avec un motif typé, **modère le portfolio visuel par visuel**, corrige un champ, constate les chiffres et attribue les badges, relance un profil en brouillon |
+| **Administrateur INFLUXX** (rôle `admin`) | Tout ce qui précède, plus : suspension d'un profil, retrait d'un badge, correction d'un champ interne, traitement d'une demande RGPD |
 | **Système** | Génère l'alias, calcule les tranches à partir des valeurs exactes, calcule la complétude, détecte les coordonnées dans les textes, périme les badges et les chiffres, émet les événements de leads |
 | **Brevo / Apollo.io** (externes) | Reçoivent des attributs d'enrichissement **non identifiants**, dans les limites du consentement du Lot 1 et du périmètre D33 |
 
@@ -124,7 +124,7 @@ Quatre raisons d'être, dans cet ordre :
   couvre (thématique, réseaux, audience, pays, formats, fourchette de prix, disponibilité), afin de
   décider si je demande une mise en relation.
 - **US14** — En tant qu'**annonceur**, je veux savoir **quand les chiffres ont été mis à jour** et
-  **ce qui a été vérifié par INFLUX**, afin de savoir ce que je peux croire.
+  **ce qui a été vérifié par INFLUXX**, afin de savoir ce que je peux croire.
 - **US15** — En tant qu'**annonceur**, je veux obtenir le pseudo, les liens et les chiffres exacts
   **une fois la mise en relation ouverte**, afin de préparer ma négociation.
 
@@ -201,7 +201,7 @@ des constantes (**Q11**).
 
 **RG7** — Tant que son profil n'est pas publié, un créateur **peut** : compléter son profil, déposer
 ses pièces, demander ses badges, consulter les campagnes publiées. Il **ne peut pas** : candidater à
-une campagne, ni apparaître dans une recherche, ni recevoir une proposition INFLUX.
+une campagne, ni apparaître dans une recherche, ni recevoir une proposition INFLUXX.
 
 **RG8** — Un profil `publié` porte un interrupteur **« visible dans la recherche »**, activé par
 défaut, que le créateur peut désactiver lui-même à tout moment (droit d'opposition, `matching-spec`
@@ -261,7 +261,7 @@ le tableau ci-dessous. Les trois couches sont :
 | **N** | **Interne** | Le créateur lui-même et les rôles `agent` / `admin`. **Aucune marque, jamais, y compris après révélation** | `profiles.creator_identities` et satellites |
 
 **LE TABLEAU CENTRAL.** Lecture des colonnes : *Couche* = qui voit (A, I, N) ; *Format* = tranche ·
-liste fermée · texte modéré · nombre · date · booléen ; *Preuve exigée* = ce qu'INFLUX demande avant
+liste fermée · texte modéré · nombre · date · booléen ; *Preuve exigée* = ce qu'INFLUXX demande avant
 d'apposer un badge ou de publier ; *Oblig.* = obligatoire pour pouvoir publier le profil.
 
 #### Bloc 1 — Présentation
@@ -305,9 +305,9 @@ d'apposer un badge ou de publier ; *Oblig.* = obligatoire pour pouvoir publier l
 | **Commentaires moyens par publication** — *métrique prioritaire n° 3* (RG115) | **A** tranche · **I** valeur exacte | Tranche `reference.comment_bands` / entier ≥ 0 | Idem | Non (Q15) |
 | Taux d'engagement — *indicateur secondaire* (D61) | **A** tranche **seulement si vérifié** · **I** valeur exacte | Tranche / pourcentage à 2 décimales | Capture du tableau de bord natif — **sans preuve, rien n'est affiché en couche A** (RG48) | Non |
 | Portée moyenne par publication — *indicateur secondaire* (D61) | **A** tranche · **I** valeur exacte | Tranche / entier ≥ 0 | Capture du tableau de bord natif | Non |
-| Source des chiffres | **A** | Liste fermée : déclaré par le créateur · constaté par INFLUX | — | Automatique |
+| Source des chiffres | **A** | Liste fermée : déclaré par le créateur · constaté par INFLUXX | — | Automatique |
 | **Date de dernière mise à jour des chiffres** | **A** | Date, **affichée partout où un chiffre l'est** | — | **Oui** (RG50) |
-| Badge « Compte vérifié » + date | **A** | Booléen + date | Code INFLUX constaté en ligne par l'agent | Non |
+| Badge « Compte vérifié » + date | **A** | Booléen + date | Code INFLUXX constaté en ligne par l'agent | Non |
 | Badge « Audience vérifiée » + date | **A** | Booléen + date, **périme à 90 jours** (D34) | Capture native < 30 j, chiffres saisis par l'agent | Non |
 | Captures de statistiques déposées | **N** | Fichier, compartiment privé | — | Non |
 
@@ -328,7 +328,7 @@ d'apposer un badge ou de publier ; *Oblig.* = obligatoire pour pouvoir publier l
 |---|---|---|---|---|
 | Formats proposés | **A** | Liste fermée `reference.formats`, ≥ 1 | — | **Oui** |
 | Tarif indicatif par format et par réseau | **A** tranche · **N** valeur exacte | Tranche `reference.price_bands` + devise `reference.currencies` | — | Non — *aucun tarif saisi au pilote (D78) ; `creator_rate_cards` et `creator_public_rates` non créées au L2D (EC-L2D-2)* |
-| **Net créateur estimé** | **Créateur et INFLUX uniquement** (RG70) | Tranche dérivée du référentiel, avec devise | — | Automatique |
+| **Net créateur estimé** | **Créateur et INFLUXX uniquement** (RG70) | Tranche dérivée du référentiel, avec devise | — | Automatique |
 | Délai de livraison habituel | **A** | Liste fermée : < 7 jours · 7-14 jours · 15-30 jours · > 30 jours | — | Non |
 | Droits d'usage **inclus** | **A** | Liste fermée `reference.usage_rights`, multi-choix (`none` non cochable : aucune case cochée le dit) | — | Non |
 | Droits d'usage **en option** | **A** | Liste fermée, multi-choix | — | Non |
@@ -352,9 +352,9 @@ d'apposer un badge ou de publier ; *Oblig.* = obligatoire pour pouvoir publier l
 
 | Champ | Couche | Format | Preuve exigée | Oblig. |
 |---|---|---|---|---|
-| Complétude (0 à 100) | **Créateur et INFLUX uniquement** (RG86) | Entier | — | Automatique |
+| Complétude (0 à 100) | **Créateur et INFLUXX uniquement** (RG86) | Entier | — | Automatique |
 | État du profil | **N** (l'état exact) ; la marque ne voit qu'un profil publié ou rien | Liste fermée | — | Automatique |
-| Visible dans la recherche | **Créateur et INFLUX** | Booléen | — | Automatique |
+| Visible dans la recherche | **Créateur et INFLUXX** | Booléen | — | Automatique |
 | Notes internes de l'agent | **N** | Texte libre | — | Non |
 
 **RG17** — **Une donnée présente en couche A est une donnée définitivement publique auprès de toutes
@@ -377,7 +377,7 @@ commercial est présent et où l'échange est tracé (A3, conversation à trois)
 
 **RG21** — Chaque champ du formulaire affiche **son étiquette de couche** (« visible de toutes les
 marques » · « visible après l'ouverture d'une mise en relation » · « visible uniquement par
-l'équipe INFLUX »). C'est une obligation d'information, pas une option d'ergonomie
+l'équipe INFLUXX »). C'est une obligation d'information, pas une option d'ergonomie
 (`matching-spec` A12).
 
 *Amendé par `RUF-00` (D96, 2026-12-05)* : l'étiquette de couche est portée **par étape et par zone interne**, reliée à
@@ -427,7 +427,7 @@ la présentation. Il n'existe **pas** de champ « pseudo général » : un champ
 l'illusion d'une donnée neutre alors que c'est la donnée identifiante par excellence.
 
 **RG31** — Le profil créateur ne porte **ni note, ni avis, ni étoile, ni compteur de collaborations
-réalisées sur INFLUX, ni nombre de contrats signés**. Au lancement ces compteurs valent zéro pour
+réalisées sur INFLUXX, ni nombre de contrats signés**. Au lancement ces compteurs valent zéro pour
 tout le monde ; ensuite ils stigmatisent les nouveaux entrants et aident à ré-identifier
 (`matching-spec` A11, facettes écartées).
 
@@ -520,7 +520,7 @@ affiché « non vérifié » : une valeur d'engagement déclarée est l'indicate
 manipulé du marché, et l'afficher avec une réserve revient à l'afficher.
 
 **RG49** — Toute valeur chiffrée affichée porte **sa source** (« déclaré par le créateur » ou
-« constaté par INFLUX le … ») et **sa date**. Un chiffre sans source et sans date n'est jamais
+« constaté par INFLUXX le … ») et **sa date**. Un chiffre sans source et sans date n'est jamais
 affiché, en aucune couche.
 
 **RG50** — La **date de dernière mise à jour des chiffres** est obligatoire, par ligne de réseau. Elle
@@ -529,7 +529,7 @@ main. Au-delà de **90 jours**, la ligne porte la mention **« chiffres à rafra
 est relancé à J-15 et la ligne est **rétrogradée dans le tri** (`matching-spec` A7, palier 4) — elle
 n'est **jamais** masquée ni supprimée.
 
-**RG51** — Le badge **« Compte vérifié »** atteste que la propriété du compte a été prouvée : INFLUX
+**RG51** — Le badge **« Compte vérifié »** atteste que la propriété du compte a été prouvée : INFLUXX
 génère un code à usage unique, le créateur le colle dans un champ public de son profil de réseau,
 **l'agent constate lui-même le code en ligne** et enregistre son constat (horodatage + identité de
 l'agent). Une capture fournie par le créateur ne vaut jamais preuve.
@@ -557,7 +557,7 @@ et une pièce trop large est refusée avec un motif dédié.
 > commentaires par publication**. Ce bloc en tire les conséquences sur le profil. Les définitions
 > exactes et les bornes de tranches ci-dessous sont des **valeurs de départ**, soumises à **Q16**.
 
-**RG113** — **Les trois métriques prioritaires.** Pour chaque ligne de réseau, INFLUX suit en
+**RG113** — **Les trois métriques prioritaires.** Pour chaque ligne de réseau, INFLUXX suit en
 priorité, et toujours dans cet ordre :
 
 | # | Métrique | Ce que le créateur saisit | Ce qu'une marque voit avant l'ouverture |
@@ -684,12 +684,12 @@ de son intérêt. Ce traitement différencié est assumé et expliqué (**Q6**).
 > tarif n'entre dans la complétude ni dans les conditions de publication (RG4, §I).
 
 > **⚠️ Régime du pilote (D48, arbitrage du fondateur du 2026-09-24) : aucun taux ni aucun net
-> estimé affiché.** Pendant le pilote, **RG68, RG69 (lignes « Commission INFLUX (35 %) » et « Net
+> estimé affiché.** Pendant le pilote, **RG68, RG69 (lignes « Commission INFLUXX (35 %) » et « Net
 > créateur estimé »), RG71 et RG72 sont suspendues** : le profil n'affiche que le **tarif
-> indicatif**, avec le libellé « Ce que la marque paie au total, commission INFLUX incluse ». Ce que
+> indicatif**, avec le libellé « Ce que la marque paie au total, commission INFLUXX incluse ». Ce que
 > le créateur perçoit est **précisé par le commercial** dans la conversation et écrit dans le
 > contrat hors plateforme. RG65 reste en vigueur : son aide à la saisie devient « Indiquez ce que la
-> marque paie au total, commission INFLUX incluse. Votre commercial vous précise ce que vous
+> marque paie au total, commission INFLUXX incluse. Votre commercial vous précise ce que vous
 > percevez. »
 >
 > **Risque à traiter par `product-owner` et `expert-ux` :** sans net affiché sous le champ, un
@@ -719,7 +719,7 @@ devise, sans rapprochement automatique et sans taux.
 
 **RG68** — **À côté de chaque tarif indicatif, le profil affiche la tranche de « net créateur
 estimé »**, dans la même devise. Par défaut, elle vaut **65 % du tarif** : le montant du contrat est
-le coût total pour l'annonceur, commission **incluse** (`CLAUDE.md` §2), et la commission INFLUX
+le coût total pour l'annonceur, commission **incluse** (`CLAUDE.md` §2), et la commission INFLUXX
 totale est de **35 %** — **20 % à la charge de l'annonceur et 15 % à la charge du créateur**.
 
 **RG69** — Le libellé affiché distingue **sans ambiguïté trois notions**, toujours nommées, toujours
@@ -728,7 +728,7 @@ avec leur devise :
 | Notion | Libellé affiché | Exemple sur la tranche 1 000 – 2 000 |
 |---|---|---|
 | **Tarif indicatif** | « Ce que la marque paie au total » | 1 000 – 2 000 |
-| **Commission INFLUX (35 %)** | « Commission INFLUX : 20 % à la charge de la marque, 15 % à votre charge » | 350 – 700 |
+| **Commission INFLUXX (35 %)** | « Commission INFLUXX : 20 % à la charge de la marque, 15 % à votre charge » | 350 – 700 |
 | **Net créateur estimé** | « Ce que vous percevez, estimation » | 650 – 1 300 |
 
 **RG70** — **Le net créateur estimé n'est jamais affiché à une marque**, en aucune couche. Ce qui
@@ -833,7 +833,7 @@ facette exposée).
 | Portfolio | 3 éléments déposés 6 · 5 éléments ou plus 2 | **8** |
 | Confiance | Demande de badge « Compte vérifié » **déposée** 2 | **2** |
 
-**RG88** — La complétude **ne dépend jamais d'une action d'INFLUX**. Le score compte une demande de
+**RG88** — La complétude **ne dépend jamais d'une action d'INFLUXX**. Le score compte une demande de
 badge **déposée**, jamais un badge **obtenu** ; des éléments de portfolio **déposés**, jamais
 **approuvés**. Sinon la file interne pénaliserait le créateur pour un retard qui n'est pas le sien.
 
@@ -897,8 +897,8 @@ message envoyé au créateur, dans sa langue :
 | Chiffres manifestement incohérents | « Les chiffres déclarés ne sont pas cohérents entre eux. » | Corriger |
 | Thématique manifestement incohérente | « La thématique déclarée ne correspond pas au contenu montré. » | Corriger |
 | Contenu illicite ou contraire aux CGU | Message dédié selon le cas | Selon le cas |
-| Doute sur la majorité | Message dédié (D15) | Contacter INFLUX |
-| Autre | Message rédigé par l'agent, en complément d'une explication | Contacter INFLUX |
+| Doute sur la majorité | Message dédié (D15) | Contacter INFLUXX |
+| Autre | Message rédigé par l'agent, en complément d'une explication | Contacter INFLUXX |
 
 **RG97** — La liste des motifs de refus d'un **visuel de portfolio** est également fermée et reprend
 la grille de RG79, contrôle par contrôle. Les motifs de refus d'une **demande de badge** sont ceux de
@@ -1010,13 +1010,13 @@ sa zone, reliée au champ, ou la sienne s'il diffère.
 | `creatorProfile.publish.missing` | Il manque {count, plural, one {# information} other {# informations}} pour publier votre profil : {fields}. | {count, plural, one {# piece of information is} other {# pieces of information are}} missing to publish your profile: {fields}. |
 | `creatorProfile.layer.public` | Visible de toutes les marques inscrites. | Visible to every registered brand. |
 | `creatorProfile.layer.revealed` | Visible uniquement après l'ouverture d'une mise en relation. | Visible only after an introduction is opened. |
-| `creatorProfile.layer.internal` | Visible uniquement par vous et l'équipe INFLUX. | Visible only to you and the INFLUX team. |
+| `creatorProfile.layer.internal` | Visible uniquement par vous et l'équipe INFLUXX. | Visible only to you and the INFLUXX team. |
 | `creatorProfile.alias.explain` | Les marques vous voient sous le nom {alias} tant qu'aucune mise en relation n'est ouverte. | Brands see you as {alias} until an introduction is opened. |
 | `creatorProfile.rate.hint` | Indiquez ce que la marque paie au total. Ce que vous percevez s'affiche juste en dessous. | Enter the total amount the brand pays. What you receive is shown just below. |
-| `creatorProfile.rate.net` | Vous percevez environ {min} – {max} {currency}. Commission INFLUX 35 % : 20 % à la charge de la marque, 15 % à votre charge. | You receive approximately {min} – {max} {currency}. INFLUX commission 35%: 20% paid by the brand, 15% paid by you. |
+| `creatorProfile.rate.net` | Vous percevez environ {min} – {max} {currency}. Commission INFLUXX 35 % : 20 % à la charge de la marque, 15 % à votre charge. | You receive approximately {min} – {max} {currency}. INFLUXX commission 35%: 20% paid by the brand, 15% paid by you. |
 | `creatorProfile.rate.notice` | Estimation indicative, aux taux par défaut de la plateforme. Elle ne vaut pas engagement : les taux applicables sont figés à la signature du contrat. | Indicative estimate, using the platform's default rates. It is not a commitment: applicable rates are locked when the contract is signed. |
 | `creatorProfile.figures.stale` | Vos chiffres datent du {date}. Au-delà de 90 jours, votre profil est affiché plus bas dans les résultats. | Your figures date from {date}. After 90 days, your profile is shown lower in results. |
-| `creatorProfile.engagement.unverified` | Votre taux d'engagement n'est pas affiché aux marques tant qu'il n'a pas été constaté par INFLUX. | Your engagement rate is not shown to brands until INFLUX has verified it. |
+| `creatorProfile.engagement.unverified` | Votre taux d'engagement n'est pas affiché aux marques tant qu'il n'a pas été constaté par INFLUXX. | Your engagement rate is not shown to brands until INFLUXX has verified it. |
 | `creatorProfile.priorityMetrics.explain` | Ces trois chiffres sont les premiers que lisent les marques : la taille de votre communauté, votre rythme de publication et vos commentaires moyens. | These three figures are the first ones brands read: your community size, how often you post and your average comments. |
 | `creatorProfile.posts30d.hint` | Comptez vos publications des 30 derniers jours : publications, Reels, vidéos, Shorts. Ne comptez ni les stories ni les directs. | Count your posts from the last 30 days: posts, Reels, videos, Shorts. Do not count stories or live streams. |
 | `creatorProfile.comments.hint` | Faites la moyenne des commentaires sur vos 12 dernières publications, sans compter les jeux-concours. | Average the comments on your last 12 posts, leaving out giveaways. |
@@ -1151,11 +1151,11 @@ sa zone, reliée au champ, ou la sienne s'il diffère.
 | Le créateur modifie son rythme après une révélation | La marque à qui la ligne a été révélée voit la **nouvelle** valeur exacte, avec sa date ; l'ancienne reste dans l'historique interne (RG119), jamais montrée à la marque |
 | Compte privé : l'agent ne peut pas compter publications et commentaires | Le badge « Audience vérifiée » n'est pas accordé, motif `account_not_public` (`08` RG38bis) |
 
-### La checklist INFLUX de la skill `feature-spec`
+### La checklist INFLUXX de la skill `feature-spec`
 
 | # | Contrôle | Réponse pour ce document |
 |---|---|---|
-| 1 | **Montants** — montant du contrat, commission INFLUX, net créateur | **Traités explicitement et nommément.** Le **tarif indicatif est le coût total pour l'annonceur** (RG65), la **commission INFLUX est de 35 %** répartie en 20 % marque et 15 % créateur (RG68), le **net créateur estimé vaut 65 %** et n'est affiché qu'au créateur et à INFLUX (RG70). Les trois notions sont nommées côte à côte (RG69), en tranches, avec devise et mention « ne vaut pas engagement » (RG71). **Aucun calcul n'est fait dans le code applicatif** : les bornes nettes viennent du référentiel (RG72). Aucun contrat, aucune facture (A1) |
+| 1 | **Montants** — montant du contrat, commission INFLUXX, net créateur | **Traités explicitement et nommément.** Le **tarif indicatif est le coût total pour l'annonceur** (RG65), la **commission INFLUXX est de 35 %** répartie en 20 % marque et 15 % créateur (RG68), le **net créateur estimé vaut 65 %** et n'est affiché qu'au créateur et à INFLUXX (RG70). Les trois notions sont nommées côte à côte (RG69), en tranches, avec devise et mention « ne vaut pas engagement » (RG71). **Aucun calcul n'est fait dans le code applicatif** : les bornes nettes viennent du référentiel (RG72). Aucun contrat, aucune facture (A1) |
 | 2 | **Traçabilité / contournement** | **C'est le sujet central du document.** Handle, URL, pseudo, ville : couche I, révélés une seule fois, simultanément dans les deux sens (RG19). Chiffres et tarifs exacts : jamais en couche A (RG22, RG45), **tarif exact jamais révélé** (RG103). Aucun avatar (RG29). Textes modérés (RG25 à RG27). **Portfolio modéré visuel par visuel avec grille fermée et EXIF supprimés** (RG78 à RG81). **Risque résiduel assumé et signalé :** après révélation, la marque dispose du `@` et peut écrire hors plateforme. La parade principale reste la conversation à trois avec le commercial (A3) ; la parade mesurable est le journal des consultations et la détection de coordonnées dans la messagerie (Lot 3) |
 | 3 | **Leads** — ce qui part vers Brevo et Apollo, avec quel consentement | Détaillé en RG106 à RG110 : `profile.completed` à la première publication, attributs **exclusivement en tranches et codes**, **liste explicite de ce qui ne part jamais** (RG108), périmètre Apollo inchangé et paramétrable (D33), consentement du Lot 1 relu à la consommation |
 | 4 | **Backoffice** — contrepartie interne | Détaillée en RG92 à RG101 : trois files distinctes, verrou anti-double-traitement, motifs typés, modération visuel par visuel, saisie des chiffres constatés par l'agent, corrections journalisées, tableau de bord, relance des chiffres périmés |
@@ -1390,7 +1390,7 @@ correspondants, et le détail est affiché bloc par bloc.
 
 **CA60** — *Étant donné* un profil dont les visuels sont **en attente de modération**, *quand* le
 score est calculé, *alors* il compte les éléments **déposés** et **ne baisse pas** à cause du délai
-de traitement d'INFLUX.
+de traitement d'INFLUXX.
 
 **CA61** — *Étant donné* le message de complétude, *quand* on le lit, *alors* chaque affirmation
 correspond à une règle de ce document et **aucune promesse de résultat chiffrée** n'y figure.

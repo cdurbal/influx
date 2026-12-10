@@ -6,7 +6,7 @@
 // no line, the days left are a difference of civil dates (E18-Q12), the history is made of dates and kinds, never of a
 // text typed by someone (RU-37: no agent, no name). The budget is a band by its label and the value of the product,
 // the currency a parameter: no amount is read, computed or written (CLAUDE.md §2, D48, D78), and what only the brand
-// and INFLUX see stays under `layer.internal` (S-3). Unit-tested (tests/campaign-record-view.test.ts).
+// and INFLUXX see stays under `layer.internal` (S-3). Unit-tested (tests/campaign-record-view.test.ts).
 import type { CampaignResponse } from "@influx/contracts/campaign";
 import type { useTranslations } from "next-intl";
 import type { ChoiceOption } from "@/components/member/ui/choice-option";
@@ -99,7 +99,7 @@ export function instantTimeText(
 
 /**
  * The line of dates under the state in the head (E18.1-S05, S06): when the campaign was published, when it was sent,
- * when INFLUX asked for a correction. Taken from the dates served; none, no line.
+ * when INFLUXX asked for a correction. Taken from the dates served; none, no line.
  */
 export type RecordMeta =
   | { kind: "publishedOn"; at: string }
@@ -134,7 +134,7 @@ export function recordMetaOf(campaign: CampaignResponse): RecordMeta {
 
 /**
  * The sentence of the state under the head (E18.1-S07, E18-Q7): a published, paused or closed campaign says what it
- * means; a pause tells who made it, INFLUX without a name (RU-37) or neutral when the answer does not serve it.
+ * means; a pause tells who made it, INFLUXX without a name (RU-37) or neutral when the answer does not serve it.
  */
 export type RecordSentence =
   "published" | "paused" | "pausedByInflux" | "pausedNoOrigin" | "closed";
@@ -162,7 +162,7 @@ export function recordSentenceOf(
 
 /**
  * What the brand may do now (RG8, RG9, E18-Q7): pause a published campaign, resume a pause it made itself and no other
- * (a pause of INFLUX, or one the answer does not attribute, shows its sentence and no button, so that no click is
+ * (a pause of INFLUXX, or one the answer does not attribute, shows its sentence and no button, so that no click is
  * refused), close a published or paused one for good. A closed campaign has none. The base is the judge.
  */
 export type RecordGestures = {
@@ -408,7 +408,7 @@ export type RecordSections = {
   expected: { keyMessages: string[]; restrictions: string[] };
   conditions: RecordRow[];
   who: RecordRow[];
-  /** What only the brand and INFLUX read (RG83, D78, S-3): the reference, the band, the value of the product. */
+  /** What only the brand and INFLUXX read (RG83, D78, S-3): the reference, the band, the value of the product. */
   internal: RecordRow[];
   /** The sentence « Tranche de budget… » stands under the band, only when there is one (D48, frozen). */
   internalBand: boolean;

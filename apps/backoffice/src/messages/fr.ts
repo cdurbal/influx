@@ -7,9 +7,9 @@ const NEW_REQUEST_NEEDED = "Sans suite en l’état : nouvelle demande à dépos
 
 export const messages = {
   metadata: {
-    title: "INFLUX — Backoffice",
+    title: "INFLUXX — Backoffice",
   },
-  brand: "INFLUX — Espace interne",
+  brand: "INFLUXX — Espace interne",
   // 18 T13 (J9 commit 7): the 404 and error screens, a fixed text without any detail.
   errorPages: {
     notFoundTitle: "Cette page n’existe pas",
@@ -24,8 +24,8 @@ export const messages = {
     required: "Ce champ est obligatoire.",
   },
   login: {
-    title: "Connexion à l’espace interne INFLUX",
-    lead: "Réservé à l’équipe INFLUX. Munissez-vous de votre application d’authentification.",
+    title: "Connexion à l’espace interne INFLUXX",
+    lead: "Réservé à l’équipe INFLUXX. Munissez-vous de votre application d’authentification.",
     emailLabel: "Adresse e-mail professionnelle",
     passwordLabel: "Mot de passe",
     totpLabel: "Code de l’application d’authentification (6 chiffres)",
@@ -37,7 +37,7 @@ export const messages = {
     submitBusy: "Connexion…",
     firstTime: "Première connexion ? Activez votre second facteur",
     errorGeneric:
-      "Connexion impossible. Vérifiez votre adresse, votre mot de passe et votre code, puis réessayez. Si le problème persiste, contactez un administrateur INFLUX.",
+      "Connexion impossible. Vérifiez votre adresse, votre mot de passe et votre code, puis réessayez. Si le problème persiste, contactez un administrateur INFLUXX.",
   },
   errors: {
     unavailable:
@@ -55,22 +55,22 @@ export const messages = {
     invitationTitle: "Créez votre compte",
     invitationEmailHelp: "L’adresse à laquelle votre invitation a été émise.",
     firstNameLabel: "Prénom",
-    firstNameHelp: "Affiché à vos collègues de l’équipe INFLUX.",
+    firstNameHelp: "Affiché à vos collègues de l’équipe INFLUXX.",
     countryLabel: "Pays",
     countryPlaceholder: "Choisissez un pays",
     languageLabel: "Langue",
     newPasswordLabel: "Choisissez un mot de passe",
     toExisting:
-      "Vous avez déjà un mot de passe INFLUX ? Confirmez votre identité",
+      "Vous avez déjà un mot de passe INFLUXX ? Confirmez votre identité",
     toInvitation:
       "Première activation après une invitation ? Créez votre compte",
     errorGeneric:
-      "Activation impossible. Vérifiez votre adresse et votre mot de passe, puis réessayez. Si le problème persiste, contactez un administrateur INFLUX.",
+      "Activation impossible. Vérifiez votre adresse et votre mot de passe, puis réessayez. Si le problème persiste, contactez un administrateur INFLUXX.",
     invitationInvalid:
-      "Ce lien d’activation n’est plus valable : il a déjà servi ou date de plus de 72 heures. Demandez une nouvelle invitation à un administrateur INFLUX.",
+      "Ce lien d’activation n’est plus valable : il a déjà servi ou date de plus de 72 heures. Demandez une nouvelle invitation à un administrateur INFLUXX.",
     step2Title: "Associez votre application",
     step2Scan: "Scannez ce code QR avec votre application d’authentification.",
-    step2QrAlt: "Code QR d’activation du second facteur INFLUX",
+    step2QrAlt: "Code QR d’activation du second facteur INFLUXX",
     step2Manual:
       "Impossible de scanner ? Saisissez cette clé dans l’application :",
     step2CodeLabel: "Code à 6 chiffres affiché par l’application",
@@ -81,7 +81,7 @@ export const messages = {
     step2ErrorGeneric:
       "Activation impossible. Vérifiez le code affiché par l’application — il change toutes les 30 secondes — et votre mot de passe, puis réessayez.",
     step2Restarted:
-      "Un nouveau code QR a été créé. Supprimez de votre application l’entrée INFLUX ajoutée auparavant, puis scannez celui-ci.",
+      "Un nouveau code QR a été créé. Supprimez de votre application l’entrée INFLUXX ajoutée auparavant, puis scannez celui-ci.",
     restartStep1: "Revenir à l’étape 1 et créer un nouveau code QR",
     busy: "Activation…",
   },
@@ -173,11 +173,11 @@ export const messages = {
     verification_brands: "Vérifications des marques",
     verification_disputes: "Contestations de badge",
     identity_change_review: "Identifiants modifiés à contrôler",
-    team_selection: "Sélections par l’équipe INFLUX",
+    team_selection: "Sélections par l’équipe INFLUXX",
   },
   /** 17b §1.4 and §1.7: the head band, the rail, and the screen of a window too small. */
   shell: {
-    name: "INFLUX",
+    name: "INFLUXX",
     product: "Backoffice",
     signOut: "Se déconnecter",
     /** The shell of RUC-04 (17b §1.7; E04): French alone (D36). */
@@ -357,7 +357,7 @@ export const messages = {
     online_search: "recherche en ligne",
     social_media: "réseaux sociaux",
     word_of_mouth: "bouche-à-oreille",
-    influx_salesperson: "commercial INFLUX",
+    influx_salesperson: "commercial INFLUXX",
     event: "événement",
     other: "autre",
   },
@@ -485,7 +485,7 @@ export const messages = {
         `Recherches des marques bloquées par le seuil d’anonymat : ${Math.round(count / 100)} % des recherches de première page sur 7 jours. Le seuil est peut-être trop haut, ou l’offre encore trop faible.`,
       // AL23 (0330): the requests of queue 9 left open past their deadline
       selection_past_deadline: (_destination: string, count: number) =>
-        `${count} demande${count > 1 ? "s" : ""} de sélection par l’équipe INFLUX hors délai : prenez-${count > 1 ? "les" : "la"} en charge ou clôturez-${count > 1 ? "les" : "la"} avec un motif.`,
+        `${count} demande${count > 1 ? "s" : ""} de sélection par l’équipe INFLUXX hors délai : prenez-${count > 1 ? "les" : "la"} en charge ou clôturez-${count > 1 ? "les" : "la"} avec un motif.`,
     } as Readonly<
       Record<
         string,
@@ -646,7 +646,7 @@ export const messages = {
     utm: (source: string, medium: string, campaign: string) =>
       `UTM : ${source} / ${medium} / ${campaign}`,
     referrer: (domain: string) => `Site d’origine : ${domain}`,
-    heardFrom: (answer: string) => `A connu INFLUX par : ${answer}`,
+    heardFrom: (answer: string) => `A connu INFLUXX par : ${answer}`,
     sync: "Synchronisation",
     lastAttempt: (at: string) => `Dernière tentative le ${at}`,
     retryAt: (at: string) => `Nouvelle tentative prévue le ${at}`,
@@ -958,7 +958,7 @@ export const messages = {
     comment: "Commentaire interne",
     commentRequired: "Commentaire interne (exigé pour « Autre »)",
     commentHelp:
-      "Visible des seuls agents INFLUX : jamais du membre, ni dans l’e-mail, ni dans les journaux.",
+      "Visible des seuls agents INFLUXX : jamais du membre, ni dans l’e-mail, ni dans les journaux.",
     commentMissing: "Le motif « Autre » exige un commentaire interne.",
     commentTooLong: (max: number) =>
       `Le commentaire interne ne dépasse pas ${max} caractères.`,
@@ -979,9 +979,9 @@ export const messages = {
       "Saisissez le numéro d’immatriculation (40 caractères au plus).",
     recapTitle: "Ce que le membre recevra",
     recapCreator: (network: string) =>
-      `Un e-mail l’informe que son commercial INFLUX a lancé la vérification de son compte ${network} et lui indique de retrouver, dans son espace INFLUX, le code à publier.`,
+      `Un e-mail l’informe que son commercial INFLUXX a lancé la vérification de son compte ${network} et lui indique de retrouver, dans son espace INFLUXX, le code à publier.`,
     recapBrand:
-      "Un e-mail l’informe que son commercial INFLUX a lancé la vérification de sa marque ; si une action de sa part est nécessaire, elle est indiquée dans son espace INFLUX.",
+      "Un e-mail l’informe que son commercial INFLUXX a lancé la vérification de sa marque ; si une action de sa part est nécessaire, elle est indiquée dans son espace INFLUXX.",
     recapNoCode:
       "Cet e-mail ne contient ni code, ni lien, ni chiffre, ni identifiant de réseau.",
     recapTakeover:
@@ -1115,7 +1115,7 @@ export const messages = {
       account_closed: "Compte de réseau supprimé, fermé ou inaccessible",
       owner_changed: "Compte de réseau passé à un autre titulaire",
       terms_breach: "Manquement aux conditions d’utilisation",
-      influx_error: "Badge accordé par erreur par INFLUX",
+      influx_error: "Badge accordé par erreur par INFLUXX",
       company_dissolved: "Société radiée du registre public",
       domain_transferred: "Domaine du site passé à un autre titulaire",
       /** L3G-10 (0332): the reasons of a change of a setting or of a facet of the search. */
@@ -1258,7 +1258,7 @@ export const messages = {
       "Lien d’activation valable 72 heures, à usage unique, lié à l’adresse. Une invitation d’administrateur n’est utilisable qu’après sa double validation.",
     memberTitle: "Invitations de membres",
     memberLead:
-      "INFLUX n’envoie pas encore l’e-mail d’invitation : copiez le lien et transmettez-le vous-même. Vous serez le commercial responsable du compte créé.",
+      "INFLUXX n’envoie pas encore l’e-mail d’invitation : copiez le lien et transmettez-le vous-même. Vous serez le commercial responsable du compte créé.",
     email: "Adresse e-mail",
     role: "Rôle",
     proposedRole: "Rôle proposé (la personne choisit à l’inscription)",
@@ -1589,7 +1589,7 @@ export const messages = {
           ],
         ] as ReadonlyArray<readonly [string, string, string]>,
         origin:
-          "Le premier suspect d’un pic est INFLUX lui-même : un envoi de masse ou une campagne ramène des milliers de visiteurs en quelques minutes.",
+          "Le premier suspect d’un pic est INFLUXX lui-même : un envoi de masse ou une campagne ramène des milliers de visiteurs en quelques minutes.",
       },
     },
     processes: {
@@ -2062,7 +2062,7 @@ export const messages = {
       },
     },
     contact: {
-      lead: "Visible des agents INFLUX seuls, jamais d’une marque ni d’un créateur (D45, D46) : l’ouverture de cet écran est enregistrée.",
+      lead: "Visible des agents INFLUXX seuls, jamais d’une marque ni d’un créateur (D45, D46) : l’ouverture de cet écran est enregistrée.",
       firstName: "Prénom",
       email: "Adresse e-mail",
       phone: "Téléphone",
@@ -2077,7 +2077,7 @@ export const messages = {
       release: "Je rends la main",
       comment: "Commentaire interne (facultatif, 1 000 caractères au plus)",
       commentHelp:
-        "Visible des seuls agents INFLUX : jamais de la marque, ni dans l’e-mail.",
+        "Visible des seuls agents INFLUXX : jamais de la marque, ni dans l’e-mail.",
       commentTooLong: "Le commentaire dépasse 1 000 caractères.",
       busy: "Enregistrement…",
       publishTitle: "Publier ce profil ?",
@@ -2242,7 +2242,7 @@ export const messages = {
     opening: {
       title: "Origine de la demande",
       member: "Ouverte par le membre lui-même.",
-      agent: "Ouverte par l’équipe INFLUX, depuis la fiche du compte.",
+      agent: "Ouverte par l’équipe INFLUXX, depuis la fiche du compte.",
       reason: (reason: string) => `Motif : ${reason}.`,
       comment: "Commentaire interne :",
     },
@@ -2315,7 +2315,7 @@ export const messages = {
       ownership: [
         "Ouvrez le profil public du réseau dans un nouvel onglet, sans être connecté au réseau.",
         "Cherchez le code INFLUX- suivi de huit signes dans la présentation du profil, publique et visible.",
-        "Tapez ci-dessous l’identifiant que vous voyez et le code que vous lisez : INFLUX compare lui-même le code à celui de la demande, il ne s’affiche jamais ici.",
+        "Tapez ci-dessous l’identifiant que vous voyez et le code que vous lisez : INFLUXX compare lui-même le code à celui de la demande, il ne s’affiche jamais ici.",
       ],
       ownershipNever:
         "Vous ne prolongez jamais, ne devinez jamais et ne contactez jamais le créateur hors de la plateforme. Code absent, différent ou profil inaccessible : refusez avec le motif qui correspond.",
@@ -2377,7 +2377,7 @@ export const messages = {
       handle: "Saisissez l’identifiant que vous constatez.",
       code: "Saisissez le code lu sur le profil : INFLUX- suivi de huit signes.",
       codeShape:
-        "Ce n’est pas la forme d’un code INFLUX : INFLUX- suivi de huit signes, sans 0, 1, I, L ni O.",
+        "Ce n’est pas la forme d’un code INFLUXX : INFLUX- suivi de huit signes, sans 0, 1, I, L ni O.",
       codeMismatch:
         "Le code saisi ne correspond pas à celui de cette demande. Relisez-le sur le profil ; s’il est absent ou différent, refusez avec le motif « Compte non prouvé ».",
       handleInvalid:
@@ -2441,7 +2441,7 @@ export const messages = {
       reexamine: "À réexaminer",
       comment: "Commentaire interne (facultatif, 1 000 caractères au plus)",
       commentHelp:
-        "Visible des seuls agents INFLUX : jamais du créateur, ni dans l’e-mail.",
+        "Visible des seuls agents INFLUXX : jamais du créateur, ni dans l’e-mail.",
       commentTooLong: "Le commentaire dépasse 1 000 caractères.",
       busy: "Enregistrement…",
       cancel: "Annuler",
@@ -2502,7 +2502,7 @@ export const messages = {
         "Le commentaire interne est refusé : 1 000 caractères au plus.",
       reexamineTitle: "Marquer cette demande « à réexaminer »",
       reexamineLead:
-        "Seulement quand l’examen est matériellement impossible du fait d’INFLUX ou d’un tiers. La demande reste dans la file, son ancienneté continue de courir, aucun commentaire n’est joint.",
+        "Seulement quand l’examen est matériellement impossible du fait d’INFLUXX ou d’un tiers. La demande reste dans la file, son ancienneté continue de courir, aucun commentaire n’est joint.",
       reexamineLegend: "Motif interne (liste fermée)",
       reexamineRequired: "Choisissez un motif interne avant de marquer.",
       reexamineConfirm: "Marquer à réexaminer",
@@ -2574,7 +2574,7 @@ export const messages = {
           "Avant tout : un compte suspendu ou en cours de suppression se refuse avec le motif « Compte suspendu ou en cours de suppression ».",
         steps: [
           "Ouvrez le site de la marque, ou interrogez les enregistrements DNS de son domaine : le code INFLUX- suivi de huit signes se trouve dans un enregistrement TXT du domaine, ou sur une page du domaine ou d’un de ses sous-domaines.",
-          "Tapez ci-dessous le domaine où vous l’avez lu, la façon dont il est publié et le code lu : INFLUX compare lui-même le code à celui de la demande, il ne s’affiche jamais ici.",
+          "Tapez ci-dessous le domaine où vous l’avez lu, la façon dont il est publié et le code lu : INFLUXX compare lui-même le code à celui de la demande, il ne s’affiche jamais ici.",
           "Ouvrez la source du registre public ci-dessous, dans un nouvel onglet, et cherchez la raison sociale et le numéro d’immatriculation affichés plus haut : la raison sociale doit correspondre à celle du registre.",
           "Choisissez la source que vous avez consultée : vous ne la saisissez jamais librement.",
         ],
@@ -2604,7 +2604,7 @@ export const messages = {
         proofLogin:
           "Par l’adresse de connexion du compte, sur le domaine de la marque (rien à saisir)",
         proofLoginHelp:
-          "INFLUX lit lui-même l’adresse de connexion vérifiée du compte et contrôle qu’elle est sur le domaine déclaré, hors messagerie grand public. Elle ne s’affiche jamais ici. L’immatriculation reste à constater par vous.",
+          "INFLUXX lit lui-même l’adresse de connexion vérifiée du compte et contrôle qu’elle est sur le domaine déclaré, hors messagerie grand public. Elle ne s’affiche jamais ici. L’immatriculation reste à constater par vous.",
         proofCode:
           "Par un code publié sur le domaine (enregistrement DNS TXT ou page du site)",
         lead: "Saisi par vous, jamais pré-rempli : vous tapez ce que vous lisez. Le domaine déclaré ne sert qu’à retrouver le site.",
@@ -2666,7 +2666,7 @@ export const messages = {
         ) =>
           `Le badge « Marque vérifiée » sera accordé : le code a été constaté sur ${domain} (${channel}), et l’immatriculation contrôlée dans la source « ${source} ». La marque en sera informée par e-mail, en ${language}.`,
         grantRecapByLogin: (source: string, language: string) =>
-          `Le badge « Marque vérifiée » sera accordé : le domaine est prouvé par l’adresse de connexion vérifiée du compte (contrôlée par INFLUX, jamais affichée), et l’immatriculation contrôlée dans la source « ${source} ». La marque en sera informée par e-mail, en ${language}.`,
+          `Le badge « Marque vérifiée » sera accordé : le domaine est prouvé par l’adresse de connexion vérifiée du compte (contrôlée par INFLUXX, jamais affichée), et l’immatriculation contrôlée dans la source « ${source} ». La marque en sera informée par e-mail, en ${language}.`,
         messageToBrand: "Message envoyé à la marque :",
         nextStep: "Ce que la marque pourra faire :",
         ownMessage:
@@ -2679,7 +2679,7 @@ export const messages = {
         invalidMessage:
           "Le message à la marque est refusé : longueur ou contenu invalide.",
         commentHelp:
-          "Visible des seuls agents INFLUX : jamais de la marque, ni dans l’e-mail.",
+          "Visible des seuls agents INFLUXX : jamais de la marque, ni dans l’e-mail.",
         reexamineReasons: {
           registry_unavailable: "Registre public indisponible",
           network_unreachable: "Site de la marque injoignable",
@@ -2815,7 +2815,7 @@ export const messages = {
     release: "Je rends la main",
     comment: "Commentaire interne (facultatif, 1 000 caractères au plus)",
     commentHelp:
-      "Visible des seuls agents INFLUX : jamais du créateur, ni dans l’e-mail.",
+      "Visible des seuls agents INFLUXX : jamais du créateur, ni dans l’e-mail.",
     busy: "Enregistrement…",
     cancel: "Annuler",
     notices: {
@@ -3272,7 +3272,7 @@ export const messages = {
     pendingChange:
       "modification proposée, voir « Ce qui a changé depuis la dernière validation »",
     lines: {
-      lead: "Vue identifiée, réservée aux agents INFLUX : jamais d’une marque avant la mise en relation. L’ouverture de cet écran est enregistrée.",
+      lead: "Vue identifiée, réservée aux agents INFLUXX : jamais d’une marque avant la mise en relation. L’ouverture de cet écran est enregistrée.",
       none: "Aucun réseau déclaré.",
       primary: "Réseau principal",
       listed: "Visible des marques",
@@ -3293,7 +3293,7 @@ export const messages = {
       },
       sources: {
         declared: "déclarés par le créateur",
-        agent_observed: "constatés par un agent INFLUX",
+        agent_observed: "constatés par un agent INFLUXX",
       } as Readonly<Record<string, string>>,
       engagement: (percent: string) => `${percent} %`,
       noBadge: "aucun",
@@ -3816,7 +3816,7 @@ export const messages = {
       firstPublishedAt: "Première publication le",
       pausedAt: "En pause depuis le",
       pauseOrigin: "Pause demandée par",
-      origins: { brand: "la marque", influx: "INFLUX" } as Readonly<
+      origins: { brand: "la marque", influx: "INFLUXX" } as Readonly<
         Record<string, string>
       >,
       closedAt: "Close le",
@@ -3935,7 +3935,7 @@ export const messages = {
       comment:
         "Commentaire interne (1 000 caractères au plus ; obligatoire pour « Autre »)",
       commentHelp:
-        "Visible des seuls agents INFLUX : jamais de la marque, ni dans l’e-mail.",
+        "Visible des seuls agents INFLUXX : jamais de la marque, ni dans l’e-mail.",
       commentRequired: "Le motif « Autre » exige un commentaire interne.",
       commentTooLong: "Le commentaire dépasse 1 000 caractères.",
       busy: "Enregistrement…",
@@ -3992,7 +3992,7 @@ export const messages = {
     },
     create: {
       title: "Campagnes de la marque",
-      lead: "Un agent ouvre un brouillon pour une marque qui l’a appelé : la marque le complète et le soumet elle-même, INFLUX ne le soumet jamais. L’intervention est enregistrée à votre nom et la marque en est informée par e-mail.",
+      lead: "Un agent ouvre un brouillon pour une marque qui l’a appelé : la marque le complète et le soumet elle-même, INFLUXX ne le soumet jamais. L’intervention est enregistrée à votre nom et la marque en est informée par e-mail.",
       formTitle: "Créer une campagne pour cette marque",
       titleLabel: "Titre de la campagne *",
       typeLabel: "Type de campagne *",
@@ -4247,7 +4247,7 @@ export const messages = {
    */
   registrySources: {
     title: "Sources de registre",
-    lead: "Les registres publics gratuits que l’agent consulte à la main pour contrôler l’immatriculation d’une marque : une source active par pays, la base mondiale LEI en repli. INFLUX n’interroge jamais ces pages.",
+    lead: "Les registres publics gratuits que l’agent consulte à la main pour contrôler l’immatriculation d’une marque : une source active par pays, la base mondiale LEI en repli. INFLUXX n’interroge jamais ces pages.",
     leadAdmin:
       "Vous activez une source « à confirmer » après avoir contrôlé à la main que sa recherche est gratuite, et vous corrigez son nom, sa page ou son jour de contrôle. Chaque changement est journalisé avec l’ancienne et la nouvelle valeur.",
     leadAgent:
@@ -4547,7 +4547,7 @@ export const messages = {
       unnamed: "Nom non renseigné",
       loggedRead: "(lecture enregistrée)",
       ownedBy: (name: string) => `Responsable : ${name}`,
-      opensOutside: "(ouvre hors d’INFLUX)",
+      opensOutside: "(ouvre hors d’INFLUXX)",
       noHandle: "Pseudo non renseigné",
       noBadge: "Aucun badge",
       noOwner: "Sans responsable",
@@ -4672,7 +4672,7 @@ export const messages = {
    */
   teamSelectionQueue: {
     lead: "Une marque a demandé que l’équipe lui sélectionne des créateurs : prenez la demande en charge, lisez ses critères et son message, puis clôturez-la avec un motif. La liste ne montre ni le message ni les critères : l’écran de la demande les montre à la personne qui l’a prise en charge. La marque n’est pas prévenue de la clôture.",
-    tableLabel: "Demandes de sélection par l’équipe INFLUX",
+    tableLabel: "Demandes de sélection par l’équipe INFLUXX",
     columns: {
       state: "État",
       due: "Échéance",
@@ -4746,7 +4746,7 @@ export const messages = {
       noteLabel: (min: number, max: number) =>
         `Commentaire (${min} à ${max} caractères, obligatoire pour « Autre »)`,
       noteHelp:
-        "Visible des seuls agents INFLUX : jamais de la marque. Il n’existe que pour le motif « Autre ».",
+        "Visible des seuls agents INFLUXX : jamais de la marque. Il n’existe que pour le motif « Autre ».",
       noProposal:
         "« Proposer à une campagne » n’est pas encore disponible. D’ici là, une demande traitée hors de l’outil se clôt avec « Autre » et un commentaire.",
       confirm: "Clore la demande",

@@ -87,7 +87,7 @@ async function websiteOf(brand: Member): Promise<string> {
   return row.domain;
 }
 
-/** The storefront of `creator` published as INFLUX would, out of every search (is_searchable false). */
+/** The storefront of `creator` published as INFLUXX would, out of every search (is_searchable false). */
 async function publishStorefront(creator: Member): Promise<string> {
   const [row] = await kit.fx.migration<{ alias: string }[]>`
     update profiles.creator_public_profiles

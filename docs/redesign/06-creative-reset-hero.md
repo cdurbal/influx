@@ -1,7 +1,7 @@
-# INFLUX — CREATIVE RESET : Expérience Hero Immersive (Awwwards / WebGL)
+# INFLUXX — CREATIVE RESET : Expérience Hero Immersive (Awwwards / WebGL)
 
 > **Rupture actée :** Abandon total de la structure SaaS 50/50 (« texte à gauche, 3 cartes à droite, puce au centre »).
-> **Objectif :** Trois compositions **plein écran (`100vw × 100vh`) radicalement distinctes**, exploitant de vrais shaders WebGL GLSL, de la profondeur 3D spatiale, des connexions génératives temps réel et une nouvelle sélection photographique éditoriale sombre — tout en conservant strictement les textes, la palette (`#0a0a0a` / `#1dd68a`), les typographies (`Manrope` / `Source Sans 3`) et l'élégance commerciale d'INFLUX.
+> **Objectif :** Trois compositions **plein écran (`100vw × 100vh`) radicalement distinctes**, exploitant de vrais shaders WebGL GLSL, de la profondeur 3D spatiale, des connexions génératives temps réel et une nouvelle sélection photographique éditoriale sombre — tout en conservant strictement les textes, la palette (`#0a0a0a` / `#1dd68a`), les typographies (`Manrope` / `Source Sans 3`) et l'élégance commerciale d'INFLUXX.
 
 ---
 

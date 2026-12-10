@@ -1,9 +1,9 @@
 ---
 name: matching-spec
-description: Définir ou faire évoluer la recherche de créateurs et le moteur de mise en relation INFLUX — facettes de recherche, anonymisation par tranches, k-anonymat, tri explicable, vue commerciale identifiée, puis critères, pondérations, règles d'exclusion, explicabilité et mesure de la pertinence. À utiliser pour toute évolution de la recherche ou du matching.
+description: Définir ou faire évoluer la recherche de créateurs et le moteur de mise en relation INFLUXX — facettes de recherche, anonymisation par tranches, k-anonymat, tri explicable, vue commerciale identifiée, puis critères, pondérations, règles d'exclusion, explicabilité et mesure de la pertinence. À utiliser pour toute évolution de la recherche ou du matching.
 ---
 
-# Spécifier la recherche et la mise en relation INFLUX
+# Spécifier la recherche et la mise en relation INFLUXX
 
 La mise en relation déclenche les affaires, donc la commission de 35 %. Une règle de recherche ou de
 matching n'est bonne que si elle augmente le nombre d'affaires signées.
@@ -45,7 +45,7 @@ maintenant.
 4. **A4 Anonymisation en base.** Objet identifiant sans `GRANT` au rôle annonceur, objet anonymisé seul
    lisible, révélation par politique SQL ; jamais un filtre côté front (`10` §I).
 5. **A5 k-anonymat.** Seuil 5, message identique à 0 et à 4 résultats, élargissements pré-construits,
-   bouton « Demander une sélection à l'équipe INFLUX » ; recherche fermée sous la masse critique D38
+   bouton « Demander une sélection à l'équipe INFLUXX » ; recherche fermée sous la masse critique D38
    (`10` §F).
 6. **A6 Carte.** Alias stable, global, non dérivé, non séquentiel, non genré ; deux actions seulement ;
    aucun montant au pilote (`10` §E).
@@ -84,7 +84,7 @@ maintenant.
 | Fichier | Contenu | Quand le lire |
 |---|---|---|
 | `references/recherche-anonymisee.md` | A1 à A6, A8, A9, A12 : continuité, tranches, champs interdits, anonymisation en base, k-anonymat, carte, exclusions, garde-fous, conformité | Toute story qui touche ce qu'une marque voit d'un créateur |
-| `references/tri-facettes-vue-commerciale.md` | A7, A10, A11, A13, A14 : tri et explication, vue commerciale, facettes, mesure, cas de test | Tri, facettes, proposition INFLUX, plan de test |
+| `references/tri-facettes-vue-commerciale.md` | A7, A10, A11, A13, A14 : tri et explication, vue commerciale, facettes, mesure, cas de test | Tri, facettes, proposition INFLUXX, plan de test |
 | `references/moteur-pondere.md` | Partie B (étapes 1 à 8), données manquantes, format de sortie | À la réouverture de D11 seulement |
 
 ## Quand NE PAS invoquer cette skill

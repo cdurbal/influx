@@ -1,4 +1,4 @@
-# INFLUX — Choix techniques pour l'implémentation du Hero
+# INFLUXX — Choix techniques pour l'implémentation du Hero
 
 > **Principe directeur :** Isoler intégralement la refonte dans le périmètre du Hero (`apps/web/src/components/landing/`), sans toucher à `packages/ui/src/styles/tokens.css`, `apps/web/src/app/globals.css`, `components/ui/*`, ni aux autres pages.
 

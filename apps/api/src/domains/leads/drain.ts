@@ -268,7 +268,7 @@ export function createOutboxDrain(
         errorMessage: `attributes refused by the output check: ${rejected.join(", ")}`,
       };
     }
-    // 05 RG160: a setting of INFLUX missing is an incident, in dry_run as in live, without retry;
+    // 05 RG160: a setting of INFLUXX missing is an incident, in dry_run as in live, without retry;
     // the names of the settings stay on the line, for the cause shown (RG99), never a value.
     const configurationCode = configurationFailureCode(missing);
     if (configurationCode !== null) {

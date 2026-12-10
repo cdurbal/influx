@@ -9,7 +9,7 @@ import {
 import { passThroughOf, type PassThroughProps } from "./pass-through";
 
 export type InternalZoneProps = {
-  /** What the zone is, already translated: "Visible by INFLUX only". */
+  /** What the zone is, already translated: "Visible by INFLUXX only". */
   title: string;
   id?: string;
   className?: string;
@@ -17,7 +17,7 @@ export type InternalZoneProps = {
 };
 
 /**
- * The zone of what only INFLUX sees (C24, U30): a dashed frame, a title with a crossed eye, and the fields it
+ * The zone of what only INFLUXX sees (C24, U30): a dashed frame, a title with a crossed eye, and the fields it
  * holds. A group named by its title: the headings of the page stay with C01 to C03.
  */
 export function InternalZone({

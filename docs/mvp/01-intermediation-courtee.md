@@ -1,4 +1,4 @@
-# La mise en relation courtée — protéger et tracer la rémunération d'INFLUX
+# La mise en relation courtée — protéger et tracer la rémunération d'INFLUXX
 
 > **Date :** 2026-09-18
 > **Auteurs :** `expert-paiement-facturation` + `expert-conformite-rgpd`
@@ -23,15 +23,15 @@
 
 Le MVP arbitré le 2026-09-18 (A1) place **le contrat et le paiement hors de l'application**. Le
 commercial envoie le contrat comme il veut — e-mail, DocuSign, main propre — et le paiement se fait
-à la confiance. INFLUX n'encaisse rien dans la plateforme.
+à la confiance. INFLUXX n'encaisse rien dans la plateforme.
 
 Il faut dire ce que cela signifie exactement :
 
-> **INFLUX livre ce qui a de la valeur — l'identité d'un créateur, une mise en relation qualifiée,
+> **INFLUXX livre ce qui a de la valeur — l'identité d'un créateur, une mise en relation qualifiée,
 > une négociation menée — et ne retient plus rien par la technique.**
 
 Dans le modèle cible, la commission était sécurisée par la mécanique : l'annonceur payait dans
-l'application, INFLUX retenait ses deux parts, le créateur recevait son net. Ici, entre la mise en
+l'application, INFLUXX retenait ses deux parts, le créateur recevait son net. Ici, entre la mise en
 relation et l'encaissement, il n'y a plus qu'une relation commerciale et la parole des gens.
 
 Ce n'est pas un défaut de conception, c'est un choix assumé : l'un des fondateurs exerce déjà ce
@@ -50,7 +50,7 @@ quelqu'un qu'on trahit.
 
 **Illusion n° 2 — « on facturera plus tard les mises en relation du pilote ».** Non. On ne facture
 pas rétroactivement une mise en relation faite sous des CGU muettes sur le sujet. C'est exactement
-pourquoi A5 pose **la clause de non-contournement dès le jour 1**, même si INFLUX annonce qu'il n'en
+pourquoi A5 pose **la clause de non-contournement dès le jour 1**, même si INFLUXX annonce qu'il n'en
 fera pas usage pendant le pilote : ce qui n'est pas écrit au moment des faits ne sera jamais
 récupérable. Le coût d'écrire la clause maintenant est d'une page de CGU ; le coût de ne pas
 l'écrire est l'intégralité du revenu du pilote.
@@ -88,12 +88,12 @@ tableau. On ne retire **jamais** le commercial dans la conversation, le pipeline
 ## 3. Le processus complet, du déclencheur à la commission encaissée
 
 ```
-  Marque                    INFLUX (commercial)                   Créateur
+  Marque                    INFLUXX (commercial)                   Créateur
     │                              │                                 │
     │ cherche (profils anonymes)   │ cherche en vue identifiée       │ publie son profil
     │ ──── demande de contact ───► │ ◄──── candidature ──────────────│
     │                              │                                 │
-    │ ◄──────────── PROPOSITION INFLUX (3e déclencheur) ────────────► │
+    │ ◄──────────── PROPOSITION INFLUXX (3e déclencheur) ────────────► │
     │     le commercial rapproche lui-même une marque et un créateur  │
     │     sur une campagne donnée, sans demande préalable d'aucun     │
     │                              │                                 │
@@ -102,7 +102,7 @@ tableau. On ne retire **jamais** le commercial dans la conversation, le pipeline
     │                    │ valide · s'attribue│    décide et devient │
     │                    │ · refuse + motif   │    responsable       │
     │                    │ (la proposition    │                      │
-    │                    │  INFLUX la court-  │                      │
+    │                    │  INFLUXX la court-  │                      │
     │                    │  circuite)         │                      │
     │                    └─────────┬──────────┘                      │
     │                              │                                 │
@@ -126,16 +126,16 @@ tableau. On ne retire **jamais** le commercial dans la conversation, le pipeline
 | 1 | Marque, créateur **ou commercial** | Déclenche une mise en relation (§4) | Objet `introduction` créé, référence `MER-2026-000123`, origine et motif enregistrés | Immédiat |
 | 2 | Commercial | Prend en charge la demande dans la file (verrou : un seul à la fois) | `in_review`, agent et horodatage | **4 h ouvrées** (recommandé, D39) |
 | 3 | Commercial | Valide et s'attribue l'affaire, **ou** refuse avec un motif typé | `approved` + `owner_agent_id`, ou `rejected` + motif | **1 jour ouvré** (recommandé, D39) |
-| 4 | Les deux parties | Acceptent à l'écran (pour la proposition INFLUX, voir §4.3) | Acceptation datée + version de CGU, par partie | — |
+| 4 | Les deux parties | Acceptent à l'écran (pour la proposition INFLUXX, voir §4.3) | Acceptation datée + version de CGU, par partie | — |
 | 5 | Système | **Révèle les identités**, ouvre la conversation à trois, envoie un e-mail à chaque partie | `identity_revealed_at` (write-once), événement chaîné, 2 e-mails avec `messageId` conservé | Immédiat, dans une seule transaction |
 | 6 | Les trois | Négocient dans la conversation, commercial visible et nommé | Messages, lectures d'agents journalisées, signalement de coordonnées | — |
 | 7 | Commercial | Envoie le contrat **hors plateforme** et le note | `contract_sent` + date + **mode d'envoi** | — |
 | 8 | Commercial | Enregistre la signature, le montant négocié et la commission convenue | `signed` + montant + devise + commission | À la signature |
 | 9 | Commercial | Facture la commission hors application, puis enregistre l'encaissement | `commission_invoiced` puis `commission_received` + montant + date | Relance à J+7 et J+30 |
-| 10 | INFLUX | Rapproche les encaissements du relevé bancaire, par devise | Écarts en alerte | Mensuel |
+| 10 | INFLUXX | Rapproche les encaissements du relevé bancaire, par devise | Écarts en alerte | Mensuel |
 
 Aucune étape n'est facultative. Une mise en relation sans étape 5 n'a pas de preuve ; une affaire
-sans étapes 8 et 9 n'existe pas dans les comptes d'INFLUX.
+sans étapes 8 et 9 n'existe pas dans les comptes d'INFLUXX.
 
 ---
 
@@ -152,7 +152,7 @@ demande entre dans la file.
 Le créateur répond à une campagne publiée. Contenu de candidature, plafond de candidatures actives
 (pour éviter l'arrosage), acceptation à l'écran. La candidature entre dans la file.
 
-### 4.3 Proposition INFLUX (le commercial rapproche)
+### 4.3 Proposition INFLUXX (le commercial rapproche)
 
 **C'est le geste métier qui existe déjà hors plateforme, et le plus important des trois.** Le
 commercial part d'une campagne, ouvre la recherche de créateurs **en vue identifiée**, sélectionne
@@ -168,7 +168,7 @@ un ou plusieurs créateurs, écrit son motif, et ouvre autant de mises en relati
 
 #### Le consentement n'est pas court-circuité
 
-> **La proposition INFLUX court-circuite la file de validation, mais elle ne court-circuite pas le
+> **La proposition INFLUXX court-circuite la file de validation, mais elle ne court-circuite pas le
 > consentement des parties.**
 
 Ni la marque ni le créateur n'ont rien demandé. On ne peut donc leur opposer une acceptation qu'ils
@@ -183,7 +183,7 @@ n'ont pas donnée, ni révéler l'identité de l'un à l'autre sans leur accord.
 | Une partie refuse ou ne répond pas | `rejected` (motif `declined_by_party`) ou `expired` | Rien n'a été révélé, **rien n'est dû** |
 
 Ce mécanisme a une conséquence qui va dans le bon sens : **la créance éventuelle de la V2 naît de la
-révélation, pas de l'initiative du commercial.** INFLUX n'a livré de valeur qu'au moment où les deux
+révélation, pas de l'initiative du commercial.** INFLUXX n'a livré de valeur qu'au moment où les deux
 parties se sont vues. C'est défendable devant un client comme devant un juge.
 
 **À faire valider par un juriste** : le contenu exact de l'écran d'acceptation, et la confirmation
@@ -230,9 +230,9 @@ supprimer, chaînée à la précédente par une empreinte. Voir M4.
 
 **L'e-mail transactionnel aux deux parties** (externe) : à la révélation, chaque partie reçoit un
 e-mail portant la référence `MER-2026-000123`, la date et l'heure, le nom des deux parties, **le nom
-du commercial INFLUX qui suit l'affaire**, la campagne et la version de CGU applicable.
+du commercial INFLUXX qui suit l'affaire**, la campagne et la version de CGU applicable.
 
-> **C'est la preuve la plus forte et la moins chère du dispositif.** Elle sort du système d'INFLUX :
+> **C'est la preuve la plus forte et la moins chère du dispositif.** Elle sort du système d'INFLUXX :
 > une copie est conservée par le prestataire d'envoi, par les serveurs de messagerie des deux
 > parties, souvent par les parties elles-mêmes. Elle est horodatée dans ses en-têtes, hors de toute
 > base que nous administrons. Elle a été reçue par les deux parties **au moment des faits**, qui
@@ -320,7 +320,7 @@ discipline d'équipe, pas un contrôle technique — à traiter comme telle (§1
 
 ## 6. Le pipeline commercial
 
-C'est la **seule chose qui dise à INFLUX combien il gagne, sur quoi et avec qui**. Il vit dans le
+C'est la **seule chose qui dise à INFLUXX combien il gagne, sur quoi et avec qui**. Il vit dans le
 backoffice (Lot 5) et il est alimenté par le commercial responsable.
 
 ### 6.1 Les états de l'affaire
@@ -339,7 +339,7 @@ backoffice (Lot 5) et il est alimenté par le commercial responsable.
 | `negotiating` | Un montant est discuté | Montant négocié + devise |
 | `contract_sent` | Contrat envoyé **hors plateforme** | Date d'envoi + **mode d'envoi** (e-mail, DocuSign, main propre, autre) |
 | `signed` | Contrat signé entre les parties | Date de signature, montant, devise, **commission convenue** |
-| `commission_invoiced` | INFLUX a facturé sa commission | Date + référence de facture externe |
+| `commission_invoiced` | INFLUXX a facturé sa commission | Date + référence de facture externe |
 | `commission_received` | Commission encaissée, en tout ou partie | Montant encaissé + date |
 | `lost` | L'affaire ne se fera pas | **Motif typé** |
 | `stalled` | Sans nouvelle depuis 14 jours | Alerte automatique, pas un état subi |
@@ -350,7 +350,7 @@ n'entre en `commission_received` que depuis `commission_invoiced` ; `lost` est a
 tout état non terminal, avec motif. **Toute transition est journalisée** avec son auteur et sa date.
 
 **Une affaire est toujours rattachée à une `introduction`.** Pas de `deal` orphelin : une affaire
-sans mise en relation est une affaire qu'INFLUX n'a pas produite, et elle n'a rien à faire dans le
+sans mise en relation est une affaire qu'INFLUXX n'a pas produite, et elle n'a rien à faire dans le
 pipeline.
 
 ### 6.2 Les champs, et qui les saisit
@@ -377,9 +377,9 @@ nouvelle valeur. C'est la matière de la facturation V2 et d'un éventuel conten
 | Élément | Valeur | Qui la produit |
 |---|---|---|
 | Montant du contrat (coût total pour l'annonceur) | **2 000,00 EUR** | **Saisi** par le commercial |
-| Part annonceur INFLUX (20 %) | 400,00 EUR | Barème commercial, **hors application** |
-| Part créateur INFLUX (15 %) | 300,00 EUR | Barème commercial, **hors application** |
-| Commission INFLUX totale (35 %) | **700,00 EUR** | **Saisie** par le commercial |
+| Part annonceur INFLUXX (20 %) | 400,00 EUR | Barème commercial, **hors application** |
+| Part créateur INFLUXX (15 %) | 300,00 EUR | Barème commercial, **hors application** |
+| Commission INFLUXX totale (35 %) | **700,00 EUR** | **Saisie** par le commercial |
 | Net créateur | **1 300,00 EUR** | Affiché par simple soustraction 2 000,00 − 700,00 |
 | Vérification | 400,00 + 300,00 + 1 300,00 = 2 000,00 EUR ✅ | Faite par un humain |
 
@@ -416,7 +416,7 @@ la V2 à lire les taux en base plutôt qu'à écrire `0.35` en dur, et, vide, el
 impossible au MVP.
 
 Le taux de 35 % et sa répartition 20 % / 15 % restent l'invariant de `CLAUDE.md` §2 et relèvent du
-fondateur seul. Ce document ne les discute pas : il décrit comment INFLUX les applique
+fondateur seul. Ce document ne les discute pas : il décrit comment INFLUXX les applique
 **commercialement**, hors de l'application, pendant la durée du pilote.
 
 ---
@@ -460,7 +460,7 @@ utilisateurs perd les deux côtés de son marché avant d'avoir encaissé quoi q
 
 ### 8.3 Le moratoire du pilote — le point le plus sérieux du document
 
-A5 pose la clause dès le jour 1 mais prévoit qu'INFLUX **annonce publiquement** ne pas en faire usage
+A5 pose la clause dès le jour 1 mais prévoit qu'INFLUXX **annonce publiquement** ne pas en faire usage
 pendant le pilote.
 
 > **Une annonce publique de non-usage peut s'analyser en renonciation au droit.** Après plusieurs
@@ -472,9 +472,9 @@ Rédaction qui limite le risque, à faire valider par le juriste :
 
 | Ce qu'il faut éviter | Ce qu'il faut préférer |
 |---|---|
-| « INFLUX ne facturera pas de commission pendant le pilote » | Un **moratoire daté** : « jusqu'au JJ/MM/AAAA » |
+| « INFLUXX ne facturera pas de commission pendant le pilote » | Un **moratoire daté** : « jusqu'au JJ/MM/AAAA » |
 | Un engagement indéfini | Un moratoire **révocable avec préavis**, applicable aux seules mises en relation postérieures à la révocation |
-| Une renonciation générale | Un moratoire **conditionné à la déclaration de l'affaire** : INFLUX renonce à réclamer sa commission sur les affaires qui lui sont déclarées, pas sur celles qui lui sont dissimulées |
+| Une renonciation générale | Un moratoire **conditionné à la déclaration de l'affaire** : INFLUXX renonce à réclamer sa commission sur les affaires qui lui sont déclarées, pas sur celles qui lui sont dissimulées |
 | Le vocabulaire de la renonciation (« renonce à », « abandonne ») | Le vocabulaire de la **tolérance commerciale** (« n'exercera pas, jusqu'au …, sous réserve de … ») |
 
 **C'est au juriste de trancher.** Aucun agent ne rédige ce paragraphe seul, et sa formulation
@@ -490,7 +490,7 @@ Chaque ligne répond à la même question : *pourquoi maintenant et pas plus tar
 |---|---|---|
 | `terms_versions` + `terms_acceptances` | `identity` | Une clause qu'on n'a pas fait accepter **à la date de la mise en relation** n'est opposable à personne. Reconstituer a posteriori qui avait accepté quelle version est impossible. |
 | `introductions.reference` (`MER-2026-000123`) | `matching` | Une preuve qu'on ne sait pas nommer ne sert à rien. Citée dans les e-mails, les fils et la future facture. |
-| `introductions.origin` + `origin_reason` | `matching` | Prouve l'initiative d'INFLUX, en particulier pour la proposition INFLUX où aucune partie n'a rien demandé. |
+| `introductions.origin` + `origin_reason` | `matching` | Prouve l'initiative d'INFLUXX, en particulier pour la proposition INFLUXX où aucune partie n'a rien demandé. |
 | `introductions.identity_revealed_at` | `matching` | Date de naissance de la créance V2 et point de départ de la fenêtre D29. **Non reconstituable.** |
 | `introductions.advertiser_country_at_intro` / `creator_country_at_intro` | `matching` | Droit applicable, fiscalité et validité de la clause se lisent **au jour des faits**. L'utilisateur déménage, la preuve non. |
 | `introductions.owner_agent_id` | `matching` | Intéressement commercial, futur portefeuille, et mesure du plafond de croissance. Savoir six mois plus tard qui a fait quoi est impossible sans cette colonne. |
@@ -513,20 +513,20 @@ pas de suppression physique des données financières.
 Ce dispositif **ne protège pas** contre :
 
 1. **Une collaboration nouée après la mise en relation et payée hors de toute trace.** Deux majeurs
-   qui décident de s'entendre en dehors d'INFLUX y parviendront. Le dispositif rend le geste visible
+   qui décident de s'entendre en dehors d'INFLUXX y parviendront. Le dispositif rend le geste visible
    et inconfortable ; il ne l'empêche pas.
 2. **Un recontact différé.** Un annonceur qui rappelle un créateur douze ou vingt-quatre mois plus
    tard sortira, selon la durée retenue, de la fenêtre de non-contournement (D29).
 3. **Une identité donnée spontanément dans le fil.** Un créateur qui écrit son vrai nom ou son
    compte dans un message annule l'anonymisation. Le commercial le voit, mais après coup.
-4. **L'absence de tout moyen de contraindre au paiement.** INFLUX n'encaisse rien : si la commission
+4. **L'absence de tout moyen de contraindre au paiement.** INFLUXX n'encaisse rien : si la commission
    n'est pas payée, le seul recours est commercial, puis juridique — et une commission de 700,00 EUR
    sur un contrat de 2 000,00 EUR ne justifiera jamais un contentieux international. **Le
    recouvrement repose sur la relation, pas sur le droit.**
 5. **La fragilité d'une preuve auto-produite.** Le registre chaîné vaut par sa cohérence avec les
    e-mails détenus par des tiers, pas par lui-même. Sans e-mail confirmé, il est peu convaincant.
 6. **Une saisie négligée.** Tout le pilotage du revenu repose sur ce que le commercial saisit dans le
-   pipeline. Un commercial qui ne saisit pas rend INFLUX aveugle sur son propre chiffre d'affaires.
+   pipeline. Un commercial qui ne saisit pas rend INFLUXX aveugle sur son propre chiffre d'affaires.
    C'est une **discipline d'équipe**, à traiter comme telle : procédure écrite, revue hebdomadaire du
    pipeline, et intéressement aligné sur la commission **encaissée**, pas sur les mises en relation
    ouvertes.
@@ -540,7 +540,7 @@ Ce dispositif **ne protège pas** contre :
 
 | Indicateur | Pourquoi | Ce qu'il déclenche s'il dérive |
 |---|---|---|
-| **Commission encaissée** (par devise, par mois, par commercial) | **L'indicateur principal** : c'est le revenu réel d'INFLUX | Revue du barème et du pilote |
+| **Commission encaissée** (par devise, par mois, par commercial) | **L'indicateur principal** : c'est le revenu réel d'INFLUXX | Revue du barème et du pilote |
 | **Affaires traitées par commercial et par semaine** | Le plafond de croissance est humain | Recrutement, ou simplification du parcours commercial |
 | Taux de transformation par déclencheur (`approved` → `signed`) | Dit lequel des trois déclencheurs produit du revenu | Réallocation de l'effort commercial |
 | Délai de la file : prise en charge, décision (p50 / p90), % hors SLA | Premier risque produit (D39) | Escalade, renfort, révision du SLA |
@@ -558,7 +558,7 @@ Ce dispositif **ne protège pas** contre :
 | **D32** | Portée rétroactive de la commission V2 — **tranchée par A5** : clause posée dès le jour 1, usage suspendu pendant le pilote. **Reste à sécuriser la rédaction du moratoire** (§8.3) pour qu'il ne vaille pas renonciation. | Fondateur (tranché) + **juriste** (rédaction) | Lot 1 |
 | **D33** | Apollo et créateurs particuliers — **orientation fondateur (A7) : tous les inscrits**. `expert-conformite-rgpd` instruit, **veto maintenu**, validation d'un juriste **obligatoire avant la mise en ligne du Lot 1**. Sans lien direct avec ce document, mais même échéance et même juriste. | `expert-conformite-rgpd` + Fondateur + juriste | Lot 1 |
 | **D39** | **SLA de la file de validation** : délai maximal, horaires et jours couverts, ce qui se passe au-delà. **Recommandation : prise en charge sous 4 h ouvrées, décision sous 1 jour ouvré, escalade administrateur à J+1, information systématique de l'initiateur.** | **Fondateur** + `product-owner` | Lot 4, à instrumenter dès l'ouverture |
-| **D7 + D23** | **Traitement fiscal de la commission et structure de la facture.** Le plan les reportait en V2 avec le module de paiement. **Ce report n'est plus tenable** : si le commercial encaisse une commission dès le pilote, INFLUX émet une vraie facture dès le premier euro, avec un régime de TVA / GST / sales tax qui dépend du pays de la société (**D25**) et de celui du client. Une facture mal qualifiée se régularise ensuite, mal et à ses frais. | **Fondateur** + **expert-comptable** du pays de la société | **Avant la première commission encaissée**, donc dès le pilote |
+| **D7 + D23** | **Traitement fiscal de la commission et structure de la facture.** Le plan les reportait en V2 avec le module de paiement. **Ce report n'est plus tenable** : si le commercial encaisse une commission dès le pilote, INFLUXX émet une vraie facture dès le premier euro, avec un régime de TVA / GST / sales tax qui dépend du pays de la société (**D25**) et de celui du client. Une facture mal qualifiée se régularise ensuite, mal et à ses frais. | **Fondateur** + **expert-comptable** du pays de la société | **Avant la première commission encaissée**, donc dès le pilote |
 | Rappel | D25 (pays de la société) conditionne D7, D23 et la mise en ligne du Lot 1 (mentions légales, CGU). D9, D19, D20, D22, D26, D27 restent reportées avec le module de paiement en V2. | Fondateur + avocat fiscaliste | D25 : avant la semaine 5 |
 
 ---

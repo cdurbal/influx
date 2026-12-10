@@ -1301,7 +1301,7 @@ export type VerificationEntryEvidenceParams = z.infer<
 // AGENT and ADMIN side: the registry sources of the brand's registration (06 RG52, RG101; D79 (12);
 // jalons/l2e/registres.md; commit 15). Read by agent and admin, written by an administrator only;
 // every change is journaled with the former and the new value by the database. A source is a public
-// page the agent opens by hand: nothing here is a credential, nothing is ever fetched by INFLUX.
+// page the agent opens by hand: nothing here is a credential, nothing is ever fetched by INFLUXX.
 // ---------------------------------------------------------------------------------------------
 
 /** A source of `GET /v1/bo/verification/registry-sources`: all of them, the inactive ones too (RG101). */

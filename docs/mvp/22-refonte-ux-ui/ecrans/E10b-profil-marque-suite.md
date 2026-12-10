@@ -32,12 +32,12 @@
 | E10.4-S04 | Aperçu | C18 | Libellé « Ce que voit un créateur » | toujours | `.label` | E10.4-CA03 | E10.4-T01 |
 | E10.4-S05 | Aperçu | C04, C33, C38 | Carte de marque : logo ou pastille vide pointillée, nom, secteur · pays · taille, 2 lignes, puces | toujours | `.bcard` | E10.4-CA03 | E10.4-T01 |
 | E10.4-S06 | Aperçu | C11 | « Voir la page complète, comme un créateur », nouvel onglet | toujours | `a.go` | E10.4-CA03 | E10.4-T01 |
-| E10.4-S07 | Récapitulatif | C42, C07 | 1 : Logo, Nom, Pays · secteur · taille, Présentation, Site web (agents INFLUX) | toujours | `dl` 1 | E10.4-CA04 | E10.4-T01 |
+| E10.4-S07 | Récapitulatif | C42, C07 | 1 : Logo, Nom, Pays · secteur · taille, Présentation, Site web (agents INFLUXX) | toujours | `dl` 1 | E10.4-CA04 | E10.4-T01 |
 | E10.4-S08 | Récapitulatif | C42, C07 | 2 : Thématiques, Réseaux et formats, Pays d'audience, Marchés, Langues de travail | toujours | `dl` 2 | E10.4-CA04 | E10.4-T01 |
 | E10.4-S09 | Récapitulatif | C42, C14 | 3 : Interlocuteur, badge « interne » | toujours | `dl` 3 | E10.4-CA04 | E10.4-T01 |
 | E10.4-S10 | Récapitulatif | C20 | « À compléter : {champ} » ambre | par manque | `.missing` | E10.4-CA02 | E10.4-T01 |
 | E10.4-S11 | Récapitulatif | C11 | « Modifier » + nom d'étape masqué | chaque section | `[data-fix]` | E10.4-CA04 | E10.4-T01 |
-| E10.4-S12 | Actions | C10 | « Envoyer à INFLUX pour validation » (300,1), « Revenir à l'étape 3 » | toujours | `#send`, `#back3` | E10.4-CA05 | E10.4-T01 |
+| E10.4-S12 | Actions | C10 | « Envoyer à INFLUXX pour validation » (300,1), « Revenir à l'étape 3 » | toujours | `#send`, `#back3` | E10.4-CA05 | E10.4-T01 |
 | E10.4-S13 | Actions | C18 | Aide « Vous pourrez modifier… » | toujours | dernier `p.sm` | E10.4-CA05 | E10.4-T01 |
 | E10.4-S14 | Retour d'envoi | C17 | Échec, saisie en attente, verrouillé : non montrés | selon réponse | code `BrandProfileScreen.tsx:289-306` | E10.4-CA05 | E10.4-T01 |
 | E10.5-S01 | En-tête | C02, C13 | `h1` « Mon profil de marque », badge information sablier, heure | après envoi | envoye `.page-head` | E10.5-CA01 | E10.5-T01 |
@@ -62,27 +62,27 @@
 Clés : `apps/web/src/locales/{fr,en}/brand-profile.json`. EN absent : « à écrire (expert-marketing) ».
 | Élément | FR exact | EN | Clé existante ou « nouvelle » |
 |---|---|---|---|
-| E10.4-S02 | Vérifier et envoyer · Relisez votre profil. Un commercial INFLUX le relit avant de le publier, sous 1 jour ouvré. En attendant, vous pouvez déjà préparer une campagne. | à écrire | nouvelle |
+| E10.4-S02 | Vérifier et envoyer · Relisez votre profil. Un commercial INFLUXX le relit avant de le publier, sous 1 jour ouvré. En attendant, vous pouvez déjà préparer une campagne. | à écrire | nouvelle |
 | E10.4-S03 | Il manque {n} informations pour envoyer votre profil · Étape {n} — {champ} | à écrire | nouvelle (proche : `publish.missing`) |
 | E10.4-S04, S06 | Ce que voit un créateur · Voir la page complète, comme un créateur | à écrire | nouvelle |
-| E10.4-S07 | Logo · {fichier} ou pas encore ajouté (recommandé) · Nom · Pays · secteur · taille · Présentation · Site web (agents INFLUX) · — | `logo.label`, `fields.presentation.label` ; le reste à écrire | nouvelle sauf ces deux |
+| E10.4-S07 | Logo · {fichier} ou pas encore ajouté (recommandé) · Nom · Pays · secteur · taille · Présentation · Site web (agents INFLUXX) · — | `logo.label`, `fields.presentation.label` ; le reste à écrire | nouvelle sauf ces deux |
 | E10.4-S08 | Thématiques · Réseaux et formats · Pays d'audience · Marchés · Langues de travail | Working languages ; le reste à écrire | `fields.workingLanguages.label` ; nouvelle |
 | E10.4-S09 | Interlocuteur · interne · {prénom}, {fonction} · fonction à préciser | à écrire | nouvelle |
 | E10.4-S10, S11 | À compléter : {champ} · Modifier | à écrire | nouvelle |
-| E10.4-S12, S13 | Envoyer à INFLUX pour validation · Revenir à l'étape 3 · Vous pourrez modifier votre profil après sa publication, depuis « Mon profil de marque ». | à écrire | nouvelle (remplace `submit.label`) |
+| E10.4-S12, S13 | Envoyer à INFLUXX pour validation · Revenir à l'étape 3 · Vous pourrez modifier votre profil après sa publication, depuis « Mon profil de marque ». | à écrire | nouvelle (remplace `submit.label`) |
 | E10.4-S14 | `submit.unavailable`, `submit.unsaved`, `submit.locked`, `submit.busy` | valeurs existantes | existantes |
 | E10.5-S01 | Mon profil de marque · En cours de validation · envoyé aujourd'hui à {h} h {mm} | My brand profile · à écrire | `page.title` ; nouvelle (`state.pending_review` = « En attente de validation ») |
-| E10.5-S02 | Votre profil est envoyé à INFLUX. Un commercial le relit sous 1 jour ouvré ; vous recevrez un e-mail à la publication ou s'il faut le corriger. | à écrire | nouvelle (`submit.done` diffère) |
-| E10.5-S03 | La suite · Un commercial INFLUX relit votre profil : nom, logo, présentation, secteur. · Une fois publié, il est visible des créateurs, et vos campagnes peuvent être envoyées. · Vous pourrez ensuite demander le badge « Marque vérifiée ». | à écrire | nouvelle |
+| E10.5-S02 | Votre profil est envoyé à INFLUXX. Un commercial le relit sous 1 jour ouvré ; vous recevrez un e-mail à la publication ou s'il faut le corriger. | à écrire | nouvelle (`submit.done` diffère) |
+| E10.5-S03 | La suite · Un commercial INFLUXX relit votre profil : nom, logo, présentation, secteur. · Une fois publié, il est visible des créateurs, et vos campagnes peuvent être envoyées. · Vous pourrez ensuite demander le badge « Marque vérifiée ». | à écrire | nouvelle |
 | E10.5-S04 | Préparer une campagne en attendant · Chercher des créateurs | à écrire | nouvelle |
 | E10.6-S01, S02 | Mon profil de marque · Ce que voit un créateur · {marque} · Publié | My brand profile · à écrire · Published | `page.title` · nouvelle · `state.published` |
 | E10.6-S03, S04 | 1. Votre marque · 2. Ce que vous cherchez · 3. Votre interlocuteur · Complet · À enrichir : {champ} | 3 : 3. Your contact person ; le reste à écrire | `section.contact` ; nouvelle |
-| E10.6-S05 | Badge « Marque vérifiée » · À demander · Un agent INFLUX vérifie l'existence de la société. Le badge s'affiche sur votre page et sur vos campagnes. | à écrire | nouvelle (`verification.json` `brandBlock.*` diffère) |
+| E10.6-S05 | Badge « Marque vérifiée » · À demander · Un agent INFLUXX vérifie l'existence de la société. Le badge s'affiche sur votre page et sur vos campagnes. | à écrire | nouvelle (`verification.json` `brandBlock.*` diffère) |
 | E10.6-S07 | Chaque ligne rouvre son étape seule ; vos modifications s'enregistrent au fil de la saisie. | à écrire | nouvelle |
 | E10.7 | Modifier votre profil de marque · Modification enregistrée au fil de la saisie · Revenir à mon profil | à écrire | nouvelle |
 
 ## 5. Interactions, états, responsive, clavier
-- E10.4 : comme E07.6 (E07b §5) ; annonce « Il manque n informations pour envoyer votre profil. » ; succès : « Profil envoyé à INFLUX. », focus `h1` de E10.5.
+- E10.4 : comme E07.6 (E07b §5) ; annonce « Il manque n informations pour envoyer votre profil. » ; succès : « Profil envoyé à INFLUXX. », focus `h1` de E10.5.
 - E10.6 : ligne → E10.7 ; badge → `/compte/profil/marque-verifiee` (dans la maquette : « Demande du badge : écran non prototypé ici. »). « Ce que voit un créateur » → page marque (E05b), nouvel onglet.
 - E10.7 : enregistrement au fil de la saisie ; « Revenir à mon profil » → E10.6, focus `h1`, annonce « Mon profil de marque. »
 - États, tous non montrés, comportement actuel préservé (`ProfileStateNotice.tsx`, `brand-profile-view.ts:468-488`). Représentation proposée :

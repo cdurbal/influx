@@ -35,7 +35,7 @@ candidature et contact (Lot 4).
    (E05b.1-CA14) ; ni site web, ni contact, ni prénom, ni identifiant de marque dans l'URL, le DOM ou le réseau
    (D46, RU-23, CA13, CA15) ; un seul appel `brand-campaigns` par affichage (seau `brand_page`) ; faits comparés lus
    de l'API, sans calcul React ni score (D11, RU-25).
-9. Ni taux, ni montant, ni net, ni « € », ni score côté créateur (D11, D48, D78) ; « Votre commercial INFLUX » sans
+9. Ni taux, ni montant, ni net, ni « € », ni score côté créateur (D11, D48, D78) ; « Votre commercial INFLUXX » sans
    nom (RU-37) ; aucun geste de contact ni de candidature.
 10. Chaque « à préserver » du §1 de E14 et E05b garde un test vert ; spec e2e adaptée dans le commit de la
     structure qu'elle lit ; FR et EN dans le même commit ; jamais un écran à moitié ancien (`R08` §1.4, §1.5).

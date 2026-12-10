@@ -35,7 +35,7 @@ export type ApiTransactionalTemplate =
 const SEND_PATH = "/smtp/email";
 
 /** Sender name of the transactional flow (16 RG156). */
-const SENDER_NAME = "INFLUX";
+const SENDER_NAME = "INFLUXX";
 
 /** G1: bound of the call to Brevo, in milliseconds (02 §18.4). */
 export const BREVO_SEND_TIMEOUT_MS = 3_000;

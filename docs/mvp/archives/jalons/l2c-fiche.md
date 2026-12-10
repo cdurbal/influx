@@ -43,7 +43,7 @@ levée (Lot 5) ; correction d'un champ par un agent (RG71, CA22 : Lot 5, répons
 9. **RG80, `07` RG108 transposé.** Liste fermée de sortie : ni raison sociale, ni immatriculation, ni
    note, ni coordonnée de l'interlocuteur, ni chiffre exact ; tout champ hors liste refuse l'appel.
    Champ absent = vide (RG81).
-10. **E-mails** (D69, `16` l. 794). Rédigés par INFLUX depuis `locales/{fr,en}/email.json`, P1, sans
+10. **E-mails** (D69, `16` l. 794). Rédigés par INFLUXX depuis `locales/{fr,en}/email.json`, P1, sans
     modèle Brevo ni lien (RG158 étendu), une décision = un e-mail, dans la langue du compte.
 11. **C(3), `15` RG36.** Un interne ne voit ni ne traite une entrée de son propre compte.
 12. **D45, D46.** Aucune coordonnée servie à un membre ; `advertiser_contact_details` n'apparaît que

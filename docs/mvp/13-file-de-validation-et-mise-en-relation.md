@@ -1,4 +1,4 @@
-# Lot 4 — La file de validation, la proposition INFLUX et l'ouverture d'une mise en relation
+# Lot 4 — La file de validation, la proposition INFLUXX et l'ouverture d'une mise en relation
 
 > **⚠️ Régime du pilote — D48 (arbitrage du fondateur du 2026-09-24).** Pendant le pilote, **aucun taux ni aucun net créateur estimé n'est affiché**, ni aux marques ni aux créateurs. Toutes les mentions du « net créateur estimé » et du pourcentage de commission dans ce document sont **suspendues** jusqu'à nouvel arbitrage ; la commission est présentée comme « incluse, précisée par votre commercial ». Voir `CLAUDE.md` §2 et `decisions.md` (D48).
 >
@@ -15,7 +15,7 @@
 > **Skills appliquées :** `intermediation-tracking` (objet `introduction`, trois déclencheurs,
 > révélation, registre chaîné, preuves produites), `backoffice-ops` (anatomie de file, verrou,
 > motifs typés, attribution, actions de masse, surface privilégiée, densité), `feature-spec`
-> (format de sortie, huit cas limites, sept contrôles INFLUX), `design-system-influx` (états
+> (format de sortie, huit cas limites, sept contrôles INFLUXX), `design-system-influx` (états
 > d'écran, couleur jamais seule porteuse d'information).
 >
 > **Documents qui contraignent celui-ci :** `CLAUDE.md` (source de vérité, §2 modèle économique),
@@ -30,7 +30,7 @@
 >
 > **Ce que ce document tranche :** ce qui entre dans la file et sous quelle forme, ce que le
 > commercial voit pour décider sans ouvrir autre chose, la prise en charge et son verrou, les trois
-> actions de décision et leurs motifs typés, le parcours complet de la **proposition INFLUX** en
+> actions de décision et leurs motifs typés, le parcours complet de la **proposition INFLUXX** en
 > trois clics, l'écran d'acceptation présenté à **chaque** partie, l'instant exact de la révélation
 > d'identité, les **deux refus** qu'il ne faut pas confondre, les relances et l'expiration, les huit
 > états d'une mise en relation, et les alertes du commercial.
@@ -52,9 +52,9 @@
 
 ## Besoin
 
-**Permettre à un commercial INFLUX de décider en moins d'une minute, sans ouvrir un autre écran, si
+**Permettre à un commercial INFLUXX de décider en moins d'une minute, sans ouvrir un autre écran, si
 deux parties doivent se rencontrer — puis ouvrir cette rencontre de telle façon que personne ne
-découvre l'autre sans l'avoir accepté, et que la trace de ce qu'INFLUX a livré existe hors de nos
+découvre l'autre sans l'avoir accepté, et que la trace de ce qu'INFLUXX a livré existe hors de nos
 serveurs.**
 
 Quatre raisons d'être, dans cet ordre :
@@ -64,11 +64,11 @@ Quatre raisons d'être, dans cet ordre :
    attendent, et une marque qui attend deux jours retourne chercher ailleurs. **D39** fixe la
    décision à **1 jour ouvré** : ce n'est pas un objectif de confort, c'est la condition de survie
    des deux premiers déclencheurs.
-2. **C'est le geste métier du fondateur.** La **proposition INFLUX** (**A3bis**) est ce qu'il fait
+2. **C'est le geste métier du fondateur.** La **proposition INFLUXX** (**A3bis**) est ce qu'il fait
    aujourd'hui au téléphone. Si l'outil est plus lent que le téléphone, les commerciaux
    téléphoneront, et **aucune trace n'existera** : ni référence, ni date, ni preuve, ni commission
    défendable. La vitesse de ce parcours est une exigence business, pas une exigence d'ergonomie.
-3. **C'est le seul instant où INFLUX livre de la valeur.** Avant la révélation, INFLUX n'a rien
+3. **C'est le seul instant où INFLUXX livre de la valeur.** Avant la révélation, INFLUXX n'a rien
    donné et rien n'est dû. Après, la marque connaît le créateur. Cet instant doit être **daté une
    fois pour toutes, confirmé aux deux parties par un e-mail qui sort de nos systèmes, et impossible
    à réécrire**.
@@ -82,9 +82,9 @@ Quatre raisons d'être, dans cet ordre :
 
 | Acteur | Ce qu'il fait dans ce périmètre |
 |---|---|
-| **Commercial INFLUX** (rôle `agent`) | Prend en charge une entrée de file, lit les deux parties **en identité complète**, valide et s'attribue l'affaire, refuse avec un motif typé, réattribue ; **crée des propositions INFLUX** depuis une campagne ; relance ; suit ses alertes |
-| **Administrateur INFLUX** (rôle `admin`) | Tout ce qui précède, plus : lever un verrou orphelin, réattribuer d'autorité, modifier les délais et les plafonds, autoriser une re-proposition après refus, traiter les escalades |
-| **Marque** (annonceur) | Reçoit une invitation à accepter (demande qu'elle a elle-même faite : elle a déjà accepté ; candidature validée ou proposition INFLUX : elle accepte à l'écran), refuse, ou ne répond pas |
+| **Commercial INFLUXX** (rôle `agent`) | Prend en charge une entrée de file, lit les deux parties **en identité complète**, valide et s'attribue l'affaire, refuse avec un motif typé, réattribue ; **crée des propositions INFLUXX** depuis une campagne ; relance ; suit ses alertes |
+| **Administrateur INFLUXX** (rôle `admin`) | Tout ce qui précède, plus : lever un verrou orphelin, réattribuer d'autorité, modifier les délais et les plafonds, autoriser une re-proposition après refus, traiter les escalades |
+| **Marque** (annonceur) | Reçoit une invitation à accepter (demande qu'elle a elle-même faite : elle a déjà accepté ; candidature validée ou proposition INFLUXX : elle accepte à l'écran), refuse, ou ne répond pas |
 | **Créateur** | Symétriquement : accepte à l'écran, refuse, ou ne répond pas |
 | **Système** | Calcule l'échéance de traitement, tient le verrou et son expiration, applique les plafonds, pose `identity_revealed_at` **uniquement quand les deux acceptations existent**, crée la conversation et ses trois participants, écrit le registre chaîné, met les e-mails en file, relance, expire, alerte |
 | **Prestataire d'envoi** (Brevo, transactionnel) | Achemine les e-mails de confirmation et les relances ; renvoie un `messageId` que l'on conserve |
@@ -128,7 +128,7 @@ Quatre raisons d'être, dans cet ordre :
 - **US11** — En tant que **marque**, je veux savoir que ma demande est en cours et sous quel délai
   elle sera examinée, afin de ne pas relancer dans le vide.
 - **US12** — En tant que **marque**, je veux décider moi-même d'entrer en relation avec un créateur
-  qu'INFLUX me propose, afin de ne jamais être engagée sans l'avoir voulu.
+  qu'INFLUXX me propose, afin de ne jamais être engagée sans l'avoir voulu.
 - **US13** — En tant que **marque**, je veux, au moment d'accepter, savoir exactement ce qui sera
   montré de moi et ce que je verrai de l'autre, afin de ne rien découvrir après coup.
 
@@ -136,7 +136,7 @@ Quatre raisons d'être, dans cet ordre :
 
 - **US14** — En tant que **créateur**, je veux qu'aucune marque ne connaisse mon identité tant que je
   ne l'ai pas accepté, afin de garder la main sur ma visibilité.
-- **US15** — En tant que **créateur** à qui INFLUX propose une campagne, je veux comprendre pourquoi
+- **US15** — En tant que **créateur** à qui INFLUXX propose une campagne, je veux comprendre pourquoi
   on me la propose et ce que je toucherais, afin de répondre en connaissance de cause.
 - **US16** — En tant que **créateur**, je veux refuser sans avoir à me justifier auprès de la marque,
   afin qu'un refus ne me coûte rien.
@@ -158,7 +158,7 @@ Quatre raisons d'être, dans cet ordre :
 
 **RG1** — Ce document décrit **un seul objet** : `matching.introductions`, la mise en relation. Les
 trois déclencheurs (`10` pour la demande de contact, `11` pour la candidature, §E de ce document pour
-la proposition INFLUX) produisent **le même objet**, avec **la même révélation horodatée**, **la même
+la proposition INFLUXX) produisent **le même objet**, avec **la même révélation horodatée**, **la même
 conversation à trois** et **les mêmes e-mails**. Le chemin d'entrée ne change que trois choses : qui
 passe par la file, qui a déjà accepté, et qui devient responsable.
 
@@ -169,8 +169,8 @@ d'intermédiation inexploitable créateur par créateur, et aucune commission ne
 une affaire.
 
 **RG3** — **`origin` est immuable** (`04`, déclencheur d'écriture unique). Une candidature ne devient
-jamais une demande de contact, une demande de contact ne devient jamais une proposition INFLUX.
-`origin` est **la première origine**, et c'est elle qui qualifie l'initiative d'INFLUX.
+jamais une demande de contact, une demande de contact ne devient jamais une proposition INFLUXX.
+`origin` est **la première origine**, et c'est elle qui qualifie l'initiative d'INFLUXX.
 
 **RG4** — **Rien ne circule entre deux membres sans l'accord d'un commercial** (**A9**). La
 conversation est la conséquence d'une décision humaine puis de deux acceptations, jamais d'un clic
@@ -227,7 +227,7 @@ les mots « preuve légale », « horodatage certifié » ou « valeur probante 
 
 **RG14** — **Deux déclencheurs alimentent la file, et deux seulement** : la **demande de contact**
 d'une marque (`origin = brand_contact_request`, document `10`) et la **candidature** d'un créateur
-(`origin = creator_application`, document `11`). La **proposition INFLUX** ne passe pas par la file
+(`origin = creator_application`, document `11`). La **proposition INFLUXX** ne passe pas par la file
 (§E).
 
 **RG15** — À la création, la mise en relation porte **obligatoirement** : sa référence
@@ -382,7 +382,7 @@ l'événement chaîné, et envoi de l'invitation à la ou aux parties qui n'ont 
 explicite et motivée** (RG47), jamais par une mise à jour discrète de colonne.
 
 **RG41** — **Le commercial ne modifie jamais le texte écrit par une partie** (`11` RG97). Il valide,
-ou il refuse. Un texte réécrit par INFLUX et présenté comme celui d'un membre serait une
+ou il refuse. Un texte réécrit par INFLUXX et présenté comme celui d'un membre serait une
 falsification. Il peut en revanche ajouter un **commentaire interne**, invisible des membres.
 
 **RG42** — **Valider n'est pas révéler.** Après validation, `identity_revealed_at` reste **vide** et
@@ -434,12 +434,12 @@ mises en relation et affaires est un préalable bloquant à la désactivation de
 
 **RG50** — **Aucune action de masse n'existe sur la file de validation.** On ne valide pas dix
 demandes d'un clic : chaque décision engage une révélation d'identité et une affaire. La seule action
-portant sur plusieurs objets de ce document est la **proposition INFLUX** (§E), et elle ne révèle
+portant sur plusieurs objets de ce document est la **proposition INFLUXX** (§E), et elle ne révèle
 rien.
 
 ---
 
-### E — La proposition INFLUX
+### E — La proposition INFLUXX
 
 > **C'est le geste métier qui existe déjà hors plateforme, et le plus important des trois.** Il doit
 > être **au moins aussi rapide qu'un coup de fil**. S'il est plus lent, le commercial reprendra son
@@ -487,10 +487,10 @@ C'est le motif qui distingue un rapprochement réfléchi d'un envoi de masse.
 d'office**, sa propre référence `MER-…`, ses pays copiés et son horodatage. **La file de validation
 est court-circuitée** : le commercial est déjà le décideur.
 
-**RG58** — **`identity_revealed_at` n'est jamais posé à la création d'une proposition INFLUX.**
+**RG58** — **`identity_revealed_at` n'est jamais posé à la création d'une proposition INFLUXX.**
 Aucune des deux parties n'a rien demandé : on ne peut leur opposer une acceptation qu'elles n'ont pas
 donnée. La créance éventuelle de la V2 naît de la **révélation**, pas de l'initiative du commercial —
-et c'est cohérent : INFLUX n'a livré de valeur qu'au moment où les deux parties se sont vues.
+et c'est cohérent : INFLUXX n'a livré de valeur qu'au moment où les deux parties se sont vues.
 
 **RG59** — **Un identifiant de lot** (`proposal_batch_id`) est porté par chaque mise en relation
 créée dans le même envoi, et **un événement de registre** décrit le lot : auteur, horodatage,
@@ -518,7 +518,7 @@ produit 7 mises en relation, et un compte rendu qui **nomme les 3 créateurs éc
 | L'autre partie | **Le créateur anonymisé** : alias, carte anonyme complète (`10` RG47), badges et leurs dates, tranches d'audience, fourchettes tarifaires. **Aucun élément identifiant** (`10` RG48) | **La marque identifiée** : nom commercial, secteur, taille, badge — mais **aucune coordonnée directe** (**D40**, `06` RG38) |
 | La campagne | La sienne | Titre, brief, livrables, période, **rémunération par créateur avec sa devise** ; ~~net créateur estimé en tranche~~ *(suspendu pendant le pilote, D48)* |
 | Le motif | **Le motif écrit par le commercial**, tel quel | Le même |
-| INFLUX | Le **nom du commercial** qui suit l'affaire, visible et nommé | Le même |
+| INFLUXX | Le **nom du commercial** qui suit l'affaire, visible et nommé | Le même |
 
 **RG62** — L'invitation dit **ce qu'elle n'est pas** : ce n'est ni un engagement, ni une offre, ni une
 promesse de contrat. Elle dit **ce qui se passera si les deux acceptent** (§F) et **ce qui se passera
@@ -526,7 +526,7 @@ si l'un refuse** : rien n'est révélé, rien n'est dû, l'autre partie n'appren
 
 **RG63** — **Le commercial peut retirer une proposition tant qu'elle n'est pas révélée**, avec un
 motif. Elle passe en `withdrawn` ; les parties qui avaient déjà accepté sont informées d'une phrase
-neutre — « INFLUX a retiré cette proposition » — sans autre détail. C'est la **réversibilité annoncée
+neutre — « INFLUXX a retiré cette proposition » — sans autre détail. C'est la **réversibilité annoncée
 avant l'exécution** exigée au RG55.
 
 **RG64** — **Une proposition refusée par une partie ne peut pas être renouvelée sur la même
@@ -535,7 +535,7 @@ une nouvelle proposition est libre. Sans cette règle, la proposition devient du
 créateur cesse de répondre — ce qui détruit le déclencheur le plus rentable des trois.
 
 **RG65** — **Aucun plafond de candidature ne s'applique au commercial** (`11` RG70). La proposition
-INFLUX n'est pas une candidature et ne consomme aucun plafond côté membre : c'est le geste qu'il faut
+INFLUXX n'est pas une candidature et ne consomme aucun plafond côté membre : c'est le geste qu'il faut
 au contraire accélérer.
 
 ---
@@ -549,8 +549,8 @@ l'écran le plus sensible du produit.
 | Origine | Bandeau côté marque | Bandeau côté créateur |
 |---|---|---|
 | Demande de contact | *(déjà acceptée à la demande — pas d'écran)* | « Une marque souhaite vous rencontrer sur cette campagne. » |
-| Candidature | « Un créateur a candidaté à votre campagne — INFLUX a validé sa candidature. » | *(déjà acceptée à la candidature — pas d'écran)* |
-| Proposition INFLUX | « INFLUX vous propose un créateur pour cette campagne. » | « INFLUX vous propose cette campagne. » |
+| Candidature | « Un créateur a candidaté à votre campagne — INFLUXX a validé sa candidature. » | *(déjà acceptée à la candidature — pas d'écran)* |
+| Proposition INFLUXX | « INFLUXX vous propose un créateur pour cette campagne. » | « INFLUXX vous propose cette campagne. » |
 
 **RG67** — **L'initiateur n'a pas d'écran d'acceptation** : il a déjà accepté au moment de sa demande
 ou de sa candidature (`10` §E, `11` RG47), et son acceptation est datée et rattachée à une version de
@@ -566,7 +566,7 @@ tous les jours, et le délai de la file est d'un jour ouvré. *(Hypothèse conse
 | # | Élément | Pourquoi |
 |---|---|---|
 | 1 | La **référence** `MER-2026-000123` | Elle sera citée dans l'e-mail, la conversation et la future facture |
-| 2 | **Qui propose** : le nom du commercial INFLUX qui suit l'affaire | La protection principale du modèle, c'est un humain nommé |
+| 2 | **Qui propose** : le nom du commercial INFLUXX qui suit l'affaire | La protection principale du modèle, c'est un humain nommé |
 | 3 | **La campagne** : titre, livrables, période, rémunération par créateur avec sa devise ; ~~côté créateur, le net créateur estimé en tranche~~ *(suspendu pendant le pilote, D48 : le commercial précise la rémunération dans la conversation)* | Personne n'accepte une rencontre sans savoir de quoi il s'agit |
 | 4 | **L'autre partie, dans l'état de visibilité du RG61** | Anonyme côté marque, identifiée sans coordonnées côté créateur |
 | 5 | **Le motif écrit** par le demandeur ou par le commercial | C'est ce qui distingue un rapprochement d'un envoi de masse |
@@ -641,7 +641,7 @@ reçoit un e-mail portant **exactement** :
 | La **référence** `MER-2026-000123` | En objet et en corps |
 | La **date et l'heure avec le fuseau** | Jamais une date sans fuseau |
 | Le **nom des deux parties** | C'est ce qui rend l'e-mail contredisable sur le champ |
-| Le **nom du commercial INFLUX** qui suit l'affaire | Et une adresse INFLUX pour lui répondre |
+| Le **nom du commercial INFLUXX** qui suit l'affaire | Et une adresse INFLUXX pour lui répondre |
 | La **campagne** concernée | Titre et référence |
 | La **version de CGU applicable au destinataire** et **la date à laquelle il l'a acceptée** | Chaque partie a la sienne |
 | Un **lien vers la conversation** | Le seul chemin proposé pour échanger |
@@ -650,8 +650,8 @@ Et **ne contient jamais** : une coordonnée directe de l'autre partie, une pièc
 message, un montant de commission, un vocabulaire de preuve (RG13).
 
 > **Pourquoi cet e-mail est la preuve la plus forte et la moins chère.** Il **sort du système
-> d'INFLUX** : une copie est conservée par le prestataire d'envoi, par les serveurs de messagerie des
-> deux parties, souvent par les parties elles-mêmes — et INFLUX ne contrôle aucune de ces copies,
+> d'INFLUXX** : une copie est conservée par le prestataire d'envoi, par les serveurs de messagerie des
+> deux parties, souvent par les parties elles-mêmes — et INFLUXX ne contrôle aucune de ces copies,
 > c'est précisément ce qui leur donne de la valeur. Il est horodaté par des tiers dans ses en-têtes.
 > Il a été reçu **au moment des faits** par deux personnes qui pouvaient le contredire immédiatement.
 > Et il coûte une fraction de centime. Le registre chaîné, lui, est **auto-produit** : sa force ne
@@ -678,13 +678,13 @@ travail.
 avec deux listes de motifs différentes et deux messages différents. Les confondre produirait le pire
 des malentendus : un créateur qui croit avoir été rejeté par une marque qui n'a jamais rien vu de lui.
 
-| | **Refus A — INFLUX refuse la demande** | **Refus B — une partie refuse la mise en relation** |
+| | **Refus A — INFLUXX refuse la demande** | **Refus B — une partie refuse la mise en relation** |
 |---|---|---|
 | Quand | Avant validation, dans la file | Après validation, à l'écran d'acceptation |
 | Qui | Le **commercial titulaire** | La marque **ou** le créateur |
 | Statut résultant | `rejected` + motif de la **liste A** | `rejected` + `declined_by_party` + **côté** + motif de la **liste B** |
-| Ce que sait l'autre partie | **Rien, jamais** (`03` C(18)) | Qu'INFLUX n'a pas pu ouvrir la mise en relation — **jamais le motif, jamais qui a refusé** |
-| Ce que sait l'initiateur | Le motif typé, dans sa langue, **attribué à INFLUX** | Le même message neutre |
+| Ce que sait l'autre partie | **Rien, jamais** (`03` C(18)) | Qu'INFLUXX n'a pas pu ouvrir la mise en relation — **jamais le motif, jamais qui a refusé** |
+| Ce que sait l'initiateur | Le motif typé, dans sa langue, **attribué à INFLUXX** | Le même message neutre |
 | Révélation | Aucune | Aucune |
 | Effet sur les plafonds | Libère une place (`11` RG62) | Libère une place |
 
@@ -697,7 +697,7 @@ envoyé à la marque** et son caractère **corrigible** :
 | `off_brief` | « Ce créateur ne correspond pas à ce que vous décrivez. » | Oui |
 | `budget_mismatch` | « L'écart entre votre budget et les tarifs de ce créateur est trop important. » | Oui |
 | `motive_insufficient` | « Votre motif ne nous permet pas de préparer la mise en relation. Dites-nous ce que vous attendez de ce créateur. » | Oui |
-| `contact_details_in_text` | « Votre message contient une adresse, un numéro ou un lien. Les échanges avec le créateur se font dans INFLUX, une fois la mise en relation ouverte. » *(corrigé le 2026-09-24, D46)* | Oui |
+| `contact_details_in_text` | « Votre message contient une adresse, un numéro ou un lien. Les échanges avec le créateur se font dans INFLUXX, une fois la mise en relation ouverte. » *(corrigé le 2026-09-24, D46)* | Oui |
 | `campaign_closed` | « La campagne rattachée n'est plus ouverte. » | Oui |
 | `creator_unavailable` | « Ce créateur n'est pas disponible pour cette demande. » | Non |
 | `duplicate` | « Une mise en relation est déjà en cours avec ce créateur. » | Non |
@@ -731,7 +731,7 @@ des seuls rôles internes**) :
 | `other` | Les deux | Commentaire facultatif, non transmis |
 
 > **`pre_existing_relationship` est le motif le plus précieux de la liste.** Une partie qui déclare
-> « nous travaillons déjà ensemble » fait deux choses d'un coup : elle protège INFLUX d'une
+> « nous travaillons déjà ensemble » fait deux choses d'un coup : elle protège INFLUXX d'une
 > réclamation infondée, et elle documente, **au moment des faits**, la clause de sauvegarde « relation
 > préexistante » que le juriste exigera. Reconstituer cette information deux ans plus tard est
 > impossible. **Le ton de l'écran reste celui d'un partenaire, jamais d'un contrôle** : « connaissez-vous
@@ -739,7 +739,7 @@ des seuls rôles internes**) :
 
 **RG88** — **Le motif d'un refus de partie n'est jamais communiqué à l'autre partie**, sous aucune
 forme, y compris agrégée. L'autre partie — et elle seule si elle avait accepté — reçoit :
-**« INFLUX n'a pas pu ouvrir cette mise en relation. »** Rien d'autre.
+**« INFLUXX n'a pas pu ouvrir cette mise en relation. »** Rien d'autre.
 
 **RG89** — **Refuser ne coûte rien et ne se justifie pas.** Le motif est demandé, **une option
 « je préfère ne pas dire » existe** (`other` sans commentaire), et le refus est enregistré dans tous
@@ -782,7 +782,7 @@ interne** qui distingue les causes. Les deux parties reçoivent le **même messa
 | `creator_unavailable` | Le compte du créateur a été suspendu, supprimé, ou son profil dépublié |
 | `no_advertiser_answer` | La marque n'a pas répondu à l'invitation dans le délai |
 | **`no_creator_answer`** | Le créateur n'a pas répondu à l'invitation dans le délai — **valeur manquante au modèle de données, voir §Impacts** |
-| **`no_answer_both_parties`** | Aucune des deux parties n'a répondu (cas propre à la proposition INFLUX) — **valeur manquante, voir §Impacts** |
+| **`no_answer_both_parties`** | Aucune des deux parties n'a répondu (cas propre à la proposition INFLUXX) — **valeur manquante, voir §Impacts** |
 
 **RG96** — **Aucune expiration silencieuse.** Chaque clôture est notifiée, journalisée, et reste
 consultable par ses acteurs avec sa date. Une demande qui disparaît sans un mot est une promesse
@@ -799,7 +799,7 @@ avec un motif *(document `12`)*.
 obligatoires** (`intermediation-tracking`, étape 3, point 6) :
 
 1. **L'initiateur est informé honnêtement**, à l'écran : « votre demande prend plus de temps que
-   prévu, un commercial INFLUX la traite » — factuel, sans excuse automatique et **sans promesse
+   prévu, un commercial INFLUXX la traite » — factuel, sans excuse automatique et **sans promesse
    nouvelle** (`11` RG73) ;
 2. **Une alerte remonte au backoffice**, dans une liste dédiée et visuellement distincte ;
 3. **Une escalade administrateur** est déclenchée à **J+1** après l'échéance.
@@ -815,13 +815,13 @@ le membre » est un **libellé imposé**, pas une suggestion :
 
 | # | État produit | Statut technique | Événement d'entrée | Ce que voit l'initiateur | Ce que voit l'autre partie |
 |---|---|---|---|---|---|
-| 1 | **En attente de prise en charge** | `pending_review`, sans titulaire | Déclencheur 1 ou 2 | « En cours d'examen par INFLUX, réponse sous 1 jour ouvré » | **Rien** (`03` C(18)) |
+| 1 | **En attente de prise en charge** | `pending_review`, sans titulaire | Déclencheur 1 ou 2 | « En cours d'examen par INFLUXX, réponse sous 1 jour ouvré » | **Rien** (`03` C(18)) |
 | 2 | **En cours d'examen** | `in_review` | Prise en charge avec verrou | **Le même libellé que l'état 1** (RG101) | **Rien** |
-| 3 | **Validée, en attente d'acceptation** | `approved`, `identity_revealed_at` **vide** | Validation du commercial, **ou création d'une proposition INFLUX** | « Validée par INFLUX » | L'invitation à accepter |
+| 3 | **Validée, en attente d'acceptation** | `approved`, `identity_revealed_at` **vide** | Validation du commercial, **ou création d'une proposition INFLUXX** | « Validée par INFLUXX » | L'invitation à accepter |
 | 4 | **Mise en relation ouverte** | `approved`, `identity_revealed_at` **posé** | **La seconde acceptation** | « Mise en relation ouverte — référence MER-… » | Idem, identités révélées |
-| 5 | **Refusée par INFLUX** | `rejected` + motif liste A | Refus du commercial titulaire | Le motif typé, attribué à INFLUX | **Rien, jamais** |
-| 6 | **Refusée par une partie** | `rejected` + `declined_by_party` + côté + motif liste B | Refus à l'écran d'acceptation | « INFLUX n'a pas pu ouvrir cette mise en relation. » | Le même message |
-| 7 | **Retirée** | `withdrawn` | Retrait de l'initiateur ; **pour une proposition, retrait du commercial** | « Vous avez retiré cette demande le … » | Rien, ou « INFLUX a retiré cette proposition » |
+| 5 | **Refusée par INFLUXX** | `rejected` + motif liste A | Refus du commercial titulaire | Le motif typé, attribué à INFLUXX | **Rien, jamais** |
+| 6 | **Refusée par une partie** | `rejected` + `declined_by_party` + côté + motif liste B | Refus à l'écran d'acceptation | « INFLUXX n'a pas pu ouvrir cette mise en relation. » | Le même message |
+| 7 | **Retirée** | `withdrawn` | Retrait de l'initiateur ; **pour une proposition, retrait du commercial** | « Vous avez retiré cette demande le … » | Rien, ou « INFLUXX a retiré cette proposition » |
 | 8 | **Clôturée sans suite** | `expired` + sous-motif | Cause objective ou silence (RG95) | « Cette mise en relation est clôturée. » | Le même message |
 
 **RG101** — **Le membre ne voit pas la différence entre « en attente » et « en cours d'examen »**. La
@@ -852,7 +852,7 @@ terminal dès la validation — **levé le 2026-09-24** : D45 (double acceptatio
 distinction et la skill a été alignée.* Ce document distingue **`approved` non révélée** (états 3, encore
 réversible vers 6, 7, 8) et **`approved` révélée** (état 4, terminal). Sans cette distinction, un
 refus de partie après validation n'aurait nulle part où aller — et c'est le cas nominal de la
-proposition INFLUX. Voir §Impacts et **Q1**.
+proposition INFLUXX. Voir §Impacts et **Q1**.
 
 **RG104** — **Un doublon actif est impossible** : une mise en relation active (états 1, 2, 3, 4) pour
 le même triplet marque + créateur + campagne **bloque la création d'une seconde** (`04`
@@ -862,7 +862,7 @@ produit (RG33, RG43).
 
 **RG104bis — Renouvellement d'une collaboration (D42, arbitrage du fondateur du 2026-09-24).** Une
 mise en relation révélée (état 4) reste terminale et continue de bloquer les demandes de contact et
-les candidatures sur le même triplet. **La seule voie de renouvellement est une proposition INFLUX**
+les candidatures sur le même triplet. **La seule voie de renouvellement est une proposition INFLUXX**
 créée par un commercial, **une fois l'affaire précédente terminée**, portant un **lien vers la mise
 en relation d'origine**. Elle suit le parcours normal de §E et §F (double acceptation, D45). La
 créance éventuelle reste rattachée à la première révélation (D29). *À préciser par `product-owner`
@@ -895,12 +895,12 @@ portée par la seule couleur :
 **RG107** — Le **tableau de bord de la file** affiche en permanence : entrées en attente, **ancienneté
 de la plus ancienne**, délai médian et délai du 9ᵉ cas sur 10 pour la prise en charge **et** pour la
 décision, **part des décisions hors délai**, répartition des refus par motif, mises en relation
-validées sans acceptation depuis plus de 3 jours, propositions INFLUX envoyées et leur taux
+validées sans acceptation depuis plus de 3 jours, propositions INFLUXX envoyées et leur taux
 d'acceptation, et **nombre de mises en relation traitées par commercial et par semaine**.
 
 **RG108** — **« Mises en relation traitées par commercial et par semaine » est l'indicateur à
 instrumenter en premier** après le délai de file (`backoffice-ops`, règle 20). Le plafond de
-croissance d'INFLUX n'est pas technique, il est humain : c'est cet indicateur qui dira si la
+croissance d'INFLUXX n'est pas technique, il est humain : c'est cet indicateur qui dira si la
 plateforme fait passer le métier à l'échelle.
 
 **RG109** — **Ce qu'un rôle interne ne doit jamais pouvoir faire** dans ce périmètre — chaque point
@@ -933,11 +933,11 @@ facteur obligatoire** sur tous les comptes `agent` et `admin`, session courte, a
 | Demande ou candidature envoyée | Accusé (initiateur) | Accusé (initiateur) | Entrée en file |
 | Prise en charge | **Rien** | **Rien** | Verrou posé |
 | Validation | Invitation **ou** accusé « validée » selon le côté | Idem | Attribution de l'affaire |
-| Proposition INFLUX créée | Invitation | Invitation | Compte rendu d'envoi |
+| Proposition INFLUXX créée | Invitation | Invitation | Compte rendu d'envoi |
 | **Acceptation par soi** | Confirmation « nous attendons l'autre partie » | Idem | — |
 | **Acceptation par l'autre** | **Rien** avant la révélation | **Rien** | — |
 | **Révélation** | **E-mail de confirmation (RG78)** + écran | **E-mail de confirmation (RG78)** + écran | Message de consigne (RG81) |
-| Refus par INFLUX | Le motif typé, si initiateur | Le motif typé, si initiateur | — |
+| Refus par INFLUXX | Le motif typé, si initiateur | Le motif typé, si initiateur | — |
 | Refus par une partie | Message neutre de RG88 | Message neutre | Motif complet + tâche si `pre_existing_relationship` |
 | Clôture sans suite | Message neutre | Message neutre | Sous-motif interne |
 | Délai de traitement dépassé | **Écran uniquement** | **Écran uniquement** | Alerte A2 |
@@ -985,14 +985,14 @@ langue du backoffice reste **D36**.
 | `queue.sla.remaining` | Il reste {duration} avant l'échéance de traitement. | {duration} left before the handling deadline. |
 | `queue.sla.breached` | Hors délai depuis {duration}. Une décision reste possible. | Overdue by {duration}. A decision is still possible. |
 | `queue.bothParties` | Les deux parties se sont exprimées. Valider ouvrira immédiatement la conversation. | Both parties have expressed interest. Approving will open the conversation immediately. |
-| `intro.status.review` | En cours d'examen par INFLUX. Réponse sous 1 jour ouvré. | Under review by INFLUX. Reply within 1 business day. |
-| `intro.status.late` | Votre demande prend plus de temps que prévu. Un commercial INFLUX la traite. | Your request is taking longer than expected. An INFLUX account manager is handling it. |
+| `intro.status.review` | En cours d'examen par INFLUXX. Réponse sous 1 jour ouvré. | Under review by INFLUXX. Reply within 1 business day. |
+| `intro.status.late` | Votre demande prend plus de temps que prévu. Un commercial INFLUXX la traite. | Your request is taking longer than expected. An INFLUXX account manager is handling it. |
 | `intro.status.waitingOther` | Vous avez accepté le {date}. Nous attendons la réponse de l'autre partie. | You accepted on {date}. We are waiting for the other party's reply. |
 | `intro.status.opened` | Mise en relation ouverte — référence {reference}. | Introduction opened — reference {reference}. |
 | `intro.status.closed` | Cette mise en relation est clôturée. | This introduction is closed. |
-| `intro.declined.neutral` | INFLUX n'a pas pu ouvrir cette mise en relation. | INFLUX was unable to open this introduction. |
+| `intro.declined.neutral` | INFLUXX n'a pas pu ouvrir cette mise en relation. | INFLUXX was unable to open this introduction. |
 | `intro.accept.consent` | J'accepte cette mise en relation. Mon identité et les informations de mon profil seront communiquées à l'autre partie au moment où les siennes me seront communiquées. J'ai pris connaissance des conditions générales d'utilisation (version {version} du {date}), dont la clause de non-contournement. | I accept this introduction. My identity and profile information will be shared with the other party at the same time as theirs is shared with me. I have read the terms of use (version {version}, {date}), including the no-circumvention clause. |
-| `intro.accept.ifAccepted` | Si vous acceptez, une conversation s'ouvre avec {agent}, d'INFLUX, et nous vous envoyons tous les deux une confirmation par e-mail. | If you accept, a conversation opens with {agent} from INFLUX, and we email a confirmation to both of you. |
+| `intro.accept.ifAccepted` | Si vous acceptez, une conversation s'ouvre avec {agent}, d'INFLUXX, et nous vous envoyons tous les deux une confirmation par e-mail. | If you accept, a conversation opens with {agent} from INFLUXX, and we email a confirmation to both of you. |
 | `intro.accept.ifDeclined` | Si vous refusez, rien n'est communiqué et l'autre partie n'apprend pas votre motif. | If you decline, nothing is shared and the other party is not told your reason. |
 | `intro.accept.ifNoAnswer` | Sans réponse de votre part avant le {date}, cette mise en relation sera clôturée et rien ne sera communiqué. | Without a reply from you before {date}, this introduction will be closed and nothing will be shared. |
 | `intro.decline.preExisting` | Nous travaillons déjà ensemble. | We already work together. |
@@ -1096,14 +1096,14 @@ langue du backoffice reste **D36**.
 | Le compte d'une partie est supprimé après la révélation | La mise en relation, sa référence, ses horodatages et le registre sont **conservés sous forme pseudonymisée**, au titre de la constatation et de l'exercice de droits en justice — **à inscrire dans la politique de confidentialité dès le Lot 1** (`01` M4, `backoffice-ops`, cas limite) |
 | Un administrateur veut supprimer une mise en relation gênante | **Aucun chemin n'existe.** Le registre est en ajout seul, garanti en base (`04` §4.3) |
 
-### La checklist INFLUX de la skill `feature-spec`
+### La checklist INFLUXX de la skill `feature-spec`
 
 | # | Contrôle | Réponse pour ce document |
 |---|---|---|
-| 1 | **Montants** — montant du contrat, commission INFLUX, net créateur | **Aucun montant n'est créé ici** (RG12). Sont seulement **réaffichés**, chacun nommé et avec sa devise : la **rémunération par créateur** annoncée par la campagne, le **tarif proposé** par le créateur, le **net créateur estimé** en **tranche lue au référentiel** (`11` RG57) et **jamais montré à une marque** (`11` RG59). Le commercial voit en plus les **tarifs exacts** du profil, en vue identifiée. **Aucune multiplication par un taux, nulle part** (**A1**, `03` C(32)). Aucun contrat, aucune facture, aucun encaissement. Aucun contrôle de pays ouvert (RG11) |
+| 1 | **Montants** — montant du contrat, commission INFLUXX, net créateur | **Aucun montant n'est créé ici** (RG12). Sont seulement **réaffichés**, chacun nommé et avec sa devise : la **rémunération par créateur** annoncée par la campagne, le **tarif proposé** par le créateur, le **net créateur estimé** en **tranche lue au référentiel** (`11` RG57) et **jamais montré à une marque** (`11` RG59). Le commercial voit en plus les **tarifs exacts** du profil, en vue identifiée. **Aucune multiplication par un taux, nulle part** (**A1**, `03` C(32)). Aucun contrat, aucune facture, aucun encaissement. Aucun contrôle de pays ouvert (RG11) |
 | 2 | **Traçabilité / contournement** | **C'est l'objet même du document.** La révélation est datée une fois pour toutes, confirmée par **deux e-mails qui sortent de nos systèmes** avec leur `messageId` conservé (RG78, RG79), et inscrite au registre chaîné. Le **commercial est participant de la conversation dès son ouverture** — la protection principale (`01` §2). Aucune coordonnée dans un e-mail (RG78, RG112), aucune pièce jointe, détection en **signalement et non en masquage** (RG33), aucun export (RG109-8). **Risque résiduel assumé et signalé :** deux majeurs qui se sont vus peuvent se recontacter ailleurs ; le dispositif rend le geste visible et inconfortable, il ne l'empêche pas (`01` §10). La parade mesurable : indicateur A6 (révélée sans affaire à 30 jours) et motif `pre_existing_relationship` |
 | 3 | **Leads** — ce qui part vers Brevo et Apollo, avec quel consentement | `lead.updated` sur le pipeline du Lot 1, **consentement relu à la consommation** (RG113, RG114). **Rien de nominatif sur l'autre partie**, aucun montant, aucun motif, aucun texte. Au plus un indicateur d'activité non identifiant. Les e-mails de ce périmètre sont **transactionnels** et ne dépendent pas du consentement marketing |
-| 4 | **Backoffice** — contrepartie interne | **Le document est majoritairement un document de backoffice** : file (§B), écran de décision et verrou (§C), trois actions et motifs typés (§D), proposition INFLUX et son action multiple encadrée (§E), refus (§G), relances (§H), alertes et interdits (§J). Surface privilégiée, double facteur, journalisation des lectures (RG34, RG110) |
+| 4 | **Backoffice** — contrepartie interne | **Le document est majoritairement un document de backoffice** : file (§B), écran de décision et verrou (§C), trois actions et motifs typés (§D), proposition INFLUXX et son action multiple encadrée (§E), refus (§G), relances (§H), alertes et interdits (§J). Surface privilégiée, double facteur, journalisation des lectures (RG34, RG110) |
 | 5 | **Matching hybride** | **Aucun algorithme (D11).** La voie « algorithmique » se limite à un tri de file par échéance et à des exclusions objectives (doublon, blocage, compte suspendu). **La voie humaine est entière et intégralement tracée** : prise en charge, validation, refus motivé, attribution, réattribution, proposition à l'initiative du commercial, relance, clôture. L'intervention humaine n'est pas une surcharge d'un score : **elle est le mécanisme**. Les données du futur moteur sont collectées dès maintenant : origine, motif écrit, filtres de la recherche d'origine (`10` RG54), motifs de refus typés des **deux** listes, délais réels, taux d'acceptation par déclencheur |
 | 6 | **Deux populations** | **Trois écrans distincts, jamais partagés** : l'écran de décision (interne), l'écran d'acceptation côté marque (créateur **anonymisé**, pas de net créateur), l'écran d'acceptation côté créateur (marque **identifiée sans coordonnées**, net créateur estimé en tranche). Seule la mécanique est commune, et c'est voulu (RG1, RG66) |
 | 7 | **Données personnelles** — avis de `expert-conformite-rgpd` | **Obligatoire, avec veto.** Points soumis : contenu et formulation de l'acceptation (RG69, RG70) et confirmation que l'acceptation générale des CGU à l'inscription **ne suffit pas** pour une mise en relation non sollicitée (`01` §4.3) ; ré-acceptation en cas de changement de version (**Q3**) ; conservation probatoire du registre au-delà d'une suppression de compte ; journalisation des lectures d'identités non révélées (RG34) ; contenu exact de l'e-mail de confirmation (RG78) ; motif `pre_existing_relationship` et sa finalité (RG87) ; absence de retrait d'acceptation (**Q4**) |
@@ -1215,7 +1215,7 @@ nominativement.
 moins une mise en relation, *alors* la désactivation est **refusée** tant que la réattribution n'est
 pas faite.
 
-### La proposition INFLUX
+### La proposition INFLUXX
 
 **CA27** — *Étant donné* une campagne publiée et une sélection de 5 créateurs en vue identifiée,
 *quand* le commercial envoie, *alors* l'opération tient en **trois clics** — proposer, écrire le
@@ -1257,7 +1257,7 @@ renouveler sur la **même** campagne, *alors* c'est refusé sauf autorisation d'
 journalisée ; sur une **autre** campagne, c'est possible.
 
 **CA37** — *Étant donné* une proposition non encore révélée, *quand* le commercial la retire, *alors*
-la partie qui avait accepté reçoit « INFLUX a retiré cette proposition » et **rien d'autre**.
+la partie qui avait accepté reçoit « INFLUXX a retiré cette proposition » et **rien d'autre**.
 
 ### L'acceptation et la révélation
 
@@ -1303,7 +1303,7 @@ de mesure**, et **jamais** la couche réservée aux rôles internes.
 
 **CA49** — *Étant donné* les deux e-mails de confirmation, *quand* on les lit, *alors* chacun porte
 la référence, la date et l'heure **avec fuseau**, le nom des deux parties, **le nom du commercial
-INFLUX**, la campagne, **la version de CGU applicable à son destinataire et la date à laquelle il
+INFLUXX**, la campagne, **la version de CGU applicable à son destinataire et la date à laquelle il
 l'a acceptée**, et un lien vers la conversation.
 
 **CA50** — *Étant donné* ces mêmes e-mails, *quand* on les inspecte, *alors* ils ne contiennent
@@ -1326,7 +1326,7 @@ mise en relation est validée, *alors* l'initiateur est invité à ré-accepter 
 « refusée », le **côté** et le **motif de la liste B** sont enregistrés, et `identity_revealed_at`
 est **vide**.
 
-**CA55** — *Étant donné* ce refus, *quand* l'autre partie consulte, *alors* elle lit « INFLUX n'a pas
+**CA55** — *Étant donné* ce refus, *quand* l'autre partie consulte, *alors* elle lit « INFLUXX n'a pas
 pu ouvrir cette mise en relation », **sans motif, sans savoir qui a refusé**.
 
 **CA56** — *Étant donné* un refus motivé par une relation préexistante, *quand* il est enregistré,
@@ -1425,14 +1425,14 @@ son risque de renonciation, la **rédaction asymétrique B2B / B2C**, la langue 
 **Ce document n'ajoute que ce qui est propre à l'écran d'acceptation**, et le soumet au juriste :
 
 - [ ] **L'acceptation générale des CGU à l'inscription suffit-elle ?** Position de ce document :
-      **non**, une mise en relation **non sollicitée** (proposition INFLUX) exige une acceptation
+      **non**, une mise en relation **non sollicitée** (proposition INFLUXX) exige une acceptation
       spécifique, à l'écran, datée et rattachée à une version (RG5, RG72). À confirmer.
 - [ ] **Formulation exacte de la case** (RG70) : elle doit dire ce qui est communiqué, à qui, et à
       quel moment, sans employer le vocabulaire de la preuve (RG13) et sans prendre le ton de la
       menace (`01` §8.2).
 - [ ] **Le résumé en langage courant de la clause de non-contournement**, affiché à côté du lien vers
       les CGU : sa rédaction ne doit ni affaiblir la clause, ni l'aggraver. Qui rédige ce résumé,
-      et engage-t-il INFLUX au même titre que les CGU ?
+      et engage-t-il INFLUXX au même titre que les CGU ?
 - [ ] **Deux versions de CGU sur une même mise en relation** : chaque partie accepte la version en
       vigueur **pour elle**, à sa date. Cette asymétrie est-elle tenable pour opposer la clause ?
 - [ ] **Ré-acceptation en cas de changement de version** entre la demande et la validation (RG68,
@@ -1460,7 +1460,7 @@ son risque de renonciation, la **rédaction asymétrique B2B / B2C**, la langue 
 | Backoffice | **File de validation** : liste dense, filtres F1-F6, tris T1-T3, compteurs permanents | Tableau, pas cartes ; raccourcis clavier ; états vide / bloquée distincts (RG23) |
 | Backoffice | **Écran de décision** : cinq blocs de RG32, alertes de RG33, trois actions | Décider **sans ouvrir autre chose** ; c'est l'écran le plus utilisé du MVP |
 | Backoffice | **Récapitulatif de validation révélante** (RG44) | Confirmation séparée, caractère irréversible écrit en toutes lettres |
-| Backoffice | **Panneau de proposition INFLUX** (RG54) | **Le parcours à chronométrer.** Trois clics, aperçu, motif, compte rendu d'échec partiel |
+| Backoffice | **Panneau de proposition INFLUXX** (RG54) | **Le parcours à chronométrer.** Trois clics, aperçu, motif, compte rendu d'échec partiel |
 | Backoffice | **Tableau de bord de la file** (RG107) et **liste des alertes** (RG106) | Alertes actionnables, seuils écrits |
 | Backoffice | **Réattribution** avec motif typé | Historique des responsables visible |
 | Membre marque | **Invitation + écran d'acceptation** — créateur **anonymisé** | Case non pré-cochée, refus aussi visible que l'acceptation |
@@ -1483,7 +1483,7 @@ Tables utilisées telles quelles : `matching.introductions`, `matching.interest_
 
 1. **`matching.expiry_reason` est incomplet.** Il manque **`no_creator_answer`** et
    **`no_answer_both_parties`** (RG95). En l'état, le silence d'un créateur sur une proposition
-   INFLUX n'est pas distinguable du silence d'une marque — or ce sont deux problèmes opposés, l'un de
+   INFLUXX n'est pas distinguable du silence d'une marque — or ce sont deux problèmes opposés, l'un de
    vivier, l'autre de réactivité commerciale.
 2. **Le refus par une partie n'a pas de support.** Il faut **`declined_by_party`** dans
    `matching.rejection_reasons` (`is_correctable = false`), plus **`declining_side`**
@@ -1543,7 +1543,7 @@ sélection (20), plafond journalier de propositions (60), seuils des alertes A5 
 | **Délai de décision** (médian, 9ᵉ cas sur 10) et **part hors délai** | **Cible 1 jour ouvré** (**D39**) ; alerte au-delà. **Premier risque produit** |
 | **Mises en relation traitées par commercial et par semaine** | Mesuré ; c'est le **plafond de croissance** (RG108) |
 | **Taux de transformation par déclencheur** (validée → révélée) | Dit lequel des trois déclencheurs produit vraiment des rencontres |
-| **Taux d'acceptation des propositions INFLUX**, par commercial | Un taux bas signale un ciblage paresseux ou un motif mal écrit |
+| **Taux d'acceptation des propositions INFLUXX**, par commercial | Un taux bas signale un ciblage paresseux ou un motif mal écrit |
 | **Temps d'envoi d'une proposition**, de la sélection au compte rendu | **À chronométrer** : au-delà du temps d'un appel, l'outil a échoué |
 | Répartition des refus par motif, **liste A et liste B séparément** | « Autre » sous **10 %** (RG86) |
 | **Refus `pre_existing_relationship`** | Mesure directe des relations préexistantes déclarées ; alimente la clause de sauvegarde |
@@ -1569,7 +1569,7 @@ sélection (20), plafond journalier de propositions (60), seuils des alertes A5 
 | Le retrait d'une acceptation déjà donnée | Hypothèse conservatrice, **Q4** | Selon l'avis juridique |
 | La double validation par un administrateur distinct | Une seule personne cumule `agent` et `admin` au MVP ; la confirmation différée journalisée la remplace, **et c'est un contrôle affaibli, dit comme tel** (`backoffice-ops`, étape 4) | **Automatiquement, dès la deuxième personne dans l'équipe** |
 | L'ancrage ou l'horodatage qualifié par un tiers | Coût et complexité sans rapport avec le risque actuel (`01` M4) | Si un contentieux réel le justifie |
-| La demande « sélection par l'équipe INFLUX » (`10` RG61) | Ce n'est pas une mise en relation : c'est une demande de travail au backoffice, sans couple identifié | Document `10`, file distincte |
+| La demande « sélection par l'équipe INFLUXX » (`10` RG61) | Ce n'est pas une mise en relation : c'est une demande de travail au backoffice, sans couple identifié | Document `10`, file distincte |
 | Portugais et autres langues | Français et anglais au lancement | Avant l'ouverture du Brésil |
 
 ---

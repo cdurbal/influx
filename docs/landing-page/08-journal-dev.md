@@ -1,4 +1,4 @@
-# Landing page INFLUX : journal de développement (étape 5)
+# Landing page INFLUXX : journal de développement (étape 5)
 
 > Tenu par `dev-react-node`. Mis à jour à la fin de chaque phase. Une reprise repart d'ici.
 > Commandes pnpm lancées sous la forme `corepack pnpm <commande>` (pnpm non activé sur le poste).

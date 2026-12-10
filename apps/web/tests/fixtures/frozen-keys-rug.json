@@ -3,21 +3,21 @@
   "fr": {
     "campaign:layer.public": "Publié : visible des créateurs.",
     "campaign:layer.internal": "Interne : jamais publié.",
-    "campaign:form.internalNotice": "Cet encart n'est jamais publié : seuls vous et votre commercial INFLUX le voient.",
-    "campaign:budget.bandBrand": "Tranche de budget par créateur : ce que vous payez au total, commission INFLUX incluse. Seul votre commercial INFLUX la voit.",
+    "campaign:form.internalNotice": "Cet encart n'est jamais publié : seuls vous et votre commercial INFLUXX le voient.",
+    "campaign:budget.bandBrand": "Tranche de budget par créateur : ce que vous payez au total, commission INFLUXX incluse. Seul votre commercial INFLUXX la voit.",
     "campaign:budget.negotiate": "À négocier avec votre commercial.",
     "campaign:usageRights.warning": "Ce que devient votre contenu : cette campagne demande un achat média illimité et mondial. Votre contenu pourra être diffusé sans limite de durée ni de pays. Vérifiez ces conditions avant de vous engager.",
-    "campaign:disclosure.notice": "Votre publication devra indiquer son caractère commercial, selon les règles de votre pays et de celui de l'audience. INFLUX vous rappelle cette obligation sans en garantir la conformité locale.",
-    "campaign:application.validationNotice": "Candidater n'ouvre pas de conversation : la candidature est examinée par un commercial INFLUX."
+    "campaign:disclosure.notice": "Votre publication devra indiquer son caractère commercial, selon les règles de votre pays et de celui de l'audience. INFLUXX vous rappelle cette obligation sans en garantir la conformité locale.",
+    "campaign:application.validationNotice": "Candidater n'ouvre pas de conversation : la candidature est examinée par un commercial INFLUXX."
   },
   "en": {
     "campaign:layer.public": "Published: visible to creators.",
     "campaign:layer.internal": "Internal: never published.",
-    "campaign:form.internalNotice": "This box is never published: only you and your INFLUX account manager see it.",
-    "campaign:budget.bandBrand": "Budget band per creator: the total amount you pay, INFLUX commission included. Only your INFLUX account manager sees it.",
+    "campaign:form.internalNotice": "This box is never published: only you and your INFLUXX account manager see it.",
+    "campaign:budget.bandBrand": "Budget band per creator: the total amount you pay, INFLUXX commission included. Only your INFLUXX account manager sees it.",
     "campaign:budget.negotiate": "To be negotiated with your account manager.",
     "campaign:usageRights.warning": "What becomes of your content: this campaign requires unlimited worldwide paid media rights. Your content may be used with no time or country limit. Check these conditions before you commit.",
-    "campaign:disclosure.notice": "Your post must state that it is commercial, under the rules of your country and of your audience's. INFLUX reminds you of this obligation without guaranteeing local compliance.",
-    "campaign:application.validationNotice": "Applying does not open a conversation: the application is reviewed by an INFLUX account manager."
+    "campaign:disclosure.notice": "Your post must state that it is commercial, under the rules of your country and of your audience's. INFLUXX reminds you of this obligation without guaranteeing local compliance.",
+    "campaign:application.validationNotice": "Applying does not open a conversation: the application is reviewed by an INFLUXX account manager."
   }
 }

@@ -1,6 +1,6 @@
 "use client";
 
-// The screen of a request of queue 9, « sélection par l'équipe INFLUX » (docs/mvp/10 RG61, RG84; 15 RG27 C1 to
+// The screen of a request of queue 9, « sélection par l'équipe INFLUXX » (docs/mvp/10 RG61, RG84; 15 RG27 C1 to
 // C3, RG36, RG114 to RG116; 17b §2.4 to §2.6, I13; jalons/l3g/modele.md §5, §8; l3g-fiche invariants 8, 11, 12, 13;
 // L3G-13). Opening is claiming (C1): the page calls POST …/open when it appears; the journal of apps/api keeps the
 // opening, which serves the criteria and the message to the holder of the live claim. Three modes, as the other

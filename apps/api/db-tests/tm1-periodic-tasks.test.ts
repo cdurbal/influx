@@ -256,7 +256,7 @@ describe("05 CA53, RG91, 16 RG113: the daily reconciliation of the last 48 hours
   it("catches an unsubscription whose webhook was lost, through the webhook's own path; the gap is counted", async () => {
     const lost = await createAccount();
     brevoContactOf(lost, 1);
-    // Brevo applied the unsubscription; its webhook never reached INFLUX.
+    // Brevo applied the unsubscription; its webhook never reached INFLUXX.
     brevo.webhookEvent("unsubscribed", lost.email, {
       campaignId: 54,
       tsEvent: Math.floor((Date.now() - 5 * HOUR_MS) / 1000),

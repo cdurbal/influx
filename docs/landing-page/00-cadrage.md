@@ -1,19 +1,19 @@
-# Landing page publique INFLUX : cadrage
+# Landing page publique INFLUXX : cadrage
 
 > **✅ Textes réécrits le 2026-09-24 pour le MVP courté, sans taux (arbitrage D48).** Les fichiers
 > `apps/web/src/locales/fr/landing.json` et `en/landing.json` **font désormais foi** pour la
 > formulation exacte ; le reste de ce document conserve la version du 2026-09-17 pour mémoire, et
-> ses mentions du contrat signé dans INFLUX, du paiement par un prestataire, du net reversé, des
+> ses mentions du contrat signé dans INFLUXX, du paiement par un prestataire, du net reversé, des
 > pays ouverts et du barème de 35 % **ne s'appliquent plus**.
 >
 > | Section | Ce qui a changé |
 > |---|---|
-> | En-tête, héros, pied de page | Le commercial INFLUX qui valide, accompagne et prépare le contrat remplace « contrat et paiement sécurisés dans INFLUX » |
+> | En-tête, héros, pied de page | Le commercial INFLUXX qui valide, accompagne et prépare le contrat remplace « contrat et paiement sécurisés dans INFLUXX » |
 > | Méthode (6 étapes) | Brief → validation de la mise en relation (1 jour ouvré) → **acceptation des deux parties, puis révélation** (D45) → conversation à trois → contrat préparé par le commercial → publication et suivi (D52) |
 > | Tarifs | **Aucun taux, aucun exemple chiffré, aucun net** (D48) : commission incluse, jamais ajoutée, précisée par le commercial avant tout engagement |
-> | Pourquoi INFLUX | « Un contrat et un paiement sécurisés » devient « Un commercial à vos côtés » |
-> | FAQ | Paiement fixé au contrat préparé par le commercial ; ouverture mondiale sans « pays ouverts » ; profils anonymes jusqu'à l'acceptation ; e-mails et téléphones jamais communiqués (D46) ; conversation à trois, apartés et consultation journalisée annoncés (D47, A10) ; mention « INFLUX ne se prononce pas sur l'authenticité des abonnés » (`08` RG10) |
-> | Conversation d'exemple | Devient une conversation **à trois** : le commercial INFLUX y intervient |
+> | Pourquoi INFLUXX | « Un contrat et un paiement sécurisés » devient « Un commercial à vos côtés » |
+> | FAQ | Paiement fixé au contrat préparé par le commercial ; ouverture mondiale sans « pays ouverts » ; profils anonymes jusqu'à l'acceptation ; e-mails et téléphones jamais communiqués (D46) ; conversation à trois, apartés et consultation journalisée annoncés (D47, A10) ; mention « INFLUXX ne se prononce pas sur l'authenticité des abonnés » (`08` RG10) |
+> | Conversation d'exemple | Devient une conversation **à trois** : le commercial INFLUXX y intervient |
 >
 > **Avant la mise en ligne :** relecture par `expert-marketing` (ton, conversion) et par
 > `expert-conformite-rgpd` (**veto**, risque de promesse trompeuse, mention de la supervision), et
@@ -26,13 +26,13 @@
 
 ## 1. Besoin reformulé
 
-Le fondateur veut une première page d'accueil INFLUX, consultable en local, qui reprend
-**l'organisation** de wekollab.fr (menu, boutons, ordre et type des sections) avec le nom INFLUX, la
+Le fondateur veut une première page d'accueil INFLUXX, consultable en local, qui reprend
+**l'organisation** de wekollab.fr (menu, boutons, ordre et type des sections) avec le nom INFLUXX, la
 charte noir/vert, **nos propres textes** en français et en anglais et **nos propres images**. Rien
 n'est copié de wekollab : ni texte, ni visuel, ni code. C'est une maquette : boutons inactifs,
 formulaire qui n'envoie rien, preuves (chiffres, marques, témoignages) inventées et signalées.
 
-- En tant qu'**annonceur**, je veux comprendre en 10 secondes ce que fait INFLUX et où cliquer, afin
+- En tant qu'**annonceur**, je veux comprendre en 10 secondes ce que fait INFLUXX et où cliquer, afin
   de lancer une campagne.
 - En tant que **créateur**, je veux voir ce que je toucherai réellement sur un contrat, afin de
   décider si je m'inscris.
@@ -45,7 +45,7 @@ formulaire qui n'envoie rien, preuves (chiffres, marques, témoignages) inventé
 |---|---|---|
 | Annonceur (bouton principal) | Des créateurs sélectionnés par l'équipe, un contrat et un paiement sécurisés, un coût total connu d'avance | Futur lead Brevo et, s'il est qualifié, Apollo.io : cible commerciale prioritaire |
 | Créateur (bouton secondaire) | Des marques viennent à lui, pseudo masqué jusqu'à la signature, net créateur connu avant de signer | Futur lead Brevo ; alimente l'offre sans laquelle aucun contrat n'est signé |
-| Agent INFLUX | Non concerné : aucun backoffice dans ce lot | — |
+| Agent INFLUXX | Non concerné : aucun backoffice dans ce lot | — |
 
 - **Leads** : aucune collecte ici, mais cette page sera la porte d'entrée du Lot 1. Une page mal
   comprise en 10 secondes, ce sont des inscriptions perdues.
@@ -80,7 +80,7 @@ définitive (D6). Tout ajout passe par `chef-de-projet` et remplace autre chose.
 **Ordre attendu** : bandeau « Maquette » · en-tête · 1 Hero · 2 Bandeau chiffre clé · 3 Vitrine de
 créateurs · 4 Résultat mis en avant · 5 Carrousel de logos · 6 Études de cas · 7 Problème et
 conversation · 8 Méthode en 6 étapes · 9 Réseau de créateurs · 10 Cas d'usage · 11 Comment ça
-marche · 12 Tarifs transparents · 13 Pourquoi INFLUX · 14 FAQ · 15 Appel final · 16 Formulaire en
+marche · 12 Tarifs transparents · 13 Pourquoi INFLUXX · 14 FAQ · 15 Appel final · 16 Formulaire en
 3 étapes · pied de page · bannière cookies.
 
 ### A. Structure et discours
@@ -90,7 +90,7 @@ marche · 12 Tarifs transparents · 13 Pourquoi INFLUX · 14 FAQ · 15 Appel fin
 - **CA2** : Étant donné la page à 375 px, quand on la parcourt, alors les mêmes blocs sont présents
   dans le même ordre et le menu est accessible par le menu mobile.
 - **CA3** : Étant donné une personne extérieure au projet, quand elle voit l'écran d'arrivée 10
-  secondes sans défiler, alors elle sait dire ce que fait INFLUX, pour quels deux publics, et où
+  secondes sans défiler, alors elle sait dire ce que fait INFLUXX, pour quels deux publics, et où
   cliquer (vérifié à la revue du fondateur).
 - **CA4** : Étant donné les textes, images et code livrés, quand `expert-conformite-rgpd` les
   compare à wekollab.fr, alors aucun n'en est repris ni paraphrasé de près (aucune objection ouverte).
@@ -142,7 +142,7 @@ marche · 12 Tarifs transparents · 13 Pourquoi INFLUX · 14 FAQ · 15 Appel fin
 
 ### D. Tarifs et montants
 
-- **CA19** : Étant donné la section 12, quand on la lit, alors elle affiche : commission INFLUX 35 %
+- **CA19** : Étant donné la section 12, quand on la lit, alors elle affiche : commission INFLUXX 35 %
   = part annonceur 20 % + part créateur 15 %, **incluse** dans le montant du contrat (coût total
   pour l'annonceur) ; l'exemple 2 000,00 → 400,00 + 300,00 = 700,00 de commission → 1 300,00 de net
   créateur, avec la vérification 400 + 300 + 1 300 = 2 000 et la devise.
@@ -185,7 +185,7 @@ marche · 12 Tarifs transparents · 13 Pourquoi INFLUX · 14 FAQ · 15 Appel fin
 | 1 | `chef-de-projet` | Cadrage et critères | Ce document |
 | 2 | `architecte` | Pour une page publique bilingue à bien référencer au Lot 1 et réutilisée telle quelle : quel framework (D1), quelle structure de dépôt qui ne ferme pas D12 (D3), quelle librairie UI compatible tokens (D4, avec `expert-ux`), quelle librairie de traduction, et comment isoler le fictif dans un seul module (CA15) et poser la non-indexation (CA13) ? | `01-architecture.md` + CLAUDE.md §6 et §13 |
 | 2 | `expert-ux` | Quels wireframes mobile et desktop pour chaque bloc de l'ordre attendu (états, clavier, lecteur d'écran) ; quelle palette provisoire AA avec couleurs d'état distinctes du vert ; quelles 30 photos libres de droits, de préférence sans visage identifiable ni logo pour les cartes créateurs ? | `02-ux-wireframes.md`, `03-tokens-provisoires.md`, `05-images.md` |
-| 3 | `expert-marketing` | Quels textes FR/EN originaux font comprendre INFLUX en 10 s aux deux publics, décrivent le MVP réel (CA5) et quelle liste à part de chaque contenu fictif ? | `04-contenus.md` |
+| 3 | `expert-marketing` | Quels textes FR/EN originaux font comprendre INFLUXX en 10 s aux deux publics, décrivent le MVP réel (CA5) et quelle liste à part de chaque contenu fictif ? | `04-contenus.md` |
 | 4 | `expert-paiement-facturation` | La section tarifs, la devise et les réponses de FAQ sur l'argent respectent-elles CA19 à CA21 ? | Avis ; corrections dans `04` |
 | 4 | `expert-conformite-rgpd` (veto) | Textes et visuels originaux face à wekollab.fr (CA4) ? Fictif signalé et isolé, licences et droit à l'image, formulaire et bannière sans collecte, D16, pied de page sans fausse identité légale ? | Avis ; objections levées avant l'étape 5 |
 | 5 | `dev-react-node` | Implémenter selon `01` à `05` : quelles preuves que CA6 à CA28 sont tenus (commandes, recherches) ? | Code sur `feat/landing-page` |
@@ -213,12 +213,12 @@ marche · 12 Tarifs transparents · 13 Pourquoi INFLUX · 14 FAQ · 15 Appel fin
 |---|---|---|
 | Page trop proche de wekollab : textes ou visuels proches, et structure complète reprise à l'identique (parasitisme possible) | Légal | Veto `expert-conformite-rgpd` (CA4) ; aucune capture ni ressource de wekollab dans le dépôt ; **risque résiduel sur la structure à réévaluer avant toute mise en ligne** |
 | Preuve sociale fictive publiée par erreur (fausses références clients, faux avis : pratique commerciale trompeuse) | Légal / réputation | Bandeau (CA14), module unique (CA15), non-indexation (CA13), aucun déploiement ; au Lot 1, module fictif vide = condition du « prêt à livrer » |
-| Licences et droit à l'image : personnes réelles présentées comme créateurs INFLUX, logos visibles sur les photos | Légal | `CREDITS.md` (CA26) ; photos sans visage identifiable ni logo pour les cartes créateurs ; remplacement avant mise en ligne |
+| Licences et droit à l'image : personnes réelles présentées comme créateurs INFLUXX, logos visibles sur les photos | Légal | `CREDITS.md` (CA26) ; photos sans visage identifiable ni logo pour les cartes créateurs ; remplacement avant mise en ligne |
 | Dérive vers l'inscription réelle (« brancher Supabase ou Brevo pour tester ») | Projet / RGPD | CA8 et hors périmètre ; aucune clé ni `.env` réel ; collecte réelle uniquement au Lot 1 après feu vert conformité |
 | Promesses hors MVP (algorithme, IA, connexion aux réseaux) | Commercial / légal | CA5 ; relecture `expert-marketing` puis fondateur |
 | Socle choisi pour une seule page, inadapté aux Lots 1 à 4 | Technique | `architecte` décide sur les besoins de tout le MVP, pas de la seule page |
 | Palette provisoire prise pour définitive | Projet | Tokens marqués « provisoire, D6 » ; validation visuelle du fondateur |
-| Nom INFLUX non vérifié (antériorité de marque) | Légal / commercial | Prérequis 2 de `cadrage-mvp.md` à lancer par le fondateur avant d'investir dans la marque |
+| Nom INFLUXX non vérifié (antériorité de marque) | Légal / commercial | Prérequis 2 de `cadrage-mvp.md` à lancer par le fondateur avant d'investir dans la marque |
 
 ## 8. Évolution — prototype cliquable (2026-09-17)
 

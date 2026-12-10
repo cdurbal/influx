@@ -26,7 +26,7 @@ type KeyFigureItem = {
   sub?: string;
   /** An essential's own icon, of `icons.ts`. */
   icon?: KeyFigureIcon;
-  /** In `figures`: the cell that says what INFLUX checked, with its own blue icon. */
+  /** In `figures`: the cell that says what INFLUXX checked, with its own blue icon. */
   verified?: boolean;
 };
 

@@ -1,4 +1,4 @@
-# Landing page INFLUX : wireframes et spécification UX
+# Landing page INFLUXX : wireframes et spécification UX
 
 > **Statut :** étape 2 du plan validé par le fondateur le 2026-09-16. Rédigé par `expert-ux` le
 > 2026-09-17 (skill `design-system-influx`). Palette et police provisoires : **D6 ouverte**.
@@ -38,11 +38,11 @@ tout engagement.
 **wekollab.fr**, consulté le 2026-09-17 uniquement pour la fonction et le type de chaque bloc
 (aucun texte, visuel ni code repris) :
 
-| Ce qui fonctionne chez la référence | Ce qu'INFLUX fait autrement ou mieux |
+| Ce qui fonctionne chez la référence | Ce qu'INFLUXX fait autrement ou mieux |
 |---|---|
 | Hero à deux boutons, preuve chiffrée juste dessous | Chaque bouton est précédé d'une ligne qui nomme son public : les deux portes se lisent sans hésitation |
 | Carrousels de logos et d'études de cas | Pause visible, arrêt si l'utilisateur réduit les animations ; études de cas sans défilement automatique ; chaque chiffre porte une mention de source |
-| Maquette de conversation marque / créateur | Cadre « messagerie INFLUX » explicite, rôles au lieu de noms, aucune coordonnée : la valeur reste dans le produit |
+| Maquette de conversation marque / créateur | Cadre « messagerie INFLUXX » explicite, rôles au lieu de noms, aucune coordonnée : la valeur reste dans le produit |
 | Réseau de créateurs avec photos, noms, abonnés et filtres par réseau | Ni nom ni pseudo (D16) ; pas de filtre (interaction non autorisée, et pas de recherche libre au MVP, CA5) ; badge « vérifié » expliqué |
 | Section budget | Section **tarifs** complète : 35 % = 20 % + 15 %, incluse, exemple vérifiable, net créateur mis en avant |
 | Formulaire en 3 étapes avec téléphone et site web | Les seuls champs de l'inscription du Lot 1 ; consentement marketing distinct des CGU ; majorité côté créateur |
@@ -171,7 +171,7 @@ fond `color-surface-muted` pendant le chargement. Texte alternatif : `""` si dé
 - **Aucun montant d'argent dans le contenu fictif** (études de cas, résultat, chiffre clé) :
   uniquement des indicateurs de performance. Les montants n'apparaissent qu'en section 12 et
   dans la FAQ, en texte statique.
-- **Tout montant** précise s'il s'agit du *montant du contrat*, de la *commission INFLUX* (ou de
+- **Tout montant** précise s'il s'agit du *montant du contrat*, de la *commission INFLUXX* (ou de
   la *part annonceur* / *part créateur*) ou du *net créateur*, avec la devise (CA21). Formats :
   `2 000,00 €` (U+202F entre milliers, U+00A0 avant `€`) / `€2,000.00` ; `35 %` (U+202F) / `35%`.
 
@@ -240,13 +240,13 @@ Mobile 375                          Desktop 1440
 
 ### 3.2 En-tête : `SiteHeader.tsx`, `SiteHeaderMobileMenu.tsx`, `ui/LanguageSwitcher.tsx`
 
-**Fonction.** Identifier INFLUX, donner accès au menu, aux deux portes et au choix de langue.
+**Fonction.** Identifier INFLUXX, donner accès au menu, aux deux portes et au choix de langue.
 Collant (`z-header`), hauteur `header-height`.
 
 ```
 Mobile 375, fermé                    Mobile 375, ouvert
 ┌───────────────────────────────┐   ┌───────────────────────────────┐
-│ INFLUX         [FR|EN]   [≡]  │   │ INFLUX         [FR|EN]   [✕]  │
+│ INFLUXX         [FR|EN]   [≡]  │   │ INFLUXX         [FR|EN]   [✕]  │
 └───────────────────────────────┘   ├───────────────────────────────┤ panneau
                                     │ Méthode                       │ color-surface-raised
                                     │ Créateurs                     │ shadow-lg, z-overlay
@@ -262,7 +262,7 @@ Mobile 375, fermé                    Mobile 375, ouvert
 
 Desktop 1440 (pleine largeur moins space-page-gutter)
 ┌──────────────────────────────────────────────────────────────────────────────────────┐
-│ INFLUX   Méthode  Créateurs  Cas d'usage  Tarifs  FAQ   [i:mail] e-mail {F}  [FR|EN] │
+│ INFLUXX   Méthode  Créateurs  Cas d'usage  Tarifs  FAQ   [i:mail] e-mail {F}  [FR|EN] │
 │                                                      [■ CTA annonceur] [□ CTA créateur]│
 └──────────────────────────────────────────────────────────────────────────────────────┘
   (sur une seule ligne à 1440 px ; schéma replié ici pour la lisibilité)
@@ -277,7 +277,7 @@ Desktop 1440 (pleine largeur moins space-page-gutter)
 
 | Clé | Rôle | Max | Fictif |
 |---|---|---|---|
-| `landing.common.brandName` | Logo texte « INFLUX », en `<p>`, non focalisable | 6 | Non |
+| `landing.common.brandName` | Logo texte « INFLUXX », en `<p>`, non focalisable | 6 | Non |
 | `landing.header.navLabel` | `aria-label` du `<nav>` | 30 | Non |
 | `landing.header.nav.method` · `.creators` · `.useCases` · `.pricing` · `.faq` | Entrées de menu (boutons Texte) | 14 chacune | Non |
 | `landing.header.menuButton` | `aria-label` de `[≡]` (nom constant, l'état passe par `aria-expanded`) | 12 | Non |
@@ -309,7 +309,7 @@ Desktop 1440 (pleine largeur moins space-page-gutter)
 
 ### 3.3 Section 1 : Hero : `HeroSection.tsx`
 
-**Fonction.** Réussir le test des 10 secondes (CA3) : ce que fait INFLUX, pour quels deux publics,
+**Fonction.** Réussir le test des 10 secondes (CA3) : ce que fait INFLUXX, pour quels deux publics,
 où cliquer. Le `h1`, le chapeau et les deux portes sont visibles **sans défiler** à 375 × 667 px
 (bandeau Maquette compris) et à 1440 × 900 px.
 
@@ -350,8 +350,8 @@ Desktop 1440
 | Clé | Rôle | Max | Fictif |
 |---|---|---|---|
 | `landing.hero.overline` | Catégorie du service | 40 | Non |
-| `landing.hero.title` | `h1` : INFLUX met en relation marques et créateurs ; aucune promesse d'algorithme ni d'IA (CA5) | 70 | Non |
-| `landing.hero.lead` | Comment : sélection par l'équipe, messagerie, contrat et paiement dans INFLUX | 170 | Non |
+| `landing.hero.title` | `h1` : INFLUXX met en relation marques et créateurs ; aucune promesse d'algorithme ni d'IA (CA5) | 70 | Non |
+| `landing.hero.lead` | Comment : sélection par l'équipe, messagerie, contrat et paiement dans INFLUXX | 170 | Non |
 | `landing.common.doors.advertiserAudience` · `.creatorAudience` | Ligne qui nomme chaque public au-dessus de son bouton | 30 | Non |
 | `landing.common.cta.advertiser` · `.creator` | Deux portes (§2.2) | 20 | Non |
 | `landing.hero.reassurance` | Inscription gratuite ; commission uniquement sur contrat signé (le détail est en section 12) | 90 | Non |
@@ -402,7 +402,7 @@ Mobile 375                          Desktop 1440
 (`background-image-metal-card` + `border-border-default` + `shadow-lg`, voir 03 §2.3), centrée
 dans une section en `color-surface-muted`. Le chiffre reste un accent de marque
 (`color-text-brand-strong`), le libellé passe en blanc (`color-text-primary`) et la fin de phrase
-(« entre marques et créateurs dans INFLUX ») en gris clair (`color-text-secondary`, tag ICU
+(« entre marques et créateurs dans INFLUXX ») en gris clair (`color-text-secondary`, tag ICU
 `<muted>`) — même convention de titre bicolore (première partie blanche, seconde grise) reprise
 sur les titres `h1`/`h2` de toutes les sections de la page (fondateur, 2026-09-17).
 
@@ -566,7 +566,7 @@ Mobile 375                          Desktop 1440
 ### 3.9 Section 7 : Problème et conversation : `ProblemSection.tsx`
 
 **Fonction.** Nommer le temps perdu en prospection, puis montrer que l'échange se fait dans la
-messagerie INFLUX, sans coordonnées (CA18, principe 5).
+messagerie INFLUXX, sans coordonnées (CA18, principe 5).
 
 ```
 Mobile 375                          Desktop 1440
@@ -576,7 +576,7 @@ Mobile 375                          Desktop 1440
 │ [i:repeat] Douleur 2          │   │ [i:…] Douleurs 1 à 3    │  │ [i:lock] Messagerie    │  │
 │ [i:file-question] Douleur 3   │   │ [■ CTA annonceur]       │  │ Rôle annonceur         │  │
 │ ┌───────────────────────────┐ │   │                         │  │ ┌──────────────┐       │  │
-│ │ [i:lock] Messagerie INFLUX│ │   │                         │  │ │ message {F}  │       │  │
+│ │ [i:lock] Messagerie INFLUXX│ │   │                         │  │ │ message {F}  │       │  │
 │ │ Rôle annonceur            │ │   │                         │  │ └──────────────┘       │  │
 │ │ ┌─────────────────┐       │ │   │                         │  │       Rôle créateur    │  │
 │ │ │ message 1 {F}   │       │ │   │                         │  │  ┌──────────────┐      │  │
@@ -596,11 +596,11 @@ Mobile 375                          Desktop 1440
 |---|---|---|---|
 | `landing.problem.overline` · `.title` · `.lead` | En-tête standard : le problème, pas la solution | 40 / 70 / 180 | Non |
 | `landing.problem.painPoints.search` · `.followUp` · `.contract` | Trois douleurs (icône + texte) | 90 chacune | Non |
-| `landing.problem.conversation.frameTitle` | En-tête du cadre « messagerie INFLUX » | 30 | Non |
+| `landing.problem.conversation.frameTitle` | En-tête du cadre « messagerie INFLUXX » | 30 | Non |
 | `landing.problem.conversation.advertiserRole` · `.creatorRole` | Rôles affichés au-dessus des bulles, **jamais un nom ni un pseudo** | 16 | Non |
 | `ph.problem.conversation.messages.m1` à `.m4` : `.author` (`advertiser` / `creator`), `.text` | Quatre messages alternés ; aucun e-mail, téléphone, URL, `@` ni pseudo (CA18) | 140 chacun | **Oui** |
-| `landing.problem.conversation.systemEvent` | Événement « proposition de contrat envoyée dans INFLUX » | 50 | Non |
-| `landing.problem.conversation.caption` | `figcaption` : échanges conservés dans INFLUX, coordonnées inutiles | 120 | Non |
+| `landing.problem.conversation.systemEvent` | Événement « proposition de contrat envoyée dans INFLUXX » | 50 | Non |
+| `landing.problem.conversation.caption` | `figcaption` : échanges conservés dans INFLUXX, coordonnées inutiles | 120 | Non |
 | `ph.problem.conversation.sourceNote` | Mention « conversation fictive », Small sous la légende, hors du cadre (§2.7) | 60 | **Oui** |
 | `landing.common.cta.advertiser` | CTA seul (le problème décrit est celui de l'annonceur) | 20 | Non |
 
@@ -638,8 +638,8 @@ Mobile 375                          Desktop 1440
 | `landing.method.steps.<id>.body` | Texte de l'étape | 220 | Non |
 
 Identifiants et contenu attendu, dans l'ordre : `brief` (l'annonceur publie son brief, validé par
-l'équipe) ; `teamSelection` (l'équipe INFLUX sélectionne les créateurs : ni algorithme ni IA,
-CA5) ; `messaging` (échanges dans la messagerie) ; `contract` (contrat signé dans INFLUX, montant
+l'équipe) ; `teamSelection` (l'équipe INFLUXX sélectionne les créateurs : ni algorithme ni IA,
+CA5) ; `messaging` (échanges dans la messagerie) ; `contract` (contrat signé dans INFLUXX, montant
 et commission incluse explicites, entre parties de pays ouverts sans en nommer aucun) ;
 `securePayment` (paiement via un prestataire agréé, non nommé, D9 ; moment exact non précisé,
 D20) ; `publicationPayout` (publication validée, puis reversement du net créateur).
@@ -779,12 +779,12 @@ Mobile 375
 ┌───────────────────────────────────┐
 │ SURTITRE + H2 + chapeau           │
 │ ┌───────────────────────────────┐ │
-│ │ Commission INFLUX 35 %        │ │
+│ │ Commission INFLUXX 35 %        │ │
 │ │ incluse dans le montant du    │ │
 │ │ contrat, jamais ajoutée       │ │
 │ │ [ 20 % |15 %|      65 %     ] │ │
-│ │ ■ Part annonceur INFLUX  20 % │ │
-│ │ ▪ Part créateur INFLUX   15 % │ │
+│ │ ■ Part annonceur INFLUXX  20 % │ │
+│ │ ▪ Part créateur INFLUXX   15 % │ │
 │ │ □ Net créateur           65 % │ │
 │ ├───────────────────────────────┤ │
 │ │ Exemple : contrat de          │ │
@@ -792,7 +792,7 @@ Mobile 375
 │ │ Montant du contrat (coût      │ │
 │ │ total pour l'annonceur)       │ │
 │ │                    2 000,00 € │ │
-│ │ Commission INFLUX totale      │ │
+│ │ Commission INFLUXX totale      │ │
 │ │ (35 %)               700,00 € │ │
 │ │   dont part annonceur         │ │
 │ │   (20 %)             400,00 € │ │
@@ -815,15 +815,15 @@ Desktop 1440
 ┌───────────────────────────────────────────────────────────────────┬──────────────────────────┐
 │ SURTITRE + H2 + chapeau (col. 1-8)                                │ (col. 9-12)              │
 │ ┌───────────────────────────────────────────────────────────────┐ │ ┌──────────────────────┐ │
-│ │ Commission INFLUX 35 % · incluse dans le montant du           │ │ │ Titre de l'écran     │ │
+│ │ Commission INFLUXX 35 % · incluse dans le montant du           │ │ │ Titre de l'écran     │ │
 │ │ contrat, jamais ajoutée                                       │ │ │ Net créateur reversé │ │
 │ │ [ 20 %       | 15 %    |                65 %                ] │ │ │ 1 300,00 €           │ │
-│ │ ■ Part annonceur INFLUX 20 % ▪ Part créateur INFLUX 15 %      │ │ │ sur un contrat de    │ │
+│ │ ■ Part annonceur INFLUXX 20 % ▪ Part créateur INFLUXX 15 %      │ │ │ sur un contrat de    │ │
 │ │ □ Net créateur 65 %                                           │ │ │ 2 000,00 €           │ │
-│ ├───────────────────────────────────────────────────────────────┤ │ │ Commission INFLUX    │ │
+│ ├───────────────────────────────────────────────────────────────┤ │ │ Commission INFLUXX    │ │
 │ │ Exemple : contrat de 2 000,00 €                               │ │ │ (35 %) : 700,00 €    │ │
 │ │ Montant du contrat (coût total pour l'annonceur)    2 000,00 €│ │ │ dont part annonceur  │ │
-│ │ Commission INFLUX totale (35 %)                       700,00 €│ │ │ 400,00 € et part     │ │
+│ │ Commission INFLUXX totale (35 %)                       700,00 €│ │ │ 400,00 € et part     │ │
 │ │   dont part annonceur (20 %)                          400,00 €│ │ │ créateur 300,00 €    │ │
 │ │   dont part créateur (15 %)                           300,00 €│ │ │ [bouton factice]     │ │
 │ │ ▒ Net créateur reversé                              1 300,00 €│ │ └──────────────────────┘ │
@@ -842,12 +842,12 @@ lignes si nécessaire ; les montants, jamais. Le téléphone reprend les mêmes 
 | Clé | Rôle | Max |
 |---|---|---|
 | `landing.pricing.overline` · `.title` · `.lead` | En-tête standard : transparence, commission uniquement à la signature | 40 / 70 / 180 |
-| `landing.pricing.rate.label` · `.total` · `.included` | « Commission INFLUX », « 35 % », « incluse dans le montant du contrat, jamais ajoutée » | 30 / 6 / 70 |
-| `landing.pricing.rate.legend.advertiserShare` · `.creatorShare` · `.netCreator` : `.label`, `.value` | Légende de la barre, seul porteur textuel de la barre : « Part annonceur INFLUX » 20 %, « Part créateur INFLUX » 15 % (le mot INFLUX est **obligatoire** dans les deux libellés : une « part créateur » seule se lirait comme une rémunération, revue paiement #3 et #4), « Net créateur » 65 %. Option des libellés individuels retenue plutôt que le regroupement : chaque pastille reste compréhensible seule | 24 / 6 |
+| `landing.pricing.rate.label` · `.total` · `.included` | « Commission INFLUXX », « 35 % », « incluse dans le montant du contrat, jamais ajoutée » | 30 / 6 / 70 |
+| `landing.pricing.rate.legend.advertiserShare` · `.creatorShare` · `.netCreator` : `.label`, `.value` | Légende de la barre, seul porteur textuel de la barre : « Part annonceur INFLUXX » 20 %, « Part créateur INFLUXX » 15 % (le mot INFLUXX est **obligatoire** dans les deux libellés : une « part créateur » seule se lirait comme une rémunération, revue paiement #3 et #4), « Net créateur » 65 %. Option des libellés individuels retenue plutôt que le regroupement : chaque pastille reste compréhensible seule | 24 / 6 |
 | `landing.pricing.example.caption` | `<caption>` : exemple et devise | 50 |
 | `landing.pricing.example.columnItem` · `.columnAmount` | En-têtes de colonnes (masqués visuellement sous `md`) | 20 |
 | `landing.pricing.example.contractAmount.label` · `.value` | « Montant du contrat (coût total pour l'annonceur) » · 2 000,00 € | 60 / 12 |
-| `landing.pricing.example.commissionTotal.label` · `.value` | « Commission INFLUX totale (35 %) » · 700,00 € | 50 / 12 |
+| `landing.pricing.example.commissionTotal.label` · `.value` | « Commission INFLUXX totale (35 %) » · 700,00 € | 50 / 12 |
 | `landing.pricing.example.advertiserShare.label` · `.value` | « dont part annonceur (20 %) » · 400,00 € | 50 / 12 |
 | `landing.pricing.example.creatorShare.label` · `.value` | « dont part créateur (15 %) » · 300,00 € | 50 / 12 |
 | `landing.pricing.example.netCreator.label` · `.value` | « Net créateur reversé » · 1 300,00 € | 40 / 12 |
@@ -857,7 +857,7 @@ lignes si nécessaire ; les montants, jamais. Le téléphone reprend les mêmes 
 | `landing.pricing.notes.taxes` | Taxes selon les pays, précisées avant signature ; **ni « aucun frais » ni « hors taxes »** tant que D7 est ouverte | 160 |
 | `landing.pricing.phone.caption` | `<figcaption>` visible : ce que voit le créateur avant de signer | 120 |
 | `landing.pricing.phone.screenTitle` · `.netLabel` · `.netValue` · `.contractLine` · `.fakeButton` | Écran du téléphone, dans cet ordre : titre, libellé du net créateur (terme défini, pas « vous recevez »), 1 300,00 €, ligne du montant du contrat, bouton factice | 30 / 30 / 12 / 60 / 20 |
-| `landing.pricing.phone.commissionLine` · `.sharesLine` | Deux lignes **sous `contractLine`** (revue paiement #11) : commission INFLUX (35 %) et son montant ; « dont » part annonceur et part créateur avec leurs montants. Small `color-text-secondary`, `font-variant-numeric-amount`, passage à la ligne autorisé, montants insécables ; `aria-hidden` comme tout l'écran | 60 chacune |
+| `landing.pricing.phone.commissionLine` · `.sharesLine` | Deux lignes **sous `contractLine`** (revue paiement #11) : commission INFLUXX (35 %) et son montant ; « dont » part annonceur et part créateur avec leurs montants. Small `color-text-secondary`, `font-variant-numeric-amount`, passage à la ligne autorisé, montants insécables ; `aria-hidden` comme tout l'écran | 60 chacune |
 
 **Règles de présentation**
 
@@ -891,9 +891,9 @@ lignes si nécessaire ; les montants, jamais. Le téléphone reprend les mêmes 
 - **Images** : aucune. **Interactions** : aucune. **États** : nominal uniquement ; à 320 px, les
   libellés passent à la ligne, les montants jamais.
 
-### 3.15 Section 13 : Pourquoi INFLUX : `WhyInfluxSection.tsx`
+### 3.15 Section 13 : Pourquoi INFLUXX : `WhyInfluxSection.tsx`
 
-**Fonction.** Trois raisons de choisir INFLUX, dont la troisième explique pourquoi tout reste dans
+**Fonction.** Trois raisons de choisir INFLUXX, dont la troisième explique pourquoi tout reste dans
 la plateforme.
 
 ```
@@ -913,7 +913,7 @@ Mobile 375                          Desktop 1440 (3 colonnes)
 | `landing.whyInflux.overline` · `.title` · `.lead` | En-tête standard | 40 / 70 / 180 | Non |
 | `landing.whyInflux.items.qualifiedMatching.title` · `.body` | Sélection qualifiée par l'équipe (ni algorithme ni IA, CA5) | 40 / 180 | Non |
 | `landing.whyInflux.items.secureContract.title` · `.body` | Contrat et paiement sécurisés, net reversé après validation | 40 / 180 | Non |
-| `landing.whyInflux.items.allInInflux.title` · `.body` | Échanges, contrat et paiement tracés dans INFLUX : protection des deux parties, ton positif et jamais menaçant | 40 / 180 | Non |
+| `landing.whyInflux.items.allInInflux.title` · `.body` | Échanges, contrat et paiement tracés dans INFLUXX : protection des deux parties, ton positif et jamais menaçant | 40 / 180 | Non |
 
 - **Tokens** : `color-surface-page` ; cartes comme §3.12. **Images** : IMG-WHY-01 à 03
   (décoratives). **Interactions** : aucune. **Accessibilité** : `<ul>`, `h3` en tête de carte.
@@ -946,13 +946,13 @@ Mobile 375                          Desktop 1440
 
 | Ordre | `<id>` | Contenu attendu et limites |
 |---|---|---|
-| 1 | `signupCost` | Inscription gratuite pour les deux publics ; INFLUX n'est rémunéré qu'à la signature |
+| 1 | `signupCost` | Inscription gratuite pour les deux publics ; INFLUXX n'est rémunéré qu'à la signature |
 | 2 | `commission` | 35 % = 20 % annonceur + 15 % créateur, inclus dans le montant du contrat ; renvoi en texte à l'exemple des tarifs (pas de lien) |
-| 3 | `payment` | L'annonceur paie via INFLUX et un prestataire agréé non nommé (D9) ; net créateur reversé après validation de la publication ; moment exact non promis (D20) |
+| 3 | `payment` | L'annonceur paie via INFLUXX et un prestataire agréé non nommé (D9) ; net créateur reversé après validation de la publication ; moment exact non promis (D20) |
 | 4 | `currency` | Une seule devise par contrat, liste fermée (D27) ; plateforme en français et en anglais |
 | 5 | `openCountries` | Inscription partout ; contrats ouverts pays par pays ; l'utilisateur est prévenu à l'ouverture du sien ; aucun pays ni date (CA5, D26) |
 | 6 | `hiddenHandles` | Pseudos masqués jusqu'à la signature (D16) ; choix sur statistiques vérifiées, portfolio, badge |
-| 7 | `messaging` | Pourquoi les échanges restent dans la messagerie INFLUX (traçabilité, contrat, paiement protégé) |
+| 7 | `messaging` | Pourquoi les échanges restent dans la messagerie INFLUXX (traçabilité, contrat, paiement protégé) |
 | 8 | `eligibility` | Créateurs majeurs uniquement (D15), particuliers compris (D17) ; vérification d'identité au premier contrat, via le prestataire |
 
 - **Tokens** : `color-surface-muted` ; §2.4 ; réponses `color-text-secondary`,
@@ -1102,16 +1102,16 @@ inventée (CA12, D25).
 ```
 Mobile 375                          Desktop 1440 (4 colonnes : 1-4 · 5-6 · 7-9 · 10-12)
 ┌───────────────────────────────┐   ┌──────────────────────────────────────────────────────────┐
-│ INFLUX                        │   │ INFLUX          Navigation   Légal            Contact     │
+│ INFLUXX                        │   │ INFLUXX          Navigation   Légal            Contact     │
 │ Signature                     │   │ Signature       Méthode      CGU              [i:mail]    │
 │ Navigation (h2)               │   │                 Créateurs    CGV              e-mail {F}  │
 │ Méthode · … · FAQ (boutons)   │   │                 Cas d'usage  Confidentialité              │
 │ Légal (h2)                    │   │                 Tarifs       Mentions légales             │
 │ CGU · … · Cookies (boutons)   │   │                 FAQ          Cookies                      │
 │ Contact (h2)                  │   │ ──────────────────────────────────────────────────────── │
-│ [i:mail] e-mail {F}           │   │ © année INFLUX        [i:lock] Mention 1  [i:…] Mention 2 │
+│ [i:mail] e-mail {F}           │   │ © année INFLUXX        [i:lock] Mention 1  [i:…] Mention 2 │
 │ ───────────────────────────── │   └──────────────────────────────────────────────────────────┘
-│ © année INFLUX                │     fond color-surface-inverse
+│ © année INFLUXX                │     fond color-surface-inverse
 │ Mention 1 · Mention 2         │
 └───────────────────────────────┘
 ```
@@ -1123,7 +1123,7 @@ Mobile 375                          Desktop 1440 (4 colonnes : 1-4 · 5-6 · 7-9
 | `landing.header.nav.*` | Mêmes entrées que le menu (boutons Texte) | 14 | Non |
 | `landing.footer.legalTitle` · `landing.footer.legal.terms` · `.salesTerms` · `.privacy` · `.legalNotice` · `.cookies` | `h2` et documents du Lot 1 (boutons Texte) | 30 chacun | Non |
 | `landing.footer.contactTitle` · `ph.contact.email` | `h2` et e-mail en texte | 20 / 32 | E-mail : **oui** |
-| `landing.footer.copyright` | « © année INFLUX » : ni raison sociale, forme juridique, adresse ni immatriculation (CA12) | 40 | Non |
+| `landing.footer.copyright` | « © année INFLUXX » : ni raison sociale, forme juridique, adresse ni immatriculation (CA12) | 40 | Non |
 | `landing.footer.trust.contract` · `.payment` | Emplacement des « logos » de la structure de référence : deux mentions en icône + texte, faits du MVP uniquement ; aucun label, certification ni nom de prestataire (D9) | 50 chacune | Non |
 
 - **Tokens** : `color-surface-inverse` ; `color-text-inverse` (titres, entrées),

@@ -152,7 +152,7 @@ Les cas portent la règle qu'ils prouvent (`06` RGn, CAn, `18` T9.n, T14.n, `03`
   suspendu comme le tarif créateur (ni saisi, ni affiché, ni obligatoire) ; complétude calculée sur
   les points atteignables (budget exclu ; badge exclu jusqu'à L2E, où sa demande devient possible) ;
   (B) champ public et obligatoire : ligne `arbitrage` `expert-paiement-facturation` (tranches et
-  devises) avant 05, contiguïté par devise (L2AT-5) ; (C) champ interne, vu d'INFLUX seul, facultatif.
+  devises) avant 05, contiguïté par devise (L2AT-5) ; (C) champ interne, vu d'INFLUXX seul, facultatif.
   **Recommandation : A** (prolonge D48 et D78 ; aucune tranche à inventer). **Retenue : A** (fondateur, 2026-11-01). La fiche est écrite pour
   A ; B ou C ajoutent une ligne et rouvrent 04, 05, 07, 11.
 - **EC-L2B-1** : `check-migrations.ts` impose l'ordre des noms ; L2B prend `0202` à `0204`, les
@@ -169,7 +169,7 @@ Les cas portent la règle qu'ils prouvent (`06` RGn, CAn, `18` T9.n, T14.n, `03`
   compartiment privé ; `04` §5.11 (aucun compartiment de logo) amendé.
 - **EC-L2B-7** : chemin de M2 absent de `17` §2.6 : `compte/profil` · `account/profile` ; amendé.
 - **EC-L2B-fix-1-1** : `06` RG84 (clé `brandProfile.publish.missing`) et l'exemple autorisé de RG61 disaient
-  « pour publier » alors que l'action de la marque est « soumettre » (INFLUX publie, `09` l. 808) :
+  « pour publier » alors que l'action de la marque est « soumettre » (INFLUXX publie, `09` l. 808) :
   « pour soumettre » / « to submit », `06` d'abord, puis les deux `brand-profile.json` ; nom de la clé
   inchangé. « Effet observable » de RG61 et CA38 : question `06` Q11 (`product-owner`), aucune
   décision ni texte d'effet ajouté.

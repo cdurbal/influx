@@ -595,7 +595,7 @@ export const DECISION_CONFLICT_ISSUES = [
 ] as const;
 
 // ---------------------------------------------------------------------------------------------
-// Queue 9, « sélection par l'équipe INFLUX » (`team_selection`): docs/mvp/10 RG61, RG84; 15 RG26 to RG28,
+// Queue 9, « sélection par l'équipe INFLUXX » (`team_selection`): docs/mvp/10 RG61, RG84; 15 RG26 to RG28,
 // RG33, RG34, RG36, C1 to C3, AL23; 17b §2, I13; jalons/l3g/modele.md §5, §8; l3g-fiche invariants 8, 11, 12,
 // 14; 0325, 0330.
 // - The brand's message and the criteria it entered are read by the agents and the administrators alone

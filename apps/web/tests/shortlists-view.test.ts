@@ -1,4 +1,4 @@
-// The profile a brand opens, its private lists and its request to the INFLUX team (docs/mvp/10 RG1, RG15, RG41, RG42,
+// The profile a brand opens, its private lists and its request to the INFLUXX team (docs/mvp/10 RG1, RG15, RG41, RG42,
 // RG50, RG51, RG55, RG61, RG63, RG65; 17 §4.4, §4.9, §7.1; D38, D45, D48, D78; jalons/l3f, commit 11; L3F-T11): the
 // refusals as the screens tell them, what is typed before it leaves, the memory of the panel and of one list, the
 // screen of a profile and its card (the same source as the grid), the addresses of the pages, the `list` of the

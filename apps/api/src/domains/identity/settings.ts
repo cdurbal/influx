@@ -93,8 +93,8 @@ export const MEMBER_REAUTHENTICATION_FRESHNESS_SECONDS = 300;
 export const BACKOFFICE_SESSION_ABSOLUTE_SECONDS = 8 * 60 * 60;
 
 /** EC-56: the constant name under which a TOTP factor is enrolled, and its issuer. */
-export const TOTP_FACTOR_NAME = "INFLUX";
-export const TOTP_ISSUER = "INFLUX";
+export const TOTP_FACTOR_NAME = "INFLUXX";
+export const TOTP_ISSUER = "INFLUXX";
 
 /** J3-A d, B-1 point 3: bound of the k-anonymity lookup of a new password. */
 export const PWNED_PASSWORDS_TIMEOUT_MS = 2_000;

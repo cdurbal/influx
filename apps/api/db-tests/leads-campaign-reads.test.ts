@@ -172,7 +172,7 @@ async function submittedCampaign(
   return row.id;
 }
 
-/** A campaign published as INFLUX would (the kit), its first publication moved to `at`. */
+/** A campaign published as INFLUXX would (the kit), its first publication moved to `at`. */
 async function publishedCampaign(
   tx: Tx,
   account: string,

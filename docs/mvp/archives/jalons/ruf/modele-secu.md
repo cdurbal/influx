@@ -32,7 +32,7 @@
   `networks.intro`, `priorityMetrics.explain`, `status.published`, `fields.city.help` (la zone le dit). Jamais rendu :
   `contact.revealNotice` (seconde phrase retirée par `06` RG42) ; la phrase D46 est `contactBlock.notice`.
 
-## 2. RUBS-4 : champs « INFLUX seulement » (RUF-T6)
+## 2. RUBS-4 : champs « INFLUXX seulement » (RUF-T6)
 | Champ | Preuve serveur | Verdict |
 |---|---|---|
 | `identity.legalFirstName`, `legalLastName`, `contactEmail`, `contactPhone` | droits : T1-R `profiles-creator-identity.test.ts:544-700` (aal2 l. 663), L2D-D6 l. 1999-2031 ; valeur : `t1` T1.1, T1.4 l. 3677-3772, T1.6 l. 3773, marqueurs l. 599-611 ; nom : TM11.1, TM11.2 (`zod-fields.ts:122-168`) | suffisant |

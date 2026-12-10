@@ -17,7 +17,7 @@ const PHOTO_IDS: Record<WhyInfluxItemId, PhotoId> = {
   allInInflux: "why03",
 };
 
-/** Section 8 (Concept 2 — Studio): three elevated editorial cards explaining INFLUX's human value. */
+/** Section 8 (Concept 2 — Studio): three elevated editorial cards explaining INFLUXX's human value. */
 export async function WhyInfluxSection() {
   const t = await getTranslations("landing.whyInflux");
 

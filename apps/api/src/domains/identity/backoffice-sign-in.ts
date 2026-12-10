@@ -7,7 +7,7 @@
 // Every operation follows the same order:
 //   1  Transaction A (E-2): the attempt is reserved on the counters of EC-47 BEFORE GoTrue (G4).
 //   2  GoTrue: password sign-in (EC-57 guard first), then, inside the same GoTrue session, the
-//      checks of INFLUX and the second factor (J3-A c5). The GoTrue session is signed out by the
+//      checks of INFLUXX and the second factor (J3-A c5). The GoTrue session is signed out by the
 //      adapter whatever happens (rule 2). Database transactions run between GoTrue calls, never
 //      around one.
 //   3  A last transaction writes the effect (session, pinned factor, fresh proof) and its audit.

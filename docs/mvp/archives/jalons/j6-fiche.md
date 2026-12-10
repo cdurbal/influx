@@ -273,7 +273,7 @@ Choix au plus sûr (EC, à confirmer en fin de jalon) : ordre de qualification c
 `country_not_validated`, `email_not_verified`, `no_consent`, `prospection_opposed`, `company_not_identified`,
 `apollo_settings_invalid` (réglage illisible = abstention, `pino` `error` `leads.settings.invalid`).
 **Opposition** (RG83) = un refus `commercial_prospection` d'une autre source que `signup_form`, définitive même
-si un consentement est redonné ; la case non cochée à l'inscription n'en est pas une (CA45). Contexte INFLUX
+si un consentement est redonné ; la case non cochée à l'inscription n'en est pas une (CA45). Contexte INFLUXX
 porté par des **étiquettes** (`label_names`, vocabulaire fermé : profil, statut, pays, langue, périmètre, base
 légale) faute d'identifiants de champs personnalisés Apollo dans EC-8 ; date d'inscription, complétude, budget,
 source d'acquisition non envoyés. Champ absent **non envoyé** (pas de `""` qui écraserait Apollo). Délai 3 s

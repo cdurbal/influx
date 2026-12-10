@@ -549,7 +549,7 @@ describe("identity.update_own_account() and own_terms_to_accept() (0122), rolled
         insert into identity.terms_versions
           (document_kind, locale, version_label, content_uri, content_hash, requires_acceptance,
            published_at, effective_from, content)
-        select 'terms_of_service', l, ${label}, ${`https://influx.example/legal/${label}`},
+        select 'terms_of_service', l, ${label}, ${`https://influxx-app.com/legal/${label}`},
                sha256(convert_to(${text}, 'UTF8')), true, now(), now(), ${text}
           from unnest(array['fr', 'en']) l
         returning id::text, locale::text as locale`;
@@ -730,7 +730,7 @@ describe("GET and PUT /v1/me/consent (05 RG34, RG92 to RG95; CA35)", () => {
       source: "account_settings",
     });
 
-    // RG92: recorded in INFLUX while the propagation has not even started (lines pending)
+    // RG92: recorded in INFLUXX while the propagation has not even started (lines pending)
     const lines = await queueLinesOf(member.accountId);
     expect(
       lines.map((line) => [

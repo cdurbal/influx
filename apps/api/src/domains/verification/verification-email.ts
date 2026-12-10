@@ -2,7 +2,7 @@
 // §5; EC-L2E-3): request received, code generated, badge granted, request refused (or closed),
 // request expired. Queued P1 by the doors of 0222, the task of 0223 and the decisions of 0224
 // (keys verification.<event>:<request or code>, payload ids and the e-mail code only) and written by
-// the worker at consumption from INFLUX's translation files (src/locales/<language>/email.json,
+// the worker at consumption from INFLUXX's translation files (src/locales/<language>/email.json,
 // `verificationNotice` and `verificationDecision`), like profile.decision: no Brevo template (D69),
 // no link nor domain in the text (RG158, the output check of the connector refuses any), no amount
 // (D48, D78), no figure, no handle, no network account identifier (fiche invariant 14).
@@ -14,7 +14,7 @@
 //     link. The internal comment of the agent is never read here (0224).
 //   - a granted badge says WHAT (level, network), WHERE (source) and WHEN (date), never a figure;
 //     the audience one carries the sentence of RG93 on the authenticity of followers.
-//   - the creator is told RG29 (INFLUX never asks for a network password) at the two moments it
+//   - the creator is told RG29 (INFLUXX never asks for a network password) at the two moments it
 //     matters: the request received and the code generated. The code itself is never in an e-mail.
 import type { UiLocale } from "@influx/contracts/auth";
 import english from "../../locales/en/email.json" with { type: "json" };

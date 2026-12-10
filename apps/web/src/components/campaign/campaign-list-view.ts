@@ -108,7 +108,7 @@ const WITHDRAWABLE_STATES: readonly CampaignStatus[] = [
 
 /**
  * What « Supprimer » offers on a row (RUG-fix-6): nothing for a campaign that was published (it closes), else the
- * deletion, whose confirmation also says that a submitted campaign leaves INFLUX's review. The API decides.
+ * deletion, whose confirmation also says that a submitted campaign leaves INFLUXX's review. The API decides.
  */
 export function campaignWithdrawalOf(
   campaign: CampaignSummary,

@@ -125,7 +125,7 @@ const TEXTS = {
     },
     {
       title: "Le réseau demandé est votre réseau principal",
-      body: "Instagram, audience vérifiée par INFLUX.",
+      body: "Instagram, audience vérifiée par INFLUXX.",
     },
     {
       title: "Une communauté dans la tranche recherchée",
@@ -215,11 +215,11 @@ const TEXTS = {
       items: [
         {
           time: "15:40",
-          text: "Votre commercial INFLUX a publié la campagne.",
+          text: "Votre commercial INFLUXX a publié la campagne.",
         },
         {
           time: "10:12",
-          text: "Vous avez envoyé la campagne à INFLUX pour validation.",
+          text: "Vous avez envoyé la campagne à INFLUXX pour validation.",
         },
       ],
     },

@@ -29,7 +29,7 @@
 ### 1.1 Besoin et objectif de la migration
 
 Remplacer **Supabase Storage** par **Cloudflare R2** (stockage objet privé compatible S3) comme seul
-moteur physique de conservation des images téléversées par les utilisateurs d'INFLUX, tout en conservant
+moteur physique de conservation des images téléversées par les utilisateurs d'INFLUXX, tout en conservant
 **Supabase** pour l'intégralité du reste (PostgreSQL managé, rôles et politiques RLS, migrations SQL,
 Supabase Auth / GoTrue) et sans modifier aucun contrat HTTP, aucun écran ni aucune règle métier des
 Lots 0 à 3bis.
@@ -364,7 +364,7 @@ Règles impératives :
 - **Sous-traitance Cloudflare :** les captures d'audience (`verification-evidence`, contenant
   potentiellement des données de tiers, `08` §I), les visuels créateurs et les logos rattachés à un
   compte constituent des données à caractère personnel. Avant l'ouverture de `production` (`21` §5.8),
-  INFLUX doit avoir accepté le DPA Cloudflare, inscrit **Cloudflare, Inc. (Cloudflare R2, juridiction UE)**
+  INFLUXX doit avoir accepté le DPA Cloudflare, inscrit **Cloudflare, Inc. (Cloudflare R2, juridiction UE)**
   au registre des traitements et mis à jour la politique de confidentialité sous validation du juriste
   (`D29`, `RU-30`).
 - **Résidence des données :** `production` utilise exclusivement la juridiction **`eu`** (`D25`).

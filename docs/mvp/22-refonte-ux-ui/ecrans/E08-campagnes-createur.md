@@ -78,12 +78,12 @@ Clés de `apps/web/src/locales/{fr,en}/campaign.json`. « X » = à écrire (exp
 | E08.2-S02 | {Atelier Sève} · Marque vérifiée · {Beauté et soins · France} | X | nouvelle |
 | E08.2-S04 | Candidatures closes depuis le {3 décembre} | X | nouvelle |
 | E08.2-S05 | L'essentiel · Candidatures · Jusqu'au {3 décembre} · dans {9} jours · Closes le {3 décembre} · Publication · Du {24 décembre} au {21 janvier} · contenus livrés avant le {18 décembre} · Contenus demandés · {Instagram : 2 Reels} · validation par la marque sous {3} jours ouvrés · Contrepartie · {Rémunération et produit} · montant à négocier avec votre commercial | X | nouvelles ; `feed.card.period.range` (Du {from} au {to}) |
-| E08.2-S06 | Ce qui vous concerne · Vous publiez dans la langue demandée · La campagne demande {le français}, l'une de vos {deux} langues de publication. · Une audience dans le pays visé · La campagne vise {la France} ; {25} % de votre audience {Instagram} y est. · Le réseau demandé est votre réseau principal · {Instagram}, audience vérifiée par INFLUX. · Des faits tirés de votre profil, jamais une note. | X | nouvelles |
+| E08.2-S06 | Ce qui vous concerne · Vous publiez dans la langue demandée · La campagne demande {le français}, l'une de vos {deux} langues de publication. · Une audience dans le pays visé · La campagne vise {la France} ; {25} % de votre audience {Instagram} y est. · Le réseau demandé est votre réseau principal · {Instagram}, audience vérifiée par INFLUXX. · Des faits tirés de votre profil, jamais une note. | X | nouvelles |
 | E08.2-S07 | Le brief · Lire la suite · Réduire | X | nouvelles |
 | E08.2-S08 | Ce qui est attendu · Messages clés · Interdits et points de vigilance | X · Key messages · Restrictions and points of care | `preview.rows.keyMessages`, `preview.rows.restrictions` |
 | E08.2-S09 | Droits et conditions · Droits d'usage · Exclusivité · Aucune · Produit · Envoyé, vous le conservez ; envoi à la charge de la marque · Langue de publication | X · Usage rights · X | `preview.rows.usageRights` ; nouvelles |
 | E08.2-S10 | La marque · Voir la page de la marque | The brand · X | `preview.brandTitle` ; nouvelle |
-| E08.2-S11 | {9} jours · pour candidater, jusqu'au {3 décembre} · La candidature ouvrira avec la messagerie. D'ici là, votre commercial INFLUX peut vous proposer à cette marque : un profil complet l'y aide. · Voir mon profil · Montant à négocier avec votre commercial INFLUX. | X | nouvelles |
+| E08.2-S11 | {9} jours · pour candidater, jusqu'au {3 décembre} · La candidature ouvrira avec la messagerie. D'ici là, votre commercial INFLUXX peut vous proposer à cette marque : un profil complet l'y aide. · Voir mon profil · Montant à négocier avec votre commercial INFLUXX. | X | nouvelles |
 | E08.2-S12 | Closes · depuis le {3 décembre} · Cette campagne n'accepte plus de candidature. · Voir les campagnes ouvertes | X | nouvelles |
 | E08.2-S13 | {9} jours · pour candidater · Closes · Campagnes ouvertes | X | nouvelles |
 
@@ -116,7 +116,7 @@ Clés de `apps/web/src/locales/{fr,en}/campaign.json`. « X » = à écrire (exp
 - **E08.2-CA05** Des faits vérifiables, jamais une note ni un tri (D11).
 - **E08.2-CA06** Brief à 640 px, retours à la ligne conservés (`whitespace-pre-line`).
 - **E08.2-CA07** Toutes les valeurs servies aujourd'hui (§8) restent lisibles ; notices divulgation et droits d'usage présentes quand elles s'appliquent.
-- **E08.2-CA08** Aucun lien ne mène hors d'INFLUX.
+- **E08.2-CA08** Aucun lien ne mène hors d'INFLUXX.
 - **E08.2-CA09** Aucun bouton « Candidater » avant le Lot 4 ; le rôle du commercial est écrit.
 - **E08.2-CA10** Barre fixe au-dessus de la barre du bas, sans recouvrir le dernier contenu, dans un repère (X11).
 

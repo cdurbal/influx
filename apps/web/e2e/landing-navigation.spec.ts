@@ -20,7 +20,7 @@ const LANDING = { fr: frLanding, en: enLanding } as const;
 const LOCALES: readonly Locale[] = ["fr", "en"];
 const WIDTHS = [1440, 375] as const;
 const HEIGHT = 900;
-const BRAND = "INFLUX";
+const BRAND = "INFLUXX";
 
 /** Back to the top with no fragment: the next entry starts from a page that has not moved. */
 async function backToTop(page: Page): Promise<void> {

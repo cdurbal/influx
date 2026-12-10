@@ -245,7 +245,7 @@ La justification du choix « schémas par domaine plutôt que schéma unique » 
 | `verification` | Demandes de vérification, codes de propriété, pièces, décisions, badges et péremption, contestations | 2 |
 | `campaigns` | Campagnes et leurs blocs, livrables, ciblage, validation | 3 |
 | `search` | Journal des recherches, impressions et rangs cliqués, sélections (shortlists) | 3 |
-| `matching` | **`introductions`**, expressions d'intérêt, brouillons, compteurs de plafonds, motifs de refus **par INFLUX et par une partie**, file de validation, **transitions autorisées**, **e-mails de mise en relation**, **blocage entre parties** | **3** *(blocage)* puis 4 |
+| `matching` | **`introductions`**, expressions d'intérêt, brouillons, compteurs de plafonds, motifs de refus **par INFLUXX et par une partie**, file de validation, **transitions autorisées**, **e-mails de mise en relation**, **blocage entre parties** | **3** *(blocage)* puis 4 |
 | `messaging` | Conversations, participants, messages, lectures, **journal des lectures par un agent et ses motifs typés**, motifs de pause, transitions d'état, signalements, détections, documents et **journal de leurs téléchargements** | 4 |
 | `backoffice` | **Catalogue des files**, politiques de SLA, **catalogue et instances d'alertes**, **demandes de double validation**, paramètres d'exploitation, notes internes, suspensions et leurs motifs, **journal des exports**, envois d'e-mails et destinataires, demandes RGPD | 1, 3, 4 puis 5 |
 
@@ -605,7 +605,7 @@ migration `0303` : les ajouter n'exige aucun changement de schéma.
 | `campaign.paused` · `campaign.closed` | `campaigns` | `campaign` | `info` | `exported` | Mise en pause, clôture (y compris automatique) |
 | `block.created` · `block.lifted` | `matching` | `party_block` | `sensitive` | **`excluded_third_party`** | Blocage entre deux parties, posé ou retiré (`10` RG28) |
 | `search.settings_changed` | `search` | `search_setting` | `sensitive` | `exported` | Modification d'un réglage de recherche ou d'une facette (`10` RG2, RG11) |
-| `search.selection_requested` | `search` | `selection_request` | `info` | `exported` | *`0325` (L3F) :* la marque demande une sélection à l'équipe INFLUX (`10` RG61, CA39) ; charge utile : `campaign_id` seul |
+| `search.selection_requested` | `search` | `selection_request` | `info` | `exported` | *`0325` (L3F) :* la marque demande une sélection à l'équipe INFLUXX (`10` RG61, CA39) ; charge utile : `campaign_id` seul |
 
 Les deux premiers étaient explicitement manquants (`09`, Impacts) ; les autres sont leurs frères de
 la même migration — un cycle de vie dont seuls deux événements sur six seraient journalisés ne
@@ -629,7 +629,7 @@ l'ajout d'un code n'exige aucun changement de schéma.
 | `introduction.claim_expired` | `matching` | `introduction` | `info` | `exported` | Verrou expiré (`claim_expiry_minutes`, alerte A3) |
 | **`introduction.reviewed`** | `matching` | `introduction` | **`sensitive`** | `exported` | **Ouverture de l'écran de décision : un rôle interne a vu deux identités non révélées** (`13` RG109, point 10). C'est le pendant de `conversation.read` pour l'amont |
 | `introduction.approved` | `matching` | `introduction` | `sensitive` | `exported` | Validation par le commercial titulaire (état 3) |
-| `introduction.rejected` | `matching` | `introduction` | `sensitive` | `exported` | **Refus A**, par INFLUX, avec le motif typé de la liste A (`13` RG83) |
+| `introduction.rejected` | `matching` | `introduction` | `sensitive` | `exported` | **Refus A**, par INFLUXX, avec le motif typé de la liste A (`13` RG83) |
 | `introduction.party_accepted` | `matching` | `introduction` | `sensitive` | `exported` | Acceptation d'une partie, avec son côté et sa version de CGU |
 | `introduction.party_declined` | `matching` | `introduction` | `sensitive` | `exported` | **Refus B**, par une partie, avec le côté et le motif de la **liste B** (`13` RG90). **Le motif n'est jamais restitué à l'autre partie, y compris depuis ce registre** |
 | **`introduction.identity_revealed`** | `matching` | `introduction` | **`critical`** | `exported` | La révélation simultanée (état 4). Le code existait déjà en exemple au §4.3 ; il est ici **inscrit dans le référentiel** |
@@ -639,7 +639,7 @@ l'ajout d'un code n'exige aucun changement de schéma.
 | `introduction.reminder_sent` | `matching` | `introduction` | `info` | `exported` | Relance J+3 ou J+6, avec la partie relancée (`13` RG92) |
 | `introduction.email_delivered` | `matching` | `introduction` | `info` | `exported` | Accusé du prestataire d'envoi, **avec le `messageId`** (`13` RG79) |
 | `introduction.email_failed` | `matching` | `introduction` | `sensitive` | `exported` | Échec définitif après rejeux : **une mise en relation sans preuve externe** (alerte A8) |
-| `introduction.batch_created` | `matching` | `introduction_batch` | `info` | `exported` | Envoi groupé d'une proposition INFLUX, avec le nombre de créateurs (`13` RG54) |
+| `introduction.batch_created` | `matching` | `introduction_batch` | `info` | `exported` | Envoi groupé d'une proposition INFLUXX, avec le nombre de créateurs (`13` RG54) |
 | `introduction.cap_reached` | `matching` | `account` | `info` | `exported` | Plafond atteint : sélection de 20, 60 propositions par jour, plafonds de candidature (`13` RG53) |
 
 > **`introduction.batch_created` porte `subject_type = 'introduction_batch'` et
@@ -758,7 +758,7 @@ alter table audit.audit_events
 pas avoir le même prédécesseur**. Même si la sérialisation par verrou venait à être contournée, une
 bifurcation de chaîne échouerait au lieu de passer inaperçue.
 
-**Ce qui rend cette table sensible :** c'est le seul élément de preuve interne d'INFLUX. Elle contient
+**Ce qui rend cette table sensible :** c'est le seul élément de preuve interne d'INFLUXX. Elle contient
 des données **pseudonymes** (identifiants de comptes, jamais de noms ni de contenus), ce qui est
 délibéré : elle survit à une suppression de compte, et elle doit pouvoir y survivre sans conserver de
 données directement identifiantes.
@@ -824,7 +824,7 @@ table sous-jacente** — c'est le piège classique, signalé par `architecte` au
 | `country_code` | `char(2)` | `not null references reference.countries(code)` | Pays déclaré à l'inscription |
 | `preferred_language` | `char(2)` | `not null references reference.languages(code)` | FR ou EN au lancement |
 | `timezone` | `text` | `not null default 'UTC'` | Pour les relances et l'affichage |
-| `display_name` | `text` | `check (length(display_name) <= 120)` | Nom affiché. Pour un agent : « Prénom » (le suffixe « — INFLUX » est ajouté à l'affichage, pas stocké) |
+| `display_name` | `text` | `check (length(display_name) <= 120)` | Nom affiché. Pour un agent : « Prénom » (le suffixe « — INFLUXX » est ajouté à l'affichage, pas stocké) |
 | `status` | `identity.account_status` | `not null default 'active'` | `active` · `suspended` · `deleted` |
 | `owner_agent_id` | `uuid` | FK composite vers un compte **interne** | **Le commercial responsable, dès le Lot 0** |
 | `is_adult_attested` | `boolean` | `not null default false` | D15 : mineurs exclus |
@@ -1129,7 +1129,7 @@ précis.* C'est la table qui rend la clause de non-contournement opposable (A5).
 | `accepted_at` | `timestamptz` | `not null` | **Quand** |
 | `nature` | `identity.acceptance_nature` | `not null default 'acceptance'` — `acceptance` · **`acknowledgement`** | **Accepter ou avoir pris connaissance** — deux actes juridiquement distincts (`12` RG104) |
 | `channel` | `identity.acceptance_channel` | `not null` — `signup` · `re_acceptance` · `introduction_screen` · **`supervision_notice_screen`** | **Par quel moyen** |
-| `introduction_id` | `uuid` | FK, nullable | Acceptation spécifique à une mise en relation (proposition INFLUX, §5.6) |
+| `introduction_id` | `uuid` | FK, nullable | Acceptation spécifique à une mise en relation (proposition INFLUXX, §5.6) |
 | `locale` | `char(2)` | `not null` | La langue dans laquelle le texte a été présenté |
 | `ip_address` | `inet` | — | Élément de preuve. **Donnée personnelle** : conservation et opportunité à valider par `expert-conformite-rgpd` (§12.2) |
 | `user_agent` | `text` | `check (length(user_agent) <= 500)` | Idem |
@@ -1611,7 +1611,7 @@ obligatoire pour qu'une demande de propriété soit approuvée.
 > `application/pdf` ; la condition **E1-9** de `03` §6.6 le refuse au MVP, et `08` RG34 tranche dans
 > le même sens : **images uniquement**. `03` est le document à veto de `expert-cybersecurite` : la
 > contrainte est resserrée, jamais assouplie. La raison tient en une phrase : un PDF est un format
-> **actif** (scripts, contenus incorporés, calques) que personne chez INFLUX ne sait désarmer au
+> **actif** (scripts, contenus incorporés, calques) que personne chez INFLUXX ne sait désarmer au
 > Lot 2, alors qu'une image est ré-encodée et débarrassée de ses métadonnées au dépôt.
 >
 > Conséquence de mise en œuvre : la restriction est portée **deux fois**, par le `CHECK` ci-dessus
@@ -1684,7 +1684,7 @@ Cinq codes chargés par la migration (`08` RG73) : `forged_evidence`, `account_c
 > retirer un badge déjà accordé sont deux actes différents, avec deux messages différents, deux
 > publics différents et deux statistiques différentes. Les fondre dans une liste unique à colonne
 > `scope` interdirait la vraie clé étrangère (§3.1) — et surtout, **`influx_error` n'a de sens que
-> du côté du retrait** : c'est le motif qui dit qu'INFLUX s'est trompé, et sa fréquence est
+> du côté du retrait** : c'est le motif qui dit qu'INFLUXX s'est trompé, et sa fréquence est
 > l'indicateur de qualité de la procédure (`08` RG74). Noyé parmi des motifs qui accusent le
 > créateur, il ne serait jamais choisi.
 
@@ -2298,7 +2298,7 @@ campagne refusée depuis garde le rattachement, son secteur ignoré. Aucune lign
 
 #### `search.selection_requests` — la demande de sélection à l'équipe (L3F, `0325`)
 
-*La demande d'une marque à l'équipe INFLUX* (`archives/jalons/l3f/modele.md` §6 ; `10` RG61, CA39 ; file 9
+*La demande d'une marque à l'équipe INFLUXX* (`archives/jalons/l3f/modele.md` §6 ; `10` RG61, CA39 ; file 9
 `team_selection`). `id uuid` PK, `advertiser_account_id` (→ `profiles.advertiser_profiles`),
 `campaign_id` (nul permis ; admise au dépôt par `search.is_admitted_campaign()`), `filters` (la forme
 de `p_filters`, **tous les critères saisis**), `language` (`preferred_language` au dépôt), `message`
@@ -2501,8 +2501,8 @@ l'objet dont tout le modèle économique dépend.
 | `id` | `uuid` | PK | — |
 | `reference` | `text` | `not null unique check (reference ~ '^MER-\d{4}-\d{6}$')` | `MER-2026-000123`. Citée dans les e-mails, les fils et la future facture |
 | `origin` | `matching.introduction_origin` | `not null`, **immuable** (déclencheur) | `brand_contact_request` · `creator_application` · `influx_proposal` |
-| `origin_reason` | `text` | `check (origin <> 'influx_proposal' or length(btrim(coalesce(origin_reason,''))) >= 10)` | **Motif écrit obligatoire** pour la proposition INFLUX |
-| **`proposal_batch_id`** | `uuid` | `check (proposal_batch_id is null or origin = 'influx_proposal')` | **Le lot d'envoi d'une proposition INFLUX** (`13` RG53 à RG59). Sans table associée, ci-dessous |
+| `origin_reason` | `text` | `check (origin <> 'influx_proposal' or length(btrim(coalesce(origin_reason,''))) >= 10)` | **Motif écrit obligatoire** pour la proposition INFLUXX |
+| **`proposal_batch_id`** | `uuid` | `check (proposal_batch_id is null or origin = 'influx_proposal')` | **Le lot d'envoi d'une proposition INFLUXX** (`13` RG53 à RG59). Sans table associée, ci-dessous |
 | `advertiser_account_id` | `uuid` | `not null` FK | — |
 | `creator_account_id` | `uuid` | `not null` FK, `check (<> advertiser_account_id)` | — |
 | `campaign_id` | `uuid` | FK, `check (origin = 'brand_contact_request' or campaign_id is not null)` | Obligatoire pour la candidature et la proposition |
@@ -2634,7 +2634,7 @@ sont des fonctions `SECURITY DEFINER`** — et elles sont **quatre**, pas une.
 
 | Moment | Fonction | Appelant | Pose `identity_revealed_at` ? | `03` |
 |---|---|---|---|---|
-| **0. Création** | `matching.open_introduction(...)` | Membre initiateur, ou agent `aal2` (proposition INFLUX) | **Non** | C(21a) |
+| **0. Création** | `matching.open_introduction(...)` | Membre initiateur, ou agent `aal2` (proposition INFLUXX) | **Non** | C(21a) |
 | **1. Décision** | `matching.approve_introduction(...)` | Agent `aal2` **titulaire du verrou** | **Non**, sauf la branche `13` RG43 | C(21b) |
 | **2. Acceptation** | `matching.record_introduction_acceptance(...)` | **La marque ou le créateur, pour lui-même** | **Non** directement | C(21c) |
 | **2bis. Refus** | `matching.record_introduction_decline(...)` | Idem, mêmes contrôles | **Jamais** | C(21c) |
@@ -2811,10 +2811,10 @@ titulaire, jamais un écran d'erreur (`intermediation-tracking` étape 3, point 
 > **C'est le manque le plus lourd de conséquence des deux documents du Lot 4.** `13` RG82 établit
 > qu'il existe **deux refus distincts**, à deux moments, par deux acteurs, avec deux listes de motifs
 > et deux messages. Le modèle n'en connaissait qu'un. En l'état, un refus de partie se serait rangé
-> dans la liste A — celle d'INFLUX — et **toute statistique de refus aurait été fausse, dans les deux
-> sens** : des refus attribués à INFLUX qu'il n'a pas prononcés, et des refus de parties invisibles.
+> dans la liste A — celle d'INFLUXX — et **toute statistique de refus aurait été fausse, dans les deux
+> sens** : des refus attribués à INFLUXX qu'il n'a pas prononcés, et des refus de parties invisibles.
 
-| | **Refus A — INFLUX refuse** | **Refus B — une partie refuse** |
+| | **Refus A — INFLUXX refuse** | **Refus B — une partie refuse** |
 |---|---|---|
 | Quand | Avant validation, dans la file (`in_review` → `rejected`) | **Après** validation, à l'écran d'acceptation (`approved` non révélée → `rejected`) |
 | Support | `rejection_reason_code` → `matching.rejection_reasons` (**liste A**) | `rejection_reason_code = 'declined_by_party'` **plus** `declining_side`, `decline_reason_code` → `matching.decline_reasons` (**liste B**) |
@@ -2840,7 +2840,7 @@ create type matching.party_side as enum ('advertiser', 'creator');
 
 comment on table matching.decline_reasons is
   'LISTE B : motifs de refus d''une mise en relation PAR UNE PARTIE sollicitee (13 RG87).
-   DISTINCTE de matching.rejection_reasons (liste A), qui porte les refus decides par INFLUX.
+   DISTINCTE de matching.rejection_reasons (liste A), qui porte les refus decides par INFLUXX.
    Les confondre produirait le pire des malentendus : un createur qui croit avoir ete rejete par
    une marque qui n''a jamais rien vu de lui (13 RG82).';
 
@@ -2848,7 +2848,7 @@ comment on column matching.introductions.decline_reason_code is
   'Motif de refus choisi par la partie sollicitee (liste B).
    *** JAMAIS COMMUNIQUE A L''AUTRE PARTIE, SOUS AUCUNE FORME, Y COMPRIS AGREGEE (13 RG88). ***
    L''autre partie recoit exactement ceci, et rien d''autre :
-   « INFLUX n''a pas pu ouvrir cette mise en relation. »
+   « INFLUXX n''a pas pu ouvrir cette mise en relation. »
    Elle n''apprend NI le motif, NI qui a refuse, NI que l''autre avait accepte.
    Aucune route de apps/api servant un role membre ne selectionne cette colonne, ni declining_side,
    ni decline_comment, ni declined_by_account_id, ni declined_at : ces cinq colonnes sont lues par
@@ -2888,7 +2888,7 @@ select coalesce(d.code, r.code) as reason_code,
 **Le contrôle « autre » sous 10 %** (`13` RG86) se lit sur la même requête, par liste : c'est le
 signal que la liste est incomplète, et il ne veut rien dire si les deux listes sont mélangées.
 
-#### `proposal_batch_id` — le lot d'une proposition INFLUX, sans table de lot (`13` écart 3)
+#### `proposal_batch_id` — le lot d'une proposition INFLUXX, sans table de lot (`13` écart 3)
 
 `13` RG54 : le commercial sélectionne jusqu'à 20 créateurs et envoie **en une seule action** ; RG55
 affiche « N mises en relation distinctes seront créées ». Chacune est bien une mise en relation
@@ -2939,7 +2939,7 @@ select i.proposal_batch_id,
 
 `13` RG102 et RG103 tranchent un écart avec la skill `intermediation-tracking`, et le modèle suit :
 **une mise en relation validée mais non révélée reste réversible** vers refusée par une partie,
-retirée, ou clôturée sans suite. C'est même le **cas nominal** de la proposition INFLUX — on valide
+retirée, ou clôturée sans suite. C'est même le **cas nominal** de la proposition INFLUXX — on valide
 d'abord, on demande ensuite. Sans cette réversibilité, un refus de partie après validation n'a
 **nulle part où aller**.
 
@@ -3107,7 +3107,7 @@ discussion ; il est tranché.
 #### `matching.introduction_emails` — la preuve qui sort du système (`13` écart 8)
 
 `13` RG78 et RG79 : l'e-mail de confirmation de mise en relation est **la preuve la plus forte et la
-moins chère** du dispositif, précisément parce qu'il **sort** du système d'INFLUX — copie chez le
+moins chère** du dispositif, précisément parce qu'il **sort** du système d'INFLUXX — copie chez le
 prestataire d'envoi, chez les deux fournisseurs de messagerie, souvent chez les parties elles-mêmes,
 et **aucune de ces copies n'est sous notre contrôle**. Encore faut-il pouvoir les retrouver : sans le
 `messageId` renvoyé par le prestataire, **le lien entre notre registre interne et la preuve détenue
@@ -3646,7 +3646,7 @@ Trois points structurants :
    se supprime**. Pas d'`updated_at`, pas de `deleted_at`.
 2. **Les messages système ne stockent aucun texte** : un code et des paramètres
    (`{"agent_display_name":"Thomas","joined_at":"…"}`), rendus dans la langue du lecteur. Stocker
-   « Thomas — INFLUX a rejoint la conversation » condamnerait le bilinguisme (R8).
+   « Thomas — INFLUXX a rejoint la conversation » condamnerait le bilinguisme (R8).
 3. **Aucune pièce jointe.** Il n'existe **aucune colonne** de fichier sur cette table : l'interdiction
    est structurelle, pas une règle d'écran (`messaging-spec` règle 21).
 
@@ -4870,7 +4870,7 @@ un acte délibéré, écrit, relu et versionné, exécuté par le seul rôle de 
 | **`cancellation_reason_code`**, **`cancelled_at`** | — | FK **`billing.cancellation_reasons`** — l'annulation n'est **pas** un échec commercial (`14` E5) |
 | **`stalled_since`** | `timestamptz` | **Attribut, pas état** (`14` E6). Alimenté par la tâche quotidienne |
 | **`disputed_since`**, `disputed_note`, **`disputed_resolved_at`** | — | **Attributs, pas état** (`14` E6) : un litige ne doit **jamais** effacer l'information « signé » |
-| **`estimated_external_amount_minor`** | `bigint` | **Montant estimé de la *collaboration* conclue hors INFLUX** — jamais d'une commission (`14` E9) |
+| **`estimated_external_amount_minor`** | `bigint` | **Montant estimé de la *collaboration* conclue hors INFLUXX** — jamais d'une commission (`14` E9) |
 | **`estimated_confidence`** | `billing.estimate_confidence` | `faible` · `moyenne` · `elevee` |
 | **`estimated_source`** | `text` | D'où vient l'estimation (déclaration, capture publique, dire du commercial) |
 | `created_at`, `updated_at` | `timestamptz` | `not null` |
@@ -4971,7 +4971,7 @@ comment on column billing.deals.amount_tax_basis is
    inconnue est autorisee AVANT la signature et interdite apres (deals_signed_requires_tax_basis).';
 
 comment on column billing.deals.estimated_external_amount_minor is
-  'Montant estime de la COLLABORATION conclue hors INFLUX (14 E9, RG95).
+  'Montant estime de la COLLABORATION conclue hors INFLUXX (14 E9, RG95).
    *** JAMAIS UNE COMMISSION, JAMAIS CONVERTI EN CREANCE. *** Aucun taux ne lui est applique,
    nulle part. C''est une mesure du contournement, pas une facture : l''y transformer serait
    reclamer une somme sur une imputation non prouvee.
@@ -5201,7 +5201,7 @@ confirmation différée ; `check (recipient_count <= …)` contrôlé par décle
 |---|---|---|
 | `status` | `backoffice.email_send_status` | `not null` — **huit valeurs** (`16` RG6) : `draft` · `pending_confirmation` · `scheduled` · `sending` · `sent` · `partially_sent` · `cancelled` · `blocked`. Transitions portées par `email_send_transitions` + déclencheur |
 | **`cancelled_at`, `cancelled_by_account_id`, `cancel_reason_code`** | — | `check ((status = 'cancelled') = (cancelled_at is not null))`. Trois causes : annulation humaine, **interrupteur d'urgence**, expiration |
-| **`recipient_count_source`** | `backoffice.count_source` | `not null` — **`counted`** (INFLUX a compté) · **`brevo_declared`** (chiffre annoncé par Brevo, `16` RG43) |
+| **`recipient_count_source`** | `backoffice.count_source` | `not null` — **`counted`** (INFLUXX a compté) · **`brevo_declared`** (chiffre annoncé par Brevo, `16` RG43) |
 | **`recipient_count_at`** | `timestamptz` | Horodatage du comptage — un volume sans date ne veut rien dire |
 | **`final_recipient_count`, `final_count_at`** | — | **Le volume recalculé à la fin de la fenêtre d'annulation** (`16` RG28 à RG31, écart 7). L'écart avec `recipient_count` **bloque** l'envoi au-delà du seuil (alerte AL47) |
 | **`manual_country_code`** | `char(2)` | FK `reference.countries` — **pays déclaré** de la source 3 |
@@ -5242,7 +5242,7 @@ comment on column backoffice.email_sends.final_recipient_count is
    et personne ne doit decouvrir apres coup qu''elle a ecrit a trois fois plus de monde.';
 
 comment on column backoffice.email_sends.recipient_count_source is
-  'brevo_declared = chiffre ANNONCE PAR BREVO, non verifie par INFLUX (16 RG43).
+  'brevo_declared = chiffre ANNONCE PAR BREVO, non verifie par INFLUXX (16 RG43).
    Il doit etre affiche avec cette mention, en toutes lettres. Confondre un chiffre verifie et
    un chiffre declare est la facon la plus simple de croire qu''on maitrise un volume.';
 
@@ -5288,7 +5288,7 @@ comment on column backoffice.email_send_recipients.email_address is
    surface de fuite de plus dans une table exportable.
    NON NULLE pour manual_entry seulement : il n''existe alors AUCUN compte a designer, et
    l''adresse EST la donnee de l''envoi.
-   VIDE pour brevo_segment : aucun destinataire de segment n''entre dans la base INFLUX,
+   VIDE pour brevo_segment : aucun destinataire de segment n''entre dans la base INFLUXX,
    ni adresse, ni personne, ni compteur individuel (16 RG44).';
 
 comment on constraint recipients_never_for_brevo_segment on backoffice.email_send_recipients is
@@ -5346,7 +5346,7 @@ comment on index backoffice.email_recipients_one_solicitation_idx is
 ```sql
 comment on column backoffice.email_templates.content_sha256 is
   'Empreinte du contenu au moment de la validation (16 RG69). RECALCULEE AVANT CHAQUE ENVOI :
-   un modele heberge chez Brevo peut y etre modifie sans qu''INFLUX en sache rien — c''est la
+   un modele heberge chez Brevo peut y etre modifie sans qu''INFLUXX en sache rien — c''est la
    faiblesse assumee de RG67. En cas d''ecart, l''envoi est REFUSE, le modele repasse en draft,
    et l''alerte AL46 part a l''administrateur. On ne discute pas d''un texte qu''on n''a pas relu.';
 
@@ -5358,7 +5358,7 @@ comment on column backoffice.email_templates.locales_complete is
 
 comment on table backoffice.email_templates is
   'Bibliotheque des modeles (16 RG65). OU VIT LE TEXTE depend de la nature, et ce n''est pas une
-   incoherence : transactionnel = fichiers de traduction d''INFLUX, versionnes dans le depot,
+   incoherence : transactionnel = fichiers de traduction d''INFLUXX, versionnes dans le depot,
    Brevo n''assure que le transport (04 R8) ; marketing et prospection = modeles Brevo,
    references ici — exiger un deploiement pour changer une accroche tuerait l''usage.
    Cette table porte la REFERENCE et la PREUVE dans les deux cas, jamais le corps du message.';
@@ -5377,7 +5377,7 @@ comment on table backoffice.brevo_allowed_segments is
    c''est exactement le trou que l''arbitrage A4 cherchait a fermer.
    has_cadence_exclusion = false rend le segment NON SELECTIONNABLE : sur un segment Brevo, la
    cadence est portee cote Brevo (RG46), et un segment qui ne la porte pas ne l''applique pas.
-   C''est le seul endroit du dispositif ou INFLUX delegue une regle qu''il ne peut pas verifier,
+   C''est le seul endroit du dispositif ou INFLUXX delegue une regle qu''il ne peut pas verifier,
    et il le dit a chaque envoi (RG82).';
 ```
 
@@ -5817,7 +5817,7 @@ Les cases les plus significatives : **l'annonceur n'a aucun droit sur `creator_i
 |---|---|---|
 | **Tables séparées** | **Retenue** | C'est la seule forme où « aucun `GRANT` au rôle annonceur » est littéralement vrai. Les deux objets ont des cycles de vie différents (la vitrine est publiée et modérée, l'identité ne l'est pas), des volumes de mise à jour différents, et des politiques simples à écrire et à tester |
 | Table + vue `security_invoker = true` | **Écartée** | Une vue `security_invoker` s'exécute avec **les droits de l'appelant** : l'annonceur aurait besoin d'un `SELECT` sur la table identifiante sous-jacente. On retomberait sur « un droit existe, mais une politique le restreint » — précisément ce que l'architecture refuse. Une vue **sans** `security_invoker` contournerait la RLS : pire encore |
-| Vue matérialisée | **Écartée** | PostgreSQL **n'applique pas la RLS sur une vue matérialisée** ; il faudrait la protéger par des droits seuls. S'y ajoutent la fraîcheur (un badge retiré resterait visible jusqu'au rafraîchissement — inacceptable pour une donnée qui engage la responsabilité d'INFLUX), le verrou du rafraîchissement, et l'obligation d'un index unique pour `REFRESH CONCURRENTLY`. Aucun gain : au volume du pilote, la lecture des tables est déjà instantanée |
+| Vue matérialisée | **Écartée** | PostgreSQL **n'applique pas la RLS sur une vue matérialisée** ; il faudrait la protéger par des droits seuls. S'y ajoutent la fraîcheur (un badge retiré resterait visible jusqu'au rafraîchissement — inacceptable pour une donnée qui engage la responsabilité d'INFLUXX), le verrou du rafraîchissement, et l'obligation d'un index unique pour `REFRESH CONCURRENTLY`. Aucun gain : au volume du pilote, la lecture des tables est déjà instantanée |
 
 **Précision par rapport au document `02` : il y a trois objets, pas deux** (§5.2). L'objet
 intermédiaire, `creator_social_accounts`, est celui que la révélation ouvre — sur un sous-ensemble de
@@ -5950,7 +5950,7 @@ le million de lignes.
 **L'honnêteté due, une fois pour toutes.** Le propriétaire du projet Supabase peut désactiver un
 déclencheur, restaurer une sauvegarde ou détruire la table. **Aucune construction en base ne protège
 contre celui qui détient la base.** Cette garantie protège contre le code, contre une migration
-distraite et contre un agent — pas contre INFLUX lui-même. C'est exactement ce que dit
+distraite et contre un agent — pas contre INFLUXX lui-même. C'est exactement ce que dit
 `01-intermediation-courtee.md` §M4 (« preuve auto-produite »). **Parade à coût nul, recommandée :**
 publier chaque mois `chain_checks.head_row_hash` hors de la base (e-mail au fondateur, journal
 Railway archivé). Une empreinte de 64 caractères envoyée à un tiers le 1er de chaque mois transforme
@@ -6139,7 +6139,7 @@ les préparer serait inventer.
 | Compte actif | `identity.accounts`, `profiles.*` | Vie du compte + **3 ans** d'inactivité | `last_seen_at` | Un créateur inactif 3 ans n'est plus une offre commerciale |
 | Preuves d'acceptation | `identity.terms_acceptances`, `identity.consent_events` | **5 ans** après la fin de la relation | `deleted_at` du compte | Preuve du consentement et de l'acceptation des CGU (durée usuelle de prescription) |
 | Pièces de vérification | `verification.evidence_files` | **45 jours** après la décision *(fondateur, 2026-11-01, `08` Q2)* | `decided_at` | La pièce n'a plus de raison d'être une fois le constat saisi. C'est le constat qui vaut, pas la pièce (`profile-verification` règle 27). Objet R2 `${R2_BUCKET_PREFIX}verification-evidence` sans versioning ni expiration côté R2, supprimé par `storage_purge` (`D90`) |
-| Badges et décisions | `verification.badges`, `verification_requests` | **3 ans** | `decided_at` ; *depuis L2F (`0230`), pour un badge fini (`expired`, `revoked`, `replaced`), `ended_at`* | Historique de responsabilité : INFLUX répond de ce qu'il a affirmé. *L2F : à `findings_retention_days`, la ligne du badge fini est gardée, ses chiffres, valeurs déclarées, période et référence sont effacés (handle `[deleted]`, `findings_erased_at`) ; pièces `purged` et codes supprimés ; textes des contestations, retraits et entrées de la file 6 vidés sur lignes closes (`ops.purge_verification_findings()`)* |
+| Badges et décisions | `verification.badges`, `verification_requests` | **3 ans** | `decided_at` ; *depuis L2F (`0230`), pour un badge fini (`expired`, `revoked`, `replaced`), `ended_at`* | Historique de responsabilité : INFLUXX répond de ce qu'il a affirmé. *L2F : à `findings_retention_days`, la ligne du badge fini est gardée, ses chiffres, valeurs déclarées, période et référence sont effacés (handle `[deleted]`, `findings_erased_at`) ; pièces `purged` et codes supprimés ; textes des contestations, retraits et entrées de la file 6 vidés sur lignes closes (`ops.purge_verification_findings()`)* |
 | Messages | `messaging.messages` | **3 ans** après la clôture de la conversation | `closed_at` | Preuve d'une négociation d'où peut naître une créance V2 (D29) |
 | Journal des lectures | `messaging.conversation_access_log` | **3 ans** | `accessed_at` | Contrepartie de la supervision annoncée (A10) : elle doit être vérifiable aussi longtemps que les échanges |
 | **Documents et téléchargements** | `messaging.documents`, **`messaging.document_downloads`** | **3 ans** après la clôture de la conversation | `closed_at` du fil | **Même durée que les messages** : un brief transmis fait partie de la négociation. Les octets sortent du stockage objet (R2 si ouvert au Lot 4, `D90`) à la même échéance, le journal des téléchargements reste pendant la même durée |
@@ -6148,7 +6148,7 @@ les préparer serait inventer.
 | **Instances d'alerte** | **`backoffice.alert_instances`** | **24 mois** | `closed_at` | Assez pour régler les seuils sur une saisonnalité complète (`15` RG67), pas assez pour constituer un dossier sur une personne |
 | **Journal des exports** | **`backoffice.exports`** | **Sans purge** | — | Il **vit dans le registre** (`export.produced`) : purger la table sans purger le registre créerait une incohérence, et purger le registre est interdit (`01` M4) |
 | **Encaissements** | **`billing.commission_receipts`** | **10 ans** | `received_on` | Même régime que les affaires : pièce comptable. **Aucune suppression physique** (R6) |
-| **Envois d'e-mails** | **`backoffice.email_sends`, `backoffice.email_send_recipients`** | **3 ans** | `created_at` | `16` RG112, écart 11. Même justification que `introduction_emails` : prouver **à qui** INFLUX a écrit, **sur quelle base légale** et **avec quel modèle**, aussi longtemps qu'une réclamation est possible. **Valeur d'attente** (`16` Q5), veto `expert-conformite-rgpd` |
+| **Envois d'e-mails** | **`backoffice.email_sends`, `backoffice.email_send_recipients`** | **3 ans** | `created_at` | `16` RG112, écart 11. Même justification que `introduction_emails` : prouver **à qui** INFLUXX a écrit, **sur quelle base légale** et **avec quel modèle**, aussi longtemps qu'une réclamation est possible. **Valeur d'attente** (`16` Q5), veto `expert-conformite-rgpd` |
 | **Compteurs de débit d'authentification** | **`identity.auth_request_throttle`** | **30 jours** | `expires_at` | Compteur d'exploitation, pas historique. Au-delà, une fenêtre glissante n'a plus d'usage — et l'on garderait l'empreinte d'adresses que nous ne connaissons pas |
 | **Sessions** | **`identity.sessions`** | Session **membre** : **90 jours** après sa fin ; session **backoffice** : **12 mois** après sa fin ; toutes supprimées à l'anonymisation du compte (§9.2) | fin = `revoked_at`, sinon la première des deux échéances | Avis de conformité du J3, RG-J3-4 : 90 jours couvrent le signal « nouveau navigateur » (30 jours) ; 12 mois tracent les accès privilégiés. Purge par le worker (E-4) |
 | **Codes de secours** | **`identity.mfa_recovery_codes`** | **12 mois** après consommation ou révocation ; un code utilisable est gardé tant qu'il l'est | `consumed_at`, `revoked_at` | *Proposition du 2026-09-28, veto `expert-conformite-rgpd`.* Empreintes seules ; même durée que les sessions du backoffice qu'elles ont ouvertes |
@@ -6156,13 +6156,13 @@ les préparer serait inventer.
 | **Anti-rejeu du TOTP** | **`identity.totp_replay_guards`** | **120 secondes** | `created_at` | Effacé par `identity.accept_totp_code()` elle-même (EC-39, EC-53) |
 | **Utilisateurs Supabase Auth orphelins** | *(schéma `auth`, hors de nos tables)* | **24 heures** | Création | Conséquence de la création inconditionnelle d'utilisateur (`02` §18.5) — procédure au §9.3 |
 | **Journal transactionnel** | **`leads.transactional_sends`** | **13 mois** pour une ligne **avec compte** ; **ligne entière supprimée après 30 jours** si elle n'a **pas de compte** (adresse en clair, RG-J3-6) | `created_at` | Diagnostic d'exploitation, pas preuve : assez pour couvrir une saisonnalité complète de délivrabilité, et bien moins que les envois marketing. Ne contient **ni corps, ni code** |
-| **Suspensions** | `backoffice.account_suspensions` | **5 ans** après la levée | `ended_at` | Une suspension est une décision opposable : le titulaire peut la contester, et INFLUX doit pouvoir l'expliquer |
+| **Suspensions** | `backoffice.account_suspensions` | **5 ans** après la levée | `ended_at` | Une suspension est une décision opposable : le titulaire peut la contester, et INFLUXX doit pouvoir l'expliquer |
 | Incidents de délivrance | `identity.email_delivery_incidents` | **24 mois** | `occurred_at` | Diagnostic d'un compte fermé et suivi de la réputation d'envoi ; au-delà, sans usage |
 | Journal des recherches | `search.search_queries`, `search_impressions`, `impression_reasons`, `creator_exposures` | **12 mois** | `created_at` | Double finalité (anti-aspiration, amélioration produit) ; au-delà, l'intérêt décroît vite. *L3E (`0318`, `archives/jalons/l3e/modele.md` §9) : export de la marque `advertiser_profile.creator_searches` (instant, filtres, tri, page, issue, tranche du nombre ou nul, blocage k, titre de la campagne), jamais le nombre exact, une impression, une raison, une exposition ni un créateur servi ; le créateur ne reçoit aucune impression (RG8). À l'effacement, **supprimés** : recherches de la marque avec leurs impressions et raisons, impressions et raisons d'un créateur dans toute recherche, son exposition. Purge au Lot 6 avec L3DS-2* |
 | Sélections d'une marque | `search.shortlists`, `shortlist_items` | *Non fixée : Lot 6, veto RGPD* | — | *`0318` : exportées à la marque (nom, titre de la campagne, date, créateurs par alias avec date et note, seuls alias de son export) ; supprimées avec la marque effacée, la place d'un créateur effacé retirée de toute sélection* |
 | Ouvertures de profil | `search.profile_openings` (L3F, `0323`) | **12 mois** (hypothèse, comme le journal des recherches) | `created_at` | *`0325` : jamais exportées (comme les impressions) ; à l'effacement, **supprimées** pour la marque qui a ouvert comme pour le créateur ouvert. Purge au Lot 6* |
 | Demandes de sélection à l'équipe | `search.selection_requests` (L3F, `0325`) | **12 mois après la clôture** (hypothèse, veto RGPD du Lot 6) | clôture (L3G) | *Exportées à la marque `advertiser_profile.selection_requests` (instant, filtres, titre de la campagne, langue, message, état ; jamais l'identifiant ni le délai) ; supprimées avec la marque effacée. Purge au Lot 6* |
-| Blocages entre parties | `matching.party_blocks` | *Non fixée : Lot 6, veto RGPD* | — | *`0318` : à l'export, les seuls blocages **posés par le membre** (l'autre partie par alias ou nom de marque, motif, commentaire, dates), jamais un blocage posé contre lui, par INFLUX, ni qui l'a levé (RG30) ; `block.*` hors journal d'activité (`excluded_third_party`). À l'effacement, tout blocage d'une paire du compte est **supprimé**, quel qu'en soit l'auteur (EC-L3E-05-3)* |
+| Blocages entre parties | `matching.party_blocks` | *Non fixée : Lot 6, veto RGPD* | — | *`0318` : à l'export, les seuls blocages **posés par le membre** (l'autre partie par alias ou nom de marque, motif, commentaire, dates), jamais un blocage posé contre lui, par INFLUXX, ni qui l'a levé (RG30) ; `block.*` hors journal d'activité (`excluded_third_party`). À l'effacement, tout blocage d'une paire du compte est **supprimé**, quel qu'en soit l'auteur (EC-L3E-05-3)* |
 | Lectures du fil et des fiches de campagne | `search.creator_campaign_reads` (L3D, `0314`) | **12 mois** (hypothèse, comme le journal des recherches) | `read_at` | Contrepartie de l'ouverture du fil (`11` RG22) et anti-aspiration (CA18). Purge livrée avec celle du journal des recherches, **au plus tard au Lot 6** (aucune ligne n'a 12 mois avant) ; à l'effacement, les lignes du compte sont **supprimées**, aucune survie pseudonymisée ; durée soumise au veto RGPD du Lot 6 |
 | File de synchronisation | `leads.outbox_events` | `succeeded` : **30 jours** · `failed` : jusqu'à traitement | `completed_at` | Document `02` §6 |
 | Affaires | `billing.deals`, `deal_field_changes` | **10 ans** | `created_at` | Obligation comptable dans la plupart des pays visés. **Aucune suppression physique** (R6) |
@@ -6205,7 +6205,7 @@ confidentialité dès le Lot 1** :
 
 | Ce qui survit | Sous quelle forme | Pourquoi |
 |---|---|---|
-| **La mise en relation** (`matching.introductions`) | Identifiants de comptes, pays au jour des faits, dates, référence `MER-…`. **Aucun nom** | Preuve d'intermédiation : elle fonde la créance éventuelle de la V2 et la défense d'INFLUX en cas de litige |
+| **La mise en relation** (`matching.introductions`) | Identifiants de comptes, pays au jour des faits, dates, référence `MER-…`. **Aucun nom** | Preuve d'intermédiation : elle fonde la créance éventuelle de la V2 et la défense d'INFLUXX en cas de litige |
 | **L'examen du profil** (`profiles.advertiser_review_entries`) | Identifiants, type, état, dates, code du motif ; **aucun texte** (L2C, `0207`, `l2c/file.md` A1) | Trace d'une décision humaine (`06` RG6) ; à l'export : jamais le commentaire interne, un agent ni le verrou |
 | **L'affaire** (`billing.deals`) | Montants, devise, dates, commercial responsable | Obligation comptable. Un euro encaissé doit rester rattaché à un acte |
 | **Le registre** (`audit.audit_events`) | Identifiants et codes | Intégrité de la chaîne. Retirer une ligne casse toutes les suivantes |
@@ -6241,7 +6241,7 @@ bonne décision : un `if (compte existe)` réintroduirait une différence de dur
 l'on protège**, qu'aucun plancher de réponse ne masquerait dans la queue de distribution.
 
 **La conséquence est mécanique :** *toute* adresse essayée, y compris au hasard par un robot, laisse
-un utilisateur dans le schéma `auth` de Supabase — sans jamais devenir un compte INFLUX.
+un utilisateur dans le schéma `auth` de Supabase — sans jamais devenir un compte INFLUXX.
 
 | Quoi | Utilisateurs `auth.users` **sans ligne `identity.accounts`** correspondante |
 |---|---|
@@ -6351,7 +6351,7 @@ mesure le demandera, pas avant (R9).
 | `interest_submissions (submitted_by_account_id, created_at desc)` | « Mes candidatures » côté créateur, et le décompte de la seconde chance après un refus corrigible (`11` RG67) |
 | `application_drafts (expires_at)` | **Purge quotidienne** des brouillons abandonnés. Sans lui, la tâche balaie toute la table chaque nuit |
 | `introductions (campaign_id, status) where origin = 'creator_application'` | Reconstruction et contrôle du compteur `active_applications_count` (`11` P3), et statistiques de candidature par campagne |
-| **`introductions (proposal_batch_id) where proposal_batch_id is not null`** | **Suivi d'un envoi groupé** : « mes propositions de la semaine, par lot, avec leur taux d'acceptation » (`13` RG54 à RG59). Index partiel : seules les propositions INFLUX y entrent |
+| **`introductions (proposal_batch_id) where proposal_batch_id is not null`** | **Suivi d'un envoi groupé** : « mes propositions de la semaine, par lot, avec leur taux d'acceptation » (`13` RG54 à RG59). Index partiel : seules les propositions INFLUXX y entrent |
 | **`introduction_emails (introduction_id) where status = 'failed'`** | **Alerte A8** : les mises en relation sans preuve externe. Doit rester vide — l'index ne coûte donc presque rien (`13` RG80) |
 | **`introduction_emails (introduction_id, recipient_account_id) where email_kind = 'reveal_confirmation'`** **unique** | Une seule confirmation de révélation par destinataire : contrainte, pas optimisation |
 | **`introduction_emails (provider_message_id)`** **unique** | Idempotence du webhook d'accusé de réception, et recherche depuis une réclamation (« retrouvez-moi cet e-mail ») |
@@ -6487,7 +6487,7 @@ La ligne vivante reste la source de vérité ; l'instantané est une preuve.
 | **0137** | **`privacy_minimal_execution`** | *J8, commit 8 (E-5).* `request_executions`, `data_exports` (7 j, 3 téléchargements, purge E-4) ; approbation 2V + R ; `execute_request()` (export depuis la base, anonymisation §9.2 sur les tables du Lot 1, `account.deleted` vers Brevo et Apollo), clôture | **Non** dès la première exécution réelle (anonymisation) |
 | **0138** | **`backoffice_screen_reads`** | *J8, commit 9.* `backoffice_session_state()` (J3S-6), `agent.new_browser` à la connexion backoffice (B-7, EC-43), `new_browser_sign_ins()` (admin) | Oui avant toute ligne réelle |
 | **0150** | **`privacy_member_authorised_erasure`** | *D72, hors jalon.* `request_executions.authorised_by` (`admin_dual_control` ou `member_fresh_code`), approbateur et double validation nullables sous CHECK ; `identity.submit_member_erasure()` ; `pending_work()`, `execute_request()`, `complete_request()` recréées (demande `access` ouverte close, e-mail `privacy.erasure_completed`) ; `read_erasure_notification_subject()` | **Non** avant la première exécution réelle |
-| **0139–0149** | *D68, D69, J9* | `0139` identifiants de listes Brevo des variables du worker (D68) ; `0140` e-mails de la file rédigés par INFLUX (D69) ; `0141` `apollo_excluded_countries` ; `0142` R liée à la session, RLS `member_invitations`, `admin_role_grants()` ; `0143` seau `backoffice_reauth_ip` ; `0144` réauthentification liée à la session, orphelin GoTrue ; `0145` garde RG163 et journal `settings.changed` par déclencheur (contexte `influx.sync_setting_change`, `05` RG163) ; `0146` configuration manquante = échec incident, rattrapage RG161 ; `0147` surveillance active (battement, sonde, alertes AL49 à AL63) ; `0148` lectures `backoffice.ops_*` de l'écran « Santé technique » ; `0149` lecture de `reference.countries` par `influx_identity_definer`. Détail : en-tête de chaque fichier | Voir l'en-tête |
+| **0139–0149** | *D68, D69, J9* | `0139` identifiants de listes Brevo des variables du worker (D68) ; `0140` e-mails de la file rédigés par INFLUXX (D69) ; `0141` `apollo_excluded_countries` ; `0142` R liée à la session, RLS `member_invitations`, `admin_role_grants()` ; `0143` seau `backoffice_reauth_ip` ; `0144` réauthentification liée à la session, orphelin GoTrue ; `0145` garde RG163 et journal `settings.changed` par déclencheur (contexte `influx.sync_setting_change`, `05` RG163) ; `0146` configuration manquante = échec incident, rattrapage RG161 ; `0147` surveillance active (battement, sonde, alertes AL49 à AL63) ; `0148` lectures `backoffice.ops_*` de l'écran « Santé technique » ; `0149` lecture de `reference.countries` par `influx_identity_definer`. Détail : en-tête de chaque fichier | Voir l'en-tête |
 | **Lot 2** | | | |
 | 0201 | `reference_taxonomies` | `topics`, `networks`, `formats`, `sectors`, `usage_rights`, `audience_bands`, **`engagement_bands`**, **`age_bands`** (`check (min_age >= 18)`), **`audience_genders`**, **`editorial_tones`**, **`publication_frequencies`**, **`regions`**, `price_bands` **avec ses bornes nettes et son `REVOKE`** | Oui |
 | 0202 | `profiles_advertiser_full` | **Extension** de `advertiser_profiles` (colonnes du Lot 2, toutes nullables, aucune donnée à migrer) + `advertiser_contact_details` | Oui |
@@ -6683,7 +6683,7 @@ l'interface Supabase. Le rôle qui applique les migrations est **le propriétair
 
 | # | Point | Pourquoi c'est à vous |
 |---|---|---|
-| 1 | **Rien ne se supprime vraiment.** Un compte supprimé devient anonyme, mais la mise en relation, l'affaire, les messages et le journal **restent**, sous une forme qui ne porte plus de nom. C'est ce qui protège INFLUX en cas de contestation — et cela **doit être écrit dans la politique de confidentialité dès la première mise en ligne** | C'est une promesse faite à vos utilisateurs, pas un réglage technique |
+| 1 | **Rien ne se supprime vraiment.** Un compte supprimé devient anonyme, mais la mise en relation, l'affaire, les messages et le journal **restent**, sous une forme qui ne porte plus de nom. C'est ce qui protège INFLUXX en cas de contestation — et cela **doit être écrit dans la politique de confidentialité dès la première mise en ligne** | C'est une promesse faite à vos utilisateurs, pas un réglage technique |
 | 2 | **La table des taux de commission est créée et verrouillée.** Personne ne peut y écrire depuis l'application : la remplir, en V2, exigera une modification de la base relue et validée | C'est le garde-fou qui garantit qu'aucun « 35 % » ne se glissera quelque part dans le code d'ici là |
 | 3 | **Le registre de preuve protège contre le code, pas contre vous.** Celui qui détient le projet Supabase peut tout effacer. Parade gratuite proposée : **recevoir chaque mois par e-mail l'empreinte de tête du registre** (64 caractères). Un tiers en détient alors une copie datée | Cela transforme une preuve interne en preuve difficilement contestable, pour zéro euro. À accepter ou à refuser |
 | 4 | **D41, D39 et D40 sont intégrées** (2026-09-18). Ce qu'il faut en retenir : le double rôle reste **fermé** au MVP, mais la porte est posée et son ouverture est chiffrée à **8 à 12 jours** au lieu de 3 à 5 semaines (**§5.1.1**) ; le délai de la file est **1 jour ouvré**, réglable sans déploiement ; les coordonnées d'une marque sont désormais **masquées jusqu'à la mise en relation**, comme celles d'un créateur — *et, depuis D46 (2026-09-24), l'e-mail, le téléphone et la page de contact ne sont jamais servis à un membre (§12.11)* | Ce sont vos arbitrages : ce paragraphe est là pour que vous puissiez vérifier qu'ils ont été compris comme vous les avez posés |
@@ -6766,7 +6766,7 @@ pour que le modèle ne comporte pas de manque, et chacun peut être rouvert par 
 | 3 | **Un échec de cause (b) ne doit pas consommer le quota par adresse** (`02` §18.5, corollaire) | Écrit en commentaire sur `denied_count`, **non implémenté en contrainte** : c'est une règle du code appelant, la base ne sait pas d'où vient l'incrément. Sinon une panne de trois minutes chez Brevo verrouille un quart d'heure ceux qui ont réessayé — **la panne survivrait à la panne** | **`expert-cybersecurite`** |
 | 4 | **Empreinte plutôt qu'adresse en clair** dans `auth_request_throttle` | **Empreinte avec poivre serveur.** Une table de compteurs en clair serait un annuaire des adresses sollicitées, **y compris celles qui n'auront jamais de compte**. Le poivre doit vivre en variable d'environnement, jamais en base — sans quoi l'empreinte ne protège de rien | **`expert-cybersecurite`** (skill `env-secrets`) |
 | 5 | **Plafond de la grappe de connexions élevée de `apps/api`** (garde-fou **G5**, valeur de départ 5) | **Hors du modèle de données**, mais il m'est adressé : je retiens **5 connexions** comme valeur de départ, à mesurer dès que le volume réel du pilote est connu. C'est ce plafond, et non une priorité, qui empêche une rafale de `P0` d'assécher le worker | `architecte` + `expert-database` |
-| 6 | **Risque résiduel de la cause (a)** — un refus du fournisseur portant sur l'adresse apprend qu'elle a déjà reçu un e-mail d'INFLUX | **Accepté et écrit**, conformément à `02` §18.5 : très en deçà d'une énumération de comptes, non exploitable à l'échelle (20 demandes/heure/IP), et le supprimer coûterait le message unique que `05` RG60 refuse. Côté base, la garantie est **l'absence de toute consultation préalable** de `email_status` ou des incidents — aucune requête du chemin d'envoi ne les lit | **`expert-cybersecurite` — veto** |
+| 6 | **Risque résiduel de la cause (a)** — un refus du fournisseur portant sur l'adresse apprend qu'elle a déjà reçu un e-mail d'INFLUXX | **Accepté et écrit**, conformément à `02` §18.5 : très en deçà d'une énumération de comptes, non exploitable à l'échelle (20 demandes/heure/IP), et le supprimer coûterait le message unique que `05` RG60 refuse. Côté base, la garantie est **l'absence de toute consultation préalable** de `email_status` ou des incidents — aucune requête du chemin d'envoi ne les lit | **`expert-cybersecurite` — veto** |
 
 ### 12.11 Points ouverts par les arbitrages du fondateur du 2026-09-24
 
@@ -6778,7 +6778,7 @@ Ajoutés par la revue de cohérence (`archives/19-revue-de-coherence-2026-09-24.
 | 1 | **D46** — jamais d'e-mail, de téléphone ni de page de contact servis à un membre | Le `GRANT` de révélation sur `profiles.advertiser_contact_details` (§6.2 d) se limite au **prénom** ; e-mail, téléphone et page de contact ne reçoivent **aucun** droit du rôle `influx_creator`, révélation ou non | `expert-database` + `expert-cybersecurite` (veto) |
 | 2 | **D45** — révélation à la seconde acceptation | Déjà conforme : `introductions_reveal_requires_both_acceptances` (§5.6). Rien à changer | — |
 | 3 | **D47** — apartés privés du commercial avec une seule partie | Un canal par conversation (commun · marque · créateur), porté **en base** avec une politique d'accès par canal ; la détection, les curseurs de lecture et le journal des lectures doivent connaître le canal. **Traduit le 2026-09-24 : §5.7.1.** Les sept besoins de `12` §K sont modélisés, plus un huitième découvert en chemin : `conversations.last_message_at` trahissait l'existence d'un aparté et est remplacée par une activité par canal. A1, A3 et A4 tranchées ou faites le 2026-09-24 ; **reste A2** (les deux fonctions `security definer` ajoutées, avis de `expert-cybersecurite`) | `expert-database` + `expert-cybersecurite` (veto) |
-| 4 | **D42** — renouvellement par proposition INFLUX | Un lien vers la mise en relation d'origine (par exemple `renews_introduction_id`), et une exception à `introductions_active_pair_idx` pour ce seul cas, une fois l'affaire précédente terminée | `expert-database` + `product-owner` (définition de « terminée ») |
+| 4 | **D42** — renouvellement par proposition INFLUXX | Un lien vers la mise en relation d'origine (par exemple `renews_introduction_id`), et une exception à `introductions_active_pair_idx` pour ce seul cas, une fois l'affaire précédente terminée | `expert-database` + `product-owner` (définition de « terminée ») |
 | 5 | **D48** — aucun net estimé affiché pendant le pilote | Les bornes nettes de `reference.price_bands` (§12.6 point 1) **ne sont pas nécessaires au pilote** : colonnes laissées vides, aucune lecture par l'application | `expert-paiement-facturation` |
 | 6 | **D50** — écriture d'une affaire réservée au responsable et à l'administrateur | Condition `owner_agent_id = appelant` pour le rôle `influx_agent` sur les écritures de `billing.deals` (§12.8 point 1, désormais tranché) | `expert-database` + `expert-cybersecurite` |
 | 7 | **D52** — suivi de livraison par le commercial (`14` RG105 à RG108) | Sur `billing.deals` : date de publication prévue et réelle, lien de publication, date de validation par la marque, note ; qualificatif `delivery_status` (`attendue` · `publiee` · `validee` · `en_retard`), historisé comme les montants. Aucun droit pour les rôles membres | `expert-database` |
@@ -6790,7 +6790,7 @@ Ajoutés par la revue de cohérence (`archives/19-revue-de-coherence-2026-09-24.
 
 > **Réalisé au L2D (`0217`, `0218`) :** les points 1, 2, 6 et 7 sont en base (colonnes nullables en brouillon sous Q15, `comment_band` nullable, historique `creator_network_metrics_history`, date posée par la seule porte `confirm_own_creator_figures()`, non par `packages/domain`) ; les points 3 et 4 sont en référentiel depuis `0201` ; le point 5 est réalisé à L2E (`0221`, `0224`, `0225`).
 
-Décision **prise** : pour chaque réseau, INFLUX suit en priorité la **taille de la communauté**, le
+Décision **prise** : pour chaque réseau, INFLUXX suit en priorité la **taille de la communauté**, le
 **rythme de publication** et le **nombre moyen de commentaires par publication** (`07` §E bis, RG113
 à RG119 ; `08` RG38bis). Il reste à la traduire dans le schéma, sans rien changer aux règles de revue
 du §5.2 (**vitrine : tranches et codes seulement**).

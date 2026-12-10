@@ -608,7 +608,7 @@ export function relayIntegrationSuite(suite: RelayIntegrationSuite): void {
           accept: "application/json",
           "accept-language": "fr",
           "idempotency-key": "k-1",
-          origin: "https://influx.example",
+          origin: "https://influxx-app.com",
           "sec-fetch-site": "same-origin",
           cookie: `${SESSION_COOKIE}=a`,
           "user-agent": "Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0",

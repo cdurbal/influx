@@ -17,7 +17,7 @@
 | 11 | 11.md | commit | sonnet | high | dev-react-node | fait | aperçu : réponse de 08 seule ; ni tranche, budget, réf. (texte+DOM) ; aucun lien ; logo via route profil ; e2e 2,3 s, total 09-11 24,1 s <= 25 |
 | U | ux.md | ux | sonnet | high | expert-ux | fait | 20 constats : 0 bloquant, 4 jalon (fix-1 à fix-3 ; L3BU-15 pris par fix-1), 12 avant production, 4 plus tard |
 | fix-1 | fix-1.md | fix | sonnet | high | dev-react-node | fait | L3BU-1, 15 : lien ?from=4 ou ?from=list, retour à l’étape ou à la liste, nom sans doublon ; floor 11 à 14 ; e2e 24,4 s <= 25 |
-| fix-2 | fix-2.md | fix | sonnet | medium | dev-react-node | fait | L3BU-2 : étape 4 « par créateur, commission INFLUX incluse » FR et EN (validation du fondateur) ; aucun chiffre ni taux ; planchers inchangés
+| fix-2 | fix-2.md | fix | sonnet | medium | dev-react-node | fait | L3BU-2 : étape 4 « par créateur, commission INFLUXX incluse » FR et EN (validation du fondateur) ; aucun chiffre ni taux ; planchers inchangés
 | fix-3 | fix-3.md | fix | sonnet | high | dev-react-node | fait | L3BU-3, 4 : barre sous lg, soumission écrite une fois ; invalid = premier refus de l'écran, un lien chacun ; plancher 57 à 59 ; e2e 24,8 s <= 25 |
 | F2 | recette.md | fondateur | — | — | fondateur | fait | Fondateur, 2026-11-14 : « J ai fait la recette. Je valide » ; staging lecture seule : 1 pending_review, campaign.submitted rang 2373, rien dans ops |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | Revue : 0 bloquant ; jalon : L3BT-1, L3BT-2 (fix-4) ; avant prod : L3BT-3, L3BT-4, L3BS-1 ; plus tard : 8 |

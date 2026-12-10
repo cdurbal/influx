@@ -3,7 +3,7 @@
 // (committed accounts, member sessions, the server over the local pools): a brand whose profile is
 // PUBLISHED, its contact block and its internal block holding distinctive markers (D46: never served),
 // and its campaigns written complete through its own routes, their internal reference, total budget,
-// bands and currency holding markers too (D78), then put in the published state as INFLUX would
+// bands and currency holding markers too (D78), then put in the published state as INFLUXX would
 // (campaign-publication-kit). The feed reads every published campaign of the stack: `closeFeed()`
 // closes those of earlier cases, so that a case sees its own campaigns alone.
 import type { CampaignResponse } from "@influx/contracts/campaign";
@@ -103,7 +103,7 @@ export async function publishedBrand(
 export type CampaignOptions = {
   /** Days from today to the application deadline (10 by default; negative: greyed). */
   closeIn?: number;
-  /** "published" (default), "paused" or "closed": the state INFLUX or the brand gives it. */
+  /** "published" (default), "paused" or "closed": the state INFLUXX or the brand gives it. */
   state?:
     "published" | "paused" | "closed" | "draft" | "pending_review" | "rejected";
   /** The first publication, when the order matters (RG103). */

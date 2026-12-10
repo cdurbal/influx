@@ -1,10 +1,10 @@
-// The profile a brand opens, its private lists and its request to the INFLUX team (docs/mvp/10 RG1, RG15, RG41, RG42,
+// The profile a brand opens, its private lists and its request to the INFLUXX team (docs/mvp/10 RG1, RG15, RG41, RG42,
 // RG50, RG51, RG55, RG61, RG63, RG65; 17 §4.4, §4.9, §7.1; D38, D45, D48, D78; jalons/l3f, commit 11), pure: the answer
 // of the API in, the state of the screen out; the names, notes and messages as they are checked before they leave;
 // the memory of the panel « Ma sélection » and of one list as reducers; the addresses of the pages. Nothing here
 // decides what a list may hold, who may be added or how many requests a day: the base and apps/api do, and a refusal
 // is only told. No amount, tariff, currency, exact figure or action of introduction exists here (CLAUDE.md §2, D45,
-// D48, D78): a list sends nothing to the creator (RG51), a request sends nothing to anyone but the INFLUX team.
+// D48, D78): a list sends nothing to the creator (RG51), a request sends nothing to anyone but the INFLUXX team.
 import type { CreatorSearchFilters } from "@influx/contracts/creator-search";
 import type { CreatorSearchProfileResponse } from "@influx/contracts/creator-search-profile";
 import {
@@ -140,7 +140,7 @@ export function requestBodyOf(
 }
 
 /**
- * The day the INFLUX team answers by, as the base fixed it at the deposit (`answerBy`): a delay, never a promise of a
+ * The day the INFLUXX team answers by, as the base fixed it at the deposit (`answerBy`): a delay, never a promise of a
  * result. `timeZone` is the reader's own unless a test fixes one.
  */
 export function deadlineTextOf(

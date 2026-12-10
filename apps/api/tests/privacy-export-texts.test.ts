@@ -107,14 +107,14 @@ describe("the e-mail privacy.export_ready", () => {
       expiresAt: EXPIRES_AT,
       timeZone: "UTC",
     });
-    expect(subject).toBe("Votre export de données INFLUX est disponible");
+    expect(subject).toBe("Votre export de données INFLUXX est disponible");
     const lines = text.split("\n").filter((line) => line !== "");
     expect(lines[0]).toBe("Votre export de données est prêt");
     expect(lines[1]).toBe(
-      "Le fichier des données personnelles que nous détenons sur vous est disponible dans votre espace INFLUX, rubrique « Mes données », jusqu'au 23 octobre 2026 à 09:30 (UTC).",
+      "Le fichier des données personnelles que nous détenons sur vous est disponible dans votre espace INFLUXX, rubrique « Mes données », jusqu'au 23 octobre 2026 à 09:30 (UTC).",
     );
     expect(lines.at(-1)).toBe(
-      "Vous recevez cet e-mail parce que vous avez demandé l'export de vos données personnelles depuis votre compte INFLUX. Il ne s'agit pas d'un e-mail commercial.",
+      "Vous recevez cet e-mail parce que vous avez demandé l'export de vos données personnelles depuis votre compte INFLUXX. Il ne s'agit pas d'un e-mail commercial.",
     );
   });
 

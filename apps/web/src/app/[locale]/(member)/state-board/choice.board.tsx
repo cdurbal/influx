@@ -66,10 +66,10 @@ const TEXTS = {
   italy: "Italie",
   zoneTitle: "Zone interne",
   zoneNote:
-    "C24 : ce que seul INFLUX voit : un cadre en tirets, un titre avec un œil barré, ce que la zone contient. " +
+    "C24 : ce que seul INFLUXX voit : un cadre en tirets, un titre avec un œil barré, ce que la zone contient. " +
     "Le cadre n'est jamais le seul signe : le titre le dit en mots.",
   zoneState: "Zone interne",
-  zoneHeading: "Visible de INFLUX seulement",
+  zoneHeading: "Visible de INFLUXX seulement",
   zoneField: "Note du commercial",
   zoneValue: "À rappeler jeudi.",
   saveTitle: "Statut d'enregistrement",

@@ -2,7 +2,7 @@
 // refused (docs/mvp/06 RG66, RG69; 16 l. 794; jalons/l2c-fiche invariant 10; file.md A6). Queued P1
 // by profiles.publish_advertiser_review_entry() and reject_advertiser_review_entry() (0210, 0211,
 // one decision = one e-mail, key profile.decision:<entry>) and written by the worker at consumption
-// from INFLUX's translation files (src/locales/<language>/email.json, `profileDecision`), like
+// from INFLUXX's translation files (src/locales/<language>/email.json, `profileDecision`), like
 // privacy.erasure_completed: no Brevo template (D69), no link nor domain in the text (RG158, the
 // output check of the connector refuses any), no amount (D48, D78).
 // The message of a refusal is the one of its reason (06 RG66, word for word, key

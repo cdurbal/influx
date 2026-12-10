@@ -199,7 +199,7 @@ function useMessageInsideViewport(
 
 /**
  * Who sees a field of the profile (06 RG62, CA39): everyone, creators after an introduction, or the
- * INFLUX team only. An icon AND the text: the green of the middle layer never carries the information
+ * INFLUXX team only. An icon AND the text: the green of the middle layer never carries the information
  * alone (RG85, CA47). When the text does not fit on one line, the icon stays alone and the text comes
  * on hover, focus or tap (17 §4.2); it remains the name of the icon, so a screen reader always reads it.
  */

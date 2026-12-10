@@ -7,7 +7,7 @@
 // who bears the shipping; then the nature of the compensation and the number of creators wanted, which a creator reads
 // (RG98, S-1: never in the box below). The second is the box of what is never published (C24): the currency, the BAND of
 // the value of the product and the BAND of budget per creator the brand pays in total, commission included (the help
-// `budget.bandBrand`, told before the choice, CA37), seen by the brand and its INFLUX account manager alone (D78): a band of
+// `budget.bandBrand`, told before the choice, CA37), seen by the brand and its INFLUXX account manager alone (D78): a band of
 // the grid of the currency, never an amount (RU-31). « Gift only » asks no band (RG63, CA76). The box ends on « À
 // négocier avec votre commercial » (D48). No percentage and no commission figure is written on this step (CLAUDE.md §2);
 // the total budget of RG55 is not typed here (EC-L3B-10-1: the conversion of a typed amount into the minor unit is the

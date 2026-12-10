@@ -23,31 +23,31 @@ describe("content and order (title, code, validity, context, not you, never, rea
   it("writes the French text of the old side, the code alone on its line", () => {
     const { subject, text } = render();
     expect(subject).toBe(
-      "Confirmez le changement d'adresse de votre compte INFLUX",
+      "Confirmez le changement d'adresse de votre compte INFLUXX",
     );
     expect(text.split("\n").filter((line) => line !== "")).toEqual([
       "Changement d'adresse : confirmation depuis votre adresse actuelle",
-      "Saisissez ce code dans votre espace INFLUX, à l'étape « adresse actuelle » :",
+      "Saisissez ce code dans votre espace INFLUXX, à l'étape « adresse actuelle » :",
       "604218",
       "Ce code est valable 24 heures. Le changement n'a lieu qu'une fois confirmé aussi depuis la nouvelle adresse ; d'ici là, vous vous connectez toujours avec cette adresse-ci.",
       "Demande reçue le 14 octobre 2026 à 09:30 (UTC).",
-      "Vous n'avez rien demandé ? Ne saisissez pas ce code et fermez toutes vos sessions depuis votre espace INFLUX : sans ce code, l'adresse de votre compte ne peut pas changer.",
-      "INFLUX ne vous demandera jamais ce code, ni par téléphone, ni par e-mail, ni par message. Ne le communiquez à personne.",
-      "Vous recevez cet e-mail parce que un changement de l'adresse de votre compte INFLUX a été demandé. Il ne s'agit pas d'un e-mail commercial.",
+      "Vous n'avez rien demandé ? Ne saisissez pas ce code et fermez toutes vos sessions depuis votre espace INFLUXX : sans ce code, l'adresse de votre compte ne peut pas changer.",
+      "INFLUXX ne vous demandera jamais ce code, ni par téléphone, ni par e-mail, ni par message. Ne le communiquez à personne.",
+      "Vous recevez cet e-mail parce que un changement de l'adresse de votre compte INFLUXX a été demandé. Il ne s'agit pas d'un e-mail commercial.",
     ]);
   });
 
   it("writes the English text of the new side", () => {
     const { subject, text } = render({ side: "new", locale: "en" });
-    expect(subject).toBe("Confirm your new INFLUX address");
+    expect(subject).toBe("Confirm your new INFLUXX address");
     expect(text).toContain(
-      "Enter this code in your INFLUX space, at the “new address” step:",
+      "Enter this code in your INFLUXX space, at the “new address” step:",
     );
     expect(text).toContain(
       "Request received on October 14, 2026 at 9:30 AM (UTC).",
     );
     expect(text).toContain(
-      "this address was given as the new address of an INFLUX account",
+      "this address was given as the new address of an INFLUXX account",
     );
   });
 

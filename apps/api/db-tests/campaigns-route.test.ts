@@ -6,7 +6,7 @@
 //           before the base, the freeze after the submission, the refusals of the door translated
 //           into codes of field (CA3), the declaration of RG85 kept with the hash of its text.
 // Who may reach a campaign (T14) is t14-campaigns-route.test.ts. The accounts are COMMITTED by the
-// migration role (campaign-routes-kit.ts); the states INFLUX alone gives (rejected, published) are
+// migration role (campaign-routes-kit.ts); the states INFLUXX alone gives (rejected, published) are
 // written here by the migration role, as a decision would. Every log stream is searched BY VALUE
 // (C-1, D60): no title, brief nor reference of a campaign.
 import { createHash } from "node:crypto";
@@ -713,7 +713,7 @@ describe("L3B-T8 the autosave (09 RG14, RG16, RG24, RG36; modele §2)", () => {
       status: "pending_review",
       title: TITLE,
     });
-    // a refusal by INFLUX gives it back to the brand (rejected is written)
+    // a refusal by INFLUXX gives it back to the brand (rejected is written)
     await fx.migration`
       update campaigns.campaigns set status = 'rejected' where id = ${campaign.id}`;
     const again = await patch(server, member, campaign.id, {
@@ -809,7 +809,7 @@ describe("L3B-T8 the submission (09 RG4, RG5, RG84, RG85, CA2, CA3)", () => {
       { path: "profile", issue: "profile_not_published" },
     ]);
     expect(await stateOf(campaign.id)).toBe("draft");
-    // published, paused and closed are left by INFLUX only
+    // published, paused and closed are left by INFLUXX only
     await fx.setProfileStatus(member, "published");
     for (const state of ["published", "paused", "closed"] as const) {
       // 0308: a published or paused campaign carries its snapshot
@@ -830,7 +830,7 @@ describe("L3B-T8 the submission (09 RG4, RG5, RG84, RG85, CA2, CA3)", () => {
     }
   });
 
-  it("submits again after a refusal by INFLUX (rejected)", async () => {
+  it("submits again after a refusal by INFLUXX (rejected)", async () => {
     const { server, member, campaign } = await readyBrand();
     await fx.migration`
       update campaigns.campaigns set status = 'rejected' where id = ${campaign.id}`;
@@ -948,7 +948,7 @@ describe("L3B-T8 the submission (09 RG4, RG5, RG84, RG85, CA2, CA3)", () => {
 /** The agent who decided, as the fixtures name one (never the brand, never its owner). */
 const FIXTURE_AGENT = accountIdOf("agent", "b");
 
-/** A refusal of INFLUX as queue 7 would leave it: the entry decided and the campaign given back (RG10, CA59). */
+/** A refusal of INFLUXX as queue 7 would leave it: the entry decided and the campaign given back (RG10, CA59). */
 async function refuse(
   campaignId: string,
   reasonCode: string,
@@ -1083,7 +1083,7 @@ describe("L3C-T8 the passages of a brand on its published campaign and the refus
     });
   });
 
-  it("leaves a pause of INFLUX to INFLUX: the brand cannot resume it (paused_by_influx), but may close it (RG8)", async () => {
+  it("leaves a pause of INFLUXX to INFLUXX: the brand cannot resume it (paused_by_influx), but may close it (RG8)", async () => {
     const { server, member, campaign } = await readyBrand();
     await publishAsInflux(fx.migration, campaign.id, "paused");
     const resumed = await pass(server, member, campaign.id, "resume");
@@ -1150,7 +1150,7 @@ describe("L3C-T8 the passages of a brand on its published campaign and the refus
     });
   });
 
-  it("serves the refusal of INFLUX while the campaign is rejected: the reason, the step, the message of the two reasons that carry one, never the agent nor the comment (RG10, RG90, CA59)", async () => {
+  it("serves the refusal of INFLUXX while the campaign is rejected: the reason, the step, the message of the two reasons that carry one, never the agent nor the comment (RG10, RG90, CA59)", async () => {
     const { server, member, campaign } = await readyBrand();
     expect((await submit(server, member, campaign.id)).statusCode).toBe(200);
     expect((await read(server, member, campaign.id)).refusal).toBeNull();

@@ -214,7 +214,7 @@ async function turn(): Promise<number> {
       testRecipients: [...emails],
       apiKey: "local-double-key",
       baseUrl: double.baseUrl,
-      senderTransactional: "no-reply@tx.influx.example",
+      senderTransactional: "no-reply@tx.influxx-app.com",
       suppressionListId: SUPPRESSION_LIST,
     },
     {
@@ -404,7 +404,7 @@ describe("18 TM1.5, 05 CA52, RG89: an unsubscription reported by Brevo", () => {
     expect(inForce).toEqual({ granted: false, source: "brevo_webhook" });
   });
 
-  it("RG90: Brevo is right even when INFLUX thought the consent refused: nothing to withdraw, the contact state set", async () => {
+  it("RG90: Brevo is right even when INFLUXX thought the consent refused: nothing to withdraw, the contact state set", async () => {
     const { id, email } = await createAccount(false);
     await post(double.webhookEvent("unsubscribed", email));
     const processed = await processInboundEvent(worker, randomUUID());

@@ -1,5 +1,5 @@
 // The exchanges the Brevo double answers from (docs/mvp/16 RG148): one request and its answer per
-// operation of 16 §M1 used by INFLUX, by Brevo API v3. Their shape is that of Brevo's reference as
+// operation of 16 §M1 used by INFLUXX, by Brevo API v3. Their shape is that of Brevo's reference as
 // read on 2026-09-19 (16 §M1, RG150), checked against the redacted recordings of the manual trial
 // (D62, J6 commit 7, 2026-10-12): contact created 201 `{ id }` (an empty date attribute accepted),
 // updated 204, blacklisted 204 (twice), unknown contact 404, refused key 401, e-mail sent 201. NOT
@@ -18,7 +18,7 @@
 // literal inside a test.
 
 export type RecordedExchange = {
-  /** What INFLUX sends, as recorded (addresses replaced by a placeholder of example.test). */
+  /** What INFLUXX sends, as recorded (addresses replaced by a placeholder of example.test). */
   request: {
     method: "GET" | "POST" | "PUT" | "DELETE";
     path: string;
@@ -104,7 +104,7 @@ export const SMTP_EMAIL_SENT: RecordedExchange = {
     method: "POST",
     path: "/v3/smtp/email",
     body: {
-      sender: { name: "INFLUX", email: "no-reply@tx.example.test" },
+      sender: { name: "INFLUXX", email: "no-reply@tx.example.test" },
       to: [{ email: "recorded-contact@example.test" }],
       templateId: 3,
       params: { LANGUAGE: "fr" },
@@ -319,7 +319,7 @@ export const SMTP_EVENTS_LISTED: RecordedExchange = {
           event: "spam",
           subject: "Recorded subject",
           tag: "",
-          from: "no-reply@tx.influx.example",
+          from: "no-reply@tx.influxx-app.com",
           templateId: 3,
         },
       ],

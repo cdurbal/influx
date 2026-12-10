@@ -164,7 +164,7 @@ function brevoContact(campaigns: Served | null): Connector {
       testRecipients: [EMAIL],
       apiKey: "local-double-key",
       baseUrl: brevo.baseUrl,
-      senderTransactional: "no-reply@tx.influx.example",
+      senderTransactional: "no-reply@tx.influxx-app.com",
       suppressionListId: null,
     },
     {

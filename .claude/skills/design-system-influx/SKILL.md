@@ -1,9 +1,9 @@
 ---
 name: design-system-influx
-description: Concevoir ou modifier un écran INFLUX en respectant le dark theme et la charte de son registre — vitrine (D6, D59) ou espaces connectés en charte KEO Emerald (D73 : espaces marque et créateur, inscription, connexion, backoffice ; pages légales publiques en vitrine) — tokens de design par rôle, trois registres visuels, gabarits (colonne à gauche façon Railway, barre du bas sur mobile), références de comportement, hiérarchie visuelle, états d'écran, accessibilité WCAG AA, affichage des montants. À utiliser avant toute création de composant ou d'interface, et pour étendre la palette.
+description: Concevoir ou modifier un écran INFLUXX en respectant le dark theme et la charte de son registre — vitrine (D6, D59) ou espaces connectés en charte KEO Emerald (D73 : espaces marque et créateur, inscription, connexion, backoffice ; pages légales publiques en vitrine) — tokens de design par rôle, trois registres visuels, gabarits (colonne à gauche façon Railway, barre du bas sur mobile), références de comportement, hiérarchie visuelle, états d'écran, accessibilité WCAG AA, affichage des montants. À utiliser avant toute création de composant ou d'interface, et pour étendre la palette.
 ---
 
-# Design system INFLUX
+# Design system INFLUXX
 
 Objectif : garantir qu'un écran produit aujourd'hui ressemble à ceux produits demain, et qu'il
 est compréhensible, accessible et cohérent avec la marque.
@@ -35,7 +35,7 @@ par un token. Un composant contenant une valeur littérale est refusé en revue.
 
 ## Principes d'identité (détail : `references/identite-et-tokens.md`)
 
-- **INFLUX** en capitales ; **dark theme partout** (D6) ; fond noir nuancé, **jamais de noir pur** ; aucune
+- **INFLUXX** en capitales ; **dark theme partout** (D6) ; fond noir nuancé, **jamais de noir pur** ; aucune
   section claire pleine largeur ; texte clair, jamais de blanc pur.
 - **Vert** = marque et action, rare ; **succès en sarcelle**, famille distincte, à 20° au moins de
   l'action, jamais plein ; **erreur en rouge opaque** (D72, G3b), jamais translucide ni en fond teinté
@@ -55,7 +55,7 @@ par un token. Un composant contenant une valeur littérale est refusé en revue.
 Les références citées (Linear, Stripe, Intercom, Airbnb, Railway…) apportent des **comportements** :
 une file triable au clavier, une chronologie d'affaire, une colonne de navigation fixe à gauche.
 **Leur style visuel n'est jamais repris** : le style vient uniquement des tokens.
-Test en revue : *sans le logo, reconnaît-on INFLUX, ou la référence ?* La maquette KEO se dit
+Test en revue : *sans le logo, reconnaît-on INFLUXX, ou la référence ?* La maquette KEO se dit
 inspirée de Spotify : sa palette est retenue, ainsi que les effets gardés par F6 et D75 (`20` §11.7,
 `references/gabarits-et-navigation.md`). Carte des références par surface : `20` §3.
 
@@ -96,7 +96,7 @@ inspirée de Spotify : sa palette est retenue, ainsi que les effets gardés par 
 - [ ] Transformation au survol sous `motion-safe:` seulement, jamais `transition-all` ; animations
       désactivées sous `prefers-reduced-motion` (durées à `duration-instant`, boucles à `none`).
 
-## Checklist INFLUX spécifique
+## Checklist INFLUXX spécifique
 
 - [ ] **Mobile-first** sur tous les parcours créateur.
 - [ ] **Montants, régime du pilote (D48)** : aucun taux, aucun net créateur estimé, ni côté marque ni
@@ -104,7 +104,7 @@ inspirée de Spotify : sa palette est retenue, ainsi que les effets gardés par 
       *montant négocié*, *commission convenue* et *commission encaissée* jamais interchangeables,
       toujours avec la devise et l'auteur de la saisie (détail : `references/procedure-ecran.md`).
 - [ ] **Chaque zone de saisie annonce qui lira le message** (fil commun, aparté, note interne — `20` §7).
-- [ ] **Le commercial est une personne nommée** (« Prénom — INFLUX ») avec son rôle écrit, jamais
+- [ ] **Le commercial est une personne nommée** (« Prénom — INFLUXX ») avec son rôle écrit, jamais
       un logo seul.
 - [ ] **Bilingue** : l'écran existe en français et en anglais, sans texte en dur.
 - [ ] **Pas d'incitation à sortir de la plateforme** : aucun écran n'encourage l'échange de

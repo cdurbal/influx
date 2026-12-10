@@ -93,7 +93,7 @@ export const RAIL_CLASSES = cn(
   "lg:border-r-(length:--border-width-thin)",
 );
 
-/** The head of the rail, from lg only: INFLUX and "Backoffice", a link to the dashboard. */
+/** The head of the rail, from lg only: INFLUXX and "Backoffice", a link to the dashboard. */
 export const RAIL_HEAD_CLASSES = "hidden lg:flex lg:px-4 lg:pb-4 lg:pt-5";
 
 export const BRAND_LINK_CLASSES = cn(

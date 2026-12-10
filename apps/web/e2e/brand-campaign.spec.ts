@@ -133,7 +133,7 @@ async function storedCampaignOf(accountId: string): Promise<{
 }
 
 /** The state a review would leave the profile in: the agents' decision is L2C's, the base is written here. */
-/** The profile of the brand in the state INFLUX would give it (the decisions of its queue are not under test here). */
+/** The profile of the brand in the state INFLUXX would give it (the decisions of its queue are not under test here). */
 async function setProfileStatus(
   accountId: string,
   status: "pending_review" | "suspended" | "rejected" | "draft",
@@ -388,7 +388,7 @@ test("E01.1-T03: L3B-E1: my campaigns: the invitation to write waits for a publi
   expect((await storedCampaignOf(member.accountId))?.status).toBe("draft");
 
   // D86, E12-Q4: the profile is under review again: the draft is listed under « À faire », the notice stays above it
-  // without a way to complete (INFLUX reads the profile), the sentence of a draft left alone is told, and the button
+  // without a way to complete (INFLUXX reads the profile), the sentence of a draft left alone is told, and the button
   // still creates. The row leads to the draft (taken up where it was left), never to a preview.
   await setProfileStatus(member.accountId, "pending_review");
   await open(page, LIST_PATH.fr);

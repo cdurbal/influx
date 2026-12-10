@@ -1,4 +1,4 @@
-// The e-mail `internal.technical_alert` (15 RG165; 02 §20.5): written by INFLUX (D69), French then
+// The e-mail `internal.technical_alert` (15 RG165; 02 §20.5): written by INFLUXX (D69), French then
 // English in one e-mail (D36), like the critical alert of EC-44 whose rendering it shares. It
 // carries the code, the title, the instants in UTC, the measured value and the threshold, the
 // expected action; NEVER anything of 02 §20.8 (no address, IP, URL, nor raw error message): the

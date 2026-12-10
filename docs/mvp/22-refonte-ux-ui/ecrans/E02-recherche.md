@@ -49,7 +49,7 @@ Cadre : coquille C56 (spécifiée ailleurs), sous-entrée courante « Recherche 
 | ID | Section | Composant (C..) | Contenu, apparence, dimensions | Visibilité / condition | Maquette (état, sélecteur) | Critère | Test |
 |---|---|---|---|---|---|---|---|
 | E02.1-S01 | En-tête | C02 | `h1` « Créateurs », `text-title-page` (28 px dès 1024, 24 px en dessous), Manrope 800, `tabindex=-1` | toujours | resultats `.t-page` | E02.1-CA01 | E02.1-T10 |
-| E02.1-S02 | En-tête | C11 | Lien « Demander une sélection à l'équipe INFLUX », icône `sparkles` 16 px, à droite, hauteur 44 | dès 1024 px, tous les états (RG61) | resultats `.go.lg-only` | E02.1-CA02 | E02.1-T01 |
+| E02.1-S02 | En-tête | C11 | Lien « Demander une sélection à l'équipe INFLUXX », icône `sparkles` 16 px, à droite, hauteur 44 | dès 1024 px, tous les états (RG61) | resultats `.go.lg-only` | E02.1-CA02 | E02.1-T01 |
 | E02.1-S03 | Filtres | C30 | Groupe `role=group` « Critères de recherche » | toujours | `.fbar` | E02.1-CA03 | E02.1-T10 |
 | E02.1-S04 | Filtres | C30 | Pastille « Filtres » : icône `sliders-horizontal`, pastille de compte 20 px (`counter-bg`) ; 122,2 × 40 | toujours ; compte masqué à 0 | `.pill` `.count-dot` | E02.1-CA04 | E02.1-T02 |
 | E02.1-S05 | Filtres | C30 | Séparateur 1 × 24 px, `border-default`, masqué aux lecteurs | toujours | `.fbar__sep` | E02.1-CA03 | E02.1-T10 |

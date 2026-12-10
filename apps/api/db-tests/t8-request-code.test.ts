@@ -101,7 +101,7 @@ function countingSender(
       testRecipients: settings.testRecipients ?? [],
       apiKey: "local-double-key",
       baseUrl: double.baseUrl,
-      senderEmail: "no-reply@tx.influx.example",
+      senderEmail: "no-reply@tx.influxx-app.com",
     },
     {
       logger: {
@@ -479,8 +479,8 @@ describe("18 T8.5, CA72: a known and an unknown address are answered alike", () 
     }
     // The e-mail follows the page as well at J3 (21 §3, EC-58), for both.
     expect(double.messages.map((message) => message.body.subject)).toEqual([
-      "Votre code de connexion INFLUX",
-      "Votre code de connexion INFLUX",
+      "Votre code de connexion INFLUXX",
+      "Votre code de connexion INFLUXX",
     ]);
     const [knownLine] = await journalOf(known.email, known.accountId);
     expect(knownLine).toMatchObject({
@@ -611,7 +611,7 @@ describe("02 §18.6, 05 RG60, RG64: the three causes, never a false success", ()
       floorMs: 0,
       sender: countingSender(calls, {
         mode: "redirect",
-        testRecipients: ["team@influx.example"],
+        testRecipients: ["team@influxx-app.com"],
       }),
     });
     const email = newAddress("aside");

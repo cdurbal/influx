@@ -1,4 +1,4 @@
-# Landing page INFLUX : images de la maquette
+# Landing page INFLUXX : images de la maquette
 
 > **Statut :** sélection de l'étape 2 du plan validé le 2026-09-16, établie par `expert-ux` le 2026-09-17.
 > **Sources :** `00-cadrage.md` (CA17, CA26), plan validé (règle transverse 8), `02-ux-wireframes.md`
@@ -12,10 +12,10 @@
 | Source et licence | Uniquement Pexels, licence Pexels. Aucune image de wekollab.fr. |
 | Visages | **Aucun visage visible sur les 31 photos** (mains, silhouettes de dos, objets, mises en scène). Obligatoire pour les cartes créateurs (sections 3, 9, 15) ; appliqué partout par prudence. |
 | Marques | Aucune marque ni logo lisible, après contrôle visuel en grand format. Photos écartées pour ce motif : chaussures à bandes d'une marque de sport, logo de fabricant de téléphone, logos de périphériques de jeu, logo de fabricant de micro, marque d'éclairage lisible sur un écran. |
-| Honnêteté | Aucune photo n'est présentée comme un vrai créateur INFLUX : les photos des cartes créateurs sont décoratives (texte alternatif vide) et illustrent une thématique, pas une personne. |
+| Honnêteté | Aucune photo n'est présentée comme un vrai créateur INFLUXX : les photos des cartes créateurs sont décoratives (texte alternatif vide) et illustrent une thématique, pas une personne. |
 | Pourquoi Pexels seul | Pexels fournit auteur, licence et URL de fichier vérifiables automatiquement. unsplash.com a refusé les requêtes de vérification depuis cet environnement (réponse 401) : aucune URL Unsplash n'a donc pu être contrôlée ni inscrite. |
 
-### Licence Pexels : ce qui compte pour INFLUX
+### Licence Pexels : ce qui compte pour INFLUXX
 
 Usage gratuit, modification autorisée, attribution non obligatoire (le fichier `CREDITS.md` la
 fait quand même, CA26). **Interdits** d'après https://www.pexels.com/license/ (consulté le
@@ -130,7 +130,7 @@ Clés : `ph.images.case01.alt` à `ph.images.case05.alt`.
 
 Clés : `ph.images.use01.alt` à `ph.images.use04.alt`.
 
-### 4.7 Sections 11 et 13 : Comment ça marche, Pourquoi INFLUX
+### 4.7 Sections 11 et 13 : Comment ça marche, Pourquoi INFLUXX
 
 | ID | Emplacement | Cadrage | Page de la photo | Téléchargement (vérifié) | Auteur | Texte alternatif |
 |---|---|---|---|---|---|---|
@@ -160,7 +160,7 @@ Clés : `ph.images.use01.alt` à `ph.images.use04.alt`.
 | 9 Réseau de créateurs | IMG-CRE-04 à IMG-CRE-07 |
 | 10 Cas d'usage | IMG-USE-01 à IMG-USE-04 |
 | 11 Comment ça marche | IMG-STEP-01 à IMG-STEP-03 |
-| 13 Pourquoi INFLUX | IMG-WHY-01 à IMG-WHY-03 |
+| 13 Pourquoi INFLUXX | IMG-WHY-01 à IMG-WHY-03 |
 | 15 Appel final | IMG-CRE-08, IMG-CRE-09, IMG-CRE-10 |
 | 16 Formulaire | IMG-FORM-01 |
 | 2, 5, 12, 14, en-tête, pied de page, bandeau, bannière | Aucune photo (maquette de téléphone et conversation en HTML/CSS) |
@@ -174,7 +174,7 @@ l'étape 6 que `apps/web/public/` ne contient aucune photo.
 
 - **Fondateur** : l'ambiance générale (objets, mains, silhouettes, sans visage) plutôt que des
   portraits. Plus sobre et sans risque de droit à l'image ; moins incarné. Des portraits réels
-  de créateurs INFLUX, avec leur accord écrit, pourront remplacer ces photos au Lot 1.
+  de créateurs INFLUXX, avec leur accord écrit, pourront remplacer ces photos au Lot 1.
 - **`expert-conformite-rgpd`** : lecture de la licence Pexels (point 3, pas d'impression de
   soutien) et règle des textes alternatifs vides pour les cartes créateurs.
 - **Remplacement avant mise en ligne** : toutes ces photos sont des illustrations de maquette ;

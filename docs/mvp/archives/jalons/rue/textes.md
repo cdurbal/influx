@@ -4,14 +4,14 @@
 **Mode d'emploi.** Chaque écran porte ses clés, FR et EN, dans son commit (fiche, invariant 8) ; ce document n'écrit aucune locale. Clé : `fichier:chemin`, avec `auth`, `account`, `member`, `errors` = `apps/web/src/locales/{fr,en}/<fichier>.json` ; `brand` = `brand-profile.json`, `creator` = `creator-profile.json`, `campaign` = `campaign.json`, `search` = `creator-search.json`, `verification` = `verification.json`. Valeurs entre accents graves ; paramètres et pluriels en ICU ; `<strong>` = balise riche de `t.rich`.
 - **Statuts.** « gardée » : clé et valeur de l'existant (FR et EN lus dans les locales) ; « nouvelle » : clé à créer ; « modifiée » : clé existante, valeur nouvelle (FR et EN) ; « gelée RU-30 » : valeur FR et EN de l'ouverture (`78d36cc6`), recopiée sans changement ; « retirée » : clé supprimée dans le commit nommé, avec son dernier appelant (RUE-A §4). Une clé existante qui n'apparaît pas ici reste inchangée.
 - **Typographie.** FR : espace insécable (U+00A0) avant `?` `:` `;` `!` `%` et dans « » ; apostrophe droite ; EN : orthographe britannique (« organises », comme « authorisations » dans le reste des locales), guillemets “ ”. Un « · » entre groupes de méta ou de ligne est posé par le code (élément `aria-hidden`), jamais écrit dans une clé.
-- **Bornes tenues.** Aucun montant, taux, net, « € », « gratuit » ni score côté membre (D48, D78) ; aucun délai chiffré dans un texte neuf (RU-29) ; « Votre commercial INFLUX » sans nom (RU-37) ; aucun mot de RG144 dans une clé neuve de session ou de signal (« pays » n'apparaît que dans deux clés du formulaire d'inscription, le pays déclaré, qui n'est pas le signal « nouveau navigateur »). Les clés existantes qui disent « 1 jour ouvré » (`brand-profile.json`, `creator-profile.json`, `verification.json`) ne sont pas des écrans de RUE : elles changent à leur jalon (RUF, RUG, RUI), même règle (RUE-P RU-29).
-- **Anglais.** « commercial INFLUX » se dit « INFLUX account manager » dans les clés neuves (landing, campagne, profil) ; les clés gardées de `auth.json` disent « INFLUX salesperson » et ne changent pas (EC-RUE-01-4).
+- **Bornes tenues.** Aucun montant, taux, net, « € », « gratuit » ni score côté membre (D48, D78) ; aucun délai chiffré dans un texte neuf (RU-29) ; « Votre commercial INFLUXX » sans nom (RU-37) ; aucun mot de RG144 dans une clé neuve de session ou de signal (« pays » n'apparaît que dans deux clés du formulaire d'inscription, le pays déclaré, qui n'est pas le signal « nouveau navigateur »). Les clés existantes qui disent « 1 jour ouvré » (`brand-profile.json`, `creator-profile.json`, `verification.json`) ne sont pas des écrans de RUE : elles changent à leur jalon (RUF, RUG, RUI), même règle (RUE-P RU-29).
+- **Anglais.** « commercial INFLUXX » se dit « INFLUXX account manager » dans les clés neuves (landing, campagne, profil) ; les clés gardées de `auth.json` disent « INFLUXX salesperson » et ne changent pas (EC-RUE-01-4).
 
 ## Écarts de choix (micro-écarts, sans enjeu d'invariant)
 | ID | Choix |
 |---|---|
 | EC-RUE-01-1 | `step2.notReceived.messageLabel` garde « 500 caractères au plus » : la maquette retire la limite, aucun compteur ne la dit. |
-| EC-RUE-01-2 | E01-Q18 : « votre commercial INFLUX vous propose à celles qui vous correspondent » devient « peut vous proposer » (D11 : pas d'algorithme, aucune garantie de proposition ; A9). |
+| EC-RUE-01-2 | E01-Q18 : « votre commercial INFLUXX vous propose à celles qui vous correspondent » devient « peut vous proposer » (D11 : pas d'algorithme, aucune garantie de proposition ; A9). |
 | EC-RUE-01-3 | « les marques voient un point de vigilance » devient « peuvent voir » : le point (`search:vigilance.stale_figures`) ne vise que le réseau principal. |
 | EC-RUE-01-4 | Anglais : « account manager » pour les clés neuves, « salesperson » conservé dans les clés gardées de `auth.json` ; l'harmonisation relève de F1 (RU-14). |
 | EC-RUE-01-5 | `details.autosave.failed` ne promet pas de nouvelle tentative : RUE-A §2 n'en fait aucune automatique. |
@@ -64,7 +64,7 @@ Ni étape, ni rôle, ni « Changer » ; aucun élément de méta vide (E11-Q11).
 |---|---|---|---|---|
 | `auth:signIn.title` | `Me connecter` | `Sign in` | nouvelle | `h1`, S01 |
 | `auth:signIn.noAccount` | `Pas encore de compte ?` | `No account yet?` | nouvelle | S03 |
-| `auth:signIn.join` | `Rejoindre INFLUX` | `Join INFLUX` | nouvelle | lien vers E11.1 |
+| `auth:signIn.join` | `Rejoindre INFLUXX` | `Join INFLUXX` | nouvelle | lien vers E11.1 |
 
 ## E11.4 — Code (même adresse que l'étape e-mail)
 Méta : « Étape 2 sur 3 · Inscription marque », ou « Connexion » seul. Phrase de correspondance en bloc compact, consigne gelée au-dessus du champ (E11-Q8).
@@ -103,14 +103,14 @@ Méta : « Étape 2 sur 3 · Inscription marque », ou « Connexion » seul. Phr
 | `auth:step2.notReceived.checklist` | `Regardez vos courriers indésirables et les onglets « Promotions » ou « Notifications ».` | `Look in your spam folder and the “Promotions” or “Updates” tabs.` | modifiée | S13, point 1 ; l'exactitude de l'adresse devient le point 2 |
 | `auth:step2.notReceived.addressCheck` | `L'adresse est-elle exacte ? {email}` | `Is the address correct? {email}` | gardée |  |
 | `auth:step2.notReceived.fixAddress` | `Corriger mon adresse` | `Correct my address` | gardée |  |
-| `auth:step2.notReceived.stillNothing` | `Toujours rien au bout de 2 minutes : signalez-le à l'équipe INFLUX.` | `Still nothing after 2 minutes: let the INFLUX team know.` | gardée |  |
+| `auth:step2.notReceived.stillNothing` | `Toujours rien au bout de 2 minutes : signalez-le à l'équipe INFLUXX.` | `Still nothing after 2 minutes: let the INFLUXX team know.` | gardée |  |
 | `auth:step2.notReceived.contactLabel` | `Une autre adresse e-mail, où vous répondre` | `Another email address where we can reply` | gardée |  |
 | `auth:step2.notReceived.contactSame` | `Indiquez une autre adresse que celle qui ne reçoit pas le code.` | `Enter a different address from the one that does not receive the code.` | gardée |  |
 | `auth:step2.notReceived.messageLabel` | `Précisions (facultatif, 500 caractères au plus)` | `Details (optional, 500 characters at most)` | gardée | EC-RUE-01-1 : la limite de 500 caractères reste écrite dans le libellé (la maquette la retire, aucun compteur ne la remplace) |
 | `auth:step2.notReceived.submit` | `Signaler que je ne reçois pas le code` | `Report that I'm not receiving the code` | gardée |  |
 | `auth:step2.notReceived.submitBusy` | `Envoi…` | `Sending…` | gardée |  |
-| `auth:step2.notReceived.promise` | `Un commercial INFLUX vous répondra à cette autre adresse. Ce formulaire ne donne jamais accès à un compte et ne délivre aucun code.` | `An INFLUX salesperson will reply at this other address. This form never gives access to an account and never delivers a code.` | gardée | RG65 : ne donne jamais accès à un compte |
-| `auth:step2.notReceived.received` | `Votre signalement est enregistré. Un commercial INFLUX vous répondra à l'adresse indiquée.` | `Your report has been recorded. An INFLUX salesperson will reply at the address you gave.` | gardée | annonce |
+| `auth:step2.notReceived.promise` | `Un commercial INFLUXX vous répondra à cette autre adresse. Ce formulaire ne donne jamais accès à un compte et ne délivre aucun code.` | `An INFLUXX salesperson will reply at this other address. This form never gives access to an account and never delivers a code.` | gardée | RG65 : ne donne jamais accès à un compte |
+| `auth:step2.notReceived.received` | `Votre signalement est enregistré. Un commercial INFLUXX vous répondra à l'adresse indiquée.` | `Your report has been recorded. An INFLUXX salesperson will reply at the address you gave.` | gardée | annonce |
 | `auth:step2.notReceived.rateLimited` | `Trop de signalements depuis ce réseau. Réessayez plus tard.` | `Too many reports from this network. Please try again later.` | gardée |  |
 | `auth:email.errors.undeliverable` | `Nous ne parvenons pas à envoyer d'e-mail à cette adresse. Vérifiez-la, ou utilisez une autre adresse.` | `We cannot deliver email to this address. Check it, or use another address.` | gardée | C19 sous le champ (E11-Q12) |
 | `auth:email.errors.rateLimited` | `Trop de codes ont été demandés en peu de temps. Réessayez dans quelques minutes.` | `Too many codes have been requested in a short time. Please try again in a few minutes.` | gardée |  |
@@ -149,19 +149,19 @@ Marque : ni statut ni 18 ans, corps limité à `advertiserSignupBodySchema` (E11
 | `auth:signup.language.help` | `La langue de vos e-mails et de votre espace.` | `The language of your emails and of your space.` | gardée |  |
 | `auth:language.fr` | `Français` | `Français` | gardée | segment de C22 (S08) |
 | `auth:language.en` | `English` | `English` | gardée | segment de C22 (S08) |
-| `auth:signup.heardFrom.label` | `Comment avez-vous connu INFLUX ? (facultatif)` | `How did you hear about INFLUX? (optional)` | gardée |  |
+| `auth:signup.heardFrom.label` | `Comment avez-vous connu INFLUXX ? (facultatif)` | `How did you hear about INFLUXX? (optional)` | gardée |  |
 | `auth:signup.heardFrom.emptyOption` | `Choisir…` | `Choose…` | modifiée | S13 |
 | `auth:signup.heardFrom.options.online_search` | `Un moteur de recherche` | `A search engine` | modifiée | E11-Q19 : six clés gardées, libellés de la maquette |
 | `auth:signup.heardFrom.options.social_media` | `Les réseaux sociaux` | `Social media` | modifiée | FR modifié, EN inchangé |
 | `auth:signup.heardFrom.options.word_of_mouth` | `Le bouche-à-oreille` | `Word of mouth` | modifiée | FR modifié, EN inchangé |
 | `auth:signup.heardFrom.options.event` | `Un événement` | `An event` | gardée | valeur déjà celle de la maquette |
-| `auth:signup.heardFrom.options.influx_salesperson` | `Un commercial INFLUX` | `An INFLUX salesperson` | gardée | sixième réponse absente de la maquette, gardée (RG120, contrat) |
+| `auth:signup.heardFrom.options.influx_salesperson` | `Un commercial INFLUXX` | `An INFLUXX salesperson` | gardée | sixième réponse absente de la maquette, gardée (RG120, contrat) |
 | `auth:signup.heardFrom.options.other` | `Autre` | `Other` | gardée |  |
 | `auth:signup.terms.label` | `J'accepte les conditions générales d'utilisation.` | `I accept the terms of use.` | gelée RU-30 | RG23, CGU non pré-cochées |
 | `auth:signup.terms.read` | `Lire les CGU` | `Read the terms` | gardée | lien dans la ligne, ouvre C27 (dialogue) |
 | `auth:signup.terms.errors.required` | `Vous devez accepter les conditions générales d'utilisation pour créer votre compte.` | `You must accept the terms of use to create your account.` | gardée | C19 reliée à la case en erreur (E11-Q20) |
 | `auth:signup.terms.errors.outdated` | `Les conditions générales viennent d'être mises à jour. Relisez-les, puis cochez à nouveau la case pour les accepter.` | `The terms of use have just been updated. Read them again, then tick the box again to accept them.` | gardée | C19 reliée à la case en erreur (E11-Q20) |
-| `auth:signup.consent.advertiser.label` | `J'accepte que mes coordonnées professionnelles soient enregistrées dans Brevo et Apollo.io, les outils d'INFLUX, pour recevoir les e-mails commerciaux d'INFLUX destinés aux marques et être contacté à des fins de prospection commerciale. Cet accord est requis pour créer un compte ; je pourrai le retirer à tout moment depuis mon espace.` | `I agree to my business contact details being recorded in Brevo and Apollo.io, INFLUX's tools, to receive INFLUX's marketing emails for brands and to be contacted for commercial prospecting. This consent is required to create an account; I can withdraw it at any time from my space.` | gelée RU-30 | RG31, RG32 : texte de la case = `consentWording` envoyé ; la maquette est écartée (voir « Textes de maquette non repris ») |
+| `auth:signup.consent.advertiser.label` | `J'accepte que mes coordonnées professionnelles soient enregistrées dans Brevo et Apollo.io, les outils d'INFLUXX, pour recevoir les e-mails commerciaux d'INFLUXX destinés aux marques et être contacté à des fins de prospection commerciale. Cet accord est requis pour créer un compte ; je pourrai le retirer à tout moment depuis mon espace.` | `I agree to my business contact details being recorded in Brevo and Apollo.io, INFLUXX's tools, to receive INFLUXX's marketing emails for brands and to be contacted for commercial prospecting. This consent is required to create an account; I can withdraw it at any time from my space.` | gelée RU-30 | RG31, RG32 : texte de la case = `consentWording` envoyé ; la maquette est écartée (voir « Textes de maquette non repris ») |
 | `auth:signup.consent.errors.required` | `Pour créer votre compte, vous devez accepter que vos coordonnées soient enregistrées dans nos outils Brevo et Apollo.io. Vous pourrez retirer cet accord à tout moment depuis votre espace.` | `To create your account, you must agree to your contact details being recorded in our tools Brevo and Apollo.io. You can withdraw this consent at any time from your account.` | gardée | C19 reliée à la case ; consentement non pré-coché (D63) |
 | `auth:signup.submit` | `Créer mon compte` | `Create my account` | gardée |  |
 | `auth:signup.submitBusy` | `Création du compte…` | `Creating your account…` | gardée |  |
@@ -185,17 +185,17 @@ Mêmes clés que E11.5, plus celles-ci ; 18 ans au créateur seul (D15) ; statut
 | `auth:signup.status.business` | `Professionnel (société, entreprise individuelle, agence)` | `A business (company, sole trader, agency)` | gardée |  |
 | `auth:signup.status.errors.required` | `Indiquez si vous êtes particulier ou professionnel.` | `Tell us whether you are an individual or a business.` | modifiée | E11.6-S05 (E11-Q23) |
 | `auth:signup.adult.label` | `Je certifie avoir 18 ans ou plus.` | `I confirm that I am 18 or older.` | gelée RU-30 | D15, case non pré-cochée |
-| `auth:signup.adult.help` | `Les personnes de moins de 18 ans ne peuvent pas utiliser INFLUX.` | `People under 18 cannot use INFLUX.` | gardée |  |
+| `auth:signup.adult.help` | `Les personnes de moins de 18 ans ne peuvent pas utiliser INFLUXX.` | `People under 18 cannot use INFLUXX.` | gardée |  |
 | `auth:signup.adult.errors.required` | `Vous devez certifier avoir 18 ans ou plus pour créer un compte créateur.` | `You must confirm that you are 18 or older to create a creator account.` | gardée |  |
-| `auth:signup.consent.creator.label` | `J'accepte que mes coordonnées soient enregistrées dans Brevo et Apollo.io, les outils d'INFLUX, pour recevoir les e-mails commerciaux d'INFLUX destinés aux créateurs et être contacté à des fins de prospection commerciale. Cet accord est requis pour créer un compte ; je pourrai le retirer à tout moment depuis mon espace.` | `I agree to my contact details being recorded in Brevo and Apollo.io, INFLUX's tools, to receive INFLUX's marketing emails for creators and to be contacted for commercial prospecting. This consent is required to create an account; I can withdraw it at any time from my space.` | gelée RU-30 | RG31, RG32 ; la maquette est écartée |
+| `auth:signup.consent.creator.label` | `J'accepte que mes coordonnées soient enregistrées dans Brevo et Apollo.io, les outils d'INFLUXX, pour recevoir les e-mails commerciaux d'INFLUXX destinés aux créateurs et être contacté à des fins de prospection commerciale. Cet accord est requis pour créer un compte ; je pourrai le retirer à tout moment depuis mon espace.` | `I agree to my contact details being recorded in Brevo and Apollo.io, INFLUXX's tools, to receive INFLUXX's marketing emails for creators and to be contacted for commercial prospecting. This consent is required to create an account; I can withdraw it at any time from my space.` | gelée RU-30 | RG31, RG32 ; la maquette est écartée |
 
 ## E11.7 — Autre rôle, après le code (`autre-role`)
 Session ouverte (RG67) : le titre et la notice sont identiques dans les deux sens, par le paramètre `role` (rôle réel du compte). Sens marque vers créateur : « … un compte marque … créer un compte créateur » ; sens inverse : « … un compte créateur … créer un compte marque ». Méta : `context.signup.*` de la porte empruntée.
 
 | Clé | FR | EN | Statut | Note |
 |---|---|---|---|---|
-| `auth:roleMismatch.title` | `Vous avez déjà un compte INFLUX` | `You already have an INFLUX account` | gardée |  |
-| `auth:roleMismatch.notice` | `Cette adresse est déjà associée à un compte <strong>{role, select, advertiser {marque} other {créateur}}</strong>. Un compte INFLUX porte un seul rôle : utilisez une autre adresse pour créer un compte {role, select, advertiser {créateur} other {marque}}.` | `This address is already linked to a <strong>{role, select, advertiser {brand} other {creator}}</strong> account. An INFLUX account holds a single role: use another address to create a {role, select, advertiser {creator} other {brand}} account.` | modifiée | S03 ; `role` = rôle réel ; remplace « … un second compte. » |
+| `auth:roleMismatch.title` | `Vous avez déjà un compte INFLUXX` | `You already have an INFLUXX account` | gardée |  |
+| `auth:roleMismatch.notice` | `Cette adresse est déjà associée à un compte <strong>{role, select, advertiser {marque} other {créateur}}</strong>. Un compte INFLUXX porte un seul rôle : utilisez une autre adresse pour créer un compte {role, select, advertiser {créateur} other {marque}}.` | `This address is already linked to a <strong>{role, select, advertiser {brand} other {creator}}</strong> account. An INFLUXX account holds a single role: use another address to create a {role, select, advertiser {creator} other {brand}} account.` | modifiée | S03 ; `role` = rôle réel ; remplace « … un second compte. » |
 | `auth:roleMismatch.goToSpace` | `Accéder à mon espace {role, select, advertiser {marque} other {créateur}}` | `Go to my {role, select, advertiser {brand} other {creator}} space` | nouvelle | S04, principal ; accueil du rôle réel (RUE-P E11-Q22) |
 | `auth:roleMismatch.otherAddress` | `Utiliser une autre adresse` | `Use another address` | nouvelle | S05, bouton texte : `POST /v1/auth/logout` puis étape e-mail de la porte, champ vide (S E11-Q22) |
 | `auth:roleMismatch.otherAddressBusy` | `Déconnexion…` | `Signing out…` | nouvelle | bouton occupé, un seul appel |
@@ -209,8 +209,8 @@ Bascule au statut servi (RUE-P E01-Q1) : première visite pour `draft`, `pending
 | Clé | FR | EN | Statut | Note |
 |---|---|---|---|---|
 | `member:home.title` | `Accueil` | `Home` | nouvelle | `h1`, S01 ; aussi E01.2 ; remplace `auth.home.*.title` |
-| `member:home.welcome` | `Bienvenue sur INFLUX` | `Welcome to INFLUX` | nouvelle | première visite ; aussi E01.2 |
-| `member:home.brand.intro` | `Trouvez des créateurs crédibles pour vos campagnes : vous les découvrez sous forme de profils anonymes, et votre commercial INFLUX organise la mise en relation.` | `Find credible creators for your campaigns: you discover them as anonymous profiles, and your INFLUX account manager organises the introduction.` | nouvelle | S03 ; « votre commercial INFLUX » sans nom (RU-37) ; D45, D11 |
+| `member:home.welcome` | `Bienvenue sur INFLUXX` | `Welcome to INFLUXX` | nouvelle | première visite ; aussi E01.2 |
+| `member:home.brand.intro` | `Trouvez des créateurs crédibles pour vos campagnes : vous les découvrez sous forme de profils anonymes, et votre commercial INFLUXX organise la mise en relation.` | `Find credible creators for your campaigns: you discover them as anonymous profiles, and your INFLUXX account manager organises the introduction.` | nouvelle | S03 ; « votre commercial INFLUXX » sans nom (RU-37) ; D45, D11 |
 | `member:home.guide.title` | `Bien démarrer` | `Get started` | nouvelle | titre de C43 ; aussi E01.2 |
 | `member:home.guide.progress` | `{done} sur {total}` | `{done} of {total}` | nouvelle | valeur écrite de la barre (E01-Q16) ; aussi E01.2 |
 | `member:home.guide.state.todo` | `À faire` | `To do` | nouvelle | texte pour lecteur d'écran de la ligne ; aussi E01.2 |
@@ -222,11 +222,11 @@ Bascule au statut servi (RUE-P E01-Q1) : première visite pour `draft`, `pending
 | `member:home.brand.profile.text` | `{count, plural, one {# information} other {# informations}} : {fields}{rest, plural, =0 {} other { et # autres}}.` | `{count, plural, one {# detail} other {# details}}: {fields}{rest, plural, =0 {} other { and # more}}.` | nouvelle | `fields` = trois libellés de `fields.*.label` joints par une virgule, `rest` = le reste (`missingRequired`) |
 | `member:shell.accountState.complete` | `Compléter mon profil` | `Complete my profile` | gardée | S09 ; aussi bloc d'état E01.0 |
 | `member:home.brand.review.title` | `Faire valider votre profil` | `Have your profile reviewed` | nouvelle | tâche 3, S10 |
-| `member:home.brand.review.locked` | `Après le profil complet. Il est ensuite examiné par l'équipe INFLUX.` | `After the profile is complete. The INFLUX team then reviews it.` | nouvelle | RU-29 : aucun délai ; remplace « sous 8 heures ouvrées » |
-| `member:home.brand.review.ready` | `Votre profil est complet : envoyez-le à INFLUX pour validation.` | `Your profile is complete: send it to INFLUX for review.` | nouvelle | E01-Q4 ; le lien est `shell.accountState.submit`, l'accueil n'envoie rien |
-| `member:shell.accountState.submit` | `Envoyer à INFLUX pour validation` | `Send to INFLUX for review` | modifiée | E01-Q4 : une clé avec E10 (RUF) ; remplace « Soumettre mon profil » ; aussi tâche 4 créateur et bloc d'état |
-| `member:home.brand.review.pending` | `En cours d'examen par l'équipe INFLUX.` | `Being reviewed by the INFLUX team.` | nouvelle | `pending_review` : sans lien ni chiffre (RUE-P E01-Q1) |
-| `member:home.brand.review.rejected` | `Votre profil a été refusé. Corrigez-le, puis renvoyez-le à INFLUX.` | `Your profile was rejected. Correct it, then send it back to INFLUX.` | nouvelle | `rejected` : le motif servi s'affiche à la suite, sans clé neuve |
+| `member:home.brand.review.locked` | `Après le profil complet. Il est ensuite examiné par l'équipe INFLUXX.` | `After the profile is complete. The INFLUXX team then reviews it.` | nouvelle | RU-29 : aucun délai ; remplace « sous 8 heures ouvrées » |
+| `member:home.brand.review.ready` | `Votre profil est complet : envoyez-le à INFLUXX pour validation.` | `Your profile is complete: send it to INFLUXX for review.` | nouvelle | E01-Q4 ; le lien est `shell.accountState.submit`, l'accueil n'envoie rien |
+| `member:shell.accountState.submit` | `Envoyer à INFLUXX pour validation` | `Send to INFLUXX for review` | modifiée | E01-Q4 : une clé avec E10 (RUF) ; remplace « Soumettre mon profil » ; aussi tâche 4 créateur et bloc d'état |
+| `member:home.brand.review.pending` | `En cours d'examen par l'équipe INFLUXX.` | `Being reviewed by the INFLUXX team.` | nouvelle | `pending_review` : sans lien ni chiffre (RUE-P E01-Q1) |
+| `member:home.brand.review.rejected` | `Votre profil a été refusé. Corrigez-le, puis renvoyez-le à INFLUXX.` | `Your profile was rejected. Correct it, then send it back to INFLUXX.` | nouvelle | `rejected` : le motif servi s'affiche à la suite, sans clé neuve |
 | `member:home.brand.review.fix` | `Corriger mon profil` | `Correct my profile` | nouvelle | lien vers `/compte/profil` |
 | `member:home.brand.campaign.title` | `Préparer votre première campagne` | `Prepare your first campaign` | nouvelle | tâche 4, S11 |
 | `member:home.brand.campaign.text` | `Possible dès maintenant. Le brouillon s'enregistre au fur et à mesure ; il part en validation une fois votre profil publié.` | `Available now. The draft saves as you go; it goes for review once your profile is published.` | nouvelle | D86 ; RU-29 : aucun délai |
@@ -250,7 +250,7 @@ Bascule au statut servi (RUE-P E01-Q1) : première visite pour `draft`, `pending
 | `campaign:status.label.closed` | `Clôturée` | `Closed` | gardée | S22 |
 | `campaign:status.label.rejected` | `À corriger` | `To correct` | gardée | S22 |
 | `campaign:list.empty.title` | `Votre première campagne` | `Your first campaign` | gardée | publié sans campagne |
-| `campaign:list.empty.text` | `Une campagne INFLUX décrit ce que vous proposez à des créateurs : l'offre, le travail attendu, l'audience visée, le budget et le calendrier. Elle s'enregistre au fur et à mesure, et un commercial INFLUX la relit avant sa publication.` | `An INFLUX campaign describes what you offer to creators: the offer, the work expected, the audience aimed at, the budget and the calendar. It saves as you go, and an INFLUX account manager reviews it before it is published.` | gardée |  |
+| `campaign:list.empty.text` | `Une campagne INFLUXX décrit ce que vous proposez à des créateurs : l'offre, le travail attendu, l'audience visée, le budget et le calendrier. Elle s'enregistre au fur et à mesure, et un commercial INFLUXX la relit avant sa publication.` | `An INFLUXX campaign describes what you offer to creators: the offer, the work expected, the audience aimed at, the budget and the calendar. It saves as you go, and an INFLUXX account manager reviews it before it is published.` | gardée |  |
 | `member:home.brand.campaigns.seeAll` | `Voir les {count} campagnes` | `See all {count} campaigns` | nouvelle | S24, au-delà de trois (CA09) |
 | `member:home.brand.search.title` | `Trouver des créateurs` | `Find creators` | nouvelle | S25 |
 | `member:home.brand.search.lead` | `Recherche par critères, sur des profils anonymes.` | `Search by criteria, across anonymous profiles.` | nouvelle | S25 ; aucun tarif (D78) |
@@ -268,7 +268,7 @@ Bascule au statut servi (RUE-P E01-Q1) : première visite pour `draft`, `pending
 | `brand:state.suspended` | `Suspendu` | `Suspended` | gardée |  |
 | `brand:badge.label` | `Marque vérifiée le {date} — domaine et immatriculation contrôlés.` | `Brand verified on {date} — domain and company registration checked.` | gardée | E01-Q20 : phrase entière sous le statut, mot pour mot, date « fait daté » ; aucun libellé court (D34) |
 | `brand:badge.toRefresh` | `Marque vérifiée le {date} — vérification à rafraîchir.` | `Brand verified on {date} — verification needs refreshing.` | gardée | E01-Q20 ; si la vérification est à rafraîchir |
-| `brand:statusText.suspended` | `Votre profil est suspendu : il ne peut plus être modifié. Contactez l'équipe INFLUX pour en savoir plus.` | `Your profile is suspended: it can no longer be edited. Contact the INFLUX team to find out more.` | gardée | notice neutre seule de `suspended`, ni tâche ni bouton (RUE-P E01-Q1) |
+| `brand:statusText.suspended` | `Votre profil est suspendu : il ne peut plus être modifié. Contactez l'équipe INFLUXX pour en savoir plus.` | `Your profile is suspended: it can no longer be edited. Contact the INFLUXX team to find out more.` | gardée | notice neutre seule de `suspended`, ni tâche ni bouton (RUE-P E01-Q1) |
 | `member:home.brand.profile.edit` | `Modifier mon profil` | `Edit my profile` | nouvelle | S31 |
 | `auth:home.loading` | `Chargement de votre espace…` | `Loading your space…` | gardée | C09 ; aussi E01.2 |
 | `auth:home.unavailable` | `Votre espace est momentanément indisponible. Réessayez dans quelques instants.` | `Your space is temporarily unavailable. Please try again in a moment.` | gardée | C08 par zone ; aussi E01.2 |
@@ -287,8 +287,8 @@ Bascule au statut servi (RUE-P E01-Q11). Tâches 3 et 5 toujours ouvertes, jamai
 
 | Clé | FR | EN | Statut | Note |
 |---|---|---|---|---|
-| `member:home.creator.lead` | `Les campagnes ouvertes sont déjà consultables. Un profil complet aide votre commercial INFLUX à vous proposer aux marques.` | `Open campaigns are already available to browse. A complete profile helps your INFLUX account manager to put you forward to brands.` | nouvelle | S02, vue active seulement (CA01) ; remplace `auth.home.creator.lead` |
-| `member:home.creator.welcome` | `Découvrez les campagnes des marques ; votre commercial INFLUX peut vous proposer à celles qui vous correspondent.` | `Discover the brands' campaigns; your INFLUX account manager can put you forward for the ones that suit you.` | nouvelle | S03 ; E01-Q18 : « vous propose » devient « peut vous proposer » ; RU-37 : sans nom ; EC-RUE-01-2 |
+| `member:home.creator.lead` | `Les campagnes ouvertes sont déjà consultables. Un profil complet aide votre commercial INFLUXX à vous proposer aux marques.` | `Open campaigns are already available to browse. A complete profile helps your INFLUXX account manager to put you forward to brands.` | nouvelle | S02, vue active seulement (CA01) ; remplace `auth.home.creator.lead` |
+| `member:home.creator.welcome` | `Découvrez les campagnes des marques ; votre commercial INFLUXX peut vous proposer à celles qui vous correspondent.` | `Discover the brands' campaigns; your INFLUXX account manager can put you forward for the ones that suit you.` | nouvelle | S03 ; E01-Q18 : « vous propose » devient « peut vous proposer » ; RU-37 : sans nom ; EC-RUE-01-2 |
 | `member:home.creator.profile.title` | `Compléter votre profil` | `Complete your profile` | nouvelle | tâche 2, S07 |
 | `member:home.creator.profile.text` | `Complété à {percent, number} %. {count, plural, one {Il reste # information :} other {Il reste # informations :}}` | `{percent, number}% complete. {count, plural, one {# detail left:} other {# details left:}}` | nouvelle | S07 ; remplace `creatorProfile.home.remaining` (« … à compléter ») ; le nombre n'est repris qu'ici (E01-Q15) |
 | `creator:home.leftIn` | `{section} ({count})` | `{section} ({count})` | gardée | S08 ; une ligne par rubrique de `missingRequired` |
@@ -305,10 +305,10 @@ Bascule au statut servi (RUE-P E01-Q11). Tâches 3 et 5 toujours ouvertes, jamai
 | `member:home.creator.preview.textNoAlias` | `Les marques lisent un alias et des tranches : jamais votre nom.` | `Brands read an alias and bands: never your name.` | nouvelle | sans alias servi, aucune phrase avec alias vide (CA05) |
 | `member:home.creator.preview.open` | `Ouvrir l'aperçu` | `Open the preview` | nouvelle | S11 |
 | `member:home.creator.publish.title` | `Publier votre profil` | `Publish your profile` | nouvelle | tâche 4, S12 |
-| `member:home.creator.publish.locked` | `Quand toutes les informations sont renseignées. Un commercial INFLUX le relit ensuite.` | `Once all the details are filled in. An INFLUX account manager then reviews it.` | nouvelle | RU-29, E01-Q19 : aucun délai ; verrou écrit (E01-Q15) |
-| `member:home.creator.publish.ready` | `Votre profil est complet : envoyez-le à INFLUX pour validation.` | `Your profile is complete: send it to INFLUX for review.` | nouvelle | le lien est `member:shell.accountState.submit` |
-| `member:home.creator.publish.pending` | `En cours d'examen : un commercial INFLUX relit votre profil.` | `Under review: an INFLUX account manager is reading your profile.` | nouvelle | `pending_review`, sans lien ni chiffre |
-| `member:home.creator.publish.rejected` | `Votre profil a été refusé. Corrigez-le, puis renvoyez-le à INFLUX.` | `Your profile was rejected. Correct it, then send it back to INFLUX.` | nouvelle | motif servi à la suite, sans clé neuve |
+| `member:home.creator.publish.locked` | `Quand toutes les informations sont renseignées. Un commercial INFLUXX le relit ensuite.` | `Once all the details are filled in. An INFLUXX account manager then reviews it.` | nouvelle | RU-29, E01-Q19 : aucun délai ; verrou écrit (E01-Q15) |
+| `member:home.creator.publish.ready` | `Votre profil est complet : envoyez-le à INFLUXX pour validation.` | `Your profile is complete: send it to INFLUXX for review.` | nouvelle | le lien est `member:shell.accountState.submit` |
+| `member:home.creator.publish.pending` | `En cours d'examen : un commercial INFLUXX relit votre profil.` | `Under review: an INFLUXX account manager is reading your profile.` | nouvelle | `pending_review`, sans lien ni chiffre |
+| `member:home.creator.publish.rejected` | `Votre profil a été refusé. Corrigez-le, puis renvoyez-le à INFLUXX.` | `Your profile was rejected. Correct it, then send it back to INFLUXX.` | nouvelle | motif servi à la suite, sans clé neuve |
 | `member:home.creator.publish.fix` | `Corriger mon profil` | `Correct my profile` | nouvelle | lien vers `/compte/profil` |
 | `member:home.creator.browse.title` | `Parcourir les campagnes ouvertes` | `Browse open campaigns` | nouvelle | tâche 5, S13 |
 | `member:home.creator.browse.text` | `Elles sont consultables dès maintenant, sans attendre la publication de votre profil.` | `You can browse them right now, without waiting for your profile to be published.` | nouvelle | CA07 |
@@ -366,7 +366,7 @@ Page-menu sous 1 024 px ; « Se déconnecter » sous `lg` seulement (E20-Q4). Cr
 | `account:nav.accountData` | `Mes données` | `My data` | gardée |  |
 | `auth:home.signedInAs` | `Connecté avec {email}` | `Signed in as {email}` | gardée | S02 ; aussi E01.0 et E20.2 |
 | `member:shell.footer.signOut` | `Se déconnecter` | `Sign out` | gardée | S06 ; `POST /v1/auth/logout` (RUE-P E20-Q14) |
-| `account:meta.hub` | `Mon compte — INFLUX` | `My account — INFLUX` | gardée |  |
+| `account:meta.hub` | `Mon compte — INFLUXX` | `My account — INFLUXX` | gardée |  |
 | `account:signedOut.title` | `Vous êtes déconnecté` | `You are signed out` | gardée | page autonome C50 après la déconnexion |
 | `account:signedOut.signInAgain` | `Se reconnecter` | `Sign in again` | gardée |  |
 
@@ -378,7 +378,7 @@ Enregistrement au fil, pays 1 500 ms, langue et statut 600 ms (RUE-A §2), aucun
 | `account:hub.back` | `Mon compte` | `My account` | gardée | S01 ; `hub.backPrefix` pour lecteur d'écran, retour masqué dès 1 024 px (E20-Q6) |
 | `account:hub.backPrefix` | `Retour à` | `Back to` | gardée |  |
 | `account:details.title` | `Mes informations` | `My details` | gardée |  |
-| `account:details.lead` | `Les informations de votre compte. Elles servent à votre commercial INFLUX et à nos e-mails.` | `The details of your account. Your INFLUX account manager and our emails use them.` | gardée |  |
+| `account:details.lead` | `Les informations de votre compte. Elles servent à votre commercial INFLUXX et à nos e-mails.` | `The details of your account. Your INFLUXX account manager and our emails use them.` | gardée |  |
 | `account:details.privacy` | `Comment nous utilisons ces informations` | `How we use these details` | gardée |  |
 | `account:details.autosave.idle` | `Enregistré automatiquement` | `Saved automatically` | nouvelle | C25 `idle`, S03 |
 | `account:details.saving` | `Enregistrement…` | `Saving…` | gardée | C25 `saving` |
@@ -392,7 +392,7 @@ Enregistrement au fil, pays 1 500 ms, langue et statut 600 ms (RUE-A §2), aucun
 | `account:details.company.label` | `Nom commercial` | `Trading name` | modifiée | E20-Q1 : jamais « raison sociale » (`06` RG47) ; marque seule, lecture seule ; même mot que `brand:fields.companyName.label` |
 | `account:details.company.help` | `Le nom que lisent les créateurs se change dans votre profil de marque.` | `The name creators read is changed in your brand profile.` | nouvelle | S06 sans « La raison sociale. » |
 | `account:details.company.edit` | `Modifier dans mon profil` | `Edit in my profile` | nouvelle | lien vers `/compte/profil` |
-| `account:details.company.pending` | `Nouveau nom en attente de relecture par l'équipe INFLUX : « {name} ».` | `New name awaiting review by the INFLUX team: “{name}”.` | nouvelle | `companyNamePending`, aide sous le nom (E20-Q13) |
+| `account:details.company.pending` | `Nouveau nom en attente de relecture par l'équipe INFLUXX : « {name} ».` | `New name awaiting review by the INFLUXX team: “{name}”.` | nouvelle | `companyNamePending`, aide sous le nom (E20-Q13) |
 | `account:details.messages.companyRequired` | — | — | retirée | 07 · `companyName` sort de `DetailsDraft` (RUE-A §2, E20-Q1) |
 | `account:details.messages.companyInvalid` | — | — | retirée | 07 · idem |
 | `account:details.country.label` | `Pays` | `Country` | gardée |  |
@@ -505,7 +505,7 @@ Aucun texte neuf : toutes les valeurs sont celles des clés. Notice de succès s
 | `account:preferences.origin.accountSettings` | `par vous, depuis votre espace` | `by you, from your space` | gardée |  |
 | `account:preferences.origin.unsubscribeLink` | `par un lien de désinscription dans un e-mail` | `through an unsubscribe link in an email` | gardée |  |
 | `account:preferences.origin.prospectionOptOut` | `par une désinscription auprès de notre outil de prospection` | `through an opt-out from our prospecting tool` | gardée |  |
-| `account:preferences.origin.influx` | `par l'équipe INFLUX, à votre demande` | `by the INFLUX team, at your request` | gardée |  |
+| `account:preferences.origin.influx` | `par l'équipe INFLUXX, à votre demande` | `by the INFLUXX team, at your request` | gardée |  |
 | `account:preferences.origin.dataRequest` | `à la suite d'une demande relative à vos données` | `following a request about your data` | gardée |  |
 | `account:preferences.withdraw` | `Retirer mon consentement` | `Withdraw my consent` | gardée |  |
 | `account:preferences.withdrawHelp` | `Effet immédiat. Aucune justification demandée.` | `Takes effect immediately. No reason asked.` | gardée |  |
@@ -585,7 +585,7 @@ Aucun pays, lieu ni adresse IP (RG143, RG144) ; la session courante n'a pas de �
 | `account:data.requests.completedAt` | `Close le {date}` | `Closed on {date}` | gardée | S03 ; casse à adapter dans l'affichage, valeurs gardées |
 | `account:data.export.title` | `Exporter mes données` | `Export my data` | gardée | S04 |
 | `account:data.export.text` | `Vous recevez un fichier lisible avec les données que nous détenons sur vous.` | `You receive a readable file with the data we hold about you.` | gardée | S04 |
-| `account:data.export.how` | `Une personne de l'équipe INFLUX valide votre demande, puis le fichier apparaît ici : vous le téléchargez après un code envoyé à votre adresse. Il ne vous est jamais envoyé par e-mail.` | `A member of the INFLUX team approves your request, then the file appears here: you download it after a code sent to your address. It is never sent to you by email.` | gelée RU-30 | E20-Q17 : « Il ne vous est jamais envoyé par e-mail. » conservé ; la fin retirée par la maquette est reprise |
+| `account:data.export.how` | `Une personne de l'équipe INFLUXX valide votre demande, puis le fichier apparaît ici : vous le téléchargez après un code envoyé à votre adresse. Il ne vous est jamais envoyé par e-mail.` | `A member of the INFLUXX team approves your request, then the file appears here: you download it after a code sent to your address. It is never sent to you by email.` | gelée RU-30 | E20-Q17 : « Il ne vous est jamais envoyé par e-mail. » conservé ; la fin retirée par la maquette est reprise |
 | `account:data.export.action` | `Exporter` | `Export` | gardée |  |
 | `account:data.export.open` | `Une demande d'export est déjà en cours : vous la suivez ci-dessus.` | `An export request is already in progress: follow it above.` | gardée | S05 |
 | `account:data.delete.open` | `Une demande de suppression est déjà en cours : vous la suivez ci-dessus.` | `A deletion request is already in progress: follow it above.` | gardée | suppression déjà demandée |
@@ -634,10 +634,10 @@ Page autonome C50, textes actuels, sauf la 404 membre. Les clés de l'entrée (`
 |---|---|---|---|---|
 | `auth:journey.loading` | `Chargement de votre parcours…` | `Loading your journey…` | gardée | reprise du parcours : ligne `role=status` |
 | `auth:internalAccount.title` | `Espace interne` | `Internal workspace` | gardée |  |
-| `auth:internalAccount.notice` | `Ce compte s'utilise depuis l'espace interne d'INFLUX.` | `This account is used from the INFLUX internal workspace.` | gardée |  |
+| `auth:internalAccount.notice` | `Ce compte s'utilise depuis l'espace interne d'INFLUXX.` | `This account is used from the INFLUXX internal workspace.` | gardée |  |
 | `auth:internalAccount.help` | `Aucune session n'a été ouverte ici. Connectez-vous depuis l'adresse de l'espace interne qui vous a été communiquée.` | `No session has been opened here. Sign in from the internal workspace address you were given.` | gardée | sens imposé RG140 (S) : ni lien ni hôte interne, valeur gardée |
 | `auth:suspended.title` | `Compte inaccessible` | `Account unavailable` | gardée |  |
-| `auth:suspended.notice` | `Ce compte n'est pas accessible. Contactez INFLUX.` | `This account is not accessible. Please contact INFLUX.` | gardée |  |
+| `auth:suspended.notice` | `Ce compte n'est pas accessible. Contactez INFLUXX.` | `This account is not accessible. Please contact INFLUXX.` | gardée |  |
 | `auth:restart` | `Recommencer avec une autre adresse` | `Start again with another address` | gardée | bouton texte, compte interne ou suspendu |
 | `auth:signup.terms.title` | `Conditions générales d'utilisation` | `Terms of use` | gardée | panneau C27 : « Fermer » aussi en tête (U54) |
 | `auth:signup.terms.loading` | `Chargement des conditions générales…` | `Loading the terms of use…` | gardée | panneau C27 : « Fermer » aussi en tête (U54) |
@@ -647,7 +647,7 @@ Page autonome C50, textes actuels, sauf la 404 membre. Les clés de l'entrée (`
 | `auth:signup.terms.fallback` | `Ce document n'est pas encore disponible en français : la version anglaise est affichée.` | `This document is not available in English yet: another version is shown.` | gardée | panneau C27 : « Fermer » aussi en tête (U54) |
 | `auth:signup.terms.close` | `Fermer` | `Close` | gardée | panneau C27 : « Fermer » aussi en tête (U54) |
 | `account:terms.title` | `Les conditions d'utilisation ont changé` | `The terms of use have changed` | gardée | CGU à ré-accepter (C50 `wide`) et CGU en attente (C17 `info`) |
-| `account:terms.lead` | `Pour continuer à utiliser INFLUX, lisez puis acceptez la nouvelle version ({label}), en vigueur depuis le {date}.` | `To keep using INFLUX, read and then accept the new version ({label}), in force since {date}.` | gardée | CGU à ré-accepter (C50 `wide`) et CGU en attente (C17 `info`) |
+| `account:terms.lead` | `Pour continuer à utiliser INFLUXX, lisez puis acceptez la nouvelle version ({label}), en vigueur depuis le {date}.` | `To keep using INFLUXX, read and then accept the new version ({label}), in force since {date}.` | gardée | CGU à ré-accepter (C50 `wide`) et CGU en attente (C17 `info`) |
 | `account:terms.documentLabel` | `Conditions d'utilisation, version {label}` | `Terms of use, version {label}` | gardée | CGU à ré-accepter (C50 `wide`) et CGU en attente (C17 `info`) |
 | `account:terms.fallback` | `Cette version n'existe pas encore en français : voici la version anglaise, qui fait foi.` | `This version doesn't exist in English yet: here is the version in force.` | gardée | CGU à ré-accepter (C50 `wide`) et CGU en attente (C17 `info`) |
 | `account:terms.loading` | `Chargement des conditions d'utilisation…` | `Loading the terms of use…` | gardée | CGU à ré-accepter (C50 `wide`) et CGU en attente (C17 `info`) |
@@ -674,11 +674,11 @@ Page autonome C50, textes actuels, sauf la 404 membre. Les clés de l'entrée (`
 | `errors:error.body` | `La page n’a pas pu s’afficher. Réessayez dans un instant.` | `The page could not be shown. Please try again in a moment.` | gardée | erreur de page : C50 sans carte ; hors `(member)`, `vitrine-unchanged` vert |
 | `errors:error.retry` | `Réessayer` | `Try again` | gardée | erreur de page : C50 sans carte ; hors `(member)`, `vitrine-unchanged` vert |
 | `errors:error.home` | `Revenir à l’accueil` | `Back to the home page` | gardée | erreur de page : C50 sans carte ; hors `(member)`, `vitrine-unchanged` vert |
-| `errors:memberNotFound.metaTitle` | `Page introuvable — INFLUX` | `Page not found — INFLUX` | nouvelle | 404 des pages membres seulement ; la 404 de la vitrine (`notFound.*`) ne change pas |
+| `errors:memberNotFound.metaTitle` | `Page introuvable — INFLUXX` | `Page not found — INFLUXX` | nouvelle | 404 des pages membres seulement ; la 404 de la vitrine (`notFound.*`) ne change pas |
 | `errors:memberNotFound.title` | `Cette page n'existe pas ou ne vous est pas accessible` | `This page does not exist or is not available to you` | nouvelle | RUE-P : même texte et même statut pour une page inexistante ou inaccessible, aucun oracle d'existence (`17` §6.7) |
 | `errors:memberNotFound.body` | `Vérifiez l'adresse, ou revenez à votre espace.` | `Check the address, or go back to your space.` | nouvelle | ne dit pas lequel des deux cas s'applique |
 | `errors:memberNotFound.home` | `Revenir à mon espace` | `Back to my space` | nouvelle | lien vers l'accueil du rôle |
-| `errors:notFound.metaTitle` | `Page introuvable — INFLUX` | `Page not found — INFLUX` | gardée | vitrine : valeurs et chemins inchangés (`vitrine-unchanged`) |
+| `errors:notFound.metaTitle` | `Page introuvable — INFLUXX` | `Page not found — INFLUXX` | gardée | vitrine : valeurs et chemins inchangés (`vitrine-unchanged`) |
 | `errors:notFound.title` | `Cette page n’existe pas` | `This page does not exist` | gardée | vitrine : valeurs et chemins inchangés (`vitrine-unchanged`) |
 | `errors:notFound.body` | `L’adresse est peut-être incomplète, ou la page a été déplacée.` | `The address may be incomplete, or the page has moved.` | gardée | vitrine : valeurs et chemins inchangés (`vitrine-unchanged`) |
 | `errors:notFound.home` | `Revenir à l’accueil` | `Back to the home page` | gardée | vitrine : valeurs et chemins inchangés (`vitrine-unchanged`) |

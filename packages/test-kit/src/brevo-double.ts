@@ -1,7 +1,7 @@
 // The Brevo double (docs/mvp/16 RG148, 21 J3-C rule 10): a fake Brevo on the LOOPBACK only, for
 // the tests and for local development. No test ever reaches Brevo.
 // - It answers, like Brevo and from the recorded exchanges of brevo-exchanges.ts, the operations
-//   INFLUX uses (16 §M1): 1 `POST /v3/contacts` (`updateEnabled`), 2 `PUT /v3/contacts/{email}`,
+//   INFLUXX uses (16 §M1): 1 `POST /v3/contacts` (`updateEnabled`), 2 `PUT /v3/contacts/{email}`,
 //   6 the unitary transactional send `POST /v3/smtp/email`, 7 `POST /v3/contacts/lists/{id}/
 //   contacts/add`, and the address change of J7 decision 5, `PUT /v3/contacts/{identifier}
 //   ?identifierType=contact_id|email_id` with the attribute EMAIL (Brevo then lifts the

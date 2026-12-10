@@ -49,8 +49,8 @@ compris) ; run 44405140407 (`7bc0444`, documentation) vert ; mesures dans `run.m
 - **EC-L3D-3** : sans candidature au Lot 3 (frontière du 2026-11-13) : ni bouton, ni
   `application.blocked.*`, ni `campaign.application.validationNotice` (« au-dessus du bouton »), ni
   état de candidature sur la carte ; CA1 réduit à la lecture du fil par un profil en brouillon.
-  - *Relecture `product-owner` de L3DU-1 (2026-11-18) : accord sous réserve, fiche seule.* « depuis INFLUX » et
-    « through INFLUX » sont retirés : ils opposent INFLUX à un autre canal et laissent entendre qu'on peut
+  - *Relecture `product-owner` de L3DU-1 (2026-11-18) : accord sous réserve, fiche seule.* « depuis INFLUXX » et
+    « through INFLUXX » sont retirés : ils opposent INFLUXX à un autre canal et laissent entendre qu'on peut
     candidater ailleurs, auprès de la marque nommée sur la fiche (D45, D46, `CLAUDE.md` §2). La phrase devient
     impersonnelle : elle décrit l'état du produit, pas un refus lié au profil, au pays (L3DU-19) ou à la campagne.
     Texte retenu : FR « La candidature n'est pas encore disponible : cette page sert à découvrir la campagne. » ·

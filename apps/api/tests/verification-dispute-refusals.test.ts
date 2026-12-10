@@ -144,7 +144,7 @@ describe("L2F-14: what the agent reads before an outcome is what the creator rec
         outcomeCode: "other",
         contested: null,
       }),
-    ).toContain("Le message de l'équipe INFLUX");
+    ).toContain("Le message de l'équipe INFLUXX");
   });
 
   it("gives nothing for a code outside the closed list, nor for a confirmed decision whose reason is unknown", () => {

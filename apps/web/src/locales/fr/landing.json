@@ -1,10 +1,10 @@
 {
   "meta": {
-    "title": "INFLUX : la marketplace qui réunit marques et créateurs",
-    "description": "Marques : des créateurs vérifiés. Créateurs : des campagnes qui vous ressemblent. Un commercial INFLUX valide chaque mise en relation et vous accompagne jusqu’à l’accord."
+    "title": "INFLUXX : la marketplace qui réunit marques et créateurs",
+    "description": "Marques : des créateurs vérifiés. Créateurs : des campagnes qui vous ressemblent. Un commercial INFLUXX valide chaque mise en relation et vous accompagne jusqu’à l’accord."
   },
   "common": {
-    "brandName": "INFLUX",
+    "brandName": "INFLUXX",
     "cta": {
       "advertiser": "Créer une campagne",
       "creator": "Recevoir des offres",
@@ -37,8 +37,8 @@
   "hero": {
     "overline": "Marketplace marques et créateurs",
     "title": "Marques et créateurs : <muted>de la rencontre à l’accord, avec un commercial à vos côtés</muted>",
-    "lead": "Les marques trouvent des créateurs vérifiés, les créateurs des campagnes qui leur ressemblent. Un commercial INFLUX valide chaque mise en relation, participe aux échanges et prépare le contrat.",
-    "reassurance": "Inscription gratuite. Commission INFLUX uniquement sur les collaborations conclues.",
+    "lead": "Les marques trouvent des créateurs vérifiés, les créateurs des campagnes qui leur ressemblent. Un commercial INFLUXX valide chaque mise en relation, participe aux échanges et prépare le contrat.",
+    "reassurance": "Inscription gratuite. Commission INFLUXX uniquement sur les collaborations conclues.",
     "visualChip": "Nouvelle proposition reçue"
   },
   "problem": {
@@ -50,20 +50,20 @@
       "followUp": "Des relances dispersées entre e-mails, réseaux et messageries.",
       "contract": "Des accords passés en quelques lignes, sans contrat écrit ni personne pour faire le lien."
     },
-    "privacyNote": "Marque, créateur et commercial INFLUX échangent au même endroit : vos coordonnées ne sont jamais communiquées."
+    "privacyNote": "Marque, créateur et commercial INFLUXX échangent au même endroit : vos coordonnées ne sont jamais communiquées."
   },
   "method": {
     "overline": "Notre méthode",
-    "title": "Du brief à la publication, <muted>un commercial INFLUX à chaque étape</muted>",
-    "lead": "Chaque mise en relation est validée, puis suivie jusqu’à la publication par un commercial INFLUX nommé. Tout se passe dans la plateforme et reste tracé, pour protéger la marque comme le créateur.",
+    "title": "Du brief à la publication, <muted>un commercial INFLUXX à chaque étape</muted>",
+    "lead": "Chaque mise en relation est validée, puis suivie jusqu’à la publication par un commercial INFLUXX nommé. Tout se passe dans la plateforme et reste tracé, pour protéger la marque comme le créateur.",
     "steps": {
       "brief": {
         "title": "Vous publiez votre brief",
         "body": "Produit, objectifs, formats, budget, période et public visé : vous décrivez votre campagne, et l’équipe la relit avant sa mise en ligne. Vous pouvez aussi parcourir les profils vérifiés, présentés avec une identité masquée."
       },
       "introduction": {
-        "title": "INFLUX valide chaque mise en relation",
-        "body": "Votre demande de contact, la candidature d’un créateur ou une proposition de notre équipe : un commercial INFLUX examine chaque mise en relation sous un jour ouvré et motive chacun de ses choix."
+        "title": "INFLUXX valide chaque mise en relation",
+        "body": "Votre demande de contact, la candidature d’un créateur ou une proposition de notre équipe : un commercial INFLUXX examine chaque mise en relation sous un jour ouvré et motive chacun de ses choix."
       },
       "acceptance": {
         "title": "Chacun accepte, puis les identités sont révélées",
@@ -71,11 +71,11 @@
       },
       "conversation": {
         "title": "Une conversation à trois",
-        "body": "La marque, le créateur et votre commercial INFLUX, nommé, échangent dans une messagerie dédiée : livrables, calendrier, droits d’utilisation, prix. Les messages sont conservés."
+        "body": "La marque, le créateur et votre commercial INFLUXX, nommé, échangent dans une messagerie dédiée : livrables, calendrier, droits d’utilisation, prix. Les messages sont conservés."
       },
       "contract": {
         "title": "Un contrat préparé par votre commercial",
-        "body": "Une fois l’accord trouvé, votre commercial prépare le contrat et vous l’envoie pour signature. Il précise le montant, la commission INFLUX incluse, les livrables et les modalités de paiement."
+        "body": "Une fois l’accord trouvé, votre commercial prépare le contrat et vous l’envoie pour signature. Il précise le montant, la commission INFLUXX incluse, les livrables et les modalités de paiement."
       },
       "delivery": {
         "title": "Publication et suivi",
@@ -146,16 +146,16 @@
   "pricing": {
     "overline": "Tarifs",
     "title": "Gratuit à l’inscription, <muted>commission seulement sur collaboration conclue</muted>",
-    "lead": "La commission INFLUX rémunère un service : la sélection des créateurs, la validation de chaque mise en relation, l’accompagnement par un commercial et la préparation du contrat. Elle est incluse dans le montant de la collaboration, jamais ajoutée, et rien n’est dû à INFLUX sans collaboration conclue.",
+    "lead": "La commission INFLUXX rémunère un service : la sélection des créateurs, la validation de chaque mise en relation, l’accompagnement par un commercial et la préparation du contrat. Elle est incluse dans le montant de la collaboration, jamais ajoutée, et rien n’est dû à INFLUXX sans collaboration conclue.",
     "audience": {
-      "advertiser": "Côté marque : le montant de la collaboration est votre coût total, commission INFLUX comprise.",
-      "creator": "Côté créateur : avant tout engagement, votre commercial INFLUX vous indique ce que vous percevez, et le contrat l’écrit."
+      "advertiser": "Côté marque : le montant de la collaboration est votre coût total, commission INFLUXX comprise.",
+      "creator": "Côté créateur : avant tout engagement, votre commercial INFLUXX vous indique ce que vous percevez, et le contrat l’écrit."
     }
   },
   "whyInflux": {
-    "overline": "Pourquoi INFLUX",
+    "overline": "Pourquoi INFLUXX",
     "title": "Tout est fait <muted>pour que la collaboration aboutisse</muted>",
-    "lead": "Une équipe qui sélectionne, un commercial qui accompagne, un seul endroit pour tout suivre : voici ce que la commission INFLUX vous apporte.",
+    "lead": "Une équipe qui sélectionne, un commercial qui accompagne, un seul endroit pour tout suivre : voici ce que la commission INFLUXX vous apporte.",
     "items": {
       "qualifiedMatching": {
         "title": "Une sélection faite par notre équipe",
@@ -163,10 +163,10 @@
       },
       "dedicatedAgent": {
         "title": "Un commercial à vos côtés",
-        "body": "Un commercial INFLUX nommé participe à chaque conversation, aide la marque et le créateur à s’accorder sur les livrables et le prix, puis prépare le contrat."
+        "body": "Un commercial INFLUXX nommé participe à chaque conversation, aide la marque et le créateur à s’accorder sur les livrables et le prix, puis prépare le contrat."
       },
       "allInInflux": {
-        "title": "Tout reste dans INFLUX",
+        "title": "Tout reste dans INFLUXX",
         "body": "Recherche, échanges et suivi de la collaboration sont réunis au même endroit, sans jamais partager vos coordonnées. En cas de désaccord, ce qui a été convenu est facile à retrouver."
       }
     }
@@ -177,43 +177,43 @@
     "lead": "Argent, pays, profils, échanges : l’essentiel à savoir, pour les marques comme pour les créateurs.",
     "items": {
       "signupCost": {
-        "question": "L’inscription sur INFLUX est-elle payante ?",
-        "answer": "Non. L’inscription est gratuite pour les marques comme pour les créateurs, sans abonnement. INFLUX se rémunère uniquement par une commission sur les collaborations conclues grâce à la plateforme : tant qu’aucune collaboration n’est conclue, vous ne payez rien à INFLUX."
+        "question": "L’inscription sur INFLUXX est-elle payante ?",
+        "answer": "Non. L’inscription est gratuite pour les marques comme pour les créateurs, sans abonnement. INFLUXX se rémunère uniquement par une commission sur les collaborations conclues grâce à la plateforme : tant qu’aucune collaboration n’est conclue, vous ne payez rien à INFLUXX."
       },
       "commission": {
-        "question": "Combien coûte INFLUX, et combien touche le créateur ?",
-        "answer": "La commission INFLUX est incluse dans le montant de chaque collaboration, qui est le coût total pour la marque : elle n’est jamais ajoutée. Avant tout engagement, votre commercial INFLUX vous précise son montant et ce que perçoit le créateur, puis le contrat l’écrit noir sur blanc."
+        "question": "Combien coûte INFLUXX, et combien touche le créateur ?",
+        "answer": "La commission INFLUXX est incluse dans le montant de chaque collaboration, qui est le coût total pour la marque : elle n’est jamais ajoutée. Avant tout engagement, votre commercial INFLUXX vous précise son montant et ce que perçoit le créateur, puis le contrat l’écrit noir sur blanc."
       },
       "payment": {
         "question": "Comment se passe le paiement ?",
-        "answer": "Les modalités de paiement sont fixées dans le contrat que votre commercial INFLUX prépare avec vous : montant, échéances et ce qui revient au créateur. INFLUX ne vous demande aucune coordonnée bancaire pour utiliser la plateforme."
+        "answer": "Les modalités de paiement sont fixées dans le contrat que votre commercial INFLUXX prépare avec vous : montant, échéances et ce qui revient au créateur. INFLUXX ne vous demande aucune coordonnée bancaire pour utiliser la plateforme."
       },
       "currency": {
         "question": "Dans quelle devise les collaborations sont-elles établies ?",
-        "answer": "Chaque collaboration est établie dans une seule devise, convenue avec votre commercial et indiquée dans le contrat : le montant et la commission INFLUX sont exprimés dans cette devise."
+        "answer": "Chaque collaboration est établie dans une seule devise, convenue avec votre commercial et indiquée dans le contrat : le montant et la commission INFLUXX sont exprimés dans cette devise."
       },
       "openCountries": {
-        "question": "INFLUX est-il ouvert dans mon pays ?",
+        "question": "INFLUXX est-il ouvert dans mon pays ?",
         "answer": "Oui. L’inscription et les mises en relation sont ouvertes partout dans le monde, et la plateforme est disponible en français et en anglais."
       },
       "hiddenHandles": {
         "question": "Pourquoi l’identité des créateurs est-elle masquée ?",
-        "answer": "Pour que le choix repose sur des éléments vérifiés et que la collaboration se construise dans INFLUX. Avant la mise en relation, la marque voit les thématiques, l’audience, les statistiques vérifiées, le portfolio et le badge « vérifié ». Le pseudo et les liens vers les réseaux lui sont communiqués quand la marque et le créateur ont tous deux accepté la mise en relation. Les e-mails et numéros de téléphone ne sont jamais communiqués, d’un côté comme de l’autre."
+        "answer": "Pour que le choix repose sur des éléments vérifiés et que la collaboration se construise dans INFLUXX. Avant la mise en relation, la marque voit les thématiques, l’audience, les statistiques vérifiées, le portfolio et le badge « vérifié ». Le pseudo et les liens vers les réseaux lui sont communiqués quand la marque et le créateur ont tous deux accepté la mise en relation. Les e-mails et numéros de téléphone ne sont jamais communiqués, d’un côté comme de l’autre."
       },
       "messaging": {
-        "question": "Pourquoi un commercial INFLUX participe-t-il aux échanges ?",
-        "answer": "Parce que c’est ce qui fait aboutir la collaboration. Chaque mise en relation ouvre une conversation à trois : la marque, le créateur et un commercial INFLUX nommé, qui vous aide à vous accorder puis prépare le contrat. Il peut aussi échanger en privé avec chacun de vous. Les messages sont conservés et peuvent être consultés par l’équipe INFLUX pour vous accompagner ; chaque consultation est enregistrée."
+        "question": "Pourquoi un commercial INFLUXX participe-t-il aux échanges ?",
+        "answer": "Parce que c’est ce qui fait aboutir la collaboration. Chaque mise en relation ouvre une conversation à trois : la marque, le créateur et un commercial INFLUXX nommé, qui vous aide à vous accorder puis prépare le contrat. Il peut aussi échanger en privé avec chacun de vous. Les messages sont conservés et peuvent être consultés par l’équipe INFLUXX pour vous accompagner ; chaque consultation est enregistrée."
       },
       "eligibility": {
         "question": "Qui peut s’inscrire comme créateur, et comment les profils sont-ils vérifiés ?",
-        "answer": "Tout créateur de 18 ans ou plus, particulier ou professionnel, quel que soit son pays. Les personnes de moins de 18 ans ne sont pas acceptées. L’équipe contrôle les statistiques transmises et la propriété de chaque compte, par exemple avec un code à placer dans la bio. Un profil contrôlé reçoit le badge « vérifié ». INFLUX ne se prononce pas sur l’authenticité des abonnés."
+        "answer": "Tout créateur de 18 ans ou plus, particulier ou professionnel, quel que soit son pays. Les personnes de moins de 18 ans ne sont pas acceptées. L’équipe contrôle les statistiques transmises et la propriété de chaque compte, par exemple avec un code à placer dans la bio. Un profil contrôlé reçoit le badge « vérifié ». INFLUXX ne se prononce pas sur l’authenticité des abonnés."
       }
     }
   },
   "signupDoors": {
     "overline": "Créer un compte",
     "title": "Votre prochaine collaboration <muted>commence ici</muted>",
-    "lead": "Marques, publiez votre brief. Créateurs, complétez votre profil. L’équipe INFLUX fait les présentations et vous accompagne jusqu’à l’accord.",
+    "lead": "Marques, publiez votre brief. Créateurs, complétez votre profil. L’équipe INFLUXX fait les présentations et vous accompagne jusqu’à l’accord.",
     "reassurance": {
       "free": "Aucun abonnement : l’inscription est gratuite",
       "progressive": "Profil à compléter à votre rythme",
@@ -230,9 +230,9 @@
       "privacy": "Confidentialité",
       "cookies": "Politique cookies"
     },
-    "copyright": "© 2026 INFLUX",
+    "copyright": "© 2026 INFLUXX",
     "trust": {
-      "validated": "Chaque mise en relation validée par un commercial INFLUX",
+      "validated": "Chaque mise en relation validée par un commercial INFLUXX",
       "privacy": "Vos coordonnées ne sont jamais communiquées"
     }
   },

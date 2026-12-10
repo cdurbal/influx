@@ -79,7 +79,7 @@ function advertiserSignup(overrides: Partial<Signup> = {}): Signup {
 const PROVISION =
   "select provisioned_account_id, outcome from identity.provision_account(" +
   "$1::uuid, $2, $3::identity.account_role, $4, 'fr', $5::identity.declared_status, $6, $7, " +
-  "$8::uuid, $9, 'signup.consent.marketing', 'I agree to receive news from INFLUX.', 'fr', $10, " +
+  "$8::uuid, $9, 'signup.consent.marketing', 'I agree to receive news from INFLUXX.', 'fr', $10, " +
   "null, null, null, $11::identity.heard_from)";
 
 function parametersOf(s: Signup): postgres.ParameterOrJSON<never>[] {
@@ -236,7 +236,7 @@ describe("EC-30: identity.provision_account() creates a member account, all or n
     const evidence = {
       form: "signup_creator",
       wording_key: "signup.consent.marketing",
-      wording: "I agree to receive news from INFLUX.",
+      wording: "I agree to receive news from INFLUXX.",
       locale: "fr",
     };
     expect(written.consents).toEqual([

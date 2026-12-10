@@ -85,7 +85,7 @@ export const CAMPAIGN_REJECTION_FOLLOW_UP_OF: Readonly<
 };
 
 /**
- * The last refusal of a campaign by INFLUX, told to the brand while the campaign is `rejected` (09 RG10,
+ * The last refusal of a campaign by INFLUXX, told to the brand while the campaign is `rejected` (09 RG10,
  * RG90, CA59, L3BU-5): the typed reason, the step that follows and, for `illicit_content` and `other` alone,
  * the message of the agent (20 to 500 characters). Never the agent, the opinion nor the internal comment.
  * The translations of the reasons are the front's (`campaign.rejection.<code>`).
@@ -546,11 +546,11 @@ export const campaignResponseSchema = z.strictObject({
   endsOn: z.string().nullable(),
   maxApplications: z.number().int().nullable(),
   requestedItems: z.array(z.string()),
-  /** Why INFLUX refused it, while it is `rejected`; null in every other state (RG10, CA59). */
+  /** Why INFLUXX refused it, while it is `rejected`; null in every other state (RG10, CA59). */
   refusal: campaignRefusalSchema.nullable(),
   /** When it was paused, while it is `paused`; null otherwise (RUD-05, E18-Q5; the columns of 0309 the brand reads). */
   pausedAt: z.iso.datetime().nullable(),
-  /** Who paused it: the brand resumes its own pause, never INFLUX's (09 RG8); null while not paused. */
+  /** Who paused it: the brand resumes its own pause, never INFLUXX's (09 RG8); null while not paused. */
   pauseOrigin: z.enum(["brand", "influx"]).nullable(),
   /**
    * When it was closed, while it is `closed`; null otherwise. Not `closedAt`: that name is a column of
@@ -586,7 +586,7 @@ export const campaignSummarySchema = z.strictObject({
   applicationsCloseOn: z.string().nullable(),
   startsOn: z.string().nullable(),
   endsOn: z.string().nullable(),
-  /** Why INFLUX refused it, while it is `rejected`; null in every other state (RG10, CA59). */
+  /** Why INFLUXX refused it, while it is `rejected`; null in every other state (RG10, CA59). */
   refusal: campaignRefusalSchema.nullable(),
   /**
    * How many required fields are still missing, for a draft and a refused campaign: the length of the list

@@ -10,7 +10,7 @@
 // - Member invitation, agent and admin: POST /v1/bo/member-invitations (an address already held
 //   by an account or a live invitation: 409); GET /v1/bo/member-invitations (an agent's own,
 //   every one for an admin, EC-J8-31); POST /v1/bo/member-invitations/:id/revoke (its author or an
-//   admin). The link is copied by the agent: no e-mail from INFLUX (EC-J8-3, D35).
+//   admin). The link is copied by the agent: no e-mail from INFLUXX (EC-J8-3, D35).
 // The link is in the creation answer only: the secret is never stored (SHA-256) nor logged.
 // - GET /v1/bo/internal-accounts (J8 commit 9, 17b §3.13.a): the team, admin only, the break-glass
 //   account listed (never hidden), the member accounts each one is responsible for.

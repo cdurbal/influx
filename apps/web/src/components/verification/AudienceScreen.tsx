@@ -9,7 +9,7 @@
 // per call, a file that fails never costing the others (RG95, CA67); then the follow-up: in review with the
 // pieces read only, refused with its reason, what next and the contest, or granted with its date, its period, its
 // source and the sentence on authenticity beside it (RG10). The screen is the API's own state read back and a
-// visit writes nothing (E14-Q2); it grants nothing: an INFLUX agent reads the figures himself and decides by hand
+// visit writes nothing (E14-Q2); it grants nothing: an INFLUXX agent reads the figures himself and decides by hand
 // (RG9). The page of a creator: any other role finds no such page. This file draws; the stages, the failures and
 // the sizes are verification-view.ts, the gestures use-audience-journey.ts. No amount, rate, net or price (D78);
 // no identifier of the account; the name of a file is never read, shown or sent (F0 Q4, RUI-S §3).

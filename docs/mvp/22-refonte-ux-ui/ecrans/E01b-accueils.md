@@ -62,8 +62,8 @@ EN « à écrire » = à écrire (expert-marketing).
 | Élément | FR exact | EN | Clé existante (locales/fr/…json) ou « nouvelle » |
 |---|---|---|---|
 | E01.2-S01 | Accueil | à écrire | nouvelle (remplace `auth.home.creator.title`) |
-| E01.2-S02 | Les campagnes ouvertes sont déjà consultables. Un profil complet aide votre commercial INFLUX à vous proposer aux marques. | à écrire | nouvelle (remplace `auth.home.creator.lead`) |
-| E01.2-S03 | Bienvenue sur INFLUX · Découvrez les campagnes des marques ; votre commercial INFLUX vous propose à celles qui vous correspondent. | à écrire | nouvelles |
+| E01.2-S02 | Les campagnes ouvertes sont déjà consultables. Un profil complet aide votre commercial INFLUXX à vous proposer aux marques. | à écrire | nouvelle (remplace `auth.home.creator.lead`) |
+| E01.2-S03 | Bienvenue sur INFLUXX · Découvrez les campagnes des marques ; votre commercial INFLUXX vous propose à celles qui vous correspondent. | à écrire | nouvelles |
 | E01.2-S05 | Bien démarrer · {1} sur 5 | à écrire | nouvelles (communes avec E01.1) |
 | E01.2-S06 | Créer votre compte · Fait | à écrire | nouvelles (communes) |
 | E01.2-S07 | Compléter votre profil · Complété à {1} %. Il reste {16} informations : | à écrire | nouvelles (proche de `creatorProfile.home.remaining`) |
@@ -71,7 +71,7 @@ EN « à écrire » = à écrire (expert-marketing).
 | E01.2-S09 | Compléter mon profil | Complete my profile | `creator-profile.json` `home.complete` |
 | E01.2-S10 | Voir votre profil comme une marque le voit · Les marques lisent votre alias, Profil {6PRGS4}, et des tranches : jamais votre nom. | à écrire | nouvelles |
 | E01.2-S11 | Ouvrir l'aperçu | à écrire | nouvelle |
-| E01.2-S12 | Publier votre profil · Quand les {16} informations sont renseignées. Relu par un commercial INFLUX sous {1 jour ouvré}. | à écrire | nouvelles |
+| E01.2-S12 | Publier votre profil · Quand les {16} informations sont renseignées. Relu par un commercial INFLUXX sous {1 jour ouvré}. | à écrire | nouvelles |
 | E01.2-S13 | Parcourir les campagnes ouvertes · Elles sont consultables dès maintenant, sans attendre la publication de votre profil. | à écrire | nouvelles |
 | E01.2-S14 | Voir les campagnes | à écrire | nouvelle |
 | E01.2-S15 | À faire | à écrire | nouvelle |
@@ -158,6 +158,6 @@ Hors lot : mise en relation à accepter, candidatures actives, messages (Lot 4).
 | E01-Q15 | « {n} informations » = 16 à la première visite : la tâche 4 répète le total alors que la tâche 2 donne le reste | Texte après saisie partielle | Tâche 4 : nombre restant, ou sans nombre | product-owner | non |
 | E01-Q16 | `meter` attendu par la spec e2e, barre `aria-hidden` dans la maquette | Test | Barre décorative, valeur écrite ; adapter le test | testeur, expert-ux | non |
 | E01-Q17 | Année absente des échéances (« 28 mars ») | Ambiguïté en fin d'année | Année si différente de l'année courante | expert-ux | non |
-| E01-Q18 | « votre commercial INFLUX vous propose à celles qui vous correspondent » : promesse de proposition à relire (A9, D11) | Texte public aux membres | Relecture avant traduction | expert-marketing | non |
+| E01-Q18 | « votre commercial INFLUXX vous propose à celles qui vous correspondent » : promesse de proposition à relire (A9, D11) | Texte public aux membres | Relecture avant traduction | expert-marketing | non |
 | E01-Q19 | Délai « sous 1 jour ouvré » non servi (voir E01-Q2) ; X2 : badge de marque avec libellé, conforme ; X13 | — | Voir E01-Q2 | product-owner | oui |
 | E01-Q20 | Badge « Marque vérifiée » sans date (E01.1-S30, E01.2-S22) ; la clé existante dit « Marque vérifiée le {date} — domaine et immatriculation contrôlés. » (`brand-profile.json:26`) ; `08` RG4 : « la date accompagne le badge partout », sans date = défaut bloquant ; D34 garde les libellés ouverts | Libellé et date du badge dans les lignes | Ajouter la date au libellé (« Marque vérifiée · {mois} »), ou arbitrage explicite de RG4 pour les lignes ; même règle que E08 et E05b | product-owner, expert-conformite-rgpd | oui |

@@ -115,7 +115,7 @@ function createGoTrueClient(sql: postgres.Sql): GoTrueClient {
   }
 
   async function createAuthUser(email: string): Promise<string> {
-    // alreadySeeded() found no INFLUX account for this address: a GoTrue user holding it is the
+    // alreadySeeded() found no INFLUXX account for this address: a GoTrue user holding it is the
     // orphan of an interrupted run, and goes before the new one is made
     const orphans = await sql<{ id: string }[]>`
       select u.id::text from auth.users u

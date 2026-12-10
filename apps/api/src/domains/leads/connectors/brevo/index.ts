@@ -1,7 +1,7 @@
 // The two Brevo connectors of the worker (J6, commit 4): `brevo_contact` (16 §M1 operations 1, 2
 // and 7, and the address change of J7 decision 5) and `brevo_transactional` (operation 6, the
 // welcome e-mails of 05 RG86 and the notice of a changed address of RG58, P1 of 16 §H). Since D69
-// (founder, 2026-10-18), EVERY queue e-mail is written by INFLUX from its translation files and
+// (founder, 2026-10-18), EVERY queue e-mail is written by INFLUXX from its translation files and
 // Brevo only carries it (16 RG67): no Brevo template is referenced any more.
 // Their preparation, at consumption (05 RG37), in this order:
 //   1. the account state of the attempt: an account gone or not active is skipped;
@@ -66,7 +66,7 @@
 // message, is a visible failure. The contact of a creator carries the attributes of RG107 from the
 // live storefront (leads.read_creator_profile_attributes, 0245), read on a Brevo contact line only
 // (the base refuses an Apollo line, RG109); absent, they are sent empty (RG110).
-// campaign.decision (09 RG90, RG93, RG94; L3C commit 06): the answer to a decision of INFLUX on a campaign
+// campaign.decision (09 RG90, RG93, RG94; L3C commit 06): the answer to a decision of INFLUXX on a campaign
 // (published, refused, paused, resumed, closed, corrected, created for the brand, closed by the
 // system), written from the facts read at consumption (leads.read_brevo_campaign_decision, 0310) and
 // never from the payload (ids and the code only): a code, type, reason or field outside the closed
@@ -177,7 +177,7 @@ export {
 } from "./mapping.ts";
 
 /**
- * The queue e-mails, all written by INFLUX itself (16 RG67, D69), without any template nor link
+ * The queue e-mails, all written by INFLUXX itself (16 RG67, D69), without any template nor link
  * (RG158): the welcome e-mails (J6), the notice of a changed address (J7), and the rest.
  */
 export const WORKER_RENDERED_EMAILS = [
@@ -219,7 +219,7 @@ type AccountEmailCode = Exclude<
 >;
 
 /** Sender name of the transactional flow (16 RG156). */
-const SENDER_NAME = "INFLUX";
+const SENDER_NAME = "INFLUXX";
 
 export type BrevoConnectorSettings = {
   mode: BrevoMode;
@@ -554,7 +554,7 @@ export function createBrevoConnectors(
     };
   }
 
-  /** Operation 6 of an e-mail written by INFLUX: its text checked (RG158), then redirect (RG117). */
+  /** Operation 6 of an e-mail written by INFLUXX: its text checked (RG158), then redirect (RG117). */
   function rendered(
     line: ClaimedLine,
     code: RenderedEmailCode,
@@ -646,7 +646,7 @@ export function createBrevoConnectors(
     );
   }
 
-  /** auth.new_device (05 RG142, 16 RG157): the text of INFLUX, the session read at consumption. */
+  /** auth.new_device (05 RG142, 16 RG157): the text of INFLUXX, the session read at consumption. */
   function newDevice(
     line: ClaimedLine,
     account: NonNullable<AttemptState["account"]>,
@@ -668,7 +668,7 @@ export function createBrevoConnectors(
     return rendered(line, "auth.new_device", subject.email, email, locale);
   }
 
-  /** privacy.request_received (16 RG160): the text of INFLUX, the request read at consumption. */
+  /** privacy.request_received (16 RG160): the text of INFLUXX, the request read at consumption. */
   function dataRequestReceived(
     line: ClaimedLine,
     account: NonNullable<AttemptState["account"]>,
@@ -902,7 +902,7 @@ export function createBrevoConnectors(
   }
 
   /**
-   * campaign.decision (09 RG90, RG93, RG94; L3C commit 06): the answer to a decision of INFLUX on a
+   * campaign.decision (09 RG90, RG93, RG94; L3C commit 06): the answer to a decision of INFLUXX on a
    * campaign. The address and the account checks come from the subject; the code of the decision, the
    * type of the campaign, its day, its reason, the agent's message to the brand and the language from
    * the facts read at consumption (0310), never from the payload. One decision, one e-mail: the

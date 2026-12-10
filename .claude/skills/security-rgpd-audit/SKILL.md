@@ -1,6 +1,6 @@
 ---
 name: security-rgpd-audit
-description: Conduire la revue de sécurité et de conformité RGPD d'INFLUX avant une livraison — autorisation, RLS, secrets, données personnelles, consentement, droits des personnes, transferts vers Brevo et Apollo. À utiliser avant toute mise en production et pour toute fonctionnalité touchant des données personnelles ou financières.
+description: Conduire la revue de sécurité et de conformité RGPD d'INFLUXX avant une livraison — autorisation, RLS, secrets, données personnelles, consentement, droits des personnes, transferts vers Brevo et Apollo. À utiliser avant toute mise en production et pour toute fonctionnalité touchant des données personnelles ou financières.
 ---
 
 # Revue sécurité et conformité RGPD
@@ -107,7 +107,7 @@ effort. Pas de remarque générique.
 
 - [ ] Les personnes sont informées de l'existence d'un traitement automatisé de mise en relation
 - [ ] Aucun critère fondé sur une caractéristique personnelle protégée
-- [ ] Intervention humaine possible et documentée (dispositif hybride d'INFLUX)
+- [ ] Intervention humaine possible et documentée (dispositif hybride d'INFLUXX)
 
 ### Sous-traitants et transferts
 

@@ -156,7 +156,7 @@ function inputOf(
 
 function bodyOf(email: ReturnType<typeof renderCampaignDecisionEmail>) {
   return {
-    sender: { name: "INFLUX", email: "no-reply@tx.influx.example" },
+    sender: { name: "INFLUXX", email: "no-reply@tx.influxx-app.com" },
     to: [{ email: "lena@example.test" }],
     subject: email.subject,
     htmlContent: email.html,
@@ -266,7 +266,7 @@ describe("L3C-T6: one text per decision code and language, accepted by the outpu
       inputOf("closed_automatically", "fr"),
     ).text;
     expect(automatic).toContain("clôturée automatiquement");
-    expect(automatic).not.toContain("Un commercial INFLUX");
+    expect(automatic).not.toContain("Un commercial INFLUXX");
   });
 
   it("names the type of the campaign in its language, never a title", () => {
@@ -298,7 +298,7 @@ describe("L3C-T6: 09 RG90: a refusal speaks with the message of its reason, word
         memberMessage: MESSAGE,
       }).text;
     expect(text("contact_in_text")).toContain(
-      "Votre campagne contient une adresse, un numéro, un lien ou une invitation à vous contacter en dehors d'INFLUX.",
+      "Votre campagne contient une adresse, un numéro, un lien ou une invitation à vous contacter en dehors d'INFLUXX.",
     );
     expect(text("amount_in_text")).toContain(
       "Un montant figure dans votre texte. Les montants se déclarent dans le bloc budget, qui n'est jamais publié.",
@@ -555,7 +555,7 @@ function connector(
       testRecipients: settings.testRecipients ?? [EMAIL],
       apiKey: "local-double-key",
       baseUrl: double.baseUrl,
-      senderTransactional: "no-reply@tx.influx.example",
+      senderTransactional: "no-reply@tx.influxx-app.com",
       suppressionListId: null,
     },
     {
@@ -640,7 +640,7 @@ describe("L3C-T6: 09 RG93: the connector writes the e-mail of a decision from th
     const [message] = double.delivered;
     expect(message?.body).toMatchObject({
       to: [{ email: EMAIL }],
-      subject: "Your INFLUX campaign is published",
+      subject: "Your INFLUXX campaign is published",
       tags: ["campaign.decision"],
     });
     expect(message?.body.templateId).toBeUndefined();

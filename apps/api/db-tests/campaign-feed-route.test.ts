@@ -13,7 +13,7 @@
 //   the logo of a visible campaign alone, relayed as JSON; `no-store` everywhere; parity with the
 //   brand's own preview (the same `brand`, modele §1).
 // Accounts COMMITTED through campaign-routes-kit.ts; the published states by the migration role, as a
-// decision of INFLUX would; each case closes the campaigns of the cases before it (closeFeed) and reads
+// decision of INFLUXX would; each case closes the campaigns of the cases before it (closeFeed) and reads
 // with a creator of its own (the bucket of the account counts every read, modele §5).
 import {
   CAMPAIGN_REMUNERATION_NOTICE,
@@ -382,7 +382,7 @@ describe("L3D-T3 the record of an open campaign (11 RG16, RG22, CA4, CA5; 09 RG9
 
   it("CA4, CA10: never a total budget, a reference, a band, a currency, a note, an owner nor a state, not even an empty key", async () => {
     const { campaign, creator } = await scene();
-    // the commercial owner named, as INFLUX assigns one
+    // the commercial owner named, as INFLUXX assigns one
     const owner = accountIdOf("agent", "b");
     await fx.migration`
       update campaigns.campaigns set owner_agent_id = ${owner} where id = ${campaign.id}`;

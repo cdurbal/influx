@@ -92,7 +92,7 @@ describe("backoffice relay", () => {
   it("forwards origin, sec-fetch-site and a well-formed x-real-ip, never x-forwarded-for (PP-5, PP-6)", async () => {
     await call("/api/v1/bo/status", {
       headers: {
-        origin: "https://bo.influx.example",
+        origin: "https://bo.influxx-app.com",
         "sec-fetch-site": "same-origin",
         "x-real-ip": "198.51.100.1",
         "x-forwarded-for": "203.0.113.7",
@@ -100,7 +100,7 @@ describe("backoffice relay", () => {
     });
     const headers = received[0]?.headers ?? {};
     expect(headers).toMatchObject({
-      origin: "https://bo.influx.example",
+      origin: "https://bo.influxx-app.com",
       "sec-fetch-site": "same-origin",
       "x-real-ip": "198.51.100.1",
     });

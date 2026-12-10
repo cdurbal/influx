@@ -87,7 +87,7 @@ sans pièce jointe, second regard (01, `text-xs`) ; vert + « Annuler » (texte,
 sans secteur).
 - **E05b-Q8, sans logo** : initiales de C33 telles que livrées (précédent E01-Q14 ; « T& » : F1), nom accessible = nom.
 - **Encadré, 3 cases au plus** (`h2` hors écran) : le badge occupe **seul la première rangée à toutes largeurs**
-  (`brandProfile.badge.label` entier avec date, terme hors écran « Contrôle INFLUX », 01), filet, puis campagnes
+  (`brandProfile.badge.label` entier avec date, terme hors écran « Contrôle INFLUXX », 01), filet, puis campagnes
   et taille à parts égales (une seule : toute la largeur). Sans badge : cette seule rangée. Taille : valeur
   `brandProfile.companySize.*` entière, libellé « Taille ». En une rangée : 112 px par case à 1 024 px (F1).
 - « Ce qui vous concerne » (`h2` hors écran) : C36 (thème : `ListChecksIcon` ; pays : `MapPinIcon`), puis « pas un

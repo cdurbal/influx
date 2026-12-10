@@ -19,7 +19,7 @@ de son titre.
 |---|---|---|
 | Marque (au bureau) | Sous-menu de « Compte » dans la colonne, contenu qui commence par son titre | Écran plus calme et plus lisible : une seule navigation, au même endroit |
 | Créateur (téléphone) | « Compte » ouvre une page-menu ; plus de rangée de pilules au-dessus du contenu | Gestes familiers ; la place gagnée en haut d'écran sert le contenu |
-| Commercial INFLUX | Sous-menus de « Comptes » et « Administration » dans le rail | Même modèle que les outils de travail du marché (Linear, Intercom) ; prépare les 16 files |
+| Commercial INFLUXX | Sous-menus de « Comptes » et « Administration » dans le rail | Même modèle que les outils de travail du marché (Linear, Intercom) ; prépare les 16 files |
 | Équipe produit | Une seule règle de navigation, membres et backoffice | Les Lots 2 à 5 ne redessinent aucune navigation de second niveau |
 
 Aucun effet sur la commission, la traçabilité ni les leads : **aucune règle métier, aucune route
@@ -32,7 +32,7 @@ d'API, aucune donnée, aucune migration** ne bouge.
 | SN-A | Sur téléphone et tablette (< 1 024 px), comment rejoindre les pages d'une rubrique ? | **Page-menu** de la rubrique ; lien « ‹ ⟨rubrique⟩ » au-dessus du `h1` de chaque page |
 | SN-B | Sur poste de travail, quand le sous-menu s'affiche-t-il ? | **Ouvert sur la rubrique active seulement** ; les autres rubriques restent fermées ; rien à mémoriser (D37) |
 | SN-C | Périmètre | **Espaces membres et backoffice** |
-| SN-D | Les onglets internes d'un écran (Lot 4 : *demandes · conversations*) passent-ils aussi en sous-menu ? | **Oui** : tout ce qui relève d'une rubrique devient sous-page et sous-menu, **sauf** les canaux d'une conversation (« À trois · Vous et INFLUX · Documents », `20` §7), qui restent dans la conversation |
+| SN-D | Les onglets internes d'un écran (Lot 4 : *demandes · conversations*) passent-ils aussi en sous-menu ? | **Oui** : tout ce qui relève d'une rubrique devient sous-page et sous-menu, **sauf** les canaux d'une conversation (« À trois · Vous et INFLUXX · Documents », `20` §7), qui restent dans la conversation |
 | SN-E | Rubrique de travail quotidien sur téléphone (« Relations », Lot 4) | **Page-menu aussi**, qui affiche le nombre d'éléments en attente par sous-page (« Demandes 3 · Conversations 2 ») ; à réexaminer avec l'usage réel au Lot 4 |
 
 ## La règle (D74), telle qu'elle s'applique
@@ -42,7 +42,7 @@ d'API, aucune donnée, aucune migration** ne bouge.
 ```
 Espace marque, page « Mes données » — colonne size-member-rail (16 rem)
 ┌────────────────────────────────────┬──────────────────────────────────────────────┐
-│ INFLUX                    [i:bell]³│ ‹ Mon compte                                 │
+│ INFLUXX                    [i:bell]³│ ‹ Mon compte                                 │
 │ ● Espace marque                    │ Mes données                       [■ Action] │
 │                                    │ ──────────────────────────────────────────── │
 │  [i:home]      Accueil             │ contenu                                      │
@@ -80,7 +80,7 @@ Espace marque, page « Mes données » — colonne size-member-rail (16 rem)
 ```
 Page-menu « Mon compte » (/fr/compte)       Une sous-page (/fr/compte/donnees)
 ┌───────────────────────────────┐           ┌───────────────────────────────┐
-│ INFLUX                  FR|EN │           │ INFLUX                  FR|EN │
+│ INFLUXX                  FR|EN │           │ INFLUXX                  FR|EN │
 ├───────────────────────────────┤           ├───────────────────────────────┤
 │ Mon compte               (h1) │           │ ‹ Mon compte                  │
 │                               │           │ Mes données              (h1) │
@@ -131,7 +131,7 @@ ou 500 px de haut : écran « poste de travail », inchangé (F7).
 | Marque · Mises en relation | Demandes · Conversations (anciens onglets de `17` §4.6) | Lot 4 |
 | Créateur · Mes relations | Invitations · Conversations | Lot 4 |
 | Backoffice · Files | Page-menu = le catalogue de `17b` §1.3 ; sous-menu = les files, groupées sous les cinq intitulés de groupe (non cliquables) ; la file 4 devient **deux sous-entrées**, « Vérifications créateurs » et « Vérifications marques » (`08` RG61, jamais un écran mixte) | Lots 2 à 5 |
-| **Exception unique** | Les canaux d'une conversation (« À trois · Vous et INFLUX · Documents », `20` §7) restent des onglets **dans** la conversation | — |
+| **Exception unique** | Les canaux d'une conversation (« À trois · Vous et INFLUXX · Documents », `20` §7) restent des onglets **dans** la conversation | — |
 
 Plus aucune pilule de section ni aucun onglet de rubrique en tête de contenu, membres et backoffice.
 Une liste de filtres (puces de filtre d'une file) n'est pas de la navigation et reste dans la page.
@@ -165,7 +165,7 @@ compte » des accueils mène à la page-menu.
 | `account.hub.items.accountPreferences` | Les e-mails que vous recevez | The emails you receive |
 | `account.hub.items.accountSessions` | Les appareils connectés à votre compte | The devices signed in to your account |
 | `account.hub.items.accountData` | Exporter ou supprimer vos données | Export or delete your data |
-| `meta.accountHub` | Mon compte — INFLUX | My account — INFLUX |
+| `meta.accountHub` | Mon compte — INFLUXX | My account — INFLUXX |
 
 Supprimées : `account.nav.label` et `account.nav.home` (« Retour à mon espace »). Les libellés
 `account.nav.account*` restent, utilisés par le sous-menu et la page-menu. Pour le lecteur d'écran,

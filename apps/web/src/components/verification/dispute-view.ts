@@ -125,7 +125,7 @@ function isRevocationReason(code: string): code is RevocationReasonCode {
 
 /**
  * The reason of a withdrawal as the translation files hold it (`revocation.reason.<code>`): a code of the
- * closed list, the one that presents INFLUX's apologies when the badge was given by mistake (RG73). The
+ * closed list, the one that presents INFLUXX's apologies when the badge was given by mistake (RG73). The
  * agent's own message is shown only when the API gave one, for the reason that asks for it.
  */
 export function revocationViewOf(

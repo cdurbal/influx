@@ -1,6 +1,6 @@
 // The published texts never change (docs/mvp/21 EC-62; 05 RG24, RG29): every file listed in
 // apps/api/legal/published.json exists and keeps the SHA-256 recorded at its publication. A text
-// accepted by a member is the proof that founds INFLUX's remuneration: changing one byte of it, or
+// accepted by a member is the proof that founds INFLUXX's remuneration: changing one byte of it, or
 // deleting it, would void the proof. A new text is a new label, appended to the manifest.
 import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
@@ -103,7 +103,7 @@ describe("the texts of the legal folder", () => {
       file: "/tmp/1.0.md",
       sha256: "a".repeat(64),
       content:
-        "# Conditions générales d'utilisation d'INFLUX\n\nTexte définitif.\n",
+        "# Conditions générales d'utilisation d'INFLUXX\n\nTexte définitif.\n",
     };
     expect(() =>
       assertReadyForProduction({ ...request, label: "draft-3" }, clean, {

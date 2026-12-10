@@ -21,7 +21,7 @@ Fonctionnalités existantes à préserver :
 API : GET `/v1/auth/journey`, POST `/v1/auth/journey/reset`, POST `/v1/auth/request-code`, POST `/v1/auth/verify-code`, POST `/v1/support/code-not-received` (`member-auth.ts:33-87`).
 
 ## 2. Structure
-- Page : `min-height 100dvh`, `surface-page`, colonne. En-tête : INFLUX à gauche, langue à droite ; padding `spacing-4 page-gutter` ; 78,8 px de haut ; pas de filet. `main` : padding `spacing-6 page-gutter section-header`, contenu centré horizontalement, commençant à 110,8 px à toutes les largeurs.
+- Page : `min-height 100dvh`, `surface-page`, colonne. En-tête : INFLUXX à gauche, langue à droite ; padding `spacing-4 page-gutter` ; 78,8 px de haut ; pas de filet. `main` : padding `spacing-6 page-gutter section-header`, contenu centré horizontalement, commençant à 110,8 px à toutes les largeurs.
 - E11.1 : colonne de 576 px (36 rem) : 432 → 1008 à 1440 ; 96 → 672 à 768 ; 343 px à 375. Titre, 24 px (`spacing-5`), portes (2 colonnes de 280 px, gap `spacing-4`, dès 640 px ; une colonne dessous), 24 px, ligne « Déjà inscrit ? ». Sans carte englobante.
 - E11.2 à E11.4 : colonne de 448 px (28 rem) : 496 → 944 à 1440 ; 160 → 608 à 768 ; 343 à 375. Dès 640 px : carte (filet `border-default`, `radius-card`, `surface-card`, padding `inset-card` = 32 à partir de 1 024, 24 dessous) ; sous 640 px : ni filet, ni fond, ni padding. Gap interne `spacing-5` (24 px) ; en-tête d'étape : gap `spacing-2`.
 - E11.4 : ordre : méta, `h1`, destinataire, phrase, champ code, aide, bouton, ligne renvoi/aide, panneau d'aide déplié (filet haut, padding haut `spacing-4`, gap `spacing-4`).
@@ -30,7 +30,7 @@ API : GET `/v1/auth/journey`, POST `/v1/auth/journey/reset`, POST `/v1/auth/requ
 ## 3. Éléments et matrice
 | ID | Section | Composant (C..) | Contenu, apparence, dimensions | Visibilité / condition | Maquette (état, sélecteur) | Critère | Test |
 |---|---|---|---|---|---|---|---|
-| E11.1-S01 | En-tête | C50 | INFLUX `font-display` 700, cible 44 px | Toujours | tous, `.m-brand` | E11.1-CA01 | E11.1-T01 |
+| E11.1-S01 | En-tête | C50 | INFLUXX `font-display` 700, cible 44 px | Toujours | tous, `.m-brand` | E11.1-CA01 | E11.1-T01 |
 | E11.1-S02 | En-tête | C10 | Langue : pilule secondaire `md` 105,7 × 46,8 | Toutes étapes sauf écrans d'issue | tous, `.a-head .btn` | E11.1-CA05 | E11.1-T02 |
 | E11.1-S03 | Titre | C02 | `h1` 20 px 700, `tracking-heading`, interligne 31 px | Toujours | `porte`, `h1` | E11.1-CA01 | E11.1-T01 |
 | E11.1-S04 | Titre | C02 | Phrase `text-md` `text-secondary`, à 8 px | Toujours | `porte`, `.a-top p` | E11.1-CA01 | E11.1-T01 |
@@ -50,7 +50,7 @@ API : GET `/v1/auth/journey`, POST `/v1/auth/journey/reset`, POST `/v1/auth/requ
 | E11.2-S09 | Bas | C11 | « Déjà inscrit ? Me connecter » sous la carte, centré | Inscription | `email`, `.a-alt` | E11.2-CA02 | E11.2-T02 |
 | E11.3-S01 | Titre | C02 | `h1` « Me connecter » ; ni étape, ni rôle, ni « Changer » | Connexion | `connexion`, `h1` | E11.3-CA01 | E11.3-T01 |
 | E11.3-S02 | Corps | C18 | Phrase, champ, bouton, mention repliée : identiques à E11.2-S04 à S08 | Connexion | `connexion`, `#f-email` | E11.3-CA01 | E11.3-T01 |
-| E11.3-S03 | Bas | C11 | « Pas encore de compte ? Rejoindre INFLUX » → E11.1 | Connexion | `connexion`, `.a-alt` | E11.3-CA02 | E11.3-T02 |
+| E11.3-S03 | Bas | C11 | « Pas encore de compte ? Rejoindre INFLUXX » → E11.1 | Connexion | `connexion`, `.a-alt` | E11.3-CA02 | E11.3-T02 |
 | E11.4-S01 | Méta | C50 | « Étape 2 sur 3 · Inscription marque » ; « Connexion » en connexion | Selon parcours | `code`, `code-connexion`, `.a-meta` | E11.4-CA01 | E11.4-T01 |
 | E11.4-S02 | Titre | C02 | `h1` 20 px 700 | Toujours | `code`, `h1` | E11.4-CA01 | E11.4-T01 |
 | E11.4-S03 | Destinataire | C11 | « Nous avons écrit à {e-mail gras}. » + « Modifier » souligné | Toujours | `code`, `.a-top > .c2` | E11.4-CA02 | E11.4-T02 |
@@ -90,7 +90,7 @@ EN « à écrire » = à écrire (expert-marketing). Clés : `auth.json`.
 | E11.2-S08 | Votre adresse sert à vous envoyer un code et à gérer votre compte. À l'inscription, avec votre accord, elle est enregistrée dans Brevo (e-mails) et peut l'être dans Apollo.io (prospection commerciale). Elle est conservée tant que votre compte est ouvert. Vous pouvez y accéder, la corriger, la supprimer ou retirer votre accord à tout moment. | valeur de la clé | `privacy.notice` |
 | E11.2-S08 | Politique de confidentialité | à écrire | `privacy.link` ajoute « (nouvel onglet) » : garder la clé |
 | E11.3-S01 | Me connecter | à écrire | nouvelle |
-| E11.3-S03 | Pas encore de compte ? Rejoindre INFLUX | à écrire | nouvelle |
+| E11.3-S03 | Pas encore de compte ? Rejoindre INFLUXX | à écrire | nouvelle |
 | E11.4-S01 | Étape 2 sur 3 · Inscription marque · Connexion | Step 2 of 3 · à écrire | `progress` · nouvelles |
 | E11.4-S02 | Entrez le code | Enter the code | `step2.title` |
 | E11.4-S03 | Nous avons écrit à {e-mail}. Modifier | We have sent it to {email}. Change | `step2.sentTo`, `step2.changeEmail` |
@@ -102,9 +102,9 @@ EN « à écrire » = à écrire (expert-marketing). Clés : `auth.json`.
 | E11.4-S10 | Nouveau code possible dans {42} s | à écrire | diffère de `code.resend.countdown` (E11-Q10) |
 | E11.4-S11 | Recevoir un nouveau code | Send me a new code | `step2.resend` |
 | E11.4-S12, S13 | Je ne reçois pas le code · Vous ne recevez pas le code ? | I haven't received the code · Not receiving the code? | `step2.notReceived.label`, `.title` |
-| E11.4-S13 | Regardez vos courriers indésirables et les onglets « Promotions » ou « Notifications ». · L'adresse est-elle exacte ? {e-mail} · Corriger mon adresse · Toujours rien au bout de 2 minutes : signalez-le à l'équipe INFLUX. | 1 : à écrire ; 2 à 4 : valeurs des clés | 1 diffère de `.checklist` ; `.addressCheck`, `.fixAddress`, `.stillNothing` |
-| E11.4-S14 à S17 | Une autre adresse e-mail, où vous répondre · Précisions (facultatif) · Signaler que je ne reçois pas le code · Un commercial INFLUX vous répondra à cette autre adresse. Ce formulaire ne donne jamais accès à un compte et ne délivre aucun code. | valeurs des clés ; Précisions : à écrire | `.contactLabel`, `.messageLabel` (diffère), `.submit`, `.promise` |
-| Annonce | Votre signalement est enregistré. Un commercial INFLUX vous répondra à l'adresse indiquée. | valeur de la clé | `step2.notReceived.received` |
+| E11.4-S13 | Regardez vos courriers indésirables et les onglets « Promotions » ou « Notifications ». · L'adresse est-elle exacte ? {e-mail} · Corriger mon adresse · Toujours rien au bout de 2 minutes : signalez-le à l'équipe INFLUXX. | 1 : à écrire ; 2 à 4 : valeurs des clés | 1 diffère de `.checklist` ; `.addressCheck`, `.fixAddress`, `.stillNothing` |
+| E11.4-S14 à S17 | Une autre adresse e-mail, où vous répondre · Précisions (facultatif) · Signaler que je ne reçois pas le code · Un commercial INFLUXX vous répondra à cette autre adresse. Ce formulaire ne donne jamais accès à un compte et ne délivre aucun code. | valeurs des clés ; Précisions : à écrire | `.contactLabel`, `.messageLabel` (diffère), `.submit`, `.promise` |
+| Annonce | Votre signalement est enregistré. Un commercial INFLUXX vous répondra à l'adresse indiquée. | valeur de la clé | `step2.notReceived.received` |
 
 ## 5. Interactions, états, responsive, clavier
 - **E11.1** : carte → E11.2 de la porte (adresse remplacée, sans entrée d'historique) ; atteinte après un code vérifié (connexion, adresse inconnue) : mène à E11.5, sans « Déjà inscrit ? ».
@@ -112,7 +112,7 @@ EN « à écrire » = à écrire (expert-marketing). Clés : `auth.json`.
 - **E11.4** : frappe non numérique ignorée, collage réparti, sixième chiffre → POST ; bouton avec moins de 6 chiffres → « Le code comporte 6 chiffres. », focus, annonce. Refus → cases rouges, code sélectionné, annonce. « Modifier » et « Corriger mon adresse » → étape e-mail de la même porte (adresse pré-remplie), parcours réinitialisé côté serveur. « Je ne reçois pas le code » → panneau, sans déplacer le focus. Signaler → contrôle (autre adresse, différente) → remplacé par le message enregistré.
 - **États non montrés, comportement actuel préservé** : chargement du parcours (`AuthFlow.tsx:318`, proposé : texte dans la colonne) ; bouton occupé « Envoi du code… », « Vérification… » (`EmailStep.tsx:165`, `CodeStep.tsx:250`) ; service en panne, plafond, adresse non délivrable (`EmailStep.tsx:91`, proposé C19 sous le champ) ; code clos, expiré, parcours perdu, plafond réseau (`auth-steps.ts:125-151`, proposé : C19 et « Demander un nouveau code » à la place du champ) ; renvoi plafonné (`code.resend.limit`) ; hors ligne (`AuthScreen.tsx:80`, proposé C17 `warning` au-dessus de la carte) ; signalement refusé (`CodeNotReceived.tsx:155`).
 - **Responsive** : 1440 et 1280 : carte centrée, padding 32. 768 : padding 24. 375 : sans carte, gouttière 16 ; titre de porte sur deux lignes ; ligne de renvoi sur deux lignes ; cases fluides (50,5 px de large). Aucun débordement à 320 px.
-- **Clavier et focus** : INFLUX → langue → lien de méta → champ → bouton → mention → lien bas. `h1` focalisé à chaque étape (`AuthScreen.tsx:101`). Entrée dans le champ envoie.
+- **Clavier et focus** : INFLUXX → langue → lien de méta → champ → bouton → mention → lien bas. `h1` focalisé à chaque étape (`AuthScreen.tsx:101`). Entrée dans le champ envoie.
 - **Annonces** : erreurs et issue du signalement ; compte à rebours toutes les 10 s. **Animations** : chevron `rotate` 200 ms ; panneau d'aide `rise-in` `duration-base` `ease-standard` (opacité + 4 px ; opacité seule sous mouvement réduit) ; case `border-color` 120 ms ; carte de porte `transition-lift` 120 ms.
 
 ## 6. Critères d'acceptation
@@ -128,7 +128,7 @@ EN « à écrire » = à écrire (expert-marketing). Clés : `auth.json`.
 - **E11.2-CA05** Double envoi sans effet ; même réponse pour une adresse inscrite, inconnue, interne ou suspendue.
 - **E11.2-CA06** La mention nomme Brevo et Apollo.io et porte le lien vers la politique dès cet écran, selon l'arbitrage E11-Q1.
 - **E11.3-CA01** Aucune étape numérotée ni rôle en connexion.
-- **E11.3-CA02** « Rejoindre INFLUX » mène à E11.1.
+- **E11.3-CA02** « Rejoindre INFLUXX » mène à E11.1.
 - **E11.4-CA01** Méta selon le parcours ; `h1` focalisé.
 - **E11.4-CA02** « Modifier » conserve la porte ; l'ancien code reste valable pour son adresse (RG51).
 - **E11.4-CA03** La phrase est au-dessus du champ, en minuscules dans le DOM, avec `lang` de la demande, identique à l'e-mail.

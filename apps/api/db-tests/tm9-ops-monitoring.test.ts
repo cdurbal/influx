@@ -301,10 +301,10 @@ describe("the results of the probe (02 §20.5)", () => {
   it.each([
     ["a result older than an hour", { checked_at: "-61m" }],
     ["a result in the future", { checked_at: "+2m" }],
-    ["an unknown target", { target: "https://influx.example/fr" }],
+    ["an unknown target", { target: "https://influxx-app.com/fr" }],
     ["an up result with a failure code", { failure_code: "status" }],
     ["a down result without a failure code", { outcome: "down" }],
-    ["an unknown key", { url: "https://influx.example/fr" }],
+    ["an unknown key", { url: "https://influxx-app.com/fr" }],
     ["a negative duration", { duration_ms: -1 }],
   ] as const)(
     "refuses %s, and writes none of the batch (22023)",
@@ -1495,7 +1495,7 @@ describe("E-6 and 02 §20.8 hold", () => {
     ],
     [
       "a URL as a route of the roll-up",
-      "insert into ops.request_metrics_hourly (hour, service, method, route, request_count, server_error_count, throttled_count, duration_buckets) values (date_trunc('hour', now(), 'UTC'), 'api', 'GET', 'https://influx.example/v1?email=anne@example.test', 1, 0, 0, '{1,0,0,0,0,0,0,0,0}')",
+      "insert into ops.request_metrics_hourly (hour, service, method, route, request_count, server_error_count, throttled_count, duration_buckets) values (date_trunc('hour', now(), 'UTC'), 'api', 'GET', 'https://influxx-app.com/v1?email=anne@example.test', 1, 0, 0, '{1,0,0,0,0,0,0,0,0}')",
     ],
   ])("refuses %s, even to the superuser (23514)", async (_label, statement) => {
     expect(await scenario((tx) => probe(tx, statement))).toEqual({

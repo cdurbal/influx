@@ -34,7 +34,7 @@ défilement, ni le clic sur un CTA. Elle ne pose aucun voile sombre sur la page.
 
 ## 2. Enseignements du benchmark
 
-| Observé ailleurs | Décision INFLUX |
+| Observé ailleurs | Décision INFLUXX |
 |---|---|
 | wekollab.fr et la plupart des sites FR : bandeau bas pleine largeur, voile, 3 boutons | Pas de voile, pas de « Personnaliser » : deux choix, un clic |
 | Bandeau pleine largeur sur desktop | **Carte flottante en bas à gauche** sur desktop : elle n'écrase pas la section suivante et laisse le hero entier |

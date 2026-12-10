@@ -553,7 +553,7 @@ test("L3D-E2: the record of a campaign with the heaviest usage rights says both 
     wcag22: true,
   });
 
-  // Paused by INFLUX: the record is no longer served, and the page says so in words.
+  // Paused by INFLUXX: the record is no longer served, and the page says so in words.
   await withSql(async (sql) => {
     await sql`update campaigns.campaigns set status = 'paused' where id = ${id}::uuid`;
   });

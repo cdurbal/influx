@@ -1,11 +1,11 @@
 ---
 name: env-secrets
-description: Ajouter, faire tourner ou documenter une variable d'environnement ou un secret INFLUX (Supabase, base de données, Brevo, Apollo.io, Cloudflare R2, Railway, GitHub) — nommage, cloisonnement par environnement, exposition côté client, garde-fou d'environnement, procédure de rotation et de fuite. À utiliser dès qu'une nouvelle clé ou configuration externe apparaît.
+description: Ajouter, faire tourner ou documenter une variable d'environnement ou un secret INFLUXX (Supabase, base de données, Brevo, Apollo.io, Cloudflare R2, Railway, GitHub) — nommage, cloisonnement par environnement, exposition côté client, garde-fou d'environnement, procédure de rotation et de fuite. À utiliser dès qu'une nouvelle clé ou configuration externe apparaît.
 ---
 
 # Variables d'environnement et secrets
 
-Une clé qui fuit, c'est la base de contacts exfiltrée ou des e-mails envoyés au nom d'INFLUX. Une clé
+Une clé qui fuit, c'est la base de contacts exfiltrée ou des e-mails envoyés au nom d'INFLUXX. Une clé
 mal cloisonnée, c'est un e-mail de test parti vers de vrais clients.
 
 Agents : `integrateur` (principal), `expert-cybersecurite` (**veto sur `production`**, D71),

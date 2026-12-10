@@ -56,7 +56,7 @@ Clés de `creator-profile.json`. « X » = à écrire (expert-marketing).
 | Élément | FR exact | EN | Clé |
 |---|---|---|---|
 | E03.6-S01, S02 | Vérification · Plus que la relecture · Enregistrer et reprendre plus tard | X | nouvelles |
-| E03.6-S03 | Vérifier et publier · Relisez vos réponses. Un commercial INFLUX relit votre profil avant de le publier, sous 1 jour ouvré. | X | nouvelles (proche de `publish.review`) |
+| E03.6-S03 | Vérifier et publier · Relisez vos réponses. Un commercial INFLUXX relit votre profil avant de le publier, sous 1 jour ouvré. | X | nouvelles (proche de `publish.review`) |
 | E03.6-S04 | Il manque {4} informations pour publier votre profil · Il manque 1 information pour publier votre profil · Étape {3} — {manque} | X (existant : `publish.missing`) | nouvelle |
 | E03.6-S04 (manques) | Le lien {TikTok} ne mène pas à {tiktok.com} · Les âges de votre audience · La répartition femmes, hommes et autres · Un troisième visuel du portfolio | X | à remplacer par les codes `required.*` (E03-Q7) |
 | E03.6-S05 | 1. Vous présenter · 2. Votre ligne éditoriale · 3. Vos réseaux et vos chiffres · 4. Votre audience · 5. Votre offre et votre travail | X | nouvelles |
@@ -66,7 +66,7 @@ Clés de `creator-profile.json`. « X » = à écrire (expert-marketing).
 | E03.6-S08 | Publier mon profil | Publish my profile | `publish.action` |
 | E03.7-S01, S02 | Mon profil · Ce que voit une marque | My profile · What a brand sees | `page.title`, `preview.title` |
 | E03.7-S03 | {Profil 93JMS4} · Publié · En cours de validation | Profile {alias} · Published · X | `alias.name`, `state.published` ; nouvelle (E03-Q17) |
-| E03.7-S04 | Profil envoyé. Un commercial INFLUX le relit, réponse sous 1 jour ouvré. | X (existant `publish.submitted`) | nouvelle |
+| E03.7-S04 | Profil envoyé. Un commercial INFLUXX le relit, réponse sous 1 jour ouvré. | X (existant `publish.submitted`) | nouvelle |
 | E03.7-S06 | Complet · À enrichir : {thématiques secondaires} · À enrichir : {droits d'usage} · Chiffres {Instagram} du {22 août} | Complete · X | `summary.complete` ; nouvelles |
 | E03.7-S07 | Chaque ligne rouvre son étape seule ; vos modifications s'enregistrent au fil de la saisie. | X | nouvelle |
 | E03.8-S01, S02 | Mon profil · Modifier votre profil · {nom de l'étape} | My profile · X | `preview.back` ; nouvelle |

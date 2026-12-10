@@ -316,7 +316,7 @@ export function registerAccountRoutes(
   );
 
   // PUT /v1/me/consent (RG34, RG92, RG94): one gesture for both purposes (RG33). Effective in
-  // INFLUX when this transaction commits, whatever becomes of the propagation: consent.revoked
+  // INFLUXX when this transaction commits, whatever becomes of the propagation: consent.revoked
   // leaves at priority 0 (RG78) to Brevo and Apollo, by the worker.
   app.put(
     "/v1/me/consent",

@@ -1,12 +1,12 @@
 ---
 name: intermediation-tracking
-description: Tracer une mise en relation courtée INFLUX, de son origine à la commission encaissée — les trois déclencheurs dont la proposition initiée par le commercial, la file de validation, l'attribution, la révélation d'identité horodatée, le registre d'audit, le pipeline d'affaire et les données à conserver pour la V2. À utiliser pour toute fonctionnalité touchant une mise en relation, une négociation ou une affaire.
+description: Tracer une mise en relation courtée INFLUXX, de son origine à la commission encaissée — les trois déclencheurs dont la proposition initiée par le commercial, la file de validation, l'attribution, la révélation d'identité horodatée, le registre d'audit, le pipeline d'affaire et les données à conserver pour la V2. À utiliser pour toute fonctionnalité touchant une mise en relation, une négociation ou une affaire.
 ---
 
 # Tracer une mise en relation courtée
 
 Au MVP, le contrat part **hors plateforme** (e-mail, DocuSign, main propre) et le paiement se fait
-**à la confiance** (arbitrage A1 du 2026-09-18). INFLUX n'encaisse rien dans l'application.
+**à la confiance** (arbitrage A1 du 2026-09-18). INFLUXX n'encaisse rien dans l'application.
 
 > **Ce que la plateforme retient n'est donc plus la signature : c'est la trace et l'homme.**
 > La meilleure protection contre le contournement n'est pas une clause juridique, c'est un
@@ -32,22 +32,22 @@ Trois déclencheurs, et trois seulement. Aucun d'eux n'ouvre une conversation : 
 |---|---|---|---|---|
 | **Demande de contact** | Une marque, depuis un profil créateur **anonymisé** | Campagne rattachée si elle existe, motif court obligatoire, acceptation à l'écran | **Oui** | Le commercial qui valide |
 | **Candidature** | Un créateur, depuis une campagne publiée | Campagne obligatoire, contenu de candidature, plafond de candidatures actives, acceptation à l'écran | **Oui** | Le commercial qui valide |
-| **Proposition INFLUX** | **Le commercial lui-même**, sans demande préalable d'aucune des deux parties | Campagne obligatoire, un ou plusieurs créateurs sélectionnés dans la recherche en vue identifiée, **motif écrit obligatoire** | **Non — court-circuitée** | L'auteur de la proposition, d'office |
+| **Proposition INFLUXX** | **Le commercial lui-même**, sans demande préalable d'aucune des deux parties | Campagne obligatoire, un ou plusieurs créateurs sélectionnés dans la recherche en vue identifiée, **motif écrit obligatoire** | **Non — court-circuitée** | L'auteur de la proposition, d'office |
 
 ### Règles de qualification
 
-1. **Une `introduction` = une marque + un créateur.** Une proposition INFLUX portant sur cinq
+1. **Une `introduction` = une marque + un créateur.** Une proposition INFLUXX portant sur cinq
    créateurs crée **cinq `introduction` distinctes**, tracées séparément, avec cinq références. Il
    n'existe aucun objet « lot » : un envoi groupé qui produirait un seul objet rendrait la preuve
    d'intermédiation inexploitable créateur par créateur.
-2. **Le motif écrit est obligatoire pour la proposition INFLUX.** C'est le geste métier qui la
+2. **Le motif écrit est obligatoire pour la proposition INFLUXX.** C'est le geste métier qui la
    justifie, et c'est la seule chose qui distingue un rapprochement réfléchi d'un envoi de masse.
 3. **Le déclencheur est immuable.** `origin` ne se modifie jamais après création : c'est lui qui
-   qualifie l'antériorité et l'initiative d'INFLUX.
+   qualifie l'antériorité et l'initiative d'INFLUXX.
 4. **Doublon** : une `introduction` active (non refusée, non expirée) pour le même couple
    marque / créateur sur la même campagne bloque la création d'une seconde. Le déclencheur est
    rattaché à l'existante.
-5. La proposition INFLUX doit être **au moins aussi rapide qu'un coup de fil** : trois clics depuis
+5. La proposition INFLUXX doit être **au moins aussi rapide qu'un coup de fil** : trois clics depuis
    la recherche identifiée. Si elle est plus lente, le commercial reprendra son téléphone et la
    trace n'existera pas.
 
@@ -63,7 +63,7 @@ C'est l'objet pivot du produit. Tout le reste s'y rattache.
    [demande de contact]  ──┐
    [candidature]        ──┤──►  pending_review ──► in_review ──►  approved (non révélée)
                           │           │               │              │
-   [proposition INFLUX] ──┴───────────┴───────────────┴──────────────┤
+   [proposition INFLUXX] ──┴───────────┴───────────────┴──────────────┤
         (entre directement en approved, file court-circuitée)        │
                                       │                    acceptation des deux parties
                               rejected (motif typé)                  │
@@ -94,7 +94,7 @@ Transitions autorisées, et rien d'autre (alignées le 2026-09-24 sur
 | Champ | Pourquoi il est obligatoire |
 |---|---|
 | `reference` — format lisible `MER-2026-000123` | Cité dans les e-mails, les conversations et la future facture. Une preuve qu'on ne sait pas nommer ne sert à rien. |
-| `origin` — `brand_contact_request` · `creator_application` · `influx_proposal` | Qualifie l'initiative d'INFLUX. Immuable. |
+| `origin` — `brand_contact_request` · `creator_application` · `influx_proposal` | Qualifie l'initiative d'INFLUXX. Immuable. |
 | `origin_reason` (texte) | Motif du demandeur ; **obligatoire** pour `influx_proposal`. |
 | `campaign_id` | Obligatoire pour la candidature et la proposition, facultatif pour la demande de contact. |
 | `advertiser_account_id`, `creator_account_id` | Les deux parties. |
@@ -156,7 +156,7 @@ d'étranglement du produit **et** son mécanisme de protection.
 
 C'est **l'effet de la seconde acceptation des parties, après la validation du commercial** (D45,
 2026-09-24) — jamais un bouton « révéler ». C'est aussi la preuve d'intermédiation : l'instant où
-INFLUX livre ce qui a de la valeur. Ce qui est révélé : l'**identité** de chaque partie, **jamais
+INFLUXX livre ce qui a de la valeur. Ce qui est révélé : l'**identité** de chaque partie, **jamais
 son e-mail ni son téléphone** (D46).
 
 ### Ce qui se produit au même instant, dans une seule transaction
@@ -167,7 +167,7 @@ son e-mail ni son téléphone** (D46).
    commercial — visible et nommé dès le premier message.
 4. **Envoi d'un e-mail transactionnel aux deux parties**, portant :
    la référence `MER-2026-000123`, la date et l'heure avec fuseau, le nom des deux parties, **le nom
-   du commercial INFLUX qui suit l'affaire**, la campagne concernée, la version de CGU applicable à
+   du commercial INFLUXX qui suit l'affaire**, la campagne concernée, la version de CGU applicable à
    chacun et un lien vers la conversation.
 5. **Conservation du `messageId`** renvoyé par le prestataire d'envoi, rattaché à l'`introduction`.
 
@@ -179,8 +179,8 @@ relation sans preuve externe.
 
 Dis-le franchement, c'est un argument de conception :
 
-- **Il sort du système d'INFLUX.** Une copie est conservée par le prestataire d'envoi, par les
-  serveurs de messagerie des deux parties et souvent par les parties elles-mêmes. INFLUX ne
+- **Il sort du système d'INFLUXX.** Une copie est conservée par le prestataire d'envoi, par les
+  serveurs de messagerie des deux parties et souvent par les parties elles-mêmes. INFLUXX ne
   contrôle aucune de ces copies — c'est précisément ce qui leur donne de la valeur.
 - **Il est horodaté par des tiers**, dans ses en-têtes, hors de toute base que nous administrons.
 - **Il a été reçu par les deux parties au moment des faits**, qui pouvaient le contredire sur le
@@ -192,9 +192,9 @@ Dis-le franchement, c'est un argument de conception :
 Comparé à tout ce qu'on pourrait construire en interne, c'est le meilleur rapport valeur probante /
 coût du MVP. **Aucun raccourci sur cet e-mail.**
 
-### Le consentement, et le cas particulier de la proposition INFLUX
+### Le consentement, et le cas particulier de la proposition INFLUXX
 
-> **La proposition INFLUX court-circuite la file de validation, mais elle ne court-circuite pas le
+> **La proposition INFLUXX court-circuite la file de validation, mais elle ne court-circuite pas le
 > consentement des parties.**
 
 Pour les déclencheurs 1 et 2, l'initiateur a accepté à l'écran au moment de sa demande ; l'autre
@@ -213,8 +213,8 @@ sans leur accord. Mécanisme recommandé :
 | Une partie refuse ou ne répond pas | `rejected` (motif `declined_by_party`) ou `expired` | Rien n'a été révélé, rien n'est dû |
 
 Conséquence de conception : **`identity_revealed_at` n'est jamais posé à la création d'une
-proposition INFLUX.** La créance V2 naît de la révélation, pas de l'initiative du commercial — et
-c'est cohérent : INFLUX n'a livré de valeur qu'au moment où les deux parties se sont vues.
+proposition INFLUXX.** La créance V2 naît de la révélation, pas de l'initiative du commercial — et
+c'est cohérent : INFLUXX n'a livré de valeur qu'au moment où les deux parties se sont vues.
 
 **Point à faire valider par un juriste** : le contenu exact de l'acceptation à l'écran et le fait
 que l'acceptation des CGU générales à l'inscription ne suffit pas à couvrir une mise en relation
@@ -246,7 +246,7 @@ agent non participant** (A10), changement d'état de l'affaire, détection de co
 
 ### L'honnêteté nécessaire
 
-> **C'est une preuve auto-produite.** Elle est produite par INFLUX, hébergée par INFLUX, et INFLUX
+> **C'est une preuve auto-produite.** Elle est produite par INFLUXX, hébergée par INFLUXX, et INFLUXX
 > est la partie intéressée. Sa force ne vient pas de son autorité : elle vient de sa **cohérence**
 > avec des éléments détenus par des tiers — l'e-mail reçu par les deux parties et ses en-têtes, les
 > journaux du prestataire d'envoi, les traces de connexion. Un registre cohérent avec cinq e-mails
@@ -266,7 +266,7 @@ Conséquences pratiques :
 ## Étape 6 — Le pipeline commercial
 
 Le contrat et le paiement sont hors application. Le pipeline est donc **la seule chose qui dise à
-INFLUX combien il gagne, sur quoi et avec qui**. C'est le remplaçant de M7 : au lieu de demander aux
+INFLUXX combien il gagne, sur quoi et avec qui**. C'est le remplaçant de M7 : au lieu de demander aux
 utilisateurs de déclarer la suite donnée, **le commercial saisit lui-même l'issue** — c'est son
 métier, c'est son intéressement, et c'est une donnée bien plus fiable obtenue sans friction.
 
@@ -286,14 +286,14 @@ métier, c'est son intéressement, et c'est une donnée bien plus fiable obtenue
 | `negotiating` | Un montant est discuté | Montant négocié + devise |
 | `contract_sent` | Contrat envoyé hors plateforme | Date d'envoi + **mode d'envoi** (e-mail, DocuSign, main propre) |
 | `signed` | Contrat signé entre les parties | Date de signature, montant, **commission convenue** |
-| `commission_invoiced` | INFLUX a facturé sa commission | Date + référence de facture externe |
+| `commission_invoiced` | INFLUXX a facturé sa commission | Date + référence de facture externe |
 | `commission_received` | Commission encaissée, totalement ou partiellement | Montant encaissé + date |
 | `lost` | L'affaire ne se fera pas | **Motif typé** |
 | `stalled` | Sans nouvelle depuis 14 jours | Alerte, pas un état subi |
 | `disputed` | Litige entre les parties, ou sur la commission | Commentaire interne obligatoire |
 
 Une affaire est **toujours rattachée à une `introduction`**. Pas de `deal` orphelin : une affaire
-sans mise en relation, c'est une affaire qu'INFLUX n'a pas produite.
+sans mise en relation, c'est une affaire qu'INFLUXX n'a pas produite.
 
 ### Champs saisis par le commercial
 
@@ -344,9 +344,9 @@ duplication que l'invariant interdit, sans être utilisable. **Pire que rien.**
 | Élément | Valeur | Qui la produit |
 |---|---|---|
 | Montant du contrat (coût total annonceur) | **2 000,00 EUR** | **Saisi** par le commercial |
-| Part annonceur INFLUX (20 %) | 400,00 EUR | Barème commercial, **hors application** |
-| Part créateur INFLUX (15 %) | 300,00 EUR | Barème commercial, **hors application** |
-| Commission INFLUX totale (35 %) | **700,00 EUR** | **Saisie** par le commercial |
+| Part annonceur INFLUXX (20 %) | 400,00 EUR | Barème commercial, **hors application** |
+| Part créateur INFLUXX (15 %) | 300,00 EUR | Barème commercial, **hors application** |
+| Commission INFLUXX totale (35 %) | **700,00 EUR** | **Saisie** par le commercial |
 | Net créateur | **1 300,00 EUR** | Affiché par simple soustraction 2 000,00 − 700,00 |
 | Vérification | 400,00 + 300,00 + 1 300,00 = 2 000,00 EUR ✅ | Faite par un humain |
 
@@ -367,7 +367,7 @@ Chaque ligne répond à la même question : *pourquoi maintenant et pas plus tar
 | `terms_versions` + `terms_acceptances` | Une clause qu'on n'a pas fait accepter **à la date de la mise en relation** n'est opposable à personne. Reconstituer a posteriori qui avait accepté quoi est impossible. |
 | `introductions.identity_revealed_at` | Date de naissance de la créance V2 et point de départ de la fenêtre de non-contournement (D29). Non reconstituable. |
 | `introductions.*_country_at_intro` | Le droit applicable, la fiscalité et la validité de la clause dépendent du pays **au jour de la mise en relation**. L'utilisateur déménage, la preuve non. |
-| `introductions.origin` + `origin_reason` | Prouve l'initiative d'INFLUX, en particulier pour la proposition INFLUX où aucune des parties n'a rien demandé. |
+| `introductions.origin` + `origin_reason` | Prouve l'initiative d'INFLUXX, en particulier pour la proposition INFLUXX où aucune des parties n'a rien demandé. |
 | `introductions.owner_agent_id` | Intéressement commercial, futur portefeuille de clients, et mesure du plafond de croissance. Savoir six mois plus tard qui a fait quoi est impossible sans cette colonne. |
 | `introduction_events` chaîné | Une chaîne de preuve qui commence après les faits ne prouve rien. Elle doit démarrer au premier événement. |
 | `deals` | Seule mesure du revenu réel et **seule assiette disponible** si la commission devient exigible en V2. |
@@ -416,7 +416,7 @@ utilisateurs perd les deux côtés de son marché avant d'avoir encaissé quoi q
 
 ### Avertissement — le moratoire du pilote
 
-L'arbitrage A5 pose la clause dès le jour 1 mais annonce qu'INFLUX n'en fera pas usage pendant le
+L'arbitrage A5 pose la clause dès le jour 1 mais annonce qu'INFLUXX n'en fera pas usage pendant le
 pilote. **Une annonce publique de non-usage peut s'analyser en renonciation au droit** : après six
 mois de « nous ne l'appliquons pas », l'invoquer devient difficile, et une partie pourra soutenir
 qu'elle a contracté sur la foi de cette annonce.
@@ -426,7 +426,7 @@ Rédaction qui limite le risque, à faire valider par le juriste :
 - un moratoire **daté** (« jusqu'au JJ/MM/AAAA ») et non un engagement indéfini ;
 - **révocable** avec préavis, et applicable seulement aux mises en relation postérieures à la
   révocation ;
-- **conditionné à la déclaration de l'affaire** : INFLUX renonce à réclamer sa commission sur les
+- **conditionné à la déclaration de l'affaire** : INFLUXX renonce à réclamer sa commission sur les
   affaires qui lui sont déclarées, pas sur celles qui lui sont dissimulées ;
 - formulé comme une **tolérance commerciale**, jamais comme une renonciation de droit.
 
@@ -484,13 +484,13 @@ Politique exacte et formulation du signalement : **D30**.
 
 ## Checklist de livraison
 
-- [ ] Les trois déclencheurs sont couverts, dont la **proposition INFLUX** (motif écrit, une
+- [ ] Les trois déclencheurs sont couverts, dont la **proposition INFLUXX** (motif écrit, une
       `introduction` par créateur, file court-circuitée)
 - [ ] `origin` immuable ; doublons bloqués
 - [ ] Transitions de statut limitées au tableau, toutes journalisées
 - [ ] Pays des deux parties et versions de CGU **copiés** sur l'`introduction`
 - [ ] `identity_revealed_at` **write-once**, jamais posé sans le consentement des deux parties
-- [ ] Proposition INFLUX : révélation **simultanée**, après acceptation des deux côtés
+- [ ] Proposition INFLUXX : révélation **simultanée**, après acceptation des deux côtés
 - [ ] Verrou anti-double-traitement sur la prise en charge
 - [ ] Motifs de refus typés et fermés
 - [ ] SLA mesuré, dépassement visible, **aucune expiration silencieuse**

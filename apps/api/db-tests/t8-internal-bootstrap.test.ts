@@ -77,7 +77,7 @@ async function breakGlassAccounts(): Promise<number> {
 describe("MFA-10, B7: the bootstrap of the first admin and of the break-glass account", () => {
   it("refuses a break-glass address that reaches the admin's mailbox", () => {
     expect(mailboxOf("Jane.Doe+ops@GMail.com")).toBe("janedoe@gmail.com");
-    expect(mailboxOf("a+x@influx.example")).toBe("a@influx.example");
+    expect(mailboxOf("a+x@influxx-app.com")).toBe("a@influxx-app.com");
     const aliased = request();
     aliased.breakGlass = account("boot-x-admin+glass@example.test", true);
     aliased.admin = account("boot-x-admin@example.test", false);
@@ -148,15 +148,15 @@ describe("MFA-10, B7: the bootstrap of the first admin and of the break-glass ac
       ...process.env,
       SUPABASE_URL: "https://abcdefghijklmnop.supabase.co",
       SUPABASE_SECRET_KEY: "sb_secret_fake",
-      INFLUX_PUBLIC_BACKOFFICE_URL: "https://backoffice.influx.example",
+      INFLUX_PUBLIC_BACKOFFICE_URL: "https://backoffice.influxx-app.com",
       INFLUX_PRODUCTION_MIGRATION_URL:
         "postgresql://postgres:fake@db.zzzzzzzzzzzzzzzz.supabase.co:5432/postgres",
     };
     const args = [
       "scripts/bootstrap-production-admins.ts",
-      "--admin=a@influx.example",
+      "--admin=a@influxx-app.com",
       "--admin-first-name=A",
-      "--break-glass=b@influx.example",
+      "--break-glass=b@influxx-app.com",
       "--country=GB",
       "--confirm=abcdefghijklmnop",
     ];

@@ -115,7 +115,7 @@ const REASONS: VerificationReasonRow[] = [
     requiresMemberMessage: false,
     escalatesToAdmin: true,
     purgesEvidence: false,
-    message: "INFLUX est réservé aux personnes majeures.",
+    message: "INFLUXX est réservé aux personnes majeures.",
     nextStep: null,
   },
   {

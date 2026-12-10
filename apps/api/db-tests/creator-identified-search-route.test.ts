@@ -1,4 +1,4 @@
-// L3G commit 09 — L3G-T9: the identified creator search route of the INFLUX agents, POST /v1/bo/creator-search
+// L3G commit 09 — L3G-T9: the identified creator search route of the INFLUXX agents, POST /v1/bo/creator-search
 // (docs/mvp/10 RG4, RG62, RG71, RG72, RG76, RG78, RG87; CA56, CA58, CA61; 17b §3.3; 18 T14, TM12.3, TM12.5;
 // jalons/l3g/modele.md §1 to §3, §8; l3g-fiche invariants 2, 4, 7, 8, 12, 14). Through fastify.inject(),
 // straight to apps/api, the door of 0328 behind it, as an agent and an administrator of a backoffice

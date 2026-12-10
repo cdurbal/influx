@@ -117,7 +117,7 @@ test("an agent asks for the withdrawal of a « Compte vérifié » and an admini
   ).toBeVisible();
   await form
     .getByLabel(/^Message au membre/)
-    .fill("Votre profil enfreint les conditions d’utilisation d’INFLUX.");
+    .fill("Votre profil enfreint les conditions d’utilisation d’INFLUXX.");
   await form.getByRole("button", { name: T.submit }).click();
 
   // Nothing is withdrawn by the ask: the badge stands, the 2V waits, and the ask is no longer offered.
@@ -165,7 +165,7 @@ test("an agent asks for the withdrawal of a « Compte vérifié » and an admini
   ).toBeVisible();
   await expect(
     page.getByText(
-      "Votre profil enfreint les conditions d’utilisation d’INFLUX.",
+      "Votre profil enfreint les conditions d’utilisation d’INFLUXX.",
     ),
   ).toBeVisible();
   await expect(page.getByText(bo.dualControl.scope(2))).toBeVisible();

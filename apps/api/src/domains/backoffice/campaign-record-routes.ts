@@ -9,12 +9,12 @@
 //        its lock (RUD-05, E17-Q02). RUD-07 (E17-Q03): what a creator reads of it, read only, the current
 //        snapshot and the public view of the brand (`creatorView`, creator-views/creator-views.ts).
 //   POST /v1/bo/campaigns: a draft opened for a brand that called (RG1, Q2): the brand completes and
-//        submits it, never INFLUX.
+//        submits it, never INFLUXX.
 //   POST /v1/bo/campaigns/:id/corrections: ONE field, a typed reason (RG94); old and new value kept by the
 //        database, the brand told by e-mail. A pending campaign only under the caller's live claim, without
 //        an opinion yet.
 //   POST /v1/bo/campaigns/:id/{pause|resume|close}: the passages of an agent with authority (RG8, RG9): a
-//        pause of INFLUX is not resumed by the brand, a closing is irreversible.
+//        pause of INFLUXX is not resumed by the brand, a closing is irreversible.
 // - An unknown campaign and the one of the caller's own account answer exactly alike (404, T14.3, T14.4). The
 //   passages admit an account the caller holds (modele §5); the correction of a pending campaign of an
 //   account he holds answers 403 `conflict_of_interest` after the trace of the attempt (RG36, CA19).

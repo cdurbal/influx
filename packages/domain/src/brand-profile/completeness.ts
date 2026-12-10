@@ -1,7 +1,7 @@
 // Completeness score of a brand profile (docs/mvp/06 RG57 to RG61, CA35 to CA38; jalons/l2b/
 // stockage.md §9). The only place in the code where it is computed: the API stores it, the screens
 // show it, nobody recomputes it (a `*Completeness*` function outside this package fails a guard).
-// The score counts what the brand entered, never what INFLUX decided (RG59), and it opens no right
+// The score counts what the brand entered, never what INFLUXX decided (RG59), and it opens no right
 // (RG60): publication depends on the required fields, not on a threshold.
 import { hasLegalName, hasPresentation } from "./required.ts";
 
@@ -72,7 +72,7 @@ export const BRAND_PROFILE_WEIGHTS: readonly CriterionWeight[] = [
   { code: "contactEmail", block: "contact", points: 3, offered: true },
 ];
 
-/** What the score reads. Values as entered; nothing here comes from a decision of INFLUX (RG59). */
+/** What the score reads. Values as entered; nothing here comes from a decision of INFLUXX (RG59). */
 export type BrandProfileCompletenessInput = {
   readonly legalName?: string | null;
   readonly primarySector?: string | null;

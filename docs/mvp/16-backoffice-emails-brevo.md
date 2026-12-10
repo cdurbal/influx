@@ -47,10 +47,10 @@
 
 ## Besoin
 
-**Permettre à l'équipe d'INFLUX d'écrire à ses contacts depuis son propre outil — une marque
+**Permettre à l'équipe d'INFLUXX d'écrire à ses contacts depuis son propre outil — une marque
 inscrite, un segment de créateurs, un prospect identifié — sans jamais envoyer un e-mail à
 quelqu'un qui ne l'a pas voulu, sans jamais sur-solliciter personne, et sans qu'une erreur
-d'envoi puisse abîmer le seul canal par lequel les membres se connectent à INFLUX.**
+d'envoi puisse abîmer le seul canal par lequel les membres se connectent à INFLUXX.**
 
 Quatre raisons d'être, dans cet ordre :
 
@@ -69,7 +69,7 @@ Quatre raisons d'être, dans cet ordre :
    moins chère** du dispositif d'intermédiation (`01` §5 M2, `13` RG78), parce qu'il sort de nos
    systèmes. Il ne tolère ni raccourci, ni doublon, ni silence.
 
-> **La phrase à retenir de tout ce document.** Il existe **trois flux d'e-mails** chez INFLUX —
+> **La phrase à retenir de tout ce document.** Il existe **trois flux d'e-mails** chez INFLUXX —
 > transactionnel, marketing, prospection — et ils ne doivent **jamais** partager le même
 > sous-domaine d'envoi. Sans cette séparation, une seule campagne de prospection maladroite rend le
 > code de connexion indélivrable, et la plateforme entière devient inaccessible. C'est la décision
@@ -81,8 +81,8 @@ Quatre raisons d'être, dans cet ordre :
 
 | Acteur | Ce qu'il fait dans ce périmètre |
 |---|---|
-| **Commercial INFLUX** (rôle `agent`) | Prépare et déclenche un envoi à partir d'un segment de contacts de la plateforme ou d'un segment Brevo ; envoie un e-mail unitaire de prospection dans la limite de son plafond ; lit les résultats ; rejoue un échec |
-| **Administrateur INFLUX** (rôle `admin`) | Tout ce qui précède, avec des plafonds propres ; valide et retire un modèle ; modifie les plafonds, la cadence et les listes de configuration ; actionne l'**interrupteur d'urgence** ; traite les incidents de délivrabilité |
+| **Commercial INFLUXX** (rôle `agent`) | Prépare et déclenche un envoi à partir d'un segment de contacts de la plateforme ou d'un segment Brevo ; envoie un e-mail unitaire de prospection dans la limite de son plafond ; lit les résultats ; rejoue un échec |
+| **Administrateur INFLUXX** (rôle `admin`) | Tout ce qui précède, avec des plafonds propres ; valide et retire un modèle ; modifie les plafonds, la cadence et les listes de configuration ; actionne l'**interrupteur d'urgence** ; traite les incidents de délivrabilité |
 | **Membre annonceur / créateur** | Reçoit, ouvre, clique, se désinscrit, se plaint — et reçoit surtout **son code de connexion**, sans lequel il n'existe plus pour la plateforme |
 | **Prospect** (source 3) | Personne non inscrite, sollicitée une fois, nominativement, avec un motif écrit et un lien de désinscription |
 | **Système — file d'envoi** | Consomme `leads.outbox_events`, appelle Brevo, réessaie, journalise, alerte (**D18**) |
@@ -185,7 +185,7 @@ et **n'est plus modifiable** ensuite : changer de source recommence l'envoi à z
 **RG5** — **Un envoi est un objet** (`backoffice.email_sends`), pas une action fugitive. Il porte sa
 source, sa base légale, son auteur nommé, son modèle, sa langue, son volume, ses écartés, son état,
 sa fenêtre d'annulation, ses confirmations et ses résultats. **Rien ne part vers Brevo sans qu'un
-envoi existe d'abord en base d'INFLUX.**
+envoi existe d'abord en base d'INFLUXX.**
 
 **RG6** — **États d'un envoi**, liste fermée, transitions contrôlées en base :
 
@@ -201,8 +201,8 @@ Aucune transition « disparaître » : un envoi quitte toujours son état par un
 journalisée, avec son auteur (`15` RG27 C7).
 
 **RG7** — **La base est la source de vérité, sauf sur la désinscription**, où **Brevo fait foi**
-(`05` RG90, `CLAUDE.md` §8). Si Brevo dit qu'une personne s'est désinscrite et qu'INFLUX pense le
-contraire, INFLUX a tort et se corrige.
+(`05` RG90, `CLAUDE.md` §8). Si Brevo dit qu'une personne s'est désinscrite et qu'INFLUXX pense le
+contraire, INFLUXX a tort et se corrige.
 
 **RG8** — **Aucune clé Brevo ne quitte le serveur.** Ni `apps/web`, ni `apps/backoffice` ne
 détiennent de clé, ne parlent à Brevo, ni ne reçoivent d'identifiant exploitable directement. Tout
@@ -270,7 +270,7 @@ base légale, de son volume possible et de son plafond restant pour la journée 
 | Choix | Ce que l'écran affiche | Suite du parcours |
 |---|---|---|
 | **Contacts de la plateforme** | « Consentement marketing recueilli à l'inscription, **revérifié au moment de l'envoi** » | Écrans 3 à 7 |
-| **Segment Brevo** | « Consentement géré dans Brevo. **Brevo fait foi.** INFLUX ne lit pas les destinataires » | Écrans 3 à 7, avec les limites du §D |
+| **Segment Brevo** | « Consentement géré dans Brevo. **Brevo fait foi.** INFLUXX ne lit pas les destinataires » | Écrans 3 à 7, avec les limites du §D |
 | **Adresse saisie (une seule)** | « **Aucune base légale acquise : c'est de la prospection.** Envoi unitaire, plafonné, journalisé nominativement » | Parcours distinct du §E |
 
 Le choix est **définitif pour cet envoi** (RG4). Si la saisie libre est indisponible — plafond
@@ -458,15 +458,15 @@ configuration).
 
 ### D — Source 2 : un segment Brevo
 
-> Cette source est la plus simple à utiliser et la plus difficile à contrôler. INFLUX y délègue à
+> Cette source est la plus simple à utiliser et la plus difficile à contrôler. INFLUXX y délègue à
 > Brevo la définition du périmètre **et** la vérification du consentement. Il faut l'assumer par
 > écrit plutôt que de faire semblant de maîtriser.
 
-**RG41 — Base légale : le consentement, côté Brevo. Brevo fait foi.** INFLUX ne revérifie pas
+**RG41 — Base légale : le consentement, côté Brevo. Brevo fait foi.** INFLUXX ne revérifie pas
 contact par contact, **parce qu'il ne peut pas** : il ne lit pas les destinataires du segment.
 
 **RG42 — Un segment n'est envoyable que s'il figure dans la liste fermée des segments autorisés**,
-tenue dans une table de référence d'INFLUX et alimentée par `expert-marketing` avec l'accord
+tenue dans une table de référence d'INFLUXX et alimentée par `expert-marketing` avec l'accord
 d'`expert-conformite-rgpd`. Chaque entrée porte : identifiant Brevo, nom, population visée, base
 légale documentée, **condition d'exclusion de cadence présente (oui / non)**, date de déclaration et
 déclarant. **Sans cette liste, n'importe quel segment improvisé chez Brevo deviendrait envoyable en
@@ -474,29 +474,29 @@ deux clics depuis le backoffice** — c'est exactement le trou que A4 cherchait 
 
 **RG43** — **Le segment est lu au moment de l'envoi, jamais figé à l'avance**, et son volume est
 celui **annoncé par Brevo**, horodaté, affiché avec la mention explicite : « chiffre annoncé par
-Brevo, non vérifié par INFLUX ».
+Brevo, non vérifié par INFLUXX ».
 
-**RG44 — Aucun destinataire d'un segment Brevo n'entre dans la base INFLUX**, ni adresse, ni
-personne, ni compteur individuel. INFLUX conserve, pour l'envoi : l'identifiant du segment, son nom,
+**RG44 — Aucun destinataire d'un segment Brevo n'entre dans la base INFLUXX**, ni adresse, ni
+personne, ni compteur individuel. INFLUXX conserve, pour l'envoi : l'identifiant du segment, son nom,
 le volume annoncé et son horodatage, le modèle et le résultat agrégé. **Rien d'autre.** Recopier un
 segment reviendrait à constituer une seconde base de contacts, avec sa propre obligation
 d'information et son propre risque.
 
-**RG45 — Une liste d'exclusion INFLUX est jointe à *tout* envoi de cette source.** Elle est
-maintenue par INFLUX chez Brevo et contient les personnes qui ne doivent recevoir aucun envoi
+**RG45 — Une liste d'exclusion INFLUXX est jointe à *tout* envoi de cette source.** Elle est
+maintenue par INFLUXX chez Brevo et contient les personnes qui ne doivent recevoir aucun envoi
 marketing, quelle qu'en soit l'origine : désinscrits, plaintes, adresses injoignables, comptes
 supprimés, adresses ayant fait l'objet d'une prospection en source 3. **Un envoi de source 2 sans
-cette liste d'exclusion est un défaut bloquant** : c'est la seule protection d'INFLUX sur un
+cette liste d'exclusion est un défaut bloquant** : c'est la seule protection d'INFLUXX sur un
 périmètre qu'il ne lit pas.
 
 **RG46 — La cadence est portée côté Brevo**, par une condition d'exclusion écrite **dans la
-définition du segment**, appuyée sur deux attributs de contact **tenus à jour par INFLUX** :
+définition du segment**, appuyée sur deux attributs de contact **tenus à jour par INFLUXX** :
 `LAST_MARKETING_SENT_AT` et `MARKETING_SENDS_30D` (§M4). Il revient à `expert-marketing` d'inclure
 cette condition dans **chaque** définition de segment, et à RG42 de vérifier qu'elle y est.
 
 **RG47 — Limite structurelle, assumée et affichée.** Les contacts **présents dans Brevo mais
-inconnus d'INFLUX** — importés, créés à la main, hérités d'une opération antérieure — ne sont
-couverts **ni** par la vérification de consentement d'INFLUX, **ni** par ses compteurs de cadence :
+inconnus d'INFLUXX** — importés, créés à la main, hérités d'une opération antérieure — ne sont
+couverts **ni** par la vérification de consentement d'INFLUXX, **ni** par ses compteurs de cadence :
 seule la condition d'exclusion du segment les protège, et elle ne peut rien si leurs attributs n'ont
 jamais été renseignés. **L'écran de confirmation le dit en une phrase, à chaque envoi de cette
 source.** Une limite écrite est une limite acceptée ; une limite tue devient un incident.
@@ -512,7 +512,7 @@ s'applique précisément à ce point d'accès (§M2).
 avec `04`**, signalé en §Impacts : le modèle suppose aujourd'hui une ligne par destinataire.
 
 **RG50 — Désinscription et rebond** suivent exactement le même chemin qu'en source 1 (RG39, RG40) :
-le retour de Brevo est traité, et si la personne est connue d'INFLUX, son consentement est retiré en
+le retour de Brevo est traité, et si la personne est connue d'INFLUXX, son consentement est retiré en
 base. Si elle est inconnue, **l'adresse est ajoutée à la liste d'exclusion** et rien d'autre n'est
 créé — surtout pas un contact.
 
@@ -549,7 +549,7 @@ et l'écran l'explique. Une absence de liste produit une abstention, jamais un e
 | **Organisation** | Texte, 120 caractères | Dit à qui l'agent croit écrire, et sert à la réclamation |
 | **Langue** | Français ou anglais | L'e-mail part dans la langue du destinataire |
 | **Modèle** | Un modèle validé de nature `prospecting` uniquement | Aucun texte libre, jamais (RG58) |
-| **Motif** | **Liste fermée** (`salon`, `recommandation`, `demande_entrante_hors_plateforme`, `campagne_a_pourvoir`, `other`) **plus** un texte libre d'au moins 20 caractères | C'est ce qui distingue un rapprochement réfléchi d'un envoi de masse (`01` §4.3, même logique que la proposition INFLUX) |
+| **Motif** | **Liste fermée** (`salon`, `recommandation`, `demande_entrante_hors_plateforme`, `campagne_a_pourvoir`, `other`) **plus** un texte libre d'au moins 20 caractères | C'est ce qui distingue un rapprochement réfléchi d'un envoi de masse (`01` §4.3, même logique que la proposition INFLUXX) |
 | **Attestation** | Case non pré-cochée : « adresse professionnelle, obtenue licitement, personne concernée par notre activité » | Engage nominativement l'agent, et c'est le but |
 
 **RG53 — Définition proposée d'« adresse professionnelle »** — à valider par
@@ -587,9 +587,9 @@ est **hors périmètre du MVP** : elle double le risque juridique pour un gain c
 elle relève de D35. Une seconde tentative sur la même adresse est **refusée**, avec la date et
 l'auteur de la première.
 
-**RG56 — Refus si l'adresse est déjà connue comme membre.** Un compte INFLUX existe sur cette
+**RG56 — Refus si l'adresse est déjà connue comme membre.** Un compte INFLUXX existe sur cette
 adresse — actif, suspendu, supprimé ou anonymisé ? La saisie libre est **refusée** avec le message :
-« cette adresse correspond à un compte INFLUX ; passez par les contacts de la plateforme, où son
+« cette adresse correspond à un compte INFLUXX ; passez par les contacts de la plateforme, où son
 consentement est vérifié ». Deux précisions : cette recherche d'adresse exacte est **journalisée**
 (`05` RG98), et ce contrôle n'est pas un oracle d'énumération puisqu'il n'est offert qu'à un rôle
 interne authentifié par second facteur.
@@ -605,13 +605,13 @@ Son **motif n'apparaît jamais dans l'e-mail** : il est interne. Autoriser un co
 partir, tôt ou tard, un texte que personne n'a relu à une personne qui n'a rien demandé.
 
 **RG59 — Mentions obligatoires dans tout e-mail de prospection**, contrôlées à la validation du
-modèle : identité complète d'INFLUX et coordonnées postales, **origine de la prise de contact** en
+modèle : identité complète d'INFLUXX et coordonnées postales, **origine de la prise de contact** en
 une phrase, objet de la sollicitation, **lien de désinscription en un clic**, et mention du droit
 d'opposition. Un modèle de nature `prospecting` sans ces cinq éléments n'est pas validable.
 
 **RG60 — L'adresse part en liste de suppression, jamais dans la base de contacts.** Immédiatement
 après l'envoi : ajout à la liste d'exclusion de RG45 et à la liste de suppression transactionnelle.
-**Aucun contact n'est créé chez Brevo, aucun compte n'est créé dans INFLUX, aucune liste marketing
+**Aucun contact n'est créé chez Brevo, aucun compte n'est créé dans INFLUXX, aucune liste marketing
 n'est alimentée.** Si la personne s'inscrit plus tard d'elle-même, elle entrera par la porte
 normale, avec son propre consentement.
 
@@ -654,8 +654,8 @@ règle de parité des clés de traduction vérifiée à la compilation (**D28**)
 
 | Nature | Le texte vit… | Motif |
 |---|---|---|
-| **Transactionnel** | **Dans les fichiers de traduction d'INFLUX**, versionnés dans le dépôt. Brevo n'assure que le **transport** | `04` R8 l'impose déjà pour les e-mails de mise en relation. Ce sont des textes de produit, relus en revue de code, et qui doivent rester lisibles hors de Brevo |
-| **Marketing** et **prospection** | **Dans les modèles Brevo**, référencés par INFLUX | C'est là que `expert-marketing` travaille. Exiger un déploiement pour changer une accroche tuerait l'usage |
+| **Transactionnel** | **Dans les fichiers de traduction d'INFLUXX**, versionnés dans le dépôt. Brevo n'assure que le **transport** | `04` R8 l'impose déjà pour les e-mails de mise en relation. Ce sont des textes de produit, relus en revue de code, et qui doivent rester lisibles hors de Brevo |
+| **Marketing** et **prospection** | **Dans les modèles Brevo**, référencés par INFLUXX | C'est là que `expert-marketing` travaille. Exiger un déploiement pour changer une accroche tuerait l'usage |
 
 **RG68 — Qui écrit, qui valide.** `expert-marketing` écrit et propose les modèles marketing et de
 prospection ; `expert-conformite-rgpd` contrôle les mentions obligatoires (RG59, RG73) ; en
@@ -663,8 +663,8 @@ exploitation, **seul un `admin` bascule un modèle en `validated`**, avec `2V` e
 transactionnels suivent le cycle du code : relecture, test, déploiement.
 
 **RG69 — L'empreinte du contenu validé est revérifiée avant chaque envoi.** Un modèle hébergé chez
-Brevo peut être modifié chez Brevo sans qu'INFLUX en sache rien — c'est la faiblesse de RG67. Donc :
-au moment de la validation, INFLUX enregistre l'empreinte du contenu récupéré chez Brevo ; **avant
+Brevo peut être modifié chez Brevo sans qu'INFLUXX en sache rien — c'est la faiblesse de RG67. Donc :
+au moment de la validation, INFLUXX enregistre l'empreinte du contenu récupéré chez Brevo ; **avant
 chaque envoi, il la recalcule**. En cas d'écart, l'envoi est **refusé**, le modèle repasse en
 `draft`, et l'alerte **AL46** part à l'administrateur. On ne discute pas d'un texte qu'on n'a pas
 relu.
@@ -736,14 +736,14 @@ ainsi qu'on brûle une base, un envoi « exceptionnel » après l'autre.
 | Délai minimal entre deux e-mails marketing au même contact | **48 h** |
 
 **RG78 — « Toutes sources confondues » se prend au pied de la lettre** : un contact touché par un
-segment Brevo lundi puis par un segment INFLUX mercredi a bien reçu deux e-mails. Les trois sources
+segment Brevo lundi puis par un segment INFLUXX mercredi a bien reçu deux e-mails. Les trois sources
 partagent **le même compteur** et **le même journal d'envoi**.
 
 **RG79 — Les e-mails transactionnels ne comptent pas** — ils exécutent le service. En contrepartie
 stricte : ils ne servent **jamais** de véhicule promotionnel pour contourner la cadence (RG3, RG72).
 Détourner un transactionnel pour glisser une offre est un manquement, pas une optimisation.
 
-**RG80 — Deux compteurs par contact, tenus par INFLUX et poussés vers Brevo** :
+**RG80 — Deux compteurs par contact, tenus par INFLUXX et poussés vers Brevo** :
 `LAST_MARKETING_SENT_AT` et `MARKETING_SENDS_30D`. Ils sont mis à jour à chaque transmission
 réussie, quelle que soit la source, et synchronisés vers les attributs de contact Brevo par la file
 habituelle. **Ils n'ont pas d'emplacement dans `04` aujourd'hui** : écart signalé en §Impacts.
@@ -753,7 +753,7 @@ le compteur « hors cadence » et son motif ; l'écartement est journalisé ; **
 dans les échecs** (RG23). Il n'existe **aucun bouton « envoyer quand même »**.
 
 **RG82 — Sur un segment Brevo, la cadence est portée côté Brevo** (RG46), avec la limite assumée de
-RG47. C'est le seul endroit du dispositif où INFLUX délègue une règle qu'il ne peut pas vérifier, et
+RG47. C'est le seul endroit du dispositif où INFLUXX délègue une règle qu'il ne peut pas vérifier, et
 il le dit à chaque envoi.
 
 **RG83 — Les scénarios de nurturing automatiques comptent dans la cadence.** Un scénario Brevo qui
@@ -802,12 +802,12 @@ files (`15` RG26), qui a déjà évité onze files orphelines.
 | `badge.dispute_outcome` | Issue d'une contestation | Décision de réexamen | Le créateur | P1 | identifiant de contestation | `08` RG77 |
 | `campaign.decision` | Campagne validée, refusée, mise en pause, reprise, clôturée, corrigée ou créée pour la marque (huit variantes : `published`, `rejected`, `paused_by_influx`, `resumed_by_influx`, `closed_by_influx`, `closed_automatically`, `corrected`, `created_for_brand`), avec le motif de refus ; ni titre, montant ni lien. *L3C : la variante vit dans la charge ; le journal `leads.transactional_sends` garde le code du catalogue `campaign.decision` (`0311`, arbitrage A2)* | Décision de la file `campaigns` ou intervention d'un agent | La marque | P1 | identifiant de décision ou d'intervention | `09` |
 | `intro.acknowledgement` | Accusé d'une demande de contact ou d'une candidature | Dépôt | L'initiateur | P2 | mise en relation + destinataire | `13` RG111 |
-| `intro.invitation` | Invitation à accepter une mise en relation | Validation, ou proposition INFLUX | Chaque partie | P1 | mise en relation + destinataire + `invitation` | `13` RG111, `04` |
+| `intro.invitation` | Invitation à accepter une mise en relation | Validation, ou proposition INFLUXX | Chaque partie | P1 | mise en relation + destinataire + `invitation` | `13` RG111, `04` |
 | `intro.reminder` | Relance d'acceptation | **J+3**, puis **J+6** | La partie silencieuse | P2 | mise en relation + destinataire + **étape** (3 ou 6) | `13`, AL6 |
 | **`intro.reveal_confirmation`** | **Confirmation de mise en relation — la preuve** | Révélation d'identité | **Chaque partie, un e-mail chacune** | **P1, sans raccourci** | mise en relation + destinataire + `reveal_confirmation`, **unicité en base** | `13` RG78, `01` M2 |
 | `intro.decline_neutral` | Une partie n'a pas donné suite — message neutre | Refus par une partie | L'autre partie | P1 | mise en relation + destinataire | `13` RG88 |
 | `intro.expiry_neutral` | Clôture sans suite — message neutre | Expiration | Les deux parties | P2 | mise en relation + destinataire | `13` |
-| `intro.rejection_motivated` | Refus par INFLUX, avec le motif typé | Décision de la file | L'initiateur | P1 | identifiant de décision | `13` RG111 |
+| `intro.rejection_motivated` | Refus par INFLUXX, avec le motif typé | Décision de la file | L'initiateur | P1 | identifiant de décision | `13` RG111 |
 | `intro.agent_instruction` | Consigne d'entrer dans le fil | Révélation | Le commercial responsable | P2 | mise en relation + agent | `13` RG81 |
 | `msg.new_message` | **Nouveau message — sans le texte** | Premier message non lu d'un fil | Le membre destinataire | P2 | fil + cycle de non-lecture | `12` RG90 à RG94 |
 | `msg.reminder_24h` | Rappel unique de messages non lus | 24 h sans ouverture | Le membre | P2 | fil + cycle + `24h` | `12` RG93 |
@@ -857,7 +857,7 @@ invite (RG3, RG72).
    inclut l'identifiant de l'occurrence (la demande de code, le cycle de non-lecture, l'étape de
    relance). Deux demandes de code produisent bien deux e-mails, et c'est voulu.
 
-**RG90 — Double ceinture sur l'idempotence** : une **contrainte d'unicité en base d'INFLUX** (par
+**RG90 — Double ceinture sur l'idempotence** : une **contrainte d'unicité en base d'INFLUXX** (par
 exemple l'index unique de `matching.introduction_emails` sur mise en relation + destinataire pour
 `reveal_confirmation`, `04` §5.6) **et** l'en-tête **`Idempotency-Key`** transmis à Brevo (§M3). La
 contrainte locale est celle sur laquelle on compte ; l'en-tête est un filet dont ni la fenêtre de
@@ -954,10 +954,10 @@ en relation (`04` §9.1), à confirmer pour les autres (§Questions ouvertes).
 ### H bis — Textes des deux e-mails de sécurité *(J3, 2026-09-27)*
 
 > Demandé par `21` J3-H avant le commit 8. Règles d'origine : `05` RG49, RG55, et l'additif du
-> 2026-09-27 de `05` (RG128 à RG146). Ces textes vivent **dans les fichiers de traduction d'INFLUX**
+> 2026-09-27 de `05` (RG128 à RG146). Ces textes vivent **dans les fichiers de traduction d'INFLUXX**
 > (RG67) ; Brevo ne fait que le transport. **Aucun pays** tant qu'EC-43 est ouvert (`21` §3).
 
-**RG156 — `auth.login_code`, texte exact.** Expéditeur : « INFLUX », adresse du sous-domaine
+**RG156 — `auth.login_code`, texte exact.** Expéditeur : « INFLUXX », adresse du sous-domaine
 transactionnel (`BREVO_SENDER_TRANSACTIONAL`, RG9), sans adresse de réponse fonctionnelle (RG97).
 Ordre du corps imposé : titre, code, phrase, validité, contexte, « pas vous ? », mention « jamais »,
 raison de l'envoi. Le code s'écrit en **six chiffres accolés, sans espace**, sur sa propre ligne, en
@@ -967,18 +967,18 @@ identique.
 
 | Clé (`email.auth.loginCode.*`) | Français | English |
 |---|---|---|
-| `subject` | Votre code de connexion INFLUX | Your INFLUX sign-in code |
+| `subject` | Votre code de connexion INFLUXX | Your INFLUXX sign-in code |
 | `preheader` | Valable 10 minutes, dans l'onglet où vous l'avez demandé. | Valid for 10 minutes, in the tab where you requested it. |
 | `title` | Votre code de connexion | Your sign-in code |
-| `codeIntro` | Saisissez ce code sur l'écran INFLUX où vous l'avez demandé : | Enter this code on the INFLUX screen where you requested it: |
+| `codeIntro` | Saisissez ce code sur l'écran INFLUXX où vous l'avez demandé : | Enter this code on the INFLUXX screen where you requested it: |
 | `phrase` | Phrase de correspondance : {phrase} | Matching phrase: {phrase} |
 | `phraseHelp` | Elle doit être identique à celle affichée sur cet écran. Si elle est différente, ne saisissez pas ce code. | It must be identical to the one shown on that screen. If it is different, do not enter this code. |
 | `validity` | Ce code est valable 10 minutes et une seule fois, uniquement dans l'onglet où vous l'avez demandé. | This code is valid for 10 minutes and can be used once, only in the tab where you requested it. |
 | `context` | Demande reçue le {requestedAt, date, long} à {requestedAt, time, short} ({timeZone}), depuis {browser}. | Request received on {requestedAt, date, long} at {requestedAt, time, short} ({timeZone}) from {browser}. |
 | `contextNoBrowser` | Demande reçue le {requestedAt, date, long} à {requestedAt, time, short} ({timeZone}). | Request received on {requestedAt, date, long} at {requestedAt, time, short} ({timeZone}). |
-| `notYou` | Vous n'avez rien demandé ? Ignorez cet e-mail : sans ce code, personne ne peut se connecter à INFLUX avec votre adresse. | Didn't request anything? Ignore this email: without this code, no one can sign in to INFLUX with your address. |
-| `never` | INFLUX ne vous demandera jamais ce code, ni par téléphone, ni par e-mail, ni par message. Ne le communiquez à personne. | INFLUX will never ask you for this code, by phone, email or message. Do not share it with anyone. |
-| `reason` (valeur de `{reason}` dans `email.transactional.why`, RG155) | un code de connexion a été demandé pour cette adresse sur INFLUX | a sign-in code was requested for this address on INFLUX |
+| `notYou` | Vous n'avez rien demandé ? Ignorez cet e-mail : sans ce code, personne ne peut se connecter à INFLUXX avec votre adresse. | Didn't request anything? Ignore this email: without this code, no one can sign in to INFLUXX with your address. |
+| `never` | INFLUXX ne vous demandera jamais ce code, ni par téléphone, ni par e-mail, ni par message. Ne le communiquez à personne. | INFLUXX will never ask you for this code, by phone, email or message. Do not share it with anyone. |
+| `reason` (valeur de `{reason}` dans `email.transactional.why`, RG155) | un code de connexion a été demandé pour cette adresse sur INFLUXX | a sign-in code was requested for this address on INFLUXX |
 
 Variables : `{code}`, `{phrase}` (`05` RG128 à RG132, dans la langue **de la page**, même quand le
 texte est dans la langue du compte), `{requestedAt}` (heure de la demande, dans le fuseau du compte,
@@ -992,17 +992,17 @@ d'idempotence » du catalogue de RG85 nomme ce résumé « empreinte d'appareil 
 
 | Clé (`email.auth.newDevice.*`) | Français | English |
 |---|---|---|
-| `subject` | Nouvelle connexion à votre compte INFLUX | New sign-in to your INFLUX account |
+| `subject` | Nouvelle connexion à votre compte INFLUXX | New sign-in to your INFLUXX account |
 | `preheader` | Depuis {browser}. Si c'était vous, vous n'avez rien à faire. | From {browser}. If this was you, there is nothing to do. |
 | `title` | Nouvelle connexion depuis un nouveau navigateur | New sign-in from a new browser |
-| `body` | Une connexion à votre compte INFLUX a eu lieu le {signedInAt, date, long} à {signedInAt, time, short} ({timeZone}) depuis {browser}. Ce navigateur n'avait pas été utilisé sur votre compte au cours des 30 derniers jours. | Someone signed in to your INFLUX account on {signedInAt, date, long} at {signedInAt, time, short} ({timeZone}) from {browser}. This browser had not been used on your account in the last 30 days. |
+| `body` | Une connexion à votre compte INFLUXX a eu lieu le {signedInAt, date, long} à {signedInAt, time, short} ({timeZone}) depuis {browser}. Ce navigateur n'avait pas été utilisé sur votre compte au cours des 30 derniers jours. | Someone signed in to your INFLUXX account on {signedInAt, date, long} at {signedInAt, time, short} ({timeZone}) from {browser}. This browser had not been used on your account in the last 30 days. |
 | `ifYou` | Si c'était vous, vous n'avez rien à faire. | If this was you, there is nothing to do. |
 | `ifNotYou` | Si ce n'était pas vous : | If this wasn't you: |
 | `step1` | Sécurisez d'abord votre boîte e-mail (changez son mot de passe) : c'est elle qui reçoit vos codes de connexion. | First secure your email inbox (change its password): it is where your sign-in codes arrive. |
-| `step2` | Connectez-vous à INFLUX, ouvrez « Mes sessions » et choisissez « Fermer toutes les sessions ». | Sign in to INFLUX, open "My sessions" and choose "Close all sessions". |
-| `step3` | Si vous ne parvenez pas à vous connecter, contactez INFLUX depuis l'aide de l'écran de connexion. | If you cannot sign in, contact INFLUX from the help on the sign-in screen. |
-| `never` | INFLUX ne vous demandera jamais votre code de connexion. | INFLUX will never ask you for your sign-in code. |
-| `reason` | une connexion à votre compte INFLUX a eu lieu depuis un nouveau navigateur | someone signed in to your INFLUX account from a new browser |
+| `step2` | Connectez-vous à INFLUXX, ouvrez « Mes sessions » et choisissez « Fermer toutes les sessions ». | Sign in to INFLUXX, open "My sessions" and choose "Close all sessions". |
+| `step3` | Si vous ne parvenez pas à vous connecter, contactez INFLUXX depuis l'aide de l'écran de connexion. | If you cannot sign in, contact INFLUXX from the help on the sign-in screen. |
+| `never` | INFLUXX ne vous demandera jamais votre code de connexion. | INFLUXX will never ask you for your sign-in code. |
+| `reason` | une connexion à votre compte INFLUXX a eu lieu depuis un nouveau navigateur | someone signed in to your INFLUXX account from a new browser |
 
 Variables : `{signedInAt}` (fuseau du compte), `{timeZone}`, `{browser}`. Si le résumé est « non
 identifié », `{browser}` vaut « un navigateur non identifié » / « an unidentified browser »
@@ -1012,7 +1012,7 @@ identifié », `{browser}` vaut « un navigateur non identifié » / « an unide
 **RG158 — Aucun lien dans les deux e-mails de sécurité** — dérogation à RG102 *(hypothèse
 conservatrice, `05` Q17)*. `auth.login_code` et `auth.new_device` ne portent **aucun lien, pas même
 vers les préférences de communication** : ils portent la phrase de raison (RG102), sans le lien. Motif :
-apprendre aux membres qu'**un vrai e-mail de sécurité d'INFLUX ne contient jamais de lien** est la
+apprendre aux membres qu'**un vrai e-mail de sécurité d'INFLUXX ne contient jamais de lien** est la
 meilleure protection contre les imitations ; et on ne règle pas de préférence sur un e-mail qui ne
 dépend d'aucune (RG88). Le contrôle automatisé de RG72 point 2 s'étend à ces deux modèles : **tout**
 lien y est refusé.
@@ -1031,7 +1031,7 @@ lien y est refusé.
 > Règles d'origine : `05` RG57, `15` RG72 à RG82, `17` §6.3, procédure
 > `docs/mvp/runbooks/demandes-rgpd.md`. **Ce que le produit fait au J7 et que ce texte ne doit jamais
 > dépasser :** le membre **dépose** une demande ; **rien n'est exporté ni supprimé automatiquement** ;
-> une personne de l'équipe INFLUX l'instruit et un `admin` l'exécute à la main.
+> une personne de l'équipe INFLUXX l'instruit et un `admin` l'exécute à la main.
 
 **RG160 — `privacy.request_received`, texte exact.**
 
@@ -1047,7 +1047,7 @@ lien y est refusé.
 3. **Langue et fuseau.** La langue du compte (`preferred_language`) au moment de l'envoi, enregistrée
    avec l'envoi (RG101) ; les dates s'écrivent dans le fuseau du compte, sinon en UTC, et le nom du
    fuseau est toujours écrit (RG71, « jamais sans fuseau »).
-4. **Expéditeur et forme.** Ceux de RG156 : « INFLUX », sous-domaine transactionnel, sans adresse de
+4. **Expéditeur et forme.** Ceux de RG156 : « INFLUXX », sous-domaine transactionnel, sans adresse de
    réponse fonctionnelle (RG97), aucune image nécessaire à la lecture, version texte seule identique.
 5. **Aucun lien**, pas même vers les préférences de communication : la dérogation de RG158 s'étend à
    cet e-mail, et le contrôle automatisé « aucun lien » s'y applique (aucune adresse web, aucun nom
@@ -1057,25 +1057,25 @@ lien y est refusé.
    la demande,
    « pas vous ? » et ses trois étapes, mention « jamais », raison de l'envoi (`email.transactional.why`,
    RG155).
-7. **Où vit le texte.** Les clés ci-dessous font foi. **Rendu par INFLUX** depuis ses fichiers de
+7. **Où vit le texte.** Les clés ci-dessous font foi. **Rendu par INFLUXX** depuis ses fichiers de
    traduction (`email.privacy.requestReceived.*`), comme `auth.new_device` (RG67, RG157) : décision
    `architecte` du 2026-10-14. Aucun modèle Brevo, l'EC-8 ne s'applique plus à ce code (`0128`).
 
 | Clé (`email.privacy.requestReceived.*`) | Français | English |
 |---|---|---|
-| `subject.access` | Votre demande d'export de données INFLUX est bien reçue | Your INFLUX data export request has been received |
-| `preheader` | Une personne de l'équipe INFLUX la traite. Réponse au plus tard le {dueAt, date, long}. | A member of the INFLUX team will handle it. You will hear from us by {dueAt, date, long} at the latest. |
+| `subject.access` | Votre demande d'export de données INFLUXX est bien reçue | Your INFLUXX data export request has been received |
+| `preheader` | Une personne de l'équipe INFLUXX la traite. Réponse au plus tard le {dueAt, date, long}. | A member of the INFLUXX team will handle it. You will hear from us by {dueAt, date, long} at the latest. |
 | `title.access` | Demande d'export de vos données reçue | Data export request received |
-| `received.access` | Nous avons bien reçu votre demande d'export de vos données personnelles, déposée depuis votre espace INFLUX le {receivedAt, date, long} à {receivedAt, time, short} ({timeZone}). | We have received your request for an export of your personal data, submitted from your INFLUX account on {receivedAt, date, long} at {receivedAt, time, short} ({timeZone}). |
-| `next.access` | Rien n'est envoyé automatiquement : une personne de l'équipe INFLUX traite votre demande et prépare un fichier lisible avec les données personnelles que nous détenons sur vous. Nous vous indiquerons comment le récupérer de façon sécurisée ; il ne vous sera jamais envoyé en pièce jointe. | Nothing is sent automatically: a member of the INFLUX team handles your request and prepares a readable file with the personal data we hold about you. We will tell you how to retrieve it securely; it will never be sent as an email attachment. |
+| `received.access` | Nous avons bien reçu votre demande d'export de vos données personnelles, déposée depuis votre espace INFLUXX le {receivedAt, date, long} à {receivedAt, time, short} ({timeZone}). | We have received your request for an export of your personal data, submitted from your INFLUXX account on {receivedAt, date, long} at {receivedAt, time, short} ({timeZone}). |
+| `next.access` | Rien n'est envoyé automatiquement : une personne de l'équipe INFLUXX traite votre demande et prépare un fichier lisible avec les données personnelles que nous détenons sur vous. Nous vous indiquerons comment le récupérer de façon sécurisée ; il ne vous sera jamais envoyé en pièce jointe. | Nothing is sent automatically: a member of the INFLUXX team handles your request and prepares a readable file with the personal data we hold about you. We will tell you how to retrieve it securely; it will never be sent as an email attachment. |
 | `deadline` | Nous vous répondrons à cette adresse au plus tard le {dueAt, date, long}. | We will reply to this address by {dueAt, date, long} at the latest. |
-| `followUp` | Vous pouvez suivre cette demande dans votre espace INFLUX, rubrique « Mes données ». | You can follow this request in your INFLUX account, under "My data". |
+| `followUp` | Vous pouvez suivre cette demande dans votre espace INFLUXX, rubrique « Mes données ». | You can follow this request in your INFLUXX account, under "My data". |
 | `notYou` | Vous n'êtes pas à l'origine de cette demande ? Elle a été confirmée par un code envoyé à cette adresse : | Didn't make this request? It was confirmed with a code sent to this address: |
 | `step1` | Sécurisez d'abord votre boîte e-mail (changez son mot de passe). | First secure your email inbox (change its password). |
-| `step2` | Connectez-vous à INFLUX, ouvrez « Mes sessions » et choisissez « Fermer toutes les sessions ». | Sign in to INFLUX, open "My sessions" and choose "Close all sessions". |
-| `step3` | Signalez-le ensuite à INFLUX depuis l'aide de l'écran de connexion, en indiquant la date de la demande. | Then report it to INFLUX from the help on the sign-in screen, giving the date of the request. |
-| `never` | INFLUX ne vous demandera jamais votre code de connexion. | INFLUX will never ask you for your sign-in code. |
-| `reason` | une demande concernant vos données personnelles a été déposée depuis votre compte INFLUX | a request about your personal data was submitted from your INFLUX account |
+| `step2` | Connectez-vous à INFLUXX, ouvrez « Mes sessions » et choisissez « Fermer toutes les sessions ». | Sign in to INFLUXX, open "My sessions" and choose "Close all sessions". |
+| `step3` | Signalez-le ensuite à INFLUXX depuis l'aide de l'écran de connexion, en indiquant la date de la demande. | Then report it to INFLUXX from the help on the sign-in screen, giving the date of the request. |
+| `never` | INFLUXX ne vous demandera jamais votre code de connexion. | INFLUXX will never ask you for your sign-in code. |
+| `reason` | une demande concernant vos données personnelles a été déposée depuis votre compte INFLUXX | a request about your personal data was submitted from your INFLUXX account |
 
 **Variables** (ajout à la liste fermée de RG71, réservées à ce modèle) : `receivedAt` (= `received_at`
 de la demande), `dueAt` (= `due_at`, figé, `15` RG73 : la plus proche de réception + 30 jours et réception + un mois, `0127`), `timeZone` (comme RG159).
@@ -1125,19 +1125,19 @@ les mots « preuve légale », « valeur probante », « horodatage certifié »
    (`15` RG70), « pas vous ? » et le signalement depuis l'aide de l'écran de connexion, raison de
    l'envoi (`email.transactional.why`, RG155).
 6. **Où vit le texte.** Les clés ci-dessous font foi (`email.privacy.erasureCompleted.*`), rendu par
-   INFLUX comme RG160.
+   INFLUXX comme RG160.
 
 | Clé (`email.privacy.erasureCompleted.*`) | Français | English |
 |---|---|---|
-| `subject` | Votre compte INFLUX est supprimé | Your INFLUX account has been deleted |
+| `subject` | Votre compte INFLUXX est supprimé | Your INFLUXX account has been deleted |
 | `preheader` | La suppression a eu lieu le {erasedAt, date, long}. | Your account was deleted on {erasedAt, date, long}. |
-| `title` | Votre compte INFLUX est supprimé | Your INFLUX account has been deleted |
-| `done` | Votre compte INFLUX a été supprimé, à votre demande, le {erasedAt, date, long} à {erasedAt, time, short} ({timeZone}). Vous êtes déconnecté de tous vos appareils et vous ne pouvez plus vous connecter avec ce compte. | Your INFLUX account was deleted, at your request, on {erasedAt, date, long} at {erasedAt, time, short} ({timeZone}). You have been signed out of all your devices and can no longer sign in with this account. |
+| `title` | Votre compte INFLUXX est supprimé | Your INFLUXX account has been deleted |
+| `done` | Votre compte INFLUXX a été supprimé, à votre demande, le {erasedAt, date, long} à {erasedAt, time, short} ({timeZone}). Vous êtes déconnecté de tous vos appareils et vous ne pouvez plus vous connecter avec ce compte. | Your INFLUXX account was deleted, at your request, on {erasedAt, date, long} at {erasedAt, time, short} ({timeZone}). You have been signed out of all your devices and can no longer sign in with this account. |
 | `deleted` | Ce qui a été supprimé : vos informations de profil et de contact, vos sessions de connexion et vos fichiers d'export de données ont été supprimés ou rendus anonymes. Nous avons aussi demandé à nos prestataires d'e-mails et de prospection de supprimer votre contact. | What was deleted: your profile and contact information, your sign-in sessions and your data export files were deleted or made anonymous. We have also asked our email and prospecting providers to delete your contact. |
 | `kept` | Ce qui est conservé, sous une forme qui ne vous nomme plus, et pourquoi : le journal d'activité de la plateforme, pour la sécurité et pour prouver que nous respectons nos obligations ; la trace de votre acceptation des conditions d'utilisation et de votre consentement, pour pouvoir démontrer qu'ils ont été respectés ; les e-mails déjà envoyés et le journal de leurs envois, pour garder la trace de nos communications. S'il en existe, vos mises en relation, affaires et conversations avec des marques ou des créateurs sont conservées de la même façon, sans vous nommer. | What is kept, in a form that no longer names you, and why: the platform's activity log, for security and to prove that we meet our obligations; the record of your acceptance of the terms of use and of your consent, so that we can show they were respected; the emails already sent and the log of those sends, to keep a trace of our communications. If you had any, your introductions, deals and conversations with brands or creators are kept the same way, without naming you. |
 | `newAccount` | Une nouvelle inscription avec la même adresse crée un compte entièrement nouveau : rien de votre ancien compte n'y est repris. | Signing up again with the same address creates an entirely new account: nothing from your former account is carried over. |
-| `notYou` | Vous n'êtes pas à l'origine de cette suppression ? Elle a été confirmée par un code envoyé à cette adresse. Signalez-le à INFLUX depuis l'aide de l'écran de connexion, en indiquant la date de cet e-mail. | Didn't ask for this deletion? It was confirmed with a code sent to this address. Report it to INFLUX from the help on the sign-in screen, giving the date of this email. |
-| `reason` | vous avez supprimé votre compte INFLUX | you deleted your INFLUX account |
+| `notYou` | Vous n'êtes pas à l'origine de cette suppression ? Elle a été confirmée par un code envoyé à cette adresse. Signalez-le à INFLUXX depuis l'aide de l'écran de connexion, en indiquant la date de cet e-mail. | Didn't ask for this deletion? It was confirmed with a code sent to this address. Report it to INFLUXX from the help on the sign-in screen, giving the date of this email. |
+| `reason` | vous avez supprimé votre compte INFLUXX | you deleted your INFLUXX account |
 
 **Variables** : `erasedAt` (= `executed_at` de l'exécution), `timeZone` (comme RG159). **Interdits** : ceux
 de RG160, **sauf** la promesse d'exécution : cet e-mail dit un fait accompli. Jamais : nom, raison
@@ -1182,7 +1182,7 @@ marketing démontre plus tard un besoin réel, ce sera une décision explicite, 
 
 **RG108 — Le nominatif est conservé uniquement pour les événements à conséquence** —
 désinscription, plainte, rebond dur, adresse invalide, blocage — parce qu'ils **modifient l'état du
-contact** et qu'INFLUX doit pouvoir dire pourquoi il n'écrit plus à quelqu'un.
+contact** et qu'INFLUXX doit pouvoir dire pourquoi il n'écrit plus à quelqu'un.
 
 **RG109 — Exception écrite : la source 3 est nominative par construction** (RG62). Un seul
 destinataire, donc toute statistique le désigne. C'est assumé, journalisé, et utile au commercial.
@@ -1201,7 +1201,7 @@ d'un e-mail n'est jamais conservé** — on garde la référence du modèle et s
 suffit à savoir ce qui a été envoyé sans dupliquer une donnée personnelle.
 
 **RG113 — Le rapprochement quotidien existe aussi pour les envois**, sur le modèle de `05` RG91 :
-une fois par jour, INFLUX récupère chez Brevo les désinscriptions et plaintes des **48 dernières
+une fois par jour, INFLUXX récupère chez Brevo les désinscriptions et plaintes des **48 dernières
 heures** et rattrape celles dont le retour immédiat s'est perdu. **L'écart constaté est un
 indicateur de santé**, visible au backoffice (AL27).
 
@@ -1415,14 +1415,14 @@ nettoyage silencieux laisse croire que le mapping est respecté alors qu'il ne l
 > inscrite dans le module d'intégration. Coder de mémoire sur une interface tierce est la première
 > cause de panne d'intégration.
 
-**RG138 — Un contrat étroit, pas un client générique.** INFLUX n'expose pas « l'API Brevo » : il
+**RG138 — Un contrat étroit, pas un client générique.** INFLUXX n'expose pas « l'API Brevo » : il
 expose **dix opérations nommées**, et rien d'autre. Changer de fournisseur d'emailing doit revenir
 à réécrire un module, pas à irriguer tout le code. Aucun appel à Brevo n'existe hors de ce module,
 et un contrôle automatisé le vérifie.
 
 #### M1 — Les dix opérations
 
-| # | Opération INFLUX | Point d'accès Brevo *(vérifié le 2026-09-19)* | Quand | Nature |
+| # | Opération INFLUXX | Point d'accès Brevo *(vérifié le 2026-09-19)* | Quand | Nature |
 |---|---|---|---|---|
 | 1 | **Créer ou mettre à jour un contact** | `POST /v3/contacts` avec `updateEnabled: true` | `lead.created`, `lead.updated`, `consent.granted`, `email.changed` | Contacts |
 | 2 | **Désinscrire / supprimer un contact** | Mise à jour du contact (`emailBlacklisted`), ou suppression selon `account.deleted` | `consent.revoked`, `account.deleted` | Contacts |
@@ -1432,7 +1432,7 @@ et un contrôle automatisé le vérifie.
 | 6 | **Envoyer un e-mail unitaire** | `POST /v3/smtp/email` — `templateId` ou contenu, `to`, `params`, `tags`, **`headers: {"Idempotency-Key": …}`**. Réponse : **`messageId`** | Tous les transactionnels, et la source 3 | Transactionnel |
 | 7 | **Ajouter à la liste de suppression** | Liste de blocage transactionnelle sous `/v3/smtp`, **et** liste d'exclusion marketing | Désinscription, plainte, fin d'un envoi de source 3 | Contacts |
 | 8 | **Recevoir les événements** | Webhook entrant (M6) | En continu | — |
-| 9 | **Lire les contacts modifiés** *(vérifié le 2026-10-13)* | `GET /v3/contacts` — `modifiedSince` (UTC), `limit` ≤ 1000, `offset`, `sort=asc` ; aucun filtre sur la liste noire : les contacts `emailBlacklisted` sont retenus par INFLUX | Rapprochement quotidien des 48 h (`05` RG91, RG113), après 03:00 UTC | Contacts |
+| 9 | **Lire les contacts modifiés** *(vérifié le 2026-10-13)* | `GET /v3/contacts` — `modifiedSince` (UTC), `limit` ≤ 1000, `offset`, `sort=asc` ; aucun filtre sur la liste noire : les contacts `emailBlacklisted` sont retenus par INFLUXX | Rapprochement quotidien des 48 h (`05` RG91, RG113), après 03:00 UTC | Contacts |
 | 10 | **Lire les plaintes transactionnelles** *(vérifié le 2026-10-13)* | `GET /v3/smtp/statistics/events` — `event=spam`, `startDate`/`endDate` (J−2 à J), `limit`, `offset` ; réponse `events` (absent si aucun), chacun avec `messageId` | Même rapprochement | Transactionnel |
 
 #### M2 — Limites de débit et conséquences de conception
@@ -1455,20 +1455,20 @@ de les supposer.
 
 | Opération | Clé d'idempotence | Comportement au rejeu |
 |---|---|---|
-| Créer / mettre à jour un contact | Identifiant de compte INFLUX + type d'opération + identifiant d'événement | Mise à jour, **jamais de doublon** (`updateEnabled`) |
+| Créer / mettre à jour un contact | Identifiant de compte INFLUXX + type d'opération + identifiant d'événement | Mise à jour, **jamais de doublon** (`updateEnabled`) |
 | Désinscrire | Identifiant de compte + `revoked` | Sans effet supplémentaire, résultat identique |
-| Créer une campagne | Identifiant de l'envoi INFLUX (`email_sends.id`) | **Une campagne par envoi.** Un second appel avec la même clé ne crée rien |
+| Créer une campagne | Identifiant de l'envoi INFLUXX (`email_sends.id`) | **Une campagne par envoi.** Un second appel avec la même clé ne crée rien |
 | Déclencher une campagne | Identifiant de campagne + `send` | Sans effet si déjà déclenchée |
 | E-mail unitaire | Clé de RG89, transmise en **`Idempotency-Key`** *et* contrainte d'unicité locale (RG90) | **L'e-mail ne repart pas** |
 | Liste de suppression | Adresse + liste | Sans effet supplémentaire |
 | Webhook entrant | `message-id` + `event` + horodatage (M6) | Ignoré au second passage |
 
-#### M4 — Mapping des champs INFLUX ↔ Brevo
+#### M4 — Mapping des champs INFLUXX ↔ Brevo
 
 **RG141 — Chaque attribut est documenté ici, et nulle part ailleurs.** Un mapping non écrit se perd
 et coûte cher à reconstituer.
 
-| Champ INFLUX | Attribut Brevo | Type | Valeur par défaut | Si absent |
+| Champ INFLUXX | Attribut Brevo | Type | Valeur par défaut | Si absent |
 |---|---|---|---|---|
 | Identifiant de compte | `INFLUX_ACCOUNT_ID` | texte (identifiant opaque) | — | **Jamais absent** : c'est la clé de rapprochement |
 | Rôle | `PROFILE_TYPE` | liste fermée `advertiser` · `creator` | — | Jamais absent |
@@ -1530,7 +1530,7 @@ boucle une adresse refusée dégrade la réputation du domaine d'envoi — donc,
 délivrabilité du code de connexion (**D37**).
 
 *Ajouté le 2026-10-17 (D67, tranchée) :* une quatrième classe s'ajoute au tableau de RG144, **sans
-appel au fournisseur** : la **configuration INFLUX manquante** (identifiant de liste ou de modèle
+appel au fournisseur** : la **configuration INFLUXX manquante** (identifiant de liste ou de modèle
 absent, réglage Apollo illisible, clé absente en production). Aucun réessai, alerte immédiate
 (AL25), ligne visible et rejouable, **remise en file automatique** dès que le réglage est corrigé
 (`05` RG160, RG161). Contrairement à une erreur permanente, la rejouer après correction ne touche
@@ -1645,7 +1645,7 @@ WCAG AA ; tous les tokens viennent du design system (`15` RG119, RG120).
 | Clé | Français | English |
 |---|---|---|
 | `email.send.source.platform` | Contacts de la plateforme — consentement vérifié au moment de l'envoi. | Platform contacts — consent checked at send time. |
-| `email.send.source.brevo` | Segment Brevo — le consentement est géré dans Brevo, qui fait foi. INFLUX ne lit pas les destinataires. | Brevo segment — consent is managed in Brevo, which prevails. INFLUX does not read the recipients. |
+| `email.send.source.brevo` | Segment Brevo — le consentement est géré dans Brevo, qui fait foi. INFLUXX ne lit pas les destinataires. | Brevo segment — consent is managed in Brevo, which prevails. INFLUXX does not read the recipients. |
 | `email.send.source.manual` | Adresse saisie — aucune base légale acquise : c'est de la prospection. Une seule adresse, motif obligatoire. | Manually entered address — no established legal basis: this is prospecting. One address only, reason required. |
 | `email.send.preview.required` | Affichez l'aperçu avant de continuer. | Display the preview before continuing. |
 | `email.send.volume.asOf` | {count} destinataires, calculé à {time}. {skipped} personnes sont écartées. | {count} recipients, calculated at {time}. {skipped} people are excluded. |
@@ -1656,14 +1656,14 @@ WCAG AA ; tous les tokens viennent du design system (`15` RG119, RG120).
 | `email.send.cancel.done` | Envoi annulé. Aucun e-mail n'est parti. | Send cancelled. No email was sent. |
 | `email.send.blocked.volumeDrift` | Le nombre de destinataires a changé de {delta} depuis votre confirmation. L'envoi est suspendu : reconfirmez-le. | The recipient count changed by {delta} since your confirmation. The send is on hold: confirm it again. |
 | `email.send.blocked.template` | Ce modèle a été modifié depuis sa validation. Il doit être relu et revalidé. | This template has changed since it was approved. It must be reviewed and approved again. |
-| `email.manual.refused.member` | Cette adresse correspond à un compte INFLUX. Passez par les contacts de la plateforme. | This address belongs to an INFLUX account. Use platform contacts instead. |
+| `email.manual.refused.member` | Cette adresse correspond à un compte INFLUXX. Passez par les contacts de la plateforme. | This address belongs to an INFLUXX account. Use platform contacts instead. |
 | `email.manual.refused.consumerDomain` | La saisie libre est réservée aux adresses professionnelles. | Manual entry is limited to business addresses. |
 | `email.manual.refused.alreadyContacted` | Cette adresse a déjà été sollicitée le {date} par {agent}. Aucune relance n'est prévue. | This address was already contacted on {date} by {agent}. No follow-up is planned. |
 | `email.manual.refused.country` | La prospection n'est pas encore validée pour ce pays. | Prospecting is not yet approved for this country. |
 | `email.cadence.skipped` | {count} personnes ont déjà reçu le nombre maximal d'e-mails autorisé sur la période. | {count} people have already received the maximum number of emails allowed for the period. |
 | `email.killswitch.active` | Les envois marketing sont suspendus depuis {time}. Les e-mails de service continuent. | Marketing sends are paused since {time}. Service emails continue. |
 | `email.env.banner` | Environnement {env} — mode d'envoi : {mode}. Aucun destinataire réel n'est atteint. | {env} environment — send mode: {mode}. No real recipient is reached. |
-| `email.unsubscribe.done` | Vous ne recevrez plus d'e-mails commerciaux d'INFLUX. Les e-mails liés à votre compte, dont votre code de connexion, continuent de vous être envoyés. | You will no longer receive marketing emails from INFLUX. Emails related to your account, including your login code, will still be sent. |
+| `email.unsubscribe.done` | Vous ne recevrez plus d'e-mails commerciaux d'INFLUXX. Les e-mails liés à votre compte, dont votre code de connexion, continuent de vous être envoyés. | You will no longer receive marketing emails from INFLUXX. Emails related to your account, including your login code, will still be sent. |
 | `email.transactional.why` | Vous recevez cet e-mail parce que {reason}. Il ne s'agit pas d'un e-mail commercial. | You are receiving this email because {reason}. This is not a marketing email. |
 
 ---
@@ -1690,22 +1690,22 @@ WCAG AA ; tous les tokens viennent du design system (`15` RG119, RG120).
 | 9 | Le consentement est retiré **entre la confirmation et la fin de la fenêtre** | Écarté au recalcul (RG30), journalisé. C'est précisément la raison d'être du second calcul |
 | 10 | Le segment Brevo est **modifié ou supprimé** entre l'aperçu et l'envoi | Supprimé : envoi en `blocked`, message clair. Modifié : le volume recalculé déclenche RG31 si l'écart dépasse le seuil |
 | 11 | Le modèle est **modifié chez Brevo** entre la validation et l'envoi | Écart d'empreinte : envoi refusé, modèle en `draft`, AL46 (RG69) |
-| 12 | Un contact est **désinscrit chez Brevo** mais consentant dans INFLUX | **Brevo fait foi** (RG7) : INFLUX se corrige, écrit un `consent_events` retiré, et l'écart alimente l'indicateur de AL27 |
+| 12 | Un contact est **désinscrit chez Brevo** mais consentant dans INFLUXX | **Brevo fait foi** (RG7) : INFLUXX se corrige, écrit un `consent_events` retiré, et l'écart alimente l'indicateur de AL27 |
 | 13 | Un contact du segment est **suspendu** pendant la fenêtre | Écarté au recalcul, motif `compte_suspendu` |
 | 14 | Une adresse **rebondit durement** sur un e-mail marketing | Adresse marquée injoignable, écartée des envois suivants — **et une entrée s'ouvre dans `email_delivery_incidents`**, car depuis **D37** c'est un compte qui ne peut plus se connecter (RG40) |
 | 15 | Un membre **répond** à un e-mail transactionnel | Réponse automatique unique, plafonnée à une par adresse et par 24 h, renvoyant vers le fil (RG97) |
 | 16 | Deux e-mails transactionnels visent la même personne à la même seconde (révélation et notification) | Ce sont deux e-mails, tous deux légitimes, et **la cadence ne s'y applique pas** (RG79). Aucune fusion |
 | 17 | Le `messageId` **ne revient pas** sur un `intro.reveal_confirmation` | La révélation reste enregistrée (RG92) ; la ligne reste `queued` ; le rejeu s'applique ; **un échec définitif lève AL10** : preuve externe incomplète (`13` RG80) |
-| 18 | Un webhook arrive pour un `messageId` **inconnu** d'INFLUX | Accepté, journalisé, **ignoré**. Ce peut être un envoi fait dans l'interface Brevo par un humain : ce n'est pas une anomalie de notre système |
+| 18 | Un webhook arrive pour un `messageId` **inconnu** d'INFLUXX | Accepté, journalisé, **ignoré**. Ce peut être un envoi fait dans l'interface Brevo par un humain : ce n'est pas une anomalie de notre système |
 | 19 | Le **jeton du webhook est en cours de rotation** | Deux valeurs sont acceptées pendant la fenêtre de bascule (RG146-1). Aucun retour n'est perdu, et une désinscription perdue serait un manquement |
 | 20 | Un agent tente de **coller une liste d'adresses** dans le champ de saisie libre | Refus au premier séparateur détecté (RG52), message explicite, tentative journalisée. C'est le contournement le plus prévisible de A4 |
 | 21 | L'interrupteur d'urgence est actionné **pendant** une fenêtre d'annulation | L'envoi est **annulé**, pas mis en attente (RG121), et son auteur en est informé |
 | 22 | Le quota Brevo est atteint au milieu d'un envoi de masse | L'envoi reste en `sending`, la file attend selon l'en-tête de temporisation, l'écran affiche l'attente et l'heure estimée. **Aucun destinataire n'est perdu** (RG139) |
 | 23 | Un e-mail marketing part **par erreur** à un prospect de source 3 | Impossible par construction : l'adresse n'est **jamais** dans la base de contacts (RG60) et figure dans la liste d'exclusion (RG45) |
-| 24 | Un contact est présent dans un **segment Brevo** et **inconnu d'INFLUX** | Il reçoit, et la cadence d'INFLUX ne le protège pas : **limite structurelle assumée**, affichée à chaque envoi de cette source (RG47) |
+| 24 | Un contact est présent dans un **segment Brevo** et **inconnu d'INFLUXX** | Il reçoit, et la cadence d'INFLUXX ne le protège pas : **limite structurelle assumée**, affichée à chaque envoi de cette source (RG47) |
 | 25 | Le domaine d'envoi marketing est mis en liste noire par un grand fournisseur de messagerie | Le code de connexion continue d'être délivré, **parce qu'il part d'un autre sous-domaine** (RG9). C'est exactement ce que cette séparation achète |
 
-### La checklist INFLUX de `feature-spec`
+### La checklist INFLUXX de `feature-spec`
 
 | # | Contrôle | Réponse |
 |---|---|---|
@@ -1797,8 +1797,8 @@ segment, *quand* l'envoi part, *alors* il est écarté, motif `consentement_reti
 **CA20** — *Étant donné* chaque destinataire de cette source, *quand* on inspecte la ligne de
 destinataire en base, *alors* `consent_checked_at` est renseigné.
 
-**CA21** — *Étant donné* un contact désinscrit chez Brevo, *quand* un envoi INFLUX le viserait,
-*alors* il est écarté, **même si INFLUX le croyait consentant**.
+**CA21** — *Étant donné* un contact désinscrit chez Brevo, *quand* un envoi INFLUXX le viserait,
+*alors* il est écarté, **même si INFLUXX le croyait consentant**.
 
 **CA22** — *Étant donné* un contact ayant déposé une plainte pour spam, *quand* un envoi le
 viserait, *alors* il est écarté définitivement, et aucun rejeu ordinaire ne le rétablit.
@@ -1808,7 +1808,7 @@ l'envoi est préparé, *alors* **l'envoi entier est bloqué** — on corrige le 
 des gens.
 
 **CA24** — *Étant donné* un clic sur le lien de désinscription, *quand* on observe l'état du
-consentement, *alors* il est retiré **immédiatement dans INFLUX**, un `consent_events` est écrit, et
+consentement, *alors* il est retiré **immédiatement dans INFLUXX**, un `consent_events` est écrit, et
 la propagation part en priorité sur toute la file.
 
 **CA25** — *Étant donné* cette désinscription, *quand* le membre demande ensuite un code de
@@ -1834,25 +1834,25 @@ refuse toute requête le visant.
 **CA30** — *Étant donné* un segment autorisé mais **sans** condition d'exclusion de cadence,
 *quand* l'écran l'affiche, *alors* il est marqué non sélectionnable avec son motif.
 
-**CA31** — *Étant donné* un envoi de source 2, *quand* on inspecte la base INFLUX après l'envoi,
+**CA31** — *Étant donné* un envoi de source 2, *quand* on inspecte la base INFLUXX après l'envoi,
 *alors* **aucune adresse et aucune personne du segment n'y ont été écrites**.
 
 **CA32** — *Étant donné* tout envoi de source 2, *quand* on inspecte la campagne créée chez Brevo,
-*alors* la **liste d'exclusion INFLUX** y figure ; sans elle, l'envoi n'est pas créé.
+*alors* la **liste d'exclusion INFLUXX** y figure ; sans elle, l'envoi n'est pas créé.
 
 **CA33** — *Étant donné* l'écran de volume d'un segment Brevo, *quand* il s'affiche, *alors* le
-chiffre porte la mention « annoncé par Brevo, non vérifié par INFLUX » et son horodatage.
+chiffre porte la mention « annoncé par Brevo, non vérifié par INFLUXX » et son horodatage.
 
 **CA34** — *Étant donné* l'écran de confirmation d'un envoi de source 2, *quand* il s'affiche,
-*alors* il énonce la limite structurelle : les contacts inconnus d'INFLUX ne sont pas couverts par
+*alors* il énonce la limite structurelle : les contacts inconnus d'INFLUXX ne sont pas couverts par
 sa cadence.
 
 **CA35** — *Étant donné* un envoi de source 2 de 20 000 destinataires, *quand* on compte les appels
 sortants, *alors* il y en a **un pour créer la campagne et un pour la déclencher**, pas 20 000.
 
 **CA36** — *Étant donné* une désinscription revenue d'un segment Brevo pour une personne inconnue
-d'INFLUX, *quand* elle est traitée, *alors* l'adresse rejoint la liste d'exclusion et **aucun
-contact n'est créé dans INFLUX**.
+d'INFLUXX, *quand* elle est traitée, *alors* l'adresse rejoint la liste d'exclusion et **aucun
+contact n'est créé dans INFLUXX**.
 
 ### Source 3 — saisie libre
 
@@ -1866,7 +1866,7 @@ saisie est refusée au séparateur et la tentative est journalisée.
 **CA39** — *Étant donné* une adresse sur un domaine de messagerie grand public, *quand* elle est
 saisie, *alors* elle est refusée avec le message « réservé aux adresses professionnelles ».
 
-**CA40** — *Étant donné* une adresse correspondant à un compte INFLUX existant, *quand* elle est
+**CA40** — *Étant donné* une adresse correspondant à un compte INFLUXX existant, *quand* elle est
 saisie, *alors* elle est refusée avec renvoi vers la source 1, et la recherche est journalisée.
 
 **CA41** — *Étant donné* une adresse déjà sollicitée, *quand* un commercial la saisit à nouveau,
@@ -1887,8 +1887,8 @@ quatrième est tenté, *alors* il est refusé.
 contient les cinq mentions obligatoires, dont **un lien de désinscription en un clic**, et **aucun
 texte écrit librement par l'agent**.
 
-**CA46** — *Étant donné* un envoi de prospection effectué, *quand* on inspecte Brevo et INFLUX,
-*alors* l'adresse figure en **liste de suppression**, et **ni contact Brevo, ni compte INFLUX, ni
+**CA46** — *Étant donné* un envoi de prospection effectué, *quand* on inspecte Brevo et INFLUXX,
+*alors* l'adresse figure en **liste de suppression**, et **ni contact Brevo, ni compte INFLUXX, ni
 entrée de liste marketing** n'ont été créés.
 
 **CA47** — *Étant donné* ce même envoi, *quand* on consulte son journal, *alors* on y lit l'agent
@@ -1940,7 +1940,7 @@ aucun bouton pour passer outre**.
 **CA60** — *Étant donné* un contact ayant reçu un e-mail il y a 12 heures, *quand* un envoi le
 viserait, *alors* il est écarté par la règle des 48 heures.
 
-**CA61** — *Étant donné* un contact touché par un segment Brevo lundi, *quand* un segment INFLUX le
+**CA61** — *Étant donné* un contact touché par un segment Brevo lundi, *quand* un segment INFLUXX le
 vise mercredi, *alors* ses compteurs reflètent **les deux** envois.
 
 **CA62** — *Étant donné* un contact recevant cinq e-mails transactionnels dans la journée, *quand*
@@ -2043,7 +2043,7 @@ l'ouverture est connue nominativement — **par construction**, et c'est écrit 
 l'heure de sa dernière actualisation.
 
 **CA85** — *Étant donné* le rapprochement quotidien, *quand* une désinscription des 48 dernières
-heures manque dans INFLUX, *alors* elle est rattrapée et l'écart alimente l'indicateur d'AL27.
+heures manque dans INFLUXX, *alors* elle est rattrapée et l'écart alimente l'indicateur d'AL27.
 
 ### Environnement et interrupteur d'urgence
 
@@ -2256,7 +2256,7 @@ couleurs, *alors* un **libellé écrit** le porte.
 | **Scoring d'engagement, segmentation automatique** | Aucune donnée pour le régler, et **D11** a déjà repoussé le scoring | Après le pilote |
 | **Envoi depuis l'espace membre** (une marque écrivant à un créateur par e-mail) | Contournement direct du modèle économique | Jamais |
 | **Réponse entrante traitée comme un message** | Aucune adresse de réponse fonctionnelle (RG97) | Non planifié |
-| **Réplication d'un segment Brevo dans INFLUX** | Créerait une seconde base de contacts avec sa propre obligation d'information (RG44) | Jamais |
+| **Réplication d'un segment Brevo dans INFLUXX** | Créerait une seconde base de contacts avec sa propre obligation d'information (RG44) | Jamais |
 | **Export de destinataires** | `03` C(17), interdiction générale | Jamais |
 
 ---
@@ -2279,7 +2279,7 @@ couleurs, *alors* un **libellé écrit** le porte.
 | **Q12** | **Liste fermée des facettes de segmentation** de la source 1 : laquelle exactement, et qui l'étend ? | Proposition de RG17, à compléter | `expert-marketing` + `product-owner` |
 | **Q13** | **Sous-domaines d'envoi** : les trois noms proposés (`tx.`, `news.`, `pro.`) et leur authentification, à confirmer avec le nom de domaine retenu | RG9 | `integrateur` + **Fondateur** |
 | **Q14** *(J3, 2026-09-27)* | **Zéro lien dans `auth.login_code` et `auth.new_device`** (RG158), et **navigateur absent tant que `user-agent` n'est pas relayé** par le passe-plat | Voir `05` Q17 et Q14 | `expert-cybersecurite` + `expert-conformite-rgpd` ; `architecte` pour le relais |
-| **Q15** *(J7, 2026-10-14)* | **Accusé `privacy.request_received` (RG160)** : (a) rendu par INFLUX ou modèle Brevo ; (b) formulation de `kept.erasure` et absence de tout lien ; (c) canal pour **retirer** une demande ou signaler une demande non faite (l'aide de l'écran de connexion sert-elle à cela ?) ; (d) sort de l'accusé d'une demande déjà close | (a) rendu par INFLUX recommandé, modèle Brevo à l'identique d'ici là ; (b) texte de RG160 ; (c) aucun retrait promis, signalement par l'aide de l'écran de connexion ; (d) non envoyé | (a) `architecte` ; (b) **`expert-conformite-rgpd` (veto, Lot 6)** ; (c) `chef-de-projet` + `expert-conformite-rgpd` ; (d) `product-owner` |
+| **Q15** *(J7, 2026-10-14)* | **Accusé `privacy.request_received` (RG160)** : (a) rendu par INFLUXX ou modèle Brevo ; (b) formulation de `kept.erasure` et absence de tout lien ; (c) canal pour **retirer** une demande ou signaler une demande non faite (l'aide de l'écran de connexion sert-elle à cela ?) ; (d) sort de l'accusé d'une demande déjà close | (a) rendu par INFLUXX recommandé, modèle Brevo à l'identique d'ici là ; (b) texte de RG160 ; (c) aucun retrait promis, signalement par l'aide de l'écran de connexion ; (d) non envoyé | (a) `architecte` ; (b) **`expert-conformite-rgpd` (veto, Lot 6)** ; (c) `chef-de-projet` + `expert-conformite-rgpd` ; (d) `product-owner` |
 
 ---
 

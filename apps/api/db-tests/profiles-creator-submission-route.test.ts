@@ -468,7 +468,7 @@ describe("L2G-S1 POST …/submit: the nominative list, or the entry of queue 2 (
     ).toEqual(CREATOR_REJECTION_NEXT_STEP_OF);
   });
 
-  it("leaves a published or a suspended profile to a decision of INFLUX alone: 409 (RG5)", async () => {
+  it("leaves a published or a suspended profile to a decision of INFLUXX alone: 409 (RG5)", async () => {
     const server = app();
     const published = await newMember("creator");
     await completeCreator(server, published);

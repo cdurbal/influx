@@ -1,6 +1,6 @@
 // The qualification of a lead for Apollo (05 RG81 to RG84, skill apollo-lead-sync), evaluated
 // BEFORE any call, on the settings read at this consumption (EC-8, RG81: never at start, never in
-// the code). Each refusal is a skip with its reason, never a failure: the lead stays in INFLUX and
+// the code). Each refusal is a skip with its reason, never a failure: the lead stays in INFLUXX and
 // is re-evaluated by a replay (RG82). A setting that does not read is never a send by default
 // (RG84): since D67 it fails the line, an incident (05 RG160), and the worker of a deployed
 // environment refuses to start with it when it holds an Apollo key (RG162), by the same parse.

@@ -2,7 +2,7 @@
 // §4.9; jalons/l3g, commit 12, L3G-E1), in French only (the backoffice has no English before D36, so the second axe
 // pass is the narrow desktop width): an agent opens the search and reads the marker (the bar of 4 px, the written
 // heading) before any name, then the identities and the exact figures (the name and the alias, the handle as a link
-// that opens outside INFLUX, the figures folded, no box to tick, no export, no tariff); a profile not published is
+// that opens outside INFLUXX, the figures folded, no box to tick, no export, no tariff); a profile not published is
 // labelled in words and a pair blocked with the brand of the campaign says its sentence, never a motive; the
 // compatible creators of a campaign open the search with the facets of its brief, then one facet is taken away and
 // both searches are in the journal with the proposal they come from. The creators, the brand, its campaign and the
@@ -196,7 +196,7 @@ test("L3G-E1: the marker comes before the names; the identities, the handle as a
   // The results are drawn, and the one navigation is still the shell's (D74): their pages are none.
   await expect(page.getByRole("navigation")).toHaveCount(1);
 
-  // The identities: the name and the alias, the handle as a link that opens outside INFLUX.
+  // The identities: the name and the alias, the handle as a link that opens outside INFLUXX.
   const row = results.locator(`[data-creator-row="${first.alias}"]`);
   await expect(row).toContainText(`Camille Seed ${tag}`);
   await expect(row).toContainText(first.alias);

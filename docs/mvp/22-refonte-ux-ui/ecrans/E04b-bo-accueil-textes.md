@@ -9,7 +9,7 @@ EN de toute la table : aucun (D36). Clés : `apps/backoffice/src/messages/fr.ts`
 |---|---|---|---|
 | S03 | LOCAL — development — envois : redirigés vers les adresses internes | aucun | `shell.environment` + `environmentBanner` |
 | S04 | {Prénom N.} · Commercial | aucun | `shell.identity` (e-mail, « commercial ») : à modifier |
-| S07 | INFLUX / Backoffice | aucun | `shell.name`, `shell.product` |
+| S07 | INFLUXX / Backoffice | aucun | `shell.name`, `shell.product` |
 | S09 | Tableau de bord | aucun | `nav.dashboard` |
 | S10 | Files | aucun | `nav.queues` |
 | S11 | {n} hors délai (nom lu) | aucun | nouvelle (`17b` : `bo.shell.overdue`) |
@@ -32,12 +32,12 @@ EN de toute la table : aucun (D36). Clés : `apps/backoffice/src/messages/fr.ts`
 | S29 | Aucune entrée hors délai, aucune prise en charge en cours. | aucun | nouvelle |
 | S30 | Files / Délai de décision : {8 h} ouvrées | aucun | `nav.queues` ; proche de `queueList.policy` |
 | S31 | File / En attente / Plus ancienne / Hors délai / Sans preneur | aucun | nouvelles |
-| S32 | Profils marque à valider / Profils créateur à valider / Visuels de portfolio à modérer / Vérifications créateurs / Vérifications marques / Contestations de badge / Identifiants modifiés / Campagnes à valider / Sélections par l'équipe / Échecs de synchronisation / Actions en attente de validation | aucun | `queue.*` ; diffèrent aujourd'hui : « Vérifications des créateurs », « Vérifications des marques », « Identifiants modifiés à contrôler », « Sélections par l’équipe INFLUX » ; deux dernières nouvelles |
+| S32 | Profils marque à valider / Profils créateur à valider / Visuels de portfolio à modérer / Vérifications créateurs / Vérifications marques / Contestations de badge / Identifiants modifiés / Campagnes à valider / Sélections par l'équipe / Échecs de synchronisation / Actions en attente de validation | aucun | `queue.*` ; diffèrent aujourd'hui : « Vérifications des créateurs », « Vérifications des marques », « Identifiants modifiés à contrôler », « Sélections par l’équipe INFLUXX » ; deux dernières nouvelles |
 | S37 | Alertes · {18}, en {7} groupes | aucun | `home.alertsTitle` + nouvelle |
 | S38 | Recherche de créateurs : {12} refus pour débit dépassé (recherche ou ouverture de profil) en 24 heures. | aucun | `alert.cause.rate_limited` (« sur 24 heures » aujourd'hui) |
 | S38 | File Brevo en retard : {50} envois hors délai sur 24 heures. | aucun | `alert.cause.queue_late` |
 | S38 | Le dernier rapprochement Brevo a trouvé {4} désinscriptions non reçues par le webhook. | aucun | `alert.cause.unsubscribe_gap` |
-| S38 | {1} demande de sélection par l'équipe INFLUX hors délai : prenez-la en charge ou clôturez-la avec un motif. | aucun | `alert.cause.selection_past_deadline` |
+| S38 | {1} demande de sélection par l'équipe INFLUXX hors délai : prenez-la en charge ou clôturez-la avec un motif. | aucun | `alert.cause.selection_past_deadline` |
 | S38 | Recherches des marques bloquées par le seuil d'anonymat : {44} % des recherches de première page sur 7 jours. | aucun | `alert.cause.k_blocked_share` (suite de phrase en plus aujourd'hui) |
 | S38 | Les compteurs de masse critique ne sont plus recalculés : les chiffres affichés sont ceux du dernier calcul réussi. | aucun | `alert.cause.counters_stale` (texte différent) |
 | S38 | depuis {23 h 47} / depuis le {01/01} | aucun | nouvelle (`alert.line` écrit « Alerte {code} — … (depuis le …) ») |

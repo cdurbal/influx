@@ -63,7 +63,7 @@
 
 **Permettre à un créateur de repérer en moins de deux minutes une campagne qui le concerne, et d'y
 postuler en moins de cinq — sans que sa candidature n'atteigne jamais la marque avant qu'un
-commercial INFLUX ne l'ait lue, validée et prise en charge.**
+commercial INFLUXX ne l'ait lue, validée et prise en charge.**
 
 Quatre raisons d'être, dans cet ordre :
 
@@ -74,10 +74,10 @@ Quatre raisons d'être, dans cet ordre :
    déclencheur le moins coûteux des trois.
 3. **Protection du modèle économique.** La candidature est **le premier texte libre qu'un créateur
    peut adresser à une marque**. C'est donc le vecteur de contournement le plus direct du produit :
-   une adresse e-mail dans une motivation, et INFLUX n'existe plus. **A9** est la parade : rien ne
+   une adresse e-mail dans une motivation, et INFLUXX n'existe plus. **A9** est la parade : rien ne
    circule sans lecture humaine.
 4. **Confiance du créateur.** Un créateur qui reçoit un refus sans motif, ou qui croit avoir été
-   rejeté par la marque alors que sa candidature n'est jamais sortie d'INFLUX, ne candidate plus
+   rejeté par la marque alors que sa candidature n'est jamais sortie d'INFLUXX, ne candidate plus
    jamais. Le libellé d'un refus n'est pas un détail d'interface : c'est la condition de survie du
    déclencheur.
 
@@ -89,8 +89,8 @@ Quatre raisons d'être, dans cet ordre :
 |---|---|
 | **Créateur** (titulaire du compte) | Parcourt le fil des campagnes, filtre, trie, ouvre une campagne, rédige et envoie une candidature, la retire, consulte son état, reçoit les décisions |
 | **Marque** (annonceur) | **Ne fait rien ici**, jusqu'à ce qu'un commercial lui transmette une **candidature validée**. Elle ne voit jamais une candidature brute, jamais une candidature refusée, jamais le nombre de candidatures reçues et écartées |
-| **Commercial INFLUX** (rôle `agent`) | Prend en charge une candidature dans la file, lit le profil du créateur **en vue identifiée**, valide et s'attribue l'affaire, ou refuse avec un motif typé ; relance la marque ; clôt une candidature restée sans suite |
-| **Administrateur INFLUX** (rôle `admin`) | Tout ce qui précède, plus : modification des plafonds, levée d'un verrou orphelin, réattribution, export |
+| **Commercial INFLUXX** (rôle `agent`) | Prend en charge une candidature dans la file, lit le profil du créateur **en vue identifiée**, valide et s'attribue l'affaire, ou refuse avec un motif typé ; relance la marque ; clôt une candidature restée sans suite |
+| **Administrateur INFLUXX** (rôle `admin`) | Tout ce qui précède, plus : modification des plafonds, levée d'un verrou orphelin, réattribution, export |
 | **Système** | Applique les plafonds côté serveur, ferme les campagnes à échéance, calcule le délai de traitement, détecte les coordonnées dans une candidature, émet les notifications et les événements de leads |
 | **Brevo** (externe) | Reçoit les e-mails transactionnels de décision et, sous consentement, un **indicateur d'activité** non identifiant (voir **Q7**) |
 
@@ -122,7 +122,7 @@ Quatre raisons d'être, dans cet ordre :
   qu'il me resterait**, afin de ne jamais découvrir la commission après coup.
 - **US7** — En tant que **créateur**, je veux savoir où en est ma candidature et sous quel délai elle
   sera examinée, afin de ne pas relancer dans le vide.
-- **US8** — En tant que **créateur** dont la candidature est écartée, je veux savoir que c'est INFLUX
+- **US8** — En tant que **créateur** dont la candidature est écartée, je veux savoir que c'est INFLUXX
   qui a décidé, pour quelle raison, et ce que je peux corriger, afin de candidater mieux la fois
   suivante.
 - **US9** — En tant que **créateur**, je veux retirer une candidature tant que rien n'est ouvert, afin
@@ -133,7 +133,7 @@ Quatre raisons d'être, dans cet ordre :
 ### Marque
 
 - **US11** — En tant que **marque**, je veux ne recevoir que des candidatures lues et validées par un
-  commercial INFLUX, afin de ne pas trier moi-même l'arrosage.
+  commercial INFLUXX, afin de ne pas trier moi-même l'arrosage.
 - **US12** — En tant que **marque**, je veux, sur une candidature validée, le motif du créateur, les
   formats qu'il propose et son prix (*suspendu au pilote, D78*), afin de décider d'entrer ou non en relation.
 
@@ -174,7 +174,7 @@ validation. La conversation est la conséquence d'une décision humaine, jamais 
 brute, aucune candidature refusée, aucune candidature retirée, aucun extrait, aucun compteur agrégé
 de candidatures écartées n'est servi au rôle `advertiser`, par aucun chemin (**C(18)**).
 
-**RG4** — **Le refus d'une candidature est toujours une décision d'INFLUX.** Aucun écran, aucun
+**RG4** — **Le refus d'une candidature est toujours une décision d'INFLUXX.** Aucun écran, aucun
 e-mail, aucune infobulle et aucun motif ne présente une décision comme venant de la marque, y compris
 lorsque la marque n'a pas donné suite. Le créateur n'apprend jamais ce que la marque a pensé de lui.
 
@@ -335,7 +335,7 @@ s'évapore du jour au lendemain fait croire à un bug.
 **RG28** — *Suspendue avec C5 (D78).* Le filtre de **rémunération minimale exige une devise** : une tranche sans devise n'a pas
 de sens. Les campagnes libellées dans une autre devise **ne sont ni converties, ni comparées, ni
 exclues silencieusement** : elles sont regroupées à part sous l'intitulé « campagnes dans une autre
-devise », avec un message expliquant qu'INFLUX ne convertit pas (**D27**, voir **Q10**).
+devise », avec un message expliquant qu'INFLUXX ne convertit pas (**D27**, voir **Q10**).
 
 **RG29** — Les filtres sont **cumulatifs** (un « et » entre critères, un « ou » à l'intérieur d'un
 critère), et l'ensemble des critères actifs est affiché en permanence, chacun retirable d'un geste.
@@ -483,7 +483,7 @@ ferme (voir **Q12** pour sa durée de conservation).
 **RG53** — L'**envoi est une action explicite**, confirmée par un écran récapitulatif qui affiche,
 avant validation : la campagne, les formats proposés, le tarif proposé, le net créateur estimé (*tous deux
 suspendus au pilote, D78, D48*), ce que le commercial verra, et le rappel que **la marque ne recevra la candidature qu'après validation par
-INFLUX**.
+INFLUXX**.
 
 **RG54** — *Suspendue (D78).* Le **tarif proposé** est saisi en **valeur exacte, strictement positive**, dans la **devise
 de la campagne** lorsque la campagne en déclare une ; à défaut, dans la devise du profil créateur.
@@ -496,7 +496,7 @@ assiettes différentes.
 
 **RG56** — *Suspendue (D78).* Lorsque le tarif proposé sort de la fourchette annoncée par la campagne, la saisie est
 **acceptée** et un message factuel s'affiche : **« Votre proposition est au-dessus de la rémunération
-annoncée (min – max devise). Elle sera transmise telle quelle au commercial INFLUX. »** Un créateur
+annoncée (min – max devise). Elle sera transmise telle quelle au commercial INFLUXX. »** Un créateur
 n'a pas à être empêché de demander son prix ; la marque n'a pas à être surprise.
 
 **RG57** — *Suspendue (D48, D78).* Le **net créateur estimé** est affiché juste sous le tarif proposé, **dans la même devise**,
@@ -505,7 +505,7 @@ porte ses bornes nettes, calculées une fois lors de la création de la version 
 (`07` RG72). **Aucune multiplication par un taux n'est faite dans le code applicatif** (voir **Q5**).
 
 **RG58** — *Suspendue (D48, D78).* Le net créateur estimé est accompagné, partout où il apparaît, de la **mention fixe** :
-**« Estimation indicative, aux taux par défaut de la plateforme : commission INFLUX 35 %, dont 20 % à
+**« Estimation indicative, aux taux par défaut de la plateforme : commission INFLUXX 35 %, dont 20 % à
 la charge de la marque et 15 % à votre charge. Elle ne vaut pas engagement : les taux applicables sont
 figés au moment de la signature du contrat. »** Le traitement fiscal n'est pas tranché (**D7**) :
 aucun écran n'écrit « hors taxes » ni « taxes comprises ».
@@ -538,7 +538,7 @@ relation existe, elle n'occupe plus une place dans la file.
 
 **RG63** — Le créateur voit **en permanence** son compteur : « **7 candidatures actives sur 10** ».
 Lorsque le plafond est atteint, le message nomme le plafond, explique ce qui libère une place (une
-décision d'INFLUX, un retrait) et **ne propose jamais de le lever contre paiement**.
+décision d'INFLUXX, un retrait) et **ne propose jamais de le lever contre paiement**.
 
 **RG64** — Chaque atteinte d'un plafond est **journalisée** (**C(19)**) : un créateur qui bute
 plusieurs fois sur P1 est soit un profil très actif à rappeler, soit un arroseur à surveiller. C'est
@@ -564,7 +564,7 @@ car **D41** est réversible (`04` §5.1.1).
 **RG69** — Les plafonds sont **modifiables par un administrateur** sans déploiement, chaque
 modification étant journalisée nominativement avec sa valeur avant et après (`03` §3.1, C(3)).
 
-**RG70** — **Aucun plafond ne s'applique au commercial.** La proposition INFLUX n'est pas une
+**RG70** — **Aucun plafond ne s'applique au commercial.** La proposition INFLUXX n'est pas une
 candidature et ne consomme aucun plafond : c'est le geste métier qu'il faut au contraire accélérer
 (`01` §4.3).
 
@@ -576,11 +576,11 @@ créateur » est un **libellé imposé**, pas une suggestion :
 | # | État | Statut technique (`04` §5.6) | Ce que voit le créateur | Ce que voit la marque |
 |---|---|---|---|---|
 | 1 | **Brouillon** | *(aucun — RG52)* | « Brouillon enregistré » | Rien |
-| 2 | **Envoyée** | `pending_review` | « Envoyée — en cours d'examen par INFLUX, réponse sous 1 jour ouvré » | Rien |
+| 2 | **Envoyée** | `pending_review` | « Envoyée — en cours d'examen par INFLUXX, réponse sous 1 jour ouvré » | Rien |
 | 3 | **En cours d'examen** | `in_review` | **Le même libellé que l'état 2** (RG72) | Rien |
-| 4 | **Validée, transmise à la marque** | `approved`, `identity_revealed_at` vide | « Validée par INFLUX et transmise à la marque » | **La candidature complète, créateur anonymisé** |
+| 4 | **Validée, transmise à la marque** | `approved`, `identity_revealed_at` vide | « Validée par INFLUXX et transmise à la marque » | **La candidature complète, créateur anonymisé** |
 | 5 | **Mise en relation ouverte** | `approved`, `identity_revealed_at` posé | « Mise en relation ouverte — référence MER-… » | Idem, identités révélées |
-| 6 | **Refusée par INFLUX** | `rejected` + motif typé | « INFLUX n'a pas transmis cette candidature : {motif} » | **Rien, jamais** (**C(18)**) |
+| 6 | **Refusée par INFLUXX** | `rejected` + motif typé | « INFLUXX n'a pas transmis cette candidature : {motif} » | **Rien, jamais** (**C(18)**) |
 | 7 | **Retirée par vous** | `withdrawn` | « Vous avez retiré cette candidature le … » | Rien, ou fin d'accès si déjà transmise |
 | 8 | **Clôturée sans suite** | `expired` + sous-motif | « Cette candidature est clôturée : {cause neutre} » | Rien |
 
@@ -589,7 +589,7 @@ mécanique interne de la file ne lui est pas exposée : elle l'inviterait à int
 
 **RG73** — L'écran affiche, pour un état 2 ou 3, **le délai annoncé (1 jour ouvré, D39)** et la date
 d'envoi. Au-delà du délai, le message devient : **« Votre candidature prend plus de temps que prévu.
-Un commercial INFLUX la traite. »** — factuel, sans excuse automatique et sans promesse nouvelle.
+Un commercial INFLUXX la traite. »** — factuel, sans excuse automatique et sans promesse nouvelle.
 
 **RG74** — Le passage de l'état 4 à l'état 5 exige **l'acceptation des deux parties** : celle du
 créateur est enregistrée à l'envoi de la candidature (RG47), celle de la marque est enregistrée sur
@@ -616,7 +616,7 @@ chacun portant son sous-motif interne et son message neutre au créateur :
 | La campagne a été clôturée, dépubliée ou retirée avant traitement | « Cette campagne n'est plus ouverte. » |
 | La date limite de candidature est passée avant traitement | « La date limite de candidature est passée. » |
 | Le profil de la marque a été suspendu | « Cette campagne n'est plus ouverte. » |
-| La marque n'a pas donné suite dans le délai (RG78) | « INFLUX a clôturé cette candidature, sans suite. » |
+| La marque n'a pas donné suite dans le délai (RG78) | « INFLUXX a clôturé cette candidature, sans suite. » |
 | Le profil du créateur a été suspendu ou son compte supprimé | Message dédié, hors de ce périmètre |
 
 **RG78** — Une candidature **validée** et non acceptée par la marque est clôturée automatiquement au
@@ -637,7 +637,7 @@ espace, avec son motif et ses dates. Un historique effacé empêche le créateur
 attend de lui (durée de conservation : **Q12**).
 
 **RG82** — **`origin` est immuable.** Une candidature ne devient jamais une demande de contact ni une
-proposition INFLUX, quel que soit le déroulé ultérieur (`04` §5.6, déclencheur `write-once`).
+proposition INFLUXX, quel que soit le déroulé ultérieur (`04` §5.6, déclencheur `write-once`).
 
 ### H — La restriction « réservée aux profils dont l'audience est vérifiée »
 
@@ -706,7 +706,7 @@ demandes de contact, et chaque motif porte **le message envoyé au créateur** e
 | Motif | Message au créateur | Corrigible |
 |---|---|---|
 | Candidature hors sujet | « Votre candidature ne répond pas au brief de cette campagne. » | Oui |
-| **Coordonnée directe dans la candidature** | « Votre candidature contient une adresse, un numéro ou un lien. Les échanges avec la marque se font dans INFLUX, une fois la mise en relation ouverte. » *(corrigé le 2026-09-24, D46)* | Oui |
+| **Coordonnée directe dans la candidature** | « Votre candidature contient une adresse, un numéro ou un lien. Les échanges avec la marque se font dans INFLUXX, une fois la mise en relation ouverte. » *(corrigé le 2026-09-24, D46)* | Oui |
 | Motivation trop courte ou générique | « Votre motivation ne permet pas à la marque de comprendre ce que vous proposez. » | Oui |
 | Formats proposés incohérents avec votre profil | « Les formats proposés ne correspondent pas à ceux de votre profil. » | Oui |
 | Tarif très éloigné de la rémunération annoncée — *suspendu (D78)* | « Votre tarif s'écarte fortement de la rémunération annoncée par cette campagne. » | Oui |
@@ -733,7 +733,7 @@ limite de P4. **Il n'existe pas d'état « en attente de correction »** : une e
 suspens dans la file.
 
 **RG97** — Le commercial **ne modifie jamais le texte d'une candidature**. Il refuse, ou il valide. Un
-texte réécrit par INFLUX et présenté comme celui du créateur serait une falsification.
+texte réécrit par INFLUXX et présenté comme celui du créateur serait une falsification.
 
 **RG98** — Le tableau de bord du backoffice affiche : candidatures en attente, ancienneté de la plus
 ancienne, délai médian et délai du 9e cas sur 10, part hors délai, répartition des refus par motif,
@@ -751,9 +751,9 @@ non notifiée est une décision invisible, donc contestable.
 | Événement | Canal | Contenu |
 |---|---|---|
 | Candidature envoyée | Écran + e-mail transactionnel | Campagne, date, délai annoncé, lien vers l'état |
-| Candidature validée et transmise | Écran + e-mail | « INFLUX a transmis votre candidature à la marque. » — **aucune promesse de réponse** |
-| Mise en relation ouverte | Écran + **e-mail de confirmation M2** | Référence `MER-…`, date et heure, nom des deux parties, **nom du commercial INFLUX**, campagne, version de CGU (`01` M2) |
-| Candidature refusée | Écran + e-mail | Motif typé dans sa langue, ce qu'il peut faire, et **le fait que la décision vient d'INFLUX** |
+| Candidature validée et transmise | Écran + e-mail | « INFLUXX a transmis votre candidature à la marque. » — **aucune promesse de réponse** |
+| Mise en relation ouverte | Écran + **e-mail de confirmation M2** | Référence `MER-…`, date et heure, nom des deux parties, **nom du commercial INFLUXX**, campagne, version de CGU (`01` M2) |
+| Candidature refusée | Écran + e-mail | Motif typé dans sa langue, ce qu'il peut faire, et **le fait que la décision vient d'INFLUXX** |
 | Candidature clôturée sans suite | Écran + e-mail | Message neutre de RG77 |
 | Délai de traitement dépassé | Écran uniquement | Message de RG73 |
 
@@ -813,7 +813,7 @@ refusé par le serveur pour cause de plafond ou de campagne fermée.
 |---|---|---|
 | `campaignFeed.empty.filtered` | Aucune campagne ne correspond à vos {count, plural, one {# filtre} other {# filtres}}. Retirez un filtre pour voir plus de campagnes. | No campaign matches your {count, plural, one {# filter} other {# filters}}. Remove a filter to see more campaigns. |
 | `campaignFeed.prefilled` | Nous avons pré-rempli vos thématiques et vos réseaux. Vous pouvez les retirer. | We pre-filled your topics and networks. You can remove them. |
-| `campaignFeed.otherCurrency` | Ces campagnes sont libellées dans une autre devise. INFLUX ne convertit pas les montants. | These campaigns use another currency. INFLUX does not convert amounts. |
+| `campaignFeed.otherCurrency` | Ces campagnes sont libellées dans une autre devise. INFLUXX ne convertit pas les montants. | These campaigns use another currency. INFLUXX does not convert amounts. |
 | `campaignFeed.pay.negotiate` | À négocier avec votre commercial. | To be negotiated with your account manager. |
 | `campaignFeed.pay.notice` | Rémunération prévue par créateur, coût total pour la marque — elle ne vaut pas engagement, le montant se discute dans la conversation. | Expected pay per creator, total cost to the brand — not a commitment; the amount is discussed in the conversation. |
 | `campaignFeed.closed` | Cette campagne n'est plus ouverte. | This campaign is no longer open. |
@@ -823,15 +823,15 @@ refusé par le serveur pour cause de plafond ou de campagne fermée.
 | `application.quota.remaining` | {used} candidatures actives sur {limit}. | {used} active applications out of {limit}. |
 | `application.quota.reached` | Vous avez atteint votre plafond de {limit} candidatures actives. Une place se libère dès qu'une candidature est traitée ou retirée. | You have reached your limit of {limit} active applications. A slot frees up as soon as an application is processed or withdrawn. |
 | `application.rate.hint` | Indiquez ce que la marque paie au total pour cette campagne. Ce que vous percevez s'affiche juste en dessous. | Enter the total amount the brand pays for this campaign. What you receive is shown just below. |
-| `application.rate.net` | Vous percevriez environ {min} – {max} {currency}. Commission INFLUX 35 % : 20 % à la charge de la marque, 15 % à votre charge. | You would receive approximately {min} – {max} {currency}. INFLUX commission 35%: 20% paid by the brand, 15% paid by you. |
-| `application.rate.aboveRange` | Votre proposition est au-dessus de la rémunération annoncée ({min} – {max} {currency}). Elle sera transmise telle quelle au commercial INFLUX. | Your offer is above the advertised pay ({min} – {max} {currency}). It will be passed on as is to the INFLUX account manager. |
-| `application.submit.notice` | La marque ne recevra votre candidature qu'après validation par INFLUX. | The brand will only receive your application once INFLUX has approved it. |
-| `application.status.sent` | Envoyée le {date} — en cours d'examen par INFLUX. Réponse sous 1 jour ouvré. | Sent on {date} — under review by INFLUX. Reply within 1 business day. |
-| `application.status.late` | Votre candidature prend plus de temps que prévu. Un commercial INFLUX la traite. | Your application is taking longer than expected. An INFLUX account manager is handling it. |
-| `application.status.forwarded` | Validée par INFLUX et transmise à la marque le {date}. | Approved by INFLUX and forwarded to the brand on {date}. |
-| `application.status.rejected` | INFLUX n'a pas transmis cette candidature : {reason} | INFLUX did not forward this application: {reason} |
+| `application.rate.net` | Vous percevriez environ {min} – {max} {currency}. Commission INFLUXX 35 % : 20 % à la charge de la marque, 15 % à votre charge. | You would receive approximately {min} – {max} {currency}. INFLUXX commission 35%: 20% paid by the brand, 15% paid by you. |
+| `application.rate.aboveRange` | Votre proposition est au-dessus de la rémunération annoncée ({min} – {max} {currency}). Elle sera transmise telle quelle au commercial INFLUXX. | Your offer is above the advertised pay ({min} – {max} {currency}). It will be passed on as is to the INFLUXX account manager. |
+| `application.submit.notice` | La marque ne recevra votre candidature qu'après validation par INFLUXX. | The brand will only receive your application once INFLUXX has approved it. |
+| `application.status.sent` | Envoyée le {date} — en cours d'examen par INFLUXX. Réponse sous 1 jour ouvré. | Sent on {date} — under review by INFLUXX. Reply within 1 business day. |
+| `application.status.late` | Votre candidature prend plus de temps que prévu. Un commercial INFLUXX la traite. | Your application is taking longer than expected. An INFLUXX account manager is handling it. |
+| `application.status.forwarded` | Validée par INFLUXX et transmise à la marque le {date}. | Approved by INFLUXX and forwarded to the brand on {date}. |
+| `application.status.rejected` | INFLUXX n'a pas transmis cette candidature : {reason} | INFLUXX did not forward this application: {reason} |
 | `application.status.closed` | Cette candidature est clôturée : {reason} | This application is closed: {reason} |
-| `application.errors.contactInText` | Votre texte contient ce qui ressemble à une coordonnée. Retirez-la : les échanges avec la marque se font dans INFLUX. | Your text contains what looks like contact details. Please remove them: conversations with the brand take place in INFLUX. |
+| `application.errors.contactInText` | Votre texte contient ce qui ressemble à une coordonnée. Retirez-la : les échanges avec la marque se font dans INFLUXX. | Your text contains what looks like contact details. Please remove them: conversations with the brand take place in INFLUXX. |
 
 *Au pilote (D78) : `campaignFeed.otherCurrency`, `campaignFeed.pay.notice`, `application.rate.hint`,
 `application.rate.net` (déjà D48) et `application.rate.aboveRange` sont suspendues ; `campaignFeed.pay.negotiate` les
@@ -949,11 +949,11 @@ modifiable** ni d'encaissement (**A1**). Les seuls montants sont ceux de RG9. *A
 | Une candidature est contestée par le créateur | Réexamen par un agent différent du décideur dès que l'équipe compte deux personnes ; sinon réexamen différé et journalisé nominativement |
 | Le compte du créateur est supprimé | Les candidatures sont anonymisées avec le compte ; les mises en relation, leurs références et leurs horodatages sont conservés sous forme pseudonyme (`01` M4) |
 
-### La checklist INFLUX de la skill `feature-spec`
+### La checklist INFLUXX de la skill `feature-spec`
 
 | # | Contrôle | Réponse pour ce document |
 |---|---|---|
-| 1 | **Montants** — montant du contrat, commission INFLUX, net créateur | **Trois montants nommés et distincts** (RG9) : rémunération par créateur annoncée par la campagne, tarif proposé par le créateur, net créateur estimé. Les deux premiers ont la **même assiette : le coût total pour l'annonceur, commission incluse** (RG10). Le net estimé (65 % par défaut, commission 35 % dont 20 % marque et 15 % créateur) est **lu dans le référentiel, jamais calculé dans le code** (RG12, RG57) et **jamais affiché à une marque** (RG59). Devise obligatoire partout, aucune conversion (**D27**), mention « ne vaut pas engagement » (RG19, RG58). Budget total de campagne **jamais servi au créateur** (RG11). Aucun contrat, aucune facture (**A1**). **Au pilote (D78) : ni fourchette, ni tarif proposé, ni net côté créateur.** |
+| 1 | **Montants** — montant du contrat, commission INFLUXX, net créateur | **Trois montants nommés et distincts** (RG9) : rémunération par créateur annoncée par la campagne, tarif proposé par le créateur, net créateur estimé. Les deux premiers ont la **même assiette : le coût total pour l'annonceur, commission incluse** (RG10). Le net estimé (65 % par défaut, commission 35 % dont 20 % marque et 15 % créateur) est **lu dans le référentiel, jamais calculé dans le code** (RG12, RG57) et **jamais affiché à une marque** (RG59). Devise obligatoire partout, aucune conversion (**D27**), mention « ne vaut pas engagement » (RG19, RG58). Budget total de campagne **jamais servi au créateur** (RG11). Aucun contrat, aucune facture (**A1**). **Au pilote (D78) : ni fourchette, ni tarif proposé, ni net côté créateur.** |
 | 2 | **Traçabilité / contournement** | **C'est le point le plus sensible du document.** La candidature est **le premier texte libre qu'un créateur adresse à une marque** : elle ne l'atteint **jamais** sans lecture humaine (**A9**, RG2, RG3). Pas de pièce jointe, pas de lien, pas de coordonnée (RG50) ; détection qui **signale sans masquer** et sans copier le texte (RG51, **C(26)**) ; coordonnées de la marque masquées jusqu'à la révélation (**D40**, RG37) ; fil paginé, débité, non exportable (RG21) ; aucune notification n'invite à sortir de la plateforme (RG105). **Risque résiduel assumé et signalé :** un créateur peut écrire un numéro en toutes lettres ou déguisé, et un commercial pressé peut le laisser passer. La parade est le motif de refus dédié, l'alerte de détection dans la file, et la mesure du nombre de candidatures refusées pour ce motif (§Indicateurs) |
 | 3 | **Leads** — ce qui part vers Brevo et Apollo, avec quel consentement | `lead.updated` sur le pipeline du Lot 1, **consentement relu à la consommation** (RG109). **Rien du contenu ne part** : ni texte, ni marque, ni campagne, ni montant, ni motif de refus (RG110). Au plus un indicateur d'activité non identifiant, soumis à **Q7** |
 | 4 | **Backoffice** — contrepartie interne | Détaillée en §I : file unique aux deux origines avec filtre, entrée décidable sans ouvrir d'autre écran (RG90), verrou et expiration (RG91), **motifs typés propres à la candidature** avec attribut « corrigible » (RG92), attribution au décideur (RG95), interdiction de réécrire un texte (RG97), tableau de bord et délais mesurés (RG98), plafonds modifiables sans déploiement (RG69) |
@@ -1064,7 +1064,7 @@ RG58, **et aucune multiplication par un taux n'est effectuée dans le code**.
 
 **CA28** — *Au pilote (D78, D48) : sans tarif ni net estimé.* *Étant donné* l'écran récapitulatif, *quand* le créateur le lit avant l'envoi, *alors* il
 voit la campagne, ses formats, son tarif, son net estimé et le rappel que la marque ne recevra rien
-avant validation par INFLUX.
+avant validation par INFLUXX.
 
 **CA29** — *Étant donné* une candidature envoyée, *quand* on examine l'objet créé, *alors* c'est une
 entrée `introductions` d'origine `creator_application`, avec sa référence `MER-…`, sa campagne, les
@@ -1120,7 +1120,7 @@ révélation d'identité, l'ouverture de la conversation à trois, l'événement
 e-mails se produisent **en une seule transaction**, avec **un seul horodatage**.
 
 **CA43** — *Étant donné* une candidature refusée, *quand* le créateur lit la décision, *alors* le
-message nomme **INFLUX** comme décideur, porte un motif typé dans sa langue, et **ne mentionne la
+message nomme **INFLUXX** comme décideur, porte un motif typé dans sa langue, et **ne mentionne la
 marque en aucune façon**.
 
 **CA44** — *Étant donné* une candidature refusée, *quand* la marque consulte son espace, *alors*
@@ -1179,7 +1179,7 @@ elle entre en file normalement et l'e-mail est réessayé.
 
 **CA58** — *Étant donné* une mise en relation ouverte, *quand* les e-mails partent, *alors* chacun
 porte la référence `MER-…`, la date et l'heure, le nom des deux parties, **le nom du commercial
-INFLUX**, la campagne et la version de CGU.
+INFLUXX**, la campagne et la version de CGU.
 
 **CA59** — *Étant donné* une marque qui consulte une candidature validée, *quand* elle l'ouvre,
 *alors* **aucune notification n'est envoyée au créateur**.

@@ -1,4 +1,4 @@
-// Database access of queue 9 of the backoffice, « sélection par l'équipe INFLUX » (`team_selection`): the list,
+// Database access of queue 9 of the backoffice, « sélection par l'équipe INFLUXX » (`team_selection`): the list,
 // the counters, the request and the four doors of the claim (docs/mvp/10 RG61, RG84; 15 RG26 to RG28, RG33,
 // RG34, RG36, C1 to C3, C5, AL23; 17b §2, I13; jalons/l3g/modele.md §5, §8; migrations 0325, 0330), under
 // influx_agent or influx_admin in aal2 (03 §1.3). Parameterised queries only (S-1).

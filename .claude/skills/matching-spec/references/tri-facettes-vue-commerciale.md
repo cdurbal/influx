@@ -56,7 +56,7 @@ aucun signal, et reste invisible pour toujours. La marketplace ne démarre pas.
 ## A10 — La vue commerciale identifiée
 
 Le commercial dispose de **la même recherche, sur le même moteur et les mêmes facettes**, avec
-cinq différences assumées. C'est le point de départ de la **proposition INFLUX**, troisième
+cinq différences assumées. C'est le point de départ de la **proposition INFLUXX**, troisième
 déclencheur de mise en relation.
 
 | Point | Vue annonceur | Vue commerciale |
@@ -142,7 +142,7 @@ faut pas rouvrir dans six mois.
 | Marques déjà travaillées | Identifie le créateur en une recherche web ; utile au commercial seulement |
 | Âge, genre, origine, situation personnelle du créateur | Caractéristiques personnelles : interdites (A12) |
 | Note, étoiles, avis | Pas d'avis au MVP ; un classement par note est un score nu déguisé (A7) |
-| Nombre de contrats signés sur INFLUX | Vaut zéro pour tout le monde au lancement ; stigmatise ensuite et aide à ré-identifier |
+| Nombre de contrats signés sur INFLUXX | Vaut zéro pour tout le monde au lancement ; stigmatise ensuite et aide à ré-identifier |
 | Secteurs refusés par le créateur | Devient une **exclusion silencieuse** (A8), jamais une facette affichée |
 | Complétude du profil | Devient un **palier de tri** (A7), pas un filtre exposé à la marque |
 
@@ -163,7 +163,7 @@ dans le pipeline du backoffice.
 | CT4 | Recherche renvoyant 4 résultats | Liste non affichée, élargissements proposés, bouton « demander une sélection » |
 | CT5 | Recherche à 0 résultat et recherche à 4 résultats | **Message strictement identique**, aucun décompte |
 | CT6 | Six recherches successives ne variant que d'un filtre, près du seuil | Alerte d'affinage déclenchée |
-| CT7 | Clic sur « Demander une sélection à l'équipe INFLUX » | Demande créée au backoffice avec tous les critères saisis |
+| CT7 | Clic sur « Demander une sélection à l'équipe INFLUXX » | Demande créée au backoffice avec tous les critères saisis |
 | CT8 | Profil non publié / suspendu / mineur / secteur refusé | Absent, **sans message ni décompte** |
 | CT9 | Créateur ayant bloqué l'annonceur | Absent côté annonceur ; **visible avec avertissement bloquant** côté commercial |
 | CT10 | Paire déjà en relation | Visible, signalée, action « ouvrir la conversation » |

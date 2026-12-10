@@ -1,6 +1,6 @@
 // What no screen of the profiles may show, swept the same way everywhere (jalons/ruf, fix-5; RUF-S §3): no link made of
 // an address a member typed (RUBS-5, RUFS-1), no amount, rate or price on a creator screen (D48, D78; RUFT-4), and
-// none of the values only INFLUX reads on a screen a brand reads (RUBS-4, RUFS-5). Read on `main` and never on the
+// none of the values only INFLUXX reads on a screen a brand reads (RUBS-4, RUFS-5). Read on `main` and never on the
 // page: the shell around it has its own links.
 import { expect, type Page } from "@playwright/test";
 

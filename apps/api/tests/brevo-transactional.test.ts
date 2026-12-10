@@ -27,7 +27,7 @@ const RECIPIENT = "reader-7f3a@example.test";
 const EMAIL: TransactionalEmail = {
   template: "auth.login_code",
   to: RECIPIENT,
-  subject: "Votre code de connexion INFLUX",
+  subject: "Votre code de connexion INFLUXX",
   html: "<p>913482</p>",
   text: "913482",
   idempotencyKey: "auth.login_code:4242",
@@ -53,7 +53,7 @@ function sender(
       testRecipients: [RECIPIENT],
       apiKey: "local-double-key",
       baseUrl: double.baseUrl,
-      senderEmail: "no-reply@tx.influx.example",
+      senderEmail: "no-reply@tx.influxx-app.com",
       ...overrides,
     },
     { logger: logger(), ...dependencies },
@@ -83,7 +83,7 @@ describe("one unitary send (02 §18.10 step 7)", () => {
     expect(message?.headers["api-key"]).toBe("local-double-key");
     expect(message?.headers["idempotency-key"]).toBe("auth.login_code:4242");
     expect(message?.body).toEqual({
-      sender: { name: "INFLUX", email: "no-reply@tx.influx.example" },
+      sender: { name: "INFLUXX", email: "no-reply@tx.influxx-app.com" },
       to: [{ email: RECIPIENT }],
       subject: EMAIL.subject,
       htmlContent: EMAIL.html,

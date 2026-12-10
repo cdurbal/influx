@@ -1,9 +1,9 @@
-// The e-mail `campaign.decision`: the answer to a decision of INFLUX on a campaign, published or
+// The e-mail `campaign.decision`: the answer to a decision of INFLUXX on a campaign, published or
 // refused by queue 7, paused, resumed, closed or corrected by an agent, created for the brand, or
 // closed by the system at the end of its period (docs/mvp/09 RG90, RG93, RG94; jalons/l3c/modele.md
 // §8, EC-L3C-A-5). Queued by the doors of 0308 and 0309 (one decision = one e-mail, key
 // campaign.decision:<entry, intervention or campaign>) and written by the worker at consumption from
-// INFLUX's translation files (src/locales/<language>/email.json, `campaignDecision`), like
+// INFLUXX's translation files (src/locales/<language>/email.json, `campaignDecision`), like
 // profile.decision for a brand profile: no Brevo template (D69), no link nor domain in the text (RG158,
 // the output check of the connector refuses any), no amount (D48, D78).
 // What it says: the type of the campaign and the day of the act, never a title, a text of the

@@ -6,7 +6,7 @@
 // notice of a review or of a refusal), then the photos of the campaign in the gallery C34 when it holds some (D99,
 // founder 2026-12-09, fix-14: each read once through the brand's own route), then the essentials, the brief, what is expected, the rights and conditions,
 // whom it aims at, the budget under the layer of what is never published, and the history (C53); beside it the box of
-// the follow-up (C39: the days or the state, the commercial INFLUX without a name, the gestures of the cycle), and, under
+// the follow-up (C39: the days or the state, the commercial INFLUXX without a name, the gestures of the cycle), and, under
 // 1 024 px, its bar and its « Suivi » at the foot of the page. The cycle is the screen's before RUG: pause, resume,
 // close, one call each, the closing confirmed by a box ticked and said final (E18-Q10, Q11); « Reprendre » only for a
 // pause of the brand (E18-Q7). What the preview shows and this record does not is read at the preview, one gesture away
@@ -248,7 +248,7 @@ export function CampaignRecord({
   );
   const commercial = (
     <div className={RECORD_WHO_CLASSES} data-record-commercial="">
-      <LogoPlate name="INFLUX" size={40} shape="round" aria-hidden="true" />
+      <LogoPlate name="INFLUXX" size={40} shape="round" aria-hidden="true" />
       <p className="font-display text-md font-bold">
         {t("brandRecord.follow.who")}
       </p>

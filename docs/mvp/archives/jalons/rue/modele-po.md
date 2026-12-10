@@ -19,8 +19,8 @@ l'anonymat ni une valeur réglementaire (RU-30, invariant 4). Sinon, la maquette
 |---|---|---|---|
 | E01-Q1 | Bascule : **statut servi du profil**. `draft`, `pending_review`, `rejected` : première visite ; `published` (révision en attente comprise) : vue active, « Bien démarrer » retirée ; `suspended` : notice neutre seule (`brand-profile.json` l. 197), ni tâche ni bouton. Tâche 2 faite si `missingRequired` vide ; tâche 3 : verrou tant qu'il manque, lien « Envoyer… » (E01-Q4) si complet, « En cours d'examen » sans lien ni chiffre en `pending_review`, motif servi + lien en `rejected` ; tâches 4, 5 : E01-Q6. Pilule verte : au plus une, sur la tâche 2 ou 3 quand elle revient à la marque. Publié sans campagne : vue active, `campaign.list.empty.*` | `06` RG3, RG8, RG11 ; `17` §2.4 | 17 §2.4 (marque), §4.1 (états) |
 | E01-Q11 | Même bascule. Non publié : première visite ; `published` : vue active ; `suspended` : notice neutre seule (`creator-profile.json` l. 468), sans fil ni campagne (`17` §5.1). Tâche 4 : verrou écrit tant qu'il manque (E01-Q15), « En cours d'examen » en `pending_review`, motif + lien en `rejected`. Tâches 3 et 5 toujours ouvertes, jamais « Fait » (rien de servi) : compteur à 2 sur 5 au plus avant publication | `07` RG4, RG90 ; `08` RG16 ; `09` RG99 | 17 §2.4 (créateur), §5.1 |
-| E01-Q2 | RU-29 : tâche 3 marque sans chiffre (« examiné par l'équipe INFLUX », 01) ; « 8 heures ouvrées » abandonné | `06` RG7 | 17 §2.4 |
-| E01-Q19 | RU-29 : tâche 4 créateur sans chiffre (« relu par un commercial INFLUX », 01) | `06` RG7 | 17 §2.4 |
+| E01-Q2 | RU-29 : tâche 3 marque sans chiffre (« examiné par l'équipe INFLUXX », 01) ; « 8 heures ouvrées » abandonné | `06` RG7 | 17 §2.4 |
+| E01-Q19 | RU-29 : tâche 4 créateur sans chiffre (« relu par un commercial INFLUXX », 01) | `06` RG7 | 17 §2.4 |
 | E01-Q20 | La date accompagne le badge dans les deux lignes : E01.1-S30 (`grantedAt` de `/v1/me/brand-verification`, `toRefresh` si `to_refresh`) ; E01.2-S22 (`brand.badge.since` du fil). Libellés : `brandProfile.badge.label`, `.toRefresh`, mot pour mot ; aucun libellé court (D34). Forme : B | `08` RG4, RG10 | R06b §7 |
 | E11-Q15 | Marque : ni statut ni 18 ans, affichés ou envoyés ; champs exactement RG11 ; corps limité à `advertiserSignupBodySchema` | `05` RG11, RG22 | R06b §7 |
 | E11-Q18 | « Changer » gardé dans la méta de l'étape 3 : porte après code (E11b §10), adresse vérifiée gardée, aucun nouveau code ; décoche et efface comme le code actuel (RG4, D66) | `05` RG3, RG4 | R06b §7 |
@@ -32,7 +32,7 @@ l'anonymat ni une valeur réglementaire (RU-30, invariant 4). Sinon, la maquette
 | ID | Réponse | Règle touchée | Amendement en 00 |
 |---|---|---|---|
 | E01-Q3 | Maquette : `h1` « Accueil », badge d'état, « Créer une campagne » secondaire, cadre aligné à gauche ; « À traiter » : campagnes `rejected` seules (relations, messages : Lot 4) ; « tarif » retiré de la recherche (D78) | `17` §2.3, §4.1 | 17 §2.3, §4.1 |
-| E01-Q4 | « Envoyer à INFLUX pour validation » (une clé avec E10), tâche 3 et bloc d'état, quand rien ne manque : lien vers `/compte/profil`, l'accueil n'envoie rien | `06` RG61 | — |
+| E01-Q4 | « Envoyer à INFLUXX pour validation » (une clé avec E10), tâche 3 et bloc d'état, quand rien ne manque : lien vers `/compte/profil`, l'accueil n'envoie rien | `06` RG61 | — |
 | E01-Q6 | Tâche 4 faite dès qu'une campagne existe, brouillon compris, puis lien vers `/campagnes` ; tâche 5 levée à la publication, jamais montrée « Fait » (la vue bascule) | D86 ; `06` RG8 | 17 §2.4 |
 | E01-Q10 | 90 jours | `07` RG50 | — |
 | E01-Q12 | Vue active : une ligne par réseau du profil sans badge de propriété actif ni demande en cours, principal d'abord, 3 au plus ; puis chiffres de plus de 90 jours ; rien : bloc absent. Jamais une invitation à publier (`08` RG16) | `07` RG50 ; `08` RG16 | 17 §5.1 |

@@ -185,7 +185,7 @@ describe("the score of a creator profile (RG86, RG88)", () => {
     expect(portfolio({ ...FULL, portfolioDeposited: 4 })).toBe(6);
     expect(portfolio({ ...FULL, portfolioDeposited: 5 })).toBe(8);
     expect(portfolio({ ...FULL, portfolioDeposited: 8 })).toBe(8);
-    // « Compte vérifié » is a required field, not a point: nothing INFLUX decides moves the score
+    // « Compte vérifié » is a required field, not a point: nothing INFLUXX decides moves the score
     expect(
       creatorProfileCompleteness({ ...FULL, accountVerified: true }),
     ).toEqual(creatorProfileCompleteness(FULL));

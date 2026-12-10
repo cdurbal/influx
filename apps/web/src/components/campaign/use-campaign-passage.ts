@@ -3,7 +3,7 @@
 // The passages of a brand's own campaign (docs/mvp/09 RG8, RG9; 17 §4.9; jalons/l3c, commit 10; jalons/rug, commit 07,
 // modele-ux.md §5): pause it, resume it (a pause it made itself; no new review), close it for good. A passage is one
 // call to the API, once at a time; the answer is the new state of the screen, and a refusal (the state changed
-// elsewhere, a pause of INFLUX that is not the brand's to lift) is told in words and the screen reads the campaign
+// elsewhere, a pause of INFLUXX that is not the brand's to lift) is told in words and the screen reads the campaign
 // again, so that the state shown is the real one. The base decides and journals; nothing is decided here. The
 // calls and their answers are those of the screen before RUG (RUG-T3): this hook only holds the state of the gesture.
 import type { CampaignResponse } from "@influx/contracts/campaign";

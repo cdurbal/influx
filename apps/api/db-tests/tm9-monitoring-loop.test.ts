@@ -34,11 +34,11 @@ import type {
 } from "../src/platform/brevo-transactional.ts";
 import { localSuperuser } from "./support.ts";
 
-const ON_CALL = ["ops@influx.example"];
+const ON_CALL = ["ops@influxx-app.com"];
 const RUN = randomUUID().slice(0, 8);
 const ORIGINS = {
-  web: "https://influx.example",
-  backoffice: "https://bo.influx.example",
+  web: "https://influxx-app.com",
+  backoffice: "https://bo.influxx-app.com",
   api: "http://api.railway.internal:3100",
 };
 

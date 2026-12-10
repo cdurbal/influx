@@ -25,7 +25,7 @@ import type { MissingSetting } from "./settings.ts";
 
 /** What the call would carry, by names only (the dry-run line of decision 3). */
 export type CallDescription = {
-  /** The INFLUX operation (16 §M1), e.g. upsert_contact, send_transactional. */
+  /** The INFLUXX operation (16 §M1), e.g. upsert_contact, send_transactional. */
   operation: string;
   /** The e-mail code of a transactional send, null for a contact. */
   templateCode: string | null;
@@ -33,7 +33,7 @@ export type CallDescription = {
   /** Attributes refused by the output check (16 RG137): any refusal fails the line. */
   rejectedAttributeNames: readonly string[];
   /**
-   * The settings of INFLUX the call needs and that are missing (05 RG164): any fails the line, a
+   * The settings of INFLUXX the call needs and that are missing (05 RG164): any fails the line, a
    * configuration incident (RG160), after the output check; never sent.
    */
   missingSettings: readonly MissingSetting[];

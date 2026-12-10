@@ -11,8 +11,8 @@
     "explain": "Search works by criteria, to protect creators' anonymity."
   },
   "request": {
-    "link": "Ask the INFLUX team for a selection",
-    "hint": "You describe your need, the INFLUX team proposes a selection."
+    "link": "Ask the INFLUXX team for a selection",
+    "hint": "You describe your need, the INFLUXX team proposes a selection."
   },
   "filters": {
     "title": "Search criteria",
@@ -113,13 +113,13 @@
   },
   "tooNarrow": {
     "title": "Your search is too narrow to be displayed.",
-    "text": "Widen a criterion, or ask the INFLUX team for a selection.",
+    "text": "Widen a criterion, or ask the INFLUXX team for a selection.",
     "widen": "To widen it:",
     "remove": "Remove the criterion \"{facet}\"",
     "loosen": "Remove the share of the audience"
   },
   "rateLimited": {
-    "text": "You have reached the search limit. Come back later, or ask the INFLUX team for a selection.",
+    "text": "You have reached the search limit. Come back later, or ask the INFLUXX team for a selection.",
     "waitMinutes": "{count, plural, one {You can search again in about # minute.} other {You can search again in about # minutes.}}",
     "waitHours": "{count, plural, one {You can search again in about # hour.} other {You can search again in about # hours.}}",
     "kept": "The results already shown stay readable."
@@ -136,20 +136,20 @@
     "retry": "Try again"
   },
   "selectionRequest": {
-    "title": "Ask the INFLUX team for a selection",
-    "explain": "Describe your need: the INFLUX team reviews your request and proposes a selection of creators. No creator is notified.",
+    "title": "Ask the INFLUXX team for a selection",
+    "explain": "Describe your need: the INFLUXX team reviews your request and proposes a selection of creators. No creator is notified.",
     "recap": "Criteria taken from your search",
     "recapNone": "No criteria: your request will cover the whole catalogue.",
     "back": "Creators",
     "campaign": "Campaign concerned (optional)",
     "message": "Your need in a few words (optional)",
-    "messageHelp": "The kind of profiles, the tone, the schedule. Give no e-mail or phone number: everything goes through INFLUX.",
+    "messageHelp": "The kind of profiles, the tone, the schedule. Give no e-mail or phone number: everything goes through INFLUXX.",
     "counter": "{count} / {max} characters",
     "submit": "Send my request",
     "sending": "Sending…",
     "sent": {
-      "title": "Your request has been passed to the INFLUX team",
-      "text": "The INFLUX team will answer you by {date}.",
+      "title": "Your request has been passed to the INFLUXX team",
+      "text": "The INFLUXX team will answer you by {date}.",
       "note": "This is the team's time to answer, not a guaranteed number of profiles. No creator is told.",
       "back": "Back to the search"
     },
@@ -202,14 +202,14 @@
     "private": "Adding to your selection or asking for a selection does not tell any creator.",
     "loading": "Opening the profile…",
     "gone": "This profile is no longer available.",
-    "rateLimited": "You have opened many profiles today. Come back later, or ask the INFLUX team for a selection.",
+    "rateLimited": "You have opened many profiles today. Come back later, or ask the INFLUXX team for a selection.",
     "waitMinutes": "{count, plural, one {You can open another profile in about # minute.} other {You can open another profile in about # minutes.}}",
     "waitHours": "{count, plural, one {You can open another profile in about # hour.} other {You can open another profile in about # hours.}}",
     "failed": "This profile cannot be opened right now."
   },
   "lists": {
     "title": "My selections",
-    "explain": "Your selections are private: no creator is told and nothing leaves INFLUX. They keep your ideas and attach them to a campaign.",
+    "explain": "Your selections are private: no creator is told and nothing leaves INFLUXX. They keep your ideas and attach them to a campaign.",
     "loading": "Loading your selections…",
     "failed": "Your selections could not be loaded.",
     "closed": "Search is not open yet: your selections will be available when it opens.",

@@ -1,4 +1,4 @@
-// SQL of the brand's request for a selection by the INFLUX team (0325; jalons/l3f/modele.md §6). The
+// SQL of the brand's request for a selection by the INFLUXX team (0325; jalons/l3f/modele.md §6). The
 // statement runs in the member's transaction, as influx_advertiser, which holds NOTHING on `search.*`
 // but EXECUTE on the door: it calls search.request_team_selection() and reads what it returns, never a
 // table. The door checks the caller (42501 `forbidden`), the brand's profile (RG1), then the bucket of

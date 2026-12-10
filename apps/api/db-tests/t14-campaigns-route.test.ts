@@ -346,7 +346,7 @@ describe("L3B-T8: T14.3 and T14.4 one answer for what does not exist and what is
 
 const PASSAGES = ["pause", "resume", "close"] as const;
 
-/** The owner's campaign in the state INFLUX gives a live one, and what only its owner may change of it. */
+/** The owner's campaign in the state INFLUXX gives a live one, and what only its owner may change of it. */
 async function liveCampaignOfOwner(): Promise<string> {
   const created = await fx.call(server, "POST", URL_CAMPAIGNS, owner.session, {
     ...COMPLETE,

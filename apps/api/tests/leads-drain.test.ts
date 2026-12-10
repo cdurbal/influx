@@ -941,7 +941,7 @@ describe("02 §12.4: the three locks of development (D70)", () => {
   });
 });
 
-describe("05 RG160, RG164 (D67): a missing setting of INFLUX is an incident, never a skip", () => {
+describe("05 RG160, RG164 (D67): a missing setting of INFLUXX is an incident, never a skip", () => {
   it("dry_run: the would_send trace names the missing setting first, then the line fails, nothing called (CA86, TM1.14)", async () => {
     const queue = new FakeQueue();
     const id = queue.add("brevo_contact");

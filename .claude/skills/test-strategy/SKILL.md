@@ -1,9 +1,9 @@
 ---
 name: test-strategy
-description: Définir le plan de test d'une fonctionnalité INFLUX — choix du niveau de test, zones critiques à couvrir (commission, RLS, synchronisation des leads), cas limites et définition du « prêt à livrer ». À utiliser avant d'implémenter une fonctionnalité et avant toute livraison.
+description: Définir le plan de test d'une fonctionnalité INFLUXX — choix du niveau de test, zones critiques à couvrir (commission, RLS, synchronisation des leads), cas limites et définition du « prêt à livrer ». À utiliser avant d'implémenter une fonctionnalité et avant toute livraison.
 ---
 
-# Stratégie de test INFLUX
+# Stratégie de test INFLUXX
 
 Objectif : attraper les défauts avant le fondateur et avant les utilisateurs — en particulier
 ceux qui coûtent de l'argent ou exposent des données.

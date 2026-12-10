@@ -111,8 +111,8 @@ Levée tentée par un agent : `backoffice.action_refused`. Coordonnées : `queue
 - `04` l. 1446-1480, 6127 (05) : A1 ; §5.2, §5.11 (05 à 07) ; §4.3, §5.10, l. 2465-2480 (07) : codes,
   `queue.claim_forced_release` au L2C, A8, A9.
 - `06` RG9, CA15, RG10 (13) : A2, A4 ; RG63, RG64, l. 668 (07) : A3, A9 ; RG66, RG68 (09) : A6, et « Contenu
-  illicite » : « Votre profil contient un élément contraire aux conditions d'utilisation d'INFLUX. » / « Your
-  profile contains content that breaches the INFLUX terms of use. », relu en porte de production (`21` §5.8).
+  illicite » : « Votre profil contient un élément contraire aux conditions d'utilisation d'INFLUXX. » / « Your
+  profile contains content that breaches the INFLUXX terms of use. », relu en porte de production (`21` §5.8).
 - `03` P7 (06, 07) : A4, A5 ; C(20) (07) : A9, aucune tâche du worker.
 - `15` (07) : C3 sans commentaire de relâche (registre sans texte libre), Prolonger ; C4 : A8 ; RG35. RG29 file 1 (04) : 960.
 - `16` l. 794 (09) : clé `profile.decision:<entry_id>`, rendu par le worker depuis `email.json` (D69).

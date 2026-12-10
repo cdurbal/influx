@@ -34,7 +34,7 @@ const TEXTS = {
   wideTitle: "Comment lire un profil anonymisé",
   wideText:
     "Un profil anonymisé montre ce que le créateur publie et l'audience qu'il touche, par tranches, sans son nom. Son " +
-    "identité n'est révélée qu'après l'accord des deux parties, par votre commercial INFLUX.",
+    "identité n'est révélée qu'après l'accord des deux parties, par votre commercial INFLUXX.",
   wideMore:
     "Les tranches protègent les créateurs : un chiffre exact permettrait de les reconnaître, et le commercial peut vous " +
     "dire ce que la tranche recouvre.",

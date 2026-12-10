@@ -1,14 +1,14 @@
 {
   "meta": {
-    "hub": "Mon compte — INFLUX",
-    "details": "Mes informations — INFLUX",
-    "profile": "Mon profil — INFLUX",
-    "profilePreview": "Aperçu de mon profil — INFLUX",
-    "preferences": "Mes préférences de communication — INFLUX",
-    "sessions": "Mes sessions — INFLUX",
-    "data": "Mes données — INFLUX"
+    "hub": "Mon compte — INFLUXX",
+    "details": "Mes informations — INFLUXX",
+    "profile": "Mon profil — INFLUXX",
+    "profilePreview": "Aperçu de mon profil — INFLUXX",
+    "preferences": "Mes préférences de communication — INFLUXX",
+    "sessions": "Mes sessions — INFLUXX",
+    "data": "Mes données — INFLUXX"
   },
-  "brand": "INFLUX",
+  "brand": "INFLUXX",
   "hub": {
     "title": "Mon compte",
     "back": "Mon compte",
@@ -43,7 +43,7 @@
   },
   "details": {
     "title": "Mes informations",
-    "lead": "Les informations de votre compte. Elles servent à votre commercial INFLUX et à nos e-mails.",
+    "lead": "Les informations de votre compte. Elles servent à votre commercial INFLUXX et à nos e-mails.",
     "privacy": "Comment nous utilisons ces informations",
     "country": {
       "label": "Pays",
@@ -63,7 +63,7 @@
       "label": "Nom commercial",
       "help": "Le nom que lisent les créateurs se change dans votre profil de marque.",
       "edit": "Modifier dans mon profil",
-      "pending": "Nouveau nom en attente de relecture par l'équipe INFLUX : « {name} »."
+      "pending": "Nouveau nom en attente de relecture par l'équipe INFLUXX : « {name} »."
     },
     "saving": "Enregistrement…",
     "messages": {
@@ -178,7 +178,7 @@
       "accountSettings": "par vous, depuis votre espace",
       "unsubscribeLink": "par un lien de désinscription dans un e-mail",
       "prospectionOptOut": "par une désinscription auprès de notre outil de prospection",
-      "influx": "par l'équipe INFLUX, à votre demande",
+      "influx": "par l'équipe INFLUXX, à votre demande",
       "dataRequest": "à la suite d'une demande relative à vos données"
     },
     "withdraw": "Retirer mon consentement",
@@ -264,7 +264,7 @@
     "export": {
       "title": "Exporter mes données",
       "text": "Vous recevez un fichier lisible avec les données que nous détenons sur vous.",
-      "how": "Une personne de l'équipe INFLUX valide votre demande, puis le fichier apparaît ici : vous le téléchargez après un code envoyé à votre adresse. Il ne vous est jamais envoyé par e-mail.",
+      "how": "Une personne de l'équipe INFLUXX valide votre demande, puis le fichier apparaît ici : vous le téléchargez après un code envoyé à votre adresse. Il ne vous est jamais envoyé par e-mail.",
       "action": "Exporter",
       "open": "Une demande d'export est déjà en cours : vous la suivez ci-dessus."
     },
@@ -320,7 +320,7 @@
   },
   "terms": {
     "title": "Les conditions d'utilisation ont changé",
-    "lead": "Pour continuer à utiliser INFLUX, lisez puis acceptez la nouvelle version ({label}), en vigueur depuis le {date}.",
+    "lead": "Pour continuer à utiliser INFLUXX, lisez puis acceptez la nouvelle version ({label}), en vigueur depuis le {date}.",
     "documentLabel": "Conditions d'utilisation, version {label}",
     "fallback": "Cette version n'existe pas encore en français : voici la version anglaise, qui fait foi.",
     "loading": "Chargement des conditions d'utilisation…",

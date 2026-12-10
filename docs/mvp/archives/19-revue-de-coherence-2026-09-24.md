@@ -44,7 +44,7 @@ Aucune ne modifie une décision : elles alignent des textes sur des décisions d
 | `13` | Alerte A6 remplacée par l'alerte « montant non saisi » de `14` RG8bis (l'affaire existe toujours depuis le 2026-09-19) |
 | `15`, `04` | File `email_send_failures` renumérotée **16** (collision avec la file 14) ; catalogue de 16 files |
 | `17b` | I1, I3 et I6 marquées résolues |
-| Skill `profile-verification` | Le badge est attribué par un agent INFLUX (`agent` ou `admin`), conformément à `03` §3.2 et `08` RG9 — et non « par un administrateur » seul |
+| Skill `profile-verification` | Le badge est attribué par un agent INFLUXX (`agent` ou `admin`), conformément à `03` §3.2 et `08` RG9 — et non « par un administrateur » seul |
 
 ---
 
@@ -80,7 +80,7 @@ la marque n'obtient que des pseudos de réseaux.
 **Recommandation :** position B aménagée — révéler l'**identité** (nom de la marque, prénom et
 fonction de l'interlocuteur ; pseudos et réseaux du créateur), **jamais l'e-mail ni le téléphone**.
 Le contrat est envoyé par le commercial : les parties n'ont pas besoin de se joindre hors
-d'INFLUX, et `CLAUDE.md` §3 fait d'un parcours qui pousse à s'échanger des coordonnées un critère
+d'INFLUXX, et `CLAUDE.md` §3 fait d'un parcours qui pousse à s'échanger des coordonnées un critère
 de rejet.
 
 > ✅ **Arbitrage du fondateur (2026-09-24) : l'identité, jamais les coordonnées.** Reporté dans
@@ -116,7 +116,7 @@ d'`expert-conformite-rgpd` (veto).
 ### D48 — Le discours public pendant le MVP
 
 La **landing page**, seule partie du code conservée, décrit le modèle **antérieur** au cadrage du
-2026-09-18 : « contrat et paiement sécurisés dans INFLUX », « le contrat se signe dans INFLUX »,
+2026-09-18 : « contrat et paiement sécurisés dans INFLUXX », « le contrat se signe dans INFLUXX »,
 paiement par un prestataire agréé, « pseudos masqués jusqu'à la signature du contrat ». Or au MVP,
 le contrat et le paiement sont **hors plateforme** (A1) et la révélation a lieu à l'ouverture de la
 mise en relation. Publier la page en l'état promettrait des fonctions qui n'existent pas.
@@ -181,10 +181,10 @@ créateur + campagne, et une mise en relation révélée ne sort jamais de cet �
 refont la même campagne six mois plus tard » n'a donc aucun chemin.
 
 **Recommandation (celle de `CLAUDE.md` D42) :** renouvellement possible **uniquement par
-proposition INFLUX**, une fois l'affaire précédente dans un état terminal, avec un lien vers la
+proposition INFLUXX**, une fois l'affaire précédente dans un état terminal, avec un lien vers la
 mise en relation d'origine.
 
-> ✅ **Arbitrage du fondateur (2026-09-24) : proposition INFLUX uniquement.** Reporté dans
+> ✅ **Arbitrage du fondateur (2026-09-24) : proposition INFLUXX uniquement.** Reporté dans
 > `CLAUDE.md` D42, `13` RG104bis, `14` Q8, `04` §12.11. À préciser : définition de « terminée » et
 > champ de lien.
 
@@ -198,7 +198,7 @@ recommandation.**
 | # | Oubli | Pourquoi il comptait | Arbitrage du fondateur | Reporté dans |
 |---|---|---|---|---|
 | **D52** | **Suivi de l'exécution après signature** | Promis par `00` §6.1, spécifié nulle part ; nécessaire pour relancer une commission payée à la confiance et instruire D20 | **Suivi léger par le commercial** dans la fiche d'affaire (dates et lien de publication, validation par la marque), qualificatif « livraison », aucun écran membre | `14` RG105 à RG108, `04` §12.11, `00` §6.1 et §6.3, `CLAUDE.md` §4.3 |
-| **D53** | **Affaires hors plateforme, relations préexistantes, mesure de départ** | Les affaires faites au téléphone restaient invisibles et l'objectif du pilote n'avait aucun point de comparaison | **Mesure de départ + registre des relations préexistantes** ; aucune affaire hors plateforme (RG2bis maintenue) ; le réseau du fondateur entre par invitation puis proposition INFLUX | `14` RG109 à RG112, `00` §5, `04` §12.11, `CLAUDE.md` §14.4 |
+| **D53** | **Affaires hors plateforme, relations préexistantes, mesure de départ** | Les affaires faites au téléphone restaient invisibles et l'objectif du pilote n'avait aucun point de comparaison | **Mesure de départ + registre des relations préexistantes** ; aucune affaire hors plateforme (RG2bis maintenue) ; le réseau du fondateur entre par invitation puis proposition INFLUXX | `14` RG109 à RG112, `00` §5, `04` §12.11, `CLAUDE.md` §14.4 |
 | **D54** | **Invitation nominative par un commercial** | Aucun moyen de faire entrer le réseau du fondateur avec un commercial responsable pré-attribué | **Lien d'invitation nominatif** ; inscription faite par la personne ; aucun profil pré-rempli ; e-mail d'invitation soumis aux règles de la saisie libre (D35) | `05` RG116 à RG119, `16` §E, `04` §12.11, `00` §6.3, `CLAUDE.md` §4.3 |
 | **D55** | **Source d'acquisition à l'inscription** | Aucun canal d'acquisition mesurable | **UTM de la session d'inscription + question facultative**, sans traceur entre visites ; transmis à Brevo, jamais à Apollo | `05` RG120 à RG123, `04` §12.11, `docs/landing-page/11`, `CLAUDE.md` §8 |
 | **D56** | **Protection de la démonstration** | Une URL de démo partagée était ouverte à tous | **URL protégée par mot de passe**, bandeau « données fictives », non indexée, jamais sur le domaine de production | `CLAUDE.md` §16.2, `implementation_plan.md` mission 6.4 |

@@ -59,7 +59,7 @@
 ## Coquille `E01.0`
 | Ligne | Constat |
 |---|---|
-| S01-S05 | évitement premier (P8) ; colonne 256 ; INFLUX 44 ; rôle en place ; en-tête 64, sans débordement à 320, 359, 360 FR/EN, marque et créateur ; langue 47 |
+| S01-S05 | évitement premier (P8) ; colonne 256 ; INFLUXX 44 ; rôle en place ; en-tête 64, sans débordement à 320, 359, 360 FR/EN, marque et créateur ; langue 47 |
 | S06-S10 | entrées 44, ordre clavier = ordre visuel, anneau intérieur sur la barre, rien de masqué au focus ; courant conforme hors U-3 ; ancêtre et sous-entrée vus à 1 440 sur « Mon profil » |
 | S11-S16 | `aside` à y 312 (marque) et 264 (créateur) ; cibles ≥ 44 ; adresse longue repliée ; à 1 024 × 500 la colonne défile |
 | S17 | `h1` à x 304 (1 440), 299 (1 280), 16 (375) sur les pages à cadre visitées ; halo : U-7 |

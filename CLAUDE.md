@@ -1,4 +1,4 @@
-# INFLUX — Guide projet pour Claude Code
+# INFLUXX — Guide projet pour Claude Code
 
 > Lu par les agents IA **et** par le fondateur. Spécifications du MVP : `docs/mvp/` ; état et jalon
 > actif : `docs/mvp/21-plan-de-developpement.md` §0 et §8. La **maquette** vit **uniquement sur la
@@ -32,8 +32,8 @@ d'abord, puis dans le code.
 
 ## 1. Vision produit
 
-**INFLUX est une marketplace B2B2C de mise en relation entre annonceurs (marques) et
-influenceurs (créateurs).** INFLUX est l'intermédiaire et se rémunère sur les contrats signés.
+**INFLUXX est une marketplace B2B2C de mise en relation entre annonceurs (marques) et
+influenceurs (créateurs).** INFLUXX est l'intermédiaire et se rémunère sur les contrats signés.
 
 - **Au MVP, place de marché *courtée*** : découverte libre (la marque cherche des créateurs sur
   des **profils anonymisés**, le créateur postule aux campagnes), mais **aucune conversation sans
@@ -51,13 +51,13 @@ influenceurs (créateurs).** INFLUX est l'intermédiaire et se rémunère sur le
 
 ## 2. Modèle économique — INVARIANT MÉTIER
 
-> **Commission de 35 % du montant de chaque contrat signé via INFLUX : 20 % part annonceur +
+> **Commission de 35 % du montant de chaque contrat signé via INFLUXX : 20 % part annonceur +
 > 15 % part créateur.** Relève du fondateur seul : aucun agent ne la modifie.
 
 - Le **montant du contrat est le coût total annonceur** (commission incluse).
   `montant = part annonceur + part créateur + net créateur`, toujours vrai.
 - Les deux taux sont **en base, paramétrables**, et **figés sur chaque contrat** à la signature.
-- Fait générateur : la signature. Tout reste **traçable dans INFLUX** ; un parcours poussant à
+- Fait générateur : la signature. Tout reste **traçable dans INFLUXX** ; un parcours poussant à
   échanger des coordonnées hors plateforme est un **critère de rejet**.
 - Le calcul de commission n'existe qu'**à un seul endroit** du code (duplication = défaut bloquant).
 - Exemple de référence : 2 000 → 400 (annonceur) + 300 (créateur) + 1 300 (net) = 2 000.
@@ -79,8 +79,8 @@ configuration, D33). La synchronisation est une fonctionnalité de premier plan.
 - **Annonceur** : trouver vite des créateurs crédibles, maîtriser son budget.
 - **Créateur** : opportunités rémunérées, comprendre sans ambiguïté ce qu'il touche (au MVP, le
   commercial l'annonce).
-- **Commercial INFLUX (backoffice)** : partie prenante de chaque mise en relation — file de
-  validation (SLA 1 jour ouvré, une entrée hors délai reste en file, D49), proposition INFLUX,
+- **Commercial INFLUXX (backoffice)** : partie prenante de chaque mise en relation — file de
+  validation (SLA 1 jour ouvré, une entrée hors délai reste en file, D49), proposition INFLUXX,
   conversation à trois, pipeline (seuls le responsable et l'admin écrivent, D50), invitation
   nominative (D54), badge « vérifié » (retrait par un agent, avis d'un pair facultatif, D51
   amendée par D84), leads, e-mails Brevo. Produit à part entière, pour poste de travail ; mobile
@@ -90,7 +90,7 @@ Parcours détaillés : `00`, `17` et `17b`.
 
 ## 4. Identité et principes UX
 
-- Nom **INFLUX** en capitales. **Dark theme partout, sans exception** (fond noir nuancé, jamais
+- Nom **INFLUXX** en capitales. **Dark theme partout, sans exception** (fond noir nuancé, jamais
   noir pur). **Vert** = marque et action ; **succès** dans sa propre teinte (sarcelle), distinct.
 - **Deux chartes** (D73) : la **vitrine** (landing, pages légales publiques) garde D6 et D59, avec
   le vert de marque unique ; les **espaces connectés** (inscription, connexion, espaces marque et
@@ -107,7 +107,7 @@ Parcours détaillés : `00`, `17` et `17b`.
   `design-proposals/`.
 - Landing : carte métallisée premium, **un seul effet spectaculaire par écran** (D59).
 - Principes : compréhension en 10 s ; deux portes d'entrée distinctes ; inscription minimale ;
-  tout se passe dans INFLUX ; **mobile-first** ; **WCAG AA**, le vert n'est jamais seul porteur
+  tout se passe dans INFLUXX ; **mobile-first** ; **WCAG AA**, le vert n'est jamais seul porteur
   d'information ; **bilingue FR/EN** sur chaque écran, e-mail et document, formats selon la langue.
 
 ## 5. Stack et architecture
@@ -271,7 +271,7 @@ recherche anonymisée ✅ (2026-11-21, réserves au §8 de `21`) ·
 
 **Annonceur** marque · **Créateur** influenceur · **Commission** 35 % (20 % + 15 %) ·
 **Net créateur** montant − commission · **Pays ouvert** pays autorisé aux contrats ·
-**Agent INFLUX** collaborateur humain (≠ agent Claude Code) · **Maquette** code jetable de `demo`.
+**Agent INFLUXX** collaborateur humain (≠ agent Claude Code) · **Maquette** code jetable de `demo`.
 
 ## 12. Maquette jetable (D44)
 

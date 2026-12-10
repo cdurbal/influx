@@ -1,4 +1,4 @@
-// The e-mail internal.technical_alert (15 RG165; 02 §20.5): written by INFLUX, French then English,
+// The e-mail internal.technical_alert (15 RG165; 02 §20.5): written by INFLUXX, French then English,
 // the code, the title, the instants in UTC, the measure and the threshold, the action; nothing of
 // 02 §20.8. And its sending: one call per recipient, directly to the sender, never an address in a
 // log line nor in the idempotency key.
@@ -143,8 +143,8 @@ describe("15 RG165: content of internal.technical_alert", () => {
         );
         expect(subject).toContain(code);
         expect(text).not.toMatch(/\{\w+/);
-        expect(text).toContain("Alerte technique INFLUX");
-        expect(text).toContain("INFLUX technical alert");
+        expect(text).toContain("Alerte technique INFLUXX");
+        expect(text).toContain("INFLUXX technical alert");
         expect(html).toContain('<div lang="en">');
       }
     },
@@ -154,7 +154,7 @@ describe("15 RG165: content of internal.technical_alert", () => {
     const { subject, text: raw } = renderTechnicalAlertEmail(input("AL52"));
     const text = plain(raw);
     expect(subject).toBe(
-      "INFLUX — AL52 : Taux d'erreurs serveur / Server error rate",
+      "INFLUXX — AL52 : Taux d'erreurs serveur / Server error rate",
     );
     expect(text).toContain(
       "4 réponses 5xx sur 200 en 5 min, soit 2 % (seuil : 1 %).",
@@ -181,7 +181,7 @@ describe("15 RG165: content of internal.technical_alert", () => {
     expect(reminder).toContain("Levée le 22 octobre 2026 à 07:58:00 (UTC).");
     const resolved = renderTechnicalAlertEmail(input("AL50", "resolved"));
     expect(resolved.subject).toBe(
-      "INFLUX — AL50 rétabli : Worker arrêté / Worker stopped",
+      "INFLUXX — AL50 rétabli : Worker arrêté / Worker stopped",
     );
     expect(resolved.text).not.toContain("redémarrer");
   });
@@ -249,12 +249,12 @@ describe("deliverTechnicalAlert: directly, one recipient per call (02 §20.5, 16
       },
       input("AL49"),
       "api_health",
-      ["ops@influx.example", "dev@influx.example"],
+      ["ops@influxx-app.com", "dev@influxx-app.com"],
     );
     expect(delivered).toBe(true);
     expect(sent.map((email) => [email.template, email.to])).toEqual([
-      ["internal.technical_alert", "ops@influx.example"],
-      ["internal.technical_alert", "dev@influx.example"],
+      ["internal.technical_alert", "ops@influxx-app.com"],
+      ["internal.technical_alert", "dev@influxx-app.com"],
     ]);
     expect(new Set(sent.map((email) => email.idempotencyKey)).size).toBe(2);
     for (const email of sent) {
@@ -275,13 +275,13 @@ describe("deliverTechnicalAlert: directly, one recipient per call (02 §20.5, 16
       {
         sender: {
           send: () =>
-            Promise.reject(new Error("socket hang up ops@influx.example")),
+            Promise.reject(new Error("socket hang up ops@influxx-app.com")),
         },
         logger: log,
       },
       input("AL52"),
       "",
-      ["ops@influx.example"],
+      ["ops@influxx-app.com"],
     );
     expect(delivered).toBe(false);
     expect(log.warn).toHaveBeenCalledWith(
@@ -319,16 +319,16 @@ describe("deliverTechnicalAlert: directly, one recipient per call (02 §20.5, 16
     const raised = technicalAlertIdempotencyKey(
       input("AL52"),
       "",
-      "ops@influx.example",
+      "ops@influxx-app.com",
     );
     expect(
-      technicalAlertIdempotencyKey(input("AL52"), "", "ops@influx.example"),
+      technicalAlertIdempotencyKey(input("AL52"), "", "ops@influxx-app.com"),
     ).toBe(raised);
     expect(
       technicalAlertIdempotencyKey(
         input("AL52", "reminder"),
         "",
-        "ops@influx.example",
+        "ops@influxx-app.com",
       ),
     ).not.toBe(raised);
   });

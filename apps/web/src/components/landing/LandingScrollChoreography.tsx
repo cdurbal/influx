@@ -55,7 +55,7 @@ function sweepPricingSheen(sheen: Element, card: Element): void {
 }
 
 /**
- * Page-wide GSAP ScrollTrigger choreography for the INFLUX homepage:
+ * Page-wide GSAP ScrollTrigger choreography for the INFLUXX homepage:
  * - Renders a thin emerald-to-cyan scroll progress hairline pinned to the top viewport edge.
  * - Attaches bespoke scroll animations to every section (1 through 10 + Footer) via data-studio-*
  *   hooks while leaving SSR markup 100% visible by default.
@@ -417,7 +417,7 @@ export function LandingScrollChoreography() {
         }
       }
 
-      // 08. Why INFLUX — staggered card rise + top-to-bottom shutter clip-path photo reveal
+      // 08. Why INFLUXX — staggered card rise + top-to-bottom shutter clip-path photo reveal
       const whySec = document.querySelector<HTMLElement>(
         '[data-studio-section="why-influx"]',
       );

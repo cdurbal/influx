@@ -26,12 +26,12 @@
       "state": "Profile: {state}",
       "missing": "{count, plural, one {# detail missing} other {# details missing}}",
       "complete": "Complete my profile",
-      "submit": "Send to INFLUX for review"
+      "submit": "Send to INFLUXX for review"
     }
   },
   "home": {
     "title": "Home",
-    "welcome": "Welcome to INFLUX",
+    "welcome": "Welcome to INFLUXX",
     "guide": {
       "title": "Get started",
       "progress": "{done} of {total}",
@@ -44,7 +44,7 @@
       "account": "Create your account"
     },
     "brand": {
-      "intro": "Find credible creators for your campaigns: you discover them as anonymous profiles, and your INFLUX account manager organises the introduction.",
+      "intro": "Find credible creators for your campaigns: you discover them as anonymous profiles, and your INFLUXX account manager organises the introduction.",
       "profile": {
         "title": "Complete your brand profile",
         "text": "{count, plural, one {# detail} other {# details}}: {fields}{rest, plural, =0 {} other { and # more}}.",
@@ -52,10 +52,10 @@
       },
       "review": {
         "title": "Have your profile reviewed",
-        "locked": "After the profile is complete. The INFLUX team then reviews it.",
-        "ready": "Your profile is complete: send it to INFLUX for review.",
-        "pending": "Being reviewed by the INFLUX team.",
-        "rejected": "Your profile was rejected. Correct it, then send it back to INFLUX.",
+        "locked": "After the profile is complete. The INFLUXX team then reviews it.",
+        "ready": "Your profile is complete: send it to INFLUXX for review.",
+        "pending": "Being reviewed by the INFLUXX team.",
+        "rejected": "Your profile was rejected. Correct it, then send it back to INFLUXX.",
         "fix": "Correct my profile"
       },
       "campaign": {
@@ -86,8 +86,8 @@
       }
     },
     "creator": {
-      "lead": "Open campaigns are already available to browse. A complete profile helps your INFLUX account manager to put you forward to brands.",
-      "welcome": "Discover the brands' campaigns; your INFLUX account manager can put you forward for the ones that suit you.",
+      "lead": "Open campaigns are already available to browse. A complete profile helps your INFLUXX account manager to put you forward to brands.",
+      "welcome": "Discover the brands' campaigns; your INFLUXX account manager can put you forward for the ones that suit you.",
       "profile": {
         "title": "Complete your profile",
         "text": "{percent, number}% complete. {count, plural, one {# detail left:} other {# details left:}}"
@@ -100,10 +100,10 @@
       },
       "publish": {
         "title": "Publish your profile",
-        "locked": "Once all the details are filled in. An INFLUX account manager then reviews it.",
-        "ready": "Your profile is complete: send it to INFLUX for review.",
-        "pending": "Under review: an INFLUX account manager is reading your profile.",
-        "rejected": "Your profile was rejected. Correct it, then send it back to INFLUX.",
+        "locked": "Once all the details are filled in. An INFLUXX account manager then reviews it.",
+        "ready": "Your profile is complete: send it to INFLUXX for review.",
+        "pending": "Under review: an INFLUXX account manager is reading your profile.",
+        "rejected": "Your profile was rejected. Correct it, then send it back to INFLUXX.",
         "fix": "Correct my profile"
       },
       "browse": {

@@ -14,15 +14,15 @@ describe("EC-44: content of internal.critical_alert", () => {
       auditReference: "4817",
       recoveryCodesLeft: null,
     });
-    expect(subject).toBe("INFLUX — Alerte critique / Critical alert");
+    expect(subject).toBe("INFLUXX — Alerte critique / Critical alert");
     const lines = text.split("\n").filter((line) => line !== "");
     expect(lines).toEqual([
-      "Alerte critique INFLUX",
+      "Alerte critique INFLUXX",
       "Connexion au compte de secours du backoffice.",
       "Le 9 octobre 2026 à 06:42:17 (UTC).",
       "Référence d'audit : 4817",
       "Consultez le registre d'audit du backoffice. Si cette connexion n'était pas prévue, traitez-la comme un incident de sécurité.",
-      "INFLUX critical alert",
+      "INFLUXX critical alert",
       "Sign-in to the backoffice break-glass account.",
       "On October 9, 2026 at 06:42:17 (UTC).",
       "Audit reference: 4817",

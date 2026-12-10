@@ -43,7 +43,7 @@ La colonne de 30 rem est l'artifice de la maquette sur poste. À l'écran, la co
 | ID | Section | Composant (C..) | Contenu, apparence, dimensions | Visibilité / condition | Maquette (état, sélecteur) | Critère | Test |
 |---|---|---|---|---|---|---|---|
 | E19.1-S01 | Garde | C67 | Sous le seuil, la coquille et la page ne sont pas montées ; au-dessus, montage normal | condition de §1 | provisoire, `.ph-shell` | E19.1-CA01 | E19.1-T01 |
-| E19.1-S02 | Bande | C57 | Environnement gras `tracking-overline` + « · INFLUX Backoffice » ; fond `feedback-warning-bg`, texte `feedback-warning-text`, filet `feedback-warning-border` hors production | toujours | provisoire, `.ph-band` | E19.1-CA02 | E19.1-T02 |
+| E19.1-S02 | Bande | C57 | Environnement gras `tracking-overline` + « · INFLUXX Backoffice » ; fond `feedback-warning-bg`, texte `feedback-warning-text`, filet `feedback-warning-border` hors production | toujours | provisoire, `.ph-band` | E19.1-CA02 | E19.1-T02 |
 | E19.1-S03 | Bande | C57 | Identité et rôle à droite, 12 px | toujours | provisoire, `.ph-band span:last-child` | E19.1-CA02 | E19.1-T02 |
 | E19.1-S04 | Corps | C02 | h1 20 px 700 `tracking-heading`, `tabindex="-1"` | toujours | provisoire, `.ph-h1` | E19.1-CA03 | E19.1-T02 |
 | E19.1-S05 | Corps | C67 | Phrase 14 px `text-secondary` | toujours | provisoire, `p.c2` | E19.1-CA03 | E19.1-T02 |
@@ -58,7 +58,7 @@ EN : aucun (D36). Clés : `apps/backoffice/src/messages/fr.ts`.
 
 | Élément | FR exact | EN | Clé existante ou « nouvelle » |
 |---|---|---|---|
-| S02 | LOCAL · INFLUX Backoffice | aucun | `shell.environment` + `brand` ; le mode d'envoi est écrit aujourd'hui dans cette bande (`Shell.tsx:222-224`) et absent de la maquette (Q04) |
+| S02 | LOCAL · INFLUXX Backoffice | aucun | `shell.environment` + `brand` ; le mode d'envoi est écrit aujourd'hui dans cette bande (`Shell.tsx:222-224`) et absent de la maquette (Q04) |
 | S03 | {Camille D.} · commercial | aucun | `shell.identity` (e-mail) : E04-Q07 |
 | S04 | Le backoffice se consulte sur un poste de travail | aucun | `shell.workstationOnly.title` |
 | S05 | Cet écran demande au moins 768 px de large. Sur téléphone, vos conversations et la file de validation seront disponibles à leur mise en service. | aucun | `shell.workstationOnly.body` (dit aussi « et 500 px de haut » : à garder, Q03) |

@@ -1,4 +1,4 @@
-# Landing page INFLUX : architecture et socle technique
+# Landing page INFLUXX : architecture et socle technique
 
 > **Statut :** étape 2 du plan validé par le fondateur le 2026-09-16. Décisions D1, D3, D4 et D28
 > tranchées par `architecte` (D4 conjointement avec `expert-ux`, qui confirme la correspondance des
@@ -505,7 +505,7 @@ langue, par exemple) sont autorisés dans `src/app/`.
 | 10 | Cas d'usage | `UseCasesSection.tsx` | Non |
 | 11 | Comment ça marche | `HowItWorksSection.tsx` | Non |
 | 12 | Tarifs transparents | `PricingSection.tsx` | Non |
-| 13 | Pourquoi INFLUX | `WhyInfluxSection.tsx` | Non |
+| 13 | Pourquoi INFLUXX | `WhyInfluxSection.tsx` | Non |
 | 14 | FAQ | `FaqSection.tsx` | Via `ui/Accordion` |
 | 15 | Appel final | `FinalCtaSection.tsx` | Non |
 | 16 | Formulaire en 3 étapes | `StartFormSection.tsx` + `StartFormSteps.tsx` | Étapes : oui |
@@ -688,7 +688,7 @@ le dépôt).
 3. **Textes** : uniquement `getTranslations` / `useTranslations` avec des clés typées, ou les props
    issues du module fictif. Clés en `camelCase`, groupées par bloc (`hero.title`,
    `pricing.example.contractAmount`). Aucun littéral, y compris dans `alt`, `aria-label`, `title`,
-   `placeholder`. Le nom « INFLUX » est lui aussi un message.
+   `placeholder`. Le nom « INFLUXX » est lui aussi un message.
 4. **Boutons sans lien** : `ui/Button.tsx` (type `button` par défaut). Pas d'attribut `disabled`
    (la maquette doit ressembler au rendu final), sauf indication contraire des wireframes. Aucun
    `onClick` en dehors des interactions de CA7. E-mail de contact, logos et entrées du pied de page :

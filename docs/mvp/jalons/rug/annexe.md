@@ -14,7 +14,7 @@ niveau et le commit. Le `wizard-visual.spec.ts` des fiches n'est pas créé : le
 | E07.4-T01 ; E07.5-T01, T02 | e2e, unitaire | 04 | Conditionnels, zone interne C24, aucun chiffre public ; dates de la langue, ordre, 12 mois, éléments attendus |
 | E07.6-T01 à T03 ; E07.7-T01 | e2e, axe | 05 | Récapitulatif, manques en liens, envoi unique ; D86 (profil non publié : pas d'envoi, CA2 refusé par l'API) ; RG85 ; page envoyée |
 | E12.1-T01, T02, T04 | e2e, base, unitaire | 06 | Trois groupes, états, motif, liens ; création sans profil publié (D86, CA2-bis) ; regroupement (`tests/campaign-view.test.ts`) |
-| E18.1-T01, T02, T05 | e2e, unitaire, axe | 07 | Cinq états, dates, historique, gestes du cycle, confirmation, pause d'INFLUX |
+| E18.1-T01, T02, T05 | e2e, unitaire, axe | 07 | Cinq états, dates, historique, gestes du cycle, confirmation, pause d'INFLUXX |
 | E08.1-T01, T02, T04 ; E08.2-T01 à T03 | e2e, unitaire, axe | 08 | Grille C48, nombre, tri, suite, plafond, vide ; fiche, notices, aucune prise de contact, « n'est plus ouverte » ; faits servis |
 | E18.1-T04 | e2e | 09 | Aperçu depuis E07.6 et E18, contenu servi par `creator-view` seul (RG102) |
 | RUG-T1 | unitaire | 02 à 09 | Clés réglementaires de S : FR et EN égales à celles d'avant le jalon (`tests/frozen-keys.test.ts`, `fixtures/frozen-keys-rug.json`) |
@@ -141,7 +141,7 @@ maquettes, ni capture (aucune produite). Corps de commit (`EC-RUG-02-n` à `09-n
 - **E07.1-5 (C41)** : chargement, indisponible, hors ligne, échec d'enregistrement (C25 et « Réessayer ») présents ; badge « Public » sur 1, 2, 3, 5 (B §2) ; pas de bascule « Aperçu » (EC-RUG-B-1). Segments `lg:hidden`, un seul `aria-current` ; focus sur le `h2` au changement d'étape, jamais au chargement (`Wizard.tsx` l. 130-135) ; pied en fin de DOM, fixe sous 768. Pied à 375 en EN (« Continue: Calendar and application » sur deux lignes) : rendu.
 - **E07.6, E07.7** : manques permanents, notice D86 par état, déclaration RG85 jamais cochée, refus serveur. `Envoyer` refusé : résumé focalisé et annoncé ; déclaration : case focalisée ; après envoi : `h1` focalisé (`CampaignSent.tsx` l. 51-54). Deux liens vers l'aperçu : voulu (B §3). P5.
 - **E12.1** : trois groupes, vide, chargement, indisponible, échec de création (`role=alert`), notice D86 ; « Corriger » au nom complet. P5.
-- **E18.1** : cinq états, pause d'INFLUX sans bouton, historique sans acteur ni montant. Clôture : bouton actif, case obligatoire (B, contre E18.1-CA15) ; focus rendu au résumé après « Annuler ». P1 à P4.
+- **E18.1** : cinq états, pause d'INFLUXX sans bouton, historique sans acteur ni montant. Clôture : bouton actif, case obligatoire (B, contre E18.1-CA15) ; focus rendu au résumé après « Annuler ». P1 à P4.
 - **E08.1** : chargement, vide, échec, interdit, trop de demandes, plafond, suite en échec, cartes closes sans lien, aucun filtre. J1, P6, T3.
 - **E08.2 et aperçu** : introuvable (réponse unique), échec, chargement, hors ligne, notices RG32 et RG40 sous la tête ; aperçu : bandeau avant le `h1`, rien de cliquable, niveaux de titres cohérents. J1, P7, T1, T2.
 

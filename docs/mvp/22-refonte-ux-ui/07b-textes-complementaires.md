@@ -131,7 +131,7 @@
 | proto-apercu | Conditions | Renvoi : bloc de E02b.1 repris par E15.1 |
 | proto-apercu | Délai habituel | Renvoi : bloc de E02b.1 repris par E15.1 |
 | proto-apercu | Droits d'usage | Clé existante `campaign.preview.rows` |
-| proto-apercu | Demander une sélection à l'équipe INFLUX | Clé existante `creator-search.request`, `creator-search.selectionRequest` |
+| proto-apercu | Demander une sélection à l'équipe INFLUXX | Clé existante `creator-search.request`, `creator-search.selectionRequest` |
 | proto-apercu | Rythme | Renvoi : bloc de E02b.1 repris par E15.1 |
 | proto-bo-listes | Profils et visuels | Groupe du rail (E04, C57) |
 | proto-bo-listes | Campagnes et sélections | Groupe du rail (E04, C57) |

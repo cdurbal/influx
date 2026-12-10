@@ -73,7 +73,7 @@ describe("parseLegalMarkdown: everything else stays as text", () => {
     ["a heading without a space", "#Title"],
     ["a numbered list", "1. first"],
     ["a list with a star", "* item"],
-    ["a link", "[INFLUX](https://example.test)"],
+    ["a link", "[INFLUXX](https://example.test)"],
     ["an automatic link", "<https://example.test>"],
     ["an image", "![x](https://example.test/x.png)"],
     ["inline code", "`code`"],

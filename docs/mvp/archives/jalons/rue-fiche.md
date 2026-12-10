@@ -22,7 +22,7 @@ destination mémorisée (A3, hors refonte) ; compteurs de relations et de messag
 5. Réponse identique quelle que soit l'adresse (RG46, RG113) ; aucun écran ne dit si un compte existe avant le code.
 6. CGU et consentement non pré-cochés, séparés par un filet (RG23), décochés au changement de porte et de langue
    (RG4, D66) ; 18 ans au créateur seul ; la marque n'envoie aucun champ hors `advertiserSignupBodySchema`.
-7. Ni taux, ni montant, ni net, ni « € », ni score côté membre (D11, D48, D78) ; « Votre commercial INFLUX » sans nom
+7. Ni taux, ni montant, ni net, ni « € », ni score côté membre (D11, D48, D78) ; « Votre commercial INFLUXX » sans nom
    avant attribution (RU-37).
 8. Chaque fonctionnalité « à préserver » du §1 des six fiches garde un test vert ; spec e2e adaptée dans le commit de
    la structure qu'elle lit ; FR et EN dans le même commit ; jamais un écran à moitié ancien (`R08` §1.4, §1.5).

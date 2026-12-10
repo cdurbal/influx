@@ -1,6 +1,6 @@
 // A campaign of a brand put in each of its six states (docs/mvp/09 RG3; jalons/l3c, commit 10, L3C-E3): written
 // through the API's own routes as the member's session does (the form is not under test here), then given the
-// state INFLUX alone gives, straight into the local stack by the migration role, as a decision would. The decider
+// state INFLUXX alone gives, straight into the local stack by the migration role, as a decision would. The decider
 // is a colleague seeded by the journey. Nothing here is an amount, a rate or a price.
 import type { Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
@@ -40,7 +40,7 @@ async function create(
  * A campaign of the signed-in brand in `state`. `decider` is an internal account (published, refused by it);
  * `refusal` is the reason of a `rejected` one. Published, paused and closed are written as a published entry and
  * its snapshot, in ONE statement (the state needs them, 0308), the snapshot holding the real creator view and its
- * SHA-256 as the publication writes them; a `paused` one reads as INFLUX's pause (0309).
+ * SHA-256 as the publication writes them; a `paused` one reads as INFLUXX's pause (0309).
  */
 export async function seedCampaignInState(
   page: Page,

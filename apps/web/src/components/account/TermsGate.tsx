@@ -4,7 +4,7 @@
 // before any page of the space while a version in force waits for acceptance, on the layout of the entry (C50, wide,
 // its card from 640 px, no navigation). It shows EXACTLY the version whose `id` the acceptance sends (RG24), in the
 // language served (RG25). Refusing signs out WITHOUT deleting the account; the rights of the person stay reachable from
-// here (J7 A3: "mes préférences", "mes données"), and the privacy policy says how to write to INFLUX.
+// here (J7 A3: "mes préférences", "mes données"), and the privacy policy says how to write to INFLUXX.
 import type { TermsToAccept } from "@influx/contracts/account";
 import type { CurrentTermsResponse } from "@influx/contracts/terms";
 import { useLocale, useTranslations } from "next-intl";

@@ -1,4 +1,4 @@
-// L3F commit 05 — the request for a selection by the INFLUX team, 0325 (jalons/l3f/05.md; l3f-fiche.md
+// L3F commit 05 — the request for a selection by the INFLUXX team, 0325 (jalons/l3f/05.md; l3f-fiche.md
 // invariants 4, 6, 10, 11, 15; jalons/l3f/modele.md §1, §6; 10 RG61, CA39, CA64; 15 queue 9; D45).
 //   L3F-T5  the door in the catalogue (EXECUTE for the brand alone, nothing of the outbox, matching nor
 //           a campaign table), the rights of its owner and of the erasure, none for a member (T2,
@@ -389,7 +389,7 @@ const CATEGORIES = [
 
 const NOTICE = {
   language: "en",
-  title: "Your data held by INFLUX",
+  title: "Your data held by INFLUXX",
   categories: Object.fromEntries(
     CATEGORIES.map((key) => [key, `Purpose and retention of ${key}`]),
   ),

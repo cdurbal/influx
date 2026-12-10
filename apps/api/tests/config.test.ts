@@ -91,7 +91,7 @@ function deployedApiEnv(
     INFLUX_ENV: environment,
     BREVO_MODE: "live",
     BREVO_API_KEY: "xkeysib-deployed-like-value",
-    BREVO_SENDER_TRANSACTIONAL: "no-reply@tx.influx.example",
+    BREVO_SENDER_TRANSACTIONAL: "no-reply@tx.influxx-app.com",
     SUPABASE_URL: HOSTED_SUPABASE_URL,
     R2_ENDPOINT: DEPLOYED_R2_ENDPOINT,
     R2_ACCESS_KEY_ID: "api-r2-access-key-id",
@@ -102,7 +102,7 @@ function deployedApiEnv(
     OPS_DATABASE_URL: hostedUrl("influx_ops_login"),
     BREVO_WEBHOOK_PATH_TOKEN_CURRENT: "p".repeat(43),
     BREVO_WEBHOOK_SECRET_CURRENT: "s".repeat(43),
-    OPS_ALERT_RECIPIENTS: "ops@influx.example",
+    OPS_ALERT_RECIPIENTS: "ops@influxx-app.com",
   };
 }
 
@@ -115,7 +115,7 @@ function deployedWorkerEnv(
     INFLUX_ENV: environment,
     BREVO_MODE: "live",
     BREVO_API_KEY: "xkeysib-worker-deployed-like-value",
-    BREVO_SENDER_TRANSACTIONAL: "no-reply@tx.influx.example",
+    BREVO_SENDER_TRANSACTIONAL: "no-reply@tx.influxx-app.com",
     SYNC_MODE: "live",
     SUPABASE_URL: HOSTED_SUPABASE_URL,
     SUPABASE_SECRET_KEY: TEST_SUPABASE_SECRET_KEY,
@@ -126,7 +126,7 @@ function deployedWorkerEnv(
     WORKER_DATABASE_URL: hostedUrl("influx_worker_login"),
     OPS_DATABASE_URL: hostedUrl("influx_ops_login"),
     PRIVACY_DATABASE_URL: hostedUrl("influx_privacy_login"),
-    OPS_ALERT_RECIPIENTS: "ops@influx.example",
+    OPS_ALERT_RECIPIENTS: "ops@influxx-app.com",
     INFLUX_PUBLIC_SITE_URL: WEB_ORIGIN,
     INFLUX_PUBLIC_BACKOFFICE_URL: BACKOFFICE_ORIGIN,
     INFLUX_API_INTERNAL_URL: "http://api.railway.internal:3100",
@@ -199,11 +199,11 @@ describe("api configuration", () => {
   it("normalises a public origin as a browser serialises it (03 §6.4 A4)", () => {
     const config = loadApiConfig({
       ...VALID_API_ENV,
-      INFLUX_PUBLIC_SITE_URL: "HTTPS://Influx.Example:443/",
+      INFLUX_PUBLIC_SITE_URL: "HTTPS://Influxx-App.Com:443/",
       INFLUX_PUBLIC_BACKOFFICE_URL: "http://localhost:3001",
     });
     expect(config.publicOrigins).toEqual({
-      web: "https://influx.example",
+      web: "https://influxx-app.com",
       backoffice: "http://localhost:3001",
     });
   });
@@ -295,12 +295,15 @@ describe("api configuration", () => {
     ],
     [
       "a public origin with a path",
-      { ...VALID_API_ENV, INFLUX_PUBLIC_SITE_URL: "https://influx.example/fr" },
+      {
+        ...VALID_API_ENV,
+        INFLUX_PUBLIC_SITE_URL: "https://influxx-app.com/fr",
+      },
       "INFLUX_PUBLIC_SITE_URL must be an http(s) origin, without path, query or credentials",
     ],
     [
       "a public origin that is not a URL",
-      { ...VALID_API_ENV, INFLUX_PUBLIC_SITE_URL: "influx.example" },
+      { ...VALID_API_ENV, INFLUX_PUBLIC_SITE_URL: "influxx-app.com" },
       "INFLUX_PUBLIC_SITE_URL must be an http(s) origin",
     ],
     [
@@ -528,9 +531,9 @@ describe("api configuration", () => {
     const REDIRECT = {
       ...VALID_API_ENV,
       BREVO_MODE: "redirect",
-      BREVO_TEST_RECIPIENTS: "team@influx.example",
+      BREVO_TEST_RECIPIENTS: "team@influxx-app.com",
       BREVO_API_KEY: "xkeysib-test-account-value",
-      BREVO_SENDER_TRANSACTIONAL: "no-reply@tx.influx.example",
+      BREVO_SENDER_TRANSACTIONAL: "no-reply@tx.influxx-app.com",
     };
 
     it("accepts the local double on a loopback host in development", () => {
@@ -541,7 +544,7 @@ describe("api configuration", () => {
       expect(config.brevoTransport).toEqual({
         apiKey: "xkeysib-test-account-value",
         baseUrl: "http://127.0.0.1:4010/v3",
-        senderTransactional: "no-reply@tx.influx.example",
+        senderTransactional: "no-reply@tx.influxx-app.com",
       });
     });
 
@@ -732,7 +735,7 @@ describe("worker configuration", () => {
       INFLUX_PUBLIC_BACKOFFICE_URL: "http://localhost:3001",
       INFLUX_API_INTERNAL_URL: "http://127.0.0.1:3100",
       OPS_ALERT_RECIPIENTS:
-        "Ops@Influx.example, dev@influx.example,ops@influx.example",
+        "Ops@Influxx-app.com, dev@influxx-app.com,ops@influxx-app.com",
     });
     expect(config.probe).toEqual({
       web: "http://localhost:3000",
@@ -740,7 +743,7 @@ describe("worker configuration", () => {
       api: "http://127.0.0.1:3100",
     });
     expect(config.alerting).toEqual({
-      onCallRecipients: ["ops@influx.example", "dev@influx.example"],
+      onCallRecipients: ["ops@influxx-app.com", "dev@influxx-app.com"],
     });
   });
 
@@ -924,9 +927,9 @@ describe("worker configuration", () => {
     const REDIRECT = {
       ...VALID_WORKER_ENV,
       BREVO_MODE: "redirect",
-      BREVO_TEST_RECIPIENTS: "team@influx.example",
+      BREVO_TEST_RECIPIENTS: "team@influxx-app.com",
       BREVO_API_KEY: "xkeysib-worker-test-account-value",
-      BREVO_SENDER_TRANSACTIONAL: "no-reply@tx.influx.example",
+      BREVO_SENDER_TRANSACTIONAL: "no-reply@tx.influxx-app.com",
     };
 
     it("reads the key, the double, the sender and the suppression list of the worker", () => {
@@ -939,7 +942,7 @@ describe("worker configuration", () => {
       ).toEqual({
         apiKey: "xkeysib-worker-test-account-value",
         baseUrl: "http://127.0.0.1:4010/v3",
-        senderTransactional: "no-reply@tx.influx.example",
+        senderTransactional: "no-reply@tx.influxx-app.com",
         suppressionListId: 7,
       });
     });
@@ -1095,12 +1098,12 @@ const API_DEPLOYED_CASES: readonly DeployedCase[] = [
   ],
   [
     "Brevo redirect (T17.6)",
-    { BREVO_MODE: "redirect", BREVO_TEST_RECIPIENTS: "team@influx.example" },
+    { BREVO_MODE: "redirect", BREVO_TEST_RECIPIENTS: "team@influxx-app.com" },
     "BREVO_MODE must be live in a deployed environment",
   ],
   [
     "BREVO_TEST_RECIPIENTS set next to live: refused, never ignored (T17.6)",
-    { BREVO_TEST_RECIPIENTS: "team@influx.example" },
+    { BREVO_TEST_RECIPIENTS: "team@influxx-app.com" },
     "BREVO_TEST_RECIPIENTS is refused in a deployed environment (development only)",
   ],
   [
@@ -1118,12 +1121,12 @@ const API_DEPLOYED_CASES: readonly DeployedCase[] = [
   ],
   [
     "an http public origin of the site",
-    { INFLUX_PUBLIC_SITE_URL: "http://influx.example" },
+    { INFLUX_PUBLIC_SITE_URL: "http://influxx-app.com" },
     "INFLUX_PUBLIC_SITE_URL must be an https origin in a deployed environment",
   ],
   [
     "an http public origin of the backoffice",
-    { INFLUX_PUBLIC_BACKOFFICE_URL: "http://bo.influx.example" },
+    { INFLUX_PUBLIC_BACKOFFICE_URL: "http://bo.influxx-app.com" },
     "INFLUX_PUBLIC_BACKOFFICE_URL must be an https origin in a deployed environment",
   ],
   [
@@ -1181,12 +1184,12 @@ const WORKER_DEPLOYED_CASES: readonly DeployedCase[] = [
   ],
   [
     "NON_PRODUCTION_RECIPIENT_ALLOWLIST set: refused, never ignored (T17.7)",
-    { NON_PRODUCTION_RECIPIENT_ALLOWLIST: "influx.example" },
+    { NON_PRODUCTION_RECIPIENT_ALLOWLIST: "influxx-app.com" },
     "NON_PRODUCTION_RECIPIENT_ALLOWLIST is refused in a deployed environment (development only)",
   ],
   [
     "BREVO_TEST_RECIPIENTS set: refused, never ignored (T17.6)",
-    { BREVO_TEST_RECIPIENTS: "team@influx.example" },
+    { BREVO_TEST_RECIPIENTS: "team@influxx-app.com" },
     "BREVO_TEST_RECIPIENTS is refused in a deployed environment (development only)",
   ],
   [
@@ -1226,7 +1229,7 @@ const WORKER_DEPLOYED_CASES: readonly DeployedCase[] = [
   ],
   [
     "an http public origin of the site to probe",
-    { INFLUX_PUBLIC_SITE_URL: "http://influx.example" },
+    { INFLUX_PUBLIC_SITE_URL: "http://influxx-app.com" },
     "INFLUX_PUBLIC_SITE_URL must be an https origin in a deployed environment",
   ],
   [
@@ -1277,7 +1280,7 @@ describe.each(DEPLOYED)(
         backoffice: BACKOFFICE_ORIGIN,
         api: "http://api.railway.internal:3100",
       });
-      expect(config.alerting.onCallRecipients).toEqual(["ops@influx.example"]);
+      expect(config.alerting.onCallRecipients).toEqual(["ops@influxx-app.com"]);
     });
 
     // D70 end-of-work review (S1): a .env.local half on the local stack never starts.
@@ -1389,20 +1392,20 @@ describe("T17 in development: locks 2 and 3 kept (D70)", () => {
     const config = loadWorkerConfig({
       ...VALID_WORKER_ENV,
       BREVO_MODE: "redirect",
-      BREVO_TEST_RECIPIENTS: "team@influx.example",
+      BREVO_TEST_RECIPIENTS: "team@influxx-app.com",
       BREVO_API_KEY: "xkeysib-double-key",
-      BREVO_SENDER_TRANSACTIONAL: "no-reply@tx.influx.example",
+      BREVO_SENDER_TRANSACTIONAL: "no-reply@tx.influxx-app.com",
       BREVO_API_BASE_URL: "http://127.0.0.1:4010/v3",
       SYNC_MODE: "live",
-      NON_PRODUCTION_RECIPIENT_ALLOWLIST: "influx.example",
+      NON_PRODUCTION_RECIPIENT_ALLOWLIST: "influxx-app.com",
     });
     expect(config.brevo).toEqual({
       mode: "redirect",
-      testRecipients: ["team@influx.example"],
+      testRecipients: ["team@influxx-app.com"],
     });
     expect(config.sync.recipientFilter).toEqual({
       kind: "allowlist",
-      domains: ["influx.example"],
+      domains: ["influxx-app.com"],
     });
   });
 
@@ -1482,7 +1485,7 @@ describe("process start", () => {
     (environment) => {
       const result = start("main.ts", {
         ...deployedApiEnv(environment),
-        BREVO_TEST_RECIPIENTS: "team@influx.example",
+        BREVO_TEST_RECIPIENTS: "team@influxx-app.com",
       });
       expect(result.status).toBe(1);
       expect(result.stdout).toContain(

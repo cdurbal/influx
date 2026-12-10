@@ -318,7 +318,7 @@ function WithdrawalDialog({ withdrawal }: { withdrawal: CampaignWithdrawal }) {
 
 /**
  * What the brand is told while its profile is not published (E12-Q4, D86): it can prepare, and send once the profile is
- * published; the way to complete it for a draft or a refused profile, none while INFLUX reads it or for a suspended one.
+ * published; the way to complete it for a draft or a refused profile, none while INFLUXX reads it or for a suspended one.
  */
 function ProfileNotice({
   notice,

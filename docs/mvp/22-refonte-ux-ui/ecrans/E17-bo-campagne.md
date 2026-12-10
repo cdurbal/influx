@@ -72,7 +72,7 @@ Backoffice en français seul : `messages/fr.ts` (D36 ouverte) ; EN vaut « D36 �
 | S07 | Voir ce que voit un créateur | D36 | nouvelle |
 | S08 | Consultation enregistrée à votre nom, à {heure}. | D36 | `campaignRecord.journaled` (avec la date) |
 | S09 | À traiter · Campagne à valider · Campagnes à valider · soumise le {date} · échéance le {date} · libre | D36 | `queue.campaigns` ; reste nouveau |
-| S10 | Rien à traiter : la campagne est ouverte aux créateurs, candidatures jusqu'au {date}. · En pause depuis le {date} à {heure}, à la demande de la marque : aucune candidature n'est acceptée ; les échanges déjà ouverts ne sont pas touchés. · Close le {date} : elle ne se rouvre pas. Aucune donnée n'est effacée. | D36 | nouvelle ; variante « INFLUX » à écrire |
+| S10 | Rien à traiter : la campagne est ouverte aux créateurs, candidatures jusqu'au {date}. · En pause depuis le {date} à {heure}, à la demande de la marque : aucune candidature n'est acceptée ; les échanges déjà ouverts ne sont pas touchés. · Close le {date} : elle ne se rouvre pas. Aucune donnée n'est effacée. | D36 | nouvelle ; variante « INFLUXX » à écrire |
 | S11 | version {n} lue des créateurs | D36 | `cycle.snapshotValue` |
 | S12 à S15 | L'offre · Titre · Résumé public · Brief · Produit · Le travail attendu · Livrables · Droits d'usage · Exclusivité · Délai de relecture · Pour qui · Pays de l'audience · Langues · Thèmes · Tranches d'audience · Calendrier · Candidatures jusqu'au · Contenu à remettre le · Publication · du {date} au {date} · Plafond de candidatures · aucun | D36 | `campaignReview.facts.*`, `periodRange` |
 | S16 | Historique des décisions et des interventions · Du plus récent au plus ancien. Les commentaires internes et les avis ne sont pas repris ici. · {qui} a corrigé un champ — {champ} : {avant}, puis {après} — motif : {motif}. · {qui} a publié la campagne. · La marque a soumis la campagne : en attente de décision. · {qui} a créé la campagne pour la marque. · {qui} a mis la campagne en pause — motif : {motif}. · {qui} a clos la campagne — motif : {motif}. | D36 | `campaignRecord.history.*` à reformuler |
@@ -103,7 +103,7 @@ Backoffice en français seul : `messages/fr.ts` (D36 ouverte) ; EN vaut « D36 �
 - **E17.1-CA09** L'historique garde décisions, seconds avis, interventions, motifs, valeurs avant et après hors montants, tranches et devise, retards dits.
 - **E17.1-CA10** Aucune somme, devise, total ou commission ; le budget est le seul libellé de tranche (D48, D78).
 - **E17.1-CA11** Une correction n'est possible que dans les états admis par la base ; un seul champ, valeur actuelle montrée, motif obligatoire, commentaire pour « Autre ».
-- **E17.1-CA12** Pause et reprise exigent un motif et informent la marque ; une pause d'INFLUX n'est reprise que par un agent.
+- **E17.1-CA12** Pause et reprise exigent un motif et informent la marque ; une pause d'INFLUXX n'est reprise que par un agent.
 - **E17.1-CA13** La clôture exige la case, un motif, et n'offre plus aucun geste ensuite.
 - **E17.1-CA14** Alertes, doublon, compte vérifié, campagnes publiées restent lisibles.
 - **E17.1-CA15** axe sans violation à 768, 1 024, 1 280, 1 440 ; page sans débordement ; C67 sous 768 px.
@@ -142,7 +142,7 @@ Données requises :
 | Budget : libellé de tranche | Oui, `budgetBandLabelKey` | aucun ; devise non servie |
 | Tous les autres champs | Oui | aucun |
 
-Hors lot (Lot 4 ou 5) : candidatures, proposition INFLUX, alerte « 7 jours sans candidature ».
+Hors lot (Lot 4 ou 5) : candidatures, proposition INFLUXX, alerte « 7 jours sans candidature ».
 
 ## 9. Contradictions, manques et décisions
 Transverses : X11 (`bo-band`), X13. Reprendre E06-Q10, Q14, Q18 par analogie.

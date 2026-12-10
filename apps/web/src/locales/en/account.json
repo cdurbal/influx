@@ -1,14 +1,14 @@
 {
   "meta": {
-    "hub": "My account — INFLUX",
-    "details": "My details — INFLUX",
-    "profile": "My profile — INFLUX",
-    "profilePreview": "My profile preview — INFLUX",
-    "preferences": "My communication preferences — INFLUX",
-    "sessions": "My sessions — INFLUX",
-    "data": "My data — INFLUX"
+    "hub": "My account — INFLUXX",
+    "details": "My details — INFLUXX",
+    "profile": "My profile — INFLUXX",
+    "profilePreview": "My profile preview — INFLUXX",
+    "preferences": "My communication preferences — INFLUXX",
+    "sessions": "My sessions — INFLUXX",
+    "data": "My data — INFLUXX"
   },
-  "brand": "INFLUX",
+  "brand": "INFLUXX",
   "hub": {
     "title": "My account",
     "back": "My account",
@@ -43,7 +43,7 @@
   },
   "details": {
     "title": "My details",
-    "lead": "The details of your account. Your INFLUX account manager and our emails use them.",
+    "lead": "The details of your account. Your INFLUXX account manager and our emails use them.",
     "privacy": "How we use these details",
     "country": {
       "label": "Country",
@@ -63,7 +63,7 @@
       "label": "Trading name",
       "help": "The name creators read is changed in your brand profile.",
       "edit": "Edit in my profile",
-      "pending": "New name awaiting review by the INFLUX team: “{name}”."
+      "pending": "New name awaiting review by the INFLUXX team: “{name}”."
     },
     "saving": "Saving…",
     "messages": {
@@ -178,7 +178,7 @@
       "accountSettings": "by you, from your space",
       "unsubscribeLink": "through an unsubscribe link in an email",
       "prospectionOptOut": "through an opt-out from our prospecting tool",
-      "influx": "by the INFLUX team, at your request",
+      "influx": "by the INFLUXX team, at your request",
       "dataRequest": "following a request about your data"
     },
     "withdraw": "Withdraw my consent",
@@ -264,7 +264,7 @@
     "export": {
       "title": "Export my data",
       "text": "You receive a readable file with the data we hold about you.",
-      "how": "A member of the INFLUX team approves your request, then the file appears here: you download it after a code sent to your address. It is never sent to you by email.",
+      "how": "A member of the INFLUXX team approves your request, then the file appears here: you download it after a code sent to your address. It is never sent to you by email.",
       "action": "Export",
       "open": "An export request is already in progress: follow it above."
     },
@@ -320,7 +320,7 @@
   },
   "terms": {
     "title": "The terms of use have changed",
-    "lead": "To keep using INFLUX, read and then accept the new version ({label}), in force since {date}.",
+    "lead": "To keep using INFLUXX, read and then accept the new version ({label}), in force since {date}.",
     "documentLabel": "Terms of use, version {label}",
     "fallback": "This version doesn't exist in English yet: here is the version in force.",
     "loading": "Loading the terms of use…",

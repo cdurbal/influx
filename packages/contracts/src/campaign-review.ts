@@ -421,7 +421,7 @@ export const campaignCycleSchema = z.strictObject({
   updatedAt: instantSchema,
   firstPublishedAt: instantSchema.nullable(),
   pausedAt: instantSchema.nullable(),
-  /** Who paused it: the brand may resume its own pause, never INFLUX's (modele §5). */
+  /** Who paused it: the brand may resume its own pause, never INFLUXX's (modele §5). */
   pauseOrigin: z.enum(["brand", "influx"]).nullable(),
   closedAt: instantSchema.nullable(),
   /** The commercial responsible, named at the publication (RG6, CA63). */

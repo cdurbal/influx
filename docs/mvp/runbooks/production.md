@@ -535,7 +535,7 @@ restent bloquées.
 ## 11. Invitation interne : lien hors e-mail, révocation
 
 Une invitation interne est créée **par un `admin`** (`POST /v1/bo/internal-invitations`, écran
-d'équipe du backoffice, `15` RG99, D54). **Aucun e-mail d'INFLUX n'est envoyé** (EC-J8-3, D35) :
+d'équipe du backoffice, `15` RG99, D54). **Aucun e-mail d'INFLUXX n'est envoyé** (EC-J8-3, D35) :
 
 1. Le lien d'activation (`https://<backoffice>/activation#<jeton>`) n'est affiché **qu'à la création**
    ; seul son SHA-256 est conservé, il est à usage unique et sa validité est de 72 h. Le jeton est

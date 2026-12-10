@@ -37,7 +37,7 @@ const BRAND = { level: "brand_verified", networkName: null } as const;
 
 function bodyOf(email: ReturnType<typeof renderBadgeNoticeEmail>) {
   return {
-    sender: { name: "INFLUX", email: "no-reply@tx.influx.example" },
+    sender: { name: "INFLUXX", email: "no-reply@tx.influxx-app.com" },
     to: [{ email: "lena@example.test" }],
     subject: email.subject,
     htmlContent: email.html,
@@ -105,10 +105,10 @@ describe("the closed lists, in both languages (modele §2, annex textes.md)", ()
     const fr = french.email.badgeNotice.revoked.reason;
     const en = english.email.badgeNotice.revoked.reason;
     expect(fr.influx_error).toBe(
-      "INFLUX a accordé ce badge par erreur. Vous n'y êtes pour rien et nous vous présentons nos excuses.",
+      "INFLUXX a accordé ce badge par erreur. Vous n'y êtes pour rien et nous vous présentons nos excuses.",
     );
     expect(en.influx_error).toBe(
-      "INFLUX granted this badge by mistake. You are not at fault, and we apologise.",
+      "INFLUXX granted this badge by mistake. You are not at fault, and we apologise.",
     );
     expect(fr.forged_evidence).toBe(
       "Une pièce ou une information fournie pour cette vérification s'est révélée inexacte.",
@@ -171,13 +171,13 @@ describe("what is written", () => {
       "Votre badge Marque vérifiée a expiré",
     ]);
     expect(fr[0]?.text).toContain(
-      "Votre badge « Marque vérifiée » arrive à échéance le 1 février 2027. Redemandez la vérification depuis votre espace INFLUX pour le conserver.",
+      "Votre badge « Marque vérifiée » arrive à échéance le 1 février 2027. Redemandez la vérification depuis votre espace INFLUXX pour le conserver.",
     );
     expect(fr[1]?.text).toContain(
       "Il reste affiché avec sa date jusqu'au 3 mars 2027.",
     );
     expect(fr[2]?.text).toContain(
-      "Vous pouvez redemander la vérification depuis votre espace INFLUX.",
+      "Vous pouvez redemander la vérification depuis votre espace INFLUXX.",
     );
     const en = [
       render("en", BRAND, { kind: "expiry_reminder", expiresAt: EXPIRES_AT }),
@@ -193,7 +193,7 @@ describe("what is written", () => {
       "Your Brand verified badge has expired",
     ]);
     expect(en[0]?.text).toContain(
-      'Your "Brand verified" badge expires on February 1, 2027. Request verification again from your INFLUX space to keep it.',
+      'Your "Brand verified" badge expires on February 1, 2027. Request verification again from your INFLUXX space to keep it.',
     );
   });
 
@@ -296,7 +296,7 @@ describe("what is written", () => {
         },
       }).text,
     ).toContain(
-      "After review, the decision stands for its original reason: INFLUX granted this badge by mistake.",
+      "After review, the decision stands for its original reason: INFLUXX granted this badge by mistake.",
     );
     expect(
       render("fr", AUDIENCE, {
@@ -304,7 +304,7 @@ describe("what is written", () => {
         outcome: { code: "new_request_needed" },
       }).text,
     ).toContain(
-      "vous pouvez déposer une nouvelle demande depuis votre espace INFLUX.",
+      "vous pouvez déposer une nouvelle demande depuis votre espace INFLUXX.",
     );
     const other = render("en", AUDIENCE, {
       kind: "dispute_outcome",
@@ -314,7 +314,7 @@ describe("what is written", () => {
       },
     });
     expect(other.text).toContain(
-      "After review, the decision stands. The message from the INFLUX team:",
+      "After review, the decision stands. The message from the INFLUXX team:",
     );
     expect(other.text).toContain("Please send a fresh screenshot.");
     expect(
@@ -323,7 +323,7 @@ describe("what is written", () => {
         outcome: { code: "decision_overturned", restoredAt: RESTORED_AT },
       }).text,
     ).toContain(
-      "INFLUX revient sur sa décision et vous présente ses excuses : votre badge « Audience vérifiée — Instagram » est accordé à la date du 9 novembre 2026.",
+      "INFLUXX revient sur sa décision et vous présente ses excuses : votre badge « Audience vérifiée — Instagram » est accordé à la date du 9 novembre 2026.",
     );
   });
 
@@ -335,23 +335,23 @@ describe("what is written", () => {
     expect(
       render("fr", account, { kind: "reconfirm_required" }).text,
     ).toContain(
-      "Vous avez modifié l'identifiant de votre compte TikTok. Pour conserver votre badge, refaites la preuve de propriété depuis votre espace INFLUX.",
+      "Vous avez modifié l'identifiant de votre compte TikTok. Pour conserver votre badge, refaites la preuve de propriété depuis votre espace INFLUXX.",
     );
     expect(
       render("en", account, { kind: "reconfirm_required" }).text,
     ).toContain(
-      "You changed the handle of your TikTok account. To keep your badge, prove ownership again from your INFLUX space.",
+      "You changed the handle of your TikTok account. To keep your badge, prove ownership again from your INFLUXX space.",
     );
     const creator = render("fr", account, { kind: "agent_opened_notice" });
     expect(creator.subject).toBe(
-      "Votre commercial INFLUX a lancé votre vérification",
+      "Votre commercial INFLUXX a lancé votre vérification",
     );
     expect(creator.text).toContain(
-      "Votre commercial INFLUX a lancé la vérification de votre compte TikTok. Retrouvez dans votre espace INFLUX le code à publier.",
+      "Votre commercial INFLUXX a lancé la vérification de votre compte TikTok. Retrouvez dans votre espace INFLUXX le code à publier.",
     );
     const brand = render("en", BRAND, { kind: "agent_opened_notice" });
     expect(brand.text).toContain(
-      "Your INFLUX salesperson started the verification of your brand. If anything is needed from you, it is shown in your INFLUX space.",
+      "Your INFLUXX salesperson started the verification of your brand. If anything is needed from you, it is shown in your INFLUXX space.",
     );
     expect(brand.text).not.toMatch(/code/i);
   });

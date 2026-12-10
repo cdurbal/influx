@@ -1,4 +1,4 @@
-// L3G commit 10 — L3G-T10: queue 9 of the backoffice, « sélection par l'équipe INFLUX », its routes under
+// L3G commit 10 — L3G-T10: queue 9 of the backoffice, « sélection par l'équipe INFLUXX », its routes under
 // /v1/bo/team-selection/entries (docs/mvp/10 RG61, RG84; 15 RG26 to RG28, RG33, RG34, RG36, C1 to C3, C5, AL23;
 // 17b I13; 18 T14, TM12.5; D45, D46, D48, D78; jalons/l3g/modele.md §5, §8; l3g-fiche invariants 8, 11, 12, 14).
 // Through fastify.inject(), straight to apps/api, the four doors of 0330 behind them, as an agent, a second
@@ -587,7 +587,7 @@ describe("L3G-T10 the closure takes a reason of the closed list, the note for `o
         note: "  a note of ten characters  ",
       }).success,
     ).toBe(true);
-    const note = "The brand asks for something INFLUX does not do.";
+    const note = "The brand asks for something INFLUXX does not do.";
     const closed = await post(agent.session, `${ENTRIES}/${id}/close`, {
       reasonCode: "other",
       note: `  ${note}  `,

@@ -46,10 +46,10 @@ API existantes : `GET /v1/open-campaigns/:id` (marque entière dans `brand`) ; `
 | E05b.1-S05 | En-tête | C68 | « {secteur} · {pays} », secondaire, à droite du badge ou dessous | secteur servi | `.hero__meta span` | E05b.1-CA02 | E05b.1-T01 |
 | E05b.1-S06 | En-tête | C68 | Accroche d'une phrase, secondaire | non servie (E05b-Q4) | `.hero__id > .c2` | E05b.1-CA02 | E05b.1-T01 |
 | E05b.1-S07 | En bref | C35 | `h2` masqué, encadré 4 cases (651,6 × 103,2) ; 2 × 2 sous 640 px | toujours | `.keyfig` | E05b.1-CA04 | E05b.1-T04 |
-| E05b.1-S08 | En bref | C35 | Case 1 : `badge-check` 28 px, « Marque vérifiée par INFLUX » | badge servi | `.keyfig .ver` | E05b.1-CA03 | E05b.1-T04 |
+| E05b.1-S08 | En bref | C35 | Case 1 : `badge-check` 28 px, « Marque vérifiée par INFLUXX » | badge servi | `.keyfig .ver` | E05b.1-CA03 | E05b.1-T04 |
 | E05b.1-S09 | En bref | C35 | Case 2 : nombre, « campagnes ouvertes » | E05b-Q2 | `.keyfig > div` 2 | E05b.1-CA05 | E05b.1-T04 |
 | E05b.1-S10 | En bref | C35 | Case 3 : tranche, « personnes » | `companySize` servi | `.keyfig > div` 3 | E05b.1-CA04 | E05b.1-T04 |
-| E05b.1-S11 | En bref | C35 | Case 4 : année, « sur INFLUX depuis » | non servie (E05b-Q4) | `.keyfig > div` 4 | E05b.1-CA04 | E05b.1-T04 |
+| E05b.1-S11 | En bref | C35 | Case 4 : année, « sur INFLUXX depuis » | non servie (E05b-Q4) | `.keyfig > div` 4 | E05b.1-CA04 | E05b.1-T04 |
 | E05b.1-S12 | Ce qui vous concerne | C36 | `h2` masqué, une ligne par fait : icône 24 px, texte 600, précision `text-sm` secondaire ; écart 24 px | un fait servi (E05b-Q3) | `.reasons li` | E05b.1-CA06 | E05b.1-T02 |
 | E05b.1-S13 | Ce qui vous concerne | C36 | Icône `info` et phrase « ce n'est pas un score », `text-xs` | avec S12 | `.reasons + p` | E05b.1-CA06 | E05b.1-T02 |
 | E05b.1-S14 | Présentation | C26 | `h2`, texte max 40rem, quatre lignes | présentation servie | `#bio` | E05b.1-CA07 | E05b.1-T03 |
@@ -69,7 +69,7 @@ API existantes : `GET /v1/open-campaigns/:id` (marque entière dans `brand`) ; `
 | E05b.1-S28 | Téléphone | C39 | Barre fixe : « 2 campagnes ouvertes », échéance, bouton principal « Voir » (40 px) vers S16 | sous 1024 px | `.mbar` | E05b.1-CA12 | E05b.1-T05 |
 | E05b.2-S01 | Aperçu | C66 | Bandeau : icône `eye`, texte 600 puis phrase, contour tireté `info`, fond `info`, `radius-md`, rembourrage 12 × 16 | version soumise | soumise `.preview` | E05b.2-CA01 | E05b.2-T01 |
 | E05b.2-S02 | Façon de travailler | C07 | Ligne « Site web » : domaine en texte | agents seulement | soumise `dt` Site web | E05b.2-CA02 | E05b.2-T02 |
-| E05b.2-S03 | Façon de travailler | C14 | Badge interne `eye-off`, « visible des agents INFLUX seulement » | avec S02 | soumise `.layer--internal` | E05b.2-CA02 | E05b.2-T02 |
+| E05b.2-S03 | Façon de travailler | C14 | Badge interne `eye-off`, « visible des agents INFLUXX seulement » | avec S02 | soumise `.layer--internal` | E05b.2-CA02 | E05b.2-T02 |
 | E05b.2-S04 | Page | C40 | Toutes les zones de E05b.1 sur les valeurs soumises | hors S01 de E05b.1, S12, S25 à S28 : E05b-Q7 | soumise, page entière | E05b.2-CA03 | E05b.2-T01 |
 
 ## 4. Textes
@@ -84,14 +84,14 @@ Clés dans `apps/web/src/locales/{fr,en}/campaign.json` (espace `campaign`) et `
 | S05 | {secteur} · {pays} | — | `reference.sector`, pays |
 | S06 | {accroche} | — | aucune donnée |
 | S07 | En bref ; La marque en bref | à écrire (expert-marketing) | nouvelles |
-| S08 | Marque vérifiée par INFLUX | à écrire (expert-marketing) | nouvelle |
+| S08 | Marque vérifiée par INFLUXX | à écrire (expert-marketing) | nouvelle |
 | S09 | {n} ; campagnes ouvertes | à écrire (expert-marketing) | nouvelle (ICU) |
 | S10 | 11–50 ; personnes | à écrire (expert-marketing) | existante `brandProfile.companySize.11_50` « 11 à 50 personnes » |
-| S11 | {année} ; sur INFLUX depuis | à écrire (expert-marketing) | nouvelle, donnée absente |
+| S11 | {année} ; sur INFLUXX depuis | à écrire (expert-marketing) | nouvelle, donnée absente |
 | S12 | Ce qui vous concerne | à écrire (expert-marketing) | nouvelle |
 | S12 | Elle recherche votre thématique : {thème} ; Parmi les thèmes qu'elle recherche. | à écrire (expert-marketing) | nouvelles |
 | S12 | Elle vise une audience en {pays} ; Le pays principal de votre audience. | à écrire (expert-marketing) | nouvelles |
-| S12 | INFLUX a constaté son immatriculation et son site. | à écrire (expert-marketing) | nouvelle (E05b-Q6) |
+| S12 | INFLUXX a constaté son immatriculation et son site. | à écrire (expert-marketing) | nouvelle (E05b-Q6) |
 | S13 | Ces points comparent la marque à votre profil ; ce n'est pas un score. | à écrire (expert-marketing) | nouvelle |
 | S14 | Présentation | Presentation | `brandProfile.fields.presentation.label` |
 | S15 | Lire la suite ; Réduire | à écrire (expert-marketing) | nouvelles (communes à E02b) |
@@ -104,14 +104,14 @@ Clés dans `apps/web/src/locales/{fr,en}/campaign.json` (espace `campaign`) et `
 | S23 | Rythme de collaboration | Collaboration rhythm | `brandProfile.fields.collaborationRhythm.label` ; valeurs `brandProfile.rhythm.*` |
 | S23 | Droits d'usage ; Exclusivité ; Contreparties non monétaires | à écrire (expert-marketing) | nouvelles ; valeurs `campaign.usage_right.*`, `brandProfile.exclusivity.*` |
 | S23 | Campagnes saisonnières, 3 à 4 par an ; Aucune demandée ; Produits offerts, visite des jardins ; Republication sur ses réseaux | — | valeurs fictives hors des listes fermées (E05b-Q5) |
-| S24 | Les conditions financières se négocient avec votre commercial INFLUX, qui organise la mise en relation. | à écrire (expert-marketing) | nouvelle |
+| S24 | Les conditions financières se négocient avec votre commercial INFLUXX, qui organise la mise en relation. | à écrire (expert-marketing) | nouvelle |
 | S25 | {n} campagnes ouvertes ; La plus proche : candidatures avant le {date}. | à écrire (expert-marketing) | nouvelles |
 | S26 ; S28 | Voir ses campagnes ; Voir ; La plus proche : avant le {date} | à écrire (expert-marketing) | nouvelles |
-| S27 | Vous ne contactez pas la marque directement : votre commercial INFLUX vous propose aux campagnes qui vous correspondent. | à écrire (expert-marketing) | nouvelle (E05b-Q9) |
+| S27 | Vous ne contactez pas la marque directement : votre commercial INFLUXX vous propose aux campagnes qui vous correspondent. | à écrire (expert-marketing) | nouvelle (E05b-Q9) |
 | S27 | Compléter mon profil | à écrire (expert-marketing) | nouvelle (proche : `campaign.feed.empty.profileLink`) |
 | Encadré, nom de région | Campagnes de la marque | à écrire (expert-marketing) | nouvelle |
 | E05b.2-S01 | Version soumise, non publiée. Aperçu ouvert depuis le backoffice : c'est ce que les créateurs verront si le profil est publié. | sans objet (D36) | nouvelle, backoffice |
-| E05b.2-S02, S03 | Site web ; visible des agents INFLUX seulement | sans objet (D36) | nouvelle, backoffice |
+| E05b.2-S02, S03 | Site web ; visible des agents INFLUXX seulement | sans objet (D36) | nouvelle, backoffice |
 
 ## 5. Interactions, états, responsive, clavier
 

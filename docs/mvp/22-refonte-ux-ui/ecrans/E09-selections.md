@@ -69,7 +69,7 @@ E09.2 et E09.3 : pleine largeur de contenu (1088 à 1440, 937,6 à 1280, 712,4 �
 | E09.1-S12 | Liste | C06 | Campagne, « · {n} créateurs », « · {date} », `text-sm` secondaire | date : E09-Q2 | `.r-sub` | E09.1-CA05 | E09.1-T01 |
 | E09.1-S13 | Vide | C08 | Icône `heart` 24 px, titre, phrase, sans cadre | aucune liste | liste-vide `.empty-state` | E09.1-CA06 | E09.1-T01 |
 | E09.1-S14 | Vide | C10 | Bouton principal « Chercher des créateurs » vers E02.1 | aucune liste | `.btn--primary` | E09.1-CA06 | E09.1-T01 |
-| E09.1-S15 | Équipe | C13 | Ligne badge « Proposée par INFLUX » et note `info` | hors lot (cible-equipe) | `.badge--info` | E09.1-CA07 | E09.1-T01 |
+| E09.1-S15 | Équipe | C13 | Ligne badge « Proposée par INFLUXX » et note `info` | hors lot (cible-equipe) | `.badge--info` | E09.1-CA07 | E09.1-T01 |
 | E09.2-S01 | Retour | C11 | Chevron gauche, « Mes sélections » | toujours | selection `.go` 1 | E09.2-CA01 | E09.2-T01 |
 | E09.2-S02 | En-tête | C55 | `h1` nom + crayon 36 px « Renommer la sélection » | toujours | `#name-view` | E09.2-CA02 | E09.2-T02 |
 | E09.2-S03 | En-tête | C55 | Champ nom, « Enregistrer », « Annuler » | S02 activé | `#name-edit` | E09.2-CA02 | E09.2-T02 |
@@ -89,7 +89,7 @@ E09.2 et E09.3 : pleine largeur de contenu (1088 à 1440, 937,6 à 1280, 712,4 �
 | E09.2-S17 | Tableau | C54 | Vignette 64 px, alias en lien, icône « Audience vérifiée » (X2) | vue Tableau | `.cmp .who` | E09.2-CA08 | E09.2-T03 |
 | E09.2-S18 | Suppression | C26 | « Gérer la sélection » (`settings`), replié, filet haut | toujours | `.danger-zone` | E09.2-CA09 | E09.2-T06 |
 | E09.2-S19 | Suppression | C05 | Phrase de confirmation, bouton danger « Oui, supprimer » | déplié | `#b-del` | E09.2-CA09 | E09.2-T06 |
-| E09.3-S01 | Et ensuite ? | C04 | Carte, `h2` « Et ensuite ? », phrase, bouton principal « Demander une sélection à l'équipe INFLUX » (371,8 px) | repos | selection `#next-idle` | E09.3-CA01 | E09.3-T01 |
+| E09.3-S01 | Et ensuite ? | C04 | Carte, `h2` « Et ensuite ? », phrase, bouton principal « Demander une sélection à l'équipe INFLUXX » (371,8 px) | repos | selection `#next-idle` | E09.3-CA01 | E09.3-T01 |
 | E09.3-S02 | Demande | C05 | Bloc intérieur, titre ; remplace S01 dans la carte | S01 activé | demande `#next-form` | E09.3-CA01 | E09.3-T01 |
 | E09.3-S03 | Demande | C21 | Case cochée « Joindre cette sélection : {nom} ({n} créateurs). Vos notes restent privées. » | sélection non vide (RG61.1) | `#q-join` | E09.3-CA02 | E09.3-T02 |
 | E09.3-S04 | Demande | C18 | Liste « Campagne concernée (facultatif) », campagne de la sélection présélectionnée | ouvert | `#q-camp` | E09.3-CA03 | E09.3-T01 |

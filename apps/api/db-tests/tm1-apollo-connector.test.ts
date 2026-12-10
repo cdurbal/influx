@@ -292,7 +292,7 @@ async function turn(options: TurnOptions = {}): Promise<number> {
       testRecipients: [...emails],
       apiKey: "local-double-key",
       baseUrl: brevo.baseUrl,
-      senderTransactional: "no-reply@tx.influx.example",
+      senderTransactional: "no-reply@tx.influxx-app.com",
       suppressionListId: null,
     },
     {

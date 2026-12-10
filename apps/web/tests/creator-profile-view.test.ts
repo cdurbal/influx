@@ -630,7 +630,7 @@ describe("L2D-12: the translations of the screen (T16-L2D, 07 RG112)", () => {
       "Visible de toutes les marques inscrites.",
     );
     expect(enCreatorProfile.layer.internal).toBe(
-      "Visible only to you and the INFLUX team.",
+      "Visible only to you and the INFLUXX team.",
     );
     for (const messages of [frCreatorProfile, enCreatorProfile]) {
       expect(JSON.stringify(messages.layer)).not.toMatch(

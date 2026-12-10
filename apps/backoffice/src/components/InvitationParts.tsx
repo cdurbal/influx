@@ -2,7 +2,7 @@
 
 // Pieces shared by the two invitation screens (docs/mvp/15 RG99, RG101; 05 RG116 to RG119; 17b
 // §3.13.a; EC-J8-2: the two objects are never merged, only their pieces of screen are). The link is
-// shown ONCE, at creation, and copied by the person (EC-J8-3: INFLUX sends no invitation e-mail
+// shown ONCE, at creation, and copied by the person (EC-J8-3: INFLUXX sends no invitation e-mail
 // before Lot 5); a revocation carries a typed reason.
 import { INVITATION_REVOKE_REASONS } from "@influx/contracts/backoffice-invitations";
 import { useId, useState } from "react";

@@ -1,6 +1,6 @@
 // Builds a local pool of free-licence photos (Wikimedia Commons, CC0 only) per creator topic, for the
 // fake portfolio of scripts/seed-staging-fake-profiles.ts. Nothing here touches a database or a
-// Supabase project; nothing of INFLUX is sent to Commons (public search queries only).
+// Supabase project; nothing of INFLUXX is sent to Commons (public search queries only).
 //
 //   node scripts/fake-profiles/build-photo-pool.ts --out=<dir> [--per-topic=10]
 //

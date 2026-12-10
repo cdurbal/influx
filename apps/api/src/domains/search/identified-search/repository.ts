@@ -1,4 +1,4 @@
-// SQL of the identified creator search of the INFLUX agents (0328, 0329; jalons/l3g/modele.md §1, §4).
+// SQL of the identified creator search of the INFLUXX agents (0328, 0329; jalons/l3g/modele.md §1, §4).
 // The statements run in the backoffice session's transaction, as influx_agent or influx_admin, which
 // hold NOTHING on `search.*` here but EXECUTE on the two doors: the route calls them and reads what they
 // return. Each door checks the caller (42501 `forbidden`: an agent or an administrator in aal2, active),

@@ -76,7 +76,7 @@ EN « à écrire » = à écrire (expert-marketing). Clés : `account.json`.
 | E20.2-S01 | Mon compte | My account | `hub.back` (+ `hub.backPrefix` masqué) |
 | E20.2-S02 | Mes informations | My details | `details.title` |
 | E20.2-S03 | Enregistré automatiquement · Enregistrement… · Enregistré à {9 h 41} · Non enregistré — nouvelle tentative dans 5 s · Réessayer | à écrire ou clés de l'enregistrement de E10 | C25 (commun) |
-| E20.2-S04 | Les informations de votre compte. Elles servent à votre commercial INFLUX et à nos e-mails. Comment nous utilisons ces informations | The details of your account. Your INFLUX account manager and our emails use them. How we use these details | `details.lead`, `details.privacy` |
+| E20.2-S04 | Les informations de votre compte. Elles servent à votre commercial INFLUXX et à nos e-mails. Comment nous utilisons ces informations | The details of your account. Your INFLUXX account manager and our emails use them. How we use these details | `details.lead`, `details.privacy` |
 | E20.2-S05 | Votre compte | à écrire | nouvelle |
 | E20.2-S06 | Nom de l'entreprise | Company name | `details.company.label` |
 | E20.2-S06 | La raison sociale. Le nom que lisent les créateurs se change dans votre profil de marque. | à écrire | nouvelle (E20-Q1) |

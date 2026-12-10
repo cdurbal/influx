@@ -1,4 +1,4 @@
-# INFLUX — Prérequis et prochaines étapes
+# INFLUXX — Prérequis et prochaines étapes
 
 > Déplacé depuis `CLAUDE.md` §14 le 2026-10-05.
 
@@ -22,7 +22,7 @@
 
 - [ ] Mandater un **avocat fiscaliste international** et choisir le pays d'établissement de la
       société (D25)
-- [ ] Recherche d'antériorité et dépôt de la marque **INFLUX** dans les zones visées (UE,
+- [ ] Recherche d'antériorité et dépôt de la marque **INFLUXX** dans les zones visées (UE,
       États-Unis, Canada, Brésil)
 - [ ] Créer la société et ouvrir un compte bancaire multi-devises
 - [ ] Mandater un juriste (numérique, consommation, influence commerciale) pour les documents en

@@ -1,4 +1,4 @@
-# Lot 5 — Parcours et écrans du backoffice INFLUX
+# Lot 5 — Parcours et écrans du backoffice INFLUXX
 
 > **Date :** 2026-09-19, **révisé le 2026-10-28 (D73 : charte KEO Emerald, gabarit §1.7, §1.4, §6)** ·
 > **Auteur :** `expert-ux`
@@ -66,7 +66,7 @@
 Le backoffice fédère **16 files, 48 alertes, 3 fiches, 5 actions de masse, 4 exports** et un pipeline
 commercial. Le risque n'est pas le manque de fonctions, c'est **l'éparpillement** : un commercial qui
 doit deviner où se trouve ce qu'il cherche perd en navigation le temps que la plateforme est censée
-lui faire gagner — et le plafond de croissance d'INFLUX est humain (`15` §Besoin, point 1).
+lui faire gagner — et le plafond de croissance d'INFLUXX est humain (`15` §Besoin, point 1).
 
 **Le parti pris : trois niveaux, jamais quatre.**
 
@@ -91,7 +91,7 @@ Sept entrées, dans cet ordre. L'ordre est une décision produit : il va de « c
 | 1 | **Tableau de bord** `bo.nav.dashboard` | Les 5 blocs `agent` (`15` RG18) ou 8 blocs `admin` (RG21) | `agent` `admin` | — |
 | 2 | **Files** `bo.nav.queues` | Les 16 files, regroupées en 5 groupes (§1.3) | `agent` `admin` | **Total à traiter** + **badge « hors délai »** écrit, pas seulement coloré |
 | 3 | **Comptes** `bo.nav.accounts` | Recherche de comptes, fiche marque, fiche créateur | `agent` `admin` | — |
-| 4 | **Créateurs** `bo.nav.creatorSearch` | Recherche en **vue identifiée** (`10` §H) et point de départ de la **proposition INFLUX** | `agent` `admin` | — |
+| 4 | **Créateurs** `bo.nav.creatorSearch` | Recherche en **vue identifiée** (`10` §H) et point de départ de la **proposition INFLUXX** | `agent` `admin` | — |
 | 5 | **Affaires** `bo.nav.deals` | Pipeline commercial (`14`), anomalies, encaissements | `agent` `admin` | Nombre d'anomalies |
 | 6 | **Alertes** `bo.nav.alerts` | Catalogue des 48 alertes, instances ouvertes | `agent` `admin` | Nombre d'alertes **d'événement** non classées |
 | 7 | **Administration** `bo.nav.admin` | Comptes internes, plafonds et délais, exports, e-mails, demandes de données personnelles, registre | `admin` (et `agent` pour les e-mails et l'instruction des demandes) | Nombre d'actions en attente de seconde validation |
@@ -125,7 +125,7 @@ FILES                                    en attente · plus ancienne · hors dé
 │  └─ Campagnes à valider                 ⟨n⟩   ⟨3 h 30⟩   ⟨1⟩  ⚑ hors délai
 ├─ Faire se rencontrer          ◀── le groupe qui porte le chiffre d'affaires
 │  ├─ Demandes de contact et candidatures ⟨n⟩   ⟨0 h 22⟩   ⟨0⟩
-│  └─ Sélection par l'équipe INFLUX       ⟨n⟩   ⟨—⟩        ⟨0⟩
+│  └─ Sélection par l'équipe INFLUXX       ⟨n⟩   ⟨—⟩        ⟨0⟩
 ├─ Protéger
 │  ├─ Signalements                        ⟨n⟩   ⟨—⟩        ⟨0⟩
 │  ├─ Documents à contrôler               ⟨n⟩   ⟨—⟩        ⟨0⟩
@@ -143,7 +143,7 @@ FILES                                    en attente · plus ancienne · hors dé
 |---|---|---|
 | **Faire entrer dans le produit** | 1 `profiles_advertiser` · 2 `profiles_creator` · 3 `portfolio_moderation` · 4 `verification` · 6 `identity_change_review` · 7 `campaigns` | Du stock qui attend d'être publiable. Le retard y coûte de l'offre et de la demande |
 | **Faire se rencontrer** | 8 `introductions` · 9 `team_selection` | **Le groupe qui porte le chiffre d'affaires.** Il est visuellement distingué (encadré, pas seulement coloré) et son retard escalade à J+1, pas à J+3 (`15` RG37) |
-| **Protéger** | 5 `verification_disputes` · 10 `reports` · 11 `documents` | Des décisions qui engagent la crédibilité d'INFLUX vis-à-vis d'un membre |
+| **Protéger** | 5 `verification_disputes` · 10 `reports` · 11 `documents` | Des décisions qui engagent la crédibilité d'INFLUXX vis-à-vis d'un membre |
 | **Faire fonctionner la machine** | 12 `lead_sync_failures` · 13 `email_delivery_incidents` · 16 `email_send_failures` | Des incidents techniques. Aucun verrou sur 12 et 16 (`15` RG30, RG125) |
 | **Obligations et contrôles** | 14 `data_subject_requests` · 15 `dual_control_pending` | Des délais qui ne se négocient pas, et le contrôle par les pairs |
 
@@ -178,7 +178,7 @@ est le seul élément qui ne change pas d'un écran à l'autre.
 | 7 | **Bandeau d'interrupteur d'urgence** | AL45 : « Envois marketing suspendus — ⟨cause⟩ ». Ton « alerte ». Affiché à **tous** les rôles internes (`16` RG121) | Tant qu'actif |
 
 *Révisé le 2026-10-28 (D73).* La bande de tête couvre la **zone de contenu**, à droite du rail
-pleine hauteur (§1.7) : le nom « INFLUX Backoffice » passe en tête du rail ; l'identité et le rôle
+pleine hauteur (§1.7) : le nom « INFLUXX Backoffice » passe en tête du rail ; l'identité et le rôle
 restent dans la bande, écrits (« Marie D. · agent »), sans menu déroulant ; « Se déconnecter » est au
 pied du rail. Hauteur `spacing-bo-band-h`, `surface-page` et filet bas `border-default` en production.
 
@@ -270,7 +270,7 @@ sans l'accent violet de Railway.
 ```
 Poste de travail 1440 (conçu à 1280 et 1440 ; identique de 1024 à 1279)
 ┌────────────────────────────────┬──────────────────────────────────────────────────────────────┐
-│ INFLUX                         │ ⬤ PRODUCTION │ [⌕ Rechercher  ⌘K]     ⚑ 3   Marie D. · agent │
+│ INFLUXX                         │ ⬤ PRODUCTION │ [⌕ Rechercher  ⌘K]     ⚑ 3   Marie D. · agent │
 │ Backoffice                     ├──────────────────────────────────────────────────────────────┤
 │                                │ ⓘ Contrôle par les pairs indisponible — … [· En savoir plus] │
 │  [i] Tableau de bord           ├──────────────────────────────────────────────────────────────┤
@@ -295,7 +295,7 @@ Poste de travail 1440 (conçu à 1280 et 1440 ; identique de 1024 à 1279)
 | Élément | Règle |
 |---|---|
 | Points de rupture | *(Arbitrage `chef-de-projet` du 2026-10-28.)* ≥ 1 024 px : ce gabarit. **Entre 1 024 et 1 279 px**, rail identique ; les panneaux latéraux (`spacing-bo-panel-w`) recouvrent la liste au lieu de la pousser ; un tableau trop large défile seul, horizontalement, première colonne collante — jamais la page. **Entre 768 et 1 023 px** : backoffice complet, sans rail ; le même `<nav>` devient une **liste horizontale compacte** sous la bande de tête (`02` §21.5 point 8), qui passe à la ligne sans cacher d'entrée ; contenu pleine largeur, tableaux et panneaux comme entre 1 024 et 1 279 px. Cas visé : une fenêtre en demi-écran sur un poste de 1 920 px. **Sous 768 px** : règle téléphone ci-dessous |
-| Rail | `spacing-bo-rail-w` (15 rem), collant, pleine hauteur, `surface-page`, filet droit `border-default`, défilement propre. En tête : INFLUX et « Backoffice » (lien vers le tableau de bord). Les sept entrées de §1.2, dans cet ordre : icône + libellé `text-sm`, hauteur `spacing-bo-row-h`. Actif : filet gauche 2 px `brand-primary`, surface `nav-item-active-bg`, libellé semi-gras, `aria-current="page"` (`20` §11.8). Compteurs *(RUC-B §4, 2026-11-28)* **sur la ligne** « Files », à droite : total en chiffres tabulaires `text-secondary`, puis, s'il y a du retard, drapeau 16 px et nombre en `bo-sla-overdue-text` (rouge, D91), suivis du texte caché « hors délai » (lu « 4 hors délai » ; jamais un `aria-label` sur un `span`) ; sous-entrée de file : nombre à droite ; file vide : coche `text-tertiary` et texte caché « vide ». Rendus seulement quand `counters` est servi (absent dans RUC, jamais inventé). Pied : dans le flux du rail, qui défile seul ; « Raccourcis » précédé de la touche `?` (ouvre la liste au clic), puis « Se déconnecter » secondaire |
+| Rail | `spacing-bo-rail-w` (15 rem), collant, pleine hauteur, `surface-page`, filet droit `border-default`, défilement propre. En tête : INFLUXX et « Backoffice » (lien vers le tableau de bord). Les sept entrées de §1.2, dans cet ordre : icône + libellé `text-sm`, hauteur `spacing-bo-row-h`. Actif : filet gauche 2 px `brand-primary`, surface `nav-item-active-bg`, libellé semi-gras, `aria-current="page"` (`20` §11.8). Compteurs *(RUC-B §4, 2026-11-28)* **sur la ligne** « Files », à droite : total en chiffres tabulaires `text-secondary`, puis, s'il y a du retard, drapeau 16 px et nombre en `bo-sla-overdue-text` (rouge, D91), suivis du texte caché « hors délai » (lu « 4 hors délai » ; jamais un `aria-label` sur un `span`) ; sous-entrée de file : nombre à droite ; file vide : coche `text-tertiary` et texte caché « vide ». Rendus seulement quand `counters` est servi (absent dans RUC, jamais inventé). Pied : dans le flux du rail, qui défile seul ; « Raccourcis » précédé de la touche `?` (ouvre la liste au clic), puis « Se déconnecter » secondaire |
 | Pas de repli | Le gain (environ 11 rem) ne vaut pas un second gabarit à tester ; un repli mémorisé exigerait un stockage que le front n'a pas (D37) |
 | Bande de tête | §1.4, au-dessus de la seule zone de contenu ; hors production, fond `bo-env-nonprod-bg` et mot en capitales (§4.6) |
 | Défilement *(D92, RUC-A2, 2026-11-29)* | Dès 1 024 px, **la zone de travail défile sous la bande, pas la fenêtre** : bande, bandeaux et rail restent en place, barre au bord droit sous la bande ; la colonne de décision (C59) colle à `--spacing-6` du haut de la zone, bornée à sa hauteur moins deux décalages, défilement propre. Jetons dérivés, aucune longueur en JavaScript ; haut de page à la navigation gardé. La molette au-dessus du rail ou de la bande, et les touches de défilement à l'arrivée sans focus, n'agissent plus (acceptés par le fondateur). Sous 1 024 px, la fenêtre défile. Détail : `archives/jalons/ruc/modele-defilement.md` |
@@ -322,7 +322,7 @@ le gabarit est conçu et testé pour les sept (arbitrage `chef-de-projet` du 202
 ```
 Téléphone 375 — tout écran derrière session
 ┌─────────────────────────────────────────┐
-│ ⬤ RECETTE · INFLUX Backoffice           │  bande réduite : environnement écrit
+│ ⬤ RECETTE · INFLUXX Backoffice           │  bande réduite : environnement écrit
 │ Marie D. · agent                        │  identité et rôle
 ├─────────────────────────────────────────┤
 │ Le backoffice se consulte sur un poste  │  h1, text-title-page
@@ -506,7 +506,7 @@ a pas de lien et la colonne précède le dossier.
 3. **Refuser ouvre le sélecteur de motif** (§4.3) ; `‹r›` **n'a jamais refusé directement**
    (`15` RG114).
 4. **Le message envoyé au membre est affiché avant la décision**, dans sa langue à lui (`15` RG7,
-   RG124). Personne ne doit découvrir après coup ce qu'INFLUX a écrit en son nom.
+   RG124). Personne ne doit découvrir après coup ce qu'INFLUXX a écrit en son nom.
 5. **L'ouverture est journalisée** (`15` RG35, `13` RG34) — marqueur ▮ dans le titre, et une ligne
    sous le titre : « Consultation enregistrée : ⟨votre nom⟩, 19/09 09 h 42. »
 
@@ -536,7 +536,7 @@ et messages restent la propriété du document cité dans `15` RG29.
 | 6 | Identifiants modifiés à contrôler | Alias · ancien `@` · nouveau `@` · réseau · badge en cours | Réseau | Constater · Exiger une nouvelle preuve | Non |
 | 7 | Campagnes à valider | Titre · marque · catégorie de produit · budget + devise · **⚑ revue renforcée** | Secteur sensible · marque · budget | Publier · Refuser (motifs `09` RG90) | Non |
 | 8 | **Demandes de contact et candidatures** | Réf. `MER-…` · origine · marque · créateur · campagne · **⚑ les deux se sont cherchées** | Origine · campagne · marque · créateur vérifié | Valider · Refuser (liste A / `11` RG92) | **Interdite** |
-| 9 | Sélection par l'équipe INFLUX | Marque · campagne · filtres de la recherche d'origine · budget | Campagne · marque | Prendre en charge et proposer · Refuser | Non |
+| 9 | Sélection par l'équipe INFLUXX | Marque · campagne · filtres de la recherche d'origine · budget | Campagne · marque | Prendre en charge et proposer · Refuser | Non |
 | 10 | Signalements | Réf. fil · motif du signalement · signalant (rôle) · date | Motif · rôle du signalant | Décision typée (`12` RG84) | Non |
 | 11 | Documents à contrôler | Vignette · libellé typé · réf. `MER-…` · déposant | Libellé · déposant | Mettre à disposition · Refuser (motif typé) | Non |
 | 12 | Échecs de synchronisation | Destination (Brevo/Apollo) · **cause en clair** · tentatives · dernière tentative | Destination · cause · **« échec » / « cas normal »** | Rejouer · Classer | **Oui** — **200 max** (M1) |
@@ -692,7 +692,7 @@ sont dans une `<ul>`, chacune avec un libellé écrit et un pictogramme `aria-hi
 
 ---
 
-### 3.2 La proposition INFLUX — l'écran le plus important du backoffice
+### 3.2 La proposition INFLUXX — l'écran le plus important du backoffice
 
 > **C'est le geste métier central** (`13` §E, **A3bis**). Il doit être **au moins aussi rapide qu'un
 > coup de fil**. S'il est plus lent, le commercial reprendra son téléphone et la trace n'existera
@@ -836,7 +836,7 @@ garde **toutes** les facettes servies, ordre et textes actuels ; le groupe inter
 identifiée (§4.9). Rien ne s'applique avant le bouton de recherche actuel.
 
 **Population et tâche.** Commercial, plusieurs fois par jour : trouver les bons créateurs pour une
-campagne — et c'est de là que part la proposition INFLUX.
+campagne — et c'est de là que part la proposition INFLUXX.
 
 **Le point de conception le plus important : distinguer visuellement la vue identifiée de la vue
 marque.** Un commercial partage son écran avec une marque, ou en envoie une capture. Si les deux
@@ -883,7 +883,7 @@ coûteuse à manquer (`15` RG119).
 
 | Différence | Traduction visuelle |
 |---|---|
-| **Identités visibles** | Nom réel **et** alias sur deux lignes ; `@handle` cliquable vers le réseau, marqué `⧉` (ouvre hors INFLUX) |
+| **Identités visibles** | Nom réel **et** alias sur deux lignes ; `@handle` cliquable vers le réseau, marqué `⧉` (ouvre hors INFLUXX) |
 | **Pas de k-anonymat** | Aucun message « trop peu de profils » ; le compteur de résultats est exact |
 | **Profils non publiés visibles** | Colonne « État » : `publié` · `⚠ brouillon` · `⚠ en attente` · `⚠ refusé` · `⛔ suspendu`. Une ligne non publiée est **sélectionnable** mais l'envoi l'écartera avec son message (`13` RG60) — on préfère un compte rendu explicite à une case grisée sans raison |
 | **Blocage affiché avec avertissement** | Ligne `⊘`, case **désactivée**, phrase « Vous ne pouvez pas proposer ce créateur à cette marque. » — **sans jamais le motif ni qui l'a posé** |
@@ -977,14 +977,14 @@ il est réservé au participant et retenu automatiquement, sans écran.
 
 ```
 ┌ MER-2026-000118 · Conversation ──────────────────────────────────────── ▮ ┐
-│ ⟨raison sociale⟩  ·  ⟨alias⟩ / ⟨nom réel⟩  ·  INFLUX ⟨Prénom Nom⟩ (vous)   │
+│ ⟨raison sociale⟩  ·  ⟨alias⟩ / ⟨nom réel⟩  ·  INFLUXX ⟨Prénom Nom⟩ (vous)   │
 │ Révélée le 12/09 14 h 02 · Affaire : négociation · 2 400,00 EUR            │
 │ [· Voir l'affaire] [· Ajouter un agent] [⚠ Clore le fil]                   │
 ├────────────────────────────────────────────────────────────────────────────┤
 │  ⓘ Lecture enregistrée : ⟨votre nom⟩, motif « suivi de l'affaire », 19/09. │
 ├────────────────────────────────────────────────────────────────────────────┤
 │  ── 12/09 ──                                                               │
-│  ⚙ Système · La mise en relation est ouverte. ⟨Prénom Nom⟩ (INFLUX) suit   │
+│  ⚙ Système · La mise en relation est ouverte. ⟨Prénom Nom⟩ (INFLUXX) suit   │
 │    cette conversation.                                                     │
 │                                                                            │
 │  ⟨raison sociale⟩ · 12/09 14 h 20                                          │
@@ -998,7 +998,7 @@ il est réservé au participant et retenu automatiquement, sans écran.
 │                     │ ⚑ Coordonnée détectée — type : e-mail, car. 42–61  │  │
 │                     └───────────────────────────────────────────────────┘  │
 │                                                                            │
-│           INFLUX · ⟨Prénom Nom⟩ · 13/09 09 h 40      ⬥ visible des deux    │
+│           INFLUXX · ⟨Prénom Nom⟩ · 13/09 09 h 40      ⬥ visible des deux    │
 │         ┌────────────────────────────────────────────────────────────┐     │
 │         │ ⟨texte brut⟩                                                │     │
 │         └────────────────────────────────────────────────────────────┘     │
@@ -1012,8 +1012,8 @@ il est réservé au participant et retenu automatiquement, sans écran.
 
 | Point de conception | Règle |
 |---|---|
-| **Trois auteurs, trois alignements** | Marque à gauche, créateur à droite, **INFLUX centré** avec la mention « ⬥ visible des deux ». Le commercial est un **participant de première classe, visible et nommé** (`13` RG74-3), pas un modérateur invisible |
-| **Aucun rendu HTML** | `15` RG13, CA80. Texte brut, `react/no-danger` en erreur. C'est le scénario d'attaque le plus rentable contre INFLUX |
+| **Trois auteurs, trois alignements** | Marque à gauche, créateur à droite, **INFLUXX centré** avec la mention « ⬥ visible des deux ». Le commercial est un **participant de première classe, visible et nommé** (`13` RG74-3), pas un modérateur invisible |
+| **Aucun rendu HTML** | `15` RG13, CA80. Texte brut, `react/no-danger` en erreur. C'est le scénario d'attaque le plus rentable contre INFLUXX |
 | **Coordonnées détectées** | Affichées **sous** le message, en clair, avec **type et position** — jamais une copie du texte détecté (`13` RG33). **Aucun masquage, aucun blocage, aucune sanction automatique** (`15` CA45) |
 | **Aucun accusé de lecture agent** | `12` RG54 : la lecture d'un agent n'est pas montrée aux parties |
 | **Note interne ≠ message** | Deux affordances nettes et deux couleurs de champ. Une note ne part jamais dans le fil (`15` RG46). `‹n›` ouvre la note, jamais le message |
@@ -1058,7 +1058,7 @@ absent (pas grisé).
 | `bo.conversation.readReasonRequired` | Choisissez un motif avant d'ouvrir ce fil. | Choose a reason before opening this thread. |
 | `bo.conversation.readWillBeLogged` | Cette lecture sera enregistrée : votre nom, la date, le motif choisi, le nombre de messages affichés. | This read will be recorded: your name, the date, the reason you pick, and how many messages are shown. |
 | `bo.conversation.visibleToBoth` | Votre message est visible de la marque ET du créateur. | Your message is visible to both the brand and the creator. |
-| `bo.conversation.agentAdded` | {agent} (INFLUX) rejoint cette conversation. | {agent} (INFLUX) has joined this conversation. |
+| `bo.conversation.agentAdded` | {agent} (INFLUXX) rejoint cette conversation. | {agent} (INFLUXX) has joined this conversation. |
 | `bo.conversation.writeClosed` | L'écriture est fermée pour {party}. La lecture reste possible. | Writing is closed for {party}. Reading is still possible. |
 
 ---
@@ -1138,7 +1138,7 @@ Les onze blocs sont **dans l'ordre imposé** par `15` RG41. Points de conception
 **Ce que la fiche ne montre jamais** (`15` RG43) : code de connexion, mot de passe, contenu d'un
 message, donnée enrichie par Apollo, motif de suspension d'un **autre** compte, note portant sur un
 tiers. Et, conformément à `15` RG123, **quand une donnée est volontairement masquée, l'écran le
-dit** : « Les données d'enrichissement Apollo ne sont pas affichées dans INFLUX. »
+dit** : « Les données d'enrichissement Apollo ne sont pas affichées dans INFLUXX. »
 
 ---
 
@@ -1366,7 +1366,7 @@ enregistrer ce qui s'est passé. `14` fait autorité sur les règles ; ce docume
 ├──────────────────────────────────────────────────────────────────────────────┤
 │ MONTANTS                                              [· Historique des      │
 │                                                          modifications]      │
-│  Montant du contrat — coût total pour l'annonceur, commission INFLUX comprise│
+│  Montant du contrat — coût total pour l'annonceur, commission INFLUXX comprise│
 │     2 700,00  [▾ EUR]     base fiscale [▾ hors taxes]                        │
 │     ⓘ Un accord « 2 000 pour le créateur + 700 pour nous » se saisit 2 700,  │
 │       pas 2 000.                                                             │
@@ -1432,7 +1432,7 @@ silencieuse** (`14` RG27). Mode `especes` : anomalie affichée en clair, jamais 
 │                                                                              │
 │ ( ) Segment Brevo                                                            │
 │     Base légale : consentement géré dans Brevo. Brevo fait foi.              │
-│     INFLUX ne lit pas les destinataires.                                     │
+│     INFLUXX ne lit pas les destinataires.                                     │
 │     Segments autorisés : 4                                                   │
 │                                                                              │
 │ (⊘) Adresse saisie (une seule)                       — indisponible          │
@@ -1691,9 +1691,9 @@ Deux écrans, selon qu'il existe ou non un second `admin` actif. **La bascule es
 #### 3.14.a Connexion
 
 ```
-┌ INFLUX — Espace interne ─────────────────────────────────────────┐
-│ Connexion à l'espace interne INFLUX                           h1 │
-│ Réservé à l'équipe INFLUX.                                       │
+┌ INFLUXX — Espace interne ─────────────────────────────────────────┐
+│ Connexion à l'espace interne INFLUXX                           h1 │
+│ Réservé à l'équipe INFLUXX.                                       │
 │                                                                  │
 │ Adresse e-mail professionnelle *   [                          ]  │
 │ Mot de passe *                     [                          ]  │
@@ -1707,8 +1707,8 @@ Deux écrans, selon qu'il existe ou non un second `admin` actif. **La bascule es
 
 | Clé | Libellé |
 |---|---|
-| `bo.auth.login.title` | Connexion à l'espace interne INFLUX |
-| `bo.auth.login.lead` | Réservé à l'équipe INFLUX. Munissez-vous de votre application d'authentification. |
+| `bo.auth.login.title` | Connexion à l'espace interne INFLUXX |
+| `bo.auth.login.lead` | Réservé à l'équipe INFLUXX. Munissez-vous de votre application d'authentification. |
 | `bo.auth.login.emailLabel` | Adresse e-mail professionnelle |
 | `bo.auth.login.passwordLabel` | Mot de passe |
 | `bo.auth.login.totpLabel` | Code de l'application d'authentification (6 chiffres) |
@@ -1719,7 +1719,7 @@ Deux écrans, selon qu'il existe ou non un second `admin` actif. **La bascule es
 | `bo.auth.login.submit` | Se connecter |
 | `bo.auth.login.submitBusy` | Connexion… |
 | `bo.auth.login.firstTime` | Première connexion ? Activez votre second facteur |
-| `bo.auth.login.errors.generic` | Connexion impossible. Vérifiez votre adresse, votre mot de passe et votre code, puis réessayez. Si le problème persiste, contactez un administrateur INFLUX. |
+| `bo.auth.login.errors.generic` | Connexion impossible. Vérifiez votre adresse, votre mot de passe et votre code, puis réessayez. Si le problème persiste, contactez un administrateur INFLUXX. |
 | `bo.auth.errors.unavailable` | L'espace interne est momentanément indisponible. Réessayez dans quelques minutes. |
 | `bo.form.errors.required` | Ce champ est obligatoire. |
 | `bo.auth.errors.totpFormat` | Le code comporte 6 chiffres. |
@@ -1758,18 +1758,18 @@ ne saisit jamais le jeton d'activation** (G-1 point 2) ; son mode de transmissio
 | `bo.auth.enroll.step` | Étape {current} sur 3 |
 | `bo.auth.enroll.step1.title` | Confirmez votre identité |
 | `bo.auth.enroll.step1.submit` | Continuer |
-| `bo.auth.enroll.errors.generic` | Activation impossible. Vérifiez votre adresse et votre mot de passe, puis réessayez. Si le problème persiste, contactez un administrateur INFLUX. |
-| `bo.auth.enroll.errors.invitationInvalid` | Ce lien d'activation n'est plus valable : il a déjà servi ou date de plus de 72 heures. Demandez une nouvelle invitation à un administrateur INFLUX. |
+| `bo.auth.enroll.errors.generic` | Activation impossible. Vérifiez votre adresse et votre mot de passe, puis réessayez. Si le problème persiste, contactez un administrateur INFLUXX. |
+| `bo.auth.enroll.errors.invitationInvalid` | Ce lien d'activation n'est plus valable : il a déjà servi ou date de plus de 72 heures. Demandez une nouvelle invitation à un administrateur INFLUXX. |
 | `bo.auth.enroll.step2.title` | Associez votre application |
 | `bo.auth.enroll.step2.scan` | Scannez ce code QR avec votre application d'authentification. |
-| `bo.auth.enroll.step2.qrAlt` | Code QR d'activation du second facteur INFLUX |
+| `bo.auth.enroll.step2.qrAlt` | Code QR d'activation du second facteur INFLUXX |
 | `bo.auth.enroll.step2.manual` | Impossible de scanner ? Saisissez cette clé dans l'application : {secret} |
 | `bo.auth.enroll.step2.codeLabel` | Code à 6 chiffres affiché par l'application |
 | `bo.auth.enroll.step2.passwordLabel` | Mot de passe |
 | `bo.auth.enroll.step2.passwordWhy` | Ressaisissez votre mot de passe : tant que le second facteur n'est pas activé, aucune session n'est ouverte, et votre mot de passe n'est pas conservé d'une étape à l'autre. |
 | `bo.auth.enroll.step2.submit` | Activer et me connecter |
 | `bo.auth.enroll.step2.errors.generic` | Activation impossible. Vérifiez le code affiché par l'application — il change toutes les 30 secondes — et votre mot de passe, puis réessayez. |
-| `bo.auth.enroll.step2.restarted` | Un nouveau code QR a été créé. Supprimez de votre application l'entrée INFLUX ajoutée auparavant, puis scannez celui-ci. |
+| `bo.auth.enroll.step2.restarted` | Un nouveau code QR a été créé. Supprimez de votre application l'entrée INFLUXX ajoutée auparavant, puis scannez celui-ci. |
 
 | Point | Règle |
 |---|---|
@@ -1790,12 +1790,12 @@ sont inchangées.
 | `bo.auth.enroll.invitation.title` | Créez votre compte |
 | `bo.auth.enroll.invitation.emailHelp` | L'adresse à laquelle votre invitation a été émise. |
 | `bo.auth.enroll.invitation.firstName` | Prénom |
-| `bo.auth.enroll.invitation.firstNameHelp` | Affiché à vos collègues de l'équipe INFLUX. |
+| `bo.auth.enroll.invitation.firstNameHelp` | Affiché à vos collègues de l'équipe INFLUXX. |
 | `bo.auth.enroll.invitation.country` | Pays |
 | `bo.auth.enroll.invitation.countryPlaceholder` | Choisissez un pays |
 | `bo.auth.enroll.invitation.language` | Langue |
 | `bo.auth.enroll.invitation.newPassword` | Choisissez un mot de passe |
-| `bo.auth.enroll.invitation.toExisting` | Vous avez déjà un mot de passe INFLUX ? Confirmez votre identité |
+| `bo.auth.enroll.invitation.toExisting` | Vous avez déjà un mot de passe INFLUXX ? Confirmez votre identité |
 | `bo.auth.enroll.invitation.toInvitation` | Première activation après une invitation ? Créez votre compte |
 
 #### 3.14.c Les codes de secours — affichés une seule fois
@@ -1927,7 +1927,7 @@ d'affaire, levée de verrou.
 |---|---|
 | **Liste fermée, 5 à 10 entrées** | `backoffice-ops` étape 2. Au-delà, plus personne ne lit |
 | **Boutons radio, jamais une liste déroulante** | Une liste déroulante cache les options et pousse à prendre la première. Ici, on veut que l'agent **voie** les huit motifs |
-| **Le message envoyé au membre est affiché sous le motif sélectionné** | `15` RG7 : il n'existe aucune décision muette, et aucun agent ne doit découvrir après coup ce qu'INFLUX a écrit en son nom |
+| **Le message envoyé au membre est affiché sous le motif sélectionné** | `15` RG7 : il n'existe aucune décision muette, et aucun agent ne doit découvrir après coup ce qu'INFLUXX a écrit en son nom |
 | **Le caractère corrigible est écrit** | Il change ce que l'agent dira au téléphone |
 | **« Autre » impose un commentaire** | `15` RG8. Sa fréquence est surveillée : au-delà de 10 % sur un mois, **AL38** — la liste est incomplète |
 | **Texte libre en complément, jamais seul** | `15` RG7 |
@@ -2064,7 +2064,7 @@ affiche un panneau listant les raccourcis **du contexte courant**, pas une liste
 | **Jamais de trace technique** | `15` CA74. Cause en français courant, puis `[· Détail technique]` replié pour l'`admin` |
 | **Aucune animation décorative, aucun délai artificiel** | `15` RG118. Le seul délai autorisé est celui de la confirmation différée, et il est annoncé et compté |
 | **Chargement : squelette à hauteur fixe** | Pas de spinner qui saute, pas de décalage de contenu |
-| **Ce qui n'est pas montré est dit** | `15` RG123 : « Les données d'enrichissement Apollo ne sont pas affichées dans INFLUX. » — plutôt qu'un vide qu'on prendra pour un bogue |
+| **Ce qui n'est pas montré est dit** | `15` RG123 : « Les données d'enrichissement Apollo ne sont pas affichées dans INFLUXX. » — plutôt qu'un vide qu'on prendra pour un bogue |
 | **Refus de droit** | `bo.action.forbidden`, **nomme le rôle requis**, tentative journalisée (`15` RG110) |
 
 ---
@@ -2234,7 +2234,7 @@ l'hypothèse indiquée et la rend visible.
 |---|---|---|---|
 | **I1** | ✅ ***Résolue le 2026-09-24** : `15` RG125 renumérotée en 16.* **Collision de numéro de file.** L'additif `15` RG125 attribue le **numéro 14** à `email_send_failures`, déjà pris par `data_subject_requests` dans RG29. Deux files portent le même numéro | `email_send_failures` prend le **numéro 16**. Le catalogue compte **16 files**, pas 15 | `product-owner` |
 | **I2** | **Une troisième issue de file.** `15` RG27 C6 : « **deux issues, jamais trois** — aucune mise de côté, aucune attente de correction ». Or la file de vérification prévoit une remise en file pour blocage technique (`08` RG50), implémentée comme un troisième onglet « À réexaminer » (§7.3, E5) | La remise en file **n'est pas une issue** : c'est un **relâchement de verrou motivé** (`15` RG27 C3, `‹l›`). L'écran n'offre que deux issues ; « je rends la main » existe déjà et suffit | `product-owner` + `expert-ux` |
-| **I3** | ✅ ***Résolue** (constat du 2026-09-24) : `14` RG37 a été réécrite le 2026-09-19 — plus aucun net créateur dans le pipeline.* **Le net créateur.** `15` RG4 : « **aucun écran de ce document n'affiche un net créateur** ». `14` RG37 : « le net créateur indicatif est une soustraction affichée », et `14` RG38 l'inscrit dans le récapitulatif de confirmation. **Contradiction frontale** entre deux documents du même lot | **`15` RG4 l'emporte** : aucun écran de ce document n'affiche de net créateur. Raison : au MVP, INFLUX ne verse rien et ne garantit rien ; afficher un « net » crée une attente qu'aucune règle ne tient, et c'est précisément l'ambiguïté que `CLAUDE.md` §3 interdit | **`expert-paiement-facturation`** + `product-owner` |
+| **I3** | ✅ ***Résolue** (constat du 2026-09-24) : `14` RG37 a été réécrite le 2026-09-19 — plus aucun net créateur dans le pipeline.* **Le net créateur.** `15` RG4 : « **aucun écran de ce document n'affiche un net créateur** ». `14` RG37 : « le net créateur indicatif est une soustraction affichée », et `14` RG38 l'inscrit dans le récapitulatif de confirmation. **Contradiction frontale** entre deux documents du même lot | **`15` RG4 l'emporte** : aucun écran de ce document n'affiche de net créateur. Raison : au MVP, INFLUXX ne verse rien et ne garantit rien ; afficher un « net » crée une attente qu'aucune règle ne tient, et c'est précisément l'ambiguïté que `CLAUDE.md` §3 interdit | **`expert-paiement-facturation`** + `product-owner` |
 | **I4** | ✅ ***Tranchée le 2026-09-24 (D50) : `14` RG39 retenue.*** **Qui écrit sur une affaire.** `14` RG39 restreint au commercial responsable et à `admin` ; `03` §3.5 accorde l'écriture à tout `agent`. `14` le signale déjà mais rien n'est tranché | L'écran applique **`14` RG39** (le plus restrictif) : un autre agent lit, et voit « Vous n'êtes pas responsable de cette affaire. [· Demander la réattribution] ». Si `03` l'emporte, l'écran perd un bouton, pas une règle | `expert-cybersecurite` + `expert-database` |
 | **I5** | **Trois actions ou deux issues ?** `13` RG38 : « trois actions, et trois seulement : valider, refuser, **réattribuer** ». `15` RG27 C6 : « deux issues ». Lu vite, on croit à une contradiction | **Ce n'en est pas une, mais elle mérite d'être écrite** : réattribuer **n'est pas une issue** — l'entrée reste dans la file, seul son responsable change. L'écran le traduit en plaçant la réattribution **en haut à droite**, hors du bloc « Décision » | — *(clarification, aucun arbitrage requis)* |
 | **I6** | ✅ ***Résolue.*** **La question ouverte Q1 de `15` est déjà résolue dans `05`.** `15` Q1 pose une contradiction entre `05` RG106 (« export admin de la liste des inscrits ») et `03` C(17). Or `05` RG106 dit **aujourd'hui** : « **Aucun export nominatif de la liste des inscrits, pour aucun rôle, `admin` compris.** » | **Aucune contradiction ne subsiste.** Q1 peut être close sans arbitrage. Ce document applique l'interdiction | `chef-de-projet` *(clôture de Q1)* |
@@ -2267,7 +2267,7 @@ l'hypothèse indiquée et la rend visible.
 | # | Écart | Règle enfreinte | Gravité |
 |---|---|---|---|
 | **E1** | `apps/backoffice/src/app/globals.css` fait `@import "tailwindcss"` **sans importer `tokens.css`**, et pose deux couleurs en dur (`#0f172a`, `#f8fafc`) dans `@layer base` | **D4** (Tailwind v4 alimenté **uniquement** par le fichier de tokens), `15` RG120, CA78, `CLAUDE.md` §4 | **Bloquant** |
-| **E2** | Toute la palette utilisée est celle de Tailwind par défaut — `bg-slate-900`, `text-emerald-400`, `bg-amber-500/10`, `border-rose-800`, `bg-blue-600` — soit **aucune couleur du design system INFLUX**. Le vert de marque n'apparaît nulle part ; `slate-850` et `slate-750` n'existent même pas dans Tailwind | `15` RG120, CA78 | **Bloquant** |
+| **E2** | Toute la palette utilisée est celle de Tailwind par défaut — `bg-slate-900`, `text-emerald-400`, `bg-amber-500/10`, `border-rose-800`, `bg-blue-600` — soit **aucune couleur du design system INFLUXX**. Le vert de marque n'apparaît nulle part ; `slate-850` et `slate-750` n'existent même pas dans Tailwind | `15` RG120, CA78 | **Bloquant** |
 | **E3** | **Aucune internationalisation** : tous les libellés sont en dur en français dans le JSX | `15` RG11, RG124, `CLAUDE.md` §5 | **Bloquant** |
 | **E4** | Ouvrir une entrée **ne la prend pas en charge** : le tiroir s'ouvre, affiche les données, puis propose un bouton « Prendre en charge ». La lecture a donc lieu **avant** le verrou, et un clic de plus est exigé | `15` RG27 C1, CA11 ; `13` RG27 ; `08` RG64 | **Bloquant** |
 | **E5** | Un **troisième onglet de décision**, « À réexaminer » | `15` RG27 C6, CA17 (« deux issues, jamais trois ») — voir **I2** | **Bloquant** |
@@ -2318,7 +2318,7 @@ l'hypothèse indiquée et la rend visible.
 | 7 | Les 16 files, colonnes et issues | 2.7 | `agent` `admin` | 1 → 5 |
 | 8 | Décision sur une demande de contact / candidature | 3.1 | `agent` `admin` | 4 |
 | 9 | Confirmation d'une révélation d'identité | 3.1 | `agent` `admin` | 4 |
-| 10 | **Proposition INFLUX** — panneau et compte rendu | 3.2 | `agent` `admin` | 4 |
+| 10 | **Proposition INFLUXX** — panneau et compte rendu | 3.2 | `agent` `admin` | 4 |
 | 11 | Recherche de créateurs en **vue identifiée** | 3.3 | `agent` `admin` | 3 |
 | 12 | Conversation — motif de lecture préalable | 3.4.a | `agent` `admin` | 4 |
 | 13 | Conversation — fil à trois | 3.4.b | `agent` `admin` | 4 |

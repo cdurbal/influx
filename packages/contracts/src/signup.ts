@@ -17,7 +17,7 @@ export const DECLARED_STATUSES = ["individual", "business"] as const;
 export const declaredStatusSchema = z.enum(DECLARED_STATUSES);
 export type DeclaredStatus = z.infer<typeof declaredStatusSchema>;
 
-/** 05 RG120: the closed list of "How did you hear about INFLUX?" (identity.heard_from, 0104). */
+/** 05 RG120: the closed list of "How did you hear about INFLUXX?" (identity.heard_from, 0104). */
 export const HEARD_FROM_ANSWERS = [
   "online_search",
   "social_media",

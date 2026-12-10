@@ -45,7 +45,7 @@ const STATUS: readonly {
 const LAYERS: readonly { layer: ProfileLayer; label: string }[] = [
   { layer: "public", label: "Visible par tous" },
   { layer: "revealed", label: "Visible après la mise en relation" },
-  { layer: "internal", label: "Visible par l'équipe INFLUX seulement" },
+  { layer: "internal", label: "Visible par l'équipe INFLUXX seulement" },
 ];
 
 const ROLES: readonly { role: MemberRole; label: string }[] = [

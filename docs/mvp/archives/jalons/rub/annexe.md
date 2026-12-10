@@ -128,7 +128,7 @@ attestation. RUBT bloquant 0, jalon 5, avant production 2, plus tard 4. Jalon : 
   Pour C : table composant → fichier → SHA ; reports de `SaveStatus` et `TermsDialog` nommés au reliquat.
 
 ### Attendus des fiches suivantes (C les porte au reliquat de `21` §8)
-- **RUE**, RUBS-4 : « Visible par INFLUX seulement » (`InternalZone`) n'est qu'un libellé ; chaque champ ainsi marqué a
+- **RUE**, RUBS-4 : « Visible par INFLUXX seulement » (`InternalZone`) n'est qu'un libellé ; chaque champ ainsi marqué a
   un filtre de sortie ou une RLS, et un test côté serveur.
 - **RUE**, RUBS-5 : `href` et `src` validés en http(s) dans les contrats serveur.
 - **RUE**, RUBT-7 : `architecte` tranche le lien interne des composants avant le premier câblage.

@@ -1,11 +1,11 @@
 ---
 name: brevo-campaign
-description: Intégrer l'API Brevo dans INFLUX — synchronisation des contacts, segmentation, scénarios de nurturing, e-mails transactionnels (dont la confirmation de mise en relation) et envois depuis le backoffice avec ses trois sources de destinataires. À utiliser pour toute connexion à Brevo, tout envoi d'e-mail et toute question de cadence, de délivrabilité ou de désinscription.
+description: Intégrer l'API Brevo dans INFLUXX — synchronisation des contacts, segmentation, scénarios de nurturing, e-mails transactionnels (dont la confirmation de mise en relation) et envois depuis le backoffice avec ses trois sources de destinataires. À utiliser pour toute connexion à Brevo, tout envoi d'e-mail et toute question de cadence, de délivrabilité ou de désinscription.
 ---
 
 # Intégration Brevo
 
-Brevo est l'outil d'emailing et de CRM d'INFLUX. Un lead non synchronisé est un lead perdu ;
+Brevo est l'outil d'emailing et de CRM d'INFLUXX. Un lead non synchronisé est un lead perdu ;
 un e-mail envoyé à tort est un incident.
 
 Agents concernés : `expert-integrations-api` (principal), `expert-marketing`,
@@ -52,8 +52,8 @@ Agents concernés : `expert-integrations-api` (principal), `expert-marketing`,
    vérifié **avant** tout appel. Absence de consentement = pas de synchronisation, journalisée
    comme telle.
 3. **Idempotence.** Rejouer une synchronisation ne crée pas de doublon et ne renvoie pas un
-   e-mail déjà envoyé. Clé d'idempotence stable (identifiant INFLUX + type d'opération).
-4. **Désinscription prioritaire.** Un contact désinscrit côté Brevo l'est aussi côté INFLUX, et
+   e-mail déjà envoyé. Clé d'idempotence stable (identifiant INFLUXX + type d'opération).
+4. **Désinscription prioritaire.** Un contact désinscrit côté Brevo l'est aussi côté INFLUXX, et
    inversement. Sur ce point, **Brevo fait foi**.
 5. **Clé API côté serveur uniquement.** Jamais dans un bundle front, un dépôt ou un log.
 6. **Clés distinctes par environnement.** *Depuis D70 (2026-10-18)*, `staging` envoie réellement
@@ -80,7 +80,7 @@ Agents concernés : `expert-integrations-api` (principal), `expert-marketing`,
     sur un faisceau de compensations, et **aucune preuve ne se fonde sur le seul contenu d'un
     webhook**. Voir la section dédiée.
 
-## Attributs de contact INFLUX
+## Attributs de contact INFLUXX
 
 Mapper au minimum, en accord avec `expert-marketing` :
 
@@ -95,7 +95,7 @@ Mapper au minimum, en accord avec `expert-marketing` :
 | Date d'inscription | scénarios de bienvenue et de réactivation |
 | Consentement | valeur, date, source |
 
-Un mauvais mapping se rattrape difficilement : **documenter chaque champ** (nom INFLUX, nom
+Un mauvais mapping se rattrape difficilement : **documenter chaque champ** (nom INFLUXX, nom
 Brevo, type, valeur par défaut, comportement si absent).
 
 ## Scénarios attendus (définis par `expert-marketing`)
@@ -147,8 +147,8 @@ qui n'ont ni la même base légale ni les mêmes garde-fous.
 
 | Source | Base légale | Contrôles obligatoires | Volume |
 |---|---|---|---|
-| **Contacts plateforme** — segment INFLUX construit sur les attributs ci-dessus | **Consentement** recueilli à l'inscription (case non pré-cochée, date et source enregistrées) | Consentement **revérifié au moment de l'envoi**, jamais à la constitution du segment — il a pu être retiré depuis · liste de suppression appliquée · **langue et pays du contact respectés** (version FR ou EN, règles locales) · rebonds durs écartés · cadence vérifiée | **Masse** |
-| **Segment Brevo** — segment défini et maintenu dans Brevo | Consentement **côté Brevo** : sur ce périmètre, **Brevo fait foi** | Segment **lu au moment de l'envoi**, jamais figé à l'avance · **jamais recopié dans la base INFLUX**, ni les adresses ni les personnes · **volume affiché avant confirmation**, avec la mention « chiffre annoncé par Brevo, non vérifié par INFLUX » · cadence portée par une condition d'exclusion **dans le segment Brevo** · *(ajouté le 2026-09-19)* **le segment figure dans une liste fermée de segments autorisés** tenue par INFLUX · *(ajouté le 2026-09-19)* **une liste d'exclusion INFLUX est jointe à tout envoi de cette source** | **Masse** |
+| **Contacts plateforme** — segment INFLUXX construit sur les attributs ci-dessus | **Consentement** recueilli à l'inscription (case non pré-cochée, date et source enregistrées) | Consentement **revérifié au moment de l'envoi**, jamais à la constitution du segment — il a pu être retiré depuis · liste de suppression appliquée · **langue et pays du contact respectés** (version FR ou EN, règles locales) · rebonds durs écartés · cadence vérifiée | **Masse** |
+| **Segment Brevo** — segment défini et maintenu dans Brevo | Consentement **côté Brevo** : sur ce périmètre, **Brevo fait foi** | Segment **lu au moment de l'envoi**, jamais figé à l'avance · **jamais recopié dans la base INFLUXX**, ni les adresses ni les personnes · **volume affiché avant confirmation**, avec la mention « chiffre annoncé par Brevo, non vérifié par INFLUXX » · cadence portée par une condition d'exclusion **dans le segment Brevo** · *(ajouté le 2026-09-19)* **le segment figure dans une liste fermée de segments autorisés** tenue par INFLUXX · *(ajouté le 2026-09-19)* **une liste d'exclusion INFLUXX est jointe à tout envoi de cette source** | **Masse** |
 | **Saisie libre** — l'agent tape une adresse | **Aucune. C'est de la prospection.** Elle s'apprécie au cas par cas et pays par pays | **Envoi unitaire uniquement** : une adresse, jamais de liste collée ni d'import · **plafond par agent et par jour** · **adresse professionnelle uniquement** · **motif obligatoire saisi par l'agent**, conservé · **lien de désinscription obligatoire** · **journalisation nominative** (agent, adresse, motif, modèle, horodatage) · **l'adresse part en liste de suppression, jamais dans la base de contacts** · réservée à un rôle habilité (`agent` et `admin` restent distincts) | **1** |
 
 Quatre règles transverses :
@@ -158,15 +158,15 @@ Quatre règles transverses :
 - **Les trois sources partagent le même journal d'envoi** et la même règle de cadence.
 - *(Ajouté le 2026-09-19.)* **Aucun segment improvisé n'est envoyable.** Un segment Brevo n'est
   utilisable que s'il figure dans une **liste fermée de segments autorisés**, tenue dans une table
-  de référence d'INFLUX et alimentée par `expert-marketing` avec l'accord
+  de référence d'INFLUXX et alimentée par `expert-marketing` avec l'accord
   d'`expert-conformite-rgpd`. Chaque entrée porte sa population, sa base légale documentée, et
   **si elle porte la condition d'exclusion de cadence**. Sans cette liste, n'importe quel segment
   créé à la main chez Brevo devient envoyable en deux clics depuis le backoffice — c'est
   exactement le trou que A4 cherchait à fermer.
-- *(Ajouté le 2026-09-19.)* **Une liste d'exclusion INFLUX est jointe à *tout* envoi de source
+- *(Ajouté le 2026-09-19.)* **Une liste d'exclusion INFLUXX est jointe à *tout* envoi de source
   « segment Brevo ».** Elle contient les désinscrits, les plaintes, les adresses injoignables, les
   comptes supprimés et les adresses déjà prospectées. **Un envoi de cette source sans liste
-  d'exclusion est un défaut bloquant** : c'est la seule protection d'INFLUX sur un périmètre qu'il
+  d'exclusion est un défaut bloquant** : c'est la seule protection d'INFLUXX sur un périmètre qu'il
   ne lit pas.
 
 > **Les conditions exactes et les plafonds de la saisie libre relèvent de D35**, arbitrée par
@@ -186,18 +186,18 @@ Un contact ne doit pas être sur-sollicité, quelle que soit la source qui l'att
 
 - Ces valeurs sont **proposées, pas tranchées** : à confirmer par `expert-marketing` et
   `expert-conformite-rgpd`, rattachées à **D35**. Elles vivent en configuration, pas dans le code.
-- **Toutes sources confondues** : un contact touché par un segment Brevo puis par un segment INFLUX
+- **Toutes sources confondues** : un contact touché par un segment Brevo puis par un segment INFLUXX
   a bien reçu deux e-mails.
 - **Les e-mails transactionnels ne sont pas comptés** (exécution du service). Ils ne doivent jamais
   servir de véhicule promotionnel pour contourner la cadence.
 - Un contact au-delà du plafond est **écarté automatiquement** ; l'agent voit le nombre d'écartés et
   le motif, et l'écartement est journalisé. Ce n'est pas une erreur.
 
-> **Limite assumée sur la source « segment Brevo ».** INFLUX ne lit pas les destinataires d'un
+> **Limite assumée sur la source « segment Brevo ».** INFLUXX ne lit pas les destinataires d'un
 > segment Brevo : il **ne peut donc pas** y vérifier la cadence contact par contact. La cadence y
 > est portée **côté Brevo**, par une condition d'exclusion du segment appuyée sur deux attributs de
-> contact **tenus à jour par INFLUX** : `dernier_envoi_marketing_le` et `nb_envois_marketing_30j`.
-> Les contacts présents dans Brevo mais inconnus d'INFLUX ne sont couverts que par cette condition.
+> contact **tenus à jour par INFLUXX** : `dernier_envoi_marketing_le` et `nb_envois_marketing_30j`.
+> Les contacts présents dans Brevo mais inconnus d'INFLUXX ne sont couverts que par cette condition.
 > Cette limite est documentée et acceptée ; il revient à `expert-marketing` d'intégrer la condition
 > d'exclusion à chaque définition de segment.
 
@@ -230,7 +230,7 @@ Un contact ne doit pas être sur-sollicité, quelle que soit la source qui l'att
    éventuelle.
 7. **Remontée des résultats** dans le backoffice : ouvertures, clics, désinscriptions, rebonds,
    plaintes.
-8. **Toute désinscription remonte immédiatement** dans INFLUX et vaut retrait du consentement.
+8. **Toute désinscription remonte immédiatement** dans INFLUXX et vaut retrait du consentement.
 
 ## E-mails transactionnels de mise en relation
 
@@ -426,7 +426,7 @@ Liste complète : `docs/mvp/16-backoffice-emails-brevo.md` §M7.
 - [ ] Validation `expert-conformite-rgpd` sur le consentement et les mentions
 - [ ] Source de destinataires identifiée, et une seule par envoi
 - [ ] Consentement revérifié **au moment de l'envoi**, pas à la constitution du segment
-- [ ] Segment Brevo lu à l'envoi, jamais recopié dans INFLUX
+- [ ] Segment Brevo lu à l'envoi, jamais recopié dans INFLUXX
 - [ ] Saisie libre : unitaire, plafonnée, motif saisi, désinscription, liste de suppression
 - [ ] Cadence par contact vérifiée, toutes sources confondues
 - [ ] Aperçu affiché, volume et écartés détaillés, double confirmation
@@ -438,7 +438,7 @@ Liste complète : `docs/mvp/16-backoffice-emails-brevo.md` §M7.
 - [ ] **Trois flux, trois sous-domaines**, tous trois authentifiés (SPF, DKIM, DMARC)
 - [ ] **Rien n'est transmis à Brevo pendant la fenêtre d'annulation**, périmètre recalculé à sa fin
 - [ ] **Segment Brevo présent dans la liste fermée des segments autorisés**, et **liste d'exclusion
-      INFLUX jointe à l'envoi**
+      INFLUXX jointe à l'envoi**
 - [ ] **Une seule campagne par envoi de masse** — jamais une campagne ou un appel par destinataire
 - [ ] **Webhooks** : jeton en en-tête, plages d'adresses, fenêtre d'horodatage, idempotence, et
       **aucune preuve fondée sur le seul contenu reçu**

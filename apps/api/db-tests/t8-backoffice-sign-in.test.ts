@@ -71,7 +71,7 @@ function brevoSender(options: { down?: boolean } = {}): TransactionalSender {
       testRecipients: [],
       apiKey: "local-double-key",
       baseUrl: options.down === true ? "http://127.0.0.1:9/v3" : double.baseUrl,
-      senderEmail: "no-reply@tx.influx.example",
+      senderEmail: "no-reply@tx.influxx-app.com",
     },
     {
       logger: {
@@ -523,10 +523,10 @@ describe("B-2, MFA-2, MFA-3, G-1: enrollment in two requests", () => {
     expect(await gotrueFactorsOf(account.authUserId)).toEqual([]);
   });
 
-  it("G-1: a verified factor INFLUX did not pin is refused, audited, and left intact", async () => {
+  it("G-1: a verified factor INFLUXX did not pin is refused, audited, and left intact", async () => {
     const { server, logs } = app();
     const account = await newInternal("unexpected");
-    // A factor verified directly at GoTrue, out of INFLUX (G-1 scenario (a)).
+    // A factor verified directly at GoTrue, out of INFLUXX (G-1 scenario (a)).
     const token = await fetch(`${local.authUrl}/token?grant_type=password`, {
       method: "POST",
       headers: {
@@ -608,7 +608,7 @@ describe("J3-C rule 4, EC-39: sign-in in one request, directly in aal2", () => {
     expect(await auditOf(account.accountId)).not.toContain("agent.new_browser");
     expect(await gotrueSessionsOf(account.authUserId)).toBe(0);
 
-    // EC-39, T8.10: GoTrue accepts the same code again; INFLUX refuses it for 120 s.
+    // EC-39, T8.10: GoTrue accepts the same code again; INFLUXX refuses it for 120 s.
     for (const replayed of [code, enrolled.firstCode]) {
       const replay = await post(server, "/v1/bo/auth/login", {
         email: account.email,

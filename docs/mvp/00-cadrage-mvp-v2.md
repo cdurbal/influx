@@ -1,4 +1,4 @@
-# Cadrage du MVP INFLUX — version 2 : la place de marché courtée
+# Cadrage du MVP INFLUXX — version 2 : la place de marché courtée
 
 > **Statut :** validé par le fondateur le **2026-09-18**.
 > **Rédigé par :** agent `chef-de-projet`, à partir des arbitrages du fondateur.
@@ -24,7 +24,7 @@
 
 ## 1. Le besoin en une phrase
 
-**La plus petite version d'INFLUX qui permette à un commercial de faire, en ligne et à grande
+**La plus petite version d'INFLUXX qui permette à un commercial de faire, en ligne et à grande
 échelle, le métier d'intermédiaire qu'il fait aujourd'hui de la main à la main : trouver le bon
 créateur pour une marque, mettre les deux en relation lui-même, mener la négociation avec eux, et
 encaisser sa commission — le contrat et le paiement restant, pour l'instant, hors de la plateforme.**
@@ -59,7 +59,7 @@ commercial. Ce n'est pas un MVP plus petit, c'est un MVP **différent**, centré
 commercial au lieu d'être centré sur la mécanique financière.
 
 **b) Il reste monétisé dès le premier jour.**
-Il serait faux de dire que « le MVP n'encaisse rien ». INFLUX encaisse dès la première affaire —
+Il serait faux de dire que « le MVP n'encaisse rien ». INFLUXX encaisse dès la première affaire —
 simplement **hors de l'application**. Le commercial envoie le contrat par le moyen de son choix, le
 paiement se fait à la confiance, et il saisit lui-même dans le backoffice le montant négocié et la
 commission convenue. La plateforme n'encaisse pas et ne calcule pas : elle **enregistre**. Le chiffre
@@ -88,11 +88,11 @@ risque. C'est pour cette raison que plusieurs d'entre eux sont allégés dans ce
 | **A3** | Messagerie | **Conversation à trois, courtée.** Aucune conversation ne s'ouvre entre deux membres seuls : un commercial la valide, s'attribue l'affaire et y participe, **visible et nommé**. | Le commercial est un participant de première classe, pas un observateur. Une conversation compte trois participants dès son origine. C'est la protection principale du modèle économique. |
 | **A3bis** | Initiative du commercial | Le commercial peut **lui-même rapprocher une marque et un créateur sur une campagne**, sans demande préalable d'aucune des deux parties. C'est le troisième déclencheur — et le geste métier qui existe déjà hors plateforme. | C'est le geste que le fondateur fait aujourd'hui au téléphone. Dans l'outil, il doit être **au moins aussi rapide** : partir d'une campagne, sélectionner plusieurs créateurs d'un coup, écrire un motif, envoyer. Si ce parcours est lent, les commerciaux retourneront au téléphone et la plateforme aura échoué. |
 | **A4** | E-mails depuis le backoffice | **Saisie libre limitée à l'unitaire.** L'envoi en masse est réservé aux contacts de la plateforme et aux segments Brevo (consentement vérifié). La saisie libre est plafonnée, journalisée, avec lien de désinscription. | L'envoi Brevo depuis le backoffice **entre dans le MVP** (Lot 5) : c'est un renversement par rapport au 2026-09-16. Trois sources de destinataires, trois bases légales différentes, trois niveaux de contrôle. |
-| **A5** | CGU et créance | **Clause de non-contournement posée dès le jour 1, usage suspendu pendant le pilote.** Les CGU posent la rémunération de 35 % sur toute collaboration issue d'une mise en relation ; INFLUX annonce qu'il n'en fera pas usage pendant le pilote. | Le droit est constitué dès la première inscription, mais il n'est jamais brandi. Une clause posée après coup ne serait pas rétroactive : la poser maintenant coûte une ligne de CGU et protège tout l'historique du pilote. Durée et régime asymétrique B2B/B2C : **D29**. |
+| **A5** | CGU et créance | **Clause de non-contournement posée dès le jour 1, usage suspendu pendant le pilote.** Les CGU posent la rémunération de 35 % sur toute collaboration issue d'une mise en relation ; INFLUXX annonce qu'il n'en fera pas usage pendant le pilote. | Le droit est constitué dès la première inscription, mais il n'est jamais brandi. Une clause posée après coup ne serait pas rétroactive : la poser maintenant coûte une ligne de CGU et protège tout l'historique du pilote. Durée et régime asymétrique B2B/B2C : **D29**. |
 | **A6** | Mise en ligne | **Progressive dès le Lot 1** (environ 5 semaines) : le site est en production pendant qu'on construit le reste. | **Impose que la société existe vers la semaine 5.** Sans société, pas de mentions légales ni de CGU, donc pas de site public et pas de contrat avec Brevo et Apollo. C'est la contrainte de calendrier la plus dure de tout le MVP (**D25**). |
 | **A7** | Apollo.io | **Tous les inscrits partent vers Apollo**, particuliers compris. | **Cet arbitrage a été pris contre la recommandation qui a été faite au fondateur.** `expert-conformite-rgpd` **conserve son veto** sur ce point et doit instruire le sujet ; la **validation d'un juriste est obligatoire avant la mise en ligne du Lot 1**. Le risque est **inscrit, il n'est pas levé** (**D33**). Concrètement : l'application est construite pour envoyer tous les inscrits, avec un interrupteur par catégorie de profil permettant de restreindre immédiatement si le juriste l'exige. |
 | **A8** | Suivi des affaires | **Pipeline commercial léger dans le backoffice** : état de l'affaire, montant négocié, commission due et encaissée, commercial responsable. L'application ne calcule ni ne facture rien — elle enregistre ce que le commercial saisit. | Remplace avantageusement l'idée de faire déclarer l'issue par les utilisateurs (30 à 50 % de réponses au mieux). Le commercial saisit parce que c'est son métier et son intéressement : la donnée est bien plus fiable, et obtenue sans friction pour les utilisateurs. |
-| **A9** | File de validation | **Toute ouverture de conversation est validée** : demande de contact d'une marque **et** candidature d'un créateur. Rien ne circule entre deux membres sans l'accord d'un commercial. | C'est la garantie qu'aucune mise en relation n'échappe à INFLUX. C'est aussi le principal goulot d'étranglement du produit : le délai de traitement de cette file devient un indicateur vital (**D39**). |
+| **A9** | File de validation | **Toute ouverture de conversation est validée** : demande de contact d'une marque **et** candidature d'un créateur. Rien ne circule entre deux membres sans l'accord d'un commercial. | C'est la garantie qu'aucune mise en relation n'échappe à INFLUXX. C'est aussi le principal goulot d'étranglement du produit : le délai de traitement de cette file devient un indicateur vital (**D39**). |
 | **A10** | Lecture des conversations | **CGU claires + chaque lecture journalisée.** Les échanges ne sont pas des correspondances privées mais des échanges hébergés et supervisés. Le commercial intermédiaire est visible et nommé ; toute lecture par un agent est horodatée et attribuée. | La supervision doit être annoncée dans les CGU et la politique de confidentialité **dès le Lot 1**, pas découverte plus tard. Techniquement, un agent non participant ne lit une conversation qu'à travers une fonction qui trace son passage. |
 
 ---
@@ -102,12 +102,12 @@ risque. C'est pour cette raison que plusieurs d'entre eux sont allégés dans ce
 C'est le mécanisme central du MVP, celui dont tout le reste découle.
 
 ```
-  Marque                    INFLUX (commercial)                   Créateur
+  Marque                    INFLUXX (commercial)                   Créateur
     │                              │                                 │
     │ cherche (profils anonymes)   │ cherche en vue identifiée       │ publie son profil
     │ ──── demande de contact ───► │ ◄──── candidature ──────────────│
     │                              │                                 │
-    │ ◄──────────── PROPOSITION INFLUX (3e déclencheur) ────────────► │
+    │ ◄──────────── PROPOSITION INFLUXX (3e déclencheur) ────────────► │
     │     le commercial rapproche lui-même une marque et un créateur  │
     │     sur une campagne donnée, sans demande préalable d'aucun     │
     │                              │                                 │
@@ -116,7 +116,7 @@ C'est le mécanisme central du MVP, celui dont tout le reste découle.
     │                    │ valide · s'attribue│    décide et devient │
     │                    │ · refuse + motif   │    responsable       │
     │                    │ (la proposition    │                      │
-    │                    │  INFLUX la court-  │                      │
+    │                    │  INFLUXX la court-  │                      │
     │                    │  circuite)         │                      │
     │                    └─────────┬──────────┘                      │
     │                              │                                 │
@@ -144,16 +144,16 @@ identités ne sont révélées qu'à la seconde acceptation.
 |---|---|---|---|---|
 | **Demande de contact** | La marque | Un profil anonyme repéré dans la recherche | **Oui** | Le créateur n'est prévenu qu'après validation. Il ne voit jamais une demande refusée. |
 | **Candidature** | Le créateur | Une campagne publiée | **Oui** | Contenu et nombre plafonnés, motif obligatoire. La marque ne voit qu'une candidature validée. |
-| **Proposition INFLUX** | **Le commercial, de sa propre initiative** | Une campagne + la recherche en vue identifiée | **Non — elle court-circuite la file** | Le commercial est déjà le décideur : il s'attribue l'affaire d'office. **Il peut viser plusieurs créateurs d'un coup** par sélection multiple, et chaque destinataire donne lieu à une mise en relation distincte, tracée séparément. |
+| **Proposition INFLUXX** | **Le commercial, de sa propre initiative** | Une campagne + la recherche en vue identifiée | **Non — elle court-circuite la file** | Le commercial est déjà le décideur : il s'attribue l'affaire d'office. **Il peut viser plusieurs créateurs d'un coup** par sélection multiple, et chaque destinataire donne lieu à une mise en relation distincte, tracée séparément. |
 
-La **proposition INFLUX** mérite qu'on s'y arrête : c'est le geste métier que le fondateur exerce
+La **proposition INFLUXX** mérite qu'on s'y arrête : c'est le geste métier que le fondateur exerce
 déjà en physique, et c'est la raison d'être de la plateforme. Le parcours cible est le suivant : le
 commercial ouvre une campagne, lance la recherche **en vue identifiée** (il voit les vrais noms,
 contrairement à la marque), coche trois ou cinq créateurs pertinents, écrit un motif commun, et
 valide. Il vient d'ouvrir trois à cinq mises en relation. **Ce parcours doit être au moins aussi
 rapide qu'un coup de fil, sinon les commerciaux retourneront au téléphone** et rien ne sera tracé.
 
-Malgré ce raccourci, la proposition INFLUX produit exactement le même objet que les deux autres
+Malgré ce raccourci, la proposition INFLUXX produit exactement le même objet que les deux autres
 déclencheurs : la même mise en relation enregistrée, la même révélation d'identité horodatée, la
 même conversation à trois, la même traçabilité.
 
@@ -167,7 +167,7 @@ même conversation à trois, la même traçabilité.
 3. **La révélation d'identité est l'effet de la seconde acceptation**, après la validation du
    commercial (**D45**, tranchée le 2026-09-24 ; mécanique complète : `13` §F). Personne n'est révélé
    sans l'avoir accepté. Elle est horodatée et journalisée : c'est la preuve que la mise en relation
-   vient d'INFLUX, et c'est elle qui fonde la commission. Après l'ouverture, chaque partie voit
+   vient d'INFLUXX, et c'est elle qui fonde la commission. Après l'ouverture, chaque partie voit
    l'identité de l'autre, **jamais son e-mail ni son téléphone** (**D46**).
 4. **Le délai de traitement de la file est le premier risque produit.** Une demande de contact qui
    attend 48 heures tue la conversion : les deux parties se cherchent ailleurs. À arbitrer (**D39**)
@@ -201,7 +201,7 @@ même conversation à trois, la même traçabilité.
 
 ## 5. Objectif et indicateurs
 
-**Objectif du pilote :** démontrer qu'un commercial outillé par INFLUX traite plus d'affaires, plus
+**Objectif du pilote :** démontrer qu'un commercial outillé par INFLUXX traite plus d'affaires, plus
 vite, et sur un périmètre plus large qu'un commercial qui travaille au téléphone et de mémoire.
 
 **Hypothèse à valider :** *un commercial outillé traite significativement plus d'affaires par semaine
@@ -239,7 +239,7 @@ est partie ailleurs. Au MVP, une liste d'alertes suffit — le commercial conna�
 - Création d'une campagne, publiée **après validation par un commercial**.
 - **Recherche de créateurs anonymisée** : facettes en tranches, tri explicable, shortlist.
 - **Demande de contact** sur un profil, qui part en file de validation.
-- **Conversation à trois** avec le créateur et le commercial INFLUX, une fois la mise en relation validée.
+- **Conversation à trois** avec le créateur et le commercial INFLUXX, une fois la mise en relation validée.
 - Espace « mes données » : consentement, export, suppression.
 
 **Hors périmètre**
@@ -266,14 +266,14 @@ est partie ailleurs. Au MVP, une liste d'alertes suffit — le commercial conna�
 - Page publique dédiée aux créateurs, en français et en anglais.
 - Inscription : pays, langue, attestation de majorité, consentement non pré-coché, CGU versionnées.
 - **Profil en deux couches** : une couche anonyme (visible par les marques) et une couche identifiante
-  (visible seulement par INFLUX, puis par la marque après ouverture de la mise en relation). Chaque
+  (visible seulement par INFLUXX, puis par la marque après ouverture de la mise en relation). Chaque
   champ porte son étiquette.
 - Réseaux, thématiques, audience (en tranches, avec pays principal de l'audience), formats, tarifs
   indicatifs avec leur devise, portfolio.
 - Dépôt de preuves en **stockage privé** ; les chiffres affichés portent leur date de dernière mise à jour.
 - **Badge « Audience vérifiée » à deux niveaux**, attribué par un commercial, avec **péremption à 90 jours**.
 - Recherche des campagnes ouvertes et **candidature**, qui part en file de validation.
-- **Conversation à trois** avec la marque et le commercial INFLUX.
+- **Conversation à trois** avec la marque et le commercial INFLUXX.
 - Espace « mes données ».
 
 **Hors périmètre**
@@ -298,7 +298,7 @@ est partie ailleurs. Au MVP, une liste d'alertes suffit — le commercial conna�
 - **Files de validation** : demandes de contact et candidatures, avec prise en charge, attribution,
   refus motivé par un motif typé, et **verrou empêchant deux commerciaux de traiter la même demande**.
 - **Recherche de créateurs en vue identifiée**, avec sélection multiple.
-- **Proposition INFLUX** : ouvrir une ou plusieurs mises en relation depuis une campagne.
+- **Proposition INFLUXX** : ouvrir une ou plusieurs mises en relation depuis une campagne.
 - **Conversation à trois** : y participer, en être visible et nommé, ajouter un autre agent en cours
   de route. Toute lecture par un agent non participant est **horodatée et attribuée**.
 - **Pipeline commercial** : état de l'affaire, montant négocié, devise, **commission due et commission
@@ -414,7 +414,7 @@ Chaque lot passe la définition du « prêt à livrer » (skill `test-strategy`)
 - **Contenu :** création et description d'une campagne, validée avant publication ; **recherche de
   créateurs anonymisée** côté marque (facettes en tranches, tri explicable, k-anonymat, limitation de
   débit, pagination plafonnée, export interdit, recherches journalisées) ; **la même recherche en vue
-  identifiée côté commercial, avec sélection multiple** — c'est le socle de la proposition INFLUX du
+  identifiée côté commercial, avec sélection multiple** — c'est le socle de la proposition INFLUXX du
   Lot 4 ; recherche de campagnes côté créateur ; shortlist.
 - **Valeur :** une marque construit sa sélection seule ; le commercial trouve les bons créateurs d'une
   campagne en 30 secondes au lieu de fouiller sa mémoire.
@@ -427,7 +427,7 @@ Chaque lot passe la définition du « prêt à livrer » (skill `test-strategy`)
 
 ### Lot 4 — Mise en relation courtée et messagerie à trois (4 à 5 semaines)
 
-- **Contenu :** les trois déclencheurs, dont la **proposition INFLUX initiée par le commercial**
+- **Contenu :** les trois déclencheurs, dont la **proposition INFLUXX initiée par le commercial**
   (depuis une campagne, vers un ou plusieurs créateurs sélectionnés dans la recherche identifiée) ;
   **file de validation commerciale** (prise en charge, attribution, refus motivé, délai de traitement
   mesuré) ; objet « mise en relation » ; **révélation d'identité horodatée** et e-mail de confirmation
@@ -534,7 +534,7 @@ juridiquement indéfendable.
 
 | # | Risque | Nature | Parade |
 |---|---|---|---|
-| **R1** | **Le plafond de croissance est le nombre de commerciaux, pas la technique.** Chaque conversation mobilise un humain. Si la plateforme ne rend pas le commercial plus rapide, elle ne sert à rien | Produit / business | L'indicateur n°4 (**affaires par commercial et par semaine**) est le juge de paix. La proposition INFLUX en sélection multiple et la file bien conçue sont les deux leviers de vitesse |
+| **R1** | **Le plafond de croissance est le nombre de commerciaux, pas la technique.** Chaque conversation mobilise un humain. Si la plateforme ne rend pas le commercial plus rapide, elle ne sert à rien | Produit / business | L'indicateur n°4 (**affaires par commercial et par semaine**) est le juge de paix. La proposition INFLUXX en sélection multiple et la file bien conçue sont les deux leviers de vitesse |
 | **R2** | **Le délai de traitement de la file de validation (D39).** Rien ne circule sans validation : si une demande attend 48 h, la conversion s'effondre et les deux parties se cherchent ailleurs | Produit | **D39 à arbitrer avant le Lot 4** : délai maximal, ce qui se passe au-delà, horaires couverts. Délai mesuré et affiché dans le tableau de bord dès le premier jour |
 | **R3** | **D25 (pays de la société) conditionne la mise en ligne dès la semaine 5.** Sans société : pas de mentions légales, pas de CGU, pas de contrat avec Brevo ni Apollo, donc pas de site public | Légal / calendrier | Mandater l'avocat fiscaliste **immédiatement**. Le Lot 0 démarre sans attendre, mais le Lot 1 ne peut pas être mis en ligne |
 | **R4** | **A7 (Apollo pour tous les inscrits) est un risque juridique ouvert, non levé.** L'arbitrage a été pris **contre la recommandation** faite au fondateur | Légal | `expert-conformite-rgpd` **conserve son veto** et instruit le sujet (**D33**) ; **validation d'un juriste obligatoire avant la mise en ligne du Lot 1** ; interrupteur par catégorie de profil prévu dès la conception pour pouvoir restreindre sans redéveloppement |
@@ -548,7 +548,7 @@ juridiquement indéfendable.
 | **Statut juridique des conversations supervisées (A10)** : un utilisateur conteste la lecture de ses échanges | Légal | CGU et politique de confidentialité explicites **dès le Lot 1** : ce ne sont pas des correspondances privées mais des échanges hébergés et supervisés. Intermédiaire visible et nommé. Chaque lecture horodatée et attribuée |
 | **Fuite de l'anonymisation par le portfolio** : un visuel laisse deviner le compte | Produit / business | Anonymisation **séparée en base**, pas filtrée en code ; **modération de chaque visuel** avant publication ; k-anonymat à 5 sur les facettes ; pagination plafonnée ; export interdit |
 | **Pas assez de profils pour que la recherche soit utile** | Produit | **D38** : masse critique à atteindre avant d'ouvrir la recherche (ordre de grandeur : 30 profils publiés, 5 par thématique). Jusque-là, seule la vue commerciale identifiée sert |
-| **Marque « INFLUX » déjà déposée dans une zone visée** | Légal / commercial | Recherche d'antériorité en UE, aux États-Unis, au Canada et au Brésil **avant** d'investir dans la marque |
+| **Marque « INFLUXX » déjà déposée dans une zone visée** | Légal / commercial | Recherche d'antériorité en UE, aux États-Unis, au Canada et au Brésil **avant** d'investir dans la marque |
 | **Créateurs particuliers** : fiscalité, droit de la consommation, requalification | Légal | **D24**, instruit dès le Lot 2 avec l'expert-comptable et le juriste. Renforcé par le fait que la commission est perçue hors plateforme au MVP |
 | **E-mail envoyé par erreur depuis l'environnement de test**, ou e-mails classés en indésirables | Technique / commercial | Intégrations Brevo et Apollo en doublure dans la CI et les tests ; `staging` envoie réellement par ses propres comptes et son propre domaine d'envoi (D70, 2026-10-18), jamais avec une clé de production ; domaine authentifié tôt (SPF, DKIM, DMARC) ; montée en volume progressive ; fenêtre d'annulation avant envoi |
 | **Saisie libre d'e-mails détournée en prospection de masse** | Légal | **A4** : plafonds, journalisation nominative, désinscription obligatoire, double confirmation (**D35**, veto `expert-conformite-rgpd`) |
@@ -606,7 +606,7 @@ du Lot 1 en semaine 5.
 |---|---|---|---|
 | 1 | **Mandater un avocat fiscaliste international et choisir le pays de la société (D25)** | Lot 1, mise en ligne semaine 5 | **Immédiate** |
 | 2 | **Faire valider par un juriste l'envoi de tous les inscrits vers Apollo (A7 / D33)** | Mise en ligne du Lot 1 | **Immédiate** — `expert-conformite-rgpd` garde son veto |
-| 3 | Recherche d'antériorité et dépôt de la marque INFLUX (UE, États-Unis, Canada, Brésil) ; réservation des noms de domaine | Avant d'investir dans la marque | Élevée |
+| 3 | Recherche d'antériorité et dépôt de la marque INFLUXX (UE, États-Unis, Canada, Brésil) ; réservation des noms de domaine | Avant d'investir dans la marque | Élevée |
 | 4 | Créer la société | Mentions légales, CGU, contrats Brevo et Apollo | **Semaine 5** |
 | 5 | Mandater un juriste (numérique, consommation, influence commerciale) pour les documents en français et en anglais, **dont la clause de non-contournement (A5) et la mention de supervision des conversations (A10)** | Lot 1 | Élevée |
 | 6 | Ouvrir GitHub, Supabase et Railway (possible avant la société, transférables ensuite ; hébergement UE par défaut, à confirmer après D25) | Lot 0 | Immédiate |

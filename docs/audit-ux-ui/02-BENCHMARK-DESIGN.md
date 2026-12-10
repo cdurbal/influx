@@ -1,6 +1,6 @@
 # 02 — Benchmark design
 
-> Ce que les produits de référence résolvent, le principe qu'ils appliquent et ce qu'INFLUX peut
+> Ce que les produits de référence résolvent, le principe qu'ils appliquent et ce qu'INFLUXX peut
 > en tirer, sans copier leur style. Les constats `Uxx` renvoient à `01`. Recherche du 2026-11-22.
 
 ## 0. Ce qui a réellement été consulté
@@ -12,7 +12,7 @@
 - **[hypothèse]** : à confirmer.
 
 **Limite de méthode.** Les pages ont été lues en **texte** : aucune image, capture ou vidéo n'a été
-visionnée, même sur les sites accessibles. Les écrans d'INFLUX, eux, ont été vus (`01` §1).
+visionnée, même sur les sites accessibles. Les écrans d'INFLUXX, eux, ont été vus (`01` §1).
 
 | Ressource | Accessible ? | Ce qui a été obtenu |
 |---|---|---|
@@ -51,7 +51,7 @@ permettrait de vérifier les écrans réels de Stripe, Notion et HubSpot. Les UR
     description à gauche, formulaire à droite) ([Layout](https://shopify.dev/docs/apps/design/layout)).
   - [vérifié] Barre d'enregistrement contextuelle (« Enregistrer · Ignorer »), confirmation avant
     de quitter ([Save Bar](https://shopify.dev/docs/api/app-home/apis/save-bar)).
-- **Intérêt pour INFLUX** : c'est la seule source vérifiée qui énonce la règle contre les poupées
+- **Intérêt pour INFLUXX** : c'est la seule source vérifiée qui énonce la règle contre les poupées
   russes.
 - **Adaptation recommandée** :
   - profils créateur et marque, campagne : une carte par bloc de premier niveau, sous-groupes en
@@ -182,7 +182,7 @@ permettrait de vérifier les écrans réels de Stripe, Notion et HubSpot. Les UR
 - **Principe observé** : [vérifié] quatre niveaux (sunken, default, raised, overlay) ; en sombre,
   plus une surface est haute, plus elle est claire ; « raised » avec parcimonie
   ([Elevation](https://atlassian.design/foundations/elevation)).
-- **Intérêt** : explique pourquoi les cartes d'INFLUX se voient mal. `surface-card` est quasi égal
+- **Intérêt** : explique pourquoi les cartes d'INFLUXX se voient mal. `surface-card` est quasi égal
   à la page, et un cadre plus sombre dans une carte (`bg-surface-page` dans `CampaignReviewBlocks`)
   inverse l'élévation.
 - **Adaptation recommandée** : trois niveaux au plus (page, carte, bloc intérieur
@@ -194,13 +194,13 @@ permettrait de vérifier les écrans réels de Stripe, Notion et HubSpot. Les UR
 [vérifié] Aucune ne montre d'écran produit sans compte : on observe le discours et les portes,
 **pas les parcours internes**. Aucune ne présente de profils anonymisés.
 
-| Plateforme | Observé | À retenir pour INFLUX |
+| Plateforme | Observé | À retenir pour INFLUXX |
 |---|---|---|
 | [wekollab.fr](https://wekollab.fr/) (référence du projet) | Promesse en une phrase, « comment ça marche » en 3 étapes, preuves (« Réponse sous 24h »). Formulaire marque en 3 étapes : téléphone et budget en tranches dès l'étape 1. Profils créateurs publics nominatifs. Aucune vraie porte créateur décrite | À égaler : promesse et 3 étapes. À faire mieux : une vraie porte créateur, moins de champs à l'entrée. Les visages publics ne se copient pas (D45, D46) |
 | [Upfluence](https://www.upfluence.com/) | Porte créateur distincte en tête (« I'm a Creator ») | Confirme les deux portes |
 | [Modash](https://www.modash.io/) | Familles de filtres nommées (plateforme, démographie, performance, audience). Carte de résultat compacte : chiffres clés et trois actions | Facettes regroupées en familles ; carte de résultat compacte (U10) |
 | [Kolsquare](https://www.kolsquare.com/fr) | Filtres par secteur, audience, conformité ; scores d'authenticité | Les filtres oui, le score non (D11) |
-| [Favikon](https://www.favikon.com/) | Score affiché (« Authenticity 91 ») | Contre-exemple : INFLUX explique (« Proposé car ») |
+| [Favikon](https://www.favikon.com/) | Score affiché (« Authenticity 91 ») | Contre-exemple : INFLUXX explique (« Proposé car ») |
 | [GRIN](https://grin.co/), [Aspire](https://www.aspire.io/) | Pages 100 % marque, démonstration obligatoire ; GRIN propose une application créateur séparée | Rien de vérifiable sur les parcours |
 
 ## 3. Principes de référence sourcés
@@ -229,7 +229,7 @@ Ces trois idées fondent le catalogue de `04` §12. Les principes de formulaires
 
 ## 4. Les 5 références SaaS les plus pertinentes
 
-| Rang | Référence | Pourquoi pour INFLUX | Constats servis |
+| Rang | Référence | Pourquoi pour INFLUXX | Constats servis |
 |---|---|---|---|
 | 1 | **Shopify Admin (Polaris)** | Règle vérifiée contre la carte dans la carte ; une action principale par carte ; modèle des réglages | U28, U37, U45, U08, U13, U14 |
 | 2 | **Stripe Dashboard** | États vides, filtrés et en erreur ; toasts et bannières ; filtres en puces ; accueil orienté action | U18, U12, U20, U40, U01 |
@@ -247,7 +247,7 @@ chiffres qu'il cite (40 à 50 % d'abandon après un mauvais accueil, 86 % de fid
 vidéos d'introduction sautées selon Google) ne donnent pas leurs sources et ne sont pas repris
 comme mesures.
 
-| Principe du guide | Ce qu'il résout | Adaptation à INFLUX | Limites |
+| Principe du guide | Ce qu'il résout | Adaptation à INFLUXX | Limites |
 |---|---|---|---|
 | **Accueillir et orienter** : saluer, réaffirmer la valeur, sans submerger | Le vide de la première arrivée | Remplacer l'écran de succès par un accueil de première visite, par porte : une phrase de valeur et une checklist (U60, `03` B5) | Pas de vidéo ni de modale : le guide lui-même note qu'elles sont sautées |
 | **Checklist + indicateur de progression** | L'absence de direction | Généraliser le patron du créateur neuf (jauge, manques en liens) à la marque, et prolonger au-delà du profil par des tâches d'activation (U61, `03` B6) | Les tâches sont des actions qui existent déjà ; aucune n'en crée de nouvelle |
@@ -267,23 +267,23 @@ comme mesures.
   l'espacement **diminue** de l'extérieur vers l'intérieur : enveloppe 24 px, sections 32 px, titre
   → contenu 24 px, éléments d'un groupe 16 px, rembourrage de carte 16 px (8 si dense), boutons
   côte à côte 8 px, **6 px au minimum** entre deux éléments.
-- **Intérêt pour INFLUX** : c'est la règle qui manquait pour expliquer la lourdeur des listes de
+- **Intérêt pour INFLUXX** : c'est la règle qui manquait pour expliquer la lourdeur des listes de
   cartes, où l'espacement croît vers l'intérieur (U64), et les badges trop serrés (U65).
 - **Adaptation** : l'échelle existante convient (grille de 4 px, paliers en multiples de 8). On
   applique l'ordre décroissant par composant (`04` §3) : cartes compactes à 16 px de rembourrage,
   listes à 16 px d'écart, 8 px au moins entre une icône et son libellé.
 - **Limites** : la gouttière de 16 px sur téléphone reste en deçà des 24 px de la fiche. C'est un
   écart volontaire, qui laisse de la largeur aux champs et aux cartes. Le guide cite Figma et
-  l'Auto Layout : chez INFLUX, ce rôle revient aux tokens et aux primitives.
+  l'Auto Layout : chez INFLUXX, ce rôle revient aux tokens et aux primitives.
 
 ### 6.2 Les 5 techniques d'animation web (`03.md`)
 - **Problème traité** : rendre une interface vivante avec peu de techniques.
 - **Principe** : suivi du défilement, détection de la fenêtre d'affichage, position collante,
   courbes d'assouplissement, découpage du texte, avec GSAP, Framer Motion et un défilement fluide
   (Lenis).
-- **Intérêt pour INFLUX** : deux techniques servent un outil de travail. La **position collante**
+- **Intérêt pour INFLUXX** : deux techniques servent un outil de travail. La **position collante**
   sert l'orientation (colonne de décision, barres d'action) ; les **courbes d'assouplissement**
-  font la finition, et INFLUX en a déjà deux par tokens.
+  font la finition, et INFLUXX en a déjà deux par tokens.
 - **Adaptation** : généraliser `sticky` là où il oriente ; garder les courbes existantes, sans
   rebond.
 - **Limites** : la fiche vise des sites de présentation. Le défilement simulé casse

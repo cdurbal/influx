@@ -15,10 +15,10 @@
     "createFailed": "La campagne n'a pas pu être créée. Réessayez dans un instant.",
     "empty": {
       "title": "Votre première campagne",
-      "text": "Une campagne décrit ce que vous proposez à des créateurs. Elle s'enregistre au fil de la saisie ; un commercial INFLUX la relit avant de l'ouvrir.",
+      "text": "Une campagne décrit ce que vous proposez à des créateurs. Elle s'enregistre au fil de la saisie ; un commercial INFLUXX la relit avant de l'ouvrir.",
       "offer": "L'offre et le travail attendu",
-      "audience": "Les créateurs visés et votre budget, qui reste entre vous et INFLUX",
-      "calendar": "Le calendrier, puis l'envoi à INFLUX",
+      "audience": "Les créateurs visés et votre budget, qui reste entre vous et INFLUXX",
+      "calendar": "Le calendrier, puis l'envoi à INFLUXX",
       "duration": "Environ {minutes, number} minutes."
     },
     "untitled": "Campagne sans titre",
@@ -30,7 +30,7 @@
     },
     "row": {
       "missing": "{count, plural, one {# information manquante} other {# informations manquantes}}",
-      "pending": "relue par un commercial INFLUX",
+      "pending": "relue par un commercial INFLUXX",
       "until": "candidatures jusqu'au {date}",
       "paused": "candidatures suspendues",
       "reason": "Motif : {reason}",
@@ -42,7 +42,7 @@
       "actionLabel": "Supprimer la campagne {title}",
       "title": "Supprimer cette campagne ?",
       "lead": "« {title} » disparaît de vos campagnes : vous ne pourrez plus l'ouvrir ni la modifier. La suppression est définitive.",
-      "pending": "Elle est en cours de validation : elle sort aussi de l'examen de votre commercial INFLUX.",
+      "pending": "Elle est en cours de validation : elle sort aussi de l'examen de votre commercial INFLUXX.",
       "cancel": "Annuler",
       "confirm": "Supprimer",
       "busy": "Suppression…",
@@ -50,7 +50,7 @@
       "failed": "La campagne n'a pas pu être supprimée. Réessayez dans un instant.",
       "notAllowed": "Cette campagne ne peut plus être supprimée : son état a changé. Rechargez la page pour le voir."
     },
-    "draftHint": "Un brouillon reste le vôtre tant que vous ne l'avez pas envoyé à INFLUX : aucun créateur ne le voit.",
+    "draftHint": "Un brouillon reste le vôtre tant que vous ne l'avez pas envoyé à INFLUXX : aucun créateur ne le voit.",
     "profile": {
       "unpublished": "Vous pouvez préparer vos campagnes dès maintenant. Vous pourrez les faire valider une fois votre profil de marque publié.",
       "complete": "Compléter mon profil de marque",
@@ -76,7 +76,7 @@
     "closed": "Candidatures closes",
     "empty": {
       "title": "Aucune campagne ouverte pour le moment.",
-      "text": "Complétez votre profil : c'est ce que regarde un commercial INFLUX quand il rapproche une marque d'un créateur.",
+      "text": "Complétez votre profil : c'est ce que regarde un commercial INFLUXX quand il rapproche une marque d'un créateur.",
       "profileLink": "Aller à mon profil"
     },
     "unavailable": "Nous ne parvenons pas à afficher les campagnes pour le moment. Réessayez dans quelques minutes.",
@@ -101,7 +101,7 @@
     "warning": "Ce que devient votre contenu : cette campagne demande un achat média illimité et mondial. Votre contenu pourra être diffusé sans limite de durée ni de pays. Vérifiez ces conditions avant de vous engager."
   },
   "disclosure": {
-    "notice": "Votre publication devra indiquer son caractère commercial, selon les règles de votre pays et de celui de l'audience. INFLUX vous rappelle cette obligation sans en garantir la conformité locale."
+    "notice": "Votre publication devra indiquer son caractère commercial, selon les règles de votre pays et de celui de l'audience. INFLUXX vous rappelle cette obligation sans en garantir la conformité locale."
   },
   "record": {
     "campaign": "La campagne",
@@ -184,7 +184,7 @@
     "back": "Campagne « {title} »",
     "glance": {
       "title": "En bref",
-      "badgeTerm": "Contrôle INFLUX",
+      "badgeTerm": "Contrôle INFLUXX",
       "campaigns": "{count, plural, one {campagne ouverte} other {campagnes ouvertes}}",
       "size": "Taille"
     },
@@ -222,7 +222,7 @@
       "exclusivity": "Exclusivité",
       "nonMonetary": "Contreparties non monétaires",
       "contactRole": "Fonction de votre interlocuteur",
-      "terms": "Les conditions financières se négocient avec votre commercial INFLUX, qui organise la mise en relation."
+      "terms": "Les conditions financières se négocient avec votre commercial INFLUXX, qui organise la mise en relation."
     },
     "aside": {
       "label": "Campagnes de la marque",
@@ -233,12 +233,12 @@
       "see": "Voir ses campagnes",
       "seeShort": "Voir"
     },
-    "noContact": "Vous ne contactez pas la marque directement : votre commercial INFLUX organise la mise en relation.",
+    "noContact": "Vous ne contactez pas la marque directement : votre commercial INFLUXX organise la mise en relation.",
     "completeProfile": "Compléter mon profil"
   },
   "publish": {
     "busy": "Envoi en cours…",
-    "sensitiveNotice": "La catégorie de ce produit appelle une relecture plus attentive par INFLUX avant l'ouverture aux créateurs.",
+    "sensitiveNotice": "La catégorie de ce produit appelle une relecture plus attentive par INFLUXX avant l'ouverture aux créateurs.",
     "declarationRequired": "Cochez cette déclaration pour envoyer la campagne.",
     "unavailable": "La campagne n'a pas pu être envoyée pour le moment. Réessayez dans un instant.",
     "unsaved": "Votre dernière saisie n'est pas encore enregistrée. Attendez la fin de l'enregistrement, puis envoyez à nouveau.",
@@ -247,14 +247,14 @@
     "profileRequired": "Publiez votre profil de marque avant d'envoyer une campagne."
   },
   "budget": {
-    "bandBrand": "Tranche de budget par créateur : ce que vous payez au total, commission INFLUX incluse. Seul votre commercial INFLUX la voit.",
+    "bandBrand": "Tranche de budget par créateur : ce que vous payez au total, commission INFLUXX incluse. Seul votre commercial INFLUXX la voit.",
     "negotiate": "À négocier avec votre commercial.",
-    "internalPilot": "Votre budget n'est jamais publié : seul votre commercial INFLUX le voit.",
+    "internalPilot": "Votre budget n'est jamais publié : seul votre commercial INFLUXX le voit.",
     "giftOnly": "Dotation seule : aucune tranche de budget n'est demandée. La valeur du produit se renseigne dans cet encadré.",
     "chooseCurrency": "Choisissez d'abord la devise."
   },
   "application": {
-    "validationNotice": "Candidater n'ouvre pas de conversation : la candidature est examinée par un commercial INFLUX."
+    "validationNotice": "Candidater n'ouvre pas de conversation : la candidature est examinée par un commercial INFLUXX."
   },
   "status": {
     "label": {
@@ -265,16 +265,16 @@
       "closed": "Clôturée",
       "rejected": "À corriger"
     },
-    "draft": "Brouillon enregistré automatiquement. Aucun créateur ne le voit tant que vous ne l'avez pas envoyé à INFLUX.",
-    "pending": "Votre campagne est en cours de validation par l'équipe INFLUX.",
+    "draft": "Brouillon enregistré automatiquement. Aucun créateur ne le voit tant que vous ne l'avez pas envoyé à INFLUXX.",
+    "pending": "Votre campagne est en cours de validation par l'équipe INFLUXX.",
     "published": "Votre campagne est publiée : les créateurs peuvent la lire.",
     "paused": "Campagne en pause — les candidatures sont suspendues.",
     "closed": "Cette campagne est clôturée.",
     "rejected": "Votre campagne n'a pas été publiée : {reason}",
-    "rejectedNoReason": "Votre campagne n'a pas été publiée. Corrigez-la, puis envoyez-la de nouveau à INFLUX."
+    "rejectedNoReason": "Votre campagne n'a pas été publiée. Corrigez-la, puis envoyez-la de nouveau à INFLUXX."
   },
   "rejection": {
-    "contact_in_text": "Votre campagne contient une adresse, un numéro, un lien ou une invitation à vous contacter en dehors d'INFLUX.",
+    "contact_in_text": "Votre campagne contient une adresse, un numéro, un lien ou une invitation à vous contacter en dehors d'INFLUXX.",
     "amount_in_text": "Un montant figure dans votre texte. Les montants se déclarent dans le bloc budget, qui n'est jamais publié.",
     "link_in_text": "Les liens ne sont pas acceptés dans une campagne. Votre site figure déjà sur votre profil.",
     "brief_insufficient": "Votre brief ne permet pas à un créateur de comprendre ce que vous attendez.",
@@ -286,12 +286,12 @@
     "concealed_advertising": "Une campagne ne peut pas demander de présenter un contenu rémunéré comme un avis spontané.",
     "duplicate": "Une campagne identique est déjà publiée.",
     "sensitive_authorizations_missing": "Nous n'avons pas pu vérifier vos autorisations pour ce type de produit.",
-    "illicit_content": "Votre campagne ne peut pas être publiée : elle est contraire à la loi ou aux conditions d'utilisation d'INFLUX. Le message de l'équipe INFLUX :",
-    "other": "Votre campagne n'a pas pu être publiée en l'état. Le message de l'équipe INFLUX :"
+    "illicit_content": "Votre campagne ne peut pas être publiée : elle est contraire à la loi ou aux conditions d'utilisation d'INFLUXX. Le message de l'équipe INFLUXX :",
+    "other": "Votre campagne n'a pas pu être publiée en l'état. Le message de l'équipe INFLUXX :"
   },
   "refusal": {
-    "fix": "Corrigez votre campagne depuis votre espace INFLUX, puis soumettez-la de nouveau.",
-    "contact": "Pour en discuter, contactez INFLUX depuis l'aide de l'écran de connexion."
+    "fix": "Corrigez votre campagne depuis votre espace INFLUXX, puis soumettez-la de nouveau.",
+    "contact": "Pour en discuter, contactez INFLUXX depuis l'aide de l'écran de connexion."
   },
   "lifecycle": {
     "published": "Votre campagne est visible des créateurs. En pause, elle n'accepte plus de candidature ; les échanges déjà ouverts ne sont pas touchés.",
@@ -314,9 +314,9 @@
     "failed": {
       "unavailable": "Cette action n'a pas pu être faite. Réessayez dans un instant.",
       "notAllowed": "Cette action n'est plus possible : la campagne a changé d'état. Son état à jour est affiché.",
-      "pausedByInflux": "Cette campagne a été mise en pause par l'équipe INFLUX : elle seule peut la reprendre. Contactez-la depuis l'aide de l'écran de connexion."
+      "pausedByInflux": "Cette campagne a été mise en pause par l'équipe INFLUXX : elle seule peut la reprendre. Contactez-la depuis l'aide de l'écran de connexion."
     },
-    "pausedByInflux": "Votre campagne est en pause : INFLUX l'a mise en pause. Elle n'accepte plus de candidature.",
+    "pausedByInflux": "Votre campagne est en pause : INFLUXX l'a mise en pause. Elle n'accepte plus de candidature.",
     "pausedNoOrigin": "Votre campagne est en pause : elle n'accepte plus de candidature."
   },
   "form": {
@@ -342,7 +342,7 @@
       },
       "4": {
         "title": "Le budget",
-        "lead": "Le produit envoyé, puis votre budget, qui reste entre vous et INFLUX. Environ {minutes, number} min."
+        "lead": "Le produit envoyé, puis votre budget, qui reste entre vous et INFLUXX. Environ {minutes, number} min."
       },
       "5": {
         "title": "Calendrier et candidature",
@@ -356,7 +356,7 @@
       "review": "Validation des contenus",
       "audience": "Audience visée"
     },
-    "internalNotice": "Cet encart n'est jamais publié : seuls vous et votre commercial INFLUX le voient."
+    "internalNotice": "Cet encart n'est jamais publié : seuls vous et votre commercial INFLUXX le voient."
   },
   "wizard": {
     "title": "Création de votre campagne",
@@ -386,7 +386,7 @@
   },
   "preview": {
     "title": "Ce que voit un créateur",
-    "banner": "Aperçu : voici votre campagne telle qu'un créateur la verrait, exactement comme INFLUX la lui présente. Rien n'est envoyé ni publié depuis cette page.",
+    "banner": "Aperçu : voici votre campagne telle qu'un créateur la verrait, exactement comme INFLUXX la lui présente. Rien n'est envoyé ni publié depuis cette page.",
     "back": "Retour à la campagne",
     "loading": "Chargement de l'aperçu…",
     "unavailable": "Nous ne parvenons pas à afficher cet aperçu pour le moment. Réessayez dans quelques minutes.",
@@ -524,7 +524,7 @@
     },
     "productValueBand": {
       "label": "Valeur du produit envoyé",
-      "help": "En tranche, jamais une valeur exacte. Seul votre commercial INFLUX la voit."
+      "help": "En tranche, jamais une valeur exacte. Seul votre commercial INFLUXX la voit."
     },
     "creatorKeepsProduct": {
       "label": "Le créateur conserve-t-il le produit ?",
@@ -558,7 +558,7 @@
     },
     "contentReviewDelay": {
       "label": "Délai de validation des contenus",
-      "help": "Vous vous engagez à répondre sous ce délai. INFLUX ne reçoit et ne valide aucun livrable."
+      "help": "Vous vous engagez à répondre sous ce délai. INFLUXX ne reçoit et ne valide aucun livrable."
     },
     "audienceCountries": {
       "label": "Pays visés",
@@ -579,7 +579,7 @@
     },
     "audienceAgeBands": {
       "label": "Tranches d'âge de l'audience",
-      "help": "Aucune tranche en dessous de 18 ans : INFLUX n'ouvre pas ce sujet."
+      "help": "Aucune tranche en dessous de 18 ans : INFLUXX n'ouvre pas ce sujet."
     },
     "audienceGender": {
       "label": "Répartition de genre de l'audience",
@@ -634,7 +634,7 @@
     "required": "À renseigner ou à corriger avant d'envoyer la campagne."
   },
   "errors": {
-    "contactInText": "Votre texte contient ce qui ressemble à une coordonnée directe ou à une invitation à vous contacter hors d'INFLUX.",
+    "contactInText": "Votre texte contient ce qui ressemble à une coordonnée directe ou à une invitation à vous contacter hors d'INFLUXX.",
     "linkInText": "Votre texte contient ce qui ressemble à un lien. Les liens ne sont pas acceptés dans une campagne : le domaine de votre marque figure déjà sur votre profil.",
     "amountInText": "Un montant figure dans votre texte. Les montants se déclarent dans le bloc budget.",
     "datesOrder": "{first} doit précéder {second}.",
@@ -736,7 +736,7 @@
     },
     "count": "{count, plural, =0 {Aucune photo déposée} one {# photo déposée} other {# photos déposées}} sur 3",
     "full": "Vous avez déposé 3 photos, le maximum : retirez-en une pour en changer.",
-    "notice": "Les photos sont examinées avec la campagne par l'équipe INFLUX. N'y montrez ni coordonnées ni prix.",
+    "notice": "Les photos sont examinées avec la campagne par l'équipe INFLUXX. N'y montrez ni coordonnées ni prix.",
     "help": "PNG, JPEG ou WebP, 8 Mo au plus, 320 px au moins sur le plus grand côté. Les informations cachées du fichier (lieu, appareil) sont retirées au dépôt.",
     "close": "Fermer",
     "retry": "Réessayer le dépôt",
@@ -771,7 +771,7 @@
   },
   "review": {
     "title": "Vérifier et envoyer",
-    "lead": "Relisez votre campagne. Un commercial INFLUX la relit avant de l'ouvrir aux créateurs.",
+    "lead": "Relisez votre campagne. Un commercial INFLUXX la relit avant de l'ouvrir aux créateurs.",
     "profile": {
       "unpublished": "Vous pourrez faire valider cette campagne une fois votre profil publié.",
       "complete": "Compléter mon profil de marque",
@@ -793,7 +793,7 @@
     "productLine": "{sent, select, yes {Produit envoyé, {keeps, select, yes {conservé par le créateur} other {à rendre par le créateur}}, {shipping, select, brand {envoi à votre charge} other {envoi à la charge du créateur}}} other {Aucun produit envoyé}}",
     "perCreator": "{band} par créateur",
     "creatorsCount": "{count, plural, one {# créateur} other {# créateurs}}",
-    "internalLegend": "Les lignes marquées « Interne » ne sont jamais publiées : seuls vous et votre commercial INFLUX les voient.",
+    "internalLegend": "Les lignes marquées « Interne » ne sont jamais publiées : seuls vous et votre commercial INFLUXX les voient.",
     "dates": {
       "applications": "Candidatures",
       "delivery": "Livraison",
@@ -803,17 +803,17 @@
       "unspecified": "non précisée"
     },
     "toComplete": "À compléter : {field}",
-    "send": "Envoyer à INFLUX pour validation",
+    "send": "Envoyer à INFLUXX pour validation",
     "back": "Revenir à l'étape 5",
     "afterSend": "Après l'envoi, la campagne n'est plus modifiable pendant la relecture.",
     "draftKept": "Votre brouillon reste enregistré et modifiable."
   },
   "sent": {
     "at": "Envoyée aujourd'hui à {time}",
-    "text": "Votre campagne est envoyée à INFLUX. Un commercial la relit ; vous recevrez un e-mail à l'ouverture ou s'il faut la corriger.",
+    "text": "Votre campagne est envoyée à INFLUXX. Un commercial la relit ; vous recevrez un e-mail à l'ouverture ou s'il faut la corriger.",
     "next": {
       "title": "La suite",
-      "review": "Un commercial INFLUX relit la campagne : titre, résumé, brief, budget.",
+      "review": "Un commercial INFLUXX relit la campagne : titre, résumé, brief, budget.",
       "open": "Une fois validée, elle s'ouvre aux créateurs et apparaît dans leur fil jusqu'au {date}."
     },
     "searchLink": "Chercher des créateurs en attendant",
@@ -823,29 +823,29 @@
     "publishedOn": "publiée le {date}",
     "sentOn": "envoyée le {date} à {time}",
     "reviewedOn": "relue le {date} par votre commercial",
-    "pending": "Un commercial INFLUX la relit ; vous recevrez un e-mail à l'ouverture ou s'il faut la corriger. Pendant la relecture, elle n'est plus modifiable.",
+    "pending": "Un commercial INFLUXX la relit ; vous recevrez un e-mail à l'ouverture ou s'il faut la corriger. Pendant la relecture, elle n'est plus modifiable.",
     "rejectedLead": "Votre campagne n'a pas été publiée :",
     "fix": "Corriger ma campagne",
     "fixShort": "Corriger",
     "history": {
       "title": "Historique",
       "created": "Vous avez créé la campagne.",
-      "sent": "Vous avez envoyé la campagne à INFLUX pour validation.",
-      "published": "Votre commercial INFLUX a publié la campagne.",
+      "sent": "Vous avez envoyé la campagne à INFLUXX pour validation.",
+      "published": "Votre commercial INFLUXX a publié la campagne.",
       "rejected": "Votre commercial a demandé une correction de la campagne.",
       "paused": "Vous avez mis la campagne en pause.",
-      "pausedByInflux": "INFLUX a mis la campagne en pause.",
+      "pausedByInflux": "INFLUXX a mis la campagne en pause.",
       "closed": "Vous avez clôturé la campagne."
     },
     "aside": {
       "caption": "de candidatures, jusqu'au {date}",
       "since": "depuis le {date}",
-      "toCorrect": "puis à renvoyer à INFLUX",
-      "review": "relue par un commercial INFLUX"
+      "toCorrect": "puis à renvoyer à INFLUXX",
+      "review": "relue par un commercial INFLUXX"
     },
     "follow": {
       "title": "Suivi",
-      "who": "Votre commercial INFLUX",
+      "who": "Votre commercial INFLUXX",
       "text": "Les conditions financières de cette campagne se négocient avec lui."
     },
     "search": "Chercher des créateurs",

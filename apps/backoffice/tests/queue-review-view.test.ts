@@ -59,7 +59,7 @@ const REASONS: ReviewReason[] = [
     code: "other",
     position: 8,
     requiresMemberMessage: true,
-    message: "Le message de l’équipe INFLUX :",
+    message: "Le message de l’équipe INFLUXX :",
     nextStep: "Corrigez.",
   },
 ];
@@ -350,7 +350,7 @@ describe("the refusal and its message (06 RG66, 15 C6, RG116)", () => {
       }),
     ).toEqual({
       paragraphs: [
-        "Le message de l’équipe INFLUX :",
+        "Le message de l’équipe INFLUXX :",
         "Dites-nous ce que vous vendez.",
       ],
       nextStep: "Corrigez.",

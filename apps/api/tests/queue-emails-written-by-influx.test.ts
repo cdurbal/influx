@@ -1,5 +1,5 @@
 // D69 (founder, 2026-10-18): the welcome e-mails (05 RG86) and the notice of a changed address
-// (RG58) are written by INFLUX from its translation files, Brevo only carries them (16 RG67). Each
+// (RG58) are written by INFLUXX from its translation files, Brevo only carries them (16 RG67). Each
 // text exists in both languages, is accepted by the output check of the rendered e-mails (no link of
 // any kind, RG158), and holds nothing RG86 and D48 forbid: no amount, no percentage.
 import { describe, expect, it } from "vitest";
@@ -12,7 +12,7 @@ const LOCALES = ["fr", "en"] as const;
 
 function bodyOf(email: RenderedEmail) {
   return {
-    sender: { name: "INFLUX", email: "no-reply@tx.influx.example" },
+    sender: { name: "INFLUXX", email: "no-reply@tx.influxx-app.com" },
     to: [{ email: "lena-k7q2@example.test" }],
     subject: email.subject,
     htmlContent: email.html,
@@ -40,7 +40,7 @@ const RENDERED: readonly [string, (locale: "fr" | "en") => RenderedEmail][] = [
   ],
 ];
 
-describe("D69: the queue e-mails written by INFLUX", () => {
+describe("D69: the queue e-mails written by INFLUXX", () => {
   it.each(
     RENDERED.flatMap(([name, render]) =>
       LOCALES.map((locale) => [name, locale, render] as const),

@@ -15,7 +15,7 @@ type AuthHeaderProps = {
   step?: ReactNode;
 };
 
-/** The head of a standalone page (20 §11.8): INFLUX, the single `h1`. No navigation. */
+/** The head of a standalone page (20 §11.8): INFLUXX, the single `h1`. No navigation. */
 export function AuthHeader({ title, titleRef, step }: AuthHeaderProps) {
   return (
     <header className={AUTH_HEAD_CLASSES}>

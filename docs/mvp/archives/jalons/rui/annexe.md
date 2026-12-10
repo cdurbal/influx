@@ -64,7 +64,7 @@ Budget e2e (CI) : 02 +5 s, 03 +4 s, 04 +3 s, 05 +5 s, 06 +3 s = **+20 s**, mesur
 - EC-RUI-02-6 : budget e2e +5 s non mesurable avant la CI ; estimation locale à 1 worker : environ +7 s
   (`verification-hub` 4,2 s, ajouts de `verification-lifecycle`) : à confronter à la CI, accord du fondateur si dépassé.
 - EC-RUI-05-1 : « En bref » sur C35 `figures` tel que livré, mis en grille par `BRAND_PAGE_GLANCE_CLASSES` ; une
-  variante `glance` romprait le jumeau du backoffice (invariant 2) ; terme « Contrôle INFLUX » visible (RUI-05-D5).
+  variante `glance` romprait le jumeau du backoffice (invariant 2) ; terme « Contrôle INFLUXX » visible (RUI-05-D5).
 - EC-RUI-05-2 : recette E05b.1 sans badge de marque ni fait comparé (créateur nu) : S04, S08 à S12 hors matrice du
   couple ; recherches et façon de travailler semées en SQL (`loadCreatorSpace`, `brandPage`) ; RUI-05-D3, D4.
 

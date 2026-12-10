@@ -888,18 +888,18 @@ describe("the submission names what is missing, step by step (RG4, CA3)", () => 
 
 describe("the texts of the budget: the brand's band, the creator's mention, no figure (D48, D78)", () => {
   it("has the three sentences of the pilot regime in both languages, as 09 RG109 words them", () => {
-    expect(frCampaign.budget.bandBrand).toContain("commission INFLUX incluse");
+    expect(frCampaign.budget.bandBrand).toContain("commission INFLUXX incluse");
     expect(frCampaign.budget.negotiate).toBe(
       "À négocier avec votre commercial.",
     );
     expect(frCampaign.budget.internalPilot).toBe(
-      "Votre budget n'est jamais publié : seul votre commercial INFLUX le voit.",
+      "Votre budget n'est jamais publié : seul votre commercial INFLUXX le voit.",
     );
     expect(enCampaign.budget.negotiate).toBe(
       "To be negotiated with your account manager.",
     );
     expect(enCampaign.budget.internalPilot).toBe(
-      "Your budget is never published: only your INFLUX account manager sees it.",
+      "Your budget is never published: only your INFLUXX account manager sees it.",
     );
   });
 
@@ -976,7 +976,7 @@ describe("the passages of a published campaign and the refusal it reads (RG8, RG
     });
   });
 
-  it("tells a refused passage by its rule: a pause of INFLUX is told as such, any other conflict as a state that changed, the rest as a service failure", () => {
+  it("tells a refused passage by its rule: a pause of INFLUXX is told as such, any other conflict as a state that changed, the rest as a service failure", () => {
     expect(
       passageFailureKeyOf({ code: "conflict", issues: ["paused_by_influx"] }),
     ).toBe("pausedByInflux");

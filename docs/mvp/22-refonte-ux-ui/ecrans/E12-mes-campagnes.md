@@ -64,10 +64,10 @@ Clés : `apps/web/src/locales/{fr,en}/campaign.json`. EN absent : « à écrire 
 | S10 | {date} · Modifiée le {date} | Changed on {date} | `list.updatedOn` (sous 768) ; date seule : nouvelle |
 | S12 | Motif de votre commercial : « {motif} » | à écrire | nouvelle ; motif : `rejection.*` |
 | S13 | Corriger (+ « : {titre} » masqué) | à écrire | nouvelle |
-| S19 | Un brouillon n'est vu de personne d'autre que vous tant que vous ne l'avez pas envoyé à INFLUX. | à écrire | nouvelle (`status.draft` proche) |
-| S20 | Vous pouvez préparer votre campagne dès maintenant. Vous l'enverrez à INFLUX une fois votre profil de marque publié, sous 1 jour ouvré après son envoi. | à écrire | nouvelle (remplace `publish.profileRequired` ici) |
+| S19 | Un brouillon n'est vu de personne d'autre que vous tant que vous ne l'avez pas envoyé à INFLUXX. | à écrire | nouvelle (`status.draft` proche) |
+| S20 | Vous pouvez préparer votre campagne dès maintenant. Vous l'enverrez à INFLUXX une fois votre profil de marque publié, sous 1 jour ouvré après son envoi. | à écrire | nouvelle (remplace `publish.profileRequired` ici) |
 | S21 | Compléter mon profil de marque | à écrire | nouvelle (`list.profileLink` diffère) |
-| S22 | Votre première campagne · Une campagne décrit ce que vous proposez à des créateurs. Elle s'enregistre au fil de la saisie ; un commercial INFLUX la relit avant de l'ouvrir. · L'offre et le travail attendu · Les créateurs visés et votre budget, qui reste entre vous et INFLUX · Le calendrier, puis l'envoi à INFLUX · Environ 15 minutes. | Your first campaign ; le reste à écrire | `list.empty.title` ; nouvelle |
+| S22 | Votre première campagne · Une campagne décrit ce que vous proposez à des créateurs. Elle s'enregistre au fil de la saisie ; un commercial INFLUXX la relit avant de l'ouvrir. · L'offre et le travail attendu · Les créateurs visés et votre budget, qui reste entre vous et INFLUXX · Le calendrier, puis l'envoi à INFLUXX · Environ 15 minutes. | Your first campaign ; le reste à écrire | `list.empty.title` ; nouvelle |
 | S23 | Profil : Brouillon · Compléter mon profil | Complete my profile à confirmer | `member.json` `shell.accountState.*` |
 
 ## 5. Interactions, états, responsive, clavier

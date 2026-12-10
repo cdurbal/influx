@@ -42,7 +42,7 @@
 | Élément | FR exact | EN | Clé existante ou « nouvelle » |
 |---|---|---|---|
 | E07.4 produit | Un produit est-il envoyé au créateur ? · Oui · Non · Valeur du produit · Le créateur le conserve ? · Frais d'envoi à la charge | `fields.productIsSent.label`, `field.yes`, `field.no` = ; le reste à écrire | nouvelle pour le reste |
-| E07.4 interne | Visible uniquement par vous et l'équipe INFLUX, jamais par un créateur · Nature de la rémunération · Devise · Budget par créateur · Créateurs recherchés · Commission incluse, précisée par votre commercial. Les montants se négocient avec lui. | `fields.remunerationKind.label` = ; le reste à écrire | nouvelle pour le reste |
+| E07.4 interne | Visible uniquement par vous et l'équipe INFLUXX, jamais par un créateur · Nature de la rémunération · Devise · Budget par créateur · Créateurs recherchés · Commission incluse, précisée par votre commercial. Les montants se négocient avec lui. | `fields.remunerationKind.label` = ; le reste à écrire | nouvelle pour le reste |
 | E07.5-S01 | Candidatures · livraison des contenus · période de publication | à écrire | nouvelle |
 | E07.5-S02 à S05 | Date limite de candidature · Livraison des contenus (facultatif) · Début de la publication · Fin de la publication · jj/mm/aaaa | `fields.applicationsCloseOn.label` = ; le reste à écrire | nouvelle |
 | E07.5-S06 | À vérifier : écrivez la date sous la forme jj/mm/aaaa, par exemple 15/01/2027. · À vérifier : la publication commence avant la date limite de candidature. · À vérifier : la publication commence avant la livraison des contenus. · À vérifier : la fin de la publication précède son début. | à écrire | nouvelle (existante : `errors.datesOrder`) |

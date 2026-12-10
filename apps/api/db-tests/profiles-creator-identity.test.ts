@@ -333,7 +333,7 @@ async function signUp(tx: Tx, role: "creator" | "advertiser"): Promise<string> {
         ${role === "creator" ? "individual" : null}::identity.declared_status,
         ${role === "creator"}, ${role === "creator" ? null : "Maison L2D"},
         ${termsInForce}::uuid, true, 'signup.consent.marketing',
-        'I agree to receive news from INFLUX.', 'fr')`;
+        'I agree to receive news from INFLUXX.', 'fr')`;
   await tx.unsafe("reset role");
   if (row?.id === null || row?.id === undefined) {
     throw new Error("provision_account created no account");

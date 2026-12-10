@@ -78,7 +78,7 @@ lecture ne dépasse pas `--size-measure`.
 
 Arbre de décision, à appliquer avant tout `Card` ou `SECTION_CLASSES` :
 
-| Question | Si oui | Exemples INFLUX |
+| Question | Si oui | Exemples INFLUXX |
 |---|---|---|
 | L'élément est-il un **objet autonome**, répété dans une collection ou sur lequel on agit en bloc ? | **Carte** | Résultat de recherche, campagne du fil, ligne réseau, visuel de portfolio, entrée de file sur téléphone |
 | Est-ce un **regroupement de contenus** dans la page ? | **Section** sans conteneur : `h2` + filet + espacement | Blocs d'un profil sur ordinateur, sections d'une fiche, réglages |
@@ -128,7 +128,7 @@ dans le compte et 16 px dans la campagne.
   diffère ; icône seule dans un groupe homogène (à valider par le fondateur, `03` C4).
 - **Zone interne** (identité légale, coordonnées, budget) : encart `surface-page`, contour en
   tirets `border-strong`, `radius-md`, en-tête avec l'icône `EyeOff` et le texte « Visible
-  uniquement par vous et l'équipe INFLUX ».
+  uniquement par vous et l'équipe INFLUXX ».
 - **Validation** : pas d'erreur avant la première soumission ; au départ d'un champ déjà signalé,
   revalidation ; correction = l'erreur disparaît. Message sous le champ, sans boîte : icône +
   texte, relié par `aria-describedby`. Avertissement non bloquant préfixé « À vérifier : ».
@@ -260,7 +260,7 @@ bannière persistante est réservée à ce qui demande une action.
 
 ## 13. Onboarding et premières arrivées
 
-Principes tirés du guide `docs/good-practice-ux/01.md` et adaptés aux deux portes d'INFLUX.
+Principes tirés du guide `docs/good-practice-ux/01.md` et adaptés aux deux portes d'INFLUXX.
 
 1. **Accueillir, puis orienter.** La première arrivée dans un espace salue la personne et redit en
    une phrase pourquoi elle est venue. Le message est adapté à sa porte, sans montant ni promesse
@@ -296,7 +296,7 @@ Principes tirés du guide `docs/good-practice-ux/01.md` et adaptés aux deux por
 |---|---|
 | À faire | Cercle vide, libellé en `text-primary`, précision en `text-secondary`, lien étiré vers l'écran |
 | Faite | Icône `check` en `feedback-success-icon`, libellé laissé lisible (non barré), mot « Fait » écrit |
-| En attente (examen INFLUX) | Icône horloge, « en cours d'examen · réponse sous ⟨délai⟩ », sans lien |
+| En attente (examen INFLUXX) | Icône horloge, « en cours d'examen · réponse sous ⟨délai⟩ », sans lien |
 | Verrouillée | Icône cadenas, « après ⟨condition⟩ » écrit, sans lien |
 
 La jauge est un texte (« 1 sur 4 ») suivi d'une barre décorative. La progression ne dépend jamais

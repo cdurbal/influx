@@ -1,6 +1,6 @@
 // The notice that comes with every export (art. 15(1) a-h and 15(2); runbook demandes-rgpd §4,
 // completed by expert-conformite-rgpd on 2026-10-14; J8 commit 8). Written in the account's language
-// from INFLUX's translation files (src/locales/<language>/data-export.json), handed by the worker to
+// from INFLUXX's translation files (src/locales/<language>/data-export.json), handed by the worker to
 // privacy.execute_request() and stored inside the file, under `notice`: the digest of the register
 // covers it with the data. Its wording waits for the review of a lawyer before the first real
 // request (runbook §8) and for expert-conformite-rgpd at the Lot 6 (fiche J8, open decisions).

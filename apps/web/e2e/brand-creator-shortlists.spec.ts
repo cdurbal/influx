@@ -1,9 +1,9 @@
-// The anonymous profile, the private lists and the request to the INFLUX team (docs/mvp/10 RG1, RG15, RG48, RG50,
+// The anonymous profile, the private lists and the request to the INFLUXX team (docs/mvp/10 RG1, RG15, RG48, RG50,
 // RG51, RG55, RG61, RG63; 17 §4.4, §4.9, §7.1; D38, D45, D46, D48, D78; jalons/l3f, commit 11, L3F-E2): a brand opens
 // a profile from its search (English, 1 440 px, axe: the card whole, three visuals read from stored objects, the
 // region the base serves, only « Ajouter à ma sélection » and the request, nothing identifying), builds a list from
 // its cards and manages it (French, 375 px, axe: the sticky panel above the bottom bar, the page of its lists, its
-// page: rename, attach to a campaign, note, remove, delete) and asks the INFLUX team for a selection with the search
+// page: rename, attach to a campaign, note, remove, delete) and asks the INFLUXX team for a selection with the search
 // CLOSED (French, 375 px: the criteria and the campaign taken back, a delay named, never a promise). The brand, its
 // creators, the visuals, the switch and the campaign are written by the base and the API's own doors (the decisions
 // are not under test); the texts are the locale files', never copies. No amount anywhere. Budget 13 s.

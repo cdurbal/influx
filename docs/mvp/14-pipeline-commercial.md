@@ -52,7 +52,7 @@
 
 ## Besoin
 
-**Donner à INFLUX la seule mesure de son revenu réel, sur un pilote où l'argent ne passe pas par la
+**Donner à INFLUXX la seule mesure de son revenu réel, sur un pilote où l'argent ne passe pas par la
 plateforme.**
 
 Le contrat part hors application et le paiement se fait à la confiance (**A1**). Entre la mise en
@@ -62,7 +62,7 @@ devise, quelle commission a été convenue, et **combien a réellement été enc
 
 Trois raisons d'être, dans cet ordre :
 
-1. **Financière.** Sans pipeline, INFLUX ne connaît pas son chiffre d'affaires. Pas « mal » : pas du
+1. **Financière.** Sans pipeline, INFLUXX ne connaît pas son chiffre d'affaires. Pas « mal » : pas du
    tout. C'est le seul endroit où le revenu existe pendant le pilote.
 2. **Comptable.** Le jour où la société existe (**D25**) et où un expert-comptable ouvre le dossier,
    la question sera : *de quoi vient cet argent, et où est la pièce ?* Un euro encaissé doit rester
@@ -81,10 +81,10 @@ Trois raisons d'être, dans cet ordre :
 
 | Acteur | Ce qu'il fait dans ce périmètre |
 |---|---|
-| **Commercial INFLUX** (rôle `agent`) | Fait avancer l'affaire dont il est **responsable** : saisit le montant, la devise, la commission convenue, les dates, le mode d'envoi du contrat, les encaissements ; corrige avec motif ; déclare une perte ou un contournement ; lit les affaires de ses collègues sans pouvoir les modifier |
-| **Administrateur INFLUX** (rôle `admin`) | Tout ce qui précède sur **toute** affaire, plus : retour en arrière d'état, abandon de créance, réattribution du responsable, export, traitement des anomalies |
+| **Commercial INFLUXX** (rôle `agent`) | Fait avancer l'affaire dont il est **responsable** : saisit le montant, la devise, la commission convenue, les dates, le mode d'envoi du contrat, les encaissements ; corrige avec motif ; déclare une perte ou un contournement ; lit les affaires de ses collègues sans pouvoir les modifier |
+| **Administrateur INFLUXX** (rôle `admin`) | Tout ce qui précède sur **toute** affaire, plus : retour en arrière d'état, abandon de créance, réattribution du responsable, export, traitement des anomalies |
 | **Système** | Crée l'affaire à la révélation, contraint les transitions, historise toute modification de montant ou de date, calcule les **soustractions** d'écart et les **sommes par devise**, déclenche les relances internes, marque les affaires silencieuses |
-| **Marque** et **créateur** | **Ne voient rien.** Ni montant enregistré, ni commission convenue, ni état de l'affaire (`03` C(28)). Le pipeline est de la donnée interne d'INFLUX |
+| **Marque** et **créateur** | **Ne voient rien.** Ni montant enregistré, ni commission convenue, ni état de l'affaire (`03` C(28)). Le pipeline est de la donnée interne d'INFLUXX |
 | **Fondateur** | Lit le tableau de bord, arbitre le barème, décide d'un abandon de créance au-delà du seuil |
 | **Expert-comptable** (externe, futur) | Destinataire de l'export ; **valide D7 et D23 avant la première commission encaissée** |
 
@@ -114,7 +114,7 @@ Trois raisons d'être, dans cet ordre :
 ### Administrateur et fondateur
 
 - **US7** — En tant qu'**administrateur**, je veux voir la commission encaissée du mois **par
-  devise**, afin de savoir ce qu'INFLUX a réellement gagné.
+  devise**, afin de savoir ce qu'INFLUXX a réellement gagné.
 - **US8** — En tant qu'**administrateur**, je veux la liste des affaires signées dont la commission
   n'est ni facturée ni encaissée, afin qu'aucun euro ne se perde par oubli.
 - **US9** — En tant qu'**administrateur**, je veux exporter les affaires d'une période, afin de les
@@ -215,7 +215,7 @@ après un second. Valeurs d'attente : **14 jours** puis **30 jours**, toutes deu
 | `negotiating` | Un montant est discuté | Montant du contrat + devise |
 | `contract_sent` | Contrat envoyé **hors plateforme** | Date d'envoi + **mode d'envoi** |
 | `signed` | Contrat signé entre les parties | Date de signature, montant, devise, **commission convenue**, base fiscale du montant |
-| `commission_invoiced` | INFLUX a émis sa facture de commission | Date + référence de facture **externe** |
+| `commission_invoiced` | INFLUXX a émis sa facture de commission | Date + référence de facture **externe** |
 | `commission_received` | Au moins un encaissement enregistré | Au moins une ligne d'encaissement |
 | `lost` | L'affaire **ne s'est jamais faite** | **Motif typé** |
 | `cancelled` | L'affaire **s'était faite** puis a été dénouée | **Motif typé**, et traitement de la commission déjà encaissée (RG80) |
@@ -258,17 +258,17 @@ Toute autre transition est **refusée par la base**, y compris si le code applic
 nominatif, horodatage, motif le cas échéant, et l'écran depuis lequel elle a été demandée.
 
 **RG14** — **On n'entre jamais en `signed` sans commission convenue.** C'est la contrainte qui
-protège le revenu : une affaire signée sans commission enregistrée est une affaire dont INFLUX ne
+protège le revenu : une affaire signée sans commission enregistrée est une affaire dont INFLUXX ne
 sait pas ce qu'elle lui rapporte. Si la commission n'est pas encore arrêtée, l'affaire reste en
 `contract_sent`.
 
 **RG15** — **On n'entre jamais en `signed` avec une date de signature antérieure à la révélation
-d'identité.** Un contrat signé avant la mise en relation n'est pas produit par INFLUX ; c'est une
+d'identité.** Un contrat signé avant la mise en relation n'est pas produit par INFLUXX ; c'est une
 relation préexistante, et elle relève de la clause de sauvegarde des CGU (`01` §8.1).
 
 **RG16** — **Un encaissement sans facture préalable est autorisé, mais jamais silencieux.** Passer de
 `signed` directement à `commission_received` est possible — c'est ce qui arrive réellement quand un
-client paie avant qu'INFLUX ait émis sa facture — mais l'affaire est alors marquée **« facture
+client paie avant qu'INFLUXX ait émis sa facture — mais l'affaire est alors marquée **« facture
 manquante »**, apparaît dans la liste des anomalies et y reste jusqu'à la saisie de la référence de
 facture.
 
@@ -317,7 +317,7 @@ Les motifs d'annulation après signature sont une **liste distincte**
 
 **RG23** — **Le montant du contrat est le coût total pour l'annonceur, commission comprise**
 (`CLAUDE.md` §2). Le libellé du champ le dit mot pour mot : *« Montant du contrat — coût total pour
-l'annonceur, commission INFLUX comprise »*. Il n'est jamais appelé « budget », « cachet » ni
+l'annonceur, commission INFLUXX comprise »*. Il n'est jamais appelé « budget », « cachet » ni
 « rémunération du créateur ».
 
 > **Le piège à désamorcer explicitement.** Un accord négocié oralement comme « 2 000 pour le créateur,
@@ -413,7 +413,7 @@ L'application enregistre et additionne des montants saisis ; elle n'en tire aucu
 > « net créateur indicatif » obtenu par soustraction (`montant du contrat − commission convenue`).
 > Elle contredisait `15` RG4 (« aucun écran de ce document n'affiche un net créateur ») et la doctrine
 > du MVP (l'application ne calcule rien). Raisons de trancher pour l'absence d'affichage : (1) au
-> MVP INFLUX ne verse rien et ne garantit rien à un créateur, un « net » affiché se lirait comme une
+> MVP INFLUXX ne verse rien et ne garantit rien à un créateur, un « net » affiché se lirait comme une
 > promesse ; (2) la commission convenue est un montant **saisi**, pas nécessairement le barème de 35 %
 > (dérogations, cas de l'exemple 2 700 / 700 ci-dessous), donc la différence n'a pas de signification
 > stable ; (3) **le seul net affiché dans le produit est l'estimation faite au créateur sur son propre
@@ -461,7 +461,7 @@ acte d'intermédiation traçable.
 n'est jamais montré à un membre.
 
 **RG45** — **Aucun champ de ce pipeline ne contient de coordonnée bancaire.** Ni IBAN, ni carte, ni
-identifiant de compte. Ce n'est pas un oubli : INFLUX n'encaisse pas dans l'application (**A1**), et
+identifiant de compte. Ce n'est pas un oubli : INFLUXX n'encaisse pas dans l'application (**A1**), et
 une coordonnée bancaire stockée sans nécessité est une charge de sécurité pure (`03`, `D37` clause de
 caducité).
 
@@ -509,7 +509,7 @@ saisie, horodatage de saisie, note.
 
 > **Écart avec `04` §5.9.** Le modèle ne prévoit aujourd'hui qu'un couple
 > `commission_received_amount_minor` / `commission_received_at`, donc **un seul encaissement**. Or le
-> cas le plus fréquent du barème INFLUX est précisément le paiement en deux fois, par deux payeurs
+> cas le plus fréquent du barème INFLUXX est précisément le paiement en deux fois, par deux payeurs
 > différents (part annonceur, part créateur), et un acompte suivi d'un solde est banal dans un régime
 > à la confiance. Avec une seule colonne, le second règlement **écrase** le premier, et le
 > rapprochement bancaire devient impossible. Une table `billing.commission_receipts` est nécessaire
@@ -572,7 +572,7 @@ L'abandon est réservé à l'**administrateur**, et au-delà d'un seuil fixé pa
 son accord écrit consigné en note.
 
 > **Pourquoi c'est une règle et non une préférence de comptable.** Baisser la commission convenue de
-> 700,00 à 200,00 EUR pour « solder » une affaire efface la seule donnée qui dit qu'INFLUX a perdu
+> 700,00 à 200,00 EUR pour « solder » une affaire efface la seule donnée qui dit qu'INFLUXX a perdu
 > 500,00 EUR. Au bout de six mois, le taux de recouvrement affiché serait de 100 % et le pilote
 > paraîtrait sain alors qu'il ne le serait pas.
 
@@ -647,7 +647,7 @@ ligne d'encaissement déjà saisie.
 
 **RG79** — **L'annulation se fait par écriture inverse, jamais par effacement.** Une affaire annulée
 après encaissement (`cancelled`) exige, pour chaque somme reçue, soit une ligne `remboursement`
-(l'argent repart), soit une ligne `abandon_de_creance` (INFLUX garde ce qu'il a reçu et renonce au
+(l'argent repart), soit une ligne `abandon_de_creance` (INFLUXX garde ce qu'il a reçu et renonce au
 reste), soit une note expliquant que la somme reste acquise. L'affaire ne peut pas entrer en
 `cancelled` tant que le sort de chaque somme reçue n'est pas enregistré.
 
@@ -670,7 +670,7 @@ exigent en plus une re-authentification fraîche.
 ### H. Indicateurs
 
 **RG84** — **Indicateur n° 1 : la commission encaissée**, par **devise**, par mois, par commercial.
-C'est le revenu réel d'INFLUX. Il est calculé comme `Σ(paiements) − Σ(remboursements)` sur la **date
+C'est le revenu réel d'INFLUXX. Il est calculé comme `Σ(paiements) − Σ(remboursements)` sur la **date
 de réception**, jamais sur la date de signature.
 
 **RG85** — **Indicateur du passage à l'échelle : affaires traitées par commercial et par semaine.**
@@ -679,7 +679,7 @@ dans la semaine. C'est l'indicateur que le fondateur regarde pour savoir si la p
 réellement passer le métier à l'échelle (`docs/mvp/prerequis.md` §14.5).
 
 **RG86** — **Taux de transformation** : mises en relation révélées → affaires `signed`, par
-déclencheur d'origine (demande de contact, candidature, proposition INFLUX) et par commercial. C'est
+déclencheur d'origine (demande de contact, candidature, proposition INFLUXX) et par commercial. C'est
 lui qui dira lequel des trois déclencheurs produit du revenu.
 
 **RG87** — **Délais** : révélation → signature (médiane et 9ᵉ cas sur 10), signature → facturation,
@@ -741,7 +741,7 @@ d'un pourcentage.** Les seules colonnes dérivées sont des soustractions (reste
 
 **RG96** — **Le manque à gagner ne se calcule pas, il s'estime — et l'estimation porte sur le
 montant de la collaboration, jamais sur la commission.** L'indicateur publié est : *« montant estimé
-des collaborations conclues hors INFLUX, par devise, par niveau de confiance »*. Il n'existe aucun
+des collaborations conclues hors INFLUXX, par devise, par niveau de confiance »*. Il n'existe aucun
 indicateur « commission perdue », qui exigerait de multiplier par un taux.
 
 > **C'est le piège le plus tentant du document.** Un tableau de bord qui affiche « 12 400,00 EUR de
@@ -816,7 +816,7 @@ encaissements et soustrait deux fois. **Elle n'a appliqué aucun taux.**
 
 ### Exemple B — le piège du « plus la commission »
 
-Accord conclu au téléphone : « 2 000,00 EUR **nets** pour le créateur, plus 700,00 EUR pour INFLUX ».
+Accord conclu au téléphone : « 2 000,00 EUR **nets** pour le créateur, plus 700,00 EUR pour INFLUXX ».
 
 | Élément | Valeur à saisir |
 |---|---|
@@ -911,7 +911,7 @@ Jamais « 2 000,00 ». Jamais de contre-valeur. Jamais de total général.
 | **16** | **Service externe indisponible** — Brevo en panne au moment d'une relance interne | La relance est mise en file (`outbox_events`) et rejouée ; **l'affaire n'est jamais bloquée** par un e-mail. Un échec définitif devient une anomalie backoffice |
 | **17** | **Base indisponible pendant la saisie** | Rien n'est enregistré partiellement : la saisie de montants, la transition et l'écriture d'historique sont dans **une seule transaction**. Tout ou rien |
 | **18** | **Commercial qui abandonne en cours de saisie** | Aucun brouillon d'affaire : l'affaire existe déjà (RG1), les champs non saisis restent vides, l'état ne bouge pas. Rien d'incohérent ne subsiste |
-| **19** | **Commercial qui quitte INFLUX** | Ses affaires sont réattribuées (RG81) ; son nom reste dans l'historique et dans les e-mails déjà envoyés. Aucune affaire orpheline de responsable |
+| **19** | **Commercial qui quitte INFLUXX** | Ses affaires sont réattribuées (RG81) ; son nom reste dans l'historique et dans les e-mails déjà envoyés. Aucune affaire orpheline de responsable |
 | **20** | **Retour en arrière après validation** — affaire marquée `signed` par erreur | L'administrateur ramène à `negotiating` avec motif, **si et seulement si** aucun encaissement n'existe (RG19). Sinon, écriture inverse (RG79) |
 | **21** | **Annulation après encaissement** | `cancelled` refusé tant que le sort de chaque somme reçue n'est pas enregistré (RG79) |
 | **22** | **Partie qui supprime son compte pendant une affaire en cours** | L'affaire et ses montants sont **conservés** (obligation comptable, `04` §Conservation) ; l'identité est pseudonymisée selon l'arbitrage de `12` Q8. Le lien `MER-…` survit |
@@ -1002,7 +1002,7 @@ apparaît dans les alertes du responsable.
 ### Saisie et validations
 
 **CA17** — *Étant donné* le champ de montant du contrat, *quand* un commercial l'ouvre, *alors* le
-libellé indique « coût total pour l'annonceur, commission INFLUX comprise » et aucune valeur n'est
+libellé indique « coût total pour l'annonceur, commission INFLUXX comprise » et aucune valeur n'est
 pré-remplie.
 
 **CA18** — *Étant donné* un montant saisi et une devise, *quand* l'enregistrement a lieu, *alors* la
@@ -1251,7 +1251,7 @@ en tire les conséquences en RG2, RG8bis et cas limite 1bis. **Ce n'est plus un 
 | Affaires signées sans facture à J+7 | **Doit tendre vers zéro** |
 | **Affaires en `open` sans montant à 30 jours** | Signal de contournement **ou** de saisie négligée. On appelle le commercial, jamais une accusation automatique (`01` §11) |
 | Encaissements en espèces | **Doit rester à zéro** tant que **Q2** n'est pas tranchée |
-| Montant estimé des collaborations conclues hors INFLUX, par devise et par confiance | Mesure du contournement — **jamais** convertie en commission |
+| Montant estimé des collaborations conclues hors INFLUXX, par devise et par confiance | Mesure du contournement — **jamais** convertie en commission |
 | Part des affaires en base fiscale « inconnue » | Doit être nulle sur les affaires signées |
 
 ---
@@ -1281,17 +1281,17 @@ en tire les conséquences en RG2, RG8bis et cas limite 1bis. **Ce n'est plus un 
 | # | Question | Hypothèse retenue en attendant | Arbitre | Échéance |
 |---|---|---|---|---|
 | **Q1** | **Peut-on encaisser une commission avant que la société existe ?** Le pilote prévoit des encaissements à la confiance, mais **D25 n'est pas tranchée** : il n'y a ni société, ni compte bancaire professionnel, ni numéro de TVA, donc **aucune facture valide n'est émissible**. Encaisser au nom d'une personne physique crée un revenu à déclarer, un risque de requalification et une facture impossible à produire au client | **Ne rien encaisser tant que la société n'existe pas.** Le pipeline enregistre les affaires et les commissions **convenues** ; la ligne d'encaissement reste vide. C'est une contrainte d'exploitation, pas une contrainte logicielle | **Fondateur** + **expert-comptable** + avocat fiscaliste | **Bloquante, avant le premier encaissement du pilote** |
-| **Q2** | **Encaissement en espèces** : autorisé, plafonné ou interdit ? Plusieurs pays visés plafonnent les paiements en espèces entre professionnels, et un commercial qui détient des fonds pour le compte d'INFLUX pose une question de contrôle interne | **Interdit pendant le pilote**, le mode `especes` restant saisissable pour enregistrer un fait déjà survenu, avec alerte | **Fondateur** + expert-comptable | Avant le Lot 5 |
-| **Q3** | **D7 + D23 — base fiscale et structure de la facture.** Réactivées plus tôt que prévu (`01` §12) : dès le premier euro encaissé, INFLUX émet une vraie facture, avec un régime de taxe qui dépend du pays de la société (**D25**) et de celui du client, et une question non triviale — le créateur facture-t-il le montant total ou le montant hors part annonceur ? | Les deux bases fiscales sont **saisies** dès maintenant (RG33) pour que la question soit instruisable sur données réelles. Aucune règle fiscale dans le code | **Fondateur** + **expert-comptable** du pays de la société | **Avant la première commission encaissée** |
+| **Q2** | **Encaissement en espèces** : autorisé, plafonné ou interdit ? Plusieurs pays visés plafonnent les paiements en espèces entre professionnels, et un commercial qui détient des fonds pour le compte d'INFLUXX pose une question de contrôle interne | **Interdit pendant le pilote**, le mode `especes` restant saisissable pour enregistrer un fait déjà survenu, avec alerte | **Fondateur** + expert-comptable | Avant le Lot 5 |
+| **Q3** | **D7 + D23 — base fiscale et structure de la facture.** Réactivées plus tôt que prévu (`01` §12) : dès le premier euro encaissé, INFLUXX émet une vraie facture, avec un régime de taxe qui dépend du pays de la société (**D25**) et de celui du client, et une question non triviale — le créateur facture-t-il le montant total ou le montant hors part annonceur ? | Les deux bases fiscales sont **saisies** dès maintenant (RG33) pour que la question soit instruisable sur données réelles. Aucune règle fiscale dans le code | **Fondateur** + **expert-comptable** du pays de la société | **Avant la première commission encaissée** |
 | **Q4** | **Devises actives au lancement.** **D27** est reportée, mais la liste affichée dans le sélecteur doit bien exister le jour du Lot 5 | **EUR et USD actives**, les autres devises des zones visées (GBP, CAD, CHF, BRL) chargées mais **inactives** ; l'activation est une mise à jour de ligne, pas un développement | **Fondateur** (rattaché à **D27**) | Avant le Lot 5 |
 | **Q5** | **Seuil d'abandon de créance au-delà duquel l'accord écrit du fondateur est requis** (RG64) | **500,00 EUR ou équivalent**, valeur d'attente à calibrer après trois mois | **Fondateur** | Lot 5 |
 | **Q6** | **Journalisation des lectures du pipeline** (RG70) : ouverture de fiche seulement, ou toute lecture y compris les listes ? Le second choix rend le journal illisible ; le premier laisse un angle mort sur la consultation de masse par liste | **Fiche et export journalisés, liste non journalisée**, avec un plafond de débit de consultation de fiches par agent et par jour | `expert-cybersecurite` (**veto**) + `expert-conformite-rgpd` | Lot 5 |
 | **Q7** | ✅ ***Tranchée le 2026-09-24 (D50) : restriction retenue ; `03` §3.5 est à formaliser.*** **Restriction de l'écriture au commercial responsable** (RG39) : `03` §3.5 l'accorde aujourd'hui à tout agent. Restreindre protège de la modification croisée des montants, mais ajoute une friction quand quelqu'un est absent | **Restriction retenue**, avec réattribution journalisée comme échappatoire et administrateur en secours | `expert-cybersecurite` + `expert-database` + `chef-de-projet` | Avant le Lot 5 |
-| **Q8** | ✅ ***Tranchée le 2026-09-24 (D42) : nouvelle mise en relation, uniquement par proposition INFLUX, une fois l'affaire précédente terminée, avec lien vers l'origine (`13` RG104bis).*** **Renouvellement d'une collaboration sur la même campagne** : RG3 impose une affaire par mise en relation et RG4 exige une nouvelle mise en relation, mais `13` bloque un doublon d'introduction pour le même couple et la même campagne. Le cas « ils refont la même campagne six mois plus tard » n'a pas de chemin | **Ouvrir une nouvelle mise en relation** est le besoin financier ; le mécanisme (levée du doublon quand l'affaire précédente est terminale, lien vers la `MER-…` précédente) relève du document `13` | `chef-de-projet` + `expert-matching` + `product-owner` | Avant le Lot 4 |
+| **Q8** | ✅ ***Tranchée le 2026-09-24 (D42) : nouvelle mise en relation, uniquement par proposition INFLUXX, une fois l'affaire précédente terminée, avec lien vers l'origine (`13` RG104bis).*** **Renouvellement d'une collaboration sur la même campagne** : RG3 impose une affaire par mise en relation et RG4 exige une nouvelle mise en relation, mais `13` bloque un doublon d'introduction pour le même couple et la même campagne. Le cas « ils refont la même campagne six mois plus tard » n'a pas de chemin | **Ouvrir une nouvelle mise en relation** est le besoin financier ; le mécanisme (levée du doublon quand l'affaire précédente est terminale, lien vers la `MER-…` précédente) relève du document `13` | `chef-de-projet` + `expert-matching` + `product-owner` | Avant le Lot 4 |
 | **Q9** | **D20 — sort de chaque part en cas d'annulation, de litige ou de non-livraison.** Reportée, alors que le premier litige surviendra pendant le pilote | Traitement **au cas par cas**, enregistré avec motif (RG80) ; l'accumulation de ces cas constitue la matière de D20 | **Fondateur** + `expert-conformite-rgpd` | Après les dix premières affaires signées |
 | **Q10** | **Conservation.** 10 ans est retenu pour les affaires (`04`), mais la durée exacte dépend du pays de la société et du droit comptable applicable | **10 ans**, valeur conservatrice, aucune suppression physique | **Expert-comptable** + `expert-conformite-rgpd` (**veto**) | Après **D25** |
 | **Q11** | **Montant estimé d'un contournement** (RG95) : faut-il le conserver au-delà de la fenêtre de non-contournement (**D29**) ? C'est une donnée personnelle indirecte et une imputation non prouvée | Conservation le temps de la fenêtre **D29** puis agrégation anonyme | `expert-conformite-rgpd` (**veto**) + **Fondateur** | Lot 5 |
-| **Q12** | **Réouverture d'un fil clos `affaire_signee`** (`12` **Q7**) — **réponse donnée en §K** : autoriser, sans effet sur la créance. Reste à confirmer que le message système de réouverture ne contient **aucun montant** et n'évoque pas la commission devant les deux parties | Message neutre : « Cette conversation a été rouverte par INFLUX pour un point de suivi » | `product-owner` + `expert-ux` | Lot 4 |
+| **Q12** | **Réouverture d'un fil clos `affaire_signee`** (`12` **Q7**) — **réponse donnée en §K** : autoriser, sans effet sur la créance. Reste à confirmer que le message système de réouverture ne contient **aucun montant** et n'évoque pas la commission devant les deux parties | Message neutre : « Cette conversation a été rouverte par INFLUXX pour un point de suivi » | `product-owner` + `expert-ux` | Lot 4 |
 | **Q13** | **Délais de l'alerte « montant non saisi »** (RG8bis) : au bout de combien de jours une affaire en `open` sans montant devient-elle une anomalie ? Trop court, l'alerte devient du bruit sur des négociations normales ; trop long, un contournement passe inaperçu | **14 jours** vers le responsable, **30 jours** vers l'administrateur, **en table** et recalibrés après un mois de mesure | `chef-de-projet` + **Fondateur** | Lot 5, à instrumenter dès le Lot 4 |
 
 ---
@@ -1354,17 +1354,17 @@ matching (D11).
 
 **RG109** — **RG2bis est maintenue** : aucune affaire sans mise en relation. Les affaires conclues
 au téléphone pendant le pilote ne sont **pas** saisies dans le pipeline. Les clients du réseau du
-fondateur entrent dans INFLUX par **invitation** (D54, `05`) puis par **proposition INFLUX**
+fondateur entrent dans INFLUXX par **invitation** (D54, `05`) puis par **proposition INFLUXX**
 (`13` §E) : c'est ce qui les fait entrer dans les indicateurs.
 
 **RG110** — Un **registre des relations préexistantes** consigne qu'une marque et un créateur
-travaillaient ensemble **avant** toute mise en relation INFLUX. Chaque entrée porte : les deux
+travaillaient ensemble **avant** toute mise en relation INFLUXX. Chaque entrée porte : les deux
 parties, la date déclarée du début de la relation, **qui la déclare** (la marque, le créateur, ou le
 commercial qui la constate), l'auteur de la saisie et sa date. Le registre est **en ajout seul** et
 journalisé. Le motif de refus `pre_existing_relationship` (`13` RG87) y crée une entrée.
 
 **RG111** — Une relation préexistante **ne bloque aucune mise en relation**. Elle est signalée sur
-l'écran de décision et dans le panneau de proposition INFLUX, et elle **matérialise la clause de
+l'écran de décision et dans le panneau de proposition INFLUXX, et elle **matérialise la clause de
 sauvegarde** des CGU (`01` §8.1) : c'est ce qui rend la clause de non-contournement loyale.
 L'information des personnes et la durée de conservation relèvent d'`expert-conformite-rgpd`
 (**veto**).

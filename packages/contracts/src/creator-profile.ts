@@ -5,7 +5,7 @@
 // The request schemas are the ones the browser validates with (RG14); the API validates the same
 // ones, then the database arbitrates (closed lists by foreign key, caps by constraint, 0216, 0217).
 // The response lists its fields one by one: nothing of another account, no `public_ref`, no
-// `account_id`, no status field INFLUX alone writes. Three layers meet in it (07 RG16): the public
+// `account_id`, no status field INFLUXX alone writes. Three layers meet in it (07 RG16): the public
 // storefront (A), and the identifying fields of the creator (N), returned to their OWNER only.
 // No price, rate, net or currency exists in it (CLAUDE.md §2, D48, D78: no tariff at the pilot).
 // Networks (block 3) and audience (block 4) have their own routes, at the end of this file (commit 09).
@@ -441,7 +441,7 @@ export type CreatorRejectionReasonCode = z.infer<
   typeof creatorRejectionReasonCodeSchema
 >;
 
-/** What the member does next: correct and submit again (`fix`), or write to INFLUX (`contact`). */
+/** What the member does next: correct and submit again (`fix`), or write to INFLUXX (`contact`). */
 export const CREATOR_REJECTION_NEXT_STEPS = ["fix", "contact"] as const;
 
 /**

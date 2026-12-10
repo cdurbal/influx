@@ -2,12 +2,12 @@
 // annex textes.md; EC-L2F-16): the reminder, « à rafraîchir » and expiry (creator audience, brand),
 // the withdrawal with its reason, the appeal received and decided, the proof to reconfirm and the
 // verification opened by an agent. Queued P1 by the database (0230 to 0234, ids and the e-mail code
-// only) and written by the worker at consumption from INFLUX's translation files
+// only) and written by the worker at consumption from INFLUXX's translation files
 // (src/locales/<language>/email.json, `badgeNotice`), like verification-email.ts: no Brevo template
 // (D69), no link, no figure of an audience, no handle, no network account identifier, no agent's name
 // (fiche invariants 11 and 12).
 //   - the reason of a withdrawal is one of the closed list of modele §2 (key
-//     `badgeNotice.revoked.reason.<code>`); `influx_error` carries the apologies of INFLUX and never
+//     `badgeNotice.revoked.reason.<code>`); `influx_error` carries the apologies of INFLUXX and never
 //     accuses the member; the message written by the agent (reasons that require one) follows,
 //     escaped, never formatted as a template, and the output check of the connector refuses it when
 //     it looks like a link;

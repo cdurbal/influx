@@ -36,7 +36,7 @@ const CORE_VEIL_ALPHA = 0.66;
 /**
  * Full-bleed Canvas 2D generative constellation for THE CONNECTION Hero:
  * - Renders 90 softly drifting ambient particles in the live brand token color.
- * - Traces curved Bezier filaments from every visible orbiting plane to the central INFLUX hub,
+ * - Traces curved Bezier filaments from every visible orbiting plane to the central INFLUXX hub,
  *   with luminous traveling pulses and instant highlight on hovered planes.
  * - Pauses automatically when scrolled out of view and draws a single crisp static frame under
  *   prefers-reduced-motion.

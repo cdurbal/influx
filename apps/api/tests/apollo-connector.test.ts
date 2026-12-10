@@ -179,7 +179,7 @@ beforeEach(() => {
 });
 
 describe("create or update a contact, never a duplicate", () => {
-  it("a qualified advertiser becomes a contact: its address, its company, the INFLUX context as labels, run_dedupe", async () => {
+  it("a qualified advertiser becomes a contact: its address, its company, the INFLUXX context as labels, run_dedupe", async () => {
     const result = await run(connector());
     expect(result).toEqual({
       kind: "succeeded",

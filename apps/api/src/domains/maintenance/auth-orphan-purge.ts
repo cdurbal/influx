@@ -1,4 +1,4 @@
-// The hourly purge of the GoTrue users without an INFLUX account (04 §9, 02 §18.5 R1, D43;
+// The hourly purge of the GoTrue users without an INFLUXX account (04 §9, 02 §18.5 R1, D43;
 // decision 3 of the J7 start). Every address asked for a code leaves a GoTrue user; after 24 hours
 // without becoming an account, it is deleted, so that auth.users never grows into a directory of
 // the addresses tried.

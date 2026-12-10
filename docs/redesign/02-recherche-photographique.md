@@ -1,6 +1,6 @@
-# INFLUX — Recherche et sélection photographique (Hero THE CONNECTION)
+# INFLUXX — Recherche et sélection photographique (Hero THE CONNECTION)
 
-> **Objectif :** Remplacer les visuels actuels du Hero (`img-hero-01.jpg`, `img-hero-02.jpg`) par une direction photographique homogène, éditoriale et immédiatement identifiable comme l'univers **Creator Economy & Marques** d'INFLUX.
+> **Objectif :** Remplacer les visuels actuels du Hero (`img-hero-01.jpg`, `img-hero-02.jpg`) par une direction photographique homogène, éditoriale et immédiatement identifiable comme l'univers **Creator Economy & Marques** d'INFLUXX.
 > **Licence :** 100 % des images ci-dessous proviennent de **Pexels** (Licence Pexels — usage commercial gratuit sans restriction, hébergement local possible et recommandé). Aucune image existante du projet n'est recyclée.
 
 ---
@@ -30,7 +30,7 @@
 
 ## 2. Sélection finale et placement dans le Hero
 
-Pour le Hero **THE CONNECTION**, nous retenons **5 photographies principales** complémentaires qui racontent visuellement la rencontre **Marque ↔ Commercial INFLUX ↔ Créateur** sans aucune marque tierce ni pose artificielle :
+Pour le Hero **THE CONNECTION**, nous retenons **5 photographies principales** complémentaires qui racontent visuellement la rencontre **Marque ↔ Commercial INFLUXX ↔ Créateur** sans aucune marque tierce ni pose artificielle :
 
 1. **Plan principal — Créateur en tournage (`cand-filming-3.jpg`)** : incarne la création de contenu authentique (ring light + smartphone).
 2. **Plan éditorial — Portrait Créateur (`cand-fashion-4.jpg`)** : incarne l'univers beauté/mode sur fond noir profond, se fondant naturellement dans `#0a0a0a`.

@@ -2,7 +2,7 @@
 > Source : `archives/jalons/lot3-plan.md` l. 37 (validé le 2026-11-13) · 2026-11-20 · Statut : ouvert (validé le 2026-11-20) · Annexe : `l3g/annexe.md`
 
 ## Objectif et périmètre
-Un agent INFLUX (commercial, admin) cherche en vue identifiée (`10` §H, `17b` §3.3) sur le moteur unique
+Un agent INFLUXX (commercial, admin) cherche en vue identifiée (`10` §H, `17b` §3.3) sur le moteur unique
 de L3E en mode `agent_identified` : identités, compte exact, profils non publiés étiquetés, blocage de la
 paire avec avertissement, facettes G disponibles, explications et valeurs exactes, sans k ni interrupteur
 (CA61). « Créateurs compatibles » pré-remplit les facettes depuis le brief d'une campagne ; pré-remplissage

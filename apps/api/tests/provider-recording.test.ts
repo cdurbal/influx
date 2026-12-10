@@ -276,7 +276,7 @@ describe("redactRecords, closed by default (J7 commit 10)", () => {
             event: "spam",
             subject: "Recorded subject",
             tag: "campaign-alpha",
-            from: "no-reply@tx.influx.example",
+            from: "no-reply@tx.influxx-app.com",
             ip: "2001:db8::1",
             templateId: 3,
           },

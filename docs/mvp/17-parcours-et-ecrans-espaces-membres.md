@@ -62,7 +62,7 @@
    mais présent dans la réponse d'API est une fuite (`07` RG18, `10` RG48, `13` RG71) : ce document
    ne conçoit jamais un masquage d'affichage.
 4. *(RUE-00, D94, RU-29)* **Aucun délai chiffré dans un texte membre neuf** : un texte dit qui examine, sans
-   durée (« examiné par l'équipe INFLUX »). Un chiffre ne revient qu'avec un contrat d'API qui le sert,
+   durée (« examiné par l'équipe INFLUXX »). Un chiffre ne revient qu'avec un contrat d'API qui le sert,
    par décision écrite (`06` RG7 inchangée). Les clés existantes à « 1 jour ouvré » suivent la règle à
    leur jalon (profils, campagnes, vérifications).
 
@@ -93,7 +93,7 @@ et même là le **vocabulaire diffère** dès que le rôle est connu.
 par ce que font les places de marché à deux faces (Malt, Upwork, Kolsquare) sur les points précis
 traités ici.
 
-| Ce qui fonctionne ailleurs | Ce qu'INFLUX fait autrement, et pourquoi |
+| Ce qui fonctionne ailleurs | Ce qu'INFLUXX fait autrement, et pourquoi |
 |---|---|
 | Profil créateur avec photo, pseudo, abonnés exacts | **Interdit** (`07` RG29, `10` RG48). L'attractivité est portée par le **titre court, le portfolio modéré, les tranches et les badges datés** — pas par un visage |
 | Compteur exact de résultats (« 248 créateurs ») | **Tranche** (`10` RG59). Un compteur exact est un oracle de ré-identification. Contrepartie UX : la tranche doit être **affichée comme une information de confiance**, pas comme une excuse |
@@ -156,7 +156,7 @@ un net créateur à une marque** (`06` RG32, `07` RG70, `09` RG61, `11` RG59).
 ```
 Mobile 375 — gabarit commun aux deux espaces (ici : espace marque, page « Mes données »)
 ┌─────────────────────────────────────────┐
-│ INFLUX                [i:bell]³  FR|EN  │  En-tête collant, header-height, z-header
+│ INFLUXX                [i:bell]³  FR|EN  │  En-tête collant, header-height, z-header
 ├─────────────────────────────────────────┤  surface-page + filet bas border-default
 │ ‹ Mon compte                            │  retour à la page-menu (D74)
 │ Mes données                             │  h1, text-title-page
@@ -177,7 +177,7 @@ Mobile 375 — gabarit commun aux deux espaces (ici : espace marque, page « Mes
 |---|---|
 | Points de rupture | Sous `breakpoint-lg` (1 024 px) : en-tête + barre du bas. Conception à 375 px, vérification à 320 px (WCAG 1.4.10) : cinq cellules de 64 px restent au-dessus de `size-touch-target` |
 | Tablette (768–1 023 px) | Même gabarit. Cellules de la barre plafonnées à `spacing-11` (6 rem), groupe centré ; contenu en `container-narrow`, centré. **Pas de colonne latérale** : une tablette en portrait se tient à deux mains, et 16 rem de colonne ne laisseraient que 512 px au contenu |
-| En-tête | INFLUX (lien vers l'accueil de l'espace) · pastille de rôle de l'espace (« Espace marque », « Espace créateur », `20` §11.3 usage (1) ; L2AU-2) · cloche (Lot 4, absente avant) · langue. Ni débordement ni troncature à 320 px. `surface-page`, filet bas `border-default`, sans flou ni transparence |
+| En-tête | INFLUXX (lien vers l'accueil de l'espace) · pastille de rôle de l'espace (« Espace marque », « Espace créateur », `20` §11.3 usage (1) ; L2AU-2) · cloche (Lot 4, absente avant) · langue. Ni débordement ni troncature à 320 px. `surface-page`, filet bas `border-default`, sans flou ni transparence |
 | Barre du bas | Hauteur `size-nav-bottom-height` **plus la zone de sécurité de l'appareil** (`env(safe-area-inset-bottom)`, `viewport-fit=cover`) : sans elle, l'indicateur d'accueil de l'iPhone recouvre les libellés |
 | Libellé toujours visible | Jamais d'icône seule. Une icône seule oblige à apprendre un vocabulaire visuel ; un créateur qui vient trois fois par mois ne l'apprend pas. `text-xs`, Max 11 caractères FR **et** EN. *« Candidatures » (12) dépasse : à raccourcir par `expert-marketing`, ou limite portée à 12 après essai à 320 px* |
 | Item actif | **Trois porteurs simultanés** : `aria-current="page"`, libellé et icône en `font-weight-semibold` + `color-text-primary`, et un **trait supérieur** de 2 px `color-nav-item-active-indicator`. Inactif : `color-text-secondary`. Jamais la couleur seule (`CLAUDE.md` §4) |
@@ -197,7 +197,7 @@ ne lui prend pas : `20` §3. Valeurs et composants : `20` §11.)*
 ```
 Desktop 1440 — gabarit commun aux deux espaces (ici : espace marque, page « Mes données »)
 ┌────────────────────────────────────┬──────────────────────────────────────────────────┐
-│ INFLUX                    [i:bell]³│ ‹ Mon compte                                     │
+│ INFLUXX                    [i:bell]³│ ‹ Mon compte                                     │
 │ ● Espace marque                    │ Mes données                           [■ Action] │
 │                                    │ ──────────────────────────────────────────────── │
 │  [i:home]      Accueil             │                                                  │
@@ -228,7 +228,7 @@ Desktop 1440 — gabarit commun aux deux espaces (ici : espace marque, page « M
 |---|---|
 | Point de rupture | ≥ `breakpoint-lg` (1 024 px) ; conception à 1 440. De 1 024 à 1 279 px, colonne inchangée, le contenu garde au moins 768 px. Sous 1 024 px : §2.2. **Aucun menu « hamburger »** dans l'espace membre : cinq items tiennent dans une barre, un menu caché coûte un geste par navigation |
 | Colonne | Largeur fixe `size-member-rail` (16 rem, nom de `02` §21.5) ; collante, pleine hauteur de fenêtre, défilement propre si son contenu dépasse (petite hauteur, zoom) ; `surface-page`, filet droit `border-default`. Le contenu défile seul. Pas de panneau flottant ni de coins arrondis autour de la colonne (`20` §11.7) |
-| En-tête de colonne | INFLUX (lien vers l'accueil de l'espace) et cloche (Lot 4, absente avant) ; dessous, le nom de l'espace dans la pastille neutre de rôle, point de `spacing-3` (`20` §11.3, §11.8 ; L2AU-2). Il dit où l'on est ; ce n'est **pas un sélecteur** (un rôle par compte, D41) |
+| En-tête de colonne | INFLUXX (lien vers l'accueil de l'espace) et cloche (Lot 4, absente avant) ; dessous, le nom de l'espace dans la pastille neutre de rôle, point de `spacing-3` (`20` §11.3, §11.8 ; L2AU-2). Il dit où l'on est ; ce n'est **pas un sélecteur** (un rôle par compte, D41) |
 | Items | Icône `size-icon-md` + libellé `text-md` sur une ligne + compteur à droite ; hauteur ≥ `size-touch-target`, marge `spacing-2` (l'anneau de focus n'est pas rogné), `radius-md`. Actif : surface `color-nav-item-active-bg`, libellé `text-primary` semi-gras, filet gauche 2 px `color-nav-item-active-indicator`, `aria-current="page"`. Libellés courts, les mêmes que dans la barre du bas (§2.2, un seul `<nav>`). « Compte » est actif sur toutes les pages `/compte/*` |
 | Sous-menu *(D74, 2026-10-29)* | Les pages d'une rubrique sont une liste **imbriquée dans l'entrée active seulement**, dans le même `<nav>` ; sans icône, libellé aligné sur celui de la rubrique, `text-sm`, hauteur ≥ `size-touch-target`. Sur sa page-menu, la rubrique est l'item courant ; sur une sous-page, elle passe à l'état **ancêtre** (`text-primary` semi-gras, sans surface, sans filet, sans `aria-current`) et la sous-entrée porte surface, filet et `aria-current="page"`. Un seul `aria-current` par page. Masqué sous `lg`. Détail : `archives/jalons/sn-fiche.md` |
 | Bloc d'état du compte *(RUB, D89 ; E01.0-S11 à S13)* | Dans un `aside` nommé « Votre compte » (`shell.accountState.label`), après la `nav` : ligne « Profil : ⟨état⟩ » en `text-sm` 700, puis « ⟨n⟩ informations manquantes » en `text-sm` `text-secondary`, puis lien « Compléter mon profil › » (C11, 44 px, chevron 16 px ; absent une fois le profil publié) : **texte et lien, aucune jauge ni pastille**. Desktop seulement, masqué sous 1 024 px (sur mobile, il vit sur l'accueil) ; absent si le compte n'est pas lu. Arrive avec le profil (Lot 2), absent avant. La complétude **n'est jamais affichée à l'autre partie** (`06` RG57, `07` RG86) |
@@ -284,7 +284,7 @@ vide**. L'accueil n'affiche donc pas des données, il affiche **la prochaine act
 | Bloc | Contenu | Règle |
 |---|---|---|
 | 1. Carte d'action | « Complétez votre profil » + la liste nominative de ce qui manque | `07` RG4, RG90 |
-| 2. Le verrou expliqué | « Pour publier votre profil, INFLUX doit constater que vous êtes bien propriétaire d'au moins un compte » + `[■ Faire vérifier un compte]` | `08` RG16 |
+| 2. Le verrou expliqué | « Pour publier votre profil, INFLUXX doit constater que vous êtes bien propriétaire d'au moins un compte » + `[■ Faire vérifier un compte]` | `08` RG16 |
 | 3. Le fil des campagnes est **déjà ouvert** | Un créateur en brouillon **peut lire les campagnes** ; chaque fiche affiche ce qui lui manque pour candidater | `09` RG99, `11` RG13, RG23 |
 | 4. Ce que je toucherai | Un encart pédagogique unique : les trois notions nommées, sans chiffre | `07` RG69 |
 
@@ -298,13 +298,13 @@ régression du produit, alors qu'il s'agit d'un paramètre en table.
 se fait sur le **statut servi du profil**, jamais sur un compteur ni une date : `draft`, `pending_review`, `rejected` →
 première visite (« Bien démarrer », `h1` « Accueil ») ; `published` (révision en attente comprise) → vue active, « Bien
 démarrer » retirée ; `suspended` → notice neutre seule, ni tâche ni bouton. **Marque** : tâche 2 faite si `missingRequired`
-est vide ; tâche 3 verrouillée tant qu'il manque, lien « Envoyer à INFLUX pour validation » vers `/compte/profil` si
+est vide ; tâche 3 verrouillée tant qu'il manque, lien « Envoyer à INFLUXX pour validation » vers `/compte/profil` si
 complet (l'accueil n'envoie rien), « En cours d'examen » en `pending_review`, motif servi et lien en `rejected` ;
 tâche 4 faite dès qu'une campagne existe, brouillon compris ; tâche 5 levée à la publication ; une pilule verte au
 plus. **Créateur** : tâche 4 verrouillée par écrit tant qu'il manque, « En cours d'examen » en `pending_review`, motif
 et lien en `rejected` ; tâches 3 et 5 toujours ouvertes, jamais « Fait » (rien de servi), compteur à 2 sur 5 au plus
 avant publication, sans nombre de manques en tâche 4. **Aucun délai chiffré** (§0, règle 4, RU-29) : « examiné par
-l'équipe INFLUX », « relu par un commercial INFLUX ». Aucun encart d'argent (D48, D78).
+l'équipe INFLUXX », « relu par un commercial INFLUXX ». Aucun encart d'argent (D48, D78).
 
 ### 2.5 Routage après vérification du code
 
@@ -379,7 +379,7 @@ parcours est donc nommé **« Continuer avec mon e-mail »**, jamais « S'inscri
 ```
 Mobile 375                                Desktop 1440 (colonne centrée, container-narrow)
 ┌───────────────────────────────┐        ┌──────────────────────────────────────────────┐
-│ INFLUX              [FR|EN]   │        │ INFLUX                             [FR|EN]   │
+│ INFLUXX              [FR|EN]   │        │ INFLUXX                             [FR|EN]   │
 ├───────────────────────────────┤        ├──────────────────────────────────────────────┤
 │ ┌───────────────────────────┐ │        │            ┌──────────────────────────────┐  │
 │ │ Vous vous inscrivez comme │ │        │            │ Vous vous inscrivez comme    │  │
@@ -408,7 +408,7 @@ Mobile 375                                Desktop 1440 (colonne centrée, contai
 
 | Bloc | Contenu | Règle |
 |---|---|---|
-| ~~Signature de médiation *(L2AU-1)*~~ | **Retirée par RUE-00 (D94, E11-Q4 ; écart du fondateur, D87, `06b` §7)** : la maquette ne la porte pas ; la clé `auth.step1.mediation` part avec son dernier appelant. *Texte d'origine :* sous le `h1`, en `text-secondary`, à la connexion comme à l'inscription : un commercial INFLUX accompagne jusqu'à la mise en relation, **sans promesse de délai**. Porte connue (inscription seulement, jamais `connexion`) : pastille de rôle « Marque » / « Créateur » au-dessus du `h1` (`20` §11.3 usage (2)) | `20` §11.7, D45 |
+| ~~Signature de médiation *(L2AU-1)*~~ | **Retirée par RUE-00 (D94, E11-Q4 ; écart du fondateur, D87, `06b` §7)** : la maquette ne la porte pas ; la clé `auth.step1.mediation` part avec son dernier appelant. *Texte d'origine :* sous le `h1`, en `text-secondary`, à la connexion comme à l'inscription : un commercial INFLUXX accompagne jusqu'à la mise en relation, **sans promesse de délai**. Porte connue (inscription seulement, jamais `connexion`) : pastille de rôle « Marque » / « Créateur » au-dessus du `h1` (`20` §11.3 usage (2)) | `20` §11.7, D45 |
 | Rappel de porte | Le profil choisi, **modifiable jusqu'à la création du compte**. « Changer » revient au choix de porte et **décoche le consentement** et efface les champs du profil abandonné | `05` RG3, RG4 |
 | Champ e-mail | Étiquette visible, `type="email"`, `inputmode="email"`, `autocomplete="email"`, `spellcheck="false"`. **Jamais un texte d'exemple seul** | `05` RG115 |
 | Mention d'information | **Visible dès cet écran**, pas repliée dans un accordéon fermé : finalités, **Brevo et Apollo.io nommés**, droits, lien vers la politique de confidentialité | `05` RG6 |
@@ -420,7 +420,7 @@ Mobile 375                                Desktop 1440 (colonne centrée, contai
 | Clé | FR (intention) | EN (intention) | Max |
 |---|---|---|---|
 | `auth.step1.title` | Continuer avec votre e-mail | Continue with your email | 40 |
-| `auth.step1.mediation` *(L2AU-1)* | Un commercial INFLUX vous accompagne jusqu'à la mise en relation. | An INFLUX salesperson guides you through to the introduction. | 80 |
+| `auth.step1.mediation` *(L2AU-1)* | Un commercial INFLUXX vous accompagne jusqu'à la mise en relation. | An INFLUXX salesperson guides you through to the introduction. | 80 |
 | `auth.step1.role.advertiser` · `.creator` *(L2AU-1)* | Marque · Créateur | Brand · Creator | 12 |
 | `auth.step1.lead` | Pas de mot de passe : nous vous envoyons un code à 6 chiffres. | No password: we send you a 6-digit code. | 90 |
 | `auth.step1.roleRecap.advertiser` | Vous vous inscrivez comme **marque**. | You are signing up as a **brand**. | 45 |
@@ -434,7 +434,7 @@ Mobile 375                                Desktop 1440 (colonne centrée, contai
 
 ### 3.2 Écran 2 — le code à 6 chiffres
 
-C'est l'écran qui décide si quelqu'un entre dans INFLUX. **Sans mot de passe, il n'existe aucune
+C'est l'écran qui décide si quelqu'un entre dans INFLUXX. **Sans mot de passe, il n'existe aucune
 autre porte** (`05` §G) : il est conçu comme un écran de panne potentielle, pas comme une formalité.
 
 ```
@@ -494,7 +494,7 @@ pas un parcours en cours), qui affiche **trois causes distinctes** et leur geste
 │    [◦ Corriger mon adresse]                     │
 │ 3. Toujours rien au bout de 2 minutes :         │
 │    [□ Signaler que je ne reçois pas le code]    │  RG65 — canal de secours
-│    Un commercial INFLUX vous répondra depuis    │  jamais un code, jamais une session
+│    Un commercial INFLUXX vous répondra depuis    │  jamais un code, jamais une session
 │    une autre adresse. Ce formulaire ne donne    │
 │    jamais accès à un compte.                    │
 └─────────────────────────────────────────────────┘
@@ -506,7 +506,7 @@ pas un parcours en cours), qui affiche **trois causes distinctes** et leur geste
 | (b) Service d'envoi indisponible | `auth.errors.serviceUnavailable` + **la saisie est conservée** + `[■ Réessayer]` | Afficher un faux succès (RG64) |
 | (c) Plafond de demandes atteint | `auth.code.resend.limit` — « utilisez le dernier code reçu, il reste valide » | Envoyer un nouveau code, ou invalider le code en cours (RG45, RG50) |
 
-**Compte devenu injoignable** (`05` RG62) : l'écran indique que seule une intervention d'INFLUX peut
+**Compte devenu injoignable** (`05` RG62) : l'écran indique que seule une intervention d'INFLUXX peut
 corriger l'adresse, et renvoie vers le canal de secours. Il **n'annonce jamais de délai** qui n'est
 pas tenu par une politique écrite.
 
@@ -547,7 +547,7 @@ Mobile 375 — VARIANTE MARQUE              Mobile 375 — VARIANTE CRÉATEUR
 │                               │        │     ou plus. *          RG19  │
 │                               │        │     Les personnes de moins de │
 │                               │        │     18 ans ne peuvent pas     │
-│                               │        │     utiliser INFLUX.          │
+│                               │        │     utiliser INFLUXX.          │
 │ ───────────────────────────── │        │ ───────────────────────────── │
 │ [ ] J'accepte les conditions  │        │ [ ] J'accepte les conditions  │
 │     générales d'utilisation * │        │     générales d'utilisation * │
@@ -555,7 +555,7 @@ Mobile 375 — VARIANTE MARQUE              Mobile 375 — VARIANTE CRÉATEUR
 │                               │        │                               │
 │ [ ] J'accepte (requis, D63) — │        │ [ ] J'accepte (requis, D63) — │
 │     recevoir des e-mails      │        │     recevoir des e-mails      │
-│     commerciaux d'INFLUX et   │        │     commerciaux d'INFLUX et   │
+│     commerciaux d'INFLUXX et   │        │     commerciaux d'INFLUXX et   │
 │     être contacté à des fins  │        │     être contacté à des fins  │
 │     de prospection. Nos       │        │     de prospection. Nos       │
 │     outils : Brevo,           │        │     outils : Brevo,           │
@@ -671,7 +671,7 @@ Desktop 1440 (colonne latérale omise ici)
 │ TROUVER DES CRÉATEURS                                                        │
 │ ┌──────────────────────────────────────────────────────────────────────────┐ │
 │ │ [i:search] Recherchez par thématique, réseau, audience, pays, tarif.     │ │
-│ │ [■ Rechercher]   [□ Demander une sélection à l'équipe INFLUX]      RG61  │ │
+│ │ [■ Rechercher]   [□ Demander une sélection à l'équipe INFLUXX]      RG61  │ │
 │ └──────────────────────────────────────────────────────────────────────────┘ │
 └──────────────────────────────────────────────────────────────────────────────┘
 
@@ -772,7 +772,7 @@ Desktop 1440
 │ ┌──────────────────────────────────────────────┐ │                           │
 │ │ [i:lock] Prénom : masqué jusqu'à la mise en  │ │                           │
 │ │ relation. E-mail, téléphone, page : internes,│ │                           │
-│ │ vus d'INFLUX seul, jamais d'un membre (D46). │ │                           │
+│ │ vus d'INFLUXX seul, jamais d'un membre (D46). │ │                           │
 │ │                                  RG35, RG37  │ │                           │
 │ │ Prénom            [            ]             │ │                           │
 │ │ E-mail pro        [            ]             │ │                           │
@@ -801,7 +801,7 @@ ET répétée sur chaque champ masqué : sur mobile, le titre de section sort de
 |---|---|---|
 | Visible de tous les créateurs | `brandProfile.layer.public` | Badge `color-surface-raised` + `[i:globe]` + texte |
 | Visible uniquement après l'ouverture d'une mise en relation | `brandProfile.layer.revealed` | Badge `color-brand-subtle-bg` + `color-text-brand-strong` + `[i:lock]` + texte |
-| Visible uniquement par l'équipe INFLUX | `brandProfile.layer.internal` | Badge `color-surface-raised` + `color-text-tertiary` + `[i:eye-off]` + texte |
+| Visible uniquement par l'équipe INFLUXX | `brandProfile.layer.internal` | Badge `color-surface-raised` + `color-text-tertiary` + `[i:eye-off]` + texte |
 
 L'icône **et** le texte sont présents dans les trois cas : le vert du badge « révélé » ne porte
 jamais l'information seul.
@@ -829,7 +829,7 @@ d'étape et retour « Mon profil » inchangés ; les champs internes (`06` RG47,
 | En attente **avec version publiée** | `brandProfile.status.pendingWithPublished` | Idem ; les créateurs voient la version précédente (`06` RG9) |
 | Publié | « Publié le {date}. » + `[□ Prévisualiser]` | Modifier ; champs à re-validation signalés d'une puce |
 | Refusé | `brandProfile.status.rejected` + **motif typé en clair** + ce qu'il faut faire (`06` RG66) | Corriger et resoumettre, sans délai |
-| Suspendu | Message neutre + contact INFLUX | Lecture seule ; campagnes dépubliées (`09` RG11) |
+| Suspendu | Message neutre + contact INFLUXX | Lecture seule ; campagnes dépubliées (`09` RG11) |
 
 **États de l'écran :** *chargement* squelette de formulaire, champs non focalisables · *vide*
 première visite : tous les champs vides, la colonne de droite dit ce qui manque, aucun compteur à
@@ -895,7 +895,7 @@ retenu : 5 étapes**, regroupées par question posée à la marque, avec navigat
 > **Amendement L3B (EC-L3B-2, D78).** La maquette de l'étape 4 ci-dessous est antérieure à
 > l'extension de D78 au Lot 3 : elle ne fait plus foi. L'étape 4 suit le bandeau de `09` §F : la marque
 > choisit une **tranche par créateur** (`reference.price_bands`, dans la devise de la campagne,
-> « commission INFLUX incluse »), obligatoire sauf « dotation seule » ; aucune fourchette, aucun
+> « commission INFLUXX incluse »), obligatoire sauf « dotation seule » ; aucune fourchette, aucun
 > montant ni net, aucun récapitulatif chiffré « ce que voit un créateur » (le créateur voit la nature
 > de la rémunération et « À négocier avec votre commercial »). Aucun budget total n'est saisi
 > (EC-L3B-10-1).
@@ -909,7 +909,7 @@ Desktop — étape 4, la plus sensible du parcours
 │ Combien payez-vous ?                                                     h2  │
 │                                                                              │
 │ Rémunération par créateur *                                                  │
-│ [i:info] Indiquez ce que vous payez au total, commission INFLUX incluse.     │
+│ [i:info] Indiquez ce que vous payez au total, commission INFLUXX incluse.     │
 │                                                              09 RG57         │
 │ Minimum [        ]   Maximum [        ]   Devise [EUR v]                     │
 │                                                                              │
@@ -957,7 +957,7 @@ RG23) : coordonnée directe → `campaign.errors.contactInText` ; montant dans u
 avertissement**, et le texte part quand même en validation humaine : c'est le modérateur qui décide.
 
 **États :** *chargement* squelette d'étape · *vide* première campagne, l'étape 1 explique en deux
-lignes ce qu'est une campagne INFLUX · *erreur de saisie* par champ + liste en tête d'étape + focus
+lignes ce qu'est une campagne INFLUXX · *erreur de saisie* par champ + liste en tête d'étape + focus
 au premier invalide ; `campaign.errors.datesOrder` nomme **les deux dates en conflit** (`09` RG70) ·
 *erreur d'enregistrement* bandeau de reprise, brouillon conservé côté client · *accès refusé*
 `campaign.publish.profileRequired` avec un lien direct vers le profil · *succès*
@@ -1060,13 +1060,13 @@ le sous-menu de « Créateurs » (D74) : créer, renommer, rattacher à une camp
 │ [i:search-x]                                                 │
 │ Votre recherche est trop précise pour être affichée.         │
 │ Élargissez un critère, ou demandez une sélection à           │
-│ l'équipe INFLUX.                                             │
+│ l'équipe INFLUXX.                                             │
 │                                                              │
 │ Suggestions :  [□ Retirer le filtre de tarif]                │  RG60
 │                [□ Élargir la tranche d'audience]             │  pré-construites,
 │                [□ Ajouter un pays voisin]                    │  aucun décompte
 │                                                              │
-│ [■ Demander une sélection à l'équipe INFLUX]                 │
+│ [■ Demander une sélection à l'équipe INFLUXX]                 │
 └──────────────────────────────────────────────────────────────┘
 Aucun compteur. Aucun aperçu flouté. Aucune carte partielle.
 
@@ -1076,14 +1076,14 @@ Aucun compteur. Aucun aperçu flouté. Aucune carte partielle.
 │ search.closed.notice : « La recherche ouvrira lorsque notre  │
 │ catalogue sera assez fourni. En attendant, décrivez votre    │
 │ besoin : notre équipe vous propose une sélection. »          │
-│ [■ Demander une sélection à l'équipe INFLUX]                 │
+│ [■ Demander une sélection à l'équipe INFLUXX]                 │
 └──────────────────────────────────────────────────────────────┘
 
 ③ PLAFOND DE RECHERCHES ATTEINT (RG64)
 ┌──────────────────────────────────────────────────────────────┐
 │ search.rateLimit.reached — « Vous avez atteint la limite de  │
 │ recherches pour aujourd'hui. Revenez demain, ou demandez     │
-│ une sélection à l'équipe INFLUX. »                           │
+│ une sélection à l'équipe INFLUXX. »                           │
 │ Les résultats déjà affichés restent lisibles ; la sélection  │
 │ reste utilisable. Jamais une page blanche, jamais une        │
 │ dégradation silencieuse des résultats.                       │
@@ -1114,12 +1114,12 @@ Mobile / Desktop — panneau (drawer mobile, modale desktop)
 │ ┌───────────────────────────────────────────────────────┐ │
 │ │                                          0/1000       │ │
 │ └───────────────────────────────────────────────────────┘ │
-│ Ce texte est lu par le commercial INFLUX qui traitera     │
+│ Ce texte est lu par le commercial INFLUXX qui traitera     │
 │ votre demande. Il n'est pas transmis tel quel.            │
 │                                                           │
 │ ┌───────────────────────────────────────────────────────┐ │
 │ │ [i:info] Ce qui se passe ensuite                      │ │
-│ │ 1. Un commercial INFLUX examine votre demande.        │ │
+│ │ 1. Un commercial INFLUXX examine votre demande.        │ │
 │ │    Réponse sous 1 jour ouvré.               D39       │ │
 │ │ 2. S'il la valide, le créateur est invité à accepter. │ │
 │ │ 3. Les identités ne sont échangées qu'au moment où    │ │
@@ -1168,10 +1168,10 @@ Desktop
 │                                                                              │
 │ ┌──────────────────────────────────────────────────────────────────────────┐ │
 │ │ [i:clock] Profil 7K3M · Rentrée beauté 2026                              │ │
-│ │ En cours d'examen par INFLUX. Réponse sous 1 jour ouvré.      RG100 #1-2 │ │
+│ │ En cours d'examen par INFLUXX. Réponse sous 1 jour ouvré.      RG100 #1-2 │ │
 │ │ Envoyée le 12 mars à 09 h 14           [◦ Retirer ma demande]            │ │
 │ ├──────────────────────────────────────────────────────────────────────────┤ │
-│ │ [i:user-check] Un créateur a candidaté — INFLUX a validé sa candidature  │ │
+│ │ [i:user-check] Un créateur a candidaté — INFLUXX a validé sa candidature  │ │
 │ │ Rentrée beauté 2026 · Profil 2QX8                                        │ │
 │ │ Votre réponse est attendue avant le 19 mars.                             │ │
 │ │ [■ Examiner et répondre]                          → écran §7.2           │ │
@@ -1189,15 +1189,15 @@ Desktop
 |---|---|---|---|
 | 1 | En attente de prise en charge | `intro.status.review` | Retirer |
 | 2 | En cours d'examen | **Le même libellé que l'état 1** (`13` RG101) | Retirer |
-| 3 | Validée, en attente d'acceptation | Initiateur : « Validée par INFLUX » · Autre partie : l'invitation (§7.2) | Accepter · Refuser · Retirer |
+| 3 | Validée, en attente d'acceptation | Initiateur : « Validée par INFLUXX » · Autre partie : l'invitation (§7.2) | Accepter · Refuser · Retirer |
 | 4 | Mise en relation ouverte | `intro.status.opened` + référence `MER-…` | Ouvrir la conversation |
-| 5 | Refusée par INFLUX | Le motif typé, attribué à INFLUX — **si initiateur seulement** | Recommencer autrement |
+| 5 | Refusée par INFLUXX | Le motif typé, attribué à INFLUXX — **si initiateur seulement** | Recommencer autrement |
 | 6 | Refusée par une partie | `intro.declined.neutral` — message **identique des deux côtés**, aucun motif exposé | — |
 | 7 | Retirée | « Vous avez retiré cette demande le … » | — |
 | 8 | Clôturée sans suite | `intro.status.closed` | — |
 
 **Ce que la marque n'apprend jamais** : qu'un créateur a refusé et pourquoi (état 6 est neutre des
-deux côtés, `13` RG88) ; qu'une demande a été refusée par INFLUX quand elle n'en est pas
+deux côtés, `13` RG88) ; qu'une demande a été refusée par INFLUXX quand elle n'en est pas
 l'initiatrice (`13` RG111, condition `03` C(18)) ; si l'autre partie a ouvert l'invitation
 (`13` RG73).
 
@@ -1220,13 +1220,13 @@ Mobile 375                                    Desktop 1440
 │ [◁] MER-2026-000123       [i] │   │ Conversations        │ MER-2026-000123           │
 ├───────────────────────────────┤   │ ┌──────────────────┐ │ Rentrée beauté 2026       │
 │ Rentrée beauté 2026           │   │ │ MER-…123    2 ●  │ │ Marque ⟷ Créateur         │
-│ Marque Alpha ⟷ @lea.beauty    │   │ │ Marque Alpha     │ │ Suivi par Thomas — INFLUX │
-│ Suivi par Thomas — INFLUX     │   │ ├──────────────────┤ │ Ouverte le 12 mars, 14 h  │
+│ Marque Alpha ⟷ @lea.beauty    │   │ │ Marque Alpha     │ │ Suivi par Thomas — INFLUXX │
+│ Suivi par Thomas — INFLUXX     │   │ ├──────────────────┤ │ Ouverte le 12 mars, 14 h  │
 │ Ouverte le 12 mars à 14 h 03  │   │ │ MER-…118         │ │ [◦ Voir la fiche]         │
 │                          RG28 │   │ └──────────────────┘ ├───────────────────────────┤
 ├───────────────────────────────┤   │                      │ bandeau de supervision    │
 │ [i:eye] Conversation suivie   │   │                      ├───────────────────────────┤
-│ par INFLUX. Un commercial y   │   │                      │                           │
+│ par INFLUXX. Un commercial y   │   │                      │                           │
 │ participe ; un autre agent    │   │                      │  … messages …             │
 │ peut la lire. Chaque lecture  │   │                      │                           │
 │ est horodatée.   [◦ Détail]   │   │                      │                           │
@@ -1238,8 +1238,8 @@ Mobile 375                                    Desktop 1440
 │ │ ouverte · MER-…123        │ │  color-text-tertiary, icône, jamais une bulle
 │ │                           │ │
 │ │ ┌───────────────────────┐ │ │
-│ │ │ Thomas — INFLUX       │ │ │  bulle agent : bordure brand-subtle-border
-│ │ │ [i:badge] INFLUX      │ │ │  + pastille écrite « INFLUX », jamais la
+│ │ │ Thomas — INFLUXX       │ │ │  bulle agent : bordure brand-subtle-border
+│ │ │ [i:badge] INFLUXX      │ │ │  + pastille écrite « INFLUXX », jamais la
 │ │ │ Bonjour à tous deux…  │ │ │  couleur seule (RG7)
 │ │ │ 14 h 05               │ │ │
 │ │ └───────────────────────┘ │ │
@@ -1266,7 +1266,7 @@ Mobile 375                                    Desktop 1440
 | En-tête permanent | Référence `MER-…`, campagne, **date et heure de la révélation**, les deux parties, le commercial responsable. Visible **sans défiler** (`12` RG28). Sur mobile, il se réduit à deux lignes au défilement mais ne disparaît jamais |
 | Bandeau de supervision | Permanent, une ligne, lien vers le détail des 5 points (`12` RG31, RG102). **Un défaut bloquant s'il manque** |
 | Écran d'information avant le premier message | Affiché **une fois par compte**, à la première conversation : les 5 points de `12` RG103, dans cet ordre, avec `[■ J'ai compris]`. La prise de connaissance est horodatée avec la version du texte (`12` RG104). **Ce n'est pas un consentement** : pas de case, pas de refus possible — donc pas de faux choix |
-| Rôles | Libellé écrit **et** marque visuelle : « Vous », « Créateur » / « Marque », « INFLUX ». Trois porteurs : nom, pastille de rôle, alignement (`12` RG7) |
+| Rôles | Libellé écrit **et** marque visuelle : « Vous », « Créateur » / « Marque », « INFLUXX ». Trois porteurs : nom, pastille de rôle, alignement (`12` RG7) |
 | Messages système | Liste fermée de `12` RG14, rendus dans la langue du lecteur, jamais stockés en texte. Forme visuelle **distincte d'une bulle** |
 | Coordonnées | Restent masquées **après** l'ouverture (`12` RG29). Rien dans le fil ne les réaffiche |
 | Liens | Affichés en clair, **non cliquables** (`12` RG41) |
@@ -1283,7 +1283,7 @@ Mobile 375                                    Desktop 1440
 │ « …appelez-moi au ██ ██ ██ ██ ██… »   (surligné dans      │
 │                                        votre brouillon)   │
 │                                                           │
-│ Les échanges se passent ici. En dehors, INFLUX ne peut    │
+│ Les échanges se passent ici. En dehors, INFLUXX ne peut    │
 │ plus vous accompagner ni intervenir en cas de problème.   │
 │                                              12 RG43      │
 │ [□ Modifier mon message]      [■ Envoyer quand même]      │
@@ -1306,7 +1306,7 @@ interdite » (`12` RG34) · *hors ligne* bandeau, saisie conservée localement, 
 ### 4.8 M8 — Le canal de documents
 
 Onglet du fil, pas un bouton dans la zone de saisie : la distinction est **énoncée en une phrase**
-(`12` RG65) — « un message part tout de suite ; un document est contrôlé par INFLUX avant d'être
+(`12` RG65) — « un message part tout de suite ; un document est contrôlé par INFLUXX avant d'être
 mis à disposition ».
 
 ```
@@ -1319,7 +1319,7 @@ mis à disposition ».
 │                                                fermée RG69│
 │ ┌───────────────────────────────────────────────────────┐ │
 │ │ ▣ moodboard.png · Brief · déposé par vous le 12 mars  │ │
-│ │   [i:clock] En cours de contrôle par INFLUX — pas     │ │
+│ │   [i:clock] En cours de contrôle par INFLUXX — pas     │ │
 │ │   encore visible de l'autre partie.          RG72     │ │
 │ ├───────────────────────────────────────────────────────┤ │
 │ │ ▣ exemple.jpg · Exemple · Marque Alpha · 11 mars      │ │
@@ -1350,7 +1350,7 @@ tableau :
   (référence interne, tranche, valeur du produit et devise, plafond), sous l'encadré « Interne » ; ni notes (non servies à la
   marque) ni budget total (jamais saisi, EC-L3B-10-1) ; les valeurs publiques absentes se lisent à l'aperçu, en un geste.
   « Clôturée » partout (plus « Close »). Jours restants en dates civiles.
-- **Cycle** : « Reprendre » seulement si la pause vient de la marque ; pause d'INFLUX ou sans origine : phrase, sans nom
+- **Cycle** : « Reprendre » seulement si la pause vient de la marque ; pause d'INFLUXX ou sans origine : phrase, sans nom
   (RU-37), sans bouton. Clôture : même case et même texte à toutes les largeurs, bouton réel, irréversible dit à l'écran. Historique
   daté (C53 membre), sans acteur ni lecture.
 - Aperçu « Ce que voit un créateur » : même onglet, retour « Retour à la campagne ».
@@ -1383,7 +1383,7 @@ jamais « intermédiation ».
 ```
 Mobile 375
 ┌───────────────────────────────┐
-│ INFLUX      [i:bell]²  [FR|EN]│
+│ INFLUXX      [i:bell]²  [FR|EN]│
 ├───────────────────────────────┤
 │ Bonjour                   h1  │
 │                               │
@@ -1505,7 +1505,7 @@ colonne de complétude collante à droite. Trois colonnes, pas deux.
 │ │ mise en relation n'est ouverte. Votre pseudo, vos     │ │  alias.explain
 │ │ liens et vos chiffres exacts ne leur sont             │ │  07 RG23, RG24
 │ │ communiqués qu'à ce moment-là, et à elles seules.     │ │
-│ │ L'alias est attribué à vie : ni vous, ni INFLUX ne    │ │
+│ │ L'alias est attribué à vie : ni vous, ni INFLUXX ne    │ │
 │ │ pouvez le changer.                                    │ │
 │ └───────────────────────────────────────────────────────┘ │
 │                                                           │
@@ -1536,12 +1536,12 @@ colonne de complétude collante à droite. Trois colonnes, pas deux.
 |---|---|---|
 | Visible de toutes les marques inscrites. | `creatorProfile.layer.public` | `[i:globe]` + texte, `color-surface-raised` |
 | Visible uniquement après l'ouverture d'une mise en relation. | `creatorProfile.layer.revealed` | `[i:lock]` + texte, `color-brand-subtle-bg` |
-| Visible uniquement par vous et l'équipe INFLUX. | `creatorProfile.layer.internal` | `[i:eye-off]` + texte, `color-text-tertiary` |
+| Visible uniquement par vous et l'équipe INFLUXX. | `creatorProfile.layer.internal` | `[i:eye-off]` + texte, `color-text-tertiary` |
 
 Un texte qui ne tient pas sur une ligne laisse l'icône seule, et s'affiche à la demande (§4.2).
 
 > **Écart relevé dans l'implémentation en cours** (§10, E2) : les libellés codés aujourd'hui
-> (« Couche A · Public Anonyme », « Couche I · Révélé sur accord », « Couche N · Interne INFLUX »)
+> (« Couche A · Public Anonyme », « Couche I · Révélé sur accord », « Couche N · Interne INFLUXX »)
 > exposent un vocabulaire interne. Les codes A / I / N sont un outil de spécification, **pas un
 > libellé d'interface**. Les libellés ci-dessus font foi.
 
@@ -1605,7 +1605,7 @@ Mobile 375
 │ │ Indicateurs secondaires (facult.)     │ │
 │ │ Taux d'engagement  [   3,4   ] %      │ │
 │ │ [i:eye-off] Non affiché aux marques   │ │  RG48 — absent, pas
-│ │ tant qu'INFLUX ne l'a pas constaté.   │ │  « non vérifié »
+│ │ tant qu'INFLUXX ne l'a pas constaté.   │ │  « non vérifié »
 │ │ Portée moyenne / publication [      ] │ │
 │ │ Mis à jour le 12 mars      (auto)     │ │  RG50 — non saisissable ;
 │ │                                       │ │  RG116 : renouvelée si les
@@ -1613,7 +1613,7 @@ Mobile 375
 │ │ ─────────────────────────────────────  │ │
 │ │ ✓ Compte vérifié — Instagram,         │ │  libellé 08 RG10,
 │ │   le 3 mars 2026                      │ │  DATE OBLIGATOIRE
-│ │   INFLUX a constaté que ce compte     │ │
+│ │   INFLUXX a constaté que ce compte     │ │
 │ │   vous appartient.                    │ │
 │ │                                       │ │
 │ │ [!] Audience vérifiée le 1er janv.    │ │  état « à rafraîchir »
@@ -1628,7 +1628,7 @@ page du **créateur seul** (sous-menu et page-menu de « Compte », §6.0), une 
 (propriété, audience), à l'état servi. Elle est le parent des trois parcours (propriété, audience, contestation), à leurs adresses
 actuelles ; leur retour mène toujours à « Mes vérifications », même ouverts depuis le profil. **Bandeau des actions dues** :
 une ligne y compte (une seule fois) si son action est reprendre, nouveau code, redemander, reconfirmer ou rafraîchir, ou si sa
-décision est encore contestable ; jamais « Faire vérifier » (offre) ni « Voir la demande » (attente d'INFLUX) ; zéro : pas de
+décision est encore contestable ; jamais « Faire vérifier » (offre) ni « Voir la demande » (attente d'INFLUXX) ; zéro : pas de
 bandeau. Badges aux libellés de `08` RG10 mot pour mot et datés, jamais abrégés (RG4).
 
 **Demande ouverte au geste** (`08` RG22 inchangée) : **aucune visite, relecture, retour arrière ni lien suivi n'ouvre une
@@ -1645,7 +1645,7 @@ pseudo ni lien : « Renseigner le pseudo et le lien », aucune demande offerte.
 
 | Écran | Contenu | Règle |
 |---|---|---|
-| 1. Affirmation et code | Les quatre affirmations **et** tout ce que le badge n'affirme pas (dont « INFLUX ne se prononce pas sur l'authenticité des abonnés »), ouverts, **avant** le code ; puis le code à usage unique (« Copier »), les consignes par réseau, « jamais votre mot de passe », le repli, l'envoi **au geste** | `08` RG1, RG2, RG7, RG51 : c'est **l'agent qui constate en ligne**, une capture ne vaut jamais preuve |
+| 1. Affirmation et code | Les quatre affirmations **et** tout ce que le badge n'affirme pas (dont « INFLUXX ne se prononce pas sur l'authenticité des abonnés »), ouverts, **avant** le code ; puis le code à usage unique (« Copier »), les consignes par réseau, « jamais votre mot de passe », le repli, l'envoi **au geste** | `08` RG1, RG2, RG7, RG51 : c'est **l'agent qui constate en ligne**, une capture ne vaut jamais preuve |
 | 2. Suivi | Demande envoyée, état, code encore visible, consigne de le garder | `08` §G |
 
 Code expiré : nouveau code, pas d'envoi. Badge déjà actif : état final, retour à « Mes vérifications ».
@@ -1706,7 +1706,7 @@ Mobile 375
 │ │ CE QUE LA MARQUE PAIE AU TOTAL        │ │
 │ │ 500 – 1 000 EUR                       │ │  data-advertiser-share
 │ │ ─────────────────────────────────────  │ │
-│ │ COMMISSION INFLUX                     │ │
+│ │ COMMISSION INFLUXX                     │ │
 │ │ 20 % à la charge de la marque,        │ │  data-creator-share
 │ │ 15 % à votre charge                   │ │
 │ │ ─────────────────────────────────────  │ │
@@ -1806,7 +1806,7 @@ Mobile 375
 **États :** *chargement* 3 squelettes de carte · *vide avec filtres* l'écran **nomme les critères
 actifs** et propose de retirer le plus restrictif ; il ne prétend jamais qu'aucune campagne n'existe
 (`11` RG30) · *vide sans filtre* « Aucune campagne ouverte pour le moment. Complétez votre profil :
-c'est ce que regarde un commercial INFLUX quand il rapproche une marque d'un créateur. » · *erreur*
+c'est ce que regarde un commercial INFLUXX quand il rapproche une marque d'un créateur. » · *erreur*
 bandeau + réessayer, filtres conservés · *campagne disparue* « Cette campagne n'est plus ouverte »,
 jamais une erreur technique (`11` RG24).
 
@@ -1844,7 +1844,7 @@ langues et le bloc marque **sans coordonnées** (`11` RG16, `06` RG74). Trois en
   score ; présentation ; campagnes ouvertes (titre, échéance ; 10 au plus, « 10+ » s'il y en a d'autres) ; « Ce qu'elle
   recherche » ; « Façon de travailler » (fonction de l'interlocuteur, marchés visés et secteurs secondaires compris). Une
   donnée absente n'a pas de ligne.
-- **Non-contact** : « Vous ne contactez pas la marque directement : votre commercial INFLUX organise la mise en relation. »
+- **Non-contact** : « Vous ne contactez pas la marque directement : votre commercial INFLUXX organise la mise en relation. »
   Sans nom (RU-37) ; aucun geste de contact ni de candidature.
 
 **Candidature.** Formulaire **unique et fixe**, identique pour toutes les campagnes (`11` RG47, et
@@ -1862,7 +1862,7 @@ Mobile 375
 │ └───────────────────────────────────────┘ │
 │                                           │
 │ ┌───────────────────────────────────────┐ │
-│ │ Ce que le commercial INFLUX verra     │ │  RG48 — rappel en LECTURE
+│ │ Ce que le commercial INFLUXX verra     │ │  RG48 — rappel en LECTURE
 │ │ de votre profil : Profil 7K3M ·       │ │  SEULE, rien n'est redemandé
 │ │ Beauté · France · Instagram 25-100 k  │ │
 │ │ ✓ Compte vérifié   [◦ Voir mon profil]│ │
@@ -1891,7 +1891,7 @@ Mobile 375
 │ └─────────────┘                           │
 │ ┌───────────────────────────────────────┐ │
 │ │ La marque paie au total    1 500 EUR  │ │
-│ │ Commission INFLUX  20 % marque,       │ │
+│ │ Commission INFLUXX  20 % marque,       │ │
 │ │                    15 % vous          │ │
 │ │ Vous percevriez  ≈ 650 – 1 300 EUR    │ │  application.rate.net
 │ └───────────────────────────────────────┘ │  tranche du référentiel
@@ -1911,7 +1911,7 @@ Mobile 375
 
 **Écran récapitulatif avant envoi** (`11` RG53), obligatoire : campagne, formats, tarif, net
 estimé, ce que verra le commercial, et le rappel `application.submit.notice` — « la marque ne
-recevra votre candidature qu'après validation par INFLUX ».
+recevra votre candidature qu'après validation par INFLUXX ».
 
 **Si le tarif dépasse la fourchette annoncée** : accepté, avec `application.rate.aboveRange`
 (`11` RG56). Un créateur n'a pas à être empêché de demander son prix.
@@ -1940,12 +1940,12 @@ Mobile 375
 │ ┌───────────────────────────────────────┐ │
 │ │ Rentrée beauté 2026 · Marque Alpha    │ │
 │ │ [i:clock] Envoyée le 12 mars — en     │ │  états 2 ET 3 : MÊME
-│ │ cours d'examen par INFLUX. Réponse    │ │  LIBELLÉ (11 RG72)
+│ │ cours d'examen par INFLUXX. Réponse    │ │  LIBELLÉ (11 RG72)
 │ │ sous 1 jour ouvré.                    │ │
 │ │ [◦ Retirer ma candidature]            │ │
 │ ├───────────────────────────────────────┤ │
 │ │ Test UGC crème · Marque Bêta          │ │
-│ │ [i:check] Validée par INFLUX et       │ │  état 4
+│ │ [i:check] Validée par INFLUXX et       │ │  état 4
 │ │ transmise à la marque le 10 mars.     │ │
 │ ├───────────────────────────────────────┤ │
 │ │ Noël 2025 · Marque Gamma              │ │
@@ -1954,8 +1954,8 @@ Mobile 375
 │ │ [■ Ouvrir la conversation]            │ │
 │ ├───────────────────────────────────────┤ │
 │ │ Été 2026 · Marque Delta               │ │
-│ │ [i:x] INFLUX n'a pas transmis cette   │ │  état 6 — motif typé,
-│ │ candidature : {motif}                 │ │  attribué à INFLUX,
+│ │ [i:x] INFLUXX n'a pas transmis cette   │ │  état 6 — motif typé,
+│ │ candidature : {motif}                 │ │  attribué à INFLUXX,
 │ │ [□ Candidater à nouveau]  (si le      │ │  JAMAIS à la marque
 │ │ motif est corrigible — RG67)          │ │
 │ └───────────────────────────────────────┘ │
@@ -1965,11 +1965,11 @@ Mobile 375
 | # | État | Libellé imposé (`11` RG71) | Clé |
 |---|---|---|---|
 | 1 | Brouillon | « Brouillon enregistré » | — |
-| 2 | Envoyée | « Envoyée le {date} — en cours d'examen par INFLUX, réponse sous 1 jour ouvré » | `application.status.sent` |
+| 2 | Envoyée | « Envoyée le {date} — en cours d'examen par INFLUXX, réponse sous 1 jour ouvré » | `application.status.sent` |
 | 3 | En cours d'examen | **Le même libellé que l'état 2** | idem |
-| 4 | Validée, transmise | « Validée par INFLUX et transmise à la marque le {date} » | `application.status.forwarded` |
+| 4 | Validée, transmise | « Validée par INFLUXX et transmise à la marque le {date} » | `application.status.forwarded` |
 | 5 | Mise en relation ouverte | « Mise en relation ouverte — référence MER-… » | `intro.status.opened` |
-| 6 | Refusée par INFLUX | « INFLUX n'a pas transmis cette candidature : {motif} » | `application.status.rejected` |
+| 6 | Refusée par INFLUXX | « INFLUXX n'a pas transmis cette candidature : {motif} » | `application.status.rejected` |
 | 7 | Retirée | « Vous avez retiré cette candidature le … » | — |
 | 8 | Clôturée sans suite | « Cette candidature est clôturée : {cause neutre} » | `application.status.closed` |
 
@@ -2001,7 +2001,7 @@ confidentialité le couvre.
 
 | Autre écran | Contenu | Règles |
 |---|---|---|
-| Invitations reçues | Les mises en relation à l'état 3 : proposition INFLUX ou demande de marque validée. Une carte, une action : `[■ Examiner]` → §7.2 | `13` RG66, RG100 |
+| Invitations reçues | Les mises en relation à l'état 3 : proposition INFLUXX ou demande de marque validée. Une carte, une action : `[■ Examiner]` → §7.2 | `13` RG66, RG100 |
 | Mon profil vu par une marque | Prévisualisation de la **carte anonyme réelle** servie par l'API, pas une reconstitution | Symétrique de `09` RG102 ; **manque dans `07`**, voir §10 |
 | Preuves déposées | Liste des pièces, état, motif de refus, rappel que les pièces ne sont **jamais** visibles d'une marque | `07` RG54, `08` §I |
 | Contester un badge retiré ou une demande refusée | Formulaire de contestation (C3) : motif fermé, texte de 1 000 caractères au plus, **aucune pièce jointe** (une preuve neuve passe par une nouvelle demande) ; dans la fenêtre de `dispute_window_days` (30) ; une par décision | `08` §H, RG77 |
@@ -2095,7 +2095,7 @@ Mobile 375
 
 Écran de confirmation de suppression — en deux temps, jamais en un clic
 ┌───────────────────────────────────────────────────────────┐
-│ Supprimer votre compte INFLUX                             │
+│ Supprimer votre compte INFLUXX                             │
 │                                                           │
 │ CE QUI DISPARAÎT                                          │
 │ • Votre profil et tout son contenu (textes, visuels,      │
@@ -2107,7 +2107,7 @@ Mobile 375
 │                                                           │
 │ CE QUI EST CONSERVÉ, ET POURQUOI                          │
 │ • Les **conversations** dont vous étiez participant       │
-│   restent lisibles de l'autre partie et d'INFLUX : elles  │
+│   restent lisibles de l'autre partie et d'INFLUXX : elles  │
 │   ne vous appartiennent pas seul.        12 RG109         │
 │ • La **trace des mises en relation** ouvertes             │
 │   (référence, dates, versions de CGU acceptées), sous     │
@@ -2206,7 +2206,7 @@ place de marché que personne n'utilise. Les deux sont fatales.
 
 1. **le visuel de portfolio modéré** — la seule preuve de savoir-faire disponible ;
 2. **le titre court** — la promesse éditoriale, écrite par le créateur ;
-3. **les badges datés** — ce qu'INFLUX a constaté, et quand ;
+3. **les badges datés** — ce qu'INFLUXX a constaté, et quand ;
 4. **la ligne « Proposé car »** — pourquoi ce profil est là, en faits vérifiables sur la carte ;
 5. **le tarif en tranche** — la compatibilité économique, première cause d'échec en négociation.
 
@@ -2249,12 +2249,12 @@ Desktop — carte dans la grille (3 colonnes)      Mobile — carte pleine large
 │ ─────────────────────────────────│   │ ───────────────────────────────────── ││
 │ Proposé car : thématique beauté  │   │ [□ Ajouter à ma sélection]            ││
 │ correspondante · plus de 70 %    │   │ [■ Demander une mise en relation]     ││
-│ d'audience en France · …   RG41  │   │ Un commercial INFLUX valide votre     ││
+│ d'audience en France · …   RG41  │   │ Un commercial INFLUXX valide votre     ││
 │ [i:alert] Profil récent.   RG42  │   │ demande et vous met en relation. RG52 ││
 │ ─────────────────────────────────│   └───────────────────────────────────────┘│
 │ [□ Ajouter à ma sélection]       │
 │ [■ Demander une mise en relation]│
-│ Un commercial INFLUX valide      │
+│ Un commercial INFLUXX valide      │
 │ votre demande et vous met en     │
 │ relation.                  RG52  │
 └──────────────────────────────────┘
@@ -2278,7 +2278,7 @@ Desktop — carte dans la grille (3 colonnes)      Mobile — carte pleine large
 est en `text-heading-3` ; le titre court en `text-md` ; les tranches et libellés en `text-sm`
 `color-text-secondary` ; les dates et sources en `text-xs` `color-text-tertiary` ; les montants en
 `text-amount-md` (token proposé, §8) avec `font-variant-numeric-amount`. La ligne « Proposé car »
-est sur `color-surface-raised`, séparée par un filet : c'est une **affirmation d'INFLUX**, pas une
+est sur `color-surface-raised`, séparée par un filet : c'est une **affirmation d'INFLUXX**, pas une
 déclaration du créateur, et cette différence doit se voir.
 
 **Accessibilité.** La carte est un `<li>` contenant un `<article aria-labelledby>` ; **la carte
@@ -2307,12 +2307,12 @@ Mobile 375 — écran plein, pas une modale : on n'accepte pas dans une fenêtre
 │ [◁ Retour]                                │
 ├───────────────────────────────────────────┤
 │ ┌───────────────────────────────────────┐ │
-│ │ INFLUX vous propose cette campagne.   │ │  ① bandeau selon l'origine
+│ │ INFLUXX vous propose cette campagne.   │ │  ① bandeau selon l'origine
 │ │                              13 RG66  │ │  (3 variantes)
 │ └───────────────────────────────────────┘ │
 │                                           │
 │ Mise en relation MER-2026-000123     h1   │  ② la référence, en premier
-│ Proposée par Thomas — INFLUX              │  ③ un humain NOMMÉ
+│ Proposée par Thomas — INFLUXX              │  ③ un humain NOMMÉ
 │                                           │
 │ ── LA CAMPAGNE ──────────────────────────  │  ④
 │ Rentrée beauté 2026 · Marque Alpha        │
@@ -2321,7 +2321,7 @@ Mobile 375 — écran plein, pas une modale : on n'accepte pas dans une fenêtre
 │ ┌───────────────────────────────────────┐ │
 │ │ La marque paie au total               │ │  côté créateur seulement :
 │ │ 1 000 – 2 000 EUR                     │ │  net en TRANCHE
-│ │ Commission INFLUX 20 % marque,        │ │  13 RG69 #3
+│ │ Commission INFLUXX 20 % marque,        │ │  13 RG69 #3
 │ │ 15 % vous                             │ │
 │ │ Vous percevriez ≈ 650 – 1 300 EUR     │ │
 │ └───────────────────────────────────────┘ │
@@ -2337,7 +2337,7 @@ Mobile 375 — écran plein, pas une modale : on n'accepte pas dans une fenêtre
 │ ── POURQUOI VOUS ────────────────────────  │  ⑥ le motif ÉCRIT
 │ « Votre audience française et vos tests   │
 │ de produits correspondent au brief. »     │
-│ — Thomas, INFLUX                          │
+│ — Thomas, INFLUXX                          │
 │                                           │
 │ ┌───────────────────────────────────────┐ │
 │ │ SI VOUS ACCEPTEZ                      │ │  ⑦ trois phrases, 13 RG69 #6
@@ -2346,7 +2346,7 @@ Mobile 375 — écran plein, pas une modale : on n'accepte pas dans une fenêtre
 │ │   la marque AU MÊME INSTANT que les   │ │
 │ │   siennes vous seront montrées.       │ │
 │ │ • Une conversation s'ouvre avec       │ │  intro.accept.ifAccepted
-│ │   Thomas, d'INFLUX.                   │ │
+│ │   Thomas, d'INFLUXX.                   │ │
 │ │ • Nous vous envoyons à tous les deux  │ │
 │ │   une confirmation par e-mail.        │ │
 │ ├───────────────────────────────────────┤ │
@@ -2365,7 +2365,7 @@ Mobile 375 — écran plein, pas une modale : on n'accepte pas dans une fenêtre
 │                                           │
 │ ┌───────────────────────────────────────┐ │
 │ │ [i:eye] Cette conversation sera       │ │  supervision ANNONCÉE ICI,
-│ │ suivie par INFLUX : un commercial y   │ │  pas seulement dans le fil
+│ │ suivie par INFLUXX : un commercial y   │ │  pas seulement dans le fil
 │ │ participe en permanence, un autre     │ │  12 RG102, RG103
 │ │ agent peut la lire, et chaque lecture │ │
 │ │ est horodatée et attribuée.           │ │
@@ -2436,7 +2436,7 @@ relation a été clôturée le {date}. Rien n'a été communiqué. » · *accès
 | Destinataire | Ce qui s'affiche | Ce qui ne s'affiche jamais |
 |---|---|---|
 | **Marque** | Le **coût total** qu'elle paie, avec sa devise, et la mention indicative applicable | Le net créateur, sous aucune forme, en aucun écran, dans aucune réponse (`06` RG32, `09` RG61, `11` RG59) |
-| **Créateur** | **Trois notions dans un seul bloc, dans cet ordre** : ce que la marque paie au total → commission INFLUX (20 % marque, 15 % vous) → ce que vous percevez, estimation. Toujours avec la devise | Un net sans son coût total, un pourcentage isolé, un montant sans devise |
+| **Créateur** | **Trois notions dans un seul bloc, dans cet ordre** : ce que la marque paie au total → commission INFLUXX (20 % marque, 15 % vous) → ce que vous percevez, estimation. Toujours avec la devise | Un net sans son coût total, un pourcentage isolé, un montant sans devise |
 
 **Forme imposée du bloc à trois notions :**
 
@@ -2445,7 +2445,7 @@ relation a été clôturée le {date}. Rien n'a été communiqué. » · *accès
 │ CE QUE LA MARQUE PAIE AU TOTAL              │  libellé en text-xs, majuscules
 │ 1 000 – 2 000 EUR                           │  valeur en text-amount-md,
 │ ─────────────────────────────────────────── │  tabular-nums, filet séparateur
-│ COMMISSION INFLUX                           │  data-advertiser-share /
+│ COMMISSION INFLUXX                           │  data-advertiser-share /
 │ 20 % à la charge de la marque,              │  data-creator-share : pastilles
 │ 15 % à votre charge                         │  de rappel, jamais seules
 │ ─────────────────────────────────────────── │  porteuses de l'information
@@ -2524,7 +2524,7 @@ typographie portent, eux, de nouvelles valeurs, sans effet sur les contrastes.
 | `color-skeleton-sheen` | = `color-surface-hover` | Balayage du squelette | Sans `prefers-reduced-motion`, le balayage est supprimé |
 | `color-message-self-bg` | = `color-surface-raised` | Bulle « moi » | Message système |
 | `color-message-other-bg` | = `color-surface-card` | Bulle de l'autre partie | Message d'agent |
-| `color-message-agent-bg` | = `color-brand-subtle-bg` | Bulle du commercial INFLUX | Seul porteur du rôle : toujours avec la pastille « INFLUX » |
+| `color-message-agent-bg` | = `color-brand-subtle-bg` | Bulle du commercial INFLUXX | Seul porteur du rôle : toujours avec la pastille « INFLUXX » |
 | `color-message-agent-border` | = `color-brand-subtle-border` | Bordure de la bulle d'agent | — |
 | `color-detection-highlight-bg` | = `color-feedback-warning-bg` | Surlignage d'un passage détecté **dans son propre brouillon** | Un message déjà envoyé : rien n'est jamais surligné après coup |
 | `text-amount-md` | **`1.125rem`** (nouvelle valeur) | Montant dans une carte ou un bloc de tranche | Montant de titre (`text-amount-lg`) ou montant en ligne de tableau (`text-sm`) |
@@ -2563,7 +2563,7 @@ des espaces membres : `text-tertiary` sur `surface-hover` **4,79:1** et `feedbac
 
 **Le vert n'est jamais seul.** Récapitulatif des états portés par le vert dans ce document, et de
 leur second porteur : item de navigation actif → `aria-current` + graisse ; sous-entrée de navigation
-courante → `aria-current` + graisse + filet ; bulle d'agent → pastille « INFLUX » + nom + bordure ; complétude →
+courante → `aria-current` + graisse + filet ; bulle d'agent → pastille « INFLUXX » + nom + bordure ; complétude →
 pourcentage écrit + liste nominative ; profil publié → le mot « Publié » + sa date. *Depuis D73, le
 badge vérifié est bleu (`color-verified-text`, icône + texte + réseau + date, `20` §11.3) et le net
 créateur est suspendu (D48).*
@@ -2580,7 +2580,7 @@ Ces points sont apparus **en dessinant les écrans**. Ils ne sont pas tranchés 
 | # | Constat | Document | Proposition |
 |---|---|---|---|
 | **S1** | **`09` RG102 donne à la marque une prévisualisation « ce que voit un créateur ». L'équivalent n'existe pas côté créateur.** Or c'est le créateur qui prend le risque d'anonymat : il devrait pouvoir voir sa **carte anonyme réelle**, telle que servie à une marque | `07`, `10` | Ajouter une règle symétrique à `07` : prévisualisation de la carte anonyme, servie par la **même** interface que la recherche, jamais reconstituée. Écran prévu au §5.8 |
-| **S2** | **Le créateur ne sait pas ce que le commercial voit de lui.** `11` RG48 prévoit un rappel « ce que le commercial verra » sur le formulaire de candidature, mais aucune règle ne décrit la **vue commerciale identifiée** (`10` §H) du point de vue du créateur informé | `07`, `10` | Trancher : soit une mention permanente dans le profil (« l'équipe INFLUX voit votre profil en identité complète »), soit une clause de la politique de confidentialité. En l'état, le §5.2 affiche l'étiquette de couche N, qui le dit déjà — mais l'information de la personne mérite mieux qu'une étiquette de champ |
+| **S2** | **Le créateur ne sait pas ce que le commercial voit de lui.** `11` RG48 prévoit un rappel « ce que le commercial verra » sur le formulaire de candidature, mais aucune règle ne décrit la **vue commerciale identifiée** (`10` §H) du point de vue du créateur informé | `07`, `10` | Trancher : soit une mention permanente dans le profil (« l'équipe INFLUXX voit votre profil en identité complète »), soit une clause de la politique de confidentialité. En l'état, le §5.2 affiche l'étiquette de couche N, qui le dit déjà — mais l'information de la personne mérite mieux qu'une étiquette de champ |
 | **S3** | **`11` RG67 suppose un attribut « corrigible » sur les motifs de refus**, qui n'existe ni dans `11` RG92 ni dans les listes fermées de `06` RG66 et `09` RG90. Sans lui, l'écran « Candidater à nouveau » ne peut pas décider s'il affiche le bouton | `11` | Ajouter la colonne « corrigible (oui/non) » aux trois listes fermées de motifs. C'est un attribut de donnée, pas une règle d'écran |
 | **S4** | **Aucune règle ne dit ce qu'un membre voit quand une conversation est archivée** (`12` RG23, RG111). « Lisible » suffit-il ? Apparaît-elle encore dans la liste ? Sous quel libellé ? | `12` | Proposition d'écran : onglet « Terminées », libellé « Archivée le {date} — lecture seule ». À confirmer |
 | **S5** | **Le compteur de candidatures actives (`11` RG63) et le plafond P2 (5 par jour glissant) ne sont pas affichés au même endroit.** Un créateur bloqué par P2 alors que son compteur P1 indique « 3 sur 10 » lira une contradiction | `11` | Afficher les deux plafonds dans le même bloc, ou ne nommer que celui qui bloque, avec sa date de libération |
@@ -2597,11 +2597,11 @@ spécifications `06`, `07` et `08` font foi** ; ces écarts sont signalés à `d
 | # | Écart constaté | Règle en cause | Effet |
 |---|---|---|---|
 | **E1** | **Le tarif se choisit dans une liste de tranches** (`<select>` de `PRICE_BAND_OPTIONS`), et la valeur exacte (`exactAmountMinor`) est posée en dur à la création d'une ligne, sans champ de saisie | `07` RG22 et RG66 : le tarif est **saisi en valeur exacte** (couche N) et **le système en dérive la tranche** | Deux conséquences : la couche N est vide de sens, et la tranche déclarée n'est plus adossée à un montant réel — donc la comparaison avec un budget de campagne devient déclarative. Le §5.4 dessine la saisie exacte attendue |
-| **E2** | **Les étiquettes de couche exposent le vocabulaire interne** : « Couche A · Public Anonyme », « Couche I · Révélé sur accord », « Couche N · Interne INFLUX » | `07` RG112 : libellés imposés — « Visible de toutes les marques inscrites », « Visible uniquement après l'ouverture d'une mise en relation », « Visible uniquement par vous et l'équipe INFLUX » | Un créateur ne sait pas ce qu'est une « couche A ». Les codes A/I/N sont un outil de spécification. Libellés du §5.2 |
+| **E2** | **Les étiquettes de couche exposent le vocabulaire interne** : « Couche A · Public Anonyme », « Couche I · Révélé sur accord », « Couche N · Interne INFLUXX » | `07` RG112 : libellés imposés — « Visible de toutes les marques inscrites », « Visible uniquement après l'ouverture d'une mise en relation », « Visible uniquement par vous et l'équipe INFLUXX » | Un créateur ne sait pas ce qu'est une « couche A ». Les codes A/I/N sont un outil de spécification. Libellés du §5.2 |
 | **E3** | **Les listes fermées sont codées en dur dans le composant, en français uniquement** (formats, réseaux, tranches de prix, droits d'usage, disponibilité), et les tranches sont libellées **en euros en dur** (« Moins de 250 € ») alors que la devise est un champ | D28, `06` RG26, `07` RG66 (« une tranche sans devise n'existe pas »), `04` R8 (libellés depuis les fichiers de traduction) | L'écran est monolingue et mono-devise. C'est le point le plus coûteux à rattraper plus tard |
 | **E4** | **Le taux figure en dur dans le code applicatif** : `STANDARD_COMMISSION_DISPLAY = "35 % (Barème standard)"` | `CLAUDE.md` §2, régime transitoire : « aucun taux et aucun calcul de commission dans le code » ; `07` RG69 fixe le libellé exact | Même à titre d'affichage, un taux littéral dans un composant est ce que le contrôle T16 cherche à interdire. La phrase doit venir d'une clé (`creatorProfile.rate.net`) |
 | **E5** | **Le montant net est formaté à la main** : `Math.round(min/100)` puis `« … € »` concaténé | `CLAUDE.md` §4, D28 | Arrondi à l'euro, séparateurs et position du symbole non localisés ; en anglais, le rendu est faux |
-| **E6** | **Le net est peint avec les tokens `feedback-success-*`** (texte teal + icône de tendance) | `design-system-influx` : marque et succès sont deux tokens distincts ; `02` §2.9 a créé `color-data-net-creator` pour ce rôle exact | Un montant n'est pas un succès. Une flèche montante suggère en outre une performance qu'INFLUX ne mesure pas (`08` RG2) |
+| **E6** | **Le net est peint avec les tokens `feedback-success-*`** (texte teal + icône de tendance) | `design-system-influx` : marque et succès sont deux tokens distincts ; `02` §2.9 a créé `color-data-net-creator` pour ce rôle exact | Un montant n'est pas un succès. Une flèche montante suggère en outre une performance qu'INFLUXX ne mesure pas (`08` RG2) |
 | **E7** | *Point positif, à conserver* : `getEstimatedNetForPriceBand` **lit** les bornes nettes dans le référentiel (`ref.netMinAmountMinor`) et ne multiplie rien | `07` RG72 | Conforme. C'est la partie la plus risquée du sujet, et elle est juste |
 
 ---
@@ -2628,7 +2628,7 @@ spécifications `06`, `07` et `08` font foi** ; ces écarts sont signalés à `d
 | C4 | **L'annonce de la supervision sur l'écran d'acceptation**, en plus des cinq endroits de `12` RG102 — c'est un sixième endroit, proposé ici parce qu'accepter une mise en relation, c'est accepter d'entrer dans une conversation supervisée | `12` RG102, RG107 ; §7.2 |
 | C5 | **Les deux listes de l'écran de suppression** (« ce qui disparaît » / « ce qui est conservé »), leur formulation et les durées à afficher | `05` RG70, `12` RG109 ; §6.3 |
 | C6 | **Le libellé de l'attestation de majorité** : « 18 ans ou plus », âge fixe dans tous les pays (D15 précisée le 2026-10-08) | `05` RG19 ; §3.4 |
-| C7 | **La mention « INFLUX ne se prononce pas sur l'authenticité des abonnés »** affichée au même endroit que le badge, sur mobile comme sur desktop — elle ne doit jamais glisser dans une page d'aide | `08` RG10, Q3 ; §5.3 |
+| C7 | **La mention « INFLUXX ne se prononce pas sur l'authenticité des abonnés »** affichée au même endroit que le badge, sur mobile comme sur desktop — elle ne doit jamais glisser dans une page d'aide | `08` RG10, Q3 ; §5.3 |
 | C8 | **L'écran d'information avant le premier message** : le fait qu'il n'ait **pas** de case à cocher (ce n'est pas un consentement, `12` RG104) et que sa prise de connaissance soit horodatée | `12` RG103 ; §4.7 |
 
 ### 10.3 Par `product-owner`

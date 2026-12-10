@@ -17,8 +17,8 @@ export const TEST_R2_SECRET_ACCESS_KEY =
   "test-r2-secret-access-key-0123456789abcdef";
 export const TEST_R2_BUCKET_PREFIX = "test-";
 /** Public origins of the two surfaces (03 §6.4 A4). */
-export const WEB_ORIGIN = "https://influx.example";
-export const BACKOFFICE_ORIGIN = "https://bo.influx.example";
+export const WEB_ORIGIN = "https://influxx-app.com";
+export const BACKOFFICE_ORIGIN = "https://bo.influxx-app.com";
 
 /** Local-stack shaped database URLs (fake passwords, never reached by these tests). */
 export const TEST_DATABASE_URLS = {

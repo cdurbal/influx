@@ -417,7 +417,7 @@
 | 226 | 78 | ↳ B — L'entrée dans la file | RG9–RG88 |
 | 304 | 66 | ↳ C — L'écran de décision et la prise en charge | RG27–RG92 |
 | 370 | 72 | ↳ D — Les trois actions du commercial | RG5–RG97 |
-| 442 | 101 | ↳ E — La proposition INFLUX | RG2–RG73 |
+| 442 | 101 | ↳ E — La proposition INFLUXX | RG2–RG73 |
 | 543 | 132 | ↳ F — L'écran d'acceptation et la révélation d'identité | RG13–RG81 |
 | 675 | 78 | ↳ G — Les deux refus, qu'il ne faut jamais confondre | RG42–RG94 |
 | 753 | 58 | ↳ H — Relances, délais et expiration | RG26–RG99 |
@@ -589,7 +589,7 @@
 | 368 | 202 | 2. Anatomie standard d'une file | RG7–RG130 |
 | 570 | 1296 | 3. Écrans clés en détail | RG2–RG165 |
 | 572 | 123 | ↳ 3.1 Décision sur une demande de contact ou une candidature | RG32–RG115 |
-| 695 | 136 | ↳ 3.2 La proposition INFLUX — l'écran le plus important du backoffice | RG52–RG116 |
+| 695 | 136 | ↳ 3.2 La proposition INFLUXX — l'écran le plus important du backoffice | RG52–RG116 |
 | 831 | 99 | ↳ 3.3 La recherche de créateurs en vue identifiée | RG2–RG119 |
 | 930 | 136 | ↳ 3.4 La conversation à trois, vue backoffice | RG13–RG124 |
 | 1066 | 79 | ↳ 3.5 Fiche de compte marque | RG4–RG123 |
@@ -660,7 +660,7 @@
 | 31 | 21 | 1. La règle de méthode : emprunter des comportements, jamais des styles |  |
 | 52 | 13 | 2. Trois registres visuels |  |
 | 65 | 32 | 3. Carte des références par surface | RG7–RG90 |
-| 97 | 16 | 4. Sept principes propres à INFLUX | RG5–RG73 |
+| 97 | 16 | 4. Sept principes propres à INFLUXX | RG5–RG73 |
 | 113 | 16 | 5. Trois niveaux de confirmation | RG115 |
 | 129 | 30 | 6. Montants : la règle de provenance | RG4–RG73 |
 | 159 | 167 | 7. Les apartés (D47) : conception de l'interface | RG46–RG146 |
@@ -670,11 +670,11 @@
 | 380 | 706 | 11. Charte KEO Emerald des espaces connectés (D73) | RG1–RG65 |
 | 393 | 40 | ↳ 11.1 Périmètre et frontière |  |
 | 433 | 14 | ↳ 11.2 Ce qui ne change pas |  |
-| 447 | 171 | ↳ 11.3 Correspondance KEO → tokens INFLUX | RG1–RG10 |
+| 447 | 171 | ↳ 11.3 Correspondance KEO → tokens INFLUXX | RG1–RG10 |
 | 618 | 80 | ↳ 11.4 Contrastes calculés |  |
 | 698 | 193 | ↳ 11.5 Typographie, formes, élévation, mouvement |  |
 | 891 | 33 | ↳ 11.6 Ce qu'on ne prend pas de la maquette | RG4–RG65 |
-| 924 | 32 | ↳ 11.7 Test du logo : INFLUX, pas Spotify |  |
+| 924 | 32 | ↳ 11.7 Test du logo : INFLUXX, pas Spotify |  |
 | 956 | 117 | ↳ 11.8 Gabarits et composants |  |
 | 1073 | 13 | ↳ 11.9 Points soumis au fondateur |  |
 

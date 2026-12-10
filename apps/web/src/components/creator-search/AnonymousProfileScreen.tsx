@@ -4,7 +4,7 @@
 // RG61, RG65, RG66; 17 §4.4, §7.1; D38, D45, D46, D48, D78; jalons/l3f, commit 11): the card of the search, whole and
 // larger (the same fields, never richer: RG50), its three approved visuals, the region when the base serves it
 // (RG15), « Proposé car » and the note of vigilance, and the two actions the pilot has (RG55): « Ajouter à ma
-// sélection » and « Demander une sélection à l'équipe INFLUX » (permanent, RG61). No other button: nothing leads to an
+// sélection » and « Demander une sélection à l'équipe INFLUXX » (permanent, RG61). No other button: nothing leads to an
 // introduction, which is Lot 4. Opening the profile is journaled and bounded by the base (RG66, T15.2); an alias
 // unknown, excluded or malformed is told once, « ce profil n'est plus disponible » (CA49). The page of a brand: any
 // other role finds no such page (18 T14.3, T14.4). The profile is the answer of the API as it is, never a reconstitution.

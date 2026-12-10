@@ -1,4 +1,4 @@
-// L3G commit 04 — the identified creator search door of the INFLUX agents, 0328 (jalons/l3g/04.md;
+// L3G commit 04 — the identified creator search door of the INFLUXX agents, 0328 (jalons/l3g/04.md;
 // l3g-fiche.md invariants 1 to 4, 6 to 8; jalons/l3g/modele.md §1 to §3; 10 RG4, RG62, RG71, RG72,
 // RG76, RG78, RG87; CA58, CA61; 18 TM12.5, T14).
 //   L3G-T4  the owner, the door and its helpers in the catalogue (EXECUTE for influx_agent and
@@ -439,7 +439,7 @@ async function giveBadge(
 const BLOCK_REASON = "lg_four_block";
 const BLOCK_COMMENT = "L3G T4 why the block";
 
-/** A block of the pair posed by INFLUX (no gesture at Lot 3: the superuser writes it). */
+/** A block of the pair posed by INFLUXX (no gesture at Lot 3: the superuser writes it). */
 async function giveBlock(
   tx: Tx,
   brand: string,

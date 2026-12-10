@@ -77,7 +77,7 @@ function advertiserBody(overrides: Record<string, unknown> = {}) {
     marketingConsent: true,
     consentWordingKey: CONSENT_WORDING_KEYS.advertiser,
     consentWording:
-      "I agree that INFLUX records my contact details in Brevo and Apollo.io.",
+      "I agree that INFLUXX records my contact details in Brevo and Apollo.io.",
     displayLocale: "en",
     ...overrides,
   };
@@ -95,7 +95,7 @@ function creatorBody(overrides: Record<string, unknown> = {}) {
     marketingConsent: true,
     consentWordingKey: CONSENT_WORDING_KEYS.creator,
     consentWording:
-      "J'accepte qu'INFLUX enregistre mes coordonnées dans Brevo et Apollo.io.",
+      "J'accepte qu'INFLUXX enregistre mes coordonnées dans Brevo et Apollo.io.",
     displayLocale: "fr",
     ...overrides,
   };
@@ -322,7 +322,7 @@ describe("POST /v1/signup: one transaction per door (RG7, EC-30, EC-10)", () => 
         form: "signup_advertiser",
         wording_key: CONSENT_WORDING_KEYS.advertiser,
         wording:
-          "I agree that INFLUX records my contact details in Brevo and Apollo.io.",
+          "I agree that INFLUXX records my contact details in Brevo and Apollo.io.",
         locale: "en",
       };
       expect(written.consents).toEqual([

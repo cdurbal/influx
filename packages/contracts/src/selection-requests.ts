@@ -1,4 +1,4 @@
-// Contract of the brand's request for a selection by the INFLUX team (docs/mvp/10 RG1, RG17, RG61,
+// Contract of the brand's request for a selection by the INFLUXX team (docs/mvp/10 RG1, RG17, RG61,
 // RG63; CA39, CA64; D45, D46, D48, D78; jalons/l3f/modele.md §6, §8, which prevails for every name).
 // Shared by apps/api and apps/web. One route, for a brand alone: POST /v1/me/selection-requests, the
 // door search.request_team_selection() of 0325.

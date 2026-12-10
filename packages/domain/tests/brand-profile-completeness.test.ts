@@ -149,7 +149,7 @@ describe("CA35 score and detail by block", () => {
   });
 });
 
-describe("CA36 nothing depends on an action of INFLUX (RG59)", () => {
+describe("CA36 nothing depends on an action of INFLUXX (RG59)", () => {
   it("counts a request filed, never a badge obtained: a decision input changes nothing", () => {
     const filed = brandProfileCompleteness({
       ...COMPLETE,

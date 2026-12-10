@@ -1,4 +1,4 @@
-// Routes of queue 9 of the backoffice, « sélection par l'équipe INFLUX » (docs/mvp/10 RG61, RG84; 15 RG26 to
+// Routes of queue 9 of the backoffice, « sélection par l'équipe INFLUXX » (docs/mvp/10 RG61, RG84; 15 RG26 to
 // RG28, RG33, RG34, RG36, C1 to C3, C5, AL23; 17b §2, I13; 18 T14; jalons/l3g/modele.md §5, §8; l3g-fiche
 // invariants 8, 11, 12, 14). Backoffice surface; the aal2 guard of server.ts runs first, then each handler
 // reads and writes through withBackofficeSession() (agent and admin alike); a member never reaches these

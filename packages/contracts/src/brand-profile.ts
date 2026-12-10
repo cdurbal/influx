@@ -358,7 +358,7 @@ export type BrandProfileReferences = z.infer<
 >;
 
 /**
- * The fields of a PUBLISHED profile whose change waits for the review of INFLUX (06 RG9, file.md
+ * The fields of a PUBLISHED profile whose change waits for the review of INFLUXX (06 RG9, file.md
  * A4): the contract names them as the form does; the live value stays the validated one.
  */
 export const PENDING_CHANGE_FIELDS = [
@@ -386,7 +386,7 @@ export const pendingChangeSchema = z.strictObject({
 export type PendingChange = z.infer<typeof pendingChangeSchema>;
 
 /**
- * The last refusal by INFLUX, until the next submission or revision (06 RG10, RG66, CA20): its
+ * The last refusal by INFLUXX, until the next submission or revision (06 RG10, RG66, CA20): its
  * typed reason, the message of the reason in the account's language, and the text the agent wrote
  * for `other` only. `kind` `revision`: the validated profile stays in place; `fields` names what was
  * refused. The internal comment of the agent is never part of it (D46).

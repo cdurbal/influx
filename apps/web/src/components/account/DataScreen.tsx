@@ -1,7 +1,7 @@
 "use client";
 
 // "Mes données" (docs/mvp/17 §6.3; 05 RG57, RG70; EC-14; D72; E20b E20.6, E20.7): the export is a REQUEST, approved by
-// an INFLUX admin; the screen never says that anything was exported before it was. Once an export is published it is
+// an INFLUXX admin; the screen never says that anything was exported before it was. Once an export is published it is
 // downloaded here, after a fresh code for each download, 3 times and 7 days at most. One header for every state, so that
 // the focus of arrival stays on its h1; the fresh code is drawn in the section of its gesture. The deletion is the last
 // part of the page, a fold closed on arrival whose summary is its title (E20-Q16): the warning, the two lists of the

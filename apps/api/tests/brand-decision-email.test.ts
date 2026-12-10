@@ -34,7 +34,7 @@ const MESSAGE = "Votre numéro de TVA ne correspond à aucune entreprise connue.
 
 function bodyOf(email: ReturnType<typeof renderBrandDecisionEmail>) {
   return {
-    sender: { name: "INFLUX", email: "no-reply@tx.influx.example" },
+    sender: { name: "INFLUXX", email: "no-reply@tx.influxx-app.com" },
     to: [{ email: "lena@example.test" }],
     subject: email.subject,
     htmlContent: email.html,
@@ -82,7 +82,7 @@ describe("06 RG66: the closed list of reasons, in both languages", () => {
       "Le secteur déclaré ne correspond pas à votre activité.",
     );
     expect(reason.duplicate_brand).toBe(
-      "Cette marque dispose déjà d'un compte INFLUX.",
+      "Cette marque dispose déjà d'un compte INFLUXX.",
     );
   });
 });

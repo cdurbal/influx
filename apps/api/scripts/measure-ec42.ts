@@ -72,7 +72,7 @@ const database = createApiDatabase(
 );
 const double = await startBrevoDouble();
 
-// 500 existing accounts (GoTrue user + INFLUX account), each asked once.
+// 500 existing accounts (GoTrue user + INFLUXX account), each asked once.
 const existing: string[] = [];
 for (let index = 0; index < PER_CLASS; index += 1) {
   const email = `ec42-existing-${randomUUID()}@example.test`;
@@ -113,7 +113,7 @@ const server = buildServer(testApiConfig(), {
         testRecipients: [],
         apiKey: "local-double-key",
         baseUrl: double.baseUrl,
-        senderEmail: "no-reply@tx.influx.example",
+        senderEmail: "no-reply@tx.influxx-app.com",
       },
       { logger: silent },
     ),

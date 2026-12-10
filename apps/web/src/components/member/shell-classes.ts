@@ -27,7 +27,7 @@ export const COLUMN_CLASSES = cn(
   "lg:border-r-(length:--border-width-thin) lg:border-border-default",
 );
 
-/** The header below lg (INFLUX, the role pill, then the language), the head of the column from lg. */
+/** The header below lg (INFLUXX, the role pill, then the language), the head of the column from lg. */
 export const HEADER_CLASSES = cn(
   "sticky top-0 z-(--z-header) flex h-(--header-height) items-center justify-between gap-2",
   "bg-surface-page px-page-gutter max-lg:border-b-(length:--border-width-thin) max-lg:border-border-default",
@@ -41,9 +41,9 @@ export const BRAND_LINK_CLASSES = cn(
 
 /**
  * The name of the space in its role pill, at every width (17 §2.2, §2.3; L2AU-2): below lg, right
- * after INFLUX, the language pushed to the far end; under `breakpoint-header` its inset narrows to
+ * after INFLUXX, the language pushed to the far end; under `breakpoint-header` its inset narrows to
  * 8 px so that the header holds on one line at 320 px, from it the pill is the mockups' (RUB-11,
- * E01.0-S04); from lg, under INFLUX in the column head.
+ * E01.0-S04); from lg, under INFLUXX in the column head.
  */
 export const SPACE_NAME_CLASSES = "max-lg:mr-auto max-header:px-2";
 

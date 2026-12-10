@@ -58,7 +58,7 @@
 > **Invariant rappelé :** aucun contrat, aucune facture, aucun encaissement, **aucun calcul de
 > commission** n'existe dans ce périmètre (**A1**). Aucun montant n'est affiché dans le fil par le
 > produit : si un montant apparaît, c'est parce qu'un humain l'a écrit dans un message, et il n'est
-> alors ni un montant de contrat, ni une commission, ni un net créateur au sens d'INFLUX — c'est du
+> alors ni un montant de contrat, ni une commission, ni un net créateur au sens d'INFLUXX — c'est du
 > texte.
 
 ---
@@ -66,7 +66,7 @@
 ## Besoin
 
 **Faire de la conversation entre une marque et un créateur une salle de négociation supervisée, où
-le commercial INFLUX est présent et nommé du premier au dernier message, où rien ne se perd, et où
+le commercial INFLUXX est présent et nommé du premier au dernier message, où rien ne se perd, et où
 personne ne découvre après coup que ses échanges étaient lus.**
 
 Trois raisons d'être, dans cet ordre :
@@ -89,8 +89,8 @@ Trois raisons d'être, dans cet ordre :
 |---|---|
 | **Annonceur** (compte marque, participant) | Lit et écrit dans les fils dont il est participant, dépose et télécharge des documents, signale, bloque, gère la cadence de ses notifications |
 | **Créateur** (compte créateur, participant) | Idem, côté créateur. **Aucun écran n'est partagé** : le fil est le même objet, les cadres, les libellés et les rappels ne le sont pas |
-| **Commercial INFLUX** (rôle `agent`, participant) | Participe au fil, relance, met en pause, clôt avec motif, traite les détections, contrôle les documents, instruit les signalements, rejoint un fil dont il n'est pas responsable |
-| **Administrateur INFLUX** (rôle `admin`) | Tout ce qui précède, plus : consultation du journal des lectures de tous les agents, revue hebdomadaire, réattribution, suspension |
+| **Commercial INFLUXX** (rôle `agent`, participant) | Participe au fil, relance, met en pause, clôt avec motif, traite les détections, contrôle les documents, instruit les signalements, rejoint un fil dont il n'est pas responsable |
+| **Administrateur INFLUXX** (rôle `admin`) | Tout ce qui précède, plus : consultation du journal des lectures de tous les agents, revue hebdomadaire, réattribution, suspension |
 | **Système** | Ordonne les messages, écrit les messages système, exécute la détection, avance les curseurs de lecture, met les notifications en file, calcule les alertes de silence, archive |
 | **Brevo** (externe) | **Uniquement** l'acheminement des e-mails transactionnels de notification. Aucun contenu de message ne lui est transmis |
 
@@ -108,7 +108,7 @@ Trois raisons d'être, dans cet ordre :
 
 - **US1** — En tant qu'**annonceur**, je veux voir en permanence à qui je parle, au titre de quelle
   campagne et sous quelle référence, afin de ne jamais confondre deux négociations en cours.
-- **US2** — En tant qu'**annonceur**, je veux savoir qu'un commercial INFLUX suit ce fil et pouvoir
+- **US2** — En tant qu'**annonceur**, je veux savoir qu'un commercial INFLUXX suit ce fil et pouvoir
   l'interpeller, afin de ne pas avoir l'impression de négocier seul face à un inconnu.
 - **US3** — En tant qu'**annonceur**, je veux être prévenu qu'un message m'attend sans que son
   contenu circule par e-mail, afin que mes négociations restent confidentielles.
@@ -126,10 +126,10 @@ Trois raisons d'être, dans cet ordre :
 - **US8** — En tant que **créateur**, je veux bloquer une marque sans perdre l'historique de nos
   échanges, afin de garder une trace si un différend survient.
 
-### Commercial INFLUX
+### Commercial INFLUXX
 
 - **US9** — En tant que **commercial**, je veux apparaître dans le fil sous mon prénom suivi
-  d'« INFLUX », afin qu'il soit clair pour tout le monde que je suis un tiers et pas une des parties.
+  d'« INFLUXX », afin qu'il soit clair pour tout le monde que je suis un tiers et pas une des parties.
 - **US10** — En tant que **commercial**, je veux voir immédiatement les fils silencieux et ceux où
   des coordonnées ont été repérées, afin de savoir lesquels rappeler aujourd'hui.
 - **US11** — En tant que **commercial**, je veux rejoindre le fil d'un collègue absent, afin qu'une
@@ -137,7 +137,7 @@ Trois raisons d'être, dans cet ordre :
 - **US12** — En tant que **commercial**, je veux clore un fil avec un motif typé, afin que le
   pipeline dise la vérité sur ce qui s'est passé.
 
-### Administrateur INFLUX
+### Administrateur INFLUXX
 
 - **US13** — En tant qu'**administrateur**, je veux voir qui a lu quelle conversation, quand et pour
   quel motif, afin de pouvoir répondre à une contestation sans approximation.
@@ -168,7 +168,7 @@ lequel une marque et un créateur se parlent sans qu'un agent soit participant.
 créateur actif. Aucune seconde partie ne peut être ajoutée, d'aucun côté : il n'existe pas de fil de
 groupe, pas de fil « campagne », pas de conversation multi-créateurs.
 
-**RG4** — Chaque participant porte **un rôle affiché** (marque, créateur, INFLUX) et **une date
+**RG4** — Chaque participant porte **un rôle affiché** (marque, créateur, INFLUXX) et **une date
 d'entrée**. Le panneau des participants affiche les trois, avec la date d'entrée de chacun et, le cas
 échéant, la date de sortie.
 
@@ -177,17 +177,17 @@ d'entrée**. Le panneau des participants affiche les trois, avec la date d'entr�
 |---|---|
 | Marque | Le **nom commercial**, puis le **prénom et la fonction** de l'interlocuteur révélé (`06`) |
 | Créateur | Le **pseudo principal révélé** (`07`) |
-| Agent INFLUX | **« Prénom — INFLUX »** |
+| Agent INFLUXX | **« Prénom — INFLUXX »** |
 
-**RG6** — Le suffixe « — INFLUX » **n'est jamais stocké** : il est ajouté à l'affichage (`04` §5.1).
-Aucun compte d'agent ne porte « INFLUX » dans son nom affiché en base.
+**RG6** — Le suffixe « — INFLUXX » **n'est jamais stocké** : il est ajouté à l'affichage (`04` §5.1).
+Aucun compte d'agent ne porte « INFLUXX » dans son nom affiché en base.
 
 **RG7** — Le rôle d'un participant est porté par **un libellé écrit et une marque visuelle**, jamais
 par la couleur seule (`CLAUDE.md` §4). Un lecteur daltonien doit distinguer un message
 d'agent d'un message de partie sans effort.
 
 **RG8** — **L'ajout d'un agent en cours de route est un événement visible et horodaté** : un message
-système nommé apparaît dans le fil (« Thomas — INFLUX a rejoint la conversation le 14 mars à
+système nommé apparaît dans le fil (« Thomas — INFLUXX a rejoint la conversation le 14 mars à
 10 h 12 »). **Jamais un ajout silencieux**, pour personne, y compris un administrateur.
 
 **RG9** — La **sortie** d'un participant suit exactement le même régime : message système, horodaté,
@@ -208,7 +208,7 @@ backoffice. Ce n'est pas un blocage : c'est un signal que quelque chose ne va pa
 
 **RG13** — **L'auteur réel d'un message est immuable et il n'existe aucun mécanisme d'écriture « au
 nom de » quelqu'un d'autre**, pour personne, y compris un administrateur. Il n'existe ni compte
-générique « INFLUX », ni message anonyme, ni message attribué à la plateforme autre qu'un message
+générique « INFLUXX », ni message anonyme, ni message attribué à la plateforme autre qu'un message
 système explicitement identifié comme tel.
 
 **RG14** — Les **messages système** sont une liste fermée de codes, rendus dans la langue du lecteur
@@ -326,7 +326,7 @@ langue de l'utilisateur.
 
 **RG32** — L'**état du fil est affiché aux trois participants**. Le **motif** de pause ou de clôture
 est affiché **en clair aux agents** et sous un **libellé neutre aux parties** (« Cette conversation
-a été clôturée par INFLUX le 14 mars »). Un motif interne comme `signalement_fonde` n'est jamais
+a été clôturée par INFLUXX le 14 mars »). Un motif interne comme `signalement_fonde` n'est jamais
 montré à une partie.
 
 **RG33** — Les parties ne voient **jamais** : les détections de coordonnées, le journal des lectures,
@@ -380,9 +380,9 @@ l'envoi, avant que le message ne parte**. Ce n'est pas un contrôle d'affichage 
 contrôle côté navigateur se désactive.
 
 **RG43** — **L'avertissement est non bloquant.** L'émetteur voit les passages concernés surlignés
-dans **son propre brouillon**, un texte court expliquant pourquoi INFLUX le signale, et **deux
+dans **son propre brouillon**, un texte court expliquant pourquoi INFLUXX le signale, et **deux
 actions : « Modifier » et « Envoyer quand même »**. Le ton n'est jamais une menace : « Les échanges
-se passent ici. En dehors, INFLUX ne peut plus vous accompagner ni intervenir en cas de problème. »
+se passent ici. En dehors, INFLUXX ne peut plus vous accompagner ni intervenir en cas de problème. »
 
 **RG44** — **Le contrôle préalable ne stocke rien** : ni le brouillon, ni le texte détecté, ni une
 détection. Un brouillon corrigé avant envoi ne laisse aucune trace, ce qui est la contrepartie
@@ -589,7 +589,7 @@ que d'une décision qui la concerne, si une décision est prise.
 signalement a été traité, **sans détail sur la mesure prise** à l'égard de l'autre personne.
 
 **RG85** — Anti-abus : **5 signalements actifs maximum** par compte. Au-delà, le suivant est refusé
-avec une explication et une invitation à contacter INFLUX.
+avec une explication et une invitation à contacter INFLUXX.
 
 **RG86** — Le **blocage** entre parties est posé et retiré depuis l'espace membre ou par un rôle
 interne, avec **motif typé** et **journalisation** (document `10` **RG28**, qui fait autorité ; les
@@ -620,7 +620,7 @@ mise en relation, ni ce qui a été révélé. Ce qui a été révélé reste r�
 pour trois raisons à reprendre telles quelles si elle est contestée : un e-mail qui porte le texte
 permet de répondre par e-mail, donc de sortir du fil supervisé ; dupliquer une négociation chez un
 prestataire d'emailing sans nécessité est une exposition gratuite ; et un message lu dans l'e-mail
-n'est pas un message lu dans INFLUX, ce qui rend les accusés de lecture faux.
+n'est pas un message lu dans INFLUXX, ce qui rend les accusés de lecture faux.
 
 **RG91** — Contenu exact de l'e-mail : **qui** a écrit (nom affiché selon RG5), **quelle campagne**,
 **la référence** `MER-2026-000123`, **un lien vers le fil**, et une ligne de rappel de la supervision.
@@ -670,7 +670,7 @@ ni messagerie tierce.
 
 ### I. Le statut juridique des échanges
 
-**RG101** — **Les échanges hébergés par INFLUX ne sont pas des correspondances privées : ce sont des
+**RG101** — **Les échanges hébergés par INFLUXX ne sont pas des correspondances privées : ce sont des
 échanges hébergés et supervisés** (**A10**). Cette qualification est une décision de produit assumée,
 pas une conséquence technique.
 
@@ -685,13 +685,13 @@ pas une conséquence technique.
 | **E-mail de mise en relation** (`01` M2) | Mention du commercial nommé qui suit l'affaire |
 
 **RG103** — L'information donnée avant le premier message couvre **cinq points, dans cet ordre** :
-1. un commercial INFLUX nommé participe à cette conversation en permanence ;
-2. un autre agent INFLUX peut lire la conversation, notamment en cas d'absence, de signalement ou de
+1. un commercial INFLUXX nommé participe à cette conversation en permanence ;
+2. un autre agent INFLUXX peut lire la conversation, notamment en cas d'absence, de signalement ou de
    litige ;
 3. chacune de ces lectures est horodatée, attribuée et conservée ;
 4. les messages sont conservés pendant une durée écrite, et ne sont ni modifiables ni supprimables ;
 5. les coordonnées directes restent masquées dans le produit, et les échanges hors plateforme
-   privent les deux parties de l'accompagnement d'INFLUX.
+   privent les deux parties de l'accompagnement d'INFLUXX.
 
 **RG104** — La **prise de connaissance est horodatée**, avec la **version du texte** et la langue.
 **Ce n'est pas un consentement** : on ne demande pas une autorisation qu'on ne pourrait pas refuser
@@ -745,7 +745,7 @@ mention explicite au moment des faits, le droit de conserver n'existe pas.
 | 1 | **Donnée absente** : le profil d'une partie a été suspendu après l'ouverture du fil | Le fil reste ouvert et lisible ; le nom affiché reste celui qui était en vigueur ; l'écriture de la partie suspendue est fermée (message système `party.write_disabled`, **sans motif divulgué**) ; le commercial est alerté |
 | 2 | **Valeur nulle, négative ou aberrante** : message vide, uniquement des espaces, ou de 40 000 caractères | Refus à l'envoi avec un message précis nommant la contrainte (1 à 10 000 caractères une fois les espaces de bord retirés). Aucun montant n'est calculé ni interprété dans ce périmètre (**A1**) : un nombre dans un message reste du texte |
 | 3 | **Doublon** : le même message envoyé deux fois (double clic, renvoi réseau) | Une clé d'idempotence par tentative d'envoi : le second appel ne crée pas de second message et renvoie le premier. Deux messages **volontairement** identiques restent deux messages |
-| 4 | **Action concurrente** : deux agents clôturent le même fil au même instant | Le premier l'emporte ; le second reçoit « ce fil a déjà été clôturé par Thomas — INFLUX à 10 h 12 » et l'écran se rafraîchit. Aucun motif n'est écrasé. Même régime pour la pause, la réouverture et le contrôle d'un document |
+| 4 | **Action concurrente** : deux agents clôturent le même fil au même instant | Le premier l'emporte ; le second reçoit « ce fil a déjà été clôturé par Thomas — INFLUXX à 10 h 12 » et l'écran se rafraîchit. Aucun motif n'est écrasé. Même régime pour la pause, la réouverture et le contrôle d'un document |
 | 5 | **Droit insuffisant** : un membre demande un fil dont il n'est pas participant | Réponse « introuvable », jamais « interdit » : distinguer les deux apprendrait l'existence du fil. Aucune ligne de journal de lecture n'est écrite, l'appelant n'étant pas un rôle interne. La tentative est journalisée côté sécurité |
 | 6 | **Service externe indisponible** : Brevo hors service au moment d'un envoi de notification | **Le message existe malgré tout.** La notification reste en file, est rejouée, et l'échec définitif est visible au backoffice avec rejeu manuel. Aucune notification n'est perdue silencieusement (RG98) |
 | 7 | **Utilisateur qui abandonne** : un membre écrit un brouillon, reçoit l'avertissement de détection et ferme son navigateur | **Rien n'est stocké** (RG44) : ni le brouillon, ni la détection. Le message n'existe pas, le curseur de lecture ne bouge pas, aucune notification ne part |
@@ -789,11 +789,11 @@ nom des deux parties et le nom du commercial responsable, **sans défilement**.
 
 **CA4** — *Étant donné* un agent nommé Thomas qui rejoint un fil le 14 mars à 10 h 12, *quand*
 n'importe lequel des participants ouvre le fil, *alors* il voit un message système horodaté nommant
-« Thomas — INFLUX », et Thomas apparaît dans le panneau des participants avec **cette** date d'entrée,
+« Thomas — INFLUXX », et Thomas apparaît dans le panneau des participants avec **cette** date d'entrée,
 pas celle de l'ouverture.
 
 **CA5** — *Étant donné* la base de données, *quand* on inspecte le nom affiché d'un compte d'agent,
-*alors* la chaîne « INFLUX » ne s'y trouve pas : le suffixe est ajouté à l'affichage.
+*alors* la chaîne « INFLUXX » ne s'y trouve pas : le suffixe est ajouté à l'affichage.
 
 **CA6** — *Étant donné* un fil affiché en nuances de gris, *quand* on le lit, *alors* on distingue un
 message d'agent d'un message de partie sans recourir à la couleur.
@@ -906,7 +906,7 @@ les siennes.
 
 **CA35** — *Étant donné* un membre qui demande le contenu de ses échanges, *quand* il cherche dans le
 produit, *alors* aucune fonction d'export n'existe et le parcours le dirige vers la demande d'accès
-traitée par INFLUX.
+traitée par INFLUXX.
 
 ### Documents *(si le canal est retenu)*
 
@@ -941,7 +941,7 @@ apparaît dans la file « signalements » avec son échéance, et **la conversat
 n'indique qu'un signalement a été émis.
 
 **CA44** — *Étant donné* un compte ayant 5 signalements en cours d'instruction, *quand* il en émet un
-sixième, *alors* il est refusé avec une explication et une invitation à contacter INFLUX.
+sixième, *alors* il est refusé avec une explication et une invitation à contacter INFLUXX.
 
 **CA45** — *Étant donné* une marque bloquée par un créateur, *quand* l'une des deux ouvre le fil,
 *alors* la lecture fonctionne, l'écriture est refusée pour les deux, un message système l'annonce, et
@@ -1067,7 +1067,7 @@ documents est retenu, d'une table de téléchargements.
 
 ### Risque business à signaler explicitement
 
-Trois points de ce périmètre touchent directement la rémunération d'INFLUX, et sont assumés :
+Trois points de ce périmètre touchent directement la rémunération d'INFLUXX, et sont assumés :
 
 1. **La détection documente, elle n'empêche pas** (`01`, illusion n° 3). Un numéro dicté en visio ou
    écrit en toutes lettres passe. Le rempart est le commercial dans le fil, pas le détecteur.
@@ -1076,7 +1076,7 @@ Trois points de ce périmètre touchent directement la rémunération d'INFLUX, 
    une commodité d'interface.
 3. **Le canal de documents est un compromis.** Sans lui, le commercial enverra le brief par e-mail et
    videra le fil de sa substance — ce qui est *exactement* la fuite qu'on cherche à éviter. Avec lui,
-   INFLUX assume un contrôle humain et une surface de sécurité. Le rejeter sans alternative serait
+   INFLUXX assume un contrôle humain et une surface de sécurité. Le rejeter sans alternative serait
    pire que l'accepter.
 
 ---
@@ -1146,9 +1146,9 @@ adressés à `expert-database` ; la mise à jour de `decisions.md` relève de `c
 > ci-dessous priment et `20` est corrigé.
 
 **Ce qui est décidé.** Dans une conversation ouverte, chaque partie dispose d'un **canal privé avec
-INFLUX** : la marque avec les agents de la conversation, le créateur avec les agents de la
+INFLUXX** : la marque avec les agents de la conversation, le créateur avec les agents de la
 conversation, en plus du fil commun à trois. C'est le geste naturel d'un courtier, qui parle
-séparément à chaque partie — et c'est aussi l'endroit où une partie dit à INFLUX ce qu'elle ne dira
+séparément à chaque partie — et c'est aussi l'endroit où une partie dit à INFLUXX ce qu'elle ne dira
 pas devant l'autre. Ce canal répond, pour les conversations ouvertes, au manque relevé par `17b` I11
 / V5 (écrire à un seul membre) ; l'écriture à un membre **hors** de toute conversation reste ouverte
 (Q14).
@@ -1158,9 +1158,9 @@ pas devant l'autre. Ce canal répond, pour les conversations ouvertes, au manque
 | Sujet | Choix | Règle |
 |---|---|---|
 | Pause du fil | Le fil commun se ferme aux parties, **les apartés restent ouverts** : la pause est le moment où le commercial parle séparément à chacun | RG123 |
-| Blocage entre parties | Le fil commun se ferme, **les apartés restent ouverts** : un blocage coupe le lien entre les parties, pas le lien avec INFLUX | RG126 |
+| Blocage entre parties | Le fil commun se ferme, **les apartés restent ouverts** : un blocage coupe le lien entre les parties, pas le lien avec INFLUXX | RG126 |
 | Passage `ouverte` → `active` | **Seul un message du fil commun** le déclenche, sinon l'état trahirait l'existence d'un aparté | RG124 |
-| Notifications | Un **cycle par canal** : un message privé d'INFLUX n'est jamais noyé dans le cycle du fil commun | RG136 |
+| Notifications | Un **cycle par canal** : un message privé d'INFLUXX n'est jamais noyé dans le cycle du fil commun | RG136 |
 | Signalement d'un message d'agent | **Instruit par un administrateur**, jamais par l'agent visé | RG140 |
 | Mot « privé » | Veut dire « non visible de l'autre partie », **jamais** « lu par le seul commercial » | RG142 |
 
@@ -1243,7 +1243,7 @@ ne se rattrape pas (RG37, Q13).
 
 **RG122** — *(tranchée par le fondateur le 2026-09-24, Q12)* **Ce qu'une partie confie en aparté est
 confidentiel par défaut vis-à-vis de l'autre partie : il ne lui est jamais rapporté sans l'accord de
-son auteur.** Le commercial reste libre de formuler ses propres propositions (« INFLUX propose
+son auteur.** Le commercial reste libre de formuler ses propres propositions (« INFLUXX propose
 1 200 EUR »), jamais d'attribuer à une partie ce qu'elle lui a confié (« le créateur m'a dit que son
 plancher est 900 EUR »). La règle vaut **dans les deux sens** (le budget maximum confié par la marque
 comme le plancher confié par le créateur) et **pour tous les agents participants**, puisque tous
@@ -1279,7 +1279,7 @@ est une activité commerciale. Cette mesure n'est visible que des agents.
 
 **RG126** — **Blocage entre parties** (RG87) : l'écriture du fil commun est fermée aux deux parties ;
 **chaque aparté reste ouvert en écriture à sa partie**. Un blocage coupe le lien entre les parties,
-pas le lien avec INFLUX ; c'est par les apartés que le commercial tente la médiation prévue par RG87.
+pas le lien avec INFLUXX ; c'est par les apartés que le commercial tente la médiation prévue par RG87.
 
 **RG127** — **Suspension d'une partie** (RG39, C(23)) : la partie suspendue n'écrit plus **dans aucun
 canal**, aparté compris ; elle conserve la lecture.
@@ -1321,7 +1321,7 @@ leur motif.
 #### K5. Notifications
 
 **RG135** — RG90 à RG98 s'appliquent. L'e-mail d'un message en aparté est adressé **à la seule partie
-de cet aparté**, dit qu'il s'agit d'un message privé (« Thomas — INFLUX vous a écrit en privé à propos
+de cet aparté**, dit qu'il s'agit d'un message privé (« Thomas — INFLUXX vous a écrit en privé à propos
 de la campagne … »), **ne contient aucun caractère du texte**, et son lien ouvre **directement
 l'onglet de l'aparté**.
 
@@ -1340,7 +1340,7 @@ aparté qui n'est pas le sien (RG118).
 
 **RG139** — La **détection de coordonnées** (RG42 à RG50) s'applique aux apartés sans changement, y
 compris aux messages des agents (RG49) : avertissement avant l'envoi, détection écrite avec le canal
-connu par le message, classement par le commercial. Une coordonnée donnée **à INFLUX** en aparté reste
+connu par le message, classement par le commercial. Une coordonnée donnée **à INFLUXX** en aparté reste
 une détection : le commercial la classe, le plus souvent `légitime` ; une négociation poursuivie par
 téléphone reste une négociation sans trace.
 
@@ -1358,18 +1358,18 @@ ainsi qu'un signalement le vise (`03` C(27)).
 
 **RG141** — L'information sur la supervision (RG102, RG103) comporte **un sixième point**, aux cinq
 endroits de RG102 et **dès la première version** du texte :
-> « Chaque partie peut échanger en privé avec INFLUX, et INFLUX avec chacune d'elles. Ces échanges
+> « Chaque partie peut échanger en privé avec INFLUXX, et INFLUXX avec chacune d'elles. Ces échanges
 > ne sont pas visibles de l'autre partie. Comme le reste de la conversation, ils sont lus par les
-> agents INFLUX qui la suivent, peuvent l'être par un autre agent INFLUX dans les cas prévus, chaque
+> agents INFLUXX qui la suivent, peuvent l'être par un autre agent INFLUXX dans les cas prévus, chaque
 > lecture étant enregistrée, et sont conservés pour la même durée. »
 
 La règle de conduite de RG122 (Q12, tranchée le 2026-09-24) y est ajoutée, dans les mêmes endroits :
-> « Ce que vous écrivez en privé à INFLUX n'est pas répété à l'autre partie sans votre accord.
-> INFLUX peut lui faire ses propres propositions, mais ne lui rapporte jamais ce que vous lui avez
+> « Ce que vous écrivez en privé à INFLUXX n'est pas répété à l'autre partie sans votre accord.
+> INFLUXX peut lui faire ses propres propositions, mais ne lui rapporte jamais ce que vous lui avez
 > dit. »
 >
-> *EN :* "What you write privately to INFLUX is not passed on to the other party without your
-> consent. INFLUX may make its own proposals to them, but never repeats what you told it."
+> *EN :* "What you write privately to INFLUXX is not passed on to the other party without your
+> consent. INFLUXX may make its own proposals to them, but never repeats what you told it."
 
 Ces formulations sont des propositions de substance ; leur rédaction définitive dans les CGU est
 validée par un juriste (Q12).
@@ -1378,7 +1378,7 @@ validée par un juriste (Q12).
 texte ne dit ni ne laisse entendre que **seul le commercial nommé** lit l'aparté : comme tout le fil,
 il peut être lu par un autre agent, avec motif et journalisation (RG57). Sont **interdits** dans
 l'interface, les e-mails et les CGU : « seuls vous et … », « confidentiel », « secret »,
-« strictement privé ». Les échanges hébergés par INFLUX ne sont pas des correspondances privées
+« strictement privé ». Les échanges hébergés par INFLUXX ne sont pas des correspondances privées
 (RG101) ; un aparté non plus.
 
 **RG143** — **Droit d'accès** : un membre obtient **l'intégralité de son aparté** — ses messages et
@@ -1420,7 +1420,7 @@ message.
 | **Une partie est suspendue** | Elle n'écrit plus dans aucun canal, garde la lecture ; l'autre partie ne voit que `party.write_disabled` dans le fil commun, sans motif (RG127) |
 | **Conversation close** | Plus aucune écriture, dans aucun canal ; lecture conservée ; une réouverture (RG22) rouvre les trois canaux |
 | **Une partie supprime son compte** | Son aparté est pseudonymisé ; les agents y lisent « Compte supprimé » ; l'aparté de l'autre partie n'est pas affecté (RG144) |
-| **Un créateur donne son numéro à INFLUX** en aparté | Avertissement avant l'envoi, puis détection si le message part ; le commercial la classe (RG139). Aucune information n'atteint la marque |
+| **Un créateur donne son numéro à INFLUXX** en aparté | Avertissement avant l'envoi, puis détection si le message part ; le commercial la classe (RG139). Aucune information n'atteint la marque |
 | **Une partie signale un message du commercial** écrit en aparté | Signalement affecté à un administrateur autre que l'auteur ; le commercial n'en voit rien (RG140) |
 | **Une partie demande le contenu de ses échanges** | Son aparté lui est communiqué en entier ; celui de l'autre partie jamais (RG143) |
 | **Une partie tente d'écrire dans l'aparté de l'autre** en forgeant la requête | « Introuvable », rien n'est écrit, tentative journalisée côté sécurité (RG120) |
@@ -1465,7 +1465,7 @@ fonction du produit ne le permet.
 **CA67** — *Étant donné* un agent, Marie, qui rejoint la conversation le 20 mars, *quand* elle ouvre
 l'aparté créateur, *alors* elle lit tout son historique, y compris les messages antérieurs au 20 mars,
 une ligne de journal portant ce canal est écrite, et le créateur voit dans son aparté le message
-système nommant « Marie — INFLUX » ainsi qu'un bandeau qui la nomme.
+système nommant « Marie — INFLUXX » ainsi qu'un bandeau qui la nomme.
 
 **CA68** — *Étant donné* un agent non participant qui choisit le motif `continuite_de_service`,
 *quand* il affiche la conversation, *alors* seul le fil commun est chargé et une seule ligne de
@@ -1530,7 +1530,7 @@ brouillon reste dans l'onglet de l'aparté marque, non envoyé.
 
 | Espace | Écran | Nature |
 |---|---|---|
-| App membres | **Fil de conversation** : onglets « À trois » et « Vous et INFLUX », bandeau de l'aparté, phrase d'audience, brouillon par onglet, encart de pause renvoyant vers l'aparté | Ajustement |
+| App membres | **Fil de conversation** : onglets « À trois » et « Vous et INFLUXX », bandeau de l'aparté, phrase d'audience, brouillon par onglet, encart de pause renvoyant vers l'aparté | Ajustement |
 | App membres | **Liste des conversations** : compteurs et dernière activité calculés sur les seuls canaux visibles | Ajustement |
 | App membres | **Écran d'information avant le premier message** : sixième point | Ajustement |
 | Backoffice | **Fil supervisé** : quatre onglets (commun, aparté marque, aparté créateur, documents), chargement des apartés sur action explicite pour un non-participant | Ajustement |
@@ -1562,7 +1562,7 @@ CA74), export au titre du droit d'accès (CA79). Tâche confiée au `testeur` (`
 | Indicateur | Pourquoi | Ce qu'il déclenche s'il dérive |
 |---|---|---|
 | **Part des conversations avec au moins un aparté utilisé**, et qui l'a ouvert (partie ou agent) | Mesure l'usage réel du geste de courtier | Revue de la procédure commerciale |
-| **Délai de réponse de l'agent en aparté** | Une partie qui écrit en privé à INFLUX attend une réponse humaine | Renfort, alerte au tableau de bord |
+| **Délai de réponse de l'agent en aparté** | Une partie qui écrit en privé à INFLUXX attend une réponse humaine | Renfort, alerte au tableau de bord |
 | **Lectures d'apartés par des agents non participants**, par semaine et par motif | La lecture la plus sensible du produit | Revue X4, resserrement des droits |
 | **Déclarations d'erreur de canal** | Mesure l'efficacité des garde-fous de RG121 | Q13 : délai d'annulation d'envoi |
 
@@ -1572,7 +1572,7 @@ CA74), export au titre du droit d'accès (CA79). Tâche confiée au `testeur` (`
 
 | # | Question | Hypothèse retenue en attendant | Arbitre | Échéance |
 |---|---|---|---|---|
-| **Q12** | **Confidentialité de l'aparté vis-à-vis de l'autre partie** (RG122). INFLUX est rémunéré par les deux parties : que promet-il à chacune sur ce qu'elle lui confie en privé ? | **Tranchée par le fondateur (2026-09-24) : confidentiel par défaut.** Le commercial fait ses propres propositions (« INFLUX propose 1 200 EUR ») mais ne rapporte jamais à l'autre partie ce qui lui a été confié sans l'accord de son auteur (RG122, texte d'information en RG141). **Reste** : la rédaction de l'engagement dans les CGU et ses éventuelles exceptions légales, à valider par un juriste, sous veto d'`expert-conformite-rgpd` | Juriste + **`expert-conformite-rgpd` (veto)** | **Lot 1** (CGU) |
+| **Q12** | **Confidentialité de l'aparté vis-à-vis de l'autre partie** (RG122). INFLUXX est rémunéré par les deux parties : que promet-il à chacune sur ce qu'elle lui confie en privé ? | **Tranchée par le fondateur (2026-09-24) : confidentiel par défaut.** Le commercial fait ses propres propositions (« INFLUXX propose 1 200 EUR ») mais ne rapporte jamais à l'autre partie ce qui lui a été confié sans l'accord de son auteur (RG122, texte d'information en RG141). **Reste** : la rédaction de l'engagement dans les CGU et ses éventuelles exceptions légales, à valider par un juriste, sous veto d'`expert-conformite-rgpd` | Juriste + **`expert-conformite-rgpd` (veto)** | **Lot 1** (CGU) |
 | **Q13** | **Délai d'annulation d'envoi pour les agents**, quelques secondes pendant lesquelles un message n'est pas encore remis, pour rattraper une erreur de canal qui ne se retire pas (RG37) | Non au MVP : garde-fous d'écran (RG121) et déclaration de l'incident ; décision au vu de l'indicateur « erreurs de canal » | `product-owner` + `expert-ux` | Après 3 mois d'exploitation |
 | **Q14** | **Écrire à un membre hors de toute conversation** (`17b` I11 / V5), par exemple pour relancer un créateur avant toute mise en relation | Hors périmètre de cet additif ; les apartés couvrent les conversations ouvertes | `chef-de-projet` + `product-owner` | Lot 5 |
 | **Q15** | **Périmètre de l'export au titre du droit d'accès** pour un aparté (RG143) | Aparté communiqué en entier, jamais celui de l'autre partie | **`expert-conformite-rgpd` (veto)**, avec `15` Q7 | Lot 5 |

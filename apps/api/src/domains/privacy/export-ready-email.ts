@@ -1,6 +1,6 @@
 // The e-mail `privacy.export_ready`: the export of a "mes données" request is published (15 RG75
 // step 7; runbook demandes-rgpd §4, expert-cybersecurite 2026-10-14; J8 commit 8). Queued P1 by
-// privacy.execute_request() (0136) and written by the worker at consumption from INFLUX's
+// privacy.execute_request() (0136) and written by the worker at consumption from INFLUXX's
 // translation files, like privacy.request_received (16 RG67, RG160). It says WHERE the file is
 // (Mon compte › Mes données) and UNTIL WHEN, to the account's address only: no attachment, no link,
 // no token, no domain (RG158 output check). Dates in the account's time zone, with its name.

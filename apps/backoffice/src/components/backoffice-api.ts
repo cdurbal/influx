@@ -1378,7 +1378,7 @@ export function correctCampaignField(
   );
 }
 
-/** A draft opened for a brand that called (RG1, Q2): the brand completes and submits it, never INFLUX. */
+/** A draft opened for a brand that called (RG1, Q2): the brand completes and submits it, never INFLUXX. */
 export function createCampaignForBrand(
   body: CreateCampaignForBrandRequest,
 ): Promise<RelayResult<CreateCampaignForBrandResponse>> {

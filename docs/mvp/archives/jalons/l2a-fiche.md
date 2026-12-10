@@ -175,15 +175,15 @@ texte courant visible). Lecteur unique (`expert-ux`) : le test à **deux personn
 
 | Capture | Reconnu en premier | Cause visible |
 |---|---|---|
-| accueil-marque-1440 | Aucune franchement (outil sombre générique) ; Spotify faible | Rail à gauche et cartes de 16 px neutres ; halo vert sous l'en-tête et barre verte de l'item actif. INFLUX seulement par le texte « Un commercial INFLUX vous met en relation » et un point de rôle de 8 px |
-| accueil-marque-375 | Spotify, faible à moyen | Barre du bas à icône + libellé, trait vert sur l'item actif, pilule « English », halo ; aucune signature INFLUX hors du point de rôle |
+| accueil-marque-1440 | Aucune franchement (outil sombre générique) ; Spotify faible | Rail à gauche et cartes de 16 px neutres ; halo vert sous l'en-tête et barre verte de l'item actif. INFLUXX seulement par le texte « Un commercial INFLUXX vous met en relation » et un point de rôle de 8 px |
+| accueil-marque-375 | Spotify, faible à moyen | Barre du bas à icône + libellé, trait vert sur l'item actif, pilule « English », halo ; aucune signature INFLUXX hors du point de rôle |
 | accueil-createur-1440 | Idem marque : aucune franchement ; Spotify faible | Mêmes causes ; seul le point rose distingue l'espace de la marque |
 | accueil-createur-375 | Spotify, faible à moyen | Mêmes causes que marque-375 |
-| accueil-backoffice-1440 | Aucune : outil interne générique | Le bandeau orange d'environnement domine ; aucune pilule verte, vert limité à l'item actif ; pas de signature INFLUX visible (la barre violette n'existe que dans la vue identifiée, absente de la capture) |
-| accueil-backoffice-375 | Aucune | Écran « poste de travail » (F7) : texte et bouton neutre, aucun effet ; rien de Spotify ni d'INFLUX hors le texte du bandeau |
-| connexion-1440 | **Spotify** | Seule pilule verte lumineuse (ombre) sur noir, halo vert derrière le titre ; rien d'autre ne signe INFLUX |
+| accueil-backoffice-1440 | Aucune : outil interne générique | Le bandeau orange d'environnement domine ; aucune pilule verte, vert limité à l'item actif ; pas de signature INFLUXX visible (la barre violette n'existe que dans la vue identifiée, absente de la capture) |
+| accueil-backoffice-375 | Aucune | Écran « poste de travail » (F7) : texte et bouton neutre, aucun effet ; rien de Spotify ni d'INFLUXX hors le texte du bandeau |
+| connexion-1440 | **Spotify** | Seule pilule verte lumineuse (ombre) sur noir, halo vert derrière le titre ; rien d'autre ne signe INFLUXX |
 | connexion-375 | **Spotify** (plus net) | Même cause, la pilule pleine largeur est l'unique objet saillant de l'écran |
-| mon-compte-1440 | Aucune ; Spotify faible | Liste de lignes à icône et chevron (écran de réglages), halo ; point de rôle rose seul signe INFLUX |
+| mon-compte-1440 | Aucune ; Spotify faible | Liste de lignes à icône et chevron (écran de réglages), halo ; point de rôle rose seul signe INFLUXX |
 | mon-compte-375 | Spotify faible | Barre du bas, trait vert de l'item actif ; même point de rôle |
 
 **Parades de §11.7, une à une**
@@ -200,10 +200,10 @@ texte courant visible). Lecteur unique (`expert-ux`) : le test à **deux personn
 **Constats**
 
 - **L2AU-1 (moyen) : la connexion évoque Spotify en premier**, 1440 et 375. Cause : une seule pilule
-  verte lumineuse + halo + noir, et aucune signature INFLUX sur l'écran (le logo masqué ne laisse
+  verte lumineuse + halo + noir, et aucune signature INFLUXX sur l'écran (le logo masqué ne laisse
   rien qui dise « marketplace courtée »). Renforts **additifs** proposés, sans retirer d'effet ni de
-  couleur : (a) une ligne d'assurance de médiation sous le titre, par exemple « Un commercial INFLUX
-  vous accompagne jusqu'à la mise en relation » / « An INFLUX sales rep guides you through to the
+  couleur : (a) une ligne d'assurance de médiation sous le titre, par exemple « Un commercial INFLUXX
+  vous accompagne jusqu'à la mise en relation » / « An INFLUXX sales rep guides you through to the
   introduction » (P5 ; formulation à aligner avec `expert-marketing`, sans promesse de délai) ; (b) le
   point de rôle de la porte d'entrée reprise en pastille avec libellé (« Marque » / « Créateur »)
   au-dessus du titre, quand la porte est connue.
@@ -222,7 +222,7 @@ texte courant visible). Lecteur unique (`expert-ux`) : le test à **deux personn
   carte et bannière quand l'accueil recevra son contenu (L2B) ; pas d'action avant.
 
 **Verdict.** Un seul gabarit, la connexion, fait lire Spotify en premier ; les écrans connectés se
-lisent comme un outil sombre générique, ni Spotify ni encore INFLUX : le risque est le manque de
+lisent comme un outil sombre générique, ni Spotify ni encore INFLUXX : le risque est le manque de
 signature plus que l'excès d'emprunt. Les renforts de L2AU-1 et L2AU-2 sont additifs ; **aucun ne
 retire un effet ou une couleur gardés par le fondateur (F6) : pas d'arrêt `fondateur`**. Si le test
 à deux personnes extérieures cite encore Spotify après ces renforts, la suite (alléger l'ombre

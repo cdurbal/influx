@@ -35,7 +35,7 @@
 //         the caption, the revised text (CA48) and the bytes, never the file name, a key nor a URL;
 //         T1.5: no URL is emitted,
 //         the keys written to Storage are the base's and hold no marker, the bytes no file name; C-2
-//         over audit, ops and leads, and the file name in no table of any INFLUX schema.
+//         over audit, ops and leads, and the file name in no table of any INFLUXX schema.
 //   L3B   (commit 08) brand M writes a campaign through /v1/me/campaigns: its title, brief, internal
 //         reference, total budget and identifier join every sweep and C-1. No member but brand M
 //         reaches it at L3B (a creator reads no campaign before L3D, another brand never): the
@@ -66,7 +66,7 @@
 //         URL is emitted and Storage is read for approved objects alone; T1.4 on the errors of both
 //         routes' families; L2DT-5 on the profile and the shortlist; T1-W on the new routes.
 //   RUF-T6 (RUF 08, RUBS-4) the website domain of brand M (the verification's) and of brand P (L3D)
-//         join the markers of T1.1, T1.4, T1.6 and C-1: the website is « Visible only to the INFLUX
+//         join the markers of T1.1, T1.4, T1.6 and C-1: the website is « Visible only to the INFLUXX
 //         team », never served to a creator nor another brand (RU-23); counter-test, each brand reads
 //         its own domain on GET /v1/me/brand-profile.
 // Deferred: the agent's identified view (the queue routes of L2G 11 serve layer I to an agent, by
@@ -793,8 +793,8 @@ async function l3bFixtures(
 }
 
 /**
- * L3D (commit 03): brand P, its profile published by INFLUX with a contact person, and its campaign
- * complete, then published as INFLUX would (the snapshot of 0308): what the open campaigns serve.
+ * L3D (commit 03): brand P, its profile published by INFLUXX with a contact person, and its campaign
+ * complete, then published as INFLUXX would (the snapshot of 0308): what the open campaigns serve.
  */
 async function l3dFixtures(server: Server): Promise<typeof l3d> {
   const p = await newMember("advertiser");
@@ -1850,7 +1850,7 @@ describe("L2G (commit 12): the portfolio, the submission and the revision join t
     }
   });
 
-  it("C-2 (D60, RG99; fiche L2G invariant 13): no L2G text in audit, ops nor leads, and the file name of origin in no table of any INFLUX schema", async () => {
+  it("C-2 (D60, RG99; fiche L2G invariant 13): no L2G text in audit, ops nor leads, and the file name of origin in no table of any INFLUXX schema", async () => {
     const sql = localSuperuser();
     const relations = await sql<{ name: string }[]>`
       select n.nspname || '.' || c.relname as name

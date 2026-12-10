@@ -3,7 +3,7 @@
 // The campaigns of a brand, on the record of its account (docs/mvp/09 RG1, RG94, CA61; 17b §3.5 block 4; jalons/
 // l3c/modele.md §6; Q2; L3C-09): « Créer une campagne pour cette marque ». An agent opens a DRAFT for a brand that
 // called: a title and a type, nothing else (never a form of eight blocks). The brand completes it and submits it
-// itself, INFLUX never does; the act is journaled in the agent's name and the brand is told by e-mail. It only
+// itself, INFLUXX never does; the act is journaled in the agent's name and the brand is told by e-mail. It only
 // collects: the checks spare a round trip, the database decides (an account that is not active is refused).
 import Link from "next/link";
 import { useId, useState, type FormEvent } from "react";

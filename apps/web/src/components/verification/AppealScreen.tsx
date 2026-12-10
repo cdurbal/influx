@@ -2,7 +2,7 @@
 
 // "Contester une décision" (docs/mvp/17 §5.3, C3; 22-refonte-ux-ui E14.4; 08 RG19, RG77, CA52, CA53;
 // jalons/l2f/modele.md §1 points 7 to 9, §5; redrawn by jalons/rui, line 04): the contest of ONE decision
-// of a creator, a refusal or the withdrawal of a badge, named by the query. The decision, its reason (INFLUX's
+// of a creator, a refusal or the withdrawal of a badge, named by the query. The decision, its reason (INFLUXX's
 // apologies when the badge was its own error, never an accusation) and the day the window closes are written
 // first, then the form: a reason of the closed list, the creator's own words (required for « autre »), no
 // attachment, no contact, and who reviews it. Sending shows the follow-up of the contest read back from the

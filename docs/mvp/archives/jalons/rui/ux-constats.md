@@ -76,7 +76,7 @@ recommandé**.
   délai chiffré, aucun chiffre à l'octroi.
 - **RUI-04-D1 à D10** (contestation) : motif entier, fenêtre en jours, formulaire du catalogue, titre de suivi
   gardé, une colonne sous 480 px, retour final.
-- **RUI-05-D1 à D12** (marque) : C68 tel que livré, données de recette, encadré C35, terme « Contrôle INFLUX »
+- **RUI-05-D1 à D12** (marque) : C68 tel que livré, données de recette, encadré C35, terme « Contrôle INFLUXX »
   visible (RUI-B §5 le voulait hors écran), échéance seule par campagne, libellés des référentiels.
 - **Hors identifiants** : colonne des niveaux à `--size-property-label-reading-compact` (EC-RUI-02-5, à garder, sans
   token) ; lignes « F1 » de `modele-po.md` et `modele-ux.md`.

@@ -624,7 +624,7 @@ export function readOwnActiveLogo(
   return readOwnStoredLogo(tx, "active");
 }
 
-/** The logo waiting for the review of INFLUX on a published profile (file.md A4), if any. */
+/** The logo waiting for the review of INFLUXX on a published profile (file.md A4), if any. */
 export function readOwnInReviewLogo(
   tx: Transaction,
 ): Promise<ActiveLogoRow | null> {

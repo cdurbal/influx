@@ -18,7 +18,7 @@ const emailSchema = z
 export const codeNotReceivedBodySchema = z.strictObject({
   /** The address the person signs in with (never looked up: RG65). */
   loginEmail: emailSchema,
-  /** Another address, where INFLUX may answer. */
+  /** Another address, where INFLUXX may answer. */
   contactEmail: emailSchema,
   message: z.string().max(MAX_DELIVERY_REPORT_MESSAGE_LENGTH).optional(),
   /** Language of the page (the answer of the support speaks it). */

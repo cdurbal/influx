@@ -1,13 +1,13 @@
 ---
 name: backoffice-ops
-description: Concevoir un écran ou une opération du backoffice INFLUX, outil professionnel utilisé huit heures par jour — anatomie d'une file de validation, prise en charge avec verrou anti-double-traitement, SLA, motifs typés, attribution et réattribution, actions de masse et double validation, traçage de toute action et de toute lecture privilégiée, surface isolée, densité et accessibilité. À invoquer pour toute fonctionnalité utilisée par un commercial ou un administrateur INFLUX, et pour le pendant interne de toute fonctionnalité côté membres.
+description: Concevoir un écran ou une opération du backoffice INFLUXX, outil professionnel utilisé huit heures par jour — anatomie d'une file de validation, prise en charge avec verrou anti-double-traitement, SLA, motifs typés, attribution et réattribution, actions de masse et double validation, traçage de toute action et de toute lecture privilégiée, surface isolée, densité et accessibilité. À invoquer pour toute fonctionnalité utilisée par un commercial ou un administrateur INFLUXX, et pour le pendant interne de toute fonctionnalité côté membres.
 ---
 
 # Concevoir une opération de backoffice
 
 `CLAUDE.md` le dit sans ambiguïté : **le backoffice est un produit à part entière, pas un écran
 d'admin bricolé.** Il est utilisé huit heures par jour et c'est lui qui porte la rentabilité
-opérationnelle. Le plafond de croissance d'INFLUX n'est pas technique, **il est humain** : chaque
+opérationnelle. Le plafond de croissance d'INFLUXX n'est pas technique, **il est humain** : chaque
 mise en relation mobilise un commercial, et chaque clic économisé est de la capacité commerciale
 gagnée.
 

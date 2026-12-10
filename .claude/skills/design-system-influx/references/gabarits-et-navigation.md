@@ -8,12 +8,12 @@
 
 | Gabarit | Règle | Source |
 |---|---|---|
-| Espaces membres < 1 024 px | En-tête (INFLUX, cloche, langue) + **barre du bas de 5 items**, libellés toujours visibles, zone de sécurité de l'appareil ; tablette : même gabarit, cellules plafonnées ; **pas de hamburger**. La barre du bas ne porte jamais de sous-entrée : une rubrique à plusieurs pages ouvre une **page-menu** (liste de liens pleine largeur, phrase d'explication, compteur éventuel), et chaque sous-page porte « ‹ rubrique » au-dessus du `h1` (D74 SN-A) | `17` §2.2 |
-| Espaces membres ≥ 1 024 px | **Colonne à gauche** de 16 rem, collante, pleine hauteur, à filet : en-tête (INFLUX, espace et point de rôle), items icône + libellé, bloc d'état du compte, pied (aide, langue, identité, se déconnecter). Les pages d'une rubrique sont une **liste imbriquée dans l'entrée active seulement** (D74 SN-B) | `17` §2.3 |
+| Espaces membres < 1 024 px | En-tête (INFLUXX, cloche, langue) + **barre du bas de 5 items**, libellés toujours visibles, zone de sécurité de l'appareil ; tablette : même gabarit, cellules plafonnées ; **pas de hamburger**. La barre du bas ne porte jamais de sous-entrée : une rubrique à plusieurs pages ouvre une **page-menu** (liste de liens pleine largeur, phrase d'explication, compteur éventuel), et chaque sous-page porte « ‹ rubrique » au-dessus du `h1` (D74 SN-A) | `17` §2.2 |
+| Espaces membres ≥ 1 024 px | **Colonne à gauche** de 16 rem, collante, pleine hauteur, à filet : en-tête (INFLUXX, espace et point de rôle), items icône + libellé, bloc d'état du compte, pied (aide, langue, identité, se déconnecter). Les pages d'une rubrique sont une **liste imbriquée dans l'entrée active seulement** (D74 SN-B) | `17` §2.3 |
 | Backoffice ≥ 1 024 px | **Rail à gauche** de 15 rem (sept entrées de `17b` §1.2), bande de tête au-dessus du contenu, lignes de 36 px. Le lien d'une entrée ouvre son premier écran, sans page-menu (D74 SN-C) | `17b` §1.7 |
 | Backoffice 768–1 023 px | Backoffice complet ; le même `<nav>` en liste horizontale compacte sous la bande, sous-entrées sur une seconde ligne (D74 SN-C) | `17b` §1.7 |
 | Backoffice < 768 px ou hauteur < 500 px | Écran « poste de travail », aucun contenu métier, jusqu'aux vues D58 (D73 F7) | `17b` §1.7 |
-| Page autonome KEO | Inscription, connexion, déconnecté, compte supprimé, CGU à ré-accepter : INFLUX et langue, une colonne, aucune navigation (les pages légales publiques gardent le gabarit de la vitrine) | `20` §11.8 |
+| Page autonome KEO | Inscription, connexion, déconnecté, compte supprimé, CGU à ré-accepter : INFLUXX et langue, une colonne, aucune navigation (les pages légales publiques gardent le gabarit de la vitrine) | `20` §11.8 |
 
 ## Règles communes
 

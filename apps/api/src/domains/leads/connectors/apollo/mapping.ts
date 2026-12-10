@@ -1,11 +1,11 @@
-// The mapping of an INFLUX account to an Apollo contact (skill apollo-lead-sync "Mapping des
+// The mapping of an INFLUXX account to an Apollo contact (skill apollo-lead-sync "Mapping des
 // champs") and the output check of every body sent to Apollo (16 RG137 applied to Apollo): a field
 // or a label outside the closed lists below REFUSES the call; nothing is ever cleaned silently.
-// - A field absent from INFLUX is not sent: no invented value, no empty value that would overwrite
-//   Apollo's (skill: "champ absent = champ vide"). INFLUX holds no first name, last name, title,
+// - A field absent from INFLUXX is not sent: no invented value, no empty value that would overwrite
+//   Apollo's (skill: "champ absent = champ vide"). INFLUXX holds no first name, last name, title,
 //   phone or website of a member yet: none is sent.
 // - The company is the legal name of an ADVERTISER only, never a creator's pseudonym (05 RG88).
-// - The INFLUX context travels as labels of a closed vocabulary (profile type, declared status,
+// - The INFLUXX context travels as labels of a closed vocabulary (profile type, declared status,
 //   country, language, scope and legal basis applied at the send): Apollo creates a label by its
 //   name, where a custom field would need its Apollo id in the settings (none in EC-8).
 // - No sequence: no field of the body can enrol the contact in one (sequence disabled, J6).
@@ -27,7 +27,7 @@ export const APOLLO_CONTACT_FIELDS = [
   "run_dedupe",
 ] as const;
 
-/** The closed vocabulary of the labels (the INFLUX context of the skill's mapping). */
+/** The closed vocabulary of the labels (the INFLUXX context of the skill's mapping). */
 const LABEL =
   /^influx(?:_profile_(?:advertiser|creator)|_status_(?:individual|business)|_country_[a-z]{2}|_language_(?:fr|en)|_scope_(?:annonceurs_seuls|annonceurs_et_createurs_pro|tous_les_inscrits)|_basis_(?:consentement_requis|interet_legitime_avec_opposition)|_sector_[a-z][a-z0-9_]{0,39}|_size_(?:1_10|11_50|51_250|251_1000|1001_plus)|_campaign_published(?:_on_\d{4}_\d{2}_\d{2})?)?$/;
 

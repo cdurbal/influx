@@ -1,6 +1,6 @@
 ---
 name: jalon-commit
-description: Exécute une ligne d'un jalon INFLUX préparé par /jalon-prepare (D77) — règles de session sobres en tokens, un seul commit, ligne ETAT finale. Lancé par /jalon-run dans un sous-agent neuf, ou à la main. Invocation manuelle seulement.
+description: Exécute une ligne d'un jalon INFLUXX préparé par /jalon-prepare (D77) — règles de session sobres en tokens, un seul commit, ligne ETAT finale. Lancé par /jalon-run dans un sous-agent neuf, ou à la main. Invocation manuelle seulement.
 disable-model-invocation: true
 argument-hint: "<id> <n> [force] [run]"
 ---

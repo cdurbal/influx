@@ -26,12 +26,12 @@
       "state": "Profil : {state}",
       "missing": "{count, plural, one {# information manquante} other {# informations manquantes}}",
       "complete": "Compléter mon profil",
-      "submit": "Envoyer à INFLUX pour validation"
+      "submit": "Envoyer à INFLUXX pour validation"
     }
   },
   "home": {
     "title": "Accueil",
-    "welcome": "Bienvenue sur INFLUX",
+    "welcome": "Bienvenue sur INFLUXX",
     "guide": {
       "title": "Bien démarrer",
       "progress": "{done} sur {total}",
@@ -44,7 +44,7 @@
       "account": "Créer votre compte"
     },
     "brand": {
-      "intro": "Trouvez des créateurs crédibles pour vos campagnes : vous les découvrez sous forme de profils anonymes, et votre commercial INFLUX organise la mise en relation.",
+      "intro": "Trouvez des créateurs crédibles pour vos campagnes : vous les découvrez sous forme de profils anonymes, et votre commercial INFLUXX organise la mise en relation.",
       "profile": {
         "title": "Compléter votre profil de marque",
         "text": "{count, plural, one {# information} other {# informations}} : {fields}{rest, plural, =0 {} other { et # autres}}.",
@@ -52,10 +52,10 @@
       },
       "review": {
         "title": "Faire valider votre profil",
-        "locked": "Après le profil complet. Il est ensuite examiné par l'équipe INFLUX.",
-        "ready": "Votre profil est complet : envoyez-le à INFLUX pour validation.",
-        "pending": "En cours d'examen par l'équipe INFLUX.",
-        "rejected": "Votre profil a été refusé. Corrigez-le, puis renvoyez-le à INFLUX.",
+        "locked": "Après le profil complet. Il est ensuite examiné par l'équipe INFLUXX.",
+        "ready": "Votre profil est complet : envoyez-le à INFLUXX pour validation.",
+        "pending": "En cours d'examen par l'équipe INFLUXX.",
+        "rejected": "Votre profil a été refusé. Corrigez-le, puis renvoyez-le à INFLUXX.",
         "fix": "Corriger mon profil"
       },
       "campaign": {
@@ -86,8 +86,8 @@
       }
     },
     "creator": {
-      "lead": "Les campagnes ouvertes sont déjà consultables. Un profil complet aide votre commercial INFLUX à vous proposer aux marques.",
-      "welcome": "Découvrez les campagnes des marques ; votre commercial INFLUX peut vous proposer à celles qui vous correspondent.",
+      "lead": "Les campagnes ouvertes sont déjà consultables. Un profil complet aide votre commercial INFLUXX à vous proposer aux marques.",
+      "welcome": "Découvrez les campagnes des marques ; votre commercial INFLUXX peut vous proposer à celles qui vous correspondent.",
       "profile": {
         "title": "Compléter votre profil",
         "text": "Complété à {percent, number} %. {count, plural, one {Il reste # information :} other {Il reste # informations :}}"
@@ -100,10 +100,10 @@
       },
       "publish": {
         "title": "Publier votre profil",
-        "locked": "Quand toutes les informations sont renseignées. Un commercial INFLUX le relit ensuite.",
-        "ready": "Votre profil est complet : envoyez-le à INFLUX pour validation.",
-        "pending": "En cours d'examen : un commercial INFLUX relit votre profil.",
-        "rejected": "Votre profil a été refusé. Corrigez-le, puis renvoyez-le à INFLUX.",
+        "locked": "Quand toutes les informations sont renseignées. Un commercial INFLUXX le relit ensuite.",
+        "ready": "Votre profil est complet : envoyez-le à INFLUXX pour validation.",
+        "pending": "En cours d'examen : un commercial INFLUXX relit votre profil.",
+        "rejected": "Votre profil a été refusé. Corrigez-le, puis renvoyez-le à INFLUXX.",
         "fix": "Corriger mon profil"
       },
       "browse": {

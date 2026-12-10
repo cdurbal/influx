@@ -182,7 +182,7 @@ Préfixes : `/v1/…` pour les membres et le public (`web`), `/v1/bo/…` pour l
 - [x] Commit 7 (`65a11fc`) — re-authentification par code frais et changement d'adresse à deux codes (`0123`).
 - [x] Commit 7bis (`1507ccf`) — arbitrages du commit 7 : `not_sent`, motif signé, A1, réalignement GoTrue (`0124`, `0125`).
 - [x] Commit 8 (`c971d54`) — navigateur inconnu (`auth.new_device`), « mes données », canal de secours (`0126`).
-- [x] Commit 8bis (`d81bb5d`, attestation `a7bad99`) — arbitrages du commit 8 : accusé rendu par INFLUX, `due_at`, E-5 au J8 (`0127`, `0128`).
+- [x] Commit 8bis (`d81bb5d`, attestation `a7bad99`) — arbitrages du commit 8 : accusé rendu par INFLUXX, `due_at`, E-5 au J8 (`0127`, `0128`).
 - [x] Commit 9 (`4c7c546`) — écrans `/fr/compte/*` · `/en/account/*`, écran CGU bloquant, Playwright à 375 px.
 - [x] Commit 10 (`33acb6c`) — outil `trial:record` et runbook `staging` J7 ; webhook réel et critère de fin constatés par l'agent au J9 commit S (D70).
 - [x] Clôture (`5b977f7`, `c8379f6`) — revue de fin de J7 sans point rouge (`expert-cybersecurite`, `testeur`) ; 18 commits attestés, dont 4 du J5 ; test CGU révélé par la CI corrigé ; specs alignées.

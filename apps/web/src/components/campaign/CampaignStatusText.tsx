@@ -1,7 +1,7 @@
 "use client";
 
 // The sentence of a campaign's state (docs/mvp/09 RG3, RG10, RG90, RG109, CA59, CA74; 17 §4.3; jalons/l3c,
-// commit 10): the state in its own words, and, for a campaign INFLUX refused, WHY — the typed reason, the message of
+// commit 10): the state in its own words, and, for a campaign INFLUXX refused, WHY — the typed reason, the message of
 // the agent for the two reasons that carry one, and the step that follows (L3BU-5: "À corriger" without its reason
 // cannot be corrected). The reason is the API's code, its words are this front's translations
 // (`campaign.rejection.<code>`); never the agent, the opinion nor the internal comment. Shared by the list and

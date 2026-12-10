@@ -1,16 +1,16 @@
 // The exchanges the Apollo double answers from (docs/mvp/16 RG148 applied to Apollo, skill
-// apollo-lead-sync "Tests"): one request and its answer per Apollo operation INFLUX uses, by the
+// apollo-lead-sync "Tests"): one request and its answer per Apollo operation INFLUXX uses, by the
 // Apollo REST API v1. Checked against the redacted recordings of the manual trial (D62, J6 commit
 // 7, 2026-10-12): create answers 200 with `{ contact: { id } }`, update is `PUT` by id (200), an
 // unknown id is 422 (not 404), a refused key is 401 `API_KEY_INVALID`. NOT recorded (no trial can
 // provoke them safely): 429 and the 422 of a refused field, still drafted. Nothing here is a real
 // identifier, a real address or a key.
 //
-// The answers carry what Apollo adds of its own (enrichment: title, phone, organisation…): INFLUX
+// The answers carry what Apollo adds of its own (enrichment: title, phone, organisation…): INFLUXX
 // reads back the contact id and NOTHING else (05 RG85), and the tests prove it on these values.
 
 export type RecordedExchange = {
-  /** What INFLUX sends, as recorded (addresses replaced by a placeholder of example.test). */
+  /** What INFLUXX sends, as recorded (addresses replaced by a placeholder of example.test). */
   request: {
     method: "POST" | "PUT";
     path: string;
@@ -23,7 +23,7 @@ export type RecordedExchange = {
   };
 };
 
-/** What Apollo would add to a contact by enrichment: never read back by INFLUX (05 RG85). */
+/** What Apollo would add to a contact by enrichment: never read back by INFLUXX (05 RG85). */
 export const ENRICHED_FIELDS = {
   title: "Head of Partnerships (enriched)",
   linkedin_url: "https://www.linkedin.example/in/enriched-profile",

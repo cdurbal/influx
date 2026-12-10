@@ -32,7 +32,7 @@ const CREATOR = {
   termsAccepted: true,
   marketingConsent: true,
   consentWordingKey: CONSENT_WORDING_KEYS.creator,
-  consentWording: "J'accepte qu'INFLUX enregistre mes coordonnées.",
+  consentWording: "J'accepte qu'INFLUXX enregistre mes coordonnées.",
   displayLocale: "fr",
 };
 

@@ -29,20 +29,20 @@ describe("content and order (16 RG160 point 6)", () => {
   it("writes the French text of an export, without what is kept, the reason last", () => {
     const { subject, text } = render();
     expect(subject).toBe(
-      "Votre demande d'export de données INFLUX est bien reçue",
+      "Votre demande d'export de données INFLUXX est bien reçue",
     );
     expect(text.split("\n").filter((line) => line !== "")).toEqual([
       "Demande d'export de vos données reçue",
-      "Nous avons bien reçu votre demande d'export de vos données personnelles, déposée depuis votre espace INFLUX le 14 octobre 2026 à 09:30 (UTC).",
-      "Rien n'est envoyé automatiquement : une personne de l'équipe INFLUX traite votre demande et prépare un fichier lisible avec les données personnelles que nous détenons sur vous. Nous vous indiquerons comment le récupérer de façon sécurisée ; il ne vous sera jamais envoyé en pièce jointe.",
+      "Nous avons bien reçu votre demande d'export de vos données personnelles, déposée depuis votre espace INFLUXX le 14 octobre 2026 à 09:30 (UTC).",
+      "Rien n'est envoyé automatiquement : une personne de l'équipe INFLUXX traite votre demande et prépare un fichier lisible avec les données personnelles que nous détenons sur vous. Nous vous indiquerons comment le récupérer de façon sécurisée ; il ne vous sera jamais envoyé en pièce jointe.",
       "Nous vous répondrons à cette adresse au plus tard le 13 novembre 2026.",
-      "Vous pouvez suivre cette demande dans votre espace INFLUX, rubrique « Mes données ».",
+      "Vous pouvez suivre cette demande dans votre espace INFLUXX, rubrique « Mes données ».",
       "Vous n'êtes pas à l'origine de cette demande ? Elle a été confirmée par un code envoyé à cette adresse :",
       "1. Sécurisez d'abord votre boîte e-mail (changez son mot de passe).",
-      "2. Connectez-vous à INFLUX, ouvrez « Mes sessions » et choisissez « Fermer toutes les sessions ».",
-      "3. Signalez-le ensuite à INFLUX depuis l'aide de l'écran de connexion, en indiquant la date de la demande.",
-      "INFLUX ne vous demandera jamais votre code de connexion.",
-      "Vous recevez cet e-mail parce que une demande concernant vos données personnelles a été déposée depuis votre compte INFLUX. Il ne s'agit pas d'un e-mail commercial.",
+      "2. Connectez-vous à INFLUXX, ouvrez « Mes sessions » et choisissez « Fermer toutes les sessions ».",
+      "3. Signalez-le ensuite à INFLUXX depuis l'aide de l'écran de connexion, en indiquant la date de la demande.",
+      "INFLUXX ne vous demandera jamais votre code de connexion.",
+      "Vous recevez cet e-mail parce que une demande concernant vos données personnelles a été déposée depuis votre compte INFLUXX. Il ne s'agit pas d'un e-mail commercial.",
     ]);
   });
 
@@ -51,18 +51,18 @@ describe("content and order (16 RG160 point 6)", () => {
       locale: "en",
       timeZone: "America/Toronto",
     });
-    expect(subject).toBe("Your INFLUX data export request has been received");
+    expect(subject).toBe("Your INFLUXX data export request has been received");
     const lines = text.split("\n").filter((line) => line !== "");
     expect(lines[0]).toBe("Data export request received");
     expect(lines[1]).toMatch(
-      /^We have received your request for an export of your personal data, submitted from your INFLUX account on October 14, 2026 at 5:30\sAM \(EDT\)\.$/,
+      /^We have received your request for an export of your personal data, submitted from your INFLUXX account on October 14, 2026 at 5:30\sAM \(EDT\)\.$/,
     );
     expect(lines[2]).toMatch(/^Nothing is sent automatically:/);
     expect(lines[3]).toBe(
       "We will reply to this address by November 13, 2026 at the latest.",
     );
     expect(html).toContain(
-      '<div style="display:none">A member of the INFLUX team will handle it. You will hear from us by November 13, 2026 at the latest.</div>',
+      '<div style="display:none">A member of the INFLUXX team will handle it. You will hear from us by November 13, 2026 at the latest.</div>',
     );
     expect(html).toContain("<ol><li>First secure your email inbox");
   });

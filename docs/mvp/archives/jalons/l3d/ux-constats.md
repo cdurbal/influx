@@ -17,8 +17,8 @@ et l. 146-154. *Scénario :* sur 375 px, la créatrice lit « Candidatures avant
 « Voir la campagne », lit tout, et ne trouve rien à faire : ni bouton, ni phrase. Elle conclut à une panne ou à
 une page cassée. EC-L3D-3 retire à juste titre le bouton, mais « sans impasse ni promesse » exige de le dire.
 *Correctif :* un `Notice` info, factuel, sans date, sous le titre de la fiche et au-dessus de la liste du fil
-(à valider par `product-owner`, hors catalogue `09`) — FR « Vous ne pouvez pas encore candidater depuis INFLUX : cette
-page sert à découvrir la campagne. » · EN « You cannot apply through INFLUX yet: this page lets you read the
+(à valider par `product-owner`, hors catalogue `09`) — FR « Vous ne pouvez pas encore candidater depuis INFLUXX : cette
+page sert à découvrir la campagne. » · EN « You cannot apply through INFLUXX yet: this page lets you read the
 campaign. » — retiré au Lot 4.
 
 **L3DU-2 — jalon — « vous diffusez » lu par le créateur : le pronom est inversé.**

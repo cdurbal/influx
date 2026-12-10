@@ -1,11 +1,11 @@
 ---
 name: messaging-spec
-description: Concevoir la messagerie à trois d'INFLUX — conversation ouverte uniquement après validation d'une mise en relation, commercial visible et nommé dans chaque fil, visibilité avant et après la révélation d'identité, notifications sans le texte du message, pièces jointes interdites, signalement et blocage, lecture d'un agent non participant journalisée, statut juridique des échanges. À invoquer dès qu'une story touche un fil de discussion, une notification de message, la supervision ou la conservation des échanges entre une marque et un créateur.
+description: Concevoir la messagerie à trois d'INFLUXX — conversation ouverte uniquement après validation d'une mise en relation, commercial visible et nommé dans chaque fil, visibilité avant et après la révélation d'identité, notifications sans le texte du message, pièces jointes interdites, signalement et blocage, lecture d'un agent non participant journalisée, statut juridique des échanges. À invoquer dès qu'une story touche un fil de discussion, une notification de message, la supervision ou la conservation des échanges entre une marque et un créateur.
 ---
 
 # Spécifier la messagerie à trois
 
-INFLUX n'héberge pas une messagerie : il héberge **une salle de négociation supervisée**. Le
+INFLUXX n'héberge pas une messagerie : il héberge **une salle de négociation supervisée**. Le
 commercial présent dans le fil est la première protection du modèle économique — bien avant toute
 clause juridique ou tout mécanisme de détection. Une fonctionnalité qui affaiblit sa présence
 affaiblit le revenu.
@@ -16,7 +16,7 @@ Agents concernés : `product-owner` (principal), `expert-conformite-rgpd` (**vet
 ## Principe directeur
 
 > **Aucune conversation ne s'ouvre entre deux membres seuls.** Toute conversation naît d'une mise
-> en relation validée et comporte, dès son premier message, un commercial INFLUX **visible et
+> en relation validée et comporte, dès son premier message, un commercial INFLUXX **visible et
 > nommé**.
 
 Conséquence à ne jamais perdre de vue : il n'existe pas de « bouton contacter ». Contacter, c'est
@@ -33,12 +33,12 @@ relation validée (objet `introduction`, cf. `intermediation-tracking`).
 |---|---|---|
 | **Demande de contact** | Une marque, depuis un profil créateur anonymisé | Une entrée dans la file de validation. **Pas de conversation.** |
 | **Candidature** | Un créateur, depuis une campagne publiée | Une entrée dans la file de validation. **Pas de conversation.** |
-| **Proposition INFLUX** | Un commercial, depuis une campagne, vers **un ou plusieurs** créateurs sélectionnés dans la recherche en vue identifiée | **Court-circuite la file** (le commercial est déjà le décideur et s'attribue l'affaire). Produit **une `introduction` et une conversation distinctes par créateur**, jamais un fil groupé. |
+| **Proposition INFLUXX** | Un commercial, depuis une campagne, vers **un ou plusieurs** créateurs sélectionnés dans la recherche en vue identifiée | **Court-circuite la file** (le commercial est déjà le décideur et s'attribue l'affaire). Produit **une `introduction` et une conversation distinctes par créateur**, jamais un fil groupé. |
 
 **RG de référence à reprendre dans toute spécification** : une conversation ne peut exister sans
 une `introduction` validée qui la porte. Une conversation orpheline est un défaut bloquant.
 
-**Règle de tempo pour la proposition INFLUX** : c'est le geste métier que le fondateur exerce déjà
+**Règle de tempo pour la proposition INFLUXX** : c'est le geste métier que le fondateur exerce déjà
 au téléphone. Dans l'outil, il doit être **au moins aussi rapide qu'un coup de fil**. Toute étape
 ajoutée à ce parcours doit être justifiée par un risque réel.
 
@@ -61,7 +61,7 @@ ajoutée à ce parcours doit être justifiée par un risque réel.
    responsable. Le commercial n'est pas un observateur ajouté après coup, c'est un participant de
    première classe.
 2. **L'ajout d'un agent en cours de route est un événement visible** : message système horodaté
-   dans le fil (« Thomas — INFLUX a rejoint la conversation le 14 mars à 10 h 12 »). **Jamais un
+   dans le fil (« Thomas — INFLUXX a rejoint la conversation le 14 mars à 10 h 12 »). **Jamais un
    ajout silencieux.** Le départ d'un participant suit la même règle.
 3. **L'auteur réel d'un message est immuable.** Aucun mécanisme d'écriture « au nom de » quelqu'un
    d'autre n'existe, pour personne, y compris un administrateur.
@@ -73,7 +73,7 @@ ajoutée à ce parcours doit être justifiée par un risque réel.
 
 | État | Signification | Ce qui y fait entrer | Qui peut le déclencher |
 |---|---|---|---|
-| **Ouverte** | Créée, identités révélées, aucun message échangé | Validation de la mise en relation ou proposition INFLUX | Système |
+| **Ouverte** | Créée, identités révélées, aucun message échangé | Validation de la mise en relation ou proposition INFLUXX | Système |
 | **Active** | Au moins un message d'une des deux parties | Premier message | Système |
 | **En pause** | Négociation suspendue, fil consultable, écriture possible | Décision du commercial, ou silence prolongé (seuil à fixer) | Commercial |
 | **Close** | Négociation terminée, écriture fermée, fil consultable | Décision du commercial **avec motif typé obligatoire** | Commercial |
@@ -124,7 +124,7 @@ permanence ce qui a été révélé, à qui, et quand**.
 
 Forme imposée :
 
-> « Vous avez reçu un message de **Marie — INFLUX** à propos de la campagne *Lancement
+> « Vous avez reçu un message de **Marie — INFLUXX** à propos de la campagne *Lancement
 > printemps*. » + un lien vers le fil.
 
 Trois raisons, à reprendre telles quelles si quelqu'un conteste :
@@ -134,7 +134,7 @@ Trois raisons, à reprendre telles quelles si quelqu'un conteste :
 - **Juridique et confidentialité** — dupliquer le contenu d'une négociation chez un sous-traitant
   d'emailing, sans nécessité, est une exposition gratuite de données personnelles et
   commerciales.
-- **Traçabilité** — un message lu dans l'e-mail n'est pas un message lu dans INFLUX : les accusés
+- **Traçabilité** — un message lu dans l'e-mail n'est pas un message lu dans INFLUXX : les accusés
   de lecture et la journalisation deviennent faux.
 
 Règles complémentaires :
@@ -150,15 +150,15 @@ Règles complémentaires :
 
 ---
 
-## Étape 6 — Encadrer la présence et la lecture des agents INFLUX
+## Étape 6 — Encadrer la présence et la lecture des agents INFLUXX
 
 ### Le commercial dans le fil
 
-17. **Identification obligatoire et constante** au format « Prénom — INFLUX », avec une marque
+17. **Identification obligatoire et constante** au format « Prénom — INFLUXX », avec une marque
     visuelle de rôle distincte des deux parties (couleur et libellé, jamais la couleur seule, cf.
     `design-system-influx`).
 18. **Interdiction absolue d'un message qui semble venir d'une des parties.** Pas d'écriture
-    déléguée, pas de message anonyme « INFLUX », pas de compte générique.
+    déléguée, pas de message anonyme « INFLUXX », pas de compte générique.
 19. Chaque intervention du commercial est tracée avec son identité réelle, y compris s'il agit
     depuis le backoffice.
 
@@ -262,7 +262,7 @@ modéré), pièces de vérification (stockage privé, cf. `profile-verification`
     supervisés.** Cette qualification doit figurer dans les CGU **et** être rappelée dans le
     produit avant le premier message, pas seulement dans un document que personne n'ouvre.
 33. L'information doit couvrir : la présence permanente d'un commercial nommé, la possibilité de
-    lecture par un autre agent INFLUX, la journalisation de ces lectures, et la durée de
+    lecture par un autre agent INFLUXX, la journalisation de ces lectures, et la durée de
     conservation.
 34. **Validation obligatoire par `expert-conformite-rgpd` (veto) et par un juriste** avant la mise
     en ligne. Une supervision non annoncée est une supervision illicite.
@@ -304,7 +304,7 @@ modéré), pièces de vérification (stockage privé, cf. `profile-verification`
 - [ ] Chaque conversation est rattachée à une mise en relation validée
 - [ ] Trois participants dès l'origine, rôles et dates d'entrée explicites
 - [ ] Ajout et départ d'un agent visibles et horodatés dans le fil
-- [ ] Commercial identifié « Prénom — INFLUX », aucune écriture « au nom de »
+- [ ] Commercial identifié « Prénom — INFLUXX », aucune écriture « au nom de »
 - [ ] Rappel permanent de ce qui a été révélé, à qui et quand
 - [ ] Masquage des coordonnées **symétrique** marque / créateur
 - [ ] Aucune notification ne contient le texte d'un message

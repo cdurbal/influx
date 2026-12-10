@@ -86,7 +86,7 @@ const BREVO_DATES = {
   date_sent: "date",
   date_event: "date",
 } as const;
-/** The attributes INFLUX writes to a Brevo contact (connectors/brevo/mapping.ts) that name no one. */
+/** The attributes INFLUXX writes to a Brevo contact (connectors/brevo/mapping.ts) that name no one. */
 const CONTACT_ATTRIBUTES = {
   PROFILE_TYPE: "enum",
   DECLARED_STATUS: "enum",
@@ -106,11 +106,11 @@ const CONTACT_ATTRIBUTES = {
 const KEPT_KEYS: Record<RecordKind, Readonly<Record<string, Kept>>> = {
   // The webhook bodies (16 §M6): the event name and its dates; never subject, link, IP, reason.
   inbound: { event: "enum", ...BREVO_DATES },
-  // Operation 9: the contact's dates and INFLUX's attributes.
+  // Operation 9: the contact's dates and INFLUXX's attributes.
   contacts: { createdAt: "date", modifiedAt: "date", ...CONTACT_ATTRIBUTES },
   // Operation 10: the event name and its date; never subject, tag nor sender.
   smtpEvents: { event: "enum", date: "date" },
-  // The exchanges of `worker` and `probes`: the provider's code, INFLUX's attributes and labels.
+  // The exchanges of `worker` and `probes`: the provider's code, INFLUXX's attributes and labels.
   exchange: {
     code: "enum",
     label_names: "enum",
@@ -162,7 +162,7 @@ export const ALLOWED_VALUES: ReadonlySet<string> = new Set<string>([
   "account_under_validation",
   "unprocessable_entity",
   "bad_request",
-  // Apollo: INFLUX's labels (connectors/apollo/mapping.ts) and the e-mail statuses.
+  // Apollo: INFLUXX's labels (connectors/apollo/mapping.ts) and the e-mail statuses.
   "influx",
   "influx_profile_creator",
   "influx_profile_advertiser",

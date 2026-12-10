@@ -2,7 +2,7 @@
 
 > **⚠️ Régime du pilote — D48 (arbitrage du fondateur du 2026-09-24).** Pendant le pilote, **aucun taux ni aucun net créateur estimé n'est affiché**, ni aux marques ni aux créateurs. Toutes les mentions du « net créateur estimé » et du pourcentage de commission dans ce document sont **suspendues** jusqu'à nouvel arbitrage ; la commission est présentée comme « incluse, précisée par votre commercial ». Voir `CLAUDE.md` §2 et `decisions.md` (D48).
 
-> **⚠️ Régime du pilote — D78 (arbitrage du fondateur du 2026-11-01, étendu au Lot 3 le 2026-11-13, option A).** **Aucun montant ne s'affiche ni ne se saisit côté créateur.** La marque déclare son budget **par créateur, en tranche** (`reference.price_bands`) : donnée **interne**, vue de la marque qui l'a déclarée et des agents INFLUX, jamais d'un créateur. Le créateur voit la **nature de la rémunération** (RG62, le type de contrepartie) et la mention « À négocier avec votre commercial ». La fourchette publiée, le net estimé et la valeur chiffrée de la dotation sont **suspendus** côté créateur : liste des RG au bandeau de §F, note de §C. Colonnes et tables restent en base (`04` §5.4) : seuls la saisie et l'affichage sont suspendus (rangement de la tranche : **Q16**).
+> **⚠️ Régime du pilote — D78 (arbitrage du fondateur du 2026-11-01, étendu au Lot 3 le 2026-11-13, option A).** **Aucun montant ne s'affiche ni ne se saisit côté créateur.** La marque déclare son budget **par créateur, en tranche** (`reference.price_bands`) : donnée **interne**, vue de la marque qui l'a déclarée et des agents INFLUXX, jamais d'un créateur. Le créateur voit la **nature de la rémunération** (RG62, le type de contrepartie) et la mention « À négocier avec votre commercial ». La fourchette publiée, le net estimé et la valeur chiffrée de la dotation sont **suspendus** côté créateur : liste des RG au bandeau de §F, note de §C. Colonnes et tables restent en base (`04` §5.4) : seuls la saisie et l'affichage sont suspendus (rangement de la tranche : **Q16**).
 
 > **Date :** 2026-09-19 · **Auteur :** agent `product-owner` · **Statut :** spécification complète du
 > contenu d'une campagne (Lot 3), soumise à la validation de `chef-de-projet`, avec **avis
@@ -48,14 +48,14 @@
 ## Besoin
 
 **Permettre à une marque de décrire en moins de vingt minutes une offre qu'un créateur peut accepter
-ou refuser sans poser de question — et qu'un commercial INFLUX peut vendre sans rappeler la marque
+ou refuser sans poser de question — et qu'un commercial INFLUXX peut vendre sans rappeler la marque
 pour comprendre ce qu'elle veut.**
 
 Quatre raisons d'être, dans cet ordre :
 
 1. **Commerciale.** La campagne est le seul objet du produit qui porte une **intention d'achat
    datée**. Un profil marque dit qui l'on est ; une campagne dit ce qu'on veut, quand et pour combien.
-   C'est ce que le commercial vend, et c'est le point de départ de la proposition INFLUX (**A3bis**).
+   C'est ce que le commercial vend, et c'est le point de départ de la proposition INFLUXX (**A3bis**).
 2. **Produit.** Le Lot 4 part d'une campagne : la proposition du commercial, la candidature du
    créateur et la conversation s'y rattachent toutes. Une campagne floue produit une mise en relation
    floue, donc une affaire perdue.
@@ -75,8 +75,8 @@ Quatre raisons d'être, dans cet ordre :
 |---|---|
 | **Annonceur** (titulaire du compte marque) | Crée, complète, soumet, corrige, met en pause, clôture et duplique ses campagnes ; consulte leur état et le motif d'un refus |
 | **Créateur** | **Lit** une campagne publiée. Il ne la modifie jamais. Il n'y candidate pas dans ce périmètre (Lot 4) |
-| **Commercial INFLUX** (rôle `agent`) | Valide ou refuse une campagne avec un motif typé, modère ses textes, corrige un champ, crée ou modifie une campagne pour le compte d'une marque, s'attribue la campagne, annote |
-| **Administrateur INFLUX** (rôle `admin`) | Tout ce qui précède, plus : seconde validation d'une campagne en secteur sensible, dépublication d'autorité, correction d'un champ interne |
+| **Commercial INFLUXX** (rôle `agent`) | Valide ou refuse une campagne avec un motif typé, modère ses textes, corrige un champ, crée ou modifie une campagne pour le compte d'une marque, s'attribue la campagne, annote |
+| **Administrateur INFLUXX** (rôle `admin`) | Tout ce qui précède, plus : seconde validation d'une campagne en secteur sensible, dépublication d'autorité, correction d'un champ interne |
 | **Système** | Contrôle la cohérence des dates et des montants, dérive les tranches de budget, détecte les coordonnées, les montants et les critères interdits dans les textes, ferme les candidatures à échéance, émet les événements de leads |
 | **Brevo / Apollo.io** (externes) | Reçoivent des attributs d'enrichissement du contact annonceur, dans les limites du consentement et du périmètre du Lot 1 |
 
@@ -99,7 +99,7 @@ Quatre raisons d'être, dans cet ordre :
   sans révéler mon budget total, afin de ne pas donner ma position de négociation.
   *Au pilote (D78) : la marque déclare une tranche de budget par créateur, interne ; rien n'est annoncé aux créateurs.*
 - **US4** — En tant qu'**annonceur**, je veux savoir, champ par champ, ce qui est publié et ce qui
-  reste interne à INFLUX, afin de ne pas découvrir après coup qu'une information est visible.
+  reste interne à INFLUXX, afin de ne pas découvrir après coup qu'une information est visible.
 - **US5** — En tant qu'**annonceur**, je veux savoir ce qu'il me manque pour soumettre ma campagne,
   afin de ne pas remplir quarante champs sans savoir lesquels comptent.
 - **US6** — En tant qu'**annonceur**, je veux corriger une faute sur une campagne publiée sans qu'elle
@@ -116,14 +116,14 @@ Quatre raisons d'être, dans cet ordre :
   concerne.
   *Au pilote (D78), « pour combien » se lit « contre quel type de contrepartie » : le montant se négocie avec le commercial.*
 - **US10** — En tant que **créateur**, je veux savoir **ce que je toucherais réellement**, afin de ne
-  jamais découvrir la commission INFLUX après coup.
+  jamais découvrir la commission INFLUXX après coup.
   *Suspendue (D78, après D48) : ce que perçoit le créateur lui est annoncé par son commercial.*
 - **US11** — En tant que **créateur**, je veux connaître les droits d'usage et l'exclusivité demandés
   **avant** de m'intéresser à une campagne, afin de ne pas négocier trois jours pour rien.
 - **US12** — En tant que **créateur**, je veux savoir si un produit m'est envoyé et ce que j'en fais,
   afin de mesurer ce que la collaboration me coûte réellement.
 - **US13** — En tant que **créateur**, je veux savoir qui est la marque derrière la campagne et ce qui
-  a été vérifié par INFLUX, afin de ne pas travailler pour une coquille vide.
+  a été vérifié par INFLUXX, afin de ne pas travailler pour une coquille vide.
 
 ### Commercial et administrateur
 
@@ -237,7 +237,7 @@ participants et au commercial.
 
 **RG12** — **Aucun écran, aucun e-mail et aucune donnée de ce périmètre ne produit un contrat, une
 facture, un encaissement ni un calcul de commission** (**A1**). Une campagne est une **offre
-publiée** : elle n'engage ni la marque, ni le créateur, ni INFLUX. Les seuls montants présents sont la
+publiée** : elle n'engage ni la marque, ni le créateur, ni INFLUXX. Les seuls montants présents sont la
 **fourchette de rémunération par créateur**, la **valeur d'une dotation** et le **budget total
 interne** — tous nommés, tous avec leur devise, tous accompagnés de la mention de RG67. *Au pilote (D78) : la tranche de budget par créateur remplace la
 fourchette, aucun de ces montants n'est servi à un créateur, et la mention « À négocier avec votre commercial »
@@ -304,7 +304,7 @@ domaine, invitation à écrire ou à appeler. Une détection automatique **signa
 publié » (RG90). Le texte reste en brouillon : il n'est ni publié, ni modifié à l'insu de la marque.
 
 > **C'est la première voie de contournement de tout le Lot 3.** Un brief lu par tous les créateurs
-> inscrits qui dit « envoyez votre kit média à partenariats@marque.com » remplace INFLUX par une
+> inscrits qui dit « envoyez votre kit média à partenariats@marque.com » remplace INFLUXX par une
 > boîte de réception, sans qu'aucune règle technique ne soit violée.
 
 **RG22** — **Aucune URL, aucun lien, aucun code à scanner n'est accepté dans un texte de campagne**,
@@ -369,13 +369,13 @@ publiée.** Les deux montants sont affichés **séparément et nommés** : « r�
 
 **RG32** — Dès qu'une campagne prévoit une rémunération **ou** l'envoi d'un produit, elle affiche au
 créateur une **mention fixe** rappelant que la publication devra indiquer son **caractère commercial**
-selon les règles du pays du créateur et de l'audience (**D21**). INFLUX ne rédige pas la mention à la
+selon les règles du pays du créateur et de l'audience (**D21**). INFLUXX ne rédige pas la mention à la
 place du créateur et n'en garantit pas la conformité locale : il rappelle l'obligation (**Q7**).
 
 **RG33** — **Une campagne ne peut pas demander au créateur de dissimuler le caractère commercial de
 sa publication**, ni de présenter un contenu rémunéré comme un avis spontané. Un brief le demandant
 est **refusé** avec le motif typé « demande de dissimulation du caractère commercial ». Ce refus n'est
-pas négociable : il engage la responsabilité d'INFLUX autant que celle de la marque.
+pas négociable : il engage la responsabilité d'INFLUXX autant que celle de la marque.
 
 ### D — Bloc 3 : livrables, droits d'usage et exclusivité
 
@@ -435,7 +435,7 @@ peuvent pas** être « aucun » : la marque ne peut rien faire du contenu qu'ell
 est refusée avec un message qui l'explique.
 
 **RG44** — Le **délai de validation des contenus** est une **condition annoncée**, pas un processus
-outillé : INFLUX ne reçoit, ne stocke et ne valide **aucun livrable** au MVP. La formulation affichée
+outillé : INFLUXX ne reçoit, ne stocke et ne valide **aucun livrable** au MVP. La formulation affichée
 le dit sans ambiguïté (« la marque s'engage à répondre sous … »).
 
 **RG45** — **Aucun fichier n'est attaché à une campagne au MVP** : ni moodboard, ni charte, ni
@@ -507,8 +507,8 @@ plafond de 3 est identique.
 >
 > - **Tranche de budget par créateur** : choisie par la marque dans `reference.price_bands`, dans la devise de la
 >   campagne ; **obligatoire**, sauf nature « dotation seule » (RG63) ; même assiette que RG56 (coût total pour
->   l'annonceur, commission INFLUX incluse) ; libellé côté marque `campaign.budget.bandBrand` (RG109). **Interne** :
->   visible de la marque qui l'a déclarée et des agents INFLUX, **jamais servie au rôle créateur**, pas même vide (même
+>   l'annonceur, commission INFLUXX incluse) ; libellé côté marque `campaign.budget.bandBrand` (RG109). **Interne** :
+>   visible de la marque qui l'a déclarée et des agents INFLUXX, **jamais servie au rôle créateur**, pas même vide (même
 >   contrôle que RG65, absente de l'instantané publié). Elle remplace les lignes « minimum » et « maximum » de RG55,
 >   dont la saisie est suspendue.
 > - **Devise, nature de la rémunération, nombre de créateurs recherchés, budget total interne** : inchangés (RG55,
@@ -538,13 +538,13 @@ créateur, interne (bandeau ci-dessus).* Le bloc « budget » comporte **exactem
 
 **RG56** — *Au pilote (D78) : vaut pour la tranche de budget déclarée ; la comparaison avec le tarif indicatif d'un
 créateur est suspendue.* **La fourchette de rémunération par créateur est le coût total pour l'annonceur,
-commission INFLUX incluse** (`CLAUDE.md` §2). C'est **la même assiette et les mêmes bornes** que le
+commission INFLUXX incluse** (`CLAUDE.md` §2). C'est **la même assiette et les mêmes bornes** que le
 **tarif indicatif d'un créateur** (`07` RG65) et que le **budget indicatif par collaboration** d'une
 marque (`06` RG27). Sans cette identité, les trois valeurs seraient incomparables et tout
 rapprochement, humain comme futur, serait faux.
 
 **RG57** — *Côté créateur, suspendue (D78) ; le libellé côté marque vaut pour la tranche.* Le libellé du champ énonce la consigne **avant** la saisie, côté marque : **« Indiquez ce
-que vous payez au total, commission INFLUX incluse. »** Côté créateur, le même montant est intitulé
+que vous payez au total, commission INFLUXX incluse. »** Côté créateur, le même montant est intitulé
 **« ce que la marque paie au total »**. Les deux libellés sont figés et traduits (RG109).
 
 **RG58** — La **devise est unique par campagne** et **aucune conversion n'est effectuée** (**D27**
@@ -565,7 +565,7 @@ côte à côte**, toujours avec leur devise :
 | Notion | Libellé affiché au créateur | Exemple sur une fourchette 1 000 – 2 000 EUR |
 |---|---|---|
 | **Rémunération par créateur** | « Ce que la marque paie au total » | 1 000 – 2 000 EUR |
-| **Commission INFLUX (35 %)** | « Commission INFLUX : 20 % à la charge de la marque, 15 % à votre charge » | 350 – 700 EUR |
+| **Commission INFLUXX (35 %)** | « Commission INFLUXX : 20 % à la charge de la marque, 15 % à votre charge » | 350 – 700 EUR |
 | **Net créateur estimé** | « Ce que vous percevez, estimation » | environ 650 – 1 300 EUR |
 
 Le net estimé est **issu des bornes nettes du référentiel des tranches couvertes**, jamais d'un calcul
@@ -594,7 +594,7 @@ tranchée (**Q13**). Tant qu'elle ne l'est pas, le produit n'affirme rien.
 **RG64** — *Au pilote (D78) : une tranche de budget estimée, interne, remplace la fourchette estimée.* Si la nature
 est **« affiliation »**, une **fourchette estimée reste obligatoire** : sans
 ordre de grandeur, l'offre est inévaluable et la campagne ne sert à rien. Le mécanisme (taux, durée,
-support de suivi) est décrit dans le brief. INFLUX **ne suit aucune vente** et **ne mesure aucune
+support de suivi) est décrit dans le brief. INFLUXX **ne suit aucune vente** et **ne mesure aucune
 commission d'affiliation** au MVP (**A1**, **Q14**).
 
 **RG65** — *Au pilote (D78), le même contrôle couvre la tranche de budget par créateur.* Le **budget total de la
@@ -691,7 +691,7 @@ interrupteur visible mais inopérant est pire qu'un champ absent. L'activation e
 table**, jamais un déploiement (**Q10**).
 
 **RG80** — La campagne annonce en toutes lettres que **candidater n'ouvre aucune conversation** : une
-candidature est examinée par un commercial INFLUX, qui décide de l'ouverture de la mise en relation
+candidature est examinée par un commercial INFLUXX, qui décide de l'ouverture de la mise en relation
 (**A9**). Laisser croire à un contact direct produirait un abandon massif au premier écran du Lot 4.
 *(RUG-00, D98, 2026-12-07)* L'annonce vit **sur la fiche créateur** (bloc « Pour candidater », avec la mention « À négocier avec
 votre commercial »), au-dessus du bouton de candidature au Lot 4 ; elle n'est plus dans le formulaire de la marque, où l'aperçu
@@ -699,7 +699,7 @@ votre commercial »), au-dessus du bouton de candidature au Lot 4 ; elle n'est p
 
 **RG81** — **Une campagne ne comporte aucun moyen de contacter la marque** : aucun bouton, aucune
 adresse, aucun lien, aucun formulaire externe, aucune coordonnée d'interlocuteur (`06` RG40). Le seul
-geste possible est la candidature, et elle passe par INFLUX.
+geste possible est la candidature, et elle passe par INFLUXX.
 
 **RG82** — **Le nombre de candidatures déjà déposées n'est jamais affiché à un créateur** : ni
 compteur, ni jauge, ni « plus que 3 places ». Il crée une course, décourage les profils solides et
@@ -720,8 +720,8 @@ dans aucun cas** :
 | Motif de refus | L'agent décideur | Traçabilité et statistiques |
 | Demandeur d'un second avis (revue renforcée) | Un agent ou un admin, s'il en demande un | Traçabilité du second avis facultatif (RG85, D84) |
 
-> **Le budget total et la référence interne sont visibles de la marque qui les a saisis et d'INFLUX.
-> Ils ne sont visibles d'aucun créateur.** « Interne » ne veut pas dire « interne à INFLUX » : il veut
+> **Le budget total et la référence interne sont visibles de la marque qui les a saisis et d'INFLUXX.
+> Ils ne sont visibles d'aucun créateur.** « Interne » ne veut pas dire « interne à INFLUXX » : il veut
 > dire « jamais publié ». Au pilote, la **tranche de budget par créateur** suit le même régime (D78, bandeau de §F).
 
 **RG84** — Le **caractère sensible** d'une campagne se lit sur `reference.sectors.is_sensitive`
@@ -763,7 +763,7 @@ chaque motif porte le message envoyé à la marque, dans sa langue :
 
 | Motif | Message à la marque | Ce qu'elle peut faire |
 |---|---|---|
-| Coordonnée directe dans un texte publié | « Votre campagne contient une adresse, un numéro, un lien ou une invitation à vous contacter en dehors d'INFLUX. » | Corriger et resoumettre |
+| Coordonnée directe dans un texte publié | « Votre campagne contient une adresse, un numéro, un lien ou une invitation à vous contacter en dehors d'INFLUXX. » | Corriger et resoumettre |
 | Montant dans un texte publié | « Un montant figure dans votre texte. Les montants se déclarent dans le bloc budget, où ils sont affichés avec la commission. » | Corriger |
 | Lien ou code à scanner | « Les liens ne sont pas acceptés dans une campagne. Votre site figure déjà sur votre profil. » | Retirer |
 | Brief insuffisant | « Votre brief ne permet pas à un créateur de comprendre ce que vous attendez. » | Compléter |
@@ -772,10 +772,10 @@ chaque motif porte le message envoyé à la marque, dans sa langue :
 | Calendrier dépassé ou incohérent | « Les dates de votre campagne ne sont plus valides. » | Corriger |
 | Critère portant sur la personne du créateur | « Votre campagne exprime un critère portant sur la personne du créateur (âge, genre, apparence…). Le ciblage porte sur l'audience, jamais sur le créateur. » | Corriger |
 | Demande de dissimulation du caractère commercial | « Une campagne ne peut pas demander de présenter un contenu rémunéré comme un avis spontané. » | Corriger |
-| Autorisations manquantes en secteur sensible | « Nous n'avons pas pu vérifier vos autorisations pour ce type de produit. » | Contacter INFLUX |
+| Autorisations manquantes en secteur sensible | « Nous n'avons pas pu vérifier vos autorisations pour ce type de produit. » | Contacter INFLUXX |
 | Contenu illicite ou contraire aux CGU | Message dédié selon le cas | Selon le cas |
 | Doublon d'une campagne déjà publiée | « Une campagne identique est déjà publiée. » | Clôturer ou modifier |
-| Autre | Message rédigé par l'agent, en complément d'une explication | Contacter INFLUX |
+| Autre | Message rédigé par l'agent, en complément d'une explication | Contacter INFLUXX |
 
 *Au pilote (D78) : « Montant dans un texte publié » se lit « Un montant figure dans votre texte. Les montants se
 déclarent dans le bloc budget, qui n'est jamais publié. » ; « Budget incohérent » vise la tranche de budget déclarée.*
@@ -888,25 +888,25 @@ livrables. La soumission, elle, reste une action explicite.
 |---|---|---|
 | `campaign.publish.missing` | Il manque {count, plural, one {# information} other {# informations}} pour soumettre votre campagne : {fields}. | {count, plural, one {# piece of information is} other {# pieces of information are}} missing to submit your campaign: {fields}. |
 | `campaign.publish.profileRequired` | Publiez votre profil de marque avant de soumettre une campagne. | Publish your brand profile before submitting a campaign. |
-| `campaign.budget.hintBrand` | Indiquez ce que vous payez au total, commission INFLUX incluse. | Enter the total amount you pay, INFLUX commission included. |
+| `campaign.budget.hintBrand` | Indiquez ce que vous payez au total, commission INFLUXX incluse. | Enter the total amount you pay, INFLUXX commission included. |
 | `campaign.budget.labelCreator` | Ce que la marque paie au total | Total amount paid by the brand |
-| `campaign.budget.net` | Vous percevez environ {min} – {max} {currency}. Commission INFLUX 35 % : 20 % à la charge de la marque, 15 % à votre charge. | You receive approximately {min} – {max} {currency}. INFLUX commission 35%: 20% paid by the brand, 15% paid by you. |
+| `campaign.budget.net` | Vous percevez environ {min} – {max} {currency}. Commission INFLUXX 35 % : 20 % à la charge de la marque, 15 % à votre charge. | You receive approximately {min} – {max} {currency}. INFLUXX commission 35%: 20% paid by the brand, 15% paid by you. |
 | `campaign.budget.notice` | Fourchette indicative pour cette campagne. Elle ne vaut pas engagement : le montant se négocie dans la conversation. | Indicative range for this campaign. It is not a commitment: the amount is negotiated in the conversation. |
 | `campaign.budget.totalInternal` | Votre budget total n'est jamais publié. Seule la fourchette par créateur est visible. | Your total budget is never published. Only the per-creator range is visible. |
-| `campaign.budget.bandBrand` | Tranche de budget par créateur : ce que vous payez au total, commission INFLUX incluse. Seul votre commercial INFLUX la voit. | Budget band per creator: the total amount you pay, INFLUX commission included. Only your INFLUX account manager sees it. |
+| `campaign.budget.bandBrand` | Tranche de budget par créateur : ce que vous payez au total, commission INFLUXX incluse. Seul votre commercial INFLUXX la voit. | Budget band per creator: the total amount you pay, INFLUXX commission included. Only your INFLUXX account manager sees it. |
 | `campaign.budget.negotiate` | À négocier avec votre commercial. | To be negotiated with your account manager. |
-| `campaign.budget.internalPilot` | Votre budget n'est jamais publié : seul votre commercial INFLUX le voit. | Your budget is never published: only your INFLUX account manager sees it. |
+| `campaign.budget.internalPilot` | Votre budget n'est jamais publié : seul votre commercial INFLUXX le voit. | Your budget is never published: only your INFLUXX account manager sees it. |
 | `campaign.usageRights.warning` | Ce que devient votre contenu : cette campagne demande un achat média illimité et mondial. Votre contenu pourra être diffusé sans limite de durée ni de pays. Vérifiez ces conditions avant de vous engager. | What becomes of your content: this campaign requires unlimited worldwide paid media rights. Your content may be used with no time or country limit. Check these conditions before you commit. |
 | `campaign.disclosure.notice` | Cette collaboration est rémunérée ou comporte un produit offert : votre publication devra en indiquer le caractère commercial, selon les règles de votre pays. | This collaboration is paid or includes a gifted product: your post must disclose its commercial nature, according to the rules of your country. |
-| `campaign.application.validationNotice` | Candidater n'ouvre pas de conversation : votre candidature est examinée par un commercial INFLUX. | Applying does not open a conversation: your application is reviewed by an INFLUX account manager. |
+| `campaign.application.validationNotice` | Candidater n'ouvre pas de conversation : votre candidature est examinée par un commercial INFLUXX. | Applying does not open a conversation: your application is reviewed by an INFLUXX account manager. |
 | `campaign.record.noApplication` (Lot 3 seul, retirée au Lot 4) | La candidature n'est pas encore disponible : cette page sert à découvrir la campagne. | Applying is not available yet: this page lets you read the campaign. |
 | `campaign.applications.closed` | Cette campagne n'accepte plus de candidature. | This campaign is no longer accepting applications. |
-| `campaign.status.pending` | Votre campagne est en cours de validation par l'équipe INFLUX. | Your campaign is being reviewed by the INFLUX team. |
+| `campaign.status.pending` | Votre campagne est en cours de validation par l'équipe INFLUXX. | Your campaign is being reviewed by the INFLUXX team. |
 | `campaign.status.pendingWithPublished` | Vos modifications sont en cours de validation. Votre campagne reste visible dans sa version précédente. | Your changes are being reviewed. Your campaign remains visible in its previous version. |
 | `campaign.status.rejected` | Votre campagne n'a pas été publiée : {reason} | Your campaign was not published: {reason} |
 | `campaign.status.paused` | Campagne en pause — les candidatures sont suspendues. | Campaign paused — applications are on hold. |
 | `campaign.sensitive.declaration` | Je déclare détenir les autorisations nécessaires pour promouvoir ce produit dans les pays visés. | I declare that I hold the authorisations required to promote this product in the countries targeted. |
-| `campaign.errors.contactInText` | Votre texte contient ce qui ressemble à une coordonnée directe ou à une invitation à vous contacter hors d'INFLUX. | Your text contains what looks like direct contact details or an invitation to get in touch outside INFLUX. |
+| `campaign.errors.contactInText` | Votre texte contient ce qui ressemble à une coordonnée directe ou à une invitation à vous contacter hors d'INFLUXX. | Your text contains what looks like direct contact details or an invitation to get in touch outside INFLUXX. |
 | `campaign.errors.amountInText` | Un montant figure dans votre texte. Les montants se déclarent dans le bloc budget. | Your text contains an amount. Amounts belong in the budget section. |
 | `campaign.errors.personCriterion` | Le ciblage porte sur l'audience, jamais sur la personne du créateur. | Targeting applies to the audience, never to the creator as a person. |
 | `campaign.errors.datesOrder` | {first} doit précéder {second}. | {first} must come before {second}. |
@@ -1024,11 +1024,11 @@ passent par les tokens (`design-system-influx`).
 | Une décision de refus est contestée | La marque corrige et resoumet ; en cas de désaccord persistant, le réexamen est fait par un agent différent du décideur dès que l'équipe compte deux personnes |
 | Le compte annonceur est supprimé (Lot 1) | Les campagnes sont dépubliées et anonymisées avec le compte ; les mises en relation et leurs horodatages sont conservés sous forme pseudonyme |
 
-### La checklist INFLUX de la skill `feature-spec`
+### La checklist INFLUXX de la skill `feature-spec`
 
 | # | Contrôle | Réponse pour ce document |
 |---|---|---|
-| 1 | **Montants** — montant du contrat, commission INFLUX, net créateur | **Traités explicitement et nommément.** La **fourchette de rémunération par créateur est le coût total pour l'annonceur, commission incluse** (RG56), avec la même assiette et les mêmes bornes que `06` RG27 et `07` RG65. Les trois notions sont nommées côte à côte au créateur (RG60) ; le **net estimé n'est jamais montré à l'annonceur** (RG61) ; **aucune multiplication par un taux dans le code** (RG59). Le **budget total est interne** (RG65), la **dotation est un montant distinct** (RG31), et aucun montant n'est accepté dans les textes libres (RG23). Aucun contrat, aucune facture, aucun encaissement (**A1**, RG12). **Au pilote (D78) : tranche de budget interne, aucun montant servi au créateur (bandeau de §F).** |
+| 1 | **Montants** — montant du contrat, commission INFLUXX, net créateur | **Traités explicitement et nommément.** La **fourchette de rémunération par créateur est le coût total pour l'annonceur, commission incluse** (RG56), avec la même assiette et les mêmes bornes que `06` RG27 et `07` RG65. Les trois notions sont nommées côte à côte au créateur (RG60) ; le **net estimé n'est jamais montré à l'annonceur** (RG61) ; **aucune multiplication par un taux dans le code** (RG59). Le **budget total est interne** (RG65), la **dotation est un montant distinct** (RG31), et aucun montant n'est accepté dans les textes libres (RG23). Aucun contrat, aucune facture, aucun encaissement (**A1**, RG12). **Au pilote (D78) : tranche de budget interne, aucun montant servi au créateur (bandeau de §F).** |
 | 2 | **Traçabilité / contournement** | **Risque de premier rang, traité en RG21 à RG23 et RG81.** Un brief est un texte long lu par tous les créateurs inscrits : aucune coordonnée, aucune URL, aucun code à scanner, aucune pièce jointe (RG45), aucun moyen de contacter la marque depuis la campagne, aucune coordonnée d'interlocuteur (`06` RG40). **Risque résiduel assumé et signalé :** une formulation habile (« notre équipe partenariats répond vite, cherchez-nous ») reste indétectable automatiquement ; la parade est la modération humaine avant publication et le motif de refus dédié. Second risque signalé : **l'interdiction des liens gêne les marques légitimes** et sera contestée (**Q3**) |
 | 3 | **Leads** — ce qui part vers Brevo et Apollo, avec quel consentement | Détaillé en RG103 à RG107 : `campaign.published` à la première publication, attributs **exclusivement en tranches, codes, dates et compteurs**, **un seul attribut nouveau chez Apollo** (« a publié une campagne » + date), **liste explicite de ce qui ne part jamais** (RG106), consentement du Lot 1 relu à la consommation |
 | 4 | **Backoffice** — contrepartie interne | Détaillée en RG83 à RG97 : file dédiée distincte des files de profils, verrou anti-double-traitement, motifs typés, **double validation en secteur sensible**, création et correction pour le compte d'une marque, journalisation nominative, tableau de bord, relance des campagnes sans candidature |
@@ -1184,11 +1184,11 @@ sans emplacement grisé et sans décompte**.
 
 **CA37** — *Au pilote (D78) : le champ « tranche de budget par créateur ».* *Étant donné* le champ de rémunération
 côté marque, *quand* elle le sélectionne, *alors*
-l'aide affiche « Indiquez ce que vous payez au total, commission INFLUX incluse » **avant** la saisie.
+l'aide affiche « Indiquez ce que vous payez au total, commission INFLUXX incluse » **avant** la saisie.
 
 **CA38** — *Suspendu (D48, D78).* *Étant donné* une fourchette de 1 000 à 2 000 EUR, *quand* un créateur consulte la
 campagne, *alors* il lit **les trois notions nommées côte à côte** : ce que la marque paie
-(1 000 – 2 000 EUR), la commission INFLUX 35 % avec ses deux parts, et le net estimé (environ
+(1 000 – 2 000 EUR), la commission INFLUXX 35 % avec ses deux parts, et le net estimé (environ
 650 – 1 300 EUR).
 
 **CA39** — *Étant donné* la même campagne, *quand* **l'annonceur** la consulte, *alors* **aucun net
@@ -1476,19 +1476,19 @@ table**, modifiables sans redéploiement, chaque modification étant journalisé
 
 | # | Question | Hypothèse retenue en attendant | Arbitre | Échéance |
 |---|---|---|---|---|
-| **Q1** | **Affichage du net créateur estimé sur une campagne** : la fourchette est saisie en valeurs exactes, mais les bornes nettes viennent du référentiel des tranches. Est-il acceptable d'afficher un net « environ », dérivé de tranches, à côté d'une fourchette exacte ? L'alternative conservatrice est de n'afficher que la mention « commission INFLUX incluse » | **Oui, net estimé affiché en « environ », issu du référentiel** (RG59, RG60). *Sans objet au pilote : RG59 et RG60 suspendues (D48, D78)* | `expert-paiement-facturation` + `architecte` | **Avant le Lot 3** |
+| **Q1** | **Affichage du net créateur estimé sur une campagne** : la fourchette est saisie en valeurs exactes, mais les bornes nettes viennent du référentiel des tranches. Est-il acceptable d'afficher un net « environ », dérivé de tranches, à côté d'une fourchette exacte ? L'alternative conservatrice est de n'afficher que la mention « commission INFLUXX incluse » | **Oui, net estimé affiché en « environ », issu du référentiel** (RG59, RG60). *Sans objet au pilote : RG59 et RG60 suspendues (D48, D78)* | `expert-paiement-facturation` + `architecte` | **Avant le Lot 3** |
 | **Q2** | **Fourchette exacte ou tranche fermée** pour la rémunération par créateur ? La tranche serait plus cohérente avec la règle d'or ; la fourchette exacte est ce qu'une marque sait faire | **Saisie exacte + tranches dérivées** pour le filtrage et le net estimé (RG59). *Tranchée au pilote par D78 : tranche déclarée par la marque, interne* | `chef-de-projet` + `expert-matching` | Lot 3 |
 | **Q3** | **Faut-il interdire tout lien dans un brief ?** L'interdiction protège le modèle mais gêne des marques légitimes qui veulent montrer une page produit | **Aucun lien au MVP** (RG22). Réexamen possible : autoriser uniquement un chemin du domaine déjà vérifié de la marque | `chef-de-projet` + `expert-ux`, avis de `product-owner` sur le risque | Lot 3 |
 | **Q4** | **Faut-il autoriser une pièce jointe de brief** (moodboard, charte) ? C'est une demande naturelle des marques, et un coût de modération visuel par visuel | **Non au MVP** (RG45). *Tranchée en partie par D99 (2026-12-08) : jusqu'à 3 photos de campagne, facultatives ; moodboard et charte toujours exclus* | `chef-de-projet` + `expert-ux` | Après le pilote |
 | **Q5** | **Critère portant sur la personne du créateur dans un texte** : refus ferme ou simple avertissement ? Le refus protège ; l'avertissement évite un bras de fer sur des formulations ambiguës | **Refus**, hypothèse conservatrice (RG48) | `expert-conformite-rgpd` (**veto**) + juriste | **Avant le Lot 3** |
 | **Q6** | **Liste exacte des secteurs sensibles et procédure de revue renforcée par pays** : les règles de publicité de l'alcool, du jeu, du CBD, de la finance, de la santé et de la crypto diffèrent radicalement d'un pays à l'autre (**D21**) | Liste de sept secteurs (RG84), double validation, déclaration d'autorisations par la marque | `expert-conformite-rgpd` + juristes | Lot 3, puis chaque pays avant son ouverture |
-| **Q7** | **Obligation de divulgation du caractère commercial** quand un produit est envoyé : quel libellé, quelle responsabilité pour INFLUX, quelles règles par pays (**D21**) | Mention fixe rappelant l'obligation, sans rédiger la mention à la place du créateur (RG32) | `expert-conformite-rgpd` (**veto**) + juriste | Lot 3 |
+| **Q7** | **Obligation de divulgation du caractère commercial** quand un produit est envoyé : quel libellé, quelle responsabilité pour INFLUXX, quelles règles par pays (**D21**) | Mention fixe rappelant l'obligation, sans rédiger la mention à la place du créateur (RG32) | `expert-conformite-rgpd` (**veto**) + juriste | Lot 3 |
 | **Q8** | **Bornes numériques des tranches d'audience** (`reference.audience_bands`) : nano, micro, mid, macro, méga sont nommées dans `07` mais leurs bornes ne sont écrites nulle part | À écrire une seule fois, dans le référentiel, et identiques partout (RG50) | `expert-matching` + `product-owner` | **Avant le Lot 3** |
 | **Q9** | **Délai de validation d'une campagne** : 1 jour ouvré (**D39**) et 2 jours ouvrés en revue renforcée. Les horaires couverts et le comportement au-delà restent à écrire | Valeurs de départ ci-contre, **en table** (RG6) | **Fondateur** + `chef-de-projet`, dans **D39** | Lot 3 |
 | **Q10** | **Campagne réservée aux profils vérifiés** : quand l'activer, sachant qu'elle vide les campagnes tant que **D38** n'est pas atteinte (tension identifiée en `08` Q4) | Option **en base, désactivée par paramètre, champ masqué** (RG79) | `chef-de-projet` + **Fondateur** | **Avant l'ouverture de la recherche** |
 | **Q11** | **Plafond de campagnes publiées simultanément par marque** : 10 est-il suffisant pour un annonceur multi-produits ? | **10, en paramètre** (RG15) | `chef-de-projet` | Lot 3 |
 | **Q12** | **Modification substantielle d'une campagne ayant déjà reçu des candidatures** : faut-il notifier les candidats et leur permettre de retirer leur candidature ? | **Oui**, notification et retrait possible (RG7) — à spécifier au Lot 4 | `product-owner` + `chef-de-projet` | Lot 4 |
 | **Q13** | **Une collaboration en dotation seule entre-t-elle dans l'assiette de la commission ?** Le produit n'affirme rien tant que la réponse n'est pas écrite | **Aucune commission affichée ni suggérée sur une dotation** (RG63) | **Fondateur** + `expert-paiement-facturation` | Avant le Lot 4 |
-| **Q14** | **Affiliation** : sans suivi des ventes dans l'application (**A1**), que publie-t-on d'exploitable ? Une fourchette estimée est-elle honnête ? | **Fourchette estimée obligatoire**, mécanisme décrit dans le brief, aucun suivi par INFLUX (RG64). *Au pilote : tranche estimée, interne (D78)* | `expert-paiement-facturation` + **Fondateur** | Lot 3 |
+| **Q14** | **Affiliation** : sans suivi des ventes dans l'application (**A1**), que publie-t-on d'exploitable ? Une fourchette estimée est-elle honnête ? | **Fourchette estimée obligatoire**, mécanisme décrit dans le brief, aucun suivi par INFLUXX (RG64). *Au pilote : tranche estimée, interne (D78)* | `expert-paiement-facturation` + **Fondateur** | Lot 3 |
 | **Q15** | **Faut-il afficher au créateur le nombre de candidatures déjà déposées ?** L'afficher crée une course ; le cacher prive le créateur d'une information utile | **Non affiché** (RG82) | `product-owner` + `expert-ux` | Lot 4 |
 | **Q16** | **(D78) Rangement de la tranche de budget déclarée** : `04` §5.4 exige une fourchette exacte à la publication (`campaigns_cash_range_required`) et n'a pas de colonne de tranche choisie (écart 13) ; que faire d'une devise sans tranche ? | Tranche portée par `campaigns.campaign_price_bands`, contrainte reformulée sur sa présence, fourchette exacte laissée vide ; devise sans tranche : soumission refusée, anomalie au backoffice | `expert-database` sous `architecte` | **Tranchée (`archives/jalons/l3b/modele.md`, L3B-A, 2026-11-13)** : tranche en colonne `per_creator_budget_band_code` (clé `(currency, code)`), sans `campaign_price_bands` tant que D78 tient ; devise sans tranche : soumission refusée (`budget_band`) |

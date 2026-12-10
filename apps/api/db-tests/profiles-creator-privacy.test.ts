@@ -35,7 +35,7 @@ const agentA = accountIdOf("agent", "a");
 /** A notice of the shape apps/api renders (an object with the 15 keys of the file). */
 const NOTICE = {
   language: "en",
-  title: "Your data held by INFLUX",
+  title: "Your data held by INFLUXX",
   categories: Object.fromEntries(
     DATA_EXPORT_CATEGORIES.map((key) => [key, `Purpose of ${key}`]),
   ),
@@ -475,7 +475,7 @@ describe("L2D-D14: the creator profile in the export (art. 15, 15 RG81)", () => 
       created_at: expect.stringMatching(/Z$/),
       updated_at: expect.stringMatching(/Z$/),
     });
-    // RG119: every entry and confirmation, the agent's row last, shown as INFLUX
+    // RG119: every entry and confirmation, the agent's row last, shown as INFLUXX
     const history = profile.metrics_history as Row[];
     expect(history.length).toBeGreaterThanOrEqual(3);
     expect(history.at(-1)).toEqual({
@@ -486,7 +486,7 @@ describe("L2D-D14: the creator profile in the export (art. 15, 15 RG81)", () => 
       figures_source: "agent_observed",
       confirmed: true,
       recorded_at: expect.stringMatching(/Z$/),
-      recorded_by: "INFLUX",
+      recorded_by: "INFLUXX",
     });
     expect(
       history.slice(0, -1).every((row) => row.recorded_by === "self"),

@@ -31,7 +31,7 @@ const TEXT = {
   dialogTitle: "Confirmation de démonstration",
   messageWarning: "À vérifier : le texte cite un lien.",
   seen: "Vu par la marque.",
-  zone: "Visible de INFLUX seulement",
+  zone: "Visible de INFLUXX seulement",
   zoneBody: "Commentaire interne de démonstration.",
   panelBody: "Contenu replié.",
   open: "Ouvrir le dialogue",

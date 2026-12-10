@@ -1,6 +1,6 @@
 ---
 name: jalon-prepare
-description: Prépare un jalon INFLUX (D77) — fiche contrat, un prompt par commit et la table d'exécution run.md (ordre, modèle, effort, état), à partir du plan du lot ou d'une source citée, puis s'arrête pour la validation du fondateur. Invocation manuelle seulement.
+description: Prépare un jalon INFLUXX (D77) — fiche contrat, un prompt par commit et la table d'exécution run.md (ordre, modèle, effort, état), à partir du plan du lot ou d'une source citée, puis s'arrête pour la validation du fondateur. Invocation manuelle seulement.
 disable-model-invocation: true
 argument-hint: "<id> [source : chemin et section] [force]"
 ---

@@ -24,7 +24,7 @@ type CampaignTranslator = ReturnType<typeof useTranslations<"campaign">>;
 
 /**
  * What the review says of a brand profile that is not published (D86 (3), E07-Q16): `unpublished` for a draft or a
- * refused profile (the promise and the way to complete it), `pending` while INFLUX reads it (the promise, no way),
+ * refused profile (the promise and the way to complete it), `pending` while INFLUXX reads it (the promise, no way),
  * `suspended` in neutral words (no reason, no way); null when the profile is published or not read yet (the button
  * stays: the API refuses all the same, CA2).
  */
@@ -166,7 +166,7 @@ function workOf({ t, draft, options, formatLabel }: CampaignRecapInput) {
       t("preview.rows.exclusivity"),
       labelOf(options.exclusivities, draft.exclusivity),
     ),
-    // E07-Q20: the review time of the creator's content, required at step 2 (not INFLUX's own delay).
+    // E07-Q20: the review time of the creator's content, required at step 2 (not INFLUXX's own delay).
     ...answer(
       t("preview.rows.contentReviewDelay"),
       labelOf(options.reviewDelays, draft.contentReviewDelay),

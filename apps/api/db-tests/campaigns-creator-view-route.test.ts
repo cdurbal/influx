@@ -9,7 +9,7 @@
 // VALUE in the body and the headers of the answer: none is there, not even as an empty key. A
 // campaign of another brand, an identifier nobody holds and a creator get the answer of a route that
 // does not exist (T14). Accounts COMMITTED through campaign-routes-kit.ts; the published state and
-// the badge are written by the migration role, as a decision of INFLUX would.
+// the badge are written by the migration role, as a decision of INFLUXX would.
 import { createHash, randomUUID } from "node:crypto";
 import type { CampaignResponse } from "@influx/contracts/campaign";
 import {

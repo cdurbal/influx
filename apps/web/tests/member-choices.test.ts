@@ -217,7 +217,7 @@ describe("RUB-T6: the internal zone (C24)", () => {
     const markup = html(
       createElement(
         InternalZone,
-        { title: "Visible by INFLUX only", id: "z" },
+        { title: "Visible by INFLUXX only", id: "z" },
         createElement("p", null, "inside"),
       ),
     );
@@ -227,7 +227,7 @@ describe("RUB-T6: the internal zone (C24)", () => {
     expect(markup).toMatch(/<svg[^>]*aria-hidden="true"/);
     expect(markup).toContain("border-dashed");
     expect(markup).toContain("border-border-strong");
-    expect(markup).toContain("Visible by INFLUX only");
+    expect(markup).toContain("Visible by INFLUXX only");
     expect(markup).toContain("inside");
   });
 });

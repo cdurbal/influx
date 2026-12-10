@@ -1,6 +1,6 @@
 "use client";
 
-// Queue 9, « sélection par l'équipe INFLUX » (docs/mvp/10 RG61, RG84; 15 RG26 to RG28, RG33, RG34, C5, AL23; 17b
+// Queue 9, « sélection par l'équipe INFLUXX » (docs/mvp/10 RG61, RG84; 15 RG26 to RG28, RG33, RG34, C5, AL23; 17b
 // §2.7, I13; jalons/l3g/modele.md §5, §8; L3G-13): the columns of the queue on the template of the lists. The list
 // shows the brand, the campaign of origin, the language, the deadline frozen at the deposit and the lock: never
 // the message nor the criteria of the brand (the screen of the request serves them to the holder, logged), no

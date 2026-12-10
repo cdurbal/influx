@@ -16,7 +16,7 @@
 //   its address read by privacy.read_erasure_notification_subject()), the closure on its messageId.
 // - L3B-T7 (0306): the campaigns in the export and the erasure (l3b/modele.md §7).
 // - L3C-T5 (0310): the entries of queue 7, the snapshots and the interventions of an agent in the
-//   export and the erasure; the decisions of INFLUX on the campaigns in the activity log (L3BS-5).
+//   export and the erasure; the decisions of INFLUXX on the campaigns in the activity log (L3BS-5).
 // - L3D-T2 (0314): the creator's reads of the open campaigns in the export and the erasure
 //   (l3d/modele.md §6).
 // - L3E-T5 (0318): the brand's searches and shortlists, the blocks a member posed in the export,
@@ -80,7 +80,7 @@ const CATEGORIES = [
 /** A notice of the shape apps/api renders (an object with the same 15 keys). */
 const NOTICE = {
   language: "en",
-  title: "Your data held by INFLUX",
+  title: "Your data held by INFLUXX",
   categories: Object.fromEntries(
     CATEGORIES.map((key) => [key, `Purpose and retention of ${key}`]),
   ),
@@ -1296,14 +1296,14 @@ describe("privacy.execute_request(): access (runbook §4)", () => {
     ]);
     expect(data.brevo_events).toEqual([]);
     expect(data.terms_acceptances).toEqual([]);
-    // the activity log: code, date, actor (self or INFLUX), never a payload
+    // the activity log: code, date, actor (self or INFLUXX), never a payload
     const approved = (data.activity_log as Row[]).find(
       (line) => line.code === "privacy.execution_approved",
     );
     expect(approved).toEqual({
       code: "privacy.execution_approved",
       occurred_at: expect.any(String),
-      actor: "INFLUX",
+      actor: "INFLUXX",
     });
     // RG81: nothing of the stranger; never a digest, never the stack
     for (const absent of [
@@ -4633,7 +4633,7 @@ describe("L3B-T7 the campaigns of 0303 to 0305 in the export and the erasure (03
   });
 });
 
-/** The texts of INFLUX on a campaign, never exported, emptied by the erasure (0310). */
+/** The texts of INFLUXX on a campaign, never exported, emptied by the erasure (0310). */
 const L3C_COMMENT = "t8-l3c internal comment of the agent";
 const L3C_OPINION = "t8-l3c reasoned opinion of the first reviewer";
 const L3C_MESSAGE = "t8-l3c message to the brand about its refusal";
@@ -4864,7 +4864,7 @@ describe("L3C-T5 the entries, snapshots and interventions in the export and the 
     }
   });
 
-  it("serves the decisions of INFLUX on the campaigns in the activity log, actor INFLUX, no payload (L3BS-5); campaign.first_reviewed stays out (excluded_third_party)", async () => {
+  it("serves the decisions of INFLUXX on the campaigns in the activity log, actor INFLUXX, no payload (L3BS-5); campaign.first_reviewed stays out (excluded_third_party)", async () => {
     const outcome = await scenario(async (tx) => {
       const member = await newMember(tx, "advertiser");
       const stranger = await newMember(tx, "advertiser");
@@ -4906,12 +4906,12 @@ describe("L3C-T5 the entries, snapshots and interventions in the export and the 
       {
         code: "campaign.corrected",
         occurred_at: expect.stringMatching(/Z$/),
-        actor: "INFLUX",
+        actor: "INFLUXX",
       },
       {
         code: "campaign.paused",
         occurred_at: expect.stringMatching(/Z$/),
-        actor: "INFLUX",
+        actor: "INFLUXX",
       },
     ]);
     expect(outcome.content.includes("campaign.first_reviewed")).toBe(false);
@@ -5332,7 +5332,7 @@ async function giveBlockReason(tx: Tx): Promise<void> {
     on conflict (code) do nothing`;
 }
 
-/** A block of the pair, posed by a side (the brand, the creator, or INFLUX through an admin). */
+/** A block of the pair, posed by a side (the brand, the creator, or INFLUXX through an admin). */
 async function giveBlock(
   tx: Tx,
   brand: string,
@@ -5647,7 +5647,7 @@ describe("L3E-T5 the creator search and the blocks in the export and the erasure
     }
   });
 
-  it("L3E-T5 leaves out of a member's export every block posed against it, by the other party or by INFLUX, its reason and comment, and block.* of its activity log (RG30, L3A-T5)", async () => {
+  it("L3E-T5 leaves out of a member's export every block posed against it, by the other party or by INFLUXX, its reason and comment, and block.* of its activity log (RG30, L3A-T5)", async () => {
     const outcome = await scenario(async (tx) => {
       await giveBlockReason(tx);
       const brand = await newMember(tx, "advertiser");
@@ -5655,7 +5655,7 @@ describe("L3E-T5 the creator search and the blocks in the export and the erasure
       const blocker = await newCreatorWithAlias(tx);
       const other = await newCreatorWithAlias(tx);
       const otherBrand = await newMember(tx, "advertiser");
-      // another creator blocks the brand; INFLUX blocks the brand with a third creator and the pair
+      // another creator blocks the brand; INFLUXX blocks the brand with a third creator and the pair
       // of the two members exported; another brand blocks the creator
       await giveBlock(
         tx,

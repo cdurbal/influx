@@ -15,10 +15,10 @@
     "createFailed": "The campaign could not be created. Try again in a moment.",
     "empty": {
       "title": "Your first campaign",
-      "text": "A campaign describes what you offer to creators. It saves as you go; an INFLUX account manager reviews it before it opens.",
+      "text": "A campaign describes what you offer to creators. It saves as you go; an INFLUXX account manager reviews it before it opens.",
       "offer": "The offer and the work expected",
-      "audience": "The creators you aim at and your budget, which stays between you and INFLUX",
-      "calendar": "The calendar, then sending it to INFLUX",
+      "audience": "The creators you aim at and your budget, which stays between you and INFLUXX",
+      "calendar": "The calendar, then sending it to INFLUXX",
       "duration": "About {minutes, number} minutes."
     },
     "untitled": "Untitled campaign",
@@ -30,7 +30,7 @@
     },
     "row": {
       "missing": "{count, plural, one {# detail missing} other {# details missing}}",
-      "pending": "being reviewed by an INFLUX account manager",
+      "pending": "being reviewed by an INFLUXX account manager",
       "until": "applications until {date}",
       "paused": "applications on hold",
       "reason": "Reason: {reason}",
@@ -42,7 +42,7 @@
       "actionLabel": "Delete the campaign {title}",
       "title": "Delete this campaign?",
       "lead": "“{title}” leaves your campaigns: you will no longer be able to open or change it. Deleting is final.",
-      "pending": "It is being reviewed: it also leaves the review of your INFLUX account manager.",
+      "pending": "It is being reviewed: it also leaves the review of your INFLUXX account manager.",
       "cancel": "Cancel",
       "confirm": "Delete",
       "busy": "Deleting…",
@@ -50,7 +50,7 @@
       "failed": "The campaign could not be deleted. Try again in a moment.",
       "notAllowed": "This campaign can no longer be deleted: its state has changed. Reload the page to see it."
     },
-    "draftHint": "A draft stays yours until you send it to INFLUX: no creator sees it.",
+    "draftHint": "A draft stays yours until you send it to INFLUXX: no creator sees it.",
     "profile": {
       "unpublished": "You can prepare your campaigns right now. You will be able to have them validated once your brand profile is published.",
       "complete": "Complete my brand profile",
@@ -76,7 +76,7 @@
     "closed": "Applications closed",
     "empty": {
       "title": "No open campaign for now.",
-      "text": "Complete your profile: it is what an INFLUX account manager looks at when matching a brand with a creator.",
+      "text": "Complete your profile: it is what an INFLUXX account manager looks at when matching a brand with a creator.",
       "profileLink": "Go to my profile"
     },
     "unavailable": "We cannot show the campaigns right now. Please try again in a few minutes.",
@@ -101,7 +101,7 @@
     "warning": "What becomes of your content: this campaign requires unlimited worldwide paid media rights. Your content may be used with no time or country limit. Check these conditions before you commit."
   },
   "disclosure": {
-    "notice": "Your post must state that it is commercial, under the rules of your country and of your audience's. INFLUX reminds you of this obligation without guaranteeing local compliance."
+    "notice": "Your post must state that it is commercial, under the rules of your country and of your audience's. INFLUXX reminds you of this obligation without guaranteeing local compliance."
   },
   "record": {
     "campaign": "The campaign",
@@ -184,7 +184,7 @@
     "back": "Campaign “{title}”",
     "glance": {
       "title": "At a glance",
-      "badgeTerm": "INFLUX check",
+      "badgeTerm": "INFLUXX check",
       "campaigns": "{count, plural, one {open campaign} other {open campaigns}}",
       "size": "Size"
     },
@@ -222,7 +222,7 @@
       "exclusivity": "Exclusivity",
       "nonMonetary": "Non-monetary compensation",
       "contactRole": "Your contact person's role",
-      "terms": "Financial terms are negotiated with your INFLUX account manager, who organises the introduction."
+      "terms": "Financial terms are negotiated with your INFLUXX account manager, who organises the introduction."
     },
     "aside": {
       "label": "The brand's campaigns",
@@ -233,12 +233,12 @@
       "see": "See its campaigns",
       "seeShort": "See"
     },
-    "noContact": "You do not contact the brand directly: your INFLUX account manager organises the introduction.",
+    "noContact": "You do not contact the brand directly: your INFLUXX account manager organises the introduction.",
     "completeProfile": "Complete my profile"
   },
   "publish": {
     "busy": "Sending…",
-    "sensitiveNotice": "This product category calls for a closer review by INFLUX before the campaign opens to creators.",
+    "sensitiveNotice": "This product category calls for a closer review by INFLUXX before the campaign opens to creators.",
     "declarationRequired": "Tick this declaration to send the campaign.",
     "unavailable": "The campaign could not be sent right now. Try again in a moment.",
     "unsaved": "Your last entry is not saved yet. Wait for the save to finish, then send again.",
@@ -247,14 +247,14 @@
     "profileRequired": "Publish your brand profile before sending a campaign."
   },
   "budget": {
-    "bandBrand": "Budget band per creator: the total amount you pay, INFLUX commission included. Only your INFLUX account manager sees it.",
+    "bandBrand": "Budget band per creator: the total amount you pay, INFLUXX commission included. Only your INFLUXX account manager sees it.",
     "negotiate": "To be negotiated with your account manager.",
-    "internalPilot": "Your budget is never published: only your INFLUX account manager sees it.",
+    "internalPilot": "Your budget is never published: only your INFLUXX account manager sees it.",
     "giftOnly": "Gifted product only: no budget band is asked. The value of the product is entered in this box.",
     "chooseCurrency": "Choose the currency first."
   },
   "application": {
-    "validationNotice": "Applying does not open a conversation: the application is reviewed by an INFLUX account manager."
+    "validationNotice": "Applying does not open a conversation: the application is reviewed by an INFLUXX account manager."
   },
   "status": {
     "label": {
@@ -265,16 +265,16 @@
       "closed": "Closed",
       "rejected": "To correct"
     },
-    "draft": "Draft saved automatically. No creator sees it until you send it to INFLUX.",
-    "pending": "Your campaign is being reviewed by the INFLUX team.",
+    "draft": "Draft saved automatically. No creator sees it until you send it to INFLUXX.",
+    "pending": "Your campaign is being reviewed by the INFLUXX team.",
     "published": "Your campaign is published: creators can read it.",
     "paused": "Campaign paused — applications are on hold.",
     "closed": "This campaign is closed.",
     "rejected": "Your campaign was not published: {reason}",
-    "rejectedNoReason": "Your campaign was not published. Correct it, then send it to INFLUX again."
+    "rejectedNoReason": "Your campaign was not published. Correct it, then send it to INFLUXX again."
   },
   "rejection": {
-    "contact_in_text": "Your campaign contains an address, a number, a link or an invitation to contact you outside INFLUX.",
+    "contact_in_text": "Your campaign contains an address, a number, a link or an invitation to contact you outside INFLUXX.",
     "amount_in_text": "An amount appears in your text. Amounts are declared in the budget block, which is never published.",
     "link_in_text": "Links are not accepted in a campaign. Your website is already on your profile.",
     "brief_insufficient": "Your brief does not let a creator understand what you expect.",
@@ -286,12 +286,12 @@
     "concealed_advertising": "A campaign cannot ask for paid content to be presented as a spontaneous opinion.",
     "duplicate": "An identical campaign is already published.",
     "sensitive_authorizations_missing": "We could not verify your authorisations for this type of product.",
-    "illicit_content": "Your campaign cannot be published: it is contrary to the law or to the INFLUX terms of use. The message from the INFLUX team:",
-    "other": "Your campaign could not be published as it stands. The message from the INFLUX team:"
+    "illicit_content": "Your campaign cannot be published: it is contrary to the law or to the INFLUXX terms of use. The message from the INFLUXX team:",
+    "other": "Your campaign could not be published as it stands. The message from the INFLUXX team:"
   },
   "refusal": {
-    "fix": "Correct your campaign from your INFLUX space, then submit it again.",
-    "contact": "To discuss it, contact INFLUX from the help on the sign-in screen."
+    "fix": "Correct your campaign from your INFLUXX space, then submit it again.",
+    "contact": "To discuss it, contact INFLUXX from the help on the sign-in screen."
   },
   "lifecycle": {
     "published": "Your campaign is visible to creators. Paused, it no longer accepts applications; conversations already open are not affected.",
@@ -314,9 +314,9 @@
     "failed": {
       "unavailable": "This action could not be done. Try again in a moment.",
       "notAllowed": "This action is no longer possible: the campaign changed state. Its current state is shown.",
-      "pausedByInflux": "This campaign was paused by the INFLUX team: only it can resume it. Contact it from the help on the sign-in screen."
+      "pausedByInflux": "This campaign was paused by the INFLUXX team: only it can resume it. Contact it from the help on the sign-in screen."
     },
-    "pausedByInflux": "Your campaign is paused: INFLUX paused it. It no longer accepts applications.",
+    "pausedByInflux": "Your campaign is paused: INFLUXX paused it. It no longer accepts applications.",
     "pausedNoOrigin": "Your campaign is paused: it no longer accepts applications."
   },
   "form": {
@@ -342,7 +342,7 @@
       },
       "4": {
         "title": "The budget",
-        "lead": "The product you send, then your budget, which stays between you and INFLUX. About {minutes, number} min."
+        "lead": "The product you send, then your budget, which stays between you and INFLUXX. About {minutes, number} min."
       },
       "5": {
         "title": "Calendar and application",
@@ -356,7 +356,7 @@
       "review": "Content review",
       "audience": "Audience aimed at"
     },
-    "internalNotice": "This box is never published: only you and your INFLUX account manager see it."
+    "internalNotice": "This box is never published: only you and your INFLUXX account manager see it."
   },
   "wizard": {
     "title": "Creating your campaign",
@@ -386,7 +386,7 @@
   },
   "preview": {
     "title": "What a creator sees",
-    "banner": "Preview: this is your campaign as a creator would see it, exactly as INFLUX presents it to them. Nothing is sent or published from this page.",
+    "banner": "Preview: this is your campaign as a creator would see it, exactly as INFLUXX presents it to them. Nothing is sent or published from this page.",
     "back": "Back to the campaign",
     "loading": "Loading the preview…",
     "unavailable": "We can't show this preview right now. Please try again in a few minutes.",
@@ -524,7 +524,7 @@
     },
     "productValueBand": {
       "label": "Value of the product sent",
-      "help": "As a band, never an exact value. Only your INFLUX account manager sees it."
+      "help": "As a band, never an exact value. Only your INFLUXX account manager sees it."
     },
     "creatorKeepsProduct": {
       "label": "Does the creator keep the product?",
@@ -558,7 +558,7 @@
     },
     "contentReviewDelay": {
       "label": "Time to review the content",
-      "help": "You commit to answer within this time. INFLUX does not receive or validate any deliverable."
+      "help": "You commit to answer within this time. INFLUXX does not receive or validate any deliverable."
     },
     "audienceCountries": {
       "label": "Countries aimed at",
@@ -579,7 +579,7 @@
     },
     "audienceAgeBands": {
       "label": "Age bands of the audience",
-      "help": "No band under 18: INFLUX does not open this subject."
+      "help": "No band under 18: INFLUXX does not open this subject."
     },
     "audienceGender": {
       "label": "Gender split of the audience",
@@ -634,7 +634,7 @@
     "required": "To fill in or correct before sending the campaign."
   },
   "errors": {
-    "contactInText": "Your text contains what looks like direct contact details or an invitation to get in touch outside INFLUX.",
+    "contactInText": "Your text contains what looks like direct contact details or an invitation to get in touch outside INFLUXX.",
     "linkInText": "Your text contains what looks like a link. Links are not accepted in a campaign: your brand's domain is already on your profile.",
     "amountInText": "Your text contains an amount. Amounts belong in the budget section.",
     "datesOrder": "{first} must come before {second}.",
@@ -736,7 +736,7 @@
     },
     "count": "{count, plural, =0 {No photo uploaded} one {# photo uploaded} other {# photos uploaded}} of 3",
     "full": "You have uploaded 3 photos, the maximum: remove one to change it.",
-    "notice": "The photos are reviewed with the campaign by the INFLUX team. Show no contact details and no price in them.",
+    "notice": "The photos are reviewed with the campaign by the INFLUXX team. Show no contact details and no price in them.",
     "help": "PNG, JPEG or WebP, 8 MB at most, 320 px at least on the longest side. The hidden information of the file (place, device) is removed on upload.",
     "close": "Close",
     "retry": "Try the upload again",
@@ -771,7 +771,7 @@
   },
   "review": {
     "title": "Review and send",
-    "lead": "Read your campaign through. An INFLUX account manager reviews it before it opens to creators.",
+    "lead": "Read your campaign through. An INFLUXX account manager reviews it before it opens to creators.",
     "profile": {
       "unpublished": "You will be able to have this campaign validated once your profile is published.",
       "complete": "Complete my brand profile",
@@ -793,7 +793,7 @@
     "productLine": "{sent, select, yes {Product sent, {keeps, select, yes {kept by the creator} other {to be returned by the creator}}, {shipping, select, brand {shipping at your cost} other {shipping at the creator's cost}}} other {No product sent}}",
     "perCreator": "{band} per creator",
     "creatorsCount": "{count, plural, one {# creator} other {# creators}}",
-    "internalLegend": "Lines marked “Internal” are never published: only you and your INFLUX account manager see them.",
+    "internalLegend": "Lines marked “Internal” are never published: only you and your INFLUXX account manager see them.",
     "dates": {
       "applications": "Applications",
       "delivery": "Delivery",
@@ -803,17 +803,17 @@
       "unspecified": "not specified"
     },
     "toComplete": "To complete: {field}",
-    "send": "Send to INFLUX for review",
+    "send": "Send to INFLUXX for review",
     "back": "Back to step 5",
     "afterSend": "Once sent, the campaign can no longer be edited during the review.",
     "draftKept": "Your draft stays saved and editable."
   },
   "sent": {
     "at": "Sent today at {time}",
-    "text": "Your campaign has been sent to INFLUX. An account manager reviews it; you will receive an e-mail when it opens or if it needs correcting.",
+    "text": "Your campaign has been sent to INFLUXX. An account manager reviews it; you will receive an e-mail when it opens or if it needs correcting.",
     "next": {
       "title": "What happens next",
-      "review": "An INFLUX account manager reviews the campaign: title, summary, brief and budget.",
+      "review": "An INFLUXX account manager reviews the campaign: title, summary, brief and budget.",
       "open": "Once approved, it opens to creators and appears in their feed until {date}."
     },
     "searchLink": "Look for creators in the meantime",
@@ -823,29 +823,29 @@
     "publishedOn": "published on {date}",
     "sentOn": "sent on {date} at {time}",
     "reviewedOn": "reviewed on {date} by your account manager",
-    "pending": "An INFLUX account manager is reviewing it; you will receive an e-mail when it opens or if it needs correcting. While it is under review, it can no longer be edited.",
+    "pending": "An INFLUXX account manager is reviewing it; you will receive an e-mail when it opens or if it needs correcting. While it is under review, it can no longer be edited.",
     "rejectedLead": "Your campaign was not published:",
     "fix": "Correct my campaign",
     "fixShort": "Correct",
     "history": {
       "title": "History",
       "created": "You created the campaign.",
-      "sent": "You sent the campaign to INFLUX for review.",
-      "published": "Your INFLUX account manager published the campaign.",
+      "sent": "You sent the campaign to INFLUXX for review.",
+      "published": "Your INFLUXX account manager published the campaign.",
       "rejected": "Your account manager asked for a correction to the campaign.",
       "paused": "You paused the campaign.",
-      "pausedByInflux": "INFLUX paused the campaign.",
+      "pausedByInflux": "INFLUXX paused the campaign.",
       "closed": "You closed the campaign."
     },
     "aside": {
       "caption": "of applications, until {date}",
       "since": "since {date}",
-      "toCorrect": "then to send back to INFLUX",
-      "review": "reviewed by an INFLUX account manager"
+      "toCorrect": "then to send back to INFLUXX",
+      "review": "reviewed by an INFLUXX account manager"
     },
     "follow": {
       "title": "Follow-up",
-      "who": "Your INFLUX account manager",
+      "who": "Your INFLUXX account manager",
       "text": "The financial terms of this campaign are negotiated with them."
     },
     "search": "Look for creators",

@@ -8,7 +8,7 @@ Clés dans `apps/web/src/locales/{fr,en}/creator-search.json` (espace `creatorSe
 | Élément | FR exact | EN | Clé existante ou « nouvelle » |
 |---|---|---|---|
 | S01 | Créateurs | Creators | `page.title` |
-| S02 | Demander une sélection à l'équipe INFLUX | Ask the INFLUX team for a selection | `request.link` |
+| S02 | Demander une sélection à l'équipe INFLUXX | Ask the INFLUXX team for a selection | `request.link` |
 | S03 | Critères de recherche | Search criteria | `filters.title` |
 | S04, S36 | Filtres | Filters | `filters.open` |
 | S06 | Pays d'audience : {pays} | Audience country: {country} | `criteria.country` |
@@ -39,7 +39,7 @@ Clés dans `apps/web/src/locales/{fr,en}/creator-search.json` (espace `creatorSe
 | S29 | Page suivante ; Pages de résultats | Next page ; Pages of results | `results.next`, `results.pager` |
 | S31 | Recherche en cours… | Searching… | `results.loading` |
 | S32 | Votre recherche est trop précise pour être affichée. | Your search is too narrow to be displayed. | `tooNarrow.title` |
-| S32 | Élargissez un critère, ou demandez une sélection à l'équipe INFLUX. | Widen a criterion, or ask the INFLUX team for a selection. | `tooNarrow.text` |
+| S32 | Élargissez un critère, ou demandez une sélection à l'équipe INFLUXX. | Widen a criterion, or ask the INFLUXX team for a selection. | `tooNarrow.text` |
 | S33 | Retirer la part d'audience | Remove the share of the audience | `tooNarrow.loosen` (autres : `tooNarrow.remove`) |
 | S34, S35 | Demander une sélection | Request a selection | `meta.request` (titre d'onglet) : nouvelle clé de lien |
 | S35 | Ma sélection | My selection | `list.title` |

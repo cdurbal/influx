@@ -1,9 +1,9 @@
 ---
 name: feature-spec
-description: Transformer un besoin exprimé en langage courant en spécification fonctionnelle INFLUX exploitable — user stories, règles de gestion numérotées, cas limites, critères d'acceptation. À utiliser avant tout développement d'une nouvelle fonctionnalité, et chaque fois qu'une demande est trop vague pour être implémentée sans supposer.
+description: Transformer un besoin exprimé en langage courant en spécification fonctionnelle INFLUXX exploitable — user stories, règles de gestion numérotées, cas limites, critères d'acceptation. À utiliser avant tout développement d'une nouvelle fonctionnalité, et chaque fois qu'une demande est trop vague pour être implémentée sans supposer.
 ---
 
-# Spécifier une fonctionnalité INFLUX
+# Spécifier une fonctionnalité INFLUXX
 
 Objectif : produire un document qu'un développeur implémente sans deviner, qu'un testeur vérifie
 sans interpréter, et que le fondateur relit sans formation technique.
@@ -49,12 +49,12 @@ Parcours systématiquement :
 - [ ] Utilisateur qui abandonne en cours de parcours
 - [ ] Annulation ou retour en arrière après validation
 
-## Étape 5 — Passer la checklist INFLUX
+## Étape 5 — Passer la checklist INFLUXX
 
 Contrôles spécifiques au projet, à faire à chaque spécification :
 
 - [ ] **Montants** : est-il précisé partout s'il s'agit du montant du contrat, de la commission
-      INFLUX (35 %) ou du net créateur ?
+      INFLUXX (35 %) ou du net créateur ?
 - [ ] **Traçabilité** : la fonctionnalité permet-elle aux parties de se retrouver hors
       plateforme ? Si oui, c'est un risque business à signaler.
 - [ ] **Leads** : y a-t-il collecte de coordonnées ? Que part-il vers Brevo et Apollo, avec quel

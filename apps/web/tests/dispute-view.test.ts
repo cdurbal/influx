@@ -1,6 +1,6 @@
 // What the screens of a creator's contests show (docs/mvp/08 RG10, RG19, RG73, RG77, CA52, CA53;
 // jalons/l2f/modele.md §1 points 5, 7 to 9, l2f/textes.md; commit 17): the decisions a row offers to
-// contest, what a withdrawal says (INFLUX's apologies for its own error), the body of a contest and what a
+// contest, what a withdrawal says (INFLUXX's apologies for its own error), the body of a contest and what a
 // refused call means, the outcome sentence, and the translation files against the annex, mot pour mot, in
 // both languages. Pure functions and files, no browser.
 import {
@@ -225,23 +225,23 @@ describe("what a withdrawal says (08 RG73, l2f/textes.md « Retrait »)", () => 
     ).toBeNull();
   });
 
-  it("writes every reason of the list in both languages, INFLUX's apologies for its own error and no accusation (RG73)", () => {
+  it("writes every reason of the list in both languages, INFLUXX's apologies for its own error and no accusation (RG73)", () => {
     for (const texts of [frVerification, enVerification]) {
       expect(Object.keys(texts.revocation.reason)).toEqual([
         ...REVOCATION_REASON_CODES,
       ]);
     }
     expect(frVerification.revocation.reason.influx_error).toBe(
-      "INFLUX a accordé ce badge par erreur. Vous n'y êtes pour rien et nous vous présentons nos excuses.",
+      "INFLUXX a accordé ce badge par erreur. Vous n'y êtes pour rien et nous vous présentons nos excuses.",
     );
     expect(enVerification.revocation.reason.influx_error).toBe(
-      "INFLUX granted this badge by mistake. You are not at fault, and we apologise.",
+      "INFLUXX granted this badge by mistake. You are not at fault, and we apologise.",
     );
     expect(frVerification.revocation.reason.forged_evidence).toBe(
       "Une pièce ou une information fournie pour cette vérification s'est révélée inexacte.",
     );
     expect(enVerification.revocation.reason.terms_breach).toBe(
-      "Your profile does not comply with the INFLUX terms of use.",
+      "Your profile does not comply with the INFLUXX terms of use.",
     );
   });
 });
@@ -464,22 +464,22 @@ describe("the outcome of a contest (08 RG77, CA53, l2f/textes.md « Issue »; E1
       "After review, the decision stands for its original reason: {reason}",
     );
     expect(fr.outcome.new_request_needed).toBe(
-      "Après réexamen, votre contestation ne peut aboutir en l'état : vous pouvez déposer une nouvelle demande depuis votre espace INFLUX.",
+      "Après réexamen, votre contestation ne peut aboutir en l'état : vous pouvez déposer une nouvelle demande depuis votre espace INFLUXX.",
     );
     expect(en.outcome.new_request_needed).toBe(
-      "After review, your appeal cannot succeed as it stands: you can submit a new request from your INFLUX space.",
+      "After review, your appeal cannot succeed as it stands: you can submit a new request from your INFLUXX space.",
     );
     expect(fr.outcome.other).toBe(
-      "Après réexamen, la décision est maintenue. Le message de l'équipe INFLUX :",
+      "Après réexamen, la décision est maintenue. Le message de l'équipe INFLUXX :",
     );
     expect(en.outcome.other).toBe(
-      "After review, the decision stands. The message from the INFLUX team:",
+      "After review, the decision stands. The message from the INFLUXX team:",
     );
     expect(fr.outcome.decision_overturned).toBe(
-      "Après réexamen, INFLUX revient sur sa décision et vous présente ses excuses : votre badge « {badge} » est accordé à la date du {date}.",
+      "Après réexamen, INFLUXX revient sur sa décision et vous présente ses excuses : votre badge « {badge} » est accordé à la date du {date}.",
     );
     expect(en.outcome.decision_overturned).toBe(
-      'After review, INFLUX reverses its decision and apologises: your "{badge}" badge is granted as of {date}.',
+      'After review, INFLUXX reverses its decision and apologises: your "{badge}" badge is granted as of {date}.',
     );
     expect(fr.sent.received).toBe(
       "Nous avons bien reçu votre contestation concernant le badge « {badge} ». Nous la réexaminons et vous écrivons dès qu'elle est tranchée.",

@@ -1,11 +1,11 @@
 ---
 name: railway-deploy
-description: Configurer un service, un environnement ou un déploiement Railway pour INFLUX, et diagnostiquer un déploiement en échec (CLI `railway` liée à staging). À utiliser pour toute mise en ligne, création d'environnement, configuration de variables de déploiement, lecture de journaux Railway ou incident de staging ou de production.
+description: Configurer un service, un environnement ou un déploiement Railway pour INFLUXX, et diagnostiquer un déploiement en échec (CLI `railway` liée à staging). À utiliser pour toute mise en ligne, création d'environnement, configuration de variables de déploiement, lecture de journaux Railway ou incident de staging ou de production.
 ---
 
 # Déploiement Railway
 
-Railway héberge l'API, le worker et les deux fronts d'INFLUX. Objectif : des déploiements
+Railway héberge l'API, le worker et les deux fronts d'INFLUXX. Objectif : des déploiements
 reproductibles, traçables et réversibles.
 
 Agents concernés : `integrateur` (principal), `architecte`, `expert-cybersecurite`.

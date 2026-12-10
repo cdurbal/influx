@@ -1,7 +1,7 @@
 "use client";
 
 // The line under the card of the entry (E11.1, E11.2, E11.3): « Already registered? Sign in » under the doors and the
-// sign-up address, « No account yet? Join INFLUX » under the sign-in address. A plain link to the other page, taken
+// sign-up address, « No account yet? Join INFLUXX » under the sign-in address. A plain link to the other page, taken
 // by the router (ClientLinks), static: the same before any typing and whatever the address (RUE-S §5, E11-Q2), never
 // the address in the link (no `?email=`).
 import { useLocale, useTranslations } from "next-intl";

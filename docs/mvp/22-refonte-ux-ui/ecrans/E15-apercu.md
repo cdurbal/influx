@@ -48,7 +48,7 @@ API : `GET /v1/me/creator-profile/preview` (`published`, `before`, `after`) ; `G
 | E15.1-S14 | Proposé car | C36 | phrase « Exemple : … » avant E02b.1-S18, S19 | toujours dans la maquette, E15-Q2 | avant `#h-why` | E15.1-CA10 | E15.1-T02 |
 | E15.1-S15 | Présentation | C26 | E02b.1-S20, S21 | bio servie | avant `#bio` | E15.1-CA07 | E15.1-T01 |
 | E15.1-S16 | Réseaux | C44 | avant : E02b.1-S22 à S24 | onglet avant | avant `.net` | E15.1-CA09 | E15.1-T02 |
-| E15.1-S17 | Réseaux | C11 | après : pseudo en lien, icône external-link 12 px, mention masquée « ouvre … hors INFLUX » | onglet après, valeur servie | apres `.handle` | E15.1-CA11 | E15.1-T02 |
+| E15.1-S17 | Réseaux | C11 | après : pseudo en lien, icône external-link 12 px, mention masquée « ouvre … hors INFLUXX » | onglet après, valeur servie | apres `.handle` | E15.1-CA11 | E15.1-T02 |
 | E15.1-S18 | Réseaux | C35 | après : Abonnés, Publications (en 30 jours), Commentaires exacts, puis source et date `--text-xs` | onglet après | apres `.figs`, `.src` | E15.1-CA09 | E15.1-T02 |
 | E15.1-S19 | Audience | C37 | E02b.1-S25 à S29 ; après : pourcentages exacts à droite, barres **inchangées** | par onglet | apres `.range__val` | E15.1-CA09 | E15.1-T02 |
 | E15.1-S20 | Offre | C38 | E02b.1-S30 à S34, sans changement | toujours | avant `#h-off` | E15.1-CA07 | E15.1-T01 |
@@ -71,9 +71,9 @@ Clés de `creator-profile.json`. « X » = à écrire (expert-marketing). Textes
 | E15.1-S13 | Audience vérifiée {Instagram} · {47 900} abonnés · {14} publications en 30 jours · {58} commentaires par publication | X | nouvelles |
 | E15.1-S14 | Exemple : ce que lit une marque qui cherche la thématique « {Cuisine} » et une audience en {Belgique}. Ces raisons changent avec la recherche de chaque marque. | X | nouvelle |
 | E15.1-S16 | Les marques voient des tranches. Pseudo, liens et chiffres exacts : après la mise en relation. | X | nouvelle |
-| E15.1-S17 | {@lea.cuisine} · (ouvre {Instagram} hors INFLUX) | X | nouvelle |
-| E15.1-S18 | Abonnés · Publications · en 30 jours · Commentaires · par publication · Constatés par INFLUX · chiffres au {date} · Déclarés par le créateur · chiffres au {date} | Followers · X · {source} · figures as of {date} | `preview.source.*`, `preview.figuresAt` ; nouvelles |
-| E15.1-S19 | Audience, pourcentages exacts : femmes {71} %, hommes {27} %, autres ou non déclaré {2} %. Constatés par INFLUX sur {Instagram} le {date}. | Audience, exact percentages (titre) · X | `preview.shares` ; nouvelle |
+| E15.1-S17 | {@lea.cuisine} · (ouvre {Instagram} hors INFLUXX) | X | nouvelle |
+| E15.1-S18 | Abonnés · Publications · en 30 jours · Commentaires · par publication · Constatés par INFLUXX · chiffres au {date} · Déclarés par le créateur · chiffres au {date} | Followers · X · {source} · figures as of {date} | `preview.source.*`, `preview.figuresAt` ; nouvelles |
+| E15.1-S19 | Audience, pourcentages exacts : femmes {71} %, hommes {27} %, autres ou non déclaré {2} %. Constatés par INFLUXX sur {Instagram} le {date}. | Audience, exact percentages (titre) · X | `preview.shares` ; nouvelle |
 | E15.1-S21 | Ici, la marque garde votre profil dans une sélection privée. Dans l'aperçu, ses boutons sont inactifs. | X | nouvelle |
 | E15.1-S22 | Portfolio · aperçu de ce que voit une marque · Fermer la galerie | X | nouvelles |
 
@@ -117,7 +117,7 @@ Attributs à conserver : `data-preview-card`, `data-preview-panel`, `data-previe
 | Cadre « Aperçu » | aucun | C66 | créer |
 | Encadré de sélection | aucun | inerte, démonstratif | créer |
 
-Données requises (contrat `packages/contracts/src/creator-projection.ts`) : alias, titre, bio, thématiques, tons, langues, pays, déplacements, expérience, réseaux, badges datés, offre, disponibilité, visuels | servis. **Région de résidence** (« Bruxelles-Capitale ») | non servie | écart. **« Sur INFLUX depuis … »** | non servi | écart (E02b-Q5). **Raisons « Proposé car »** | non servies à l'aperçu | écart. **Tranches des réseaux non principaux, audience par réseau** | projection d'audience du seul compte principal | écart (E02b-Q2). **Portée et engagement** | servis (`reachBand`, `avgReachPerPost`, `engagementBand`), absents de la maquette | écart (E02b-Q11). **Exclusivité, contrepartie non monétaire** | servies, absentes | écart (E02b-Q10). **Sélections et nombre de créateurs** | inventés | démonstration.
+Données requises (contrat `packages/contracts/src/creator-projection.ts`) : alias, titre, bio, thématiques, tons, langues, pays, déplacements, expérience, réseaux, badges datés, offre, disponibilité, visuels | servis. **Région de résidence** (« Bruxelles-Capitale ») | non servie | écart. **« Sur INFLUXX depuis … »** | non servi | écart (E02b-Q5). **Raisons « Proposé car »** | non servies à l'aperçu | écart. **Tranches des réseaux non principaux, audience par réseau** | projection d'audience du seul compte principal | écart (E02b-Q2). **Portée et engagement** | servis (`reachBand`, `avgReachPerPost`, `engagementBand`), absents de la maquette | écart (E02b-Q11). **Exclusivité, contrepartie non monétaire** | servies, absentes | écart (E02b-Q10). **Sélections et nombre de créateurs** | inventés | démonstration.
 Hors lot : aucun.
 
 ## 9. Contradictions, manques et décisions
@@ -126,7 +126,7 @@ Hors lot : aucun.
 | E15-Q1 | RG104 (`07`) : « exactement ce que l'API sert, jamais une reconstitution » ; la maquette ajoute « Proposé car », l'encadré de sélection et des données non servies (région, ancienneté) | fidélité, confiance | garder l'encadré comme décor inerte annoncé ; retirer région et ancienneté tant que non servies | product-owner | oui |
 | E15-Q2 | « Proposé car » donné en exemple : les raisons naissent d'une recherche ; aucune n'est calculable ici (« à valider » dans ecran-15) | section entière | exemple construit des seules valeurs servies (thématique, pays d'audience, badge), masqué sans elles | expert-matching | oui |
 | E15-Q3 | Chiffres constatés : la maquette les montre exacts (« 47 900 ») ; le produit ne les montre pas dans l'aperçu (`preview.observed`) | cases et lignes « après » | garder la note tant que la projection ne sert pas la valeur constatée | architecte | oui |
-| E15-Q4 | Lien externe vers le réseau du créateur : cible, `rel`, avertissement non définis ; l'ancre de la maquette ne mène nulle part | sortie d'INFLUX | texte non cliquable dans l'aperçu (le créateur connaît son compte) | expert-cybersecurite | non |
+| E15-Q4 | Lien externe vers le réseau du créateur : cible, `rel`, avertissement non définis ; l'ancre de la maquette ne mène nulle part | sortie d'INFLUXX | texte non cliquable dans l'aperçu (le créateur connaît son compte) | expert-cybersecurite | non |
 | E15-Q5 | Deux libellés de source (« le 22 novembre 2026 » et « au 24 nov. 2026 ») pour les mêmes chiffres ; « Pays-Bas moins de 10 % » alors qu'un autre pays pèse 10 % au moins (RG56) ; barre de la tranche conservée à côté d'une valeur exacte | données fictives incohérentes | une seule date (`figuresMeasuredAt`) ; barre à la valeur exacte en « après » | expert-ux | non |
 | E15-Q6 | Sous 1 024 px, la phrase « ses boutons sont inactifs » disparaît avec l'encadré ; le cœur inerte reste visible à 768 sans explication | message perdu | phrase dans le cadre, sous le chapeau, sous 1 024 | expert-ux | non |
 | E15-Q7 | Axe : 3,66:1 et 3,72:1 sur les textes à 0,55 ; `aria-hidden` sur des boutons | WCAG AA | ton désactivé de la charte au lieu de l'opacité (X4) | expert-ux | oui |

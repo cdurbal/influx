@@ -1,6 +1,6 @@
 // The e-mail `auth.new_device`, "nouveau navigateur" (docs/mvp/16 RG157, RG158; 05 RG141, RG142,
 // RG144; 21 EC-43). Queued P1 by the verification of a sign-in code (identity.signal_new_browser(),
-// 0126) and written by the worker at consumption from INFLUX's translation files
+// 0126) and written by the worker at consumption from INFLUXX's translation files
 // (src/locales/<language>/email.json); Brevo only carries it (16 RG67). Order of the body, as
 // RG157 lists it: title, body, "if it was you", "if it was not you" and its three steps, "never",
 // reason. No link of any kind (RG158), no image, no country, no place, no IP address, no name,

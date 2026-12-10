@@ -33,11 +33,11 @@ EN : aucun (D36). Clés : `apps/backoffice/src/messages/fr.ts`. Apostrophe typog
 | S23 | Non renseignés : {site web, secteurs secondaires, exclusivité, rythme de collaboration, contreparties non monétaires}. | aucun | nouvelle |
 | S24 | Compte / interne / {Belgique} · compte en {français} · responsable : {Julien} · fonction de l'interlocuteur : {Marketing} · profil complet à {80 %} | aucun | nouvelle |
 | S25 | Interlocuteur de la marque / Vue identifiée · lecture enregistrée à {09 h 41} / Prénom / Adresse e-mail / Téléphone | aucun | `sections.contact` ; chapeau nouveau ; `contact.firstName`, `contact.email`, `contact.phone` |
-| S25 | Visible des agents INFLUX seuls, jamais d'une marque ni d'un créateur (D45, D46). | aucun | `contact.lead` (plus long) : Q14 |
+| S25 | Visible des agents INFLUXX seuls, jamais d'une marque ni d'un créateur (D45, D46). | aucun | `contact.lead` (plus long) : Q14 |
 | S26 | Historique de l'entrée / {2} événements / {22/11 00 h 53} · Déposée par la marque / {22/11 09 h 41} · Prise en charge par {Camille D.} | aucun | nouvelles |
 | S27 | Décision | aucun | `sections.decision` |
 | S28 | Deux issues : publier, ou refuser avec un motif. La décision porte sur la version affichée. | aucun | `decision.lead` (« …affichée ici ») |
-| S28 | Commentaire interne (facultatif) / Visible des seuls agents INFLUX : jamais de la marque, ni dans l'e-mail. / {0} / 1 000 caractères | aucun | `decision.comment` (à modifier), `decision.commentHelp`, compteur nouveau |
+| S28 | Commentaire interne (facultatif) / Visible des seuls agents INFLUXX : jamais de la marque, ni dans l'e-mail. / {0} / 1 000 caractères | aucun | `decision.comment` (à modifier), `decision.commentHelp`, compteur nouveau |
 | S29 | Valider | aucun | `decision.publish` |
 | S30 | Refuser avec motif | aucun | `decision.reject` |
 | S31 | valider / refuser / rendre la main / annuler sans perdre la saisie | aucun | nouvelles (`shortcuts.keys` d'un seul tenant aujourd'hui) |

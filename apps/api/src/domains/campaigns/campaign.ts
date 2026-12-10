@@ -466,7 +466,7 @@ async function writeCampaign(
   references: ActiveCampaignReferences,
 ): Promise<void> {
   if (!EDITABLE_STATUSES.includes(stored.status)) {
-    // modele §4: INFLUX examines the submitted version, the brand writes in draft and rejected only
+    // modele §4: INFLUXX examines the submitted version, the brand writes in draft and rejected only
     throw new ApiError("conflict", [
       { path: "status", issue: "campaign_not_editable" },
     ]);
@@ -679,7 +679,7 @@ const PASSAGE_REFUSALS: Readonly<Record<CampaignPassage, string>> = {
 
 /**
  * POST /v1/me/campaigns/:id/pause, /resume and /close (09 RG8, RG9; 0309): published to paused, paused to
- * published (a pause the brand made itself: a pause of INFLUX stays INFLUX's, `paused_by_influx`), published or
+ * published (a pause the brand made itself: a pause of INFLUXX stays INFLUXX's, `paused_by_influx`), published or
  * paused to closed, for good. The database decides and journals; asked again the passage writes nothing
  * (`changed` false). Refusals: a campaign that is nobody's or another brand's is no such route (42501, T14); a
  * state that does not allow it is a conflict naming the rule, never the state of a campaign that is not the

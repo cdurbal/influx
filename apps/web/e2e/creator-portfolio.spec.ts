@@ -53,7 +53,7 @@ import frBrandProfile from "@/locales/fr/brand-profile.json" with { type: "json"
 import frCreatorProfile from "@/locales/fr/creator-profile.json" with { type: "json" };
 
 const COPY = { fr: frCreatorProfile, en: enCreatorProfile } as const;
-/** What only INFLUX reads, in the words of the screens: the values seeded, and the label of the sector refused (RUFS-5). */
+/** What only INFLUXX reads, in the words of the screens: the values seeded, and the label of the sector refused (RUFS-5). */
 const INTERNALS = {
   fr: [...INTERNAL_VALUES, frBrandProfile.reference.sector[REFUSED_SECTOR]],
   en: [...INTERNAL_VALUES, enBrandProfile.reference.sector[REFUSED_SECTOR]],

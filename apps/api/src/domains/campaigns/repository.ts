@@ -80,7 +80,7 @@ export type StoredDeliverable = {
 };
 
 /**
- * The last refusal of INFLUX, as queue 7 holds it: the typed reason, the message of the agent for the two
+ * The last refusal of INFLUXX, as queue 7 holds it: the typed reason, the message of the agent for the two
  * reasons that carry one, the day of the decision. Read by the brand on its own entries (0307 §5.1: no lock,
  * no agent, no opinion, no comment); the step that follows is the contract's table, added by the caller.
  */
@@ -139,7 +139,7 @@ export type StoredCampaign = {
   photos: StoredCampaignPhoto[];
   /** The sector of the product is sensitive (09 RG84), read by join, never copied (modele §2). */
   sectorIsSensitive: boolean;
-  /** Why INFLUX refused it, while the campaign is `rejected`; null in every other state (RG10, CA59). */
+  /** Why INFLUXX refused it, while the campaign is `rejected`; null in every other state (RG10, CA59). */
   refusal: StoredRefusal | null;
 } & Record<CampaignListName, string[]>;
 

@@ -721,7 +721,7 @@ describe("POST /v1/me/brand-profile/submit (06 RG5, RG6, CA6, CA7, edge cases 3 
     expect(lines.map((line) => line.payload)).toEqual([
       { from_status: "draft", entry_id: expect.any(String) },
     ]);
-    // waiting for INFLUX, the brand may still correct: the state does not move
+    // waiting for INFLUXX, the brand may still correct: the state does not move
     const edited = await patch(server, member, { companySize: "1_10" });
     expect(edited.statusCode).toBe(200);
     expect((edited.json() as BrandProfileResponse).status).toBe(
@@ -752,7 +752,7 @@ describe("POST /v1/me/brand-profile/submit (06 RG5, RG6, CA6, CA7, edge cases 3 
     expect(entries?.n).toBe(1);
   });
 
-  it("submits again after a refusal by INFLUX (rejected), and refuses a published or suspended profile (409, edge case 5, RG6)", async () => {
+  it("submits again after a refusal by INFLUXX (rejected), and refuses a published or suspended profile (409, edge case 5, RG6)", async () => {
     const server = app();
     const member = await newMember("advertiser");
     await patch(server, member, completeBody());
@@ -799,7 +799,7 @@ describe("POST /v1/me/brand-profile/submit (06 RG5, RG6, CA6, CA7, edge cases 3 
   });
 });
 
-/** The brand published by a decision: complete, then the state INFLUX would give it (no decision exists in this file). */
+/** The brand published by a decision: complete, then the state INFLUXX would give it (no decision exists in this file). */
 async function newPublishedMember(server: Server): Promise<Member> {
   const member = await newMember("advertiser");
   expect((await patch(server, member, completeBody())).statusCode).toBe(200);
@@ -1048,7 +1048,7 @@ describe("PATCH on a published profile: the regime of 06 RG9 (CA15, CA16, RG78; 
   });
 });
 
-describe("GET /v1/me/brand-profile: the refusal of INFLUX, typed, in the language of the account (06 RG10, RG66, CA20)", () => {
+describe("GET /v1/me/brand-profile: the refusal of INFLUXX, typed, in the language of the account (06 RG10, RG66, CA20)", () => {
   async function decide(
     accountId: string,
     entryKind: "submission" | "revision",

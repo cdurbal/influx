@@ -6,7 +6,7 @@ Une marque au profil publié utilise M4 (`17` §4.4) sur l'API de L3E : facettes
 suspendue), tri nommé, nombre en tranche, pages explicites, états sous le seuil, fermé (CA59), plafond,
 profil non publié. Elle ouvre un profil anonyme (champs de la carte, 3 visuels, région RG15), lit les
 visuels relayés par l'API (D82 (7), EC-L2G-16), construit ses sélections privées par alias, rattachables
-à une campagne (RG51), et demande une sélection à l'équipe INFLUX (RG61). Alertes d'affinage (CA45) et
+à une campagne (RG51), et demande une sélection à l'équipe INFLUXX (RG61). Alertes d'affinage (CA45) et
 d'aspiration (CA46), ouvertures comptées dans AL21. En tête : L3E-DB ; L3ES-1 après A (Q1).
 **Hors périmètre :** « Demander une mise en relation », « déjà en relation », conversation (RG53, RG55 :
 Lot 4) ; écran et prise en charge de la file 9, AL23, vue identifiée, réglages par écran, AL22, D38
@@ -40,7 +40,7 @@ de L3ES-3 (reliquat) ; purge à 12 mois (Lot 6).
     demande de sélection reste possible (RG61, permanente).
 11. D48, D78 : aucun montant, tarif, devise ni tri par tarif dans M4, le profil, les sélections, la demande.
 12. RG55, CA51 au pilote : la carte et le profil n'offrent que « Ajouter à ma sélection » et « Demander
-    une sélection à l'équipe INFLUX » ; aucun bouton dont la suite n'existe pas.
+    une sélection à l'équipe INFLUXX » ; aucun bouton dont la suite n'existe pas.
 13. RG58, RG60, CA35, CA37 : écran sous le seuil identique pour 0 et 4 ; élargissements tirés de
     `WIDENING_ORDER`, sans requête ; nombre en tranche seul.
 14. RG89, CA63, `CLAUDE.md` §4 : FR et EN sans clé visible ; KEO et tokens seuls ; D74 (entrée
@@ -76,10 +76,10 @@ Chemins de `docs/mvp/` abrégés ; `03xx` = `supabase/migrations/03xx_*.sql`.
 | 02 | `fix(db): 0322 only a campaign out of draft anchors a creator search` | L3ES-1 : campagne d'origine hors des états admis = campagne inconnue. |
 | 03 | `feat(db): 0323 the anonymous profile door and its portfolio visuals` | Profil par alias (CA6, RG15, CA49), clé d'un visuel approuvé, ouverture journalisée et plafonnée. |
 | 04 | `feat(db): 0324 the brand's shortlists through the alias` | Portes des sélections par alias, bornées, sans notification. |
-| 05 | `feat(db): 0325 the request for a selection by the INFLUX team` | Table et porte de RG61 (critères, campagne, langue), sans mise en relation ; export, effacement. |
+| 05 | `feat(db): 0325 the request for a selection by the INFLUXX team` | Table et porte de RG61 (critères, campagne, langue), sans mise en relation ; export, effacement. |
 | 06 | `feat(db): 0326 refinement and scraping alerts (CA45, CA46)` | Affinage, aspiration, ouvertures dans AL21 ; seuils en table. |
 | 07 | `feat(api): the anonymous profile and its visuals, relayed as JSON` | Routes du profil et du visuel, contrat strict, débit, T14, T15.2. |
-| 08 | `feat(api): the brand's shortlists and its request to the INFLUX team` | Routes des sélections et de la demande, contrats stricts, T14. |
+| 08 | `feat(api): the brand's shortlists and its request to the INFLUXX team` | Routes des sélections et de la demande, contrats stricts, T14. |
 | 09 | `test: T1 and T9 replayed on the profile, its visuals and the shortlists` | Balayage avec cartes à visuels (L3ES-4), T1.5, T9.6, T9.7 côté annonceur. |
 | 10 | `feat(brand): M4, the anonymous creator search` | Entrée « Créateurs », M4 et ses états, e2e L3F-E1. |
 | 11 | `feat(brand): the anonymous profile, the shortlists and the request to the team` | Profil ouvert, sélections, demande, e2e L3F-E2. |

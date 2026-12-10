@@ -89,7 +89,7 @@ Backoffice en français seul : `messages/fr.ts`, `identifiedSearch.*` (D36 ouver
 | S17 | Visuel précédent · Visuel suivant | D36 | nouvelle |
 | S18 | Audience vérifiée · Brouillon · En attente · Suspendu | D36 | `badges`, `states` (« En attente de validation ») |
 | S19 | (consultation journalisée) | D36 | nouvelle |
-| S20 | (ouvre {réseau} hors INFLUX) · Publié · sans responsable | D36 | `row.opensOutside` à paramétrer ; `row.noOwner` |
+| S20 | (ouvre {réseau} hors INFLUXX) · Publié · sans responsable | D36 | `row.opensOutside` à paramétrer ; `row.noOwner` |
 | S22 | {réseau} · {n} abonnés · {pays} {part} % | D36 | `row.audienceLine` à étendre |
 | S23 | Ce que voit la marque · Valeurs exactes · profil non publié : la marque ne le voit pas · profil suspendu : la marque ne le voit pas | D36 | `row.exactValues` ; le reste nouveau ; raisons : `reasons.*` |
 | S24 | Filtres · Fermer · Les mêmes filtres que la marque, aux mêmes tranches, puis les filtres internes. | D36 | nouvelle |
@@ -101,7 +101,7 @@ Backoffice en français seul : `messages/fr.ts`, `identifiedSearch.*` (D36 ouver
 | S30 | Ni export ni sélection avant le Lot 4 : la proposition à une campagne arrive avec la mise en relation. | D36 | remplace `results.noSelection` |
 | S31 | Aucun créateur ne correspond. · Les trois critères les plus restrictifs : · Retirer | D36 | `empty.*` (« facettes » devient « critères ») |
 
-Texte du dialogue « Au Lot 4 : dernier contact INFLUX, charge en cours… » : hors lot, non rendu (aucun code de lot à l'écran, E13-Q12).
+Texte du dialogue « Au Lot 4 : dernier contact INFLUXX, charge en cours… » : hors lot, non rendu (aucun code de lot à l'écran, E13-Q12).
 
 ## 5. Interactions, états, responsive, clavier
 - Interactions : S05, S07, S09, S10 ouvrent le dialogue, focus sur le groupe visé. Le brouillon du dialogue ne lance aucune recherche ; S27 primaire applique, ferme, page 1, focus sur S11. Échap et la croix ferment sans appliquer. S06 retire et relance. « Tout effacer » vide le brouillon.
@@ -124,7 +124,7 @@ Texte du dialogue « Au Lot 4 : dernier contact INFLUX, charge en cours… » : 
 - **E13.1-CA04** Le nombre est exact (RG62), le tri sélectionné est celui envoyé, aucun score ni rang n'est affiché.
 - **E13.1-CA05** Pré-remplissage, retrait et ajout sont journalisés avec `prefillId` (CA56) ; vider garde le lien ; sans campagne, la notice S16 s'affiche.
 - **E13.1-CA06** Photo 4:3, chiffres exacts avec date et source atteignables ; aucun prix, budget ni e-mail dans la réponse ni à l'écran.
-- **E13.1-CA07** Un profil non publié porte son état en mots et icône, jamais la couleur seule ; un pseudo s'ouvre hors INFLUX avec l'avertissement lu.
+- **E13.1-CA07** Un profil non publié porte son état en mots et icône, jamais la couleur seule ; un pseudo s'ouvre hors INFLUXX avec l'avertissement lu.
 - **E13.1-CA08** Les raisons sont celles que la marque voit (RG77), les valeurs exactes sont lisibles en entier (déplier ou fiche), jamais coupées sans recours.
 - **E13.1-CA09** Le dialogue contient toutes les facettes servies aujourd'hui (F1, F3, F4, F6 et parts, F8, F11, F17, G1, G2, G8, G9, G10) et applique en une fois.
 - **E13.1-CA10** Une paire bloquée n'affiche que sa phrase : ni motif, ni auteur, ni raison, ni valeur exacte.

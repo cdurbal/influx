@@ -12,7 +12,7 @@
 
 ## Besoin reformulé
 
-Les marques, les créateurs et les commerciaux INFLUX travaillent dans des écrans à la charte
+Les marques, les créateurs et les commerciaux INFLUXX travaillent dans des écrans à la charte
 **KEO Emerald** (vert `#1dd68a`, fond `#0a0b0a`, surfaces graduées, Manrope et Source Sans 3,
 cartes arrondies, boutons en pilule), **lisibles sur téléphone comme sur poste de travail**, avec
 la **navigation en colonne à gauche** sur grand écran (comportement de Railway). La vitrine (landing)
@@ -22,7 +22,7 @@ ne change pas.
 |---|---|---|
 | Marque (au bureau) | Colonne de navigation à gauche, écrans denses et sobres | Crédibilité au premier écran après l'inscription : la marque est celle qui paie la commission |
 | Créateur (téléphone, 4G) | Barre du bas à cinq entrées, cibles tactiles, une décision par écran | Rétention de l'offre créateurs, sans laquelle aucune mise en relation n'existe |
-| Commercial INFLUX | Rail à gauche, bande de tête, lignes de 36 px | Productivité de l'équipe qui porte chaque mise en relation (plafond de croissance humain) |
+| Commercial INFLUXX | Rail à gauche, bande de tête, lignes de 36 px | Productivité de l'équipe qui porte chaque mise en relation (plafond de croissance humain) |
 | Équipe produit | Gabarits et primitives posés une fois | Les Lots 2 à 5 ne codent plus de style : vélocité, aucune reprise visuelle |
 
 Aucun effet sur la commission, la traçabilité ni les leads : **aucune règle métier, aucune donnée,
@@ -165,7 +165,7 @@ change (`CLAUDE.md` §7 règle 5).
 
 | Risque | Parade |
 |---|---|
-| On reconnaît Spotify plutôt qu'INFLUX (P1), d'autant que les effets de la maquette sont gardés (F6) | Panneaux flottants réservés aux écrans où ils servent, vocabulaire et formes propres à INFLUX, test du logo à chaque relecture (`20` §11.7) ; un effet gardé ne se retire que par le fondateur |
+| On reconnaît Spotify plutôt qu'INFLUXX (P1), d'autant que les effets de la maquette sont gardés (F6) | Panneaux flottants réservés aux écrans où ils servent, vocabulaire et formes propres à INFLUXX, test du logo à chaque relecture (`20` §11.7) ; un effet gardé ne se retire que par le fondateur |
 | Vert d'action et succès confondus (teintes proches) | Seuil de teinte vérifié par G3d ; le plein réservé à l'action, le succès jamais en fond plein (`20` §11.3) |
 | Un alias garde sa valeur vitrine sous KEO (résolu sur `:root`) | Redéclaration dans le bloc KEO, garde G3c (fermeture des alias) |
 | Une modale rendue hors du conteneur perd la charte | Aucun `createPortal` sous KEO, `<dialog>` natif sur place (G8) |

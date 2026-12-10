@@ -62,7 +62,7 @@
 >   - encadré collant « Campagnes ouvertes », sans contact direct ni montant.
 >
 >   Ouverte depuis l'écran 5, elle affiche la version soumise sous un bandeau. **Site web : retiré
->   de la vue des créateurs** (il permettrait un contact hors plateforme) ; les agents INFLUX
+>   de la vue des créateurs** (il permettrait un contact hors plateforme) ; les agents INFLUXX
 >   voient toutes les informations, site compris.
 > - Écran 6, fiche de compte (backoffice, U07, U06, U42) : **validé** (2026-11-24). Choix :
 >   - option B, en trois zones : un en-tête d'identité, une colonne principale (à traiter,
@@ -82,7 +82,7 @@
 >   - les champs obligatoires d'abord, le reste replié ; un badge « Public » par étape ; le budget
 >     et la référence interne dans un encadré interne (D78) ;
 >   - une seule action principale, « Continuer : <étape suivante> » ; le libellé final est
->     « Envoyer à INFLUX pour validation » ;
+>     « Envoyer à INFLUXX pour validation » ;
 >   - « Vérifier et envoyer » : la carte du fil, le récapitulatif et un seul résumé des manques ;
 >   - dates au format de la langue, ordre contrôlé ;
 >   - le brouillon se prépare avant la publication du profil (D86).
@@ -111,19 +111,19 @@
 >     comparaison (chiffres D61) ; cartes seules sur téléphone ;
 >   - le nom et la campagne se modifient sur place ; la note privée est sous chaque carte ; la
 >     suppression est repliée en bas de page ;
->   - « Et ensuite ? » : demander une sélection à l'équipe INFLUX avec cette sélection jointe,
+>   - « Et ensuite ? » : demander une sélection à l'équipe INFLUXX avec cette sélection jointe,
 >     déjà prévu par `10` RG61.1 à RG61.6 ;
 >   - une sélection préparée par l'équipe, rangée dans la même liste avec le badge « Proposée par
->     INFLUX », n'existe pas dans la spécification : état cible, à spécifier (`product-owner`).
+>     INFLUXX », n'existe pas dans la spécification : état cible, à spécifier (`product-owner`).
 > - Écran 10, profil de marque (marque, U22, U23, U29, U03, U63, U59) : **validé** (2026-11-24).
 >   Choix :
 >   - assistant des écrans 3 et 7 en trois étapes (votre marque, ce que vous cherchez, votre
 >     interlocuteur), puis « Vérifier et envoyer » avec l'aperçu de la page marque (écran 5 bis) ;
 >   - un badge « Public » par étape ; l'interlocuteur dans l'encadré interne (D46) ; le site web
->     marqué « visible des agents INFLUX seulement » ;
+>     marqué « visible des agents INFLUXX seulement » ;
 >   - formats groupés par réseau coché (C5), listes triées dans la langue, « Choisir puis
 >     ajouter » (C2) ; logo recommandé, sans bloquer l'envoi ;
->   - « Envoyer à INFLUX pour validation » ; après la publication, « Mon profil de marque » en
+>   - « Envoyer à INFLUXX pour validation » ; après la publication, « Mon profil de marque » en
 >     liste de tâches, dont le badge « Marque vérifiée » à demander (écran de demande non
 >     prototypé, D34).
 > - Écran 11, inscription et connexion (marque, créateur, U47, U48, U62, U25, U26, U63) :

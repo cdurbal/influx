@@ -41,7 +41,7 @@ const adminB = accountIdOf("admin", "b");
 
 const NOTICE = {
   language: "en",
-  title: "Your data held by INFLUX",
+  title: "Your data held by INFLUXX",
   categories: Object.fromEntries(
     DATA_EXPORT_CATEGORIES.map((key) => [key, `Purpose of ${key}`]),
   ),

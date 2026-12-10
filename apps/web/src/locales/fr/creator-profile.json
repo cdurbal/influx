@@ -57,20 +57,20 @@
       "count": "Vérification",
       "remaining": "Plus que la relecture",
       "title": "Vérifier et publier",
-      "intro": "Relisez vos réponses. Un commercial INFLUX relit votre profil avant de le publier."
+      "intro": "Relisez vos réponses. Un commercial INFLUXX relit votre profil avant de le publier."
     }
   },
   "alias": {
     "name": "Profil {alias}",
     "explain": "Les marques vous voient sous le nom {alias} : jamais votre pseudo avant une mise en relation.",
     "reveal": "Votre pseudo, vos liens et vos chiffres exacts ne leur sont communiqués qu'à ce moment-là, et à elles seules.",
-    "forLife": "L'alias est attribué à vie : ni vous, ni INFLUX ne pouvez le changer.",
+    "forLife": "L'alias est attribué à vie : ni vous, ni INFLUXX ne pouvez le changer.",
     "none": "Votre alias vous sera attribué avec l'ouverture de votre profil."
   },
   "layer": {
     "public": "Visible de toutes les marques inscrites.",
     "revealed": "Visible uniquement après l'ouverture d'une mise en relation.",
-    "internal": "Visible uniquement par vous et l'équipe INFLUX."
+    "internal": "Visible uniquement par vous et l'équipe INFLUXX."
   },
   "summary": {
     "complete": "Complet",
@@ -123,7 +123,7 @@
     "formats": "formats proposés",
     "availability": "disponibilité",
     "portfolio": "au moins 3 visuels déposés",
-    "accountVerified": "un compte vérifié par INFLUX"
+    "accountVerified": "un compte vérifié par INFLUXX"
   },
   "field": {
     "required": "obligatoire",
@@ -221,7 +221,7 @@
     },
     "refusedSectors": {
       "label": "Secteurs refusés",
-      "help": "Aucune marque ni aucun message n'en est informé, et rien n'est compté : ce choix reste entre vous et l'équipe INFLUX."
+      "help": "Aucune marque ni aucun message n'en est informé, et rien n'est compté : ce choix reste entre vous et l'équipe INFLUXX."
     }
   },
   "experience": {
@@ -273,7 +273,7 @@
     "confirm": "Confirmer mes chiffres",
     "source": {
       "declared": "Source : déclaré par vous",
-      "agent_observed": "Source : constaté par INFLUX"
+      "agent_observed": "Source : constaté par INFLUXX"
     },
     "dated": "{source} · chiffres au {date}",
     "undated": "{source} · chiffres à confirmer",
@@ -390,7 +390,7 @@
     "hint": "Faites la moyenne des commentaires sur vos 12 dernières publications, sans compter les jeux-concours."
   },
   "engagement": {
-    "unverified": "Votre taux d'engagement n'est pas affiché aux marques tant qu'il n'a pas été constaté par INFLUX."
+    "unverified": "Votre taux d'engagement n'est pas affiché aux marques tant qu'il n'a pas été constaté par INFLUXX."
   },
   "offer": {
     "negotiation": "Les coûts se négocient avec votre commercial.",
@@ -429,7 +429,7 @@
     }
   },
   "audience": {
-    "intro": "Ces pourcentages décrivent votre audience, pas vous. Vos pourcentages exacts ne sont communiqués aux marques qu'une fois la mise en relation ouverte. Ce qui manque pour atteindre 100 % s'affiche comme « autres » : INFLUX ne complète jamais à votre place.",
+    "intro": "Ces pourcentages décrivent votre audience, pas vous. Vos pourcentages exacts ne sont communiqués aux marques qu'une fois la mise en relation ouverte. Ce qui manque pour atteindre 100 % s'affiche comme « autres » : INFLUXX ne complète jamais à votre place.",
     "network": "Réseau",
     "noLines": "Ajoutez d'abord un réseau à l'étape 3 : l'audience se renseigne réseau par réseau.",
     "noLinesLink": "Aller à l'étape 3",
@@ -518,7 +518,7 @@
       "text_naming_account_or_brand": "Un texte du visuel cite votre compte, ou une marque sans votre déclaration d'autorisation.",
       "identifiable_place": "Le visuel permet de reconnaître un lieu : enseigne, plaque d'immatriculation, numéro de rue ou lieu connu.",
       "statistics_screenshot": "Une capture de statistiques n'est pas admise au portfolio : elle montre votre pseudo.",
-      "illicit_content": "Le visuel est contraire à la loi ou aux conditions d'utilisation d'INFLUX.",
+      "illicit_content": "Le visuel est contraire à la loi ou aux conditions d'utilisation d'INFLUXX.",
       "caption_identifier": "La légende contient un pseudo, un arobase, un lien ou un nom.",
       "caption_brand_unauthorised": "La légende cite une marque sans que vous ayez déclaré y être autorisé."
     },
@@ -528,7 +528,7 @@
       "removed": "Visuel retiré.",
       "ordered": "Ordre enregistré.",
       "captionApplied": "Légende enregistrée.",
-      "captionPending": "Légende envoyée : elle sera visible après validation par l'équipe INFLUX.",
+      "captionPending": "Légende envoyée : elle sera visible après validation par l'équipe INFLUXX.",
       "moved": "Visuel déplacé en position {position} sur {total}."
     },
     "errors": {
@@ -569,15 +569,15 @@
   },
   "publish": {
     "action": "Publier mon profil",
-    "submitted": "Profil envoyé. Un commercial INFLUX le relit avant de le publier.",
+    "submitted": "Profil envoyé. Un commercial INFLUXX le relit avant de le publier.",
     "failed": "Votre profil n'a pas pu être soumis. Réessayez dans un instant.",
     "missingTitle": "{count, plural, one {Il manque # information pour publier votre profil} other {Il manque # informations pour publier votre profil}}",
     "missingItem": "Étape {step, number} — {missing}",
-    "missingAccount": "Mes vérifications — un compte vérifié par INFLUX",
+    "missingAccount": "Mes vérifications — un compte vérifié par INFLUXX",
     "sentAnnounce": "Profil envoyé."
   },
   "frozen": {
-    "pending_review": "Votre profil est en cours de validation : il ne peut pas être modifié avant la réponse de l'équipe INFLUX.",
+    "pending_review": "Votre profil est en cours de validation : il ne peut pas être modifié avant la réponse de l'équipe INFLUXX.",
     "suspended": "Votre profil est suspendu : il ne peut pas être modifié pour le moment."
   },
   "status": {
@@ -589,8 +589,8 @@
     "revisionKept": "Votre profil reste visible dans sa version précédente."
   },
   "refusal": {
-    "fix": "Corrigez-le depuis votre espace INFLUX : votre correction sera relue à son tour.",
-    "contact": "Pour en discuter, contactez INFLUX depuis l'aide de l'écran de connexion."
+    "fix": "Corrigez-le depuis votre espace INFLUXX : votre correction sera relue à son tour.",
+    "contact": "Pour en discuter, contactez INFLUXX depuis l'aide de l'écran de connexion."
   },
   "rejection": {
     "identifier_in_text": "Votre titre ou votre bio contient un pseudo, un arobase, un lien ou un nom. Ces informations ne sont visibles qu'une fois la mise en relation ouverte.",
@@ -600,9 +600,9 @@
     "network_link_inconsistent": "Le lien déclaré ne correspond pas au réseau choisi.",
     "figures_inconsistent": "Les chiffres déclarés ne sont pas cohérents entre eux.",
     "topic_inconsistent": "La thématique déclarée ne correspond pas au contenu montré.",
-    "illicit_content": "Le contenu de votre profil ne peut pas être publié : il est contraire à la loi ou aux conditions d'utilisation d'INFLUX.",
-    "age_doubt": "INFLUX est réservé aux personnes majeures : nous ne pouvons pas publier votre profil en l'état.",
-    "other": "Le message de l'équipe INFLUX :"
+    "illicit_content": "Le contenu de votre profil ne peut pas être publié : il est contraire à la loi ou aux conditions d'utilisation d'INFLUXX.",
+    "age_doubt": "INFLUXX est réservé aux personnes majeures : nous ne pouvons pas publier votre profil en l'état.",
+    "other": "Le message de l'équipe INFLUXX :"
   },
   "revisionField": {
     "headline": "titre court",
@@ -613,8 +613,8 @@
     "network_url": "lien d'un réseau"
   },
   "trust": {
-    "verified": "Votre compte est vérifié par INFLUX.",
-    "missing": "Un compte vérifié par INFLUX est nécessaire pour publier votre profil. Vous le demandez depuis « Mes vérifications ».",
+    "verified": "Votre compte est vérifié par INFLUXX.",
+    "missing": "Un compte vérifié par INFLUXX est nécessaire pour publier votre profil. Vous le demandez depuis « Mes vérifications ».",
     "go": "Aller à Mes vérifications"
   },
   "visibility": {
@@ -653,10 +653,10 @@
       "reach": "Portée moyenne par publication"
     },
     "exact": "chiffre exact : {value}",
-    "observed": "Chiffres constatés par INFLUX : ils ne s'affichent pas dans cet aperçu.",
+    "observed": "Chiffres constatés par INFLUXX : ils ne s'affichent pas dans cet aperçu.",
     "source": {
       "declared": "Déclarés par le créateur",
-      "agent_observed": "Constatés par INFLUX"
+      "agent_observed": "Constatés par INFLUXX"
     },
     "figuresAt": "{source} · chiffres au {date}",
     "figuresUndated": "{source} · chiffres non datés",

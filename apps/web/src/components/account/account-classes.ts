@@ -12,7 +12,7 @@ import { MEMBER_FIELD_LABEL_CLASSES } from "@/components/member/ui/field-classes
 import { TOUCH_ZONE_CLASSES } from "@/components/member/ui/touch-zone-classes";
 
 /**
- * A destructive action: a solid red button, light text, INFLUX pill (zone-de-danger fiche §5).
+ * A destructive action: a solid red button, light text, INFLUXX pill (zone-de-danger fiche §5).
  * Its label says what it does (17 §6.3, never an icon alone); offline (`aria-disabled`) it is grey.
  */
 export const DESTRUCTIVE_BUTTON_CLASSES = buttonClasses("danger", "md");
@@ -55,7 +55,7 @@ export const ACCOUNT_LEGEND_CLASSES = cn(
 /** A field and what belongs to it (its pending name, its link), 8 px apart. */
 export const STACK_CLASSES = "flex flex-col gap-2";
 
-/** The new trading name that waits for the INFLUX team's review, under the name (E20-Q13). */
+/** The new trading name that waits for the INFLUXX team's review, under the name (E20-Q13). */
 export const PENDING_NAME_CLASSES = "text-sm text-text-secondary";
 
 /** The state of the consent in its panel (E20.4-S03): the value in the display font, bold; the date and the origin small, at the end. */

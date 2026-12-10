@@ -44,7 +44,7 @@ const REASONS: DisputeOutcomeReasonRow[] = [
     outcome: "overturned",
     position: 4,
     requiresMemberMessage: false,
-    message: "Après réexamen, INFLUX revient sur sa décision.",
+    message: "Après réexamen, INFLUXX revient sur sa décision.",
   },
 ];
 

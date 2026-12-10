@@ -1,4 +1,4 @@
-// L3F commit 08 — L3F-T8: the brand's request for a selection by the INFLUX team, POST /v1/me/selection-
+// L3F commit 08 — L3F-T8: the brand's request for a selection by the INFLUXX team, POST /v1/me/selection-
 // requests (docs/mvp/10 RG1, RG61, RG63; CA39, CA59, CA64; 18 T14, T15.4; D38, D45, D46, D48, D78;
 // jalons/l3f/modele.md §6, §8; fiche invariants 6, 10, 11, 15). Through fastify.inject(), straight to
 // apps/api, the door of 0325 behind it:

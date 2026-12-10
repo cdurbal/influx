@@ -394,12 +394,12 @@ describe("labels in French and English (06 RG84, CA46)", () => {
     expect(frMessages.layer).toEqual({
       public: "Visible de tous les créateurs.",
       revealed: "Visible uniquement après l'ouverture d'une mise en relation.",
-      internal: "Visible uniquement par l'équipe INFLUX.",
+      internal: "Visible uniquement par l'équipe INFLUXX.",
     });
     expect(enMessages.layer).toEqual({
       public: "Visible to all creators.",
       revealed: "Visible only after an introduction is opened.",
-      internal: "Visible only to the INFLUX team.",
+      internal: "Visible only to the INFLUXX team.",
     });
   });
 
@@ -480,7 +480,7 @@ describe("labels in French and English (06 RG84, CA46)", () => {
     }
   });
 
-  it("name the submission, not a publication, in the completeness message: INFLUX publishes, the brand submits (06 RG84, 09)", () => {
+  it("name the submission, not a publication, in the completeness message: INFLUXX publishes, the brand submits (06 RG84, 09)", () => {
     expect(frMessages.publish.missing).toMatch(/\bsoumettre\b/);
     expect(frMessages.publish.missing).not.toMatch(/publi/i);
     expect(enMessages.publish.missing).toMatch(/\bto submit\b/);

@@ -5,7 +5,7 @@ l. 822-855 ; `20` §11 (`Grep`) ; écrans M4, profil, sélections, demande (code
 375 et 1 440, FR et EN).
 **Vérifier :** d'un besoin à 3 à 5 profils sans identité ; tranche lue comme une information, pas une
 limite ; absence de barre de recherche expliquée ; sous le seuil sans impasse ; fermé et plafond sans
-page blanche ; « Proposé car » lu comme une affirmation d'INFLUX ; carte sans visuel ; sélection dite
+page blanche ; « Proposé car » lu comme une affirmation d'INFLUXX ; carte sans visuel ; sélection dite
 « privée » ; demande qui promet un délai, pas un résultat ; D61 (trois métriques en tête de chaque
 ligne de réseau, `17` l. 2030) ; D74 ; WCAG AA (focus, étiquettes, cibles de 44 px, vert jamais seul) ;
 tokens KEO seuls ; microcopie FR/EN.

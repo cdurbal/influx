@@ -11,7 +11,7 @@ import {
 import { LINK_REPORT_VARIABLE, linkReportConfig } from "@/config/link-report";
 
 const LOCALES = ["fr", "en"] as const;
-const CURRENT = new URL("https://influx.example/fr/compte/informations?tab=1");
+const CURRENT = new URL("https://influxx-app.com/fr/compte/informations?tab=1");
 
 const CLICK: LinkClick = {
   button: 0,
@@ -36,10 +36,10 @@ function navigationOf(
 
 describe("clientNavigationOf: the clicks the router takes (G1)", () => {
   it("pushes the path of an internal link, as the element resolves it", () => {
-    expect(navigationOf(anchor("https://influx.example/fr/marque"))).toBe(
+    expect(navigationOf(anchor("https://influxx-app.com/fr/marque"))).toBe(
       "/fr/marque",
     );
-    expect(navigationOf(anchor("https://influx.example/en/creator"))).toBe(
+    expect(navigationOf(anchor("https://influxx-app.com/en/creator"))).toBe(
       "/en/creator",
     );
   });
@@ -47,7 +47,7 @@ describe("clientNavigationOf: the clicks the router takes (G1)", () => {
   it("pushes the query and the anchor with the path, and nothing but the path (no origin)", () => {
     expect(
       navigationOf(
-        anchor("https://influx.example/fr/createurs?q=a%20b&page=2#results"),
+        anchor("https://influxx-app.com/fr/createurs?q=a%20b&page=2#results"),
       ),
     ).toBe("/fr/createurs?q=a%20b&page=2#results");
   });
@@ -60,29 +60,29 @@ describe("clientNavigationOf: the clicks the router takes (G1)", () => {
 
   it("pushes the same page again when no anchor is asked, query kept or changed", () => {
     expect(
-      navigationOf(anchor("https://influx.example/fr/compte/informations")),
+      navigationOf(anchor("https://influxx-app.com/fr/compte/informations")),
     ).toBe("/fr/compte/informations");
     expect(
       navigationOf(
-        anchor("https://influx.example/fr/compte/informations?tab=2#top"),
+        anchor("https://influxx-app.com/fr/compte/informations?tab=2#top"),
       ),
     ).toBe("/fr/compte/informations?tab=2#top");
   });
 
   it("takes a target of the window, empty or _self", () => {
     expect(
-      navigationOf(anchor("https://influx.example/fr/marque", { target: "" })),
+      navigationOf(anchor("https://influxx-app.com/fr/marque", { target: "" })),
     ).toBe("/fr/marque");
     expect(
       navigationOf(
-        anchor("https://influx.example/fr/marque", { target: "_self" }),
+        anchor("https://influxx-app.com/fr/marque", { target: "_self" }),
       ),
     ).toBe("/fr/marque");
   });
 });
 
 describe("clientNavigationOf: what stays the browser's, one reason per case (G1)", () => {
-  const internal = anchor("https://influx.example/fr/marque");
+  const internal = anchor("https://influxx-app.com/fr/marque");
 
   it("leaves a click that is on no anchor", () => {
     expect(navigationOf(null)).toBeNull();
@@ -107,7 +107,7 @@ describe("clientNavigationOf: what stays the browser's, one reason per case (G1)
     "leaves the target %s",
     (target) => {
       expect(
-        navigationOf(anchor("https://influx.example/fr/marque", { target })),
+        navigationOf(anchor("https://influxx-app.com/fr/marque", { target })),
       ).toBeNull();
     },
   );
@@ -115,7 +115,7 @@ describe("clientNavigationOf: what stays the browser's, one reason per case (G1)
   it("leaves a download", () => {
     expect(
       navigationOf(
-        anchor("https://influx.example/fr/compte/donnees", { download: true }),
+        anchor("https://influxx-app.com/fr/compte/donnees", { download: true }),
       ),
     ).toBeNull();
   });
@@ -123,29 +123,31 @@ describe("clientNavigationOf: what stays the browser's, one reason per case (G1)
   it("leaves another origin, another port and another scheme of the same host", () => {
     expect(navigationOf(anchor("https://other.example/fr/marque"))).toBeNull();
     expect(
-      navigationOf(anchor("https://influx.example:8443/fr/marque")),
+      navigationOf(anchor("https://influxx-app.com:8443/fr/marque")),
     ).toBeNull();
-    expect(navigationOf(anchor("http://influx.example/fr/marque"))).toBeNull();
+    expect(navigationOf(anchor("http://influxx-app.com/fr/marque"))).toBeNull();
   });
 
   it("leaves the same page with an anchor, which the browser scrolls to", () => {
     expect(
       navigationOf(
-        anchor("https://influx.example/fr/compte/informations?tab=1#contact"),
+        anchor("https://influxx-app.com/fr/compte/informations?tab=1#contact"),
       ),
     ).toBeNull();
   });
 
   it("leaves a path without the prefix of a language, the bare prefix and a language that is not open", () => {
-    expect(navigationOf(anchor("https://influx.example/marque"))).toBeNull();
-    expect(navigationOf(anchor("https://influx.example/fr"))).toBeNull();
-    expect(navigationOf(anchor("https://influx.example/fr/"))).toBeNull();
+    expect(navigationOf(anchor("https://influxx-app.com/marque"))).toBeNull();
+    expect(navigationOf(anchor("https://influxx-app.com/fr"))).toBeNull();
+    expect(navigationOf(anchor("https://influxx-app.com/fr/"))).toBeNull();
     expect(navigationOf(anchor("/en?a=1"))).toBeNull();
     expect(
-      navigationOf(anchor("https://influx.example/frx/marque")),
+      navigationOf(anchor("https://influxx-app.com/frx/marque")),
     ).toBeNull();
-    expect(navigationOf(anchor("https://influx.example/de/marque"))).toBeNull();
-    expect(navigationOf(anchor("https://influx.example/"))).toBeNull();
+    expect(
+      navigationOf(anchor("https://influxx-app.com/de/marque")),
+    ).toBeNull();
+    expect(navigationOf(anchor("https://influxx-app.com/"))).toBeNull();
   });
 
   it("leaves a protocol-relative address and its backslash twin, raw or resolved (RUE-S: no open redirect)", () => {
@@ -161,9 +163,9 @@ describe("clientNavigationOf: what stays the browser's, one reason per case (G1)
 
   it("compares the origin of the resolved address, never a prefix of the string (RUE-S)", () => {
     for (const href of [
-      "https://influx.example.other.test/fr/marque",
-      "https://influx.example@other.test/fr/marque",
-      "https://influx.example:443@other.test/fr/marque",
+      "https://influxx-app.com.other.test/fr/marque",
+      "https://influxx-app.com@other.test/fr/marque",
+      "https://influxx-app.com:443@other.test/fr/marque",
     ]) {
       expect(navigationOf(anchor(href)), href).toBeNull();
     }
@@ -173,10 +175,10 @@ describe("clientNavigationOf: what stays the browser's, one reason per case (G1)
     "javascript:alert(1)",
     "JavaScript:void(0)",
     "data:text/html,<p>x</p>",
-    "blob:https://influx.example/1b2c",
-    "mailto:team@influx.example",
+    "blob:https://influxx-app.com/1b2c",
+    "mailto:team@influxx-app.com",
     "tel:+33100000000",
-    "ftp://influx.example/fr/marque",
+    "ftp://influxx-app.com/fr/marque",
   ])("leaves the scheme of %s", (href) => {
     expect(navigationOf(anchor(href))).toBeNull();
   });
@@ -196,7 +198,7 @@ describe("unprefixedPathOf: what a development build says it leaves to a reload 
   }
 
   it("names the path of a plain internal link without a language prefix", () => {
-    expect(unprefixedOf(anchor("https://influx.example/marque?a=1#b"))).toBe(
+    expect(unprefixedOf(anchor("https://influxx-app.com/marque?a=1#b"))).toBe(
       "/marque",
     );
     expect(unprefixedOf(anchor("/frx"))).toBe("/frx");
@@ -207,7 +209,7 @@ describe("unprefixedPathOf: what a development build says it leaves to a reload 
   it("never names the query nor the anchor of the link, which may carry a personal datum (D60, RUES-1)", () => {
     for (const href of [
       "/marque?email=a%40b.c#x",
-      "https://influx.example/marque?email=a%40b.c#x",
+      "https://influxx-app.com/marque?email=a%40b.c#x",
     ]) {
       const reported = unprefixedOf(anchor(href));
       expect(reported, href).toBe("/marque");
@@ -227,7 +229,7 @@ describe("unprefixedPathOf: what a development build says it leaves to a reload 
       "/fr/",
       "/en/",
       "/fr?utm=a",
-      "https://influx.example/fr",
+      "https://influxx-app.com/fr",
     ]) {
       expect(unprefixedOf(anchor(href)), href).toBeNull();
       expect(navigationOf(anchor(href)), href).toBeNull();
@@ -246,31 +248,35 @@ describe("unprefixedPathOf: what a development build says it leaves to a reload 
   });
 
   it("says nothing of a prefixed link the router takes", () => {
-    expect(unprefixedOf(anchor("https://influx.example/fr/marque"))).toBeNull();
+    expect(
+      unprefixedOf(anchor("https://influxx-app.com/fr/marque")),
+    ).toBeNull();
   });
 
   it("says nothing of what the browser was always to keep: another origin, a scheme, a target, a download, a modified click, an anchor on the page", () => {
     expect(unprefixedOf(anchor("https://other.example/marque"))).toBeNull();
-    expect(unprefixedOf(anchor("mailto:team@influx.example"))).toBeNull();
+    expect(unprefixedOf(anchor("mailto:team@influxx-app.com"))).toBeNull();
     expect(
       unprefixedOf(
-        anchor("https://influx.example/marque", { target: "_blank" }),
+        anchor("https://influxx-app.com/marque", { target: "_blank" }),
       ),
     ).toBeNull();
     expect(
-      unprefixedOf(anchor("https://influx.example/export", { download: true })),
+      unprefixedOf(
+        anchor("https://influxx-app.com/export", { download: true }),
+      ),
     ).toBeNull();
     expect(
-      unprefixedOf(anchor("https://influx.example/marque"), { ctrlKey: true }),
+      unprefixedOf(anchor("https://influxx-app.com/marque"), { ctrlKey: true }),
     ).toBeNull();
     expect(
-      unprefixedOf(anchor("https://influx.example/marque"), {
+      unprefixedOf(anchor("https://influxx-app.com/marque"), {
         defaultPrevented: true,
       }),
     ).toBeNull();
     expect(
       unprefixedOf(
-        anchor("https://influx.example/fr/compte/informations?tab=1#x"),
+        anchor("https://influxx-app.com/fr/compte/informations?tab=1#x"),
       ),
     ).toBeNull();
     expect(unprefixedOf(null)).toBeNull();

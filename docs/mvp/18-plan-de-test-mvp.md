@@ -1,4 +1,4 @@
-# Plan de test du MVP INFLUX
+# Plan de test du MVP INFLUXX
 
 > **Date :** 2026-09-18
 > **Auteur :** agent `testeur`
@@ -40,7 +40,7 @@
    multiplie un montant par un taux. La place laissée vacante est prise par **l'anonymisation des
    profils créateurs**, parce qu'un pseudo qui fuit avant l'ouverture d'une mise en relation, c'est
    une commission qui ne sera jamais facturée.
-2. **La deuxième zone est le registre d'audit.** C'est la seule chose qu'INFLUX pourra produire le
+2. **La deuxième zone est le registre d'audit.** C'est la seule chose qu'INFLUXX pourra produire le
    jour où une affaire sera conclue dans son dos. Un registre réécrivable ne prouve rien, et
    personne ne s'en apercevrait sans un test fait exprès pour ça.
 3. **Rien de tout cela ne coûte plus cher que de le découvrir après.** Le plan représente environ
@@ -48,7 +48,7 @@
    parcours complet de bout en bout. C'est délibérément peu de tests, mais tous choisis.
 
 **Ce que ce plan ne prétend pas faire.** Il n'empêche pas deux personnes majeures de s'entendre en
-dehors d'INFLUX (`01-intermediation-courtee.md` §10). Il ne remplace pas un test d'intrusion externe
+dehors d'INFLUXX (`01-intermediation-courtee.md` §10). Il ne remplace pas un test d'intrusion externe
 (F-9). Il ne teste pas la sincérité de la saisie d'un commercial. Ces trous sont listés au §8, et ils
 sont volontaires.
 
@@ -101,7 +101,7 @@ sont volontaires.
 
 L'ordre de priorité de `CLAUDE.md` et de la skill `test-strategy` est : **perte d'argent > fuite de
 données > perte de lead > gêne**. Au MVP, la perte d'argent ne passe plus par un calcul faux, elle
-passe par **une mise en relation qu'INFLUX a produite et qu'il ne peut ni empêcher ni prouver**.
+passe par **une mise en relation qu'INFLUXX a produite et qu'il ne peut ni empêcher ni prouver**.
 
 J'ai retenu sept zones. **Deux corrections** par rapport à l'ordre proposé, argumentées ci-dessous :
 
@@ -112,7 +112,7 @@ J'ai retenu sept zones. **Deux corrections** par rapport à l'ordre proposé, ar
 | Z3 | Authentification, session, autorisation par rôle | 4 | **3** — **remonté** | Un compte `agent` pris expose **toutes** les identités et **toutes** les conversations d'un coup. C'est le même dommage que Z1, en une fois et sans effraction technique. Il passe donc devant la perte de lead |
 | Z4 | Consentement marketing et pipeline de leads | 3 | **4** — **descendu** | Risque réel mais de nature différente : sanction réglementaire et lead perdu. Grave, non instantané, et réversible par un rejeu |
 | Z5 | Transitions d'état et concurrence (file, mise en relation, affaire, badge) | 5 | **5** | Confirmé. J'y rapatrie la **file de validation**, qui est un problème de concurrence et de verrou, pas d'authentification |
-| Z6 | Saisie des montants dans le pipeline commercial | 7 | **6** — **remonté** | C'est **la seule mesure du chiffre d'affaires d'INFLUX** (indicateur n° 1 du cadrage). Un montant écrasé sans trace est un revenu perdu et non reconstituable |
+| Z6 | Saisie des montants dans le pipeline commercial | 7 | **6** — **remonté** | C'est **la seule mesure du chiffre d'affaires d'INFLUXX** (indicateur n° 1 du cadrage). Un montant écrasé sans trace est un revenu perdu et non reconstituable |
 | Z7 | Détection de coordonnées | 6 | **7** — **descendu** | `01-intermediation-courtee.md` §2 la classe **cinquième et dernière** des protections, et §M5 dit qu'elle « documente, ne prévient pas ». La tester en priorité donnerait un faux sentiment de sécurité |
 
 ### 2.2 Les sept zones, une par une
@@ -123,7 +123,7 @@ J'ai retenu sept zones. **Deux corrections** par rapport à l'ordre proposé, ar
 
 > **Le risque, en une phrase pour le fondateur :** *si une marque obtient un pseudo, un `@` ou un lien
 > avant qu'un commercial n'ait ouvert la mise en relation, elle contacte le créateur directement, la
-> décision A2 ne vaut plus rien, et INFLUX ne verra jamais un euro de cette affaire.*
+> décision A2 ne vaut plus rien, et INFLUXX ne verra jamais un euro de cette affaire.*
 
 | | |
 |---|---|
@@ -138,7 +138,7 @@ J'ai retenu sept zones. **Deux corrections** par rapport à l'ordre proposé, ar
 
 #### **Z2 — Le registre d'audit append-only chaîné**
 
-> **Le risque, en une phrase :** *si le journal peut être réécrit, INFLUX n'a plus rien à opposer le
+> **Le risque, en une phrase :** *si le journal peut être réécrit, INFLUXX n'a plus rien à opposer le
 > jour où une affaire est conclue dans son dos — et il ne s'en apercevra pas, puisque c'est
 > précisément la trace de l'événement qui aura disparu.*
 
@@ -203,7 +203,7 @@ J'ai retenu sept zones. **Deux corrections** par rapport à l'ordre proposé, ar
 
 #### **Z6 — Saisie des montants dans le pipeline commercial**
 
-> **Le risque, en une phrase :** *le pipeline commercial est la seule chose qui dise à INFLUX combien il
+> **Le risque, en une phrase :** *le pipeline commercial est la seule chose qui dise à INFLUXX combien il
 > gagne ; un montant mal contrôlé, écrasé sans trace ou saisi dans la mauvaise devise fausse
 > directement le chiffre d'affaires du pilote.*
 
@@ -924,7 +924,7 @@ qu'elle est rouge, ces étapes se vérifient en local.
 | TM3.1 | **Deux commerciaux, une demande** : la transition conditionnelle atomique n'en laisse passer qu'un ; le second reçoit 409 avec le nom du titulaire |
 | TM3.2 | Un verrou orphelin expire par la tâche de fond et redevient prenable |
 | TM3.3 | Aucun des trois déclencheurs ne crée **directement** une conversation : ils créent une entrée de file (règle d'or du §4.1 du cadrage) |
-| TM3.4 | La **proposition INFLUX** court-circuite la file mais **pas le consentement** : tant que les deux acceptations manquent, rien n'est révélé ; une sélection de cinq créateurs crée **cinq** mises en relation distinctes |
+| TM3.4 | La **proposition INFLUXX** court-circuite la file mais **pas le consentement** : tant que les deux acceptations manquent, rien n'est révélé ; une sélection de cinq créateurs crée **cinq** mises en relation distinctes |
 | TM3.5 | `sla_due_at` est calculé depuis `backoffice.sla_policies` — c'est un **paramètre**, pas une constante (D39) |
 | TM3.6 | Un refus porte **toujours** un motif typé, et la partie visée n'est **jamais** informée (C(18)) |
 
@@ -1592,7 +1592,7 @@ détection.
 - [ ] I-11 : contrôle croisé X3 (nocturne) et revue X4 (hebdomadaire) en place
 - [ ] **Non automatisable** : le fondateur a tranché **D39** (délai de traitement de la file), et le délai est **mesuré et affiché** au tableau de bord dès le premier jour
 - [ ] **Non automatisable** : **D30** tranchée (politique de signalement des coordonnées), y compris le traitement des cas N2 et N3 de la liste blanche (§6.4)
-- [ ] **Non automatisable** : un commercial ouvre cinq mises en relation par proposition INFLUX **en moins de temps qu'un appel téléphonique** — mesuré à la main. Si ce n'est pas le cas, les commerciaux reprendront leur téléphone et le lot a échoué
+- [ ] **Non automatisable** : un commercial ouvre cinq mises en relation par proposition INFLUXX **en moins de temps qu'un appel téléphonique** — mesuré à la main. Si ce n'est pas le cas, les commerciaux reprendront leur téléphone et le lot a échoué
 
 ---
 
@@ -1887,7 +1887,7 @@ de la phrase, la ligne le dit et renvoie le reste à la recette humaine, avec so
 | 11.6 | K20, K23 (tokens par rôle, valeurs non reprises) | G3, G3c |
 | 11.7 | Test du logo ; parades (pas de bouton vert rond à icône seule, une seule action principale par écran en libellé verbe + objet, halo jamais sur une carte, surtitre jamais vert, commercial nommé et statuts datés au premier écran) | Recette humaine (§12.4, fin du jalon RK) ; halo : TK2.1 ; surtitre : TK3.2 |
 | 11.8 | Gabarits par largeur (membres sous et dès 1 024 px ; backoffice dès 1 024 px, de 768 à 1 023 px en navigation compacte, sous 768 px de large ou 500 px de haut en écran « poste de travail »), un seul `<nav>` restylé par le CSS | TD5.1, TD5.2, TD6.1, TD6.2 ; absence de détection de largeur en JavaScript : recette humaine (revue de code, TD5.1 ne voit que le DOM) |
-| 11.8 | Page autonome KEO (inscription, connexion, déconnecté, compte supprimé, CGU à ré-accepter) : INFLUX et langue en tête, une colonne, aucune navigation ; pages légales publiques en gabarit de vitrine | TD5.6 (c), TD6.4, `account.spec` (écran des CGU sans navigation, §12.5 point 7), TD4.4 ; en-tête et colonne `container-narrow` : recette humaine (§12.4, fondateur) |
+| 11.8 | Page autonome KEO (inscription, connexion, déconnecté, compte supprimé, CGU à ré-accepter) : INFLUXX et langue en tête, une colonne, aucune navigation ; pages légales publiques en gabarit de vitrine | TD5.6 (c), TD6.4, `account.spec` (écran des CGU sans navigation, §12.5 point 7), TD4.4 ; en-tête et colonne `container-narrow` : recette humaine (§12.4, fondateur) |
 | 11.8 | Entrées sans écran masquées, jamais retirées une fois apparues | TD2.3 |
 | 11.8 | Aucun repli de colonne, rien de persisté | Garde annexe 2 (stockage) |
 | 11.8 | Lien d'évitement en premier ; focus au `h1` après navigation | TD5.3, TD5.5, TD6.1 |
@@ -2035,7 +2035,7 @@ dépôt d'une pièce · **RUI-T3** : page de marque sans site web, contact ni id
 § Tests. **RUF-T1** : 16 clés réglementaires gelées (`archives/jalons/ruf/modele-secu.md` §1), FR et EN, visibles sans geste · **RUF-T2** :
 aucun champ perdu (chaque clé des corps `PATCH` et `PUT` des deux profils a son étape) · **RUF-T3** : mêmes appels et mêmes corps,
 format décoché non envoyé · **RUF-T4** : couples N1 à N3 des états de maquette, `E2E_VISUAL=app`, local · **RUF-T5** : états sans
-maquette · **RUF-T6** : champs « INFLUX seulement » absents des lectures de l'autre partie, dont le domaine du site (marqueur de
+maquette · **RUF-T6** : champs « INFLUXX seulement » absents des lectures de l'autre partie, dont le domaine du site (marqueur de
 T1) · **RUF-AX** : axe 0 à 375 et 1 440, FR et EN.
 
 **Familles du jalon RUG (D98).** Détail, niveaux, commits, planchers et budget e2e (+20 s au plus) : `jalons/rug/annexe.md`

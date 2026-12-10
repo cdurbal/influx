@@ -586,7 +586,7 @@ function Unavailable({ onRetry }: { onRetry: () => void }) {
 }
 
 /**
- * A standalone page (20 §11.8; RUE-B §6): the layout of the entry (C50), INFLUX and no navigation, one column and its
+ * A standalone page (20 §11.8; RUE-B §6): the layout of the entry (C50), INFLUXX and no navigation, one column and its
  * card from 640 px; its title, 20 px 700, takes the focus.
  */
 function StandalonePage({

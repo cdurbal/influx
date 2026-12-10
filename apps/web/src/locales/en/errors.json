@@ -1,13 +1,13 @@
 {
-  "brand": "INFLUX",
+  "brand": "INFLUXX",
   "notFound": {
-    "metaTitle": "Page not found — INFLUX",
+    "metaTitle": "Page not found — INFLUXX",
     "title": "This page does not exist",
     "body": "The address may be incomplete, or the page has moved.",
     "home": "Back to the home page"
   },
   "memberNotFound": {
-    "metaTitle": "Page not found — INFLUX",
+    "metaTitle": "Page not found — INFLUXX",
     "title": "This page does not exist or is not available to you",
     "body": "Check the address, or go back to your space.",
     "home": "Back to my space"

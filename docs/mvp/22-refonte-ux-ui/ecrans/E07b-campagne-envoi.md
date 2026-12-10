@@ -44,7 +44,7 @@
 | E07.6-S18 | Récapitulatif | C07 | 5 : Candidatures, Livraison, Publication | toujours | `dl` 5 | E07.6-CA07 | E07.6-T01 |
 | E07.6-S19 | Récapitulatif | C20 | « À compléter : {champ} » 14 px ambre, triangle 16 | par manque de la section | `.missing` | E07.6-CA07 | E07.6-T01 |
 | E07.6-S20 | Déclaration | C21, C17 | Notice revue renforcée et case RG85 : non montrées | catégorie sensible | code `CampaignSubmitPanel.tsx:145-185` | E07.6-CA10 | E07.6-T03 |
-| E07.6-S21 | Actions | C10 | « Envoyer à INFLUX pour validation » principal | profil publié | `#send` | E07.6-CA11 | E07.6-T01 |
+| E07.6-S21 | Actions | C10 | « Envoyer à INFLUXX pour validation » principal | profil publié | `#send` | E07.6-CA11 | E07.6-T01 |
 | E07.6-S22 | Actions | C10 | « Revenir à l'étape 5 », texte, chevron | toujours | `#back5` | E07.6-CA08 | E07.6-T01 |
 | E07.6-S23 | Actions | C18 | Aide 14 px : non modifiable pendant la relecture, ou brouillon gardé | selon profil | `#send-help` | E07.6-CA03 | E07.6-T02 |
 | E07.6-S24 | Retour d'envoi | C17 | Échec, saisie non enregistrée, champ refusé, verrouillée : non montrés | selon réponse | code `CampaignSubmitPanel.tsx:203-246` | E07.6-CA12 | E07.6-T01 |
@@ -54,14 +54,14 @@
 | E07.7-S04 | La suite | C51 | `h2` « La suite » 16 px 700 ; trois étapes numérotées | après envoi | `.steps-next` | E07.7-CA02 | E07.7-T01 |
 | E07.7-S05 | Actions | C10 | « Chercher des créateurs en attendant » secondaire | après envoi | `.actions .btn` | E07.7-CA03 | E07.7-T01 |
 | E07.7-S06 | Actions | C11 | « Voir mes campagnes », chevron | après envoi | `.actions .go` | E07.7-CA03 | E07.7-T01 |
-| E07.7-S07 | Annonce | C29 | « Campagne envoyée à INFLUX. » | à l'arrivée | script `go` | E07.7-CA01 | E07.7-T01 |
+| E07.7-S07 | Annonce | C29 | « Campagne envoyée à INFLUXX. » | à l'arrivée | script `go` | E07.7-CA01 | E07.7-T01 |
 
 ## 4. Textes
 Clés : `apps/web/src/locales/{fr,en}/campaign.json`. EN absent : « à écrire (expert-marketing) ».
 | Élément | FR exact | EN | Clé existante ou « nouvelle » |
 |---|---|---|---|
 | S01, S02 | Vérification · Plus que la relecture | à écrire | nouvelle |
-| S03 | Vérifier et envoyer · Relisez votre campagne. Un commercial INFLUX la relit avant de l'ouvrir aux créateurs, sous 1 jour ouvré. | à écrire | nouvelle |
+| S03 | Vérifier et envoyer · Relisez votre campagne. Un commercial INFLUXX la relit avant de l'ouvrir aux créateurs, sous 1 jour ouvré. | à écrire | nouvelle |
 | S04 | Votre profil de marque est en cours de validation. Votre campagne est prête : vous pourrez l'envoyer dès que votre profil sera publié, sous 1 jour ouvré. Nous vous préviendrons par e-mail. | à écrire | nouvelle |
 | S05 | Voir mon profil de marque | à écrire | nouvelle |
 | S06 | Il manque {n} informations pour envoyer votre campagne (annonce : même phrase avec un point) | à écrire | nouvelle (proche : `publish.missing`) |
@@ -76,13 +76,13 @@ Clés : `apps/web/src/locales/{fr,en}/campaign.json`. EN absent : « à écrire 
 | S18 | Candidatures · Livraison · Publication · jusqu'au {date} · non précisée · du {date} au {date} | à écrire | nouvelle |
 | S19 | À compléter : {champ en minuscule initiale} | à écrire | nouvelle |
 | S20 | texte servi par `references.authorizationDeclarations` ; notice `publish.sensitiveNotice` ; erreur `publish.declarationRequired` | valeurs existantes | existantes |
-| S21 | Envoyer à INFLUX pour validation | à écrire | nouvelle (remplace `publish.button`) ; occupé : `publish.busy` |
+| S21 | Envoyer à INFLUXX pour validation | à écrire | nouvelle (remplace `publish.button`) ; occupé : `publish.busy` |
 | S22 | Revenir à l'étape 5 | à écrire | nouvelle |
 | S23 | Après l'envoi, la campagne n'est plus modifiable pendant la relecture. · Votre brouillon reste enregistré et modifiable. | à écrire | nouvelle |
 | S24 | `publish.unavailable`, `publish.unsaved`, `publish.invalid`, `publish.locked`, `publish.profileRequired` | valeurs existantes | existantes, « soumettre » à remplacer par « envoyer » |
 | E07.7-S02 | En cours de validation · envoyée aujourd'hui à {h} h {mm} | Being reviewed ; à écrire | `status.label.pending_review` ; nouvelle |
-| E07.7-S03 | Votre campagne est envoyée à INFLUX. Un commercial la relit sous 1 jour ouvré ; vous recevrez un e-mail à l'ouverture ou s'il faut la corriger. | à écrire | nouvelle |
-| E07.7-S04 | La suite · Un commercial INFLUX relit la campagne : titre, résumé, brief, budget. · Une fois validée, elle s'ouvre aux créateurs et apparaît dans leur fil jusqu'au {date}. · Votre commercial vous présente les candidatures et les créateurs qu'il vous propose. | à écrire | nouvelle |
+| E07.7-S03 | Votre campagne est envoyée à INFLUXX. Un commercial la relit sous 1 jour ouvré ; vous recevrez un e-mail à l'ouverture ou s'il faut la corriger. | à écrire | nouvelle |
+| E07.7-S04 | La suite · Un commercial INFLUXX relit la campagne : titre, résumé, brief, budget. · Une fois validée, elle s'ouvre aux créateurs et apparaît dans leur fil jusqu'au {date}. · Votre commercial vous présente les candidatures et les créateurs qu'il vous propose. | à écrire | nouvelle |
 | E07.7-S05, S06 | Chercher des créateurs en attendant · Voir mes campagnes | à écrire ; See my campaigns à confirmer | nouvelle ; `home.link` (même FR) |
 
 ## 5. Interactions, états, responsive, clavier

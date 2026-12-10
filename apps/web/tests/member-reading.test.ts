@@ -194,12 +194,12 @@ describe("RUB-T9: the figures, the reasons and the ranges (C35 to C37)", () => {
 
   it("lists reasons as facts, a title and a sentence each, 24 or 16 px apart, no score, and draws nothing for none", () => {
     const items = [
-      { icon: BadgeCheckIcon, title: "Verified", body: "Checked by INFLUX." },
+      { icon: BadgeCheckIcon, title: "Verified", body: "Checked by INFLUXX." },
     ];
     const wide = html(createElement(ReasonList, { items }));
     expect(wide).toMatch(/<ul data-reason-list="" class="flex flex-col gap-5"/);
     expect(wide).toMatch(
-      /<svg[^>]*aria-hidden="true".*?<\/svg><div><p [^>]*>Verified<\/p><p [^>]*>Checked by INFLUX\.<\/p>/s,
+      /<svg[^>]*aria-hidden="true".*?<\/svg><div><p [^>]*>Verified<\/p><p [^>]*>Checked by INFLUXX\.<\/p>/s,
     );
     expect(html(createElement(ReasonList, { items, gap: "md" }))).toContain(
       "flex flex-col gap-4",

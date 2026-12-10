@@ -395,7 +395,7 @@ type CampaignOptions = {
 
 /**
  * A complete campaign of `brand`, its internal reference, budget and band filled, put in the
- * published state as INFLUX would (campaign-publication-kit), its commercial owner named.
+ * published state as INFLUXX would (campaign-publication-kit), its commercial owner named.
  */
 async function newCampaign(
   tx: Tx,

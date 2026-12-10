@@ -1,7 +1,7 @@
 // L3C commit 04 — the life of a published campaign and the interventions of an agent (0309;
 // docs/mvp/09 RG1, RG8, RG9, RG93, RG94, CA8, CA9, CA49, CA60, CA61; 03 C(7); jalons/l3c/modele.md
 // §5, §6, §8; fiche invariants 1, 6, 7, 10, 11).
-//   L3C-T4  RG8, CA8 (the brand pauses and resumes its own pause, never INFLUX's); RG9, CA9 (closure,
+//   L3C-T4  RG8, CA8 (the brand pauses and resumes its own pause, never INFLUXX's); RG9, CA9 (closure,
 //           irreversible, nothing erased); the agent's pause, resumption and closure with a reason, a
 //           held account admitted; the automatic closure at the end + N days, not before, by the
 //           system only; RG1, CA60, CA61 (old and new value, reason, the brand told); the correction
@@ -247,7 +247,7 @@ async function readyA(tx: Tx, overrides: Overrides = {}): Promise<void> {
   await tx`update campaigns.campaigns set ${tx(columns)} where id = ${campaignA}`;
 }
 
-/** Campaign A complete and published (or paused) as INFLUX would have it (0308 snapshot). */
+/** Campaign A complete and published (or paused) as INFLUXX would have it (0308 snapshot). */
 async function liveA(
   tx: Tx,
   status: "published" | "paused" = "published",
@@ -486,7 +486,7 @@ describe("L3C-T4 the brand pauses, resumes and closes its campaign (09 RG8, RG9,
     expect(outcome.lines).toEqual(["campaign.paused", "campaign.resumed"]);
   });
 
-  it("L3C-T4 RG8 the brand never resumes a pause decided by INFLUX (55000 campaign_not_resumable, paused_by_influx)", async () => {
+  it("L3C-T4 RG8 the brand never resumes a pause decided by INFLUXX (55000 campaign_not_resumable, paused_by_influx)", async () => {
     const outcome = await scenario(async (tx) => {
       await liveA(tx);
       await agentPassage(tx, AGENT_A, "pause_campaign");
@@ -758,7 +758,7 @@ describe("L3C-T4 an agent or an admin pauses, resumes and closes a campaign, wit
     );
   });
 
-  it("L3C-T4 the agent resumes a pause, INFLUX's or the brand's: published, resumed_by_influx, campaign.resumed", async () => {
+  it("L3C-T4 the agent resumes a pause, INFLUXX's or the brand's: published, resumed_by_influx, campaign.resumed", async () => {
     const outcome = await scenario(async (tx) => {
       await liveA(tx);
       await brandPassage(tx, "pause_own_campaign");

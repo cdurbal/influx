@@ -1,7 +1,7 @@
 // The states of a campaign and the passages of a brand (docs/mvp/09 RG3, RG8, RG9, RG10, RG90, RG109, CA59, CA74;
 // 17 §4.9; jalons/l3c, commit 10, L3C-E3): the six states written in the list with the reason of a refusal and the
 // step that follows (French, 375 px, axe); a published campaign paused, resumed, then closed behind a confirmation
-// that says it is final (English, 1 440 px, axe) on the record E18.1 (jalons/rug, commit 07); a pause of INFLUX the
+// that says it is final (English, 1 440 px, axe) on the record E18.1 (jalons/rug, commit 07); a pause of INFLUXX the
 // brand cannot lift, and a refused campaign whose record says its reason and leads to « Corriger » (French). The brand and its campaigns are written by the API's routes and the base (the
 // decisions are not under test); the texts are the locale files', never copies. No amount anywhere. Budget 5 s.
 import enCampaign from "@/locales/en/campaign.json" with { type: "json" };
@@ -435,7 +435,7 @@ test("L3C-E3 L3D-T1: a brand pauses, resumes and closes its published campaign, 
   expect(await campaignStateOf(id)).toBe("closed");
 });
 
-test("L3C-E3 L3D-T1: a pause of INFLUX is not the brand's to lift, and a refused campaign states its reason and stays editable (RG8, RG10, CA59), in French", async ({
+test("L3C-E3 L3D-T1: a pause of INFLUXX is not the brand's to lift, and a refused campaign states its reason and stays editable (RG8, RG10, CA59), in French", async ({
   page,
 }) => {
   const copy = frCampaign;
@@ -457,7 +457,7 @@ test("L3C-E3 L3D-T1: a pause of INFLUX is not the brand's to lift, and a refused
     }),
   ]);
 
-  // E18-Q7: a pause of INFLUX says so, without a name, and offers no « Reprendre »; the brand can still close
+  // E18-Q7: a pause of INFLUXX says so, without a name, and offers no « Reprendre »; the brand can still close
   await open(page, `/fr/campagnes/${paused}`);
   const record = page.locator("[data-campaign-record-brand=paused]");
   await expect(
@@ -493,8 +493,8 @@ test("L3C-E3 L3D-T1: a pause of INFLUX is not the brand's to lift, and a refused
   ).toHaveCount(0);
   await expect(refusedRow.getByRole("link")).toHaveCount(1);
 
-  // E18: the record of that refusal says its reason and the message, tells to contact INFLUX, and has neither a
-  // correction nor a gesture of the cycle (the campaign is not written again before INFLUX has talked)
+  // E18: the record of that refusal says its reason and the message, tells to contact INFLUXX, and has neither a
+  // correction nor a gesture of the cycle (the campaign is not written again before INFLUXX has talked)
   await open(page, `/fr/campagnes/${refused}`);
   const refusedRecord = page.locator("[data-campaign-record-brand=rejected]");
   await expect(
