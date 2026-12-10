@@ -55,8 +55,8 @@ touchées ; un dépassement est un arrêt. Visuel : local (+0 s CI).
 - [ ] Revue groupée soldée ; I-4 au commit de clôture ; `check-security-review.ts` : aucun commit sans marqueur.
 
 ## Écarts, décisions ouvertes, risques
-- Questions des fiches (E02-Q1 à Q16, E02b-Q1 à Q12, E09-Q1 à Q12, E15-Q1 à Q8) : à solder par F0, P, M, A, B, S et
-  00 (D100). **Déjà tranchées ou servies** (`R06a` §6) : E09-Q1 (sélection jointe servie, RUD-08) ; E09-Q2 (« dernier
+- Questions des fiches (E02-Q1 à Q16, E02b-Q1 à Q12, E09-Q1 à Q12, E15-Q1 à Q8) : **soldées** par F0, P, M, A, B, S et
+  00 (D101, 2026-12-10) ; restent ouvertes : E09-Q3 (`cible-equipe`, Lot 4), Q7 de F0 (aperçu de marque, hors RUH), textes (RU-14, ligne 01), D34 (juriste), EC-RUH-A-1 (regroupement des accusés, à voir à F1). **Déjà tranchées ou servies** (`R06a` §6) : E09-Q1 (sélection jointe servie, RUD-08) ; E09-Q2 (« dernier
   ajout », jamais « modifiée », vignettes, RUD-06) ; E02b-Q2 retirée (réseau principal seul) ; E15-Q3 retirée (note
   `preview.observed` gardée) ; E15-Q2 (exemple tiré de `before`, sans fait, `AJ/rud/modele-matching.md` §4) ; RU-34 et
   RU-43 : écart à la maquette accordé (D87), part des arbitres à écrire (P, M) ; RU-02 : icône de la carte photo

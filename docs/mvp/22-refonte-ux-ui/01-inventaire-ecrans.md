@@ -54,6 +54,7 @@ Maquette : `proto-profil.html` · comparaison : `ecran-3-profil-createur.html` �
 | E03.6 | Vérifier et publier | `/fr/compte/profil` | `/en/account/profile` | `CreatorPublicationCard.tsx`, `ProfileProgress` | `verifier` (+ clic « Publier ») | 375, 768, 1 280, 1 440 | C02 C10 C11 C20 C41 C42 | L | E03.1 à E03.5, C20, C42 |
 | E03.7 | Mon profil (après publication) | idem | idem | `CreatorProfileScreen.tsx` `Summary` | `profil` (+ envoi) | 375, 768, 1 280, 1 440 | C02 C05 C06 C10 C13 C17 | M | E15, E14, E01 (accueil) |
 | E03.8 | Modifier une étape | idem | idem | sections de `CreatorProfileScreen.tsx` | `modif-3` | 375, 768, 1 280, 1 440 | C10 C11 C41 | M | E03.1 à E03.5 |
+| E03.9 | Page d'un réseau (D100, ajoutée par `RUH-00`) | `?step=3&network=<code>` | idem | `CreatorNetworksFields.tsx` (ligne 11b) | aucune maquette | 375, 1 440 | C06 C11 C13 C18 C19 C26 C44 | L | E03.3, D100, RUH-12 |
 
 ## E04 — proto-bo-accueil
 

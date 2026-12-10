@@ -326,7 +326,7 @@ Numéros réservés dans `07` (CA75 à CA94).
 **Commission, traçabilité.** Aucun montant (D78) ; aucun chemin vers l'extérieur (RG127) ; anonymat inchangé (le
 créateur ne voit que ses propres données).
 
-**Composants et documents à amender à la validation de D100** (ligne 00 du jalon, avant tout code) :
+**Composants et documents à amender à la validation de D100** (ligne 00 du jalon, avant tout code ; **faits par `RUH-00`, D101, 2026-12-10** : `07` E ter et CA75 à CA94, `17` §5.3, `02b`, `02c`, `04-animations`, `01`, `07a`, `matrice/createur.md`, `E03a`, `06b`, `18` §12.8, `decisions.md` ; `CLAUDE.md` §9 reste à l'agent principal) :
 
 | Document | Amendement |
 |---|---|

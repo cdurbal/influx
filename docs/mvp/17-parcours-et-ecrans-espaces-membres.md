@@ -1052,6 +1052,8 @@ le sous-menu de « Créateurs » (D74) : créer, renommer, rattacher à une camp
 « tout sélectionner » ni export. La demande de sélection reprend critères et campagne, ajoute un message libre borné
 (1 000 caractères, sans coordonnée) et confirme **un délai** (le jour de réponse fixé par la base), jamais un résultat.
 
+**Amendé par `RUH-00` (D101, F0 Q4 et Q8, E02-Q2, Q7, Q8, Q12).** (1) **Un geste d'application = une recherche** du seau (`10` RG64) : la pastille rapide, le retrait d'un critère, le tri, la page et la campagne en sont ; le dialogue de filtres applique ses critères **ensemble** par « Voir les résultats ». « Aucun critère ne lance la sienne » ne vaut plus que pour les contrôles du dialogue. Recherche d'abord, adresse ensuite ; plafond atteint (état ③) : adresse inchangée, pastille ou critère à son état d'avant, deux clics identiques sans double appel, aucun réessai seul. (2) La pagination dit « Page {n} », **sans total** (RG59) ; six squelettes de carte au chargement. (3) La ligne d'explication « critères, pas de recherche libre » (`10` RG6) et `page.explain` vont **dans le dialogue de filtres**, visibles à l'ouverture, jamais en `title`. (4) La **carte est résumée** (`10` RG47 amendée, §7.1) : le profil porte le détail ; **3 visuels au plus** sur la carte, le 2e et le 3e lus au premier geste sur son carrousel ; un cœur ajoute à la **sélection active** (celle de `list=` de l'adresse, sinon la plus récente) ; la barre de sélection nomme la liste, dit son compte et mène à « Voir ». (5) La vigilance servie est une ligne sous les raisons, à toute largeur ; « Profil récent » est l'étiquette de la photo.
+
 **Les trois états spécifiques de cette recherche** — ce sont eux qui font ou défont l'écran.
 
 ```
@@ -1464,6 +1466,7 @@ couche sur chaque champ** (`07` RG21).
   obligatoire vide « À compléter : … », aucun montant.
 - **Libellés d'état** : « En attente de validation » partout ; refusé : **« À corriger »** / « To correct ».
 - **Aucun délai chiffré** : la phrase dit qui relit, y compris au succès d'envoi.
+- *(`RUH-00`, D101, F0 Q12, demande groupée)* **Un clic envoie tout** : le bouton unique du bloc « Publier » de l'aperçu (« Envoyer mon profil et mes vérifications » ; sans demande : « Envoyer mon profil ») envoie le profil (file 2), la propriété de chaque réseau dont le créateur a obtenu un code et l'audience de chaque réseau où une capture est déposée, en une requête, **tout ou rien**. Le bloc dit « Ce qui part avec votre profil » (réseau, statut) ; « À demander » ne bloque pas ; le manque « un compte vérifié » devient « Obtenez le code d'un de vos réseaux » (vers la page du compte principal). Refus : `ErrorNotice` en tête du bloc, « Rien n'a été envoyé. », une ligne par refus (« {réseau} : {message} »), « Corriger » vers la page du réseau ; confirmation : C17 succès sans chiffre, lien « Mes vérifications ». Un profil publié n'a pas ce clic. Mécanisme : `08` RG12, RG16 amendées.
 
 ```
 Mobile 375 — sommaire du profil
@@ -1578,6 +1581,7 @@ date et ses deux badges.
 - « Confirmer mes chiffres » est le seul geste qui date ; source et date sous les trois chiffres.
 - Chaque ligne porte l'**état de vérification** (propriété, audience) **en lecture**, daté, avec le lien « Mes vérifications » ; les
   gestes de demande se font sur ses écrans. Le manque « un compte vérifié » y mène aussi.
+- *(D100, `RUH-00`, D101)* **Liste et page par réseau** : l'étape 3 est une **liste** (icône, nom, pseudo en texte, état en mots, vérifications datées, étoile du compte principal) ; chaque ligne mène à la **page du réseau** (`?step=3&network=<code>`, `<code>-2` pour un second compte du même réseau, aucun quatrième niveau de colonne, aucune confirmation de sortie) qui porte les champs de l'ancienne ligne ouverte et la **zone de vérification** : statut du réseau, « Obtenir mon code » (geste, jamais une visite), code, consigne et expiration, captures facultatives d'audience. L'état d'un réseau se dit en mots et en icône neutre, jamais en `badge-check` ni en bleu. L'envoi est celui du bloc « Publier » (§5.2).
 - Un visuel (étape 5) s'édite dans un dialogue, toutes ses actions gardées.
 
 ```
@@ -2214,8 +2218,8 @@ place de marché que personne n'utilise. Les deux sont fatales.
 Desktop — carte dans la grille (3 colonnes)      Mobile — carte pleine largeur
 ┌──────────────────────────────────┐   ┌───────────────────────────────────────┐
 │ ▣ visuel de portfolio approuvé   │   │ ┌─────────┬───────────────────────────┐│
-│   (4:5, 1 visuel sur la carte,   │   │ │▣ visuel │ Profil 7K3M               ││
-│    3 sur la fiche — RG50)        │   │ │  (4:5)  │ Beauté · France           ││
+│   (4:5, 3 au plus sur la carte,  │   │ │▣ visuel │ Profil 7K3M               ││
+│    8 au plus sur la fiche — RG50)│   │ │  (4:5)  │ Beauté · France           ││
 ├──────────────────────────────────┤   │ │  w-1/3  │ ✓ Audience vérifiée       ││
 │ Profil 7K3M                 (h3) │   │ │         │   Instagram, 12 mars      ││
 │ Beauté · France                  │   │ └─────────┴───────────────────────────┘│
@@ -2265,14 +2269,16 @@ Desktop — carte dans la grille (3 colonnes)      Mobile — carte pleine large
 | # | Règle | Source |
 |---|---|---|
 | 1 | **Aucun champ de la liste fermée de `10` RG48**, ni à l'écran, ni dans la réponse d'API, **pas même vide ni nul** | `10` RG48, `07` RG18 |
-| 2 | **Aucune photo, aucun avatar, aucune initiale, aucune couleur dérivée du nom** — une pastille colorée stable serait un identifiant visuel | `07` RG29 |
-| 3 | **Chaque chiffre porte sa source et sa date**, sans exception. Un chiffre sans date n'est pas affiché | `07` RG49, `08` RG4 |
+| 2 | **Aucune photo, aucun avatar, aucune initiale, aucune couleur dérivée du nom** — une pastille colorée stable serait un identifiant visuel ; ni pastille tirée de l'alias, ni « Sur INFLUXX depuis » (`RUH-00`) | `07` RG29 |
+| 3 | **Chaque chiffre porte sa source et sa date**, sans exception. Un chiffre sans date n'est pas affiché. *(`RUH-00` : sur la carte résumée, source et date de la tranche d'abonnés sont dites en texte accessible ; la date visible est sur le profil, par ligne de réseau ; sur le tableau de comparaison, par ligne.)* | `07` RG49, `08` RG4 |
 | 4 | **Uniquement des tranches.** Une explication ne contient jamais un pourcentage exact : « 72 % » s'écrit « plus de 70 % » | `07` RG58, `10` RG41 règle 4 |
 | 5 | **Le taux d'engagement n'apparaît que s'il a été constaté.** Non vérifié, il est **absent** — pas affiché avec une réserve | `07` RG48 |
-| 6 | **La fiche n'est pas plus riche que la carte** : mêmes champs, en plus grand, 3 visuels au lieu de 1 | `10` RG50 |
+| 6 | **La fiche n'est pas plus riche que la carte** : mêmes champs, en plus grand ; le nombre de visuels (3 sur la carte, tous les approuvés, 8 au plus, sur le profil) n'est pas un champ *(`RUH-00`)* | `10` RG50 |
 | 7 | **Deux actions, et deux seulement.** Pas de « voir plus tard », pas de « ne plus proposer », pas de partage | `10` RG51, RG56 |
 | 8 | **Le point de vigilance est affiché quand il est vrai**, même s'il dessert le profil. Une liste sans réserve est lue comme une liste vendue | `10` RG42 |
 | 9 | **Les trois métriques prioritaires ouvrent chaque ligne de réseau**, toujours dans cet ordre : taille de la communauté, rythme de publication, commentaires moyens — par exemple « Instagram · 25 k – 100 k · plusieurs fois par semaine · 50 à 199 commentaires par publication ». L'engagement et la portée viennent après. *La maquette ci-dessus est antérieure à D61 : ses lignes de réseau sont à redessiner par `expert-ux`* | `07` RG113, `10` RG47, D61 |
+
+**Amendé par `RUH-00` (D101, F0 Q8 ; E02-Q5 à Q8, E02b-Q3 à Q5).** La carte de la grille est **résumée** : visuels (3 au plus), alias et contexte, titre court, tranche d'abonnés du réseau principal en libellé court, pays principal d'audience en tranche, **icône de vérification** de la ligne principale dont le **nom accessible dit niveau, réseau et date** (seule exception à `08` RG4, D88), étiquette de photo (disponibilité proche, sinon « Profil récent »), « Proposé car », vigilance, ajout à la sélection. Rythme, commentaires, âge, genre, langues, formats, droits, délai et disponibilité sont **lus sur le profil**, qui garde tous les champs, avec le badge écrit en texte **daté** et, pour l'audience, la mention « INFLUXX ne se prononce pas sur l'authenticité des abonnés ». Mosaïque de 1 à 4 visuels, galerie au-delà ; barres de répartition = intervalle de la tranche, jamais un point ; sous 10 % jamais servi, donc jamais dessiné. « Profil vérifié » n'existe nulle part (`08` RG13). L'aperçu du créateur (`07` RG104) reprend le corps du profil : la réponse de l'API et un décor inerte annoncé, sans donnée.
 
 **Hiérarchie visuelle.** Le visuel occupe le haut (desktop) ou le tiers gauche (mobile) ; l'alias
 est en `text-heading-3` ; le titre court en `text-md` ; les tranches et libellés en `text-sm`

@@ -80,7 +80,7 @@ une colonne < 640.
 écrit + barre 6 px ; états à faire, fait (« Fait »), en attente (délai), verrouillée (condition).
 
 **C44 NetworkAccordion** · N (3, U28) : un réseau par ligne de 60 px, bouton étiré, étoile du compte
-principal 36 px (`aria-pressed`), badge « Complet », chevron ; ouvert : `surface-raised`, rayon 12.
+principal 36 px (`aria-pressed`), badge « Complet », chevron ; ouvert : `surface-raised`, rayon 12. *Amendé par `RUH-00` (D100, D101) : à E03.3, la ligne devient une **ligne-lien** (C06 `row`) vers la page du réseau (icône, nom, pseudo, états en mots, étoile 44 × 44 frère `z-raised`, chevron décoratif) ; plus d'état ouvert ; la forme d'origine reste pour E02b.1 et E15.1 (lecture).*
 
 **C45 PortfolioGrid / MediaThumbs** · E : 3 colonnes, 4/3, écart 12, case d'ajout en tirets ; vignettes BO
 min 7 rem ; pile de 3 (9) 56 px, chevauchement 24.

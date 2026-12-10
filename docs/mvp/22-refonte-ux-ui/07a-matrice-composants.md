@@ -48,7 +48,7 @@
 | C41 | Wizard | N | `02b` | E03.1 E03.6 E03.8 E07.1 E07.6 E10.1 E10.4 E10.7 E14.2 | 9 |
 | C42 | Recap | N | `02b` | E03.6 E07.6 E10.4 | 3 |
 | C43 | ActivationChecklist | N | `02b` | E01.1 E01.2 | 2 |
-| C44 | NetworkAccordion | N | `02b` | E02b.1 E03.3 E15.1 | 3 |
+| C44 | NetworkAccordion | N | `02b` | E02b.1 E03.3 E03.9 E15.1 | 4 |
 | C45 | PortfolioGrid / MediaThumbs | E | `02b` | E03.5 E06.2 E09.1 | 3 |
 | C46 | DeliverablesPicker / formats par réseau | E | `02b` | E03.5 E07.2 E10.2 | 3 |
 | C47 | DateField | N | `02b` | E05.5 E07.5 E16.1 | 3 |

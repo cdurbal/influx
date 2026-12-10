@@ -460,8 +460,8 @@ retiré ; aucune explication ne cite un montant.*
 Règles de rédaction, toutes vérifiables :
 
 1. **2 à 4 raisons maximum**, dans l'ordre des paliers de RG35.
-2. Uniquement des faits **vérifiables sur la carte elle-même** : une raison qui renvoie à une
-   information non affichée est invérifiable, donc suspecte.
+2. Uniquement des faits **vérifiables sur la carte elle-même ou sur le profil qu'elle ouvre** : une raison qui renvoie à une
+   information affichée nulle part est invérifiable, donc suspecte. *(Amendé par `RUH-00`, D101 : la carte résumée de RG47 ne porte plus langues, formats ni disponibilité ; ces raisons restent vérifiables sur le profil anonyme, qui montre les mêmes champs plus grand. Aucune raison n'est retirée, reformulée ni recalculée.)*
 3. Vocabulaire **strictement celui des facettes** : un mot, un sens, partout.
 4. **Jamais un nombre exact.** « 72 % d'audience en France » s'écrit **« plus de 70 % d'audience en
    France »**. Un pourcentage exact dans une explication annule la facette qu'il illustre. C'est
@@ -480,6 +480,8 @@ affichée si l'un de ces cas est vrai :
 | Badge « Audience vérifiée » périmé | « Vérification d'audience à renouveler. » |
 | Tarif déclaré dans une autre devise que celle du filtre — *suspendu (D78)* | « Tarif déclaré dans une autre devise. » |
 | Disponibilité déclarée « complet » | « Se déclare complet actuellement. » |
+
+*Précisé par `RUH-00` (D101, M §3, §4) : sur la carte de résultat, « Profil récent. » est porté par l'**étiquette de photo** et n'est pas répété en ligne ; la vigilance servie est une ligne sous les raisons, à toute largeur, jamais masquée. Les sélections (E09.2) ne servent pas la vigilance : la ligne y est absente, jamais déduite.*
 
 L'honnêteté du tri est ce qui rend la suggestion crédible auprès d'un acheteur professionnel. Une
 liste sans réserve est lue comme une liste vendue.
@@ -516,6 +518,8 @@ démarre pas.
 
 **RG47 — Ce que la carte anonyme affiche, et rien d'autre :**
 
+> **Amendé par `RUH-00` (D101, F0 Q8, E02-Q8).** La **carte de résultat est résumée** : elle garde l'alias et son contexte, le titre court, la tranche d'abonnés du réseau principal (libellé court, source et date dites en texte accessible), le pays principal d'audience en tranche, l'icône de vérification de la ligne principale (nom accessible daté), une étiquette de photo (disponibilité proche, sinon « Profil récent »), les raisons (RG41), la vigilance (RG42) et l'ajout à la sélection. Rythme, commentaires, âge, genre, langues, formats, droits, délai et disponibilité **ne sont lus que sur le profil** (RG50), qui porte tous les champs du tableau ci-dessous, date des chiffres visible par ligne. La pastille tirée de l'alias et « Sur INFLUXX depuis » n'existent pas (aucune initiale, aucune date d'inscription). Aucun champ n'est ajouté ; aucune règle d'anonymat n'est affaiblie.
+
 | Élément | Forme |
 |---|---|
 | **Alias** + étiquette de contexte | « Profil 7K3M — Beauté · France » (document `07` RG23, RG24) |
@@ -537,7 +541,7 @@ démarre pas.
 | Expérience de collaborations | Tranche |
 | **Badges et leurs dates** | Par réseau |
 | **Date de dernière mise à jour des chiffres** | Date, affichée partout où un chiffre l'est |
-| **1 à 3 visuels de portfolio approuvés** + légendes | Uniquement des visuels **modérés** (document `07` RG78 à RG84) |
+| **Visuels de portfolio approuvés** + légendes | Uniquement des visuels **modérés** (document `07` RG78 à RG84). *Amendé par `RUH-00` (D101) : **3 au plus sur la carte**, tous les approuvés (**8 au plus**) sur le profil* |
 | **La ligne « Proposé car : … »** | RG41 |
 | Le cas échéant, **« Point de vigilance »** | RG42 |
 | Le cas échéant, **« Vous êtes déjà en relation »** | RG32 |
@@ -566,8 +570,8 @@ révélerait l'ancienneté d'inscription et la taille du catalogue) et **sans ma
 (document `07` RG23).
 
 **RG50 — Il n'existe pas de « fiche détaillée » distincte de la carte avant révélation.** Ouvrir un
-profil depuis les résultats affiche **exactement les mêmes champs**, en plus grand, avec les 3
-visuels au lieu de 1. Une page de détail plus riche que la carte est le chemin par lequel les champs
+profil depuis les résultats affiche **exactement les mêmes champs**, en plus grand, avec tous les
+visuels approuvés (8 au plus) au lieu de 3 sur la carte. *(Amendé par `RUH-00`, D101 : 3 visuels sur la carte, dont le 2e et le 3e ne sont lus qu'au premier geste sur le carrousel de cette carte ; le nombre de visuels n'est pas un champ, la carte et le profil restent au même schéma.)* Une page de détail plus riche que la carte est le chemin par lequel les champs
 interdits reviennent.
 
 > **Amendé par L3F-03 (`0323`, `archives/jalons/l3f/modele.md` §2, §3).** Le profil s'ouvre par l'alias, par
@@ -659,7 +663,7 @@ de la marque, message libre de 1 000 caractères au plus lu des seuls agents), m
 (`answerBy`), jamais une promesse de résultat ; aucune mise en relation ni notification (D45, CA64).
 *Amendé le 2026-11-20 (L3FU-9, arbitrage `product-owner`, option c ; réalisé au L3G, file 9) :*
 - **RG61.1** — La marque peut joindre à sa demande **une seule** de ses sélections non vides, par un
-  choix visible, pré-rempli avec la sélection active et retirable avant l'envoi.
+  choix visible, pré-rempli avec la sélection active et retirable avant l'envoi. *(Précisé par `RUH-00`, D101 : « sélection active » est celle de `list=<id>` de l'adresse ; case **cochée**, décochable ; sans `list`, `list` inconnu ou d'une autre marque, ou sélection vide : **case absente**, demande sans sélection. Un seul composant pour la demande dans la sélection (E09.3) et la page `/createurs/demande-de-selection` ; le front n'envoie que l'identifiant d'une liste qu'il a lue chez la marque, jamais un alias.)*
 - **RG61.2** — La demande transporte l'**identifiant de la sélection**, jamais une liste d'alias ; la
   base résout les profils visibles à cet instant (comme `read_shortlist`) et les **fige** dans la demande.
 - **RG61.3** — La photographie ne garde que les créateurs (au plus `itemsPerList`), ni nom de liste ni
@@ -694,7 +698,7 @@ modification journalisée.
 **RG64** — Le dépassement d'un plafond produit un **refus propre et explicite** (« vous avez atteint
 la limite de recherches pour aujourd'hui, revenez demain ou demandez une sélection à l'équipe »),
 jamais une erreur technique, jamais une page blanche, et **jamais une dégradation silencieuse des
-résultats**. Une limite qu'on n'explique pas est lue comme une panne.
+résultats**. Une limite qu'on n'explique pas est lue comme une panne. *(Précisé par `RUH-00`, D101 : plafond atteint sur un geste d'application, état dit, adresse inchangée, pastille ou critère à son état d'avant ; deux clics identiques ne font qu'un appel.)*
 
 **RG65** — **Aucun identifiant technique séquentiel ou devinable** n'apparaît dans une URL, une carte
 ou une réponse. La carte est référencée par son **alias** ; le lien profond utilise un identifiant

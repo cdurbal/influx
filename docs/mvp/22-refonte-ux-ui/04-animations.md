@@ -66,7 +66,7 @@
 | 25 | Jauge (C43) | Tâche faite | `width` | 320 · standard | Identique | Instantané | 1 | À créer |
 | 26 | Réseau complet (C44) | Passage à « Complet » | Badge `--animate-pop-in` ; en-tête `--animate-done-flash` | 320 ; 900 ms | Identique | Aucun, badge présent | 3 | À créer |
 | 27 | Étoile (C44) | Choix du compte principal | `--animate-pop-in`, `fill` | 320 ; 120 | Identique | `fill` seul | 3 | À créer |
-| 28 | Réseau ouvert (C44) | Ouverture | Fond `surface-raised` ; contenu `--animate-rise-in` | 200 · standard | Identique | Instantané | 3 | À créer |
+| 28 | Réseau ouvert (C44) — *sans objet à E03.3 depuis D100 (`RUH-00`) ; gardé en lecture à E02b.1 et E15.1* | Ouverture | Fond `surface-raised` ; contenu `--animate-rise-in` | 200 · standard | Identique | Instantané | 3 | À créer |
 | 29 | Statut d'enregistrement (C25) | Envoi | Icône `--animate-spin` | 1 s linéaire | Dans la barre collante | Icône fixe | 3, 7, 10, 20 | À créer |
 | 30 | Champ en erreur (C18) | Validation | Contour 1 → 2 px (couleur) ; message sans animation | 120 · standard | Identique | Instantané | Formulaires | Existant |
 | 31 | Case du code (C49) | Saisie | Contour | 120 · standard | Identique | Identique | 11 | À créer |

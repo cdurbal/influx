@@ -32,11 +32,11 @@
 | etape-3 `.star` | E03.3 | Réseau | C44 | E03.3-S04 | E03.3-CA02 | E03.3-T02 |
 | etape-3 `.badge--success.done` | E03.3 | Réseau | C13 | E03.3-S05 | E03.3-CA04 | E03.3-T03 |
 | etape-3 `.tstat--todo` | E03.3 | Réseau | C13 | E03.3-S06 | E03.3-CA04 | E03.3-T03 |
-| etape-3 `.fgrid--2` | E03.3 | Réseau | C18 | E03.3-S07 | E03.3-CA05 | E03.3-T01 |
-| etape-3 `.fgrid--3` | E03.3 | Réseau | C18 | E03.3-S08 | E03.3-CA05 | E03.3-T01 |
-| etape-3 `.fmsg--seen` | E03.3 | Réseau | C19 | E03.3-S09 | E03.3-CA06 | E03.3-T01 |
-| etape-3-tout `#tt-u-e` | E03.3 | Réseau | C19 | E03.3-S10 | E03.3-CA07 | E03.3-T03 |
-| etape-3 `#n-ig details` | E03.3 | Réseau | C26 | E03.3-S11 | E03.3-CA05 | E03.3-T01 |
+| etape-3 `.fgrid--2` | E03.9 | Réseau | C18 | E03.3-S07 | E03.3-CA05 | E03.3-T01 |
+| etape-3 `.fgrid--3` | E03.9 | Réseau | C18 | E03.3-S08 | E03.3-CA05 | E03.3-T01 |
+| etape-3 `.fmsg--seen` | E03.9 | Réseau | C19 | E03.3-S09 | E03.3-CA06 | E03.3-T01 |
+| etape-3-tout `#tt-u-e` | E03.9 | Réseau | C19 | E03.3-S10 | E03.3-CA07 | E03.3-T03 |
+| etape-3 `#n-ig details` | E03.9 | Réseau | C26 | E03.3-S11 | E03.3-CA05 | E03.3-T01 |
 | etape-3 `#add-net` | E03.3 | Étape 3 | C23 | E03.3-S12 | E03.3-CA08 | E03.3-T01 |
 | #etape-4 `.seg` | E03.4 | Étape 4 | C22 | E03.4-S01 | E03.4-CA01 | E03.4-T01 |
 | #etape-4 `#a-c1 #a-s1` | E03.4 | Étape 4 | C18 | E03.4-S02 | E03.4-CA02 | E03.4-T01 |

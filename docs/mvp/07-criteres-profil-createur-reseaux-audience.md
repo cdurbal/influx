@@ -189,6 +189,8 @@ sans explication.
 (`missingRequired`, jamais recalculés) sont nommés en liens vers leur étape. « Un compte vérifié » n'appartient à aucune étape : il
 figure au résumé de la relecture, avec le lien vers « Mes vérifications ».
 
+*Amendé par `RUH-00` (D101, F0 Q12, demande groupée) : un seul clic, en fin d'assistant (bloc « Publier » de l'aperçu d'un profil en brouillon ou refusé), envoie **le profil (file 2), la propriété de chaque réseau dont le créateur a obtenu un code et l'audience de chaque réseau où une capture est déposée**, en une requête et une transaction, **tout ou rien** : un refus n'envoie rien et l'écran dit lequel (profil incomplet, code expiré, capture retirée, demande close ailleurs, délai de `08` RG60). Double clic : rien de plus d'écrit. « Un compte vérifié » n'est plus un champ obligatoire de l'envoi : c'est **une propriété à envoyer** (badge actif, demande déposée, ou code vivant à envoyer avec le profil) ; le manque nominatif est « Obtenez le code d'un de vos réseaux », vers la page du compte principal. Un profil publié (révision) n'a pas ce clic : ses vérifications se demandent dans « Mes vérifications ». La publication elle-même tient à `08` RG16 amendée (aucun profil `published` sans badge « Compte vérifié » actif).*
+
 **RG5** — **Aucun profil créateur ne devient visible d'une marque sans décision humaine.** La
 publication est prononcée par un rôle `agent` ou `admin`, jamais par un automatisme, jamais par
 expiration d'un délai. Un profil dont le portfolio n'a **aucun** visuel approuvé peut être publié,
@@ -632,6 +634,158 @@ des commentaires qui s'effondrent — et d'alimenter plus tard le matching (D11)
 couche **N** : une marque ne voit que la **dernière** valeur, le commercial et l'administrateur
 voient l'évolution. Durée de conservation : **Q18**.
 
+### E ter — Étape 3 : la liste des réseaux et une page par réseau (D100, ajouté par `RUH-00`, D101, 2026-12-10)
+
+Portée : moments 1 (assistant) et 3 (modification d'une étape) de D97, créateur seulement ; le moment 2 (aperçu « Mon profil ») et le profil de marque sont hors champ. Hypothèses arbitrées : H1 (`architecte`, aucun code de réseau à tiret, `code`, `code-2`…), H2 à H4 (`expert-ux`, intro et couche répétées sous le titre, pseudo tel que saisi, focus au titre y compris après un ajout), H5 (fondateur, F0 Q13 : aucune confirmation en quittant la page).
+
+**RG120 — Une liste, plus d'accordéon.** À l'étape 3, chaque ligne de réseau (`07` RG41, RG42) est une ligne de
+liste, dans l'ordre servi par l'API (inchangé). **Aucune ligne ne se déplie** et **aucun champ de saisie n'est affiché
+dans la liste.** Restent sur la liste, à leur place actuelle : la phrase de visibilité (`networks.intro`), la légende de
+l'étoile (`networks.primary.help`) et l'étiquette de couche publique (`layer.public`, texte gelé, visible sans geste) au-
+dessus des lignes ; « Ajouter un réseau » (sélecteur, aide, bouton) dessous ; le message `networks.empty` quand il n'y
+a aucune ligne.
+
+**RG121 — Ce que dit une ligne.** Dans cet ordre :
+1. l'**icône du réseau** (décorative, D97 (6)) et le **nom du réseau** ;
+2. le **pseudo sur le réseau** tel qu'il est dans le brouillon, en **texte simple**, s'il n'est pas vide (jamais un lien) ;
+3. l'**état de la ligne en mots**, règle actuelle inchangée (`07` RG43 amendée par `RUF-00`) : « Complet »,
+   « À compléter », « Lien à corriger », « Chiffres du {date} » ; puis **au plus deux vérifications** (compte, puis
+   audience), libellés gelés mot pour mot, comme D97 (6) ;
+4. l'**étoile du compte principal**.
+Un état n'est jamais dit par la seule couleur ni par la seule icône (WCAG AA).
+
+**RG122 — La ligne mène, elle ne s'ouvre pas.** Toute la ligne, **hors étoile**, ouvre la page du réseau (RG124).
+C'est une **navigation** : l'adresse change, la ligne peut s'ouvrir dans un nouvel onglet. L'**étoile reste un contrôle
+distinct**, à état (`aria-pressed`), et son geste ne change jamais de page. Cibles d'au moins 44 px pour la ligne et
+pour l'étoile.
+
+**RG123 — Compte principal, depuis la liste, toujours.** Comportement inchangé (`07` RG41, CA11) : toucher l'étoile
+d'une autre ligne en fait le compte principal, l'ancien la perd, et le changement est annoncé **une fois**
+(`networks.primary.moved`) ; toucher l'étoile du compte déjà principal annonce `networks.primary.already`. Possible à
+tout moment aux moments 1 et 3, quel que soit l'état des lignes.
+
+**Page d'un réseau (E03.9, écran nouveau sous E03.3)**
+
+**RG124 — Adresse.** `?step=3&network=<code>` sur la page actuelle du profil : `/fr/compte/profil?step=3&network=youtube`,
+`/en/account/profile?step=3&network=youtube`. `<code>` est le **code de référence du réseau**, identique en français et
+en anglais. Quand le créateur tient **plusieurs lignes du même réseau** (`07` RG42), la première dans l'ordre de la
+liste prend `<code>`, les suivantes `<code>-2`, `<code>-3`… (aucun code de référence ne contient de tiret). L'adresse ne porte **jamais** ni pseudo, ni lien,
+ni identifiant de ligne, ni aucune valeur saisie (D60 : aucune donnée personnelle dans les journaux d'accès). Aucune
+page neuve : un paramètre de plus sur la page existante.
+
+**RG125 — Résolution de l'adresse.** `network` n'est lu qu'avec `step=3`, et seulement quand l'écran résolu par D97 (1)
+est l'étape 3 (moment 1 ou 3).
+- **Code inconnu, mal formé, ou réseau absent du brouillon** : la **liste** s'affiche, l'adresse est réécrite en
+  `?step=3` **par remplacement** (aucune entrée d'historique ajoutée), **aucun message, aucune erreur bloquante** ; le
+  focus va où il irait à l'arrivée sur l'étape 3.
+- **`network` avec une autre étape, sans étape, au moment 2, ou sur un profil gelé** (en attente de validation,
+  suspendu) : le paramètre est **ignoré et retiré de l'adresse** ; l'écran est celui que D97 (1) résout sans lui.
+- La résolution **attend les lignes** : pendant leur chargement, aucun retour prématuré à la liste (RG136).
+
+**RG126 — Ce que montre la page.** Dans cet ordre :
+1. le **lien de retour** « Vos réseaux et vos chiffres », précédé d'une flèche vers la gauche (icône décorative de
+   `icons.ts`), en haut du contenu de l'étape ;
+2. le **titre de la page**, au niveau du titre d'étape (le `h1` reste « Mon profil », constant, D97 (3)) :
+   « {réseau} · {pseudo} », ou « {réseau} » seul si le pseudo est vide ; l'icône du réseau peut le précéder (décorative) ;
+   le pseudo est celui du brouillon, tel que saisi, sans ajout ni retrait de caractère ;
+3. sous le titre, **les mêmes états que la ligne** (RG121, point 3) et, si la ligne est le compte principal, la mention
+   « Compte principal » en lecture (étoile pleine + texte `networks.primary.label`) ;
+4. la phrase de visibilité `networks.intro` et l'**étiquette de couche de l'étape** (`layer.revealed`, texte gelé),
+   visibles sans geste, reliées à chaque champ comme aujourd'hui ;
+5. **exactement le contenu de la ligne ouverte d'aujourd'hui, dans le même ordre et avec les mêmes règles** : pseudo sur
+   le réseau (obligatoire), lien du profil, les trois chiffres prioritaires (`07` RG113 à RG116), « Les marques voient »
+   au seul compte principal (tranches servies, jamais calculées), source et date des chiffres, « Confirmer mes
+   chiffres » (seul geste qui date), pli « Facultatif » (portée, engagement, pseudonyme), état de la vérification en
+   lecture avec le lien « Mes vérifications », « Retirer » en deux temps.
+**Aucun champ ajouté ni retiré ; aucune règle de validation, de tranche, de date ou de vérification changée.**
+
+**RG127 — Rien de cliquable qui sorte d'INFLUXX.** Le lien du profil saisi n'est **jamais rendu cliquable** (RUFS-1),
+le pseudo n'est jamais un lien, ni dans la liste, ni dans le titre, ni dans la page.
+
+**RG128 — Ouvrir une page n'est pas changer d'étape.** À l'ouverture d'une page de réseau :
+- **pas d'annonce d'étape** (`wizard.announceStep`) ; le **moment n'est pas réévalué** (D97 (1)) : un brouillon complété
+  sur la page reste dans l'assistant jusqu'au prochain changement d'étape ;
+- **colonne (≥ 1 024 px)** : **aucun quatrième niveau** ; l'**étape 3 reste l'étape active**, seule porteuse de
+  `aria-current` (D74, D97 (2)) ; **segments C41** (moment 1, sous 1 024 px) : l'étape 3 reste l'étape courante ;
+- la page s'affiche **depuis le haut** ; le **focus va au titre de la page** (RG126, point 2), sauf ouverture par un lien
+  de manque (RG133).
+
+**RG129 — Revenir à la liste.** Le **lien de retour**, l'**étape 3 de la colonne** (ou son segment) et le **bouton
+Précédent du navigateur** ramènent à la liste. Le **focus est rendu à la ligne du réseau quitté** ; la ligne est
+amenée dans la zone visible par ce focus. Aucune annonce supplémentaire (la ligne focalisée se lit avec son état). Si
+la ligne n'existe plus : RG132.
+
+**RG130 — Enregistrement : D96 inchangé.**
+- Sur la page, l'**enregistrement automatique** de la ligne fonctionne comme aujourd'hui (pause après la dernière
+  frappe, une requête à la fois, nouvelle tentative après 5 s, état d'enregistrement dans le cadre C41).
+- **Ouvrir ou quitter une page** déclenche l'enregistrement immédiat de ce que la pause retient, comme un changement
+  d'étape, **sans attendre la réponse** ; aucune saisie n'est perdue au passage liste ↔ page.
+- **Changer d'étape depuis une page** (colonne, « Continuer », « Précédent » du cadre) **attend la fin des
+  enregistrements en vol**, comme depuis toute étape (D97 (7)).
+- **Aucun bouton « Enregistrer ce réseau »** ; **aucune demande de confirmation en quittant** la page, l'onglet ou le
+  profil : l'assistant n'a pas de garde de sortie, il enregistre au fil de l'eau, et la mise en arrière-plan de
+  l'onglet déclenche déjà l'enregistrement de ce qui reste (comportement actuel, gardé).
+- **Envoi** : inchangé. Moment 1 : « Vérifier et publier » en fin d'assistant (aperçu avec la liste des manques, C20).
+  Moment 3 : comportement actuel d'E03.8, pied « Revenir à mon profil » compris, focus rendu au « Modifier » d'origine.
+- Le **pied du cadre** de l'assistant est le même sur la liste et sur la page.
+
+**RG131 — Ajouter un réseau mène à sa page.** Les deux gestes actuels restent (choisir le réseau, puis « Ajouter »).
+Une fois la ligne **créée par le service**, la **page du nouveau réseau s'ouvre** (`network=<code>`, ou `<code>-n` si le
+réseau est déjà tenu), focus sur son titre, état « À compléter ». **Échec** de l'ajout : on reste sur la liste, message
+`networks.failed`, focus gardé sur le contrôle d'ajout, aucune page ouverte. Un **second clic** pendant un ajout en
+cours n'ajoute **pas** de seconde ligne.
+
+**RG132 — Retirer un réseau, depuis sa page.** Deux temps, textes inchangés (« Retirer » → « Retirer {réseau} et son
+audience ? », « Garder » / « Retirer {réseau} maintenant »). « Garder » : on reste sur la page, focus sur « Retirer ».
+Retrait **confirmé par le service** : retour à la liste, l'adresse **remplacée** par `?step=3` (le bouton Précédent ne
+mène pas vers la page d'un réseau retiré ; s'il y mène malgré tout : RG125), annonce `networks.removed`, focus sur la
+ligne qui a pris sa place dans la liste, sinon sur le contrôle d'ajout (règle actuelle). **Échec** : on reste sur la
+page, message `networks.failed`.
+
+**RG133 — Un manque mène au bon endroit.** Depuis la liste des manques (aperçu « Vérifier et publier », C20) ou tout
+lien qui nomme un champ obligatoire de l'étape 3 (`missingRequired`, jamais recalculé) :
+
+| Manque | Destination | Focus |
+|---|---|---|
+| `handle`, `profileUrl` | page du **compte principal** (à défaut, de la première ligne) | le champ manquant |
+| `followers`, `figuresDate` | page du compte principal (à défaut, de la première ligne) | « Abonnés » |
+| `networkLines` | liste | « Ajouter un réseau » |
+| `primaryAccount` | liste | titre de l'étape |
+
+Le pli « Facultatif » s'ouvre si le champ visé y est (règle actuelle des replis). Le focus va **directement au champ**,
+pas au titre de la page.
+
+**RG134 — Un réseau incomplet reste visible.** Une ligne incomplète ou en erreur **reste dans la liste**, son état en
+mots (RG121). Seul le **compte principal** compte pour l'envoi (D96 (2)) : une autre ligne « À compléter » ne bloque
+rien. Une erreur de champ refusée par le service (lien d'un autre domaine, `07` RG43 ; valeur hors bornes, RG46) reste
+attachée à sa ligne **pour la visite** : « Lien à corriger » dans la liste, message sous le champ quand on rouvre la
+page, focus sur ce champ si l'on y arrive par un lien de manque. La valeur refusée n'est jamais enregistrée (inchangé).
+
+**RG135 — Annonces.** « {réseau} est complet. Bravo ! » (`networks.state.completed`) est dite **une seule fois**, au
+moment où la ligne devient complète (en pratique sur sa page), **jamais** au retour à la liste ni à la réouverture de la
+page. Le changement de compte principal (RG123) et le retrait (RG132) sont annoncés une fois. Ouvrir une page et revenir
+à la liste ne produisent **aucune annonce** (le focus suffit). Aucune autre annonce neuve.
+
+**RG136 — Chargement et panne.** Tant que les lignes se chargent, la liste comme la page montrent le squelette
+(`networks.loading`). Lecture en échec : `networks.unavailable` et « Réessayer », sur la liste comme sur la page. Session
+expirée, hors ligne, enregistrement en échec : comportements actuels de l'assistant, inchangés.
+
+**RG137 — Profil qui se fige.** Si le profil passe **en attente de validation** ou **suspendu** pendant qu'une page de
+réseau est ouverte (envoi depuis un autre onglet, décision d'un agent), l'écran devient l'aperçu sans « Modifier »
+(D97 (1) : un profil qui devient gelé quitte toute étape à l'instant).
+
+**RG138 — Téléphone d'abord, deux langues.** Sous 1 024 px : pas de colonne, segments C41 au moment 1, **barre du bas
+inchangée** (aucune entrée), lien de retour en haut de la page, grilles des champs sur une colonne sous le seuil
+actuel (E03.3-CA05), pseudo long **renvoyé à la ligne, jamais tronqué**. Tout texte neuf existe en **français et en
+anglais** (au plus deux clés : modèle du titre, libellé du lien de retour s'il ne reprend pas `wizard.steps.3.title`),
+relu par `expert-marketing`. Formats de date selon la langue (inchangés).
+
+**RG139 — Bornes.** Aucune route d'API, aucun champ, aucune migration, **aucune lecture serveur nouvelle** ; aucune
+page neuve (un paramètre d'adresse) ; aucun token neuf (icônes par `icons.ts`, jetons existants) ; aucune capture de
+maquette ajoutée ; clés gelées de D94 à D99 intactes et visibles sans geste ; **aucun montant, taux, tarif ni net**
+
+*Amendé par `RUH-00` (D101, F0 Q12 et Q13) : au point 5 de RG126, « l'état de la vérification en lecture avec le lien « Mes vérifications » » devient la **zone de vérification de la page du réseau** : statut du réseau (« À demander », « Prêt, sans capture », « Prêt, {n} capture(s) », « Code expiré », « Capture en échec », puis les formes d'état existantes après l'envoi), bouton « Obtenir mon code » après les affirmations et les cinq négations (`08` RG24, RG29), code, copie, consigne et expiration, captures facultatives d'audience (jamais un nom de fichier) ; le lien « Mes vérifications » reste. **Aucune demande n'est envoyée de la page** : l'envoi est groupé, au bouton unique du bloc « Publier » de l'aperçu (`08` RG12, RG16 amendées). RG139 est inchangée : ouvrir une page n'ouvre ni demande ni code ; le code naît du geste. RG137 : un profil qui se fige quitte aussi la page. L'écran de la page d'un réseau dessine le statut servi par les fonctions de vérification existantes, sans route ni champ neufs hors de la demande groupée (RG4 amendée).*
+
 ### F — Bloc 4 : audience
 
 **RG55** — Toutes les données de ce bloc portent **sur la composition de l'audience**, jamais sur le
@@ -837,6 +991,8 @@ facette exposée).
 badge **déposée**, jamais un badge **obtenu** ; des éléments de portfolio **déposés**, jamais
 **approuvés**. Sinon la file interne pénaliserait le créateur pour un retard qui n'est pas le sien.
 
+*Précisé par `RUH-00` (D101) : l'envoi groupé compte les demandes **déposées** dans la transaction, une fois (score recalculé après l'envoi) ; aucune demande « en route » n'est comptée avant le clic.*
+
 **RG89** — **La publication ne dépend pas du score** mais de la liste nominative des champs
 obligatoires (RG4). Le score n'ouvre aucun droit.
 
@@ -960,6 +1116,8 @@ protection du modèle économique autant qu'une protection du créateur.
 **RG104** — Le créateur dispose, dans son espace, d'une **prévisualisation « ce que voit une
 marque »**, en deux onglets : avant et après la mise en relation. Elle affiche **exactement** ce que
 l'API sert, jamais une reconstitution approximative.
+
+*Amendé par `RUH-00` (D101, F0 Q8, E15-Q1) : un **décor inerte, annoncé et sans donnée** (encadré de sélection et cœur, dessinés en `span` dans un conteneur `inert`, hors tabulation, contraste AA sur le fond désactivé, jamais `text-disabled`) **n'est pas une reconstitution** : il ne porte ni nom de liste, ni compteur, ni aucune donnée, et une phrase visible dans le cadre le dit. Le contenu de la carte est la réponse de l'API et rien d'autre : région et ancienneté retirées tant qu'elles ne sont pas servies ; « Proposé car » est un exemple annoncé, tiré des seules valeurs servies (`before`), absent à moins de deux lignes.*
 
 *Amendé à la clôture de L2G : la réponse est celle de `public-projection.ts`, constructeur unique de la couche A (visuels `approved` seuls), que la recherche du Lot 3 appelle telle quelle ; l'onglet « après » y ajoute la couche I propre au créateur ; un onglet « après » qui n'ajoute rien se dit par un avis plutôt que par une carte identique.*
 
@@ -1450,6 +1608,67 @@ et leur date ; *quand* une marque consulte le profil, avant ou après révélati
 **CA74** — *Étant donné* un profil publié, *quand* on inspecte ce qui part vers Brevo et Apollo,
 *alors* aucun nombre exact de publications ni de commentaires, ni aucun historique, n'y figure
 (RG108).
+
+**CA75** (RG120) — *Étant donné* un créateur à l'étape 3 avec trois réseaux, *quand* la liste s'affiche, *alors* aucun
+champ de saisie n'est présent dans la liste, chaque réseau occupe une ligne, et la phrase de visibilité, la légende de
+l'étoile, `layer.public` et « Ajouter un réseau » sont visibles sans geste.
+**CA76** (RG121) — *Étant donné* une ligne Instagram de pseudo « lea.beauty », complète, compte principal, *quand* la
+liste s'affiche, *alors* la ligne montre l'icône, « Instagram », « lea.beauty » en texte non cliquable, « Complet » en
+mots et l'étoile pleine avec son nom accessible « Compte principal : Instagram ».
+**CA77** (RG121) — *Étant donné* une ligne dont les chiffres datent de plus de 90 jours, *quand* la liste s'affiche,
+*alors* la ligne dit « Chiffres du {date} » en mots, la date au format de la langue.
+**CA78** (RG122, RG124) — *Étant donné* la liste, *quand* le créateur clique sur la ligne YouTube hors étoile, *alors*
+l'adresse devient `…/compte/profil?step=3&network=youtube` et la page YouTube s'affiche ; *quand* il clique sur
+l'étoile d'une ligne, *alors* l'adresse ne change pas.
+**CA79** (RG123) — *Étant donné* Instagram principal et TikTok, *quand* le créateur touche l'étoile de TikTok dans la
+liste, *alors* TikTok devient le seul compte principal et « TikTok est maintenant votre compte principal ; Instagram
+ne l'est plus. » est annoncé une fois.
+**CA80** (RG126) — *Étant donné* la page YouTube d'une ligne de pseudo « @lea », *quand* elle s'affiche, *alors* le
+`h1` est « Mon profil », le titre de la page est « YouTube · @lea », le lien « Vos réseaux et vos chiffres » est au-
+dessus, et les champs sont exactement ceux de la ligne ouverte d'aujourd'hui, dans le même ordre (comparaison champ à
+champ avec le dernier `main` avant RUR) ; sans pseudo, le titre est « YouTube ».
+**CA81** (RG126) — *Étant donné* la page du compte principal avec des tranches servies, *quand* elle s'affiche,
+*alors* « Les marques voient : {tranche} » figure sous les chiffres ; sur la page d'une autre ligne, aucune phrase de
+tranche.
+**CA82** (RG127) — *Étant donné* un lien de profil saisi, *quand* la liste et la page s'affichent, *alors* aucun
+élément `a` ne porte ce lien ni le pseudo (RUFS-1).
+**CA83** (RG128) — *Étant donné* le moment 1 à 1 440 px, *quand* la page YouTube s'ouvre, *alors* la colonne montre
+les cinq étapes sous « Mon profil », l'étape 3 porte le seul `aria-current`, aucun quatrième niveau n'existe, aucune
+annonce d'étape n'est faite, et le focus est sur le titre « YouTube · @lea ».
+**CA84** (RG129) — *Étant donné* la page YouTube ouverte depuis la liste, *quand* le créateur active « Vos réseaux et
+vos chiffres », *alors* la liste s'affiche à `?step=3` et le focus est sur la ligne YouTube ; *et* le même résultat est
+obtenu par le bouton Précédent du navigateur et par l'étape 3 de la colonne.
+**CA85** (RG130) — *Étant donné* la page YouTube, *quand* le créateur saisit « 48200 » abonnés puis revient à la liste
+avant la fin de la pause, *alors* la valeur est enregistrée (une requête envoyée au départ de la page), la ligne
+reflète l'état à la réponse, et rouvrir la page montre « 48200 ».
+**CA86** (RG130) — *Étant donné* la page YouTube au moment 1, *quand* le créateur choisit « Continuer », *alors*
+l'étape 4 s'affiche une fois les enregistrements en vol répondus ; aucune confirmation de sortie n'est demandée.
+**CA87** (RG131) — *Étant donné* la liste, *quand* le créateur choisit TikTok puis « Ajouter », *alors*, une fois la
+ligne créée, `?step=3&network=tiktok` s'affiche, focus sur le titre « TikTok », état « À compléter » ; *quand*
+l'ajout échoue, *alors* la liste reste affichée avec « Cette action n'a pas abouti. Réessayez dans un instant. » et le
+focus sur le contrôle d'ajout.
+**CA88** (RG131, RG124) — *Étant donné* un compte YouTube existant, *quand* le créateur ajoute un second compte YouTube,
+*alors* sa page s'ouvre à `?step=3&network=youtube-2`.
+**CA89** (RG132) — *Étant donné* la page TikTok, la deuxième de trois lignes, *quand* le créateur confirme « Retirer
+TikTok maintenant », *alors* la liste s'affiche à `?step=3`, « Réseau TikTok retiré. » est annoncé, le focus est sur
+la ligne qui suivait, et le bouton Précédent du navigateur n'affiche pas de page TikTok.
+**CA90** (RG125) — *Étant donné* un créateur sans ligne Snapchat, *quand* il ouvre `?step=3&network=snapchat` (ou
+`network=inconnu`), *alors* la liste s'affiche, l'adresse devient `?step=3`, aucun message d'erreur n'apparaît ; *et*
+`?step=2&network=youtube` affiche l'étape 2, adresse réécrite en `?step=2`.
+**CA91** (RG133) — *Étant donné* un brouillon dont le compte principal YouTube n'a pas de lien, *quand* le créateur
+suit le manque « Lien de votre profil » depuis « Vérifier et publier », *alors* la page YouTube s'affiche et le focus
+est dans le champ « Lien de votre profil » ; *quand* le manque est `networkLines`, *alors* la liste s'affiche, focus sur
+« Ajouter un réseau ».
+**CA92** (RG134, RG135) — *Étant donné* une ligne TikTok secondaire incomplète et un compte principal complet,
+*quand* la liste s'affiche, *alors* TikTok porte « À compléter » et la liste des manques de l'envoi ne nomme pas
+TikTok ; *quand* le créateur complète TikTok sur sa page, *alors* « TikTok est complet. Bravo ! » est annoncé une fois,
+et pas de nouveau au retour à la liste.
+**CA93** (RG137) — *Étant donné* la page YouTube ouverte, *quand* le profil passe en attente de validation, *alors*
+l'aperçu s'affiche sans « Modifier ».
+**CA94** (RG138, RG139) — *Étant donné* la liste et une page de réseau, à 375 et 1 440 px, en français et en anglais,
+*quand* on les analyse, *alors* axe ne relève aucune violation, chaque cible mesure au moins 44 px, la barre du bas a
+ses cinq entrées, aucun texte français ne reste en anglais, aucun montant ni « € » n'apparaît, et aucune requête
+réseau autre que les lectures et écritures actuelles de l'étape 3 n'est émise.
 
 ---
 

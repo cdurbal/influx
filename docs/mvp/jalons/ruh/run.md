@@ -7,7 +7,7 @@
 | A | A.md | arbitrage | opus | xhigh | architecte | fait | Recherche puis adresse (429) ; 1er visuel au chargement, 2e et 3e au geste, profil 8 ; porte groupée unique, file 2 ouverte au badge, aucun fichier backoffice |
 | B | B.md | arbitrage | sonnet | high | expert-ux | fait | Décor inerte en span sans donnée, text-tertiary (jamais text-disabled) ; onFirstGesture ; statuts de réseau neutres ; bouton unique ; C54 date en texte |
 | S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | fait | Aucun veto ; 17 clés gelées et phrases de 01 ; « Profil vérifié » refusé (RG13) ; aucune pièce lue avant la propriété ; I-4 + 02, 06, 07 |
-| 00 | 00.md | commit | sonnet | medium | product-owner | à faire | |
+| 00 | 00.md | commit | sonnet | medium | product-owner | fait | D101 écrit ; RG4, RG12, RG16, RG41, RG47, RG50, RG61.1, RG104, 17, R02c, R06b §7 amendés ; réseaux en pages (D100) reportés en 07 ; aucun texte réglementaire |
 | 01 | 01.md | commit | sonnet | high | expert-marketing | à faire | |
 | 02 | 02.md | commit | sonnet | high | dev-react-node | à faire | |
 | 03 | 03.md | commit | opus | high | dev-react-node | à faire | |

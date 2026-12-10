@@ -49,7 +49,7 @@
 
 | ID | Propriétés | États |
 |---|---|---|
-| C31 PhotoCard | `href`, `media: {src?,alt}[]`, `badge?: {label,tone}`, `name`, `verified?: {label,date?}`, `lines: ReactNode[]`, `why?`, `saved?`, `onToggleSave?`, `saveLabel`, `note?`, `variant: "search"｜"shortlist"｜"identified"`, `blocked?: string` | sans visuel, ajout en cours, ajouté, refusé (plafond), bloquée, en sortie |
+| C31 PhotoCard | `href`, `media: {src?,alt}[]`, `badge?: {label,tone}`, `name`, `verified?: {label,date?}`, `lines: ReactNode[]`, `why?`, `saved?`, `onToggleSave?`, `saveLabel`, `note?`, `variant: "search"｜"shortlist"｜"identified"`, `blocked?: string`, `onFirstGesture?` (variant `search`, **RUH-00**, D101 : appelé **une fois par montage** au premier geste sur la piste du carrousel : déplacement du pointeur > 8 px, roulette horizontale, ←/→/Début/Fin dans la piste, clic sur une flèche ; ni un clic simple ni le focus ; charge les 2e et 3e visuels) | sans visuel, ajout en cours, ajouté, refusé (plafond), bloquée, en sortie |
 | C34 MediaGallery | `items: {src,alt,caption?}[]`, `allLabel`, `title`, `emptyLabel` (phrase `text-secondary`, sans cadre) ; chaque visuel est un bouton nommé par son `alt` | aucun, 1 à 4 (RU-34 : mosaïque 2/1 sans case vide ; un visuel : ni compteur ni points), 5 et plus, ouverte |
 | C35 KeyFigures | `variant: "figures"｜"essentials"｜"network"`, `items: {label,value,sub?,icon?,verified?}[]` | valeur absente (« Non renseigné » selon la fiche) |
 | C36 ReasonList | `items: {icon,title,body}[]`, `gap?: "md" (16)｜"lg" (24)` | liste vide : section absente |
@@ -60,7 +60,7 @@
 | C41 Wizard | `title`, `name?`, `badge?`, `steps: {id,label,state:"todo"｜"current"｜"done"｜"gap",href}[]` (`label` composé par l'appelant : « Étape {n} sur {N} : {nom}, {état} »), `remaining?`, `leave: {href,label}`, `save: SaveStatus`, `back?` (sous 480 px : chevron seul, nom conservé hors écran), `next: {label,onClick,busy?}`, `children` | étape en fondu, envoi en cours, conflit de version, lecture seule |
 | C42 Recap | `sections: {id,title,editHref,items,missing?}[]`, `editLabel` | complet, avec manques |
 | C43 ActivationChecklist | `title`, `done`, `total`, `items: {state:"todo"｜"done"｜"waiting"｜"locked",title,detail?,action?}[]` | quatre états de ligne ; terminée : absente |
-| C44 NetworkAccordion | `networks: {id,name,primary,complete,open,summary?,error?,children}[]`, `onToggle`, `onPrimary`, `labels` | fermé, ouvert, complet (fête une fois), en erreur, lecture seule |
+| C44 NetworkAccordion | `networks: {id,name,primary,complete,open,summary?,error?,children}[]`, `onToggle`, `onPrimary`, `labels` | fermé, ouvert, complet (fête une fois), en erreur, lecture seule. **D100 (RUH-00)** : à E03.3, la ligne est un lien vers la page du réseau (`open`, `onToggle` sans objet ; état « ouvert » retiré) ; forme d'origine gardée pour E02b.1 et E15.1 (lecture) |
 | C45 PortfolioGrid | `items`, `onAdd?`, `max`, `variant: "edit"｜"thumbs"｜"stack"` | vide, en envoi, refusé, plein |
 | C46 DeliverablesPicker | `networks: {id,name,formats:{code,label,quantity?}[]}[]`, `onChange`, `mode: "quantity"｜"choice"`, `max?` | zéro, choisi, plafond, réseau décoché |
 | C47 DateField | `label`, `value` (ISO), `onChange`, `locale`, `min?`, `max?`, `orderNote?`, `orderKind?: "error"｜"warning"` (par l'appelant, défaut `error`) ; champ texte `inputmode="numeric"` : jour, mois, année pour `fr` et `en`, mois puis jour pour `en-US` seul ; valeur émise : ISO civile ou `null` (RUB-B §3) ; `endSlot?` en fin de contrôle (RUG-fix-3) : `DatePicker` (`label`, `title`, `value`, `onPick`, `locale`, `min?`, `max?`, textes des flèches, d'aujourd'hui, de la date choisie et d'« Annuler ») | vide, valide, format refusé, ordre à vérifier, calendrier ouvert, borne |
@@ -69,11 +69,11 @@
 | C50 AuthLayout | `width: "form"｜"wide"`, `card?`, `langSwitch`, `children` | hors ligne (notice) |
 | C51 NumberedSteps | `items: {label,body?,state?:"todo"｜"current"｜"done"}[]` | trois |
 | C52 CodeBox / LinkBox | `value`, `copyLabel`, `copiedLabel`, `variant: "code"｜"link"`, `once?` | repos, copié (annoncé), copie impossible |
-| C54 ComparisonTable | `columns`, `rows`, `caption`, `rowHref` | défilable, vide |
-| C55 InlineEdit | `value`, `label`, `onSave`, `max?`, `multiline?` | lecture, édition, envoi, échec, conflit |
+| C54 ComparisonTable | `columns`, `rows`, `caption`, `rowHref` | défilable, vide. **RUH-00 (D101)** : `table` dans une région nommée et focalisable (`caption` masquée), `th scope`, **première colonne fixe** (`--z-raised`, fond de page, filet `border-default`, sans ombre) ; cellule d'une valeur non servie : « — » et texte masqué ; réseau principal en **badge texte daté**, tranche courte et date de la ligne par `aria-describedby` ; non rendu sous 768 px |
+| C55 InlineEdit | `value`, `label`, `onSave`, `max?`, `multiline?` | lecture, édition, envoi, échec, conflit. **RUH-00 (D101)** : lecture = texte + crayon (36 px, zone de 44 px) ; édition = champ, « Enregistrer », « Annuler » ; valeur vide : `aria-invalid`, C19, rien envoyé ; envoi : `aria-disabled` ; échec : C19, texte gardé ; succès : éclair de 320 ms, focus rendu au crayon |
 | C64 FileUploadList | `files: {id,name,state:"sending"｜"done"｜"failed",detail}[]`, `onAdd`, `onRetry`, `onRemove`, `accept`, `max` | quatre, plein |
 | C65 CheckLists | `columns: {title,tone:"yes"｜"no"｜"show"｜"hide",items}[]` | — |
-| C66 PreviewFrame | `label`, `variant: "zone"｜"strip"`, `children` | actions inertes expliquées |
+| C66 PreviewFrame | `label`, `variant: "zone"｜"strip"`, `children` | actions inertes expliquées. **RUH-00 (D101, E15-Q1, RU-09, RU-43)** : le cadre peut porter un **décor inerte** (cœur, encadré de sélection) **sans donnée** : `span` dans un `div inert`, fonds `action-disabled-bg`, texte et trait `text-tertiary` (jamais `text-disabled`, aucune opacité), hors tabulation, annoncé par une phrase visible **hors** du `div inert` (dans la carte dès 1 024 px, sous le chapeau en dessous) |
 | C68 BrandHero | `name`, `logo?`, `badge?`, `meta` | sans logo |
 
 ## 3. Métier, backoffice

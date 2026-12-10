@@ -174,6 +174,8 @@ recherche, fiche de profil, encart de candidature, en-tête de conversation, e-m
 export interne. Un badge sans date est un badge qui ment par omission, et son affichage est un défaut
 bloquant.
 
+*Amendé par `RUH-00` (D101, 2026-12-10) : une seule exception, **l'icône de la carte de recherche** (D88, `17` §4.4) : le badge y est une icône dont le **nom accessible** dit le niveau, le réseau et la date (libellés de RG10 mot pour mot, clés `verif.badge.*` gelées) ; partout ailleurs (profil anonyme, tableau de comparaison, aperçu du créateur, conversation, e-mail) le badge est écrit en texte, daté, avec la mention de RG10 pour l'audience. L'icône seule, sans nom accessible daté, reste un défaut bloquant.*
+
 **RG5** — Pour le niveau « Audience vérifiée », le badge affiche également **le réseau** et **la
 source du constat**. Un badge qui ne dit pas d'où vient le chiffre ne se défend pas.
 
@@ -224,6 +226,8 @@ d'audience portant sur un réseau dont la propriété n'est pas établie est **r
 dédié : constater les chiffres d'un compte dont on ignore le titulaire, c'est constater les chiffres
 de n'importe qui.
 
+*Amendé par `RUH-00` (D101, F0 Q12, demande groupée) : la règle est vérifiée **au dépôt** et **à l'examen** séparément. Au dépôt, une demande d'audience est acceptée si la propriété de la même ligne est **active ou déposée dans la même transaction** que l'envoi groupé du profil ; hors envoi groupé, `submit_own_request` garde la règle stricte (une audience seule attend le badge). À l'examen, **la propriété passe toujours avant l'audience** : l'audience d'une ligne dont la propriété est ouverte n'est ni listée, ni comptée, ni proposée, ni ouvrable, et aucune pièce n'est lue avant que la propriété soit établie. Propriété **refusée, expirée (RG22) ou annulée** : l'audience de la ligne est **close par conséquence**, dans la même opération, avec le motif `ownership_prerequisite` (RG57), **sans délai ni compte RG60**, journalisée, sans agent. Propriété accordée : l'audience s'examine normalement. Aucun badge d'audience n'existe sans propriété établie.*
+
 **RG13** — **Le badge est par réseau, jamais par personne.** Il n'existe **aucun badge global**, aucun
 badge « créateur vérifié », aucun agrégat. L'interface affiche, réseau par réseau, ce qui est vérifié
 et ce qui ne l'est pas.
@@ -246,6 +250,8 @@ le {date} ».
 seul verrou d'accès porté par le badge : il garantit qu'aucune audience affichée dans le produit
 n'appartient à un compte dont le titulaire est inconnu. Il ne coûte rien au créateur honnête (coller
 un code, quelques minutes) et il arrête le faux profil au premier geste.
+
+*Amendé par `RUH-00` (D101, F0 Q12) : la règle **tient à l'issue**, plus à l'envoi. `account_verified` quitte les champs obligatoires de l'envoi du profil (D79 (6)) ; il devient « une propriété à envoyer » : badge actif, demande déposée, ou code vivant à envoyer avec le profil (manque nominatif sinon : « Obtenez le code d'un de vos réseaux »). Aucun profil n'est `published` sans badge « Compte vérifié » actif : la file 2 ne voit que des profils publiables (l'entrée s'ouvre à l'envoi si un badge est actif, sinon à l'obtention du premier badge) et la porte d'approbation refuse tant qu'il manque. Si la dernière propriété ouverte se ferme sans badge, le profil en attente retourne en brouillon **par conséquence**, journalisé ; le créateur en est prévenu (e-mail de décision existant, « Mon profil ») et renvoie d'un clic.*
 
 **RG17** — **« Audience vérifiée » n'est jamais une condition de publication ni d'accès.** Un créateur
 dont la propriété du compte est établie peut exister dans le produit avec des chiffres déclarés,
@@ -283,6 +289,8 @@ immédiatement le précédent.
 biographie (Instagram, TikTok), description de chaîne (YouTube), champ équivalent pour un autre
 réseau. Il peut le retirer **dès que le constat est enregistré**, et l'interface le lui dit.
 
+*Amendé par `RUH-00` (D101, F0 Q12 ; précise D95) : le code naît d'**un geste du créateur** sur la page du réseau de l'assistant (bouton « Obtenir mon code », après les affirmations et les cinq négations), jamais d'une visite, d'un ajout de ligne ni d'un focus ; la ligne porte pseudo et lien ; l'opération est idempotente (RG14, brouillon rendu). L'expiration (RG22) est dite **avant** l'envoi groupé ; un code expiré refuse l'envoi tout entier (« Obtenir un nouveau code », l'ancien est invalidé, RG23). Le seau de RG60 joue à ce geste et au premier dépôt de capture, non au clic d'envoi.*
+
 **RG24bis** — **Trajectoire OAuth (D65)** : Dès la fin du MVP, la vérification de la propriété d'une chaîne YouTube s'effectue prioritairement par flux **OAuth direct** (Google / YouTube Data API). Pour les autres réseaux (Instagram, TikTok), le **challenge de code temporaire en bio** (ou description publique) reste la méthode opérationnelle en vigueur au lancement, et sera progressivement remplacé par une connexion OAuth au fil de l'obtention des agréments API respectifs.
 
 **RG25** — **L'agent constate lui-même le code en ligne**, depuis le profil public du réseau, et
@@ -316,6 +324,8 @@ et sur signalement. Sa **date de constat reste affichée** en permanence.
 **RG31** — **Seule une capture du tableau de bord natif du réseau, datée de moins de 30 jours,
 montrant simultanément l'identifiant du compte, la période couverte et les valeurs, vaut preuve
 d'audience.** Cette règle n'a aucune exception.
+
+*Amendé par `RUH-00` (D101, F0 Q12) : la capture peut être **déposée dans l'assistant de profil**, sur la page du réseau, avant l'envoi groupé ; elle n'est **lue par aucun agent avant que la propriété du réseau soit établie** (RG12), et le nom du fichier n'est jamais lu (D95). Le dépôt ne demande rien tant que le geste d'envoi n'a pas eu lieu ; RG31 à RG33 sont inchangées.*
 
 **RG32** — Pièces attendues, réseau par réseau :
 
@@ -517,6 +527,8 @@ présence d'une alerte.
 **RG63** — Chaque entrée affiche, **sans avoir à l'ouvrir** : population, créateur ou marque, niveau
 demandé, réseau, date de soumission, ancienneté, SLA restant, alertes éventuelles (écart déclaré,
 refus antérieurs, changement d'identifiant), agent responsable.
+
+*Amendé par `RUH-00` (D101, F0 Q12) : l'envoi groupé ne crée que des demandes ordinaires des files 2 et 4, avec leur SLA (RG65) et leurs verrous ; l'ordre d'examen est propriété d'abord, audience ensuite (RG12) ; une audience dont la propriété est ouverte reste hors de la file (ni listée, ni comptée) jusqu'à l'accord de la propriété.*
 
 **RG64** — **Verrou anti-double-traitement.** La prise en charge est nominative et exclusive. Un second
 agent voit « En cours — {prénom} » et **ne peut pas décider**, jamais une erreur technique. Le verrou
@@ -892,6 +904,9 @@ un administrateur, journalisée nominativement, avec l'ancienne et la nouvelle v
 | **Créateur mineur détecté** | **Arrêt immédiat** de la procédure, aucun badge, motif `minor`, escalade administrateur, traitement selon **D15**, journalisation. Aucun recours au MVP |
 | **Badge obtenu puis profil dépublié** | Badge conservé en base et masqué ; réaffiché avec **sa date d'origine** à la republication, ou en « à rafraîchir » s'il a expiré entre-temps |
 | **Deux demandes simultanées sur le même profil** | Verrou : une seule prise en charge possible, le second agent voit « En cours — {prénom} » (RG64) |
+| **Envoi groupé (D101)** : double clic, second envoi | Rien d'écrit, même réponse que le premier ; une demande déjà ouverte est sautée sans refus (RG14) |
+| **Envoi groupé** : un refus (profil incomplet, code expiré, capture retirée, demande close ailleurs, délai RG60) | **Tout ou rien** : rien n'est envoyé, l'écran dit lequel et renvoie à la page du réseau fautif |
+| **Envoi groupé** : audience déposée, propriété refusée ensuite | Audience close par conséquence (`ownership_prerequisite`), sans délai RG60, journalisée ; le créateur redemande la propriété d'abord |
 
 ### La checklist INFLUXX de la skill `feature-spec`
 

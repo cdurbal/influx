@@ -2046,6 +2046,17 @@ couples N1 à N3 des 21 états, `E2E_VISUAL=app`, local · **RUG-T5** : états s
 avec un profil non publié, envoi refusé (base) · **RUG-T7** : aucun montant côté créateur (T16, E08 et aperçu) · **RUG-AX** :
 axe 0 à 375 et 1 440, FR et EN.
 
+**Familles du jalon RUH (D101).** Détail, niveaux, commits, planchers et budget e2e (+29 s au plus) : `jalons/ruh/annexe.md`
+§ Tests. **RUH-T1** : 17 clés réglementaires gelées (`jalons/ruh/modele-secu.md` §1, `fixtures/frozen-keys-ruh.json`), FR et EN,
+visibles sans geste · **RUH-T2** : anonymat des écrans de marque (aucun nom, initiale, pastille tirée de l'alias, ville non
+servie, ancienneté, lien de réseau ; `alt`, `title`, adresse, `data-*` sans identité) · **RUH-T3** : serveur inchangé (appels et
+charges interceptés, une lecture par alias, lectures d'images sous la borne, `shortlistId` jamais un alias) · **RUH-T4** :
+couples N1 à N3 des 16 états, `E2E_VISUAL=app`, local · **RUH-T5** : états sans maquette · **RUH-T6** : clavier seul, de la
+recherche à la sélection · **RUH-T7** : aucun montant (T16, six écrans) · **RUH-T8** : envoi groupé du profil et des demandes,
+une transaction, tout ou rien, RG12 au dépôt, propriété avant audience, sort de l'audience, RG88, T14 (base) · **RUH-T9** : étape
+« Réseaux », aucune visite n'ouvre de code, un clic = un appel, refus groupé, confirmation · **RUH-AX** : axe 0 à 375 et 1 440,
+FR et EN. **Familles RUR-T1 à T6** (D100, ligne 11b) : réseaux en liste et en pages, dérivées de CA75 à CA94 (`jalons/rur-reseaux-en-pages.md` §9) ; `RUR-AX` couvert par RUH-AX.
+
 ---
 
 **Ce document ne modifie aucun autre fichier.** Il n'introduit aucun code applicatif, aucune migration
