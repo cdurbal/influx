@@ -25,16 +25,21 @@ import {
   addressOf,
   addressOfParams,
   addressParamsOf,
+  applicationKeyOf,
+  applyDecisionOf,
+  audienceVerifiedOn,
   bodyOf,
   cardVisualsOf,
   criteriaCountOf,
   criteriaOf,
   EMPTY_QUERY,
+  filterGroupIdOf,
   initialSearchState,
   needsAsking,
   queryKeyOf,
   reasonTextOf,
   reasonTextsOf,
+  refusalScreenOf,
   screenOf,
   searchFailureOf,
   searchReducer,
@@ -44,6 +49,7 @@ import {
   widenedQuery,
   wideningsOf,
   withCountry,
+  withList,
   withoutCriterion,
   withTopic,
   type SearchLabels,
@@ -629,5 +635,135 @@ describe("L3F-T10: the card and « Proposé car » (RG41, RG42; 17 §7.1)", () =
     ]) {
       expect(word.test(all), String(word)).toBe(false);
     }
+  });
+});
+
+/** The state after asking page `page` (the first by default) of a query key. */
+function ask(state: SearchState, page = 1): SearchState {
+  return searchReducer(state, {
+    type: "ask",
+    queryKey: state.queryKey,
+    page,
+  });
+}
+
+describe("RUH-02: the pills and the dialog of the criteria, the application of a gesture (E02-Q2, E02-Q11; jalons/ruh A §2)", () => {
+  it("sets a whole list from a group of boxes: capped at 20, an empty list takes its facet away, the shares need the country", () => {
+    expect(withList({}, "F3", ["instagram", "tiktok"]).F3).toEqual([
+      "instagram",
+      "tiktok",
+    ]);
+    expect(withList({ F3: ["instagram"] }, "F3", []).F3).toBeUndefined();
+    const long = Array.from({ length: 25 }, (_, index) => `format_${index}`);
+    expect(withList({}, "F11", long).F11).toHaveLength(20);
+    expect(withList({}, "F6s", ["ge_80"])).toEqual({});
+    expect(withList({ F6: { country: "FR" } }, "F6s", ["ge_80"]).F6).toEqual({
+      country: "FR",
+      shareBands: ["ge_80"],
+    });
+    expect(
+      withList({ F6: { country: "FR", shareBands: ["ge_80"] } }, "F6s", []).F6,
+    ).toEqual({ country: "FR" });
+  });
+
+  it("reads the pill « Audience vérifiée » from the criteria and names the group each pill opens on", () => {
+    expect(audienceVerifiedOn({})).toBe(false);
+    expect(audienceVerifiedOn({ F17: ["account_verified"] })).toBe(false);
+    expect(
+      audienceVerifiedOn(toggledFilters({}, "F17", "audience_verified")),
+    ).toBe(true);
+    expect(
+      new Set([
+        filterGroupIdOf("F1"),
+        filterGroupIdOf("F3"),
+        filterGroupIdOf("F4"),
+      ]).size,
+    ).toBe(3);
+  });
+
+  it("decides a gesture: the page shown or the search being asked asks nothing, an answered page is shown, the rest is one search", () => {
+    const shown = { query: EMPTY_QUERY, page: 1 };
+    let state = ask(initialSearchState(queryKeyOf(EMPTY_QUERY)));
+    state = searchReducer(state, {
+      type: "answer",
+      queryKey: queryKeyOf(EMPTY_QUERY),
+      page: 1,
+      response: resultsOf(1, 2),
+    });
+    const verified = {
+      query: {
+        ...EMPTY_QUERY,
+        filters: toggledFilters({}, "F17", "audience_verified"),
+      },
+      page: 1,
+    };
+    // two identical clicks: the second finds the first being asked
+    expect(
+      applyDecisionOf({ next: verified, shown, asking: null, state }),
+    ).toBe("ask");
+    expect(
+      applyDecisionOf({ next: verified, shown, asking: verified, state }),
+    ).toBe("skip");
+    // the page already shown, or an address that says the same thing
+    expect(applyDecisionOf({ next: shown, shown, asking: null, state })).toBe(
+      "skip",
+    );
+    // a page of the same query that has its answer is shown, never asked again; another one is asked
+    const second = ask(state, 2);
+    const answered = searchReducer(second, {
+      type: "answer",
+      queryKey: queryKeyOf(EMPTY_QUERY),
+      page: 2,
+      response: resultsOf(2, null),
+    });
+    expect(
+      applyDecisionOf({
+        next: { query: EMPTY_QUERY, page: 1 },
+        shown: { query: EMPTY_QUERY, page: 2 },
+        asking: null,
+        state: answered,
+      }),
+    ).toBe("show");
+    expect(
+      applyDecisionOf({
+        next: { query: EMPTY_QUERY, page: 3 },
+        shown: { query: EMPTY_QUERY, page: 2 },
+        asking: null,
+        state: answered,
+      }),
+    ).toBe("ask");
+    expect(applicationKeyOf(verified)).not.toBe(applicationKeyOf(shown));
+  });
+
+  it("tells a refused application with the results of the address kept readable, and none when there are none", () => {
+    const key = queryKeyOf(EMPTY_QUERY);
+    let state = ask(initialSearchState(key));
+    state = searchReducer(state, {
+      type: "answer",
+      queryKey: key,
+      page: 1,
+      response: resultsOf(1, 2),
+    });
+    const screen = refusalScreenOf(state, 1, {
+      failure: "rate_limited",
+      retryAfterSeconds: 120,
+    });
+    expect(screen).toMatchObject({
+      kind: "rate_limited",
+      retryAfterSeconds: 120,
+    });
+    expect(screen.kind === "rate_limited" ? screen.kept?.page : null).toBe(1);
+    expect(
+      refusalScreenOf(initialSearchState(key), 1, {
+        failure: "unavailable",
+        retryAfterSeconds: null,
+      }),
+    ).toEqual({ kind: "failed", kept: null });
+    expect(
+      refusalScreenOf(state, 1, {
+        failure: "forbidden",
+        retryAfterSeconds: null,
+      }),
+    ).toEqual({ kind: "forbidden" });
   });
 });

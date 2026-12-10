@@ -16,13 +16,13 @@
   },
   "filters": {
     "title": "Critères de recherche",
-    "noFreeText": "Choisissez vos critères, puis lancez la recherche : elle n'est lancée que lorsque vous le demandez.",
     "apply": "Voir les résultats",
     "clear": "Tout effacer",
     "all": "Tous",
     "open": "Filtres",
     "openCount": "Filtres ({count})",
-    "close": "Masquer les filtres",
+    "closeDialog": "Fermer",
+    "topic": "Thématique",
     "referencesFailed": "Les listes de choix ne se sont pas chargées : certains critères sont momentanément vides.",
     "referencesRetry": "Recharger les listes",
     "badge": {

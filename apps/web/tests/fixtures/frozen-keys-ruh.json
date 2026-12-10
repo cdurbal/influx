@@ -1,0 +1,41 @@
+{
+  "_comment": "Instantané des 17 clés réglementaires de départ du jalon RUH (RU-30, RUH-T1, ruh/modele-secu.md §1) : valeurs FR et EN de l'ouverture (commit b93716c6, locales inchangées depuis). Les 18 clés nées en 01 (ruh/textes.md) s'y ajoutent par la ligne qui les écrit. Lu par tests/frozen-keys.test.ts ; une valeur ne change qu'avec une décision écrite du fondateur (D87).",
+  "fr": {
+    "creator-search:tooNarrow.title": "Votre recherche est trop précise pour être affichée.",
+    "creator-search:tooNarrow.text": "Élargissez un critère, ou demandez une sélection à l'équipe INFLUXX.",
+    "creator-search:bands.5_9": "Environ 5 à 9 profils correspondent à votre recherche.",
+    "creator-search:bands.10_24": "Environ 10 à 24 profils correspondent à votre recherche.",
+    "creator-search:bands.25_49": "Environ 25 à 49 profils correspondent à votre recherche.",
+    "creator-search:bands.50_plus": "Plus de 50 profils correspondent à votre recherche.",
+    "creator-search:page.explain": "La recherche se fait par critères, pour protéger l'anonymat des créateurs.",
+    "creator-search:list.delete.confirm": "Supprimer cette sélection ? Elle ne pourra pas être récupérée. Aucun créateur n'est prévenu.",
+    "creator-search:selectionRequest.messageHelp": "Le type de profils, le ton, le calendrier. N'indiquez ni e-mail ni téléphone : tout passe par INFLUXX.",
+    "creator-search:selectionRequest.sent.note": "Ce délai est celui de la réponse de l'équipe, pas un nombre de profils garanti. Aucun créateur n'est prévenu.",
+    "creator-profile:preview.explain": "Exactement ce que la plateforme sert à une marque, rien de plus.",
+    "creator-profile:preview.beforeIntro": "Avant la mise en relation, une marque ne voit que des tranches : ni pseudo, ni lien, ni chiffre exact.",
+    "creator-profile:preview.afterIntro": "Après la mise en relation, la marque lit en plus votre pseudo, le lien de votre profil et vos chiffres exacts, avec leur source et leur date. Jamais votre e-mail ni votre téléphone.",
+    "creator-profile:preview.afterEmpty.noNetwork": "Pour l'instant, une marque mise en relation avec vous verrait la même carte qu'avant : votre carte ne présente encore aucun réseau. Dès qu'un réseau y figure, elle lira en plus son pseudo, son lien et vos chiffres exacts. Jamais votre e-mail ni votre téléphone.",
+    "creator-profile:preview.afterEmpty.nothingIdentified": "Pour l'instant, une marque mise en relation avec vous verrait la même carte qu'avant : les réseaux de votre carte n'ont encore ni pseudo, ni lien, ni chiffre exact à montrer. Jamais votre e-mail ni votre téléphone.",
+    "creator-profile:preview.notPublished": "Votre profil n'est pas encore publié : aucune marque ne le voit. Voici ce qu'elle verrait une fois qu'il le sera.",
+    "creator-profile:preview.observed": "Chiffres constatés par INFLUXX : ils ne s'affichent pas dans cet aperçu."
+  },
+  "en": {
+    "creator-search:tooNarrow.title": "Your search is too narrow to be displayed.",
+    "creator-search:tooNarrow.text": "Widen a criterion, or ask the INFLUXX team for a selection.",
+    "creator-search:bands.5_9": "About 5 to 9 profiles match your search.",
+    "creator-search:bands.10_24": "About 10 to 24 profiles match your search.",
+    "creator-search:bands.25_49": "About 25 to 49 profiles match your search.",
+    "creator-search:bands.50_plus": "More than 50 profiles match your search.",
+    "creator-search:page.explain": "Search works by criteria, to protect creators' anonymity.",
+    "creator-search:list.delete.confirm": "Delete this selection? It cannot be recovered. No creator is told.",
+    "creator-search:selectionRequest.messageHelp": "The kind of profiles, the tone, the schedule. Give no e-mail or phone number: everything goes through INFLUXX.",
+    "creator-search:selectionRequest.sent.note": "This is the team's time to answer, not a guaranteed number of profiles. No creator is told.",
+    "creator-profile:preview.explain": "Exactly what the platform serves a brand, nothing more.",
+    "creator-profile:preview.beforeIntro": "Before an introduction, a brand sees ranges only: no handle, no link, no exact figure.",
+    "creator-profile:preview.afterIntro": "After an introduction, the brand also reads your handle, the link to your profile and your exact figures, with their source and date. Never your e-mail or your phone number.",
+    "creator-profile:preview.afterEmpty.noNetwork": "For now, a brand introduced to you would see the same card as before: your card does not show any network yet. Once a network is on it, the brand will also read its handle, its link and your exact figures. Never your e-mail or your phone number.",
+    "creator-profile:preview.afterEmpty.nothingIdentified": "For now, a brand introduced to you would see the same card as before: the networks on your card have no handle, link or exact figure to show yet. Never your e-mail or your phone number.",
+    "creator-profile:preview.notPublished": "Your profile is not published yet: no brand sees it. This is what a brand would see once it is.",
+    "creator-profile:preview.observed": "Figures observed by INFLUXX: they are not shown in this preview."
+  }
+}

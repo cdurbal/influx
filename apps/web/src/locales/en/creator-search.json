@@ -16,13 +16,13 @@
   },
   "filters": {
     "title": "Search criteria",
-    "noFreeText": "Choose your criteria, then run the search: it only runs when you ask for it.",
     "apply": "See the results",
     "clear": "Clear all",
     "all": "All",
     "open": "Filters",
     "openCount": "Filters ({count})",
-    "close": "Hide the filters",
+    "closeDialog": "Close",
+    "topic": "Topic",
     "referencesFailed": "The lists of choices did not load: some criteria are empty for now.",
     "referencesRetry": "Reload the lists",
     "badge": {

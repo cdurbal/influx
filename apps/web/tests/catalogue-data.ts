@@ -82,8 +82,6 @@ export const CATALOGUE_MODULES: readonly string[] = [
 /** The modules of RUB with no caller before RUE (RUB-A §7); the screen that wires one removes it. */
 export const UNCALLED_MODULES: readonly string[] = [
   "CardActions",
-  "FilterBar",
-  "FiltersDialog",
   "Pager",
   "PhotoCard",
   "RangeBar",
@@ -138,11 +136,9 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
   {
     name: "a <details> fold",
     pattern: /<details\b/,
-    files: [
-      "creator-search/CreatorSearchScreen",
-      "creator-search/SearchFiltersForm",
-      "member/ui/Disclosure",
-    ].map((file) => `${SCREENS}/${file}.tsx`),
+    files: ["creator-search/CreatorSearchScreen", "member/ui/Disclosure"].map(
+      (file) => `${SCREENS}/${file}.tsx`,
+    ),
   },
   {
     name: "a <dialog>",

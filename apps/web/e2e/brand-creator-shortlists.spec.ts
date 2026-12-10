@@ -180,10 +180,15 @@ test("E01.1-T04, E01.1-CA12: L3F-E2: the panel sticks above the bottom bar, the 
       Number.POSITIVE_INFINITY;
     expect(firstTop).toBeLessThan((await selectionBar.boundingBox())?.y ?? 0);
 
-    // the opened block of filters closes on « Voir les résultats »: the focus goes to the count, not to <body> (L3FU-2)
-    await main.getByRole("button", { name: /^Filtres/ }).click();
-    await main.getByRole("button", { name: copy.filters.apply }).click();
-    await expect(main.locator("[data-count-band]")).toBeFocused();
+    // the dialog of the filters closes on « Voir les résultats »: the focus goes back to the pill that opened it, not
+    // to <body> (L3FU-2, RUH-02: the focus is given back at each closing)
+    const filters = main.getByRole("button", { name: /^Filtres/ });
+    await filters.click();
+    await page
+      .getByRole("dialog", { name: copy.filters.open })
+      .getByRole("button", { name: copy.filters.apply })
+      .click();
+    await expect(filters).toBeFocused();
 
     // two creators added one at a time from their cards: no « tout sélectionner », nothing else offered
     const [first, second] = creators;

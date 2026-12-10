@@ -1,0 +1,207 @@
+"use client";
+
+// The dialog of all the criteria of M4 (docs/mvp/10 RG6, RG11, RG12, RG17; 22-refonte-ux-ui/ecrans/E02 §3 S36 to S45;
+// jalons/ruh A §2, M §1, P E02-Q2, E02-Q11, E02-Q12), on the dialog of the platform (C28): the seven facets open at
+// the pilot (F12 is suspended while D78 holds), applied together by « Voir les résultats » (a search is one page of
+// the bucket of the account, so a draft never searches on its own; closing without it gives the draft up). There is
+// NO free text: a line, visible at the opening, says why (RG6). A facet the base closed never appears; the codes
+// offered are the active ones of the reference lists, the words the front's. The share of the audience of F6 is
+// asked once a country is chosen (M §1). The dialog holds a draft of the criteria and nothing else: the applied ones
+// are the address's (creator-search-view.ts).
+import type { BrandProfileReferences } from "@influx/contracts/brand-profile";
+import type { CreatorSearchFilters } from "@influx/contracts/creator-search";
+import { useLocale } from "next-intl";
+import { useEffect, useMemo, useState } from "react";
+import { Button } from "@/components/member/ui/Button";
+import { ChoiceGroup } from "@/components/member/ui/ChoiceGroup";
+import { FiltersDialog } from "@/components/member/ui/FiltersDialog";
+import { Notice } from "@/components/member/ui/Notice";
+import { SingleChoiceField } from "@/components/member/ui/SingleChoiceField";
+import type { ChoiceOption } from "@/components/member/ui/choice-option";
+import { getLocalizedCountryOptions } from "@/content/country-codes";
+import {
+  AUDIENCE_BAND_CODES,
+  BADGE_CODES,
+  SHARE_BAND_CODES,
+  criteriaCountOf,
+  criterionValueLabel,
+  filterGroupIdOf,
+  withCountry,
+  withList,
+  withTopic,
+  type ListFacet,
+  type PillFacet,
+  type SearchLabels,
+} from "./creator-search-view";
+import type { SourceState } from "./use-search-sources";
+
+/** The value of the first choice of a select, « all »: the facet unset. */
+const ALL = "";
+
+export function SearchFiltersDialog({
+  open,
+  onClose,
+  focusFacet,
+  filters,
+  references,
+  labels,
+  onApply,
+  onClear,
+  onReload,
+}: {
+  open: boolean;
+  /** The cross, `Échap` and the backdrop: the draft is given up, nothing is searched. */
+  onClose: () => void;
+  /** The facet whose pill opened the dialog: its group takes the focus (E02-Q11); else the title. */
+  focusFacet: PillFacet | null;
+  /** The criteria applied: the draft starts from them at each opening. */
+  filters: CreatorSearchFilters;
+  references: SourceState<BrandProfileReferences>;
+  labels: SearchLabels;
+  onApply: (filters: CreatorSearchFilters) => void;
+  onClear: () => void;
+  onReload: () => void;
+}) {
+  const locale = useLocale();
+  const t = labels.text;
+  const [draft, setDraft] = useState<CreatorSearchFilters>(filters);
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setDraft(filters);
+    }
+  }
+  const ready = references.phase === "ready" ? references.value : null;
+  // The pill that opened the dialog aims at one group: its first control takes the focus once the dialog has shown
+  // itself (this effect runs after the one of the dialog, which has put the focus on its title).
+  useEffect(() => {
+    if (open && focusFacet !== null) {
+      document.getElementById(filterGroupIdOf(focusFacet))?.focus();
+    }
+  }, [open, focusFacet]);
+
+  const options = useMemo(() => {
+    const coded = (
+      facet: "F1" | "F3" | "F8" | "F11" | "F4",
+      codes: readonly string[],
+    ): ChoiceOption[] =>
+      codes.map((code) => ({
+        code,
+        label: criterionValueLabel(facet, code, labels),
+      }));
+    return {
+      topics: coded("F1", ready?.topics ?? []),
+      networks: coded("F3", ready?.networks ?? []),
+      languages: coded("F8", ready?.languages ?? []).sort((a, b) =>
+        a.label.localeCompare(b.label, locale),
+      ),
+      formats: coded("F11", ready?.formats ?? []),
+      audienceBands: coded("F4", AUDIENCE_BAND_CODES),
+      badges: BADGE_CODES.map((code) => ({
+        code,
+        label: t(`filters.badge.${code}`),
+      })),
+      countries: getLocalizedCountryOptions(locale).map((country) => ({
+        code: country.code,
+        label: country.name,
+      })),
+      shares: SHARE_BAND_CODES.map((code) => ({
+        code,
+        label: labels.card.has(`preview.share.${code}`)
+          ? labels.card.text(`preview.share.${code}`)
+          : code,
+      })),
+    };
+  }, [ready, labels, locale, t]);
+
+  const listGroup = (
+    facet: Exclude<ListFacet, "F6s">,
+    title: string,
+    choices: readonly ChoiceOption[],
+  ) => (
+    <ChoiceGroup
+      key={facet}
+      type="checkbox"
+      id={facet === "F3" || facet === "F4" ? filterGroupIdOf(facet) : undefined}
+      label={title}
+      options={choices}
+      value={draft[facet] ?? []}
+      onChange={(codes) =>
+        setDraft((previous) => withList(previous, facet, codes))
+      }
+    />
+  );
+
+  const groups = [
+    <div key="explain" className="flex flex-col gap-3">
+      <p className="text-sm text-text-secondary">{t("page.explain")}</p>
+      {references.phase === "failed" ? (
+        <Notice tone="warning">
+          <p>{t("filters.referencesFailed")}</p>
+          <Button variant="text" onClick={onReload}>
+            {t("filters.referencesRetry")}
+          </Button>
+        </Notice>
+      ) : null}
+    </div>,
+    <SingleChoiceField
+      key="F1"
+      id={filterGroupIdOf("F1")}
+      name="F1"
+      label={t("facets.F1")}
+      options={[{ code: ALL, label: t("filters.all") }, ...options.topics]}
+      value={draft.F1 ?? ALL}
+      onChange={(code) =>
+        setDraft((previous) => withTopic(previous, code === ALL ? null : code))
+      }
+      className="max-w-(--container-field-lg)"
+    />,
+    listGroup("F3", t("facets.F3"), options.networks),
+    listGroup("F4", t("facets.F4"), options.audienceBands),
+    <div key="F6" className="flex flex-wrap items-start gap-x-6 gap-y-4">
+      <SingleChoiceField
+        name="F6"
+        label={t("facets.F6")}
+        options={[{ code: ALL, label: t("filters.all") }, ...options.countries]}
+        value={draft.F6?.country ?? ALL}
+        onChange={(code) =>
+          setDraft((previous) =>
+            withCountry(previous, code === ALL ? null : code),
+          )
+        }
+        className="w-full max-w-(--container-field-sm)"
+      />
+      {draft.F6 === undefined ? null : (
+        <ChoiceGroup
+          type="checkbox"
+          label={t("facets.F6s")}
+          options={options.shares}
+          value={draft.F6.shareBands ?? []}
+          onChange={(codes) =>
+            setDraft((previous) => withList(previous, "F6s", codes))
+          }
+          className="w-full max-w-(--container-field-sm)"
+        />
+      )}
+    </div>,
+    listGroup("F8", t("facets.F8"), options.languages),
+    listGroup("F11", t("facets.F11"), options.formats),
+    listGroup("F17", t("facets.F17"), options.badges),
+  ];
+
+  return (
+    <FiltersDialog
+      open={open}
+      onClose={onClose}
+      title={t("filters.open")}
+      groups={groups}
+      activeCount={Math.max(criteriaCountOf(draft), criteriaCountOf(filters))}
+      onApply={() => onApply(draft)}
+      onClear={onClear}
+      applyLabel={t("filters.apply")}
+      clearLabel={t("filters.clear")}
+      closeLabel={t("filters.closeDialog")}
+    />
+  );
+}

@@ -1,16 +1,17 @@
 "use client";
 
 // M4, « Créateurs » of a brand (docs/mvp/10 RG1, RG2, RG6, RG44, RG51 to RG64; 17 §4.4, §7.1; D38, D45, D48,
-// D78; jalons/l3f, commit 10): the anonymous search. The criteria are the address's (a reload, the back button and
-// the request for a selection read them); the form applies them together; the results are the cards of the
-// platform, one source with the preview of a creator (CreatorCardView), each with its reasons « Proposé car »
-// and its note of vigilance. Eight states, three of them specific (17 §4.4): below the threshold (the same for 0
-// and for 4), closed (D38, the criteria and the request stay), the bucket full (the results shown stay
-// readable); then the brand's profile not published, the cap of pages, an unusable campaign, loading, error. The
-// list, its order, its count in a band and the pages are the API's: nothing here ranks, filters or counts, and no
-// number, amount, tariff or action of introduction exists on the screen (CLAUDE.md §2, D45, D48, D78). Commit 11 adds
-// to each card « Ajouter à ma sélection » and the way to its profile, and the panel « Ma sélection » (private, the
-// active list of the address). The page of a brand: any other role finds no such page (18 T14.3, T14.4).
+// D78; jalons/l3f, commit 10; jalons/ruh, line 02): the anonymous search. The criteria are the address's (a reload,
+// the back button and the request for a selection read them); they are set in a bar of pills (C30) and a dialog of all
+// the criteria (C28), the results are the cards of the platform, one source with the preview of a creator
+// (CreatorCardView), each with its reasons « Proposé car » and its note of vigilance. A gesture of application is one
+// search, asked before the address follows it (use-creator-search.ts). Eight states, three of them specific (17 §4.4):
+// below the threshold (the same for 0 and for 4), closed (D38, the criteria and the request stay), the bucket full
+// (the results shown stay readable); then the brand's profile not published, the cap of pages, an unusable campaign,
+// loading, error. The list, its order, its count in a band and the pages are the API's: nothing here ranks, filters
+// or counts, and no number, amount, tariff or action of introduction exists on the screen (CLAUDE.md §2, D45, D48,
+// D78). Each card has « Ajouter à ma sélection » and the way to its profile, and the panel « Ma sélection » (private,
+// the active list of the address). The page of a brand: any other role finds no such page (18 T14.3, T14.4).
 import type { CreatorSearchCard } from "@influx/contracts/creator-search";
 import { notFound } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -22,6 +23,7 @@ import { cardOfProjection } from "@/components/creator-profile/creator-preview-v
 import { useMember } from "@/components/member/member-context";
 import { Card } from "@/components/member/ui/Card";
 import { Button } from "@/components/member/ui/Button";
+import { FilterBar, type FilterPill } from "@/components/member/ui/FilterBar";
 import { Notice } from "@/components/member/ui/Notice";
 import { PageHeader } from "@/components/member/ui/PageHeader";
 import { buttonClasses } from "@/components/member/ui/button-classes";
@@ -33,26 +35,18 @@ import {
 import { CARD_TITLE } from "@/components/member/ui/heading-classes";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { cn } from "@/components/ui/class-names";
-import {
-  CircleAlertIcon,
-  CloseIcon,
-  FilterIcon,
-  InfoIcon,
-} from "@/components/ui/icons";
+import { CircleAlertIcon, InfoIcon } from "@/components/ui/icons";
 import { Link, useRouter } from "@/i18n/navigation";
 import { memberPageHref } from "@/lib/member-paths";
 import { AddToSelectionButton } from "./AddToSelectionButton";
 import {
+  SEARCH_BODY_CLASSES,
   SEARCH_CAMPAIGN_CLASSES,
-  SEARCH_COUNT_CELL_CLASSES,
+  SEARCH_CONTEXT_CLASSES,
   SEARCH_COUNT_CLASSES,
-  SEARCH_CRITERIA_CLASSES,
-  SEARCH_FILTERS_BUTTON_CLASSES,
-  SEARCH_FILTERS_CLASSES,
   SEARCH_FOCUS_TARGET_CLASSES,
   SEARCH_INFO_TOGGLE_CLASSES,
   SEARCH_LABEL_ROW_CLASSES,
-  SEARCH_LAYOUT_CLASSES,
   SEARCH_PAGE_CLASSES,
   SEARCH_PAGER_CLASSES,
   SEARCH_REASON_LIST_CLASSES,
@@ -61,29 +55,31 @@ import {
   SEARCH_RESULTS_CLASSES,
   SEARCH_SKELETON_CLASSES,
   SEARCH_SORT_CLASSES,
-  SELECTION_PANEL_CELL_CLASSES,
   CARD_ACTIONS_CLASSES,
 } from "./creator-search-classes";
 import {
   CARD_VISUALS_SHOWN,
   SEARCH_SORTS,
   addressParamsOf,
+  audienceVerifiedOn,
   criteriaCountOf,
   criteriaOf,
   queryKeyOf,
   reasonTextsOf,
+  toggledFilters,
   vigilanceTextOf,
   waitOf,
   widenedQuery,
   wideningsOf,
   withoutCriterion,
   EMPTY_QUERY,
+  type PillFacet,
   type ResultsScreen,
   type SearchLabels,
   type SearchQuery,
   type SearchScreen,
 } from "./creator-search-view";
-import { SearchFiltersForm } from "./SearchFiltersForm";
+import { SearchFiltersDialog } from "./SearchFiltersDialog";
 import { SelectionPanel } from "./SelectionPanel";
 import { ShortlistsLink } from "./ShortlistsLink";
 import { profileHref, requestHref, type SearchPlace } from "./shortlists-view";
@@ -136,6 +132,9 @@ function RequestLink({
   );
 }
 
+/** The dialog of the criteria: closed, or open (on the group of the pill that opened it, E02-Q11). */
+type DialogState = { open: boolean; facet: PillFacet | null };
+
 function CreatorSearchView({
   query,
   page,
@@ -153,13 +152,30 @@ function CreatorSearchView({
   const { signedOut } = useMember();
   const labels = useSearchLabels();
   const onSignedOut = () => signedOut(null);
-  const { screen, retry } = useCreatorSearch({ query, page, onSignedOut });
+  const {
+    screen,
+    retry,
+    apply: search,
+    current,
+  } = useCreatorSearch({
+    query,
+    page,
+    onSignedOut,
+    // the search was answered: the address takes its criteria (the list of the brand is not a criterion)
+    onApplied: (applied, appliedPage) =>
+      router.replace(
+        `${memberPageHref("advertiserCreators", locale)}${addressParamsOf(applied, appliedPage, listId)}`,
+      ),
+  });
   const selection = useShortlists({ preferredId: listId, onSignedOut });
-  const place: SearchPlace = { query, page, listId };
+  const shownQuery = current.query;
+  const place: SearchPlace = { query: shownQuery, page: current.page, listId };
   const references = useSearchReferences();
   const campaigns = useOriginCampaigns();
-  const [filtersOpen, setFiltersOpen] = useState(false);
-  const panelId = useId();
+  const [dialog, setDialog] = useState<DialogState>({
+    open: false,
+    facet: null,
+  });
 
   const shown = shownResultsOf(screen);
   const { countRef, startRef, expectFocusAt } = useResultsFocus({
@@ -168,31 +184,72 @@ function CreatorSearchView({
   });
 
   const apply = (next: SearchQuery, nextPage = 1) => {
-    if (filtersOpen) {
-      // the opened block closes with this application: the focus must not fall on <body> (L3FU-2)
+    if (dialog.open) {
+      // the dialog closes with this application: the focus must not fall on <body> (L3FU-2)
       expectFocusAt(`${queryKeyOf(next)}|${nextPage}`);
     }
-    setFiltersOpen(false);
-    router.replace(
-      `${memberPageHref("advertiserCreators", locale)}${addressParamsOf(next, nextPage, listId)}`,
-    );
+    setDialog({ open: false, facet: null });
+    search(next, nextPage);
   };
   /** The list the brand chose or made: the address carries it, the search itself is untouched. */
   const selectList = (id: string) => {
     router.replace(
-      `${memberPageHref("advertiserCreators", locale)}${addressParamsOf(query, page, id)}`,
+      `${memberPageHref("advertiserCreators", locale)}${addressParamsOf(shownQuery, current.page, id)}`,
     );
   };
+  const openDialog = (facet: PillFacet | null) =>
+    setDialog({ open: true, facet });
   const criteria = useMemo(
-    () => criteriaOf(query.filters, labels),
-    [query.filters, labels],
+    () => criteriaOf(shownQuery.filters, labels),
+    [shownQuery.filters, labels],
   );
-  const closedBlock = filtersOpen ? "" : "max-lg:hidden";
-  const filtersLabel = filtersOpen
-    ? t("filters.close")
-    : criteriaCountOf(query.filters) === 0
-      ? t("filters.open")
-      : t("filters.openCount", { count: criteriaCountOf(query.filters) });
+  const criteriaCount = criteriaCountOf(shownQuery.filters);
+
+  // The pills (C30): the criteria on, each retired by its cross; the three that open the dialog on their group; the
+  // toggle « Audience vérifiée », pressed when the badge is among the criteria (its cross is the toggle itself).
+  const pills: FilterPill[] = [
+    ...criteria
+      .filter((criterion) => criterion.id !== "F17:audience_verified")
+      .map((criterion) => ({
+        id: criterion.id,
+        label: criterion.label,
+        active: true,
+        onClear: () => apply(withoutCriterion(shownQuery, criterion)),
+        clearLabel: t("criteria.remove", { label: criterion.label }),
+      })),
+    {
+      id: "open:F1",
+      label: t("filters.topic"),
+      onOpen: () => openDialog("F1"),
+      expanded: dialog.open && dialog.facet === "F1",
+    },
+    {
+      id: "open:F3",
+      label: t("facets.F3"),
+      onOpen: () => openDialog("F3"),
+      expanded: dialog.open && dialog.facet === "F3",
+    },
+    {
+      id: "open:F4",
+      label: t("facets.F4"),
+      onOpen: () => openDialog("F4"),
+      expanded: dialog.open && dialog.facet === "F4",
+    },
+    {
+      id: "toggle:audience_verified",
+      label: t("filters.badge.audience_verified"),
+      active: audienceVerifiedOn(shownQuery.filters),
+      onToggle: () =>
+        apply({
+          ...shownQuery,
+          filters: toggledFilters(
+            shownQuery.filters,
+            "F17",
+            "audience_verified",
+          ),
+        }),
+    },
+  ];
 
   return (
     <div className={SEARCH_PAGE_CLASSES}>
@@ -202,77 +259,49 @@ function CreatorSearchView({
         actions={<RequestLink place={place} variant="secondary" />}
       />
       <ShortlistsLink />
-      <p className="text-md text-text-secondary">{t("page.explain")}</p>
-      <div className={SEARCH_LAYOUT_CLASSES}>
-        <Button
-          variant="secondary"
-          className={SEARCH_FILTERS_BUTTON_CLASSES}
-          aria-expanded={filtersOpen}
-          aria-controls={panelId}
-          onClick={() => setFiltersOpen((open) => !open)}
-        >
-          <FilterIcon aria-hidden="true" className="size-(--size-icon-md)" />
-          {filtersLabel}
-        </Button>
-        <SortControl query={query} labels={labels} onChange={apply} />
-        <CampaignControl
-          query={query}
-          campaigns={campaigns.state}
-          labels={labels}
-          className={closedBlock}
-          onChange={apply}
-        />
-        <div id={panelId} className={cn(SEARCH_FILTERS_CLASSES, closedBlock)}>
-          <SearchFiltersForm
-            key={queryKeyOf(query)}
-            filters={query.filters}
-            references={references.state}
-            labels={labels}
-            onApply={(filters) => apply({ ...query, filters })}
-            onClear={() => apply({ ...query, filters: {} })}
-            onReload={references.reload}
-          />
-        </div>
+      <FilterBar
+        label={t("filters.title")}
+        filtersButton={{
+          label: t("filters.open"),
+          count: criteriaCount,
+          countLabel: String(criteriaCount),
+          onOpen: () => openDialog(null),
+          expanded: dialog.open && dialog.facet === null,
+        }}
+        pills={pills}
+      />
+      <SearchFiltersDialog
+        open={dialog.open}
+        onClose={() => setDialog({ open: false, facet: null })}
+        focusFacet={dialog.facet}
+        filters={shownQuery.filters}
+        references={references.state}
+        labels={labels}
+        onApply={(filters) => apply({ ...shownQuery, filters })}
+        onClear={() => apply({ ...shownQuery, filters: {} })}
+        onReload={references.reload}
+      />
+      <div className={SEARCH_BODY_CLASSES}>
         {shown === null ? null : (
           <p
             ref={countRef}
             tabIndex={-1}
             role="status"
             data-count-band={shown.countBand}
-            className={cn(
-              SEARCH_COUNT_CLASSES,
-              SEARCH_COUNT_CELL_CLASSES,
-              SEARCH_FOCUS_TARGET_CLASSES,
-            )}
+            className={cn(SEARCH_COUNT_CLASSES, SEARCH_FOCUS_TARGET_CLASSES)}
           >
             {t(`bands.${shown.countBand}`)}
           </p>
         )}
-        {criteria.length === 0 ? null : (
-          <div className={SEARCH_CRITERIA_CLASSES}>
-            <p className={MEMBER_FIELD_LABEL_CLASSES}>{t("criteria.title")}</p>
-            <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
-              {criteria.map((criterion) => (
-                <li key={criterion.id}>
-                  <Button
-                    variant="secondary"
-                    data-criterion={criterion.id}
-                    onClick={() => apply(withoutCriterion(query, criterion))}
-                  >
-                    {criterion.label}
-                    <CloseIcon
-                      aria-hidden="true"
-                      className="size-(--size-icon-sm) shrink-0"
-                    />
-                    <span className="sr-only">
-                      {t("criteria.remove", { label: criterion.label })}
-                    </span>
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+        <div className={SEARCH_CONTEXT_CLASSES}>
+          <CampaignControl
+            query={shownQuery}
+            campaigns={campaigns.state}
+            labels={labels}
+            onChange={apply}
+          />
+          <SortControl query={shownQuery} labels={labels} onChange={apply} />
+        </div>
         <div
           ref={startRef}
           tabIndex={-1}
@@ -281,7 +310,7 @@ function CreatorSearchView({
         >
           <Body
             screen={screen}
-            query={query}
+            query={shownQuery}
             place={place}
             labels={labels}
             selection={selection}
@@ -294,7 +323,6 @@ function CreatorSearchView({
           selection={selection}
           place={place}
           onSelect={selectList}
-          className={SELECTION_PANEL_CELL_CLASSES}
         />
       </div>
     </div>
@@ -315,18 +343,16 @@ function shownResultsOf(screen: SearchScreen): ResultsScreen | null {
   }
 }
 
-/** The campaign the search is linked to (RG37): a change is a new search; at the head of the opened block below lg. */
+/** The campaign the search is linked to (RG37): a change is a new search. */
 function CampaignControl({
   query,
   campaigns,
   labels,
-  className,
   onChange,
 }: {
   query: SearchQuery;
   campaigns: SourceState<OriginCampaign[]>;
   labels: SearchLabels;
-  className: string;
   onChange: (query: SearchQuery) => void;
 }) {
   const t = labels.text;
@@ -335,7 +361,7 @@ function CampaignControl({
   const current = query.campaignId;
   const known = current === null || options.some((item) => item.id === current);
   return (
-    <div className={cn(SEARCH_CAMPAIGN_CLASSES, className)}>
+    <div className={SEARCH_CAMPAIGN_CLASSES}>
       <label htmlFor={campaignId} className={MEMBER_FIELD_LABEL_CLASSES}>
         {t("campaign.label")}
       </label>

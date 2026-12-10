@@ -1,44 +1,26 @@
 // Token-only classes of M4, the brand's anonymous creator search (docs/mvp/17 §4.4, §7.1; 20 §11.8; jalons/l3f,
-// commit 10): the wide page of two columns from lg (the filters sticky on the left, the results on the right), the
-// grid of cards, the chips of the active criteria, the block « Proposé car ». Every value is a token of
-// src/styles/tokens.css (CA22, G3).
+// commit 10; jalons/ruh, line 02): the page of one column under the bar of the criteria, the grid of cards, the block
+// « Proposé car ». Every value is a token of src/styles/tokens.css (CA22, G3).
 import { PROFILE_PAGE_CLASSES } from "@/components/brand-profile/brand-profile-classes";
 import { cn } from "@/components/ui/class-names";
 
 export const SEARCH_PAGE_CLASSES = PROFILE_PAGE_CLASSES;
 
 /**
- * The page of M4 is ONE grid whose cells are the controls themselves, so that each control exists once and each
- * place is a question of CSS (17 §4.4; jalons/l3f, fix-1). Below lg: two columns, « Filtres » and « Tri » on one
- * line, then the opened block (the campaign, the form), the count, the criteria, the results, the bar « Ma sélection ».
- * From lg: twelve columns, the filters sticky on the left (rows 1 to 5), the count, the campaign and the sort, the
- * criteria, the results and the panel stacked on the right. The last row takes the room the filters need.
+ * The body under the bar of the criteria (jalons/ruh line 02): the band of the count, the campaign and the sort, the
+ * results, the panel « Ma sélection », one column at every width (the criteria are in the bar and the dialog now).
  */
-export const SEARCH_LAYOUT_CLASSES = cn(
-  "grid grid-cols-2 gap-x-3 gap-y-4",
-  "lg:grid-cols-12 lg:grid-rows-(--grid-search-rows) lg:items-start lg:gap-x-8 lg:gap-y-0",
-);
+export const SEARCH_BODY_CLASSES = "flex min-w-0 flex-col gap-4";
 
-/** The column of the filters: a block that opens below lg, sticky on the left from lg. */
-export const SEARCH_FILTERS_CLASSES = cn(
-  "col-span-2 lg:col-span-4 lg:col-start-1 lg:row-span-5 lg:row-start-1",
-  "lg:sticky lg:top-(--spacing-6) lg:max-h-screen lg:overflow-y-auto",
-);
+/** The campaign and the sort, side by side where they fit, one under the other below. */
+export const SEARCH_CONTEXT_CLASSES =
+  "grid grid-cols-1 items-end gap-x-4 gap-y-3 sm:grid-cols-2 lg:max-w-3xl";
 
-/** « Filtres »: only below lg, on the line of the sort, its bottom on the bottom of the select. */
-export const SEARCH_FILTERS_BUTTON_CLASSES = "col-span-1 self-end lg:hidden";
+/** The campaign the search is linked to. */
+export const SEARCH_CAMPAIGN_CLASSES = "flex min-w-0 flex-col gap-1";
 
-/** The campaign, at the head of the opened block below lg, on the right from lg. */
-export const SEARCH_CAMPAIGN_CLASSES = cn(
-  "col-span-2 flex min-w-0 flex-col gap-1",
-  "lg:col-span-4 lg:col-start-5 lg:row-start-2 lg:mb-3 lg:self-end",
-);
-
-/** The sort: beside « Filtres » below lg, on the right of the campaign from lg; the [i] is its corner. */
-export const SEARCH_SORT_CLASSES = cn(
-  "relative col-span-1 flex min-w-0 flex-col gap-1",
-  "lg:col-span-4 lg:col-start-9 lg:row-start-2 lg:mb-3 lg:self-end",
-);
+/** The sort: its label, its select, its explanation; the [i] is the corner of the label. */
+export const SEARCH_SORT_CLASSES = "relative flex min-w-0 flex-col gap-1";
 
 /** The line of the sort's label: its right is left to the [i], whose hit area rises above the line, never over the field. */
 export const SEARCH_LABEL_ROW_CLASSES =
@@ -53,28 +35,14 @@ export const SEARCH_INFO_TOGGLE_CLASSES = cn(
 /** The count band and the results take the focus from the app, never from the keyboard: no ring (like the titles). */
 export const SEARCH_FOCUS_TARGET_CLASSES = "focus-visible:outline-none";
 
-export const SEARCH_COUNT_CELL_CLASSES =
-  "col-span-2 lg:col-span-8 lg:col-start-5 lg:row-start-1 lg:mb-3";
-
 /** The results (and the states that stand for them): also the place the focus falls on when nothing else is shown. */
 export const SEARCH_RESULTS_CELL_CLASSES = cn(
-  "col-span-2 min-w-0",
+  "min-w-0",
   SEARCH_FOCUS_TARGET_CLASSES,
-  "lg:col-span-8 lg:col-start-5 lg:row-start-4 lg:mb-4",
 );
-
-/** The panel is a cell of the grid itself: a sticky bar needs a parent taller than itself. */
-export const SELECTION_PANEL_CELL_CLASSES =
-  "col-span-2 lg:col-span-8 lg:col-start-5 lg:row-start-5";
 
 export const SEARCH_COUNT_CLASSES =
   "font-display text-md font-bold text-text-primary";
-
-/** The chips of the active criteria: a cell of the grid, under the campaign and the sort. */
-export const SEARCH_CRITERIA_CLASSES = cn(
-  "flex flex-wrap items-center gap-2",
-  "col-span-2 lg:col-span-8 lg:col-start-5 lg:row-start-3 lg:mb-4",
-);
 
 /** The cards: one column, two from xl (a card is long, the column of results is the narrow one). */
 export const SEARCH_RESULTS_CLASSES = "grid grid-cols-1 gap-4 xl:grid-cols-2";
@@ -93,19 +61,6 @@ export const SEARCH_REASON_LIST_CLASSES =
 
 export const SEARCH_PAGER_CLASSES =
   "flex flex-wrap items-center justify-between gap-3";
-
-/** A group of criteria of the form: the native disclosure, its summary the touch target. */
-export const FILTER_GROUP_CLASSES =
-  "flex flex-col gap-1 border-b-(length:--border-width-thin) border-border-default pb-2";
-
-export const FILTER_SUMMARY_CLASSES = cn(
-  "flex min-h-(--size-touch-target) cursor-pointer items-center justify-between gap-3",
-  "font-semibold text-text-primary",
-);
-
-export const FILTER_CHOICES_CLASSES = "flex flex-col";
-
-export const FILTER_ACTIONS_CLASSES = "flex flex-col gap-2";
 
 /**
  * The panel « Ma sélection » (17 §4.4): below lg a bar sticky above the bottom navigation (globals.css gives its offset

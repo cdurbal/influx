@@ -2,8 +2,9 @@
 // CA59; 17 §4.4, §7.1; D38, D48, D78; jalons/l3f, commit 10, L3F-E1): the search closed keeps the criteria and the
 // request (French, 375 px, axe); below the threshold the screen is the same for 0 and for 4 profiles and its
 // widenings are the contract's list (French); the results come as cards with their reasons « Proposé car », the
-// sort and the criteria change the search, nothing identifying is on the page (English, 1 440 px, axe); the bucket
-// of the account full is told and the request stays (French). The brand, its creators, the switch and the bucket
+// sort, the pills and the dialog of the criteria change the search, nothing identifying is on the page (English,
+// 1 440 px, axe); the bucket of the account full is told and the request stays, a pill refused by it leaves the
+// address and the pill as they were (French; jalons/ruh line 02, E02.1-T01, T02, T07 to T09). The brand, its creators, the switch and the bucket
 // are written by the base (the decisions are not under test); the texts are the locale files', never copies. The
 // switch is held under an advisory lock (support/creator-search.ts). No amount anywhere. Budget 12 s.
 import enCreatorSearch from "@/locales/en/creator-search.json" with { type: "json" };
@@ -49,8 +50,8 @@ test("L3F-E1: the search closed keeps the criteria and the request for a selecti
     await expect(main.getByText(copy.closed.notice)).toBeVisible();
     await expect(main.locator("[data-search-card]")).toHaveCount(0);
     await expect(main.locator("[data-count-band]")).toHaveCount(0);
-    // the criteria are kept, and the request carries them (reprise)
-    await expect(main.locator('[data-criterion="F6"]')).toBeVisible();
+    // the criteria are kept, and the request carries them (reprise): the pill of the criterion, in the bar
+    await expect(main.locator('[data-pill="F6"]')).toBeVisible();
     const requests = main.getByRole("link", { name: copy.request.link });
     await expect(requests).toHaveCount(2);
     for (const request of await requests.all()) {
@@ -59,9 +60,15 @@ test("L3F-E1: the search closed keeps the criteria and the request for a selecti
         `/fr/createurs/demande-de-selection?F6=${SEARCH_COUNTRY}`,
       );
     }
-    // no search bar, and the explanation says why (RG6)
+    // no search bar, and the explanation says why (RG6): in the dialog of the criteria, visible as it opens (E02-Q12)
     await expect(main.getByRole("searchbox")).toHaveCount(0);
-    await expect(main.getByText(copy.page.explain)).toBeVisible();
+    await main.getByRole("button", { name: /^Filtres/ }).click();
+    const dialog = page.getByRole("dialog", { name: copy.filters.open });
+    await expect(dialog.getByText(copy.page.explain)).toBeVisible();
+    await dialog
+      .getByRole("button", { name: copy.filters.closeDialog })
+      .click();
+    await expect(dialog).toBeHidden();
     // « Mes sélections » has its own way on a phone, the search closed or not (D74, L3FU-3)
     await expect(main.locator("[data-shortlists-link]")).toBeVisible();
     await expectNoAxeViolation(page, "creator search closed, fr, 375", {
@@ -159,21 +166,59 @@ test("L3F-E1: the results come as cards with their reasons, the sort and the cri
     );
     await expect(cards).toHaveCount(6);
 
-    // a criterion of the form: a network ticked, applied, then removed by its chip
-    const form = main.getByRole("form", { name: copy.filters.title });
-    await form.getByText(copy.facets.F3, { exact: true }).click();
-    await form.getByLabel("Instagram", { exact: true }).check();
-    await form.getByRole("button", { name: copy.filters.apply }).click();
+    // a pill opens the dialog on its group (E02-Q11): the focus is in it; the dialog given up applies nothing; a
+    // criterion ticked is applied by « See the results » (one search), then retired by the cross of its pill
+    const bar = main.getByRole("group", { name: copy.filters.title });
+    await bar.getByRole("button", { name: copy.facets.F3 }).click();
+    const dialog = page.getByRole("dialog", { name: copy.filters.open });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByText(copy.page.explain)).toBeVisible();
+    await expect(
+      dialog.getByRole("group", { name: copy.facets.F3 }).locator(":focus"),
+    ).toHaveCount(1);
+    await dialog.getByLabel("Instagram", { exact: true }).check();
+    await dialog
+      .getByRole("button", { name: copy.filters.closeDialog })
+      .click();
+    await expect(dialog).toBeHidden();
+    await expect(page).toHaveURL(
+      new RegExp(`/en/creators\\?F6=${SEARCH_COUNTRY}&sort=audience$`),
+    );
+    await bar.getByRole("button", { name: copy.facets.F3 }).click();
+    await expect(
+      dialog.getByLabel("Instagram", { exact: true }),
+    ).not.toBeChecked();
+    await dialog.getByLabel("Instagram", { exact: true }).check();
+    await dialog.getByRole("button", { name: copy.filters.apply }).click();
     await expect(page).toHaveURL(
       new RegExp(
         `/en/creators\\?F3=instagram&F6=${SEARCH_COUNTRY}&sort=audience$`,
       ),
     );
     await expect(cards).toHaveCount(6);
-    await main.locator('[data-criterion="F3:instagram"]').click();
+    await bar
+      .getByRole("button", {
+        name: copy.criteria.remove.replace("{label}", "Instagram"),
+      })
+      .click();
     await expect(page).toHaveURL(
       new RegExp(`/en/creators\\?F6=${SEARCH_COUNTRY}&sort=audience$`),
     );
+    await expect(cards).toHaveCount(6);
+
+    // the quick pill « Verified audience » is one search: pressed in the address, then back
+    const verified = bar.getByRole("button", {
+      name: copy.filters.badge.audience_verified,
+    });
+    await expect(verified).toHaveAttribute("aria-pressed", "false");
+    await verified.click();
+    await expect(page).toHaveURL(/F17=audience_verified/);
+    await expect(verified).toHaveAttribute("aria-pressed", "true");
+    await verified.click();
+    await expect(page).toHaveURL(
+      new RegExp(`/en/creators\\?F6=${SEARCH_COUNTRY}&sort=audience$`),
+    );
+    await expect(verified).toHaveAttribute("aria-pressed", "false");
     await expect(cards).toHaveCount(6);
     await expectNoAxeViolation(page, "creator search results, en, 1440", {
       wcag22: true,
@@ -202,7 +247,38 @@ test("L3F-E1: the bucket of the account full is told and the request stays (RG64
       "href",
       `/fr/createurs/demande-de-selection?F6=${SEARCH_COUNTRY}`,
     );
-    await expect(main.locator('[data-criterion="F6"]')).toBeVisible();
+    await expect(main.locator('[data-pill="F6"]')).toBeVisible();
     await expect(main.getByRole("button", { name: /^Filtres/ })).toBeVisible();
+  });
+});
+
+test("RUH-02: a pill refused by the bucket (429) leaves the address, the pill and the results as they were, and says it (E02-Q2), in French", async ({
+  page,
+}) => {
+  const copy = frCreatorSearch;
+  await page.setViewportSize({ width: 375, height: 800 });
+  await seedSearchableCreators(SIX);
+  await withSearchSwitch("open", async () => {
+    const brand = await signedInBrand(page, "fr");
+    await open(page, `/fr/createurs?F6=${SEARCH_COUNTRY}`);
+    const main = page.locator("main");
+    await expect(main.locator("[data-search-card]")).toHaveCount(6);
+    await fillSearchBucket(brand.accountId);
+    const verified = main.getByRole("button", {
+      name: copy.filters.badge.audience_verified,
+    });
+    await verified.click();
+    await expect(main.locator('[data-state="rate_limited"]')).toHaveText(
+      copy.rateLimited.text,
+    );
+    // the address did not move, the pill is as it was, the results of the address stay readable
+    await expect(page).toHaveURL(
+      new RegExp(`/fr/createurs\\?F6=${SEARCH_COUNTRY}$`),
+    );
+    await expect(verified).toHaveAttribute("aria-pressed", "false");
+    await expect(main.locator("[data-search-card]")).toHaveCount(6);
+    await expect(
+      main.getByRole("link", { name: copy.request.link }).last(),
+    ).toBeVisible();
   });
 });

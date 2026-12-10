@@ -410,6 +410,19 @@ export function criteriaCountOf(filters: CreatorSearchFilters): number {
   return count;
 }
 
+/** The pill « Audience vérifiée » is pressed when the badge is among the criteria (E02.1-CA07). */
+export function audienceVerifiedOn(filters: CreatorSearchFilters): boolean {
+  return filters.F17?.includes("audience_verified") === true;
+}
+
+/** The facets a pill opens the dialog on (E02-Q11): the group of the facet takes the focus. */
+export type PillFacet = "F1" | "F3" | "F4";
+
+/** The id of the first control of the group of a facet in the dialog: where the focus goes when its pill opens it. */
+export function filterGroupIdOf(facet: PillFacet): string {
+  return `search-filter-${facet}`;
+}
+
 // --- the draft of the form -----------------------------------------------------------------------------
 
 /** The facets that hold a list of codes, and the share bands of F6 (the one list inside another facet). */
@@ -443,6 +456,40 @@ export function toggledFilters(
     return next;
   }
   const list = tick(filters[facet]);
+  if (list.length === 0) {
+    delete next[facet];
+  } else {
+    (next as Record<string, unknown>)[facet] = list;
+  }
+  return next;
+}
+
+/**
+ * The criteria with the list of one facet set to `codes` (what a group of boxes holds after a gesture): a list over 20
+ * values is cut (RG17), an empty one removes its facet; the share bands of F6 need the country and keep it.
+ */
+export function withList(
+  filters: CreatorSearchFilters,
+  facet: ListFacet,
+  codes: readonly string[],
+): CreatorSearchFilters {
+  const next: CreatorSearchFilters = { ...filters };
+  const list = codes.slice(0, LIST_MAX);
+  if (facet === "F6s") {
+    if (filters.F6 === undefined) {
+      return next;
+    }
+    next.F6 =
+      list.length === 0
+        ? { country: filters.F6.country }
+        : {
+            country: filters.F6.country,
+            shareBands: list as NonNullable<
+              CreatorSearchFilters["F6"]
+            >["shareBands"],
+          };
+    return next;
+  }
   if (list.length === 0) {
     delete next[facet];
   } else {
@@ -702,16 +749,45 @@ function resultsScreenOf(response: ResultsPage): ResultsScreen {
   };
 }
 
-/** The results of the nearest page answered before `page`, else after it: they stay readable under a refusal (17 §4.4). */
+/**
+ * The results of the page itself when it is answered (an application refused leaves the page shown as it was), else of
+ * the nearest page answered before `page`, else after it: they stay readable under a refusal (17 §4.4).
+ */
 function keptOf(state: SearchState, page: number): ResultsScreen | null {
   const answered = Object.entries(state.pages)
     .flatMap(([rank, response]) =>
       response.state === "results" ? [{ rank: Number(rank), response }] : [],
     )
     .sort((a, b) => a.rank - b.rank);
-  const before = answered.filter(({ rank }) => rank < page).at(-1);
+  const before = answered.filter(({ rank }) => rank <= page).at(-1);
   const found = before ?? answered.find(({ rank }) => rank > page);
   return found === undefined ? null : resultsScreenOf(found.response);
+}
+
+/** What a refusal shows: the screen of its failure, the results of the page nearest to `page` staying readable under it. */
+export function refusalScreenOf(
+  state: SearchState,
+  page: number,
+  refusal: {
+    failure: SearchFailure;
+    retryAfterSeconds: number | null;
+  },
+): SearchScreen {
+  const kept = keptOf(state, page);
+  switch (refusal.failure) {
+    case "rate_limited":
+      return {
+        kind: "rate_limited",
+        retryAfterSeconds: refusal.retryAfterSeconds,
+        kept,
+      };
+    case "page_cap":
+      return { kind: "page_cap", kept };
+    case "forbidden":
+      return { kind: "forbidden" };
+    default:
+      return { kind: "failed", kept };
+  }
 }
 
 /** The screen of a page of a query: the answer when there is one, else the refusal, else the loading. */
@@ -731,23 +807,49 @@ export function screenOf(
   }
   const { refusal } = state;
   if (refusal !== null && refusal.page === page) {
-    const kept = keptOf(state, page);
-    switch (refusal.failure) {
-      case "rate_limited":
-        return {
-          kind: "rate_limited",
-          retryAfterSeconds: refusal.retryAfterSeconds,
-          kept,
-        };
-      case "page_cap":
-        return { kind: "page_cap", kept };
-      case "forbidden":
-        return { kind: "forbidden" };
-      default:
-        return { kind: "failed", kept };
-    }
+    return refusalScreenOf(state, page, refusal);
   }
   return { kind: "loading" };
+}
+
+// --- the application: the search a gesture asks, before the address says so ----------------------
+
+/** The search a gesture asks for: a query and its page. Two with the same key are one search (RG64). */
+export type Application = { query: SearchQuery; page: number };
+
+/** The key of an application, the one of the address that will carry it. */
+export function applicationKeyOf(application: Application): string {
+  return `${queryKeyOf(application.query)}|${application.page}`;
+}
+
+/**
+ * jalons/ruh A §2, P E02-Q2: a gesture of application (a quick pill, the cross of a criterion, the dialog, the sort,
+ * the campaign, a page) is ONE search, asked BEFORE the address is changed, so that a refusal (429) leaves the
+ * address and the pills as they were. What the gesture leads to: `skip` (it is the page shown, or the search already
+ * being asked: a second identical click asks nothing), `show` (the page is already answered for this query: shown at
+ * once, never asked again) or `ask` (one search of the bucket).
+ */
+export function applyDecisionOf(options: {
+  next: Application;
+  /** The page the screen shows (the address's, or the last one accepted). */
+  shown: Application;
+  /** The application being asked now, if any. */
+  asking: Application | null;
+  /** The state of the pages answered for the query shown. */
+  state: SearchState;
+}): "skip" | "show" | "ask" {
+  const { next, shown, asking, state } = options;
+  const key = applicationKeyOf(next);
+  if (key === applicationKeyOf(shown)) {
+    return "skip";
+  }
+  if (asking !== null && applicationKeyOf(asking) === key) {
+    return "skip";
+  }
+  return state.queryKey === queryKeyOf(next.query) &&
+    state.pages[next.page] !== undefined
+    ? "show"
+    : "ask";
 }
 
 /** The wait the API asked for (`Retry-After`), in the unit a sentence says it: minutes under an hour, else hours. */
