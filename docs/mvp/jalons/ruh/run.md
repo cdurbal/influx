@@ -5,7 +5,7 @@
 | P | P.md | arbitrage | sonnet | high | product-owner | fait | RG16 tient à l'issue (publication), plus à l'envoi ; audience close par conséquence sans RG60 ; carte 3 visuels, profil 8 |
 | M | M.md | arbitrage | opus | high | expert-matching | fait | Champs servis seuls : vigilance absente des sélections (non servie), « Profil récent », RG41 règle 2 au profil, E15 ≥ 2 raisons |
 | A | A.md | arbitrage | opus | xhigh | architecte | fait | Recherche puis adresse (429) ; 1er visuel au chargement, 2e et 3e au geste, profil 8 ; porte groupée unique, file 2 ouverte au badge, aucun fichier backoffice |
-| B | B.md | arbitrage | sonnet | high | expert-ux | à faire | |
+| B | B.md | arbitrage | sonnet | high | expert-ux | fait | Décor inerte en span sans donnée, text-tertiary (jamais text-disabled) ; onFirstGesture ; statuts de réseau neutres ; bouton unique ; C54 date en texte |
 | S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | à faire | |
 | 00 | 00.md | commit | sonnet | medium | product-owner | à faire | |
 | 01 | 01.md | commit | sonnet | high | expert-marketing | à faire | |
