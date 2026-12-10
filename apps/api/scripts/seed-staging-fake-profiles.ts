@@ -1,4 +1,4 @@
-// `pnpm --filter @influx/api db:staging-fake-profiles -- --pool=<dir> [--dry-run] [--limit=N] [--reupload-images]`
+// `pnpm --filter @influx/api db:staging-fake-profiles -- --pool=<dir> [--dry-run] [--limit=N] [--reupload-images | --fill-missing-images]`
 //
 // Fills STAGING with 100 fake creators and 50 fake brands, every address in @cadaero.ovh, with
 // realistic storefronts, network lines, audiences, verified badges, approved portfolio visuals
@@ -16,6 +16,10 @@
 // it to R2 with `If-None-Match: "*"` (412 counted as `skipped`), without calling GoTrue or deleting
 // accounts. Differing dimensions/size/checksum are updated only when R2 holds the rendered object:
 // just written, or read back identical after a 412.
+//
+// With `--fill-missing-images`, gives a replacement image to the approved visuals and active logos of
+// the accounts that are NOT seeded (the founder's own test accounts) whose object is absent from R2:
+// see fake-profiles/fill-missing-images.ts. It never touches a seeded account nor an object in R2.
 //
 // Refused: production; a database without the staging marker; a Supabase URL that is not an https
 // *.supabase.co origin; a non-staging R2 endpoint (.eu. or wrong prefix); an address already used by
@@ -49,6 +53,10 @@ import {
   type PhotoPool,
   type RenderedImage,
 } from "./fake-profiles/images.ts";
+import {
+  createPostgresFillMissingDatabase,
+  fillMissingImages,
+} from "./fake-profiles/fill-missing-images.ts";
 import { createRng, type Rng } from "./fake-profiles/random.ts";
 import {
   assertStagingMarker,
@@ -1132,6 +1140,7 @@ async function main(): Promise<void> {
       pool: { type: "string" },
       "dry-run": { type: "boolean", default: false },
       "reupload-images": { type: "boolean", default: false },
+      "fill-missing-images": { type: "boolean", default: false },
       limit: { type: "string" },
       only: { type: "string" },
       creators: { type: "string", default: "100" },
@@ -1140,6 +1149,12 @@ async function main(): Promise<void> {
   });
   const dryRun = values["dry-run"] === true;
   const reuploadImages = values["reupload-images"] === true;
+  const fillMissing = values["fill-missing-images"] === true;
+  if (reuploadImages && fillMissing) {
+    throw new Error(
+      "--reupload-images and --fill-missing-images are exclusive",
+    );
+  }
   const limit = values.limit === undefined ? Infinity : Number(values.limit);
   if (values.pool === undefined) {
     throw new Error("--pool=<directory of the photo pool> is required");
@@ -1159,6 +1174,21 @@ async function main(): Promise<void> {
 
   try {
     await assertStagingMarker(sql);
+    if (fillMissing) {
+      const result = await fillMissingImages({
+        pool,
+        store,
+        db: createPostgresFillMissingDatabase(sql),
+        dryRun,
+      });
+      process.stdout.write(
+        `${dryRun ? "DRY RUN (nothing written): " : ""}fill missing images: written ${result.written}, already present ${result.present}, failed ${result.failed}\n`,
+      );
+      if (result.failed > 0) {
+        process.exitCode = 1;
+      }
+      return;
+    }
     if (reuploadImages) {
       const result = await reuploadSeedImages({
         pool,
