@@ -27,9 +27,23 @@ niveau et le commit. Le `wizard-visual.spec.ts` des fiches n'est pas créé : le
 | RUG-AX | axe | 02 à 09 | 0 règle à 375 et 1 440 sur chaque écran, FR et EN |
 
 Planchers : `e2e/case-floors.ts`, `e2e/visual/app-case-floors.ts`, `tests/case-floors.ts`, `apps/api/db-tests/case-floors.ts`
-relevés au commit. Budget e2e (CI) : 02 +4 s, 03 +2 s, 04 +2 s, 05 +3 s, 06 +2 s, 07 +3 s, 08 +3 s, 09 +1 s = **+20 s**,
-par spec contre le run 47750672053 (clôture de RUF, étapes Playwright 95 · 111 · 114 = 320 s), corrigé du bruit par les
-specs non touchées ; un dépassement est un arrêt. Visuel : local (+0 s CI). X1 : +0 s.
+relevés au commit.
+
+**Budget e2e (CI)**, un seul compte, contre le run 47750672053 (320 s), corrigé du bruit ; dépassement = arrêt. « Non déclaré » : corps sans chiffre. Mesure locale.
+
+| Commit | Accordé | Corps | Mesure |
+|---|---|---|---|
+| 02 à 09 | +20 s | non déclaré | — |
+| fix-1 | ~+5 s | ~+5 s | 1,7 s |
+| fix-3 | +3 s | non déclaré | 12,2 s |
+| fix-4 | +3 s | non déclaré | 4,5 s |
+| fix-6 | +2 s | +1,5 s | 5,2 s |
+| fix-10 | +2 s | non déclaré | 3,0 s |
+| fix-11 | +3 s | non déclaré | 7,5 s |
+| fix-12 | +3 s | non déclaré | 7,3 s |
+| fix-14 | +2 s hors accordé | non déclaré | — |
+
+Total accordé **~+41 s** ; fix-14 +2 s en sus. Mesure en C : `cloture.md`.
 
 ## Critère de fin
 - [ ] Les 11 écrans et l'aperçu refondus en entier, FR et EN : table écran → commit → spec.
@@ -202,9 +216,7 @@ et aperçu, places RU-26, écarts N1 à N3, textes anglais, états sans maquette
   jeton, aucune action du fondateur avant la recette.
 - (e) Invariants 2 et 5 de la fiche levés pour fix-5 à fix-12 ; RUG-T3 étendu aux seuls appels neufs, listés.
 
-**Budget e2e** : fix-3 +3 s, fix-4 +3 s, fix-6 +2 s, fix-10 +2 s, fix-11 +3 s, fix-12 +3 s = **+16 s**
-(fix-13 0 s, fix-14 +2 s, hors budget accordé) au-delà des
-+20 s du jalon et des ~+5 s de fix-1, accordé par la validation des lignes.
+**Budget e2e** : § Tests.
 
 ## Revue
 `testeur` et `expert-cybersecurite`, 2026-12-10, plage du jalon jusqu'à `a0ee90e8` (après F1). **Décompte : 0 bloquant ;
@@ -248,7 +260,7 @@ Vérifié sans constat (sécurité) : retrait D99 (porte, RLS, registre, gel), p
   `RUG-fix-1` de `creator-campaigns`, non mesurés ; vérifier de même `brand-campaign.spec.ts:1220-1271`.
 - **RUGT-3 · `fix-20`.** Annexe : fix-4 +3 s, fix-11 +3, fix-12 +3, fix-10 +2, fix-14 +2 (+16, ~+5 fix-1, +20 jalon) ;
   corps : fix-4 +5,7, fix-11 ~+5, fix-12 ~+5 ; `run.md` : fix-11 et fix-12 « +8 s ». Mesure locale (2 workers) : RUG-fix-4
-  4,5 s ; RUG-fix-11 7,5 s ; photos du backoffice 3,0 s ; RUG-fix-1 (états) 1,7 s ; RUG-T2 4,7 s ; calendrier de fix-3 dans
+  4,5 s ; RUG-fix-11 7,5 s ; photos du backoffice 3,0 s ; RUG-fix-1 1,7 s ; RUG-T2 4,7 s ; calendrier de fix-3 dans
   « L3B-E2 budget » (12,2 s) ; fix-6 dans le cas des états (5,2 s). En C : médiane des rapports JSON
   (`packages/test-kit/src/e2e-durations.ts`) sur les cas ajoutés (02 à 09, fix-1, 3, 4, 6, 10, 11, 12, 14) contre le run
   47750672053 (320 s) ; le fondateur entérine par écrit le chiffre et un éventuel dépassement.

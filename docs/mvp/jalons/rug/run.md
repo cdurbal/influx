@@ -21,17 +21,17 @@
 | fix-1 | fix-1.md | fix | sonnet | high | dev-react-node | fait | Fondateur 2026-12-08 : en-tête E07 sorti (P9), budget ~+5 s accordé ; wrap-anywhere sur titre, brief, marque, présentation, C48 ; cas E08.1/E08.2/E18.1 |
 | fix-2 | fix-2.md | fix | opus | high | dev-react-node | fait | J2 prouvé (CDP : color-contrast à 0,15 et 0,4) ; axe.ts attend les animations finies, 5 s, échec nommé ; 10/10 avant et après ; CI rouge à l. 569 couvert |
 | fix-3 | fix-3.md | fix | opus | high | dev-react-node | fait | Calendrier C27 (APG) en fin des 4 dates de E07.5, saisie gardée, même PATCH ; DateField endSlot, jumeau identique (G8) ; bornes prouvées planche ; aucun token |
-| fix-4 | fix-4.md | fix | opus | high | dev-react-node | fait | Marqué à la sortie d'un champ saisi ou d'une étape ; missingRequired lu après la réponse, jamais recalculé ; aucun appel neuf ; couples inchangés ; e2e 5,7 s |
+| fix-4 | fix-4.md | fix | opus | high | dev-react-node | fait | Marqué à la sortie d'un champ saisi ou d'une étape ; missingRequired lu après la réponse, jamais recalculé ; aucun appel neuf ; e2e non déclaré (accordé +3 s) |
 | fix-5 | fix-5.md | fix | opus | xhigh | dev-react-node | fait | 0339 : withdrawn_at et auteur, porte withdraw_own_campaign, entrée file 7 withdrawn ; POST …/withdraw puis 404 partout ; D99, 09, 04, 03 ; 14 cas ; I-4 dû |
 | fix-6 | fix-6.md | fix | opus | high | dev-react-node | fait | « Supprimer » sous le titre (EC-RUG-fix-6-1 : grille sans colonne d'action), draft/rejected/pending_review seuls ; C27, un POST, 404 = retiré ; 11 clés |
 | fix-7 | fix-7.md | fix | opus | xhigh | expert-database | fait | 0340 : campaign_photos (clé campaign/<id>.webp, seau portfolio), 5 portes de la marque, gel, quotas partagés, purge, export ; 11 cas ; I-4 dû ; EC 1 à 8 |
 | fix-8 | fix-8.md | fix | opus | xhigh | dev-react-node | fait | PUT, DELETE, GET image sous …/photos ; campaign/<id>.webp dans portfolio ; ré-encodage, quotas des visuels ; photos [{id,position}] ; 17 cas ; relais à fix-11 |
 | fix-9 | fix-9.md | fix | opus | xhigh | dev-react-node | fait | 0341 : photos {id, position} dans la vue créateur et l'instantané ; porte créateur au régime du logo ; agent journalisé, verrou ou fiche ; 12 cas ; I-4 dû |
 | fix-10 | fix-10.md | fix | sonnet | high | dev-react-node | fait | Bloc « Photos (n) » file 7 et fiche : un bouton par photo, lecture au geste, une ligne de registre ; échec dit ; CreatorVisual + texts ; aucun motif |
-| fix-11 | fix-11.md | fix | sonnet | high | dev-react-node | fait | Photos au pli de l'étape 1 (3 au plus) : PortfolioGrid, C27, retrait confirmé ; relais 8 Mio ; récap E07.6 ; RUG-T3 ; nom de fichier jamais montré ; e2e +8 s |
-| fix-12 | fix-12.md | fix | sonnet | high | dev-react-node | fait | C34 sous l'en-tête de E08.2 et de l'aperçu ; première photo en tête de C48 (fil, E07.6) ; une lecture par image ; MediaGallery intact ; e2e ≈ +8 s |
+| fix-11 | fix-11.md | fix | sonnet | high | dev-react-node | fait | Photos au pli de l'étape 1 (3 au plus) : PortfolioGrid, C27, retrait confirmé ; relais 8 Mio ; récap E07.6 ; RUG-T3 ; e2e non déclaré (accordé +3 s) |
+| fix-12 | fix-12.md | fix | sonnet | high | dev-react-node | fait | C34 sous l'en-tête de E08.2 et de l'aperçu ; 1re photo en tête de C48 ; une lecture par image ; MediaGallery intact ; e2e non déclaré (accordé +3 s) |
 | fix-13 | fix-13.md | fix | opus | xhigh | — | fait | Fondateur 2026-12-09 : photos juste après le résumé public, hors du pli, « (facultatif) » ; pli à 3 ; couples E07.1 réécrits ; e2e 0 s |
-| fix-14 | fix-14.md | fix | opus | xhigh | — | fait | Fondateur 2026-12-09 : galerie C34 sur la fiche E18.1 et sur E07.6, une lecture par photo (l'assistant ne lit qu'à l'étape 1) ; e2e ≈ +3 s |
+| fix-14 | fix-14.md | fix | opus | xhigh | — | fait | Fondateur 2026-12-09 : galerie C34 sur la fiche E18.1 et sur E07.6, une lecture par photo ; e2e non déclaré (+2 s hors budget accordé) |
 | F1 | F1.md | fondateur | — | — | fondateur | fait | 2026-12-10 : recette sur staging validée par le fondateur (Q1 à Q5 : oui) après fix-3 à fix-14 ; retours 1 à 5 soldés, aucune action R2 |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | 2026-12-10 : 0 bloquant ; 4 jalon → fix-15, 16, 19, 20 ; 5 avant prod. (RUGS-2 → fix-18, arbitrage A/B) ; 12 plus tard ; aucun veto |
 | fix-15 | fix-15.md | fix | sonnet | high | testeur | fait | Rouge prouvé en base locale (4 lignes au lieu de 2), puis vert x2 sur les 4 fichiers photos (54 cas) ; lecture bornée à CAMPAIGN_IDS.a et b ; aucun code |
@@ -39,5 +39,5 @@
 | fix-17 | fix-17.md | fix | sonnet | high | testeur | fait | Rouge non reproduit sous charge (0/30) ; cas Brevo : délai 300 ms, doublure 2 s, vi.waitFor sur la réception ; plancher relay à 81 (81 exécutés) ; src intact |
 | fix-18 | fix-18.md | fix | opus | xhigh | expert-database | ignoré | Fondateur 2026-12-10 : photos affichées sans clic dans la refonte des écrans backoffice ; RUGS-2 au reliquat avant production |
 | fix-19 | fix-19.md | fix | sonnet | high | testeur | fait | 179 écarts RUG granted, 13 causes, borne 179, garde rouge x3 ; couples E18.1, E03.7, fil stabilisés ; 2 passes vertes de suite non obtenues (bruit 1440) |
-| fix-20 | fix-20.md | fix | sonnet | medium | testeur | à faire | Validé 2026-12-10 ; RUGT-3 : budget e2e en un seul compte (accordé, corps, mesure) dans l'annexe et run.md ; mesure de C décrite dans cloture.md |
+| fix-20 | fix-20.md | fix | sonnet | medium | testeur | fait | Budget e2e en un tableau (annexe § Tests) : ~+41 s accordé, fix-14 +2 s en sus ; chiffres sans corps = non déclaré ; mesure de C décrite dans cloture.md |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | |

@@ -30,3 +30,13 @@ S n'a pas de marqueur.
 security-reviewed: 2026-12-10
 security-reviewed: 2026-12-10 covers b5086126 bbcb2a22 0123dbc5 e0e59a10 d271056c ca5f1e15 b03a522c 9def80d0 36ff72e2 dc69c9be f3fd1b34 c4be8eaa ab80945e 9519d72b 05efd365 a0ee90e8
 ```
+
+**Mesure du budget e2e (RUGT-3, `fix-20`).** Tableau et total accordé (~+41 s, fix-14 +2 s en sus) : annexe § Tests.
+Procédure : lister les cas ajoutés par fichier de spec et début de titre (`E2eCase`), lire chacun dans chaque rapport
+JSON des passes de clôture, prendre la médiane, sommer (`packages/test-kit/src/e2e-durations.ts` ; un cas absent,
+ambigu ou non passé est un problème). Cas : 02 à 09 (RUG-02 à RUG-09, `git show --stat <sha> -- apps/web/e2e`) ;
+`brand-campaign-states.spec.ts` « RUG-fix-1 » (états) ; `creator-campaigns.spec.ts` « RUG-fix-1 », « RUG-fix-12 »
+(fix-14 compris) ; `brand-campaign.spec.ts` « RUG-fix-4 », « RUG-fix-11 » (fix-13 compris), le calendrier de fix-3
+(« RUG-fix-3 », `state-board.spec.ts`) ; fix-6 dans le cas des états ; fix-10 dans les photos du backoffice ;
+fix-16 et fix-18 : aucun cas neuf (fix-18 ignoré). Comparer la somme au run 47750672053 (320 s), corrigée du bruit des
+specs non touchées. Le fondateur entérine par écrit le chiffre et un éventuel dépassement.
