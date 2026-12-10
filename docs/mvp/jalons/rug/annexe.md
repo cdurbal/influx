@@ -265,7 +265,11 @@ ouverte, alors que l'examen humain est le seul contrôle de leur contenu (D99 (4
   registre par photo), sans porte ; contrôle unique, mais abandonne la lecture au geste de fix-10.
 - **Report** : risque accepté sur `main`, RUGS-2 au reliquat avant production.
 Réponse attendue : A, B ou report. B réécrit `fix-18` ; report : `fix-18` `ignoré`.
+**Réponse du fondateur, 2026-12-10 :** « les photos devront s'afficher sans qu'on ait besoin de cliquer dans le backoffice, dans la refonte des écrans backoffice ».
+Décision : B, portée par la refonte des écrans du backoffice, pas par RUG. `fix-18` `ignoré` ; risque accepté sur `main` d'ici là ;
+RUGS-2 au reliquat, condition avant `production` (affichage automatique des photos sous la prise en charge vivante, une ligne de
+registre par photo, ou porte A) ; la lecture au geste de fix-10 est alors à remplacer.
 
 ### À la clôture (C)
-I-4 : liste et lignes d'attestation dans `cloture.md`. À solder ou reporter par C : RUGS-3, RUGS-7, RUGT-5, RUGT-6,
+I-4 : liste et lignes d'attestation dans `cloture.md`. À solder ou reporter par C : RUGS-2 (décision ci-dessus, au reliquat), RUGS-3, RUGS-7, RUGT-5, RUGT-6,
 RUGT-8, RUGT-14 ; le reste du « plus tard » au reliquat (`21` §8), une ligne par groupe.
