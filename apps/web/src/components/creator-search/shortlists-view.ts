@@ -42,6 +42,7 @@ import {
   type SearchQuery,
   type SearchRefusal,
 } from "./creator-search-view";
+import type { OriginCampaign, SourceState } from "./use-search-sources";
 
 /** The profile as a screen reads it (the answer of the API, its `state` apart). */
 export type OpenedProfile = Extract<
@@ -318,6 +319,7 @@ export type DetailState =
     };
 
 export type DetailAction =
+  | { type: "loading" }
   | { type: "loaded"; response: ShortlistReadResponse }
   | { type: "gone" }
   | { type: "failed" }
@@ -332,6 +334,8 @@ export function detailReducer(
   action: DetailAction,
 ): DetailState {
   switch (action.type) {
+    case "loading":
+      return INITIAL_DETAIL;
     case "loaded": {
       const { response } = action;
       return response.state === "shortlist"
@@ -1111,4 +1115,18 @@ export function listThumbsOf(
             src: `data:${image.contentType};base64,${image.data}`,
           };
     });
+}
+
+/** The title of the campaign a list is attached to; « une de vos campagnes » when it is not among the brand's. */
+export function campaignTitleOf(
+  campaignId: string,
+  campaigns: SourceState<OriginCampaign[]>,
+  other: string,
+  untitled: string,
+): string {
+  if (campaigns.phase !== "ready") {
+    return other;
+  }
+  const found = campaigns.value.find((campaign) => campaign.id === campaignId);
+  return found === undefined ? other : (found.title ?? untitled);
 }

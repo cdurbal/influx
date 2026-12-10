@@ -17,6 +17,7 @@ import { CheckLists } from "@/components/member/ui/CheckLists";
 import { ChipList } from "@/components/member/ui/ChipList";
 import { ChoiceGroup } from "@/components/member/ui/ChoiceGroup";
 import { CodeBox } from "@/components/member/ui/CodeBox";
+import { ComparisonTable } from "@/components/member/ui/ComparisonTable";
 import { CounterBadge } from "@/components/member/ui/CounterBadge";
 import { DateField } from "@/components/member/ui/DateField";
 import { DatePicker } from "@/components/member/ui/DatePicker";
@@ -32,6 +33,7 @@ import { FieldMessage } from "@/components/member/ui/FieldMessage";
 import { FileUploadList } from "@/components/member/ui/FileUploadList";
 import { FilterBar } from "@/components/member/ui/FilterBar";
 import { FiltersDialog } from "@/components/member/ui/FiltersDialog";
+import { InlineEdit } from "@/components/member/ui/InlineEdit";
 import { InnerPanel } from "@/components/member/ui/InnerPanel";
 import { InternalZone } from "@/components/member/ui/InternalZone";
 import { KeyFigures } from "@/components/member/ui/KeyFigures";
@@ -221,6 +223,24 @@ const RENDERINGS = {
       variant: "code",
     }),
   ],
+  ComparisonTable: [
+    shape("table", ComparisonTable, {
+      label: "Comparison",
+      caption: "Caption",
+      columns: [
+        { id: "creator", label: "Creator" },
+        { id: "network", label: "Network" },
+      ],
+      rows: [
+        {
+          id: "one",
+          lead: { href: "#one", name: "Profile ONE", picture: null },
+          cells: [{ content: null }],
+        },
+      ],
+      notServedLabel: "Not available",
+    }),
+  ],
   CounterBadge: [shape("pill", CounterBadge, { count: 3, label: "3 new" })],
   DeliverablesPicker: [
     shape(
@@ -325,6 +345,17 @@ const RENDERINGS = {
       applyLabel: "Apply",
       clearLabel: "Clear",
       closeLabel: "Close",
+    }),
+  ],
+  InlineEdit: [
+    shape("text", InlineEdit, {
+      field: { kind: "text", maxLength: 10 },
+      value: "One",
+      label: "Name",
+      editLabel: "Rename",
+      saveLabel: "Save",
+      cancelLabel: "Cancel",
+      onSave: () => Promise.resolve({ ok: true }),
     }),
   ],
   InnerPanel: [

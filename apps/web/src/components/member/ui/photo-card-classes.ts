@@ -213,5 +213,5 @@ export const PHOTO_CARD_DETAILS_CLASSES =
 
 /** The note of a selection: under the lines, after a hairline. */
 export const PHOTO_CARD_NOTE_CLASSES = cn(
-  "flex flex-col gap-2 border-t-(length:--border-width-thin) border-border-subtle pt-2 text-sm",
+  "relative flex flex-col gap-2 border-t-(length:--border-width-thin) border-border-subtle pt-2 text-sm",
 );

@@ -38,13 +38,14 @@ import type { AppLocale } from "@/i18n/routing";
 import { memberPageHref, memberPagePath } from "@/lib/member-paths";
 import { LIST_FRESH_CLASSES } from "./creator-search-classes";
 import { ShortlistForm } from "./ShortlistForm";
-import { lastAddedOf, listThumbsOf, listVisualRefsOf } from "./shortlists-view";
-import { useVisualImages } from "./use-card-visuals";
 import {
-  useOriginCampaigns,
-  type OriginCampaign,
-  type SourceState,
-} from "./use-search-sources";
+  campaignTitleOf,
+  lastAddedOf,
+  listThumbsOf,
+  listVisualRefsOf,
+} from "./shortlists-view";
+import { useVisualImages } from "./use-card-visuals";
+import { useOriginCampaigns } from "./use-search-sources";
 import { useShortlists, type SelectionOutcome } from "./use-shortlists";
 
 /** The sentence under the title: a lock, then what a list is (S03, frozen by RU-30). */
@@ -331,18 +332,4 @@ function ShortlistsView() {
       </PageFrame>
     </PageBackContext>
   );
-}
-
-/** The title of the campaign a list is attached to; « une de vos campagnes » when it is not among the brand's. */
-function campaignTitleOf(
-  campaignId: string,
-  campaigns: SourceState<OriginCampaign[]>,
-  other: string,
-  untitled: string,
-): string {
-  if (campaigns.phase !== "ready") {
-    return other;
-  }
-  const found = campaigns.value.find((campaign) => campaign.id === campaignId);
-  return found === undefined ? other : (found.title ?? untitled);
 }

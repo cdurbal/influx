@@ -487,6 +487,69 @@ test("L3F-E2: a brand opens a profile: the card whole, three visuals, the region
     await expect(rows.first()).toContainText("No creator");
     expect(writes.slice(writesBefore)).toEqual(["POST list"]);
     expect(listReads).toBe(listReadsBefore);
+
+    // E09.2-T01, T03, RUH-T3, RUH-T6: « Winter » opens on its cards (one visual, the heart that removes it, the note); from
+    // 768 px « Table » swaps them for the comparison table without reading anything again (C54: a named region the
+    // keyboard reaches, eight columns, the creator pinned, the figures dated once per row, no export); below 768 px the
+    // table and the choice are gone and the cards stand alone
+    await rows.filter({ hasText: "Winter" }).getByRole("link").click();
+    await expect(title(page)).toHaveText("Winter");
+    const cards = main.locator("[data-shortlist-item]");
+    await expect(cards).toHaveCount(1);
+    await expect(cards.locator('img[src^="data:image/webp"]')).toHaveCount(1);
+    await expect(cards.locator("[data-photo-heart]")).toHaveAccessibleName(
+      `Remove Profile ${visual.alias} from the selection`,
+    );
+    await expect(main.locator("[data-comparison-table]")).toHaveCount(0);
+    await expect(
+      main.getByText(/^1 creator · private: no creator is told/),
+    ).toBeVisible();
+    const view = main.locator("[data-list-view]");
+    await expect(view.getByLabel(copy.list.view.cards)).toBeChecked();
+    const readsOnList = reads.get(visual.alias) ?? 0;
+    const writesOnList = writes.length;
+    await view.getByText(copy.list.view.table, { exact: true }).click();
+    const table = main.locator("[data-comparison-table]");
+    await expect(table).toHaveAccessibleName(copy.list.table.caption);
+    await expect(cards).toHaveCount(0);
+    await expect(table.getByRole("columnheader")).toHaveCount(8);
+    await expect(table.getByRole("columnheader").first()).toHaveText(
+      copy.list.table.creator,
+    );
+    const tableRow = table.locator("tbody tr");
+    await expect(tableRow).toHaveCount(1);
+    await expect(tableRow.getByRole("rowheader")).toContainText(
+      `Profile ${visual.alias}`,
+    );
+    await expect(
+      tableRow.getByRole("link", { name: `Profile ${visual.alias}` }),
+    ).toHaveAttribute(
+      "href",
+      new RegExp(`/en/creators/profile/${visual.alias}\\?list=[0-9a-f-]{36}$`),
+    );
+    await expect(tableRow).toContainText(
+      enCreatorProfile.reference.audience_band_short.micro,
+    );
+    await expect(tableRow).toContainText(
+      /Declared by the creator · figures as of /,
+    );
+    await expect(
+      main.getByRole("button", { name: /export|download|select all/i }),
+    ).toHaveCount(0);
+    await table.focus();
+    await expect(table).toBeFocused();
+    expect(reads.get(visual.alias) ?? 0).toBe(readsOnList);
+    expect(writes).toHaveLength(writesOnList);
+    await expectNoAxeViolation(page, "shortlist table, en, 1440", {
+      wcag22: true,
+    });
+    await page.setViewportSize({ width: 375, height: 800 });
+    await expect(table).toHaveCount(0);
+    await expect(view).toHaveCount(0);
+    await expect(cards).toHaveCount(1);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(table).toBeVisible();
+    expect(reads.get(visual.alias) ?? 0).toBe(readsOnList);
   });
 });
 
@@ -609,17 +672,38 @@ test("E01.1-T04, E01.1-CA12: L3F-E2: the panel sticks above the bottom bar, the 
     await listCard.getByRole("link").click();
     await expect(page).toHaveURL(/\/fr\/createurs\/selections\/[0-9a-f-]{36}$/);
 
-    // rename it and attach it to a campaign: the base keeps both
-    const form = main.locator("[data-shortlist-form]");
-    await form.getByLabel(copy.lists.form.name).fill("Rentrée beauté");
-    await form
-      .getByLabel(copy.lists.form.campaign)
-      .selectOption({ label: "Rentrée 2026" });
-    await form.locator("[data-shortlist-submit]").click();
-    await expect(form.locator("[data-shortlist-saved]")).toHaveText(
-      copy.list.edit.saved,
+    // E09.2-T02, RUH-T6: rename it and attach it to a campaign, each in place by its pencil (C55): `Entrée` saves, the
+    // focus goes back to the pencil, the region says it; an empty name sends nothing; the base keeps both, whole
+    const nameEdit = main.locator('[data-edit="name"]');
+    const campaignEdit = main.locator('[data-edit="campaign"]');
+    const renamePencil = nameEdit.getByRole("button", {
+      name: copy.list.rename,
+    });
+    await renamePencil.click();
+    const nameField = nameEdit.getByLabel(copy.lists.form.name);
+    await expect(nameField).toBeFocused();
+    await nameField.fill("");
+    await nameEdit.locator("[data-inline-edit-save]").click();
+    await expect(nameField).toHaveAttribute("aria-invalid", "true");
+    await expect(nameEdit).toContainText(copy.lists.problem.empty);
+    await nameField.fill("Rentrée beauté");
+    await nameField.press("Enter");
+    await expect(page.locator("[data-announcer]")).toHaveText(
+      copy.list.announce.renamed,
     );
     await expect(title(page)).toHaveText("Rentrée beauté");
+    await expect(renamePencil).toBeFocused();
+    await campaignEdit
+      .getByRole("button", { name: copy.list.changeCampaign })
+      .click();
+    await campaignEdit
+      .getByLabel(copy.list.edit.campaign)
+      .selectOption({ label: "Rentrée 2026" });
+    await campaignEdit.locator("[data-inline-edit-save]").click();
+    await expect(page.locator("[data-announcer]")).toHaveText(
+      copy.list.announce.campaignSaved,
+    );
+    await expect(campaignEdit).toContainText("Rentrée 2026");
     const [renamed] = await listsOf(brand.accountId);
     expect(renamed).toMatchObject({ name: "Rentrée beauté", campaignId });
 
@@ -644,27 +728,54 @@ test("E01.1-T04, E01.1-CA12: L3F-E2: the panel sticks above the bottom bar, the 
     ).toBeVisible();
     await open(page, listUrl);
 
-    // the brand's own note on a creator, read by nobody else
+    // E09.2-T05, RUH-T3, RUH-T6: the brand's own note on a creator, read by nobody else; it is saved 600 ms after the last
+    // key, once for a pause (never once per key), then « Terminer » folds it and the quoted note is read
+    const noteWrites: string[] = [];
+    page.on("request", (request) => {
+      if (request.method() === "PUT" && request.url().endsWith("/note")) {
+        noteWrites.push(request.url());
+      }
+    });
     const items = main.locator("[data-shortlist-item]");
     await expect(items).toHaveCount(2);
-    const target = items.filter({
-      has: page.locator(`[data-save-note="${first?.alias}"]`),
-    });
-    await target
-      .getByLabel(copy.list.note.label)
-      .fill("À rappeler en septembre");
-    await target.locator(`[data-save-note="${first?.alias}"]`).click();
-    await expect(target.locator("[data-note-saved]")).toHaveText(
-      copy.list.note.saved,
+    const target = main.locator(`[data-shortlist-item="${first?.alias}"]`);
+    await target.locator("[data-note-edit]").click();
+    const noteField = target.getByLabel(copy.list.note.label);
+    await expect(noteField).toBeFocused();
+    await expect(target).toContainText(copy.list.note.help);
+    await noteField.pressSequentially("À rappeler en septembre", { delay: 20 });
+    await expect(target.locator('[data-save-state="saved"]')).toContainText(
+      /^Enregistrée à /,
     );
+    expect(noteWrites).toHaveLength(1);
     const [noted] = await listsOf(brand.accountId);
     expect(noted?.notes).toContain("À rappeler en septembre");
+    await target.locator("[data-note-done]").click();
+    await expect(target.locator("[data-note-text]")).toHaveText(
+      "À rappeler en septembre",
+    );
+    await expect(target.locator("[data-note-edit]")).toHaveText(
+      copy.list.note.edit,
+    );
+    await expect(target.locator("[data-note-edit]")).toBeFocused();
+    expect(noteWrites).toHaveLength(1);
+    await expectNoAxeViolation(page, "shortlist, fr, 375", { wcag22: true });
 
-    // one creator taken out, the other stays, then the list deleted after a confirmation that says no one is told
-    await main.locator(`[data-remove-item="${second?.alias}"]`).click();
+    // E09.2-T04: one creator taken out by its heart (the card fades out after the answer), the other stays and takes the
+    // focus; the region says it; then the list deleted after the fold, the button and a confirmation that no one is told
+    await main
+      .locator(`[data-remove-item="${second?.alias}"] [data-photo-heart]`)
+      .click();
     await expect(items).toHaveCount(1);
+    await expect(page.locator("[data-announcer]")).toHaveText(
+      `Profil ${second?.alias} retiré de la sélection.`,
+    );
+    await expect(
+      main.locator(`[data-remove-item="${first?.alias}"] [data-photo-heart]`),
+    ).toBeFocused();
     const [emptied] = await listsOf(brand.accountId);
     expect(emptied?.aliases).toEqual([first?.alias]);
+    await main.getByText(copy.list.manage).click();
     await main.locator("[data-delete-list]").click();
     await expect(main.locator("[data-delete-confirm]")).toHaveText(
       copy.list.delete.confirm,

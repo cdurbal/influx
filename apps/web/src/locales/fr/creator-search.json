@@ -311,22 +311,24 @@
   "list": {
     "title": "Ma sélection",
     "back": "Mes sélections",
-    "explain": "Cette sélection est privée : aucun créateur n'est prévenu. Vos notes ne sont lues que par vous.",
+    "summary": "{count, plural, =0 {Aucun créateur} one {# créateur} other {# créateurs}} · privée : aucun créateur n'est prévenu, vos notes ne sont lues que par vous.",
     "gone": "Cette sélection n'existe pas.",
     "members": "Créateurs de la sélection",
     "empty": "Cette sélection ne contient aucun créateur visible. Ajoutez-en depuis la recherche.",
-    "remove": "Retirer de la sélection",
     "edit": {
-      "title": "Nom et campagne",
       "save": "Enregistrer",
-      "saved": "Modifications enregistrées."
+      "campaign": "Campagne"
     },
     "note": {
       "label": "Votre note (privée)",
       "help": "Lue par vous seul. Laissez vide pour effacer la note.",
       "counter": "{count} / {max} caractères",
-      "save": "Enregistrer la note",
-      "saved": "Note enregistrée."
+      "edit": "Modifier la note",
+      "add": "Ajouter une note privée",
+      "saving": "Enregistrement…",
+      "savedAt": "Enregistrée à {time}",
+      "done": "Terminer",
+      "unsaved": "Modifications non enregistrées"
     },
     "delete": {
       "title": "Supprimer la sélection",
@@ -334,6 +336,35 @@
       "confirm": "Supprimer cette sélection ? Elle ne pourra pas être récupérée. Aucun créateur n'est prévenu.",
       "yes": "Oui, supprimer",
       "cancel": "Annuler"
+    },
+    "rename": "Renommer la sélection",
+    "changeCampaign": "Changer la campagne",
+    "addFromSearch": "Ajouter depuis la recherche",
+    "view": {
+      "label": "Affichage",
+      "cards": "Cartes",
+      "table": "Tableau"
+    },
+    "removeNamed": "Retirer Profil {alias} de la sélection",
+    "table": {
+      "caption": "Comparaison des créateurs de la sélection",
+      "creator": "Créateur",
+      "mainNetwork": "Réseau principal",
+      "followers": "Abonnés",
+      "rhythm": "Rythme",
+      "comments": "Commentaires",
+      "country": "Pays",
+      "topic": "Thématique",
+      "note": "Votre note",
+      "perPost": "{band} / publ.",
+      "notServed": "Non disponible"
+    },
+    "manage": "Gérer la sélection",
+    "announce": {
+      "removed": "Profil {alias} retiré de la sélection.",
+      "renamed": "Sélection renommée.",
+      "campaignSaved": "Campagne enregistrée.",
+      "deleted": "Sélection supprimée."
     }
   }
 }

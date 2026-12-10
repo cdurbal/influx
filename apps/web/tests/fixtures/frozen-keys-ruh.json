@@ -23,7 +23,9 @@
     "creator-search:profile.selection.private": "Ajouter ce profil ne prévient aucun créateur.",
     "creator-search:profile.costs": "Les coûts se négocient avec votre commercial INFLUXX, qui organise la mise en relation.",
     "creator-search:profile.bar.private": "Privé : aucun créateur prévenu",
-    "creator-search:lists.private": "Privées : aucun créateur n'est prévenu et rien ne sort d'INFLUXX."
+    "creator-search:lists.private": "Privées : aucun créateur n'est prévenu et rien ne sort d'INFLUXX.",
+    "creator-search:list.summary": "{count, plural, =0 {Aucun créateur} one {# créateur} other {# créateurs}} · privée : aucun créateur n'est prévenu, vos notes ne sont lues que par vous.",
+    "creator-search:list.note.help": "Lue par vous seul. Laissez vide pour effacer la note."
   },
   "en": {
     "creator-search:tooNarrow.title": "Your search is too narrow to be displayed.",
@@ -48,6 +50,8 @@
     "creator-search:profile.selection.private": "Adding this profile does not tell any creator.",
     "creator-search:profile.costs": "Costs are negotiated with your INFLUXX account manager, who organises the introduction.",
     "creator-search:profile.bar.private": "Private: no creator is told",
-    "creator-search:lists.private": "Private: no creator is told and nothing leaves INFLUXX."
+    "creator-search:lists.private": "Private: no creator is told and nothing leaves INFLUXX.",
+    "creator-search:list.summary": "{count, plural, =0 {No creator} one {# creator} other {# creators}} · private: no creator is told, only you read your notes.",
+    "creator-search:list.note.help": "Only you read it. Leave empty to clear the note."
   }
 }

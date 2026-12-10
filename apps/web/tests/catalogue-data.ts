@@ -25,6 +25,7 @@ export const CATALOGUE_MODULES: readonly string[] = [
   "ChipList.tsx",
   "ChoiceGroup.tsx",
   "CodeBox.tsx",
+  "ComparisonTable.tsx",
   "CounterBadge.tsx",
   "DateField.tsx",
   "DatePicker.tsx",
@@ -40,6 +41,7 @@ export const CATALOGUE_MODULES: readonly string[] = [
   "FileUploadList.tsx",
   "FilterBar.tsx",
   "FiltersDialog.tsx",
+  "InlineEdit.tsx",
   "InnerPanel.tsx",
   "InternalZone.tsx",
   "KeyFigures.tsx",
@@ -103,8 +105,7 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
       "creator-profile/CreatorProfileScreen",
       // the search's left with RUH-03 (the tranche, the heart and the refusals said by C29, the loading by C09), the
       // profile's with RUH-04 (its loading by C09), « Mes sélections »' with RUH-06 (its loading by C09, a list made said
-      // by C29)
-      "creator-search/ShortlistScreen",
+      // by C29), the list's with RUH-07 (its loading by C09, its gestures said by C29)
       "legal/LegalDocumentView",
       "member/ui/Announcer",
       "member/ui/ChoiceGroup",

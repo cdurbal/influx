@@ -48,6 +48,7 @@ export {
   Minus as MinusIcon,
   MoreVertical as MoreVerticalIcon,
   Pause as PauseIcon,
+  PenLine as PenLineIcon,
   Plus as PlusIcon,
   Play as PlayIcon,
   Repeat as RepeatIcon,

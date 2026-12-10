@@ -264,3 +264,19 @@ export const PROFILE_AUDIENCE_GROUP_CLASSES = "flex flex-col gap-3";
 
 export const PROFILE_AUDIENCE_TITLE_CLASSES =
   "font-display text-md font-bold text-text-primary";
+
+// --- one list of the brand (E09.2; jalons/ruh line 07) --------------------------------------------------------------
+
+/** The note read under a card: the pen of the line, then the quoted text on its lines, `text-sm`. */
+export const SHORTLIST_NOTE_QUOTE_CLASSES = "flex items-start gap-2 text-sm";
+
+export const SHORTLIST_NOTE_QUOTE_ICON_CLASSES =
+  "mt-0.5 inline size-(--size-icon-sm) shrink-0 text-text-tertiary";
+
+/** « Ajouter depuis la recherche » and the choice of the view: one line that wraps, the view to the right. */
+export const SHORTLIST_TOOLS_CLASSES =
+  "flex flex-wrap items-center justify-between gap-3";
+
+/** The foot of the page: a hairline over « Gérer la sélection » (E09.2-S18). */
+export const SHORTLIST_MANAGE_CLASSES =
+  "border-t-(length:--border-width-thin) border-border-default pt-2";

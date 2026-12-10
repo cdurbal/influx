@@ -14,7 +14,7 @@
 | 04 | 04.md | commit | opus | high | dev-react-node | fait | Tête, C34 (8 visuels, galerie), C35, C37, badges datés + RG10 ; une lecture par alias ; ShortlistsLink supprimé ; EC-RUH-04-1 : alt = légende (jumeau C34 figé) |
 | 05 | 05.md | commit | opus | high | dev-react-node | fait | C36 à C40, encadré C39, barre S42 et bloc sous 1 024 ; 3 boutons, un état ; liste choisie ou créée sans relire le profil ; 4 clés gelées ; EC-RUH-05-1 à 3 |
 | 06 | 06.md | commit | sonnet | high | dev-react-node | fait | C06 `lists` + pile C45 `stack` (3 vignettes, aucune lecture par liste) ; C05 replié ; dernier ajout ; 1 clé gelée ; jumeau RowList figé ; EC-RUH-06-1 à 3 |
-| 07 | 07.md | commit | sonnet | high | dev-react-node | à faire | |
+| 07 | 07.md | commit | sonnet | high | dev-react-node | fait | C31 cartes + C54 tableau dès 768 px (JS) + C55 nom/campagne ; note 600 ms, un envoi à la fois ; retrait après réponse ; 2 clés gelées ; EC-RUH-07-1 à 5 |
 | 08 | 08.md | commit | sonnet | high | dev-react-node | à faire | |
 | 09 | 09.md | commit | opus | high | dev-react-node | à faire | |
 | 10 | 10.md | commit | sonnet | high | dev-react-node | à faire | Si F0 Q5 = a, sinon ignoré |

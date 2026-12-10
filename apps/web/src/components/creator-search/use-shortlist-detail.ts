@@ -28,8 +28,17 @@ export type ShortlistDetail = {
     campaignId: string | null,
   ) => Promise<SelectionOutcome>;
   note: (alias: string, note: string | null) => Promise<SelectionOutcome>;
-  remove: (alias: string) => Promise<SelectionOutcome>;
+  /**
+   * Takes a creator out: the API first, then `leave` (the card fades out), then the memory forgets it (E09 §5: the card goes
+   * after the answer, never before).
+   */
+  remove: (
+    alias: string,
+    leave?: (alias: string) => Promise<void>,
+  ) => Promise<SelectionOutcome>;
   deleteList: () => Promise<SelectionOutcome>;
+  /** Reads the list again after a failure (« Réessayer »). */
+  reload: () => void;
 };
 
 const UNAVAILABLE: SelectionOutcome = {
@@ -50,11 +59,7 @@ export function useShortlistDetail(options: {
   }, [options]);
   const asked = useRef<string | null>(null);
 
-  useEffect(() => {
-    if (asked.current === id) {
-      return;
-    }
-    asked.current = id;
+  const read = useCallback(() => {
     void readShortlist(id).then((result) => {
       if (result.kind === "ok") {
         dispatch({ type: "loaded", response: result.data });
@@ -67,6 +72,19 @@ export function useShortlistDetail(options: {
       }
     });
   }, [id]);
+
+  useEffect(() => {
+    if (asked.current === id) {
+      return;
+    }
+    asked.current = id;
+    read();
+  }, [id, read]);
+
+  const reload = useCallback(() => {
+    dispatch({ type: "loading" });
+    read();
+  }, [read]);
 
   const rename = useCallback(
     async (
@@ -111,7 +129,10 @@ export function useShortlistDetail(options: {
   );
 
   const remove = useCallback(
-    async (alias: string): Promise<SelectionOutcome> => {
+    async (
+      alias: string,
+      leave?: (alias: string) => Promise<void>,
+    ): Promise<SelectionOutcome> => {
       const result = await removeFromShortlist(id, alias);
       if (result.kind === "unauthenticated") {
         callbacks.current.onSignedOut();
@@ -121,6 +142,7 @@ export function useShortlistDetail(options: {
         return { kind: "refused", failure: selectionFailureOf(result) };
       }
       if (result.data.state === "removed") {
+        await leave?.(alias);
         dispatch({ type: "removed", alias });
         return { kind: "ok", listId: id };
       }
@@ -143,5 +165,5 @@ export function useShortlistDetail(options: {
       : UNAVAILABLE;
   }, [id]);
 
-  return { state, rename, note, remove, deleteList };
+  return { state, rename, note, remove, deleteList, reload };
 }

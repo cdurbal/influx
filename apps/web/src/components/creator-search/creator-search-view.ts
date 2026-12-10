@@ -296,7 +296,7 @@ export type Criterion = {
   label: string;
 };
 
-function bandLabelOf(
+export function bandLabelOf(
   labels: PreviewLabels,
   group: string,
   code: string,

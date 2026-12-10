@@ -311,22 +311,24 @@
   "list": {
     "title": "My selection",
     "back": "My selections",
-    "explain": "This selection is private: no creator is told. Only you read your notes.",
+    "summary": "{count, plural, =0 {No creator} one {# creator} other {# creators}} · private: no creator is told, only you read your notes.",
     "gone": "This selection does not exist.",
     "members": "Creators of the selection",
     "empty": "This selection holds no visible creator. Add some from the search.",
-    "remove": "Remove from the selection",
     "edit": {
-      "title": "Name and campaign",
       "save": "Save",
-      "saved": "Changes saved."
+      "campaign": "Campaign"
     },
     "note": {
       "label": "Your note (private)",
       "help": "Only you read it. Leave empty to clear the note.",
       "counter": "{count} / {max} characters",
-      "save": "Save the note",
-      "saved": "Note saved."
+      "edit": "Edit the note",
+      "add": "Add a private note",
+      "saving": "Saving…",
+      "savedAt": "Saved at {time}",
+      "done": "Done",
+      "unsaved": "Changes not saved"
     },
     "delete": {
       "title": "Delete the selection",
@@ -334,6 +336,35 @@
       "confirm": "Delete this selection? It cannot be recovered. No creator is told.",
       "yes": "Yes, delete",
       "cancel": "Cancel"
+    },
+    "rename": "Rename the selection",
+    "changeCampaign": "Change the campaign",
+    "addFromSearch": "Add from the search",
+    "view": {
+      "label": "View",
+      "cards": "Cards",
+      "table": "Table"
+    },
+    "removeNamed": "Remove Profile {alias} from the selection",
+    "table": {
+      "caption": "Comparison of the creators in the selection",
+      "creator": "Creator",
+      "mainNetwork": "Main network",
+      "followers": "Followers",
+      "rhythm": "Rhythm",
+      "comments": "Comments",
+      "country": "Country",
+      "topic": "Topic",
+      "note": "Your note",
+      "perPost": "{band} / post",
+      "notServed": "Not available"
+    },
+    "manage": "Manage the selection",
+    "announce": {
+      "removed": "Profile {alias} removed from the selection.",
+      "renamed": "Selection renamed.",
+      "campaignSaved": "Campaign saved.",
+      "deleted": "Selection deleted."
     }
   }
 }
