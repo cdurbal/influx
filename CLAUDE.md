@@ -256,7 +256,7 @@ est hors MVP).
   assistants, RUF : `?step=`, envoi en fin d'assistant, sans jauge, 16 clés réglementaires gelées,
   aucune route ni champ) · D97 (profil en trois moments : l'aperçu
   est « Mon profil », étapes en troisième niveau de la colonne aux moments 1 et 3, C44 une seule
-  ligne ouverte ; amende D74).
+  ligne ouverte ; amende D74) · D98 (campagnes du Lot 3bis, RUG : colonne à trois niveaux sous « Campagnes », envoi sur « Vérifier » seul, D86 réalisée, fiche close en réponse unique, 8 clés réglementaires gelées, aucune route ni champ) · D99 (retours de la recette de RUG : retrait journalisé d'une campagne jamais publiée, photos de campagne jusqu'à 3 dans le compartiment `portfolio`).
 
 ## 10. Lots du MVP
 

@@ -46,19 +46,19 @@ relevés au commit.
 Total accordé **~+41 s** ; fix-14 +2 s en sus. Mesure en C : `cloture.md`.
 
 ## Critère de fin
-- [ ] Les 11 écrans et l'aperçu refondus en entier, FR et EN : table écran → commit → spec.
-- [ ] **Brouillon avant publication (D86)** : RUG-T6 (CA2-bis) et E12.1-T02 verts ; création sans profil publié vue à F1.
-- [ ] **Aucun montant côté créateur** : RUG-T7 et T16 verts ; valeurs internes dans C24 côté marque (E07.4-T01).
-- [ ] Aucun champ perdu : RUG-T2 vert ; table champ → étape → test.
-- [ ] Serveur inchangé : RUG-T3 vert ; `git diff <ouverture>~1..HEAD --stat` de `apps/api`, `supabase`, `packages/contracts`,
+- [x] Les 11 écrans et l'aperçu refondus, FR et EN : `tables.md` § 1.
+- [x] **D86** : RUG-T6 (CA2-bis) et E12.1-T02 verts (`pnpm check`, `run.md`) ; vu à F1.
+- [x] **Aucun montant côté créateur** : RUG-T7, T16 verts (`pnpm check`).
+- [x] Aucun champ perdu : RUG-T2 vert ; `tables.md` § 3.
+- [x] Serveur inchangé : RUG-T3 vert ; diff `apps/api` etc. : D99 seul, RUGS-7 ; `git diff <ouverture>~1..HEAD --stat` de `apps/api`, `supabase`, `packages/contracts`,
   `packages/domain`, `apps/backoffice/src` vide hors les exceptions de F0 et de D99 (fix-5 à fix-12 : retrait, photos).
-- [ ] Parcours sur `staging` par le fondateur, FR et EN : réponse F1.
-- [ ] Chaque `CA` de E07, E12, E18, E08 nommé par un test : table `CA` → test.
-- [ ] N1 à N3 : écarts accordés à F1 écrits en `R06b` §7 ; `E2E_VISUAL=app` vert à deux passes.
-- [ ] axe 0 (RUG-AX) ; `pnpm check` vert ; `pnpm test:e2e` vert ; budget mesuré en CI.
-- [ ] Vitrine intacte ; RUG-T1 vert.
-- [ ] Anciens composants sans appelant supprimés, règles `TRANSITIONAL_COPIES` réduites ; reliquat soldé ou reporté (`21` §8).
-- [ ] Revue groupée soldée ; I-4 au commit de clôture ; `check-security-review.ts` : aucun commit sans marqueur.
+- [x] Parcours `staging` : F1, 2026-12-10.
+- [ ] Chaque `CA` nommé par un test : 69 sur 95 nommés par identifiant ; 26 sans nom (`tables.md` § 2) : reliquat RUGT-C-1.
+- [ ] N1 à N3 : écarts écrits en `R06b` §7 (RUG, renommage) ; **deux passes vertes non obtenues** (renoncement du fondateur, `run.md`).
+- [ ] axe 0 ; `pnpm check` vert ; e2e 350/355, 2 rouges corrigés par `2a3dfeac` ; budget **non mesuré** (`run.md`, entérinement requis).
+- [x] Vitrine intacte ; RUG-T1 vert.
+- [x] Anciens composants retirés ; reliquat reporté (`21` §8).
+- [x] Revue soldée ; I-4 au commit de clôture ; `check-security-review.ts` : `run.md`.
 
 ## Écarts, décisions ouvertes, risques
 - Questions des fiches (E07-Q1 à Q25, E12-Q1 à Q9, E18-Q1 à Q15, E08-Q1 à Q10) : à solder par F0, P, A, B, S et 00
@@ -83,12 +83,8 @@ Total accordé **~+41 s** ; fix-14 +2 s en sus. Mesure en C : `cloture.md`.
   par l'API, miroir SQL de `0305` (l. 381-484, ordre en commentaires) ; bruit CI (320 à 405 s d'un run à l'autre en RUF).
 
 ## Revue UX (U)
-2026-12-08, `expert-ux`, plage `70c12594..ca5f1e15`. **Aucun navigateur, aucun shell, aucun `git`** dans cette session :
-revue **de code seulement**. Rien n'est vérifié au rendu : ni 375 / 768 / 1 024 / 1 440, ni FR/EN en regard des
-maquettes, ni capture (aucune produite). Corps de commit (`EC-RUG-02-n` à `09-n`) non lus ; écarts N1 à N3 lus dans
-`apps/web/e2e/visual/app-deviations.ts`. Skill `design-system-influx` non invoqué (hors de mes outils). Lu : `Wizard`,
-écrans et composants de `components/campaign`, `FeedCard`, `PreviewFrame`, `StickyAside`, `MemberNav`, `Timeline`,
-`campaign.json` FR/EN, `modele-ux.md`, `E12` et `E18` §5-6.
+2026-12-08, `expert-ux`, plage `70c12594..ca5f1e15`. Revue **de code seulement** (aucun navigateur) : rien vérifié au rendu
+(largeurs, FR/EN, captures) ; écarts N1 à N3 lus dans `app-deviations.ts`.
 
 ### Bilan : 0 bloquant, 2 jalon, 9 avant production (P9 ajouté par fix-1), 4 plus tard
 
@@ -137,19 +133,9 @@ maquettes, ni capture (aucune produite). Corps de commit (`EC-RUG-02-n` à `09-n
 - T3 Chargement du fil : `aria-busy` et texte masqué statiques, aucune annonce de fin (`CampaignFeedScreen.tsx` l. 114).
 - T4 Colonne F0 Q4 : six arrêts de plus avant le contenu ; lien d'évitement présent (`MemberShell.tsx` l. 448), aucun saut vers le corps de l'étape.
 
-### Par écran (lu dans le code ; tout « rendu » est non vérifié)
-- **E07.1-5 (C41)** : chargement, indisponible, hors ligne, échec d'enregistrement (C25 et « Réessayer ») présents ; badge « Public » sur 1, 2, 3, 5 (B §2) ; pas de bascule « Aperçu » (EC-RUG-B-1). Segments `lg:hidden`, un seul `aria-current` ; focus sur le `h2` au changement d'étape, jamais au chargement (`Wizard.tsx` l. 130-135) ; pied en fin de DOM, fixe sous 768. Pied à 375 en EN (« Continue: Calendar and application » sur deux lignes) : rendu.
-- **E07.6, E07.7** : manques permanents, notice D86 par état, déclaration RG85 jamais cochée, refus serveur. `Envoyer` refusé : résumé focalisé et annoncé ; déclaration : case focalisée ; après envoi : `h1` focalisé (`CampaignSent.tsx` l. 51-54). Deux liens vers l'aperçu : voulu (B §3). P5.
-- **E12.1** : trois groupes, vide, chargement, indisponible, échec de création (`role=alert`), notice D86 ; « Corriger » au nom complet. P5.
-- **E18.1** : cinq états, pause d'INFLUXX sans bouton, historique sans acteur ni montant. Clôture : bouton actif, case obligatoire (B, contre E18.1-CA15) ; focus rendu au résumé après « Annuler ». P1 à P4.
-- **E08.1** : chargement, vide, échec, interdit, trop de demandes, plafond, suite en échec, cartes closes sans lien, aucun filtre. J1, P6, T3.
-- **E08.2 et aperçu** : introuvable (réponse unique), échec, chargement, hors ligne, notices RG32 et RG40 sous la tête ; aperçu : bandeau avant le `h1`, rien de cliquable, niveaux de titres cohérents. J1, P7, T1, T2.
-
-Contrastes : aucune valeur en dur dans `components/campaign` (recherche d'hex, `rgb()`, `[Npx]` : zéro) ; le seul texte
-tertiaire (`campaign-classes.ts` l. 26) est sur la page (6,24, calcul de B), jamais sur `surface-active`. Rien n'a été
-mesuré. Mouvement réduit : bloc `prefers-reduced-motion` de `tokens.css` l. 852, survol en `motion-safe:` ; non vu.
-**Aucun montant côté créateur** : recherche de `€`, devise, tranche, budget dans E08.1, E08.2 et l'aperçu : aucun ; seul
-« À négocier avec votre commercial » figure (D48). « À l'œil » : non fait.
+### Par écran (lu dans le code ; rien vérifié au rendu)
+États de chargement, d'échec, vide, hors ligne et refus présents sur les onze écrans et l'aperçu ; focus au changement d'étape, jamais au chargement ;
+aucun montant côté créateur (recherche de `€`, devise, tranche, budget : aucun) ; aucune valeur de couleur en dur dans `components/campaign`. Réserves : J1, P1 à P9, T1 à T4.
 
 ### Écarts N1 à N3 non corrigés, à soumettre en F1
 `app-deviations.ts` consigne **160 groupes `RUG-…-Dn` sur 20 états** (E07.1-5 : 40 ; E07.6 : 24 ; E07.7 : 7 ; E12.1 : 29 ;

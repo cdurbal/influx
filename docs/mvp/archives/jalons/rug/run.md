@@ -40,4 +40,18 @@
 | fix-18 | fix-18.md | fix | opus | xhigh | expert-database | ignoré | Fondateur 2026-12-10 : photos affichées sans clic dans la refonte des écrans backoffice ; RUGS-2 au reliquat avant production |
 | fix-19 | fix-19.md | fix | sonnet | high | testeur | fait | 179 écarts RUG granted, 13 causes, borne 179, garde rouge x3 ; couples E18.1, E03.7, fil stabilisés ; 2 passes vertes de suite non obtenues (bruit 1440) |
 | fix-20 | fix-20.md | fix | sonnet | medium | testeur | fait | Budget e2e en un tableau (annexe § Tests) : ~+41 s accordé, fix-14 +2 s en sus ; chiffres sans corps = non déclaré ; mesure de C décrite dans cloture.md |
-| C | cloture.md | cloture | sonnet | medium | testeur | à faire | |
+| C | cloture.md | cloture | sonnet | medium | testeur | fait | RUG clos 2026-12-10 ; budget e2e et 2 passes visuelles non démontrés (§ Mesures de clôture) ; I-4 au corps du commit ; RUGS-2 avant production |
+
+## Mesures de clôture (C, 2026-12-10)
+- **`pnpm check`** complet, en une passe : vert (4114 tests base, tous les unitaires). `pnpm check:fast` rejoué après `2a3dfeac` : vert.
+- **`pnpm test:e2e`** (pile locale) : 350/355 ; 2 rouges `member-shell.spec.ts` (en-tête à 320 px, libellé INFLUXX), corrigés par `2a3dfeac` (`member-shell` 24/24).
+  Le fondateur a interdit tout rejeu complet à la clôture.
+- **Budget e2e : NON MESURÉ en médiane.** `apps/web/test-results/e2e-report.json` a disparu (effacé par les passes suivantes) : aucune médiane de
+  rapports n'est calculable (`sum-e2e-durations.ts`) sans rejouer la suite. Seules les mesures locales isolées des lignes fix tiennent :
+  fix-1 1,7 s, fix-3 12,2 s, fix-4 4,5 s, fix-6 5,2 s, fix-10 3,0 s, fix-11 7,5 s, fix-12 7,3 s (somme 41,4 s) ; 02 à 09 et fix-14 : aucune mesure.
+  Accordé ~+41 s (fix-14 +2 s en sus) contre le run 47750672053 (320 s). **Entérinement écrit du fondateur requis** (chiffre non démontré).
+- **`E2E_VISUAL=app` à deux passes vertes de suite : critère NON atteint.** Le fondateur renonce à le rejouer à la clôture. Reste : rouges isolés
+  à 1440 px (~4,81 px) non reproduits seuls ; E01.0 et les couples dont le libellé dépend de INFLUXX à recaler ; maquette figée non modifiée ;
+  ni masque ni tolérance. Cause « renommage INFLUXX » accordée (2026-12-10, option 1, `RENAME_CAUSES`, 62 écarts, 39 couples) ; ses garde-fous
+  (`visual-compare.test.ts`) sont verts, **les deux passes visuelles n'ont pas été rejouées** avec elle.
+- **I-4** : `check-security-review.ts` sur la plage du jalon, après le commit de clôture (résultat dans la note de la ligne C).
