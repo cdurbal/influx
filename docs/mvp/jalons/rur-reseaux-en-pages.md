@@ -398,6 +398,10 @@ Budget e2e : à fixer par le jalon (`chef-de-projet`), au plus celui d'une ligne
 RUH ; Q2 pied inchangé ; Q3 vérifications datées gardées ; Q4 mention « Compte principal » en lecture. H1 à H5 (§4.3)
 restent à valider par leurs arbitres.
 
+**Q1 révisée le même jour, mot pour mot :** « je voudrais ajouter cette fonctionnalité au jalon ruh ». RUR devient la ligne **RUH-11b**
+(`ruh/11b.md`), avant RUH-12 ; ses amendements (§7) passent à RUH-00 (D101), ses textes à RUH-01, H1 à A, H2 à H4 à B,
+H5 à F0 Q13, sa recette à F1.
+
 | # | Question | Recommandation | Arbitre |
 |---|---|---|---|
 | **Q1** | **Ordre avec RUH** : (a) RUR **avant** RUH (petit jalon autonome : 00, textes, un commit d'écran, tests, F1) ; (b) RUR **intégré à RUH**, une ligne avant RUH-12 ; (c) RUR **après** RUH. | **(a)**. RUH-12 écrit alors le code et les captures directement dans la page du réseau, une seule fois ; en (c), RUH-12 les poserait dans l'accordéon puis RUR les déplacerait (tests et écarts visuels refaits deux fois) ; (b) alourdit RUH, déjà élargi par la demande groupée (lignes 11 et 12). RUH, non démarré, n'attend rien d'autre de RUR. | Fondateur, après `chef-de-projet` |
