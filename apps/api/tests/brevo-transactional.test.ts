@@ -6,7 +6,15 @@ import {
   type BrevoDouble,
 } from "@influx/test-kit/brevo-double";
 import { valuesFoundIn } from "@influx/test-kit/logs";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import {
   CIRCUIT_FAILURE_THRESHOLD,
   CIRCUIT_OPEN_MS,
@@ -132,12 +140,15 @@ describe("one attempt, never a retry (G2, lead-pipeline T10)", () => {
   });
 
   it("stops at the time-out of the call (G1), without retry", async () => {
-    double.queue({ status: 201, delayMs: 1_000 });
+    // The double holds its answer for 2 s; the call gives up at 300 ms, well before, and the
+    // double records a message on reception: wait for it, a loaded machine may be slow to deliver.
+    double.queue({ status: 201, delayMs: 2_000 });
     const started = performance.now();
-    expect(await sender({}, { timeoutMs: 100 }).send(EMAIL)).toEqual({
+    expect(await sender({}, { timeoutMs: 300 }).send(EMAIL)).toEqual({
       status: "unavailable",
     });
-    expect(performance.now() - started).toBeLessThan(900);
+    expect(performance.now() - started).toBeLessThan(1_800);
+    await vi.waitFor(() => expect(double.messages).toHaveLength(1));
     expect(double.messages).toHaveLength(1);
   });
 
@@ -220,12 +231,13 @@ describe("C-1: nothing of the message in the log lines", () => {
     double.queue(
       { status: 400, body: { code: "invalid_parameter", message: RECIPIENT } },
       { status: 500, body: { code: "x", message: RECIPIENT } },
-      { status: 201, delayMs: 500 },
+      { status: 201, delayMs: 2_000 },
     );
-    const subject = sender({}, { timeoutMs: 100 });
+    const subject = sender({}, { timeoutMs: 300 });
     await subject.send(EMAIL);
     await subject.send(EMAIL);
     await subject.send(EMAIL);
+    await vi.waitFor(() => expect(double.messages).toHaveLength(3));
     await sender().send({ ...EMAIL, to: "unlisted-9c1d@example.test" });
     await sender({ mode: "disabled" }).send(EMAIL);
     expect(lines.length).toBeGreaterThan(3);
