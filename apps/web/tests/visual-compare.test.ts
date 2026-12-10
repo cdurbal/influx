@@ -796,12 +796,11 @@ describe("the couples mockup ↔ application", () => {
       for (const deviation of deviations) {
         // Every difference is granted (RUFT-1): a status other than granted fails. Those of RUB, RUE and RUI
         // carry their identifier in the journal of 06b §7 with the founder's consent (rue-fiche invariant 13);
-        // those of RUF were granted at F1 by cause, so that their `why` is one of RUF_CAUSES, and 06b §7 names
-        // that list and its number, never an identifier per difference (checked below). Those of RUG await the F1 of RUG
-        // (jalons/rug/F1.md §3), submitted by cause: their `why` is one of RUG_CAUSES.
+        // those of RUF and of RUG were granted at F1 by cause, so that their `why` is one of RUF_CAUSES or
+        // RUG_CAUSES, and 06b §7 names that list and its number, never an identifier per difference (checked below).
         if (deviation.id.startsWith("RUG-")) {
           expect(id, deviation.id).toMatch(/^E(07|08|12|18)\./);
-          expect(deviation.status, deviation.id).toBe("submitted");
+          expect(deviation.status, deviation.id).toBe("granted");
           expect(Object.values(RUG_CAUSES), deviation.id).toContain(
             deviation.why,
           );
@@ -866,6 +865,44 @@ describe("the couples mockup ↔ application", () => {
       [...new Set(deviations.map((deviation) => deviation.why))].sort(),
     ).toEqual([...new Set(Object.values(RUF_CAUSES))].sort());
     expect(journal).not.toMatch(/RUF-\d{2}-[DT]\d/);
+  });
+
+  it("keeps the differences of RUG granted by cause: the list and its number in 06b §7, the bound pinned, no identifier per difference (RUGT-4)", () => {
+    const [, journal] = readFileSync(
+      path.resolve(
+        WEB_ROOT,
+        "../../docs/mvp/22-refonte-ux-ui/06b-ecarts-et-anomalies.md",
+      ),
+      "utf8",
+    ).split("## 7. Journal des écarts accordés");
+    const line = (journal ?? "")
+      .split("\n")
+      .find((each) => each.includes("`RUG_CAUSES`"));
+    expect(line, "the line of 06b §7 that grants RUG by cause").toBeDefined();
+    // « 179 écarts visuels en 13 causes (`RUG_CAUSES`, … »: the number of causes is the number of keys, and the
+    // number of differences is the bound pinned below.
+    const stated = /(\d+) écarts visuels en (\d+) causes \(`RUG_CAUSES`/.exec(
+      line ?? "",
+    );
+    expect(stated?.[2], "the number of causes in 06b §7").toBe(
+      String(Object.keys(RUG_CAUSES).length),
+    );
+    const deviations = Object.values(SUBMITTED_DEVIATIONS)
+      .flat()
+      .filter((deviation) => deviation.id.startsWith("RUG-"));
+    const RUG_DEVIATIONS_BOUND = 179;
+    // The bound granted at F1 (2026-12-10): the number of differences written by cause and by set of widths; a
+    // difference beyond it goes back to the founder.
+    expect(deviations.length).toBeGreaterThan(0);
+    expect(stated?.[1], "the bound of differences in 06b §7").toBe(
+      String(RUG_DEVIATIONS_BOUND),
+    );
+    expect(deviations.length).toBeLessThanOrEqual(RUG_DEVIATIONS_BOUND);
+    // Every cause is used, and none is kept for a difference that no longer shows.
+    expect(
+      [...new Set(deviations.map((deviation) => deviation.why))].sort(),
+    ).toEqual([...new Set(Object.values(RUG_CAUSES))].sort());
+    expect(journal).not.toMatch(/RUG-E\d{2}\.\d:[^\s]+-D\d/);
   });
 
   it("refuses a line E..-S.. as identifier, a state other than the mockup's, a line of another screen", () => {

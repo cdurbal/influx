@@ -1717,7 +1717,10 @@ const MY_PROFILE_COUPLE: VisualCouple = {
   app: {
     front: "web",
     path: "/fr/compte/profil",
-    load: { space: "creator", options: { profile: "published" } },
+    load: {
+      space: "creator",
+      options: { profile: "published", figuresAt: MOCKUP_INSTANT },
+    },
     ready: PREVIEW_CARD,
     prepare: (page) => showMockupAlias(page, PREVIEW_CARD),
   },
@@ -2977,6 +2980,26 @@ function campaignRecordCouple(
         if ((await over.count()) > 0) {
           await over.click();
         }
+        if (state === "publiee") {
+          // The seed puts the deadline 10 days from the real day while the clock of the page is frozen: the days it
+          // counts grow with each day that passes. They are read from the frozen clock, 24 days as when the lines of
+          // 06b were first written (RUGT-4).
+          await page.route(CAMPAIGN_OWN_RECORD_ANSWER, async (route) => {
+            if (route.request().method() !== "GET") {
+              await route.fallback();
+              return;
+            }
+            const response = await route.fetch();
+            const body = (await response.json()) as Record<string, unknown>;
+            await route.fulfill({
+              response,
+              json: {
+                ...body,
+                applicationsCloseOn: mockupDayIn(RECORD_BRAND_DUE_DAYS),
+              },
+            });
+          });
+        }
         await page
           .locator(`${CAMPAIGN_LIST_ROW} p a[class*="after:absolute"]`)
           .first()
@@ -3059,6 +3082,8 @@ const OPEN_CAMPAIGNS_ANSWER = /\/api\/v1\/open-campaigns(\?|$)/;
 const OPEN_CAMPAIGN_RECORD_ANSWER = /\/api\/v1\/open-campaigns\/[0-9a-f-]{36}$/;
 const FEED_DUE_DAYS = [2, 9] as const;
 const RECORD_DUE_DAYS = 9;
+const CAMPAIGN_OWN_RECORD_ANSWER = /\/api\/v1\/me\/campaigns\/[0-9a-f-]{36}$/;
+const RECORD_BRAND_DUE_DAYS = 24;
 
 /** The civil day `days` after the frozen clock, in the zone of the browser that reads it. */
 function mockupDayIn(days: number): string {
@@ -3082,8 +3107,16 @@ async function showBrandFeed(page: Page): Promise<void> {
     const response = await route.fetch();
     const body = (await response.json()) as FeedAnswer;
     const items = body.items
-      .filter((item) =>
-        BRAND_DATA.pageCampaigns.some((title) => title === item.campaign.title),
+      // The base holds the same two campaigns of every run that seeds this brand (E05b.1 runs beside this couple): one
+      // per title, the first the answer gives, so that a second run never doubles the cards.
+      .filter(
+        (item, index, all) =>
+          BRAND_DATA.pageCampaigns.some(
+            (title) => title === item.campaign.title,
+          ) &&
+          all.findIndex(
+            (other) => other.campaign.title === item.campaign.title,
+          ) === index,
       )
       .map((item, index) => ({
         ...item,

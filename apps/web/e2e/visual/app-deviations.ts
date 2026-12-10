@@ -5,7 +5,8 @@
 // « les quatre points sont acceptés »), and all are written in 06b §7; those of RUF (RUF-02 to RUF-09: the steps of the
 // profile wizard of a creator and of a brand, their review, « Mon profil » and a step changed alone) were granted at F1 of RUF
 // (2026-12-06, « oui à tout, écarts accordés, textes anglais validés ») by cause, not one by one: RUF_CAUSES, one line of
-// 06b §7 (RUFT-1). app.spec.ts requires
+// 06b §7 (RUFT-1), and those of RUG (RUG-02 to RUG-09: the campaign screens) at F1 of RUG (2026-12-10, « je valide la
+// recette ») the same way: RUG_CAUSES, one line of 06b §7 (RUGT-4). app.spec.ts requires
 // exactly these differences: a new one fails, and so does one that no longer shows (a fix removes its
 // entry; a consent writes it in 06b §7 and keeps it here, its status changed). Pure data, read by
 // app.spec.ts and tests/visual-compare.test.ts.
@@ -985,9 +986,10 @@ function ruf(
 }
 
 /**
- * The causes of the differences of the couples of the campaign screens of RUG (RUG-02 to RUG-09), submitted to the
- * founder at the F1 of RUG (jalons/rug/F1.md §3): each is granted by cause, as RUF's were, or corrected; until then a
- * difference of `rug()` is `submitted` and takes its `why` from here.
+ * The causes of the differences of the couples of the campaign screens of RUG (RUG-02 to RUG-09), granted by the
+ * founder at the F1 of RUG (2026-12-10, « je valide la recette », jalons/rug/F1.md §3) by cause, as RUF's were: a
+ * difference of `rug()` is `granted` and takes its `why` from here; 06b §7 names this list and its number of causes,
+ * never an identifier per difference (RUGT-4).
  */
 export const RUG_CAUSES = {
   campaignStep1:
@@ -1024,7 +1026,7 @@ function rug(
   widths: readonly number[],
   lines: readonly string[],
 ): SubmittedDeviation {
-  return { id, widths, lines, why: RUG_CAUSES[cause], status: "submitted" };
+  return { id, widths, lines, why: RUG_CAUSES[cause], status: "granted" };
 }
 
 /** The deviations of each couple of VISUAL_COUPLES, by its identifier. */
@@ -6760,11 +6762,11 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 30: "      - link \\"{variable}\\":" → "      - paragraph:"',
         'N1 page: aria line 31: "        - /url: {variable}" → "        - link \\"{variable}\\":"',
         'N1 page: aria line 32: "      - text: Candidatures avant le {variable} Instagram · Reel · Belgique, France" → "          - /url: {variable}"',
-        'N1 page: aria line 33: null → "      - text: Candidatures avant le {variable}"',
+        'N1 page: aria line 33: null → "      - text: Candidatures jusqu\'au {variable}"',
         'N1 page: aria line 34: "      - link \\"{variable}\\":" → "      - paragraph:"',
         'N1 page: aria line 35: "        - /url: {variable}" → "        - link \\"{variable}\\":"',
         'N1 page: aria line 36: "      - text: Candidatures avant le {variable} TikTok · Vidéo courte · Belgique" → "          - /url: {variable}"',
-        'N1 page: aria line 37: null → "      - text: Candidatures avant le {variable}"',
+        'N1 page: aria line 37: null → "      - text: Candidatures jusqu\'au {variable}"',
       ],
     ),
     rui05(
@@ -10928,7 +10930,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 29: null → "          - definition: Plusieurs fois par semaine"',
         'N1 page: aria line 29: null → "          - term: Commentaires moyens par publication"',
         'N1 page: aria line 29: null → "          - definition: De 10 à 49"',
-        'N1 page: aria line 29: null → "          - paragraph: Déclarés par le créateur · chiffres au 7 décembre 2026"',
+        'N1 page: aria line 29: null → "          - paragraph: Déclarés par le créateur · chiffres au 24 novembre 2026"',
         'N1 page: aria line 29: null → "      - heading \\"Audience\\" [level=3]"',
         'N1 page: aria line 29: null → "      - \'link \\"Modifier : Audience\\"\':"',
         'N1 page: aria line 29: null → "      - term: Pays principal de l\'audience"',

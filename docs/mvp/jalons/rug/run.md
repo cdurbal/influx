@@ -38,6 +38,6 @@
 | fix-16 | fix-16.md | fix | sonnet | high | testeur | fait | Rouge prouvé à Etc/GMT+12 (11 au lieu de 10), vert aux deux fuseaux ; délai attendu du jour civil du navigateur ; civilDateIn gardé serveur ; fix-1 2,3 s, fix-12 7,3 s |
 | fix-17 | fix-17.md | fix | sonnet | high | testeur | fait | Rouge non reproduit sous charge (0/30) ; cas Brevo : délai 300 ms, doublure 2 s, vi.waitFor sur la réception ; plancher relay à 81 (81 exécutés) ; src intact |
 | fix-18 | fix-18.md | fix | opus | xhigh | expert-database | ignoré | Fondateur 2026-12-10 : photos affichées sans clic dans la refonte des écrans backoffice ; RUGS-2 au reliquat avant production |
-| fix-19 | fix-19.md | fix | sonnet | high | testeur | à faire | Validé 2026-12-10 ; RUGT-4 : 179 écarts RUG granted par cause (F1 2026-12-10), ligne 06b §7, §8 vidé, garde resserrée ; E2E_VISUAL=app deux passes ; avant C |
+| fix-19 | fix-19.md | fix | sonnet | high | testeur | fait | 179 écarts RUG granted, 13 causes, borne 179, garde rouge x3 ; couples E18.1, E03.7, fil stabilisés ; 2 passes vertes de suite non obtenues (bruit 1440) |
 | fix-20 | fix-20.md | fix | sonnet | medium | testeur | à faire | Validé 2026-12-10 ; RUGT-3 : budget e2e en un seul compte (accordé, corps, mesure) dans l'annexe et run.md ; mesure de C décrite dans cloture.md |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | |

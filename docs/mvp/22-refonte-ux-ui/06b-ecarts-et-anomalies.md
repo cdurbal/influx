@@ -313,20 +313,16 @@ Un écart à une maquette n'existe qu'inscrit ici, avec l'accord du fondateur.
 | 2026-12-07 | E08.2 : fiche close | `fiche-close` non construit : réponse unique « n'est plus ouverte » (RG24) | E08-Q5, RUG-S §3 | Fondateur, F0 de RUG, 2026-12-07 (« oui aux 4 points », puis « oui à tout ») ; D98 |
 | 2026-12-07 | E07 : phrase de candidature | « Votre commercial vous présente les candidatures » retirée jusqu'au Lot 4 | E07-Q25 | Fondateur, F0 de RUG, 2026-12-07 (« oui aux 4 points », puis « oui à tout ») ; D98 |
 | 2026-12-07 | Colonne : assistant de campagne | Étapes en troisième niveau sous « Campagnes », pendant la saisie et la correction ; segments de C41 masqués dès 1 024 px (variante a) | D97 étendue ; F0 Q4 | Fondateur, F0 de RUG, 2026-12-07 (« oui aux 4 points », puis « oui à tout ») ; D98 |
+| 2026-12-10 | Couples N1 à N3 (RUG-02 à RUG-09) | 179 écarts visuels en 13 causes (`RUG_CAUSES`, `e2e/visual/app-deviations.ts`), accordés par cause et par jeu de largeurs, borne de 179 épinglée ; avis `expert-ux`, annexe de RUG § Revue UX ; les écarts dus à fix-3, fix-6, fix-11, fix-13 et fix-14 rangés sous leur cause (`campaignDatePicker`, `campaignListWithdraw`, `campaignStep1`) | RU-32, F0 Q4, `textes.md` ; D97, D98, D99 | Fondateur, F1 de RUG, 2026-12-10 (« je valide la recette ») |
+| 2026-12-10 | E07.1 à E07.6, E12.1 : « Corriger » | Une campagne refusée reprend à la première étape avec manque ; depuis la liste, « Corriger » mène à « Vérifier », qui nomme chaque manque en lien (la liste ne sert que `missingCount`) | `campaign.ts:505` ; `EC-RUG-A-1`, `modele-archi.md` §1 | Fondateur, F1 de RUG, 2026-12-10 (« je valide la recette ») |
+| 2026-12-10 | Colonne : entrée « Campagnes » | L'entrée se nomme « Campagnes » (`member.json:8`), et non « Mes campagnes » | Clé existante ; `EC-RUG-A-2`, `modele-archi.md` §3 | Fondateur, F1 de RUG, 2026-12-10 (« je valide la recette ») |
+| 2026-12-10 | E07.1 à E07.5 : table étape par champ | La table vit en `apps/web` (`campaign-steps.ts`), le produit à l'étape 4 ; le domaine garde `CAMPAIGN_REQUIRED_FIELD_STEP` et ses blocs de L3B, à aligner à la prochaine migration de 0305 | Parité avec 0305, diff vide du domaine (F0 Q8) ; `modele-archi.md` §2 | Fondateur, F1 de RUG, 2026-12-10 (« je valide la recette ») |
+| 2026-12-10 | E07.1, E07.3 : bascule « Aperçu » | Non construite ; l'aperçu se lit à E07.6 et par son lien permanent | RG102 : reconstitution interdite ; `EC-RUG-B-1`, `modele-ux.md` §1 | Fondateur, F1 de RUG, 2026-12-10 (« je valide la recette ») |
+| 2026-12-10 | E07.6 : carte sans marque publiée | Plaque vide en tirets et nom neutre « Votre marque » (clé neuve `review.brandPlaceholder`), ni logo ni badge ; la notice D86 dit la cause | Initiales absurdes ; `creator-view` seul (S-5) ; `modele-ux.md` §3 | Fondateur, F1 de RUG, 2026-12-10 (« je valide la recette ») |
+| 2026-12-10 | E08.2, aperçu : bloc « Pour candidater » | Bloc `h2` clôt la colonne à toute largeur, avec `application.validationNotice` puis « À négocier avec votre commercial » ; l'encadré dès 1 024 px ne garde que jours et bouton | RG80, D48 ; S-4 ; `modele-ux.md` §6 | Fondateur, F1 de RUG, 2026-12-10 (« je valide la recette ») |
 
 ## 8. Écarts prévus par un arbitrage, à soumettre en recette
 
 Choix des arbitres, appliqués au code sur `main` ; **non accordés** : ils passent au §7 avec la réponse du fondateur.
 
-Aucun écart en attente : ceux de RUF (D96) sont accordés au §7 le 2026-12-06 (F1).
-
-Écarts de RUG (D98), choix des arbitres, **à soumettre à F1** (la recette de RUG) :
-
-| Écran, élément | Écart | Motif | Source |
-|---|---|---|---|
-| E07.1 à E07.6, E12.1 : « Corriger » | Une campagne refusée reprend à la première étape avec manque ; depuis la liste, « Corriger » mène à « Vérifier », qui nomme chaque manque en lien (la liste ne sert que `missingCount`) | `campaign.ts:505` | `EC-RUG-A-1`, `modele-archi.md` §1 |
-| Colonne : entrée « Campagnes » | L'entrée se nomme « Campagnes » (`member.json:8`), et non « Mes campagnes » | Clé existante | `EC-RUG-A-2`, `modele-archi.md` §3 |
-| E07.1 à E07.5 : table étape par champ | La table vit en `apps/web` (`campaign-steps.ts`), le produit à l'étape 4 ; le domaine garde `CAMPAIGN_REQUIRED_FIELD_STEP` et ses blocs de L3B, à aligner à la prochaine migration de 0305 | Parité avec 0305, diff vide du domaine (F0 Q8) | `modele-archi.md` §2 |
-| E07.1, E07.3 : bascule « Aperçu » | Non construite ; l'aperçu se lit à E07.6 et par son lien permanent ; à restaurer si F1 le veut | RG102 : reconstitution interdite | `EC-RUG-B-1`, `modele-ux.md` §1 |
-| E07.6 : carte sans marque publiée | Plaque vide en tirets et nom neutre « Votre marque » (clé neuve `review.brandPlaceholder`), ni logo ni badge ; la notice D86 dit la cause | Initiales absurdes ; `creator-view` seul (S-5) | `modele-ux.md` §3 |
-| E08.2, aperçu : bloc « Pour candidater » | Bloc `h2` clôt la colonne à toute largeur, avec `application.validationNotice` puis « À négocier avec votre commercial » ; l'encadré dès 1 024 px ne garde que jours et bouton | RG80, D48 ; S-4 | `modele-ux.md` §6 |
+Aucun écart en attente : ceux de RUF (D96) sont accordés au §7 le 2026-12-06 (F1), ceux de RUG (D98) le 2026-12-10 (F1).
