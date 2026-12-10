@@ -1,13 +1,16 @@
 // The anonymous profile, the private lists and the request to the INFLUXX team (docs/mvp/10 RG1, RG15, RG48, RG50,
 // RG51, RG55, RG61, RG63; 17 §4.4, §4.9, §7.1; D38, D45, D46, D48, D78; jalons/l3f, commit 11, L3F-E2): a brand opens
-// a profile from its search (English, 1 440 px, axe: the card whole, three visuals read from stored objects, the
-// region the base serves, only « Ajouter à ma sélection » and the request, nothing identifying), builds a list from
+// a profile from its search (English, 1 440 px then 375 px, axe: its head, the mosaic, the gallery and the carousel of
+// the visuals read once from stored objects, the region the base serves, the key figures, the line and the audience of
+// the main network, only « Ajouter à ma sélection » and the request, nothing identifying, jalons/ruh line 04; in French
+// at 375 px, a profile without a visual), builds a list from
 // its cards and manages it (French, 375 px, axe: the hearts of the photo cards and the bar « Ma sélection » above the
 // bottom bar, jalons/ruh line 03, E02.1-T04, T05, RUH-T3; the page of its lists, its
 // page: rename, attach to a campaign, note, remove, delete) and asks the INFLUXX team for a selection with the search
 // CLOSED (French, 375 px: the criteria and the campaign taken back, a delay named, never a promise). The brand, its
 // creators, the visuals, the switch and the campaign are written by the base and the API's own doors (the decisions
 // are not under test); the texts are the locale files', never copies. No amount anywhere. Budget 13 s.
+import enCreatorProfile from "@/locales/en/creator-profile.json" with { type: "json" };
 import enCreatorSearch from "@/locales/en/creator-search.json" with { type: "json" };
 import frCampaign from "@/locales/fr/campaign.json" with { type: "json" };
 import frCreatorSearch from "@/locales/fr/creator-search.json" with { type: "json" };
@@ -62,12 +65,16 @@ test("L3F-E2: a brand opens a profile: the card whole, three visuals, the region
     const brand = await signedInBrand(page, "en");
     // RUH-T3 (A §3): the visuals each card reads, by alias
     const reads = new Map<string, number>();
+    // and the profile it opens (RG66: one read per alias, never again for the gallery, a width or a re-render)
+    let opens = 0;
     page.on("request", (request) => {
-      const read = /\/profiles\/([^/]+)\/visuals\/[^/?]+$/.exec(
-        new URL(request.url()).pathname,
-      );
+      const { pathname } = new URL(request.url());
+      const read = /\/profiles\/([^/]+)\/visuals\/[^/?]+$/.exec(pathname);
       if (read?.[1] !== undefined) {
         reads.set(read[1], (reads.get(read[1]) ?? 0) + 1);
+      }
+      if (pathname.endsWith(`/profiles/${visual.alias}`)) {
+        opens += 1;
       }
     });
     await open(page, `/en/creators?F6=${PROFILE_COUNTRY}`);
@@ -104,20 +111,69 @@ test("L3F-E2: a brand opens a profile: the card whole, three visuals, the region
         `/en/creators/profile/${visual.alias}\\?F6=${PROFILE_COUNTRY}$`,
       ),
     );
+    // E02b.1-T01: the title (no short title was written: the title of the page), « Profile {alias} » the one name, the
+    // sentence of anonymity; no pastille of the alias, no date of sign-up (E02b-Q5)
     await expect(title(page)).toHaveText(copy.profile.title);
+    const profileName = `Profile ${visual.alias}`;
+    await expect(main.getByText(profileName, { exact: true })).toBeVisible();
+    await expect(main.getByText(copy.profile.anonymous)).toBeVisible();
+    await expect(main.getByText(/INFLUXX since|member since/i)).toHaveCount(0);
 
-    // the card, whole: its alias, its title, three visuals read from the stored objects, the region of the base
-    const profile = main.locator("[data-profile]");
-    await expect(
-      profile.getByRole("heading", { level: 2, name: /^Profile \S+$/ }),
-    ).toBeVisible();
-    await expect(profile.locator("[data-visual] img")).toHaveCount(3);
-    await expect(profile.locator("[data-visual]").first()).toContainText(
-      CAPTION,
+    // E02b.1-T03: from 768 px the mosaic of the three visuals read from the stored objects, each a button named by its
+    // caption (EC-RUH-04-1), one read each (RG66: one read of the profile, A §3)
+    const mosaic = main.locator("[data-gallery-mosaic]");
+    const tiles = mosaic.locator("[data-gallery-visual]");
+    await expect(tiles.locator('img[src^="data:image/webp"]')).toHaveCount(3);
+    await expect(tiles.first()).toHaveAccessibleName(
+      copy.profile.visual.replace("{n}", "1").replace("{caption}", CAPTION),
     );
+    await expect(main.locator("[data-gallery-carousel]")).toBeHidden();
+    expect(reads.get(visual.alias)).toBe(6);
+    expect(opens).toBe(1);
+
+    // the gallery whole-screen: the focus on its chevron, the captions under the visuals, `Échap` closes and the focus
+    // goes back to « Show all 3 visuals »; nothing is read again
+    const all = mosaic.locator("[data-gallery-all]");
+    await expect(all).toHaveText(/^Show all 3 visuals$/);
+    await all.click();
+    const gallery = page.locator('dialog[data-dialog="gallery"]');
+    await expect(gallery).toBeVisible();
+    await expect(gallery.getByRole("heading", { level: 2 })).toHaveText(
+      copy.profile.gallery.title.replace("{alias}", visual.alias),
+    );
+    await expect(
+      gallery.getByRole("button", { name: copy.profile.gallery.close }),
+    ).toBeFocused();
+    await expect(gallery.locator("figcaption").first()).toHaveText(CAPTION);
+    await page.keyboard.press("Escape");
+    await expect(gallery).toBeHidden();
+    await expect(all).toBeFocused();
+    expect(reads.get(visual.alias)).toBe(6);
+    expect(opens).toBe(1);
+
+    // the line of who with the region of the base, the key figures of the main line, its line, its audience in bands
+    const profile = main.locator("[data-profile]");
     await expect(
       profile.locator('[data-field="residenceRegion"]'),
     ).toContainText("FR-IDF");
+    const figures = profile.locator("[data-key-figures-of]");
+    await expect(figures).toContainText(copy.profile.metrics.followers);
+    await expect(figures).toContainText(
+      enCreatorProfile.reference.audience_band.micro,
+    );
+    const line = profile.locator('[data-network="instagram"]');
+    await expect(line).toContainText(enCreatorProfile.networks.primary.label);
+    await expect(line).toContainText(
+      /Declared by the creator · figures as of /,
+    );
+    await expect(profile.locator("[data-badge-notice]")).toHaveCount(0);
+    const audience = profile.locator("[data-audience]");
+    await expect(audience).toContainText(
+      `${copy.profile.audience.network} · Instagram`,
+    );
+    await expect(audience.locator("[data-range-bar] li")).toContainText(
+      enCreatorProfile.preview.share.ge_80,
+    );
     await expect(profile.locator("[data-reasons] li").first()).toBeVisible();
 
     // two actions, two only: the add button and the request; nothing leads to an introduction
@@ -143,6 +199,54 @@ test("L3F-E2: a brand opens a profile: the card whole, three visuals, the region
     for (const forbidden of ["€", "EUR", "commission"]) {
       expect(screen, forbidden).not.toContain(forbidden);
     }
+    // RUH-T2 (RUBS-3): no title, no link out, no picture but a data: one, no initial of the alias; the one name a
+    // picture carries is its place and its moderated caption (C34 names a visual by its `alt`, EC-RUH-04-1)
+    const carriers = await main.evaluate((root) => ({
+      alts: [...root.querySelectorAll("img[alt]")]
+        .map((image) => image.getAttribute("alt") ?? "")
+        .filter((alt) => alt !== ""),
+      titles: root.querySelectorAll("[title]").length,
+      external: root.querySelectorAll('a[href^="http"]').length,
+      sources: [...root.querySelectorAll("img")]
+        .map((image) => image.getAttribute("src") ?? "")
+        .filter((src) => !src.startsWith("data:")),
+      texts: [...root.querySelectorAll("*")]
+        .filter((element) => element.children.length === 0)
+        .map((element) => element.textContent?.trim() ?? ""),
+    }));
+    for (const alt of carriers.alts) {
+      expect(alt).toMatch(
+        new RegExp(
+          `^(Visual \\d: ${CAPTION}|Visual \\d of 3 from the portfolio of Profile ${visual.alias})$`,
+        ),
+      );
+    }
+    expect(carriers.titles).toBe(0);
+    expect(carriers.external).toBe(0);
+    expect(carriers.sources).toEqual([]);
+    expect(carriers.texts).not.toContain(visual.alias.slice(0, 2));
+
+    // E02b.1-T03 below 768 px: the carousel edge to edge above the title, its counter; the mosaic hidden; nothing read
+    await page.setViewportSize({ width: 375, height: 800 });
+    const carousel = main.locator("[data-gallery-carousel]");
+    await expect(carousel).toBeVisible();
+    await expect(mosaic).toBeHidden();
+    await expect(carousel.locator("[data-gallery-track]")).toHaveAccessibleName(
+      copy.profile.gallery.title.replace("{alias}", visual.alias),
+    );
+    await expect(carousel.locator("[data-gallery-count]")).toHaveText("1 / 3");
+    const strip = await carousel.boundingBox();
+    expect(strip?.x).toBe(0);
+    expect(strip?.width).toBe(375);
+    expect((strip?.y ?? 0) + (strip?.height ?? 0)).toBeLessThanOrEqual(
+      (await title(page).boundingBox())?.y ?? 0,
+    );
+    await expectNoAxeViolation(page, "anonymous profile, en, 375", {
+      wcag22: true,
+    });
+    expect(reads.get(visual.alias)).toBe(6);
+    expect(opens).toBe(1);
+    await page.setViewportSize({ width: 1440, height: 900 });
 
     // the add: the list is made on the spot, the creator is in it, and the base kept exactly that
     await profile.locator("[data-add-to-selection]").click();
@@ -265,6 +369,29 @@ test("E01.1-T04, E01.1-CA12: L3F-E2: the panel sticks above the bottom bar, the 
     await expectNoAxeViolation(page, "creator search results, fr, 375", {
       wcag22: true,
     });
+
+    // E02b.1 in French at 375 px, without a visual: neither mosaic nor carousel, the title then the body (E02b §5);
+    // the way back takes the search again (E02b.1-CA01)
+    await main.getByRole("link", { name: `Profil ${first?.alias}` }).click();
+    await expect(page).toHaveURL(
+      new RegExp(
+        `/fr/createurs/profil/${first?.alias}\\?F6=${PROFILE_COUNTRY}$`,
+      ),
+    );
+    await expect(main.locator("[data-profile]")).toBeVisible();
+    await expect(main.locator("[data-media-gallery]")).toHaveCount(0);
+    await expect(main.getByText(copy.profile.anonymous)).toBeVisible();
+    await expect(main.locator("[data-key-figures-of]")).toContainText(
+      copy.profile.metrics.followers,
+    );
+    await expectNoAxeViolation(page, "anonymous profile, fr, 375", {
+      wcag22: true,
+    });
+    await main.getByRole("link", { name: copy.profile.back }).click();
+    await expect(page).toHaveURL(
+      new RegExp(`/fr/createurs\\?F6=${PROFILE_COUNTRY}$`),
+    );
+    await expect(selectionBar).toContainText("2");
 
     // « Voir » leads to the active list; « Mes sélections »: the list, its count, then its page
     await selectionBar.locator("[data-shortlists-link]").click();

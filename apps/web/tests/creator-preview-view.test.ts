@@ -21,6 +21,7 @@ import {
   PREVIEW_VISUALS_SHOWN,
   previewCardOf,
   renderedFieldsOf,
+  sectionsOf,
   type PreviewLabels,
 } from "@/components/creator-profile/creator-preview-view";
 import enCreatorProfile from "@/locales/en/creator-profile.json";
@@ -483,6 +484,38 @@ describe("L2G-14: the card (17 §7.1, RG84, RG113)", () => {
     expect(
       card.offer.find((entry) => entry.field === "acceptsNonMonetary")?.value,
     ).toBe(enCreatorProfile.field.no);
+  });
+
+  it("RUH-04: puts each row of the profile and of the offer in one section of the anonymous profile, the same row, in the order of E02b §3", () => {
+    for (const tab of ["before", "after"] as const) {
+      const card = previewCardOf(PREVIEW, tab, FR);
+      const { summary, editorial, conditions, availability } = card.sections;
+      const sectioned = [
+        ...summary,
+        ...editorial,
+        ...conditions,
+        ...availability,
+      ];
+      const rows = [...card.profile, ...card.offer];
+      expect(sectioned).toHaveLength(rows.length);
+      for (const row of rows) {
+        expect(sectioned).toContainEqual(row);
+      }
+      expect(sectionsOf(rows)).toEqual(card.sections);
+      expect(
+        conditions
+          .map((row) => row.field)
+          .filter((field, index, all) => all.indexOf(field) === index),
+      ).toEqual(
+        [
+          "deliveryLead",
+          "usageRights",
+          "travelScope",
+          "maxExclusivity",
+          "acceptsNonMonetary",
+        ].filter((field) => rows.some((row) => row.field === field)),
+      );
+    }
   });
 
   it("carries no amount, rate, net or currency (D48, D78, RG103)", () => {

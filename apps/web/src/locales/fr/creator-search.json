@@ -208,7 +208,7 @@
     "open": "Voir le profil",
     "back": "Résultats de la recherche",
     "title": "Profil anonyme",
-    "explain": "Voici le profil tel que la plateforme le montre : aucune identité n'est visible avant la mise en relation.",
+    "anonymous": "Profil anonyme : aucune identité visible avant la mise en relation.",
     "region": "Région de résidence",
     "private": "Ajouter à votre sélection ou demander une sélection ne prévient aucun créateur.",
     "loading": "Ouverture du profil…",
@@ -216,7 +216,34 @@
     "rateLimited": "Vous avez ouvert beaucoup de profils aujourd'hui. Revenez plus tard, ou demandez une sélection à l'équipe INFLUXX.",
     "waitMinutes": "{count, plural, one {Nouvelle ouverture possible dans environ # minute.} other {Nouvelle ouverture possible dans environ # minutes.}}",
     "waitHours": "{count, plural, one {Nouvelle ouverture possible dans environ # heure.} other {Nouvelle ouverture possible dans environ # heures.}}",
-    "failed": "Impossible d'ouvrir ce profil pour le moment."
+    "failed": "Impossible d'ouvrir ce profil pour le moment.",
+    "visual": "Visuel {n} : {caption}",
+    "showAllVisuals": "{count, plural, one {Afficher le visuel} other {Afficher les # visuels}}",
+    "gallery": {
+      "title": "Portfolio · Profil {alias}",
+      "close": "Fermer la galerie"
+    },
+    "headline": "Créateur · {topic} · {region}, {country}",
+    "headlineNoRegion": "Créateur · {topic} · {country}",
+    "summary": {
+      "networks": "{count, plural, one {# réseau} other {# réseaux}}",
+      "collab": "{range} collaborations avec des marques",
+      "collabNone": "Aucune collaboration avec des marques"
+    },
+    "keyFigures": "Chiffres clés du réseau principal, {network}",
+    "metrics": {
+      "followers": "Abonnés",
+      "rhythm": "Rythme",
+      "comments": "Commentaires",
+      "perPost": "par publication",
+      "commentsPerPost": "commentaires par publication"
+    },
+    "figuresUpdated": "Chiffres mis à jour le {date}",
+    "audience": {
+      "network": "Réseau",
+      "countries": "Pays",
+      "ages": "Âges"
+    }
   },
   "lists": {
     "title": "Mes sélections",

@@ -23,6 +23,7 @@ import {
   type ShortlistItem,
   type ShortlistSummary,
 } from "@influx/contracts/shortlists";
+import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
 import {
   renderedFieldsOf,
@@ -32,6 +33,7 @@ import {
   addressOf,
   addressParamsOf,
   EMPTY_QUERY,
+  PENDING_VISUAL_SRC,
   queryKeyOf,
   type SearchLabels,
   type SearchQuery,
@@ -49,6 +51,7 @@ import {
   nameProblemOf,
   noteOf,
   noteProblemOf,
+  profileGalleryOf,
   profileHref,
   profileScreenOf,
   profileViewOf,
@@ -71,6 +74,8 @@ import enCreatorProfile from "@/locales/en/creator-profile.json";
 import enCreatorSearch from "@/locales/en/creator-search.json";
 import frCreatorProfile from "@/locales/fr/creator-profile.json";
 import frCreatorSearch from "@/locales/fr/creator-search.json";
+import enVerification from "@/locales/en/verification.json";
+import frVerification from "@/locales/fr/verification.json";
 
 type Json = { [key: string]: Json | string };
 
@@ -197,8 +202,8 @@ function list(id: string, name: string, count: number): ShortlistSummary {
   };
 }
 
-function profileOf(region: string | null): OpenedProfile {
-  const card = cardOf("7K3M");
+function profileOf(region: string | null, visuals = 3): OpenedProfile {
+  const card = cardOf("7K3M", visuals);
   const response: CreatorSearchProfileResponse =
     creatorSearchProfileResponseSchema.parse({
       state: "profile",
@@ -540,12 +545,17 @@ describe("L3F-T11: the profile a brand opens (RG15, RG41, RG42, RG48, RG50, CA6,
     expect(profileScreenOf({ kind: "failed" })).toEqual({ kind: "failed" });
   });
 
-  it("draws the card of the search with its three visuals, in the order of the card, and no field of RG48", () => {
+  it("draws the card of the search with every approved visual served, eight at most, in the order of the card, and no field of RG48 (P E02b-Q3, A §3)", () => {
     const view = profileViewOf(profileOf(null), FR);
-    expect(PROFILE_VISUALS_SHOWN).toBe(3);
+    expect(PROFILE_VISUALS_SHOWN).toBe(8);
     expect(view.card.visuals.map((visual) => visual.position)).toEqual([
       1, 2, 3,
     ]);
+    expect(
+      profileViewOf(profileOf(null, 8), FR).card.visuals.map(
+        (visual) => visual.position,
+      ),
+    ).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
     expect(view.card.alias).toBe("7K3M");
     // the rendered fields are the keys of the card of the contract, nothing of the list closed of RG48
     const fields = renderedFieldsOf(view.card);
@@ -600,6 +610,394 @@ describe("L3F-T11: the profile a brand opens (RG15, RG41, RG42, RG48, RG50, CA6,
     expect(profileViewOf(profileOf(null), EN).vigilance).toBe(
       enCreatorSearch.vigilance.recent_profile,
     );
+  });
+});
+
+/** The words of the profile through next-intl itself (plurals included), the codes as before. */
+function icuLabelsOf(locale: "fr" | "en"): SearchLabels {
+  const messages =
+    locale === "fr"
+      ? {
+          creatorSearch: frCreatorSearch,
+          creatorProfile: frCreatorProfile,
+          verification: frVerification,
+        }
+      : {
+          creatorSearch: enCreatorSearch,
+          creatorProfile: enCreatorProfile,
+          verification: enVerification,
+        };
+  const search = createTranslator({
+    locale,
+    messages,
+    namespace: "creatorSearch",
+  });
+  const card = createTranslator({
+    locale,
+    messages,
+    namespace: "creatorProfile",
+  });
+  const verification = createTranslator({
+    locale,
+    messages,
+    namespace: "verification",
+  });
+  const base = locale === "fr" ? FR : EN;
+  return {
+    card: {
+      ...base.card,
+      text: (key, values) => card(key as Parameters<typeof card>[0], values),
+      has: (key) => card.has(key as Parameters<typeof card>[0]),
+    },
+    text: (key, values) => search(key as Parameters<typeof search>[0], values),
+    verification: (key, values) =>
+      verification(key as Parameters<typeof verification>[0], values),
+  };
+}
+
+const FR_ICU = icuLabelsOf("fr");
+const EN_ICU = icuLabelsOf("en");
+
+/** A profile of two listed lines, the main one badged twice, its audience in bands, served as the API serves it. */
+function fullProfileOf(region: string | null): OpenedProfile {
+  const base = profileOf(region);
+  const response = creatorSearchProfileResponseSchema.parse({
+    ...base,
+    creator: {
+      ...base.creator,
+      bio: "Recettes de saison.",
+      publicationLanguages: ["fr", "nl"],
+      collaborationExperience: "6_20",
+      mainAudienceCountry: "BE",
+      mainAudienceShareBand: "50_80",
+      audienceGenderBand: "female_majority",
+      audienceBands: [
+        { dimension: "country", code: "FR", shareBand: "10_25" },
+        { dimension: "age", code: "25_34", shareBand: "25_50" },
+        { dimension: "age", code: "35_44", shareBand: "gt_50" },
+      ],
+      secondaryTopics: ["family"],
+      tones: ["inspiring"],
+      deliveryLead: "7_14d",
+      travelScope: "international",
+      networks: [
+        {
+          networkCode: "instagram",
+          isPrimary: true,
+          audienceBand: "micro",
+          reachBand: "nano",
+          publicationFrequency: "several_per_week",
+          commentBand: "50_199",
+          engagementBand: "3_6",
+          figuresSource: "agent_observed",
+          figuresMeasuredAt: "2026-11-22T09:00:00.000Z",
+          badges: [
+            { level: "account_verified", since: "2026-11-01T09:00:00.000Z" },
+            { level: "audience_verified", since: "2026-11-22T09:00:00.000Z" },
+          ],
+        },
+        {
+          networkCode: "tiktok",
+          isPrimary: false,
+          audienceBand: "nano",
+          reachBand: null,
+          publicationFrequency: null,
+          commentBand: "10_49",
+          engagementBand: null,
+          figuresSource: "declared",
+          figuresMeasuredAt: null,
+          badges: [],
+        },
+      ],
+    },
+  });
+  if (response.state !== "profile") {
+    throw new Error("a profile was built");
+  }
+  return response;
+}
+
+describe("RUH-04: the anonymous profile, its head, gallery and figures (E02b.1, D45, D61, 08 RG4, RG7, RG10)", () => {
+  it("E02b.1-T01: the title, « Profil {alias} » the one name, the line of who with the region apart, no pastille nor date of sign-up (E02b-Q5)", () => {
+    const view = profileViewOf(fullProfileOf("BE-BRU"), FR_ICU, (items) =>
+      items.join(" et "),
+    );
+    expect(view.name).toBe("Profil 7K3M");
+    expect(view.title).toBe("Créatrice de tutoriels cuisine végétale");
+    expect(view.headline).toEqual({
+      before: "Créateur · topic:food · ",
+      region: "BE-BRU",
+      after: ", country:FR",
+    });
+    expect(view.summary).toBe(
+      "language:fr et language:nl · 2 réseaux · De 6 à 20 collaborations avec des marques",
+    );
+    const without = profileViewOf(fullProfileOf(null), EN_ICU);
+    expect(without.headline).toEqual({
+      before: "Creator · topic:food · country:FR",
+      region: null,
+      after: "",
+    });
+    expect(without.summary).toBe(
+      "language:fr, language:nl · 2 networks · De 6 à 20 brand collaborations".replace(
+        "De 6 à 20",
+        enCreatorProfile.experience["6_20"],
+      ),
+    );
+    // nothing of an initial, of an avatar or of a date of sign-up exists in the view
+    const written = JSON.stringify(view);
+    expect(written).not.toMatch(/depuis|since|Sur INFLUXX/i);
+    expect(written).not.toContain('"7K"');
+  });
+
+  it("E02b.1-T04: the key figures of the main line, the badge dated in words with the help of RG7 or the sentence of RG10, then the three figures in their order (D61, RG113)", () => {
+    const view = profileViewOf(fullProfileOf(null), FR_ICU);
+    expect(view.keyFigures?.label).toBe(
+      "Chiffres clés du réseau principal, network:instagram",
+    );
+    expect(view.keyFigures?.items).toEqual([
+      {
+        label: "Audience vérifiée — network:instagram, le date:2026-11-22",
+        value: frVerification.ownership.affirm.not.authenticity,
+        verified: true,
+      },
+      {
+        label: frCreatorSearch.profile.metrics.followers,
+        value: frCreatorProfile.reference.audience_band.micro,
+      },
+      {
+        label: frCreatorSearch.profile.metrics.rhythm,
+        value:
+          frCreatorProfile.reference.publication_frequency.several_per_week,
+      },
+      {
+        label: frCreatorSearch.profile.metrics.commentsPerPost,
+        value: frCreatorProfile.reference.comment_band["50_199"],
+      },
+    ]);
+    expect(view.figuresUpdated).toBe("Chiffres mis à jour le date:2026-11-22");
+    // a line without a badge and without a date: no verified cell, no date (B §1)
+    const plain = fullProfileOf(null);
+    const primary = plain.creator.networks[0];
+    if (primary === undefined) {
+      throw new Error("a line was built");
+    }
+    const bare = profileViewOf(
+      {
+        ...plain,
+        creator: {
+          ...plain.creator,
+          networks: [{ ...primary, badges: [], figuresMeasuredAt: null }],
+        },
+      },
+      EN_ICU,
+    );
+    expect(bare.keyFigures?.items.map((item) => item.verified)).toEqual([
+      undefined,
+      undefined,
+      undefined,
+    ]);
+    expect(bare.figuresUpdated).toBeNull();
+    expect(bare.badgeNotice).toEqual([]);
+  });
+
+  it("E02b.1-T04: each listed line, its badges dated (08 RG4), the help of the account (RG7), its figures as bands in the order of RG113, their source and date; the sentences of RG10 once", () => {
+    const view = profileViewOf(fullProfileOf(null), EN_ICU);
+    expect(
+      view.networks.map((network) => [network.code, network.primary]),
+    ).toEqual([
+      ["instagram", true],
+      ["tiktok", false],
+    ]);
+    const [instagram, tiktok] = view.networks;
+    expect(instagram?.badges).toEqual([
+      {
+        level: "account_verified",
+        text: "Account verified — network:instagram, on date:2026-11-01",
+        help: enVerification.verif.badge.accountVerified.help,
+      },
+      {
+        level: "audience_verified",
+        text: "Audience verified — network:instagram, on date:2026-11-22",
+        help: null,
+      },
+    ]);
+    expect(instagram?.figures.map((figure) => figure.label)).toEqual([
+      enCreatorSearch.profile.metrics.followers,
+      enCreatorSearch.profile.metrics.rhythm,
+      enCreatorSearch.profile.metrics.comments,
+      enCreatorProfile.preview.metrics.reach,
+      enCreatorProfile.preview.metrics.engagement,
+    ]);
+    expect(instagram?.figures[2]?.sub).toBe(
+      enCreatorSearch.profile.metrics.perPost,
+    );
+    expect(instagram?.source).toBe(
+      "Observed by INFLUXX · figures as of date:2026-11-22",
+    );
+    expect(tiktok?.badges).toEqual([]);
+    expect(tiktok?.figures.map((figure) => figure.value)).toEqual([
+      enCreatorProfile.reference.audience_band.nano,
+      enCreatorProfile.reference.comment_band["10_49"],
+    ]);
+    expect(tiktok?.source).toBe("Declared by the creator · figures not dated");
+    expect(view.badgeNotice).toEqual([
+      enVerification.verif.advertiser.disclaimer,
+      enVerification.ownership.affirm.not.authenticity,
+    ]);
+    // no exact figure, no handle, no link: the view holds bands and codes alone (D61, RG48)
+    expect(JSON.stringify(view)).not.toMatch(/https?:|@|handle|profileUrl/);
+  });
+
+  it("E02b.1-T06: each bar stands on the interval of its band served, its value written; nothing under 10 %, no remainder (M §6)", () => {
+    const view = profileViewOf(fullProfileOf(null), FR_ICU);
+    expect(view.audience).toEqual({
+      network: "network:instagram",
+      countries: [
+        {
+          label: "country:BE",
+          from: 50,
+          to: 80,
+          valueLabel: frCreatorProfile.preview.share["50_80"],
+        },
+        {
+          label: "country:FR",
+          from: 10,
+          to: 25,
+          valueLabel: frCreatorProfile.preview.share["10_25"],
+        },
+      ],
+      mainCountry: null,
+      ages: [
+        {
+          label: frCreatorProfile.preview.age["25_34"],
+          from: 25,
+          to: 50,
+          valueLabel: frCreatorProfile.preview.share["25_50"],
+        },
+        {
+          label: frCreatorProfile.preview.age["35_44"],
+          from: 50,
+          to: 100,
+          valueLabel: frCreatorProfile.preview.share.gt_50,
+        },
+      ],
+      gender: `${frCreatorProfile.preview.audienceGender} · ${frCreatorProfile.preview.gender.female_majority}`,
+    });
+    // the other bands of the main country: ge_80 and lt_50, their intervals
+    for (const [band, from, to] of [
+      ["ge_80", 80, 100],
+      ["lt_50", 0, 50],
+    ] as const) {
+      const profile = fullProfileOf(null);
+      const drawn = profileViewOf(
+        {
+          ...profile,
+          creator: { ...profile.creator, mainAudienceShareBand: band },
+        },
+        FR_ICU,
+      );
+      expect(drawn.audience?.countries[0]).toMatchObject({ from, to });
+    }
+    // a main country without its band is said, not drawn; nothing of the audience served: no section
+    const bare = profileOf(null);
+    const unbanded = profileViewOf(
+      {
+        ...bare,
+        creator: { ...bare.creator, mainAudienceShareBand: null },
+      },
+      FR_ICU,
+    );
+    expect(unbanded.audience).toEqual({
+      network: null,
+      countries: [],
+      mainCountry: `${frCreatorProfile.preview.mainAudience} · country:FR`,
+      ages: [],
+      gender: null,
+    });
+    expect(
+      profileViewOf(
+        {
+          ...bare,
+          creator: { ...bare.creator, mainAudienceCountry: null },
+        },
+        FR_ICU,
+      ).audience,
+    ).toBeNull();
+  });
+
+  it("E02b.1-T03, RUH-T2: the gallery, each visual its picture once read and the ground before, named by its caption, a visual not served gone and the others counted again", () => {
+    const profile = profileOf(null);
+    const withCaptions: OpenedProfile = {
+      ...profile,
+      creator: {
+        ...profile.creator,
+        visuals: profile.creator.visuals.map((visual, index) => ({
+          ...visual,
+          caption: index === 1 ? null : `Plat ${index + 1}`,
+        })),
+      },
+    };
+    const view = profileViewOf(withCaptions, FR_ICU);
+    const [first, second, third] = view.card.visuals;
+    const gallery = profileGalleryOf(
+      view.card,
+      { [first?.id ?? ""]: { contentType: "image/webp", data: "AAAA" } },
+      new Set([third?.id ?? ""]),
+      FR_ICU,
+    );
+    expect(gallery).toEqual([
+      {
+        src: "data:image/webp;base64,AAAA",
+        alt: "Visuel 1 : Plat 1",
+        caption: "Plat 1",
+      },
+      {
+        src: PENDING_VISUAL_SRC,
+        alt: frCreatorSearch.card.visual
+          .replace("{n}", "2")
+          .replace("{total}", "2")
+          .replace("{alias}", "7K3M"),
+      },
+    ]);
+    expect(second?.caption).toBeNull();
+    for (const visual of gallery) {
+      expect(visual.src.startsWith("data:")).toBe(true);
+    }
+  });
+
+  it("splits the rows of the card by section, the same rows each once (creator-preview-view.ts, E02b §3)", () => {
+    const view = profileViewOf(fullProfileOf("BE-BRU"), FR_ICU);
+    const { summary, editorial, conditions, availability } = view.card.sections;
+    expect(summary.map((row) => row.field)).toEqual([
+      "primaryTopic",
+      "residenceCountry",
+      "publicationLanguages",
+      "collaborationExperience",
+      "residenceRegion",
+    ]);
+    expect(editorial.map((row) => row.field)).toEqual([
+      "secondaryTopics",
+      "tones",
+      "formats",
+    ]);
+    expect(conditions.map((row) => row.field)).toEqual([
+      "deliveryLead",
+      "travelScope",
+      "acceptsNonMonetary",
+    ]);
+    expect(availability.map((row) => row.field)).toEqual(["availability"]);
+    const sectioned = [
+      ...summary,
+      ...editorial,
+      ...conditions,
+      ...availability,
+    ];
+    const rows = [...view.card.profile, ...view.card.offer];
+    expect(sectioned).toHaveLength(rows.length);
+    for (const row of rows) {
+      expect(sectioned).toContainEqual(row);
+    }
   });
 });
 

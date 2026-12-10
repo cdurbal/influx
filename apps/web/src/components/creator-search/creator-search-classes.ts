@@ -115,3 +115,75 @@ export const LIST_ITEMS_CLASSES = "grid grid-cols-1 gap-4 xl:grid-cols-2";
 
 /** A form of a screen of the lists: its fields stacked, its action under them. */
 export const FORM_CLASSES = "flex flex-col gap-4";
+
+// --- the anonymous profile (E02b.1; jalons/ruh line 04) ----------------------------------------------------------
+
+/**
+ * The head of the profile (E02b §2): the way back, the gallery, the title. In the DOM the gallery comes before the
+ * title (E02b §5): its carousel is above the title below 768 px; from 768 px its mosaic stands under the title.
+ */
+export const PROFILE_HEAD_CLASSES = "flex flex-col gap-5";
+
+/** The gallery of the head: under the title from 768 px; below, edge to edge (E02b §2 zone 2). */
+export const PROFILE_GALLERY_CLASSES = "md:order-last max-md:-mx-page-gutter";
+
+/** The body: the sections one under the other, in the reading column (C40 comes with line 05). */
+export const PROFILE_BODY_CLASSES =
+  "flex w-full max-w-(--container-narrow) flex-col";
+
+/** « Profil {alias} » (S03): 14 px Manrope, the primary text. */
+export const PROFILE_NAME_CLASSES =
+  "font-display text-sm font-bold text-text-primary";
+
+/** The sentence of anonymity (S04) and its icon, on one line that wraps under its text. */
+export const PROFILE_ANONYMOUS_CLASSES =
+  "flex items-start gap-2 text-sm text-text-secondary";
+
+export const PROFILE_LINE_ICON_CLASSES = "mt-px size-(--size-icon-sm) shrink-0";
+
+/** The small secondary text of a section: a date, a source, a sentence of 08 RG10. */
+export const PROFILE_NOTE_CLASSES = "text-xs text-text-secondary";
+
+/**
+ * C35 `figures` as delivered (its twin of the backoffice stays equal) holds four columns: with fewer figures served
+ * (B §1: a figure not served is not drawn), as many columns as figures, two below 640 px. Plain strings (CA22).
+ */
+const KEY_FIGURES_COLUMNS: readonly string[] = [
+  "[&>dl]:grid-cols-1",
+  "[&>dl]:grid-cols-2",
+  "[&>dl]:grid-cols-3 max-form:[&>dl]:grid-cols-2",
+  "",
+];
+
+/** The columns of the key figures of the main line, by the number of figures served (1 to 4). */
+export function profileKeyFiguresClasses(count: number): string {
+  return KEY_FIGURES_COLUMNS[Math.min(Math.max(count, 1), 4) - 1] ?? "";
+}
+
+/** The listed lines (S23): one under the other, a filet between them. */
+export const PROFILE_NETWORKS_CLASSES = "m-0 flex list-none flex-col p-0";
+
+export const PROFILE_NETWORK_CLASSES = cn(
+  "flex flex-col gap-3 py-4 first:pt-0 last:pb-0",
+  "border-border-subtle not-first:border-t-(length:--border-width-thin)",
+);
+
+/** The name of a line (`h3`) and « Compte principal » beside it, wrapping under it when short. */
+export const PROFILE_NETWORK_HEAD_CLASSES =
+  "flex flex-wrap items-center gap-x-3 gap-y-1";
+
+export const PROFILE_NETWORK_NAME_CLASSES =
+  "font-display text-md font-bold text-text-primary";
+
+export const PROFILE_PRIMARY_CLASSES =
+  "inline-flex items-center gap-1 text-sm text-text-secondary";
+
+export const PROFILE_BADGES_CLASSES = "flex flex-col items-start gap-2";
+
+/** The audience (S25 to S29): the network named, then the groups of bars, 32 px apart. */
+export const PROFILE_AUDIENCE_GROUPS_CLASSES = "flex flex-col gap-6";
+
+export const PROFILE_AUDIENCE_GROUP_CLASSES = "flex flex-col gap-3";
+
+export const PROFILE_AUDIENCE_TITLE_CLASSES =
+  "font-display text-md font-bold text-text-primary";

@@ -73,6 +73,20 @@ export type PreviewVisual = {
   caption: string | null;
 };
 
+/**
+ * The rows of `profile` and `offer` by the section of the anonymous profile that shows them (E02b §3; jalons/ruh line
+ * 04): the same rows, each in one section, never another value. `summary` (S10, S11): the main topic, the country of
+ * residence, the languages, the experience; `editorial` (S31 to S33): the other topics, the tones, the formats;
+ * `conditions` (S34, E02b-Q10): the delay, the rights, the travel, the exclusivity, the counterpart; `availability`
+ * (S35).
+ */
+export type PreviewSections = {
+  summary: PreviewRow[];
+  editorial: PreviewRow[];
+  conditions: PreviewRow[];
+  availability: PreviewRow[];
+};
+
 export type PreviewCard = {
   alias: string;
   headline: string | null;
@@ -85,7 +99,42 @@ export type PreviewCard = {
   /** The exact shares of the main line, the "after" tab only. */
   shares: PreviewRow[];
   offer: PreviewRow[];
+  /** The rows of `profile` and `offer` again, by section of the page of a profile. */
+  sections: PreviewSections;
 };
+
+/** The section of each row of `profile` and `offer`, in the order a section lists them (E02b §3). */
+const SECTION_OF_FIELD: ReadonlyArray<
+  readonly [string, keyof PreviewSections]
+> = [
+  ["primaryTopic", "summary"],
+  ["residenceCountry", "summary"],
+  ["publicationLanguages", "summary"],
+  ["collaborationExperience", "summary"],
+  ["secondaryTopics", "editorial"],
+  ["tones", "editorial"],
+  ["formats", "editorial"],
+  ["deliveryLead", "conditions"],
+  ["usageRights", "conditions"],
+  ["travelScope", "conditions"],
+  ["maxExclusivity", "conditions"],
+  ["acceptsNonMonetary", "conditions"],
+  ["availability", "availability"],
+];
+
+/** The rows given, each in its section, in the order of `SECTION_OF_FIELD`; a row of no section is in none. */
+export function sectionsOf(rows: readonly PreviewRow[]): PreviewSections {
+  const sections: PreviewSections = {
+    summary: [],
+    editorial: [],
+    conditions: [],
+    availability: [],
+  };
+  for (const [field, section] of SECTION_OF_FIELD) {
+    sections[section].push(...rows.filter((row) => row.field === field));
+  }
+  return sections;
+}
 
 function labelOf(labels: PreviewLabels, group: string, code: string): string {
   const key = `${group}.${code}`;
@@ -507,6 +556,8 @@ export function cardOfProjection(
   labels: PreviewLabels,
   visualsShown: number = PREVIEW_VISUALS_SHOWN,
 ): PreviewCard {
+  const profile = profileRowsOf(projection, labels);
+  const offer = offerRowsOf(projection, labels);
   return {
     alias: projection.alias,
     headline: projection.headline,
@@ -516,11 +567,12 @@ export function cardOfProjection(
       position: visual.order,
       caption: visual.caption,
     })),
-    profile: profileRowsOf(projection, labels),
+    profile,
     networks: projection.networks.map((network) => networkOf(network, labels)),
     audience: audienceRowsOf(projection, labels),
     shares: [],
-    offer: offerRowsOf(projection, labels),
+    offer,
+    sections: sectionsOf([...profile, ...offer]),
   };
 }
 

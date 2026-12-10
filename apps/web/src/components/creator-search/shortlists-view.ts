@@ -5,6 +5,7 @@
 // decides what a list may hold, who may be added or how many requests a day: the base and apps/api do, and a refusal
 // is only told. No amount, tariff, currency, exact figure or action of introduction exists here (CLAUDE.md §2, D45,
 // D48, D78): a list sends nothing to the creator (RG51), a request sends nothing to anyone but the INFLUXX team.
+import { PORTFOLIO_MAX_ITEMS } from "@influx/contracts/creator-portfolio";
 import type { CreatorSearchFilters } from "@influx/contracts/creator-search";
 import type { CreatorSearchProfileResponse } from "@influx/contracts/creator-search-profile";
 import {
@@ -32,6 +33,8 @@ import type { AppLocale } from "@/i18n/routing";
 import { memberPageHref } from "@/lib/member-paths";
 import {
   addressParamsOf,
+  CARD_SEPARATOR,
+  PENDING_VISUAL_SRC,
   reasonTextsOf,
   vigilanceTextOf,
   type SearchLabels,
@@ -50,8 +53,8 @@ export const SHORTLIST_NAME_MAX = 80;
 export const SHORTLIST_NOTE_MAX = 500;
 export const SELECTION_MESSAGE_MAX = 1000;
 
-/** The visuals of a profile: three, where a card of a list shows one (17 §7.1, RG50). */
-export const PROFILE_VISUALS_SHOWN = 3;
+/** The visuals of a profile: every approved one served, eight at most (jalons/ruh P E02b-Q3, A §3). */
+export const PROFILE_VISUALS_SHOWN = PORTFOLIO_MAX_ITEMS;
 
 // --- the refusals --------------------------------------------------------------------------------------
 
@@ -426,25 +429,446 @@ export function regionRowOf(
 }
 
 /**
- * The profile as the screen draws it: the card of the search, whole and larger, with its three visuals (RG50), the
- * region when it is served, then « Proposé car » and the note of vigilance (RG41, RG42) in words. One source with the
- * card of the grid: the same function writes both (`cardOfProjection`).
+ * Where a share band stands on a scale of 0 to 100 (jalons/ruh M §6; the bounds of the base, 0218): the interval of
+ * the band, never a point; the main country's bands, then the other countries' and the ages'. Under 10 % is never
+ * served, so never drawn; nothing is summed to a hundred.
  */
+const SHARE_BAND_INTERVALS: Readonly<
+  Record<string, readonly [from: number, to: number]>
+> = {
+  ge_80: [80, 100],
+  "50_80": [50, 80],
+  lt_50: [0, 50],
+  "10_25": [10, 25],
+  "25_50": [25, 50],
+  gt_50: [50, 100],
+};
+
+/** The rank of a badge level, the highest first (08 RG35, palier 3: the audience above the account). */
+const BADGE_RANK: Readonly<Record<string, number>> = {
+  audience_verified: 2,
+  account_verified: 1,
+};
+
+/** One figure of C35: its words, its value as written (a band, never an exact count), the line under it. */
+export type ProfileFigure = {
+  label: string;
+  value: string;
+  sub?: string;
+  /** The cell of the badge: its dated words (08 RG4, RG10), its blue icon. */
+  verified?: boolean;
+};
+
+/** One bar of C37: the interval of a band served and the band in words (M §6). */
+export type ProfileRange = {
+  label: string;
+  from: number;
+  to: number;
+  valueLabel: string;
+};
+
+/** A dated badge of a line (08 RG4, RG10; D95, frozen words), and the help 08 RG7 writes beside the account's. */
+export type ProfileBadge = { level: string; text: string; help: string | null };
+
+/** A listed line (S23, S24): its name, whether it is the main one, its dated badges, its figures, their source. */
+export type ProfileNetwork = {
+  code: string;
+  name: string;
+  primary: boolean;
+  badges: ProfileBadge[];
+  figures: ProfileFigure[];
+  /** « Déclarés par le créateur · chiffres au … »: the source and the date of the figures of the line (RG49). */
+  source: string;
+};
+
+/** The audience of the main line (S25 to S29), its network named (E02b-Q2): bars of the bands served, the gender. */
+export type ProfileAudience = {
+  network: string | null;
+  countries: ProfileRange[];
+  /** The main country when its band is not served: said, not drawn. */
+  mainCountry: string | null;
+  ages: ProfileRange[];
+  /** « Genre de l'audience · Majorité de femmes », no bar and no share. */
+  gender: string | null;
+};
+
+/** The parts of the line S10, the region apart so that it carries its field (`data-field`, A §4). */
+export type ProfileHeadline = {
+  before: string;
+  /** The region as the base serves it, its code (EC-L3F-11-1); null without one. */
+  region: string | null;
+  after: string;
+};
+
+/**
+ * The anonymous profile as the screen draws it (E02b.1; jalons/ruh line 04): the card of the search, whole (RG50, CA6;
+ * one source with the grid, `cardOfProjection`), with every approved visual served; the title, then « Profil {alias} »,
+ * the one name (D45); the line of who (S10, S11) with the region when it is served (RG15); the key figures of the main
+ * line (C35) and the date of its figures (S17); each listed line with its dated badges and its figures; the bands of
+ * the audience of the main line (C37); « Proposé car » and the note of vigilance (RG41, RG42). No initial, no pastille
+ * of the alias, no date of sign-up (E02b-Q5); nothing computed: every value is a field served, written.
+ */
+export type AnonymousProfileView = {
+  card: PreviewCard;
+  /** « Profil 93JMS4 ». */
+  name: string;
+  /** The short title the creator wrote; null without one. */
+  title: string | null;
+  /** S10, null without a main topic (a published profile always has one, RG4). */
+  headline: ProfileHeadline | null;
+  /** S11: the languages, the number of listed lines, the experience, « · » between them; null when none is served. */
+  summary: string | null;
+  /** S12 to S16: the figures of the main line, named by it; null without a main line. */
+  keyFigures: { label: string; items: ProfileFigure[] } | null;
+  /** S17: « Chiffres mis à jour le … », the date of the figures of the main line; null when undated. */
+  figuresUpdated: string | null;
+  networks: ProfileNetwork[];
+  /** Under the lines, once a badge is shown (08 RG10, frozen words): what a badge does not guarantee. */
+  badgeNotice: string[];
+  audience: ProfileAudience | null;
+  reasons: string[];
+  vigilance: string | null;
+};
+
+/** The words of a code of a group, or the code itself when the group has no words for it. */
+function wordsOf(labels: SearchLabels, group: string, code: string): string {
+  const key = `${group}.${code}`;
+  return labels.card.has(key) ? labels.card.text(key) : code;
+}
+
+/** A bar of a band served: its interval, its words; a band the screen does not know is written and not drawn. */
+function rangeOf(
+  labels: SearchLabels,
+  label: string,
+  band: string,
+): ProfileRange {
+  const [from, to] = SHARE_BAND_INTERVALS[band] ?? [0, 0];
+  return {
+    label,
+    from,
+    to,
+    valueLabel: wordsOf(labels, "preview.share", band),
+  };
+}
+
+/** The dated words of a badge (D95, frozen), and the help of the account's beside it (08 RG7). */
+function badgeOf(
+  labels: SearchLabels,
+  level: string,
+  network: string,
+  since: string,
+): ProfileBadge {
+  const audience = level === "audience_verified";
+  return {
+    level,
+    text: labels.verification(
+      audience
+        ? "verif.badge.audienceVerified.label"
+        : "verif.badge.accountVerified.label",
+      { network, date: labels.card.date(since) },
+    ),
+    help: audience
+      ? null
+      : labels.verification("verif.badge.accountVerified.help"),
+  };
+}
+
+/** S10: « Créateur · {topic} · {region}, {country} », the region alone a part of its own, or the country alone. */
+function headlineOf(
+  profile: OpenedProfile,
+  labels: SearchLabels,
+): ProfileHeadline | null {
+  const { primaryTopic, residenceCountry } = profile.creator;
+  if (primaryTopic === null) {
+    return null;
+  }
+  const topic = labels.card.topic(primaryTopic);
+  const country = labels.card.country(residenceCountry);
+  const region = profile.residenceRegion;
+  if (region === null) {
+    return {
+      before: labels.text("profile.headlineNoRegion", { topic, country }),
+      region: null,
+      after: "",
+    };
+  }
+  // the sentence is the translation's; the region is found in it by a mark no word holds
+  const mark = "\u0000";
+  const [before = "", after = ""] = labels
+    .text("profile.headline", { topic, region: mark, country })
+    .split(mark);
+  return { before, region, after };
+}
+
+/** S11: the languages, the number of listed lines, the experience; what is not served is not said. */
+function summaryOf(
+  profile: OpenedProfile,
+  labels: SearchLabels,
+  list: (items: string[]) => string,
+): string | null {
+  const { publicationLanguages, networks, collaborationExperience } =
+    profile.creator;
+  const parts: string[] = [];
+  if (publicationLanguages.length > 0) {
+    parts.push(list(publicationLanguages.map(labels.card.language)));
+  }
+  if (networks.length > 0) {
+    parts.push(
+      labels.text("profile.summary.networks", { count: networks.length }),
+    );
+  }
+  if (collaborationExperience === "none") {
+    parts.push(labels.text("profile.summary.collabNone"));
+  } else if (collaborationExperience !== null) {
+    parts.push(
+      labels.text("profile.summary.collab", {
+        range: wordsOf(labels, "experience", collaborationExperience),
+      }),
+    );
+  }
+  return parts.length === 0 ? null : parts.join(CARD_SEPARATOR);
+}
+
+/** The figures of a line as the card wrote them (the same rows, `creator-preview-view.ts`), in the words of the profile. */
+function lineFiguresOf(
+  card: PreviewCard,
+  code: string,
+  labels: SearchLabels,
+): ProfileFigure[] {
+  const line = card.networks.find((network) => network.code === code);
+  return (line?.metrics ?? []).map((metric) => {
+    switch (metric.field) {
+      case "audienceBand":
+        return {
+          label: labels.text("profile.metrics.followers"),
+          value: metric.value,
+        };
+      case "publicationFrequency":
+        return {
+          label: labels.text("profile.metrics.rhythm"),
+          value: metric.value,
+        };
+      case "commentBand":
+        return {
+          label: labels.text("profile.metrics.comments"),
+          value: metric.value,
+          sub: labels.text("profile.metrics.perPost"),
+        };
+      default:
+        return { label: metric.label, value: metric.value };
+    }
+  });
+}
+
+/**
+ * S12 to S16: the highest badge of the main line with its dated words (the help of 08 RG7 beside the account's, the
+ * sentence of RG10 beside the audience's), then the three priority figures in their order (D61, RG113). A figure not
+ * served is not drawn (B §1).
+ */
+function keyFiguresOf(
+  profile: OpenedProfile,
+  labels: SearchLabels,
+): AnonymousProfileView["keyFigures"] {
+  const main = profile.creator.networks.find((network) => network.isPrimary);
+  if (main === undefined) {
+    return null;
+  }
+  const network = labels.card.network(main.networkCode);
+  const items: ProfileFigure[] = [];
+  const [highest] = [...main.badges].sort(
+    (a, b) => (BADGE_RANK[b.level] ?? 0) - (BADGE_RANK[a.level] ?? 0),
+  );
+  if (highest !== undefined) {
+    const badge = badgeOf(labels, highest.level, network, highest.since);
+    items.push({
+      label: badge.text,
+      value:
+        badge.help ?? labels.verification("ownership.affirm.not.authenticity"),
+      verified: true,
+    });
+  }
+  if (main.audienceBand !== null) {
+    items.push({
+      label: labels.text("profile.metrics.followers"),
+      value: wordsOf(labels, "reference.audience_band", main.audienceBand),
+    });
+  }
+  if (main.publicationFrequency !== null) {
+    items.push({
+      label: labels.text("profile.metrics.rhythm"),
+      value: wordsOf(
+        labels,
+        "reference.publication_frequency",
+        main.publicationFrequency,
+      ),
+    });
+  }
+  if (main.commentBand !== null) {
+    items.push({
+      label: labels.text("profile.metrics.commentsPerPost"),
+      value: wordsOf(labels, "reference.comment_band", main.commentBand),
+    });
+  }
+  return items.length === 0
+    ? null
+    : { label: labels.text("profile.keyFigures", { network }), items };
+}
+
+/** S25 to S29: the bands of the main line, its network named; null when nothing of the audience is served. */
+function audienceOf(
+  profile: OpenedProfile,
+  labels: SearchLabels,
+): ProfileAudience | null {
+  const {
+    networks,
+    mainAudienceCountry,
+    mainAudienceShareBand,
+    audienceBands,
+    audienceGenderBand,
+  } = profile.creator;
+  const countries: ProfileRange[] = [];
+  let mainCountry: string | null = null;
+  if (mainAudienceCountry !== null) {
+    const name = labels.card.country(mainAudienceCountry);
+    if (mainAudienceShareBand === null) {
+      mainCountry = `${labels.card.text("preview.mainAudience")}${CARD_SEPARATOR}${name}`;
+    } else {
+      countries.push(rangeOf(labels, name, mainAudienceShareBand));
+    }
+  }
+  for (const band of audienceBands) {
+    if (band.dimension === "country") {
+      countries.push(
+        rangeOf(labels, labels.card.country(band.code), band.shareBand),
+      );
+    }
+  }
+  const ages = audienceBands
+    .filter((band) => band.dimension === "age")
+    .map((band) =>
+      rangeOf(
+        labels,
+        wordsOf(labels, "preview.age", band.code),
+        band.shareBand,
+      ),
+    );
+  const gender =
+    audienceGenderBand === null
+      ? null
+      : `${labels.card.text("preview.audienceGender")}${CARD_SEPARATOR}${wordsOf(labels, "preview.gender", audienceGenderBand)}`;
+  if (
+    countries.length === 0 &&
+    ages.length === 0 &&
+    mainCountry === null &&
+    gender === null
+  ) {
+    return null;
+  }
+  const main = networks.find((network) => network.isPrimary);
+  return {
+    network: main === undefined ? null : labels.card.network(main.networkCode),
+    countries,
+    mainCountry,
+    ages,
+    gender,
+  };
+}
+
+/**
+ * The visuals of C34 (E02b.1-S06 to S09, S43; A §3): every approved one of the card in the creator's order, its picture
+ * once read and the ground before, a visual the API did not serve gone and the others counted again. Each is a button
+ * named by its `alt`, as C34 is delivered (its twin of the backoffice stays equal, EC-RUH-04-1): « Visuel {n} : {légende} »,
+ * the moderated caption of the creator (no identity, RUH-T2), or the place of the visual when it has none.
+ */
+export function profileGalleryOf(
+  card: PreviewCard,
+  images: Readonly<Record<string, { contentType: string; data: string }>>,
+  failed: ReadonlySet<string>,
+  labels: SearchLabels,
+): { src: string; alt: string; caption?: string }[] {
+  const shown = card.visuals.filter((visual) => !failed.has(visual.id));
+  return shown.map((visual, index) => {
+    const image = images[visual.id];
+    const n = index + 1;
+    return {
+      src:
+        image === undefined
+          ? PENDING_VISUAL_SRC
+          : `data:${image.contentType};base64,${image.data}`,
+      alt:
+        visual.caption === null
+          ? labels.text("card.visual", {
+              n,
+              total: shown.length,
+              alias: card.alias,
+            })
+          : labels.text("profile.visual", { n, caption: visual.caption }),
+      ...(visual.caption === null ? {} : { caption: visual.caption }),
+    };
+  });
+}
+
 export function profileViewOf(
   profile: OpenedProfile,
   labels: SearchLabels,
-): { card: PreviewCard; reasons: string[]; vigilance: string | null } {
+  list: (items: string[]) => string = (items) => items.join(", "),
+): AnonymousProfileView {
   const drawn = cardOfProjection(
     profile.creator,
     labels.card,
     PROFILE_VISUALS_SHOWN,
   );
   const region = regionRowOf(profile.residenceRegion, labels);
+  const card =
+    region === null
+      ? drawn
+      : {
+          ...drawn,
+          profile: [...drawn.profile, region],
+          sections: {
+            ...drawn.sections,
+            summary: [...drawn.sections.summary, region],
+          },
+        };
+  const measuredAt =
+    profile.creator.networks.find((network) => network.isPrimary)
+      ?.figuresMeasuredAt ?? null;
+  const networks: ProfileNetwork[] = profile.creator.networks.map((network) => {
+    const name = labels.card.network(network.networkCode);
+    return {
+      code: network.networkCode,
+      name,
+      primary: network.isPrimary,
+      badges: network.badges.map((badge) =>
+        badgeOf(labels, badge.level, name, badge.since),
+      ),
+      figures: lineFiguresOf(drawn, network.networkCode, labels),
+      source:
+        drawn.networks.find((line) => line.code === network.networkCode)
+          ?.figures ?? "",
+    };
+  });
   return {
-    card:
-      region === null
-        ? drawn
-        : { ...drawn, profile: [...drawn.profile, region] },
+    card,
+    name: labels.card.text("alias.name", { alias: profile.creator.alias }),
+    title: profile.creator.headline,
+    headline: headlineOf(profile, labels),
+    summary: summaryOf(profile, labels, list),
+    keyFigures: keyFiguresOf(profile, labels),
+    figuresUpdated:
+      measuredAt === null
+        ? null
+        : labels.text("profile.figuresUpdated", {
+            date: labels.card.date(measuredAt),
+          }),
+    networks,
+    badgeNotice: networks.some((network) => network.badges.length > 0)
+      ? [
+          labels.verification("verif.advertiser.disclaimer"),
+          labels.verification("ownership.affirm.not.authenticity"),
+        ]
+      : [],
+    audience: audienceOf(profile, labels),
     reasons: reasonTextsOf(profile, labels),
     vigilance: vigilanceTextOf(profile, labels),
   };

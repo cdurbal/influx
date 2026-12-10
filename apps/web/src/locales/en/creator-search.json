@@ -208,7 +208,7 @@
     "open": "View profile",
     "back": "Search results",
     "title": "Anonymous profile",
-    "explain": "This is the profile as the platform shows it: no identity is visible before an introduction.",
+    "anonymous": "Anonymous profile: no identity is visible before an introduction.",
     "region": "Region of residence",
     "private": "Adding to your selection or asking for a selection does not tell any creator.",
     "loading": "Opening the profile…",
@@ -216,7 +216,34 @@
     "rateLimited": "You have opened many profiles today. Come back later, or ask the INFLUXX team for a selection.",
     "waitMinutes": "{count, plural, one {You can open another profile in about # minute.} other {You can open another profile in about # minutes.}}",
     "waitHours": "{count, plural, one {You can open another profile in about # hour.} other {You can open another profile in about # hours.}}",
-    "failed": "This profile cannot be opened right now."
+    "failed": "This profile cannot be opened right now.",
+    "visual": "Visual {n}: {caption}",
+    "showAllVisuals": "{count, plural, one {Show the visual} other {Show all # visuals}}",
+    "gallery": {
+      "title": "Portfolio · Profile {alias}",
+      "close": "Close the gallery"
+    },
+    "headline": "Creator · {topic} · {region}, {country}",
+    "headlineNoRegion": "Creator · {topic} · {country}",
+    "summary": {
+      "networks": "{count, plural, one {# network} other {# networks}}",
+      "collab": "{range} brand collaborations",
+      "collabNone": "No brand collaboration"
+    },
+    "keyFigures": "Key figures of the main network, {network}",
+    "metrics": {
+      "followers": "Followers",
+      "rhythm": "Rhythm",
+      "comments": "Comments",
+      "perPost": "per post",
+      "commentsPerPost": "comments per post"
+    },
+    "figuresUpdated": "Figures updated on {date}",
+    "audience": {
+      "network": "Network",
+      "countries": "Countries",
+      "ages": "Ages"
+    }
   },
   "lists": {
     "title": "My selections",
