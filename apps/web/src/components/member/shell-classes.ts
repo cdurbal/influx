@@ -34,9 +34,13 @@ export const HEADER_CLASSES = cn(
   "lg:static lg:h-auto lg:flex-col lg:items-start lg:justify-start lg:px-4 lg:pb-4 lg:pt-5",
 );
 
+/**
+ * The logotype. Under `breakpoint-header` it takes the size of the small text (14 px), so that
+ * INFLUXX, the role pill and the language hold on one line at 320 px; from it, 16 px.
+ */
 export const BRAND_LINK_CLASSES = cn(
   "inline-flex min-h-(--size-touch-target) items-center rounded-md",
-  "font-display text-md font-bold text-text-primary",
+  "font-display text-md font-bold text-text-primary max-header:text-sm",
 );
 
 /**
@@ -45,7 +49,8 @@ export const BRAND_LINK_CLASSES = cn(
  * 8 px so that the header holds on one line at 320 px, from it the pill is the mockups' (RUB-11,
  * E01.0-S04); from lg, under INFLUXX in the column head.
  */
-export const SPACE_NAME_CLASSES = "max-lg:mr-auto max-header:px-2";
+export const SPACE_NAME_CLASSES =
+  "max-lg:mr-auto max-header:px-2 whitespace-nowrap";
 
 /**
  * The language in the header, below lg only (from lg it sits in the foot of the column). Under
