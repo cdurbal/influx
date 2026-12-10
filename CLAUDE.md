@@ -203,8 +203,8 @@ suppression propagée à Brevo et Apollo. Référents : `expert-conformite-rgpd`
        (`pnpm --filter @influx/web exec playwright test <spec> --reporter=line`) ;
      - suite complète (`pnpm check`, puis `pnpm test:e2e`) : fin de jalon, avant une revue groupée
        ou `production`, nouvelle dépendance. En cas de doute, palier supérieur.
-   - **Push par lot** : 3 à 4 commits **hors type `docs`** (les commits `docs(...)` ne comptent
-     pas dans le seuil ; ils partent avec le prochain push), fin de jalon, avant une revue, à la demande du fondateur, au
+   - **Push par lot** : 3 à 4 commits **hors types `docs` et `test`** (les commits `docs(...)` et
+     `test(...)` ne comptent pas dans le seuil ; ils partent avec le prochain push), fin de jalon, avant une revue, à la demande du fondateur, au
      moins une fois par jour de travail ; la CI rejoue tout sur `main` (documentation seule :
      contrôles légers).
    - **Jalons (D77, amendée le 2026-11-13)** : `/lot-decoupe <N>` → `/jalon-prepare <id>` →
