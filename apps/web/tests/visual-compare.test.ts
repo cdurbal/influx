@@ -20,9 +20,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { CASE_FLOORS as APP_CASE_FLOORS } from "../e2e/visual/app-case-floors";
 import {
   expectedDifferences,
+  RENAME_CAUSES,
+  RENAME_DEVIATIONS,
   RUF_CAUSES,
   RUG_CAUSES,
   SUBMITTED_DEVIATIONS,
+  type SubmittedDeviation,
 } from "../e2e/visual/app-deviations";
 import { CASE_FLOORS as MOCKUP_CASE_FLOORS } from "../e2e/visual/case-floors";
 import {
@@ -798,7 +801,15 @@ describe("the couples mockup ↔ application", () => {
         // carry their identifier in the journal of 06b §7 with the founder's consent (rue-fiche invariant 13);
         // those of RUF and of RUG were granted at F1 by cause, so that their `why` is one of RUF_CAUSES or
         // RUG_CAUSES, and 06b §7 names that list and its number, never an identifier per difference (checked below).
-        if (deviation.id.startsWith("RUG-")) {
+        if (deviation.id.startsWith("RENAME-")) {
+          expect(deviation.id.startsWith(`RENAME-${id}-D`), deviation.id).toBe(
+            true,
+          );
+          expect(deviation.status, deviation.id).toBe("granted");
+          expect(Object.values(RENAME_CAUSES), deviation.id).toContain(
+            deviation.why,
+          );
+        } else if (deviation.id.startsWith("RUG-")) {
           expect(id, deviation.id).toMatch(/^E(07|08|12|18)\./);
           expect(deviation.status, deviation.id).toBe("granted");
           expect(Object.values(RUG_CAUSES), deviation.id).toContain(
@@ -903,6 +914,140 @@ describe("the couples mockup ↔ application", () => {
       [...new Set(deviations.map((deviation) => deviation.why))].sort(),
     ).toEqual([...new Set(Object.values(RUG_CAUSES))].sort());
     expect(journal).not.toMatch(/RUG-E\d{2}\.\d:[^\s]+-D\d/);
+  });
+
+  // The rename INFLUX → INFLUXX (9c4e4d21), granted as one cause by the founder on 2026-12-10 (option 1). The bounds are
+  // pinned here and stated in 06b §7: a couple or a difference beyond them goes back to the founder.
+  const RENAME_COUPLES_BOUND = 39;
+  const RENAME_DEVIATIONS_BOUND = 62;
+
+  /** What the grant of the rename forbids: a bound passed, another cause, another status, a couple that does not exist. */
+  function renameProblems(
+    rename: Readonly<Record<string, readonly SubmittedDeviation[]>>,
+  ): string[] {
+    const problems: string[] = [];
+    const couples = Object.keys(rename);
+    const deviations = Object.values(rename).flat();
+    if (couples.length > RENAME_COUPLES_BOUND) {
+      problems.push(
+        `${couples.length} couples beyond the bound of ${RENAME_COUPLES_BOUND}`,
+      );
+    }
+    if (deviations.length > RENAME_DEVIATIONS_BOUND) {
+      problems.push(
+        `${deviations.length} differences beyond the bound of ${RENAME_DEVIATIONS_BOUND}`,
+      );
+    }
+    for (const [id, each] of Object.entries(rename)) {
+      if (!(id in SUBMITTED_DEVIATIONS)) problems.push(`${id}: not a couple`);
+      for (const deviation of each) {
+        if (!deviation.id.startsWith(`RENAME-${id}-D`)) {
+          problems.push(`${deviation.id}: not an identifier of ${id}`);
+        }
+        if (deviation.status !== "granted") {
+          problems.push(`${deviation.id}: not granted`);
+        }
+        if (!Object.values(RENAME_CAUSES).includes(deviation.why as never)) {
+          problems.push(`${deviation.id}: not a cause of the rename`);
+        }
+      }
+    }
+    const used = new Set(deviations.map((deviation) => deviation.why));
+    for (const cause of Object.values(RENAME_CAUSES)) {
+      if (!used.has(cause)) problems.push("a cause of the rename is unused");
+    }
+    return problems;
+  }
+
+  it("keeps the differences of the rename granted as one cause: the list, its number and its bounds in 06b §7, pinned, no identifier per difference", () => {
+    const [, journal] = readFileSync(
+      path.resolve(
+        WEB_ROOT,
+        "../../docs/mvp/22-refonte-ux-ui/06b-ecarts-et-anomalies.md",
+      ),
+      "utf8",
+    ).split("## 7. Journal des écarts accordés");
+    const line = (journal ?? "")
+      .split("\n")
+      .find((each) => each.includes("`RENAME_CAUSES`"));
+    expect(line, "the line of 06b §7 that grants the rename").toBeDefined();
+    // « 62 écarts visuels en 1 cause (`RENAME_CAUSES`, … ) sur 39 couples »: the numbers of 06b §7 are the pinned bounds and
+    // the number of causes is the number of keys.
+    const stated =
+      /(\d+) écarts visuels en (\d+) cause \(`RENAME_CAUSES`[^|]*?sur (\d+) couples/.exec(
+        line ?? "",
+      );
+    expect(stated?.[2], "the number of causes in 06b §7").toBe(
+      String(Object.keys(RENAME_CAUSES).length),
+    );
+    expect(stated?.[1], "the bound of differences in 06b §7").toBe(
+      String(RENAME_DEVIATIONS_BOUND),
+    );
+    expect(stated?.[3], "the bound of couples in 06b §7").toBe(
+      String(RENAME_COUPLES_BOUND),
+    );
+    expect(renameProblems(RENAME_DEVIATIONS)).toEqual([]);
+    expect(Object.keys(RENAME_DEVIATIONS)).toHaveLength(RENAME_COUPLES_BOUND);
+    expect(Object.values(RENAME_DEVIATIONS).flat()).toHaveLength(
+      RENAME_DEVIATIONS_BOUND,
+    );
+    expect(journal).not.toMatch(/RENAME-E\d{2}\.\d:[^\s]+-D\d/);
+  });
+
+  it("goes red when the rename passes its bounds, takes another cause, another status or a couple of its own", () => {
+    const [couple, first] = Object.entries(RENAME_DEVIATIONS)[0] ?? [];
+    const sample = first?.[0];
+    if (couple === undefined || sample === undefined) {
+      throw new Error("no deviation of the rename");
+    }
+    const extra = (id: string): SubmittedDeviation => ({
+      ...sample,
+      id: `RENAME-${id}-D99`,
+    });
+    // One difference more on a couple that has some: past the bound of differences, not of couples.
+    expect(
+      renameProblems({
+        ...RENAME_DEVIATIONS,
+        [couple]: [...(RENAME_DEVIATIONS[couple] ?? []), extra(couple)],
+      }),
+    ).toEqual([
+      `${RENAME_DEVIATIONS_BOUND + 1} differences beyond the bound of ${RENAME_DEVIATIONS_BOUND}`,
+    ]);
+    // One couple more, which the rename does not touch: past both bounds.
+    const untouched = Object.keys(SUBMITTED_DEVIATIONS).find(
+      (id) => !(id in RENAME_DEVIATIONS),
+    );
+    expect(untouched, "a couple the rename does not touch").toBeDefined();
+    expect(
+      renameProblems({
+        ...RENAME_DEVIATIONS,
+        [untouched ?? ""]: [extra(untouched ?? "")],
+      }),
+    ).toEqual([
+      `${RENAME_COUPLES_BOUND + 1} couples beyond the bound of ${RENAME_COUPLES_BOUND}`,
+      `${RENAME_DEVIATIONS_BOUND + 1} differences beyond the bound of ${RENAME_DEVIATIONS_BOUND}`,
+    ]);
+    // Another cause, another status: the first difference of the couple replaced by an altered copy.
+    const rest = (RENAME_DEVIATIONS[couple] ?? []).slice(1);
+    expect(
+      renameProblems({
+        ...RENAME_DEVIATIONS,
+        [couple]: [
+          { ...sample, why: "Something else, not the label." },
+          ...rest,
+        ],
+      }),
+    ).toEqual([`${sample.id}: not a cause of the rename`]);
+    expect(
+      renameProblems({
+        ...RENAME_DEVIATIONS,
+        [couple]: [{ ...sample, status: "submitted" }, ...rest],
+      }),
+    ).toEqual([`${sample.id}: not granted`]);
+    // A couple that does not exist.
+    expect(
+      renameProblems({ ...RENAME_DEVIATIONS, "E99.9:nothing": [] }),
+    ).toContain("E99.9:nothing: not a couple");
   });
 
   it("refuses a line E..-S.. as identifier, a state other than the mockup's, a line of another screen", () => {

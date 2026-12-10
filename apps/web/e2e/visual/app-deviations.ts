@@ -6,7 +6,8 @@
 // profile wizard of a creator and of a brand, their review, « Mon profil » and a step changed alone) were granted at F1 of RUF
 // (2026-12-06, « oui à tout, écarts accordés, textes anglais validés ») by cause, not one by one: RUF_CAUSES, one line of
 // 06b §7 (RUFT-1), and those of RUG (RUG-02 to RUG-09: the campaign screens) at F1 of RUG (2026-12-10, « je valide la
-// recette ») the same way: RUG_CAUSES, one line of 06b §7 (RUGT-4). app.spec.ts requires
+// recette ») the same way: RUG_CAUSES, one line of 06b §7 (RUGT-4); the rename of the platform to INFLUXX (9c4e4d21) was
+// granted as one cause on 2026-12-10 (option 1): RENAME_CAUSES and RENAME_DEVIATIONS, one line of 06b §7. app.spec.ts requires
 // exactly these differences: a new one fails, and so does one that no longer shows (a fix removes its
 // entry; a consent writes it in 06b §7 and keeps it here, its status changed). Pure data, read by
 // app.spec.ts and tests/visual-compare.test.ts.
@@ -1029,10 +1030,13 @@ function rug(
   return { id, widths, lines, why: RUG_CAUSES[cause], status: "granted" };
 }
 
-/** The deviations of each couple of VISUAL_COUPLES, by its identifier. */
-export const SUBMITTED_DEVIATIONS: Readonly<
+/** The deviations of the couples of VISUAL_COUPLES, by couple identifier. */
+type DeviationsByCouple = Readonly<
   Record<string, readonly SubmittedDeviation[]>
-> = {
+>;
+
+/** The deviations of each couple of VISUAL_COUPLES, by its identifier, before those of the rename. */
+const BASE_DEVIATIONS: DeviationsByCouple = {
   "E01.0:marque-neuve": shellDeviations({
     title: "Profil : Brouillon",
     missing: true,
@@ -1053,7 +1057,6 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       widths: [375],
       lines: [
         "N2 E01.1-S01[0] <h1> y: 88 → 104 (16.00 px > 1 px)",
-        "N2 E01.1-S02[0] <h2> width: 343 → 199.890625 (143.11 px > 1 px)",
         "N2 E01.1-S02[0] <h2> y: 147.59375 → 179.59375 (32.00 px > 1 px)",
       ],
       why: "C02 (RUB): the head of a page is a flex column with a 16 px padding above and below its title, and the title sits in a row at the width of its text; the mockup's head has neither",
@@ -1065,7 +1068,6 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       lines: [
         "N2 E01.1-S01[0] <h1> width: 712.40625 → 83.890625 (628.52 px > 1 px)",
         "N2 E01.1-S01[0] <h1> y: 96.84375 → 112.84375 (16.00 px > 1 px)",
-        "N2 E01.1-S02[0] <h2> width: 712.40625 → 199.890625 (512.52 px > 1 px)",
         "N2 E01.1-S02[0] <h2> y: 156.4375 → 188.4375 (32.00 px > 1 px)",
       ],
       why: "C02 (RUB): the head of a page is a flex column with a 16 px padding above and below its title, and the title sits in a row at the width of its text; the mockup's head has neither",
@@ -1077,7 +1079,6 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       lines: [
         "N2 E01.1-S01[0] <h1> width: 768 → 97.875 (670.13 px > 1 px)",
         "N2 E01.1-S01[0] <h1> y: 44.390625 → 60.390625 (16.00 px > 1 px)",
-        "N2 E01.1-S02[0] <h2> width: 768 → 199.890625 (568.11 px > 1 px)",
         "N2 E01.1-S02[0] <h2> y: 124.578125 → 156.578125 (32.00 px > 1 px)",
       ],
       why: "C02 (RUB): the head of a page is a flex column with a 16 px padding above and below its title, and the title sits in a row at the width of its text; the mockup's head has neither",
@@ -1089,7 +1090,6 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       lines: [
         "N2 E01.1-S01[0] <h1> width: 768 → 97.875 (670.13 px > 1 px)",
         "N2 E01.1-S01[0] <h1> y: 47.984375 → 63.984375 (16.00 px > 1 px)",
-        "N2 E01.1-S02[0] <h2> width: 768 → 199.890625 (568.11 px > 1 px)",
         "N2 E01.1-S02[0] <h2> y: 128.171875 → 160.171875 (32.00 px > 1 px)",
       ],
       why: "C02 (RUB): the head of a page is a flex column with a 16 px padding above and below its title, and the title sits in a row at the width of its text; the mockup's head has neither",
@@ -1100,7 +1100,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       widths: [375, 768, 1280, 1440],
       lines: [
         'N1 guide: aria line 11: "    - listitem:" → "    - listitem: Verrouillée Faire valider votre profil Après le profil complet. Il est ensuite examiné par l\'équipe INFLUXX."',
-        'N1 guide: aria line 12: "      - text: Faire valider votre profil Après le profil complet. Examen par l\'équipe INFLUXX sous 8 heures ouvrées." → null',
+        'N1 guide: aria line 12: "      - text: Faire valider votre profil Après le profil complet. Examen par l\'équipe INFLUX sous 8 heures ouvrées." → null',
         'N1 guide: aria line 13: "    - listitem:" → null',
         'N1 guide: aria line 14: "      - text: Préparer votre première campagne Possible dès maintenant. Le brouillon s\'enregistre au fur et à mesure ; il part en validation une fois votre profil publié." → null',
         'N1 guide: aria line 15: "      - link \\"Créer un brouillon\\":" → null',
@@ -2125,13 +2125,13 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 main: aria line 18: "      - text: L\'adresse est-elle exacte ? {variable} ·" → "      - listitem:"',
         'N1 main: aria line 19: "      - link \\"Corriger mon adresse\\":" → "        - text: L\'adresse est-elle exacte ? {variable}"',
         'N1 main: aria line 20: "        - /url: {variable}" → "        - button \\"Corriger mon adresse\\""',
-        'N1 main: aria line 21: "    - listitem: \\"Toujours rien au bout de 2 minutes : signalez-le à l\'équipe INFLUXX.\\"" → "      - listitem: \\"Toujours rien au bout de 2 minutes : signalez-le à l\'équipe INFLUXX.\\""',
+        'N1 main: aria line 21: "    - listitem: \\"Toujours rien au bout de 2 minutes : signalez-le à l\'équipe INFLUX.\\"" → "      - listitem: \\"Toujours rien au bout de 2 minutes : signalez-le à l\'équipe INFLUXX.\\""',
         'N1 main: aria line 22: "  - text: Une autre adresse e-mail, où vous répondre" → "    - text: Une autre adresse e-mail, où vous répondre"',
         'N1 main: aria line 23: "  - textbox \\"Une autre adresse e-mail, où vous répondre\\"" → "    - textbox \\"Une autre adresse e-mail, où vous répondre\\""',
         'N1 main: aria line 24: "  - text: Précisions (facultatif)" → "    - text: Précisions (facultatif, 500 caractères au plus)"',
         'N1 main: aria line 25: "  - textbox \\"Précisions (facultatif)\\"" → "    - textbox \\"Précisions (facultatif, 500 caractères au plus)\\""',
         'N1 main: aria line 26: "  - button \\"Signaler que je ne reçois pas le code\\"" → "    - button \\"Signaler que je ne reçois pas le code\\""',
-        'N1 main: aria line 27: "  - paragraph: Un commercial INFLUXX vous répondra à cette autre adresse. Ce formulaire ne donne jamais accès à un compte et ne délivre aucun code." → "    - paragraph: Un commercial INFLUXX vous répondra à cette autre adresse. Ce formulaire ne donne jamais accès à un compte et ne délivre aucun code."',
+        'N1 main: aria line 27: "  - paragraph: Un commercial INFLUX vous répondra à cette autre adresse. Ce formulaire ne donne jamais accès à un compte et ne délivre aucun code." → "    - paragraph: Un commercial INFLUXX vous répondra à cette autre adresse. Ce formulaire ne donne jamais accès à un compte et ne délivre aucun code."',
         'N1 zones: banner | main → banner | main | region "Phrase de correspondance, à retrouver dans l\'e-mail" | region "Vous ne recevez pas le code ?"',
         "N2 E11.4-S13[0] <div> height: 600.09375 → 621.78125 (21.69 px > 1 px)",
         "N2 E11.4-S13[0] <div> tag: div → section",
@@ -2148,13 +2148,13 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 main: aria line 18: "      - text: L\'adresse est-elle exacte ? {variable} ·" → "      - listitem:"',
         'N1 main: aria line 19: "      - link \\"Corriger mon adresse\\":" → "        - text: L\'adresse est-elle exacte ? {variable}"',
         'N1 main: aria line 20: "        - /url: {variable}" → "        - button \\"Corriger mon adresse\\""',
-        'N1 main: aria line 21: "    - listitem: \\"Toujours rien au bout de 2 minutes : signalez-le à l\'équipe INFLUXX.\\"" → "      - listitem: \\"Toujours rien au bout de 2 minutes : signalez-le à l\'équipe INFLUXX.\\""',
+        'N1 main: aria line 21: "    - listitem: \\"Toujours rien au bout de 2 minutes : signalez-le à l\'équipe INFLUX.\\"" → "      - listitem: \\"Toujours rien au bout de 2 minutes : signalez-le à l\'équipe INFLUXX.\\""',
         'N1 main: aria line 22: "  - text: Une autre adresse e-mail, où vous répondre" → "    - text: Une autre adresse e-mail, où vous répondre"',
         'N1 main: aria line 23: "  - textbox \\"Une autre adresse e-mail, où vous répondre\\"" → "    - textbox \\"Une autre adresse e-mail, où vous répondre\\""',
         'N1 main: aria line 24: "  - text: Précisions (facultatif)" → "    - text: Précisions (facultatif, 500 caractères au plus)"',
         'N1 main: aria line 25: "  - textbox \\"Précisions (facultatif)\\"" → "    - textbox \\"Précisions (facultatif, 500 caractères au plus)\\""',
         'N1 main: aria line 26: "  - button \\"Signaler que je ne reçois pas le code\\"" → "    - button \\"Signaler que je ne reçois pas le code\\""',
-        'N1 main: aria line 27: "  - paragraph: Un commercial INFLUXX vous répondra à cette autre adresse. Ce formulaire ne donne jamais accès à un compte et ne délivre aucun code." → "    - paragraph: Un commercial INFLUXX vous répondra à cette autre adresse. Ce formulaire ne donne jamais accès à un compte et ne délivre aucun code."',
+        'N1 main: aria line 27: "  - paragraph: Un commercial INFLUX vous répondra à cette autre adresse. Ce formulaire ne donne jamais accès à un compte et ne délivre aucun code." → "    - paragraph: Un commercial INFLUXX vous répondra à cette autre adresse. Ce formulaire ne donne jamais accès à un compte et ne délivre aucun code."',
         'N1 zones: banner | main → banner | main | region "Phrase de correspondance, à retrouver dans l\'e-mail" | region "Vous ne recevez pas le code ?"',
         "N2 E11.4-S13[0] <div> height: 581.5 → 603.1875 (21.69 px > 1 px)",
         "N2 E11.4-S13[0] <div> tag: div → section",
@@ -2216,8 +2216,8 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 main: aria line 25: "      - text: Particulier" → null',
         'N1 main: aria line 26: "      - radio \\"Professionnel (société, entreprise individuelle, agence)\\" [checked]" → null',
         'N1 main: aria line 27: "      - text: Professionnel (société, entreprise individuelle, agence)" → null',
-        'N1 main: aria line 29: "    - checkbox \\"Je certifie avoir 18 ans ou plus. Les personnes de moins de 18 ans ne peuvent pas utiliser INFLUXX.\\"" → null',
-        'N1 main: aria line 30: "    - text: Je certifie avoir 18 ans ou plus. Les personnes de moins de 18 ans ne peuvent pas utiliser INFLUXX." → null',
+        'N1 main: aria line 29: "    - checkbox \\"Je certifie avoir 18 ans ou plus. Les personnes de moins de 18 ans ne peuvent pas utiliser INFLUX.\\"" → null',
+        'N1 main: aria line 30: "    - text: Je certifie avoir 18 ans ou plus. Les personnes de moins de 18 ans ne peuvent pas utiliser INFLUX." → null',
       ],
     },
     {
@@ -2229,9 +2229,8 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       cause: "consent",
       widths: [375, 768, 1280, 1440],
       lines: [
-        'N1 main: aria line 35: "    - checkbox \\"J\'accepte que mes coordonnées professionnelles soient enregistrées dans Brevo et Apollo.io, les outils d\'INFLUXX, pour recevoir les e-mails commerciaux d\'INFLUXX destinés aux marques et être contacté par un commercial. Vous pourrez retirer cet accord à tout moment depuis votre espace.\\"" → "    - separator"',
-        "N1 main: aria line 36: \"    - text: J'accepte que mes coordonnées professionnelles soient enregistrées dans Brevo et Apollo.io, les outils d'INFLUXX, pour recevoir les e-mails commerciaux d'INFLUXX destinés aux marques et être contacté par un commercial. Vous pourrez retirer cet accord à tout moment depuis votre espace.\" → \"    - checkbox \\\"J'accepte que mes coordonnées professionnelles soient enregistrées dans Brevo et Apollo.io, les outils d'INFLUXX, pour recevoir les e-mails commerciaux d'INFLUXX destinés aux marques et être contacté à des fins de prospection commerciale. Cet accord est requis pour créer un compte ; je pourrai le retirer à tout moment depuis mon espace.\\\"\"",
-        "N1 main: aria line 37: null → \"    - text: J'accepte que mes coordonnées professionnelles soient enregistrées dans Brevo et Apollo.io, les outils d'INFLUXX, pour recevoir les e-mails commerciaux d'INFLUXX destinés aux marques et être contacté à des fins de prospection commerciale. Cet accord est requis pour créer un compte ; je pourrai le retirer à tout moment depuis mon espace.\"",
+        'N1 main: aria line 35: "    - checkbox \\"J\'accepte que mes coordonnées professionnelles soient enregistrées dans Brevo et Apollo.io, les outils d\'INFLUX, pour recevoir les e-mails commerciaux d\'INFLUX destinés aux marques et être contacté par un commercial. Vous pourrez retirer cet accord à tout moment depuis votre espace.\\"" → "    - separator"',
+        "N1 main: aria line 36: \"    - text: J'accepte que mes coordonnées professionnelles soient enregistrées dans Brevo et Apollo.io, les outils d'INFLUX, pour recevoir les e-mails commerciaux d'INFLUX destinés aux marques et être contacté par un commercial. Vous pourrez retirer cet accord à tout moment depuis votre espace.\" → \"    - checkbox \\\"J'accepte que mes coordonnées professionnelles soient enregistrées dans Brevo et Apollo.io, les outils d'INFLUXX, pour recevoir les e-mails commerciaux d'INFLUXX destinés aux marques et être contacté à des fins de prospection commerciale. Cet accord est requis pour créer un compte ; je pourrai le retirer à tout moment depuis mon espace.\\\"\"",
       ],
     },
     {
@@ -2400,9 +2399,8 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       widths: [375, 768, 1280, 1440],
       lines: [
         'N1 main: aria line 29: null → "    - paragraph: Choisissez votre pays."',
-        'N1 main: aria line 41: "    - checkbox \\"Je certifie avoir 18 ans ou plus. Les personnes de moins de 18 ans ne peuvent pas utiliser INFLUXX.\\"" → "    - checkbox \\"Je certifie avoir 18 ans ou plus. Les personnes de moins de 18 ans ne peuvent pas utiliser INFLUXX.\\" [invalid]"',
+        'N1 main: aria line 41: "    - checkbox \\"Je certifie avoir 18 ans ou plus. Les personnes de moins de 18 ans ne peuvent pas utiliser INFLUX.\\"" → "    - checkbox \\"Je certifie avoir 18 ans ou plus. Les personnes de moins de 18 ans ne peuvent pas utiliser INFLUXX.\\" [invalid]"',
         'N1 main: aria line 43: null → "    - paragraph: Vous devez certifier avoir 18 ans ou plus pour créer un compte créateur."',
-        'N1 main: aria line 49: null → "    - paragraph: Pour créer votre compte, vous devez accepter que vos coordonnées soient enregistrées dans nos outils Brevo et Apollo.io. Vous pourrez retirer cet accord à tout moment depuis votre espace."',
       ],
     },
     {
@@ -2430,9 +2428,8 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       cause: "consent",
       widths: [375, 768, 1280, 1440],
       lines: [
-        'N1 main: aria line 47: "    - checkbox \\"J\'accepte que mes coordonnées soient enregistrées dans Brevo et Apollo.io, les outils d\'INFLUXX, pour recevoir les e-mails commerciaux d\'INFLUXX destinés aux créateurs et être contacté par un commercial. Vous pourrez retirer cet accord à tout moment depuis votre espace.\\"" → "    - separator"',
-        "N1 main: aria line 48: \"    - text: J'accepte que mes coordonnées soient enregistrées dans Brevo et Apollo.io, les outils d'INFLUXX, pour recevoir les e-mails commerciaux d'INFLUXX destinés aux créateurs et être contacté par un commercial. Vous pourrez retirer cet accord à tout moment depuis votre espace.\" → \"    - checkbox \\\"J'accepte que mes coordonnées soient enregistrées dans Brevo et Apollo.io, les outils d'INFLUXX, pour recevoir les e-mails commerciaux d'INFLUXX destinés aux créateurs et être contacté à des fins de prospection commerciale. Cet accord est requis pour créer un compte ; je pourrai le retirer à tout moment depuis mon espace.\\\" [invalid]\"",
-        "N1 main: aria line 49: null → \"    - text: J'accepte que mes coordonnées soient enregistrées dans Brevo et Apollo.io, les outils d'INFLUXX, pour recevoir les e-mails commerciaux d'INFLUXX destinés aux créateurs et être contacté à des fins de prospection commerciale. Cet accord est requis pour créer un compte ; je pourrai le retirer à tout moment depuis mon espace.\"",
+        'N1 main: aria line 47: "    - checkbox \\"J\'accepte que mes coordonnées soient enregistrées dans Brevo et Apollo.io, les outils d\'INFLUX, pour recevoir les e-mails commerciaux d\'INFLUX destinés aux créateurs et être contacté par un commercial. Vous pourrez retirer cet accord à tout moment depuis votre espace.\\"" → "    - separator"',
+        "N1 main: aria line 48: \"    - text: J'accepte que mes coordonnées soient enregistrées dans Brevo et Apollo.io, les outils d'INFLUX, pour recevoir les e-mails commerciaux d'INFLUX destinés aux créateurs et être contacté par un commercial. Vous pourrez retirer cet accord à tout moment depuis votre espace.\" → \"    - checkbox \\\"J'accepte que mes coordonnées soient enregistrées dans Brevo et Apollo.io, les outils d'INFLUXX, pour recevoir les e-mails commerciaux d'INFLUXX destinés aux créateurs et être contacté à des fins de prospection commerciale. Cet accord est requis pour créer un compte ; je pourrai le retirer à tout moment depuis mon espace.\\\" [invalid]\"",
       ],
     },
     {
@@ -4564,7 +4561,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       [375, 768, 1280, 1440],
       [
         'N1 page: aria line 10: "  - text: Propriété" → "  - paragraph: Propriété"',
-        'N1 page: aria line 11: "  - text: Compte vérifié · le {variable} INFLUXX a constaté que ce compte appartient au créateur inscrit. Audience" → "  - text: Compte vérifié — Instagram, le {variable}"',
+        'N1 page: aria line 11: "  - text: Compte vérifié · le {variable} INFLUX a constaté que ce compte appartient au créateur inscrit. Audience" → "  - text: Compte vérifié — Instagram, le {variable}"',
         'N1 page: aria line 12: "  - text: À rafraîchir Audience vérifiée le {variable}. Elle reste affichée avec sa date jusqu\'au {variable} ; déposez une capture récente pour la conserver. La preuve de propriété n\'est pas redemandée." → "  - paragraph: INFLUXX a constaté que ce compte appartient au créateur inscrit."',
         'N1 page: aria line 13: "  - link \\"Rafraîchir mon audience\\":" → "  - paragraph: Audience"',
         'N1 page: aria line 14: "    - /url: {variable}" → "  - text: Audience vérifiée le {variable} — vérification à rafraîchir."',
@@ -4591,7 +4588,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       "",
       [375, 768, 1280, 1440],
       [
-        "N1 page: aria line 29: \"- paragraph: \\\"Ce qu'une marque lit à côté d'un badge : « Ce badge indique qu'un chiffre a été constaté sur pièce par INFLUXX à la date affichée. Il ne garantit ni l'authenticité des abonnés, ni les résultats d'une collaboration. »\\\"\" → \"- paragraph: \\\"Ce qu'une marque lit à côté d'un badge : « Ce badge indique qu'un chiffre a été constaté sur pièce par INFLUXX à la date affichée. Il ne garantit ni l'authenticité des abonnés, ni les résultats d'une campagne. »\\\"\"",
+        "N1 page: aria line 29: \"- paragraph: \\\"Ce qu'une marque lit à côté d'un badge : « Ce badge indique qu'un chiffre a été constaté sur pièce par INFLUX à la date affichée. Il ne garantit ni l'authenticité des abonnés, ni les résultats d'une collaboration. »\\\"\" → \"- paragraph: \\\"Ce qu'une marque lit à côté d'un badge : « Ce badge indique qu'un chiffre a été constaté sur pièce par INFLUXX à la date affichée. Il ne garantit ni l'authenticité des abonnés, ni les résultats d'une campagne. »\\\"\"",
       ],
     ),
     rui(
@@ -4689,14 +4686,8 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E14.1-S02[0] <p> y: 119 → 180.53125 (61.53 px > 1 px)",
         "N2 E14.1-S03[0] <div> y: 225.390625 → 302.921875 (77.53 px > 1 px)",
         "N2 E14.1-S04[0] <h2> y: 424.828125 → 495.609375 (70.78 px > 1 px)",
-        "N2 E14.1-S04[1] <h2> y: 900 → 983.0625 (83.06 px > 1 px)",
-        "N2 E14.1-S04[2] <h2> y: 1356.578125 → 1481.140625 (124.56 px > 1 px)",
         "N2 E14.1-S05[0] <span> y: 506.203125 → 572.984375 (66.78 px > 1 px)",
-        "N2 E14.1-S07[0] <span> y: 981.375 → 1060.4375 (79.06 px > 1 px)",
-        "N2 E14.1-S08[0] <a> y: 1489.328125 → 1609.890625 (120.56 px > 1 px)",
         "N2 E14.1-S09[0] <span> y: 654.859375 → 703.640625 (48.78 px > 1 px)",
-        "N2 E14.1-S10[0] <span> y: 1244.203125 → 1368.765625 (124.56 px > 1 px)",
-        "N2 E14.1-S11[0] <p> y: 1555.015625 → 1697.890625 (142.88 px > 1 px)",
       ],
     ),
     rui(
@@ -4799,7 +4790,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       "",
       [375, 768, 1280, 1440],
       [
-        'N1 page: aria line 5: "  - text: Propriété Pas encore vérifié. Un agent INFLUXX constate que ce compte vous appartient en lisant un code sur votre profil public." → "  - paragraph: Propriété"',
+        'N1 page: aria line 5: "  - text: Propriété Pas encore vérifié. Un agent INFLUX constate que ce compte vous appartient en lisant un code sur votre profil public." → "  - paragraph: Propriété"',
         'N1 page: aria line 6: "  - link \\"Faire vérifier ce compte\\":" → "  - paragraph: Pas encore vérifié. Un agent INFLUXX constate que ce compte vous appartient en lisant un code sur votre profil public."',
         'N1 page: aria line 7: "    - /url: {variable}" → "  - button \\"Faire vérifier ce compte pour Instagram\\""',
         'N1 page: aria line 8: "  - text: Audience L\'audience se vérifie une fois la propriété du compte constatée sur ce réseau." → "  - paragraph: Audience"',
@@ -4812,7 +4803,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       [375, 768, 1280, 1440],
       [
         "N1 page: aria line 10: null → \"- paragraph: \\\"Ce qu'une marque lit à côté d'un badge : « Ce badge indique qu'un chiffre a été constaté sur pièce par INFLUXX à la date affichée. Il ne garantit ni l'authenticité des abonnés, ni les résultats d'une campagne. »\\\"\"",
-        "N1 page: aria line 9: \"- paragraph: \\\"Ce qu'une marque lit à côté d'un badge : « Ce badge indique qu'un chiffre a été constaté sur pièce par INFLUXX à la date affichée. Il ne garantit ni l'authenticité des abonnés, ni les résultats d'une collaboration. »\\\"\" → \"  - paragraph: L'audience se vérifie une fois la propriété du compte constatée sur ce réseau.\"",
+        "N1 page: aria line 9: \"- paragraph: \\\"Ce qu'une marque lit à côté d'un badge : « Ce badge indique qu'un chiffre a été constaté sur pièce par INFLUX à la date affichée. Il ne garantit ni l'authenticité des abonnés, ni les résultats d'une collaboration. »\\\"\" → \"  - paragraph: L'audience se vérifie une fois la propriété du compte constatée sur ce réseau.\"",
       ],
     ),
     rui(
@@ -4908,7 +4899,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 10: "    - listitem:" → "    - listitem: Qu\'il a été constaté par un agent INFLUXX nommé. Son nom reste interne."',
         'N1 page: aria line 11: "      - text: \\"Constaté sur pièce : l\'agent lit le code sur votre profil public.\\"" → "    - listitem: \\"Qu\'il a été constaté à une date donnée, depuis une source donnée : la date s\'affiche à côté du badge.\\""',
         'N1 page: aria line 12: "    - listitem:" → null',
-        'N1 page: aria line 13: "      - text: Par un agent INFLUXX nommé ; son nom reste interne." → null',
+        'N1 page: aria line 13: "      - text: Par un agent INFLUX nommé ; son nom reste interne." → null',
         'N1 page: aria line 14: "    - listitem:" → null',
         'N1 page: aria line 15: "      - text: À une date, affichée à côté du badge." → null',
         'N1 page: aria line 18: "    - listitem:" → "    - listitem: INFLUXX ne se prononce pas sur l\'authenticité des abonnés."',
@@ -5036,7 +5027,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       "",
       [375, 768, 1280, 1440],
       [
-        'N1 page: aria line 32: "- paragraph: INFLUXX ne vous demandera jamais votre mot de passe, ni un accès à votre compte, ni un code reçu par message." → "- text: INFLUXX ne vous demandera jamais votre mot de passe, ni un accès à votre compte, ni un code reçu par message."',
+        'N1 page: aria line 32: "- paragraph: INFLUX ne vous demandera jamais votre mot de passe, ni un accès à votre compte, ni un code reçu par message." → "- text: INFLUXX ne vous demandera jamais votre mot de passe, ni un accès à votre compte, ni un code reçu par message."',
         "N1 page: icons: chevron-left,check,check,check,check,x,x,shield-check,chevron-right → chevron-left,check,check,check,check,x,x,x,x,x,copy,info,chevron-right,badge-check",
       ],
     ),
@@ -5126,8 +5117,6 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E14.2-S04[2] <li> x: 51.796875 → 27.796875 (24.00 px > 1 px)",
         "N2 E14.2-S04[2] <li> y: 651 → 796.71875 (145.72 px > 1 px)",
         "N2 E14.2-S05[0] <div> y: 738.375 → 882.40625 (144.03 px > 1 px)",
-        "N2 E14.2-S06[0] <summary> y: 843.0625 → 954.09375 (111.03 px > 1 px)",
-        "N2 E14.2-S07[0] <a> y: 931.0625 → 1213.546875 (282.48 px > 1 px)",
       ],
     ),
     rui(
@@ -5231,11 +5220,11 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       [375, 768, 1280, 1440],
       [
         'N1 page: aria line 10: "  - paragraph: \\"Gardez le code dans votre biographie jusqu\'à notre réponse : vous pourrez le retirer dès que le constat est enregistré.\\"" → "- paragraph: Ce code est valable jusqu\'au {variable}."',
-        'N1 page: aria line 11: "- paragraph: INFLUXX ne vous demandera jamais votre mot de passe, ni un accès à votre compte, ni un code reçu par message." → "- paragraph: \\"Où le coller : dans la biographie de votre profil TikTok.\\""',
+        'N1 page: aria line 11: "- paragraph: INFLUX ne vous demandera jamais votre mot de passe, ni un accès à votre compte, ni un code reçu par message." → "- paragraph: \\"Où le coller : dans la biographie de votre profil TikTok.\\""',
         'N1 page: aria line 12: null → "- paragraph: Laissez le code dans votre biographie jusqu\'à ce que le constat soit enregistré. Vous pourrez alors le retirer."',
         'N1 page: aria line 12: null → "- text: INFLUXX ne vous demandera jamais votre mot de passe, ni un accès à votre compte, ni un code reçu par message."',
         'N1 page: aria line 14: null → "- button \\"Annuler la demande\\""',
-        'N1 page: aria line 5: "- paragraph: Votre demande est envoyée. Un agent INFLUXX va lire le code sur votre profil public ; nous répondons sous 1 jour ouvré." → "- text: Demande envoyée. Un agent INFLUXX vérifiera votre compte."',
+        'N1 page: aria line 5: "- paragraph: Votre demande est envoyée. Un agent INFLUX va lire le code sur votre profil public ; nous répondons sous 1 jour ouvré." → "- text: Demande envoyée. Un agent INFLUXX vérifiera votre compte."',
         'N1 page: aria line 6: "- region \\"Votre code\\":" → "- paragraph: Demande en cours depuis le {variable}"',
         'N1 page: aria line 7: "  - heading \\"Votre code\\" [level=2]" → "- paragraph: Votre demande est en cours d\'examen."',
         'N1 page: aria line 8: "  - text: {variable}" → "- code: {variable}"',
@@ -5298,7 +5287,6 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         "N2 E14.2-S03[0] <div> y: 374.390625 → 398.125 (23.73 px > 1 px)",
         "N2 E14.2-S05[0] <div> y: 536.765625 → 611.984375 (75.22 px > 1 px)",
         "N2 E14.2-S08[0] <div> y: 211.21875 → 259.0625 (47.84 px > 1 px)",
-        "N2 E14.2-S09[0] <a> y: 616.453125 → 683.671875 (67.22 px > 1 px)",
       ],
     ),
     rui(
@@ -5532,19 +5520,6 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       [
         'N1 page: aria line 41: null → "- button \\"Annuler la demande\\""',
         "N2 E14.3-S06[0] <button> box-shadow: color(srgb 0.113725 0.839216 0.541176 / 0.25) 0px 4px 14px 0px → rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, color(srgb 0.113725 0.839216 0.541176 / 0.25) 0px 4px 14px 0px",
-      ],
-    ),
-    rui03(
-      "flow",
-      "",
-      [375],
-      [
-        "N2 E14.3-S03[0] <h3> y: 510.734375 → 1726.4375 (1215.70 px > 1 px)",
-        "N2 E14.3-S03[1] <h3> y: 655.171875 → 1812 (1156.83 px > 1 px)",
-        "N2 E14.3-S04[0] <li> y: 936 → 2498.109375 (1562.11 px > 1 px)",
-        "N2 E14.3-S04[1] <li> y: 1005.28125 → 2609.484375 (1604.20 px > 1 px)",
-        "N2 E14.3-S05[0] <button> y: 1174.4375 → 2814.921875 (1640.48 px > 1 px)",
-        "N2 E14.3-S06[0] <button> y: 1253.234375 → 2937.09375 (1683.86 px > 1 px)",
       ],
     ),
     rui03(
@@ -5941,7 +5916,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 14: "- term: Pays principal" → null',
         'N1 page: aria line 15: "- definition: France, 62 %" → null',
         'N1 page: aria line 16: "- paragraph: Valable jusqu\'au {variable}. Nous vous prévenons 15 jours avant, par e-mail et ici." → null',
-        'N1 page: aria line 7: "- paragraph: Chiffres constatés par INFLUXX sur le tableau de bord Instagram, période du 26 oct. au {variable}. INFLUXX ne se prononce pas sur l\'authenticité des abonnés." → "- paragraph: Chiffres constatés par INFLUXX sur le tableau de bord Instagram, période du {variable} au {variable}. INFLUXX ne se prononce pas sur l\'authenticité des abonnés."',
+        'N1 page: aria line 7: "- paragraph: Chiffres constatés par INFLUX sur le tableau de bord Instagram, période du 26 oct. au {variable}. INFLUX ne se prononce pas sur l\'authenticité des abonnés." → "- paragraph: Chiffres constatés par INFLUXX sur le tableau de bord Instagram, période du {variable} au {variable}. INFLUXX ne se prononce pas sur l\'authenticité des abonnés."',
         'N1 page: aria line 8: "- term: Abonnés" → "- paragraph: Ce badge arrive à échéance le {variable}. Vous pourrez alors déposer une capture récente pour le conserver."',
         'N1 page: aria line 9: "- definition: \\"47 900 Déclaré par vous : 48 200\\"" → "- link \\"Revenir à mes vérifications\\":"',
       ],
@@ -6696,7 +6671,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       "",
       [375, 768, 1280, 1440],
       [
-        'N1 page: aria line 10: "  - text: Marque vérifiée par INFLUXX {variable} ouvertes 11–{variable} sur INFLUXX depuis" → "  - term: campagnes ouvertes"',
+        'N1 page: aria line 10: "  - text: Marque vérifiée par INFLUX {variable} ouvertes 11–{variable} sur INFLUX depuis" → "  - term: campagnes ouvertes"',
         'N1 page: aria line 11: "- region \\"Ce qui vous concerne\\":" → "  - definition: \\"2\\""',
         'N1 page: aria line 12: "  - heading \\"Ce qui vous concerne\\" [level=2]" → "  - term: Taille"',
         'N1 page: aria line 13: "  - list:" → "  - definition: 11 à {variable}"',
@@ -6705,7 +6680,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 16: "    - listitem:" → null',
         'N1 page: aria line 17: "      - text: Elle vise une audience en Belgique Le pays principal de votre audience." → null',
         'N1 page: aria line 18: "    - listitem:" → null',
-        'N1 page: aria line 19: "      - text: Marque vérifiée INFLUXX a constaté son immatriculation et son site." → null',
+        'N1 page: aria line 19: "      - text: Marque vérifiée INFLUX a constaté son immatriculation et son site." → null',
         'N1 page: aria line 20: "  - paragraph:" → null',
         'N1 page: aria line 21: "    - text: Ces points comparent la marque à votre profil ; ce n\'est pas un score." → null',
         "N2 E05b.1-S07[0] <div> tag: div → dl",
@@ -6846,7 +6821,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       [
         'N1 page: aria line 59: "  - text: {variable} ouvertes" → "  - paragraph: {variable} ouvertes"',
         'N1 page: aria line 60: "  - paragraph: \\"La plus proche : candidatures avant le {variable}\\"" → "  - paragraph: \\"La plus proche : candidatures avant le {variable}.\\""',
-        'N1 page: aria line 63: "  - paragraph: \\"Vous ne contactez pas la marque directement : votre commercial INFLUXX vous propose aux campagnes qui vous correspondent.\\"" → "  - paragraph: \\"Vous ne contactez pas la marque directement : votre commercial INFLUXX organise la mise en relation.\\""',
+        'N1 page: aria line 63: "  - paragraph: \\"Vous ne contactez pas la marque directement : votre commercial INFLUX vous propose aux campagnes qui vous correspondent.\\"" → "  - paragraph: \\"Vous ne contactez pas la marque directement : votre commercial INFLUXX organise la mise en relation.\\""',
         "N2 E05b.1-S25[0] <span> tag: span → p",
         "N2 E05b.1-S26[0] <a> box-shadow: color(srgb 0.113725 0.839216 0.541176 / 0.25) 0px 4px 14px 0px → rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, color(srgb 0.113725 0.839216 0.541176 / 0.25) 0px 4px 14px 0px",
       ],
@@ -7131,7 +7106,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 30: "    - radio \\"Plus de 20\\"" → null',
         'N1 page: aria line 31: "    - text: Plus de 20" → null',
         'N1 page: aria line 32: "  - paragraph:" → null',
-        'N1 page: aria line 33: "    - text: Visible uniquement par vous et l\'équipe INFLUXX" → null',
+        'N1 page: aria line 33: "    - text: Visible uniquement par vous et l\'équipe INFLUX" → null',
         'N1 page: aria line 34: "  - text: Prénom légal" → null',
         'N1 page: aria line 35: "  - textbox \\"Prénom légal\\": Léa" → null',
         'N1 page: aria line 36: "  - text: Nom légal" → null',
@@ -7163,7 +7138,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 32: "    - radio \\"Plus de 20\\"" → null',
         'N1 page: aria line 33: "    - text: Plus de 20" → null',
         'N1 page: aria line 34: "  - paragraph:" → null',
-        'N1 page: aria line 35: "    - text: Visible uniquement par vous et l\'équipe INFLUXX" → null',
+        'N1 page: aria line 35: "    - text: Visible uniquement par vous et l\'équipe INFLUX" → null',
         'N1 page: aria line 36: "  - text: Prénom légal" → null',
         'N1 page: aria line 37: "  - textbox \\"Prénom légal\\": Léa" → null',
         'N1 page: aria line 38: "  - text: Nom légal" → null',
@@ -10452,7 +10427,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       "review",
       [768, 1280, 1440],
       [
-        'N1 page: aria line 13: "  - paragraph: Relisez vos réponses. Un commercial INFLUXX relit votre profil avant de le publier, sous 1 jour ouvré." → "  - paragraph: Relisez vos réponses. Un commercial INFLUXX relit votre profil avant de le publier."',
+        'N1 page: aria line 13: "  - paragraph: Relisez vos réponses. Un commercial INFLUX relit votre profil avant de le publier, sous 1 jour ouvré." → "  - paragraph: Relisez vos réponses. Un commercial INFLUXX relit votre profil avant de le publier."',
       ],
     ),
     ruf(
@@ -10460,7 +10435,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       "review",
       [375],
       [
-        'N1 page: aria line 15: "  - paragraph: Relisez vos réponses. Un commercial INFLUXX relit votre profil avant de le publier, sous 1 jour ouvré." → "  - paragraph: Relisez vos réponses. Un commercial INFLUXX relit votre profil avant de le publier."',
+        'N1 page: aria line 15: "  - paragraph: Relisez vos réponses. Un commercial INFLUX relit votre profil avant de le publier, sous 1 jour ouvré." → "  - paragraph: Relisez vos réponses. Un commercial INFLUXX relit votre profil avant de le publier."',
       ],
     ),
     ruf(
@@ -11345,7 +11320,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 37: "    - option \\"51 à 250 personnes\\"" → null',
         'N1 page: aria line 38: "    - option \\"Plus de 250\\"" → null',
         'N1 page: aria line 39: "  - text: Présentation" → null',
-        'N1 page: aria line 40: "  - paragraph: \\"Ce que vous faites, votre ton, ce qui vous rend singulier. Ni coordonnée, ni lien : tout passe par INFLUXX.\\"" → null',
+        'N1 page: aria line 40: "  - paragraph: \\"Ce que vous faites, votre ton, ce qui vous rend singulier. Ni coordonnée, ni lien : tout passe par INFLUX.\\"" → null',
         'N1 page: aria line 41: "  - textbox \\"Présentation\\"" → null',
         'N1 page: aria line 42: "  - text: 0 / 1 500 caractères" → null',
         'N1 page: aria line 44: "    - text: Facultatif, à compléter plus tard (2)" → "    - group \\"Logo\\":"',
@@ -11464,7 +11439,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 39: "    - option \\"51 à 250 personnes\\"" → null',
         'N1 page: aria line 40: "    - option \\"Plus de 250\\"" → null',
         'N1 page: aria line 41: "  - text: Présentation" → null',
-        'N1 page: aria line 42: "  - paragraph: \\"Ce que vous faites, votre ton, ce qui vous rend singulier. Ni coordonnée, ni lien : tout passe par INFLUXX.\\"" → null',
+        'N1 page: aria line 42: "  - paragraph: \\"Ce que vous faites, votre ton, ce qui vous rend singulier. Ni coordonnée, ni lien : tout passe par INFLUX.\\"" → null',
         'N1 page: aria line 43: "  - textbox \\"Présentation\\"" → null',
         'N1 page: aria line 44: "  - text: 0 / 1 500 caractères" → null',
         'N1 page: aria line 46: "    - text: Facultatif, à compléter plus tard (2)" → "    - group \\"Logo\\":"',
@@ -14614,8 +14589,8 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       [768, 1280, 1440],
       [
         'N1 page: aria line 14: "  - paragraph:" → null',
-        'N1 page: aria line 15: "    - text: Visible uniquement par vous et l\'équipe INFLUXX" → null',
-        'N1 page: aria line 16: "  - paragraph: \\"À la mise en relation, un créateur voit seulement le prénom et la fonction. Jamais l\'e-mail ni le téléphone : les échanges passent par INFLUXX.\\"" → null',
+        'N1 page: aria line 15: "    - text: Visible uniquement par vous et l\'équipe INFLUX" → null',
+        'N1 page: aria line 16: "  - paragraph: \\"À la mise en relation, un créateur voit seulement le prénom et la fonction. Jamais l\'e-mail ni le téléphone : les échanges passent par INFLUX.\\"" → null',
         'N1 page: aria line 17: "  - text: Fonction" → null',
         'N1 page: aria line 18: "  - textbox \\"Fonction\\"" → null',
         'N1 page: aria line 19: "  - text: Prénom (facultatif)" → null',
@@ -14675,8 +14650,8 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 12: null → "  - /url: {variable}"',
         'N1 page: aria line 12: null → "- paragraph: Enregistré automatiquement"',
         'N1 page: aria line 16: "  - paragraph:" → null',
-        'N1 page: aria line 17: "    - text: Visible uniquement par vous et l\'équipe INFLUXX" → null',
-        'N1 page: aria line 18: "  - paragraph: \\"À la mise en relation, un créateur voit seulement le prénom et la fonction. Jamais l\'e-mail ni le téléphone : les échanges passent par INFLUXX.\\"" → null',
+        'N1 page: aria line 17: "    - text: Visible uniquement par vous et l\'équipe INFLUX" → null',
+        'N1 page: aria line 18: "  - paragraph: \\"À la mise en relation, un créateur voit seulement le prénom et la fonction. Jamais l\'e-mail ni le téléphone : les échanges passent par INFLUX.\\"" → null',
         'N1 page: aria line 19: "  - text: Fonction" → null',
         'N1 page: aria line 20: "  - textbox \\"Fonction\\"" → null',
         'N1 page: aria line 21: "  - text: Prénom (facultatif)" → null',
@@ -14874,7 +14849,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       "reviewStructure",
       [768, 1280, 1440],
       [
-        'N1 page: aria line 12: "  - paragraph: Relisez votre profil. Un commercial INFLUXX le relit avant de le publier, sous 1 jour ouvré. En attendant, vous pouvez déjà préparer une campagne." → "  - paragraph: Relisez votre profil. Un commercial INFLUXX le relit avant de le publier. En attendant, vous pouvez déjà préparer une campagne en brouillon."',
+        'N1 page: aria line 12: "  - paragraph: Relisez votre profil. Un commercial INFLUX le relit avant de le publier, sous 1 jour ouvré. En attendant, vous pouvez déjà préparer une campagne." → "  - paragraph: Relisez votre profil. Un commercial INFLUXX le relit avant de le publier. En attendant, vous pouvez déjà préparer une campagne en brouillon."',
         'N1 page: aria line 15: null → "    - img \\"Maison Azur\\""',
         'N1 page: aria line 16: "    - paragraph: Mode et accessoires · France · 11 à 50 personnes" → "    - paragraph: Beauté et soins · France · 11 à 50 personnes"',
         'N1 page: aria line 18: "    - text: Mode Voyage Instagram TikTok" → "    - list \\"Ce que voit un créateur\\":"',
@@ -14892,7 +14867,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 28: "  - definition: France · Mode et accessoires · 11 à 50 personnes" → "    - term: Nom"',
         'N1 page: aria line 29: "  - term: Présentation" → "    - definition: Maison Azur"',
         'N1 page: aria line 30: "  - definition: Maison Azur dessine à Marseille des lunettes de soleil en acétate recyclé, pensées pour durer. Nous aimons les contenus lumineux, tournés dehors, qui montrent nos montures portées au quotidien." → "    - term: Pays · secteur · taille"',
-        'N1 page: aria line 31: "  - term: Site web (agents INFLUXX)" → "    - definition: France · Beauté et soins · 11 à 50 personnes"',
+        'N1 page: aria line 31: "  - term: Site web (agents INFLUX)" → "    - definition: France · Beauté et soins · 11 à 50 personnes"',
         'N1 page: aria line 32: "  - definition: https://maison-azur.example" → "    - term: Présentation"',
         'N1 page: aria line 33: "  - heading \\"2. Ce que vous cherchez\\" [level=3]" → "    - definition: Maison Azur dessine à Marseille des lunettes de soleil en acétate recyclé, pensées pour durer. Nous aimons les contenus lumineux, tournés dehors, qui montrent nos montures portées au quotidien."',
         'N1 page: aria line 34: "  - \'button \\"Modifier : Ce que vous cherchez\\"\'" → "  - region \\"2. Ce que vous cherchez\\":"',
@@ -14916,9 +14891,8 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 52: "  - definition: Claire, fonction à préciser" → "    - listitem:"',
         'N1 page: aria line 53: "  - paragraph:" → "      - paragraph: Badge « Marque vérifiée »"',
         'N1 page: aria line 54: "    - text: \\"À compléter : la fonction de votre interlocuteur\\"" → "      - paragraph: \\"Ce que le badge affirme : le domaine de votre site vous appartient et votre société est immatriculée dans un registre public. Il n\'affirme ni solvabilité, ni sérieux, ni qualité.\\""',
-        'N1 page: aria line 55: null → "      - paragraph: \\"Votre profil peut être publié sans domaine, mais le badge ne peut pas être demandé : renseignez d\'abord le site de votre marque, à l\'étape 1, « Votre marque ».\\""',
-        'N1 page: aria line 55: null → "      - paragraph: Le badge n\'est pas nécessaire pour envoyer votre profil. Le demander ne promet rien sur sa validation ni sur sa publication."',
-        'N1 page: aria line 55: null → "      - text: À demander"',
+        'N1 page: aria line 56: null → "      - paragraph: Le badge n\'est pas nécessaire pour envoyer votre profil. Le demander ne promet rien sur sa validation ni sur sa publication."',
+        'N1 page: aria line 56: null → "      - text: À demander"',
       ],
     ),
     ruf(
@@ -14953,7 +14927,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 11: null → "      - /url: {variable}"',
         'N1 page: aria line 11: null → "- text: Plus que la relecture 2 étapes à compléter"',
         'N1 page: aria line 11: null → "- paragraph: Enregistré automatiquement"',
-        'N1 page: aria line 14: "  - paragraph: Relisez votre profil. Un commercial INFLUXX le relit avant de le publier, sous 1 jour ouvré. En attendant, vous pouvez déjà préparer une campagne." → "  - paragraph: Relisez votre profil. Un commercial INFLUXX le relit avant de le publier. En attendant, vous pouvez déjà préparer une campagne en brouillon."',
+        'N1 page: aria line 14: "  - paragraph: Relisez votre profil. Un commercial INFLUX le relit avant de le publier, sous 1 jour ouvré. En attendant, vous pouvez déjà préparer une campagne." → "  - paragraph: Relisez votre profil. Un commercial INFLUXX le relit avant de le publier. En attendant, vous pouvez déjà préparer une campagne en brouillon."',
         'N1 page: aria line 17: null → "    - img \\"Maison Azur\\""',
         'N1 page: aria line 18: "    - paragraph: Mode et accessoires · France · 11 à 50 personnes" → "    - paragraph: Beauté et soins · France · 11 à 50 personnes"',
         'N1 page: aria line 20: "    - text: Mode Voyage Instagram TikTok" → "    - list \\"Ce que voit un créateur\\":"',
@@ -14971,7 +14945,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 30: "  - definition: France · Mode et accessoires · 11 à 50 personnes" → "    - term: Nom"',
         'N1 page: aria line 31: "  - term: Présentation" → "    - definition: Maison Azur"',
         'N1 page: aria line 32: "  - definition: Maison Azur dessine à Marseille des lunettes de soleil en acétate recyclé, pensées pour durer. Nous aimons les contenus lumineux, tournés dehors, qui montrent nos montures portées au quotidien." → "    - term: Pays · secteur · taille"',
-        'N1 page: aria line 33: "  - term: Site web (agents INFLUXX)" → "    - definition: France · Beauté et soins · 11 à 50 personnes"',
+        'N1 page: aria line 33: "  - term: Site web (agents INFLUX)" → "    - definition: France · Beauté et soins · 11 à 50 personnes"',
         'N1 page: aria line 34: "  - definition: https://maison-azur.example" → "    - term: Présentation"',
         'N1 page: aria line 35: "  - heading \\"2. Ce que vous cherchez\\" [level=3]" → "    - definition: Maison Azur dessine à Marseille des lunettes de soleil en acétate recyclé, pensées pour durer. Nous aimons les contenus lumineux, tournés dehors, qui montrent nos montures portées au quotidien."',
         'N1 page: aria line 36: "  - \'button \\"Modifier : Ce que vous cherchez\\"\'" → "  - region \\"2. Ce que vous cherchez\\":"',
@@ -14995,9 +14969,8 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 54: "  - definition: Claire, fonction à préciser" → "    - listitem:"',
         'N1 page: aria line 55: "  - paragraph:" → "      - paragraph: Badge « Marque vérifiée »"',
         'N1 page: aria line 56: "    - text: \\"À compléter : la fonction de votre interlocuteur\\"" → "      - paragraph: \\"Ce que le badge affirme : le domaine de votre site vous appartient et votre société est immatriculée dans un registre public. Il n\'affirme ni solvabilité, ni sérieux, ni qualité.\\""',
-        'N1 page: aria line 57: null → "      - paragraph: \\"Votre profil peut être publié sans domaine, mais le badge ne peut pas être demandé : renseignez d\'abord le site de votre marque, à l\'étape 1, « Votre marque ».\\""',
-        'N1 page: aria line 57: null → "      - paragraph: Le badge n\'est pas nécessaire pour envoyer votre profil. Le demander ne promet rien sur sa validation ni sur sa publication."',
-        'N1 page: aria line 57: null → "      - text: À demander"',
+        'N1 page: aria line 58: null → "      - paragraph: Le badge n\'est pas nécessaire pour envoyer votre profil. Le demander ne promet rien sur sa validation ni sur sa publication."',
+        'N1 page: aria line 58: null → "      - text: À demander"',
         "N1 page: icons: check,image,external-link,triangle-alert,eye-off,triangle-alert,chevron-left → chevron-left,triangle-alert,clock,eye-off,triangle-alert,triangle-alert,triangle-alert,triangle-alert,badge-check,chevron-left",
       ],
     ),
@@ -15250,7 +15223,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       "reviewStructure",
       [768, 1280, 1440],
       [
-        'N1 page: aria line 12: "  - paragraph: Relisez votre profil. Un commercial INFLUXX le relit avant de le publier, sous 1 jour ouvré. En attendant, vous pouvez déjà préparer une campagne." → "  - paragraph: Relisez votre profil. Un commercial INFLUXX le relit avant de le publier. En attendant, vous pouvez déjà préparer une campagne en brouillon."',
+        'N1 page: aria line 12: "  - paragraph: Relisez votre profil. Un commercial INFLUX le relit avant de le publier, sous 1 jour ouvré. En attendant, vous pouvez déjà préparer une campagne." → "  - paragraph: Relisez votre profil. Un commercial INFLUXX le relit avant de le publier. En attendant, vous pouvez déjà préparer une campagne en brouillon."',
         'N1 page: aria line 15: null → "    - img \\"Maison Azur\\""',
         'N1 page: aria line 16: "    - paragraph: Mode et accessoires · France · 11 à 50 personnes" → "    - paragraph: Beauté et soins · France · 11 à 50 personnes"',
         'N1 page: aria line 18: "    - text: Mode Voyage Instagram TikTok" → "    - list \\"Ce que voit un créateur\\":"',
@@ -15268,7 +15241,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 28: "  - definition: France · Mode et accessoires · 11 à 50 personnes" → "    - term: Nom"',
         'N1 page: aria line 29: "  - term: Présentation" → "    - definition: Maison Azur"',
         'N1 page: aria line 30: "  - definition: Maison Azur dessine à Marseille des lunettes de soleil en acétate recyclé, pensées pour durer. Nous aimons les contenus lumineux, tournés dehors, qui montrent nos montures portées au quotidien." → "    - term: Pays · secteur · taille"',
-        'N1 page: aria line 31: "  - term: Site web (agents INFLUXX)" → "    - definition: France · Beauté et soins · 11 à 50 personnes"',
+        'N1 page: aria line 31: "  - term: Site web (agents INFLUX)" → "    - definition: France · Beauté et soins · 11 à 50 personnes"',
         'N1 page: aria line 32: "  - definition: https://maison-azur.example" → "    - term: Présentation"',
         'N1 page: aria line 33: "  - heading \\"2. Ce que vous cherchez\\" [level=3]" → "    - definition: Maison Azur dessine à Marseille des lunettes de soleil en acétate recyclé, pensées pour durer. Nous aimons les contenus lumineux, tournés dehors, qui montrent nos montures portées au quotidien."',
         'N1 page: aria line 34: "  - \'button \\"Modifier : Ce que vous cherchez\\"\'" → "  - region \\"2. Ce que vous cherchez\\":"',
@@ -15288,16 +15261,15 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 48: "  - \'button \\"Modifier : Votre interlocuteur\\"\'" → "  - region \\"3. Votre interlocuteur\\":"',
         'N1 page: aria line 49: "  - term: Interlocuteur" → "    - heading \\"3. Votre interlocuteur\\" [level=3]"',
         'N1 page: aria line 50: "  - definition: Claire, Responsable des partenariats" → "    - \'link \\"Modifier : 3. Votre interlocuteur\\"\':"',
-        'N1 page: aria line 51: null → "      - /url: {variable}"',
-        'N1 page: aria line 51: null → "    - term: Interlocuteur"',
-        'N1 page: aria line 51: null → "    - definition: Marketing"',
-        'N1 page: aria line 51: null → "  - list \\"Badge « Marque vérifiée »\\":"',
-        'N1 page: aria line 51: null → "    - listitem:"',
-        'N1 page: aria line 51: null → "      - paragraph: Badge « Marque vérifiée »"',
-        'N1 page: aria line 51: null → "      - paragraph: \\"Ce que le badge affirme : le domaine de votre site vous appartient et votre société est immatriculée dans un registre public. Il n\'affirme ni solvabilité, ni sérieux, ni qualité.\\""',
-        'N1 page: aria line 51: null → "      - paragraph: \\"Votre profil peut être publié sans domaine, mais le badge ne peut pas être demandé : renseignez d\'abord le site de votre marque, à l\'étape 1, « Votre marque ».\\""',
-        'N1 page: aria line 51: null → "      - paragraph: Le badge n\'est pas nécessaire pour envoyer votre profil. Le demander ne promet rien sur sa validation ni sur sa publication."',
-        'N1 page: aria line 51: null → "      - text: À demander"',
+        'N1 page: aria line 52: null → "    - term: Interlocuteur"',
+        'N1 page: aria line 52: null → "    - definition: Marketing"',
+        'N1 page: aria line 52: null → "  - list \\"Badge « Marque vérifiée »\\":"',
+        'N1 page: aria line 52: null → "    - listitem:"',
+        'N1 page: aria line 52: null → "      - paragraph: Badge « Marque vérifiée »"',
+        'N1 page: aria line 52: null → "      - paragraph: \\"Ce que le badge affirme : le domaine de votre site vous appartient et votre société est immatriculée dans un registre public. Il n\'affirme ni solvabilité, ni sérieux, ni qualité.\\""',
+        'N1 page: aria line 52: null → "      - paragraph: \\"Votre profil peut être publié sans domaine, mais le badge ne peut pas être demandé : renseignez d\'abord le site de votre marque, à l\'étape 1, « Votre marque ».\\""',
+        'N1 page: aria line 52: null → "      - paragraph: Le badge n\'est pas nécessaire pour envoyer votre profil. Le demander ne promet rien sur sa validation ni sur sa publication."',
+        'N1 page: aria line 52: null → "      - text: À demander"',
       ],
     ),
     ruf(
@@ -15332,7 +15304,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       [
         'N1 page: aria line 9: "- paragraph:" → "- paragraph: Enregistré automatiquement"',
         'N1 page: aria line 10: "  - text: Enregistré" → null',
-        'N1 page: aria line 14: "  - paragraph: Relisez votre profil. Un commercial INFLUXX le relit avant de le publier, sous 1 jour ouvré. En attendant, vous pouvez déjà préparer une campagne." → "  - paragraph: Relisez votre profil. Un commercial INFLUXX le relit avant de le publier. En attendant, vous pouvez déjà préparer une campagne en brouillon."',
+        'N1 page: aria line 14: "  - paragraph: Relisez votre profil. Un commercial INFLUX le relit avant de le publier, sous 1 jour ouvré. En attendant, vous pouvez déjà préparer une campagne." → "  - paragraph: Relisez votre profil. Un commercial INFLUXX le relit avant de le publier. En attendant, vous pouvez déjà préparer une campagne en brouillon."',
         'N1 page: aria line 17: null → "    - img \\"Maison Azur\\""',
         'N1 page: aria line 18: "    - paragraph: Mode et accessoires · France · 11 à 50 personnes" → "    - paragraph: Beauté et soins · France · 11 à 50 personnes"',
         'N1 page: aria line 20: "    - text: Mode Voyage Instagram TikTok" → "    - list \\"Ce que voit un créateur\\":"',
@@ -15350,7 +15322,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 30: "  - definition: France · Mode et accessoires · 11 à 50 personnes" → "    - term: Nom"',
         'N1 page: aria line 31: "  - term: Présentation" → "    - definition: Maison Azur"',
         'N1 page: aria line 32: "  - definition: Maison Azur dessine à Marseille des lunettes de soleil en acétate recyclé, pensées pour durer. Nous aimons les contenus lumineux, tournés dehors, qui montrent nos montures portées au quotidien." → "    - term: Pays · secteur · taille"',
-        'N1 page: aria line 33: "  - term: Site web (agents INFLUXX)" → "    - definition: France · Beauté et soins · 11 à 50 personnes"',
+        'N1 page: aria line 33: "  - term: Site web (agents INFLUX)" → "    - definition: France · Beauté et soins · 11 à 50 personnes"',
         'N1 page: aria line 34: "  - definition: https://maison-azur.example" → "    - term: Présentation"',
         'N1 page: aria line 35: "  - heading \\"2. Ce que vous cherchez\\" [level=3]" → "    - definition: Maison Azur dessine à Marseille des lunettes de soleil en acétate recyclé, pensées pour durer. Nous aimons les contenus lumineux, tournés dehors, qui montrent nos montures portées au quotidien."',
         'N1 page: aria line 36: "  - \'button \\"Modifier : Ce que vous cherchez\\"\'" → "  - region \\"2. Ce que vous cherchez\\":"',
@@ -15370,16 +15342,15 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 50: "  - \'button \\"Modifier : Votre interlocuteur\\"\'" → "  - region \\"3. Votre interlocuteur\\":"',
         'N1 page: aria line 51: "  - term: Interlocuteur" → "    - heading \\"3. Votre interlocuteur\\" [level=3]"',
         'N1 page: aria line 52: "  - definition: Claire, Responsable des partenariats" → "    - \'link \\"Modifier : 3. Votre interlocuteur\\"\':"',
-        'N1 page: aria line 53: null → "      - /url: {variable}"',
-        'N1 page: aria line 53: null → "    - term: Interlocuteur"',
-        'N1 page: aria line 53: null → "    - definition: Marketing"',
-        'N1 page: aria line 53: null → "  - list \\"Badge « Marque vérifiée »\\":"',
-        'N1 page: aria line 53: null → "    - listitem:"',
-        'N1 page: aria line 53: null → "      - paragraph: Badge « Marque vérifiée »"',
-        'N1 page: aria line 53: null → "      - paragraph: \\"Ce que le badge affirme : le domaine de votre site vous appartient et votre société est immatriculée dans un registre public. Il n\'affirme ni solvabilité, ni sérieux, ni qualité.\\""',
-        'N1 page: aria line 53: null → "      - paragraph: \\"Votre profil peut être publié sans domaine, mais le badge ne peut pas être demandé : renseignez d\'abord le site de votre marque, à l\'étape 1, « Votre marque ».\\""',
-        'N1 page: aria line 53: null → "      - paragraph: Le badge n\'est pas nécessaire pour envoyer votre profil. Le demander ne promet rien sur sa validation ni sur sa publication."',
-        'N1 page: aria line 53: null → "      - text: À demander"',
+        'N1 page: aria line 54: null → "    - term: Interlocuteur"',
+        'N1 page: aria line 54: null → "    - definition: Marketing"',
+        'N1 page: aria line 54: null → "  - list \\"Badge « Marque vérifiée »\\":"',
+        'N1 page: aria line 54: null → "    - listitem:"',
+        'N1 page: aria line 54: null → "      - paragraph: Badge « Marque vérifiée »"',
+        'N1 page: aria line 54: null → "      - paragraph: \\"Ce que le badge affirme : le domaine de votre site vous appartient et votre société est immatriculée dans un registre public. Il n\'affirme ni solvabilité, ni sérieux, ni qualité.\\""',
+        'N1 page: aria line 54: null → "      - paragraph: \\"Votre profil peut être publié sans domaine, mais le badge ne peut pas être demandé : renseignez d\'abord le site de votre marque, à l\'étape 1, « Votre marque ».\\""',
+        'N1 page: aria line 54: null → "      - paragraph: Le badge n\'est pas nécessaire pour envoyer votre profil. Le demander ne promet rien sur sa validation ni sur sa publication."',
+        'N1 page: aria line 54: null → "      - text: À demander"',
         "N1 page: icons: check,external-link,eye-off,chevron-left → chevron-left,clock,eye-off,triangle-alert,badge-check,chevron-left",
       ],
     ),
@@ -15613,7 +15584,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       [
         'N1 page: aria line 2: "- paragraph:" → "- text: En attente de validation envoyé aujourd\'hui à {variable} Votre profil est envoyé à INFLUXX. Un commercial le relit ; vous recevrez un e-mail à la publication ou s\'il faut le corriger."',
         'N1 page: aria line 3: "  - text: En cours de validation envoyé aujourd\'hui à {variable}" → null',
-        'N1 page: aria line 4: "- paragraph: Votre profil est envoyé à INFLUXX. Un commercial le relit sous 1 jour ouvré ; vous recevrez un e-mail à la publication ou s\'il faut le corriger." → null',
+        'N1 page: aria line 4: "- paragraph: Votre profil est envoyé à INFLUX. Un commercial le relit sous 1 jour ouvré ; vous recevrez un e-mail à la publication ou s\'il faut le corriger." → null',
         'N1 page: aria line 9: "  - listitem: Vous pourrez ensuite demander le badge « Marque vérifiée »." → "  - listitem: Vous pouvez aussi demander le badge « Marque vérifiée » depuis « Mon profil de marque »."',
       ],
     ),
@@ -15735,7 +15706,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 19: null → "        - /url: {variable}"',
         'N1 page: aria line 21: "    - link \\"Badge « Marque vérifiée »\\":" → "    - paragraph: Badge « Marque vérifiée »"',
         'N1 page: aria line 22: "      - /url: {variable}" → "    - paragraph: \\"Ce que le badge affirme : le domaine de votre site vous appartient et votre société est immatriculée dans un registre public. Il n\'affirme ni solvabilité, ni sérieux, ni qualité.\\""',
-        'N1 page: aria line 23: "    - text: À demander Un agent INFLUXX vérifie l\'existence de la société. Le badge s\'affiche sur votre page et sur vos campagnes." → "    - paragraph: \\"Votre profil peut être publié sans domaine, mais le badge ne peut pas être demandé : renseignez d\'abord le site de votre marque, à l\'étape 1, « Votre marque ».\\""',
+        'N1 page: aria line 23: "    - text: À demander Un agent INFLUX vérifie l\'existence de la société. Le badge s\'affiche sur votre page et sur vos campagnes." → "    - paragraph: \\"Votre profil peut être publié sans domaine, mais le badge ne peut pas être demandé : renseignez d\'abord le site de votre marque, à l\'étape 1, « Votre marque ».\\""',
         'N1 page: aria line 24: null → "    - paragraph: Le badge n\'est pas nécessaire pour envoyer votre profil. Le demander ne promet rien sur sa validation ni sur sa publication."',
         'N1 page: aria line 24: null → "    - text: À demander"',
       ],
@@ -18744,7 +18715,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 35: "    - option \\"De la marque\\" [selected]" → "      - text: À la charge du créateur"',
         'N1 page: aria line 36: "    - option \\"Partagés\\"" → "    - radiogroup \\"Nature de la rémunération (obligatoire)\\":"',
         'N1 page: aria line 37: "  - paragraph:" → "      - radio \\"Rémunération en numéraire\\" [checked]"',
-        'N1 page: aria line 38: "    - text: Visible uniquement par vous et l\'équipe INFLUXX, jamais par un créateur" → "      - text: Rémunération en numéraire"',
+        'N1 page: aria line 38: "    - text: Visible uniquement par vous et l\'équipe INFLUX, jamais par un créateur" → "      - text: Rémunération en numéraire"',
         'N1 page: aria line 39: "  - group \\"Nature de la rémunération\\":" → "      - radio \\"Rémunération en numéraire et dotation\\""',
         'N1 page: aria line 40: "    - radio \\"Rémunération\\" [checked]" → "      - text: Rémunération en numéraire et dotation"',
         'N1 page: aria line 41: "    - text: Rémunération" → "      - radio \\"Dotation seule\\""',
@@ -18869,7 +18840,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 37: "    - option \\"De la marque\\" [selected]" → "      - text: À la charge du créateur"',
         'N1 page: aria line 38: "    - option \\"Partagés\\"" → "    - radiogroup \\"Nature de la rémunération (obligatoire)\\":"',
         'N1 page: aria line 39: "  - paragraph:" → "      - radio \\"Rémunération en numéraire\\" [checked]"',
-        'N1 page: aria line 40: "    - text: Visible uniquement par vous et l\'équipe INFLUXX, jamais par un créateur" → "      - text: Rémunération en numéraire"',
+        'N1 page: aria line 40: "    - text: Visible uniquement par vous et l\'équipe INFLUX, jamais par un créateur" → "      - text: Rémunération en numéraire"',
         'N1 page: aria line 41: "  - group \\"Nature de la rémunération\\":" → "      - radio \\"Rémunération en numéraire et dotation\\""',
         'N1 page: aria line 42: "    - radio \\"Rémunération\\" [checked]" → "      - text: Rémunération en numéraire et dotation"',
         'N1 page: aria line 43: "    - text: Rémunération" → "      - radio \\"Dotation seule\\""',
@@ -19301,7 +19272,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       "campaignReview",
       [768, 1280, 1440],
       [
-        'N1 page: aria line 16: "  - paragraph: Relisez votre campagne. Un commercial INFLUXX la relit avant de l\'ouvrir aux créateurs, sous 1 jour ouvré." → "  - paragraph: Relisez votre campagne. Un commercial INFLUXX la relit avant de l\'ouvrir aux créateurs."',
+        'N1 page: aria line 16: "  - paragraph: Relisez votre campagne. Un commercial INFLUX la relit avant de l\'ouvrir aux créateurs, sous 1 jour ouvré." → "  - paragraph: Relisez votre campagne. Un commercial INFLUXX la relit avant de l\'ouvrir aux créateurs."',
         'N1 page: aria line 17: null → "          - /url: {variable}"',
         'N1 page: aria line 17: null → "          - /url: {variable}"',
         'N1 page: aria line 17: null → "          - /url: {variable}"',
@@ -19371,16 +19342,15 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 74: "  - definition: du 01/03/2027" → "    - term: Créateurs recherchés"',
         'N1 page: aria line 75: "  - paragraph:" → "    - definition: 4 créateurs"',
         'N1 page: aria line 76: "    - text: \\"À compléter : la date de fin de publication\\"" → "    - term: Tranche de budget par créateur"',
-        'N1 page: aria line 77: null → "      - /url: {variable}"',
-        'N1 page: aria line 77: null → "    - \'link \\"Modifier : 5. Calendrier et candidature\\"\':"',
-        'N1 page: aria line 77: null → "    - definition: 20/02/2027"',
-        'N1 page: aria line 77: null → "    - definition: \\"500 à 1 000 EUR par créateur Interne : jamais publié.\\""',
-        'N1 page: aria line 77: null → "    - definition: jusqu\'au 15/01/2027"',
-        'N1 page: aria line 77: null → "    - heading \\"5. Calendrier et candidature\\" [level=3]"',
-        'N1 page: aria line 77: null → "    - paragraph: \\"À compléter : fin de la période de publication\\""',
-        'N1 page: aria line 77: null → "    - term: Candidatures"',
-        'N1 page: aria line 77: null → "    - term: Livraison"',
-        'N1 page: aria line 77: null → "  - region \\"5. Calendrier et candidature\\":"',
+        'N1 page: aria line 78: null → "      - /url: {variable}"',
+        'N1 page: aria line 78: null → "    - \'link \\"Modifier : 5. Calendrier et candidature\\"\':"',
+        'N1 page: aria line 78: null → "    - definition: 20/02/2027"',
+        'N1 page: aria line 78: null → "    - definition: jusqu\'au 15/01/2027"',
+        'N1 page: aria line 78: null → "    - heading \\"5. Calendrier et candidature\\" [level=3]"',
+        'N1 page: aria line 78: null → "    - paragraph: \\"À compléter : fin de la période de publication\\""',
+        'N1 page: aria line 78: null → "    - term: Candidatures"',
+        'N1 page: aria line 78: null → "    - term: Livraison"',
+        'N1 page: aria line 78: null → "  - region \\"5. Calendrier et candidature\\":"',
         "N1 page: icons: chevron-left,badge-check,calendar,external-link,triangle-alert,triangle-alert,eye-off,triangle-alert,chevron-left → chevron-left,triangle-alert,circle-alert,clock,chevron-right,triangle-alert,triangle-alert,eye-off,eye-off,triangle-alert,chevron-left",
         "N2 E07.6-S09[0] <article> height: 221.046875 → 235.234375 (14.19 px > 1 px)",
         "N2 E07.6-S11[0] <section> height: 227.921875 → 224.8125 (3.11 px > 1 px)",
@@ -19482,7 +19452,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 15: null → "  - listitem:"',
         'N1 page: aria line 15: null → "- paragraph: Enregistré automatiquement"',
         'N1 page: aria line 15: null → "- text: Plus que la relecture 3 étapes à compléter"',
-        'N1 page: aria line 18: "  - paragraph: Relisez votre campagne. Un commercial INFLUXX la relit avant de l\'ouvrir aux créateurs, sous 1 jour ouvré." → "  - paragraph: Relisez votre campagne. Un commercial INFLUXX la relit avant de l\'ouvrir aux créateurs."',
+        'N1 page: aria line 18: "  - paragraph: Relisez votre campagne. Un commercial INFLUX la relit avant de l\'ouvrir aux créateurs, sous 1 jour ouvré." → "  - paragraph: Relisez votre campagne. Un commercial INFLUXX la relit avant de l\'ouvrir aux créateurs."',
         'N1 page: aria line 19: null → "          - /url: {variable}"',
         'N1 page: aria line 19: null → "          - /url: {variable}"',
         'N1 page: aria line 19: null → "          - /url: {variable}"',
@@ -19552,16 +19522,15 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 76: "  - definition: du 01/03/2027" → "    - term: Créateurs recherchés"',
         'N1 page: aria line 77: "  - paragraph:" → "    - definition: 4 créateurs"',
         'N1 page: aria line 78: "    - text: \\"À compléter : la date de fin de publication\\"" → "    - term: Tranche de budget par créateur"',
-        'N1 page: aria line 79: null → "      - /url: {variable}"',
-        'N1 page: aria line 79: null → "    - \'link \\"Modifier : 5. Calendrier et candidature\\"\':"',
-        'N1 page: aria line 79: null → "    - definition: 20/02/2027"',
-        'N1 page: aria line 79: null → "    - definition: \\"500 à 1 000 EUR par créateur Interne : jamais publié.\\""',
-        'N1 page: aria line 79: null → "    - definition: jusqu\'au 15/01/2027"',
-        'N1 page: aria line 79: null → "    - heading \\"5. Calendrier et candidature\\" [level=3]"',
-        'N1 page: aria line 79: null → "    - paragraph: \\"À compléter : fin de la période de publication\\""',
-        'N1 page: aria line 79: null → "    - term: Candidatures"',
-        'N1 page: aria line 79: null → "    - term: Livraison"',
-        'N1 page: aria line 79: null → "  - region \\"5. Calendrier et candidature\\":"',
+        'N1 page: aria line 80: null → "      - /url: {variable}"',
+        'N1 page: aria line 80: null → "    - \'link \\"Modifier : 5. Calendrier et candidature\\"\':"',
+        'N1 page: aria line 80: null → "    - definition: 20/02/2027"',
+        'N1 page: aria line 80: null → "    - definition: jusqu\'au 15/01/2027"',
+        'N1 page: aria line 80: null → "    - heading \\"5. Calendrier et candidature\\" [level=3]"',
+        'N1 page: aria line 80: null → "    - paragraph: \\"À compléter : fin de la période de publication\\""',
+        'N1 page: aria line 80: null → "    - term: Candidatures"',
+        'N1 page: aria line 80: null → "    - term: Livraison"',
+        'N1 page: aria line 80: null → "  - region \\"5. Calendrier et candidature\\":"',
         "N1 page: icons: chevron-left,check,badge-check,calendar,external-link,triangle-alert,triangle-alert,eye-off,triangle-alert,chevron-left → chevron-left,triangle-alert,clock,circle-alert,clock,chevron-right,triangle-alert,triangle-alert,eye-off,eye-off,triangle-alert,chevron-left",
         "N2 E07.6-S01[0] <span> y: 160.6875 → 175.6875 (15.00 px > 1 px)",
         "N2 E07.6-S03[0] <h2> y: 354.03125 → 412.40625 (58.38 px > 1 px)",
@@ -19699,7 +19668,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       "campaignReview",
       [768, 1280, 1440],
       [
-        'N1 page: aria line 16: "  - paragraph: Relisez votre campagne. Un commercial INFLUXX la relit avant de l\'ouvrir aux créateurs, sous 1 jour ouvré." → "  - paragraph: Relisez votre campagne. Un commercial INFLUXX la relit avant de l\'ouvrir aux créateurs."',
+        'N1 page: aria line 16: "  - paragraph: Relisez votre campagne. Un commercial INFLUX la relit avant de l\'ouvrir aux créateurs, sous 1 jour ouvré." → "  - paragraph: Relisez votre campagne. Un commercial INFLUXX la relit avant de l\'ouvrir aux créateurs."',
         'N1 page: aria line 18: "  - article:" → "  - article \\"Collection solaire 2027\\":"',
         'N1 page: aria line 19: "    - paragraph:" → "    - text: Maison Azur"',
         'N1 page: aria line 20: "      - text: Maison Azur" → "    - heading \\"Collection solaire 2027\\" [level=3]:"',
@@ -19751,23 +19720,22 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 68: "  - definition: 20/02/2027" → "    - term: Produit envoyé"',
         'N1 page: aria line 69: "  - term: Publication" → "    - definition: Produit envoyé, conservé par le créateur, envoi à votre charge"',
         'N1 page: aria line 70: "  - definition: du 01/03/2027 au 31/03/2027" → "    - term: Valeur du produit envoyé"',
-        'N1 page: aria line 71: null → "      - /url: {variable}"',
-        'N1 page: aria line 71: null → "    - \'link \\"Modifier : 5. Calendrier et candidature\\"\':"',
-        'N1 page: aria line 71: null → "    - definition: 20/02/2027"',
-        'N1 page: aria line 71: null → "    - definition: 4 créateurs"',
-        'N1 page: aria line 71: null → "    - definition: Rémunération en numéraire"',
-        'N1 page: aria line 71: null → "    - definition: \\"100 à 250 EUR Interne : jamais publié.\\""',
-        'N1 page: aria line 71: null → "    - definition: \\"500 à 1 000 EUR par créateur Interne : jamais publié.\\""',
-        'N1 page: aria line 71: null → "    - definition: du 01/03/2027 au 31/03/2027"',
-        'N1 page: aria line 71: null → "    - definition: jusqu\'au 15/01/2027"',
-        'N1 page: aria line 71: null → "    - heading \\"5. Calendrier et candidature\\" [level=3]"',
-        'N1 page: aria line 71: null → "    - term: Candidatures"',
-        'N1 page: aria line 71: null → "    - term: Créateurs recherchés"',
-        'N1 page: aria line 71: null → "    - term: Livraison"',
-        'N1 page: aria line 71: null → "    - term: Nature de la rémunération"',
-        'N1 page: aria line 71: null → "    - term: Publication"',
-        'N1 page: aria line 71: null → "    - term: Tranche de budget par créateur"',
-        'N1 page: aria line 71: null → "  - region \\"5. Calendrier et candidature\\":"',
+        'N1 page: aria line 72: null → "      - /url: {variable}"',
+        'N1 page: aria line 72: null → "    - \'link \\"Modifier : 5. Calendrier et candidature\\"\':"',
+        'N1 page: aria line 72: null → "    - definition: 20/02/2027"',
+        'N1 page: aria line 72: null → "    - definition: 4 créateurs"',
+        'N1 page: aria line 72: null → "    - definition: Rémunération en numéraire"',
+        'N1 page: aria line 72: null → "    - definition: \\"500 à 1 000 EUR par créateur Interne : jamais publié.\\""',
+        'N1 page: aria line 72: null → "    - definition: du 01/03/2027 au 31/03/2027"',
+        'N1 page: aria line 72: null → "    - definition: jusqu\'au 15/01/2027"',
+        'N1 page: aria line 72: null → "    - heading \\"5. Calendrier et candidature\\" [level=3]"',
+        'N1 page: aria line 72: null → "    - term: Candidatures"',
+        'N1 page: aria line 72: null → "    - term: Créateurs recherchés"',
+        'N1 page: aria line 72: null → "    - term: Livraison"',
+        'N1 page: aria line 72: null → "    - term: Nature de la rémunération"',
+        'N1 page: aria line 72: null → "    - term: Publication"',
+        'N1 page: aria line 72: null → "    - term: Tranche de budget par créateur"',
+        'N1 page: aria line 72: null → "  - region \\"5. Calendrier et candidature\\":"',
         "N1 page: icons: chevron-left,badge-check,calendar,external-link,eye-off,chevron-left → chevron-left,clock,chevron-right,eye-off,eye-off,chevron-left",
         "N2 E07.6-S09[0] <article> height: 221.046875 → 235.234375 (14.19 px > 1 px)",
         "N2 E07.6-S11[0] <section> height: 198.234375 → 195.125 (3.11 px > 1 px)",
@@ -19869,7 +19837,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       [
         'N1 page: aria line 13: "- paragraph:" → "- paragraph: Enregistré automatiquement"',
         'N1 page: aria line 14: "  - text: Enregistré" → null',
-        'N1 page: aria line 18: "  - paragraph: Relisez votre campagne. Un commercial INFLUXX la relit avant de l\'ouvrir aux créateurs, sous 1 jour ouvré." → "  - paragraph: Relisez votre campagne. Un commercial INFLUXX la relit avant de l\'ouvrir aux créateurs."',
+        'N1 page: aria line 18: "  - paragraph: Relisez votre campagne. Un commercial INFLUX la relit avant de l\'ouvrir aux créateurs, sous 1 jour ouvré." → "  - paragraph: Relisez votre campagne. Un commercial INFLUXX la relit avant de l\'ouvrir aux créateurs."',
         'N1 page: aria line 20: "  - article:" → "  - article \\"Collection solaire 2027\\":"',
         'N1 page: aria line 21: "    - paragraph:" → "    - text: Maison Azur"',
         'N1 page: aria line 22: "      - text: Maison Azur" → "    - heading \\"Collection solaire 2027\\" [level=3]:"',
@@ -19921,23 +19889,22 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 70: "  - definition: 20/02/2027" → "    - term: Produit envoyé"',
         'N1 page: aria line 71: "  - term: Publication" → "    - definition: Produit envoyé, conservé par le créateur, envoi à votre charge"',
         'N1 page: aria line 72: "  - definition: du 01/03/2027 au 31/03/2027" → "    - term: Valeur du produit envoyé"',
-        'N1 page: aria line 73: null → "      - /url: {variable}"',
-        'N1 page: aria line 73: null → "    - \'link \\"Modifier : 5. Calendrier et candidature\\"\':"',
-        'N1 page: aria line 73: null → "    - definition: 20/02/2027"',
-        'N1 page: aria line 73: null → "    - definition: 4 créateurs"',
-        'N1 page: aria line 73: null → "    - definition: Rémunération en numéraire"',
-        'N1 page: aria line 73: null → "    - definition: \\"100 à 250 EUR Interne : jamais publié.\\""',
-        'N1 page: aria line 73: null → "    - definition: \\"500 à 1 000 EUR par créateur Interne : jamais publié.\\""',
-        'N1 page: aria line 73: null → "    - definition: du 01/03/2027 au 31/03/2027"',
-        'N1 page: aria line 73: null → "    - definition: jusqu\'au 15/01/2027"',
-        'N1 page: aria line 73: null → "    - heading \\"5. Calendrier et candidature\\" [level=3]"',
-        'N1 page: aria line 73: null → "    - term: Candidatures"',
-        'N1 page: aria line 73: null → "    - term: Créateurs recherchés"',
-        'N1 page: aria line 73: null → "    - term: Livraison"',
-        'N1 page: aria line 73: null → "    - term: Nature de la rémunération"',
-        'N1 page: aria line 73: null → "    - term: Publication"',
-        'N1 page: aria line 73: null → "    - term: Tranche de budget par créateur"',
-        'N1 page: aria line 73: null → "  - region \\"5. Calendrier et candidature\\":"',
+        'N1 page: aria line 74: null → "      - /url: {variable}"',
+        'N1 page: aria line 74: null → "    - \'link \\"Modifier : 5. Calendrier et candidature\\"\':"',
+        'N1 page: aria line 74: null → "    - definition: 20/02/2027"',
+        'N1 page: aria line 74: null → "    - definition: 4 créateurs"',
+        'N1 page: aria line 74: null → "    - definition: Rémunération en numéraire"',
+        'N1 page: aria line 74: null → "    - definition: \\"500 à 1 000 EUR par créateur Interne : jamais publié.\\""',
+        'N1 page: aria line 74: null → "    - definition: du 01/03/2027 au 31/03/2027"',
+        'N1 page: aria line 74: null → "    - definition: jusqu\'au 15/01/2027"',
+        'N1 page: aria line 74: null → "    - heading \\"5. Calendrier et candidature\\" [level=3]"',
+        'N1 page: aria line 74: null → "    - term: Candidatures"',
+        'N1 page: aria line 74: null → "    - term: Créateurs recherchés"',
+        'N1 page: aria line 74: null → "    - term: Livraison"',
+        'N1 page: aria line 74: null → "    - term: Nature de la rémunération"',
+        'N1 page: aria line 74: null → "    - term: Publication"',
+        'N1 page: aria line 74: null → "    - term: Tranche de budget par créateur"',
+        'N1 page: aria line 74: null → "  - region \\"5. Calendrier et candidature\\":"',
         "N1 page: icons: chevron-left,check,badge-check,calendar,external-link,eye-off,chevron-left → chevron-left,clock,clock,chevron-right,eye-off,eye-off,chevron-left",
         "N2 E07.6-S01[0] <span> y: 160.6875 → 175.6875 (15.00 px > 1 px)",
         "N2 E07.6-S03[0] <h2> y: 354.03125 → 412.40625 (58.38 px > 1 px)",
@@ -20071,7 +20038,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       "campaignReview",
       [768, 1280, 1440],
       [
-        'N1 page: aria line 16: "  - paragraph: Relisez votre campagne. Un commercial INFLUXX la relit avant de l\'ouvrir aux créateurs, sous 1 jour ouvré." → "  - paragraph: Relisez votre campagne. Un commercial INFLUXX la relit avant de l\'ouvrir aux créateurs."',
+        'N1 page: aria line 16: "  - paragraph: Relisez votre campagne. Un commercial INFLUX la relit avant de l\'ouvrir aux créateurs, sous 1 jour ouvré." → "  - paragraph: Relisez votre campagne. Un commercial INFLUXX la relit avant de l\'ouvrir aux créateurs."',
         'N1 page: aria line 17: "  - paragraph: \\"Votre profil de marque est en cours de validation. Votre campagne est prête : vous pourrez l\'envoyer dès que votre profil sera publié, sous 1 jour ouvré. Nous vous préviendrons par e-mail.\\"" → "  - text: Votre profil de marque est en cours de validation. Vous pourrez faire valider cette campagne une fois votre profil publié."',
         'N1 page: aria line 18: "  - link \\"Voir mon profil de marque\\":" → null',
         'N1 page: aria line 19: "    - /url: {variable}" → null',
@@ -20245,7 +20212,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       [
         'N1 page: aria line 13: "- paragraph:" → "- paragraph: Enregistré automatiquement"',
         'N1 page: aria line 14: "  - text: Enregistré" → null',
-        'N1 page: aria line 18: "  - paragraph: Relisez votre campagne. Un commercial INFLUXX la relit avant de l\'ouvrir aux créateurs, sous 1 jour ouvré." → "  - paragraph: Relisez votre campagne. Un commercial INFLUXX la relit avant de l\'ouvrir aux créateurs."',
+        'N1 page: aria line 18: "  - paragraph: Relisez votre campagne. Un commercial INFLUX la relit avant de l\'ouvrir aux créateurs, sous 1 jour ouvré." → "  - paragraph: Relisez votre campagne. Un commercial INFLUXX la relit avant de l\'ouvrir aux créateurs."',
         'N1 page: aria line 19: "  - paragraph: \\"Votre profil de marque est en cours de validation. Votre campagne est prête : vous pourrez l\'envoyer dès que votre profil sera publié, sous 1 jour ouvré. Nous vous préviendrons par e-mail.\\"" → "  - text: Votre profil de marque est en cours de validation. Vous pourrez faire valider cette campagne une fois votre profil publié."',
         'N1 page: aria line 20: "  - link \\"Voir mon profil de marque\\":" → null',
         'N1 page: aria line 21: "    - /url: {variable}" → null',
@@ -20382,7 +20349,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 1: "- link \\"Mes campagnes\\":" → "- link \\"Retour à Mes campagnes\\":"',
         'N1 page: aria line 4: "- paragraph:" → "- text: En cours de validation Envoyée aujourd\'hui à {variable} Votre campagne est envoyée à INFLUXX. Un commercial la relit ; vous recevrez un e-mail à l\'ouverture ou s\'il faut la corriger."',
         'N1 page: aria line 5: "  - text: En cours de validation envoyée aujourd\'hui à {variable}" → null',
-        "N1 page: aria line 6: \"- paragraph: Votre campagne est envoyée à INFLUXX. Un commercial la relit sous 1 jour ouvré ; vous recevrez un e-mail à l'ouverture ou s'il faut la corriger.\" → null",
+        "N1 page: aria line 6: \"- paragraph: Votre campagne est envoyée à INFLUX. Un commercial la relit sous 1 jour ouvré ; vous recevrez un e-mail à l'ouverture ou s'il faut la corriger.\" → null",
         "N2 E07.7-S01[0] <header> padding-bottom: 0px → 16px",
         "N2 E07.7-S01[0] <header> padding-top: 0px → 16px",
         "N2 E07.7-S04[0] <ol> column-gap: 12px → 8px",
@@ -21014,7 +20981,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       [375],
       [
         'N1 page: aria line 11: "      - text: Brouillon 3 informations manquantes Modifiée le {variable}" → "      - \'button \\"Supprimer la campagne Routine éclat d\'\'hiver : brouillon\\"\': Supprimer"',
-        'N1 page: aria line 12: "- paragraph: Un brouillon n\'est vu de personne d\'autre que vous tant que vous ne l\'avez pas envoyé à INFLUXX." → "      - text: Brouillon 19 informations manquantes Modifiée le {variable}"',
+        'N1 page: aria line 12: "- paragraph: Un brouillon n\'est vu de personne d\'autre que vous tant que vous ne l\'avez pas envoyé à INFLUX." → "      - text: Brouillon 19 informations manquantes Modifiée le {variable}"',
         "N2 E12.1-S08[0] <span> y: 271.875 → 351.875 (80.00 px > 1 px)",
         "N2 E12.1-S19[0] <p> y: 371.15625 → 451.15625 (80.00 px > 1 px)",
       ],
@@ -21025,7 +20992,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       [768, 1280, 1440],
       [
         'N1 page: aria line 11: "      - text: Brouillon 3 informations manquantes {variable}" → "      - \'button \\"Supprimer la campagne Routine éclat d\'\'hiver : brouillon\\"\': Supprimer"',
-        'N1 page: aria line 12: "- paragraph: Un brouillon n\'est vu de personne d\'autre que vous tant que vous ne l\'avez pas envoyé à INFLUXX." → "      - text: Brouillon 19 informations manquantes {variable}"',
+        'N1 page: aria line 12: "- paragraph: Un brouillon n\'est vu de personne d\'autre que vous tant que vous ne l\'avez pas envoyé à INFLUX." → "      - text: Brouillon 19 informations manquantes {variable}"',
       ],
     ),
     rug(
@@ -21047,7 +21014,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       [
         'N1 page: aria line 2: "- link \\"Créer une campagne\\":" → "- button \\"Créer une campagne\\""',
         'N1 page: aria line 3: "  - /url: {variable}" → "- paragraph: Vous pouvez préparer vos campagnes dès maintenant. Vous pourrez les faire valider une fois votre profil de marque publié."',
-        'N1 page: aria line 4: "- paragraph: Vous pouvez préparer votre campagne dès maintenant. Vous l\'enverrez à INFLUXX une fois votre profil de marque publié, sous 1 jour ouvré après son envoi." → null',
+        'N1 page: aria line 4: "- paragraph: Vous pouvez préparer votre campagne dès maintenant. Vous l\'enverrez à INFLUX une fois votre profil de marque publié, sous 1 jour ouvré après son envoi." → null',
         "N2 E12.1-S03[0] <a> box-shadow: color(srgb 0.113725 0.839216 0.541176 / 0.25) 0px 4px 14px 0px → rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, color(srgb 0.113725 0.839216 0.541176 / 0.25) 0px 4px 14px 0px",
         "N2 E12.1-S03[0] <a> tag: a → button",
         "N2 E12.1-S21[0] <a> border-bottom-left-radius: 0px → 12px",
@@ -21162,7 +21129,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 48: "  - definition: Micro, intermédiaire" → "  - definition: 3 créateurs"',
         'N1 page: aria line 4: "- paragraph:" → "- paragraph: Publiée publiée le {variable}"',
         'N1 page: aria line 51: "  - paragraph:" → "  - \'group \\"Interne : jamais publié.\\"\':"',
-        'N1 page: aria line 52: "    - text: Visible uniquement par vous et l\'équipe INFLUXX, jamais par un créateur" → "    - paragraph: \\"Interne : jamais publié.\\""',
+        'N1 page: aria line 52: "    - text: Visible uniquement par vous et l\'équipe INFLUX, jamais par un créateur" → "    - paragraph: \\"Interne : jamais publié.\\""',
         'N1 page: aria line 53: "  - term: Budget par créateur" → "    - paragraph: \\"Cet encart n\'est jamais publié : seuls vous et votre commercial INFLUXX le voient.\\""',
         'N1 page: aria line 54: "  - definition: 500 à 1 500 EUR" → "    - term: Tranche de budget par créateur"',
         'N1 page: aria line 55: "  - term: Créateurs recherchés" → "    - definition: 1 000 à 2 500 EUR par créateur"',
@@ -21226,7 +21193,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 72: "- complementary \\"Suivi de la campagne\\":" → "- complementary \\"Suivi\\":"',
         'N1 page: aria line 73: "  - paragraph: 9 jours" → "  - paragraph: 24 jours"',
         'N1 page: aria line 75: "  - paragraph: Julien M." → "  - paragraph: Votre commercial INFLUXX"',
-        'N1 page: aria line 76: "  - paragraph: votre commercial INFLUXX" → "  - paragraph: Les conditions financières de cette campagne se négocient avec lui."',
+        'N1 page: aria line 76: "  - paragraph: votre commercial INFLUX" → "  - paragraph: Les conditions financières de cette campagne se négocient avec lui."',
         'N1 page: aria line 77: "  - paragraph: Il vous présente les candidatures et les créateurs qu\'il vous propose. Les mises en relation arrivent avec la messagerie." → null',
         'N1 zones: region "L\'essentiel" | region "Le brief" | region "Ce qui est attendu" | region "Droits et conditions" | region "Pour qui" | region "Le budget" | region "Historique" | complementary "Suivi de la campagne" → region "L\'essentiel" | region "Le brief" | region "Droits et conditions" | region "Pour qui" | region "Le budget" | region "Historique" | complementary "Suivi"',
         "N2 E18.1-S03[0] <h1> height: 71.375 → 39.09375 (32.28 px > 1 px)",
@@ -21249,7 +21216,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 75: "  - /url: {variable}" → "    - /url: {variable}"',
         'N1 page: aria line 76: "- region \\"Gérer la campagne\\":" → "- region \\"Suivi\\":"',
         'N1 page: aria line 78: "  - paragraph: Julien M." → "  - paragraph: Votre commercial INFLUXX"',
-        'N1 page: aria line 79: "  - paragraph: votre commercial INFLUXX" → null',
+        'N1 page: aria line 79: "  - paragraph: votre commercial INFLUX" → null',
         'N1 zones: region "L\'essentiel" | region "Le brief" | region "Ce qui est attendu" | region "Droits et conditions" | region "Pour qui" | region "Le budget" | region "Historique" | complementary "Suivi de la campagne" | region "Gérer la campagne" → region "L\'essentiel" | region "Le brief" | region "Droits et conditions" | region "Pour qui" | region "Le budget" | region "Historique" | region "Suivi" | region "Suivi"',
         "N2 E18.1-S30[0] <div> height: 63.796875 → 57 (6.80 px > 1 px)",
         "N2 E18.1-S30[0] <div> tag: div → section",
@@ -21416,7 +21383,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 48: "  - definition: Micro, intermédiaire" → "  - definition: 3 créateurs"',
         'N1 page: aria line 4: "- paragraph:" → "- paragraph: En pause publiée le {variable}"',
         'N1 page: aria line 51: "  - paragraph:" → "  - \'group \\"Interne : jamais publié.\\"\':"',
-        'N1 page: aria line 52: "    - text: Visible uniquement par vous et l\'équipe INFLUXX, jamais par un créateur" → "    - paragraph: \\"Interne : jamais publié.\\""',
+        'N1 page: aria line 52: "    - text: Visible uniquement par vous et l\'équipe INFLUX, jamais par un créateur" → "    - paragraph: \\"Interne : jamais publié.\\""',
         'N1 page: aria line 53: "  - term: Budget par créateur" → "    - paragraph: \\"Cet encart n\'est jamais publié : seuls vous et votre commercial INFLUXX le voient.\\""',
         'N1 page: aria line 54: "  - definition: 500 à 1 500 EUR" → "    - term: Tranche de budget par créateur"',
         'N1 page: aria line 55: "  - term: Créateurs recherchés" → "    - definition: 1 000 à 2 500 EUR par créateur"',
@@ -21482,7 +21449,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       [
         'N1 page: aria line 75: "- complementary \\"Suivi de la campagne\\":" → "- complementary \\"Suivi\\":"',
         'N1 page: aria line 78: "  - paragraph: Julien M." → "  - paragraph: Votre commercial INFLUXX"',
-        'N1 page: aria line 79: "  - paragraph: votre commercial INFLUXX" → "  - paragraph: Les conditions financières de cette campagne se négocient avec lui."',
+        'N1 page: aria line 79: "  - paragraph: votre commercial INFLUX" → "  - paragraph: Les conditions financières de cette campagne se négocient avec lui."',
         'N1 page: aria line 80: "  - paragraph: Il vous présente les candidatures et les créateurs qu\'il vous propose. Les mises en relation arrivent avec la messagerie." → null',
         'N1 zones: region "L\'essentiel" | region "Le brief" | region "Ce qui est attendu" | region "Droits et conditions" | region "Pour qui" | region "Le budget" | region "Historique" | complementary "Suivi de la campagne" → region "L\'essentiel" | region "Le brief" | region "Droits et conditions" | region "Pour qui" | region "Le budget" | region "Historique" | complementary "Suivi"',
         "N2 E18.1-S03[0] <h1> height: 71.375 → 39.09375 (32.28 px > 1 px)",
@@ -21504,7 +21471,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 78: "  - /url: {variable}" → null',
         'N1 page: aria line 79: "- region \\"Gérer la campagne\\":" → null',
         'N1 page: aria line 81: "  - paragraph: Julien M." → "  - paragraph: Votre commercial INFLUXX"',
-        'N1 page: aria line 82: "  - paragraph: votre commercial INFLUXX" → null',
+        'N1 page: aria line 82: "  - paragraph: votre commercial INFLUX" → null',
         'N1 zones: region "L\'essentiel" | region "Le brief" | region "Ce qui est attendu" | region "Droits et conditions" | region "Pour qui" | region "Le budget" | region "Historique" | complementary "Suivi de la campagne" | region "Gérer la campagne" → region "L\'essentiel" | region "Le brief" | region "Droits et conditions" | region "Pour qui" | region "Le budget" | region "Historique" | region "Suivi"',
         "N2 E18.1-S30[0] <div>: missing from the candidate",
         "N2 E18.1-S31[0] <section> height: 271.59375 → 259.28125 (12.31 px > 1 px)",
@@ -21669,7 +21636,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 47: "  - definition: Micro, intermédiaire" → "  - definition: 3 créateurs"',
         'N1 page: aria line 4: "- paragraph: Close publiée le {variable} · CMP-2026-0418" → "- paragraph: Clôturée publiée le {variable}"',
         'N1 page: aria line 50: "  - paragraph:" → "  - \'group \\"Interne : jamais publié.\\"\':"',
-        'N1 page: aria line 51: "    - text: Visible uniquement par vous et l\'équipe INFLUXX, jamais par un créateur" → "    - paragraph: \\"Interne : jamais publié.\\""',
+        'N1 page: aria line 51: "    - text: Visible uniquement par vous et l\'équipe INFLUX, jamais par un créateur" → "    - paragraph: \\"Interne : jamais publié.\\""',
         'N1 page: aria line 52: "  - term: Budget par créateur" → "    - paragraph: \\"Cet encart n\'est jamais publié : seuls vous et votre commercial INFLUXX le voient.\\""',
         'N1 page: aria line 53: "  - definition: 500 à 1 500 EUR" → "    - term: Tranche de budget par créateur"',
         'N1 page: aria line 54: "  - term: Créateurs recherchés" → "    - definition: 1 000 à 2 500 EUR par créateur"',
@@ -21684,7 +21651,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 69: "      - time: {variable} · {variable}" → "      - time: {variable}"',
         'N1 page: aria line 72: "      - time: {variable} · {variable}" → "      - time: {variable}"',
         'N1 page: aria line 77: "  - paragraph: Julien M." → "  - paragraph: Votre commercial INFLUXX"',
-        'N1 page: aria line 78: "  - paragraph: votre commercial INFLUXX" → null',
+        'N1 page: aria line 78: "  - paragraph: votre commercial INFLUX" → null',
         'N1 page: aria line 9: "  - definition: Closes le {variable}" → "  - definition: Candidatures closes depuis le {variable}"',
         "N1 page: icons: chevron-left,clock,calendar,images,hand,eye-off,eye → chevron-left,clock,calendar,images,hand,eye-off",
         "N2 E18.1-S02[0] <a> border-bottom-left-radius: 0px → 12px",
@@ -21903,7 +21870,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 48: "  - definition: Micro, intermédiaire" → "  - definition: 3 créateurs"',
         'N1 page: aria line 4: "- paragraph:" → "- paragraph: En cours de validation envoyée le {variable} à {variable}"',
         'N1 page: aria line 51: "  - paragraph:" → "  - \'group \\"Interne : jamais publié.\\"\':"',
-        'N1 page: aria line 52: "    - text: Visible uniquement par vous et l\'équipe INFLUXX, jamais par un créateur" → "    - paragraph: \\"Interne : jamais publié.\\""',
+        'N1 page: aria line 52: "    - text: Visible uniquement par vous et l\'équipe INFLUX, jamais par un créateur" → "    - paragraph: \\"Interne : jamais publié.\\""',
         'N1 page: aria line 53: "  - term: Budget par créateur" → "    - paragraph: \\"Cet encart n\'est jamais publié : seuls vous et votre commercial INFLUXX le voient.\\""',
         'N1 page: aria line 54: "  - definition: 500 à 1 500 EUR" → "    - term: Tranche de budget par créateur"',
         'N1 page: aria line 55: "  - term: Créateurs recherchés" → "    - definition: 1 000 à 2 500 EUR par créateur"',
@@ -21915,9 +21882,9 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 62: null → "  - paragraph: {variable}"',
         'N1 page: aria line 64: "      - time: {variable} · {variable}" → "      - time: {variable}"',
         'N1 page: aria line 67: "      - time: {variable} · {variable}" → "      - time: {variable}"',
-        "N1 page: aria line 6: \"- paragraph: Un commercial INFLUXX la relit sous 1 jour ouvré ; vous recevrez un e-mail à l'ouverture ou s'il faut la corriger. Pendant la relecture, elle n'est plus modifiable.\" → null",
+        "N1 page: aria line 6: \"- paragraph: Un commercial INFLUX la relit sous 1 jour ouvré ; vous recevrez un e-mail à l'ouverture ou s'il faut la corriger. Pendant la relecture, elle n'est plus modifiable.\" → null",
         'N1 page: aria line 72: "  - paragraph: Julien M." → "  - paragraph: Votre commercial INFLUXX"',
-        'N1 page: aria line 73: "  - paragraph: votre commercial INFLUXX" → null',
+        'N1 page: aria line 73: "  - paragraph: votre commercial INFLUX" → null',
         "N1 page: icons: chevron-left,hourglass,hourglass,clock,calendar,images,hand,eye-off,eye → chevron-left,hourglass,info,clock,calendar,images,hand,eye-off",
         "N2 E18.1-S02[0] <a> border-bottom-left-radius: 0px → 12px",
         "N2 E18.1-S02[0] <a> border-bottom-right-radius: 0px → 12px",
@@ -22131,7 +22098,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 4: "- paragraph:" → "- paragraph: À corriger relue le {variable} par votre commercial"',
         'N1 page: aria line 50: "  - definition: Micro, intermédiaire" → "  - definition: 3 créateurs"',
         'N1 page: aria line 53: "  - paragraph:" → "  - \'group \\"Interne : jamais publié.\\"\':"',
-        'N1 page: aria line 54: "    - text: Visible uniquement par vous et l\'équipe INFLUXX, jamais par un créateur" → "    - paragraph: \\"Interne : jamais publié.\\""',
+        'N1 page: aria line 54: "    - text: Visible uniquement par vous et l\'équipe INFLUX, jamais par un créateur" → "    - paragraph: \\"Interne : jamais publié.\\""',
         'N1 page: aria line 55: "  - term: Budget par créateur" → "    - paragraph: \\"Cet encart n\'est jamais publié : seuls vous et votre commercial INFLUXX le voient.\\""',
         'N1 page: aria line 56: "  - definition: 500 à 1 500 EUR" → "    - term: Tranche de budget par créateur"',
         'N1 page: aria line 57: "  - term: Créateurs recherchés" → "    - definition: 1 000 à 2 500 EUR par créateur"',
@@ -22192,7 +22159,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
       [
         'N1 page: aria line 74: "- complementary \\"Suivi de la campagne\\":" → "- complementary \\"Suivi\\":"',
         'N1 page: aria line 77: "  - paragraph: Julien M." → "  - paragraph: Votre commercial INFLUXX"',
-        'N1 page: aria line 78: "  - paragraph: votre commercial INFLUXX" → null',
+        'N1 page: aria line 78: "  - paragraph: votre commercial INFLUX" → null',
         'N1 zones: region "L\'essentiel" | region "Le brief" | region "Ce qui est attendu" | region "Droits et conditions" | region "Pour qui" | region "Le budget" | region "Historique" | complementary "Suivi de la campagne" → region "L\'essentiel" | region "Le brief" | region "Droits et conditions" | region "Pour qui" | region "Le budget" | region "Historique" | complementary "Suivi"',
         "N2 E18.1-S03[0] <h1> height: 71.375 → 39.09375 (32.28 px > 1 px)",
         "N2 E18.1-S03[0] <h1> line-height: 35.7px → 39.1px",
@@ -22677,7 +22644,7 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 22: "      - text: Vous publiez dans la langue demandée La campagne demande le français, l\'une de vos deux langues de publication." → "      - paragraph: \\"La campagne vise votre thématique : Beauté\\""',
         'N1 page: aria line 23: "    - listitem:" → "      - paragraph: Parmi les thèmes demandés par la marque."',
         'N1 page: aria line 24: "      - text: Une audience dans le pays visé La campagne vise la France ; 25 % de votre audience Instagram y est." → null',
-        'N1 page: aria line 26: "      - text: Le réseau demandé est votre réseau principal Instagram, audience vérifiée par INFLUXX." → "      - paragraph: \\"La campagne vise une audience dans ce pays : France\\""',
+        'N1 page: aria line 26: "      - text: Le réseau demandé est votre réseau principal Instagram, audience vérifiée par INFLUX." → "      - paragraph: \\"La campagne vise une audience dans ce pays : France\\""',
         'N1 page: aria line 27: null → "      - paragraph: Le pays principal de votre audience."',
         'N1 page: aria line 28: null → "  - definition: Beauté et soins"',
         'N1 page: aria line 28: null → "  - definition: Nous cherchons des créateurs de contenu beauté pour tester notre nouvelle gamme de soins du visage sur Instagram, avec des contenus sincères, courts et soignés."',
@@ -22843,8 +22810,8 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 58: null → "  - paragraph: \\"La candidature n\'est pas encore disponible : cette page sert à découvrir la campagne.\\""',
         'N1 page: aria line 58: null → "  - paragraph: À négocier avec votre commercial."',
         'N1 page: aria line 58: null → "- complementary \\"Candidatures\\":"',
-        'N1 page: aria line 60: "  - paragraph: \\"La candidature ouvrira avec la messagerie. D\'ici là, votre commercial INFLUXX peut vous proposer à cette marque : un profil complet l\'y aide.\\"" → null',
-        'N1 page: aria line 63: "  - paragraph: Montant à négocier avec votre commercial INFLUXX." → null',
+        'N1 page: aria line 60: "  - paragraph: \\"La candidature ouvrira avec la messagerie. D\'ici là, votre commercial INFLUX peut vous proposer à cette marque : un profil complet l\'y aide.\\"" → null',
+        'N1 page: aria line 63: "  - paragraph: Montant à négocier avec votre commercial INFLUX." → null',
         'N1 zones: region "L\'essentiel" | region "Ce qui vous concerne" | region "Le brief" | region "Ce qui est attendu" | region "Droits et conditions" | region "La marque" | complementary "Candidature" → region "L\'essentiel" | region "Ce qui vous concerne" | region "La campagne" | region "Le brief" | region "Droits et conditions" | region "Pour qui" | region "La marque" | region "Pour candidater" | complementary "Candidatures"',
         "N2 E08.2-S02[0] <p> y: 90.078125 → 103.03125 (12.95 px > 1 px)",
         "N2 E08.2-S03[0] <h1> height: 71.375 → 39.09375 (32.28 px > 1 px)",
@@ -22878,8 +22845,8 @@ export const SUBMITTED_DEVIATIONS: Readonly<
         'N1 page: aria line 58: null → "  - paragraph: \\"La candidature n\'est pas encore disponible : cette page sert à découvrir la campagne.\\""',
         'N1 page: aria line 58: null → "  - paragraph: À négocier avec votre commercial."',
         'N1 page: aria line 58: null → "- complementary \\"Candidatures\\":"',
-        'N1 page: aria line 60: "  - paragraph: \\"La candidature ouvrira avec la messagerie. D\'ici là, votre commercial INFLUXX peut vous proposer à cette marque : un profil complet l\'y aide.\\"" → null',
-        'N1 page: aria line 63: "  - paragraph: Montant à négocier avec votre commercial INFLUXX." → null',
+        'N1 page: aria line 60: "  - paragraph: \\"La candidature ouvrira avec la messagerie. D\'ici là, votre commercial INFLUX peut vous proposer à cette marque : un profil complet l\'y aide.\\"" → null',
+        'N1 page: aria line 63: "  - paragraph: Montant à négocier avec votre commercial INFLUX." → null',
         'N1 zones: region "L\'essentiel" | region "Ce qui vous concerne" | region "Le brief" | region "Ce qui est attendu" | region "Droits et conditions" | region "La marque" | complementary "Candidature" → region "L\'essentiel" | region "Ce qui vous concerne" | region "La campagne" | region "Le brief" | region "Droits et conditions" | region "Pour qui" | region "La marque" | region "Pour candidater" | complementary "Candidatures"',
         "N2 E08.2-S02[0] <p> y: 93.671875 → 106.625 (12.95 px > 1 px)",
         "N2 E08.2-S03[0] <h1> height: 71.375 → 39.09375 (32.28 px > 1 px)",
@@ -22902,6 +22869,720 @@ export const SUBMITTED_DEVIATIONS: Readonly<
     ),
   ],
 };
+
+/**
+ * The cause of the differences that the rename of the platform from INFLUX to INFLUXX (9c4e4d21) brings to the couples,
+ * granted by the founder on 2026-12-10 (« renommage de la marque en INFLUXX », option 1: the rename is declared as one granted
+ * cause, the frozen mockups, which write INFLUX, are not modified); 06b §7 names this list, its number of causes, its number of
+ * couples and its bound of differences, never an identifier per difference. Only what the label explains is written here.
+ */
+export const RENAME_CAUSES = {
+  influxxLabel:
+    "The platform is named INFLUXX since 9c4e4d21 and the frozen mockup writes INFLUX: the label itself where a text names the platform (N1), the width of its extra letter (10.48 px at 16 px, 12.61 px in a title) and the line it adds where a text wraps (21.69 px) (N2), the capture of the header that holds the logotype (N3), and the lines of N1 that the changed text moves, whose alignment with the mockup's lines is no longer the same",
+} as const;
+
+function rename(
+  couple: string,
+  rank: number,
+  widths: readonly number[],
+  lines: readonly string[],
+): SubmittedDeviation {
+  return {
+    id: `RENAME-${couple}-D${rank}`,
+    widths,
+    lines,
+    why: RENAME_CAUSES.influxxLabel,
+    status: "granted",
+  };
+}
+
+/** The differences of the rename, by couple (the couples that the label does not touch have none). */
+export const RENAME_DEVIATIONS: DeviationsByCouple = {
+  "E01.0:marque-neuve": [
+    rename(
+      "E01.0:marque-neuve",
+      1,
+      [375],
+      [
+        'N1 header: aria line 2: "  - link \\"INFLUX\\":" → "  - link \\"INFLUXX\\":"',
+        "N2 E01.0-S03[0] <a> width: 54.90625 → 65.390625 (10.48 px > 1 px)",
+        "N2 E01.0-S04[0] <span> x: 78.90625 → 89.390625 (10.48 px > 1 px)",
+        "N3 header: beyond 0.5 % of the zone",
+      ],
+    ),
+    rename(
+      "E01.0:marque-neuve",
+      2,
+      [768],
+      [
+        'N1 header: aria line 2: "  - link \\"INFLUX\\":" → "  - link \\"INFLUXX\\":"',
+        "N2 E01.0-S03[0] <a> width: 54.90625 → 65.390625 (10.48 px > 1 px)",
+        "N2 E01.0-S04[0] <span> x: 90.703125 → 101.1875 (10.48 px > 1 px)",
+        "N3 header: beyond 0.5 % of the zone",
+      ],
+    ),
+    rename(
+      "E01.0:marque-neuve",
+      3,
+      [1280, 1440],
+      [
+        'N1 header: aria line 2: "  - link \\"INFLUX\\":" → "  - link \\"INFLUXX\\":"',
+        "N2 E01.0-S03[0] <a> width: 54.90625 → 65.390625 (10.48 px > 1 px)",
+      ],
+    ),
+  ],
+  "E01.0:marque": [
+    rename(
+      "E01.0:marque",
+      1,
+      [375],
+      [
+        'N1 header: aria line 2: "  - link \\"INFLUX\\":" → "  - link \\"INFLUXX\\":"',
+        "N2 E01.0-S03[0] <a> width: 54.90625 → 65.390625 (10.48 px > 1 px)",
+        "N2 E01.0-S04[0] <span> x: 78.90625 → 89.390625 (10.48 px > 1 px)",
+        "N3 header: beyond 0.5 % of the zone",
+      ],
+    ),
+    rename(
+      "E01.0:marque",
+      2,
+      [768],
+      [
+        'N1 header: aria line 2: "  - link \\"INFLUX\\":" → "  - link \\"INFLUXX\\":"',
+        "N2 E01.0-S03[0] <a> width: 54.90625 → 65.390625 (10.48 px > 1 px)",
+        "N2 E01.0-S04[0] <span> x: 90.703125 → 101.1875 (10.48 px > 1 px)",
+        "N3 header: beyond 0.5 % of the zone",
+      ],
+    ),
+    rename(
+      "E01.0:marque",
+      3,
+      [1280, 1440],
+      [
+        'N1 header: aria line 2: "  - link \\"INFLUX\\":" → "  - link \\"INFLUXX\\":"',
+        "N2 E01.0-S03[0] <a> width: 54.90625 → 65.390625 (10.48 px > 1 px)",
+      ],
+    ),
+  ],
+  "E01.0:createur-neuf": [
+    rename(
+      "E01.0:createur-neuf",
+      1,
+      [375],
+      [
+        'N1 header: aria line 2: "  - link \\"INFLUX\\":" → "  - link \\"INFLUXX\\":"',
+        "N2 E01.0-S03[0] <a> width: 54.90625 → 65.390625 (10.48 px > 1 px)",
+        "N2 E01.0-S04[0] <span> x: 78.90625 → 89.390625 (10.48 px > 1 px)",
+        "N3 header: beyond 0.5 % of the zone",
+      ],
+    ),
+    rename(
+      "E01.0:createur-neuf",
+      2,
+      [768],
+      [
+        'N1 header: aria line 2: "  - link \\"INFLUX\\":" → "  - link \\"INFLUXX\\":"',
+        "N2 E01.0-S03[0] <a> width: 54.90625 → 65.390625 (10.48 px > 1 px)",
+        "N2 E01.0-S04[0] <span> x: 90.703125 → 101.1875 (10.48 px > 1 px)",
+        "N3 header: beyond 0.5 % of the zone",
+      ],
+    ),
+    rename(
+      "E01.0:createur-neuf",
+      3,
+      [1280, 1440],
+      [
+        'N1 header: aria line 2: "  - link \\"INFLUX\\":" → "  - link \\"INFLUXX\\":"',
+        "N2 E01.0-S03[0] <a> width: 54.90625 → 65.390625 (10.48 px > 1 px)",
+      ],
+    ),
+  ],
+  "E01.0:createur": [
+    rename(
+      "E01.0:createur",
+      1,
+      [375],
+      [
+        'N1 header: aria line 2: "  - link \\"INFLUX\\":" → "  - link \\"INFLUXX\\":"',
+        "N2 E01.0-S03[0] <a> width: 54.90625 → 65.390625 (10.48 px > 1 px)",
+        "N2 E01.0-S04[0] <span> x: 78.90625 → 89.390625 (10.48 px > 1 px)",
+        "N3 header: beyond 0.5 % of the zone",
+      ],
+    ),
+    rename(
+      "E01.0:createur",
+      2,
+      [768],
+      [
+        'N1 header: aria line 2: "  - link \\"INFLUX\\":" → "  - link \\"INFLUXX\\":"',
+        "N2 E01.0-S03[0] <a> width: 54.90625 → 65.390625 (10.48 px > 1 px)",
+        "N2 E01.0-S04[0] <span> x: 90.703125 → 101.1875 (10.48 px > 1 px)",
+        "N3 header: beyond 0.5 % of the zone",
+      ],
+    ),
+    rename(
+      "E01.0:createur",
+      3,
+      [1280, 1440],
+      [
+        'N1 header: aria line 2: "  - link \\"INFLUX\\":" → "  - link \\"INFLUXX\\":"',
+        "N2 E01.0-S03[0] <a> width: 54.90625 → 65.390625 (10.48 px > 1 px)",
+      ],
+    ),
+  ],
+  "E01.1:marque-neuve": [
+    rename(
+      "E01.1:marque-neuve",
+      1,
+      [375],
+      [
+        'N1 welcome: aria line 1: "- region \\"Bienvenue sur INFLUX\\":" → "- region \\"Bienvenue sur INFLUXX\\":"',
+        'N1 welcome: aria line 2: "  - heading \\"Bienvenue sur INFLUX\\" [level=2]" → "  - heading \\"Bienvenue sur INFLUXX\\" [level=2]"',
+        'N1 welcome: aria line 3: "  - paragraph: \\"Trouvez des créateurs crédibles pour vos campagnes : vous les découvrez sous forme de profils anonymes, et votre commercial INFLUX organise la mise en relation.\\"" → "  - paragraph: \\"Trouvez des créateurs crédibles pour vos campagnes : vous les découvrez sous forme de profils anonymes, et votre commercial INFLUXX organise la mise en relation.\\""',
+        'N1 zones: region "Bienvenue sur INFLUX" | region "Bien démarrer" → region "Bienvenue sur INFLUXX" | region "Bien démarrer"',
+        "N2 E01.1-S02[0] <h2> width: 343 → 212.5 (130.50 px > 1 px)",
+      ],
+    ),
+    rename(
+      "E01.1:marque-neuve",
+      2,
+      [768],
+      [
+        'N1 welcome: aria line 1: "- region \\"Bienvenue sur INFLUX\\":" → "- region \\"Bienvenue sur INFLUXX\\":"',
+        'N1 welcome: aria line 2: "  - heading \\"Bienvenue sur INFLUX\\" [level=2]" → "  - heading \\"Bienvenue sur INFLUXX\\" [level=2]"',
+        'N1 welcome: aria line 3: "  - paragraph: \\"Trouvez des créateurs crédibles pour vos campagnes : vous les découvrez sous forme de profils anonymes, et votre commercial INFLUX organise la mise en relation.\\"" → "  - paragraph: \\"Trouvez des créateurs crédibles pour vos campagnes : vous les découvrez sous forme de profils anonymes, et votre commercial INFLUXX organise la mise en relation.\\""',
+        'N1 zones: region "Bienvenue sur INFLUX" | region "Bien démarrer" → region "Bienvenue sur INFLUXX" | region "Bien démarrer"',
+        "N2 E01.1-S02[0] <h2> width: 712.40625 → 212.5 (499.91 px > 1 px)",
+      ],
+    ),
+    rename(
+      "E01.1:marque-neuve",
+      3,
+      [1280, 1440],
+      [
+        'N1 welcome: aria line 1: "- region \\"Bienvenue sur INFLUX\\":" → "- region \\"Bienvenue sur INFLUXX\\":"',
+        'N1 welcome: aria line 2: "  - heading \\"Bienvenue sur INFLUX\\" [level=2]" → "  - heading \\"Bienvenue sur INFLUXX\\" [level=2]"',
+        'N1 welcome: aria line 3: "  - paragraph: \\"Trouvez des créateurs crédibles pour vos campagnes : vous les découvrez sous forme de profils anonymes, et votre commercial INFLUX organise la mise en relation.\\"" → "  - paragraph: \\"Trouvez des créateurs crédibles pour vos campagnes : vous les découvrez sous forme de profils anonymes, et votre commercial INFLUXX organise la mise en relation.\\""',
+        'N1 zones: region "Bienvenue sur INFLUX" | region "Bien démarrer" → region "Bienvenue sur INFLUXX" | region "Bien démarrer"',
+        "N2 E01.1-S02[0] <h2> width: 768 → 212.5 (555.50 px > 1 px)",
+      ],
+    ),
+  ],
+  "E11.1:porte": [
+    rename(
+      "E11.1:porte",
+      1,
+      [375, 768, 1280, 1440],
+      [
+        'N1 header: aria line 2: "  - link \\"INFLUX\\":" → "  - link \\"INFLUXX\\":"',
+        "N2 E11.1-S01[0] <a> width: 54.90625 → 65.390625 (10.48 px > 1 px)",
+      ],
+    ),
+  ],
+  "E11.2:email": [
+    rename(
+      "E11.2:email",
+      1,
+      [375, 768, 1280, 1440],
+      [
+        'N1 header: aria line 2: "  - link \\"INFLUX\\":" → "  - link \\"INFLUXX\\":"',
+      ],
+    ),
+  ],
+  "E11.2:email-erreur": [
+    rename(
+      "E11.2:email-erreur",
+      1,
+      [375, 768, 1280, 1440],
+      [
+        'N1 header: aria line 2: "  - link \\"INFLUX\\":" → "  - link \\"INFLUXX\\":"',
+      ],
+    ),
+  ],
+  "E11.3:connexion": [
+    rename(
+      "E11.3:connexion",
+      1,
+      [375, 768, 1280, 1440],
+      [
+        'N1 header: aria line 2: "  - link \\"INFLUX\\":" → "  - link \\"INFLUXX\\":"',
+        'N1 main: aria line 12: "    - link \\"Rejoindre INFLUX\\":" → "    - link \\"Rejoindre INFLUXX\\":"',
+      ],
+    ),
+  ],
+  "E11.4:code": [
+    rename(
+      "E11.4:code",
+      1,
+      [375, 768, 1280, 1440],
+      [
+        'N1 header: aria line 2: "  - link \\"INFLUX\\":" → "  - link \\"INFLUXX\\":"',
+      ],
+    ),
+  ],
+  "E11.4:code-connexion": [
+    rename(
+      "E11.4:code-connexion",
+      1,
+      [375, 768, 1280, 1440],
+      [
+        'N1 header: aria line 2: "  - link \\"INFLUX\\":" → "  - link \\"INFLUXX\\":"',
+      ],
+    ),
+  ],
+  "E11.4:code-erreur": [
+    rename(
+      "E11.4:code-erreur",
+      1,
+      [375, 768, 1280, 1440],
+      [
+        'N1 header: aria line 2: "  - link \\"INFLUX\\":" → "  - link \\"INFLUXX\\":"',
+      ],
+    ),
+  ],
+  "E11.4:code-aide": [
+    rename(
+      "E11.4:code-aide",
+      1,
+      [375, 768, 1280, 1440],
+      [
+        'N1 header: aria line 2: "  - link \\"INFLUX\\":" → "  - link \\"INFLUXX\\":"',
+      ],
+    ),
+  ],
+  "E11.5:infos-marque": [
+    rename(
+      "E11.5:infos-marque",
+      1,
+      [375, 768, 1280, 1440],
+      [
+        'N1 header: aria line 2: "  - link \\"INFLUX\\":" → "  - link \\"INFLUXX\\":"',
+        'N1 main: aria line 37: "  - text: Comment avez-vous connu INFLUX ? (facultatif)" → "    - text: J\'accepte que mes coordonnées professionnelles soient enregistrées dans Brevo et Apollo.io, les outils d\'INFLUXX, pour recevoir les e-mails commerciaux d\'INFLUXX destinés aux marques et être contacté à des fins de prospection commerciale. Cet accord est requis pour créer un compte ; je pourrai le retirer à tout moment depuis mon espace."',
+        'N1 main: aria line 38: "  - combobox \\"Comment avez-vous connu INFLUX ? (facultatif)\\":" → "  - text: Comment avez-vous connu INFLUXX ? (facultatif)"',
+        'N1 main: aria line 39: null → "  - combobox \\"Comment avez-vous connu INFLUXX ? (facultatif)\\":"',
+      ],
+    ),
+  ],
+  "E11.6:infos-createur": [
+    rename(
+      "E11.6:infos-createur",
+      1,
+      [375, 768, 1280, 1440],
+      [
+        'N1 header: aria line 2: "  - link \\"INFLUX\\":" → "  - link \\"INFLUXX\\":"',
+        'N1 main: aria line 42: "    - text: Je certifie avoir 18 ans ou plus. Les personnes de moins de 18 ans ne peuvent pas utiliser INFLUX." → "    - text: Je certifie avoir 18 ans ou plus. Les personnes de moins de 18 ans ne peuvent pas utiliser INFLUXX."',
+        'N1 main: aria line 49: "  - text: Comment avez-vous connu INFLUX ? (facultatif)" → "    - text: J\'accepte que mes coordonnées soient enregistrées dans Brevo et Apollo.io, les outils d\'INFLUXX, pour recevoir les e-mails commerciaux d\'INFLUXX destinés aux créateurs et être contacté à des fins de prospection commerciale. Cet accord est requis pour créer un compte ; je pourrai le retirer à tout moment depuis mon espace."',
+        'N1 main: aria line 50: "  - combobox \\"Comment avez-vous connu INFLUX ? (facultatif)\\":" → "    - paragraph: Pour créer votre compte, vous devez accepter que vos coordonnées soient enregistrées dans nos outils Brevo et Apollo.io. Vous pourrez retirer cet accord à tout moment depuis votre espace."',
+        'N1 main: aria line 51: null → "  - combobox \\"Comment avez-vous connu INFLUXX ? (facultatif)\\":"',
+        'N1 main: aria line 51: null → "  - text: Comment avez-vous connu INFLUXX ? (facultatif)"',
+      ],
+    ),
+  ],
+  "E11.7:autre-role": [
+    rename(
+      "E11.7:autre-role",
+      1,
+      [375, 768, 1280, 1440],
+      [
+        'N1 header: aria line 2: "  - link \\"INFLUX\\":" → "  - link \\"INFLUXX\\":"',
+        'N1 main: aria line 3: "  - heading \\"Vous avez déjà un compte INFLUX\\" [level=1]" → "  - heading \\"Vous avez déjà un compte INFLUXX\\" [level=1]"',
+        'N1 main: aria line 4: "  - paragraph: \\"Cette adresse est déjà associée à un compte marque. Un compte INFLUX porte un seul rôle : utilisez une autre adresse pour créer un compte créateur.\\"" → "  - paragraph: \\"Cette adresse est déjà associée à un compte marque. Un compte INFLUXX porte un seul rôle : utilisez une autre adresse pour créer un compte créateur.\\""',
+      ],
+    ),
+  ],
+  "E20.2:infos": [
+    rename(
+      "E20.2:infos",
+      1,
+      [375, 768],
+      [
+        'N1 page: aria line 7: "  - text: Les informations de votre compte. Elles servent à votre commercial INFLUX et à nos e-mails." → "  - text: Les informations de votre compte. Elles servent à votre commercial INFLUXX et à nos e-mails."',
+      ],
+    ),
+    rename(
+      "E20.2:infos",
+      2,
+      [1280, 1440],
+      [
+        'N1 page: aria line 5: "  - text: Les informations de votre compte. Elles servent à votre commercial INFLUX et à nos e-mails." → "  - text: Les informations de votre compte. Elles servent à votre commercial INFLUXX et à nos e-mails."',
+      ],
+    ),
+  ],
+  "E20.3:email": [
+    rename(
+      "E20.3:email",
+      1,
+      [375, 768],
+      [
+        'N1 page: aria line 7: "  - text: Les informations de votre compte. Elles servent à votre commercial INFLUX et à nos e-mails." → "  - text: Les informations de votre compte. Elles servent à votre commercial INFLUXX et à nos e-mails."',
+      ],
+    ),
+    rename(
+      "E20.3:email",
+      2,
+      [1280, 1440],
+      [
+        'N1 page: aria line 5: "  - text: Les informations de votre compte. Elles servent à votre commercial INFLUX et à nos e-mails." → "  - text: Les informations de votre compte. Elles servent à votre commercial INFLUXX et à nos e-mails."',
+      ],
+    ),
+  ],
+  "E14.1:hub": [
+    rename(
+      "E14.1:hub",
+      1,
+      [375],
+      [
+        "N1 page: aria line 2: \"- paragraph: Un badge dit ce qu'un agent INFLUX a constaté lui-même, sur pièce, à une date donnée. Il s'affiche à côté du réseau concerné.\" → \"- paragraph: Un badge dit ce qu'un agent INFLUXX a constaté lui-même, sur pièce, à une date donnée. Il s'affiche à côté du réseau concerné.\"",
+        "N2 E14.1-S04[1] <h2> y: 900 → 1004.75 (104.75 px > 1 px)",
+        "N2 E14.1-S04[2] <h2> y: 1356.578125 → 1502.828125 (146.25 px > 1 px)",
+        "N2 E14.1-S07[0] <span> y: 981.375 → 1082.125 (100.75 px > 1 px)",
+        "N2 E14.1-S08[0] <a> y: 1489.328125 → 1631.578125 (142.25 px > 1 px)",
+        "N2 E14.1-S10[0] <span> y: 1244.203125 → 1390.453125 (146.25 px > 1 px)",
+        "N2 E14.1-S11[0] <p> y: 1555.015625 → 1719.578125 (164.56 px > 1 px)",
+      ],
+    ),
+    rename(
+      "E14.1:hub",
+      2,
+      [768, 1280, 1440],
+      [
+        "N1 page: aria line 2: \"- paragraph: Un badge dit ce qu'un agent INFLUX a constaté lui-même, sur pièce, à une date donnée. Il s'affiche à côté du réseau concerné.\" → \"- paragraph: Un badge dit ce qu'un agent INFLUXX a constaté lui-même, sur pièce, à une date donnée. Il s'affiche à côté du réseau concerné.\"",
+      ],
+    ),
+  ],
+  "E14.1:hub-vide": [
+    rename(
+      "E14.1:hub-vide",
+      1,
+      [375, 768, 1280, 1440],
+      [
+        "N1 page: aria line 2: \"- paragraph: Un badge dit ce qu'un agent INFLUX a constaté lui-même, sur pièce, à une date donnée. Il s'affiche à côté du réseau concerné.\" → \"- paragraph: Un badge dit ce qu'un agent INFLUXX a constaté lui-même, sur pièce, à une date donnée. Il s'affiche à côté du réseau concerné.\"",
+      ],
+    ),
+  ],
+  "E14.2:propriete": [
+    rename(
+      "E14.2:propriete",
+      1,
+      [768],
+      [
+        "N2 E14.2-S05[0] <div> height: 47.6875 → 69.375 (21.69 px > 1 px)",
+        "N2 E14.2-S06[0] <summary> y: 843.0625 → 975.78125 (132.72 px > 1 px)",
+        "N2 E14.2-S07[0] <a> y: 931.0625 → 1235.234375 (304.17 px > 1 px)",
+      ],
+    ),
+  ],
+  "E14.2:propriete-envoyee": [
+    rename(
+      "E14.2:propriete-envoyee",
+      1,
+      [768],
+      [
+        "N2 E14.2-S05[0] <div> height: 47.6875 → 69.375 (21.69 px > 1 px)",
+        "N2 E14.2-S09[0] <a> y: 616.453125 → 705.359375 (88.91 px > 1 px)",
+      ],
+    ),
+  ],
+  "E14.3:audience": [
+    rename(
+      "E14.3:audience",
+      1,
+      [375],
+      [
+        "N2 E14.3-S03[0] <h3> y: 510.734375 → 1748.125 (1237.39 px > 1 px)",
+        "N2 E14.3-S03[1] <h3> y: 655.171875 → 1833.6875 (1178.52 px > 1 px)",
+        "N2 E14.3-S04[0] <li> y: 936 → 2519.796875 (1583.80 px > 1 px)",
+        "N2 E14.3-S04[1] <li> y: 1005.28125 → 2631.171875 (1625.89 px > 1 px)",
+        "N2 E14.3-S05[0] <button> y: 1174.4375 → 2836.609375 (1662.17 px > 1 px)",
+        "N2 E14.3-S06[0] <button> y: 1253.234375 → 2958.78125 (1705.55 px > 1 px)",
+      ],
+    ),
+  ],
+  "E14.4:contestation": [
+    rename(
+      "E14.4:contestation",
+      1,
+      [375, 768, 1280, 1440],
+      [
+        'N1 page: aria line 17: "- paragraph: \\"N\'indiquez ni adresse e-mail, ni lien, ni numéro de téléphone : tout se passe dans INFLUX.\\"" → "- paragraph: \\"N\'indiquez ni adresse e-mail, ni lien, ni numéro de téléphone : tout se passe dans INFLUXX.\\""',
+      ],
+    ),
+  ],
+  "E14.4:contestation-infirmee": [
+    rename(
+      "E14.4:contestation-infirmee",
+      1,
+      [375, 768, 1280, 1440],
+      [
+        'N1 page: aria line 13: "  - paragraph: \\"Après réexamen, INFLUX revient sur sa décision et vous présente ses excuses : votre badge « Compte vérifié » est accordé à la date du {variable}.\\"" → "  - paragraph: \\"Après réexamen, INFLUXX revient sur sa décision et vous présente ses excuses : votre badge « Compte vérifié » est accordé à la date du {variable}.\\""',
+      ],
+    ),
+  ],
+  "E05b.1:createur": [
+    rename(
+      "E05b.1:createur",
+      1,
+      [375, 768, 1280, 1440],
+      [
+        'N1 page: aria line 57: "  - paragraph: Les conditions financières se négocient avec votre commercial INFLUX, qui organise la mise en relation." → "  - paragraph: Les conditions financières se négocient avec votre commercial INFLUXX, qui organise la mise en relation."',
+      ],
+    ),
+  ],
+  "E10.4:verifier": [
+    rename(
+      "E10.4:verifier",
+      1,
+      [375],
+      [
+        'N1 page: aria line 57: "  - button \\"Envoyer à INFLUX pour validation\\"" → "      - paragraph: \\"Votre profil peut être publié sans domaine, mais le badge ne peut pas être demandé : renseignez d\'abord le site de votre marque, à l\'étape 1, « Votre marque ».\\""',
+        'N1 page: aria line 58: null → "  - button \\"Envoyer à INFLUXX pour validation\\""',
+        "N2 E10.4-S12[0] <button> width: 300.125 → 310.609375 (10.48 px > 1 px)",
+      ],
+    ),
+    rename(
+      "E10.4:verifier",
+      2,
+      [768, 1280, 1440],
+      [
+        'N1 page: aria line 55: "  - button \\"Envoyer à INFLUX pour validation\\"" → "      - paragraph: \\"Votre profil peut être publié sans domaine, mais le badge ne peut pas être demandé : renseignez d\'abord le site de votre marque, à l\'étape 1, « Votre marque ».\\""',
+        'N1 page: aria line 56: null → "  - button \\"Envoyer à INFLUXX pour validation\\""',
+        "N2 E10.4-S12[0] <button> width: 300.125 → 310.609375 (10.48 px > 1 px)",
+      ],
+    ),
+  ],
+  "E10.4:verifier-complet": [
+    rename(
+      "E10.4:verifier-complet",
+      1,
+      [375],
+      [
+        'N1 page: aria line 53: "  - button \\"Envoyer à INFLUX pour validation\\"" → "      - /url: {variable}"',
+        'N1 page: aria line 54: null → "  - button \\"Envoyer à INFLUXX pour validation\\""',
+        "N2 E10.4-S12[0] <button> width: 300.125 → 310.609375 (10.48 px > 1 px)",
+      ],
+    ),
+    rename(
+      "E10.4:verifier-complet",
+      2,
+      [768, 1280, 1440],
+      [
+        'N1 page: aria line 51: "  - button \\"Envoyer à INFLUX pour validation\\"" → "      - /url: {variable}"',
+        'N1 page: aria line 52: null → "  - button \\"Envoyer à INFLUXX pour validation\\""',
+        "N2 E10.4-S12[0] <button> width: 300.125 → 310.609375 (10.48 px > 1 px)",
+      ],
+    ),
+  ],
+  "E10.5:envoye": [
+    rename(
+      "E10.5:envoye",
+      1,
+      [375, 768, 1280, 1440],
+      [
+        'N1 page: aria line 7: "  - listitem: \\"Un commercial INFLUX relit votre profil : nom, logo, présentation, secteur.\\"" → "  - listitem: \\"Un commercial INFLUXX relit votre profil : nom, logo, présentation, secteur.\\""',
+      ],
+    ),
+  ],
+  "E07.4:etape-4": [
+    rename(
+      "E07.4:etape-4",
+      1,
+      [375],
+      [
+        'N1 page: aria line 19: "  - paragraph: Le produit envoyé, puis votre budget, qui reste entre vous et INFLUX. Environ 2 min." → "  - paragraph: Le produit envoyé, puis votre budget, qui reste entre vous et INFLUXX. Environ 2 min."',
+      ],
+    ),
+    rename(
+      "E07.4:etape-4",
+      2,
+      [768, 1280, 1440],
+      [
+        'N1 page: aria line 17: "  - paragraph: Le produit envoyé, puis votre budget, qui reste entre vous et INFLUX. Environ 2 min." → "  - paragraph: Le produit envoyé, puis votre budget, qui reste entre vous et INFLUXX. Environ 2 min."',
+      ],
+    ),
+  ],
+  "E07.6:verifier": [
+    rename(
+      "E07.6:verifier",
+      1,
+      [375],
+      [
+        'N1 page: aria line 79: "  - button \\"Envoyer à INFLUX pour validation\\"" → "    - definition: \\"500 à 1 000 EUR par créateur Interne : jamais publié.\\""',
+        'N1 page: aria line 80: null → "  - button \\"Envoyer à INFLUXX pour validation\\""',
+        "N2 E07.6-S21[0] <button> width: 300.125 → 310.609375 (10.48 px > 1 px)",
+      ],
+    ),
+    rename(
+      "E07.6:verifier",
+      2,
+      [768],
+      [
+        'N1 page: aria line 77: "  - button \\"Envoyer à INFLUX pour validation\\"" → "    - definition: \\"500 à 1 000 EUR par créateur Interne : jamais publié.\\""',
+        'N1 page: aria line 78: null → "  - button \\"Envoyer à INFLUXX pour validation\\""',
+        "N2 E07.6-S21[0] <button> width: 300.125 → 310.609375 (10.48 px > 1 px)",
+        "N2 E07.6-S22[0] <button> x: 364.921875 → 375.40625 (10.48 px > 1 px)",
+      ],
+    ),
+    rename(
+      "E07.6:verifier",
+      3,
+      [1280],
+      [
+        'N1 page: aria line 77: "  - button \\"Envoyer à INFLUX pour validation\\"" → "    - definition: \\"500 à 1 000 EUR par créateur Interne : jamais publié.\\""',
+        'N1 page: aria line 78: null → "  - button \\"Envoyer à INFLUXX pour validation\\""',
+        "N2 E07.6-S21[0] <button> width: 300.125 → 310.609375 (10.48 px > 1 px)",
+        "N2 E07.6-S22[0] <button> x: 644.3125 → 654.796875 (10.48 px > 1 px)",
+      ],
+    ),
+    rename(
+      "E07.6:verifier",
+      4,
+      [1440],
+      [
+        'N1 page: aria line 77: "  - button \\"Envoyer à INFLUX pour validation\\"" → "    - definition: \\"500 à 1 000 EUR par créateur Interne : jamais publié.\\""',
+        'N1 page: aria line 78: null → "  - button \\"Envoyer à INFLUXX pour validation\\""',
+        "N2 E07.6-S21[0] <button> width: 300.125 → 310.609375 (10.48 px > 1 px)",
+        "N2 E07.6-S22[0] <button> x: 649.125 → 659.609375 (10.48 px > 1 px)",
+      ],
+    ),
+  ],
+  "E07.6:verifier-complet": [
+    rename(
+      "E07.6:verifier-complet",
+      1,
+      [375],
+      [
+        'N1 page: aria line 73: "  - button \\"Envoyer à INFLUX pour validation\\"" → "    - definition: \\"100 à 250 EUR Interne : jamais publié.\\""',
+        'N1 page: aria line 74: null → "  - button \\"Envoyer à INFLUXX pour validation\\""',
+        "N2 E07.6-S21[0] <button> width: 300.125 → 310.609375 (10.48 px > 1 px)",
+      ],
+    ),
+    rename(
+      "E07.6:verifier-complet",
+      2,
+      [768],
+      [
+        'N1 page: aria line 71: "  - button \\"Envoyer à INFLUX pour validation\\"" → "    - definition: \\"100 à 250 EUR Interne : jamais publié.\\""',
+        'N1 page: aria line 72: null → "  - button \\"Envoyer à INFLUXX pour validation\\""',
+        "N2 E07.6-S21[0] <button> width: 300.125 → 310.609375 (10.48 px > 1 px)",
+        "N2 E07.6-S22[0] <button> x: 364.921875 → 375.40625 (10.48 px > 1 px)",
+      ],
+    ),
+    rename(
+      "E07.6:verifier-complet",
+      3,
+      [1280],
+      [
+        'N1 page: aria line 71: "  - button \\"Envoyer à INFLUX pour validation\\"" → "    - definition: \\"100 à 250 EUR Interne : jamais publié.\\""',
+        'N1 page: aria line 72: null → "  - button \\"Envoyer à INFLUXX pour validation\\""',
+        "N2 E07.6-S21[0] <button> width: 300.125 → 310.609375 (10.48 px > 1 px)",
+        "N2 E07.6-S22[0] <button> x: 644.3125 → 654.796875 (10.48 px > 1 px)",
+      ],
+    ),
+    rename(
+      "E07.6:verifier-complet",
+      4,
+      [1440],
+      [
+        'N1 page: aria line 71: "  - button \\"Envoyer à INFLUX pour validation\\"" → "    - definition: \\"100 à 250 EUR Interne : jamais publié.\\""',
+        'N1 page: aria line 72: null → "  - button \\"Envoyer à INFLUXX pour validation\\""',
+        "N2 E07.6-S21[0] <button> width: 300.125 → 310.609375 (10.48 px > 1 px)",
+        "N2 E07.6-S22[0] <button> x: 649.125 → 659.609375 (10.48 px > 1 px)",
+      ],
+    ),
+  ],
+  "E07.7:envoyee": [
+    rename(
+      "E07.7:envoyee",
+      1,
+      [375, 768, 1280, 1440],
+      [
+        'N1 page: aria line 9: "  - listitem: \\"Un commercial INFLUX relit la campagne : titre, résumé, brief, budget.\\"" → "  - listitem: \\"Un commercial INFLUXX relit la campagne : titre, résumé, brief, budget.\\""',
+      ],
+    ),
+  ],
+  "E12.1:neuve": [
+    rename(
+      "E12.1:neuve",
+      1,
+      [375, 768, 1280, 1440],
+      [
+        'N1 page: aria line 12: "    - listitem: Les créateurs visés et votre budget, qui reste entre vous et INFLUX" → "    - listitem: Les créateurs visés et votre budget, qui reste entre vous et INFLUXX"',
+        'N1 page: aria line 13: "    - listitem: Le calendrier, puis l\'envoi à INFLUX" → "    - listitem: Le calendrier, puis l\'envoi à INFLUXX"',
+        "N1 page: aria line 9: \"  - paragraph: Une campagne décrit ce que vous proposez à des créateurs. Elle s'enregistre au fil de la saisie ; un commercial INFLUX la relit avant de l'ouvrir.\" → \"  - paragraph: Une campagne décrit ce que vous proposez à des créateurs. Elle s'enregistre au fil de la saisie ; un commercial INFLUXX la relit avant de l'ouvrir.\"",
+      ],
+    ),
+  ],
+  "E18.1:publiee": [
+    rename(
+      "E18.1:publiee",
+      1,
+      [375, 768, 1280, 1440],
+      [
+        'N1 page: aria line 65: "      - text: Votre commercial INFLUX a publié la campagne." → "      - text: Votre commercial INFLUXX a publié la campagne."',
+        'N1 page: aria line 68: "      - text: Vous avez envoyé la campagne à INFLUX pour validation." → "      - text: Vous avez envoyé la campagne à INFLUXX pour validation."',
+      ],
+    ),
+  ],
+  "E18.1:pause": [
+    rename(
+      "E18.1:pause",
+      1,
+      [375, 768, 1280, 1440],
+      [
+        'N1 page: aria line 68: "      - text: Votre commercial INFLUX a publié la campagne." → "      - text: Votre commercial INFLUXX a publié la campagne."',
+        'N1 page: aria line 71: "      - text: Vous avez envoyé la campagne à INFLUX pour validation." → "      - text: Vous avez envoyé la campagne à INFLUXX pour validation."',
+      ],
+    ),
+  ],
+  "E18.1:close": [
+    rename(
+      "E18.1:close",
+      1,
+      [375, 768, 1280, 1440],
+      [
+        'N1 page: aria line 67: "      - text: Votre commercial INFLUX a publié la campagne." → "      - text: Votre commercial INFLUXX a publié la campagne."',
+        'N1 page: aria line 70: "      - text: Vous avez envoyé la campagne à INFLUX pour validation." → "      - text: Vous avez envoyé la campagne à INFLUXX pour validation."',
+      ],
+    ),
+  ],
+  "E18.1:validation": [
+    rename(
+      "E18.1:validation",
+      1,
+      [375, 768, 1280, 1440],
+      [
+        'N1 page: aria line 65: "      - text: Vous avez envoyé la campagne à INFLUX pour validation." → "      - text: Vous avez envoyé la campagne à INFLUXX pour validation."',
+      ],
+    ),
+  ],
+  "E18.1:corriger": [
+    rename(
+      "E18.1:corriger",
+      1,
+      [375, 768],
+      [
+        'N1 page: aria line 70: "      - text: Vous avez envoyé la campagne à INFLUX pour validation." → "      - text: Vous avez envoyé la campagne à INFLUXX pour validation."',
+      ],
+    ),
+    rename(
+      "E18.1:corriger",
+      2,
+      [1280, 1440],
+      [
+        'N1 page: aria line 70: "      - text: Vous avez envoyé la campagne à INFLUX pour validation." → "      - text: Vous avez envoyé la campagne à INFLUXX pour validation."',
+        'N1 page: aria line 76: "  - paragraph: puis à renvoyer à INFLUX" → "  - paragraph: puis à renvoyer à INFLUXX"',
+      ],
+    ),
+  ],
+};
+
+/** The deviations of each couple of VISUAL_COUPLES, by its identifier: its own, then those of the rename. */
+export const SUBMITTED_DEVIATIONS: DeviationsByCouple = Object.fromEntries(
+  Object.entries(BASE_DEVIATIONS).map(([couple, deviations]) => [
+    couple,
+    [...deviations, ...(RENAME_DEVIATIONS[couple] ?? [])],
+  ]),
+);
 
 /** The lines app.spec.ts must find for a couple at a width, sorted. */
 export function expectedDifferences(
