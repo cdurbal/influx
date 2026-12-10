@@ -34,10 +34,10 @@
 | fix-14 | fix-14.md | fix | opus | xhigh | — | fait | Fondateur 2026-12-09 : galerie C34 sur la fiche E18.1 et sur E07.6, une lecture par photo (l'assistant ne lit qu'à l'étape 1) ; e2e ≈ +3 s |
 | F1 | F1.md | fondateur | — | — | fondateur | fait | 2026-12-10 : recette sur staging validée par le fondateur (Q1 à Q5 : oui) après fix-3 à fix-14 ; retours 1 à 5 soldés, aucune action R2 |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | 2026-12-10 : 0 bloquant ; 4 jalon → fix-15, 16, 19, 20 ; 5 avant prod. (RUGS-2 → fix-18, arbitrage A/B) ; 12 plus tard ; aucun veto |
-| fix-15 | fix-15.md | fix | sonnet | high | testeur | à valider | RUGS-1 = RUGT-1 : lecture agent et admin bornée aux campagnes du jeu ; rouge d'abord en base locale (4 lignes) ; test:db photos ; aucun code |
-| fix-16 | fix-16.md | fix | sonnet | high | testeur | à valider | RUGT-2 : délais attendus au jour civil du navigateur, civilDateIn gardé pour le serveur ; rouge au fuseau forcé ; RUG-fix-1, fix-12 mesurés |
-| fix-17 | fix-17.md | fix | sonnet | high | testeur | à valider | RUGT-7 : cas Brevo par vi.waitFor, délai ≥ 300 ms, doublure 2 s ; RUGT-15 : plancher relay.test.ts à 81 ; C sans rouge de hasard |
+| fix-15 | fix-15.md | fix | sonnet | high | testeur | à faire | Validé 2026-12-10 ; RUGS-1 = RUGT-1 : lecture agent et admin bornée aux campagnes du jeu ; rouge d'abord en base locale (4 lignes) ; test:db photos ; aucun code |
+| fix-16 | fix-16.md | fix | sonnet | high | testeur | à faire | Validé 2026-12-10 ; RUGT-2 : délais attendus au jour civil du navigateur, civilDateIn gardé pour le serveur ; rouge au fuseau forcé ; RUG-fix-1, fix-12 mesurés |
+| fix-17 | fix-17.md | fix | sonnet | high | testeur | à faire | Validé 2026-12-10 ; RUGT-7 : cas Brevo par vi.waitFor, délai ≥ 300 ms, doublure 2 s ; RUGT-15 : plancher relay.test.ts à 81 ; C sans rouge de hasard |
 | fix-18 | fix-18.md | fix | opus | xhigh | expert-database | ignoré | Fondateur 2026-12-10 : photos affichées sans clic dans la refonte des écrans backoffice ; RUGS-2 au reliquat avant production |
-| fix-19 | fix-19.md | fix | sonnet | high | testeur | à valider | RUGT-4 : 179 écarts RUG granted par cause (F1 2026-12-10), ligne 06b §7, §8 vidé, garde resserrée ; E2E_VISUAL=app deux passes ; avant C |
-| fix-20 | fix-20.md | fix | sonnet | medium | testeur | à valider | RUGT-3 : budget e2e en un seul compte (accordé, corps, mesure) dans l'annexe et run.md ; mesure de C décrite dans cloture.md |
+| fix-19 | fix-19.md | fix | sonnet | high | testeur | à faire | Validé 2026-12-10 ; RUGT-4 : 179 écarts RUG granted par cause (F1 2026-12-10), ligne 06b §7, §8 vidé, garde resserrée ; E2E_VISUAL=app deux passes ; avant C |
+| fix-20 | fix-20.md | fix | sonnet | medium | testeur | à faire | Validé 2026-12-10 ; RUGT-3 : budget e2e en un seul compte (accordé, corps, mesure) dans l'annexe et run.md ; mesure de C décrite dans cloture.md |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | |
