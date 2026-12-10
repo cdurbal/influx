@@ -3,7 +3,7 @@
 |---|---|---|---|---|---|---|---|
 | F0 | F0.md | fondateur | — | — | fondateur | fait | « oui à tout, recommandations retenues » (2026-12-10) : Q5 = a (ligne 10 faite), Q7 hors RUH, Q2 relu à F1 |
 | P | P.md | arbitrage | sonnet | high | product-owner | fait | RG16 tient à l'issue (publication), plus à l'envoi ; audience close par conséquence sans RG60 ; carte 3 visuels, profil 8 |
-| M | M.md | arbitrage | opus | high | expert-matching | à faire | |
+| M | M.md | arbitrage | opus | high | expert-matching | fait | Champs servis seuls : vigilance absente des sélections (non servie), « Profil récent », RG41 règle 2 au profil, E15 ≥ 2 raisons |
 | A | A.md | arbitrage | opus | xhigh | architecte | à faire | |
 | B | B.md | arbitrage | sonnet | high | expert-ux | à faire | |
 | S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | à faire | |
