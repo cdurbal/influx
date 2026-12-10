@@ -23,7 +23,11 @@ import { seedMember } from "./support/account";
 import { expectNoAxeViolation } from "./support/axe";
 import { retireInternals, runTag, seedColleague } from "./support/backoffice";
 import { ownBrand, removeOwnCampaigns } from "./support/campaign-cleanup";
-import { civilDateIn } from "./support/campaign-calendar";
+import {
+  civilDateIn,
+  civilDaysUntil,
+  localCivilDateIn,
+} from "./support/campaign-calendar";
 import { brandAccount, completeCampaignBody } from "./support/campaign-review";
 import { seedCampaignInState } from "./support/campaign-states";
 import { expect, open, test } from "./support/journey";
@@ -51,6 +55,8 @@ type Seeded = {
   brandName: string;
   titles: Record<string, string>;
   ids: Record<string, string>;
+  /** The deadline the four snapshots carry (the day the campaigns were published, UTC + 10). */
+  snapshotCloseOn: string;
 };
 
 let seeded: Seeded | null = null;
@@ -69,6 +75,8 @@ async function seedFeed(page: Page): Promise<Seeded> {
     return seeded;
   }
   const tag = runTag("F");
+  // The deadline of the snapshot, which the card tells as a delay: dated by the server's UTC day when it is published.
+  const snapshotCloseOn = civilDateIn(DEADLINE_DAYS.alpha);
   const agent = await seedColleague("agent", "Alice");
   const brand = await brandAccount(page, {
     name: tag,
@@ -104,6 +112,7 @@ async function seedFeed(page: Page): Promise<Seeded> {
     brandName: brand.brandName,
     titles,
     ids,
+    snapshotCloseOn,
   };
   return seeded;
 }
@@ -130,7 +139,7 @@ test("L3D-E1: a creator reads the feed in French at 375 px: the count before the
   page,
 }) => {
   const fr = frCampaign.feed;
-  const { tag, brandName, titles } = await seedFeed(page);
+  const { tag, brandName, titles, snapshotCloseOn } = await seedFeed(page);
   await signInAsCreator(page, "fr");
   await page.setViewportSize({ width: 375, height: 900 });
   await open(page, "/fr/campagnes");
@@ -174,10 +183,13 @@ test("L3D-E1: a creator reads the feed in French at 375 px: the count before the
   await expect(alpha.locator("[data-feed-notice]")).toHaveText(
     frCampaign.budget.negotiate,
   );
+  // RUG-fix-16: the card counts the days of its snapshot from the browser's civil day (RG73): 10 from the UTC day,
+  // fewer or more between 00:00 and 01:00 in Paris, as the day of the browser differs from the UTC day.
+  const daysLeft = await civilDaysUntil(page, snapshotCloseOn);
   await expect(alpha.locator("[data-feed-due]")).toHaveText(
     fr.card.daysLeft
       .split("other {")[1]!
-      .replace("# jours}}", `${DEADLINE_DAYS.alpha} jours`),
+      .replace("# jours}}", `${daysLeft} jours`),
   );
   await expect(alpha.locator("[data-feed-due]")).toHaveAttribute(
     "data-feed-due",
@@ -275,6 +287,8 @@ test("L3D-E1: the feed says what happens: a refusal and an error retried, « Voi
   const fr = frCampaign.feed;
   await signInAsCreator(page, "fr");
   await page.setViewportSize({ width: 375, height: 900 });
+  // RUG-fix-16: « tomorrow » is the browser's, the day the card counts its delay from.
+  const tomorrow = await localCivilDateIn(page, 1);
 
   const card = (n: number) => ({
     id: `7d6f1c43-6a0c-4cc4-9f0b-1c1f5f6d2a0${n}`,
@@ -291,7 +305,7 @@ test("L3D-E1: the feed says what happens: a refusal and an error retried, « Voi
       startsOn: null,
       endsOn: null,
       // The first card closes tomorrow: its delay in the tone of an alert (E08.1-S08, CA07).
-      applicationsCloseOn: n === 1 ? civilDateIn(1) : null,
+      applicationsCloseOn: n === 1 ? tomorrow : null,
       photos: [],
     },
     brand: {

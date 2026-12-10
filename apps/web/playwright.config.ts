@@ -99,6 +99,10 @@ export default defineConfig({
   use: {
     baseURL: WEB_ORIGIN,
     trace: "retain-on-failure",
+    // RUG-fix-16: the zone of the browser context, forced only to prove that a delay the screen counts from the
+    // browser's civil day is expected from that same day: E2E_TIMEZONE_ID=Etc/GMT+12 (a day behind UTC from 00:00 to
+    // 12:00 UTC) or Pacific/Kiritimati (a day ahead from 10:00 UTC). Unset, the zone of the host, as before.
+    timezoneId: process.env.E2E_TIMEZONE_ID,
   },
   // TK3.1 (D75; 18 §12.6) reads what the axe passes of "chromium" recorded: a project of its own,
   // run once they all passed. Its spec navigates nowhere.
