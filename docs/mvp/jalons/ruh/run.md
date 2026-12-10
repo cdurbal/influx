@@ -1,0 +1,27 @@
+# Exécution du jalon RUH
+| # | Fichier | Type | Modèle | Effort | Agent | État | Note |
+|---|---|---|---|---|---|---|---|
+| F0 | F0.md | fondateur | — | — | fondateur | à faire | |
+| P | P.md | arbitrage | sonnet | high | product-owner | à faire | |
+| M | M.md | arbitrage | opus | high | expert-matching | à faire | |
+| A | A.md | arbitrage | opus | xhigh | architecte | à faire | |
+| B | B.md | arbitrage | sonnet | high | expert-ux | à faire | |
+| S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | à faire | |
+| 00 | 00.md | commit | sonnet | medium | product-owner | à faire | |
+| 01 | 01.md | commit | sonnet | high | expert-marketing | à faire | |
+| 02 | 02.md | commit | sonnet | high | dev-react-node | à faire | |
+| 03 | 03.md | commit | opus | high | dev-react-node | à faire | |
+| 04 | 04.md | commit | opus | high | dev-react-node | à faire | |
+| 05 | 05.md | commit | opus | high | dev-react-node | à faire | |
+| 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | |
+| 07 | 07.md | commit | sonnet | high | dev-react-node | à faire | |
+| 08 | 08.md | commit | sonnet | high | dev-react-node | à faire | |
+| 09 | 09.md | commit | opus | high | dev-react-node | à faire | |
+| 10 | 10.md | commit | sonnet | high | dev-react-node | à faire | Si F0 Q5 = a, sinon ignoré |
+| 11 | 11.md | commit | opus | xhigh | dev-react-node | à faire | Demande groupée, base et API (F0 Q12) |
+| 11b | 11b.md | commit | sonnet | high | dev-react-node | à faire | Réseaux en pages (D100), avant 12 |
+| 12 | 12.md | commit | opus | high | dev-react-node | à faire | Demande groupée, étape « Réseaux » et clic (F0 Q12) |
+| U | ux.md | ux | sonnet | high | expert-ux | à faire | |
+| F1 | F1.md | fondateur | — | — | fondateur | à faire | |
+| R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
+| C | cloture.md | cloture | sonnet | medium | testeur | à faire | |

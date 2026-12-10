@@ -1,0 +1,85 @@
+# Jalon RUH — annexe
+
+## Tests
+Identifiants des fiches (`E02.1-T01`… : `E02` §7 l. 177-194 ; `E02b.1-T01`… : `E02b` §7 l. 197-212 ; `E09.1-T01`…,
+`E09.2-T01`…, `E09.3-T01`… : `E09` §7 l. 173-194 ; `E15.1-T01`… : `E15` §7 l. 102-111) ; ce tableau en donne le niveau et
+le commit. Les `*.visual.spec.ts` des fiches (E02.1-T06, T10 ; E02b.1-T07 ; E09.1-T03) ne sont pas créés : leur visuel
+passe par les couples de `e2e/visual/app.spec.ts` (RUH-T4), comme en RUF et RUG. `RUH-Tn` : cas propres au jalon.
+
+| Id | Niveau | Commit | Ce qu'il prouve |
+|---|---|---|---|
+| E02.1-T01, T02, T07 à T09 | e2e, unitaire | 02 | Fermé, dialogue, pastilles, campagne, adresse ; 0 et 4 identiques ; facettes contre le contrat ; vue (`tests/creator-search-view.test.ts`) |
+| E02.1-T03 à T05, T11 | e2e, axe | 03 | Cartes, raisons, tri, pages sans total, rien d'identifiant ; cœur, compteur, barre fixe ; carrousel clavier et tactile |
+| E02b.1-T01, T03, T04, T06, T09 | e2e, unitaire | 04 | Profil entier sans identifiant, région ; mosaïque, carrousel, galerie, focus ; champs servis, D61 ; barres par tranche ; états et refus |
+| E02b.1-T02, T05, T08 | e2e, axe | 05 | Ajout, retrait, encadré, barre, annonce ; « Lire la suite » ; fin de page sous 1 024 |
+| E09.1-T01, T02 | e2e | 06 | Liste, ouverture, vide, création repliée, refus, focus ; dernier ajout et vignettes servis |
+| E09.2-T01 à T08 | e2e, unitaire, axe | 07 | Cartes, bascule, tableau, 768 ; nom, campagne ; retrait ; notes (500, échec) ; suppression confirmée ; bornes |
+| E09.3-T01 à T04 | e2e, base existante | 08 | Demande dans la sélection, jointe, décochée, vide ; échéance, double clic ; CA39.1 à CA39.5 (`apps/api/db-tests`, inchangés) |
+| E15.1-T01 à T04 | e2e, unitaire, axe | 09 | Aperçu aux quatre largeurs ; onglets, tranches puis exact ; non publié, sans visuel, « après » vide ; décor inerte |
+| RUH-T1 | unitaire | 02 à 10 | Clés réglementaires de S : FR et EN égales à celles d'avant le jalon (`tests/frozen-keys.test.ts`, `fixtures/frozen-keys-ruh.json`) |
+| RUH-T2 | e2e, unitaire | 03 à 09 | Anonymat (RUBS-3) : charge rendue sans nom, initiale, pastille tirée de l'alias, ville non servie, ancienneté, lien de réseau ; `alt`, titre, adresse et `data-*` sans identité |
+| RUH-T3 | e2e | 02 à 08 | Serveur inchangé : appels et charges interceptés ; une lecture par alias ; lectures d'images par page sous la borne de A ; `shortlistId`, jamais d'alias |
+| RUH-T4 | visuel | 02 à 09 | Couples N1 à N3 des 16 états, `E2E_VISUAL=app`, largeurs de `R05` §2 |
+| RUH-T5 | e2e | 02 à 09 | États sans maquette (§5 des fiches, E09 §10) selon B (familles F1 à F8, D88) |
+| RUH-T6 | e2e | 05, 07 | Clavier seul : filtres, carte, profil, ajout, sélection, note, demande ; focus rendu à chaque fermeture |
+| RUH-T7 | statique, e2e | 03 à 09 | Aucun montant : T16 (`packages/test-kit/tests/t16-static.test.ts`) ; six écrans sans tarif, budget, taux ni « € » |
+| RUH-T8 | base, unitaire | 11 | Envoi groupé : profil et demandes en une transaction ; tout ou rien (profil incomplet, RG14, RG60, code expiré) ; RG12 au dépôt, aucune audience examinée ni badgée avant la propriété ; propriété refusée : sort de l'audience selon P ; journal ; RG88 ; T14 (marque, autre créateur) |
+| RUH-T9 | e2e | 12 | Étape « Réseaux » : aucune visite n'ouvre de code ; code au geste, capture déposée sans nom de fichier ; un clic = un appel (double clic compris) ; refus groupé avec focus ; confirmation ; demandes reprises dans « Mes vérifications » |
+| RUR-T1 à T6 | e2e, unitaire | 11b | Réseaux en pages (D100, CA75 à CA94) : liste, page, adresse et code inconnu, retour et focus, ajout et retrait, manques ; specs reprises (`rur-reseaux-en-pages.md` §9) ; écarts visuels réaccordés par cause D100 |
+| RUH-AX | axe | 02 à 12 | 0 règle à 375 et 1 440 sur chaque écran, FR et EN |
+
+Planchers : `e2e/case-floors.ts`, `e2e/visual/app-case-floors.ts`, `tests/case-floors.ts` relevés au commit. Budget e2e
+(CI) : 02 +2 s, 03 +4 s, 04 +2 s, 05 +3 s, 06 +1 s, 07 +4 s, 08 +2 s, 09 +2 s, 10 +0 s (spec existante), 11 +0 s (base),
+11b +4 s, 12 +5 s = **+29 s**, par
+spec contre le run de clôture de RUG (`AJ/rug/run.md` § Mesures de clôture), corrigé du bruit par les specs non
+touchées ; un dépassement est un arrêt. Visuel : local (+0 s CI).
+
+## Critère de fin
+- [ ] Les 6 écrans et la page §10 refondus en entier, FR et EN : table écran → commit → spec.
+- [ ] **Anonymat rejoué** : RUH-T2, T1 (`apps/api/db-tests/t1-anonymisation.test.ts`) et TM11 verts ; aucune identité vue à F1.
+- [ ] **Recherche à sélection au clavier** : RUH-T6 vert ; parcours vu à F1.
+- [ ] Aucun montant : RUH-T7 et T16 verts.
+- [ ] Serveur inchangé : RUH-T3 vert ; `git diff <ouverture>~1..HEAD --stat` de `apps/api`, `supabase`,
+  `packages/contracts`, `packages/domain`, `apps/backoffice/src` vide (hors ligne 10 selon F0 Q5 et fichiers de la
+  ligne 11 nommés par A).
+- [ ] **Demande groupée** : RUH-T8 et T9 verts ; à F1, un créateur neuf envoie en un clic son profil et ses
+  vérifications ; l'agent voit la propriété avant l'audience.
+- [ ] **Réseaux en pages** (D100) : RUR-T1 à T6 verts ; à F1, liste, page, retour et ajout validés.
+- [ ] Parcours sur `staging` par le fondateur, FR et EN : réponse F1.
+- [ ] Chaque `CA` de E02, E02b, E09, E15 nommé par un test : table `CA` → test.
+- [ ] N1 à N3 : écarts accordés à F1 écrits en `R06b` §7 ; `E2E_VISUAL=app` vert à deux passes.
+- [ ] axe 0 (RUH-AX) ; `pnpm check` vert ; `pnpm test:e2e` vert ; budget mesuré en CI.
+- [ ] Vitrine intacte ; RUH-T1 vert.
+- [ ] `CreatorCardView`, `SelectionPanel`, `ShortlistsLink` et anciens modules sans appelant supprimés, règles
+  `TRANSITIONAL_COPIES` réduites ; reliquat soldé ou reporté (`21` §8).
+- [ ] Revue groupée soldée ; I-4 au commit de clôture ; `check-security-review.ts` : aucun commit sans marqueur.
+
+## Écarts, décisions ouvertes, risques
+- Questions des fiches (E02-Q1 à Q16, E02b-Q1 à Q12, E09-Q1 à Q12, E15-Q1 à Q8) : à solder par F0, P, M, A, B, S et
+  00 (D100). **Déjà tranchées ou servies** (`R06a` §6) : E09-Q1 (sélection jointe servie, RUD-08) ; E09-Q2 (« dernier
+  ajout », jamais « modifiée », vignettes, RUD-06) ; E02b-Q2 retirée (réseau principal seul) ; E15-Q3 retirée (note
+  `preview.observed` gardée) ; E15-Q2 (exemple tiré de `before`, sans fait, `AJ/rud/modele-matching.md` §4) ; RU-34 et
+  RU-43 : écart à la maquette accordé (D87), part des arbitres à écrire (P, M) ; RU-02 : icône de la carte photo
+  (D88), badge daté sur chaque fiche (RUI-P, D95), part E02b-Q4 à P ; RU-36 (E02-Q14) ; RU-09 (E15-Q7).
+- **Reliquat repris** (`21` §8 l. 257, 260, 261) : clic au centre de la photo sans effet (RUB U-8 : 03, selon B) ;
+  RUBS-3, aucune identité par nom de carte, `alt`, initiales ou URL (RUH-T2) ; halo de C68 (RUB U-11 : écran E05b, clos
+  par RUI ; B dit s'il se fait en RUH ou se reporte) ; « Lire la suite » de C40, livré par RUG (05 le réutilise).
+- **Sélection jointe** : servie par RUD-08 (`selectionRequestBodySchema.shortlistId`, `joinedSelection` de la file 9),
+  jamais affichée au backoffice (`apps/backoffice/src` : aucun appelant) ; F0 Q5. Avant production : RUDS-4 (sélection
+  jointe absente de l'export du créateur, avis `expert-conformite-rgpd` au Lot 6).
+- **Aperçu (E15) et D97** : `/compte/profil/apercu` redirige vers « Mon profil », qui porte en tête le bloc « Publier »
+  et un « Modifier » par étape ; le couple `E03.7:profil` (`e2e/support/visual/couples.ts:1714`) compare déjà cette
+  page à `proto-profil` ; les couples `proto-apercu` visent la zone de l'aperçu (F0 Q6, A).
+- **Risque** : lectures d'images (carrousel de 3 visuels par carte : 36 lectures par page au lieu de 12 ; 240 par minute
+  et par adresse) ; A borne, S relit contre T9.
+- **Demande groupée** (F0 Q12, fondateur, 2026-12-10) : amende RG12 (`08`) au dépôt seulement et D95 en un point
+  (code ouvert dans l'assistant, toujours par un geste) ; lève l'invariant « serveur inchangé » pour la seule ligne 11.
+  Questions à P, A, B, S : geste qui ouvre le code, sort de l'audience si la propriété est refusée, ordre en file 7
+  sans écrire au backoffice, refus groupé. **Risques** : code expiré si l'assistant dure plus de 7 jours (RG22) ;
+  propriété envoyée avant que le code soit collé (refus « non prouvée », cap RG60) ; captures déposées avant
+  l'examen de la propriété (rétention, `08` §I) ; textes neufs proches du badge au juriste (D34) avant `production`.
+- **Risque** : RUG non clos à la date de la fiche (F1, R, C à faire) ; la base du budget et les chemins `AJ/rug/` en
+  dépendent (invariant 1).
+
+## Revue
+(rempli par `/jalon-run` : `RUHT-n`, `RUHS-n`, une ligne chacun)
