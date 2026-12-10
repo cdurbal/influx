@@ -1296,14 +1296,15 @@ describe("privacy.execute_request(): access (runbook §4)", () => {
     ]);
     expect(data.brevo_events).toEqual([]);
     expect(data.terms_acceptances).toEqual([]);
-    // the activity log: code, date, actor (self or INFLUXX), never a payload
+    // the activity log: code, date, actor (self or INFLUX), never a payload
+    // journal actor label stays the technical name INFLUX; not rebranded, see founder decision 2026-12-10
     const approved = (data.activity_log as Row[]).find(
       (line) => line.code === "privacy.execution_approved",
     );
     expect(approved).toEqual({
       code: "privacy.execution_approved",
       occurred_at: expect.any(String),
-      actor: "INFLUXX",
+      actor: "INFLUX",
     });
     // RG81: nothing of the stranger; never a digest, never the stack
     for (const absent of [
@@ -4898,6 +4899,7 @@ describe("L3C-T5 the entries, snapshots and interventions in the export and the 
       String(line.code).startsWith("campaign."),
     );
     // one paused and one corrected line of the account's campaigns, never the stranger's
+    // journal actor label stays the technical name INFLUX; not rebranded, see founder decision 2026-12-10
     expect(
       [...campaignLines].sort((a, b) =>
         String(a.code).localeCompare(String(b.code)),
@@ -4906,12 +4908,12 @@ describe("L3C-T5 the entries, snapshots and interventions in the export and the 
       {
         code: "campaign.corrected",
         occurred_at: expect.stringMatching(/Z$/),
-        actor: "INFLUXX",
+        actor: "INFLUX",
       },
       {
         code: "campaign.paused",
         occurred_at: expect.stringMatching(/Z$/),
-        actor: "INFLUXX",
+        actor: "INFLUX",
       },
     ]);
     expect(outcome.content.includes("campaign.first_reviewed")).toBe(false);

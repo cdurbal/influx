@@ -475,7 +475,8 @@ describe("L2D-D14: the creator profile in the export (art. 15, 15 RG81)", () => 
       created_at: expect.stringMatching(/Z$/),
       updated_at: expect.stringMatching(/Z$/),
     });
-    // RG119: every entry and confirmation, the agent's row last, shown as INFLUXX
+    // RG119: every entry and confirmation, the agent's row last, shown as INFLUX
+    // journal actor label stays the technical name INFLUX; not rebranded, see founder decision 2026-12-10
     const history = profile.metrics_history as Row[];
     expect(history.length).toBeGreaterThanOrEqual(3);
     expect(history.at(-1)).toEqual({
@@ -486,7 +487,7 @@ describe("L2D-D14: the creator profile in the export (art. 15, 15 RG81)", () => 
       figures_source: "agent_observed",
       confirmed: true,
       recorded_at: expect.stringMatching(/Z$/),
-      recorded_by: "INFLUXX",
+      recorded_by: "INFLUX",
     });
     expect(
       history.slice(0, -1).every((row) => row.recorded_by === "self"),

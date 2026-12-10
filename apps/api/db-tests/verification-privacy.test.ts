@@ -617,13 +617,14 @@ describe("L2E-D23: the verification in the export (art. 15, fiche invariant 16)"
         revocation_message: null,
       },
     ]);
-    // the history row agent_observed of the decision (0225), its author shown as INFLUXX
+    // the history row agent_observed of the decision (0225), its author shown as INFLUX
+    // journal actor label stays the technical name INFLUX; not rebranded, see founder decision 2026-12-10
     expect((file.data.creator_profile as Row).metrics_history).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
           followers_count: 47300,
           figures_source: "agent_observed",
-          recorded_by: "INFLUXX",
+          recorded_by: "INFLUX",
         }),
       ]),
     );
