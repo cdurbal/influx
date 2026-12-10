@@ -30,9 +30,12 @@ import {
   type SelectionState,
 } from "./shortlists-view";
 
-/** What a gesture came to: done (the list it touched), or refused for a reason a screen tells. */
+/**
+ * What a gesture came to: done (the list it touched and, for a heart, how many creators it holds once the API has
+ * answered, so that two hearts pressed together each tell their own count), or refused for a reason a screen tells.
+ */
 export type SelectionOutcome =
-  | { kind: "ok"; listId: string | null }
+  | { kind: "ok"; listId: string | null; count?: number }
   | { kind: "refused"; failure: SelectionFailure };
 
 export type Selection = {
@@ -78,7 +81,7 @@ export function useShortlists(options: {
   onSignedOut: () => void;
 }): Selection {
   const { preferredId, readMembers = true } = options;
-  const [state, dispatch] = useReducer(selectionReducer, INITIAL_SELECTION);
+  const [state, send] = useReducer(selectionReducer, INITIAL_SELECTION);
   const callbacks = useRef(options);
   useEffect(() => {
     callbacks.current = options;
@@ -88,6 +91,15 @@ export function useShortlists(options: {
   useEffect(() => {
     stateRef.current = state;
   }, [state]);
+  // Every transition is applied to the reference at once as well, so that a gesture answered before the next render
+  // (the second of two hearts) starts from the memory as the API left it.
+  const dispatch = useCallback(
+    (action: Parameters<typeof selectionReducer>[1]) => {
+      stateRef.current = selectionReducer(stateRef.current, action);
+      send(action);
+    },
+    [],
+  );
 
   const load = useCallback(() => {
     reading.current = new Set();
@@ -100,7 +112,7 @@ export function useShortlists(options: {
         dispatch({ type: "failed" });
       }
     });
-  }, []);
+  }, [dispatch]);
   useEffect(() => {
     load();
   }, [load]);
@@ -128,7 +140,7 @@ export function useShortlists(options: {
         callbacks.current.onSignedOut();
       }
     });
-  }, [activeId, aliases, readMembers]);
+  }, [dispatch, activeId, aliases, readMembers]);
 
   /** The outcome of a refused call (a refusal is told, the end of the session handed to the shell), null when it went through. */
   const refusalOf = useCallback(
@@ -162,7 +174,7 @@ export function useShortlists(options: {
       dispatch({ type: "loaded", response: { state: data.state } });
       return UNAVAILABLE;
     },
-    [refusalOf],
+    [dispatch, refusalOf],
   );
 
   const create = useCallback(
@@ -173,7 +185,7 @@ export function useShortlists(options: {
         }
         return outcome;
       }),
-    [write],
+    [dispatch, write],
   );
 
   const update = useCallback(
@@ -195,14 +207,20 @@ export function useShortlists(options: {
       }
       return UNAVAILABLE;
     },
-    [refusalOf],
+    [dispatch, refusalOf],
   );
 
+  // The first list of a brand, made once while it is in flight (jalons/ruh A §1): two hearts pressed before it is
+  // answered add to the one list, never make two.
+  const firstList = useRef<Promise<SelectionOutcome> | null>(null);
   const add = useCallback(
     async (alias: string, defaultName: string): Promise<SelectionOutcome> => {
       let target = activeListIdOf(stateRef.current, preferredId);
       if (target === null) {
-        const created = await create(defaultName, null);
+        firstList.current ??= create(defaultName, null).finally(() => {
+          firstList.current = null;
+        });
+        const created = await firstList.current;
         if (created.kind !== "ok" || created.listId === null) {
           return created;
         }
@@ -215,11 +233,15 @@ export function useShortlists(options: {
       }
       if (result.kind === "ok" && result.data.state === "added") {
         dispatch({ type: "added", listId: target, alias });
-        return { kind: "ok", listId: target };
+        return {
+          kind: "ok",
+          listId: target,
+          count: listOf(stateRef.current, target)?.count ?? 0,
+        };
       }
       return UNAVAILABLE;
     },
-    [create, preferredId, refusalOf],
+    [dispatch, create, preferredId, refusalOf],
   );
 
   const drop = useCallback(
@@ -235,11 +257,15 @@ export function useShortlists(options: {
       }
       if (result.kind === "ok" && result.data.state === "removed") {
         dispatch({ type: "removed", listId: target, alias });
-        return { kind: "ok", listId: target };
+        return {
+          kind: "ok",
+          listId: target,
+          count: listOf(stateRef.current, target)?.count ?? 0,
+        };
       }
       return UNAVAILABLE;
     },
-    [preferredId, refusalOf],
+    [dispatch, preferredId, refusalOf],
   );
 
   return {

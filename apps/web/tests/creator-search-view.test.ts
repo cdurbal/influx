@@ -29,18 +29,22 @@ import {
   applyDecisionOf,
   audienceVerifiedOn,
   bodyOf,
+  cardMediaOf,
   cardVisualsOf,
+  CARD_TRACK_VISUALS,
   criteriaCountOf,
   criteriaOf,
   EMPTY_QUERY,
   filterGroupIdOf,
   initialSearchState,
   needsAsking,
+  PENDING_VISUAL_SRC,
   queryKeyOf,
   reasonTextOf,
   reasonTextsOf,
   refusalScreenOf,
   screenOf,
+  searchCardViewOf,
   searchFailureOf,
   searchReducer,
   toggledFilters,
@@ -58,8 +62,10 @@ import {
 } from "@/components/creator-search/creator-search-view";
 import enCreatorProfile from "@/locales/en/creator-profile.json";
 import enCreatorSearch from "@/locales/en/creator-search.json";
+import enVerification from "@/locales/en/verification.json";
 import frCreatorProfile from "@/locales/fr/creator-profile.json";
 import frCreatorSearch from "@/locales/fr/creator-search.json";
+import frVerification from "@/locales/fr/verification.json";
 
 type Json = { [key: string]: Json | string };
 
@@ -77,9 +83,14 @@ function reader(messages: Json): (key: string) => string | null {
   };
 }
 
-function labelsOf(profile: Json, search: Json): SearchLabels {
+function labelsOf(
+  profile: Json,
+  search: Json,
+  verification: Json,
+): SearchLabels {
   const readProfile = reader(profile);
   const readSearch = reader(search);
+  const readVerification = reader(verification);
   const fill = (found: string, values?: Record<string, string | number>) =>
     found.replace(/\{(\w+)\}/g, (_, name: string) =>
       String(values?.[name] ?? `{${name}}`),
@@ -112,16 +123,25 @@ function labelsOf(profile: Json, search: Json): SearchLabels {
       }
       return fill(found, values);
     },
+    verification: (key, values) => {
+      const found = readVerification(key);
+      if (found === null) {
+        throw new Error(`missing verification text: ${key}`);
+      }
+      return fill(found, values);
+    },
   };
 }
 
 const FR = labelsOf(
   frCreatorProfile as unknown as Json,
   frCreatorSearch as unknown as Json,
+  frVerification as unknown as Json,
 );
 const EN = labelsOf(
   enCreatorProfile as unknown as Json,
   enCreatorSearch as unknown as Json,
+  enVerification as unknown as Json,
 );
 
 const UUID = "5c1f0a3e-8a47-4c0b-8b53-0e2b9a1d7f10";
@@ -635,6 +655,177 @@ describe("L3F-T10: the card and « Proposé car » (RG41, RG42; 17 §7.1)", () =
     ]) {
       expect(word.test(all), String(word)).toBe(false);
     }
+  });
+});
+
+describe("RUH-03: the photo card of a result, summed up (P E02-Q8, M §2 to §4, B §2, A §3)", () => {
+  const LINE: CreatorSearchCard["creator"]["networks"][number] = {
+    networkCode: "instagram",
+    isPrimary: true,
+    audienceBand: "micro",
+    reachBand: null,
+    publicationFrequency: "weekly",
+    commentBand: "10_49",
+    engagementBand: null,
+    figuresSource: "declared",
+    figuresMeasuredAt: "2026-11-02T10:00:00.000Z",
+    badges: [
+      { level: "account_verified", since: "2026-10-01T00:00:00.000Z" },
+      { level: "audience_verified", since: "2026-11-05T00:00:00.000Z" },
+    ],
+  };
+  const WITH_LINE: CreatorSearchCard = {
+    ...CARD,
+    creator: {
+      ...CARD.creator,
+      secondaryTopics: ["travel"],
+      networks: [
+        { ...LINE, isPrimary: false, networkCode: "tiktok", badges: [] },
+        { ...LINE, badges: [...LINE.badges] },
+      ],
+    },
+  };
+
+  it("says the alias, the title, the topics and the audience country, the short band of the main line, its source and date", () => {
+    const view = searchCardViewOf(WITH_LINE, FR);
+    expect(view.name).toBe("Profil 7K3M");
+    expect(view.headline).toBe("Créatrice de tutoriels cuisine végétale");
+    expect(view.context).toBe("topic:food · topic:travel · country:FR");
+    expect(view.network).toEqual({
+      text: "network:instagram · 10 à 50 k abonnés",
+      figures: "Déclarés par le créateur · chiffres au date:2026-11-02",
+    });
+    expect(searchCardViewOf(WITH_LINE, EN).network?.text).toBe(
+      "network:instagram · 10K–50K followers",
+    );
+    // the main line alone gives the band; none listed or no band served: no line, never another network's
+    expect(searchCardViewOf(CARD, FR).network).toBeNull();
+    expect(
+      searchCardViewOf(
+        {
+          ...WITH_LINE,
+          creator: {
+            ...WITH_LINE.creator,
+            networks: [{ ...LINE, figuresMeasuredAt: null, badges: [] }],
+          },
+        },
+        FR,
+      ).network?.figures,
+    ).toBe("Déclarés par le créateur · chiffres non datés");
+  });
+
+  it("names the verified icon by the dated badge of the main line, its highest level; no badge on it, no icon (D88, M §3)", () => {
+    expect(searchCardViewOf(WITH_LINE, FR).verified).toBe(
+      "Audience vérifiée — network:instagram, le date:2026-11-05",
+    );
+    expect(searchCardViewOf(WITH_LINE, EN).verified).toBe(
+      "Audience verified — network:instagram, on date:2026-11-05",
+    );
+    const accountOnly = searchCardViewOf(
+      {
+        ...WITH_LINE,
+        creator: {
+          ...WITH_LINE.creator,
+          networks: [
+            {
+              ...LINE,
+              badges: [
+                {
+                  level: "account_verified",
+                  since: "2026-10-01T00:00:00.000Z",
+                },
+              ],
+            },
+          ],
+        },
+      },
+      FR,
+    );
+    expect(accountOnly.verified).toBe(
+      "Compte vérifié — network:instagram, le date:2026-10-01",
+    );
+    // a badge of another line is not the card's (07 RG53)
+    expect(
+      searchCardViewOf(
+        {
+          ...WITH_LINE,
+          creator: {
+            ...WITH_LINE.creator,
+            networks: [
+              { ...LINE, badges: [] },
+              { ...LINE, isPrimary: false, networkCode: "tiktok" },
+            ],
+          },
+        },
+        FR,
+      ).verified,
+    ).toBeNull();
+  });
+
+  it("lays one label at most on the photo: the availability served, else a recent profile, whose vigilance is then not repeated (M §3)", () => {
+    const available = searchCardViewOf(CARD, FR);
+    expect(available.label).toEqual({
+      text: "Disponible sous moins d'un mois",
+      tone: "light",
+    });
+    // the availability took the label: the recent profile is said by the line of vigilance
+    expect(available.vigilance).toBe("Profil récent.");
+    const recent = searchCardViewOf(
+      { ...CARD, creator: { ...CARD.creator, availability: null } },
+      FR,
+    );
+    expect(recent.label).toEqual({ text: "Profil récent", tone: "dark" });
+    expect(recent.vigilance).toBeNull();
+    const full = searchCardViewOf(
+      {
+        ...CARD,
+        vigilance: "stale_figures",
+        creator: { ...CARD.creator, availability: "full" },
+      },
+      EN,
+    );
+    expect(full.label).toBeNull();
+    expect(full.vigilance).toBe(
+      "The figures of the main network are not recent.",
+    );
+    for (const labels of [FR, EN]) {
+      expect(JSON.stringify(searchCardViewOf(WITH_LINE, labels))).not.toMatch(
+        /\{\w+\}/,
+      );
+    }
+  });
+
+  it("draws min(3, n) visuals in the creator's order, the ground before they are read, a failed one gone, none when the first failed (A §3)", () => {
+    const image = { contentType: "image/webp", data: "AAAA" };
+    const first = ID("1");
+    const second = ID("2");
+    const third = ID("3");
+    expect(cardMediaOf(CARD, {}, new Set())).toEqual([
+      { src: PENDING_VISUAL_SRC, alt: "" },
+      { src: PENDING_VISUAL_SRC, alt: "" },
+      { src: PENDING_VISUAL_SRC, alt: "" },
+    ]);
+    expect(
+      cardMediaOf(CARD, { [first]: image, [third]: image }, new Set([second])),
+    ).toEqual([
+      { src: "data:image/webp;base64,AAAA", alt: "" },
+      { src: "data:image/webp;base64,AAAA", alt: "" },
+    ]);
+    expect(cardMediaOf(CARD, { [second]: image }, new Set([first]))).toEqual(
+      [],
+    );
+    expect(
+      cardMediaOf(
+        { ...CARD, creator: { ...CARD.creator, visuals: [] } },
+        {},
+        new Set(),
+      ),
+    ).toEqual([]);
+    // the card reads its first visual as it is drawn, the three of its track at the first gesture
+    expect(cardVisualsOf(CARD, CARD_TRACK_VISUALS)).toEqual(
+      [first, second, third].map((visualId) => ({ alias: "7K3M", visualId })),
+    );
+    expect(PENDING_VISUAL_SRC.startsWith("data:image/gif;base64,")).toBe(true);
   });
 });
 

@@ -46,8 +46,17 @@ export const BADGE_CODES = ["account_verified", "audience_verified"] as const;
 /** The share bands of the main country of the audience (F6), as the contract writes them. */
 export const SHARE_BAND_CODES = CREATOR_SEARCH_SHARE_BANDS;
 
-/** One card on a page of the grid, the first visual only (17 §7.1: one on the card, three on the profile). */
+/**
+ * The visual a card reads as it is drawn: the first one only (jalons/ruh A §3; on a card of a selection, the one it
+ * shows).
+ */
 export const CARD_VISUALS_SHOWN = 1;
+
+/**
+ * The visuals of a card of the search (C31; 10 RG50 amended by D101, P E02-Q7): three at most in its track, the second
+ * and the third read together at the first gesture on the track, never as it is drawn (A §3).
+ */
+export const CARD_TRACK_VISUALS = 3;
 
 /** The query of a search: the criteria, the sort and the campaign of origin; the page is the address's own. */
 export type SearchQuery = {
@@ -271,6 +280,11 @@ export const FACET_ORDER = [
 export type SearchLabels = {
   card: PreviewLabels;
   text: (key: string, values?: Record<string, string | number>) => string;
+  /** The namespace `verification`: the dated words of a badge (08 RG10, D95), frozen. */
+  verification: (
+    key: string,
+    values?: Record<string, string | number>,
+  ) => string;
 };
 
 /** A criterion applied, as a chip of « Critères actifs » (17 §4.4): removing it widens the search. */
@@ -965,4 +979,175 @@ export function vigilanceTextOf(
   return card.vigilance === null
     ? null
     : labels.text(`vigilance.${card.vigilance}`);
+}
+
+// --- the photo card of a result (C31; jalons/ruh line 03, P E02-Q8, M §2 to §4, B §2) ------------------------
+
+/** The rank of a badge level, the highest shown (08 RG35, palier 3: the audience above the account). */
+const BADGE_RANK = { account_verified: 1, audience_verified: 2 } as const;
+
+/** The availabilities the label of the photo says (M §3): never « Disponible » alone, never « Agenda plein ». */
+const LABELLED_AVAILABILITIES: readonly string[] = ["lt_2w", "lt_1m"];
+
+/** What stands between the parts of a line of a card (the mockup's « · »), in both languages. */
+export const CARD_SEPARATOR = " · ";
+
+/** The tone of the label laid on the photo: the light pill for the offer, the dark one for a recent profile (B §2). */
+export type PhotoLabelTone = "light" | "dark";
+
+/**
+ * A result as its photo card says it (P E02-Q8: the card summed up, everything else on the profile): the alias, the
+ * title, the topics and the audience country, the band of the main line with its source and date said to a screen
+ * reader, the dated name of the verified icon of that line, one label on the photo, « Proposé car » and the note of
+ * vigilance. Every value is a field served (M bornes): nothing is deduced, counted or ranked here.
+ */
+export type SearchCardView = {
+  alias: string;
+  /** « Profil 93JMS4 »: the one name of the card, never a real one (D45). */
+  name: string;
+  headline: string | null;
+  /** The topics and the main audience country, « · » between them; null when none is served. */
+  context: string | null;
+  /** The main line: « Instagram · 10 à 50 k abonnés », and the source and date of its figures (RG49, P E02-Q8). */
+  network: { text: string; figures: string } | null;
+  /** The name of the blue icon (D88, RU-02): the dated badge of the main line, its highest level; null without one. */
+  verified: string | null;
+  /** The label of the photo (M §3), one at most. */
+  label: { text: string; tone: PhotoLabelTone } | null;
+  /** « Proposé car », its sentences in the order of the API (RG41). */
+  reasons: string[];
+  /** The note of vigilance (RG42), absent when the label of the photo already says it (a recent profile). */
+  vigilance: string | null;
+};
+
+/** The label of the photo (M §3): an availability served, else a recent profile, else none. */
+function photoLabelOf(
+  card: CreatorSearchCard,
+  labels: SearchLabels,
+): SearchCardView["label"] {
+  const { availability } = card.creator;
+  if (availability !== null && LABELLED_AVAILABILITIES.includes(availability)) {
+    return {
+      text: bandLabelOf(labels.card, "offer.availability", availability),
+      tone: "light",
+    };
+  }
+  if (card.vigilance === "recent_profile") {
+    return { text: labels.text("card.recentProfile"), tone: "dark" };
+  }
+  return null;
+}
+
+export function searchCardViewOf(
+  card: CreatorSearchCard,
+  labels: SearchLabels,
+): SearchCardView {
+  const { creator } = card;
+  const { card: words } = labels;
+  const topics = [creator.primaryTopic, ...creator.secondaryTopics]
+    .filter((topic): topic is string => topic !== null)
+    .map((topic) => words.topic(topic));
+  const context = [
+    ...topics,
+    ...(creator.mainAudienceCountry === null
+      ? []
+      : [words.country(creator.mainAudienceCountry)]),
+  ];
+  const main = creator.networks.find((network) => network.isPrimary) ?? null;
+  const network =
+    main === null || main.audienceBand === null
+      ? null
+      : {
+          text: labels.text("card.network", {
+            network: words.network(main.networkCode),
+            band: bandLabelOf(
+              words,
+              "reference.audience_band_short",
+              main.audienceBand,
+            ),
+          }),
+          figures:
+            main.figuresMeasuredAt === null
+              ? words.text("preview.figuresUndated", {
+                  source: words.text(`preview.source.${main.figuresSource}`),
+                })
+              : words.text("preview.figuresAt", {
+                  source: words.text(`preview.source.${main.figuresSource}`),
+                  date: words.date(main.figuresMeasuredAt),
+                }),
+        };
+  const badge =
+    main === null
+      ? undefined
+      : [...main.badges].sort(
+          (a, b) => BADGE_RANK[b.level] - BADGE_RANK[a.level],
+        )[0];
+  const label = photoLabelOf(card, labels);
+  return {
+    alias: creator.alias,
+    name: words.text("alias.name", { alias: creator.alias }),
+    headline: creator.headline,
+    context: context.length === 0 ? null : context.join(CARD_SEPARATOR),
+    network,
+    verified:
+      main === null || badge === undefined
+        ? null
+        : labels.verification(
+            badge.level === "audience_verified"
+              ? "verif.badge.audienceVerified.label"
+              : "verif.badge.accountVerified.label",
+            {
+              network: words.network(main.networkCode),
+              date: words.date(badge.since),
+            },
+          ),
+    label,
+    reasons: reasonTextsOf(card, labels),
+    vigilance:
+      card.vigilance === "recent_profile" && label?.tone === "dark"
+        ? null
+        : vigilanceTextOf(card, labels),
+  };
+}
+
+/**
+ * The ground of a visual not read yet (B §2): a transparent picture of one pixel, with `alt=""`, over the ground of
+ * the photo. The card shared with the backoffice names a missing source as an image, which a decorative visual must
+ * not be (EC-RUH-03-1).
+ */
+export const PENDING_VISUAL_SRC =
+  "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+
+/** What a visual of a card is drawn from: the bytes the relay served (a `data:` source), or nothing yet. */
+type ServedImage = { contentType: string; data: string };
+
+/**
+ * The media of the track of a card (A §3, B §2): `min(3, n)` visuals in the creator's order, each its picture once
+ * read, the ground before, every one `alt=""` (E02-Q9); a visual the API did not serve is gone and the dots are
+ * counted again; the first one gone, the card has no image (07 cas limite 1).
+ */
+export function cardMediaOf(
+  card: Pick<CreatorSearchCard, "creator">,
+  images: Readonly<Record<string, ServedImage>>,
+  failed: ReadonlySet<string>,
+): { src: string; alt: string }[] {
+  const ids = cardVisualsOf(card, CARD_TRACK_VISUALS).map(
+    (visual) => visual.visualId,
+  );
+  const [first] = ids;
+  if (first === undefined || failed.has(first)) {
+    return [];
+  }
+  return ids
+    .filter((id) => !failed.has(id))
+    .map((id) => {
+      const image = images[id];
+      return {
+        src:
+          image === undefined
+            ? PENDING_VISUAL_SRC
+            : `data:${image.contentType};base64,${image.data}`,
+        alt: "",
+      };
+    });
 }

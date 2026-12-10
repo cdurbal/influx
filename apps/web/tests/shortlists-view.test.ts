@@ -123,6 +123,9 @@ function labelsOf(profile: Json, search: Json): SearchLabels {
       }
       return fill(found, values);
     },
+    verification: (key) => {
+      throw new Error(`no badge is said by these views: ${key}`);
+    },
   };
 }
 

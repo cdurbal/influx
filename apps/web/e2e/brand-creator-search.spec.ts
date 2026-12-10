@@ -4,7 +4,9 @@
 // widenings are the contract's list (French); the results come as cards with their reasons « Proposé car », the
 // sort, the pills and the dialog of the criteria change the search, nothing identifying is on the page (English,
 // 1 440 px, axe); the bucket of the account full is told and the request stays, a pill refused by it leaves the
-// address and the pill as they were (French; jalons/ruh line 02, E02.1-T01, T02, T07 to T09). The brand, its creators, the switch and the bucket
+// address and the pill as they were (French; jalons/ruh line 02, E02.1-T01, T02, T07 to T09); the results are photo
+// cards, summed up, with nothing identifying in their attributes either (jalons/ruh line 03, E02.1-T03, T11, RUH-T2,
+// T7). The brand, its creators, the switch and the bucket
 // are written by the base (the decisions are not under test); the texts are the locale files', never copies. The
 // switch is held under an advisory lock (support/creator-search.ts). No amount anywhere. Budget 12 s.
 import enCreatorSearch from "@/locales/en/creator-search.json" with { type: "json" };
@@ -50,11 +52,17 @@ test("L3F-E1: the search closed keeps the criteria and the request for a selecti
     await expect(main.getByText(copy.closed.notice)).toBeVisible();
     await expect(main.locator("[data-search-card]")).toHaveCount(0);
     await expect(main.locator("[data-count-band]")).toHaveCount(0);
-    // the criteria are kept, and the request carries them (reprise): the pill of the criterion, in the bar
+    // the criteria are kept, and the request carries them (reprise): the pill of the criterion, in the bar; at 375 px
+    // the button of the state and the link of the bar « Ma sélection » (the head's is from 1 024 px, RG61)
     await expect(main.locator('[data-pill="F6"]')).toBeVisible();
-    const requests = main.getByRole("link", { name: copy.request.link });
-    await expect(requests).toHaveCount(2);
-    for (const request of await requests.all()) {
+    const requests = [
+      main.getByRole("link", { name: copy.request.link }),
+      main
+        .locator("[data-selection-bar]")
+        .getByRole("link", { name: copy.request.linkShort, exact: true }),
+    ];
+    for (const request of requests) {
+      await expect(request).toHaveCount(1);
       await expect(request).toHaveAttribute(
         "href",
         `/fr/createurs/demande-de-selection?F6=${SEARCH_COUNTRY}`,
@@ -69,8 +77,12 @@ test("L3F-E1: the search closed keeps the criteria and the request for a selecti
       .getByRole("button", { name: copy.filters.closeDialog })
       .click();
     await expect(dialog).toBeHidden();
-    // « Mes sélections » has its own way on a phone, the search closed or not (D74, L3FU-3)
+    // « Mes sélections » has its own way on a phone, the search closed or not (D74, L3FU-3): « Voir » of the bar
     await expect(main.locator("[data-shortlists-link]")).toBeVisible();
+    await expect(main.locator("[data-shortlists-link]")).toHaveAttribute(
+      "href",
+      "/fr/createurs/selections",
+    );
     await expectNoAxeViolation(page, "creator search closed, fr, 375", {
       wcag22: true,
     });
@@ -134,14 +146,23 @@ test("L3F-E1: the results come as cards with their reasons, the sort and the cri
     await expect(main.locator("[data-count-band]")).toHaveText(
       copy.bands["5_9"],
     );
-    // each card: its alias, then « Suggested because », its reasons in words, no handle nor figure
+    // each card (C31, E02.1-T03): its alias, the one link to its profile, the short band of its main line, then
+    // « Suggested because » and its reasons in words; no handle nor figure
     for (const creator of creators) {
       const card = main.locator(`[data-search-card="${creator.alias}"]`);
       await expect(card).toBeVisible();
-      await expect(card.locator("[data-reasons]")).toContainText(
-        copy.reasons.title,
+      await expect(
+        card.getByRole("link", { name: `Profile ${creator.alias}` }),
+      ).toHaveAttribute(
+        "href",
+        `/en/creators/profile/${creator.alias}?F6=${SEARCH_COUNTRY}`,
       );
-      await expect(card.locator("[data-reasons] li").first()).toBeVisible();
+      await expect(card).toContainText("Instagram · 10K–50K followers");
+      const reasons = card.locator("[data-reasons]");
+      await expect(reasons).toContainText(copy.reasons.title);
+      expect((await reasons.innerText()).length).toBeGreaterThan(
+        copy.reasons.title.length + 2,
+      );
     }
     const screen = await main.innerText();
     for (const creator of creators) {
@@ -149,18 +170,45 @@ test("L3F-E1: the results come as cards with their reasons, the sort and the cri
       expect(screen).not.toContain(creator.profileUrl);
     }
     expect(screen).not.toContain(String(EXACT_FOLLOWERS));
-    for (const forbidden of ["€", "EUR", "commission"]) {
+    for (const forbidden of ["€", "EUR", "commission", "budget", "tarif"]) {
       expect(screen, forbidden).not.toContain(forbidden);
     }
+    // RUH-T2 (RUBS-3): no name carried by an attribute, no link out, no picture but a data: one, no initial of an alias
+    const carriers = await main.evaluate((root) => ({
+      alts: [...root.querySelectorAll("img[alt]")]
+        .map((image) => image.getAttribute("alt"))
+        .filter((alt) => alt !== ""),
+      titles: root.querySelectorAll("[title]").length,
+      external: root.querySelectorAll('a[href^="http"]').length,
+      sources: [...root.querySelectorAll("img")]
+        .map((image) => image.getAttribute("src") ?? "")
+        .filter((src) => !src.startsWith("data:")),
+      texts: [...root.querySelectorAll("*")]
+        .filter((element) => element.children.length === 0)
+        .map((element) => element.textContent?.trim() ?? ""),
+    }));
+    expect(carriers.alts).toEqual([]);
+    expect(carriers.titles).toBe(0);
+    expect(carriers.external).toBe(0);
+    expect(carriers.sources).toEqual([]);
+    for (const creator of creators) {
+      expect(carriers.texts).not.toContain(creator.alias.slice(0, 2));
+    }
+    // the foot says the page and no total (RG59): six cards hold on one page, no foot
+    await expect(main.locator("[data-pager]")).toHaveCount(0);
+    // the sort is explained under its fold (C26, E02-Q15), the description of the list (CA10)
+    const sort = main.getByLabel(copy.sort.label, { exact: true });
+    const explain = main.locator("[data-sort-explain]");
+    await explain.getByText(copy.sort.notAScore, { exact: true }).click();
+    await expect(explain.getByText(copy.sort.explain)).toBeVisible();
+    await expect(sort).toHaveAccessibleDescription(copy.sort.explain);
     // no action of introduction: the card offers none (RG55, D45)
     await expect(
       main.getByRole("button", { name: /introduc|in touch/i }),
     ).toHaveCount(0);
 
     // the sort is named, and a change is a new search carried by the address
-    await main
-      .getByLabel(copy.sort.label, { exact: true })
-      .selectOption("audience");
+    await sort.selectOption("audience");
     await expect(page).toHaveURL(
       new RegExp(`/en/creators\\?F6=${SEARCH_COUNTRY}&sort=audience$`),
     );

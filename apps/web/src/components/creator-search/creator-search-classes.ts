@@ -1,54 +1,97 @@
 // Token-only classes of M4, the brand's anonymous creator search (docs/mvp/17 §4.4, §7.1; 20 §11.8; jalons/l3f,
-// commit 10; jalons/ruh, line 02): the page of one column under the bar of the criteria, the grid of cards, the block
-// « Proposé car ». Every value is a token of src/styles/tokens.css (CA22, G3).
+// commit 10; jalons/ruh, lines 02 and 03): the page of one column under the bar of the criteria, the band of the
+// result, the grid of the photo cards, the bar « Ma sélection » below 1 024 px. Every value is a token of
+// src/styles/tokens.css (CA22, G3).
 import { PROFILE_PAGE_CLASSES } from "@/components/brand-profile/brand-profile-classes";
 import { cn } from "@/components/ui/class-names";
 
 export const SEARCH_PAGE_CLASSES = PROFILE_PAGE_CLASSES;
 
 /**
- * The body under the bar of the criteria (jalons/ruh line 02): the band of the count, the campaign and the sort, the
- * results, the panel « Ma sélection », one column at every width (the criteria are in the bar and the dialog now).
+ * The page of the search (E02 §2, jalons/ruh line 03): the frame, and below 1 024 px the room of the bar « Ma
+ * sélection » fixed over the bottom bar (`--size-mobile-space-search`, 3,75 rem).
  */
-export const SEARCH_BODY_CLASSES = "flex min-w-0 flex-col gap-4";
-
-/** The campaign and the sort, side by side where they fit, one under the other below. */
-export const SEARCH_CONTEXT_CLASSES =
-  "grid grid-cols-1 items-end gap-x-4 gap-y-3 sm:grid-cols-2 lg:max-w-3xl";
-
-/** The campaign the search is linked to. */
-export const SEARCH_CAMPAIGN_CLASSES = "flex min-w-0 flex-col gap-1";
-
-/** The sort: its label, its select, its explanation; the [i] is the corner of the label. */
-export const SEARCH_SORT_CLASSES = "relative flex min-w-0 flex-col gap-1";
-
-/** The line of the sort's label: its right is left to the [i], whose hit area rises above the line, never over the field. */
-export const SEARCH_LABEL_ROW_CLASSES =
-  "flex items-center pr-(--size-touch-target)";
-
-/** The [i] of the sort: a native disclosure whose summary is the touch target, centred on the label line. */
-export const SEARCH_INFO_TOGGLE_CLASSES = cn(
-  "absolute -top-4 right-0 flex size-(--size-touch-target) cursor-pointer items-center justify-center",
-  "rounded-md text-text-secondary hover:text-text-primary",
+export const SEARCH_SCREEN_CLASSES = cn(
+  SEARCH_PAGE_CLASSES,
+  "max-lg:pb-(--size-mobile-space-search)",
 );
+
+/** Zones 3 to 5 of E02 §2: the band of the result, the grid, the foot, 24 px apart. */
+export const SEARCH_RESULTS_SECTION_CLASSES = "flex min-w-0 flex-col gap-5";
+
+/** The band of the result (S12 to S16): the count and its context on the left, « Ma sélection » on the right. */
+export const SEARCH_BAND_CLASSES =
+  "flex flex-wrap items-center justify-between gap-x-5 gap-y-3";
+
+export const SEARCH_BAND_MAIN_CLASSES = "flex min-w-0 flex-col gap-1";
+
+/** « Liée à », « Tri » and « Ce n'est pas un score »: one line that wraps, 14 px, secondary text. */
+export const SEARCH_CONTEXT_CLASSES =
+  "flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-text-secondary";
+
+/** A compact list of the band (S13, S14): its visible label, then the select without a frame (C30's). */
+export const SEARCH_INLINE_FIELD_CLASSES =
+  "inline-flex min-h-(--size-touch-target) items-center gap-1";
+
+/** The explanation of the sort (C26 `fold`, B Q15): its text under its summary when open, no height animated. */
+export const SEARCH_SORT_EXPLAIN_CLASSES = "min-w-0";
+
+export const SEARCH_SORT_EXPLAIN_TEXT_CLASSES =
+  "max-w-(--container-narrow) text-sm text-text-secondary";
+
+/** « Ma sélection privée » of the band (S16), from 1 024 px: a pill link, its heart and its counter. */
+export const SEARCH_SELECTION_LINK_CLASSES = cn(
+  "inline-flex min-h-(--size-touch-target) items-center gap-2 rounded-pill px-3 text-sm text-text-secondary",
+  "hover:bg-surface-raised hover:text-text-primary max-lg:hidden",
+);
+
+export const SEARCH_HEART_ICON_CLASSES = "size-(--size-icon-sm) shrink-0";
+
+/** The link of the head to the request (S02), from 1 024 px: its sparkles, 44 px high. */
+export const SEARCH_REQUEST_HEAD_CLASSES = "max-lg:hidden";
 
 /** The count band and the results take the focus from the app, never from the keyboard: no ring (like the titles). */
 export const SEARCH_FOCUS_TARGET_CLASSES = "focus-visible:outline-none";
 
 /** The results (and the states that stand for them): also the place the focus falls on when nothing else is shown. */
 export const SEARCH_RESULTS_CELL_CLASSES = cn(
-  "min-w-0",
+  "flex min-w-0 flex-col gap-5",
   SEARCH_FOCUS_TARGET_CLASSES,
 );
 
+/** The tranche of the count (S12): Manrope 700, `text-md`. */
 export const SEARCH_COUNT_CLASSES =
   "font-display text-md font-bold text-text-primary";
 
-/** The cards: one column, two from xl (a card is long, the column of results is the narrow one). */
-export const SEARCH_RESULTS_CLASSES = "grid grid-cols-1 gap-4 xl:grid-cols-2";
+/** The grid of the photo cards (S17, CA12): columns of 18 rem at least, 32 px between rows, 24 between columns. */
+export const SEARCH_GRID_CLASSES =
+  "m-0 grid list-none grid-cols-(--grid-photo-cards) gap-x-5 gap-y-6 p-0";
 
+/** A result: its photo card, then the note of vigilance under it, whole (B Q5). */
+export const SEARCH_RESULT_CLASSES = "flex min-w-0 flex-col gap-2";
+
+/** The note of vigilance (B Q5): its icon of 16 px, 12 px of secondary text, never clamped. */
+export const SEARCH_VIGILANCE_CLASSES =
+  "flex items-start gap-2 text-xs text-text-secondary";
+
+export const SEARCH_VIGILANCE_ICON_CLASSES =
+  "size-(--size-icon-sm) shrink-0 text-feedback-warning-icon";
+
+/** The six skeletons of a page being read (C09, F0 Q4): the stack of C09 laid in the grid of the cards. */
 export const SEARCH_SKELETON_CLASSES =
-  "h-(--size-feed-skeleton) rounded-card border-(length:--border-width-thin) border-border-default bg-surface-card";
+  "[&>[aria-hidden]]:grid [&>[aria-hidden]]:grid-cols-(--grid-photo-cards) [&>[aria-hidden]]:gap-x-5 [&>[aria-hidden]]:gap-y-6";
+
+/** The widenings of the state below the threshold (S33, S34): side by side where they fit. */
+export const SEARCH_WIDENINGS_CLASSES = "flex flex-wrap items-center gap-3";
+
+/** The bar « Ma sélection » below 1 024 px (S35): the heart, its words and its counter on one line. */
+export const SELECTION_BAR_TEXT_CLASSES =
+  "flex min-w-0 items-center gap-2 text-sm text-text-primary";
+
+/** Its link and « Voir », boxes apart (B Q14); the link on two lines of 12 px on a narrow phone. */
+export const SELECTION_BAR_ACTIONS_CLASSES = "flex items-center gap-3";
+
+export const SELECTION_BAR_REQUEST_CLASSES = "max-sm:text-xs";
 
 /** « Proposé car »: an affirmation of INFLUXX, not a statement of the creator, so it sits on a raised ground. */
 export const SEARCH_REASONS_CLASSES = cn(
@@ -58,27 +101,6 @@ export const SEARCH_REASONS_CLASSES = cn(
 
 export const SEARCH_REASON_LIST_CLASSES =
   "m-0 flex list-none flex-col gap-1 p-0 text-sm text-text-primary";
-
-export const SEARCH_PAGER_CLASSES =
-  "flex flex-wrap items-center justify-between gap-3";
-
-/**
- * The panel « Ma sélection » (17 §4.4): below lg a bar sticky above the bottom navigation (globals.css gives its offset
- * through `data-action-bar`), opened upward to at most half the screen; from lg a card at the end of the results.
- */
-export const SELECTION_PANEL_CLASSES = cn(
-  "sticky z-(--z-header) flex flex-col gap-3",
-  "border-t-(length:--border-width-thin) border-border-default bg-surface-page",
-  "-mx-(--spacing-page-gutter) px-page-gutter py-3",
-  "lg:static lg:mx-0 lg:rounded-card lg:border-(length:--border-width-thin) lg:bg-surface-card lg:p-inset-card",
-);
-
-/** The body of the panel when opened: scrolls on its own below lg, never taller than half the screen. */
-export const SELECTION_PANEL_BODY_CLASSES =
-  "flex flex-col gap-3 max-lg:max-h-(--size-selection-panel-max) max-lg:overflow-y-auto";
-
-export const SELECTION_ALIASES_CLASSES =
-  "m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-md";
 
 /** The actions under a card or a profile: the add button, the way to the profile or to the request. */
 export const CARD_ACTIONS_CLASSES = "flex flex-col gap-3";

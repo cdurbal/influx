@@ -2,7 +2,8 @@
 // RG51, RG55, RG61, RG63; 17 §4.4, §4.9, §7.1; D38, D45, D46, D48, D78; jalons/l3f, commit 11, L3F-E2): a brand opens
 // a profile from its search (English, 1 440 px, axe: the card whole, three visuals read from stored objects, the
 // region the base serves, only « Ajouter à ma sélection » and the request, nothing identifying), builds a list from
-// its cards and manages it (French, 375 px, axe: the sticky panel above the bottom bar, the page of its lists, its
+// its cards and manages it (French, 375 px, axe: the hearts of the photo cards and the bar « Ma sélection » above the
+// bottom bar, jalons/ruh line 03, E02.1-T04, T05, RUH-T3; the page of its lists, its
 // page: rename, attach to a campaign, note, remove, delete) and asks the INFLUXX team for a selection with the search
 // CLOSED (French, 375 px: the criteria and the campaign taken back, a delay named, never a promise). The brand, its
 // creators, the visuals, the switch and the campaign are written by the base and the API's own doors (the decisions
@@ -59,13 +60,45 @@ test("L3F-E2: a brand opens a profile: the card whole, three visuals, the region
   await page.setViewportSize({ width: 1440, height: 900 });
   await withSearchSwitch("open", async () => {
     const brand = await signedInBrand(page, "en");
+    // RUH-T3 (A §3): the visuals each card reads, by alias
+    const reads = new Map<string, number>();
+    page.on("request", (request) => {
+      const read = /\/profiles\/([^/]+)\/visuals\/[^/?]+$/.exec(
+        new URL(request.url()).pathname,
+      );
+      if (read?.[1] !== undefined) {
+        reads.set(read[1], (reads.get(read[1]) ?? 0) + 1);
+      }
+    });
     await open(page, `/en/creators?F6=${PROFILE_COUNTRY}`);
     const main = page.locator("main");
     const found = main.locator(`[data-search-card="${visual.alias}"]`);
     await expect(found).toBeVisible();
-    // the card of the grid shows one visual, and no more
-    await expect(found.locator("[data-visual] img")).toHaveCount(1);
-    await found.locator("[data-open-profile]").click();
+    // E02.1-T05: the card of the grid reads its first visual as it is drawn; its track holds three, with dots and
+    // arrows; the focus reads nothing more, an arrow key on the track reads the second and the third, once
+    const track = found.locator("[data-photo-track]");
+    await expect(track).toHaveAccessibleName(
+      copy.card.visual
+        .replace("{n}", "1")
+        .replace("{total}", "3")
+        .replace("{alias}", visual.alias),
+    );
+    const pictures = track.locator('img[src^="data:image/webp"]');
+    await expect(pictures).toHaveCount(1);
+    await expect(track.locator("img")).toHaveCount(3);
+    await expect(track.locator('img:not([alt=""])')).toHaveCount(0);
+    await track.focus();
+    expect(reads.get(visual.alias)).toBe(1);
+    await page.keyboard.press("ArrowRight");
+    await expect(pictures).toHaveCount(3);
+    await expect(track).toHaveAccessibleName(/^Visual 2 of 3 /);
+    expect(reads.get(visual.alias)).toBe(3);
+    // the other cards of the page read their first visual alone (no gesture), none of them twice
+    for (const [alias, count] of reads) {
+      expect(count, alias).toBeLessThanOrEqual(alias === visual.alias ? 3 : 1);
+    }
+    // U-8: a click on the track, no gesture, opens the profile as the rest of the card does
+    await track.click();
     await expect(page).toHaveURL(
       new RegExp(
         `/en/creators/profile/${visual.alias}\\?F6=${PROFILE_COUNTRY}$`,
@@ -134,16 +167,17 @@ test("L3F-E2: a brand opens a profile: the card whole, three visuals, the region
       wcag22: true,
     });
 
-    // back to the search: the panel shows the list and the creator, the profile still says it is held
+    // back to the search: « My private selection » of the band counts the creator, whose heart is filled
     await main.getByRole("link", { name: copy.profile.back }).click();
-    const panel = main.locator('[data-selection-panel="ready"]');
-    await expect(panel.getByRole("heading", { level: 2 })).toHaveText(
-      copy.panel.title.replace("{count}", "1"),
+    const link = main.locator("[data-selection-link]");
+    await expect(link).toContainText(copy.selectionBar.title);
+    await expect(link).toContainText("1");
+    const held = main.locator(`[data-add-to-selection="${visual.alias}"]`);
+    await expect(held).toHaveAttribute("data-held", "yes");
+    await expect(held.locator("[data-photo-heart]")).toHaveAttribute(
+      "aria-pressed",
+      "true",
     );
-    await expect(panel.locator("[data-selection-member]")).toHaveCount(1);
-    await expect(
-      main.locator(`[data-add-to-selection="${visual.alias}"]`),
-    ).toHaveAttribute("data-held", "yes");
   });
 });
 
@@ -167,13 +201,11 @@ test("E01.1-T04, E01.1-CA12: L3F-E2: the panel sticks above the bottom bar, the 
     const main = page.locator("main");
     await expect(main.locator("[data-search-card]")).toHaveCount(6);
 
-    // the first card is on the first screen, above the bar of the selection, whose collapsed title says « privée »
-    // (L3FU-1, L3FU-4), and « Mes sélections » has its own link under the title (L3FU-3)
-    const selectionBar = main.locator('[data-selection-panel="ready"]');
+    // the first card is on the first screen, above the bar « Ma sélection privée » fixed over the bottom bar (S35,
+    // L3FU-1, L3FU-4), whose « Voir » is the way to the selection (L3FU-3, B Q10)
+    const selectionBar = main.locator('[data-selection-bar="ready"]');
     await expect(selectionBar).toBeVisible();
-    await expect(selectionBar.getByRole("heading", { level: 2 })).toContainText(
-      /privée/,
-    );
+    await expect(selectionBar).toContainText(copy.selectionBar.title);
     await expect(main.locator("[data-shortlists-link]")).toBeVisible();
     const firstTop =
       (await main.locator("[data-search-card]").first().boundingBox())?.y ??
@@ -190,39 +222,54 @@ test("E01.1-T04, E01.1-CA12: L3F-E2: the panel sticks above the bottom bar, the 
       .click();
     await expect(filters).toBeFocused();
 
-    // two creators added one at a time from their cards: no « tout sélectionner », nothing else offered
+    // E02.1-T04: two creators added one at a time by the hearts of their cards (S20), the second while the first
+    // list is being made (one list, A §1): no « tout sélectionner », nothing else offered; the region says each
     const [first, second] = creators;
-    for (const creator of [first, second]) {
-      const add = main.locator(`[data-add-to-selection="${creator?.alias}"]`);
-      await add.click();
-      await expect(add).toHaveAttribute("data-held", "yes");
+    const hearts = [first, second].map((creator) =>
+      main.locator(`[data-add-to-selection="${creator?.alias}"]`),
+    );
+    for (const heart of hearts) {
+      await heart.locator("[data-photo-heart]").click();
     }
+    for (const heart of hearts) {
+      await expect(heart).toHaveAttribute("data-held", "yes");
+    }
+    await expect(page.locator("[data-announcer]")).toContainText(
+      /^Profil \S+ ajouté à « Ma sélection » \(2 créateurs\)\.$/,
+    );
     await expect(main.getByText(/tout sélectionner|tout ajouter/i)).toHaveCount(
       0,
     );
 
-    // the panel is a sticky bar above the bottom navigation, « privée », its creators behind its button
-    const panel = main.locator('[data-selection-panel="ready"]');
-    await expect(panel.getByRole("heading", { level: 2 })).toHaveText(
-      copy.panel.title.replace("{count}", "2"),
-    );
-    await expect(panel).toBeInViewport();
-    const bar = await panel.boundingBox();
+    // the bar is fixed above the bottom navigation, its counter follows the API, its boxes apart (B Q14)
+    await expect(selectionBar).toContainText("2");
+    await expect(selectionBar).toBeInViewport();
+    const bar = await selectionBar.boundingBox();
     const nav = await page.locator("[data-member-nav]").boundingBox();
     expect((bar?.y ?? 0) + (bar?.height ?? 0)).toBeLessThanOrEqual(
       (nav?.y ?? 0) + 1,
     );
-    await expect(panel.locator("[data-selection-member]").first()).toBeHidden();
-    await panel.locator("[data-selection-toggle]").click();
-    await expect(panel.getByText(copy.panel.private)).toBeVisible();
-    await expect(panel.locator("[data-selection-member]")).toHaveCount(2);
-    await expect(
-      panel.locator("[data-selection-member]").first(),
-    ).toBeVisible();
+    const boxes = await Promise.all(
+      [
+        selectionBar.getByRole("link", {
+          name: copy.request.linkShort,
+          exact: true,
+        }),
+        selectionBar.locator("[data-shortlists-link]"),
+      ].map((part) => part.boundingBox()),
+    );
+    const [request, see] = boxes;
+    expect((request?.x ?? 0) + (request?.width ?? 0)).toBeLessThanOrEqual(
+      see?.x ?? 0,
+    );
+    await expectNoAxeViolation(page, "creator search results, fr, 375", {
+      wcag22: true,
+    });
 
-    // « Mes sélections »: the list, its count, then its page
-    await panel.getByRole("link", { name: copy.panel.all }).click();
-    await expect(page).toHaveURL(/\/fr\/createurs\/selections$/);
+    // « Voir » leads to the active list; « Mes sélections »: the list, its count, then its page
+    await selectionBar.locator("[data-shortlists-link]").click();
+    await expect(page).toHaveURL(/\/fr\/createurs\/selections\/[0-9a-f-]{36}$/);
+    await open(page, "/fr/createurs/selections");
     await expect(title(page)).toHaveText(copy.lists.title);
     const listCard = main.locator("[data-shortlist]");
     await expect(listCard).toHaveCount(1);

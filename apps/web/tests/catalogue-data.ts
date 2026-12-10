@@ -80,12 +80,7 @@ export const CATALOGUE_MODULES: readonly string[] = [
 ];
 
 /** The modules of RUB with no caller before RUE (RUB-A §7); the screen that wires one removes it. */
-export const UNCALLED_MODULES: readonly string[] = [
-  "CardActions",
-  "Pager",
-  "PhotoCard",
-  "RangeBar",
-];
+export const UNCALLED_MODULES: readonly string[] = ["CardActions", "RangeBar"];
 
 const SCREENS = "src/components";
 
@@ -106,8 +101,8 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
       // the record's with RUG-08, the preview's with RUG-09
       "creator-profile/CreatorMyProfile",
       "creator-profile/CreatorProfileScreen",
+      // the search's left with RUH-03 (the tranche, the heart and the refusals said by C29, the loading by C09)
       "creator-search/AnonymousProfileScreen",
-      "creator-search/CreatorSearchScreen",
       "creator-search/ShortlistScreen",
       "creator-search/ShortlistsScreen",
       "legal/LegalDocumentView",
@@ -136,9 +131,8 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
   {
     name: "a <details> fold",
     pattern: /<details\b/,
-    files: ["creator-search/CreatorSearchScreen", "member/ui/Disclosure"].map(
-      (file) => `${SCREENS}/${file}.tsx`,
-    ),
+    // the search's left with RUH-03 (the explanation of the sort in C26)
+    files: ["member/ui/Disclosure"].map((file) => `${SCREENS}/${file}.tsx`),
   },
   {
     name: "a <dialog>",

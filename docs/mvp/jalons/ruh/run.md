@@ -10,7 +10,7 @@
 | 00 | 00.md | commit | sonnet | medium | product-owner | fait | D101 écrit ; RG4, RG12, RG16, RG41, RG47, RG50, RG61.1, RG104, 17, R02c, R06b §7 amendés ; réseaux en pages (D100) reportés en 07 ; aucun texte réglementaire |
 | 01 | 01.md | commit | sonnet | high | expert-marketing | fait | textes.md : 132 nouvelles, 4 modifiées, 22 retirées, 35 gelées RU-30 (17 A, 18 B) ; statuts de réseau, bouton unique, refus groupé ; jamais « Profil vérifié » |
 | 02 | 02.md | commit | sonnet | high | dev-react-node | fait | RUH-T1 17 clés ; C30 + C28 câblés ; recherche avant adresse (429 : adresse intacte) ; EC-1 data-criterion→data-pill, jumeaux du backoffice intacts |
-| 03 | 03.md | commit | opus | high | dev-react-node | à faire | |
+| 03 | 03.md | commit | opus | high | dev-react-node | fait | Cartes C31 (1 visuel, 3 au geste), barre « Ma sélection », C26, C32 ; SelectionPanel supprimé ; EC-RUH-03-1 à 4 ; couples proto-recherche reportés |
 | 04 | 04.md | commit | opus | high | dev-react-node | à faire | |
 | 05 | 05.md | commit | opus | high | dev-react-node | à faire | |
 | 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | |

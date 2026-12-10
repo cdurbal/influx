@@ -48,7 +48,9 @@ async function setSwitch(sql: Sql, open: boolean): Promise<void> {
 /**
  * Runs `work` with the switch of the search in `mode` and no other file able to change it meanwhile: a shared
  * advisory lock for `open` (files may run side by side), an exclusive one for `closed` (waits for the open ones).
- * When the last holder leaves, the switch goes back to its default, closed.
+ * When the last holder leaves, the switch goes back to its default, closed. The lock lives as long as its session:
+ * the connection is kept busy while `work` runs, or its idle timeout (5 s) would end it and free the lock, letting
+ * another file close the switch in the middle of a journey.
  */
 export async function withSearchSwitch<Result>(
   mode: "open" | "closed",
@@ -62,9 +64,13 @@ export async function withSearchSwitch<Result>(
       await sql`select pg_advisory_lock(${SWITCH_LOCK})`;
     }
     await setSwitch(sql, mode === "open");
+    const alive = setInterval(() => {
+      void sql`select 1`.catch(() => undefined);
+    }, 2_000);
     try {
       return await work();
     } finally {
+      clearInterval(alive);
       if (mode === "open") {
         await sql`select pg_advisory_unlock_shared(${SWITCH_LOCK})`;
       } else {

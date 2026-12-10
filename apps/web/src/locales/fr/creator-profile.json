@@ -252,6 +252,13 @@
       "macro": "Macro (de 500 000 à 999 999)",
       "mega": "Méga (1 million et plus)"
     },
+    "audience_band_short": {
+      "nano": "Moins de 10 k",
+      "micro": "10 à 50 k",
+      "mid": "50 à 500 k",
+      "macro": "500 k à 1 M",
+      "mega": "1 M et plus"
+    },
     "publication_frequency": {
       "daily": "Quotidien",
       "several_per_week": "Plusieurs fois par semaine",

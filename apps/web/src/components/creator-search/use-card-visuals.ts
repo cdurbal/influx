@@ -4,12 +4,17 @@
 // each through the route of the visuals of a card with the alias and the identifier of the projection (a `data:`
 // source built by the API, never an address). The first one on a card of a grid or a list, three on a profile. A
 // visual that does not come is dropped from its card, never shown as loading for good (RG84: a card without an
-// image is a card). Nothing is decided here.
+// image is a card). The photo card of the search reads its second and third visuals at the first gesture on its
+// track (jalons/ruh line 03, A §3). Nothing is decided here.
 import type { PortfolioImageResponse } from "@influx/contracts/creator-portfolio";
 import type { CreatorSearchCard } from "@influx/contracts/creator-search";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { readCreatorVisual } from "./creator-search-api";
-import { cardVisualsOf, CARD_VISUALS_SHOWN } from "./creator-search-view";
+import {
+  cardVisualsOf,
+  CARD_TRACK_VISUALS,
+  CARD_VISUALS_SHOWN,
+} from "./creator-search-view";
 
 export type CardVisuals = {
   images: Readonly<Record<string, PortfolioImageResponse>>;
@@ -66,4 +71,38 @@ export function useCardVisuals(
     [cards, shown],
   );
   return useVisualImages(refs, onSignedOut);
+}
+
+/**
+ * The visuals of the photo cards of a page of the search (jalons/ruh A §3, P E02-Q7): the first one of each card as
+ * it is drawn, the second and the third of a card together at the first gesture on its track (`open`, once per card
+ * and per mount; the focus is no gesture). A visual is read once; one that does not come is dropped, never asked
+ * again. At worst three reads per card, 150 for a page of 50, under the bound of the relay (member-rate.ts:39).
+ */
+export function useSearchCardVisuals(
+  cards: readonly Pick<CreatorSearchCard, "creator">[],
+  onSignedOut: () => void,
+): CardVisuals & {
+  opened: ReadonlySet<string>;
+  open: (alias: string) => void;
+} {
+  const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
+  const refs = useMemo(
+    () =>
+      cards.flatMap((card) =>
+        cardVisualsOf(
+          card,
+          opened.has(card.creator.alias)
+            ? CARD_TRACK_VISUALS
+            : CARD_VISUALS_SHOWN,
+        ),
+      ),
+    [cards, opened],
+  );
+  const open = useCallback((alias: string) => {
+    setOpened((previous) =>
+      previous.has(alias) ? previous : new Set(previous).add(alias),
+    );
+  }, []);
+  return { ...useVisualImages(refs, onSignedOut), opened, open };
 }

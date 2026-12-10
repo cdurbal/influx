@@ -12,6 +12,7 @@
   },
   "request": {
     "link": "Ask the INFLUXX team for a selection",
+    "linkShort": "Request a selection",
     "hint": "You describe your need, the INFLUXX team proposes a selection."
   },
   "filters": {
@@ -48,6 +49,7 @@
   },
   "campaign": {
     "label": "Search linked to",
+    "linkedShort": "Linked to",
     "none": "No campaign",
     "untitled": "Untitled campaign",
     "current": "Chosen campaign",
@@ -59,7 +61,7 @@
     "audience": "Audience",
     "verified_first": "Verified first",
     "new_profiles": "New profiles",
-    "explainToggle": "How sorting works",
+    "notAScore": "It is not a score",
     "explain": "\"Relevance\" puts first the profiles that meet more of your criteria and your campaign, then those whose audience or account is verified and whose figures are recent. It is not a score."
   },
   "bands": {
@@ -103,6 +105,15 @@
     "recent_profile": "Recent profile.",
     "audience_badge_to_renew": "The audience badge is due for renewal.",
     "declared_full": "The creator declares a full calendar."
+  },
+  "card": {
+    "network": "{network} · {band} followers",
+    "visual": "Visual {n} of {total} from the portfolio of Profile {alias}",
+    "addToSelection": "Add Profile {alias} to my selection",
+    "removeFromSelection": "Remove Profile {alias} from my selection",
+    "previousVisual": "Previous visual",
+    "nextVisual": "Next visual",
+    "recentProfile": "Recent profile"
   },
   "closed": {
     "title": "Search is not open yet",
@@ -179,16 +190,16 @@
       "unavailable": "The action could not be completed. Try again."
     }
   },
+  "announce": {
+    "added": "Profile {alias} added to “{name}” ({count, plural, =0 {no creator} one {# creator} other {# creators}}).",
+    "removed": "Profile {alias} removed from “{name}” ({count, plural, =0 {no creator} one {# creator} other {# creators}})."
+  },
+  "selectionBar": {
+    "title": "My private selection",
+    "see": "See"
+  },
   "panel": {
-    "title": "My private selection ({count})",
     "private": "Private: no creator is told.",
-    "open": "Show my selection",
-    "close": "Hide",
-    "choose": "Selection shown",
-    "members": "Creators of the selection",
-    "empty": "No creator yet: add them from the results, one at a time.",
-    "createName": "Name of a new selection",
-    "create": "Create a selection",
     "all": "My selections",
     "failed": "Your selection could not be loaded.",
     "retry": "Reload"
