@@ -8,7 +8,7 @@
 | B | B.md | arbitrage | sonnet | high | expert-ux | fait | Décor inerte en span sans donnée, text-tertiary (jamais text-disabled) ; onFirstGesture ; statuts de réseau neutres ; bouton unique ; C54 date en texte |
 | S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | fait | Aucun veto ; 17 clés gelées et phrases de 01 ; « Profil vérifié » refusé (RG13) ; aucune pièce lue avant la propriété ; I-4 + 02, 06, 07 |
 | 00 | 00.md | commit | sonnet | medium | product-owner | fait | D101 écrit ; RG4, RG12, RG16, RG41, RG47, RG50, RG61.1, RG104, 17, R02c, R06b §7 amendés ; réseaux en pages (D100) reportés en 07 ; aucun texte réglementaire |
-| 01 | 01.md | commit | sonnet | high | expert-marketing | à faire | |
+| 01 | 01.md | commit | sonnet | high | expert-marketing | fait | textes.md : 132 nouvelles, 4 modifiées, 22 retirées, 35 gelées RU-30 (17 A, 18 B) ; statuts de réseau, bouton unique, refus groupé ; jamais « Profil vérifié » |
 | 02 | 02.md | commit | sonnet | high | dev-react-node | à faire | |
 | 03 | 03.md | commit | opus | high | dev-react-node | à faire | |
 | 04 | 04.md | commit | opus | high | dev-react-node | à faire | |
