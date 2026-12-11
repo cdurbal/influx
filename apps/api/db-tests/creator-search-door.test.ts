@@ -1659,6 +1659,8 @@ describe("L3E-T6 k-anonymity and the band (10 RG57 to RG59)", () => {
       "bio",
       "collaboration_experience",
       "delivery_lead",
+      // 0343 (RUH-09c, A2 §4 f): one key more, nothing removed
+      "first_published_month",
       "formats",
       "headline",
       "lines",

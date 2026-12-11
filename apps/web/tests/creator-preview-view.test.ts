@@ -135,6 +135,7 @@ const BEFORE: CreatorProjectionBefore = {
   maxExclusivity: "le_1m",
   acceptsNonMonetary: false,
   availability: "lt_1m",
+  firstPublishedMonth: "2026-11",
   networks: [DECLARED_LINE, OBSERVED_LINE],
   visuals: [1, 2, 3, 4, 5].map((order) => ({
     id: ID(String(order)),
@@ -181,14 +182,19 @@ const PREVIEW: CreatorPreviewResponse = {
 };
 
 /** The keys the contract serves: what the view must render, no more, no less. */
+/**
+ * RUH-09c (A2 §3, §6): `firstPublishedMonth` is served from 0343 and written by RUH-09b in the head of
+ * E15 (« Sur INFLUXX depuis »), never as a row of the card; until then no row renders it (EC-RUH-09c-2).
+ */
+const SERVED_NOT_A_ROW = ["firstPublishedMonth"];
 const BEFORE_FIELDS = [
   ...Object.keys(creatorProjectionBeforeSchema.shape),
   ...Object.keys(creatorProjectionNetworkSchema.shape),
-];
+].filter((field) => !SERVED_NOT_A_ROW.includes(field));
 const AFTER_FIELDS = [
   ...Object.keys(creatorProjectionAfterSchema.shape),
   ...Object.keys(creatorProjectionIdentifiedNetworkSchema.shape),
-];
+].filter((field) => !SERVED_NOT_A_ROW.includes(field));
 
 function sorted(values: readonly string[]): string[] {
   return [...new Set(values)].sort();
@@ -203,6 +209,14 @@ describe("L2G-14: the view renders every field the API serves, and no other (RG1
   it("renders each key of layer A and of layer I in the tab after, and only those", () => {
     const card = previewCardOf(PREVIEW, "after", FR);
     expect(sorted(renderedFieldsOf(card))).toEqual(sorted(AFTER_FIELDS));
+  });
+
+  it("RUH-09c: renders the month of the first publication as no row of either tab (A2 §6, S2 SA-4)", () => {
+    for (const tab of ["before", "after"] as const) {
+      expect(renderedFieldsOf(previewCardOf(PREVIEW, tab, FR))).not.toContain(
+        "firstPublishedMonth",
+      );
+    }
   });
 
   it("renders the same fields in English as in French", () => {
@@ -235,6 +249,7 @@ describe("L2G-14: the view renders every field the API serves, and no other (RG1
       maxExclusivity: null,
       acceptsNonMonetary: false,
       availability: null,
+      firstPublishedMonth: null,
       networks: [],
       visuals: [],
     };

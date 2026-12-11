@@ -184,10 +184,10 @@
 | 6092 | 38 | 8. Les règles argent, même sans calcul au MVP |  |
 | 6130 | 134 | 9. Conservation, suppression, anonymisation | RG3–RG112 |
 | 6264 | 165 | 10. Les index, et la requête qui justifie chacun | RG8–RG134 |
-| 6429 | 204 | 11. Plan de migrations | RG1–RG163 |
-| 6633 | 177 | 12. Ce qui reste ouvert | RG22–RG123 |
-| 6810 | 36 | 13. Impacts sur le code existant | RG11–RG72 |
-| 6846 | 44 | 14. Checklist de la skill `supabase-schema` | RG106 |
+| 6429 | 205 | 11. Plan de migrations | RG1–RG163 |
+| 6634 | 177 | 12. Ce qui reste ouvert | RG22–RG123 |
+| 6811 | 36 | 13. Impacts sur le code existant | RG11–RG72 |
+| 6847 | 44 | 14. Checklist de la skill `supabase-schema` | RG106 |
 
 ## 05-spec-inscription-et-leads.md (~42k tokens)
 
@@ -256,7 +256,7 @@
 | 50 | 21 | Besoin |  |
 | 71 | 18 | Acteurs |  |
 | 89 | 63 | User stories |  |
-| 152 | 1040 | Règles de gestion | RG1–RG139 |
+| 152 | 1041 | Règles de gestion | RG1–RG139 |
 | 154 | 100 | ↳ A — Portée, états et publication | RG1–RG96 |
 | 254 | 140 | ↳ B — Les trois couches, et le tableau central des champs | RG8–RG115 |
 | 394 | 47 | ↳ C — Bloc 1 : alias, titre court, bio | RG23–RG96 |
@@ -269,22 +269,22 @@
 | 922 | 49 | ↳ H — Bloc 6 : portfolio | RG27–RG85 |
 | 971 | 48 | ↳ I — Bloc 7 : complétude | RG4–RG91 |
 | 1019 | 63 | ↳ J — Backoffice : validation, modération, badges, correction | RG61–RG101 |
-| 1082 | 46 | ↳ K — Ce qu'une marque voit d'un créateur, avant et après | RG37–RG119 |
-| 1128 | 64 | ↳ L — Leads, messages, états d'écran et accessibilité | RG21–RG119 |
-| 1192 | 134 | Cas limites | RG4–RG119 |
-| 1326 | 349 | Critères d'acceptation | RG4–RG139 |
-| 1328 | 24 | ↳ Création, couches et champs |  |
-| 1352 | 13 | ↳ Présentation et modération des textes |  |
-| 1365 | 53 | ↳ Réseaux |  |
-| 1418 | 20 | ↳ Audience |  |
-| 1438 | 37 | ↳ Offre, tarifs et net créateur estimé |  |
-| 1475 | 29 | ↳ Portfolio |  |
-| 1504 | 29 | ↳ États, validation, refus, visibilité |  |
-| 1533 | 44 | ↳ Révélation, complétude, leads et états d'écran | RG87–RG112 |
-| 1577 | 98 | ↳ Métriques prioritaires (D61, additif du 2026-09-25) | RG4–RG139 |
-| 1675 | 100 | Impacts | RG3–RG119 |
-| 1775 | 22 | Hors périmètre | RG31–RG103 |
-| 1797 | 23 | Questions ouvertes | RG4–RG119 |
+| 1082 | 47 | ↳ K — Ce qu'une marque voit d'un créateur, avant et après | RG37–RG119 |
+| 1129 | 64 | ↳ L — Leads, messages, états d'écran et accessibilité | RG21–RG119 |
+| 1193 | 134 | Cas limites | RG4–RG119 |
+| 1327 | 349 | Critères d'acceptation | RG4–RG139 |
+| 1329 | 24 | ↳ Création, couches et champs |  |
+| 1353 | 13 | ↳ Présentation et modération des textes |  |
+| 1366 | 53 | ↳ Réseaux |  |
+| 1419 | 20 | ↳ Audience |  |
+| 1439 | 37 | ↳ Offre, tarifs et net créateur estimé |  |
+| 1476 | 29 | ↳ Portfolio |  |
+| 1505 | 29 | ↳ États, validation, refus, visibilité |  |
+| 1534 | 44 | ↳ Révélation, complétude, leads et états d'écran | RG87–RG112 |
+| 1578 | 98 | ↳ Métriques prioritaires (D61, additif du 2026-09-25) | RG4–RG139 |
+| 1676 | 100 | Impacts | RG3–RG119 |
+| 1776 | 22 | Hors périmètre | RG31–RG103 |
+| 1798 | 23 | Questions ouvertes | RG4–RG119 |
 
 ## 08-verification-et-badge.md (~33k tokens)
 
@@ -335,30 +335,30 @@
 | 1451 | 24 | Hors périmètre | RG22–RG82 |
 | 1475 | 21 | Questions ouvertes | RG6–RG84 |
 
-## 10-recherche-createurs-anonymisee.md (~34k tokens)
+## 10-recherche-createurs-anonymisee.md (~35k tokens)
 
 | Ligne | Lignes | Section | RG citées |
 |---|---|---|---|
 | 56 | 23 | Besoin |  |
 | 79 | 17 | Acteurs | RG105 |
 | 96 | 54 | User stories |  |
-| 150 | 790 | Règles de gestion | RG1–RG117 |
+| 150 | 792 | Règles de gestion | RG1–RG117 |
 | 152 | 52 | ↳ A — Périmètre, ouverture de la recherche et principes | RG1–RG105 |
 | 204 | 152 | ↳ B — Les facettes | RG6–RG117 |
 | 356 | 59 | ↳ C — Exclusions automatiques | RG3–RG84 |
 | 415 | 102 | ↳ D — Tri par défaut, explication et cas froid | RG14–RG73 |
-| 517 | 112 | ↳ E — La carte anonyme et les deux actions | RG15–RG113 |
-| 629 | 54 | ↳ F — Seuil de k-anonymat et porte de sortie commerciale | RG52–RG78 |
-| 683 | 73 | ↳ G — Garde-fous anti-ré-identification et anti-aspiration | RG6–RG79 |
-| 756 | 61 | ↳ H — La vue commerciale identifiée | RG16–RG78 |
-| 817 | 36 | ↳ I — La règle d'implémentation, écrite noir sur blanc | RG22–RG82 |
-| 853 | 51 | ↳ J — Intervention humaine, mesure et évolution | RG11–RG88 |
-| 904 | 36 | ↳ K — Messages affichés (français et anglais) | RG41–RG89 |
-| 940 | 115 | Cas limites | RG1–RG92 |
-| 1055 | 281 | Critères d'acceptation | RG12–RG117 |
-| 1336 | 62 | Impacts | RG2–RG89 |
-| 1398 | 19 | Hors périmètre | RG6–RG105 |
-| 1417 | 26 | Questions ouvertes | RG1–RG86 |
+| 517 | 114 | ↳ E — La carte anonyme et les deux actions | RG15–RG113 |
+| 631 | 54 | ↳ F — Seuil de k-anonymat et porte de sortie commerciale | RG52–RG78 |
+| 685 | 73 | ↳ G — Garde-fous anti-ré-identification et anti-aspiration | RG6–RG79 |
+| 758 | 61 | ↳ H — La vue commerciale identifiée | RG16–RG78 |
+| 819 | 36 | ↳ I — La règle d'implémentation, écrite noir sur blanc | RG22–RG82 |
+| 855 | 51 | ↳ J — Intervention humaine, mesure et évolution | RG11–RG88 |
+| 906 | 36 | ↳ K — Messages affichés (français et anglais) | RG41–RG89 |
+| 942 | 115 | Cas limites | RG1–RG92 |
+| 1057 | 281 | Critères d'acceptation | RG12–RG117 |
+| 1338 | 62 | Impacts | RG2–RG89 |
+| 1400 | 19 | Hors périmètre | RG6–RG105 |
+| 1419 | 26 | Questions ouvertes | RG1–RG86 |
 
 ## 11-recherche-campagnes-et-candidature.md (~30k tokens)
 

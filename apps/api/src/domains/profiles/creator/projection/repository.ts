@@ -37,6 +37,8 @@ export type ProjectionLayerARow = {
   max_exclusivity: CreatorProjectionBefore["maxExclusivity"];
   accepts_non_monetary: boolean;
   availability: CreatorProjectionBefore["availability"];
+  /** 0343: the UTC month of published_at, "YYYY-MM", computed in SQL; null never published. */
+  first_published_month: string | null;
   secondary_topics: string[];
   tones: string[];
   publication_languages: string[];

@@ -152,6 +152,7 @@ function itemOf(
       maxExclusivity: null,
       acceptsNonMonetary: false,
       availability: "lt_1m",
+      firstPublishedMonth: "2026-11",
       networks,
       visuals: [
         { id: VISUAL, order: 1, caption: null },

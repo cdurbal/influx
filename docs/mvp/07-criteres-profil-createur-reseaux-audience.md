@@ -1101,6 +1101,7 @@ droits `03` §3.2 et il ne la contredit sur aucun point :
 | Répartition d'audience (pays, âge, genre) | **Tranches** | **Pourcentages exacts** |
 | Date de dernière mise à jour des chiffres | Visible | Visible |
 | Badges et leurs dates | Visibles | Visibles |
+| Mois de première publication (`firstPublishedMonth`, « AAAA-MM » UTC ; *ajouté par `RUH-09c`, F0 Q9 amendée, A2, S2*) | **Visible, mois et année seulement** (jamais le jour, l'instant ni une durée ; jamais la date d'inscription) | **Visible, mois et année seulement** |
 | Formats, tarifs indicatifs, délais, droits d'usage, exclusivité, disponibilité | **Tranches** | **Tranches** (RG103) |
 | Portfolio approuvé + légendes | Visible | Visible |
 | **Net créateur estimé** | **Jamais** | **Jamais** |

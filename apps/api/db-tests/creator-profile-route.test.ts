@@ -23,6 +23,7 @@ import {
 } from "./campaign-routes-kit.ts";
 import {
   closeSearch,
+  forgetSelections,
   getProfile,
   getVisual,
   expectLockTimeoutRefusal,
@@ -32,8 +33,11 @@ import {
   openingsOf,
   openSearch,
   postSearch,
+  searchableCreator,
   searchableCreators,
+  sendAsMember,
   storedVisual,
+  URL_SHORTLISTS,
   withSearchSetting,
   type SearchCreator,
   type StoredVisual,
@@ -110,6 +114,8 @@ const CARD_KEYS = [
   "bio",
   "collaborationExperience",
   "deliveryLead",
+  // 0343 (RUH-09c, A2 §4 f): one key more, nothing removed
+  "firstPublishedMonth",
   "formats",
   "headline",
   "mainAudienceCountry",
@@ -512,5 +518,139 @@ describe("L3G fix-2 L3GS-1 a lock timeout answers 429 (0327; D85 (1))", () => {
       () => getProfile(server, other, subject.alias, "10.66.0.2"),
     );
     expect(await openingsOf(fx, other)).toEqual([]);
+  });
+});
+
+describe("RUH-09c the seniority served in a coarse form: the UTC month of the first publication (A2 §4; S2 §1 to §3, SA-1, SA-2)", () => {
+  // the 30th of September at 23:30 UTC-2 is the 1st of October in UTC: the month served is October; no
+  // other date of the answers falls on either day
+  const PUBLISHED = "2026-09-30 23:30:00-02";
+  const MONTH = "2026-10";
+  const NEVER = ["2026-10-01", "2026-09-30", "2026-10-01T01:30"];
+  const URL_PREVIEW = "/v1/me/creator-profile/preview";
+  let seasoned: SearchCreator;
+
+  type Creator = { alias: string; firstPublishedMonth: unknown };
+
+  async function setPublishedAt(
+    creator: SearchCreator,
+    instant: string,
+  ): Promise<void> {
+    await fx.migration`
+      update profiles.creator_public_profiles set published_at = ${instant}::timestamptz
+       where account_id = ${creator.accountId}`;
+  }
+
+  function expectNoDay(body: string): void {
+    for (const day of NEVER) {
+      expect(body, day).not.toContain(day);
+    }
+  }
+
+  beforeAll(async () => {
+    seasoned = creators[3] as SearchCreator;
+    await setPublishedAt(seasoned, PUBLISHED);
+  });
+
+  afterAll(async () => {
+    await fx.migration`
+      update profiles.creator_public_profiles set published_at = now() - interval '40 days'
+       where account_id = ${seasoned.accountId}`;
+    await forgetSelections(fx, [brand]);
+  });
+
+  it("A2 §4 (a) to (c): the same month on the card, the profile, the selection and both tabs of the preview, never its day nor its instant", async () => {
+    const searched = await postSearch(server, brand, { filters: HERE });
+    expect(searched.statusCode, searched.body).toBe(200);
+    const card = (
+      searched.json() as { cards: { creator: Creator }[] }
+    ).cards.find((entry) => entry.creator.alias === seasoned.alias);
+    expect(card?.creator.firstPublishedMonth).toBe(MONTH);
+
+    const opened = await getProfile(server, brand, seasoned.alias);
+    expect(opened.statusCode, opened.body).toBe(200);
+    expect((opened.json() as { creator: Creator }).creator).toMatchObject({
+      alias: seasoned.alias,
+      firstPublishedMonth: MONTH,
+    });
+
+    const created = await sendAsMember(server, brand, "POST", URL_SHORTLISTS, {
+      name: "RUH-09c",
+      campaignId: null,
+    });
+    expect(created.statusCode, created.body).toBe(200);
+    const { id } = (created.json() as { shortlist: { id: string } }).shortlist;
+    const added = await sendAsMember(
+      server,
+      brand,
+      "PUT",
+      `${URL_SHORTLISTS}/${id}/items/${seasoned.alias}`,
+    );
+    expect(added.json()).toEqual({ state: "added" });
+    const listed = await sendAsMember(
+      server,
+      brand,
+      "GET",
+      `${URL_SHORTLISTS}/${id}`,
+    );
+    expect(listed.statusCode, listed.body).toBe(200);
+    const items = (listed.json() as { items: { creator: Creator }[] }).items;
+    expect(items.map((item) => item.creator.firstPublishedMonth)).toEqual([
+      MONTH,
+    ]);
+
+    const preview = await fx.call(server, "GET", URL_PREVIEW, seasoned.session);
+    expect(preview.statusCode, preview.body).toBe(200);
+    const tabs = preview.json() as { before: Creator; after: Creator };
+    expect(tabs.before.firstPublishedMonth).toBe(MONTH);
+    expect(tabs.after.firstPublishedMonth).toBe(MONTH);
+
+    for (const response of [searched, opened, listed, preview]) {
+      expectNoDay(response.body);
+    }
+  });
+
+  it("A2 §4 (d): never published, null; published again, the month of origin", async () => {
+    const fresh = await searchableCreator(fx);
+    await fx.migration`
+      update profiles.creator_public_profiles set status = 'draft', published_at = null
+       where account_id = ${fresh.accountId}`;
+    const draft = await fx.call(server, "GET", URL_PREVIEW, fresh.session);
+    expect(draft.statusCode, draft.body).toBe(200);
+    const tabs = draft.json() as { before: Creator; after: Creator };
+    expect(tabs.before.firstPublishedMonth).toBeNull();
+    expect(tabs.after.firstPublishedMonth).toBeNull();
+
+    // the first publication, then a revision published as profiles.decide_creator_review_entry()
+    // writes it (0301: published_at = coalesce(published_at, now())), EC-RUH-09c-1
+    await fx.migration`
+      update profiles.creator_public_profiles set status = 'published',
+             published_at = coalesce(published_at, ${PUBLISHED}::timestamptz)
+       where account_id = ${fresh.accountId}`;
+    await fx.migration`
+      update profiles.creator_public_profiles set status = 'pending_review'
+       where account_id = ${fresh.accountId}`;
+    await fx.migration`
+      update profiles.creator_public_profiles set status = 'published',
+             published_at = coalesce(published_at, now())
+       where account_id = ${fresh.accountId}`;
+    const opened = await getProfile(server, brand, fresh.alias);
+    expect(opened.statusCode, opened.body).toBe(200);
+    expect(
+      (opened.json() as { creator: Creator }).creator.firstPublishedMonth,
+    ).toBe(MONTH);
+    expectNoDay(opened.body);
+  });
+
+  it("S2 SA-2: never a facet, a filter nor a sort; a key of seniority in the body of the search answers 400", async () => {
+    for (const body of [
+      { filters: HERE, firstPublishedMonth: MONTH },
+      { filters: { ...HERE, firstPublishedMonth: MONTH } },
+      { filters: HERE, sort: "firstPublishedMonth" },
+      { filters: HERE, publishedSince: MONTH },
+    ]) {
+      const response = await postSearch(server, brand, body);
+      expect(response.statusCode, JSON.stringify(body)).toBe(400);
+    }
   });
 });

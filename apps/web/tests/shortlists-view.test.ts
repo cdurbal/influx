@@ -178,6 +178,7 @@ function cardOf(alias: string, visuals = 3): CreatorSearchCard {
       maxExclusivity: null,
       acceptsNonMonetary: false,
       availability: "lt_1m",
+      firstPublishedMonth: "2026-11",
       networks: [],
       visuals: Array.from({ length: visuals }, (_, index) => ({
         id: ID(String(index + 1)),

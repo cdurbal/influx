@@ -170,6 +170,7 @@ const CARD: CreatorSearchCard = creatorSearchCardSchema.parse({
     maxExclusivity: null,
     acceptsNonMonetary: false,
     availability: "lt_1m",
+    firstPublishedMonth: "2026-11",
     networks: [],
     visuals: [3, 1, 2].map((order) => ({
       id: ID(String(order)),

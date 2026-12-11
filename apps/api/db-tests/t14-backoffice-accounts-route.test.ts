@@ -1040,6 +1040,7 @@ describe("GET /v1/bo/accounts/:id, the creator blocks (17b §3.6 blocks 2 to 4; 
     /** RUD-07 (E06-Q05, S-6): layer A of a published storefront, null otherwise. */
     anonymousView: {
       alias: string;
+      firstPublishedMonth: string | null;
       visuals: { caption: string | null }[];
     } | null;
   };
@@ -1066,7 +1067,9 @@ describe("GET /v1/bo/accounts/:id, the creator blocks (17b §3.6 blocks 2 to 4; 
       await tx`
         insert into profiles.creator_public_profiles
           (account_id, alias, residence_country_code, status, published_at)
-        values (${member.accountId}, profiles.new_creator_alias(), 'FR', 'published', now())`;
+        values (${member.accountId}, profiles.new_creator_alias(), 'FR', 'published',
+                -- RUH-09c (S2 SA-1): the 31st at 23:30 UTC-2, the 1st of the next month in UTC
+                '2026-05-31 23:30:00-02')`;
       const [main] = await tx<{ id: string }[]>`
         insert into profiles.creator_social_accounts
           (account_id, network_code, is_primary, handle, pseudonym, profile_url, followers_count,
@@ -1209,6 +1212,8 @@ describe("GET /v1/bo/accounts/:id, the creator blocks (17b §3.6 blocks 2 to 4; 
     });
     expect(asAdmin.json<CreatorDetail>().creator).toEqual(creator);
     expect(creator?.anonymousView?.alias).toBe(creator?.identity.alias);
+    // RUH-09c (S2 SA-1): the seniority of the card and of the profile, the UTC month of the publication
+    expect(creator?.anonymousView?.firstPublishedMonth).toBe("2026-06");
     // its visuals are identifiers: no caption on the record (RU-42, EC-RUD-07-4)
     expect(
       creator?.anonymousView?.visuals.map((visual) => visual.caption),

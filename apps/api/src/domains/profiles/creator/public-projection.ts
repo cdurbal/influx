@@ -94,6 +94,7 @@ function projectionOf(
     maxExclusivity: row.max_exclusivity,
     acceptsNonMonetary: row.accepts_non_monetary,
     availability: row.availability,
+    firstPublishedMonth: row.first_published_month,
     networks,
     // 1 to n among the approved ones: no gap tells a brand that a visual waits or was refused
     visuals: row.visuals.map((visual, index) => ({
@@ -141,6 +142,7 @@ const searchCardLayerASchema = z.strictObject({
   max_exclusivity: S.maxExclusivity,
   accepts_non_monetary: S.acceptsNonMonetary,
   availability: S.availability,
+  first_published_month: S.firstPublishedMonth,
   secondary_topics: S.secondaryTopics,
   tones: S.tones,
   publication_languages: S.publicationLanguages,

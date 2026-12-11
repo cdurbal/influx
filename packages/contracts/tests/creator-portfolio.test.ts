@@ -19,6 +19,7 @@ import {
   creatorPreviewResponseSchema,
   creatorProjectionBeforeSchema,
 } from "../src/creator-projection.ts";
+import { creatorSearchBodySchema } from "../src/creator-search.ts";
 
 const ID = "7d3f6a1e-5b8c-4f21-9a64-0c1e2b3d4f50";
 const OTHER_ID = "0b9c8d7e-6f5a-4b3c-8d2e-1f0a9b8c7d6e";
@@ -241,6 +242,7 @@ describe("L2G-06 what a brand sees (07 RG16, RG84, RG104)", () => {
     maxExclusivity: "le_1m",
     acceptsNonMonetary: false,
     availability: "lt_1m",
+    firstPublishedMonth: "2026-11",
     networks: [
       {
         networkCode: "instagram",
@@ -309,5 +311,58 @@ describe("L2G-06 what a brand sees (07 RG16, RG84, RG104)", () => {
         before: preview.after,
       }).success,
     ).toBe(false);
+  });
+
+  it("RUH-09c serves the seniority as a month alone, UTC: never a day, an instant nor a month out of range (A2 §4 e)", () => {
+    for (const firstPublishedMonth of ["2026-11", "2026-01", "2026-12", null]) {
+      expect(
+        creatorProjectionBeforeSchema.safeParse({
+          ...BEFORE,
+          firstPublishedMonth,
+        }).success,
+        String(firstPublishedMonth),
+      ).toBe(true);
+    }
+    for (const firstPublishedMonth of [
+      "2026-11-14",
+      "2026-11-14T09:00:00.000Z",
+      "2026-13",
+      "2026-00",
+      "2026-1",
+      "11/2026",
+      "2026",
+      2026,
+    ]) {
+      expect(
+        creatorProjectionBeforeSchema.safeParse({
+          ...BEFORE,
+          firstPublishedMonth,
+        }).success,
+        String(firstPublishedMonth),
+      ).toBe(false);
+    }
+    // the key is part of layer A: absent, the projection is refused
+    const { firstPublishedMonth, ...without } = BEFORE;
+    void firstPublishedMonth;
+    expect(creatorProjectionBeforeSchema.safeParse(without).success).toBe(
+      false,
+    );
+  });
+
+  it("RUH-09c never makes the seniority a filter, a sort nor a criterion of the search (S2 SA-2)", () => {
+    expect(creatorSearchBodySchema.safeParse({ filters: {} }).success).toBe(
+      true,
+    );
+    for (const body of [
+      { filters: {}, firstPublishedMonth: "2026-11" },
+      { filters: { firstPublishedMonth: "2026-11" } },
+      { filters: {}, sort: "firstPublishedMonth" },
+      { filters: {}, publishedSince: "2026-11" },
+    ]) {
+      expect(
+        creatorSearchBodySchema.safeParse(body).success,
+        JSON.stringify(body),
+      ).toBe(false);
+    }
   });
 });

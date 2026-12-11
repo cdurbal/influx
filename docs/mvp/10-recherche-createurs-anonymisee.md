@@ -341,7 +341,7 @@ qu'il ne faut pas rouvrir dans six mois.
 | Note, étoiles, avis, nombre de contrats signés | Pas d'avis au MVP ; vaut zéro pour tout le monde au lancement, stigmatise ensuite, et un classement par note est un score nu déguisé |
 | Secteurs refusés par le créateur | Devient une **exclusion silencieuse** (RG31), jamais une facette affichée |
 | Complétude du profil | Palier de tri, pas un filtre exposé à la marque (RG22) |
-| Date d'inscription | Ancienneté = information sur la personne, et aide au recoupement. Le besoin réel (« nouveaux profils ») est couvert par un **tri alternatif** (RG43) |
+| Date d'inscription | Ancienneté = information sur la personne, et aide au recoupement. Le besoin réel (« nouveaux profils ») est couvert par un **tri alternatif** (RG43). *Amendé par `RUH-09c` (F0 Q9 amendée, fondateur, 2026-12-11 ; `jalons/ruh/modele-anciennete.md`, `modele-secu-anciennete.md`) : la facette reste écartée et la date d'inscription n'est jamais servie ; le **mois de première publication** (`firstPublishedMonth`, « AAAA-MM » UTC, `null` jamais publié) est servi par la couche A, jamais facette, filtre, tri, raison ni critère d'adresse (une clé d'ancienneté dans le corps de la recherche : 400), ni jour, ni instant, ni durée* |
 
 **RG24 — Conformité des facettes.** **Aucune facette ne se fonde sur une caractéristique personnelle
 protégée du créateur** : genre, âge, origine, état de santé, convictions, orientation, situation
@@ -519,6 +519,8 @@ démarre pas.
 **RG47 — Ce que la carte anonyme affiche, et rien d'autre :**
 
 > **Amendé par `RUH-00` (D101, F0 Q8, E02-Q8).** La **carte de résultat est résumée** : elle garde l'alias et son contexte, le titre court, la tranche d'abonnés du réseau principal (libellé court, source et date dites en texte accessible), le pays principal d'audience en tranche, l'icône de vérification de la ligne principale (nom accessible daté), une étiquette de photo (disponibilité proche, sinon « Profil récent »), les raisons (RG41), la vigilance (RG42) et l'ajout à la sélection. Rythme, commentaires, âge, genre, langues, formats, droits, délai et disponibilité **ne sont lus que sur le profil** (RG50), qui porte tous les champs du tableau ci-dessous, date des chiffres visible par ligne. La pastille tirée de l'alias et « Sur INFLUXX depuis » n'existent pas (aucune initiale, aucune date d'inscription). Aucun champ n'est ajouté ; aucune règle d'anonymat n'est affaiblie.
+>
+> **Amendé par `RUH-09c` (F0 Q9 amendée, fondateur, 2026-12-11 ; A2, S2).** Un seul champ est ajouté à la couche A : `firstPublishedMonth`, le mois et l'année de la première publication (`published_at`, écrite une fois), en UTC, calculé en base, `null` pour un profil jamais publié ; jamais la date d'inscription, un jour, un instant ni une durée. Carte, profil, sélection, aperçu et vue anonyme de l'agent le servent au même schéma (CA6) ; la carte le reçoit **sans l'afficher** : « Sur INFLUXX depuis {mois} » s'écrit en tête du profil (E02b) et de l'aperçu (E15) seuls, avec la pastille de l'alias (deux premiers caractères, d'un aspect unique, `aria-hidden`, S2 §4). Ni rang, ni effectif de cohorte (RG49).
 
 | Élément | Forme |
 |---|---|
@@ -567,7 +569,7 @@ marques et pour le commercial, sinon une sélection, une demande de contact et u
 rapprochent plus. Il est **jamais dérivé du pseudo**, **jamais séquentiel** (« Créateur #12 »
 révélerait l'ancienneté d'inscription et la taille du catalogue) et **sans marque de genre**
 (« Créatrice » est une donnée personnelle sur le créateur, RG24). Il n'est modifiable par personne
-(document `07` RG23).
+(document `07` RG23). *(Précisé par `RUH-09c`, S2 §5 : le motif « ancienneté » vise un alias séquentiel, qui dirait le rang d'inscription et la taille du catalogue ; le mois de première publication, servi à part (RG47, F0 Q9 amendée), ne dit ni l'un ni l'autre : ni rang, ni effectif de cohorte, ni « parmi les premiers ».)*
 
 **RG50 — Il n'existe pas de « fiche détaillée » distincte de la carte avant révélation.** Ouvrir un
 profil depuis les résultats affiche **exactement les mêmes champs**, en plus grand, avec tous les

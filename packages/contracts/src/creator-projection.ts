@@ -75,6 +75,11 @@ export type CreatorProjectionAudienceBand = z.infer<
   typeof creatorProjectionAudienceBandSchema
 >;
 
+/** A month and its year, "YYYY-MM" (S2 §1: the coarse form of a seniority; a day or an instant is refused). */
+export const firstPublishedMonthSchema = z
+  .string()
+  .regex(/^[0-9]{4}-(0[1-9]|1[0-2])$/);
+
 /** The layer A of a published profile, and of its draft for the owner. */
 export const creatorProjectionBeforeSchema = z.strictObject({
   /** The public alias (RG23), never the handle. */
@@ -98,6 +103,11 @@ export const creatorProjectionBeforeSchema = z.strictObject({
   maxExclusivity: creatorExclusivityBandSchema.nullable(),
   acceptsNonMonetary: z.boolean(),
   availability: availabilityBandSchema.nullable(),
+  /**
+   * The month of the first publication, UTC, "YYYY-MM" (RUH A2, S2; 10 RG47): never a day, an instant
+   * nor a duration; null for a profile never published. Served on the card and on the profile alike (CA6).
+   */
+  firstPublishedMonth: firstPublishedMonthSchema.nullable(),
   networks: z.array(creatorProjectionNetworkSchema),
   /** The approved visuals in the creator's order: the card shows the first three (RG84), none: no image. */
   visuals: z.array(creatorProjectionVisualSchema).max(PORTFOLIO_MAX_ITEMS),

@@ -170,6 +170,8 @@ describe("L3E-T8 CA1, CA3, CA65 the answer of the API holds layer A alone (10 RG
         "bio",
         "collaborationExperience",
         "deliveryLead",
+        // 0343 (RUH-09c, A2 §4 f): one key more, nothing removed
+        "firstPublishedMonth",
         "formats",
         "headline",
         "mainAudienceCountry",
