@@ -26,14 +26,15 @@ F0) ; recherche identifiée du backoffice (RUC-07, RUK) ; vérification de marqu
 ## Invariants
 1. Aucun code avant la réponse F0, mot pour mot dans la note de `run.md` ; RUG clos avant l'ouverture.
 2. Diff vide : `apps/api`, `supabase`, `packages/contracts`, `packages/domain`, `apps/backoffice/src` (sauf la ligne 10
-   si F0 Q5 = a, et la ligne 11 dans les seuls fichiers que nomme A) ; `packages/ui` : aucun token sans B ; aucune adresse neuve (`WEB_PAGE_MODELS` intact ; le paramètre `network` de D100 n'en est pas une).
+   si F0 Q5 = a, la ligne 11 dans les seuls fichiers que nomme A, et la ligne 09c dans ceux de `ruh/modele-anciennete.md` §5) ; `packages/ui` : aucun token sans B ; aucune adresse neuve (`WEB_PAGE_MODELS` intact ; le paramètre `network` de D100 n'en est pas une).
 3. Vitrine : `vitrine-*.json` intacts, `vitrine-unchanged` vert.
 4. **Anonymat** (D45, D46, `17` §7.1, RG65) : ni nom, pseudonyme, initiale, pastille tirée de l'alias, avatar, ville
    non servie, ancienneté, lien de réseau, ni `alt`, titre, adresse ou `data-*` porteur d'identité (RUBS-3) ; l'alias,
    seul segment dynamique ; T1 et TM11 verts ; RUH-T2.
 5. **Serveur inchangé** : mêmes appels et charges (`POST /v1/creator-search`, profil, visuels, sélections, notes,
    `POST /v1/me/selection-requests`) ; seul ajout : `shortlistId`, jamais un alias (CA39.5) ; une recherche par
-   application, une lecture par alias jamais rejouée (RG66) ; RUH-T3. Seule exception : la demande groupée (19).
+   application, une lecture par alias jamais rejouée (RG66) ; RUH-T3. Exceptions : la demande groupée (19) ; le champ
+   `firstPublishedMonth` de la couche A (09c, A2 ; F0 Q9 amendée, 2026-12-11), sans route ni appel neuf.
 6. Images : lectures par page bornées selon A (2e et 3e visuels de carte au premier geste) sous le débit de
    `member-rate.ts:39` ; un visuel en échec disparaît (RUH-T3).
 7. **Aucun montant** (D48, D78, `17` §7.3) : ni tarif, budget, taux, net ni « € » sur les six écrans ; T16 vert.

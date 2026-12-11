@@ -61,7 +61,7 @@ décor `inert` annoncé sur E15). « Publier », « Modifier », focus (`:293-30
 **Route** `POST /v1/me/creator-profile/submit` étendue : corps `{ requestIds }` (distincts, 40 au plus ; absent = `[]`) ; réponse
 `{ status, missing, refusals: [{ requestId, code }] }`, codes `code_expired`, `missing_evidence`, `request_not_draft`,
 `ownership_prerequisite`. Id inconnu ou d'autrui : 404 (T14) ; publié, suspendu : 409.
-**Porte** `verification.submit_own_profile_and_requests(uuid[])` (`M/0342`), `SECURITY DEFINER` de
+**Porte** `verification.submit_own_profile_and_requests(uuid[])` (`M/0344`, A2 EC-RUH-A2-1), `SECURITY DEFINER` de
 `influx_creator_verification_definer`, `EXECUTE` à `influx_creator` seul, une transaction :
 1. créateur actif ; vitrine, puis demandes, `FOR UPDATE` ;
 2. tout contrôlé avant d'écrire : propriété (brouillon, code vivant, `M/0222:915`) ; audience (capture active, propriété de la
@@ -85,7 +85,7 @@ conséquence (`ownership_prerequisite`, sans agent, journal) et, sans badge acti
 **Lecture membre** : `account_verified` de `missingRequired` = badge actif, propriété `pending` ou brouillon à code vivant
 (`creator_profile_input`, droits colonnes sans `code` ; `D/profiles/creator/repository.ts:274-276`) ; code et parité gardés ; la
 12 envoie toutes ces propriétés (G1).
-**Fichiers de la 11** : `M/0342_verification_grouped_submission.sql` ; `D/profiles/creator/{routes,profile,repository}.ts`,
+**Fichiers de la 11** : `M/0344_verification_grouped_submission.sql` ; `D/profiles/creator/{routes,profile,repository}.ts`,
 `D/backoffice/verification-queues/repository.ts` ; `packages/contracts/src/creator-profile.ts` ; commentaires de
 `packages/domain/…/creator-profile/{input,required}.ts` ; tests, planchers. RUH-T8, plus : audience close
 avant la propriété, approbation sans badge refusée.
