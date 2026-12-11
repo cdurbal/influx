@@ -75,6 +75,13 @@ export type WizardProps = {
   save: SaveStatusProps;
   /** The `h2` of the current step; the focus goes to it when it changes. */
   name: string;
+  /**
+   * What identifies the step, when the `h2` says more than its name (the page of a network, D100, titled by what the
+   * creator types): the focus and the entry of the step follow this key, never the text. Absent, `name`.
+   */
+  nameKey?: string;
+  /** What comes first in the step, before its `h2` (the way back from the page of a network); it holds no logic. */
+  lead?: ReactNode;
   /** The sentence under the `h2`. */
   intro?: ReactNode;
   /** A gesture of the step beside its `h2` (« Preview », E10.1-S13); it holds no logic. */
@@ -95,7 +102,7 @@ export type WizardProps = {
 /**
  * The wizard (C41): a box of 768 px, its head (title, count, state, segments, meta), one step, and its foot. It never
  * blocks: « Continue » only asks, the screen decides what is missing. The segments are the links of the steps,
- * followed by `Tab` and `Enter`, the current one `aria-current="step"`. When the name of the step changes the focus
+ * followed by `Tab` and `Enter`, the current one `aria-current="step"`. When the key of the step (its name) changes the focus
  * goes to its `h2`, which draws no ring. The step comes in by `fade-in`. It reads no address, no width and no session.
  */
 export function Wizard({
@@ -111,6 +118,8 @@ export function Wizard({
   leave,
   save,
   name,
+  nameKey = name,
+  lead,
   intro,
   stepAction,
   badge,
@@ -123,16 +132,16 @@ export function Wizard({
 }: WizardProps & PassThroughProps) {
   const headingId = useId();
   const heading = useRef<HTMLHeadingElement>(null);
-  const shown = useRef(name);
+  const shown = useRef(nameKey);
   const foot = useRef<HTMLDivElement>(null);
   const hasFoot = next !== undefined;
   // The focus follows a change of step, never the first rendering (the screen places the focus of a page).
   useEffect(() => {
-    if (shown.current !== name) {
-      shown.current = name;
+    if (shown.current !== nameKey) {
+      shown.current = nameKey;
       heading.current?.focus({ preventScroll: true });
     }
-  }, [name]);
+  }, [nameKey]);
   // The height of the foot, for the reserve under the content and the scroll padding (globals.css, under 768 px): a
   // focused field or the end of the step is never left under it (WCAG 2.4.11). Runtime measurement only.
   useEffect(() => {
@@ -232,10 +241,11 @@ export function Wizard({
         {notice}
       </div>
       <section
-        key={name}
+        key={nameKey}
         aria-labelledby={headingId}
         className={WIZARD_STEP_CLASSES}
       >
+        {lead}
         <header className={WIZARD_STEP_HEAD_CLASSES}>
           {stepAction === undefined ? (
             stepTitle

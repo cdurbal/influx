@@ -28,7 +28,7 @@ import { BEFORE_THE_PAUSE_MS, clickTogether } from "./support/gesture-races";
 import { expect, open, test, title } from "./support/journey";
 import { expectNoTypedLink, NO_AMOUNT } from "./support/screen-guards";
 import { contrast, type Rgba, rgbaOf, settled } from "./support/rendering";
-import { expectHead } from "./support/verification";
+import { expectHead, expectPageStates } from "./support/verification";
 
 const COPY = {
   fr: { own: frCreatorProfile, brand: frBrandProfile },
@@ -719,27 +719,27 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
   await page
     .getByLabel(new RegExp(`^${copy.networks.add.label}`))
     .selectOption({ label: COPY.fr.brand.reference.network.instagram });
+  // RUR-T3 (D100, RG131, CA87, H4): the line added opens its page, the address names the network, the focus is on the
+  // title, « Compte principal » is read, the way back is above the title.
   const instagram = page.locator('[data-network-line="instagram"]');
-  // E03.3-CA02, CA03: the star of the only line says the main account; a line just added is open, its first field
-  // focused.
   const star = (line: Locator, key: "current" | "make", network: string) =>
     line.getByRole("button", {
       name: copy.networks.primary[key].replace("{network}", network),
     });
   const instagramName = COPY.fr.brand.reference.network.instagram;
   const tiktokName = COPY.fr.brand.reference.network.tiktok;
-  await expect(star(instagram, "current", instagramName)).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await expect(page).toHaveURL(/\?step=3&network=instagram$/);
   await expect(
-    instagram.getByLabel(new RegExp(`^${copy.networks.fields.handle.label}`)),
+    page.getByRole("heading", { level: 2, name: instagramName, exact: true }),
   ).toBeFocused();
-  // RUF-fix-13: a line still to fill says « to complete » in its head, with the mark of its network, and nothing of a
-  // verification nobody asked for.
-  await expectHead(instagram.locator("[data-network-head]"), [
-    copy.summary.incomplete,
-  ]);
+  await expect(page.locator("[data-network-back]")).toHaveText(
+    copy.wizard.steps[3].title,
+  );
+  await expect(page.locator("[data-primary-mention]")).toHaveText(
+    copy.networks.primary.label,
+  );
+  // RUF-fix-13: a line still to fill says « to complete », and nothing of a verification nobody asked for.
+  await expectPageStates(page, [copy.summary.incomplete]);
   const fieldNames = await instagram
     .locator("input")
     .evaluateAll((inputs) =>
@@ -773,8 +773,17 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
   await typeIn(names.posts.label, "12");
   await typeIn(names.comments.label, "85");
   await expect(instagram.getByText(copy.issues.wrong_network)).toBeVisible();
-  const head = instagram.locator("[data-network-head]");
-  await expectHead(head, [copy.networks.state.wrongLink]);
+  await expectPageStates(page, [copy.networks.state.wrongLink]);
+  // H3: the title follows what is typed, as typed, and the address carries nothing of it (D60).
+  await expect(
+    page.getByRole("heading", {
+      level: 2,
+      name: copy.networks.page.title
+        .replace("{network}", instagramName)
+        .replace("{handle}", "camille_cuisine"),
+    }),
+  ).toBeVisible();
+  await expect(page).toHaveURL(/\?step=3&network=instagram$/);
   await expect
     .poll(async () => (await linesOf(accountId))[0])
     .toMatchObject({
@@ -807,7 +816,7 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
   await expect
     .poll(async () => (await linesOf(accountId))[0]?.dated)
     .toBe(true);
-  await expectHead(head, [copy.summary.complete]);
+  await expectPageStates(page, [copy.summary.complete]);
   await expect(announcer(page)).toHaveText(
     copy.networks.state.completed.replace("{network}", instagramName),
   );
@@ -1013,105 +1022,149 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
   ).toHaveCount(0);
   await expectNoAxeAtWidths(page, "my creator profile, step 5, fr");
 
-  // CA11 on step 3 again: the star of a second line takes the main account from the first, and the screen says so. The
-  // step has no gap left: its rows arrive closed, and a click anywhere on a head opens one (E03.3-CA03).
+  // RUR-T1, RUR-T2 (D100, RG120 to RG123, RG129; CA75, CA76, CA78 to CA79, CA84): step 3 again is the LIST. The line is
+  // complete, so nothing opens by itself: a row per network, its mark, its name, its handle in plain text, its state in
+  // words, the star of the main account; no field to type in the list; a click on the row, the star apart, leads to the
+  // page of the network and a click on the star never changes the address.
   await segment(page, 3).click();
   await expect(stepHeading(page, "fr", 3)).toBeFocused();
-  const toggle = (line: Locator, network: string) =>
-    line.getByRole("button", { name: network, exact: true });
-  await expect(toggle(instagram, instagramName)).toHaveAttribute(
-    "aria-expanded",
-    "false",
+  await expect(page).toHaveURL(/\?step=3$/);
+  const row = (code: string) => page.locator(`li[data-network-line="${code}"]`);
+  const instagramRow = row("instagram");
+  await expect(page.locator("[data-network-line] input")).toHaveCount(0);
+  await expect(instagramRow.locator("[data-network-handle]")).toHaveText(
+    "camille_cuisine",
   );
-  const box = await instagram.locator("[data-network-head]").boundingBox();
-  await instagram
-    .locator("[data-network-head]")
-    .click({ position: { x: box!.width - 12, y: box!.height / 2 } });
-  await expect(toggle(instagram, instagramName)).toHaveAttribute(
-    "aria-expanded",
+  await expect(instagramRow.locator("a[href^='http']")).toHaveCount(0);
+  await expectHead(instagramRow, [copy.summary.complete]);
+  await expect(star(instagramRow, "current", instagramName)).toHaveAttribute(
+    "aria-pressed",
     "true",
   );
+  await expect(
+    instagramRow.getByRole("link", {
+      name: copy.networks.row.open.replace("{network}", instagramName),
+    }),
+  ).toHaveAttribute("href", /\?step=3&network=instagram$/);
+  await expect(page.getByText(copy.networks.intro)).toBeVisible();
+  await expect(page.locator("[data-primary-legend]")).toBeVisible();
+  await expect(
+    page.getByLabel(new RegExp(`^${copy.networks.add.label}`)),
+  ).toBeVisible();
+  await expectNoAxeAtWidths(page, "my creator profile, step 3 list, fr");
+  // The row of the head leads, wherever it is touched but on the star, and the page comes with its title focused.
+  const toldAtArrival = (await announcer(page).textContent()) ?? "";
+  const box = await instagramRow.boundingBox();
+  await instagramRow.click({
+    position: { x: box!.width / 2, y: box!.height / 2 },
+  });
+  await expect(page).toHaveURL(/\?step=3&network=instagram$/);
+  await expect(
+    page.getByRole("heading", {
+      level: 2,
+      name: /^Instagram · camille_cuisine$/,
+    }),
+  ).toBeFocused();
+  // No announcement of a step, and the column keeps its three levels: step 3 alone is current (RG128).
+  expect(["", toldAtArrival]).toContain(
+    (await announcer(page).textContent()) ?? "",
+  );
+  await expect(columnSteps(page).locator("[aria-current]")).toHaveCount(1);
+  await expect(columnSteps(page).locator("[aria-current]")).toHaveAttribute(
+    "href",
+    stepPath("fr", 3),
+  );
+  await page.locator("[data-network-back]").click();
+  await expect(page).toHaveURL(/\?step=3$/);
+  await expect(
+    instagramRow.getByRole("link", { name: /Instagram/ }),
+  ).toBeFocused();
+  await page.goBack();
+  await expect(page).toHaveURL(/\?step=3&network=instagram$/);
+  await page.goForward();
+  await expect(page).toHaveURL(/\?step=3$/);
+
+  // CA87: choosing a network then « Ajouter » opens its page, « À compléter », the focus on its title.
   await page
     .getByLabel(new RegExp(`^${copy.networks.add.label}`))
     .selectOption({ label: tiktokName });
-  const tiktok = page.locator('[data-network-line="tiktok"]');
-  await expect(toggle(tiktok, tiktokName)).toHaveAttribute(
-    "aria-expanded",
-    "true",
+  const tiktok = page.locator('div[data-network-line="tiktok"]');
+  await expect(page).toHaveURL(/\?step=3&network=tiktok$/);
+  await expect(
+    page.getByRole("heading", { level: 2, name: tiktokName, exact: true }),
+  ).toBeFocused();
+  await expectPageStates(page, [copy.summary.incomplete]);
+  // The page of a line that is not the main account says nothing of the star (Q4), and carries no stars to touch.
+  await expect(page.locator("[data-primary-mention]")).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: /Compte principal|compte principal/ }),
+  ).toHaveCount(0);
+  // RG130 (RUR-T4): back at once, before the pause is over, the entry is sent at the departure and the row says it.
+  await Promise.all([
+    page.waitForRequest(
+      (request) =>
+        request.method() === "PATCH" && request.url().includes("/networks/"),
+      { timeout: BEFORE_THE_PAUSE_MS },
+    ),
+    (async () => {
+      await tiktok
+        .getByLabel(new RegExp(`^${names.handle.label}`))
+        .fill("camille_tiktok");
+      await page.locator("[data-network-back]").click();
+    })(),
+  ]);
+  await expect(page).toHaveURL(/\?step=3$/);
+  await expect(row("tiktok").locator("[data-network-handle]")).toHaveText(
+    "camille_tiktok",
   );
-  await expect(star(tiktok, "make", tiktokName)).toHaveAttribute(
+  await expect
+    .poll(async () => (await linesOf(accountId)).map((l) => l.handle))
+    .toEqual(["camille_cuisine", "camille_tiktok"]);
+
+  // CA11 and CA79: the star of a second line takes the main account from the first from the list, said once; touching
+  // the main account's star says it already is; the address does not change.
+  const tiktokRow = row("tiktok");
+  await expect(star(tiktokRow, "make", tiktokName)).toHaveAttribute(
     "aria-pressed",
     "false",
   );
-  await star(tiktok, "make", tiktokName).click();
+  await star(tiktokRow, "make", tiktokName).click();
   await expect(announcer(page)).toHaveText(
     copy.networks.primary.moved
       .replace("{to}", tiktokName)
       .replace("{from}", instagramName),
   );
-  await expect(star(tiktok, "current", tiktokName)).toHaveAttribute(
+  await expect(page).toHaveURL(/\?step=3$/);
+  await expect(star(tiktokRow, "current", tiktokName)).toHaveAttribute(
     "aria-pressed",
     "true",
   );
-  await expect(star(instagram, "make", instagramName)).toHaveAttribute(
+  await expect(star(instagramRow, "make", instagramName)).toHaveAttribute(
     "aria-pressed",
     "false",
   );
-  await star(tiktok, "current", tiktokName).click();
+  await star(tiktokRow, "current", tiktokName).click();
   await expect(announcer(page)).toHaveText(
     copy.networks.primary.already.replace("{network}", tiktokName),
   );
-  // fix-10: one row open at a time. The row added opened and folded the one that was open; a row folded keeps what
-  // was typed in it (the page, the draft and the base), and opening one folds the other.
-  await expect(toggle(instagram, instagramName)).toHaveAttribute(
-    "aria-expanded",
-    "false",
-  );
-  await expect(
-    page.locator("[data-network-head] [aria-expanded=true]"),
-  ).toHaveCount(1);
-  await tiktok
-    .getByLabel(new RegExp(`^${names.handle.label}`))
-    .fill("camille_tiktok");
-  await toggle(instagram, instagramName).click();
-  await expect(toggle(instagram, instagramName)).toHaveAttribute(
-    "aria-expanded",
-    "true",
-  );
-  await expect(toggle(tiktok, tiktokName)).toHaveAttribute(
-    "aria-expanded",
-    "false",
-  );
-  await expect(toggle(instagram, instagramName)).toBeFocused();
-  await expect(
-    page.locator("[data-network-head] [aria-expanded=true]"),
-  ).toHaveCount(1);
-  await expect
-    .poll(async () => (await linesOf(accountId)).map((l) => l.handle))
-    .toEqual(["camille_cuisine", "camille_tiktok"]);
-  await toggle(tiktok, tiktokName).click();
-  await expect(
-    tiktok.getByLabel(new RegExp(`^${names.handle.label}`)),
-  ).toHaveValue("camille_tiktok");
-  await expect(toggle(instagram, instagramName)).toHaveAttribute(
-    "aria-expanded",
-    "false",
-  );
-  // Closing the row open leaves every row folded; the removal below is asked in the row of Instagram, which opens.
-  await toggle(tiktok, tiktokName).click();
-  await expect(
-    page.locator("[data-network-head] [aria-expanded=true]"),
-  ).toHaveCount(0);
-  await toggle(instagram, instagramName).click();
-  await expect(
-    page.locator("[data-network-head] button[aria-pressed=true]"),
-  ).toHaveCount(1);
   await expect
     .poll(async () => (await linesOf(accountId)).map((l) => l.primary))
     .toEqual([false, true]);
+  // What was typed on a page is still there when it is reopened (the draft and the base).
+  await tiktokRow.getByRole("link", { name: /TikTok/ }).click();
+  await expect(
+    tiktok.getByLabel(new RegExp(`^${names.handle.label}`)),
+  ).toHaveValue("camille_tiktok");
+  await expect(page.locator("[data-primary-mention]")).toHaveText(
+    copy.networks.primary.label,
+  );
+  await page.locator("[data-network-back]").click();
 
-  // L2DU-10: a removal is asked in the line, before the call: "Garder" has the focus, gives the removal up and the
-  // focus goes back to "Retirer"; confirmed, it is said and the focus goes to the line that took its place.
+  // RUR-T3 (RG132, CA89, L2DU-10): a removal is asked on the page, before the call: "Garder" has the focus, gives the
+  // removal up and the focus goes back to "Retirer"; confirmed, it is said, the address is REPLACED by the list's and the
+  // focus goes to the row that took its place.
+  await instagramRow.getByRole("link", { name: /Instagram/ }).click();
+  await expect(page).toHaveURL(/\?step=3&network=instagram$/);
   const removeOf = (network: string) =>
     instagram.getByRole("button", {
       name: copy.networks.removeNamed.replace("{network}", network),
@@ -1125,22 +1178,56 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
       copy.networks.removeConfirm.replace("{network}", instagramName),
     ),
   ).toBeVisible();
-  await expect(page.locator("[data-network-line]")).toHaveCount(2);
   await expect(keep).toBeFocused();
   await keep.click();
   await expect(removeOf(instagramName)).toBeFocused();
-  await expect(page.locator("[data-network-line]")).toHaveCount(2);
+  await expect(page).toHaveURL(/\?step=3&network=instagram$/);
   await removeOf(instagramName).click();
   await instagram
     .getByRole("button", {
       name: copy.networks.removeNow.replace("{network}", instagramName),
     })
     .click();
-  await expect(page.locator("[data-network-line]")).toHaveCount(1);
+  await expect(page).toHaveURL(/\?step=3$/);
+  await expect(page.locator("li[data-network-line]")).toHaveCount(1);
   await expect(announcer(page)).toHaveText(
     copy.networks.removed.replace("{network}", instagramName),
   );
-  await expect(toggle(tiktok, tiktokName)).toBeFocused();
+  await expect(
+    row("tiktok").getByRole("link", { name: /TikTok/ }),
+  ).toBeFocused();
+  // The button of the browser never leads to the page of a network that is gone: it is the list that was before.
+  await page.goBack();
+  await expect(page.locator("[data-network-back]")).toHaveCount(0);
+
+  // RUR-T2 (RG125, CA90): a code that the draft does not know, a code badly formed and a network param on another step
+  // are never errors: the list (or the step) is shown and the address rewritten, with no message.
+  for (const unknown of [
+    "snapchat",
+    "Instagram",
+    "tiktok-1",
+    "tiktok-2",
+    "inconnu",
+  ]) {
+    await open(page, `${stepPath("fr", 3)}&network=${unknown}`);
+    await expect(stepHeading(page, "fr", 3)).toBeVisible();
+    await expect(page).toHaveURL(/\?step=3$/);
+    await expect(page.locator("[data-network-back]")).toHaveCount(0);
+    // no message of error (the empty alert is the route announcer of Next)
+    await expect(page.getByRole("alert").filter({ hasText: /\S/ })).toHaveCount(
+      0,
+    );
+  }
+  await open(page, `${stepPath("fr", 2)}&network=tiktok`);
+  await expect(page).toHaveURL(/\?step=2$/);
+  await expect(stepHeading(page, "fr", 2)).toBeVisible();
+  // The page of a network is reloaded as it was: the address carries the network (RG124).
+  await open(page, `${stepPath("fr", 3)}&network=tiktok`);
+  await expect(
+    page.getByRole("heading", { level: 2, name: /^TikTok · camille_tiktok$/ }),
+  ).toBeVisible();
+  await expect(page).toHaveURL(/\?step=3&network=tiktok$/);
+  await expectNoAxeAtWidths(page, "my creator profile, step 3 page, fr");
 });
 
 test("a creator in English: step 1 at 375 then 1 440 px, a step left with gaps, then steps 3 to 5, no French left (07 RG112; RUF-AX)", async ({
@@ -1218,17 +1305,26 @@ test("a creator in English: step 1 at 375 then 1 440 px, a step left with gaps, 
   // figures (RG49), the past 90 days said and nothing hidden (RG50), the bands in English.
   await seedYoutubeLine(accountId);
   await open(page, stepPath("en", 3));
-  const youtube = page.locator('[data-network-line="youtube"]');
-  // Figures past their 90 days are said on the head of the closed line.
-  await expectHead(youtube.locator("[data-network-head]"), [
+  // Figures past their 90 days are said on the row of the list, in words (RUR CA77).
+  const youtubeRow = page.locator('li[data-network-line="youtube"]');
+  await expectHead(youtubeRow, [
     new RegExp(`^${copy.networks.state.stale.split("{")[0]!.trim()}`),
   ]);
-  await youtube
-    .getByRole("button", {
-      name: COPY.en.brand.reference.network.youtube,
-      exact: true,
+  await expect(
+    page.getByLabel(new RegExp(`^${copy.networks.add.label}`)),
+  ).toBeVisible();
+  await expectNoAxeAtWidths(page, "my creator profile, step 3 list, en");
+  shown.push(await page.locator("main").innerText());
+  await youtubeRow
+    .getByRole("link", {
+      name: copy.networks.row.open.replace(
+        "{network}",
+        COPY.en.brand.reference.network.youtube,
+      ),
     })
     .click();
+  await expect(page).toHaveURL(/\?step=3&network=youtube$/);
+  const youtube = page.locator('div[data-network-line="youtube"]');
   await expect(
     youtube.getByText(copy.reference.audience_band.nano),
   ).toBeVisible();
@@ -1250,9 +1346,6 @@ test("a creator in English: step 1 at 375 then 1 440 px, a step left with gaps, 
   ).toBeVisible();
   await expect(
     youtube.getByRole("button", { name: copy.figures.confirm }),
-  ).toBeVisible();
-  await expect(
-    page.getByLabel(new RegExp(`^${copy.networks.add.label}`)),
   ).toBeVisible();
   await page.setViewportSize({ width: 375, height: 900 });
   await expectNoAxeViolation(page, "my creator profile, step 3, en, 375", {

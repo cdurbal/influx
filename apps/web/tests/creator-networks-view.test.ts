@@ -24,10 +24,13 @@ import {
   lineDraftOf,
   lineErrorsOf,
   lineNameOf,
+  networkAddressOf,
   networkCodesOf,
   networkHeadStatusesOf,
+  networkLineOfParam,
   networkLineStateOf,
-  openLineAtArrival,
+  networkParamOf,
+  pageHandleOf,
   planConfirmation,
   planLinePatch,
   singleLinePatch,
@@ -464,28 +467,88 @@ describe("RUF-04: the state of a line in the list (E03.3-T03; E03-Q6)", () => {
     ).toBe("wrongLink");
   });
 
-  it("opens one row at arrival: the line in error, else the main account of a step with a gap", () => {
-    const other = { ...LINE, id: "other", isPrimary: false };
-    expect(openLineAtArrival([LINE, other], {}, false)).toBeNull();
-    expect(openLineAtArrival([LINE, other], {}, true)).toBe(LINE.id);
-    expect(
-      openLineAtArrival(
-        [LINE, other],
-        { other: { profileUrl: "wrong_network" } },
-        false,
-      ),
-    ).toBe("other");
-    // The line in error comes before the main account of a step with a gap: never two rows open.
-    expect(
-      openLineAtArrival(
-        [LINE, other],
-        { other: { profileUrl: "wrong_network" } },
-        true,
-      ),
-    ).toBe("other");
-    expect(openLineAtArrival([], {}, true)).toBeNull();
+  it("says a line is in error from any of its fields", () => {
     expect(hasLineError(undefined)).toBe(false);
     expect(hasLineError({})).toBe(false);
+    expect(hasLineError({ profileUrl: "wrong_network" })).toBe(true);
+  });
+
+  // RUR-T1 (D100, RG124, RG125; H1): the address carries the code of the network, then its rank, never a handle.
+  it("names a line in the address by its network code, then its rank (RG124, H1)", () => {
+    const second = { ...LINE, id: "second", isPrimary: false };
+    const tiktok = { ...LINE, id: "tiktok", networkCode: "tiktok" };
+    const third = { ...LINE, id: "third", isPrimary: false };
+    const lines = [LINE, tiktok, second, third];
+    expect(networkParamOf(LINE, lines)).toBe("instagram");
+    expect(networkParamOf(tiktok, lines)).toBe("tiktok");
+    expect(networkParamOf(second, lines)).toBe("instagram-2");
+    expect(networkParamOf(third, lines)).toBe("instagram-3");
+    for (const line of lines) {
+      const param = networkParamOf(line, lines);
+      expect(networkLineOfParam(param, lines)?.id, param).toBe(line.id);
+      expect(param).not.toContain(line.handle ?? "none");
+    }
+  });
+
+  it("reads no line for a code that is unknown, badly formed or no longer in the draft (RG125)", () => {
+    const second = { ...LINE, id: "second", isPrimary: false };
+    const lines = [LINE, second];
+    for (const param of [
+      "snapchat",
+      "instagram-1",
+      "instagram-02",
+      "instagram-3",
+      "Instagram",
+      "instagram-",
+      "-2",
+      "",
+      "instagram-2-2",
+    ]) {
+      expect(networkLineOfParam(param, lines), param).toBeNull();
+    }
+    // the first line retired: its second account takes the code, `-2` is unknown
+    expect(networkLineOfParam("instagram", [second])?.id).toBe("second");
+    expect(networkLineOfParam("instagram-2", [second])).toBeNull();
+  });
+
+  it("resolves the address after the lines are read, and only on the third step (RG125, RG136)", () => {
+    const lines = [LINE];
+    expect(networkAddressOf(null, true, lines)).toEqual({
+      route: { kind: "list" },
+      written: null,
+    });
+    expect(networkAddressOf("instagram", true, lines)).toEqual({
+      route: { kind: "page", lineId: LINE.id },
+      written: "instagram",
+    });
+    // the lines are being read: no return to the list yet, the address is left as it is
+    expect(networkAddressOf("instagram", true, null)).toEqual({
+      route: { kind: "waiting" },
+      written: "instagram",
+    });
+    expect(networkAddressOf("snapchat", true, lines)).toEqual({
+      route: { kind: "list" },
+      written: null,
+    });
+    // another step, the preview or a frozen profile: ignored and removed
+    expect(networkAddressOf("instagram", false, lines)).toEqual({
+      route: { kind: "list" },
+      written: null,
+    });
+    expect(networkAddressOf("instagram", false, null).written).toBeNull();
+    // no line at all
+    expect(networkAddressOf("instagram", true, []).route).toEqual({
+      kind: "list",
+    });
+  });
+
+  it("writes the title of a page with the handle as typed, or the network alone (H3)", () => {
+    const draft = lineDraftOf(LINE);
+    expect(pageHandleOf(draft)).toBe("camille_cuisine");
+    expect(pageHandleOf({ ...draft, handle: " @Léa " })).toBe(" @Léa ");
+    expect(pageHandleOf({ ...draft, handle: "   " })).toBeNull();
+    expect(pageHandleOf({ ...draft, handle: "" })).toBeNull();
+    expect(pageHandleOf(undefined)).toBeNull();
   });
 
   it("tells two accounts of one network apart by their handle", () => {

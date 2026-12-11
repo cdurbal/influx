@@ -34,6 +34,7 @@ import {
   EVIDENCE_FIXTURE,
   expectAxe,
   expectHead,
+  expectPageStates,
   expectNothingForbidden,
   expectStateReadOnly,
   fixed,
@@ -101,7 +102,7 @@ test("a creator proves the ownership of a network account in French, from the li
   // The head of each row says its line and nothing of a verification nobody asked for, never « not verified »
   // (RUF-fix-13).
   const headOf = (code: string) =>
-    page.locator(`[data-network-line="${code}"] [data-network-head]`).first();
+    page.locator(`li[data-network-line="${code}"]`).first();
   const toComplete = frCreatorProfile.summary.incomplete;
   await expectHead(headOf("instagram"), [toComplete]);
   await expectHead(headOf("tiktok"), [toComplete]);
@@ -111,11 +112,12 @@ test("a creator proves the ownership of a network account in French, from the li
     copy.line.absent.audienceNeedsAccount,
   );
   await expect(audienceRow(page).locator("a")).toHaveCount(0);
-  await expect(page.getByText(copy.line.needIdentifier)).toHaveCount(1);
   await expect(page.locator("[data-badge]")).toHaveCount(0);
   // The line with no handle offers the way to the field to fill, never the button that starts a request
   // nobody could process (L2EU-3): the link takes the focus to the field. One row opens at a time: its row opens first.
   await openNetworkRow(page, "tiktok");
+  // D100: the page of a line holds its own verification, so the line told to fill its identifier is the one open.
+  await expect(page.getByText(copy.line.needIdentifier)).toHaveCount(1);
   const tiktokRow = page.locator(
     '[data-verification-line="tiktok"] [data-verification-row="account_verified"]',
   );
@@ -134,8 +136,8 @@ test("a creator proves the ownership of a network account in French, from the li
     .toBe(fieldId);
 
   // The profile only reads; the gesture is on « Mes vérifications », where its link leads (RUF-04).
-  await expectStateReadOnly(page, "fr");
   await openNetworkRow(page, "instagram");
+  await expectStateReadOnly(page, "fr");
   await page
     .locator('[data-verification-line="instagram"] a[data-verification-hub]')
     .click();
@@ -290,13 +292,14 @@ test("a creator proves the ownership of a network account in French, from the li
   await expect(accountRow(page).locator("a")).toHaveCount(1);
   await expect(accountRow(page).locator("a")).toContainText(copy.line.cta.see);
   await open(page, NETWORKS_STEP.fr);
+  await openNetworkRow(page, "instagram");
   await expect(accountRow(page)).toContainText(
     new RegExp(
       fixed(copy.state.requested).replace(/\s+$/, "") +
         " \\d{1,2}(er)? \\S+ 20\\d\\d",
     ),
   );
-  await expectHead(headOf("instagram"), [
+  await expectPageStates(page, [
     toComplete,
     new RegExp(
       String.raw`^${fixed(selectBranch(frCreatorProfile.networks.verif.requested, "other"))} \d{1,2}(er)? \S+ 20\d\d$`,
@@ -340,17 +343,17 @@ test("a creator proves the ownership of a network account in French, from the li
   const [sent] = await requestsOf(accountId);
   await refuseAsAgent(sent!.id, agent.accountId, "ownership_not_proven");
   await reload(page);
-  // the profile dates the refusal; its reason and what next are read on the hub (RUF-04)
-  await expect(
-    accountRow(page).locator('[data-request="refused"]'),
-  ).toContainText(fixed(copy.state.refused));
-  // a refusal is taken up again from the head too (RUF-fix-13)
+  // a refusal is taken up again from the row too (RUF-fix-13)
   await expectHead(headOf("instagram"), [
     toComplete,
     selectBranch(frCreatorProfile.networks.verif.resume, "other"),
   ]);
-  // innerText reads what is shown only: the row opens first, or this would read nothing
+  // innerText reads what is shown only: the page of the network opens first, or this would read nothing (D100)
   await openNetworkRow(page, "instagram");
+  // the profile dates the refusal; its reason and what next are read on the hub (RUF-04)
+  await expect(
+    accountRow(page).locator('[data-request="refused"]'),
+  ).toContainText(fixed(copy.state.refused));
   await expectNothingForbidden(page, "[data-verification-line=instagram]");
   await open(page, HUB.fr);
   const refusal = accountRow(page).locator(
@@ -399,14 +402,13 @@ test("a creator proves the ownership of a network account in French, from the li
     seedNetworkLine(sql, accountId, "instagram", "camille_voyage"),
   );
   await reload(page);
-  const instagramHeads = page.locator(
-    '[data-network-line="instagram"] [data-network-head]',
-  );
+  const instagramHeads = page.locator('li[data-network-line="instagram"]');
   await expect(instagramHeads).toHaveCount(2);
   await expect(instagramHeads.first().locator("ul")).toContainText(
     copy.verif.badge.accountVerified.label.split(" — ")[0]!,
   );
   await expectHead(instagramHeads.nth(1), [toComplete]);
+  await openNetworkRow(page, "instagram");
   await expect(accountRow(page).locator("[data-badge]")).toContainText(
     copy.verif.badge.accountVerified.help,
   );
@@ -440,6 +442,7 @@ test("a creator proves the ownership of a network account in English, from the l
 
   await open(page, NETWORKS_STEP.en);
   await expect(title(page)).toHaveText(enCreatorProfile.page.title);
+  await openNetworkRow(page, "instagram");
   await expect(accountRow(page)).toContainText(copy.line.absent.account);
   await expect(audienceRow(page)).toContainText(
     copy.line.absent.audienceNeedsAccount,
@@ -477,12 +480,14 @@ test("a creator proves the ownership of a network account in English, from the l
 
   await grantAsAgent(accountId, agent.accountId);
   await open(page, NETWORKS_STEP.en);
+  await openNetworkRow(page, "instagram");
   await expect(accountRow(page).locator("[data-badge]")).toContainText(
     new RegExp(`Account verified — ${network}, on \\w+ \\d{1,2}, 20\\d\\d`),
   );
 
   // The withdrawn badge of the other line: its reason with the apologies and no accusation (RG73), the
   // window written, then the contest and its outcome with a motive (RG77, CA52, CA53).
+  await openNetworkRow(page, "tiktok");
   await expect(
     page.locator('[data-verification-line="tiktok"] [data-revocation]'),
   ).toContainText(fixed(copy.hub.revokedOn));
@@ -804,6 +809,7 @@ test("E14.3-T01, E14.3-T02, E14.3-CA01, E14.3-CA02, E14.3-CA03, E14.3-CA04, E14.
   // Refused for a piece too wide: the reason, what to do next, the way to deposit again (RG56, RG57).
   await refuseAsAgent(sent!.id, agent.accountId, "evidence_too_wide");
   await open(page, NETWORKS_STEP.fr);
+  await openNetworkRow(page, "instagram");
   await expect(
     audienceRow(page).locator('[data-request="refused"]'),
   ).toContainText(fixed(copy.state.refused));
@@ -872,6 +878,7 @@ test("E14.3-T02, RUI-AX: a creator deposits the evidence of an audience in Engli
   await grantAsAgent(accountId, agent.accountId);
 
   await open(page, NETWORKS_STEP.en);
+  await openNetworkRow(page, "instagram");
   await expect(audienceRow(page)).toContainText(copy.line.absent.audience);
   await expectStateReadOnly(page, "en");
   await open(page, `${AUDIENCE.en}?network=instagram`);

@@ -293,6 +293,20 @@ export function memberStepHref(
   return `${memberPageHref(page, locale, segment)}?${STEP_QUERY_PARAMETER}=${stepQueryOf(step, locale)}`;
 }
 
+/**
+ * The page of a network of the step of a wizard (D100, RG124): the address of the step, then `network=<code>`, the code
+ * of the network as the reference lists it (`youtube`, then `youtube-2` for a second account). Never a handle, a link
+ * or an identifier of a line goes into it (D60); like the step it never reaches `ops`.
+ */
+export function memberStepNetworkPath(
+  page: MemberPage,
+  locale: AppLocale,
+  step: WizardStepQuery,
+  networkParam: string,
+): string {
+  return `${memberStepPath(page, locale, step)}&${NETWORK_QUERY_PARAMETER}=${networkParam}`;
+}
+
 /** The names of the query parameter that carries the decision of a contest: a refusal's request, or a withdrawn badge (L2F, commit 17). */
 export const APPEAL_REQUEST_PARAMETER = "request";
 export const APPEAL_BADGE_PARAMETER = "badge";

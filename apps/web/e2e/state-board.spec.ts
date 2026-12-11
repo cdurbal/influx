@@ -61,7 +61,7 @@ const COMPONENTS = [
   "preview-frame",
   "brand-hero",
   "timeline",
-  "network-accordion",
+  "network-list",
   "portfolio-grid",
   "deliverables-picker",
 ] as const;
@@ -110,7 +110,7 @@ const FAMILIES = {
     "numbered-steps",
     "code-box",
     "file-upload-list",
-    "network-accordion",
+    "network-list",
     "portfolio-grid",
     "deliverables-picker",
   ],

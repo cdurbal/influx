@@ -15,6 +15,27 @@ export function mainLineOf(
 }
 
 /**
+ * Where a missing field of step 3 leads (D100, RG133): `page`, the page of the main account (else of the first line),
+ * its control focused; `list`, the list of the networks; null for every other field, which has no network page.
+ */
+export function networkDestinationOfMissing(
+  code: RequiredCode,
+): "page" | "list" | null {
+  switch (code) {
+    case "handle":
+    case "profileUrl":
+    case "followers":
+    case "figuresDate":
+      return "page";
+    case "networkLines":
+    case "primaryAccount":
+      return "list";
+    default:
+      return null;
+  }
+}
+
+/**
  * The selector of the control a missing field leads to, once its step is drawn; null when the step has none to focus
  * (a value of the account, the star of the main account): the focus stays on the title of the step.
  */

@@ -385,7 +385,14 @@
       "requested": "{level, select, audience {Vérification de l'audience demandée le {date}} other {Vérification du compte demandée le {date}}}",
       "resume": "{level, select, audience {Vérification de l'audience à reprendre} other {Vérification du compte à reprendre}}"
     },
-    "removed": "Réseau {network} retiré."
+    "removed": "Réseau {network} retiré.",
+    "page": {
+      "title": "{network} · {handle}",
+      "titleNoHandle": "{network}"
+    },
+    "row": {
+      "open": "Ouvrir la page du réseau {network}"
+    }
   },
   "priorityMetrics": {
     "explain": "Les marques lisent d'abord la tranche de ces trois chiffres ; le chiffre exact vient après une mise en relation."

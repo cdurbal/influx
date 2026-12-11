@@ -7,7 +7,7 @@ import {
   FileUploadList,
   type FileUploadFile,
 } from "@/components/member/ui/FileUploadList";
-import { NetworkAccordion } from "@/components/member/ui/NetworkAccordion";
+import { NetworkList } from "@/components/member/ui/NetworkList";
 import { NetworkIcon } from "@/components/member/ui/NetworkIcon";
 import { NumberedSteps } from "@/components/member/ui/NumberedSteps";
 import { Notice } from "@/components/member/ui/Notice";
@@ -190,20 +190,20 @@ const TEXTS = {
     codes: "Saisir les deux codes reçus",
   },
   stepsBody: "Un code part ensuite à chacune des deux adresses.",
-  networksTitle: "Accordéon des réseaux",
+  networksTitle: "Liste des réseaux",
   networksNote:
-    "C44 : une ligne par réseau, sous des filets ; la marque du réseau et son nom ouvrent la ligne (toute la tête est sa " +
-    "zone), une seule ligne reste ouverte. L'étoile désigne le compte principal, un seul, dit par son nom et " +
-    "aria-pressed, jamais par la couleur seule. Sous le nom, une liste écrite et reliée par aria-describedby : l'état " +
-    "de la ligne, puis au plus deux vérifications, chacune avec sa forme et ses mots ; la ligne ouverte passe sur la " +
-    "surface relevée.",
+    "C44 : une ligne par réseau, sous des filets ; la marque du réseau et son nom forment un lien étiré sur toute la " +
+    "ligne, qui mène à la page du réseau et ne s'ouvre pas (D100). Sous le nom, le pseudo en texte simple, puis une " +
+    "liste écrite et reliée au lien par aria-describedby : l'état de la ligne, puis au plus deux vérifications, chacune " +
+    "avec sa forme et ses mots. L'étoile désigne le compte principal, un seul, dit par son nom et aria-pressed, jamais " +
+    "par la couleur seule ; c'est un contrôle à part qui ne change jamais de page.",
   networksStates: {
-    closed: "Fermées : complet et vérifié, lien à corriger, à compléter",
-    open: "Une ligne ouverte",
+    default: "Complet et vérifié, lien à corriger, à compléter",
     readOnly: "Lecture seule",
   },
   networksNames: ["Instagram", "TikTok", "Facebook"],
   networksCodes: ["instagram", "tiktok", "facebook"],
+  networksHandles: ["lea.cuisine.vegetale", "lea.cuisine", ""],
   networksComplete: "Complet",
   networksIncomplete: "À compléter",
   networksWrongLink: "Lien à corriger",
@@ -211,7 +211,6 @@ const TEXTS = {
   networksAudienceRequested:
     "Vérification de l'audience demandée le 1 décembre 2026",
   networksAccountResume: "Vérification du compte à reprendre",
-  networksPanel: "Les champs du réseau, posés par l'écran.",
   networksPrimary: (name: string) => `Compte principal : ${name}`,
   networksMakePrimary: (name: string) => `Faire de ${name} le compte principal`,
   portfolioTitle: "Grille du portfolio",
@@ -759,22 +758,17 @@ function FileUploadStates() {
   );
 }
 
-/** The accordion as a screen drives it: the rows open on their name, the star moves the main account. */
+/** The list as a screen drives it: the rows lead to their page, the star moves the main account. */
 function NetworksDemo({
   cell,
-  opened = [],
   readOnly,
 }: {
   cell: string;
-  opened?: readonly number[];
   readOnly?: boolean;
 }) {
-  const [open, setOpen] = useState<ReadonlySet<string>>(
-    () => new Set(opened.map((index) => `board-network-${cell}-${index}`)),
-  );
   const [primary, setPrimary] = useState(`board-network-${cell}-0`);
   return (
-    <NetworkAccordion
+    <NetworkList
       className="w-full"
       readOnly={readOnly}
       labels={{
@@ -782,23 +776,20 @@ function NetworksDemo({
         makePrimary: TEXTS.networksMakePrimary,
       }}
       onPrimary={setPrimary}
-      onToggle={(id) =>
-        setOpen((previous) => new Set(previous.has(id) ? [] : [id]))
-      }
       networks={TEXTS.networksNames.map((name, index) => {
         const id = `board-network-${cell}-${index}`;
         return {
           id,
           name,
+          href: `#${id}`,
+          linkLabel: `Ouvrir la page du réseau ${name}`,
           primary: id === primary,
-          complete: index === 0,
-          open: open.has(id),
+          handle: TEXTS.networksHandles[index],
           icon: <NetworkIcon code={TEXTS.networksCodes[index]!} />,
           statuses: [
             index === 0
               ? {
                   id: "line",
-                  celebrates: true,
                   content: (
                     <StatusBadge
                       tone="success"
@@ -862,9 +853,6 @@ function NetworksDemo({
                     ),
                   },
           ],
-          children: (
-            <p className="text-sm text-text-secondary">{TEXTS.networksPanel}</p>
-          ),
         };
       })}
     />
@@ -874,15 +862,12 @@ function NetworksDemo({
 function NetworkStates() {
   return (
     <BoardSection
-      component="network-accordion"
+      component="network-list"
       title={TEXTS.networksTitle}
       note={TEXTS.networksNote}
     >
-      <BoardState state="closed" label={TEXTS.networksStates.closed}>
-        <NetworksDemo cell="closed" />
-      </BoardState>
-      <BoardState state="open" label={TEXTS.networksStates.open}>
-        <NetworksDemo cell="open" opened={[0]} />
+      <BoardState state="default" label={TEXTS.networksStates.default}>
+        <NetworksDemo cell="default" />
       </BoardState>
       <BoardState state="read-only" label={TEXTS.networksStates.readOnly}>
         <NetworksDemo cell="read-only" readOnly />

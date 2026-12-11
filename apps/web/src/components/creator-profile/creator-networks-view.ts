@@ -499,22 +499,74 @@ export function hasLineError(errors: LineFieldErrors | undefined): boolean {
   return errors !== undefined && Object.keys(errors).length > 0;
 }
 
+// --- The page of a network (D100, rur-reseaux-en-pages.md RG124, RG125; ruh/modele-archi.md §8) ------------------
+
 /**
- * The row open when the step is reached (ruf/modele-ux.md §6; one row at a time): the first line in error, else the
- * main account if the step still misses something, else none.
+ * The code a line takes in the address: the code of its network, then `-2`, `-3` for the next lines of the same
+ * network, in the order of the list (H1; no code of reference holds a dash, `M/0201:71`). Never a handle, a link or an
+ * identifier of a line (D60).
  */
-export function openLineAtArrival(
+export function networkParamOf(
+  line: CreatorNetworkLine,
   lines: readonly CreatorNetworkLine[],
-  errors: Readonly<Record<string, LineFieldErrors>>,
-  stepHasGap: boolean,
-): string | null {
-  const inError = lines.find((line) => hasLineError(errors[line.id]));
-  if (inError !== undefined) {
-    return inError.id;
+): string {
+  const rank = lines
+    .filter((other) => other.networkCode === line.networkCode)
+    .findIndex((other) => other.id === line.id);
+  return rank <= 0 ? line.networkCode : `${line.networkCode}-${rank + 1}`;
+}
+
+/** `youtube-2` as a code and a rank; `youtube-1`, `youtube-02` and a bare `youtube-` are not ranks, the whole is a code. */
+const RANKED_PARAM = /^(.+)-([2-9]|[1-9]\d+)$/u;
+
+/** The line an address names, or null for a code that is unknown, badly formed or no longer in the draft. */
+export function networkLineOfParam(
+  param: string,
+  lines: readonly CreatorNetworkLine[],
+): CreatorNetworkLine | null {
+  const ranked = RANKED_PARAM.exec(param);
+  const code = ranked === null ? param : (ranked[1] ?? param);
+  const rank = ranked === null ? 1 : Number(ranked[2]);
+  return lines.filter((line) => line.networkCode === code)[rank - 1] ?? null;
+}
+
+/** What the step shows: the list, the page of a line, or nothing yet (the lines are still being read, RG136). */
+export type NetworkRoute =
+  { kind: "list" } | { kind: "page"; lineId: string } | { kind: "waiting" };
+
+/**
+ * The page the address asks for (RG125), a pure function of what the address says, whether the step is the third one
+ * (`applies`: moments 1 and 3 of D97, never the preview nor a frozen profile) and the lines, `null` until they are read.
+ * `written` is the value `network` should hold in the address: the one asked while it holds or while it waits, nothing
+ * once it is unknown, badly formed or out of its step (the address is then rewritten, never with a message).
+ */
+export function networkAddressOf(
+  asked: string | null,
+  applies: boolean,
+  lines: readonly CreatorNetworkLine[] | null,
+): { route: NetworkRoute; written: string | null } {
+  if (asked === null || !applies) {
+    return { route: { kind: "list" }, written: null };
   }
-  return (
-    (stepHasGap ? lines.find((line) => line.isPrimary) : undefined)?.id ?? null
-  );
+  if (lines === null) {
+    return { route: { kind: "waiting" }, written: asked };
+  }
+  const line = networkLineOfParam(asked, lines);
+  return line === null
+    ? { route: { kind: "list" }, written: null }
+    : { route: { kind: "page", lineId: line.id }, written: asked };
+}
+
+/**
+ * The title of a page and of the link back are the screen's words; what a line is called there is the network, then
+ * its handle as typed (H3), nothing added and nothing removed. `null`: the handle is empty, the network alone.
+ */
+export function pageHandleOf(
+  draft: NetworkLineDraft | undefined,
+): string | null {
+  return draft === undefined || draft.handle.trim() === ""
+    ? null
+    : draft.handle;
 }
 
 /** The lines whose network is held twice: their name then takes the handle, which tells them apart. */

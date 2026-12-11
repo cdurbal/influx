@@ -33,6 +33,7 @@ import { splitFormatGroups } from "@/components/creator-profile/creator-profile-
 import {
   controlOfMissing,
   mainLineOf,
+  networkDestinationOfMissing,
 } from "@/components/creator-profile/creator-review-view";
 import enCreatorProfile from "@/locales/en/creator-profile.json";
 import frCreatorProfile from "@/locales/fr/creator-profile.json";
@@ -694,5 +695,31 @@ describe("RUF-07: what a link of what is missing leads to (E03.6-T02; RUF fix-12
     expect(controlOfMissing("portfolio", null)).toBe("[data-portfolio-drop]");
     expect(controlOfMissing("residenceCountry", null)).toBeNull();
     expect(controlOfMissing("accountVerified", "line-1")).toBeNull();
+  });
+
+  // RUR-T5 (D100, RG133): where a missing field of step 3 leads, the control it focuses being the one above.
+  it("leads the missing fields of step 3 to the page of the main account or to the list", () => {
+    for (const code of [
+      "handle",
+      "profileUrl",
+      "followers",
+      "figuresDate",
+    ] as const) {
+      expect(networkDestinationOfMissing(code), code).toBe("page");
+    }
+    for (const code of ["networkLines", "primaryAccount"] as const) {
+      expect(networkDestinationOfMissing(code), code).toBe("list");
+    }
+    for (const code of [
+      "headline",
+      "mainAudienceCountry",
+      "portfolio",
+      "accountVerified",
+    ] as const) {
+      expect(networkDestinationOfMissing(code), code).toBeNull();
+    }
+    // the list keeps the addition as its control; the title of the step is the focus of a missing main account
+    expect(controlOfMissing("networkLines", null)).toBe("#creator-network-add");
+    expect(controlOfMissing("primaryAccount", "line-1")).toBeNull();
   });
 });

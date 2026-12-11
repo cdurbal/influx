@@ -140,22 +140,30 @@ export async function grantAsAgent(
 }
 
 /**
- * The row of one network on step 3, opened by the creator's own gesture (a click on its head) and waited for: a
- * closed row hides what it holds, the state of its verification included (E03.3), and one row opens at a time, so
- * opening one folds the one that was open.
+ * The page of one network on step 3 (E03.9, D100), opened by the creator's own gesture (a click on its row) and waited
+ * for: the list holds no field and no state of verification, the page holds what the open row held. Already on that
+ * page, nothing is clicked; on the page of another network, the way back is taken first.
  */
 export async function openNetworkRow(
   page: Page,
   network: string,
 ): Promise<void> {
-  const toggle = page.locator(
-    `[data-network-line="${network}"] [data-network-head] h3 button`,
-  );
-  await expect(toggle).toBeVisible();
-  if ((await toggle.getAttribute("aria-expanded")) === "false") {
-    await toggle.click();
+  const onPage = new RegExp(`[?&]network=${network}(-[0-9]+)?$`);
+  if (!onPage.test(page.url())) {
+    // on the page of another network: the list first, by the way back
+    const back = page.locator("[data-network-back]");
+    if ((await back.count()) > 0) {
+      await back.click();
+    }
+    await page
+      .locator(`li[data-network-line="${network}"] h3 a`)
+      .first()
+      .click();
   }
-  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(page).toHaveURL(new RegExp(`[?&]network=${network}(-[0-9]+)?$`));
+  await expect(
+    page.locator(`div[data-network-line="${network}"]`).first(),
+  ).toBeVisible();
 }
 
 /** Step 3 reads a verification and asks nothing (RUF-04): no button in its block, its one link leads to the hub. */
@@ -185,23 +193,34 @@ export const audienceRow = (page: Page) =>
 
 /** The sentence of a template with its placeholders cut out: the fixed words that must be on screen. */
 /**
- * What the head of a row of the networks says under the name, in order (RUF-fix-13): the states of the line and of its
- * verifications, written; the button that opens the row described by that very list; the mark of the network
- * decorative; never « not verified » for a level where nothing was asked.
+ * What a row of the list of the networks says under the name, in order (RUF-fix-13, D100): the states of the line and of
+ * its verifications, written; the link of the row described by that very list; the mark of the network decorative;
+ * never « not verified » for a level where nothing was asked.
  */
 export async function expectHead(
-  head: Locator,
+  row: Locator,
   statuses: readonly (string | RegExp)[],
 ): Promise<void> {
-  const list = head.locator("ul");
+  const list = row.locator("ul");
   await expect(list.locator("li")).toHaveText([...statuses]);
   const id = await list.getAttribute("id");
   expect(id).toBeTruthy();
-  const toggle = head.locator("h3 button");
-  await expect(toggle).toHaveAttribute("aria-describedby", id!);
-  await expect(toggle.locator("svg")).toHaveCount(1);
-  await expect(toggle.locator("svg")).toHaveAttribute("aria-hidden", "true");
-  await expect(head).not.toContainText(/Non vérifié|Not verified/);
+  const link = row.locator("h3 a");
+  await expect(link).toHaveAttribute("aria-describedby", id!);
+  // the mark of the network is decorative, outside the link, and no icon says anything on its own
+  await expect(row.locator("svg:not([aria-hidden=true])")).toHaveCount(0);
+  await expect(row.locator("svg[aria-hidden=true]").first()).toBeVisible();
+  await expect(row).not.toContainText(/Non vérifié|Not verified/);
+}
+
+/** The states a page of a network says under its title (E03.9, RG126), written, never « not verified ». */
+export async function expectPageStates(
+  page: Page,
+  statuses: readonly (string | RegExp)[],
+): Promise<void> {
+  const states = page.locator("[data-network-states]");
+  await expect(states.locator("li")).toHaveText([...statuses]);
+  await expect(states).not.toContainText(/Non vérifié|Not verified/);
 }
 
 /** One branch of an ICU `select` of a locale file (`other {…}`, `audience {…}`), the arguments left as written. */

@@ -104,6 +104,7 @@ test("a creator redeposits a badge to refresh without proving ownership again, s
   // The audience past its 90 days: written « à rafraîchir » with its date, until when it stays shown (the
   // end of its grace), and the ownership of the account untouched (RG70, RG71, RG93, CA46).
   await open(page, NETWORKS_STEP.fr);
+  await openNetworkRow(page, "instagram");
   const audience = audienceRow(page).locator(
     '[data-badge="audience_verified"]',
   );
@@ -128,6 +129,7 @@ test("a creator redeposits a badge to refresh without proving ownership again, s
   await expect(accountRow(page).locator("[data-badge-notice]")).toHaveCount(0);
 
   // Another line: the account to reconfirm after a changed handle, written with what to do (RG78).
+  await openNetworkRow(page, "youtube");
   const reconfirm = lineRow(page, "youtube");
   await expect(
     reconfirm.locator('[data-badge-state="to_reconfirm"]'),
@@ -141,6 +143,7 @@ test("a creator redeposits a badge to refresh without proving ownership again, s
   await expectStateReadOnly(page, "fr", "youtube");
 
   // A refusal, dated on its line; its reason and its contest are read on the hub.
+  await openNetworkRow(page, "tiktok");
   await expect(
     lineRow(page, "tiktok").locator('[data-request="refused"]'),
   ).toContainText(fixed(copy.state.refused));
@@ -302,6 +305,7 @@ test("a creator redeposits a badge to refresh without proving ownership again, s
   await expect(page.locator("[data-contestable]")).toHaveCount(0);
   // its line of the profile still dates the refusal, and offers no contest
   await open(page, NETWORKS_STEP.fr);
+  await openNetworkRow(page, "tiktok");
   await expect(
     lineRow(page, "tiktok").locator('[data-request="refused"]'),
   ).toContainText(fixed(copy.state.refused));

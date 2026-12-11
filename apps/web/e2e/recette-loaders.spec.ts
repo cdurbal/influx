@@ -11,6 +11,7 @@ import {
   loadBrandSpace,
   loadCreatorSpace,
 } from "./support/recette";
+import { openNetworkRow } from "./support/verification";
 
 test.afterAll(async () => {
   await cleanRecette();
@@ -59,9 +60,10 @@ test("RUA-T7: the creator space loads its profile and the lines of its verificat
     ].sort(),
   );
 
-  // RUF-02: the lines of the verification are read on the step of the networks.
+  // RUF-02, D100: the lines of the verification are read on the page of each network of step 3.
   await open(page, "/fr/compte/profil?step=3");
   for (const network of ["instagram", "tiktok"]) {
+    await openNetworkRow(page, network);
     await expect(
       page.locator(`[data-verification-line="${network}"]`),
     ).toHaveCount(1);

@@ -1,14 +1,16 @@
 "use client";
 
-// Step 3 of "mon profil", « Vos réseaux et vos chiffres » (creator; E03.3; docs/mvp/17 §5.3; 07 RG41 to RG50, RG111 to
-// RG116, CA10 to CA12, CA18; jalons/ruf, commit 04): one row per network (C44), the star of the main account, said out
-// loud when it moves (CA11); in each row the handle and the link, the three priority metrics first (followers, posts of
-// the last 30 days, average comments, in this order), the bands brands see under them on the main account alone (RG22),
-// the source AND the date of the figures (RG49), "Confirmer mes chiffres" (RG116), the optional values in a fold, the
-// state of the verification READ with the way to « Mes vérifications » (RG13), and the removal in two steps. Then the
-// choice of a network to add. The fields only display the draft and report a change: the patch, the checks and the state
-// of a line are creator-networks-view.ts and apps/api, the bands are the API's. No screenshot here (C3); no amount,
-// rate, net or price (D78).
+// Step 3 of "mon profil", « Vos réseaux et vos chiffres » (creator; E03.3, E03.9; docs/mvp/17 §5.3; 07 RG41 to RG50,
+// RG111 to RG116, RG120 to RG139, CA10 to CA12, CA18, CA75 to CA94; D100, jalons/rur-reseaux-en-pages.md, RUH-11b): two
+// faces of one block, which the address chooses (`?step=3` or `?step=3&network=<code>`, resolved by the screen). The
+// LIST: one row per network (C44), a link to its page and nothing to type, the star of the main account said out loud
+// when it moves (CA11), then the choice of a network to add. The PAGE of a network: its states and, in the row open
+// of before, the handle and the link, the three priority metrics first (followers, posts of the last 30 days, average
+// comments, in this order), the bands brands see under them on the main account alone (RG22), the source AND the date
+// of the figures (RG49), "Confirmer mes chiffres" (RG116), the optional values in a fold, the state of the verification
+// READ with the way to « Mes vérifications » (RG13), and the removal in two steps. The fields only display the draft
+// and report a change: the patch, the checks and the state of a line are creator-networks-view.ts and apps/api, the
+// bands are the API's. No screenshot here (C3); no amount, rate, net or price (D78).
 import type { CreatorNetworkLine } from "@influx/contracts/creator-profile";
 import {
   CREATOR_HANDLE_MAX_LENGTH,
@@ -25,9 +27,10 @@ import { FieldGrid } from "@/components/member/ui/Field";
 import { FieldMessage } from "@/components/member/ui/FieldMessage";
 import { LayerBadge } from "@/components/member/ui/LayerBadge";
 import {
-  NetworkAccordion,
-  networkToggleId,
-} from "@/components/member/ui/NetworkAccordion";
+  NetworkList,
+  NetworkStatuses,
+  networkLinkId,
+} from "@/components/member/ui/NetworkList";
 import { NetworkIcon } from "@/components/member/ui/NetworkIcon";
 import { Notice } from "@/components/member/ui/Notice";
 import { SingleChoiceField } from "@/components/member/ui/SingleChoiceField";
@@ -69,10 +72,12 @@ import {
   lineNameOf,
   networkHeadStatusesOf,
   networkLineStateOf,
-  openLineAtArrival,
+  networkParamOf,
+  pageHandleOf,
   type HeadLineState,
   type LineFieldKey,
   type NetworkHeadStatus,
+  type NetworkRoute,
 } from "./creator-networks-view";
 import type { CreatorNetworksState } from "./use-creator-networks";
 
@@ -87,6 +92,9 @@ const FIGURES_CAPTION_CLASSES =
 // the clock and the plain text. The words say the source on their own, the colour never does it alone.
 const OBSERVED_CAPTION_CLASSES =
   "flex items-center gap-2 text-sm font-semibold text-verified-text";
+// « Compte principal » on the page of the main account: the filled star and the words, read, never a control (Q4).
+const PRIMARY_MENTION_CLASSES =
+  "flex items-center gap-2 text-sm font-semibold text-text-primary";
 
 /** The keyboard of each field: digits for a count, a decimal pad for the engagement, the default for a text. */
 const INPUT_MODES: Readonly<
@@ -130,15 +138,20 @@ type BlockProps = {
    * nothing of its own (08 RG13; ruf/modele-archi.md §1).
    */
   verification: CreatorVerificationState;
-  /** The label of the step (« visible after an introduction »), which describes every field of a row. */
+  /** The label of the step (« visible after an introduction »), which describes every field of a page. */
   stepLayerId: string;
-  /** The step still misses something (the API's list): the row of the main account is then open at arrival. */
-  incomplete: boolean;
-  /** A frozen profile: the rows open, nothing in them changes. */
+  /** The face the address asks for (`networkAddressOf`): the list, the page of a line, or nothing while the lines load. */
+  route: NetworkRoute;
+  /** The address of a page (`?step=3&network=<code>`) or, for `null`, of the list (`?step=3`): the links of the rows. */
+  hrefOf: (param: string | null) => string;
+  /** A frozen profile: the rows still lead, nothing in them changes. */
   readOnly: boolean;
 };
 
-/** Step 3: the sentence of who sees what, the rows, then the choice of a network to add. */
+/**
+ * Step 3: the list, then the choice of a network to add; or the page of one network (RG120, RG126). Both keep the
+ * announcements of the block, which are said once whatever face is shown (RG135).
+ */
 export function NetworksFields({
   state,
   networks,
@@ -146,7 +159,8 @@ export function NetworksFields({
   bandLabelOf,
   verification,
   stepLayerId,
-  incomplete,
+  route,
+  hrefOf,
   readOnly,
 }: BlockProps) {
   const t = useTranslations("creatorProfile");
@@ -154,25 +168,6 @@ export function NetworksFields({
   const [now] = useState(() => new Date());
   const primaryLayerId = useId();
   const addLayerId = useId();
-
-  // Which row is open: one at a time (C44). Set when the lines arrive (the line in error, else the main account of a
-  // step with a gap), then the creator's; a line just added opens by itself and the others fold, their drafts kept in
-  // the page (ruf/modele-ux.md §6). A line added before this visit of the step takes no focus. `undefined`: the lines
-  // have not arrived yet.
-  const [openId, setOpenId] = useState<string | null | undefined>(undefined);
-  const [seenAdded, setSeenAdded] = useState(state.addedLineId);
-  const [added, setAdded] = useState<string | null>(null);
-  if (state.phase === "ready" && openId === undefined) {
-    setOpenId(openLineAtArrival(state.lines, state.errors, incomplete));
-  }
-  if (openId !== undefined && state.addedLineId !== seenAdded) {
-    const id = state.addedLineId;
-    setSeenAdded(id);
-    setAdded(id);
-    if (id !== null) {
-      setOpenId(id);
-    }
-  }
 
   const nameOf = (line: CreatorNetworkLine) =>
     lineNameOf(line, state.lines, labelOf(line.networkCode));
@@ -199,7 +194,8 @@ export function NetworksFields({
     toldMove.current = move;
   }, [state.primaryMove, announce, t, labelOf]);
 
-  // A line that becomes complete is told, never one that already was when the step arrived.
+  // A line that becomes complete is told once, never one that already was when the step arrived and never again at the
+  // return to the list nor at the reopening of its page (RG135): the block keeps its memory from one face to the other.
   const completeIds = state.lines
     .filter((line) => stateOf(line) === "complete")
     .map((line) => line.id)
@@ -226,7 +222,8 @@ export function NetworksFields({
     }
   }, [completeIds, state.phase, state.lines, announce, t, labelOf]);
 
-  // A removal confirmed is told once the line is gone, and the focus goes to the next row, else to the addition.
+  // A removal confirmed is told once the line is gone, and the focus goes to the row that took its place, else to the
+  // addition (RG132): the page is left for the list by the address, which no longer names the line.
   const removal = useRef<{ id: string; index: number; name: string } | null>(
     null,
   );
@@ -239,11 +236,29 @@ export function NetworksFields({
     announce(t("networks.removed", { network: asked.name }));
     const next = state.lines[asked.index];
     document
-      .getElementById(next === undefined ? ADD_ID : networkToggleId(next.id))
+      .getElementById(next === undefined ? ADD_ID : networkLinkId(next.id))
       ?.focus();
   }, [state.lines, announce, t]);
 
-  if (state.phase === "loading") {
+  // Back from a page to the list (the link, the step of the column, the button of the browser): the focus returns to
+  // the row of the network left, which is brought into view by it (RG129). A line that no longer exists has no row to
+  // return to: the removal above or the title of the step.
+  const openId = route.kind === "page" ? route.lineId : null;
+  const lastOpen = useRef<string | null>(null);
+  useEffect(() => {
+    const left = lastOpen.current;
+    lastOpen.current = openId;
+    if (
+      left === null ||
+      route.kind !== "list" ||
+      removal.current?.id === left
+    ) {
+      return;
+    }
+    document.getElementById(networkLinkId(left))?.focus();
+  }, [openId, route.kind]);
+
+  if (state.phase === "loading" || route.kind === "waiting") {
     return <Skeleton shape="row" count={3} label={t("networks.loading")} />;
   }
   if (state.phase !== "ready") {
@@ -266,7 +281,6 @@ export function NetworksFields({
     verification.phase === "ready"
       ? hubOf(state.lines, verification.lines, verification.disputes).sections
       : [];
-  const spoken = new Set<string>();
   const verificationOf = (
     line: CreatorNetworkLine,
   ): readonly HubRow[] | null => {
@@ -274,18 +288,27 @@ export function NetworksFields({
       state.lines.find(
         (other) => other.networkCode === line.networkCode && other.isPrimary,
       ) ?? state.lines.find((other) => other.networkCode === line.networkCode);
-    if (host?.id !== line.id || spoken.has(line.networkCode)) {
-      return null;
-    }
-    spoken.add(line.networkCode);
-    return (
-      sections.find((section) => section.networkCode === line.networkCode)
-        ?.rows ?? []
-    );
+    return host?.id !== line.id
+      ? null
+      : (sections.find((section) => section.networkCode === line.networkCode)
+          ?.rows ?? []);
+  };
+  /** What a row or a page says of its line, in order: the state, then at most one thing per verification (RG121). */
+  const statusesOf = (line: CreatorNetworkLine) => {
+    const rows = verificationOf(line);
+    // The verifications are said once they are read, for the line that speaks for its network.
+    return networkHeadStatusesOf(
+      stateOf(line),
+      verification.phase === "ready" ? rows : null,
+    ).map((status) => ({
+      id: statusIdOf(status),
+      celebrates: status.kind === "line" && status.state === "complete",
+      content: (
+        <HeadStatus status={status} line={line} network={nameOf(line)} />
+      ),
+    }));
   };
 
-  const toggle = (id: string) =>
-    setOpenId((previous) => (previous === id ? null : id));
   const makePrimary = (id: string) => {
     const line = state.lines.find((candidate) => candidate.id === id);
     if (line?.isPrimary) {
@@ -304,6 +327,63 @@ export function NetworksFields({
     };
     state.remove(line.id);
   };
+
+  const page =
+    route.kind === "page"
+      ? state.lines.find((line) => line.id === route.lineId)
+      : undefined;
+  if (page !== undefined) {
+    const rows = verificationOf(page);
+    return (
+      <>
+        <div className="flex flex-col gap-3" data-network-states="">
+          <NetworkStatuses statuses={statusesOf(page)} />
+          {page.isPrimary ? (
+            <p className={PRIMARY_MENTION_CLASSES} data-primary-mention="">
+              <StarIcon
+                aria-hidden="true"
+                className="size-(--size-icon-sm) shrink-0 fill-current text-network-primary"
+              />
+              {t("networks.primary.label")}
+            </p>
+          ) : null}
+        </div>
+        <p className={SENTENCE_CLASSES}>
+          <LockIcon
+            aria-hidden="true"
+            className={cn(ROW_ICON_CLASSES, "text-text-brand-strong")}
+          />
+          <span>{t("networks.intro")}</span>
+        </p>
+        <LayerBadge
+          id={stepLayerId}
+          layer="revealed"
+          label={t("layer.revealed")}
+          wrap
+        />
+        <div
+          data-network-line={page.networkCode}
+          className="flex flex-col gap-5"
+        >
+          <NetworkPanel
+            line={page}
+            state={state}
+            network={nameOf(page)}
+            verification={rows === null ? null : verification}
+            rows={rows ?? []}
+            now={now}
+            bandLabelOf={bandLabelOf}
+            stepLayerId={stepLayerId}
+            readOnly={readOnly}
+            onRemove={() => remove(page)}
+          />
+        </div>
+        {state.actionFailed ? (
+          <ErrorNotice>{t("networks.failed")}</ErrorNotice>
+        ) : null}
+      </>
+    );
+  }
 
   return (
     <>
@@ -338,61 +418,27 @@ export function NetworksFields({
               wrap
             />
           </div>
-          <NetworkAccordion
+          <NetworkList
             labels={{
               primary: (network) => t("networks.primary.current", { network }),
               makePrimary: (network) => t("networks.primary.make", { network }),
             }}
             primaryDescribedBy={primaryLayerId}
             readOnly={readOnly}
-            onToggle={toggle}
             onPrimary={makePrimary}
-            networks={state.lines.map((line) => {
-              const rows = verificationOf(line);
-              const lineState = stateOf(line);
-              // The verifications are said in the head once they are read, for the line that speaks for its network.
-              const statuses = networkHeadStatusesOf(
-                lineState,
-                verification.phase === "ready" ? rows : null,
-              );
-              return {
-                id: line.id,
-                name: nameOf(line),
-                primary: line.isPrimary,
-                complete: lineState === "complete",
-                open: openId === line.id,
-                error: hasLineError(state.errors[line.id]),
-                icon: <NetworkIcon code={line.networkCode} />,
-                statuses: statuses.map((status) => ({
-                  id: statusIdOf(status),
-                  celebrates:
-                    status.kind === "line" && status.state === "complete",
-                  content: (
-                    <HeadStatus
-                      status={status}
-                      line={line}
-                      network={nameOf(line)}
-                    />
-                  ),
-                })),
-                attributes: { "data-network-line": line.networkCode },
-                children: (
-                  <NetworkPanel
-                    line={line}
-                    state={state}
-                    network={nameOf(line)}
-                    verification={rows === null ? null : verification}
-                    rows={rows ?? []}
-                    now={now}
-                    bandLabelOf={bandLabelOf}
-                    stepLayerId={stepLayerId}
-                    readOnly={readOnly}
-                    focusFirst={added === line.id}
-                    onRemove={() => remove(line)}
-                  />
-                ),
-              };
-            })}
+            networks={state.lines.map((line) => ({
+              id: line.id,
+              name: labelOf(line.networkCode),
+              starName: nameOf(line),
+              href: hrefOf(networkParamOf(line, state.lines)),
+              linkLabel: t("networks.row.open", { network: nameOf(line) }),
+              primary: line.isPrimary,
+              icon: <NetworkIcon code={line.networkCode} />,
+              handle: pageHandleOf(state.drafts[line.id]) ?? undefined,
+              statuses: statusesOf(line),
+              error: hasLineError(state.errors[line.id]),
+              attributes: { "data-network-line": line.networkCode },
+            }))}
           />
         </>
       )}
@@ -519,7 +565,7 @@ function LineStatus({
   );
 }
 
-/** What an open row holds. */
+/** What the page of a network holds: the fields of a line, the state of its verification, its removal. */
 function NetworkPanel({
   line,
   state,
@@ -530,7 +576,6 @@ function NetworkPanel({
   bandLabelOf,
   stepLayerId,
   readOnly,
-  focusFirst,
   onRemove,
 }: {
   line: CreatorNetworkLine;
@@ -543,20 +588,12 @@ function NetworkPanel({
   bandLabelOf: (group: string, code: string) => string;
   stepLayerId: string;
   readOnly: boolean;
-  /** A line just added: its first field takes the focus, so the next gesture is typing. */
-  focusFirst: boolean;
   onRemove: () => void;
 }) {
   const t = useTranslations("creatorProfile");
   const locale = useLocale();
   const draft = state.drafts[line.id];
   const errors = state.errors[line.id] ?? {};
-  const fields = useRef<HTMLFieldSetElement>(null);
-  useEffect(() => {
-    if (focusFirst) {
-      fields.current?.querySelector("input")?.focus();
-    }
-  }, [focusFirst]);
   if (draft === undefined) {
     return null;
   }
@@ -664,11 +701,7 @@ function NetworkPanel({
 
   return (
     <>
-      <fieldset
-        ref={fields}
-        disabled={readOnly}
-        className="flex min-w-0 flex-col gap-5"
-      >
+      <fieldset disabled={readOnly} className="flex min-w-0 flex-col gap-5">
         <FieldGrid columns={2} className="items-start">
           {field("handle", CREATOR_HANDLE_MAX_LENGTH)}
           {field("profileUrl", CREATOR_PROFILE_URL_MAX_LENGTH)}

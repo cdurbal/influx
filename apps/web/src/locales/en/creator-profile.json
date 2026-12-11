@@ -385,7 +385,14 @@
       "requested": "{level, select, audience {Audience verification requested on {date}} other {Account verification requested on {date}}}",
       "resume": "{level, select, audience {Audience verification needs your attention} other {Account verification needs your attention}}"
     },
-    "removed": "{network} network removed."
+    "removed": "{network} network removed.",
+    "page": {
+      "title": "{network} · {handle}",
+      "titleNoHandle": "{network}"
+    },
+    "row": {
+      "open": "Open the {network} network page"
+    }
   },
   "priorityMetrics": {
     "explain": "Brands first read the band of these three figures; the exact figure comes after an introduction."

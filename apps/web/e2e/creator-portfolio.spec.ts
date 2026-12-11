@@ -553,6 +553,9 @@ test("E03.5-T02, E03.6-T01, E03.6-T02, E03.6-T03, E03.7-T02, E03.8-T01, RUF-T5, 
   // English; then « Back to my profile », which leaves nothing to save.
   await editOf(en, 3).click();
   await expect(page).toHaveURL(/\?step=3$/);
+  // D100: the address is a value of a field of the page of the network, opened from the list (RUR-T6, RUFS-1 on both).
+  await expectNoTypedLink(page);
+  await page.locator("li[data-network-line] h3 a").first().click();
   await expect(
     page.getByLabel(new RegExp(`^${en.networks.fields.profileUrl.label}`)),
   ).toHaveValue(new RegExp(`${typedAddress}$`));
@@ -642,6 +645,8 @@ test("E03.5-T02, E03.6-T01, E03.6-T02, E03.6-T03, E03.7-T02, E03.8-T01, RUF-T5, 
   // RUFS-1, RUFT-4 in French: the same step alone, at the French address of the same member.
   await open(page, `${PATHS.fr}?step=3`);
   await expect(page).toHaveURL(/\?step=3$/);
+  await expectNoTypedLink(page);
+  await page.locator("li[data-network-line] h3 a").first().click();
   await expect(
     page.getByLabel(new RegExp(`^${fr.networks.fields.profileUrl.label}`)),
   ).toHaveValue(new RegExp(`${typedAddress}$`));
