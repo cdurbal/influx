@@ -163,6 +163,14 @@ test("E03.5-T02, E03.6-T01, E03.6-T02, E03.6-T03, E03.7-T02, E03.8-T01, RUF-T5, 
     page.getByRole("heading", { level: 2, name: fr.preview.title }),
   ).toBeVisible();
   await expect(page.locator("[data-preview-card]")).toBeVisible();
+  // E15.1-T03 (RUH-09): the draft says that no brand sees it yet; its visuals wait for their review, so no gallery.
+  await expect(page.getByText(fr.preview.notPublished)).toBeVisible();
+  await expect(page.locator("[data-preview-no-visual]")).toHaveText(
+    fr.preview.noVisual,
+  );
+  await expect(
+    page.locator("[data-preview-card] [data-media-gallery]"),
+  ).toHaveCount(0);
   // Replaced assertion: the city once read « (privé) » on the review is absent from the preview, read in its step.
   const mainText = await page.locator("main").innerText();
   expect(mainText).not.toContain("Lyon");
@@ -674,7 +682,10 @@ test("E03.5-T02, E03.6-T01, E03.6-T02, E03.6-T03, E03.7-T02, E03.8-T01, RUF-T5, 
     // Loading: the answer held, the title and the state are drawn, the card is not, no « Modify » yet.
     const held = await holdCall(page, "GET", "creator-profile/preview");
     await open(page, PATHS.en);
-    await expect(preview.getByRole("status")).toHaveText(en.preview.loading);
+    // Replaced assertion (RUH-09): the loading is C09, a busy placeholder that names what loads, no more a live region.
+    await expect(preview.locator("[aria-busy=true]").first()).toHaveText(
+      en.preview.loading,
+    );
     await expect(
       page.getByRole("heading", { level: 1, name: en.page.title }),
     ).toBeVisible();
@@ -690,7 +701,7 @@ test("E03.5-T02, E03.6-T01, E03.6-T02, E03.6-T03, E03.7-T02, E03.8-T01, RUF-T5, 
     });
     await open(page, PATHS.en);
     await expect(preview.getByText(en.preview.unavailable)).toBeVisible();
-    await expect(preview.getByRole("status")).toHaveCount(0);
+    await expect(preview.locator("[aria-busy=true]")).toHaveCount(0);
     await expect(page.locator("[data-preview-card]")).toHaveCount(0);
     await expect(page.locator("[data-edit-step]")).toHaveCount(0);
     expect(down.calls()).toBe(1);

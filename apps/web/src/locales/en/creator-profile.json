@@ -657,7 +657,9 @@
     "metrics": {
       "rhythm": "Publication rhythm",
       "engagement": "Engagement",
-      "reach": "Average reach per post"
+      "reach": "Average reach per post",
+      "posts": "Posts",
+      "last30": "in 30 days"
     },
     "exact": "exact figure: {value}",
     "observed": "Figures observed by INFLUXX: they are not shown in this preview.",
@@ -703,6 +705,25 @@
     "mainAudience": "Main audience country",
     "audienceCountries": "Other audience countries",
     "audienceAges": "Audience ages",
-    "audienceGender": "Audience gender"
+    "audienceGender": "Audience gender",
+    "mode": {
+      "before": "Anonymous profile: no identity is visible before an introduction.",
+      "after": "Introduction open: handle, links and exact figures visible. Never your e-mail or your phone number."
+    },
+    "example": "Example: what a brand reads when it searches for the topic “{topic}” and an audience in {country}. These reasons change with each brand's search.",
+    "exampleTag": "Example",
+    "networksNote": "Brands see ranges. Handle, links and exact figures: after an introduction.",
+    "decor": "Here, the brand keeps your profile in a private selection. In the preview, its buttons are inactive.",
+    "frameTitle": "Preview · your profile page, as a brand sees it",
+    "line": {
+      "followers": "{count, plural, one {# follower} other {# followers}}",
+      "posts30": "{count, plural, one {# post} other {# posts}} in 30 days",
+      "comments": "{count, plural, one {# comment per post} other {# comments per post}}"
+    },
+    "sharesLine": "Women {female}%, men {male}%, other or not declared {other}%.",
+    "gallery": {
+      "title": "Portfolio · preview of what a brand sees",
+      "close": "Close the gallery"
+    }
   }
 }

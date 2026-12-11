@@ -15,7 +15,11 @@ import {
   type CreatorProjectionIdentifiedNetwork,
   type CreatorProjectionNetwork,
 } from "@influx/contracts/creator-projection";
-import { describe, expect, it } from "vitest";
+import { createTranslator } from "next-intl";
+import { describe, expect, expectTypeOf, it } from "vitest";
+import { previewBodyOf } from "@/components/creator-profile/creator-preview-body";
+import type { SearchLabels } from "@/components/creator-search/creator-search-view";
+import { profileViewOf } from "@/components/creator-search/shortlists-view";
 import {
   afterEmptyOf,
   PREVIEW_VISUALS_SHOWN,
@@ -25,7 +29,11 @@ import {
   type PreviewLabels,
 } from "@/components/creator-profile/creator-preview-view";
 import enCreatorProfile from "@/locales/en/creator-profile.json";
+import enCreatorSearch from "@/locales/en/creator-search.json";
+import enVerification from "@/locales/en/verification.json";
 import frCreatorProfile from "@/locales/fr/creator-profile.json";
+import frCreatorSearch from "@/locales/fr/creator-search.json";
+import frVerification from "@/locales/fr/verification.json";
 
 const ID = (digit: string) =>
   `${digit.repeat(8)}-aaaa-4aaa-8aaa-${digit.repeat(12)}`;
@@ -580,5 +588,269 @@ describe("L2G-14: every code of the closed lists has its text, in both languages
     expect(enCreatorProfile.preview.title).toBe("What a brand sees");
     expect(enCreatorProfile.preview.before).toBe("Before an introduction");
     expect(enCreatorProfile.preview.after).toBe("After an introduction");
+  });
+});
+
+/** The words of the body of the anonymous profile through next-intl itself (plurals included), the codes as above. */
+function bodyLabelsOf(locale: "fr" | "en"): SearchLabels {
+  const messages =
+    locale === "fr"
+      ? {
+          creatorSearch: frCreatorSearch,
+          creatorProfile: frCreatorProfile,
+          verification: frVerification,
+        }
+      : {
+          creatorSearch: enCreatorSearch,
+          creatorProfile: enCreatorProfile,
+          verification: enVerification,
+        };
+  const search = createTranslator({
+    locale,
+    messages,
+    namespace: "creatorSearch",
+  });
+  const card = createTranslator({
+    locale,
+    messages,
+    namespace: "creatorProfile",
+  });
+  const verification = createTranslator({
+    locale,
+    messages,
+    namespace: "verification",
+  });
+  const base = locale === "fr" ? FR : EN;
+  return {
+    card: {
+      ...base,
+      text: (key, values) => card(key as Parameters<typeof card>[0], values),
+      has: (key) => card.has(key as Parameters<typeof card>[0]),
+      count: (value) => new Intl.NumberFormat(locale).format(value),
+    },
+    text: (key, values) => search(key as Parameters<typeof search>[0], values),
+    verification: (key, values) =>
+      verification(key as Parameters<typeof verification>[0], values),
+  };
+}
+
+const FR_BODY = bodyLabelsOf("fr");
+const EN_BODY = bodyLabelsOf("en");
+
+describe("RUH-09: « Ce que voit une marque » on the body of the anonymous profile (E15.1, RG104, S-3)", () => {
+  it("E15.1-T02: the tab before is the brand's page of the layer A, word for word, with the sentence of the tab", () => {
+    const body = previewBodyOf(PREVIEW, "before", FR_BODY);
+    const brand = profileViewOf(
+      {
+        state: "profile",
+        creator: BEFORE,
+        residenceRegion: null,
+        reasons:
+          body.view.reasonItems.length === 0
+            ? []
+            : [
+                { code: "audience_verified", params: { network: "instagram" } },
+                { code: "primary_topic", params: { topic: "food" } },
+                {
+                  code: "main_audience",
+                  params: { country: "FR", shareBand: "ge_80" },
+                },
+              ],
+        vigilance: null,
+      },
+      FR_BODY,
+    );
+    expect(body.view).toEqual(brand);
+    expect(body.mode).toBe(frCreatorProfile.preview.mode.before);
+    expect(body.afterEmpty).toBeNull();
+    // nothing of the layer I in the tab before (RG102)
+    const text = JSON.stringify(body);
+    for (const secret of [
+      "secret_handle",
+      "instagram.com",
+      "48123",
+      "48 123",
+      "72 %",
+    ]) {
+      expect(text, secret).not.toContain(secret);
+    }
+  });
+
+  it("E15.1-T02, M §7: « Proposé car » is an example of the served values, the badge first, then the topic, then the audience, announced as such", () => {
+    const body = previewBodyOf(PREVIEW, "before", FR_BODY);
+    expect(body.view.reasonItems.map((reason) => reason.code)).toEqual([
+      "audience_verified",
+      "primary_topic",
+      "main_audience",
+    ]);
+    expect(body.example).toBe(
+      FR_BODY.card.text("preview.example", {
+        topic: "topic:food",
+        country: "country:FR",
+      }),
+    );
+    expect(body.view.vigilance).toBeNull();
+    // under two reasons, no section (a card is served with two to four)
+    const lone = previewBodyOf(
+      {
+        ...PREVIEW,
+        before: {
+          ...BEFORE,
+          mainAudienceShareBand: null,
+          networks: [{ ...DECLARED_LINE, badges: [] }],
+        },
+      },
+      "before",
+      EN_BODY,
+    );
+    expect(lone.view.reasonItems).toEqual([]);
+    expect(lone.example).toBeNull();
+    // two reasons, but no country to write the frozen sentence whole: no section (EC-RUH-09-1)
+    const noCountry = previewBodyOf(
+      { ...PREVIEW, before: { ...BEFORE, mainAudienceCountry: null } },
+      "before",
+      EN_BODY,
+    );
+    expect(noCountry.view.reasonItems).toEqual([]);
+    expect(noCountry.example).toBeNull();
+  });
+
+  it("E15.1-T02: the tab after writes the exact figures in place of their bands, the handle and the address as text, the observed line said", () => {
+    const body = previewBodyOf(PREVIEW, "after", FR_BODY);
+    expect(body.mode).toBe(frCreatorProfile.preview.mode.after);
+    const nbsp = (text: string) => text.replace(/\s/g, " ");
+    expect(body.view.keyFigures?.revealed).toBe(true);
+    expect(body.view.keyFigures?.items.map((item) => nbsp(item.value))).toEqual(
+      [
+        expect.any(String),
+        "48 123 abonnés",
+        "12 publications en 30 jours",
+        "87 commentaires par publication",
+      ],
+    );
+    const [instagram, tiktok] = body.view.networks;
+    expect(instagram?.revealed?.figures).toBe(true);
+    expect(instagram?.revealed?.identity).toEqual([
+      { field: "handle", label: expect.any(String), value: "secret_handle" },
+      {
+        field: "profileUrl",
+        label: expect.any(String),
+        value: "https://www.instagram.com/secret_handle",
+      },
+    ]);
+    expect(
+      instagram?.figures.map((figure) => [
+        figure.label,
+        nbsp(figure.value),
+        figure.sub,
+      ]),
+    ).toEqual([
+      [frCreatorSearch.profile.metrics.followers, "48 123", undefined],
+      [
+        frCreatorProfile.preview.metrics.posts,
+        "12",
+        frCreatorProfile.preview.metrics.last30,
+      ],
+      [
+        frCreatorSearch.profile.metrics.comments,
+        "87",
+        frCreatorSearch.profile.metrics.perPost,
+      ],
+      [frCreatorProfile.preview.metrics.reach, "9 100", undefined],
+      [
+        frCreatorProfile.preview.metrics.engagement,
+        frCreatorProfile.preview.engagementBand["3_6"],
+        undefined,
+      ],
+    ]);
+    // the observed line: its bands, its handle, and the note that its exact figures are not read here
+    expect(tiktok?.revealed?.figures).toBe(false);
+    expect(tiktok?.revealed?.observedNote).toBe(
+      frCreatorProfile.preview.observed,
+    );
+    expect(tiktok?.figures.map((figure) => figure.value)).toEqual([
+      frCreatorProfile.reference.audience_band.nano,
+      frCreatorProfile.reference.publication_frequency.weekly,
+      frCreatorProfile.reference.comment_band["10_49"],
+    ]);
+  });
+
+  it("E15.1-T02, B Q5: the tab after draws each exact share from 0 to its value, with the source and the date of the main line", () => {
+    const body = previewBodyOf(PREVIEW, "after", EN_BODY);
+    const audience = body.view.audience;
+    expect(audience?.countries).toEqual([
+      { label: "country:FR", from: 0, to: 72, valueLabel: "72 %" },
+    ]);
+    expect(audience?.mainCountry).toBeNull();
+    expect(audience?.ages).toEqual([
+      {
+        label: enCreatorProfile.preview.age["25_34"],
+        from: 0,
+        to: 55,
+        valueLabel: "55 %",
+      },
+    ]);
+    // one gender share alone: said one by one, never completed to a hundred
+    expect(audience?.gender).toBe(
+      `${enCreatorProfile.preview.gender.female} 64 %`,
+    );
+    expect(audience?.revealedNote).toBe(
+      EN_BODY.card.text("preview.figuresAt", {
+        source: enCreatorProfile.preview.source.declared,
+        date: "date:2026-11-02",
+      }),
+    );
+    const whole = previewBodyOf(
+      {
+        ...PREVIEW,
+        after: {
+          ...AFTER,
+          audienceShares: [
+            { dimension: "gender", code: "female", share: 71 },
+            { dimension: "gender", code: "male", share: 27 },
+            { dimension: "gender", code: "other", share: 2 },
+          ],
+        },
+      },
+      "after",
+      FR_BODY,
+    );
+    expect(whole.view.audience?.gender).toBe(
+      "Femmes 71 %, hommes 27 %, autres ou non déclaré 2 %.",
+    );
+    // the bands of a dimension without an exact share stay
+    expect(whole.view.audience?.countries.map((range) => range.from)).toEqual([
+      80, 10,
+    ]);
+  });
+
+  it("E15.1-T03: the tab after says why it reveals nothing, the tab before never", () => {
+    const bare = {
+      ...PREVIEW,
+      after: { ...AFTER, networks: [], audienceShares: [] },
+    };
+    expect(previewBodyOf(bare, "after", FR_BODY).afterEmpty).toBe("noNetwork");
+    expect(previewBodyOf(bare, "before", FR_BODY).afterEmpty).toBeNull();
+  });
+
+  it("S-3: the brand's page is typed on the layer A, and never writes what an introduction reveals", () => {
+    expectTypeOf<
+      Parameters<typeof profileViewOf>[0]["creator"]
+    >().toEqualTypeOf<CreatorProjectionBefore>();
+    const brand = previewBodyOf(PREVIEW, "before", EN_BODY).view;
+    expect(
+      brand.networks.every((network) => network.revealed === undefined),
+    ).toBe(true);
+    expect(brand.audience?.revealedNote).toBeUndefined();
+    expect(brand.keyFigures?.revealed).toBeUndefined();
+  });
+
+  it("reads only keys that exist and carries no amount, in both languages and both tabs (D48, D78)", () => {
+    for (const labels of [FR_BODY, EN_BODY]) {
+      for (const tab of ["before", "after"] as const) {
+        const text = JSON.stringify(previewBodyOf(PREVIEW, tab, labels));
+        expect(text).not.toMatch(/€|\$|\b(?:EUR|USD)\b|\bnet\b|commission/i);
+      }
+    }
   });
 });

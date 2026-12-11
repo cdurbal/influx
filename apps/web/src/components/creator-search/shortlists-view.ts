@@ -506,6 +506,9 @@ export type ProfileFigure = {
   verified?: boolean;
 };
 
+/** A figure and the field of the projection it writes (`audienceBand`…; null for the badge): what the creator's preview finds it by. */
+export type ProfileFigureEntry = { field: string | null; item: ProfileFigure };
+
 /** One bar of C37: the interval of a band served and the band in words (M §6). */
 export type ProfileRange = {
   label: string;
@@ -526,6 +529,16 @@ export type ProfileNetwork = {
   figures: ProfileFigure[];
   /** « Déclarés par le créateur · chiffres au … »: the source and the date of the figures of the line (RG49). */
   source: string;
+  /**
+   * What an introduction reveals of the line (E15.1-S17, S18), written by the creator's own preview alone and never by
+   * `profileViewOf` (jalons/ruh S-3): the handle and the address typed as text, whether the figures are the exact ones,
+   * and the note of an observed line whose exact figures this session does not read.
+   */
+  revealed?: {
+    identity: PreviewRow[];
+    figures: boolean;
+    observedNote: string | null;
+  };
 };
 
 /** The audience of the main line (S25 to S29), its network named (E02b-Q2): bars of the bands served, the gender. */
@@ -537,6 +550,11 @@ export type ProfileAudience = {
   ages: ProfileRange[];
   /** « Genre de l'audience · Majorité de femmes », no bar and no share. */
   gender: string | null;
+  /**
+   * The exact shares are drawn (E15.1-S19): the source and the date of the figures of the main line. Written by the
+   * creator's own preview alone (S-3); absent on a brand's page.
+   */
+  revealedNote?: string;
 };
 
 /** One reason of « Proposé car » (C36, S18): its code (the screen draws its icon), its words, its precision if written. */
@@ -585,8 +603,15 @@ export type AnonymousProfileView = {
   headline: ProfileHeadline | null;
   /** S11: the languages, the number of listed lines, the experience, « · » between them; null when none is served. */
   summary: string | null;
-  /** S12 to S16: the figures of the main line, named by it; null without a main line. */
-  keyFigures: { label: string; items: ProfileFigure[] } | null;
+  /**
+   * S12 to S16: the figures of the main line, named by it; null without a main line. `revealed`: the exact values of
+   * the creator's preview (E15.1-S13), never on a brand's page (S-3).
+   */
+  keyFigures: {
+    label: string;
+    items: ProfileFigure[];
+    revealed?: boolean;
+  } | null;
   /** S17: « Chiffres mis à jour le … », the date of the figures of the main line; null when undated. */
   figuresUpdated: string | null;
   networks: ProfileNetwork[];
@@ -702,89 +727,135 @@ function summaryOf(
   return parts.length === 0 ? null : parts.join(CARD_SEPARATOR);
 }
 
-/** The figures of a line as the card wrote them (the same rows, `creator-preview-view.ts`), in the words of the profile. */
-function lineFiguresOf(
+/**
+ * The figures of a line as the card wrote them (the same rows, `creator-preview-view.ts`), in the words of the profile,
+ * each with the field it writes.
+ */
+export function lineFigureEntriesOf(
   card: PreviewCard,
   code: string,
   labels: SearchLabels,
-): ProfileFigure[] {
+): ProfileFigureEntry[] {
   const line = card.networks.find((network) => network.code === code);
   return (line?.metrics ?? []).map((metric) => {
-    switch (metric.field) {
+    const { field } = metric;
+    switch (field) {
       case "audienceBand":
         return {
-          label: labels.text("profile.metrics.followers"),
-          value: metric.value,
+          field,
+          item: {
+            label: labels.text("profile.metrics.followers"),
+            value: metric.value,
+          },
         };
       case "publicationFrequency":
         return {
-          label: labels.text("profile.metrics.rhythm"),
-          value: metric.value,
+          field,
+          item: {
+            label: labels.text("profile.metrics.rhythm"),
+            value: metric.value,
+          },
         };
       case "commentBand":
         return {
-          label: labels.text("profile.metrics.comments"),
-          value: metric.value,
-          sub: labels.text("profile.metrics.perPost"),
+          field,
+          item: {
+            label: labels.text("profile.metrics.comments"),
+            value: metric.value,
+            sub: labels.text("profile.metrics.perPost"),
+          },
         };
       default:
-        return { label: metric.label, value: metric.value };
+        return { field, item: { label: metric.label, value: metric.value } };
     }
   });
 }
 
 /**
  * S12 to S16: the highest badge of the main line with its dated words (the help of 08 RG7 beside the account's, the
- * sentence of RG10 beside the audience's), then the three priority figures in their order (D61, RG113). A figure not
- * served is not drawn (B §1).
+ * sentence of RG10 beside the audience's), then the three priority figures in their order (D61, RG113), each with the
+ * field it writes (null for the badge). A figure not served is not drawn (B §1).
  */
-function keyFiguresOf(
+export function keyFigureEntriesOf(
   profile: OpenedProfile,
   labels: SearchLabels,
-): AnonymousProfileView["keyFigures"] {
+): ProfileFigureEntry[] {
   const main = profile.creator.networks.find((network) => network.isPrimary);
   if (main === undefined) {
-    return null;
+    return [];
   }
   const network = labels.card.network(main.networkCode);
-  const items: ProfileFigure[] = [];
+  const entries: ProfileFigureEntry[] = [];
   const [highest] = [...main.badges].sort(
     (a, b) => (BADGE_RANK[b.level] ?? 0) - (BADGE_RANK[a.level] ?? 0),
   );
   if (highest !== undefined) {
     const badge = badgeOf(labels, highest.level, network, highest.since);
-    items.push({
-      label: badge.text,
-      value:
-        badge.help ?? labels.verification("ownership.affirm.not.authenticity"),
-      verified: true,
+    entries.push({
+      field: null,
+      item: {
+        label: badge.text,
+        value:
+          badge.help ??
+          labels.verification("ownership.affirm.not.authenticity"),
+        verified: true,
+      },
     });
   }
   if (main.audienceBand !== null) {
-    items.push({
-      label: labels.text("profile.metrics.followers"),
-      value: wordsOf(labels, "reference.audience_band", main.audienceBand),
+    entries.push({
+      field: "audienceBand",
+      item: {
+        label: labels.text("profile.metrics.followers"),
+        value: wordsOf(labels, "reference.audience_band", main.audienceBand),
+      },
     });
   }
   if (main.publicationFrequency !== null) {
-    items.push({
-      label: labels.text("profile.metrics.rhythm"),
-      value: wordsOf(
-        labels,
-        "reference.publication_frequency",
-        main.publicationFrequency,
-      ),
+    entries.push({
+      field: "publicationFrequency",
+      item: {
+        label: labels.text("profile.metrics.rhythm"),
+        value: wordsOf(
+          labels,
+          "reference.publication_frequency",
+          main.publicationFrequency,
+        ),
+      },
     });
   }
   if (main.commentBand !== null) {
-    items.push({
-      label: labels.text("profile.metrics.commentsPerPost"),
-      value: wordsOf(labels, "reference.comment_band", main.commentBand),
+    entries.push({
+      field: "commentBand",
+      item: {
+        label: labels.text("profile.metrics.commentsPerPost"),
+        value: wordsOf(labels, "reference.comment_band", main.commentBand),
+      },
     });
   }
-  return items.length === 0
+  return entries;
+}
+
+/** The label of the key figures: « Chiffres clés du réseau principal, {network} »; null without a main line. */
+export function keyFiguresLabelOf(
+  profile: OpenedProfile,
+  labels: SearchLabels,
+): string | null {
+  const main = profile.creator.networks.find((network) => network.isPrimary);
+  return main === undefined
     ? null
-    : { label: labels.text("profile.keyFigures", { network }), items };
+    : labels.text("profile.keyFigures", {
+        network: labels.card.network(main.networkCode),
+      });
+}
+
+function keyFiguresOf(
+  profile: OpenedProfile,
+  labels: SearchLabels,
+): AnonymousProfileView["keyFigures"] {
+  const label = keyFiguresLabelOf(profile, labels);
+  const items = keyFigureEntriesOf(profile, labels).map(({ item }) => item);
+  return label === null || items.length === 0 ? null : { label, items };
 }
 
 /** S25 to S29: the bands of the main line, its network named; null when nothing of the audience is served. */
@@ -990,7 +1061,9 @@ export function profileViewOf(
       badges: network.badges.map((badge) =>
         badgeOf(labels, badge.level, name, badge.since),
       ),
-      figures: lineFiguresOf(drawn, network.networkCode, labels),
+      figures: lineFigureEntriesOf(drawn, network.networkCode, labels).map(
+        ({ item }) => item,
+      ),
       source:
         drawn.networks.find((line) => line.code === network.networkCode)
           ?.figures ?? "",

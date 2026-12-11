@@ -4,13 +4,14 @@
 // fix-12): the preview « Ce que voit une marque » in place of the review (E03.6) and of the list of lines (E03.7). The
 // alias and the state (text and icon), what waits or was refused; a draft or a refused profile has the block « Publier »
 // first (what is missing as links C20, the verified account, the switch of the search, « Publier mon profil »
-// `aria-disabled` while something is missing: the API alone says what, RU-33); then the card as the platform serves it
-// to a brand, its two tabs, and a « Modifier » per step, none while the profile is frozen. No internal field (RUBS-4:
+// `aria-disabled` while something is missing: the API alone says what, RU-33); then the page as the platform serves it
+// to a brand, on the body of the anonymous profile in the frame of a preview (E15.1, jalons/ruh line 09), its two tabs,
+// and a « Modifier » per step, none while the profile is frozen; its loading in C09. No internal field (RUBS-4:
 // the legal identity, the e-mail, the city and the refused sectors are read in their step), no `href` nor `src` from an
 // entry (RUBS-5), no amount, rate, net or price (D48, D78). It draws; the state is the screen's hooks'.
 import type { CreatorProfileResponse } from "@influx/contracts/creator-profile";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useMember } from "@/components/member/member-context";
 import { ActionLink } from "@/components/member/ui/ActionLink";
 import { useAnnouncer } from "@/components/member/ui/Announcer";
@@ -19,6 +20,7 @@ import { ErrorSummary } from "@/components/member/ui/ErrorSummary";
 import { SECTION_TITLE } from "@/components/member/ui/heading-classes";
 import { Notice } from "@/components/member/ui/Notice";
 import { PageHeader } from "@/components/member/ui/PageHeader";
+import { Skeleton } from "@/components/member/ui/Skeleton";
 import { EDIT_NAME_SEPARATOR } from "@/components/member/ui/Recap";
 import { StatusBadge } from "@/components/member/ui/StatusBadge";
 import { cn } from "@/components/ui/class-names";
@@ -38,7 +40,6 @@ import {
 } from "./CreatorPublicationNotices";
 import { CreatorPreviewTabs } from "./CreatorPreviewTabs";
 import { CreatorVisibility } from "./CreatorVisibility";
-import { previewLabelsOf } from "./creator-preview-labels";
 import {
   STEP_OF_PREVIEW_SECTION,
   stepOfRequired,
@@ -67,6 +68,13 @@ const PUBLISH_BLOCK_CLASSES = cn(
   "flex flex-col gap-4 rounded-card border-(length:--border-width-thin) border-border-default",
   "bg-surface-card p-inset-card",
 );
+
+/**
+ * The page: the head, the notices and the block « Publier » in the narrow column; the preview takes the width of the
+ * frame (E15 §2), its reading in two columns from 1 024 px.
+ */
+const MY_PROFILE_PAGE_CLASSES =
+  "flex w-full max-w-(--container-max) flex-col gap-6 [&>*:not([data-preview])]:max-w-(--container-narrow)";
 
 /** The sections of the card, in its order, each with the step its « Modifier » leads to. */
 const PREVIEW_SECTIONS = Object.keys(
@@ -260,14 +268,9 @@ export function CreatorMyProfile({
   onMissingLink: (code: RequiredCode) => void;
 }) {
   const t = useTranslations("creatorProfile");
-  const tBrand = useTranslations("brandProfile");
   const locale = useLocale() as AppLocale;
   const { signedOut } = useMember();
   const preview = useCreatorPreview({ onSignedOut: () => signedOut(null) });
-  const labels = useMemo(
-    () => previewLabelsOf(t, tBrand, locale),
-    [t, tBrand, locale],
-  );
   const editable = isEditable(profile);
   const frozenKey = frozenNoticeKeyOf(profile.status);
   const verified = accountVerifiedOf(profile.missingRequired);
@@ -308,9 +311,11 @@ export function CreatorMyProfile({
   if (preview.preview === null) {
     card =
       phase === "loading" ? (
-        <p role="status" className="text-sm text-text-secondary">
-          {t("preview.loading")}
-        </p>
+        // C09 at the shapes of the page to come: the gallery, the lines of who; nothing before one second
+        <div className="flex flex-col gap-5">
+          <Skeleton shape="photo" label={t("preview.loading")} />
+          <Skeleton shape="line" count={3} label={t("preview.loading")} />
+        </div>
       ) : (
         <div className="flex flex-col gap-4">
           <ErrorNotice>{t("preview.unavailable")}</ErrorNotice>
@@ -328,8 +333,7 @@ export function CreatorMyProfile({
       <CreatorPreviewTabs
         preview={preview.preview}
         images={preview.images}
-        labels={labels}
-        published={preview.preview.published}
+        failed={preview.failed}
         edit={edit}
       />
     );
@@ -339,7 +343,7 @@ export function CreatorMyProfile({
     <div
       data-profile-page=""
       data-publication={profile.status}
-      className="flex w-full max-w-(--container-narrow) flex-col gap-6"
+      className={MY_PROFILE_PAGE_CLASSES}
     >
       <PageHeader
         title={t("page.title")}

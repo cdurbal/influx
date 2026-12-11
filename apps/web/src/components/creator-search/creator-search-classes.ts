@@ -257,6 +257,12 @@ export const PROFILE_PRIMARY_CLASSES =
 
 export const PROFILE_BADGES_CLASSES = "flex flex-col items-start gap-2";
 
+/** What an introduction reveals on the creator's preview (E15.1-S17 to S19): its mark, then the values, 8 px apart. */
+export const PROFILE_REVEALED_CLASSES = "flex flex-col gap-2";
+
+/** The mark of what is revealed keeps its own width in a column. */
+export const PROFILE_REVEALED_MARK_CLASSES = "self-start";
+
 /** The audience (S25 to S29): the network named, then the groups of bars, 32 px apart. */
 export const PROFILE_AUDIENCE_GROUPS_CLASSES = "flex flex-col gap-6";
 

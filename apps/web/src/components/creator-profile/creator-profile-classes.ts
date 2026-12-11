@@ -23,3 +23,49 @@ export const NETWORK_CHOICE_CLASSES = "[&>div]:flex [&>div>label]:flex-1";
 /** A group of shares under a rule: the rule is on the container, never on a legend (E03-Q12). */
 export const SUBGROUP_RULE_CLASSES =
   "border-t-(length:--border-width-thin) border-border-default pt-4";
+
+// --- « Ce que voit une marque » (E15.1; jalons/ruh line 09, B §5) ----------------------------------------------------
+
+/** The tabs (C22): two equal columns of the phone, then on one line from 640 px (E15 §2). */
+export const PREVIEW_TABS_CLASSES = "self-stretch form:self-start";
+
+/** The sentence of a tab (S04) and of a frame, in the secondary text. */
+export const PREVIEW_INTRO_CLASSES = "text-sm text-text-secondary";
+
+/** The body in the frame (C66): the notice without a visual, the head, the reading, 24 px apart. */
+export const PREVIEW_BODY_CLASSES = "flex flex-col gap-6";
+
+/** The title and its decor: side by side from 768 px, the decor at the top right. */
+export const PREVIEW_HEAD_CLASSES = "flex items-start justify-between gap-4";
+
+/** The short title and its « Modifier », the link wrapping under the title when space is short. */
+export const PREVIEW_TITLE_ROW_CLASSES =
+  "flex flex-wrap items-start justify-between gap-x-4 gap-y-1";
+
+/** « Exemple » and its sentence (S14) above the reasons. */
+export const PREVIEW_EXAMPLE_CLASSES =
+  "flex flex-col items-start gap-2 text-sm text-text-secondary";
+
+/** The sentence of the decor (S21), read at every width. */
+export const PREVIEW_DECOR_NOTE_CLASSES = "text-sm text-text-secondary";
+
+/** The heart of the brand beside the title (S10): from 768 px, as on the brand's page. */
+export const PREVIEW_DECOR_HEART_CLASSES = "shrink-0 max-md:hidden";
+
+/** The box of the brand as a decor (S21): its title and its button, inert. */
+export const PREVIEW_DECOR_BOX_CLASSES = "flex flex-col gap-3";
+
+export const PREVIEW_DECOR_TITLE_CLASSES = cn(CARD_TITLE, "text-text-disabled");
+
+/**
+ * A button of the brand as a decor (B §5, RU-09): the disabled ground and the disabled text and line of the charter,
+ * the grey of proto-apercu.html, never an opacity; a `span`, so that nothing takes the focus or a click. The founder
+ * lifted the AA threshold for this inert decor only (2026-12-11, 06b §7).
+ */
+export const PREVIEW_DECOR_PILL_CLASSES = cn(
+  "inline-flex min-h-(--size-touch-target) items-center justify-center gap-2 rounded-pill px-5",
+  "border-(length:--border-width-thin) border-text-disabled bg-action-disabled-bg",
+  "text-sm font-semibold text-text-disabled",
+);
+
+export const PREVIEW_DECOR_ICON_CLASSES = "size-(--size-icon-md) shrink-0";

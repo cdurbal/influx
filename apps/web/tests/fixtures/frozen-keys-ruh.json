@@ -29,7 +29,12 @@
     "creator-search:selectionRequest.next.text": "Envoyez cette sélection à l'équipe INFLUXX : elle verra les profils de cette sélection, et votre commercial revient vers vous avec une proposition.",
     "creator-search:selectionRequest.attach": "Joindre cette sélection : {name} ({count, plural, one {# créateur} other {# créateurs}}). Vos notes restent privées.",
     "creator-search:selectionRequest.reassure": "L'équipe INFLUXX verra les profils de cette sélection ; votre commercial revient vers vous avec une proposition. Aucun créateur n'est prévenu.",
-    "creator-search:selectionRequest.frozen": "Les profils joints sont figés dans la demande : vous pouvez continuer à modifier votre sélection."
+    "creator-search:selectionRequest.frozen": "Les profils joints sont figés dans la demande : vous pouvez continuer à modifier votre sélection.",
+    "creator-profile:preview.mode.before": "Profil anonyme : aucune identité visible avant la mise en relation.",
+    "creator-profile:preview.mode.after": "Mise en relation ouverte : pseudo, liens et chiffres exacts visibles. Jamais votre e-mail ni votre téléphone.",
+    "creator-profile:preview.example": "Exemple : ce que lit une marque qui cherche la thématique « {topic} » et une audience en {country}. Ces raisons changent avec la recherche de chaque marque.",
+    "creator-profile:preview.networksNote": "Les marques voient des tranches. Pseudo, liens et chiffres exacts : après la mise en relation.",
+    "creator-profile:preview.decor": "Ici, la marque garde votre profil dans une sélection privée. Dans l'aperçu, ses boutons sont inactifs."
   },
   "en": {
     "creator-search:tooNarrow.title": "Your search is too narrow to be displayed.",
@@ -60,6 +65,11 @@
     "creator-search:selectionRequest.next.text": "Send this selection to the INFLUXX team: it will see the profiles in this selection, and your INFLUXX account manager will get back to you with a proposal.",
     "creator-search:selectionRequest.attach": "Attach this selection: {name} ({count, plural, one {# creator} other {# creators}}). Your notes stay private.",
     "creator-search:selectionRequest.reassure": "The INFLUXX team will see the profiles in this selection; your INFLUXX account manager will get back to you with a proposal. No creator is notified.",
-    "creator-search:selectionRequest.frozen": "The attached profiles are fixed in the request: you can keep editing your selection."
+    "creator-search:selectionRequest.frozen": "The attached profiles are fixed in the request: you can keep editing your selection.",
+    "creator-profile:preview.mode.before": "Anonymous profile: no identity is visible before an introduction.",
+    "creator-profile:preview.mode.after": "Introduction open: handle, links and exact figures visible. Never your e-mail or your phone number.",
+    "creator-profile:preview.example": "Example: what a brand reads when it searches for the topic “{topic}” and an audience in {country}. These reasons change with each brand's search.",
+    "creator-profile:preview.networksNote": "Brands see ranges. Handle, links and exact figures: after an introduction.",
+    "creator-profile:preview.decor": "Here, the brand keeps your profile in a private selection. In the preview, its buttons are inactive."
   }
 }

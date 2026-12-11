@@ -657,7 +657,9 @@
     "metrics": {
       "rhythm": "Rythme de publication",
       "engagement": "Engagement",
-      "reach": "Portée moyenne par publication"
+      "reach": "Portée moyenne par publication",
+      "posts": "Publications",
+      "last30": "en 30 jours"
     },
     "exact": "chiffre exact : {value}",
     "observed": "Chiffres constatés par INFLUXX : ils ne s'affichent pas dans cet aperçu.",
@@ -703,6 +705,25 @@
     "mainAudience": "Pays principal de l'audience",
     "audienceCountries": "Autres pays de l'audience",
     "audienceAges": "Âges de l'audience",
-    "audienceGender": "Genre de l'audience"
+    "audienceGender": "Genre de l'audience",
+    "mode": {
+      "before": "Profil anonyme : aucune identité visible avant la mise en relation.",
+      "after": "Mise en relation ouverte : pseudo, liens et chiffres exacts visibles. Jamais votre e-mail ni votre téléphone."
+    },
+    "example": "Exemple : ce que lit une marque qui cherche la thématique « {topic} » et une audience en {country}. Ces raisons changent avec la recherche de chaque marque.",
+    "exampleTag": "Exemple",
+    "networksNote": "Les marques voient des tranches. Pseudo, liens et chiffres exacts : après la mise en relation.",
+    "decor": "Ici, la marque garde votre profil dans une sélection privée. Dans l'aperçu, ses boutons sont inactifs.",
+    "frameTitle": "Aperçu · la page de votre profil, vue par une marque",
+    "line": {
+      "followers": "{count, plural, one {# abonné} other {# abonnés}}",
+      "posts30": "{count, plural, one {# publication} other {# publications}} en 30 jours",
+      "comments": "{count, plural, one {# commentaire par publication} other {# commentaires par publication}}"
+    },
+    "sharesLine": "Femmes {female} %, hommes {male} %, autres ou non déclaré {other} %.",
+    "gallery": {
+      "title": "Portfolio · aperçu de ce que voit une marque",
+      "close": "Fermer la galerie"
+    }
   }
 }

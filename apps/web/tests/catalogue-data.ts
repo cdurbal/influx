@@ -100,8 +100,7 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
       "auth/SignupDetailsStep",
       "brand-profile/BrandProfileScreen",
       // the form's left with RUG-05 (the loading in C09, the success in E07.7), the list's with RUG-06, the feed's and
-      // the record's with RUG-08, the preview's with RUG-09
-      "creator-profile/CreatorMyProfile",
+      // the record's with RUG-08, the preview's with RUG-09; « Mon profil »'s with RUH-09 (the loading of its preview by C09)
       "creator-profile/CreatorProfileScreen",
       // the search's left with RUH-03 (the tranche, the heart and the refusals said by C29, the loading by C09), the
       // profile's with RUH-04 (its loading by C09), « Mes sélections »' with RUH-06 (its loading by C09, a list made said
