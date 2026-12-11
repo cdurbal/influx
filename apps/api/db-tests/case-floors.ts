@@ -67,6 +67,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/reference-taxonomies.test.ts": 180,
   // R2B fix-1 (R2B-T7): --reupload-images against the real triggers, its seed bounds
   "db-tests/seed-reupload-images.test.ts": 4,
+  // Seed --fill-missing-images: the accounts not seeded, only a missing object, idempotence, dry run
+  "db-tests/seed-fill-missing-images.test.ts": 4,
   // RUD-01 (RUD-T01 to T03): the overview and attention of the queues, me, the public names, AL21
   "db-tests/rud-queue-overview-route.test.ts": 10,
   // RUD-02 (RUD-T04, T05): the entries and campaigns of an account record, actor name, sector, badge author

@@ -60,6 +60,8 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     "db-tests/search-selection-requests.test.ts",
     // R2B fix-1: a new file (about 2 s locally), in shard 1
     "db-tests/seed-reupload-images.test.ts",
+    // Seed --fill-missing-images: a new file (rolled-back fixtures, 4 cases), in shard 1, the shorter one at the last measure
+    "db-tests/seed-fill-missing-images.test.ts",
     // L3F-06: a new file (about 3 s locally), in the shorter shard in CI (4:32 against 5:07 at 65d99b7)
     "db-tests/search-abuse-alerts.test.ts",
     // L3G-07: a new file (about 7 s locally), in shard 1, still the shorter one at the last measure
