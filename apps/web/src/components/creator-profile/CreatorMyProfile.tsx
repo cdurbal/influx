@@ -20,7 +20,10 @@ import { ActionLink } from "@/components/member/ui/ActionLink";
 import { useAnnouncer } from "@/components/member/ui/Announcer";
 import { Button } from "@/components/member/ui/Button";
 import { ErrorSummary } from "@/components/member/ui/ErrorSummary";
-import { SECTION_TITLE } from "@/components/member/ui/heading-classes";
+import {
+  CARD_TITLE,
+  SECTION_TITLE,
+} from "@/components/member/ui/heading-classes";
 import { Notice } from "@/components/member/ui/Notice";
 import { PageHeader } from "@/components/member/ui/PageHeader";
 import { PropertyList } from "@/components/member/ui/PropertyList";
@@ -289,7 +292,7 @@ function PublishContents({
       className="flex flex-col gap-2"
       data-publish-contents=""
     >
-      <h3 id={titleId} className="text-md font-semibold text-text-primary">
+      <h3 id={titleId} className={cn(CARD_TITLE, "text-text-primary")}>
         {t("publish.contents.title")}
       </h3>
       <PropertyList
@@ -488,7 +491,7 @@ function SentNotice({ sent }: { sent: SentView }) {
         <h2
           tabIndex={-1}
           data-sent-title=""
-          className="text-md font-semibold text-text-primary"
+          className={cn(CARD_TITLE, "text-text-primary")}
         >
           {t("publish.sentAll.title")}
         </h2>

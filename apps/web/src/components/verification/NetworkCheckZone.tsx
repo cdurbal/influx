@@ -20,7 +20,9 @@ import { GROUP_TITLE_CLASSES } from "@/components/creator-profile/creator-profil
 import { Button } from "@/components/member/ui/Button";
 import { CheckLists } from "@/components/member/ui/CheckLists";
 import { FileUploadList } from "@/components/member/ui/FileUploadList";
+import { CARD_TITLE } from "@/components/member/ui/heading-classes";
 import { Notice } from "@/components/member/ui/Notice";
+import { cn } from "@/components/ui/class-names";
 import { NumberedSteps } from "@/components/member/ui/NumberedSteps";
 import { MEMBER_FIELD_HELP_CLASSES } from "@/components/member/ui/field-classes";
 import {
@@ -45,7 +47,7 @@ import { EVIDENCE_MAX_MEBIBYTES } from "./verification-view";
 const ZONE_CLASSES = "flex flex-col gap-4";
 const BLOCK_CLASSES = "flex flex-col gap-3";
 const SENTENCE_CLASSES = "text-sm text-text-primary";
-const SUBTITLE_CLASSES = "text-sm font-semibold text-text-primary";
+const SUBTITLE_CLASSES = cn(CARD_TITLE, "text-sm text-text-primary");
 /** The one button of a gesture: the whole width under 480 px. */
 const GESTURE_CLASSES = "w-full sm:w-auto sm:self-start";
 
