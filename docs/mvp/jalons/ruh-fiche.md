@@ -28,9 +28,11 @@ F0) ; recherche identifiée du backoffice (RUC-07, RUK) ; vérification de marqu
 2. Diff vide : `apps/api`, `supabase`, `packages/contracts`, `packages/domain`, `apps/backoffice/src` (sauf la ligne 10
    si F0 Q5 = a, la ligne 11 dans les seuls fichiers que nomme A, et la ligne 09c dans ceux de `ruh/modele-anciennete.md` §5) ; `packages/ui` : aucun token sans B ; aucune adresse neuve (`WEB_PAGE_MODELS` intact ; le paramètre `network` de D100 n'en est pas une).
 3. Vitrine : `vitrine-*.json` intacts, `vitrine-unchanged` vert.
-4. **Anonymat** (D45, D46, `17` §7.1, RG65) : ni nom, pseudonyme, initiale, pastille tirée de l'alias, avatar, ville
-   non servie, ancienneté, lien de réseau, ni `alt`, titre, adresse ou `data-*` porteur d'identité (RUBS-3) ; l'alias,
-   seul segment dynamique ; T1 et TM11 verts ; RUH-T2.
+4. **Anonymat** (D45, D46, `17` §7.1, RG65) : ni nom, pseudonyme, initiale, avatar, ville non servie, lien de réseau, ni
+   `alt`, titre, adresse ou `data-*` porteur d'identité (RUBS-3) ; l'alias, seul segment dynamique, répété par la seule
+   pastille `aria-hidden` de la tête d'E02b et d'E15, d'un aspect unique ; ancienneté : le seul mois servi
+   (`firstPublishedMonth`), en tête d'E02b et d'E15, jamais un jour (fondateur, 2026-12-11 ; S2,
+   `ruh/modele-secu-anciennete.md`) ; T1 et TM11 verts ; RUH-T2.
 5. **Serveur inchangé** : mêmes appels et charges (`POST /v1/creator-search`, profil, visuels, sélections, notes,
    `POST /v1/me/selection-requests`) ; seul ajout : `shortlistId`, jamais un alias (CA39.5) ; une recherche par
    application, une lecture par alias jamais rejouée (RG66) ; RUH-T3. Exceptions : la demande groupée (19) ; le champ

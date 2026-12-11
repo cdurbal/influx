@@ -17,7 +17,7 @@ passe par les couples de `e2e/visual/app.spec.ts` (RUH-T4), comme en RUF et RUG.
 | E09.3-T01 à T04 | e2e, base existante | 08 | Demande dans la sélection, jointe, décochée, vide ; échéance, double clic ; CA39.1 à CA39.5 (`apps/api/db-tests`, inchangés) |
 | E15.1-T01 à T04 | e2e, unitaire, axe | 09 | Aperçu aux quatre largeurs ; onglets, tranches puis exact ; non publié, sans visuel, « après » vide ; décor inerte |
 | RUH-T1 | unitaire | 02 à 10 | Clés réglementaires de S : FR et EN égales à celles d'avant le jalon (`tests/frozen-keys.test.ts`, `fixtures/frozen-keys-ruh.json`) |
-| RUH-T2 | e2e, unitaire | 03 à 09 | Anonymat (RUBS-3) : charge rendue sans nom, initiale, pastille tirée de l'alias, ville non servie, ancienneté, lien de réseau ; `alt`, titre, adresse et `data-*` sans identité |
+| RUH-T2 | e2e, unitaire | 03 à 09b | Anonymat (RUBS-3) : charge rendue sans nom, initiale, ville non servie, lien de réseau ; pastille de l'alias et ancienneté au mois selon S2 (`modele-secu-anciennete.md` §4) ; `alt`, titre, adresse et `data-*` sans identité |
 | RUH-T3 | e2e | 02 à 08 | Serveur inchangé : appels et charges interceptés ; une lecture par alias ; lectures d'images par page sous la borne de A ; `shortlistId`, jamais d'alias |
 | RUH-T4 | visuel | 02 à 09 | Couples N1 à N3 des 16 états, `E2E_VISUAL=app`, largeurs de `R05` §2 |
 | RUH-T5 | e2e | 02 à 09 | États sans maquette (§5 des fiches, E09 §10) selon B (familles F1 à F8, D88) |

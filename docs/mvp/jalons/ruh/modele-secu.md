@@ -29,7 +29,9 @@
   avec le code ; `audience.deposit.instructions.*`, `audience.deposit.private` avec les captures ; `CP layer.*` (RUF).
 
 ## 2. Anonymat (base de RUH-T2) : D45, D46, RG48, RG65, `17` §7.1, RUBS-3
-- E02b-Q5 : **accord** (pastille de l'alias, « Sur INFLUXX depuis » retirées ; règle 2, RG49).
+- E02b-Q5 : **accord** (pastille de l'alias, « Sur INFLUXX depuis » retirées ; règle 2, RG49). *Annulé par le fondateur
+  (2026-12-11) : pastille et ancienneté au mois selon S2 (`modele-secu-anciennete.md`), dont la forme de RUH-T2 remplace
+  ci-dessous l'assertion des deux premiers caractères de l'alias.*
 - Rendu de la seule couche A servie (carte, `residenceRegion`, raisons, vigilance) ; l'alias, seul segment dynamique d'un nom ;
   `alt=""` partout ; aucun `title` ; aucun accord de genre tiré d'une donnée (RG49) ; région nulle : pays seul. Adresse :
   alias, critères en codes, `list` d'une liste de la marque ; jamais un id de compte ou de visuel.
@@ -96,7 +98,8 @@
 | 03 à 05, 08 à 12 | oui (plan) | RUH-T2, RG66, §3, S-2 ; CA39.5, S-1 ; S-3, §5 ; ligne 10 ; S-4 à S-8 |
 | 00, 01, 11b | non | Documents ; 11b : présentation, aucun appel neuf |
 
-Attestation de R : `security-reviewed: <date> covers <02> <03> <04> <05> <06> <07> <08> <09> <10> <11> <12>`.
+Attestation de R : `security-reviewed: <date> covers <02> <03> <04> <05> <06> <07> <08> <09> <09b> <09c> <10> <11> <12>`
+(09b, 09c ajoutés par S2).
 
 ## 8. Relecture de P, M, A, B : accord partout
 | Décision | Condition |
