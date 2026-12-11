@@ -13,12 +13,10 @@
 // (RG9). The page of a creator: any other role finds no such page. This file draws; the stages, the failures and
 // the sizes are verification-view.ts, the gestures use-audience-journey.ts. No amount, rate, net or price (D78);
 // no identifier of the account; the name of a file is never read, shown or sent (F0 Q4, RUI-S §3).
-import {
-  VERIFICATION_EVIDENCE_MIN_SIDE,
-  type ContestableDecision,
-  type OwnBadge,
-  type OwnEvidence,
-  type OwnRequest,
+import type {
+  ContestableDecision,
+  OwnBadge,
+  OwnRequest,
 } from "@influx/contracts/verification";
 import { notFound } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -44,7 +42,6 @@ import { CheckLists } from "@/components/member/ui/CheckLists";
 import { FieldMessage } from "@/components/member/ui/FieldMessage";
 import {
   FileUploadList,
-  type FileUploadFile,
   type FileUploadListHandle,
 } from "@/components/member/ui/FileUploadList";
 import { Notice } from "@/components/member/ui/Notice";
@@ -68,12 +65,18 @@ import {
 } from "@/lib/member-paths";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { BadgeLine } from "./BadgeLine";
+import {
+  ACCEPTED_FORMATS,
+  attemptLineId,
+  depositLines,
+  pieceLineId,
+  useDepositAnnouncements,
+} from "./DepositParts";
 import { targetOfDecision } from "./dispute-view";
 import { FailureNotice, useNetworkName } from "./JourneyParts";
 import {
   useAudienceJourney,
   type AudienceJourneyGestures,
-  type DepositAttempt,
 } from "./use-audience-journey";
 import { useCreatorVerification } from "./use-creator-verification";
 import { refusalContestOf } from "./verification-hub-view";
@@ -83,8 +86,6 @@ import {
   canRedepositAudience,
   doneUntilKeyOf,
   expectedPieceKeyOf,
-  formatByteSize,
-  formatDelay,
   formatVerificationDate,
   isCancellable,
   isOwnershipEstablished,
@@ -92,10 +93,8 @@ import {
   levelRowOf,
   lineOfNetwork,
   ownershipHeadOf,
-  pieceChangesOf,
   refusalViewOf,
   type AudienceJourney,
-  type EvidenceFailure,
   type RowRequest,
 } from "./verification-view";
 
@@ -104,11 +103,8 @@ const ACTIONS_CLASSES = "flex flex-wrap items-center gap-3";
 const BLOCK_CLASSES = "flex flex-col gap-3";
 const STAGE_CLASSES = "flex flex-col gap-5";
 const TITLE_CLASSES = cn(sectionTitleClasses("account"), "text-text-primary");
-/** What the picker offers; the API reads the real type in the bytes and decides (08 RG34). */
-const ACCEPTED_FORMATS = "image/png,image/jpeg,image/webp";
 
 type TitleRef = RefObject<HTMLHeadingElement | null>;
-type Translate = ReturnType<typeof useTranslations<"verification">>;
 
 function localeOf(value: string): AppLocale {
   return (
@@ -667,160 +663,6 @@ function Refusal({
       </div>
     </Notice>
   );
-}
-
-/** « Capture 2 : 600 × 300 px, 34 ko »: the numbers of the stored piece, never its name (it has none). */
-function pieceName(
-  t: Translate,
-  locale: string,
-  piece: OwnEvidence,
-  number: number,
-): string {
-  if (
-    piece.width === null ||
-    piece.height === null ||
-    piece.byteSize === null
-  ) {
-    return t("audience.deposit.pieces.itemUnsized", { number });
-  }
-  return t("audience.deposit.pieces.item", {
-    number,
-    width: piece.width,
-    height: piece.height,
-    size: formatByteSize(piece.byteSize, locale),
-  });
-}
-
-/** The message of a refused deposit, from its key; the delay of the quota is the API's `Retry-After`, said in words. */
-function evidenceMessage(
-  t: Translate,
-  locale: string,
-  failure: EvidenceFailure,
-): string {
-  switch (failure.key) {
-    case "quota":
-      return failure.retryAfterSeconds === null
-        ? t("audience.errors.quota")
-        : t("audience.errors.quotaDelay", {
-            delay: formatDelay(failure.retryAfterSeconds, locale),
-          });
-    case "too_small":
-      return t("audience.errors.too_small", {
-        min: VERIFICATION_EVIDENCE_MIN_SIDE,
-      });
-    case "tooLarge":
-      return t("audience.errors.tooLarge", { size: EVIDENCE_MAX_MEBIBYTES });
-    default:
-      return t(`audience.errors.${failure.key}`);
-  }
-}
-
-const pieceLineId = (piece: OwnEvidence) => `audience-piece-${piece.id}`;
-const attemptLineId = (attempt: DepositAttempt) =>
-  `audience-attempt-${attempt.key}`;
-
-/** The lines of C64: the pieces the API holds, then the files it does not hold yet; never the name of a file. */
-function depositLines(
-  t: Translate,
-  locale: string,
-  pieces: readonly OwnEvidence[],
-  attempts: readonly DepositAttempt[],
-  editable: boolean,
-): FileUploadFile[] {
-  const stored = pieces.map((piece, index): FileUploadFile => ({
-    id: pieceLineId(piece),
-    "data-piece": "",
-    name: pieceName(t, locale, piece, index + 1),
-    state: "done",
-    detail: t("audience.deposit.pieces.deposited"),
-    remove: editable
-      ? {
-          label: t("audience.deposit.pieces.remove"),
-          accessibleName: t("audience.deposit.pieces.removeLabel", {
-            number: index + 1,
-          }),
-        }
-      : undefined,
-  }));
-  const waiting = attempts.map((attempt): FileUploadFile => {
-    const { failure } = attempt;
-    return {
-      id: attemptLineId(attempt),
-      "data-attempt": attempt.state,
-      "data-failure-key": failure?.key,
-      name: t("audience.deposit.attempt.name", {
-        size: formatByteSize(attempt.size, locale),
-      }),
-      state: attempt.state === "failed" ? "failed" : "sending",
-      detail: t(`audience.deposit.attempt.${attempt.state}`),
-      error:
-        failure === null ? undefined : (
-          <span data-evidence-failure={failure.key}>
-            {evidenceMessage(t, locale, failure)}
-          </span>
-        ),
-      retry:
-        attempt.state === "failed" && failure?.retryable === true
-          ? { label: t("audience.deposit.attempt.retry") }
-          : undefined,
-      remove:
-        attempt.state === "failed"
-          ? { label: t("audience.deposit.attempt.dismiss") }
-          : undefined,
-    };
-  });
-  return [...stored, ...waiting];
-}
-
-/**
- * Says what changed in the files, once (C29): a piece the API now holds, a piece withdrawn, a file not taken. Not at
- * the first draw: the list read back is not news.
- */
-function useDepositAnnouncements(
-  pieces: readonly OwnEvidence[],
-  attempts: readonly DepositAttempt[],
-) {
-  const t = useTranslations("verification");
-  const locale = useLocale();
-  const announce = useAnnouncer();
-  const ids = pieces.map((piece) => piece.id).join(" ");
-  const lastIds = useRef(ids);
-  useEffect(() => {
-    const before = lastIds.current;
-    lastIds.current = ids;
-    if (before === ids) {
-      return;
-    }
-    const changes = pieceChangesOf(
-      before === "" ? [] : before.split(" "),
-      ids === "" ? [] : ids.split(" "),
-    );
-    for (const number of changes.added) {
-      announce(t("audience.deposit.pieces.announce.added", { number }));
-    }
-    for (const number of changes.removed) {
-      announce(t("audience.deposit.pieces.announce.removed", { number }));
-    }
-  }, [ids, announce, t]);
-
-  const told = useRef(new Set<number>());
-  useEffect(() => {
-    for (const attempt of attempts) {
-      if (
-        attempt.state === "failed" &&
-        attempt.failure !== null &&
-        !told.current.has(attempt.key)
-      ) {
-        told.current.add(attempt.key);
-        announce(
-          t("audience.deposit.pieces.announce.failed", {
-            size: formatByteSize(attempt.size, locale),
-            reason: evidenceMessage(t, locale, attempt.failure),
-          }),
-        );
-      }
-    }
-  }, [attempts, announce, t, locale]);
 }
 
 /** The deposit: affirms, the piece expected and the instructions (RG87, RG32), the files (RG95), the send (CA05). */

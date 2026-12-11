@@ -1,11 +1,14 @@
 "use client";
 
-// The flow of "Publier mon profil" and of the switch « visible dans la recherche » (docs/mvp/17 §5.2;
-// 07 RG4, RG5, RG8, RG10, RG90; jalons/l2g, commit 13), outside the components (CLAUDE.md §5). The
-// button is never disabled: a click asks the API, which answers what is still missing, by name and in
-// the order of the form, or submits the profile; the screen shows the list and leads to the first
-// field. Nothing is decided here: the list, the status and the switch are the API's answer.
+// The flow of the button of « Publier » and of the switch « visible dans la recherche » (docs/mvp/17 §5.2;
+// 07 RG4, RG5, RG8, RG10, RG90; jalons/l2g, commit 13; jalons/ruh, line 12: the one click that sends the
+// profile and the verification requests prepared on step 3, G1 to G7), outside the components (CLAUDE.md
+// §5). One click, one call: a second click while the first runs sends nothing (G7). The API answers what
+// is still missing and the refusal of each request, and then nothing was written (all or nothing, G6), or
+// submits everything; the screen shows which and where to correct. Nothing is decided here: the list, the
+// refusals, the status and the switch are the API's answer.
 import type { SubmitCreatorProfileResponse } from "@influx/contracts/creator-profile";
+import type { SentView } from "./network-check-view";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   saveCreatorVisibility,
@@ -16,9 +19,16 @@ import {
 export type SubmitActivity =
   | { kind: "idle" }
   | { kind: "submitting" }
-  /** The API named what is missing: the live list of the profile is shown, with its links. */
-  | { kind: "missing" }
-  | { kind: "submitted" }
+  /**
+   * Nothing was sent (G6): the API named what the profile still misses (the live list of the profile is shown, with
+   * its links) or the requests it refused, each with its code.
+   */
+  | {
+      kind: "refused";
+      missing: SubmitCreatorProfileResponse["missing"];
+      refusals: SubmitCreatorProfileResponse["refusals"];
+    }
+  | { kind: "submitted"; view: SentView }
   | { kind: "failed" };
 
 export type VisibilityActivity =
@@ -32,7 +42,8 @@ export type VisibilityActivity =
 export type CreatorPublicationState = {
   submit: SubmitActivity;
   visibility: VisibilityActivity;
-  publish: () => void;
+  /** Sends the profile with the requests named; `view` is what the confirmation will say once it is sent. */
+  publish: (requestIds: readonly string[], view: SentView) => void;
   setSearchable: (value: boolean) => void;
 };
 
@@ -56,32 +67,38 @@ export function useCreatorPublication(options: {
     callbacks.current = options;
   }, [options]);
 
-  const publish = useCallback(async (): Promise<void> => {
-    if (busy.current) {
-      return;
-    }
-    busy.current = true;
-    setSubmit({ kind: "submitting" });
-    const result = await submitCreatorProfile();
-    if (result.kind === "ok") {
-      await callbacks.current.onChanged();
-      if (result.data.missing.length > 0) {
-        setSubmit({ kind: "missing" });
-        callbacks.current.onMissing(result.data.missing);
-      } else {
-        setSubmit({ kind: "submitted" });
+  const publish = useCallback(
+    async (requestIds: readonly string[], view: SentView): Promise<void> => {
+      if (busy.current) {
+        return;
       }
-    } else if (result.kind === "unauthenticated") {
-      callbacks.current.onSignedOut();
-    } else {
-      // A 409 says the profile is no longer open to a submission (a decision came meanwhile).
-      if (result.code === "conflict") {
+      busy.current = true;
+      setSubmit({ kind: "submitting" });
+      const result = await submitCreatorProfile(requestIds);
+      if (result.kind === "ok") {
         await callbacks.current.onChanged();
+        const { missing, refusals } = result.data;
+        if (missing.length > 0 || refusals.length > 0) {
+          setSubmit({ kind: "refused", missing, refusals });
+          if (missing.length > 0) {
+            callbacks.current.onMissing(missing);
+          }
+        } else {
+          setSubmit({ kind: "submitted", view });
+        }
+      } else if (result.kind === "unauthenticated") {
+        callbacks.current.onSignedOut();
+      } else {
+        // A 409 says the profile is no longer open to a submission (a decision came meanwhile).
+        if (result.code === "conflict") {
+          await callbacks.current.onChanged();
+        }
+        setSubmit({ kind: "failed" });
       }
-      setSubmit({ kind: "failed" });
-    }
-    busy.current = false;
-  }, []);
+      busy.current = false;
+    },
+    [],
+  );
 
   const setSearchable = useCallback(async (value: boolean): Promise<void> => {
     setVisibility({ kind: "saving", value });
@@ -99,7 +116,7 @@ export function useCreatorPublication(options: {
   return {
     submit,
     visibility,
-    publish: () => void publish(),
+    publish: (requestIds, view) => void publish(requestIds, view),
     setSearchable: (value) => void setSearchable(value),
   };
 }

@@ -394,6 +394,14 @@
       "open": "Ouvrir la page du réseau {network}"
     }
   },
+  "networkCheck": {
+    "toRequest": "À demander",
+    "readyNoCapture": "Prêt, sans capture",
+    "ready": "{count, plural, one {Prêt, # capture} other {Prêt, # captures}}",
+    "codeExpired": "Code expiré",
+    "captureFailed": "Capture en échec",
+    "stepSend": "À la fin de l'assistant, un seul bouton envoie votre profil et vos vérifications."
+  },
   "priorityMetrics": {
     "explain": "Les marques lisent d'abord la tranche de ces trois chiffres ; le chiffre exact vient après une mise en relation."
   },
@@ -587,8 +595,28 @@
     "failed": "Votre profil n'a pas pu être soumis. Réessayez dans un instant.",
     "missingTitle": "{count, plural, one {Il manque # information pour publier votre profil} other {Il manque # informations pour publier votre profil}}",
     "missingItem": "Étape {step, number} — {missing}",
-    "missingAccount": "Mes vérifications — un compte vérifié par INFLUXX",
-    "sentAnnounce": "Profil envoyé."
+    "missingAccount": "Réseaux et chiffres — obtenez le code d'un de vos réseaux",
+    "sentAnnounce": "Profil envoyé.",
+    "contents": {
+      "title": "Ce qui part avec votre profil",
+      "getCode": "Obtenir mon code"
+    },
+    "submitAll": "Envoyer mon profil et mes vérifications",
+    "submitProfile": "Envoyer mon profil",
+    "sending": "Envoi en cours…",
+    "refused": {
+      "title": "Rien n'a été envoyé.",
+      "profileLine": "Profil : {message}",
+      "line": "{network} : {message}",
+      "fix": "Corriger"
+    },
+    "sentAll": {
+      "title": "Votre profil et vos vérifications sont envoyés",
+      "text": "L'équipe INFLUXX examine d'abord la propriété de chacun de vos comptes, puis l'audience là où vous avez déposé une capture. Vous suivez chaque demande dans « Mes vérifications ».",
+      "profileReview": "Un commercial INFLUXX relit votre profil avant de le publier.",
+      "awaitsOwnership": "Votre profil sera relu dès que la propriété de l'un de vos comptes aura été constatée.",
+      "announce": "Profil et vérifications envoyés."
+    }
   },
   "frozen": {
     "pending_review": "Votre profil est en cours de validation : il ne peut pas être modifié avant la réponse de l'équipe INFLUXX.",
@@ -628,8 +656,8 @@
   },
   "trust": {
     "verified": "Votre compte est vérifié par INFLUXX.",
-    "missing": "Un compte vérifié par INFLUXX est nécessaire pour publier votre profil. Vous le demandez depuis « Mes vérifications ».",
-    "go": "Aller à Mes vérifications"
+    "missing": "Un compte vérifié par INFLUXX est nécessaire pour publier votre profil. Obtenez le code d'un de vos réseaux dans l'étape « Réseaux et chiffres » : il part avec votre profil.",
+    "go": "Aller à l'étape Réseaux et chiffres"
   },
   "visibility": {
     "label": "Visible dans la recherche",

@@ -394,6 +394,14 @@
       "open": "Open the {network} network page"
     }
   },
+  "networkCheck": {
+    "toRequest": "To request",
+    "readyNoCapture": "Ready, no screenshot",
+    "ready": "{count, plural, one {Ready, # screenshot} other {Ready, # screenshots}}",
+    "codeExpired": "Code expired",
+    "captureFailed": "Screenshot failed",
+    "stepSend": "At the end of the wizard, one button sends your profile and your verifications."
+  },
   "priorityMetrics": {
     "explain": "Brands first read the band of these three figures; the exact figure comes after an introduction."
   },
@@ -587,8 +595,28 @@
     "failed": "Your profile could not be submitted. Please try again in a moment.",
     "missingTitle": "{count, plural, one {# detail is missing to publish your profile} other {# details are missing to publish your profile}}",
     "missingItem": "Step {step, number} — {missing}",
-    "missingAccount": "My verifications — an account verified by INFLUXX",
-    "sentAnnounce": "Profile sent."
+    "missingAccount": "Networks and figures — get the code for one of your networks",
+    "sentAnnounce": "Profile sent.",
+    "contents": {
+      "title": "What is sent with your profile",
+      "getCode": "Get my code"
+    },
+    "submitAll": "Send my profile and my verifications",
+    "submitProfile": "Send my profile",
+    "sending": "Sending…",
+    "refused": {
+      "title": "Nothing has been sent.",
+      "profileLine": "Profile: {message}",
+      "line": "{network}: {message}",
+      "fix": "Fix"
+    },
+    "sentAll": {
+      "title": "Your profile and your verifications have been sent",
+      "text": "The INFLUXX team first checks the ownership of each of your accounts, then the audience where you added a screenshot. You follow each request in “My verifications”.",
+      "profileReview": "An INFLUXX account manager reviews your profile before publishing it.",
+      "awaitsOwnership": "Your profile will be reviewed as soon as the ownership of one of your accounts has been confirmed.",
+      "announce": "Profile and verifications sent."
+    }
   },
   "frozen": {
     "pending_review": "Your profile is being reviewed: it cannot be edited until the INFLUXX team replies.",
@@ -628,8 +656,8 @@
   },
   "trust": {
     "verified": "Your account is verified by INFLUXX.",
-    "missing": "An account verified by INFLUXX is needed to publish your profile. You ask for it from “My verifications”.",
-    "go": "Go to My verifications"
+    "missing": "An account verified by INFLUXX is needed to publish your profile. Get the code for one of your networks in the “Networks and figures” step: it is sent with your profile.",
+    "go": "Go to the Networks and figures step"
   },
   "visibility": {
     "label": "Visible in search",

@@ -51,11 +51,13 @@ import {
   StarIcon,
   TriangleAlertIcon,
 } from "@/components/ui/icons";
+import { NetworkCheckZone } from "@/components/verification/NetworkCheckZone";
 import { NetworkVerificationState } from "@/components/verification/NetworkVerificationState";
 import type { CreatorVerificationState } from "@/components/verification/use-creator-verification";
 import {
   badgeKeysOf,
   formatVerificationDate,
+  lineOfNetwork,
 } from "@/components/verification/verification-view";
 import {
   hubOf,
@@ -79,7 +81,14 @@ import {
   type NetworkHeadStatus,
   type NetworkRoute,
 } from "./creator-networks-view";
+import { NetworkCheckStatus } from "./NetworkCheckStatus";
+import {
+  checkZoneOf,
+  networkCheckOf,
+  type CheckZone,
+} from "./network-check-view";
 import type { CreatorNetworksState } from "./use-creator-networks";
+import type { NetworkChecksState } from "./use-network-checks";
 
 const ADD_ID = "creator-network-add";
 const ROW_ICON_CLASSES =
@@ -146,6 +155,11 @@ type BlockProps = {
   hrefOf: (param: string | null) => string;
   /** A frozen profile: the rows still lead, nothing in them changes. */
   readOnly: boolean;
+  /**
+   * The gestures that prepare the verifications sent with the profile (RUH-12), for a draft or a refused profile; null
+   * for any other, whose verifications are asked on « Mes vérifications » (the state is then read only).
+   */
+  checks: NetworkChecksState | null;
 };
 
 /**
@@ -162,6 +176,7 @@ export function NetworksFields({
   route,
   hrefOf,
   readOnly,
+  checks,
 }: BlockProps) {
   const t = useTranslations("creatorProfile");
   const announce = useAnnouncer();
@@ -293,13 +308,37 @@ export function NetworksFields({
       : (sections.find((section) => section.networkCode === line.networkCode)
           ?.rows ?? []);
   };
+  /**
+   * The zone of verification of a line that speaks for its network on a profile sent by the one button (RUH-12), once
+   * the verifications are read; null otherwise.
+   */
+  const zoneOf = (line: CreatorNetworkLine): CheckZone | null => {
+    const rows = verificationOf(line);
+    // A removed badge is followed on the hub, where its gestures live (RG120).
+    const revoked =
+      rows?.some(
+        (row) => row.level === "account_verified" && row.revocation !== null,
+      ) ?? false;
+    return checks === null || verification.phase !== "ready" || rows === null
+      ? null
+      : checkZoneOf(
+          lineOfNetwork(verification.lines, line.networkCode),
+          line,
+          now,
+          revoked,
+        );
+  };
   /** What a row or a page says of its line, in order: the state, then at most one thing per verification (RG121). */
   const statusesOf = (line: CreatorNetworkLine) => {
     const rows = verificationOf(line);
+    const zone = zoneOf(line);
     // The verifications are said once they are read, for the line that speaks for its network.
     return networkHeadStatusesOf(
       stateOf(line),
       verification.phase === "ready" ? rows : null,
+      zone === null || checks === null
+        ? null
+        : networkCheckOf(zone, checks.failedNetworks.has(line.networkCode)),
     ).map((status) => ({
       id: statusIdOf(status),
       celebrates: status.kind === "line" && status.state === "complete",
@@ -334,6 +373,7 @@ export function NetworksFields({
       : undefined;
   if (page !== undefined) {
     const rows = verificationOf(page);
+    const zone = zoneOf(page);
     return (
       <>
         <div className="flex flex-col gap-3" data-network-states="">
@@ -376,6 +416,7 @@ export function NetworksFields({
             stepLayerId={stepLayerId}
             readOnly={readOnly}
             onRemove={() => remove(page)}
+            check={zone === null || checks === null ? null : { zone, checks }}
           />
         </div>
         {state.actionFailed ? (
@@ -471,7 +512,9 @@ export function NetworksFields({
 }
 
 function statusIdOf(status: NetworkHeadStatus): string {
-  return status.kind === "line" ? "line" : `${status.kind}-${status.level}`;
+  return status.kind === "line" || status.kind === "check"
+    ? status.kind
+    : `${status.kind}-${status.level}`;
 }
 
 /**
@@ -527,6 +570,8 @@ function HeadStatus({
           {t("networks.verif.resume", { level: status.level })}
         </StatusBadge>
       );
+    case "check":
+      return <NetworkCheckStatus check={status.check} />;
   }
 }
 
@@ -577,6 +622,7 @@ function NetworkPanel({
   stepLayerId,
   readOnly,
   onRemove,
+  check,
 }: {
   line: CreatorNetworkLine;
   state: CreatorNetworksState;
@@ -589,6 +635,8 @@ function NetworkPanel({
   stepLayerId: string;
   readOnly: boolean;
   onRemove: () => void;
+  /** The zone that prepares the verifications sent with the profile (RUH-12), else the state read only. */
+  check: { zone: CheckZone; checks: NetworkChecksState } | null;
 }) {
   const t = useTranslations("creatorProfile");
   const locale = useLocale();
@@ -793,12 +841,21 @@ function NetworkPanel({
           </div>
         </Disclosure>
       </fieldset>
-      {verification === null ? null : (
+      {verification === null ? null : check === null ? (
         <NetworkVerificationState
           line={line}
           network={network}
           verification={verification}
           rows={rows}
+        />
+      ) : (
+        <NetworkCheckZone
+          line={line}
+          network={network}
+          zone={check.zone}
+          verification={verification}
+          rows={rows}
+          checks={check.checks}
         />
       )}
       <Removal

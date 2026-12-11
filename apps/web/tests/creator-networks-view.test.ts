@@ -640,6 +640,30 @@ describe("RUF-fix-13: what the head of a row says (E03.3)", () => {
     ]);
   });
 
+  // RUH-12 (B §7): a profile sent by the one button says the status of the network last, in place of what is to be taken
+  // up again; a badge or a request sent keeps its own words.
+  it("says the status before the sending in place of a request to take up again", () => {
+    expect(
+      networkHeadStatusesOf(
+        "complete",
+        [
+          account({
+            request: { kind: "started", since: "2026-12-01T09:00:00.000Z" },
+          }),
+          audience({ absent: "audience" }),
+        ],
+        { kind: "ready", captures: 1 },
+      ),
+    ).toEqual([
+      { kind: "line", state: "complete" },
+      { kind: "check", check: { kind: "ready", captures: 1 } },
+    ]);
+    // a line that does not speak for its network says its state alone
+    expect(networkHeadStatusesOf("stale", null, { kind: "toRequest" })).toEqual(
+      [{ kind: "line", state: "stale" }],
+    );
+  });
+
   it("says a request sent, dated, before a badge that stands", () => {
     const accountBadge = badge("account_verified", "to_reconfirm");
     expect(

@@ -117,6 +117,7 @@ import {
 } from "./creator-review-view";
 import { useCreatorAudience } from "./use-creator-audience";
 import { useCreatorNetworks } from "./use-creator-networks";
+import { useNetworkChecks } from "./use-network-checks";
 import { useCreatorPortfolio } from "./use-creator-portfolio";
 import {
   useCreatorPublication,
@@ -312,6 +313,14 @@ function LoadedProfile({
   const verification = useCreatorVerification({
     onSignedOut: () => signedOut(null),
   });
+  // RUH-12: the code and the screenshots step 3 prepares for the one button of « Publier », held here so that a page
+  // left keeps its files; a draft or a refused profile alone sends them (a published one asks on « Mes vérifications »).
+  const checks = useNetworkChecks({
+    reload: verification.reload,
+    onSignedOut: () => signedOut(null),
+  });
+  const sendsChecks =
+    profile.status === "draft" || profile.status === "rejected";
   const editable = isEditable(profile);
 
   // The step is the address's (RU-32): `?step=` read as Next follows it, a gesture of step writing the history.
@@ -388,9 +397,18 @@ function LoadedProfile({
     onSignedOut: () => signedOut(null),
     onChanged: () => void state.refresh(),
   });
+  const reloadVerification = verification.reload;
+  const refreshAll = useCallback(
+    (): Promise<void> =>
+      Promise.all([state.refresh(), reloadVerification()]).then(
+        () => undefined,
+      ),
+    [state, reloadVerification],
+  );
   const publication = useCreatorPublication({
     onSignedOut: () => signedOut(null),
-    onChanged: state.refresh,
+    // the profile and the requests sent with it changed (or a refusal says they are not as drawn): both are read again
+    onChanged: refreshAll,
     onSearchable: state.applyVisibility,
     // RG90: the review names what is missing, each as a link to its step; it stays shown so that the list is read.
     onMissing: () => undefined,
@@ -576,15 +594,27 @@ function LoadedProfile({
     }
   }, [openedPage, flushNetworks]);
 
-  // The profile has just been sent: told once (E03.7-CA04); the state is the API's.
-  const sent = publication.submit.kind === "submitted";
+  // The profile has just been sent: told once (E03.7-CA04); the state is the API's. With its verifications (RUH-12), the
+  // title of the confirmation takes the focus; alone, the title of the page.
+  const sent =
+    publication.submit.kind === "submitted" ? publication.submit.view : null;
+  const sentWithRequests = sent?.withRequests ?? null;
   useEffect(() => {
-    if (sent) {
-      announce(t("publish.sentAnnounce"));
-      // The block « Publier » leaves with the focus it held: the title takes it.
-      document.querySelector<HTMLElement>("[data-profile-page] h1")?.focus();
+    if (sentWithRequests === null) {
+      return;
     }
-  }, [sent, announce, t]);
+    announce(
+      sentWithRequests
+        ? t("publish.sentAll.announce")
+        : t("publish.sentAnnounce"),
+    );
+    // The block « Publier » leaves with the focus it held: a title takes it.
+    (
+      (sentWithRequests
+        ? document.querySelector<HTMLElement>("[data-sent-title]")
+        : null) ?? document.querySelector<HTMLElement>("[data-profile-page] h1")
+    )?.focus();
+  }, [sentWithRequests, announce, t]);
 
   // « Save and finish later » tells the draft is saved only once the save is confirmed; a failure drops the wait.
   useEffect(() => {
@@ -681,6 +711,15 @@ function LoadedProfile({
           onEditFocused={forgetEdit}
           onEdit={keepEdit}
           onMissingLink={focusMissing}
+          networks={{
+            lines: networks.phase === "ready" ? networks.lines : [],
+            verification,
+            checks,
+            labelOf,
+            onFix: (selector) => {
+              pendingFocus.current = selector;
+            },
+          }}
         />
       </PageBackContext>
     );
@@ -758,6 +797,7 @@ function LoadedProfile({
             stepLayerId={layerIds.step}
             route={networkRoute}
             hrefOf={networkHrefOf}
+            checks={sendsChecks ? checks : null}
             readOnly={!editable}
           />
         </div>

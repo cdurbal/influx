@@ -182,6 +182,37 @@ export async function expectStateReadOnly(
   await expect(block.locator("a")).toHaveCount(1);
 }
 
+/**
+ * Step 3 of a profile still to send prepares the check of an account nobody asked for (RUH line 12): what the badge
+ * states, then the one gesture that gets the code; the captures locked until it; no link away, no request opened.
+ */
+export async function expectCheckZoneAffirm(
+  page: Page,
+  language: "fr" | "en",
+  network = "instagram",
+): Promise<void> {
+  const copy = COPY[language].own;
+  const zone = page.locator(
+    `[data-verification-line="${network}"][data-check-zone="affirm"]`,
+  );
+  await expect(zone).toBeVisible();
+  await expect(
+    zone.getByText(copy.ownership.affirm.title, { exact: true }),
+  ).toBeVisible();
+  await expect(zone.locator("button[data-get-code]")).toHaveText(
+    copy.ownership.affirm.continue,
+  );
+  await expect(zone.locator("[data-audience-locked]")).toHaveText(
+    copy.audience.locked.body.replace(
+      "{network}",
+      COPY[language].brand.reference.network[
+        network as keyof (typeof COPY)["fr"]["brand"]["reference"]["network"]
+      ],
+    ),
+  );
+  await expect(zone.locator("a")).toHaveCount(0);
+}
+
 export const accountRow = (page: Page) =>
   page.locator(
     '[data-verification-line="instagram"] [data-verification-row="account_verified"]',

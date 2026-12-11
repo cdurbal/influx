@@ -9,9 +9,12 @@
 // and a « Modifier » per step, none while the profile is frozen; its loading in C09. No internal field (RUBS-4:
 // the legal identity, the e-mail, the city and the refused sectors are read in their step), no `href` nor `src` from an
 // entry (RUBS-5), no amount, rate, net or price (D48, D78). It draws; the state is the screen's hooks'.
-import type { CreatorProfileResponse } from "@influx/contracts/creator-profile";
+import type {
+  CreatorNetworkLine,
+  CreatorProfileResponse,
+} from "@influx/contracts/creator-profile";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useMember } from "@/components/member/member-context";
 import { ActionLink } from "@/components/member/ui/ActionLink";
 import { useAnnouncer } from "@/components/member/ui/Announcer";
@@ -20,6 +23,7 @@ import { ErrorSummary } from "@/components/member/ui/ErrorSummary";
 import { SECTION_TITLE } from "@/components/member/ui/heading-classes";
 import { Notice } from "@/components/member/ui/Notice";
 import { PageHeader } from "@/components/member/ui/PageHeader";
+import { PropertyList } from "@/components/member/ui/PropertyList";
 import { Skeleton } from "@/components/member/ui/Skeleton";
 import { EDIT_NAME_SEPARATOR } from "@/components/member/ui/Recap";
 import { StatusBadge } from "@/components/member/ui/StatusBadge";
@@ -33,13 +37,20 @@ import {
   TriangleAlertIcon,
 } from "@/components/ui/icons";
 import type { AppLocale } from "@/i18n/routing";
-import { memberPagePath, memberStepPath } from "@/lib/member-paths";
+import {
+  memberPagePath,
+  memberStepNetworkPath,
+  memberStepPath,
+} from "@/lib/member-paths";
+import type { CreatorVerificationState } from "@/components/verification/use-creator-verification";
+import { NetworkCheckStatus } from "./NetworkCheckStatus";
 import {
   PendingChangesNotice,
   PublicationRefusal,
 } from "./CreatorPublicationNotices";
 import { CreatorPreviewTabs } from "./CreatorPreviewTabs";
 import { CreatorVisibility } from "./CreatorVisibility";
+import { networkParamOf } from "./creator-networks-view";
 import {
   STEP_OF_PREVIEW_SECTION,
   stepOfRequired,
@@ -51,8 +62,23 @@ import {
   accountVerifiedOf,
   frozenNoticeKeyOf,
 } from "./creator-publication-view";
+import {
+  checkControlSelectorOf,
+  hasEstablishedOwnership,
+  publishContentsOf,
+  refusalLinesOf,
+  sentViewOf,
+  submissionRequestIdsOf,
+  type PublishContent,
+  type RefusalLine,
+  type SentView,
+} from "./network-check-view";
 import type { CreatorPublicationState } from "./use-creator-publication";
+import type { NetworkChecksState } from "./use-network-checks";
 import { useCreatorPreview } from "./use-creator-preview";
+
+/** The step of the networks, where the code of a network is obtained (RUH-12). */
+const NETWORKS_STEP = 3;
 
 /** The badge of each state this page shows: text and icon (E03.7-CA03). */
 const STATE_BADGES = {
@@ -95,10 +121,15 @@ export function ProfileStateBadge({
   );
 }
 
-/** Whether the account holds an active « Compte vérifié », and the way to « Mes vérifications » when it does not. */
-function AccountTrustLine({ verified }: { verified: boolean }) {
+/**
+ * The sentence of trust of the block (08 RG16 at the issue, RUH-12): a « Compte vérifié » that stands is said; a missing
+ * one leads to the step « Réseaux », where the code of a network is obtained and goes with the profile; an ownership
+ * prepared or sent says nothing here (« Ce qui part avec votre profil » says it).
+ */
+function AccountTrustLine({ trust }: { trust: "verified" | "missing" }) {
   const t = useTranslations("creatorProfile");
   const locale = useLocale() as AppLocale;
+  const verified = trust === "verified";
   const Icon = verified ? CircleCheckIcon : CircleAlertIcon;
   return (
     <div className="flex flex-col gap-2" data-trust-verified={verified}>
@@ -115,7 +146,7 @@ function AccountTrustLine({ verified }: { verified: boolean }) {
       </p>
       {verified ? null : (
         <a
-          href={memberPagePath("accountVerifications", locale)}
+          href={memberStepPath("accountProfile", locale, NETWORKS_STEP)}
           className="inline-flex min-h-(--size-touch-target) items-center self-start text-md text-text-primary underline"
         >
           {t("trust.go")}
@@ -125,27 +156,225 @@ function AccountTrustLine({ verified }: { verified: boolean }) {
   );
 }
 
+/** What the block knows of the networks: their lines, their verifications, the gestures of step 3 (RUH-12). */
+export type PublishNetworks = {
+  lines: readonly CreatorNetworkLine[];
+  verification: CreatorVerificationState;
+  checks: NetworkChecksState;
+  labelOf: (networkCode: string) => string;
+  /** A link to the page of a network was followed: the screen focuses this control once the page is drawn. */
+  onFix: (selector: string) => void;
+};
+
+/** The address of the page of the network that speaks for `networkCode`, and that line; null when it has none. */
+function pageOfNetwork(
+  networks: PublishNetworks,
+  networkCode: string,
+  locale: AppLocale,
+): { href: string; lineId: string } | null {
+  const ofNetwork = networks.lines.filter(
+    (line) => line.networkCode === networkCode,
+  );
+  const host = ofNetwork.find((line) => line.isPrimary) ?? ofNetwork[0];
+  return host === undefined
+    ? null
+    : {
+        lineId: host.id,
+        href: memberStepNetworkPath(
+          "accountProfile",
+          locale,
+          NETWORKS_STEP,
+          networkParamOf(host, networks.lines),
+        ),
+      };
+}
+
 /**
- * « Vérifier et publier » (E03.6 folded into the preview): what is missing as links (C20), shown as long as something
- * is, the verified account, the switch (RG8) and « Publier mon profil », inactive while something is missing; a click
- * then gives the list the focus, nothing is sent. A salesperson reads before publishing; no delay is promised (D94).
+ * « Rien n'a été envoyé. » (B §7, G6): the refusal of the one click, in the head of the block and focused, a line per
+ * refusal (the profile, then each request: its network and its message of D95 and RG57), each request with « Corriger
+ * » to the page of its network, the control that answers it focused there.
+ */
+function RefusedNotice({
+  missing,
+  refusals,
+  networks,
+}: {
+  missing: number;
+  refusals: readonly RefusalLine[];
+  networks: PublishNetworks;
+}) {
+  const t = useTranslations("creatorProfile");
+  const tVerification = useTranslations("verification");
+  const locale = useLocale() as AppLocale;
+  const notice = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    notice.current?.focus();
+  }, []);
+  return (
+    <div ref={notice} tabIndex={-1} data-publish-refused="">
+      <ErrorNotice>
+        <div className="flex flex-col gap-2">
+          <p className="font-semibold">{t("publish.refused.title")}</p>
+          <ul className="flex flex-col gap-2">
+            {missing === 0 ? null : (
+              <li data-refused-line="profile">
+                {t("publish.refused.profileLine", {
+                  message: t("publish.missingTitle", { count: missing }),
+                })}
+              </li>
+            )}
+            {refusals.map((refusal) => {
+              const message = tVerification(refusal.messageKey);
+              const page =
+                refusal.networkCode === null
+                  ? null
+                  : pageOfNetwork(networks, refusal.networkCode, locale);
+              return (
+                <li
+                  key={refusal.requestId}
+                  data-refused-line={refusal.networkCode ?? ""}
+                  className="flex flex-wrap items-center gap-x-3"
+                >
+                  <span>
+                    {refusal.networkCode === null
+                      ? message
+                      : t("publish.refused.line", {
+                          network: networks.labelOf(refusal.networkCode),
+                          message,
+                        })}
+                  </span>
+                  {page === null ? null : (
+                    <ActionLink
+                      href={page.href}
+                      onClick={() =>
+                        networks.onFix(
+                          checkControlSelectorOf(page.lineId, refusal.control),
+                        )
+                      }
+                    >
+                      {t("publish.refused.fix")}
+                      <span className="sr-only">
+                        {EDIT_NAME_SEPARATOR}
+                        {networks.labelOf(refusal.networkCode ?? "")}
+                      </span>
+                    </ActionLink>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </ErrorNotice>
+    </div>
+  );
+}
+
+/** « Ce qui part avec votre profil » (C07, B §7): each network with its status; « À demander » leads to its code. */
+function PublishContents({
+  contents,
+  networks,
+}: {
+  contents: readonly PublishContent[];
+  networks: PublishNetworks;
+}) {
+  const t = useTranslations("creatorProfile");
+  const locale = useLocale() as AppLocale;
+  const titleId = useId();
+  if (contents.length === 0) {
+    return null;
+  }
+  return (
+    <section
+      aria-labelledby={titleId}
+      className="flex flex-col gap-2"
+      data-publish-contents=""
+    >
+      <h3 id={titleId} className="text-md font-semibold text-text-primary">
+        {t("publish.contents.title")}
+      </h3>
+      <PropertyList
+        items={contents.map((content) => {
+          const page = pageOfNetwork(networks, content.networkCode, locale);
+          const name = networks.labelOf(content.networkCode);
+          return {
+            label: name,
+            value: (
+              <span data-content-network={content.networkCode}>
+                <NetworkCheckStatus check={content.check} />
+              </span>
+            ),
+            sub:
+              content.check.kind === "toRequest" && page !== null ? (
+                <ActionLink
+                  href={page.href}
+                  dense
+                  onClick={() =>
+                    networks.onFix(
+                      checkControlSelectorOf(page.lineId, "getCode"),
+                    )
+                  }
+                >
+                  {t("publish.contents.getCode")}
+                  <span className="sr-only">
+                    {EDIT_NAME_SEPARATOR}
+                    {name}
+                  </span>
+                </ActionLink>
+              ) : undefined,
+          };
+        })}
+      />
+    </section>
+  );
+}
+
+/**
+ * The block « Publier » (E03.6 folded into the preview; RUH-12, B §7): the refusal of the last click, what is missing as
+ * links (C20), what goes with the profile, the sentence of trust, the switch (RG8) and the one button that sends the
+ * profile and the verifications prepared on step 3, in one call, all or nothing (G6); inactive while something is
+ * missing (a click then gives the list the focus, nothing is sent) and while it sends (a second click sends nothing,
+ * G7). A salesperson reads before publishing; no delay is promised (D94).
  */
 function PublishBlock({
   profile,
   publication,
+  networks,
   onMissingLink,
 }: {
   profile: CreatorProfileResponse;
   publication: CreatorPublicationState;
+  networks: PublishNetworks;
   onMissingLink: (code: RequiredCode) => void;
 }) {
   const t = useTranslations("creatorProfile");
   const locale = useLocale() as AppLocale;
   const announce = useAnnouncer();
+  const [now] = useState(() => new Date());
   const missing = profile.missingRequired;
   const sending = publication.submit.kind === "submitting";
   const lacking = missing.length > 0;
-  // How many clicks on « Publier » while something is missing: the list takes the focus after one.
+  const { verification } = networks;
+  const read = verification.phase === "ready";
+  const requestIds = read
+    ? submissionRequestIdsOf(verification.lines, now)
+    : [];
+  const contents = read
+    ? publishContentsOf(
+        networks.lines,
+        verification.lines,
+        networks.checks.failedNetworks,
+        now,
+      )
+    : [];
+  const trust =
+    read && hasEstablishedOwnership(verification.lines)
+      ? "verified"
+      : missing.includes("accountVerified")
+        ? "missing"
+        : null;
+  const refused =
+    publication.submit.kind === "refused" ? publication.submit : null;
+  // How many clicks on the button while something is missing: the list takes the focus after one.
   const [clicks, setClicks] = useState(0);
   const title = t("publish.missingTitle", { count: missing.length });
   useEffect(() => {
@@ -162,12 +391,20 @@ function PublishBlock({
       <h2 id="creator-publish-title" className="sr-only">
         {t("wizard.review.title")}
       </h2>
+      {refused === null ? null : (
+        <RefusedNotice
+          key={JSON.stringify(refused)}
+          missing={refused.missing.length}
+          refusals={refusalLinesOf(refused.refusals, verification.lines)}
+          networks={networks}
+        />
+      )}
       <p className="text-md text-text-secondary">{t("wizard.review.intro")}</p>
       {lacking ? (
         <ErrorSummary
           key={clicks}
           data-publish-missing=""
-          // The one focus it takes: after a click on « Publier », never at the first render.
+          // The one focus it takes: after a click on the button, never at the first render.
           // eslint-disable-next-line jsx-a11y/no-autofocus
           autoFocus={clicks > 0}
           title={title}
@@ -177,7 +414,8 @@ function PublishBlock({
               ? {
                   fieldId: code,
                   label: t("publish.missingAccount"),
-                  href: memberPagePath("accountVerifications", locale),
+                  href: memberStepPath("accountProfile", locale, NETWORKS_STEP),
+                  reveal: () => onMissingLink(code),
                 }
               : {
                   fieldId: code,
@@ -191,8 +429,9 @@ function PublishBlock({
           })}
         />
       ) : null}
+      <PublishContents contents={contents} networks={networks} />
       <div data-section="trust" className="flex flex-col gap-4">
-        <AccountTrustLine verified={accountVerifiedOf(missing)} />
+        {trust === null ? null : <AccountTrustLine trust={trust} />}
         <CreatorVisibility
           isSearchable={profile.isSearchable}
           publication={publication}
@@ -203,19 +442,70 @@ function PublishBlock({
         <ErrorNotice>{t("publish.failed")}</ErrorNotice>
       ) : null}
       <Button
-        className="self-start"
+        className="w-full sm:w-auto sm:self-start"
         aria-disabled={lacking || sending || undefined}
+        data-publish-send=""
         onClick={() => {
           if (lacking) {
             setClicks((count) => count + 1);
-          } else if (!sending) {
-            publication.publish();
+          } else if (!sending && verification.phase !== "loading") {
+            publication.publish(
+              requestIds,
+              sentViewOf(requestIds, verification.lines),
+            );
           }
         }}
       >
-        {t("publish.action")}
+        {sending
+          ? t("publish.sending")
+          : requestIds.length > 0
+            ? t("publish.submitAll")
+            : t("publish.submitProfile")}
       </Button>
     </section>
+  );
+}
+
+/**
+ * What follows the one click (B §7, C17 success, no figure): with the verifications, what INFLUXX examines first, the
+ * way to « Mes vérifications » (E14.1) and whether the profile waits for an ownership (G5); without, the sentence of
+ * before. The title takes the focus (the screen gives it).
+ */
+function SentNotice({ sent }: { sent: SentView }) {
+  const t = useTranslations("creatorProfile");
+  const tVerification = useTranslations("verification");
+  const locale = useLocale() as AppLocale;
+  if (!sent.withRequests) {
+    return (
+      <Notice tone="success" announce={false}>
+        {t("publish.submitted")}
+      </Notice>
+    );
+  }
+  return (
+    <Notice tone="success" announce={false} data-sent-all="">
+      <div className="flex flex-col gap-2">
+        <h2
+          tabIndex={-1}
+          data-sent-title=""
+          className="text-md font-semibold text-text-primary"
+        >
+          {t("publish.sentAll.title")}
+        </h2>
+        <p>{t("publish.sentAll.text")}</p>
+        <p>
+          {sent.awaitsOwnership
+            ? t("publish.sentAll.awaitsOwnership")
+            : t("publish.sentAll.profileReview")}
+        </p>
+        <ActionLink
+          href={memberPagePath("accountVerifications", locale)}
+          className="self-start"
+        >
+          {tVerification("meta.hub")}
+        </ActionLink>
+      </div>
+    </Notice>
   );
 }
 
@@ -253,11 +543,14 @@ export function CreatorMyProfile({
   onEditFocused,
   onEdit,
   onMissingLink,
+  networks,
 }: {
   profile: CreatorProfileResponse;
   publication: CreatorPublicationState;
-  /** The profile has just been sent: the success is told under the title. */
-  sent: boolean;
+  /** The profile has just been sent (with its verifications or alone): the success is told under the title. */
+  sent: SentView | null;
+  /** The networks of the profile and what step 3 prepared for the one button (RUH-12). */
+  networks: PublishNetworks;
   /** The « Modifier » the creator left by, given the focus back once the card is drawn; null for none. */
   focusEdit: CreatorStep | null;
   /** The focus has been given back (or the card could not be read): the screen forgets the « Modifier ». */
@@ -360,11 +653,9 @@ export function CreatorMyProfile({
       {profile.status === "published" ? (
         <p className="text-sm text-text-secondary">{t("status.published")}</p>
       ) : null}
-      {sent && profile.status === "pending_review" ? (
-        <Notice tone="success" announce={false}>
-          {t("publish.submitted")}
-        </Notice>
-      ) : null}
+      {sent === null || profile.status !== "pending_review" ? null : (
+        <SentNotice sent={sent} />
+      )}
       {frozenKey === null ? null : (
         <Notice tone="info" announce={false}>
           {t(frozenKey)}
@@ -376,6 +667,7 @@ export function CreatorMyProfile({
         <PublishBlock
           profile={profile}
           publication={publication}
+          networks={networks}
           onMissingLink={onMissingLink}
         />
       ) : (
@@ -385,7 +677,7 @@ export function CreatorMyProfile({
               <div className="flex flex-col gap-2" data-trust-verified="false">
                 <p>{t("trust.missing")}</p>
                 <a
-                  href={memberPagePath("accountVerifications", locale)}
+                  href={memberStepPath("accountProfile", locale, NETWORKS_STEP)}
                   className="inline-flex min-h-(--size-touch-target) items-center self-start underline"
                 >
                   {t("trust.go")}

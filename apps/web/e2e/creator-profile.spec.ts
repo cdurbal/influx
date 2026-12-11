@@ -738,8 +738,11 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
   await expect(page.locator("[data-primary-mention]")).toHaveText(
     copy.networks.primary.label,
   );
-  // RUF-fix-13: a line still to fill says « to complete », and nothing of a verification nobody asked for.
-  await expectPageStates(page, [copy.summary.incomplete]);
+  // RUF-fix-13: a line still to fill says « to complete », then the check left to ask (RUH line 12), never « not verified ».
+  await expectPageStates(page, [
+    copy.summary.incomplete,
+    copy.networkCheck.toRequest,
+  ]);
   const fieldNames = await instagram
     .locator("input")
     .evaluateAll((inputs) =>
@@ -773,7 +776,10 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
   await typeIn(names.posts.label, "12");
   await typeIn(names.comments.label, "85");
   await expect(instagram.getByText(copy.issues.wrong_network)).toBeVisible();
-  await expectPageStates(page, [copy.networks.state.wrongLink]);
+  await expectPageStates(page, [
+    copy.networks.state.wrongLink,
+    copy.networkCheck.toRequest,
+  ]);
   // H3: the title follows what is typed, as typed, and the address carries nothing of it (D60).
   await expect(
     page.getByRole("heading", {
@@ -816,7 +822,10 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
   await expect
     .poll(async () => (await linesOf(accountId))[0]?.dated)
     .toBe(true);
-  await expectPageStates(page, [copy.summary.complete]);
+  await expectPageStates(page, [
+    copy.summary.complete,
+    copy.networkCheck.toRequest,
+  ]);
   await expect(announcer(page)).toHaveText(
     copy.networks.state.completed.replace("{network}", instagramName),
   );
@@ -1036,7 +1045,10 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
     "camille_cuisine",
   );
   await expect(instagramRow.locator("a[href^='http']")).toHaveCount(0);
-  await expectHead(instagramRow, [copy.summary.complete]);
+  await expectHead(instagramRow, [
+    copy.summary.complete,
+    copy.networkCheck.toRequest,
+  ]);
   await expect(star(instagramRow, "current", instagramName)).toHaveAttribute(
     "aria-pressed",
     "true",
@@ -1093,7 +1105,10 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
   await expect(
     page.getByRole("heading", { level: 2, name: tiktokName, exact: true }),
   ).toBeFocused();
-  await expectPageStates(page, [copy.summary.incomplete]);
+  await expectPageStates(page, [
+    copy.summary.incomplete,
+    copy.networkCheck.toRequest,
+  ]);
   // The page of a line that is not the main account says nothing of the star (Q4), and carries no stars to touch.
   await expect(page.locator("[data-primary-mention]")).toHaveCount(0);
   await expect(
@@ -1309,6 +1324,7 @@ test("a creator in English: step 1 at 375 then 1 440 px, a step left with gaps, 
   const youtubeRow = page.locator('li[data-network-line="youtube"]');
   await expectHead(youtubeRow, [
     new RegExp(`^${copy.networks.state.stale.split("{")[0]!.trim()}`),
+    copy.networkCheck.toRequest,
   ]);
   await expect(
     page.getByLabel(new RegExp(`^${copy.networks.add.label}`)),

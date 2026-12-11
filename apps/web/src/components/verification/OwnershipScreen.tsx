@@ -31,8 +31,6 @@ import { useMember } from "@/components/member/member-context";
 import { useAnnouncer } from "@/components/member/ui/Announcer";
 import { Button } from "@/components/member/ui/Button";
 import { buttonClasses } from "@/components/member/ui/button-classes";
-import { CheckLists } from "@/components/member/ui/CheckLists";
-import { CodeBox } from "@/components/member/ui/CodeBox";
 import { Disclosure } from "@/components/member/ui/Disclosure";
 import { Notice } from "@/components/member/ui/Notice";
 import { NumberedSteps } from "@/components/member/ui/NumberedSteps";
@@ -51,7 +49,14 @@ import { ChevronLeftIcon } from "@/components/ui/icons";
 import { Link } from "@/i18n/navigation";
 import { memberPageHref, memberStepHref } from "@/lib/member-paths";
 import { BadgeLine } from "./BadgeLine";
-import { FailureNotice, useNetworkName } from "./JourneyParts";
+import {
+  FailureNotice,
+  NeverAsk,
+  OwnershipAffirmation,
+  OwnershipCode,
+  useNetworkName,
+  useWhereToPaste,
+} from "./JourneyParts";
 import {
   useOwnershipJourney,
   type OwnershipJourneyGestures,
@@ -304,45 +309,6 @@ function Journey({
   );
 }
 
-/** What the badge states and does not state, the four and all the negations, open (RG1, RG2; E14-Q3). */
-function Affirmation() {
-  const t = useTranslations("verification");
-  const headingId = useId();
-  return (
-    <section aria-labelledby={headingId} className={BLOCK_CLASSES}>
-      <h2 id={headingId} className="sr-only">
-        {t("ownership.affirm.title")}
-      </h2>
-      <p className={SENTENCE_CLASSES}>{t("ownership.affirm.intro")}</p>
-      <CheckLists
-        columns={[
-          {
-            title: t("ownership.affirm.yesTitle"),
-            tone: "yes",
-            items: [
-              t("ownership.affirm.items.fact"),
-              t("ownership.affirm.items.evidence"),
-              t("ownership.affirm.items.agent"),
-              t("ownership.affirm.items.date"),
-            ],
-          },
-          {
-            title: t("ownership.affirm.not.title"),
-            tone: "no",
-            items: [
-              t("ownership.affirm.not.authenticity"),
-              t("ownership.affirm.not.stability"),
-              t("ownership.affirm.not.performance"),
-              t("ownership.affirm.not.quality"),
-              t("ownership.affirm.not.commitments"),
-            ],
-          },
-        ]}
-      />
-    </section>
-  );
-}
-
 /** What the brands will read of the badge, before it exists (RG96): the date shown is said to be an example. */
 function Preview({ network }: { network: string }) {
   const t = useTranslations("verification");
@@ -371,16 +337,6 @@ function Preview({ network }: { network: string }) {
   );
 }
 
-/** What INFLUXX never asks (RG28), always in view where a code is spoken of (E14.2-CA05). */
-function NeverAsk() {
-  const t = useTranslations("verification");
-  return (
-    <Notice tone="info" announce={false}>
-      {t("verif.ownership.neverAsk")}
-    </Notice>
-  );
-}
-
 /** Nothing asked yet: what the badge states, what the brands read, and only then the button (RG96). */
 function StartStep({
   network,
@@ -406,7 +362,7 @@ function StartStep({
         <BadgeLine badge={badge} network={network} warning="state" />
       )}
       {previous === null ? null : <PreviousRequest previous={previous} />}
-      <Affirmation />
+      <OwnershipAffirmation />
       <p className={SENTENCE_CLASSES}>
         {t("ownership.affirm.todo", { network })}
       </p>
@@ -490,39 +446,6 @@ function PreviousRequest({ previous }: { previous: RowRequest }) {
   );
 }
 
-/** Where to paste the code on this network, in the words of the network, `other` failing that (E14-Q6). */
-function useWhereToPaste(networkCode: string): string {
-  const t = useTranslations("verification");
-  const key = `ownership.code.where.${networkCode}`;
-  return t.has(key as Parameters<typeof t>[0])
-    ? t(key as Parameters<typeof t>[0])
-    : t("ownership.code.where.other");
-}
-
-/** The code with « Copier » and until when it is valid (RG21 to RG24); a new code is a new box. */
-function OwnershipCode({ code }: { code: OwnCode }) {
-  const t = useTranslations("verification");
-  const locale = useLocale();
-  return (
-    <>
-      <CodeBox
-        key={code.code}
-        variant="code"
-        value={code.code}
-        copyLabel={t("ownership.code.copy")}
-        copiedLabel={t("ownership.code.copied")}
-        failedLabel={t("ownership.code.copyFailed")}
-        data-ownership-code=""
-      />
-      <p className={MEMBER_FIELD_HELP_CLASSES} data-code-validity="">
-        {t("verif.ownership.codeExpiry", {
-          date: formatVerificationDate(code.expiresAt, locale),
-        })}
-      </p>
-    </>
-  );
-}
-
 /** Step 1 with a live code: affirms, then the code, its three instructions, and the send button (E14.2). */
 function CodeStep({
   network,
@@ -547,7 +470,7 @@ function CodeStep({
   const busy = gestures.busy !== null;
   return (
     <div className="flex flex-col gap-5">
-      <Affirmation />
+      <OwnershipAffirmation />
       <section
         aria-labelledby={headingId}
         className={sectionClasses("account", true)}

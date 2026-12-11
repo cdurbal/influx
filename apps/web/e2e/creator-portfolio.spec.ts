@@ -105,7 +105,7 @@ test("E03.5-T02, E03.6-T01, E03.6-T02, E03.6-T03, E03.7-T02, E03.8-T01, RUF-T5, 
 
   const block = page.locator("[data-section=portfolio]");
   const items = block.locator("[data-portfolio-item]");
-  const publish = page.getByRole("button", { name: fr.publish.action });
+  const publish = page.getByRole("button", { name: fr.publish.submitProfile });
   const dialog = page.locator("[data-portfolio-dialog]");
   const thumb = (position: number, state: string) =>
     block.getByRole("button", {
@@ -460,10 +460,10 @@ test("E03.5-T02, E03.6-T01, E03.6-T02, E03.6-T03, E03.7-T02, E03.8-T01, RUF-T5, 
   ).toBeVisible();
   await expect(page.getByText(/Alice|INTERNAL-NOTE-L2G-13/)).toHaveCount(0);
   await expect(
-    page.getByRole("button", { name: en.publish.action }),
+    page.getByRole("button", { name: en.publish.submitProfile }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: en.publish.action }),
+    page.getByRole("button", { name: en.publish.submitProfile }),
   ).not.toHaveAttribute("aria-disabled", "true");
   await expect(page.locator("main [data-edit-step]")).toHaveCount(5);
   await expect(page.locator("[data-publish-block]")).toHaveCount(1);
@@ -494,7 +494,7 @@ test("E03.5-T02, E03.6-T01, E03.6-T02, E03.6-T03, E03.7-T02, E03.8-T01, RUF-T5, 
     ),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: en.publish.action }),
+    page.getByRole("button", { name: en.publish.submitProfile }),
   ).toHaveCount(0);
   // Replaced assertion: a verified account is told on the review; « Mon profil » speaks only when it is missing.
   await expect(page.locator("[data-trust-verified]")).toHaveCount(0);

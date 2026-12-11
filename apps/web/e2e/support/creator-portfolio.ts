@@ -26,13 +26,13 @@ export const NEW_HEADLINE = "Cuisine végétale, recettes de saison et astuces";
 /**
  * A creator holding every required field but the portfolio: blocks 1, 2 and 5 saved by the API as the
  * autosave does, the main line with its address, its dated figures and its main audience country,
- * and an active « Compte vérifié » granted by `agentId`. The browser context carries the creator's
- * session (`seedMember` set it).
+ * and an active « Compte vérifié » granted by `agentId` (none when `null`: the check is still to ask). The browser
+ * context carries the creator's session (`seedMember` set it).
  */
 export async function seedCreatorWithoutPortfolio(
   page: Page,
   accountId: string,
-  agentId: string,
+  agentId: string | null,
 ): Promise<void> {
   const saved = await page.request.patch(PROFILE_URL, {
     headers: HEADERS,
@@ -59,7 +59,9 @@ export async function seedCreatorWithoutPortfolio(
         (social_account_id, account_id, slot, country_code, share_percent)
       values (${line?.id ?? ""}, ${accountId}, 0, 'FR', 70)`;
   });
-  await grantAsAgent(accountId, agentId);
+  if (agentId !== null) {
+    await grantAsAgent(accountId, agentId);
+  }
 }
 
 /** The stored state of the profile and of its queue-2 entries, as the screens' calls left it. */

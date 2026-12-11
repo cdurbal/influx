@@ -6,6 +6,7 @@ import type { CreatorNetworkLine } from "@influx/contracts/creator-profile";
 import { audienceControlIdOf } from "./creator-audience-view";
 import { lineControlIdOf } from "./creator-networks-view";
 import { controlIdOf, type RequiredCode } from "./creator-profile-view";
+import { checkControlIdOf } from "./network-check-view";
 
 /** The main account, else the first line: the one the optional reach and audience are read on. */
 export function mainLineOf(
@@ -26,6 +27,8 @@ export function networkDestinationOfMissing(
     case "profileUrl":
     case "followers":
     case "figuresDate":
+    // RUH-12 (B §7): « obtenez le code d'un de vos réseaux », on the page of the main account
+    case "accountVerified":
       return "page";
     case "networkLines":
     case "primaryAccount":
@@ -74,9 +77,12 @@ export function controlOfMissing(
         : byId(audienceControlIdOf(mainLineId, "mainShare"));
     case "portfolio":
       return "[data-portfolio-drop]";
+    case "accountVerified":
+      return mainLineId === null
+        ? null
+        : byId(checkControlIdOf(mainLineId, "getCode"));
     case "residenceCountry":
     case "primaryAccount":
-    case "accountVerified":
       return null;
   }
 }

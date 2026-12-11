@@ -694,7 +694,11 @@ describe("RUF-07: what a link of what is missing leads to (E03.6-T02; RUF fix-12
     expect(controlOfMissing("handle", null)).toBeNull();
     expect(controlOfMissing("portfolio", null)).toBe("[data-portfolio-drop]");
     expect(controlOfMissing("residenceCountry", null)).toBeNull();
-    expect(controlOfMissing("accountVerified", "line-1")).toBeNull();
+    // RUH-12 (replaced assertion, B §7): the verified account missing leads to « Obtenir mon code » of the main account
+    expect(controlOfMissing("accountVerified", "line-1")).toBe(
+      "#creator-network-line-1-check-getCode",
+    );
+    expect(controlOfMissing("accountVerified", null)).toBeNull();
   });
 
   // RUR-T5 (D100, RG133): where a missing field of step 3 leads, the control it focuses being the one above.
@@ -704,6 +708,8 @@ describe("RUF-07: what a link of what is missing leads to (E03.6-T02; RUF fix-12
       "profileUrl",
       "followers",
       "figuresDate",
+      // RUH-12 (replaced assertion): « obtenez le code d'un de vos réseaux », on the page of the main account
+      "accountVerified",
     ] as const) {
       expect(networkDestinationOfMissing(code), code).toBe("page");
     }
@@ -714,7 +720,6 @@ describe("RUF-07: what a link of what is missing leads to (E03.6-T02; RUF fix-12
       "headline",
       "mainAudienceCountry",
       "portfolio",
-      "accountVerified",
     ] as const) {
       expect(networkDestinationOfMissing(code), code).toBeNull();
     }

@@ -15,6 +15,10 @@ import type { Page } from "@playwright/test";
 import { seedMember } from "./support/account";
 import { expectHeadingOrder } from "./support/axe";
 import { retireInternals, seedColleague } from "./support/backoffice";
+import {
+  depositVisuals,
+  seedCreatorWithoutPortfolio,
+} from "./support/creator-portfolio";
 import { expect, open, reload, test, title } from "./support/journey";
 import { settled } from "./support/rendering";
 import { WEB_ORIGIN } from "./support/servers";
@@ -33,6 +37,7 @@ import {
   COPY,
   EVIDENCE_FIXTURE,
   expectAxe,
+  expectCheckZoneAffirm,
   expectHead,
   expectPageStates,
   expectNothingForbidden,
@@ -44,6 +49,7 @@ import {
   JOURNEY,
   openNetworkRow,
   PDF_REPORT,
+  PROFILE,
   NETWORKS_STEP,
   refuseAsAgent,
   requestsOf,
@@ -104,14 +110,13 @@ test("a creator proves the ownership of a network account in French, from the li
   const headOf = (code: string) =>
     page.locator(`li[data-network-line="${code}"]`).first();
   const toComplete = frCreatorProfile.summary.incomplete;
-  await expectHead(headOf("instagram"), [toComplete]);
-  await expectHead(headOf("tiktok"), [toComplete]);
+  // A profile still to send says the check left to ask on the row of each network (B §7; RUH line 12).
+  const toRequest = frCreatorProfile.networkCheck.toRequest;
+  await expectHead(headOf("instagram"), [toComplete, toRequest]);
+  await expectHead(headOf("tiktok"), [toComplete, toRequest]);
   await openNetworkRow(page, "instagram");
-  await expect(accountRow(page)).toContainText(copy.line.absent.account);
-  await expect(audienceRow(page)).toContainText(
-    copy.line.absent.audienceNeedsAccount,
-  );
-  await expect(audienceRow(page).locator("a")).toHaveCount(0);
+  // Its page prepares the check: what the badge states, the gesture, the captures locked until a code (RUH line 12).
+  await expectCheckZoneAffirm(page, "fr");
   await expect(page.locator("[data-badge]")).toHaveCount(0);
   // The line with no handle offers the way to the field to fill, never the button that starts a request
   // nobody could process (L2EU-3): the link takes the focus to the field. One row opens at a time: its row opens first.
@@ -135,12 +140,8 @@ test("a creator proves the ownership of a network account in French, from the li
     .poll(() => page.evaluate(() => document.activeElement?.id))
     .toBe(fieldId);
 
-  // The profile only reads; the gesture is on « Mes vérifications », where its link leads (RUF-04).
-  await openNetworkRow(page, "instagram");
-  await expectStateReadOnly(page, "fr");
-  await page
-    .locator('[data-verification-line="instagram"] a[data-verification-hub]')
-    .click();
+  // The hub keeps its own gesture for the same request (RUF-04); visiting step 3 opened none (E14-Q2).
+  await open(page, HUB.fr);
   await expect(title(page)).toHaveText(copy.hub.title);
   await expect(
     accountRow(page).getByRole("button", {
@@ -443,11 +444,7 @@ test("a creator proves the ownership of a network account in English, from the l
   await open(page, NETWORKS_STEP.en);
   await expect(title(page)).toHaveText(enCreatorProfile.page.title);
   await openNetworkRow(page, "instagram");
-  await expect(accountRow(page)).toContainText(copy.line.absent.account);
-  await expect(audienceRow(page)).toContainText(
-    copy.line.absent.audienceNeedsAccount,
-  );
-  await expectStateReadOnly(page, "en");
+  await expectCheckZoneAffirm(page, "en");
   await open(page, `${JOURNEY.en}?network=instagram`);
   await expect(title(page)).toHaveText(
     copy.ownership.title.replace("{network}", network),
@@ -914,4 +911,146 @@ test("E14.3-T02, RUI-AX: a creator deposits the evidence of an audience in Engli
     status: "pending",
     active: 1,
   });
+});
+
+test("RUH-T9, RUH-AX: step « Réseaux » prepares the checks and one click sends them with the profile, in French: no visit opens a code, a capture without its name, a grouped refusal with the focus, then the confirmation and « Mes vérifications » (D101; F0 Q12; E03.9; E14-Q2)", async ({
+  page,
+}) => {
+  const copy = COPY.fr.own;
+  const profile = frCreatorProfile;
+  const { accountId } = await seedMember(page, {
+    role: "creator",
+    language: "fr",
+    acceptTerms: true,
+    sessions: ["chrome.windows"],
+  });
+  await seedCreatorWithoutPortfolio(page, accountId, null);
+  await depositVisuals(page, 3);
+  const MARKER = "NOM-MARQUEUR-ruh-t9";
+  // the requests a gesture opens, the sendings of the profile and anything that would carry the name of the file
+  const opened: string[] = [];
+  const submits: string[] = [];
+  const named: string[] = [];
+  page.on("request", (sent) => {
+    const path = new URL(sent.url()).pathname;
+    if (
+      sent.method() === "POST" &&
+      path === "/api/v1/me/verification/requests"
+    ) {
+      opened.push(path);
+    }
+    if (path.endsWith("/creator-profile/submit")) {
+      submits.push(sent.postData() ?? "");
+    }
+    if (`${sent.url()} ${JSON.stringify(sent.headers())}`.includes(MARKER)) {
+      named.push(path);
+    }
+  });
+
+  // The row says the check left to ask; its page, visited and reloaded, opens nothing (E14-Q2).
+  await open(page, NETWORKS_STEP.fr);
+  const row = page.locator('li[data-network-line="instagram"]').first();
+  await expectHead(row, [
+    profile.summary.complete,
+    profile.networkCheck.toRequest,
+  ]);
+  await openNetworkRow(page, "instagram");
+  await expectCheckZoneAffirm(page, "fr");
+  await reload(page);
+  await expectCheckZoneAffirm(page, "fr");
+  expect(opened).toEqual([]);
+
+  // The code is born of the gesture alone, a double click opening one request; it takes the focus.
+  await page.locator("button[data-get-code]").dblclick();
+  const zone = page.locator(
+    '[data-verification-line="instagram"][data-check-zone="code"]',
+  );
+  await expect(
+    zone.locator("[data-ownership-code] [data-code-box-value]"),
+  ).toHaveText(/^INFLUX-[2-9A-HJKMNP-Z]{8}$/);
+  await expect(
+    zone.getByRole("heading", { name: copy.ownership.code.label }),
+  ).toBeFocused();
+  expect(opened).toHaveLength(1);
+  await expect(zone.getByText(profile.networkCheck.stepSend)).toBeVisible();
+
+  // A capture, deposited on its draft, said « Capture 1 », its name never sent nor shown (S-8).
+  await zone.locator("[data-captures] input[type=file]").setInputFiles({
+    name: `${MARKER}.jpg`,
+    mimeType: "image/jpeg",
+    buffer: readFileSync(EVIDENCE_FIXTURE),
+  });
+  await expect
+    .poll(async () => (await audienceRequestsOf(accountId))[0]?.active)
+    .toBe(1);
+  expect(opened).toHaveLength(2);
+  const readyOne = selectBranch(profile.networkCheck.ready, "one").replace(
+    "#",
+    "1",
+  );
+  await expect(page.locator("[data-network-states]")).toContainText(readyOne);
+  await expectAxe(page, "networks step, code and capture, fr", WIDTHS);
+  expect(await page.content()).not.toContain(MARKER);
+
+  // « Publier »: what leaves with the profile, then one button; the code ran out meanwhile, so nothing is sent and
+  // the refusal says where, its link giving the gesture the focus (G5).
+  const [ownership] = await requestsOf(accountId);
+  const [audience] = await audienceRequestsOf(accountId);
+  await open(page, `${PROFILE.fr}?step=verifier`);
+  await expect(page.locator("[data-publish-contents]")).toContainText(readyOne);
+  const send = page.getByRole("button", { name: profile.publish.submitAll });
+  await withSql(
+    (sql) => sql`
+      update verification.ownership_codes
+         set created_at = now() - interval '3 days', expires_at = now() - interval '1 minute'
+       where request_id = ${ownership!.id}`,
+  );
+  await send.click();
+  const refused = page.locator("[data-publish-refused]");
+  await expect(refused).toBeFocused();
+  await expect(refused).toContainText(profile.publish.refused.title);
+  await expect(
+    refused.locator('[data-refused-line="instagram"]').first(),
+  ).toContainText(copy.verif.request.expired);
+  expect(submits).toHaveLength(1);
+  expect((await requestsOf(accountId))[0]?.status).toBe("draft");
+  await expectAxe(page, "my profile, grouped refusal, fr", WIDTHS);
+  await refused
+    .getByRole("link", { name: new RegExp(profile.publish.refused.fix) })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\?step=3&network=instagram$/);
+  await expect
+    .poll(() => page.evaluate(() => document.activeElement?.id ?? ""))
+    .toMatch(/^creator-network-.+-check-renew$/);
+  await page.locator(":focus").click();
+  await expect(
+    zone.locator("[data-ownership-code] [data-code-box-value]"),
+  ).toHaveText(/^INFLUX-[2-9A-HJKMNP-Z]{8}$/);
+
+  // One click, a double one included, sends the profile and its two requests in one call (G1, G2).
+  await open(page, `${PROFILE.fr}?step=verifier`);
+  await send.dblclick();
+  const sentTitle = page.locator("[data-sent-title]");
+  await expect(sentTitle).toBeFocused();
+  await expect(sentTitle).toHaveText(profile.publish.sentAll.title);
+  expect(submits).toHaveLength(2);
+  expect(
+    [
+      ...(JSON.parse(submits[1]!) as { requestIds: string[] }).requestIds,
+    ].sort(),
+  ).toEqual([ownership!.id, audience!.id].sort());
+  expect((await requestsOf(accountId))[0]?.status).toBe("pending");
+  expect((await audienceRequestsOf(accountId))[0]).toMatchObject({
+    status: "pending",
+    active: 1,
+  });
+  expect(named).toEqual([]);
+
+  // « Mes vérifications » takes the requests up.
+  await page.locator("[data-sent-all] a").click();
+  await expect(title(page)).toHaveText(copy.hub.title);
+  await expect(accountRow(page)).toContainText(
+    fixed(copy.state.requested).replace(/\s+$/, ""),
+  );
 });

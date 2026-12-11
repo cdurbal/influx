@@ -21,6 +21,7 @@ import {
 } from "@influx/contracts/creator-profile";
 import type { RelayResult } from "@influx/web-platform/relay-client";
 import type { HubRow } from "@/components/verification/verification-hub-view";
+import type { NetworkCheck } from "./network-check-view";
 
 // --- The draft of a line ---------------------------------------------------------------------
 
@@ -454,7 +455,9 @@ export type NetworkHeadStatus =
       badge: NonNullable<HubRow["badge"]>;
     }
   | { kind: "requested"; level: HeadVerificationLevel; since: string }
-  | { kind: "resume"; level: HeadVerificationLevel };
+  | { kind: "resume"; level: HeadVerificationLevel }
+  /** RUH-12 (B §7): what the network holds before the sending of a draft or refused profile, in place of `resume`. */
+  | { kind: "check"; check: NetworkCheck };
 
 /**
  * The statuses of the head of a row. `lineState` is that of `networkLineStateOf` (`null`: the line still misses
@@ -462,11 +465,14 @@ export type NetworkHeadStatus =
  * reads them, or `null` when this line does not speak for its network (the second account of a network held twice),
  * when they are still being read or when the read failed: the head then says the state of the line alone, and never
  * « not verified » for a level where nothing was asked. For a level, a request sent is said first (the latest
- * thing), else the badge that is shown, else what is to be taken up again.
+ * thing), else the badge that is shown, else what is to be taken up again. `check` (RUH-12, a profile that is sent by
+ * the one button of « Publier »): the status of the network before the sending, said last and in place of what is to
+ * be taken up again; ignored when this line does not speak for its network.
  */
 export function networkHeadStatusesOf(
   lineState: NetworkLineState,
   rows: readonly HubRow[] | null,
+  check: NetworkCheck | null = null,
 ): readonly NetworkHeadStatus[] {
   const statuses: NetworkHeadStatus[] = [
     { kind: "line", state: lineState ?? "incomplete" },
@@ -487,9 +493,15 @@ export function networkHeadStatusesOf(
       statuses.push({ kind: "requested", level, since: row.request.since });
     } else if (row.badge !== null) {
       statuses.push({ kind: "badge", level, badge: row.badge });
-    } else if (row.request !== null || row.revocation !== null) {
+    } else if (
+      check === null &&
+      (row.request !== null || row.revocation !== null)
+    ) {
       statuses.push({ kind: "resume", level });
     }
+  }
+  if (check !== null) {
+    statuses.push({ kind: "check", check });
   }
   return statuses;
 }

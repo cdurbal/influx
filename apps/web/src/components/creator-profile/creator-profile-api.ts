@@ -111,14 +111,25 @@ export function saveCreatorNetworkAudience(
 // --- Publication (commit 13): "Publier mon profil" and the switch of RG8. Neither names an account;
 // the answer of a submission lists what is still missing (07 RG4, RG90).
 
-export function submitCreatorProfile(): Promise<
-  RelayResult<SubmitCreatorProfileResponse>
-> {
-  return callRelay(
-    "POST",
-    `${PROFILE_PATH}/submit`,
-    submitCreatorProfileResponseSchema,
-  );
+/**
+ * The profile, and with it the verification requests named (RUH-12, `requestIds`: one call, one transaction, all or
+ * nothing). Without a request the call carries no body, as before (absent = none, RUH A §7).
+ */
+export function submitCreatorProfile(
+  requestIds: readonly string[] = [],
+): Promise<RelayResult<SubmitCreatorProfileResponse>> {
+  return requestIds.length === 0
+    ? callRelay(
+        "POST",
+        `${PROFILE_PATH}/submit`,
+        submitCreatorProfileResponseSchema,
+      )
+    : callRelay(
+        "POST",
+        `${PROFILE_PATH}/submit`,
+        submitCreatorProfileResponseSchema,
+        { requestIds: [...requestIds] },
+      );
 }
 
 export function saveCreatorVisibility(

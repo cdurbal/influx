@@ -34,7 +34,8 @@
     "creator-profile:preview.mode.after": "Mise en relation ouverte : pseudo, liens et chiffres exacts visibles. Jamais votre e-mail ni votre téléphone.",
     "creator-profile:preview.example": "Exemple : ce que lit une marque qui cherche la thématique « {topic} » et une audience en {country}. Ces raisons changent avec la recherche de chaque marque.",
     "creator-profile:preview.networksNote": "Les marques voient des tranches. Pseudo, liens et chiffres exacts : après la mise en relation.",
-    "creator-profile:preview.decor": "Ici, la marque garde votre profil dans une sélection privée. Dans l'aperçu, ses boutons sont inactifs."
+    "creator-profile:preview.decor": "Ici, la marque garde votre profil dans une sélection privée. Dans l'aperçu, ses boutons sont inactifs.",
+    "creator-profile:publish.refused.title": "Rien n'a été envoyé."
   },
   "en": {
     "creator-search:tooNarrow.title": "Your search is too narrow to be displayed.",
@@ -70,6 +71,7 @@
     "creator-profile:preview.mode.after": "Introduction open: handle, links and exact figures visible. Never your e-mail or your phone number.",
     "creator-profile:preview.example": "Example: what a brand reads when it searches for the topic “{topic}” and an audience in {country}. These reasons change with each brand's search.",
     "creator-profile:preview.networksNote": "Brands see ranges. Handle, links and exact figures: after an introduction.",
-    "creator-profile:preview.decor": "Here, the brand keeps your profile in a private selection. In the preview, its buttons are inactive."
+    "creator-profile:preview.decor": "Here, the brand keeps your profile in a private selection. In the preview, its buttons are inactive.",
+    "creator-profile:publish.refused.title": "Nothing has been sent."
   }
 }
