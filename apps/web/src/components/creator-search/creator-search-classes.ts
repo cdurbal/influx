@@ -280,3 +280,19 @@ export const SHORTLIST_TOOLS_CLASSES =
 /** The foot of the page: a hairline over « Gérer la sélection » (E09.2-S18). */
 export const SHORTLIST_MANAGE_CLASSES =
   "border-t-(length:--border-width-thin) border-border-default pt-2";
+
+// --- the request to the team (E09.3 and E09 §10; jalons/ruh line 08) --------------------------------------------------
+
+/** The block « Et ensuite ? » and the form of the request: the parts one under the other, 16 px apart. */
+export const REQUEST_STACK_CLASSES = "flex flex-col gap-4";
+
+/** The campaign of the request: 26 rem at most (the field width of the mockup), the whole line on a phone. */
+export const REQUEST_CAMPAIGN_CLASSES =
+  "flex w-full min-w-0 max-w-(--container-field-xl) flex-col gap-1";
+
+/** The two actions: whole and one under the other on a phone (S07), side by side from 640 px. */
+export const REQUEST_ACTIONS_CLASSES =
+  "flex flex-col gap-3 sm:flex-row sm:items-center";
+
+/** A sentence of the form or of the confirmation (S06, S09): `text-xs` in the secondary text. */
+export const REQUEST_NOTE_CLASSES = "text-xs text-text-secondary";

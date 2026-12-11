@@ -158,10 +158,18 @@
     "counter": "{count} / {max} characters",
     "submit": "Send my request",
     "sending": "Sending…",
+    "next": {
+      "title": "What happens next?",
+      "text": "Send this selection to the INFLUXX team: it will see the profiles in this selection, and your INFLUXX account manager will get back to you with a proposal."
+    },
+    "attach": "Attach this selection: {name} ({count, plural, one {# creator} other {# creators}}). Your notes stay private.",
+    "reassure": "The INFLUXX team will see the profiles in this selection; your INFLUXX account manager will get back to you with a proposal. No creator is notified.",
+    "frozen": "The attached profiles are fixed in the request: you can keep editing your selection.",
     "sent": {
       "title": "Your request has been passed to the INFLUXX team",
       "text": "The INFLUXX team will answer you by {date}.",
       "note": "This is the team's time to answer, not a guaranteed number of profiles. No creator is told.",
+      "announce": "Your request has been passed to the INFLUXX team. Answer by {date}.",
       "back": "Back to the search"
     },
     "refusal": {

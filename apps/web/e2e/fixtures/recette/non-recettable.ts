@@ -57,15 +57,11 @@ export const NON_RECETTABLE: readonly NonRecettable[] = [
       "Lot 4 (D45, D47): the states are recorded after its delivery, not before",
   },
   {
-    id: "selection-joined-to-request",
-    states: [
-      "proto-selections.html#cible-equipe",
-      "proto-selections.html#demande",
-      "proto-selections.html#demande-envoyee",
-    ],
+    id: "selection-proposed-by-the-team",
+    states: ["proto-selections.html#cible-equipe"],
     missing:
-      "E09: a request does not carry its selection (`selectionRequestBodySchema` has no `shortlistId`), and the team's selections do not show it (06b §5, E09 rows; RG61.1 to RG61.6 specified, never coded)",
+      "E09.1-S15: no rule creates a selection proposed by the INFLUXX team, so no list carries the badge « Proposée par INFLUXX » (E09-Q3, 06b §5); the request joins the brand's own selection since RUH-08",
     decision:
-      "RU-22 (E09-Q1): the joint selection is coded as a remainder of L3G before E09.3, or E09.3 ships without the join",
+      "Lot 4 (E09-Q3): the proposal of the INFLUXX team is specified with the introduction, or abandoned",
   },
 ];

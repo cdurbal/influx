@@ -158,10 +158,18 @@
     "counter": "{count} / {max} caractères",
     "submit": "Envoyer ma demande",
     "sending": "Envoi en cours…",
+    "next": {
+      "title": "Et ensuite ?",
+      "text": "Envoyez cette sélection à l'équipe INFLUXX : elle verra les profils de cette sélection, et votre commercial revient vers vous avec une proposition."
+    },
+    "attach": "Joindre cette sélection : {name} ({count, plural, one {# créateur} other {# créateurs}}). Vos notes restent privées.",
+    "reassure": "L'équipe INFLUXX verra les profils de cette sélection ; votre commercial revient vers vous avec une proposition. Aucun créateur n'est prévenu.",
+    "frozen": "Les profils joints sont figés dans la demande : vous pouvez continuer à modifier votre sélection.",
     "sent": {
       "title": "Votre demande est transmise à l'équipe INFLUXX",
       "text": "L'équipe INFLUXX vous répondra d'ici le {date}.",
       "note": "Ce délai est celui de la réponse de l'équipe, pas un nombre de profils garanti. Aucun créateur n'est prévenu.",
+      "announce": "Votre demande est transmise à l'équipe INFLUXX. Réponse d'ici le {date}.",
       "back": "Retour à la recherche"
     },
     "refusal": {

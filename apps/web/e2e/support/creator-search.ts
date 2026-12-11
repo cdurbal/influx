@@ -345,7 +345,10 @@ export async function listsOf(accountId: string): Promise<StoredList[]> {
   });
 }
 
-/** The requests for a selection of a brand as the base holds them, newest first. */
+/**
+ * The requests for a selection of a brand as the base holds them, newest first: whether a list was joined (RG61.1) and the
+ * aliases it froze at the deposit, in their order (RG61.2; the base never serves them back to the brand).
+ */
 export async function requestsOf(accountId: string): Promise<
   {
     campaignId: string | null;
@@ -354,14 +357,20 @@ export async function requestsOf(accountId: string): Promise<
     message: string | null;
     state: string;
     dueAt: Date;
+    joined: boolean;
+    frozenAliases: string[];
   }[]
 > {
   return withSql(
     (sql) => sql`
-      select campaign_id::text as "campaignId", filters, language, message, state::text as state,
-             sla_due_at as "dueAt"
-        from search.selection_requests
-       where advertiser_account_id = ${accountId}
-       order by created_at desc, id`,
+      select r.campaign_id::text as "campaignId", r.filters, r.language, r.message, r.state::text as state,
+             r.sla_due_at as "dueAt", r.selection_joined as joined,
+             coalesce(array_agg(p.alias order by c.position) filter (where p.alias is not null), '{}') as "frozenAliases"
+        from search.selection_requests r
+        left join search.selection_request_creators c on c.request_id = r.id
+        left join profiles.creator_public_profiles p on p.account_id = c.creator_account_id
+       where r.advertiser_account_id = ${accountId}
+       group by r.id
+       order by r.created_at desc, r.id`,
   );
 }

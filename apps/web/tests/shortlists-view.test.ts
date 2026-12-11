@@ -45,6 +45,7 @@ import {
   detailReducer,
   INITIAL_DETAIL,
   INITIAL_SELECTION,
+  joinableListOf,
   lastAddedOf,
   listOf,
   listThumbsOf,
@@ -61,6 +62,7 @@ import {
   profileViewOf,
   PROFILE_VISUALS_SHOWN,
   requestBodyOf,
+  requestCampaignOf,
   requestHref,
   searchHref,
   selectionFailureOf,
@@ -307,9 +309,10 @@ describe("L3F-T11: what is typed, checked before it leaves (RG51, RG61)", () => 
       filters: { F1: "beauty", F3: ["instagram"] },
       campaignId: CAMPAIGN,
       message: null,
+      shortlistId: null,
     });
     expect(Object.keys(body).sort()).toEqual(
-      ["campaignId", "filters", "message"].sort(),
+      ["campaignId", "filters", "message", "shortlistId"].sort(),
     );
     // the contract takes it as it is: a closed entry
     expect(selectionRequestBodySchema.safeParse(body).success).toBe(true);
@@ -317,7 +320,48 @@ describe("L3F-T11: what is typed, checked before it leaves (RG51, RG61)", () => 
       filters: {},
       campaignId: null,
       message: "besoin",
+      shortlistId: null,
     });
+  });
+
+  it("joins one list by its identifier, never an alias nor a name (RG61.1, RG61.2, CA39.5)", () => {
+    const body = requestBodyOf({}, null, "besoin", LIST_A);
+    expect(body).toEqual({
+      filters: {},
+      campaignId: null,
+      message: "besoin",
+      shortlistId: LIST_A,
+    });
+    expect(selectionRequestBodySchema.safeParse(body).success).toBe(true);
+    // the entry stays closed: a list of aliases, or a name, is a 400 of the contract
+    expect(
+      selectionRequestBodySchema.safeParse({ ...body, aliases: ["a"] }).success,
+    ).toBe(false);
+    expect(
+      selectionRequestBodySchema.safeParse({ ...body, shortlistName: "x" })
+        .success,
+    ).toBe(false);
+  });
+
+  it("offers the list of the address only when it is the brand's own and holds a creator (E09-Q8, E09-Q9)", () => {
+    const lists = [list(LIST_A, "Cuisine", 3), list(LIST_B, "Vide", 0)];
+    expect(joinableListOf(lists, LIST_A)).toEqual({
+      id: LIST_A,
+      name: "Cuisine",
+      count: 3,
+    });
+    expect(joinableListOf(lists, LIST_B)).toBeNull();
+    expect(joinableListOf(lists, ID("c"))).toBeNull();
+    expect(joinableListOf(lists, null)).toBeNull();
+    expect(joinableListOf([], LIST_A)).toBeNull();
+  });
+
+  it("starts the campaign with the address's, else the list's when the brand's campaigns hold it (E09.3-CA03)", () => {
+    expect(requestCampaignOf(CAMPAIGN, ID("d"), [ID("d")])).toBe(CAMPAIGN);
+    expect(requestCampaignOf(null, ID("d"), null)).toBe(ID("d"));
+    expect(requestCampaignOf(null, ID("d"), [ID("d"), ID("e")])).toBe(ID("d"));
+    expect(requestCampaignOf(null, ID("d"), [ID("e")])).toBeNull();
+    expect(requestCampaignOf(null, null, [ID("e")])).toBeNull();
   });
 
   it("tells the day the team answers by, in the reader's language, as a date and never as a promise", () => {

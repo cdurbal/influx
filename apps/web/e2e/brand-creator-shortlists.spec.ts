@@ -8,8 +8,9 @@
 // addition and the panel of a new one, jalons/ruh line 06, E09.1-T01 to T03; in French at 375 px, a profile without a visual), builds a list from
 // its cards and manages it (French, 375 px, axe: the hearts of the photo cards and the bar « Ma sélection » above the
 // bottom bar, jalons/ruh line 03, E02.1-T04, T05, RUH-T3; the page of its lists, its
-// page: rename, attach to a campaign, note, remove, delete) and asks the INFLUXX team for a selection with the search
-// CLOSED (French, 375 px: the criteria and the campaign taken back, a delay named, never a promise). The brand, its
+// page: rename, attach to a campaign, note, then « Et ensuite ? » sends the selection to the INFLUXX team (joined, unticked,
+// kept draft, a doubled press one call, the page of the request with its `list`, an empty list), remove, delete) and asks
+// the INFLUXX team for a selection with the search CLOSED (French, 375 px: the criteria and the campaign taken back, a delay named, never a promise). The brand, its
 // creators, the visuals, the switch and the campaign are written by the base and the API's own doors (the decisions
 // are not under test); the texts are the locale files', never copies. No amount anywhere. Budget 13 s.
 import enCreatorProfile from "@/locales/en/creator-profile.json" with { type: "json" };
@@ -761,6 +762,155 @@ test("E01.1-T04, E01.1-CA12: L3F-E2: the panel sticks above the bottom bar, the 
     expect(noteWrites).toHaveLength(1);
     await expectNoAxeViolation(page, "shortlist, fr, 375", { wcag22: true });
 
+    // E09.3-T01, T02, RUH-T3, RUH-T5, RUH-T6: « Et ensuite ? » at the foot of the list. At rest, a sentence (frozen) and
+    // the one action; opened by the keyboard, the focus is on the box of the selection (ticked by default, S03), the
+    // campaign of the list is chosen, the sentence of RG61.6 is read; « Annuler » folds it, keeps the draft and gives
+    // the focus back (E09-Q12); a doubled press is one call whose body names the list by its identifier and no alias
+    const listId = /\/selections\/([0-9a-f-]{36})$/.exec(page.url())?.[1] ?? "";
+    expect(listId).not.toBe("");
+    const asks: unknown[] = [];
+    page.on("request", (request) => {
+      if (
+        request.method() === "POST" &&
+        request.url().endsWith("/v1/me/selection-requests")
+      ) {
+        asks.push(request.postDataJSON());
+      }
+    });
+    const next = main.locator("[data-request-block]");
+    await expect(
+      next.getByRole("heading", { name: copy.selectionRequest.next.title }),
+    ).toBeVisible();
+    await expect(next).toContainText(copy.selectionRequest.next.text);
+    const openAsk = next.locator("[data-open-request]");
+    await expect(openAsk).toHaveText(copy.request.link);
+    await openAsk.focus();
+    await openAsk.press("Enter");
+    const attach = next.locator("[data-attach-selection]");
+    await expect(attach).toBeFocused();
+    await expect(attach).toBeChecked();
+    await expect(
+      next.getByText(
+        "Joindre cette sélection : Rentrée beauté (2 créateurs). Vos notes restent privées.",
+        { exact: true },
+      ),
+    ).toBeVisible();
+    await expect(next.getByLabel(copy.selectionRequest.campaign)).toHaveValue(
+      campaignId,
+    );
+    await expect(next.locator("[data-request-reassure]")).toHaveText(
+      copy.selectionRequest.reassure,
+    );
+    await expect(
+      next.getByText(copy.selectionRequest.messageHelp),
+    ).toBeVisible();
+    const ask = "Des profils cuisine, un ton posé.";
+    await next.getByLabel(copy.selectionRequest.message).fill(ask);
+    await expectNoAxeViolation(page, "shortlist request, fr, 375", {
+      wcag22: true,
+    });
+    await next.locator("[data-cancel-request]").click();
+    await expect(openAsk).toBeFocused();
+    await expect(next.locator("[data-send-request]")).toHaveCount(0);
+    await openAsk.click();
+    await expect(next.getByLabel(copy.selectionRequest.message)).toHaveValue(
+      ask,
+    );
+    await next.locator("[data-send-request]").dblclick();
+    await expect(next.locator("[data-request-sent]")).toBeFocused();
+    await expect(next.locator("[data-request-sent]")).toHaveText(
+      copy.selectionRequest.sent.title,
+    );
+    expect(asks).toEqual([
+      { filters: {}, campaignId, message: ask, shortlistId: listId },
+    ]);
+    const [sentJoined] = await requestsOf(brand.accountId);
+    expect(sentJoined).toMatchObject({
+      campaignId,
+      filters: {},
+      message: ask,
+      joined: true,
+    });
+    expect([...(sentJoined?.frozenAliases ?? [])].sort()).toEqual(
+      [first?.alias, second?.alias].sort(),
+    );
+    const answerDay = new Intl.DateTimeFormat("fr", {
+      dateStyle: "long",
+    }).format(sentJoined?.dueAt);
+    await expect(
+      next.getByText(
+        copy.selectionRequest.sent.text.replace("{date}", answerDay),
+      ),
+    ).toBeVisible();
+    await expect(next.getByText(copy.selectionRequest.sent.note)).toBeVisible();
+    await expect(next.locator("[data-request-frozen]")).toHaveText(
+      copy.selectionRequest.frozen,
+    );
+    await expect(page.locator("[data-announcer]")).toHaveText(
+      copy.selectionRequest.sent.announce.replace("{date}", answerDay),
+    );
+    await expect(next.locator("[data-open-request]")).toHaveCount(0);
+    await expectNoAxeViolation(page, "shortlist request sent, fr, 375", {
+      wcag22: true,
+    });
+
+    // E09.3-T02: the same list asked again, the box unticked: the request goes without the selection, and the sentence
+    // of the box no longer speaks of its profiles (the neutral one of the page is read instead)
+    await open(page, listUrl);
+    await expect(items).toHaveCount(2);
+    await next.locator("[data-open-request]").click();
+    await attach.uncheck();
+    await expect(next.locator("[data-request-reassure]")).toHaveText(
+      copy.selectionRequest.explain,
+    );
+    await next.locator("[data-send-request]").click();
+    await expect(next.locator("[data-request-sent]")).toBeFocused();
+    await expect(next.locator("[data-request-frozen]")).toHaveCount(0);
+    expect(asks.at(-1)).toEqual({
+      filters: {},
+      campaignId,
+      message: null,
+      shortlistId: null,
+    });
+    expect((await requestsOf(brand.accountId))[0]).toMatchObject({
+      joined: false,
+      frozenAliases: [],
+    });
+
+    // E09.3-T01, E09-Q9, RUH-T3: the page of the request, opened from the list (`list` in its address): one box, ticked,
+    // for the selection the brand read; the body carries its identifier, the criteria none; the confirmation is the
+    // page's own, with the sentence of the fixed profiles
+    await open(page, `/fr/createurs/demande-de-selection?list=${listId}`);
+    const joinBox = main.locator("[data-attach-selection]");
+    await expect(joinBox).toBeChecked();
+    await expect(main.locator("[data-request-criteria]")).toHaveCount(0);
+    await expectNoAxeViolation(page, "selection request with a list, fr, 375", {
+      wcag22: true,
+    });
+    await main.locator("[data-send-request]").click();
+    await expect(main.locator("[data-request-sent]")).toBeFocused();
+    await expect(main.locator("[data-request-frozen]")).toHaveText(
+      copy.selectionRequest.frozen,
+    );
+    expect(asks.at(-1)).toEqual({
+      filters: {},
+      campaignId: null,
+      message: null,
+      shortlistId: listId,
+    });
+    expect((await requestsOf(brand.accountId))[0]).toMatchObject({
+      joined: true,
+    });
+    // a list that is not the brand's own is not offered: the request goes without (CA39.5)
+    await open(
+      page,
+      "/fr/createurs/demande-de-selection?list=00000000-0000-4000-8000-000000000000",
+    );
+    await expect(main.locator("[data-send-request]")).toBeVisible();
+    await expect(main.locator("[data-attach-selection]")).toHaveCount(0);
+    await open(page, listUrl);
+    await expect(items).toHaveCount(2);
+
     // E09.2-T04: one creator taken out by its heart (the card fades out after the answer), the other stays and takes the
     // focus; the region says it; then the list deleted after the fold, the button and a confirmation that no one is told
     await main
@@ -775,6 +925,25 @@ test("E01.1-T04, E01.1-CA12: L3F-E2: the panel sticks above the bottom bar, the 
     ).toBeFocused();
     const [emptied] = await listsOf(brand.accountId);
     expect(emptied?.aliases).toEqual([first?.alias]);
+
+    // E09.3-T02, E09-Q8: the last creator out, the list is empty: the request is still possible, with no box to tick, a
+    // sentence that does not speak of profiles, and a body without a list; the profiles joined before stay fixed (RG61.2)
+    await main
+      .locator(`[data-remove-item="${first?.alias}"] [data-photo-heart]`)
+      .click();
+    await expect(main.locator('[data-state="no_items"]')).toBeVisible();
+    await expect(next).toContainText(copy.selectionRequest.explain);
+    await next.locator("[data-open-request]").click();
+    await expect(next.locator("[data-attach-selection]")).toHaveCount(0);
+    await expect(next.getByLabel(copy.selectionRequest.campaign)).toBeFocused();
+    await next.locator("[data-send-request]").click();
+    await expect(next.locator("[data-request-sent]")).toBeFocused();
+    await expect(next.locator("[data-request-frozen]")).toHaveCount(0);
+    expect(asks.at(-1)).toMatchObject({ shortlistId: null });
+    expect(asks).toHaveLength(4);
+    const afterwards = await requestsOf(brand.accountId);
+    expect(afterwards[0]).toMatchObject({ joined: false, frozenAliases: [] });
+    expect(afterwards[1]?.frozenAliases).toHaveLength(2);
     await main.getByText(copy.list.manage).click();
     await main.locator("[data-delete-list]").click();
     await expect(main.locator("[data-delete-confirm]")).toHaveText(
@@ -811,6 +980,15 @@ test("L3F-E2: the request for a selection takes the criteria and the campaign ba
       `/fr/createurs/demande-de-selection?F6=${PROFILE_COUNTRY}&campaign=${campaignId}`,
     );
     const main = page.locator("main");
+    const calls: unknown[] = [];
+    page.on("request", (request) => {
+      if (
+        request.method() === "POST" &&
+        request.url().endsWith("/v1/me/selection-requests")
+      ) {
+        calls.push(request.postDataJSON());
+      }
+    });
     await expect(title(page)).toHaveText(copy.selectionRequest.title);
     // the criteria of the search come back, the campaign is chosen, nothing asks for a contact
     await expect(main.locator("[data-request-criteria] li")).toHaveCount(1);
@@ -826,7 +1004,9 @@ test("L3F-E2: the request for a selection takes the criteria and the campaign ba
     await main
       .getByLabel(copy.selectionRequest.message)
       .fill("Des profils animaliers, un ton posé, pour septembre.");
-    await main.locator("[data-send-request]").click();
+    // no `list` in the address: no box to tick, nothing read of the lists (E09-Q9)
+    await expect(main.locator("[data-attach-selection]")).toHaveCount(0);
+    await main.locator("[data-send-request]").dblclick();
 
     // the confirmation names the day the team answers by, the one the base fixed, and promises no result
     await expect(main.locator("[data-request-sent]")).toHaveText(
@@ -841,7 +1021,17 @@ test("L3F-E2: the request for a selection takes the criteria and the campaign ba
       language: "fr",
       message: "Des profils animaliers, un ton posé, pour septembre.",
       state: "open",
+      joined: false,
     });
+    // RUH-T3: a doubled press is one call, the body is closed and names no list
+    expect(calls).toEqual([
+      {
+        filters: { F6: { country: PROFILE_COUNTRY } },
+        campaignId,
+        message: "Des profils animaliers, un ton posé, pour septembre.",
+        shortlistId: null,
+      },
+    ]);
     const day = new Intl.DateTimeFormat("fr", { dateStyle: "long" }).format(
       stored?.dueAt,
     );
@@ -852,5 +1042,24 @@ test("L3F-E2: the request for a selection takes the criteria and the campaign ba
     await expect(
       main.getByRole("button", { name: /introduc|mise en relation/i }),
     ).toHaveCount(0);
+
+    // RUH-AX: the page of the request again, in English at 1 440 px, its form and its confirmation (the same component
+    // as the block of a selection, whose own axe runs in French at 375 px)
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await open(page, `/en/creators/selection-request?F6=${PROFILE_COUNTRY}`);
+    await expect(main.locator("[data-send-request]")).toBeVisible();
+    await expect(
+      main.getByText(enCreatorSearch.selectionRequest.messageHelp),
+    ).toBeVisible();
+    await expectNoAxeViolation(page, "selection request, en, 1440", {
+      wcag22: true,
+    });
+    await main.locator("[data-send-request]").click();
+    await expect(main.locator("[data-request-sent]")).toHaveText(
+      enCreatorSearch.selectionRequest.sent.title,
+    );
+    await expectNoAxeViolation(page, "selection request sent, en, 1440", {
+      wcag22: true,
+    });
   });
 });

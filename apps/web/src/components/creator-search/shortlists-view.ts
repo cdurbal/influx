@@ -135,13 +135,55 @@ export function messageProblemOf(raw: string): "too_long" | null {
     : null;
 }
 
-/** The body of a request for a selection (RG61): every criterion of the search, its campaign, the message. Nothing else. */
+/**
+ * The body of a request for a selection (RG61): every criterion of the search, its campaign, the message and the one
+ * list joined (RG61.1, RG61.2): its identifier as the brand's own read gave it, `null` without one, never a list of
+ * aliases nor the name of a list (CA39.5). Nothing else.
+ */
 export function requestBodyOf(
   filters: CreatorSearchFilters,
   campaignId: string | null,
   message: string,
+  shortlistId: string | null = null,
 ): SelectionRequestBody {
-  return { filters, campaignId, message: messageOf(message) };
+  return { filters, campaignId, message: messageOf(message), shortlistId };
+}
+
+/** The list a request may join, as the form tells it: what the brand read, never an alias (RG61.1, E09-Q9). */
+export type JoinableList = { id: string; name: string; count: number };
+
+/**
+ * The list the request of a page joins (E09-Q9): the one of the address, when it is one of the brand's own and it
+ * holds a creator. Without `list`, with a list unknown or of another brand, or with an empty one: none, the request
+ * goes without a selection (E09-Q8). The front sends only an identifier it has read at the brand's.
+ */
+export function joinableListOf(
+  lists: readonly ShortlistSummary[],
+  listId: string | null,
+): JoinableList | null {
+  if (listId === null) {
+    return null;
+  }
+  const found = lists.find((list) => list.id === listId);
+  return found === undefined || found.count === 0
+    ? null
+    : { id: found.id, name: found.name, count: found.count };
+}
+
+/**
+ * The campaign a request starts with: the one asked for (the address), else the one of the joined list (E09.3-CA03),
+ * the latter dropped when the brand's campaigns are read and do not hold it (the base refuses a campaign that is not
+ * admitted: 404).
+ */
+export function requestCampaignOf(
+  asked: string | null,
+  ofList: string | null,
+  admitted: readonly string[] | null,
+): string | null {
+  if (asked !== null || ofList === null) {
+    return asked;
+  }
+  return admitted === null || admitted.includes(ofList) ? ofList : null;
 }
 
 /**

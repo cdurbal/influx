@@ -3,8 +3,9 @@
 // One of the brand's private lists (E09.2; docs/mvp/10 RG51, RG63, RG65; 17 §4.9; D38, D45; jalons/ruh line 07): its name and
 // its campaign edited in place (C55: each a complete `PUT`, the name AND the campaign), its creators as the photo cards of
 // the search (C31, one visual, the heart that removes) or, from 768 px, as a comparison table (C54), and for each one the
-// brand's own note, saved as it is typed and read by nobody else. The list can be deleted, after two gestures and a
-// sentence that says nothing reaches a creator. There is no « tout sélectionner », no export and no action of introduction
+// brand's own note, saved as it is typed and read by nobody else. « Et ensuite ? » sends the list to the INFLUXX team
+// (E09.3, jalons/ruh line 08). The list can be deleted, after two gestures and a sentence that says nothing reaches a
+// creator. There is no « tout sélectionner », no export and no action of introduction
 // (RG55, RG63). A list of another brand, and an unknown one, are one answer: « cette sélection n'existe pas » (CA49). The
 // page of a brand: any other role finds no such page.
 import type { ShortlistItem } from "@influx/contracts/shortlists";
@@ -62,6 +63,7 @@ import {
   itemMediaOf,
   type ComparisonRowView,
 } from "./shortlist-detail-view";
+import { SelectionRequestBlock } from "./SelectionRequestBlock";
 import { ShortlistNote } from "./ShortlistNote";
 import {
   campaignTitleOf,
@@ -311,6 +313,12 @@ function ShortlistView({ id }: { id: string }) {
               listId={id}
               items={ready.items}
               detail={detail}
+              onSignedOut={onSignedOut}
+            />
+            <SelectionRequestBlock
+              list={ready.list}
+              creatorCount={ready.items.length}
+              campaigns={campaigns.state}
               onSignedOut={onSignedOut}
             />
             <DeleteList

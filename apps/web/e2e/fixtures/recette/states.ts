@@ -196,6 +196,8 @@ const BY_FILE: Readonly<Record<string, Readonly<Record<string, StateRecipe>>>> =
       "liste-vide": data("brand-bare"),
       selection: gesture("brand-search"),
       tableau: gesture("brand-search"),
+      demande: gesture("brand-search"),
+      "demande-envoyee": gesture("brand-search"),
     },
     "proto-verifications.html": {
       hub: data("creator-verification"),
@@ -213,7 +215,7 @@ const BY_FILE: Readonly<Record<string, Readonly<Record<string, StateRecipe>>>> =
     },
   };
 
-/** The creatable states, by key: 135 of the 147 (the 12 others are in `non-recettable.ts`). */
+/** The creatable states, by key: 137 of the 147 (the 10 others are in `non-recettable.ts`). */
 export const STATE_RECIPES: Readonly<Record<StateKey, StateRecipe>> =
   Object.fromEntries(
     Object.entries(BY_FILE).flatMap(([file, states]) =>

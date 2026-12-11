@@ -25,7 +25,11 @@
     "creator-search:profile.bar.private": "Privé : aucun créateur prévenu",
     "creator-search:lists.private": "Privées : aucun créateur n'est prévenu et rien ne sort d'INFLUXX.",
     "creator-search:list.summary": "{count, plural, =0 {Aucun créateur} one {# créateur} other {# créateurs}} · privée : aucun créateur n'est prévenu, vos notes ne sont lues que par vous.",
-    "creator-search:list.note.help": "Lue par vous seul. Laissez vide pour effacer la note."
+    "creator-search:list.note.help": "Lue par vous seul. Laissez vide pour effacer la note.",
+    "creator-search:selectionRequest.next.text": "Envoyez cette sélection à l'équipe INFLUXX : elle verra les profils de cette sélection, et votre commercial revient vers vous avec une proposition.",
+    "creator-search:selectionRequest.attach": "Joindre cette sélection : {name} ({count, plural, one {# créateur} other {# créateurs}}). Vos notes restent privées.",
+    "creator-search:selectionRequest.reassure": "L'équipe INFLUXX verra les profils de cette sélection ; votre commercial revient vers vous avec une proposition. Aucun créateur n'est prévenu.",
+    "creator-search:selectionRequest.frozen": "Les profils joints sont figés dans la demande : vous pouvez continuer à modifier votre sélection."
   },
   "en": {
     "creator-search:tooNarrow.title": "Your search is too narrow to be displayed.",
@@ -52,6 +56,10 @@
     "creator-search:profile.bar.private": "Private: no creator is told",
     "creator-search:lists.private": "Private: no creator is told and nothing leaves INFLUXX.",
     "creator-search:list.summary": "{count, plural, =0 {No creator} one {# creator} other {# creators}} · private: no creator is told, only you read your notes.",
-    "creator-search:list.note.help": "Only you read it. Leave empty to clear the note."
+    "creator-search:list.note.help": "Only you read it. Leave empty to clear the note.",
+    "creator-search:selectionRequest.next.text": "Send this selection to the INFLUXX team: it will see the profiles in this selection, and your INFLUXX account manager will get back to you with a proposal.",
+    "creator-search:selectionRequest.attach": "Attach this selection: {name} ({count, plural, one {# creator} other {# creators}}). Your notes stay private.",
+    "creator-search:selectionRequest.reassure": "The INFLUXX team will see the profiles in this selection; your INFLUXX account manager will get back to you with a proposal. No creator is notified.",
+    "creator-search:selectionRequest.frozen": "The attached profiles are fixed in the request: you can keep editing your selection."
   }
 }
