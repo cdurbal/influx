@@ -25,6 +25,7 @@
 | 11 | 11.md | commit | opus | xhigh | dev-react-node | fait | 0344 : porte groupée tout ou rien ; audience hors file 4 avant la propriété ; issue différée (libérée ou close, profil en brouillon) ; file 2 ouverte au badge |
 | 11b | 11b.md | commit | sonnet | high | dev-react-node | fait | Réseaux en liste de lignes-liens, page ?step=3&network=code, résolution pure ; 3 clés FR/EN ; visuels E03.3/E03.8 non ré-accordés (E2E_VISUAL=app non lancé) |
 | 12 | 12.md | commit | opus | high | dev-react-node | fait | Code au geste et captures sur la page du réseau, statut par ligne ; « Publier » envoie tout en un appel, refus groupé avec focus ; EC-RUH-12-1 à 4 |
+| R1 | recette-fondateur-1.md | fix | opus | high | dev-react-node | à faire | Recette du fondateur n° 1 : aperçu E15.1 recopié sur proto-apercu.html (ordre du fondateur : la maquette est la vérité) ; doute = arrêt fondateur |
 | U | ux.md | ux | sonnet | high | expert-ux | à faire | |
 | F1 | F1.md | fondateur | — | — | fondateur | à faire | |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
