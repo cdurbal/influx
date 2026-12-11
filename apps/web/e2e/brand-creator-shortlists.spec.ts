@@ -754,6 +754,14 @@ test("E01.1-T04, E01.1-CA12: L3F-E2: the panel sticks above the bottom bar, the 
     await expect(main.locator("[data-key-figures-of]")).toContainText(
       copy.profile.metrics.followers,
     );
+    // the selection of the brand is read after the page is drawn: its hearts are disabled (grey) until then, then held
+    // and lit by a transition. Axe reads the colours as drawn at one instant, so it waits for the settled heart, whose
+    // final colours it measures (CI found it mid-way: `color-contrast` on `.bg-action-primary-bg`).
+    const profileHeart = page.locator(
+      "[data-profile-bar] [data-add-to-selection-mirror]",
+    );
+    await expect(profileHeart).toHaveAttribute("data-held", "yes");
+    await expect(profileHeart).not.toHaveAttribute("aria-disabled", "true");
     await expectNoAxeViolation(page, "anonymous profile, fr, 375", {
       wcag22: true,
     });
