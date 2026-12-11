@@ -20,7 +20,7 @@
 | A2 | A2.md | arbitrage | opus | xhigh | architecte | fait | `published_at` en `firstPublishedMonth` (YYYY-MM UTC, calculé en SQL), couche A, carte = profil ; 0343 sans GRANT ; la 11 en 0344 (EC-37) |
 | S2 | S2.md | arbitrage | opus | xhigh | expert-cybersecurite | fait | Accepté sous conditions : mois UTC (ni jour ni durée), ni facette ni tri ; pastille aria-hidden d'aspect unique, en tête ; RUH-T2 réécrite ; I-4 + 09b, 09c |
 | 09c | 09c.md | commit | opus | high | dev-react-node | fait | `firstPublishedMonth` (YYYY-MM UTC, SQL) servi carte, profil, sélection, aperçu, agent ; 0343 sans GRANT ; clé au corps de recherche : 400 ; non affiché |
-| 09b | 09b.md | commit | opus | high | dev-react-node | à faire | Après 09c. Fondateur 2026-12-11 : badge icône + « Profil vérifié », date gardée ; pastille de l'alias ; « Sur INFLUXX depuis » servi |
+| 09b | 09b.md | commit | opus | high | dev-react-node | fait | D102 ; icône « Profil vérifié » nommée avec le badge daté (C31, E02b, E15) ; pastille aria-hidden d'un aspect ; mois servi UTC en `time` ; RUH-T2 réécrite |
 | 10 | 10.md | commit | sonnet | high | dev-react-node | à faire | Si F0 Q5 = a, sinon ignoré |
 | 11 | 11.md | commit | opus | xhigh | dev-react-node | à faire | Demande groupée, base et API (F0 Q12) |
 | 11b | 11b.md | commit | sonnet | high | dev-react-node | à faire | Réseaux en pages (D100), avant 12 |

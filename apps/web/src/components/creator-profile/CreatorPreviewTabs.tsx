@@ -29,9 +29,11 @@ import {
   PROFILE_GALLERY_CLASSES,
   PROFILE_HEAD_CLASSES,
   PROFILE_LINE_ICON_CLASSES,
-  PROFILE_NAME_CLASSES,
 } from "@/components/creator-search/creator-search-classes";
-import { ProfileBody } from "@/components/creator-search/ProfileBody";
+import {
+  ProfileBody,
+  ProfileName,
+} from "@/components/creator-search/ProfileBody";
 import { profileGalleryOf } from "@/components/creator-search/shortlists-view";
 import { useSearchLabels } from "@/components/creator-search/use-search-labels";
 import { MediaGallery } from "@/components/member/ui/MediaGallery";
@@ -276,7 +278,7 @@ export function CreatorPreviewTabs({
                         </h2>
                         {edit?.presentation}
                       </div>
-                      <p className={PROFILE_NAME_CLASSES}>{view.name}</p>
+                      <ProfileName view={view} />
                       <p
                         data-preview-mode={tab}
                         className={PROFILE_ANONYMOUS_CLASSES}

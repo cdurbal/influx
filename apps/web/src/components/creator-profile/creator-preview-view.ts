@@ -36,6 +36,8 @@ export type PreviewLabels = {
   country: (code: string) => string;
   language: (code: string) => string;
   date: (iso: string) => string;
+  /** A month served as "YYYY-MM" (S2 §1), its long month and its year, told in UTC: never a day (RUH-09b). */
+  month: (yearMonth: string) => string;
   count: (value: number) => string;
 };
 

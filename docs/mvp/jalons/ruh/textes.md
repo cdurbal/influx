@@ -317,7 +317,7 @@ Statuts en mots avec icône neutre, jamais `badge-check` ni bleu (B §7). Messag
 
 ## Maquettes non reprises
 Déjà arbitrées (P, M, B, S) ; aucun de ces textes n'est écrit :
-- « Profil vérifié » (E02.1-S24, E02b.1-S03, E09.2-S12) : `08` RG13 (aucun badge global) ; le badge est le libellé daté `ve:verif.badge.*` (icône seule sur la carte photo, nom accessible daté).
+- « Profil vérifié » (E02.1-S24, E02b.1-S03, E09.2-S12) : `08` RG13 (aucun badge global) ; le badge est le libellé daté `ve:verif.badge.*` (icône seule sur la carte photo, nom accessible daté). *Annulé par D102 (fondateur, 2026-12-11, RUH-09b) :* clés neuves non gelées `cs:profile.verified` (« Profil vérifié » / « Verified profile », nom de l'icône suivi du badge daté) et `cs:profile.onInfluxxSince` (« Sur INFLUXX depuis {month} » / « On INFLUXX since {month} », mois servi, UTC) ; libellé au juriste (D34) avant `production`.
 - « Nouveau profil » (E02.1-S19) : « Profil récent » (RG45.2) ; « Disponible sous 2 semaines » : valeurs en vigueur `cp:offer.availability.*` (RU-30).
 - « Part : 10 % et plus ; 30 % et plus » (E02.1-S41) : faux (M §1), `cp:preview.share.{ge_80,50_80,lt_50}` ; « 1–10 k », « 200–499 », « Tous les jours » : tranches de `reference.*` (M §2).
 - « Sur INFLUXX depuis {mois} » (E02b.1-S17) : date d'inscription exclue (E02b-Q5). « Audience vérifiée {réseau} » sans date (S13) : libellé daté.

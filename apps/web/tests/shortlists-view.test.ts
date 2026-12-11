@@ -123,6 +123,7 @@ function labelsOf(profile: Json, search: Json): SearchLabels {
     country: (code) => `country:${code}`,
     language: (code) => `language:${code}`,
     date: (iso) => `date:${iso.slice(0, 10)}`,
+    month: (yearMonth) => `month:${yearMonth}`,
     count: (value) => `n${value}`,
   };
   return {
@@ -793,10 +794,60 @@ describe("RUH-04: the anonymous profile, its head, gallery and figures (E02b.1, 
         enCreatorProfile.experience["6_20"],
       ),
     );
-    // nothing of an initial, of an avatar or of a date of sign-up exists in the view
+    // Replaced assertion (D102, S2 §4, RUH-T2 new form): the view holds the pastille of the two first characters of the
+    // alias, once, and the month of the first publication as served, never its day nor a date of sign-up
+    expect(view.pastille).toBe("7K");
+    expect(view.since).toEqual({
+      text: "Sur INFLUXX depuis month:2026-11",
+      month: "2026-11",
+    });
     const written = JSON.stringify(view);
-    expect(written).not.toMatch(/depuis|since|Sur INFLUXX/i);
-    expect(written).not.toContain('"7K"');
+    expect(written.split('"7K"')).toHaveLength(2);
+    expect(written).not.toMatch(/date d'inscription|sign-up|signed up/i);
+  });
+
+  it("D102: « Profil vérifié » beside the alias, named with the dated badge of the main line, its highest level; none without a badge on that line; the month of a profile never published is not written", () => {
+    const view = profileViewOf(fullProfileOf(null), FR_ICU);
+    expect(view.verified).toBe(
+      "Profil vérifié · Audience vérifiée — network:instagram, le date:2026-11-22",
+    );
+    expect(profileViewOf(fullProfileOf(null), EN_ICU).verified).toBe(
+      "Verified profile · Audience verified — network:instagram, on date:2026-11-22",
+    );
+    expect(profileViewOf(fullProfileOf(null), EN_ICU).since?.text).toBe(
+      "On INFLUXX since month:2026-11",
+    );
+    const plain = fullProfileOf(null);
+    const [primary, other] = plain.creator.networks;
+    if (primary === undefined || other === undefined) {
+      throw new Error("two lines were built");
+    }
+    // a badge of another line is not the profile's mark (07 RG53)
+    const unmarked = profileViewOf(
+      {
+        ...plain,
+        creator: {
+          ...plain.creator,
+          firstPublishedMonth: null,
+          networks: [
+            { ...primary, badges: [] },
+            {
+              ...other,
+              badges: [
+                {
+                  level: "account_verified",
+                  since: "2026-11-01T09:00:00.000Z",
+                },
+              ],
+            },
+          ],
+        },
+      },
+      FR_ICU,
+    );
+    expect(unmarked.verified).toBeNull();
+    expect(unmarked.since).toBeNull();
+    expect(unmarked.pastille).toBe("7K");
   });
 
   it("E02b.1-T04: the key figures of the main line, the badge dated in words with the help of RG7 or the sentence of RG10, then the three figures in their order (D61, RG113)", () => {

@@ -146,10 +146,14 @@ export async function refuseRevisionAsAgent(
   });
 }
 
-/** The publication as an agent's decision leaves it: published for the first time, the main line listed. */
+/**
+ * The publication as an agent's decision leaves it: published for the first time (now, or at `publishedAt`, an instant
+ * a case seeds alone of its day, RUH-T2), the main line listed.
+ */
 export async function publishProfileAsAgent(
   accountId: string,
   agentId: string,
+  publishedAt?: string,
 ): Promise<void> {
   await withSql(async (sql) => {
     await sql`
@@ -158,7 +162,9 @@ export async function publishProfileAsAgent(
              internal_comment = 'INTERNAL-NOTE-L2G-13', closed_at = now()
        where account_id = ${accountId} and state = 'open'`;
     await sql`
-      update profiles.creator_public_profiles set status = 'published', published_at = now()
+      update profiles.creator_public_profiles
+         set status = 'published',
+             published_at = coalesce(${publishedAt ?? null}::timestamptz, now())
        where account_id = ${accountId}`;
     await sql`
       update profiles.creator_public_networks set listed_at = now()

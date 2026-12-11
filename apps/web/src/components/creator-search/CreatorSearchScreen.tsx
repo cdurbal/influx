@@ -939,7 +939,9 @@ function ResultCard({
             : { label: view.label.text, tone: view.label.tone }
         }
         name={view.name}
-        verified={view.verified === null ? undefined : { label: view.verified }}
+        verified={
+          view.verifiedName === null ? undefined : { label: view.verifiedName }
+        }
         lines={lines}
         why={
           <span data-reasons="">

@@ -194,6 +194,8 @@ test("L3F-E1: the results come as cards with their reasons, the sort and the cri
     for (const creator of creators) {
       expect(carriers.texts).not.toContain(creator.alias.slice(0, 2));
     }
+    // S2 SA-4: the month of the first publication is served with the card, never drawn on it (C31)
+    await expect(main.locator("time")).toHaveCount(0);
     // the foot says the page and no total (RG59): six cards hold on one page, no foot
     await expect(main.locator("[data-pager]")).toHaveCount(0);
     // the sort is explained under its fold (C26, E02-Q15), the description of the list (CA10)

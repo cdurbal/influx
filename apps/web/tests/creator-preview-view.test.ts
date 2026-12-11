@@ -72,6 +72,7 @@ function labelsOf(messages: Json): PreviewLabels {
     country: (code) => `country:${code}`,
     language: (code) => `language:${code}`,
     date: (iso) => `date:${iso.slice(0, 10)}`,
+    month: (yearMonth) => `month:${yearMonth}`,
     count: (value) => `n${value}`,
   };
 }
@@ -183,8 +184,9 @@ const PREVIEW: CreatorPreviewResponse = {
 
 /** The keys the contract serves: what the view must render, no more, no less. */
 /**
- * RUH-09c (A2 §3, §6): `firstPublishedMonth` is served from 0343 and written by RUH-09b in the head of
- * E15 (« Sur INFLUXX depuis »), never as a row of the card; until then no row renders it (EC-RUH-09c-2).
+ * RUH-09c (A2 §3, §6): `firstPublishedMonth` is served from 0343; RUH-09b writes it in the head of E02b and of
+ * E15 (« Sur INFLUXX depuis », `profileViewOf`, tested below), never as a row of the card (S2 SA-4: absent from C31
+ * and C54), so no row renders it (EC-RUH-09c-2).
  */
 const SERVED_NOT_A_ROW = ["firstPublishedMonth"];
 const BEFORE_FIELDS = [
@@ -689,6 +691,23 @@ describe("RUH-09: « Ce que voit une marque » on the body of the anonymous prof
     ]) {
       expect(text, secret).not.toContain(secret);
     }
+  });
+
+  it("RUH-09b (D102, S2 §4, SA-4): the head of both tabs writes the pastille, « Profil vérifié » with its dated badge and the month served, never a day", () => {
+    for (const tab of ["before", "after"] as const) {
+      const { view } = previewBodyOf(PREVIEW, tab, FR_BODY);
+      expect(view.pastille).toBe("7K");
+      expect(view.verified).toBe(
+        `${frCreatorSearch.profile.verified} · Audience vérifiée — network:instagram, le date:2026-10-20`,
+      );
+      expect(view.since).toEqual({
+        text: "Sur INFLUXX depuis month:2026-11",
+        month: "2026-11",
+      });
+    }
+    expect(previewBodyOf(PREVIEW, "before", EN_BODY).view.since?.text).toBe(
+      "On INFLUXX since month:2026-11",
+    );
   });
 
   it("E15.1-T02, M §7: « Proposé car » is an example of the served values, the badge first, then the topic, then the audience, announced as such", () => {

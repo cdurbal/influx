@@ -37,6 +37,7 @@ import {
   CARD_SEPARATOR,
   PENDING_VISUAL_SRC,
   reasonTextsOf,
+  verifiedNameOf,
   vigilanceTextOf,
   type SearchLabels,
   type SearchQuery,
@@ -590,13 +591,21 @@ export type ProfileHeadline = {
  * one source with the grid, `cardOfProjection`), with every approved visual served; the title, then « Profil {alias} »,
  * the one name (D45); the line of who (S10, S11) with the region when it is served (RG15); the key figures of the main
  * line (C35) and the date of its figures (S17); each listed line with its dated badges and its figures; the bands of
- * the audience of the main line (C37); « Proposé car » and the note of vigilance (RG41, RG42). No initial, no pastille
- * of the alias, no date of sign-up (E02b-Q5); nothing computed: every value is a field served, written.
+ * the audience of the main line (C37); « Proposé car » and the note of vigilance (RG41, RG42). Since D102 (founder,
+ * 2026-12-11; jalons/ruh S2): the pastille of the two first characters of the alias, the icon « Profil vérifié » named
+ * with its dated badge, and the month of the first publication as it is served, never a day, never a date of sign-up;
+ * nothing computed: every value is a field served, written.
  */
 export type AnonymousProfileView = {
   card: PreviewCard;
   /** « Profil 93JMS4 ». */
   name: string;
+  /** The two first characters of the alias (S2 §4): drawn `aria-hidden`, one look for every profile. */
+  pastille: string;
+  /** The name of the icon « Profil vérifié » beside the alias (D102): with the dated badge of the main line; null without one. */
+  verified: string | null;
+  /** « Sur INFLUXX depuis novembre 2026 » and its month "YYYY-MM" (S2 SA-4); null for a profile never published. */
+  since: { text: string; month: string } | null;
   /** The short title the creator wrote; null without one. */
   title: string | null;
   /** S10, null without a main topic (a published profile always has one, RG4). */
@@ -1049,9 +1058,16 @@ export function profileViewOf(
             summary: [...drawn.sections.summary, region],
           },
         };
-  const measuredAt =
-    profile.creator.networks.find((network) => network.isPrimary)
-      ?.figuresMeasuredAt ?? null;
+  const primary =
+    profile.creator.networks.find((network) => network.isPrimary) ?? null;
+  const measuredAt = primary?.figuresMeasuredAt ?? null;
+  const [highest] =
+    primary === null
+      ? []
+      : [...primary.badges].sort(
+          (a, b) => (BADGE_RANK[b.level] ?? 0) - (BADGE_RANK[a.level] ?? 0),
+        );
+  const { firstPublishedMonth } = profile.creator;
   const networks: ProfileNetwork[] = profile.creator.networks.map((network) => {
     const name = labels.card.network(network.networkCode);
     return {
@@ -1072,6 +1088,28 @@ export function profileViewOf(
   return {
     card,
     name: labels.card.text("alias.name", { alias: profile.creator.alias }),
+    pastille: profile.creator.alias.slice(0, 2),
+    verified:
+      primary === null || highest === undefined
+        ? null
+        : verifiedNameOf(
+            labels,
+            badgeOf(
+              labels,
+              highest.level,
+              labels.card.network(primary.networkCode),
+              highest.since,
+            ).text,
+          ),
+    since:
+      firstPublishedMonth === null
+        ? null
+        : {
+            text: labels.text("profile.onInfluxxSince", {
+              month: labels.card.month(firstPublishedMonth),
+            }),
+            month: firstPublishedMonth,
+          },
     title: profile.creator.headline,
     headline: headlineOf(profile, labels),
     summary: summaryOf(profile, labels, list),

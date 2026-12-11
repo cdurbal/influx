@@ -85,6 +85,7 @@ function labelsOf(
     country: (code) => `country:${code}`,
     language: (code) => `language:${code}`,
     date: (iso) => `date:${iso.slice(0, 10)}`,
+    month: (yearMonth) => `month:${yearMonth}`,
     count: (value) => `n${value}`,
   };
   return {

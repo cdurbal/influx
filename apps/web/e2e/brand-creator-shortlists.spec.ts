@@ -49,6 +49,20 @@ const FIVE = Array.from({ length: 5 }, () => ({
   region: "FR-IDF",
 }));
 const CAPTION = "Mon plat du jour";
+/**
+ * RUH-T2 (S2 §3, §4): the first publication, alone of its day, the last hour of a month in UTC (the first of the next
+ * one in Paris): only « March 2025 » may be read, never the day, never April.
+ */
+const PUBLISHED_AT = "2025-03-31T23:30:00Z";
+const PUBLISHED_DAY = [
+  "2025-03-31",
+  "2025-04-01",
+  "31 March",
+  "March 31",
+  "1 April",
+  "April 1",
+  "April 2025",
+];
 /** A presentation longer than four lines of the reading column at 1 440 px (E02b.1-S20, S21). */
 const LONG_BIO = Array.from(
   { length: 5 },
@@ -61,9 +75,14 @@ test("L3F-E2: a brand opens a profile: the card whole, three visuals, the region
 }) => {
   const copy = enCreatorSearch;
   const agent = await seedColleague("agent", "Alice");
-  await seedSearchableCreators(FIVE, PROFILE_COUNTRY);
+  const [other] = await seedSearchableCreators(FIVE, PROFILE_COUNTRY);
   const visual = await seedCreatorWithVisuals(page, {
-    spec: { topic: "pets", region: "FR-IDF", bio: LONG_BIO },
+    spec: {
+      topic: "pets",
+      region: "FR-IDF",
+      bio: LONG_BIO,
+      publishedAt: PUBLISHED_AT,
+    },
     country: PROFILE_COUNTRY,
     visuals: 3,
     agentId: agent.accountId,
@@ -135,14 +154,23 @@ test("L3F-E2: a brand opens a profile: the card whole, three visuals, the region
       ),
     );
     // E02b.1-T01: the title (no short title was written: the title of the page), « Profile {alias} » the one name, the
-    // sentence of anonymity; no pastille of the alias, no date of sign-up (E02b-Q5)
+    // sentence of anonymity; no badge on the main line, so no « Verified profile » (D102)
     await expect(title(page)).toHaveText(copy.profile.title);
     // the title takes the focus on arrival (B §5, E02b §5)
     await expect(title(page)).toBeFocused();
     const profileName = `Profile ${visual.alias}`;
     await expect(main.getByText(profileName, { exact: true })).toBeVisible();
     await expect(main.getByText(copy.profile.anonymous)).toBeVisible();
-    await expect(main.getByText(/INFLUXX since|member since/i)).toHaveCount(0);
+    await expect(main.locator("[data-profile-verified]")).toHaveCount(0);
+    // Replaced assertion (D102, S2 SA-4; was « no date of sign-up »): the month of the first publication as served,
+    // in UTC, in a `time` of its month, once; never its day, never the month after; no other date of the account
+    const since = main.locator("time");
+    await expect(since).toHaveCount(1);
+    await expect(since).toHaveText(
+      copy.profile.onInfluxxSince.replace("{month}", "March 2025"),
+    );
+    await expect(since).toHaveAttribute("datetime", "2025-03");
+    await expect(main.getByText(/member since|signed up/i)).toHaveCount(0);
 
     // E02b.1-T03: from 768 px the mosaic of the three visuals read from the stored objects, each a button named by its
     // caption (EC-RUH-04-1), one read each (RG66: one read of the profile, A §3)
@@ -257,21 +285,35 @@ test("L3F-E2: a brand opens a profile: the card whole, three visuals, the region
     for (const forbidden of ["€", "EUR", "commission"]) {
       expect(screen, forbidden).not.toContain(forbidden);
     }
-    // RUH-T2 (RUBS-3): no title, no link out, no picture but a data: one, no initial of the alias; the one name a
-    // picture carries is its place and its moderated caption (C34 names a visual by its `alt`, EC-RUH-04-1)
-    const carriers = await main.evaluate((root) => ({
-      alts: [...root.querySelectorAll("img[alt]")]
-        .map((image) => image.getAttribute("alt") ?? "")
-        .filter((alt) => alt !== ""),
-      titles: root.querySelectorAll("[title]").length,
-      external: root.querySelectorAll('a[href^="http"]').length,
-      sources: [...root.querySelectorAll("img")]
-        .map((image) => image.getAttribute("src") ?? "")
-        .filter((src) => !src.startsWith("data:")),
-      texts: [...root.querySelectorAll("*")]
-        .filter((element) => element.children.length === 0)
-        .map((element) => element.textContent?.trim() ?? ""),
-    }));
+    // RUH-T2 (RUBS-3): no title, no link out, no picture but a data: one; the one name a picture carries is its place
+    // and its moderated caption (C34 names a visual by its `alt`, EC-RUH-04-1)
+    const initials = visual.alias.slice(0, 2);
+    const carriers = await main.evaluate(
+      (root, two) => ({
+        alts: [...root.querySelectorAll("img[alt]")]
+          .map((image) => image.getAttribute("alt") ?? "")
+          .filter((alt) => alt !== ""),
+        titles: root.querySelectorAll("[title]").length,
+        external: root.querySelectorAll('a[href^="http"]').length,
+        sources: [...root.querySelectorAll("img")]
+          .map((image) => image.getAttribute("src") ?? "")
+          .filter((src) => !src.startsWith("data:")),
+        pastilles: [...root.querySelectorAll("*")]
+          .filter(
+            (element) =>
+              element.children.length === 0 &&
+              element.textContent?.trim() === two,
+          )
+          .map((element) => ({
+            tag: element.tagName,
+            hidden: element.getAttribute("aria-hidden"),
+            attributes: element
+              .getAttributeNames()
+              .filter((name) => name !== "class" && name !== "aria-hidden"),
+          })),
+      }),
+      initials,
+    );
     for (const alt of carriers.alts) {
       expect(alt).toMatch(
         new RegExp(
@@ -282,7 +324,33 @@ test("L3F-E2: a brand opens a profile: the card whole, three visuals, the region
     expect(carriers.titles).toBe(0);
     expect(carriers.external).toBe(0);
     expect(carriers.sources).toEqual([]);
-    expect(carriers.texts).not.toContain(visual.alias.slice(0, 2));
+    // Replaced assertion (RUH-T2 new form, S2 §4; was « no element whose text is the two first characters of the
+    // alias »): one element only repeats them, the pastille of the head, `aria-hidden`, text alone, no title, role nor
+    // data-*; the day of the first publication is nowhere, in the page, the address, the history or a storage (SA-4)
+    expect(carriers.pastilles).toEqual([
+      { tag: "SPAN", hidden: "true", attributes: [] },
+    ]);
+    const pastille = main.locator('span[aria-hidden="true"]', {
+      hasText: new RegExp(`^${initials}$`),
+    });
+    const pastilleLook = await pastille.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return [style.backgroundColor, style.color, style.borderRadius];
+    });
+    const traces = await page.evaluate(() =>
+      JSON.stringify([
+        document.querySelector("main")?.innerHTML ?? "",
+        location.href,
+        history.state,
+        // eslint-disable-next-line no-restricted-globals -- RUH-T2 reads the storage to prove it holds no day
+        { ...localStorage },
+        // eslint-disable-next-line no-restricted-globals -- RUH-T2 reads the storage to prove it holds no day
+        { ...sessionStorage },
+      ]),
+    );
+    for (const day of PUBLISHED_DAY) {
+      expect(traces, day).not.toContain(day);
+    }
 
     // E02b.1-T03 below 768 px: the carousel edge to edge above the title, its counter; the mosaic hidden; nothing read
     await page.setViewportSize({ width: 375, height: 800 });
@@ -551,6 +619,39 @@ test("L3F-E2: a brand opens a profile: the card whole, three visuals, the region
     await page.setViewportSize({ width: 1440, height: 900 });
     await expect(table).toBeVisible();
     expect(reads.get(visual.alias) ?? 0).toBe(readsOnList);
+    // RUH-T2, S2 SA-4: neither the pastille nor the month on the cards and the table of a list (C31, C54)
+    await expect(main.locator("time")).toHaveCount(0);
+    expect(
+      await main.evaluate(
+        (root, two) =>
+          [...root.querySelectorAll("*")].filter(
+            (element) =>
+              element.children.length === 0 &&
+              element.textContent?.trim() === two,
+          ).length,
+        initials,
+      ),
+    ).toBe(0);
+
+    // RUH-T2 (S2 §4): another alias, the same look of its pastille (ground, colour, shape): nothing drawn from the alias
+    // but its two characters
+    if (other === undefined) {
+      throw new Error("five creators were seeded");
+    }
+    await open(
+      page,
+      `/en/creators/profile/${other.alias}?F6=${PROFILE_COUNTRY}`,
+    );
+    const otherPastille = main.locator('span[aria-hidden="true"]', {
+      hasText: new RegExp(`^${other.alias.slice(0, 2)}$`),
+    });
+    await expect(otherPastille).toHaveCount(1);
+    expect(
+      await otherPastille.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return [style.backgroundColor, style.color, style.borderRadius];
+      }),
+    ).toEqual(pastilleLook);
   });
 });
 

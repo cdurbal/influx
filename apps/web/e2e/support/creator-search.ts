@@ -90,10 +90,16 @@ export async function withSearchSwitch<Result>(
 }
 
 /**
- * One creator to seed: his main topic (the facet F1 a journey filters on), if any his region of residence (RG15) and his
- * presentation (E02b.1-S20).
+ * One creator to seed: his main topic (the facet F1 a journey filters on), if any his region of residence (RG15), his
+ * presentation (E02b.1-S20) and the instant of his first publication (forty days ago by default; RUH-T2 seeds one alone
+ * of its day, whose month only may be read).
  */
-export type CreatorSpec = { topic: string; region?: string; bio?: string };
+export type CreatorSpec = {
+  topic: string;
+  region?: string;
+  bio?: string;
+  publishedAt?: string;
+};
 
 /**
  * A creator made published and searchable in `country`, inside `tx`: one listed Instagram line of EXACT_FOLLOWERS
@@ -135,7 +141,9 @@ async function makeSearchable(
     values (${accountId}, 'instagram_reel')`;
   const [row] = await tx<{ alias: string }[]>`
     update profiles.creator_public_profiles
-       set status = 'published', published_at = now() - interval '40 days',
+       set status = 'published',
+           published_at = coalesce(${spec.publishedAt ?? null}::timestamptz,
+                                   now() - interval '40 days'),
            is_searchable = true, primary_topic_code = ${spec.topic},
            residence_region_code = ${spec.region ?? null},
            bio = coalesce(${spec.bio ?? null}, bio),

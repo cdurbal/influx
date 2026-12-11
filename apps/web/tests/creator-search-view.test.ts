@@ -112,6 +112,7 @@ function labelsOf(
     country: (code) => `country:${code}`,
     language: (code) => `language:${code}`,
     date: (iso) => `date:${iso.slice(0, 10)}`,
+    month: (yearMonth) => `month:${yearMonth}`,
     count: (value) => `n${value}`,
   };
   return {
@@ -761,6 +762,19 @@ describe("RUH-03: the photo card of a result, summed up (P E02-Q8, M §2 to §4,
         FR,
       ).verified,
     ).toBeNull();
+  });
+
+  it("D102: names the icon « Profil vérifié » then the dated badge it rests on; no badge on the main line, no name; nothing of the month on the card (S2 SA-4)", () => {
+    expect(searchCardViewOf(WITH_LINE, FR).verifiedName).toBe(
+      "Profil vérifié · Audience vérifiée — network:instagram, le date:2026-11-05",
+    );
+    expect(searchCardViewOf(WITH_LINE, EN).verifiedName).toBe(
+      "Verified profile · Audience verified — network:instagram, on date:2026-11-05",
+    );
+    expect(searchCardViewOf(CARD, FR).verifiedName).toBeNull();
+    expect(JSON.stringify(searchCardViewOf(WITH_LINE, FR))).not.toMatch(
+      /2026-11"|month:|depuis|since/i,
+    );
   });
 
   it("lays one label at most on the photo: the availability served, else a recent profile, whose vigilance is then not repeated (M §3)", () => {

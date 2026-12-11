@@ -23,6 +23,7 @@ import {
 } from "./support/creator-portfolio";
 import { expect, open, test } from "./support/journey";
 import enCreatorProfile from "@/locales/en/creator-profile.json" with { type: "json" };
+import enCreatorSearch from "@/locales/en/creator-search.json" with { type: "json" };
 import frCreatorProfile from "@/locales/fr/creator-profile.json" with { type: "json" };
 import frCreatorSearch from "@/locales/fr/creator-search.json" with { type: "json" };
 
@@ -31,6 +32,22 @@ const PATHS = {
   en: { profile: "/en/account/profile" },
 } as const;
 const CAPTION = "Mon plat du jour";
+/**
+ * RUH-T2 (S2 §3, §4): the first publication, alone of its day, the last hour of a month in UTC (the first of the next
+ * one in Paris): only its month may be read, never the day, never the month after.
+ */
+const PUBLISHED_AT = "2025-03-31T23:30:00Z";
+const PUBLISHED_DAY = [
+  "2025-03-31",
+  "2025-04-01",
+  "31 mars",
+  "1 avril",
+  "1er avril",
+  "avril 2025",
+  "March 31",
+  "April 1",
+  "April 2025",
+];
 /** What a decor must never hold: a control, a link, a field or a stop of the tab order (S §5). */
 const FOCUSABLE_IN_DECOR =
   "[inert] button, [inert] a, [inert] input, [inert] [href], [inert] [tabindex], [inert] [role=button]";
@@ -59,7 +76,7 @@ test("E15.1-T01 to T04: a creator reads his page as a brand sees it, before an i
   await page.setViewportSize({ width: 375, height: 900 });
   await depositVisuals(page, 2);
   await approveVisualsAsAgent(accountId, agent.accountId, CAPTION);
-  await publishProfileAsAgent(accountId, agent.accountId);
+  await publishProfileAsAgent(accountId, agent.accountId, PUBLISHED_AT);
 
   // The way in (the link of the summary of "mon profil") is proved by creator-portfolio.spec.ts, which
   // already opens that page: no second visit of it here, for the budget of the line.
@@ -93,6 +110,57 @@ test("E15.1-T01 to T04: a creator reads his page as a brand sees it, before an i
   await expect(card.locator("[data-preview-mode=before]")).toHaveText(
     fr.preview.mode.before,
   );
+  // D102 (founder, 2026-12-11): beside the alias, the icon « Profil vérifié » of the mockup, its name read with the
+  // dated badge of the main line (08 RG4); the dated badge of the line stays (below).
+  const alias =
+    (await card.getByText(/^Profil \S+$/).innerText()).split(" ")[1] ?? "";
+  await expect(card.locator("[data-profile-verified]")).toContainText(
+    `${frCreatorSearch.profile.verified} · `,
+  );
+  await expect(card.locator("[data-profile-verified] svg")).toHaveAttribute(
+    "aria-hidden",
+    "true",
+  );
+  // RUH-T2 new form (S2 §4, SA-4): one element repeats the two first characters of the alias, the pastille, hidden
+  // from the reading, text alone; the month served as « mois année » in a `time` of its month, never its day.
+  const pastilles = await page.locator("main").evaluate(
+    (root, two) =>
+      [...root.querySelectorAll("*")]
+        .filter(
+          (element) =>
+            element.children.length === 0 &&
+            element.textContent?.trim() === two,
+        )
+        .map((element) => [
+          element.tagName,
+          element.getAttribute("aria-hidden"),
+          element
+            .getAttributeNames()
+            .filter((name) => name !== "class" && name !== "aria-hidden")
+            .join(","),
+        ]),
+    alias.slice(0, 2),
+  );
+  expect(pastilles).toEqual([["SPAN", "true", ""]]);
+  const since = card.locator("time");
+  await expect(since).toHaveText(
+    frCreatorSearch.profile.onInfluxxSince.replace("{month}", "mars 2025"),
+  );
+  await expect(since).toHaveAttribute("datetime", "2025-03");
+  const traces = await page.evaluate(() =>
+    JSON.stringify([
+      document.querySelector("[data-preview-card]")?.innerHTML ?? "",
+      location.href,
+      history.state,
+      // eslint-disable-next-line no-restricted-globals -- RUH-T2 reads the storage to prove it holds no day
+      { ...localStorage },
+      // eslint-disable-next-line no-restricted-globals -- RUH-T2 reads the storage to prove it holds no day
+      { ...sessionStorage },
+    ]),
+  );
+  for (const day of PUBLISHED_DAY) {
+    expect(traces, day).not.toContain(day);
+  }
   await expect(card.getByText(BIO)).toBeVisible();
   // Replaced assertion: the visuals are the gallery of E02b (C34), a carousel at 375 px, no more a list of figures.
   const carousel = card.locator("[data-gallery-carousel] img");
@@ -152,6 +220,9 @@ test("E15.1-T01 to T04: a creator reads his page as a brand sees it, before an i
   await expect(page.getByText(en.preview.afterIntro)).toBeVisible();
   await expect(card.locator("[data-preview-mode=after]")).toHaveText(
     en.preview.mode.after,
+  );
+  await expect(card.locator("time")).toHaveText(
+    enCreatorSearch.profile.onInfluxxSince.replace("{month}", "March 2025"),
   );
   const after = card.locator("[data-network=instagram]");
   await expect(after).toContainText(handle);

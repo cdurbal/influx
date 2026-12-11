@@ -3,6 +3,7 @@
 // result, the grid of the photo cards, the bar « Ma sélection » below 1 024 px. Every value is a token of
 // src/styles/tokens.css (CA22, G3).
 import { PROFILE_PAGE_CLASSES } from "@/components/brand-profile/brand-profile-classes";
+import { logoPlateClasses } from "@/components/member/ui/logo-plate-classes";
 import { cn } from "@/components/ui/class-names";
 
 export const SEARCH_PAGE_CLASSES = PROFILE_PAGE_CLASSES;
@@ -211,6 +212,30 @@ export const PROFILE_BAR_NOTE_CLASSES = "text-xs text-text-secondary";
 /** « Profil {alias} » (S03): 14 px Manrope, the primary text. */
 export const PROFILE_NAME_CLASSES =
   "font-display text-sm font-bold text-text-primary";
+
+/** « Profil {alias} » and the icon « Profil vérifié » beside it (E02b.1-S03, E15.1-S08; D102), on one line. */
+export const PROFILE_NAME_ROW_CLASSES = cn(
+  PROFILE_NAME_CLASSES,
+  "flex items-center gap-2",
+);
+
+/** The icon « Profil vérifié »: 16 px, the verified tint (the mockup's `.i--sm`); its name is read, never seen. */
+export const PROFILE_VERIFIED_CLASSES =
+  "inline-flex shrink-0 text-verified-text";
+
+export const PROFILE_VERIFIED_ICON_CLASSES = "size-(--size-icon-sm)";
+
+/** The line of who (E02b.1-S17, C33): the pastille, then the seniority and the date of the figures. */
+export const PROFILE_WHO_CLASSES = "flex items-center gap-4";
+
+/**
+ * The pastille of the alias (S2 §4): the round plate of C33 at 48 px, a plain ground (RU-07, never the gradient of the
+ * mockup), one look for every profile: nothing in it is derived from the alias but its two characters.
+ */
+export const PROFILE_PASTILLE_CLASSES = logoPlateClasses(48, "round", false);
+
+/** « Sur INFLUXX depuis … · Chiffres mis à jour le … » (S17): the mockup's `sm c2`. */
+export const PROFILE_WHO_TEXT_CLASSES = "text-sm text-text-secondary";
 
 /** The sentence of anonymity (S04) and its icon, on one line that wraps under its text. */
 export const PROFILE_ANONYMOUS_CLASSES =

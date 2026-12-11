@@ -32,6 +32,12 @@ export function previewLabelsOf(
     dateStyle: "long",
     timeZone: "UTC",
   });
+  // S2 SA-4: the month and its year in UTC, so that the first day of a month never reads as the month before
+  const months = new Intl.DateTimeFormat(locale, {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
   const numbers = new Intl.NumberFormat(locale);
   const own = (key: string) => t.has(key as Parameters<CreatorTranslator>[0]);
   const brand = (group: string, code: string) => {
@@ -51,6 +57,7 @@ export function previewLabelsOf(
     country: (code) => regions?.of(code) ?? code,
     language: (code) => languages?.of(code) ?? code,
     date: (iso) => dates.format(new Date(iso)),
+    month: (yearMonth) => months.format(new Date(`${yearMonth}-01T00:00:00Z`)),
     count: (value) => numbers.format(value),
   };
 }

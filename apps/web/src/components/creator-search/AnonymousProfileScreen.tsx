@@ -13,7 +13,8 @@
 // box of the private selection (C39, ProfileSelection.tsx); below, its block at the end of the column and the bar S42.
 // The two actions the pilot has (RG55): « Ajouter à ma sélection », three buttons of one state, and « Demander une
 // sélection à l'équipe INFLUXX » (permanent, RG61). No other button: nothing leads to an introduction, which is Lot 4.
-// No pastille of the alias, no date of sign-up (E02b-Q5), no amount (D48, D78). Opening the profile is journaled and
+// Beside the name, the icon « Profil vérifié » named with its dated badge; in the line of who, the pastille of the alias
+// and the month of the first publication as served (D102, S2), never a date of sign-up; no amount (D48, D78). Opening the profile is journaled and
 // bounded by the base (RG66, T15.2): one read per alias, never again for a gallery, a width, a list chosen or a
 // re-render; an alias unknown, excluded or malformed is told once, « ce profil n'est plus disponible » (CA49). The page
 // of a brand: any other role finds no such page (18 T14.3, T14.4). The profile is the answer of the API as it is
@@ -53,13 +54,12 @@ import {
   PROFILE_GALLERY_CLASSES,
   PROFILE_HEAD_CLASSES,
   PROFILE_LINE_ICON_CLASSES,
-  PROFILE_NAME_CLASSES,
   PROFILE_SAVE_CLASSES,
   PROFILE_SCREEN_CLASSES,
   SEARCH_PAGE_CLASSES,
 } from "./creator-search-classes";
 import { cardVisualsOf, waitOf, type SearchQuery } from "./creator-search-view";
-import { ProfileBody } from "./ProfileBody";
+import { ProfileBody, ProfileName } from "./ProfileBody";
 import {
   ProfileSelectionBox,
   ProfileSelectionEnd,
@@ -387,7 +387,7 @@ function OpenedProfileView({
             }
             meta={
               <div className="flex flex-col gap-2">
-                <p className={PROFILE_NAME_CLASSES}>{view.name}</p>
+                <ProfileName view={view} />
                 <p data-anonymous="" className={PROFILE_ANONYMOUS_CLASSES}>
                   <EyeOffIcon
                     aria-hidden="true"

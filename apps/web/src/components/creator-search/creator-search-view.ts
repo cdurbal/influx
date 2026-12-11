@@ -1012,6 +1012,11 @@ export type SearchCardView = {
   network: { text: string; figures: string } | null;
   /** The name of the blue icon (D88, RU-02): the dated badge of the main line, its highest level; null without one. */
   verified: string | null;
+  /**
+   * The whole name of that icon (D102, founder 2026-12-11): « Profil vérifié », then the dated badge it rests on, so
+   * that no verification is said without its date (08 RG4); null without a badge on the main line.
+   */
+  verifiedName: string | null;
   /** The label of the photo (M §3), one at most. */
   label: { text: string; tone: PhotoLabelTone } | null;
   /** « Proposé car », its sentences in the order of the API (RG41). */
@@ -1036,6 +1041,19 @@ function photoLabelOf(
     return { text: labels.text("card.recentProfile"), tone: "dark" };
   }
   return null;
+}
+
+/**
+ * The name of the icon « Profil vérifié » (D102): the label, then the dated badge of the main line it rests on (08
+ * RG4); null when that line holds no badge. One rule for the card, the profile and the preview.
+ */
+export function verifiedNameOf(
+  labels: SearchLabels,
+  datedBadge: string | null,
+): string | null {
+  return datedBadge === null
+    ? null
+    : `${labels.text("profile.verified")}${CARD_SEPARATOR}${datedBadge}`;
 }
 
 export function searchCardViewOf(
@@ -1083,24 +1101,26 @@ export function searchCardViewOf(
           (a, b) => BADGE_RANK[b.level] - BADGE_RANK[a.level],
         )[0];
   const label = photoLabelOf(card, labels);
+  const verified =
+    main === null || badge === undefined
+      ? null
+      : labels.verification(
+          badge.level === "audience_verified"
+            ? "verif.badge.audienceVerified.label"
+            : "verif.badge.accountVerified.label",
+          {
+            network: words.network(main.networkCode),
+            date: words.date(badge.since),
+          },
+        );
   return {
     alias: creator.alias,
     name: words.text("alias.name", { alias: creator.alias }),
     headline: creator.headline,
     context: context.length === 0 ? null : context.join(CARD_SEPARATOR),
     network,
-    verified:
-      main === null || badge === undefined
-        ? null
-        : labels.verification(
-            badge.level === "audience_verified"
-              ? "verif.badge.audienceVerified.label"
-              : "verif.badge.accountVerified.label",
-            {
-              network: words.network(main.networkCode),
-              date: words.date(badge.since),
-            },
-          ),
+    verified,
+    verifiedName: verifiedNameOf(labels, verified),
     label,
     reasons: reasonTextsOf(card, labels),
     vigilance:

@@ -35,6 +35,7 @@ import { sectionClasses } from "@/components/member/ui/section-classes";
 import { VerifiedBadge } from "@/components/member/ui/VerifiedBadge";
 import { cn } from "@/components/ui/class-names";
 import {
+  BadgeCheckIcon,
   CalendarCheckIcon,
   CircleAlertIcon,
   CircleCheckIcon,
@@ -55,6 +56,7 @@ import {
   PROFILE_BIO_CLAMP_CLASSES,
   PROFILE_BIO_CLASSES,
   PROFILE_LINE_ICON_CLASSES,
+  PROFILE_NAME_ROW_CLASSES,
   PROFILE_NETWORK_CLASSES,
   PROFILE_NETWORK_HEAD_CLASSES,
   PROFILE_NETWORK_NAME_CLASSES,
@@ -63,13 +65,19 @@ import {
   PROFILE_NOTE_CLASSES,
   PROFILE_OFFER_GRID_CLASSES,
   PROFILE_OFFER_GROUP_CLASSES,
+  PROFILE_PASTILLE_CLASSES,
   PROFILE_PRIMARY_CLASSES,
   PROFILE_REVEALED_CLASSES,
   PROFILE_REVEALED_MARK_CLASSES,
+  PROFILE_VERIFIED_CLASSES,
+  PROFILE_VERIFIED_ICON_CLASSES,
   PROFILE_VIGILANCE_CLASSES,
   PROFILE_VIGILANCE_ICON_CLASSES,
+  PROFILE_WHO_CLASSES,
+  PROFILE_WHO_TEXT_CLASSES,
   profileKeyFiguresClasses,
 } from "./creator-search-classes";
+import { CARD_SEPARATOR } from "./creator-search-view";
 import type {
   AnonymousProfileView,
   OpenedProfile,
@@ -122,7 +130,59 @@ function RevealedMark() {
   );
 }
 
-/** S10 to S17: who the creator is, the key figures of the main line and the date of its figures. */
+/**
+ * « Profil {alias} » under the title of E02b (S03) and of E15 (S08), and beside it the icon « Profil vérifié » of the
+ * mockup (D102, founder 2026-12-11): its name read, with the dated badge it rests on (08 RG4), never a `title`.
+ */
+export function ProfileName({
+  view,
+}: {
+  view: Pick<AnonymousProfileView, "name" | "verified">;
+}) {
+  return (
+    <p className={PROFILE_NAME_ROW_CLASSES}>
+      <span>{view.name}</span>
+      {view.verified === null ? null : (
+        <span data-profile-verified="" className={PROFILE_VERIFIED_CLASSES}>
+          <BadgeCheckIcon
+            aria-hidden="true"
+            className={PROFILE_VERIFIED_ICON_CLASSES}
+          />
+          <span className="sr-only">{view.verified}</span>
+        </span>
+      )}
+    </p>
+  );
+}
+
+/**
+ * S17, the line of who (C33): the pastille of the two first characters of the alias, `aria-hidden`, text alone, one look
+ * for every profile (S2 §4); the month of the first publication as served, in a `time` of its month (S2 SA-4, never a
+ * day); the date of the figures of the main line.
+ */
+function WhoLine({ view }: { view: AnonymousProfileView }) {
+  const { since, figuresUpdated } = view;
+  return (
+    <div className={PROFILE_WHO_CLASSES}>
+      <span aria-hidden="true" className={PROFILE_PASTILLE_CLASSES}>
+        {view.pastille}
+      </span>
+      {since === null && figuresUpdated === null ? null : (
+        <p className={PROFILE_WHO_TEXT_CLASSES}>
+          {since === null ? null : (
+            <time dateTime={since.month}>{since.text}</time>
+          )}
+          {since === null || figuresUpdated === null ? null : CARD_SEPARATOR}
+          {figuresUpdated === null ? null : (
+            <span data-figures-updated="">{figuresUpdated}</span>
+          )}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** S10 to S17: who the creator is, the key figures of the main line, the line of who. */
 function SummarySection({
   view,
   edit,
@@ -164,11 +224,7 @@ function SummarySection({
         </div>
       )}
       {keyFigures?.revealed === true ? <RevealedMark /> : null}
-      {view.figuresUpdated === null ? null : (
-        <p data-figures-updated="" className={PROFILE_NOTE_CLASSES}>
-          {view.figuresUpdated}
-        </p>
-      )}
+      <WhoLine view={view} />
     </Section>
   );
 }

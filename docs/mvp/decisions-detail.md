@@ -1227,3 +1227,23 @@
 **Conséquences** : `07` RG4, RG88, RG104, RG120 à RG139, CA75 à CA94 ; `08` RG4, RG12, RG16, RG24, RG63 et cas limites ; `10` RG41, RG42, RG47, RG50, RG61.1, RG64 ; `17` §4.4, §5.2, §5.3, §7.1 ; `22-refonte-ux-ui/02c`, `06a`, `06b` ; `18` §12.8 ; `jalons/rur-reseaux-en-pages.md` ; `CLAUDE.md` §9 à amender par l'agent principal sur accord du fondateur
 
 **Échéance** : jalon RUH (lignes 01 à 12, puis U, F1, R, C), en tout cas avant le Lot 4
+
+## D102 — Lot 3bis, jalon RUH : badge « Profil vérifié », pastille de l'alias et ancienneté au mois, comme les maquettes
+
+**Sujet** : trois écarts de forme de D101 (2) que le fondateur annule pour revenir aux maquettes `proto-recherche`, `proto-profil-anonyme`, `proto-selections` et `proto-apercu` : l'icône « Profil vérifié » à côté de l'alias (E02.1-S24, E02b.1-S03, E09.2-S12, E15.1-S08, X2), la pastille « 93 » tirée de l'alias et « Sur INFLUXX depuis » (E02b.1-S17, E02b-Q5). Le gris du décor inerte (`text-disabled`, ligne 09) relève du même choix et n'est pas repris ici ; « Proposé car » reste comme M (non coché)
+
+**Arbitre** : fondateur ; forme servie de l'ancienneté : `architecte` (`jalons/ruh/modele-anciennete.md`, A2) ; anonymat de la pastille et granularité : `expert-cybersecurite` (`jalons/ruh/modele-secu-anciennete.md`, S2, accord sous conditions, aucun veto)
+
+**Statut** : **Tranchée le 2026-12-11** (fondateur, mot pour mot : « oui je veux à l'identique », puis, aux quatre écarts proposés, trois cochés : « Gris du décor, Badge et libellé, Pastille « 93 » » ; après l'arrêt `decision` de la première tentative de RUH-09b : badge = icône et « Profil vérifié » (EN « Verified profile ») qui **s'ajoutent**, badges datés des réseaux et leurs dates **gardés** ; pastille tirée des deux premiers caractères de l'alias ; « Sur INFLUXX depuis » depuis le champ servi `firstPublishedMonth`)
+
+**Énoncé** :
+(1) **Badge** : l'icône `badge-check` de la maquette, nommée « Profil vérifié » puis le badge daté de la ligne principale sur lequel elle repose (`08` RG4 : aucune vérification dite sans sa date), s'ajoute à côté de l'alias sur la carte photo (C31, recherche et sélection), sous le titre du profil (E02b.1-S03) et de l'aperçu (E15.1-S08) ; elle n'apparaît que si la ligne principale porte un badge (un badge d'un autre réseau n'est pas celui de la carte, `07` RG53). Les badges datés de chaque réseau, la mention RG10 (« INFLUXX ne se prononce pas sur l'authenticité des abonnés ») et `verif.advertiser.disclaimer` restent visibles ; le tableau C54 garde son badge texte daté. Aucun texte réglementaire n'est réécrit : les textes gelés de RUI (« la date s'affiche à côté du badge ») restent vrais
+(2) **Pastille** : les deux premiers caractères de l'alias servi, `span aria-hidden="true"`, texte seul (ni `img`, `alt`, `title`, `role`, `data-*`), sur la plaque ronde de C33 à 48 px, fond uni `surface-active` (jamais le dégradé `data-1` de la maquette, RU-07), un aspect égal pour tout profil ; une par page, dans la ligne « qui » en tête d'E02b et d'E15 ; jamais sur C31, C54, E09, ni au backoffice (S2 §4). `17` §7.1 règle 2 amendée ; RUH-T2 réécrite : seule la pastille de la tête répète l'alias
+(3) **Ancienneté** : « Sur INFLUXX depuis {mois année} » (EN « On INFLUXX since {month year} »), du seul champ servi `firstPublishedMonth` (`YYYY-MM`, mois UTC de `published_at`, RUH-09c), formaté en UTC dans un `time datetime="YYYY-MM"` ; jamais un jour, une durée ni une date d'inscription ; en tête d'E02b et d'E15 seules, jamais sur C31 ni C54, ni facette, tri, raison, adresse, stockage ou `data-*` (S2 SA-1 à SA-4)
+(4) **Clés neuves, non gelées** : `cs:profile.verified`, `cs:profile.onInfluxxSince` ; aucune clé gelée de RUH-T1 n'est modifiée
+
+**Ce qui reste ouvert (porte de `production`, `21` §8)** : D34 (libellés du badge, juriste) pour « Profil vérifié » ; `08` RG13 (« aucun badge global »), qu'aucun texte n'amende ici à la place du juriste ; l'anonymat de la pastille à la revue `expert-cybersecurite` (R, I-4 de 09b) ; au Lot 6, le mois servi aux marques dans l'information des créateurs (`expert-conformite-rgpd`)
+
+**Conséquences** : annule pour ces trois points D101 (2) (« pastille tirée de l'alias et « Sur INFLUXX depuis » retirées », « « Profil vérifié » jamais écrit ») ; touche `08` RG4, RG6, RG13, D34, D45, D46, `06a` RU-02 et RU-07 ; `17` §7.1 règle 2 et le paragraphe `RUH-00` ; `22-refonte-ux-ui/06b` §7 (lignes du 2026-12-10 « badge, S03 et E15-S08 », « Profil vérifié », « pastille et ancienneté » annulées) ; RU-09 non touchée (le gris du décor relève de la ligne 09)
+
+**Échéance** : jalon RUH, ligne 09b ; revue R avant `production`
