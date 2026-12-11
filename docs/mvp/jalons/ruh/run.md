@@ -22,7 +22,7 @@
 | 09c | 09c.md | commit | opus | high | dev-react-node | fait | `firstPublishedMonth` (YYYY-MM UTC, SQL) servi carte, profil, sélection, aperçu, agent ; 0343 sans GRANT ; clé au corps de recherche : 400 ; non affiché |
 | 09b | 09b.md | commit | opus | high | dev-react-node | fait | D102 ; icône « Profil vérifié » nommée avec le badge daté (C31, E02b, E15) ; pastille aria-hidden d'un aspect ; mois servi UTC en `time` ; RUH-T2 réécrite |
 | 10 | 10.md | commit | sonnet | high | dev-react-node | fait | Sélection jointe en file 9 : alias en ordre servi, lien vers la fiche (RG40), « vide » ou absent ; aucun nom de liste, note ni id ; 0 lecture neuve |
-| 11 | 11.md | commit | opus | xhigh | dev-react-node | à faire | Demande groupée, base et API (F0 Q12) |
+| 11 | 11.md | commit | opus | xhigh | dev-react-node | fait | 0344 : porte groupée tout ou rien ; audience hors file 4 avant la propriété ; issue différée (libérée ou close, profil en brouillon) ; file 2 ouverte au badge |
 | 11b | 11b.md | commit | sonnet | high | dev-react-node | à faire | Réseaux en pages (D100), avant 12 |
 | 12 | 12.md | commit | opus | high | dev-react-node | à faire | Demande groupée, étape « Réseaux » et clic (F0 Q12) |
 | U | ux.md | ux | sonnet | high | expert-ux | à faire | |

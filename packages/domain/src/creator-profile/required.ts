@@ -3,8 +3,10 @@
 // them. Under Q15 only the community (abonnés) of the MAIN account is required among the three
 // priority metrics; the rhythm and the comments stay optional. No price is asked (D78): the offer
 // asks for formats and an availability. L2G adds the portfolio (RG4, RG77: three visuals deposited)
-// and « Compte vérifié » (08 RG16, D79 (6)): the list is the one `submit_own_creator_profile()` checks
-// in the base (0243), held equal by db-tests/creator-profile-parity.test.ts.
+// and « Compte vérifié » (08 RG16, D79 (6)): the list is the one the base checks
+// (`creator_missing_required_fields()`, 0243; the grouped submission of RUH, 0344
+// `verification.submit_own_profile_and_requests()`), held equal by
+// db-tests/creator-profile-parity.test.ts.
 import { hasBio, hasHeadline } from "./limits.ts";
 import { PORTFOLIO_MIN_ITEMS } from "./portfolio.ts";
 import {
@@ -41,7 +43,8 @@ export const CREATOR_PROFILE_REQUIRED_FIELDS = [
   "availability",
   // Block 6, portfolio (RG77): at least three visuals deposited, approved or not (RG88)
   "portfolio",
-  // Block 7, trust (08 RG16): an active « Compte vérifié », granted by an agent and never by the score
+  // Block 7, trust (08 RG16): « Compte vérifié », granted by an agent and never by the score; at the
+  // deposit (RUH A §7) an ownership pending or sent with the profile counts, queue 2 waiting for the badge
   "accountVerified",
 ] as const;
 

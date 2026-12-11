@@ -113,7 +113,10 @@ function scenario<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
   return inRolledBackTransaction(localSuperuser(), fn);
 }
 
-const SUBMIT = "select * from profiles.submit_own_creator_profile()";
+// RUH commit 11 (0344, S-5: one path): the submission goes through the grouped door, no request named,
+// its three first columns those of 0243
+const SUBMIT =
+  "select status, missing_fields, entry_id from verification.submit_own_profile_and_requests('{}'::uuid[])";
 const REVISE =
   "select * from profiles.submit_own_creator_revision($1::text, $2::text, $3::jsonb)";
 const CAPTION =

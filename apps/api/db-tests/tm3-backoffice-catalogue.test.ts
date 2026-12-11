@@ -699,13 +699,16 @@ describe("backoffice.business_deadline(): the deadline in business hours, comput
     // opening makes the request pending at once, through the same trigger; 0242: a stored visual
     // enters queue 3 through the invoker trigger profiles.prepare_portfolio_item_entry(); 0307: a
     // submitted campaign enters queue 7 through campaigns.prepare_campaign_review_entry(); 0325: the
-    // brand's request for a selection is born with the deadline of queue 9 (its door)
+    // brand's request for a selection is born with the deadline of queue 9 (its door); 0344 (RUH
+    // commit 11, replaced assertion): the way out of an ownership releases its audiences with new
+    // deadlines of queue 4 and opens the entry of queue 2 at the badge, as influx_maintenance_definer
     expect(rows).toEqual([
       { rolname: "influx_campaign_definer" },
       { rolname: "influx_creator_profile_definer" },
       { rolname: "influx_creator_search_definer" },
       { rolname: "influx_creator_verification_definer" },
       { rolname: "influx_identity_definer" },
+      { rolname: "influx_maintenance_definer" },
       { rolname: "influx_verification_definer" },
     ]);
   });

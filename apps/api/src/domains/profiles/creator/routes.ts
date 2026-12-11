@@ -24,7 +24,9 @@
 // - GET    .../portfolio/:id/image          one of his visuals, as JSON in base64 (no URL, T9.2)
 // and, from L2G commit 08, the submission and the switch of RG8 (profile.ts), no identifier in the path:
 // - POST   .../submit                       "Publier mon profil": the required fields still missing, or the
-//                                           entry of queue 2 (07 RG4, RG10); the status moves by that door alone
+//                                           entry of queue 2 (07 RG4, RG10); the status moves by that door alone;
+//                                           from RUH commit 11, with the verification requests named in its
+//                                           body, in one transaction, all or nothing (08 RG12 at the deposit)
 // - PUT    .../visibility                   « visible dans la recherche » (07 RG8), any state but suspended
 // and, from L2G commit 09, "ce que voit une marque" (public-projection.ts, the one public projection):
 // - GET    .../preview                      the tabs "before" (layer A as a brand will read it) and
@@ -42,6 +44,7 @@ import {
   creatorVisibilityBodySchema,
   creatorVisibilityResponseSchema,
   putCreatorNetworkAudienceBodySchema,
+  submitCreatorProfileBodySchema,
   submitCreatorProfileResponseSchema,
   updateCreatorNetworkBodySchema,
   updateCreatorProfileBodySchema,
@@ -54,6 +57,7 @@ import {
   type CreatorVisibilityBody,
   type CreatorVisibilityResponse,
   type PutCreatorNetworkAudienceBody,
+  type SubmitCreatorProfileBody,
   type SubmitCreatorProfileResponse,
   type UpdateCreatorNetworkBody,
   type UpdateCreatorProfileBody,
@@ -199,9 +203,19 @@ export function registerCreatorProfileRoutes(
 
   app.post(
     "/v1/me/creator-profile/submit",
-    { schema: { response: { 200: submitCreatorProfileResponseSchema } } },
-    async (request, reply): Promise<SubmitCreatorProfileResponse> =>
-      asCreator(request, reply, (tx) => submitCreatorProfile(tx)),
+    {
+      schema: {
+        // RUH S-4: strict, distinct, 40 at most, refused (400) before the session; no body is `{}`
+        body: submitCreatorProfileBodySchema,
+        response: { 200: submitCreatorProfileResponseSchema },
+      },
+    },
+    async (request, reply): Promise<SubmitCreatorProfileResponse> => {
+      const body = request.body as SubmitCreatorProfileBody;
+      return asCreator(request, reply, (tx) =>
+        submitCreatorProfile(tx, body?.requestIds ?? []),
+      );
+    },
   );
 
   app.put(

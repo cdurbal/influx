@@ -66,7 +66,10 @@ export type CountersRow = {
   businessHours: boolean;
 };
 
-/** The permanent counters of one view, as the caller sees the queue (RG36), with its delay (RG65). */
+/**
+ * The permanent counters of one view, as the caller sees the queue (RG36), with its delay (RG65). An
+ * audience waiting for the ownership of its line is not counted (RUH A §7, S-7; 0344).
+ */
 export async function readCounters(
   tx: Transaction,
   caller: string,
@@ -89,23 +92,27 @@ export async function readCounters(
            (select count(*)::int from verification.verification_requests r
               join identity.accounts a on a.id = r.account_id
              where r.status = 'pending' and r.population = ${population}
+               and not verification.awaits_ownership(r.id)
                and (a.owner_agent_id is distinct from ${caller}::uuid
                     or r.opened_by = 'agent')) as pending,
            (select to_char(min(r.submitted_at) at time zone 'UTC', ${ISO_UTC})
               from verification.verification_requests r
               join identity.accounts a on a.id = r.account_id
              where r.status = 'pending' and r.population = ${population}
+               and not verification.awaits_ownership(r.id)
                and (a.owner_agent_id is distinct from ${caller}::uuid
                     or r.opened_by = 'agent')) as oldest,
            (select count(*)::int from verification.verification_requests r
               join identity.accounts a on a.id = r.account_id
              where r.status = 'pending' and r.population = ${population}
+               and not verification.awaits_ownership(r.id)
                and r.sla_due_at < now()
                and (a.owner_agent_id is distinct from ${caller}::uuid
                     or r.opened_by = 'agent')) as overdue,
            (select count(*)::int from verification.verification_requests r
               join identity.accounts a on a.id = r.account_id
              where r.status = 'pending' and r.population = ${population}
+               and not verification.awaits_ownership(r.id)
                and (r.claimed_by_account_id is null or r.claim_expires_at <= now())
                and (a.owner_agent_id is distinct from ${caller}::uuid
                     or r.opened_by = 'agent')) as unclaimed,
@@ -247,6 +254,8 @@ function conditionsOf(
   const live = sql`r.claimed_by_account_id is not null and r.claim_expires_at > now()`;
   const conditions: SQL[] = [
     sql`r.status = 'pending'`,
+    // RUH A §7, S-7 (0344): an audience waiting for the ownership of its line is no entry of the queue
+    sql`not verification.awaits_ownership(r.id)`,
     sql`r.population = ${POPULATION_OF[view]}`,
     // 15 RG36, 08 RG53: a request of an account the caller holds is masked from him, but for one an
     // agent opened (D83 Q4: the responsible agent may validate his own client)
@@ -407,7 +416,8 @@ export type RequestTarget = {
 
 /**
  * The request an act names, and who holds its account: null for an unknown one, the caller's own
- * account (hidden by the policy, C(3)) and a draft, which is no entry of the queue (EC-L2E-08-10).
+ * account (hidden by the policy, C(3)), a draft, which is no entry of the queue (EC-L2E-08-10), and an
+ * audience waiting for the ownership of its line (RUH S-7, 0344).
  */
 export async function requestTargetOf(
   tx: Transaction,
@@ -424,7 +434,8 @@ export async function requestTargetOf(
            r.population, r.status::text as status, r.opened_by
       from verification.verification_requests r
       join identity.accounts a on a.id = r.account_id
-     where r.id = ${requestId}::uuid and r.status <> 'draft'`);
+     where r.id = ${requestId}::uuid and r.status <> 'draft'
+       and not verification.awaits_ownership(r.id)`);
   const row = rows[0];
   return row === undefined
     ? null
@@ -544,7 +555,8 @@ function personOf(id: string | null, name: string | null): Person | null {
 
 /**
  * The entry as the database holds it NOW: read after the opening, so that it is no older than the
- * token of the opening. A request that is not an entry (unknown, draft, own account) gives null.
+ * token of the opening. A request that is not an entry (unknown, draft, own account, an audience waiting
+ * for the ownership of its line: RUH S-7) gives null.
  */
 export async function readEntryView(
   tx: Transaction,
@@ -580,7 +592,8 @@ export async function readEntryView(
       left join identity.accounts fb on fb.id = r.forced_release_by_account_id
       left join identity.accounts fh on fh.id = r.forced_release_holder_account_id
       left join identity.accounts d on d.id = r.decided_by_account_id
-     where r.id = ${requestId}::uuid and r.status <> 'draft'`);
+     where r.id = ${requestId}::uuid and r.status <> 'draft'
+       and not verification.awaits_ownership(r.id)`);
   const row = rows[0];
   if (row === undefined) {
     return null;

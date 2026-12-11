@@ -6164,7 +6164,8 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   "influx_creator|function|profiles.creator_moderated_field_is_active(text)|EXECUTE",
   "influx_creator|function|profiles.record_own_creator_profile_change()|EXECUTE",
   "influx_creator|function|profiles.set_own_portfolio_caption(uuid,text,boolean)|EXECUTE",
-  "influx_creator|function|profiles.submit_own_creator_profile()|EXECUTE",
+  // 0344 (RUH commit 11, S-5: one path): profiles.submit_own_creator_profile() withdrawn from the
+  // creator; the submission goes through verification.submit_own_profile_and_requests() (below)
   "influx_creator|function|profiles.submit_own_creator_revision(text,text,jsonb)|EXECUTE",
   "influx_creator|table|profiles.creator_field_revisions|SELECT",
   // 0244 (L2G commit 04, l2g/modele §3 "0244", fiche invariants 5, 7, 8, 10, 11): the claims and the
@@ -7943,7 +7944,8 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   "influx_maintenance_definer|column|profiles.creator_public_profiles.is_searchable|SELECT",
   "influx_maintenance_definer|column|profiles.creator_public_profiles.main_audience_country|SELECT",
   "influx_maintenance_definer|column|profiles.creator_public_profiles.primary_topic_code|SELECT",
-  "influx_maintenance_definer|column|profiles.creator_public_profiles.status|SELECT",
+  // UPDATE from 0344 (RUH commit 11): a profile waiting for its ownership sent back to draft
+  "influx_maintenance_definer|column|profiles.creator_public_profiles.status|SELECT,UPDATE",
   "influx_maintenance_definer|column|search.supply_counters.computed_at|INSERT",
   "influx_maintenance_definer|column|search.supply_counters.dimension|INSERT",
   "influx_maintenance_definer|column|search.supply_counters.dimension_value|INSERT",
@@ -8144,6 +8146,44 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   "influx_admin|function|campaigns.read_campaign_photo_for_agent(uuid,uuid,text)|EXECUTE",
   "influx_agent|function|campaigns.read_campaign_photo_for_agent(uuid,uuid,text)|EXECUTE",
   "influx_campaign_review_definer|function|campaigns.read_campaign_photo_for_agent(uuid,uuid,text)|EXECUTE",
+  // 0344 (RUH commit 11, jalons/ruh/modele-archi.md §7, modele-secu.md S-5): the grouped submission,
+  // EXECUTE to the creator alone; its three helpers of the profile, EXECUTE to the owner of the door
+  // alone; awaits_ownership() to agent and admin, never a member (S-7)
+  "influx_creator|function|verification.submit_own_profile_and_requests(uuid[])|EXECUTE",
+  "influx_creator_verification_definer|function|verification.submit_own_profile_and_requests(uuid[])|EXECUTE",
+  ...[
+    "profiles.complete_own_creator_submission()",
+    "profiles.lock_own_creator_submission()",
+    "profiles.own_creator_missing_fields(boolean)",
+  ].flatMap((fn) => [
+    `influx_creator_profile_definer|function|${fn}|EXECUTE`,
+    `influx_creator_verification_definer|function|${fn}|EXECUTE`,
+  ]),
+  "influx_admin|function|verification.awaits_ownership(uuid)|EXECUTE",
+  "influx_agent|function|verification.awaits_ownership(uuid)|EXECUTE",
+  "influx_verification_definer|function|verification.awaits_ownership(uuid)|EXECUTE",
+  // 0344: the two triggers of influx_maintenance_definer (EC-RUH-11-1), no EXECUTE for anyone else.
+  // The way out of an ownership: the audiences of its line released or closed by consequence, a
+  // profile waiting without its entry back to draft; the opening of queue 2 by the badge, its delays
+  "influx_maintenance_definer|function|verification.follow_ownership_outcome()|EXECUTE",
+  "influx_maintenance_definer|function|profiles.open_review_after_ownership()|EXECUTE",
+  "influx_maintenance_definer|column|verification.verification_requests.decided_at|UPDATE",
+  "influx_maintenance_definer|column|verification.verification_requests.rejection_reason_code|UPDATE",
+  "influx_maintenance_definer|column|verification.verification_requests.social_account_id|SELECT",
+  "influx_maintenance_definer|column|profiles.creator_review_entries.account_id|INSERT,SELECT",
+  "influx_maintenance_definer|column|profiles.creator_review_entries.kind|INSERT",
+  "influx_maintenance_definer|column|profiles.creator_review_entries.state|SELECT",
+  ...[
+    "business_hours",
+    "escalate_after_minutes",
+    "is_active",
+    "queue_code",
+    "target_decision_minutes",
+  ].map(
+    (column) =>
+      `influx_maintenance_definer|column|backoffice.sla_policies.${column}|SELECT`,
+  ),
+  "influx_maintenance_definer|function|backoffice.business_deadline(text,timestamp with time zone,integer)|EXECUTE",
 ];
 
 /**
@@ -8806,4 +8846,15 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   "search.read_open_campaign_photo(uuid,uuid)": "influx_campaign_feed_definer",
   "campaigns.read_campaign_photo_for_agent(uuid,uuid,text)":
     "influx_campaign_review_definer",
+  // 0344 (RUH commit 11, A §7): the grouped submission, its helpers of the profile, the way out of an
+  // ownership and the opening of queue 2 by the badge (EC-RUH-11-1)
+  "verification.submit_own_profile_and_requests(uuid[])":
+    "influx_creator_verification_definer",
+  "profiles.lock_own_creator_submission()": "influx_creator_profile_definer",
+  "profiles.own_creator_missing_fields(boolean)":
+    "influx_creator_profile_definer",
+  "profiles.complete_own_creator_submission()":
+    "influx_creator_profile_definer",
+  "verification.follow_ownership_outcome()": "influx_maintenance_definer",
+  "profiles.open_review_after_ownership()": "influx_maintenance_definer",
 };

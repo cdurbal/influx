@@ -56,7 +56,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/profiles-creator-preview-route.test.ts": 10,
   "db-tests/profiles-creator-privacy.test.ts": 12,
   "db-tests/profiles-creator-route.test.ts": 28,
-  "db-tests/profiles-creator-submission-route.test.ts": 20,
+  // RUH-11 (RUH-S11): +4, the requests sent with the profile through the route, their refusals, T14
+  "db-tests/profiles-creator-submission-route.test.ts": 24,
   "db-tests/profiles-portfolio.test.ts": 18,
   "db-tests/profiles-portfolio-privacy.test.ts": 11,
   "db-tests/profiles-portfolio-route.test.ts": 21,
@@ -88,6 +89,9 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/rud-brand-page-route.test.ts": 11,
   // RUD-08 (RUD-T08.1 to T08.7, T08.9, T08.10, 0338): the joined shortlist, queue 9, the failures by line
   "db-tests/rud-joined-selection-route.test.ts": 11,
+  // RUH-11 (RUH-T8, 0344): the profile and its verifications sent at once, all or nothing, the way out of
+  // an ownership, no examination nor publication before it
+  "db-tests/ruh-grouped-submission.test.ts": 13,
   // L3F-06 (L3F-T6): CA45, CA46 and the openings in AL21, 0326
   "db-tests/search-abuse-alerts.test.ts": 12,
   // L3G-02 (L3G-T2): the caps held by an advisory lock, under two committed connections

@@ -776,15 +776,64 @@ export type CreatorNetworksResponse = z.infer<
   typeof creatorNetworksResponseSchema
 >;
 
+/** The verification requests sent with the profile at most (RUH A §7, S-4). */
+export const SUBMIT_CREATOR_PROFILE_MAX_REQUESTS = 40;
+
 /**
- * The answer of POST .../submit (modele §3, `submit_own_creator_profile()`): `status` after the
- * call and the required fields still missing, in the order of the form. `missing` empty and `status`
- * `pending_review`: submitted. `missing` not empty: nothing was written, the profile keeps its state
- * (RG4, RG90). No identifier of the entry of the queue leaves the API (T14).
+ * The body of POST .../submit (RUH, jalons/ruh/modele-archi.md §7, S-4): the verification requests of
+ * the creator sent with his profile, in ONE transaction, distinct, 40 at most; absent: none. Only his
+ * own: another's or an unknown one answers as an unknown route (T14). No body at all (Fastify gives it
+ * as null) is the same as `{}`.
+ */
+export const submitCreatorProfileBodySchema = z
+  .strictObject({
+    requestIds: z
+      .array(z.uuid())
+      .max(SUBMIT_CREATOR_PROFILE_MAX_REQUESTS)
+      .refine(
+        (ids) => new Set(ids.map((id) => id.toLowerCase())).size === ids.length,
+        { message: "requestIds must be distinct" },
+      )
+      .optional(),
+  })
+  .nullish();
+export type SubmitCreatorProfileBody = z.infer<
+  typeof submitCreatorProfileBodySchema
+>;
+
+/**
+ * Why a request sent with the profile is refused (RUH A §7): its code expired (an ownership),
+ * no active evidence or the ownership of its line neither established nor sent (an audience), or it is
+ * no longer a draft. One refusal named per request; a refusal writes nothing (all or nothing, G6).
+ */
+export const submitCreatorProfileRefusalCodeSchema = z.enum([
+  "code_expired",
+  "missing_evidence",
+  "request_not_draft",
+  "ownership_prerequisite",
+]);
+export type SubmitCreatorProfileRefusalCode = z.infer<
+  typeof submitCreatorProfileRefusalCodeSchema
+>;
+
+/**
+ * The answer of POST .../submit (modele §3; RUH A §7, `verification.submit_own_profile_and_requests()`):
+ * `status` after the call, the required fields still missing, in the order of the form, and the refusal
+ * of each request sent that cannot be. `missing` and `refusals` empty and `status` `pending_review`:
+ * submitted, with the requests. Otherwise nothing was written, the profile and the requests keep their
+ * state (RG4, RG90, G6). No identifier of the entry of the queue leaves the API (T14).
  */
 export const submitCreatorProfileResponseSchema = z.strictObject({
   status: creatorProfileStatusSchema,
   missing: z.array(creatorProfileRequiredFieldSchema),
+  refusals: z
+    .array(
+      z.strictObject({
+        requestId: z.uuid(),
+        code: submitCreatorProfileRefusalCodeSchema,
+      }),
+    )
+    .default([]),
 });
 export type SubmitCreatorProfileResponse = z.infer<
   typeof submitCreatorProfileResponseSchema

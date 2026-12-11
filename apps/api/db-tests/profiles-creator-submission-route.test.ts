@@ -17,6 +17,7 @@ import {
   type CreatorProfileResponse,
   type CreatorNetworksResponse,
 } from "@influx/contracts/creator-profile";
+import { verificationRequestResponseSchema } from "@influx/contracts/verification";
 import { accountIdOf, localRoleUrl, type LoginRole } from "@influx/test-kit/db";
 import { valuesFoundIn } from "@influx/test-kit/logs";
 import type { LightMyRequestResponse } from "fastify";
@@ -397,8 +398,10 @@ describe("L2G-S1 POST …/submit: the nominative list, or the entry of queue 2 (
       (await profileOf(server, member)).missingRequired,
     );
     expect(answer.missing.slice(-2)).toEqual(["portfolio", "accountVerified"]);
+    // replaced assertion (RUH commit 11, A §7): the refusals of the requests sent, none here
     expect(Object.keys(response.json() as object).sort()).toEqual([
       "missing",
+      "refusals",
       "status",
     ]);
     expect(await statusOf(member)).toBe("draft");
@@ -413,7 +416,8 @@ describe("L2G-S1 POST …/submit: the nominative list, or the entry of queue 2 (
     const answer = submitCreatorProfileResponseSchema.parse(
       (await submit(server, member)).json(),
     );
-    expect(answer).toEqual({ status: "draft", missing: ["bio"] });
+    // replaced assertion (RUH commit 11, A §7): no request sent, no refusal
+    expect(answer).toEqual({ status: "draft", missing: ["bio"], refusals: [] });
     expect(await statusOf(member)).toBe("draft");
     expect(await entriesOf(member)).toEqual([]);
   });
@@ -440,9 +444,11 @@ describe("L2G-S1 POST …/submit: the nominative list, or the entry of queue 2 (
     });
     const response = await submit(server, member);
     expect(response.statusCode, response.body).toBe(200);
+    // replaced assertion (RUH commit 11, A §7): no request sent, no refusal
     expect(submitCreatorProfileResponseSchema.parse(response.json())).toEqual({
       status: "pending_review",
       missing: [],
+      refusals: [],
     });
     expect(await statusOf(member)).toBe("pending_review");
     const entries = await entriesOf(member);
@@ -455,9 +461,11 @@ describe("L2G-S1 POST …/submit: the nominative list, or the entry of queue 2 (
     expect(response.body).not.toContain(entries[0]?.id ?? "unknown");
     // submitted again while waiting: nothing written
     const again = await submit(server, member);
+    // replaced assertion (RUH commit 11, A §7): the same answer, no refusal (G7)
     expect(submitCreatorProfileResponseSchema.parse(again.json())).toEqual({
       status: "pending_review",
       missing: [],
+      refusals: [],
     });
     expect(await entriesOf(member)).toHaveLength(1);
     // the typed reason of the refusal exists, and the step the API serves is the catalogue's
@@ -843,6 +851,163 @@ describe("L2G-S5 PUT …/visibility: the switch of RG8", () => {
       ).toBe(400);
     }
     expect((await profileOf(server, member)).isSearchable).toBe(true);
+  });
+});
+
+// RUH commit 11 (0344; ruh/modele-archi.md §7, modele-po.md G1 to G7, modele-secu.md S-4 to S-6)
+
+/** `member` opens a request of `level` on his instagram line through the verification route. */
+async function openRequest(
+  server: Server,
+  member: Member,
+  level: "account_verified" | "audience_verified",
+): Promise<string> {
+  const response = await call(
+    server,
+    "POST",
+    "/v1/me/verification/requests",
+    member.session,
+    { networkCode: "instagram", level },
+  );
+  expect(response.statusCode, response.body).toBe(200);
+  const opened = verificationRequestResponseSchema.parse(response.json());
+  if (opened.request.code !== null)
+    watchedValues.push(opened.request.code.code);
+  return opened.request.id;
+}
+
+/** An active evidence on `request`, written as the doors of 0223 would leave it. */
+async function evidenceOf(member: Member, request: string): Promise<void> {
+  await migration`
+    insert into verification.evidence_files
+      (request_id, account_id, state, received_bytes, byte_size, width, height, checksum,
+       activated_at, retention_due_at)
+    values (${request}, ${member.accountId}, 'active', 40000, 20000, 1290, 2796,
+            sha256(${`ruh-11-route-${request}`}::bytea), now(), now() + interval '45 days')`;
+}
+
+async function requestStatuses(ids: readonly string[]) {
+  const rows = await migration<{ id: string; status: string }[]>`
+    select id::text, status::text from verification.verification_requests
+     where id = any (${`{${ids.join(",")}}`}::uuid[])`;
+  return Object.fromEntries(rows.map((row) => [row.id, row.status]));
+}
+
+describe("RUH-S11 POST …/submit with the requests of verification sent at once (A §7, G1, G6, S-4 to S-6)", () => {
+  it("counts an ownership with a live code for « Compte vérifié », then sends the profile, the ownership and the audience together", async () => {
+    const server = app();
+    const member = await newMember("creator");
+    await completeCreator(server, member, { badge: false });
+    expect((await profileOf(server, member)).missingRequired).toEqual([
+      "accountVerified",
+    ]);
+    const ownership = await openRequest(server, member, "account_verified");
+    const audience = await openRequest(server, member, "audience_verified");
+    await evidenceOf(member, audience);
+    // the draft with its live code: « Compte vérifié » no longer missing (A §7)
+    expect((await profileOf(server, member)).missingRequired).toEqual([]);
+    const response = await call(server, "POST", URL_SUBMIT, member.session, {
+      requestIds: [audience, ownership],
+    });
+    expect(response.statusCode, response.body).toBe(200);
+    expect(submitCreatorProfileResponseSchema.parse(response.json())).toEqual({
+      status: "pending_review",
+      missing: [],
+      refusals: [],
+    });
+    expect(await requestStatuses([ownership, audience])).toEqual({
+      [ownership]: "pending",
+      [audience]: "pending",
+    });
+    // G5: queue 2 waits for the badge; the profile served as waiting
+    expect(await statusOf(member)).toBe("pending_review");
+    expect(await entriesOf(member)).toEqual([]);
+    expect((await profileOf(server, member)).missingRequired).toEqual([]);
+  });
+
+  it("names the refusal of a request with its identifier and writes nothing (G6)", async () => {
+    const server = app();
+    const member = await newMember("creator");
+    await completeCreator(server, member, { badge: false });
+    const ownership = await openRequest(server, member, "account_verified");
+    await migration`
+      update verification.ownership_codes set revoked_at = now() where request_id = ${ownership}`;
+    const response = await call(server, "POST", URL_SUBMIT, member.session, {
+      requestIds: [ownership],
+    });
+    expect(response.statusCode, response.body).toBe(200);
+    expect(submitCreatorProfileResponseSchema.parse(response.json())).toEqual({
+      status: "draft",
+      missing: [],
+      refusals: [{ requestId: ownership, code: "code_expired" }],
+    });
+    expect(await requestStatuses([ownership])).toEqual({
+      [ownership]: "draft",
+    });
+    expect(await statusOf(member)).toBe("draft");
+  });
+
+  it("refuses a list that is not of distinct identifiers, 40 at most, and writes nothing (S-6)", async () => {
+    const server = app();
+    const member = await newMember("creator");
+    await completeCreator(server, member);
+    const id = randomUUID();
+    for (const body of [
+      { requestIds: [id, id] },
+      { requestIds: [id, id.toUpperCase()] },
+      { requestIds: Array.from({ length: 41 }, () => randomUUID()) },
+      { requestIds: ["not-an-id"] },
+      { requestIds: [id], status: "published" },
+      { requestIds: id },
+    ]) {
+      const response = await call(
+        server,
+        "POST",
+        URL_SUBMIT,
+        member.session,
+        body,
+      );
+      expect(response.statusCode, JSON.stringify(body)).toBe(400);
+    }
+    expect(await statusOf(member)).toBe("draft");
+    expect(await entriesOf(member)).toEqual([]);
+  });
+
+  it("answers another creator's request, an unknown one and a brand exactly as an address that does not exist (T14.3, T14.4)", async () => {
+    const server = app();
+    const member = await newMember("creator");
+    await completeCreator(server, member, { badge: false });
+    const own = await openRequest(server, member, "account_verified");
+    const other = await newMember("creator");
+    await completeCreator(server, other, { badge: false });
+    const theirs = await openRequest(server, other, "account_verified");
+    const brand = await newMember("advertiser");
+    const expected = errorBody(
+      await call(server, "GET", `${URL_PROFILE}/nothing-here`, member.session),
+    );
+    expect(expected).toEqual({
+      status: 404,
+      code: "not_found",
+      message: "Not found",
+    });
+    for (const [session, requestIds] of [
+      [member.session, [own, theirs]],
+      [member.session, [own, randomUUID()]],
+      [brand.session, [own]],
+    ] as const) {
+      const response = await call(server, "POST", URL_SUBMIT, session, {
+        requestIds,
+      });
+      expect(errorBody(response)).toEqual(expected);
+      // the identifier sent never comes back
+      expect(response.body).not.toContain(theirs);
+    }
+    expect(await requestStatuses([own, theirs])).toEqual({
+      [own]: "draft",
+      [theirs]: "draft",
+    });
+    expect(await statusOf(member)).toBe("draft");
+    expect(await statusOf(other)).toBe("draft");
   });
 });
 

@@ -271,9 +271,19 @@ export async function readOwnCreatorProfile(
                     where v.account_id = a.id and v.population = 'creator'
                       and v.submitted_at is not null and v.status <> 'cancelled')
              as badge_requested,
-           exists (select 1 from verification.badges b
-                    where b.account_id = a.id and b.level = 'account_verified'
-                      and b.state = 'active') as account_verified,
+           -- 08 RG16 at the deposit (RUH A §7): an active badge, an ownership pending, or a draft
+           -- one with a live code (sent with the profile); never the code itself
+           (exists (select 1 from verification.badges b
+                     where b.account_id = a.id and b.level = 'account_verified'
+                       and b.state = 'active')
+            or exists (select 1 from verification.verification_requests o
+                        where o.account_id = a.id and o.level = 'account_verified'
+                          and (o.status = 'pending'
+                               or (o.status = 'draft'
+                                   and exists (select 1 from verification.ownership_codes c
+                                                where c.request_id = o.id and c.revoked_at is null
+                                                  and c.expires_at > now())))))
+             as account_verified,
            p.is_searchable,
            (select jsonb_build_object(
                      'kind', e.kind::text, 'state', e.state::text,
@@ -637,22 +647,41 @@ export async function recordOwnCreatorProfileChange(
 }
 
 /**
- * The submission door (0243 `submit_own_creator_profile()`, 07 RG4): the codes still missing (snake_case,
- * the base's) with the status after the call. Nothing is written while one is missing. The identifier of
- * the entry opened stays here (T14): the route answers `{status, missing}` only.
+ * The grouped submission door (0344 `verification.submit_own_profile_and_requests()`, 07 RG4, 08 RG12;
+ * RUH A §7): the profile and the requests named in ONE transaction. The codes still missing (snake_case,
+ * the base's) and the refusal of each request, with the status after the call; nothing is written while
+ * one is missing or refused. The identifier of the entry opened stays here (T14).
  */
-export async function submitOwnCreatorProfile(
+export async function submitOwnCreatorProfileAndRequests(
   tx: Transaction,
-): Promise<{ status: string; missing: string[] }> {
-  const rows = await tx.execute<{ status: string; missing: string[] | null }>(
-    sql`select s.status, to_jsonb(s.missing_fields) as missing
-          from profiles.submit_own_creator_profile() s`,
+  requestIds: readonly string[],
+): Promise<{
+  status: string;
+  missing: string[];
+  refusals: { requestId: string; code: string }[];
+}> {
+  const rows = await tx.execute<{
+    status: string;
+    missing: string[] | null;
+    refusals: { request_id: string; code: string }[] | null;
+  }>(
+    sql`select s.status, to_jsonb(s.missing_fields) as missing, s.refusals
+          from verification.submit_own_profile_and_requests(${textArray(requestIds)}::uuid[]) s`,
   );
   const row = rows[0];
   if (row === undefined) {
-    throw new Error("profiles.submit_own_creator_profile() returned no row");
+    throw new Error(
+      "verification.submit_own_profile_and_requests() returned no row",
+    );
   }
-  return { status: row.status, missing: row.missing ?? [] };
+  return {
+    status: row.status,
+    missing: row.missing ?? [],
+    refusals: (row.refusals ?? []).map((refusal) => ({
+      requestId: refusal.request_id,
+      code: refusal.code,
+    })),
+  };
 }
 
 /**

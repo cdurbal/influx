@@ -69,8 +69,10 @@ export type CreatorProfileInput = {
   readonly portfolioDeposited?: number;
   // Block 7, trust (RG87, RG88): a badge request FILED on one of his lines, never a badge obtained.
   readonly badgeRequested?: boolean;
-  // « Compte vérifié » active on one of the lines (08 RG16, D79 (6)): read by the list of the required
-  // fields ONLY, never by the score (RG88: nothing INFLUXX decides moves the score).
+  // « Compte vérifié » on one of the lines (08 RG16, D79 (6)): read by the list of the required fields
+  // ONLY, never by the score (RG88: nothing INFLUXX decides moves the score). At the deposit (RUH A §7):
+  // an active badge, an ownership pending, or a draft one with a live code, sent with the profile; queue
+  // 2 still opens with an active badge only (G5).
   readonly accountVerified?: boolean;
 };
 

@@ -53,7 +53,7 @@ import {
   replaceCreatorProfileList,
   replaceCreatorUsageRights,
   setOwnCreatorSearchable,
-  submitOwnCreatorProfile,
+  submitOwnCreatorProfileAndRequests,
   submitOwnCreatorRevision,
   updateCreatorIdentity,
   updateCreatorStorefrontColumns,
@@ -467,18 +467,23 @@ export async function saveCreatorProfile(
 }
 
 /**
- * POST submit: "Publier mon profil" (07 RG4, RG10). The door of 0243 answers the required fields still
- * missing, in the order of the form (nothing is written: the profile keeps its state, RG90), or moves a
- * `draft` or `rejected` profile to `pending_review` and opens its entry in queue 2; a profile already
- * waiting answers as it is. A published or suspended one is left by a decision of INFLUXX alone (RG5): 409.
- * The detection of RG27 only warns: a bio holding an identifier is submitted and signalled to the agent.
+ * POST submit: "Publier mon profil" (07 RG4, RG10; RUH A §7, 08 RG12 and RG16 at the deposit). The door of
+ * 0344 sends the profile and the verification requests named in ONE transaction, all or nothing: it
+ * answers the required fields still missing, in the order of the form, and the refusal of each request
+ * (nothing is written: the profile and the requests keep their state, RG90, G6), or files the requests and
+ * moves a `draft` or `rejected` profile to `pending_review`, its entry in queue 2 opened once a « Compte
+ * vérifié » is active (G5); a profile already waiting answers as it is (G7). A published or suspended one
+ * is left by a decision of INFLUXX alone (RG5): 409. Another's or an unknown request: 404, as an unknown
+ * route (T14). A lock lost (deadlock, lock timeout): 503 without detail, nothing written (S-6). The
+ * detection of RG27 only warns: a bio holding an identifier is submitted and signalled to the agent.
  */
 export async function submitCreatorProfile(
   tx: Transaction,
+  requestIds: readonly string[],
 ): Promise<SubmitCreatorProfileResponse> {
-  let result: { status: string; missing: string[] };
+  let result: Awaited<ReturnType<typeof submitOwnCreatorProfileAndRequests>>;
   try {
-    result = await submitOwnCreatorProfile(tx);
+    result = await submitOwnCreatorProfileAndRequests(tx, requestIds);
   } catch (error) {
     const state = sqlStateOf(error);
     if (state === "42501") {
@@ -487,11 +492,15 @@ export async function submitCreatorProfile(
     if (state === "55000") {
       throw new ApiError("conflict");
     }
+    if (state === "40P01" || state === "55P03") {
+      throw new ApiError("service_unavailable");
+    }
     throw error;
   }
   return submitCreatorProfileResponseSchema.parse({
     status: result.status,
     missing: result.missing.map(requiredFieldOf),
+    refusals: result.refusals,
   });
 }
 

@@ -152,6 +152,9 @@ export const DB_SHARDS: Readonly<Record<string, readonly string[]>> = {
     // RUG fix-8: a new file (committed fixtures and s3-double, 17 cases, about 5 s locally), in shard 2,
     // fix-5 and fix-7 having gone to shard 1
     "db-tests/campaigns-photos-route.test.ts",
+    // RUH-11: a new file (rolled-back transactions, 13 cases, about 2 s locally), in shard 2, the one
+    // with fewer files
+    "db-tests/ruh-grouped-submission.test.ts",
     "db-tests/campaigns-creator-feed.test.ts",
     "db-tests/campaigns-creator-view-route.test.ts",
     "db-tests/campaigns-lifecycle.test.ts",

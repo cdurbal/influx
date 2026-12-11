@@ -278,7 +278,8 @@ async function submit(tx: Tx): Promise<string> {
   const [submitted] = await asCreator(tx, creatorA, () =>
     rows<{ entry_id: string | null; missing_fields: string[] }>(
       tx,
-      "select * from profiles.submit_own_creator_profile()",
+      // RUH commit 11 (0344, S-5: one path): the grouped door, no request named
+      "select status, missing_fields, entry_id from verification.submit_own_profile_and_requests('{}'::uuid[])",
     ),
   );
   if (!submitted?.entry_id) {
