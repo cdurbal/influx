@@ -50,7 +50,7 @@ import { useShortlists, type SelectionOutcome } from "./use-shortlists";
 
 /** The sentence under the title: a lock, then what a list is (S03, frozen by RU-30). */
 const LEAD_CLASSES = "inline-flex items-start gap-2 text-sm";
-const LEAD_ICON_CLASSES = "mt-0.5 size-(--size-icon-sm) shrink-0";
+const LEAD_ICON_CLASSES = "mt-(--size-nudge) size-(--size-icon-sm) shrink-0";
 /** The separator of the sub line of a row, between its facts. */
 const SUB_SEPARATOR = " · ";
 

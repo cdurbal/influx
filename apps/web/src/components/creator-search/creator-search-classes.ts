@@ -271,7 +271,7 @@ export const PROFILE_AUDIENCE_TITLE_CLASSES =
 export const SHORTLIST_NOTE_QUOTE_CLASSES = "flex items-start gap-2 text-sm";
 
 export const SHORTLIST_NOTE_QUOTE_ICON_CLASSES =
-  "mt-0.5 inline size-(--size-icon-sm) shrink-0 text-text-tertiary";
+  "mt-(--size-nudge) inline size-(--size-icon-sm) shrink-0 text-text-tertiary";
 
 /** « Ajouter depuis la recherche » and the choice of the view: one line that wraps, the view to the right. */
 export const SHORTLIST_TOOLS_CLASSES =

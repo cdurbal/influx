@@ -84,7 +84,7 @@ import type { SelectionOutcome } from "./use-shortlists";
 
 /** The sentence under the title: a lock, then what the list is (S06, frozen by RU-30). */
 const LEAD_CLASSES = "inline-flex items-start gap-2 text-sm";
-const LEAD_ICON_CLASSES = "mt-0.5 size-(--size-icon-sm) shrink-0";
+const LEAD_ICON_CLASSES = "mt-(--size-nudge) size-(--size-icon-sm) shrink-0";
 /** How long a card takes to fade out before the list forgets it (200 ms, `--duration-base`; instant under reduced motion). */
 const LEAVE_MS = 200;
 
