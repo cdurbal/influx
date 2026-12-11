@@ -37,7 +37,7 @@ const UNREAD_JUSTIFIED: readonly string[] = [
 
 // A word of a module of classes that the build names no rule for, one line each. None is a class: the
 // words are the variants and sizes passed as arguments to the builders of classes
-// (`buttonClasses("danger", "md")`, `statusBadgeClasses("success")`, `noticeClasses("info")`, `sectionClasses("account", false)`, the layer names keying `layer-badge-classes`).
+// (`buttonClasses("danger", "md")`, `statusBadgeClasses("success")`, `noticeClasses("info")`, `sectionClasses("account", false)`, `logoPlateClasses(48, "round", false)`, the layer names keying `layer-badge-classes`).
 const CLASSES_JUSTIFIED: readonly string[] = [
   "danger",
   "md",
@@ -55,6 +55,7 @@ const CLASSES_JUSTIFIED: readonly string[] = [
   "public",
   "revealed",
   "internal",
+  "round",
 ];
 
 describe("G3i (b): the built CSS reads every KEO token through var()", () => {
