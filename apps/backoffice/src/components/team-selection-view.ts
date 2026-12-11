@@ -5,7 +5,7 @@
 // the claimed queues share, checks the closure before it is sent and writes what the chain says after it. The
 // message of the brand is shown as plain text only: the server neutralizes the bidirectional controls (L3FS-7) and
 // this module does it again before the text reaches the screen, so that a text of any origin reads left to right
-// as typed. No amount, no tariff, no creator anywhere (D48, D78).
+// as typed. No amount, no tariff anywhere (D48, D78); a creator only by alias (RUH-10).
 import {
   TEAM_SELECTION_NOTE_MAX_LENGTH,
   TEAM_SELECTION_NOTE_MIN_LENGTH,
@@ -16,6 +16,7 @@ import {
   type TeamSelectionRequest,
 } from "@influx/contracts/backoffice-queues";
 import { messages } from "@/messages/fr";
+import { accountHref } from "./campaign-record-view";
 import type { ClaimedView } from "./claimed-entry-view";
 import {
   criteriaOf,
@@ -139,6 +140,32 @@ export function criteriaTexts(
   return criteriaOf(request.filters as Filters).map(
     (criterion) => criterion.text,
   );
+}
+
+// --- The joined selection (RUH-10; 10 RG61.2 to RG61.5; 15 RG40) ---------------------------------------------
+
+/** One creator of the joined selection: the alias and the way to its record, whose opening is journaled (RG40). */
+export type JoinedCreator = { accountId: string; href: string; label: string };
+
+/**
+ * The creators the brand joined, in the order the server froze them (position); an empty list when every one was
+ * hidden, null when no selection was joined. The alias only: no name of list, no note, no account id on screen.
+ */
+export function joinedCreatorsOf(
+  request: Pick<TeamSelectionRequest, "joinedSelection">,
+): JoinedCreator[] | null {
+  const { joinedSelection } = request;
+  if (joinedSelection === null) {
+    return null;
+  }
+  return joinedSelection.creators.map((creator) => ({
+    accountId: creator.accountId,
+    href: accountHref(creator.accountId),
+    label:
+      creator.alias === null || plainText(creator.alias).trim() === ""
+        ? r.joinedNoAlias
+        : plainText(creator.alias),
+  }));
 }
 
 // --- The closure ---------------------------------------------------------------------------------------------

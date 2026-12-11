@@ -31,6 +31,7 @@ import {
 import {
   ClosureBlock,
   CriteriaBlock,
+  JoinedSelectionBlock,
   MessageBlock,
   RequestBlock,
 } from "./TeamSelectionBlocks";
@@ -120,6 +121,7 @@ export function TeamSelectionEntryScreen({ id }: { id: string }) {
           <RequestBlock view={view} />
           <CriteriaBlock view={view} />
           <MessageBlock view={view} />
+          <JoinedSelectionBlock view={view} />
           {mode === "deciding" ? (
             <TeamSelectionDecision
               panel={panel}

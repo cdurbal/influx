@@ -93,6 +93,10 @@ test("L3G-E2: an agent opens a request of a brand, reads its criteria and its me
   await expect(message).toContainText("Des créateurs soins du visage.");
   expect(await message.innerText()).not.toContain("‮");
   await expect(page.locator("[data-selection-criteria] li")).toHaveCount(1);
+  // RUH-10, none joined: no block of the joined selection, not even an empty one
+  await expect(
+    page.getByRole("heading", { name: R.sections.joined }),
+  ).toHaveCount(0);
   const shown = await page.locator("main").innerText();
   for (const forbidden of [
     "€",
@@ -132,4 +136,55 @@ test("L3G-E2: an agent opens a request of a brand, reads its criteria and its me
       }),
     )
     .toBe(JSON.stringify({ state: "closed", reason: "duplicate", note: null }));
+
+  // RUH-10: a request that joined a selection lists its creators by alias, each linked to its record, in their
+  // place; one whose creators were all hidden says so; neither shows an account id, a name of list or a note.
+  const joinedId = randomUUID();
+  const emptyId = randomUUID();
+  const aliases = await withSql(async (sql) => {
+    const found: string[] = [];
+    for (const position of [1, 2]) {
+      const creatorId = await seedSignup({
+        tag,
+        role: "creator",
+        countryCode: "FR",
+        language: "fr",
+        consent: true,
+      });
+      const [profile] = await sql<{ alias: string }[]>`
+        insert into profiles.creator_public_profiles (account_id, alias, residence_country_code)
+        values (${creatorId}, profiles.new_creator_alias(), 'FR')
+        returning alias`;
+      found.push(profile?.alias ?? "");
+      if (position === 1) {
+        await sql`
+          insert into search.selection_requests
+            (id, advertiser_account_id, filters, language, selection_joined, sla_due_at)
+          values (${joinedId}, ${brandId}, '{}'::jsonb, 'fr', true, now() + interval '1 day'),
+                 (${emptyId}, ${brandId}, '{}'::jsonb, 'fr', true, now() + interval '1 day')`;
+      }
+      await sql`
+        insert into search.selection_request_creators (request_id, creator_account_id, position)
+        values (${joinedId}, ${creatorId}, ${position})`;
+    }
+    return found;
+  });
+  await page.goto(`${BACKOFFICE_ORIGIN}/files/selections-equipe/${joinedId}`);
+  await expect(
+    page.getByRole("heading", { name: R.sections.joined }),
+  ).toBeVisible();
+  const joined = page.locator("[data-selection-joined] li a");
+  await expect(joined).toHaveText(aliases);
+  for (const link of await joined.all()) {
+    await expect(link).toHaveAttribute("href", /^\/inscrits\/[0-9a-f-]{36}$/);
+  }
+  await expect(page.locator("[data-selection-joined-empty]")).toHaveCount(0);
+  await expectNoAxeViolation(page, "team selection joined, 1 440", {
+    wcag22: true,
+  });
+  await page.goto(`${BACKOFFICE_ORIGIN}/files/selections-equipe/${emptyId}`);
+  await expect(page.locator("[data-selection-joined-empty]")).toHaveText(
+    R.joinedEmpty,
+  );
+  await expect(page.locator("[data-selection-joined]")).toHaveCount(0);
 });

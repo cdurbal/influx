@@ -22,6 +22,7 @@ import {
   criteriaTexts,
   entrySubtitle,
   entryTitle,
+  joinedCreatorsOf,
   listRowOf,
   plainText,
   selectionBrandWords,
@@ -275,5 +276,41 @@ describe("L3G-fix-1: the microcopy of the queue 9 (J6)", () => {
     expect(words.line).not.toContain("obligatoire");
     expect(JSON.stringify(messages.identifiedSearch)).not.toMatch(/Lot d/);
     expect(JSON.stringify(r.decision.noProposal)).not.toMatch(/lot d/i);
+  });
+});
+
+describe("RUH-10: the joined selection, by alias only (10 RG61.2 to RG61.5; 15 RG40)", () => {
+  const A = "11111111-1111-4111-8111-111111111111";
+  const B = "22222222-2222-4222-8222-222222222222";
+
+  it("is absent when none was joined", () => {
+    expect(joinedCreatorsOf(teamSelectionViewOf(opening()).request)).toBeNull();
+  });
+
+  it("is empty when every creator was hidden at the deposit", () => {
+    const view = teamSelectionViewOf(
+      opening({}, { joinedSelection: { creators: [] } }),
+    );
+    expect(joinedCreatorsOf(view.request)).toEqual([]);
+  });
+
+  it("keeps the order served, links each alias to its record and words a missing alias neutrally", () => {
+    const view = teamSelectionViewOf(
+      opening(
+        {},
+        {
+          joinedSelection: {
+            creators: [
+              { accountId: B, alias: "Bleu-Renard\u202e" },
+              { accountId: A, alias: null },
+            ],
+          },
+        },
+      ),
+    );
+    expect(joinedCreatorsOf(view.request)).toEqual([
+      { accountId: B, href: `/inscrits/${B}`, label: "Bleu-Renard" },
+      { accountId: A, href: `/inscrits/${A}`, label: r.joinedNoAlias },
+    ]);
   });
 });

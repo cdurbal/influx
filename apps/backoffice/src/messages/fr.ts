@@ -4698,8 +4698,13 @@ export const messages = {
       request: "Demande de la marque",
       criteria: "Critères saisis par la marque",
       message: "Message de la marque",
+      joined: "Sélection jointe",
       closure: "Clôture",
     },
+    joinedEmpty: "Sélection jointe vide",
+    joinedHelp:
+      "Créateurs de la sélection jointe, figés au dépôt : ni nom de liste ni notes. Chaque fiche ouverte est journalisée.",
+    joinedNoAlias: "Créateur sans alias",
     brand: "Marque",
     createdAt: "Déposée le",
     deadline: "Échéance",

@@ -2,10 +2,10 @@
 
 // The blocks of the screen of a request of queue 9 that only read (docs/mvp/10 RG61, RG84; 15 C1, RG36; 17b I13;
 // jalons/l3g/modele.md §5; l3g-fiche invariants 11, 12; L3G-13): the request (brand, campaign of origin, dates),
-// the criteria the brand entered, its message as plain text and, once closed, how it ended. The message is a text
+// the criteria the brand entered, its message as plain text, the selection it joined and, once closed, how it ended. The message is a text
 // node in a frame of its own, `dir="auto"`, every line break kept, long words broken, never cut: a hidden control
 // character cannot reorder what is around it (L3FS-7: the server neutralizes them, `plainText` does it again).
-// No amount, no tariff, no creator, no export (D48, D78).
+// the selection the brand joined, by alias (RUH-10). No amount, no tariff, no creator's name, no export (D48, D78).
 import Link from "next/link";
 import { messages } from "@/messages/fr";
 import { cn, HELP_CLASSES } from "./auth-classes";
@@ -20,6 +20,7 @@ import {
 import {
   closureWords,
   criteriaTexts,
+  joinedCreatorsOf,
   plainText,
   type TeamSelectionView,
 } from "./team-selection-view";
@@ -135,6 +136,37 @@ export function MessageBlock({ view }: { view: TeamSelectionView }) {
         </p>
       )}
       <p className={HELP_CLASSES}>{t.messageHelp}</p>
+    </section>
+  );
+}
+
+/** Block ③bis — the selection the brand joined: its creators by alias, each linked to its record; none when none was joined. */
+export function JoinedSelectionBlock({ view }: { view: TeamSelectionView }) {
+  const creators = joinedCreatorsOf(view.request);
+  if (creators === null) {
+    return null;
+  }
+  return (
+    <section aria-labelledby="selection-joined" className={SECTION_CLASSES}>
+      <h2 id="selection-joined" className={SECTION_TITLE}>
+        {t.sections.joined}
+      </h2>
+      {creators.length === 0 ? (
+        <p data-selection-joined-empty className="text-sm text-text-primary">
+          {t.joinedEmpty}
+        </p>
+      ) : (
+        <ul data-selection-joined className="flex flex-col gap-1 text-sm">
+          {creators.map((creator) => (
+            <li key={creator.accountId}>
+              <Link href={creator.href} className={LINK_CLASSES}>
+                {creator.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className={HELP_CLASSES}>{t.joinedHelp}</p>
     </section>
   );
 }
