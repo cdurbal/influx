@@ -28,9 +28,11 @@ const UNREAD_JUSTIFIED: readonly string[] = [
   "--color-text-muted",
   "--color-text-on-accent",
   "--color-surface-accent",
-  // Chart series (20 §11.4): no chart is drawn in this front yet.
-  "--color-data-1",
+  // Chart series (20 §11.4): no chart is drawn in this front yet. `--color-data-1` is not listed: the
+  // pastille of an alias (jalons/ruh R1) reads it inside the shared tokens, which this build compiles.
   "--color-data-2",
+  // Pastille of an alias (jalons/ruh R1): a token of packages/ui read by the web front only.
+  "--background-image-pastille",
   // Same tokens.css as apps/web (packages/ui): roles of the member spaces that this front never names.
   "--color-surface-muted",
   "--color-border-selected",
