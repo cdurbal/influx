@@ -2,6 +2,10 @@
 @import "@influx/ui/tokens.css";
 @import "../styles/tokens-backoffice.css";
 
+/* D104: the hover follows the real pointer, with no media query (a touch laptop used with a mouse declares hover: none).
+   One line per front, the same text. */
+@custom-variant hover (&:hover);
+
 /* Base styles only, written with token variables. No literal value here (CA22, G3). */
 @layer base {
   html {

@@ -691,6 +691,23 @@ test("RUH-T6: from the search to a selection by the keyboard alone, the focus sh
       await touchTrack.hover();
       await expect(touchPrevious).toBeVisible();
       await expect(touchPrevious).toHaveCSS("opacity", "1");
+
+      // the hover of the whole application (D104, RUH R3j): a link of the column takes its hover ground on a screen
+      // that declares touch, never a media query (the line `@custom-variant hover` of the stylesheet)
+      const touchLink = touchPage
+        .locator("[data-member-nav] a:not([aria-current])")
+        .first();
+      await expect(touchLink).toBeVisible();
+      await touchPage.mouse.move(0, 0);
+      const restGround = await touchLink.evaluate(
+        (node) => getComputedStyle(node).backgroundColor,
+      );
+      await touchLink.hover();
+      await expect
+        .poll(() =>
+          touchLink.evaluate((node) => getComputedStyle(node).backgroundColor),
+        )
+        .not.toBe(restGround);
     } finally {
       await touchContext.close();
     }

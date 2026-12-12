@@ -594,6 +594,9 @@ describe("G9: the session read confined to the backoffice shell", () => {
 // `innerWidth` and `innerHeight` are read nowhere.
 const THRESHOLD_FILE = "src/styles/tokens-backoffice.css";
 const SIZE_READER = "src/lib/small-window.ts";
+// D104 (RUH R3j, the one exception, named here): the hover of the front follows the real pointer, with no media
+// query. `globals.css` declares that variant, of this exact text, once; any other variant stays refused there.
+const HOVER_VARIANT = "@custom-variant hover (&:hover);";
 const BO_WIDE =
   /@custom-variant bo-wide \{\s*@media \(width >= 1536px\) \{\s*@slot;/;
 const BO_SMALL =
@@ -604,9 +607,11 @@ function findThresholdViolations(
   files: ReadonlyArray<readonly [string, string]>,
 ): string[] {
   const variants = files.flatMap(([file, text]) =>
-    [...text.matchAll(/@custom-variant ([\w-]+)/g)].map(
-      (match) => `${file}: ${match[1]}`,
-    ),
+    [
+      ...(file === GLOBALS ? text.replace(HOVER_VARIANT, "") : text).matchAll(
+        /@custom-variant ([\w-]+)/g,
+      ),
+    ].map((match) => `${file}: ${match[1]}`),
   );
   const declaring = files.find(([file]) => file === THRESHOLD_FILE)?.[1] ?? "";
   return [
@@ -682,7 +687,7 @@ describe("the workstation thresholds live in tokens-backoffice.css alone", () =>
           ).map((match) => match.split(":")[0] ?? ""),
         ),
       ].sort(),
-    ).toEqual([SIZE_READER, THRESHOLD_FILE]);
+    ).toEqual([GLOBALS, SIZE_READER, THRESHOLD_FILE]);
   });
 
   it("reads the window in small-window.ts alone, through the query of bo-small written once, with no length (G-10)", () => {
@@ -767,6 +772,34 @@ describe("the workstation thresholds live in tokens-backoffice.css alone", () =>
       "outside src/styles/tokens-backoffice.css: src/app/globals.css: bo-aside",
       expect.stringContaining("expected exactly bo-wide then bo-small"),
     ]);
+    // the hover variant is admitted in globals.css alone, of its exact text, once (D104)
+    const globalsText = real.find(([file]) => file === GLOBALS)?.[1] ?? "";
+    expect(globalsText).toContain(HOVER_VARIANT);
+    const hoverOutcome = (file: string, text: string) =>
+      findThresholdViolations([
+        ...real.filter(([name]) => name !== file),
+        [file, text] as const,
+      ]);
+    expect(hoverOutcome(GLOBALS, `${globalsText}\n${HOVER_VARIANT}\n`)).toEqual(
+      [
+        "outside src/styles/tokens-backoffice.css: src/app/globals.css: hover",
+        expect.stringContaining("expected exactly bo-wide then bo-small"),
+      ],
+    );
+    expect(
+      hoverOutcome(
+        GLOBALS,
+        globalsText.replace(HOVER_VARIANT, "@custom-variant hover (&:focus);"),
+      ),
+    ).toEqual([
+      "outside src/styles/tokens-backoffice.css: src/app/globals.css: hover",
+      expect.stringContaining("expected exactly bo-wide then bo-small"),
+    ]);
+    const hoverElsewhere = hoverOutcome("src/styles/other.css", HOVER_VARIANT);
+    expect(hoverElsewhere).toEqual([
+      "outside src/styles/tokens-backoffice.css: src/styles/other.css: hover",
+      expect.stringContaining("expected exactly bo-wide then bo-small"),
+    ]);
     const reversed = declaring.replace(
       /(@custom-variant bo-wide \{[\s\S]*?\n\}\n)([\s\S]*?)(@custom-variant bo-small \{[\s\S]*?\n\}\n)/,
       "$3$2$1",
@@ -828,6 +861,52 @@ describe("the workstation thresholds live in tokens-backoffice.css alone", () =>
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     expect(css).toContain("@media (width >= 1536px)");
     expect(css).toContain("@media (width >= 640px)");
+  });
+
+  it("serves the hover of both fronts with no media query, before active: and aria-disabled: (D104, the real stylesheets, compiled)", async () => {
+    const require = createRequire(import.meta.url);
+    const texts = [BACKOFFICE_ROOT, WEB_ROOT].map((root) =>
+      readFileSync(path.join(root, GLOBALS), "utf8"),
+    );
+    expect(texts.map((text) => text.split(HOVER_VARIANT).length - 1)).toEqual([
+      1, 1,
+    ]);
+    for (const root of [BACKOFFICE_ROOT, WEB_ROOT]) {
+      const compiler = await compile(
+        readFileSync(path.join(root, GLOBALS), "utf8"),
+        {
+          base: path.dirname(path.join(root, GLOBALS)),
+          loadStylesheet: async (id, base) => {
+            const file = id.startsWith(".")
+              ? path.resolve(base, id)
+              : require.resolve(
+                  id === "tailwindcss" ? "tailwindcss/index.css" : id,
+                );
+            return {
+              path: file,
+              base: path.dirname(file),
+              content: readFileSync(file, "utf8"),
+            };
+          },
+        },
+      );
+      const css = compiler.build([
+        "hover:underline",
+        "group-hover:underline",
+        "group-hover/row:underline",
+        "peer-hover:underline",
+        "active:underline",
+        "aria-disabled:underline",
+      ]);
+      expect(css).not.toContain("(hover: hover)");
+      expect(css).toContain(".hover\\:underline:hover");
+      const hover = css.indexOf(".hover\\:underline");
+      const active = css.indexOf(".active\\:underline");
+      const ariaDisabled = css.indexOf(".aria-disabled\\:underline");
+      expect(hover).toBeGreaterThanOrEqual(0);
+      expect(hover).toBeLessThan(active);
+      expect(active).toBeLessThan(ariaDisabled);
+    }
   });
 });
 
