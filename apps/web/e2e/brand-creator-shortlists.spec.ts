@@ -1305,7 +1305,7 @@ test("L3F-E2: the request for a selection takes the criteria and the campaign ba
     const [stored] = await requestsOf(brand.accountId);
     expect(stored).toMatchObject({
       campaignId,
-      filters: { F6: { country: PROFILE_COUNTRY } },
+      filters: { F6: { country: [PROFILE_COUNTRY] } },
       language: "fr",
       message: "Des profils animaliers, un ton posé, pour septembre.",
       state: "open",
@@ -1314,7 +1314,7 @@ test("L3F-E2: the request for a selection takes the criteria and the campaign ba
     // RUH-T3: a doubled press is one call, the body is closed and names no list
     expect(calls).toEqual([
       {
-        filters: { F6: { country: PROFILE_COUNTRY } },
+        filters: { F6: { country: [PROFILE_COUNTRY] } },
         campaignId,
         message: "Des profils animaliers, un ton posé, pour septembre.",
         shortlistId: null,
