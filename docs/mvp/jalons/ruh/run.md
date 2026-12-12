@@ -30,11 +30,11 @@
 | fix-1 | fix-1.md | fix | sonnet | high | dev-react-node | fait | Cœur de carte : nom constant « Ma sélection : Profil {alias} » + aria-pressed ; 3 boutons à verbe visible sans aria-pressed (2.5.3) ; jumeaux backoffice intacts |
 | R2 | recette-fondateur-2.md | fix | sonnet | high | dev-react-node | fait | size-12 = 8 rem (échelle de jetons) : pastille en size-8 ; chiffre seul en grand, unité une fois en petit (EC-RUH-R2-1) |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | 0 bloquant ; testeur 6 jalon 3 avant prod 6 plus tard ; sécurité 0 jalon 3 avant prod 3 plus tard, aucun veto |
-| fix-2 | fix-2.md | fix | sonnet | high | dev-react-node | à valider | RUHT-1 : cœur de « Ma sélection » sans état contradictoire (4.1.2) ; jumeau PhotoCard figé, sinon arrêt ; « a » = nom constant + aria-pressed (fix-1) |
-| fix-3 | fix-3.md | fix | sonnet | high | dev-react-node | à valider | RUHT-3 : planches de C54 ComparisonTable et C55 InlineEdit dans la famille list ; aucun composant changé ; +1 s au plus |
-| fix-4 | fix-4.md | fix | sonnet | high | testeur | à valider | RUHT-4 (RUH-T5) : ajout refusé, note 500, vérifications illisibles puis Envoyer, demande refusée (page.route) ; unitaire du geste ; +6 s au plus |
-| fix-5 | fix-5.md | fix | opus | high | testeur | à valider | RUHT-5 : RG12 prouvé par les routes des files (liste, compteurs, ouverture, fiche) avant puis après la propriété ; aucun filtre recopié |
-| fix-6 | fix-6.md | fix | sonnet | high | testeur | à valider | RUHT-8, RUHT-9 (avant prod) : recherche → carte → profil → ajout au clavier seul ; « aucun tarif » à l'aperçu et E09.1 à E09.3 ; +3 s au plus |
-| fix-7 | fix-7.md | fix | opus | high | dev-react-node | à valider | RUHS-1 (condition de production) : since et figuresMeasuredAt au jour, migration 0345, toute la suite base ; accord du fondateur requis (D95) ; I-4 |
+| fix-2 | fix-2.md | fix | sonnet | high | dev-react-node | à faire | RUHT-1 : cœur de « Ma sélection » sans état contradictoire (4.1.2) ; jumeau PhotoCard figé, sinon arrêt ; fondateur 2026-12-12 : « a » validé = nom constant + aria-pressed (fix-1) |
+| fix-3 | fix-3.md | fix | sonnet | high | dev-react-node | à faire | RUHT-3 : planches de C54 ComparisonTable et C55 InlineEdit dans la famille list ; aucun composant changé ; +1 s au plus |
+| fix-4 | fix-4.md | fix | sonnet | high | testeur | à faire | RUHT-4 (RUH-T5) : ajout refusé, note 500, vérifications illisibles puis Envoyer, demande refusée (page.route) ; unitaire du geste ; +6 s au plus |
+| fix-5 | fix-5.md | fix | opus | high | testeur | à faire | RUHT-5 : RG12 prouvé par les routes des files (liste, compteurs, ouverture, fiche) avant puis après la propriété ; aucun filtre recopié |
+| fix-6 | fix-6.md | fix | sonnet | high | testeur | à faire | RUHT-8, RUHT-9 (avant prod) : recherche → carte → profil → ajout au clavier seul ; « aucun tarif » à l'aperçu et E09.1 à E09.3 ; +3 s au plus |
+| fix-7 | fix-7.md | fix | opus | high | dev-react-node | à faire | RUHS-1 (condition de production) : since et figuresMeasuredAt au jour, migration 0345, toute la suite base ; accord du fondateur 2026-12-12 : option (a), dates au jour, affichage inchangé, date en infobulle (D95) ; I-4 |
 | F1 | F1.md | fondateur | — | — | fondateur | à faire | |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | |
