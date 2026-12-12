@@ -6,27 +6,36 @@
 // 1 440 px, axe); the bucket of the account full is told and the request stays, a pill refused by it leaves the
 // address and the pill as they were (French; jalons/ruh line 02, E02.1-T01, T02, T07 to T09); the results are photo
 // cards, summed up, with nothing identifying in their attributes either (jalons/ruh line 03, E02.1-T03, T11, RUH-T2,
-// T7). The brand, its creators, the switch and the bucket
+// T7); then the same screens by the keyboard alone (RUH-T6). The brand, its creators, the switch and the bucket
 // are written by the base (the decisions are not under test); the texts are the locale files', never copies. The
-// switch is held under an advisory lock (support/creator-search.ts). No amount anywhere. Budget 12 s.
+// switch is held under an advisory lock (support/creator-search.ts). No amount anywhere. Budget 15 s.
 import enCreatorSearch from "@/locales/en/creator-search.json" with { type: "json" };
 import frCreatorSearch from "@/locales/fr/creator-search.json" with { type: "json" };
+import type { Locator, Page } from "@playwright/test";
 import { expectNoAxeViolation } from "./support/axe";
+import { retireInternals, seedColleague } from "./support/backoffice";
 import { removeOwnCampaigns } from "./support/campaign-cleanup";
 import {
   EXACT_FOLLOWERS,
   fillSearchBucket,
+  listsOf,
+  removeOwnSelections,
   retireSearchCreators,
   SEARCH_COUNTRY,
+  seedCreatorWithVisuals,
   seedSearchableCreators,
   signedInBrand,
   withSearchSwitch,
 } from "./support/creator-search";
+import { focusedElement } from "./support/focus";
 import { expect, open, test, title } from "./support/journey";
+import { expectNoPrice } from "./support/no-price";
 
 test.afterAll(async () => {
   await retireSearchCreators();
+  await removeOwnSelections();
   await removeOwnCampaigns();
+  await retireInternals();
 });
 
 /** Six creators in SEARCH_COUNTRY: four of one topic, two of another (so that a topic alone falls under k = 5). */
@@ -170,9 +179,7 @@ test("L3F-E1: the results come as cards with their reasons, the sort and the cri
       expect(screen).not.toContain(creator.profileUrl);
     }
     expect(screen).not.toContain(String(EXACT_FOLLOWERS));
-    for (const forbidden of ["€", "EUR", "commission", "budget", "tarif"]) {
-      expect(screen, forbidden).not.toContain(forbidden);
-    }
+    expectNoPrice(screen, "creator search results, en, 1440");
     // RUH-T2 (RUBS-3): no name carried by an attribute, no link out, no picture but a data: one, no initial of an alias
     const carriers = await main.evaluate((root) => ({
       alts: [...root.querySelectorAll("img[alt]")]
@@ -330,5 +337,189 @@ test("RUH-02: a pill refused by the bucket (429) leaves the address, the pill an
     await expect(
       main.getByRole("link", { name: copy.request.link }).last(),
     ).toBeVisible();
+  });
+});
+
+/**
+ * Presses `Tab` until `target` holds the focus (at once if it already does): the keyboard alone, never a `focus()`.
+ * A target not reached in `limit` presses is a stop of the tab order that does not exist: the journey fails there.
+ */
+async function tabTo(
+  page: Page,
+  target: Locator,
+  name: string,
+  limit = 80,
+): Promise<void> {
+  // the element is read once: a press of the keyboard then costs one round trip, not a search of the page
+  const element = await target.elementHandle();
+  if (element === null) {
+    throw new Error(`${name} is not on the page`);
+  }
+  for (let presses = 0; presses <= limit; presses += 1) {
+    if (
+      await page.evaluate(
+        (candidate) => candidate === document.activeElement,
+        element,
+      )
+    ) {
+      return;
+    }
+    await page.keyboard.press("Tab");
+  }
+  throw new Error(`${name} is not reached by Tab in ${limit} presses`);
+}
+
+/** The focus shows: a ring drawn, nothing painted over the centre of the element (WCAG 2.4.7, 2.4.11). */
+async function expectFocusShown(page: Page, name: string): Promise<void> {
+  const focus = await focusedElement(page);
+  expect(focus, `${name}: the focus is on an element`).not.toBeNull();
+  expect(focus?.outlineStyle, `${name}: a ring is drawn`).not.toBe("none");
+  expect(focus?.outlineWidth, `${name}: the ring has a width`).toBeGreaterThan(
+    0,
+  );
+  expect(focus?.covered, `${name}: nothing covers it`).toBe(false);
+}
+
+test("RUH-T6: from the search to a selection by the keyboard alone, the focus shown and given back at each closing (WCAG 2.1.1, 2.4.3, 2.4.7), in English at 1 440 px", async ({
+  page,
+}) => {
+  const copy = enCreatorSearch;
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const agent = await seedColleague("agent", "Alice");
+  await seedSearchableCreators(
+    Array.from({ length: 5 }, () => ({ topic: "pets" })),
+  );
+  const visual = await seedCreatorWithVisuals(page, {
+    spec: { topic: "pets" },
+    country: SEARCH_COUNTRY,
+    visuals: 2,
+    agentId: agent.accountId,
+    caption: "Mon plat du jour",
+  });
+  await withSearchSwitch("open", async () => {
+    const brand = await signedInBrand(page, "en");
+    await open(page, `/en/creators?F6=${SEARCH_COUNTRY}`);
+    const main = page.locator("main");
+    const cards = main.locator("[data-search-card]");
+    await expect(cards).toHaveCount(6);
+
+    // the pill of a group opens the dialog on it (Enter); Space ticks a criterion; Escape gives the draft up and the
+    // focus goes back to the pill; the dialog opened again starts clean, and « See the results » (Enter) applies
+    const bar = main.getByRole("group", { name: copy.filters.title });
+    const pill = bar.getByRole("button", { name: copy.facets.F4 });
+    await tabTo(page, pill, "the pill of the audience bands");
+    await expectFocusShown(page, "the pill of the audience bands");
+    await page.keyboard.press("Enter");
+    const dialog = page.getByRole("dialog", { name: copy.filters.open });
+    await expect(dialog).toBeVisible();
+    await expect(
+      dialog.getByRole("group", { name: copy.facets.F4 }).locator(":focus"),
+    ).toHaveCount(1);
+    const micro = dialog.getByLabel(/^Micro/);
+    await tabTo(page, micro, "the band Micro in the dialog");
+    await expectFocusShown(page, "the band Micro in the dialog");
+    await page.keyboard.press("Space");
+    await expect(micro).toBeChecked();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(pill).toBeFocused();
+    await expectFocusShown(page, "the pill, the dialog given up");
+    await expect(page).toHaveURL(
+      new RegExp(`/en/creators\\?F6=${SEARCH_COUNTRY}$`),
+    );
+    await page.keyboard.press("Enter");
+    await expect(dialog).toBeVisible();
+    await tabTo(page, micro, "the band Micro, opened again");
+    await expect(micro).not.toBeChecked();
+    await page.keyboard.press("Space");
+    const apply = dialog.getByRole("button", { name: copy.filters.apply });
+    await tabTo(page, apply, "« See the results »");
+    await expectFocusShown(page, "« See the results »");
+    await page.keyboard.press("Enter");
+    await expect(dialog).toBeHidden();
+    await expect(page).toHaveURL(
+      new RegExp(`/en/creators\\?F4=micro&F6=${SEARCH_COUNTRY}$`),
+    );
+    await expect(cards).toHaveCount(6);
+    // the dialog closed by an application leaves the focus on an element of the page, never on <body>
+    await expectFocusShown(page, "the page, the criteria applied");
+
+    // the card: its track is a stop of the order and answers the arrows; the heart and the alias follow it, and
+    // Shift+Tab walks back
+    const card = main.locator(`[data-search-card="${visual.alias}"]`);
+    const track = card.locator("[data-photo-track]");
+    await tabTo(page, track, "the track of the visuals of a card");
+    await expectFocusShown(page, "the track of the visuals");
+    await expect(track).toHaveAccessibleName(/^Visual 1 of 2 /);
+    await page.keyboard.press("ArrowRight");
+    await expect(track).toHaveAccessibleName(/^Visual 2 of 2 /);
+    await page.keyboard.press("ArrowLeft");
+    await expect(track).toHaveAccessibleName(/^Visual 1 of 2 /);
+    const heart = card.locator("[data-photo-heart]");
+    await tabTo(page, heart, "the heart of a card");
+    await expectFocusShown(page, "the heart of a card");
+    await expect(heart).toHaveAttribute("aria-pressed", "false");
+    await page.keyboard.press("Shift+Tab");
+    await expect(card.locator(":focus")).toHaveCount(1);
+    await expect(heart).not.toBeFocused();
+    const profileLink = card.getByRole("link", {
+      name: `Profile ${visual.alias}`,
+    });
+    await tabTo(page, profileLink, "the alias of a card");
+    await expectFocusShown(page, "the alias of a card");
+
+    // the profile: Enter on the alias, the title takes the focus, then the add (Space) is the next stop
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(
+      new RegExp(
+        `/en/creators/profile/${visual.alias}\\?F4=micro&F6=${SEARCH_COUNTRY}$`,
+      ),
+    );
+    await expect(title(page)).toHaveText(copy.profile.title);
+    await expect(title(page)).toBeFocused();
+    const save = main.locator("[data-add-to-selection-mirror]:visible");
+    await tabTo(page, save, "the add to the selection");
+    await expectFocusShown(page, "the add to the selection");
+    await expect(save).toHaveText(copy.shortlist.add);
+    // the selection of the brand is read after the page is drawn: the add is `aria-disabled` until then
+    await expect(save).not.toHaveAttribute("aria-disabled", "true");
+    await page.keyboard.press("Space");
+    await expect(save).toHaveAttribute("data-held", "yes");
+    await expect(save).toHaveText(copy.shortlist.remove);
+    await expect(page.locator("[data-announcer]")).toHaveText(
+      `Profile ${visual.alias} added to “${copy.shortlist.defaultName}” (1 creator).`,
+    );
+    await expectFocusShown(page, "the add, once pressed");
+    await expect(save).toBeFocused();
+
+    // the gallery: « Show all » opens it (Enter), the focus is on its chevron and stays in it (Tab), Escape closes it
+    // and gives the focus back to the button that opened it
+    const all = main.locator("[data-gallery-all]");
+    await tabTo(page, all, "« Show all 2 visuals »");
+    await expectFocusShown(page, "« Show all 2 visuals »");
+    await page.keyboard.press("Enter");
+    const gallery = page.locator('dialog[data-dialog="gallery"]');
+    await expect(gallery).toBeVisible();
+    await expect(
+      gallery.getByRole("button", { name: copy.profile.gallery.close }),
+    ).toBeFocused();
+    await expectFocusShown(page, "the gallery");
+    await page.keyboard.press("Tab");
+    await expect(gallery.locator(":focus")).toHaveCount(1);
+    await page.keyboard.press("Escape");
+    await expect(gallery).toBeHidden();
+    await expect(all).toBeFocused();
+    await expectFocusShown(page, "« Show all 2 visuals », the gallery closed");
+
+    // what the keys did is the base's: the creator is in the one list of the brand; no price on the way
+    expect(await listsOf(brand.accountId)).toEqual([
+      {
+        name: copy.shortlist.defaultName,
+        campaignId: null,
+        aliases: [visual.alias],
+        notes: [null],
+      },
+    ]);
+    expectNoPrice(await main.innerText(), "anonymous profile by keyboard, en");
   });
 });

@@ -22,6 +22,7 @@ import {
   seededHandle,
 } from "./support/creator-portfolio";
 import { expect, open, test } from "./support/journey";
+import { expectNoPrice } from "./support/no-price";
 import enCreatorProfile from "@/locales/en/creator-profile.json" with { type: "json" };
 import enCreatorSearch from "@/locales/en/creator-search.json" with { type: "json" };
 import frCreatorProfile from "@/locales/fr/creator-profile.json" with { type: "json" };
@@ -211,6 +212,8 @@ test("E15.1-T01 to T04: a creator reads his page as a brand sees it, before an i
   }
   await expect(card.locator("[data-revealed]")).toHaveCount(0);
   await expect(card.getByText(fr.layer.revealed)).toHaveCount(0);
+  // RUH-T7 (RUHT-9): the page of the creator as a brand sees it, before an introduction, shows no price
+  expectNoPrice(await page.locator("main").innerText(), "preview before, fr");
   // E15.1-T04, RU-43: the decor of the brand, inert, without a control, announced once, under the hat below 1 024 px.
   await expect(page.locator(FOCUSABLE_IN_DECOR)).toHaveCount(0);
   await expect(page.getByText(fr.preview.decor)).toHaveCount(1);
@@ -277,6 +280,8 @@ test("E15.1-T01 to T04: a creator reads his page as a brand sees it, before an i
   ).toHaveText(en.preview.decor);
   await expect(page.getByText(en.preview.decor)).toHaveCount(1);
   await expect(page.locator(FOCUSABLE_IN_DECOR)).toHaveCount(0);
+  // RUH-T7: nor after it, the exact figures and shares being no price either
+  expectNoPrice(await page.locator("main").innerText(), "preview after, en");
   await expectNoAxeViolation(page, "what a brand sees, after, en, 1440", {
     wcag22: true,
   });

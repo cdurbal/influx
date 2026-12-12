@@ -36,6 +36,7 @@ import {
   withSearchSwitch,
 } from "./support/creator-search";
 import { expect, open, test, title } from "./support/journey";
+import { expectNoPrice } from "./support/no-price";
 
 test.afterAll(async () => {
   await retireSearchCreators();
@@ -289,9 +290,7 @@ test("L3F-E2: a brand opens a profile: the card whole, three visuals, the region
     expect(screen).not.toContain(visual.handle);
     expect(screen).not.toContain(visual.profileUrl);
     expect(screen).not.toContain(String(EXACT_FOLLOWERS));
-    for (const forbidden of ["€", "EUR", "commission"]) {
-      expect(screen, forbidden).not.toContain(forbidden);
-    }
+    expectNoPrice(screen, "anonymous profile, en, 1440");
     // RUH-T2 (RUBS-3): no title, no link out, no picture but a data: one; the one name a picture carries is its place
     // and its moderated caption (C34 names a visual by its `alt`, EC-RUH-04-1)
     const initials = visual.alias.slice(0, 2);
@@ -571,6 +570,8 @@ test("L3F-E2: a brand opens a profile: the card whole, three visuals, the region
     );
     expect(listReads).toBe(listReadsBefore);
     expect(writes).toHaveLength(writesBefore);
+    // RUH-T7 (RUHT-9): « My selections » (E09.1) shows no price
+    expectNoPrice(await main.innerText(), "my selections, en, 1440");
     await expectNoAxeViolation(page, "shortlists, en, 1440", { wcag22: true });
 
     // E09.1-T02, RUH-T6: « New selection » opens the panel (the button says so), the focus goes to the name; an empty
@@ -618,6 +619,8 @@ test("L3F-E2: a brand opens a profile: the card whole, three visuals, the region
       copy.card.selectionName.replace("{alias}", visual.alias),
     );
     await expect(cardHeart).toHaveAttribute("aria-pressed", "true");
+    // RUH-T7: the cards of « My selection » (E09.2) show no price
+    expectNoPrice(await main.innerText(), "my selection in cards, en, 1440");
     await expectNoAxeViolation(page, "shortlist cards, en, 1440", {
       wcag22: true,
     });
@@ -661,6 +664,8 @@ test("L3F-E2: a brand opens a profile: the card whole, three visuals, the region
     await expect(table).toBeFocused();
     expect(reads.get(visual.alias) ?? 0).toBe(readsOnList);
     expect(writes).toHaveLength(writesOnList);
+    // RUH-T7: nor the comparison table, its caption, its heads and its dated figures
+    expectNoPrice(await main.innerText(), "my selection in a table, en, 1440");
     await expectNoAxeViolation(page, "shortlist table, en, 1440", {
       wcag22: true,
     });
@@ -840,6 +845,7 @@ test("E01.1-T04, E01.1-CA12: L3F-E2: the panel sticks above the bottom bar, the 
     const listCard = main.locator("[data-shortlist-rows] > li");
     await expect(listCard).toHaveCount(1);
     await expect(listCard).toContainText("2 créateurs");
+    expectNoPrice(await main.innerText(), "mes sélections, fr, 375");
     await listCard.getByRole("link").click();
     await expect(page).toHaveURL(/\/fr\/createurs\/selections\/[0-9a-f-]{36}$/);
 
@@ -970,6 +976,7 @@ test("E01.1-T04, E01.1-CA12: L3F-E2: the panel sticks above the bottom bar, the 
       "À rappeler en septembre !",
     );
     await expect(target.locator("[data-note-edit]")).toBeFocused();
+    expectNoPrice(await main.innerText(), "ma sélection en cartes, fr, 375");
     await expectNoAxeViolation(page, "shortlist, fr, 375", { wcag22: true });
 
     // E09.3-T01, T02, RUH-T3, RUH-T5, RUH-T6: « Et ensuite ? » at the foot of the list. At rest, a sentence (frozen) and
@@ -1016,6 +1023,8 @@ test("E01.1-T04, E01.1-CA12: L3F-E2: the panel sticks above the bottom bar, the 
     ).toBeVisible();
     const ask = "Des profils cuisine, un ton posé.";
     await next.getByLabel(copy.selectionRequest.message).fill(ask);
+    // RUH-T7: the request to the team within the selection (E09.3), opened, shows no price
+    expectNoPrice(await next.innerText(), "request in the selection, fr, 375");
     await expectNoAxeViolation(page, "shortlist request, fr, 375", {
       wcag22: true,
     });
@@ -1090,6 +1099,7 @@ test("E01.1-T04, E01.1-CA12: L3F-E2: the panel sticks above the bottom bar, the 
       copy.selectionRequest.sent.announce.replace("{date}", answerDay),
     );
     await expect(next.locator("[data-open-request]")).toHaveCount(0);
+    expectNoPrice(await next.innerText(), "request sent in the selection, fr");
     await expectNoAxeViolation(page, "shortlist request sent, fr, 375", {
       wcag22: true,
     });
@@ -1124,6 +1134,7 @@ test("E01.1-T04, E01.1-CA12: L3F-E2: the panel sticks above the bottom bar, the 
     const joinBox = main.locator("[data-attach-selection]");
     await expect(joinBox).toBeChecked();
     await expect(main.locator("[data-request-criteria]")).toHaveCount(0);
+    expectNoPrice(await main.innerText(), "request page with a list, fr, 375");
     await expectNoAxeViolation(page, "selection request with a list, fr, 375", {
       wcag22: true,
     });
@@ -1199,6 +1210,7 @@ test("E01.1-T04, E01.1-CA12: L3F-E2: the panel sticks above the bottom bar, the 
       noLists.getByRole("link", { name: copy.lists.toSearch }),
     ).toBeVisible();
     expect(await listsOf(brand.accountId)).toEqual([]);
+    expectNoPrice(await main.innerText(), "mes sélections vide, fr, 375");
     await expectNoAxeViolation(page, "shortlists, fr, 375", { wcag22: true });
   });
 });
@@ -1238,6 +1250,7 @@ test("L3F-E2: the request for a selection takes the criteria and the campaign ba
     await expect(
       main.getByText(copy.selectionRequest.messageHelp),
     ).toBeVisible();
+    expectNoPrice(await main.innerText(), "request page, fr, 375");
     await expectNoAxeViolation(page, "selection request, fr, 375", {
       wcag22: true,
     });
@@ -1291,6 +1304,7 @@ test("L3F-E2: the request for a selection takes the criteria and the campaign ba
     await expect(
       main.getByText(enCreatorSearch.selectionRequest.messageHelp),
     ).toBeVisible();
+    expectNoPrice(await main.innerText(), "request page, en, 1440");
     await expectNoAxeViolation(page, "selection request, en, 1440", {
       wcag22: true,
     });
@@ -1298,6 +1312,7 @@ test("L3F-E2: the request for a selection takes the criteria and the campaign ba
     await expect(main.locator("[data-request-sent]")).toHaveText(
       enCreatorSearch.selectionRequest.sent.title,
     );
+    expectNoPrice(await main.innerText(), "request page sent, en, 1440");
     await expectNoAxeViolation(page, "selection request sent, en, 1440", {
       wcag22: true,
     });
