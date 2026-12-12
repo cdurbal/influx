@@ -23,7 +23,7 @@ export const PHOTO_CARD_CLASSES = [
 
 /** The photo: its ground while a visual is missing or loading, its corners; the controls are laid on it. */
 export const PHOTO_CARD_PHOTO_CLASSES =
-  "group/photo relative rounded-card bg-surface-raised";
+  "relative rounded-card bg-surface-raised";
 
 /**
  * The track of the visuals (R04 line 11): a region that scrolls sideways and snaps one visual at a time, smoothly
