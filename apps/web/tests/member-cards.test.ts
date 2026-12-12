@@ -203,7 +203,9 @@ describe("RUB-T9: the photo card (C31)", () => {
     );
     expect(PHOTO_DOTS_CLASSES).toContain("filter-(--effect-photo-shadow)");
     expect(PHOTO_ARROW_CLASSES).toContain("transition-opacity");
-    expect(PHOTO_ARROW_CLASSES).toContain("[@media(hover:none)]:hidden");
+    // the real hover of the pointer, never a media query (RUH R3h)
+    expect(PHOTO_ARROW_CLASSES).toContain("[:hover>&]:opacity-100");
+    expect(PHOTO_ARROW_CLASSES).not.toContain("@media");
     for (const classes of [PHOTO_ARROW_CLASSES, photoHeartClasses(false)]) {
       expect(classes).toContain("var(--color-surface-page)");
       expect(classes).toContain("focus-visible:outline-focus-ring");

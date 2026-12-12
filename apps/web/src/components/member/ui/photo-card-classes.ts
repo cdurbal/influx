@@ -118,14 +118,15 @@ export function photoHeartIconClasses(
 
 /**
  * An arrow (R04 line 12): 32 px, inverse, at the middle of a side; it fades in over 120 ms on the hover of the photo or
- * at its own focus, and its touch zone reaches 44 px. There is none on a screen without hover; at an end of the track
- * it is hidden.
+ * at its own focus, and its touch zone reaches 44 px. The hover is the real one of the pointer (`:hover` on the photo,
+ * the arrows being its direct children), never a media query: a touch-capable laptop with a mouse declares
+ * `hover: none` and must still show them. At an end of the track it is hidden.
  */
 export const PHOTO_ARROW_CLASSES = [
   "absolute top-1/2 z-(--z-raised) inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-round",
   "bg-surface-inverse text-text-inverse shadow-sm",
   "transition-opacity duration-(--duration-fast) ease-(--ease-standard)",
-  "not-group-hover/photo:not-focus-visible:opacity-0 disabled:invisible [@media(hover:none)]:hidden",
+  "opacity-0 [:hover>&]:opacity-100 focus-visible:opacity-100 disabled:invisible",
   TOUCH_ZONE_AREA_CLASSES,
   PHOTO_CONTROL_RING_CLASSES,
 ].join(" ");

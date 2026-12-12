@@ -43,7 +43,7 @@
 | R3e | recette-fondateur-3.md | fix | sonnet | high | dev-react-node | fait | 0347 : pageCount = least(max_pages, ceil(compte / page_size)), absent sous k ; ResultsPager « Page n sur N », tous les numéros ; backoffice intact |
 | R3g | recette-fondateur-3b.md | fix | sonnet | high | dev-react-node | fait | Lien de langue du shell : segment et requête gardés (memberPageHrefInLanguage), toutes les routes `[id]` ; unitaire par page, EN↔FR e2e au profil ; aucune clé |
 | R3f | recette-fondateur-3b.md | fix | sonnet | high | dev-react-node | fait | Observateur du carrousel relancé au remplacement d'un visuel (MutationObserver) dans use-slide-in-view et son jumeau seuls ; gardes G8 intactes ; C34 couverte |
-| R3h | recette-fondateur-3b.md | fix | sonnet | high | dev-react-node | à faire | Accord du fondateur 2026-12-12 : flèches au survol réel sans média query (photo-card-classes.ts + jumeau), e2e hasTouch rouge avant, assertion gif corrigée |
+| R3h | recette-fondateur-3b.md | fix | sonnet | high | dev-react-node | fait | Flèches au survol réel `[:hover>&]`, sans média query (photo-card-classes.ts + jumeau) ; e2e hasTouch rouge puis vert ; assertion gif et test unitaire remplacés |
 | R3i | recette-fondateur-3b.md | arbitrage | opus | high | architecte | à faire | Accord du fondateur : survol global (@custom-variant hover) ; l'architecte valide d'abord, écrit la décision et le prompt de R3j |
 | R3j | recette-fondateur-3b.md | fix | sonnet | high | dev-react-node | à faire | Applique la décision de R3i ; exception écrite pour les feuilles nommées ; e2e hasTouch ; planches et visuels revus |
 | F1 | F1.md | fondateur | — | — | fondateur | à faire | |

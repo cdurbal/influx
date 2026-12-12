@@ -624,6 +624,11 @@ test("RUH-T6: from the search to a selection by the keyboard alone, the focus sh
     const pictures = track.locator("img");
     await expect(pictures).toHaveCount(2);
     await expect(pictures.nth(0)).toHaveAttribute("src", /^data:image\//);
+    // the waiting ground is itself a data: image (a gif): the picture has arrived when the source is no longer it
+    await expect(pictures.nth(0)).not.toHaveAttribute(
+      "src",
+      /^data:image\/gif/,
+    );
     await track.hover();
     const next = card.locator('[data-photo-arrow="next"]');
     const previous = card.locator('[data-photo-arrow="previous"]');
@@ -632,6 +637,10 @@ test("RUH-T6: from the search to a selection by the keyboard alone, the focus sh
     await expect(previous).toBeHidden();
     await next.click();
     await expect(pictures.nth(1)).toHaveAttribute("src", /^data:image\//);
+    await expect(pictures.nth(1)).not.toHaveAttribute(
+      "src",
+      /^data:image\/gif/,
+    );
     await expect(card.locator("[data-photo-dots] span").nth(1)).toHaveAttribute(
       "data-current",
       "",
@@ -645,6 +654,46 @@ test("RUH-T6: from the search to a selection by the keyboard alone, the focus sh
       "",
     );
     await expect(previous).toBeDisabled();
+
+    // the same arrows on a screen that declares touch (RUH R3h): the hover is the real one of the pointer, never a
+    // media query, so a touch-capable laptop with a mouse (Surface, hover: none) still shows them
+    const touchContext = await page
+      .context()
+      .browser()!
+      .newContext({
+        viewport: { width: 1440, height: 900 },
+        hasTouch: true,
+        storageState: await page.context().storageState(),
+      });
+    try {
+      const touchPage = await touchContext.newPage();
+      await touchPage.goto(page.url());
+      const touchCard = touchPage.locator(
+        `main [data-search-card="${visual.alias}"]`,
+      );
+      const touchTrack = touchCard.locator("[data-photo-track]");
+      const touchPictures = touchTrack.locator("img");
+      await expect(touchPictures).toHaveCount(2);
+      await expect(touchPictures.nth(0)).not.toHaveAttribute(
+        "src",
+        /^data:image\/gif/,
+      );
+      const touchNext = touchCard.locator('[data-photo-arrow="next"]');
+      const touchPrevious = touchCard.locator('[data-photo-arrow="previous"]');
+      await touchTrack.hover();
+      await expect(touchNext).toBeVisible();
+      await expect(touchNext).toHaveCSS("opacity", "1");
+      await touchNext.click();
+      await expect(
+        touchCard.locator("[data-photo-dots] span").nth(1),
+      ).toHaveAttribute("data-current", "");
+      await expect(touchPrevious).toBeEnabled();
+      await touchTrack.hover();
+      await expect(touchPrevious).toBeVisible();
+      await expect(touchPrevious).toHaveCSS("opacity", "1");
+    } finally {
+      await touchContext.close();
+    }
 
     await tabTo(page, track, "the track of the visuals of a card");
     await expectFocusShown(page, "the track of the visuals");
