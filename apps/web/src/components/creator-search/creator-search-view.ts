@@ -424,9 +424,29 @@ export function criteriaCountOf(filters: CreatorSearchFilters): number {
   return count;
 }
 
-/** The pill « Audience vérifiée » is pressed when the badge is among the criteria (E02.1-CA07). */
+/**
+ * The pill « Audience vérifiée » is pressed when the criteria keep the audience-verified profiles alone (E02.1-CA07):
+ * the badge among them and « Compte vérifié » not, since F17 is an OR (RG17) and every audience badge rests on a checked
+ * account, so both together keep every verified account (RUH R3c: the profile 7FFXP6, account only, came out so).
+ */
 export function audienceVerifiedOn(filters: CreatorSearchFilters): boolean {
-  return filters.F17?.includes("audience_verified") === true;
+  return (
+    filters.F17?.includes("audience_verified") === true &&
+    !filters.F17.includes("account_verified")
+  );
+}
+
+/**
+ * The criteria after a press of the pill « Audience vérifiée »: pressed, the badge leaves them; else F17 becomes the
+ * audience badge alone, « Compte vérifié » dropped, which would otherwise keep every verified account (RG17: OR).
+ */
+export function toggledAudienceVerified(
+  filters: CreatorSearchFilters,
+): CreatorSearchFilters {
+  if (audienceVerifiedOn(filters)) {
+    return toggledFilters(filters, "F17", "audience_verified");
+  }
+  return { ...filters, F17: ["audience_verified"] };
 }
 
 /** The facets a pill opens the dialog on (E02-Q11): the group of the facet takes the focus. */
@@ -1056,9 +1076,30 @@ export function verifiedNameOf(
     : `${labels.text("profile.verified")}${CARD_SEPARATOR}${datedBadge}`;
 }
 
+/**
+ * The line a card says: the main one; the pill « Audience vérifiée » pressed (RUH R3c, ux-recette-3 §6), the line that
+ * holds the audience badge, the main one if it does, else the first served, so that the card shows why it came out.
+ */
+function shownLineOf(
+  networks: CreatorSearchCard["creator"]["networks"],
+  audienceFocus: boolean,
+): CreatorSearchCard["creator"]["networks"][number] | null {
+  const main = networks.find((network) => network.isPrimary) ?? null;
+  if (!audienceFocus) {
+    return main;
+  }
+  const audience = (network: (typeof networks)[number]) =>
+    network.badges.some((badge) => badge.level === "audience_verified");
+  if (main !== null && audience(main)) {
+    return main;
+  }
+  return networks.find(audience) ?? main;
+}
+
 export function searchCardViewOf(
   card: CreatorSearchCard,
   labels: SearchLabels,
+  audienceFocus = false,
 ): SearchCardView {
   const { creator } = card;
   const { card: words } = labels;
@@ -1071,7 +1112,7 @@ export function searchCardViewOf(
       ? []
       : [words.country(creator.mainAudienceCountry)]),
   ];
-  const main = creator.networks.find((network) => network.isPrimary) ?? null;
+  const main = shownLineOf(creator.networks, audienceFocus);
   const network =
     main === null || main.audienceBand === null
       ? null

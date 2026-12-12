@@ -29,6 +29,9 @@
     "badge": {
       "account_verified": "Verified account",
       "audience_verified": "Verified audience"
+    },
+    "badgeHelp": {
+      "audience_verified": "Audience figures checked by INFLUXX on at least one network."
     }
   },
   "facets": {

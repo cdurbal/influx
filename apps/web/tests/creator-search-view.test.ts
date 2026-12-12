@@ -47,6 +47,7 @@ import {
   searchCardViewOf,
   searchFailureOf,
   searchReducer,
+  toggledAudienceVerified,
   toggledFilters,
   vigilanceTextOf,
   waitOf,
@@ -778,6 +779,46 @@ describe("RUH-03: the photo card of a result, summed up (P E02-Q8, M §2 to §4,
     );
   });
 
+  it("RUH R3c: the pill « Audience vérifiée » pressed, says the line holding the audience badge, the main one first (ux-recette-3 §6)", () => {
+    const secondary: CreatorSearchCard = {
+      ...WITH_LINE,
+      creator: {
+        ...WITH_LINE.creator,
+        networks: [
+          {
+            ...LINE,
+            badges: [{ level: "account_verified", since: "2026-10-01" }],
+          },
+          {
+            ...LINE,
+            isPrimary: false,
+            networkCode: "tiktok",
+            audienceBand: "nano",
+            badges: [{ level: "audience_verified", since: "2026-11-05" }],
+          },
+        ],
+      },
+    };
+    const focused = searchCardViewOf(secondary, FR, true);
+    expect(focused.network?.text).toBe(
+      "network:tiktok · Moins de 10 k abonnés",
+    );
+    expect(focused.verifiedName).toBe(
+      "Profil vérifié · Audience vérifiée — network:tiktok, le date:2026-11-05",
+    );
+    // the pill off, the main line as ever
+    expect(searchCardViewOf(secondary, FR).verified).toBe(
+      "Compte vérifié — network:instagram, le date:2026-10-01",
+    );
+    // the main line holds the audience badge: it stays; no audience badge at all: the main line
+    expect(searchCardViewOf(WITH_LINE, FR, true)).toEqual(
+      searchCardViewOf(WITH_LINE, FR),
+    );
+    expect(searchCardViewOf(CARD, FR, true)).toEqual(
+      searchCardViewOf(CARD, FR),
+    );
+  });
+
   it("lays one label at most on the photo: the availability served, else a recent profile, whose vigilance is then not repeated (M §3)", () => {
     const available = searchCardViewOf(CARD, FR);
     expect(available.label).toEqual({
@@ -886,6 +927,28 @@ describe("RUH-02: the pills and the dialog of the criteria, the application of a
         filterGroupIdOf("F4"),
       ]).size,
     ).toBe(3);
+  });
+
+  it("RUH R3c: presses « Audience vérifiée » only when the audience badge alone is asked; the press asks it alone, « Compte vérifié » dropped (RG17: OR)", () => {
+    // the recette: F17 = both badges kept every verified account, so the profile 7FFXP6 (account only) came out
+    const both = {
+      F1: "beauty",
+      F17: ["account_verified", "audience_verified"],
+    } as CreatorSearchFilters;
+    expect(audienceVerifiedOn(both)).toBe(false);
+    expect(toggledAudienceVerified(both)).toEqual({
+      F1: "beauty",
+      F17: ["audience_verified"],
+    });
+    expect(toggledAudienceVerified({ F17: ["account_verified"] }).F17).toEqual([
+      "audience_verified",
+    ]);
+    expect(toggledAudienceVerified({}).F17).toEqual(["audience_verified"]);
+    expect(audienceVerifiedOn(toggledAudienceVerified(both))).toBe(true);
+    // pressed again, the badge leaves the criteria and the facet with it
+    expect(
+      toggledAudienceVerified({ F1: "beauty", F17: ["audience_verified"] }),
+    ).toEqual({ F1: "beauty" });
   });
 
   it("decides a gesture: the page shown or the search being asked asks nothing, an answered page is shown, the rest is one search", () => {

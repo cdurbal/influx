@@ -38,7 +38,7 @@
 | fix-7 | fix-7.md | fix | opus | high | dev-react-node | fait | 0345 : since et figuresMeasuredAt au jour UTC (couche A, source unique), contrat z.iso.date(), affichage inchangé, aucune durée calculée ; I-4 à attester |
 | R3a | recette-fondateur-3.md | arbitrage | opus | xhigh | product-owner | fait | D103 : F1 en liste (OU, code seul lu) ; pageCount plafonné à max_pages, jamais un compte, absent sous k ; saut direct ; file 9 seul fichier backoffice |
 | R3b | recette-fondateur-3.md | fix | sonnet | high | dev-react-node | fait | Main au survol, flèches au focus, position annoncée, color-scheme dark + options en jetons, pastille = un seul groupe ; staging : 3 à 8 visuels par profil |
-| R3c | recette-fondateur-3.md | fix | opus | high | dev-react-node | à faire | Section R3c : filtre « Audience vérifiée » (7FFXP6) reproduit puis corrigé ; affichage §6 ; autres filtres essayés sur staging |
+| R3c | recette-fondateur-3.md | fix | opus | high | dev-react-node | fait | SQL juste : F17 = compte OU audience gardait tout (7FFXP6 compte seul) ; pastille pressée = audience seule, carte au réseau du badge, aide §6 |
 | R3d | recette-fondateur-3.md | fix | opus | high | dev-react-node | à faire | Section R3d : thématique multiple de bout en bout (contrat, API, adresse, cases à cocher) selon R3a |
 | R3e | recette-fondateur-3.md | fix | sonnet | high | dev-react-node | à faire | Section R3e : pageCount et ResultsPager « Page n sur N », tous les numéros, selon R3a |
 | F1 | F1.md | fondateur | — | — | fondateur | à faire | |

@@ -89,7 +89,7 @@ import {
   criteriaOf,
   queryKeyOf,
   searchCardViewOf,
-  toggledFilters,
+  toggledAudienceVerified,
   waitOf,
   widenedQuery,
   wideningsOf,
@@ -253,7 +253,11 @@ function CreatorSearchView({
   // toggle « Audience vérifiée », pressed when the badge is among the criteria (its cross is the toggle itself).
   const pills: FilterPill[] = [
     ...criteria
-      .filter((criterion) => criterion.id !== "F17:audience_verified")
+      .filter(
+        (criterion) =>
+          criterion.id !== "F17:audience_verified" ||
+          !audienceVerifiedOn(shownQuery.filters),
+      )
       .map((criterion) => ({
         id: criterion.id,
         label: criterion.label,
@@ -286,11 +290,7 @@ function CreatorSearchView({
       onToggle: () =>
         apply({
           ...shownQuery,
-          filters: toggledFilters(
-            shownQuery.filters,
-            "F17",
-            "audience_verified",
-          ),
+          filters: toggledAudienceVerified(shownQuery.filters),
         }),
     },
   ];
@@ -784,6 +784,7 @@ function Results({
 }) {
   const t = useTranslations("creatorSearch");
   const visuals = useSearchCardVisuals(screen.cards, onSignedOut);
+  const audienceFocus = audienceVerifiedOn(query.filters);
   if (screen.cards.length === 0) {
     return (
       <EmptyState
@@ -809,6 +810,7 @@ function Results({
               visuals={visuals}
               selection={selection}
               place={place}
+              audienceFocus={audienceFocus}
             />
           </li>
         ))}
@@ -847,12 +849,15 @@ function ResultCard({
   visuals,
   selection,
   place,
+  audienceFocus,
 }: {
   card: CreatorSearchCard;
   labels: SearchLabels;
   visuals: ReturnType<typeof useSearchCardVisuals>;
   selection: Selection;
   place: SearchPlace;
+  /** The pill « Audience vérifiée » pressed: the card says the line holding the audience badge (ux-recette-3 §6). */
+  audienceFocus: boolean;
 }) {
   const t = labels.text;
   const locale = useLocale();
@@ -862,7 +867,10 @@ function ResultCard({
   const [failure, setFailure] = useState<SelectionFailure | null>(null);
   const [index, setIndex] = useState(0);
   const { alias } = card.creator;
-  const view = useMemo(() => searchCardViewOf(card, labels), [card, labels]);
+  const view = useMemo(
+    () => searchCardViewOf(card, labels, audienceFocus),
+    [audienceFocus, card, labels],
+  );
   const media = cardMediaOf(card, visuals.images, visuals.failed);
   const { open } = visuals;
   const gesture = useMemo(

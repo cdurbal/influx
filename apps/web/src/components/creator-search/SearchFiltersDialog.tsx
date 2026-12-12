@@ -13,7 +13,10 @@ import type { CreatorSearchFilters } from "@influx/contracts/creator-search";
 import { useLocale } from "next-intl";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Button } from "@/components/member/ui/Button";
-import { ChoiceGroup } from "@/components/member/ui/ChoiceGroup";
+import {
+  ChoiceGroup,
+  type ChoiceGroupOption,
+} from "@/components/member/ui/ChoiceGroup";
 import { FiltersDialog } from "@/components/member/ui/FiltersDialog";
 import { Notice } from "@/components/member/ui/Notice";
 import { SingleChoiceField } from "@/components/member/ui/SingleChoiceField";
@@ -98,9 +101,13 @@ export function SearchFiltersDialog({
       ),
       formats: coded("F11", ready?.formats ?? []),
       audienceBands: coded("F4", AUDIENCE_BAND_CODES),
+      // the audience badge says what it checks (RUH R3c, ux-recette-3 §6)
       badges: BADGE_CODES.map((code) => ({
         code,
         label: t(`filters.badge.${code}`),
+        ...(code === "audience_verified"
+          ? { help: t("filters.badgeHelp.audience_verified") }
+          : {}),
       })),
       countries: getLocalizedCountryOptions(locale).map((country) => ({
         code: country.code,
@@ -118,7 +125,7 @@ export function SearchFiltersDialog({
   const listGroup = (
     facet: Exclude<ListFacet, "F6s">,
     title: string,
-    choices: readonly ChoiceOption[],
+    choices: readonly ChoiceGroupOption[],
   ) => (
     <ChoiceGroup
       key={facet}
