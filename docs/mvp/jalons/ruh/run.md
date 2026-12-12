@@ -46,7 +46,7 @@
 | R3h | recette-fondateur-3b.md | fix | sonnet | high | dev-react-node | fait | Flèches au survol réel `[:hover>&]`, sans média query (photo-card-classes.ts + jumeau) ; e2e hasTouch rouge puis vert ; assertion gif et test unitaire remplacés |
 | R3i | recette-fondateur-3b.md | arbitrage | opus | high | architecte | fait | D104 : `@custom-variant hover (&:hover);` dans les deux globals.css, rang mesuré inchangé, vitrine comprise ; EC-R3h-1 accepté ; prompt R3j écrit |
 | R3j | recette-fondateur-3b.md | fix | sonnet | high | dev-react-node | fait | D104 : `@custom-variant hover (&:hover);` dans les deux globals.css ; garde des seuils et garde compilée ; e2e hasTouch voit le survol d'un lien de la colonne |
-| R4a | recette-fondateur-4.md | arbitrage | opus | high | product-owner | à faire | Retours 4 : pays d'audience multiples, toutes les langues de publication ; périmètre, catalogue, anonymat, migration ; écrit la décision et les prompts de R4b, R4c |
+| R4a | recette-fondateur-4.md | arbitrage | opus | high | product-owner | fait | D105 : F6 en OU (country code ou liste, 0348) ; F8 lit references.publicationLanguages (183) ; listes fixes, k intact ; prompts R4b, R4c |
 | R4b | recette-fondateur-4.md | fix | sonnet | high | dev-react-node | à faire | Pays d'audience multiples (OU), comme la thématique D103 ; prompt exact écrit par R4a |
 | R4c | recette-fondateur-4.md | fix | opus | high | dev-react-node | à faire | Toutes les langues de publication (catalogue, profil, filtre, affichage) ; prompt exact écrit par R4a |
 | F1 | F1.md | fondateur | — | — | fondateur | à faire | |

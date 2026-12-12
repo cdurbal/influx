@@ -28,7 +28,8 @@ F0) ; recherche identifiée du backoffice (RUC-07, RUK) ; vérification de marqu
 2. Diff vide : `apps/api`, `supabase`, `packages/contracts`, `packages/domain`, `apps/backoffice/src` (sauf la ligne 10
    si F0 Q5 = a, la ligne 11 dans les seuls fichiers que nomme A, la ligne 09c dans ceux de `ruh/modele-anciennete.md` §5,
    et, D103, R3c à la source du filtre F17 si son défaut est prouvé, R3d et R3e dans les fichiers que nomme
-   `ruh/recette-fondateur-3.md` § Arbitrage R3a, et, D104, R3j dans `apps/backoffice/src/app/globals.css`) ; `packages/ui` : aucun token sans B ; aucune adresse neuve (`WEB_PAGE_MODELS` intact ; le paramètre `network` de D100 n'en est pas une).
+   `ruh/recette-fondateur-3.md` § Arbitrage R3a, et, D104, R3j dans `apps/backoffice/src/app/globals.css`, et, D105, R4b
+   et R4c dans les fichiers que nomme `ruh/recette-fondateur-4.md` § Arbitrage R4a) ; `packages/ui` : aucun token sans B ; aucune adresse neuve (`WEB_PAGE_MODELS` intact ; le paramètre `network` de D100 n'en est pas une).
 3. Vitrine : `vitrine-*.json` intacts, `vitrine-unchanged` vert.
 4. **Anonymat** (D45, D46, `17` §7.1, RG65) : ni nom, pseudonyme, initiale, avatar, ville non servie, lien de réseau, ni
    `alt`, titre, adresse ou `data-*` porteur d'identité (RUBS-3) ; l'alias, seul segment dynamique, répété par la seule
@@ -39,7 +40,8 @@ F0) ; recherche identifiée du backoffice (RUC-07, RUK) ; vérification de marqu
    `POST /v1/me/selection-requests`) ; seul ajout : `shortlistId`, jamais un alias (CA39.5) ; une recherche par
    application, une lecture par alias jamais rejouée (RG66) ; RUH-T3. Exceptions : la demande groupée (19) ; le champ
    `firstPublishedMonth` de la couche A (09c, A2 ; F0 Q9 amendée, 2026-12-11), sans route ni appel neuf ; D103 : F1 en
-   liste (R3d) et `pageCount` (R3e), dans le même appel.
+   liste (R3d) et `pageCount` (R3e), dans le même appel ; D105 : F6 en liste (R4b) et la clé additive
+   `references.publicationLanguages` de la lecture du profil de marque (R4c), dans les mêmes appels.
 6. Images : lectures par page bornées selon A (2e et 3e visuels de carte au premier geste) sous le débit de
    `member-rate.ts:39` ; un visuel en échec disparaît (RUH-T3).
 7. **Aucun montant** (D48, D78, `17` §7.3) : ni tarif, budget, taux, net ni « € » sur les six écrans ; T16 vert.

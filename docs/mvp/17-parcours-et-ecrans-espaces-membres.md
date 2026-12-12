@@ -1061,6 +1061,11 @@ recherche ; jamais un nombre de résultats. Annule « sans total » du paragraph
 « Réseaux » et « Tranche d'audience » n'ouvrent que leur groupe, « Filtres » le formulaire entier. Forme :
 `jalons/ruh/ux-recette-3.md` §3 et §5.
 
+**Amendé par `RUH-R4a` (D105, recette n° 4 du fondateur, 2026-12-12).** Dans « Filtres », le **pays d'audience** et les
+**langues de publication** se choisissent à plusieurs (20 au plus) par un sélecteur à étiquettes (`TagPicker`, celui
+des « Pays visés » de la campagne), toutes les langues de `reference.languages` proposées ; un critère actif par pays
+et par langue, chacun retiré seul ; le dernier pays retiré emporte les parts. Aucune pastille ajoutée à la barre.
+
 **Les trois états spécifiques de cette recherche** — ce sont eux qui font ou défont l'écran.
 
 ```

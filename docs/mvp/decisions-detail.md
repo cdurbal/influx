@@ -1290,3 +1290,27 @@
 **Conséquences** : exceptions écrites à la fiche RUH (invariant 2, `apps/backoffice/src/app/globals.css` ; « ne change pas : vitrine », pour le seul survol tactile) et à G8 ; `CLAUDE.md` §9 à amender par l'agent principal sur accord du fondateur
 
 **Échéance** : jalon RUH, ligne R3j
+
+## D105 — Lot 3bis, jalon RUH : recette n° 4, pays d'audience multiples et toutes les langues de publication
+
+**Sujet** : deux retours de la recette n° 4 du fondateur : choisir autant de pays d'audience que nécessaire dans la recherche de créateurs, et pouvoir indiquer toutes les langues de publication, « pas seulement anglais et français » (`jalons/ruh/recette-fondateur-4.md`)
+
+**Arbitre** : fondateur (la demande) ; périmètre, règles, contrat, anonymat : `product-owner` (ligne R4a, grille `matching-spec`) ; `expert-cybersecurite` relit à la clôture (C)
+
+**Statut** : **Tranchée le 2026-12-12** (fondateur, mot pour mot : « dans la page de recherche "créateur" on doit pouvoir sélectionner autant de pays d'audience que nécessaire », « On doit pouvoir indiquer toutes les langues de publication (pas seulement anglais et français) »)
+
+**Constat (R4a)** : la saisie du créateur offre déjà les 183 langues actives de `reference.languages` (5 au plus, `07`, EC-02-4), la campagne aussi (langues d'audience) ; seul le filtre F8 de la marque est réduit à FR et EN, parce qu'il lit les références du profil de marque (`readActiveReferences`, `code in ('fr', 'en')`, langues de travail de `06` RG15). 183 cases dans le dialogue seraient de plus inutilisables, comme 249 cases de pays.
+
+**Énoncé** :
+(1) **Pays d'audience multiples** : F6 se choisit à plusieurs, OU entre les pays (`10` RG17) ; le pays principal du créateur reste unique ; la clé `country` de F6 lit un code seul (la forme d'avant, lu comme une liste d'un) ou une liste de 1 à 20 codes distincts (forme de D103 pour F1, choisie pour que `creator_order`, le pré-remplissage, les alertes et la file 9 lisent F6 sans changement de clé) ; `shareBands` porte sur celui des pays choisis qui est le pays principal ; deux pays ne veulent jamais dire « une audience dans les deux » (F7, fermée) ; adresse `F6=FR,BE`, `F6=FR` d'avant lu ; vue identifiée et pré-remplissage à un pays jusqu'au Lot 5
+(2) **Toutes les langues de publication** : la lecture du profil de marque sert une clé additive `references.publicationLanguages`, toutes les langues actives de `reference.languages` ; F8 la lit ; la clé `languages` reste les langues de travail FR et EN (`06` RG15) ; rien ne change à la saisie du créateur, à la campagne, à la base ni à l'affichage des langues servies
+(3) **Anonymat** : liste de choix fixe, jamais tirée des profils présents (pas d'oracle, comme `10` RG15) ; seuil k (RG57) et seuils de D38 inchangés ; le OU élargit, sous k `too_narrow` à l'octet près ; une langue rare servie sur un profil l'était déjà (couche A, 5 au plus) ; aucun champ neuf sur la carte ni sur le profil
+(4) **Forme** : pays et langues par le sélecteur à étiquettes (`TagPicker`, celui des « Pays visés » de la campagne), 20 au plus ; un critère actif par pays et par langue ; aucune pastille ajoutée à la barre (maquette : trois pastilles et « Filtres »)
+(5) **Inchangé** : langues de l'interface FR et EN (`is_ui_language`, D26), langue préférée du compte, langues de travail de la marque
+(6) **Réalisation** : R4b, F6 en liste (contrat, migration `0348` de `check_creator_search_filters` et `creator_candidates`, adresse, dialogue, file 9 dans `team-selection-view.ts`) ; R4c, `publicationLanguages` (requête des références, contrat, dialogue) et noms des langues dans quatre vues du backoffice ; détail : `jalons/ruh/recette-fondateur-4.md` § Arbitrage R4a
+
+**Ce qui reste ouvert** : le choix multiple et le catalogue complet des langues dans l'écran identifié de l'agent (15 langues fixes, Lot 5) ; relecture `expert-cybersecurite` de (3) à la clôture de RUH et I-4 des commits R4b et R4c
+
+**Conséquences** : `10` RG12 (amendement R4a), RG17 ; `17` §4.4 ; fiche RUH, invariants 2 et 5 ; `CLAUDE.md` §9 à amender par l'agent principal sur accord du fondateur
+
+**Échéance** : jalon RUH, lignes R4b et R4c

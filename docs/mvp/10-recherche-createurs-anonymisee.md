@@ -239,6 +239,19 @@ Sa réouverture suppose la levée de D78.*
 > Vue commerciale identifiée et pré-remplissage d'une campagne : un code, jusqu'au Lot 5 (RG71 tenue au moteur, qui
 > lit les deux formes).
 
+> **Amendé par `RUH-R4a` (D105, recette n° 4 du fondateur, 2026-12-12).** (1) **F6 se choisit à plusieurs pays**, OU
+> entre eux, comme F1 depuis D103 : le pays principal de l'audience **du créateur** reste unique (`07`) ; la clé
+> `country` de F6 lit une liste de 1 à 20 codes distincts ou un code seul (la forme d'avant : adresse `F6=<code>`,
+> demande de sélection enregistrée), lu comme une liste d'un ; la part (`shareBands`) porte sur celui des pays choisis
+> qui est le pays principal du créateur (RG17). Choisir deux pays ne veut **jamais** dire « une audience dans les deux »
+> (ce serait F7, seconde vague, fermée). Vue commerciale identifiée et pré-remplissage : un pays, jusqu'au Lot 5. Seuil
+> k (RG57) et seuils de D38 inchangés : le OU élargit, sous k la réponse reste `too_narrow`.
+> (2) **F8 propose toutes les langues** de `reference.languages` (ISO 639-1, actives), nommées dans la langue de
+> l'interface : liste **fixe**, jamais tirée des profils présents (sinon la liste devient un oracle, comme en RG15).
+> La saisie du créateur (5 langues au plus, `07`, EC-02-4) et l'affichage des langues servies (couche A) sont
+> inchangés ; une langue rare ne se cherche que sous le seuil k. Les **langues de l'interface** (FR, EN, D26) et les
+> **langues de travail de la marque** (`06` RG15, FR et EN au MVP) ne changent pas.
+
 **RG13 — SECONDE VAGUE, ouverte quand le volume le permet (facette par facette, RG11).**
 
 | # | Facette | Format exposé | Champ source (document `07`) | Pourquoi elle existe |
@@ -311,7 +324,8 @@ géographique ouverte côté créateur est **F20 (pays + mobilité)**.
 - **F11 et F12 s'appliquent à une même ligne (réseau, format).** Même raisonnement : un tarif de story
   ne répond pas à une demande de vidéo. *Suspendu avec F12 (D78).*
 - **F6** porte sur le pays principal **et** sa part simultanément : « France » + « ≥ 80 % » n'est pas
-  « France » ou « ≥ 80 % ».
+  « France » ou « ≥ 80 % ». *Depuis D105* : « France ou Belgique » + « ≥ 80 % » renvoie les créateurs dont le pays
+  principal est l'un des deux **et** pèse au moins 80 % de l'audience.
 
 **RG18** — *Suspendue (D78).* La facette **F12 (tarif)** est **toujours accompagnée d'une devise**, pré-remplie avec
 celle du profil marque (document `06` RG30). **Aucune conversion de devise n'est effectuée** (D27
