@@ -133,4 +133,72 @@ jour les noms attendus des e2e (`brand-creator-search`, `brand-creator-shortlist
 - Mouvement réduit : durées nulles (`tokens.css` l. 857). Aucune identité ni montant dans `creator-search.json` FR/EN. États relus : hors ligne, sélections et campagnes non lues, fin de résultats, plafond ; **les autres états des §5 reposent sur les titres des e2e, non relus un à un**.
 
 ## Revue
-(rempli par `/jalon-run` : `RUHT-n`, `RUHS-n`, une ligne chacun)
+Ligne R, 2026-12-12, `testeur` et `expert-cybersecurite`, de l'ouverture à `47d6b45f`. **Bilan : 0 bloquant ; testeur 6
+jalon, 3 avant production, 6 plus tard ; sécurité 0 jalon, 3 avant production, 3 plus tard, aucun veto.** Suite :
+`fix-2` à `fix-7` (`run.md`, à valider) ; RUHT-2 soumis en F1 (Q8) ; RUHT-6, RUHT-7, RUHS-2, RUHS-3 à la clôture
+(`cloture.md`).
+
+### Testeur, jalon
+**RUHT-1 — cœur de la carte de « Ma sélection » : `aria-pressed` et nom d'action (WCAG 4.1.2, défaut de RUHU-1).**
+`creator-search/ShortlistScreen.tsx` l. 622-624 passe `saved` constant et `saveLabel = list.removeNamed` à `PhotoCard`
+(variante `shortlist`), qui rend `aria-pressed="true"` (`member/ui/PhotoCard.tsx` l. 301-302) : « Retirer Profil X de la
+sélection, bouton à bascule, activé ». `fix-1` a corrigé les quatre points de la recherche et du profil, pas celui-ci ;
+`brand-creator-shortlists.spec.ts:577` fige l'ancien nom ; le cœur de la carte de recherche n'a aucune assertion
+`aria-pressed` ni de nom constant (même spec, vers l. 712). Contrainte : `PhotoCard` est un jumeau figé (G8, diff vide de
+`apps/backoffice/src`). Correctif : `fix-2`.
+
+**RUHT-2 — visuel N1 à N3 non tenu (invariant 17, RUH-T4).** `E2E_VISUAL=app` rouge pour `E03.7:profil` et
+`E03.6:verifier` (écarts non ré-enregistrés après `0beaddd6`, `e95befa5`, `abf6784f` et le bloc « Ce qui part avec votre
+profil ») ; 12 des 16 états sans couple (`e2e/support/visual/couples.ts` : ni `proto-recherche`, ni
+`proto-profil-anonyme`, ni `proto-selections`, ni `proto-apercu`). Le visuel n'est pas en CI. **Décision du fondateur,
+soumise en F1 (Q8), sans fix** : (a) couples des 12 états et écarts ré-enregistrés par cause ; (b) report écrit en
+`R06b` §7 et au reliquat. Recommandé : (b), les deux couples rouges recalés par cause au commit `test(web)` de la
+clôture si F1 accorde leurs écarts : le fondateur compare lui-même aux maquettes à F1, le visuel reste local, précédents
+RUE (RUET-7) et RUG (RUGT-V).
+
+**RUHT-3 — C54 et C55 sans planche (invariant 13).** `ComparisonTable` et `InlineEdit` sont dans `CATALOGUE_MODULES`
+(`apps/web/tests/catalogue-data.ts` l. 28, 45), absents de `e2e/state-board.spec.ts` (`COMPONENTS` l. 16, `FAMILIES`
+l. 85, famille `list` l. 119) et de `state-board/list.board.tsx`. Correctif : `fix-3`.
+
+**RUHT-4 — RUH-T5 non tenu : aucun refus ni échec en e2e.** Ni `page.route`, ni `fulfill`, ni `abort` dans
+`brand-creator-search`, `brand-creator-shortlists`, `creator-preview`, `verification-creator` ; `data-selection-failure`
+lu par aucun e2e ; `use-selection-toggle`, `use-shortlists`, `use-selection-request`, `use-track-gesture`,
+`use-network-checks`, `use-deposit-queue` sans test unitaire. Manquent : ajout refusé (région, texte sous le cœur) ;
+`PUT /note` en 500 (« Réessayer », texte gardé, aucun renvoi seul) ; lecture des vérifications en échec puis « Envoyer »
+(RUHU-2 : le profil part seul, l'écran ne le dit pas) ; demande de sélection refusée. Correctif : `fix-4`.
+
+**RUHT-5 — RG12 côté API non prouvé.** RUH-T8.5 (`apps/api/db-tests/ruh-grouped-submission.test.ts` l. 692-745)
+recopie `not verification.awaits_ownership(r.id)` dans sa requête (l. 705) : il prouve la fonction, pas les files. Les
+filtres de `apps/api/src/domains/backoffice/verification-queues/repository.ts` (compteurs l. 95-115, `conditionsOf`
+l. 258, `requestTargetOf` l. 438, `readEntryView` l. 596) ne sont exercés par aucun test : leur retrait passerait vert.
+Correctif : `fix-5`.
+
+**RUHT-6 — table `CA` → test absente (critère de fin).** 24 des 50 identifiants de § Tests sans trace littérale dans un
+test, dont `E02b.1-T08`, `T09`, `E09.2-T06` à `T08`, `E09.3-T03`, `T04`, `E02.1-T11`, `RUH-T4`, `RUH-T7`. À produire à
+la clôture, trous nommés (`cloture.md`), sans fix.
+
+### Testeur, avant production
+- **RUHT-7** Règles remplacées par ordre du fondateur (R1 : D102 « nom daté », ordre de M §7, phrase RG10 de `08` en infobulle, source RG49 de `07` avant la révélation) écrites dans les seuls corps de commit ; amender `07`, `08`, `modele-matching.md` §7, D102, `21` §8 ; soumettre à `expert-conformite-rgpd` le caractère « déclaré » des chiffres, plus affiché avant la mise en relation (`cloture.md`).
+- **RUHT-8** RUH-T6 surévalué : `brand-creator-search.spec.ts` sans appui clavier ni focus ; manque un parcours clavier recherche → carte → profil → ajout (`fix-6`).
+- **RUHT-9** Balayage « aucun tarif » du texte rendu limité à la recherche, au profil anonyme et à « Mon profil » ; à étendre à l'aperçu, E09.1, E09.2, E09.3 (`fix-6`).
+
+### Testeur, plus tard
+- **RUHT-10** `pressSequentially` à 20 ms contre la fenêtre de 600 ms de la note (`brand-creator-shortlists.spec.ts` vers l. 855-868) : fragile sous charge.
+- **RUHT-11** Note perdue si l'onglet se ferme sous 600 ms (`use-note-autosave.ts`).
+- **RUHT-12** Aucun test à deux connexions de `submit_own_profile_and_requests`.
+- **RUHT-13** Deux e2e monolithiques : `brand-creator-shortlists.spec.ts:73` (~590 lignes), `:666` (~415 lignes).
+- **RUHT-14** Affaiblissement non listé `[data-reasons] li` ; plancher de `network-check-view` à 12 pour 13 cas ; `keo-tokens.artifacts.ts` hors `check:fast` (3 échecs de CI) ; `192e1b84` hors Conventional Commits.
+- **RUHT-15** RUHU-3 à RUHU-8 sans test.
+
+**Budget e2e mesuré en CI : tenu** (+17 s pour +29 s ; RUH-T9 5,4 s ; jobs navigateur 4:20 à 4:42 contre 4:40 à 5:43 à
+l'ouverture). **Non couvert faute de moyens** : rendu réel des 12 états sans couple, `forced-colors`, lecteur d'écran.
+
+### Sécurité
+Aucun veto, 0 bloquant, 0 jalon. **`production` autorisée sous trois conditions** : RUHS-1 corrigé (`fix-7`) ou arbitré
+par le fondateur ; RUHS-2 couvert par l'attestation de clôture ; RUHS-3 transmis et gardé dans la porte de `21` §8.
+- **RUHS-1** (avant production, condition) La date du badge redonne le jour de publication refusé par S2 §1 : `0343_profiles_creator_layer_a_first_published_month.sql` l. 108-111, 120-122 sert `badges[].since` et `figuresMeasuredAt` aux marques à la milliseconde ; la file 2 s'ouvrant au badge (0344), la date du badge d'un profil neuf situe sa publication à 1 ou 2 jours ouvrés. (a) Sans arbitrage : ces deux dates au jour (`YYYY-MM-DD`), contrats ajustés, XS à S (`fix-7`, accord du fondateur : D95) ; (b) arbitrage du fondateur sur D95 : dates de badge au mois côté marque.
+- **RUHS-2** (avant production) I-4 : `ac75af56` (0344) sans marqueur ; `9c4e4d21` (renommage INFLUXX, hors plage) rouge depuis l'ancre, revue sensible faite (`config.toml` : commentaires seuls ; `TOTP_FACTOR_NAME`, `TOTP_ISSUER` : enrôlement seul). 14 commits du jalon exigent le marqueur (liste et texte : `cloture.md` § I-4) ; non requis : `7df14de6`, `154a6f10`, `abf6784f`, `b37ca0f6`, `ea118526`, `0c1f84c4`, `33c21648`, `a3fc60d8`, `f92868c1`, `192e1b84` et les `docs`.
+- **RUHS-3** (avant production, à `expert-conformite-rgpd` et au juriste, D34) Mois servi aux marques à dire dans l'information des créateurs (S2 §5, Lot 6) ; phrase RG10 passée en infobulle par R1 ; `ownership.affirm.not.authenticity` absent de la page de marque ; icône « Profil vérifié » (D102 face à `08` RG13) (`cloture.md`).
+- **RUHS-4** (plus tard) Politiques cumulées sur `verification_requests` (0344 l. 196-203 `WITH CHECK`, 0223 l. 223-227 `USING draft`) : `influx_maintenance_definer` peut passer une audience `draft` à `pending` ou `closed` ; aucun code ne le fait ; garde dans `prepare_request()` ou rôle propriétaire dédié, plus une assertion de fin (XS).
+- **RUHS-5** (plus tard, à confirmer par `testeur`) 0344 l. 650-656, 888-896 : une audience déjà `pending` sur une ligne au badge `to_refresh` serait masquée puis close sans agent si une nouvelle propriété s'ouvre et échoue (0222 l. 546 ne refuse que `active`) ; intégrité, aucune fuite (S).
+- **RUHS-6** (plus tard) `192e1b84` (`apps/api/scripts/fake-profiles/fill-missing-images.ts`) remplace des images approuvées de comptes non semés sans ligne de registre ; gardes `staging` présentes ; jamais ailleurs ; hors attestation.
