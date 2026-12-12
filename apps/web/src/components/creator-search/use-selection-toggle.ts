@@ -8,6 +8,7 @@
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { useAnnouncer } from "@/components/member/ui/Announcer";
+import { answerOf, callOf, isWaiting, mayPress } from "./selection-gesture";
 import type { SelectionFailure } from "./shortlists-view";
 import type { Selection } from "./use-shortlists";
 
@@ -36,35 +37,32 @@ export function useSelectionToggle(
   const [busy, setBusy] = useState(false);
   const [refusal, setRefusal] = useState<SelectionToggle["refusal"]>(null);
   const held = selection.aliases?.includes(alias) ?? false;
-  const waiting =
-    selection.state.phase !== "ready" ||
-    (selection.activeId !== null && selection.aliases === null);
+  const waiting = isWaiting({
+    phase: selection.state.phase,
+    activeId: selection.activeId,
+    aliases: selection.aliases,
+  });
 
   async function press(from: SelectionControl) {
-    if (inFlight.current || waiting) {
+    if (!mayPress(inFlight.current, waiting)) {
       return;
     }
     inFlight.current = true;
     setBusy(true);
     setRefusal(null);
     const name = selection.active?.name ?? t("shortlist.defaultName");
-    const outcome = held
-      ? await selection.drop(alias)
-      : await selection.add(alias, t("shortlist.defaultName"));
+    const outcome =
+      callOf(held) === "drop"
+        ? await selection.drop(alias)
+        : await selection.add(alias, t("shortlist.defaultName"));
     inFlight.current = false;
     setBusy(false);
-    if (outcome.kind === "refused") {
-      setRefusal({ failure: outcome.failure, from });
-      announce(t(`shortlist.refusal.${outcome.failure}`));
-      return;
+    const answer = answerOf(held, outcome, alias, name);
+    if (answer.refusal !== null) {
+      setRefusal({ failure: answer.refusal, from });
     }
-    announce(
-      t(held ? "announce.removed" : "announce.added", {
-        alias,
-        name,
-        count: outcome.count ?? 0,
-      }),
-    );
+    const said = answer.announce;
+    announce("values" in said ? t(said.key, said.values) : t(said.key));
   }
 
   return { held, busy, waiting, refusal, press };

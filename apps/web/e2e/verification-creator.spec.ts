@@ -996,6 +996,43 @@ test("RUH-T9, RUH-AX: step « Réseaux » prepares the checks and one click send
   // the refusal says where, its link giving the gesture the focus (G5).
   const [ownership] = await requestsOf(accountId);
   const [audience] = await audienceRequestsOf(accountId);
+  // RUH-T5, RUHT-4 (RUHU-2, reported and not corrected here): the read of the verifications fails (that call alone is
+  // answered, and the sending of the profile is answered by the double so that nothing leaves): the block says nothing of
+  // the checks, offers the profile alone, and « Envoyer mon profil » leaves with no request, then says the profile only
+  const unreadable = /\/api\/v1\/me\/verification$/;
+  const sending = /\/api\/v1\/me\/creator-profile\/submit$/;
+  await page.route(unreadable, (route) =>
+    route.fulfill({
+      status: 500,
+      json: { error: { code: "internal_error", message: "refused" } },
+    }),
+  );
+  await page.route(sending, (route) =>
+    route.fulfill({
+      json: { status: "pending_review", missing: [], refusals: [] },
+    }),
+  );
+  await open(page, `${PROFILE.fr}?step=verifier`);
+  const alone = page.getByRole("button", {
+    name: profile.publish.submitProfile,
+  });
+  await expect(alone).toBeVisible();
+  await expect(page.locator("[data-publish-contents]")).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: profile.publish.submitAll }),
+  ).toHaveCount(0);
+  await alone.click();
+  // the answer of the double is read (the profile itself is not sent, so the screen keeps its state): nothing says
+  // the checks stayed behind, no failure either, and the call left with no identifier of a request
+  await expect.poll(() => submits.length).toBe(1);
+  await expect(alone).toBeVisible();
+  await expect(page.locator("[data-sent-all]")).toHaveCount(0);
+  await expect(page.getByText(profile.publish.failed)).toHaveCount(0);
+  expect(submits).toEqual([""]);
+  expect((await requestsOf(accountId))[0]?.status).toBe("draft");
+  await page.unroute(unreadable);
+  await page.unroute(sending);
+  submits.length = 0;
   await open(page, `${PROFILE.fr}?step=verifier`);
   await expect(page.locator("[data-publish-contents]")).toContainText(readyOne);
   const send = page.getByRole("button", { name: profile.publish.submitAll });

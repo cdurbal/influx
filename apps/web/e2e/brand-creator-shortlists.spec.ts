@@ -13,6 +13,7 @@
 // the INFLUXX team for a selection with the search CLOSED (French, 375 px: the criteria and the campaign taken back, a delay named, never a promise). The brand, its
 // creators, the visuals, the switch and the campaign are written by the base and the API's own doors (the decisions
 // are not under test); the texts are the locale files', never copies. No amount anywhere. Budget 13 s.
+import { SHORTLIST_FULL_ISSUE } from "@influx/contracts/shortlists";
 import enCreatorProfile from "@/locales/en/creator-profile.json" with { type: "json" };
 import enCreatorSearch from "@/locales/en/creator-search.json" with { type: "json" };
 import frCampaign from "@/locales/fr/campaign.json" with { type: "json" };
@@ -455,8 +456,45 @@ test("L3F-E2: a brand opens a profile: the card whole, three visuals, the region
       "Winter (no creator)",
     );
     await expect(add).toHaveAttribute("data-held", "no");
+    // RUH-T5, RUHT-4 (B §1, F5): the API refuses the add (a full list, 409; only that call is answered): the refusal is
+    // said under the heart that was pressed and by the region, the heart is unchanged and keeps the focus, the list holds
+    // nothing; the press that goes through takes the refusal away
+    const refusedAt = writes.length;
+    const refusing = /\/api\/v1\/me\/shortlists\/[^/]+\/items\/[^/]+$/;
+    await page.route(refusing, (route) =>
+      route.request().method() === "PUT"
+        ? route.fulfill({
+            status: 409,
+            json: {
+              error: {
+                code: "conflict",
+                message: "refused by the double",
+                details: [{ issue: SHORTLIST_FULL_ISSUE }],
+              },
+            },
+          })
+        : route.fallback(),
+    );
+    await add.click();
+    const failed = box.locator('[data-selection-failure="full"]');
+    await expect(failed).toHaveText(copy.shortlist.refusal.full);
+    await expect(add).toHaveAttribute("data-held", "no");
+    await expect(add).toHaveText(copy.shortlist.add);
+    await expect(add).toBeFocused();
+    await expect(add).toHaveAttribute(
+      "aria-describedby",
+      (await failed.getAttribute("id")) ?? "",
+    );
+    await expect(page.locator("[data-announcer]")).toHaveText(
+      copy.shortlist.refusal.full,
+    );
+    await expect(box.locator("[data-in-list]")).toHaveCount(0);
+    await page.unroute(refusing);
+    // the refused press reached the API and changed nothing: it is not one of the writes of the lists (RUH-T3)
+    expect(writes.splice(refusedAt)).toEqual(["PUT item"]);
     await add.click();
     await expect(add).toHaveAttribute("data-held", "yes");
+    await expect(failed).toHaveCount(0);
     await expect(box.locator("[data-in-list]")).toHaveText(
       "In “Winter” · 1 creator",
     );
@@ -892,6 +930,46 @@ test("E01.1-T04, E01.1-CA12: L3F-E2: the panel sticks above the bottom bar, the 
     );
     await expect(target.locator("[data-note-edit]")).toBeFocused();
     expect(noteWrites).toHaveLength(1);
+
+    // RUH-T5, RUHT-4 (B §4, F6): the note reopened and written on, the API answers 500 (the call of the note alone): the
+    // line says « Modifications non enregistrées » once and offers « Réessayer », the text stays in the field, and nothing
+    // is sent again by itself once the pause has passed; « Réessayer » sends the text as it stands
+    const noting = /\/api\/v1\/me\/shortlists\/[^/]+\/items\/[^/]+\/note$/;
+    await page.route(noting, (route) =>
+      route.fulfill({
+        status: 500,
+        json: { error: { code: "internal_error", message: "refused" } },
+      }),
+    );
+    await target.locator("[data-note-edit]").click();
+    await expect(noteField).toBeFocused();
+    await noteField.press("End");
+    await noteField.pressSequentially(" !");
+    const unsaved = target.locator('[data-save-state="failed"]');
+    await expect(unsaved).toContainText(copy.list.note.unsaved);
+    await expect(noteField).toHaveValue("À rappeler en septembre !");
+    await expect(page.locator("[data-announcer]")).toHaveText(
+      copy.list.note.unsaved,
+    );
+    expect(noteWrites).toHaveLength(2);
+    // 600 ms is the pause of the note: a send by itself would have left by now
+    await page.waitForTimeout(800);
+    expect(noteWrites).toHaveLength(2);
+    await expect(unsaved).toBeVisible();
+    await page.unroute(noting);
+    await unsaved.getByRole("button", { name: copy.failed.retry }).click();
+    await expect(target.locator('[data-save-state="saved"]')).toContainText(
+      /^Enregistrée à /,
+    );
+    expect(noteWrites).toHaveLength(3);
+    expect((await listsOf(brand.accountId))[0]?.notes).toContain(
+      "À rappeler en septembre !",
+    );
+    await target.locator("[data-note-done]").click();
+    await expect(target.locator("[data-note-text]")).toHaveText(
+      "À rappeler en septembre !",
+    );
+    await expect(target.locator("[data-note-edit]")).toBeFocused();
     await expectNoAxeViolation(page, "shortlist, fr, 375", { wcag22: true });
 
     // E09.3-T01, T02, RUH-T3, RUH-T5, RUH-T6: « Et ensuite ? » at the foot of the list. At rest, a sentence (frozen) and
@@ -948,6 +1026,36 @@ test("E01.1-T04, E01.1-CA12: L3F-E2: the panel sticks above the bottom bar, the 
     await expect(next.getByLabel(copy.selectionRequest.message)).toHaveValue(
       ask,
     );
+    // RUH-T5, RUHT-4 (B §1, F4): the day's bound is reached (429, the request call alone is answered): the refusal is told
+    // in the form, which stays open with its message, its campaign and its box; nothing is sent, nothing says « sent »;
+    // the same press, let through, then goes
+    const asking = /\/api\/v1\/me\/selection-requests$/;
+    await page.route(asking, (route) =>
+      route.fulfill({
+        status: 429,
+        headers: { "retry-after": "3600" },
+        json: { error: { code: "rate_limited", message: "refused" } },
+      }),
+    );
+    await next.locator("[data-send-request]").click();
+    await expect(next.locator("[data-request-failure]")).toHaveText(
+      copy.selectionRequest.refusal.rate_limited,
+    );
+    await expect(next.getByLabel(copy.selectionRequest.message)).toHaveValue(
+      ask,
+    );
+    await expect(next.getByLabel(copy.selectionRequest.campaign)).toHaveValue(
+      campaignId,
+    );
+    await expect(attach).toBeChecked();
+    await expect(next.locator("[data-send-request]")).toBeVisible();
+    await expect(next.locator("[data-request-sent]")).toHaveCount(0);
+    expect(await requestsOf(brand.accountId)).toEqual([]);
+    // the refused press carried the request as the brand wrote it (CA39.5), and is not one of the requests sent
+    expect(asks.splice(0)).toEqual([
+      { filters: {}, campaignId, message: ask, shortlistId: listId },
+    ]);
+    await page.unroute(asking);
     await next.locator("[data-send-request]").dblclick();
     await expect(next.locator("[data-request-sent]")).toBeFocused();
     await expect(next.locator("[data-request-sent]")).toHaveText(
