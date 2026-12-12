@@ -693,8 +693,9 @@ describe("RUH-03: the photo card of a result, summed up (P E02-Q8, M §2 to §4,
     expect(view.name).toBe("Profil 7K3M");
     expect(view.headline).toBe("Créatrice de tutoriels cuisine végétale");
     expect(view.context).toBe("topic:food · topic:travel · country:FR");
+    // Replaced (jalons/ruh R1, recette constat 2, the mockups): the short band reads « 10–50 k ».
     expect(view.network).toEqual({
-      text: "network:instagram · 10 à 50 k abonnés",
+      text: "network:instagram · 10–50 k abonnés",
       figures: "Déclarés par le créateur · chiffres au date:2026-11-02",
     });
     expect(searchCardViewOf(WITH_LINE, EN).network?.text).toBe(

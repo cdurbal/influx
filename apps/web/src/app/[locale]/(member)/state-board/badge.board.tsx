@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { Button } from "@/components/member/ui/Button";
 import { ChipList } from "@/components/member/ui/ChipList";
 import { CounterBadge } from "@/components/member/ui/CounterBadge";
+import { InfoTip } from "@/components/member/ui/InfoTip";
 import { LayerBadge } from "@/components/member/ui/LayerBadge";
 import type { ProfileLayer } from "@/components/member/ui/layer-badge-classes";
 import { LogoPlate } from "@/components/member/ui/LogoPlate";
@@ -25,8 +26,8 @@ import {
 import { BoardSection, BoardState } from "./board-section.board";
 
 // The badges of the connected spaces (C13 to C16, C33, C38; jalon RUB, line 03). One section per component:
-// `data-board-component` is `status-badge`, `layer-badge`, `role-badge`, `counter-badge`, `logo-plate` and
-// `chip-list` (RUB-A §4). The file is a client one for the counter alone, whose change a still page cannot
+// `data-board-component` is `status-badge`, `layer-badge`, `role-badge`, `counter-badge`, `logo-plate`,
+// `chip-list` (RUB-A §4) and `info-tip` (RUH R1). The file is a client one for the counter alone, whose change a still page cannot
 // show: one button moves its value (useState only).
 
 const STATUS: readonly {
@@ -128,6 +129,18 @@ const TEXTS = {
     "Contenu généré par les utilisateurs",
     "Direct",
     "Podcast",
+  ],
+  tipTitle: "Infobulle",
+  tipNote:
+    "R1 de RUH : un badge de deux mots au plus, son détail (date, constat) en infobulle ; au survol, au focus du clavier " +
+    "et au toucher, Échap la ferme ; ses phrases sont la description du déclencheur, lues sans l'ouvrir.",
+  tipBadge: "Badge court et son détail",
+  tipIcon: "Icône seule, son nom lu",
+  tipShort: "Compte vérifié",
+  tipIconName: "Profil vérifié",
+  tipLines: [
+    "Compte vérifié — Instagram, le 12 novembre 2026",
+    "INFLUXX a constaté que ce compte appartient au créateur inscrit.",
   ],
 } as const;
 
@@ -325,6 +338,27 @@ export function BadgeBoard() {
         </BoardState>
         <BoardState state="chips-many" label={TEXTS.chipsMany}>
           <ChipList items={[...TEXTS.chipMany]} label={TEXTS.chipsLabel} />
+        </BoardState>
+      </BoardSection>
+
+      <BoardSection
+        component="info-tip"
+        title={TEXTS.tipTitle}
+        note={TEXTS.tipNote}
+      >
+        <BoardState state="badge" label={TEXTS.tipBadge}>
+          <InfoTip tip={[...TEXTS.tipLines]}>
+            <VerifiedBadge text={TEXTS.tipShort} />
+          </InfoTip>
+        </BoardState>
+        <BoardState state="icon" label={TEXTS.tipIcon}>
+          <InfoTip tip={[TEXTS.tipLines[0]]}>
+            <BadgeCheckIcon
+              aria-hidden="true"
+              className="size-(--size-icon-sm) text-verified-text"
+            />
+            <span className="sr-only">{TEXTS.tipIconName}</span>
+          </InfoTip>
         </BoardState>
       </BoardSection>
     </>

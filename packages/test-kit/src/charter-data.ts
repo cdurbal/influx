@@ -104,6 +104,13 @@ export const KEO_COLOR_MIX: readonly ColorMixAllowance[] = [
   { name: "--effect-action-glow" },
   { name: "--effect-action-glow-hover" },
   { name: "--background-image-header-glow", maxPercent: 15 },
+  // The light of the pastille of an alias (jalons/ruh R1, founder 2026-12-11, the mockup's `.avatar`): the
+  // first data series at 55 %, the share exact, a decor of a pastille only.
+  {
+    name: "--background-image-pastille",
+    base: "var(--color-data-1)",
+    percent: 55,
+  },
   {
     name: "--effect-photo-scrim-strong",
     base: "var(--color-surface-page)",

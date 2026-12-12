@@ -254,10 +254,17 @@
     },
     "audience_band_short": {
       "nano": "Moins de 10 k",
-      "micro": "10 à 50 k",
-      "mid": "50 à 500 k",
-      "macro": "500 k à 1 M",
-      "mega": "1 M et plus"
+      "micro": "10–50 k",
+      "mid": "50–500 k",
+      "macro": "500 k–1 M",
+      "mega": "1M+"
+    },
+    "comment_band_short": {
+      "0_9": "0–9",
+      "10_49": "10–49",
+      "50_199": "50–199",
+      "200_999": "200–999",
+      "1000_plus": "1 000+"
     },
     "publication_frequency": {
       "daily": "Quotidien",
@@ -746,7 +753,6 @@
       "after": "Mise en relation ouverte : pseudo, liens et chiffres exacts visibles. Jamais votre e-mail ni votre téléphone."
     },
     "example": "Exemple : ce que lit une marque qui cherche la thématique « {topic} » et une audience en {country}. Ces raisons changent avec la recherche de chaque marque.",
-    "exampleTag": "Exemple",
     "networksNote": "Les marques voient des tranches. Pseudo, liens et chiffres exacts : après la mise en relation.",
     "decor": "Ici, la marque garde votre profil dans une sélection privée. Dans l'aperçu, ses boutons sont inactifs.",
     "frameTitle": "Aperçu · la page de votre profil, vue par une marque",

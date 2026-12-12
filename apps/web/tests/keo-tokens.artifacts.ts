@@ -31,13 +31,12 @@ const UNREAD_JUSTIFIED: readonly string[] = [
   "--color-text-muted",
   "--color-text-on-accent",
   "--color-surface-accent",
-  // Chart series (20 §11.4): no chart is drawn in this front yet.
-  "--color-data-1",
+  // Chart series (20 §11.4): `--color-data-1` is read by the pastille of an alias since jalons/ruh R1.
 ];
 
 // A word of a module of classes that the build names no rule for, one line each. None is a class: the
 // words are the variants and sizes passed as arguments to the builders of classes
-// (`buttonClasses("danger", "md")`, `statusBadgeClasses("success")`, `noticeClasses("info")`, `sectionClasses("account", false)`, `logoPlateClasses(48, "round", false)`, the layer names keying `layer-badge-classes`).
+// (`buttonClasses("danger", "md")`, `statusBadgeClasses("success")`, `noticeClasses("info")`, `sectionClasses("account", false)`, the layer names keying `layer-badge-classes`).
 const CLASSES_JUSTIFIED: readonly string[] = [
   "danger",
   "md",
@@ -55,7 +54,6 @@ const CLASSES_JUSTIFIED: readonly string[] = [
   "public",
   "revealed",
   "internal",
-  "round",
 ];
 
 describe("G3i (b): the built CSS reads every KEO token through var()", () => {

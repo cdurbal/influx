@@ -183,7 +183,8 @@ describe("RUH-07: the card of a creator of a list (C31 shortlist, M §3, M §4)"
 
   it("names the main line with its tranche and its dated badge, in both languages", () => {
     const fr = itemCardViewOf(itemOf("93JMS4"), FR);
-    expect(fr.network?.text).toBe("network:instagram · 10 à 50 k abonnés");
+    // Replaced (jalons/ruh R1, recette constat 2, the mockups): the short band reads « 10–50 k ».
+    expect(fr.network?.text).toBe("network:instagram · 10–50 k abonnés");
     expect(fr.network?.figures).toBe(
       "Déclarés par le créateur · chiffres au date:2026-11-01",
     );
@@ -232,7 +233,8 @@ describe("RUH-07: the row of the comparison table (C54, B §4, M §4)", () => {
         badge: "Audience vérifiée — network:instagram, le date:2026-11-02",
       },
       followers: {
-        band: "10 à 50 k",
+        // Replaced (jalons/ruh R1, recette constat 2): « 10–50 k ».
+        band: "10–50 k",
         figures: "Déclarés par le créateur · chiffres au date:2026-11-01",
       },
       rhythm: "Hebdomadaire",

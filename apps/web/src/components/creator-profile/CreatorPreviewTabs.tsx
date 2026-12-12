@@ -45,7 +45,6 @@ import {
   segmentClasses,
   segmentedTrackClasses,
 } from "@/components/member/ui/segmented-control-classes";
-import { StatusBadge } from "@/components/member/ui/StatusBadge";
 import { useMinBreakpoint } from "@/components/member/use-min-breakpoint";
 import { cn } from "@/components/ui/class-names";
 import {
@@ -308,15 +307,12 @@ export function CreatorPreviewTabs({
                       networksNote={t("preview.networksNote")}
                       reasonsIntro={
                         body.example === null ? undefined : (
-                          <div
+                          <p
                             data-preview-example=""
                             className={PREVIEW_EXAMPLE_CLASSES}
                           >
-                            <StatusBadge tone="neutral">
-                              {t("preview.exampleTag")}
-                            </StatusBadge>
-                            <p>{body.example}</p>
-                          </div>
+                            {body.example}
+                          </p>
                         )
                       }
                       edit={edit}

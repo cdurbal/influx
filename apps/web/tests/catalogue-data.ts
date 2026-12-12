@@ -41,6 +41,7 @@ export const CATALOGUE_MODULES: readonly string[] = [
   "FileUploadList.tsx",
   "FilterBar.tsx",
   "FiltersDialog.tsx",
+  "InfoTip.tsx",
   "InlineEdit.tsx",
   "InnerPanel.tsx",
   "InternalZone.tsx",

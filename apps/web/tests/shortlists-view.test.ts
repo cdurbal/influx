@@ -806,13 +806,15 @@ describe("RUH-04: the anonymous profile, its head, gallery and figures (E02b.1, 
     expect(written).not.toMatch(/date d'inscription|sign-up|signed up/i);
   });
 
-  it("D102: « Profil vérifié » beside the alias, named with the dated badge of the main line, its highest level; none without a badge on that line; the month of a profile never published is not written", () => {
+  it("D102, R1: « Profil vérifié » beside the alias, the dated badge of the main line in its tip, its highest level; none without a badge on that line; the month of a profile never published is not written", () => {
     const view = profileViewOf(fullProfileOf(null), FR_ICU);
+    // Replaced assertion (R1, founder 2026-12-11: the mockup is the truth): the view holds the detail of the icon, the
+    // dated badge alone; « Profil vérifié » is its name, written by the screen
     expect(view.verified).toBe(
-      "Profil vérifié · Audience vérifiée — network:instagram, le date:2026-11-22",
+      "Audience vérifiée — network:instagram, le date:2026-11-22",
     );
     expect(profileViewOf(fullProfileOf(null), EN_ICU).verified).toBe(
-      "Verified profile · Audience verified — network:instagram, on date:2026-11-22",
+      "Audience verified — network:instagram, on date:2026-11-22",
     );
     expect(profileViewOf(fullProfileOf(null), EN_ICU).since?.text).toBe(
       "On INFLUXX since month:2026-11",
@@ -850,20 +852,22 @@ describe("RUH-04: the anonymous profile, its head, gallery and figures (E02b.1, 
     expect(unmarked.pastille).toBe("7K");
   });
 
-  it("E02b.1-T04: the key figures of the main line, the badge dated in words with the help of RG7 or the sentence of RG10, then the three figures in their order (D61, RG113)", () => {
+  it("E02b.1-T04, R1: the key figures of the main line, the badge in two words over its network (the mockup), then the three figures in their order, the bands short (D61, RG113)", () => {
     const view = profileViewOf(fullProfileOf(null), FR_ICU);
     expect(view.keyFigures?.label).toBe(
       "Chiffres clés du réseau principal, network:instagram",
     );
+    // Replaced assertion (R1, founder 2026-12-11): « Audience vérifiée » over « Instagram », its date and the sentence
+    // of RG10 in the tip of the badge of the line; the bands short, no word in brackets nor the name of the tier
     expect(view.keyFigures?.items).toEqual([
       {
-        label: "Audience vérifiée — network:instagram, le date:2026-11-22",
-        value: frVerification.ownership.affirm.not.authenticity,
+        label: frCreatorSearch.filters.badge.audience_verified,
+        value: "network:instagram",
         verified: true,
       },
       {
         label: frCreatorSearch.profile.metrics.followers,
-        value: frCreatorProfile.reference.audience_band.micro,
+        value: frCreatorProfile.reference.audience_band_short.micro,
       },
       {
         label: frCreatorSearch.profile.metrics.rhythm,
@@ -872,9 +876,10 @@ describe("RUH-04: the anonymous profile, its head, gallery and figures (E02b.1, 
       },
       {
         label: frCreatorSearch.profile.metrics.commentsPerPost,
-        value: frCreatorProfile.reference.comment_band["50_199"],
+        value: frCreatorProfile.reference.comment_band_short["50_199"],
       },
     ]);
+    expect(JSON.stringify(view.keyFigures)).not.toMatch(/[()]/);
     expect(view.figuresUpdated).toBe("Chiffres mis à jour le date:2026-11-22");
     // a line without a badge and without a date: no verified cell, no date (B §1)
     const plain = fullProfileOf(null);
@@ -898,10 +903,11 @@ describe("RUH-04: the anonymous profile, its head, gallery and figures (E02b.1, 
       undefined,
     ]);
     expect(bare.figuresUpdated).toBeNull();
-    expect(bare.badgeNotice).toEqual([]);
+    // Replaced assertion (R1: the sentences of RG10 are the tip of a badge, no notice under the lines)
+    expect(bare.networks[0]?.badges).toEqual([]);
   });
 
-  it("E02b.1-T04: each listed line, its badges dated (08 RG4), the help of the account (RG7), its figures as bands in the order of RG113, their source and date; the sentences of RG10 once", () => {
+  it("E02b.1-T04, R1: each listed line, its badges in two words, their dated words (08 RG4) and the help of the account (RG7) or the sentence of RG10 in their tip, its three figures as short bands in the order of RG113, their source and date", () => {
     const view = profileViewOf(fullProfileOf(null), EN_ICU);
     expect(
       view.networks.map((network) => [network.code, network.primary]),
@@ -910,24 +916,34 @@ describe("RUH-04: the anonymous profile, its head, gallery and figures (E02b.1, 
       ["tiktok", false],
     ]);
     const [instagram, tiktok] = view.networks;
+    // Replaced assertions (R1, founder 2026-12-11: the mockup is the truth): the badge says two words, its dated words
+    // and the help of RG7 or the sentence of RG10 are its tip, word for word; three figures a line, never the reach
+    // nor the engagement the mockup does not draw
     expect(instagram?.badges).toEqual([
       {
         level: "account_verified",
-        text: "Account verified — network:instagram, on date:2026-11-01",
-        help: enVerification.verif.badge.accountVerified.help,
+        text: enCreatorSearch.filters.badge.account_verified,
+        tip: [
+          "Account verified — network:instagram, on date:2026-11-01",
+          enVerification.verif.badge.accountVerified.help,
+        ],
       },
       {
         level: "audience_verified",
-        text: "Audience verified — network:instagram, on date:2026-11-22",
-        help: null,
+        text: enCreatorSearch.filters.badge.audience_verified,
+        tip: [
+          "Audience verified — network:instagram, on date:2026-11-22",
+          enVerification.verif.advertiser.disclaimer,
+        ],
       },
     ]);
+    expect(
+      instagram?.badges.every((badge) => badge.text.split(" ").length <= 2),
+    ).toBe(true);
     expect(instagram?.figures.map((figure) => figure.label)).toEqual([
       enCreatorSearch.profile.metrics.followers,
       enCreatorSearch.profile.metrics.rhythm,
       enCreatorSearch.profile.metrics.comments,
-      enCreatorProfile.preview.metrics.reach,
-      enCreatorProfile.preview.metrics.engagement,
     ]);
     expect(instagram?.figures[2]?.sub).toBe(
       enCreatorSearch.profile.metrics.perPost,
@@ -937,14 +953,10 @@ describe("RUH-04: the anonymous profile, its head, gallery and figures (E02b.1, 
     );
     expect(tiktok?.badges).toEqual([]);
     expect(tiktok?.figures.map((figure) => figure.value)).toEqual([
-      enCreatorProfile.reference.audience_band.nano,
-      enCreatorProfile.reference.comment_band["10_49"],
+      enCreatorProfile.reference.audience_band_short.nano,
+      enCreatorProfile.reference.comment_band_short["10_49"],
     ]);
     expect(tiktok?.source).toBe("Declared by the creator · figures not dated");
-    expect(view.badgeNotice).toEqual([
-      enVerification.verif.advertiser.disclaimer,
-      enVerification.ownership.affirm.not.authenticity,
-    ]);
     // no exact figure, no handle, no link: the view holds bands and codes alone (D61, RG48)
     expect(JSON.stringify(view)).not.toMatch(/https?:|@|handle|profileUrl/);
   });
@@ -1147,6 +1159,33 @@ describe("RUH-05: the anonymous profile, its reading and its box (E02b.1, RG41, 
     for (const reason of view.reasonItems) {
       expect(`${reason.text} ${reason.detail ?? ""}`).not.toMatch(/score/i);
     }
+  });
+
+  it("R1: a reason of topic carries its topic, whose icon it draws; a reason of badge says what INFLUXX found, dated by the badge served on its line, and nothing without one", () => {
+    const view = profileViewOf(
+      {
+        ...readingProfileOf(),
+        reasons: [
+          { code: "primary_topic", params: { topic: "automotive" } },
+          { code: "audience_verified", params: { network: "instagram" } },
+          { code: "account_verified", params: { network: "instagram" } },
+          { code: "account_verified", params: { network: "tiktok" } },
+        ],
+      },
+      FR_ICU,
+    );
+    expect(view.reasonItems.map((reason) => reason.topic)).toEqual([
+      "automotive",
+      null,
+      null,
+      null,
+    ]);
+    expect(view.reasonItems.map((reason) => reason.detail)).toEqual([
+      null,
+      "Chiffres constatés par INFLUXX le date:2026-11-22, sur le tableau de bord du réseau.",
+      frVerification.verif.badge.accountVerified.help,
+      null,
+    ]);
   });
 
   it("E02b.1-T04, E02b-Q10: the editorial line as chips and the terms as rows, the values of the card's rows, the exclusivity and the counterpart named, no price", () => {

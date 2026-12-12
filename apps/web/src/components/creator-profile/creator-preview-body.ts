@@ -53,9 +53,10 @@ const BADGE_RANK: Readonly<Record<string, number>> = {
 };
 
 /**
- * The reasons of the example (M §7): the highest badge of the main line, then the main topic, then the main audience
- * country and its band (the order of the tiers, RG41), each from a value served and none other; fewer than two, none
- * (a card is served with two to four, 10 RG41: one alone would show a card that does not exist).
+ * The reasons of the example (M §7): the main topic, then the main audience country and its band, then the highest
+ * badge of the main line, in the order of the mockup (jalons/ruh R1, founder 2026-12-11: the mockup is the truth), each
+ * from a value served and none other; fewer than two, none (a card is served with two to four, 10 RG41: one alone
+ * would show a card that does not exist).
  */
 export function exampleReasonsOf(
   before: CreatorProjectionBefore,
@@ -65,12 +66,6 @@ export function exampleReasonsOf(
   const [highest] = [...(main?.badges ?? [])].sort(
     (a, b) => (BADGE_RANK[b.level] ?? 0) - (BADGE_RANK[a.level] ?? 0),
   );
-  if (main !== undefined && highest !== undefined) {
-    reasons.push({
-      code: highest.level,
-      params: { network: main.networkCode },
-    });
-  }
   if (before.primaryTopic !== null) {
     reasons.push({
       code: "primary_topic",
@@ -89,7 +84,38 @@ export function exampleReasonsOf(
       },
     });
   }
+  if (main !== undefined && highest !== undefined) {
+    reasons.push({
+      code: highest.level,
+      params: { network: main.networkCode },
+    });
+  }
   return reasons.length >= 2 ? reasons : [];
+}
+
+/**
+ * The precision under a reason of the example (the mockup, jalons/ruh R1): the example is a brand that searches the
+ * topic and the country it names (the frozen sentence above it), so the topic and the country are its criteria, said
+ * in the words E02b §4 writes for them; the badge keeps the precision of the brand's page.
+ */
+const EXAMPLE_DETAILS: Readonly<Partial<Record<string, string>>> = {
+  primary_topic: "profile.reasonDetail.topic_match",
+  main_audience: "profile.reasonDetail.audience_country_match",
+};
+
+function withExampleDetails(
+  view: AnonymousProfileView,
+  labels: SearchLabels,
+): AnonymousProfileView {
+  return {
+    ...view,
+    reasonItems: view.reasonItems.map((reason) => {
+      const key = EXAMPLE_DETAILS[reason.code];
+      return key === undefined
+        ? reason
+        : { ...reason, detail: labels.text(key) };
+    }),
+  };
 }
 
 /**
@@ -354,13 +380,18 @@ function revealedViewOf(
   );
   const networks = view.networks.map((network) => {
     const line = lineOf(network.code);
-    if (line === undefined) {
+    const served = opened.creator.networks.find(
+      (candidate) => candidate.networkCode === network.code,
+    );
+    if (line === undefined || served === undefined) {
       return network;
     }
+    // the three figures of the mockup a line, exact or in bands (jalons/ruh R1): never the reach
     const figures = withExact(
-      lineFigureEntriesOf(view.card, network.code, labels),
+      lineFigureEntriesOf(served, labels),
       line,
       lineExactOf(labels),
+      KEY_EXACT_OF_BAND,
     );
     return {
       ...network,
@@ -400,7 +431,10 @@ export function previewBodyOf(
   const reasons = exampleReasonsOf(preview.before);
   const example = exampleOf(preview.before, reasons, labels);
   const opened = openedOf(preview.before, example === null ? [] : reasons);
-  const before = profileViewOf(opened, labels, list);
+  const before = withExampleDetails(
+    profileViewOf(opened, labels, list),
+    labels,
+  );
   const afterEmpty =
     tab === "after"
       ? afterEmptyOf(previewCardOf(preview, "after", labels.card))

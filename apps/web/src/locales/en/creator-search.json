@@ -255,7 +255,8 @@
     },
     "reasonDetail": {
       "topic_match": "It matches your “Topic” criterion.",
-      "audience_country_match": "The audience country of your search."
+      "audience_country_match": "The audience country of your search.",
+      "audience_verified": "Figures observed by INFLUXX on {date}, in the network's dashboard."
     },
     "notAScore": "Suggested because: it is not a score. The “Relevance” sort counts the criteria met.",
     "presentation": "Presentation",

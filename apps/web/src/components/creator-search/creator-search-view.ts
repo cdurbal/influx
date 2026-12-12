@@ -1008,7 +1008,7 @@ export type SearchCardView = {
   headline: string | null;
   /** The topics and the main audience country, « · » between them; null when none is served. */
   context: string | null;
-  /** The main line: « Instagram · 10 à 50 k abonnés », and the source and date of its figures (RG49, P E02-Q8). */
+  /** The main line: « Instagram · 10–50 k abonnés », and the source and date of its figures (RG49, P E02-Q8). */
   network: { text: string; figures: string } | null;
   /** The name of the blue icon (D88, RU-02): the dated badge of the main line, its highest level; null without one. */
   verified: string | null;

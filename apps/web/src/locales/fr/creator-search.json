@@ -255,7 +255,8 @@
     },
     "reasonDetail": {
       "topic_match": "Elle correspond à votre critère « Thématique ».",
-      "audience_country_match": "Le pays d'audience de votre recherche."
+      "audience_country_match": "Le pays d'audience de votre recherche.",
+      "audience_verified": "Chiffres constatés par INFLUXX le {date}, sur le tableau de bord du réseau."
     },
     "notAScore": "Proposé car : ce n'est pas un score. Le tri « Pertinence » compte les critères satisfaits.",
     "presentation": "Présentation",

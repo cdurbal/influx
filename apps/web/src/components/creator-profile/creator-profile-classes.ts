@@ -42,9 +42,8 @@ export const PREVIEW_HEAD_CLASSES = "flex items-start justify-between gap-4";
 export const PREVIEW_TITLE_ROW_CLASSES =
   "flex flex-wrap items-start justify-between gap-x-4 gap-y-1";
 
-/** « Exemple » and its sentence (S14) above the reasons. */
-export const PREVIEW_EXAMPLE_CLASSES =
-  "flex flex-col items-start gap-2 text-sm text-text-secondary";
+/** The sentence of the example (S14) above the reasons, as the mockup writes it (`sm c2`, jalons/ruh R1: no tag). */
+export const PREVIEW_EXAMPLE_CLASSES = "text-sm text-text-secondary";
 
 /** The sentence of the decor (S21), read at every width. */
 export const PREVIEW_DECOR_NOTE_CLASSES = "text-sm text-text-secondary";

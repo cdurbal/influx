@@ -666,18 +666,32 @@ describe("RUH-09: « Ce que voit une marque » on the body of the anonymous prof
           body.view.reasonItems.length === 0
             ? []
             : [
-                { code: "audience_verified", params: { network: "instagram" } },
                 { code: "primary_topic", params: { topic: "food" } },
                 {
                   code: "main_audience",
                   params: { country: "FR", shareBand: "ge_80" },
                 },
+                { code: "audience_verified", params: { network: "instagram" } },
               ],
         vigilance: null,
       },
       FR_BODY,
     );
-    expect(body.view).toEqual(brand);
+    // Replaced (jalons/ruh R1, the mockup proto-apercu.html): the example reasons follow the mockup's order (topic,
+    // audience, badge) and carry its sub-lines; the brand's page is otherwise word for word.
+    const details: Partial<Record<string, string>> = {
+      primary_topic: FR_BODY.text("profile.reasonDetail.topic_match"),
+      main_audience: FR_BODY.text(
+        "profile.reasonDetail.audience_country_match",
+      ),
+    };
+    expect(body.view).toEqual({
+      ...brand,
+      reasonItems: brand.reasonItems.map((reason) => {
+        const detail = details[reason.code];
+        return detail === undefined ? reason : { ...reason, detail };
+      }),
+    });
     expect(body.mode).toBe(frCreatorProfile.preview.mode.before);
     expect(body.afterEmpty).toBeNull();
     // nothing of the layer I in the tab before (RG102)
@@ -697,8 +711,10 @@ describe("RUH-09: « Ce que voit une marque » on the body of the anonymous prof
     for (const tab of ["before", "after"] as const) {
       const { view } = previewBodyOf(PREVIEW, tab, FR_BODY);
       expect(view.pastille).toBe("7K");
+      // Replaced (jalons/ruh R1, recette constat 5: no date in a badge): `verified` is the dated badge alone, the
+      // words of the tooltip of the « Profil vérifié » mark (ProfileBody), no longer joined to its name.
       expect(view.verified).toBe(
-        `${frCreatorSearch.profile.verified} · Audience vérifiée — network:instagram, le date:2026-10-20`,
+        "Audience vérifiée — network:instagram, le date:2026-10-20",
       );
       expect(view.since).toEqual({
         text: "Sur INFLUXX depuis month:2026-11",
@@ -710,13 +726,15 @@ describe("RUH-09: « Ce que voit une marque » on the body of the anonymous prof
     );
   });
 
-  it("E15.1-T02, M §7: « Proposé car » is an example of the served values, the badge first, then the topic, then the audience, announced as such", () => {
+  it("E15.1-T02, R1: « Proposé car » is an example of the served values, the topic first, then the audience, then the badge, announced as such", () => {
     const body = previewBodyOf(PREVIEW, "before", FR_BODY);
+    // Replaced (jalons/ruh R1, recette constat 4, the mockup proto-apercu.html replaces M §7): topic, audience, badge.
     expect(body.view.reasonItems.map((reason) => reason.code)).toEqual([
-      "audience_verified",
       "primary_topic",
       "main_audience",
+      "audience_verified",
     ]);
+    expect(body.view.reasonItems[0]?.topic).toBe("food");
     expect(body.example).toBe(
       FR_BODY.card.text("preview.example", {
         topic: "topic:food",
@@ -790,22 +808,20 @@ describe("RUH-09: « Ce que voit une marque » on the body of the anonymous prof
         "87",
         frCreatorSearch.profile.metrics.perPost,
       ],
-      [frCreatorProfile.preview.metrics.reach, "9 100", undefined],
-      [
-        frCreatorProfile.preview.metrics.engagement,
-        frCreatorProfile.preview.engagementBand["3_6"],
-        undefined,
-      ],
     ]);
+    // Replaced (jalons/ruh R1, recette constat 5, the mockup proto-apercu.html): a line says its three figures of D61,
+    // the reach and the engagement are no longer drawn, in either tab.
+    expect(JSON.stringify(instagram?.figures)).not.toContain("9 100");
     // the observed line: its bands, its handle, and the note that its exact figures are not read here
     expect(tiktok?.revealed?.figures).toBe(false);
     expect(tiktok?.revealed?.observedNote).toBe(
       frCreatorProfile.preview.observed,
     );
+    // Replaced (jalons/ruh R1, recette constat 2): the bands of a line are the short ones, without brackets.
     expect(tiktok?.figures.map((figure) => figure.value)).toEqual([
-      frCreatorProfile.reference.audience_band.nano,
+      frCreatorProfile.reference.audience_band_short.nano,
       frCreatorProfile.reference.publication_frequency.weekly,
-      frCreatorProfile.reference.comment_band["10_49"],
+      frCreatorProfile.reference.comment_band_short["10_49"],
     ]);
   });
 

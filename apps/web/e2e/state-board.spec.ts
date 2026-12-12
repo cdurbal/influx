@@ -25,6 +25,7 @@ const COMPONENTS = [
   "counter-badge",
   "logo-plate",
   "chip-list",
+  "info-tip",
   "field",
   "field-message",
   "error-summary",
@@ -92,6 +93,7 @@ const FAMILIES = {
     "counter-badge",
     "logo-plate",
     "chip-list",
+    "info-tip",
   ],
   field: ["field", "field-message", "error-summary", "choice-group"],
   choice: [

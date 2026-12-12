@@ -144,11 +144,17 @@ describe("TK7.1 G3i (a): no KEO token in a namespace that Tailwind inscribes, co
     }
   });
 
-  it("holds the three tokens of RK-A, the header glow at 15 % at most, and the four of RU-04, exact base and share (charter-data)", () => {
+  it("holds the three tokens of RK-A, the header glow at 15 % at most, the pastille of jalons/ruh R1 and the four of RU-04, exact base and share (charter-data)", () => {
     expect(KEO_COLOR_MIX).toEqual([
       { name: "--effect-action-glow" },
       { name: "--effect-action-glow-hover" },
       { name: "--background-image-header-glow", maxPercent: 15 },
+      // jalons/ruh R1 (founder 2026-12-11, the mockup proto-apercu.html `.avatar`): the first data series, 55 % exact.
+      {
+        name: "--background-image-pastille",
+        base: "var(--color-data-1)",
+        percent: 55,
+      },
       {
         name: "--effect-photo-scrim-strong",
         base: "var(--color-surface-page)",

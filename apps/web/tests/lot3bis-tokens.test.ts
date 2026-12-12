@@ -255,6 +255,8 @@ const SHARED: ReadonlyArray<readonly [string, string, string]> = [
   [`${THEME} > @keyframes turn > to`, "rotate", "360deg"],
   [`${THEME} > @keyframes skeleton > from`, "translate", "-100% 0"],
   [`${THEME} > @keyframes skeleton > to`, "translate", "100% 0"],
+  // The pastille of an alias (jalons/ruh R1, the mockup proto-apercu.html `.avatar`): neutral here, valued under KEO.
+  [THEME, "--background-image-pastille", "none"],
 ];
 
 /** [name, value] the KEO block carries for the Lot 3bis, and nothing else of it. */
@@ -277,6 +279,10 @@ const KEO: ReadonlyArray<readonly [string, string]> = [
   [
     "--effect-photo-shadow",
     "drop-shadow(0 1px 2px color-mix(in srgb, #000000 50%, transparent))",
+  ],
+  [
+    "--background-image-pastille",
+    "radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--color-data-1) 55%, transparent), transparent 60%)",
   ],
 ];
 

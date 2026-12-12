@@ -272,6 +272,13 @@
       "50_199": "50 to 199",
       "200_999": "200 to 999",
       "1000_plus": "1,000 or more"
+    },
+    "comment_band_short": {
+      "0_9": "0–9",
+      "10_49": "10–49",
+      "50_199": "50–199",
+      "200_999": "200–999",
+      "1000_plus": "1,000+"
     }
   },
   "figures": {
@@ -746,7 +753,6 @@
       "after": "Introduction open: handle, links and exact figures visible. Never your e-mail or your phone number."
     },
     "example": "Example: what a brand reads when it searches for the topic “{topic}” and an audience in {country}. These reasons change with each brand's search.",
-    "exampleTag": "Example",
     "networksNote": "Brands see ranges. Handle, links and exact figures: after an introduction.",
     "decor": "Here, the brand keeps your profile in a private selection. In the preview, its buttons are inactive.",
     "frameTitle": "Preview · your profile page, as a brand sees it",

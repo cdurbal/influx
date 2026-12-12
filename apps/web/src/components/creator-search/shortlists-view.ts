@@ -37,7 +37,6 @@ import {
   CARD_SEPARATOR,
   PENDING_VISUAL_SRC,
   reasonTextsOf,
-  verifiedNameOf,
   vigilanceTextOf,
   type SearchLabels,
   type SearchQuery,
@@ -503,7 +502,7 @@ export type ProfileFigure = {
   label: string;
   value: string;
   sub?: string;
-  /** The cell of the badge: its dated words (08 RG4, RG10), its blue icon. */
+  /** The cell of the badge: its two words and its network (jalons/ruh R1, the mockup), its blue icon. */
   verified?: boolean;
 };
 
@@ -518,17 +517,25 @@ export type ProfileRange = {
   valueLabel: string;
 };
 
-/** A dated badge of a line (08 RG4, RG10; D95, frozen words), and the help 08 RG7 writes beside the account's. */
-export type ProfileBadge = { level: string; text: string; help: string | null };
+/**
+ * A badge of a line (jalons/ruh R1, founder 2026-12-11: the mockup's two words, no date in the badge): its words, and
+ * its detail for the tip, the dated words of 08 RG4 (D95, frozen) then what INFLUXX found (RG7, the account's) or what
+ * the badge does not guarantee (RG10, the audience's), word for word.
+ */
+export type ProfileBadge = { level: string; text: string; tip: string[] };
 
-/** A listed line (S23, S24): its name, whether it is the main one, its dated badges, its figures, their source. */
+/** A listed line (S23, S24): its name, whether it is the main one, its badges, its figures, their source. */
 export type ProfileNetwork = {
   code: string;
   name: string;
   primary: boolean;
   badges: ProfileBadge[];
+  /** Abonnés, Rythme, Commentaires as the mockup draws them (D61), in short bands. */
   figures: ProfileFigure[];
-  /** « Déclarés par le créateur · chiffres au … »: the source and the date of the figures of the line (RG49). */
+  /**
+   * « Déclarés par le créateur · chiffres au … »: the source and the date of the figures of the line (RG49), drawn with
+   * the exact figures of the preview's tab « après » only, as the mockup does (jalons/ruh R1).
+   */
   source: string;
   /**
    * What an introduction reveals of the line (E15.1-S17, S18), written by the creator's own preview alone and never by
@@ -561,8 +568,10 @@ export type ProfileAudience = {
 /** One reason of « Proposé car » (C36, S18): its code (the screen draws its icon), its words, its precision if written. */
 export type ProfileReason = {
   code: OpenedProfile["reasons"][number]["code"];
+  /** The topic a reason of topic names (its code): its icon is the topic's (jalons/ruh R1); null for the others. */
+  topic: string | null;
   text: string;
-  /** The line under the reason (S18), for the two reasons E02b §4 writes one for; null for the others. */
+  /** The line under the reason (S18), for the reasons the mockup writes one for; null for the others. */
   detail: string | null;
 };
 
@@ -592,9 +601,10 @@ export type ProfileHeadline = {
  * the one name (D45); the line of who (S10, S11) with the region when it is served (RG15); the key figures of the main
  * line (C35) and the date of its figures (S17); each listed line with its dated badges and its figures; the bands of
  * the audience of the main line (C37); « Proposé car » and the note of vigilance (RG41, RG42). Since D102 (founder,
- * 2026-12-11; jalons/ruh S2): the pastille of the two first characters of the alias, the icon « Profil vérifié » named
- * with its dated badge, and the month of the first publication as it is served, never a day, never a date of sign-up;
- * nothing computed: every value is a field served, written.
+ * 2026-12-11; jalons/ruh S2): the pastille of the two first characters of the alias, the icon « Profil vérifié » and
+ * its dated badge, and the month of the first publication as it is served, never a day, never a date of sign-up;
+ * nothing computed: every value is a field served, written. Since R1 (founder, 2026-12-11, the mockup is the truth):
+ * badges of two words, their date and what INFLUXX found in a tip, bands short, three figures a line.
  */
 export type AnonymousProfileView = {
   card: PreviewCard;
@@ -602,7 +612,10 @@ export type AnonymousProfileView = {
   name: string;
   /** The two first characters of the alias (S2 §4): drawn `aria-hidden`, one look for every profile. */
   pastille: string;
-  /** The name of the icon « Profil vérifié » beside the alias (D102): with the dated badge of the main line; null without one. */
+  /**
+   * The detail of the icon « Profil vérifié » beside the alias (D102; jalons/ruh R1, its tip): the dated badge of the
+   * main line, its highest level; null without one.
+   */
   verified: string | null;
   /** « Sur INFLUXX depuis novembre 2026 » and its month "YYYY-MM" (S2 SA-4); null for a profile never published. */
   since: { text: string; month: string } | null;
@@ -624,8 +637,6 @@ export type AnonymousProfileView = {
   /** S17: « Chiffres mis à jour le … », the date of the figures of the main line; null when undated. */
   figuresUpdated: string | null;
   networks: ProfileNetwork[];
-  /** Under the lines, once a badge is shown (08 RG10, frozen words): what a badge does not guarantee. */
-  badgeNotice: string[];
   audience: ProfileAudience | null;
   reasons: string[];
   /** The same reasons with their code and their precision (C36, line 05). */
@@ -658,25 +669,42 @@ function rangeOf(
   };
 }
 
-/** The dated words of a badge (D95, frozen), and the help of the account's beside it (08 RG7). */
+/** The dated words of a badge (08 RG4; D95, frozen): « Compte vérifié — Instagram, le 1 novembre 2026 ». */
+function datedBadgeOf(
+  labels: SearchLabels,
+  level: string,
+  network: string,
+  since: string,
+): string {
+  return labels.verification(
+    level === "audience_verified"
+      ? "verif.badge.audienceVerified.label"
+      : "verif.badge.accountVerified.label",
+    { network, date: labels.card.date(since) },
+  );
+}
+
+/**
+ * A badge in the mockup's two words (« Compte vérifié », « Audience vérifiée »), its detail for the tip: the dated words,
+ * then the help of the account's (08 RG7) or the sentence of RG10 for the audience's (frozen, D95).
+ */
 function badgeOf(
   labels: SearchLabels,
   level: string,
   network: string,
   since: string,
 ): ProfileBadge {
-  const audience = level === "audience_verified";
   return {
     level,
-    text: labels.verification(
-      audience
-        ? "verif.badge.audienceVerified.label"
-        : "verif.badge.accountVerified.label",
-      { network, date: labels.card.date(since) },
-    ),
-    help: audience
-      ? null
-      : labels.verification("verif.badge.accountVerified.help"),
+    text: labels.text(`filters.badge.${level}`),
+    tip: [
+      datedBadgeOf(labels, level, network, since),
+      labels.verification(
+        level === "audience_verified"
+          ? "verif.advertiser.disclaimer"
+          : "verif.badge.accountVerified.help",
+      ),
+    ],
   };
 }
 
@@ -736,54 +764,67 @@ function summaryOf(
   return parts.length === 0 ? null : parts.join(CARD_SEPARATOR);
 }
 
+/** A line served of the profile (layer A), as the brand's page and the creator's preview read it. */
+type ServedLine = OpenedProfile["creator"]["networks"][number];
+
 /**
- * The figures of a line as the card wrote them (the same rows, `creator-preview-view.ts`), in the words of the profile,
- * each with the field it writes.
+ * The figures of a line as the mockup draws them (jalons/ruh R1): Abonnés, Rythme, Commentaires par publication (D61,
+ * RG113), the bands short (« 10–50 k », never a word in brackets nor the name of the tier), each with the field it
+ * writes; a figure not served is not drawn.
  */
 export function lineFigureEntriesOf(
-  card: PreviewCard,
-  code: string,
+  line: ServedLine,
   labels: SearchLabels,
 ): ProfileFigureEntry[] {
-  const line = card.networks.find((network) => network.code === code);
-  return (line?.metrics ?? []).map((metric) => {
-    const { field } = metric;
-    switch (field) {
-      case "audienceBand":
-        return {
-          field,
-          item: {
-            label: labels.text("profile.metrics.followers"),
-            value: metric.value,
-          },
-        };
-      case "publicationFrequency":
-        return {
-          field,
-          item: {
-            label: labels.text("profile.metrics.rhythm"),
-            value: metric.value,
-          },
-        };
-      case "commentBand":
-        return {
-          field,
-          item: {
-            label: labels.text("profile.metrics.comments"),
-            value: metric.value,
-            sub: labels.text("profile.metrics.perPost"),
-          },
-        };
-      default:
-        return { field, item: { label: metric.label, value: metric.value } };
-    }
-  });
+  const entries: ProfileFigureEntry[] = [];
+  if (line.audienceBand !== null) {
+    entries.push({
+      field: "audienceBand",
+      item: {
+        label: labels.text("profile.metrics.followers"),
+        value: wordsOf(
+          labels,
+          "reference.audience_band_short",
+          line.audienceBand,
+        ),
+      },
+    });
+  }
+  if (line.publicationFrequency !== null) {
+    entries.push({
+      field: "publicationFrequency",
+      item: {
+        label: labels.text("profile.metrics.rhythm"),
+        value: wordsOf(
+          labels,
+          "reference.publication_frequency",
+          line.publicationFrequency,
+        ),
+      },
+    });
+  }
+  if (line.commentBand !== null) {
+    entries.push({
+      field: "commentBand",
+      item: {
+        label: labels.text("profile.metrics.comments"),
+        value: wordsOf(
+          labels,
+          "reference.comment_band_short",
+          line.commentBand,
+        ),
+        sub: labels.text("profile.metrics.perPost"),
+      },
+    });
+  }
+  return entries;
 }
 
 /**
- * S12 to S16: the highest badge of the main line with its dated words (the help of 08 RG7 beside the account's, the
- * sentence of RG10 beside the audience's), then the three priority figures in their order (D61, RG113), each with the
- * field it writes (null for the badge). A figure not served is not drawn (B §1).
+ * S12 to S16: the highest badge of the main line in the mockup's words, its two words over its network (jalons/ruh R1:
+ * the date and what INFLUXX found are the tip of the badge of the line), then the three priority figures in their
+ * order (D61, RG113), the bands short, each with the field it writes (null for the badge). A figure not served is not
+ * drawn (B §1).
  */
 export function keyFigureEntriesOf(
   profile: OpenedProfile,
@@ -799,14 +840,11 @@ export function keyFigureEntriesOf(
     (a, b) => (BADGE_RANK[b.level] ?? 0) - (BADGE_RANK[a.level] ?? 0),
   );
   if (highest !== undefined) {
-    const badge = badgeOf(labels, highest.level, network, highest.since);
     entries.push({
       field: null,
       item: {
-        label: badge.text,
-        value:
-          badge.help ??
-          labels.verification("ownership.affirm.not.authenticity"),
+        label: labels.text(`filters.badge.${highest.level}`),
+        value: network,
         verified: true,
       },
     });
@@ -816,7 +854,11 @@ export function keyFigureEntriesOf(
       field: "audienceBand",
       item: {
         label: labels.text("profile.metrics.followers"),
-        value: wordsOf(labels, "reference.audience_band", main.audienceBand),
+        value: wordsOf(
+          labels,
+          "reference.audience_band_short",
+          main.audienceBand,
+        ),
       },
     });
   }
@@ -838,7 +880,11 @@ export function keyFigureEntriesOf(
       field: "commentBand",
       item: {
         label: labels.text("profile.metrics.commentsPerPost"),
-        value: wordsOf(labels, "reference.comment_band", main.commentBand),
+        value: wordsOf(
+          labels,
+          "reference.comment_band_short",
+          main.commentBand,
+        ),
       },
     });
   }
@@ -933,19 +979,56 @@ const REASON_DETAILS: ReadonlySet<string> = new Set([
   "audience_country_match",
 ]);
 
-/** S18: each reason in the order of the API (RG41), its words, its precision when E02b §4 writes one. */
+/**
+ * The precision of a reason (S18): the criterion it meets (E02b §4), or, for a badge, what INFLUXX found and when (the
+ * mockup, jalons/ruh R1): the date of the badge served on the line the reason names; none when it is not served.
+ */
+function reasonDetailOf(
+  reason: OpenedProfile["reasons"][number],
+  profile: OpenedProfile,
+  labels: SearchLabels,
+): string | null {
+  if (REASON_DETAILS.has(reason.code)) {
+    return labels.text(`profile.reasonDetail.${reason.code}`);
+  }
+  if (
+    reason.code !== "audience_verified" &&
+    reason.code !== "account_verified"
+  ) {
+    return null;
+  }
+  const params: Record<string, string> = { ...reason.params };
+  const since = profile.creator.networks
+    .find((network) => network.networkCode === params.network)
+    ?.badges.find((badge) => badge.level === reason.code)?.since;
+  if (since === undefined) {
+    return null;
+  }
+  return reason.code === "audience_verified"
+    ? labels.text("profile.reasonDetail.audience_verified", {
+        date: labels.card.date(since),
+      })
+    : labels.verification("verif.badge.accountVerified.help");
+}
+
+/** S18: each reason in the order of the API (RG41), its topic for its icon, its words, its precision. */
 function reasonItemsOf(
   profile: OpenedProfile,
   labels: SearchLabels,
 ): ProfileReason[] {
   const texts = reasonTextsOf(profile, labels);
-  return profile.reasons.map((reason, index) => ({
-    code: reason.code,
-    text: texts[index] ?? "",
-    detail: REASON_DETAILS.has(reason.code)
-      ? labels.text(`profile.reasonDetail.${reason.code}`)
-      : null,
-  }));
+  return profile.reasons.map((reason, index) => {
+    const params: Record<string, string> = { ...reason.params };
+    return {
+      code: reason.code,
+      topic:
+        reason.code === "topic_match" || reason.code === "primary_topic"
+          ? (params.topic ?? null)
+          : null,
+      text: texts[index] ?? "",
+      detail: reasonDetailOf(reason, profile, labels),
+    };
+  });
 }
 
 /** The words of the terms of S34 (E02b §4, E02b-Q10), by the field of their row; a row of another field keeps its own. */
@@ -1077,9 +1160,7 @@ export function profileViewOf(
       badges: network.badges.map((badge) =>
         badgeOf(labels, badge.level, name, badge.since),
       ),
-      figures: lineFigureEntriesOf(drawn, network.networkCode, labels).map(
-        ({ item }) => item,
-      ),
+      figures: lineFigureEntriesOf(network, labels).map(({ item }) => item),
       source:
         drawn.networks.find((line) => line.code === network.networkCode)
           ?.figures ?? "",
@@ -1092,14 +1173,11 @@ export function profileViewOf(
     verified:
       primary === null || highest === undefined
         ? null
-        : verifiedNameOf(
+        : datedBadgeOf(
             labels,
-            badgeOf(
-              labels,
-              highest.level,
-              labels.card.network(primary.networkCode),
-              highest.since,
-            ).text,
+            highest.level,
+            labels.card.network(primary.networkCode),
+            highest.since,
           ),
     since:
       firstPublishedMonth === null
@@ -1121,12 +1199,6 @@ export function profileViewOf(
             date: labels.card.date(measuredAt),
           }),
     networks,
-    badgeNotice: networks.some((network) => network.badges.length > 0)
-      ? [
-          labels.verification("verif.advertiser.disclaimer"),
-          labels.verification("ownership.affirm.not.authenticity"),
-        ]
-      : [],
     audience: audienceOf(profile, labels),
     reasons: reasonTextsOf(profile, labels),
     reasonItems: reasonItemsOf(profile, labels),

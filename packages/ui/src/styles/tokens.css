@@ -363,6 +363,11 @@
    */
   --background-image-header-glow: none;
   /*
+   * The light of the pastille of an alias (jalons/ruh R1, founder 2026-12-11: the mockup's `.avatar`), over its
+   * `surface-active` ground: neutral here, valued in the KEO block. Decorative, the same for every profile.
+   */
+  --background-image-pastille: none;
+  /*
    * Glow of the primary button, at rest and on hover, read by `shadow-(--effect-action-glow)`.
    * Outside the --shadow-* namespace, whose @theme value Tailwind inscribes in the utility
    * (constat C1). `0 0 transparent`, never `none`, which would invalidate the box-shadow list it
@@ -972,6 +977,13 @@
       ellipse 50% var(--size-header-glow) at 50% 0%,
       color-mix(in srgb, var(--color-brand-primary) 15%, transparent),
       transparent
+    );
+    /* The pastille of an alias (jalons/ruh R1, the mockup's `.avatar`): the first series of the data, 55 % at most,
+     * fading from its top left; a decor under a text of `text-primary` on `surface-active`. */
+    --background-image-pastille: radial-gradient(
+      circle at 30% 30%,
+      color-mix(in srgb, var(--color-data-1) 55%, transparent),
+      transparent 60%
     );
     /* Effects on a photo (D88, RU-04; 20 §11.5): the page surface mixed with transparency for the three
      * scrims, black at 50 % for the shadow, and nothing else (G3i a). Valued here, where `surface-page`

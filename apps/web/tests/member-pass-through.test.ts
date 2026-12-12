@@ -33,6 +33,7 @@ import { FieldMessage } from "@/components/member/ui/FieldMessage";
 import { FileUploadList } from "@/components/member/ui/FileUploadList";
 import { FilterBar } from "@/components/member/ui/FilterBar";
 import { FiltersDialog } from "@/components/member/ui/FiltersDialog";
+import { InfoTip } from "@/components/member/ui/InfoTip";
 import { InlineEdit } from "@/components/member/ui/InlineEdit";
 import { InnerPanel } from "@/components/member/ui/InnerPanel";
 import { InternalZone } from "@/components/member/ui/InternalZone";
@@ -346,6 +347,9 @@ const RENDERINGS = {
       clearLabel: "Clear",
       closeLabel: "Close",
     }),
+  ],
+  InfoTip: [
+    shape("tip", InfoTip, { tip: ["On 1 December"], children: "Verified" }),
   ],
   InlineEdit: [
     shape("text", InlineEdit, {

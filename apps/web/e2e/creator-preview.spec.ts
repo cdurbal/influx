@@ -106,21 +106,34 @@ test("E15.1-T01 to T04: a creator reads his page as a brand sees it, before an i
   await expect(
     card.getByRole("heading", { level: 2, name: HEADLINE }),
   ).toBeVisible();
-  await expect(card.getByText(/^Profil \S+$/)).toBeVisible();
+  // Replaced assertion (jalons/ruh R1, recette constat 3): the alias is written under the title and beside the
+  // pastille, and « Profil vérifié » is the name of the mark; the alias is read from the first.
+  const aliases = card.getByText(/^Profil [0-9A-Z]+$/);
+  await expect(aliases).toHaveCount(2);
+  await expect(aliases.first()).toBeVisible();
   await expect(card.locator("[data-preview-mode=before]")).toHaveText(
     fr.preview.mode.before,
   );
-  // D102 (founder, 2026-12-11): beside the alias, the icon « Profil vérifié » of the mockup, its name read with the
-  // dated badge of the main line (08 RG4); the dated badge of the line stays (below).
-  const alias =
-    (await card.getByText(/^Profil \S+$/).innerText()).split(" ")[1] ?? "";
-  await expect(card.locator("[data-profile-verified]")).toContainText(
-    `${frCreatorSearch.profile.verified} · `,
+  // D102 (founder, 2026-12-11), replaced by jalons/ruh R1 (recette constat 5: no date in a badge, the detail in a
+  // tooltip): beside the alias, the icon « Profil vérifié » of the mockup, a button named so whose tooltip says the
+  // dated badge of the main line (08 RG4); a tap opens it, Escape closes it, and it never hides an essential text.
+  const alias = (await aliases.first().innerText()).split(" ")[1] ?? "";
+  const verified = card.locator("[data-profile-verified]");
+  await expect(verified.locator("svg")).toHaveAttribute("aria-hidden", "true");
+  const mark = verified.getByRole("button", {
+    name: frCreatorSearch.profile.verified,
+  });
+  const tip = verified.getByRole("tooltip", { includeHidden: true });
+  await expect(tip).toBeHidden();
+  await mark.click();
+  await expect(tip).toBeVisible();
+  await expect(tip).toContainText("Instagram");
+  await expect(mark).toHaveAttribute(
+    "aria-describedby",
+    (await tip.getAttribute("id")) ?? "",
   );
-  await expect(card.locator("[data-profile-verified] svg")).toHaveAttribute(
-    "aria-hidden",
-    "true",
-  );
+  await page.keyboard.press("Escape");
+  await expect(tip).toBeHidden();
   // RUH-T2 new form (S2 §4, SA-4): one element repeats the two first characters of the alias, the pastille, hidden
   // from the reading, text alone; the month served as « mois année » in a `time` of its month, never its day.
   const pastilles = await page.locator("main").evaluate(
@@ -173,13 +186,23 @@ test("E15.1-T01 to T04: a creator reads his page as a brand sees it, before an i
   await expect(card.locator("[data-preview-no-visual]")).toHaveCount(0);
   const line = card.locator("[data-network=instagram]");
   await expect(line.locator("[data-badge=account_verified]")).toBeVisible();
-  // Replaced assertion: the band is a figure of C35 in the line, no more a row `data-field`.
-  await expect(line.getByText(fr.reference.audience_band.micro)).toBeVisible();
-  await expect(line).toContainText(fr.preview.source.declared);
+  // Replaced assertion: the band is a figure of C35 in the line, no more a row `data-field`; since jalons/ruh R1
+  // (recette constat 2) its short form without brackets, and the source of the figures is the tab after's alone, as
+  // in the mockup proto-apercu.html (replaced assertion of RG49 before an introduction).
+  await expect(
+    line.getByText(fr.reference.audience_band_short.micro),
+  ).toBeVisible();
+  await expect(line.locator("[data-figures-source]")).toHaveCount(0);
+  // jalons/ruh R1 (recette constat 5): « Compte vérifié », two words, its date in a tooltip; the network's logo.
+  await expect(line.locator("[data-badge=account_verified]")).toContainText(
+    frCreatorSearch.filters.badge.account_verified,
+  );
+  await expect(line.locator("h3 svg").first()).toBeVisible();
   await expect(card.getByText(fr.preview.networksNote)).toBeVisible();
-  // E15-Q2, M §7: « Proposé car » announced as an example, built of the served values.
+  // E15-Q2: « Proposé car » announced as an example, built of the served values; replaced assertion (jalons/ruh R1,
+  // the mockup proto-apercu.html): the sentence of the example alone, no tag « Exemple » beside it.
   await expect(card.locator("[data-preview-example]")).toContainText(
-    fr.preview.exampleTag,
+    fr.preview.example.split("{topic}")[0] ?? "",
   );
   // RG102: before an introduction, no handle, no address, no exact figure, nothing marked as revealed.
   const text = (await page.locator("main").innerText()).replace(/\s/g, "");
@@ -239,6 +262,7 @@ test("E15.1-T01 to T04: a creator reads his page as a brand sees it, before an i
   await expect(
     after.locator("[data-revealed=figures]").getByText(en.layer.revealed),
   ).toBeVisible();
+  await expect(after.locator("[data-figures-source]")).toBeVisible();
   await expect(card.locator("[data-revealed=shares]")).toContainText("70 %");
   await expect(page.locator("[data-preview-after-empty]")).toHaveCount(0);
   await expect(card.locator("[data-gallery-mosaic] img")).toHaveCount(2);

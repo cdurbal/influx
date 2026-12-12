@@ -3,7 +3,7 @@
 // result, the grid of the photo cards, the bar « Ma sélection » below 1 024 px. Every value is a token of
 // src/styles/tokens.css (CA22, G3).
 import { PROFILE_PAGE_CLASSES } from "@/components/brand-profile/brand-profile-classes";
-import { logoPlateClasses } from "@/components/member/ui/logo-plate-classes";
+import { CARD_TITLE } from "@/components/member/ui/heading-classes";
 import { cn } from "@/components/ui/class-names";
 
 export const SEARCH_PAGE_CLASSES = PROFILE_PAGE_CLASSES;
@@ -225,14 +225,23 @@ export const PROFILE_VERIFIED_CLASSES =
 
 export const PROFILE_VERIFIED_ICON_CLASSES = "size-(--size-icon-sm)";
 
-/** The line of who (E02b.1-S17, C33): the pastille, then the seniority and the date of the figures. */
+/** The line of who (E02b.1-S17, C33): the pastille, then the name, the seniority and the date of the figures. */
 export const PROFILE_WHO_CLASSES = "flex items-center gap-4";
 
 /**
- * The pastille of the alias (S2 §4): the round plate of C33 at 48 px, a plain ground (RU-07, never the gradient of the
- * mockup), one look for every profile: nothing in it is derived from the alias but its two characters.
+ * The pastille of the alias (S2 §4) as the mockup draws it (jalons/ruh R1, founder 2026-12-11, lifting RU-07 here):
+ * 48 px, round, its light over `surface-active`, Manrope 800 at 14 px; one look for every profile: nothing in it is
+ * derived from the alias but its two characters.
  */
-export const PROFILE_PASTILLE_CLASSES = logoPlateClasses(48, "round", false);
+export const PROFILE_PASTILLE_CLASSES = cn(
+  "inline-flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-round",
+  "bg-surface-active bg-pastille font-display text-sm font-extrabold tracking-heading text-text-primary",
+);
+
+/** « Profil {alias} » over the seniority (the mockup's `.t-card`), the two one under the other. */
+export const PROFILE_WHO_BODY_CLASSES = "flex min-w-0 flex-col";
+
+export const PROFILE_WHO_NAME_CLASSES = CARD_TITLE;
 
 /** « Sur INFLUXX depuis … · Chiffres mis à jour le … » (S17): the mockup's `sm c2`. */
 export const PROFILE_WHO_TEXT_CLASSES = "text-sm text-text-secondary";
@@ -270,17 +279,19 @@ export const PROFILE_NETWORK_CLASSES = cn(
   "border-border-subtle not-first:border-t-(length:--border-width-thin)",
 );
 
-/** The name of a line (`h3`) and « Compte principal » beside it, wrapping under it when short. */
+/** The head of a line (the mockup's `.net__h`): its name, the star of the main account, its badges, wrapping. */
 export const PROFILE_NETWORK_HEAD_CLASSES =
-  "flex flex-wrap items-center gap-x-3 gap-y-1";
+  "flex flex-wrap items-center gap-x-3 gap-y-2";
 
+/** The name of a line (`h3`) and the logo of its network before it (founder, 2026-12-11). */
 export const PROFILE_NETWORK_NAME_CLASSES =
-  "font-display text-md font-bold text-text-primary";
+  "flex items-center gap-2 font-display text-md font-bold text-text-primary";
 
-export const PROFILE_PRIMARY_CLASSES =
-  "inline-flex items-center gap-1 text-sm text-text-secondary";
+/** The star of the main account, its name read (the mockup's `.star`): 20 px, filled, the tint of the main line. */
+export const PROFILE_PRIMARY_CLASSES = "inline-flex shrink-0";
 
-export const PROFILE_BADGES_CLASSES = "flex flex-col items-start gap-2";
+export const PROFILE_PRIMARY_ICON_CLASSES =
+  "size-(--size-icon-md) fill-current text-network-primary";
 
 /** What an introduction reveals on the creator's preview (E15.1-S17 to S19): its mark, then the values, 8 px apart. */
 export const PROFILE_REVEALED_CLASSES = "flex flex-col gap-2";

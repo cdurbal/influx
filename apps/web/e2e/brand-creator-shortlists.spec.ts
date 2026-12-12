@@ -159,7 +159,11 @@ test("L3F-E2: a brand opens a profile: the card whole, three visuals, the region
     // the title takes the focus on arrival (B §5, E02b §5)
     await expect(title(page)).toBeFocused();
     const profileName = `Profile ${visual.alias}`;
-    await expect(main.getByText(profileName, { exact: true })).toBeVisible();
+    // Replaced assertion (jalons/ruh R1, recette constat 3): the alias is also written beside the pastille, twice.
+    await expect(main.getByText(profileName, { exact: true })).toHaveCount(2);
+    await expect(
+      main.getByText(profileName, { exact: true }).first(),
+    ).toBeVisible();
     await expect(main.getByText(copy.profile.anonymous)).toBeVisible();
     await expect(main.locator("[data-profile-verified]")).toHaveCount(0);
     // Replaced assertion (D102, S2 SA-4; was « no date of sign-up »): the month of the first publication as served,
@@ -211,14 +215,16 @@ test("L3F-E2: a brand opens a profile: the card whole, three visuals, the region
     ).toContainText("FR-IDF");
     const figures = profile.locator("[data-key-figures-of]");
     await expect(figures).toContainText(copy.profile.metrics.followers);
+    // Replaced assertions (jalons/ruh R1, the mockup proto-apercu.html): the short band without brackets; the star of
+    // the main line is an image named so; the source of the figures is said after an introduction only.
     await expect(figures).toContainText(
-      enCreatorProfile.reference.audience_band.micro,
+      enCreatorProfile.reference.audience_band_short.micro,
     );
     const line = profile.locator('[data-network="instagram"]');
-    await expect(line).toContainText(enCreatorProfile.networks.primary.label);
-    await expect(line).toContainText(
-      /Declared by the creator · figures as of /,
-    );
+    await expect(
+      line.getByRole("img", { name: enCreatorProfile.networks.primary.label }),
+    ).toBeVisible();
+    await expect(line.locator("[data-figures-source]")).toHaveCount(0);
     await expect(profile.locator("[data-badge-notice]")).toHaveCount(0);
     const audience = profile.locator("[data-audience]");
     await expect(audience).toContainText(
