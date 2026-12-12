@@ -75,6 +75,7 @@ type Answer = {
   state: string;
   countBand?: string;
   page?: number;
+  pageCount?: number;
   nextPage?: number | null;
   capReached?: boolean;
   retryAfterSeconds?: number;
@@ -1669,6 +1670,7 @@ describe("L3E-T6 k-anonymity and the band (10 RG57 to RG59)", () => {
       "countBand",
       "nextPage",
       "page",
+      "pageCount",
       "state",
     ]);
     expect(answer).toMatchObject({
@@ -1679,9 +1681,13 @@ describe("L3E-T6 k-anonymity and the band (10 RG57 to RG59)", () => {
       capReached: false,
     });
     expect(answer.cards).toHaveLength(12);
+    // the numbers served are pages (the page, the next, the pages reachable), never the count 37 (D103)
     expect(
-      Object.values(answer).filter((value) => typeof value === "number"),
-    ).toEqual([1, 2]);
+      Object.values(answer)
+        .filter((value) => typeof value === "number")
+        .sort(),
+    ).toEqual([1, 2, 4]);
+    expect(answer.pageCount).toBe(4);
     expect(outcome.served.line?.result_count).toBe(37);
     expect(outcome.raised.answer).toEqual({ state: "too_narrow" });
     expect(outcome.raised.line).toMatchObject({
@@ -1865,12 +1871,14 @@ describe("L3E-T6 the pages (10 RG63; TM12.2, CA41, CA42)", () => {
     });
     expect(outcome.first).toMatchObject({
       page: 1,
+      pageCount: 3,
       nextPage: 2,
       capReached: false,
     });
     expect(outcome.first.cards).toHaveLength(2);
     expect(outcome.last).toMatchObject({
       page: 3,
+      pageCount: 3,
       nextPage: null,
       capReached: true,
     });
@@ -1879,6 +1887,7 @@ describe("L3E-T6 the pages (10 RG63; TM12.2, CA41, CA42)", () => {
       state: "results",
       countBand: "5_9",
       page: 5,
+      pageCount: 4,
       nextPage: null,
       capReached: false,
       cards: [],
@@ -1913,6 +1922,64 @@ describe("L3E-T6 the pages (10 RG63; TM12.2, CA41, CA42)", () => {
       arguments: 4,
       names: ["p_filters", "p_sort", "p_page", "p_campaign_id"],
     });
+  });
+});
+
+describe("RUH-R3e the pages a brand may reach (0347; D103; 10 RG59, RG63)", () => {
+  it("RUH-R3e RG59, RG63: pageCount = least(max_pages, ceil(count / page_size)), never a count: 5, 12, 13, 49 and 60 results, then 61 reach the fifth page and say the cap", async () => {
+    const outcome = await scenario(async (tx) => {
+      const brand = await newBrand(tx);
+      const seen: Record<number, Answer> = {};
+      let total = 0;
+      for (const count of [5, 12, 13, 49, 60, 61]) {
+        await newCreators(tx, count - total);
+        total = count;
+        seen[count] = (await search(tx, brand)).answer;
+        if (count === 13) {
+          // a page the numbers do not reach (the address written by hand): no card, no next page, the same total
+          seen[130] = (await search(tx, brand, HERE, { page: 4 })).answer;
+        }
+        if (count === 61) {
+          seen[610] = (await search(tx, brand, HERE, { page: 5 })).answer;
+        }
+      }
+      return seen;
+    });
+    const shape = (answer: Answer | undefined) => [
+      answer?.countBand,
+      answer?.pageCount,
+      answer?.nextPage,
+      answer?.capReached,
+    ];
+    expect(shape(outcome[5])).toEqual(["5_9", 1, null, false]);
+    expect(shape(outcome[12])).toEqual(["10_24", 1, null, false]);
+    expect(shape(outcome[13])).toEqual(["10_24", 2, 2, false]);
+    expect(shape(outcome[49])).toEqual(["25_49", 5, 2, false]);
+    expect(shape(outcome[60])).toEqual(["50_plus", 5, 2, false]);
+    expect(shape(outcome[61])).toEqual(["50_plus", 5, 2, false]);
+    expect(outcome[130]).toMatchObject({
+      page: 4,
+      pageCount: 2,
+      nextPage: null,
+      cards: [],
+    });
+    expect(outcome[610]).toMatchObject({
+      page: 5,
+      pageCount: 5,
+      nextPage: null,
+      capReached: true,
+    });
+    // the pages of 49 and of 60 are the same: the total does not tell the count at the edge of a band
+    expect(outcome[49]?.pageCount).toBe(outcome[60]?.pageCount);
+  });
+
+  it("RUH-R3e D38: under k the answer stays {state: too_narrow}, no pageCount, byte for byte as before", async () => {
+    const outcome = await scenario(async (tx) => {
+      const brand = await newBrand(tx);
+      await newCreators(tx, 4);
+      return rawSearch(tx, brand, HERE);
+    });
+    expect(outcome).toBe('{"state": "too_narrow"}');
   });
 });
 

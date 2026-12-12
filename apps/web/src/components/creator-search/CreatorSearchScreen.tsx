@@ -8,7 +8,7 @@
 // reader, the dated icon of its badge, one label on the photo, « Proposé car » and, under the card, the note of
 // vigilance; three visuals at most, the first read as the card is drawn, the second and third at the first gesture on
 // its track (A §3). The heart adds to the active list or takes out of it (S20); the band says the tranche, the campaign,
-// the sort and why it is no score (C26); the foot says « Page {n} » and no total (C32, RG59); below 1 024 px a bar « Ma
+// the sort and why it is no score (C26); the foot says « Page n sur N » and offers every number (ResultsPager, D103, never a count of results); below 1 024 px a bar « Ma
 // sélection » is fixed over the bottom bar (C39). A gesture of application is one search, asked before the address
 // follows it (use-creator-search.ts). The nine states (17 §4.4): loading (C09, six cards), below the threshold (C08,
 // the same for 0 and for 4), closed (D38, C08, the criteria and the request stay), the brand's profile not published
@@ -32,7 +32,6 @@ import { EmptyState } from "@/components/member/ui/EmptyState";
 import { FilterBar, type FilterPill } from "@/components/member/ui/FilterBar";
 import { Notice } from "@/components/member/ui/Notice";
 import { PageHeader } from "@/components/member/ui/PageHeader";
-import { Pager } from "@/components/member/ui/Pager";
 import { PhotoCard } from "@/components/member/ui/PhotoCard";
 import { Skeleton } from "@/components/member/ui/Skeleton";
 import { MobileActionBar } from "@/components/member/ui/StickyAside";
@@ -103,6 +102,7 @@ import {
   type SearchQuery,
   type SearchScreen,
 } from "./creator-search-view";
+import { ResultsPager } from "./ResultsPager";
 import { SearchFiltersDialog } from "./SearchFiltersDialog";
 import {
   profileHref,
@@ -123,6 +123,9 @@ import {
   type SourceState,
 } from "./use-search-sources";
 import { useTrackGesture } from "./use-track-gesture";
+
+/** How an application is made: `moveFocus`, the gesture of the foot of the results, which takes its focus to the top. */
+type ApplyOptions = { moveFocus?: boolean };
 
 /** The time a track is still before the visual it shows is told (RUH R3b; `scrollend` is not everywhere). */
 const TRACK_STOP_MS = 150;
@@ -228,17 +231,48 @@ function CreatorSearchView({
     if (band === null || screen.kind !== "results") {
       return;
     }
-    const key = `${addressKey}|${band}`;
+    // the key is the criteria's, not the page's: a page chosen at the foot says its own number below
+    const key = `${queryKeyOf(query)}|${band}`;
     if (told.current !== null && told.current !== key) {
       announce(t(`bands.${band}`));
     }
     told.current = key;
-  }, [addressKey, announce, band, screen.kind, t]);
+  }, [announce, band, query, screen.kind, t]);
 
-  const apply = (next: SearchQuery, nextPage = 1) => {
-    if (dialog.open) {
-      // the dialog closes with this application: the focus must not fall on <body> (L3FU-2)
-      expectFocusAt(`${queryKeyOf(next)}|${nextPage}`);
+  // A page chosen at the foot is said once it is shown (ux-recette-3 §3): « Page 2 sur 5 affichée », never at the first
+  // page of a search, nor when the criteria change.
+  const shownPage = screen.kind === "results" ? screen.page : null;
+  const shownPageCount = screen.kind === "results" ? screen.pageCount : null;
+  const toldPage = useRef<string | null>(null);
+  useEffect(() => {
+    if (shownPage === null || shownPageCount === null) {
+      return;
+    }
+    const criteriaKey = queryKeyOf(query);
+    const previous = toldPage.current;
+    toldPage.current = `${criteriaKey}|${shownPage}`;
+    if (
+      previous !== null &&
+      previous !== toldPage.current &&
+      previous.startsWith(`${criteriaKey}|`)
+    ) {
+      announce(
+        t("results.pageAnnounce", { page: shownPage, total: shownPageCount }),
+      );
+    }
+  }, [announce, query, shownPage, shownPageCount, t]);
+
+  const apply = (
+    next: SearchQuery,
+    nextPage = 1,
+    options: ApplyOptions = {},
+  ) => {
+    if (dialog.open || options.moveFocus === true) {
+      // the dialog closes with this application: the focus must not fall on <body> (L3FU-2); a page chosen at the foot
+      // takes it to the top of its results, the button pressed being as far from them as the page is long
+      expectFocusAt(`${queryKeyOf(next)}|${nextPage}`, {
+        force: options.moveFocus === true,
+      });
     }
     setDialog({ open: false, facet: null });
     search(next, nextPage);
@@ -605,7 +639,7 @@ function Body({
   place: SearchPlace;
   labels: SearchLabels;
   selection: Selection;
-  onApply: (query: SearchQuery, page?: number) => void;
+  onApply: (query: SearchQuery, page?: number, options?: ApplyOptions) => void;
   onRetry: () => void;
   onSignedOut: () => void;
 }) {
@@ -761,7 +795,7 @@ function Body({
 }
 
 /**
- * The cards of a page, the way to the pages around it (C32, « Page {n} », no total: RG59), and the cap said when it
+ * The cards of a page, the way to the pages (ResultsPager: « Page n sur N », D103), and the cap said when it
  * hides cards (RG63: pages explicit, never infinite). `frozen`: the results left readable under a refusal, no foot.
  */
 function Results({
@@ -779,7 +813,7 @@ function Results({
   place: SearchPlace;
   labels: SearchLabels;
   selection: Selection;
-  onApply: (query: SearchQuery, page?: number) => void;
+  onApply: (query: SearchQuery, page?: number, options?: ApplyOptions) => void;
   onSignedOut: () => void;
   frozen: boolean;
 }) {
@@ -822,17 +856,10 @@ function Results({
         </Notice>
       ) : null}
       {frozen ? null : (
-        <Pager
-          kind="pages"
+        <ResultsPager
           page={screen.page}
-          hasPrevious={screen.previousPage !== null}
-          hasNext={screen.nextPage !== null}
-          onPrevious={() => onApply(query, screen.previousPage ?? 1)}
-          onNext={() => onApply(query, screen.nextPage ?? 1)}
-          summary={t("results.page", { page: screen.page })}
-          label={t("results.pager")}
-          previousLabel={t("results.previous")}
-          nextLabel={t("results.next")}
+          pageCount={screen.pageCount}
+          onGo={(n) => onApply(query, n, { moveFocus: true })}
         />
       )}
     </>

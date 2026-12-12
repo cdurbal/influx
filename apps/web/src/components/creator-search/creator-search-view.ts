@@ -791,6 +791,8 @@ export type ResultsScreen = {
   countBand: ResultCountBand;
   /** Said when the cap hides cards (CA41): never a silent end. */
   capReached: boolean;
+  /** The pages a brand may reach (D103): capped at `max_pages`, never a count of results (RG59). */
+  pageCount: number;
   cards: readonly CreatorSearchCard[];
   previousPage: number | null;
   nextPage: number | null;
@@ -812,12 +814,48 @@ export type SearchScreen =
   | { kind: "forbidden" }
   | { kind: "failed"; kept: ResultsScreen | null };
 
+/** More numbers than this and the pager shows a window around the page (the table of max_pages may grow). */
+const PAGER_ALL_NUMBERS_MAX = 7;
+
+/** One slot of the pager: a page number, or the gap between two windows of numbers. */
+export type PagerSlot = number | "gap";
+
+/**
+ * The numbers the pager offers (ux-recette-3 §3): every page up to seven (RG63 caps them at five today), else the first,
+ * the last and the page with its two neighbours, a gap only where two or more numbers are skipped. Pure: the pages are
+ * the API's `pageCount`, nothing is counted here.
+ */
+export function pagerSlotsOf(page: number, pageCount: number): PagerSlot[] {
+  if (pageCount <= PAGER_ALL_NUMBERS_MAX) {
+    return Array.from({ length: pageCount }, (_, index) => index + 1);
+  }
+  const shown = [
+    ...new Set(
+      [1, page - 1, page, page + 1, pageCount].map((n) =>
+        Math.min(Math.max(n, 1), pageCount),
+      ),
+    ),
+  ].sort((a, b) => a - b);
+  const slots: PagerSlot[] = [];
+  shown.forEach((n, index) => {
+    const before = shown[index - 1];
+    if (before !== undefined && n - before === 2) {
+      slots.push(n - 1);
+    } else if (before !== undefined && n - before > 2) {
+      slots.push("gap");
+    }
+    slots.push(n);
+  });
+  return slots;
+}
+
 function resultsScreenOf(response: ResultsPage): ResultsScreen {
   return {
     kind: "results",
     page: response.page,
     countBand: response.countBand,
     capReached: response.capReached,
+    pageCount: response.pageCount,
     cards: response.cards,
     previousPage: response.page > 1 ? response.page - 1 : null,
     nextPage: response.nextPage,

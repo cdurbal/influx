@@ -41,6 +41,7 @@ import {
   listOf,
   needsAsking,
   PENDING_VISUAL_SRC,
+  pagerSlotsOf,
   pillLabelOf,
   queryKeyOf,
   reasonTextOf,
@@ -198,11 +199,13 @@ const CARD: CreatorSearchCard = creatorSearchCardSchema.parse({
 function resultsOf(
   page: number,
   nextPage: number | null,
+  pageCount = 2,
 ): CreatorSearchResponse {
   return {
     state: "results",
     countBand: "10_24",
     page,
+    pageCount,
     nextPage,
     capReached: false,
     cards: [CARD],
@@ -516,6 +519,7 @@ describe("L3F-T10: the state of the screen (17 §4.4, RG63, RG64)", () => {
       kind: "results",
       page: 1,
       countBand: "10_24",
+      pageCount: 2,
       previousPage: null,
       nextPage: 2,
       capReached: false,
@@ -1102,5 +1106,30 @@ describe("RUH-02: the pills and the dialog of the criteria, the application of a
         retryAfterSeconds: null,
       }),
     ).toEqual({ kind: "forbidden" });
+  });
+});
+
+describe("the numbers of the foot of the results (D103, ux-recette-3 section 3)", () => {
+  it("offers every page up to seven, one number alone for one page", () => {
+    expect(pagerSlotsOf(1, 1)).toEqual([1]);
+    expect(pagerSlotsOf(2, 5)).toEqual([1, 2, 3, 4, 5]);
+    expect(pagerSlotsOf(4, 7)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+  });
+
+  it("windows a longer table around the page, a gap only where two numbers or more are skipped", () => {
+    expect(pagerSlotsOf(1, 9)).toEqual([1, 2, "gap", 9]);
+    expect(pagerSlotsOf(5, 9)).toEqual([1, "gap", 4, 5, 6, "gap", 9]);
+    expect(pagerSlotsOf(3, 9)).toEqual([1, 2, 3, 4, "gap", 9]);
+    expect(pagerSlotsOf(9, 9)).toEqual([1, "gap", 8, 9]);
+  });
+
+  it("carries the pages of the answer to the screen, never a count of results", () => {
+    const state = searchReducer(ask(initialSearchState("k"), 1), {
+      type: "answer",
+      queryKey: "k",
+      page: 1,
+      response: resultsOf(1, 2, 5),
+    });
+    expect(screenOf(state, "k", 1)).toMatchObject({ page: 1, pageCount: 5 });
   });
 });

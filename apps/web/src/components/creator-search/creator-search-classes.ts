@@ -353,3 +353,32 @@ export const REQUEST_ACTIONS_CLASSES =
 
 /** A sentence of the form or of the confirmation (S06, S09): `text-xs` in the secondary text. */
 export const REQUEST_NOTE_CLASSES = "text-xs text-text-secondary";
+
+// --- the foot of the results (ux-recette-3 §3; jalons/ruh, line R3e) -------------------------------------------------
+
+/** The foot: « Page n sur N » over the row on a phone, on the same line from 640 px; centred. */
+export const RESULTS_PAGER_CLASSES =
+  "flex flex-col items-center gap-2 form:flex-row form:justify-center form:gap-4";
+
+/** The position: 14 px, secondary text, tabular figures (the line of the former pager). */
+export const RESULTS_PAGER_SUMMARY_CLASSES =
+  "text-center text-sm tabular-nums text-text-secondary";
+
+/** « Précédent », the numbers, « Suivant »: one row, 4 px apart (7 × 44 + 6 × 4 = 332 px under 343). */
+export const RESULTS_PAGER_ROW_CLASSES = "flex items-center gap-1 form:gap-2";
+
+/** « Précédent » and « Suivant » under 640 px: the icon alone, 44 px square, the label read by a screen reader. */
+export const RESULTS_PAGER_SIDE_CLASSES =
+  "max-form:w-(--size-touch-target) max-form:min-w-0 max-form:px-0";
+
+/** A page number: a 44 px round target, the figure in tabular digits. */
+export const RESULTS_PAGER_NUMBER_CLASSES =
+  "inline-flex size-(--size-touch-target) items-center justify-center rounded-pill border-(length:--border-width-thin) border-transparent text-sm tabular-nums text-text-primary hover:bg-surface-hover";
+
+/** The page shown: a contour, a ground and a weight (never the colour alone). */
+export const RESULTS_PAGER_CURRENT_CLASSES =
+  "border-text-primary bg-surface-active font-semibold";
+
+/** The gap between two windows of numbers: decorative, the same width as a number. */
+export const RESULTS_PAGER_GAP_CLASSES =
+  "inline-flex size-(--size-touch-target) items-center justify-center text-sm text-text-secondary";

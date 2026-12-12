@@ -216,7 +216,8 @@ export const CREATOR_SEARCH_EMPTY_STATES = [
 
 /**
  * POST /v1/creator-search, 200: a state alone, or the results (modele §4, §5). `nextPage` is null at
- * the end and at the cap; `capReached` says the cap hides cards (RG63); beyond the results, no card.
+ * the end and at the cap; `pageCount` is the pages reachable (D103), capped at `max_pages`, absent under k;
+ * `capReached` says the cap hides cards (RG63); beyond the results, no card.
  */
 export const creatorSearchResponseSchema = z.discriminatedUnion("state", [
   z.strictObject({ state: z.literal("closed") }),
@@ -226,6 +227,8 @@ export const creatorSearchResponseSchema = z.discriminatedUnion("state", [
     state: z.literal("results"),
     countBand: resultCountBandSchema,
     page: z.number().int().min(1).max(CREATOR_SEARCH_PAGE_MAX),
+    /** D103: the pages a brand may reach, 1 to `max_pages`; never a count of results. */
+    pageCount: z.number().int().min(1).max(CREATOR_SEARCH_PAGE_MAX),
     nextPage: z.number().int().min(2).max(CREATOR_SEARCH_PAGE_MAX).nullable(),
     capReached: z.boolean(),
     cards: z.array(creatorSearchCardSchema),

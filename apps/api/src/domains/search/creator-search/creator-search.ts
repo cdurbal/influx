@@ -46,6 +46,7 @@ const doorAnswerSchema = z.discriminatedUnion("state", [
     state: z.literal("results"),
     countBand: resultCountBandSchema,
     page: z.number().int().min(1),
+    pageCount: z.number().int().min(1),
     nextPage: z.number().int().min(2).nullable(),
     capReached: z.boolean(),
     cards: z.array(doorCardSchema),
@@ -75,6 +76,7 @@ export async function searchCreators(
         state: "results",
         countBand: answer.countBand,
         page: answer.page,
+        pageCount: answer.pageCount,
         nextPage: answer.nextPage,
         capReached: answer.capReached,
         cards: answer.cards.map((card) => ({

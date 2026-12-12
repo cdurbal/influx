@@ -396,6 +396,114 @@ test("RUH-02: a pill refused by the bucket (429) leaves the address, the pill an
 });
 
 /**
+ * The answer of the search with the pages of a longer list (D103): the real page of the base (six creators), told to be
+ * `pages` pages long and read as the page asked, so that the foot of the results is drawn without seeding sixty creators.
+ */
+async function servePages(page: Page, pages: number): Promise<void> {
+  await page.route(
+    (url) => url.pathname.endsWith("/v1/creator-search"),
+    async (route) => {
+      const asked =
+        (route.request().postDataJSON() as { page?: number }).page ?? 1;
+      const response = await route.fetch({
+        postData: JSON.stringify({
+          ...(route.request().postDataJSON() as object),
+          page: 1,
+        }),
+      });
+      const body = (await response.json()) as Record<string, unknown>;
+      await route.fulfill({
+        response,
+        json: {
+          ...body,
+          page: asked,
+          pageCount: pages,
+          nextPage: asked < pages ? asked + 1 : null,
+        },
+      });
+    },
+  );
+}
+
+test("RUH-R3e: the foot of the results says « Page n of N », offers every page and takes a far one in one click (D103, ux-recette-3 section 3), in English at 1 440 px then in French at 375 px", async ({
+  page,
+}) => {
+  await seedSearchableCreators(SIX);
+  await servePages(page, 5);
+  await withSearchSwitch("open", async () => {
+    await signedInBrand(page, "en");
+    for (const [locale, segment, copy, width] of [
+      ["en", "creators", enCreatorSearch, 1440],
+      ["fr", "createurs", frCreatorSearch, 375],
+    ] as const) {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page, `/${locale}/${segment}?F6=${SEARCH_COUNTRY}`);
+      const main = page.locator("main");
+      const pager = main.getByRole("group", { name: copy.results.pager });
+      const text = (n: number) =>
+        copy.results.pageOf
+          .replace("{page}", String(n))
+          .replace("{total}", "5");
+      await expect(pager).toBeVisible();
+      await expect(pager).toContainText(text(1));
+      // every number, the page shown told by more than its colour (aria-current), the way back absent on the first page
+      const numbers = pager.locator("[data-page-number]");
+      await expect(numbers).toHaveCount(5);
+      await expect(pager.locator('[data-page-number="1"]')).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
+      await expect(pager.locator("[aria-current]")).toHaveCount(1);
+      await expect(pager.locator('[data-direction="previous"]')).toBeHidden();
+      await expectNoAxeViolation(
+        page,
+        `the foot of the results, ${locale}, ${width}`,
+        {
+          wcag22: true,
+        },
+      );
+      // a far page in one click: the address follows the answer, the position and the current number change, the
+      // focus goes to the top of the results and the page is told
+      await pager
+        .getByRole("button", {
+          name: copy.results.goToPage.replace("{page}", "4"),
+          exact: true,
+        })
+        .click();
+      await expect(pager).toContainText(text(4));
+      await expect(page).toHaveURL(/[?&]page=4(&|$)/);
+      await expect(pager.locator('[data-page-number="4"]')).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
+      await expect(main.locator("[data-count-band]")).toBeFocused();
+      await expect(page.locator("[data-announcer]")).toContainText(
+        copy.results.pageAnnounce
+          .replace("{page}", "4")
+          .replace("{total}", "5"),
+      );
+      // the way back and the way on both exist in the middle, with their one name at each width
+      await expect(
+        pager.getByRole("button", { name: copy.results.previous }),
+      ).toBeVisible();
+      await pager.getByRole("button", { name: copy.results.next }).click();
+      await expect(pager).toContainText(text(5));
+      await expect(pager.locator('[data-direction="next"]')).toBeHidden();
+      // 375 px: the row of numbers holds in the width of the page
+      const row = await pager.boundingBox();
+      expect(row?.width ?? 0).toBeLessThanOrEqual(width);
+      await expectNoAxeViolation(
+        page,
+        `the foot, page 5, ${locale}, ${width}`,
+        {
+          wcag22: true,
+        },
+      );
+    }
+  });
+});
+
+/**
  * Presses `Tab` until `target` holds the focus (at once if it already does): the keyboard alone, never a `focus()`.
  * A target not reached in `limit` presses is a stop of the tab order that does not exist: the journey fails there.
  */

@@ -96,6 +96,7 @@ type Page = {
   state: string;
   countBand: string;
   page: number;
+  pageCount: number;
   nextPage: number | null;
   capReached: boolean;
   cards: {
@@ -143,12 +144,14 @@ describe("L3E-T8 CA1, CA3, CA65 the answer of the API holds layer A alone (10 RG
       "countBand",
       "nextPage",
       "page",
+      "pageCount",
       "state",
     ]);
     expect(page).toMatchObject({
       state: "results",
       countBand: "10_24",
       page: 1,
+      pageCount: 1,
       nextPage: null,
       capReached: false,
     });
@@ -391,6 +394,7 @@ describe("L3E-T8 the entry closed, the cap and the journal (10 RG63, RG66; CA41,
       state: "results",
       countBand: "10_24",
       page: 2,
+      pageCount: 1,
       nextPage: null,
       capReached: false,
       cards: [],

@@ -40,6 +40,6 @@
 | R3b | recette-fondateur-3.md | fix | sonnet | high | dev-react-node | fait | Main au survol, flèches au focus, position annoncée, color-scheme dark + options en jetons, pastille = un seul groupe ; staging : 3 à 8 visuels par profil |
 | R3c | recette-fondateur-3.md | fix | opus | high | dev-react-node | fait | SQL juste : F17 = compte OU audience gardait tout (7FFXP6 compte seul) ; pastille pressée = audience seule, carte au réseau du badge, aide §6 |
 | R3d | recette-fondateur-3.md | fix | opus | high | dev-react-node | fait | 0346 : F1 code ou liste (OU), seuil k intact ; vue identifiée et préremplissage à un code ; file 9 un texte par thématique ; cases, Effacer, « Thématique · 2 » |
-| R3e | recette-fondateur-3.md | fix | sonnet | high | dev-react-node | à faire | Section R3e : pageCount et ResultsPager « Page n sur N », tous les numéros, selon R3a |
+| R3e | recette-fondateur-3.md | fix | sonnet | high | dev-react-node | fait | 0347 : pageCount = least(max_pages, ceil(compte / page_size)), absent sous k ; ResultsPager « Page n sur N », tous les numéros ; backoffice intact |
 | F1 | F1.md | fondateur | — | — | fondateur | à faire | |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | |
