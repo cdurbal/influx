@@ -44,7 +44,7 @@
 | R3g | recette-fondateur-3b.md | fix | sonnet | high | dev-react-node | fait | Lien de langue du shell : segment et requête gardés (memberPageHrefInLanguage), toutes les routes `[id]` ; unitaire par page, EN↔FR e2e au profil ; aucune clé |
 | R3f | recette-fondateur-3b.md | fix | sonnet | high | dev-react-node | fait | Observateur du carrousel relancé au remplacement d'un visuel (MutationObserver) dans use-slide-in-view et son jumeau seuls ; gardes G8 intactes ; C34 couverte |
 | R3h | recette-fondateur-3b.md | fix | sonnet | high | dev-react-node | fait | Flèches au survol réel `[:hover>&]`, sans média query (photo-card-classes.ts + jumeau) ; e2e hasTouch rouge puis vert ; assertion gif et test unitaire remplacés |
-| R3i | recette-fondateur-3b.md | arbitrage | opus | high | architecte | à faire | Accord du fondateur : survol global (@custom-variant hover) ; l'architecte valide d'abord, écrit la décision et le prompt de R3j |
+| R3i | recette-fondateur-3b.md | arbitrage | opus | high | architecte | fait | D104 : `@custom-variant hover (&:hover);` dans les deux globals.css, rang mesuré inchangé, vitrine comprise ; EC-R3h-1 accepté ; prompt R3j écrit |
 | R3j | recette-fondateur-3b.md | fix | sonnet | high | dev-react-node | à faire | Applique la décision de R3i ; exception écrite pour les feuilles nommées ; e2e hasTouch ; planches et visuels revus |
 | F1 | F1.md | fondateur | — | — | fondateur | à faire | |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | |

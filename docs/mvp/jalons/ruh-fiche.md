@@ -18,7 +18,7 @@ spécification `rur-reseaux-en-pages.md` (RG120 à RG139, CA75 à CA94) ; ligne 
 sur la page du réseau.
 **Ne change pas :** hors des lignes 11 et 12, API, base, contrats, domaine (le front lit pour la première fois `lastAddedAt`, `visuals` de RUD-06
 et envoie `shortlistId` de RUD-08) ; une ouverture de profil = un décompte et un journal (RG66) ; critères dans
-l'adresse ; neuf états de la recherche ; bornes et refus des sélections ; textes réglementaires (RU-30) ; vitrine.
+l'adresse ; neuf états de la recherche ; bornes et refus des sélections ; textes réglementaires (RU-30) ; vitrine (sauf son survol sur écran tactile, D104, R3j).
 **Hors périmètre :** mise en relation (Lot 4) ; `cible-equipe` (E09-Q3) ; aperçu de marque d'E10.6 (D97 (5), selon
 F0) ; recherche identifiée du backoffice (RUC-07, RUK) ; vérification de marque ; écrans du backoffice de la file 7
 (l'agent y voit les demandes groupées comme des demandes ordinaires).
@@ -28,7 +28,7 @@ F0) ; recherche identifiée du backoffice (RUC-07, RUK) ; vérification de marqu
 2. Diff vide : `apps/api`, `supabase`, `packages/contracts`, `packages/domain`, `apps/backoffice/src` (sauf la ligne 10
    si F0 Q5 = a, la ligne 11 dans les seuls fichiers que nomme A, la ligne 09c dans ceux de `ruh/modele-anciennete.md` §5,
    et, D103, R3c à la source du filtre F17 si son défaut est prouvé, R3d et R3e dans les fichiers que nomme
-   `ruh/recette-fondateur-3.md` § Arbitrage R3a) ; `packages/ui` : aucun token sans B ; aucune adresse neuve (`WEB_PAGE_MODELS` intact ; le paramètre `network` de D100 n'en est pas une).
+   `ruh/recette-fondateur-3.md` § Arbitrage R3a, et, D104, R3j dans `apps/backoffice/src/app/globals.css`) ; `packages/ui` : aucun token sans B ; aucune adresse neuve (`WEB_PAGE_MODELS` intact ; le paramètre `network` de D100 n'en est pas une).
 3. Vitrine : `vitrine-*.json` intacts, `vitrine-unchanged` vert.
 4. **Anonymat** (D45, D46, `17` §7.1, RG65) : ni nom, pseudonyme, initiale, avatar, ville non servie, lien de réseau, ni
    `alt`, titre, adresse ou `data-*` porteur d'identité (RUBS-3) ; l'alias, seul segment dynamique, répété par la seule

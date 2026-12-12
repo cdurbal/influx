@@ -38,6 +38,25 @@ Décisions du fondateur (2026-12-12) : (1) flèches révélées par le survol r�
 
 **R3j (fix)** : appliquer la décision de R3i, avec exception écrite pour les fichiers de feuille de style nommés, un test e2e en contexte `hasTouch: true` qui voit un survol de bouton ou de carte, planches `state-board` et visuels revus.
 
+## Arbitrage R3i (architecte, 2026-12-12) : D104
+
+**Mesures** (Tailwind 4.3.3, `compile` des tests) : avec `@custom-variant hover (&:hover);` après `@import "tailwindcss"`, `hover:`, `group-hover:`, `group-hover/row:`, `peer-hover:`, `not-group-hover/photo:`, `motion-safe:not-aria-disabled:hover:` et `hover:*:first:` gardent leurs sélecteurs, sans `@media (hover: hover)` ; le survol garde son rang (avant `focus-visible`, `active`, `disabled`, `aria-disabled`, `data-*`, `md:`) : rendu identique à la souris. Inventaire : 60 lignes `hover:` dans 30 fichiers de `apps/web/src`, 34 dans 12 de `apps/backoffice/src`, toutes cosmétiques ; aucun projet Playwright tactile hors le contexte de R3h.
+
+**Décision** (D104, `decisions-detail.md` § D104) : la ligne globale, même texte dans les deux `globals.css`, vitrine comprise ; survol collant au téléphone accepté ; `[:hover>&]` de R3h gardé ; EC-R3h-1 accepté (flèches nommées, visibles au focus et après un toucher). Écartées : survol local par composant, `any-hover`, variante limitée à KEO, ligne dans `tokens.css`.
+
+**Exception écrite** (fiche invariant 2, G8) : `apps/backoffice/src/app/globals.css`, seul fichier de `apps/backoffice/src` au diff de R3j ; `apps/backoffice/tests/guards.test.ts` amendé.
+
+### Prompt de R3j
+
+Titre imposé : `fix(web): the hover of both fronts follows the real pointer, with no media query (RUH-R3j)`. Lis D104 et cette section ; rien d'autre de la fiche que les invariants 2, 3, 14 à 17.
+
+1. **Rouge d'abord** : dans `apps/web/e2e/brand-creator-search.spec.ts`, contexte `hasTouch` de R3h (~l. 660-700), avant sa fermeture : un lien non courant de la colonne (`[data-member-nav] a:not([aria-current])`, classes `shell-classes.ts:115`, sélecteur à vérifier à 1 440 px) ; fond calculé lu au repos, `hover()`, puis `expect.poll` du fond calculé `not.toBe` celui du repos. Lance la spec : rouge attendu.
+2. **Les deux feuilles** : dans `apps/web/src/app/globals.css` et `apps/backoffice/src/app/globals.css`, après le dernier `@import`, avant `@layer base`, le même commentaire anglais de deux lignes (D104 : le survol réel, sans média query, pour un poste tactile manié à la souris) puis `@custom-variant hover (&:hover);`. Rien d'autre dans `apps/backoffice/src` ; `photo-card-classes.ts` et son jumeau inchangés.
+3. **Garde des seuils** (`apps/backoffice/tests/guards.test.ts`) : `findThresholdViolations` ignore la seule variante `hover` déclarée dans `GLOBALS` par ce texte exact ; toute autre variante, et `hover` d'un autre texte ou ailleurs, reste refusée (cas `bo-aside` inchangé ; ajouter ce cas négatif) ; la liste de fichiers de l. 675-685 devient `[GLOBALS, SIZE_READER, THRESHOLD_FILE]` (assertion remplacée, au corps du commit).
+4. **Garde compilée** (même fichier, après le test l. 791, même harnais) : pour chaque `globals.css` des deux fronts, la ligne figure une fois, au même texte ; `build(["hover:underline", "group-hover:underline", "group-hover/row:underline", "peer-hover:underline", "active:underline", "aria-disabled:underline"])` ne contient pas `(hover: hover)`, contient `.hover\:underline:hover`, et `hover:` précède `active:` puis `aria-disabled:`.
+5. **Contrôles** : `pnpm check:fast` ; la spec (verte) ; `charter-rendering`, `charter-headings`, `vitrine-unchanged` ; `E2E_VISUAL=app` des couples du jalon et de `state-board` : aucun écart attendu (Chromium sans tête déclare `hover: hover`), un écart arrête (`ETAT: arret decision`) ; axe 0 à 375 et 1 440 px ; planchers relevés (`case-floors.ts`) pour le cas ajouté, jamais baissés.
+6. Aucun token, aucune clé, aucune dépendance ; `run.md` R3j `fait`, note : la ligne, la garde, l'e2e.
+
 ## Contrôles communs
 
 `pnpm check:fast` ; spec(s) touchées ; planchers relevés, jamais baissés ; axe 0 à 375 et 1 440 px ; aucun montant ni identité ; tests existants inchangés sauf assertion remplacée et listée au corps du commit.

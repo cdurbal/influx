@@ -1268,3 +1268,25 @@
 **Conséquences** : amende D101 (1) (« « Page {n} » sans total ») ; `10` F1 (RG12), RG59, RG63, CA9.1, CA36.1, CA41.1 ; `17` §4.4 ; `22-refonte-ux-ui/ecrans/E02-recherche.md` CA20, `E02-recherche-textes.md` S29 ; fiche RUH, invariants 2, 5 et 9 ; `CLAUDE.md` §9 à amender par l'agent principal sur accord du fondateur
 
 **Échéance** : jalon RUH, lignes R3d et R3e
+
+## D104 — Lot 3bis, jalon RUH : le survol réel du pointeur dans les deux fronts, sans média query
+
+**Sujet** : Tailwind v4 enveloppe `hover:`, `group-hover:`, `peer-hover:` et leurs composés dans `@media (hover: hover)` ; un poste tactile manié à la souris qui déclare `hover: none` (Surface du fondateur, Brave : `hover: none`, `any-hover: none`, `pointer: coarse`) ne voit aucun survol de l'application ; Chromium sans tête de la CI déclare `hover: hover` et ne le voit pas (`jalons/ruh/recette-fondateur-3b.md`, constat B bis)
+
+**Arbitre** : fondateur (accord du 2026-12-12 : « traiter aussi le survol global de l'application ») ; technique : `architecte` (ligne R3i)
+
+**Statut** : **Tranchée le 2026-12-12**
+
+**Énoncé** :
+(1) **Une ligne par front** : `@custom-variant hover (&:hover);` dans `apps/web/src/app/globals.css` et `apps/backoffice/src/app/globals.css`, après les `@import`, même texte ; tout `hover:`, `group-hover:`, `peer-hover:`, `not-group-hover:` et leurs composés suivent le survol réel du pointeur ; mesuré sur Tailwind 4.3.3 : sélecteurs identiques sans l'enveloppe, rang du survol inchangé (avant `focus-visible`, `active`, `disabled`, `aria-*`, `data-*` et les points de rupture)
+(2) **Effets** : souris sur un poste `hover: hover`, rendu identique (CI, planches et visuels compris) ; poste tactile à souris `hover: none`, survol rendu ; téléphone, survol collant après un toucher jusqu'au toucher suivant (comportement de Tailwind v3). Les survols de l'application sont cosmétiques (couleur, bordure, ombre, soulignement, translation, échelle) ; aucun ne révèle un contenu hormis les flèches de la carte photo ; aucun état n'est porté par le seul survol
+(3) **Vitrine comprise** (une feuille par front) : sur un écran tactile, l'agrandissement des visuels et les effets de lien suivent le toucher ; `vitrine-unchanged` et `vitrine-*.json` intacts
+(4) **Carte photo** : `[:hover>&]` de R3h gardé (local, équivalent) ; EC-R3h-1 accepté : au téléphone, flèches invisibles au repos, nommées, visibles au focus clavier et après un toucher, un toucher fait ce que dit leur nom ; le glissement reste le geste principal
+(5) **Écartées** : survol local par composant (≈ 95 classes dans 42 fichiers, jumeaux du backoffice, tout `hover:` futur retombe dans la média query) ; `any-hover: hover` (le poste du fondateur déclare `any-hover: none`) ; variante limitée aux espaces connectés (règles multiples et compositions non vérifiées) ; ligne dans `packages/ui/src/styles/tokens.css` (feuille des seuls tokens)
+(6) **Réalisation** : R3j ; la garde des seuils du backoffice admet la seule variante `hover`, de ce texte exact, dans son `globals.css` ; une garde compile les deux feuilles ; un e2e en contexte `hasTouch` voit un survol ; détail : `jalons/ruh/recette-fondateur-3b.md` § Arbitrage R3i
+
+**Réversibilité** : retirer les deux lignes et la garde ; aucune donnée, route ni token
+
+**Conséquences** : exceptions écrites à la fiche RUH (invariant 2, `apps/backoffice/src/app/globals.css` ; « ne change pas : vitrine », pour le seul survol tactile) et à G8 ; `CLAUDE.md` §9 à amender par l'agent principal sur accord du fondateur
+
+**Échéance** : jalon RUH, ligne R3j
