@@ -217,7 +217,7 @@ ou fermer une facette **est un changement de version** au sens de la mesure (RG8
 
 | # | Facette | Format exposé | Champ source (document `07`) | Pourquoi elle existe |
 |---|---|---|---|---|
-| **F1** | Thématique principale | Liste fermée `reference.topics`, 1 choix | Thématique principale, couche A | Premier réflexe de toute marque ; futur critère au poids le plus fort |
+| **F1** | Thématique principale | Liste fermée `reference.topics`, multi-choix *(1 choix avant D103)* | Thématique principale, couche A | Premier réflexe de toute marque ; futur critère au poids le plus fort |
 | **F3** | Réseaux couverts | Liste fermée `reference.networks`, multi-choix | Ligne de réseau, couche A | Une campagne TikTok adressée à un profil sans TikTok est une demande morte |
 | **F4** | Tranche d'audience **par réseau** | Tranche `reference.audience_bands` (nano · micro · mid · macro · méga) | `audience_band` par ligne de réseau | Détermine le budget et le type de campagne. **Jamais le nombre exact** |
 | **F6** | Pays principal de l'audience **et sa part** | Liste fermée `reference.countries` + tranche (≥ 80 % · 50-80 % · < 50 %) | Pays principal d'audience et sa part, couche A | **La facette la plus utile** : une audience hors marché annule toute pertinence thématique |
@@ -228,6 +228,16 @@ ou fermer une facette **est un changement de version** au sens de la mesure (RG8
 
 *Au pilote (D78), le socle compte **7 facettes** ouvertes : F12 est suspendue, aucun tarif n'étant saisi (`07` §G).
 Sa réouverture suppose la levée de D78.*
+
+> **Amendé par `RUH-R3a` (D103, recette n° 3 du fondateur, 2026-12-12).** **F1 se choisit à plusieurs**, OU entre
+> les valeurs (RG17). La thématique principale **du créateur** reste unique (`07`) : seul le filtre change. L'entrée de
+> la recherche lit une liste de 1 à 20 codes distincts, ou un code seul (la forme d'avant : adresse `F1=<code>`, demande
+> de sélection enregistrée), lu comme une liste d'un. Le OU élargit : le seuil k se compte sur le total (RG57) et n'est
+> pas affaibli ; joindre une thématique rare à une large ne montre que des cartes de couche A, comme tout OU d'une
+> facette multi-choix (F3, F4, F8, F11, F17) le permet déjà ; un ajout ou un retrait de thématique varie une seule
+> facette pour la détection d'affinage (RG68). Raison « thématique correspondante » : celle du créateur, inchangée.
+> Vue commerciale identifiée et pré-remplissage d'une campagne : un code, jusqu'au Lot 5 (RG71 tenue au moteur, qui
+> lit les deux formes).
 
 **RG13 — SECONDE VAGUE, ouverte quand le volume le permet (facette par facette, RG11).**
 
@@ -647,6 +657,23 @@ est présenté **en tranche** (5-9 · 10-24 · 25-49 · 50 et plus). Un compteur
 par différenciation au-dessus du seuil aussi bien qu'en dessous. Cette règle est la traduction
 directe de la règle d'or des tranches à la mesure elle-même.
 
+> **Amendé par `RUH-R3a` (D103, recette n° 3 du fondateur, 2026-12-12).** Le **nombre de pages** est servi
+> (`pageCount`) et affiché « Page {page} sur {total} » ; le **nombre de résultats ne l'est toujours jamais**, la
+> tranche reste le seul décompte.
+> - `pageCount` = `least(max_pages, ceil(compte / page_size))`, calculé par la porte de la base, seule à connaître
+>   le compte : un entier de 1 à `max_pages`, dans l'état `results` seul ; jamais sous le seuil (RG57, RG58 : 0 et 4
+>   restent identiques, sans aucun nombre).
+> - Aucun autre nombre : ni total, ni compte de la dernière page, ni produit par la taille de page ; l'écran n'en
+>   déduit aucun (ni « environ », ni « 60 résultats »).
+> - **Ce que la règle protège** : le compte **au-delà de la liste servie** (plafond de RG63). `pageCount` vaut
+>   `max_pages` pour tout compte d'au moins `(max_pages − 1) × page_size + 1` (49 aux valeurs de départ) : ni le
+>   catalogue au-delà des 60 servis, ni les exclusions silencieuses qui s'y trouvent (RG31) ne se lisent. En deçà, la
+>   liste est servie entière et se compte déjà carte à carte ; la tranche croisée avec `pageCount` peut fixer un
+>   compte (tranche 25-49 et 5 pages : 49), exactement ce que la page 5 montre avec sa carte unique : rien de plus
+>   que la liste.
+> - Écartés : un total exact (différenciation au-delà du plafond) ; un nombre de pages tiré de la tranche (pages
+>   vides ou annoncées à tort, et une page vide dit le compte) ; un `pageCount` masqué au bord (son absence dirait 49).
+
 **RG60 — Les élargissements proposés sont pré-construits et statiques.** L'écran propose **2 à 3
 élargissements** choisis par un **ordre de priorité fixe** des facettes appliquées (de la plus
 restrictive à la moins restrictive selon un rang écrit à l'avance), **jamais en testant des requêtes
@@ -690,12 +717,19 @@ modification journalisée.
 
 | Garde-fou | Valeur de départ |
 |---|---|
-| **Pagination plafonnée** | **12 résultats par page, 5 pages, 60 résultats maximum** par recherche. Pas de saut de page arbitraire, pas de pagination profonde, pas de paramètre de taille de page côté client |
+| **Pagination plafonnée** | **12 résultats par page, 5 pages, 60 résultats maximum** par recherche. Saut direct à toute page sous le plafond *(D103 ; avant : « pas de saut de page arbitraire »)*, pas de pagination profonde, pas de paramètre de taille de page côté client |
 | **Export interdit** | Pas de CSV, pas de « tout sélectionner », pas d'endpoint de liste brute, **y compris en vue commerciale et y compris pour un administrateur** (condition `03` C(17)) |
 | **Limitation de débit** | **30 recherches/heure, 200/jour, 60 profils ouverts/jour** par compte ; **alerte interne à 80 % du plafond** |
 | **Journalisation** | **Chaque recherche et chaque impression** (RG66) |
 | **Détection d'affinage** | Suite de recherches ne variant que d'un filtre et frôlant le seuil k → **alerte** (RG68) |
 | **Modération des visuels** | Chaque visuel de portfolio est modéré manuellement **avant** publication (document `07` RG78) |
+
+> **Amendé par `RUH-R3a` (D103).** Le **saut direct** à toute page de 1 à `pageCount` est admis (le fondateur :
+> « atteindre facilement les pages lointaines ») ; le serveur l'admettait déjà (`page` du corps, refus `page_cap`
+> au-delà de `max_pages`, CA41, CA42). Chaque page reste **une recherche** du seau et du journal (débit, RG66) ; le
+> plafond, l'absence de taille de page côté client et l'alerte de pagination systématique (RG68) sont inchangés : un
+> saut à la dernière page compte comme l'avoir atteinte. Une page au-delà de `pageCount` (adresse écrite à la main,
+> sous le plafond) répond sans carte, comme avant.
 
 **RG64** — Le dépassement d'un plafond produit un **refus propre et explicite** (« vous avez atteint
 la limite de recherches pour aujourd'hui, revenez demain ou demandez une sélection à l'équipe »),
@@ -1095,6 +1129,11 @@ absentes de l'écran.
 **CA9** — *Étant donné* un créateur macro sur Instagram et nano sur TikTok, *quand* une marque filtre
 « TikTok » **et** « macro », *alors* **ce créateur n'apparaît pas** (RG17).
 
+**CA9.1** *(D103)* — *Étant donné* un créateur de thématique principale « beauté » et un autre « mode », *quand* une
+marque filtre F1 « beauté » et « mode », *alors* **les deux apparaissent** (OU) ; avec F3 « TikTok » en plus, seuls
+ceux qui ont aussi une ligne TikTok (ET). Une adresse `F1=<code>` d'avant D103 rend la même recherche que la liste
+de ce seul code.
+
 **CA10** — *Suspendu (D78).* *Étant donné* un créateur proposant une story à 500 € et une vidéo à 3 000 €, *quand* une
 marque filtre « vidéo » et la tranche « 500-1 000 € », *alors* **ce créateur n'apparaît pas**.
 
@@ -1199,6 +1238,10 @@ identiques**, sans aucun décompte.
 **CA36** — *Étant donné* une recherche renvoyant 37 résultats, *quand* le décompte s'affiche, *alors*
 il est exprimé **en tranche** (« 25-49 »), jamais « 37 ».
 
+**CA36.1** *(D103)* — *Étant donné* une recherche renvoyant 37 résultats, *quand* une page s'affiche, *alors* la
+réponse porte `pageCount` 4, la tranche « 25-49 » et **aucun nombre de résultats** ; pour 61 ou 4 000 résultats,
+`pageCount` 5 ; pour 4, ni tranche ni `pageCount` (CA35).
+
 **CA37** — *Étant donné* une recherche bloquée, *quand* on examine les élargissements proposés,
 *alors* ils proviennent d'un **ordre de priorité statique** des facettes appliquées et **aucune
 requête alternative n'a été exécutée** pour les choisir.
@@ -1227,6 +1270,9 @@ d'origine le cas échéant, et la langue de la marque.
 
 **CA41** — *Étant donné* une recherche renvoyant 500 profils, *quand* la marque pagine, *alors* elle
 n'atteint **jamais plus de 60 résultats**, et la demande d'une page au-delà est refusée proprement.
+
+**CA41.1** *(D103)* — *Étant donné* une recherche de 5 pages, *quand* la marque choisit la page 5 depuis la page 1,
+*alors* **une seule recherche** est journalisée (page atteinte 5) et décomptée du seau.
 
 **CA42** — *Étant donné* une requête dont la taille de page a été modifiée à 200, *quand* elle
 s'exécute, *alors* la valeur est **plafonnée côté serveur** et la tentative est journalisée.

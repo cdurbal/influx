@@ -14,6 +14,57 @@
 - **R3d, fix (`dev-react-node`), suit R3a :** thématique principale multiple de bout en bout (contrat, API et sa requête, adresse, `SearchFiltersDialog` en cases à cocher, compteur, « Effacer », pastille « Thématique · 2 »), ux-recette-3 §5 ; migration seulement si la requête ne le permet pas (alors toute la suite base).
 - **R3e, fix (`dev-react-node`), suit R3a et R3d :** `pageCount` selon R3a, `ResultsPager.tsx` (« Page n sur N », tous les numéros, `aria-current`, focus, annonce, adresse `?page=n`), ux-recette-3 §3, FR et EN, 375 et 1 440 px.
 
+## Arbitrage R3a (`product-owner`, 2026-12-12 ; D103)
+
+Écrit : `10` F1 (RG12), RG59, RG63, CA9.1, CA36.1, CA41.1 ; `17` §4.4 ; `E02` CA20, S29 ; fiche, invariants 2, 5, 9 ;
+D103. La forme sûre du total est `10` RG59 amendée : `pageCount` = `least(max_pages, ceil(compte / page_size))`, jamais
+un compte, absent sous k. Ce qui suit est la commande de R3d et R3e, et rien d'autre.
+
+**Contrat (`packages/contracts/src/creator-search.ts`).** R3d :
+
+```ts
+/** D103: the main topics a brand asks for, OR between them (RG17): 1 to 20 distinct codes; one code alone, the form
+ *  before RUH-R3d (an address, a stored selection request), is still read, as a list of one. */
+export const creatorSearchTopicsSchema = z.union([filterCodeSchema, filterList(filterCodeSchema, 20)]);
+/** The base of the pilot with F1 ONE code: the agent's identified view and a prefill (unchanged until Lot 5). */
+export const creatorSearchBaseFiltersSchema = z.strictObject({ F1: filterCodeSchema.optional(), /* F3 … F17 as today */ });
+/** The brand's filters (search, selection request, its reading in queue 9): the base, F1 a list (D103). */
+export const creatorSearchFiltersSchema = creatorSearchBaseFiltersSchema.extend({ F1: creatorSearchTopicsSchema.optional() });
+```
+
+`identified-creator-search.ts` : `identifiedCreatorFiltersSchema` étend et `campaignPrefillFiltersSchema` choisit dans
+`creatorSearchBaseFiltersSchema` (types du backoffice inchangés). Aucune `transform` (refusée aux réponses,
+`schema-compilers.ts`). R3e, dans la branche `results`, entre `page` et `nextPage` :
+`pageCount: z.number().int().min(1).max(CREATOR_SEARCH_PAGE_MAX)` (« the pages a brand may reach, 1 to `max_pages`;
+never a count of results »). `nextPage` reste `page + 1` tant que `page < pageCount` ; `page` peut dépasser `pageCount`
+(adresse écrite à la main, sous le plafond) : aucune carte, `nextPage` nul, état « fin des résultats » existant.
+
+**Base (une migration par ligne, numéro libre suivant ; toute la suite base).**
+- R3d : `search.check_creator_search_filters` lit F1 code seul ou liste de 1 à 20 codes distincts (le test de F3) ;
+  `search.creator_candidates` (version de `0328`, ses deux modes) : `primary_topic_code = any (<codes de F1>)`, les deux
+  formes lues ; même signature, propriétaire et droits. Inchangées : `creator_order` (ne teste que la présence de F1),
+  `request_team_selection` (passe par le contrôle), alertes (une thématique ajoutée = une facette variée).
+  Tests : OU de deux thématiques ; code seul = liste d'un ; liste vide, de 21, doublon, non-code : 22023 ; OU sous k :
+  `too_narrow` identique ; code seul de la vue identifiée encore lu ; demande de sélection à deux thématiques gardée.
+- R3e : `search.search_creators` (version de `0322`), `create or replace` à signature égale, son commentaire :
+  `'pageCount', least(v_max_pages, ceil(v_count::numeric / v_page_size))::integer` dans `results` seul.
+  Tests : 5, 12, 13, 49 (tranche 25_49 et 5), 60, 61 (5, `capReached` en page 5) ; page 4 de 3 ; `too_narrow` sans clé.
+
+**API.** R3d : aucun code hors types ; le corps validé part tel quel à la porte ; la lecture de la file 9
+(`teamSelectionRequestSchema.filters`) lit les deux formes. R3e : `doorAnswerSchema` gagne `pageCount` (entier ≥ 1),
+`searchCreators` le recopie. Mêmes routes, appels et charges (fiche, invariant 5).
+
+**Adresse.** `F1=<a>,<b>` comme F3 (codes distincts, 20 au plus, illisibles écartés) ; `F1=<a>` d'avant = liste d'un ;
+le web envoie toujours une liste. `page=n` inchangée : un saut écrit `?page=n` après la réponse (D101), un refus la
+laisse intacte. Aucune adresse neuve.
+
+**Backoffice, seule exception (R3d).** `apps/backoffice/src/components/team-selection-view.ts` (`criteriaTexts`) : F1
+code ou liste, un texte par thématique dans l'ordre servi ; sans quoi la file 9 tombe sur une demande à deux
+thématiques (RG61 : tous les critères). Ni jumeau, ni autre fichier ; vue identifiée et pré-remplissage à un code.
+
+**Web.** R3d : `ux-recette-3.md` §5, F1 normalisée en liste en un seul point (`creator-search-view.ts`). R3e : §3 ;
+aucun compte déduit de `pageCount`.
+
 ## Contrôles communs
 
 `pnpm check:fast` ; spec `brand-creator-search` (et `brand-creator-shortlists` si la carte change) ; base touchée : `test:db` du domaine ; planchers relevés, jamais baissés ; axe 0 à 375 et 1 440 px ; aucun montant, aucune identité (D45, D46, D48, D78) ; clés de texte FR et EN. Les textes neufs sont ceux de `ux-recette-3.md` ; si un texte réglementaire gelé change, le consigner dans le corps du commit.

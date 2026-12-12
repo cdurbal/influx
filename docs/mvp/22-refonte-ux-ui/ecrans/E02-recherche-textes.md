@@ -35,7 +35,7 @@ Clés dans `apps/web/src/locales/{fr,en}/creator-search.json` (espace `creatorSe
 | S24 | Profil vérifié | à écrire (expert-marketing) | nouvelle (X2) |
 | S27 | {réseau} · {tranche} abonnés | à écrire (expert-marketing) | nouvelle ; tranche courte : voir E02-Q4 |
 | S28 | Proposé car | Suggested because | `reasons.title` ; raisons : `reason.*` |
-| S29 | Page 1 sur 2 | — | interdit (E02-Q1) ; existante : `results.page` « Page {page} » |
+| S29 | Page 1 sur 2 | — | interdit (E02-Q1) ; existante : `results.page` « Page {page} » ; *rétabli par D103 : `results.pageOf` (`jalons/ruh/ux-recette-3.md` §3)* |
 | S29 | Page suivante ; Pages de résultats | Next page ; Pages of results | `results.next`, `results.pager` |
 | S31 | Recherche en cours… | Searching… | `results.loading` |
 | S32 | Votre recherche est trop précise pour être affichée. | Your search is too narrow to be displayed. | `tooNarrow.title` |

@@ -1247,3 +1247,24 @@
 **Conséquences** : annule pour ces trois points D101 (2) (« pastille tirée de l'alias et « Sur INFLUXX depuis » retirées », « « Profil vérifié » jamais écrit ») ; touche `08` RG4, RG6, RG13, D34, D45, D46, `06a` RU-02 et RU-07 ; `17` §7.1 règle 2 et le paragraphe `RUH-00` ; `22-refonte-ux-ui/06b` §7 (lignes du 2026-12-10 « badge, S03 et E15-S08 », « Profil vérifié », « pastille et ancienneté » annulées) ; RU-09 non touchée (le gris du décor relève de la ligne 09)
 
 **Échéance** : jalon RUH, ligne 09b ; revue R avant `production`
+
+## D103 — Lot 3bis, jalon RUH : recette n° 3, thématiques principales multiples et nombre de pages
+
+**Sujet** : deux retours de la recette n° 3 du fondateur sur `/fr/createurs` où sa volonté prime sur la maquette et sur `10` : choisir plusieurs thématiques à la fois, et voir le nombre de pages en atteignant directement les pages lointaines ; plus la question de fond qu'il délègue : un nombre de pages croisé avec la tranche peut fixer un compte exact en bord de tranche (49)
+
+**Arbitre** : fondateur (la demande) ; règles, forme du total, contrat : `product-owner` (ligne R3a, grille `matching-spec` A2, A5, A8, A9) ; `expert-cybersecurite` relit à la clôture (C)
+
+**Statut** : **Tranchée le 2026-12-12** (fondateur, `jalons/ruh/recette-fondateur-3.md`, mot pour mot : « Le nombre de pages doit être indiqué lorsqu'on navigue en bas de la recherche et on doit pouvoir atteindre facilement les pages lointaines sans cliquer indéfiniment sur « page suivante » », « on doit pouvoir sélectionner plusieurs thématiques à la fois » ; la forme sûre du total, « à trancher sans la renvoyer au fondateur », par R3a)
+
+**Énoncé** :
+(1) **Thématiques multiples** : F1 se choisit à plusieurs, OU entre les valeurs (`10` RG17) ; la thématique principale du créateur reste unique (`07`) ; l'entrée lit une liste de 1 à 20 codes distincts ou un code seul (la forme d'avant), l'adresse `F1=a,b` comme F3 et `F1=a` d'avant ; la vue commerciale identifiée et le pré-remplissage gardent un code jusqu'au Lot 5, le moteur lisant les deux formes (RG71)
+(2) **Nombre de pages** : `pageCount` = `least(max_pages, ceil(compte / page_size))`, calculé par la porte de la base, servi dans l'état `results` seul, champ additif (D93) ; « Page {page} sur {total} », tous les numéros, saut direct ; chaque page reste une recherche du seau et du journal
+(3) **Forme sûre, jamais un compte** : aucun total ni compte servi ou affiché, la tranche reste le seul décompte (RG59) ; plafonné, `pageCount` ne dit rien au-delà des 60 servis (il vaut `max_pages` dès 49 aux valeurs de départ), ni des exclusions silencieuses (RG31) ; en deçà, il ne dit que ce que la liste servie montre déjà (49 = tranche 25-49 et 5 pages = la carte unique de la page 5) ; écartés : total exact, pages tirées de la tranche, `pageCount` masqué au bord
+(4) **Seuil k intact** : `k_anonymity_threshold` (RG57) et les seuils de D38 (30, 5 par thématique) inchangés ; sous k, ni tranche ni nombre de pages (CA35) ; le OU élargit, sans nouvelle attaque (celle du OU existe pour F3, F4, F8, F11, F17)
+(5) **Réalisation** : R3d, F1 en liste (contrat, base, adresse, cases à cocher ; une migration de `check_creator_search_filters` et `creator_candidates` ; lecture de la file 9 dans `team-selection-view.ts`, seul fichier de `apps/backoffice/src`) ; R3e, `pageCount` (une migration de `search_creators`, contrat, API, `ResultsPager`) ; détail : `jalons/ruh/recette-fondateur-3.md` § Arbitrage R3a
+
+**Ce qui reste ouvert** : le choix multiple dans l'écran de l'agent (Lot 5) ; relecture `expert-cybersecurite` de (3) à la clôture de RUH et I-4 des commits R3d et R3e
+
+**Conséquences** : amende D101 (1) (« « Page {n} » sans total ») ; `10` F1 (RG12), RG59, RG63, CA9.1, CA36.1, CA41.1 ; `17` §4.4 ; `22-refonte-ux-ui/ecrans/E02-recherche.md` CA20, `E02-recherche-textes.md` S29 ; fiche RUH, invariants 2, 5 et 9 ; `CLAUDE.md` §9 à amender par l'agent principal sur accord du fondateur
+
+**Échéance** : jalon RUH, lignes R3d et R3e

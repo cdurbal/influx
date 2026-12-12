@@ -163,6 +163,7 @@ Animations propres : cœur `scale` 1,2 puis 1, `duration-base` (200 ms), `ease-s
 - **E02.1-CA18** La tranche d'abonnés vient de `audienceBand` ; aucun chiffre exact, pseudo, URL, montant ni score dans le DOM ni la réponse.
 - **E02.1-CA19** Le texte complet de « Proposé car » reste dans l'arbre d'accessibilité quand il est coupé.
 - **E02.1-CA20** Le pied offre page précédente et suivante, sans total, et n'est pas un second `nav` (U55).
+  *Amendé par D103 : « Page {page} sur {total} » et tous les numéros (`jalons/ruh/ux-recette-3.md` §3).*
 - **E02.1-CA21** Les squelettes ont la taille des cartes : aucun saut de mise en page à l'arrivée des résultats.
 - **E02.1-CA22** L'écran sous le seuil est identique pour 0 et 4 résultats, sans tranche ni carte ; les élargissements suivent `WIDENING_ORDER`.
 - **E02.1-CA23** À 375 px, aucun texte de la barre fixe n'en recouvre un autre, en FR et en EN.

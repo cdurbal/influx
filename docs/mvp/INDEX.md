@@ -335,30 +335,30 @@
 | 1451 | 24 | Hors périmètre | RG22–RG82 |
 | 1475 | 21 | Questions ouvertes | RG6–RG84 |
 
-## 10-recherche-createurs-anonymisee.md (~35k tokens)
+## 10-recherche-createurs-anonymisee.md (~36k tokens)
 
 | Ligne | Lignes | Section | RG citées |
 |---|---|---|---|
 | 56 | 23 | Besoin |  |
 | 79 | 17 | Acteurs | RG105 |
 | 96 | 54 | User stories |  |
-| 150 | 792 | Règles de gestion | RG1–RG117 |
+| 150 | 826 | Règles de gestion | RG1–RG117 |
 | 152 | 52 | ↳ A — Périmètre, ouverture de la recherche et principes | RG1–RG105 |
-| 204 | 152 | ↳ B — Les facettes | RG6–RG117 |
-| 356 | 59 | ↳ C — Exclusions automatiques | RG3–RG84 |
-| 415 | 102 | ↳ D — Tri par défaut, explication et cas froid | RG14–RG73 |
-| 517 | 114 | ↳ E — La carte anonyme et les deux actions | RG15–RG113 |
-| 631 | 54 | ↳ F — Seuil de k-anonymat et porte de sortie commerciale | RG52–RG78 |
-| 685 | 73 | ↳ G — Garde-fous anti-ré-identification et anti-aspiration | RG6–RG79 |
-| 758 | 61 | ↳ H — La vue commerciale identifiée | RG16–RG78 |
-| 819 | 36 | ↳ I — La règle d'implémentation, écrite noir sur blanc | RG22–RG82 |
-| 855 | 51 | ↳ J — Intervention humaine, mesure et évolution | RG11–RG88 |
-| 906 | 36 | ↳ K — Messages affichés (français et anglais) | RG41–RG89 |
-| 942 | 115 | Cas limites | RG1–RG92 |
-| 1057 | 281 | Critères d'acceptation | RG12–RG117 |
-| 1338 | 62 | Impacts | RG2–RG89 |
-| 1400 | 19 | Hors périmètre | RG6–RG105 |
-| 1419 | 26 | Questions ouvertes | RG1–RG86 |
+| 204 | 162 | ↳ B — Les facettes | RG6–RG117 |
+| 366 | 59 | ↳ C — Exclusions automatiques | RG3–RG84 |
+| 425 | 102 | ↳ D — Tri par défaut, explication et cas froid | RG14–RG73 |
+| 527 | 114 | ↳ E — La carte anonyme et les deux actions | RG15–RG113 |
+| 641 | 71 | ↳ F — Seuil de k-anonymat et porte de sortie commerciale | RG31–RG78 |
+| 712 | 80 | ↳ G — Garde-fous anti-ré-identification et anti-aspiration | RG6–RG79 |
+| 792 | 61 | ↳ H — La vue commerciale identifiée | RG16–RG78 |
+| 853 | 36 | ↳ I — La règle d'implémentation, écrite noir sur blanc | RG22–RG82 |
+| 889 | 51 | ↳ J — Intervention humaine, mesure et évolution | RG11–RG88 |
+| 940 | 36 | ↳ K — Messages affichés (français et anglais) | RG41–RG89 |
+| 976 | 115 | Cas limites | RG1–RG92 |
+| 1091 | 293 | Critères d'acceptation | RG12–RG117 |
+| 1384 | 62 | Impacts | RG2–RG89 |
+| 1446 | 19 | Hors périmètre | RG6–RG105 |
+| 1465 | 26 | Questions ouvertes | RG1–RG86 |
 
 ## 11-recherche-campagnes-et-candidature.md (~30k tokens)
 
@@ -557,31 +557,31 @@
 | 71 | 54 | 1. Cadrage : populations, tâches, enseignements du benchmark | RG2–RG117 |
 | 125 | 221 | 2. Architecture de l'information des deux espaces | RG1–RG140 |
 | 346 | 296 | 3. Le parcours d'inscription et de connexion | RG2–RG140 |
-| 642 | 730 | 4. Espace marque | RG1–RG116 |
+| 642 | 737 | 4. Espace marque | RG1–RG116 |
 | 649 | 52 | ↳ 4.1 M1 — Accueil marque | RG4–RG101 |
 | 701 | 146 | ↳ 4.2 M2 — Profil marque : complétion progressive et couches visibles | RG2–RG102 |
 | 847 | 121 | ↳ 4.3 M3 — Créer une campagne : 8 blocs, 5 étapes, un brouillon permanent | RG4–RG110 |
-| 968 | 132 | ↳ 4.4 M4 — Recherche de créateurs anonymisée | RG1–RG65 |
-| 1100 | 57 | ↳ 4.5 M5 — Demander une mise en relation | RG15–RG116 |
-| 1157 | 56 | ↳ 4.6 M6 — Suivi des demandes et des mises en relation | RG73–RG111 |
-| 1213 | 95 | ↳ 4.7 M7 — La conversation à trois (spécification commune, vocabulaire par rôle) | RG7–RG104 |
-| 1308 | 34 | ↳ 4.8 M8 — Le canal de documents | RG65–RG74 |
-| 1342 | 30 | ↳ 4.9 Les autres écrans de l'espace marque | RG3–RG102 |
-| 1372 | 643 | 5. Espace créateur | RG1–RG117 |
-| 1383 | 56 | ↳ 5.1 C1 — Accueil créateur | RG4–RG99 |
-| 1439 | 133 | ↳ 5.2 C2 — Profil créateur : sept blocs, trois couches, une complétude honnête | RG8–RG112 |
-| 1572 | 107 | ↳ 5.3 C3 — Réseaux, preuves et badges | RG1–RG117 |
-| 1679 | 70 | ↳ 5.4 C4 — Mon offre et mes tarifs : l'écran de la transparence financière | RG22–RG73 |
-| 1749 | 68 | ↳ 5.5 C5 — Le fil des campagnes | RG15–RG60 |
-| 1817 | 119 | ↳ 5.6 C6 et C7 — Fiche de campagne et candidature | RG4–RG81 |
-| 1936 | 56 | ↳ 5.7 C8 — Mes candidatures : les huit états | RG67–RG78 |
-| 1992 | 23 | ↳ 5.8 C9 — Conversation, et les autres écrans créateur | RG5–RG102 |
-| 2015 | 186 | 6. Écrans transverses | RG14–RG143 |
-| 2201 | 273 | 7. Les deux écrans qui portent la valeur et le risque | RG4–RG113 |
-| 2474 | 105 | 8. Tokens |  |
-| 2579 | 36 | 9. Écarts et manques constatés | RG2–RG112 |
-| 2615 | 46 | 10. Ce qui reste à valider | RG6–RG109 |
-| 2661 | 51 | 11. Récapitulatif des écrans spécifiés |  |
+| 968 | 139 | ↳ 4.4 M4 — Recherche de créateurs anonymisée | RG1–RG65 |
+| 1107 | 57 | ↳ 4.5 M5 — Demander une mise en relation | RG15–RG116 |
+| 1164 | 56 | ↳ 4.6 M6 — Suivi des demandes et des mises en relation | RG73–RG111 |
+| 1220 | 95 | ↳ 4.7 M7 — La conversation à trois (spécification commune, vocabulaire par rôle) | RG7–RG104 |
+| 1315 | 34 | ↳ 4.8 M8 — Le canal de documents | RG65–RG74 |
+| 1349 | 30 | ↳ 4.9 Les autres écrans de l'espace marque | RG3–RG102 |
+| 1379 | 643 | 5. Espace créateur | RG1–RG117 |
+| 1390 | 56 | ↳ 5.1 C1 — Accueil créateur | RG4–RG99 |
+| 1446 | 133 | ↳ 5.2 C2 — Profil créateur : sept blocs, trois couches, une complétude honnête | RG8–RG112 |
+| 1579 | 107 | ↳ 5.3 C3 — Réseaux, preuves et badges | RG1–RG117 |
+| 1686 | 70 | ↳ 5.4 C4 — Mon offre et mes tarifs : l'écran de la transparence financière | RG22–RG73 |
+| 1756 | 68 | ↳ 5.5 C5 — Le fil des campagnes | RG15–RG60 |
+| 1824 | 119 | ↳ 5.6 C6 et C7 — Fiche de campagne et candidature | RG4–RG81 |
+| 1943 | 56 | ↳ 5.7 C8 — Mes candidatures : les huit états | RG67–RG78 |
+| 1999 | 23 | ↳ 5.8 C9 — Conversation, et les autres écrans créateur | RG5–RG102 |
+| 2022 | 186 | 6. Écrans transverses | RG14–RG143 |
+| 2208 | 273 | 7. Les deux écrans qui portent la valeur et le risque | RG4–RG113 |
+| 2481 | 105 | 8. Tokens |  |
+| 2586 | 36 | 9. Écarts et manques constatés | RG2–RG112 |
+| 2622 | 46 | 10. Ce qui reste à valider | RG6–RG109 |
+| 2668 | 51 | 11. Récapitulatif des écrans spécifiés |  |
 
 ## 17b-parcours-et-ecrans-backoffice.md (~64k tokens)
 

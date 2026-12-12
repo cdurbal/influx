@@ -1054,6 +1054,13 @@ le sous-menu de « Créateurs » (D74) : créer, renommer, rattacher à une camp
 
 **Amendé par `RUH-00` (D101, F0 Q4 et Q8, E02-Q2, Q7, Q8, Q12).** (1) **Un geste d'application = une recherche** du seau (`10` RG64) : la pastille rapide, le retrait d'un critère, le tri, la page et la campagne en sont ; le dialogue de filtres applique ses critères **ensemble** par « Voir les résultats ». « Aucun critère ne lance la sienne » ne vaut plus que pour les contrôles du dialogue. Recherche d'abord, adresse ensuite ; plafond atteint (état ③) : adresse inchangée, pastille ou critère à son état d'avant, deux clics identiques sans double appel, aucun réessai seul. (2) La pagination dit « Page {n} », **sans total** (RG59) ; six squelettes de carte au chargement. (3) La ligne d'explication « critères, pas de recherche libre » (`10` RG6) et `page.explain` vont **dans le dialogue de filtres**, visibles à l'ouverture, jamais en `title`. (4) La **carte est résumée** (`10` RG47 amendée, §7.1) : le profil porte le détail ; **3 visuels au plus** sur la carte, le 2e et le 3e lus au premier geste sur son carrousel ; un cœur ajoute à la **sélection active** (celle de `list=` de l'adresse, sinon la plus récente) ; la barre de sélection nomme la liste, dit son compte et mène à « Voir ». (5) La vigilance servie est une ligne sous les raisons, à toute largeur ; « Profil récent » est l'étiquette de la photo.
 
+**Amendé par `RUH-R3a` (D103, recette n° 3 du fondateur, 2026-12-12).** (1) La pagination dit « Page {page} sur
+{total} » (`pageCount`, `10` RG59 amendée), offre **tous les numéros** et le saut direct (RG63 amendée), chaque page une
+recherche ; jamais un nombre de résultats. Annule « sans total » du paragraphe L3F ci-dessus et du (2) de `RUH-00`.
+(2) La thématique principale se choisit **à plusieurs**, en cases à cocher (OU, `10` F1 amendée) ; « Thématique »,
+« Réseaux » et « Tranche d'audience » n'ouvrent que leur groupe, « Filtres » le formulaire entier. Forme :
+`jalons/ruh/ux-recette-3.md` §3 et §5.
+
 **Les trois états spécifiques de cette recherche** — ce sont eux qui font ou défont l'écran.
 
 ```
