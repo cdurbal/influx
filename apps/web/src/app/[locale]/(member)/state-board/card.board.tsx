@@ -46,8 +46,8 @@ const TEXTS = {
     previous: "Visuel précédent",
     next: "Visuel suivant",
   }),
-  add: (alias: string) => `Ajouter ${alias} à Ma sélection`,
-  remove: (alias: string) => `Retirer ${alias} de Ma sélection`,
+  // a constant name: `aria-pressed` alone says whether the creator is in the selection
+  selection: (alias: string) => `Ma sélection : ${alias}`,
   visual: (index: number, count: number, alias: string) =>
     `Visuel ${index} sur ${count} du portfolio de ${alias} : une cuisine, un plat de saison`,
   verified: { label: "Vérifié · Instagram", date: "12 novembre 2026" },
@@ -163,7 +163,7 @@ function SearchCell() {
             lines={lines}
             why={<Why />}
             saved={held}
-            saveLabel={held ? TEXTS.remove(alias) : TEXTS.add(alias)}
+            saveLabel={TEXTS.selection(alias)}
             onToggleSave={() => toggle(alias)}
           />
         );
@@ -185,7 +185,7 @@ function ShortlistCell() {
         lines={TEXTS.linesTwo}
         saved
         leaving={leaving}
-        saveLabel={TEXTS.remove(TEXTS.aliasShortlist)}
+        saveLabel={TEXTS.selection(TEXTS.aliasShortlist)}
         onToggleSave={() => setLeaving(true)}
         note={
           <>
@@ -238,7 +238,7 @@ export function CardBoard() {
             badge={{ label: TEXTS.badgeNew, tone: "dark" }}
             name={TEXTS.aliasLight}
             lines={TEXTS.linesOne}
-            saveLabel={TEXTS.add(TEXTS.aliasLight)}
+            saveLabel={TEXTS.selection(TEXTS.aliasLight)}
             onToggleSave={noop}
           />
         </BoardState>
@@ -256,7 +256,7 @@ export function CardBoard() {
             name={TEXTS.aliasSaving}
             lines={TEXTS.linesOne}
             saving
-            saveLabel={TEXTS.add(TEXTS.aliasSaving)}
+            saveLabel={TEXTS.selection(TEXTS.aliasSaving)}
             onToggleSave={noop}
           />
         </BoardState>
@@ -274,7 +274,7 @@ export function CardBoard() {
             name={TEXTS.aliasRefused}
             lines={TEXTS.linesOne}
             refusal={TEXTS.refusal}
-            saveLabel={TEXTS.add(TEXTS.aliasRefused)}
+            saveLabel={TEXTS.selection(TEXTS.aliasRefused)}
             onToggleSave={noop}
           />
         </BoardState>
@@ -291,7 +291,7 @@ export function CardBoard() {
             carousel={TEXTS.carousel(TEXTS.aliasEmpty)}
             name={TEXTS.aliasEmpty}
             lines={TEXTS.linesOne}
-            saveLabel={TEXTS.add(TEXTS.aliasEmpty)}
+            saveLabel={TEXTS.selection(TEXTS.aliasEmpty)}
             onToggleSave={noop}
           />
           <PhotoCard
@@ -301,7 +301,7 @@ export function CardBoard() {
             carousel={TEXTS.carousel(TEXTS.aliasPending)}
             name={TEXTS.aliasPending}
             lines={TEXTS.linesTwo}
-            saveLabel={TEXTS.add(TEXTS.aliasPending)}
+            saveLabel={TEXTS.selection(TEXTS.aliasPending)}
             onToggleSave={noop}
           />
         </BoardState>

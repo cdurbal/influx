@@ -109,8 +109,7 @@
   "card": {
     "network": "{network} · {band} followers",
     "visual": "Visual {n} of {total} from the portfolio of Profile {alias}",
-    "addToSelection": "Add Profile {alias} to my selection",
-    "removeFromSelection": "Remove Profile {alias} from my selection",
+    "selectionName": "My selection: Profile {alias}",
     "previousVisual": "Previous visual",
     "nextVisual": "Next visual",
     "recentProfile": "Recent profile"

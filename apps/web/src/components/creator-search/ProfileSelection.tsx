@@ -134,7 +134,6 @@ export function ProfileSelectionBox(props: ProfileSelectionProps) {
       <Button
         variant={toggle.held ? "secondary" : "primary"}
         block
-        pressed={toggle.held}
         aria-disabled={toggle.busy || toggle.waiting}
         aria-describedby={refusalIdOf(toggle, "box", refusalId)}
         icon={<SelectionHeart held={toggle.held} />}

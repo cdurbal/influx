@@ -950,11 +950,8 @@ function ResultCard({
         }
         saved={held}
         onToggleSave={() => void press()}
-        saveLabel={
-          held
-            ? t("card.removeFromSelection", { alias })
-            : t("card.addToSelection", { alias })
-        }
+        // a constant name: `aria-pressed` alone says whether the creator is in the selection (WCAG 4.1.2)
+        saveLabel={t("card.selectionName", { alias })}
         saving={busy || waiting}
         refusal={
           failure === null ? undefined : t(`shortlist.refusal.${failure}`)

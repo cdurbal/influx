@@ -109,8 +109,7 @@
   "card": {
     "network": "{network} · {band} abonnés",
     "visual": "Visuel {n} sur {total} du portfolio de Profil {alias}",
-    "addToSelection": "Ajouter Profil {alias} à ma sélection",
-    "removeFromSelection": "Retirer Profil {alias} de ma sélection",
+    "selectionName": "Ma sélection : Profil {alias}",
     "previousVisual": "Visuel précédent",
     "nextVisual": "Visuel suivant",
     "recentProfile": "Profil récent"

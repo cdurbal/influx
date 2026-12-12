@@ -50,7 +50,7 @@ function photoCard(props: Partial<PhotoCardProps> = {}) {
       media: MEDIA,
       name: "Profile 93JMS4",
       lines: ["Seasonal plant cooking", "Cooking · Family · Belgium"],
-      saveLabel: "Add Profile 93JMS4 to My selection",
+      saveLabel: "My selection: Profile 93JMS4",
       onToggleSave: noop,
       ...props,
     } as PhotoCardProps),
@@ -109,14 +109,14 @@ describe("RUB-T9: the photo card (C31)", () => {
   it("presses a heart named by the screen, filled in primary text once saved with its transparent contour, never green, and that does not pop at its first drawing", () => {
     const idle = photoCard();
     expect(idle).toMatch(
-      /<button type="button" aria-pressed="false" aria-label="Add Profile 93JMS4 to My selection" data-photo-heart=""/,
+      /<button type="button" aria-pressed="false" aria-label="My selection: Profile 93JMS4" data-photo-heart=""/,
     );
     const saved = photoCard({
       saved: true,
-      saveLabel: "Remove Profile 93JMS4 from My selection",
+      saveLabel: "My selection: Profile 93JMS4",
     });
     expect(saved).toMatch(
-      /<button type="button" aria-pressed="true" aria-label="Remove Profile 93JMS4 from My selection"/,
+      /<button type="button" aria-pressed="true" aria-label="My selection: Profile 93JMS4"/,
     );
     expect(saved).not.toContain("data-pop");
     expect(photoHeartIconClasses(false, false)).toContain(

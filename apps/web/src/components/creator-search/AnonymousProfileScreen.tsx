@@ -55,6 +55,7 @@ import {
   PROFILE_HEAD_CLASSES,
   PROFILE_LINE_ICON_CLASSES,
   PROFILE_SAVE_CLASSES,
+  PROFILE_SAVE_HELD_CLASSES,
   PROFILE_SCREEN_CLASSES,
   SEARCH_PAGE_CLASSES,
 } from "./creator-search-classes";
@@ -369,7 +370,9 @@ function OpenedProfileView({
               <div className={PROFILE_SAVE_CLASSES}>
                 <ActionLink
                   variant="save"
-                  pressed={toggle.held}
+                  className={
+                    toggle.held ? PROFILE_SAVE_HELD_CLASSES : undefined
+                  }
                   aria-disabled={toggle.busy || toggle.waiting}
                   aria-describedby={refusalIdOf(toggle, "title", saveRefusalId)}
                   data-add-to-selection-mirror={alias}
@@ -437,7 +440,6 @@ function OpenedProfileView({
         action={
           <Button
             size="bar"
-            pressed={toggle.held}
             aria-disabled={toggle.busy || toggle.waiting}
             aria-describedby={refusalIdOf(toggle, "bar", barRefusalId)}
             icon={<SelectionHeart held={toggle.held} />}

@@ -143,6 +143,12 @@ export const PROFILE_SCREEN_CLASSES = cn(
 /** « Ajouter à ma sélection » beside the title (S05): from 768 px; below, the bar S42 holds the gesture. */
 export const PROFILE_SAVE_CLASSES = "flex flex-col gap-2 max-md:hidden";
 
+/**
+ * The heart of that link, filled once the creator is in the list: the link carries no `aria-pressed` (its name is the
+ * verb that changes, WCAG 4.1.2), so the fill follows the state of the screen, not the attribute.
+ */
+export const PROFILE_SAVE_HELD_CLASSES = "[&>svg]:fill-current";
+
 /** S19: its icon of 16 px and 12 px of secondary text. */
 export const PROFILE_NOT_A_SCORE_CLASSES =
   "flex items-start gap-2 text-xs text-text-secondary";

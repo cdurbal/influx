@@ -407,9 +407,11 @@ test("L3F-E2: a brand opens a profile: the card whole, three visuals, the region
     await page.keyboard.press("Enter");
     const add = profile.locator("[data-add-to-selection]");
     await expect(add).toHaveAttribute("data-held", "yes");
-    await expect(add).toHaveAttribute("aria-pressed", "true");
+    // RUH-fix-1: these buttons say their state by their changing verb, never by `aria-pressed` (WCAG 4.1.2)
+    await expect(add).not.toHaveAttribute("aria-pressed");
     await expect(add).toHaveText(copy.shortlist.remove);
-    await expect(save).toHaveAttribute("aria-pressed", "true");
+    await expect(save).not.toHaveAttribute("aria-pressed");
+    await expect(save).toHaveAttribute("data-held", "yes");
     await expect(box.locator("[data-in-list]")).toHaveText(
       `In “${copy.shortlist.defaultName}” · 1 creator`,
     );

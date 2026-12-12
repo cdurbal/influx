@@ -2058,17 +2058,13 @@ test("RUB-T9: the photo card scrolls its visuals by the keyboard and by its arro
     await next.evaluate((arrow) => getComputedStyle(arrow).visibility),
   ).toBe("hidden");
 
-  // The heart: by the mouse, then by the keyboard, its name given by the screen for its state.
+  // The heart: by the mouse, then by the keyboard, its name constant, `aria-pressed` alone saying its state (RUH-fix-1).
   const heart = card.locator("[data-photo-heart]");
   await expect(heart).toHaveAttribute("aria-pressed", "false");
-  await expect(heart).toHaveAccessibleName(
-    "Ajouter Profil 93JMS4 à Ma sélection",
-  );
+  await expect(heart).toHaveAccessibleName("Ma sélection : Profil 93JMS4");
   await heart.click();
   await expect(heart).toHaveAttribute("aria-pressed", "true");
-  await expect(heart).toHaveAccessibleName(
-    "Retirer Profil 93JMS4 de Ma sélection",
-  );
+  await expect(heart).toHaveAccessibleName("Ma sélection : Profil 93JMS4");
   await card.getByRole("link", { name: "Profil 93JMS4" }).focus();
   await page.keyboard.press("Shift+Tab");
   await expect(heart).toBeFocused();

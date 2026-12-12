@@ -83,8 +83,7 @@ Reprises sans changement, déjà gelées : `ve:verif.badge.accountVerified.label
 | `cs:selectionBar.see` | Voir | See | nouvelle | 03 · S35, vers la sélection active (Q10) |
 | `cs:request.linkShort` | Demander une sélection | Request a selection | nouvelle | 03 · S34, S35 ; `meta.request` reste le titre d'onglet |
 | `cs:card.visual` | Visuel {n} sur {total} du portfolio de Profil {alias} | Visual {n} of {total} from the portfolio of Profile {alias} | nouvelle | 03 · S18, nom de la région du carrousel (visuels en `alt=""`, Q9) |
-| `cs:card.addToSelection` | Ajouter Profil {alias} à ma sélection | Add Profile {alias} to my selection | nouvelle | 03 · S20 |
-| `cs:card.removeFromSelection` | Retirer Profil {alias} de ma sélection | Remove Profile {alias} from my selection | nouvelle | 03 · S20 |
+| `cs:card.selectionName` | Ma sélection : Profil {alias} | My selection: Profile {alias} | nouvelle | 03 · S20 (nom constant du cœur, `aria-pressed` seul porte l'état ; RUH-fix-1) |
 | `cs:card.previousVisual` | Visuel précédent | Previous visual | nouvelle | 03 · S21 |
 | `cs:card.nextVisual` | Visuel suivant | Next visual | nouvelle | 03 · S21 |
 | `cs:card.recentProfile` | Profil récent | Recent profile | nouvelle | 03 · S19, étiquette de photo (M §3) ; sans point final (EC-RUH-01-1) |
