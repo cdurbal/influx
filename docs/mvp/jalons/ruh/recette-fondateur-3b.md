@@ -22,6 +22,22 @@ Diagnostic (lecture seule, reproduit dans Chromium avec la CSS compilée) : CSS,
 
 Correctif minimal : `key={index}` à `PhotoCard.tsx:190` et pour les points à `:225` (la racine reste une `div`, le nœud est gardé, un visuel retiré change `count` et relance l'observateur), ou un `MutationObserver` dans `use-slide-in-view.ts`. **`member/ui/` est un jumeau figé** : exception écrite requise (arrêt `fondateur` posé ; ligne R3f `à valider`). Vérifier si la mosaïque du profil (C34) partage l'observateur et le même défaut. Test e2e à greffer sur `brand-creator-search.spec.ts` (~l.619) : attendre que le 1er `img` ait une source `data:image/` autre que le gif d'attente ; `track.hover()` ; `[data-photo-arrow="next"]` opacity 1 et visible ; clic ; 2e `img` chargé ; point courant à l'index 1 ; `previous` actif et, après un nouveau `track.hover()`, opacity 1 (rouge aujourd'hui).
 
+## Constat B bis : flèches du carrousel absentes sur le poste du fondateur (R3h, R3i, R3j)
+
+Le correctif R3f (`9021a5c1`) est servi par staging mais n'est pas la cause du retour du fondateur. Diagnostic en lecture seule (2026-12-12), mesuré sur staging : le poste du fondateur (Surface tactile, Brave) déclare `(hover: none)`, `(any-hover: none)`, `(pointer: coarse)`, même à la souris. Chromium headless de la CI déclare toujours `hover: hover`, donc l'e2e ne peut pas voir ce cas.
+
+- `photo-card-classes.ts:128` : `[@media(hover:none)]:hidden` met les flèches en `display: none`.
+- Le `group-hover` de Tailwind v4 est enveloppé dans `@media (hover: hover)` : la règle compilée `not-group-hover/photo:not-focus-visible:opacity-0` laisse l'opacité à 0 hors survol déclaré. Sur ce poste, tous les `hover:` Tailwind de l'application sont inertes.
+- Le reste est sain : `disabled` juste, `pointer-events` auto, rien ne recouvre les flèches, molette et glissement défilent, le clic sur la flèche ne navigue pas.
+
+Décisions du fondateur (2026-12-12) : (1) flèches révélées par le survol réel sans média query, un seul fichier `photo-card-classes.ts` et son jumeau backoffice, ajoutés à l'exception déjà accordée pour R3f ; (2) traiter aussi le survol global de l'application.
+
+**R3h (carrousel)** : remplacer au `photo-card-classes.ts:128` la classe des flèches par `opacity-0 [:hover>&]:opacity-100 focus-visible:opacity-100 disabled:invisible` (les flèches sont enfants directs de `group/photo`, `PhotoCard.tsx:287`), sans `[@media(hover:none)]:hidden` ; même texte dans le jumeau backoffice, seul autre diff de `apps/backoffice/src` avec celui de R3f, nommé au corps du commit. Test e2e, rouge avant : dans `brand-creator-search.spec.ts` (bloc R3f de RUH-T6, ~l.621-647) ajouter une passe dans `browser.newContext({ viewport: 1440x900, hasTouch: true })` (sans `isMobile`) : `track.hover()`, flèche suivante visible et opacity 1, clic, point courant 1, précédente active et opaque. Corriger l'assertion ~l.626 : `/^data:image\//` accepte le gif d'attente, exiger `not.toHaveAttribute("src", /^data:image\/gif/)` (assertion remplacée, listée au commit). Pas de flèche à l'écran sur un téléphone (iPhone 390x844) : vérifier et dire si le survol collant après un toucher les montre (EC si oui). Axe 0 à 375 et 1 440 px.
+
+**R3i (arbitrage, architecte)** : décider de la ligne globale `@custom-variant hover (&:hover);` dans la feuille Tailwind des deux fronts (web et backoffice) : effet sur tous les `hover:` existants (souris, tactile, survol collant), alternative locale, périmètre exact des fichiers, exception pour le diff backoffice, ce que les tests visuels et les planches doivent revoir. Écrire la décision (D104 si structurante, sinon EC) et le prompt exact de R3j ; aucun code.
+
+**R3j (fix)** : appliquer la décision de R3i, avec exception écrite pour les fichiers de feuille de style nommés, un test e2e en contexte `hasTouch: true` qui voit un survol de bouton ou de carte, planches `state-board` et visuels revus.
+
 ## Contrôles communs
 
 `pnpm check:fast` ; spec(s) touchées ; planchers relevés, jamais baissés ; axe 0 à 375 et 1 440 px ; aucun montant ni identité ; tests existants inchangés sauf assertion remplacée et listée au corps du commit.
