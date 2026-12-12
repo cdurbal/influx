@@ -51,5 +51,7 @@
 | R4c | recette-fondateur-4.md | fix | opus | high | dev-react-node | fait | publicationLanguages additive (langues actives) ; F8 au complet en TagPicker 20 au plus ; langues de travail FR et EN ; languageName unique au backoffice |
 | R4d | recette-fondateur-4b.md | arbitrage | opus | high | expert-ux | fait | 18 écarts ; corps commun avec la page du créateur ; campagnes par GET /v1/me/campaigns ; aucun jumeau ; F-R4d-1 à 4 au fondateur, non bloquantes |
 | R4e | recette-fondateur-4b.md | fix | opus | high | dev-react-node | fait | BrandPageContent commun page et aperçu ; publiées par GET /v1/me/campaigns ; badge court D34 en infobulle ; F-R4d-1 à 4 recommandées ; visuel non relancé |
+| R4f | recette-fondateur-4b.md | arbitrage | opus | high | product-owner | à faire | Accroche du profil marque (champ neuf, amende D96) et année « sur INFLUXX depuis » (clé additive) ; décision et prompt exact de R4g |
+| R4g | recette-fondateur-4b.md | fix | opus | high | dev-react-node | à faire | Accroche (migration, contrat, assistant, aperçu, page créateur) et année d'inscription ; prompt exact écrit par R4f |
 | F1 | F1.md | fondateur | — | — | fondateur | à faire | |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | |

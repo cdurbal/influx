@@ -118,3 +118,11 @@ Tailles (375 / 1 440) : en-tête une colonne et logo 72 px sous 640 px (déjà) 
 ## Contrôles communs
 
 `pnpm check:fast` ; spec(s) touchées ; planchers relevés, jamais baissés ; axe 0 à 375 et 1 440 px ; aucun montant ni identité ; FR/EN ; aucun texte entre parenthèses à l'écran, aucun badge de plus de 2 mots, détails en infobulle ; tests existants inchangés sauf assertion remplacée et listée au corps du commit.
+
+## Réponses du fondateur aux questions de R4d (2026-12-12)
+
+F-R4d-1 : oui, une accroche sous le nom de la marque (champ à créer). F-R4d-2 : oui, « sur INFLUXX depuis {année} » (clé additive servie). F-R4d-3 : « ce qui vous concerne » absent de l'aperçu, accord. F-R4d-4 : texte actuel de non-contact gardé (D45), accord.
+
+## Arbitrage R4f
+
+Réservé à la ligne R4f (`product-owner`, avec avis de l'`architecte` dans le même rapport si une migration est requise) : le champ « accroche » du profil de marque (longueur, FR/EN ou une seule langue, étape de l'assistant de profil, affichage dans l'aperçu et dans la page vue par le créateur, anonymat, e-mails et leads, amendement explicite de D96 « aucun champ »), la clé additive de l'année d'inscription à la lecture du profil (sur le modèle de D105), les exceptions écrites de fichiers, et le prompt exact de R4g avec ses tests (base, contrat, API, assistant, aperçu, page créateur, e2e, axe, textes FR/EN).
