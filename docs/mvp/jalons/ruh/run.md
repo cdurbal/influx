@@ -49,5 +49,7 @@
 | R4a | recette-fondateur-4.md | arbitrage | opus | high | product-owner | fait | D105 : F6 en OU (country code ou liste, 0348) ; F8 lit references.publicationLanguages (183) ; listes fixes, k intact ; prompts R4b, R4c |
 | R4b | recette-fondateur-4.md | fix | sonnet | high | dev-react-node | à faire | Pays d'audience multiples (OU), comme la thématique D103 ; prompt exact écrit par R4a |
 | R4c | recette-fondateur-4.md | fix | opus | high | dev-react-node | à faire | Toutes les langues de publication (catalogue, profil, filtre, affichage) ; prompt exact écrit par R4a |
+| R4d | recette-fondateur-4b.md | arbitrage | opus | high | expert-ux | à faire | Aperçu du profil marque (/fr/compte/profil/apercu) contre proto-marque.html : écarts, invariants heurtés, prompt exact de R4e |
+| R4e | recette-fondateur-4b.md | fix | opus | high | dev-react-node | à faire | Aperçu du profil marque identique à la maquette (la maquette est la vérité) ; prompt exact écrit par R4d |
 | F1 | F1.md | fondateur | — | — | fondateur | à faire | |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | |
