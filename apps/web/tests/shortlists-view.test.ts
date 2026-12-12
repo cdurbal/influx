@@ -740,10 +740,10 @@ function fullProfileOf(region: string | null): OpenedProfile {
           commentBand: "50_199",
           engagementBand: "3_6",
           figuresSource: "agent_observed",
-          figuresMeasuredAt: "2026-11-22T09:00:00.000Z",
+          figuresMeasuredAt: "2026-11-22",
           badges: [
-            { level: "account_verified", since: "2026-11-01T09:00:00.000Z" },
-            { level: "audience_verified", since: "2026-11-22T09:00:00.000Z" },
+            { level: "account_verified", since: "2026-11-01" },
+            { level: "audience_verified", since: "2026-11-22" },
           ],
         },
         {
@@ -838,7 +838,7 @@ describe("RUH-04: the anonymous profile, its head, gallery and figures (E02b.1, 
               badges: [
                 {
                   level: "account_verified",
-                  since: "2026-11-01T09:00:00.000Z",
+                  since: "2026-11-01",
                 },
               ],
             },

@@ -89,10 +89,10 @@ const DECLARED_LINE: CreatorProjectionNetwork = {
   commentBand: "50_199",
   engagementBand: "3_6",
   figuresSource: "declared",
-  figuresMeasuredAt: "2026-11-02T10:00:00.000Z",
+  figuresMeasuredAt: "2026-11-02",
   badges: [
-    { level: "account_verified", since: "2026-10-12T09:00:00.000Z" },
-    { level: "audience_verified", since: "2026-10-20T09:00:00.000Z" },
+    { level: "account_verified", since: "2026-10-12" },
+    { level: "audience_verified", since: "2026-10-20" },
   ],
 };
 
@@ -105,7 +105,7 @@ const OBSERVED_LINE: CreatorProjectionNetwork = {
   commentBand: "10_49",
   engagementBand: null,
   figuresSource: "agent_observed",
-  figuresMeasuredAt: "2026-10-25T10:00:00.000Z",
+  figuresMeasuredAt: "2026-10-25",
   badges: [],
 };
 

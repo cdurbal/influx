@@ -1711,6 +1711,43 @@ describe("L3E-T6 k-anonymity and the band (10 RG57 to RG59)", () => {
       outcome.markers.filter((marker) => outcome.raw.includes(marker)),
     ).toEqual([]);
   });
+
+  it("RUH-fix-7 RUHS-1 (0345): the badge and the figures of a line are dated by their UTC day, never an instant, on the brand's card and in layer A alike (SA-1)", async () => {
+    const outcome = await scenario(async (tx) => {
+      const brand = await newBrand(tx);
+      await newCreators(tx, 4);
+      const subject = await newCreator(tx);
+      await giveBadge(tx, subject);
+      // the last half hour of a UTC day, which Paris already reads as the next one
+      await tx`update verification.badges set granted_at = '2025-03-31T23:30:00Z'
+                where account_id = ${subject.id}`;
+      await tx`update profiles.creator_public_networks
+                  set figures_measured_at = '2025-03-31T23:45:00Z'
+                where account_id = ${subject.id}`;
+      const raw = await rawSearch(tx, brand, HERE);
+      const [layer] = await tx<{ layer: { lines: Row[] } | null }[]>`
+        select profiles.creator_layer_a(${subject.id}::uuid) as layer`;
+      return {
+        raw,
+        card: ((JSON.parse(raw) as Answer).cards ?? []).find(
+          (found) => found.creator.alias === subject.alias,
+        ),
+        layer: layer?.layer ?? null,
+      };
+    });
+    const dated = {
+      figuresMeasuredAt: "2025-03-31",
+      badges: [{ level: "account_verified", since: "2025-03-31" }],
+    };
+    expect(outcome.card?.creator.lines[0]).toMatchObject(dated);
+    // the preview of the creator and the anonymous view of an agent read the same function: the same day
+    expect(outcome.layer?.lines[0]).toMatchObject(dated);
+    // RUH-T2: no date of a line nor of a badge carries an hour in what a brand is served
+    expect(outcome.raw).not.toMatch(/"(since|figuresMeasuredAt)": ?"[^"]*T/);
+    for (const hour of ["23:30", "23:45", "2025-04-01"]) {
+      expect(outcome.raw, hour).not.toContain(hour);
+    }
+  });
 });
 
 describe("L3E-T6 the pages (10 RG63; TM12.2, CA41, CA42)", () => {

@@ -35,10 +35,13 @@ export type CreatorProjectionVisual = z.infer<
   typeof creatorProjectionVisualSchema
 >;
 
-/** A badge of a line, with the day it was granted (08): the level and the date, never the evidence. */
+/**
+ * A badge of a line, with the day it was granted (08): the level and the date, never the evidence. `since` is the UTC
+ * day, "YYYY-MM-DD" (0345, RUHS-1): never its instant, which would place the publication of a new profile.
+ */
 export const creatorProjectionBadgeSchema = z.strictObject({
   level: z.enum(["account_verified", "audience_verified"]),
-  since: z.iso.datetime(),
+  since: z.iso.date(),
 });
 export type CreatorProjectionBadge = z.infer<
   typeof creatorProjectionBadgeSchema
@@ -55,7 +58,8 @@ export const creatorProjectionNetworkSchema = z.strictObject({
   /** Only while an audience badge of the line holds (07 RG48, RG102): never from a declared rate. */
   engagementBand: z.string().nullable(),
   figuresSource: z.enum(CREATOR_FIGURES_SOURCES),
-  figuresMeasuredAt: z.iso.datetime().nullable(),
+  /** The UTC day of the figures, "YYYY-MM-DD" (0345, RUHS-1), never their instant; null when undated. */
+  figuresMeasuredAt: z.iso.date().nullable(),
   badges: z.array(creatorProjectionBadgeSchema),
 });
 export type CreatorProjectionNetwork = z.infer<

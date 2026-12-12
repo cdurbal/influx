@@ -253,7 +253,7 @@ describe("L2G-06 what a brand sees (07 RG16, RG84, RG104)", () => {
         commentBand: null,
         engagementBand: null,
         figuresSource: "declared",
-        figuresMeasuredAt: "2026-11-10T09:00:00.000Z",
+        figuresMeasuredAt: "2026-11-10",
         badges: [],
       },
     ],
@@ -347,6 +347,52 @@ describe("L2G-06 what a brand sees (07 RG16, RG84, RG104)", () => {
     expect(creatorProjectionBeforeSchema.safeParse(without).success).toBe(
       false,
     );
+  });
+
+  it("RUH-fix-7 RUHS-1 serves the date of the figures and of a badge by the UTC day, never an instant (0345)", () => {
+    const [network] = BEFORE.networks;
+    const withDates = (
+      figuresMeasuredAt: unknown,
+      since: unknown,
+    ): Record<string, unknown> => ({
+      ...BEFORE,
+      networks: [
+        {
+          ...network,
+          figuresMeasuredAt,
+          badges: [{ level: "account_verified", since }],
+        },
+      ],
+    });
+    expect(
+      creatorProjectionBeforeSchema.safeParse(
+        withDates("2026-11-10", "2026-11-01"),
+      ).success,
+    ).toBe(true);
+    expect(
+      creatorProjectionBeforeSchema.safeParse(withDates(null, "2026-11-01"))
+        .success,
+    ).toBe(true);
+    for (const instant of [
+      "2026-11-10T09:00:00.000Z",
+      "2026-11-10T09:00:00Z",
+      "2026-11",
+      "2026-13-01",
+      "10/11/2026",
+    ]) {
+      expect(
+        creatorProjectionBeforeSchema.safeParse(
+          withDates(instant, "2026-11-01"),
+        ).success,
+        `figuresMeasuredAt ${instant}`,
+      ).toBe(false);
+      expect(
+        creatorProjectionBeforeSchema.safeParse(
+          withDates("2026-11-10", instant),
+        ).success,
+        `since ${instant}`,
+      ).toBe(false);
+    }
   });
 
   it("RUH-09c never makes the seniority a filter, a sort nor a criterion of the search (S2 SA-2)", () => {

@@ -35,6 +35,6 @@
 | fix-4 | fix-4.md | fix | sonnet | high | testeur | fait | RUH-T5 : ajout 409, note 500, demande 429, vérifications illisibles puis Envoyer (RUHU-2 constaté) en page.route ; geste en fonction pure, 6 cas ; +1 s |
 | fix-5 | fix-5.md | fix | opus | high | testeur | fait | RUH-T8.5b par routes, 6 filtres rouges ; readEntryView inatteignable (open_request refuse avant, 0344 l. 768), gardé ; relu par cyber au re-read de fix-7 |
 | fix-6 | fix-6.md | fix | sonnet | high | testeur | fait | RUH-T6 clavier seul, de la recherche à l'ajout, galerie comprise ; RUH-T7 : liste unique no-price.ts sur les 6 écrans ; cas clavier ~7 s, budget +3 s dépassé |
-| fix-7 | fix-7.md | fix | opus | high | dev-react-node | à faire | RUHS-1 (condition de production) : since et figuresMeasuredAt au jour, migration 0345, toute la suite base ; accord du fondateur 2026-12-12 : option (a), dates au jour, affichage inchangé, date en infobulle (D95) ; I-4 |
+| fix-7 | fix-7.md | fix | opus | high | dev-react-node | fait | 0345 : since et figuresMeasuredAt au jour UTC (couche A, source unique), contrat z.iso.date(), affichage inchangé, aucune durée calculée ; I-4 à attester |
 | F1 | F1.md | fondateur | — | — | fondateur | à faire | |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | |

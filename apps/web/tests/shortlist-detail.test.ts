@@ -118,10 +118,10 @@ const MAIN_LINE = {
   commentBand: "10_49",
   engagementBand: null,
   figuresSource: "declared",
-  figuresMeasuredAt: "2026-11-01T10:00:00.000Z",
+  figuresMeasuredAt: "2026-11-01",
   badges: [
-    { level: "account_verified", since: "2026-10-01T10:00:00.000Z" },
-    { level: "audience_verified", since: "2026-11-02T10:00:00.000Z" },
+    { level: "account_verified", since: "2026-10-01" },
+    { level: "audience_verified", since: "2026-11-02" },
   ],
 };
 

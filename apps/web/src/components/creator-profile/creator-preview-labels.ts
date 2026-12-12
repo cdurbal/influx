@@ -56,7 +56,8 @@ export function previewLabelsOf(
     exclusivity: (code) => brand("exclusivity", code),
     country: (code) => regions?.of(code) ?? code,
     language: (code) => languages?.of(code) ?? code,
-    date: (iso) => dates.format(new Date(iso)),
+    // 0345 (RUHS-1): the UTC day served, read as its UTC midnight, so that no time zone moves it a day
+    date: (day) => dates.format(new Date(`${day.slice(0, 10)}T00:00:00Z`)),
     month: (yearMonth) => months.format(new Date(`${yearMonth}-01T00:00:00Z`)),
     count: (value) => numbers.format(value),
   };

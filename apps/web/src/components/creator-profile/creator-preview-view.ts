@@ -35,7 +35,8 @@ export type PreviewLabels = {
   exclusivity: (code: string) => string;
   country: (code: string) => string;
   language: (code: string) => string;
-  date: (iso: string) => string;
+  /** A day served as "YYYY-MM-DD" (0345, RUHS-1: the figures and the badges of layer A), told in UTC, long form. */
+  date: (day: string) => string;
   /** A month served as "YYYY-MM" (S2 §1), its long month and its year, told in UTC: never a day (RUH-09b). */
   month: (yearMonth: string) => string;
   count: (value: number) => string;

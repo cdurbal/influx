@@ -121,6 +121,17 @@ test("L3F-E2: a brand opens a profile: the card whole, three visuals, the region
         opens += 1;
       }
     });
+    // RUH-T2, RUHS-1 (0345): the search and the profile a brand is served, read whole
+    const served: Promise<string>[] = [];
+    page.on("response", (response) => {
+      const { pathname } = new URL(response.url());
+      if (
+        pathname.endsWith("/v1/creator-search") ||
+        pathname.endsWith(`/v1/creator-search/profiles/${visual.alias}`)
+      ) {
+        served.push(response.text().catch(() => ""));
+      }
+    });
     await open(page, `/en/creators?F6=${PROFILE_COUNTRY}`);
     const main = page.locator("main");
     const found = main.locator(`[data-search-card="${visual.alias}"]`);
@@ -357,6 +368,15 @@ test("L3F-E2: a brand opens a profile: the card whole, three visuals, the region
     for (const day of PUBLISHED_DAY) {
       expect(traces, day).not.toContain(day);
     }
+    // RUH-T2, RUHS-1 (0345): the date of the figures and of a badge reach the brand by the UTC day, never an hour
+    const bodies = await Promise.all(served);
+    expect(bodies.length).toBeGreaterThanOrEqual(2);
+    for (const body of bodies) {
+      expect(body).not.toMatch(/"(since|figuresMeasuredAt)":"[^"]*T/);
+    }
+    expect(bodies.join("\n")).toMatch(
+      /"figuresMeasuredAt":"\d{4}-\d{2}-\d{2}"/,
+    );
 
     // E02b.1-T03 below 768 px: the carousel edge to edge above the title, its counter; the mosaic hidden; nothing read
     await page.setViewportSize({ width: 375, height: 800 });

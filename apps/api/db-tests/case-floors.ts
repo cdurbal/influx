@@ -37,7 +37,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/creator-profile-parity.test.ts": 24,
   // L3F-07 (L3F-T7): the profile a brand opens and its visuals, T14, T15.2 to T15.5
   "db-tests/creator-profile-route.test.ts": 17,
-  "db-tests/creator-search-door.test.ts": 34,
+  "db-tests/creator-search-door.test.ts": 35,
   "db-tests/creator-search-order.test.ts": 18,
   "db-tests/creator-search-route.test.ts": 14,
   "db-tests/leads-campaign-reads.test.ts": 8,
