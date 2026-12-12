@@ -15,6 +15,7 @@ import type {
 } from "@influx/contracts/creator-queues";
 import { messages } from "@/messages/fr";
 import { kindWords } from "./portfolio-queue-view";
+import { languageName } from "./queue-review-facts";
 import {
   type Checked,
   type Draft,
@@ -71,11 +72,6 @@ export function entrySubtitle(view: Pick<PortfolioReviewView, "item">): string {
 }
 
 // --- The visual and its profile -----------------------------------------------------------------
-
-function languageName(code: string): string {
-  const known = messages.languages as Readonly<Record<string, string>>;
-  return known[code] ?? code;
-}
 
 export type PortfolioFact = {
   key: keyof typeof t.facts;

@@ -71,6 +71,7 @@ const PROFILE: BrandProfileResponse = {
     usageRights: [],
     countries: [],
     languages: [],
+    publicationLanguages: [],
   },
 };
 

@@ -13,6 +13,7 @@ import {
   alertLine,
   changesBetween,
   humanCode,
+  languageName,
   logoLine,
   profileFacts,
   revisionRows,
@@ -555,6 +556,14 @@ describe("what the agent reads (06 RG9, RG19; L2BS-1)", () => {
         activatedAt: null,
       }),
     ).toBe("caractéristiques indisponibles");
+  });
+
+  it("names any language, not French and English only (D105): the message, else Intl in French, else the code readable", () => {
+    expect(languageName("de")).toBe("allemand");
+    expect(languageName("fr")).toBe(messages.languages.fr);
+    expect(languageName("en")).toBe(messages.languages.en);
+    // a code the runtime cannot name stays readable, never an empty value
+    expect(languageName("zzz_unknown")).toBe("Zzz unknown");
   });
 
   it("writes the profile as validated: countries by name, a band without a headcount, the unset said", () => {

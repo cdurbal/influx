@@ -55,9 +55,36 @@ function fact(
   };
 }
 
-function languageName(code: string): string {
+/** The names of the languages in French, the language of the backoffice; null where the runtime has none. */
+const LANGUAGE_NAMES: Intl.DisplayNames | null = (() => {
+  try {
+    return new Intl.DisplayNames(["fr-FR"], {
+      type: "language",
+      fallback: "none",
+    });
+  } catch {
+    return null;
+  }
+})();
+
+/**
+ * A language of any reference code (D105: every publication language, not French and English only): the message of
+ * the backoffice first, else the name the runtime gives in French, else the code made readable. Shared by every view.
+ */
+export function languageName(code: string): string {
   const known = messages.languages as Readonly<Record<string, string>>;
-  return known[code] ?? humanCode(code);
+  const message = known[code];
+  if (message !== undefined) {
+    return message;
+  }
+  let named: string | undefined;
+  try {
+    named = LANGUAGE_NAMES?.of(code);
+  } catch {
+    // a code Intl refuses as malformed: it is shown made readable
+    named = undefined;
+  }
+  return named ?? humanCode(code);
 }
 
 function companySizeWords(band: string | null): string | null {

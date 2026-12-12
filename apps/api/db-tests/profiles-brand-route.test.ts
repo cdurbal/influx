@@ -47,6 +47,7 @@ let codes: {
   networks: string[];
   formats: string[];
   usageRights: string[];
+  publicationLanguages: string[];
 };
 
 /** What an agent writes to the team only: it must never reach the brand (D46, file.md A6). */
@@ -245,6 +246,10 @@ beforeAll(async () => {
         select code from reference.usage_rights
          where retired_at is null and code <> 'none' order by sort_order`,
     ),
+    publicationLanguages: codesOf(
+      await migration<{ code: string }[]>`
+        select code from reference.languages where is_active order by code`,
+    ),
   };
   for (const [name, list] of Object.entries(codes)) {
     if (list.length < 3) {
@@ -326,6 +331,12 @@ describe("GET /v1/me/brand-profile (06 RG2, RG57, RG61, CA1, CA2, CA14)", () => 
     );
     expect([...references.languages].sort()).toEqual(["en", "fr"]);
     expect(references.countries).toContain("FR");
+    // D105: the search filter F8 offers every active publication language, the working ones stay two
+    expect(references.publicationLanguages).toEqual(codes.publicationLanguages);
+    expect(references.publicationLanguages).toEqual(
+      expect.arrayContaining(["de", "en", "fr"]),
+    );
+    expect(references.publicationLanguages.length).toBeGreaterThan(2);
   });
 
   it("answers with the listed fields only: nothing of the account beyond its own, no social handle (CA14)", async () => {

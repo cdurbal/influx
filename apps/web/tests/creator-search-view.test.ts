@@ -21,6 +21,7 @@ import {
   previewCardOf,
   type PreviewLabels,
 } from "@/components/creator-profile/creator-preview-view";
+import { languageOptionsOf } from "@/components/creator-profile/creator-profile-options";
 import {
   addressOf,
   addressOfParams,
@@ -39,6 +40,7 @@ import {
   facetCountOf,
   filterGroupIdOf,
   initialSearchState,
+  LANGUAGES_MAX,
   listOf,
   needsAsking,
   PENDING_VISUAL_SRC,
@@ -425,6 +427,37 @@ describe("RUH-R4b: the audience countries of F6 in a list (D105; 10 F6, RG17)", 
       "FR",
     ]);
     expect(countriesOf({})).toEqual([]);
+  });
+});
+
+describe("RUH-R4c: every publication language offered to F8 (D105; 10 RG12)", () => {
+  const SERVED = ["yo", "de", "fr", "en", "pt", "ja"];
+
+  it("offers the list served whole, never filtered to French and English, named in the language of the page and sorted", () => {
+    const french = languageOptionsOf("fr", SERVED);
+    expect(french.map((option) => option.code).sort()).toEqual(
+      [...SERVED].sort(),
+    );
+    expect(french.find((option) => option.code === "de")?.label).toBe(
+      "allemand",
+    );
+    const labels = french.map((option) => option.label);
+    expect(labels).toEqual(
+      [...labels].sort((a, b) => a.localeCompare(b, "fr")),
+    );
+    const english = languageOptionsOf("en", SERVED);
+    expect(english.find((option) => option.code === "de")?.label).toBe(
+      "German",
+    );
+    expect(languageOptionsOf("fr", [])).toEqual([]);
+  });
+
+  it("reads and writes F8=de as any other language, up to the cap of the contract", () => {
+    const read = (values: Record<string, string>) =>
+      addressOf((name) => values[name]).query.filters;
+    expect(read({ F8: "de" }).F8).toEqual(["de"]);
+    expect(read({ F8: "de,yo" }).F8).toEqual(["de", "yo"]);
+    expect(LANGUAGES_MAX).toBe(20);
   });
 });
 

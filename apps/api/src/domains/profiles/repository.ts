@@ -95,7 +95,10 @@ export type ActiveReferences = {
   formats: string[];
   usageRights: string[];
   countries: string[];
+  /** The working languages (06 RG15): French and English only. */
   languages: string[];
+  /** Every active language, offered to the search filter F8 (D105); never a working language. */
+  publicationLanguages: string[];
 };
 
 const ISO_UTC = 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"';
@@ -303,7 +306,9 @@ export async function readActiveReferences(
            (select coalesce(jsonb_agg(code::text order by code), '[]'::jsonb) from reference.countries
              where is_active) as countries,
            (select coalesce(jsonb_agg(code::text order by code), '[]'::jsonb) from reference.languages
-             where is_active and code in ('fr', 'en')) as languages`);
+             where is_active and code in ('fr', 'en')) as languages,
+           (select coalesce(jsonb_agg(code::text order by code), '[]'::jsonb) from reference.languages
+             where is_active) as "publicationLanguages"`);
   const row = rows[0];
   return {
     sectors: row?.sectors ?? [],
@@ -313,6 +318,7 @@ export async function readActiveReferences(
     usageRights: row?.usageRights ?? [],
     countries: row?.countries ?? [],
     languages: row?.languages ?? [],
+    publicationLanguages: row?.publicationLanguages ?? [],
   };
 }
 

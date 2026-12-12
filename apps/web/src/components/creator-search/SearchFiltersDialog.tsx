@@ -6,7 +6,9 @@
 // the bucket of the account, so a draft never searches on its own; closing without it gives the draft up). There is
 // NO free text: a line, visible at the opening, says why (RG6). A facet the base closed never appears; the codes
 // offered are the active ones of the reference lists, the words the front's. The countries of F6 are chosen in a
-// tag picker, 20 at most (D105: 249 boxes would be unusable); the share of its audience is asked once one is chosen (M §1). The dialog holds a draft of the criteria and nothing else: the applied ones
+// tag picker, 20 at most (D105: 249 boxes would be unusable); the share of its audience is asked once one is chosen (M §1). The
+// publication languages of F8 too: every active language the base serves (`publicationLanguages`, D105), never the two
+// working languages of the brand. The dialog holds a draft of the criteria and nothing else: the applied ones
 // are the address's (creator-search-view.ts).
 import type { BrandProfileReferences } from "@influx/contracts/brand-profile";
 import type { CreatorSearchFilters } from "@influx/contracts/creator-search";
@@ -22,12 +24,14 @@ import { Notice } from "@/components/member/ui/Notice";
 import { Skeleton } from "@/components/member/ui/Skeleton";
 import { TagPicker } from "@/components/member/ui/TagPicker";
 import type { ChoiceOption } from "@/components/member/ui/choice-option";
+import { languageOptionsOf } from "@/components/creator-profile/creator-profile-options";
 import { getLocalizedCountryOptions } from "@/content/country-codes";
 import {
   AUDIENCE_BAND_CODES,
   BADGE_CODES,
   SHARE_BAND_CODES,
   COUNTRIES_MAX,
+  LANGUAGES_MAX,
   countriesOf,
   criteriaCountOf,
   criterionValueLabel,
@@ -89,7 +93,7 @@ export function SearchFiltersDialog({
 
   const options = useMemo(() => {
     const coded = (
-      facet: "F1" | "F3" | "F8" | "F11" | "F4",
+      facet: "F1" | "F3" | "F11" | "F4",
       codes: readonly string[],
     ): ChoiceOption[] =>
       codes.map((code) => ({
@@ -99,9 +103,8 @@ export function SearchFiltersDialog({
     return {
       topics: coded("F1", ready?.topics ?? []),
       networks: coded("F3", ready?.networks ?? []),
-      languages: coded("F8", ready?.languages ?? []).sort((a, b) =>
-        a.label.localeCompare(b.label, locale),
-      ),
+      // every publication language served, named in the language of the page and sorted (D105)
+      languages: languageOptionsOf(locale, ready?.publicationLanguages ?? []),
       formats: coded("F11", ready?.formats ?? []),
       audienceBands: coded("F4", AUDIENCE_BAND_CODES),
       // the audience badge says what it checks (RUH R3c, ux-recette-3 §6)
@@ -249,7 +252,28 @@ export function SearchFiltersDialog({
         />
       )}
     </div>,
-    listGroup("F8", t("facets.F8"), options.languages),
+    <TagPicker
+      key="F8"
+      name="F8"
+      label={t("facets.F8")}
+      options={options.languages}
+      value={listOf(draft, "F8")}
+      max={LANGUAGES_MAX}
+      limitText={t("filters.pickerLimit", { max: LANGUAGES_MAX })}
+      countText={t("filters.pickerCount", {
+        count: listOf(draft, "F8").length,
+        max: LANGUAGES_MAX,
+      })}
+      limitReachedText={t("filters.pickerLimitReached")}
+      addLabel={t("filters.addLanguage")}
+      listLabel={t("filters.pickerSelected")}
+      removeLabel={(label) => t("filters.pickerRemove", { label })}
+      removedText={(label) => t("filters.pickerRemoved", { label })}
+      onChange={(codes) =>
+        setDraft((previous) => withList(previous, "F8", codes))
+      }
+      className="w-full max-w-(--container-field-sm)"
+    />,
     listGroup("F11", t("facets.F11"), options.formats),
     listGroup("F17", t("facets.F17"), options.badges),
   ];

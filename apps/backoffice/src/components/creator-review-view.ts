@@ -24,7 +24,7 @@ import type {
   RejectCreatorEntryRequest,
 } from "@influx/contracts/creator-queues";
 import { messages } from "@/messages/fr";
-import { humanCode } from "./queue-review-facts";
+import { humanCode, languageName } from "./queue-review-facts";
 import {
   type Checked,
   type Draft,
@@ -69,11 +69,6 @@ export function entrySubtitle(view: OpenCreatorEntryResponse): string {
 }
 
 // --- The profile as last validated (07 RG9: the live rows are always the last validated version) -----
-
-function languageName(code: string): string {
-  const known = messages.languages as Readonly<Record<string, string>>;
-  return known[code] ?? humanCode(code);
-}
 
 function listOf(
   values: readonly string[],

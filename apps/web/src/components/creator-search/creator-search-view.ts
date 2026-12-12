@@ -103,6 +103,8 @@ const CODE_PATTERN = /^[A-Za-z0-9_]{1,64}$/;
 const LIST_MAX = 20;
 /** The countries of F6 a brand may choose (D105), the cap of the list of the contract. */
 export const COUNTRIES_MAX = LIST_MAX;
+/** The publication languages of F8 a brand may choose (D105), the cap of the list of the contract. */
+export const LANGUAGES_MAX = LIST_MAX;
 const SEPARATOR = ",";
 
 /** The legible codes of a list written in an address: distinct, plain, at most 20; none when nothing is legible. */

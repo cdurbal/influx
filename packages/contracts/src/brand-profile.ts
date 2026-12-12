@@ -351,7 +351,10 @@ export const brandProfileReferencesSchema = z.strictObject({
   formats: z.array(z.string()),
   usageRights: z.array(z.string()),
   countries: z.array(z.string()),
+  /** The working languages (06 RG15): French and English only. */
   languages: z.array(z.string()),
+  /** Every active language, offered to the creator search filter F8 (D105); additive key. */
+  publicationLanguages: z.array(z.string()),
 });
 export type BrandProfileReferences = z.infer<
   typeof brandProfileReferencesSchema

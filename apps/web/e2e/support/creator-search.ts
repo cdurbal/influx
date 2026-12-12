@@ -99,6 +99,8 @@ export type CreatorSpec = {
   region?: string;
   bio?: string;
   publishedAt?: string;
+  /** The one publication language, `fr` unless said (RUH-R4c: any active language). */
+  language?: string;
 };
 
 /**
@@ -135,7 +137,7 @@ async function makeSearchable(
     values (${lineId}, ${accountId}, 0, ${country}, 83)`;
   await tx`
     insert into profiles.creator_publication_languages (account_id, slot, language_code)
-    values (${accountId}, 1, 'fr')`;
+    values (${accountId}, 1, ${spec.language ?? "fr"})`;
   await tx`
     insert into profiles.creator_formats (account_id, format_code)
     values (${accountId}, 'instagram_reel')`;

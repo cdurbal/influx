@@ -21,7 +21,7 @@ import {
   type RejectCampaignEntryRequest,
 } from "@influx/contracts/campaign-review";
 import { messages } from "@/messages/fr";
-import { humanCode } from "./queue-review-facts";
+import { humanCode, languageName } from "./queue-review-facts";
 import type { Banner } from "./queue-review-view";
 import type { ClaimedMode } from "./claimed-entry-view";
 import {
@@ -122,11 +122,6 @@ function fact(
     value: value === null || value.trim() === "" ? t.unset : value,
     multiline,
   };
-}
-
-function languageName(code: string): string {
-  const known = messages.languages as Readonly<Record<string, string>>;
-  return known[code] ?? humanCode(code);
 }
 
 function listOf(

@@ -364,9 +364,14 @@ test("RUH-R4b: several audience countries are one OR in the address, chosen in t
     const dialog = page.getByRole("dialog", { name: copy.filters.open });
     const picker = dialog.getByLabel(copy.facets.F6, { exact: true });
     await expect(picker).toBeVisible();
-    await expect(
-      dialog.getByText(copy.filters.pickerLimit.replace("{max}", "20")),
-    ).toBeVisible();
+    // the cap is the help of the picker itself (RUH-R4c: the languages picker says the same sentence)
+    await expect(picker).toHaveAccessibleDescription(
+      new RegExp(
+        copy.filters.pickerLimit
+          .replace("{max}", "20")
+          .replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+      ),
+    );
     await picker.selectOption(OTHER_COUNTRY);
     await expect(
       dialog.getByRole("list", { name: copy.filters.pickerSelected }),
@@ -397,6 +402,54 @@ test("RUH-R4b: several audience countries are one OR in the address, chosen in t
     // an address lists the countries as written: both are read, in that order
     await open(page, `/en/creators?F6=${OTHER_COUNTRY},${SEARCH_COUNTRY}`);
     await expect(cards).toHaveCount(8);
+  });
+});
+
+test("RUH-R4c: every publication language is offered to the brand, named in the language of the page (D105), in French at 1 440 px", async ({
+  page,
+}) => {
+  const copy = frCreatorSearch;
+  await page.setViewportSize({ width: 1440, height: 900 });
+  // six creators publishing in German, one in French: German alone holds above k
+  const creators = await seedSearchableCreators([
+    ...SIX.map((spec) => ({ ...spec, language: "de" })),
+    { topic: "pets", language: "fr" },
+  ]);
+  const french = creators.at(-1)?.alias ?? "";
+  await withSearchSwitch("open", async () => {
+    await signedInBrand(page, "fr");
+    await open(page, `/fr/createurs?F6=${SEARCH_COUNTRY}`);
+    const main = page.locator("main");
+    const cards = main.locator("[data-search-card]");
+    await expect(cards).toHaveCount(7);
+    // « Filtres » holds the languages in a picker: every active language, not French and English only
+    await main.getByRole("button", { name: /^Filtres/ }).click();
+    const dialog = page.getByRole("dialog", { name: copy.filters.open });
+    const picker = dialog.getByLabel(copy.facets.F8, { exact: true });
+    await expect(picker).toBeVisible();
+    expect(await picker.locator("option").count()).toBeGreaterThan(20);
+    await picker.selectOption({ label: "allemand" });
+    // one list of choices per picker: the country of the address, then the language chosen
+    const chosen = dialog.getByRole("list", {
+      name: copy.filters.pickerSelected,
+    });
+    await expect(chosen).toHaveCount(2);
+    await expect(chosen.filter({ hasText: "allemand" })).toHaveCount(1);
+    await expect(
+      picker.locator("option", { hasText: /^allemand$/ }),
+    ).toHaveCount(0);
+    await expectNoAxeViolation(page, "the languages dialog, fr, 1440", {
+      wcag22: true,
+    });
+    await dialog.getByRole("button", { name: copy.filters.apply }).click();
+    await expect(page).toHaveURL(
+      new RegExp(`/fr/createurs\\?F6=${SEARCH_COUNTRY}&F8=de$`),
+    );
+    // one criterion, and the cards of the creators publishing in German only
+    await expect(main.locator('[data-pill^="F8:"]')).toHaveCount(1);
+    await expect(main.locator('[data-pill="F8:de"]')).toContainText("allemand");
+    await expect(cards).toHaveCount(6);
+    await expect(main.locator(`[data-search-card="${french}"]`)).toHaveCount(0);
   });
 });
 

@@ -153,6 +153,7 @@ describe("the answers of the brand profile (06 RG57, RG61, D46)", () => {
       usageRights: [],
       countries: [],
       languages: ["en", "fr"],
+      publicationLanguages: ["de", "en", "fr"],
     },
   };
 
