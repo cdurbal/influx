@@ -137,7 +137,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/t14-verification-badges-route.test.ts": 10,
   "db-tests/t14-verification-opening-route.test.ts": 12,
   // RUD fix-1 (RUDT-2, RUD-T06): +2, the label of the next entry of queues 5 and 6
-  "db-tests/t14-verification-queue-route.test.ts": 39,
+  // RUH fix-5 (RUHT-5, RUH-T8.5b): +1, the routes of queue 4 and an audience awaiting its ownership
+  "db-tests/t14-verification-queue-route.test.ts": 40,
   "db-tests/t15-campaign-feed-rate.test.ts": 5,
   "db-tests/t15-creator-profile-rate.test.ts": 4,
   "db-tests/t15-creator-search-rate.test.ts": 6,

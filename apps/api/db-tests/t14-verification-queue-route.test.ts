@@ -3248,6 +3248,266 @@ describe("L2F-14 queue 6, the identifiers changed: the entry, « même compte »
   });
 });
 
+// RUHT-5 (jalons/ruh/fix-5.md; 08 RG12 at the deposit, D101; ruh/modele-secu.md S-7; 0344): RUH-T8.5
+// proves verification.awaits_ownership(), this case proves the queue: an audience sent with the
+// ownership of its line (the state the grouped sending leaves, written as t14 writes its requests)
+// is read through the routes only, never by a query that copies the filter.
+describe("RUH-T8.5b the routes of queue 4 hide an audience awaiting its ownership, and show it once the ownership is approved (RG12, S-7)", () => {
+  it("leaves it out of the list, the counters, the overview, the next entry, the opening, its piece and the account record, then serves it everywhere", async () => {
+    const server = app();
+    const holder = await newInternal("agent", "Lou");
+    // the oldest instants of the view, so that a leak would lead the counters and the next entry
+    const audienceAt = "1990-01-01T00:00:00.000Z";
+    const ownershipAt = "1990-01-01T00:00:01.000Z";
+    const window = {
+      from: "1989-12-31T23:59:59.000Z",
+      to: "1990-01-01T00:00:02.000Z",
+    };
+    type Line = {
+      queue: string;
+      pending: number;
+      unclaimed: number;
+      overdue: number;
+      oldestCreatedAt: string | null;
+    };
+    const counters = async (): Promise<Line> => {
+      const response = await call(server, "GET", COUNTERS, agent.session);
+      expect(response.statusCode, response.body).toBe(200);
+      const line = response
+        .json<{ queues: Line[] }>()
+        .queues.find((queue) => queue.queue === "verification_creators");
+      if (line === undefined) throw new Error("no counters of the view");
+      return line;
+    };
+    const overview = async (): Promise<{
+      pending: number;
+      overdue: number;
+    }> => {
+      const response = await call(
+        server,
+        "GET",
+        "/v1/bo/queues/overview",
+        agent.session,
+      );
+      expect(response.statusCode, response.body).toBe(200);
+      const line = response
+        .json<{
+          queues: { queue: string; pending: number; overdue: number }[];
+        }>()
+        .queues.find((queue) => queue.queue === "verification_creators");
+      if (line === undefined) throw new Error("no overview of the view");
+      return { pending: line.pending, overdue: line.overdue };
+    };
+    const recordOf = async (accountId: string): Promise<string[]> => {
+      const response = await call(
+        server,
+        "GET",
+        `/v1/bo/accounts/${accountId}/entries`,
+        agent.session,
+      );
+      expect(response.statusCode, response.body).toBe(200);
+      return response
+        .json<{ items: { queue: string; entryId: string }[] }>()
+        .items.filter((item) => item.queue === "verification_creators")
+        .map((item) => item.entryId);
+    };
+    const listed = async (): Promise<string[]> => {
+      const found = await list(server, CREATORS, agent, window);
+      expect(found.status, found.raw).toBe(200);
+      return found.body.items.map((item) => item.id);
+    };
+    const instantOf = (value: string | null) =>
+      value === null ? null : new Date(value).toISOString();
+
+    const before = await counters();
+    const overviewBefore = await overview();
+    // the ownership and the audience of one line, both pending: the audience past its deadline
+    const creator = await newCreator({ owner: holder.accountId });
+    const audience = await pendingRequest({
+      level: "audience_verified",
+      accountId: creator.accountId,
+      socialAccountId: creator.socialAccountId,
+      network: creator.network,
+      dueIn: "-1 hour",
+    });
+    await localSuperuser().begin(async (tx) => {
+      await tx`set local session_replication_role = replica`;
+      for (const [id, at] of [
+        [creator.requestId, ownershipAt],
+        [audience.requestId, audienceAt],
+      ] as const) {
+        await tx`
+          update verification.verification_requests
+             set created_at = ${at}::timestamptz, submitted_at = ${at}::timestamptz
+           where id = ${id}`;
+      }
+    });
+
+    // waiting: the ownership is an entry, the audience none
+    expect(await listed()).toEqual([creator.requestId]);
+    expect(await recordOf(creator.accountId)).toEqual([creator.requestId]);
+    const waiting = await counters();
+    expect({
+      pending: waiting.pending - before.pending,
+      unclaimed: waiting.unclaimed - before.unclaimed,
+      overdue: waiting.overdue - before.overdue,
+      oldest: instantOf(waiting.oldestCreatedAt),
+    }).toEqual({ pending: 1, unclaimed: 1, overdue: 0, oldest: ownershipAt });
+    const overviewWaiting = await overview();
+    expect({
+      pending: overviewWaiting.pending - overviewBefore.pending,
+      overdue: overviewWaiting.overdue - overviewBefore.overdue,
+    }).toEqual({ pending: 1, overdue: 0 });
+    // the opening and the piece answer as for an unknown request (EC-L2E-08-10)
+    const unknownOpening = answer(
+      await act(server, CREATORS, randomUUID(), "open", agent),
+    );
+    expect(unknownOpening.status).toBe(404);
+    expect(
+      answer(await act(server, CREATORS, audience.requestId, "open", agent)),
+    ).toEqual(unknownOpening);
+    const unknownPiece = answer(
+      await call(
+        server,
+        "GET",
+        `${CREATORS}/${randomUUID()}/evidence/${randomUUID()}`,
+        agent.session,
+      ),
+    );
+    expect(
+      answer(
+        await call(
+          server,
+          "GET",
+          `${CREATORS}/${audience.requestId}/evidence/${audience.evidenceId ?? ""}`,
+          agent.session,
+        ),
+      ),
+    ).toEqual(unknownPiece);
+    // the holder of the account: refused his own client's ownership (RG53), the audience is unknown
+    const attempts = await conflictAttempts(holder);
+    expect(
+      (await act(server, CREATORS, creator.requestId, "open", holder))
+        .statusCode,
+    ).toBe(403);
+    expect(
+      answer(await act(server, CREATORS, audience.requestId, "open", holder)),
+    ).toEqual(unknownOpening);
+    expect(await conflictAttempts(holder)).toBe(attempts + 1);
+    // the entry to open next, after a decision, is the ownership: never the audience
+    const decoy = await newCreator();
+    const decoyView = await opened(server, CREATORS, decoy.requestId, agent);
+    const rejected = await act(
+      server,
+      CREATORS,
+      decoy.requestId,
+      "reject",
+      agent,
+      {
+        reviewToken: decoyView.reviewToken,
+        reasonCode: "evidence_unreadable",
+      },
+    );
+    expect(rejected.statusCode, rejected.body).toBe(200);
+    expect(
+      rejected.json<{ next: { entryId: string } | null }>().next?.entryId,
+    ).toBe(creator.requestId);
+    // nothing was opened on the audience: no claim, no register line of the queue
+    expect(await requestState(audience.requestId)).toMatchObject({
+      status: "pending",
+      claimedBy: null,
+    });
+    expect(
+      (await registerLines(audience.requestId)).map((line) => line.event),
+    ).not.toContain("queue.entry_opened");
+
+    // the ownership approved: the audience is released, an entry of the queue everywhere
+    const ownershipView = await opened(
+      server,
+      CREATORS,
+      creator.requestId,
+      agent,
+    );
+    const granted = await act(
+      server,
+      CREATORS,
+      creator.requestId,
+      "grant-account",
+      agent,
+      {
+        reviewToken: ownershipView.reviewToken,
+        observedCode: creator.code,
+        observedHandle: creator.handle,
+      },
+    );
+    expect(granted.statusCode, granted.body).toBe(200);
+    expect(await listed()).toEqual([audience.requestId]);
+    expect(await recordOf(creator.accountId)).toEqual([audience.requestId]);
+    const released = await counters();
+    // its deadlines run from the release (RUH-T8.6): pending and unclaimed, not overdue
+    expect({
+      pending: released.pending - before.pending,
+      unclaimed: released.unclaimed - before.unclaimed,
+      overdue: released.overdue - before.overdue,
+      oldest: instantOf(released.oldestCreatedAt),
+    }).toEqual({ pending: 1, unclaimed: 1, overdue: 0, oldest: audienceAt });
+    const overviewReleased = await overview();
+    expect(overviewReleased.pending - overviewBefore.pending).toBe(1);
+    // the next entry after a decision is now the audience, the oldest one
+    const second = await newCreator();
+    const secondView = await opened(server, CREATORS, second.requestId, agent);
+    const again = await act(
+      server,
+      CREATORS,
+      second.requestId,
+      "reject",
+      agent,
+      {
+        reviewToken: secondView.reviewToken,
+        reasonCode: "evidence_unreadable",
+      },
+    );
+    expect(again.statusCode, again.body).toBe(200);
+    expect(
+      again.json<{ next: { entryId: string } | null }>().next?.entryId,
+    ).toBe(audience.requestId);
+    // the holder now meets the conflict of interest on it, the agent opens it and reads its piece
+    expect(
+      (await act(server, CREATORS, audience.requestId, "open", holder))
+        .statusCode,
+    ).toBe(403);
+    const audienceView = await opened(
+      server,
+      CREATORS,
+      audience.requestId,
+      agent,
+    );
+    expect(audienceView).toMatchObject({
+      outcome: "claimed",
+      entry: { id: audience.requestId, level: "audience_verified" },
+    });
+    expect(audienceView.dossier?.evidence.map((piece) => piece.id)).toEqual([
+      audience.evidenceId,
+    ]);
+    if (audience.objectKey !== null) {
+      defaultStore.objects.set(audience.objectKey, WEBP);
+    }
+    const piece = await call(
+      server,
+      "GET",
+      `${CREATORS}/${audience.requestId}/evidence/${audience.evidenceId ?? ""}`,
+      agent.session,
+    );
+    expect(piece.statusCode, piece.body).toBe(200);
+
+    // the oldest instants of the view leave it with the case
+    await sharedMigrationRole()`
+      update verification.verification_requests
+         set status = 'cancelled', cancelled_at = now(), closed_at = now()
+       where id = ${audience.requestId} and status = 'pending'`;
+  });
+});
+
 describe("the counters and the empty state (15 RG28, RG32, CA44), and the logs (D60, invariant 17)", () => {
   it("counts what the caller sees, tells when the last request was handled, and an empty view is an empty list, not an error (CA44)", async () => {
     const server = app();

@@ -33,7 +33,7 @@
 | fix-2 | fix-2.md | fix | sonnet | high | dev-react-node | fait | Option (a) validée : cœur de « Ma sélection » au nom constant + aria-pressed (ShortlistScreen seul, clé de fix-1) ; jumeaux intacts ; axe 0 aux cartes 1 440 |
 | fix-3 | fix-3.md | fix | sonnet | high | dev-react-node | fait | Planches C54 (rempli, tiret masqué, défile) et C55 (6 états menés par le composant, une fois) en famille list ; aucun composant changé ; EC-RUH-fix-3-1 à 3 |
 | fix-4 | fix-4.md | fix | sonnet | high | testeur | fait | RUH-T5 : ajout 409, note 500, demande 429, vérifications illisibles puis Envoyer (RUHU-2 constaté) en page.route ; geste en fonction pure, 6 cas ; +1 s |
-| fix-5 | fix-5.md | fix | opus | high | testeur | à faire | RUHT-5 : RG12 prouvé par les routes des files (liste, compteurs, ouverture, fiche) avant puis après la propriété ; aucun filtre recopié |
+| fix-5 | fix-5.md | fix | opus | high | testeur | fait | RUH-T8.5b par routes, 6 filtres rouges ; readEntryView inatteignable (open_request refuse avant, 0344 l. 768), gardé ; relu par cyber au re-read de fix-7 |
 | fix-6 | fix-6.md | fix | sonnet | high | testeur | à faire | RUHT-8, RUHT-9 (avant prod) : recherche → carte → profil → ajout au clavier seul ; « aucun tarif » à l'aperçu et E09.1 à E09.3 ; +3 s au plus |
 | fix-7 | fix-7.md | fix | opus | high | dev-react-node | à faire | RUHS-1 (condition de production) : since et figuresMeasuredAt au jour, migration 0345, toute la suite base ; accord du fondateur 2026-12-12 : option (a), dates au jour, affichage inchangé, date en infobulle (D95) ; I-4 |
 | F1 | F1.md | fondateur | — | — | fondateur | à faire | |
