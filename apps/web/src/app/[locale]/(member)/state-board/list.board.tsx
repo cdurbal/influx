@@ -3,6 +3,15 @@ import {
   CheckLists,
   type CheckListColumn,
 } from "@/components/member/ui/CheckLists";
+import {
+  ComparisonTable,
+  type ComparisonColumn,
+  type ComparisonRow,
+} from "@/components/member/ui/ComparisonTable";
+import {
+  COMPARISON_SECONDARY_CLASSES,
+  COMPARISON_STRONG_CLASSES,
+} from "@/components/member/ui/comparison-table-classes";
 import { EmptyState } from "@/components/member/ui/EmptyState";
 import { LogoPlate } from "@/components/member/ui/LogoPlate";
 import {
@@ -17,6 +26,7 @@ import { StatusBadge } from "@/components/member/ui/StatusBadge";
 import type { EmptyStateKind } from "@/components/member/ui/empty-state-classes";
 import { UserRoundIcon } from "@/components/ui/icons";
 import { BoardSection, BoardState } from "./board-section.board";
+import { InlineEditCell, type InlineEditStep } from "./inline-edit-cell.board";
 
 const TEXTS = {
   rowsTitle: "Liste de lignes",
@@ -41,6 +51,27 @@ const TEXTS = {
     "C65 : colonnes de lignes 14 px en texte secondaire, le signe 16 px de leur ton avant chacune (coche, croix, œil, " +
     "œil barré), jamais la couleur seule ; « plain » sans signe, la colonne dite par son titre h3. Deux colonnes dès " +
     "640 px, une sous l'autre en dessous.",
+  comparisonTitle: "Tableau comparatif",
+  comparisonNote:
+    "C54 : une région nommée que le clavier atteint et qui défile de côté, la première colonne reste en vue (fond de page, " +
+    "filet, sans ombre) ; une valeur non servie est un tiret pour l'œil et « Non disponible » pour l'oreille. Survol : la " +
+    "ligne prend le fond surface-raised, sa première cellule avec elle. Jamais dessiné sous 768 px : la cellule est alors " +
+    "vide, les cartes tiennent seules.",
+  comparisonLabel: "Créateurs de la sélection, tableau comparatif",
+  comparisonCaption: "Comparaison des créateurs de la sélection",
+  comparisonNotServed: "Non disponible",
+  comparisonBadge: "Compte vérifié le 3 mars 2026",
+  comparisonFigures: "Chiffres relevés par INFLUXX le 3 mars 2026",
+  inlineTitle: "Édition en place",
+  inlineNote:
+    "C55 : la lecture et son crayon de 36 px (zone de 44 px) ; l'éditeur d'un champ, « Enregistrer » et « Annuler » ; " +
+    "Entrée enregistre, Échap annule. Chaque cellule est le composant lui-même, mené à son état par la planche, une fois. " +
+    "Succès : le fond de la lecture s'éclaire 320 ms (supprimé sous mouvement réduit) et le focus revient au crayon.",
+  inlineName: "Mes créateurs de printemps",
+  inlineEmpty: "Le nom doit comporter de 1 à 80 caractères.",
+  inlineFailure: "L'action n'a pas pu aboutir. Réessayez.",
+  inlineConflict:
+    "Une autre modification a été enregistrée entre-temps. Rechargez la page pour la voir.",
   loading: "Chargement…",
   draft: "Brouillon",
   online: "En ligne",
@@ -320,6 +351,141 @@ const SKELETON_SHAPES: ReadonlyArray<{
   { shape: "field", label: "Champ", count: 1 },
 ];
 
+const COMPARISON_COLUMNS: readonly ComparisonColumn[] = [
+  { id: "creator", label: "Créateur" },
+  { id: "network", label: "Réseau principal" },
+  { id: "followers", label: "Abonnés" },
+  { id: "rhythm", label: "Rythme" },
+  { id: "comments", label: "Commentaires" },
+  { id: "country", label: "Pays" },
+  { id: "topic", label: "Thématique" },
+  { id: "note", label: "Note" },
+];
+
+/** A row of the table on synthetic data: the cells given, null where the value is not served. */
+const comparisonRow = (
+  alias: string,
+  cells: {
+    network: string | null;
+    followers: string | null;
+    rhythm: string | null;
+    comments: string | null;
+    country: string | null;
+    topic: string | null;
+    note: string | null;
+  },
+): ComparisonRow => {
+  const figuresId = `board-comparison-${alias}`;
+  const describedBy = cells.followers === null ? undefined : figuresId;
+  return {
+    id: alias,
+    lead: {
+      href: EXAMPLE_LINK,
+      name: `Profil ${alias}`,
+      picture: {},
+    },
+    cells: [
+      {
+        content:
+          cells.network === null ? null : (
+            <>
+              <span className={COMPARISON_STRONG_CLASSES}>{cells.network}</span>
+              <span className={`block ${COMPARISON_SECONDARY_CLASSES}`}>
+                {TEXTS.comparisonBadge}
+              </span>
+            </>
+          ),
+      },
+      {
+        content:
+          cells.followers === null ? null : (
+            <>
+              <span className={COMPARISON_STRONG_CLASSES}>
+                {cells.followers}
+              </span>
+              <span
+                id={figuresId}
+                className={`block ${COMPARISON_SECONDARY_CLASSES}`}
+              >
+                {TEXTS.comparisonFigures}
+              </span>
+            </>
+          ),
+      },
+      { content: cells.rhythm, describedBy },
+      { content: cells.comments, describedBy },
+      { content: cells.country },
+      { content: cells.topic },
+      { content: cells.note, wraps: true },
+    ],
+  };
+};
+
+const COMPARISON_ROWS: readonly ComparisonRow[] = [
+  comparisonRow("A1B2C3", {
+    network: "Instagram",
+    followers: "10 à 50 k",
+    rhythm: "3 à 5 par semaine",
+    comments: "100 à 500 par publication",
+    country: "France",
+    topic: "Cuisine",
+    note: "Revoir l'offre de printemps avant d'écrire à l'équipe.",
+  }),
+  comparisonRow("D4E5F6", {
+    network: "TikTok",
+    followers: "50 à 100 k",
+    rhythm: null,
+    comments: null,
+    country: "Belgique",
+    topic: null,
+    note: null,
+  }),
+];
+
+const INLINE_CELLS: ReadonlyArray<{
+  state: string;
+  label: string;
+  step: InlineEditStep;
+  draft?: string;
+  refusal?: string;
+  emptyMessage?: string;
+}> = [
+  {
+    state: "reading",
+    label: "Lecture : le texte et son crayon",
+    step: "reading",
+  },
+  {
+    state: "editing",
+    label: "Édition : le champ, « Enregistrer » et « Annuler »",
+    step: "editing",
+  },
+  {
+    state: "sending",
+    label: "Envoi : « Enregistrer » en aria-disabled, aucun second envoi",
+    step: "sending",
+  },
+  {
+    state: "failed",
+    label: "Échec : le texte est gardé, la phrase sous le champ",
+    step: "refused",
+    refusal: TEXTS.inlineFailure,
+  },
+  {
+    state: "empty",
+    label: "Valeur vide : aria-invalid, la phrase sous le champ, rien envoyé",
+    step: "refused",
+    draft: "",
+    emptyMessage: TEXTS.inlineEmpty,
+  },
+  {
+    state: "conflict",
+    label: "Conflit : refus dit en mots, le texte est gardé",
+    step: "refused",
+    refusal: TEXTS.inlineConflict,
+  },
+];
+
 /** The lists, the properties and the states of the member spaces (02c C06 to C09), on synthetic data. */
 export function ListBoard() {
   return (
@@ -438,6 +604,43 @@ export function ListBoard() {
             className="flex-col"
           >
             <CheckLists columns={columns} className="w-full" />
+          </BoardState>
+        ))}
+      </BoardSection>
+      <BoardSection
+        component="comparison-table"
+        title={TEXTS.comparisonTitle}
+        note={TEXTS.comparisonNote}
+      >
+        <BoardState
+          state="filled"
+          label="Rempli : deux créateurs, une valeur non servie, défilable"
+          className="flex-col"
+        >
+          <div className="w-full max-w-(--container-gallery)">
+            <ComparisonTable
+              label={TEXTS.comparisonLabel}
+              caption={TEXTS.comparisonCaption}
+              columns={COMPARISON_COLUMNS}
+              rows={COMPARISON_ROWS}
+              notServedLabel={TEXTS.comparisonNotServed}
+            />
+          </div>
+        </BoardState>
+      </BoardSection>
+      <BoardSection
+        component="inline-edit"
+        title={TEXTS.inlineTitle}
+        note={TEXTS.inlineNote}
+      >
+        {INLINE_CELLS.map(({ state, label, ...cell }) => (
+          <BoardState
+            key={state}
+            state={state}
+            label={label}
+            className="flex-col"
+          >
+            <InlineEditCell value={TEXTS.inlineName} {...cell} />
           </BoardState>
         ))}
       </BoardSection>

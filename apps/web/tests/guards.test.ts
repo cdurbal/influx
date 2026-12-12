@@ -681,6 +681,7 @@ describe("G8: the KEO charter stays inside the member pages, the vitrine outside
       "choice.board.tsx",
       "dialog.board.tsx",
       "field.board.tsx",
+      "inline-edit-cell.board.tsx",
       "layout.board.tsx",
       "list.board.tsx",
       "notice.board.tsx",

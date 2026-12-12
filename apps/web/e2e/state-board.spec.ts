@@ -51,6 +51,8 @@ const COMPONENTS = [
   "empty-state",
   "skeleton",
   "check-lists",
+  "comparison-table",
+  "inline-edit",
   "photo-card",
   "feed-card",
   "media-gallery",
@@ -116,7 +118,15 @@ const FAMILIES = {
     "portfolio-grid",
     "deliverables-picker",
   ],
-  list: ["row-list", "property-list", "empty-state", "check-lists", "skeleton"],
+  list: [
+    "row-list",
+    "property-list",
+    "empty-state",
+    "check-lists",
+    "comparison-table",
+    "inline-edit",
+    "skeleton",
+  ],
   card: ["photo-card", "feed-card"],
   reading: [
     "media-gallery",
@@ -767,6 +777,70 @@ test("RUB-AN2 04 and 32: the row lights its ground and the skeleton shows its sh
   );
   expect(Math.abs(left!.y - right!.y)).toBeLessThanOrEqual(1);
   expect(right!.x).toBeGreaterThan(left!.x + left!.width - 1);
+
+  // The comparison table (RUHT-3): a named region that scrolls sideways, its first column pinned, a value not served is a
+  // dash for the eye and words for the ear.
+  const table = cell("comparison-table", "filled");
+  const region = table.getByRole("region", {
+    name: "Créateurs de la sélection, tableau comparatif",
+  });
+  await expect(region).toHaveAttribute("tabindex", "0");
+  expect(
+    await region.evaluate(
+      (element) => element.scrollWidth - element.clientWidth,
+    ),
+    "the table scrolls",
+  ).toBeGreaterThan(0);
+  expect(
+    await table
+      .locator("tbody th")
+      .first()
+      .evaluate((element) => getComputedStyle(element).position),
+  ).toBe("sticky");
+  await expect(table.getByText("—")).toHaveCount(4);
+  await expect(table.getByText("Non disponible")).toHaveCount(4);
+
+  // The edit in place (RUHT-3): each cell is the component itself, brought to its state by the board.
+  const edit = (state: string) => cell("inline-edit", state);
+  await expect(
+    edit("reading").locator("[data-inline-edit-open]"),
+  ).toBeVisible();
+  await expect(edit("editing").locator("input")).toHaveValue(
+    "Mes créateurs de printemps",
+  );
+  await expect(
+    edit("sending").locator("[data-inline-edit-save]"),
+  ).toHaveAttribute("aria-disabled", "true");
+  for (const [state, said] of [
+    ["failed", "L'action n'a pas pu aboutir. Réessayez."],
+    ["conflict", "Une autre modification a été enregistrée entre-temps."],
+  ] as const) {
+    await expect(edit(state).locator("input")).toHaveValue(
+      "Mes créateurs de printemps",
+    );
+    await expect(edit(state).locator("input")).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
+    await expect(edit(state)).toContainText(said);
+  }
+  await expect(edit("empty").locator("input")).toHaveValue("");
+  await expect(edit("empty").locator("input")).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
+  await expect(edit("empty")).toContainText(
+    "Le nom doit comporter de 1 à 80 caractères.",
+  );
+  expect(
+    await page.evaluate(
+      () =>
+        document.activeElement?.closest(
+          '[data-board-component="inline-edit"]',
+        ) ?? null,
+    ),
+    "the board takes no focus into the editors",
+  ).toBeNull();
 
   // A state message that is `live` speaks its title in the announcer.
   await expect(page.locator("[data-announcer]")).toHaveText(
