@@ -110,6 +110,7 @@
     "network": "{network} · {band} abonnés",
     "visual": "Visuel {n} sur {total} du portfolio de Profil {alias}",
     "selectionName": "Ma sélection : Profil {alias}",
+    "visualPosition": "Visuel {n} sur {total}",
     "previousVisual": "Visuel précédent",
     "nextVisual": "Visuel suivant",
     "recentProfile": "Profil récent"

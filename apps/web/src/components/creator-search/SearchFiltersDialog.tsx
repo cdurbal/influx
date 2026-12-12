@@ -11,7 +11,7 @@
 import type { BrandProfileReferences } from "@influx/contracts/brand-profile";
 import type { CreatorSearchFilters } from "@influx/contracts/creator-search";
 import { useLocale } from "next-intl";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Button } from "@/components/member/ui/Button";
 import { ChoiceGroup } from "@/components/member/ui/ChoiceGroup";
 import { FiltersDialog } from "@/components/member/ui/FiltersDialog";
@@ -133,7 +133,7 @@ export function SearchFiltersDialog({
     />
   );
 
-  const groups = [
+  const explain = (
     <div key="explain" className="flex flex-col gap-3">
       <p className="text-sm text-text-secondary">{t("page.explain")}</p>
       {references.phase === "failed" ? (
@@ -144,7 +144,9 @@ export function SearchFiltersDialog({
           </Button>
         </Notice>
       ) : null}
-    </div>,
+    </div>
+  );
+  const topicGroup = (
     <SingleChoiceField
       key="F1"
       id={filterGroupIdOf("F1")}
@@ -156,9 +158,25 @@ export function SearchFiltersDialog({
         setDraft((previous) => withTopic(previous, code === ALL ? null : code))
       }
       className="max-w-(--container-field-lg)"
-    />,
-    listGroup("F3", t("facets.F3"), options.networks),
-    listGroup("F4", t("facets.F4"), options.audienceBands),
+    />
+  );
+  const networksGroup = listGroup("F3", t("facets.F3"), options.networks);
+  const audienceGroup = listGroup("F4", t("facets.F4"), options.audienceBands);
+
+  // A pill of a facet opens that group alone (RUH R3b, ux-recette-3 §5), under the name of the pill; « Filtres » opens
+  // them all. The explanation of RG6 stays: it is a line, never a criterion.
+  const single: Record<PillFacet, { title: string; group: ReactNode }> = {
+    F1: { title: t("filters.topic"), group: topicGroup },
+    F3: { title: t("facets.F3"), group: networksGroup },
+    F4: { title: t("facets.F4"), group: audienceGroup },
+  };
+  const only = focusFacet === null ? null : single[focusFacet];
+
+  const groups = [
+    explain,
+    topicGroup,
+    networksGroup,
+    audienceGroup,
     <div key="F6" className="flex flex-wrap items-start gap-x-6 gap-y-4">
       <SingleChoiceField
         name="F6"
@@ -194,8 +212,8 @@ export function SearchFiltersDialog({
     <FiltersDialog
       open={open}
       onClose={onClose}
-      title={t("filters.open")}
-      groups={groups}
+      title={only === null ? t("filters.open") : only.title}
+      groups={only === null ? groups : [explain, only.group]}
       activeCount={Math.max(criteriaCountOf(draft), criteriaCountOf(filters))}
       onApply={() => onApply(draft)}
       onClear={onClear}

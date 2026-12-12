@@ -122,6 +122,9 @@ import {
 } from "./use-search-sources";
 import { useTrackGesture } from "./use-track-gesture";
 
+/** The time a track is still before the visual it shows is told (RUH R3b; `scrollend` is not everywhere). */
+const TRACK_STOP_MS = 150;
+
 /** The six skeletons of a page being read (17 §4.4, « chargement »; F0 Q4). */
 const SKELETON_COUNT = 6;
 
@@ -867,6 +870,21 @@ function ResultCard({
     [alias, open],
   );
   useTrackGesture(holder, gesture);
+  // The position is told once the track has stopped, after a gesture only (RUH R3b, ux-recette-3 §2 (c)): the label of
+  // the track changes, but a screen reader does not read a label again. A visual that disappeared brings the rank back
+  // to the last one.
+  const rank = Math.min(index + 1, Math.max(media.length, 1));
+  const told = useRef(1);
+  useEffect(() => {
+    if (rank === told.current) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      told.current = rank;
+      announce(t("card.visualPosition", { n: rank, total: media.length }));
+    }, TRACK_STOP_MS);
+    return () => window.clearTimeout(timer);
+  }, [announce, media.length, rank, t]);
   const held = selection.aliases?.includes(alias) ?? false;
   // the list is read once before a gesture is allowed: adding to a list not yet known would be blind
   const waiting =
@@ -926,7 +944,7 @@ function ResultCard({
         media={media}
         carousel={{
           label: t("card.visual", {
-            n: Math.min(index + 1, Math.max(media.length, 1)),
+            n: rank,
             total: media.length,
             alias,
           }),

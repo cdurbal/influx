@@ -69,7 +69,15 @@ export const SEARCH_GRID_CLASSES =
   "m-0 grid list-none grid-cols-(--grid-photo-cards) gap-x-5 gap-y-6 p-0";
 
 /** A result: its photo card, then the note of vigilance under it, whole (B Q5). */
-export const SEARCH_RESULT_CLASSES = "flex min-w-0 flex-col gap-2";
+export const SEARCH_RESULT_CLASSES = [
+  "flex min-w-0 flex-col gap-2",
+  // the hand over the visuals, which open the profile on a click (RUH R3b, ux-recette-3 §1); the badge laid on the
+  // photo lets the click through, to the track or to the link
+  "[&_[data-photo-track]]:cursor-pointer",
+  "[&_[data-photo-card]>div:first-child>span]:pointer-events-none",
+  // the arrows are seen when the track has the keyboard focus, as they are on the hover (ux-recette-3 §2 (b))
+  "[&_[data-photo-track]:focus-visible~[data-photo-arrow]]:opacity-100",
+].join(" ");
 
 /** The note of vigilance (B Q5): its icon of 16 px, 12 px of secondary text, never clamped. */
 export const SEARCH_VIGILANCE_CLASSES =

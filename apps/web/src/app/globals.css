@@ -13,6 +13,20 @@
   }
 
   /*
+   * The entries of the list of a native select, in the connected spaces (RUH R3b): the page is dark, so the browser draws
+   * the list dark too (color-scheme on the KEO tokens), and the entries take their own ground and text, never the
+   * transparent field's, which left light text on a white list. A disabled entry is dimmed.
+   */
+  [data-theme="keo"] :is(option, optgroup) {
+    background-color: var(--color-surface-raised);
+    color: var(--color-text-primary);
+  }
+
+  [data-theme="keo"] option:disabled {
+    color: var(--color-text-disabled);
+  }
+
+  /*
    * Tailwind v4 leaves buttons on the default cursor: every live button takes the hand, as a link
    * does (founder, 2026-10-30). A disabled one keeps the not-allowed cursor of its own classes.
    */

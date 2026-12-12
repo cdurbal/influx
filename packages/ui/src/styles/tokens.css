@@ -882,6 +882,9 @@
  */
 @layer base {
   [data-theme="keo"] {
+    /* The native controls (the list of a select, a scroll bar) are drawn dark, as the page is (RUH R3b) */
+    color-scheme: dark;
+
     /* Brand and action */
     --color-brand-primary: #1dd68a;
     --color-brand-accent: var(--color-brand-primary);

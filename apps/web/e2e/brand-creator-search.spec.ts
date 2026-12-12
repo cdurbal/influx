@@ -216,6 +216,12 @@ test("L3F-E1: the results come as cards with their reasons, the sort and the cri
       main.getByRole("button", { name: /introduc|in touch/i }),
     ).toHaveCount(0);
 
+    // the native lists are drawn dark: the entries of the sort are not white on white (RUH R3b)
+    await expect(sort).toHaveCSS("color-scheme", "dark");
+    await expect(sort.locator("option").first()).toHaveCSS(
+      "background-color",
+      "rgb(26, 29, 27)",
+    );
     // the sort is named, and a change is a new search carried by the address
     await sort.selectOption("audience");
     await expect(page).toHaveURL(
@@ -227,12 +233,17 @@ test("L3F-E1: the results come as cards with their reasons, the sort and the cri
     // criterion ticked is applied by « See the results » (one search), then retired by the cross of its pill
     const bar = main.getByRole("group", { name: copy.filters.title });
     await bar.getByRole("button", { name: copy.facets.F3 }).click();
-    const dialog = page.getByRole("dialog", { name: copy.filters.open });
+    // a pill opens its group alone, under its own name (RUH R3b); « Filters » keeps them all
+    const dialog = page.getByRole("dialog", { name: copy.facets.F3 });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByText(copy.page.explain)).toBeVisible();
     await expect(
       dialog.getByRole("group", { name: copy.facets.F3 }).locator(":focus"),
     ).toHaveCount(1);
+    await expect(
+      dialog.getByRole("group", { name: copy.facets.F4 }),
+    ).toHaveCount(0);
+    await expect(dialog.getByRole("group")).toHaveCount(1);
     await dialog.getByLabel("Instagram", { exact: true }).check();
     await dialog
       .getByRole("button", { name: copy.filters.closeDialog })
@@ -403,6 +414,12 @@ test("RUH-T6: from the search to a selection by the keyboard alone, the focus sh
     const cards = main.locator("[data-search-card]");
     await expect(cards).toHaveCount(6);
 
+    // the hand over the visuals, which open the profile (RUH R3b)
+    await expect(main.locator("[data-photo-track]").first()).toHaveCSS(
+      "cursor",
+      "pointer",
+    );
+
     // the pill of a group opens the dialog on it (Enter); Space ticks a criterion; Escape gives the draft up and the
     // focus goes back to the pill; the dialog opened again starts clean, and « See the results » (Enter) applies
     const bar = main.getByRole("group", { name: copy.filters.title });
@@ -410,7 +427,7 @@ test("RUH-T6: from the search to a selection by the keyboard alone, the focus sh
     await tabTo(page, pill, "the pill of the audience bands");
     await expectFocusShown(page, "the pill of the audience bands");
     await page.keyboard.press("Enter");
-    const dialog = page.getByRole("dialog", { name: copy.filters.open });
+    const dialog = page.getByRole("dialog", { name: copy.facets.F4 });
     await expect(dialog).toBeVisible();
     await expect(
       dialog.getByRole("group", { name: copy.facets.F4 }).locator(":focus"),

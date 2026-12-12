@@ -37,7 +37,7 @@
 | fix-6 | fix-6.md | fix | sonnet | high | testeur | fait | RUH-T6 clavier seul, de la recherche à l'ajout, galerie comprise ; RUH-T7 : liste unique no-price.ts sur les 6 écrans ; cas clavier ~7 s, budget +3 s dépassé |
 | fix-7 | fix-7.md | fix | opus | high | dev-react-node | fait | 0345 : since et figuresMeasuredAt au jour UTC (couche A, source unique), contrat z.iso.date(), affichage inchangé, aucune durée calculée ; I-4 à attester |
 | R3a | recette-fondateur-3.md | arbitrage | opus | xhigh | product-owner | fait | D103 : F1 en liste (OU, code seul lu) ; pageCount plafonné à max_pages, jamais un compte, absent sous k ; saut direct ; file 9 seul fichier backoffice |
-| R3b | recette-fondateur-3.md | fix | sonnet | high | dev-react-node | à faire | Section R3b : main au survol, flèches au focus, position annoncée, select lisibles (color-scheme), pastilles de filtre = un seul groupe ; visuels de staging comptés |
+| R3b | recette-fondateur-3.md | fix | sonnet | high | dev-react-node | fait | Main au survol, flèches au focus, position annoncée, color-scheme dark + options en jetons, pastille = un seul groupe ; staging : 3 à 8 visuels par profil |
 | R3c | recette-fondateur-3.md | fix | opus | high | dev-react-node | à faire | Section R3c : filtre « Audience vérifiée » (7FFXP6) reproduit puis corrigé ; affichage §6 ; autres filtres essayés sur staging |
 | R3d | recette-fondateur-3.md | fix | opus | high | dev-react-node | à faire | Section R3d : thématique multiple de bout en bout (contrat, API, adresse, cases à cocher) selon R3a |
 | R3e | recette-fondateur-3.md | fix | sonnet | high | dev-react-node | à faire | Section R3e : pageCount et ResultsPager « Page n sur N », tous les numéros, selon R3a |
