@@ -1054,7 +1054,7 @@ describe("L3E-T6 the controls in their order (modele §4; 10 RG1, RG2, CA59; T14
         { ...HERE, F3: [1] },
         { ...HERE, F3: "instagram" },
         { ...HERE, F3: ["insta gram"] },
-        { ...HERE, F1: ["pets"] },
+        { ...HERE, F1: ["pets", "pets"] },
         { F6: { shareBands: ["ge_80"] } },
         { F6: { country: "is" } },
         { F6: { country: COUNTRY, shareBands: ["gt_90"] } },
@@ -1521,6 +1521,97 @@ describe("L3E-T6 the filters of the base (10 RG12, RG17)", () => {
     });
     expect(outcome.withF5).toBe(`${INVALID_PARAMETER} filters`);
     expect(outcome.bands).toEqual(Array(5).fill(null));
+  });
+});
+
+describe("RUH-R3d the main topics in a list (0346; D103; 10 F1, RG17)", () => {
+  it("RUH-R3d RG17: F1 is an OR between its codes; one code alone is read as a list of one, the same count and the same cards", async () => {
+    const outcome = await scenario(async (tx) => {
+      const brand = await newBrand(tx);
+      await newCreators(tx, 3, { topic: "pets" });
+      await newCreators(tx, 3, { topic: "food" });
+      await newCreator(tx, { topic: "travel" });
+      const both = await search(tx, brand, { ...HERE, F1: ["pets", "food"] });
+      const alone = await search(tx, brand, { ...HERE, F1: "pets" });
+      const one = await search(tx, brand, { ...HERE, F1: ["pets"] });
+      await newCreators(tx, 2, { topic: "pets" });
+      const code = await search(tx, brand, { ...HERE, F1: "pets" });
+      const list = await search(tx, brand, { ...HERE, F1: ["pets"] });
+      return {
+        counts: [both, alone, one, code, list].map(
+          (searched) => searched.line?.result_count,
+        ),
+        states: [both, alone, one].map((searched) => searched.answer.state),
+        same: aliasesOf(code.answer).join() === aliasesOf(list.answer).join(),
+        served: aliasesOf(code.answer).length,
+      };
+    });
+    expect(outcome.counts).toEqual([6, 3, 3, 5, 5]);
+    expect(outcome.states).toEqual(["results", "too_narrow", "too_narrow"]);
+    expect(outcome.same).toBe(true);
+    expect(outcome.served).toBe(5);
+  });
+
+  it("RUH-R3d refuses an empty list, 21 codes, a duplicate and a non-code in F1 (22023 filters), nothing written", async () => {
+    const outcome = await scenario(async (tx) => {
+      const brand = await newBrand(tx);
+      const codes: string[] = [];
+      for (const value of [
+        [],
+        Array.from({ length: 21 }, (_, index) => `code_${index}`),
+        ["pets", "food", "pets"],
+        ["pets", 1],
+        ["pe ts"],
+        [null],
+        { pets: true },
+        7,
+      ]) {
+        codes.push(
+          errorOf((await search(tx, brand, { ...HERE, F1: value })).outcome),
+        );
+      }
+      const twenty = await search(tx, brand, {
+        ...HERE,
+        F1: Array.from({ length: 20 }, (_, index) => `code_${index}`),
+      });
+      return {
+        codes,
+        twenty: twenty.answer.state,
+        lines: (await linesOf(tx, brand)).length,
+      };
+    });
+    expect(outcome.codes).toEqual(
+      Array(8).fill(`${INVALID_PARAMETER} filters`),
+    );
+    expect(outcome.twenty).toBe("too_narrow");
+    expect(outcome.lines).toBe(1);
+  });
+
+  it("RUH-R3d D38: an OR below k answers {state: too_narrow} byte for byte as 0 results; k is never weakened", async () => {
+    const outcome = await scenario(async (tx) => {
+      const brand = await newBrand(tx);
+      await newCreators(tx, 2, { topic: "pets" });
+      await newCreators(tx, 2, { topic: "food" });
+      const none = await rawSearch(tx, brand, { ...HERE, F1: ["travel"] });
+      const four = await rawSearch(tx, brand, {
+        ...HERE,
+        F1: ["pets", "food"],
+      });
+      const lines = await linesOf(tx, brand);
+      return {
+        none,
+        four,
+        lines: lines
+          .map((line) => [line.result_count, line.blocked])
+          .sort((a, b) => Number(a[0]) - Number(b[0])),
+      };
+    });
+    expect(outcome.none).toBe('{"state": "too_narrow"}');
+    expect(outcome.four).toBe(outcome.none);
+    expect(outcome.lines).toEqual([
+      [0, true],
+      [4, true],
+    ]);
   });
 });
 

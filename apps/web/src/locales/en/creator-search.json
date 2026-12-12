@@ -26,6 +26,10 @@
     "topic": "Topic",
     "referencesFailed": "The lists of choices did not load: some criteria are empty for now.",
     "referencesRetry": "Reload the lists",
+    "clearFacet": "Clear",
+    "multiHint": "You can pick several",
+    "chosenCount": "{count, plural, =0 {Nothing selected} other {# selected}}",
+    "noChoices": "No options available yet.",
     "badge": {
       "account_verified": "Verified account",
       "audience_verified": "Verified audience"
@@ -35,7 +39,7 @@
     }
   },
   "facets": {
-    "F1": "Main topic",
+    "F1": "Main topics",
     "F3": "Networks",
     "F4": "Audience band",
     "F6": "Audience country",

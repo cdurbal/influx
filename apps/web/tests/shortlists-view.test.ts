@@ -1304,7 +1304,7 @@ describe("RUH-05: the anonymous profile, its reading and its box (E02b.1, RG41, 
 
 describe("L3F-T11: the addresses of the pages and the `list` of M4 (RG65, RG51)", () => {
   const QUERY: SearchQuery = {
-    filters: { F1: "beauty", F3: ["instagram"] },
+    filters: { F1: ["beauty"], F3: ["instagram"] },
     sort: "audience",
     campaignId: CAMPAIGN,
   };

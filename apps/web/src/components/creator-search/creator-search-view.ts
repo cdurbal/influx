@@ -118,15 +118,22 @@ function codesOf(raw: string | undefined): string[] | undefined {
   return codes.length === 0 ? undefined : codes;
 }
 
-/** The criteria an address holds, each one checked by the schema of the contract. */
+/**
+ * The main topics of criteria as a list (D103). The address is the one point where F1 is normalized: `F1=a,b` as F3,
+ * and `F1=a` of before RUH-R3d reads as a list of one, so that the web always sends a list; one code, the form of the
+ * contract before D103, is still read here as a list of one.
+ */
+export function topicsOf(filters: CreatorSearchFilters): string[] {
+  const { F1 } = filters;
+  return F1 === undefined ? [] : typeof F1 === "string" ? [F1] : [...F1];
+}
+
+/** The criteria an address holds, each one checked by the schema of the contract (F1 always a list, D103). */
 function filtersOf(read: ParamReader): CreatorSearchFilters {
   const { shape } = creatorSearchFiltersSchema;
   const filters: CreatorSearchFilters = {};
-  const topic = read(PARAM.topic);
-  if (topic !== undefined && shape.F1.safeParse(topic).success) {
-    filters.F1 = topic;
-  }
   const lists = [
+    ["F1", PARAM.topic],
     ["F3", PARAM.networks],
     ["F4", PARAM.audienceBands],
     ["F8", PARAM.languages],
@@ -226,7 +233,7 @@ export function addressParamsOf(
       parts.push(`${name}=${value}`);
     }
   };
-  add(PARAM.topic, filters.F1);
+  add(PARAM.topic, topicsOf(filters).join(SEPARATOR));
   add(PARAM.networks, filters.F3?.join(SEPARATOR));
   add(PARAM.audienceBands, filters.F4?.join(SEPARATOR));
   add(PARAM.country, filters.F6?.country);
@@ -291,7 +298,7 @@ export type SearchLabels = {
 export type Criterion = {
   id: string;
   facet: CreatorSearchFacetCode;
-  /** The code the chip stands for; null for the chip of the whole facet (F1, the country of F6). */
+  /** The code the chip stands for; null for the chip of the whole facet (the country of F6). */
   value: string | null;
   label: string;
 };
@@ -336,13 +343,16 @@ export function criteriaOf(
 ): Criterion[] {
   const criteria: Criterion[] = [];
   for (const facet of FACET_ORDER) {
-    if (facet === "F1" && filters.F1 !== undefined) {
-      criteria.push({
-        id: "F1",
-        facet,
-        value: null,
-        label: criterionValueLabel(facet, filters.F1, labels),
-      });
+    if (facet === "F1") {
+      // one chip per main topic (D103), each retired alone
+      for (const code of topicsOf(filters)) {
+        criteria.push({
+          id: `F1:${code}`,
+          facet,
+          value: code,
+          label: criterionValueLabel(facet, code, labels),
+        });
+      }
     } else if (facet === "F6" && filters.F6 !== undefined) {
       criteria.push({
         id: "F6",
@@ -362,11 +372,7 @@ export function criteriaOf(
           }),
         });
       }
-    } else if (
-      facet !== "F1" &&
-      facet !== "F6" &&
-      filters[facet] !== undefined
-    ) {
+    } else if (facet !== "F6" && filters[facet] !== undefined) {
       for (const code of filters[facet]) {
         criteria.push({
           id: `${facet}:${code}`,
@@ -387,8 +393,15 @@ export function withoutCriterion(
 ): SearchQuery {
   const filters: CreatorSearchFilters = { ...query.filters };
   const { facet, value } = criterion;
-  if (facet === "F1" || value === null) {
+  if (value === null) {
     delete filters[facet];
+  } else if (facet === "F1") {
+    const rest = topicsOf(filters).filter((code) => code !== value);
+    if (rest.length === 0) {
+      delete filters.F1;
+    } else {
+      filters.F1 = rest;
+    }
   } else if (facet === "F6") {
     const shareBands = filters.F6?.shareBands?.filter((band) => band !== value);
     if (filters.F6 !== undefined) {
@@ -413,7 +426,7 @@ export function criteriaCountOf(filters: CreatorSearchFilters): number {
   let count = 0;
   for (const facet of FACET_ORDER) {
     if (facet === "F1") {
-      count += filters.F1 === undefined ? 0 : 1;
+      count += topicsOf(filters).length;
     } else if (facet === "F6") {
       count +=
         filters.F6 === undefined ? 0 : 1 + (filters.F6.shareBands?.length ?? 0);
@@ -457,10 +470,52 @@ export function filterGroupIdOf(facet: PillFacet): string {
   return `search-filter-${facet}`;
 }
 
+/** How many values of the facet of a pill the criteria hold: the pill is on from one (ux-recette-3 §5). */
+export function facetCountOf(
+  filters: CreatorSearchFilters,
+  facet: PillFacet,
+): number {
+  return listOf(filters, facet).length;
+}
+
+/** The words of the pill of a facet: its name, then « · 2 » once a value of it is applied (ux-recette-3 §5). */
+export function pillLabelOf(name: string, count: number): string {
+  return count === 0 ? name : `${name} · ${count}`;
+}
+
+/** The criteria without the facet of a pill: « Effacer » of its dialog (ux-recette-3 §5). */
+export function withoutFacet(
+  filters: CreatorSearchFilters,
+  facet: PillFacet,
+): CreatorSearchFilters {
+  const next: CreatorSearchFilters = { ...filters };
+  delete next[facet];
+  return next;
+}
+
+/** Whether two sets of criteria are the same search (their canonical address): an unchanged draft searches nothing. */
+export function sameFilters(
+  a: CreatorSearchFilters,
+  b: CreatorSearchFilters,
+): boolean {
+  return (
+    addressParamsOf({ ...EMPTY_QUERY, filters: a }) ===
+    addressParamsOf({ ...EMPTY_QUERY, filters: b })
+  );
+}
+
 // --- the draft of the form -----------------------------------------------------------------------------
 
-/** The facets that hold a list of codes, and the share bands of F6 (the one list inside another facet). */
-export type ListFacet = "F3" | "F4" | "F8" | "F11" | "F17" | "F6s";
+/** The facets that hold a list of codes (F1 since D103), and the share bands of F6 (the one list inside another facet). */
+export type ListFacet = "F1" | "F3" | "F4" | "F8" | "F11" | "F17" | "F6s";
+
+/** The codes a list facet holds now (F1 read as a list, D103). */
+export function listOf(
+  filters: CreatorSearchFilters,
+  facet: Exclude<ListFacet, "F6s">,
+): readonly string[] {
+  return facet === "F1" ? topicsOf(filters) : (filters[facet] ?? []);
+}
 
 /** The criteria with `code` ticked or unticked in a list of one facet; a list over 20 values is refused (RG17). */
 export function toggledFilters(
@@ -489,7 +544,7 @@ export function toggledFilters(
         : { country: filters.F6.country, shareBands: bands };
     return next;
   }
-  const list = tick(filters[facet]);
+  const list = tick(listOf(filters, facet));
   if (list.length === 0) {
     delete next[facet];
   } else {
@@ -528,20 +583,6 @@ export function withList(
     delete next[facet];
   } else {
     (next as Record<string, unknown>)[facet] = list;
-  }
-  return next;
-}
-
-/** The criteria with the topic of F1 set, or removed (`null`). */
-export function withTopic(
-  filters: CreatorSearchFilters,
-  topic: string | null,
-): CreatorSearchFilters {
-  const next: CreatorSearchFilters = { ...filters };
-  if (topic === null || !CODE_PATTERN.test(topic)) {
-    delete next.F1;
-  } else {
-    next.F1 = topic;
   }
   return next;
 }

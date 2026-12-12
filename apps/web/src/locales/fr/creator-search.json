@@ -26,6 +26,10 @@
     "topic": "Thématique",
     "referencesFailed": "Les listes de choix ne se sont pas chargées : certains critères sont momentanément vides.",
     "referencesRetry": "Recharger les listes",
+    "clearFacet": "Effacer",
+    "multiHint": "Plusieurs choix possibles",
+    "chosenCount": "{count, plural, =0 {Aucun choix} other {# choix}}",
+    "noChoices": "Aucun choix disponible pour l'instant.",
     "badge": {
       "account_verified": "Compte vérifié",
       "audience_verified": "Audience vérifiée"
@@ -35,7 +39,7 @@
     }
   },
   "facets": {
-    "F1": "Thématique principale",
+    "F1": "Thématiques principales",
     "F3": "Réseaux",
     "F4": "Tranche d'audience",
     "F6": "Pays d'audience",

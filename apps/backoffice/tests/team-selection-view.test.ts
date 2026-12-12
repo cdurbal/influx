@@ -128,6 +128,19 @@ describe("L3G-T12: an opening in the shape of the claimed queues", () => {
     ).toBe(r.title(null));
   });
 
+  it("RUH-R3d D103: words a list of main topics one text per topic, in the order served; one code reads as a list of one", () => {
+    const [beauty] = criteriaTexts({ filters: { F1: "beauty" } });
+    const [fashion] = criteriaTexts({ filters: { F1: "fashion" } });
+    expect(beauty).not.toBe(fashion);
+    expect(criteriaTexts({ filters: { F1: ["beauty"] } })).toEqual([beauty]);
+    const texts = criteriaTexts({
+      filters: { F1: ["fashion", "beauty"], F3: ["instagram"] },
+    });
+    expect(texts).toHaveLength(3);
+    expect(texts.slice(0, 2)).toEqual([fashion, beauty]);
+    expect(texts[2]).toBe(criteriaTexts({ filters: { F3: ["instagram"] } })[0]);
+  });
+
   it("words the list row without the message, and gives it no stage of escalation", () => {
     const row = teamSelectionEntryRowSchema.parse({
       id: ID,

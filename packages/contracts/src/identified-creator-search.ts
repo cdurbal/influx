@@ -32,7 +32,7 @@ import { INTERNAL_ACCOUNT_LIST_CAP } from "./backoffice-invitations.ts";
 import { campaignStatusSchema } from "./campaign.ts";
 import {
   CREATOR_SEARCH_PAGE_MAX,
-  creatorSearchFiltersSchema,
+  creatorSearchBaseFiltersSchema,
   creatorSearchReasonSchema,
   creatorSearchSortSchema,
   creatorSearchVigilanceSchema,
@@ -84,12 +84,12 @@ function list<T extends z.ZodType<string>>(item: T, max: number) {
 }
 
 /**
- * The filters of the identified view (modele §2): the facets of the base as the brand's, plus G1
+ * The filters of the identified view (modele §2): the facets of the base (F1 one code until Lot 5, D103), plus G1
  * (declared status), G2 (state of the profile), G8 (agent in charge), G9 (residence, with regions of
  * that country), G10 (the creator refuses at least one of the sectors). G3 is Lot 4 (EC-L3G-2).
  */
-export const identifiedCreatorFiltersSchema = creatorSearchFiltersSchema.extend(
-  {
+export const identifiedCreatorFiltersSchema =
+  creatorSearchBaseFiltersSchema.extend({
     G1: list(identifiedDeclaredStatusSchema, 2).optional(),
     G2: list(identifiedProfileStateSchema, 5).optional(),
     G8: list(agentIdSchema, 20).optional(),
@@ -107,8 +107,7 @@ export const identifiedCreatorFiltersSchema = creatorSearchFiltersSchema.extend(
       )
       .optional(),
     G10: list(codeSchema, 20).optional(),
-  },
-);
+  });
 export type IdentifiedCreatorFilters = z.infer<
   typeof identifiedCreatorFiltersSchema
 >;
@@ -223,14 +222,16 @@ export type IdentifiedCreatorSearchResponse = z.infer<
 >;
 
 /** The facets a prefill may propose (modele §4): never F17, a right, an exclusivity, an age, a tranche. */
-export const campaignPrefillFiltersSchema = creatorSearchFiltersSchema.pick({
-  F1: true,
-  F3: true,
-  F4: true,
-  F6: true,
-  F8: true,
-  F11: true,
-});
+export const campaignPrefillFiltersSchema = creatorSearchBaseFiltersSchema.pick(
+  {
+    F1: true,
+    F3: true,
+    F4: true,
+    F6: true,
+    F8: true,
+    F11: true,
+  },
+);
 export type CampaignPrefillFilters = z.infer<
   typeof campaignPrefillFiltersSchema
 >;

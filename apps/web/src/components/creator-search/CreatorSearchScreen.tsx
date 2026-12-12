@@ -87,6 +87,8 @@ import {
   cardMediaOf,
   criteriaCountOf,
   criteriaOf,
+  facetCountOf,
+  pillLabelOf,
   queryKeyOf,
   searchCardViewOf,
   toggledAudienceVerified,
@@ -265,24 +267,23 @@ function CreatorSearchView({
         onClear: () => apply(withoutCriterion(shownQuery, criterion)),
         clearLabel: t("criteria.remove", { label: criterion.label }),
       })),
-    {
-      id: "open:F1",
-      label: t("filters.topic"),
-      onOpen: () => openDialog("F1"),
-      expanded: dialog.open && dialog.facet === "F1",
-    },
-    {
-      id: "open:F3",
-      label: t("facets.F3"),
-      onOpen: () => openDialog("F3"),
-      expanded: dialog.open && dialog.facet === "F3",
-    },
-    {
-      id: "open:F4",
-      label: t("facets.F4"),
-      onOpen: () => openDialog("F4"),
-      expanded: dialog.open && dialog.facet === "F4",
-    },
+    ...(
+      [
+        ["F1", t("filters.topic")],
+        ["F3", t("facets.F3")],
+        ["F4", t("facets.F4")],
+      ] as const
+    ).map(([facet, name]) => {
+      // on from one value applied, « Thématique · 2 » (ux-recette-3 §5); the chips of its values stay
+      const applied = facetCountOf(shownQuery.filters, facet);
+      return {
+        id: `open:${facet}`,
+        label: pillLabelOf(name, applied),
+        active: applied > 0,
+        onOpen: () => openDialog(facet),
+        expanded: dialog.open && dialog.facet === facet,
+      };
+    }),
     {
       id: "toggle:audience_verified",
       label: t("filters.badge.audience_verified"),

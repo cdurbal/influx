@@ -35,20 +35,25 @@ import {
   criteriaCountOf,
   criteriaOf,
   EMPTY_QUERY,
+  facetCountOf,
   filterGroupIdOf,
   initialSearchState,
+  listOf,
   needsAsking,
   PENDING_VISUAL_SRC,
+  pillLabelOf,
   queryKeyOf,
   reasonTextOf,
   reasonTextsOf,
   refusalScreenOf,
+  sameFilters,
   screenOf,
   searchCardViewOf,
   searchFailureOf,
   searchReducer,
   toggledAudienceVerified,
   toggledFilters,
+  topicsOf,
   vigilanceTextOf,
   waitOf,
   widenedQuery,
@@ -56,7 +61,7 @@ import {
   withCountry,
   withList,
   withoutCriterion,
-  withTopic,
+  withoutFacet,
   type SearchLabels,
   type SearchQuery,
   type SearchState,
@@ -206,7 +211,7 @@ function resultsOf(
 
 const QUERY: SearchQuery = {
   filters: {
-    F1: "beauty",
+    F1: ["beauty"],
     F3: ["instagram", "tiktok"],
     F4: ["micro"],
     F6: { country: "FR", shareBands: ["ge_80", "50_80"] },
@@ -284,7 +289,7 @@ describe("L3F-T10: the address of M4 (RG6, RG11, RG17)", () => {
       }),
     ).toEqual({
       query: {
-        filters: { F1: "food" },
+        filters: { F1: ["food"] },
         sort: "new_profiles",
         campaignId: null,
       },
@@ -310,7 +315,7 @@ describe("L3F-T10: the criteria, the chips and the draft of the form (17 §4.4)"
   it("lists one chip per value in the order of the form, the share of F6 apart, a code with no label as itself", () => {
     const chips = criteriaOf(QUERY.filters, FR);
     expect(chips.map((chip) => chip.id)).toEqual([
-      "F1",
+      "F1:beauty",
       "F3:instagram",
       "F3:tiktok",
       "F4:micro",
@@ -321,7 +326,9 @@ describe("L3F-T10: the criteria, the chips and the draft of the form (17 §4.4)"
       "F11:instagram_reel",
       "F17:account_verified",
     ]);
-    expect(chips.find((chip) => chip.id === "F1")?.label).toBe("topic:beauty");
+    expect(chips.find((chip) => chip.id === "F1:beauty")?.label).toBe(
+      "topic:beauty",
+    );
     expect(chips.find((chip) => chip.id === "F6")?.label).toBe(
       "Pays d'audience : country:FR",
     );
@@ -384,8 +391,68 @@ describe("L3F-T10: the criteria, the chips and the draft of the form (17 §4.4)"
     });
     expect(withCountry(draft, null).F6).toBeUndefined();
     expect(withCountry(draft, "not a country").F6).toBeUndefined();
-    expect(withTopic({}, "food").F1).toBe("food");
-    expect(withTopic({ F1: "food" }, null).F1).toBeUndefined();
+    expect(withList({}, "F1", ["food"]).F1).toEqual(["food"]);
+    expect(withList({ F1: ["food"] }, "F1", []).F1).toBeUndefined();
+  });
+
+  it("RUH-R3d D103: reads several main topics in the address, one code of before as a list of one, and writes a list", () => {
+    const read = (values: Record<string, string>) =>
+      addressOf((name) => values[name]).query.filters;
+    expect(read({ F1: "food,beauty,bad code,food" })).toEqual({
+      F1: ["food", "beauty"],
+    });
+    expect(read({ F1: "food" })).toEqual({ F1: ["food"] });
+    expect(read({ F1: "not a code" })).toEqual({});
+    const query = { ...EMPTY_QUERY, filters: { F1: ["food", "beauty"] } };
+    expect(addressParamsOf(query)).toBe("?F1=food,beauty");
+    expect(bodyOf(query, 1).filters).toEqual({ F1: ["food", "beauty"] });
+    expect(creatorSearchBodySchema.safeParse(bodyOf(query, 1)).success).toBe(
+      true,
+    );
+    // one code, the form of the contract before D103, is still read as a list of one
+    expect(topicsOf({ F1: "food" })).toEqual(["food"]);
+    expect(topicsOf({})).toEqual([]);
+    expect(addressParamsOf({ ...EMPTY_QUERY, filters: { F1: "food" } })).toBe(
+      "?F1=food",
+    );
+  });
+
+  it("RUH-R3d D103: one chip per main topic, each retired alone; the count, the boxes and the pill of the facet", () => {
+    const filters: CreatorSearchFilters = {
+      F1: ["food", "beauty"],
+      F3: ["instagram"],
+    };
+    const chips = criteriaOf(filters, FR);
+    expect(chips.map((chip) => [chip.id, chip.value])).toEqual([
+      ["F1:food", "food"],
+      ["F1:beauty", "beauty"],
+      ["F3:instagram", "instagram"],
+    ]);
+    expect(criteriaCountOf(filters)).toBe(3);
+    const query = { ...EMPTY_QUERY, filters };
+    expect(
+      withoutCriterion(query, { facet: "F1", value: "food" }).filters.F1,
+    ).toEqual(["beauty"]);
+    expect(
+      withoutCriterion(
+        { ...EMPTY_QUERY, filters: { F1: "food" } },
+        { facet: "F1", value: "food" },
+      ).filters.F1,
+    ).toBeUndefined();
+    expect(toggledFilters({ F1: "food" }, "F1", "beauty").F1).toEqual([
+      "food",
+      "beauty",
+    ]);
+    expect(listOf({ F1: "food" }, "F1")).toEqual(["food"]);
+    expect(facetCountOf(filters, "F1")).toBe(2);
+    expect(facetCountOf(filters, "F4")).toBe(0);
+    expect(pillLabelOf("Thématique", 2)).toBe("Thématique · 2");
+    expect(pillLabelOf("Thématique", 0)).toBe("Thématique");
+    expect(withoutFacet(filters, "F1")).toEqual({ F3: ["instagram"] });
+    expect(sameFilters({ F1: "food" }, { F1: ["food"] })).toBe(true);
+    expect(sameFilters(filters, { ...filters, F1: ["beauty", "food"] })).toBe(
+      false,
+    );
   });
 });
 

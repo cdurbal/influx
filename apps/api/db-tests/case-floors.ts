@@ -30,14 +30,14 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L3G-01 (L3G-T1): one path for the unknown and the excluded, a lock waited 1 s at most
   "db-tests/creator-profile-door.test.ts": 22,
   // L3G-04 (L3G-T4): the agents' identified door, TM12.5, T1-R by couple, T14, the journal
-  "db-tests/creator-identified-search-door.test.ts": 24,
+  "db-tests/creator-identified-search-door.test.ts": 25,
   // L3G-09 (L3G-T9): the identified search and the prefill routes of the agents, T14, TM12.3, TM12.5, T15
   "db-tests/creator-identified-search-route.test.ts": 15,
   "db-tests/campaign-prefill-route.test.ts": 7,
   "db-tests/creator-profile-parity.test.ts": 24,
   // L3F-07 (L3F-T7): the profile a brand opens and its visuals, T14, T15.2 to T15.5
   "db-tests/creator-profile-route.test.ts": 17,
-  "db-tests/creator-search-door.test.ts": 35,
+  "db-tests/creator-search-door.test.ts": 38,
   "db-tests/creator-search-order.test.ts": 18,
   "db-tests/creator-search-route.test.ts": 14,
   "db-tests/leads-campaign-reads.test.ts": 8,
@@ -108,7 +108,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L3G-07 (L3G-T7): the daily counters, AL65 and AL22, the readers of the admins
   "db-tests/search-supply-counters.test.ts": 16,
   // RUD-08 (RUD-T08.8): +2, the export and the erasure of the frozen creators
-  "db-tests/search-selection-requests.test.ts": 14,
+  "db-tests/search-selection-requests.test.ts": 15,
   "db-tests/selection-request-route.test.ts": 10,
   "db-tests/search-volume-alert.test.ts": 13,
   // L3G-06 (L3G-T6): queue 9, the claim, the closure with a reason, AL23, RG36, D45

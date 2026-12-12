@@ -58,12 +58,20 @@ function filterList<T extends z.ZodType<string>>(item: T, max: number) {
 /** The share bands of the main country of the audience a brand may ask for (F6, 07 RG58). */
 export const CREATOR_SEARCH_SHARE_BANDS = ["ge_80", "50_80", "lt_50"] as const;
 
+/** D103: the main topics a brand asks for, OR between them (RG17): 1 to 20 distinct codes; one code alone, the form
+ *  before RUH-R3d (an address, a stored selection request), is still read, as a list of one. */
+export const creatorSearchTopicsSchema = z.union([
+  filterCodeSchema,
+  filterList(filterCodeSchema, 20),
+]);
+
 /**
- * The filters (modele §3): key = facet code of the base, AND between them (RG17). F1 the main topic;
- * F3 networks, F4 audience bands of a listed line, F8 languages, F11 formats, F17 badges; F6 the main
- * country of the audience and its share, together.
+ * The base of the pilot (modele §3), with F1 ONE code: the agent's identified view and a prefill (unchanged until
+ * Lot 5). Key = facet code of the base, AND between them (RG17). F1 the main topic; F3 networks, F4 audience bands
+ * of a listed line, F8 languages, F11 formats, F17 badges; F6 the main country of the audience and its share,
+ * together.
  */
-export const creatorSearchFiltersSchema = z.strictObject({
+export const creatorSearchBaseFiltersSchema = z.strictObject({
   F1: filterCodeSchema.optional(),
   F3: filterList(filterCodeSchema, 20).optional(),
   F4: filterList(filterCodeSchema, 20).optional(),
@@ -80,6 +88,13 @@ export const creatorSearchFiltersSchema = z.strictObject({
     2,
   ).optional(),
 });
+
+/** The brand's filters (search, selection request, its reading in queue 9): the base, F1 a list (D103). */
+export const creatorSearchFiltersSchema = creatorSearchBaseFiltersSchema.extend(
+  {
+    F1: creatorSearchTopicsSchema.optional(),
+  },
+);
 export type CreatorSearchFilters = z.infer<typeof creatorSearchFiltersSchema>;
 export type CreatorSearchFacetCode = keyof CreatorSearchFilters;
 

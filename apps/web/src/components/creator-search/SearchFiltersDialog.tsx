@@ -20,6 +20,7 @@ import {
 import { FiltersDialog } from "@/components/member/ui/FiltersDialog";
 import { Notice } from "@/components/member/ui/Notice";
 import { SingleChoiceField } from "@/components/member/ui/SingleChoiceField";
+import { Skeleton } from "@/components/member/ui/Skeleton";
 import type { ChoiceOption } from "@/components/member/ui/choice-option";
 import { getLocalizedCountryOptions } from "@/content/country-codes";
 import {
@@ -28,10 +29,13 @@ import {
   SHARE_BAND_CODES,
   criteriaCountOf,
   criterionValueLabel,
+  facetCountOf,
   filterGroupIdOf,
+  listOf,
+  sameFilters,
   withCountry,
   withList,
-  withTopic,
+  withoutFacet,
   type ListFacet,
   type PillFacet,
   type SearchLabels,
@@ -130,15 +134,50 @@ export function SearchFiltersDialog({
     <ChoiceGroup
       key={facet}
       type="checkbox"
-      id={facet === "F3" || facet === "F4" ? filterGroupIdOf(facet) : undefined}
+      id={
+        facet === "F1" || facet === "F3" || facet === "F4"
+          ? filterGroupIdOf(facet)
+          : undefined
+      }
       label={title}
       options={choices}
-      value={draft[facet] ?? []}
+      value={listOf(draft, facet)}
       onChange={(codes) =>
         setDraft((previous) => withList(previous, facet, codes))
       }
+      // the group of a pill, alone in its dialog, says that several choices are possible and how many are made
+      {...(focusFacet === facet
+        ? {
+            limitText: t("filters.multiHint"),
+            countText: t("filters.chosenCount", {
+              count: listOf(draft, facet).length,
+            }),
+          }
+        : {})}
     />
   );
+  /** The group of a pill alone: four lines while its list loads, a sentence when the list holds no choice. */
+  const pillGroup = (
+    facet: PillFacet,
+    title: string,
+    choices: readonly ChoiceGroupOption[],
+    fromReferences: boolean,
+  ) => {
+    if (fromReferences && references.phase === "loading") {
+      return <Skeleton key={facet} shape="line" count={4} label={title} />;
+    }
+    if (fromReferences && references.phase === "failed") {
+      return null;
+    }
+    if (choices.length === 0) {
+      return (
+        <p key={facet} className="text-sm text-text-secondary">
+          {t("filters.noChoices")}
+        </p>
+      );
+    }
+    return listGroup(facet, title, choices);
+  };
 
   const explain = (
     <div key="explain" className="flex flex-col gap-3">
@@ -153,37 +192,29 @@ export function SearchFiltersDialog({
       ) : null}
     </div>
   );
-  const topicGroup = (
-    <SingleChoiceField
-      key="F1"
-      id={filterGroupIdOf("F1")}
-      name="F1"
-      label={t("facets.F1")}
-      options={[{ code: ALL, label: t("filters.all") }, ...options.topics]}
-      value={draft.F1 ?? ALL}
-      onChange={(code) =>
-        setDraft((previous) => withTopic(previous, code === ALL ? null : code))
-      }
-      className="max-w-(--container-field-lg)"
-    />
-  );
-  const networksGroup = listGroup("F3", t("facets.F3"), options.networks);
-  const audienceGroup = listGroup("F4", t("facets.F4"), options.audienceBands);
-
-  // A pill of a facet opens that group alone (RUH R3b, ux-recette-3 §5), under the name of the pill; « Filtres » opens
-  // them all. The explanation of RG6 stays: it is a line, never a criterion.
+  // A pill of a facet opens that group alone, in boxes, several choices possible (RUH R3b, R3d, ux-recette-3 §5), under
+  // the name of the pill; « Filtres » opens them all. The explanation of RG6 stays: it is a line, never a criterion.
   const single: Record<PillFacet, { title: string; group: ReactNode }> = {
-    F1: { title: t("filters.topic"), group: topicGroup },
-    F3: { title: t("facets.F3"), group: networksGroup },
-    F4: { title: t("facets.F4"), group: audienceGroup },
+    F1: {
+      title: t("filters.topic"),
+      group: pillGroup("F1", t("facets.F1"), options.topics, true),
+    },
+    F3: {
+      title: t("facets.F3"),
+      group: pillGroup("F3", t("facets.F3"), options.networks, true),
+    },
+    F4: {
+      title: t("facets.F4"),
+      group: pillGroup("F4", t("facets.F4"), options.audienceBands, false),
+    },
   };
   const only = focusFacet === null ? null : single[focusFacet];
 
   const groups = [
     explain,
-    topicGroup,
-    networksGroup,
-    audienceGroup,
+    listGroup("F1", t("facets.F1"), options.topics),
+    listGroup("F3", t("facets.F3"), options.networks),
+    listGroup("F4", t("facets.F4"), options.audienceBands),
     <div key="F6" className="flex flex-wrap items-start gap-x-6 gap-y-4">
       <SingleChoiceField
         name="F6"
@@ -215,17 +246,32 @@ export function SearchFiltersDialog({
     listGroup("F17", t("facets.F17"), options.badges),
   ];
 
+  // « Voir les résultats » applies the draft; a draft unchanged closes without a search (a search is a page of the
+  // bucket). « Effacer » of a pill takes its facet away, applies and closes; « Tout effacer » of « Filtres » every one.
   return (
     <FiltersDialog
       open={open}
       onClose={onClose}
       title={only === null ? t("filters.open") : only.title}
       groups={only === null ? groups : [explain, only.group]}
-      activeCount={Math.max(criteriaCountOf(draft), criteriaCountOf(filters))}
-      onApply={() => onApply(draft)}
-      onClear={onClear}
+      activeCount={
+        focusFacet === null
+          ? Math.max(criteriaCountOf(draft), criteriaCountOf(filters))
+          : Math.max(
+              facetCountOf(draft, focusFacet),
+              facetCountOf(filters, focusFacet),
+            )
+      }
+      onApply={() => (sameFilters(draft, filters) ? onClose() : onApply(draft))}
+      onClear={
+        focusFacet === null
+          ? onClear
+          : () => onApply(withoutFacet(filters, focusFacet))
+      }
       applyLabel={t("filters.apply")}
-      clearLabel={t("filters.clear")}
+      clearLabel={
+        focusFacet === null ? t("filters.clear") : t("filters.clearFacet")
+      }
       closeLabel={t("filters.closeDialog")}
     />
   );

@@ -792,6 +792,25 @@ describe("L3F-T5 CA39: every criterion, the campaign and the language (10 RG61; 
       [{}, null],
     ]);
   });
+
+  it("RUH-R3d D103: a request with two main topics keeps them as entered, in their order; a duplicate topic is refused (22023 filters)", async () => {
+    const topics = { ...FILTERS, F1: ["food", "pets"] };
+    const outcome = await scenario(async (tx) => {
+      const brand = await newBrand(tx);
+      const duplicate = errorOf(
+        await call(tx, brand, { ...FILTERS, F1: ["pets", "pets"] }),
+      );
+      const answer = await request(tx, brand, topics, null, null);
+      return {
+        duplicate,
+        state: answer.state,
+        filters: (await requestsOf(tx, brand)).map((line) => line.filters),
+      };
+    });
+    expect(outcome.duplicate).toBe("22023 filters");
+    expect(outcome.state).toBe("requested");
+    expect(outcome.filters).toEqual([topics]);
+  });
 });
 
 describe("L3F-T5 the bound and D45 (10 RG63; modele §5, §6; CA64)", () => {

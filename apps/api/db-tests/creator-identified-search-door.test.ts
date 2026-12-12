@@ -1656,3 +1656,24 @@ describe("L3G-T4 the journal (10 RG78, RG87; CA58; D45, RG8)", () => {
     expect(outcome.agent).toEqual(outcome.brand);
   });
 });
+
+describe("RUH-R3d the identified view keeps one main topic (0346; D103; 10 RG71)", () => {
+  it("RUH-R3d D103: the identified view still reads F1 as one code, the same engine as the brand's list", async () => {
+    const outcome = await scenario(async (tx) => {
+      await newCreators(tx, 2, { topic: "pets" });
+      await newCreator(tx, { topic: "food" });
+      const pets = await identified(tx, { ...HERE, F1: "pets" });
+      const food = await identified(tx, { ...HERE, F1: "food" });
+      const travel = await identified(tx, { ...HERE, F1: "travel" });
+      return [pets, food, travel].map((searched) => [
+        searched.answer.state,
+        searched.answer.total,
+      ]);
+    });
+    expect(outcome).toEqual([
+      ["results", 2],
+      ["results", 1],
+      ["results", 0],
+    ]);
+  });
+});

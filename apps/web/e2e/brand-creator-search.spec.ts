@@ -82,6 +82,13 @@ test("L3F-E1: the search closed keeps the criteria and the request for a selecti
     await main.getByRole("button", { name: /^Filtres/ }).click();
     const dialog = page.getByRole("dialog", { name: copy.filters.open });
     await expect(dialog.getByText(copy.page.explain)).toBeVisible();
+    // the main topics in boxes in the whole form too (RUH-R3d, D103)
+    await expect(
+      dialog.getByRole("group", { name: copy.facets.F1 }),
+    ).toBeVisible();
+    await expectNoAxeViolation(page, "the dialog of the criteria, fr, 375", {
+      wcag22: true,
+    });
     await dialog
       .getByRole("button", { name: copy.filters.closeDialog })
       .click();
@@ -269,6 +276,43 @@ test("L3F-E1: the results come as cards with their reasons, the sort and the cri
         name: copy.criteria.remove.replace("{label}", "Instagram"),
       })
       .click();
+    await expect(page).toHaveURL(
+      new RegExp(`/en/creators\\?F6=${SEARCH_COUNTRY}&sort=audience$`),
+    );
+    await expect(cards).toHaveCount(6);
+
+    // RUH-R3d (D103): « Topic » opens its boxes alone, several topics are one OR in the address, the pill counts them,
+    // and « Clear » of the dialog takes the facet away, applies and closes
+    const topicPill = bar.getByRole("button", { name: copy.filters.topic });
+    await topicPill.click();
+    const topics = page.getByRole("dialog", { name: copy.filters.topic });
+    const topicGroup = topics.getByRole("group", { name: copy.facets.F1 });
+    await expect(topicGroup.locator(":focus")).toHaveCount(1);
+    await expect(topics.getByText(copy.filters.multiHint)).toBeVisible();
+    const clear = topics.getByRole("button", {
+      name: copy.filters.clearFacet,
+      exact: true,
+    });
+    await expect(clear).toHaveAttribute("aria-disabled", "true");
+    await topics.getByLabel("Pets", { exact: true }).check();
+    await topics.getByLabel("Gaming", { exact: true }).check();
+    await expectNoAxeViolation(page, "the topic dialog, en, 1440", {
+      wcag22: true,
+    });
+    await topics.getByRole("button", { name: copy.filters.apply }).click();
+    await expect(page).toHaveURL(
+      new RegExp(
+        `/en/creators\\?F1=pets,gaming&F6=${SEARCH_COUNTRY}&sort=audience$`,
+      ),
+    );
+    await expect(cards).toHaveCount(6);
+    await expect(
+      bar.getByRole("button", { name: `${copy.filters.topic} · 2` }),
+    ).toBeVisible();
+    await topicPill.click();
+    await expect(topics.getByLabel("Pets", { exact: true })).toBeChecked();
+    await clear.click();
+    await expect(topics).toBeHidden();
     await expect(page).toHaveURL(
       new RegExp(`/en/creators\\?F6=${SEARCH_COUNTRY}&sort=audience$`),
     );

@@ -133,13 +133,19 @@ export function entrySubtitle(view: TeamSelectionView): string {
   );
 }
 
-/** The criteria the brand entered, one text each (the chips of the search, never a count nor a band). */
+/**
+ * The criteria the brand entered, one text each (the chips of the search, never a count nor a band). F1 is one code
+ * or a list (D103): one text per main topic, in the order served, then the other facets as the search words them.
+ */
 export function criteriaTexts(
   request: Pick<TeamSelectionRequest, "filters">,
 ): string[] {
-  return criteriaOf(request.filters as Filters).map(
-    (criterion) => criterion.text,
-  );
+  const { F1, ...rest } = request.filters;
+  const topics = F1 === undefined ? [] : typeof F1 === "string" ? [F1] : F1;
+  return [
+    ...topics.flatMap((code) => criteriaOf({ F1: code } as Filters)),
+    ...criteriaOf(rest as Filters),
+  ].map((criterion) => criterion.text);
 }
 
 // --- The joined selection (RUH-10; 10 RG61.2 to RG61.5; 15 RG40) ---------------------------------------------
