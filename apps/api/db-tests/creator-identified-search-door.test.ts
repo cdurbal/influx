@@ -1677,3 +1677,25 @@ describe("RUH-R3d the identified view keeps one main topic (0346; D103; 10 RG71)
     ]);
   });
 });
+
+describe("RUH-R4b the identified view keeps one audience country (0348; D105; 10 RG71)", () => {
+  it("RUH-R4b D105: the identified view still reads F6.country as one code, the same engine as the brand's list", async () => {
+    const outcome = await scenario(async (tx) => {
+      await newCreators(tx, 2);
+      const here = await identified(tx, HERE);
+      const shared = await identified(tx, {
+        F6: { country: COUNTRY, shareBands: ["ge_80"] },
+      });
+      const elsewhere = await identified(tx, { F6: { country: "TV" } });
+      return [here, shared, elsewhere].map((searched) => [
+        searched.answer.state,
+        searched.answer.total,
+      ]);
+    });
+    expect(outcome).toEqual([
+      ["results", 2],
+      ["results", 2],
+      ["results", 0],
+    ]);
+  });
+});

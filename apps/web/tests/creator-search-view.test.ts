@@ -32,6 +32,7 @@ import {
   cardMediaOf,
   cardVisualsOf,
   CARD_TRACK_VISUALS,
+  countriesOf,
   criteriaCountOf,
   criteriaOf,
   EMPTY_QUERY,
@@ -59,7 +60,7 @@ import {
   waitOf,
   widenedQuery,
   wideningsOf,
-  withCountry,
+  withCountries,
   withList,
   withoutCriterion,
   withoutFacet,
@@ -217,7 +218,7 @@ const QUERY: SearchQuery = {
     F1: ["beauty"],
     F3: ["instagram", "tiktok"],
     F4: ["micro"],
-    F6: { country: "FR", shareBands: ["ge_80", "50_80"] },
+    F6: { country: ["FR"], shareBands: ["ge_80", "50_80"] },
     F8: ["fr"],
     F11: ["instagram_reel"],
     F17: ["account_verified"],
@@ -269,7 +270,7 @@ describe("L3F-T10: the address of M4 (RG6, RG11, RG17)", () => {
     });
     expect(
       read({ F6s: "ge_80,lt_50,bogus", F6: "FR" }).query.filters.F6,
-    ).toEqual({ country: "FR", shareBands: ["ge_80", "lt_50"] });
+    ).toEqual({ country: ["FR"], shareBands: ["ge_80", "lt_50"] });
     for (const page of [
       "-1",
       "abc",
@@ -314,6 +315,119 @@ describe("L3F-T10: the address of M4 (RG6, RG11, RG17)", () => {
   });
 });
 
+describe("RUH-R4b: the audience countries of F6 in a list (D105; 10 F6, RG17)", () => {
+  const read = (values: Record<string, string>) =>
+    addressOf((name) => values[name]).query.filters;
+
+  it("reads F6=FR,BE as a list, F6=FR of before as a list of one, drops the unreadable, repeated and the 21st, and writes it back", () => {
+    expect(read({ F6: "FR,BE" }).F6).toEqual({ country: ["FR", "BE"] });
+    expect(read({ F6: "FR" }).F6).toEqual({ country: ["FR"] });
+    expect(read({ F6: "FR,fr,ZZZ,not a code,BE,FR" }).F6).toEqual({
+      country: ["FR", "BE"],
+    });
+    expect(read({ F6: "ZZZ,fr" }).F6).toBeUndefined();
+    // the shares are read only when a country holds
+    expect(read({ F6s: "ge_80", F6: "ZZZ" }).F6).toBeUndefined();
+    expect(read({ F6s: "ge_80", F6: "FR,BE" }).F6).toEqual({
+      country: ["FR", "BE"],
+      shareBands: ["ge_80"],
+    });
+    const many = [
+      "AD",
+      "AE",
+      "AF",
+      "AG",
+      "AI",
+      "AL",
+      "AM",
+      "AO",
+      "AQ",
+      "AR",
+      "AS",
+      "AT",
+      "AU",
+      "AW",
+      "AX",
+      "AZ",
+      "BA",
+      "BB",
+      "BD",
+      "BE",
+      "BF",
+      "BG",
+    ];
+    expect(read({ F6: many.join(",") }).F6?.country).toEqual(many.slice(0, 20));
+    expect(
+      addressParamsOf({
+        ...EMPTY_QUERY,
+        filters: { F6: { country: ["FR", "BE"], shareBands: ["ge_80"] } },
+      }),
+    ).toBe("?F6=FR,BE&F6s=ge_80");
+    // one code in a filter (a request stored before) is written as the same address
+    expect(
+      addressParamsOf({
+        ...EMPTY_QUERY,
+        filters: { F6: { country: "FR" } },
+      }),
+    ).toBe("?F6=FR");
+  });
+
+  it("makes one chip per country in the order of the form, each retired alone, the last one taking F6 and its shares", () => {
+    const filters: CreatorSearchFilters = {
+      F6: { country: ["FR", "BE"], shareBands: ["ge_80"] },
+    };
+    const chips = criteriaOf(filters, FR);
+    expect(chips.map((chip) => chip.id)).toEqual([
+      "F6:FR",
+      "F6:BE",
+      "F6s:ge_80",
+    ]);
+    expect(chips[1]?.label).toBe("Pays d'audience : country:BE");
+    expect(criteriaCountOf(filters)).toBe(3);
+    const query: SearchQuery = { ...EMPTY_QUERY, filters };
+    expect(
+      withoutCriterion(query, { facet: "F6", value: "FR" }).filters.F6,
+    ).toEqual({ country: ["BE"], shareBands: ["ge_80"] });
+    expect(
+      withoutCriterion(query, { facet: "F6", value: "BE" }).filters.F6,
+    ).toEqual({ country: ["FR"], shareBands: ["ge_80"] });
+    expect(
+      withoutCriterion(withoutCriterion(query, { facet: "F6", value: "BE" }), {
+        facet: "F6",
+        value: "FR",
+      }).filters.F6,
+    ).toBeUndefined();
+    expect(
+      withoutCriterion(query, { facet: "F6", value: "ge_80" }).filters.F6,
+    ).toEqual({ country: ["FR", "BE"] });
+    // one country as a code (a request of before) counts and is retired the same
+    expect(criteriaCountOf({ F6: { country: "FR" } })).toBe(1);
+    expect(
+      withoutCriterion(
+        { ...EMPTY_QUERY, filters: { F6: { country: "FR" } } },
+        { facet: "F6", value: "FR" },
+      ).filters.F6,
+    ).toBeUndefined();
+  });
+
+  it("tells two searches apart by their countries, in any order of writing of one code or a list of one", () => {
+    expect(
+      sameFilters({ F6: { country: "FR" } }, { F6: { country: ["FR"] } }),
+    ).toBe(true);
+    expect(
+      sameFilters(
+        { F6: { country: ["FR"] } },
+        { F6: { country: ["FR", "BE"] } },
+      ),
+    ).toBe(false);
+    expect(countriesOf({ F6: { country: ["BE", "FR"] } })).toEqual([
+      "BE",
+      "FR",
+    ]);
+    expect(countriesOf({})).toEqual([]);
+  });
+});
+
 describe("L3F-T10: the criteria, the chips and the draft of the form (17 §4.4)", () => {
   it("lists one chip per value in the order of the form, the share of F6 apart, a code with no label as itself", () => {
     const chips = criteriaOf(QUERY.filters, FR);
@@ -322,7 +436,7 @@ describe("L3F-T10: the criteria, the chips and the draft of the form (17 §4.4)"
       "F3:instagram",
       "F3:tiktok",
       "F4:micro",
-      "F6",
+      "F6:FR",
       "F6s:ge_80",
       "F6s:50_80",
       "F8:fr",
@@ -332,7 +446,7 @@ describe("L3F-T10: the criteria, the chips and the draft of the form (17 §4.4)"
     expect(chips.find((chip) => chip.id === "F1:beauty")?.label).toBe(
       "topic:beauty",
     );
-    expect(chips.find((chip) => chip.id === "F6")?.label).toBe(
+    expect(chips.find((chip) => chip.id === "F6:FR")?.label).toBe(
       "Pays d'audience : country:FR",
     );
     expect(chips.find((chip) => chip.id === "F6s:ge_80")?.label).toBe(
@@ -355,7 +469,7 @@ describe("L3F-T10: the criteria, the chips and the draft of the form (17 §4.4)"
     ).toBeUndefined();
     expect(
       filters(withoutCriterion(QUERY, { facet: "F6", value: "ge_80" })).F6,
-    ).toEqual({ country: "FR", shareBands: ["50_80"] });
+    ).toEqual({ country: ["FR"], shareBands: ["50_80"] });
     expect(
       filters(withoutCriterion(QUERY, { facet: "F6", value: null })).F6,
     ).toBeUndefined();
@@ -385,15 +499,16 @@ describe("L3F-T10: the criteria, the chips and the draft of the form (17 §4.4)"
 
     // a share is ticked inside a country only
     expect(toggledFilters({}, "F6s", "ge_80")).toEqual({});
-    draft = withCountry({}, "FR");
+    draft = withCountries({}, ["FR"]);
     draft = toggledFilters(draft, "F6s", "ge_80");
-    expect(draft.F6).toEqual({ country: "FR", shareBands: ["ge_80"] });
-    expect(withCountry(draft, "BE").F6).toEqual({
-      country: "BE",
+    expect(draft.F6).toEqual({ country: ["FR"], shareBands: ["ge_80"] });
+    expect(withCountries(draft, ["BE", "FR"]).F6).toEqual({
+      country: ["BE", "FR"],
       shareBands: ["ge_80"],
     });
-    expect(withCountry(draft, null).F6).toBeUndefined();
-    expect(withCountry(draft, "not a country").F6).toBeUndefined();
+    expect(withCountries(draft, []).F6).toBeUndefined();
+    expect(withCountries(draft, ["not a country"]).F6).toBeUndefined();
+    expect(withCountries(draft, ["FR", "FR"]).F6).toBeUndefined();
     expect(withList({}, "F1", ["food"]).F1).toEqual(["food"]);
     expect(withList({ F1: ["food"] }, "F1", []).F1).toBeUndefined();
   });
@@ -478,7 +593,7 @@ describe("L3F-T10: below the threshold, the widenings of WIDENING_ORDER (RG58, R
     );
     expect(wideningsOf({ F6: { country: "FR" } })[0]?.mode).toBe("remove");
     const loosen = widenedQuery(QUERY, { facet: "F6", mode: "loosen" });
-    expect(loosen.filters.F6).toEqual({ country: "FR" });
+    expect(loosen.filters.F6).toEqual({ country: ["FR"] });
     const remove = widenedQuery(QUERY, { facet: "F4", mode: "remove" });
     expect(remove.filters.F4).toBeUndefined();
     expect([remove.sort, remove.campaignId]).toEqual(["audience", UUID]);

@@ -57,6 +57,7 @@ function filterList<T extends z.ZodType<string>>(item: T, max: number) {
 
 /** The share bands of the main country of the audience a brand may ask for (F6, 07 RG58). */
 export const CREATOR_SEARCH_SHARE_BANDS = ["ge_80", "50_80", "lt_50"] as const;
+const shareBandsSchema = filterList(z.enum(CREATOR_SEARCH_SHARE_BANDS), 3);
 
 /** D103: the main topics a brand asks for, OR between them (RG17): 1 to 20 distinct codes; one code alone, the form
  *  before RUH-R3d (an address, a stored selection request), is still read, as a list of one. */
@@ -65,9 +66,16 @@ export const creatorSearchTopicsSchema = z.union([
   filterList(filterCodeSchema, 20),
 ]);
 
+/** D105: the countries of the audience a brand asks for, OR between them (RG17): 1 to 20 distinct codes; one code
+ *  alone, the form before RUH-R4b (an address, a stored selection request), is still read, as a list of one. */
+export const creatorSearchCountriesSchema = z.union([
+  countryCodeSchema,
+  filterList(countryCodeSchema, 20),
+]);
+
 /**
- * The base of the pilot (modele §3), with F1 ONE code: the agent's identified view and a prefill (unchanged until
- * Lot 5). Key = facet code of the base, AND between them (RG17). F1 the main topic; F3 networks, F4 audience bands
+ * The base of the pilot (modele §3), with F1 and F6 ONE code: the agent's identified view and a prefill (unchanged
+ * until Lot 5). Key = facet code of the base, AND between them (RG17). F1 the main topic; F3 networks, F4 audience bands
  * of a listed line, F8 languages, F11 formats, F17 badges; F6 the main country of the audience and its share,
  * together.
  */
@@ -78,7 +86,7 @@ export const creatorSearchBaseFiltersSchema = z.strictObject({
   F6: z
     .strictObject({
       country: countryCodeSchema,
-      shareBands: filterList(z.enum(CREATOR_SEARCH_SHARE_BANDS), 3).optional(),
+      shareBands: shareBandsSchema.optional(),
     })
     .optional(),
   F8: filterList(filterCodeSchema, 20).optional(),
@@ -89,10 +97,16 @@ export const creatorSearchBaseFiltersSchema = z.strictObject({
   ).optional(),
 });
 
-/** The brand's filters (search, selection request, its reading in queue 9): the base, F1 a list (D103). */
+/** The brand's filters (search, selection request, its reading in queue 9): the base, F1 and the countries of F6 lists (D103, D105). */
 export const creatorSearchFiltersSchema = creatorSearchBaseFiltersSchema.extend(
   {
     F1: creatorSearchTopicsSchema.optional(),
+    F6: z
+      .strictObject({
+        country: creatorSearchCountriesSchema,
+        shareBands: shareBandsSchema.optional(),
+      })
+      .optional(),
   },
 );
 export type CreatorSearchFilters = z.infer<typeof creatorSearchFiltersSchema>;

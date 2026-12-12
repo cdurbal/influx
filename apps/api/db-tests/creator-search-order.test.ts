@@ -973,6 +973,28 @@ describe("L3E-T7 the reasons and the note (10 RG41, RG42; CA4, CA27, CA28)", () 
     expect(outcome.params).not.toContain("72");
   });
 
+  it("RUH-R4b D105, 10 RG41: the reason audience_country_match is served with a list of countries, the creator's own country and band", async () => {
+    const outcome = await scenario(async (tx) => {
+      const brand = await newBrand(tx);
+      const creators = await newCreators(tx, 5);
+      const searched = await search(tx, brand, {
+        F6: { country: ["TV", COUNTRY], shareBands: ["ge_80"] },
+      });
+      const card = cardOf(searched.answer, creators[0] as Creator);
+      return {
+        state: searched.answer.state,
+        served: searched.answer.cards?.length,
+        match: card?.reasons.find((r) => r.code === "audience_country_match"),
+      };
+    });
+    expect(outcome.state).toBe("results");
+    expect(outcome.served).toBe(5);
+    expect(outcome.match).toEqual({
+      code: "audience_country_match",
+      params: { country: COUNTRY, shareBand: "ge_80" },
+    });
+  });
+
   it("L3E-T7 RG42: one note at most, in its order: stale figures before a recent profile, an audience badge to renew, a declared full", async () => {
     const outcome = await scenario(async (tx) => {
       const brand = await newBrand(tx);

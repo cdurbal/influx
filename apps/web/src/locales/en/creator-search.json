@@ -30,6 +30,13 @@
     "multiHint": "You can pick several",
     "chosenCount": "{count, plural, =0 {Nothing selected} other {# selected}}",
     "noChoices": "No options available yet.",
+    "addCountry": "Add a country…",
+    "pickerLimit": "You can pick several, up to {max}.",
+    "pickerCount": "{count} of {max}",
+    "pickerLimitReached": "Limit reached: remove a choice to pick another.",
+    "pickerSelected": "Your choices",
+    "pickerRemove": "Remove {label}",
+    "pickerRemoved": "Removed: {label}.",
     "badge": {
       "account_verified": "Verified account",
       "audience_verified": "Verified audience"
@@ -43,7 +50,7 @@
     "F3": "Networks",
     "F4": "Audience band",
     "F6": "Audience country",
-    "F6s": "Share of the audience in this country",
+    "F6s": "Share of the audience in the matching country",
     "F8": "Publication languages",
     "F11": "Formats",
     "F17": "Badges"

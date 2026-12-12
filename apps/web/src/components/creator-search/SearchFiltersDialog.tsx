@@ -5,8 +5,8 @@
 // the pilot (F12 is suspended while D78 holds), applied together by « Voir les résultats » (a search is one page of
 // the bucket of the account, so a draft never searches on its own; closing without it gives the draft up). There is
 // NO free text: a line, visible at the opening, says why (RG6). A facet the base closed never appears; the codes
-// offered are the active ones of the reference lists, the words the front's. The share of the audience of F6 is
-// asked once a country is chosen (M §1). The dialog holds a draft of the criteria and nothing else: the applied ones
+// offered are the active ones of the reference lists, the words the front's. The countries of F6 are chosen in a
+// tag picker, 20 at most (D105: 249 boxes would be unusable); the share of its audience is asked once one is chosen (M §1). The dialog holds a draft of the criteria and nothing else: the applied ones
 // are the address's (creator-search-view.ts).
 import type { BrandProfileReferences } from "@influx/contracts/brand-profile";
 import type { CreatorSearchFilters } from "@influx/contracts/creator-search";
@@ -19,21 +19,23 @@ import {
 } from "@/components/member/ui/ChoiceGroup";
 import { FiltersDialog } from "@/components/member/ui/FiltersDialog";
 import { Notice } from "@/components/member/ui/Notice";
-import { SingleChoiceField } from "@/components/member/ui/SingleChoiceField";
 import { Skeleton } from "@/components/member/ui/Skeleton";
+import { TagPicker } from "@/components/member/ui/TagPicker";
 import type { ChoiceOption } from "@/components/member/ui/choice-option";
 import { getLocalizedCountryOptions } from "@/content/country-codes";
 import {
   AUDIENCE_BAND_CODES,
   BADGE_CODES,
   SHARE_BAND_CODES,
+  COUNTRIES_MAX,
+  countriesOf,
   criteriaCountOf,
   criterionValueLabel,
   facetCountOf,
   filterGroupIdOf,
   listOf,
   sameFilters,
-  withCountry,
+  withCountries,
   withList,
   withoutFacet,
   type ListFacet,
@@ -41,9 +43,6 @@ import {
   type SearchLabels,
 } from "./creator-search-view";
 import type { SourceState } from "./use-search-sources";
-
-/** The value of the first choice of a select, « all »: the facet unset. */
-const ALL = "";
 
 export function SearchFiltersDialog({
   open,
@@ -216,15 +215,24 @@ export function SearchFiltersDialog({
     listGroup("F3", t("facets.F3"), options.networks),
     listGroup("F4", t("facets.F4"), options.audienceBands),
     <div key="F6" className="flex flex-wrap items-start gap-x-6 gap-y-4">
-      <SingleChoiceField
+      <TagPicker
         name="F6"
         label={t("facets.F6")}
-        options={[{ code: ALL, label: t("filters.all") }, ...options.countries]}
-        value={draft.F6?.country ?? ALL}
-        onChange={(code) =>
-          setDraft((previous) =>
-            withCountry(previous, code === ALL ? null : code),
-          )
+        options={options.countries}
+        value={countriesOf(draft)}
+        max={COUNTRIES_MAX}
+        limitText={t("filters.pickerLimit", { max: COUNTRIES_MAX })}
+        countText={t("filters.pickerCount", {
+          count: countriesOf(draft).length,
+          max: COUNTRIES_MAX,
+        })}
+        limitReachedText={t("filters.pickerLimitReached")}
+        addLabel={t("filters.addCountry")}
+        listLabel={t("filters.pickerSelected")}
+        removeLabel={(label) => t("filters.pickerRemove", { label })}
+        removedText={(label) => t("filters.pickerRemoved", { label })}
+        onChange={(codes) =>
+          setDraft((previous) => withCountries(previous, codes))
         }
         className="w-full max-w-(--container-field-sm)"
       />

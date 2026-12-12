@@ -134,16 +134,31 @@ export function entrySubtitle(view: TeamSelectionView): string {
 }
 
 /**
- * The criteria the brand entered, one text each (the chips of the search, never a count nor a band). F1 is one code
- * or a list (D103): one text per main topic, in the order served, then the other facets as the search words them.
+ * The criteria the brand entered, one text each (the chips of the search, never a count nor a band). F1 and the
+ * country of F6 are one code or a list (D103, D105): one text per main topic, then one per audience country, in the
+ * order served, the shares once after the last country, then the other facets as the search words them.
  */
 export function criteriaTexts(
   request: Pick<TeamSelectionRequest, "filters">,
 ): string[] {
-  const { F1, ...rest } = request.filters;
+  const { F1, F6, ...rest } = request.filters;
   const topics = F1 === undefined ? [] : typeof F1 === "string" ? [F1] : F1;
+  const countries =
+    F6 === undefined
+      ? []
+      : typeof F6.country === "string"
+        ? [F6.country]
+        : F6.country;
   return [
     ...topics.flatMap((code) => criteriaOf({ F1: code } as Filters)),
+    ...countries.flatMap((code) =>
+      criteriaOf({ F6: { country: code } } as Filters),
+    ),
+    ...(F6?.shareBands === undefined || countries[0] === undefined
+      ? []
+      : criteriaOf({
+          F6: { country: countries[0], shareBands: F6.shareBands },
+        } as Filters).slice(1)),
     ...criteriaOf(rest as Filters),
   ].map((criterion) => criterion.text);
 }

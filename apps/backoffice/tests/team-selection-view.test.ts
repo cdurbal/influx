@@ -141,6 +141,27 @@ describe("L3G-T12: an opening in the shape of the claimed queues", () => {
     expect(texts[2]).toBe(criteriaTexts({ filters: { F3: ["instagram"] } })[0]);
   });
 
+  it("RUH-R4b D105: words a list of audience countries one text per country, in the order served, the shares once after the last; one code reads as a list of one", () => {
+    const [france] = criteriaTexts({ filters: { F6: { country: "FR" } } });
+    const [belgium] = criteriaTexts({ filters: { F6: { country: "BE" } } });
+    expect(france).not.toBe(belgium);
+    expect(criteriaTexts({ filters: { F6: { country: ["FR"] } } })).toEqual([
+      france,
+    ]);
+    const share = criteriaTexts({
+      filters: { F6: { country: "FR", shareBands: ["ge_80"] } },
+    })[1];
+    const texts = criteriaTexts({
+      filters: {
+        F6: { country: ["BE", "FR"], shareBands: ["ge_80"] },
+        F3: ["instagram"],
+      },
+    });
+    expect(texts).toHaveLength(4);
+    expect(texts.slice(0, 3)).toEqual([belgium, france, share]);
+    expect(texts[3]).toBe(criteriaTexts({ filters: { F3: ["instagram"] } })[0]);
+  });
+
   it("words the list row without the message, and gives it no stage of escalation", () => {
     const row = teamSelectionEntryRowSchema.parse({
       id: ID,

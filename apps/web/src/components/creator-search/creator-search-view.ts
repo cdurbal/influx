@@ -12,6 +12,7 @@ import {
   CREATOR_SEARCH_SORTS,
   WIDENING_ORDER,
   creatorSearchBodySchema,
+  creatorSearchCountriesSchema,
   creatorSearchFiltersSchema,
   type CreatorSearchBody,
   type CreatorSearchCard,
@@ -100,6 +101,8 @@ export type ParamReader = (name: string) => string | undefined;
 
 const CODE_PATTERN = /^[A-Za-z0-9_]{1,64}$/;
 const LIST_MAX = 20;
+/** The countries of F6 a brand may choose (D105), the cap of the list of the contract. */
+export const COUNTRIES_MAX = LIST_MAX;
 const SEPARATOR = ",";
 
 /** The legible codes of a list written in an address: distinct, plain, at most 20; none when nothing is legible. */
@@ -128,7 +131,51 @@ export function topicsOf(filters: CreatorSearchFilters): string[] {
   return F1 === undefined ? [] : typeof F1 === "string" ? [F1] : [...F1];
 }
 
-/** The criteria an address holds, each one checked by the schema of the contract (F1 always a list, D103). */
+/**
+ * The audience countries of criteria as a list (D105). The one point where F6 is normalized, as `topicsOf` is for F1: one
+ * code, the form of the contract before RUH-R4b, is read as a list of one, so that the web always sends a list.
+ */
+export function countriesOf(filters: CreatorSearchFilters): string[] {
+  const country = filters.F6?.country;
+  return country === undefined
+    ? []
+    : typeof country === "string"
+      ? [country]
+      : [...country];
+}
+
+/** The legible countries of a list written in an address: distinct, real codes, at most 20 (D105). */
+function countryCodesOf(raw: string | undefined): string[] | undefined {
+  if (raw === undefined) {
+    return undefined;
+  }
+  const codes = [
+    ...new Set(
+      raw
+        .split(SEPARATOR)
+        .filter((code) => creatorSearchCountriesSchema.safeParse(code).success),
+    ),
+  ].slice(0, LIST_MAX);
+  return codes.length === 0 ? undefined : codes;
+}
+
+/**
+ * F6 from countries and share bands (D105): the countries a list, the shares kept only when there is one; `undefined`
+ * when no country holds (the shares need one).
+ */
+function f6Of(
+  countries: readonly string[],
+  shareBands?: readonly string[],
+): CreatorSearchFilters["F6"] {
+  const parsed = creatorSearchFiltersSchema.shape.F6.safeParse(
+    shareBands === undefined || shareBands.length === 0
+      ? { country: countries.slice(0, LIST_MAX) }
+      : { country: countries.slice(0, LIST_MAX), shareBands },
+  );
+  return parsed.success ? parsed.data : undefined;
+}
+
+/** The criteria an address holds, each one checked by the schema of the contract (F1 and F6 always lists, D103, D105). */
 function filtersOf(read: ParamReader): CreatorSearchFilters {
   const { shape } = creatorSearchFiltersSchema;
   const filters: CreatorSearchFilters = {};
@@ -151,18 +198,14 @@ function filtersOf(read: ParamReader): CreatorSearchFilters {
   if (badges !== undefined && badges.length > 0) {
     filters.F17 = badges as NonNullable<CreatorSearchFilters["F17"]>;
   }
-  const country = read(PARAM.country);
-  if (country !== undefined) {
+  const countries = countryCodesOf(read(PARAM.country));
+  if (countries !== undefined) {
     const shareBands = codesOf(read(PARAM.shareBands))?.filter((code) =>
       (SHARE_BAND_CODES as readonly string[]).includes(code),
-    ) as NonNullable<CreatorSearchFilters["F6"]>["shareBands"];
-    const f6 = shape.F6.safeParse(
-      shareBands === undefined || shareBands.length === 0
-        ? { country }
-        : { country, shareBands },
     );
-    if (f6.success) {
-      filters.F6 = f6.data;
+    const f6 = f6Of(countries, shareBands);
+    if (f6 !== undefined) {
+      filters.F6 = f6;
     }
   }
   return filters;
@@ -236,7 +279,7 @@ export function addressParamsOf(
   add(PARAM.topic, topicsOf(filters).join(SEPARATOR));
   add(PARAM.networks, filters.F3?.join(SEPARATOR));
   add(PARAM.audienceBands, filters.F4?.join(SEPARATOR));
-  add(PARAM.country, filters.F6?.country);
+  add(PARAM.country, countriesOf(filters).join(SEPARATOR));
   add(PARAM.shareBands, filters.F6?.shareBands?.join(SEPARATOR));
   add(PARAM.languages, filters.F8?.join(SEPARATOR));
   add(PARAM.formats, filters.F11?.join(SEPARATOR));
@@ -336,7 +379,7 @@ export function criterionValueLabel(
   }
 }
 
-/** The criteria applied, in the order of the form: one chip per value, the share of F6 apart (17 §4.4). */
+/** The criteria applied, in the order of the form: one chip per value, one per country, the share of F6 apart (17 §4.4). */
 export function criteriaOf(
   filters: CreatorSearchFilters,
   labels: SearchLabels,
@@ -354,14 +397,17 @@ export function criteriaOf(
         });
       }
     } else if (facet === "F6" && filters.F6 !== undefined) {
-      criteria.push({
-        id: "F6",
-        facet,
-        value: null,
-        label: labels.text("criteria.country", {
-          country: labels.card.country(filters.F6.country),
-        }),
-      });
+      // one chip per audience country (D105), each retired alone
+      for (const code of countriesOf(filters)) {
+        criteria.push({
+          id: `F6:${code}`,
+          facet,
+          value: code,
+          label: labels.text("criteria.country", {
+            country: labels.card.country(code),
+          }),
+        });
+      }
       for (const band of filters.F6.shareBands ?? []) {
         criteria.push({
           id: `F6s:${band}`,
@@ -403,12 +449,24 @@ export function withoutCriterion(
       filters.F1 = rest;
     }
   } else if (facet === "F6") {
-    const shareBands = filters.F6?.shareBands?.filter((band) => band !== value);
     if (filters.F6 !== undefined) {
-      filters.F6 =
-        shareBands === undefined || shareBands.length === 0
-          ? { country: filters.F6.country }
-          : { country: filters.F6.country, shareBands };
+      const countries = countriesOf(filters);
+      const shareBands = filters.F6.shareBands;
+      // a share band, or a country (D105): the last country retired takes F6 and its shares with it
+      const next = (SHARE_BAND_CODES as readonly string[]).includes(value)
+        ? f6Of(
+            countries,
+            shareBands?.filter((band) => band !== value),
+          )
+        : f6Of(
+            countries.filter((code) => code !== value),
+            shareBands,
+          );
+      if (next === undefined) {
+        delete filters.F6;
+      } else {
+        filters.F6 = next;
+      }
     }
   } else {
     const rest = (filters[facet] ?? []).filter((code) => code !== value);
@@ -429,7 +487,7 @@ export function criteriaCountOf(filters: CreatorSearchFilters): number {
       count += topicsOf(filters).length;
     } else if (facet === "F6") {
       count +=
-        filters.F6 === undefined ? 0 : 1 + (filters.F6.shareBands?.length ?? 0);
+        countriesOf(filters).length + (filters.F6?.shareBands?.length ?? 0);
     } else {
       count += filters[facet]?.length ?? 0;
     }
@@ -587,25 +645,21 @@ export function withList(
   return next;
 }
 
-/** The criteria with the country of F6 set (its share bands kept), or removed with them (`null`). */
-export function withCountry(
+/**
+ * The criteria with the countries of F6 set to `codes` (D105; its share bands kept): a list over 20 is cut, a duplicate
+ * or an unreadable code refuses the list, an empty one removes F6 with its shares.
+ */
+export function withCountries(
   filters: CreatorSearchFilters,
-  country: string | null,
+  codes: readonly string[],
 ): CreatorSearchFilters {
   const next: CreatorSearchFilters = { ...filters };
-  const parsed =
-    country === null
-      ? null
-      : creatorSearchFiltersSchema.shape.F6.safeParse({ country });
-  if (parsed === null || !parsed.success || parsed.data === undefined) {
+  const f6 = f6Of(codes, filters.F6?.shareBands);
+  if (f6 === undefined) {
     delete next.F6;
-    return next;
+  } else {
+    next.F6 = f6;
   }
-  const bands = filters.F6?.shareBands;
-  next.F6 =
-    bands === undefined
-      ? { country: parsed.data.country }
-      : { country: parsed.data.country, shareBands: bands };
   return next;
 }
 

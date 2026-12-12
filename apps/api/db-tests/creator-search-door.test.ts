@@ -1616,6 +1616,141 @@ describe("RUH-R3d the main topics in a list (0346; D103; 10 F1, RG17)", () => {
   });
 });
 
+describe("RUH-R4b the audience countries in a list (0348; D105; 10 F6, RG17)", () => {
+  /** The second country of these cases, its storefronts of earlier runs set aside as the file's. */
+  const OTHER = "LI";
+  const setOtherAside = (tx: Tx) =>
+    tx`update profiles.creator_public_profiles set is_searchable = false
+        where main_audience_country = ${OTHER} and is_searchable`;
+
+  it("RUH-R4b RG17: F6 is an OR between its countries; one code alone is read as a list of one, the same count and the same cards", async () => {
+    const outcome = await scenario(async (tx) => {
+      await setOtherAside(tx);
+      const brand = await newBrand(tx);
+      await newCreators(tx, 3, { country: COUNTRY });
+      await newCreators(tx, 3, { country: OTHER });
+      await newCreator(tx, { country: "NO" });
+      const both = await search(tx, brand, {
+        F6: { country: [COUNTRY, OTHER] },
+      });
+      const alone = await search(tx, brand, { F6: { country: COUNTRY } });
+      const one = await search(tx, brand, { F6: { country: [COUNTRY] } });
+      await newCreators(tx, 2, { country: COUNTRY });
+      const code = await search(tx, brand, { F6: { country: COUNTRY } });
+      const list = await search(tx, brand, { F6: { country: [COUNTRY] } });
+      return {
+        counts: [both, alone, one, code, list].map(
+          (searched) => searched.line?.result_count,
+        ),
+        states: [both, alone, one].map((searched) => searched.answer.state),
+        same: aliasesOf(code.answer).join() === aliasesOf(list.answer).join(),
+        served: aliasesOf(code.answer).length,
+      };
+    });
+    expect(outcome.counts).toEqual([6, 3, 3, 5, 5]);
+    expect(outcome.states).toEqual(["results", "too_narrow", "too_narrow"]);
+    expect(outcome.same).toBe(true);
+    expect(outcome.served).toBe(5);
+  });
+
+  it("RUH-R4b RG17: two countries and a share band, the share of the country that matches", async () => {
+    const outcome = await scenario(async (tx) => {
+      await setOtherAside(tx);
+      const brand = await newBrand(tx);
+      await newCreators(tx, 3, { country: COUNTRY, share: "ge_80" });
+      await newCreators(tx, 3, { country: OTHER, share: "ge_80" });
+      await newCreators(tx, 2, { country: COUNTRY, share: "50_80" });
+      await newCreators(tx, 2, { country: OTHER, share: "lt_50" });
+      const counts: (number | undefined)[] = [];
+      for (const filters of [
+        { F6: { country: [COUNTRY, OTHER], shareBands: ["ge_80"] } },
+        { F6: { country: [COUNTRY, OTHER], shareBands: ["50_80", "lt_50"] } },
+        { F6: { country: [COUNTRY, OTHER] } },
+        { F6: { country: [COUNTRY], shareBands: ["lt_50"] } },
+        { F6: { country: [COUNTRY, "NO"], shareBands: ["ge_80"] } },
+      ]) {
+        counts.push((await search(tx, brand, filters)).line?.result_count);
+      }
+      return counts;
+    });
+    expect(outcome).toEqual([6, 4, 10, 0, 3]);
+  });
+
+  it("RUH-R4b refuses an empty list, 21 codes, a duplicate, a lowercase code and a non-string in F6.country (22023 filters), nothing written", async () => {
+    const outcome = await scenario(async (tx) => {
+      const brand = await newBrand(tx);
+      const codes: string[] = [];
+      for (const value of [
+        [],
+        Array.from({ length: 21 }, (_, index) => `${"A".repeat(2)}${index}`),
+        [COUNTRY, COUNTRY],
+        ["is"],
+        "is",
+        [COUNTRY, 1],
+        [null],
+        [COUNTRY, "ISL"],
+        { country: COUNTRY },
+        7,
+      ]) {
+        codes.push(
+          errorOf(
+            (await search(tx, brand, { F6: { country: value } })).outcome,
+          ),
+        );
+      }
+      const valid = [
+        ...new Set(
+          Array.from(
+            { length: 20 },
+            (_, index) =>
+              `${String.fromCharCode(65 + Math.floor(index / 5))}${String.fromCharCode(65 + (index % 5))}`,
+          ),
+        ),
+      ];
+      const twenty = await search(tx, brand, { F6: { country: valid } });
+      return {
+        codes,
+        valid: valid.length,
+        twenty: twenty.answer.state,
+        lines: (await linesOf(tx, brand)).length,
+      };
+    });
+    expect(outcome.codes).toEqual(
+      Array(10).fill(`${INVALID_PARAMETER} filters`),
+    );
+    expect(outcome.valid).toBe(20);
+    expect(outcome.twenty).toBe("too_narrow");
+    expect(outcome.lines).toBe(1);
+  });
+
+  it("RUH-R4b D38: an OR of countries below k answers {state: too_narrow} byte for byte as 0 results; k is never weakened", async () => {
+    const outcome = await scenario(async (tx) => {
+      await setOtherAside(tx);
+      const brand = await newBrand(tx);
+      await newCreators(tx, 2, { country: COUNTRY });
+      await newCreators(tx, 2, { country: OTHER });
+      const none = await rawSearch(tx, brand, { F6: { country: ["NO"] } });
+      const four = await rawSearch(tx, brand, {
+        F6: { country: [COUNTRY, OTHER] },
+      });
+      const lines = await linesOf(tx, brand);
+      return {
+        none,
+        four,
+        lines: lines
+          .map((line) => [line.result_count, line.blocked])
+          .sort((a, b) => Number(a[0]) - Number(b[0])),
+      };
+    });
+    expect(outcome.none).toBe('{"state": "too_narrow"}');
+    expect(outcome.four).toBe(outcome.none);
+    expect(outcome.lines).toEqual([
+      [0, true],
+      [4, true],
+    ]);
+  });
+});
+
 describe("L3E-T6 k-anonymity and the band (10 RG57 to RG59)", () => {
   it("L3E-T6 TM12.1, CA34, CA35: 0 and 4 results give the same bytes, {state: too_narrow} and nothing else; the journal keeps the exact count and the k block, no impression; 5 results are served", async () => {
     const outcome = await scenario(async (tx) => {

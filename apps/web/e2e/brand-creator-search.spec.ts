@@ -63,7 +63,9 @@ test("L3F-E1: the search closed keeps the criteria and the request for a selecti
     await expect(main.locator("[data-count-band]")).toHaveCount(0);
     // the criteria are kept, and the request carries them (reprise): the pill of the criterion, in the bar; at 375 px
     // the button of the state and the link of the bar « Ma sélection » (the head's is from 1 024 px, RG61)
-    await expect(main.locator('[data-pill="F6"]')).toBeVisible();
+    await expect(
+      main.locator(`[data-pill="F6:${SEARCH_COUNTRY}"]`),
+    ).toBeVisible();
     const requests = [
       main.getByRole("link", { name: copy.request.link }),
       main
@@ -338,6 +340,66 @@ test("L3F-E1: the results come as cards with their reasons, the sort and the cri
   });
 });
 
+/** The second audience country of the journey of RUH-R4b (none of the other files uses it). */
+const OTHER_COUNTRY = "BV";
+
+test("RUH-R4b: several audience countries are one OR in the address, chosen in the dialog and retired one by one (D105), in English at 1 440 px", async ({
+  page,
+}) => {
+  const copy = enCreatorSearch;
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await seedSearchableCreators(SIX);
+  await seedSearchableCreators(
+    [{ topic: "pets" }, { topic: "pets" }],
+    OTHER_COUNTRY,
+  );
+  await withSearchSwitch("open", async () => {
+    await signedInBrand(page, "en");
+    await open(page, `/en/creators?F6=${SEARCH_COUNTRY}`);
+    const main = page.locator("main");
+    const cards = main.locator("[data-search-card]");
+    await expect(cards).toHaveCount(6);
+    // « Filters » holds the countries in a picker, 20 at most: a choice adds a tag, the address carries both codes
+    await main.getByRole("button", { name: /^Filters/ }).click();
+    const dialog = page.getByRole("dialog", { name: copy.filters.open });
+    const picker = dialog.getByLabel(copy.facets.F6, { exact: true });
+    await expect(picker).toBeVisible();
+    await expect(
+      dialog.getByText(copy.filters.pickerLimit.replace("{max}", "20")),
+    ).toBeVisible();
+    await picker.selectOption(OTHER_COUNTRY);
+    await expect(
+      dialog.getByRole("list", { name: copy.filters.pickerSelected }),
+    ).toContainText("Bouvet");
+    await expectNoAxeViolation(page, "the countries dialog, en, 1440", {
+      wcag22: true,
+    });
+    await dialog.getByRole("button", { name: copy.filters.apply }).click();
+    await expect(page).toHaveURL(
+      new RegExp(`/en/creators\\?F6=${SEARCH_COUNTRY},${OTHER_COUNTRY}$`),
+    );
+    await expect(cards).toHaveCount(8);
+    // one criterion per country, each retired alone: the other stays in the address
+    await expect(
+      main.locator(`[data-pill="F6:${SEARCH_COUNTRY}"]`),
+    ).toBeVisible();
+    await main
+      .locator(`[data-pill="F6:${OTHER_COUNTRY}"]`)
+      .getByRole("button")
+      .click();
+    await expect(page).toHaveURL(
+      new RegExp(`/en/creators\\?F6=${SEARCH_COUNTRY}$`),
+    );
+    await expect(cards).toHaveCount(6);
+    await expect(main.locator(`[data-pill="F6:${OTHER_COUNTRY}"]`)).toHaveCount(
+      0,
+    );
+    // an address lists the countries as written: both are read, in that order
+    await open(page, `/en/creators?F6=${OTHER_COUNTRY},${SEARCH_COUNTRY}`);
+    await expect(cards).toHaveCount(8);
+  });
+});
+
 test("L3F-E1: the bucket of the account full is told and the request stays (RG64), in French", async ({
   page,
 }) => {
@@ -359,7 +421,9 @@ test("L3F-E1: the bucket of the account full is told and the request stays (RG64
       "href",
       `/fr/createurs/demande-de-selection?F6=${SEARCH_COUNTRY}`,
     );
-    await expect(main.locator('[data-pill="F6"]')).toBeVisible();
+    await expect(
+      main.locator(`[data-pill="F6:${SEARCH_COUNTRY}"]`),
+    ).toBeVisible();
     await expect(main.getByRole("button", { name: /^Filtres/ })).toBeVisible();
   });
 });
