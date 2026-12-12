@@ -182,11 +182,19 @@
     "title": "Page de la marque",
     "loading": "Chargement de la page de la marque…",
     "back": "Campagne « {title} »",
+    "badgeShort": "Marque vérifiée",
     "glance": {
       "title": "En bref",
-      "badgeTerm": "Contrôle INFLUXX",
+      "verified": "Marque vérifiée par INFLUXX",
       "campaigns": "{count, plural, one {campagne ouverte} other {campagnes ouvertes}}",
-      "size": "Taille"
+      "people": "personnes",
+      "sizeBand": {
+        "1_10": "1–10",
+        "11_50": "11–50",
+        "51_250": "51–250",
+        "251_1000": "251–1\u202f000",
+        "1001_plus": "1\u202f000+"
+      }
     },
     "countMore": "{count}+",
     "facts": {
@@ -212,8 +220,7 @@
     "looking": {
       "title": "Ce qu'elle recherche",
       "topics": "Thématiques",
-      "networks": "Réseaux",
-      "formats": "Formats",
+      "networksFormats": "Réseaux et formats",
       "audienceCountries": "Audience visée"
     },
     "work": {
@@ -221,7 +228,6 @@
       "usageRights": "Droits d'usage",
       "exclusivity": "Exclusivité",
       "nonMonetary": "Contreparties non monétaires",
-      "contactRole": "Fonction de votre interlocuteur",
       "terms": "Les conditions financières se négocient avec votre commercial INFLUXX, qui organise la mise en relation."
     },
     "aside": {

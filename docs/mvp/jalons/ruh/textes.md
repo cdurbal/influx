@@ -314,6 +314,20 @@ Statuts en mots avec icône neutre, jamais `badge-check` ni bleu (B §7). Messag
 
 **Gardées (81) :** `cp:publish.{action,submitted,sentAnnounce,failed,missingTitle,missingItem}`, `cp:trust.verified`, `ve:meta.hub`, `ve:ownership.affirm.continue`, `ve:ownership.affirm.{title,intro,yesTitle,todo}`, `ve:ownership.affirm.items.{fact,evidence,agent,date}`, `ve:ownership.affirm.not.{title,authenticity,stability,performance,quality,commitments}`, `ve:verif.ownership.neverAsk`, `ve:verif.ownership.codeExpiry`, `ve:verif.request.expired`, `ve:ownership.code.{label,copy,copied,copyFailed,observed,renew,renewHelp,renewExpired,pasted}`, `ve:ownership.code.steps.{paste,send}`, `ve:ownership.code.where.{instagram,tiktok,youtube,facebook,linkedin,x,snapchat,twitch,pinterest,threads,other}`, `ve:audience.locked.{title,body,cta}`, `ve:audience.deposit.instructions.{see.title,see.text,hide.title,hide.text,never.title,never.text,why}`, `ve:audience.deposit.{private,formats,choose,chooseMore}`, `ve:audience.deposit.pieces.{item,itemUnsized,remove,removeLabel}`, `ve:audience.deposit.attempt.{retry,dismiss}`, `ve:failure.{retryLater,cap,alreadyVerified,notDraft,gone,accountUnavailable,unavailable,ownershipPrerequisite,missingEvidence,evidenceCap}`, `ve:refusal.reason.{missing_evidence,ownership_prerequisite,account_unavailable}`.
 
+## Aperçu du profil de marque et page de la marque (recette 4b, R4e)
+`ca:` = `campaign.json` (espace `campaign`), `bp:` = `brand-profile.json` (espace `brandProfile`). Maquette `proto-marque.html` (état `createur`), arbitrage R4d (`recette-fondateur-4b.md`). Clés neuves non gelées ; badge court : libellé de D34, au juriste avant `production`. Aucune clé gelée touchée (`ve:verif.badge.brandVerified.help` et `bp:badge.label` mot pour mot, dans l'infobulle).
+
+| Clé | FR | EN | Statut | Ligne · élément · note |
+|---|---|---|---|---|
+| `bp:preview.banner` | <b>Ce que voit un créateur.</b> Exactement ce que la plateforme sert à un créateur, rien de plus. | <b>What a creator sees.</b> Exactly what the platform serves a creator, nothing more. | nouvelle | R4e · bandeau C66 `strip` de l'aperçu, riche (`<b>`) |
+| `ca:brandPage.badgeShort` | Marque vérifiée | Verified brand | nouvelle | R4e · badge court de l'en-tête ; infobulle : `bp:badge.label` daté puis `ve:verif.badge.brandVerified.help` (D34) |
+| `ca:brandPage.glance.verified` | Marque vérifiée par INFLUXX | Brand verified by INFLUXX | nouvelle | R4e · `dt` de la case vérifiée ; `dd` daté lu, hors écran ; remplace `glance.badgeTerm` |
+| `ca:brandPage.glance.people` | personnes | people | nouvelle | R4e · libellé de la case taille ; remplace `glance.size` |
+| `ca:brandPage.glance.sizeBand.{1_10,11_50,51_250,251_1000,1001_plus}` | 1–10 · 11–50 · 51–250 · 251–1 000 · 1 000+ | 1–10 · 11–50 · 51–250 · 251–1,000 · 1,000+ | nouvelle | R4e · valeur courte de la tranche ; FR : espace fine insécable U+202F |
+| `ca:brandPage.looking.networksFormats` | Réseaux et formats | Networks and formats | nouvelle | R4e · groupe réuni ; remplace `looking.networks` et `looking.formats` |
+
+**Retirées (orphelines) :** `ca:brandPage.glance.{badgeTerm,size}`, `ca:brandPage.looking.{networks,formats}`, `ca:brandPage.work.contactRole`. **Écartées (F-R4d-1 à 4, recommandations appliquées) :** accroche sous le nom, « sur INFLUXX depuis », « Ce qui vous concerne » dans l'aperçu, phrase de non-contact de la maquette (D45 : `ca:brandPage.noContact` gardée).
+
 ## Maquettes non reprises
 Déjà arbitrées (P, M, B, S) ; aucun de ces textes n'est écrit :
 - « Profil vérifié » (E02.1-S24, E02b.1-S03, E09.2-S12) : `08` RG13 (aucun badge global) ; le badge est le libellé daté `ve:verif.badge.*` (icône seule sur la carte photo, nom accessible daté). *Annulé par D102 (fondateur, 2026-12-11, RUH-09b) :* clés neuves non gelées `cs:profile.verified` (« Profil vérifié » / « Verified profile », nom de l'icône suivi du badge daté) et `cs:profile.onInfluxxSince` (« Sur INFLUXX depuis {month} » / « On INFLUXX since {month} », mois servi, UTC) ; libellé au juriste (D34) avant `production`.

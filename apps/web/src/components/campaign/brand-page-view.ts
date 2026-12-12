@@ -6,7 +6,10 @@
 // RU-25): their labels only, never a score, a share or a rank (D11). The campaigns come in the order served, the count
 // and `more` from the same answer (E05b.1-CA05), with neither network, format nor country (E05b.1-S17). No website,
 // no contact, no identifier of the brand is in either answer, and none is added here (D46, RU-23, RU-24). Every word
-// is `labels`', none of this file's.
+// is `labels`', none of this file's. The brand's preview of its page (jalons/ruh R4e, the mockup proto-marque.html is
+// the truth) draws the same body, and its own published campaigns from `GET /v1/me/campaigns`
+// (`brandPreviewCampaignsOf`): titles, states and deadlines only, never an amount.
+import type { CampaignSummary } from "@influx/contracts/campaign";
 import type { CampaignBrandView } from "@influx/contracts/campaign-creator-view";
 import type {
   OpenCampaignBrandCampaignsResponse,
@@ -18,9 +21,13 @@ import {
   type PreviewLabels,
 } from "./campaign-preview-view";
 
-/** The labels of the record, plus a list written as the language writes it (`Intl.ListFormat`). */
+/**
+ * The labels of the record, plus a list written as the language writes it (`Intl.ListFormat`) and the short band of
+ * a company size (« 11–50 », its unit « personnes » being the label of the glance).
+ */
 export type BrandPageLabels = PreviewLabels & {
   list: (items: readonly string[]) => string;
+  sizeBand: (code: string) => string;
 };
 
 /** One fact of « Ce qui vous concerne » (E05b.1-S12): the topics of the creator it looks for, or his country. */
@@ -28,19 +35,16 @@ export type BrandPageFact =
   | { kind: "topic"; count: number; topics: string }
   | { kind: "audience_country"; country: string };
 
-/** The groups of « Ce qu'elle recherche » (E05b-Q5): networks and formats are two groups, never paired. */
+/**
+ * The four groups of « Ce qu'elle recherche », as the mockup draws them (R4e): « Réseaux et formats » is one group, the
+ * networks then the formats served; they are never paired (« Instagram · Reel »), the data holds no pair (E05b-Q5).
+ */
 export type BrandPageLookingGroup =
-  "topics" | "networks" | "formats" | "audienceCountries" | "workingLanguages";
+  "topics" | "networksFormats" | "audienceCountries" | "workingLanguages";
 
-/** The lines of « Façon de travailler » (E05b-Q5, Q11): nothing visible before disappears (RU-26). */
+/** The four lines of « Façon de travailler », those of the mockup (R4e); the answer of the API is unchanged. */
 export type BrandPageWorkLine =
-  | "collaborationRhythm"
-  | "usageRights"
-  | "exclusivity"
-  | "nonMonetary"
-  | "contactRole"
-  | "targetMarkets"
-  | "secondarySectors";
+  "collaborationRhythm" | "usageRights" | "exclusivity" | "nonMonetary";
 
 export type BrandPageCampaign = {
   id: string;
@@ -58,25 +62,36 @@ export type BrandPageBody = {
   /** « {secteur} · {pays} », the country alone without a sector (RUI-B §5). */
   meta: string;
   presentation: string | null;
+  /** The short band (« 11–50 »), its unit the label of the glance; null when none is served. */
   companySize: string | null;
   looking: { group: BrandPageLookingGroup; items: string[] }[];
   work: { line: BrandPageWorkLine; value: string }[];
 };
 
-export type BrandPageView = BrandPageBody & {
-  /** The title of the campaign the page was opened from: the way back names it (E05b.1-CA01). */
-  campaignTitle: string | null;
-  facts: BrandPageFact[];
+/** The open campaigns of the brand as the page lists them, in its box and in its bar. */
+export type BrandPageCampaigns = {
   campaigns: BrandPageCampaign[];
-  /** The campaigns served (the anchor among them: 1 at least); `more` says the brand has others. */
+  /** The campaigns listed; `more` says the brand has others. */
   count: number;
   more: boolean;
-  /** The nearest deadline served, written; null when none is. */
+  /** The nearest deadline listed, written; null when none is. */
   nearestDeadline: string | null;
+};
+
+/** What the common body of the page draws (BrandPageContent): the brand, its facts (none in the preview), its campaigns. */
+export type BrandPageContentView = BrandPageBody &
+  BrandPageCampaigns & { facts: BrandPageFact[] };
+
+export type BrandPageView = BrandPageContentView & {
+  /** The title of the campaign the page was opened from: the way back names it (E05b.1-CA01). */
+  campaignTitle: string | null;
 };
 
 /** The separator of the sector and the country, posed by the code (jalons/rui/textes.md E05b.1). */
 const META_SEPARATOR = " · ";
+
+/** The campaigns the preview lists at most, as the page under a campaign is served (`brand-campaigns`, E05b.1-S17). */
+export const BRAND_PREVIEW_CAMPAIGNS_MAX = 10;
 
 function textOrNull(text: string | null): string | null {
   return text === null || text.trim() === "" ? null : text;
@@ -99,12 +114,11 @@ export function brandBodyOf(
       items: optionList("reference.topic", brand.topics, labels),
     },
     {
-      group: "networks" as const,
-      items: optionList("reference.network", brand.networks, labels),
-    },
-    {
-      group: "formats" as const,
-      items: optionList("reference.format", brand.formats, labels),
+      group: "networksFormats" as const,
+      items: [
+        ...optionList("reference.network", brand.networks, labels),
+        ...optionList("reference.format", brand.formats, labels),
+      ],
     },
     {
       group: "audienceCountries" as const,
@@ -136,12 +150,6 @@ export function brandBodyOf(
           ? labels.yes
           : labels.no,
     ],
-    ["contactRole", optionText("contactRole", brand.contactRole, labels)],
-    ["targetMarkets", joined(brand.targetMarkets.map(labels.country))],
-    [
-      "secondarySectors",
-      joined(optionList("reference.sector", brand.secondarySectors, labels)),
-    ],
   ];
   const work = workValues.flatMap(([line, value]) =>
     value === null ? [] : [{ line, value }],
@@ -153,7 +161,8 @@ export function brandBodyOf(
     badge: brand.badge === null ? null : labels.badge(brand.badge.since),
     meta: sector === null ? country : `${sector}${META_SEPARATOR}${country}`,
     presentation: textOrNull(brand.presentation),
-    companySize: optionText("companySize", brand.companySize, labels),
+    companySize:
+      brand.companySize === null ? null : labels.sizeBand(brand.companySize),
     looking,
     work,
   };
@@ -196,5 +205,45 @@ export function brandPageViewOf(
     more: campaigns.more,
     nearestDeadline:
       listed.find((item) => item.deadline !== null)?.deadline ?? null,
+  };
+}
+
+/**
+ * The open campaigns of the brand's preview of its page (R4d §13), from the list of its own campaigns: the published
+ * ones alone (a draft, one in review, paused, closed or refused is seen by no creator), the nearest deadline first and
+ * those without one last, the order of the list kept between equals; 10 at most, `more` beyond. None: an empty list,
+ * and the page draws neither the section, the cell, the box nor the bar.
+ */
+export function brandPreviewCampaignsOf(
+  summaries: readonly CampaignSummary[],
+  labels: Pick<PreviewLabels, "civilDate">,
+): BrandPageCampaigns {
+  const published = summaries
+    .filter((summary) => summary.status === "published")
+    .map((summary, index) => ({ summary, index }))
+    .sort((left, right) => {
+      const a = left.summary.applicationsCloseOn;
+      const b = right.summary.applicationsCloseOn;
+      if (a === b) return left.index - right.index;
+      if (a === null) return 1;
+      if (b === null) return -1;
+      return a < b ? -1 : 1;
+    });
+  const campaigns: BrandPageCampaign[] = published
+    .slice(0, BRAND_PREVIEW_CAMPAIGNS_MAX)
+    .map(({ summary }) => ({
+      id: summary.id,
+      title: summary.title,
+      deadline:
+        summary.applicationsCloseOn === null
+          ? null
+          : labels.civilDate(summary.applicationsCloseOn),
+    }));
+  return {
+    campaigns,
+    count: campaigns.length,
+    more: published.length > BRAND_PREVIEW_CAMPAIGNS_MAX,
+    nearestDeadline:
+      campaigns.find((item) => item.deadline !== null)?.deadline ?? null,
   };
 }

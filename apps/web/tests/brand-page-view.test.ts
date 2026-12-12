@@ -2,6 +2,12 @@
 // jalons/rui/modele-archi.md §3, modele-po.md E05b-Q4 to Q11): every field the record serves is drawn and nothing
 // else, a field without a value draws nothing, the facts are the ones apps/api compared (never a score), the
 // campaigns come in the order served with their count and `more` from the same answer. Pure functions, no browser.
+import { COMPANY_SIZE_BANDS } from "@influx/contracts/brand-profile";
+import {
+  CAMPAIGN_STATUSES,
+  campaignSummarySchema,
+  type CampaignSummary,
+} from "@influx/contracts/campaign";
 import {
   openCampaignBrandCampaignsResponseSchema,
   openCampaignRecordResponseSchema,
@@ -10,9 +16,13 @@ import {
 } from "@influx/contracts/open-campaigns";
 import { describe, expect, it } from "vitest";
 import {
+  BRAND_PREVIEW_CAMPAIGNS_MAX,
   brandPageViewOf,
+  brandPreviewCampaignsOf,
   type BrandPageLabels,
 } from "@/components/campaign/brand-page-view";
+import enCampaign from "@/locales/en/campaign.json" with { type: "json" };
+import frCampaign from "@/locales/fr/campaign.json" with { type: "json" };
 
 /** Labels that write where each word comes from, so that a line is traced to its source. */
 const LABELS: BrandPageLabels = {
@@ -29,6 +39,7 @@ const LABELS: BrandPageLabels = {
   notice: "notice",
   badge: (since) => `badge/${since}`,
   list: (items) => items.join(" + "),
+  sizeBand: (code) => `sizeBand/${code}`,
 };
 
 const CREATOR_VIEW = {
@@ -129,7 +140,7 @@ const TWO = campaigns([
 ]);
 
 describe("E05b.1-T04: every field served, nothing else", () => {
-  it("draws each field of the brand view in its place: head, glance, groups, lines (E05b-Q4, Q5, Q11; E05b.1-CA02, E05b.1-CA03, E05b.1-CA04, E05b.1-CA08, E05b.1-CA09)", () => {
+  it("draws each field of the brand view the mockup draws, in its place: head, glance, four groups, four lines (E05b-Q4, Q5, Q11; E05b.1-CA02, E05b.1-CA03, E05b.1-CA04, E05b.1-CA08, E05b.1-CA09; jalons/ruh R4d §9, §14, §15)", () => {
     const view = brandPageViewOf(record(), TWO, LABELS);
     expect(view).toEqual({
       campaignTitle: "Test de notre gamme",
@@ -138,7 +149,7 @@ describe("E05b.1-T04: every field served, nothing else", () => {
       badge: "badge/2026-11-01T10:00:00.000Z",
       meta: "reference.sector/beauty_personal_care · country/BE",
       presentation: "Une maison de soins.",
-      companySize: "companySize/11_50",
+      companySize: "sizeBand/11_50",
       facts: [],
       campaigns: [
         { id: OTHER, title: "Coffret", deadline: null },
@@ -157,10 +168,13 @@ describe("E05b.1-T04: every field served, nothing else", () => {
           items: ["reference.topic/beauty", "reference.topic/wellness"],
         },
         {
-          group: "networks",
-          items: ["reference.network/instagram", "reference.network/tiktok"],
+          group: "networksFormats",
+          items: [
+            "reference.network/instagram",
+            "reference.network/tiktok",
+            "reference.format/instagram_reel",
+          ],
         },
-        { group: "formats", items: ["reference.format/instagram_reel"] },
         { group: "audienceCountries", items: ["country/FR"] },
         {
           group: "workingLanguages",
@@ -176,9 +190,6 @@ describe("E05b.1-T04: every field served, nothing else", () => {
         },
         { line: "exclusivity", value: "exclusivity/le_1m" },
         { line: "nonMonetary", value: "no" },
-        { line: "contactRole", value: "contactRole/marketing" },
-        { line: "targetMarkets", value: "country/FR + country/BE" },
-        { line: "secondarySectors", value: "reference.sector/fashion" },
       ],
     });
   });
@@ -264,5 +275,150 @@ describe("E05b.1-T02, E05b.1-CA06: the compared facts, never a score", () => {
 
   it("has no fact when apps/api served none: the section is absent", () => {
     expect(brandPageViewOf(record(), TWO, LABELS).facts).toEqual([]);
+  });
+});
+
+describe("R4e: the short bands of a company size, in French and in English (jalons/ruh R4d §9)", () => {
+  const EXPECTED = {
+    fr: {
+      "1_10": "1–10",
+      "11_50": "11–50",
+      "51_250": "51–250",
+      "251_1000": "251–1 000",
+      "1001_plus": "1 000+",
+    },
+    en: {
+      "1_10": "1–10",
+      "11_50": "11–50",
+      "51_250": "51–250",
+      "251_1000": "251–1,000",
+      "1001_plus": "1,000+",
+    },
+  } as const;
+  const FILES = { fr: frCampaign, en: enCampaign } as const;
+
+  for (const locale of ["fr", "en"] as const) {
+    it(`writes every band of the contract short in ${locale}, under the one unit « people » of the glance`, () => {
+      const bands = FILES[locale].brandPage.glance.sizeBand as Record<
+        string,
+        string
+      >;
+      expect(Object.keys(bands).sort()).toEqual([...COMPANY_SIZE_BANDS].sort());
+      for (const code of COMPANY_SIZE_BANDS) {
+        expect(bands[code], code).toBe(EXPECTED[locale][code]);
+      }
+    });
+  }
+
+  it("serves the short band through the labels, never the long one of the profile form", () => {
+    expect(brandPageViewOf(record(), TWO, LABELS).companySize).toBe(
+      "sizeBand/11_50",
+    );
+  });
+});
+
+/** A line of `GET /v1/me/campaigns`, parsed by the contract. */
+function summary(
+  id: string,
+  status: CampaignSummary["status"],
+  closeOn: string | null,
+  title: string | null = `Campagne ${id.slice(-2)}`,
+): CampaignSummary {
+  return campaignSummarySchema.parse({
+    id,
+    title,
+    status,
+    createdAt: "2026-11-01T10:00:00.000Z",
+    updatedAt: "2026-11-02T10:00:00.000Z",
+    submittedAt: status === "draft" ? null : "2026-11-01T11:00:00.000Z",
+    applicationsCloseOn: closeOn,
+    startsOn: null,
+    endsOn: null,
+    refusal: null,
+    missingCount: status === "draft" ? 3 : null,
+  });
+}
+
+const uuid = (index: number) =>
+  `7d6f1c43-6a0c-4cc4-9f0b-1c1f5f6d2c${String(index).padStart(2, "0")}`;
+
+describe("R4e: the open campaigns of the brand's preview, from its own list (jalons/ruh R4d §13)", () => {
+  it("keeps the published ones alone: a draft, one in review, paused, closed or refused is seen by no creator", () => {
+    const list = CAMPAIGN_STATUSES.map((status, index) =>
+      summary(uuid(index), status, "2027-01-10"),
+    );
+    const listed = brandPreviewCampaignsOf(list, LABELS);
+    expect(listed.campaigns.map((item) => item.id)).toEqual([
+      uuid(CAMPAIGN_STATUSES.indexOf("published")),
+    ]);
+    expect(listed.count).toBe(1);
+    expect(listed.more).toBe(false);
+    for (const excluded of CAMPAIGN_STATUSES.filter(
+      (status) => status !== "published",
+    )) {
+      expect(
+        brandPreviewCampaignsOf([summary(uuid(1), excluded, null)], LABELS)
+          .count,
+        excluded,
+      ).toBe(0);
+    }
+  });
+
+  it("puts the nearest deadline first and those without one last, the order of the list kept between equals", () => {
+    const listed = brandPreviewCampaignsOf(
+      [
+        summary(uuid(1), "published", null),
+        summary(uuid(2), "published", "2027-03-01"),
+        summary(uuid(3), "published", "2027-01-15"),
+        summary(uuid(4), "published", null),
+        summary(uuid(5), "published", "2027-01-15"),
+      ],
+      LABELS,
+    );
+    expect(listed.campaigns).toEqual([
+      { id: uuid(3), title: "Campagne 03", deadline: "date/2027-01-15" },
+      { id: uuid(5), title: "Campagne 05", deadline: "date/2027-01-15" },
+      { id: uuid(2), title: "Campagne 02", deadline: "date/2027-03-01" },
+      { id: uuid(1), title: "Campagne 01", deadline: null },
+      { id: uuid(4), title: "Campagne 04", deadline: null },
+    ]);
+    expect(listed.nearestDeadline).toBe("date/2027-01-15");
+    // titles, states and deadlines only: neither an amount nor a band reaches a line (D48, D78)
+    expect(Object.keys(listed.campaigns[0] ?? {}).sort()).toEqual([
+      "deadline",
+      "id",
+      "title",
+    ]);
+  });
+
+  it("lists 10 at most, and says there are more beyond", () => {
+    const eleven = Array.from({ length: 11 }, (_, index) =>
+      summary(uuid(index), "published", `2027-01-${String(index + 10)}`),
+    );
+    const listed = brandPreviewCampaignsOf(eleven, LABELS);
+    expect(BRAND_PREVIEW_CAMPAIGNS_MAX).toBe(10);
+    expect(listed.campaigns.map((item) => item.id)).toEqual(
+      eleven.slice(0, 10).map((item) => item.id),
+    );
+    expect(listed.count).toBe(10);
+    expect(listed.more).toBe(true);
+    expect(brandPreviewCampaignsOf(eleven.slice(0, 10), LABELS).more).toBe(
+      false,
+    );
+  });
+
+  it("has nothing to list without a published campaign: no campaign, no deadline", () => {
+    expect(
+      brandPreviewCampaignsOf(
+        [summary(uuid(1), "draft", "2027-01-10")],
+        LABELS,
+      ),
+    ).toEqual({ campaigns: [], count: 0, more: false, nearestDeadline: null });
+    expect(brandPreviewCampaignsOf([], LABELS)).toEqual({
+      campaigns: [],
+      count: 0,
+      more: false,
+      nearestDeadline: null,
+    });
   });
 });

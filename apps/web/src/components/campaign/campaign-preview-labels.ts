@@ -6,6 +6,7 @@
 // languages are named by the browser's own tables in the language of the page.
 import type { useTranslations } from "next-intl";
 import { getLocalizedCountryOptions } from "@/content/country-codes";
+import type { BrandPageLabels } from "./brand-page-view";
 import {
   BRAND_OPTION_GROUPS,
   type PreviewLabels,
@@ -76,5 +77,27 @@ export function previewLabelsOf(
           new Date(since),
         ),
       }),
+  };
+}
+
+/**
+ * The words of the page of a brand (E05b.1; jalons/ruh R4e): those of the record, a list as the language writes it, and
+ * the short band of a company size (« 11–50 »), shared by the page a creator reads and by the brand's preview of it.
+ */
+export function brandPageLabelsOf(
+  t: CampaignTranslator,
+  tBrand: BrandTranslator,
+  locale: string,
+): BrandPageLabels {
+  const list = new Intl.ListFormat(locale, { type: "conjunction" });
+  return {
+    ...previewLabelsOf(t, tBrand, locale),
+    list: (items) => list.format(items),
+    sizeBand: (code) => {
+      const key = `brandPage.glance.sizeBand.${code}`;
+      return t.has(key as Parameters<CampaignTranslator>[0])
+        ? t(key as Parameters<CampaignTranslator>[0])
+        : code;
+    },
   };
 }

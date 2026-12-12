@@ -666,8 +666,14 @@ test("E05b.1-T01, E05b.1-T03, E05b.1-T06, RUI-T3: a creator opens the page of th
     page.locator('[data-brand-page-work] [data-work="contactRole"]'),
   ).toHaveCount(0);
   await expect(page.locator("[data-mobile-action-bar]")).toBeVisible();
-  await expect(page.locator("[data-brand-page-end]")).toContainText(
+  // jalons/ruh R4e, replaced: the end of the page below 1 024 px held the sentence of no contact; the mockup has none
+  // there, the sentence is the box's alone, and the size is its short band over « personnes ».
+  await expect(page.locator("[data-brand-page-end]")).toHaveCount(0);
+  await expect(page.locator("[data-brand-page-no-contact]")).toHaveText(
     fr.brandPage.noContact,
+  );
+  await expect(page.locator("[data-brand-page-section=glance]")).toContainText(
+    `${fr.brandPage.glance.people}${fr.brandPage.glance.sizeBand["11_50"]}`,
   );
 
   // « Lire la suite » unfolds the presentation cut at four lines (E05b.1-T03, CA07), then folds it.
@@ -880,6 +886,15 @@ test("RUI-T5, RUI-AX: the page of the brand in English at 1 440 px with its badg
   await expect(page.locator("[data-brand-hero]")).toContainText(badge);
   await expect(glance.locator('[data-key-figure="verified"]')).toContainText(
     badge,
+  );
+  // jalons/ruh R4e (D34): the badge of the head is short, the dated sentence its tip; the glance names INFLUXX's check.
+  await expect(
+    page
+      .locator("[data-brand-badge]")
+      .getByRole("button", { name: en.brandPage.badgeShort }),
+  ).toBeVisible();
+  await expect(glance.locator('[data-key-figure="verified"] dt')).toHaveText(
+    en.brandPage.glance.verified,
   );
   await expect(glance).toContainText(
     en.brandPage.countMore.replace("{count}", "10"),

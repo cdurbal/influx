@@ -87,19 +87,32 @@ export const FEED_SKELETON_CLASSES =
   "h-(--size-feed-skeleton) rounded-card border-(length:--border-width-thin) border-border-default bg-surface-card";
 
 /**
- * The glance of the page of a brand (E05b.1-S07; RUI-B §5) laid out around C35 `figures` as delivered (its twin of the
- * backoffice stays equal): two columns, the verified cell alone on the first row with a filet under it, then the
- * campaigns and the size at equal parts, the one of them alone taking the whole row; the filet before the size only.
- * Plain strings: every class holds `[` (CA22).
+ * The glance of the page of a brand (E05b.1-S07; jalons/ruh R4d §6, §7: the mockup proto-marque.html) around C35
+ * `figures` as delivered (its twin of the backoffice stays equal): from 640 px one row of the cells served at equal
+ * widths, two by two below (C35's own); the date of the verified cell is read, not shown (its `dd` off screen, the pair
+ * of the `dl` kept). Plain strings, one per count of cells, so that the classes are found in the source: every class
+ * holds `[` (CA22).
  */
-export const BRAND_PAGE_GLANCE_CLASSES = [
-  "[&>dl]:grid-cols-2 [&>dl]:gap-y-4",
-  "[&_[data-key-figure=verified]]:col-span-2 [&_[data-key-figure=verified]]:pb-4",
-  "[&_[data-key-figure=verified]]:border-b-(length:--border-width-thin)",
-  "[&_[data-key-figure=verified]+div]:border-l-0",
-  "[&_[data-key-figure=verified]+div+div]:border-l-(length:--border-width-thin)",
-  "[&_[data-key-figure=verified]+div:last-child]:col-span-2 [&>dl>div:only-child]:col-span-2",
-].join(" ");
+const BRAND_PAGE_GLANCE_VERIFIED_CLASSES =
+  "[&_[data-key-figure=verified]>dd]:sr-only";
+const BRAND_PAGE_GLANCE_COLUMNS: Readonly<Record<number, string>> = {
+  1: "form:[&>dl]:grid-cols-1",
+  2: "form:[&>dl]:grid-cols-2",
+  3: "form:[&>dl]:grid-cols-3",
+  4: "form:[&>dl]:grid-cols-4",
+};
+
+export function brandPageGlanceClasses(cells: number): string {
+  return [
+    BRAND_PAGE_GLANCE_COLUMNS[cells] ?? "",
+    BRAND_PAGE_GLANCE_VERIFIED_CLASSES,
+  ]
+    .join(" ")
+    .trim();
+}
+
+/** The head of the page of a brand on the ambient halo of the mockup, above the ground of its card (R4d §3). */
+export const BRAND_PAGE_HERO_CLASSES = "bg-halo-ambient";
 
 /**
  * The record of a campaign of a brand (E18.1; docs/mvp/22-refonte-ux-ui/ecrans/E18 §2, modele-ux.md §5): the head, its

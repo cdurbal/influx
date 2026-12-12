@@ -9,6 +9,7 @@ import { connectAsMigrationRole } from "@influx/test-kit/db";
 import type { Page, Route } from "@playwright/test";
 import { statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import frCampaign from "@/locales/fr/campaign.json" with { type: "json" };
 import frCreatorProfile from "@/locales/fr/creator-profile.json" with { type: "json" };
 import enBrandProfile from "@/locales/en/brand-profile.json" with { type: "json" };
 import frBrandProfile from "@/locales/fr/brand-profile.json" with { type: "json" };
@@ -16,6 +17,7 @@ import enMember from "@/locales/en/member.json" with { type: "json" };
 import frAccount from "@/locales/fr/account.json" with { type: "json" };
 import frAuth from "@/locales/fr/auth.json" with { type: "json" };
 import frMember from "@/locales/fr/member.json" with { type: "json" };
+import frVerification from "@/locales/fr/verification.json" with { type: "json" };
 import { seedMember } from "./support/account";
 import { expectNoAxeViolation } from "./support/axe";
 import { expectNoAxeAtWidths } from "./support/axe-widths";
@@ -660,10 +662,13 @@ test("a creator finds its own profile, never the brand's: in its column, at the 
   await expect(page.getByLabel(/^Secteur principal/)).toHaveCount(0);
 });
 
-// E10.4-S06, E10.6-S01 (RUF-09): the page of a published brand as a creator sees it, read from the creator view alone;
-// the seeded internal values (the site, the contact's first name, e-mail, phone and page) are nowhere on it, no
-// address is drawn as a link or an image, and the profile itself is never asked. One brand, French at 1 440 px then
-// English at 375 px, one test for the budget of the line (F0 Q9).
+// E10.4-S06, E10.6-S01 (RUF-09; jalons/ruh R4e, the mockup proto-marque.html is the truth): the page of a published
+// brand as a creator sees it, drawn by the body of that page under the band C66, read from the creator view and the
+// brand's own list of campaigns (the published one listed, the draft never); the seeded internal values (the site, the
+// contact's first name, e-mail, phone and page) are nowhere on it, no address is drawn as a link or an image, and the
+// profile itself is never asked. The badge (served through the creator view, its date added to the answer as the
+// verification grants it) is short, its dated sentence in a tip. One brand, French at 1 440 px then English at 375 px,
+// one test for the budget of the line (F0 Q9).
 const SEEDED_INTERNALS = [
   "secret-site.example",
   "Prenomsecret",
@@ -672,7 +677,42 @@ const SEEDED_INTERNALS = [
   "secret-page.example",
 ] as const;
 
-test("E10.6-S01: a brand reads its page as a creator sees it, the site and the contact person nowhere, only the creator view is read, in French at 1 440 px then in English at 375 px (06 RG73, D46, D78)", async ({
+const PREVIEW_BADGE_SINCE = "2026-11-05T12:00:00.000Z";
+const PREVIEW_PUBLISHED = {
+  id: "7d6f1c43-6a0c-4cc4-9f0b-1c1f5f6d2e01",
+  title: "Campagne publiee R4e",
+};
+const PREVIEW_DRAFT = {
+  id: "7d6f1c43-6a0c-4cc4-9f0b-1c1f5f6d2e02",
+  title: "Brouillon R4e",
+};
+
+/** A line of `GET /v1/me/campaigns` as the contract serves it (campaignSummarySchema). */
+function previewSummary(
+  campaign: { id: string; title: string },
+  status: "published" | "draft",
+) {
+  return {
+    id: campaign.id,
+    title: campaign.title,
+    status,
+    createdAt: "2026-11-01T10:00:00.000Z",
+    updatedAt: "2026-11-02T10:00:00.000Z",
+    submittedAt: status === "draft" ? null : "2026-11-01T11:00:00.000Z",
+    applicationsCloseOn: status === "draft" ? null : "2027-02-10",
+    startsOn: null,
+    endsOn: null,
+    refusal: null,
+    missingCount: status === "draft" ? 3 : null,
+  };
+}
+
+/** The text of a key whose words carry `<b>` (the band of the preview), as the page shows it. */
+function plain(text: string): string {
+  return text.replace(/<\/?b>/g, "");
+}
+
+test("E10.6-S01, RUH-R4e: a brand reads its page as a creator sees it, drawn as the mockup: the band, the brand's name as the title, the glance, its published campaign alone, the box at 1 440 and the bar at 375, the short badge and its dated tip by keyboard, the site and the contact person nowhere, the creator view and the list each read once, in French at 1 440 px then in English at 375 px (06 RG73, D34, D46, D78)", async ({
   page,
 }) => {
   const copy = COPY.fr;
@@ -691,6 +731,7 @@ test("E10.6-S01: a brand reads its page as a creator sees it, the site and the c
       website: "https://secret-site.example",
       presentation: "Une maison de soins qui travaille avec des créateurs.",
       topics: ["beauty"],
+      companySize: "11_50",
       contactRole: "marketing",
       contact: {
         firstName: "Prenomsecret",
@@ -710,6 +751,34 @@ test("E10.6-S01: a brand reads its page as a creator sees it, the site and the c
   } finally {
     await sql.end({ timeout: 1 });
   }
+  // The badge as the creator view serves it once granted; one published campaign and one draft of the brand.
+  await page.route("**/api/v1/me/brand-profile/creator-view", async (route) => {
+    const response = await route.fetch();
+    const body = (await response.json()) as {
+      brand: Record<string, unknown> | null;
+    };
+    await route.fulfill({
+      response,
+      json: {
+        brand:
+          body.brand === null
+            ? null
+            : { ...body.brand, badge: { since: PREVIEW_BADGE_SINCE } },
+      },
+    });
+  });
+  await page.route("**/api/v1/me/campaigns", (route) =>
+    route.request().method() === "GET"
+      ? route.fulfill({
+          json: {
+            campaigns: [
+              previewSummary(PREVIEW_DRAFT, "draft"),
+              previewSummary(PREVIEW_PUBLISHED, "published"),
+            ],
+          },
+        })
+      : route.fallback(),
+  );
 
   const reads: string[] = [];
   page.on("request", (request) => {
@@ -719,12 +788,70 @@ test("E10.6-S01: a brand reads its page as a creator sees it, the site and the c
     }
   });
   await open(page, "/fr/compte/profil/apercu");
-  await expect(title(page)).toHaveText(copy.preview.heading);
   const ready = page.locator('[data-brand-preview="ready"]');
-  await expect(ready.getByText("Maison Apercu").first()).toBeVisible();
+  // R4e, replaced: the title of the page was « Ce que voit un créateur »; the mockup's `h1` is the brand's name.
+  await expect(title(page)).toHaveText("Maison Apercu");
+  await expect(ready.locator("[data-brand-preview-banner]")).toHaveText(
+    plain(copy.preview.banner),
+  );
+  await expect(ready.locator("[data-back-profile]")).toHaveText(
+    copy.page.title,
+  );
   await expect(
     ready.getByText("Une maison de soins qui travaille avec des créateurs."),
   ).toBeVisible();
+  // The glance: the verified cell, the open campaigns, the short size over « personnes ».
+  const glance = ready.locator('[data-brand-page-section="glance"] dt');
+  await expect(glance).toHaveText([
+    frCampaign.brandPage.glance.verified,
+    "campagne ouverte",
+    frCampaign.brandPage.glance.people,
+  ]);
+  await expect(
+    ready.locator('[data-brand-page-section="glance"] dd').nth(2),
+  ).toHaveText(frCampaign.brandPage.glance.sizeBand["11_50"]);
+  // « Campagnes ouvertes »: the published one, never the draft; the box beside the reading at 1 440 px.
+  const campaigns = ready.locator("[data-brand-page-campaigns]");
+  await expect(
+    campaigns.getByRole("heading", {
+      level: 2,
+      name: frCampaign.brandPage.campaigns.title,
+    }),
+  ).toBeVisible();
+  await expect(campaigns.locator("li")).toHaveText([
+    new RegExp(PREVIEW_PUBLISHED.title),
+  ]);
+  await expect(ready).not.toContainText(PREVIEW_DRAFT.title);
+  const aside = page.getByRole("complementary", {
+    name: frCampaign.brandPage.aside.label,
+  });
+  await expect(aside).toBeVisible();
+  await expect(aside).toContainText("1 campagne ouverte");
+  await expect(page.locator("[data-mobile-action-bar]")).toBeHidden();
+  // The badge in two words, its dated sentence and what it does not say in a tip opened by the keyboard (D34).
+  const dated = frBrandProfile.badge.label.replace(
+    "{date}",
+    new Intl.DateTimeFormat("fr", { dateStyle: "medium" }).format(
+      new Date(PREVIEW_BADGE_SINCE),
+    ),
+  );
+  const badge = ready.locator("[data-brand-badge]");
+  const trigger = badge.getByRole("button", {
+    name: frCampaign.brandPage.badgeShort,
+  });
+  const tip = badge.getByRole("tooltip", { includeHidden: true });
+  await expect(tip).toBeHidden();
+  await ready.locator("[data-back-profile]").focus();
+  await page.keyboard.press("Tab");
+  await expect(trigger).toBeFocused();
+  await expect(tip).toBeVisible();
+  await expect(tip).toContainText(dated);
+  await expect(tip).toContainText(
+    frVerification.verif.badge.brandVerified.help,
+  );
+  await page.keyboard.press("Escape");
+  await expect(tip).toBeHidden();
+
   const text = await page.locator("main").innerText();
   const dom = await page.locator("main").innerHTML();
   for (const secret of SEEDED_INTERNALS) {
@@ -734,27 +861,42 @@ test("E10.6-S01: a brand reads its page as a creator sees it, the site and the c
   await expect(
     page.locator('main a[href^="http"], main [src^="http"]'),
   ).toHaveCount(0);
-  // The shell reads the profile once for its column (the state only); the page itself reads the creator view alone.
+  // The shell reads the profile once for its column (the state only); the page reads the creator view and the list.
   expect(
     reads.filter((read) => read.endsWith("/v1/me/brand-profile")).length,
   ).toBeLessThanOrEqual(1);
   expect(reads.filter((read) => read.endsWith("/creator-view"))).toHaveLength(
     1,
   );
+  expect(
+    reads.filter((read) => read.endsWith("/v1/me/campaigns")),
+  ).toHaveLength(1);
+  await expectNoHorizontalScroll(page, "my brand page as a creator, fr, 1440");
   await expectNoAxeViolation(page, "my brand page as a creator, fr, 1440", {
     wcag22: true,
   });
 
   await page.setViewportSize({ width: 375, height: 800 });
   await open(page, "/en/account/profile/preview");
-  await expect(title(page)).toHaveText(COPY.en.preview.heading);
+  // R4e, replaced: the title was « What a creator sees ».
+  await expect(title(page)).toHaveText("Maison Apercu");
   await expect(page.locator('[data-brand-preview="ready"]')).toBeVisible();
+  await expect(page.locator("[data-brand-preview-banner]")).toHaveText(
+    plain(COPY.en.preview.banner),
+  );
+  await expect(page.locator("[data-mobile-action-bar]")).toBeVisible();
+  await expect(page.locator("[data-mobile-action-bar]")).toContainText(
+    "1 open campaign",
+  );
   await expectNoHorizontalScroll(page, "my brand page as a creator, en, 375");
   await expectNoTypedLink(page);
   const english = await page.locator("main").innerText();
   for (const secret of SEEDED_INTERNALS) {
     expect(english, secret).not.toContain(secret);
   }
+  await expectNoAxeViolation(page, "my brand page as a creator, en, 375", {
+    wcag22: true,
+  });
 });
 
 const LOGO_FIXTURE = fileURLToPath(

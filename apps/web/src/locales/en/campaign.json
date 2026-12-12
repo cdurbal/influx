@@ -182,11 +182,19 @@
     "title": "Brand page",
     "loading": "Loading the brand page…",
     "back": "Campaign “{title}”",
+    "badgeShort": "Verified brand",
     "glance": {
       "title": "At a glance",
-      "badgeTerm": "INFLUXX check",
+      "verified": "Brand verified by INFLUXX",
       "campaigns": "{count, plural, one {open campaign} other {open campaigns}}",
-      "size": "Size"
+      "people": "people",
+      "sizeBand": {
+        "1_10": "1–10",
+        "11_50": "11–50",
+        "51_250": "51–250",
+        "251_1000": "251–1,000",
+        "1001_plus": "1,000+"
+      }
     },
     "countMore": "{count}+",
     "facts": {
@@ -212,8 +220,7 @@
     "looking": {
       "title": "What it is looking for",
       "topics": "Topics",
-      "networks": "Networks",
-      "formats": "Formats",
+      "networksFormats": "Networks and formats",
       "audienceCountries": "Target audience"
     },
     "work": {
@@ -221,7 +228,6 @@
       "usageRights": "Usage rights",
       "exclusivity": "Exclusivity",
       "nonMonetary": "Non-monetary compensation",
-      "contactRole": "Your contact person's role",
       "terms": "Financial terms are negotiated with your INFLUXX account manager, who organises the introduction."
     },
     "aside": {

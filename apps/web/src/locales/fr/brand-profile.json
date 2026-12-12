@@ -417,6 +417,7 @@
   "preview": {
     "toggle": "Aperçu",
     "heading": "Ce que voit un créateur",
+    "banner": "<b>Ce que voit un créateur.</b> Exactement ce que la plateforme sert à un créateur, rien de plus.",
     "never": "jamais le site web ni les coordonnées de l'interlocuteur",
     "presentationPlaceholder": "Votre présentation apparaîtra ici.",
     "fullPage": "Voir la page complète, comme un créateur",

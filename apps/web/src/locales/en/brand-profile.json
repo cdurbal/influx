@@ -417,6 +417,7 @@
   "preview": {
     "toggle": "Preview",
     "heading": "What a creator sees",
+    "banner": "<b>What a creator sees.</b> Exactly what the platform serves a creator, nothing more.",
     "never": "never the website or your contact person's contact details",
     "presentationPlaceholder": "Your presentation will appear here.",
     "fullPage": "See the full page, as a creator does",
