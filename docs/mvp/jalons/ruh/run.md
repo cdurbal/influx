@@ -30,7 +30,7 @@
 | fix-1 | fix-1.md | fix | sonnet | high | dev-react-node | fait | Cœur de carte : nom constant « Ma sélection : Profil {alias} » + aria-pressed ; 3 boutons à verbe visible sans aria-pressed (2.5.3) ; jumeaux backoffice intacts |
 | R2 | recette-fondateur-2.md | fix | sonnet | high | dev-react-node | fait | size-12 = 8 rem (échelle de jetons) : pastille en size-8 ; chiffre seul en grand, unité une fois en petit (EC-RUH-R2-1) |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | 0 bloquant ; testeur 6 jalon 3 avant prod 6 plus tard ; sécurité 0 jalon 3 avant prod 3 plus tard, aucun veto |
-| fix-2 | fix-2.md | fix | sonnet | high | dev-react-node | à faire | RUHT-1 : cœur de « Ma sélection » sans état contradictoire (4.1.2) ; jumeau PhotoCard figé, sinon arrêt ; fondateur 2026-12-12 : « a » validé = nom constant + aria-pressed (fix-1) |
+| fix-2 | fix-2.md | fix | sonnet | high | dev-react-node | fait | Option (a) validée : cœur de « Ma sélection » au nom constant + aria-pressed (ShortlistScreen seul, clé de fix-1) ; jumeaux intacts ; axe 0 aux cartes 1 440 |
 | fix-3 | fix-3.md | fix | sonnet | high | dev-react-node | à faire | RUHT-3 : planches de C54 ComparisonTable et C55 InlineEdit dans la famille list ; aucun composant changé ; +1 s au plus |
 | fix-4 | fix-4.md | fix | sonnet | high | testeur | à faire | RUHT-4 (RUH-T5) : ajout refusé, note 500, vérifications illisibles puis Envoyer, demande refusée (page.route) ; unitaire du geste ; +6 s au plus |
 | fix-5 | fix-5.md | fix | opus | high | testeur | à faire | RUHT-5 : RG12 prouvé par les routes des files (liste, compteurs, ouverture, fiche) avant puis après la propriété ; aucun filtre recopié |

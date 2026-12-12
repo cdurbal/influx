@@ -621,7 +621,7 @@ function ItemCard({
       lines={lines}
       saved
       onToggleSave={() => void press()}
-      saveLabel={t("list.removeNamed", { alias })}
+      saveLabel={t("card.selectionName", { alias })}
       saving={phase === "busy"}
       leaving={phase === "leaving"}
       refusal={failure === null ? undefined : t(`shortlist.refusal.${failure}`)}

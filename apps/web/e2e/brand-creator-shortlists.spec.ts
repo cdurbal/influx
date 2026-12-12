@@ -574,9 +574,15 @@ test("L3F-E2: a brand opens a profile: the card whole, three visuals, the region
     const cards = main.locator("[data-shortlist-item]");
     await expect(cards).toHaveCount(1);
     await expect(cards.locator('img[src^="data:image/webp"]')).toHaveCount(1);
-    await expect(cards.locator("[data-photo-heart]")).toHaveAccessibleName(
-      `Remove Profile ${visual.alias} from the selection`,
+    // RUH-fix-2: the heart of a selection keeps one name whatever its state, and says « pressed » (WCAG 4.1.2)
+    const cardHeart = cards.locator("[data-photo-heart]");
+    await expect(cardHeart).toHaveAccessibleName(
+      copy.card.selectionName.replace("{alias}", visual.alias),
     );
+    await expect(cardHeart).toHaveAttribute("aria-pressed", "true");
+    await expectNoAxeViolation(page, "shortlist cards, en, 1440", {
+      wcag22: true,
+    });
     await expect(main.locator("[data-comparison-table]")).toHaveCount(0);
     await expect(
       main.getByText(/^1 creator · private: no creator is told/),
@@ -710,8 +716,17 @@ test("E01.1-T04, E01.1-CA12: L3F-E2: the panel sticks above the bottom bar, the 
     const hearts = [first, second].map((creator) =>
       main.locator(`[data-add-to-selection="${creator?.alias}"]`),
     );
-    for (const heart of hearts) {
-      await heart.locator("[data-photo-heart]").click();
+    // RUH-fix-2: the heart of a result card, pressed from false to true, keeps its constant name before and after
+    const heartName = (alias: string | undefined) =>
+      copy.card.selectionName.replace("{alias}", alias ?? "");
+    for (const [index, heart] of hearts.entries()) {
+      const control = heart.locator("[data-photo-heart]");
+      const name = heartName([first, second][index]?.alias);
+      await expect(control).toHaveAccessibleName(name);
+      await expect(control).toHaveAttribute("aria-pressed", "false");
+      await control.click();
+      await expect(control).toHaveAttribute("aria-pressed", "true");
+      await expect(control).toHaveAccessibleName(name);
     }
     for (const heart of hearts) {
       await expect(heart).toHaveAttribute("data-held", "yes");
