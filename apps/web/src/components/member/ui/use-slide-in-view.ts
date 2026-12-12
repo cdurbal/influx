@@ -5,7 +5,11 @@
 // (smooth under `motion-safe:` only).
 import { useEffect, useRef, useState } from "react";
 
-/** `count` is the number of visuals: the observer starts again when it changes. */
+/**
+ * `count` is the number of visuals: the observer starts again when it changes, and when a slide of the track is
+ * replaced by another node (RUH R3f: a visual whose picture arrives after its ground is a new node under a new key,
+ * and an observer left on the detached one would tell the first visual in view for good).
+ */
 export function useSlideInView(count: number) {
   const track = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
@@ -15,21 +19,33 @@ export function useSlideInView(count: number) {
     if (element === null || typeof IntersectionObserver === "undefined") {
       return;
     }
-    const slides = [...element.children];
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setCurrent(slides.indexOf(entry.target));
+    let observer: IntersectionObserver | null = null;
+    function observeSlides(root: HTMLDivElement) {
+      observer?.disconnect();
+      const slides = [...root.children];
+      const next = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              setCurrent(slides.indexOf(entry.target));
+            }
           }
-        }
-      },
-      { root: element, threshold: 0.6 },
-    );
-    for (const slide of slides) {
-      observer.observe(slide);
+        },
+        { root, threshold: 0.6 },
+      );
+      for (const slide of slides) {
+        next.observe(slide);
+      }
+      observer = next;
     }
-    return () => observer.disconnect();
+    observeSlides(element);
+    // the direct children only: a change inside a slide (its picture) leaves the slide in place
+    const replaced = new MutationObserver(() => observeSlides(element));
+    replaced.observe(element, { childList: true });
+    return () => {
+      replaced.disconnect();
+      observer?.disconnect();
+    };
   }, [count]);
 
   function show(index: number) {

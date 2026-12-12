@@ -42,6 +42,6 @@
 | R3d | recette-fondateur-3.md | fix | opus | high | dev-react-node | fait | 0346 : F1 code ou liste (OU), seuil k intact ; vue identifiée et préremplissage à un code ; file 9 un texte par thématique ; cases, Effacer, « Thématique · 2 » |
 | R3e | recette-fondateur-3.md | fix | sonnet | high | dev-react-node | fait | 0347 : pageCount = least(max_pages, ceil(compte / page_size)), absent sous k ; ResultsPager « Page n sur N », tous les numéros ; backoffice intact |
 | R3g | recette-fondateur-3b.md | fix | sonnet | high | dev-react-node | fait | Lien de langue du shell : segment et requête gardés (memberPageHrefInLanguage), toutes les routes `[id]` ; unitaire par page, EN↔FR e2e au profil ; aucune clé |
-| R3f | recette-fondateur-3b.md | fix | sonnet | high | dev-react-node | à faire | Section R3f : carrousel des miniatures (flèches absentes) ; exige une exception écrite sur le jumeau PhotoCard / use-slide-in-view (G8) ; accord du fondateur 2026-12-12 : exception écrite pour PhotoCard et use-slide-in-view, diff backoffice limité à ces deux fichiers |
+| R3f | recette-fondateur-3b.md | fix | sonnet | high | dev-react-node | fait | Observateur du carrousel relancé au remplacement d'un visuel (MutationObserver) dans use-slide-in-view et son jumeau seuls ; gardes G8 intactes ; C34 couverte |
 | F1 | F1.md | fondateur | — | — | fondateur | à faire | |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | |

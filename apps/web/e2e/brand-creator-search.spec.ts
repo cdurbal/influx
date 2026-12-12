@@ -617,6 +617,35 @@ test("RUH-T6: from the search to a selection by the keyboard alone, the focus sh
     // Shift+Tab walks back
     const card = main.locator(`[data-search-card="${visual.alias}"]`);
     const track = card.locator("[data-photo-track]");
+
+    // the arrows of the photo (RUH R3f): the pictures arrive after the first drawing (the ground, then the picture) and
+    // the arrows follow the visual in view; the next one appears on hover, leads to the 2nd visual, the previous one
+    // is then active and appears in its turn
+    const pictures = track.locator("img");
+    await expect(pictures).toHaveCount(2);
+    await expect(pictures.nth(0)).toHaveAttribute("src", /^data:image\//);
+    await track.hover();
+    const next = card.locator('[data-photo-arrow="next"]');
+    const previous = card.locator('[data-photo-arrow="previous"]');
+    await expect(next).toBeVisible();
+    await expect(next).toHaveCSS("opacity", "1");
+    await expect(previous).toBeHidden();
+    await next.click();
+    await expect(pictures.nth(1)).toHaveAttribute("src", /^data:image\//);
+    await expect(card.locator("[data-photo-dots] span").nth(1)).toHaveAttribute(
+      "data-current",
+      "",
+    );
+    await expect(previous).toBeEnabled();
+    await track.hover();
+    await expect(previous).toHaveCSS("opacity", "1");
+    await previous.click();
+    await expect(card.locator("[data-photo-dots] span").nth(0)).toHaveAttribute(
+      "data-current",
+      "",
+    );
+    await expect(previous).toBeDisabled();
+
     await tabTo(page, track, "the track of the visuals of a card");
     await expectFocusShown(page, "the track of the visuals");
     await expect(track).toHaveAccessibleName(/^Visual 1 of 2 /);
