@@ -29,7 +29,8 @@ F0) ; recherche identifiée du backoffice (RUC-07, RUK) ; vérification de marqu
    si F0 Q5 = a, la ligne 11 dans les seuls fichiers que nomme A, la ligne 09c dans ceux de `ruh/modele-anciennete.md` §5,
    et, D103, R3c à la source du filtre F17 si son défaut est prouvé, R3d et R3e dans les fichiers que nomme
    `ruh/recette-fondateur-3.md` § Arbitrage R3a, et, D104, R3j dans `apps/backoffice/src/app/globals.css`, et, D105, R4b
-   et R4c dans les fichiers que nomme `ruh/recette-fondateur-4.md` § Arbitrage R4a) ; `packages/ui` : aucun token sans B ; aucune adresse neuve (`WEB_PAGE_MODELS` intact ; le paramètre `network` de D100 n'en est pas une).
+   et R4c dans les fichiers que nomme `ruh/recette-fondateur-4.md` § Arbitrage R4a, et, D106, R4g dans les fichiers que
+   nomme `ruh/recette-fondateur-4b.md` § Arbitrage R4f, migration `0349` et `member/ui/BrandHero.tsx` compris) ; `packages/ui` : aucun token sans B ; aucune adresse neuve (`WEB_PAGE_MODELS` intact ; le paramètre `network` de D100 n'en est pas une).
 3. Vitrine : `vitrine-*.json` intacts, `vitrine-unchanged` vert.
 4. **Anonymat** (D45, D46, `17` §7.1, RG65) : ni nom, pseudonyme, initiale, avatar, ville non servie, lien de réseau, ni
    `alt`, titre, adresse ou `data-*` porteur d'identité (RUBS-3) ; l'alias, seul segment dynamique, répété par la seule
@@ -41,7 +42,9 @@ F0) ; recherche identifiée du backoffice (RUC-07, RUK) ; vérification de marqu
    application, une lecture par alias jamais rejouée (RG66) ; RUH-T3. Exceptions : la demande groupée (19) ; le champ
    `firstPublishedMonth` de la couche A (09c, A2 ; F0 Q9 amendée, 2026-12-11), sans route ni appel neuf ; D103 : F1 en
    liste (R3d) et `pageCount` (R3e), dans le même appel ; D105 : F6 en liste (R4b) et la clé additive
-   `references.publicationLanguages` de la lecture du profil de marque (R4c), dans les mêmes appels.
+   `references.publicationLanguages` de la lecture du profil de marque (R4c), dans les mêmes appels ; D106 (R4g) : le
+   champ `tagline` du profil de marque (saisie, lecture, révision modérée) et les clés additives `tagline` et
+   `firstPublishedYear` de la vue publique de la marque, dans les mêmes appels, sans route.
 6. Images : lectures par page bornées selon A (2e et 3e visuels de carte au premier geste) sous le débit de
    `member-rate.ts:39` ; un visuel en échec disparaît (RUH-T3).
 7. **Aucun montant** (D48, D78, `17` §7.3) : ni tarif, budget, taux, net ni « € » sur les six écrans ; T16 vert.

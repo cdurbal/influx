@@ -233,21 +233,21 @@
 | 37 | 20 | Besoin |  |
 | 57 | 17 | Acteurs |  |
 | 74 | 48 | User stories |  |
-| 122 | 578 | Règles de gestion | RG1–RG101 |
+| 122 | 587 | Règles de gestion | RG1–RG101 |
 | 124 | 93 | ↳ A — Portée, états et publication | RG1–RG73 |
-| 217 | 83 | ↳ B — Bloc 1 : identité publique | RG13–RG80 |
-| 300 | 50 | ↳ C — Bloc 2 : attentes de collaboration | RG5–RG34 |
-| 350 | 71 | ↳ D — Bloc 3 : interlocuteur, et masquage symétrique (D40) | RG29–RG80 |
-| 421 | 64 | ↳ E — Bloc 4 : champs internes et badge « Marque vérifiée » | RG46–RG101 |
-| 485 | 48 | ↳ F — Indicateur de complétude | RG5–RG62 |
-| 533 | 58 | ↳ G — Backoffice : validation, correction, supervision | RG52–RG72 |
-| 591 | 46 | ↳ H — Ce qu'un créateur voit d'une marque, avant et après | RG4–RG77 |
-| 637 | 63 | ↳ I — Leads, messages et accessibilité | RG9–RG85 |
-| 700 | 102 | Cas limites | RG4–RG83 |
-| 802 | 186 | Critères d'acceptation | RG42–RG84 |
-| 988 | 71 | Impacts | RG7–RG79 |
-| 1059 | 20 | Hors périmètre | RG4–RG44 |
-| 1079 | 16 | Questions ouvertes | RG8–RG100 |
+| 217 | 92 | ↳ B — Bloc 1 : identité publique | RG9–RG80 |
+| 309 | 50 | ↳ C — Bloc 2 : attentes de collaboration | RG5–RG34 |
+| 359 | 71 | ↳ D — Bloc 3 : interlocuteur, et masquage symétrique (D40) | RG29–RG80 |
+| 430 | 64 | ↳ E — Bloc 4 : champs internes et badge « Marque vérifiée » | RG46–RG101 |
+| 494 | 48 | ↳ F — Indicateur de complétude | RG5–RG62 |
+| 542 | 58 | ↳ G — Backoffice : validation, correction, supervision | RG52–RG72 |
+| 600 | 46 | ↳ H — Ce qu'un créateur voit d'une marque, avant et après | RG4–RG77 |
+| 646 | 63 | ↳ I — Leads, messages et accessibilité | RG9–RG85 |
+| 709 | 102 | Cas limites | RG4–RG83 |
+| 811 | 186 | Critères d'acceptation | RG42–RG84 |
+| 997 | 71 | Impacts | RG7–RG79 |
+| 1068 | 20 | Hors périmètre | RG4–RG44 |
+| 1088 | 16 | Questions ouvertes | RG8–RG100 |
 
 ## 07-criteres-profil-createur-reseaux-audience.md (~44k tokens)
 

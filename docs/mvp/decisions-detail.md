@@ -1314,3 +1314,25 @@
 **Conséquences** : `10` RG12 (amendement R4a), RG17 ; `17` §4.4 ; fiche RUH, invariants 2 et 5 ; `CLAUDE.md` §9 à amender par l'agent principal sur accord du fondateur
 
 **Échéance** : jalon RUH, lignes R4b et R4c
+
+## D106 — Lot 3bis, jalon RUH : accroche de la marque et année « sur INFLUXX depuis »
+
+**Sujet** : la page de la marque et son aperçu suivent la maquette `proto-marque.html` (R4d, R4e) ; deux de ses données n'existaient pas : l'accroche sous le nom et l'année « sur INFLUXX depuis » (`jalons/ruh/recette-fondateur-4b.md`, F-R4d-1, F-R4d-2)
+
+**Arbitre** : fondateur (la demande) ; règles et périmètre : `product-owner` (ligne R4f), mécanique selon la grille `architecte` dans le même rapport ; `expert-cybersecurite` relit à la clôture (C)
+
+**Statut** : **Tranchée le 2026-12-12** (fondateur, mot pour mot : « F-R4d-1 : oui, une accroche sous le nom de la marque (champ à créer). F-R4d-2 : oui, « sur INFLUXX depuis {année} » (clé additive servie). ») ; périmètre écrit le 2026-12-13 (R4f). **Amende D96** (« aucune route ni champ ») sur ce seul champ ; D97 (8) et la fiche RUH (invariants 2 et 5) reçoivent la même exception
+
+**Énoncé** :
+(1) **Accroche** : `profiles.advertiser_profiles.tagline`, facultative, une phrase de 120 caractères au plus (points de code), une ligne, sans caractère de contrôle, un caractère visible au moins ; une seule valeur, dans la langue où la marque l'écrit (ni paire FR/EN, ni traduction) ; couche publique ; étape 1 de l'assistant, avant la présentation ; ni obligatoire, ni manque, ni point de complétude (`06` RG58 inchangée)
+(2) **Modération** : troisième texte libre public (`06` RG16 amendée) ; détection RG19 signalée à l'agent, motif `contact_in_public_field` (texte du motif étendu à l'accroche) ; régime de re-validation sur un profil publié (`06` RG9, code `advertiser.tagline`), la valeur validée reste affichée ; dans le jeton de version de l'entrée
+(3) **Affichage** : tête de la page de la marque (`BrandHero`, C68, propriété `tagline?`), donc aperçu de la marque et page vue par un créateur ; aperçu vivant de l'étape 1 et lignes de « Mon profil de marque » ; absente si vide ; nulle part ailleurs
+(4) **Année** : clé additive `firstPublishedYear` de la vue publique (`campaignBrandViewSchema`), année UTC de `first_published_at` calculée en SQL, jamais le jour, le mois ni l'instant, `null` si jamais publié ; « depuis » = la première publication, comme D102 pour le créateur, jamais l'inscription du compte ; case « sur INFLUXX depuis » d'« En bref », en chiffres bruts ; `06` RG24 tient (ni note ni compteur)
+(5) **Jamais** : vers Brevo ni Apollo (`06` RG79, lecture des attributs inchangée, aucun droit à `influx_leads_definer`), dans un e-mail (le nom du champ seulement), dans un journal (D60) ; export RGPD : l'accroche y figure ; effacement : vidée
+(6) **Réalisation** : R4g, migration `0349` (colonne, contraintes, code modéré, huit fonctions recopiées de leur dernière version, droits de colonne), contrats (`brand-profile.ts`, `campaign-creator-view.ts`, `backoffice-queues.ts`), API (quatre producteurs de la ligne publique, révision, alertes RG19), fait « Accroche » de la file 1, assistant, page et aperçu ; détail et exceptions de fichiers : `jalons/ruh/recette-fondateur-4b.md` § Arbitrage R4f
+
+**Ce qui reste ouvert** : le couple visuel de l'étape 1 d'E10.1 gagne un champ absent de la maquette (EC-RUH-R4f-1, vu à F1) ; relecture `expert-cybersecurite` et attestation I-4 du commit R4g (migration, privacy) ; avis RGPD au Lot 6 (un texte libre public de plus) ; `CLAUDE.md` §9 à amender par l'agent principal sur accord du fondateur
+
+**Conséquences** : `06` (amendement R4f après RG16 : RG9, RG15, RG16, RG19, RG58, RG74, RG79) ; `22-refonte-ux-ui/ecrans/E05b-page-marque.md` E05b-Q4, `E10b-profil-marque-suite.md` E10-Q24 ; `02c` C68 (par R4g) ; fiche RUH, invariants 2 et 5
+
+**Échéance** : jalon RUH, ligne R4g

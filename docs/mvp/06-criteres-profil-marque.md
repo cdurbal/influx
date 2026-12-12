@@ -235,6 +235,15 @@ navigateur. La validation dans le navigateur est un confort ; elle n'est jamais 
 les deux seuls textes libres publics du profil, donc les deux seuls endroits où une coordonnée peut
 être glissée. Une modération de forme suffit ; il ne s'agit pas de juger le discours commercial.
 
+*Amendé par R4f (D106, jalon RUH, 2026-12-13)* : une **accroche** rejoint le bloc 1 (RG15) : facultative, couche
+publique, texte modéré d'**une phrase, 120 caractères au plus**, une ligne, une seule valeur dans la langue où la marque
+l'écrit ; saisie à l'étape 1, avant la présentation ; affichée sous le nom, dans la page de la marque vue par un
+créateur (RG74 : visible avant et après l'ouverture). Elle devient le **troisième texte libre public** (RG16, RG19 :
+détection signalée, motif « coordonnée directe dans un champ public ») et relève du régime de **re-validation** sur un
+profil publié (RG9). Elle ne compte dans aucun bloc de la complétude (RG58 inchangée) et ne part ni vers Brevo ni vers
+Apollo (RG79). La vue du créateur sert aussi l'**année de la première publication** (UTC, jamais le jour), case « sur
+INFLUXX depuis » ; RG24 tient (ni note ni compteur).
+
 **RG17** — Le site web est saisi et conservé **sous forme de domaine**. Une saisie comportant un
 protocole, un chemin, un paramètre ou une ancre est **réduite au domaine** à l'enregistrement
 (`https://exemple.com/contact?ref=x` devient `exemple.com`). Le domaine est affiché en toutes

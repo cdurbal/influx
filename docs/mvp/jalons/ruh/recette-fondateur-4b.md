@@ -123,6 +123,147 @@ Tailles (375 / 1 440) : en-tête une colonne et logo 72 px sous 640 px (déjà) 
 
 F-R4d-1 : oui, une accroche sous le nom de la marque (champ à créer). F-R4d-2 : oui, « sur INFLUXX depuis {année} » (clé additive servie). F-R4d-3 : « ce qui vous concerne » absent de l'aperçu, accord. F-R4d-4 : texte actuel de non-contact gardé (D45), accord.
 
-## Arbitrage R4f
+## Arbitrage R4f (`product-owner`, avis de mécanique selon la grille `architecte`, 2026-12-13) : D106
 
-Réservé à la ligne R4f (`product-owner`, avec avis de l'`architecte` dans le même rapport si une migration est requise) : le champ « accroche » du profil de marque (longueur, FR/EN ou une seule langue, étape de l'assistant de profil, affichage dans l'aperçu et dans la page vue par le créateur, anonymat, e-mails et leads, amendement explicite de D96 « aucun champ »), la clé additive de l'année d'inscription à la lecture du profil (sur le modèle de D105), les exceptions écrites de fichiers, et le prompt exact de R4g avec ses tests (base, contrat, API, assistant, aperçu, page créateur, e2e, axe, textes FR/EN).
+**Constat sur le code.** La vue publique d'une marque (`campaignBrandViewSchema`, `campaign-creator-view.ts:106`) naît
+d'**un seul** mapping, `brandPublicViewOf()` (`profiles/brand-public-view.ts`), sur une ligne aux clés exactes
+(`publishedBrandPublicRowSchema`, strict) produite à quatre endroits : la porte `search.brand_public_row()` (`0314`,
+page de la marque sous une campagne), `readOwnPublishedBrandPublicRow()` (`profiles/repository.ts`, aperçu de la marque),
+`backoffice/creator-views/repository.ts` (fiche agent) et `backoffice/queues/repository.ts` (aperçu de l'entrée, révisions
+en cours substituées). `first_published_at` existe (`0210`, écrit une fois) et n'est servi nulle part pour une marque.
+Un texte libre public sur un profil publié passe par le régime de re-validation (`06` RG9 ; `profiles.moderated_fields`,
+`0207`) : porte de révision (`0209`), garde des écritures (`0215`), jeton de version (`0207`), publication (`0215`), plus
+l'export et l'effacement (`privacy.*`, `0340`). Aucun des deux n'existe sans migration.
+
+**Décision** (D106, `decisions-detail.md` § D106 ; écrit : `06` après RG16, `E05b` E05b-Q4, `E10b` E10-Q24, fiche invariants 2
+et 5). **Amende D96 (« aucun champ ») sur ce seul champ.**
+(1) **Accroche** : colonne `profiles.advertiser_profiles.tagline`, facultative, **une phrase de 120 caractères au plus**
+(points de code), une seule ligne (aucun caractère de contrôle, saut de ligne compris), au moins un caractère visible
+si elle existe, **dans la langue où la marque l'écrit** (une seule valeur, comme la présentation ; ni paire FR/EN, ni
+traduction). Couche **publique**. Étape **1** de l'assistant, juste avant la présentation ; ni obligatoire, ni dans
+`missingRequired`, **ni dans la complétude** (`06` RG58 inchangée, aucun score ne bouge).
+(2) **Modérée** comme la présentation (`06` RG16, RG19) : troisième texte libre public, détection RG19 signalée à
+l'agent, motif `contact_in_public_field` ; sur un profil publié, régime de **re-validation** (`06` RG9 : code
+`advertiser.tagline`, la valeur validée reste affichée pendant l'examen) ; dans le jeton de version de l'entrée.
+(3) **Affichage** : sous le badge et le secteur, dans la tête de la page de la marque (`BrandHero`, texte secondaire),
+donc dans l'aperçu de la marque **et** dans la page vue par un créateur (corps commun `BrandPageContent`, R4d) ; dans
+l'aperçu vivant de l'étape 1 et dans les lignes de « Mon profil de marque » ; absente si vide (aucun texte d'attente
+côté créateur). Nulle part ailleurs (carte de campagne, bloc marque de la fiche de campagne : inchangés).
+(4) **Année** : clé additive `firstPublishedYear` (entier, année UTC de `first_published_at`, calculée en SQL ; jamais
+le jour, le mois ni l'instant ; `null` si jamais publié) dans la vue publique, case « sur INFLUXX depuis » de « En bref »
+(dernière, ordre de la maquette), absente si `null`. **« Depuis » = la première publication**, comme D102 pour le
+créateur (F-R4d-2, recommandation acceptée) ; jamais la date d'inscription du compte. Affichée en chiffres bruts
+(« 2025 », jamais « 2 025 »). `06` RG24 tient : une année n'est ni une note ni un compteur.
+(5) **Jamais** : vers Brevo ni Apollo (`leads.read_brand_profile_attributes` inchangée, `06` RG79), dans un e-mail
+(seul le **nom** du champ y figure), dans les journaux (D60). Export RGPD : l'accroche y figure ; effacement : vidée.
+Anonymat : sans objet (la marque n'est pas anonyme) ; l'accroche ne peut porter de coordonnée (RG19, D46), d'où (2).
+**EC-RUH-R4f-1** : le couple visuel de l'étape 1 de l'assistant (E10.1) gagne un champ absent de la maquette ; écart
+attendu de D106, noté sans toucher tolérance ni masque, vu par le fondateur à F1.
+
+**Avis de mécanique (grille `architecte`).** Une migration, `0349_profiles_brand_tagline_and_first_published_year.sql`.
+Aucune route neuve, aucune adresse neuve, aucune dépendance, aucun token : deux clés additives (`tagline`,
+`firstPublishedYear`) dans la vue publique, une clé de saisie et de lecture (`tagline`) dans le contrat du profil, un
+code de champ modéré. Les quatre producteurs de la ligne publique changent ensemble (le schéma strict refuse la ligne
+d'un producteur oublié : c'est le garde-fou voulu). Fonctions à remplacer (dernière version, signature et droits
+identiques, `create or replace`) : `profiles.advertiser_review_token` (`0207`), `profiles.submit_own_advertiser_profile`
+(`0207`), `profiles.submit_own_advertiser_revision` (`0209`), `profiles.guard_advertiser_member_write` (`0215`),
+`profiles.publish_advertiser_review_entry` (`0215`), `privacy.export_document` et `privacy.execute_request` (`0340`),
+`search.brand_public_row` (`0314`). Droits de colonne : `tagline` à chaque rôle qui a déjà `presentation` (membre
+`influx_advertiser` en `update` ; `influx_privacy_definer`, `influx_moderation_definer`, `influx_identity_definer` si
+une fonction remplacée qu'il possède la lit, `influx_campaign_feed_definer` en `select`) ; `first_published_at` en
+`select` à `influx_campaign_feed_definer` ; **jamais** à `influx_leads_definer`. Aucun `BYPASSRLS`, RLS inchangée.
+
+**Exceptions écrites** (fiche invariant 2), R4g seule : `supabase/migrations/0349_*` ; `packages/contracts/src/`
+(`brand-profile.ts`, `campaign-creator-view.ts`, `backoffice-queues.ts`) ; `packages/domain` seulement si un type
+exhaustif l'exige (aucune règle) ; `apps/api/src/domains/profiles/` (`repository.ts`, `brand-profile.ts`,
+`brand-public-view.ts`, `revisions/repository.ts`), `apps/api/src/domains/backoffice/` (`queues/repository.ts`,
+`queues/entry-alerts.ts`, `queues-routes.ts`, `creator-views/repository.ts`), `apps/api/src/locales/{fr,en}/`
+(`email.json`, `data-export.json`) ; dans `apps/backoffice/src`, `components/queue-review-facts.ts` et
+`messages/fr.ts` seuls ; `apps/web/src/components/member/ui/BrandHero.tsx`, `brand-hero-classes.ts` et sa planche
+(`state-board/reading.board.tsx`), propriété ajoutée à C68 dans `22-refonte-ux-ui/02c-proprietes-et-etats.md`. Aucun
+jumeau, aucun autre composant du backoffice, aucun token, aucune route.
+
+### Prompt exact de R4g
+
+Titre imposé : `feat(profiles): the brand's tagline, moderated, and its year on INFLUXX (RUH-R4g)`. Lis D106, cette
+section, § Arbitrage R4d (corps commun, écarts 5 et 10), `06` RG9, RG15, RG16, RG19 et l'amendement R4f qui suit RG16 ;
+de la fiche, les invariants 2, 5, 7, 12 à 16 ; le commit `aff426eb` (R4e). Règles de session : `supabase-schema` pour
+la migration.
+
+1. **Base, `supabase/migrations/0349_profiles_brand_tagline_and_first_published_year.sql`** (en-tête, retour arrière
+   et commentaires comme `0348`) : colonne `tagline text` nullable sur `profiles.advertiser_profiles`, contraintes
+   `advertiser_profiles_tagline_length` (`char_length(tagline) <= 120`), `_not_blank` (un caractère visible au moins,
+   même forme que la présentation, `0202`), `_printable` (**aucun** caractère de contrôle, `\t`, `\n`, `\r` compris) ;
+   `comment on column`. Ligne `('advertiser.tagline', 'advertiser', 'profiles.advertiser_profiles',
+   'field.advertiser.tagline')` dans `profiles.moderated_fields` ; tout contrôle de la migration `0207` qui énumère les
+   codes modérés, s'il est une contrainte, suit. Les huit fonctions que nomme l'avis ci-dessus, recopiées de leur
+   **dernière** version (vérifie par `grep -l "function <nom>\b"`), `tagline` ajoutée **partout où `presentation`
+   figure** (jeton, instantané de soumission, porte de révision et son `case` par champ, garde qui détecte le changement
+   d'un champ modéré sur un profil publié, publication qui applique la révision, export, effacement à `null`), et dans
+   `search.brand_public_row` les clés `tagline` et `first_published_year`
+   (`extract(year from pg_catalog.timezone('UTC', p.first_published_at))::integer`, `null` si absente) ; commentaires
+   des fonctions réécrits. Droits de colonne de l'avis. `leads.read_brand_profile_attributes` **intacte**.
+2. **Contrat** : `brand-profile.ts` : `TAGLINE_MAX_LENGTH = 120` ; `taglineSchema` (forme de `firstNameSchema` : aucun
+   `\p{Cc}`, borne en points de code, `too_long`, `control_character`) ; `tagline: taglineSchema.nullable().optional()`
+   dans `updateBrandProfileBodySchema` ; `tagline: z.string().nullable()` dans `brandProfileResponseSchema` (après
+   `companyName`) ; `"tagline"` dans `PENDING_CHANGE_FIELDS` et `"advertiser.tagline"` dans `MODERATED_FIELD_CODES`.
+   **Ni** `BRAND_PROFILE_REQUIRED_FIELD_CODES` **ni** `COMPLETENESS_CRITERION_CODES`. `campaign-creator-view.ts` :
+   `tagline: z.string().nullable()` (après `companyName`) et `firstPublishedYear: z.number().int().nullable()` (après
+   `badge`) dans `campaignBrandViewSchema`, commentaires D106. `backoffice-queues.ts` : `tagline` dans le profil examiné,
+   `"advertiser.tagline"` dans l'énumération des alertes RG19.
+3. **API** : `publishedBrandPublicRowSchema` + `PublishedBrandPublicRow` gagnent `tagline` et `first_published_year`
+   (`z.number().int().nullable()`) ; `brandPublicViewOf()` les mappe ; les **quatre producteurs** de la ligne (constat)
+   les servent, l'aperçu de l'entrée substituant l'accroche proposée comme la présentation. `profiles/repository.ts` :
+   lecture, écriture (`tagline = ${…}::text`) ; `brand-profile.ts` : réponse et corps ; `revisions/repository.ts` :
+   `tagline: "advertiser.tagline"`. Backoffice : `entry-alerts.ts` (RG19 sur l'accroche examinée), `queues-routes.ts`
+   (valeur examinée et proposée en texte), `queues/repository.ts` (liste : accroche examinée en `lateral`, comme la
+   présentation). Locales de l'API, FR et EN : `email.json` : la phrase `edit` de la publication nomme l'accroche (FR
+   « … le nom, le logo, l'accroche, la présentation, le site… », EN « … the name, logo, tagline, presentation,
+   website… ») ; le motif `contact_in_public_field` : FR « Votre présentation ou votre accroche contient une adresse, un
+   numéro ou un lien de contact. Les coordonnées ne sont visibles qu'une fois la mise en relation ouverte. », EN « Your
+   presentation or tagline contains a contact address, number or link. Contact details only become visible once a
+   connection is opened. » ; libellé du champ `field.advertiser.tagline` là où `field.advertiser.presentation` existe
+   (« Accroche » / « Tagline ») ; `data-export.json` : « tagline » / « accroche » après « company name » / « nom
+   commercial ». Une clé gelée parmi elles reste mot pour mot : `EC`.
+4. **Backoffice**, seule exception : `queue-review-facts.ts` (fait « Accroche » juste avant la présentation, une
+   ligne, `field: "advertiser.tagline"` ; révision sur une ligne, non `multiline`) ; `messages/fr.ts` : « Accroche » aux
+   trois tables qui nomment `advertiser.presentation` / `presentation`.
+5. **Web, assistant** (`components/brand-profile/`) : `brand-profile-view.ts` (clé de brouillon `tagline`, vide →
+   `null`, erreurs du contrat), `brand-profile-steps.ts` (`tagline: 1`), `ProfileFields.tsx` (champ d'une ligne, comme
+   le nom, **juste avant la présentation**, facultatif dit comme les autres champs facultatifs de l'étape, compteur
+   `field.characters` sur 120, aide) ; `brand-recap.ts` (ligne avant la présentation) ; `brand-review-view.ts` (libellé
+   du champ en attente) ; `BrandLivePreview.tsx` (sous la ligne du nom, texte secondaire, absente si vide). Clés
+   (`brand-profile.json`, FR / EN) : `fields.tagline.label` « Accroche » / « Tagline » ; `fields.tagline.help` « Une
+   phrase qui dit ce que fait votre marque, affichée sous son nom. Ni coordonnée, ni lien : tout passe par INFLUXX. » /
+   « One sentence that says what your brand does, shown under its name. No contact details or links: everything goes
+   through INFLUXX. ». Les messages d'erreur existants (trop long, caractère interdit, coordonnée RG19
+   `errors.contactInPublicText`) servent tels quels.
+6. **Web, page** : `member/ui/BrandHero.tsx` : propriété `tagline?: string`, un `<p>` après la ligne du badge et du
+   secteur, classe `BRAND_HERO_TAGLINE_CLASSES` (jeton de texte secondaire, aucune valeur en dur) dans
+   `brand-hero-classes.ts` ; C68 dans `02c` : `tagline?` ; planche `reading.board.tsx` : un état « avec accroche ».
+   `campaign/brand-page-view.ts` : `tagline` (`null` → absente) et case `since` (valeur `String(year)`, libellé
+   `brandPage.glance.since`), dernière des cases, absente si `null` ; la grille de R4e suit le nombre de cases.
+   `BrandPageContent.tsx` passe l'accroche à `BrandHero`. Clé (`campaign.json`) : `brandPage.glance.since` « sur
+   INFLUXX depuis » / « on INFLUXX since ». Reporte les clés neuves et modifiées dans `ruh/textes.md`.
+7. **Tests base** (rouges d'abord ; toute la suite base, migration) : `profiles-brand.test.ts` (accroche écrite et lue,
+   121 caractères, vide, blanc seul, saut de ligne, tabulation : refusés par contrainte ; aucun point de complétude) ;
+   `profiles-brand-review.test.ts` ou `profiles-brand-decision.test.ts` (profil publié : l'accroche changée ouvre une
+   révision `advertiser.tagline`, la valeur publique reste la validée ; publier l'applique ; refuser la garde ; le jeton
+   change quand l'accroche change) ; `rud-brand-page-door.test.ts` (clés `tagline`, `first_published_year` ;
+   `first_published_year` = année UTC, `null` sans première publication) ; `t8-privacy-execution.test.ts` ou
+   `tm1-privacy-execution.test.ts` (exportée, vidée à l'effacement) ; droit : `influx_leads_definer` n'a aucun `select`
+   sur `tagline`. Assertions de clés exactes remplacées (`rud-brand-page-route.test.ts`,
+   `campaigns-creator-view-route.test.ts`…), listées au corps du commit.
+8. **Tests unitaires** : `brand-public-view` (mapping), `entry-alerts` (RG19 sur l'accroche), `brand-decision-email`
+   si le libellé y passe ; backoffice `queue-review-view.test.ts` (fait « Accroche ») ; web `brand-profile-view.test.ts`,
+   `brand-profile-form.test.ts`, `brand-recap.test.ts`, `brand-review-view.test.ts`, `brand-page-view.test.ts`
+   (accroche absente si `null`, case `since` « 2025 » en FR et en EN sans séparateur, absente si `null`, ordre des
+   cases). Planchers relevés.
+9. **e2e** : `brand-profile.spec.ts` (étape 1 : saisir l'accroche, sauvegarde, l'aperçu la montre sous le `h1`,
+   l'année quand le profil semé est publié) ; `creator-campaigns.spec.ts` (page de la marque : accroche sous le nom,
+   case « sur INFLUXX depuis ») ; `charter-headings`, `charter-rendering`, `keo-tokens`, `frozen-keys`, `state-board` ;
+   `E2E_VISUAL=app` des couples `E05b.1:createur` et de l'étape 1 d'E10.1 (EC-RUH-R4f-1) ; axe 0 en FR à 1 440 et en
+   EN à 375, aucun défilement horizontal. `pnpm check:fast`.
+10. **Contrôles** : communs ci-dessus ; aucun montant ; diff vide hors des exceptions écrites ; `run.md` R4g `fait`,
+    note : 0349, accroche modérée (RG9, RG19), année UTC de la 1re publication, ni lead ni e-mail. Corps du commit :
+    D106 amende D96 (« aucun champ ») ; I-4 à attester (migration, privacy).
