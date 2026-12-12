@@ -834,6 +834,21 @@ test("E01.1-T04, E01.1-CA12: L3F-E2: the panel sticks above the bottom bar, the 
         `/fr/createurs/profil/${first?.alias}\\?F6=${PROFILE_COUNTRY}$`,
       ),
     );
+    // R3g: the other language of the profile keeps the alias and the query of the address (never `[id]`), both ways
+    await page.locator('a[hreflang="en"]:visible').click();
+    await expect(page).toHaveURL(
+      new RegExp(
+        `/en/creators/profile/${first?.alias}\\?F6=${PROFILE_COUNTRY}$`,
+      ),
+    );
+    await expect(title(page)).toHaveText(enCreatorSearch.profile.title);
+    await page.locator('a[hreflang="fr"]:visible').click();
+    await expect(page).toHaveURL(
+      new RegExp(
+        `/fr/createurs/profil/${first?.alias}\\?F6=${PROFILE_COUNTRY}$`,
+      ),
+    );
+    await expect(title(page)).toHaveText(copy.profile.title);
     await expect(main.locator("[data-profile]")).toBeVisible();
     await expect(main.locator("[data-media-gallery]")).toHaveCount(0);
     await expect(main.getByText(copy.profile.anonymous)).toBeVisible();

@@ -464,6 +464,27 @@ export function memberPageSegmentOfPath(
 }
 
 /**
+ * The same page in another language, for the selector of the journey (R3g): the slug of `to`, the
+ * dynamic segment of the current path carried over (the alias, the identifier) and the query kept
+ * as it is, one rule for every page. Without the prefix, for the localized `Link`; null for a
+ * path that is no member page.
+ */
+export function memberPageHrefInLanguage(
+  pathname: string,
+  from: AppLocale,
+  to: AppLocale,
+  search = "",
+): string | null {
+  const page = memberPageOfPath(pathname, from);
+  if (page === null) {
+    return null;
+  }
+  const segment = memberPageSegmentOfPath(pathname, from) ?? undefined;
+  const query = search === "" || search.startsWith("?") ? search : `?${search}`;
+  return `${memberPageHref(page, to, segment)}${query === "?" ? "" : query}`;
+}
+
+/**
  * The path of a page in a language, with its locale prefix (redirects, plain links); `segment`
  * fills the dynamic segment of a page that has one.
  */

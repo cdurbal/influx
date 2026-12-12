@@ -26,6 +26,7 @@ import {
   isTermsExempt,
   MEMBER_PAGE_SLUGS,
   memberPageHref,
+  memberPageHrefInLanguage,
   memberPageOfPath,
   memberPagePath,
   memberPageSegmentOfPath,
@@ -242,6 +243,40 @@ describe("L3F-T11: the pages of the profile and the lists, below « Créateurs �
     expect(memberPageSegmentOfPath("/createurs/profil/7K3M", "fr")).toBe(
       "7K3M",
     );
+  });
+
+  it("R3g: the other language of any page keeps its dynamic segment and its query, never the `[id]` of the slug", () => {
+    const SEGMENT = "KC8MFQ";
+    const dynamic = PAGES.filter((page) =>
+      MEMBER_PAGE_SLUGS[page].fr.includes("[id]"),
+    );
+    expect(dynamic.length).toBeGreaterThan(0);
+    for (const page of dynamic) {
+      for (const [from, to] of [
+        ["en", "fr"],
+        ["fr", "en"],
+      ] as const) {
+        const path = memberPageHref(page, from, SEGMENT);
+        const expected = memberPageHref(page, to, SEGMENT);
+        expect(memberPageHrefInLanguage(path, from, to), path).toBe(expected);
+        expect(expected).not.toMatch(/[[\]]/);
+        expect(
+          memberPageHrefInLanguage(path, from, to, "page=2&F6=FR"),
+          path,
+        ).toBe(`${expected}?page=2&F6=FR`);
+      }
+    }
+    // A page without a segment, a query already prefixed, an empty one, a path that is no page.
+    expect(memberPageHrefInLanguage("/compte/donnees", "fr", "en")).toBe(
+      "/account/data",
+    );
+    expect(memberPageHrefInLanguage("/account", "en", "fr", "?step=3")).toBe(
+      "/compte?step=3",
+    );
+    expect(memberPageHrefInLanguage("/account", "en", "fr", "?")).toBe(
+      "/compte",
+    );
+    expect(memberPageHrefInLanguage("/nowhere", "en", "fr")).toBeNull();
   });
 
   it("places the profile under the search and a list under « Mes sélections », both brand pages", () => {

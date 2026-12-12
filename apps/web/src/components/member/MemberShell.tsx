@@ -16,7 +16,9 @@
 // with another query, written in the history by the listener of the column (`useSamePageLinks`), as the segments.
 import type { MeResponse } from "@influx/contracts/account";
 import { useLocale, useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import {
+  Suspense,
   useCallback,
   useEffect,
   useMemo,
@@ -54,6 +56,7 @@ import {
   homePageOf,
   isTermsExempt,
   memberPageHref,
+  memberPageHrefInLanguage,
   memberPageOfPath,
   memberPagePath,
   spaceRedirectOf,
@@ -535,25 +538,54 @@ function LanguageLinks({
   page: MemberPage | null;
   className?: string;
 }) {
-  const t = useTranslations("auth");
-  const locale = useLocale();
   if (page === null) {
     return null;
   }
+  // The query is read from the address, which asks for a boundary: until it is read, the links
+  // lead to the page without its query (R3g).
+  return (
+    <Suspense fallback={<LanguageLinkItems className={className} search="" />}>
+      <LanguageLinksWithQuery className={className} />
+    </Suspense>
+  );
+}
+
+function LanguageLinksWithQuery({ className }: { className?: string }) {
+  const search = useSearchParams().toString();
+  return <LanguageLinkItems className={className} search={search} />;
+}
+
+/**
+ * One rule for every page (R3g): the slug of the other language, the dynamic segment (alias,
+ * identifier) of the current path and its query carried over, never the `[id]` of the slug.
+ */
+function LanguageLinkItems({
+  className,
+  search,
+}: {
+  className?: string;
+  search: string;
+}) {
+  const t = useTranslations("auth");
+  const locale = useLocale();
+  const pathname = usePathname();
   return routing.locales
     .filter((other) => other !== locale)
-    .map((other) => (
-      <Link
-        key={other}
-        href={memberPageHref(page, other)}
-        locale={other}
-        lang={other}
-        hrefLang={other}
-        className={cn(buttonClasses("secondary", "md"), className)}
-      >
-        {t(`language.${other}`)}
-      </Link>
-    ));
+    .map((other) => {
+      const href = memberPageHrefInLanguage(pathname, locale, other, search);
+      return href === null ? null : (
+        <Link
+          key={other}
+          href={href}
+          locale={other}
+          lang={other}
+          hrefLang={other}
+          className={cn(buttonClasses("secondary", "md"), className)}
+        >
+          {t(`language.${other}`)}
+        </Link>
+      );
+    });
 }
 
 /** 17 §2.3, "Chargement": the frame without navigation, the placeholder of C09, its label read (RUE-B §6). */
