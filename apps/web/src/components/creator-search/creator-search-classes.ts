@@ -237,11 +237,12 @@ export const PROFILE_WHO_CLASSES = "flex items-center gap-4";
 /**
  * The pastille of the alias (S2 §4) as the mockup draws it (jalons/ruh R1, founder 2026-12-11, lifting RU-07 here):
  * 48 px, round, its light over `surface-active`, Manrope 800 at 14 px; one look for every profile: nothing in it is
- * derived from the alias but its two characters.
+ * derived from the alias but its two characters. `size-8`, not `size-12`: the spacing scale is the tokens' own
+ * (`--spacing-8` is 3 rem, `--spacing-12` is 8 rem), so `size-12` drew a pastille of 128 px (jalons/ruh R2).
  */
 export const PROFILE_PASTILLE_CLASSES = cn(
-  "inline-flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-round",
-  "bg-surface-active bg-pastille font-display text-sm font-extrabold tracking-heading text-text-primary",
+  "inline-flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-round",
+  "bg-surface-active bg-pastille font-display text-sm font-extrabold text-text-primary",
 );
 
 /** « Profil {alias} » over the seniority (the mockup's `.t-card`), the two one under the other. */

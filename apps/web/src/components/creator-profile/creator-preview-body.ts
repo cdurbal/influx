@@ -236,25 +236,29 @@ function lineExactOf(labels: SearchLabels) {
   };
 }
 
-/** An exact key figure of the main line (E15.1-S13): « 47 900 abonnés », « 14 publications en 30 jours »… */
+/**
+ * An exact key figure of the main line (E15.1-S13) as the mockup draws it: « 47 900 » in large over « abonnés » in
+ * small, « 14 » over « publications en 30 jours »; the unit is written once, never inside the figure (jalons/ruh R2).
+ */
 function keyExactOf(labels: SearchLabels) {
   const line = lineExactOf(labels);
   return (band: string, value: number): ProfileFigure => {
+    const count = labels.card.count(value);
     switch (band) {
       case "audienceBand":
         return {
-          label: labels.text("profile.metrics.followers"),
-          value: labels.card.text("preview.line.followers", { count: value }),
+          label: labels.card.text("preview.line.followers", { count: value }),
+          value: count,
         };
       case "publicationFrequency":
         return {
-          label: labels.text("profile.metrics.rhythm"),
-          value: labels.card.text("preview.line.posts30", { count: value }),
+          label: labels.card.text("preview.line.posts30", { count: value }),
+          value: count,
         };
       case "commentBand":
         return {
-          label: labels.text("profile.metrics.commentsPerPost"),
-          value: labels.card.text("preview.line.comments", { count: value }),
+          label: labels.card.text("preview.line.comments", { count: value }),
+          value: count,
         };
       default:
         return line(band, value);

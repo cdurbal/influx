@@ -214,7 +214,7 @@ test("L3F-E2: a brand opens a profile: the card whole, three visuals, the region
       profile.locator('[data-field="residenceRegion"]'),
     ).toContainText("FR-IDF");
     const figures = profile.locator("[data-key-figures-of]");
-    await expect(figures).toContainText(copy.profile.metrics.followers);
+    await expect(figures).toContainText(copy.profile.keyFigure.followers);
     // Replaced assertions (jalons/ruh R1, the mockup proto-apercu.html): the short band without brackets; the star of
     // the main line is an image named so; the source of the figures is said after an introduction only.
     await expect(figures).toContainText(
@@ -760,7 +760,7 @@ test("E01.1-T04, E01.1-CA12: L3F-E2: the panel sticks above the bottom bar, the 
     await expect(main.locator("[data-media-gallery]")).toHaveCount(0);
     await expect(main.getByText(copy.profile.anonymous)).toBeVisible();
     await expect(main.locator("[data-key-figures-of]")).toContainText(
-      copy.profile.metrics.followers,
+      copy.profile.keyFigure.followers,
     );
     // the selection of the brand is read after the page is drawn: its hearts are disabled (grey) until then, then held
     // and lit by a transition. Axe reads the colours as drawn at one instant, so it waits for the settled heart, whose

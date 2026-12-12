@@ -772,14 +772,16 @@ describe("RUH-09: « Ce que voit une marque » on the body of the anonymous prof
     expect(body.mode).toBe(frCreatorProfile.preview.mode.after);
     const nbsp = (text: string) => text.replace(/\s/g, " ");
     expect(body.view.keyFigures?.revealed).toBe(true);
-    expect(body.view.keyFigures?.items.map((item) => nbsp(item.value))).toEqual(
-      [
-        expect.any(String),
-        "48 123 abonnés",
-        "12 publications en 30 jours",
-        "87 commentaires par publication",
-      ],
-    );
+    // Replaced assertion (jalons/ruh R2, founder 2026-12-12, the mockup proto-apercu.html): the figure alone in large,
+    // its unit written once, in small, never inside the figure
+    expect(
+      body.view.keyFigures?.items.map((item) => [item.label, nbsp(item.value)]),
+    ).toEqual([
+      [expect.any(String), expect.any(String)],
+      ["abonnés", "48 123"],
+      ["publications en 30 jours", "12"],
+      ["commentaires par publication", "87"],
+    ]);
     const [instagram, tiktok] = body.view.networks;
     expect(instagram?.revealed?.figures).toBe(true);
     expect(instagram?.revealed?.identity).toEqual([

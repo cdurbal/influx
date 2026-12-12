@@ -865,14 +865,15 @@ describe("RUH-04: the anonymous profile, its head, gallery and figures (E02b.1, 
         value: "network:instagram",
         verified: true,
       },
+      // Replaced assertions (jalons/ruh R2, founder 2026-12-12, the mockup): the figure in large, its unit written once,
+      // in small, « Plusieurs » over « publications par semaine »
       {
-        label: frCreatorSearch.profile.metrics.followers,
+        label: frCreatorSearch.profile.keyFigure.followers,
         value: frCreatorProfile.reference.audience_band_short.micro,
       },
       {
-        label: frCreatorSearch.profile.metrics.rhythm,
-        value:
-          frCreatorProfile.reference.publication_frequency.several_per_week,
+        label: frCreatorSearch.profile.keyFigure.rhythm.several_per_week.unit,
+        value: frCreatorSearch.profile.keyFigure.rhythm.several_per_week.value,
       },
       {
         label: frCreatorSearch.profile.metrics.commentsPerPost,
@@ -905,6 +906,40 @@ describe("RUH-04: the anonymous profile, its head, gallery and figures (E02b.1, 
     expect(bare.figuresUpdated).toBeNull();
     // Replaced assertion (R1: the sentences of RG10 are the tip of a badge, no notice under the lines)
     expect(bare.networks[0]?.badges).toEqual([]);
+  });
+
+  it("E02b.1-T04, R2: the rhythm cell writes its unit once, of its own period, for each code of the closed list, in both languages", () => {
+    const plain = fullProfileOf(null);
+    const primary = plain.creator.networks[0];
+    if (primary === undefined) {
+      throw new Error("a line was built");
+    }
+    for (const [icu, copy] of [
+      [FR_ICU, frCreatorSearch],
+      [EN_ICU, enCreatorSearch],
+    ] as const) {
+      const cells = Object.entries(copy.profile.keyFigure.rhythm).map(
+        ([code, words]) => {
+          const view = profileViewOf(
+            {
+              ...plain,
+              creator: {
+                ...plain.creator,
+                networks: [{ ...primary, publicationFrequency: code }],
+              },
+            },
+            icu,
+          );
+          return [view.keyFigures?.items[2], words] as const;
+        },
+      );
+      expect(cells).toHaveLength(5);
+      for (const [item, words] of cells) {
+        expect(item).toEqual({ label: words.unit, value: words.value });
+        // the large part never repeats its small part
+        expect(item?.label).not.toContain(item?.value);
+      }
+    }
   });
 
   it("E02b.1-T04, R1: each listed line, its badges in two words, their dated words (08 RG4) and the help of the account (RG7) or the sentence of RG10 in their tip, its three figures as short bands in the order of RG113, their source and date", () => {

@@ -28,7 +28,7 @@
 | R1 | recette-fondateur-1.md | fix | opus | high | dev-react-node | fait | Tranches courtes, pastille + alias, icônes par thème, logos, badges 2 mots, dates en infobulle (InfoTip) ; 09b et M §7 remplacés ; seuil du « + » = 1 M (fondateur, 2026-12-12) |
 | U | ux.md | ux | sonnet | high | expert-ux | fait | 0 bloquant, 1 jalon (RUHU-1), 7 avant production, 6 plus tard ; revue sur le code seul, sans navigateur ; N1 à N3 à soumettre en F1 |
 | fix-1 | fix-1.md | fix | sonnet | high | dev-react-node | fait | Cœur de carte : nom constant « Ma sélection : Profil {alias} » + aria-pressed ; 3 boutons à verbe visible sans aria-pressed (2.5.3) ; jumeaux backoffice intacts |
-| R2 | recette-fondateur-2.md | fix | sonnet | high | dev-react-node | à faire | Pastille de l'aperçu à la taille de proto-apercu.html (fondateur, 2026-12-12) |
+| R2 | recette-fondateur-2.md | fix | sonnet | high | dev-react-node | fait | size-12 = 8 rem (échelle de jetons) : pastille en size-8 ; chiffre seul en grand, unité une fois en petit (EC-RUH-R2-1) |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
 | F1 | F1.md | fondateur | — | — | fondateur | à faire | |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | |

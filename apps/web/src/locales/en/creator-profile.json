@@ -757,9 +757,9 @@
     "decor": "Here, the brand keeps your profile in a private selection. In the preview, its buttons are inactive.",
     "frameTitle": "Preview · your profile page, as a brand sees it",
     "line": {
-      "followers": "{count, plural, one {# follower} other {# followers}}",
-      "posts30": "{count, plural, one {# post} other {# posts}} in 30 days",
-      "comments": "{count, plural, one {# comment per post} other {# comments per post}}"
+      "followers": "{count, plural, one {follower} other {followers}}",
+      "posts30": "{count, plural, one {post} other {posts}} in 30 days",
+      "comments": "{count, plural, one {comment per post} other {comments per post}}"
     },
     "sharesLine": "Women {female}%, men {male}%, other or not declared {other}%.",
     "gallery": {

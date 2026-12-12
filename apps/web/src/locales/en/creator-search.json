@@ -246,6 +246,16 @@
       "perPost": "per post",
       "commentsPerPost": "comments per post"
     },
+    "keyFigure": {
+      "followers": "followers",
+      "rhythm": {
+        "daily": { "value": "Every day", "unit": "posts" },
+        "several_per_week": { "value": "Several", "unit": "posts per week" },
+        "weekly": { "value": "One", "unit": "post per week" },
+        "biweekly": { "value": "2 to 3", "unit": "posts per month" },
+        "monthly_or_less": { "value": "0 to 1", "unit": "posts per month" }
+      }
+    },
     "figuresUpdated": "Figures updated on {date}",
     "audience": {
       "network": "Network",

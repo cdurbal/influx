@@ -757,9 +757,9 @@
     "decor": "Ici, la marque garde votre profil dans une sélection privée. Dans l'aperçu, ses boutons sont inactifs.",
     "frameTitle": "Aperçu · la page de votre profil, vue par une marque",
     "line": {
-      "followers": "{count, plural, one {# abonné} other {# abonnés}}",
-      "posts30": "{count, plural, one {# publication} other {# publications}} en 30 jours",
-      "comments": "{count, plural, one {# commentaire par publication} other {# commentaires par publication}}"
+      "followers": "{count, plural, one {abonné} other {abonnés}}",
+      "posts30": "{count, plural, one {publication} other {publications}} en 30 jours",
+      "comments": "{count, plural, one {commentaire par publication} other {commentaires par publication}}"
     },
     "sharesLine": "Femmes {female} %, hommes {male} %, autres ou non déclaré {other} %.",
     "gallery": {

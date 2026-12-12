@@ -253,9 +253,14 @@ test("E15.1-T01 to T04: a creator reads his page as a brand sees it, before an i
   // E15-Q4: the handle and the address are text, never a link out of INFLUXX.
   await expect(page.locator('main a[href*="instagram"]')).toHaveCount(0);
   // Replaced assertion: the exact figure stands in place of its band (S13, S18), no more beside it.
-  await expect(card.locator("[data-key-figures-of=main]")).toContainText(
-    "48,000 followers",
+  // Replaced (jalons/ruh R2): the figure alone in large, its unit once in small, the two read in that order.
+  const keyFigures = card.locator("[data-key-figures-of=main]");
+  await expect(keyFigures.locator("dd", { hasText: /^48,000$/ })).toHaveCount(
+    1,
   );
+  await expect(
+    keyFigures.locator("dt", { hasText: /^followers$/ }),
+  ).toHaveCount(1);
   await expect(
     after.locator("[data-revealed=identity]").getByText(en.layer.revealed),
   ).toBeVisible();

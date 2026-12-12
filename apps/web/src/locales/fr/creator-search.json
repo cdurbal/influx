@@ -246,6 +246,19 @@
       "perPost": "par publication",
       "commentsPerPost": "commentaires par publication"
     },
+    "keyFigure": {
+      "followers": "abonnés",
+      "rhythm": {
+        "daily": { "value": "Chaque jour", "unit": "publications" },
+        "several_per_week": {
+          "value": "Plusieurs",
+          "unit": "publications par semaine"
+        },
+        "weekly": { "value": "Une", "unit": "publication par semaine" },
+        "biweekly": { "value": "2 à 3", "unit": "publications par mois" },
+        "monthly_or_less": { "value": "0 à 1", "unit": "publication par mois" }
+      }
+    },
     "figuresUpdated": "Chiffres mis à jour le {date}",
     "audience": {
       "network": "Réseau",

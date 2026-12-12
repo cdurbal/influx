@@ -820,6 +820,36 @@ export function lineFigureEntriesOf(
   return entries;
 }
 
+/** The codes of `reference.publication_frequency`, the closed list of 07 RG114. */
+const RHYTHM_CODES: readonly string[] = [
+  "daily",
+  "several_per_week",
+  "weekly",
+  "biweekly",
+  "monthly_or_less",
+];
+
+/**
+ * The rhythm cell of the key figures as the mockup draws it (« Plusieurs » over « publications par semaine »): a short
+ * word in large, the unit of its own period in small, so « Deux fois par mois » is never read over « par semaine »
+ * (jalons/ruh R2, EC-RUH-R2-1). A code the closed list does not know keeps its words and the label « Rythme ».
+ */
+function rhythmCellOf(
+  labels: SearchLabels,
+  code: string,
+): { label: string; value: string } {
+  if (!RHYTHM_CODES.includes(code)) {
+    return {
+      label: labels.text("profile.metrics.rhythm"),
+      value: wordsOf(labels, "reference.publication_frequency", code),
+    };
+  }
+  return {
+    label: labels.text(`profile.keyFigure.rhythm.${code}.unit`),
+    value: labels.text(`profile.keyFigure.rhythm.${code}.value`),
+  };
+}
+
 /**
  * S12 to S16: the highest badge of the main line in the mockup's words, its two words over its network (jalons/ruh R1:
  * the date and what INFLUXX found are the tip of the badge of the line), then the three priority figures in their
@@ -849,11 +879,12 @@ export function keyFigureEntriesOf(
       },
     });
   }
+  // each cell: the figure alone in large, its unit written once under it, in small (jalons/ruh R2)
   if (main.audienceBand !== null) {
     entries.push({
       field: "audienceBand",
       item: {
-        label: labels.text("profile.metrics.followers"),
+        label: labels.text("profile.keyFigure.followers"),
         value: wordsOf(
           labels,
           "reference.audience_band_short",
@@ -865,14 +896,7 @@ export function keyFigureEntriesOf(
   if (main.publicationFrequency !== null) {
     entries.push({
       field: "publicationFrequency",
-      item: {
-        label: labels.text("profile.metrics.rhythm"),
-        value: wordsOf(
-          labels,
-          "reference.publication_frequency",
-          main.publicationFrequency,
-        ),
-      },
+      item: rhythmCellOf(labels, main.publicationFrequency),
     });
   }
   if (main.commentBand !== null) {
