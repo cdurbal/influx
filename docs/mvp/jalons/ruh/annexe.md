@@ -81,5 +81,56 @@ touchées ; un dépassement est un arrêt. Visuel : local (+0 s CI).
 - **Risque** : RUG non clos à la date de la fiche (F1, R, C à faire) ; la base du budget et les chemins `AJ/rug/` en
   dépendent (invariant 1).
 
+## Revue UX
+Ligne U, `expert-ux`, 2026-12-12, sans commit. **Limites.** Aucun navigateur ni shell dans ce run : application non lancée,
+**aucune capture** (375 à 1 440, FR, EN), ni lecteur d'écran, ni `forced-colors` : rien de visuel n'est déclaré vérifié. Revue du
+code (`apps/web/src/components`, `locales`), des fiches (§5-6), de `modele-ux.md` et de `recette-fondateur-1.md`, et lecture
+**textuelle** de `proto-apercu.html` et `proto-recherche.html`. Corps des commits 02 à 11b illisibles (pas de git) : les écarts
+N1 à N3 ci-dessous sont **déduits** maquette contre code, non ceux consignés par les lignes. Couples E03.3/E03.8, E09.x,
+proto-recherche, proto-profil-anonyme non écrits : **non comparés**. Page réseau (11b) et bloc « Publier » (12) : code seulement.
+
+**Bilan : 0 bloquant, 1 jalon, 7 avant production, 6 plus tard.** `ETAT: changement demandé`.
+
+### Jalon
+**RUHU-1 — ajout à la sélection : `aria-pressed` et nom qui change.** `member/ui/PhotoCard.tsx` l. 301-302 (`aria-pressed` +
+`aria-label`), `CreatorSearchScreen.tsx` l. 951-957 (« Ajouter Profil {alias} à ma sélection » puis « Retirer… »),
+`ProfileSelection.tsx` l. 137-145, `AnonymousProfileScreen.tsx` l. 372 et 440 (`Button pressed`, libellé « Ajouter » / « Retirer de
+ma sélection », `Button.tsx` l. 193). Scénario : lecteur d'écran sur le cœur d'une carte ajoutée : « Retirer Profil 93JMS4 de ma
+sélection, bouton à bascule, activé » ; le nom dit l'action à faire, l'état dit « fait » (WCAG 4.1.2 ; un bouton à bascule garde un
+nom constant). Quatre points d'ajout touchés. Correctif : **retirer `aria-pressed`** des quatre et garder le verbe (CA15 veut
+l'alias dans le nom, l'annonce C29 existe, le cœur rempli reste le signal visuel) ; ou nom constant avec `aria-pressed`. Mettre à
+jour les noms attendus des e2e (`brand-creator-search`, `brand-creator-shortlists`) dans la même ligne.
+
+### Avant production
+- **RUHU-2** `CreatorMyProfile.tsx` l. 447-460 : « Envoyer » pendant la lecture des vérifications = clic sans effet ni message ; lecture en échec = profil seul envoyé sans dire que les demandes préparées ne partent pas.
+- **RUHU-3** `NetworkCheckStatus.tsx` l. 29-35 : « Prêt, sans capture » dès l'obtention du code, avant qu'il soit collé ; puis « Rien n'a été envoyé. » possible. À voir à F1 (« créateur neuf ») ; texte à `expert-marketing`.
+- **RUHU-4** `photo-card-classes.ts` l. 128, `PhotoCard.tsx` l. 199, 212 : flèches `disabled:invisible` aux extrémités ; le focus clavier peut tomber sur `body` (non essayé) ; repli ←/→ dans la piste.
+- **RUHU-5** `creator-profile-classes.ts` l. 57 : le titre « Ma sélection privée » du décor est un texte en `text-disabled` (3,07 sur la carte), non un contrôle ; `06b` §7 couvre « ce seul décor inactif » : confirmer à F1 pour ce titre.
+- **RUHU-6** `ProfileSelection.tsx` l. 320-329 : le `select` de liste agit à la saisie (adresse changée ; « Nouvelle sélection… » déplace le focus), WCAG 3.2.2 ; à confirmer.
+- **RUHU-7** Règle « aucune parenthèse » appliquée à l'aperçu seulement : restent `creator-search.json` l. 165 et 279, `creator-profile.json` l. 249-253 (étape Réseaux). Périmètre à demander à F1.
+- **RUHU-8** `InfoTip` conforme 1.4.13 (survol, focus, Échap, persistant, description toujours lue), mais un arrêt de tabulation par badge et par icône « Profil vérifié » : parcours clavier du profil plus long, à mesurer à F1.
+
+### Plus tard
+- **RUHU-9** FR sans espace insécable (`creator-profile.json` l. 256-260 « 10–50 k », l. 617 « {network} : … ») : coupure « 10–50 / k » ou deux-points orphelin à 375.
+- **RUHU-10** FR « 500 k–1 M » (espace) et « 1M+ » (collé) côte à côte (`creator-profile.json` l. 259-260).
+- **RUHU-11** Carte : l'icône « vérifié » n'a que du texte masqué (`PhotoCard.tsx` l. 337-352), sans infobulle, au contraire du profil.
+- **RUHU-12** Ligne de vigilance hors de l'`article` de la carte (`CreatorSearchScreen.tsx` l. 963) ; section et liste nommées « Résultats » (l. 339, 800).
+- **RUHU-13** Une ligne de réseau porte « Complet » (succès) et « Prêt » (neutre) avec la même icône `circle-check` (`CreatorNetworksFields.tsx` l. 590, `NetworkCheckStatus.tsx` l. 31).
+- **RUHU-14** `forced-colors` traité dans `shell-classes.ts` seulement : pastille, points, barres C37 reposent sur des fonds (le texte porte l'information) ; à essayer.
+
+### Écarts N1 à N3 à soumettre en F1 (déduits, sans capture)
+1. **Encadré de l'aperçu** : `proto-apercu.html` l. 276-297 : encadré entier en bloc inerte (« Ajouter ce profil ne prévient aucun créateur », `select`
+   de listes, « Dans « Ma sélection » · 3 créateurs », phrase des coûts, « Demander une sélection… ») et barre fixe sous 1 024 ; code
+   (`CreatorPreviewTabs.tsx` l. 169-197) : disponibilité, titre, un bouton inerte, **sans barre**. Origine : B §5 (aucune donnée) contre l'ordre du fondateur.
+2. **Audience** : la maquette (l. 251) a un sélecteur de réseau ; le code dessine le réseau principal seul (`ProfileBody.tsx`, B §3 « pas de S26 »).
+3. **Rythme** : maquette « Plusieurs par semaine », « Environ une par semaine » ; code « Plusieurs fois par semaine », « Hebdomadaire » (`creator-profile.json` l. 269-275).
+4. Phrase du décor sans l'icône `info` de la maquette (l. 279), en `text-sm` au lieu de `xs`.
+5. **Non vérifiable** : géométrie, couleurs, largeurs (N2, N3) et couples non écrits.
+
+### Vu au code (non au rendu)
+- Carte : ordre piste, flèches, cœur, alias ; piste nommée et focalisable ; clic de piste par carte (`use-track-gesture.ts`). Aperçu : onglets (une tabulation, flèches, Début, Fin), décor en `span` dans `div inert`, phrase hors `inert`, pastille `aria-hidden`.
+- Tableau C54 : région nommée, `caption`, `th scope`, 1re colonne fixe, « — » + « Non disponible », masqué sous 768. Note : échec annoncé seul, focus rendu ; galerie : `showModal`, retour à l'ouvreur ; barre fixe : `scroll-padding-bottom`.
+- Mouvement réduit : durées nulles (`tokens.css` l. 857). Aucune identité ni montant dans `creator-search.json` FR/EN. États relus : hors ligne, sélections et campagnes non lues, fin de résultats, plafond ; **les autres états des §5 reposent sur les titres des e2e, non relus un à un**.
+
 ## Revue
 (rempli par `/jalon-run` : `RUHT-n`, `RUHS-n`, une ligne chacun)
