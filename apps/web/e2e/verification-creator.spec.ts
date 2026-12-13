@@ -1001,12 +1001,19 @@ test("RUH-T9, RUH-AX: step « Réseaux » prepares the checks and one click send
   // the checks, offers the profile alone, and « Envoyer mon profil » leaves with no request, then says the profile only
   const unreadable = /\/api\/v1\/me\/verification$/;
   const sending = /\/api\/v1\/me\/creator-profile\/submit$/;
-  await page.route(unreadable, (route) =>
-    route.fulfill({
+  // The answer is held first: while the verifications load the button says it is not ready, never taking a click it
+  // would drop (R6f).
+  let answerRead = () => {};
+  const held = new Promise<void>((resolve) => {
+    answerRead = resolve;
+  });
+  await page.route(unreadable, async (route) => {
+    await held;
+    await route.fulfill({
       status: 500,
       json: { error: { code: "internal_error", message: "refused" } },
-    }),
-  );
+    });
+  });
   await page.route(sending, (route) =>
     route.fulfill({
       json: { status: "pending_review", missing: [], refusals: [] },
@@ -1017,6 +1024,9 @@ test("RUH-T9, RUH-AX: step « Réseaux » prepares the checks and one click send
     name: profile.publish.submitProfile,
   });
   await expect(alone).toBeVisible();
+  await expect(alone).toHaveAttribute("aria-disabled", "true");
+  answerRead();
+  await expect(alone).not.toHaveAttribute("aria-disabled");
   await expect(page.locator("[data-publish-contents]")).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: profile.publish.submitAll }),

@@ -335,8 +335,9 @@ function PublishContents({
  * The block « Publier » (E03.6 folded into the preview; RUH-12, B §7): the refusal of the last click, what is missing as
  * links (C20), what goes with the profile, the sentence of trust, the switch (RG8) and the one button that sends the
  * profile and the verifications prepared on step 3, in one call, all or nothing (G6); inactive while something is
- * missing (a click then gives the list the focus, nothing is sent) and while it sends (a second click sends nothing,
- * G7). A salesperson reads before publishing; no delay is promised (D94).
+ * missing (a click then gives the list the focus, nothing is sent), while the verifications load (what goes with the
+ * profile is not known yet, R6f) and while it sends (a second click sends nothing, G7). A salesperson reads before
+ * publishing; no delay is promised (D94).
  */
 function PublishBlock({
   profile,
@@ -357,6 +358,7 @@ function PublishBlock({
   const sending = publication.submit.kind === "submitting";
   const lacking = missing.length > 0;
   const { verification } = networks;
+  const reading = verification.phase === "loading";
   const read = verification.phase === "ready";
   const requestIds = read
     ? submissionRequestIdsOf(verification.lines, now)
@@ -446,12 +448,12 @@ function PublishBlock({
       ) : null}
       <Button
         className="w-full sm:w-auto sm:self-start"
-        aria-disabled={lacking || sending || undefined}
+        aria-disabled={lacking || reading || sending || undefined}
         data-publish-send=""
         onClick={() => {
           if (lacking) {
             setClicks((count) => count + 1);
-          } else if (!sending && verification.phase !== "loading") {
+          } else if (!reading && !sending) {
             publication.publish(
               requestIds,
               sentViewOf(requestIds, verification.lines),
