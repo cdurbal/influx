@@ -351,6 +351,16 @@ Aucune clé neuve : le terme déjà servi pour cet état d'un visuel (grille de 
 | `cp:portfolio.pending` | Ce visuel est en cours de modération. Il n'est pas encore visible des marques. | This visual is being reviewed. It is not visible to brands yet. | gardée | R7a · infobulle du badge |
 | `cp:portfolio.item` | Visuel {position} | Visual {position} | gardée | R7a · `alt` du visuel en attente, sa place dans l'ordre du créateur |
 
+## Aperçu de la marque avant validation (recette 7, R7b)
+Aucune clé neuve : le badge de R7a, et des phrases existantes de « Mon profil de marque » en infobulle, FR et EN inchangés.
+
+| Clé | FR | EN | Statut | Ligne · élément · note |
+|---|---|---|---|---|
+| `cp:portfolio.state.pending` | En modération | Being reviewed | gardée | R7b · badge (horloge) de ce qui attend la modération, dans la ligne du badge de la page de marque |
+| `bp:status.pending` | Votre profil est en cours de validation par l'équipe INFLUXX. | Your profile is being reviewed by the INFLUXX team. | gardée | R7b · infobulle du badge, profil envoyé non validé |
+| `bp:logo.review.set` | Votre nouveau logo est en cours de validation. Le logo actuel reste affiché. | Your new logo is being reviewed. The current logo stays displayed. | gardée | R7b · infobulle du badge, nouveau logo en attente d'un profil publié |
+| `bp:logo.pendingAlt` | Aperçu du logo proposé, en cours de validation | Preview of the proposed logo, being reviewed | gardée | R7b · `alt` du logo en attente |
+
 ## Maquettes non reprises
 Déjà arbitrées (P, M, B, S) ; aucun de ces textes n'est écrit :
 - « Profil vérifié » (E02.1-S24, E02b.1-S03, E09.2-S12) : `08` RG13 (aucun badge global) ; le badge est le libellé daté `ve:verif.badge.*` (icône seule sur la carte photo, nom accessible daté). *Annulé par D102 (fondateur, 2026-12-11, RUH-09b) :* clés neuves non gelées `cs:profile.verified` (« Profil vérifié » / « Verified profile », nom de l'icône suivi du badge daté) et `cs:profile.onInfluxxSince` (« Sur INFLUXX depuis {month} » / « On INFLUXX since {month} », mois servi, UTC) ; libellé au juriste (D34) avant `production`.

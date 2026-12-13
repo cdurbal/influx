@@ -10,6 +10,7 @@ import type { Page, Route } from "@playwright/test";
 import { statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import frCampaign from "@/locales/fr/campaign.json" with { type: "json" };
+import enCreatorProfile from "@/locales/en/creator-profile.json" with { type: "json" };
 import frCreatorProfile from "@/locales/fr/creator-profile.json" with { type: "json" };
 import enBrandProfile from "@/locales/en/brand-profile.json" with { type: "json" };
 import frBrandProfile from "@/locales/fr/brand-profile.json" with { type: "json" };
@@ -717,9 +718,10 @@ test("a creator finds its own profile, never the brand's: in its column, at the 
 // brand as a creator sees it, drawn by the body of that page under the band C66, read from the creator view and the
 // brand's own list of campaigns (the published one listed, the draft never); the seeded internal values (the site, the
 // contact's first name, e-mail, phone and page) are nowhere on it, no address is drawn as a link or an image, and the
-// profile itself is never asked. The badge (served through the creator view, its date added to the answer as the
-// verification grants it) is short, its dated sentence in a tip. One brand, French at 1 440 px then English at 375 px,
-// one test for the budget of the line (F0 Q9).
+// profile itself is never asked once published. The badge (served through the creator view, its date added to the
+// answer as the verification grants it) is short, its dated sentence in a tip. R7b (recette 7): before, sent and not yet
+// validated, its own page, marked « En modération »; published, its new logo waiting, marked. One brand, French at
+// 1 440 px then English at 375 px, one test for the budget of the line (F0 Q9).
 const SEEDED_INTERNALS = [
   "secret-site.example",
   "Prenomsecret",
@@ -796,8 +798,49 @@ test("E10.6-S01, RUH-R4e: a brand reads its page as a creator sees it, drawn as 
     },
   });
   expect(patched.status(), await patched.text()).toBe(200);
+  // jalons/ruh R7b: its logo (its own deposit while it waits) and, once published, a new one waiting for the review.
+  await stubLogo(page);
   const sql = connectAsMigrationRole({ max: 1 });
   try {
+    // jalons/ruh R7b (recette 7): sent, not yet validated, no creator reads it; the brand reads its own page, drawn from
+    // its own public fields and its own logo, one mark « En modération » in the line of the badge, the sentence of its
+    // state in the tip; neither the site nor the contact person.
+    await sql`
+      update profiles.advertiser_profiles
+         set status = 'pending_review', submitted_at = now()
+       where account_id = ${member.accountId}`;
+    await open(page, "/fr/compte/profil/apercu");
+    const sent = page.locator('[data-brand-preview="ready"]');
+    await expect(title(page)).toHaveText("Maison Apercu");
+    await expect(
+      sent.getByText("Une maison de soins qui travaille avec des créateurs."),
+    ).toBeVisible();
+    await expect(
+      sent.locator("[data-brand-hero]").getByRole("img", {
+        name: "Maison Apercu",
+      }),
+    ).toHaveAttribute("src", /^data:image\/webp;base64,/);
+    await expect(sent.locator("[data-brand-badge]")).toHaveCount(0);
+    await expect(
+      sent
+        .locator('[data-brand-preview-pending="profile"]')
+        .getByRole("button", {
+          name: frCreatorProfile.portfolio.state.pending,
+        }),
+    ).toHaveAccessibleDescription(copy.status.pending);
+    await expect(
+      sent.locator('[data-brand-preview-pending="logo"]'),
+    ).toHaveCount(0);
+    const sentText = await page.locator("main").innerText();
+    const sentDom = await page.locator("main").innerHTML();
+    for (const secret of SEEDED_INTERNALS) {
+      expect(sentText, secret).not.toContain(secret);
+      expect(sentDom, secret).not.toContain(secret);
+    }
+    await expectNoAxeViolation(page, "my brand page sent, fr, 1440", {
+      wcag22: true,
+    });
+
     await sql`
       update profiles.advertiser_profiles
          set status = 'published', submitted_at = now(), first_published_at = now()
@@ -913,6 +956,18 @@ test("E10.6-S01, RUH-R4e: a brand reads its page as a creator sees it, drawn as 
   );
   await page.keyboard.press("Escape");
   await expect(tip).toBeHidden();
+  // jalons/ruh R7b: published, its new logo waiting for the review is the brand's alone, beside the badge, marked.
+  await expect(
+    ready.getByRole("img", { name: copy.logo.pendingAlt }),
+  ).toHaveAttribute("src", /^data:image\/webp;base64,/);
+  await expect(
+    ready
+      .locator('[data-brand-preview-pending="logo"]')
+      .getByRole("button", { name: frCreatorProfile.portfolio.state.pending }),
+  ).toHaveAccessibleDescription(copy.logo.review.set);
+  await expect(
+    ready.locator('[data-brand-preview-pending="profile"]'),
+  ).toHaveCount(0);
 
   const text = await page.locator("main").innerText();
   const dom = await page.locator("main").innerHTML();
@@ -950,6 +1005,12 @@ test("E10.6-S01, RUH-R4e: a brand reads its page as a creator sees it, drawn as 
   await expect(page.locator("[data-mobile-action-bar]")).toContainText(
     "1 open campaign",
   );
+  // R7b: the mark of the logo waiting, in English.
+  await expect(
+    page
+      .locator('[data-brand-preview-pending="logo"]')
+      .getByRole("button", { name: enCreatorProfile.portfolio.state.pending }),
+  ).toHaveAccessibleDescription(COPY.en.logo.review.set);
   await expectNoHorizontalScroll(page, "my brand page as a creator, en, 375");
   await expectNoTypedLink(page);
   const english = await page.locator("main").innerText();

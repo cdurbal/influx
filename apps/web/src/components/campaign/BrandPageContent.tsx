@@ -10,6 +10,7 @@
 // beside the reading from 1 024 px and its bar below. No campaign: neither the section, the cell, the box nor the bar.
 // The words are the translation files', the lines brand-page-view.ts. No website, no contact, no first name, no
 // identifier of the brand, no amount, rate, net or price (D46, D48, D78); no gesture of contact or application (Lot 4).
+// The brand's own preview alone adds, in the line of the badge, what of its page waits for the review (R7b).
 import { useLocale, useTranslations } from "next-intl";
 import {
   useId,
@@ -107,9 +108,15 @@ function workLabel(
 export function BrandPageContent({
   view,
   logo,
+  pending,
 }: {
   view: BrandPageContentView;
   logo: string | undefined;
+  /**
+   * What of its page waits for the review, marked « En modération », in the line of the badge (jalons/ruh R7b): the
+   * brand's own preview alone passes it; the page a creator reads never does.
+   */
+  pending?: ReactNode;
 }) {
   const t = useTranslations("campaign");
   const tBrand = useTranslations("brandProfile");
@@ -288,16 +295,21 @@ export function BrandPageContent({
         logo={logo}
         className={BRAND_PAGE_HERO_CLASSES}
         badge={
-          view.badge === null ? undefined : (
-            <InfoTip
-              tip={[
-                view.badge,
-                tVerification("verif.badge.brandVerified.help"),
-              ]}
-              data-brand-badge=""
-            >
-              <VerifiedBadge text={t("brandPage.badgeShort")} />
-            </InfoTip>
+          view.badge === null && pending === undefined ? undefined : (
+            <>
+              {view.badge === null ? null : (
+                <InfoTip
+                  tip={[
+                    view.badge,
+                    tVerification("verif.badge.brandVerified.help"),
+                  ]}
+                  data-brand-badge=""
+                >
+                  <VerifiedBadge text={t("brandPage.badgeShort")} />
+                </InfoTip>
+              )}
+              {pending}
+            </>
           )
         }
         meta={view.meta}

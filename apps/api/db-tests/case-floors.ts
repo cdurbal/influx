@@ -6,7 +6,7 @@
 export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L3G-05 (L3G-T5): the prefill of « Compatible creators », its journal, the link of a search, D78
   "db-tests/campaign-brief-prefill.test.ts": 11,
-  "db-tests/campaign-feed-route.test.ts": 17,
+  "db-tests/campaign-feed-route.test.ts": 18,
   "db-tests/campaign-parity.test.ts": 116,
   "db-tests/campaigns-core.test.ts": 68,
   "db-tests/campaigns-creator-feed.test.ts": 35,

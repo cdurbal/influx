@@ -6,12 +6,17 @@
 // that page itself (BrandPageContent), under the band C66 that says it is a preview and the way back to « Mon profil de
 // marque ». It reads `GET /v1/me/brand-profile/creator-view` and the list of its own campaigns (the published ones are
 // listed), nothing else; no fact is compared, there is no creator to compare with (F-R4d-3). It draws the answer and
-// adds nothing (no website, no contact person, no first name: none is in it, RU-23, D46); `brand: null` while the
-// profile is not published says so. The logo is the one in force. No address is served, so none is drawn as a link
-// (RUBS-5). The page of a brand: any other role finds no such page. No amount, rate, net or price.
+// adds nothing (no website, no contact person, no first name: none is in it, RU-23, D46). The logo is the one in force.
+// Since jalons/ruh R7b (recette 7, founder 2026-12-13), what waits for the review is the brand's to see, marked as the
+// creator's waiting visuals are (R7a: « En modération », the clock, an existing sentence in a tip): a profile sent and
+// not yet validated is drawn from its own public fields and its own logo, one mark in the line of the badge; a new logo
+// of a published profile beside it, marked. A profile neither published nor waiting (a draft, refused, suspended) says
+// that no creator sees it. No address is served, so none is drawn as a link (RUBS-5). The page of a brand: any other
+// role finds no such page. No amount, rate, net or price.
+import type { BrandLogo } from "@influx/contracts/brand-profile";
 import { notFound } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import {
   BACK_ICON_CLASSES,
   BACK_LINK_CLASSES,
@@ -27,13 +32,16 @@ import { brandPageLabelsOf } from "@/components/campaign/campaign-preview-labels
 import { useMember } from "@/components/member/member-context";
 import { Button } from "@/components/member/ui/Button";
 import { EmptyState } from "@/components/member/ui/EmptyState";
+import { InfoTip } from "@/components/member/ui/InfoTip";
+import { LogoPlate } from "@/components/member/ui/LogoPlate";
 import { Notice } from "@/components/member/ui/Notice";
 import { PageFrame } from "@/components/member/ui/PageFrame";
 import { PageHeader } from "@/components/member/ui/PageHeader";
 import { PreviewFrame } from "@/components/member/ui/PreviewFrame";
 import { Skeleton } from "@/components/member/ui/Skeleton";
+import { StatusBadge } from "@/components/member/ui/StatusBadge";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
-import { ChevronLeftIcon } from "@/components/ui/icons";
+import { ChevronLeftIcon, ClockIcon } from "@/components/ui/icons";
 import { Link } from "@/i18n/navigation";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { memberPageHref } from "@/lib/member-paths";
@@ -41,6 +49,28 @@ import { useBrandPreview } from "./use-brand-preview";
 
 // From 768 px the bar stays to 1 023 px: the reserve under the content follows it (RUI-B §5).
 const READING_BAR_RESERVE_CLASSES = "max-lg:pb-(--size-mobile-space-reading)";
+
+/** A new logo waiting for the review and its mark, side by side in the line of the badge (R7b). */
+const PENDING_LOGO_CLASSES = "inline-flex items-center gap-2";
+
+function logoSource(logo: BrandLogo): string {
+  return `data:${logo.contentType};base64,${logo.data}`;
+}
+
+/**
+ * The mark of what waits for the review (R7b): the words and the clock of the creator's waiting visuals (R7a,
+ * `portfolio.state.pending`), never the colour alone, its existing sentence in a tip.
+ */
+function PendingMark({ tip, target }: { tip: string; target: string }) {
+  const tCreator = useTranslations("creatorProfile");
+  return (
+    <InfoTip tip={[tip]} data-brand-preview-pending={target}>
+      <StatusBadge tone="neutral" icon={ClockIcon}>
+        {tCreator("portfolio.state.pending")}
+      </StatusBadge>
+    </InfoTip>
+  );
+}
 
 function localeOf(value: string): AppLocale {
   return (
@@ -136,7 +166,7 @@ function BrandPreviewView() {
     );
   }
   if (view === null) {
-    // Nothing is served to a creator before the publication (06 RG73): the preview says so.
+    // Nothing is served to a creator before the publication (06 RG73), and nothing waits: the preview says so.
     return (
       <PageFrame variant="wide" gap="reading" data-brand-preview="empty">
         {header}
@@ -147,6 +177,22 @@ function BrandPreviewView() {
   }
 
   const hasBar = view.count > 0;
+  let pending: ReactNode = undefined;
+  if (state.inReview) {
+    pending = <PendingMark tip={tBrand("status.pending")} target="profile" />;
+  } else if (state.pendingLogo !== null) {
+    pending = (
+      <span className={PENDING_LOGO_CLASSES}>
+        <LogoPlate
+          src={logoSource(state.pendingLogo)}
+          name={tBrand("logo.pendingAlt")}
+          size={40}
+          shape="plate"
+        />
+        <PendingMark tip={tBrand("logo.review.set")} target="logo" />
+      </span>
+    );
+  }
   return (
     <PageFrame
       variant="wide"
@@ -169,11 +215,8 @@ function BrandPreviewView() {
         {offline}
         <BrandPageContent
           view={view}
-          logo={
-            state.logo === null
-              ? undefined
-              : `data:${state.logo.contentType};base64,${state.logo.data}`
-          }
+          logo={state.logo === null ? undefined : logoSource(state.logo)}
+          pending={pending}
         />
       </PreviewFrame>
     </PageFrame>

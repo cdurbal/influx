@@ -2,12 +2,14 @@
 // modele-po.md E10-Q22, modele-ux.md §2, §3): the state of the line of each step, the fields whose change waits for
 // the review, named. Pure functions, unit-tested (tests/brand-review-view.test.ts). What is missing is the API's
 // `missingRequired`, never recomputed here (RU-33); « à enrichir » names the first optional field of the step left
-// empty (the logo, the usage rights), never an internal one. No amount, rate, net or price (D48, D78).
+// empty (the logo, the usage rights), never an internal one. Since jalons/ruh R7b, the brand's own page while its
+// profile waits for the review, from its own profile's public fields alone. No amount, rate, net or price (D48, D78).
 import type {
   BrandProfileResponse,
   PendingChange,
   PendingChangeField,
 } from "@influx/contracts/brand-profile";
+import type { CampaignBrandView } from "@influx/contracts/campaign-creator-view";
 import { missingOfStep, type BrandStep } from "./brand-profile-steps";
 
 /** The optional fields a line may suggest, as keys of `brandProfile.lines.enrichField`. */
@@ -65,4 +67,43 @@ export function pendingFieldsOf(
   changes: readonly PendingChange[],
 ): PendingChangeField[] {
   return [...new Set(changes.map((change) => change.field))];
+}
+
+/**
+ * The brand's own page while its profile waits for the review (jalons/ruh R7b, recette 7, founder 2026-12-13): the
+ * public fields of its own profile, read by its own route, in the shape of the public view a creator is served once it
+ * is published (`campaignBrandViewSchema`, 06 RG74), and nothing else: never the website, the contact person, the
+ * sign-in address, the completeness nor the references (D46, RU-23). Before the publication no badge, no year on
+ * INFLUXX and no validated logo (its own deposit is read by its own route). Null outside `pending_review`: a draft is
+ * not sent, a refused or suspended profile waits for nothing, and the preview keeps its empty state (06 RG73).
+ */
+export function ownBrandViewOf(
+  profile: BrandProfileResponse,
+): CampaignBrandView | null {
+  if (profile.status !== "pending_review") {
+    return null;
+  }
+  return {
+    companyName: profile.companyName,
+    tagline: profile.tagline,
+    hasLogo: false,
+    primarySector: profile.primarySector,
+    secondarySectors: [...profile.secondarySectors],
+    companySize: profile.companySize,
+    country: profile.country,
+    targetMarkets: [...profile.targetMarkets],
+    workingLanguages: [...profile.workingLanguages],
+    presentation: profile.presentation,
+    topics: [...profile.topics],
+    networks: [...profile.networks],
+    formats: [...profile.formats],
+    audienceCountries: [...profile.audienceCountries],
+    usageRights: [...profile.usageRights],
+    exclusivityBand: profile.exclusivityBand,
+    collaborationRhythm: profile.collaborationRhythm,
+    offersNonMonetary: profile.offersNonMonetary,
+    contactRole: profile.contactRole,
+    badge: null,
+    firstPublishedYear: null,
+  };
 }

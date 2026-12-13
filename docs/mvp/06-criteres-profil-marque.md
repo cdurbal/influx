@@ -640,6 +640,14 @@ L'identifiant d'un profil marque servi côté créateur est **opaque et aléatoi
 mise en relation — le même tableau que RG74, rédigé pour elle. Une marque qui découvre après coup
 que son téléphone a été révélé est une marque qui perd confiance.
 
+*Amendé par `RUH-R7b` (recette 7 du fondateur, 2026-12-13) : l'aperçu « Ce que voit un créateur » montre à la **seule
+marque** ce qui attend la modération. Profil envoyé et non validé (`pending_review`) : sa page, tirée des seuls champs
+publics de son propre profil (`GET /v1/me/brand-profile`, jamais le site, l'interlocuteur ni l'adresse de connexion) et de
+son propre logo (`GET …/logo`), marquée une fois « En modération » (`cp:portfolio.state.pending`), la phrase
+`bp:status.pending` en infobulle. Profil publié : un nouveau logo en attente s'affiche à côté du badge, marqué de même,
+la phrase `bp:logo.review.set` en infobulle. Brouillon, refus ou suspension : l'état vide inchangé. Aucun créateur ne lit
+la page ni le logo en attente (RG73, RG9).*
+
 **RG77** — Une marque ne reçoit **aucune notification** lorsqu'un créateur consulte son profil dans
 une campagne. Seule la mise en relation validée produit une notification, au Lot 4.
 

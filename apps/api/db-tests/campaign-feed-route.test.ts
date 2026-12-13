@@ -11,10 +11,15 @@
 //   RG33  two sorts, the identifier last; the rank of a page, the cap of the base (RG21, CA18);
 //   RG22  every record read journaled with the account, the campaign and the outcome;
 //   the logo of a visible campaign alone, relayed as JSON; `no-store` everywhere; parity with the
-//   brand's own preview (the same `brand`, modele §1).
+//   brand's own preview (the same `brand`, modele §1);
+//   RUH-R7b a logo waiting for its review and a profile sent are their brand's alone, never a creator's.
 // Accounts COMMITTED through campaign-routes-kit.ts; the published states by the migration role, as a
 // decision of INFLUXX would; each case closes the campaigns of the cases before it (closeFeed) and reads
 // with a creator of its own (the bucket of the account counts every read, modele §5).
+import type {
+  BrandLogoResponse,
+  BrandProfileResponse,
+} from "@influx/contracts/brand-profile";
 import {
   CAMPAIGN_REMUNERATION_NOTICE,
   campaignCreatorViewSchema,
@@ -546,6 +551,89 @@ describe("L3D-T3 the logo of the brand of a visible campaign (11 RG15; modele §
     expect(none.json()).toEqual({ logo: null });
     // the logo is outside the journal (modele §6)
     expect(await readsOf(fx, creator)).toEqual([]);
+  });
+});
+
+describe("RUH-R7b the brand's own page before its validation is its own (recette 7; 06 RG9, RG73; D45, D46)", () => {
+  it("a new logo waiting for its review is read by its brand alone, a creator under its campaign gets the logo in force; a profile sent hides its page and its logo from a creator, its brand reads both by its own routes", async () => {
+    const { brand, campaign, creator } = await scene();
+    const served = Buffer.from(`ruh-r7b-served-${randomUUID()}`);
+    const waiting = Buffer.from(`ruh-r7b-waiting-${randomUUID()}`);
+    const rows = await fx.migration<{ object_key: string; state: string }[]>`
+      insert into profiles.brand_logo_objects
+        (account_id, state, received_bytes, byte_size, width, height, activated_at)
+      values (${brand.accountId}, 'active', 64, ${served.length}, 256, 256, now()),
+             (${brand.accountId}, 'in_review', 64, ${waiting.length}, 256, 256, null)
+      returning object_key, state::text as state`;
+    for (const row of rows) {
+      store.objects.set(
+        `brand-logo/${row.object_key}`,
+        row.state === "active" ? served : waiting,
+      );
+    }
+    const unknown = fx.errorBody(await get(`${URL_FEED}-nothing`, creator));
+    try {
+      // its brand reads the logo in force and the one waiting, through its own route
+      const own = await get("/v1/me/brand-profile/logo", brand);
+      expect(own.statusCode, own.body).toBe(200);
+      const ownLogo = own.json() as BrandLogoResponse;
+      expect(ownLogo.logo?.data).toBe(served.toString("base64"));
+      expect(ownLogo.pendingLogo?.data).toBe(waiting.toString("base64"));
+      // a creator under its campaign: the logo in force alone, never the one waiting
+      const relayed = await get(
+        `${URL_FEED}/${campaign.id}/brand-logo`,
+        creator,
+      );
+      expect(relayed.statusCode, relayed.body).toBe(200);
+      expect((relayed.json() as OpenCampaignBrandLogoResponse).logo?.data).toBe(
+        served.toString("base64"),
+      );
+      expect(relayed.body).not.toContain(waiting.toString("base64"));
+      // the brand's own routes are no creator's: answered as an address that does not exist
+      for (const url of [
+        "/v1/me/brand-profile/logo",
+        "/v1/me/brand-profile/creator-view",
+      ]) {
+        expect(fx.errorBody(await get(url, creator)), url).toEqual(unknown);
+      }
+
+      // sent and waiting for the review (its logo its own deposit): no creator reads its page nor its logo
+      await fx.migration`
+        update profiles.brand_logo_objects set state = 'purging', purge_requested_at = now()
+         where account_id = ${brand.accountId} and state = 'in_review'`;
+      await fx.setProfileStatus(brand, "pending_review");
+      try {
+        expect((await feed(creator)).total).toBe(0);
+        for (const url of [
+          `${URL_FEED}/${campaign.id}`,
+          `${URL_FEED}/${campaign.id}/brand-campaigns`,
+          `${URL_FEED}/${campaign.id}/brand-logo`,
+        ]) {
+          const refused = await get(url, creator);
+          expect(refused.statusCode, url).toBe(404);
+          expect(refused.body, url).not.toContain(served.toString("base64"));
+        }
+        // its brand: nothing served to a creator yet, its own profile and logo read by its own routes
+        expect(
+          (await get("/v1/me/brand-profile/creator-view", brand)).json(),
+        ).toEqual({ brand: null });
+        const profile = await get("/v1/me/brand-profile", brand);
+        expect(profile.statusCode, profile.body).toBe(200);
+        expect((profile.json() as BrandProfileResponse).status).toBe(
+          "pending_review",
+        );
+        const mine = (
+          await get("/v1/me/brand-profile/logo", brand)
+        ).json() as BrandLogoResponse;
+        expect(mine.logo?.data).toBe(served.toString("base64"));
+      } finally {
+        await fx.setProfileStatus(brand, "published");
+      }
+    } finally {
+      await fx.migration`
+        update profiles.brand_logo_objects set state = 'purging', purge_requested_at = now()
+         where account_id = ${brand.accountId} and state in ('active', 'in_review')`;
+    }
   });
 });
 
