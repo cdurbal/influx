@@ -256,7 +256,7 @@ est hors MVP).
   assistants, RUF : `?step=`, envoi en fin d'assistant, sans jauge, 16 clés réglementaires gelées,
   aucune route ni champ) · D97 (profil en trois moments : l'aperçu
   est « Mon profil », étapes en troisième niveau de la colonne aux moments 1 et 3, C44 une seule
-  ligne ouverte ; amende D74) · D98 (campagnes du Lot 3bis, RUG : colonne à trois niveaux sous « Campagnes », envoi sur « Vérifier » seul, D86 réalisée, fiche close en réponse unique, 8 clés réglementaires gelées, aucune route ni champ) · D99 (retours de la recette de RUG : retrait journalisé d'une campagne jamais publiée, photos de campagne jusqu'à 3 dans le compartiment `portfolio`).
+  ligne ouverte ; amende D74) · D98 (campagnes du Lot 3bis, RUG : colonne à trois niveaux sous « Campagnes », envoi sur « Vérifier » seul, D86 réalisée, fiche close en réponse unique, 8 clés réglementaires gelées, aucune route ni champ) · D99 (retours de la recette de RUG : retrait journalisé d'une campagne jamais publiée, photos de campagne jusqu'à 3 dans le compartiment `portfolio`) · D100 (réseaux du profil créateur en liste, une page par réseau) · D101 (RUH : carte résumée, aperçu inerte, profil et vérifications envoyés en un clic) · D102 (« Profil vérifié », pastille de l'alias, ancienneté au mois) · D103 (recherche : thématiques principales en OU, nombre de pages plafonné) · D104 (survol réel dans les deux fronts) · D105 (pays d'audience multiples, toutes les langues de publication) · D106 (accroche de la marque, année « sur INFLUXX depuis ») · D107 (« Mes réseaux », étape Audience en pages).
 
 ## 10. Lots du MVP
 
@@ -272,12 +272,3 @@ recherche anonymisée ✅ (2026-11-21, réserves au §8 de `21`) ·
 **Annonceur** marque · **Créateur** influenceur · **Commission** 35 % (20 % + 15 %) ·
 **Net créateur** montant − commission · **Pays ouvert** pays autorisé aux contrats ·
 **Agent INFLUXX** collaborateur humain (≠ agent Claude Code) · **Maquette** code jetable de `demo`.
-
-## 12. Maquette jetable (D44)
-
-- `main` : landing (pages publiques de `apps/web`, `components/landing|ui`, `content/`,
-  `locales/*/landing.json`, `i18n/`, `styles/`), spécifications, outillage, produit réel.
-- `demo` uniquement : maquette (API simulée, backoffice, espaces membres), **jamais fusionnée ni
-  copiée dans `main`**, jamais branchée sur de vrais services, sans secret ni donnée réelle ; URL
-  protégée, bandeau « Démonstration », non indexée (D56). Les spécifications font foi.
-- Textes de la landing relus (D48) avant `production` (`21` §5.8).
