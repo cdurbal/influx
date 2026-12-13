@@ -1372,7 +1372,7 @@ export const messages = {
     },
     alerts: {
       title: "Alertes techniques ouvertes",
-      lead: "Les alertes AL48 à AL63 (15 RG165) : chacune s’affiche ici et part par e-mail. Une alerte d’état est rappelée au plus toutes les 30 minutes ; un e-mail « rétabli » clôt l’incident.",
+      lead: "Les alertes AL48 à AL63 (15 RG165) : chacune s’affiche ici et part par e-mail. Une alerte d’état est rappelée après 30 minutes, puis de plus en plus rarement, jusqu’à une fois par jour ; un e-mail « rétabli » clôt l’incident.",
       empty: "Aucune alerte technique ouverte.",
       columns: {
         alert: "Alerte",

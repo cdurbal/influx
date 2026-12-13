@@ -4,15 +4,31 @@
 // naming no elevated operation (18 T6.3). The thresholds are DATA (backoffice.alert_definitions):
 // a missing or unreadable member leaves its alert, or its part, unevaluated (RG165, "non fixé").
 //
-// State alert (15 RG64): it rises (an e-mail), is recalled at most every 30 minutes while it lasts,
-// and ends with an e-mail "resolved". Event alert: one e-mail per fact; its state only remembers
-// the fact while it is in the window of its measure, so that it is never sent twice (RG165).
+// State alert (15 RG64): it rises (an e-mail), is recalled while it lasts, 30 minutes later at the
+// earliest then further and further apart (RG165), and ends with an e-mail "resolved". Event alert:
+// one e-mail per fact; its state only remembers the fact while it is in the window of its measure,
+// so that it is never sent twice (RG165).
 // Nothing here ever holds an address, an IP, a URL or a message (02 §20.8): codes, counts, instants
 // and opaque keys.
 import { p95UpperBoundMs } from "./buckets.ts";
 
-/** 15 RG165: the reminder of a state alert, at most every 30 minutes. */
+/** 15 RG165: the first reminder of a state alert, 30 minutes after it was raised. */
 export const REMINDER_INTERVAL_MS = 30 * 60_000;
+
+/** 15 RG165: the longest wait between two reminders, a day. */
+export const REMINDER_MAX_INTERVAL_MS = 24 * 60 * 60_000;
+
+/**
+ * 15 RG165: the wait before the next reminder, doubled at each one (30 min, 1 h, 2 h... a day). The
+ * alerts share the daily quota of Brevo with the sign-in codes: at a fixed pace, two alerts nobody
+ * could close used it up and the codes no longer left (staging, 2026-12-13).
+ */
+export function reminderIntervalMs(notifiedCount: number): number {
+  return Math.min(
+    REMINDER_INTERVAL_MS * 2 ** Math.max(0, notifiedCount - 1),
+    REMINDER_MAX_INTERVAL_MS,
+  );
+}
 
 /** The targets of the probe (ops.probe_target, 0147); never a URL. */
 export const PROBE_TARGETS = [
@@ -149,7 +165,7 @@ export function applyRound(
         before.lastNotifiedAt === null ||
         (definition.nature === "etat" &&
           now.getTime() - Date.parse(before.lastNotifiedAt) >=
-            REMINDER_INTERVAL_MS);
+            reminderIntervalMs(before.notifiedCount));
       if (due) {
         const recalled: StoredAlertState = {
           ...before,

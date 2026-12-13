@@ -1,6 +1,6 @@
 // The technical alerts of D60 (02 §20.5, §20.6; 15 RG165): the pure part — each threshold against
-// its measure, the states (raised, recalled every 30 min, resolved), the burn-in of AL51, the
-// recipients. No database, no clock: the instants are given.
+// its measure, the states (raised, recalled further and further apart, resolved), the burn-in of
+// AL51, the recipients. No database, no clock: the instants are given.
 import { describe, expect, it } from "vitest";
 import { p95UpperBoundMs } from "../src/domains/ops/buckets.ts";
 import {
@@ -10,6 +10,8 @@ import {
   newErrorDecision,
   recipientsOf,
   REMINDER_INTERVAL_MS,
+  REMINDER_MAX_INTERVAL_MS,
+  reminderIntervalMs,
   siteUnreachableConditions,
   slowPageConditions,
   undelivered,
@@ -110,6 +112,33 @@ describe("applyRound: a state alert (15 RG64, RG165)", () => {
         resolvedAt: after(REMINDER_INTERVAL_MS + 60_000).toISOString(),
       }),
     );
+  });
+
+  it("doubles the wait between two reminders, up to a day", () => {
+    const halfHours = [1, 2, 3, 4, 5, 6, 7, 2102].map(
+      (count) => reminderIntervalMs(count) / REMINDER_INTERVAL_MS,
+    );
+    expect(halfHours).toEqual([1, 2, 4, 8, 16, 32, 48, 48]);
+  });
+
+  it("an alert nobody closes sends 6 e-mails its first day, then one a day", () => {
+    const sentAt: number[] = [];
+    let states: readonly StoredAlertState[] = [];
+    const minutes = (4 * REMINDER_MAX_INTERVAL_MS) / 60_000;
+    for (let minute = 0; minute < minutes; minute += 1) {
+      const round = applyRound(
+        states,
+        [condition("AL52", true)],
+        STATE,
+        new Set(["AL52"]),
+        after(minute * 60_000),
+      );
+      if (round.states.length > 0) {
+        states = round.states;
+      }
+      sentAt.push(...round.notifications.map(() => minute / 60));
+    }
+    expect(sentAt).toEqual([0, 0.5, 1.5, 3.5, 7.5, 15.5, 31.5, 55.5, 79.5]);
   });
 
   it("rises again after a resolution, as a new incident", () => {

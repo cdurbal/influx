@@ -1681,9 +1681,11 @@ instant UTC, valeur mesurée et seuil, **rien de `02` §20.8** (ni adresse, ni I
 brut). RG70 reste vrai : rien ne part vers les contacts ni les listes Brevo, ni vers Apollo. **Destinataires** :
 `astreinte` = les adresses de la variable `OPS_ALERT_RECIPIENTS`, **jamais une adresse en base** ; `admin` = les
 comptes `admin` actifs, hors compte de secours. Les rôles notifiés sont en base (`alert_definitions.recipient_roles`),
-modifiables par un administrateur, jamais vides. **Déduplication** : une alerte d'état part à sa levée, puis au plus
-une fois par 30 min tant qu'elle dure, et un e-mail « rétabli » part à sa fin ; une alerte d'événement part une fois
-par fait. **En `staging`** (D70, EC-J9-7) : aucune liste blanche, les alertes partent vers les destinataires de
+modifiables par un administrateur, jamais vides. **Déduplication** : une alerte d'état part à sa levée, puis est
+rappelée tant qu'elle dure, 30 min après, puis à un écart qui double à chaque rappel (1 h, 2 h, 4 h…) jusqu'à **un
+rappel par jour** (*amendé le 2026-12-14* : deux AL63 sans clôture possible avant le Lot 5, rappelées toutes les 30 min
+à quatre destinataires, épuisaient les 300 envois quotidiens de Brevo et privaient les membres de leur code de
+connexion), et un e-mail « rétabli » part à sa fin ; une alerte d'événement part une fois par fait. **En `staging`** (D70, EC-J9-7) : aucune liste blanche, les alertes partent vers les destinataires de
 `staging` ; la puce « En `staging`, les alertes ne partent que vers la liste blanche » de `02` §20.5 est caduque.
 
 | Code | Alerte | Seuil de départ (en table) | Nature | Destinataire | Action attendue | Source |

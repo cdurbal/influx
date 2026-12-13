@@ -2192,8 +2192,9 @@ Tout est stocké dans un **schéma `ops`** (un schéma par domaine, D5), modéli
 - Les alertes techniques **entrent au catalogue unique des alertes du backoffice** (`15` §F), avec
   des numéros attribués par `product-owner`. Pas de liste parallèle.
 - **Envoi par e-mail** aux destinataires (§20.11), par le flux transactionnel Brevo.
-- **Déduplication** : une même alerte part au plus une fois toutes les 30 minutes tant que la
-  condition dure, et un e-mail « rétabli » signale la fin de l'incident.
+- **Déduplication** : tant que la condition dure, une même alerte est rappelée après 30 minutes, puis
+  à un écart qui double jusqu'à un rappel par jour (`15` RG165, amendée le 2026-12-14), et un e-mail
+  « rétabli » signale la fin de l'incident.
 - **Les alertes de disponibilité (site, base, worker) partent directement vers Brevo, jamais par la
   file `outbox_events`**, qui vit dans la base et que le worker vide : une alerte « base
   injoignable » ou « worker arrêté » ne peut pas dépendre de ce qui est en panne. L'alerte « worker
