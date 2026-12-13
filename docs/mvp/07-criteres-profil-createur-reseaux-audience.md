@@ -828,6 +828,75 @@ affichée avec la source « déclaré par le créateur ». Contrairement au taux
 reste affichée : c'est l'information la plus utile de la carte, et son absence viderait la recherche
 de son intérêt. Ce traitement différencié est assumé et expliqué (**Q6**).
 
+### F bis — Étape 4 : liste des audiences et page par réseau (D107) *(ajouté par `RUH-R6b`, 2026-12-13)*
+
+Portée : créateur seulement, moments 1 (assistant) et 3 (modification d'une étape) de D97, calque de §E ter. Formulaire
+d'audience, règles RG55 à RG63 et enregistrement de D96 inchangés.
+
+**RG140 — Une liste à l'étape 4.** `?step=4` est la liste des lignes de réseau, dans l'ordre servi (`NetworkList`). Aucun
+champ n'y est saisi et le choix segmenté (C22) est retiré. L'en-tête de l'assistant est inchangé. Ni ajout, ni retrait,
+ni étoile active : ces gestes restent à l'étape 3 (RG123, RG131, RG132).
+
+**RG141 — Ce que dit une ligne.** Icône et nom du réseau, pseudo en texte simple, puis les états en mots : l'audience
+(« Complet » ; « À compléter » pour le compte principal sans pays principal ou sans part ; « Non renseignée » pour un autre
+compte vide) et, s'il y a lieu, « Compte principal ». L'étoile du compte principal est une **marque** sans bouton
+(`aria-hidden`), doublée de ces mots. Aucun état dit par la seule couleur ou icône.
+
+**RG142 — La ligne mène.** La ligne ouvre la page du réseau ; son nom accessible est « Ouvrir l'audience {réseau} ». Cible
+d'au moins 44 px.
+
+**RG143 — Adresse (E03.10).** `?step=4&network=<code>`, mêmes codes qu'à l'étape 3 (RG124, `<code>-2` pour un second
+compte), identiques en français et en anglais. Ni pseudo, ni lien, ni identifiant, ni valeur saisie (D60).
+
+**RG144 — Résolution.** Comme RG125 : code inconnu, mal formé ou absent : liste, `?step=4` par remplacement, sans message ;
+`network` retiré hors des étapes 3 et 4, au moment 2 et sur un profil gelé ; la résolution attend les lignes.
+
+**RG145 — La page.** Lien de retour « Votre audience », titre « {réseau} · {pseudo} » (ou « {réseau} ») sous le `h1`
+constant, les états de la ligne, la phrase d'introduction de l'audience (déplacée de la liste), l'étiquette de couche,
+puis le **formulaire actuel inchangé** de ce réseau. Aucun champ ajouté ni retiré ; « Autres : n % » seulement après une
+part enregistrée (RG57).
+
+**RG146 — Ouvrir n'est pas changer d'étape.** Comme RG128 : aucune annonce d'étape, aucun quatrième niveau de colonne,
+`aria-current` sur l'étape 4, moment non réévalué, focus au titre de la page sauf arrivée par un lien de manque.
+
+**RG147 — Revenir à la liste.** Lien de retour, entrée « Audience » de la colonne (ou son segment) et Précédent du
+navigateur ramènent à la liste ou à l'entrée d'avant, focus rendu au lien du compte quitté. « Précédent » de l'assistant
+mène à l'étape 3, sans `network` ni `from`. Un rechargement montre le squelette jusqu'aux lignes, puis la page, sans
+focus à l'arrivée.
+
+**RG148 — Enregistrement.** Comme RG130 : automatique ; la pause est vidée à l'ouverture et à la sortie d'une page ; un
+changement d'étape attend les envois en vol ; aucun bouton « Enregistrer », aucune confirmation de sortie. Le pied de
+l'assistant est le même sur la liste et sur la page.
+
+**RG149 — Aucun réseau.** La liste dit `audience.noLines` et porte un lien vers l'étape 3.
+
+**RG150 — Manques.** `mainAudienceCountry` et `mainAudienceShare` mènent à la page du compte principal, entrée
+d'historique remplacée, focus sur le champ (calque de RG133). Seul le compte principal compte pour l'envoi (RG66).
+
+**RG151 — Chargement, panne, gel.** Squelette, `networks.unavailable` et « Réessayer » comme RG136 ; un profil qui se fige
+quitte la page (RG137).
+
+**RG152 — Retour vers « Mes réseaux ».** `from=networks` (même valeur en FR et en EN, jamais un identifiant, absent de
+`ops`) vit sur les étapes 3 et 4, aux moments 1 et 3. Il est gardé dans les réécritures d'adresse et les allers-retours
+liste ↔ page d'une même étape. Il est retiré par remplacement, sans message, dès qu'on change d'étape, qu'on va à la
+vérification ou à « Mon profil », ou si sa valeur est inconnue.
+
+**RG153 — Ce que change l'origine.** Présent, il remplace à toutes les largeurs le lien du haut par « ‹ Mes réseaux » et,
+au moment 3, le pied par « Revenir à mes réseaux ». Tous deux attendent les enregistrements en vol (D97 (7)), puis
+ouvrent `/compte/verifications#reseau-<code>` · `/account/verifications#reseau-<code>`, focus sur le `h2` de la section
+(sans glissé en mouvement réduit). Au moment 1, le pied est inchangé. « Ajouter un réseau » de « Mes réseaux » mène à
+`?step=3&from=networks`, focus sur le champ d'ajout. Profil gelé : l'adresse mène à « Mon profil », sans édition.
+
+**RG154 — Re-validation et badges.** Aucune règle neuve : sur un profil publié, RG9 s'applique (réseau ajouté, pseudo et
+lien relus, version validée servie d'ici là ; chiffres et audience immédiats) ; les badges gardent leur date et leurs
+valeurs constatées (`08` RG40, RG78).
+
+**RG155 — Bornes.** Téléphone d'abord, FR et EN, AA, axe 0 à 375 et 1 440 px. Aucune route, aucun champ, aucune migration,
+aucun token ; aucune clé gelée modifiée ; aucun montant ni identité. Seule prop neuve : `NetworkList`
+`star?: "control" | "mark"` (défaut `control`).
+
+*Amendé par `RUH-R6b` (D107) : dans RG126 et son amendement, le lien « Mes vérifications » se nomme « Mes réseaux ».*
+
 ### G — Bloc 5 : offre, tarifs indicatifs et net créateur estimé
 
 > **⚠️ Régime du pilote, premier temps (D78, arbitrage du fondateur du 2026-11-01) : aucun tarif
@@ -1670,6 +1739,28 @@ l'aperçu s'affiche sans « Modifier ».
 *quand* on les analyse, *alors* axe ne relève aucune violation, chaque cible mesure au moins 44 px, la barre du bas a
 ses cinq entrées, aucun texte français ne reste en anglais, aucun montant ni « € » n'apparaît, et aucune requête
 réseau autre que les lectures et écritures actuelles de l'étape 3 n'est émise.
+
+**CA95** (RG140, RG141) — *Étant donné* Instagram principal complet et TikTok sans audience, *quand* le créateur ouvre
+`?step=4`, *alors* la liste montre « Complet » et « Compte principal » pour Instagram et « Non renseignée » pour TikTok,
+sans champ, sans C22 ni étoile active.
+**CA96** (RG142, RG143, RG145) — *Étant donné* cette liste, *quand* le créateur active la ligne Instagram, *alors*
+`?step=4&network=instagram` montre le titre « Instagram · {pseudo} », focus sur ce titre, et le formulaire actuel.
+**CA97** (RG146, RG147) — *Étant donné* la page TikTok, *quand* le créateur revient par le lien, par la colonne ou par le
+Précédent du navigateur, *alors* la liste s'affiche, focus sur TikTok ; *quand* il choisit « Précédent » de l'assistant,
+*alors* l'étape 3 s'affiche sans `network`.
+**CA98** (RG144) — *Quand* le créateur ouvre `?step=4&network=inconnu`, *alors* la liste s'affiche à `?step=4` sans
+message ; *et* un rechargement de `?step=4&network=youtube-2` montre la page du second compte YouTube.
+**CA99** (RG148) — *Étant donné* une part saisie, *quand* le créateur quitte la page avant la fin de la pause, *alors* la
+valeur est enregistrée et relue à la réouverture.
+**CA100** (RG149, RG150) — *Étant donné* un compte principal sans pays d'audience, *quand* le créateur suit ce manque,
+*alors* la page de ce compte s'affiche, focus sur le champ ; *et* sans aucun réseau, la liste propose l'étape 3.
+**CA101** (RG152, RG153) — *Étant donné* un profil publié sur `?step=3&network=instagram&from=networks`, *quand* le
+créateur active « ‹ Mes réseaux » ou « Revenir à mes réseaux », *alors* `…/verifications#reseau-instagram` s'affiche, focus
+sur le `h2` ; *quand* il change d'étape, *alors* `from` disparaît ; `from=x` est retiré ; un rechargement garde l'origine.
+**CA102** (RG153) — *Étant donné* un profil gelé, *quand* il ouvre une de ces adresses, *alors* « Mon profil » s'affiche
+sans édition.
+**CA103** (RG155) — *Étant donné* la liste et la page de l'étape 4, à 375 et 1 440 px, en FR et en EN, *alors* axe ne relève
+rien, les cibles mesurent 44 px et aucun montant n'apparaît.
 
 ---
 

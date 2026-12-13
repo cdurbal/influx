@@ -2057,6 +2057,18 @@ une transaction, tout ou rien, RG12 au dépôt, propriété avant audience, sort
 « Réseaux », aucune visite n'ouvre de code, un clic = un appel, refus groupé, confirmation · **RUH-AX** : axe 0 à 375 et 1 440,
 FR et EN. **Familles RUR-T1 à T6** (D100, ligne 11b) : réseaux en liste et en pages, dérivées de CA75 à CA94 (`jalons/rur-reseaux-en-pages.md` §9) ; `RUR-AX` couvert par RUH-AX.
 
+**Famille RUH-T10 (D107, recette n° 6 ; lignes R6c à R6e, critères `07` CA95 à CA103).** **R6c** (étape 4) : unitaires
+`creator-audience-view.test.ts` (complet, incomplet, vide ; principal ou non ; ligne partielle) et
+`creator-networks-view.test.ts` (étape 4) ; e2e `creator-profile.spec.ts` (liste, page, retour par le lien, la colonne et
+les deux « Précédent », rechargement, code inconnu, `youtube-2`, manque vers le champ) ; couple `E03.4:etape-4` sur
+`?step=4&network=instagram` (cause D107, `E2E_VISUAL=app`) ; +4 s. **R6d** (`from=networks`) : unitaires des fonctions
+d'adresse ; e2e profil publié (haut et pied vers l'ancre, focus `h2`, retrait au changement d'étape, `from=x`, profil gelé,
+rechargement, focus sur l'ajout) ; +3 s. **R6e** (« Mes réseaux ») : `verification-hub-view.test.ts` (sections, second
+compte, états, relecture, gel) ; e2e `verification-hub`, `verification-creator`, `verification-lifecycle`, `account`,
+`member-shell` (libellés remplacés et listés, « Modifier » puis retour, infobulle au clavier) ; couples `E14.1:hub`,
+`E14.1:hub-vide`, `E20.1:hub` ; +4 s. **À jouer par `testeur`** : pseudo ramené à sa valeur validée pendant la relecture.
+Communs : axe 0 à 375 et 1 440 px, FR et EN, `frozen-keys`, ni montant ni identité.
+
 ---
 
 **Ce document ne modifie aucun autre fichier.** Il n'introduit aucun code applicatif, aucune migration

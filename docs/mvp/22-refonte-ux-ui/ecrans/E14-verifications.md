@@ -4,7 +4,7 @@
 ## 1. Écrans et routes
 | Écran | Nom | Route FR | Route EN | Composant actuel | États de maquette | Complexité | Dépendances |
 |---|---|---|---|---|---|---|---|
-| E14.1 | Mes vérifications | **nouvelle** (proposée `/fr/compte/verifications`) | **nouvelle** (`/en/account/verifications`) | aucun ; matière : `VerificationLineState.tsx`, `DisputeNotice.tsx`, `BadgeLine.tsx` | `hub`, `hub-vide` | L | E14-Q1, C56, E03.3 |
+| E14.1 | Mes réseaux (ex « Mes vérifications », D107, voir fin) | **nouvelle** (proposée `/fr/compte/verifications`) | **nouvelle** (`/en/account/verifications`) | aucun ; matière : `VerificationLineState.tsx`, `DisputeNotice.tsx`, `BadgeLine.tsx` | `hub`, `hub-vide` | L | E14-Q1, C56, E03.3 |
 | E14.2 | Faire vérifier mon compte | `/fr/compte/profil/verification/propriete?network=` | `/en/account/profile/verification/ownership?network=` | `OwnershipScreen.tsx`, `CodeBox.tsx` | `propriete`, `propriete-envoyee` | M | E14-Q2, Q3 |
 | E14.3 | Faire vérifier mon audience | `/fr/compte/profil/verification/audience?network=` | `/en/account/profile/verification/audience?network=` | `AudienceScreen.tsx` | 4 états | L | E14-Q4, Q5 |
 | E14.4 | Contester une décision | `/fr/compte/profil/verification/contestation?request=` ou `?badge=` | `/en/account/profile/verification/appeal` | `AppealScreen.tsx` | 4 états | M | — |
@@ -175,3 +175,21 @@ Hors lot : aucun.
 | E14-Q10 | Axe `heading-order` (`h3` avant `h2`, E14.2) ; action débordante à 375 ; libellé `.props` 208 px à 375 ; X3, X11, X13 | accessibilité | `h2` pour l'affirmation ; libellé plus court ou retour à la ligne ; empiler sous 480 px | expert-ux | non |
 
 **Amendé par `RUH-00` (D101, F0 Q12 et Q13).** (1) **E14-Q2** : en brouillon ou refusé, le code naît aussi d'**un geste sur la page du réseau de l'assistant** (E03.9, « Obtenir mon code » après les affirmations et les cinq négations) ; jamais d'une visite ni d'un ajout de ligne ; E14.2 et son bouton « J'ai collé le code : envoyer ma demande » restent le chemin de « Mes vérifications » (profil publié, demande après refus). Sur la page du réseau il n'y a **pas** de bouton « J'ai collé le code : envoyer » : l'envoi est celui du bloc « Publier ». (2) **E14.3** : captures facultatives déposées sur la page du réseau (consignes de E14.3, « Capture n » et dimensions, jamais un nom de fichier, E14-Q5), sans bouton d'envoi ; sans code, C17 `audience.locked.*`. (3) **E14-Q9** : la ligne d'état du réseau est celle de la liste (E03.3) et de la page (E03.9) : « À demander », « Prêt, sans capture », « Prêt, {n} capture(s) », « Code expiré », « Capture en échec » ; après l'envoi, les formes F4 existantes. Statuts neutres : jamais `badge-check` ni bleu avant l'octroi (`08` RG6, RG13).
+
+**Amendé par `RUH-R6b` (D107, 2026-12-13).** E14.1 se nomme **« Mes réseaux »** (EN « My networks ») ; conception, textes et
+clés : `jalons/ruh/recette-fondateur-6.md` § Conception a. Elle prime sur `proto-verifications.html` (états `hub`,
+`hub-vide`) et, pour E14.1, sur les §2, §3 et §6 ci-dessus ; « Mes vérifications » s'y lit « Mes réseaux » partout (retours
+d'E14.2 à E14.4 compris). Adresse, ancres et attributs `data-*` gardés.
+
+- **S02** : `h1` « Mes réseaux », chapô d'action. **S04** : une section par ligne de réseau, ordre de l'API.
+- **Deux rangs** : « Compte » (« Complet », « À compléter » ou « À actualiser » ; « En relecture » ; vérification de la
+  propriété) et « Audience » (« Complet », « À compléter » ou « Non renseignée » ; vérification). Chacun : « Modifier »
+  (`07` RG152) puis le geste actuel. Dès `sm`, colonnes libellé, valeur, action.
+- **Badges courts** à infobulle (C13 et `InfoTip`), phrases gelées mot pour mot (CA04 : la date est dans l'infobulle).
+  `BadgeLine`, les phrases de condition (S06, S10) et le lien « Renseigner le pseudo et le lien » (S08) cèdent à un badge ou
+  à « Modifier ».
+- « Ajouter un réseau » sous les sections ; vide : C08 et la même action ; profil gelé : notice, ni « Modifier » ni
+  « Ajouter ». Chargement : 3 rangs de squelette. Une lecture en échec sur trois (réseaux, vérification, profil) :
+  indisponible et « Réessayer ».
+- **Accessibilité** : un `h2` par compte (`tabIndex=-1`), nom de « Modifier » commençant par le texte visible, 44 px, aucun
+  défilement horizontal à 375 px.

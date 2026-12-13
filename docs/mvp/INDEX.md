@@ -249,14 +249,14 @@
 | 1068 | 20 | Hors périmètre | RG4–RG44 |
 | 1088 | 16 | Questions ouvertes | RG8–RG100 |
 
-## 07-criteres-profil-createur-reseaux-audience.md (~44k tokens)
+## 07-criteres-profil-createur-reseaux-audience.md (~46k tokens)
 
 | Ligne | Lignes | Section | RG citées |
 |---|---|---|---|
 | 50 | 21 | Besoin |  |
 | 71 | 18 | Acteurs |  |
 | 89 | 63 | User stories |  |
-| 152 | 1041 | Règles de gestion | RG1–RG139 |
+| 152 | 1110 | Règles de gestion | RG1–RG155 |
 | 154 | 100 | ↳ A — Portée, états et publication | RG1–RG96 |
 | 254 | 140 | ↳ B — Les trois couches, et le tableau central des champs | RG8–RG115 |
 | 394 | 47 | ↳ C — Bloc 1 : alias, titre court, bio | RG23–RG96 |
@@ -265,26 +265,27 @@
 | 555 | 82 | ↳ E bis — Les trois métriques prioritaires (D61, additif du 2026-09-25) | RG4–RG119 |
 | 637 | 152 | ↳ E ter — Étape 3 : la liste des réseaux et une page par réseau (D100, ajouté par `RUH-00`, D101, 2026-12-10) | RG4–RG139 |
 | 789 | 42 | ↳ F — Bloc 4 : audience | RG48–RG63 |
-| 831 | 91 | ↳ G — Bloc 5 : offre, tarifs indicatifs et net créateur estimé | RG4–RG76 |
-| 922 | 49 | ↳ H — Bloc 6 : portfolio | RG27–RG85 |
-| 971 | 48 | ↳ I — Bloc 7 : complétude | RG4–RG91 |
-| 1019 | 63 | ↳ J — Backoffice : validation, modération, badges, correction | RG61–RG101 |
-| 1082 | 47 | ↳ K — Ce qu'une marque voit d'un créateur, avant et après | RG37–RG119 |
-| 1129 | 64 | ↳ L — Leads, messages, états d'écran et accessibilité | RG21–RG119 |
-| 1193 | 134 | Cas limites | RG4–RG119 |
-| 1327 | 349 | Critères d'acceptation | RG4–RG139 |
-| 1329 | 24 | ↳ Création, couches et champs |  |
-| 1353 | 13 | ↳ Présentation et modération des textes |  |
-| 1366 | 53 | ↳ Réseaux |  |
-| 1419 | 20 | ↳ Audience |  |
-| 1439 | 37 | ↳ Offre, tarifs et net créateur estimé |  |
-| 1476 | 29 | ↳ Portfolio |  |
-| 1505 | 29 | ↳ États, validation, refus, visibilité |  |
-| 1534 | 44 | ↳ Révélation, complétude, leads et états d'écran | RG87–RG112 |
-| 1578 | 98 | ↳ Métriques prioritaires (D61, additif du 2026-09-25) | RG4–RG139 |
-| 1676 | 100 | Impacts | RG3–RG119 |
-| 1776 | 22 | Hors périmètre | RG31–RG103 |
-| 1798 | 23 | Questions ouvertes | RG4–RG119 |
+| 831 | 69 | ↳ F bis — Étape 4 : liste des audiences et page par réseau (D107) *(ajouté par `RUH-R6b`, 2026-12-13)* | RG9–RG155 |
+| 900 | 91 | ↳ G — Bloc 5 : offre, tarifs indicatifs et net créateur estimé | RG4–RG76 |
+| 991 | 49 | ↳ H — Bloc 6 : portfolio | RG27–RG85 |
+| 1040 | 48 | ↳ I — Bloc 7 : complétude | RG4–RG91 |
+| 1088 | 63 | ↳ J — Backoffice : validation, modération, badges, correction | RG61–RG101 |
+| 1151 | 47 | ↳ K — Ce qu'une marque voit d'un créateur, avant et après | RG37–RG119 |
+| 1198 | 64 | ↳ L — Leads, messages, états d'écran et accessibilité | RG21–RG119 |
+| 1262 | 134 | Cas limites | RG4–RG119 |
+| 1396 | 371 | Critères d'acceptation | RG4–RG155 |
+| 1398 | 24 | ↳ Création, couches et champs |  |
+| 1422 | 13 | ↳ Présentation et modération des textes |  |
+| 1435 | 53 | ↳ Réseaux |  |
+| 1488 | 20 | ↳ Audience |  |
+| 1508 | 37 | ↳ Offre, tarifs et net créateur estimé |  |
+| 1545 | 29 | ↳ Portfolio |  |
+| 1574 | 29 | ↳ États, validation, refus, visibilité |  |
+| 1603 | 44 | ↳ Révélation, complétude, leads et états d'écran | RG87–RG112 |
+| 1647 | 120 | ↳ Métriques prioritaires (D61, additif du 2026-09-25) | RG4–RG155 |
+| 1767 | 100 | Impacts | RG3–RG119 |
+| 1867 | 22 | Hors périmètre | RG31–RG103 |
+| 1889 | 23 | Questions ouvertes | RG4–RG119 |
 
 ## 08-verification-et-badge.md (~33k tokens)
 
@@ -549,7 +550,7 @@
 | 2245 | 19 | Hors périmètre | RG44–RG107 |
 | 2264 | 27 | Questions ouvertes | RG9–RG160 |
 
-## 17-parcours-et-ecrans-espaces-membres.md (~70k tokens)
+## 17-parcours-et-ecrans-espaces-membres.md (~71k tokens)
 
 | Ligne | Lignes | Section | RG citées |
 |---|---|---|---|
@@ -567,21 +568,21 @@
 | 1225 | 95 | ↳ 4.7 M7 — La conversation à trois (spécification commune, vocabulaire par rôle) | RG7–RG104 |
 | 1320 | 34 | ↳ 4.8 M8 — Le canal de documents | RG65–RG74 |
 | 1354 | 30 | ↳ 4.9 Les autres écrans de l'espace marque | RG3–RG102 |
-| 1384 | 643 | 5. Espace créateur | RG1–RG117 |
+| 1384 | 658 | 5. Espace créateur | RG1–RG153 |
 | 1395 | 56 | ↳ 5.1 C1 — Accueil créateur | RG4–RG99 |
-| 1451 | 133 | ↳ 5.2 C2 — Profil créateur : sept blocs, trois couches, une complétude honnête | RG8–RG112 |
-| 1584 | 107 | ↳ 5.3 C3 — Réseaux, preuves et badges | RG1–RG117 |
-| 1691 | 70 | ↳ 5.4 C4 — Mon offre et mes tarifs : l'écran de la transparence financière | RG22–RG73 |
-| 1761 | 68 | ↳ 5.5 C5 — Le fil des campagnes | RG15–RG60 |
-| 1829 | 119 | ↳ 5.6 C6 et C7 — Fiche de campagne et candidature | RG4–RG81 |
-| 1948 | 56 | ↳ 5.7 C8 — Mes candidatures : les huit états | RG67–RG78 |
-| 2004 | 23 | ↳ 5.8 C9 — Conversation, et les autres écrans créateur | RG5–RG102 |
-| 2027 | 186 | 6. Écrans transverses | RG14–RG143 |
-| 2213 | 273 | 7. Les deux écrans qui portent la valeur et le risque | RG4–RG113 |
-| 2486 | 105 | 8. Tokens |  |
-| 2591 | 36 | 9. Écarts et manques constatés | RG2–RG112 |
-| 2627 | 46 | 10. Ce qui reste à valider | RG6–RG109 |
-| 2673 | 51 | 11. Récapitulatif des écrans spécifiés |  |
+| 1451 | 137 | ↳ 5.2 C2 — Profil créateur : sept blocs, trois couches, une complétude honnête | RG8–RG153 |
+| 1588 | 118 | ↳ 5.3 C3 — Réseaux, preuves et badges | RG1–RG117 |
+| 1706 | 70 | ↳ 5.4 C4 — Mon offre et mes tarifs : l'écran de la transparence financière | RG22–RG73 |
+| 1776 | 68 | ↳ 5.5 C5 — Le fil des campagnes | RG15–RG60 |
+| 1844 | 119 | ↳ 5.6 C6 et C7 — Fiche de campagne et candidature | RG4–RG81 |
+| 1963 | 56 | ↳ 5.7 C8 — Mes candidatures : les huit états | RG67–RG78 |
+| 2019 | 23 | ↳ 5.8 C9 — Conversation, et les autres écrans créateur | RG5–RG102 |
+| 2042 | 186 | 6. Écrans transverses | RG14–RG143 |
+| 2228 | 273 | 7. Les deux écrans qui portent la valeur et le risque | RG4–RG113 |
+| 2501 | 105 | 8. Tokens |  |
+| 2606 | 36 | 9. Écarts et manques constatés | RG2–RG112 |
+| 2642 | 46 | 10. Ce qui reste à valider | RG6–RG109 |
+| 2688 | 51 | 11. Récapitulatif des écrans spécifiés |  |
 
 ## 17b-parcours-et-ecrans-backoffice.md (~64k tokens)
 
@@ -653,7 +654,7 @@
 | 1343 | 60 | 9. Ce qui remonte |  |
 | 1403 | 229 | 10. La définition du « prêt à livrer », lot par lot | RG148–RG162 |
 | 1632 | 21 | 11. Verdict |  |
-| 1653 | 413 | 12. Les tests du jalon DS, charte KEO Emerald (D73) *(ajouté le 2026-10-28)* | RG12–RG88 |
+| 1653 | 425 | 12. Les tests du jalon DS, charte KEO Emerald (D73) *(ajouté le 2026-10-28)* | RG12–RG88 |
 | 1662 | 13 | ↳ 12.1 Les familles TD1 à TD8, 44 cas | RG66 |
 | 1675 | 23 | ↳ 12.2 Matrice axe : largeurs par écran |  |
 | 1698 | 30 | ↳ 12.3 Plan par commit |  |
@@ -661,7 +662,7 @@
 | 1744 | 16 | ↳ 12.5 Points à arbitrer qui conditionnent des tests *(relevés le 2026-10-28)* |  |
 | 1760 | 47 | ↳ 12.6 Les familles TK1 à TK8 du jalon RK (D75) *(ajouté le 2026-10-30)* |  |
 | 1807 | 111 | ↳ 12.7 Traçabilité de `20` §11 : chaque phrase normative a sa preuve (R3) *(ajouté le 2026-10-30, relu phrase à phrase le 2026-11-01, L2A-01)* |  |
-| 1918 | 148 | ↳ 12.8 Les tests du Lot 3bis, refonte UX/UI (D87, D88) *(ajouté le 2026-11-25)* | RG12–RG88 |
+| 1918 | 160 | ↳ 12.8 Les tests du Lot 3bis, refonte UX/UI (D87, D88) *(ajouté le 2026-11-25)* | RG12–RG88 |
 
 ## 20-direction-design.md (~34k tokens)
 

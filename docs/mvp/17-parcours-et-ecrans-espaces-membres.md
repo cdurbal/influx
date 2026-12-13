@@ -1479,6 +1479,10 @@ couche sur chaque champ** (`07` RG21).
 - **Libellés d'état** : « En attente de validation » partout ; refusé : **« À corriger »** / « To correct ».
 - **Aucun délai chiffré** : la phrase dit qui relit, y compris au succès d'envoi.
 - *(`RUH-00`, D101, F0 Q12, demande groupée)* **Un clic envoie tout** : le bouton unique du bloc « Publier » de l'aperçu (« Envoyer mon profil et mes vérifications » ; sans demande : « Envoyer mon profil ») envoie le profil (file 2), la propriété de chaque réseau dont le créateur a obtenu un code et l'audience de chaque réseau où une capture est déposée, en une requête, **tout ou rien**. Le bloc dit « Ce qui part avec votre profil » (réseau, statut) ; « À demander » ne bloque pas ; le manque « un compte vérifié » devient « Obtenez le code d'un de vos réseaux » (vers la page du compte principal). Refus : `ErrorNotice` en tête du bloc, « Rien n'a été envoyé. », une ligne par refus (« {réseau} : {message} »), « Corriger » vers la page du réseau ; confirmation : C17 succès sans chiffre, lien « Mes vérifications ». Un profil publié n'a pas ce clic. Mécanisme : `08` RG12, RG16 amendées.
+- *(`RUH-R6b`, D107)* **Étape 4 en liste, une page par réseau** (E03.4, E03.10), calque de l'étape 3 : liste `NetworkList`
+  à étoile simple marque, sans ajout ni choix segmenté ; page `?step=4&network=<code>` au formulaire inchangé ; manques
+  d'audience vers la page du compte principal (`07` RG140 à RG151). « Mes vérifications » se nomme « Mes réseaux » (§5.3) ;
+  ouvert depuis elle (`from=networks`), l'assistant y ramène (`07` RG152, RG153).
 
 ```
 Mobile 375 — sommaire du profil
@@ -1646,6 +1650,17 @@ actuelles ; leur retour mène toujours à « Mes vérifications », même ouvert
 une ligne y compte (une seule fois) si son action est reprendre, nouveau code, redemander, reconfirmer ou rafraîchir, ou si sa
 décision est encore contestable ; jamais « Faire vérifier » (offre) ni « Voir la demande » (attente d'INFLUXX) ; zéro : pas de
 bandeau. Badges aux libellés de `08` RG10 mot pour mot et datés, jamais abrégés (RG4).
+
+*(`RUH-R6b`, D107, 2026-12-13)* **« Mes réseaux »** (EN « My networks ») remplace « Mes vérifications » et prévaut sur le
+paragraphe ci-dessus, et sur toute mention de ce nom dans ce document, pour ce qui suit. Adresse, clé de page et ancres
+`#reseau-<code>` gardées ; créateur seul. Chapô d'action. Une section par **ligne** de réseau (`h2` « {réseau}
+{pseudo} »), à deux rangs : « Compte » (état de la ligne, « En relecture » si une révision la vise, vérification de la
+propriété) et « Audience » (état, vérification), chacun avec « Modifier » (`?step=3` ou `?step=4`,
+`&network=<code>&from=networks`) puis le geste actuel ; un second compte du même réseau n'a pas de vérification (le compte
+hôte la porte). « Ajouter un réseau » mène à l'étape 3. Badges **courts** (2 mots au plus), la date et les phrases de
+`08` RG10 mot pour mot en infobulle (D34, porte de `production`). Bandeau, refus, retraits, contestations et citation de
+la marque gardés. Profil gelé : ni « Modifier » ni « Ajouter ». Lectures : réseaux, vérification et profil
+(`GET /v1/me/creator-profile`, existante) ; l'échec d'une seule affiche l'indisponibilité et « Réessayer ».
 
 **Demande ouverte au geste** (`08` RG22 inchangée) : **aucune visite, relecture, retour arrière ni lien suivi n'ouvre une
 demande ni ne produit un code.** Depuis « Mes vérifications », « Faire vérifier », « Redemander », « Reconfirmer »,

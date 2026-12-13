@@ -103,3 +103,13 @@ Hors lot : aucun.
 | E03-Q12 | Segments d'audience : YouTube absent, choix sans effet ; « Autres » absent des âges et genres ; mentions `portfolio.help`, `faceNotice`, `brandConsent` absentes ; légende de `fieldset` posée sur le filet ; X3, X6, X7, X13 | finition | toutes les lignes, reliquat partout, mentions sous le dépôt et dans le dialogue du visuel | expert-ux, expert-conformite-rgpd | non |
 
 **Amendé par `RUH-00` (D101, F0 Q12 et Q13).** L'étape 4 (audience) reste celle de D96 ; la **demande d'audience** (capture déposée) se prépare désormais sur la **page du réseau** de l'étape 3 (E03.9), sans changer l'audience saisie ici, et part avec le profil au clic unique du bloc « Publier ». Une capture n'est jamais lue avant que la propriété du réseau soit établie (`08` RG12).
+
+**Amendé par `RUH-R6b` (D107, 2026-12-13).** La première phrase de l'amendement ci-dessus est remplacée : l'étape 4 change de
+forme (`07` RG140 à RG151 ; conception : `jalons/ruh/recette-fondateur-6.md` § Conception b). Elle prime sur
+`proto-profil.html` (`#etape-4`).
+
+- **E03.4** `?step=4` : **liste** (`NetworkList`, étoile simple marque, états d'audience). E03.4-S01 (C22) est retiré et
+  E03.4-CA01 devient : chaque réseau a sa page, sans perdre la saisie.
+- **E03.10** (nouveau) **Page d'audience d'un réseau**, `?step=4&network=<code>` : « ‹ Votre audience », titre
+  « {réseau} · {pseudo} », états, introduction, étiquette de couche, puis E03.4-S02 à S05 inchangés.
+- **Retour** : `from=networks` (`07` RG152, RG153).
