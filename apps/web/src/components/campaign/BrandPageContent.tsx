@@ -10,7 +10,8 @@
 // beside the reading from 1 024 px and its bar below. No campaign: neither the section, the cell, the box nor the bar.
 // The words are the translation files', the lines brand-page-view.ts. No website, no contact, no first name, no
 // identifier of the brand, no amount, rate, net or price (D46, D48, D78); no gesture of contact or application (Lot 4).
-// The brand's own preview alone adds, in the line of the badge, what of its page waits for the review (R7b).
+// The brand's own preview alone adds, in the line of the badge, what of its page waits for the review (R7b), and a mark
+// beside each text drawn with the value it proposed (R7c): the name, the sector, the tagline, the presentation.
 import { useLocale, useTranslations } from "next-intl";
 import {
   useId,
@@ -76,6 +77,15 @@ const PRESENTATION_ID = "brand-page-presentation";
 const SECONDARY_CLASSES = "text-sm text-text-secondary";
 const PRESENTATION_CLASSES = "whitespace-pre-line text-md";
 const PRESENTATION_CLAMP_CLASSES = "line-clamp-4";
+/** A text and its mark of the brand's own preview (R7c) on one line, the mark wrapping under it. */
+const MARKED_ROW_CLASSES = "flex flex-wrap items-center gap-x-3 gap-y-2";
+const MARKED_INLINE_CLASSES =
+  "inline-flex flex-wrap items-center gap-x-3 gap-y-2";
+
+/** The marks of the brand's own preview beside the texts drawn with the value proposed (jalons/ruh R7c). */
+export type BrandPageMarks = Partial<
+  Record<"name" | "sector" | "tagline" | "presentation", ReactNode>
+>;
 
 function localeOf(value: string): AppLocale {
   return (
@@ -109,6 +119,7 @@ export function BrandPageContent({
   view,
   logo,
   pending,
+  marks = {},
 }: {
   view: BrandPageContentView;
   logo: string | undefined;
@@ -117,6 +128,8 @@ export function BrandPageContent({
    * brand's own preview alone passes it; the page a creator reads never does.
    */
   pending?: ReactNode;
+  /** Beside each text drawn with the value proposed, its mark (R7c): the brand's own preview alone passes them. */
+  marks?: BrandPageMarks;
 }) {
   const t = useTranslations("campaign");
   const tBrand = useTranslations("brandProfile");
@@ -200,7 +213,7 @@ export function BrandPageContent({
       )}
 
       {view.presentation === null ? null : (
-        <Presentation text={view.presentation} />
+        <Presentation text={view.presentation} mark={marks.presentation} />
       )}
 
       {hasCampaigns ? (
@@ -312,8 +325,19 @@ export function BrandPageContent({
             </>
           )
         }
-        meta={view.meta}
+        meta={
+          marks.sector === undefined ? (
+            view.meta
+          ) : (
+            <span className={MARKED_INLINE_CLASSES}>
+              {view.meta}
+              {marks.sector}
+            </span>
+          )
+        }
         tagline={view.tagline ?? undefined}
+        nameAside={marks.name}
+        taglineAside={marks.tagline}
       />
       {hasCampaigns ? (
         <>
@@ -387,7 +411,7 @@ function HiddenTitleSection({
 }
 
 /** The presentation, cut at four lines; the button only when the text overflows them (E05b.1-CA07). */
-function Presentation({ text }: { text: string }) {
+function Presentation({ text, mark }: { text: string; mark?: ReactNode }) {
   const t = useTranslations("campaign");
   const tBrand = useTranslations("brandProfile");
   const paragraph = useRef<HTMLParagraphElement>(null);
@@ -410,9 +434,18 @@ function Presentation({ text }: { text: string }) {
       className={sectionClasses("reading", true)}
       data-brand-page-presentation=""
     >
-      <h2 id={titleId} className={sectionTitleClasses("reading")}>
-        {tBrand("fields.presentation.label")}
-      </h2>
+      {mark === undefined ? (
+        <h2 id={titleId} className={sectionTitleClasses("reading")}>
+          {tBrand("fields.presentation.label")}
+        </h2>
+      ) : (
+        <div className={MARKED_ROW_CLASSES}>
+          <h2 id={titleId} className={sectionTitleClasses("reading")}>
+            {tBrand("fields.presentation.label")}
+          </h2>
+          {mark}
+        </div>
+      )}
       <p
         ref={paragraph}
         id={PRESENTATION_ID}

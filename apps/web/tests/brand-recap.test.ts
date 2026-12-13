@@ -166,8 +166,10 @@ describe("RUF-09: the answers of the review and of the profile", () => {
   });
 
   // Replaced by jalons/ruh R7b (recette 7, founder 2026-12-13): « never the profile nor the logo waiting » became « the
-  // profile handed whole to ownBrandViewOf, the logo waiting kept apart for the brand alone ».
-  it("keeps the preview of the brand off the profile's private values: the creator view first, its own profile handed whole to the one picker of its public fields, its logo by its own route (RUBS-5, D46, R7b)", () => {
+  // profile handed whole to ownBrandViewOf, the logo waiting kept apart for the brand alone ». Replaced by R7c (founder
+  // 2026-12-13): the picker is ownBrandPageOf, the creator view and the profile handed whole to it, once; the picker
+  // itself reads neither the website, the contact nor the sign-in address.
+  it("keeps the preview of the brand off the profile's private values: the creator view and its own profile handed whole, once, to the one picker of its public fields, its logo by its own route (RUBS-5, D46, R7b, R7c)", () => {
     const folder = "src/components/brand-profile/";
     const screen = readFileSync(`${folder}BrandPreviewScreen.tsx`, "utf8");
     expect(screen).not.toMatch(/readBrandProfile|useBrandProfile\b/);
@@ -177,12 +179,16 @@ describe("RUF-09: the answers of the review and of the profile", () => {
       expect(source, file).not.toMatch(/\bhref=\{(?!memberPageHref)/);
       expect(source, file).not.toMatch(/\.(website|contact|signInEmail)\b/);
     }
+    // the picker reads no private value of the profile it is handed (its labels name the website's field, a key)
+    const picker = readFileSync(`${folder}brand-review-view.ts`, "utf8");
+    expect(picker).not.toMatch(/\bprofile\.(website|contact|signInEmail)\b/);
     const hook = readFileSync(`${folder}use-brand-preview.ts`, "utf8");
     expect(hook).toContain("readBrandCreatorView");
     expect(hook).toContain("readBrandLogo");
     // the profile is read once, and its answer goes whole to the picker: no field of it is read here
     expect(hook.match(/readBrandProfile\(/g)).toHaveLength(1);
-    expect(hook).toContain("ownBrandViewOf(own.data)");
+    expect(hook).toContain("ownBrandPageOf(view.data.brand, own.data)");
+    expect(hook.match(/own\.data/g)).toHaveLength(1);
     expect(hook).not.toMatch(/own\.data\./);
   });
 });

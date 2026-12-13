@@ -717,11 +717,12 @@ test("a creator finds its own profile, never the brand's: in its column, at the 
 // E10.4-S06, E10.6-S01 (RUF-09; jalons/ruh R4e, the mockup proto-marque.html is the truth): the page of a published
 // brand as a creator sees it, drawn by the body of that page under the band C66, read from the creator view and the
 // brand's own list of campaigns (the published one listed, the draft never); the seeded internal values (the site, the
-// contact's first name, e-mail, phone and page) are nowhere on it, no address is drawn as a link or an image, and the
-// profile itself is never asked once published. The badge (served through the creator view, its date added to the
-// answer as the verification grants it) is short, its dated sentence in a tip. R7b (recette 7): before, sent and not yet
-// validated, its own page, marked « En modération »; published, its new logo waiting, marked. One brand, French at
-// 1 440 px then English at 375 px, one test for the budget of the line (F0 Q9).
+// contact's first name, e-mail, phone and page) are nowhere on it, no address is drawn as a link or an image. The
+// badge (served through the creator view, its date added to the answer as the verification grants it) is short, its
+// dated sentence in a tip. R7b (recette 7): before, sent and not yet validated, its own page, marked « En modération »;
+// published, its new logo waiting, marked. R7c: published, its texts waiting for the review drawn as proposed, each
+// marked in place, a removal drawn absent; the creator view keeps the validated ones. One brand, French at 1 440 px then
+// English at 375 px, one test for the budget of the line (F0 Q9).
 const SEEDED_INTERNALS = [
   "secret-site.example",
   "Prenomsecret",
@@ -733,6 +734,9 @@ const SEEDED_INTERNALS = [
 const PREVIEW_BADGE_SINCE = "2026-11-05T12:00:00.000Z";
 /** The one line under the name the brand writes on step 1 (D106, RUH-R4g). */
 const PREVIEW_TAGLINE = "Des soins du visage simples, formulés en Belgique.";
+/** R7c: the presentation a published brand proposes, long enough to be required (06 RG5, 120 characters). */
+const PROPOSED_PRESENTATION =
+  "Une présentation proposée, en attente de validation : la maison travaille avec des créateurs de contenu depuis plusieurs saisons.";
 const PREVIEW_PUBLISHED = {
   id: "7d6f1c43-6a0c-4cc4-9f0b-1c1f5f6d2e01",
   title: "Campagne publiee R4e",
@@ -978,10 +982,11 @@ test("E10.6-S01, RUH-R4e: a brand reads its page as a creator sees it, drawn as 
   await expect(
     page.locator('main a[href^="http"], main [src^="http"]'),
   ).toHaveCount(0);
-  // The shell reads the profile once for its column (the state only); the page reads the creator view and the list.
+  // The shell reads the profile once for its column (the state only); the page reads the creator view, the list and,
+  // since R7c (replaced: « at most once », the shell's alone), its own profile once, handed whole to its picker.
   expect(
     reads.filter((read) => read.endsWith("/v1/me/brand-profile")).length,
-  ).toBeLessThanOrEqual(1);
+  ).toBeLessThanOrEqual(2);
   expect(reads.filter((read) => read.endsWith("/creator-view"))).toHaveLength(
     1,
   );
@@ -1018,6 +1023,65 @@ test("E10.6-S01, RUH-R4e: a brand reads its page as a creator sees it, drawn as 
     expect(english, secret).not.toContain(secret);
   }
   await expectNoAxeViolation(page, "my brand page as a creator, en, 375", {
+    wcag22: true,
+  });
+
+  // jalons/ruh R7c (recette 7): published, the brand proposes a new name, sector and presentation and removes its
+  // tagline; its own page draws them in place, each marked, the rule in the tip of the first mark alone; the removal
+  // is drawn absent, named in the line of the badge. The creator view keeps the validated values.
+  const revised = await page.request.patch("/api/v1/me/brand-profile", {
+    headers: { origin: WEB_ORIGIN, "sec-fetch-site": "same-origin" },
+    data: {
+      companyName: "Maison Proposee",
+      primarySector: "fashion_accessories",
+      tagline: "",
+      presentation: PROPOSED_PRESENTATION,
+    },
+  });
+  expect(revised.status(), await revised.text()).toBe(200);
+  const served = await page.request.get(
+    "/api/v1/me/brand-profile/creator-view",
+  );
+  expect(
+    ((await served.json()) as { brand: { companyName: string } }).brand
+      .companyName,
+  ).toBe("Maison Apercu");
+  await open(page, "/en/account/profile/preview");
+  const proposed = page.locator('[data-brand-preview="ready"]');
+  await expect(title(page)).toHaveText("Maison Proposee");
+  await expect(
+    proposed
+      .locator('[data-brand-preview-pending="companyName"]')
+      .getByRole("button", { name: enCreatorProfile.portfolio.state.pending }),
+  ).toHaveAccessibleDescription(COPY.en.review.pending);
+  await expect(proposed.locator("[data-brand-hero]")).toContainText(
+    COPY.en.reference.sector.fashion_accessories,
+  );
+  await expect(proposed.getByText(PROPOSED_PRESENTATION)).toBeVisible();
+  for (const field of ["primarySector", "presentation"]) {
+    const mark = proposed.locator(`[data-brand-preview-pending="${field}"]`);
+    await expect(mark, field).toHaveText(
+      enCreatorProfile.portfolio.state.pending,
+    );
+    await expect(mark.getByRole("button"), field).toHaveCount(0);
+  }
+  await expect(proposed).not.toContainText(PREVIEW_TAGLINE);
+  await expect(
+    proposed
+      .locator('[data-brand-preview-pending="removed"]')
+      .getByRole("button", { name: enCreatorProfile.portfolio.state.pending }),
+  ).toHaveAccessibleDescription(
+    COPY.en.status.pendingFields.replace(
+      "{fields}",
+      COPY.en.fields.tagline.label,
+    ),
+  );
+  const revisedText = await page.locator("main").innerText();
+  for (const secret of SEEDED_INTERNALS) {
+    expect(revisedText, secret).not.toContain(secret);
+  }
+  await expectNoHorizontalScroll(page, "my brand page revised, en, 375");
+  await expectNoAxeViolation(page, "my brand page revised, en, 375", {
     wcag22: true,
   });
 });

@@ -22,6 +22,10 @@ export const BRAND_HERO_TITLE_CLASSES = cn(
   "focus:outline-hidden",
 );
 
+// A mark beside the title or the tagline (jalons/ruh R7c): the line wraps under the text, as the line of the badge does.
+export const BRAND_HERO_ASIDE_ROW_CLASSES =
+  "flex flex-wrap items-center gap-x-3 gap-y-2";
+
 export const BRAND_HERO_META_CLASSES =
   "flex flex-wrap items-center gap-x-3 gap-y-2 text-text-secondary";
 

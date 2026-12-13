@@ -62,6 +62,6 @@
 | R6f | recette-fondateur-7.md | fix | sonnet | high | dev-react-node | fait | « Envoyer » aria-disabled tant que les vérifications chargent (clic perdu avant) ; RUH-T9 retient la lecture, sans attente arbitraire |
 | R7b | recette-fondateur-7.md | fix | opus | high | dev-react-node | fait | Envoyée : sa page, champs publics seuls (ownBrandViewOf), « En modération » ; publiée : logo en attente marqué ; aucun créateur ne les lit (test base) |
 | R6e | recette-fondateur-6.md | fix | opus | high | dev-react-node | fait | Une section par ligne (networkParamOf), rangs Compte/Audience, badges courts D34 en infobulle, Modifier→?step=3|4&network&from ; gel sans Modifier ; visuel à F1 |
-| R7c | recette-fondateur-7.md | fix | opus | high | dev-react-node | à faire | Aperçu de la marque publiée : textes proposés, marqués en attente |
+| R7c | recette-fondateur-7.md | fix | opus | high | dev-react-node | fait | Publiée : nom, secteur, accroche, présentation proposés en place, marqués (1 infobulle) ; retrait absent ; créateur : valeurs validées (test base) |
 | F1 | F1.md | fondateur | — | — | fondateur | à faire | |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | |

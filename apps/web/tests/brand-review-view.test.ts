@@ -4,8 +4,10 @@
 import type { BrandProfileResponse } from "@influx/contracts/brand-profile";
 import { campaignBrandViewSchema } from "@influx/contracts/campaign-creator-view";
 import { describe, expect, it } from "vitest";
+import type { CampaignBrandView } from "@influx/contracts/campaign-creator-view";
 import {
   brandLineStateOf,
+  ownBrandPageOf,
   ownBrandViewOf,
   pendingFieldLabelKeyOf,
   pendingFieldsOf,
@@ -192,5 +194,159 @@ describe("RUH-R7b: the brand's own page while its profile waits for the review (
     for (const status of ["draft", "rejected", "suspended"] as const) {
       expect(ownBrandViewOf({ ...SENT, status }), status).toBeNull();
     }
+  });
+});
+
+/** The view a creator reads of the brand published: its validated values (`GET …/creator-view`). */
+const SERVED: CampaignBrandView = {
+  ...(ownBrandViewOf(SENT) as CampaignBrandView),
+  companyName: "Maison validee",
+  tagline: "Accroche validee.",
+  presentation: "Presentation validee.",
+  primarySector: "beauty_personal_care",
+  hasLogo: true,
+  badge: { since: "2026-11-05T12:00:00.000Z" },
+  firstPublishedYear: 2026,
+};
+
+const AT = "2026-12-13T10:00:00.000Z";
+
+/** The brand's own profile, published, with these changes waiting for the review. */
+function revising(
+  pendingChanges: BrandProfileResponse["pendingChanges"],
+): BrandProfileResponse {
+  return {
+    ...SENT,
+    status: "published",
+    companyName: "Maison validee",
+    tagline: "Accroche validee.",
+    presentation: "Presentation validee.",
+    pendingChanges,
+  };
+}
+
+describe("RUH-R7c: the texts of a published brand waiting for the review, in place in its own preview (recette 7; 06 RG9; D46)", () => {
+  it("draws each text proposed in its place, named in the order of the page; the badge, the year and the rest stay the creator's view", () => {
+    const page = ownBrandPageOf(
+      SERVED,
+      revising([
+        {
+          field: "presentation",
+          change: "set",
+          value: "Presentation proposee.",
+          submittedAt: AT,
+        },
+        {
+          field: "tagline",
+          change: "set",
+          value: "Accroche proposee.",
+          submittedAt: AT,
+        },
+        {
+          field: "companyName",
+          change: "set",
+          value: "Maison proposee",
+          submittedAt: AT,
+        },
+        {
+          field: "primarySector",
+          change: "set",
+          value: "fashion",
+          submittedAt: AT,
+        },
+      ]),
+    );
+    expect(page).toEqual({
+      brand: {
+        ...SERVED,
+        companyName: "Maison proposee",
+        tagline: "Accroche proposee.",
+        presentation: "Presentation proposee.",
+        primarySector: "fashion",
+      },
+      inReview: false,
+      proposed: ["companyName", "primarySector", "tagline", "presentation"],
+      removed: [],
+      logoRemoved: false,
+    });
+    expect(campaignBrandViewSchema.parse(page?.brand)).toEqual(page?.brand);
+  });
+
+  it("draws a removal waiting as the field absent, named apart; the name is never removed (06 RG2); a logo removed gives way to the initials", () => {
+    const page = ownBrandPageOf(
+      SERVED,
+      revising([
+        { field: "tagline", change: "clear", value: null, submittedAt: AT },
+        { field: "presentation", change: "set", value: "   ", submittedAt: AT },
+        { field: "companyName", change: "clear", value: null, submittedAt: AT },
+        { field: "logo", change: "clear", value: null, submittedAt: AT },
+      ]),
+    );
+    expect(page?.brand).toEqual({
+      ...SERVED,
+      tagline: null,
+      presentation: null,
+      hasLogo: false,
+    });
+    expect(page?.proposed).toEqual([]);
+    expect(page?.removed).toEqual(["tagline", "presentation"]);
+    expect(page?.logoRemoved).toBe(true);
+  });
+
+  it("never draws the website nor the contact role proposed, nor any private value of the profile; a new logo is left to its own route (R7b)", () => {
+    const page = ownBrandPageOf(
+      SERVED,
+      revising([
+        {
+          field: "website",
+          change: "set",
+          value: "secret-site.example",
+          submittedAt: AT,
+        },
+        {
+          field: "contactRole",
+          change: "set",
+          value: "founder_management",
+          submittedAt: AT,
+        },
+        { field: "logo", change: "set", value: null, submittedAt: AT },
+      ]),
+    );
+    expect(page).toEqual({
+      brand: SERVED,
+      inReview: false,
+      proposed: [],
+      removed: [],
+      logoRemoved: false,
+    });
+    const text = JSON.stringify(page);
+    for (const secret of [
+      "secret-site.example",
+      "founder_management",
+      "Prenomsecret",
+      "secret.contact@example.test",
+      "secret.signin@example.test",
+      "secret-reference",
+    ]) {
+      expect(text, secret).not.toContain(secret);
+    }
+  });
+
+  it("leaves the page as served without a change waiting, and keeps R7b before the publication", () => {
+    expect(ownBrandPageOf(SERVED, revising([]))).toEqual({
+      brand: SERVED,
+      inReview: false,
+      proposed: [],
+      removed: [],
+      logoRemoved: false,
+    });
+    expect(ownBrandPageOf(null, SENT)).toEqual({
+      brand: ownBrandViewOf(SENT),
+      inReview: true,
+      proposed: [],
+      removed: [],
+      logoRemoved: false,
+    });
+    expect(ownBrandPageOf(null, { ...SENT, status: "draft" })).toBeNull();
   });
 });

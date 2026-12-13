@@ -388,6 +388,16 @@ Aucune clé neuve : le badge de R7a, et des phrases existantes de « Mon profil 
 | `bp:logo.review.set` | Votre nouveau logo est en cours de validation. Le logo actuel reste affiché. | Your new logo is being reviewed. The current logo stays displayed. | gardée | R7b · infobulle du badge, nouveau logo en attente d'un profil publié |
 | `bp:logo.pendingAlt` | Aperçu du logo proposé, en cours de validation | Preview of the proposed logo, being reviewed | gardée | R7b · `alt` du logo en attente |
 
+## Textes en attente dans l'aperçu de la marque publiée (recette 7, R7c)
+Aucune clé neuve : le badge de R7a à côté de chaque texte proposé, des phrases existantes en infobulle, FR et EN inchangés.
+
+| Clé | FR | EN | Statut | Ligne · élément · note |
+|---|---|---|---|---|
+| `cp:portfolio.state.pending` | En modération | Being reviewed | gardée | R7c · badge à côté du nom, du secteur, de l'accroche ou du titre « Présentation » proposés |
+| `bp:review.pending` | En cours de validation : votre version n'est pas encore visible, la version précédente reste affichée. | Being reviewed: your version is not visible yet, the previous version stays displayed. | gardée | R7c · infobulle de la première marque d'un texte proposé, seule |
+| `bp:status.pendingFields` | En cours de validation : {fields}. | Being reviewed: {fields}. | gardée | R7c · infobulle de la marque des retraits en attente, dans la ligne du badge |
+| `bp:logo.review.clear` | Le retrait de votre logo est en cours de validation. Le logo actuel reste affiché. | The removal of your logo is being reviewed. The current logo stays displayed. | gardée | R7c · infobulle de la marque d'un retrait du logo en attente, initiales affichées |
+
 ## Maquettes non reprises
 Déjà arbitrées (P, M, B, S) ; aucun de ces textes n'est écrit :
 - « Profil vérifié » (E02.1-S24, E02b.1-S03, E09.2-S12) : `08` RG13 (aucun badge global) ; le badge est le libellé daté `ve:verif.badge.*` (icône seule sur la carte photo, nom accessible daté). *Annulé par D102 (fondateur, 2026-12-11, RUH-09b) :* clés neuves non gelées `cs:profile.verified` (« Profil vérifié » / « Verified profile », nom de l'icône suivi du badge daté) et `cs:profile.onInfluxxSince` (« Sur INFLUXX depuis {month} » / « On INFLUXX since {month} », mois servi, UTC) ; libellé au juriste (D34) avant `production`.

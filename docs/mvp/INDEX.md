@@ -233,7 +233,7 @@
 | 37 | 20 | Besoin |  |
 | 57 | 17 | Acteurs |  |
 | 74 | 48 | User stories |  |
-| 122 | 595 | Règles de gestion | RG1–RG101 |
+| 122 | 603 | Règles de gestion | RG1–RG101 |
 | 124 | 93 | ↳ A — Portée, états et publication | RG1–RG73 |
 | 217 | 92 | ↳ B — Bloc 1 : identité publique | RG9–RG80 |
 | 309 | 50 | ↳ C — Bloc 2 : attentes de collaboration | RG5–RG34 |
@@ -241,13 +241,13 @@
 | 430 | 64 | ↳ E — Bloc 4 : champs internes et badge « Marque vérifiée » | RG46–RG101 |
 | 494 | 48 | ↳ F — Indicateur de complétude | RG5–RG62 |
 | 542 | 58 | ↳ G — Backoffice : validation, correction, supervision | RG52–RG72 |
-| 600 | 54 | ↳ H — Ce qu'un créateur voit d'une marque, avant et après | RG4–RG77 |
-| 654 | 63 | ↳ I — Leads, messages et accessibilité | RG9–RG85 |
-| 717 | 102 | Cas limites | RG4–RG83 |
-| 819 | 186 | Critères d'acceptation | RG42–RG84 |
-| 1005 | 71 | Impacts | RG7–RG79 |
-| 1076 | 20 | Hors périmètre | RG4–RG44 |
-| 1096 | 16 | Questions ouvertes | RG8–RG100 |
+| 600 | 62 | ↳ H — Ce qu'un créateur voit d'une marque, avant et après | RG2–RG77 |
+| 662 | 63 | ↳ I — Leads, messages et accessibilité | RG9–RG85 |
+| 725 | 102 | Cas limites | RG4–RG83 |
+| 827 | 186 | Critères d'acceptation | RG42–RG84 |
+| 1013 | 71 | Impacts | RG7–RG79 |
+| 1084 | 20 | Hors périmètre | RG4–RG44 |
+| 1104 | 16 | Questions ouvertes | RG8–RG100 |
 
 ## 07-criteres-profil-createur-reseaux-audience.md (~47k tokens)
 

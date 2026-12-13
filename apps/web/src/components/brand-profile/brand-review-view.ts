@@ -3,7 +3,8 @@
 // the review, named. Pure functions, unit-tested (tests/brand-review-view.test.ts). What is missing is the API's
 // `missingRequired`, never recomputed here (RU-33); « à enrichir » names the first optional field of the step left
 // empty (the logo, the usage rights), never an internal one. Since jalons/ruh R7b, the brand's own page while its
-// profile waits for the review, from its own profile's public fields alone. No amount, rate, net or price (D48, D78).
+// profile waits for the review, from its own profile's public fields alone; since R7c, the changes of a published
+// profile waiting for the review, in place in its own page. No amount, rate, net or price (D48, D78).
 import type {
   BrandProfileResponse,
   PendingChange,
@@ -105,5 +106,103 @@ export function ownBrandViewOf(
     contactRole: profile.contactRole,
     badge: null,
     firstPublishedYear: null,
+  };
+}
+
+/**
+ * The fields of the page whose change waits for the review and that the brand's preview draws in place (jalons/ruh
+ * R7c, recette 7, founder 2026-12-13), in the order of the page: the name, the sector of the line under it, the
+ * tagline, the presentation. Never the website nor the contact role, which the page does not draw (D46, RU-23).
+ */
+export const BRAND_PAGE_PENDING_FIELDS = [
+  "companyName",
+  "primarySector",
+  "tagline",
+  "presentation",
+] as const;
+export type BrandPagePendingField = (typeof BRAND_PAGE_PENDING_FIELDS)[number];
+
+/** The brand's own page as its preview draws it, and what of it waits for the review (R7b, R7c). */
+export type OwnBrandPage = {
+  brand: CampaignBrandView;
+  /** Sent and never validated: the whole page waits, no creator reads it yet (R7b). */
+  inReview: boolean;
+  /** Published: the fields drawn with the value proposed, in the order of the page (R7c). */
+  proposed: BrandPagePendingField[];
+  /** Published: the fields whose removal waits, drawn absent, in the order of the page (R7c). */
+  removed: BrandPagePendingField[];
+  /** Published: the removal of the logo waits; the page draws the initials (R7c). */
+  logoRemoved: boolean;
+};
+
+/**
+ * The brand's own page (R7b, R7c): `served` is the view a creator reads (`GET …/creator-view`), `profile` the brand's
+ * own (`GET /v1/me/brand-profile`), handed whole. Nothing served (not published): the page of a profile sent
+ * (`ownBrandViewOf`), or null. Published: the view a creator reads, where each change waiting for the review takes the
+ * place of its validated value, as the agent's preview of queue 1 draws it (backoffice `creator-views.ts`): the name
+ * is never removed (06 RG2), a removal draws the field absent; the website and the contact role stay out (never drawn).
+ * The page a creator reads is not touched: apps/api serves him the validated values alone.
+ */
+export function ownBrandPageOf(
+  served: CampaignBrandView | null,
+  profile: BrandProfileResponse,
+): OwnBrandPage | null {
+  if (served === null) {
+    const own = ownBrandViewOf(profile);
+    return own === null
+      ? null
+      : {
+          brand: own,
+          inReview: true,
+          proposed: [],
+          removed: [],
+          logoRemoved: false,
+        };
+  }
+  const brand: CampaignBrandView = { ...served };
+  const proposed = new Set<BrandPagePendingField>();
+  const removed = new Set<BrandPagePendingField>();
+  let logoRemoved = false;
+  for (const change of profile.pendingChanges) {
+    const value =
+      change.change === "clear" ||
+      change.value === null ||
+      change.value.trim() === ""
+        ? null
+        : change.value;
+    switch (change.field) {
+      case "companyName":
+        // the trading name is never removed (06 RG2): a removal keeps the validated one
+        if (value !== null) {
+          brand.companyName = value;
+          proposed.add("companyName");
+        }
+        break;
+      case "primarySector":
+      case "tagline":
+      case "presentation":
+        brand[change.field] = value;
+        (value === null ? removed : proposed).add(change.field);
+        break;
+      case "logo":
+        // a new logo is read by its own route (R7b); its removal draws the initials
+        if (change.change === "clear") {
+          brand.hasLogo = false;
+          logoRemoved = true;
+        }
+        break;
+      case "website":
+      case "contactRole":
+        break;
+    }
+  }
+  const inPageOrder = (fields: Set<BrandPagePendingField>) =>
+    BRAND_PAGE_PENDING_FIELDS.filter((field) => fields.has(field));
+  return {
+    brand,
+    inReview: false,
+    proposed: inPageOrder(proposed),
+    removed: inPageOrder(removed),
+    logoRemoved,
   };
 }

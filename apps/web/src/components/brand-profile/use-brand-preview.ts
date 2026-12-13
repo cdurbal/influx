@@ -11,6 +11,9 @@
 //   the review; the website, the contact person and the rest never reach the state. Its logo is its own deposit;
 // - published: the page is the creator view, its logo the one in force; a new logo waiting for the review is kept
 //   apart (`pendingLogo`), for the brand alone, marked by the screen.
+// Since R7c (founder 2026-12-13), its own profile is read at the mount with the other two, whatever its state, and
+// handed whole to `ownBrandPageOf`: published, each text waiting for the review takes its place in the page, named
+// for the screen to mark it, and a removal waiting draws the field absent; nothing else of the profile reaches the state.
 // Nothing is cached, nothing is kept in the browser's storage.
 import type { BrandLogo } from "@influx/contracts/brand-profile";
 import type { CampaignSummary } from "@influx/contracts/campaign";
@@ -22,7 +25,10 @@ import {
   readBrandLogo,
   readBrandProfile,
 } from "./brand-profile-api";
-import { ownBrandViewOf } from "./brand-review-view";
+import {
+  ownBrandPageOf,
+  type BrandPagePendingField,
+} from "./brand-review-view";
 
 export type BrandPreviewPhase = "loading" | "ready" | "failed" | "gone";
 
@@ -41,6 +47,12 @@ export type BrandPreviewState = {
   logo: BrandLogo | null;
   /** A new logo of a published profile waiting for the review, once read: the brand's alone (R7b). */
   pendingLogo: BrandLogo | null;
+  /** Published: the fields drawn with the value proposed, waiting for the review, in the order of the page (R7c). */
+  proposed: readonly BrandPagePendingField[];
+  /** Published: the fields whose removal waits, drawn absent (R7c). */
+  removed: readonly BrandPagePendingField[];
+  /** Published: the removal of the logo waits, the initials drawn (R7c). */
+  logoRemoved: boolean;
   reload: () => void;
 };
 
@@ -54,6 +66,11 @@ export function useBrandPreview(options: {
   const [campaigns, setCampaigns] = useState<readonly CampaignSummary[]>([]);
   const [logo, setLogo] = useState<BrandLogo | null>(null);
   const [pendingLogo, setPendingLogo] = useState<BrandLogo | null>(null);
+  const [proposed, setProposed] = useState<readonly BrandPagePendingField[]>(
+    [],
+  );
+  const [removed, setRemoved] = useState<readonly BrandPagePendingField[]>([]);
+  const [logoRemoved, setLogoRemoved] = useState(false);
   const callbacks = useRef(options);
   useEffect(() => {
     callbacks.current = options;
@@ -63,11 +80,16 @@ export function useBrandPreview(options: {
     setPhase("loading");
     setLogo(null);
     setPendingLogo(null);
-    const [view, list] = await Promise.all([
+    const [view, list, own] = await Promise.all([
       readBrandCreatorView(),
       readCampaignList(),
+      readBrandProfile(),
     ]);
-    if (view.kind === "unauthenticated" || list.kind === "unauthenticated") {
+    if (
+      view.kind === "unauthenticated" ||
+      list.kind === "unauthenticated" ||
+      own.kind === "unauthenticated"
+    ) {
       callbacks.current.onSignedOut();
       return;
     }
@@ -75,41 +97,31 @@ export function useBrandPreview(options: {
       setPhase("gone");
       return;
     }
-    if (view.kind !== "ok" || list.kind !== "ok") {
+    if (view.kind !== "ok" || list.kind !== "ok" || own.kind !== "ok") {
       setBrand(null);
       setCampaigns([]);
       setPhase("failed");
       return;
     }
-    let page = view.data.brand;
-    let waiting = false;
-    if (page === null) {
-      const own = await readBrandProfile();
-      if (own.kind === "unauthenticated") {
-        callbacks.current.onSignedOut();
-        return;
-      }
-      if (own.kind !== "ok") {
-        setBrand(null);
-        setCampaigns([]);
-        setPhase("failed");
-        return;
-      }
-      page = ownBrandViewOf(own.data);
-      waiting = page !== null;
-    }
+    const mine = ownBrandPageOf(view.data.brand, own.data);
+    const page = mine === null ? null : mine.brand;
+    const waiting = mine !== null && mine.inReview;
     setBrand(page);
     setInReview(waiting);
+    setProposed(mine === null ? [] : mine.proposed);
+    setRemoved(mine === null ? [] : mine.removed);
+    setLogoRemoved(mine !== null && mine.logoRemoved);
     setCampaigns(list.data.campaigns);
     setPhase("ready");
-    if (page === null) {
+    if (mine === null) {
       return;
     }
-    const served = page.hasLogo;
+    const served = mine.brand.hasLogo;
+    const alone = waiting || mine.logoRemoved;
     void readBrandLogo().then((read) => {
       if (read.kind === "ok") {
         setLogo(waiting || served ? read.data.logo : null);
-        setPendingLogo(waiting ? null : (read.data.pendingLogo ?? null));
+        setPendingLogo(alone ? null : (read.data.pendingLogo ?? null));
       } else if (read.kind === "unauthenticated") {
         callbacks.current.onSignedOut();
       }
@@ -129,6 +141,9 @@ export function useBrandPreview(options: {
     campaigns,
     logo,
     pendingLogo,
+    proposed,
+    removed,
+    logoRemoved,
     reload: () => void load(),
   };
 }

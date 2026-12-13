@@ -10,8 +10,11 @@
 // Since jalons/ruh R7b (recette 7, founder 2026-12-13), what waits for the review is the brand's to see, marked as the
 // creator's waiting visuals are (R7a: « En modération », the clock, an existing sentence in a tip): a profile sent and
 // not yet validated is drawn from its own public fields and its own logo, one mark in the line of the badge; a new logo
-// of a published profile beside it, marked. A profile neither published nor waiting (a draft, refused, suspended) says
-// that no creator sees it. No address is served, so none is drawn as a link (RUBS-5). The page of a brand: any other
+// of a published profile beside it, marked. Since R7c (founder 2026-12-13), the texts of a published profile waiting
+// for the review are drawn with the value proposed, each marked in its place, the sentence of the rule in the tip of the
+// first mark alone; a removal waiting draws the field absent, one mark in the line of the badge naming the fields; a
+// logo whose removal waits gives way to the initials, marked. A profile neither published nor waiting (a draft,
+// refused, suspended) says that no creator sees it. No address is served, so none is drawn as a link (RUBS-5). The page of a brand: any other
 // role finds no such page. No amount, rate, net or price.
 import type { BrandLogo } from "@influx/contracts/brand-profile";
 import { notFound } from "next/navigation";
@@ -22,7 +25,10 @@ import {
   BACK_LINK_CLASSES,
 } from "@/components/account/account-classes";
 import { useOnline } from "@/components/auth/use-online";
-import { BrandPageContent } from "@/components/campaign/BrandPageContent";
+import {
+  BrandPageContent,
+  type BrandPageMarks,
+} from "@/components/campaign/BrandPageContent";
 import {
   brandBodyOf,
   brandPreviewCampaignsOf,
@@ -45,6 +51,10 @@ import { ChevronLeftIcon, ClockIcon } from "@/components/ui/icons";
 import { Link } from "@/i18n/navigation";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { memberPageHref } from "@/lib/member-paths";
+import {
+  pendingFieldLabelKeyOf,
+  type BrandPagePendingField,
+} from "./brand-review-view";
 import { useBrandPreview } from "./use-brand-preview";
 
 // From 768 px the bar stays to 1 023 px: the reserve under the content follows it (RUI-B §5).
@@ -59,15 +69,21 @@ function logoSource(logo: BrandLogo): string {
 
 /**
  * The mark of what waits for the review (R7b): the words and the clock of the creator's waiting visuals (R7a,
- * `portfolio.state.pending`), never the colour alone, its existing sentence in a tip.
+ * `portfolio.state.pending`), never the colour alone, its existing sentence in a tip. Without `tip`, the mark alone: a
+ * sentence already given by an earlier mark of the page is not repeated (R7c).
  */
-function PendingMark({ tip, target }: { tip: string; target: string }) {
+function PendingMark({ tip, target }: { tip?: string; target: string }) {
   const tCreator = useTranslations("creatorProfile");
-  return (
+  const badge = (
+    <StatusBadge tone="neutral" icon={ClockIcon}>
+      {tCreator("portfolio.state.pending")}
+    </StatusBadge>
+  );
+  return tip === undefined ? (
+    <span data-brand-preview-pending={target}>{badge}</span>
+  ) : (
     <InfoTip tip={[tip]} data-brand-preview-pending={target}>
-      <StatusBadge tone="neutral" icon={ClockIcon}>
-        {tCreator("portfolio.state.pending")}
-      </StatusBadge>
+      {badge}
     </InfoTip>
   );
 }
@@ -180,19 +196,60 @@ function BrandPreviewView() {
   let pending: ReactNode = undefined;
   if (state.inReview) {
     pending = <PendingMark tip={tBrand("status.pending")} target="profile" />;
-  } else if (state.pendingLogo !== null) {
+  } else if (
+    state.pendingLogo !== null ||
+    state.logoRemoved ||
+    state.removed.length > 0
+  ) {
     pending = (
-      <span className={PENDING_LOGO_CLASSES}>
-        <LogoPlate
-          src={logoSource(state.pendingLogo)}
-          name={tBrand("logo.pendingAlt")}
-          size={40}
-          shape="plate"
-        />
-        <PendingMark tip={tBrand("logo.review.set")} target="logo" />
-      </span>
+      <>
+        {state.pendingLogo === null ? null : (
+          <span className={PENDING_LOGO_CLASSES}>
+            <LogoPlate
+              src={logoSource(state.pendingLogo)}
+              name={tBrand("logo.pendingAlt")}
+              size={40}
+              shape="plate"
+            />
+            <PendingMark tip={tBrand("logo.review.set")} target="logo" />
+          </span>
+        )}
+        {state.logoRemoved ? (
+          <PendingMark tip={tBrand("logo.review.clear")} target="logo" />
+        ) : null}
+        {state.removed.length === 0 ? null : (
+          <PendingMark
+            tip={tBrand("status.pendingFields", {
+              fields: labels.list(
+                state.removed.map((field) =>
+                  tBrand(
+                    pendingFieldLabelKeyOf(field) as Parameters<
+                      typeof tBrand
+                    >[0],
+                  ),
+                ),
+              ),
+            })}
+            target="removed"
+          />
+        )}
+      </>
     );
   }
+  // R7c: each text drawn with the value proposed is marked in its place; the rule in the tip of the first mark alone.
+  const markOf = (field: BrandPagePendingField): ReactNode =>
+    state.proposed.includes(field) ? (
+      <PendingMark
+        tip={field === state.proposed[0] ? tBrand("review.pending") : undefined}
+        target={field}
+      />
+    ) : undefined;
+  const marks: BrandPageMarks = {
+    name: markOf("companyName"),
+    sector: markOf("primarySector"),
+    tagline: markOf("tagline"),
+    presentation: markOf("presentation"),
+  };
   return (
     <PageFrame
       variant="wide"
@@ -217,6 +274,7 @@ function BrandPreviewView() {
           view={view}
           logo={state.logo === null ? undefined : logoSource(state.logo)}
           pending={pending}
+          marks={marks}
         />
       </PreviewFrame>
     </PageFrame>

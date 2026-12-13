@@ -648,6 +648,14 @@ son propre logo (`GET …/logo`), marquée une fois « En modération » (`cp:po
 la phrase `bp:logo.review.set` en infobulle. Brouillon, refus ou suspension : l'état vide inchangé. Aucun créateur ne lit
 la page ni le logo en attente (RG73, RG9).*
 
+*Amendé par `RUH-R7c` (recette 7 du fondateur, 2026-12-13) : sur une marque **publiée**, l'aperçu montre à la seule marque
+les valeurs **proposées** en attente (RG9) des champs que la page affiche — nom, secteur, accroche, présentation —, lues
+dans les `pendingChanges` de son propre profil, chacune à sa place et marquée « En modération », la phrase
+`bp:review.pending` en infobulle de la première marque seulement. Un retrait en attente montre le champ absent, nommé par
+une marque dans la ligne du badge (`bp:status.pendingFields`) ; un retrait du logo montre les initiales, marqué
+(`bp:logo.review.clear`). Le nom ne se retire pas (RG2). Jamais le site ni le rôle de l'interlocuteur, que la page
+n'affiche pas. La page lue par un créateur garde les valeurs validées.*
+
 **RG77** — Une marque ne reçoit **aucune notification** lorsqu'un créateur consulte son profil dans
 une campagne. Seule la mise en relation validée produit une notification, au Lot 4.
 

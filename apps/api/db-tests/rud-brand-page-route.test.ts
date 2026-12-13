@@ -6,7 +6,8 @@
 //                                    no website; the anchor refused answers the 404 of the record;
 //   GET /v1/open-campaigns/:id       the record gains `comparedFacts`, always present, empty without a
 //                                    published storefront, the facts of one that holds what is asked;
-//   GET /v1/me/brand-profile/creator-view  the brand's own preview, the very view a creator reads;
+//   GET /v1/me/brand-profile/creator-view  the brand's own preview, the very view a creator reads; a change of a
+//                                    published brand waiting for the review is its own (RUH-R7c);
 //   the previews of the backoffice, read only: `creatorPreview` of an entry of queue 1 (the revisions in
 //   place), `publicView` and `anonymousView` of a record, `creatorView` of a campaign; never the contact
 //   nor the website, never the status nor the key of a line.
@@ -14,6 +15,7 @@
 // storefronts published here go back to draft when the file ends; the brands leave queue 1 (kit close).
 import type { AccountDetailResponse } from "@influx/contracts/backoffice-accounts";
 import type { OpenEntryResponse } from "@influx/contracts/backoffice-queues";
+import type { BrandProfileResponse } from "@influx/contracts/brand-profile";
 import {
   campaignBrandViewSchema,
   type BrandCreatorViewResponse,
@@ -292,6 +294,69 @@ describe("RUD-T11 E10-Q17 GET /v1/me/brand-profile/creator-view: the brand's pre
         { name: "website", value: await websiteOf(brand) },
       ]),
     ).toEqual([]);
+  });
+
+  it("RUH-R7c: a published brand's changes waiting for the review are its own to read: its profile names the values proposed, the creator view and the page a creator reads keep the validated ones (06 RG9; D45, D46)", async () => {
+    const brand = await publishedBrand(kit.fx, kit.server);
+    const campaign = await brandCampaign(kit.fx, kit.server, brand);
+    const creator = await kit.fx.newMember("creator");
+    const before = (
+      (await get(`${URL_FEED}/${campaign.id}`, creator)).json() as {
+        brand: Record<string, unknown>;
+      }
+    ).brand;
+    const t = randomUUID().slice(0, 8);
+    const proposed = {
+      companyName: `R7c proposed name ${t}`,
+      tagline: `R7c proposed tagline ${t}`,
+      presentation: `R7c proposed presentation ${t} ${"r".repeat(120)}`,
+      primarySector: "fashion_accessories",
+    };
+    const revised = await kit.fx.call(
+      kit.server,
+      "PATCH",
+      "/v1/me/brand-profile",
+      brand.session,
+      proposed,
+    );
+    expect(revised.statusCode, revised.body).toBe(200);
+
+    // its own profile: the validated values in place, each change named with the value proposed
+    const own = await get("/v1/me/brand-profile", brand);
+    expect(own.statusCode, own.body).toBe(200);
+    const profile = own.json() as BrandProfileResponse;
+    expect(profile.status).toBe("published");
+    expect(profile.companyName).toBe(before.companyName);
+    expect(
+      Object.fromEntries(
+        profile.pendingChanges.map((change) => [change.field, change.value]),
+      ),
+    ).toEqual(proposed);
+
+    // the creator view of the brand and the record a creator reads: the validated values, no value proposed
+    const view = (
+      (await get(BRAND_VIEW, brand)).json() as BrandCreatorViewResponse
+    ).brand;
+    const read = await get(`${URL_FEED}/${campaign.id}`, creator);
+    expect(read.statusCode, read.body).toBe(200);
+    expect((read.json() as { brand: unknown }).brand).toEqual(before);
+    expect(view).toEqual(before);
+    const page = await get(
+      `${URL_FEED}/${campaign.id}/brand-campaigns`,
+      creator,
+    );
+    expect(page.statusCode, page.body).toBe(200);
+    for (const value of [
+      proposed.companyName,
+      proposed.tagline,
+      proposed.presentation,
+    ]) {
+      expect(read.body, value).not.toContain(value);
+      expect(page.body, value).not.toContain(value);
+      expect(JSON.stringify(view), value).not.toContain(value);
+    }
+    // the brand's own profile is no creator's: an address that does not exist
+    expect((await get("/v1/me/brand-profile", creator)).statusCode).toBe(404);
   });
 
   it("RUD-T07.9, RUD-T14: a creator and an agent on the backoffice surface meet the route that does not exist; no session 401", async () => {
