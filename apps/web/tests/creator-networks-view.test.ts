@@ -17,6 +17,7 @@ import {
   engagementTextOf,
   formatFiguresDate,
   hasLineError,
+  hasNetworkPages,
   holdsEveryPriorityFigure,
   holdsPriorityFigure,
   isProfileUrlShape,
@@ -539,6 +540,28 @@ describe("RUF-04: the state of a line in the list (E03.3-T03; E03-Q6)", () => {
     // no line at all
     expect(networkAddressOf("instagram", true, []).route).toEqual({
       kind: "list",
+    });
+  });
+
+  it("gives steps 3 and 4 their pages, with the same codes, and no other step (D107, RG143, RG144)", () => {
+    expect([1, 2, 3, 4, 5].filter(hasNetworkPages)).toEqual([3, 4]);
+    const second = { ...LINE, id: "second", handle: "camille_voyage" };
+    const lines = [LINE, second];
+    // step 4 resolves as step 3: the second account of a network is `<code>-2`, an unknown code is the list
+    for (const step of [3, 4]) {
+      const applies = hasNetworkPages(step);
+      expect(networkAddressOf("instagram-2", applies, lines)).toEqual({
+        route: { kind: "page", lineId: "second" },
+        written: "instagram-2",
+      });
+      expect(networkAddressOf("instagram-1", applies, lines)).toEqual({
+        route: { kind: "list" },
+        written: null,
+      });
+    }
+    expect(networkAddressOf("instagram", hasNetworkPages(5), lines)).toEqual({
+      route: { kind: "list" },
+      written: null,
     });
   });
 

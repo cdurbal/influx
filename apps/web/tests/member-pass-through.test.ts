@@ -417,6 +417,8 @@ const RENDERINGS = {
       onPrimary: () => undefined,
       labels: { primary: (name) => name, makePrimary: (name) => name },
     }),
+    // D107: the star a mark of the main row (step 4), no control
+    shape("mark", NetworkList, { networks: [], star: "mark" }),
   ],
   Notice: [shape("notice", Notice, { tone: "info", children: "Body" })],
   NumberedSteps: [

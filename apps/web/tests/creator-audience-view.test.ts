@@ -9,7 +9,7 @@ import {
   AUDIENCE_AGE_CODES,
   audienceDraftOf,
   audienceIssueOf,
-  audienceLineShownOf,
+  audienceLineStateOf,
   audienceSumOf,
   audienceTotalOf,
   planAudience,
@@ -302,8 +302,6 @@ describe("L2D-14: the words of blocks 4 and 5 (07 RG55, CA28; D78, D48)", () => 
 });
 
 describe("RUF-05: one network at a time, the totals typed and the others served (E03.4)", () => {
-  const line = (id: string, isPrimary: boolean) =>
-    ({ id, isPrimary }) as CreatorNetworkLine;
   const SAVED: Pick<CreatorNetworkLine, "audience" | "remainders"> = {
     audience: {
       mainCountry: { code: "FR", share: 42 },
@@ -314,13 +312,35 @@ describe("RUF-05: one network at a time, the totals typed and the others served 
     remainders: { countries: 58, ages: 40, genders: 100 },
   };
 
-  it("shows the line chosen while it exists, else the main account, else the first (E03.4-S01)", () => {
-    const lines = [line("a", false), line("b", true)];
-    expect(audienceLineShownOf(lines, "a")?.id).toBe("a");
-    expect(audienceLineShownOf(lines, null)?.id).toBe("b");
-    expect(audienceLineShownOf(lines, "gone")?.id).toBe("b");
-    expect(audienceLineShownOf([line("a", false)], null)?.id).toBe("a");
-    expect(audienceLineShownOf([], null)).toBeUndefined();
+  // Replaced assertion (RUH-R6c, D107): the choice of one line (E03.4-S01, `audienceLineShownOf`) gave way to a list and
+  // a page per network; what a row says of its audience is the state below (07 RG141).
+  it("says each line's audience complete, to complete or not filled in, the main account never optional (RG141)", () => {
+    const audienceOf = (
+      change: Partial<CreatorNetworkLine["audience"]>,
+    ): CreatorNetworkLine["audience"] => ({ ...NONE, ...change });
+    const of = (isPrimary: boolean, audience: CreatorNetworkLine["audience"]) =>
+      audienceLineStateOf({ isPrimary, audience });
+    // three states, main account or not
+    expect(of(true, SAVED.audience)).toBe("complete");
+    expect(of(false, SAVED.audience)).toBe("complete");
+    expect(of(true, NONE)).toBe("incomplete");
+    expect(of(false, NONE)).toBe("empty");
+    // a line begun: a main country without its share, or ages without a main country, is to complete on any account
+    const noShare = audienceOf({ mainCountry: { code: "FR", share: null } });
+    expect(of(true, noShare)).toBe("incomplete");
+    expect(of(false, noShare)).toBe("incomplete");
+    const agesOnly = audienceOf({ ages: [{ code: "25_34", share: 60 }] });
+    expect(of(false, agesOnly)).toBe("incomplete");
+    expect(of(true, agesOnly)).toBe("incomplete");
+    // the main country and its share are enough: the other dimensions stay optional (RU-33)
+    expect(
+      of(true, audienceOf({ mainCountry: { code: "BE", share: 42 } })),
+    ).toBe("complete");
+    // the words of the new state, in both languages
+    expect(frCreatorProfile.audience.state.empty).toBe("Non renseignée");
+    expect(enCreatorProfile.audience.state.empty).toBe("Not filled in");
+    expect(frCreatorProfile.audience.row.open).toContain("{network}");
+    expect(enCreatorProfile.audience.row.open).toContain("{network}");
   });
 
   it("totals what is typed in a dimension, the countries being the main one and the others (CA03)", () => {

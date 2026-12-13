@@ -7,7 +7,10 @@ import {
   FileUploadList,
   type FileUploadFile,
 } from "@/components/member/ui/FileUploadList";
-import { NetworkList } from "@/components/member/ui/NetworkList";
+import {
+  NetworkList,
+  type NetworkListItem,
+} from "@/components/member/ui/NetworkList";
 import { NetworkIcon } from "@/components/member/ui/NetworkIcon";
 import { NumberedSteps } from "@/components/member/ui/NumberedSteps";
 import { Notice } from "@/components/member/ui/Notice";
@@ -196,10 +199,12 @@ const TEXTS = {
     "ligne, qui mène à la page du réseau et ne s'ouvre pas (D100). Sous le nom, le pseudo en texte simple, puis une " +
     "liste écrite et reliée au lien par aria-describedby : l'état de la ligne, puis au plus deux vérifications, chacune " +
     "avec sa forme et ses mots. L'étoile désigne le compte principal, un seul, dit par son nom et aria-pressed, jamais " +
-    "par la couleur seule ; c'est un contrôle à part qui ne change jamais de page.",
+    'par la couleur seule ; c\'est un contrôle à part qui ne change jamais de page. Variante star="mark" (D107, ' +
+    "étape 4) : aucun bouton, une étoile pleine aria-hidden sur la ligne principale, « Compte principal » dit en mots.",
   networksStates: {
     default: "Complet et vérifié, lien à corriger, à compléter",
     readOnly: "Lecture seule",
+    mark: "Étoile en marque (étape 4)",
   },
   networksNames: ["Instagram", "TikTok", "Facebook"],
   networksCodes: ["instagram", "tiktok", "facebook"],
@@ -212,6 +217,7 @@ const TEXTS = {
     "Vérification de l'audience demandée le 1 décembre 2026",
   networksAccountResume: "Vérification du compte à reprendre",
   networksPrimary: (name: string) => `Compte principal : ${name}`,
+  networksPrimaryWords: "Compte principal",
   networksMakePrimary: (name: string) => `Faire de ${name} le compte principal`,
   portfolioTitle: "Grille du portfolio",
   portfolioNote:
@@ -776,87 +782,115 @@ function NetworksDemo({
         makePrimary: TEXTS.networksMakePrimary,
       }}
       onPrimary={setPrimary}
-      networks={TEXTS.networksNames.map((name, index) => {
-        const id = `board-network-${cell}-${index}`;
-        return {
-          id,
-          name,
-          href: `#${id}`,
-          linkLabel: `Ouvrir la page du réseau ${name}`,
-          primary: id === primary,
-          handle: TEXTS.networksHandles[index],
-          icon: <NetworkIcon code={TEXTS.networksCodes[index]!} />,
-          statuses: [
-            index === 0
-              ? {
-                  id: "line",
-                  content: (
-                    <StatusBadge
-                      tone="success"
-                      variant="text"
-                      icon={CircleCheckIcon}
-                    >
-                      {TEXTS.networksComplete}
-                    </StatusBadge>
-                  ),
-                }
-              : {
-                  id: "line",
-                  content: (
-                    <StatusBadge
-                      tone="warning"
-                      variant="text"
-                      icon={TriangleAlertIcon}
-                    >
-                      {index === 1
-                        ? TEXTS.networksWrongLink
-                        : TEXTS.networksIncomplete}
-                    </StatusBadge>
-                  ),
-                },
-            index === 0
-              ? {
-                  id: "account",
-                  content: (
-                    <StatusBadge
-                      tone="verified"
-                      variant="text"
-                      icon={BadgeCheckIcon}
-                    >
-                      {TEXTS.networksAccountVerified}
-                    </StatusBadge>
-                  ),
-                }
-              : index === 1
-                ? {
-                    id: "audience",
-                    content: (
-                      <StatusBadge
-                        tone="info"
-                        variant="text"
-                        icon={HourglassIcon}
-                      >
-                        {TEXTS.networksAudienceRequested}
-                      </StatusBadge>
-                    ),
-                  }
-                : {
-                    id: "account",
-                    content: (
-                      <StatusBadge
-                        tone="warning"
-                        variant="text"
-                        icon={CircleAlertIcon}
-                      >
-                        {TEXTS.networksAccountResume}
-                      </StatusBadge>
-                    ),
-                  },
-          ],
-        };
-      })}
+      networks={networksOf(cell, primary)}
     />
   );
+}
+
+/** D107 (step 4): the star a mark of the main row, hidden from the screen reader, « Compte principal » said in words. */
+function NetworksMarkDemo() {
+  const primary = "board-network-mark-0";
+  return (
+    <NetworkList
+      className="w-full"
+      star="mark"
+      networks={networksOf("mark", primary).map((network) => ({
+        ...network,
+        statuses: network.primary
+          ? [
+              ...(network.statuses ?? []).slice(0, 1),
+              {
+                id: "primary",
+                content: (
+                  <StatusBadge tone="neutral" variant="text">
+                    {TEXTS.networksPrimaryWords}
+                  </StatusBadge>
+                ),
+              },
+            ]
+          : (network.statuses ?? []).slice(0, 1),
+      }))}
+    />
+  );
+}
+
+/** The rows of the demonstrations, the main one given. */
+function networksOf(cell: string, primary: string): NetworkListItem[] {
+  return TEXTS.networksNames.map((name, index) => {
+    const id = `board-network-${cell}-${index}`;
+    return {
+      id,
+      name,
+      href: `#${id}`,
+      linkLabel: `Ouvrir la page du réseau ${name}`,
+      primary: id === primary,
+      handle: TEXTS.networksHandles[index],
+      icon: <NetworkIcon code={TEXTS.networksCodes[index]!} />,
+      statuses: [
+        index === 0
+          ? {
+              id: "line",
+              content: (
+                <StatusBadge
+                  tone="success"
+                  variant="text"
+                  icon={CircleCheckIcon}
+                >
+                  {TEXTS.networksComplete}
+                </StatusBadge>
+              ),
+            }
+          : {
+              id: "line",
+              content: (
+                <StatusBadge
+                  tone="warning"
+                  variant="text"
+                  icon={TriangleAlertIcon}
+                >
+                  {index === 1
+                    ? TEXTS.networksWrongLink
+                    : TEXTS.networksIncomplete}
+                </StatusBadge>
+              ),
+            },
+        index === 0
+          ? {
+              id: "account",
+              content: (
+                <StatusBadge
+                  tone="verified"
+                  variant="text"
+                  icon={BadgeCheckIcon}
+                >
+                  {TEXTS.networksAccountVerified}
+                </StatusBadge>
+              ),
+            }
+          : index === 1
+            ? {
+                id: "audience",
+                content: (
+                  <StatusBadge tone="info" variant="text" icon={HourglassIcon}>
+                    {TEXTS.networksAudienceRequested}
+                  </StatusBadge>
+                ),
+              }
+            : {
+                id: "account",
+                content: (
+                  <StatusBadge
+                    tone="warning"
+                    variant="text"
+                    icon={CircleAlertIcon}
+                  >
+                    {TEXTS.networksAccountResume}
+                  </StatusBadge>
+                ),
+              },
+      ],
+    };
+  });
 }
 
 function NetworkStates() {
@@ -871,6 +905,9 @@ function NetworkStates() {
       </BoardState>
       <BoardState state="read-only" label={TEXTS.networksStates.readOnly}>
         <NetworksDemo cell="read-only" readOnly />
+      </BoardState>
+      <BoardState state="mark" label={TEXTS.networksStates.mark}>
+        <NetworksMarkDemo />
       </BoardState>
     </BoardSection>
   );

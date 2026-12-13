@@ -1,18 +1,19 @@
 "use client";
 
-// Step 4 of "mon profil", « Votre audience » (creator; E03.4; docs/mvp/17 §5.2; 07 RG55 to RG61, RG63, RG111, CA26 to
-// CA28; jalons/ruf, commit 05): one network at a time, chosen among every line (C22), then three groups under a rule:
-// the countries (the main one and its share, four others at 10 % or more, « Ajouter un pays »), the age bands and the
-// genders, as whole percentages. Under each group the total typed and the « others » the API says, never completed nor
-// computed by the screen (RG57); an optional group is never counted as missing (RU-33). The visible labels are short,
-// their accessible names the whole ones, and each group's title names the audience (RG55, CA28, E03-Q11). The shares
-// are described by the label of the step (visible after an introduction), the lists of countries by their own (visible
-// to every brand, RG58). The fields only display the draft and report a change: the body, the checks and the totals
-// are creator-audience-view.ts and apps/api. A frozen profile still shows each network. No amount, rate, net or price
-// (D78).
+// Step 4 of "mon profil", « Votre audience » (creator; E03.4, E03.10; docs/mvp/17 §5.2; 07 RG55 to RG61, RG63, RG111,
+// RG140 to RG151, CA26 to CA28, CA95 to CA103; jalons/ruf, commit 05; D107, RUH-R6c): the list of the network lines
+// (C44, the star a mark), each row leading to the page of its network (`?step=4&network=<code>`, the codes of step 3),
+// then, on that page, three groups under a rule: the countries (the main one and its share, four others at 10 % or more,
+// « Ajouter un pays »), the age bands and the genders, as whole percentages. Under each group the total typed and the
+// « others » the API says, never completed nor computed by the screen (RG57); an optional group is never counted as
+// missing (RU-33). The visible labels are short, their accessible names the whole ones, and each group's title names
+// the audience (RG55, CA28, E03-Q11). The shares are described by the label of the step (drawn by the page), the lists
+// of countries by their own (visible to every brand, RG58). The fields only display the draft and report a change: the
+// body, the checks, the totals and the state of a line are creator-audience-view.ts and apps/api. A frozen profile
+// still shows each network. No amount, rate, net or price (D78).
 import type { CreatorNetworkLine } from "@influx/contracts/creator-profile";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useAnnouncer } from "@/components/member/ui/Announcer";
 import { Button } from "@/components/member/ui/Button";
 import { EmptyState } from "@/components/member/ui/EmptyState";
@@ -20,20 +21,33 @@ import { FieldGrid } from "@/components/member/ui/Field";
 import { describedByOf } from "@/components/member/ui/field-ids";
 import { FieldMessage } from "@/components/member/ui/FieldMessage";
 import { LayerBadge } from "@/components/member/ui/LayerBadge";
-import { SegmentedControl } from "@/components/member/ui/SegmentedControl";
+import { NetworkIcon } from "@/components/member/ui/NetworkIcon";
+import {
+  NetworkList,
+  NetworkStatuses,
+  networkLinkId,
+  type NetworkStatus,
+} from "@/components/member/ui/NetworkList";
 import { SingleChoiceField } from "@/components/member/ui/SingleChoiceField";
 import { Skeleton } from "@/components/member/ui/Skeleton";
+import { StatusBadge } from "@/components/member/ui/StatusBadge";
 import { TextField } from "@/components/member/ui/TextField";
 import { memberTextLinkClasses } from "@/components/member/ui/button-classes";
 import type { ChoiceOption } from "@/components/member/ui/choice-option";
 import { cn } from "@/components/ui/class-names";
-import { InboxIcon } from "@/components/ui/icons";
+import {
+  CircleCheckIcon,
+  CircleDashedIcon,
+  InboxIcon,
+  StarIcon,
+  TriangleAlertIcon,
+} from "@/components/ui/icons";
 import { getLocalizedCountryOptions } from "@/content/country-codes";
 import type { AppLocale } from "@/i18n/routing";
 import { memberStepPath } from "@/lib/member-paths";
 import {
   GROUP_TITLE_CLASSES,
-  NETWORK_CHOICE_CLASSES,
+  PRIMARY_MENTION_CLASSES,
   SUBGROUP_RULE_CLASSES,
 } from "./creator-profile-classes";
 import {
@@ -41,7 +55,7 @@ import {
   AUDIENCE_GENDER_CODES,
   OTHER_COUNTRIES_MAX,
   audienceControlIdOf,
-  audienceLineShownOf,
+  audienceLineStateOf,
   audienceTotalOf,
   remainderShownOf,
   type AudienceDimension,
@@ -49,7 +63,12 @@ import {
   type AudienceErrors,
   type AudienceRow,
 } from "./creator-audience-view";
-import { lineNameOf } from "./creator-networks-view";
+import {
+  lineNameOf,
+  networkParamOf,
+  pageHandleOf,
+  type NetworkRoute,
+} from "./creator-networks-view";
 import type { CreatorAudienceState } from "./use-creator-audience";
 import type { CreatorNetworksState } from "./use-creator-networks";
 
@@ -62,18 +81,28 @@ type BlockProps = {
   networks: CreatorNetworksState;
   audience: CreatorAudienceState;
   labelOf: (networkCode: string) => string;
-  /** The label of the step (« visible after an introduction »), which describes every share. */
+  /** The label of the step (« visible after an introduction »), which describes every share; drawn by the page. */
   stepLayerId: string;
+  /** The face the address asks for (`networkAddressOf`): the list, the page of a line, or nothing while the lines load. */
+  route: NetworkRoute;
+  /** The address of a page (`?step=4&network=<code>`) or, for `null`, of the list (`?step=4`): the links of the rows. */
+  hrefOf: (param: string | null) => string;
   /** A frozen profile: each network is still shown, nothing of it changes. */
   readOnly: boolean;
 };
 
-/** Step 4: the choice of a network, then its audience; without a line, the way to step 3, which holds them. */
+/**
+ * Step 4: the list of the lines, each leading to its page (RG140 to RG142); or the page of one network, its states,
+ * the introduction of the audience, the label of the step and the form (RG145). Without a line, the way to step 3,
+ * which holds them (RG149).
+ */
 export function AudienceFields({
   networks,
   audience,
   labelOf,
   stepLayerId,
+  route,
+  hrefOf,
   readOnly,
 }: BlockProps) {
   const t = useTranslations("creatorProfile");
@@ -86,8 +115,21 @@ export function AudienceFields({
       })),
     [locale],
   );
-  const [chosen, setChosen] = useState<string | null>(null);
-  if (networks.phase === "loading") {
+
+  // Back from a page to the list (the link, the step of the column, the button of the browser): the focus returns to
+  // the row of the network left (RG147), as on step 3.
+  const openId = route.kind === "page" ? route.lineId : null;
+  const lastOpen = useRef<string | null>(null);
+  useEffect(() => {
+    const left = lastOpen.current;
+    lastOpen.current = openId;
+    if (left === null || route.kind !== "list") {
+      return;
+    }
+    document.getElementById(networkLinkId(left))?.focus();
+  }, [openId, route.kind]);
+
+  if (networks.phase === "loading" || route.kind === "waiting") {
     return <Skeleton shape="row" count={3} label={t("networks.loading")} />;
   }
   if (networks.phase !== "ready") {
@@ -103,8 +145,8 @@ export function AudienceFields({
       />
     );
   }
-  const shown = audienceLineShownOf(networks.lines, chosen);
-  if (shown === undefined) {
+  const lines = networks.lines;
+  if (lines.length === 0) {
     return (
       <div className="flex flex-col items-start gap-1">
         <EmptyState
@@ -121,31 +163,113 @@ export function AudienceFields({
       </div>
     );
   }
+  const nameOf = (line: CreatorNetworkLine) =>
+    lineNameOf(line, lines, labelOf(line.networkCode));
+  /** What a row or a page says of its line (RG141): the state of its audience, then « Compte principal ». */
+  const statusesOf = (line: CreatorNetworkLine): NetworkStatus[] => [
+    {
+      id: "audience",
+      content: <AudienceState state={audienceLineStateOf(line)} />,
+    },
+    ...(line.isPrimary
+      ? [
+          {
+            id: "primary",
+            content: (
+              <StatusBadge tone="neutral" variant="text">
+                {t("networks.primary.label")}
+              </StatusBadge>
+            ),
+          },
+        ]
+      : []),
+  ];
+
+  const page =
+    route.kind === "page"
+      ? lines.find((line) => line.id === route.lineId)
+      : undefined;
+  if (page !== undefined) {
+    return (
+      <>
+        <div className="flex flex-col gap-3" data-network-states="">
+          <NetworkStatuses statuses={statusesOf(page).slice(0, 1)} />
+          {page.isPrimary ? (
+            <p className={PRIMARY_MENTION_CLASSES} data-primary-mention="">
+              <StarIcon
+                aria-hidden="true"
+                className="size-(--size-icon-sm) shrink-0 fill-current text-network-primary"
+              />
+              {t("networks.primary.label")}
+            </p>
+          ) : null}
+        </div>
+        <p className={SENTENCE_CLASSES}>{t("audience.intro")}</p>
+        <LayerBadge
+          id={stepLayerId}
+          layer="revealed"
+          label={t("layer.revealed")}
+          wrap
+        />
+        {/* One form per line: what is typed stays in the draft the hook holds (E03.4-CA01). */}
+        <AudienceLine
+          key={page.id}
+          line={page}
+          audience={audience}
+          countries={countries}
+          stepLayerId={stepLayerId}
+          readOnly={readOnly}
+        />
+      </>
+    );
+  }
+
   return (
-    <>
-      <p className={SENTENCE_CLASSES}>{t("audience.intro")}</p>
-      <SegmentedControl
-        kind="radio"
-        label={t("audience.network")}
-        value={shown.id}
-        onChange={setChosen}
-        options={networks.lines.map((line) => ({
-          value: line.id,
-          label: lineNameOf(line, networks.lines, labelOf(line.networkCode)),
-        }))}
-        className={NETWORK_CHOICE_CLASSES}
-      />
-      {/* One form per line: what is typed stays in the draft the hook holds (E03.4-CA01). */}
-      <AudienceLine
-        key={shown.id}
-        line={shown}
-        audience={audience}
-        countries={countries}
-        stepLayerId={stepLayerId}
-        readOnly={readOnly}
-      />
-    </>
+    <NetworkList
+      star="mark"
+      readOnly={readOnly}
+      networks={lines.map((line) => ({
+        id: line.id,
+        name: labelOf(line.networkCode),
+        href: hrefOf(networkParamOf(line, lines)),
+        linkLabel: t("audience.row.open", { network: nameOf(line) }),
+        primary: line.isPrimary,
+        icon: <NetworkIcon code={line.networkCode} />,
+        handle: pageHandleOf(networks.drafts[line.id]) ?? undefined,
+        statuses: statusesOf(line),
+        attributes: { "data-audience-row": line.networkCode },
+      }))}
+    />
   );
+}
+
+/** The state of an audience in words, with its own form (1.4.1): complete, to complete, or not filled in. */
+function AudienceState({
+  state,
+}: {
+  state: ReturnType<typeof audienceLineStateOf>;
+}) {
+  const t = useTranslations("creatorProfile");
+  switch (state) {
+    case "complete":
+      return (
+        <StatusBadge tone="success" variant="text" icon={CircleCheckIcon}>
+          {t("summary.complete")}
+        </StatusBadge>
+      );
+    case "incomplete":
+      return (
+        <StatusBadge tone="warning" variant="text" icon={TriangleAlertIcon}>
+          {t("summary.incomplete")}
+        </StatusBadge>
+      );
+    case "empty":
+      return (
+        <StatusBadge tone="neutral" variant="text" icon={CircleDashedIcon}>
+          {t("audience.state.empty")}
+        </StatusBadge>
+      );
+  }
 }
 
 /** A refusal about a whole group is said once as it appears: its message (C19) does not speak by itself. */

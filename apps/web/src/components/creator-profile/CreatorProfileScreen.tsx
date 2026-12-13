@@ -11,9 +11,9 @@
 // holds). This file draws; the state is the hooks', the rules creator-profile-steps.ts, creator-profile-view.ts and
 // apps/api. The page of a creator: a brand reaches its own screen, whatever the address. The screen publishes to the
 // column the steps it resolves (D97 (2)), so that the column never resolves a step by itself. No amount, rate, net or
-// price (D78, D48). Step 3 has two faces (D100, RUH-11b): the list of the networks and the page of one of them, chosen by
-// `&network=<code>` of the address, resolved here once the lines are read (`networkAddressOf`); opening a page is not
-// changing step (the key of the screen, the column and the announcements stay those of step 3).
+// price (D78, D48). Steps 3 and 4 have two faces (D100, RUH-11b; D107, RUH-R6c): the list of the networks and the page of
+// one of them, chosen by `&network=<code>` of the address, resolved here once the lines are read (`networkAddressOf`);
+// opening a page is not changing step (the key of the screen, the column and the announcements stay those of the step).
 import { notFound, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -83,6 +83,7 @@ import { PublicationRefusal } from "./CreatorPublicationNotices";
 import { CreatorVisibility } from "./CreatorVisibility";
 import { focusWhenReady } from "./focus-when-ready";
 import {
+  hasNetworkPages,
   networkAddressOf,
   networkParamOf,
   pageHandleOf,
@@ -342,12 +343,12 @@ function LoadedProfile({
   }
   const screen = nextHeld.screen;
   const screenKey = screenKeyOf(screen);
-  // D100 (RG125): the page of a network, read after the lines are, only on step 3 (moments 1 and 3); anywhere else, or
-  // for a code the draft does not know, the address is rewritten without it, with no message.
+  // D100 (RG125), D107 (RG144): the page of a network, read after the lines are, only on steps 3 and 4 (moments 1 and
+  // 3); anywhere else, or for a code the draft does not know, the address is rewritten without it, with no message.
   const askedNetwork = searchParams.get(NETWORK_QUERY_PARAMETER);
   const { route: networkRoute, written: networkWritten } = networkAddressOf(
     askedNetwork,
-    screen.kind === "step" && screen.step === 3,
+    screen.kind === "step" && hasNetworkPages(screen.step),
     networks.phase === "ready" ? networks.lines : null,
   );
   const goTo = useCallback(
@@ -458,11 +459,16 @@ function LoadedProfile({
   // A gesture of step waiting for its saves: a second click is not a second step.
   const moving = useRef(false);
   const mainLineId = mainLineOf(networks.lines)?.id ?? null;
-  // A manque of step 3 that lives on the page of the main account (RG133): that page opens once the step is drawn.
-  const pendingMainPage = useRef(false);
+  // A manque of step 3 or 4 that lives on the page of the main account (RG133, RG150): that page opens once the step is
+  // drawn and the lines are read.
+  const pendingMainPage = useRef<RequiredCode | null>(null);
+  // The control of that page, named once the main line is known (the link may be followed before the lines are read),
+  // which takes the focus in place of the title of the page once it opens (RG146, RG150).
+  const mainPageControl = useRef<string | null>(null);
   const focusMissing = (code: RequiredCode) => {
     pendingFocus.current = controlOfMissing(code, mainLineId);
-    pendingMainPage.current = networkDestinationOfMissing(code) === "page";
+    pendingMainPage.current =
+      networkDestinationOfMissing(code) === "page" ? code : null;
   };
   const shownScreen = useRef(screenKey);
   useEffect(() => {
@@ -519,28 +525,30 @@ function LoadedProfile({
     gapsFrom.current = null;
   }, [screenKey, screen, flushAll, announce, t]);
 
-  // D100: a link of what is missing that lives on the page of a network opens the page of the main account (else of the
-  // first line) in place of the list the step opened on, the entry of the history replaced (RG133). Its control takes
-  // the focus above (`focusWhenReady`), the page being drawn a moment after the address.
+  // D100, D107: a link of what is missing that lives on the page of a network opens the page of the main account (else
+  // of the first line) of its step in place of the list the step opened on, the entry of the history replaced (RG133,
+  // RG150). Its control, named here with the main line, takes the focus when the page opens (below, `focusWhenReady`).
   const mainLine = mainLineOf(networks.lines);
   useEffect(() => {
+    const missing = pendingMainPage.current;
     if (
-      !pendingMainPage.current ||
+      missing === null ||
       screen.kind !== "step" ||
-      screen.step !== 3 ||
+      !hasNetworkPages(screen.step) ||
       networks.phase !== "ready"
     ) {
       return;
     }
-    pendingMainPage.current = false;
+    pendingMainPage.current = null;
     if (mainLine !== undefined) {
+      mainPageControl.current = controlOfMissing(missing, mainLine.id);
       window.history.replaceState(
         null,
         "",
         memberStepNetworkPath(
           "accountProfile",
           locale,
-          3,
+          screen.step,
           networkParamOf(mainLine, networks.lines),
         ),
       );
@@ -570,9 +578,10 @@ function LoadedProfile({
     }
   }, [addedLineId, networks.lines, locale]);
 
-  // RG130, RG128: opening a page or leaving it saves at once what the pause still holds, without waiting for the
-  // answer; a page opened from the list (or from another page) is drawn from the top with the focus on its title, a
-  // page met at the arrival (the lines being read) takes none. Opening a page is not changing step: no announcement.
+  // RG130, RG128, RG148: opening a page or leaving it saves at once what the pause still holds (the line and its
+  // audience), without waiting for the answer; a page opened from the list (or from another page) is drawn from the top
+  // with the focus on its title, a page met at the arrival (the lines being read) takes none. Opening a page is not
+  // changing step: no announcement.
   const openedPage =
     networkRoute.kind === "page" ? networkRoute.lineId : networkRoute.kind;
   const shownPage = useRef<string | null>(null);
@@ -580,6 +589,7 @@ function LoadedProfile({
     const before = shownPage.current;
     shownPage.current = openedPage;
     void flushNetworks();
+    void flushAudience();
     if (
       before !== null &&
       before !== "waiting" &&
@@ -588,11 +598,17 @@ function LoadedProfile({
       openedPage !== "waiting"
     ) {
       window.scrollTo({ top: 0 });
-      document
-        .querySelector<HTMLElement>("[data-wizard] section h2")
-        ?.focus({ preventScroll: true });
+      const control = mainPageControl.current;
+      mainPageControl.current = null;
+      if (control === null) {
+        document
+          .querySelector<HTMLElement>("[data-wizard] section h2")
+          ?.focus({ preventScroll: true });
+      } else {
+        focusWhenReady(control);
+      }
     }
-  }, [openedPage, flushNetworks]);
+  }, [openedPage, flushNetworks, flushAudience]);
 
   // The profile has just been sent: told once (E03.7-CA04); the state is the API's. With its verifications (RUH-12), the
   // title of the confirmation takes the focus; alone, the title of the page.
@@ -652,11 +668,12 @@ function LoadedProfile({
   };
   const labelOf = (code: string) =>
     networkOptions.find((option) => option.code === code)?.label ?? code;
-  // The address of the list (`?step=3`) and of the page of a network (`?step=3&network=<code>`), the links of its rows.
-  const networkHrefOf = (param: string | null) =>
+  // The address of the list (`?step=3`, `?step=4`) and of the page of a network (`?step=3&network=<code>`, D107: the same
+  // codes at step 4), the links of its rows.
+  const networkHrefOf = (step: 3 | 4) => (param: string | null) =>
     param === null
-      ? memberStepPath("accountProfile", locale, 3)
-      : memberStepNetworkPath("accountProfile", locale, 3, param);
+      ? memberStepPath("accountProfile", locale, step)
+      : memberStepNetworkPath("accountProfile", locale, step, param);
   const layerId = useId();
   const layerIds = {
     step: `${layerId}-step`,
@@ -796,7 +813,7 @@ function LoadedProfile({
             verification={verification}
             stepLayerId={layerIds.step}
             route={networkRoute}
-            hrefOf={networkHrefOf}
+            hrefOf={networkHrefOf(3)}
             checks={sendsChecks ? checks : null}
             readOnly={!editable}
           />
@@ -811,6 +828,8 @@ function LoadedProfile({
             audience={audience}
             labelOf={labelOf}
             stepLayerId={layerIds.step}
+            route={networkRoute}
+            hrefOf={networkHrefOf(4)}
             readOnly={!editable}
           />
         </div>
@@ -842,12 +861,13 @@ function LoadedProfile({
       break;
   }
 
-  // D100: the title of the step is « {network} · {handle} » on the page of a network (the handle as typed, H3), with the
-  // way back to the list above it; the key of the step stays the name of the step, so that typing a handle neither
-  // remounts the step nor takes the focus.
+  // D100, D107: the title of the step is « {network} · {handle} » on the page of a network (the handle as typed, H3), with
+  // the way back to the list above it (« ‹ Vos réseaux… », « ‹ Votre audience »); the key of the step stays the name of
+  // the step, so that typing a handle neither remounts the step nor takes the focus.
   const stepName = t(`wizard.steps.${current}.title`);
+  const pageStep = current === 3 || current === 4 ? current : null;
   const pageLine =
-    current === 3 && networkRoute.kind === "page"
+    pageStep !== null && networkRoute.kind === "page"
       ? networks.lines.find((line) => line.id === networkRoute.lineId)
       : undefined;
   const pageHandle =
@@ -935,9 +955,9 @@ function LoadedProfile({
         name={name}
         nameKey={stepName}
         lead={
-          pageLine === undefined ? undefined : (
+          pageLine === undefined || pageStep === null ? undefined : (
             <a
-              href={networkHrefOf(null)}
+              href={networkHrefOf(pageStep)(null)}
               data-network-back=""
               className={cn(BACK_LINK_CLASSES, "self-start")}
             >
@@ -954,7 +974,8 @@ function LoadedProfile({
             ? t(`wizard.steps.${current}.intro`)
             : undefined
         }
-        // On the page of a network the badge comes after its states, in the page (RG126): the step does not draw it twice.
+        // On the page of a network the badge comes after its states, in the page (RG126, RG145): the step does not draw it
+        // twice.
         badge={
           pageLine === undefined ? (
             <LayerBadge

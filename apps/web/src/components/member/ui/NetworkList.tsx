@@ -13,6 +13,7 @@ import {
   NETWORK_ROW_CLASSES,
   NETWORK_ROW_MEDIA_CLASSES,
   NETWORK_STAR_CLASSES,
+  NETWORK_STAR_MARK_CLASSES,
   NETWORK_STATUSES_CLASSES,
   networkStarIconClasses,
   networkStatusClasses,
@@ -52,8 +53,9 @@ export type NetworkListItem = {
   attributes?: Readonly<Record<`data-${string}`, string>>;
 };
 
-export type NetworkListProps = {
-  networks: readonly NetworkListItem[];
+/** The star as a control (`control`, the default): a button apart that moves the main account (step 3, D100). */
+type StarControlProps = {
+  star?: "control";
   /** The star of a row was pressed, the main one included (the screen says it already is). */
   onPrimary: (id: string) => void;
   labels: {
@@ -64,6 +66,21 @@ export type NetworkListProps = {
   };
   /** The id of the text that says who sees which account is the main one. */
   primaryDescribedBy?: string;
+};
+
+/**
+ * The star as a mark (`mark`, D107, step 4): no button, a filled star hidden from the screen reader on the main row
+ * alone; the screen says « Compte principal » in words among the states of that row.
+ */
+type StarMarkProps = {
+  star: "mark";
+  onPrimary?: never;
+  labels?: never;
+  primaryDescribedBy?: never;
+};
+
+export type NetworkListProps = (StarControlProps | StarMarkProps) & {
+  networks: readonly NetworkListItem[];
   /** A frozen profile: the rows still lead, the stars do nothing. */
   readOnly?: boolean;
   className?: string;
@@ -126,11 +143,13 @@ export function NetworkStatuses({
  * The networks of a creator, one row each (C44, D100): the mark and the name, a link stretched over the whole row that
  * leads to the page of the network and never opens in place; under the name, the handle in plain text, then the states
  * of the row, written and read with the link; the star names the main account, said by its name and `aria-pressed`,
- * never by its colour alone, and it is a control apart that never leaves the page. The component holds no rule: which
- * row is complete, in error or main is the screen's.
+ * never by its colour alone, and it is a control apart that never leaves the page. With `star="mark"` (D107) the star
+ * is only a mark of the main row, hidden from the screen reader, its words being among the states. The component holds
+ * no rule: which row is complete, in error or main is the screen's.
  */
 export function NetworkList({
   networks,
+  star = "control",
   onPrimary,
   labels,
   primaryDescribedBy,
@@ -153,9 +172,12 @@ export function NetworkList({
         const statuses = network.statuses ?? [];
         const statusesId = networkStatusesId(network.id);
         const starName = network.starName ?? network.name;
-        const starLabel = network.primary
-          ? labels.primary(starName)
-          : labels.makePrimary(starName);
+        const starLabel =
+          labels === undefined
+            ? undefined
+            : network.primary
+              ? labels.primary(starName)
+              : labels.makePrimary(starName);
         return (
           <li
             key={network.id}
@@ -187,24 +209,39 @@ export function NetworkList({
               )}
               <NetworkStatuses statuses={statuses} id={statusesId} />
             </div>
-            <button
-              type="button"
-              aria-pressed={network.primary}
-              aria-label={starLabel}
-              title={starLabel}
-              aria-describedby={primaryDescribedBy}
-              disabled={readOnly}
-              onClick={() => onPrimary(network.id)}
-              className={NETWORK_STAR_CLASSES}
-            >
-              <StarIcon
+            {star === "mark" ? (
+              <span
                 aria-hidden="true"
-                className={networkStarIconClasses(
-                  network.primary,
-                  chosen.includes(network.id),
-                )}
-              />
-            </button>
+                data-star-mark=""
+                className={NETWORK_STAR_MARK_CLASSES}
+              >
+                {network.primary ? (
+                  <StarIcon
+                    aria-hidden="true"
+                    className={networkStarIconClasses(true, false)}
+                  />
+                ) : null}
+              </span>
+            ) : (
+              <button
+                type="button"
+                aria-pressed={network.primary}
+                aria-label={starLabel}
+                title={starLabel}
+                aria-describedby={primaryDescribedBy}
+                disabled={readOnly}
+                onClick={() => onPrimary?.(network.id)}
+                className={NETWORK_STAR_CLASSES}
+              >
+                <StarIcon
+                  aria-hidden="true"
+                  className={networkStarIconClasses(
+                    network.primary,
+                    chosen.includes(network.id),
+                  )}
+                />
+              </button>
+            )}
             <ChevronRightIcon
               aria-hidden="true"
               className={NETWORK_CHEVRON_CLASSES}

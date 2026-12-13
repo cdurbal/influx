@@ -56,7 +56,7 @@
 | R5a | recette-fondateur-5.md | fix | sonnet | high | dev-react-node | fait | Recherche seule : sans plafond, 4 colonnes dès 1 440 px (chargement compris) ; sélections inchangées ; 12 par page = 3 rangées pleines |
 | R6a | recette-fondateur-6.md | arbitrage | opus | high | expert-ux | fait | D107 : « Mes réseaux » (adresse gardée), rangs Compte et Audience, étape 4 en pages, from=networks ; F-R6a-1 à 3 non bloquantes |
 | R6b | recette-fondateur-6.md | fix | sonnet | medium | product-owner | fait | 07 RG140-155, CA95-103 ; E03.10 = page audience ; 17, E14, 02c, 06b, 18 RUH-T10 ; from=networks = RG152-153 ; badges courts : D34 |
-| R6c | recette-fondateur-6.md | fix | opus | high | dev-react-node | à faire | |
+| R6c | recette-fondateur-6.md | fix | opus | high | dev-react-node | fait | Étape 4 en liste (C44 star=mark), page ?step=4&network=<code> ; audienceLineStateOf ; manque → page du principal, focus au champ ; 3 clés ; visuel E03.4 à F1 |
 | R6d | recette-fondateur-6.md | fix | sonnet | high | dev-react-node | à faire | |
 | R6e | recette-fondateur-6.md | fix | opus | high | dev-react-node | à faire | |
 | F1 | F1.md | fondateur | — | — | fondateur | à faire | |

@@ -297,18 +297,26 @@ export function remainderOf(
 }
 
 /**
- * The line the screen shows, one at a time (E03.4-S01): the one chosen while it exists, else the main account, else
- * the first; undefined without a line.
+ * What the list of step 4 and the page of a network say of an audience (D107; 07 RG141), from what the API holds:
+ * `complete`, the main country and its share; `empty`, nothing at all on an account that is not the main one, whose
+ * audience is optional; `incomplete`, anything else (the main account without its main country or its share, or another
+ * account begun without them). A display state, never a missing field: those are the API's (RU-33).
  */
-export function audienceLineShownOf(
-  lines: readonly CreatorNetworkLine[],
-  chosenId: string | null,
-): CreatorNetworkLine | undefined {
-  return (
-    lines.find((line) => line.id === chosenId) ??
-    lines.find((line) => line.isPrimary) ??
-    lines[0]
-  );
+export type AudienceLineState = "complete" | "incomplete" | "empty";
+
+export function audienceLineStateOf(
+  line: Pick<CreatorNetworkLine, "isPrimary" | "audience">,
+): AudienceLineState {
+  const { mainCountry, otherCountries, ages, genders } = line.audience;
+  if (mainCountry !== null && mainCountry.share !== null) {
+    return "complete";
+  }
+  const nothing =
+    mainCountry === null &&
+    otherCountries.length === 0 &&
+    ages.length === 0 &&
+    genders.length === 0;
+  return nothing && !line.isPrimary ? "empty" : "incomplete";
 }
 
 /** The shares a draft holds in a dimension, the countries being the main one and the others. */

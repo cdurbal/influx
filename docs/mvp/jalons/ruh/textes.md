@@ -331,6 +331,17 @@ Statuts en mots avec icône neutre, jamais `badge-check` ni bleu (B §7). Messag
 
 **Retirées (orphelines) :** `ca:brandPage.glance.{badgeTerm,size}`, `ca:brandPage.looking.{networks,formats}`, `ca:brandPage.work.contactRole`. **Écartées (F-R4d-1 à 4, recommandations appliquées) :** accroche sous le nom, « sur INFLUXX depuis », « Ce qui vous concerne » dans l'aperçu, phrase de non-contact de la maquette (D45 : `ca:brandPage.noContact` gardée). *Accroche et « sur INFLUXX depuis » reprises par D106 (R4f, fondateur, 2026-12-13 ; réalisées en R4g, clés ci-dessus).* **Modifiées hors `apps/web` (R4g) :** API `email.json` (phrase `edit` de la publication et motif `contact_in_public_field`, qui nomment l'accroche) et `data-export.json` (« accroche » / « tagline » après le nom) ; backoffice `messages/fr.ts`, « Accroche » aux trois tables. Gardée sans changement : `bp:statusText.published` (liste des champs examinés sans l'accroche, `EC-RUH-R4g-3`).
 
+## Étape 4 en liste, une page par réseau (recette 6, R6c, D107)
+Clés neuves non gelées (`recette-fondateur-6.md` § Conception a et b) ; le lien de retour reprend `cp:wizard.steps.4.title`, le titre de la page `cp:networks.page.title*`.
+
+| Clé | FR | EN | Statut | Ligne · élément · note |
+|---|---|---|---|---|
+| `cp:audience.state.empty` | Non renseignée | Not filled in | nouvelle | R6c · état de l'audience d'un compte autre que le principal, vide (RG141) ; badge neutre |
+| `cp:audience.state.emptyTip` | Facultative pour ce compte : seule l'audience du compte principal est demandée. | Optional for this account: only the main account's audience is required. | nouvelle | R6c écrite, lue en R6e · infobulle du badge « Non renseignée » au rang Audience de « Mes réseaux » |
+| `cp:audience.row.open` | Ouvrir l'audience {network} | Open the {network} audience | nouvelle | R6c · nom accessible du lien étiré de la ligne de l'étape 4 (RG142) |
+
+**Retirée (orpheline) :** `cp:audience.network` (choix segmenté C22 retiré). **Gardées :** `cp:audience.{intro,noLines,noLinesLink}` (`intro` déplacée sur la page), `cp:summary.{complete,incomplete}`, `cp:networks.primary.label`, `cp:networks.page.{title,titleNoHandle}`, `cp:layer.revealed`.
+
 ## Maquettes non reprises
 Déjà arbitrées (P, M, B, S) ; aucun de ces textes n'est écrit :
 - « Profil vérifié » (E02.1-S24, E02b.1-S03, E09.2-S12) : `08` RG13 (aucun badge global) ; le badge est le libellé daté `ve:verif.badge.*` (icône seule sur la carte photo, nom accessible daté). *Annulé par D102 (fondateur, 2026-12-11, RUH-09b) :* clés neuves non gelées `cs:profile.verified` (« Profil vérifié » / « Verified profile », nom de l'icône suivi du badge daté) et `cs:profile.onInfluxxSince` (« Sur INFLUXX depuis {month} » / « On INFLUXX since {month} », mois servi, UTC) ; libellé au juriste (D34) avant `production`.

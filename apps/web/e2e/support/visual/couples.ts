@@ -1500,13 +1500,17 @@ async function typeAudience(page: Page): Promise<void> {
   await page.clock.runFor(SETTLE_DELAY_MS);
 }
 
-/** Step 4, taken by the anchor of the mockup (its selector of states has none): Instagram and TikTok, as it shows. */
+/**
+ * Step 4, taken by the anchor of the mockup (its selector of states has none): Instagram and TikTok, as it shows. Since
+ * D107 (RUH-R6c) the step is a list and a page per network: the app is the page of the main account, the mockup's choice
+ * of the network (E03.4-S01) is no longer drawn and leaves the matrix.
+ */
 const AUDIENCE_COUPLE: VisualCouple = {
   id: "E03.4:etape-4",
   mockup: { file: "proto-profil.html", state: "etape-4" },
   app: {
     front: "web",
-    path: "/fr/compte/profil?step=4",
+    path: "/fr/compte/profil?step=4&network=instagram",
     load: {
       space: "creator",
       options: {
@@ -1520,11 +1524,6 @@ const AUDIENCE_COUPLE: VisualCouple = {
   structure: { mockup: ".m-page", app: ACCOUNT_PAGE },
   parts: [],
   matrix: [
-    {
-      name: "E03.4-S01",
-      mockup: '[data-step="4"] > .seg',
-      app: `${AUDIENCE_STEP} fieldset > legend + div`,
-    },
     {
       name: "E03.4-S02",
       mockup: "#a-s1",

@@ -542,13 +542,22 @@ export function networkLineOfParam(
   return lines.filter((line) => line.networkCode === code)[rank - 1] ?? null;
 }
 
+/**
+ * The steps whose lines open a page each (D100 for step 3, D107 for step 4, 07 RG143): the same codes, the same
+ * resolution; `network` is dropped from the address of any other step.
+ */
+export function hasNetworkPages(step: number): boolean {
+  return step === 3 || step === 4;
+}
+
 /** What the step shows: the list, the page of a line, or nothing yet (the lines are still being read, RG136). */
 export type NetworkRoute =
   { kind: "list" } | { kind: "page"; lineId: string } | { kind: "waiting" };
 
 /**
- * The page the address asks for (RG125), a pure function of what the address says, whether the step is the third one
- * (`applies`: moments 1 and 3 of D97, never the preview nor a frozen profile) and the lines, `null` until they are read.
+ * The page the address asks for (RG125, RG144), a pure function of what the address says, whether the step has pages
+ * (`applies`: steps 3 and 4, `hasNetworkPages`, at moments 1 and 3 of D97, never the preview nor a frozen profile) and
+ * the lines, `null` until they are read.
  * `written` is the value `network` should hold in the address: the one asked while it holds or while it waits, nothing
  * once it is unknown, badly formed or out of its step (the address is then rewritten, never with a message).
  */

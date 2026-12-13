@@ -459,7 +459,13 @@
   },
   "audience": {
     "intro": "These percentages describe your audience, not you. Your exact percentages are only shared with brands once an introduction is opened. What is missing to reach 100 % shows as “others”: INFLUXX never fills it in for you.",
-    "network": "Network",
+    "state": {
+      "empty": "Not filled in",
+      "emptyTip": "Optional for this account: only the main account's audience is required."
+    },
+    "row": {
+      "open": "Open the {network} audience"
+    },
     "noLines": "First add a network at step 3: the audience is filled in network by network.",
     "noLinesLink": "Go to step 3",
     "remainder": "Others: {share, number} %",

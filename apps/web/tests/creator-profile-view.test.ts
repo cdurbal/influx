@@ -702,7 +702,7 @@ describe("RUF-07: what a link of what is missing leads to (E03.6-T02; RUF fix-12
   });
 
   // RUR-T5 (D100, RG133): where a missing field of step 3 leads, the control it focuses being the one above.
-  it("leads the missing fields of step 3 to the page of the main account or to the list", () => {
+  it("leads the missing fields of steps 3 and 4 to the page of the main account or to the list", () => {
     for (const code of [
       "handle",
       "profileUrl",
@@ -710,17 +710,16 @@ describe("RUF-07: what a link of what is missing leads to (E03.6-T02; RUF fix-12
       "figuresDate",
       // RUH-12 (replaced assertion): « obtenez le code d'un de vos réseaux », on the page of the main account
       "accountVerified",
+      // RUH-R6c (replaced assertion, D107, RG150): the audience of the main account is on its page of step 4
+      "mainAudienceCountry",
+      "mainAudienceShare",
     ] as const) {
       expect(networkDestinationOfMissing(code), code).toBe("page");
     }
     for (const code of ["networkLines", "primaryAccount"] as const) {
       expect(networkDestinationOfMissing(code), code).toBe("list");
     }
-    for (const code of [
-      "headline",
-      "mainAudienceCountry",
-      "portfolio",
-    ] as const) {
+    for (const code of ["headline", "portfolio"] as const) {
       expect(networkDestinationOfMissing(code), code).toBeNull();
     }
     // the list keeps the addition as its control; the title of the step is the focus of a missing main account

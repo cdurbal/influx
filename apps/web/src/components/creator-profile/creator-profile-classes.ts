@@ -17,8 +17,10 @@ export const GROUP_TITLE_CLASSES = cn(CARD_TITLE, "text-text-primary");
 export const FOLD_SUMMARY_CLASSES =
   "flex min-h-(--size-touch-target) cursor-pointer items-center gap-2 rounded-md text-md font-semibold text-text-primary";
 
-/** E03.4-S01: the choice of the network takes the line, its segments sharing it. */
-export const NETWORK_CHOICE_CLASSES = "[&>div]:flex [&>div>label]:flex-1";
+// « Compte principal » on the page of the main account (steps 3 and 4): the filled star and the words, read, never a
+// control (Q4, D107).
+export const PRIMARY_MENTION_CLASSES =
+  "flex items-center gap-2 text-sm font-semibold text-text-primary";
 
 /** A group of shares under a rule: the rule is on the container, never on a legend (E03-Q12). */
 export const SUBGROUP_RULE_CLASSES =

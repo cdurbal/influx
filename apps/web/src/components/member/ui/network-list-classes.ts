@@ -54,6 +54,10 @@ export const NETWORK_STAR_CLASSES = cn(
   "disabled:cursor-default disabled:hover:bg-transparent",
 );
 
+/** The star as a mark (D107): the place of the star kept, so that the rows line up; never a control, never focused. */
+export const NETWORK_STAR_MARK_CLASSES =
+  "inline-flex size-(--size-tag) shrink-0 items-center justify-center text-network-primary";
+
 export function networkStarIconClasses(
   primary: boolean,
   chosen: boolean,

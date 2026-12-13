@@ -28,7 +28,8 @@ import { BEFORE_THE_PAUSE_MS, clickTogether } from "./support/gesture-races";
 import { expect, open, test, title } from "./support/journey";
 import { expectNoTypedLink, NO_AMOUNT } from "./support/screen-guards";
 import { contrast, type Rgba, rgbaOf, settled } from "./support/rendering";
-import { expectHead, expectPageStates } from "./support/verification";
+import { expectHead, expectPageStates, withSql } from "./support/verification";
+import { seedNetworkLine } from "./support/verification-cycle";
 
 const COPY = {
   fr: { own: frCreatorProfile, brand: frBrandProfile },
@@ -869,15 +870,48 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
   // completes. The networks are done: step 3 reads « faite » from step 4.
   await page.getByRole("button", { name: copy.wizard.next }).click();
   await expect(stepHeading(page, "fr", 4)).toBeFocused();
+  await expect(page).toHaveURL(/\?step=4$/);
   await expect(segment(page, 3)).toHaveAttribute("data-step-state", "done");
   const aud = copy.audience;
   const audience = page.locator('[data-audience-line="instagram"]');
   const share = (label: string) => audience.getByLabel(label);
-  // E03.4-S01: one network at a time, chosen among every line, the main one first.
-  const choice = page.getByRole("group", { name: aud.network });
+  // Replaced assertion (E03.4-S01, cause D107): the choice of one network among the lines gave way to the LIST of the
+  // lines (RG140 to RG142): a row per line, its state in words, « Compte principal » said, the star a mark and never a
+  // control; no field in the list; the row leads to the page of its network, its title focused (RG146).
+  const audienceRow = (code: string) =>
+    page.locator(`li[data-audience-row="${code}"]`);
+  const instagramAudience = audienceRow("instagram");
+  const openAudience = instagramAudience.getByRole("link", {
+    name: aud.row.open.replace("{network}", instagramName),
+  });
+  await expectHead(instagramAudience, [
+    copy.summary.incomplete,
+    copy.networks.primary.label,
+  ]);
+  await expect(instagramAudience.getByRole("button")).toHaveCount(0);
+  await expect(instagramAudience.locator("[data-star-mark] svg")).toHaveCount(
+    1,
+  );
+  await expect(openAudience).toHaveAttribute(
+    "href",
+    /\?step=4&network=instagram$/,
+  );
   await expect(
-    choice.getByRole("radio", { name: instagramName }),
-  ).toBeChecked();
+    page.locator('[data-section="audience"] :is(input, select)'),
+  ).toHaveCount(0);
+  await expectNoAxeAtWidths(page, "my creator profile, step 4 list, fr");
+  await openAudience.click();
+  await expect(page).toHaveURL(/\?step=4&network=instagram$/);
+  const audienceTitle = page.getByRole("heading", {
+    level: 2,
+    name: /^Instagram · camille_cuisine$/,
+  });
+  await expect(audienceTitle).toBeFocused();
+  await expectPageStates(page, [copy.summary.incomplete]);
+  await expect(page.locator("[data-primary-mention]")).toHaveText(
+    copy.networks.primary.label,
+  );
+  await expect(page.getByText(aud.intro)).toBeVisible();
 
   // E03-Q4: the shares are described by the label of the step, which wraps and never shrinks to its icon; the list of
   // countries by its own, since a country is seen by every brand. The short labels keep the whole ones as names.
@@ -938,7 +972,41 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
   await expect(audience.locator("[data-total=ages]")).toHaveText(
     aud.total.replace("{sum, number}", "70"),
   );
+  await expectPageStates(page, [copy.summary.complete]);
   await expectNoAxeAtWidths(page, "my creator profile, step 4, fr");
+
+  // RG147: back to the list by the link, by the step of the column and by the button of the browser, the focus on the
+  // row of the network left; « Précédent » of the wizard leads to step 3, without a network.
+  await page.locator("[data-network-back]").click();
+  await expect(page).toHaveURL(/\?step=4$/);
+  await expect(openAudience).toBeFocused();
+  await expectHead(instagramAudience, [
+    copy.summary.complete,
+    copy.networks.primary.label,
+  ]);
+  await openAudience.click();
+  await expect(audienceTitle).toBeFocused();
+  await columnSteps(page).getByRole("link").nth(3).click();
+  await expect(page).toHaveURL(/\?step=4$/);
+  await expect(openAudience).toBeFocused();
+  await page.goBack();
+  await expect(audienceTitle).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/\?step=4$/);
+  await expect(openAudience).toBeFocused();
+  await openAudience.click();
+  await page.getByRole("button", { name: copy.wizard.previous }).click();
+  await expect(page).toHaveURL(/\?step=3$/);
+  await expect(stepHeading(page, "fr", 3)).toBeFocused();
+  // RG144, RG147: a reload shows the page again, no focus taken at the arrival; an unknown code is the list.
+  await open(page, `${stepPath("fr", 4)}&network=instagram`);
+  await expect(audienceTitle).toBeVisible();
+  await expect(audienceTitle).not.toBeFocused();
+  await expect(page).toHaveURL(/\?step=4&network=instagram$/);
+  await open(page, `${stepPath("fr", 4)}&network=instagram-2`);
+  await expect(stepHeading(page, "fr", 4)).toBeVisible();
+  await expect(page).toHaveURL(/\?step=4$/);
+  await expect(page.locator("[data-network-back]")).toHaveCount(0);
 
   // Step 5: no tariff, costs said to be negotiated; a usage right is in one list only (RG73). The one file picker of
   // the wizard is the portfolio's (visuals of the work, never a photo of the creator).
@@ -1243,6 +1311,42 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
   ).toBeVisible();
   await expect(page).toHaveURL(/\?step=3&network=tiktok$/);
   await expectNoAxeAtWidths(page, "my creator profile, step 3 page, fr");
+
+  // D107 (RG141, RG143): a second account of a network has its own row and its own page at step 4, `tiktok-2`; its
+  // audience, optional, is « Non renseignée », never « À compléter » as the main account's.
+  await withSql((sql) =>
+    seedNetworkLine(sql, accountId, "tiktok", "camille_tt"),
+  );
+  await open(page, stepPath("fr", 4));
+  await expectHead(audienceRow("tiktok").first(), [
+    copy.summary.incomplete,
+    copy.networks.primary.label,
+  ]);
+  await expectHead(audienceRow("tiktok").nth(1), [aud.state.empty]);
+  await expect(audienceRow("tiktok").nth(1).getByRole("link")).toHaveAttribute(
+    "href",
+    /\?step=4&network=tiktok-2$/,
+  );
+  await audienceRow("tiktok").nth(1).getByRole("link").click();
+  await expect(
+    page.getByRole("heading", { level: 2, name: /^TikTok · camille_tt$/ }),
+  ).toBeFocused();
+  await expectPageStates(page, [aud.state.empty]);
+  await expect(page.locator("[data-primary-mention]")).toHaveCount(0);
+
+  // RG150: a missing audience of the main account leads from the review to the page of the main account at step 4, the
+  // entry replaced, the focus on the field.
+  await open(page, `${PATHS.fr}?step=verifier`);
+  await page
+    .locator("[data-publish-missing]")
+    .getByRole("link", { name: new RegExp(copy.required.mainAudienceCountry) })
+    .click();
+  await expect(page).toHaveURL(/\?step=4&network=tiktok$/);
+  await expect(
+    page
+      .locator('[data-audience-line="tiktok"]')
+      .getByLabel(aud.countries.main),
+  ).toBeFocused();
 });
 
 test("a creator in English: step 1 at 375 then 1 440 px, a step left with gaps, then steps 3 to 5, no French left (07 RG112; RUF-AX)", async ({
@@ -1375,8 +1479,18 @@ test("a creator in English: step 1 at 375 then 1 440 px, a step left with gaps, 
   // RUFS-1: no link of the step leads to an address typed.
   await expectNoTypedLink(page);
 
-  // Steps 4 and 5 in English: the audience labels about the audience, the offer without a tariff.
+  // Steps 4 and 5 in English: the audience labels about the audience, the offer without a tariff; step 4 is a list, its
+  // row leading to the page of the network (D107).
   await page.getByRole("button", { name: copy.wizard.next }).click();
+  await page
+    .getByRole("link", {
+      name: copy.audience.row.open.replace(
+        "{network}",
+        COPY.en.brand.reference.network.youtube,
+      ),
+    })
+    .click();
+  await expect(page).toHaveURL(/\?step=4&network=youtube$/);
   const audienceLine = page.locator('[data-audience-line="youtube"]');
   await expect(
     audienceLine.getByLabel(copy.audience.ages.band["25_34"]),

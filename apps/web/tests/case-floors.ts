@@ -27,7 +27,7 @@ export const CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/date-picker-grid.test.ts": 5,
   "tests/creator-audience-view.test.ts": 18,
   "tests/creator-home-view.test.ts": 17,
-  "tests/creator-networks-view.test.ts": 45,
+  "tests/creator-networks-view.test.ts": 46,
   "tests/creator-portfolio-view.test.ts": 36,
   "tests/creator-preview-view.test.ts": 31,
   "tests/creator-profile-view.test.ts": 36,

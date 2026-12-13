@@ -63,7 +63,10 @@ import {
   hubOf,
   type HubRow,
 } from "@/components/verification/verification-hub-view";
-import { GROUP_TITLE_CLASSES } from "./creator-profile-classes";
+import {
+  GROUP_TITLE_CLASSES,
+  PRIMARY_MENTION_CLASSES,
+} from "./creator-profile-classes";
 import {
   areFiguresStale,
   formatFiguresDate,
@@ -101,9 +104,6 @@ const FIGURES_CAPTION_CLASSES =
 // the clock and the plain text. The words say the source on their own, the colour never does it alone.
 const OBSERVED_CAPTION_CLASSES =
   "flex items-center gap-2 text-sm font-semibold text-verified-text";
-// « Compte principal » on the page of the main account: the filled star and the words, read, never a control (Q4).
-const PRIMARY_MENTION_CLASSES =
-  "flex items-center gap-2 text-sm font-semibold text-text-primary";
 
 /** The keyboard of each field: digits for a count, a decimal pad for the engagement, the default for a text. */
 const INPUT_MODES: Readonly<

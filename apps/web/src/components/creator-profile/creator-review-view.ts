@@ -16,8 +16,9 @@ export function mainLineOf(
 }
 
 /**
- * Where a missing field of step 3 leads (D100, RG133): `page`, the page of the main account (else of the first line),
- * its control focused; `list`, the list of the networks; null for every other field, which has no network page.
+ * Where a missing field of steps 3 and 4 leads (D100, RG133; D107, RG150): `page`, the page of the main account (else of
+ * the first line), its control focused; `list`, the list of the networks; null for every other field, which has no
+ * network page.
  */
 export function networkDestinationOfMissing(
   code: RequiredCode,
@@ -29,6 +30,9 @@ export function networkDestinationOfMissing(
     case "figuresDate":
     // RUH-12 (B §7): « obtenez le code d'un de vos réseaux », on the page of the main account
     case "accountVerified":
+    // RUH-R6c (D107, RG150): the audience of the main account, on its page of step 4
+    case "mainAudienceCountry":
+    case "mainAudienceShare":
       return "page";
     case "networkLines":
     case "primaryAccount":

@@ -459,7 +459,13 @@
   },
   "audience": {
     "intro": "Ces pourcentages décrivent votre audience, pas vous. Vos pourcentages exacts ne sont communiqués aux marques qu'une fois la mise en relation ouverte. Ce qui manque pour atteindre 100 % s'affiche comme « autres » : INFLUXX ne complète jamais à votre place.",
-    "network": "Réseau",
+    "state": {
+      "empty": "Non renseignée",
+      "emptyTip": "Facultative pour ce compte : seule l'audience du compte principal est demandée."
+    },
+    "row": {
+      "open": "Ouvrir l'audience {network}"
+    },
     "noLines": "Ajoutez d'abord un réseau à l'étape 3 : l'audience se renseigne réseau par réseau.",
     "noLinesLink": "Aller à l'étape 3",
     "remainder": "Autres : {share, number} %",
