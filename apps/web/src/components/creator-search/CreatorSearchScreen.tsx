@@ -59,16 +59,16 @@ import {
   SEARCH_CONTEXT_CLASSES,
   SEARCH_COUNT_CLASSES,
   SEARCH_FOCUS_TARGET_CLASSES,
-  SEARCH_GRID_CLASSES,
   SEARCH_HEART_ICON_CLASSES,
   SEARCH_INLINE_FIELD_CLASSES,
   SEARCH_REQUEST_HEAD_CLASSES,
   SEARCH_RESULT_CLASSES,
   SEARCH_RESULTS_CELL_CLASSES,
+  SEARCH_RESULTS_GRID_CLASSES,
   SEARCH_RESULTS_SECTION_CLASSES,
+  SEARCH_RESULTS_SKELETON_CLASSES,
   SEARCH_SCREEN_CLASSES,
   SEARCH_SELECTION_LINK_CLASSES,
-  SEARCH_SKELETON_CLASSES,
   SEARCH_SORT_EXPLAIN_CLASSES,
   SEARCH_SORT_EXPLAIN_TEXT_CLASSES,
   SEARCH_VIGILANCE_CLASSES,
@@ -666,7 +666,7 @@ function Body({
           count={SKELETON_COUNT}
           label={t("results.loading")}
           data-state="loading"
-          className={SEARCH_SKELETON_CLASSES}
+          className={SEARCH_RESULTS_SKELETON_CLASSES}
         />
       );
     case "closed":
@@ -836,7 +836,10 @@ function Results({
   }
   return (
     <>
-      <ul aria-label={t("results.title")} className={SEARCH_GRID_CLASSES}>
+      <ul
+        aria-label={t("results.title")}
+        className={SEARCH_RESULTS_GRID_CLASSES}
+      >
         {screen.cards.map((card) => (
           <li key={card.creator.alias} data-search-card={card.creator.alias}>
             <ResultCard

@@ -10,11 +10,12 @@ export const SEARCH_PAGE_CLASSES = PROFILE_PAGE_CLASSES;
 
 /**
  * The page of the search (E02 §2, jalons/ruh line 03): the frame, and below 1 024 px the room of the bar « Ma
- * sélection » fixed over the bottom bar (`--size-mobile-space-search`, 3,75 rem).
+ * sélection » fixed over the bottom bar (`--size-mobile-space-search`, 3,75 rem). From 1 440 px it takes the whole width
+ * beside the column, past `--container-max` (founder, R5a: accepted deviation from the mockup, 06b §7).
  */
 export const SEARCH_SCREEN_CLASSES = cn(
   SEARCH_PAGE_CLASSES,
-  "max-lg:pb-(--size-mobile-space-search)",
+  "max-lg:pb-(--size-mobile-space-search) 2xl:max-w-none",
 );
 
 /** Zones 3 to 5 of E02 §2: the band of the result, the grid, the foot, 24 px apart. */
@@ -68,6 +69,12 @@ export const SEARCH_COUNT_CLASSES =
 export const SEARCH_GRID_CLASSES =
   "m-0 grid list-none grid-cols-(--grid-photo-cards) gap-x-5 gap-y-6 p-0";
 
+/** The grid of the results of the search alone: four columns from 1 440 px (R5a); a selection keeps the grid above. */
+export const SEARCH_RESULTS_GRID_CLASSES = cn(
+  SEARCH_GRID_CLASSES,
+  "2xl:grid-cols-4",
+);
+
 /** A result: its photo card, then the note of vigilance under it, whole (B Q5). */
 export const SEARCH_RESULT_CLASSES = [
   "flex min-w-0 flex-col gap-2",
@@ -89,6 +96,12 @@ export const SEARCH_VIGILANCE_ICON_CLASSES =
 /** The six skeletons of a page being read (C09, F0 Q4): the stack of C09 laid in the grid of the cards. */
 export const SEARCH_SKELETON_CLASSES =
   "[&>[aria-hidden]]:grid [&>[aria-hidden]]:grid-cols-(--grid-photo-cards) [&>[aria-hidden]]:gap-x-5 [&>[aria-hidden]]:gap-y-6";
+
+/** The skeletons of the search, in the grid of its results (R5a). */
+export const SEARCH_RESULTS_SKELETON_CLASSES = [
+  SEARCH_SKELETON_CLASSES,
+  "2xl:[&>[aria-hidden]]:grid-cols-4",
+].join(" ");
 
 /** The widenings of the state below the threshold (S33, S34): side by side where they fit. */
 export const SEARCH_WIDENINGS_CLASSES = "flex flex-wrap items-center gap-3";

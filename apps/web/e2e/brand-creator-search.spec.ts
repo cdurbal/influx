@@ -340,6 +340,83 @@ test("L3F-E1: the results come as cards with their reasons, the sort and the cri
   });
 });
 
+/** The columns a grid draws: the tracks of its computed template. */
+function columnsOf(grid: Locator): Promise<number> {
+  return grid.evaluate(
+    (node) => getComputedStyle(node).gridTemplateColumns.split(" ").length,
+  );
+}
+
+test("RUH-R5a: the search takes the whole width beside the column, four results a row from 1 440 px, unchanged below (founder, accepted deviation from the mockup), in English", async ({
+  page,
+}) => {
+  const copy = enCreatorSearch;
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await seedSearchableCreators(SIX);
+  await withSearchSwitch("open", async () => {
+    await signedInBrand(page, "en");
+    // the search is held: the loading state is drawn in the grid of the results
+    let release = () => {};
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const isSearch = (url: URL) => url.pathname.endsWith("/v1/creator-search");
+    await page.route(isSearch, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await open(page, `/en/creators?F6=${SEARCH_COUNTRY}`);
+    const main = page.locator("main");
+    const skeletons = main.locator('[data-state="loading"] > [aria-hidden]');
+    await expect(skeletons).toBeAttached();
+    expect(await columnsOf(skeletons)).toBe(4);
+    release();
+    const cards = main.locator("[data-search-card]");
+    await expect(cards).toHaveCount(6);
+    await page.unroute(isSearch);
+
+    const grid = main.getByRole("list", { name: copy.results.title });
+    const bar = main.getByRole("group", { name: copy.filters.title });
+    /** What is left at the right of the content of an element (its padding box bleeds for the focus ring). */
+    const rightOf = (target: Locator) =>
+      target.evaluate((node) =>
+        Math.round(
+          document.documentElement.clientWidth -
+            node.getBoundingClientRect().right +
+            parseFloat(getComputedStyle(node).paddingRight),
+        ),
+      );
+    const sideways = () =>
+      page.evaluate(
+        () =>
+          document.documentElement.scrollWidth >
+          document.documentElement.clientWidth,
+      );
+    for (const [width, columns] of [
+      [1920, 4],
+      [1440, 4],
+      [1439, 3],
+      [375, 1],
+    ] as const) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect.poll(() => columnsOf(grid), `${width} px`).toBe(columns);
+      expect(await sideways(), `${width} px: no sideways scroll`).toBe(false);
+      // a card holds in its column
+      expect(
+        await cards.evaluateAll((nodes) =>
+          nodes.filter((node) => node.scrollWidth > node.clientWidth),
+        ),
+        `${width} px: nothing spills out of a card`,
+      ).toEqual([]);
+      if (width >= 1440) {
+        // the page gutter alone at the right (48 px at these widths), for the grid and for the bar of the criteria
+        expect(await rightOf(grid), `${width} px: the grid`).toBe(48);
+        expect(await rightOf(bar), `${width} px: the bar`).toBe(48);
+      }
+    }
+  });
+});
+
 /** The second audience country of the journey of RUH-R4b (none of the other files uses it). */
 const OTHER_COUNTRY = "BV";
 
