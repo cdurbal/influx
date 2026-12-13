@@ -176,6 +176,8 @@ bloquant.
 
 *Amendé par `RUH-00` (D101, 2026-12-10) : une seule exception, **l'icône de la carte de recherche** (D88, `17` §4.4) : le badge y est une icône dont le **nom accessible** dit le niveau, le réseau et la date (libellés de RG10 mot pour mot, clés `verif.badge.*` gelées) ; partout ailleurs (profil anonyme, tableau de comparaison, aperçu du créateur, conversation, e-mail) le badge est écrit en texte, daté, avec la mention de RG10 pour l'audience. L'icône seule, sans nom accessible daté, reste un défaut bloquant.*
 
+*Amendé à la clôture de RUH (ordres du fondateur ; R1, `e95befa5` ; D107) : sur les fiches, le badge s'écrit en **deux mots** (« Compte vérifié », « Audience vérifiée ») et sa date, avec la phrase datée de RG10 mot pour mot, se lit dans l'**infobulle** du badge (survol, focus, description toujours lue). L'icône « Profil vérifié » de la carte et de la tête de fiche (D102) ne porte plus la date dans son nom : le badge daté est celui de la ligne. Libellés courts à la porte D34 (`21` §8).*
+
 **RG5** — Pour le niveau « Audience vérifiée », le badge affiche également **le réseau** et **la
 source du constat**. Un badge qui ne dit pas d'où vient le chiffre ne se défend pas.
 
@@ -210,6 +212,8 @@ fondateur et relire par un juriste avant tout affichage — **Q1**) :
 La mention « INFLUXX ne se prononce pas sur l'authenticité des abonnés » est **la contrepartie exacte
 de l'absence d'outil de détection**. Elle n'est ni négociable, ni déplaçable dans une page d'aide,
 tant que **Q3** n'est pas tranchée.
+
+*Amendé à la clôture de RUH (R1, `e95befa5`, D107, ordres du fondateur) : sur les fiches et « Mes réseaux », la phrase datée de RG10, mot pour mot (clés `verif.badge.*` gelées), dont la mention d'authenticité, se lit dans l'**infobulle** du badge et non plus en texte toujours visible. À relire par le juriste (D34) et `expert-conformite-rgpd` avant `production` (`21` §8).*
 
 ### B — Les trois niveaux, et ce que chacun débloque
 

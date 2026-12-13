@@ -96,6 +96,8 @@ Amendé :
 2. **Plancher** : section E15.1-S14 présente **à deux lignes au moins**, absente sinon — une carte servie porte 2 à 4
    raisons (`C/creator-search.ts:190`) ; une seule ligne montrerait une carte qui n'existe pas (RG104).
 
+*Amendé à la clôture (R1, `e95befa5`, ordre du fondateur : « la maquette fait foi ») : l'ordre des sections et des raisons de ce §7 est remplacé par celui de `proto-apercu`.*
+
 ## 8. Notes
 - RG16 déplacée à l'approbation (P G5, mécanisme : A) : tout profil publié a au moins un « Compte vérifié » ;
   `account_verified` (F17, palier 3, raison) devient peu discriminant. Aucune règle changée à RUH ; matière de D11.

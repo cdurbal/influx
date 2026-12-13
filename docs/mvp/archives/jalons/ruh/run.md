@@ -64,4 +64,7 @@
 | R6e | recette-fondateur-6.md | fix | opus | high | dev-react-node | fait | Une section par ligne (networkParamOf), rangs Compte/Audience, badges courts D34 en infobulle, Modifier→?step=3|4&network&from ; gel sans Modifier ; visuel à F1 |
 | R7c | recette-fondateur-7.md | fix | opus | high | dev-react-node | fait | Publiée : nom, secteur, accroche, présentation proposés en place, marqués (1 infobulle) ; retrait absent ; créateur : valeurs validées (test base) |
 | F1 | F1.md | fondateur | — | — | fondateur | fait | 2026-12-13 « je valide tout » : F1-reponses.md ; visuel (b), écarts causés par ses ordres accordés |
-| C | cloture.md | cloture | sonnet | medium | testeur | à faire | |
+| C | cloture.md | cloture | sonnet | medium | testeur | fait | RUH clos 2026-12-14 ; budget e2e dépassé (+54 s bruts) et CA par CA non établis : reliquat ; I-4 au corps du commit |
+
+## Mesures de clôture (C, 2026-12-14)
+`pnpm check` vert (4 188 tests base) ; `pnpm test:e2e` 363/363 ; `E2E_VISUAL=app` 75/75 à deux passes après recalage ; CI verte (49166815433) ; budget e2e **+54 s bruts, +82 s corrigés** pour +29 s. Détail : `annexe.md` § Clôture.

@@ -202,3 +202,50 @@ par le fondateur ; RUHS-2 couvert par l'attestation de clôture ; RUHS-3 transmi
 - **RUHS-4** (plus tard) Politiques cumulées sur `verification_requests` (0344 l. 196-203 `WITH CHECK`, 0223 l. 223-227 `USING draft`) : `influx_maintenance_definer` peut passer une audience `draft` à `pending` ou `closed` ; aucun code ne le fait ; garde dans `prepare_request()` ou rôle propriétaire dédié, plus une assertion de fin (XS).
 - **RUHS-5** (plus tard, à confirmer par `testeur`) 0344 l. 650-656, 888-896 : une audience déjà `pending` sur une ligne au badge `to_refresh` serait masquée puis close sans agent si une nouvelle propriété s'ouvre et échoue (0222 l. 546 ne refuse que `active`) ; intégrité, aucune fuite (S).
 - **RUHS-6** (plus tard) `192e1b84` (`apps/api/scripts/fake-profiles/fill-missing-images.ts`) remplace des images approuvées de comptes non semés sans ligne de registre ; gardes `staging` présentes ; jamais ailleurs ; hors attestation.
+
+## Relecture avant clôture
+`expert-cybersecurite`, 2026-12-13, sur `755a587a..aa063b8c` : **aucun bloquant, rien à corriger dans le jalon, pas de veto ;
+RUHS-1 levée** (`fec2f947`). Quatre constats : **RUHS-7** I-4 des commits `fec2f947`, `f39d8e3b`, `aeb727e2`, `51808b5d`,
+`51b43262` : soldé par l'attestation de clôture ; **RUHS-8** (plus tard) filtre `awaits_ownership` de `readEntryView` sans test
+direct ; **RUHS-9** (plus tard) caractères `\p{Cf}` non refusés dans l'accroche et la présentation, l'alerte RG19 peut les
+manquer ; **RUHS-10** (plus tard) date du badge marque servie aux créateurs à la milliseconde.
+
+## Clôture
+Ligne C, 2026-12-14. Tables : `tables.md` (écran → commit → spec, `CA` → test, `EC`).
+
+### Critère de fin, case par case
+| Case | État | Preuve |
+|---|---|---|
+| 6 écrans et page §10, FR et EN | tenue | `tables.md` §1 |
+| Anonymat rejoué | tenue | RUH-T2, `t1-anonymisation`, TM11 dans `pnpm check` et `pnpm test:e2e` ; F1 « je valide tout » |
+| Recherche à sélection au clavier | tenue | RUH-T6 (`1d779638`), e2e vert ; F1 |
+| Aucun montant | tenue | RUH-T7 (`support/no-price.ts`), T16, verts |
+| Serveur inchangé | tenue avec ses exceptions | hors exceptions de l'invariant 2 (09c, 10, 11, D103, D105, D106) et RUHS-1 (`fec2f947`, `0345`) : RUH-T3 vert |
+| Demande groupée | tenue | RUH-T8 (base), T9 (e2e) ; F1 |
+| Réseaux en pages | tenue | RUR-T1 à T6 ; F1 |
+| Parcours `staging` | tenue | F1, 2026-12-13, `F1-reponses.md` |
+| `CA` nommés par un test | **partielle** | `tables.md` §2 : 2 sur 91 nommés ; reliquat avant production |
+| N1 à N3 ; `E2E_VISUAL=app` | couples existants recalés ; 12 états sans couple | `06b` §7 (F1 Q3, Q8 b) ; passes ci-dessous |
+| axe 0, `pnpm check`, `pnpm test:e2e`, budget | verts ; **budget dépassé** | mesures ci-dessous |
+| Vitrine, RUH-T1 | tenue | `vitrine-unchanged`, `frozen-keys` verts |
+| Modules supprimés, reliquat | tenue | `tables.md` §1 ; `21` §8 |
+| Revue soldée, I-4 | tenue | § Revue, § Relecture ; corps du commit de clôture, `check-security-review.ts` |
+
+### Mesures
+- `pnpm check` (2026-12-13) : vert ; 4 188 tests base (166 fichiers), unitaires : domain 217, contracts 194, test-kit 313,
+  backoffice 546, web 1 631, api 2 138 ; `test:artifacts` vert.
+- `pnpm test:e2e` (pile Supabase locale) : **363/363** (13,5 min), planchers tenus.
+- CI : run 49166815433 (`aa063b8c`), vert.
+- **Budget e2e (CI)**, durées cumulées des 3 éclats lues des journaux, run 49166815433 contre le run de clôture de RUG
+  48582519751 ; bruit (specs non touchées) × 0,863 : total 746,8 s (351 parcours) → 726,3 s (359). Specs touchées :
+  **+54 s bruts, +82 s corrigés** (`brand-creator-search` +23,1, `brand-creator-shortlists` +19,1, `brand-profile` +16,9,
+  `creator-profile` +16,7, `creator-portfolio` +6,9, `creator-campaigns` +5,7, `state-board` −9,9, autres +3,6), pour
+  **+29 s à la fiche** (invariant 18), et environ +21 s déclarés par les lignes `fix` et R6c à R6e ; R1 à R5 et R7 sans budget.
+  Tenu à la revue R (+17 s) ; le dépassement vient des lignes postérieures. **Entérinement écrit du fondateur à donner.**
+  `brand-profile` et `creator-profile` portent aussi des parcours des recettes (D106, D107).
+- **Intermittents non corrigés** : `brand-profile.spec.ts:1111` (course d'adresse `?step=1`), `verification-creator.spec.ts:916`,
+  `backoffice.spec.ts:1409`, `member-shell.spec.ts:1191`.
+- **`E2E_VISUAL=app`** : première passe 54/75, 21 couples rouges ; 20 recalés par cause (77 écarts en 8 causes, `RUH_CAUSES`,
+  `06b` §7 ; couples E03.3 rendus exécutables sur la liste de D100), puis **75/75 à deux passes consécutives** (2026-12-14). Le
+  21e, `E08.2:fiche`, rouge une fois et vert aux trois passes suivantes sans changement : le rouge isolé (~4,81 px) déjà connu de RUG.
+  `E20.1:hub`, cité à F1, n'est pas rouge. 12 états de RUH sans couple (`06b` §7).

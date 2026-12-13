@@ -1207,7 +1207,7 @@
 
 ## D101 — Lot 3bis, jalon RUH : recherche, profil anonyme, sélections, aperçu du créateur, demande groupée
 
-**Sujet** : arbitrages du jalon RUH (six écrans E02.1, E02b.1, E09.1 à E09.3, E15.1, la page `/createurs/demande-de-selection`, composants C54 et C55), plus deux extensions du fondateur : la demande groupée (F0 Q12) et les réseaux en pages (D100, F0 Q13). Spécifications amendées par le commit `docs(mvp): specifications amended for RUH (D101)` ; réponses des arbitres : `jalons/ruh/modele-po.md`, `modele-matching.md`, `modele-archi.md`, `modele-ux.md`, `modele-secu.md`
+**Sujet** : arbitrages du jalon RUH (six écrans E02.1, E02b.1, E09.1 à E09.3, E15.1, la page `/createurs/demande-de-selection`, composants C54 et C55), plus deux extensions du fondateur : la demande groupée (F0 Q12) et les réseaux en pages (D100, F0 Q13). Spécifications amendées par le commit `docs(mvp): specifications amended for RUH (D101)` ; réponses des arbitres : `archives/jalons/ruh/modele-po.md`, `modele-matching.md`, `modele-archi.md`, `modele-ux.md`, `modele-secu.md`
 
 **Arbitre** : fondateur (F0) ; règles : `product-owner` ; tranches, libellés, badge de photo : `expert-matching` ; mécanique : `architecte` ; formes : `expert-ux` ; sécurité : `expert-cybersecurite` (aucun veto)
 
@@ -1232,12 +1232,12 @@
 
 **Sujet** : trois écarts de forme de D101 (2) que le fondateur annule pour revenir aux maquettes `proto-recherche`, `proto-profil-anonyme`, `proto-selections` et `proto-apercu` : l'icône « Profil vérifié » à côté de l'alias (E02.1-S24, E02b.1-S03, E09.2-S12, E15.1-S08, X2), la pastille « 93 » tirée de l'alias et « Sur INFLUXX depuis » (E02b.1-S17, E02b-Q5). Le gris du décor inerte (`text-disabled`, ligne 09) relève du même choix et n'est pas repris ici ; « Proposé car » reste comme M (non coché)
 
-**Arbitre** : fondateur ; forme servie de l'ancienneté : `architecte` (`jalons/ruh/modele-anciennete.md`, A2) ; anonymat de la pastille et granularité : `expert-cybersecurite` (`jalons/ruh/modele-secu-anciennete.md`, S2, accord sous conditions, aucun veto)
+**Arbitre** : fondateur ; forme servie de l'ancienneté : `architecte` (`archives/jalons/ruh/modele-anciennete.md`, A2) ; anonymat de la pastille et granularité : `expert-cybersecurite` (`archives/jalons/ruh/modele-secu-anciennete.md`, S2, accord sous conditions, aucun veto)
 
 **Statut** : **Tranchée le 2026-12-11** (fondateur, mot pour mot : « oui je veux à l'identique », puis, aux quatre écarts proposés, trois cochés : « Gris du décor, Badge et libellé, Pastille « 93 » » ; après l'arrêt `decision` de la première tentative de RUH-09b : badge = icône et « Profil vérifié » (EN « Verified profile ») qui **s'ajoutent**, badges datés des réseaux et leurs dates **gardés** ; pastille tirée des deux premiers caractères de l'alias ; « Sur INFLUXX depuis » depuis le champ servi `firstPublishedMonth`)
 
 **Énoncé** :
-(1) **Badge** : l'icône `badge-check` de la maquette, nommée « Profil vérifié » puis le badge daté de la ligne principale sur lequel elle repose (`08` RG4 : aucune vérification dite sans sa date), s'ajoute à côté de l'alias sur la carte photo (C31, recherche et sélection), sous le titre du profil (E02b.1-S03) et de l'aperçu (E15.1-S08) ; elle n'apparaît que si la ligne principale porte un badge (un badge d'un autre réseau n'est pas celui de la carte, `07` RG53). Les badges datés de chaque réseau, la mention RG10 (« INFLUXX ne se prononce pas sur l'authenticité des abonnés ») et `verif.advertiser.disclaimer` restent visibles ; le tableau C54 garde son badge texte daté. Aucun texte réglementaire n'est réécrit : les textes gelés de RUI (« la date s'affiche à côté du badge ») restent vrais
+(1) **Badge** : l'icône `badge-check` de la maquette, nommée « Profil vérifié » (amendé à la clôture, R1, ordre du fondateur : la date ne fait plus partie du nom ; les badges des réseaux s'écrivent en deux mots, leur date en infobulle, `08` RG4), s'ajoute à côté de l'alias sur la carte photo (C31, recherche et sélection), sous le titre du profil (E02b.1-S03) et de l'aperçu (E15.1-S08) ; elle n'apparaît que si la ligne principale porte un badge (un badge d'un autre réseau n'est pas celui de la carte, `07` RG53). Les badges datés de chaque réseau, la mention RG10 (« INFLUXX ne se prononce pas sur l'authenticité des abonnés ») et `verif.advertiser.disclaimer` restent visibles ; le tableau C54 garde son badge texte daté. Aucun texte réglementaire n'est réécrit : les textes gelés de RUI (« la date s'affiche à côté du badge ») restent vrais
 (2) **Pastille** : les deux premiers caractères de l'alias servi, `span aria-hidden="true"`, texte seul (ni `img`, `alt`, `title`, `role`, `data-*`), sur la plaque ronde de C33 à 48 px, fond uni `surface-active` (jamais le dégradé `data-1` de la maquette, RU-07), un aspect égal pour tout profil ; une par page, dans la ligne « qui » en tête d'E02b et d'E15 ; jamais sur C31, C54, E09, ni au backoffice (S2 §4). `17` §7.1 règle 2 amendée ; RUH-T2 réécrite : seule la pastille de la tête répète l'alias
 (3) **Ancienneté** : « Sur INFLUXX depuis {mois année} » (EN « On INFLUXX since {month year} »), du seul champ servi `firstPublishedMonth` (`YYYY-MM`, mois UTC de `published_at`, RUH-09c), formaté en UTC dans un `time datetime="YYYY-MM"` ; jamais un jour, une durée ni une date d'inscription ; en tête d'E02b et d'E15 seules, jamais sur C31 ni C54, ni facette, tri, raison, adresse, stockage ou `data-*` (S2 SA-1 à SA-4)
 (4) **Clés neuves, non gelées** : `cs:profile.verified`, `cs:profile.onInfluxxSince` ; aucune clé gelée de RUH-T1 n'est modifiée
@@ -1254,14 +1254,14 @@
 
 **Arbitre** : fondateur (la demande) ; règles, forme du total, contrat : `product-owner` (ligne R3a, grille `matching-spec` A2, A5, A8, A9) ; `expert-cybersecurite` relit à la clôture (C)
 
-**Statut** : **Tranchée le 2026-12-12** (fondateur, `jalons/ruh/recette-fondateur-3.md`, mot pour mot : « Le nombre de pages doit être indiqué lorsqu'on navigue en bas de la recherche et on doit pouvoir atteindre facilement les pages lointaines sans cliquer indéfiniment sur « page suivante » », « on doit pouvoir sélectionner plusieurs thématiques à la fois » ; la forme sûre du total, « à trancher sans la renvoyer au fondateur », par R3a)
+**Statut** : **Tranchée le 2026-12-12** (fondateur, `archives/jalons/ruh/recette-fondateur-3.md`, mot pour mot : « Le nombre de pages doit être indiqué lorsqu'on navigue en bas de la recherche et on doit pouvoir atteindre facilement les pages lointaines sans cliquer indéfiniment sur « page suivante » », « on doit pouvoir sélectionner plusieurs thématiques à la fois » ; la forme sûre du total, « à trancher sans la renvoyer au fondateur », par R3a)
 
 **Énoncé** :
 (1) **Thématiques multiples** : F1 se choisit à plusieurs, OU entre les valeurs (`10` RG17) ; la thématique principale du créateur reste unique (`07`) ; l'entrée lit une liste de 1 à 20 codes distincts ou un code seul (la forme d'avant), l'adresse `F1=a,b` comme F3 et `F1=a` d'avant ; la vue commerciale identifiée et le pré-remplissage gardent un code jusqu'au Lot 5, le moteur lisant les deux formes (RG71)
 (2) **Nombre de pages** : `pageCount` = `least(max_pages, ceil(compte / page_size))`, calculé par la porte de la base, servi dans l'état `results` seul, champ additif (D93) ; « Page {page} sur {total} », tous les numéros, saut direct ; chaque page reste une recherche du seau et du journal
 (3) **Forme sûre, jamais un compte** : aucun total ni compte servi ou affiché, la tranche reste le seul décompte (RG59) ; plafonné, `pageCount` ne dit rien au-delà des 60 servis (il vaut `max_pages` dès 49 aux valeurs de départ), ni des exclusions silencieuses (RG31) ; en deçà, il ne dit que ce que la liste servie montre déjà (49 = tranche 25-49 et 5 pages = la carte unique de la page 5) ; écartés : total exact, pages tirées de la tranche, `pageCount` masqué au bord
 (4) **Seuil k intact** : `k_anonymity_threshold` (RG57) et les seuils de D38 (30, 5 par thématique) inchangés ; sous k, ni tranche ni nombre de pages (CA35) ; le OU élargit, sans nouvelle attaque (celle du OU existe pour F3, F4, F8, F11, F17)
-(5) **Réalisation** : R3d, F1 en liste (contrat, base, adresse, cases à cocher ; une migration de `check_creator_search_filters` et `creator_candidates` ; lecture de la file 9 dans `team-selection-view.ts`, seul fichier de `apps/backoffice/src`) ; R3e, `pageCount` (une migration de `search_creators`, contrat, API, `ResultsPager`) ; détail : `jalons/ruh/recette-fondateur-3.md` § Arbitrage R3a
+(5) **Réalisation** : R3d, F1 en liste (contrat, base, adresse, cases à cocher ; une migration de `check_creator_search_filters` et `creator_candidates` ; lecture de la file 9 dans `team-selection-view.ts`, seul fichier de `apps/backoffice/src`) ; R3e, `pageCount` (une migration de `search_creators`, contrat, API, `ResultsPager`) ; détail : `archives/jalons/ruh/recette-fondateur-3.md` § Arbitrage R3a
 
 **Ce qui reste ouvert** : le choix multiple dans l'écran de l'agent (Lot 5) ; relecture `expert-cybersecurite` de (3) à la clôture de RUH et I-4 des commits R3d et R3e
 
@@ -1271,7 +1271,7 @@
 
 ## D104 — Lot 3bis, jalon RUH : le survol réel du pointeur dans les deux fronts, sans média query
 
-**Sujet** : Tailwind v4 enveloppe `hover:`, `group-hover:`, `peer-hover:` et leurs composés dans `@media (hover: hover)` ; un poste tactile manié à la souris qui déclare `hover: none` (Surface du fondateur, Brave : `hover: none`, `any-hover: none`, `pointer: coarse`) ne voit aucun survol de l'application ; Chromium sans tête de la CI déclare `hover: hover` et ne le voit pas (`jalons/ruh/recette-fondateur-3b.md`, constat B bis)
+**Sujet** : Tailwind v4 enveloppe `hover:`, `group-hover:`, `peer-hover:` et leurs composés dans `@media (hover: hover)` ; un poste tactile manié à la souris qui déclare `hover: none` (Surface du fondateur, Brave : `hover: none`, `any-hover: none`, `pointer: coarse`) ne voit aucun survol de l'application ; Chromium sans tête de la CI déclare `hover: hover` et ne le voit pas (`archives/jalons/ruh/recette-fondateur-3b.md`, constat B bis)
 
 **Arbitre** : fondateur (accord du 2026-12-12 : « traiter aussi le survol global de l'application ») ; technique : `architecte` (ligne R3i)
 
@@ -1283,7 +1283,7 @@
 (3) **Vitrine comprise** (une feuille par front) : sur un écran tactile, l'agrandissement des visuels et les effets de lien suivent le toucher ; `vitrine-unchanged` et `vitrine-*.json` intacts
 (4) **Carte photo** : `[:hover>&]` de R3h gardé (local, équivalent) ; EC-R3h-1 accepté : au téléphone, flèches invisibles au repos, nommées, visibles au focus clavier et après un toucher, un toucher fait ce que dit leur nom ; le glissement reste le geste principal
 (5) **Écartées** : survol local par composant (≈ 95 classes dans 42 fichiers, jumeaux du backoffice, tout `hover:` futur retombe dans la média query) ; `any-hover: hover` (le poste du fondateur déclare `any-hover: none`) ; variante limitée aux espaces connectés (règles multiples et compositions non vérifiées) ; ligne dans `packages/ui/src/styles/tokens.css` (feuille des seuls tokens)
-(6) **Réalisation** : R3j ; la garde des seuils du backoffice admet la seule variante `hover`, de ce texte exact, dans son `globals.css` ; une garde compile les deux feuilles ; un e2e en contexte `hasTouch` voit un survol ; détail : `jalons/ruh/recette-fondateur-3b.md` § Arbitrage R3i
+(6) **Réalisation** : R3j ; la garde des seuils du backoffice admet la seule variante `hover`, de ce texte exact, dans son `globals.css` ; une garde compile les deux feuilles ; un e2e en contexte `hasTouch` voit un survol ; détail : `archives/jalons/ruh/recette-fondateur-3b.md` § Arbitrage R3i
 
 **Réversibilité** : retirer les deux lignes et la garde ; aucune donnée, route ni token
 
@@ -1293,7 +1293,7 @@
 
 ## D105 — Lot 3bis, jalon RUH : recette n° 4, pays d'audience multiples et toutes les langues de publication
 
-**Sujet** : deux retours de la recette n° 4 du fondateur : choisir autant de pays d'audience que nécessaire dans la recherche de créateurs, et pouvoir indiquer toutes les langues de publication, « pas seulement anglais et français » (`jalons/ruh/recette-fondateur-4.md`)
+**Sujet** : deux retours de la recette n° 4 du fondateur : choisir autant de pays d'audience que nécessaire dans la recherche de créateurs, et pouvoir indiquer toutes les langues de publication, « pas seulement anglais et français » (`archives/jalons/ruh/recette-fondateur-4.md`)
 
 **Arbitre** : fondateur (la demande) ; périmètre, règles, contrat, anonymat : `product-owner` (ligne R4a, grille `matching-spec`) ; `expert-cybersecurite` relit à la clôture (C)
 
@@ -1307,7 +1307,7 @@
 (3) **Anonymat** : liste de choix fixe, jamais tirée des profils présents (pas d'oracle, comme `10` RG15) ; seuil k (RG57) et seuils de D38 inchangés ; le OU élargit, sous k `too_narrow` à l'octet près ; une langue rare servie sur un profil l'était déjà (couche A, 5 au plus) ; aucun champ neuf sur la carte ni sur le profil
 (4) **Forme** : pays et langues par le sélecteur à étiquettes (`TagPicker`, celui des « Pays visés » de la campagne), 20 au plus ; un critère actif par pays et par langue ; aucune pastille ajoutée à la barre (maquette : trois pastilles et « Filtres »)
 (5) **Inchangé** : langues de l'interface FR et EN (`is_ui_language`, D26), langue préférée du compte, langues de travail de la marque
-(6) **Réalisation** : R4b, F6 en liste (contrat, migration `0348` de `check_creator_search_filters` et `creator_candidates`, adresse, dialogue, file 9 dans `team-selection-view.ts`) ; R4c, `publicationLanguages` (requête des références, contrat, dialogue) et noms des langues dans quatre vues du backoffice ; détail : `jalons/ruh/recette-fondateur-4.md` § Arbitrage R4a
+(6) **Réalisation** : R4b, F6 en liste (contrat, migration `0348` de `check_creator_search_filters` et `creator_candidates`, adresse, dialogue, file 9 dans `team-selection-view.ts`) ; R4c, `publicationLanguages` (requête des références, contrat, dialogue) et noms des langues dans quatre vues du backoffice ; détail : `archives/jalons/ruh/recette-fondateur-4.md` § Arbitrage R4a
 
 **Ce qui reste ouvert** : le choix multiple et le catalogue complet des langues dans l'écran identifié de l'agent (15 langues fixes, Lot 5) ; relecture `expert-cybersecurite` de (3) à la clôture de RUH et I-4 des commits R4b et R4c
 
@@ -1317,7 +1317,7 @@
 
 ## D106 — Lot 3bis, jalon RUH : accroche de la marque et année « sur INFLUXX depuis »
 
-**Sujet** : la page de la marque et son aperçu suivent la maquette `proto-marque.html` (R4d, R4e) ; deux de ses données n'existaient pas : l'accroche sous le nom et l'année « sur INFLUXX depuis » (`jalons/ruh/recette-fondateur-4b.md`, F-R4d-1, F-R4d-2)
+**Sujet** : la page de la marque et son aperçu suivent la maquette `proto-marque.html` (R4d, R4e) ; deux de ses données n'existaient pas : l'accroche sous le nom et l'année « sur INFLUXX depuis » (`archives/jalons/ruh/recette-fondateur-4b.md`, F-R4d-1, F-R4d-2)
 
 **Arbitre** : fondateur (la demande) ; règles et périmètre : `product-owner` (ligne R4f), mécanique selon la grille `architecte` dans le même rapport ; `expert-cybersecurite` relit à la clôture (C)
 
@@ -1329,7 +1329,7 @@
 (3) **Affichage** : tête de la page de la marque (`BrandHero`, C68, propriété `tagline?`), donc aperçu de la marque et page vue par un créateur ; aperçu vivant de l'étape 1 et lignes de « Mon profil de marque » ; absente si vide ; nulle part ailleurs
 (4) **Année** : clé additive `firstPublishedYear` de la vue publique (`campaignBrandViewSchema`), année UTC de `first_published_at` calculée en SQL, jamais le jour, le mois ni l'instant, `null` si jamais publié ; « depuis » = la première publication, comme D102 pour le créateur, jamais l'inscription du compte ; case « sur INFLUXX depuis » d'« En bref », en chiffres bruts ; `06` RG24 tient (ni note ni compteur)
 (5) **Jamais** : vers Brevo ni Apollo (`06` RG79, lecture des attributs inchangée, aucun droit à `influx_leads_definer`), dans un e-mail (le nom du champ seulement), dans un journal (D60) ; export RGPD : l'accroche y figure ; effacement : vidée
-(6) **Réalisation** : R4g, migration `0349` (colonne, contraintes, code modéré, huit fonctions recopiées de leur dernière version, droits de colonne), contrats (`brand-profile.ts`, `campaign-creator-view.ts`, `backoffice-queues.ts`), API (quatre producteurs de la ligne publique, révision, alertes RG19), fait « Accroche » de la file 1, assistant, page et aperçu ; détail et exceptions de fichiers : `jalons/ruh/recette-fondateur-4b.md` § Arbitrage R4f
+(6) **Réalisation** : R4g, migration `0349` (colonne, contraintes, code modéré, huit fonctions recopiées de leur dernière version, droits de colonne), contrats (`brand-profile.ts`, `campaign-creator-view.ts`, `backoffice-queues.ts`), API (quatre producteurs de la ligne publique, révision, alertes RG19), fait « Accroche » de la file 1, assistant, page et aperçu ; détail et exceptions de fichiers : `archives/jalons/ruh/recette-fondateur-4b.md` § Arbitrage R4f
 
 **Ce qui reste ouvert** : le couple visuel de l'étape 1 d'E10.1 gagne un champ absent de la maquette (EC-RUH-R4f-1, vu à F1) ; relecture `expert-cybersecurite` et attestation I-4 du commit R4g (migration, privacy) ; avis RGPD au Lot 6 (un texte libre public de plus) ; `CLAUDE.md` §9 à amender par l'agent principal sur accord du fondateur
 
@@ -1339,7 +1339,7 @@
 
 ## D107 — Lot 3bis, jalon RUH : « Mes réseaux » et l'étape Audience en pages
 
-**Sujet** : recette n° 6 du fondateur (`jalons/ruh/recette-fondateur-6.md`), espace créateur seul. Trois demandes :
+**Sujet** : recette n° 6 du fondateur (`archives/jalons/ruh/recette-fondateur-6.md`), espace créateur seul. Trois demandes :
 renommer la page « Mes vérifications » (E14.1) en « Mes réseaux » ; y modifier et y ajouter des réseaux et des
 audiences, par des liens vers les pages de l'assistant ; faire de l'étape 4 (« Votre audience », E03.4) une liste, puis
 une page par réseau, sur le principe de l'étape 3 (D100). La demande prime sur la maquette `proto-verifications.html` et

@@ -525,6 +525,8 @@ manipulé du marché, et l'afficher avec une réserve revient à l'afficher.
 « constaté par INFLUXX le … ») et **sa date**. Un chiffre sans source et sans date n'est jamais
 affiché, en aucune couche.
 
+*Amendé à la clôture de RUH (ordre du fondateur, 2026-12-11, R1, `e95befa5`) : **avant la mise en relation**, la source (« déclaré par le créateur ») n'est plus affichée à côté des chiffres ; la date se lit en infobulle. Avis de `expert-conformite-rgpd` au Lot 6 (`21` §8).*
+
 **RG50** — La **date de dernière mise à jour des chiffres** est obligatoire, par ligne de réseau. Elle
 est **posée automatiquement à chaque modification d'un chiffre** et ne peut pas être saisie à la
 main. Au-delà de **90 jours**, la ligne porte la mention **« chiffres à rafraîchir »**, le créateur

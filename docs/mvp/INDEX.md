@@ -6,9 +6,6 @@
 > **Ne jamais lire une spécification en entier.** Repérer ici la section utile, puis la lire avec
 > `Read` (`offset` = ligne de départ, `limit` = nombre de lignes), ou chercher une règle précise
 > avec `Grep` (exemple : `RG113` dans le fichier concerné).
->
-> **Session de jalon : lire d'abord sa fiche**, qui cite déjà les tranches utiles :
-> `jalons/ruh-fiche.md`.
 
 ## 00-cadrage-mvp-v2.md (~16k tokens)
 
@@ -256,36 +253,36 @@
 | 50 | 21 | Besoin |  |
 | 71 | 18 | Acteurs |  |
 | 89 | 63 | User stories |  |
-| 152 | 1112 | Règles de gestion | RG1–RG155 |
+| 152 | 1114 | Règles de gestion | RG1–RG155 |
 | 154 | 100 | ↳ A — Portée, états et publication | RG1–RG96 |
 | 254 | 140 | ↳ B — Les trois couches, et le tableau central des champs | RG8–RG115 |
 | 394 | 47 | ↳ C — Bloc 1 : alias, titre court, bio | RG23–RG96 |
 | 441 | 42 | ↳ D — Bloc 2 : thématiques, ton, langues, résidence | RG15–RG40 |
-| 483 | 72 | ↳ E — Bloc 3 : réseaux sociaux, une ligne par réseau | RG22–RG54 |
-| 555 | 82 | ↳ E bis — Les trois métriques prioritaires (D61, additif du 2026-09-25) | RG4–RG119 |
-| 637 | 152 | ↳ E ter — Étape 3 : la liste des réseaux et une page par réseau (D100, ajouté par `RUH-00`, D101, 2026-12-10) | RG4–RG139 |
-| 789 | 42 | ↳ F — Bloc 4 : audience | RG48–RG63 |
-| 831 | 69 | ↳ F bis — Étape 4 : liste des audiences et page par réseau (D107) *(ajouté par `RUH-R6b`, 2026-12-13)* | RG9–RG155 |
-| 900 | 91 | ↳ G — Bloc 5 : offre, tarifs indicatifs et net créateur estimé | RG4–RG76 |
-| 991 | 49 | ↳ H — Bloc 6 : portfolio | RG27–RG85 |
-| 1040 | 48 | ↳ I — Bloc 7 : complétude | RG4–RG91 |
-| 1088 | 63 | ↳ J — Backoffice : validation, modération, badges, correction | RG61–RG101 |
-| 1151 | 49 | ↳ K — Ce qu'une marque voit d'un créateur, avant et après | RG37–RG119 |
-| 1200 | 64 | ↳ L — Leads, messages, états d'écran et accessibilité | RG21–RG119 |
-| 1264 | 134 | Cas limites | RG4–RG119 |
-| 1398 | 371 | Critères d'acceptation | RG4–RG155 |
-| 1400 | 24 | ↳ Création, couches et champs |  |
-| 1424 | 13 | ↳ Présentation et modération des textes |  |
-| 1437 | 53 | ↳ Réseaux |  |
-| 1490 | 20 | ↳ Audience |  |
-| 1510 | 37 | ↳ Offre, tarifs et net créateur estimé |  |
-| 1547 | 29 | ↳ Portfolio |  |
-| 1576 | 29 | ↳ États, validation, refus, visibilité |  |
-| 1605 | 44 | ↳ Révélation, complétude, leads et états d'écran | RG87–RG112 |
-| 1649 | 120 | ↳ Métriques prioritaires (D61, additif du 2026-09-25) | RG4–RG155 |
-| 1769 | 100 | Impacts | RG3–RG119 |
-| 1869 | 22 | Hors périmètre | RG31–RG103 |
-| 1891 | 23 | Questions ouvertes | RG4–RG119 |
+| 483 | 74 | ↳ E — Bloc 3 : réseaux sociaux, une ligne par réseau | RG22–RG54 |
+| 557 | 82 | ↳ E bis — Les trois métriques prioritaires (D61, additif du 2026-09-25) | RG4–RG119 |
+| 639 | 152 | ↳ E ter — Étape 3 : la liste des réseaux et une page par réseau (D100, ajouté par `RUH-00`, D101, 2026-12-10) | RG4–RG139 |
+| 791 | 42 | ↳ F — Bloc 4 : audience | RG48–RG63 |
+| 833 | 69 | ↳ F bis — Étape 4 : liste des audiences et page par réseau (D107) *(ajouté par `RUH-R6b`, 2026-12-13)* | RG9–RG155 |
+| 902 | 91 | ↳ G — Bloc 5 : offre, tarifs indicatifs et net créateur estimé | RG4–RG76 |
+| 993 | 49 | ↳ H — Bloc 6 : portfolio | RG27–RG85 |
+| 1042 | 48 | ↳ I — Bloc 7 : complétude | RG4–RG91 |
+| 1090 | 63 | ↳ J — Backoffice : validation, modération, badges, correction | RG61–RG101 |
+| 1153 | 49 | ↳ K — Ce qu'une marque voit d'un créateur, avant et après | RG37–RG119 |
+| 1202 | 64 | ↳ L — Leads, messages, états d'écran et accessibilité | RG21–RG119 |
+| 1266 | 134 | Cas limites | RG4–RG119 |
+| 1400 | 371 | Critères d'acceptation | RG4–RG155 |
+| 1402 | 24 | ↳ Création, couches et champs |  |
+| 1426 | 13 | ↳ Présentation et modération des textes |  |
+| 1439 | 53 | ↳ Réseaux |  |
+| 1492 | 20 | ↳ Audience |  |
+| 1512 | 37 | ↳ Offre, tarifs et net créateur estimé |  |
+| 1549 | 29 | ↳ Portfolio |  |
+| 1578 | 29 | ↳ États, validation, refus, visibilité |  |
+| 1607 | 44 | ↳ Révélation, complétude, leads et états d'écran | RG87–RG112 |
+| 1651 | 120 | ↳ Métriques prioritaires (D61, additif du 2026-09-25) | RG4–RG155 |
+| 1771 | 100 | Impacts | RG3–RG119 |
+| 1871 | 22 | Hors périmètre | RG31–RG103 |
+| 1893 | 23 | Questions ouvertes | RG4–RG119 |
 
 ## 08-verification-et-badge.md (~33k tokens)
 
@@ -294,22 +291,22 @@
 | 47 | 20 | Besoin |  |
 | 67 | 19 | Acteurs |  |
 | 86 | 52 | User stories |  |
-| 138 | 654 | Règles de gestion | RG1–RG115 |
-| 140 | 74 | ↳ A — Ce que le badge affirme, et ce qu'il n'affirme pas | RG1–RG50 |
-| 214 | 62 | ↳ B — Les trois niveaux, et ce que chacun débloque | RG11–RG113 |
-| 276 | 46 | ↳ C — Prouver la propriété d'un compte | RG14–RG78 |
-| 322 | 74 | ↳ D — Prouver l'audience : pièces acceptées et fraîcheur | RG12–RG115 |
-| 396 | 77 | ↳ E — La procédure de l'agent, pas à pas | RG12–RG88 |
-| 473 | 43 | ↳ F — Motifs de refus : liste fermée et messages | RG12–RG66 |
-| 516 | 43 | ↳ G — La file de vérification : entrée, tri, verrou, SLA | RG12–RG68 |
-| 559 | 86 | ↳ H — Péremption, rafraîchissement, retrait, contestation | RG2–RG80 |
-| 645 | 76 | ↳ I — Stockage des pièces, données de tiers, publication | RG57–RG92 |
-| 721 | 71 | ↳ J — Messages, notifications, états d'écran, accessibilité | RG65–RG101 |
-| 792 | 133 | Cas limites | RG5–RG101 |
-| 925 | 247 | Critères d'acceptation | RG27–RG93 |
-| 1172 | 93 | Impacts | RG4–RG101 |
-| 1265 | 23 | Hors périmètre | RG9–RG80 |
-| 1288 | 16 | Questions ouvertes | RG10–RG100 |
+| 138 | 658 | Règles de gestion | RG1–RG115 |
+| 140 | 78 | ↳ A — Ce que le badge affirme, et ce qu'il n'affirme pas | RG1–RG50 |
+| 218 | 62 | ↳ B — Les trois niveaux, et ce que chacun débloque | RG11–RG113 |
+| 280 | 46 | ↳ C — Prouver la propriété d'un compte | RG14–RG78 |
+| 326 | 74 | ↳ D — Prouver l'audience : pièces acceptées et fraîcheur | RG12–RG115 |
+| 400 | 77 | ↳ E — La procédure de l'agent, pas à pas | RG12–RG88 |
+| 477 | 43 | ↳ F — Motifs de refus : liste fermée et messages | RG12–RG66 |
+| 520 | 43 | ↳ G — La file de vérification : entrée, tri, verrou, SLA | RG12–RG68 |
+| 563 | 86 | ↳ H — Péremption, rafraîchissement, retrait, contestation | RG2–RG80 |
+| 649 | 76 | ↳ I — Stockage des pièces, données de tiers, publication | RG57–RG92 |
+| 725 | 71 | ↳ J — Messages, notifications, états d'écran, accessibilité | RG65–RG101 |
+| 796 | 133 | Cas limites | RG5–RG101 |
+| 929 | 247 | Critères d'acceptation | RG27–RG93 |
+| 1176 | 93 | Impacts | RG4–RG101 |
+| 1269 | 23 | Hors périmètre | RG9–RG80 |
+| 1292 | 16 | Questions ouvertes | RG10–RG100 |
 
 ## 09-criteres-campagne.md (~36k tokens)
 
@@ -701,7 +698,7 @@
 | 96 | 25 | 5. Lot 1 — le premier usage (J5 à J9) | RG9–RG164 |
 | 121 | 10 | 6. Configuration des services externes |  |
 | 131 | 19 | 7. Après le Lot 1 : la feuille de route (Lots 2 à 6bis) |  |
-| 150 | 178 | 8. Lot 2 — entrée et jalon actif | RG9–RG158 |
+| 150 | 181 | 8. Lot 2 — entrée et jalon actif | RG9–RG158 |
 
 ## 22-refonte-ux-ui.md (~2k tokens)
 

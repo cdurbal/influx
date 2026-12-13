@@ -2046,8 +2046,8 @@ couples N1 à N3 des 21 états, `E2E_VISUAL=app`, local · **RUG-T5** : états s
 avec un profil non publié, envoi refusé (base) · **RUG-T7** : aucun montant côté créateur (T16, E08 et aperçu) · **RUG-AX** :
 axe 0 à 375 et 1 440, FR et EN.
 
-**Familles du jalon RUH (D101).** Détail, niveaux, commits, planchers et budget e2e (+29 s au plus) : `jalons/ruh/annexe.md`
-§ Tests. **RUH-T1** : 17 clés réglementaires gelées (`jalons/ruh/modele-secu.md` §1, `fixtures/frozen-keys-ruh.json`), FR et EN,
+**Familles du jalon RUH (D101).** Détail, niveaux, commits, planchers et budget e2e (+29 s au plus) : `archives/jalons/ruh/annexe.md`
+§ Tests. **RUH-T1** : 17 clés réglementaires gelées (`archives/jalons/ruh/modele-secu.md` §1, `fixtures/frozen-keys-ruh.json`), FR et EN,
 visibles sans geste · **RUH-T2** : anonymat des écrans de marque (aucun nom, initiale, pastille tirée de l'alias, ville non
 servie, ancienneté, lien de réseau ; `alt`, `title`, adresse, `data-*` sans identité) · **RUH-T3** : serveur inchangé (appels et
 charges interceptés, une lecture par alias, lectures d'images sous la borne, `shortlistId` jamais un alias) · **RUH-T4** :

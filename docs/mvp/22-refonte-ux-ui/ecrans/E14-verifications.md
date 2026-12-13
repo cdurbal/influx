@@ -177,7 +177,7 @@ Hors lot : aucun.
 **Amendé par `RUH-00` (D101, F0 Q12 et Q13).** (1) **E14-Q2** : en brouillon ou refusé, le code naît aussi d'**un geste sur la page du réseau de l'assistant** (E03.9, « Obtenir mon code » après les affirmations et les cinq négations) ; jamais d'une visite ni d'un ajout de ligne ; E14.2 et son bouton « J'ai collé le code : envoyer ma demande » restent le chemin de « Mes vérifications » (profil publié, demande après refus). Sur la page du réseau il n'y a **pas** de bouton « J'ai collé le code : envoyer » : l'envoi est celui du bloc « Publier ». (2) **E14.3** : captures facultatives déposées sur la page du réseau (consignes de E14.3, « Capture n » et dimensions, jamais un nom de fichier, E14-Q5), sans bouton d'envoi ; sans code, C17 `audience.locked.*`. (3) **E14-Q9** : la ligne d'état du réseau est celle de la liste (E03.3) et de la page (E03.9) : « À demander », « Prêt, sans capture », « Prêt, {n} capture(s) », « Code expiré », « Capture en échec » ; après l'envoi, les formes F4 existantes. Statuts neutres : jamais `badge-check` ni bleu avant l'octroi (`08` RG6, RG13).
 
 **Amendé par `RUH-R6b` (D107, 2026-12-13).** E14.1 se nomme **« Mes réseaux »** (EN « My networks ») ; conception, textes et
-clés : `jalons/ruh/recette-fondateur-6.md` § Conception a. Elle prime sur `proto-verifications.html` (états `hub`,
+clés : `archives/jalons/ruh/recette-fondateur-6.md` § Conception a. Elle prime sur `proto-verifications.html` (états `hub`,
 `hub-vide`) et, pour E14.1, sur les §2, §3 et §6 ci-dessus ; « Mes vérifications » s'y lit « Mes réseaux » partout (retours
 d'E14.2 à E14.4 compris). Adresse, ancres et attributs `data-*` gardés.
 

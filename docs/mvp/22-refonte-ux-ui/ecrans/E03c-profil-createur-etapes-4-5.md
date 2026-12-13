@@ -105,7 +105,7 @@ Hors lot : aucun.
 **Amendé par `RUH-00` (D101, F0 Q12 et Q13).** L'étape 4 (audience) reste celle de D96 ; la **demande d'audience** (capture déposée) se prépare désormais sur la **page du réseau** de l'étape 3 (E03.9), sans changer l'audience saisie ici, et part avec le profil au clic unique du bloc « Publier ». Une capture n'est jamais lue avant que la propriété du réseau soit établie (`08` RG12).
 
 **Amendé par `RUH-R6b` (D107, 2026-12-13).** La première phrase de l'amendement ci-dessus est remplacée : l'étape 4 change de
-forme (`07` RG140 à RG151 ; conception : `jalons/ruh/recette-fondateur-6.md` § Conception b). Elle prime sur
+forme (`07` RG140 à RG151 ; conception : `archives/jalons/ruh/recette-fondateur-6.md` § Conception b). Elle prime sur
 `proto-profil.html` (`#etape-4`).
 
 - **E03.4** `?step=4` : **liste** (`NetworkList`, étoile simple marque, états d'audience). E03.4-S01 (C22) est retiré et

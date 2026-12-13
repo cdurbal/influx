@@ -1059,7 +1059,7 @@ le sous-menu de « Créateurs » (D74) : créer, renommer, rattacher à une camp
 recherche ; jamais un nombre de résultats. Annule « sans total » du paragraphe L3F ci-dessus et du (2) de `RUH-00`.
 (2) La thématique principale se choisit **à plusieurs**, en cases à cocher (OU, `10` F1 amendée) ; « Thématique »,
 « Réseaux » et « Tranche d'audience » n'ouvrent que leur groupe, « Filtres » le formulaire entier. Forme :
-`jalons/ruh/ux-recette-3.md` §3 et §5.
+`archives/jalons/ruh/ux-recette-3.md` §3 et §5.
 
 **Amendé par `RUH-R4a` (D105, recette n° 4 du fondateur, 2026-12-12).** Dans « Filtres », le **pays d'audience** et les
 **langues de publication** se choisissent à plusieurs (20 au plus) par un sélecteur à étiquettes (`TagPicker`, celui

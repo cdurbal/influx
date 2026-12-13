@@ -25,7 +25,7 @@
 > d'écran de RU-32 (profils) écrites, colonne « État » ; places de RU-26 (E03) accordées, validées sur capture à F1 ; RU-14 :
 > textes EN relus à F1 ; réponses aux questions de E03 et E10 en `../archives/jalons/ruf/modele-*.md`.
 >
-> **D101 (jalon RUH, 2026-12-10 ; F0 « oui à tout, recommandations retenues »)** : parts de RU-02 (E02b-Q4), RU-34, RU-43 et RU-44 (E02-Q1, E02-Q13) écrites (`jalons/ruh/modele-po.md` et suivants), colonne « État » ; RU-09 : `text-tertiary` au lieu de `text-disabled` (contraste) ; RU-14 : textes EN relus à F1.
+> **D101 (jalon RUH, 2026-12-10 ; F0 « oui à tout, recommandations retenues »)** : parts de RU-02 (E02b-Q4), RU-34, RU-43 et RU-44 (E02-Q1, E02-Q13) écrites (`archives/jalons/ruh/modele-po.md` et suivants), colonne « État » ; RU-09 : `text-tertiary` au lieu de `text-disabled` (contraste) ; RU-14 : textes EN relus à F1.
 >
 > **D98 (jalon RUG, 2026-12-07 ; F0 « oui aux 4 points », puis « oui à tout »)** : règles d'écran de RU-32 (campagne), RU-35 et RU-29
 > (E07, E12, E18) écrites, colonne « État » ; RU-31 appliquée (nature et nombre de créateurs hors de l'encadré interne, S-1) ;
