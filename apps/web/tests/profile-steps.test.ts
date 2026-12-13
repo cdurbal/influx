@@ -86,6 +86,7 @@ import {
 } from "@/components/member/save-status-view";
 import {
   memberStepHref,
+  memberStepNetworkHref,
   memberStepPath,
   networksPageHref,
   profileOriginOf,
@@ -486,6 +487,18 @@ describe("RUF-02: the step in the address (RU-32, RUF-S §5)", () => {
       "/compte/verifications#reseau-youtube-2",
     );
     expect(networksPageHref("en", null)).toBe("/account/verifications");
+  });
+
+  it("leads « Modifier » of « Mes réseaux » to the page of the line, without the language prefix (D107)", () => {
+    expect(
+      withProfileOrigin(
+        memberStepNetworkHref("accountProfile", "fr", 4, "youtube-2"),
+        "networks",
+      ),
+    ).toBe("/compte/profil?step=4&network=youtube-2&from=networks");
+    expect(memberStepNetworkHref("accountProfile", "en", 3, "instagram")).toBe(
+      "/account/profile?step=3&network=instagram",
+    );
   });
 
   it("writes the history itself for a plain click on a link of the same page, and leaves any other click", () => {

@@ -162,8 +162,15 @@ test("a creator redeposits a badge to refresh without proving ownership again, s
   await expect(hub.locator('a[href^="#reseau-"]')).toHaveCount(3);
   await hub.locator('a[href="#reseau-tiktok"]').click();
   await expect(page.locator("#reseau-tiktok")).toBeFocused();
+  // D107, D34: the short badge, its dated sentence and its notice in the tip
+  const toRefresh = audienceRow(page).locator(
+    '[data-badge="audience_verified"]',
+  );
+  await expect(toRefresh.getByRole("button")).toHaveText(
+    copy.hub.badge.toRefresh,
+  );
   await expect(
-    audienceRow(page).locator('[data-badge="audience_verified"]'),
+    toRefresh.getByRole("tooltip", { includeHidden: true }),
   ).toContainText("vérification à rafraîchir");
   // one green action: the first badge that waits, a button that opens the new request at the click (RUI-03)
   await expect(

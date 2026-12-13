@@ -4,12 +4,12 @@
     "audience": "Verify my audience",
     "brand": "Verify my brand",
     "appeal": "Appeal a decision",
-    "hub": "My verifications"
+    "hub": "My networks"
   },
   "hub": {
-    "return": "Back to my verifications",
-    "title": "My verifications",
-    "lead": "A badge states what an INFLUXX agent has observed first-hand, from evidence, on a given date. It is shown next to the network concerned.",
+    "return": "Back to my networks",
+    "title": "My networks",
+    "lead": "Edit your accounts and their audience, and get them verified.",
     "due": {
       "title": "{count, plural, one {# verification needs your attention} other {# verifications need your attention}}",
       "resume": "{network}: {level, select, audience {upload to resume} other {account verification to resume}}",
@@ -23,16 +23,32 @@
     "section": {
       "noHandle": "handle and link to be added"
     },
-    "level": {
-      "account": "Ownership"
-    },
     "revokedOn": "Badge removed on {date}",
     "empty": {
-      "title": "No network to verify yet",
-      "text": "Add a network to your profile: you can then ask for its verification here.",
-      "cta": "Complete my profile"
+      "title": "No network yet",
+      "text": "Add your main account: that is where your followers are counted."
     },
-    "advertiserQuote": "What a brand reads next to a badge: “{sentence}”"
+    "advertiserQuote": "What a brand reads next to a badge: “{sentence}”",
+    "add": "Add a network",
+    "row": {
+      "account": "Account"
+    },
+    "edit": "Edit",
+    "editAccount": "Edit the {network} account",
+    "editAudience": "Edit the {network} audience",
+    "frozen": "{status, select, suspended {Profile suspended: your networks cannot be edited.} other {Profile under review: you can edit your networks after the decision.}}",
+    "inReview": "In review",
+    "inReviewTip": "Change being reviewed by INFLUXX. Brands see the approved version until then.",
+    "badge": {
+      "requested": "Under review",
+      "started": "Not sent",
+      "refused": "Refused",
+      "expired": "Code expired",
+      "toRefresh": "Refresh due",
+      "toReconfirm": "Reconfirm due",
+      "revoked": "Badge removed",
+      "notVerified": "Not verified"
+    }
   },
   "verif": {
     "badge": {

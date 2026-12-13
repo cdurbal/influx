@@ -289,9 +289,15 @@ test("a creator proves the ownership of a network account in French, from the li
   await expectAxe(page, "ownership, screen 3, fr", WIDTHS);
   await page.getByRole("link", { name: copy.hub.return }).click();
   await expect(title(page)).toHaveText(copy.hub.title);
-  // the code still lives: the one link of the hub leads back to it (L2FU-1), never a second request
-  await expect(accountRow(page).locator("a")).toHaveCount(1);
-  await expect(accountRow(page).locator("a")).toContainText(copy.line.cta.see);
+  // the code still lives: the one gesture of the row leads back to it (L2FU-1), never a second request; beside it,
+  // « Modifier » opens the page of the line (D107)
+  const gestures = accountRow(page).locator("[data-verification-action]");
+  await expect(gestures).toHaveCount(1);
+  await expect(gestures).toHaveJSProperty("tagName", "A");
+  await expect(gestures).toContainText(copy.line.cta.see);
+  await expect(
+    accountRow(page).locator('[data-networks-edit="account_verified"]'),
+  ).toHaveCount(1);
   await open(page, NETWORKS_STEP.fr);
   await openNetworkRow(page, "instagram");
   await expect(accountRow(page)).toContainText(

@@ -386,7 +386,8 @@
     "state": {
       "wrongLink": "Link to correct",
       "stale": "Figures from {date}",
-      "completed": "{network} is complete. Well done!"
+      "completed": "{network} is complete. Well done!",
+      "staleShort": "Update due"
     },
     "verif": {
       "requested": "{level, select, audience {Audience verification requested on {date}} other {Account verification requested on {date}}}",
@@ -625,7 +626,7 @@
     },
     "sentAll": {
       "title": "Your profile and your verifications have been sent",
-      "text": "The INFLUXX team first checks the ownership of each of your accounts, then the audience where you added a screenshot. You follow each request in “My verifications”.",
+      "text": "The INFLUXX team first checks the ownership of each of your accounts, then the audience where you added a screenshot. You follow each request in “My networks”.",
       "profileReview": "An INFLUXX account manager reviews your profile before publishing it.",
       "awaitsOwnership": "Your profile will be reviewed as soon as the ownership of one of your accounts has been confirmed.",
       "announce": "Profile and verifications sent."

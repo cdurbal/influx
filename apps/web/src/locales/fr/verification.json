@@ -4,12 +4,12 @@
     "audience": "Faire vérifier mon audience",
     "brand": "Faire vérifier ma marque",
     "appeal": "Contester une décision",
-    "hub": "Mes vérifications"
+    "hub": "Mes réseaux"
   },
   "hub": {
-    "return": "Revenir à mes vérifications",
-    "title": "Mes vérifications",
-    "lead": "Un badge dit ce qu'un agent INFLUXX a constaté lui-même, sur pièce, à une date donnée. Il s'affiche à côté du réseau concerné.",
+    "return": "Revenir à mes réseaux",
+    "title": "Mes réseaux",
+    "lead": "Modifiez vos comptes et leur audience, faites-les vérifier.",
     "due": {
       "title": "{count, plural, one {# vérification demande votre attention} other {# vérifications demandent votre attention}}",
       "resume": "{network} : {level, select, audience {dépôt à reprendre} other {vérification du compte à reprendre}}",
@@ -23,16 +23,32 @@
     "section": {
       "noHandle": "pseudo et lien à renseigner"
     },
-    "level": {
-      "account": "Propriété"
-    },
     "revokedOn": "Badge retiré le {date}",
     "empty": {
-      "title": "Aucun réseau à vérifier",
-      "text": "Ajoutez un réseau à votre profil : sa vérification se demande ensuite ici.",
-      "cta": "Compléter mon profil"
+      "title": "Aucun réseau pour l'instant",
+      "text": "Ajoutez votre compte principal : c'est là que vos abonnés sont comptés."
     },
-    "advertiserQuote": "Ce qu'une marque lit à côté d'un badge : « {sentence} »"
+    "advertiserQuote": "Ce qu'une marque lit à côté d'un badge : « {sentence} »",
+    "add": "Ajouter un réseau",
+    "row": {
+      "account": "Compte"
+    },
+    "edit": "Modifier",
+    "editAccount": "Modifier le compte {network}",
+    "editAudience": "Modifier l'audience {network}",
+    "frozen": "{status, select, suspended {Profil suspendu : vos réseaux ne se modifient pas.} other {Profil en cours de validation : vos réseaux se modifient après la décision.}}",
+    "inReview": "En relecture",
+    "inReviewTip": "Modification relue par INFLUXX. Les marques voient la version validée d'ici là.",
+    "badge": {
+      "requested": "En examen",
+      "started": "Non envoyée",
+      "refused": "Refusée",
+      "expired": "Code expiré",
+      "toRefresh": "À rafraîchir",
+      "toReconfirm": "À reconfirmer",
+      "revoked": "Badge retiré",
+      "notVerified": "{level, select, audience {Non vérifiée} other {Non vérifié}}"
+    }
   },
   "verif": {
     "badge": {

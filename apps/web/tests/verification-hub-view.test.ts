@@ -2,6 +2,7 @@
 // CA06; 08 RG12, RG13, RG77): one section per network, the one gesture of each row, a button only where
 // a request is opened (E14-Q2), and a banner of the actions that are due, never a start nor a request
 // to read. Pure functions, no browser.
+import type { CreatorNetworkLine } from "@influx/contracts/creator-profile";
 import type {
   ContestableDecision,
   CreatorVerificationLine,
@@ -14,7 +15,11 @@ import { targetOfDecision } from "@/components/verification/dispute-view";
 import {
   hubOf,
   isIdentified,
+  networksPageOf,
+  sectionOfAnchor,
+  shortBadgesOf,
   type HubNetworkLine,
+  type NetworksProfile,
 } from "@/components/verification/verification-hub-view";
 
 const REQUEST_ID = "5c1f0a3e-8a47-4c0b-9b53-0e2b9a1d7f10";
@@ -413,5 +418,270 @@ describe("RUI-fix-3, E14.1-CA06: one link per decision that may be contested", (
       { kind: "revocation", badgeId: OTHER_ID },
       { kind: "refusal", requestId: REQUEST_ID },
     ]);
+  });
+});
+
+// --- « Mes réseaux » (D107; 07 RG140 to RG155; jalons/ruh R6e) -------------------------------------------------------
+
+const NOW = new Date("2026-12-13T09:00:00Z");
+const LINE_A = "0b6f6d0e-6f3e-4a47-9d3f-2d1d6f7e8a90";
+const LINE_B = "1c7a7e1f-7a4f-4b58-8e4a-3e2e7a8f9b01";
+const LINE_C = "2d8b8f2a-8b5a-4c69-9f5b-4f3f8b9a0c12";
+
+function networkLine(
+  extra: Partial<CreatorNetworkLine> = {},
+): CreatorNetworkLine {
+  return {
+    id: LINE_A,
+    networkCode: "instagram",
+    isPrimary: true,
+    handle: "camille_cuisine",
+    pseudonym: null,
+    profileUrl: "https://www.instagram.com/camille_cuisine",
+    followersCount: 47312,
+    postsLast30Days: 12,
+    avgCommentsPerPost: 85,
+    avgReachPerPost: null,
+    engagementRateBp: 350,
+    figuresSource: "declared",
+    figuresMeasuredAt: "2026-12-01T10:00:00.000Z",
+    audience: {
+      mainCountry: { code: "FR", share: 62 },
+      otherCountries: [],
+      ages: [],
+      genders: [],
+    },
+    remainders: { countries: 38, ages: 100, genders: 100 },
+    bands: null,
+    ...extra,
+  };
+}
+
+const EMPTY_AUDIENCE: CreatorNetworkLine["audience"] = {
+  mainCountry: null,
+  otherCountries: [],
+  ages: [],
+  genders: [],
+};
+
+function profile(extra: Partial<NetworksProfile> = {}): NetworksProfile {
+  return { status: "published", pendingRevisions: [], ...extra };
+}
+
+const pageOf = (
+  lines: CreatorNetworkLine[],
+  verifications: CreatorVerificationLine[] = [],
+  read: NetworksProfile = profile(),
+  contests: OwnDisputesResponse | null = disputes(),
+) => networksPageOf(lines, verifications, contests, read, NOW);
+
+describe("RUH-R6e, D107: « Mes réseaux », one section per network line", () => {
+  it("draws a section per line in the order of the API, a second account under its own code and without verification", () => {
+    const page = pageOf([
+      networkLine(),
+      networkLine({ id: LINE_B, networkCode: "youtube", isPrimary: false }),
+      networkLine({
+        id: LINE_C,
+        networkCode: "youtube",
+        isPrimary: false,
+        handle: "camille_voyage",
+      }),
+    ]);
+    expect(
+      page.sections.map(({ param, anchor, networkCode }) => [
+        param,
+        anchor,
+        networkCode,
+      ]),
+    ).toEqual([
+      ["instagram", "reseau-instagram", "instagram"],
+      ["youtube", "reseau-youtube", "youtube"],
+      ["youtube-2", "reseau-youtube-2", "youtube"],
+    ]);
+    // the host of a network carries its two verification rows; the second account none (hostLineIdsOf)
+    expect(
+      page.sections.map(({ account, audience }) => [
+        account?.level ?? null,
+        audience?.level ?? null,
+      ]),
+    ).toEqual([
+      ["account_verified", "audience_verified"],
+      ["account_verified", "audience_verified"],
+      [null, null],
+    ]);
+    expect(page.frozen).toBeNull();
+  });
+
+  it("says the state of the data of an account: complete, to complete, or figures past their 90 days", () => {
+    const [complete, incomplete, stale] = pageOf([
+      networkLine(),
+      networkLine({
+        id: LINE_B,
+        networkCode: "tiktok",
+        isPrimary: false,
+        profileUrl: null,
+      }),
+      networkLine({
+        id: LINE_C,
+        networkCode: "youtube",
+        isPrimary: false,
+        figuresMeasuredAt: "2026-08-01T10:00:00.000Z",
+      }),
+    ]).sections;
+    expect(complete?.dataState).toBe("complete");
+    expect(incomplete?.dataState).toBe("incomplete");
+    expect(stale).toMatchObject({
+      dataState: "stale",
+      figuresMeasuredAt: "2026-08-01T10:00:00.000Z",
+    });
+  });
+
+  it("says the state of an audience: complete, to complete on the main account, not filled in on another one", () => {
+    const sections = pageOf([
+      networkLine({ audience: EMPTY_AUDIENCE }),
+      networkLine({
+        id: LINE_B,
+        networkCode: "tiktok",
+        isPrimary: false,
+        audience: EMPTY_AUDIENCE,
+      }),
+      networkLine({ id: LINE_C, networkCode: "youtube", isPrimary: false }),
+    ]).sections;
+    expect(sections.map((section) => section.audienceState)).toEqual([
+      "incomplete",
+      "empty",
+      "complete",
+    ]);
+  });
+
+  it("marks « En relecture » the line a network_* revision names, never another line nor a text of the storefront", () => {
+    const read = profile({
+      pendingRevisions: [
+        { field: "network_handle", rowKey: LINE_B },
+        { field: "headline", rowKey: null },
+        { field: "portfolio_caption", rowKey: LINE_A },
+      ],
+    });
+    const sections = pageOf(
+      [
+        networkLine(),
+        networkLine({ id: LINE_B, networkCode: "tiktok", isPrimary: false }),
+      ],
+      [],
+      read,
+    ).sections;
+    expect(sections.map((section) => section.inReview)).toEqual([false, true]);
+  });
+
+  it("freezes the page of a profile under review or suspended, and of no other status", () => {
+    expect(
+      pageOf([networkLine()], [], profile({ status: "pending_review" })).frozen,
+    ).toBe("pending_review");
+    expect(
+      pageOf([networkLine()], [], profile({ status: "suspended" })).frozen,
+    ).toBe("suspended");
+    for (const status of ["draft", "published", "rejected"] as const) {
+      expect(
+        pageOf([networkLine()], [], profile({ status })).frozen,
+      ).toBeNull();
+    }
+  });
+
+  it("keeps the audience row of a line whose account is to be identified, told « not verified » until the account", () => {
+    const section = pageOf([networkLine({ handle: null, profileUrl: null })])
+      .sections[0]!;
+    expect(shortBadgesOf(section.account!)).toEqual([
+      { kind: "notVerified", why: "needIdentifier" },
+    ]);
+    expect(shortBadgesOf(section.audience!)).toEqual([
+      { kind: "notVerified", why: "audienceNeedsAccount" },
+    ]);
+  });
+
+  it("points each due action at the section of the line that speaks for its network", () => {
+    const page = pageOf(
+      [
+        networkLine({ id: LINE_B, networkCode: "youtube", isPrimary: false }),
+        networkLine({ id: LINE_C, networkCode: "youtube", isPrimary: true }),
+      ],
+      [
+        {
+          networkCode: "youtube",
+          badges: [],
+          requests: [{ ...rejected, networkCode: "youtube" }],
+        },
+      ],
+    );
+    expect(page.due.map(({ key, anchor }) => [key, anchor])).toEqual([
+      ["restart", "reseau-youtube-2"],
+    ]);
+  });
+});
+
+describe("RUH-R6e, D34: the short badges of a verification row", () => {
+  const rowOf = (line: CreatorVerificationLine) =>
+    rowsOf(
+      line,
+      disputes([refusalDecision(REQUEST_ID), revocationDecision]),
+    )[0]!;
+
+  it("names a badge by its state, a request by its own, and says « not verified » only when nothing speaks", () => {
+    expect(
+      shortBadgesOf(
+        rowsOf(verification([badge("account_verified", "active")]))[0]!,
+      ),
+    ).toEqual([
+      { kind: "verified", badge: badge("account_verified", "active") },
+    ]);
+    expect(
+      shortBadgesOf(
+        rowsOf(verification([badge("account_verified", "to_reconfirm")]))[0]!,
+      ).map(({ kind }) => kind),
+    ).toEqual(["toReconfirm"]);
+    expect(
+      shortBadgesOf(
+        rowsOf(
+          verification([
+            badge("account_verified", "active"),
+            badge("audience_verified", "to_refresh"),
+          ]),
+        )[1]!,
+      ).map(({ kind }) => kind),
+    ).toEqual(["toRefresh"]);
+    expect(
+      shortBadgesOf(
+        rowsOf(verification([], [request("pending", { submittedAt: AT })]))[0]!,
+      ),
+    ).toEqual([{ kind: "requested", since: AT }]);
+    expect(
+      shortBadgesOf(
+        rowsOf(verification([], [request("draft", { code: LIVE_CODE })]))[0]!,
+      ),
+    ).toEqual([{ kind: "started", since: AT }]);
+    expect(
+      shortBadgesOf(rowsOf(verification([], [request("draft")]))[0]!),
+    ).toEqual([{ kind: "expired" }]);
+    expect(shortBadgesOf(rowOf(verification([], [rejected])))).toEqual([
+      { kind: "revoked", decidedAt: AT },
+      { kind: "refused", decidedAt: AT },
+    ]);
+    expect(shortBadgesOf(rowsOf(verification())[0]!)).toEqual([
+      { kind: "notVerified", why: "account" },
+    ]);
+  });
+});
+
+describe("RUH-R6e, 07 RG153: the section an anchor names", () => {
+  const page = pageOf([
+    networkLine({ id: LINE_B, networkCode: "youtube", isPrimary: false }),
+    networkLine({ id: LINE_C, networkCode: "youtube", isPrimary: true }),
+  ]);
+
+  it("reads the code of a line, the bare code of a network as its host, and nothing else", () => {
+    expect(sectionOfAnchor(page, "reseau-youtube-2")?.lineId).toBe(LINE_C);
+    expect(sectionOfAnchor(page, "reseau-youtube")?.lineId).toBe(LINE_B);
+    expect(sectionOfAnchor(page, "reseau-tiktok")).toBeNull();
+    expect(sectionOfAnchor(page, "youtube")).toBeNull();
+    expect(sectionOfAnchor(page, "")).toBeNull();
   });
 });

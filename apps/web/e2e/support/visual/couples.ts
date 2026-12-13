@@ -572,7 +572,7 @@ const ACCOUNT_COUPLES: readonly VisualCouple[] = [
 
 // The entry pages of the application (AuthLayout, C50), read by their structure alone: the layout is not changed
 // for its comparison. The mockup's page is `.a-page`: a head, then a main that holds one column.
-// "Mes vérifications" and the proof of ownership (RUI-02; E14, matrix of E14-verifications.md), against
+// « Mes réseaux », formerly « Mes vérifications » (D107: its selectors follow the rows « Compte » and « Audience »), and the proof of ownership (RUI-02; E14, matrix of E14-verifications.md), against
 // proto-verifications.html. A creator and the lines each state of the mockup shows; the two states of the proof are
 // reached by the member's own gestures, the one place where a request is opened (E14-Q2).
 function verificationCouple(
@@ -801,7 +801,7 @@ const VERIFICATION_COUPLES: readonly VisualCouple[] = [
       {
         name: "E14.1-S04",
         mockup: ".sec > h2",
-        app: "[data-verification-line] > h2",
+        app: "[data-verification-line] h2",
       },
       {
         name: "E14.1-S05",
@@ -811,12 +811,13 @@ const VERIFICATION_COUPLES: readonly VisualCouple[] = [
       {
         name: "E14.1-S07",
         mockup: ".badge--error",
-        app: '[data-request="refused"] > :first-child',
+        app: '[data-request-badge="refused"] > :first-child',
       },
       {
         name: "E14.1-S08",
         mockup: ".sec .v > .link.sm",
-        app: '[data-verification-action="fillIdentifier"]',
+        // D107: the handle and the link are filled in by « Modifier », the page of the line
+        app: '[data-verification-line="youtube"] [data-networks-edit="account_verified"]',
       },
       {
         name: "E14.1-S09",
@@ -826,7 +827,7 @@ const VERIFICATION_COUPLES: readonly VisualCouple[] = [
       {
         name: "E14.1-S10",
         mockup: "#v-tt .vrow:last-child .why",
-        app: '[data-verification-line="tiktok"] [data-verification-row="audience_verified"] > div > p',
+        app: '[data-verification-line="tiktok"] [data-verification-row="audience_verified"] [data-not-verified]',
       },
       { name: "E14.1-S11", mockup: ".vp > p.xs", app: `${ACCOUNT_PAGE} > p` },
     ],
@@ -837,7 +838,7 @@ const VERIFICATION_COUPLES: readonly VisualCouple[] = [
     {
       name: "E14.1-S04",
       mockup: "#h-ig",
-      app: "[data-verification-line] > h2",
+      app: "[data-verification-line] h2",
     },
     {
       name: "E14.1-S06",
@@ -847,7 +848,7 @@ const VERIFICATION_COUPLES: readonly VisualCouple[] = [
     {
       name: "E14.1-S10",
       mockup: '#v-ig .vrow:last-child .why[data-when="hub-vide"]',
-      app: '[data-verification-row="audience_verified"] > div > p',
+      app: '[data-verification-row="audience_verified"] [data-not-verified]',
     },
     { name: "E14.1-S11", mockup: ".vp > p.xs", app: `${ACCOUNT_PAGE} > p` },
   ]),

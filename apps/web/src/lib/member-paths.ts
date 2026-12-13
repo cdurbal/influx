@@ -307,6 +307,16 @@ export function memberStepNetworkPath(
   return `${memberStepPath(page, locale, step)}&${NETWORK_QUERY_PARAMETER}=${networkParam}`;
 }
 
+/** The same address without the prefix, for the localized `Link` (« Modifier » of « Mes réseaux », D107). */
+export function memberStepNetworkHref(
+  page: MemberPage,
+  locale: AppLocale,
+  step: WizardStepQuery,
+  networkParam: string,
+): string {
+  return `${memberStepHref(page, locale, step)}&${NETWORK_QUERY_PARAMETER}=${networkParam}`;
+}
+
 /**
  * Where the creator came to a step of his profile from (D107, 07 RG152): « Mes réseaux », which the step then leads
  * back to. The same word in both languages, never an identifier; like the step it never reaches `ops`.

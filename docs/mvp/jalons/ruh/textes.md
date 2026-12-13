@@ -342,6 +342,33 @@ Clés neuves non gelées (`recette-fondateur-6.md` § Conception a et b) ; le li
 
 **Retirée (orpheline) :** `cp:audience.network` (choix segmenté C22 retiré). **Gardées :** `cp:audience.{intro,noLines,noLinesLink}` (`intro` déplacée sur la page), `cp:summary.{complete,incomplete}`, `cp:networks.primary.label`, `cp:networks.page.{title,titleNoHandle}`, `cp:layer.revealed`.
 
+## « Mes vérifications » devient « Mes réseaux » (recette 6, R6e, D107)
+Clés de `recette-fondateur-6.md` § Conception a, non gelées ; les phrases gelées `ve:verif.badge.*`, `ve:verif.expiry.*`, `ve:verif.reconfirm.notice` et `ve:verif.advertiser.disclaimer` sont lues mot pour mot, en infobulle (D34).
+
+| Clé | FR | EN | Statut | Ligne · élément · note |
+|---|---|---|---|---|
+| `ve:meta.hub`, `ve:hub.title`, `ac:nav.accountVerifications` | Mes réseaux | My networks | modifiée | R6e · onglet, `h1`, sous-entrée et lien du haut des pages d'un réseau (R6d) |
+| `ve:hub.lead` | Modifiez vos comptes et leur audience, faites-les vérifier. | Edit your accounts and their audience, and get them verified. | modifiée | R6e · chapô d'action ; ce qu'affirme un badge reste dans `*.help` |
+| `ve:hub.return` | Revenir à mes réseaux | Back to my networks | modifiée | R6e · pied des parcours et des pages d'un réseau |
+| `ve:hub.empty.title` | Aucun réseau pour l'instant | No network yet | modifiée | R6e · état vide |
+| `ve:hub.empty.text` | Ajoutez votre compte principal : c'est là que vos abonnés sont comptés. | Add your main account: that is where your followers are counted. | modifiée | R6e · état vide |
+| `ac:hub.items.accountVerifications` | Vos comptes, leur audience et leurs vérifications | Your accounts, their audience and their verifications | modifiée | R6e · sous-titre de la page-menu |
+| `cp:publish.sentAll.text` | … dans « Mes réseaux ». | … in “My networks”. | modifiée | R6e · le reste de la phrase inchangé |
+| `ve:hub.add` | Ajouter un réseau | Add a network | nouvelle | R6e · bouton-lien secondaire et action de l'état vide → `?step=3&from=networks` |
+| `ve:hub.row.account` | Compte | Account | nouvelle | R6e · libellé du rang ; `ve:line.audience` reprise pour l'autre |
+| `ve:hub.edit` | Modifier | Edit | nouvelle | R6e · lien de chaque rang |
+| `ve:hub.editAccount` | Modifier le compte {network} | Edit the {network} account | nouvelle | R6e · nom accessible de « Modifier » (rang Compte) |
+| `ve:hub.editAudience` | Modifier l'audience {network} | Edit the {network} audience | nouvelle | R6e · nom accessible de « Modifier » (rang Audience) |
+| `ve:hub.frozen` | Profil suspendu : vos réseaux ne se modifient pas. · Profil en cours de validation : vos réseaux se modifient après la décision. | Profile suspended: your networks cannot be edited. · Profile under review: you can edit your networks after the decision. | nouvelle | R6e · `Notice` info, ICU `select` sur le statut |
+| `ve:hub.inReview` | En relecture | In review | nouvelle | R6e · badge du rang Compte ; infobulle `ve:hub.inReviewTip` |
+| `ve:hub.inReviewTip` | Modification relue par INFLUXX. Les marques voient la version validée d'ici là. | Change being reviewed by INFLUXX. Brands see the approved version until then. | nouvelle | R6e · infobulle |
+| `ve:hub.badge.{requested,started,refused,expired}` | En examen · Non envoyée · Refusée · Code expiré | Under review · Not sent · Refused · Code expired | nouvelle | R6e · infobulles `ve:state.{requested,started,refused}` datées, `ve:verif.request.expired` |
+| `ve:hub.badge.{toRefresh,toReconfirm,revoked}` | À rafraîchir · À reconfirmer · Badge retiré | Refresh due · Reconfirm due · Badge removed | nouvelle | R6e · infobulles : libellé daté, avis et aide du badge (gelés) ; `ve:hub.revokedOn` |
+| `ve:hub.badge.notVerified` | Non vérifié · Non vérifiée (audience) | Not verified | nouvelle | R6e · infobulle `ve:line.absent.*` ou `ve:line.needIdentifier` |
+| `cp:networks.state.staleShort` | À actualiser | Update due | nouvelle | R6e · état du rang Compte ; infobulle `cp:networks.state.stale` datée |
+
+**Retirées (orphelines) :** `ve:hub.empty.cta`, `ve:hub.level.account`. **Reprises :** `ve:appeal.badgeName.*` (badge vérifié court), `cp:summary.{complete,incomplete}`, `cp:networks.primary.label`, `ve:line.audience`, `cp:audience.state.{empty,emptyTip}` (écrites en R6c). Badges du créateur au juriste (D34, `21` §8).
+
 ## Visuels en attente dans l'aperçu (recette 7, R7a)
 Aucune clé neuve : le terme déjà servi pour cet état d'un visuel (grille de l'étape 5) est repris, FR et EN inchangés.
 

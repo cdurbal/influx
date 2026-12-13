@@ -386,7 +386,8 @@
     "state": {
       "wrongLink": "Lien à corriger",
       "stale": "Chiffres du {date}",
-      "completed": "{network} est complet. Bravo !"
+      "completed": "{network} est complet. Bravo !",
+      "staleShort": "À actualiser"
     },
     "verif": {
       "requested": "{level, select, audience {Vérification de l'audience demandée le {date}} other {Vérification du compte demandée le {date}}}",
@@ -625,7 +626,7 @@
     },
     "sentAll": {
       "title": "Votre profil et vos vérifications sont envoyés",
-      "text": "L'équipe INFLUXX examine d'abord la propriété de chacun de vos comptes, puis l'audience là où vous avez déposé une capture. Vous suivez chaque demande dans « Mes vérifications ».",
+      "text": "L'équipe INFLUXX examine d'abord la propriété de chacun de vos comptes, puis l'audience là où vous avez déposé une capture. Vous suivez chaque demande dans « Mes réseaux ».",
       "profileReview": "Un commercial INFLUXX relit votre profil avant de le publier.",
       "awaitsOwnership": "Votre profil sera relu dès que la propriété de l'un de vos comptes aura été constatée.",
       "announce": "Profil et vérifications envoyés."
