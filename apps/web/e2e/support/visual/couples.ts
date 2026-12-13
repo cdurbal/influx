@@ -1352,34 +1352,6 @@ const MOCKUP_NETWORKS = [
   },
 ] as const;
 
-/** Opens or closes the row of a network, whatever it was at arrival. */
-async function setRow(page: Page, code: string, open: boolean): Promise<void> {
-  const toggle = page.locator(`${networkLine(code)} h3 button`);
-  if ((await toggle.getAttribute("aria-expanded")) !== String(open)) {
-    await toggle.click();
-  }
-}
-
-/** TikTok's link to another network, refused by the API; then the rows the state of the mockup opens. */
-function typeNetworks(all: boolean): (page: Page) => Promise<void> {
-  return async (page) => {
-    await setRow(page, "tiktok", true);
-    await page
-      .locator(`${networkLine("tiktok")} input[name$="-profileUrl"]`)
-      .fill("https://www.instagram.com/lea.cuisine");
-    await page.locator("body").click({ position: { x: 1, y: 1 } });
-    // The pause of the automatic save is a timer: it only ends when the frozen clock is run.
-    await page.clock.runFor(PAUSE_OF_SAVE_MS);
-    await page
-      .locator(`${networkLine("tiktok")} [aria-invalid="true"]`)
-      .waitFor();
-    await setRow(page, "instagram", true);
-    await setRow(page, "tiktok", all);
-    await setRow(page, "youtube", all);
-    await page.clock.runFor(SETTLE_DELAY_MS);
-  };
-}
-
 /** Longer than the pause before a typed value is saved. */
 const PAUSE_OF_SAVE_MS = 5_000;
 
@@ -1432,7 +1404,10 @@ const NETWORK_COUPLE_LINES: VisualCouple["matrix"] = [
   { name: "E03.3-S12", mockup: "#add-net", app: "#creator-network-add" },
 ];
 
-/** A couple of step 3: the whole page, with Instagram open (`etape-3`) or every row open (`etape-3-tout`). */
+/**
+ * A couple of step 3. The mockup is an accordion, Instagram open (`etape-3`) or every row open (`etape-3-tout`); since
+ * D100 the application draws the list of the networks, one page each: both states are compared with that list.
+ */
 function networksCouple(
   state: "etape-3" | "etape-3-tout",
   matrix: VisualCouple["matrix"],
@@ -1448,7 +1423,9 @@ function networksCouple(
         options: { profile: "bare", filledNetworks: MOCKUP_NETWORKS },
       },
       ready: NETWORKS,
-      prepare: typeNetworks(state === "etape-3-tout"),
+      prepare: async (page) => {
+        await page.clock.runFor(SETTLE_DELAY_MS);
+      },
     },
     structure: { mockup: ".m-page", app: ACCOUNT_PAGE },
     parts: [],
@@ -1768,7 +1745,7 @@ const EDIT_STEP_COUPLE: VisualCouple = {
   zones: [{ name: "content", mockup: ".m-page", app: ACCOUNT_PAGE }],
   masks: [],
   // The addresses of the links.
-  variables: [/(?<=\/url: ).+/],
+  variables: [/(?<=\/url: ).+/, /l3f11_[0-9a-f]{10}/],
 };
 
 const WIZARD_COUPLES: readonly VisualCouple[] = [

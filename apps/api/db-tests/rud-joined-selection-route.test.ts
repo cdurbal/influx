@@ -175,7 +175,7 @@ afterAll(async () => {
 });
 
 describe("RUD-T08 the brand joins one of its shortlists (10 RG61.1 to RG61.6; S-4)", () => {
-  it("RUD-T08.7 CA39.1: three visible creators frozen in the order of the list; the answer names none; the register {campaign_id, joined_count} without a creator; neither the list's name nor a note anywhere", async () => {
+  it("RUD-T08.7 E09.3-T04, CA39.1: three visible creators frozen in the order of the list; the answer names none; the register {campaign_id, joined_count} without a creator; neither the list's name nor a note anywhere", async () => {
     const brand = await newBrand();
     const members = creators.slice(0, 3);
     const list = await newList(brand, members);

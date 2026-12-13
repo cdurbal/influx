@@ -346,6 +346,11 @@ Un écart à une maquette n'existe qu'inscrit ici, avec l'accord du fondateur.
 | 2026-12-13 | E14.1 : sections | Une section par ligne de réseau, seconds comptes compris | D107 | Fondateur, recette n° 6 ; D107 |
 | 2026-12-13 | E03.4 : étape 4 | Liste puis une page par réseau ; choix segmenté retiré | D107 ; `07` RG140 à RG151 | Fondateur, recette n° 6 ; D107 |
 | 2026-12-13 | E03.3, E03.4, E03.9, E03.10 : origine | `from=networks` : lien du haut « ‹ Mes réseaux » et, au moment 3, pied « Revenir à mes réseaux » | D107 ; `07` RG152, RG153 | Fondateur, recette n° 6 ; D107 |
+| 2026-12-14 | Couples N1 à N3 rouges à la clôture de RUH | 77 écarts visuels en 8 causes (`RUH_CAUSES`, `e2e/visual/app-deviations-ruh.ts`), accordés par cause : chacune vient d'un ordre du fondateur (D100, D106, D107, F0 Q12, R1 à R7c) | `jalons/ruh/F1-reponses.md` Q8 | Fondateur, F1 de RUH, 2026-12-13 (« je valide tout ») |
+| 2026-12-14 | Visuel des écrans de RUH (F1 Q8 b) | 12 des 16 états sans couple et ré-enregistrement complet **reportés avant la production** (`21` §8) | RUHT-2 ; couples `proto-recherche`, `proto-profil-anonyme`, `proto-selections`, `proto-apercu` non écrits | Fondateur, F1 de RUH, 2026-12-13 |
+| 2026-12-14 | Aperçu : écarts d'ergonomie N1 (encadré) | L'encadré de l'aperçu créateur ne montre que la disponibilité, un titre et un bouton inerte : ni la sélection, ni la demande, ni la barre fixe de la maquette | `annexe.md` § Revue UX | Fondateur, F1 de RUH, Q3, 2026-12-13 |
+| 2026-12-14 | Aperçu : audience | Le réseau principal seul, sans le sélecteur de réseau de la maquette | idem | Fondateur, F1 de RUH, Q3, 2026-12-13 |
+| 2026-12-14 | Aperçu : rythme et décor | « Plusieurs fois par semaine » et « Hebdomadaire » pour les libellés de la maquette ; phrase du décor sans l'icône `info`, en `text-sm` | idem | Fondateur, F1 de RUH, Q3, 2026-12-13 |
 
 ## 8. Écarts prévus par un arbitrage, à soumettre en recette
 

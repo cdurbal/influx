@@ -231,7 +231,7 @@ const READY = (
   members: Record<string, string[]> = {},
 ): SelectionState => ({ phase: "ready", lists, members });
 
-describe("L3F-T11: the refusals the screens tell (RG51, RG61, RG63, CA49)", () => {
+describe("E02b.1-T09, L3F-T11: the refusals the screens tell (RG51, RG61, RG63, CA49)", () => {
   it("reads a refusal as a failure a screen words: not found, bounds, name, note, message, bucket", () => {
     expect(selectionFailureOf({ code: "not_found" })).toBe("not_found");
     expect(selectionFailureOf({ code: "rate_limited" })).toBe("rate_limited");
@@ -276,7 +276,7 @@ describe("L3F-T11: the refusals the screens tell (RG51, RG61, RG63, CA49)", () =
   });
 });
 
-describe("L3F-T11: what is typed, checked before it leaves (RG51, RG61)", () => {
+describe("E09.2-T08, L3F-T11: what is typed, checked before it leaves (RG51, RG61)", () => {
   it("holds a name to 1 to 80 characters once trimmed, a note to 500, a message to 1 000, counted in characters", () => {
     expect(nameProblemOf("   ")).toBe("empty");
     expect(nameProblemOf(" Rentrée ")).toBeNull();

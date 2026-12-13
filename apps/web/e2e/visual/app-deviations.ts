@@ -13,6 +13,8 @@
 // app.spec.ts and tests/visual-compare.test.ts.
 
 /** A difference of a couple: the lines app.spec.ts writes for it, where, and why. */
+import { RUH_DEVIATIONS } from "./app-deviations-ruh.ts";
+
 export type SubmittedDeviation = {
   /** `RUB-11-D<n>`: the line of the table of the commit and of F1. */
   id: string;
@@ -24,6 +26,8 @@ export type SubmittedDeviation = {
   why: string;
   /** `submitted`: awaiting F1; `granted`: written in 06b §7 (date, consent). */
   status: "submitted" | "granted";
+  /** Lines of older deviations of the couple that no longer show at these widths (RUH). */
+  replaces?: readonly string[];
 };
 
 const NARROW = [375, 768] as const;
@@ -23660,7 +23664,11 @@ export const RENAME_DEVIATIONS: DeviationsByCouple = {
 export const SUBMITTED_DEVIATIONS: DeviationsByCouple = Object.fromEntries(
   Object.entries(BASE_DEVIATIONS).map(([couple, deviations]) => [
     couple,
-    [...deviations, ...(RENAME_DEVIATIONS[couple] ?? [])],
+    [
+      ...deviations,
+      ...(RENAME_DEVIATIONS[couple] ?? []),
+      ...(RUH_DEVIATIONS[couple] ?? []),
+    ],
   ]),
 );
 
@@ -23669,8 +23677,14 @@ export function expectedDifferences(
   deviations: readonly SubmittedDeviation[],
   width: number,
 ): string[] {
-  return deviations
-    .filter((deviation) => deviation.widths.includes(width))
-    .flatMap((deviation) => deviation.lines.map((line) => `${width}: ${line}`))
-    .sort();
+  const shown = deviations.filter((deviation) =>
+    deviation.widths.includes(width),
+  );
+  const lines = shown.flatMap((deviation) => deviation.lines);
+  // One occurrence each: a line of RUH may stand beside the older one it keeps.
+  for (const gone of shown.flatMap((deviation) => deviation.replaces ?? [])) {
+    const at = lines.indexOf(gone);
+    if (at >= 0) lines.splice(at, 1);
+  }
+  return lines.map((line) => `${width}: ${line}`).sort();
 }

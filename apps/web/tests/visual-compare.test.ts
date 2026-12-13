@@ -27,6 +27,7 @@ import {
   SUBMITTED_DEVIATIONS,
   type SubmittedDeviation,
 } from "../e2e/visual/app-deviations";
+import { RUH_CAUSES } from "../e2e/visual/app-deviations-ruh";
 import { CASE_FLOORS as MOCKUP_CASE_FLOORS } from "../e2e/visual/case-floors";
 import {
   canonicalFamily,
@@ -815,6 +816,14 @@ describe("the couples mockup ↔ application", () => {
           expect(Object.values(RUG_CAUSES), deviation.id).toContain(
             deviation.why,
           );
+        } else if (deviation.id.startsWith("RUH-")) {
+          expect(deviation.status, deviation.id).toBe("granted");
+          expect(deviation.id.startsWith(`RUH-${id}-D`), deviation.id).toBe(
+            true,
+          );
+          expect(Object.values(RUH_CAUSES), deviation.id).toContain(
+            deviation.why,
+          );
         } else if (deviation.id.startsWith("RUF-")) {
           expect(deviation.status, deviation.id).toBe("granted");
           expect(id, deviation.id).toMatch(/^E(03|10)\./);
@@ -914,6 +923,48 @@ describe("the couples mockup ↔ application", () => {
       [...new Set(deviations.map((deviation) => deviation.why))].sort(),
     ).toEqual([...new Set(Object.values(RUG_CAUSES))].sort());
     expect(journal).not.toMatch(/RUG-E\d{2}\.\d:[^\s]+-D\d/);
+  });
+
+  it("keeps the differences of RUH granted by cause: the list and its number in 06b §7, the bound pinned, no replaced line without its older one (F1 of RUH, Q8 b)", () => {
+    const [, journal] = readFileSync(
+      path.resolve(
+        WEB_ROOT,
+        "../../docs/mvp/22-refonte-ux-ui/06b-ecarts-et-anomalies.md",
+      ),
+      "utf8",
+    ).split("## 7. Journal des écarts accordés");
+    const line = (journal ?? "")
+      .split("\n")
+      .find((each) => each.includes("`RUH_CAUSES`"));
+    const stated = /(\d+) écarts visuels en (\d+) causes \(`RUH_CAUSES`/.exec(
+      line ?? "",
+    );
+    expect(stated?.[2], "the number of causes in 06b §7").toBe(
+      String(Object.keys(RUH_CAUSES).length),
+    );
+    const deviations = Object.values(SUBMITTED_DEVIATIONS)
+      .flat()
+      .filter((deviation) => deviation.id.startsWith("RUH-"));
+    const RUH_DEVIATIONS_BOUND = 77;
+    expect(stated?.[1], "the bound of differences in 06b §7").toBe(
+      String(RUH_DEVIATIONS_BOUND),
+    );
+    expect(deviations.length).toBeGreaterThan(0);
+    expect(deviations.length).toBeLessThanOrEqual(RUH_DEVIATIONS_BOUND);
+    expect(
+      [...new Set(deviations.map((deviation) => deviation.why))].sort(),
+    ).toEqual([...new Set(Object.values(RUH_CAUSES))].sort());
+    for (const [id, couple] of Object.entries(SUBMITTED_DEVIATIONS)) {
+      for (const width of [375, 768, 1280, 1440]) {
+        const shown = couple.filter((each) => each.widths.includes(width));
+        const older = shown.flatMap((each) => each.lines);
+        for (const gone of shown.flatMap((each) => each.replaces ?? [])) {
+          const at = older.indexOf(gone);
+          expect(at, `${id} at ${width}: ${gone}`).toBeGreaterThanOrEqual(0);
+          older.splice(at, 1);
+        }
+      }
+    }
   });
 
   // The rename INFLUX → INFLUXX (9c4e4d21), granted as one cause by the founder on 2026-12-10 (option 1). The bounds are

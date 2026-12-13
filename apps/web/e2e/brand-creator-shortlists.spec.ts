@@ -72,7 +72,7 @@ const LONG_BIO = Array.from(
     `Semaine ${index + 1} : des recettes de saison pour toute la famille, testées en cuisine et filmées en lumière naturelle, avec des produits simples.`,
 ).join(" ");
 
-test("L3F-E2: a brand opens a profile: the card whole, three visuals, the region, two actions and nothing identifying (RG15, RG48, RG50, RG55), in English at 1 440 px", async ({
+test("E02b.1-T08: L3F-E2: a brand opens a profile: the card whole, three visuals, the region, two actions and nothing identifying (RG15, RG48, RG50, RG55), in English at 1 440 px", async ({
   page,
 }) => {
   const copy = enCreatorSearch;
@@ -732,7 +732,7 @@ test("L3F-E2: a brand opens a profile: the card whole, three visuals, the region
   });
 });
 
-test("E01.1-T04, E01.1-CA12: L3F-E2: the panel sticks above the bottom bar, the lists are made, renamed, attached to a campaign, noted, emptied and deleted, no one told (RG51, RG63, D45), in French at 375 px", async ({
+test("E01.1-T04, E01.1-CA12, E09.2-T06, E09.2-T07: L3F-E2: the panel sticks above the bottom bar, the lists are made, renamed, attached to a campaign, noted, emptied and deleted, no one told (RG51, RG63, D45), in French at 375 px", async ({
   page,
 }) => {
   const copy = frCreatorSearch;
@@ -1250,7 +1250,7 @@ test("E01.1-T04, E01.1-CA12: L3F-E2: the panel sticks above the bottom bar, the 
   });
 });
 
-test("L3F-E2: the request for a selection takes the criteria and the campaign back, names a delay and no promise, with the search closed (RG61, D38, D46), in French at 375 px", async ({
+test("E09.3-T03: L3F-E2: the request for a selection takes the criteria and the campaign back, names a delay and no promise, with the search closed (RG61, D38, D46), in French at 375 px", async ({
   page,
 }) => {
   const copy = frCreatorSearch;
