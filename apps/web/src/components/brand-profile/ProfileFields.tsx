@@ -15,6 +15,7 @@ import {
   CONTACT_FIRST_NAME_MAX_LENGTH,
   CONTACT_URL_MAX_LENGTH,
   PRESENTATION_MAX_LENGTH,
+  TAGLINE_MAX_LENGTH,
   WEBSITE_INPUT_MAX_LENGTH,
   type BrandProfileResponse,
 } from "@influx/contracts/brand-profile";
@@ -33,6 +34,7 @@ import { SingleChoiceField } from "@/components/member/ui/SingleChoiceField";
 import { TagPicker } from "@/components/member/ui/TagPicker";
 import { TextAreaField } from "@/components/member/ui/TextAreaField";
 import { TextField } from "@/components/member/ui/TextField";
+import { countCharacters } from "@/components/member/ui/text-limits";
 import {
   MEMBER_FIELD_CLASSES,
   MEMBER_FIELD_HEADER_CLASSES,
@@ -140,7 +142,7 @@ function usePickerTexts(stepLayerId: string) {
 
 /**
  * Step 1, « Votre marque » (E10.1; 06 RG15, RG17, RG19): the logo, the name, the country read from the account (changed
- * in « Mes informations », E10-Q4), the main sector and the size, the presentation; then the fold of the secondary
+ * in « Mes informations », E10-Q4), the main sector and the size, the tagline (optional, D106), the presentation; then the fold of the secondary
  * sectors and of the website, internal (RU-23): it helps the account manager and is never shown to a creator.
  */
 export function BrandIdentityFields({
@@ -167,6 +169,7 @@ export function BrandIdentityFields({
     (option) => option.code !== draft.primarySector,
   );
   const step = { "aria-describedby": stepLayerId };
+  const taglineCount = countCharacters(draft.tagline);
   return (
     <>
       <LogoField
@@ -231,6 +234,28 @@ export function BrandIdentityFields({
           {...texts("companySize", t("fields.companySize.label"))}
         />
       </FieldGrid>
+      {/* The one line under the name (D106): optional, said as the first name of step 3 says it, moderated (RG9). */}
+      <TextField
+        id={controlIdOf("tagline")}
+        name="tagline"
+        value={draft.tagline}
+        maxLength={TAGLINE_MAX_LENGTH}
+        counter={{
+          value: taglineCount,
+          max: TAGLINE_MAX_LENGTH,
+          text: t("field.characters", {
+            count: taglineCount,
+            max: TAGLINE_MAX_LENGTH,
+          }),
+        }}
+        onChange={(value) => change("tagline", value)}
+        describedBy={stepLayerId}
+        {...texts(
+          "tagline",
+          `${t("fields.tagline.label")} ${t("field.optional")}`,
+          t("fields.tagline.help"),
+        )}
+      />
       <TextAreaField
         id={controlIdOfRequired("presentation")}
         name="presentation"

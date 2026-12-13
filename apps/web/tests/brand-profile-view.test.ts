@@ -6,6 +6,7 @@ import {
   BRAND_LOGO_MAX_UPLOAD_BYTES,
   BRAND_LOGO_REJECTIONS,
   BRAND_PROFILE_REQUIRED_FIELD_CODES,
+  TAGLINE_MAX_LENGTH,
   type BrandProfileResponse,
 } from "@influx/contracts/brand-profile";
 import { describe, expect, it } from "vitest";
@@ -23,11 +24,13 @@ import {
   logoFailureOf,
   logoFileProblem,
   missingErrors,
+  MODERATED_FIELDS,
   moderatedFieldOf,
   nextActionOf,
   noticeOf,
   planPatch,
   refusalReasonOf,
+  REQUIRED_KEYS,
   sameValue,
   singleFieldPatch,
   summaryOf,
@@ -39,6 +42,7 @@ const PROFILE: BrandProfileResponse = {
   status: "draft",
   submittedAt: null,
   companyName: "Maison Test",
+  tagline: null,
   country: "FR",
   preferredLanguage: "fr",
   primarySector: null,
@@ -262,6 +266,90 @@ describe("planPatch: the autosave sends what changed (06 RG83, RG14)", () => {
     expect(
       singleFieldPatch("companyName", { ...draft, companyName: "" }),
     ).toBeNull();
+  });
+});
+
+describe("the tagline: one line under the name, optional, moderated (D106, R4g; 06 RG9, RG16)", () => {
+  it("holds the tagline served, an empty text when there is none, and on a published profile the one waiting for review", () => {
+    expect(SAVED.tagline).toBe("");
+    expect(draftOf({ ...PROFILE, tagline: "Des thés bio." }).tagline).toBe(
+      "Des thés bio.",
+    );
+    const published = {
+      ...PROFILE,
+      status: "published" as const,
+      tagline: "Validée.",
+    };
+    const proposed = draftOf({
+      ...published,
+      pendingChanges: [
+        {
+          field: "tagline",
+          change: "set",
+          value: "Proposée.",
+          submittedAt: SUBMITTED,
+        },
+      ],
+    });
+    expect(proposed.tagline).toBe("Proposée.");
+    const cleared = draftOf({
+      ...published,
+      pendingChanges: [
+        {
+          field: "tagline",
+          change: "clear",
+          value: null,
+          submittedAt: SUBMITTED,
+        },
+      ],
+    });
+    expect(cleared.tagline).toBe("");
+  });
+
+  it("sends the tagline without its margins, and an emptied one as null", () => {
+    expect(
+      planPatch({ ...SAVED, tagline: "  Des thés bio.  " }, SAVED).body,
+    ).toEqual({ tagline: "Des thés bio." });
+    const emptied = planPatch(
+      { ...SAVED, tagline: "   " },
+      { ...SAVED, tagline: "Des thés bio." },
+    );
+    expect(emptied.keys).toEqual(["tagline"]);
+    expect(emptied.body).toEqual({ tagline: null });
+  });
+
+  it("refuses what the contract refuses: over 120 characters (counted in code points) or a control character", () => {
+    expect(TAGLINE_MAX_LENGTH).toBe(120);
+    expect(
+      planPatch({ ...SAVED, tagline: "a".repeat(120) }, SAVED).body,
+    ).toEqual({ tagline: "a".repeat(120) });
+    expect(
+      planPatch({ ...SAVED, tagline: "🌿".repeat(120) }, SAVED).refused,
+    ).toEqual({});
+    for (const tagline of [
+      "a".repeat(121),
+      "Des thés\tbio",
+      "Des thés\u0085bio",
+    ]) {
+      const plan = planPatch({ ...SAVED, tagline }, SAVED);
+      expect(plan.refused, JSON.stringify(tagline)).toEqual({
+        tagline: "invalid",
+      });
+      expect(plan.body).toBeNull();
+    }
+  });
+
+  it("goes to review on a published profile, like the presentation, and is required nowhere", () => {
+    expect(moderatedFieldOf("tagline")).toBe("tagline");
+    expect(MODERATED_FIELDS).toContain("tagline");
+    expect(
+      fieldReviewOf("tagline", { status: "published", pendingChanges: [] }),
+    ).toBe("regime");
+    expect(
+      fieldReviewOf("tagline", { status: "draft", pendingChanges: [] }),
+    ).toBe("none");
+    expect(REQUIRED_KEYS.has("tagline")).toBe(false);
+    expect(controlIdOf("tagline")).toBe("brand-profile-tagline");
   });
 });
 

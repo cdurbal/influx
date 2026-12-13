@@ -598,6 +598,9 @@ const LONG_PRESENTATION = Array.from(
     `Phrase ${index + 1} de la présentation de la marque, assez longue pour passer à la ligne.`,
 ).join(" ");
 
+/** The one line under the brand's name (D106, RUH-R4g). */
+const BRAND_TAGLINE = "Des cosmétiques naturels, pensés pour chaque jour.";
+
 const BRAND_CAMPAIGNS_PATH =
   /\/api\/v1\/open-campaigns\/[^/]+\/brand-campaigns$/;
 
@@ -610,7 +613,8 @@ test("E05b.1-T01, E05b.1-T03, E05b.1-T06, RUI-T3: a creator opens the page of th
     await sql`
       update profiles.advertiser_profiles
          set website_domain = ${BRAND_MARKERS.website}, presentation = ${LONG_PRESENTATION},
-             company_size_band = '11_50'
+             company_size_band = '11_50', tagline = ${BRAND_TAGLINE},
+             first_published_at = '2025-12-31T23:30:00-05:00'
        where account_id = ${accountId}`;
     await sql`
       insert into profiles.advertiser_contact_details
@@ -675,6 +679,14 @@ test("E05b.1-T01, E05b.1-T03, E05b.1-T06, RUI-T3: a creator opens the page of th
   await expect(page.locator("[data-brand-page-section=glance]")).toContainText(
     `${fr.brandPage.glance.people}${fr.brandPage.glance.sizeBand["11_50"]}`,
   );
+  // RUH-R4g (D106): the tagline under the line of the badge and the sector; the UTC year of the first publication
+  // (23:30 in New York on 31 December 2025 is 2026 in UTC) in the last cell, over « sur INFLUXX depuis ».
+  await expect(page.locator("[data-brand-hero] h1 ~ p").last()).toHaveText(
+    BRAND_TAGLINE,
+  );
+  await expect(
+    page.locator("[data-brand-page-section=glance] [data-key-figure]").last(),
+  ).toHaveText(`${fr.brandPage.glance.since}2026`);
 
   // « Lire la suite » unfolds the presentation cut at four lines (E05b.1-T03, CA07), then folds it.
   const more = page.getByRole("button", {
@@ -778,6 +790,7 @@ function mockRecord(id: string) {
     },
     brand: {
       companyName: "Atelier Seve",
+      tagline: null,
       hasLogo: false,
       primarySector: null,
       secondarySectors: [],
@@ -796,6 +809,7 @@ function mockRecord(id: string) {
       offersNonMonetary: null,
       contactRole: null,
       badge: null,
+      firstPublishedYear: null,
     },
     remunerationNotice: "campaign.budget.negotiate",
     comparedFacts: { campaign: [], brand: [] },

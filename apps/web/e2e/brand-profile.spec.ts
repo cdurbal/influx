@@ -160,6 +160,21 @@ async function storedBrandOf(accountId: string): Promise<{
   }
 }
 
+/** The tagline typed on step 1 (D106, RUH-R4g). */
+const WIZARD_TAGLINE = "Des cosmétiques naturels, pensés pour chaque jour.";
+
+/** What the autosave has stored of the tagline (D106): the base, not the screen. */
+async function storedTaglineOf(accountId: string): Promise<string | null> {
+  const sql = connectAsMigrationRole({ max: 1 });
+  try {
+    const [row] = await sql<{ tagline: string | null }[]>`
+      select tagline from profiles.advertiser_profiles where account_id = ${accountId}`;
+    return row?.tagline ?? null;
+  } finally {
+    await sql.end({ timeout: 1 });
+  }
+}
+
 /** The contact page typed on step 3: a full address in https, read back as text (RUFS-1). */
 const CONTACT_URL = "https://exemple.com/contact";
 
@@ -276,6 +291,42 @@ test("E10.1-T01, E10.2-T01, E10.3-T01, E10.4-T01, E10.5-T01, RUF-AX: a brand fil
     .fill(
       "Une marque de cosmétiques naturels qui cherche des créateurs sincères pour raconter ses produits au quotidien, avec des formats courts, un ton chaleureux et des collaborations suivies sur plusieurs mois.",
     );
+  // RUH-R4g (D106): the tagline, one line just before the presentation, said optional, its counter over 120; the live
+  // card shows it under the name line, and the autosave keeps it.
+  const tagline = page.getByLabel(
+    `${copy.fields.tagline.label} ${copy.field.optional}`,
+    { exact: true },
+  );
+  await expect(tagline).toHaveAttribute("maxlength", "120");
+  expect(
+    await page
+      .locator('input[name="tagline"], textarea[name="presentation"]')
+      .evaluateAll((fields) =>
+        fields.map((field) => field.getAttribute("name")),
+      ),
+  ).toEqual(["tagline", "presentation"]);
+  await tagline.fill(WIZARD_TAGLINE);
+  await expect(
+    page.getByText(
+      copy.field.characters
+        .replace("{count, number}", String([...WIZARD_TAGLINE].length))
+        .replace("{max, number}", "120"),
+    ),
+  ).toBeVisible();
+  // The live card is closed by default: opened for the tagline, then closed again for the rest of the step.
+  const previewToggle = page.getByRole("button", {
+    name: copy.preview.toggle,
+    exact: true,
+  });
+  await previewToggle.click();
+  await expect(page.locator("[data-preview-tagline]")).toHaveText(
+    WIZARD_TAGLINE,
+  );
+  await previewToggle.click();
+  await expect(page.locator("[data-preview-tagline]")).toHaveCount(0);
+  await expect
+    .poll(() => storedTaglineOf(member.accountId))
+    .toBe(WIZARD_TAGLINE);
   // The fold of step 1 (2): the website, internal (RU-23), reduced to its domain (CA4) with where a contact page goes.
   await page.locator("details[data-fold] summary").click();
   await expect(
@@ -678,6 +729,8 @@ const SEEDED_INTERNALS = [
 ] as const;
 
 const PREVIEW_BADGE_SINCE = "2026-11-05T12:00:00.000Z";
+/** The one line under the name the brand writes on step 1 (D106, RUH-R4g). */
+const PREVIEW_TAGLINE = "Des soins du visage simples, formulés en Belgique.";
 const PREVIEW_PUBLISHED = {
   id: "7d6f1c43-6a0c-4cc4-9f0b-1c1f5f6d2e01",
   title: "Campagne publiee R4e",
@@ -727,6 +780,7 @@ test("E10.6-S01, RUH-R4e: a brand reads its page as a creator sees it, drawn as 
     headers: { origin: WEB_ORIGIN, "sec-fetch-site": "same-origin" },
     data: {
       companyName: "Maison Apercu",
+      tagline: PREVIEW_TAGLINE,
       primarySector: "beauty_personal_care",
       website: "https://secret-site.example",
       presentation: "Une maison de soins qui travaille avec des créateurs.",
@@ -800,13 +854,21 @@ test("E10.6-S01, RUH-R4e: a brand reads its page as a creator sees it, drawn as 
   await expect(
     ready.getByText("Une maison de soins qui travaille avec des créateurs."),
   ).toBeVisible();
-  // The glance: the verified cell, the open campaigns, the short size over « personnes ».
+  // RUH-R4g (D106): the tagline under the line of the badge and the sector, in the head, after its h1.
+  const hero = ready.locator("[data-brand-hero]");
+  await expect(hero.locator("h1 ~ p").last()).toHaveText(PREVIEW_TAGLINE);
+  // The glance: the verified cell, the open campaigns, the short size over « personnes »; R4g (D106, replaced: three
+  // cells): the UTC year of the first publication last, over « sur INFLUXX depuis ».
   const glance = ready.locator('[data-brand-page-section="glance"] dt');
   await expect(glance).toHaveText([
     frCampaign.brandPage.glance.verified,
     "campagne ouverte",
     frCampaign.brandPage.glance.people,
+    frCampaign.brandPage.glance.since,
   ]);
+  await expect(
+    ready.locator('[data-brand-page-section="glance"] dd').nth(3),
+  ).toHaveText(String(new Date().getUTCFullYear()));
   await expect(
     ready.locator('[data-brand-page-section="glance"] dd').nth(2),
   ).toHaveText(frCampaign.brandPage.glance.sizeBand["11_50"]);

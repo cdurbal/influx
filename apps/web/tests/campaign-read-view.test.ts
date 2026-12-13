@@ -95,6 +95,7 @@ const CREATOR_VIEW = {
 
 const BRAND_VIEW: NonNullable<CampaignCreatorViewResponse["brand"]> = {
   companyName: "Maison Aurore",
+  tagline: null,
   hasLogo: true,
   primarySector: "beauty_personal_care",
   secondarySectors: ["fashion"],
@@ -113,6 +114,7 @@ const BRAND_VIEW: NonNullable<CampaignCreatorViewResponse["brand"]> = {
   offersNonMonetary: true,
   contactRole: "marketing",
   badge: { since: "2026-11-01T10:00:00.000Z" },
+  firstPublishedYear: null,
 };
 
 const EMPTY_CAMPAIGN: Partial<CampaignCreatorView> = {

@@ -128,7 +128,7 @@
         "preheader": "An INFLUXX sales representative has reviewed and published your brand profile.",
         "title": "Your brand profile is published",
         "body": "An INFLUXX sales representative has reviewed your brand profile and published it.",
-        "edit": "You can view it from your INFLUXX space. If you later change the name, logo, presentation, website, contact role or main sector, the change will be reviewed before it is published; until then, the published version stays in place.",
+        "edit": "You can view it from your INFLUXX space. If you later change the name, logo, tagline, presentation, website, contact role or main sector, the change will be reviewed before it is published; until then, the published version stays in place.",
         "why": "your brand profile was reviewed by an INFLUXX sales representative"
       },
       "rejected": {
@@ -139,7 +139,7 @@
         "why": "your brand profile was reviewed by an INFLUXX sales representative"
       },
       "reason": {
-        "contact_in_public_field": "Your presentation contains a contact address, number or link. Contact details only become visible once a connection is opened.",
+        "contact_in_public_field": "Your presentation or tagline contains a contact address, number or link. Contact details only become visible once a connection is opened.",
         "presentation_insufficient": "Your presentation does not allow a creator to understand what your business does.",
         "logo_non_compliant": "Your logo contains contact details or is not legible.",
         "misleading_brand_name": "The declared name matches a brand that you do not appear to represent.",

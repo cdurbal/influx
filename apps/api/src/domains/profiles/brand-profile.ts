@@ -171,6 +171,7 @@ function viewOf(
     status: stored.status,
     submittedAt: stored.submittedAt,
     companyName: stored.legalName,
+    tagline: stored.tagline,
     country: stored.country,
     preferredLanguage: stored.preferredLanguage,
     primarySector: stored.primarySector,
@@ -354,6 +355,9 @@ export async function saveBrandProfile(
     body.presentation === undefined
       ? undefined
       : nullIfBlank(body.presentation);
+  // D106: never required, so never refused as emptied; a blank empties it as it does the presentation
+  const tagline =
+    body.tagline === undefined ? undefined : nullIfBlank(body.tagline);
   try {
     if (body.companyName !== undefined) {
       // the same door in both regimes: published, it proposes the name and keeps the validated one
@@ -362,6 +366,9 @@ export async function saveBrandProfile(
     if (regime === "revision") {
       if (body.primarySector !== undefined) {
         await proposeRevision(tx, "primarySector", body.primarySector);
+      }
+      if (tagline !== undefined) {
+        await proposeRevision(tx, "tagline", tagline);
       }
       if (presentation !== undefined) {
         await proposeRevision(tx, "presentation", presentation);
@@ -383,6 +390,7 @@ export async function saveBrandProfile(
             primarySector: body.primarySector,
             websiteDomain,
             presentation,
+            tagline,
             contactRole: body.contactRole,
           }
         : {}),

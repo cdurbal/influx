@@ -98,7 +98,7 @@ type PendingValue = { fieldCode: string; proposed: RevisionValue };
  * contact block is never read into it; the website is dropped by the mapping (RU-23).
  */
 export function brandCreatorPreviewOf(
-  view: Pick<EntryView, "account" | "profile">,
+  view: Pick<EntryView, "account" | "profile" | "firstPublishedYear">,
   pending: readonly PendingValue[],
   logos: readonly LogoRow[],
   badgeGrantedAt: string | null,
@@ -111,6 +111,7 @@ export function brandCreatorPreviewOf(
     company_size_band: profile.companySize,
     website_domain: profile.websiteDomain,
     presentation: profile.presentation,
+    tagline: profile.tagline,
     exclusivity_band: profile.exclusivityBand,
     collaboration_rhythm: profile.collaborationRhythm,
     offers_non_monetary: profile.offersNonMonetary,
@@ -119,6 +120,8 @@ export function brandCreatorPreviewOf(
       (logo) => logo.state === "active" || logo.state === "in_review",
     ),
     badge_granted_at: badgeGrantedAt,
+    // D106: the year of the first publication as the base computes it (null before it)
+    first_published_year: view.firstPublishedYear,
     ...profile.lists,
   };
   for (const { fieldCode, proposed } of pending) {
@@ -133,6 +136,9 @@ export function brandCreatorPreviewOf(
         break;
       case "advertiser.presentation":
         row.presentation = proposed.text;
+        break;
+      case "advertiser.tagline":
+        row.tagline = proposed.text;
         break;
       case "advertiser.website_domain":
         row.website_domain = proposed.text;

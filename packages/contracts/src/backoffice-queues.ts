@@ -290,6 +290,8 @@ export const reviewedProfileSchema = z.strictObject({
   primarySector: z.string().nullable(),
   companySize: z.string().nullable(),
   websiteDomain: z.string().nullable(),
+  /** D106: the validated tagline, one line; null without one. */
+  tagline: z.string().nullable(),
   presentation: z.string().nullable(),
   exclusivityBand: z.string().nullable(),
   collaborationRhythm: z.string().nullable(),
@@ -349,7 +351,12 @@ const duplicateMatchesSchema = z
 export const reviewAlertSchema = z.discriminatedUnion("code", [
   z.strictObject({
     code: z.literal("direct_contact"),
-    field: z.enum(["advertiser.brand_name", "advertiser.presentation"]),
+    // RG19 on the free public texts: the trading name, the tagline (D106) and the presentation
+    field: z.enum([
+      "advertiser.brand_name",
+      "advertiser.tagline",
+      "advertiser.presentation",
+    ]),
     signals: z.array(contactSignalSchema).min(1),
   }),
   z.strictObject({

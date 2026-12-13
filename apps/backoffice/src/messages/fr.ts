@@ -1710,6 +1710,7 @@ export const messages = {
     fields: {
       "advertiser.brand_name": "Nom de la marque",
       "advertiser.logo": "Logo",
+      "advertiser.tagline": "Accroche",
       "advertiser.presentation": "Présentation",
       "advertiser.website_domain": "Site web",
       "advertiser.contact_role": "Fonction de l’interlocuteur",
@@ -1961,6 +1962,7 @@ export const messages = {
       secondarySectors: "Secteurs secondaires",
       companySize: "Taille de l’entreprise",
       websiteDomain: "Site web",
+      tagline: "Accroche",
       presentation: "Présentation",
       targetMarkets: "Marchés visés",
       workingLanguages: "Langues de travail",
@@ -2057,6 +2059,7 @@ export const messages = {
       },
       fields: {
         "advertiser.brand_name": "Nom de la marque",
+        "advertiser.tagline": "Accroche",
         "advertiser.presentation": "Présentation",
         "advertiser.website_domain": "Site web",
       },

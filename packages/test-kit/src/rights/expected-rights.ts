@@ -8184,6 +8184,16 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
       `influx_maintenance_definer|column|backoffice.sla_policies.${column}|SELECT`,
   ),
   "influx_maintenance_definer|function|backoffice.business_deadline(text,timestamp with time zone,integer)|EXECUTE",
+  // 0349 (RUH-R4g, D106): the tagline of a brand, the rights of the presentation column for column (the
+  // brand writes it, the doors of submission and revision read it, moderation and privacy read and
+  // write it, the creator's door reads it); never influx_leads_definer (no lead, no e-mail). The
+  // creator's door reads the date of the first publication for the year on INFLUXX, never more.
+  "influx_advertiser|column|profiles.advertiser_profiles.tagline|UPDATE",
+  "influx_identity_definer|column|profiles.advertiser_profiles.tagline|SELECT",
+  "influx_moderation_definer|column|profiles.advertiser_profiles.tagline|SELECT,UPDATE",
+  "influx_privacy_definer|column|profiles.advertiser_profiles.tagline|SELECT,UPDATE",
+  "influx_campaign_feed_definer|column|profiles.advertiser_profiles.tagline|SELECT",
+  "influx_campaign_feed_definer|column|profiles.advertiser_profiles.first_published_at|SELECT",
 ];
 
 /**

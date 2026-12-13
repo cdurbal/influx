@@ -131,6 +131,10 @@ export function profileFacts(view: OpenEntryResponse): Fact[] {
     fact("websiteDomain", t.facts.websiteDomain, profile.websiteDomain, {
       field: "advertiser.website_domain",
     }),
+    // D106: one line, just before the presentation
+    fact("tagline", t.facts.tagline, profile.tagline, {
+      field: "advertiser.tagline",
+    }),
     fact("presentation", t.facts.presentation, profile.presentation, {
       multiline: true,
       field: "advertiser.presentation",

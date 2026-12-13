@@ -188,6 +188,7 @@
       "verified": "Marque vérifiée par INFLUXX",
       "campaigns": "{count, plural, one {campagne ouverte} other {campagnes ouvertes}}",
       "people": "personnes",
+      "since": "sur INFLUXX depuis",
       "sizeBand": {
         "1_10": "1–10",
         "11_50": "11–50",

@@ -2032,6 +2032,7 @@ async function fillBrandProfile(
        set primary_sector_code = 'beauty_personal_care', company_size_band = '11_50',
            website_domain = ${`${label}.example`},
            presentation = ${`${label} presentation, a brand that writes its own words.`},
+           tagline = ${`${label} tagline, on one line.`},
            exclusivity_band = 'le_3m', collaboration_rhythm = 'recurring',
            offers_non_monetary = true, contact_role = 'partnerships_influence',
            completeness_percent = 88
@@ -2071,7 +2072,7 @@ async function fillBrandProfile(
 async function brandProfileOf(tx: Tx, account: string): Promise<Row> {
   const [profile] = await tx<Row[]>`
     select legal_name, primary_sector_code, company_size_band, website_domain, presentation,
-           exclusivity_band, collaboration_rhythm, offers_non_monetary, contact_role,
+           tagline, exclusivity_band, collaboration_rhythm, offers_non_monetary, contact_role,
            completeness_percent
       from profiles.advertiser_profiles where account_id = ${account}`;
   const lists: Row = {};
@@ -2107,6 +2108,8 @@ describe("the full brand profile of 0202 in the export and the erasure (04 §9.2
     const file = JSON.parse(content) as { data: Record<string, unknown> };
     expect(file.data.advertiser_profile).toEqual({
       legal_name: "T8 Privacy Brand",
+      // 0349 (D106): the tagline, exported after the name
+      tagline: "t8-brand tagline, on one line.",
       status: "draft",
       primary_sector: "beauty_personal_care",
       secondary_sectors: ["home_garden", "retail_ecommerce"],
@@ -2167,6 +2170,7 @@ describe("the full brand profile of 0202 in the export and the erasure (04 §9.2
     };
     expect(file.data.advertiser_profile).toMatchObject({
       legal_name: "T8 Privacy Brand",
+      tagline: null,
       primary_sector: null,
       secondary_sectors: [],
       target_markets: [],
@@ -2203,6 +2207,8 @@ describe("the full brand profile of 0202 in the export and the erasure (04 §9.2
         company_size_band: null,
         website_domain: null,
         presentation: null,
+        // 0349 (D106): emptied with the presentation
+        tagline: null,
         exclusivity_band: null,
         collaboration_rhythm: null,
         offers_non_monetary: null,
@@ -2227,6 +2233,7 @@ describe("the full brand profile of 0202 in the export and the erasure (04 §9.2
         website_domain: "t8-kept.example",
         presentation:
           "t8-kept presentation, a brand that writes its own words.",
+        tagline: "t8-kept tagline, on one line.",
         exclusivity_band: "le_3m",
         collaboration_rhythm: "recurring",
         offers_non_monetary: true,
@@ -2263,6 +2270,13 @@ describe("the full brand profile of 0202 in the export and the erasure (04 §9.2
     [
       "a new presentation",
       "update profiles.advertiser_profiles set legal_name = '[deleted]', presentation = 'x', " +
+        "primary_sector_code = null, company_size_band = null, website_domain = null, " +
+        "exclusivity_band = null, collaboration_rhythm = null, offers_non_monetary = null, " +
+        "contact_role = null, completeness_percent = null where account_id = $1",
+    ],
+    [
+      "a tagline left (0349, D106: the policy of E-5 wants it emptied too)",
+      "update profiles.advertiser_profiles set legal_name = '[deleted]', presentation = null, " +
         "primary_sector_code = null, company_size_band = null, website_domain = null, " +
         "exclusivity_band = null, collaboration_rhythm = null, offers_non_monetary = null, " +
         "contact_role = null, completeness_percent = null where account_id = $1",

@@ -15,15 +15,18 @@ import {
 /** What the moderator examines: the pending proposal of a field when there is one, else the live value. */
 export type ExaminedValues = {
   brandName: string;
+  /** D106: the third free public text. */
+  tagline: string | null;
   presentation: string | null;
   websiteDomain: string | null;
 };
 
-/** RG19 on the public texts that are free text: the trading name and the presentation. */
+/** RG19 on the public texts that are free text: the trading name, the tagline (D106) and the presentation. */
 export function contactAlerts(examined: ExaminedValues): ReviewAlert[] {
   const alerts: ReviewAlert[] = [];
   const fields = [
     ["advertiser.brand_name", examined.brandName],
+    ["advertiser.tagline", examined.tagline],
     ["advertiser.presentation", examined.presentation],
   ] as const;
   for (const [field, text] of fields) {

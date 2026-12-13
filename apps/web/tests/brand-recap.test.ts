@@ -14,6 +14,7 @@ import frMessages from "@/locales/fr/brand-profile.json";
 
 const EMPTY: BrandDraft = {
   companyName: "",
+  tagline: "",
   primarySector: null,
   secondarySectors: [],
   companySize: null,
@@ -83,6 +84,22 @@ describe("RUF-09: the answers of the review and of the profile", () => {
     expect(answers[1].map((answer) => answer.value)).toEqual(
       expect.not.arrayContaining(["undefined", "null"]),
     );
+  });
+
+  it("writes the tagline on its line just before the presentation, public, and omits it while empty (D106, R4g)", () => {
+    const labelsOf = (draft: Partial<BrandDraft>, locale: "fr" | "en") =>
+      recapOf(draft, locale)[1].map((answer) => answer.label);
+    const fr = recapOf({
+      tagline: "  Des thés bio.  ",
+      presentation: "Une maison de thé.",
+    })[1];
+    const tagline = fr.findIndex((answer) => answer.label === "Accroche");
+    expect(fr[tagline]).toEqual({ label: "Accroche", value: "Des thés bio." });
+    expect(fr[tagline + 1]?.label).toBe(frMessages.fields.presentation.label);
+    const en = labelsOf({ tagline: "x", presentation: "y" }, "en");
+    expect(en.indexOf("Tagline")).toBeGreaterThan(-1);
+    expect(en.indexOf("Presentation")).toBe(en.indexOf("Tagline") + 1);
+    expect(labelsOf({ tagline: "   " }, "fr")).not.toContain("Accroche");
   });
 
   it("tells the logo as added or not yet added, never by a name, and not at all while it is unread", () => {

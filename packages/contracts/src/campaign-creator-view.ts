@@ -106,6 +106,8 @@ export const campaignBrandBadgeSchema = z.strictObject({
 export const campaignBrandViewSchema = z.strictObject({
   /** The trading name (06 RG2), never the registered name of the internal block. */
   companyName: z.string(),
+  /** D106: the validated tagline, in the language the brand wrote it; null without one. Additive key. */
+  tagline: z.string().nullable(),
   /** An approved logo is in force; its image has its own relay (EC-L3B-08-1). */
   hasLogo: z.boolean(),
   primarySector: z.string().nullable(),
@@ -126,6 +128,11 @@ export const campaignBrandViewSchema = z.strictObject({
   /** The ROLE of the contact person, the only public field of the block (06 RG35, RG38, CA64). */
   contactRole: contactRoleSchema.nullable(),
   badge: campaignBrandBadgeSchema.nullable(),
+  /**
+   * D106: the UTC year of the brand's FIRST publication (« sur INFLUXX depuis »), computed by the base;
+   * never its day, month nor instant, never the sign-up. Null while never published. Additive key.
+   */
+  firstPublishedYear: z.number().int().nullable(),
 });
 export type CampaignBrandView = z.infer<typeof campaignBrandViewSchema>;
 

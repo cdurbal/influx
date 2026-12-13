@@ -107,6 +107,8 @@ const BRAND_ROW_KEYS = [
   "contact_role",
   "country",
   "exclusivity_band",
+  // D106 (0349): the UTC year of the first publication, null before it
+  "first_published_year",
   "formats",
   "has_logo",
   "legal_name",
@@ -115,6 +117,8 @@ const BRAND_ROW_KEYS = [
   "presentation",
   "primary_sector_code",
   "secondarySectors",
+  // D106 (0349): the one line under the name, null when the brand wrote none
+  "tagline",
   "targetMarkets",
   "topics",
   "usageRights",
@@ -1120,6 +1124,8 @@ describe("L3D-T2 the record and the logo (11 RG15, RG16, RG24; 09 RG100; T14; D4
       contact_role: "partnerships_influence",
       has_logo: true,
       badge_granted_at: outcome.badge,
+      tagline: null,
+      first_published_year: null,
       secondarySectors: ["retail_ecommerce", "home_garden"],
       targetMarkets: ["FR", "BE"],
       workingLanguages: ["en", "fr"],

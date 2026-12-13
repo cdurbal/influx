@@ -206,6 +206,7 @@ export type ListedEntry = {
   /** The values the moderator examines (a pending proposal replaces the live value). */
   examined: {
     brandName: string;
+    tagline: string | null;
     presentation: string | null;
     websiteDomain: string | null;
   };
@@ -238,6 +239,7 @@ type ListRow = {
   claimed_at: Instant;
   claim_expires_at: Instant;
   examined_brand_name: string;
+  examined_tagline: string | null;
   examined_presentation: string | null;
   examined_website_domain: string | null;
   duplicate_brand: boolean;
@@ -318,7 +320,8 @@ export async function listEntries(
            e.claimed_by_account_id::text as holder_id, h.display_name as holder_name,
            to_char(e.claimed_at at time zone 'UTC', ${ISO_UTC}) as claimed_at,
            to_char(e.claim_expires_at at time zone 'UTC', ${ISO_UTC}) as claim_expires_at,
-           x.brand_name as examined_brand_name, x.presentation as examined_presentation,
+           x.brand_name as examined_brand_name, x.tagline as examined_tagline,
+           x.presentation as examined_presentation,
            x.website_domain as examined_website_domain,
            d.duplicate_brand, d.duplicate_domain
       from profiles.advertiser_review_entries e
@@ -336,6 +339,10 @@ export async function listEntries(
                     then max(r.proposed_value #>> '{}')
                            filter (where r.field_code = 'advertiser.brand_name')
                     else p.legal_name end as brand_name,
+               case when bool_or(r.field_code = 'advertiser.tagline')
+                    then max(r.proposed_value #>> '{}')
+                           filter (where r.field_code = 'advertiser.tagline')
+                    else p.tagline end as tagline,
                case when bool_or(r.field_code = 'advertiser.presentation')
                     then max(r.proposed_value #>> '{}')
                            filter (where r.field_code = 'advertiser.presentation')
@@ -382,6 +389,7 @@ export async function listEntries(
     claimExpiresAt: row.held ? row.claim_expires_at : null,
     examined: {
       brandName: row.examined_brand_name,
+      tagline: row.examined_tagline,
       presentation: row.examined_presentation,
       websiteDomain: row.examined_website_domain,
     },
@@ -540,6 +548,7 @@ export type EntryView = {
     primarySector: string | null;
     companySize: string | null;
     websiteDomain: string | null;
+    tagline: string | null;
     presentation: string | null;
     exclusivityBand: string | null;
     collaborationRhythm: string | null;
@@ -553,6 +562,11 @@ export type EntryView = {
       url: string | null;
     };
   };
+  /**
+   * D106: the UTC year of the first publication as the base computes it, for the creator preview of the
+   * entry (the public row of a brand); out of `profile`, which the agent reads as it is (strict).
+   */
+  firstPublishedYear: number | null;
 };
 
 type NamedRef = { accountId: string; displayName: string | null } | null;
@@ -601,11 +615,13 @@ type ViewRow = {
   primary_sector_code: string | null;
   company_size_band: string | null;
   website_domain: string | null;
+  tagline: string | null;
   presentation: string | null;
   exclusivity_band: string | null;
   collaboration_rhythm: string | null;
   offers_non_monetary: boolean | null;
   contact_role: string | null;
+  first_published_year: number | null;
   contact_first_name: string | null;
   contact_email: string | null;
   contact_phone: string | null;
@@ -648,8 +664,9 @@ export async function readEntryView(
            to_char(p.submitted_at at time zone 'UTC', ${ISO_UTC}) as submitted_at,
            to_char(p.first_published_at at time zone 'UTC', ${ISO_UTC}) as first_published_at,
            p.completeness_percent, p.legal_name, p.primary_sector_code, p.company_size_band,
-           p.website_domain, p.presentation, p.exclusivity_band, p.collaboration_rhythm,
+           p.website_domain, p.tagline, p.presentation, p.exclusivity_band, p.collaboration_rhythm,
            p.offers_non_monetary, p.contact_role,
+           extract(year from p.first_published_at at time zone 'UTC')::integer as first_published_year,
            c.contact_first_name, c.contact_email, c.contact_phone, c.contact_url,
            ${listColumn("secondarySectors")} as "secondarySectors",
            ${listColumn("targetMarkets")} as "targetMarkets",
@@ -723,6 +740,7 @@ export async function readEntryView(
       primarySector: r.primary_sector_code,
       companySize: r.company_size_band,
       websiteDomain: r.website_domain,
+      tagline: r.tagline,
       presentation: r.presentation,
       exclusivityBand: r.exclusivity_band,
       collaborationRhythm: r.collaboration_rhythm,
@@ -745,6 +763,7 @@ export async function readEntryView(
         url: r.contact_url,
       },
     },
+    firstPublishedYear: r.first_published_year,
   };
 }
 

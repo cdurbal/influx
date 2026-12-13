@@ -52,6 +52,7 @@ describe("the closed lists of the contract are their twins (file.md A6, A7)", ()
 describe("the alerts of an entry (06 RG19, RG25, RG70, L2BS-8)", () => {
   const plain = {
     brandName: "Maison Aube",
+    tagline: "Le matériel durable des sorties en montagne.",
     presentation: "Du matériel durable pour les sorties en montagne.",
     websiteDomain: "maison-aube.fr",
   };
@@ -83,6 +84,33 @@ describe("the alerts of an entry (06 RG19, RG25, RG70, L2BS-8)", () => {
       },
     ]);
     expect(JSON.stringify(alerts)).not.toContain("maison-aube.fr");
+  });
+
+  it("names the tagline, the third free public text, between the name and the presentation (D106)", () => {
+    const alerts = contactAlerts({
+      ...plain,
+      tagline: "Écrivez-nous : contact@maison-aube.fr",
+      presentation: "Suivez @maison_aube",
+    });
+    expect(alerts).toEqual([
+      {
+        code: "direct_contact",
+        field: "advertiser.tagline",
+        signals: ["email"],
+      },
+      {
+        code: "direct_contact",
+        field: "advertiser.presentation",
+        signals: ["handle"],
+      },
+    ]);
+    expect(JSON.stringify(alerts)).not.toContain("maison-aube.fr");
+    expect(
+      alertCodesOf(
+        { ...plain, tagline: "Appelez le 06 12 34 56 78" },
+        { brandName: false, domain: false },
+      ),
+    ).toEqual(["direct_contact"]);
   });
 
   it("gives the codes of a line in the closed order of the contract", () => {

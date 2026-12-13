@@ -563,7 +563,7 @@ marque, dans sa langue :
 
 | Motif | Message à la marque | Ce qu'elle peut faire |
 |---|---|---|
-| Coordonnée directe dans un champ public | « Votre présentation contient une adresse, un numéro ou un lien de contact. Les coordonnées ne sont visibles qu'une fois la mise en relation ouverte. » | Corriger et resoumettre |
+| Coordonnée directe dans un champ public | « Votre présentation ou votre accroche contient une adresse, un numéro ou un lien de contact. Les coordonnées ne sont visibles qu'une fois la mise en relation ouverte. » *(accroche ajoutée par R4f, D106 ; R4g)* | Corriger et resoumettre |
 | Présentation trop courte ou incompréhensible | « Votre présentation ne permet pas à un créateur de comprendre votre activité. » | Compléter |
 | Logo non conforme | « Votre logo comporte des coordonnées ou n'est pas lisible. » | Remplacer |
 | Nom commercial trompeur | « Le nom déclaré correspond à une marque que vous ne semblez pas représenter. » | Contacter INFLUXX |

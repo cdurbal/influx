@@ -23,6 +23,7 @@ export const MODERATED_CODE_OF_FIELD: Readonly<
   companyName: "advertiser.brand_name",
   logo: "advertiser.logo",
   presentation: "advertiser.presentation",
+  tagline: "advertiser.tagline",
   website: "advertiser.website_domain",
   contactRole: "advertiser.contact_role",
   primarySector: "advertiser.primary_sector",

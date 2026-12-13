@@ -165,7 +165,7 @@ async function openEntry(tx: Tx, account: string = brandA): Promise<string> {
 // ---------------------------------------------------------------------------------------------
 
 describe("file.md A4, A6: the two closed catalogues of queue 1", () => {
-  it("lists the six moderated brand fields, their table and their label key", async () => {
+  it("lists the seven moderated brand fields (the tagline of D106 the seventh), their table and their label key", async () => {
     const rows = await localSuperuser()<Row[]>`
       select code, profile_kind::text as kind, target_table, label_key, is_active
         from profiles.moderated_fields where profile_kind = 'advertiser' order by code`;
@@ -182,6 +182,7 @@ describe("file.md A4, A6: the two closed catalogues of queue 1", () => {
       field("advertiser.logo", "profiles.brand_logo_objects"),
       field("advertiser.presentation", "profiles.advertiser_profiles"),
       field("advertiser.primary_sector", "profiles.advertiser_profiles"),
+      field("advertiser.tagline", "profiles.advertiser_profiles"),
       field("advertiser.website_domain", "profiles.advertiser_profiles"),
     ]);
   });
@@ -630,6 +631,15 @@ describe("file.md A3: the version token changes with what the agent examines, an
       "update profiles.advertiser_profiles set presentation = 'Another presentation' where account_id = $1",
     ],
     [
+      "the tagline (D106, 0349)",
+      "update profiles.advertiser_profiles set tagline = 'Des thés bio, cultivés en Belgique.' where account_id = $1",
+    ],
+    [
+      "a pending revision of the tagline",
+      "insert into profiles.profile_field_revisions (account_id, field_code, proposed_value, " +
+        "advertiser_review_entry_id) values ($1, 'advertiser.tagline', '\"x\"', $2)",
+    ],
+    [
       "the country of the account",
       "update identity.accounts set country_code = 'BE' where id = $1",
     ],
@@ -1068,6 +1078,7 @@ const OTHER_TEXT = "Another honest presentation of the brand. "
 describe("L2C-G1: a moderated column of a published profile, by influx_advertiser directly (L2BS-1)", () => {
   it.each([
     ["presentation", `'${OTHER_TEXT}'`, "advertiser.presentation"],
+    ["tagline", "'Des thés bio, cultivés en Belgique.'", "advertiser.tagline"],
     ["website_domain", "'other.example'", "advertiser.website_domain"],
     ["contact_role", "'executive'", "advertiser.contact_role"],
     ["primary_sector_code", "'alcohol'", "advertiser.primary_sector"],

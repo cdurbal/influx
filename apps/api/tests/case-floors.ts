@@ -11,7 +11,7 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/auth-tokens.test.ts": 17,
   "tests/backoffice-alerts.test.ts": 12,
   "tests/backoffice-auth.test.ts": 27,
-  "tests/backoffice-queue-view.test.ts": 7,
+  "tests/backoffice-queue-view.test.ts": 8,
   // RUD-08: +1, the codes of a cause of failure for the filter of the failures by line
   "tests/backoffice-sync-causes.test.ts": 6,
   "tests/badge-grace.test.ts": 4,

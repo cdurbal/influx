@@ -10,6 +10,7 @@ import {
   COMPANY_SIZE_BANDS,
   CONTACT_ROLES,
   EXCLUSIVITY_BANDS,
+  TAGLINE_MAX_LENGTH,
   WORKING_LANGUAGES,
 } from "@influx/contracts/brand-profile";
 import { createTranslator } from "next-intl";
@@ -26,6 +27,7 @@ import { LayerBadge } from "@/components/member/ui/LayerBadge";
 import { ChoiceGroup } from "@/components/member/ui/ChoiceGroup";
 import { SingleChoiceField } from "@/components/member/ui/SingleChoiceField";
 import { TextAreaField } from "@/components/member/ui/TextAreaField";
+import { TextField } from "@/components/member/ui/TextField";
 import {
   answerToCode,
   yesNoOptions,
@@ -291,6 +293,47 @@ describe("text area, domain, formats by network (06 RG15, RG17, RG27; C46)", () 
     expect(markup).toContain('<textarea id="f-pres"');
     expect(describedIds(markup)).toEqual(["f-pres-help", "f-pres-counter"]);
     expect(markup).not.toContain('role="status"');
+  });
+
+  it("R4g (D106): the tagline is one line, optional, its counter over 120 tied to the input with the help", () => {
+    const t = createTranslator({ locale: "fr", messages: frMessages });
+    const value = "Des thés bio 🌿";
+    const count = countCharacters(value);
+    const markup = html(
+      createElement(TextField, {
+        id: "f-tag",
+        name: "tagline",
+        label: `${t("fields.tagline.label")} ${t("field.optional")}`,
+        help: t("fields.tagline.help"),
+        value,
+        maxLength: TAGLINE_MAX_LENGTH,
+        counter: {
+          value: count,
+          max: TAGLINE_MAX_LENGTH,
+          text: t("field.characters", { count, max: TAGLINE_MAX_LENGTH }),
+        },
+        describedBy: "f-step",
+        onChange: noop,
+      }),
+    );
+    expect(markup).toContain('<input id="f-tag"');
+    expect(markup).not.toContain("<textarea");
+    expect(markup).toContain('maxLength="120"');
+    expect(markup).toContain("Accroche (facultatif)");
+    expect(markup).toContain("14 / 120 caractères");
+    expect(describedIds(markup)).toEqual([
+      "f-step",
+      "f-tag-help",
+      "f-tag-counter",
+    ]);
+    expect(frMessages.fields.tagline).toEqual({
+      label: "Accroche",
+      help: "Une phrase qui dit ce que fait votre marque, affichée sous son nom. Ni coordonnée, ni lien : tout passe par INFLUXX.",
+    });
+    expect(enMessages.fields.tagline).toEqual({
+      label: "Tagline",
+      help: "One sentence that says what your brand does, shown under its name. No contact details or links: everything goes through INFLUXX.",
+    });
   });
 
   it("types a domain on a web-address keyboard, without correction, and ties the notice to the field", () => {

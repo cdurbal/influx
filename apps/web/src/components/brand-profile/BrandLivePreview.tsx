@@ -2,8 +2,9 @@
 
 // The live card of steps 1 and 2 of "mon profil de marque" (E10.1-S13, CA07; ruf/modele-archi.md §7; RUF-S §4): what
 // a creator reads of the brand, following the draft as it is typed. Only fields of the page a creator is served
-// (`GET /v1/me/brand-profile/creator-view`): the validated logo, the name, the main sector, the country, the size, the
-// presentation, the topics and the networks; never the website, the contact person nor a budget (RU-23, D46, D48).
+// (`GET /v1/me/brand-profile/creator-view`): the validated logo, the name, the tagline (D106), the main sector, the
+// country, the size, the presentation, the topics and the networks; never the website, the contact person nor a budget
+// (RU-23, D46, D48).
 // It reads nothing of its own and draws the draft it is given.
 import type { BrandLogo } from "@influx/contracts/brand-profile";
 import { useLocale, useTranslations } from "next-intl";
@@ -19,6 +20,8 @@ const PREVIEW_HEAD_CLASSES = "flex items-center gap-3";
 const PREVIEW_NAME_CLASSES =
   "min-w-0 break-words font-display text-title-section font-bold text-text-primary";
 const PREVIEW_FACTS_CLASSES = "text-sm text-text-secondary";
+/** The tagline under the name line (D106): secondary text, absent while empty. */
+const PREVIEW_TAGLINE_CLASSES = "break-words text-md text-text-secondary";
 const PREVIEW_TEXT_CLASSES = "whitespace-pre-line text-md text-text-primary";
 const PREVIEW_PLACEHOLDER_CLASSES = "text-md text-text-tertiary";
 
@@ -51,6 +54,7 @@ export function BrandLivePreview({
     draft.companyName.trim() === ""
       ? t("fields.companyName.label")
       : draft.companyName.trim();
+  const tagline = draft.tagline.trim();
   const facts = [
     labelOf(options.sectors, draft.primarySector),
     countryName,
@@ -82,6 +86,11 @@ export function BrandLivePreview({
           />
           <p className={PREVIEW_NAME_CLASSES}>{name}</p>
         </div>
+        {tagline === "" ? null : (
+          <p className={PREVIEW_TAGLINE_CLASSES} data-preview-tagline="">
+            {tagline}
+          </p>
+        )}
         <p className={PREVIEW_FACTS_CLASSES}>{facts.join(" · ")}</p>
         {draft.presentation.trim() === "" ? (
           <p className={PREVIEW_PLACEHOLDER_CLASSES}>

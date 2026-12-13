@@ -74,7 +74,7 @@
 | C64 FileUploadList | `files: {id,name,state:"sending"｜"done"｜"failed",detail}[]`, `onAdd`, `onRetry`, `onRemove`, `accept`, `max` | quatre, plein |
 | C65 CheckLists | `columns: {title,tone:"yes"｜"no"｜"show"｜"hide",items}[]` | — |
 | C66 PreviewFrame | `label`, `variant: "zone"｜"strip"`, `children` | actions inertes expliquées. **RUH-00 (D101, E15-Q1, RU-09, RU-43)** : le cadre peut porter un **décor inerte** (cœur, encadré de sélection) **sans donnée** : `span` dans un `div inert`, fonds `action-disabled-bg`, texte et trait `text-tertiary` (jamais `text-disabled`, aucune opacité), hors tabulation, annoncé par une phrase visible **hors** du `div inert` (dans la carte dès 1 024 px, sous le chapeau en dessous) |
-| C68 BrandHero | `name`, `logo?`, `badge?`, `meta` | sans logo |
+| C68 BrandHero | `name`, `logo?`, `badge?`, `meta`, `tagline?` (D106) | sans logo, avec accroche |
 
 ## 3. Métier, backoffice
 

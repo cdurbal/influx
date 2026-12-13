@@ -600,6 +600,43 @@ describe("PATCH /v1/me/brand-profile (06 RG14, RG17, RG27, RG35, CA2 to CA5, CA1
     expect((blank.json() as BrandProfileResponse).presentation).toBeNull();
   });
 
+  it("keeps a tagline of one line up to 120 characters, refuses beyond or a control character, empties it on a blank, and counts no point for it (D106)", async () => {
+    const server = app();
+    const member = await newMember("advertiser");
+    const before = await read(server, member);
+    expect(before.tagline).toBeNull();
+    const saved = await patch(server, member, {
+      tagline: "Des thés bio, cultivés en Belgique.",
+    });
+    expect(saved.statusCode).toBe(200);
+    const body = saved.json() as BrandProfileResponse;
+    expect(body.tagline).toBe("Des thés bio, cultivés en Belgique.");
+    // never required, never a criterion: the score and what is missing do not move
+    expect(body.completeness).toEqual(before.completeness);
+    expect(body.missingRequired).toEqual(before.missingRequired);
+    expect((await read(server, member)).tagline).toBe(
+      "Des thés bio, cultivés en Belgique.",
+    );
+    expect(
+      (await patch(server, member, { tagline: "é".repeat(120) })).statusCode,
+    ).toBe(200);
+    for (const refused of [
+      "é".repeat(121),
+      "Des thés\nbio",
+      "Des thés\tbio",
+      "Des thés\u0085bio",
+    ]) {
+      expect(
+        (await patch(server, member, { tagline: refused })).statusCode,
+        JSON.stringify(refused),
+      ).toBe(400);
+    }
+    const blank = await patch(server, member, { tagline: "   " });
+    expect((blank.json() as BrandProfileResponse).tagline).toBeNull();
+    const cleared = await patch(server, member, { tagline: null });
+    expect((cleared.json() as BrandProfileResponse).tagline).toBeNull();
+  });
+
   it("upserts the contact person field by field: the rest is kept, `null` empties one, a malformed value is refused (RG35)", async () => {
     const server = app();
     const member = await newMember("advertiser");
@@ -897,6 +934,41 @@ describe("PATCH on a published profile: the regime of 06 RG9 (CA15, CA16, RG78; 
     expect((back.json() as BrandProfileResponse).pendingChanges).toEqual([]);
     expect(await entriesOf(member.accountId)).toEqual([
       { kind: "revision", state: "withdrawn" },
+    ]);
+    expect(await leadUpdatedCount(member.accountId)).toBe(0);
+  });
+
+  it("proposes the tagline on a published profile like the presentation: the validated one stays public, ONE entry, no lead.updated (D106, RG9)", async () => {
+    const server = app();
+    const member = await newPublishedMember(server);
+    const proposed = await patch(server, member, {
+      tagline: "Des thés bio, cultivés en Belgique.",
+    });
+    expect(proposed.statusCode).toBe(200);
+    const body = proposed.json() as BrandProfileResponse;
+    expect(body.status).toBe("published");
+    expect(body.tagline).toBeNull();
+    expect(body.pendingChanges).toEqual([
+      {
+        field: "tagline",
+        change: "set",
+        value: "Des thés bio, cultivés en Belgique.",
+        submittedAt: expect.any(String),
+      },
+    ]);
+    const [live] = await migration<{ tagline: string | null }[]>`
+      select tagline from profiles.advertiser_profiles
+       where account_id = ${member.accountId}`;
+    expect(live?.tagline).toBeNull();
+    expect(await revisionsOf(member.accountId)).toEqual([
+      {
+        field_code: "advertiser.tagline",
+        status: "pending_review",
+        proposed_value: expect.anything(),
+      },
+    ]);
+    expect(await entriesOf(member.accountId)).toEqual([
+      { kind: "revision", state: "open" },
     ]);
     expect(await leadUpdatedCount(member.accountId)).toBe(0);
   });

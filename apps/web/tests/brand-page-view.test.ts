@@ -17,6 +17,7 @@ import {
 import { describe, expect, it } from "vitest";
 import {
   BRAND_PREVIEW_CAMPAIGNS_MAX,
+  brandGlanceOf,
   brandPageViewOf,
   brandPreviewCampaignsOf,
   type BrandPageLabels,
@@ -82,6 +83,7 @@ const CREATOR_VIEW = {
 
 const BRAND_VIEW: OpenCampaignRecordResponse["brand"] = {
   companyName: "Maison Aurore",
+  tagline: "Des soins du visage, formulés en Belgique.",
   hasLogo: true,
   primarySector: "beauty_personal_care",
   secondarySectors: ["fashion"],
@@ -100,6 +102,7 @@ const BRAND_VIEW: OpenCampaignRecordResponse["brand"] = {
   offersNonMonetary: false,
   contactRole: "marketing",
   badge: { since: "2026-11-01T10:00:00.000Z" },
+  firstPublishedYear: 2025,
 };
 
 const ANCHOR = "7d6f1c43-6a0c-4cc4-9f0b-1c1f5f6d2a01";
@@ -148,8 +151,10 @@ describe("E05b.1-T04: every field served, nothing else", () => {
       hasLogo: true,
       badge: "badge/2026-11-01T10:00:00.000Z",
       meta: "reference.sector/beauty_personal_care · country/BE",
+      tagline: "Des soins du visage, formulés en Belgique.",
       presentation: "Une maison de soins.",
       companySize: "sizeBand/11_50",
+      since: "2025",
       facts: [],
       campaigns: [
         { id: OTHER, title: "Coffret", deadline: null },
@@ -214,11 +219,15 @@ describe("E05b.1-T04: every field served, nothing else", () => {
         offersNonMonetary: null,
         contactRole: null,
         badge: null,
+        tagline: null,
+        firstPublishedYear: null,
       }),
       TWO,
       LABELS,
     );
     expect(view.badge).toBeNull();
+    expect(view.tagline).toBeNull();
+    expect(view.since).toBeNull();
     expect(view.companySize).toBeNull();
     expect(view.presentation).toBeNull();
     expect(view.hasLogo).toBe(false);
@@ -314,6 +323,62 @@ describe("R4e: the short bands of a company size, in French and in English (jalo
     expect(brandPageViewOf(record(), TWO, LABELS).companySize).toBe(
       "sizeBand/11_50",
     );
+  });
+});
+
+describe("R4g (D106): the tagline under the name and the year on INFLUXX, the last cell of the glance", () => {
+  it("draws the tagline served, and none when it is null or blank", () => {
+    expect(brandPageViewOf(record(), TWO, LABELS).tagline).toBe(
+      "Des soins du visage, formulés en Belgique.",
+    );
+    expect(
+      brandPageViewOf(record({ tagline: null }), TWO, LABELS).tagline,
+    ).toBeNull();
+    expect(
+      brandPageViewOf(record({ tagline: "   " }), TWO, LABELS).tagline,
+    ).toBeNull();
+  });
+
+  it("writes the year served as it comes, with no separator, under « sur INFLUXX depuis » / « on INFLUXX since »", () => {
+    const view = brandPageViewOf(record(), TWO, LABELS);
+    expect(view.since).toBe("2025");
+    expect(
+      brandPageViewOf(record({ firstPublishedYear: 2030 }), TWO, LABELS).since,
+    ).toBe("2030");
+    expect(frCampaign.brandPage.glance.since).toBe("sur INFLUXX depuis");
+    expect(enCampaign.brandPage.glance.since).toBe("on INFLUXX since");
+    // the same digits in both languages: neither « 2 025 » nor « 2,025 »
+    expect(view.since).toMatch(/^\d{4}$/);
+  });
+
+  it("has no year before the first publication: the cell is absent", () => {
+    const view = brandPageViewOf(
+      record({ firstPublishedYear: null }),
+      TWO,
+      LABELS,
+    );
+    expect(view.since).toBeNull();
+    expect(brandGlanceOf(view).map((cell) => cell.cell)).toEqual([
+      "verified",
+      "campaigns",
+      "people",
+    ]);
+  });
+
+  it("puts the cells in the order of the mockup, the year last, and draws only those with a value", () => {
+    const view = brandPageViewOf(record(), TWO, LABELS);
+    expect(brandGlanceOf(view)).toEqual([
+      { cell: "verified", value: "badge/2026-11-01T10:00:00.000Z" },
+      { cell: "campaigns", value: 2 },
+      { cell: "people", value: "sizeBand/11_50" },
+      { cell: "since", value: "2025" },
+    ]);
+    const bare = brandPageViewOf(
+      record({ badge: null, companySize: null }),
+      campaigns([]),
+      LABELS,
+    );
+    expect(brandGlanceOf(bare)).toEqual([{ cell: "since", value: "2025" }]);
   });
 });
 

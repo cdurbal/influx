@@ -325,6 +325,15 @@ describe("06 RG15, RG35: lengths of the free texts", () => {
       "a first name of 40 characters",
       contactUpdate("contact_first_name = repeat('é', 40)"),
     ],
+    [
+      "a tagline of 120 characters (D106: one line, counted in characters)",
+      profileUpdate("tagline = repeat('é', 120)"),
+    ],
+    [
+      "a tagline of one line with an emoji",
+      profileUpdate("tagline = 'Des thés bio, cultivés en Belgique 🌿'"),
+    ],
+    ["no tagline at all (it is optional)", profileUpdate("tagline = null")],
   ])("accepts %s", async (_label, statement) => {
     expect(await attempt(statement)).toEqual(ACCEPTED_ONE);
   });
@@ -339,6 +348,31 @@ describe("06 RG15, RG35: lengths of the free texts", () => {
       "a first name of 41 characters",
       contactUpdate("contact_first_name = repeat('é', 41)"),
       "advertiser_contact_details_first_name_length",
+    ],
+    [
+      "a tagline of 121 characters",
+      profileUpdate("tagline = repeat('é', 121)"),
+      "advertiser_profiles_tagline_length",
+    ],
+    [
+      "an empty tagline (a blank one is null, never '')",
+      profileUpdate("tagline = ''"),
+      "advertiser_profiles_tagline_not_blank",
+    ],
+    [
+      "a tagline of blanks only",
+      profileUpdate("tagline = '   '"),
+      "advertiser_profiles_tagline_not_blank",
+    ],
+    [
+      "a tagline on two lines",
+      profileUpdate("tagline = E'Des thés\\nbio'"),
+      "advertiser_profiles_tagline_printable",
+    ],
+    [
+      "a tagline with a tab",
+      profileUpdate("tagline = E'Des thés\\tbio'"),
+      "advertiser_profiles_tagline_printable",
     ],
   ])("refuses %s", async (_label, statement, constraint) => {
     expect(await attempt(statement)).toEqual(
@@ -506,6 +540,19 @@ const CONSTRAINT_CASES: Readonly<Record<string, readonly string[]>> = {
     profileUpdate("presentation = 'Hello' || chr(7)"),
     profileUpdate("presentation = 'Hello' || chr(133)"),
   ],
+  // 0349 (D106): the tagline, one line of 120 characters at most, never blank, no control character
+  advertiser_profiles_tagline_length: [
+    profileUpdate("tagline = repeat('t', 121)"),
+  ],
+  advertiser_profiles_tagline_not_blank: [
+    profileUpdate("tagline = ''"),
+    profileUpdate("tagline = '   '"),
+  ],
+  advertiser_profiles_tagline_printable: [
+    profileUpdate("tagline = E'Des thés\\nbio'"),
+    profileUpdate("tagline = E'Des thés\\tbio'"),
+    profileUpdate("tagline = 'Des thés' || chr(133)"),
+  ],
   advertiser_profiles_exclusivity_band: [
     profileUpdate("exclusivity_band = 'le_6m'"),
   ],
@@ -630,7 +677,7 @@ describe("every check constraint of the brand profile has a case (L2AT-5 for 020
 // 06 RG13: no free text but the name, the presentation and the first name
 // ---------------------------------------------------------------------------------------------
 
-describe("06 RG13: the only free texts are the name, the presentation and the first name", () => {
+describe("06 RG13: the only free texts are the name, the tagline (D106), the presentation and the first name", () => {
   it("binds every other text column to a reference list, a closed list or a shape", async () => {
     const columns = await migration<{ name: string; bound: boolean }[]>`
       select c.relname || '.' || a.attname as name,
@@ -662,8 +709,9 @@ describe("06 RG13: the only free texts are the name, the presentation and the fi
         "advertiser_contact_details.contact_email",
         "advertiser_contact_details.contact_phone",
         "advertiser_contact_details.contact_url",
-        // the three free texts of RG13 (a name, the presentation, a first name)
+        // the free texts of RG13 (a name, the tagline of D106, the presentation, a first name)
         "advertiser_profiles.legal_name",
+        "advertiser_profiles.tagline",
         "advertiser_profiles.presentation",
         "advertiser_contact_details.contact_first_name",
       ].sort(),
@@ -715,6 +763,45 @@ describe("03 §3.2: the owner alone writes his profile, through named columns", 
     expect(outcome).toEqual({
       own: ACCEPTED_ONE,
       other: { outcome: "rows", count: 0 },
+    });
+  });
+
+  it("writes and reads his own tagline (D106, 0349), never another brand's; no missing field ever names it", async () => {
+    const outcome = await scenario(async (tx) => {
+      const result = await asBrand(tx, brandA, async () => ({
+        own: await run(
+          tx,
+          "update profiles.advertiser_profiles set tagline = 'Des thés bio, cultivés en Belgique.' where account_id = $1",
+          [brandA],
+        ),
+        other: await run(
+          tx,
+          "update profiles.advertiser_profiles set tagline = 'Reprise.' where account_id = $1",
+          [brandB],
+        ),
+        read: await tx<{ tagline: string | null }[]>`
+          select tagline from profiles.advertiser_profiles where account_id = ${brandA}`,
+      }));
+      // the missing fields of a submission never name it, given or not: it is required nowhere (06 RG5, D106)
+      const [missing] = await tx<{ empty: string[]; given: string[] }[]>`
+        select profiles.advertiser_missing_required_fields('{}'::jsonb) as empty,
+               profiles.advertiser_missing_required_fields('{"tagline": "x"}'::jsonb) as given`;
+      return {
+        ...result,
+        read: result.read[0]?.tagline,
+        missingNamesTagline: [
+          ...(missing?.empty ?? []),
+          ...(missing?.given ?? []),
+        ].some((code) => code.includes("tagline")),
+        sameMissing: missing?.empty.join() === missing?.given.join(),
+      };
+    });
+    expect(outcome).toEqual({
+      own: ACCEPTED_ONE,
+      other: { outcome: "rows", count: 0 },
+      read: "Des thés bio, cultivés en Belgique.",
+      missingNamesTagline: false,
+      sameMissing: true,
     });
   });
 

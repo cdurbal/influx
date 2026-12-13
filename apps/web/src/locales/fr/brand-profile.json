@@ -232,6 +232,10 @@
       "placeholder": "exemple.com",
       "help": "Il aide votre commercial à vérifier la marque. Il n'est jamais montré à un créateur."
     },
+    "tagline": {
+      "label": "Accroche",
+      "help": "Une phrase qui dit ce que fait votre marque, affichée sous son nom. Ni coordonnée, ni lien : tout passe par INFLUXX."
+    },
     "presentation": {
       "label": "Présentation",
       "help": "Ce que vous faites, votre ton, ce qui vous rend singulier. De 120 à 1 000 caractères, sans coordonnée ni lien : tout passe par INFLUXX."

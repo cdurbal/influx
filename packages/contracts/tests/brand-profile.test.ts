@@ -5,9 +5,12 @@ import {
   brandLogoUploadResponseSchema,
   brandProfileResponseSchema,
   brandRefusalSchema,
+  MODERATED_FIELD_CODES,
+  PENDING_CHANGE_FIELDS,
   pendingChangeSchema,
   REJECTION_REASON_CODES,
   submitBrandProfileResponseSchema,
+  TAGLINE_MAX_LENGTH,
   updateBrandProfileBodySchema,
   updateBrandProfileResponseSchema,
 } from "../src/brand-profile.ts";
@@ -80,6 +83,36 @@ describe("PATCH /v1/me/brand-profile body (06 RG14, RG15, RG27, RG35)", () => {
     ).toBe(true);
   });
 
+  it("D106: takes a tagline of one line, 120 characters counted in code points, never a control character", () => {
+    expect(TAGLINE_MAX_LENGTH).toBe(120);
+    for (const tagline of [
+      "Des thés bio, cultivés en Belgique.",
+      "é".repeat(120),
+      "🌿".repeat(120),
+      null,
+    ]) {
+      expect(
+        updateBrandProfileBodySchema.safeParse({ tagline }).success,
+        JSON.stringify(tagline),
+      ).toBe(true);
+    }
+    for (const tagline of [
+      "é".repeat(121),
+      "🌿".repeat(121),
+      "Des thés\nbio",
+      "Des thés\tbio",
+      "Des thés\u0085bio",
+      42,
+    ]) {
+      expect(
+        updateBrandProfileBodySchema.safeParse({ tagline }).success,
+        JSON.stringify(tagline),
+      ).toBe(false);
+    }
+    expect(PENDING_CHANGE_FIELDS).toContain("tagline");
+    expect(MODERATED_FIELD_CODES).toContain("advertiser.tagline");
+  });
+
   it("normalises and checks the contact person like the database (RG35)", () => {
     const parsed = updateBrandProfileBodySchema.parse({
       contact: { email: "  Contact@Exemple.TEST " },
@@ -121,6 +154,7 @@ describe("the answers of the brand profile (06 RG57, RG61, D46)", () => {
     status: "draft",
     submittedAt: null,
     companyName: "Maison Exemple",
+    tagline: null,
     country: "FR",
     preferredLanguage: "fr",
     primarySector: null,

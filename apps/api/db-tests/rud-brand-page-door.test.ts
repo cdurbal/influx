@@ -630,3 +630,56 @@ describe("RUD-T07.6 the constraints of the journal name the brand page (0337 §1
     });
   });
 });
+
+// RUH-R4g, D106 (0349) ----------------------------------------------------------------------------
+
+describe("RUH-R4g (D106, 0349) the brand row of the record carries the tagline and the year on INFLUXX", () => {
+  it("serves the tagline and the UTC year of the first publication, never the instant itself", async () => {
+    const outcome = await scenario(async (tx) => {
+      const creator = await newCreator(tx);
+      const brand = await newBrand(tx);
+      // 23:30 in New York on 31 December 2025 is already 2026 in UTC
+      await tx`
+        update profiles.advertiser_profiles
+           set tagline = 'Des thés bio, cultivés en Belgique.',
+               first_published_at = '2025-12-31T23:30:00-05:00'
+         where account_id = ${brand}`;
+      const campaign = await newCampaign(tx, brand);
+      return (await record(tx, creator, campaign)).brand as Row;
+    });
+    expect(outcome).toMatchObject({
+      tagline: "Des thés bio, cultivés en Belgique.",
+      first_published_year: 2026,
+    });
+    expect(Object.keys(outcome)).not.toContain("first_published_at");
+    expect(JSON.stringify(outcome)).not.toContain("2025-12-31");
+  });
+
+  it("serves null for a tagline never written and a profile without a first publication", async () => {
+    const outcome = await scenario(async (tx) => {
+      const creator = await newCreator(tx);
+      const brand = await newBrand(tx);
+      await tx`update profiles.advertiser_profiles set first_published_at = null
+                where account_id = ${brand}`;
+      const campaign = await newCampaign(tx, brand);
+      return (await record(tx, creator, campaign)).brand as Row;
+    });
+    expect(outcome).toMatchObject({
+      tagline: null,
+      first_published_year: null,
+    });
+  });
+
+  it("gives influx_leads_definer no read of the tagline: nothing of it goes to Brevo nor Apollo (06 RG79)", async () => {
+    const [rights] = await localSuperuser()<
+      { leads: boolean; feed: boolean; feed_instant: boolean }[]
+    >`
+      select pg_catalog.has_column_privilege('influx_leads_definer',
+               'profiles.advertiser_profiles', 'tagline', 'SELECT') as leads,
+             pg_catalog.has_column_privilege('influx_campaign_feed_definer',
+               'profiles.advertiser_profiles', 'tagline', 'SELECT') as feed,
+             pg_catalog.has_column_privilege('influx_campaign_feed_definer',
+               'profiles.advertiser_profiles', 'first_published_at', 'SELECT') as feed_instant`;
+    expect(rights).toEqual({ leads: false, feed: true, feed_instant: true });
+  });
+});

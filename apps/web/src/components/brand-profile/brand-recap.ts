@@ -96,6 +96,7 @@ function identityOf({
       t("fields.secondarySectors.label"),
       labelsOf(options.sectors, draft.secondarySectors),
     ),
+    ...answer(t("fields.tagline.label"), draft.tagline),
     ...answer(t("fields.presentation.label"), draft.presentation),
     ...answer(t("fields.website.label"), draft.website, true),
   ];

@@ -575,6 +575,8 @@ describe("RUF-T2: every key of the body of a brand's profile has its step (RUF-0
         "secondarySectors",
         "companySize",
         "website",
+        // the one line under the name, step 1's like the presentation (D106, R4g)
+        "tagline",
         "presentation",
       ].sort(),
     );
@@ -862,6 +864,7 @@ describe("RUF-fix-11: the steps the column lists under « Mon profil », from th
 /** A brand's draft, complete enough for the autosave: the fields the cases below change. */
 const BRAND_DRAFT: BrandDraft = {
   companyName: "Maison",
+  tagline: "",
   primarySector: null,
   secondarySectors: [],
   companySize: null,

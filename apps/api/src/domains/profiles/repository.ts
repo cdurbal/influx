@@ -62,6 +62,8 @@ export type StoredBrandProfile = {
   country: string;
   preferredLanguage: string;
   signInEmail: string;
+  /** D106: the brand's tagline (one line, moderated as the presentation). */
+  tagline: string | null;
   primarySector: string | null;
   companySize: string | null;
   websiteDomain: string | null;
@@ -136,6 +138,7 @@ type StoredRow = {
   country: string;
   preferred_language: string;
   email: string;
+  tagline: string | null;
   primary_sector_code: string | null;
   company_size_band: string | null;
   website_domain: string | null;
@@ -163,6 +166,7 @@ export async function readOwnBrandProfile(
            a.country_code::text as country,
            a.preferred_language::text as preferred_language,
            a.email,
+           p.tagline,
            p.primary_sector_code, p.company_size_band, p.website_domain, p.presentation,
            p.exclusivity_band, p.collaboration_rhythm, p.offers_non_monetary, p.contact_role,
            c.contact_first_name, c.contact_email, c.contact_phone, c.contact_url,
@@ -194,6 +198,7 @@ export async function readOwnBrandProfile(
     country: row.country,
     preferredLanguage: row.preferred_language,
     signInEmail: row.email,
+    tagline: row.tagline,
     primarySector: row.primary_sector_code,
     companySize: row.company_size_band,
     websiteDomain: row.website_domain,
@@ -227,7 +232,8 @@ export async function readOwnBrandProfile(
  * The PUBLIC part of the session's own profile, when it is published (06 RG73, RG74 "before"): an
  * allow-list of columns, the contact block and the internal block never named. The live row of a
  * published profile holds the validated values (06 RG9). The badge is read through the door of 0222
- * (state and date only), the advertiser having no right on `verification`.
+ * (state and date only), the advertiser having no right on `verification`. D106: the validated tagline,
+ * and the UTC year of the FIRST publication computed by the base (never its day, month nor instant).
  */
 export type PublishedBrandPublicRow = {
   legal_name: string;
@@ -236,12 +242,14 @@ export type PublishedBrandPublicRow = {
   company_size_band: string | null;
   website_domain: string | null;
   presentation: string | null;
+  tagline: string | null;
   exclusivity_band: string | null;
   collaboration_rhythm: string | null;
   offers_non_monetary: boolean | null;
   contact_role: string | null;
   has_logo: boolean;
   badge_granted_at: string | null;
+  first_published_year: number | null;
 } & Record<BrandProfileListName, string[]>;
 
 export async function readOwnPublishedBrandPublicRow(
@@ -251,12 +259,14 @@ export async function readOwnPublishedBrandPublicRow(
     select p.legal_name,
            a.country_code::text as country,
            p.primary_sector_code, p.company_size_band, p.website_domain, p.presentation,
+           p.tagline,
            p.exclusivity_band, p.collaboration_rhythm, p.offers_non_monetary, p.contact_role,
            exists (select 1 from profiles.brand_logo_objects lo
                     where lo.account_id = p.account_id and lo.state = 'active') as has_logo,
            (select to_char(v.badge_granted_at at time zone 'UTC', ${ISO_UTC})
               from profiles.read_own_brand_verification() v
              where v.badge_state is not null) as badge_granted_at,
+           extract(year from p.first_published_at at time zone 'UTC')::integer as first_published_year,
            ${listColumn("secondarySectors")} as "secondarySectors",
            ${listColumn("targetMarkets")} as "targetMarkets",
            ${listColumn("workingLanguages")} as "workingLanguages",
@@ -328,6 +338,7 @@ export type BrandProfileColumns = {
   companySize?: string | null | undefined;
   websiteDomain?: string | null | undefined;
   presentation?: string | null | undefined;
+  tagline?: string | null | undefined;
   exclusivityBand?: string | null | undefined;
   collaborationRhythm?: string | null | undefined;
   offersNonMonetary?: boolean | null | undefined;
@@ -351,6 +362,9 @@ export async function updateBrandProfileColumns(
   }
   if (columns.presentation !== undefined) {
     assignments.push(sql`presentation = ${columns.presentation}::text`);
+  }
+  if (columns.tagline !== undefined) {
+    assignments.push(sql`tagline = ${columns.tagline}::text`);
   }
   if (columns.exclusivityBand !== undefined) {
     assignments.push(sql`exclusivity_band = ${columns.exclusivityBand}::text`);

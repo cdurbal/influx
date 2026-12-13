@@ -192,6 +192,8 @@ function examinedOf(
     if (proposed.kind !== "text") continue;
     if (fieldCode === "advertiser.brand_name" && proposed.text !== null) {
       examined.brandName = proposed.text;
+    } else if (fieldCode === "advertiser.tagline") {
+      examined.tagline = proposed.text;
     } else if (fieldCode === "advertiser.presentation") {
       examined.presentation = proposed.text;
     } else if (fieldCode === "advertiser.website_domain") {
@@ -215,6 +217,8 @@ function validatedOf(
       };
     case "advertiser.brand_name":
       return { kind: "text", text: profile.brandName };
+    case "advertiser.tagline":
+      return { kind: "text", text: profile.tagline };
     case "advertiser.presentation":
       return { kind: "text", text: profile.presentation };
     case "advertiser.website_domain":
@@ -422,6 +426,7 @@ export function registerBackofficeQueueRoutes(
         const examined = examinedOf(
           {
             brandName: view.profile.brandName,
+            tagline: view.profile.tagline,
             presentation: view.profile.presentation,
             websiteDomain: view.profile.websiteDomain,
           },

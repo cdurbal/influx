@@ -3,7 +3,8 @@
 // The common body of the page of a brand (docs/mvp/22-refonte-ux-ui E05b.1; jalons/ruh R4d, the mockup
 // proto-marque.html, state `createur`, is the truth): what a creator reads under an open campaign and what the brand
 // reads of its own page in its preview, from one component, so that the preview never says something the page does
-// not. The head (C68) on the ambient halo, its badge short with its dated sentence in a tip; the glance (C35), the
+// not. The head (C68) on the ambient halo, its badge short with its dated sentence in a tip, its tagline under it
+// (D106); the glance (C35, « sur INFLUXX depuis » its last cell), the
 // facts apps/api compared when there are some (C36, never a score), the presentation cut at four lines, the open
 // campaigns (C06), what the brand looks for (C38, four groups), how it works (C07, four lines), then the box (C39)
 // beside the reading from 1 024 px and its bar below. No campaign: neither the section, the cell, the box nor the bar.
@@ -53,10 +54,11 @@ import {
 } from "@/components/ui/icons";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { CAMPAIGN_PAGE, memberPagePath } from "@/lib/member-paths";
-import type {
-  BrandPageContentView,
-  BrandPageLookingGroup,
-  BrandPageWorkLine,
+import {
+  brandGlanceOf,
+  type BrandPageContentView,
+  type BrandPageLookingGroup,
+  type BrandPageWorkLine,
 } from "./brand-page-view";
 import {
   BRAND_PAGE_HERO_CLASSES,
@@ -127,28 +129,25 @@ export function BrandPageContent({
     ? t("brandPage.aside.countMore", { count: view.count })
     : t("brandPage.aside.count", { count: view.count });
 
-  const glance = [
-    ...(view.badge === null
-      ? []
-      : [
-          {
-            label: t("brandPage.glance.verified"),
-            value: view.badge,
-            verified: true,
-          },
-        ]),
-    ...(hasCampaigns
-      ? [
-          {
-            label: t("brandPage.glance.campaigns", { count: view.count }),
-            value: count,
-          },
-        ]
-      : []),
-    ...(view.companySize === null
-      ? []
-      : [{ label: t("brandPage.glance.people"), value: view.companySize }]),
-  ];
+  const glance = brandGlanceOf(view).map((cell) => {
+    switch (cell.cell) {
+      case "verified":
+        return {
+          label: t("brandPage.glance.verified"),
+          value: cell.value,
+          verified: true,
+        };
+      case "campaigns":
+        return {
+          label: t("brandPage.glance.campaigns", { count: cell.value }),
+          value: count,
+        };
+      case "people":
+        return { label: t("brandPage.glance.people"), value: cell.value };
+      case "since":
+        return { label: t("brandPage.glance.since"), value: cell.value };
+    }
+  });
 
   const main = (
     <>
@@ -302,6 +301,7 @@ export function BrandPageContent({
           )
         }
         meta={view.meta}
+        tagline={view.tagline ?? undefined}
       />
       {hasCampaigns ? (
         <>

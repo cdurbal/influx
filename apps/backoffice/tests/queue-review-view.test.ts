@@ -73,6 +73,7 @@ function view(
     claim?: Partial<OpenEntryResponse["entry"]["claim"]>;
     overdue?: boolean;
     presentation?: string | null;
+    tagline?: string | null;
     revisions?: OpenEntryResponse["revisions"];
   } = {},
 ): OpenEntryResponse {
@@ -113,6 +114,7 @@ function view(
       primarySector: "sports_leisure",
       companySize: "11_50",
       websiteDomain: "maison.example",
+      tagline: patch.tagline === undefined ? null : patch.tagline,
       presentation:
         patch.presentation === undefined ? "Du matériel." : patch.presentation,
       exclusivityBand: null,
@@ -146,6 +148,7 @@ function view(
     reasons: REASONS,
     creatorPreview: {
       companyName: "Maison Test",
+      tagline: null,
       hasLogo: true,
       primarySector: "sports_leisure",
       secondarySectors: [],
@@ -164,6 +167,7 @@ function view(
       offersNonMonetary: null,
       contactRole: "marketing",
       badge: null,
+      firstPublishedYear: null,
     },
   };
 }
@@ -575,6 +579,46 @@ describe("what the agent reads (06 RG9, RG19; L2BS-1)", () => {
     expect(facts.get("presentation")).toBe(t.unset);
     expect(facts.get("formats")).toBe(t.none);
     expect(facts.get("brandName")).toBe("Maison Test");
+  });
+
+  it("writes the tagline as one line just before the presentation, its field named (D106)", () => {
+    const facts = profileFacts(
+      view({ tagline: "Du matériel pour la montagne." }),
+    );
+    const keys = facts.map((f) => f.key);
+    expect(keys.indexOf("tagline")).toBe(keys.indexOf("presentation") - 1);
+    expect(facts.find((f) => f.key === "tagline")).toEqual({
+      key: "tagline",
+      label: "Accroche",
+      value: "Du matériel pour la montagne.",
+      multiline: false,
+      field: "advertiser.tagline",
+    });
+    expect(
+      new Map(profileFacts(view()).map((f) => [f.key, f.value])).get("tagline"),
+    ).toBe(t.unset);
+    const [row] = revisionRows([
+      {
+        id: ME,
+        fieldCode: "advertiser.tagline",
+        submittedAt: AS_OF,
+        validated: { kind: "text", text: null },
+        proposed: { kind: "text", text: "Une phrase." },
+      },
+    ]);
+    expect(row).toMatchObject({
+      label: "Accroche",
+      validated: t.written.emptyValue,
+      proposed: "Une phrase.",
+      multiline: false,
+    });
+    expect(
+      alertLine({
+        code: "direct_contact",
+        field: "advertiser.tagline",
+        signals: ["email"],
+      }),
+    ).toBe("Coordonnée possible dans « Accroche » (adresse e-mail).");
   });
 
   it("puts the validated value next to the proposed one, a removal and a logo said as such", () => {

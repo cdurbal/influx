@@ -2,7 +2,8 @@
 // D48, D78; jalons/rui/modele-archi.md §3, modele-po.md E05b-Q4 to Q11), pure: the record of the open campaign and the
 // answer of its `brand-campaigns` in, what the screen draws out. The two answers are the ONLY input: a value that is
 // null or a list that is empty makes no line, no group and no fact; nothing is deduced from a date, the presentation
-// or a count (no tagline, no seniority, E05b-Q4). The compared facts are those apps/api served (`comparedFacts.brand`,
+// or a count (E05b-Q4): the tagline and the year on INFLUXX are the brand's own values apps/api serves (D106, the year
+// computed there in UTC), written as they come. The compared facts are those apps/api served (`comparedFacts.brand`,
 // RU-25): their labels only, never a score, a share or a rank (D11). The campaigns come in the order served, the count
 // and `more` from the same answer (E05b.1-CA05), with neither network, format nor country (E05b.1-S17). No website,
 // no contact, no identifier of the brand is in either answer, and none is added here (D46, RU-23, RU-24). Every word
@@ -61,9 +62,13 @@ export type BrandPageBody = {
   badge: string | null;
   /** « {secteur} · {pays} », the country alone without a sector (RUI-B §5). */
   meta: string;
+  /** The one line under the name (D106); null when the brand wrote none. */
+  tagline: string | null;
   presentation: string | null;
   /** The short band (« 11–50 »), its unit the label of the glance; null when none is served. */
   companySize: string | null;
+  /** The year of the first publication (« 2025 », no separator), the last cell of the glance; null before it (D106). */
+  since: string | null;
   looking: { group: BrandPageLookingGroup; items: string[] }[];
   work: { line: BrandPageWorkLine; value: string }[];
 };
@@ -86,6 +91,35 @@ export type BrandPageView = BrandPageContentView & {
   /** The title of the campaign the page was opened from: the way back names it (E05b.1-CA01). */
   campaignTitle: string | null;
 };
+
+/**
+ * A cell of the glance (C35), in the order of the mockup: the verified brand, its open campaigns, its size, then the
+ * year it is on INFLUXX since, last (R4e, R4g, D106). A cell without a value is not drawn; the grid follows the count.
+ */
+export type BrandPageGlanceCell =
+  | { cell: "verified"; value: string }
+  | { cell: "campaigns"; value: number }
+  | { cell: "people"; value: string }
+  | { cell: "since"; value: string };
+
+export function brandGlanceOf(
+  view: Pick<BrandPageContentView, "badge" | "count" | "companySize" | "since">,
+): BrandPageGlanceCell[] {
+  return [
+    ...(view.badge === null
+      ? []
+      : [{ cell: "verified" as const, value: view.badge }]),
+    ...(view.count > 0
+      ? [{ cell: "campaigns" as const, value: view.count }]
+      : []),
+    ...(view.companySize === null
+      ? []
+      : [{ cell: "people" as const, value: view.companySize }]),
+    ...(view.since === null
+      ? []
+      : [{ cell: "since" as const, value: view.since }]),
+  ];
+}
 
 /** The separator of the sector and the country, posed by the code (jalons/rui/textes.md E05b.1). */
 const META_SEPARATOR = " · ";
@@ -160,9 +194,14 @@ export function brandBodyOf(
     hasLogo: brand.hasLogo,
     badge: brand.badge === null ? null : labels.badge(brand.badge.since),
     meta: sector === null ? country : `${sector}${META_SEPARATOR}${country}`,
+    tagline: textOrNull(brand.tagline),
     presentation: textOrNull(brand.presentation),
     companySize:
       brand.companySize === null ? null : labels.sizeBand(brand.companySize),
+    since:
+      brand.firstPublishedYear === null
+        ? null
+        : String(brand.firstPublishedYear),
     looking,
     work,
   };

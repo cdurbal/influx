@@ -1584,6 +1584,65 @@ describe("06 RG9, file.md A2, A4: a revision of a published profile, approved or
     expect(outcome.outbox).toEqual(["profile.decision"]);
   });
 
+  it("D106 (0349): applies a revision of the tagline at the approval, the public one replaced; refused, the validated one stays", async () => {
+    const decide = (decision: "publish" | "reject") =>
+      scenario(async (tx) => {
+        await completeBrandA(tx);
+        await tx`update profiles.advertiser_profiles set tagline = 'La validée.'
+                  where account_id = ${brandA}`;
+        await tx`
+          update profiles.advertiser_profiles
+             set status = 'published', first_published_at = now() - interval '30 days'
+           where account_id = ${brandA}`;
+        await asBrand(tx, brandA, async () => {
+          rowsOf(
+            await attempt(
+              tx,
+              "select * from profiles.submit_own_advertiser_revision('advertiser.tagline', to_jsonb($1::text))",
+              ["La proposée."],
+            ),
+          );
+        });
+        const entry = await openEntryOf(tx, brandA);
+        const [waiting] = await tx<Row[]>`
+          select tagline from profiles.advertiser_profiles where account_id = ${brandA}`;
+        if (decision === "publish") {
+          await claimAndPublish(tx, AGENT_A, entry);
+        } else {
+          const opening = await opened(tx, AGENT_A, entry);
+          rowsOf(
+            await rejectAs(
+              tx,
+              AGENT_A,
+              entry,
+              opening.review_token,
+              "contact_in_public_field",
+            ),
+          );
+        }
+        const [profile] = await tx<Row[]>`
+          select tagline from profiles.advertiser_profiles where account_id = ${brandA}`;
+        const [revision] = await tx<Row[]>`
+          select field_code, status::text from profiles.profile_field_revisions
+           where advertiser_review_entry_id = ${entry}`;
+        return { waiting, profile, revision };
+      });
+    const published = await decide("publish");
+    // while it waits, the public value is the validated one (06 RG9)
+    expect(published.waiting).toEqual({ tagline: "La validée." });
+    expect(published.profile).toEqual({ tagline: "La proposée." });
+    expect(published.revision).toEqual({
+      field_code: "advertiser.tagline",
+      status: "approved",
+    });
+    const refused = await decide("reject");
+    expect(refused.profile).toEqual({ tagline: "La validée." });
+    expect(refused.revision).toEqual({
+      field_code: "advertiser.tagline",
+      status: "rejected",
+    });
+  });
+
   it("applies the constraint of the column at the approval: a value it refuses refuses the publication (23514)", async () => {
     const outcome = await scenario(async (tx) => {
       const entry = await revisedBrandA(tx);

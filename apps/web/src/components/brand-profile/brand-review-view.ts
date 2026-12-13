@@ -49,6 +49,7 @@ const LABEL_KEY_OF_PENDING_FIELD: Readonly<Record<PendingChangeField, string>> =
   {
     companyName: "fields.companyName.label",
     logo: "logo.label",
+    tagline: "fields.tagline.label",
     presentation: "fields.presentation.label",
     website: "fields.website.label",
     contactRole: "fields.contactRole.label",

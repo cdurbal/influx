@@ -24,3 +24,7 @@ export const BRAND_HERO_TITLE_CLASSES = cn(
 
 export const BRAND_HERO_META_CLASSES =
   "flex flex-wrap items-center gap-x-3 gap-y-2 text-text-secondary";
+
+// The tagline under the line of the badge and the sector (D106): a secondary text, the colour of the mockup's `c2`.
+export const BRAND_HERO_TAGLINE_CLASSES =
+  "min-w-0 break-words text-text-secondary";

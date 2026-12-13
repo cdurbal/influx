@@ -188,8 +188,14 @@ const TEXTS = {
   heroTitle: "En-tête de marque",
   heroNote:
     "C68 : à la place de la galerie, le logo de 120 px sur sa pastille claire (72 px sous 640 px, en une colonne), le " +
-    "titre à 28, 32 puis 36 px, le badge daté et le secteur. Sans logo, les initiales.",
-  heroStates: { logo: "Avec logo et badge", initials: "Sans logo" },
+    "titre à 28, 32 puis 36 px, le badge daté et le secteur. Sans logo, les initiales. L'accroche de la marque, " +
+    "quand elle en a écrit une, sous la ligne du badge, en texte secondaire (D106).",
+  heroStates: {
+    logo: "Avec logo et badge",
+    initials: "Sans logo",
+    tagline: "Avec accroche",
+  },
+  heroTagline: "Des paniers de saison, cultivés et livrés à moins de 50 km.",
   heroName: "Les Fermes d'Ici",
   heroOther: "Atelier Sève",
   heroBadge: "Marque vérifiée · 3 novembre 2026",
@@ -477,6 +483,23 @@ export function ReadingBoard() {
           bare
         >
           <BrandHero name={TEXTS.heroOther} meta={TEXTS.heroOtherMeta} />
+        </BoardState>
+        <BoardState
+          state="page-header-brand-hero-tagline"
+          label={TEXTS.heroStates.tagline}
+          bare
+        >
+          <BrandHero
+            name={TEXTS.heroName}
+            logo={PICTURES.green}
+            badge={
+              <StatusBadge tone="verified" icon={BadgeCheckIcon}>
+                {TEXTS.heroBadge}
+              </StatusBadge>
+            }
+            meta={TEXTS.heroMeta}
+            tagline={TEXTS.heroTagline}
+          />
         </BoardState>
       </BoardSection>
 

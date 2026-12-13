@@ -472,6 +472,9 @@ describe("L3B-T9 the brand's preview is what a creator sees, on the raw payload 
       offersNonMonetary: true,
       contactRole: "partnerships_influence",
       badge: { since: badgeGrantedAt },
+      // D106 (0349): no tagline written, and a profile published without a first publication instant
+      tagline: null,
+      firstPublishedYear: null,
     });
     const found = markersIn(response);
     for (const name of [

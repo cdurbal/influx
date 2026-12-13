@@ -62,6 +62,7 @@ describe("RUF-09: the changes waiting for the review, named (RG9)", () => {
     for (const field of [
       "companyName",
       "logo",
+      "tagline",
       "presentation",
       "website",
       "contactRole",
@@ -76,5 +77,11 @@ describe("RUF-09: the changes waiting for the review, named (RG9)", () => {
         expect(typeof node).toBe("string");
       }
     }
+  });
+
+  it("names the tagline waiting for review by the label of its field (D106, R4g)", () => {
+    expect(pendingFieldLabelKeyOf("tagline")).toBe("fields.tagline.label");
+    expect(frMessages.fields.tagline.label).toBe("Accroche");
+    expect(enMessages.fields.tagline.label).toBe("Tagline");
   });
 });

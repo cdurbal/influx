@@ -67,7 +67,7 @@ describe("06 RG66: the closed list of reasons, in both languages", () => {
   it("gives the messages of RG66 word for word in French", () => {
     const reason = french.email.profileDecision.reason;
     expect(reason.contact_in_public_field).toBe(
-      "Votre présentation contient une adresse, un numéro ou un lien de contact. Les coordonnées ne sont visibles qu'une fois la mise en relation ouverte.",
+      "Votre présentation ou votre accroche contient une adresse, un numéro ou un lien de contact. Les coordonnées ne sont visibles qu'une fois la mise en relation ouverte.",
     );
     expect(reason.presentation_insufficient).toBe(
       "Votre présentation ne permet pas à un créateur de comprendre votre activité.",

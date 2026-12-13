@@ -8,7 +8,8 @@
 // page (06 RG38, D46), the registered name or number (internal block), the completeness, the state,
 // a change waiting for review (06 RG9), an account identifier. No amount, no budget band (D48, D78:
 // the indicative budget of the profile is not even entered). Never the website either (RU-23, D87:
-// it stays internal; the door still reads website_domain, the mapping below drops it).
+// it stays internal; the door still reads website_domain, the mapping below drops it). D106: the tagline
+// (validated, one line) and the UTC year of the first publication, computed by the base, are served.
 import {
   campaignBrandViewSchema,
   type CampaignBrandView,
@@ -37,12 +38,14 @@ export const publishedBrandPublicRowSchema = z.strictObject({
   company_size_band: z.string().nullable(),
   website_domain: z.string().nullable(),
   presentation: z.string().nullable(),
+  tagline: z.string().nullable(),
   exclusivity_band: z.string().nullable(),
   collaboration_rhythm: z.string().nullable(),
   offers_non_monetary: z.boolean().nullable(),
   contact_role: z.string().nullable(),
   has_logo: z.boolean(),
   badge_granted_at: z.string().nullable(),
+  first_published_year: z.number().int().nullable(),
   secondarySectors: listSchema,
   targetMarkets: listSchema,
   workingLanguages: listSchema,
@@ -66,6 +69,7 @@ export function brandPublicViewOf(
 ): CampaignBrandView {
   return campaignBrandViewSchema.parse({
     companyName: row.legal_name,
+    tagline: row.tagline,
     hasLogo: row.has_logo === true,
     primarySector: row.primary_sector_code,
     secondarySectors: row.secondarySectors,
@@ -85,6 +89,7 @@ export function brandPublicViewOf(
     contactRole: row.contact_role,
     badge:
       row.badge_granted_at === null ? null : { since: row.badge_granted_at },
+    firstPublishedYear: row.first_published_year,
   });
 }
 

@@ -47,10 +47,13 @@ export async function readPublishedBrandPublicRowOf(
     select p.legal_name,
            a.country_code::text as country,
            p.primary_sector_code, p.company_size_band, p.website_domain, p.presentation,
+           p.tagline,
            p.exclusivity_band, p.collaboration_rhythm, p.offers_non_monetary, p.contact_role,
            exists (select 1 from profiles.brand_logo_objects lo
                     where lo.account_id = p.account_id and lo.state = 'active') as has_logo,
            ${BADGE_GRANTED_AT(sql`p.account_id`)} as badge_granted_at,
+           -- D106: the UTC year of the first publication, as search.brand_public_row() computes it (0349)
+           extract(year from p.first_published_at at time zone 'UTC')::integer as first_published_year,
            coalesce((select jsonb_agg(l.sector_code::text order by l.slot)
                        from profiles.advertiser_secondary_sectors l
                       where l.account_id = p.account_id), '[]'::jsonb) as "secondarySectors",

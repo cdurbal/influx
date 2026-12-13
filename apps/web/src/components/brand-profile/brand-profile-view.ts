@@ -24,6 +24,8 @@ import { visibleFormats } from "./brand-profile-options";
 /** What the form holds, field by field; texts as typed, lists as chosen, `null` for "not chosen". */
 export type BrandDraft = {
   companyName: string;
+  /** The one line under the name (D106), optional and moderated like the presentation. */
+  tagline: string;
   primarySector: string | null;
   secondarySectors: string[];
   companySize: string | null;
@@ -57,6 +59,7 @@ export const DRAFT_KEYS: readonly DraftKey[] = [
   "targetMarkets",
   "workingLanguages",
   "website",
+  "tagline",
   "presentation",
   "topics",
   "networks",
@@ -86,6 +89,9 @@ export function draftOf(profile: BrandProfileResponse): BrandDraft {
       case "companyName":
         draft.companyName = value ?? draft.companyName;
         break;
+      case "tagline":
+        draft.tagline = value ?? "";
+        break;
       case "presentation":
         draft.presentation = value ?? "";
         break;
@@ -108,6 +114,7 @@ export function draftOf(profile: BrandProfileResponse): BrandDraft {
 function validatedDraftOf(profile: BrandProfileResponse): BrandDraft {
   return {
     companyName: profile.companyName,
+    tagline: profile.tagline ?? "",
     primarySector: profile.primarySector,
     secondarySectors: [...profile.secondarySectors],
     companySize: profile.companySize,
@@ -176,6 +183,9 @@ function fragmentOf(
         : { fragment: { companyName: draft.companyName.trim() } };
     case "website":
       return { fragment: { website: textOrNull(draft.website) } };
+    case "tagline":
+      // One line, optional: emptied, it is cleared (`null`); its cap and its characters are the contract's.
+      return { fragment: { tagline: textOrNull(draft.tagline) } };
     case "presentation":
       // The text is kept as typed (line breaks and margins): the API empties a blank one.
       return {
@@ -475,6 +485,7 @@ export type FieldReview = "none" | "regime" | "set" | "clear";
 export const MODERATED_FIELDS: readonly PendingChangeField[] = [
   "companyName",
   "logo",
+  "tagline",
   "presentation",
   "website",
   "contactRole",
@@ -485,6 +496,7 @@ export const MODERATED_FIELDS: readonly PendingChangeField[] = [
 export function moderatedFieldOf(key: DraftKey): PendingChangeField | null {
   switch (key) {
     case "companyName":
+    case "tagline":
     case "presentation":
     case "website":
     case "contactRole":

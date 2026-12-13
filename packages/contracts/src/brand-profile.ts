@@ -40,6 +40,8 @@ export const MODERATED_FIELD_CODES = [
   "advertiser.brand_name",
   "advertiser.logo",
   "advertiser.presentation",
+  /** D106: the tagline, re-validated as the presentation (06 RG9, RG16 amended by R4f). */
+  "advertiser.tagline",
   "advertiser.website_domain",
   "advertiser.contact_role",
   "advertiser.primary_sector",
@@ -100,6 +102,8 @@ export const CONTACT_EMAIL_MAX_LENGTH = 320;
 export const WEBSITE_INPUT_MAX_LENGTH = 300;
 /** Presentation bounds (06 RG15). The minimum is a submission rule, not a saving rule (RG5). */
 export const PRESENTATION_MAX_LENGTH = 1000;
+/** The tagline (D106; 06 RG15 amended by R4f): one sentence, one line, 120 characters at most (0349). */
+export const TAGLINE_MAX_LENGTH = 120;
 
 /** Caps of the lists (06 RG15, RG27; 0202). */
 export const BRAND_PROFILE_LIST_LIMITS = {
@@ -149,6 +153,20 @@ const presentationSchema = z
     message: "too_long",
   })
   .refine((value) => !hasForbiddenControl(value), {
+    message: "control_character",
+  });
+
+/**
+ * The tagline (D106): one line, no control character at all, 120 code points at most (0349
+ * advertiser_profiles_tagline_*); the visible character is the database's, a blank empties it (API).
+ */
+const taglineSchema = z
+  .string()
+  .max(TAGLINE_MAX_LENGTH * 4)
+  .refine((value) => codeCount(value) <= TAGLINE_MAX_LENGTH, {
+    message: "too_long",
+  })
+  .refine((value) => !/\p{Cc}/u.test(value), {
     message: "control_character",
   });
 
@@ -227,6 +245,8 @@ export const updateBrandProfileBodySchema = z
     /** As typed: the API reduces it to a domain (RG17, CA4) and says so in the answer. */
     website: z.string().max(WEBSITE_INPUT_MAX_LENGTH).nullable().optional(),
     presentation: presentationSchema.nullable().optional(),
+    /** D106: optional, moderated as the presentation; `null` or a blank empties it. */
+    tagline: taglineSchema.nullable().optional(),
     topics: choiceList(
       referenceCodeSchema,
       BRAND_PROFILE_LIST_LIMITS.topics,
@@ -368,6 +388,8 @@ export const PENDING_CHANGE_FIELDS = [
   "companyName",
   "logo",
   "presentation",
+  /** D106 (06 RG9 amended by R4f). */
+  "tagline",
   "website",
   "contactRole",
   "primarySector",
@@ -413,6 +435,8 @@ export const brandProfileResponseSchema = z.strictObject({
   status: brandProfileStatusSchema,
   submittedAt: z.iso.datetime().nullable(),
   companyName: z.string(),
+  /** D106: the brand's tagline, one line in its own language; null until entered. */
+  tagline: z.string().nullable(),
   country: countryCodeSchema,
   preferredLanguage: uiLocaleSchema,
   primarySector: z.string().nullable(),

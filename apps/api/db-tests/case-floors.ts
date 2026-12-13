@@ -44,12 +44,12 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/matching-party-blocks.test.ts": 10,
   "db-tests/ops-schema.test.ts": 12,
   "db-tests/profiles-brand-logo-route.test.ts": 20,
-  "db-tests/profiles-brand-decision.test.ts": 63,
+  "db-tests/profiles-brand-decision.test.ts": 64,
   "db-tests/profiles-brand-logo.test.ts": 88,
-  "db-tests/profiles-brand-review.test.ts": 151,
-  "db-tests/profiles-brand-route.test.ts": 29,
+  "db-tests/profiles-brand-review.test.ts": 154,
+  "db-tests/profiles-brand-route.test.ts": 31,
   "db-tests/profiles-brand-submission.test.ts": 65,
-  "db-tests/profiles-brand.test.ts": 158,
+  "db-tests/profiles-brand.test.ts": 179,
   "db-tests/profiles-creator-bands.test.ts": 56,
   "db-tests/profiles-creator-identity.test.ts": 91,
   "db-tests/profiles-creator-networks.test.ts": 25,
@@ -84,7 +84,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/rud-shortlist-summaries.test.ts": 6,
   // RUD-07 (RUD-T07.1 to T07.6, 0337): the door of the brand page, its refusals, its bucket, its constraints;
   // RUI-05 (RUDT-6): the order of two campaigns of the same deadline
-  "db-tests/rud-brand-page-door.test.ts": 9,
+  "db-tests/rud-brand-page-door.test.ts": 12,
   // RUD-07 (RUD-T11, T12, T14, T07.7 to T07.9): the brand page, the compared facts, the previews of the backoffice
   "db-tests/rud-brand-page-route.test.ts": 11,
   // RUD-08 (RUD-T08.1 to T08.7, T08.9, T08.10, 0338): the joined shortlist, queue 9, the failures by line
@@ -160,7 +160,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/t8-invitations.test.ts": 27,
   "db-tests/t8-mfa-throttle-journal.test.ts": 30,
   "db-tests/t8-new-browser-signal.test.ts": 8,
-  "db-tests/t8-privacy-execution.test.ts": 127,
+  "db-tests/t8-privacy-execution.test.ts": 128,
   "db-tests/t8-reauth-email-change.test.ts": 33,
   "db-tests/t8-request-code.test.ts": 12,
   "db-tests/t8-session-writes.test.ts": 43,

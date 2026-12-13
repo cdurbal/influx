@@ -232,6 +232,10 @@
       "placeholder": "example.com",
       "help": "It helps your INFLUXX account manager check the brand. It is never shown to a creator."
     },
+    "tagline": {
+      "label": "Tagline",
+      "help": "One sentence that says what your brand does, shown under its name. No contact details or links: everything goes through INFLUXX."
+    },
     "presentation": {
       "label": "Presentation",
       "help": "What you do, your tone, what makes you stand out. 120 to 1,000 characters, with no contact details or link: everything goes through INFLUXX."
