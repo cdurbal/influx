@@ -14,6 +14,8 @@
 // price (D78, D48). Steps 3 and 4 have two faces (D100, RUH-11b; D107, RUH-R6c): the list of the networks and the page of
 // one of them, chosen by `&network=<code>` of the address, resolved here once the lines are read (`networkAddressOf`);
 // opening a page is not changing step (the key of the screen, the column and the announcements stay those of the step).
+// Come from « Mes réseaux » (`&from=networks`, D107, RG152, RG153), these two steps keep that origin from the list to a
+// page and back, lead back there once the pause has its answer, and drop it at any change of step.
 import { notFound, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -57,7 +59,7 @@ import { cn } from "@/components/ui/class-names";
 import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { ChevronLeftIcon } from "@/components/ui/icons";
 import { useCreatorVerification } from "@/components/verification/use-creator-verification";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import {
   memberPageHref,
@@ -65,9 +67,13 @@ import {
   memberStepNetworkPath,
   memberStepPath,
   NETWORK_QUERY_PARAMETER,
+  networksPageHref,
+  PROFILE_ORIGIN_PARAMETER,
+  profileOriginOf,
   STEP_QUERY_PARAMETER,
   stepOfQuery,
   stepQueryOf,
+  withProfileOrigin,
 } from "@/lib/member-paths";
 import { AudienceFields } from "./CreatorAudienceFields";
 import { CreatorMyProfile, ProfileStateBadge } from "./CreatorMyProfile";
@@ -232,7 +238,7 @@ function CreatorProfileView() {
         draft={draft}
         locale={locale}
         back={back(ACCOUNT_BACK_LINK_CLASSES)}
-        leaving={leaving}
+        leavingRef={leaving}
       />
     );
   }
@@ -278,7 +284,7 @@ function LoadedProfile({
   draft,
   locale,
   back,
-  leaving,
+  leavingRef,
 }: {
   state: CreatorProfileState;
   profile: NonNullable<CreatorProfileState["profile"]>;
@@ -286,10 +292,13 @@ function LoadedProfile({
   locale: AppLocale;
   back: ReactNode;
   /** True once a link to another page has been clicked: the address is then left alone. */
-  leaving: RefObject<boolean>;
+  leavingRef: RefObject<boolean>;
 }) {
   const t = useTranslations("creatorProfile");
   const tBrand = useTranslations("brandProfile");
+  const tAccount = useTranslations("account");
+  const tVerification = useTranslations("verification");
+  const router = useRouter();
   const announce = useAnnouncer();
   const options = useMemo(
     () => creatorOptionsOf(t, tBrand, locale, profile.references),
@@ -351,6 +360,12 @@ function LoadedProfile({
     screen.kind === "step" && hasNetworkPages(screen.step),
     networks.phase === "ready" ? networks.lines : null,
   );
+  // D107 (RG152): the origin lives where the pages of the networks do; anywhere else it is rewritten away.
+  const askedOrigin = searchParams.get(PROFILE_ORIGIN_PARAMETER);
+  const from = profileOriginOf(
+    askedOrigin,
+    screen.kind === "step" && hasNetworkPages(screen.step),
+  );
   const goTo = useCallback(
     (target: CreatorStep | "review" | "profile") => {
       window.history.pushState(
@@ -372,25 +387,39 @@ function LoadedProfile({
     // A way out being followed (« ‹ Compte » clicked while the profile loaded) keeps the address: writing it would
     // take the navigation over.
     if (
-      (written !== askedValue || networkWritten !== askedNetwork) &&
-      !leaving.current
+      (written !== askedValue ||
+        networkWritten !== askedNetwork ||
+        from !== askedOrigin) &&
+      !leavingRef.current
     ) {
       window.history.replaceState(
         null,
         "",
         written === null
           ? memberPagePath("accountProfile", locale)
-          : networkWritten === null
-            ? memberStepPath("accountProfile", locale, resolved ?? 1)
-            : memberStepNetworkPath(
-                "accountProfile",
-                locale,
-                resolved ?? 1,
-                networkWritten,
-              ),
+          : withProfileOrigin(
+              networkWritten === null
+                ? memberStepPath("accountProfile", locale, resolved ?? 1)
+                : memberStepNetworkPath(
+                    "accountProfile",
+                    locale,
+                    resolved ?? 1,
+                    networkWritten,
+                  ),
+              from,
+            ),
       );
     }
-  }, [resolved, askedValue, networkWritten, askedNetwork, locale, leaving]);
+  }, [
+    resolved,
+    askedValue,
+    networkWritten,
+    askedNetwork,
+    from,
+    askedOrigin,
+    locale,
+    leavingRef,
+  ]);
 
   // Block 6 and the card of the publication change what the profile says (its count, its state, what is missing):
   // the profile is read again after each gesture, the draft left alone.
@@ -545,15 +574,18 @@ function LoadedProfile({
       window.history.replaceState(
         null,
         "",
-        memberStepNetworkPath(
-          "accountProfile",
-          locale,
-          screen.step,
-          networkParamOf(mainLine, networks.lines),
+        withProfileOrigin(
+          memberStepNetworkPath(
+            "accountProfile",
+            locale,
+            screen.step,
+            networkParamOf(mainLine, networks.lines),
+          ),
+          from,
         ),
       );
     }
-  }, [screen, networks.phase, networks.lines, mainLine, locale]);
+  }, [screen, networks.phase, networks.lines, mainLine, from, locale]);
 
   // RG131: a network added opens its page, a new entry of the history (the Précédent of the browser leads to the list).
   const { addedLineId } = networks;
@@ -568,15 +600,37 @@ function LoadedProfile({
       window.history.pushState(
         null,
         "",
-        memberStepNetworkPath(
-          "accountProfile",
-          locale,
-          3,
-          networkParamOf(line, networks.lines),
+        withProfileOrigin(
+          memberStepNetworkPath(
+            "accountProfile",
+            locale,
+            3,
+            networkParamOf(line, networks.lines),
+          ),
+          from,
         ),
       );
     }
-  }, [addedLineId, networks.lines, locale]);
+  }, [addedLineId, networks.lines, from, locale]);
+
+  // RG153: « Ajouter un réseau » of « Mes réseaux » arrives on the list of step 3: the field that adds takes the focus
+  // once the lines are read. At the arrival alone, a list come back to giving it to the row left.
+  const arrivedToAdd = useRef(
+    from !== null &&
+      askedNetwork === null &&
+      screen.kind === "step" &&
+      screen.step === 3,
+  );
+  useEffect(() => {
+    if (!arrivedToAdd.current || networks.phase !== "ready") {
+      return;
+    }
+    arrivedToAdd.current = false;
+    const addField = controlOfMissing("networkLines", null);
+    if (addField !== null) {
+      focusWhenReady(addField);
+    }
+  }, [networks.phase]);
 
   // RG130, RG128, RG148: opening a page or leaving it saves at once what the pause still holds (the line and its
   // audience), without waiting for the answer; a page opened from the list (or from another page) is drawn from the top
@@ -671,9 +725,12 @@ function LoadedProfile({
   // The address of the list (`?step=3`, `?step=4`) and of the page of a network (`?step=3&network=<code>`, D107: the same
   // codes at step 4), the links of its rows.
   const networkHrefOf = (step: 3 | 4) => (param: string | null) =>
-    param === null
-      ? memberStepPath("accountProfile", locale, step)
-      : memberStepNetworkPath("accountProfile", locale, step, param);
+    withProfileOrigin(
+      param === null
+        ? memberStepPath("accountProfile", locale, step)
+        : memberStepNetworkPath("accountProfile", locale, step, param),
+      from,
+    );
   const layerId = useId();
   const layerIds = {
     step: `${layerId}-step`,
@@ -693,7 +750,11 @@ function LoadedProfile({
             links: [
               ...column.steps.map(({ step, state: stepState }) => ({
                 kind: "step" as const,
-                href: memberStepPath("accountProfile", locale, step),
+                // the entry of the step shown keeps its origin: it is not a change of step (RG152)
+                href: withProfileOrigin(
+                  memberStepPath("accountProfile", locale, step),
+                  screen.kind === "step" && screen.step === step ? from : null,
+                ),
                 number: step,
                 label: t(`wizard.steps.${step}.short`),
                 state: stepState,
@@ -712,7 +773,7 @@ function LoadedProfile({
             ],
           },
     );
-  }, [screen, profile.missingRequired, locale, t, showProfileSteps]);
+  }, [screen, profile.missingRequired, from, locale, t, showProfileSteps]);
   useEffect(() => () => showProfileSteps(null), [showProfileSteps]);
 
   if (screen.kind !== "step") {
@@ -771,7 +832,7 @@ function LoadedProfile({
     moving.current = true;
     void flushAll().then(() => {
       moving.current = false;
-      if (leaving.current) {
+      if (leavingRef.current) {
         return;
       }
       gapsFrom.current = from;
@@ -884,10 +945,55 @@ function LoadedProfile({
             handle: pageHandle,
           });
 
+  // RG153: the way back to « Mes réseaux », at the section of the network of the page left, once what the pause held has
+  // its answer (D97 (7)); given up when another link has been followed meanwhile.
+  // the network the address names: the anchor is right even before the lines are read
+  const networksHref = networksPageHref(locale, networkWritten);
+  const leaveForNetworks = () => {
+    if (moving.current) {
+      return;
+    }
+    moving.current = true;
+    void flushAll().then(() => {
+      moving.current = false;
+      if (leavingRef.current) {
+        return;
+      }
+      leavingRef.current = true;
+      router.push(networksHref);
+    });
+  };
+
   return (
     <>
-      {/* A step changed alone leads back to « Mon profil » at every width, never beside a second way back. */}
-      {editing ? (
+      {/* A step changed alone leads back to « Mon profil » at every width, never beside a second way back; come from
+          « Mes réseaux », any step leads back there in place of it. */}
+      {from !== null ? (
+        <Link
+          href={networksHref}
+          data-back-networks=""
+          className={cn(BACK_LINK_CLASSES, "self-start")}
+          onClick={(event) => {
+            // a modified click opens a tab or a window: it stays the browser's
+            if (
+              event.button !== 0 ||
+              event.metaKey ||
+              event.ctrlKey ||
+              event.shiftKey ||
+              event.altKey
+            ) {
+              return;
+            }
+            event.preventDefault();
+            // the click was read as a way out (`useLeavingPage`): the page is not left until the saves are answered
+            leavingRef.current = false;
+            leaveForNetworks();
+          }}
+        >
+          <ChevronLeftIcon aria-hidden="true" className={BACK_ICON_CLASSES} />
+          {tAccount("nav.accountVerifications")}
+        </Link>
+      ) : editing ? (
         <a
           href={memberPagePath("accountProfile", locale)}
           data-back-profile=""
@@ -922,7 +1028,10 @@ function LoadedProfile({
                   state: states[step],
                 }),
                 state: states[step],
-                href: memberStepPath("accountProfile", locale, step),
+                href: withProfileOrigin(
+                  memberStepPath("accountProfile", locale, step),
+                  step === current ? from : null,
+                ),
               }))
         }
         status={
@@ -995,21 +1104,26 @@ function LoadedProfile({
               }
         }
         next={
-          editing
+          editing && from !== null
             ? {
-                label: t("wizard.backToProfile"),
-                onClick: () => moveTo("profile"),
+                label: tVerification("hub.return"),
+                onClick: leaveForNetworks,
               }
-            : origin.fixing
+            : editing
               ? {
-                  label: t("wizard.backToReview"),
-                  onClick: () => moveTo("review"),
+                  label: t("wizard.backToProfile"),
+                  onClick: () => moveTo("profile"),
                 }
-              : {
-                  label:
-                    current === 5 ? t("wizard.toReview") : t("wizard.next"),
-                  onClick: () => continueFrom(current),
-                }
+              : origin.fixing
+                ? {
+                    label: t("wizard.backToReview"),
+                    onClick: () => moveTo("review"),
+                  }
+                : {
+                    label:
+                      current === 5 ? t("wizard.toReview") : t("wizard.next"),
+                    onClick: () => continueFrom(current),
+                  }
         }
         notice={
           <>

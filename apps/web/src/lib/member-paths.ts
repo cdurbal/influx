@@ -307,6 +307,51 @@ export function memberStepNetworkPath(
   return `${memberStepPath(page, locale, step)}&${NETWORK_QUERY_PARAMETER}=${networkParam}`;
 }
 
+/**
+ * Where the creator came to a step of his profile from (D107, 07 RG152): « Mes réseaux », which the step then leads
+ * back to. The same word in both languages, never an identifier; like the step it never reaches `ops`.
+ */
+export const PROFILE_ORIGIN_PARAMETER = "from";
+
+export type ProfileOrigin = "networks";
+
+const NETWORKS_ORIGIN: ProfileOrigin = "networks";
+
+/**
+ * The origin an address keeps: the one known word, on a screen that carries it (`applies`: steps 3 and 4 at moments 1
+ * and 3). Null otherwise, and the address is then rewritten without it.
+ */
+export function profileOriginOf(
+  value: string | null | undefined,
+  applies: boolean,
+): ProfileOrigin | null {
+  return applies && value === NETWORKS_ORIGIN ? NETWORKS_ORIGIN : null;
+}
+
+/** The address of a step or of the page of a network, with its origin when it has one. */
+export function withProfileOrigin(
+  path: string,
+  origin: ProfileOrigin | null,
+): string {
+  if (origin === null) {
+    return path;
+  }
+  const separator = path.includes("?") ? "&" : "?";
+  return `${path}${separator}${PROFILE_ORIGIN_PARAMETER}=${origin}`;
+}
+
+/**
+ * « Mes réseaux » without the language prefix, for the localized `Link` and router: at the section of a network when the
+ * creator leaves its page (`#reseau-<code>`, the code the address of the step names it by, RG153).
+ */
+export function networksPageHref(
+  locale: AppLocale,
+  networkParam: string | null,
+): string {
+  const page = memberPageHref("accountVerifications", locale);
+  return networkParam === null ? page : `${page}#reseau-${networkParam}`;
+}
+
 /** The names of the query parameter that carries the decision of a contest: a refusal's request, or a withdrawn badge (L2F, commit 17). */
 export const APPEAL_REQUEST_PARAMETER = "request";
 export const APPEAL_BADGE_PARAMETER = "badge";

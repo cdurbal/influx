@@ -58,7 +58,7 @@
 | R6b | recette-fondateur-6.md | fix | sonnet | medium | product-owner | fait | 07 RG140-155, CA95-103 ; E03.10 = page audience ; 17, E14, 02c, 06b, 18 RUH-T10 ; from=networks = RG152-153 ; badges courts : D34 |
 | R6c | recette-fondateur-6.md | fix | opus | high | dev-react-node | fait | Étape 4 en liste (C44 star=mark), page ?step=4&network=<code> ; audienceLineStateOf ; manque → page du principal, focus au champ ; 3 clés ; visuel E03.4 à F1 |
 | R7a | recette-fondateur-7.md | fix | opus | high | dev-react-node | fait | Visuels en attente du seul créateur sous la galerie, « En modération » + infobulle ; couche A approved seule ; 404 à un autre membre (test base) |
-| R6d | recette-fondateur-6.md | fix | sonnet | high | dev-react-node | à faire | |
+| R6d | recette-fondateur-6.md | fix | sonnet | high | dev-react-node | fait | from=networks gardé sur sa seule étape ; ancre lue de l'adresse (avant les lignes) ; hub : focus du h2 posé. RUH-T9 rouge avant R6d (R6c ou R7a) |
 | R6e | recette-fondateur-6.md | fix | opus | high | dev-react-node | à faire | |
 | F1 | F1.md | fondateur | — | — | fondateur | à faire | |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | |

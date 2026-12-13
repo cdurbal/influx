@@ -21,6 +21,8 @@ import enBrandProfile from "@/locales/en/brand-profile.json" with { type: "json"
 import enCreatorProfile from "@/locales/en/creator-profile.json" with { type: "json" };
 import frBrandProfile from "@/locales/fr/brand-profile.json" with { type: "json" };
 import frCreatorProfile from "@/locales/fr/creator-profile.json" with { type: "json" };
+import frAccount from "@/locales/fr/account.json" with { type: "json" };
+import frVerification from "@/locales/fr/verification.json" with { type: "json" };
 import { seedMember } from "./support/account";
 import { expectNoAxeViolation } from "./support/axe";
 import { expectNoAxeAtWidths } from "./support/axe-widths";
@@ -1347,6 +1349,85 @@ test("a creator in French: the wizard, step 1 and its internal zone, the steps i
       .locator('[data-audience-line="tiktok"]')
       .getByLabel(aud.countries.main),
   ).toBeFocused();
+});
+
+test("a published creator come from « Mes réseaux » : back there from a network page, the origin kept on its step alone (07 RG152, RG153, CA101, CA102)", async ({
+  page,
+}) => {
+  const copy = COPY.fr.own;
+  const { accountId } = await seedMember(page, {
+    role: "creator",
+    language: "fr",
+    acceptTerms: true,
+    sessions: ["chrome.windows"],
+  });
+  const setStatus = (status: "published" | "suspended") =>
+    withSql(
+      (sql) =>
+        sql`update profiles.creator_public_profiles
+               set status = ${status}, published_at = now()
+             where account_id = ${accountId}`,
+    );
+  await withSql((sql) =>
+    seedNetworkLine(sql, accountId, "instagram", "camille_cuisine"),
+  );
+  // A draft (moment 1): the top link alone changes, and « Continuer » changes step, which drops the origin.
+  await open(page, `${stepPath("fr", 3)}&from=networks`);
+  await expect(page.locator("[data-back-networks]")).toBeVisible();
+  await page.getByRole("button", { name: copy.wizard.next }).click();
+  await expect(page).toHaveURL(/\?step=4$/);
+  await expect(page.locator("[data-back-networks]")).toHaveCount(0);
+
+  await setStatus("published");
+  const origin = /\?step=3&network=instagram&from=networks$/;
+  const address = `${stepPath("fr", 3)}&network=instagram&from=networks`;
+  const topLink = page.locator("[data-back-networks]");
+  const footer = page.getByRole("button", {
+    name: frVerification.hub.return,
+  });
+  const section = page.locator("#reseau-instagram");
+
+  // The top link, at both widths, in place of « Mon profil »; a reload keeps the origin.
+  await open(page, address);
+  await expect(topLink).toHaveText(frAccount.nav.accountVerifications);
+  await expect(page.locator("[data-back-profile]")).toHaveCount(0);
+  await page.reload();
+  await expect(page).toHaveURL(origin);
+  await expect(topLink).toBeVisible();
+  await topLink.click();
+  await expect(page).toHaveURL(/\/fr\/compte\/verifications#reseau-instagram$/);
+  await expect(section).toBeFocused();
+
+  // The footer, from the page; the list and back keep the origin.
+  await open(page, address);
+  await page.locator("[data-network-back]").click();
+  await expect(page).toHaveURL(/\?step=3&from=networks$/);
+  await page
+    .getByRole("link", { name: /Instagram/ })
+    .first()
+    .click();
+  await expect(page).toHaveURL(origin);
+  await footer.click();
+  await expect(page).toHaveURL(/\/fr\/compte\/verifications#reseau-instagram$/);
+  await expect(section).toBeFocused();
+
+  // Another step drops it (the column), an unknown word too; « Ajouter un réseau » focuses the field that adds.
+  await open(page, address);
+  await columnSteps(page).getByRole("link").nth(3).click();
+  await expect(page).toHaveURL(/\?step=4$/);
+  await expect(topLink).toHaveCount(0);
+  await open(page, `${stepPath("fr", 3)}&from=x`);
+  await expect(page).toHaveURL(/\?step=3$/);
+  await open(page, `${stepPath("fr", 3)}&from=networks`);
+  await expect(
+    page.getByLabel(new RegExp(`^${copy.networks.add.label}`)),
+  ).toBeFocused();
+
+  // A frozen profile: « Mon profil », nothing of the origin left.
+  await setStatus("suspended");
+  await open(page, address);
+  await expect(page).toHaveURL(new RegExp(`${PATHS.fr}$`));
+  await expect(topLink).toHaveCount(0);
 });
 
 test("a creator in English: step 1 at 375 then 1 440 px, a step left with gaps, then steps 3 to 5, no French left (07 RG112; RUF-AX)", async ({

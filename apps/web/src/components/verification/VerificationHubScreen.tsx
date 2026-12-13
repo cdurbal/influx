@@ -9,7 +9,7 @@
 import type { ContestableDecision } from "@influx/contracts/verification";
 import { notFound } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   ACCOUNT_BACK_LINK_CLASSES,
   BACK_ICON_CLASSES,
@@ -167,6 +167,15 @@ function Hub({ state }: { state: ReturnType<typeof useVerificationHub> }) {
   const [asked, setAsked] = useState<string | null>(null);
   const hub = hubOf(state.networkLines, state.lines, state.disputes);
 
+  // Reached at the section of a network (`#reseau-<code>`, from the page of its network in the profile, 07 RG153): its
+  // title takes the focus once drawn, the sections coming after the reads.
+  useEffect(() => {
+    const anchor = window.location.hash.slice(1);
+    if (anchor.startsWith(ANCHOR_PREFIX)) {
+      document.getElementById(anchor)?.focus();
+    }
+  }, []);
+
   /** The one write of this page, at the click: the request is opened, then its journey takes it. */
   const open = async (networkCode: string, level: HubRow["level"]) => {
     const gesture = gestureOf(networkCode, level);
@@ -221,7 +230,8 @@ function Hub({ state }: { state: ReturnType<typeof useVerificationHub> }) {
   );
 }
 
-const anchorOf = (networkCode: string) => `reseau-${networkCode}`;
+const ANCHOR_PREFIX = "reseau-";
+const anchorOf = (networkCode: string) => `${ANCHOR_PREFIX}${networkCode}`;
 
 /** The name of the gesture of a row, network then level: the failure of a click is written under its own button. */
 const gestureOf = (networkCode: string, level: HubRow["level"]) =>

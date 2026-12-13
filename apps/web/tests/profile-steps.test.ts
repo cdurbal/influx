@@ -87,8 +87,11 @@ import {
 import {
   memberStepHref,
   memberStepPath,
+  networksPageHref,
+  profileOriginOf,
   stepOfQuery,
   stepQueryOf,
+  withProfileOrigin,
 } from "@/lib/member-paths";
 import enBrandProfile from "@/locales/en/brand-profile.json";
 import enCreatorProfile from "@/locales/en/creator-profile.json";
@@ -456,6 +459,33 @@ describe("RUF-02: the step in the address (RU-32, RUF-S §5)", () => {
     expect(memberStepHref("accountProfile", "fr", 3)).toBe(
       "/compte/profil?step=3",
     );
+  });
+
+  it("keeps the origin « networks » alone, and only on a screen that carries it (D107, RG152)", () => {
+    expect(profileOriginOf("networks", true)).toBe("networks");
+    expect(profileOriginOf("networks", false)).toBeNull();
+    for (const value of [null, undefined, "", "x", "Networks"]) {
+      expect(profileOriginOf(value, true), String(value)).toBeNull();
+    }
+  });
+
+  it("writes the origin after the parameters of an address, or nothing without one (RG152)", () => {
+    expect(withProfileOrigin("/fr/compte/profil?step=4", "networks")).toBe(
+      "/fr/compte/profil?step=4&from=networks",
+    );
+    expect(withProfileOrigin("/fr/compte/profil", "networks")).toBe(
+      "/fr/compte/profil?from=networks",
+    );
+    expect(withProfileOrigin("/fr/compte/profil?step=3", null)).toBe(
+      "/fr/compte/profil?step=3",
+    );
+  });
+
+  it("leads back to « Mes réseaux » of the language, at the section of the network left (RG153)", () => {
+    expect(networksPageHref("fr", "youtube-2")).toBe(
+      "/compte/verifications#reseau-youtube-2",
+    );
+    expect(networksPageHref("en", null)).toBe("/account/verifications");
   });
 
   it("writes the history itself for a plain click on a link of the same page, and leaves any other click", () => {
