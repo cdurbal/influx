@@ -171,6 +171,19 @@ test("E03.5-T02, E03.6-T01, E03.6-T02, E03.6-T03, E03.7-T02, E03.8-T01, RUF-T5, 
   await expect(
     page.locator("[data-preview-card] [data-media-gallery]"),
   ).toHaveCount(0);
+  // jalons/ruh R7a (recette 7, before the profile is sent): the creator sees his own visuals that wait for their review
+  // in his preview, drawn from what the API stored (never an address), each marked « En modération », its detail in a
+  // tooltip; the gallery a brand is served stays without them.
+  const waiting = page.locator("[data-preview-card] [data-preview-pending]");
+  await expect(waiting.locator("img")).toHaveCount(2);
+  await expect(waiting.locator("img").first()).toHaveAttribute(
+    "src",
+    /^data:image\/webp;base64,/,
+  );
+  const waitingMark = waiting
+    .getByRole("button", { name: fr.portfolio.state.pending })
+    .first();
+  await expect(waitingMark).toHaveAccessibleDescription(fr.portfolio.pending);
   // Replaced assertion: the city once read « (privé) » on the review is absent from the preview, read in its step.
   const mainText = await page.locator("main").innerText();
   expect(mainText).not.toContain("Lyon");

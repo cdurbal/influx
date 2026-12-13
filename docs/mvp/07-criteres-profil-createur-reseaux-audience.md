@@ -1191,6 +1191,8 @@ l'API sert, jamais une reconstitution approximative.
 
 *Amendé à la clôture de L2G : la réponse est celle de `public-projection.ts`, constructeur unique de la couche A (visuels `approved` seuls), que la recherche du Lot 3 appelle telle quelle ; l'onglet « après » y ajoute la couche I propre au créateur ; un onglet « après » qui n'ajoute rien se dit par un avis plutôt que par une carte identique.*
 
+*Amendé par `RUH-R7a` (recette 7 du fondateur, 2026-12-13) : sous la galerie de ce qui est servi à une marque, l'aperçu montre au **seul créateur** ses propres visuels **en attente de modération** (lus par sa liste `GET …/portfolio` et sa route `…/:id/image`, jamais une adresse), chacun marqué « En modération » (`portfolio.state.pending`), la phrase `portfolio.pending` en infobulle ; un remplacement en attente reste hors de l'aperçu tant que l'original est servi (RG81). La couche A, la recherche et le profil anonyme restent aux seuls visuels `approved` (TM5.5).*
+
 **RG105** — Un créateur n'est **jamais notifié** lorsqu'une marque consulte son profil anonymisé, ne
 voit **jamais** qui l'a consulté, et ne voit **jamais** une demande de mise en relation qui n'a pas
 été validée (`03` C(18)). Seule une mise en relation validée produit une notification, au Lot 4.

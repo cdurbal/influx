@@ -249,14 +249,14 @@
 | 1068 | 20 | Hors périmètre | RG4–RG44 |
 | 1088 | 16 | Questions ouvertes | RG8–RG100 |
 
-## 07-criteres-profil-createur-reseaux-audience.md (~46k tokens)
+## 07-criteres-profil-createur-reseaux-audience.md (~47k tokens)
 
 | Ligne | Lignes | Section | RG citées |
 |---|---|---|---|
 | 50 | 21 | Besoin |  |
 | 71 | 18 | Acteurs |  |
 | 89 | 63 | User stories |  |
-| 152 | 1110 | Règles de gestion | RG1–RG155 |
+| 152 | 1112 | Règles de gestion | RG1–RG155 |
 | 154 | 100 | ↳ A — Portée, états et publication | RG1–RG96 |
 | 254 | 140 | ↳ B — Les trois couches, et le tableau central des champs | RG8–RG115 |
 | 394 | 47 | ↳ C — Bloc 1 : alias, titre court, bio | RG23–RG96 |
@@ -270,22 +270,22 @@
 | 991 | 49 | ↳ H — Bloc 6 : portfolio | RG27–RG85 |
 | 1040 | 48 | ↳ I — Bloc 7 : complétude | RG4–RG91 |
 | 1088 | 63 | ↳ J — Backoffice : validation, modération, badges, correction | RG61–RG101 |
-| 1151 | 47 | ↳ K — Ce qu'une marque voit d'un créateur, avant et après | RG37–RG119 |
-| 1198 | 64 | ↳ L — Leads, messages, états d'écran et accessibilité | RG21–RG119 |
-| 1262 | 134 | Cas limites | RG4–RG119 |
-| 1396 | 371 | Critères d'acceptation | RG4–RG155 |
-| 1398 | 24 | ↳ Création, couches et champs |  |
-| 1422 | 13 | ↳ Présentation et modération des textes |  |
-| 1435 | 53 | ↳ Réseaux |  |
-| 1488 | 20 | ↳ Audience |  |
-| 1508 | 37 | ↳ Offre, tarifs et net créateur estimé |  |
-| 1545 | 29 | ↳ Portfolio |  |
-| 1574 | 29 | ↳ États, validation, refus, visibilité |  |
-| 1603 | 44 | ↳ Révélation, complétude, leads et états d'écran | RG87–RG112 |
-| 1647 | 120 | ↳ Métriques prioritaires (D61, additif du 2026-09-25) | RG4–RG155 |
-| 1767 | 100 | Impacts | RG3–RG119 |
-| 1867 | 22 | Hors périmètre | RG31–RG103 |
-| 1889 | 23 | Questions ouvertes | RG4–RG119 |
+| 1151 | 49 | ↳ K — Ce qu'une marque voit d'un créateur, avant et après | RG37–RG119 |
+| 1200 | 64 | ↳ L — Leads, messages, états d'écran et accessibilité | RG21–RG119 |
+| 1264 | 134 | Cas limites | RG4–RG119 |
+| 1398 | 371 | Critères d'acceptation | RG4–RG155 |
+| 1400 | 24 | ↳ Création, couches et champs |  |
+| 1424 | 13 | ↳ Présentation et modération des textes |  |
+| 1437 | 53 | ↳ Réseaux |  |
+| 1490 | 20 | ↳ Audience |  |
+| 1510 | 37 | ↳ Offre, tarifs et net créateur estimé |  |
+| 1547 | 29 | ↳ Portfolio |  |
+| 1576 | 29 | ↳ États, validation, refus, visibilité |  |
+| 1605 | 44 | ↳ Révélation, complétude, leads et états d'écran | RG87–RG112 |
+| 1649 | 120 | ↳ Métriques prioritaires (D61, additif du 2026-09-25) | RG4–RG155 |
+| 1769 | 100 | Impacts | RG3–RG119 |
+| 1869 | 22 | Hors périmètre | RG31–RG103 |
+| 1891 | 23 | Questions ouvertes | RG4–RG119 |
 
 ## 08-verification-et-badge.md (~33k tokens)
 

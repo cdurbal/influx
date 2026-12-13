@@ -148,6 +148,35 @@ export function portfolioViewOf(
   return { placed, refused };
 }
 
+/** A visual of the creator waiting for its review, as his own preview shows it (jalons/ruh R7a). */
+export type PendingPlacedVisual = {
+  id: string;
+  /** Its place among the visuals in place, 1 first, as the grid of the step names it. */
+  position: number;
+  caption: string | null;
+};
+
+/**
+ * The visuals of the creator that wait for their review and take a place of their own, in his order (recette 7,
+ * founder 2026-12-13): his preview shows them to him alone, marked, beside what a brand is served. A replacement
+ * waiting while its original is served is left out (RG81: the brand still sees the original, and so does he).
+ */
+export function pendingPlacedOf(
+  items: readonly PortfolioItem[],
+): PendingPlacedVisual[] {
+  return portfolioViewOf(items).placed.flatMap((shown, index) =>
+    shown.state === "pending"
+      ? [
+          {
+            id: shown.item.id,
+            position: index + 1,
+            caption: shown.item.caption,
+          },
+        ]
+      : [],
+  );
+}
+
 /** The ids of the placed visuals in the creator's order: what `PUT …/order` takes (the API wants every one). */
 export function placedIdsOf(items: readonly PortfolioItem[]): string[] {
   return items

@@ -70,3 +70,16 @@ export const PREVIEW_DECOR_PILL_CLASSES = cn(
 );
 
 export const PREVIEW_DECOR_ICON_CLASSES = "size-(--size-icon-md) shrink-0";
+
+// --- His own visuals waiting for their review, in his preview (jalons/ruh R7a, recette 7) -------------------------------
+
+/** The list: three thumbnails a row, under the title from 768 px, after the gallery of what a brand is served. */
+export const PREVIEW_PENDING_CLASSES =
+  "m-0 grid list-none grid-cols-3 gap-3 p-0 md:order-last";
+
+/** One visual waiting: its picture, then its mark (icon and words, never the colour alone). */
+export const PREVIEW_PENDING_ITEM_CLASSES = "flex min-w-0 flex-col gap-2";
+
+/** The picture in the frame of a thumbnail of the step (C45): 4 / 3, its ground while it is read. */
+export const PREVIEW_PENDING_IMAGE_CLASSES =
+  "aspect-photo w-full rounded-md bg-surface-raised object-cover";

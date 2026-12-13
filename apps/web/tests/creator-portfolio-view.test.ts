@@ -30,6 +30,7 @@ import {
   placedIdsOf,
   portfolioFailureOf,
   portfolioFileProblem,
+  pendingPlacedOf,
   portfolioViewOf,
 } from "@/components/creator-profile/creator-portfolio-view";
 import { isEditable } from "@/components/creator-profile/creator-profile-view";
@@ -602,5 +603,49 @@ describe("RUF-06: the grid of the portfolio (C45 `edit`, ruf/modele-ux.md §6)",
       expect(messages.portfolio.thumb).toContain("{state}");
       expect(messages.portfolio.status.moved).toContain("{total}");
     }
+  });
+});
+
+describe("RUH-R7a: the creator's own visuals waiting for their review, in his preview (recette 7; 07 RG81, RG104)", () => {
+  it("keeps the pending visuals in place, each with its place among the placed ones, in the creator's order", () => {
+    const pending = pendingPlacedOf([
+      item({ id: ID("1"), state: "pending", displayOrder: 3 }),
+      item({ id: ID("2"), state: "approved", displayOrder: 1 }),
+      item({ id: ID("3"), state: "pending", displayOrder: 2 }),
+    ]);
+    expect(pending).toEqual([
+      { id: ID("3"), position: 2, caption: null },
+      { id: ID("1"), position: 3, caption: null },
+    ]);
+  });
+
+  it("leaves out an approved, refused, withdrawn or purging visual, and a replacement while its original is served (RG81)", () => {
+    expect(
+      pendingPlacedOf([
+        item({
+          id: ID("1"),
+          state: "approved",
+          displayOrder: 1,
+          replacementPending: true,
+        }),
+        item({ id: ID("2"), state: "pending", replacesItemId: ID("1") }),
+        item({ id: ID("3"), state: "rejected", reasonCode: "watermark" }),
+        item({ id: ID("4"), state: "withdrawn" }),
+        item({ id: ID("5"), state: "purging" }),
+      ]),
+    ).toEqual([]);
+  });
+
+  it("carries the caption the creator wrote, never a file name", () => {
+    expect(
+      pendingPlacedOf([
+        item({
+          id: ID("1"),
+          state: "pending",
+          displayOrder: 1,
+          caption: "Soupe",
+        }),
+      ]),
+    ).toEqual([{ id: ID("1"), position: 1, caption: "Soupe" }]);
   });
 });

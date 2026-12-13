@@ -342,6 +342,15 @@ Clés neuves non gelées (`recette-fondateur-6.md` § Conception a et b) ; le li
 
 **Retirée (orpheline) :** `cp:audience.network` (choix segmenté C22 retiré). **Gardées :** `cp:audience.{intro,noLines,noLinesLink}` (`intro` déplacée sur la page), `cp:summary.{complete,incomplete}`, `cp:networks.primary.label`, `cp:networks.page.{title,titleNoHandle}`, `cp:layer.revealed`.
 
+## Visuels en attente dans l'aperçu (recette 7, R7a)
+Aucune clé neuve : le terme déjà servi pour cet état d'un visuel (grille de l'étape 5) est repris, FR et EN inchangés.
+
+| Clé | FR | EN | Statut | Ligne · élément · note |
+|---|---|---|---|---|
+| `cp:portfolio.state.pending` | En modération | Being reviewed | gardée | R7a · badge (horloge) de chaque visuel en attente sous la galerie de l'aperçu (`EC-RUH-R7a-1` : « En modération », non « En examen ») |
+| `cp:portfolio.pending` | Ce visuel est en cours de modération. Il n'est pas encore visible des marques. | This visual is being reviewed. It is not visible to brands yet. | gardée | R7a · infobulle du badge |
+| `cp:portfolio.item` | Visuel {position} | Visual {position} | gardée | R7a · `alt` du visuel en attente, sa place dans l'ordre du créateur |
+
 ## Maquettes non reprises
 Déjà arbitrées (P, M, B, S) ; aucun de ces textes n'est écrit :
 - « Profil vérifié » (E02.1-S24, E02b.1-S03, E09.2-S12) : `08` RG13 (aucun badge global) ; le badge est le libellé daté `ve:verif.badge.*` (icône seule sur la carte photo, nom accessible daté). *Annulé par D102 (fondateur, 2026-12-11, RUH-09b) :* clés neuves non gelées `cs:profile.verified` (« Profil vérifié » / « Verified profile », nom de l'icône suivi du badge daté) et `cs:profile.onInfluxxSince` (« Sur INFLUXX depuis {month} » / « On INFLUXX since {month} », mois servi, UTC) ; libellé au juriste (D34) avant `production`.

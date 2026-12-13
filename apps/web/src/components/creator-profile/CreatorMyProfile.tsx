@@ -628,6 +628,7 @@ export function CreatorMyProfile({
     card = (
       <CreatorPreviewTabs
         preview={preview.preview}
+        pending={preview.pending}
         images={preview.images}
         failed={preview.failed}
         edit={edit}

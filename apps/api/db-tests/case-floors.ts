@@ -60,7 +60,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/profiles-creator-submission-route.test.ts": 24,
   "db-tests/profiles-portfolio.test.ts": 18,
   "db-tests/profiles-portfolio-privacy.test.ts": 11,
-  "db-tests/profiles-portfolio-route.test.ts": 21,
+  "db-tests/profiles-portfolio-route.test.ts": 22,
   "db-tests/profiles-creator-submission.test.ts": 16,
   "db-tests/profiles-creator-decisions.test.ts": 24,
   "db-tests/profiles-creator-public.test.ts": 54,

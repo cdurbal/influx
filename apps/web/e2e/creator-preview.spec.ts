@@ -78,6 +78,8 @@ test("E15.1-T01 to T04: a creator reads his page as a brand sees it, before an i
   await depositVisuals(page, 2);
   await approveVisualsAsAgent(accountId, agent.accountId, CAPTION);
   await publishProfileAsAgent(accountId, agent.accountId, PUBLISHED_AT);
+  // jalons/ruh R7a (recette 7): a visual added to the published profile waits for its review.
+  await depositVisuals(page, 1);
 
   // The way in (the link of the summary of "mon profil") is proved by creator-portfolio.spec.ts, which
   // already opens that page: no second visit of it here, for the budget of the line.
@@ -185,6 +187,26 @@ test("E15.1-T01 to T04: a creator reads his page as a brand sees it, before an i
   );
   await expect(carousel.first()).toHaveAttribute("alt", new RegExp(CAPTION));
   await expect(card.locator("[data-preview-no-visual]")).toHaveCount(0);
+  // jalons/ruh R7a (recette 7): the visual added to the published profile, his alone, after the gallery a brand is
+  // served (still two), marked « En modération »; its tooltip says that no brand sees it yet.
+  const waiting = card.locator("[data-preview-pending]");
+  await expect(waiting.locator("img")).toHaveCount(1);
+  await expect(waiting.locator("img")).toHaveAttribute(
+    "src",
+    /^data:image\/webp;base64,/,
+  );
+  await expect(waiting.locator("img")).toHaveAttribute(
+    "alt",
+    fr.portfolio.item.replace("{position}", "3"),
+  );
+  const waitingMark = waiting.getByRole("button", {
+    name: fr.portfolio.state.pending,
+  });
+  const waitingTip = waiting.getByRole("tooltip", { includeHidden: true });
+  await waitingMark.click();
+  await expect(waitingTip).toHaveText(fr.portfolio.pending);
+  await page.keyboard.press("Escape");
+  await expect(waitingTip).toBeHidden();
   const line = card.locator("[data-network=instagram]");
   await expect(line.locator("[data-badge=account_verified]")).toBeVisible();
   // Replaced assertion: the band is a figure of C35 in the line, no more a row `data-field`; since jalons/ruh R1
@@ -274,6 +296,12 @@ test("E15.1-T01 to T04: a creator reads his page as a brand sees it, before an i
   await expect(card.locator("[data-revealed=shares]")).toContainText("70 %");
   await expect(page.locator("[data-preview-after-empty]")).toHaveCount(0);
   await expect(card.locator("[data-gallery-mosaic] img")).toHaveCount(2);
+  // R7a: his visual waiting, after the tab « after » too, its mark in English.
+  await expect(
+    card
+      .locator("[data-preview-pending]")
+      .getByRole("button", { name: en.portfolio.state.pending }),
+  ).toHaveAccessibleDescription(en.portfolio.pending);
   // From 1 024 px the sentence of the decor is in the box, once.
   await expect(
     card.locator("[data-sticky-aside] [data-preview-decor-note]"),

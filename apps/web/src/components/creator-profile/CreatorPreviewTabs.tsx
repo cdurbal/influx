@@ -10,7 +10,9 @@
 // AA lifted for this decor by the founder on 2026-12-11; never an opacity, RU-09),
 // the sentence that says so outside it, once: in the box from 1 024 px, under the hat of the frame below. The handle and
 // the address are text, never a link (E15-Q4). It draws the answer of `GET /v1/me/creator-profile/preview` and nothing
-// else (creator-preview-body.ts); no amount, rate, net or price (D48, D78, RG103).
+// else (creator-preview-body.ts); no amount, rate, net or price (D48, D78, RG103). Since jalons/ruh R7a (recette 7,
+// founder 2026-12-13), after the gallery, the creator's own visuals that wait for their review, each marked « En
+// modération » with its sentence in a tooltip: his alone, apart from what a brand is served (RG104 as R7a amends it).
 import type { PortfolioImageResponse } from "@influx/contracts/creator-portfolio";
 import type { CreatorPreviewResponse } from "@influx/contracts/creator-projection";
 import { useLocale, useTranslations } from "next-intl";
@@ -36,11 +38,13 @@ import {
 } from "@/components/creator-search/ProfileBody";
 import { profileGalleryOf } from "@/components/creator-search/shortlists-view";
 import { useSearchLabels } from "@/components/creator-search/use-search-labels";
+import { InfoTip } from "@/components/member/ui/InfoTip";
 import { MediaGallery } from "@/components/member/ui/MediaGallery";
 import { Notice } from "@/components/member/ui/Notice";
 import { PAGE_TITLE_CLASSES } from "@/components/member/ui/page-header-classes";
 import { PreviewFrame } from "@/components/member/ui/PreviewFrame";
 import { ReadingLayout } from "@/components/member/ui/ReadingLayout";
+import { StatusBadge } from "@/components/member/ui/StatusBadge";
 import {
   segmentClasses,
   segmentedTrackClasses,
@@ -49,6 +53,7 @@ import { useMinBreakpoint } from "@/components/member/use-min-breakpoint";
 import { cn } from "@/components/ui/class-names";
 import {
   CalendarCheckIcon,
+  ClockIcon,
   EyeIcon,
   EyeOffIcon,
   HeartIcon,
@@ -64,9 +69,13 @@ import {
   PREVIEW_EXAMPLE_CLASSES,
   PREVIEW_HEAD_CLASSES,
   PREVIEW_INTRO_CLASSES,
+  PREVIEW_PENDING_CLASSES,
+  PREVIEW_PENDING_IMAGE_CLASSES,
+  PREVIEW_PENDING_ITEM_CLASSES,
   PREVIEW_TABS_CLASSES,
   PREVIEW_TITLE_ROW_CLASSES,
 } from "./creator-profile-classes";
+import type { PendingPlacedVisual } from "./creator-portfolio-view";
 import { previewBodyOf } from "./creator-preview-body";
 import type { PreviewTab } from "./creator-preview-view";
 import type { PreviewSection } from "./creator-profile-steps";
@@ -196,13 +205,66 @@ function DecorBox({
   );
 }
 
+/**
+ * His own visuals that wait for their review (R7a): each one its picture, drawn from what the API stored once read, and
+ * the mark of the step's grid (`portfolio.state.pending`, two words, the clock of C45) whose tooltip says that no brand
+ * sees it yet; a visual whose read failed leaves the list. Nothing here is served to a brand.
+ */
+function PendingVisuals({
+  pending,
+  images,
+  failed,
+}: {
+  pending: readonly PendingPlacedVisual[];
+  images: Readonly<Record<string, PortfolioImageResponse>>;
+  failed: ReadonlySet<string>;
+}) {
+  const t = useTranslations("creatorProfile");
+  const shown = pending.filter((visual) => !failed.has(visual.id));
+  if (shown.length === 0) {
+    return null;
+  }
+  return (
+    <ul data-preview-pending="" className={PREVIEW_PENDING_CLASSES}>
+      {shown.map((visual) => {
+        const image = images[visual.id];
+        return (
+          <li key={visual.id} className={PREVIEW_PENDING_ITEM_CLASSES}>
+            {image === undefined ? (
+              <span
+                aria-hidden="true"
+                className={PREVIEW_PENDING_IMAGE_CLASSES}
+              />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element -- a data: source built from what the API stored
+              <img
+                src={`data:${image.contentType};base64,${image.data}`}
+                alt={t("portfolio.item", { position: visual.position })}
+                className={PREVIEW_PENDING_IMAGE_CLASSES}
+              />
+            )}
+            <InfoTip tip={[t("portfolio.pending")]}>
+              <StatusBadge tone="neutral" icon={ClockIcon}>
+                {t("portfolio.state.pending")}
+              </StatusBadge>
+            </InfoTip>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 export function CreatorPreviewTabs({
   preview,
+  pending = [],
   images,
   failed,
   edit,
 }: {
   preview: CreatorPreviewResponse;
+  /** His visuals waiting for their review (R7a): shown to him alone, after the gallery. */
+  pending?: readonly PendingPlacedVisual[];
   images: Readonly<Record<string, PortfolioImageResponse>>;
   /** The visuals whose read failed: gone from the gallery. */
   failed: ReadonlySet<string>;
@@ -269,6 +331,11 @@ export function CreatorPreviewTabs({
                       emptyLabel=""
                     />
                   )}
+                  <PendingVisuals
+                    pending={pending}
+                    images={images}
+                    failed={failed}
+                  />
                   <div className={PREVIEW_HEAD_CLASSES}>
                     <div className="flex min-w-0 flex-col gap-2">
                       <div className={PREVIEW_TITLE_ROW_CLASSES}>

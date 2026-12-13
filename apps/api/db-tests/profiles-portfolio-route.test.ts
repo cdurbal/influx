@@ -18,6 +18,7 @@ import {
   portfolioUploadResponseSchema,
   type PortfolioUploadResponse,
 } from "@influx/contracts/creator-portfolio";
+import { creatorPreviewResponseSchema } from "@influx/contracts/creator-projection";
 import { accountIdOf, localRoleUrl, type LoginRole } from "@influx/test-kit/db";
 import { valuesFoundIn } from "@influx/test-kit/logs";
 import type { LightMyRequestResponse } from "fastify";
@@ -1091,6 +1092,53 @@ describe("L2G-P6 who may reach the routes (18 T14.1 to T14.4)", () => {
     for (const response of await Promise.all(requests(null))) {
       expect(errorOf(response).status).toBe(401);
     }
+  });
+
+  it("RUH-R7a: a visual waiting for its review is read by its owner alone, another creator and a brand answered as at an unknown address, and the one source of what a brand is served omits it (recette 7; TM5.5)", async () => {
+    const server = app();
+    const owner = await newMember("creator");
+    const stranger = await newMember("creator");
+    const brand = await newMember("advertiser");
+    const served = (await deposit(server, owner, WEBP)).item;
+    await decide(served.id);
+    const { item } = await deposit(server, owner, GEOTAGGED);
+    expect(item.state).toBe("pending");
+    const url = `${URL_PORTFOLIO}/${item.id}/image`;
+    // his preview reads its bytes through his own route, never an address (T9.2)
+    const own = await call(server, "GET", url, owner.session);
+    expect(own.statusCode, own.body).toBe(200);
+    portfolioImageResponseSchema.parse(own.json());
+    for (const member of [stranger, brand]) {
+      const unknown = errorBody(
+        await call(
+          server,
+          "GET",
+          `${URL_PORTFOLIO}/${randomUUID()}/image`,
+          member.session,
+        ),
+      );
+      expect(errorBody(await call(server, "GET", url, member.session))).toEqual(
+        unknown,
+      );
+    }
+    // layer A, what the search and the anonymous profile serve a brand (07 RG104), holds the approved visual alone
+    const preview = creatorPreviewResponseSchema.parse(
+      (
+        await call(
+          server,
+          "GET",
+          "/v1/me/creator-profile/preview",
+          owner.session,
+        )
+      ).json(),
+    );
+    expect(preview.before.visuals.map((visual) => visual.id)).toEqual([
+      served.id,
+    ]);
+    expect((await rowsOf(owner.accountId)).map((row) => row.state)).toEqual([
+      "approved",
+      "pending",
+    ]);
   });
 });
 
