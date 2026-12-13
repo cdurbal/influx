@@ -54,5 +54,6 @@
 | R4f | recette-fondateur-4b.md | arbitrage | opus | high | product-owner | fait | D106 amende D96 : accroche 120 car., 1 langue, étape 1, modérée (RG9, RG19), hors complétude ; année UTC 1re publication ; 0349 ; prompt R4g |
 | R4g | recette-fondateur-4b.md | fix | opus | xhigh | dev-react-node | fait | 0349, accroche modérée (RG9, RG19), année UTC de la 1re publication, ni lead ni e-mail ; D106 amende D96 ; EC-RUH-R4g-1 à 6 ; visuels à F1 |
 | R5a | recette-fondateur-5.md | fix | sonnet | high | dev-react-node | fait | Recherche seule : sans plafond, 4 colonnes dès 1 440 px (chargement compris) ; sélections inchangées ; 12 par page = 3 rangées pleines |
+| R6a | recette-fondateur-6.md | arbitrage | opus | high | expert-ux | à faire | « Mes réseaux » (ex-vérifications créateur) et étape Audiences en pages par réseau |
 | F1 | F1.md | fondateur | — | — | fondateur | à faire | |
 | C | cloture.md | cloture | sonnet | medium | testeur | à faire | |
