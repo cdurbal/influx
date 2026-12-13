@@ -43,6 +43,18 @@ Verbatim :
   charge (`CreatorMyProfile.tsx`, `verification.phase !== "loading"`). Diagnostiquer, corriger à la source (un bouton
   qui ignore un clic est un défaut du produit, pas du test) ; aucune assertion assouplie, aucune attente arbitraire.
 
+- **R7c, fix (`dev-react-node`), demandé par le fondateur le 2026-12-13** (verbatim : « oui, affiche aussi les textes en
+  attente dans l'aperçu de la marque »). Lève `EC-RUH-R7b-2`.
+  - **Attendu** : sur une marque **publiée**, l'aperçu montre les valeurs **proposées** en attente de validation (nom,
+    présentation, accroche, secteur, et tout autre champ public du profil que la page affiche), à leur place dans la
+    page, chacune marquée « En modération » comme le logo en R7b, sans répéter la même infobulle inutilement. Un champ
+    retiré en attente se voit comme retiré. Sans révision en attente, la page est inchangée.
+  - **Invariants** : ceux de R7a et R7b. Champs publics seuls (ni site, ni contact, ni adresse de connexion) ; la page
+    lue par un créateur garde les valeurs validées, prouvé par un test ; aucune politique élargie, aucun jumeau. La
+    lecture propre à la marque passe par ses routes existantes ; une clé additive n'est permise que si elle est
+    réservée au propriétaire et écrite au corps du commit. La garde de `brand-recap.test.ts` posée par R7b reste vraie
+    ou est remplacée par une aussi forte.
+
 ## Contrôles communs
 
 `pnpm check:fast` ; base touchée : `test:db` (toute la suite base si migration ou RLS) ; spec e2e du profil créateur ;
