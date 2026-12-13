@@ -1336,3 +1336,61 @@
 **Conséquences** : `06` (amendement R4f après RG16 : RG9, RG15, RG16, RG19, RG58, RG74, RG79) ; `22-refonte-ux-ui/ecrans/E05b-page-marque.md` E05b-Q4, `E10b-profil-marque-suite.md` E10-Q24 ; `02c` C68 (par R4g) ; fiche RUH, invariants 2 et 5
 
 **Échéance** : jalon RUH, ligne R4g
+
+## D107 — Lot 3bis, jalon RUH : « Mes réseaux » et l'étape Audience en pages
+
+**Sujet** : recette n° 6 du fondateur (`jalons/ruh/recette-fondateur-6.md`), espace créateur seul. Trois demandes :
+renommer la page « Mes vérifications » (E14.1) en « Mes réseaux » ; y modifier et y ajouter des réseaux et des
+audiences, par des liens vers les pages de l'assistant ; faire de l'étape 4 (« Votre audience », E03.4) une liste, puis
+une page par réseau, sur le principe de l'étape 3 (D100). La demande prime sur la maquette `proto-verifications.html` et
+sur `proto-profil.html` (étape 4), comme l'ordre permanent le prévoit.
+
+**Arbitre** : fondateur (la demande) ; formes, parcours et textes : `expert-ux` (ligne R6a) ; spécifications :
+`product-owner` (R6b) ; `expert-cybersecurite` relit à la clôture (C)
+
+**Statut** : **Tranchée le 2026-12-13** (fondateur, mot pour mot : « je veux la renommer "Mes réseaux" et pouvoir éditer
+et ajouter des réseaux et audiences qui renvoient vers les pages respectivement …/profil?step=3&network=xxxx et
+…/profil?step=4. Et faire le step 4 … sur le même principe que le step 3 (édition de chaque réseau sur une page à
+part) ») ; F-R6a-1 à 3 posées, non bloquantes, recommandations appliquées sauf réponse contraire
+
+**Énoncé** :
+(1) **Nom et place.** « Mes réseaux » (EN « My networks ») remplace « Mes vérifications » partout : titre, sous-entrée
+de la colonne, page-menu, retours des parcours, lien de l'envoi groupé. L'adresse `/fr/compte/verifications` (EN
+`/en/account/verifications`) et la clé `accountVerifications` sont gardées (F-R6a-1), sans route ni redirection.
+(2) **Contenu.** Une section par ligne de réseau, de titre « {réseau} {pseudo} ». Deux rangs : « Compte » (état de la
+ligne, « En relecture » si une révision la vise, vérification de la propriété) et « Audience » (état de l'audience,
+vérification de l'audience). Chaque rang a son lien « Modifier » : `?step=3&network=<code>` pour le compte,
+`?step=4&network=<code>` pour l'audience (F-R6a-2). « Ajouter un réseau » mène à la liste de l'étape 3, le focus sur
+le champ d'ajout. Le bandeau des actions dues, les refus, retraits, contestations et la citation de la marque sont
+gardés. Les badges sont courts (2 mots au plus), le détail est en infobulle, et les phrases gelées y figurent mot pour
+mot. Un profil gelé n'offre aucune édition.
+(3) **Étape 4.** `?step=4` est une liste : `NetworkList` dont l'étoile n'est qu'une marque (F-R6a-3), sans ajout ni
+étoile active. `?step=4&network=<code>` est la page d'un réseau : mêmes codes, même résolution, mêmes retours, même
+focus et même enregistrement qu'à l'étape 3 (D100 (2) à (8)). Le formulaire est inchangé, aucun champ n'est ajouté ni
+retiré ; le choix segmenté (C22) est retiré. Les manques d'audience mènent à la page du compte principal.
+(4) **Retour.** Le paramètre `from=networks` (même valeur en FR et en EN, jamais un identifiant, absent de `ops`) vit
+sur les étapes 3 et 4, aux moments 1 et 3, le temps des allers-retours liste ↔ page d'une même étape. Il remplace le
+lien du haut par « ‹ Mes réseaux » et, au moment 3, le pied par « Revenir à mes réseaux ». Les deux attendent les
+enregistrements en vol (D97 (7)), puis ramènent à la section du compte. Un changement d'étape, la vérification, « Mon
+profil » ou une valeur inconnue le retirent, par remplacement d'adresse.
+(5) **D96 et D97 inchangées sur le fond.** L'envoi reste en fin d'assistant au moment 1. Au moment 3, tout s'enregistre
+au fil de la saisie ; sur un profil publié, `07` RG9 s'applique (relecture du réseau ajouté, du pseudo et du lien ;
+effet immédiat des chiffres et de l'audience). Les badges datés restent (`08` RG40, RG78). Aucun quatrième niveau de
+colonne.
+(6) **Bornes.** Aucune route, aucun champ, aucune migration, aucun contrat, aucun token. Une seule lecture de plus,
+`GET /v1/me/creator-profile` (existante), par « Mes réseaux ». Aucune clé gelée n'est modifiée. Aucun montant
+(D48, D78), aucune identité (D45, D46). `apps/backoffice/src` est inchangé ; seul `NetworkList` (`member/ui`, sans
+jumeau) gagne une prop facultative `star`.
+(7) **Réalisation.** Lignes R6b (spécifications), R6c (étape 4), R6d (retour) et R6e (« Mes réseaux »).
+
+**Réversibilité** : les textes et la vue de la page ; le composant de l'étape 4 ; une fonction d'adresse. Aucune donnée.
+
+**Ce qui reste ouvert** : F-R6a-1 à 3 (fondateur) ; un pseudo ramené à sa valeur validée pendant la relecture (comportement
+de l'API à jouer par `testeur`) ; D34 pour les badges courts (porte de `production`, comme R1) ; `CLAUDE.md` §9 à amender
+par l'agent principal, sur accord du fondateur
+
+**Conséquences** : `07` (section F bis, RG140 et suivantes, CA95 et suivants) ; `17` §5.2 et §5.3 ;
+`22-refonte-ux-ui/ecrans/E14-verifications.md`, `E03c-profil-createur-etapes-4-5.md`, `02c` (C44, C22) et `06b` §7
+(écarts) ; `18` §12.8 ; couples visuels E14.1, E20.1 et E03.4 réaccordés pour cause D107 ; précise D96, D97 et D100
+
+**Échéance** : jalon RUH, lignes R6b à R6e, avant la recette F1
