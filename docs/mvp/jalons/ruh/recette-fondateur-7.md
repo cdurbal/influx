@@ -25,6 +25,24 @@ Verbatim :
     un objet avant validation, ou contredit une règle écrite sur la modération.
   - La marque : si son aperçu a le même défaut (logo, photos), le **signaler** sans le corriger ici.
 
+- **R7b, fix (`dev-react-node`), demandé par le fondateur le 2026-12-13** (verbatim : « oui, corrige aussi l'aperçu de
+  la marque »). Même défaut côté marque, signalé par R7a : `use-brand-preview` écarte le logo en attente, et
+  `/fr/compte/profil/apercu` reçoit `brand: null` tant que le profil n'est pas publié.
+  - **Attendu** : la marque voit **sa propre** page, logo et visuels compris, dès l'envoi et avant validation, avec la
+    mise en page de R4e (la maquette) ; ce qui est en attente porte le même badge qu'en R7a (« En modération »), avec
+    la phrase existante en infobulle, FR et EN.
+  - **Invariants** : ceux de R7a, sans exception. Un créateur ne voit rien de plus avant la validation ; aucune
+    valeur non validée n'est servie à un autre membre ; aucun objet publié, aucune politique élargie ; aucun jumeau.
+    Un test prouve qu'un créateur ne lit pas la page ni le logo en attente. La lecture propre à la marque passe par ses
+    routes existantes ; si une clé ou une route additive est indispensable, elle est réservée au propriétaire, écrite
+    au corps du commit, et la base touchée est testée. **Arrêt si** une règle de modération ou d'anonymat s'y oppose.
+
+- **R6f, fix, test rouge avant push.** `apps/web/e2e/verification-creator.spec.ts` (RUH-T9, autour de la ligne 1027) est
+  rouge en local, identique sans les modifications d'écran de R6d : il vient de R6c ou de R7a (non poussés ; CI verte
+  sur `51f1d417`). Cause probable à vérifier, pas acquise : « Envoyer mon profil » ignoré tant que la vérification
+  charge (`CreatorMyProfile.tsx`, `verification.phase !== "loading"`). Diagnostiquer, corriger à la source (un bouton
+  qui ignore un clic est un défaut du produit, pas du test) ; aucune assertion assouplie, aucune attente arbitraire.
+
 ## Contrôles communs
 
 `pnpm check:fast` ; base touchée : `test:db` (toute la suite base si migration ou RLS) ; spec e2e du profil créateur ;
