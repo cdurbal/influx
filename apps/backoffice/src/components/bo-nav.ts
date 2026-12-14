@@ -1,12 +1,17 @@
-// The main navigation of the backoffice (docs/mvp/17b §1.2, §1.7; 02 §21.5 point 8; D74, sn-fiche
+// The main navigation of the backoffice (docs/mvp/17b §1.2, §1.7; 02 §21.5 point 8; D74, D109; sn-fiche
 // "Poste de travail"): the seven entries of the rail in their fixed order, the screens each one
-// holds as its sub-entries, which entries a role sees and which entry and screen a path belongs to.
+// holds as its sub-entries, which entries a role sees, which entry and screen an address belongs to,
+// the figures of the rail and the keys of « g then a letter ».
 // Pure functions, tested alone (tests/bo-nav.test.ts); BoNav.tsx only draws them.
 import type { BackofficeMeResponse } from "@influx/contracts/backoffice-auth";
+import type {
+  OverviewQueueCode,
+  QueueOverviewResponse,
+} from "@influx/contracts/backoffice-queues";
 
 export type InternalRole = BackofficeMeResponse["role"];
 
-/** The seven entries of 17b §1.2, by their number there (`g` then n keeps it, §1.7). */
+/** The seven entries of 17b §1.2, in its order. */
 export type RailKey =
   | "dashboard"
   | "queues"
@@ -28,6 +33,7 @@ export type SectionKey =
   | "identifierChanges"
   | "campaignReviewQueue"
   | "teamSelectionQueue"
+  | "syncFailures"
   | "signups"
   | "memberInvitations"
   | "identifiedSearch"
@@ -38,8 +44,9 @@ export type SectionKey =
   | "registrySources"
   | "health";
 
-/** The surtitles of the queues under Files (17b §1.7; RUC-B §4.3), on the queues served today. */
-export type NavGroupKey = "profiles" | "verifications" | "campaigns";
+/** The surtitles of the queues under Files (17b §1.3, D109), in the order of the rail. */
+export type NavGroupKey =
+  "profiles" | "verifications" | "campaigns" | "operations" | "controls";
 
 export type Section = {
   key: SectionKey;
@@ -116,13 +123,25 @@ export const RAIL_ENTRIES: readonly RailEntry[] = [
         adminOnly: false,
         group: "campaigns",
       },
-      // queue 9, the requests for a selection by the team (10 RG61; 15 RG26; 17b §1.7; L3G-13): it closes the
-      // list, where the dashboard of Lot 5 will bring « Faire se rencontrer »
+      // queue 9, the requests for a selection by the team (10 RG61; 15 RG26; 17b §1.7; L3G-13)
       {
         key: "teamSelectionQueue",
         href: "/files/selections-equipe",
         adminOnly: false,
         group: "campaigns",
+      },
+      // the failed synchronisations: the accounts list filtered on them until RUK delivers the screen (F0 5)
+      {
+        key: "syncFailures",
+        href: "/inscrits?syncState=failed",
+        adminOnly: false,
+        group: "operations",
+      },
+      {
+        key: "dualControl",
+        href: "/double-validation",
+        adminOnly: true,
+        group: "controls",
       },
     ],
   },
@@ -149,7 +168,6 @@ export const RAIL_ENTRIES: readonly RailEntry[] = [
   {
     key: "admin",
     sections: [
-      { key: "dualControl", href: "/double-validation", adminOnly: true },
       { key: "internalAccounts", href: "/comptes-internes", adminOnly: true },
       { key: "apollo", href: "/reglages/apollo", adminOnly: true },
       // the settings of the creator search, read and requested by an administrator (10 RG2; L3G-13)
@@ -191,15 +209,41 @@ function isUnder(pathname: string, href: string): boolean {
 
 export type ActivePlace = { entry: RailKey; section: SectionKey };
 
-/** The entry and the section a path belongs to; null for an unknown path. */
+/** The path of a section's address, its query left out. */
+function pathOf(href: string): string {
+  return href.split("?", 1)[0] ?? href;
+}
+
+/**
+ * The entry and the section an address belongs to; null for an unknown path. A section whose address
+ * holds a query wins on that very path when each of its parameters is there; otherwise the path alone
+ * decides.
+ */
 export function activePlaceOf(
   pathname: string,
+  search = "",
   entries: readonly RailEntry[] = RAIL_ENTRIES,
 ): ActivePlace | null {
-  for (const { key, sections } of entries) {
-    const section = sections.find((item) => isUnder(pathname, item.href));
-    if (section !== undefined) {
-      return { entry: key, section: section.key };
+  const given = new URLSearchParams(search);
+  const holdsQuery = ({ href }: Section): boolean => {
+    const [path, query] = href.split("?", 2);
+    return (
+      query !== undefined &&
+      path === pathname &&
+      [...new URLSearchParams(query)].every(
+        ([name, value]) => given.get(name) === value,
+      )
+    );
+  };
+  for (const matches of [
+    holdsQuery,
+    (section: Section) => isUnder(pathname, section.href),
+  ]) {
+    for (const { key, sections } of entries) {
+      const section = sections.find(matches);
+      if (section !== undefined) {
+        return { entry: key, section: section.key };
+      }
     }
   }
   return null;
@@ -211,8 +255,23 @@ export function subEntriesOf(item: NavItem): Section[] {
 }
 
 /**
+ * The sub-entries an entry shows: those of the active entry (D74), and those of « Files » on the
+ * dashboard too (F0 1, D109).
+ */
+export function openSubEntriesOf(
+  item: NavItem,
+  place: ActivePlace | null,
+): Section[] {
+  const open =
+    place?.entry === item.key ||
+    (item.key === "queues" && place?.section === "home");
+  return open ? subEntriesOf(item) : [];
+}
+
+/**
  * The state of an entry's link (D74): "current" when the page is its one screen; "ancestor" when the
- * page is one of its sub-entries (the sub-entry carries `aria-current`); "idle" otherwise.
+ * page is one of its sub-entries (the sub-entry carries `aria-current`), or when its sub-entries are
+ * shown from the dashboard; "idle" otherwise.
  */
 export type EntryState = "current" | "ancestor" | "idle";
 
@@ -220,10 +279,10 @@ export function entryStateOf(
   item: NavItem,
   place: ActivePlace | null,
 ): EntryState {
-  if (place?.entry !== item.key) {
-    return "idle";
+  if (openSubEntriesOf(item, place).length > 0) {
+    return "ancestor";
   }
-  return subEntriesOf(item).length === 0 ? "current" : "ancestor";
+  return place?.entry === item.key ? "current" : "idle";
 }
 
 /** The sub-entries of an entry by surtitle, in their order; `group` null for those that have none. */
@@ -244,51 +303,74 @@ export function subGroupsOf(sections: readonly Section[]): SubGroup[] {
   return groups;
 }
 
-/** What a queue holds, as served: entries to handle, and those past their deadline (02c C57). */
-export type QueueCount = { count: number; late: number };
+/** What a line of the rail counts, as served: its entries, and those past their deadline if it says so. */
+export type QueueCount = { count: number; late: number | null };
 
-/** By the sub-entry of the queue. Absent while no read serves every queue at once (RUD-01). */
-export type QueueCounters = Readonly<Partial<Record<SectionKey, QueueCount>>>;
+/** The figures of the rail: the line of « Files », then one by sub-entry that is served. */
+export type QueueCounters = Readonly<{
+  total: QueueCount;
+  sections: Readonly<Partial<Record<SectionKey, QueueCount>>>;
+}>;
+
+/** The sub-entry of each queue of the overview (15 RG29). */
+const OVERVIEW_SECTIONS: Readonly<Record<OverviewQueueCode, SectionKey>> = {
+  profiles_advertiser: "brandReviewQueue",
+  profiles_creator: "creatorReviewQueue",
+  portfolio_moderation: "portfolioQueue",
+  verification_creators: "verificationCreators",
+  verification_brands: "verificationBrands",
+  verification_disputes: "verificationDisputes",
+  identity_change_review: "identifierChanges",
+  campaigns: "campaignReviewQueue",
+  team_selection: "teamSelectionQueue",
+};
 
 /**
- * The figures of an entry's own line: the sum over the sub-entries the role sees (E04.1-CA06), null
- * while none is served, so that no zero is ever made up.
+ * The figures of the rail from GET /v1/bo/queues/overview. « Files » is the served total, never a sum
+ * made here; the failures are the pairs in failure of Brevo and of Apollo, the one sum, in the rule of
+ * that total (05 RG100); the actions awaiting are absent when the answer says nothing of them (CA63).
  */
-export function entryCountOf(
-  item: NavItem,
-  counters: QueueCounters,
-): QueueCount | null {
-  const served = item.sections.flatMap((section) => {
-    const figures = counters[section.key];
-    return figures === undefined ? [] : [figures];
-  });
-  return served.length === 0
-    ? null
-    : served.reduce(
-        (total, figures) => ({
-          count: total.count + figures.count,
-          late: total.late + figures.late,
-        }),
-        { count: 0, late: 0 },
-      );
+export function railCountersOf(overview: QueueOverviewResponse): QueueCounters {
+  const sections: Partial<Record<SectionKey, QueueCount>> = {};
+  for (const { queue, pending, overdue } of overview.queues) {
+    sections[OVERVIEW_SECTIONS[queue]] = { count: pending, late: overdue };
+  }
+  sections.syncFailures = {
+    count: overview.syncFailures.brevo + overview.syncFailures.apollo,
+    late: null,
+  };
+  if (overview.dualControl !== null) {
+    sections.dualControl = { count: overview.dualControl.pending, late: null };
+  }
+  return {
+    total: {
+      count: overview.totals.pending,
+      late: overview.totals.overdue,
+    },
+    sections,
+  };
 }
 
 /**
- * One step of the breadcrumb, "⟨entry⟩ › ⟨screen⟩": the label is that of an entry or of a screen in
- * `messages.nav`; no `href` for the page itself.
+ * One step of the breadcrumb, "⟨entry⟩ › ⟨screen⟩ [› ⟨page⟩]": the label is that of an entry or of a
+ * screen in `messages.nav`, or the text a page gives itself; no `href` for the page itself.
  */
-export type BoCrumb = { label: RailKey | SectionKey; href: string | null };
+export type BoCrumb =
+  | { label: RailKey | SectionKey; href: string | null }
+  | { text: string; href: null };
 
 /**
- * The breadcrumb of a path (17b §1.7): the entry opens its first screen; the screen is a link from
- * one of its pages (a record) and plain text on itself. None on the dashboard, on an unknown path,
- * nor on a screen the role does not see (CA63).
+ * The breadcrumb of an address (17b §1.7): the entry opens its first screen; the screen is a link from
+ * one of its pages (a record) and plain text on itself. A page that names itself (`page`) adds its
+ * text as the last step. None on the dashboard, on an unknown path, nor on a screen the role does not
+ * see (CA63).
  */
 export function crumbsOf(
   pathname: string,
   items: readonly NavItem[],
+  { search = "", page = null }: { search?: string; page?: string | null } = {},
 ): BoCrumb[] {
-  const place = activePlaceOf(pathname);
+  const place = activePlaceOf(pathname, search);
   if (place === null || place.section === "home") {
     return [];
   }
@@ -299,33 +381,41 @@ export function crumbsOf(
   if (item === undefined || section === undefined) {
     return [];
   }
+  const own = pathname === pathOf(section.href);
   return [
     { label: item.key, href: item.href },
-    {
-      label: section.key,
-      href: pathname === section.href ? null : section.href,
-    },
+    { label: section.key, href: own ? null : section.href },
+    ...(page === null ? [] : [{ text: page, href: null }]),
   ];
 }
 
-/** An entry that `g` then its number reaches: the number of 17b §1.2, whatever the role sees. */
-export type GoTarget = { number: number; key: RailKey; href: string };
+/** The letter that follows `g` for each entry (D109), whatever the role sees. */
+export const RAIL_LETTERS: Readonly<Record<RailKey, string>> = {
+  dashboard: "t",
+  queues: "f",
+  accounts: "c",
+  creatorSearch: "s",
+  deals: "d",
+  alerts: "e",
+  admin: "a",
+};
+
+/** An entry that `g` then its letter reaches. */
+export type GoTarget = { letter: string; key: RailKey; href: string };
 
 export function goTargetsOf(items: readonly NavItem[]): GoTarget[] {
   return items.map(({ key, href }) => ({
-    number: RAIL_ENTRIES.findIndex((entry) => entry.key === key) + 1,
+    letter: RAIL_LETTERS[key],
     key,
     href,
   }));
 }
 
-/** How long a `g` waits for its number (E04 §5). */
+/** How long a `g` waits for its letter (E04 §5). */
 export const GO_WINDOW_MS = 1200;
 
 export type GoKeyFacts = {
   key: string;
-  /** The physical key: a French keyboard types no digit on its top row without Shift. */
-  code: string;
   ctrlKey: boolean;
   metaKey: boolean;
   altKey: boolean;
@@ -333,30 +423,31 @@ export type GoKeyFacts = {
   busy: boolean;
 };
 
-/** `armedAt`: when the pending `g` was typed; `number`: the entry asked for, if any. */
-export type GoStep = { armedAt: number | null; number: number | null };
+/** `armedAt`: when the pending `g` was typed; `letter`: the entry asked for, if any. */
+export type GoStep = { armedAt: number | null; letter: string | null };
 
-/** Pressed on the way to a digit: they keep a pending `g`. */
+/** Pressed on the way to a letter: they keep a pending `g`. */
 const HELD_KEYS: readonly string[] = ["Shift", "CapsLock", "NumLock"];
 
-/** One key of "g then 1…7" (17b §1.7, §4.11): pure, the time of the key given. */
+/** One key of "g then a letter" (17b §1.7, §4.11): pure, the time of the key given. */
 export function goStep(
   armedAt: number | null,
   facts: GoKeyFacts,
   now: number,
 ): GoStep {
   if (HELD_KEYS.includes(facts.key)) {
-    return { armedAt, number: null };
+    return { armedAt, letter: null };
   }
   if (facts.ctrlKey || facts.metaKey || facts.altKey || facts.busy) {
-    return { armedAt: null, number: null };
+    return { armedAt: null, letter: null };
   }
-  if (armedAt !== null && now - armedAt <= GO_WINDOW_MS) {
-    const digit =
-      /^[1-7]$/.exec(facts.key)?.[0] ?? /^Digit([1-7])$/.exec(facts.code)?.[1];
-    if (digit !== undefined) {
-      return { armedAt: null, number: Number(digit) };
-    }
+  const typed = facts.key.toLowerCase();
+  if (
+    armedAt !== null &&
+    now - armedAt <= GO_WINDOW_MS &&
+    Object.values(RAIL_LETTERS).includes(typed)
+  ) {
+    return { armedAt: null, letter: typed };
   }
-  return { armedAt: facts.key === "g" ? now : null, number: null };
+  return { armedAt: typed === "g" ? now : null, letter: null };
 }

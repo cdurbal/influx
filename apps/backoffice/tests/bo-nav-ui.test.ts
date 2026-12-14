@@ -27,11 +27,12 @@ function render(
   role: InternalRole,
   pathname: string,
   counters?: QueueCounters,
+  search = "",
 ): string {
   return renderToStaticMarkup(
     createElement(BoNav, {
       items: navItemsOf(role),
-      place: activePlaceOf(pathname),
+      place: activePlaceOf(pathname, search),
       counters,
       LinkComponent: PlainLink,
     }),
@@ -81,6 +82,17 @@ describe("TN5: the sub-entries of the active entry, in the one <nav> of the rail
     expect(shellSource).toContain("<BoNav");
   });
 
+  it("reads the counters with no timer nor read on focus (15 RG17, modele-archi.md §1)", () => {
+    const source = readFileSync(
+      new URL("../src/components/use-queue-overview.ts", import.meta.url),
+      "utf8",
+    );
+    expect(source).toContain("readQueueOverview");
+    expect(source).not.toMatch(
+      /setInterval|setTimeout|addEventListener|visibilitychange/,
+    );
+  });
+
   it("nests Inscrits and Invitations in the <li> of Comptes on a record, Inscrits current alone", () => {
     const markup = render(
       "admin",
@@ -91,7 +103,7 @@ describe("TN5: the sub-entries of the active entry, in the one <nav> of the rail
     const accounts = itemOf(markup, "/inscrits");
     expect(accounts).toContain(`>${messages.nav.memberInvitations}</a>`);
     expect(accounts).toMatch(/^<li class="[^"]*max-lg:basis-full/);
-    expect(itemOf(markup, "/double-validation")).not.toContain("<ul");
+    expect(itemOf(markup, "/comptes-internes")).not.toContain("<ul");
     expect(currentLinks(markup)).toEqual([messages.nav.signups]);
   });
 
@@ -110,9 +122,8 @@ describe("TN5: the sub-entries of the active entry, in the one <nav> of the rail
 
   it("opens the sub-menu of Administration for an admin, its four screens in order", () => {
     const markup = render("admin", "/reglages/apollo");
-    const admin = itemOf(markup, "/double-validation");
+    const admin = itemOf(markup, "/comptes-internes");
     const positions = [
-      messages.nav.dualControl,
       messages.nav.internalAccounts,
       messages.nav.apollo,
       messages.nav.health,
@@ -122,19 +133,22 @@ describe("TN5: the sub-entries of the active entry, in the one <nav> of the rail
     expect(currentLinks(markup)).toEqual([messages.nav.apollo]);
   });
 
-  it("marks the dashboard itself, with no sub-menu anywhere, on its single screen", () => {
+  it("marks the dashboard itself on its single screen, with the sub-entries of « Files » alone (F0 1)", () => {
     const markup = render("admin", "/accueil");
-    expect(markup.match(/<ul[ >]/g)).toHaveLength(1);
+    const files = itemOf(markup, "/files/profils-marque");
+    expect(files).toContain(`>${messages.nav.rail.brandReviewQueue}</a>`);
+    expect(itemOf(markup, "/inscrits")).not.toContain("<ul");
+    expect(itemOf(markup, "/comptes-internes")).not.toContain("<ul");
     expect(currentLinks(markup)).toEqual([messages.nav.dashboard]);
     expect(currentLinks(render("admin", "/absente"))).toEqual([]);
   });
 
   it("opens the three screens of Files under the entry on each of them and on an entry of queue 1, one aria-current, for an agent too (L2C-16, L2E-21)", () => {
     const places = [
-      ["/files/profils-marque", messages.nav.brandReviewQueue],
+      ["/files/profils-marque", messages.nav.rail.brandReviewQueue],
       [
         "/files/profils-marque/7f1c3c1e-2d0b-4a52-9c5e-0d3b8f7a1b22",
-        messages.nav.brandReviewQueue,
+        messages.nav.rail.brandReviewQueue,
       ],
       ["/files/verifications-createurs", messages.nav.verificationCreators],
       ["/files/verifications-marques", messages.nav.verificationBrands],
@@ -146,7 +160,7 @@ describe("TN5: the sub-entries of the active entry, in the one <nav> of the rail
         // Files is an ancestor, its three screens nested in order, the page's own the only current one
         expect(currentLinks(markup), pathname).toEqual([current]);
         const positions = [
-          messages.nav.brandReviewQueue,
+          messages.nav.rail.brandReviewQueue,
           messages.nav.verificationCreators,
           messages.nav.verificationBrands,
         ].map((label) => files.indexOf(`>${label}</a>`));
@@ -183,9 +197,13 @@ describe("TN5: the sub-entries of the active entry, in the one <nav> of the rail
 
 describe("RUC-T4: the figures, the surtitles and the breadcrumb as drawn (E04.1-CA05 to CA08, CA11)", () => {
   const counters: QueueCounters = {
-    brandReviewQueue: { count: 7, late: 3 },
-    creatorReviewQueue: { count: 0, late: 0 },
-    portfolioQueue: { count: 5, late: 1 },
+    total: { count: 12, late: 4 },
+    sections: {
+      brandReviewQueue: { count: 7, late: 3 },
+      creatorReviewQueue: { count: 0, late: 0 },
+      portfolioQueue: { count: 5, late: 1 },
+      syncFailures: { count: 3, late: null },
+    },
   };
   /** What a screen reader hears of a fragment, roughly: the tags and the drawn icons left out. */
   const words = (markup: string) =>
@@ -209,28 +227,34 @@ describe("RUC-T4: the figures, the surtitles and the breadcrumb as drawn (E04.1-
     expect(line).not.toContain("aria-label");
     const empty = linkOf(markup, "/files/profils-createur");
     expect(words(empty)).toBe(
-      `${messages.nav.creatorReviewQueue} ${messages.shell.emptyQueue}`,
+      `${messages.nav.rail.creatorReviewQueue} ${messages.shell.emptyQueue}`,
     );
     expect(empty).toContain("<svg");
     expect(empty).toContain("text-text-tertiary");
     expect(words(linkOf(markup, "/files/visuels"))).toBe(
-      `${messages.nav.portfolioQueue} 5`,
+      `${messages.nav.rail.portfolioQueue} 5`,
+    );
+    expect(words(linkOf(markup, "/inscrits\\?syncState=failed"))).toBe(
+      `${messages.nav.syncFailures} 3`,
     );
     // a queue the read does not serve shows nothing, never a made-up zero
     expect(words(linkOf(markup, "/files/campagnes"))).toBe(
-      messages.nav.campaignReviewQueue,
+      messages.nav.rail.campaignReviewQueue,
     );
     const bare = render("agent", "/files/profils-marque");
     expect(bare).not.toContain("tabular-nums");
     expect(bare).not.toContain(messages.shell.overdue);
     // no red without a late entry
     expect(
-      render("agent", "/accueil", { portfolioQueue: { count: 2, late: 0 } }),
+      render("agent", "/accueil", {
+        total: { count: 2, late: 0 },
+        sections: { portfolioQueue: { count: 2, late: 0 } },
+      }),
     ).not.toContain("text-bo-sla-overdue-text");
   });
 
   it("names each list of queues by a surtitle that is no link, button nor heading, read but unseen under lg; still one <nav> and one aria-current", () => {
-    const markup = render("agent", "/files/visuels");
+    const markup = render("admin", "/files/visuels");
     for (const [group, label] of Object.entries(messages.shell.navGroups)) {
       const id = `bo-nav-group-${group}`;
       expect(markup).toMatch(
@@ -241,11 +265,19 @@ describe("RUC-T4: the figures, the surtitles and the breadcrumb as drawn (E04.1-
     }
     expect(markup).not.toMatch(/<(h[1-6]|button)[ >]/);
     expect(markup.match(/<nav[ >]/g)).toHaveLength(1);
-    expect(currentLinks(markup)).toEqual([messages.nav.portfolioQueue]);
-    // Files stays folded on the dashboard (D74), and a group-less entry has no surtitle
-    for (const pathname of ["/accueil", "/inscrits"]) {
-      expect(render("agent", pathname)).not.toContain("bo-nav-group-");
-    }
+    expect(currentLinks(markup)).toEqual([messages.nav.rail.portfolioQueue]);
+    // Files is unfolded on the dashboard (F0 1) and folded elsewhere; a group-less entry has no surtitle
+    expect(render("agent", "/accueil")).toContain("bo-nav-group-");
+    expect(render("agent", "/inscrits")).not.toContain("bo-nav-group-");
+  });
+
+  it("makes « Échecs de synchronisation » current on the filtered list, and Inscrits without the filter (F0 5)", () => {
+    expect(
+      currentLinks(render("agent", "/inscrits", undefined, "syncState=failed")),
+    ).toEqual([messages.nav.syncFailures]);
+    expect(currentLinks(render("agent", "/inscrits"))).toEqual([
+      messages.nav.signups,
+    ]);
   });
 
   it("draws the breadcrumb as a plain ordered list, without <nav> nor aria-current, nothing on the dashboard", () => {

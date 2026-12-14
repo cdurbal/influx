@@ -914,24 +914,61 @@ function mainNavigation(page: Page) {
   return page.getByRole("navigation", { name: m.nav.label });
 }
 
+/** A line of the rail: its label, then the figures the counters may have written (E04.1-CA06, CA07). */
+function railLine(label: string): RegExp {
+  return new RegExp(
+    `^${label}(\\s*(\\d+|${m.shell.emptyQueue}))?(\\s*\\d+ ${m.shell.overdue})?$`,
+  );
+}
+
+/** The sub-entries of « Files » an agent sees, as the rail writes them (D109). */
+const FILES_LINES = [
+  m.nav.rail.brandReviewQueue,
+  m.nav.rail.creatorReviewQueue,
+  m.nav.rail.portfolioQueue,
+  m.nav.verificationCreators,
+  m.nav.verificationBrands,
+  m.nav.verificationDisputes,
+  m.nav.identifierChanges,
+  m.nav.rail.campaignReviewQueue,
+  m.nav.teamSelectionQueue,
+  m.nav.syncFailures,
+].map(railLine);
+
 test("TD6.1: one main navigation, no admin entry for an agent, the skip link first, the focus on the h1 after a navigation", async ({
   page,
 }) => {
   expect([MD, LG, MIN_HEIGHT].every(Number.isFinite)).toBe(true);
   await seedInternal(page, "agent", "Elio");
+  const served = page.waitForResponse((response) =>
+    response.url().endsWith("/v1/bo/queues/overview"),
+  );
   await page.goto(bo("/accueil"));
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     m.home.title,
   );
   await expect(page.getByRole("navigation")).toHaveCount(1);
   const nav = mainNavigation(page);
+  // « Files » unfolded on the dashboard (D109), nothing reserved to an admin among its lines.
   await expect(nav.getByRole("link")).toHaveText([
     m.nav.dashboard,
-    m.nav.queues,
+    railLine(m.nav.queues),
+    ...FILES_LINES,
     m.nav.accounts,
     m.nav.creatorSearch,
   ]);
   await expect(nav.getByRole("link", { name: m.nav.admin })).toHaveCount(0);
+  // the total of « Files » is the one served to the role, without the actions awaiting (CA63)
+  const overview = (await (await served).json()) as {
+    dualControl: unknown;
+    totals: { pending: number };
+  };
+  expect(overview.dualControl).toBeNull();
+  await expect(
+    nav.getByRole("link", { name: railLine(m.nav.queues) }),
+  ).toHaveText(
+    new RegExp(`^${m.nav.queues}\\s*${overview.totals.pending}(\\D|$)`),
+  );
   await expect(nav.locator("[aria-current=page]")).toHaveText(m.nav.dashboard);
 
   await page.keyboard.press("Tab");
@@ -950,7 +987,7 @@ test("TD6.1: one main navigation, no admin entry for an agent, the skip link fir
   await expect(nav.locator("[aria-current=page]")).toHaveText(m.nav.signups);
   await expect(nav.getByRole("link")).toHaveText([
     m.nav.dashboard,
-    m.nav.queues,
+    railLine(m.nav.queues),
     m.nav.accounts,
     m.nav.signups,
     m.nav.memberInvitations,
@@ -964,14 +1001,14 @@ test("L2C-16: an admin reaches the brand profile queue through Files, the first 
   await seedInternal(page, "admin", "Alix");
   await page.goto(bo("/accueil"));
   const nav = mainNavigation(page);
-  await nav.getByRole("link", { name: m.nav.queues, exact: true }).click();
+  await nav.getByRole("link", { name: railLine(m.nav.queues) }).click();
   await expect(page).toHaveURL(bo("/files/profils-marque"));
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     m.queue.profiles_advertiser,
   );
   // Files opens its first screen and shows its three as sub-entries, that one current (D74, L2E-21)
   await expect(nav.locator("[aria-current=page]")).toHaveText(
-    m.nav.brandReviewQueue,
+    railLine(m.nav.rail.brandReviewQueue),
   );
   await expect(
     nav.getByRole("link", { name: m.nav.verificationCreators }),
@@ -1049,7 +1086,7 @@ test("TD6.2, RUC-T8, RUC-AX (RU-20, E19.1): the rail from lg, the compact list f
     await page.setViewportSize({ width, height: 900 });
     await expect(nav.getByRole("link")).toHaveText([
       m.nav.dashboard,
-      m.nav.queues,
+      railLine(m.nav.queues),
       m.nav.accounts,
       m.nav.signups,
       m.nav.memberInvitations,
@@ -1195,7 +1232,7 @@ test("TD6.2, RUC-T8, RUC-AX (RU-20, E19.1): the rail from lg, the compact list f
   await page.setViewportSize(narrow);
   await expect(page.getByText(words.kept)).toBeVisible();
   await page.keyboard.press("g");
-  await page.keyboard.press("3");
+  await page.keyboard.press("c");
   await expect(page).toHaveURL(bo(`/files/profils-marque/${mine.entryId}`));
 
   // with a typing alone (no claim), kept
@@ -1262,7 +1299,6 @@ test("TN7: the screens of the active entry as sub-entries of the rail, a second 
   await page.goto(bo("/reglages/apollo"));
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(subEntriesIn(page, m.nav.admin)).toHaveText([
-    m.nav.dualControl,
     m.nav.internalAccounts,
     m.nav.apollo,
     m.nav.searchSettings,
@@ -1272,6 +1308,14 @@ test("TN7: the screens of the active entry as sub-entries of the rail, a second 
   await expect(nav.getByRole("link", { name: m.nav.signups })).toHaveCount(0);
   await expect(current).toHaveCount(1);
   await expect(current).toHaveText(m.nav.apollo);
+
+  // The failures, a filtered view of the accounts until their screen: under Files (D109).
+  await page.goto(bo("/inscrits?syncState=failed"));
+  await expect(current).toHaveCount(1);
+  await expect(current).toHaveText(railLine(m.nav.syncFailures));
+  await expect(
+    page.getByRole("list", { name: m.shell.breadcrumb }).getByRole("listitem"),
+  ).toHaveText([m.nav.queues, m.nav.syncFailures]);
 
   // 900 px: Comptes and its sub-entries on a line of their own, at their place, never scrolling.
   await page.goto(bo("/inscrits"));
@@ -1324,7 +1368,7 @@ test("TN8: two screens with a sub-menu pass axe (WCAG 2.1 and 2.2 AA) at the fiv
   }
 });
 
-test("RUC-T4, RUC-AN2: the shell at 1 440 px measures as drawn (E04.1-CA01), writes its environment, its breadcrumb and one aria-current; `g` then a number reaches an entry, never from a field nor behind the list of the shortcuts, which gives the focus back", async ({
+test("RUC-T4, RUC-AN2: the shell at 1 440 px measures as drawn (E04.1-CA01), writes its environment, its breadcrumb and one aria-current; `g` then a letter reaches an entry, never from a field nor behind the list of the shortcuts, which `?` and the button open and which gives the focus back", async ({
   page,
 }) => {
   await seedInternal(page, "admin", "Ada");
@@ -1364,9 +1408,9 @@ test("RUC-T4, RUC-AN2: the shell at 1 440 px measures as drawn (E04.1-CA01), wri
     expect(moved.split(", ")).not.toContain(forbidden);
   }
 
-  // « g » then 3: the third entry of 17b §1.2, the h1 of its screen focused, under its breadcrumb
+  // « g » then c: Comptes, the h1 of its screen focused, under its breadcrumb
   await page.keyboard.press("g");
-  await page.keyboard.press("3");
+  await page.keyboard.press("c");
   await expect(page).toHaveURL(bo("/inscrits"));
   await expect(heading).toBeFocused();
   await expect(crumbs.getByRole("listitem")).toHaveText([
@@ -1377,8 +1421,9 @@ test("RUC-T4, RUC-AN2: the shell at 1 440 px measures as drawn (E04.1-CA01), wri
 
   // typed in a field, both keys are the field's own
   const search = page.getByLabel(m.accounts.search, { exact: true });
-  await search.pressSequentially("g1?");
-  await expect(search).toHaveValue("g1?");
+  await search.pressSequentially("gt?");
+  await expect(search).toHaveValue("gt?");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page).toHaveURL(bo("/inscrits"));
   await heading.focus();
 
@@ -1388,22 +1433,44 @@ test("RUC-T4, RUC-AN2: the shell at 1 440 px measures as drawn (E04.1-CA01), wri
   });
   await opener.click();
   const list = page.getByRole("dialog", { name: m.shell.help.title });
-  await expect(list).toContainText(m.shell.help.goKeys(7));
-  const close = list.getByRole("button", { name: m.shell.help.close });
+  const help = m.shell.help;
+  await expect(list.locator("dd")).toHaveText([
+    m.nav.dashboard,
+    m.nav.queues,
+    m.nav.accounts,
+    m.nav.creatorSearch,
+    m.nav.admin,
+    help.rows,
+    help.open,
+    help.help,
+  ]);
+  await expect(list.locator("kbd")).toHaveText([
+    ...["g", "t", "g", "f", "g", "c", "g", "s", "g", "a"],
+    ...["j", "k", help.openKey, help.helpKey],
+  ]);
+  // the cross and the button close alike; the button takes the focus
+  const close = list
+    .getByRole("button", { name: help.close })
+    .filter({ hasText: help.close });
   await expect(close).toBeFocused();
   await page.keyboard.press("g");
-  await page.keyboard.press("1");
+  await page.keyboard.press("t");
   await expect(page).toHaveURL(bo("/inscrits"));
   await page.keyboard.press("Escape");
   await expect(list).toBeHidden();
   await expect(opener).toBeFocused();
 
-  // from the button too: a number without an entry does nothing, the next one is read
+  // from the button too: a letter without an entry does nothing, the next one is read
   await page.keyboard.press("g");
-  await page.keyboard.press("5");
+  await page.keyboard.press("d");
   await page.keyboard.press("g");
-  await page.keyboard.press("1");
+  await page.keyboard.press("t");
   await expect(page).toHaveURL(bo("/accueil"));
+  await expect(heading).toBeFocused();
+  await page.keyboard.press("?");
+  await expect(list).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(list).toBeHidden();
 });
 
 test("RUC-AX: the shell, its surtitles and the list of its shortcuts pass axe (WCAG 2.2 AA) without a sideways scroll from 768 to 1 440 px, as does the screen under 768 px", async ({

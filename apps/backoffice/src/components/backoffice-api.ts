@@ -94,6 +94,8 @@ import {
   type PublishEntryRequest,
   type PublishEntryResponse,
   type QueueCountersResponse,
+  queueOverviewResponseSchema,
+  type QueueOverviewResponse,
   type RejectEntryRequest,
   type RejectEntryResponse,
   type ReleaseEntryResponse,
@@ -565,6 +567,17 @@ export function readOpsProcesses(): Promise<RelayResult<OpsProcessesResponse>> {
 const ENTRIES = "/v1/bo/queues/profiles-advertiser/entries";
 
 // --- Queues (15 RG26 to RG28, RG33, RG34; 17b §2.2; L2C-16) -------------------------------------
+
+/** The counters of the nine queues, the failed synchronisations and the actions awaiting, one instant (RUD-01). */
+export function readQueueOverview(): Promise<
+  RelayResult<QueueOverviewResponse>
+> {
+  return callRelay(
+    "GET",
+    "/v1/bo/queues/overview",
+    queueOverviewResponseSchema,
+  );
+}
 
 /** The counters of every queue (15 RG28), as the caller may see them (RG36). */
 export function readQueueCounters(): Promise<

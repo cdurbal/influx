@@ -1,5 +1,5 @@
-// The breadcrumb of the shell (docs/mvp/17b §1.7; archives/jalons/ruc/modele-archi.md §7): "⟨entry⟩ › ⟨screen⟩"
-// above the page, drawn from crumbsOf (bo-nav.ts). A plain ordered list, never a second <nav> (D74,
+// The breadcrumb of the shell (docs/mvp/17b §1.7; archives/jalons/ruc/modele-archi.md §7): "⟨entry⟩ › ⟨screen⟩",
+// then the text of a page that names itself, above the page, drawn from crumbsOf (bo-nav.ts). A plain ordered list, never a second <nav> (D74,
 // TN9), and no `aria-current`: the page keeps the one of the rail (E04.1-CA05). Pure: the link
 // component comes as a prop, as in BoNav.
 import type { ComponentType } from "react";
@@ -26,23 +26,29 @@ export function BoCrumbs({
   }
   return (
     <ol aria-label={messages.shell.breadcrumb} className={CRUMBS_CLASSES}>
-      {crumbs.map(({ label, href }, index) => (
-        <li key={label} className={CRUMB_CLASSES}>
-          {index === 0 ? null : (
-            <ChevronRightIcon
-              aria-hidden="true"
-              className={CRUMB_ICON_CLASSES}
-            />
-          )}
-          {href === null ? (
-            messages.nav[label]
-          ) : (
-            <LinkComponent href={href} className={CRUMB_LINK_CLASSES}>
-              {messages.nav[label]}
-            </LinkComponent>
-          )}
-        </li>
-      ))}
+      {crumbs.map((crumb, index) => {
+        const text = "text" in crumb ? crumb.text : messages.nav[crumb.label];
+        return (
+          <li
+            key={"text" in crumb ? "page" : crumb.label}
+            className={CRUMB_CLASSES}
+          >
+            {index === 0 ? null : (
+              <ChevronRightIcon
+                aria-hidden="true"
+                className={CRUMB_ICON_CLASSES}
+              />
+            )}
+            {crumb.href === null ? (
+              text
+            ) : (
+              <LinkComponent href={crumb.href} className={CRUMB_LINK_CLASSES}>
+                {text}
+              </LinkComponent>
+            )}
+          </li>
+        );
+      })}
     </ol>
   );
 }

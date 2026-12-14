@@ -218,21 +218,30 @@ export const RAIL_FOOT_CLASSES = cn(
   "lg:border-border-default lg:p-4",
 );
 
-/** The key written before « Raccourcis » (22 × 22). */
+/** The key written before « Raccourcis » (22 × 22), in capitals as the mockup writes a key. */
 export const FOOT_KEY_CLASSES = cn(
   "inline-flex size-(--size-bo-kbd) items-center justify-center rounded-sm",
   "border-(length:--border-width-thin) border-border-strong",
-  "font-display text-xs font-bold text-text-secondary",
+  "font-display text-xs font-bold uppercase text-text-secondary",
 );
 
 export const FOOT_ICON_CLASSES = "size-(--size-icon-sm) shrink-0";
 
 /** The list of the shortcuts: the keys, then what they do. */
 export const SHORTCUT_ROWS_CLASSES =
-  "grid grid-cols-[auto_1fr] items-baseline gap-x-4 gap-y-2";
+  "grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2";
 
-export const SHORTCUT_KEY_CLASSES =
-  "font-mono text-sm font-semibold text-text-secondary";
+export const SHORTCUT_KEYS_CLASSES = "flex gap-1";
+
+/** One key of the list: at least the square of the rail's foot, wider for a word. */
+export const SHORTCUT_KEY_CLASSES = cn(
+  FOOT_KEY_CLASSES,
+  "w-auto min-w-(--size-bo-kbd) px-1",
+);
+
+/** The cross of the list, at the right of its title, within the padding of the dialog. */
+export const SHORTCUT_CLOSE_CLASSES =
+  "absolute right-4 top-4 md:right-5 md:top-5";
 
 /** The breadcrumb, above the page: 14 px, secondary, a chevron of 16 px between two steps. */
 export const CRUMBS_CLASSES =

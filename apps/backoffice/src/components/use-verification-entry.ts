@@ -71,6 +71,7 @@ import {
 import { useVerificationEvidence } from "./use-verification-evidence";
 import { loginProofOffered } from "./verification-opening-view";
 import { formatTime } from "./view-model";
+import { useQueueOverview } from "./use-queue-overview";
 
 const t = messages.verificationReview;
 
@@ -243,6 +244,8 @@ export function useVerificationEntry(
     [read, router],
   );
 
+  const { refresh } = useQueueOverview();
+
   /** 17b §2.6: the next request opens by itself; with none left, the screen ends on the empty queue. */
   const finish = useCallback(
     (
@@ -261,9 +264,11 @@ export function useVerificationEntry(
         return;
       }
       stashChainNotice(null);
+      // No other page to reach: the counters of the queues are read again here.
+      refresh();
       setDone({ forEntry: view.entry.id, decidedEntry: view.entry.id, lines });
     },
-    [list, router],
+    [list, refresh, router],
   );
 
   /** What the grant of this level asks of the agent, before any panel opens or any call leaves. */

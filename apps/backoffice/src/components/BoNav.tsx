@@ -1,18 +1,18 @@
-// The one main navigation of the backoffice (docs/mvp/17b §1.7; 02 §21.5 point 8; D74, sn-fiche
+// The one main navigation of the backoffice (docs/mvp/17b §1.7; 02 §21.5 point 8; D74, D109, sn-fiche
 // "Poste de travail" and "Backoffice de 768 à 1 023 px"), drawn from what bo-nav.ts decides: the
 // rail from lg, a compact horizontal list from md to lg, restyled by CSS alone. The sub-entries of
-// the active entry are a list nested in its item, right after its link (keyboard order); in the
-// strip, that item takes a line of its own. One `aria-current` per page: the entry of a single
+// the active entry, and those of « Files » on the dashboard too, are a list nested in its item, right
+// after its link (keyboard order); in the strip, that item takes a line of its own. One `aria-current` per page: the entry of a single
 // screen, else the current sub-entry. Pure: the items, the place and the link component come as
 // props, so that a test renders it without the router (tests/bo-nav-ui.test.ts). The queues sit under
-// surtitles that name their list (RUC-B §4.3). The figures of a queue are drawn only when `counters`
-// is given: written, never by the colour alone, and no zero is made up (E04.1-CA06, CA07).
+// surtitles that name their list (RUC-B §4.3), under the short labels of the mockup. The figures are
+// drawn only when `counters` is given: written, never by the colour alone, and no zero is made up
+// (E04.1-CA06, CA07).
 import type { ComponentType, ReactNode } from "react";
 import { messages } from "@/messages/fr";
 import {
-  entryCountOf,
   entryStateOf,
-  subEntriesOf,
+  openSubEntriesOf,
   subGroupsOf,
   type ActivePlace,
   type NavItem,
@@ -69,12 +69,18 @@ export type BoNavLinkProps = {
   children: ReactNode;
 };
 
+/** A sub-entry's own short label, else the name of its screen. */
+function railLabelOf(key: Section["key"]): string {
+  const short: Partial<Record<Section["key"], string>> = messages.nav.rail;
+  return short[key] ?? messages.nav[key];
+}
+
 /** The figures of « Files »: the total, then its late entries as a flag, a number and read words. */
 function EntryFigures({ figures }: { figures: QueueCount }) {
   return (
     <span className={NAV_COUNTS_CLASSES}>
       <span className={NAV_COUNT_CLASSES}>{figures.count}</span>
-      {figures.late === 0 ? null : (
+      {figures.late === null || figures.late === 0 ? null : (
         <>
           {" "}
           <span className={NAV_LATE_CLASSES}>
@@ -112,7 +118,7 @@ export function BoNav({
 }: {
   items: readonly NavItem[];
   place: ActivePlace | null;
-  /** The figures of the queues, once a read serves them all (02c C57). */
+  /** The figures of the queues as served (02c C57); absent while unread or when the read fails. */
   counters?: QueueCounters;
   LinkComponent: ComponentType<BoNavLinkProps>;
 }) {
@@ -127,7 +133,7 @@ export function BoNav({
     >
       {sections.map((section) => {
         const isCurrent = section.key === place?.section;
-        const figures = counters?.[section.key];
+        const figures = counters?.sections[section.key];
         return (
           <li
             key={section.key}
@@ -138,7 +144,7 @@ export function BoNav({
               aria-current={isCurrent ? "page" : undefined}
               className={subNavLinkClasses(isCurrent)}
             >
-              {messages.nav[section.key]}
+              {railLabelOf(section.key)}
               {figures === undefined ? null : (
                 <>
                   {" "}
@@ -180,11 +186,8 @@ export function BoNav({
       <ul className={NAV_LIST_CLASSES}>
         {items.map((item) => {
           const state = entryStateOf(item, place);
-          const subEntries = state === "idle" ? [] : subEntriesOf(item);
-          const total =
-            item.key === "queues" && counters !== undefined
-              ? entryCountOf(item, counters)
-              : null;
+          const subEntries = openSubEntriesOf(item, place);
+          const total = item.key === "queues" ? counters?.total : undefined;
           const Icon = ENTRY_ICONS[item.key];
           return (
             <li
@@ -198,7 +201,7 @@ export function BoNav({
               >
                 <Icon aria-hidden="true" className={NAV_ICON_CLASSES} />
                 {messages.nav[item.key]}
-                {total === null ? null : (
+                {total === undefined ? null : (
                   <>
                     {" "}
                     <EntryFigures figures={total} />

@@ -1188,7 +1188,7 @@ test("RUC-T5, U-J1: from 1 024 px the work zone scrolls under the band, not the 
   await zone.evaluate((element) => element.scrollTo(0, element.scrollHeight));
   await page
     .getByRole("navigation", { name: m.nav.label })
-    .getByRole("link", { name: m.nav.brandReviewQueue })
+    .getByRole("link", { name: m.nav.rail.brandReviewQueue })
     .click();
   await expect(page).toHaveURL(new RegExp(`${LIST}$`));
   await expect(page.getByRole("heading", { level: 1 })).toBeFocused();

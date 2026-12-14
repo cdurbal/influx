@@ -14,13 +14,15 @@
 // is not mounted on arrival in such a window, and is kept hidden when it holds a claim or a typing
 // (RU-20, D88). The entries a role sees and the entry of a path
 // are pure functions of bo-nav.ts, drawn by BoNav.tsx with the screens of the active entry as its
-// sub-entries (D74); the admin entry is absent for an agent, the server refuses those screens
-// anyway (CA63). The shell also holds the breadcrumb of every screen but the dashboard (BoCrumbs),
-// the shortcuts `g` then 1…7 and their list (BoShortcuts), and the one live region of the page (C29).
+// sub-entries (D74), those of « Files » shown on the dashboard too (D109); the admin entry is absent
+// for an agent, the server refuses those screens anyway (CA63). The counters of the queues are read
+// here alone (useQueueOverviewRead) and handed to the rail and to the screens. The shell also holds the
+// breadcrumb of every screen but the dashboard (BoCrumbs), the shortcuts `g` then a letter and their
+// list (BoShortcuts), and the one live region of the page (C29).
 import type { BackofficeMeResponse } from "@influx/contracts/backoffice-auth";
 import Link from "next/link";
 import { AuthHeader } from "./AuthHeader";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   createContext,
   useCallback,
@@ -40,16 +42,32 @@ import {
   TEXT_BUTTON_CLASSES,
 } from "./auth-classes";
 import { readMe, signOut } from "./backoffice-auth";
-import { activePlaceOf, crumbsOf, goTargetsOf, navItemsOf } from "./bo-nav";
+import {
+  activePlaceOf,
+  crumbsOf,
+  goTargetsOf,
+  navItemsOf,
+  railCountersOf,
+} from "./bo-nav";
 import { BoCrumbs } from "./BoCrumbs";
 import { BoNav } from "./BoNav";
-import { BoShortcutsDialog, useGoShortcuts } from "./BoShortcuts";
+import {
+  BoShortcutsDialog,
+  ScreenKeysContext,
+  useShellShortcuts,
+  type ScreenKeys,
+} from "./BoShortcuts";
 import { ErrorNotice } from "./ErrorNotice";
 import { AnnouncerProvider } from "./ui/Announcer";
 import { Button } from "./ui/Button";
 import { LogOutIcon } from "./ui/icons";
 import { Notice } from "./ui/Notice";
 import { SmallScreenGuard } from "./ui/SmallScreenGuard";
+import {
+  QueueOverviewContext,
+  useQueueOverview,
+  useQueueOverviewRead,
+} from "./use-queue-overview";
 import {
   BAND_CLASSES,
   BANNERS_CLASSES,
@@ -83,6 +101,19 @@ export function useMe(): BackofficeMeResponse {
   return me;
 }
 
+const PageCrumbContext = createContext<(label: string | null) => void>(
+  () => undefined,
+);
+
+/** A page that names itself as the last step of the breadcrumb, while it is mounted. */
+export function usePageCrumb(label: string | null): void {
+  const name = useContext(PageCrumbContext);
+  useEffect(() => {
+    name(label);
+    return () => name(null);
+  }, [name, label]);
+}
+
 type State =
   | { kind: "loading" }
   | { kind: "ready"; me: BackofficeMeResponse }
@@ -97,6 +128,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const [busy, setBusy] = useState(false);
   // Signed out: the page ends there, no later read brings the frame back.
   const ended = useRef(false);
+  // The counters of the queues, once the session is there, at each path (modele-archi.md §1).
+  const overview = useQueueOverviewRead(state.kind === "ready", pathname);
 
   // Browser errors of the connected space (D60, 02 §20.5).
   useEffect(() => installErrorCollector(), []);
@@ -197,21 +230,23 @@ export function Shell({ children }: { children: ReactNode }) {
   const words = messages.shell.workstationOnly;
   return (
     <MeContext.Provider value={me}>
-      <AnnouncerProvider>
-        <SmallScreenGuard
-          path={pathname}
-          band={<SmallEnvironmentBar me={me} />}
-          title={words.title}
-          body={words.body}
-          unopened={words.unopened}
-          kept={words.kept}
-          action={signOutButton}
-        >
-          <Frame me={me} pathname={pathname} signOutButton={signOutButton}>
-            {children}
-          </Frame>
-        </SmallScreenGuard>
-      </AnnouncerProvider>
+      <QueueOverviewContext.Provider value={overview}>
+        <AnnouncerProvider>
+          <SmallScreenGuard
+            path={pathname}
+            band={<SmallEnvironmentBar me={me} />}
+            title={words.title}
+            body={words.body}
+            unopened={words.unopened}
+            kept={words.kept}
+            action={signOutButton}
+          >
+            <Frame me={me} pathname={pathname} signOutButton={signOutButton}>
+              {children}
+            </Frame>
+          </SmallScreenGuard>
+        </AnnouncerProvider>
+      </QueueOverviewContext.Provider>
     </MeContext.Provider>
   );
 }
@@ -292,8 +327,16 @@ function Frame({
   useMountHold(typed);
   const items = navItemsOf(me.role);
   const targets = goTargetsOf(items);
+  const search = useSearchParams().toString();
+  const { overview, failed } = useQueueOverview();
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
-  useGoShortcuts(targets, (href) => router.push(href));
+  const [screenKeys, setScreenKeys] = useState<ScreenKeys | null>(null);
+  const [page, setPage] = useState<string | null>(null);
+  useShellShortcuts(
+    targets,
+    (href) => router.push(href),
+    () => setShortcutsOpen(true),
+  );
   const mainRef = useRef<HTMLElement>(null);
   const shownPath = useRef(pathname);
   useEffect(() => {
@@ -360,7 +403,11 @@ function Frame({
         </div>
         <BoNav
           items={items}
-          place={activePlaceOf(pathname)}
+          place={activePlaceOf(pathname, search)}
+          // A failed read leaves the whole rail, without a number.
+          counters={
+            failed || overview === null ? undefined : railCountersOf(overview)
+          }
           LinkComponent={Link}
         />
         <div className={RAIL_FOOT_CLASSES}>
@@ -368,7 +415,7 @@ function Frame({
             variant="text"
             icon={
               <kbd className={FOOT_KEY_CLASSES}>
-                {messages.shell.help.screenKeys}
+                {messages.shell.help.helpKey}
               </kbd>
             }
             aria-haspopup="dialog"
@@ -388,14 +435,22 @@ function Frame({
           className={MAIN_CLASSES}
           onInput={() => setTyped(true)}
         >
-          <BoCrumbs crumbs={crumbsOf(pathname, items)} LinkComponent={Link} />
-          {children}
+          <BoCrumbs
+            crumbs={crumbsOf(pathname, items, { search, page })}
+            LinkComponent={Link}
+          />
+          <ScreenKeysContext.Provider value={setScreenKeys}>
+            <PageCrumbContext.Provider value={setPage}>
+              {children}
+            </PageCrumbContext.Provider>
+          </ScreenKeysContext.Provider>
         </main>
       </div>
       <BoShortcutsDialog
         open={shortcutsOpen}
         onClose={() => setShortcutsOpen(false)}
         targets={targets}
+        screenKeys={screenKeys}
       />
     </div>
   );

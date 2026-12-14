@@ -7,7 +7,7 @@
 | B | B.md | arbitrage | sonnet | high | expert-ux | fait | E05b.2 sans réponse : œil barré, « Réessayer », aucun lien vers l'entrée ; pas d'InfoTip ; fil « Version soumise » ; aucun token neuf |
 | S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | fait | 268 clés gelées, 275 en fin ; « pas moi » aux seuls gestes existants ; nom d'Inscrits jamais d'un cache ; aucun veto, I-4 sans objet |
 | 00 | 00.md | commit | sonnet | medium | product-owner | fait | D109 ; maquette fait foi, entrée suivante au geste seul, un tableau par file ; D74 amendée (tableau de bord seul) |
-| 01 | 01.md | commit | sonnet | high | dev-react-node | à faire | |
+| 01 | 01.md | commit | sonnet | high | dev-react-node | fait | overview lu au Shell seul ; `?` au Shell sauf écran à liste propre (boutons renommés jusqu'à X1, 02) ; 268 clés gelées |
 | 01b | 01b.md | commit | sonnet | high | dev-react-node | à faire | |
 | 02 | 02.md | commit | sonnet | high | dev-react-node | à faire | |
 | 03 | 03.md | commit | sonnet | high | dev-react-node | à faire | |

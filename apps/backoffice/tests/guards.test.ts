@@ -10,6 +10,7 @@ import {
   findCatalogueProblems,
   findRoleColorUse,
   findStateBoardViolations,
+  findTransitionalCopies,
   findClassListConflicts,
   findMatches,
   findDynamicSegmentViolations,
@@ -69,6 +70,7 @@ import {
   CATALOGUE_DIRECTORY,
   CATALOGUE_MODULES,
   STATE_BOARD_FILES,
+  TRANSITIONAL_COPIES,
   UNCALLED_MODULES,
 } from "./catalogue-data";
 
@@ -1055,6 +1057,25 @@ describe("G-2 and G-3: the folder of the backoffice components", () => {
       ].join("\n"),
     };
     expect(findImpureImports([fake])).toHaveLength(4);
+  });
+});
+
+// RUJ (jalons/ruj/modele-archi.md §7): the copies of screen in reprieve stay in the screens that hold them.
+describe("RUJ: the copies of screen in reprieve", () => {
+  it("holds each copy in its listed files alone, and lists no file that lost it", () => {
+    expect(
+      findTransitionalCopies(BACKOFFICE_ROOT, TRANSITIONAL_COPIES),
+    ).toEqual([]);
+    // negative case: a file left out of a list is reported
+    expect(
+      findTransitionalCopies(
+        BACKOFFICE_ROOT,
+        TRANSITIONAL_COPIES.map((rule) => ({
+          ...rule,
+          files: rule.files.slice(1),
+        })),
+      ),
+    ).toHaveLength(TRANSITIONAL_COPIES.length);
   });
 });
 

@@ -1,16 +1,20 @@
 // The navigation rules of the backoffice shell (docs/mvp/18 §12.1 TD2.7, TD2.8; 17b §1.2, §1.7;
 // 05 CA63; D74, sn-fiche TN3): pure functions of src/components/bo-nav.ts, without a browser.
 import { describe, expect, it } from "vitest";
+import type { QueueOverviewResponse } from "@influx/contracts/backoffice-queues";
+import { OVERVIEW_QUEUE_CODES } from "@influx/contracts/backoffice-queues";
 import {
   activePlaceOf,
   crumbsOf,
-  entryCountOf,
   entryStateOf,
   GO_WINDOW_MS,
   goStep,
   goTargetsOf,
   navItemsOf,
+  openSubEntriesOf,
   RAIL_ENTRIES,
+  RAIL_LETTERS,
+  railCountersOf,
   subEntriesOf,
   subGroupsOf,
   type GoKeyFacts,
@@ -81,10 +85,9 @@ describe("TD2.7: the entries of a role (17b §1.2, CA63)", () => {
       "/files/profils-marque",
       "/inscrits",
       "/createurs/recherche",
-      "/double-validation",
+      "/comptes-internes",
     ]);
     expect(admin[4]?.sections.map((section) => section.key)).toEqual([
-      "dualControl",
       "internalAccounts",
       "apollo",
       "searchSettings",
@@ -152,10 +155,10 @@ describe("TD2.8: the active entry of each address (17b §1.7)", () => {
       "signups",
     ],
     ["/invitations", "accounts", "memberInvitations"],
-    ["/double-validation", "admin", "dualControl"],
+    ["/double-validation", "queues", "dualControl"],
     [
       "/double-validation/7f1c3c1e-2d0b-4a52-9c5e-0d3b8f7a1b22",
-      "admin",
+      "queues",
       "dualControl",
     ],
     ["/comptes-internes", "admin", "internalAccounts"],
@@ -180,6 +183,25 @@ describe("TD2.8: the active entry of each address (17b §1.7)", () => {
     expect(activePlaceOf("/inscritsx")).toBeNull();
     expect(activePlaceOf("/reglages")).toBeNull();
   });
+
+  it("gives the accounts list filtered on the failures to « Échecs de synchronisation », the path alone otherwise (F0 5)", () => {
+    const failures = { entry: "queues", section: "syncFailures" };
+    expect(activePlaceOf("/inscrits", "syncState=failed")).toEqual(failures);
+    expect(activePlaceOf("/inscrits", "cursor=a&syncState=failed")).toEqual(
+      failures,
+    );
+    for (const search of ["", "syncState=synced", "role=creator"]) {
+      expect(activePlaceOf("/inscrits", search), search).toEqual({
+        entry: "accounts",
+        section: "signups",
+      });
+    }
+    // a record stays a record, whatever its query says
+    expect(activePlaceOf("/inscrits/7f1c3c1e", "syncState=failed")).toEqual({
+      entry: "accounts",
+      section: "signups",
+    });
+  });
 });
 
 describe("TN3: the screens of an entry as its sub-entries in the rail (D74)", () => {
@@ -198,7 +220,7 @@ describe("TN3: the screens of an entry as its sub-entries in the rail (D74)", ()
     }
   });
 
-  it("gives Files its screens in order, queues 1 to 3, the two views of queue 4, then queues 5 and 6, the entry opening the first (L2E-21, L2G-15, L2G-16)", () => {
+  it("gives Files its screens in order, the nine queues, then the failures and the actions awaiting, the entry opening the first (L2E-21, L2G-15, L2G-16, D109)", () => {
     const queues = itemOf("queues");
     expect(subEntriesOf(queues).map((section) => section.key)).toEqual([
       "brandReviewQueue",
@@ -210,6 +232,8 @@ describe("TN3: the screens of an entry as its sub-entries in the rail (D74)", ()
       "identifierChanges",
       "campaignReviewQueue",
       "teamSelectionQueue",
+      "syncFailures",
+      "dualControl",
     ]);
     expect(queues.href).toBe("/files/profils-marque");
     expect(subEntriesOf(queues).map((section) => section.href)).toEqual([
@@ -222,6 +246,8 @@ describe("TN3: the screens of an entry as its sub-entries in the rail (D74)", ()
       "/files/identifiants-modifies",
       "/files/campagnes",
       "/files/selections-equipe",
+      "/inscrits?syncState=failed",
+      "/double-validation",
     ]);
   });
 
@@ -234,7 +260,6 @@ describe("TN3: the screens of an entry as its sub-entries in the rail (D74)", ()
     expect(accounts.href).toBe(subEntriesOf(accounts)[0]?.href);
     const admin = itemOf("admin");
     expect(subEntriesOf(admin).map((section) => section.key)).toEqual([
-      "dualControl",
       "internalAccounts",
       "apollo",
       "searchSettings",
@@ -262,7 +287,20 @@ describe("TN3: the screens of an entry as its sub-entries in the rail (D74)", ()
     }
   });
 
-  it("leaves an agent no Administration entry, hence none of its sub-entries (CA63)", () => {
+  it("shows the sub-entries of the active entry, and those of « Files » on the dashboard too (F0 1)", () => {
+    const home = activePlaceOf("/accueil");
+    const keys = (key: RailKey, pathname: string) =>
+      openSubEntriesOf(itemOf(key), activePlaceOf(pathname)).length;
+    expect(keys("queues", "/accueil")).toBeGreaterThan(0);
+    expect(keys("accounts", "/accueil")).toBe(0);
+    expect(keys("admin", "/accueil")).toBe(0);
+    expect(keys("queues", "/inscrits")).toBe(0);
+    expect(keys("accounts", "/inscrits")).toBeGreaterThan(0);
+    expect(keys("queues", "/files/visuels")).toBeGreaterThan(0);
+    expect(entryStateOf(itemOf("queues"), home)).toBe("ancestor");
+  });
+
+  it("leaves an agent no Administration entry, hence none of its sub-entries, nor « Actions à valider » (CA63)", () => {
     const agent = navItemsOf("agent");
     expect(agent.map((item) => item.key)).not.toContain("admin");
     expect(agent.flatMap(subEntriesOf).map((section) => section.key)).toEqual([
@@ -275,13 +313,14 @@ describe("TN3: the screens of an entry as its sub-entries in the rail (D74)", ()
       "identifierChanges",
       "campaignReviewQueue",
       "teamSelectionQueue",
+      "syncFailures",
       "signups",
       "memberInvitations",
     ]);
   });
 });
 
-describe("RUC-T4: the breadcrumb, `g` then 1…7, the surtitles and the figures of the shell (17b §1.7)", () => {
+describe("RUC-T4, E04.1-T01: the breadcrumb, `g` then a letter, the surtitles and the figures of the shell (17b §1.7, D109)", () => {
   it("gives every screen but the dashboard « entry › screen », the screen a link from its records only; none on a screen the role does not see (E04.1-CA11, CA63)", () => {
     const admin = navItemsOf("admin");
     expect(crumbsOf("/accueil", admin)).toEqual([]);
@@ -302,24 +341,50 @@ describe("RUC-T4: the breadcrumb, `g` then 1…7, the surtitles and the figures 
       }
     }
     expect(crumbsOf("/reglages/apollo", navItemsOf("agent"))).toEqual([]);
+    expect(crumbsOf("/double-validation", navItemsOf("agent"))).toEqual([]);
   });
 
-  it("goes to the entry of 17b §1.2 whose number follows `g` within the window, never from a field, a dialog nor with a modifier", () => {
-    expect(goTargetsOf(navItemsOf("agent")).map((t) => t.number)).toEqual([
-      1, 2, 3, 4,
+  it("writes « Files › Échecs de synchronisation » on the filtered list, and the text a page gives itself as a third step (D109)", () => {
+    const admin = navItemsOf("admin");
+    expect(
+      crumbsOf("/inscrits", admin, { search: "syncState=failed" }),
+    ).toEqual([
+      { label: "queues", href: "/files/profils-marque" },
+      { label: "syncFailures", href: null },
+    ]);
+    expect(
+      crumbsOf("/files/profils-marque/7f1c3c1e", admin, { page: "Terre" }),
+    ).toEqual([
+      { label: "queues", href: "/files/profils-marque" },
+      { label: "brandReviewQueue", href: "/files/profils-marque" },
+      { text: "Terre", href: null },
+    ]);
+    expect(crumbsOf("/accueil", admin, { page: "Terre" })).toEqual([]);
+  });
+
+  it("goes to the entry whose letter follows `g` within the window, never from a field, a dialog nor with a modifier", () => {
+    expect(goTargetsOf(navItemsOf("agent")).map((t) => t.letter)).toEqual([
+      "t",
+      "f",
+      "c",
+      "s",
     ]);
     expect(goTargetsOf(navItemsOf("admin"))).toEqual(
       navItemsOf("admin").map(({ key, href }) => ({
         key,
         href,
-        number: ORDER.indexOf(key) + 1,
+        letter: RAIL_LETTERS[key],
       })),
     );
-    // hidden entries keep their number: Administration stays 7
-    expect(goTargetsOf(navItemsOf("admin")).at(-1)?.number).toBe(7);
+    expect(goTargetsOf(navItemsOf("admin")).at(-1)?.letter).toBe("a");
+    // no letter is that of a screen (decision: v, r, l, i; lists: j, k)
+    const letters = Object.values(RAIL_LETTERS);
+    expect(new Set(letters).size).toBe(letters.length);
+    for (const screen of ["v", "r", "l", "i", "j", "k", "g"]) {
+      expect(letters).not.toContain(screen);
+    }
     const key = (value: string, more: Partial<GoKeyFacts> = {}) => ({
       key: value,
-      code: "",
       ctrlKey: false,
       metaKey: false,
       altKey: false,
@@ -327,18 +392,19 @@ describe("RUC-T4: the breadcrumb, `g` then 1…7, the surtitles and the figures 
       ...more,
     });
     const armed = goStep(null, key("g"), 100);
-    expect(armed).toEqual({ armedAt: 100, number: null });
-    expect(goStep(armed.armedAt, key("3"), 100 + GO_WINDOW_MS)).toEqual({
+    expect(armed).toEqual({ armedAt: 100, letter: null });
+    expect(goStep(armed.armedAt, key("f"), 100 + GO_WINDOW_MS)).toEqual({
       armedAt: null,
-      number: 3,
+      letter: "f",
     });
-    // a French top row without Shift types no digit; Shift on the way keeps the pending `g`
-    expect(goStep(100, key('"', { code: "Digit3" }), 200).number).toBe(3);
+    // Shift on the way keeps the pending `g`; a capital reads as its letter
     expect(goStep(100, key("Shift"), 200)).toEqual(armed);
-    expect(goStep(100, key("3"), 101 + GO_WINDOW_MS).number).toBeNull();
-    expect(goStep(null, key("3"), 200).number).toBeNull();
-    for (const digit of ["0", "8", "t"]) {
-      expect(goStep(100, key(digit), 200).number, digit).toBeNull();
+    expect(goStep(100, key("C"), 200).letter).toBe("c");
+    expect(goStep(100, key("f"), 101 + GO_WINDOW_MS).letter).toBeNull();
+    expect(goStep(null, key("f"), 200).letter).toBeNull();
+    // the numbers of the former shortcut reach nothing
+    for (const other of ["1", "3", "7", "j", "?"]) {
+      expect(goStep(100, key(other), 200).letter, other).toBeNull();
     }
     for (const refused of [
       { busy: true },
@@ -347,34 +413,73 @@ describe("RUC-T4: the breadcrumb, `g` then 1…7, the surtitles and the figures 
       { altKey: true },
     ]) {
       expect(goStep(null, key("g", refused), 100).armedAt).toBeNull();
-      expect(goStep(100, key("3", refused), 200)).toEqual({
+      expect(goStep(100, key("f", refused), 200)).toEqual({
         armedAt: null,
-        number: null,
+        letter: null,
       });
     }
   });
 
-  it("puts the queues under three surtitles in the order of the rail, and sums the figures of the queues served alone (RUC-B §4.3, E04.1-CA06)", () => {
-    const queues = navItemsOf("agent").find((item) => item.key === "queues");
-    if (queues === undefined) {
-      throw new Error("no queues entry");
-    }
-    const groups = subGroupsOf(queues.sections);
-    expect(groups.map((g) => [g.group, g.sections.length])).toEqual([
+  it("puts the queues under five surtitles in the order of the rail, the last for an admin alone (D109)", () => {
+    const groupsOf = (role: "agent" | "admin") => {
+      const queues = navItemsOf(role).find((item) => item.key === "queues");
+      if (queues === undefined) {
+        throw new Error("no queues entry");
+      }
+      const groups = subGroupsOf(queues.sections);
+      expect(groups.flatMap((g) => g.sections)).toEqual(queues.sections);
+      return groups.map((g) => [g.group, g.sections.length]);
+    };
+    expect(groupsOf("admin")).toEqual([
       ["profiles", 3],
       ["verifications", 4],
       ["campaigns", 2],
+      ["operations", 1],
+      ["controls", 1],
     ]);
-    expect(groups.flatMap((g) => g.sections)).toEqual(queues.sections);
+    expect(groupsOf("agent")).toEqual(groupsOf("admin").slice(0, -1));
     expect(subGroupsOf([])).toEqual([]);
-    expect(entryCountOf(queues, {})).toBeNull();
-    expect(
-      entryCountOf(queues, {
-        brandReviewQueue: { count: 7, late: 3 },
-        portfolioQueue: { count: 5, late: 1 },
-        // not a queue of this entry: left out of its total
-        signups: { count: 90, late: 90 },
-      }),
-    ).toEqual({ count: 12, late: 4 });
+  });
+
+  it("reads the figures of the rail from the overview: the served total for « Files », the failures of Brevo and Apollo together, no actions for an agent (RUD-01, 05 RG100)", () => {
+    const overview: QueueOverviewResponse = {
+      asOf: "2026-12-14T09:41:00.000Z",
+      queues: OVERVIEW_QUEUE_CODES.map((queue, at) => ({
+        queue,
+        pending: at,
+        oldestCreatedAt: null,
+        overdue: at === 0 ? 1 : 0,
+        unclaimed: at,
+        lastDecidedAt: null,
+        policy: {
+          decisionMinutes: 480,
+          claimTargetMinutes: 240,
+          escalateAfterMinutes: null,
+          businessHours: true,
+        },
+      })),
+      syncFailures: { brevo: 2, apollo: 1, oldestAt: null },
+      dualControl: { pending: 2, oldestRequestedAt: null },
+      totals: { pending: 46, overdue: 4 },
+    };
+    const figures = railCountersOf(overview);
+    // the served total, never a sum made here
+    expect(figures.total).toEqual({ count: 46, late: 4 });
+    const queues = navItemsOf("admin").find((item) => item.key === "queues");
+    expect(Object.keys(figures.sections).sort()).toEqual(
+      (queues?.sections.map((section) => section.key) ?? []).sort(),
+    );
+    expect(figures.sections.brandReviewQueue).toEqual({ count: 0, late: 1 });
+    expect(figures.sections.teamSelectionQueue).toEqual({ count: 8, late: 0 });
+    expect(figures.sections.syncFailures).toEqual({ count: 3, late: null });
+    expect(figures.sections.dualControl).toEqual({ count: 2, late: null });
+    const agent = railCountersOf({
+      ...overview,
+      queues: overview.queues.slice(0, 1),
+      dualControl: null,
+    });
+    expect(agent.sections).not.toHaveProperty("dualControl");
+    // a queue the answer does not serve gets no figure, never a made-up zero
+    expect(agent.sections).not.toHaveProperty("portfolioQueue");
   });
 });

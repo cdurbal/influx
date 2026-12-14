@@ -43,6 +43,7 @@ import {
 } from "./queue-review-view";
 import type { DecisionPanel } from "./ReviewDecision";
 import { formatTime } from "./view-model";
+import { useQueueOverview } from "./use-queue-overview";
 
 const t = messages.queueReview;
 export const REVIEW_LIST = "/files/profils-marque";
@@ -187,6 +188,8 @@ export function useReviewEntry(id: string) {
     [read, router],
   );
 
+  const { refresh } = useQueueOverview();
+
   /** 17b §2.6: the next entry opens by itself; with none left, the screen ends on the empty queue. */
   const finish = useCallback(
     (
@@ -205,9 +208,11 @@ export function useReviewEntry(id: string) {
         return;
       }
       stashChainNotice(null);
+      // No other page to reach: the counters of the queues are read again here.
+      refresh();
       setDone({ forEntry: view.entry.id, decidedEntry: view.entry.id, lines });
     },
-    [router],
+    [refresh, router],
   );
 
   const publish = useCallback(

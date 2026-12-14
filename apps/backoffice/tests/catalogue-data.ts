@@ -3,6 +3,8 @@
 // about. Each line of RUC edits it in its own commit: it adds the modules it creates and removes the
 // entry of an `uncalled` module that a screen now imports.
 
+import type { TransitionalCopyRule } from "@influx/test-kit/guards";
+
 /** The folder of the twins and of the pure components of the backoffice. */
 export const CATALOGUE_DIRECTORY = "src/components/ui";
 
@@ -101,4 +103,61 @@ export const STATE_BOARD_FILES: readonly string[] = [
   "src/app/state-board/record/page.board.tsx",
   "src/app/state-board/table.board.tsx",
   "src/app/state-board/table/page.board.tsx",
+];
+
+const SCREEN = (name: string): string => `src/components/${name}`;
+
+/** The frames of decision still drawn by two screens beside the one frame (jalons/ruj/modele-archi.md §7). */
+const DECISION_SCREENS = [
+  "BrandReviewEntryScreen.tsx",
+  "ClaimedEntryFrame.tsx",
+  "VerificationEntryScreen.tsx",
+].map(SCREEN);
+
+/**
+ * The copies of screen in reprieve of the backoffice (RUJ): the decision frames, the chaining of entries, the lists
+ * of keys a screen draws itself and the state cell of the lists, until the commit that migrates each removes its
+ * entry.
+ */
+export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
+  {
+    name: "a decision frame (<DecisionLayout>)",
+    pattern: /<DecisionLayout\b/,
+    files: [...DECISION_SCREENS, "src/app/state-board/decision.board.tsx"],
+  },
+  {
+    name: "the chaining of entries",
+    pattern: /ChainBanner|stashChainNotice|chainNoticeFor/,
+    files: [
+      ...DECISION_SCREENS,
+      ...[
+        "ReviewBanners.tsx",
+        "queue-review-view.ts",
+        "use-claimed-entry.ts",
+        "use-review-entry.ts",
+        "use-verification-entry.ts",
+      ].map(SCREEN),
+    ],
+  },
+  {
+    name: "a list of keys of its own",
+    pattern: /aria-controls="[a-z]+-shortcuts"/,
+    files: [...DECISION_SCREENS, SCREEN("QueueTemplate.tsx")],
+  },
+  {
+    name: "the state cell of a list (StateCell)",
+    pattern: /\bStateCell\b/,
+    files: [
+      "BrandReviewQueueScreen.tsx",
+      "CampaignQueueScreen.tsx",
+      "CreatorQueueScreen.tsx",
+      "DisputeQueueScreen.tsx",
+      "IdentifiedResults.tsx",
+      "IdentifierChangeQueueScreen.tsx",
+      "PortfolioQueueScreen.tsx",
+      "QueueCells.tsx",
+      "TeamSelectionQueueScreen.tsx",
+      "VerificationQueueScreens.tsx",
+    ].map(SCREEN),
+  },
 ];

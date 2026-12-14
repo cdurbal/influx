@@ -147,6 +147,7 @@ export const messages = {
     verificationBrands: "Vérifications marques",
     verificationDisputes: "Contestations",
     identifierChanges: "Identifiants modifiés",
+    syncFailures: "Échecs de synchronisation",
     accounts: "Comptes",
     creatorSearch: "Créateurs",
     identifiedSearch: "Recherche de créateurs",
@@ -156,12 +157,19 @@ export const messages = {
     home: "Accueil",
     signups: "Inscrits",
     memberInvitations: "Invitations",
-    dualControl: "Double validation",
+    dualControl: "Actions à valider",
     apollo: "Réglages Apollo",
     searchSettings: "Réglages de la recherche",
     registrySources: "Sources de registre",
     internalAccounts: "Comptes internes",
     health: "Santé technique",
+    /** The sub-entries of « Files » as the mockup writes them in the rail; the breadcrumb keeps the names above. */
+    rail: {
+      brandReviewQueue: "Profils marque",
+      creatorReviewQueue: "Profils créateur",
+      portfolioQueue: "Visuels de portfolio",
+      campaignReviewQueue: "Campagnes",
+    },
   },
   /** Names of the queues, key `queue.<code>` of backoffice.queues (15 RG29); L2C: queue 1. */
   queue: {
@@ -190,16 +198,16 @@ export const messages = {
       profiles: "Profils et visuels",
       verifications: "Vérifications",
       campaigns: "Campagnes et sélections",
+      operations: "Fonctionnement",
+      controls: "Obligations et contrôles",
     },
     help: {
       title: "Raccourcis",
-      goKeys: (number: number) => `g puis ${String(number)}`,
-      rowKeys: "j, k",
-      rows: "Ligne suivante, précédente (dans les listes)",
-      openKeys: "Entrée",
-      open: "Ouvrir la ligne (dans les files, la prend en charge)",
-      screenKeys: "?",
-      screen: "Raccourcis de l’écran (files et décisions)",
+      rows: "Ligne suivante, précédente",
+      openKey: "Entrée",
+      open: "Ouvrir (prend en charge)",
+      helpKey: "?",
+      help: "Cette aide",
       close: "Fermer",
     },
     /** The environment, always written; the colour of the band is never alone (16 RG118). */
@@ -1733,7 +1741,7 @@ export const messages = {
     forbidden:
       "Vous n’avez pas le droit d’effectuer cette action. La tentative a été enregistrée. Rôle requis : commercial ou administrateur.",
     keys: "‹j›/‹k› ligne suivante/précédente · ‹Entrée› ouvrir (prend en charge) · ‹?› raccourcis",
-    shortcutsButton: "Raccourcis",
+    shortcutsButton: "Touches de la file",
     shortcutsTitle: "Raccourcis clavier de la file",
     shortcuts: {
       next: "ligne suivante",
@@ -2171,7 +2179,7 @@ export const messages = {
     },
     shortcuts: {
       title: "Raccourcis de l’écran de décision",
-      button: "Raccourcis",
+      button: "Touches de l’écran",
       keys: "‹v› valider (récapitulatif) · ‹r› refuser avec motif · ‹l› rendre la main · ‹Échap› fermer sans perdre la saisie · ‹?› raccourcis",
       publish:
         "ouvrir le récapitulatif de la publication (ne publie jamais seul)",
@@ -2712,7 +2720,7 @@ export const messages = {
     },
     shortcuts: {
       title: "Raccourcis de l’écran de décision",
-      button: "Raccourcis",
+      button: "Touches de l’écran",
       keys: "‹v› accorder (récapitulatif) · ‹r› refuser avec motif · ‹l› rendre la main · ‹Échap› fermer sans perdre la saisie · ‹?› raccourcis",
       grant: "ouvrir le récapitulatif de l’octroi (n’accorde jamais seul)",
       reject: "ouvrir le choix du motif (ne refuse jamais seul)",
@@ -2902,7 +2910,7 @@ export const messages = {
     },
     shortcuts: {
       title: "Raccourcis de l’écran de décision",
-      button: "Raccourcis",
+      button: "Touches de l’écran",
       release:
         "rendre la main et revenir à la file (une confirmation d’abord si une saisie est en cours)",
       escape: "fermer le panneau en cours, sans perdre la saisie",
