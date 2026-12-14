@@ -4,7 +4,7 @@
 | F0 | F0.md | fondateur | — | — | fondateur | fait | 2026-12-14 : onze réponses, toutes « recommandées » ; la maquette fait foi ailleurs ; dialogue « pas moi » à relire en F1a |
 | P | P.md | arbitrage | sonnet | high | product-owner | fait | 24/24 dans modele-po.md ; heure « 09 h 41 » partout ; g s, g a ; table champ → motifs fermée ; aucune ligne fondateur |
 | A | A.md | arbitrage | opus | xhigh | architecte | fait | overview lu au Shell par chemin et après décision ; P-3 confirmé ; X1 sur useClaimedEntry ; E05b.2 par BroadcastChannel ; C65, C68 jumeaux |
-| B | B.md | arbitrage | sonnet | high | expert-ux | à faire | |
+| B | B.md | arbitrage | sonnet | high | expert-ux | fait | E05b.2 sans réponse : œil barré, « Réessayer », aucun lien vers l'entrée ; pas d'InfoTip ; fil « Version soumise » ; aucun token neuf |
 | S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | à faire | |
 | 00 | 00.md | commit | sonnet | medium | product-owner | à faire | |
 | 01 | 01.md | commit | sonnet | high | dev-react-node | à faire | |
