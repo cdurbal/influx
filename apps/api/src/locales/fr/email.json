@@ -510,10 +510,18 @@
           "backoffice_sign_in": "page de connexion du backoffice",
           "api_health": "/health de l'API (réseau privé, vérifie la base)"
         },
+        "digest": {
+          "subject": "INFLUXX — Récapitulatif technique du jour",
+          "heading": "Récapitulatif technique INFLUXX",
+          "lead": "Un seul e-mail par jour pour les alertes qui ne sont pas critiques. Une plateforme ou une partie de la plateforme inaccessible est signalée aussitôt, à part.",
+          "ongoing": "En cours : {code} — {title}, depuis le {openedAt, date, long} à {openedAt, time, medium} (UTC).",
+          "occurred": "Survenue : {code} — {title}, le {openedAt, date, long} à {openedAt, time, medium} (UTC).",
+          "ended": "Terminée : {code} — {title}, du {openedAt, date, long} à {openedAt, time, medium} au {resolvedAt, date, long} à {resolvedAt, time, medium} (UTC).",
+          "newErrors": "{code} — {title}."
+        },
         "groups": {
           "newGroups": "Nouveaux groupes d'erreurs serveur : {count}.",
           "regressions": "Régressions (groupes corrigés qui réapparaissent) : {count}.",
-          "digest": "Récapitulatif des nouveaux groupes d'erreurs serveur des dernières 24 h : {count}.",
           "line": "{errorType} sur {route} — groupe {id}, le {at, date, long} à {at, time, medium} (UTC)",
           "noRoute": "hors requête"
         },

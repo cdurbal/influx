@@ -3,7 +3,8 @@
 // carries the code, the title, the instants in UTC, the measured value and the threshold, the
 // expected action; NEVER anything of 02 §20.8 (no address, IP, URL, nor raw error message): the
 // values are counts, shares, durations, codes, route models and identifiers. Texts live in
-// src/locales/<language>/email.json.
+// src/locales/<language>/email.json. Two e-mails: the one of a critical alert, sent at once, and the
+// one of the day, for every other alert (D108).
 import type { UiLocale } from "@influx/contracts/auth";
 import english from "../../locales/en/email.json" with { type: "json" };
 import french from "../../locales/fr/email.json" with { type: "json" };
@@ -13,10 +14,12 @@ import {
   type RenderedInternalEmail,
 } from "../../platform/internal-email.ts";
 import { DURATION_BUCKETS_MS } from "./buckets.ts";
-import type {
-  AlertValue,
-  ErrorGroupSighting,
-  NotificationKind,
+import {
+  NEW_ERRORS_CODE,
+  type AlertValue,
+  type DigestItem,
+  type ErrorGroupSighting,
+  type NotificationKind,
 } from "./technical-alerts.ts";
 
 type Texts = typeof french.email.internal.technicalAlert;
@@ -40,12 +43,19 @@ export type TechnicalAlertEmailInput = {
   openedAt: Date;
   observedAt: Date;
   value: AlertValue;
-  /** AL51: the groups of the round (or of the digest). */
-  groups?: {
-    newGroups: readonly ErrorGroupSighting[];
-    regressions: readonly ErrorGroupSighting[];
-    digest: boolean;
-  };
+};
+
+/** AL51: the server errors seen since the last e-mail of the day. */
+export type NewErrorGroups = {
+  newGroups: readonly ErrorGroupSighting[];
+  regressions: readonly ErrorGroupSighting[];
+};
+
+export type AlertDigestEmailInput = {
+  observedAt: Date;
+  items: readonly DigestItem[];
+  /** Null when there is none, or when AL51 is not for this recipient. */
+  newErrors: NewErrorGroups | null;
 };
 
 function codeTexts(texts: Texts, code: string): CodeTexts {
@@ -138,7 +148,7 @@ function presented(
 }
 
 function groupLines(
-  groups: NonNullable<TechnicalAlertEmailInput["groups"]>,
+  groups: NewErrorGroups,
   locale: UiLocale,
   texts: Texts,
 ): string[] {
@@ -157,7 +167,7 @@ function groupLines(
   if (groups.newGroups.length > 0) {
     paragraphs.push(
       format(
-        groups.digest ? texts.groups.digest : texts.groups.newGroups,
+        texts.groups.newGroups,
         { count: groups.newGroups.length },
         locale,
       ),
@@ -189,9 +199,7 @@ function paragraphsOf(
     sequence: input.sequence,
   };
   const paragraphs = [format(texts.fact[input.kind], facts, locale)];
-  if (input.groups !== undefined) {
-    paragraphs.push(...groupLines(input.groups, locale, texts));
-  } else if (own.measure !== "") {
+  if (own.measure !== "") {
     paragraphs.push(
       format(own.measure, presented(input.value, locale, texts), locale),
     );
@@ -232,4 +240,74 @@ export function renderTechnicalAlertEmail(
     paragraphs: paragraphsOf(input, locale, texts),
   }));
   return renderInternalEmail(subject, blocks);
+}
+
+function digestItemParagraph(
+  { kind, state }: DigestItem,
+  locale: UiLocale,
+  texts: Texts,
+): string {
+  const own = codeTexts(texts, state.code);
+  const openedAt = new Date(state.openedAt);
+  return [
+    format(
+      texts.digest[kind],
+      {
+        code: state.code,
+        title: own.title,
+        openedAt,
+        resolvedAt:
+          state.resolvedAt === null ? openedAt : new Date(state.resolvedAt),
+      },
+      locale,
+    ),
+    // What ended has no measure beyond its threshold any more, nor anything left to do.
+    ...(kind === "ended"
+      ? []
+      : [
+          format(
+            own.measure,
+            presented(state.lastValue ?? {}, locale, texts),
+            locale,
+          ),
+          own.action,
+        ]),
+  ].join(" ");
+}
+
+/** The e-mail of the day: what lasts first, then what happened, then what ended. */
+export function renderAlertDigestEmail(
+  input: AlertDigestEmailInput,
+): RenderedInternalEmail {
+  const ordered = (["ongoing", "occurred", "ended"] as const).flatMap((kind) =>
+    input.items.filter((item) => item.kind === kind),
+  );
+  const { newErrors } = input;
+  return renderInternalEmail(
+    LANGUAGES.map(({ texts }) => texts.digest.subject).join(" / "),
+    LANGUAGES.map(({ locale, texts }) => {
+      const errors = codeTexts(texts, NEW_ERRORS_CODE);
+      return {
+        locale,
+        title: texts.digest.heading,
+        paragraphs: [
+          texts.digest.lead,
+          ...ordered.map((item) => digestItemParagraph(item, locale, texts)),
+          ...(newErrors === null
+            ? []
+            : [
+                format(
+                  texts.digest.newErrors,
+                  { code: NEW_ERRORS_CODE, title: errors.title },
+                  locale,
+                ),
+                ...groupLines(newErrors, locale, texts),
+                errors.action,
+              ]),
+          format(texts.observedAt, { observedAt: input.observedAt }, locale),
+          texts.screen,
+        ],
+      };
+    }),
+  );
 }

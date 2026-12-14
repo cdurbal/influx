@@ -8,8 +8,9 @@
 //              the base) and written to ops.probe_results (buffered while the base is away);
 //   alerts     every minute, under the advisory lock of the scope `worker` (one instance at a time):
 //              the snapshot of the base, the conditions of AL48, AL49, AL51 to AL63, the states
-//              (dedup 30 min, "resolved"), then the e-mails AFTER the transaction (G4), directly to
-//              Brevo with the worker's own key, never through the queue.
+//              (dedup, "resolved"), then the e-mails AFTER the transaction (G4), directly to Brevo
+//              with the worker's own key, never through the queue: a critical alert at once, every
+//              other one in the single e-mail of the day (D108).
 //
 // Base unreachable: AL49 alone (the /health of the api checks the base), on the last definition
 // read (its starting value before any read), to the on-call addresses of OPS_ALERT_RECIPIENTS, its
@@ -19,10 +20,12 @@ import { randomUUID } from "node:crypto";
 import type { ProbeOrigins } from "../../config/schema.ts";
 import {
   withElevatedTransaction,
+  type Transaction,
   type WorkerDatabase,
 } from "../../db/index.ts";
 import type { TransactionalSender } from "../../platform/brevo-transactional.ts";
 import {
+  deliverAlertDigest,
   deliverTechnicalAlert,
   type AlertDeliveryLogger,
 } from "./alert-delivery.ts";
@@ -35,20 +38,26 @@ import {
   saveAlertStates,
   technicalAlertSnapshot,
 } from "./repository.ts";
+import type { NewErrorGroups } from "./technical-alert-email.ts";
 import {
   applyRound,
+  dailyDigestDue,
   DEFAULT_AL49_DEFINITION,
+  digestAudiences,
+  digestItems,
   evaluateSnapshot,
-  newErrorDecision,
+  NEW_ERRORS_CODE,
+  newErrorsSince,
   PROBE_HISTORY_LENGTH,
   recipientsOf,
+  saidInDigest,
   siteUnreachableConditions,
   slowPageConditions,
   undelivered,
   type AlertCondition,
   type AlertDefinition,
   type AlertNotification,
-  type ErrorGroupSighting,
+  type DigestItem,
   type ProbeResult,
   type ProbeTarget,
   type StoredAlertState,
@@ -64,8 +73,8 @@ export const HEARTBEAT_KEEPALIVE_MS = 15_000;
 /** Results kept for the base while it is away: an hour of rounds (0147 refuses older ones). */
 export const PENDING_PROBE_RESULTS_MAX = 240;
 const PENDING_PROBE_MAX_AGE_MS = 55 * 60_000;
-/** AL51 before any watermark: the groups of the last minutes only, not the whole history. */
-const FIRST_WATERMARK_LOOKBACK_MS = 10 * 60_000;
+/** The bookkeeping line of the e-mail of the day, under AL51 (0147): no alert of its own. */
+const DIGEST_SUBJECT = "digest";
 
 export type MonitorLogger = AlertDeliveryLogger;
 
@@ -183,19 +192,27 @@ export type WorkerMonitor = {
 type PlannedDelivery = {
   notification: AlertNotification;
   definition: AlertDefinition;
-  groups?: {
-    newGroups: readonly ErrorGroupSighting[];
-    regressions: readonly ErrorGroupSighting[];
-    digest: boolean;
-  };
   /** The state written for it, and the one before (undelivered: written back). */
   saved?: StoredAlertState;
   before?: StoredAlertState;
 };
 
+/** The e-mail of the day, with the states to write back when it reaches nobody. */
+type PlannedDigest = {
+  day: string;
+  items: DigestItem[];
+  newErrors: { groups: NewErrorGroups; definition: AlertDefinition } | null;
+  unsaid: StoredAlertState[];
+};
+
 type DatabaseRound =
   | { kind: "elsewhere" }
-  | { kind: "planned"; deliveries: PlannedDelivery[]; admins: string[] };
+  | {
+      kind: "planned";
+      deliveries: PlannedDelivery[];
+      digest: PlannedDigest | null;
+      admins: string[];
+    };
 
 function keyOf(state: { code: string; subjectKey: string }): string {
   return `${state.code}\u0000${state.subjectKey}`;
@@ -270,16 +287,8 @@ export function createWorkerMonitor(
           return { value: { kind: "elsewhere" }, auditSubject: null };
         }
         const previous = mergeMemoryStates(stored, memoryStates);
-        const watermark = previous.find(
-          (state) => state.code === "AL51" && state.subjectKey === "watermark",
-        );
-        const digestState = previous.find(
-          (state) => state.code === "AL51" && state.subjectKey === "digest",
-        );
-        const since =
-          scalarOf(watermark, "seenUntil") ??
-          new Date(now().getTime() - FIRST_WATERMARK_LOOKBACK_MS).toISOString();
-        const snapshot = await technicalAlertSnapshot(tx, since);
+        // The new errors are read once a day, for the e-mail of the day (planDigest).
+        const snapshot = await technicalAlertSnapshot(tx, now().toISOString());
         const at = new Date(snapshot.now);
         const definitions = snapshot.definitions;
         al49Definition = definitions.AL49 ?? al49Definition;
@@ -338,89 +347,27 @@ export function createWorkerMonitor(
             ];
           },
         );
-        const states = [...outcome.states];
-
-        // AL51: one e-mail for the round's new groups and regressions; the digest once a day.
-        const al51 = definitions.AL51;
-        const sightings = snapshot.measures.AL51;
-        if (al51 !== undefined && sightings !== undefined) {
-          const decision = newErrorDecision(
-            al51,
-            sightings,
-            scalarOf(digestState, "lastDigestDay"),
-            at,
-          );
-          const nextWatermark: StoredAlertState = {
-            code: "AL51",
-            subjectKey: "watermark",
-            state: "open",
-            openedAt: watermark?.openedAt ?? snapshot.now,
-            lastNotifiedAt: watermark?.lastNotifiedAt ?? null,
-            notifiedCount: watermark?.notifiedCount ?? 0,
-            resolvedAt: null,
-            lastValue: { seenUntil: snapshot.now },
-          };
-          states.push(nextWatermark);
-          if (decision.immediate !== null) {
-            deliveries.push({
-              notification: {
-                code: "AL51",
-                subjectKey: `round:${since}`,
-                kind: "raised",
-                openedAt: snapshot.now,
-                sequence: 1,
-                value: {},
-              },
-              definition: al51,
-              groups: { ...decision.immediate, digest: false },
-              saved: nextWatermark,
-              ...(watermark === undefined ? {} : { before: watermark }),
-            });
-          }
-          if (decision.digestDue) {
-            const day = snapshot.now.slice(0, 10);
-            const from = new Date(
-              at.getTime() - decision.digestWindowHours * 3_600_000,
-            ).toISOString();
-            const digest = await technicalAlertSnapshot(tx, from);
-            const nextDigest: StoredAlertState = {
-              code: "AL51",
-              subjectKey: "digest",
-              state: "open",
-              openedAt: digestState?.openedAt ?? snapshot.now,
-              lastNotifiedAt: snapshot.now,
-              notifiedCount: (digestState?.notifiedCount ?? 0) + 1,
-              resolvedAt: null,
-              lastValue: { lastDigestDay: day },
-            };
-            states.push(nextDigest);
-            const groups = digest.measures.AL51?.newGroups ?? [];
-            if (groups.length > 0) {
-              deliveries.push({
-                notification: {
-                  code: "AL51",
-                  subjectKey: `digest:${day}`,
-                  kind: "raised",
-                  openedAt: snapshot.now,
-                  sequence: 1,
-                  value: {},
-                },
-                definition: al51,
-                groups: { newGroups: groups, regressions: [], digest: true },
-                saved: nextDigest,
-                ...(digestState === undefined ? {} : { before: digestState }),
-              });
-            }
-          }
-        }
-
-        await saveAlertStates(tx, "worker", states);
-        const needsAdmins = deliveries.some((delivery) =>
-          delivery.definition.recipientRoles.includes("admin"),
+        const digest = await planDigest(
+          tx,
+          new Map([...beforeByKey, ...savedByKey]),
+          definitions,
+          at,
         );
+        // Said in the e-mail of the day, an alert is written once, with it.
+        const written = new Map(savedByKey);
+        for (const state of digest?.states ?? []) {
+          written.set(keyOf(state), state);
+        }
+        await saveAlertStates(tx, "worker", [...written.values()]);
+        const planned = digest?.planned ?? null;
+        const needsAdmins = [
+          ...deliveries.map((delivery) => delivery.definition),
+          ...(planned?.items.map((item) => item.definition) ?? []),
+          ...(planned?.newErrors ? [planned.newErrors.definition] : []),
+        ].some((definition) => definition.recipientRoles.includes("admin"));
         const admins = needsAdmins ? await adminAlertRecipients(tx) : [];
         return {
-          value: { kind: "planned", deliveries, admins },
+          value: { kind: "planned", deliveries, digest: planned, admins },
           auditSubject: null,
         };
       },
@@ -429,6 +376,101 @@ export function createWorkerMonitor(
     pending = pending.slice(recorded);
     memoryStates = [];
     return round;
+  }
+
+  /**
+   * The e-mail of the day when it is due (D108): what to send, null when nothing happened, and the
+   * states to write, its own included so that it is not made twice.
+   */
+  async function planDigest(
+    tx: Transaction,
+    current: ReadonlyMap<string, StoredAlertState>,
+    definitions: Readonly<Record<string, AlertDefinition | undefined>>,
+    at: Date,
+  ): Promise<{
+    planned: PlannedDigest | null;
+    states: StoredAlertState[];
+  } | null> {
+    const before = current.get(
+      keyOf({ code: NEW_ERRORS_CODE, subjectKey: DIGEST_SUBJECT }),
+    );
+    const al51 = definitions[NEW_ERRORS_CODE];
+    if (!dailyDigestDue(al51, scalarOf(before, "lastDigestDay"), at)) {
+      return null;
+    }
+    const said = at.toISOString();
+    const day = said.slice(0, 10);
+    const items = digestItems([...current.values()], definitions);
+    const groups =
+      al51?.isActive === true
+        ? (
+            await technicalAlertSnapshot(
+              tx,
+              newErrorsSince(al51, before?.lastNotifiedAt ?? null, at),
+            )
+          ).measures.AL51
+        : undefined;
+    const newErrors =
+      al51 !== undefined &&
+      groups !== undefined &&
+      groups.newGroups.length + groups.regressions.length > 0
+        ? { groups, definition: al51 }
+        : null;
+    const own: StoredAlertState = {
+      code: NEW_ERRORS_CODE,
+      subjectKey: DIGEST_SUBJECT,
+      state: "open",
+      openedAt: before?.openedAt ?? said,
+      lastNotifiedAt: said,
+      notifiedCount: (before?.notifiedCount ?? 0) + 1,
+      resolvedAt: null,
+      lastValue: { lastDigestDay: day },
+    };
+    return {
+      planned:
+        items.length === 0 && newErrors === null
+          ? null
+          : {
+              day,
+              items,
+              newErrors,
+              unsaid: [
+                ...items.map((item) => item.state),
+                before ?? { ...undelivered(own, undefined), lastValue: {} },
+              ],
+            },
+      states: [...items.map((item) => saidInDigest(item.state, said)), own],
+    };
+  }
+
+  /** Sends the e-mail of the day; false when it reached nobody. */
+  async function deliverDigest(
+    digest: PlannedDigest,
+    admins: readonly string[],
+    observedAt: Date,
+  ): Promise<boolean> {
+    let delivered = false;
+    for (const audience of digestAudiences(
+      digest.items,
+      digest.newErrors?.definition ?? null,
+      dependencies.onCallRecipients,
+      admins,
+    )) {
+      const accepted = await deliverAlertDigest(
+        dependencies,
+        {
+          observedAt,
+          items: audience.items,
+          newErrors: audience.includesNewErrors
+            ? (digest.newErrors?.groups ?? null)
+            : null,
+        },
+        digest.day,
+        audience.recipients,
+      );
+      delivered = delivered || accepted;
+    }
+    return delivered;
   }
 
   /** AL49 alone, on the probe in memory, to the on-call addresses (02 §20.9, "Base injoignable"). */
@@ -482,7 +524,6 @@ export function createWorkerMonitor(
         openedAt: new Date(notification.openedAt),
         observedAt,
         value: notification.value,
-        ...(delivery.groups === undefined ? {} : { groups: delivery.groups }),
       },
       notification.subjectKey,
       recipients,
@@ -565,16 +606,14 @@ export function createWorkerMonitor(
           delivery.notification.kind !== "resolved" &&
           delivery.saved !== undefined
         ) {
-          undeliveredStates.push(
-            delivery.groups === undefined
-              ? undelivered(delivery.saved, delivery.before)
-              : // AL51: the watermark (or the digest day) goes back, the groups come again.
-                (delivery.before ?? {
-                  ...delivery.saved,
-                  lastValue: {},
-                }),
-          );
+          undeliveredStates.push(undelivered(delivery.saved, delivery.before));
         }
+      }
+      if (
+        round.digest !== null &&
+        !(await deliverDigest(round.digest, round.admins, observedAt))
+      ) {
+        undeliveredStates.push(...round.digest.unsaid);
       }
       await keepUndelivered(undeliveredStates);
     } catch (error) {

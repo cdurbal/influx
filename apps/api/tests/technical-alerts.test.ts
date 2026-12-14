@@ -1,17 +1,23 @@
 // The technical alerts of D60 (02 §20.5, §20.6; 15 RG165): the pure part — each threshold against
-// its measure, the states (raised, recalled further and further apart, resolved), the burn-in of
-// AL51, the recipients. No database, no clock: the instants are given.
+// its measure, the states (raised, recalled further and further apart, resolved), what is critical
+// and what waits for the e-mail of the day (D108), the recipients. No database, no clock: the
+// instants are given.
 import { describe, expect, it } from "vitest";
 import { p95UpperBoundMs } from "../src/domains/ops/buckets.ts";
 import {
   applyRound,
+  CRITICAL_ALERT_CODES,
+  dailyDigestDue,
   DEFAULT_AL49_DEFINITION,
+  digestAudiences,
+  digestItems,
   evaluateSnapshot,
-  newErrorDecision,
+  newErrorsSince,
   recipientsOf,
   REMINDER_INTERVAL_MS,
   REMINDER_MAX_INTERVAL_MS,
   reminderIntervalMs,
+  saidInDigest,
   siteUnreachableConditions,
   slowPageConditions,
   undelivered,
@@ -51,22 +57,21 @@ function condition(
   return { code, subjectKey, active, value: { measured: active ? 2 : 0 } };
 }
 
-const STATE = { AL52: definition("etat") };
-const EVENT = { AL62: definition("evenement") };
+const STATE = { AL49: definition("etat") };
 
-describe("applyRound: a state alert (15 RG64, RG165)", () => {
+describe("applyRound: a critical alert (15 RG64, RG165, D108)", () => {
   it("rises with an e-mail, stays quiet under 30 min, is recalled at 30 min, then resolved", () => {
     const raised = applyRound(
       [],
-      [condition("AL52", true)],
+      [condition("AL49", true)],
       STATE,
-      new Set(["AL52"]),
+      new Set(["AL49"]),
       T0,
     );
     expect(raised.notifications.map((n) => n.kind)).toEqual(["raised"]);
     expect(raised.states).toEqual([
       expect.objectContaining({
-        code: "AL52",
+        code: "AL49",
         state: "open",
         openedAt: T0.toISOString(),
         lastNotifiedAt: T0.toISOString(),
@@ -76,18 +81,18 @@ describe("applyRound: a state alert (15 RG64, RG165)", () => {
 
     const quiet = applyRound(
       raised.states,
-      [condition("AL52", true)],
+      [condition("AL49", true)],
       STATE,
-      new Set(["AL52"]),
+      new Set(["AL49"]),
       after(REMINDER_INTERVAL_MS - 1),
     );
     expect(quiet).toEqual({ states: [], notifications: [] });
 
     const recalled = applyRound(
       raised.states,
-      [condition("AL52", true)],
+      [condition("AL49", true)],
       STATE,
-      new Set(["AL52"]),
+      new Set(["AL49"]),
       after(REMINDER_INTERVAL_MS),
     );
     expect(recalled.notifications).toEqual([
@@ -100,9 +105,9 @@ describe("applyRound: a state alert (15 RG64, RG165)", () => {
 
     const resolved = applyRound(
       recalled.states,
-      [condition("AL52", false)],
+      [condition("AL49", false)],
       STATE,
-      new Set(["AL52"]),
+      new Set(["AL49"]),
       after(REMINDER_INTERVAL_MS + 60_000),
     );
     expect(resolved.notifications.map((n) => n.kind)).toEqual(["resolved"]);
@@ -128,9 +133,9 @@ describe("applyRound: a state alert (15 RG64, RG165)", () => {
     for (let minute = 0; minute < minutes; minute += 1) {
       const round = applyRound(
         states,
-        [condition("AL52", true)],
+        [condition("AL49", true)],
         STATE,
-        new Set(["AL52"]),
+        new Set(["AL49"]),
         after(minute * 60_000),
       );
       if (round.states.length > 0) {
@@ -144,23 +149,23 @@ describe("applyRound: a state alert (15 RG64, RG165)", () => {
   it("rises again after a resolution, as a new incident", () => {
     const first = applyRound(
       [],
-      [condition("AL52", true)],
+      [condition("AL49", true)],
       STATE,
-      new Set(["AL52"]),
+      new Set(["AL49"]),
       T0,
     );
     const over = applyRound(
       first.states,
-      [condition("AL52", false)],
+      [condition("AL49", false)],
       STATE,
-      new Set(["AL52"]),
+      new Set(["AL49"]),
       after(60_000),
     );
     const again = applyRound(
       over.states,
-      [condition("AL52", true)],
+      [condition("AL49", true)],
       STATE,
-      new Set(["AL52"]),
+      new Set(["AL49"]),
       after(120_000),
     );
     expect(again.notifications).toEqual([
@@ -173,25 +178,25 @@ describe("applyRound: a state alert (15 RG64, RG165)", () => {
   });
 
   it("resolves an open subject that left the measure, when its code was evaluated", () => {
-    const definitions = { AL63: definition("etat") };
+    const definitions = { AL49: definition("etat") };
     const open = applyRound(
       [],
-      [condition("AL63", true, "exec-1")],
+      [condition("AL49", true, "api_health")],
       definitions,
-      new Set(["AL63"]),
+      new Set(["AL49"]),
       T0,
     );
     const gone = applyRound(
       open.states,
       [],
       definitions,
-      new Set(["AL63"]),
+      new Set(["AL49"]),
       after(60_000),
     );
     expect(gone.notifications).toEqual([
       expect.objectContaining({
-        code: "AL63",
-        subjectKey: "exec-1",
+        code: "AL49",
+        subjectKey: "api_health",
         kind: "resolved",
       }),
     ]);
@@ -200,9 +205,9 @@ describe("applyRound: a state alert (15 RG64, RG165)", () => {
   it("keeps the states of a code that was not evaluated (no threshold, no measure)", () => {
     const open = applyRound(
       [],
-      [condition("AL52", true)],
+      [condition("AL49", true)],
       STATE,
-      new Set(["AL52"]),
+      new Set(["AL49"]),
       T0,
     );
     expect(
@@ -216,16 +221,16 @@ describe("applyRound: a state alert (15 RG64, RG165)", () => {
   it("resolves silently once its definition is deactivated by an admin", () => {
     const open = applyRound(
       [],
-      [condition("AL52", true)],
+      [condition("AL49", true)],
       STATE,
-      new Set(["AL52"]),
+      new Set(["AL49"]),
       T0,
     );
     const off = applyRound(
       open.states,
-      [condition("AL52", true)],
-      { AL52: definition("etat", {}, { isActive: false }) },
-      new Set(["AL52"]),
+      [condition("AL49", true)],
+      { AL49: definition("etat", {}, { isActive: false }) },
+      new Set(["AL49"]),
       after(60_000),
     );
     expect(off.notifications).toEqual([]);
@@ -235,9 +240,9 @@ describe("applyRound: a state alert (15 RG64, RG165)", () => {
   it("sends again at once a notification that reached nobody (undelivered)", () => {
     const open = applyRound(
       [],
-      [condition("AL52", true)],
+      [condition("AL49", true)],
       STATE,
-      new Set(["AL52"]),
+      new Set(["AL49"]),
       T0,
     );
     const [saved] = open.states;
@@ -250,9 +255,9 @@ describe("applyRound: a state alert (15 RG64, RG165)", () => {
     );
     const retried = applyRound(
       [back],
-      [condition("AL52", true)],
+      [condition("AL49", true)],
       STATE,
-      new Set(["AL52"]),
+      new Set(["AL49"]),
       after(60_000),
     );
     expect(retried.notifications).toEqual([
@@ -261,33 +266,159 @@ describe("applyRound: a state alert (15 RG64, RG165)", () => {
   });
 });
 
-describe("applyRound: an event alert (15 RG64, RG165)", () => {
-  it("sends once per fact, never a reminder nor a resolution", () => {
-    const fact = applyRound(
+describe("the alerts that are not critical: one e-mail a day for all of them (D108)", () => {
+  const definitions = {
+    AL49: definition("etat"),
+    AL51: definition("evenement", { digest_hour_utc: 7 }),
+    AL52: definition("etat"),
+    AL62: definition("evenement"),
+    AL63: definition("etat", {}, { recipientRoles: ["admin", "on_call"] }),
+  };
+
+  /** One round, its states laid over the ones before. */
+  function roundOf(
+    states: readonly StoredAlertState[],
+    conditions: AlertCondition[],
+    at: Date,
+  ) {
+    const outcome = applyRound(
+      states,
+      conditions,
+      definitions,
+      new Set(Object.keys(definitions)),
+      at,
+    );
+    const all = new Map(
+      [...states, ...outcome.states].map((state) => [
+        `${state.code}:${state.subjectKey}`,
+        state,
+      ]),
+    );
+    return { notifications: outcome.notifications, states: [...all.values()] };
+  }
+
+  const saidOf = (states: readonly StoredAlertState[]) =>
+    digestItems(states, definitions).map(({ kind, state }) => [
+      state.code,
+      kind,
+    ]);
+
+  it("counts as critical what cannot be reached: the sign-in, a page or the api, the worker", () => {
+    expect([...CRITICAL_ALERT_CODES]).toEqual(["AL48", "AL49", "AL50"]);
+  });
+
+  it("sends nothing of its own when one rises, lasts or ends", () => {
+    const up = roundOf(
       [],
-      [condition("AL62", true)],
-      EVENT,
-      new Set(["AL62"]),
+      [condition("AL52", true), condition("AL62", true)],
       T0,
     );
-    expect(fact.notifications.map((n) => n.kind)).toEqual(["raised"]);
-    const still = applyRound(
-      fact.states,
-      [condition("AL62", true)],
-      EVENT,
-      new Set(["AL62"]),
-      after(2 * REMINDER_INTERVAL_MS),
+    const lasting = roundOf(
+      up.states,
+      [condition("AL52", true), condition("AL62", true)],
+      after(3 * REMINDER_MAX_INTERVAL_MS),
     );
-    expect(still.notifications).toEqual([]);
-    const over = applyRound(
-      fact.states,
-      [condition("AL62", false)],
-      EVENT,
-      new Set(["AL62"]),
-      after(3 * REMINDER_INTERVAL_MS),
+    const over = roundOf(
+      lasting.states,
+      [condition("AL52", false), condition("AL62", false)],
+      after(4 * REMINDER_MAX_INTERVAL_MS),
     );
-    expect(over.notifications).toEqual([]);
-    expect(over.states[0]?.state).toBe("resolved");
+    for (const round of [up, lasting, over]) {
+      expect(round.notifications).toEqual([]);
+    }
+    expect(up.states[0]).toEqual(
+      expect.objectContaining({ lastNotifiedAt: null, notifiedCount: 0 }),
+    );
+  });
+
+  it("says a state alert every day while it lasts, its end once, an event once", () => {
+    const both = [condition("AL52", true), condition("AL62", true)];
+    const up = roundOf([], both, T0);
+    expect(saidOf(up.states)).toEqual([
+      ["AL52", "ongoing"],
+      ["AL62", "occurred"],
+    ]);
+
+    const said = up.states.map((state) =>
+      saidInDigest(state, after(60_000).toISOString()),
+    );
+    expect(saidOf(roundOf(said, both, after(120_000)).states)).toEqual([
+      ["AL52", "ongoing"],
+    ]);
+
+    const over = roundOf(said, [], after(180_000)).states;
+    expect(saidOf(over)).toEqual([["AL52", "ended"]]);
+    expect(
+      saidOf(
+        over.map((state) => saidInDigest(state, after(180_000).toISOString())),
+      ),
+    ).toEqual([]);
+  });
+
+  it("says an alert that rose and ended between two e-mails", () => {
+    const up = roundOf([], [condition("AL52", true)], T0);
+    expect(saidOf(roundOf(up.states, [], after(60_000)).states)).toEqual([
+      ["AL52", "ended"],
+    ]);
+  });
+
+  it("leaves out the critical alerts, the lines of AL51 and a disabled definition", () => {
+    const { states } = roundOf(
+      [],
+      [
+        condition("AL49", true),
+        condition("AL51", true, "digest"),
+        condition("AL52", true),
+      ],
+      T0,
+    );
+    expect(saidOf(states)).toEqual([["AL52", "ongoing"]]);
+    expect(
+      digestItems(states, {
+        AL52: definition("etat", {}, { isActive: false }),
+      }),
+    ).toEqual([]);
+  });
+
+  it("is due once per UTC day, from its hour on", () => {
+    const at = (time: string) => new Date(`2026-10-22T${time}Z`);
+    expect(dailyDigestDue(definitions.AL51, null, at("06:59:59"))).toBe(false);
+    expect(dailyDigestDue(definitions.AL51, null, at("07:00:00"))).toBe(true);
+    expect(dailyDigestDue(undefined, "2026-10-21", at("07:00:00"))).toBe(true);
+    expect(dailyDigestDue(definitions.AL51, "2026-10-22", at("23:59:59"))).toBe(
+      false,
+    );
+  });
+
+  it("reads the new errors since the last e-mail, else over its window", () => {
+    expect(newErrorsSince(definitions.AL51, "2026-10-20T07:00:00Z", T0)).toBe(
+      "2026-10-20T07:00:00Z",
+    );
+    expect(newErrorsSince(definitions.AL51, null, T0)).toBe(
+      "2026-10-21T08:00:00.000Z",
+    );
+  });
+
+  it("gives each recipient the alerts of their roles, one e-mail for those who read the same", () => {
+    const { states } = roundOf(
+      [],
+      [condition("AL52", true), condition("AL63", true, "exec-1")],
+      T0,
+    );
+    const audiences = digestAudiences(
+      digestItems(states, definitions),
+      definitions.AL51,
+      ["ops@x.example", "dev@x.example"],
+      ["admin@x.example", "ops@x.example"],
+    ).map((audience) => [
+      audience.recipients,
+      audience.items.map((item) => item.state.code),
+      audience.includesNewErrors,
+    ]);
+    expect(audiences).toEqual([
+      [["ops@x.example", "dev@x.example"], ["AL52", "AL63"], true],
+      [["admin@x.example"], ["AL63"], false],
+    ]);
   });
 });
 
@@ -713,61 +844,6 @@ describe("evaluateSnapshot: the thresholds of 15 RG165", () => {
       ),
     );
     expect(result).toEqual([]);
-  });
-});
-
-describe("AL51: new errors and regressions, the burn-in (02 §20.7)", () => {
-  const group = {
-    id: "g1",
-    errorType: "TypeError",
-    route: "/v1/x",
-    at: T0.toISOString(),
-  };
-  const regression = { ...group, id: "g2" };
-  const sightings = { newGroups: [group], regressions: [regression] };
-
-  it("sends everything at once during the burn-in, also when no period is set", () => {
-    for (const burnIn of [null, "2026-11-30T00:00:00Z"]) {
-      const decision = newErrorDecision(
-        definition("evenement", {
-          burn_in_until: burnIn,
-          digest_hour_utc: 7,
-          digest_window_hours: 24,
-        }),
-        sightings,
-        null,
-        T0,
-      );
-      expect(decision).toEqual({
-        immediate: { newGroups: [group], regressions: [regression] },
-        digestDue: false,
-        digestWindowHours: 24,
-      });
-    }
-  });
-
-  it("outside it, the regressions at once and the new groups in the daily digest", () => {
-    const outside = definition("evenement", {
-      burn_in_until: "2026-10-01T00:00:00Z",
-      digest_hour_utc: 7,
-      digest_window_hours: 24,
-    });
-    expect(newErrorDecision(outside, sightings, "2026-10-21", T0)).toEqual({
-      immediate: { newGroups: [], regressions: [regression] },
-      digestDue: true,
-      digestWindowHours: 24,
-    });
-    expect(
-      newErrorDecision(outside, sightings, "2026-10-22", T0).digestDue,
-    ).toBe(false);
-    expect(
-      newErrorDecision(
-        outside,
-        sightings,
-        "2026-10-21",
-        new Date("2026-10-22T06:59:59Z"),
-      ).digestDue,
-    ).toBe(false);
   });
 });
 

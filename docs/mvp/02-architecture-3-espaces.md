@@ -2192,9 +2192,10 @@ Tout est stocké dans un **schéma `ops`** (un schéma par domaine, D5), modéli
 - Les alertes techniques **entrent au catalogue unique des alertes du backoffice** (`15` §F), avec
   des numéros attribués par `product-owner`. Pas de liste parallèle.
 - **Envoi par e-mail** aux destinataires (§20.11), par le flux transactionnel Brevo.
-- **Déduplication** : tant que la condition dure, une même alerte est rappelée après 30 minutes, puis
-  à un écart qui double jusqu'à un rappel par jour (`15` RG165, amendée le 2026-12-14), et un e-mail
-  « rétabli » signale la fin de l'incident.
+- **Cadence (D108, 2026-12-14)** : une alerte **critique** (AL48, AL49, AL50 : la plateforme ou une
+  partie est inaccessible) part aussitôt, est rappelée après 30 minutes puis à un écart qui double
+  jusqu'à un rappel par jour, et un e-mail « rétabli » signale la fin de l'incident. Toutes les autres
+  tiennent dans **un seul e-mail par jour** (`15` RG165).
 - **Les alertes de disponibilité (site, base, worker) partent directement vers Brevo, jamais par la
   file `outbox_events`**, qui vit dans la base et que le worker vide : une alerte « base
   injoignable » ou « worker arrêté » ne peut pas dépendre de ce qui est en panne. L'alerte « worker
@@ -2215,6 +2216,9 @@ Tout est stocké dans un **schéma `ops`** (un schéma par domaine, D5), modéli
   l'e-mail d'alerte suffit.
 
 ### 20.6 Signaux et seuils d'alerte
+
+> *Amendé par D108 (2026-12-14)* : « immédiatement » ne vaut plus que pour le site injoignable, le
+> worker arrêté et le code de connexion (AL48) ; les autres signaux attendent l'e-mail du jour.
 
 Valeurs **de départ**, recalibrées après deux semaines de mesures réelles : une performance se
 mesure, elle ne se suppose pas.
@@ -2254,7 +2258,8 @@ code, D43) qui le ressent en premier.
 Pendant **30 jours après chaque mise en ligne** (Lot 1 d'abord, puis chaque lot), et après toute
 mise en production jugée risquée, la surveillance est renforcée :
 
-1. **Toute nouvelle erreur alerte immédiatement**, pas seulement les dépassements de seuil.
+1. **Toute nouvelle erreur est signalée dans l'e-mail du jour** (D108 ; auparavant immédiatement), pas
+   seulement les dépassements de seuil.
 2. **Le plafond d'occurrences conservées par empreinte est relevé**, pour garder davantage
    d'exemples de chaque bug.
 3. **Revue quotidienne des erreurs** par le développeur (10 à 15 minutes), chaque groupe classé :

@@ -1681,11 +1681,11 @@ instant UTC, valeur mesurée et seuil, **rien de `02` §20.8** (ni adresse, ni I
 brut). RG70 reste vrai : rien ne part vers les contacts ni les listes Brevo, ni vers Apollo. **Destinataires** :
 `astreinte` = les adresses de la variable `OPS_ALERT_RECIPIENTS`, **jamais une adresse en base** ; `admin` = les
 comptes `admin` actifs, hors compte de secours. Les rôles notifiés sont en base (`alert_definitions.recipient_roles`),
-modifiables par un administrateur, jamais vides. **Déduplication** : une alerte d'état part à sa levée, puis est
-rappelée tant qu'elle dure, 30 min après, puis à un écart qui double à chaque rappel (1 h, 2 h, 4 h…) jusqu'à **un
-rappel par jour** (*amendé le 2026-12-14* : deux AL63 sans clôture possible avant le Lot 5, rappelées toutes les 30 min
-à quatre destinataires, épuisaient les 300 envois quotidiens de Brevo et privaient les membres de leur code de
-connexion), et un e-mail « rétabli » part à sa fin ; une alerte d'événement part une fois par fait. **En `staging`** (D70, EC-J9-7) : aucune liste blanche, les alertes partent vers les destinataires de
+modifiables par un administrateur, jamais vides. **Cadence** (*D108, 2026-12-14*) :
+les alertes **critiques** (la plateforme ou une partie est inaccessible : AL48, AL49, AL50) partent à leur levée, sont
+rappelées 30 min après puis à un écart qui double jusqu'à un rappel par jour, et un e-mail « rétabli » part à leur fin ;
+**toutes les autres** tiennent dans **un seul e-mail par jour**, à partir de 7 h UTC : celles qui durent, celles qui se
+sont terminées, les événements non encore dits, les nouvelles erreurs (AL51). Rien à dire, pas d'e-mail. **En `staging`** (D70, EC-J9-7) : aucune liste blanche, les alertes partent vers les destinataires de
 `staging` ; la puce « En `staging`, les alertes ne partent que vers la liste blanche » de `02` §20.5 est caduque.
 
 | Code | Alerte | Seuil de départ (en table) | Nature | Destinataire | Action attendue | Source |
@@ -1714,8 +1714,8 @@ connexion), et un e-mail « rétabli » part à sa fin ; une alerte d'événemen
   détail en `17b` §3.15. Un `agent` est refusé et la tentative journalisée (CA63). Le **classement** d'un groupe
   d'erreurs (`acknowledged`, `fixed`, `ignored`) n'a pas encore d'écrivain : la régression d'AL51 et le classement
   d'AL62 attendent ce reliquat.
-- **Rodage (AL51)** : période en table, 30 jours après chaque mise en ligne, prolongée par un administrateur tant
-  qu'une erreur bloquante reste ouverte (`02` §20.7) ; sans période saisie, le régime de rodage s'applique.
+- **Rodage (AL51)** : sans effet sur l'envoi depuis D108 (nouvelles erreurs et régressions dans l'e-mail du jour) ; la
+  période `burn_in_until` reste en table, elle n'est plus lue.
 - **Non fixé, donc non évalué** : limite mémoire (AL57), requête fréquente (AL58). **Fixé, pas encore évalué** :
   seuil de `request-code` (AL53). **Proposé, évalué dès maintenant** : AL55 sans historique. AL56 et AL61 confirmés
   à la revue de fin de J9 (2026-10-27). Qui compose `astreinte`, et la nuit : `02` §20.11 point 2 (fondateur).

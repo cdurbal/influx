@@ -82,11 +82,11 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/t13-error-responses.test.ts": 17,
   "tests/t6-static.test.ts": 18,
   "tests/tm11-identifying-fields.test.ts": 24,
-  "tests/technical-alert-email.test.ts": 25,
+  "tests/technical-alert-email.test.ts": 28,
   // L3G-10: the refusals of queue 9, the plain text of a message, AL23, the closure; the counters and AL65, the 2V of the search settings
   "tests/team-selection-queue.test.ts": 11,
   "tests/search-settings-reads.test.ts": 8,
-  "tests/technical-alerts.test.ts": 27,
+  "tests/technical-alerts.test.ts": 34,
   "tests/terms-publication.test.ts": 13,
   "tests/terms-route.test.ts": 21,
   "tests/trial-record-guards.test.ts": 4,

@@ -1394,3 +1394,35 @@ par l'agent principal, sur accord du fondateur
 (écarts) ; `18` §12.8 ; couples visuels E14.1, E20.1 et E03.4 réaccordés pour cause D107 ; précise D96, D97 et D100
 
 **Échéance** : jalon RUH, lignes R6b à R6e, avant la recette F1
+
+## D108 — Alertes techniques : un seul e-mail par jour, sauf les critiques
+
+**Sujet** : **Cadence d'envoi des alertes techniques de D60**
+
+**Arbitre** : **Fondateur**
+
+**Statut** : **Tranchée (2026-12-14)**, demande du fondateur : « je veux que tu n'envoies les alertes qu'une fois par
+jour. Sauf si ces alertes sont critiques c'est à dire que la plateforme ou une partie de la plateforme est
+inaccessible ». Origine : le 2026-12-13, 387 des 403 e-mails de `staging` étaient des rappels d'AL63 ; le quota
+quotidien de Brevo épuisé, les codes de connexion ne partaient plus.
+
+(1) **Critiques, envoyées aussitôt** : AL48 (code de connexion non délivré : des gens ne peuvent pas entrer dans leur
+compte), AL49 (site, backoffice ou API injoignable), AL50 (worker arrêté). Levée, rappels de plus en plus espacés
+(30 min, 1 h, 2 h… un par jour), puis « rétabli ».
+(2) **Toutes les autres, dans un seul e-mail par jour**, à partir de 7 h UTC (`digest_hour_utc` d'AL51, en table) : les
+alertes d'état en cours, celles qui se sont terminées depuis la veille (même levées entre-temps), les événements non
+encore dits, les nouvelles erreurs et régressions (AL51). Chacun n'y lit que les alertes de ses rôles. Rien à dire : pas
+d'e-mail. E-mail refusé pour tous : refait au tour suivant.
+(3) **Le rodage (`02` §20.7) n'envoie plus rien aussitôt** : `burn_in_until` reste en table, il n'est plus lu.
+(4) **Bornes.** La liste des critiques est dans le code (`CRITICAL_ALERT_CODES`), sans migration. L'écran « Santé
+technique » montre toujours chaque alerte dès sa levée. L'alerte de sécurité `internal.critical_alert` (compte de
+secours, code de récupération, EC-44) est hors de cette décision : elle part toujours aussitôt.
+
+**Réversibilité** : une liste de codes.
+
+**Ce qui reste ouvert** : AL52 (réponses `5xx` > 1 %) attend le récapitulatif même si une route échoue entièrement, tant
+que `/health` et les pages sondées répondent.
+
+**Conséquences** : `02` §20.5 à §20.7, `15` RG165, `17b` (écran « Santé technique »), runbook `staging` §8
+
+**Échéance** : appliquée le 2026-12-14

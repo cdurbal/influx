@@ -4,15 +4,26 @@
 // naming no elevated operation (18 T6.3). The thresholds are DATA (backoffice.alert_definitions):
 // a missing or unreadable member leaves its alert, or its part, unevaluated (RG165, "non fixé").
 //
-// State alert (15 RG64): it rises (an e-mail), is recalled while it lasts, 30 minutes later at the
-// earliest then further and further apart (RG165), and ends with an e-mail "resolved". Event alert:
-// one e-mail per fact; its state only remembers the fact while it is in the window of its measure,
-// so that it is never sent twice (RG165).
+// Critical alert (D108: the platform, or a part of it, cannot be reached): it rises (an e-mail), is
+// recalled while it lasts, 30 minutes later at the earliest then further and further apart (RG165),
+// and ends with an e-mail "resolved". Every other alert only moves its state here: the e-mail of the
+// day, one for all of them, says what lasts, what happened and what ended (digestItems).
 // Nothing here ever holds an address, an IP, a URL or a message (02 §20.8): codes, counts, instants
 // and opaque keys.
 import { p95UpperBoundMs } from "./buckets.ts";
 
-/** 15 RG165: the first reminder of a state alert, 30 minutes after it was raised. */
+/**
+ * D108: the alerts sent at once, because the platform or a part of it cannot be reached: nobody can
+ * enter their account (AL48), a page or the api does not answer (AL49), the worker is stopped (AL50).
+ * Every other alert waits for the e-mail of the day.
+ */
+export const CRITICAL_ALERT_CODES: ReadonlySet<string> = new Set([
+  "AL48",
+  "AL49",
+  "AL50",
+]);
+
+/** 15 RG165: the first reminder of a critical alert, 30 minutes after it was raised. */
 export const REMINDER_INTERVAL_MS = 30 * 60_000;
 
 /** 15 RG165: the longest wait between two reminders, a day. */
@@ -118,7 +129,8 @@ function keyOf(code: string, subjectKey: string): string {
  * One round: the previous states of a scope and the conditions of this round give the states to
  * write and the e-mails to send. A code evaluated this round (`evaluatedCodes`) whose open subject
  * has no condition is inactive (the subject left the measure); a code not evaluated (no threshold,
- * no measure) keeps its states as they are. An inactive definition resolves its states silently.
+ * no measure) keeps its states as they are. An inactive definition resolves its states silently, and
+ * an alert that is not critical never sends an e-mail of its own (D108).
  */
 export function applyRound(
   previous: readonly StoredAlertState[],
@@ -145,25 +157,28 @@ export function applyRound(
     const before = byKey.get(key);
     const isOpen = before?.state === "open";
     const active = condition.active && definition.isActive;
+    const isCritical = CRITICAL_ALERT_CODES.has(condition.code);
     if (active && !isOpen) {
       const opened: StoredAlertState = {
         code: condition.code,
         subjectKey: condition.subjectKey,
         state: "open",
         openedAt: at,
-        lastNotifiedAt: at,
-        notifiedCount: 1,
+        lastNotifiedAt: isCritical ? at : null,
+        notifiedCount: isCritical ? 1 : 0,
         resolvedAt: null,
         lastValue: condition.value,
       };
       states.push(opened);
-      notifications.push(notificationOf(opened, "raised", condition.value));
+      if (isCritical) {
+        notifications.push(notificationOf(opened, "raised", condition.value));
+      }
       continue;
     }
     if (active && before !== undefined) {
       const due =
-        before.lastNotifiedAt === null ||
-        (definition.nature === "etat" &&
+        isCritical &&
+        (before.lastNotifiedAt === null ||
           now.getTime() - Date.parse(before.lastNotifiedAt) >=
             reminderIntervalMs(before.notifiedCount));
       if (due) {
@@ -186,8 +201,8 @@ export function applyRound(
     }
     if (!active && isOpen) {
       states.push(resolvedState(before, at, condition.value));
-      // An event leaves silently; a disabled definition too.
-      if (definition.nature === "etat" && definition.isActive) {
+      // A disabled definition leaves silently.
+      if (isCritical && definition.isActive) {
         notifications.push(
           notificationOf(
             before,
@@ -212,7 +227,7 @@ export function applyRound(
     }
     const definition = definitions[state.code];
     states.push(resolvedState(state, at, state.lastValue ?? {}));
-    if (definition?.nature === "etat" && definition.isActive) {
+    if (CRITICAL_ALERT_CODES.has(state.code) && definition?.isActive === true) {
       notifications.push(
         notificationOf(
           state,
@@ -252,7 +267,7 @@ function notificationOf(
 
 /**
  * A notification that reached no recipient: its state goes back to "not notified", so that the
- * next round sends it again (a state alert without waiting 30 minutes, an event alert at all).
+ * next round sends it again, without waiting 30 minutes.
  * A "resolved" that reached nobody is not sent again: the screen still shows the end.
  */
 export function undelivered(
@@ -889,69 +904,100 @@ function round1(value: number): number {
 }
 
 // ---------------------------------------------------------------------------------------------
-// AL51: new server errors and regressions (02 §20.7, J4S-6)
+// The e-mail of the day (D108): one a day for every alert that is not critical
 // ---------------------------------------------------------------------------------------------
 
-export type NewErrorDecision = {
-  /** The groups to send now, in one e-mail for the round; null when there is none. */
-  immediate: {
-    newGroups: ErrorGroupSighting[];
-    regressions: ErrorGroupSighting[];
-  } | null;
-  /**
-   * Outside the burn-in, the daily digest is due this round: the caller reads the new groups of the
-   * last `digestWindowHours` and sends them in one e-mail.
-   */
-  digestDue: boolean;
-  digestWindowHours: number;
+/** AL51, the new errors: read again over the whole day, never kept as a state of their own. */
+export const NEW_ERRORS_CODE = "AL51";
+
+/** The hour of the e-mail of the day, unless the threshold of AL51 says another (UTC). */
+const DEFAULT_DIGEST_HOUR_UTC = 7;
+const DEFAULT_DIGEST_WINDOW_HOURS = 24;
+
+/** Whether the e-mail of the day is still to be made: from its hour on, once per UTC day. */
+export function dailyDigestDue(
+  newErrors: AlertDefinition | undefined,
+  lastDigestDay: string | null,
+  now: Date,
+): boolean {
+  const hour =
+    thresholdNumber(newErrors?.threshold ?? {}, "digest_hour_utc") ??
+    DEFAULT_DIGEST_HOUR_UTC;
+  return (
+    now.getUTCHours() >= hour &&
+    lastDigestDay !== now.toISOString().slice(0, 10)
+  );
+}
+
+/** From when the e-mail of the day reads the new errors: the last one, else its window. */
+export function newErrorsSince(
+  newErrors: AlertDefinition,
+  lastDigestAt: string | null,
+  now: Date,
+): string {
+  const windowHours =
+    thresholdNumber(newErrors.threshold, "digest_window_hours") ??
+    DEFAULT_DIGEST_WINDOW_HOURS;
+  return (
+    lastDigestAt ??
+    new Date(now.getTime() - windowHours * 3_600_000).toISOString()
+  );
+}
+
+/** `ongoing`: a state alert that lasts; `occurred`: an event, said once; `ended`: it is over. */
+export type DigestItemKind = "ongoing" | "occurred" | "ended";
+
+export type DigestItem = {
+  kind: DigestItemKind;
+  state: StoredAlertState;
+  definition: AlertDefinition;
 };
 
 /**
- * AL51 (15 RG165): during the burn-in (no `burn_in_until`, or a later one: 02 §20.7, "sans période
- * saisie, le régime de rodage s'applique"), every new group and regression of the round goes out
- * at once; outside it, the regressions only, and the new groups in the daily digest at
- * `digest_hour_utc`. `lastDigestDay` is the UTC day (YYYY-MM-DD) of the last digest.
+ * What the e-mail of the day says of the states at the end of a round: the state alerts that last
+ * (every day until they end), those that ended since the last e-mail (even raised in between), the
+ * events not said yet. Never a critical alert (sent on its own), nor one whose definition is
+ * disabled.
  */
-export function newErrorDecision(
-  definition: AlertDefinition,
-  sightings: NonNullable<AlertMeasures["AL51"]>,
-  lastDigestDay: string | null,
-  now: Date,
-): NewErrorDecision {
-  const windowHours =
-    thresholdNumber(definition.threshold, "digest_window_hours") ?? 24;
-  if (!definition.isActive) {
-    return {
-      immediate: null,
-      digestDue: false,
-      digestWindowHours: windowHours,
-    };
-  }
-  const burnInUntil = definition.threshold.burn_in_until;
-  const inBurnIn =
-    burnInUntil === null ||
-    burnInUntil === undefined ||
-    (typeof burnInUntil === "string" &&
-      !(Date.parse(burnInUntil) <= now.getTime()));
-  const newGroups = [...sightings.newGroups];
-  const regressions = [...sightings.regressions];
-  if (inBurnIn) {
-    return {
-      immediate:
-        newGroups.length + regressions.length > 0
-          ? { newGroups, regressions }
-          : null,
-      digestDue: false,
-      digestWindowHours: windowHours,
-    };
-  }
-  const hour = thresholdNumber(definition.threshold, "digest_hour_utc") ?? 7;
+export function digestItems(
+  states: readonly StoredAlertState[],
+  definitions: Readonly<Record<string, AlertDefinition | undefined>>,
+): DigestItem[] {
+  return states.flatMap((state): DigestItem[] => {
+    const definition = definitions[state.code];
+    if (
+      definition === undefined ||
+      !definition.isActive ||
+      CRITICAL_ALERT_CODES.has(state.code) ||
+      state.code === NEW_ERRORS_CODE
+    ) {
+      return [];
+    }
+    if (definition.nature === "evenement") {
+      return state.notifiedCount === 0
+        ? [{ kind: "occurred", state, definition }]
+        : [];
+    }
+    if (state.state === "open") {
+      return [{ kind: "ongoing", state, definition }];
+    }
+    const alreadySaid =
+      state.lastNotifiedAt !== null &&
+      state.resolvedAt !== null &&
+      Date.parse(state.lastNotifiedAt) >= Date.parse(state.resolvedAt);
+    return alreadySaid ? [] : [{ kind: "ended", state, definition }];
+  });
+}
+
+/** The state of an alert once the e-mail of the day has said it. */
+export function saidInDigest(
+  state: StoredAlertState,
+  at: string,
+): StoredAlertState {
   return {
-    immediate: regressions.length > 0 ? { newGroups: [], regressions } : null,
-    digestDue:
-      now.getUTCHours() >= hour &&
-      lastDigestDay !== now.toISOString().slice(0, 10),
-    digestWindowHours: windowHours,
+    ...state,
+    lastNotifiedAt: at,
+    notifiedCount: state.notifiedCount + 1,
   };
 }
 
@@ -972,4 +1018,46 @@ export function recipientsOf(
     addresses.push(...admins);
   }
   return [...new Set(addresses.map((address) => address.toLowerCase()))];
+}
+
+/** The recipients of the e-mail of the day who read the same alerts. */
+export type DigestAudience = {
+  recipients: string[];
+  items: DigestItem[];
+  includesNewErrors: boolean;
+};
+
+/**
+ * Each recipient reads in the e-mail of the day the alerts of their roles, and no other; those who
+ * read the same ones share an e-mail. `newErrors` is the definition of AL51 when it has something
+ * to say, else null.
+ */
+export function digestAudiences(
+  items: readonly DigestItem[],
+  newErrors: AlertDefinition | null,
+  onCall: readonly string[],
+  admins: readonly string[],
+): DigestAudience[] {
+  const reads = (definition: AlertDefinition, recipient: string) =>
+    recipientsOf(definition, onCall, admins).includes(recipient);
+  const everyone = new Set(
+    [
+      ...items.map((item) => item.definition),
+      ...(newErrors === null ? [] : [newErrors]),
+    ].flatMap((definition) => recipientsOf(definition, onCall, admins)),
+  );
+  const audiences = new Map<string, DigestAudience>();
+  for (const recipient of everyone) {
+    const own = items.map((item) => reads(item.definition, recipient));
+    const includesNewErrors = newErrors !== null && reads(newErrors, recipient);
+    const key = JSON.stringify([own, includesNewErrors]);
+    const audience = audiences.get(key) ?? {
+      recipients: [],
+      items: items.filter((_, index) => own[index]),
+      includesNewErrors,
+    };
+    audience.recipients.push(recipient);
+    audiences.set(key, audience);
+  }
+  return [...audiences.values()];
 }

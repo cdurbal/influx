@@ -510,10 +510,18 @@
           "backoffice_sign_in": "backoffice sign-in page",
           "api_health": "/health of the API (private network, checks the database)"
         },
+        "digest": {
+          "subject": "Technical digest of the day",
+          "heading": "INFLUXX technical digest",
+          "lead": "One e-mail a day for the alerts that are not critical. The platform, or a part of it, being unreachable is reported at once, separately.",
+          "ongoing": "Ongoing: {code} — {title}, since {openedAt, date, long} at {openedAt, time, medium} (UTC).",
+          "occurred": "Occurred: {code} — {title}, on {openedAt, date, long} at {openedAt, time, medium} (UTC).",
+          "ended": "Ended: {code} — {title}, from {openedAt, date, long} at {openedAt, time, medium} to {resolvedAt, date, long} at {resolvedAt, time, medium} (UTC).",
+          "newErrors": "{code} — {title}."
+        },
         "groups": {
           "newGroups": "New server error groups: {count}.",
           "regressions": "Regressions (fixed groups seen again): {count}.",
-          "digest": "Digest of the new server error groups of the last 24 hours: {count}.",
           "line": "{errorType} on {route} — group {id}, on {at, date, long} at {at, time, medium} (UTC)",
           "noRoute": "outside a request"
         },

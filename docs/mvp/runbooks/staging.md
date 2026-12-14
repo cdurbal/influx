@@ -271,7 +271,7 @@ Tout se fait par API, avec les clés de `staging` lues dans `.env.local`, sans a
    `GET /smtp/statistics/events`, et ne part qu'au renouvellement du quota (constaté le 2026-12-14
    entre 0 h 22 et 1 h 25, heure de Paris), code expiré. `GET /account` donne `plan[].credits` (0 = épuisé) ; le
    volume par `tag` des événements dit qui consomme. Constaté le 2026-12-13 : 387 envois sur 403
-   étaient des rappels d'AL63 (`15` RG165, rappels espacés depuis).
+   étaient des rappels d'AL63 (un seul e-mail par jour depuis D108, hors alertes critiques).
 
 `trial:record` ne sert plus à `staging` (les échanges réels s'y constatent) ; il reste pour
 `development`, sans `.env.local`.

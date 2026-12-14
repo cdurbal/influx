@@ -194,7 +194,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L3G-11 (L3G-T11): TM12.5 in base and on the routes, TM12.3, T14 around the identified view
   "db-tests/tm12-identified-view.test.ts": 5,
   "db-tests/tm3-backoffice-catalogue.test.ts": 37,
-  "db-tests/tm9-monitoring-loop.test.ts": 2,
+  "db-tests/tm9-monitoring-loop.test.ts": 4,
   "db-tests/tm9-ops-health-reads.test.ts": 14,
   "db-tests/tm9-ops-monitoring.test.ts": 66,
   "db-tests/verification-agent-opening.test.ts": 6,

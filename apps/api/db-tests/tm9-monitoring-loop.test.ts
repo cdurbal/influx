@@ -1,7 +1,7 @@
 // TM9 (J9 commit 8) — the active monitoring of D60 end to end on the local stack (02 §11.3, §20.5;
 // 15 RG165): the beat of the worker read by the api (AL50), the probe of the worker (AL49) with its
-// results written to ops, the states kept in base so that two instances send one e-mail, and the
-// "resolved" at the end. Real pools (influx_worker_login, influx_ops_login), the modules of
+// results written to ops, the states kept in base so that two instances send one e-mail, the
+// "resolved" at the end, and the single e-mail of the day of the other alerts (D108). Real pools (influx_worker_login, influx_ops_login), the modules of
 // src/domains/ops, a fake fetch for the targets and a fake sender: no network, no Brevo (16 RG148).
 // The functions of 0147 themselves are tm9-ops-monitoring.
 import { localRoleUrl, type LoginRole } from "@influx/test-kit/db";
@@ -187,5 +187,95 @@ describe("AL49: the probe of the worker (02 §20.5)", () => {
     await first.tick();
     expect(sentFor("AL49")).toHaveLength(2);
     expect(sentFor("AL49")[1]?.subject).toContain("rétabli");
+  });
+});
+
+describe("the e-mail of the day: every alert that is not critical (D108)", () => {
+  const digests = () =>
+    sent.filter((email) =>
+      email.subject.includes("Récapitulatif technique du jour"),
+    );
+
+  async function setDigestHour(hour: number): Promise<void> {
+    await superuser.begin(async (tx) => {
+      await tx`set local session_replication_role = replica`;
+      await tx`
+        update backoffice.alert_definitions
+           set threshold_value = jsonb_set(threshold_value, '{digest_hour_utc}', to_jsonb(${hour}::int))
+         where code = 'AL51'`;
+    });
+  }
+
+  // The hour is the base's own clock: due at any time of the day for these cases.
+  beforeEach(() => setDigestHour(0));
+  afterEach(() => setDigestHour(7));
+
+  async function openAlert(code: string, value: string): Promise<void> {
+    await superuser.begin(async (tx) => {
+      await tx`set local session_replication_role = replica`;
+      await tx`
+        insert into ops.alert_states
+          (scope, code, subject_key, state, opened_at, last_notified_at, notified_count, last_value)
+        values ('worker', ${code}, 'tm9', 'open', now() - interval '3 days',
+                now() - interval '40 minutes', 12, ${value}::text::jsonb)`;
+    });
+  }
+
+  function monitor(send: TransactionalSender) {
+    return createWorkerMonitor({
+      database: workerDatabase(),
+      probe: null,
+      sender: send,
+      onCallRecipients: ON_CALL,
+      instance: `tm9-${RUN}-digest`,
+      logger: quiet,
+      sleep: async () => undefined,
+    });
+  }
+
+  it("says in one e-mail what lasts and what ended, then nothing more that day", async () => {
+    // AL54 is not measured without a probe: it lasts. AL63 has no such execution: it ends.
+    await openAlert(
+      "AL54",
+      '{"target": "web_home_fr", "durationMs": 2600, "thresholdMs": 2000, "probes": 3}',
+    );
+    await openAlert(
+      "AL63",
+      '{"executionId": "tm9", "executedAt": "2026-10-20T08:00:00Z", "thresholdHours": 24}',
+    );
+    const worker = monitor(sender);
+    await worker.tick();
+    await worker.tick();
+    const own = digests().filter((email) => ON_CALL.includes(email.to));
+    expect(own).toHaveLength(1);
+    expect(own[0]?.text).toContain("En cours : AL54");
+    expect(own[0]?.text).toContain("Terminée : AL63");
+    expect(sentFor("AL54")).toEqual([]);
+    expect(sentFor("AL63")).toEqual([]);
+    const [lasting] = await superuser<{ count: number; fresh: boolean }[]>`
+      select notified_count as count, last_notified_at > now() - interval '5 minutes' as fresh
+        from ops.alert_states where code = 'AL54'`;
+    expect(lasting).toEqual({ count: 13, fresh: true });
+  });
+
+  it("makes it again at the next round when it reached nobody", async () => {
+    await openAlert(
+      "AL54",
+      '{"target": "web_home_fr", "durationMs": 2600, "thresholdMs": 2000, "probes": 3}',
+    );
+    let isDown = true;
+    const worker = monitor({
+      send: (email) =>
+        isDown
+          ? Promise.resolve({ status: "unavailable" })
+          : sender.send(email),
+    });
+    await worker.tick();
+    const [unsaid] = await superuser<{ count: number }[]>`
+      select notified_count as count from ops.alert_states where code = 'AL54'`;
+    expect(unsaid?.count).toBe(12);
+    isDown = false;
+    await worker.tick();
+    expect(digests().map((email) => email.to)).toContain(ON_CALL[0]);
   });
 });

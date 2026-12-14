@@ -9,8 +9,11 @@ import type {
   SendOutcome,
   TransactionalSender,
 } from "../../platform/brevo-transactional.ts";
+import type { RenderedInternalEmail } from "../../platform/internal-email.ts";
 import {
+  renderAlertDigestEmail,
   renderTechnicalAlertEmail,
+  type AlertDigestEmailInput,
   type TechnicalAlertEmailInput,
 } from "./technical-alert-email.ts";
 
@@ -36,20 +39,21 @@ export function technicalAlertIdempotencyKey(
   subjectKey: string,
   recipient: string,
 ): string {
+  return idempotencyKey(input.code, [
+    subjectKey,
+    input.openedAt.toISOString(),
+    input.kind,
+    String(input.sequence),
+    recipient,
+  ]);
+}
+
+function idempotencyKey(code: string, parts: readonly string[]): string {
   const digest = createHash("sha256")
-    .update(
-      [
-        input.code,
-        subjectKey,
-        input.openedAt.toISOString(),
-        input.kind,
-        String(input.sequence),
-        recipient,
-      ].join("\u0000"),
-    )
+    .update([code, ...parts].join("\u0000"))
     .digest("hex")
     .slice(0, 32);
-  return `internal.technical_alert:${input.code}:${digest}`;
+  return `internal.technical_alert:${code}:${digest}`;
 }
 
 const FAILURE_OF: Readonly<Record<"undeliverable" | "unavailable", string>> = {
@@ -67,21 +71,51 @@ export async function deliverTechnicalAlert(
   subjectKey: string,
   recipients: readonly string[],
 ): Promise<boolean> {
+  return sendToEach(
+    dependencies,
+    { code: input.code, kind: input.kind },
+    () => renderTechnicalAlertEmail(input),
+    (recipient) => technicalAlertIdempotencyKey(input, subjectKey, recipient),
+    recipients,
+  );
+}
+
+/**
+ * Sends the e-mail of the day (D108) to recipients who read the same alerts. `day` is its UTC day:
+ * one e-mail per recipient and per day, whatever the number of attempts.
+ */
+export async function deliverAlertDigest(
+  dependencies: AlertDeliveryDependencies,
+  input: AlertDigestEmailInput,
+  day: string,
+  recipients: readonly string[],
+): Promise<boolean> {
+  return sendToEach(
+    dependencies,
+    { code: "digest", kind: "daily" },
+    () => renderAlertDigestEmail(input),
+    (recipient) => idempotencyKey("digest", [day, recipient]),
+    recipients,
+  );
+}
+
+/** One call per recipient, all at once; true when at least one was accepted. */
+async function sendToEach(
+  dependencies: AlertDeliveryDependencies,
+  subject: { code: string; kind: string },
+  render: () => RenderedInternalEmail,
+  keyOf: (recipient: string) => string,
+  recipients: readonly string[],
+): Promise<boolean> {
   if (recipients.length === 0) {
-    dependencies.logger.warn(
-      { code: input.code, kind: input.kind },
-      "ops.alert.no_recipient",
-    );
+    dependencies.logger.warn(subject, "ops.alert.no_recipient");
     return false;
   }
-  let email: ReturnType<typeof renderTechnicalAlertEmail>;
+  let email: RenderedInternalEmail;
   try {
-    email = renderTechnicalAlertEmail(input);
+    email = render();
   } catch {
-    dependencies.logger.warn(
-      { code: input.code, kind: input.kind },
-      "ops.alert.render_failed",
-    );
+    dependencies.logger.warn(subject, "ops.alert.render_failed");
     return false;
   }
   const settled = await Promise.allSettled(
@@ -89,7 +123,7 @@ export async function deliverTechnicalAlert(
       dependencies.sender.send({
         template: "internal.technical_alert",
         to,
-        idempotencyKey: technicalAlertIdempotencyKey(input, subjectKey, to),
+        idempotencyKey: keyOf(to),
         ...email,
       }),
     ),
@@ -108,8 +142,7 @@ export async function deliverTechnicalAlert(
     }
   }
   const line = {
-    code: input.code,
-    kind: input.kind,
+    ...subject,
     recipients: recipients.length,
     accepted,
     ...(accepted < recipients.length ? { failureCodes } : {}),

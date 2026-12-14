@@ -6,14 +6,21 @@ import { describe, expect, it, vi } from "vitest";
 import english from "../src/locales/en/email.json" with { type: "json" };
 import french from "../src/locales/fr/email.json" with { type: "json" };
 import {
+  deliverAlertDigest,
   deliverTechnicalAlert,
   technicalAlertIdempotencyKey,
 } from "../src/domains/ops/alert-delivery.ts";
 import {
+  renderAlertDigestEmail,
   renderTechnicalAlertEmail,
   TECHNICAL_ALERT_CODES,
+  type AlertDigestEmailInput,
   type TechnicalAlertEmailInput,
 } from "../src/domains/ops/technical-alert-email.ts";
+import type {
+  DigestItem,
+  DigestItemKind,
+} from "../src/domains/ops/technical-alerts.ts";
 import type { TransactionalEmail } from "../src/platform/brevo-transactional.ts";
 
 const OPENED = new Date("2026-10-22T07:58:00Z");
@@ -186,34 +193,6 @@ describe("15 RG165: content of internal.technical_alert", () => {
     expect(resolved.text).not.toContain("redémarrer");
   });
 
-  it("lists the groups of AL51, with their route model and identifier only", () => {
-    const { text } = renderTechnicalAlertEmail({
-      ...input("AL51"),
-      groups: {
-        newGroups: [
-          {
-            id: "g-1",
-            errorType: "TypeError",
-            route: "/v1/signup",
-            at: "2026-10-22T08:27:00Z",
-          },
-        ],
-        regressions: [
-          {
-            id: "g-2",
-            errorType: "RangeError",
-            route: null,
-            at: "2026-10-22T08:27:30Z",
-          },
-        ],
-        digest: false,
-      },
-    });
-    expect(text).toContain("Nouveaux groupes d'erreurs serveur : 1.");
-    expect(text).toContain("TypeError sur /v1/signup — groupe g-1");
-    expect(text).toContain("RangeError on outside a request — group g-2");
-  });
-
   it("holds no address, no link and no image (02 §20.8)", () => {
     for (const code of Object.keys(SAMPLE_VALUES)) {
       const { subject, text, html } = renderTechnicalAlertEmail(input(code));
@@ -223,6 +202,126 @@ describe("15 RG165: content of internal.technical_alert", () => {
         expect(part).not.toContain("<img");
       }
     }
+  });
+});
+
+function digestItem(code: string, kind: DigestItemKind): DigestItem {
+  return {
+    kind,
+    state: {
+      code,
+      subjectKey: "",
+      state: kind === "ended" ? "resolved" : "open",
+      openedAt: OPENED.toISOString(),
+      lastNotifiedAt: null,
+      notifiedCount: 0,
+      resolvedAt: kind === "ended" ? OBSERVED.toISOString() : null,
+      lastValue: SAMPLE_VALUES[code] ?? {},
+    },
+    definition: {
+      nature: kind === "occurred" ? "evenement" : "etat",
+      threshold: {},
+      recipientRoles: ["on_call"],
+      isActive: true,
+    },
+  };
+}
+
+const DIGEST: AlertDigestEmailInput = {
+  observedAt: OBSERVED,
+  items: [
+    digestItem("AL54", "ended"),
+    digestItem("AL62", "occurred"),
+    digestItem("AL52", "ongoing"),
+  ],
+  newErrors: {
+    newGroups: [
+      {
+        id: "g-1",
+        errorType: "TypeError",
+        route: "/v1/signup",
+        at: "2026-10-22T08:27:00Z",
+      },
+    ],
+    regressions: [
+      {
+        id: "g-2",
+        errorType: "RangeError",
+        route: null,
+        at: "2026-10-22T08:27:30Z",
+      },
+    ],
+  },
+};
+
+describe("the e-mail of the day (D108)", () => {
+  it("says what lasts, then what happened, then what ended, in both languages", () => {
+    const { subject, text: raw } = renderAlertDigestEmail(DIGEST);
+    const text = plain(raw);
+    expect(subject).toBe(
+      "INFLUXX — Récapitulatif technique du jour / Technical digest of the day",
+    );
+    const [ongoing, occurred, ended] = [
+      "En cours : AL52 — Taux d'erreurs serveur, depuis le 22 octobre 2026 à 07:58:00 (UTC). 4 réponses 5xx sur 200",
+      "Survenue : AL62 — Webhook Brevo hors plages",
+      "Terminée : AL54 — Lenteur des pages, du 22 octobre 2026 à 07:58:00 au 22 octobre 2026 à 08:28:00 (UTC).",
+    ].map((line) => text.indexOf(line));
+    expect(ongoing).toBeGreaterThan(0);
+    expect(occurred).toBeGreaterThan(ongoing ?? 0);
+    expect(ended).toBeGreaterThan(occurred ?? 0);
+    expect(text).toContain("Ongoing: AL52 — Server error rate");
+    expect(text).not.toMatch(/\{\w+/);
+  });
+
+  it("lists the new errors, with their route model and identifier only", () => {
+    const { text } = renderAlertDigestEmail(DIGEST);
+    expect(text).toContain("Nouveaux groupes d'erreurs serveur : 1.");
+    expect(text).toContain("TypeError sur /v1/signup — groupe g-1");
+    expect(text).toContain("RangeError on outside a request — group g-2");
+    expect(
+      renderAlertDigestEmail({ ...DIGEST, newErrors: null }).text,
+    ).not.toContain("AL51");
+  });
+
+  it("renders every alert, and holds no address, no link and no image (02 §20.8)", () => {
+    const items = Object.keys(SAMPLE_VALUES)
+      .filter((code) => code !== "AL51")
+      .map((code) => digestItem(code, "ongoing"));
+    const { subject, text, html } = renderAlertDigestEmail({
+      ...DIGEST,
+      items,
+    });
+    for (const part of [subject, text, html]) {
+      expect(part).not.toMatch(/\{\w+/);
+      expect(part).not.toContain("@");
+      expect(part).not.toMatch(/https?:\/\//);
+      expect(part).not.toContain("<img");
+    }
+  });
+
+  it("goes once per recipient and per day, under the same key at each attempt", async () => {
+    const keys: string[] = [];
+    const deliver = (day: string) =>
+      deliverAlertDigest(
+        {
+          sender: {
+            send: async (email) => {
+              keys.push(email.idempotencyKey);
+              return { status: "unavailable" };
+            },
+          },
+          logger: { info: vi.fn(), warn: vi.fn() },
+        },
+        DIGEST,
+        day,
+        ["ops@influxx-app.com"],
+      );
+    expect(await deliver("2026-10-22")).toBe(false);
+    await deliver("2026-10-22");
+    await deliver("2026-10-23");
+    expect(keys[0]).toMatch(/^internal\.technical_alert:digest:[0-9a-f]{32}$/);
+    expect(keys[1]).toBe(keys[0]);
+    expect(keys[2]).not.toBe(keys[0]);
   });
 });
 

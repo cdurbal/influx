@@ -83,31 +83,31 @@
 | 1979 | 30 | ↳ 18.14 Ce que cet addendum demande aux autres agents | RG60 |
 | 2009 | 10 | ↳ Sources (vérifiées le 2026-09-19) |  |
 | 2019 | 24 | 19. Addendum du 2026-09-24 — D57 : sauvegarde et restauration |  |
-| 2043 | 329 | 20. Addendum du 2026-09-24 — D60 : surveillance de production, entièrement interne | RG98–RG165 |
+| 2043 | 334 | 20. Addendum du 2026-09-24 — D60 : surveillance de production, entièrement interne | RG98–RG165 |
 | 2060 | 11 | ↳ 20.1 Le besoin, en deux questions |  |
 | 2071 | 19 | ↳ 20.2 Ce qui existe déjà, et ce qui manque | RG98–RG126 |
 | 2090 | 17 | ↳ 20.3 Options |  |
 | 2107 | 14 | ↳ 20.4 Décision : six pièces, toutes internes |  |
-| 2121 | 96 | ↳ 20.5 Comment chaque pièce fonctionne | RG165 |
-| 2217 | 35 | ↳ 20.6 Signaux et seuils d'alerte | RG160 |
-| 2252 | 22 | ↳ 20.7 La période de rodage — « surtout au début » |  |
-| 2274 | 26 | ↳ 20.8 Ce qui n'entre jamais dans un journal ni dans le schéma `ops` |  |
-| 2300 | 12 | ↳ 20.9 Ce que la décision ne couvre pas — risque accepté par le fondateur |  |
-| 2312 | 31 | ↳ 20.10 Conséquences |  |
-| 2343 | 9 | ↳ 20.11 Points à faire valider par le fondateur |  |
-| 2352 | 13 | ↳ 20.12 Ce que cet addendum demande aux autres agents |  |
-| 2365 | 7 | ↳ Sources (vérifiées le 2026-09-24) |  |
-| 2372 | 410 | 21. Addendum du 2026-10-28 — D73 : charte KEO, mécanique technique (tokens, polices, gabarits) | RG7–RG107 |
-| 2385 | 7 | ↳ 21.1 Vocabulaire |  |
-| 2392 | 33 | ↳ 21.2 Frontière |  |
-| 2425 | 125 | ↳ 21.3 Tokens : un fichier, deux chartes, un attribut |  |
-| 2550 | 44 | ↳ 21.4 Polices |  |
-| 2594 | 121 | ↳ 21.5 Gabarits de page | RG28–RG107 |
-| 2715 | 23 | ↳ 21.6 Gardes et tests |  |
-| 2738 | 7 | ↳ 21.7 Découpage |  |
-| 2745 | 20 | ↳ 21.8 Risques et réversibilité | RG7 |
-| 2765 | 11 | ↳ 21.9 Ce que cet addendum demande aux autres agents |  |
-| 2776 | 6 | ↳ Sources (vérifiées le 2026-10-28) |  |
+| 2121 | 97 | ↳ 20.5 Comment chaque pièce fonctionne | RG165 |
+| 2218 | 38 | ↳ 20.6 Signaux et seuils d'alerte | RG160 |
+| 2256 | 23 | ↳ 20.7 La période de rodage — « surtout au début » |  |
+| 2279 | 26 | ↳ 20.8 Ce qui n'entre jamais dans un journal ni dans le schéma `ops` |  |
+| 2305 | 12 | ↳ 20.9 Ce que la décision ne couvre pas — risque accepté par le fondateur |  |
+| 2317 | 31 | ↳ 20.10 Conséquences |  |
+| 2348 | 9 | ↳ 20.11 Points à faire valider par le fondateur |  |
+| 2357 | 13 | ↳ 20.12 Ce que cet addendum demande aux autres agents |  |
+| 2370 | 7 | ↳ Sources (vérifiées le 2026-09-24) |  |
+| 2377 | 410 | 21. Addendum du 2026-10-28 — D73 : charte KEO, mécanique technique (tokens, polices, gabarits) | RG7–RG107 |
+| 2390 | 7 | ↳ 21.1 Vocabulaire |  |
+| 2397 | 33 | ↳ 21.2 Frontière |  |
+| 2430 | 125 | ↳ 21.3 Tokens : un fichier, deux chartes, un attribut |  |
+| 2555 | 44 | ↳ 21.4 Polices |  |
+| 2599 | 121 | ↳ 21.5 Gabarits de page | RG28–RG107 |
+| 2720 | 23 | ↳ 21.6 Gardes et tests |  |
+| 2743 | 7 | ↳ 21.7 Découpage |  |
+| 2750 | 20 | ↳ 21.8 Risques et réversibilité | RG7 |
+| 2770 | 11 | ↳ 21.9 Ce que cet addendum demande aux autres agents |  |
+| 2781 | 6 | ↳ Sources (vérifiées le 2026-10-28) |  |
 
 ## 03-matrice-des-droits-et-rls.md (~71k tokens)
 
