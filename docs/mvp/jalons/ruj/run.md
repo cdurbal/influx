@@ -2,7 +2,7 @@
 | # | Fichier | Type | Modèle | Effort | Agent | État | Note |
 |---|---|---|---|---|---|---|---|
 | F0 | F0.md | fondateur | — | — | fondateur | fait | 2026-12-14 : onze réponses, toutes « recommandées » ; la maquette fait foi ailleurs ; dialogue « pas moi » à relire en F1a |
-| P | P.md | arbitrage | sonnet | high | product-owner | à faire | |
+| P | P.md | arbitrage | sonnet | high | product-owner | fait | 24/24 dans modele-po.md ; heure « 09 h 41 » partout ; g s, g a ; table champ → motifs fermée ; aucune ligne fondateur |
 | A | A.md | arbitrage | opus | xhigh | architecte | à faire | |
 | B | B.md | arbitrage | sonnet | high | expert-ux | à faire | |
 | S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | à faire | |
