@@ -148,16 +148,17 @@ Une question à deux arbitres compte pour chacun.
 ## 5. Réponses écrites du jalon RUC (2026-11-28)
 
 Écrans du backoffice touchés par RUC. *A*, *B* : `archives/jalons/ruc/modele-archi.md`, `modele-ux.md`. « Maquette » = maquette
-appliquée ; « en vigueur » = règle ou comportement actuel gardé ; « RUJ », « RUK » = contenu d'écran hors RUC, répondu
-à la tâche de spécifications du jalon, existant gardé d'ici là.
+appliquée ; « en vigueur » = règle ou comportement actuel gardé ; « RUK » = contenu d'écran hors RUC, répondu
+à la tâche de spécifications du jalon, existant gardé d'ici là. Les questions renvoyées à RUJ sont répondues (D109,
+2026-12-14 ; « P », « S » : `jalons/ruj/modele-po.md`, `modele-secu.md`).
 
 | Questions | Réponse |
 |---|---|
-| E04-Q03 | Maquette : surtitres des files servies (B §4.3) ; catalogue de `17b` §1.3 à RUJ |
+| E04-Q03 | Maquette : surtitres des files servies (B §4.3) ; catalogue de `17b` §1.3 amendé (D109) |
 | E04-Q06 | En vigueur (CA63) : entrées réservées masquées au commercial |
 | E04-Q09 | Rouge (F0 Q2, D91) |
-| E04-Q12 à Q15, Q17 | RUJ (tableau de bord) |
-| E04-Q16 | RUC n'ajoute aucune heure ; format en vigueur, RUJ |
+| E04-Q12 à Q15, Q17 | D109 (P §1) : revue repliée en bas, ligne SÉCU, « autres pays » ; « vide » seul ; délai commun, sinon exceptions nommées ; fond qui s'estompe et arrivée des volets ; nom de file seul lien |
+| E04-Q16 | D109 (P) : « 09 h 41 » partout au backoffice, formateur unique |
 | E04-Q18, Q19 | B §4.5, §4.6 |
 | E04-Q01, Q02, Q04, Q05, Q07, Q08 (bloquantes, coquille) | Compteurs absents et identité en vigueur (`me` : e-mail, rôle) jusqu'à RUD (A §7) ; D74 gardée (B §4.4) ; liste horizontale (B §4.7) ; `g` puis 1 à 7 (A §7) |
 | E19-Q03, Q05, Q06, Q07, Q10 | B §7 |
@@ -165,12 +166,12 @@ appliquée ; « en vigueur » = règle ou comportement actuel gardé ; « RUJ »
 | E19-Q09 | Taille inconnue : `wait`, aucune page rendue (A §6) |
 | E19-Q01, Q02 | D87, D88 (RU-20 ; A §0.1, §6) |
 | E05-Q04 | En vigueur : les 8 motifs et le message servis (`15` RG66) |
-| E05-Q06 | RU-23 (D87), appliquée à RUJ |
-| E05-Q08, Q10, Q14, Q15 | RUJ |
+| E05-Q06 | RU-23 (D87), appliquée : site web avec couche « interne » (D109) |
+| E05-Q08, Q10, Q14, Q15 | D109 (P) : événements servis seulement ; réseaux et formats en deux propriétés ; phrase de la maquette sans identifiant interne ; « Refuser » du volet en bouton principal vert |
 | E05-Q09 | En vigueur : verrou inchangé (fiche RUC, invariant 7) |
 | E05-Q12, Q13, Q17 | B §5.6 (Q12), §4 (Q13, Q17) |
 | E05c-Q02 | B §5.7 |
-| E05c-Q04, Q05, Q10 | RUJ |
+| E05c-Q04, Q05, Q10 | D109 : « À contrôler » réservé à la file 1 ; « Fiche du compte » gardée, lue sous ses droits et son journal (S §7) ; « Échéance » partout, hors délai rouge et en mots |
 | E05c-Q06, Q09 | En vigueur : conflit et levée inchangés |
 | E05c-Q07 | En vigueur : ordre et focus actuels du panneau de sortie (B §5.7) |
 | E06-Q10 à Q12, Q14 à Q18 ; E17-Q05, Q08, Q10 à Q13 | RUK (RUC livre C61 sans migrer de fiche) |
@@ -180,7 +181,7 @@ appliquée ; « en vigueur » = règle ou comportement actuel gardé ; « RUJ »
 | E16-Q12 | Maquette : aucune vue en onglets |
 | E16-Q14 | RU-03, RU-11, RU-12 (D88) |
 | E16-Q16 | En vigueur (RU-26) : le lien actuel vers le profil des visuels reste, au-dessus du lien étiré |
-| E16-Q04, Q05, Q07, Q10, Q11, Q13, Q15 | RUJ ; pied : « Page n » sans total servi (B §2.3) |
+| E16-Q04, Q05, Q07, Q10, Q11, Q13, Q15 | D109 (P §2) : durée seule ; « La dernière a été traitée il y a {durée}. » ; « Chercher » masqué visuellement ; pied « Page n » sans total ; état écrit, cause courte pour un cas normal ; donnée fictive ignorée ; jamais le terme cherché |
 
 ## 6. Réponses écrites du jalon RUD (2026-11-30)
 

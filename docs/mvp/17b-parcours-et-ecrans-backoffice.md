@@ -151,6 +151,10 @@ FILES                                    en attente · plus ancienne · hors dé
 > déjà pris par `data_subject_requests`. Ce document lui attribue le **16** et le signale à
 > `product-owner`.
 
+*Amendé par `RUJ-00` (D109, 2026-12-14)* : la colonne et le tableau de bord portent les surtitres de la maquette, qui
+remplacent les cinq intitulés ci-dessus : **Profils et visuels**, **Vérifications**, **Campagnes et sélections**,
+**Fonctionnement**, **Obligations et contrôles**. Une file future prend son groupe à sa livraison.
+
 ### 1.4 Ce qui est visible en permanence
 
 Une bande de tête fixe, `z-(--z-header)`, jamais masquée par le défilement, jamais recouverte. Elle
@@ -304,6 +308,15 @@ Poste de travail 1440 (conçu à 1280 et 1440 ; identique de 1024 à 1279)
 | Clavier | Lien d'évitement → bande → rail → contenu. `g` puis 1…7 garde **le numéro de §1.2** même quand des entrées sont masquées (`g` puis 3 = Comptes, toujours) ; un numéro sans entrée ne fait rien. Focus au `h1` après navigation. Les blocs du tableau de bord se rejoignent par `b` puis n (§1.6, §4.11 ; arbitrage du 2026-10-28). *(RUC)* `g` n'est jamais lu depuis un champ ; `⌘K` n'est ni câblé ni affiché avant la recherche globale (§1.5, D74) ; le fil d'Ariane est un `ol` sans `<nav>`, absent du tableau de bord |
 | Un seul `<nav>` | Un seul élément `<nav>` « Navigation principale », rendu une fois et restylé par le CSS : rail à partir de `lg`, liste horizontale de 768 à 1 023 px (`02` §21.5). Ni détection de largeur en JavaScript pour la navigation (seule exception du backoffice : RU-20, ci-dessous), ni second `<nav>` masqué. Les sous-entrées vivent dans ce même `<nav>` (D74) |
 
+*Amendé par `RUJ-00` (D109, 2026-12-14)* : « Files » est **dépliée sur le tableau de bord**, avec ses compteurs (D74
+amendée pour cette seule page). Le rail lit `GET /v1/bo/queues/overview` à chaque changement de chemin, après une
+décision et au geste « Actualiser », sans minuterie ; en cas d'échec il est rendu sans nombre. « Échecs de
+synchronisation » (groupe Fonctionnement, provisoire jusqu'à RUK : `/inscrits?syncState=failed`) et « Actions à
+valider » (Obligations et contrôles, administrateur seulement) sont des sous-entrées de Files. Clavier : `g` puis une
+**lettre** (`g t`, `g f`, `g c`, `g s`, `g a`), plus aucun chiffre ; un seul bouton et un seul dialogue de raccourcis.
+Le fil d'Ariane gagne un troisième niveau : le nom de l'entrée sur une décision (sinon « Entrée sans nom »), « Version
+soumise » sur la page de marque soumise.
+
 **Entrées visibles au 2026-10-28.** Une entrée apparaît avec son premier écran et ne disparaît plus ;
 le gabarit est conçu et testé pour les sept (arbitrage `chef-de-projet` du 2026-10-28).
 
@@ -371,6 +384,9 @@ Téléphone : écran ci-dessus.
 > rend les raccourcis clavier apprenables : un agent qui a appris une file les a toutes apprises.
 > Une file qui a besoin d'un gabarit à elle est une file mal spécifiée.
 
+*Amendé par `RUJ-00` (D109, 2026-12-14)* : l'heure s'écrit « 09 h 41 » partout au backoffice, par un formateur
+unique (« 22/11/2026 à 09 h 41 »), sans année là où la maquette le montre.
+
 ### 2.1 Les quatre temps d'une file
 
 ```
@@ -388,6 +404,9 @@ Chaque temps a une règle non négociable :
 | ② Ouverture | **Ouvrir = prendre en charge.** Aucun clic « prendre en charge » préalable | `15` RG27 C1, `13` RG27 |
 | ③ Décision | **Deux issues, jamais trois.** Motif typé obligatoire, message au membre **montré avant** | `15` RG27 C6, RG7 |
 | ④ Sortie | **Aucune sortie silencieuse.** L'entrée suivante s'ouvre, et se prend en charge à son tour | `15` RG27 C7 |
+
+*Amendé par `RUJ-00` (D109, 2026-12-14)* : la ligne ④ devient « volet « Entrée suivante » et « Revenir à la file » ; rien ne
+s'ouvre ni ne se prend seul ».
 
 ### 2.2 Écran ① — la liste (gabarit, largeur dense)
 
@@ -425,6 +444,15 @@ Chaque temps a une règle non négociable :
 | **Pagination** | **Plafonnée côté serveur, défilement infini interdit** (`15` RG34, CA18). Le pied affiche « page 1/1 », jamais « charger plus » |
 | **L'URL porte tri, filtres et page** | `15` RG121 — et **aucune donnée personnelle** : des codes et des identifiants |
 | **Sélection multiple** | Affichée **uniquement** sur les files à action de masse (3, 12, 16). Sur `introductions`, aucune case à cocher n'existe : l'action de masse y est **interdite** (`13` RG50, `15` CA61) |
+
+*Amendé par `RUJ-00` (D109, 2026-12-14)* : un seul tableau par file, à la forme de `proto-bo-listes` ; la « colonne 1,
+l'état » disparaît (icônes dans « Échéance » et « Verrou », « Ouvrir » est le lien). La première colonne est un lien
+étiré et porte, sous ou à côté du nom, l'alerte et l'« ancienneté au-delà du seuil » en mots ; « Échéance » est en
+deuxième, « Responsable » et « Verrou » en dernier. L'échéance est une durée seule (« dans 2 h 56 », « hors délai ·
+49 min »), sans date ni infobulle ; `aria-sort` gardé, « ▲ » retiré. Filtres en pastilles (« Réinitialiser » dès qu'un
+filtre est actif, « Chercher » masqué visuellement, Entrée lance) ; pied « Page n », sans total servi. File vide :
+« Aucune entrée à traiter. », puis « La dernière a été traitée il y a {durée}. » quand elle est servie. Colonnes par
+file : §2.7.
 
 ### 2.3 Les deux états vides, et pourquoi ils ne se ressemblent pas
 
@@ -495,6 +523,26 @@ Sous 1 024 px, le lien « Aller à la décision » (44 px, vers `#decision-panel
 seulement si la colonne porte les issues** ; la colonne suit alors le dossier. Sinon, c'est le cas de tout RUC, il n'y
 a pas de lien et la colonne précède le dossier.
 
+*Amendé par `RUJ-00` (D109, 2026-12-14)* : « Consultation enregistrée » est retirée là où le chapeau de la vue identifiée
+le dit déjà. Ordre du dossier E05.1 : « À savoir », « À contrôler », « Ce qu'elle recherche », « Entreprise et
+conditions », « Compte », « Interlocuteur », « Historique » ; la décision est en colonne. Une ligne « À contrôler »
+s'ajoute quand le champ est en révision pour « Site web » (couche « interne ») et « Fonction de l'interlocuteur », et
+« Accroche » précède « Présentation » dès qu'elle est remplie ou modifiée. L'invariant 1 admet une exception : la
+**version soumise** de la page de marque s'ouvre dans un nouvel onglet, sans prise en charge ni lecture nouvelle.
+
+Champs de la file 1 et motifs proposés (table fermée, en questions, jamais un verdict ; titre au singulier pour une
+seule). La liste du refus propose toujours les 8 motifs ; `other` n'est attaché à aucun champ.
+
+| Champ | Questions affichées | Codes servis |
+|---|---|---|
+| Nom commercial | Nom commercial trompeur ? Doublon d'une marque inscrite ? | `misleading_brand_name`, `duplicate_brand` |
+| Logo | Logo non conforme ? | `logo_non_compliant` |
+| Accroche | Coordonnée directe ? Contenu illicite ? | `contact_in_public_field`, `illicit_content` |
+| Présentation | Présentation trop courte ou incompréhensible ? Coordonnée directe ? Contenu illicite ? | `presentation_insufficient`, `contact_in_public_field`, `illicit_content` |
+| Secteur principal | Secteur manifestement incohérent ? | `sector_inconsistent` |
+| Site web | Doublon d'une marque inscrite ? | `duplicate_brand` |
+| Fonction de l'interlocuteur | aucune (colonne vide) | — |
+
 **Les cinq invariants du gabarit de décision, quelle que soit la file :**
 
 1. **Tout ce qu'il faut pour décider est là.** Aucun renvoi vers un autre écran, aucune ouverture
@@ -521,6 +569,12 @@ automatiquement et se prend en charge. Un bandeau de confirmation reste 6 second
 
 Si la file est vide après la décision, l'état vide de §2.3 s'affiche avec le compte de la journée.
 
+*Amendé par `RUJ-00` (D109, 2026-12-14)* : **remplace ce §2.6.** La vue reste affichée et la colonne passe au volet
+« décidé » : confirmation, « Entrée suivante : {nom} » (focalisée ; « Entrée suivante » sans libellé servi) et
+« Revenir à la file ». L'entrée suivante ne s'ouvre et ne se prend en charge **qu'au clic**. « Annuler
+l'enchaînement » disparaît. Second avis et réexamen : même volet, avec la phrase de l'acte. Dernière entrée : la
+phrase et le retour seuls.
+
 ### 2.7 Le catalogue des 16 files, en tableau d'écran
 
 Colonnes : ce que ce document fixe (colonnes visibles, filtres propres, actions). Les délais, motifs
@@ -544,6 +598,23 @@ et messages restent la propriété du document cité dans `15` RG29.
 | 14 | Demandes de données personnelles | Type · canal · date de réception · **⟨J-n⟩ avant échéance légale** · étape (1/7) | Type · canal · étape · échéance | Clore avec issue typée (`15` RG77) | Non |
 | 15 | Actions en attente de seconde validation | Action · demandeur · **compte à rebours d'expiration 24 h** · portée | Type d'action · demandeur | Confirmer · Abandonner | Non |
 | 16 | **Échecs d'envoi d'e-mails** | Envoi ou transactionnel · **cause en clair** · destinataires en échec · **⚑ AL10 si preuve de mise en relation** | Nature · cause · envoi | Rejouer · Classer | **Oui** — **200 max**, idempotent (`15` RG125, RG130) |
+
+*Amendé par `RUJ-00` (D109, 2026-12-14)* : colonnes des listes livrées. « 1re colonne » est suivie de « Échéance », puis
+des colonnes ci-dessous, puis de « Responsable » et « Verrou ». Les filtres communs sont ceux que chaque file a
+aujourd'hui (la file 9 n'a ni « Alerte » ni « Responsable »). Files 4 à 6 : tri servi par défaut (ancienneté), hors
+délai donc en tête, dit par la ligne de nombre.
+
+| File | 1re colonne (sous le nom) | Entre Échéance et Responsable | Filtres propres |
+|---|---|---|---|
+| 1 | Marque (alerte ; raison sociale si servie) | Origine (champs modifiés), Pays, Complétude | Origine, Pays |
+| 2 | Alias (alerte) | Origine (champs modifiés), Pays, Réseaux, Complétude, Badges | Origine, Pays, Réseau, Badge |
+| 3 | Alias (alerte ; second lien « Ses visuels ») | Type, Déposé le, Visuels du profil | Profil, Type |
+| 4 créateurs | Créateur (alerte, réexamen) | Niveau, Réseau, Pays, Déposée le, Ouverte par, Ancienneté | Tri, À réexaminer, Niveau, Réseau |
+| 4 marques | Marque (alerte, réexamen) | Pays, Déposée le, Ouverte par, Ancienneté | Tri, À réexaminer |
+| 5 | Créateur | Décision contestée, Niveau, Réseau, Pays, Motif du membre, Déposée le, Ancienneté | Tri, Niveau, Réseau, Décision |
+| 6 | Créateur | Réseau, Pays, Modifications, Ouverte le, Dernière modification, Ancienneté | Tri, Réseau |
+| 7 | Titre (alerte) | Marque, Catégorie, Examen | aucun |
+| 9 | Marque | Campagne d'origine, Langue | aucun |
 
 **Trois particularités d'écran, à ne pas « corriger » par mégarde** (`15` RG37, RG30) :
 
@@ -1859,7 +1930,22 @@ Définition : `05` RG141 et RG145 ; vocabulaire : `05` RG144. Code d'alerte à i
 | Clé | Libellé |
 |---|---|
 | `bo.alert.newBrowser.title` | Connexion au backoffice depuis un nouveau navigateur |
-| `bo.alert.newBrowser.body` | {agentName} s'est connecté le {signedInAt, date, long} à {signedInAt, time, short} depuis {browser}, un navigateur jamais utilisé sur ce compte au cours des 30 derniers jours. Aucune mesure automatique n'a été prise. Vérifiez auprès de la personne ; si ce n'est pas elle, révoquez ses sessions et réinitialisez son second facteur. |
+| `bo.alert.newBrowser.body` | Connexion de {agentName} depuis un nouveau navigateur ({browser}). |
+
+*Amendé par `RUJ-00` (D109, 2026-12-14)* : la ligne « SÉCU » porte la phrase ci-dessus et le lien « Ce n'était pas moi »,
+qui ouvre un dialogue (titre = le lien ; « Fermer » focalisé, focus rendu). La fin de l'ancien texte (« révoquez ses
+sessions… second facteur ») prescrivait des gestes absents : elle part.
+
+| Élément | Texte |
+|---|---|
+| Chapeau | {nom} s’est connecté le {date} à {heure} depuis {navigateur}, un navigateur jamais utilisé sur ce compte au cours des 30 derniers jours. Aucune mesure automatique n’a été prise. |
+| Étape 1 | S’il ne s’agit pas de votre compte, vérifiez auprès de son titulaire, par téléphone ou en visioconférence, jamais par e-mail seul. |
+| Étape 2 | Si la connexion ne vient pas du titulaire, ou s’il reste injoignable, demandez sans attendre au fondateur de désactiver le compte : toutes ses sessions sont alors refusées. |
+| Étape 3 | Vous déconnecter ne ferme que votre propre session, jamais celle de l’autre navigateur. |
+
+Désactivation : `runbooks/production.md` §10. Ni appel, ni route, ni journal. {nom} : prénom servi ; {navigateur} :
+résumé servi ; jamais d'adresse IP, de pays, de lieu ni « suspecte » (`05` RG144) ; rien d'automatique (RG145). Le
+dialogue ne sert qu'aux administrateurs, seuls destinataires de l'alerte.
 
 ---
 
@@ -2020,6 +2106,13 @@ risque visé est concret : un commercial qui partage son écran avec une marque.
 Le glyphe du chapeau est ⬥, jamais l'œil des maquettes (qui dit « consultation enregistrée »). Le violet n'a aucun
 autre emploi : ni action, ni succès, ni alerte, ni rail, ni `apps/web`.
 
+*Amendé par `RUJ-00` (D109, 2026-12-14)* : le cadre (forme `block`) entoure tout bloc qui porte un identifiant de personne
+ou de compte (nom, `@`, URL de profil, contact, raison sociale, immatriculation) ou un chiffre exact : E05.1
+Interlocuteur ; E05.2 Réseaux et chiffres ; E05.5 Demande, Pièces, Ce que je constate, Écarts ; E05.6 Demande, Ce que
+je constate ; E05.7 Contestation, Décision contestée, Pièces du refus ; E05.8 Changement, Badges. E05.3, E05.4 et
+E05.9 : aucun. Chapeau « Vue identifiée · lecture enregistrée à {heure} » (heure servie de l'ouverture), visible sans
+geste ; lectures journalisées inchangées.
+
 ### 4.10 Affichage d'un montant (`BoAmount`)
 
 | Règle | Détail |
@@ -2054,6 +2147,9 @@ les rend utiles. Ce document en ajoute trois, de navigation seulement, sans effe
 
 **Aucun raccourci ne déclenche une action irréversible sans confirmation** (`15` RG115). `‹?›`
 affiche un panneau listant les raccourcis **du contexte courant**, pas une liste générique.
+
+*Amendé par `RUJ-00` (D109, 2026-12-14)* : la ligne `g` puis `1…7` devient `g` puis une **lettre** : `g t`, `g f`, `g c`,
+`g s` (créateurs), `g a` (administration) ; `g d` et `g e` réservées au Lot 5.
 
 ### 4.12 États, messages et erreurs (`BoFeedback`)
 
@@ -2193,6 +2289,10 @@ seule couleur (`15` CA15).
 *(RUC, 2026-11-28 ; F0 Q2, D91.)* Le hors délai est **rouge**, contre l'orange des maquettes. `RUC-04` crée
 `--color-bo-sla-overdue-text`, qui n'est pas encore dans le code, avec `--color-bo-env-nonprod-bg` et
 `--color-bo-env-nonprod-text` (§6.4). `-ontime-` et `-due-` attendent un lecteur et un état servi.
+
+*Amendé par `RUJ-00` (D109, 2026-12-14)* : confirmé (F0 2). Le retard s'écrit avec un drapeau et des mots, en liste, au
+tableau de bord, au rail et dans les faits d'une décision ; les alertes, le verrou et Brevo ou Apollo sous l'objectif
+restent en `feedback-warning`.
 
 ### 6.4 Alertes, environnement et lignes — six alias
 

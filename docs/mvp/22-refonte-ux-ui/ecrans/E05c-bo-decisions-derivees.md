@@ -206,3 +206,6 @@ Hors lot : action de masse des visuels (`17b` M4), file 8 (Lot 4), bloc de propo
 | E05c-Q08 | Second avis (E05.3) et réexamen (E05.5, E05.6) ne sont pas des décisions finales : volet « décidé » non dessiné | S40 de E05.1 | même volet, phrase propre | expert-ux | oui |
 | E05c-Q09 | Aucune `force-release` pour E05.9 : un verrou n'y est levable que par expiration | levée | laisser, documenter | architecte | non |
 | E05c-Q10 | E05.1 masque la couleur de retard ; sur les files 4 à 6 le libellé est « SLA », pas « Échéance » | libellé unique | « échéance » partout | product-owner | non |
+
+*Amendé par `RUJ-00` (D109, 2026-12-14)* : E05c-Q01, Q04, Q05, Q10 sont répondues par **D109** (`decisions-detail.md` ; détail dans
+`jalons/ruj/`). Une « Proposition » ci-dessus qui s'en écarte ne vaut plus.

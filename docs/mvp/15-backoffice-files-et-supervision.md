@@ -196,6 +196,10 @@ cliquable et mène à la liste exacte qu'il compte*.** Un compteur qui n'ouvre r
 reconstruire un filtre à la main ; il sera ignoré en trois jours. Un chiffre non cliquable est un
 défaut bloquant.
 
+*Amendé par `RUJ-00` (D109, 2026-12-14)* : sur le tableau des files, le nom de la file est le seul lien (la ligne entière
+le porte) et mène à sa liste ; ses nombres ne sont pas des liens. Les blocs « À traiter maintenant » et « Files » se
+limitent aux colonnes de la maquette `proto-bo-accueil`.
+
 **RG16** — **Le tableau de bord est en lecture seule.** Aucune action — validation, suspension,
 envoi, rejeu — n'est déclenchable depuis lui. Il oriente, il n'exécute pas. Cela évite l'erreur la
 plus banale d'un outil dense : cliquer une action en croyant ouvrir une liste.
@@ -203,6 +207,10 @@ plus banale d'un outil dense : cliquer une action en croyant ouvrir une liste.
 **RG17** — Les valeurs sont **calculées au chargement** et portent la mention **« arrêté à
 {heure} »**. Pas de rafraîchissement automatique, **aucune animation**, aucun compteur qui défile.
 Un bouton « actualiser » existe et est atteignable au clavier.
+
+*Amendé par `RUJ-00` (D109, 2026-12-14)* : « Arrêté à » porte le plus ancien des instants servis (« Évaluées le » est retiré).
+Deux mouvements sont admis, et eux seuls : le fond qui s'estompe sur une valeur changée après « Actualiser » (320 ms)
+et l'arrivée des volets d'une décision (200 ms). Sous mouvement réduit, aucun des deux ; l'annonce suffit.
 
 **RG18** — **Les blocs du tableau de bord `agent`, dans cet ordre imposé** — l'ordre est une décision
 produit, pas une préférence de mise en page : il va du plus urgent au plus informatif.
@@ -214,6 +222,12 @@ produit, pas une préférence de mise en page : il va du plus urgent au plus inf
 | **3** | **Mes affaires** | Affaires dont je suis responsable, **par état** (`01` §6.1), avec montant négocié et devise ; affaires silencieuses ; mises en relation révélées **sans état d'affaire** depuis 30 jours | Silence de 14 jours, absence d'état d'affaire à 30 jours |
 | **4** | **Ma semaine** | **Commission convenue** et **commission encaissée** de la semaine en cours, **par devise**, et leur écart ; rappel des quatre semaines précédentes | Écart convenue / encaissée qui grandit d'une semaine sur l'autre |
 | **5** | **Mon activité** | **Mises en relation traitées cette semaine**, propositions INFLUXX envoyées et leur taux d'acceptation, délai médian de mes décisions | Aucun seuil : c'est une mesure, pas une notation |
+
+*Amendé par `RUJ-00` (D109, 2026-12-14)* : le tableau de bord suit la maquette, dans cet ordre : en-tête ; « À traiter
+maintenant » (entrées hors délai, mes prises en charge) ; « Files » (en attente, plus ancienne, hors délai, sans
+preneur) ; « Alertes » ; « Aujourd'hui » (inscrits, pays, synchronisation). Les blocs sans écran ni donnée servie (mes
+affaires, ma semaine, mon activité, mes tâches, « pris par un collègue ») arrivent avec leur livraison. Le seuil
+d'ancienneté de `06` RG7 reste une phrase et son lien sous le tableau, sur les mêmes files.
 
 **RG19** — **Le bloc 4 n'exécute aucune arithmétique interdite.** « Commission convenue » est la
 **somme** des `agreed_commission_amount` des affaires `signed` et `commission_invoiced` ;
@@ -239,12 +253,20 @@ sur un écran.
 `admin` chaque **lundi** ; l'ouverture de la revue hebdomadaire est journalisée. Un contrôle
 décoratif est pire qu'une absence de contrôle, parce qu'il rassure à tort (`03` §1.3).
 
+*Amendé par `RUJ-00` (D109, 2026-12-14)* : la revue hebdomadaire des confirmations est un bloc replié **en bas** de page,
+administrateur seulement, au lieu d'être en tête le lundi ; son ouverture reste journalisée. L'alerte « rôle
+administrateur accordé » est une ligne « SÉCU » d'Alertes ; « autres pays » s'ajoute au bout de la ligne des pays ;
+« État des services » reste après « Voir les échecs », administrateur seulement.
+
 **RG23** — **La lecture du classement des agents par lectures de conversations est elle-même
 journalisée** (`03` C(38)). Sinon le contrôleur échappe au contrôle.
 
 **RG24** — **États vides utiles, jamais une page blanche** (`backoffice-ops`, règle 35). Chaque bloc
 distingue **deux états** : « rien à traiter » — avec un repère (« dernière entrée traitée il y a
 12 min ») — et « rien ne remonte », qui est un **incident technique** et le dit.
+
+*Amendé par `RUJ-00` (D109, 2026-12-14)* : sur le tableau des files, une file sans entrée dit « vide » seul ; « bloquée »
+s'ajoutera quand l'API la signalera.
 
 **RG25** — Le tableau de bord ne montre **jamais** : le contenu d'un message, un extrait de
 conversation, un code de connexion, un mot de passe, une donnée enrichie par Apollo, une note interne
@@ -953,6 +975,10 @@ files — c'est l'homogénéité qui les rend utiles :
 **RG115** — **Aucun raccourci ne déclenche une action irréversible sans confirmation.** `v` sur une
 validation révélante (`13` RG43) ouvre le récapitulatif, il ne valide pas.
 
+*Amendé par `RUJ-00` (D109, 2026-12-14)* : navigation par `g` puis une lettre : `g t` tableau de bord, `g f` files, `g c`
+comptes, `g s` créateurs, `g a` administration ; `g d` (affaires) et `g e` (alertes) sont réservées au Lot 5. Les
+chiffres disparaissent. Aucune de ces lettres ne reprend une touche d'écran (`v`, `r`, `l`, `i`, `j`, `k`).
+
 **RG116** — **Aucune saisie n'est perdue sur erreur**, y compris un motif de refus, une note ou le
 texte d'une proposition dont l'envoi a échoué. Un rechargement de page conserve l'entrée en cours et
 le brouillon.
@@ -964,6 +990,9 @@ fermeture explicite : un message qui disparaît avant d'être lu n'a pas été a
 **RG118** — **Aucune animation décorative, aucun délai artificiel** (`backoffice-ops`, règle 36).
 Le seul délai imposé est celui de la confirmation différée (60 secondes, PD2), et il est **annoncé et
 compté à l'écran**.
+
+*Amendé par `RUJ-00` (D109, 2026-12-14)* : exception admise par RG17 (fond qui s'estompe, arrivée des volets), sous
+`prefers-reduced-motion` respecté.
 
 **RG119** — **La couleur n'est jamais le seul porteur d'information** : un dépassement de délai, un
 compte suspendu, une alerte et un état de file portent chacun un **libellé écrit** et une forme

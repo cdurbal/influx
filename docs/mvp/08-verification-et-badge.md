@@ -550,6 +550,10 @@ visuellement distincte et **jamais noyée** dans la file générale ; au-delà d
 remonte en alerte sur le tableau de bord. **Une décision hors délai reste toujours possible** et est
 marquée comme telle : on ne bloque jamais une décision tardive.
 
+*Amendé par `RUJ-00` (D109, 2026-12-14)* : la liste « SLA dépassé » séparée est remplacée par **un tableau unique** : les
+entrées hors délai sont **triées en tête** (tri par défaut), marquées en rouge et en mots (« hors délai · {durée} »),
+isolées par le filtre « Hors délai seuls ». On écrit « Échéance », jamais « SLA ».
+
 **RG67** — **Aucune entrée ne quitte la file sans décision.** Les seules sorties sont : accordée,
 refusée avec motif, annulée par le créateur, expirée (code non utilisé, RG22), ou close pour compte
 indisponible. « À réexaminer » (RG50) **n'est pas une sortie**.
@@ -1079,6 +1083,9 @@ l'entrée retourne dans la file et redevient disponible.
 
 **CA42** — *Étant donné* une demande dont le SLA est dépassé, *quand* on consulte la file, *alors* elle
 apparaît dans une **liste dédiée, visuellement distincte**, et la décision **reste possible**.
+
+*Amendé par `RUJ-00` (D109, 2026-12-14)* : **CA42** se lit « *alors* elle figure **en tête du tableau unique**, marquée
+hors délai en mots, le filtre « Hors délai seuls » la retient, et la décision **reste possible** ».
 
 **CA43** — *Étant donné* la file de vérification, *quand* on l'affiche, *alors* les vues « créateurs » et
 « marques » sont **distinctes**, avec des motifs et des messages distincts.

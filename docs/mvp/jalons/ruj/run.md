@@ -6,7 +6,7 @@
 | A | A.md | arbitrage | opus | xhigh | architecte | fait | overview lu au Shell par chemin et après décision ; P-3 confirmé ; X1 sur useClaimedEntry ; E05b.2 par BroadcastChannel ; C65, C68 jumeaux |
 | B | B.md | arbitrage | sonnet | high | expert-ux | fait | E05b.2 sans réponse : œil barré, « Réessayer », aucun lien vers l'entrée ; pas d'InfoTip ; fil « Version soumise » ; aucun token neuf |
 | S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | fait | 268 clés gelées, 275 en fin ; « pas moi » aux seuls gestes existants ; nom d'Inscrits jamais d'un cache ; aucun veto, I-4 sans objet |
-| 00 | 00.md | commit | sonnet | medium | product-owner | à faire | |
+| 00 | 00.md | commit | sonnet | medium | product-owner | fait | D109 ; maquette fait foi, entrée suivante au geste seul, un tableau par file ; D74 amendée (tableau de bord seul) |
 | 01 | 01.md | commit | sonnet | high | dev-react-node | à faire | |
 | 01b | 01b.md | commit | sonnet | high | dev-react-node | à faire | |
 | 02 | 02.md | commit | sonnet | high | dev-react-node | à faire | |

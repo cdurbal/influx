@@ -740,7 +740,7 @@
 
 **Arbitre** : **Fondateur** ; mécanique : `architecte` ; composants : `expert-ux` ; tests : `testeur`
 
-**Statut** : **Tranchée par le fondateur le 2026-10-29, selon les recommandations `chef-de-projet` sauf SN-D.** *(Amendée par D97, 2026-12-06 : troisième niveau, les étapes de l'assistant de profil sous « Mon profil », pendant la saisie seulement.)* **Amende D73** (`17` §2.2, §2.3 ; `17b` §1.7 ; `20` §3 et §11.8 ; `02` §21.5), qui rangeait les pages sœurs en liens en tête de contenu, « pas en sous-menu ». **(SN-A)** côté membres, sous 1 024 px, une rubrique à plusieurs pages ouvre une **page-menu** (liste de liens pleine largeur, phrase d'explication, compteur éventuel), et chaque sous-page porte « ‹ ⟨rubrique⟩ » au-dessus du `h1` ; la barre du bas ne porte jamais de sous-entrée. **(SN-B)** à partir de 1 024 px, les sous-entrées sont une liste imbriquée dans l'entrée **active seulement**, dans l'unique `<nav>` « Navigation principale » ; rubrique ancêtre sans `aria-current`, un seul `aria-current` par page ; rien à mémoriser (D37). **(SN-C)** membres et backoffice ; au backoffice, le lien d'une entrée ouvre son premier écran (pas de page-menu, faute de vue téléphone), et de 768 à 1 023 px, seconde ligne sous la liste horizontale ; écran « poste de travail » (F7) inchangé. **(SN-D, contre la recommandation)** les onglets de rubrique passent aussi en sous-pages (Lot 4 : *demandes · conversations*, *invitations · conversations* ; backoffice : files, la file 4 en deux sous-entrées « Vérifications créateurs » et « Vérifications marques », `08` RG61) ; **exception unique** : les canaux d'une conversation (`20` §7) restent des onglets dans la conversation (recommandation suivie). **(SN-E)** une rubrique quotidienne garde la page-menu, avec les compteurs par sous-page ; à réexaminer au Lot 4. Conséquences : page-menu « Mon compte » à `/fr/compte` · `/en/account`, exemptée des CGU (liens seuls) ; « Mes informations » à `/fr/compte/informations` · `/en/account/details` ; « Retour à mon espace » supprimé ; composant « Liens de section » retiré de `20` §11.8. Exécution : Jalon SN (`archives/jalons/sn-fiche.md`, clos le 2026-10-30). **Décisions ouvertes** : **(SN-O1)** page-menu d'une rubrique quotidienne (« Relations ») : la garder ou ouvrir directement la première sous-page, selon l'usage constaté (`chef-de-projet` puis fondateur, Lot 4, après deux semaines d'usage réel). **(SN-O2)** rail du backoffice avec les 16 files ouvertes : longueur acceptable à 1 024 × 768 ? Sinon groupes en intitulés repliés par défaut sauf celui de la file courante (`expert-ux`, Lot 5, première file livrée).
+**Statut** : **Tranchée par le fondateur le 2026-10-29, selon les recommandations `chef-de-projet` sauf SN-D.** *(Amendée par D97, 2026-12-06 : troisième niveau, les étapes de l'assistant de profil sous « Mon profil », pendant la saisie seulement.)* *(Amendée par D109, 2026-12-14 : sur le tableau de bord du backoffice, « Files » est dépliée avec ses compteurs.)* **Amende D73** (`17` §2.2, §2.3 ; `17b` §1.7 ; `20` §3 et §11.8 ; `02` §21.5), qui rangeait les pages sœurs en liens en tête de contenu, « pas en sous-menu ». **(SN-A)** côté membres, sous 1 024 px, une rubrique à plusieurs pages ouvre une **page-menu** (liste de liens pleine largeur, phrase d'explication, compteur éventuel), et chaque sous-page porte « ‹ ⟨rubrique⟩ » au-dessus du `h1` ; la barre du bas ne porte jamais de sous-entrée. **(SN-B)** à partir de 1 024 px, les sous-entrées sont une liste imbriquée dans l'entrée **active seulement**, dans l'unique `<nav>` « Navigation principale » ; rubrique ancêtre sans `aria-current`, un seul `aria-current` par page ; rien à mémoriser (D37). **(SN-C)** membres et backoffice ; au backoffice, le lien d'une entrée ouvre son premier écran (pas de page-menu, faute de vue téléphone), et de 768 à 1 023 px, seconde ligne sous la liste horizontale ; écran « poste de travail » (F7) inchangé. **(SN-D, contre la recommandation)** les onglets de rubrique passent aussi en sous-pages (Lot 4 : *demandes · conversations*, *invitations · conversations* ; backoffice : files, la file 4 en deux sous-entrées « Vérifications créateurs » et « Vérifications marques », `08` RG61) ; **exception unique** : les canaux d'une conversation (`20` §7) restent des onglets dans la conversation (recommandation suivie). **(SN-E)** une rubrique quotidienne garde la page-menu, avec les compteurs par sous-page ; à réexaminer au Lot 4. Conséquences : page-menu « Mon compte » à `/fr/compte` · `/en/account`, exemptée des CGU (liens seuls) ; « Mes informations » à `/fr/compte/informations` · `/en/account/details` ; « Retour à mon espace » supprimé ; composant « Liens de section » retiré de `20` §11.8. Exécution : Jalon SN (`archives/jalons/sn-fiche.md`, clos le 2026-10-30). **Décisions ouvertes** : **(SN-O1)** page-menu d'une rubrique quotidienne (« Relations ») : la garder ou ouvrir directement la première sous-page, selon l'usage constaté (`chef-de-projet` puis fondateur, Lot 4, après deux semaines d'usage réel). **(SN-O2)** rail du backoffice avec les 16 files ouvertes : longueur acceptable à 1 024 × 768 ? Sinon groupes en intitulés repliés par défaut sauf celui de la file courante (`expert-ux`, Lot 5, première file livrée).
 
 **Échéance** : Jalon SN, avant le Lot 2
 
@@ -1426,3 +1426,55 @@ que `/health` et les pages sondées répondent.
 **Conséquences** : `02` §20.5 à §20.7, `15` RG165, `17b` (écran « Santé technique »), runbook `staging` §8
 
 **Échéance** : appliquée le 2026-12-14
+
+## D109 — Lot 3bis, jalon RUJ : tableau de bord, files et décisions du backoffice selon les maquettes
+
+**Sujet** : reproduire les maquettes du travail quotidien du backoffice (`proto-bo-accueil`, `proto-bo-listes`,
+`proto-bo-decision`, état `provisoire` de `proto-bo-mobile`) sur le tableau de bord, les listes de file, Inscrits et les
+neuf décisions
+
+**Arbitre** : **Fondateur** (onze questions posées à la préparation, F0) ; règles : `product-owner` ; architecture :
+`architecte` ; formes : `expert-ux` ; sécurité : `expert-cybersecurite` (aucun veto)
+
+**Statut** : **Tranchée le 2026-12-14.** La maquette fait foi partout où les réponses ci-dessous ne l'écartent pas, hors
+donnée non servie et contenus ou gestes existants qu'elle ne dessine pas (RU-26). Un doute se pose au fondateur, jamais
+tranché en silence.
+
+**Énoncé** (réponses F0, `jalons/ruj/F0.md`) :
+(1) **Colonne** : « Files » dépliée sur le tableau de bord, avec les compteurs, comme la maquette. **D74 amendée pour
+cette seule page.**
+(2) **Hors délai** : rouge et en mots (**D91 confirmée**), écart de couleur assumé avec la maquette.
+(3) **Inscrits, adresse** : aucune adresse, même masquée (**D93 confirmée**) ; nom public ou alias seul.
+(4) **Tableau de bord, non dessiné** : l'alerte « rôle administrateur accordé » devient une ligne « SÉCU » d'Alertes ;
+« autres pays » s'ajoute à la ligne des pays ; la revue hebdomadaire passe en bloc replié en bas de page, administrateur
+seulement.
+(5) **Échecs de synchronisation** : lien provisoire vers la vue actuelle d'Inscrits filtrée sur les échecs, avec son
+rejeu ; elle disparaît quand le jalon RUK livre l'écran dédié.
+(6) **Files de vérification et de contestation** (files 4 à 6) : un tableau unique, hors délai triées en tête, filtre
+« Hors délai seuls ». `08` RG66 et CA42 amendés.
+(7) **Inscrits, colonnes** : les 8 dessinées ; le reste se lit sur la fiche ; un compte suspendu garde une mention sous
+le nom.
+(8) **« Ce n'était pas moi »** : court dialogue, marche à suivre, aucune route nouvelle. La marche à suivre ne cite que
+des gestes existants (`17b` §3.14.e) : aucune fonction ne change un mot de passe au backoffice. Le fondateur relit le
+texte à F1a.
+(9) **Raccourcis** : `g t`, `g f`, `g c`, et une lettre pour chaque rubrique non dessinée ; les chiffres disparaissent.
+(10) **Connexion, activation, erreurs** : habillage seul ; même contenu, même ordre, mêmes textes ; validé sur captures.
+(11) **Huit décisions sans maquette** : deux arrêts, F1a après le profil marque, puis F1.
+
+**Règles qui en découlent** : après une décision, l'entrée suivante **ne s'ouvre ni ne se prend seule** (ouvrir =
+prendre en charge, et rien d'autre ne prend) ; un seul cadre de décision et un seul gabarit de liste pour les neuf
+files ; textes réglementaires mot pour mot, clés gelées par `jalons/ruj/modele-secu.md` §1 (RU-30).
+
+**Bornes** : aucune route d'API, aucun champ, aucune migration, aucun droit ; `apps/web/src` et `packages/ui`
+inchangés ; aucune valeur estimée.
+
+**Réversibilité** : des écrans et des textes du backoffice. Aucune donnée.
+
+**Ce qui reste ouvert** : texte du dialogue (8), relu à F1a ; écrans dédiés des échecs, des actions à valider et des
+fiches (RUK) ; files et téléphone du Lot 4.
+
+**Conséquences** : `15` (RG15, RG17, RG18, RG21, RG24, RG114, RG118) ; `17b` (§1.3, §1.7, §2, §2.2, §2.5, §2.6, §2.7,
+§3.14.e, §4.9, §4.11, §6.3) ; `08` (RG66, CA42) ; `05` (RG97) ; `22-refonte-ux-ui/06a` §5, `06b` §7 et §8, E04, E05,
+E05c, E16 §9 ; détail dans `jalons/ruj/`
+
+**Échéance** : jalon RUJ, avant la recette F1

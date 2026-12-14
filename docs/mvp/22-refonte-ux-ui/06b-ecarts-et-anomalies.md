@@ -351,9 +351,28 @@ Un écart à une maquette n'existe qu'inscrit ici, avec l'accord du fondateur.
 | 2026-12-14 | Aperçu : écarts d'ergonomie N1 (encadré) | L'encadré de l'aperçu créateur ne montre que la disponibilité, un titre et un bouton inerte : ni la sélection, ni la demande, ni la barre fixe de la maquette | `annexe.md` § Revue UX | Fondateur, F1 de RUH, Q3, 2026-12-13 |
 | 2026-12-14 | Aperçu : audience | Le réseau principal seul, sans le sélecteur de réseau de la maquette | idem | Fondateur, F1 de RUH, Q3, 2026-12-13 |
 | 2026-12-14 | Aperçu : rythme et décor | « Plusieurs fois par semaine » et « Hebdomadaire » pour les libellés de la maquette ; phrase du décor sans l'icône `info`, en `text-sm` | idem | Fondateur, F1 de RUH, Q3, 2026-12-13 |
+| 2026-12-14 | E04, E05, E16 : retard | Hors délai en rouge, contre la couleur de la maquette | F0 2, D91 | Fondateur, F0 de RUJ, 2026-12-14 ; D109 |
+| 2026-12-14 | E16.2 : colonne « Inscrit » | Aucune adresse, même masquée ; nom public ou alias seul | F0 3, D93 | Fondateur, F0 de RUJ, 2026-12-14 ; D109 |
+| 2026-12-14 | E04.1 : non dessiné | Ligne « SÉCU » du rôle administrateur, « autres pays », revue hebdomadaire repliée en bas (administrateur) | F0 4 | Fondateur, F0 de RUJ, 2026-12-14 ; D109 |
+| 2026-12-14 | E16.2 et rail : échecs de synchronisation | Lien provisoire vers la vue actuelle d'Inscrits filtrée, avec son rejeu, jusqu'à RUK | F0 5 | Fondateur, F0 de RUJ, 2026-12-14 ; D109 |
+| 2026-12-14 | E04.1 : « Ce n'était pas moi » | Court dialogue de marche à suivre, non dessiné | F0 8 | Fondateur, F0 de RUJ, 2026-12-14 ; D109 |
+| 2026-12-14 | E04.1 : raccourcis | Une lettre aussi pour les rubriques non dessinées | F0 9 | Fondateur, F0 de RUJ, 2026-12-14 ; D109 |
 
 ## 8. Écarts prévus par un arbitrage, à soumettre en recette
 
 Choix des arbitres, appliqués au code sur `main` ; **non accordés** : ils passent au §7 avec la réponse du fondateur.
 
-Aucun écart en attente : ceux de RUF (D96) sont accordés au §7 le 2026-12-06 (F1), ceux de RUG (D98) le 2026-12-10 (F1), ceux de RUH (D101) le 2026-12-10 (F0, écarts de forme ; les écarts visuels des couples N1 à N3 passent au §7 à F1).
+Aucun écart en attente avant RUJ : ceux de RUF (D96) sont accordés au §7 le 2026-12-06 (F1), ceux de RUG (D98) le 2026-12-10 (F1), ceux de RUH (D101) le 2026-12-10 (F0, écarts de forme ; les écarts visuels des couples N1 à N3 passent au §7 à F1).
+
+En attente, jalon RUJ (D109 ; arbitrés, non accordés) :
+
+| Écran, élément | Écart | Arbitrage |
+|---|---|---|
+| E05.1 : historique | Chevron, seul signe qu'il s'ouvre | B §9 |
+| E05.1 : blocs identifiés | Libellés compacts sous 1 280 px ; glyphe ⬥ au lieu de l'œil | B §4, §9 |
+| E05.1 : volet « rendre la main » | Focus sur « Garder la main » | B §9, E05c-Q07 |
+| E05.1 : « À savoir » | Icône alignée au texte | B §9 |
+| E05b.2 : badge « Marque vérifiée » | Pastille sans infobulle | B §7, §9 |
+| E05b.2 : page soumise | Sans retour, faits, campagnes ni encadré | B §9 |
+| Bande, listes | « Camille » et non « Camille D. » ; « Page n » et non « 1 à 20 sur 28 » (données non servies) | `jalons/ruj/annexe.md` |
+| E05.1 : mention des décisions | Phrase de la maquette sans « (D45, D46) » | P, E05-Q14 |

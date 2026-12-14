@@ -219,3 +219,6 @@ Hors lot : action de masse des visuels ; files du Lot 4 et 5 ; lien « voir les 
 | E16-Q14 | Pastille active et croix en `surface-active` (X7) ; seuil 1536 px (X3) ; `.tbl-wrap` sans focus (X8) ; `.bo-band` (X11) | jetons et a11y | règles X | expert-ux | non |
 | E16-Q15 | Terme recherché réaffiché dans « 1 inscrit pour « adresse » » : adresse complète à l'écran | donnée personnelle visible, saisie par l'agent | écrire « pour cette adresse » | expert-conformite-rgpd | non |
 | E16-Q16 | Lien « Profil » des visuels (`onlyProfile`) : la première colonne ouvre l'entrée | filtre par profil perdu | second lien « Ses visuels » au-dessus du lien étiré | product-owner | non |
+
+*Amendé par `RUJ-00` (D109, 2026-12-14)* : E16-Q02 à Q08, Q10, Q11, Q13, Q15 sont répondues par **D109** (`decisions-detail.md` ; détail dans
+`jalons/ruj/`). Une « Proposition » ci-dessus qui s'en écarte ne vaut plus.

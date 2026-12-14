@@ -648,6 +648,12 @@ source), **état Brevo**, **état Apollo**, commercial responsable, dernière ac
 décroissante par défaut. Filtres : rôle, pays, langue, statut déclaré, état de synchronisation,
 consentement, période.
 
+*Amendé par `RUJ-00` (D109, 2026-12-14)* : la liste montre **8 colonnes** : Inscrit (nom public ou alias, jamais
+d'adresse, D93), Rôle (et statut déclaré), Pays et langue, Consentement, Brevo, Apollo, Responsable, Inscription.
+Source d'inscription, date et source du consentement, dernière activité et statut du compte se lisent sur la fiche ; un
+compte « suspendu » ou « supprimé » le dit sous le nom. Les filtres restent, dont l'état de synchronisation et, une
+fois un état choisi, la destination.
+
 **RG98** — La recherche par **adresse exacte** est disponible sans restriction pour les rôles internes.
 La recherche **partielle** est limitée en débit et **journalisée**, afin qu'une extraction massive de la
 base par l'interface soit détectable.
