@@ -267,8 +267,9 @@ Tout se fait par API, avec les clés de `staging` lues dans `.env.local`, sans a
 
 8. **Code de connexion annoncé « envoyé » mais jamais reçu : lire d'abord le quota.** Le compte est
    en offre gratuite (300 envois par jour, alertes techniques comprises). Quota épuisé, Brevo répond
-   toujours `201` avec un `messageId` : le journal dit `sent`, rien ne part, et le message n'apparaît
-   pas dans `GET /smtp/statistics/events`. `GET /account` donne `plan[].credits` (0 = épuisé) ; le
+   toujours `201` avec un `messageId` : le journal dit `sent`, mais le message est retenu, absent de
+   `GET /smtp/statistics/events`, et ne part qu'au renouvellement du quota (constaté le 2026-12-14
+   entre 0 h 22 et 1 h 25, heure de Paris), code expiré. `GET /account` donne `plan[].credits` (0 = épuisé) ; le
    volume par `tag` des événements dit qui consomme. Constaté le 2026-12-13 : 387 envois sur 403
    étaient des rappels d'AL63 (`15` RG165, rappels espacés depuis).
 
