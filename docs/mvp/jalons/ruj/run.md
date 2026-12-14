@@ -1,0 +1,28 @@
+# Exécution du jalon RUJ
+| # | Fichier | Type | Modèle | Effort | Agent | État | Note |
+|---|---|---|---|---|---|---|---|
+| F0 | F0.md | fondateur | — | — | fondateur | fait | 2026-12-14 : onze réponses, toutes « recommandées » ; la maquette fait foi ailleurs ; dialogue « pas moi » à relire en F1a |
+| P | P.md | arbitrage | sonnet | high | product-owner | à faire | |
+| A | A.md | arbitrage | opus | xhigh | architecte | à faire | |
+| B | B.md | arbitrage | sonnet | high | expert-ux | à faire | |
+| S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | à faire | |
+| 00 | 00.md | commit | sonnet | medium | product-owner | à faire | |
+| 01 | 01.md | commit | sonnet | high | dev-react-node | à faire | |
+| 01b | 01b.md | commit | sonnet | high | dev-react-node | à faire | |
+| 02 | 02.md | commit | sonnet | high | dev-react-node | à faire | |
+| 03 | 03.md | commit | sonnet | high | dev-react-node | à faire | |
+| 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | |
+| X1 | X1.md | commit | opus | high | dev-react-node | à faire | |
+| 05 | 05.md | commit | opus | high | dev-react-node | à faire | |
+| 05b | 05b.md | commit | sonnet | high | dev-react-node | à faire | |
+| F1a | F1a.md | fondateur | — | — | fondateur | à faire | |
+| 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | |
+| 07 | 07.md | commit | sonnet | high | dev-react-node | à faire | |
+| 08 | 08.md | commit | opus | high | dev-react-node | à faire | |
+| 08b | 08b.md | commit | sonnet | high | dev-react-node | à faire | |
+| 09 | 09.md | commit | sonnet | high | dev-react-node | à faire | |
+| 10 | 10.md | commit | opus | high | dev-react-node | à faire | |
+| U | ux.md | ux | sonnet | high | expert-ux | à faire | |
+| F1 | F1.md | fondateur | — | — | fondateur | à faire | |
+| R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
+| C | cloture.md | cloture | sonnet | medium | — | à faire | |
