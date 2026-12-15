@@ -18,6 +18,7 @@ import {
   seedColleague,
   seedInternal,
 } from "./support/backoffice";
+import { watchClaimCalls } from "./support/claim-calls";
 import { expect, open, test } from "./support/journey";
 import {
   changePresentation,
@@ -1307,7 +1308,7 @@ test("RUC-T5, U-J2, RUC-AX: at 1 024 × 600, with its claim, its lateness, its e
   });
 });
 
-test("L2C-17: a profile that changed after the reading refuses the decision, rereads the entry and keeps the typed text; the claim can be extended", async ({
+test("L2C-17, RUJ-T3: a profile that changed after the reading refuses the decision, rereads the entry and keeps the typed text; the claim can be extended; one opening per gesture, the token of the version shown, a release at once", async ({
   page,
 }) => {
   const tag = runTag("q1s");
@@ -1320,12 +1321,14 @@ test("L2C-17: a profile that changed after the reading refuses the decision, rer
     heldByAgentId: lou.accountId,
     claimExpiresInMinutes: 2,
   });
+  const calls = watchClaimCalls(page, mine.entryId);
   await page.goto(entryPage(mine.entryId));
 
   // three minutes before the claim falls, the reminder is there, and extending says so
   await expect(
     page.getByText(/^Votre prise en charge expire dans [12] min\.$/),
   ).toBeVisible();
+  expect(calls.actions()).toEqual(["open"]);
   await page.getByRole("button", { name: r.banner.extend }).click();
   await expect(
     page.getByText(/^Prise en charge prolongée jusqu’à /),
@@ -1333,6 +1336,8 @@ test("L2C-17: a profile that changed after the reading refuses the decision, rer
   await expect(
     page.getByText(/^Votre prise en charge expire dans/),
   ).toHaveCount(0);
+  // RUJ-T3: one extension, and no opening for it
+  expect(calls.actions()).toEqual(["open", "extend"]);
 
   await page
     .getByLabel(r.decision.comment)
@@ -1361,4 +1366,21 @@ test("L2C-17: a profile that changed after the reading refuses the decision, rer
     state: "open",
     claimedBy: lou.accountId,
   });
+  // RUJ-T3: the publication carried the token of the version shown, the refusal read the entry once again
+  expect(calls.actions()).toEqual(["open", "extend", "publish", "open"]);
+  expect(calls.sent[2]?.body).toMatchObject({
+    reviewToken: await calls.tokenOf(0),
+  });
+  // queue 1 gives the entry back at once, typed comment or not (its confirmation comes with RUJ-05)
+  await page
+    .getByRole("button", { name: new RegExp(`^${r.decision.release}`) })
+    .click();
+  await expect(page).toHaveURL(bo(LIST));
+  expect(calls.actions()).toEqual([
+    "open",
+    "extend",
+    "publish",
+    "open",
+    "release",
+  ]);
 });

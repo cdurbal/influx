@@ -18,6 +18,8 @@ import {
 } from "@influx/contracts/backoffice-queues";
 import type { RelayResult } from "@influx/web-platform/relay-client";
 import { messages } from "@/messages/fr";
+import type { ClaimedRules } from "./claimed-entry-view";
+import { changesBetween } from "./queue-review-facts";
 import {
   durationWords,
   minutesBetween,
@@ -543,3 +545,43 @@ export function withClaimExpiry(
     entry: { ...view.entry, claim: { ...view.entry.claim, claimExpiresAt } },
   };
 }
+
+// --- The one cycle and the one frame (RUJ-X1) -------------------------------------------------
+
+/**
+ * Queue 1 in the one cycle and the one frame, as before RUJ-X1: its own words (« entrée »), the profile
+ * that moved since the reading, and the entry given back at once, with no confirmation (05 asks it).
+ */
+export const REVIEW_RULES: ClaimedRules<
+  OpenEntryResponse,
+  Draft,
+  FieldProblem
+> = {
+  modeOf,
+  claimBanner,
+  overdueBanner,
+  forcedNotice: forcedReleaseNotice,
+  loggedLine,
+  expiryOf,
+  isPending: (view) => view.entry.state === "open",
+  openFailure,
+  refusalOf: (result) => {
+    const refusal = refusalOf(result);
+    return refusal.kind === "reopen"
+      ? { kind: "reopen", notice: reopenNotice(refusal.why) }
+      : refusal;
+  },
+  liftedNotice: (holder) =>
+    holder === null ? t.notices.liftedNoName : t.notices.lifted_by_you(holder),
+  emptyDraft: EMPTY_DRAFT,
+  releaseStepOf: () => "release",
+  compare: (before, after) => {
+    const changes = changesBetween(before, after);
+    return changes.labels.length > 0 ? changes : null;
+  },
+  words: {
+    loading: t.loading,
+    readOnly: t.decision.readOnly,
+    release: t.decision.release,
+  },
+};

@@ -29,6 +29,7 @@ import {
 } from "@influx/contracts/verification";
 import type { RelayResult } from "@influx/web-platform/relay-client";
 import { messages } from "@/messages/fr";
+import type { ClaimedRules } from "./claimed-entry-view";
 import { durationWords, minutesBetween } from "./queue-view-model";
 import { REMIND_BEFORE_MS, type Banner } from "./queue-review-view";
 import { networkWords } from "./verification-queue-view";
@@ -1182,3 +1183,39 @@ export function figuresKeyOf(draft: Draft): string {
     .map((value) => value.trim())
     .join("|");
 }
+
+// --- The one cycle and the one frame (RUJ-X1) -----------------------------------------------------
+
+/**
+ * Queue 4 in the one cycle and the one frame, as before RUJ-X1: its own words (« demande »), its refusals
+ * by the member they speak to, and the confirmation before typed work is dropped (L2EU-7).
+ */
+export const VERIFICATION_RULES: ClaimedRules<
+  VerificationOpenResponse,
+  Draft,
+  FieldName
+> = {
+  modeOf,
+  claimBanner,
+  overdueBanner,
+  forcedNotice: forcedReleaseNotice,
+  loggedLine,
+  expiryOf,
+  isPending: (view) => view.entry.status === "pending",
+  openFailure,
+  refusalOf: (result, view) => {
+    const refusal = refusalOf(result, whoOf(view));
+    return refusal.kind === "reopen"
+      ? { kind: "reopen", notice: reopenNotice(refusal.why) }
+      : refusal;
+  },
+  liftedNotice: (holder) =>
+    holder === null ? t.notices.liftedNoName : t.notices.lifted_by_you(holder),
+  emptyDraft: EMPTY_DRAFT,
+  releaseStepOf,
+  words: {
+    loading: t.loading,
+    readOnly: t.decision.readOnly,
+    release: t.decision.release,
+  },
+};

@@ -111,12 +111,8 @@ export const STATE_BOARD_FILES: readonly string[] = [
 
 const SCREEN = (name: string): string => `src/components/${name}`;
 
-/** The frames of decision still drawn by two screens beside the one frame (jalons/ruj/modele-archi.md §7). */
-const DECISION_SCREENS = [
-  "BrandReviewEntryScreen.tsx",
-  "ClaimedEntryFrame.tsx",
-  "VerificationEntryScreen.tsx",
-].map(SCREEN);
+/** The one frame of decision, since RUJ-X1 drawn for the nine queues (jalons/ruj/modele-archi.md §7). */
+const DECISION_SCREENS = ["ClaimedEntryFrame.tsx"].map(SCREEN);
 
 /**
  * The copies of screen in reprieve of the backoffice (RUJ): the decision frames, the chaining of entries and the lists
@@ -137,8 +133,6 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
         "ReviewBanners.tsx",
         "queue-review-view.ts",
         "use-claimed-entry.ts",
-        "use-review-entry.ts",
-        "use-verification-entry.ts",
       ].map(SCREEN),
     ],
   },

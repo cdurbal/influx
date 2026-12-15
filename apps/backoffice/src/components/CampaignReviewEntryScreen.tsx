@@ -51,6 +51,7 @@ import {
   CampaignReviewDecision,
   type CampaignPanel,
 } from "./CampaignReviewDecision";
+import { claimedRules } from "./claimed-entry-view";
 import { ClaimedEntryFrame } from "./ClaimedEntryFrame";
 import { ErrorNotice } from "./ErrorNotice";
 import { StatusBanner } from "./ReviewBanners";
@@ -75,6 +76,9 @@ const KEYS: ClaimedKeys<CampaignPanel> = {
   negative: "reject",
 };
 
+/** The words of this queue's claim and refusals, those of the queues 2, 3, 5 to 9 (RUJ-X1). */
+const RULES = claimedRules<OpenCampaignEntryResponse>("campaign");
+
 const SHORTCUTS = {
   keys: t.shortcuts.keys,
   rows: [
@@ -92,7 +96,7 @@ export function CampaignReviewEntryScreen({ id }: { id: string }) {
     CAMPAIGN_REVIEW_LIST,
     API,
     KEYS,
-    "campaign",
+    RULES,
   );
   const { perform, finish, draft, setProblem, setDraft, panel, problem, busy } =
     entry;

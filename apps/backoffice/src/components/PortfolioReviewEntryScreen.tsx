@@ -19,6 +19,7 @@ import {
   rejectPortfolioItem,
   releasePortfolioItem,
 } from "./backoffice-api";
+import { claimedRules } from "./claimed-entry-view";
 import { ClaimedEntryFrame } from "./ClaimedEntryFrame";
 import { PORTFOLIO_REVIEW_LIST } from "./portfolio-queue-view";
 import {
@@ -63,6 +64,9 @@ const KEYS: ClaimedKeys<PortfolioPanel> = {
   negative: "reject",
 };
 
+/** The words of this queue's claim and refusals, those of the queues 2, 3, 5 to 9 (RUJ-X1). */
+const RULES = claimedRules<PortfolioReviewView>("portfolio");
+
 const SHORTCUTS = {
   keys: t.shortcuts.keys,
   rows: [
@@ -82,8 +86,8 @@ export function PortfolioReviewEntryScreen({ id }: { id: string }) {
     PORTFOLIO_REVIEW_LIST,
     API,
     KEYS,
-    "portfolio",
-    display.requestShow,
+    RULES,
+    { onShow: display.requestShow },
   );
   const { perform, finish, draft, setProblem, setDraft, panel, problem, busy } =
     entry;

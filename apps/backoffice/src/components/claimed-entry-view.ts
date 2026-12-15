@@ -10,10 +10,15 @@ import type {
 } from "@influx/contracts/backoffice-queues";
 import type { RelayResult } from "@influx/web-platform/relay-client";
 import { messages } from "@/messages/fr";
+import type { ChangeSet } from "./queue-review-facts";
 import { durationWords, minutesBetween } from "./queue-view-model";
 import { REMIND_BEFORE_MS, type Banner } from "./queue-review-view";
 import {
+  EMPTY_DRAFT,
   refusalOf,
+  releaseStepOf,
+  type Draft,
+  type FieldName,
   type Refusal,
   type ReopenWhy,
 } from "./verification-decision-view";
@@ -21,6 +26,71 @@ import { formatDateTime, formatTime } from "./view-model";
 
 const t = messages.claimedReview;
 const banner = messages.queueReview.banner;
+
+/** What the one cycle of a claimed entry reads of any opening (RUJ-X1): its instant, its entry, the claim. */
+export type ClaimHolding = {
+  asOf: string;
+  entry: {
+    id: string;
+    slaDueAt: string;
+    escalateAt: string | null;
+    overdue: boolean;
+    claim: EntryClaim;
+  };
+};
+
+/** What a refused call means for the one cycle: sign in again, read the entry again and say why, or a sentence. */
+export type ClaimedRefusal<Field extends string> =
+  | { kind: "signedOut" }
+  | { kind: "reopen"; notice: string }
+  | { kind: "text"; text: string; field: Field | null };
+
+/**
+ * What a family of queues brings to the one cycle (`use-claimed-entry.ts`) and the one frame
+ * (`ClaimedEntryFrame.tsx`), RUJ-X1 (jalons/ruj/modele-archi.md §4): queue 1, queue 4 and the queues 2, 3, 5
+ * to 9 word their claim, their refusals and their draft each in their own way, and that stays theirs. A
+ * constant of a module: the cycle reads it once, at its mount.
+ */
+export type ClaimedRules<View extends ClaimHolding, D, Field extends string> = {
+  modeOf: (view: View) => ClaimedMode;
+  claimBanner: (view: View) => Banner | null;
+  overdueBanner: (view: View) => Banner | null;
+  forcedNotice: (view: View) => string | null;
+  loggedLine: (view: View, fallbackName: string) => string;
+  expiryOf: (view: View, nowMs: number, offsetMs: number) => ClaimedExpiry;
+  /** The entry still waits in its queue: the head shows its deadline. */
+  isPending: (view: View) => boolean;
+  openFailure: (
+    result: Exclude<RelayResult<unknown>, { kind: "ok" }>,
+  ) => { text: string; retry: boolean } | "signedOut";
+  refusalOf: (
+    result: Exclude<RelayResult<unknown>, { kind: "ok" }>,
+    view: View,
+  ) => ClaimedRefusal<Field>;
+  /** The sentence after an administrator lifted a colleague's claim and took the entry. */
+  liftedNotice: (holder: string | null) => string;
+  /** What the agent has typed before anything: never pre-filled (RG116). */
+  emptyDraft: D;
+  /** Giving the entry back with typed work asks a confirmation first, where the family asks it (L2EU-7). */
+  releaseStepOf: (draft: D) => "confirm" | "release";
+  /** What moved between the reading and a new one (queue 1, L2BS-1); null when nothing did. */
+  compare?: (before: View, after: View) => ChangeSet | null;
+  /** The words of the frame around the dossier. */
+  words: { loading: string; readOnly: string; release: string };
+};
+
+/** The refusal of a family, the sentence of a new reading in place of its reason. */
+function reopenedWith<Why, Field extends string>(
+  refusal:
+    | { kind: "signedOut" }
+    | { kind: "reopen"; why: Why }
+    | { kind: "text"; text: string; field: Field | null },
+  noticeOf: (why: Why) => string,
+): ClaimedRefusal<Field> {
+  return refusal.kind === "reopen"
+    ? { kind: "reopen", notice: noticeOf(refusal.why) }
+    : refusal;
+}
 
 /** What a decision screen of queue 5 or 6 reads of an opening: the claim, the version, the state of the entry. */
 export type ClaimedView = {
@@ -160,7 +230,7 @@ export function claimedExpiryOf(
 }
 
 /** The same view with the new expiry of the caller's claim (after an extension). */
-export function withClaimedExpiry<View extends ClaimedView>(
+export function withClaimedExpiry<View extends ClaimHolding>(
   view: View,
   claimExpiresAt: string,
 ): View {
@@ -311,4 +381,29 @@ export function claimedRefusalOf(
     }
   }
   return refusalOf(result);
+}
+
+/** The rules of the queues 2, 3, 5 to 9 (« dossier »), by the queue that words its refusals. */
+export function claimedRules<View extends ClaimedView>(
+  queue: ClaimedQueue,
+): ClaimedRules<View, Draft, FieldName> {
+  return {
+    modeOf: claimedModeOf,
+    claimBanner: claimedBanner,
+    overdueBanner: claimedOverdueBanner,
+    forcedNotice: claimedForcedNotice,
+    loggedLine: claimedLoggedLine,
+    expiryOf: claimedExpiryOf,
+    isPending: (view) => view.entry.state === "open",
+    openFailure: claimedOpenFailure,
+    refusalOf: (result) =>
+      reopenedWith(claimedRefusalOf(result, queue), claimedReopenNotice),
+    liftedNotice: (holder) =>
+      holder === null
+        ? messages.queueReview.notices.liftedNoName
+        : messages.queueReview.notices.lifted_by_you(holder),
+    emptyDraft: EMPTY_DRAFT,
+    releaseStepOf,
+    words: { loading: t.loading, readOnly: t.readOnly, release: t.release },
+  };
 }

@@ -29,6 +29,7 @@ import {
   forceReleaseDisputeEntryClaim,
   upholdDisputeEntry,
 } from "./backoffice-api";
+import { claimedRules } from "./claimed-entry-view";
 import { ClaimedEntryFrame, type ClaimedController } from "./ClaimedEntryFrame";
 import { CommentField, ClaimedDecisionPanel } from "./ClaimedDecisionParts";
 import { ErrorNotice } from "./ErrorNotice";
@@ -77,6 +78,9 @@ const KEYS: ClaimedKeys<DisputePanel> = {
   positive: "overturn",
   negative: "uphold",
 };
+
+/** The words of this queue's claim and refusals, those of the queues 2, 3, 5 to 9 (RUJ-X1). */
+const RULES = claimedRules<DisputeOpenResponse>("dispute");
 
 const SHORTCUTS = {
   keys: t.shortcuts.keys,
@@ -389,7 +393,7 @@ export function DisputeEntryScreen({ id }: { id: string }) {
     LIST,
     API,
     KEYS,
-    "dispute",
+    RULES,
   );
   const evidence = useVerificationEvidence(id, readDisputeEvidence);
   const [outcomeCode, setOutcomeCode] = useState<string | null>(null);

@@ -1,11 +1,12 @@
 "use client";
 
-// The state and the calls that queues 5 and 6 share on their decision screens (docs/mvp/08 RG77, RG78,
-// RG98, RG116; 15 RG27 C1 to C8; 17b §2.4 to §2.6; jalons/l2f/modele.md §5; L2F-19), kept out of the
-// components so that they only draw. Opening is claiming: the first reading calls POST …/open. A decision
+// The one cycle of a claimed entry, for the nine queues (docs/mvp/08 RG77, RG78, RG98, RG116; 15 RG27 C1 to
+// C8; 17b §2.4 to §2.6; jalons/l2f/modele.md §5; L2F-19; RUJ-X1, jalons/ruj/modele-archi.md §4), kept out of
+// the components so that they only draw. Opening is claiming: the first reading calls POST …/open. A decision
 // is bound to the review token of the version read: a stale token, a lost or lifted claim, a closed entry
 // read the dossier again and say why, and what the agent typed stays (RG116). Each screen brings its own
-// calls and its own decisions; the rules are the database's and apps/api's.
+// calls, its own decisions and the rules of its family (`ClaimedRules`); the rules are the database's and
+// apps/api's.
 import type {
   ClaimReleaseReasonCode,
   ExtendEntryResponse,
@@ -18,14 +19,12 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { messages } from "@/messages/fr";
 import {
-  claimedModeOf,
-  claimedOpenFailure,
-  claimedRefusalOf,
-  claimedReopenNotice,
-  type ClaimedQueue,
   withClaimedExpiry,
-  type ClaimedView,
+  type ClaimHolding,
+  type ClaimedRules,
 } from "./claimed-entry-view";
+import type { ChangeSet } from "./queue-review-facts";
+import type { Draft, FieldName } from "./verification-decision-view";
 import {
   chainNoticeFor,
   clockOffset,
@@ -34,19 +33,11 @@ import {
   stashChainNotice,
   type ChainNotice,
 } from "./queue-review-view";
-import {
-  EMPTY_DRAFT,
-  releaseStepOf,
-  type Draft,
-  type Problem,
-} from "./verification-decision-view";
 import { formatTime } from "./view-model";
 import { useQueueOverview } from "./use-queue-overview";
 
-const t = messages.claimedReview;
-
 /** The calls of one queue, which the screen names; the hook never builds an address. */
-export type ClaimedApi<View extends ClaimedView> = {
+export type ClaimedApi<View> = {
   open: (id: string) => Promise<RelayResult<View>>;
   release: (id: string) => Promise<RelayResult<ReleaseEntryResponse>>;
   extend: (id: string) => Promise<RelayResult<ExtendEntryResponse>>;
@@ -57,16 +48,18 @@ export type ClaimedApi<View extends ClaimedView> = {
   ) => Promise<RelayResult<ForceReleaseResponse>>;
 };
 
-export type ReadyClaimedScreen<View extends ClaimedView> = {
+export type ReadyClaimedScreen<View> = {
   kind: "ready";
   view: View;
   /** Database instant minus the browser's, taken when the entry was read. */
   offsetMs: number;
   /** The sentence that says why the entry was read again, or what an extension did. */
   notice: string | null;
+  /** What moved since the first reading (queue 1, L2BS-1); null when nothing did or nothing is compared. */
+  changes: ChangeSet | null;
 };
 
-export type ClaimedScreen<View extends ClaimedView> =
+export type ClaimedScreen<View> =
   | { kind: "loading" }
   | { kind: "failed"; text: string; retry: boolean }
   | ReadyClaimedScreen<View>;
@@ -77,38 +70,55 @@ export type ClaimedPanel<Decision extends string> =
 
 /**
  * `positive` and `negative` are the panels ‹v› and ‹r› open: they never decide (RG114, RG115). A queue with
- * one decision only (queue 9: the closure) gives `null` to the key it has no panel for.
+ * one decision only (queue 9: the closure) gives `null` to the key it has no panel for; a queue whose ‹v›
+ * checks the typed work first (queue 4: the recap of the grant) gives the gesture itself.
  */
-export type ClaimedKeys<Decision extends string> = {
-  positive: Decision | null;
+export type ClaimedKeys<Decision extends string, View = unknown> = {
+  positive: Decision | null | ((view: View) => void);
   negative: Decision | null;
+  /** Queue 1, as before RUJ-X1: ‹v› and ‹r› open their panel and leave the sentence shown (05 rewrites it). */
+  keepsProblem?: true;
+};
+
+/** What a screen does beside the cycle: ‹i› shows its visual (queues 2 and 3, L2GU-21); a new reading drops its own state (queue 4). */
+export type ClaimedHooks = {
+  onShow?: () => void;
+  onReopen?: () => void;
 };
 
 export function useClaimedEntry<
-  View extends ClaimedView,
+  View extends ClaimHolding,
   Decision extends string,
+  D = Draft,
+  Field extends string = FieldName,
 >(
   id: string,
   list: string,
   api: ClaimedApi<View>,
-  keys: ClaimedKeys<Decision>,
-  queue: ClaimedQueue,
-  /** ‹i›: the screen shows a visual (queues 2 and 3, L2GU-21); absent on the screens that have none. */
-  onShow?: () => void,
+  keys: ClaimedKeys<Decision, View>,
+  family: ClaimedRules<View, D, Field>,
+  hooks?: ClaimedHooks,
 ) {
   const router = useRouter();
-  const showRef = useRef(onShow);
+  // a constant of the screen's module: read once, so that no new value ever opens the entry again
+  const [rules] = useState(family);
+  const hooksRef = useRef(hooks);
+  const keysRef = useRef(keys);
   useEffect(() => {
-    showRef.current = onShow;
+    hooksRef.current = hooks;
+    keysRef.current = keys;
   });
   const alive = useRef(false);
   const [screen, setScreen] = useState<ClaimedScreen<View>>({
     kind: "loading",
   });
   const [now, setNow] = useState(0);
-  const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
+  const [draft, setDraft] = useState<D>(rules.emptyDraft);
   const [panel, setPanel] = useState<ClaimedPanel<Decision>>(null);
-  const [problem, setProblem] = useState<Problem | null>(null);
+  const [problem, setProblem] = useState<{
+    field: Field | null;
+    text: string;
+  } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [forceReason, setForceReason] = useState<ClaimReleaseReasonCode | null>(
     null,
@@ -127,7 +137,13 @@ export function useClaimedEntry<
       } catch {
         // an address that is no identifier: the same answer as an unknown entry
         if (alive.current) {
-          setScreen({ kind: "failed", text: t.errors.notFound, retry: false });
+          const unknown = rules.openFailure({
+            kind: "failed",
+            code: "not_found",
+          });
+          if (unknown !== "signedOut") {
+            setScreen({ kind: "failed", text: unknown.text, retry: false });
+          }
         }
         return;
       }
@@ -142,10 +158,14 @@ export function useClaimedEntry<
           view: result.data,
           offsetMs: clockOffset(result.data.asOf, nowMs),
           notice,
+          changes:
+            previous === null || rules.compare === undefined
+              ? null
+              : rules.compare(previous, result.data),
         });
         return;
       }
-      const failure = claimedOpenFailure(result);
+      const failure = rules.openFailure(result);
       if (failure === "signedOut") {
         router.replace("/");
         return;
@@ -156,7 +176,7 @@ export function useClaimedEntry<
         setProblem({ field: null, text: failure.text });
       }
     },
-    [api, id, router],
+    [api, id, router, rules],
   );
 
   useEffect(() => {
@@ -171,7 +191,7 @@ export function useClaimedEntry<
 
   // The clock of the reminder (15 A9): a tick every ten seconds while the entry is decided here.
   const deciding =
-    screen.kind === "ready" && claimedModeOf(screen.view) === "deciding";
+    screen.kind === "ready" && rules.modeOf(screen.view) === "deciding";
   useEffect(() => {
     if (!deciding) {
       return;
@@ -199,12 +219,13 @@ export function useClaimedEntry<
           await onOk(result.data);
           return;
         }
-        const refusal = claimedRefusalOf(result, queue);
+        const refusal = rules.refusalOf(result, view);
         if (refusal.kind === "signedOut") {
           router.replace("/");
         } else if (refusal.kind === "reopen") {
           setPanel(null);
-          await read(view, claimedReopenNotice(refusal.why));
+          hooksRef.current?.onReopen?.();
+          await read(view, refusal.notice);
         } else {
           setProblem({ field: refusal.field, text: refusal.text });
         }
@@ -214,7 +235,7 @@ export function useClaimedEntry<
         }
       }
     },
-    [queue, read, router],
+    [read, router, rules],
   );
 
   const { refresh } = useQueueOverview();
@@ -258,14 +279,14 @@ export function useClaimedEntry<
   /** « Je rends la main » and ‹l›: typed work is never dropped without a confirmation (L2EU-7). */
   const askRelease = useCallback(
     (view: View) => {
-      if (releaseStepOf(draft) === "confirm") {
+      if (rules.releaseStepOf(draft) === "confirm") {
         setProblem(null);
         setPanel("release");
         return;
       }
       release(view);
     },
-    [draft, release],
+    [draft, release, rules],
   );
 
   const extend = useCallback(
@@ -327,17 +348,14 @@ export function useClaimedEntry<
         async (data) => {
           setPanel(null);
           setForceReason(null);
-          const holder = data.holder?.displayName ?? null;
           await read(
             view,
-            holder === null
-              ? messages.queueReview.notices.liftedNoName
-              : messages.queueReview.notices.lifted_by_you(holder),
+            rules.liftedNotice(data.holder?.displayName ?? null),
           );
         },
       );
     },
-    [api, forceReason, perform, read],
+    [api, forceReason, perform, read, rules],
   );
 
   /** 17b §2.6: the chain is cancelled, the entry just taken is given back and the list is shown. */
@@ -345,13 +363,13 @@ export function useClaimedEntry<
     (view: View) => {
       stashChainNotice(null);
       setChain(null);
-      if (claimedModeOf(view) !== "deciding") {
+      if (rules.modeOf(view) !== "deciding") {
         router.push(list);
         return;
       }
       release(view);
     },
-    [list, release, router],
+    [list, release, router, rules],
   );
 
   const closeChain = useCallback(() => {
@@ -366,7 +384,7 @@ export function useClaimedEntry<
       return;
     }
     const readyView = ready.view;
-    const mode = claimedModeOf(readyView);
+    const mode = rules.modeOf(readyView);
     function onKey(event: KeyboardEvent) {
       const target = event.target instanceof HTMLElement ? event.target : null;
       const facts = {
@@ -383,9 +401,10 @@ export function useClaimedEntry<
               },
       };
       if (isShowShortcut(facts)) {
-        if (showRef.current !== undefined && mode === "deciding") {
+        const show = hooksRef.current?.onShow;
+        if (show !== undefined && mode === "deciding") {
           event.preventDefault();
-          showRef.current();
+          show();
         }
         return;
       }
@@ -406,18 +425,23 @@ export function useClaimedEntry<
       } else if (busy === null && mode === "deciding") {
         if (shortcut === "release") {
           askRelease(readyView);
-        } else {
-          const target = shortcut === "publish" ? keys.positive : keys.negative;
-          if (target !== null) {
+          return;
+        }
+        const { positive, negative, keepsProblem } = keysRef.current;
+        const target = shortcut === "publish" ? positive : negative;
+        if (typeof target === "function") {
+          target(readyView);
+        } else if (target !== null) {
+          if (keepsProblem !== true) {
             setProblem(null);
-            setPanel(target);
           }
+          setPanel(target);
         }
       }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [ready, panel, busy, askRelease, keys.positive, keys.negative]);
+  }, [ready, panel, busy, askRelease, rules]);
 
   return {
     screen,
@@ -429,6 +453,7 @@ export function useClaimedEntry<
     problem,
     setProblem,
     busy,
+    rules,
     canForce: api.forceRelease !== undefined,
     forceReason,
     setForceReason,

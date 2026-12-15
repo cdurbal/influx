@@ -30,6 +30,9 @@ export const QUEUE_ADDRESS: Readonly<Record<QueueCode, string>> = {
   identity_change_review: "/files/identifiants-modifies",
 };
 
+/** The list of queue 1, where its decision screen goes back (RUJ-X1: moved from its former cycle). */
+export const REVIEW_LIST = QUEUE_ADDRESS.profiles_advertiser;
+
 /** The common filters of every queue, in the order of 15 RG33 (the state is always `open`). */
 export const COMMON_FILTER_KEYS = [
   "overdue",

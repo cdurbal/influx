@@ -1,10 +1,11 @@
 "use client";
 
-// The frame of the decision screens of queues 5 and 6 (docs/mvp/08 RG77, RG78, RG98; 15 RG27 C1 to C8; 17b
-// §2.4 to §2.6; jalons/l2f, commit 19): the title, the logged opening, the claim in a sentence, the reminder
-// before it falls, the lifting of a claim by an administrator, the confirmation before the typed work is
-// dropped, the chain to the next entry, the shortcuts. What is inside (the dossier and the two decisions) is
-// the screen's own, given as `children`. It only draws: the state and the calls are `use-claimed-entry.ts`.
+// The one frame of the decision screens of the nine queues (docs/mvp/08 RG77, RG78, RG98; 15 RG27 C1 to C8;
+// 17b §2.4 to §2.6; jalons/l2f, commit 19; RUJ-X1, jalons/ruj/modele-archi.md §4): the title, the logged
+// opening, the claim in a sentence, the reminder before it falls, the lifting of a claim by an administrator,
+// the confirmation before the typed work is dropped, the chain to the next entry, the shortcuts. What is
+// inside (the dossier and the decisions) is the screen's own, given as `children`; the words of its family
+// come with the cycle (`ClaimedRules`). It only draws: the state and the calls are `use-claimed-entry.ts`.
 // RUC-05: an adapter of the single decision frame (C59, ui/DecisionLayout.tsx): the claim, the expiry, the
 // confirmations, the reading only and the shortcuts go to the column; the dossier stays the screen's.
 import Link from "next/link";
@@ -20,16 +21,7 @@ import {
   SECTION_TITLE,
   SMALL_SECONDARY_CLASSES,
 } from "./bo-classes";
-import {
-  claimedBanner,
-  claimedExpiryOf,
-  claimedForcedNotice,
-  claimedLoggedLine,
-  claimedModeOf,
-  claimedOverdueBanner,
-  type ClaimedMode,
-  type ClaimedView,
-} from "./claimed-entry-view";
+import type { ClaimHolding, ClaimedMode } from "./claimed-entry-view";
 import { ErrorNotice } from "./ErrorNotice";
 import { dueWords } from "./queue-view-model";
 import {
@@ -41,15 +33,18 @@ import {
 import { useMe } from "./Shell";
 import { DecisionLayout, DecisionPanel } from "./ui/DecisionLayout";
 import type { useClaimedEntry } from "./use-claimed-entry";
+import type { Draft, FieldName } from "./verification-decision-view";
 import { VerificationReleasePanel } from "./VerificationReleasePanel";
 
 const t = messages.claimedReview;
 
 /** What `useClaimedEntry` returns, for the screen that draws it. */
 export type ClaimedController<
-  View extends ClaimedView,
+  View extends ClaimHolding,
   Decision extends string,
-> = ReturnType<typeof useClaimedEntry<View, Decision>>;
+  D = Draft,
+  Field extends string = FieldName,
+> = ReturnType<typeof useClaimedEntry<View, Decision, D, Field>>;
 
 export type ShortcutRows = {
   keys: string;
@@ -105,8 +100,10 @@ function Shortcuts({
 }
 
 export function ClaimedEntryFrame<
-  View extends ClaimedView,
+  View extends ClaimHolding,
   Decision extends string,
+  D,
+  Field extends string,
 >({
   entry,
   list,
@@ -114,9 +111,10 @@ export function ClaimedEntryFrame<
   titleOf,
   subtitleOf,
   shortcuts,
+  notices,
   children,
 }: {
-  entry: ClaimedController<View, Decision>;
+  entry: ClaimedController<View, Decision, D, Field>;
   /** The address of the queue's list: the way back and the end of the chain. */
   list: string;
   /** The title of the queue, over the states that have no entry to name yet. */
@@ -124,15 +122,17 @@ export function ClaimedEntryFrame<
   titleOf: (view: View) => string;
   subtitleOf: (view: View) => string;
   shortcuts: ShortcutRows;
+  /** The banners of the screen's own under the claim's (queue 1: what moved since the reading). */
+  notices?: ReactNode;
   children: (view: View, mode: ClaimedMode) => ReactNode;
 }) {
   const me = useMe();
-  const { screen, panel, problem, busy } = entry;
+  const { screen, panel, problem, busy, rules } = entry;
   // RU-20: a page that holds a claim stays mounted, hidden, in a window that gets too small.
   useMountHold(
     entry.done === null &&
       screen.kind === "ready" &&
-      claimedModeOf(screen.view) === "deciding",
+      rules.modeOf(screen.view) === "deciding",
   );
 
   if (entry.done !== null) {
@@ -156,7 +156,7 @@ export function ClaimedEntryFrame<
       <>
         <h1 className={TITLE_CLASSES}>{heading}</h1>
         <p role="status" className={HELP_CLASSES}>
-          {t.loading}
+          {rules.words.loading}
         </p>
       </>
     );
@@ -186,13 +186,12 @@ export function ClaimedEntryFrame<
   }
 
   const { view, offsetMs, notice } = screen;
-  const mode = claimedModeOf(view);
-  const claim = claimedBanner(view);
-  const overdue = claimedOverdueBanner(view);
-  const lifted = claimedForcedNotice(view);
-  const expiry = claimedExpiryOf(view, entry.now, offsetMs);
-  const due =
-    view.entry.state === "open" ? dueWords(view.entry, view.asOf) : null;
+  const mode = rules.modeOf(view);
+  const claim = rules.claimBanner(view);
+  const overdue = rules.overdueBanner(view);
+  const lifted = rules.forcedNotice(view);
+  const expiry = rules.expiryOf(view, entry.now, offsetMs);
+  const due = rules.isPending(view) ? dueWords(view.entry, view.asOf) : null;
   const busyNow = busy !== null;
 
   return (
@@ -217,7 +216,7 @@ export function ClaimedEntryFrame<
       subtitle={subtitleOf(view)}
       due={due}
       separator={messages.queueReview.separator}
-      logged={claimedLoggedLine(view, me.email)}
+      logged={rules.loggedLine(view, me.email)}
       actions={
         <>
           <Link href={list} className={SMALL_SECONDARY_CLASSES}>
@@ -235,7 +234,7 @@ export function ClaimedEntryFrame<
               }}
               className={SMALL_SECONDARY_CLASSES}
             >
-              {t.release}
+              {rules.words.release}
               <span aria-hidden="true" className="ml-2">
                 {messages.queueReview.keyReleaseHint}
               </span>
@@ -274,6 +273,7 @@ export function ClaimedEntryFrame<
               {notice === null ? null : (
                 <StatusBanner banner={{ tone: "info", lines: [notice] }} />
               )}
+              {notices}
             </>
           }
           exit={
@@ -306,7 +306,9 @@ export function ClaimedEntryFrame<
                 <h2 id="claimed-readonly" className={SECTION_TITLE}>
                   {messages.queueReview.sections.decision}
                 </h2>
-                <p className="text-sm text-text-primary">{t.readOnly}</p>
+                <p className="text-sm text-text-primary">
+                  {rules.words.readOnly}
+                </p>
               </section>
             ) : null
           }

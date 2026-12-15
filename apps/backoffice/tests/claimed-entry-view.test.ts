@@ -317,20 +317,24 @@ describe("RUC-T5 the single decision frame and the checks", () => {
     expect(onTime).not.toContain("text-bo-sla-overdue-text");
     expect(onTime).not.toContain("<svg");
     expect(frame({ due: null })).not.toContain("échéance");
-    // the three frames are one: each screen hands its values to DecisionLayout and draws no head of its own
-    for (const screen of [
-      "ClaimedEntryFrame",
-      "BrandReviewEntryScreen",
-      "VerificationEntryScreen",
-    ]) {
-      const source = readFileSync(
+    // RUJ-X1: one frame for the nine queues; it hands its values to DecisionLayout and draws no head of its own
+    const source = (screen: string) =>
+      readFileSync(
         new URL(`../src/components/${screen}.tsx`, import.meta.url),
         "utf8",
       );
-      expect(source.match(/<DecisionLayout\b/g), screen).toHaveLength(1);
-      expect(source, screen).not.toContain("LEAD_CLASSES");
-      // the early states (decided, loading, failed) keep their title; the frame draws the entry's
-      expect(source.match(/<h1\b/g), screen).toHaveLength(3);
+    const frameSource = source("ClaimedEntryFrame");
+    expect(frameSource.match(/<DecisionLayout\b/g)).toHaveLength(1);
+    expect(frameSource).not.toContain("LEAD_CLASSES");
+    // the early states (decided, loading, failed) keep their title; the frame draws the entry's
+    expect(frameSource.match(/<h1\b/g)).toHaveLength(3);
+    // queues 1 and 4 no longer draw a frame of their own: they go through the one frame
+    for (const screen of [
+      "BrandReviewEntryScreen",
+      "VerificationEntryScreen",
+    ]) {
+      expect(source(screen), screen).not.toMatch(/<DecisionLayout\b|<h1\b/);
+      expect(source(screen), screen).toContain("<ClaimedEntryFrame");
     }
   });
 

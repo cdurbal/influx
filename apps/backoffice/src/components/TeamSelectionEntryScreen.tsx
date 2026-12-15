@@ -18,6 +18,7 @@ import {
   openTeamSelectionEntry,
   releaseTeamSelectionEntry,
 } from "./backoffice-api";
+import { claimedRules } from "./claimed-entry-view";
 import { ClaimedEntryFrame } from "./ClaimedEntryFrame";
 import {
   closedLines,
@@ -65,6 +66,9 @@ const KEYS: ClaimedKeys<TeamSelectionPanel> = {
   negative: "close",
 };
 
+/** The words of this queue's claim and refusals, those of the queues 2, 3, 5 to 9 (RUJ-X1). */
+const RULES = claimedRules<TeamSelectionView>("teamSelection");
+
 const SHORTCUTS = {
   keys: t.shortcuts.keys,
   rows: [
@@ -81,7 +85,7 @@ export function TeamSelectionEntryScreen({ id }: { id: string }) {
     TEAM_SELECTION_LIST,
     API,
     KEYS,
-    "teamSelection",
+    RULES,
   );
   const { perform, finish, draft, setDraft, setProblem, panel, problem, busy } =
     entry;

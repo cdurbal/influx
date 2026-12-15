@@ -20,6 +20,7 @@ import {
   rejectCreatorEntry,
   releaseCreatorEntry,
 } from "./backoffice-api";
+import { claimedRules } from "./claimed-entry-view";
 import { ClaimedEntryFrame } from "./ClaimedEntryFrame";
 import { CREATOR_REVIEW_LIST } from "./creator-queue-view";
 import {
@@ -64,6 +65,9 @@ const KEYS: ClaimedKeys<CreatorPanel> = {
   negative: "reject",
 };
 
+/** The words of this queue's claim and refusals, those of the queues 2, 3, 5 to 9 (RUJ-X1). */
+const RULES = claimedRules<OpenCreatorEntryResponse>("creator");
+
 const SHORTCUTS = {
   keys: t.shortcuts.keys,
   rows: [
@@ -83,8 +87,8 @@ export function CreatorReviewEntryScreen({ id }: { id: string }) {
     CREATOR_REVIEW_LIST,
     API,
     KEYS,
-    "creator",
-    display.requestShow,
+    RULES,
+    { onShow: display.requestShow },
   );
   const { perform, finish, draft, setProblem, setDraft, panel, problem, busy } =
     entry;

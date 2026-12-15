@@ -30,6 +30,7 @@ import {
   SMALL_SECONDARY_CLASSES,
 } from "./bo-classes";
 import { CommentField, ClaimedDecisionPanel } from "./ClaimedDecisionParts";
+import { claimedRules } from "./claimed-entry-view";
 import { ClaimedEntryFrame } from "./ClaimedEntryFrame";
 import {
   confirmCheck,
@@ -64,6 +65,9 @@ const KEYS: ClaimedKeys<IdentifierPanel> = {
   positive: "confirm",
   negative: "proof",
 };
+
+/** The words of this queue's claim and refusals, those of the queues 2, 3, 5 to 9 (RUJ-X1). */
+const RULES = claimedRules<IdentifierChangeOpenResponse>("identifier");
 
 const SHORTCUTS = {
   keys: t.shortcuts.keys,
@@ -267,7 +271,7 @@ export function IdentifierChangeEntryScreen({ id }: { id: string }) {
     LIST,
     API,
     KEYS,
-    "identifier",
+    RULES,
   );
   const { perform, finish, draft, setProblem, setDraft, panel, problem, busy } =
     entry;

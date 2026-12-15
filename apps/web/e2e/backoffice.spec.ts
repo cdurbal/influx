@@ -40,6 +40,7 @@ import {
   seedInternal,
   seedSignup,
 } from "./support/backoffice";
+import { watchClaimCalls } from "./support/claim-calls";
 import {
   AUTH_LABELS,
   expect,
@@ -1236,7 +1237,7 @@ test("L2C-16: an admin reaches the brand profile queue through Files, the first 
   await expect(page.getByText(m.queueList.error)).toHaveCount(0);
 });
 
-test("L2C-17: an admin lifts a colleague's claim with a typed reason and takes the entry; the holder is told at the next opening", async ({
+test("L2C-17, RUJ-T3: an admin lifts a colleague's claim with a typed reason and takes the entry, by one call and one new opening; the holder is told at the next opening", async ({
   page,
 }) => {
   const admin = await seedInternal(page, "admin", "Alix");
@@ -1249,17 +1250,23 @@ test("L2C-17: an admin lifts a colleague's claim with a typed reason and takes t
     heldByAgentId: holder.accountId,
   });
   const r = m.queueReview;
+  const calls = watchClaimCalls(page, held.entryId);
   await page.goto(bo(`/files/profils-marque/${held.entryId}`));
   await expect(page.getByText(/^En cours — Marie, depuis /)).toBeVisible();
   await page.getByRole("button", { name: r.force.button }).click();
   // a typed reason is asked for; the lifting is the administrator's, then the entry is his to decide
   await page.getByRole("button", { name: r.force.confirm }).click();
   await expect(page.getByText(r.force.required)).toBeVisible();
+  // RUJ-T3: no reason, no call
+  expect(calls.actions()).toEqual(["open"]);
   await page
     .getByRole("radio", { name: r.force.reasons.holder_absent })
     .check();
   await page.getByRole("button", { name: r.force.confirm }).click();
   await expect(page.getByText(r.notices.lifted_by_you("Marie"))).toBeVisible();
+  // RUJ-T3: one forced release with its reason, then one opening that takes the entry
+  expect(calls.actions()).toEqual(["open", "force-release", "open"]);
+  expect(calls.sent[1]?.body).toEqual({ reasonCode: "holder_absent" });
   await expect(
     page.getByText(/^Vous avez pris cette entrée en charge à /),
   ).toBeVisible();
