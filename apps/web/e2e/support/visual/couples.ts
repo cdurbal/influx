@@ -34,6 +34,7 @@ import { BRAND_DATA } from "../../fixtures/recette";
 import { decideDisputeOfRefusal } from "../verification-cycle";
 import { depositVisuals } from "../creator-portfolio";
 import { showMockupDashboard } from "./dashboard-answers";
+import { showMockupQueue } from "./queue-answers";
 
 /** One side of a selector pair: the mockup's and the application's. */
 export type Paired = { mockup: string; app: string };
@@ -247,6 +248,132 @@ function dashboardCouple(state: "matin" | "calme"): VisualCouple {
 const DASHBOARD_COUPLES: readonly VisualCouple[] = [
   dashboardCouple("matin"),
   dashboardCouple("calme"),
+];
+
+// RUJ-02: the list of queue 1 of the backoffice, signed in as an agent, its two reads answered with the mockup's six entries.
+function queueCouple(
+  state: "file" | "file-retard" | "file-vide",
+): VisualCouple {
+  const empty = state === "file-vide";
+  const table = (
+    ...parts: readonly [name: string, mockup: string, app: string][]
+  ) =>
+    empty ? [] : parts.map(([name, mockup, app]) => ({ name, mockup, app }));
+  return {
+    id: `E16.1:${state}`,
+    mockup: { file: "proto-bo-listes.html", state },
+    app: {
+      front: "backoffice",
+      path: "/files/profils-marque",
+      load: { space: "backoffice", options: { role: "agent" } },
+      ready: "main h1",
+      prepare: (page) => showMockupQueue(page, state),
+    },
+    windows: [
+      { width: 1024, height: 768 },
+      { width: 1280, height: 800 },
+      { width: 1440, height: 900 },
+    ],
+    structure: { mockup: "main", app: "main" },
+    parts: empty
+      ? [
+          { name: "head", mockup: "main > header", app: "main > header" },
+          {
+            name: "empty",
+            mockup: ".empty-state",
+            app: 'main [role="status"]',
+          },
+        ]
+      : [
+          { name: "head", mockup: "main > header", app: "main > header" },
+          {
+            name: "filters",
+            mockup: '.fbar[aria-label="Filtres de la file"]',
+            app: "[data-filter-bar]",
+          },
+          {
+            name: "table",
+            mockup: "#tq",
+            app: "main section[aria-labelledby] table",
+          },
+          {
+            name: "foot",
+            mockup: 'section[aria-labelledby="f-count"] .lfoot',
+            app: "main section[aria-labelledby] > div:last-child",
+          },
+        ],
+    matrix: [
+      { name: "E16.1-S02", mockup: "main h1", app: "main h1" },
+      ...(empty
+        ? [
+            {
+              name: "E16.1-S21",
+              mockup: ".empty-state",
+              app: 'main [role="status"] > div',
+            },
+          ]
+        : [
+            {
+              name: "E16.1-S03",
+              mockup: ".lsum",
+              app: "main header section",
+            },
+            {
+              name: "E16.1-S04",
+              mockup: '.fbar[aria-label="Filtres de la file"]',
+              app: "[data-filter-bar]",
+            },
+            {
+              name: "E16.1-S05",
+              mockup: "#late-only",
+              app: "[data-pill=overdue]",
+            },
+            {
+              name: "E16.1-S06",
+              mockup: ".fbar__sep",
+              app: "[data-filter-bar] [role=separator]",
+            },
+            {
+              name: "E16.1-S10",
+              mockup: "#f-count",
+              app: "main section[aria-labelledby] > p",
+            },
+            ...table(
+              ["E16.1-S11", "#tq thead", "main table thead"],
+              ["E16.1-S12", "#tq .id", "main table a[data-entry-link]"],
+              [
+                "E16.1-S13",
+                "#tq .al",
+                "main table tbody td:first-child a > span > span:not(:first-child)",
+              ],
+              [
+                "E16.1-S14",
+                "#tq .late",
+                "main table tbody td:nth-child(2) span:has(> svg)",
+              ],
+              [
+                "E16.1-S17",
+                "#tq .lock",
+                "main table tbody td:last-child span:has(> svg)",
+              ],
+            ),
+            {
+              name: "E16.1-S19",
+              mockup: 'section[aria-labelledby="f-count"] .lfoot',
+              app: "main section[aria-labelledby] > div:last-child",
+            },
+          ]),
+    ] as VisualCouple["matrix"],
+    zones: [{ name: "content", mockup: "main", app: "main" }],
+    masks: [],
+    variables: [],
+  };
+}
+
+const QUEUE_COUPLES: readonly VisualCouple[] = [
+  queueCouple("file"),
+  queueCouple("file-retard"),
+  queueCouple("file-vide"),
 ];
 
 /**
@@ -4024,6 +4151,8 @@ export const VISUAL_COUPLES: readonly VisualCouple[] = [
   ...CREATOR_CAMPAIGN_COUPLES,
   // RUJ-01b: the dashboard of the backoffice, in the morning and calm (E04.1).
   ...DASHBOARD_COUPLES,
+  // RUJ-02: the list of the first queue of the backoffice (E16.1).
+  ...QUEUE_COUPLES,
 ];
 
 const COUPLE_ID = /^(E\d{2}[a-z]?(?:\.\d)?):([a-z0-9-]+)$/;

@@ -9,7 +9,7 @@
 | 00 | 00.md | commit | sonnet | medium | product-owner | fait | D109 ; maquette fait foi, entrée suivante au geste seul, un tableau par file ; D74 amendée (tableau de bord seul) |
 | 01 | 01.md | commit | sonnet | high | dev-react-node | fait | overview lu au Shell seul ; `?` au Shell sauf écran à liste propre (boutons renommés jusqu'à X1, 02) ; 268 clés gelées |
 | 01b | 01b.md | commit | sonnet | high | dev-react-node | fait | accord fondateur 2026-12-15 : « — » pour Hors délai (échecs, actions), réseau et titre de campagne omis ; 274 clés ; couples matin, calme, écarts par cause |
-| 02 | 02.md | commit | sonnet | high | dev-react-node | à faire | |
+| 02 | 02.md | commit | sonnet | high | dev-react-node | fait | gabarit E16.1 sur la file 1 ; `?` au Shell (useScreenKeys) ; 8 autres files intactes jusqu'à 03 ; couples file, retard, vide ; écarts par cause |
 | 03 | 03.md | commit | sonnet | high | dev-react-node | à faire | |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | |
 | X1 | X1.md | commit | opus | high | dev-react-node | à faire | |

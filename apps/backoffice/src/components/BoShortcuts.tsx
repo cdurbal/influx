@@ -90,7 +90,10 @@ export function useShellShortcuts(
 export type ScreenKeys = {
   /** « Raccourcis » when the screen gives none. */
   title?: string;
-  rows: ReadonlyArray<readonly [key: string, meaning: string]>;
+  /** One key, or several that do the same thing (« j » « k »), then what they do. */
+  rows: ReadonlyArray<
+    readonly [key: string | readonly string[], meaning: string]
+  >;
 };
 
 export const ScreenKeysContext = createContext<
@@ -133,7 +136,10 @@ export function BoShortcutsDialog({
           [[t.openKey], t.open],
           [[t.helpKey], t.help],
         ]
-      : screenKeys.rows.map(([key, meaning]) => [[key], meaning] as const);
+      : screenKeys.rows.map(
+          ([key, meaning]) =>
+            [typeof key === "string" ? [key] : key, meaning] as const,
+        );
   return (
     <Dialog
       open={open}

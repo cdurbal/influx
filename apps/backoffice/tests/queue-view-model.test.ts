@@ -15,19 +15,23 @@ import {
   addressOf,
   chipText,
   chipWords,
-  counterWords,
+  countLine,
+  dueShort,
   dueWords,
   durationWords,
   emptyWords,
   escalatedCount,
   filtersOf,
+  fieldWords,
+  lockShort,
   lockWords,
   pagingOf,
-  policyLine,
+  periodWords,
   searchBodyOf,
   rowStateOf,
   shortcutOf,
   steppedIndex,
+  summaryOf,
   type OwnFilter,
 } from "../src/components/queue-view-model";
 import { fileRowsOf } from "../src/components/home-view";
@@ -140,10 +144,7 @@ describe("RG121: the filters the address bar may carry", () => {
       filtersOf(reader("from=2026-11-01&to=2026-11-05&kind=revision"), OWN),
     ).toEqual({ from: "2026-11-01", to: "2026-11-05", kind: "revision" });
     expect(filtersOf(reader("from=yesterday&to=2026-11-5"), OWN)).toEqual({});
-    expect(chipWords("to", "2026-11-05", OWN)).toEqual({
-      name: messages.queueList.periodTo,
-      value: "05/11/2026",
-    });
+    expect(periodWords({ to: "2026-11-05" })).toBe("jusqu’au 05/11/2026");
     expect(pagingOf(reader("page=3&cursor=AbC_-9"))).toEqual({
       page: 3,
       cursor: "AbC_-9",
@@ -212,6 +213,15 @@ describe("RG121: the filters the address bar may carry", () => {
       messages.queueList.holderOther,
     );
   });
+
+  it("says the period in words for its pill: both days, one of them, or nothing (E16.1-S08)", () => {
+    expect(periodWords({ from: "2026-11-04", to: "2026-11-09" })).toBe(
+      "du 04/11/2026 au 09/11/2026",
+    );
+    expect(periodWords({ from: "2026-11-04" })).toBe("depuis le 04/11/2026");
+    expect(periodWords({ to: "2026-11-09" })).toBe("jusqu’au 09/11/2026");
+    expect(periodWords({ overdue: "true" })).toBeNull();
+  });
 });
 
 describe("17b §2.2: the durations, the counters and the empty state", () => {
@@ -227,35 +237,48 @@ describe("17b §2.2: the durations, the counters and the empty state", () => {
     expect(durationWords(-5)).toBe("0 min");
   });
 
-  it("gives the head banner: volume, age of the oldest, overdue, unclaimed, from the database instant", () => {
-    expect(counterWords(COUNTERS, AS_OF)).toEqual([
-      "7 entrées en attente",
-      "plus ancienne : 2 h 10",
-      "hors délai : 2",
-      "sans preneur : 1",
-    ]);
+  it("gives the summary line: volume, age of the oldest, overdue, unclaimed and the delays, from the database instant (E16.1-S03)", () => {
+    expect(summaryOf(COUNTERS, AS_OF)).toEqual({
+      pending: 7,
+      oldest: "2 h 10",
+      overdue: 2,
+      unclaimed: 1,
+      policy: "· délai de décision 8 h ouvrées, prise en charge 4 h ouvrées",
+    });
+    // an age the answer does not give is left out, never written as a blank; no target of claim, no claim in the delays
     expect(
-      counterWords(
-        { ...COUNTERS, pending: 1, oldestCreatedAt: null },
+      summaryOf(
+        {
+          ...COUNTERS,
+          oldestCreatedAt: null,
+          policy: {
+            ...COUNTERS.policy,
+            claimTargetMinutes: null,
+            businessHours: false,
+          },
+        },
         AS_OF,
-      ).slice(0, 2),
-    ).toEqual(["1 entrée en attente", "plus ancienne : —"]);
+      ),
+    ).toMatchObject({
+      oldest: null,
+      policy: "· délai de décision 8 h en continu",
+    });
   });
 
-  it("recalls the delay of the queue in clear, as data (RG38)", () => {
-    expect(policyLine(COUNTERS)).toBe(
-      "Délai de décision : 8 h ouvrées · Objectif de prise en charge : 4 h ouvrées",
+  it("says the count over the table with the page and the filters, then the sort (E16.1-S10)", () => {
+    const sorted = "triées par échéance, la plus proche d’abord";
+    expect(countLine(6, { filtered: false, partial: false })).toBe(
+      `6 entrées · ${sorted}`,
     );
-    expect(
-      policyLine({
-        ...COUNTERS,
-        policy: {
-          ...COUNTERS.policy,
-          claimTargetMinutes: null,
-          businessHours: false,
-        },
-      }),
-    ).toBe("Délai de décision : 8 h en continu");
+    expect(countLine(1, { filtered: false, partial: false })).toBe(
+      `1 entrée · ${sorted}`,
+    );
+    expect(countLine(50, { filtered: false, partial: true })).toBe(
+      `50 entrées sur cette page · ${sorted}`,
+    );
+    expect(countLine(1, { filtered: true, partial: false })).toBe(
+      `1 entrée, filtres actifs · ${sorted}`,
+    );
   });
 
   it("says how long ago the last entry was handled when the queue is empty (RG32), and nothing else when unknown", () => {
@@ -336,6 +359,19 @@ describe("15 RG27, RG119: the state, the deadline and the lock of a row", () => 
     ).toBe("overdue");
   });
 
+  it("writes the deadline of the mockup as a duration alone, in words when late (E16-Q04)", () => {
+    expect(
+      dueShort(
+        row({ overdue: true, slaDueAt: "2026-11-04T09:11:00.000Z" }),
+        AS_OF,
+      ),
+    ).toEqual({ late: true, text: "hors délai · 49 min" });
+    expect(dueShort(row(), AS_OF)).toEqual({
+      late: false,
+      text: "dans 2 h 05",
+    });
+  });
+
   it("writes an overdue entry as such, with its duration; a late one is still a deadline (C5, C8)", () => {
     const late = dueWords(
       row({ overdue: true, slaDueAt: "2026-11-04T06:48:00.000Z" }),
@@ -388,6 +424,24 @@ describe("15 RG27, RG119: the state, the deadline and the lock of a row", () => 
       ),
     ).toBe(messages.queueList.lockUnknown);
   });
+
+  it("writes the lock as the mockup does, « nom · heure », and nothing for a free entry (E16.1-S17)", () => {
+    expect(lockShort(row())).toBeNull();
+    expect(
+      lockShort(
+        row({
+          claim: {
+            holder,
+            claimedAt,
+            claimExpiresAt: claimedAt,
+            heldByCaller: false,
+          },
+        }),
+      ),
+    ).toMatch(/^Marie D\. · \d{2} h \d{2}$/);
+    expect(fieldWords("Présentation")).toBe("présentation");
+    expect(fieldWords("Site web")).toBe("site web");
+  });
 });
 
 describe("17b §2.2: the keys of the list", () => {
@@ -402,10 +456,10 @@ describe("17b §2.2: the keys of the list", () => {
       ...changes,
     });
 
-  it("reads ‹j›, ‹k› and ‹?› outside a field", () => {
+  it("reads ‹j› and ‹k› outside a field; ‹?› is the shell's", () => {
     expect(keys("j")).toBe("next");
     expect(keys("k")).toBe("previous");
-    expect(keys("?")).toBe("help");
+    expect(keys("?")).toBeNull();
     expect(keys("x")).toBeNull();
     expect(keys("Enter")).toBeNull();
   });
@@ -549,7 +603,7 @@ describe("RUC-T3: the dense table (C58)", () => {
   });
 });
 
-describe("RUC-T3: the filters of a queue (C30, 15 RG33)", () => {
+describe("RUC-T3, E16.1-T03: the filters of a queue (C30, 15 RG33)", () => {
   const t = messages.queueList;
   const bar = (
     filters: Record<string, string>,
@@ -560,27 +614,31 @@ describe("RUC-T3: the filters of a queue (C30, 15 RG33)", () => {
         filters,
         own,
         onChange: () => {},
+        onChangeMany: () => {},
         onReset: () => {},
       }),
     );
   const pressed = (state: boolean) =>
     new RegExp(
-      'aria-pressed="' + state + '"[^>]*>' + t.overdueOnly + "</button>",
+      'aria-pressed="' +
+        state +
+        '"[^>]*>(?:<svg.*?</svg>)?' +
+        t.overdueOnly +
+        "</button>",
     );
 
-  it("keeps the common filters in the order of RG33, then those of the queue after a separator, each choice saying the name of its filter, and the period as two days typed", () => {
+  it("keeps the switch, a hairline, the common lists in the order of RG33, then those of the queue, then the period; each list says « Nom : valeur » in its pill, and the period is two days typed in a dialog", () => {
     const markup = bar({});
     const named = (name: string) => 'aria-label="' + name + '"';
     const order = [
       named(t.filters),
       t.overdueOnly,
+      'role="separator"',
       named(t.holder),
       named(t.owner),
       named(t.alert),
-      'role="separator"',
-      named(t.ownFilters),
       named("Origine"),
-      ">" + t.period + "</legend>",
+      'data-pill="period"',
     ].map((text) => markup.indexOf(text));
     expect(order.every((position) => position >= 0)).toBe(true);
     expect(order).toEqual([...order].sort((a, b) => a - b));
@@ -592,6 +650,9 @@ describe("RUC-T3: the filters of a queue (C30, 15 RG33)", () => {
         t.chip(t.holder, t.holderOptions.free) +
         "</option>",
     );
+    expect(markup).toContain(
+      ">" + t.chip(t.alert, t.allFeminine) + "</option>",
+    );
     expect(markup).not.toMatch(/type="(?:date|checkbox)"/);
     const dates = [...markup.matchAll(/<input [^>]*queue-period-[^>]*>/g)];
     expect(dates).toHaveLength(2);
@@ -599,22 +660,30 @@ describe("RUC-T3: the filters of a queue (C30, 15 RG33)", () => {
       expect(input).toContain('type="text"');
       expect(input).toContain('placeholder="' + t.periodPlaceholder + '"');
     }
-    // no filter of its own: no separator and no second bar; nothing active: no chip, no reset
-    const bare = bar({}, []);
-    expect(bare).not.toContain('role="separator"');
-    expect(bare).not.toContain(t.ownFilters);
-    expect(bare).not.toContain(t.chipsLabel);
-    expect(bare).not.toContain(t.reset);
+    expect(markup).toContain(">" + t.periodApply + "</button>");
+    expect(markup).toContain(">" + t.periodCancel + "</button>");
+    // nothing active: no cross, no reset; the pill of the period says what it is
+    expect(markup).not.toContain(t.chipRemove(""));
+    expect(markup).not.toContain(">" + t.reset + "</button>");
+    expect(markup).toContain(t.period);
+    // no filter of its own: the list of the queue is not there
+    expect(bar({}, [])).not.toContain(named("Origine"));
   });
 
-  it("makes each active filter a pill that its cross retires, with « Réinitialiser », and shows the day of the address as it is typed", () => {
-    const markup = bar({ overdue: "true", from: "2026-11-04" });
+  it("makes each active list a pill that takes its cross in the same place, the period one too, with « Réinitialiser »", () => {
+    const markup = bar({
+      overdue: "true",
+      kind: "revision",
+      from: "2026-11-04",
+    });
     expect(markup).toMatch(pressed(true));
-    expect(markup).toContain('aria-label="' + t.chipsLabel + '"');
-    for (const chip of [t.overdueOnly, t.chip(t.periodFrom, "04/11/2026")]) {
-      expect(markup).toContain('aria-label="' + t.chipRemove(chip) + '"');
-    }
-    expect(markup).toContain('value="04/11/2026"');
+    expect(markup).toContain('data-pill="kind" data-active=""');
+    expect(markup).toContain(
+      'aria-label="' + t.chipRemove(t.chip("Origine", "Modification")) + '"',
+    );
+    expect(markup).toContain(
+      'aria-label="' + t.chipRemove(t.periodSet("depuis le 04/11/2026")) + '"',
+    );
     expect(markup).toContain(">" + t.reset + "</button>");
   });
 });

@@ -6,6 +6,7 @@ export {
   Ban as BanIcon,
   Bell as BellIcon,
   BriefcaseBusiness as BriefcaseIcon,
+  Calendar as CalendarIcon,
   Check as CheckIcon,
   ChevronDown as ChevronDownIcon,
   ChevronLeft as ChevronLeftIcon,

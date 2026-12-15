@@ -101,36 +101,44 @@ test("L2C-16: the list says each entry in words, overdue first, with no coordina
     t.columns.due,
   );
 
-  // overdue: written, with its duration; the state is a label, never a colour alone (RG119)
-  await expect(rows.nth(0)).toContainText(t.state.overdue);
-  await expect(rows.nth(0)).toContainText(/HORS DÉLAI depuis 5 h/);
+  // E16.1-T01, E16.1-T02. overdue: written, with its duration alone and no date; the state is a label, never a
+  // colour alone (RG119); the columns of the mockup, no state column, no column to open the entry
+  await expect(rows.nth(0)).toContainText(/hors délai · 5 h/);
+  await expect(rows.nth(0)).not.toContainText(/HORS DÉLAI|échéance \d/);
   await expect(rows.nth(0)).toContainText(t.kinds.submission);
   await expect(rows.nth(0)).toContainText("Noa");
-  await expect(rows.nth(0)).toContainText(t.escalated);
-  // the alert is written under the row, never in a tooltip
+  // the alert and the age beyond the threshold are written beside the name, never in a tooltip
+  await expect(rows.nth(0).locator("td").first()).toContainText(
+    t.alertsShort.direct_contact,
+  );
+  await expect(rows.nth(0).locator("td").first()).toContainText(
+    t.escalatedShort,
+  );
   await expect(
     page.getByText(t.alertLine(t.alerts.direct_contact)),
-  ).toBeVisible();
+  ).toHaveCount(0);
 
-  // a lock names its holder (15 C2); a free entry says so
-  await expect(rows.nth(1)).toContainText(t.state.held);
+  // a lock names its holder and the hour (15 C2); a free entry says so
   await expect(rows.nth(1)).toContainText(/dans 2 h 0\d/);
-  await expect(rows.nth(1)).toContainText(/Marie depuis \d{2} h \d{2}/);
+  await expect(rows.nth(1)).toContainText(/Marie · \d{2} h \d{2}/);
   await expect(rows.nth(1)).toContainText("Belgique");
-  await expect(rows.nth(2)).toContainText(t.state.free);
-  await expect(rows.nth(2)).toContainText(t.kinds.revision);
-  await expect(rows.nth(2)).toContainText(t.fields["advertiser.presentation"]);
+  await expect(rows.nth(2)).toContainText(
+    `${t.kinds.revision} · ${t.fields["advertiser.presentation"].toLowerCase()}`,
+  );
   await expect(rows.nth(2)).toContainText(t.lockFree);
 
-  // the counters of the head banner and the delay, in clear (RG28)
+  // the summary line and the delay, in clear (RG28; E16.1-T02), then the count and the foot
   await expect(
-    page.getByText(
-      /\d+ entrées? en attente · plus ancienne : .+ · hors délai : \d+ · sans preneur : \d+/,
-    ),
-  ).toBeVisible();
+    page.getByRole("region", { name: t.countersTitle }),
+  ).toContainText(
+    /\d+ en attente plus ancienne .+ \d+ hors délai \d+ sans preneur · délai de décision .+ (ouvrées|en continu)/,
+  );
   await expect(
-    page.getByText(/^Délai de décision : .+ (ouvrées|en continu)/),
+    page.getByText(/^3 entrées, filtres actifs · triées par échéance/),
   ).toBeVisible();
+  await expect(page.locator("main")).toContainText(t.page(1));
+  await expect(page.locator("main")).toContainText(t.footWholeProfile);
+  await expect(page.locator("main")).toContainText(t.footLegalNameUnset);
 
   // D45, D46: no coordinate of the contact person, nowhere in the list
   const text = (await page.locator("main").innerText()).toLowerCase();
@@ -183,10 +191,19 @@ test("L2C-16, RUC-T3: the filters, the origin and the country are in the address
       .map((part) => String(part).padStart(2, "0"))
       .join("-");
   };
-  // the day is typed as the language writes it (C47); the address keeps the ISO day
+  // the day is typed as the language writes it (C47) in the dialog of the pill; « Appliquer » writes the address,
+  // which keeps the ISO day
   const typed = (offset: number) => day(offset).split("-").reverse().join("/");
-  const periodStart = page.getByLabel(t.periodFrom, { exact: true });
+  const openPeriod = async () => {
+    await page
+      .getByRole("button", { name: new RegExp(`^${t.period}`) })
+      .click();
+    return page.getByRole("dialog", { name: t.period });
+  };
+  let period = await openPeriod();
+  const periodStart = period.getByLabel(t.periodFrom, { exact: true });
   await periodStart.fill(typed(1));
+  await period.getByRole("button", { name: t.periodApply }).click();
   await expect(page).toHaveURL(new RegExp(`from=${day(1)}`));
   await expect(page.getByText(t.noMatch)).toBeVisible();
   // pages of two entries (the cap of the server is 50): next, previous, and a reload keeps the page
@@ -200,25 +217,31 @@ test("L2C-16, RUC-T3: the filters, the origin and the country are in the address
         }),
       }),
   );
-  await periodStart.fill(typed(-2));
+  period = await openPeriod();
+  await expect(period.getByLabel(t.periodFrom, { exact: true })).toHaveValue(
+    typed(1),
+  );
+  await period.getByLabel(t.periodFrom, { exact: true }).fill(typed(-2));
+  await period.getByRole("button", { name: t.periodApply }).click();
   await expect(rows).toHaveCount(2);
   await expect(rows.nth(0)).toContainText(`Maison ${tag}A`);
-  // RUC-T3: the foot is a group that says « Page n », never « n/m » nor a "load more", beside the one
-  // navigation of the shell; scrolling loads nothing
+  // RUC-T3, E16.1-S19: the foot says « Page n » on the left, never « n/m » nor a "load more"; the group holds the
+  // buttons of the pages alone, beside the one navigation of the shell; scrolling loads nothing
   const foot = page.getByRole("group", { name: t.pagination });
-  await expect(foot).toContainText(t.page(1));
+  await expect(page.locator("main")).toContainText(t.page(1));
   await expect(foot).not.toContainText("/");
   await expect(foot.getByRole("button")).toHaveText([t.pageNext]);
   await expect(page.getByRole("navigation")).toHaveCount(1);
   await page.mouse.wheel(0, 4000);
   await expect(rows).toHaveCount(2);
   // a day that is none is refused in words when the field is left, and never reaches the address
-  const periodEnd = page.getByLabel(t.periodTo, { exact: true });
+  period = await openPeriod();
+  const periodEnd = period.getByLabel(t.periodTo, { exact: true });
   await periodEnd.fill("31/02/2026");
   await periodEnd.blur();
-  await expect(page.getByText(t.periodFormatError)).toBeVisible();
+  await expect(period.getByText(t.periodFormatError)).toBeVisible();
+  await period.getByRole("button", { name: t.periodCancel }).click();
   await expect(page).not.toHaveURL(/[?&]to=/);
-  await periodEnd.fill("");
   await page.getByRole("button", { name: t.pageNext }).click();
   await expect(page).toHaveURL(/page=2&cursor=/);
   await expect(page).toHaveURL(new RegExp(`from=${day(-2)}`));
@@ -242,12 +265,12 @@ test("L2C-16, RUC-T3: the filters, the origin and the country are in the address
     }),
   ).toBeVisible();
 
-  // "Hors délai seuls": the overdue one alone; removing its chip brings the other back
+  // "Hors délai seuls": the overdue one alone; pressing the switch again brings the other back
   await page.getByRole("button", { name: t.overdueOnly, exact: true }).click();
   await expect(page).toHaveURL(/overdue=true/);
   await expect(rows).toHaveCount(1);
   await expect(rows.first()).toContainText(`Maison ${tag}A`);
-  await page.getByRole("button", { name: t.chipRemove(t.overdueOnly) }).click();
+  await page.getByRole("button", { name: t.overdueOnly, exact: true }).click();
   await expect(page).not.toHaveURL(/overdue=true/);
   await expect(rows).toHaveCount(2);
 
@@ -268,7 +291,10 @@ test("L2C-16, RUC-T3: the filters, the origin and the country are in the address
     .selectOption({ label: t.chip(t.country, "Japon") });
   await expect(page).toHaveURL(/country=JP/);
   await expect(page.getByText(t.noMatch)).toBeVisible();
-  await page.getByRole("button", { name: t.reset, exact: true }).click();
+  await page
+    .getByRole("button", { name: t.reset, exact: true })
+    .first()
+    .click();
   await expect(page).toHaveURL(bo(LIST));
   await expect(page.getByRole("table", { name: t.tableLabel })).toBeVisible();
 });
@@ -294,12 +320,16 @@ test("L2C-16: ‹j›, ‹k› and ‹?› drive the list from the keyboard, and
   await page.keyboard.press("j");
   await expect(links.nth(0)).not.toBeFocused();
 
-  // ‹?› shows and hides the reminder, ‹Entrée› is the link's own
+  // ‹?› opens the one list of the shell, which holds the keys this list declares; ‹j› is not taken behind it
   await page.locator("main").click({ position: { x: 4, y: 4 } });
   await page.keyboard.press("?");
-  const reminder = page.getByRole("region", { name: t.shortcutsTitle });
+  const reminder = page.getByRole("dialog", { name: m.shell.help.title });
   await expect(reminder).toBeVisible();
-  await expect(reminder).toContainText(t.shortcuts.open);
+  await expect(reminder).toContainText(t.keyRows.move);
+  await expect(reminder).toContainText(t.keyRows.open);
+  await expect(reminder).not.toContainText(m.nav.admin);
+  await page.keyboard.press("Escape");
+  await expect(reminder).toBeHidden();
   for (const width of [1280, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await expectNoAxeViolation(
@@ -310,8 +340,6 @@ test("L2C-16: ‹j›, ‹k› and ‹?› drive the list from the keyboard, and
       },
     );
   }
-  await page.keyboard.press("?");
-  await expect(reminder).toHaveCount(0);
 });
 
 test("L2C-16: a refused read, a failed read then its retry, and an empty queue each have their own state (17b §2.8, RG32)", async ({
@@ -385,9 +413,18 @@ test("L2C-16: a refused read, a failed read then its retry, and an empty queue e
     }),
   );
   await page.goto(bo(LIST));
+  await expect(page.getByText(t.emptyTitle)).toBeVisible();
+  await expect(page.locator("main")).toContainText(
+    `${t.emptyLast("12 min")} ${t.emptyNewSubmissions}`,
+  );
   await expect(
-    page.getByRole("status").filter({ hasText: t.emptySince("12 min") }),
-  ).toBeVisible();
+    page.getByRole("link", { name: t.backToDashboard }),
+  ).toHaveAttribute("href", "/accueil");
+  // neither the summary nor the filters of a queue that has nothing to filter (E16.1-S21)
+  await expect(page.getByRole("group", { name: t.filters })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: t.countersTitle })).toHaveCount(
+    0,
+  );
   await expect(page.getByRole("table")).toHaveCount(0);
 });
 
@@ -429,7 +466,7 @@ test("RUC-T3: every cell of a row opens its own entry, by one link per row that 
   await expect(rows).toHaveCount(3);
   const table = page.getByRole("table", { name: t.tableLabel });
   await expect(table.getByRole("link")).toHaveCount(3);
-  await expect(table.getByRole("columnheader")).toHaveCount(10);
+  await expect(table.getByRole("columnheader")).toHaveCount(7);
   await expect(table.getByRole("columnheader").last()).toHaveText(
     t.columns.holder,
   );
@@ -437,8 +474,8 @@ test("RUC-T3: every cell of a row opens its own entry, by one link per row that 
   // lateness has one place (U-J6, D91): the flag of the state and the words of the deadline take the
   // value of its token, and follow it when it changes
   for (const late of [
-    rows.first().locator("td").first().locator("svg"),
-    rows.first().getByText(/^HORS DÉLAI depuis /),
+    rows.first().locator("td").nth(1).locator("svg"),
+    rows.first().getByText(/^hors délai · /),
   ]) {
     const colours = await late.evaluate((element) => {
       const probe = document.body.appendChild(document.createElement("span"));
@@ -474,16 +511,17 @@ test("RUC-T3: every cell of a row opens its own entry, by one link per row that 
       };
     }),
   );
-  expect(reached).toEqual(
-    Array.from({ length: 3 }, () => ({ height: 36, elsewhere: 0 })),
-  );
+  // the first row carries an alert and an age beyond the threshold, which wrap under its name when the line is short
+  expect(reached.map((line) => line.elsewhere)).toEqual([0, 0, 0]);
+  expect(reached[0]?.height).toBeGreaterThanOrEqual(36);
+  expect(reached.slice(1).map((line) => line.height)).toEqual([36, 36]);
 
   await page.keyboard.press("j");
   await expect(page.locator("a[data-entry-link]").first()).toBeFocused();
   // the focused row alone is ringed, by every one of its cells and not by an outline of its own
   await expect(rows.first()).toHaveCSS("outline-style", "none");
   const ringed = await cellShadows(rows.first());
-  expect(ringed).toHaveLength(10);
+  expect(ringed).toHaveLength(7);
   for (const layers of ringed) {
     expect(layers).toContain("ring 0px 3px 0px 0px inset");
   }

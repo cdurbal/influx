@@ -69,6 +69,7 @@ const CALLED_MODULES: readonly string[] = [
   "DenseTable",
   "Dialog",
   "Disclosure",
+  "EmptyState",
   "Field",
   "FieldMessage",
   "FilterBar",
@@ -145,13 +146,12 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
   {
     name: "a list of keys of its own",
     pattern: /aria-controls="[a-z]+-shortcuts"/,
-    files: [...DECISION_SCREENS, SCREEN("QueueTemplate.tsx")],
+    files: [...DECISION_SCREENS],
   },
   {
     name: "the state cell of a list (StateCell)",
     pattern: /\bStateCell\b/,
     files: [
-      "BrandReviewQueueScreen.tsx",
       "CampaignQueueScreen.tsx",
       "CreatorQueueScreen.tsx",
       "DisputeQueueScreen.tsx",

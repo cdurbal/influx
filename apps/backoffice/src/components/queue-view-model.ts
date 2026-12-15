@@ -174,6 +174,18 @@ export function dayWords(day: string): string {
   return `${date ?? ""}/${month ?? ""}/${year ?? ""}`;
 }
 
+/** The period of the address in words, for its pill: "du 01/11/2026 au 05/11/2026", "depuis le …", "jusqu'au …". */
+export function periodWords(filters: QueueFilters): string | null {
+  const { from, to } = filters;
+  if (from !== undefined && to !== undefined) {
+    return t.periodBoth(dayWords(from), dayWords(to));
+  }
+  if (from !== undefined) {
+    return t.periodSince(dayWords(from));
+  }
+  return to === undefined ? null : t.periodUntil(dayWords(to));
+}
+
 /** A filter in words, for its removable chip (17b §4.2). */
 export function chipWords(
   key: string,
@@ -181,12 +193,6 @@ export function chipWords(
   own: readonly OwnFilter[],
 ): { name: string; value: string } {
   switch (key) {
-    case "from":
-    case "to":
-      return {
-        name: key === "from" ? t.periodFrom : t.periodTo,
-        value: dayWords(value),
-      };
     case "overdue":
       return { name: t.overdueOnly, value: "" };
     case "alert":
@@ -257,32 +263,51 @@ export function policyWords(minutes: number, businessHours: boolean): string {
     : t.calendarMinutes(durationWords(minutes));
 }
 
-/** The head banner (15 RG28): the volume, the age of the oldest, the overdue, the unclaimed. */
-export function counterWords(
-  counters: QueueFigures,
-  asOf: string,
-): readonly string[] {
-  return [
-    t.pending(counters.pending),
-    t.oldest(
+/**
+ * The summary line of a list (15 RG28; E16.1-S03): the volume, the age of the oldest, the overdue, the unclaimed,
+ * then the delays of the policy. An age that the answer does not give is left out, never written as a blank.
+ */
+export type QueueSummary = {
+  pending: number;
+  oldest: string | null;
+  overdue: number;
+  unclaimed: number;
+  policy: string;
+};
+
+export function summaryOf(counters: QueueFigures, asOf: string): QueueSummary {
+  const { policy } = counters;
+  return {
+    pending: counters.pending,
+    oldest:
       counters.oldestCreatedAt === null
         ? null
         : durationWords(minutesBetween(counters.oldestCreatedAt, asOf)),
+    overdue: counters.overdue,
+    unclaimed: counters.unclaimed,
+    policy: t.summaryPolicy(
+      policyWords(policy.decisionMinutes, policy.businessHours),
+      policy.claimTargetMinutes === null
+        ? null
+        : policyWords(policy.claimTargetMinutes, policy.businessHours),
     ),
-    t.overdue(counters.overdue),
-    t.unclaimed(counters.unclaimed),
-  ];
+  };
 }
 
-/** The delay of the queue, in clear under the counters (17b §2.2). */
-export function policyLine(counters: QueueFigures): string {
-  const { policy } = counters;
-  return t.policy(
-    policyWords(policy.decisionMinutes, policy.businessHours),
-    policy.claimTargetMinutes === null
-      ? null
-      : policyWords(policy.claimTargetMinutes, policy.businessHours),
-  );
+/**
+ * The line over the table (E16.1-S10): the count of the page, said « sur cette page » when there are more, said with
+ * « filtres actifs » when a filter is on, then the sort in force.
+ */
+export function countLine(
+  count: number,
+  state: { filtered: boolean; partial: boolean },
+): string {
+  const head = state.filtered
+    ? t.countFiltered(count)
+    : state.partial
+      ? t.countOnPage(count)
+      : t.count(count);
+  return `${head} · ${t.sortedByDue}`;
 }
 
 /** The empty state of a queue (15 RG32): normal, with how long ago the last entry was handled. */
@@ -326,6 +351,23 @@ export function dueWords(
   };
 }
 
+/**
+ * The deadline of a row in a duration alone (E16-Q04): "dans 2 h 56", or "hors délai · 49 min". No date: the date
+ * is the dossier's.
+ */
+export function dueShort(
+  row: RowFacts,
+  asOf: string,
+): { late: boolean; text: string } {
+  const gap = minutesBetween(asOf, row.slaDueAt);
+  return {
+    late: row.overdue,
+    text: row.overdue
+      ? t.dueLate(durationWords(-gap))
+      : t.dueIn(durationWords(gap)),
+  };
+}
+
 /** Past the alert threshold of age (06 RG7): written under the row, never a colour alone. */
 export function isEscalated(row: RowFacts, asOf: string): boolean {
   return (
@@ -347,6 +389,30 @@ export function lockWords(row: Pick<QueueEntryRow, "claim">): string {
     : t.lockSince(name, formatTime(claim.claimedAt));
 }
 
+/** The lock of a row in the form of the mockup: "Sofia R. · 09 h 28"; null when the entry is free (E16.1-S17). */
+export function lockShort(row: Pick<QueueEntryRow, "claim">): string | null {
+  const { claim } = row;
+  if (claim.holder === null && !claim.heldByCaller) {
+    return null;
+  }
+  const name = claim.heldByCaller
+    ? t.lockMe
+    : (claim.holder?.displayName ?? t.lockUnknown);
+  return claim.claimedAt === null
+    ? name
+    : t.lockDot(name, formatTime(claim.claimedAt));
+}
+
+/** The fields a revision changed, as the origin column writes them: « · présentation, logo »; empty when none. */
+export function modifiedWords(fields: readonly string[]): string {
+  return fields.length === 0 ? "" : ` · ${fields.map(fieldWords).join(", ")}`;
+}
+
+/** A name of field in the middle of a sentence: "présentation", "site web" (the first letter lower). */
+export function fieldWords(label: string): string {
+  return label.charAt(0).toLowerCase() + label.slice(1);
+}
+
 /**
  * CA42 (08 RG66): the entries past their deadline, then the others, each in the server's order. An
  * entry past its deadline is still decidable; it only lives in a list of its own.
@@ -360,8 +426,8 @@ export function splitByDeadline<Row extends { overdue: boolean }>(
   };
 }
 
-/** The keys of the list (17b §2.2): moving, and the reminder; ‹Entrée› is the link's own. */
-export type Shortcut = "next" | "previous" | "help";
+/** The keys of the list (17b §2.2): moving; ‹Entrée› is the link's own, ‹?› the shell's. */
+export type Shortcut = "next" | "previous";
 
 export type KeyFacts = {
   key: string;
@@ -390,8 +456,6 @@ export function shortcutOf(event: KeyFacts): Shortcut | null {
       return "next";
     case "k":
       return "previous";
-    case "?":
-      return "help";
     default:
       return null;
   }

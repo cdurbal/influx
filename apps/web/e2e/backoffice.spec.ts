@@ -1133,7 +1133,7 @@ test("L2C-16: an admin reaches the brand profile queue through Files, the first 
   await expect(
     page
       .getByRole("table", { name: m.queueList.tableLabel })
-      .or(page.getByText(/^Aucune entrée en attente/)),
+      .or(page.getByText(m.queueList.emptyTitle)),
   ).toBeVisible();
   await expect(page.getByText(m.queueList.error)).toHaveCount(0);
 });

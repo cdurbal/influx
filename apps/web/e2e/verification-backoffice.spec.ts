@@ -113,10 +113,10 @@ test("an agent reads queue 4 as two lists, creators then brands: the overdue one
   await expect(page.locator("main")).not.toContainText(`Maison ${tag}`);
   // the counters and the delay of the queue, in clear; the sort is said (RG62, RG63)
   await expect(
-    page.getByText(
-      /\d+ entrées? en attente · plus ancienne : .+ · hors délai : \d+ · sans preneur : \d+/,
-    ),
-  ).toBeVisible();
+    page.getByRole("region", { name: bo.queueList.countersTitle }),
+  ).toContainText(
+    /\d+ en attente plus ancienne .+ \d+ hors délai \d+ sans preneur · délai de décision/,
+  );
   await expect(
     page.getByText(
       /2 demandes · triée par ancienneté, la plus ancienne d’abord/,

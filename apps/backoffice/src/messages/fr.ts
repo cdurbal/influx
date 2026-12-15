@@ -1712,18 +1712,18 @@ export const messages = {
   queueList: {
     lead: "Première soumission, ou modification d’un champ d’un profil publié : prenez l’entrée en charge, lisez-la, puis publiez ou refusez.",
     countersTitle: "Compteurs de la file",
-    pending: (count: number) =>
-      `${count} ${count > 1 ? "entrées" : "entrée"} en attente`,
-    oldest: (age: string | null) =>
-      `plus ancienne : ${age === null ? "—" : age}`,
-    overdue: (count: number) => `hors délai : ${count}`,
-    unclaimed: (count: number) => `sans preneur : ${count}`,
-    policy: (decision: string, claim: string | null) =>
-      `Délai de décision : ${decision}${claim === null ? "" : ` · Objectif de prise en charge : ${claim}`}`,
+    /** The summary line (E16.1-S03): each figure is written bold by the screen, these are the words after it. */
+    summaryPending: "en attente",
+    summaryOldest: "plus ancienne",
+    summaryOverdue: "hors délai",
+    summaryUnclaimed: "sans preneur",
+    summaryPolicy: (decision: string, claim: string | null) =>
+      `· délai de décision ${decision}${claim === null ? "" : `, prise en charge ${claim}`}`,
     businessMinutes: (words: string) => `${words} ouvrées`,
     calendarMinutes: (words: string) => `${words} en continu`,
     filters: "Filtres de la file",
-    all: "Tous",
+    all: "tous",
+    allFeminine: "toutes",
     overdueOnly: "Hors délai seuls",
     holder: "Verrou",
     holderOptions: { free: "Libre", me: "Pris par moi" },
@@ -1743,6 +1743,13 @@ export const messages = {
     periodFrom: "Du",
     periodTo: "Au",
     periodHelp: "Bornes incluses, dans votre fuseau horaire.",
+    /** The pill of a period that is on: « Période de dépôt : du 01/11/2026 au 05/11/2026 ». */
+    periodSet: (words: string) => `Période de dépôt : ${words}`,
+    periodBoth: (from: string, to: string) => `du ${from} au ${to}`,
+    periodSince: (from: string) => `depuis le ${from}`,
+    periodUntil: (to: string) => `jusqu’au ${to}`,
+    periodApply: "Appliquer",
+    periodCancel: "Annuler",
     periodInvalid: "La période doit commencer avant de finir.",
     /** A day is typed as text (C47): its model in the empty field, and the sentence that refuses it. */
     periodPlaceholder: "jj/mm/aaaa",
@@ -1769,22 +1776,32 @@ export const messages = {
       owner: "Responsable",
       holder: "Verrou",
     },
-    resultsSorted: (count: number) =>
-      `${count} ${count > 1 ? "résultats" : "résultat"} · triée par échéance croissante`,
-    sortMark: " ▲",
+    /** The line over the table (E16.1-S10): the count of the page, the filters said, the sort in force. */
+    count: (count: number) => `${count} ${count > 1 ? "entrées" : "entrée"}`,
+    countOnPage: (count: number) => `${count} entrées sur cette page`,
+    countFiltered: (count: number) =>
+      `${count} ${count > 1 ? "entrées" : "entrée"}, filtres actifs`,
+    sortedByDue: "triées par échéance, la plus proche d’abord",
+    /** « ▲ » is no longer drawn (E16-Q04): `aria-sort` says the sort. */
+    sortMark: "",
     state: {
       overdue: "Hors délai",
       held: "Verrou tenu",
       free: "Libre",
     },
     dueOverdue: (since: string) => `HORS DÉLAI depuis ${since}`,
+    /** E16-Q04: a duration alone, no date. */
+    dueLate: (since: string) => `hors délai · ${since}`,
     dueIn: (left: string) => `dans ${left}`,
     dueAt: (at: string) => `échéance ${at}`,
     lockFree: "libre",
     lockSince: (name: string, time: string) => `${name} depuis ${time}`,
     lockMe: "Vous",
+    lockDot: (name: string, time: string) => `${name} · ${time}`,
+    none: "aucun",
     lockUnknown: "Un collègue",
     escalated: "Ancienneté au-delà du seuil d’alerte",
+    escalatedShort: "ancienneté au-delà du seuil",
     alertLine: (words: string) => `Alerte : ${words}`,
     kinds: { submission: "Première soumission", revision: "Modification" },
     wholeProfile: "Tout le profil",
@@ -1806,25 +1823,42 @@ export const messages = {
       duplicate_domain: "Site web déjà utilisé par une marque publiée",
       unusual_website_domain: "Domaine du site inhabituel",
     },
+    /** The short alerts of queue 1 beside the name (E16.1-S13); the long ones stay on the dossier. */
+    alertsShort: {
+      direct_contact: "coordonnée possible",
+      duplicate_brand: "marque semblable publiée",
+      duplicate_domain: "site déjà utilisé",
+      unusual_website_domain: "domaine inhabituel",
+    },
+    /** The notes of the foot of queue 1 (E16.1-S19). */
+    footLegalNameUnset: "raison sociale non demandée pour ces entrées",
+    footWholeProfile: "une première soumission porte sur tout le profil",
+    footMove: "ligne suivante, précédente",
+    footOpen: "ouvrir (prend en charge)",
+    footKeys: { next: "j", previous: "k", open: "Entrée", and: "·" },
+    /** The list of the shortcuts, declared to the shell (E16.1-S22). */
+    keyRows: {
+      move: "Ligne suivante, précédente",
+      open: "Ouvrir l’entrée (la prend en charge) ou la fiche",
+      help: "Cette aide",
+    },
     openEntryOf: (brand: string) => `Ouvrir l’entrée de ${brand}`,
+    openEntryAlerted: (label: string, alerts: string) => `${label} — ${alerts}`,
     loading: "Chargement de la file…",
     /** bo.queue.empty (15 RG32): a normal state, in the success tone. */
     empty: "Aucune entrée en attente.",
     emptySince: (age: string) =>
       `Aucune entrée en attente — la dernière a été traitée il y a ${age}.`,
+    /** The empty queue (E16.1-S21, E16-Q05): « vide depuis » is not served, the last decision is. */
+    emptyTitle: "Aucune entrée à traiter.",
+    emptyLast: (age: string) => `La dernière a été traitée il y a ${age}.`,
+    emptyNewSubmissions: "Les nouvelles soumissions s’y rangent par échéance.",
+    emptyNewEntries: "Les nouvelles entrées s’y rangent par échéance.",
+    backToDashboard: "Revenir au tableau de bord",
     noMatch: "Aucune entrée ne correspond à ces filtres.",
     error: "La file n’a pas pu être chargée.",
     forbidden:
       "Vous n’avez pas le droit d’effectuer cette action. La tentative a été enregistrée. Rôle requis : commercial ou administrateur.",
-    keys: "‹j›/‹k› ligne suivante/précédente · ‹Entrée› ouvrir (prend en charge) · ‹?› raccourcis",
-    shortcutsButton: "Touches de la file",
-    shortcutsTitle: "Raccourcis clavier de la file",
-    shortcuts: {
-      next: "ligne suivante",
-      previous: "ligne précédente",
-      open: "ouvrir l’entrée de la ligne (la prend en charge)",
-      help: "afficher ou masquer ce rappel",
-    },
   },
   /** L2C-16 (06 RG72, RG7; 15 RG28): the queue counters on the dashboard. */
   queueSummary: {

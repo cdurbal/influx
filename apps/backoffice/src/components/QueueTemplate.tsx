@@ -1,9 +1,11 @@
 "use client";
 
 // The list template of the queues (docs/mvp/15 RG26 to RG28, RG32 to RG34, RG119, RG121, RG114;
-// 17b §2.2, §2.3, §2.8, §4.1; skill backoffice-ops; L2C-16), the same for queues 2 to 15: the
-// counters and the delay in clear, the common filters then the queue's own, a dense table sorted by
-// deadline, its states (loading, empty, no match, error, refused), the keyboard. The address bar
+// 17b §2.2, §2.3, §2.8, §4.1; skill backoffice-ops; L2C-16; E16.1 and jalons/ruj/modele-ux.md §3), the same for
+// queues 2 to 15: the title, the summary line and the delay in clear, the pills of the filters, the count and the
+// sort, a dense table sorted by deadline, its foot, its states (loading, empty, no match, error, refused), the keyboard,
+// whose keys the shell lists (`?`). A queue that still draws its state column, a line of note under its rows, its own
+// empty sentence or its list of overdue entries apart keeps them until its commit (RUJ-03). The address bar
 // carries the filters, the period (two days), the number of the page and its cursor (codes only,
 // 15 RG121). Nothing here decides: apps/api says what is overdue, who holds what and which entries
 // the caller may see; the queue gives its columns and its calls.
@@ -20,46 +22,59 @@ import type { RelayResult } from "@influx/web-platform/relay-client";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
-  Fragment,
   useCallback,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
   type ReactNode,
 } from "react";
 import { messages } from "@/messages/fr";
-import { HELP_CLASSES, LEAD_CLASSES, TITLE_CLASSES } from "./auth-classes";
+import { HELP_CLASSES } from "./auth-classes";
 import {
-  DD_CLASSES,
-  DL_CLASSES,
-  DT_CLASSES,
   OVERDUE_LIST_CLASSES,
-  SECTION_CLASSES,
   SECTION_TITLE,
   SMALL_SECONDARY_CLASSES,
   SUCCESS_CLASSES,
 } from "./bo-classes";
+import { useScreenKeys } from "./BoShortcuts";
 import { ErrorNotice } from "./ErrorNotice";
+import { ICON_CLASSES, LATE_CLASSES } from "./home-classes";
+import {
+  FOOT_CLASSES,
+  SUMMARY_CLASSES,
+  SUMMARY_FIGURE_CLASSES,
+} from "./queue-classes";
+import { SHORTCUT_KEY_CLASSES } from "./shell-classes";
 import { Button } from "./ui/Button";
 import type { DenseSurface } from "./ui/dense-table-classes";
 import { DenseTable } from "./ui/DenseTable";
-import { CircleCheckIcon, FlagIcon } from "./ui/icons";
+import { EmptyState } from "./ui/EmptyState";
+import {
+  ChevronRightIcon,
+  CircleCheckIcon,
+  FlagIcon,
+  InboxIcon,
+  SearchIcon,
+} from "./ui/icons";
+import { PageHeader } from "./ui/PageHeader";
 import { Pager } from "./ui/Pager";
 import { QueueFilterBar } from "./QueueFilterBar";
 import {
   addressOf,
-  counterWords,
-  emptyWords,
+  countLine,
+  durationWords,
   filtersOf,
   FIRST_PAGE,
+  minutesBetween,
   pagingOf,
-  policyLine,
   rowStateOf,
   searchBodyOf,
   shortcutOf,
   splitByDeadline,
   steppedIndex,
+  summaryOf,
   type OwnFilter,
   type QueueFigures,
   type QueueFilters,
@@ -68,6 +83,15 @@ import {
 import { periodOf } from "./view-model";
 
 const t = messages.queueList;
+
+/** The keys of every list, as the shell's dialog writes them (E16.1-S22). */
+const QUEUE_KEYS = {
+  rows: [
+    [["j", "k"], t.keyRows.move],
+    [["Entrée"], t.keyRows.open],
+    [["?"], t.keyRows.help],
+  ],
+} as const;
 
 /** What the template reads of a row, whatever the queue: the rest is the queue's own columns. */
 export type QueueRowFacts = Pick<
@@ -122,7 +146,10 @@ export type QueueTemplateProps<
   columns:
     | readonly QueueColumn<Row>[]
     | ((filters: QueueFilters) => readonly QueueColumn<Row>[]);
-  /** The line under a row, in clear (the alerts of the row): null when it has none. */
+  /**
+   * The line under a row, in clear (the alerts of the row): null when it has none. A queue in the gabarit of the
+   * mockup puts them in its first cell instead and gives none (E16.1-S13).
+   */
   rowNote?: (row: Row) => ReactNode;
   /** The entry of a row: its address and the name that labels its link. */
   entryOf: (row: Row) => { href: string; label: string };
@@ -131,8 +158,15 @@ export type QueueTemplateProps<
   loadCounters?: () => Promise<RelayResult<QueueCountersResponse>>;
   /** The sentence over the table: the count and the sort in force (default: by deadline). */
   resultsLine?: (count: number, filters: QueueFilters) => string;
-  /** The empty state (15 RG32): "Aucune entrée en attente" by default, queue 4 says "demande". */
+  /**
+   * The empty sentence of a queue that still has its own (15 RG32; queue 4 says "demande"); absent: the empty state
+   * of the mockup (E16.1-S21).
+   */
   emptyLine?: (counters: QueueFigures | null, asOf: string) => string;
+  /** What lands in an empty queue: « soumissions » (queue 1) or « entrées » (E16-Q05). */
+  newcomers?: "submissions" | "entries";
+  /** The notes that follow « Page n » in the foot, from the rows of the page (E16.1-S19). */
+  footNotes?: (rows: readonly Row[]) => readonly string[];
   splitOverdue?: OverdueSplit;
   /** Queues 5 and 6 carry no alert: the filter is neither offered nor sent (default: offered). */
   withAlertFilter?: boolean;
@@ -172,6 +206,8 @@ export function QueueTemplate<
     loadCounters,
     resultsLine,
     emptyLine,
+    newcomers = "entries",
+    footNotes,
     splitOverdue,
     withAlertFilter = true,
     withOwnerFilter = true,
@@ -196,6 +232,7 @@ export function QueueTemplate<
     [filters.from, filters.to],
   );
   const [reload, setReload] = useState(0);
+  const countId = useId();
   const loadKey = `${JSON.stringify(filters)}#${paging.cursor ?? ""}#${reload}`;
   // The cursor of each page seen, in memory only: it is what "Page précédente" goes back to.
   // A reload keeps the page (the address holds its cursor) but not the pages before it.
@@ -304,19 +341,25 @@ export function QueueTemplate<
         : seen.scope === JSON.stringify(filters) && before in seen.cursors
           ? { page: before, cursor: seen.cursors[before] ?? null }
           : null;
-  function change(key: string, value: string | null) {
+  function changeMany(changes: Readonly<Record<string, string | null>>) {
     const next: Record<string, string> = { ...filters };
-    if (value === null) {
-      delete next[key];
-    } else {
-      next[key] = value;
+    for (const [key, value] of Object.entries(changes)) {
+      if (value === null) {
+        delete next[key];
+      } else {
+        next[key] = value;
+      }
     }
     go(next);
   }
+  function change(key: string, value: string | null) {
+    changeMany({ [key]: value });
+  }
 
-  // The keyboard of the list (17b §2.2): ‹j›, ‹k› and ‹?›, never taken from a field.
+  // The keyboard of the list (17b §2.2): ‹j› and ‹k›, never taken from a field nor from behind a dialog; ‹?› and
+  // the list of the keys are the shell's, which holds the lines declared here.
   const tableRef = useRef<HTMLDivElement>(null);
-  const [showKeys, setShowKeys] = useState(false);
+  useScreenKeys(QUEUE_KEYS);
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       const target = event.target instanceof HTMLElement ? event.target : null;
@@ -333,14 +376,13 @@ export function QueueTemplate<
                 isContentEditable: target.isContentEditable,
               },
       });
-      if (shortcut === null) {
+      if (
+        shortcut === null ||
+        document.querySelector("dialog[open]") !== null
+      ) {
         return;
       }
       event.preventDefault();
-      if (shortcut === "help") {
-        setShowKeys((open) => !open);
-        return;
-      }
       const anchors = [
         ...(tableRef.current?.querySelectorAll<HTMLAnchorElement>(
           "a[data-entry-link]",
@@ -421,27 +463,30 @@ export function QueueTemplate<
   }
 
   /**
-   * The foot of the list (C32): « Page n », never « n/m » (the list serves a cursor, no number of pages)
-   * and never a "load more"; nothing on a list of one page. « Première page » stands before the group,
-   * from the third page on.
+   * The foot of the list (C32; E16.1-S19, S20): « Page n » and the notes on the left, the keys and the buttons of the
+   * pages on the right. Never « n/m » (the list serves a cursor, no number of pages), never a "load more".
+   * « Première page » stands before the group from the third page on.
    */
-  function pageFoot(nextCursor: string | null) {
-    if (paging.page === 1 && nextCursor === null) {
-      return null;
-    }
+  function pageFoot(rows: readonly Row[], nextCursor: string | null) {
+    const notes = footNotes?.(rows) ?? [];
     return (
-      <div className="flex flex-wrap items-center gap-3">
-        {paging.page < 3 ? null : (
-          <Button variant="secondary" onClick={() => goToPage(FIRST_PAGE)}>
-            {t.pageFirst}
-          </Button>
-        )}
-        {/* a later page opened by its address, the last one: nowhere to step, the position stays said */}
-        {previous === null && nextCursor === null ? (
-          <p className={`${HELP_CLASSES} tabular-nums`}>
-            {t.page(paging.page)}
+      <div className={FOOT_CLASSES}>
+        <p className="tabular-nums">
+          {[t.page(paging.page), ...notes].join(" · ")}
+        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <p>
+            <kbd className={SHORTCUT_KEY_CLASSES}>{t.footKeys.next}</kbd>{" "}
+            <kbd className={SHORTCUT_KEY_CLASSES}>{t.footKeys.previous}</kbd>{" "}
+            {t.footMove} {t.footKeys.and}{" "}
+            <kbd className={SHORTCUT_KEY_CLASSES}>{t.footKeys.open}</kbd>{" "}
+            {t.footOpen}
           </p>
-        ) : (
+          {paging.page < 3 ? null : (
+            <Button variant="secondary" onClick={() => goToPage(FIRST_PAGE)}>
+              {t.pageFirst}
+            </Button>
+          )}
           <Pager
             kind="cursor"
             hasPrevious={previous !== null}
@@ -454,47 +499,83 @@ export function QueueTemplate<
             onNext={() =>
               goToPage({ page: paging.page + 1, cursor: nextCursor })
             }
-            summary={t.page(paging.page)}
             label={t.pagination}
             previousLabel={t.pagePrevious}
             nextLabel={t.pageNext}
-            className="min-w-0 flex-1"
           />
-        )}
+        </div>
       </div>
     );
   }
 
+  const emptyUnfiltered =
+    entriesLoad.kind === "ok" &&
+    entriesLoad.data.items.length === 0 &&
+    paging.page === 1 &&
+    !filtered;
+  const summary =
+    queueCounters === null ? null : summaryOf(queueCounters, countersAsOf);
+
   return (
     <>
-      <h1 className={TITLE_CLASSES}>{title}</h1>
-      <p className={LEAD_CLASSES}>{lead}</p>
-
-      {/* The counters come last: never a "0" that the answer has not given (17b §2.8). */}
-      {entriesLoad.kind === "loading" ||
-      countersState === "loading" ? null : countersState === "failed" ? (
-        <ErrorNotice>{messages.queueSummary.error}</ErrorNotice>
-      ) : queueCounters === null ? null : (
-        <section aria-label={t.countersTitle} className={SECTION_CLASSES}>
-          <p className="text-md font-semibold text-text-primary tabular-nums">
-            {counterWords(queueCounters, countersAsOf).join(" · ")}
-          </p>
-          <p className={HELP_CLASSES}>{policyLine(queueCounters)}</p>
-        </section>
-      )}
-
-      <QueueFilterBar
-        filters={filters}
-        own={ownFilters}
-        withAlert={withAlertFilter}
-        withOwner={withOwnerFilter}
-        onChange={change}
-        onReset={() => go({})}
+      <PageHeader
+        title={title}
+        lead={lead}
+        className="-my-4"
+        meta={
+          // The summary comes last: never a "0" that the answer has not given (17b §2.8); an empty queue has none.
+          entriesLoad.kind === "loading" ||
+          countersState === "loading" ||
+          emptyUnfiltered ? null : countersState === "failed" ? (
+            <ErrorNotice>{messages.queueSummary.error}</ErrorNotice>
+          ) : summary === null ? null : (
+            <section aria-label={t.countersTitle} className={SUMMARY_CLASSES}>
+              <span>
+                <b className={SUMMARY_FIGURE_CLASSES}>{summary.pending}</b>{" "}
+                {t.summaryPending}
+              </span>{" "}
+              {summary.oldest === null ? null : (
+                <span>
+                  {t.summaryOldest}{" "}
+                  <b className={SUMMARY_FIGURE_CLASSES}>{summary.oldest}</b>
+                </span>
+              )}{" "}
+              {summary.overdue > 0 ? (
+                <span className={LATE_CLASSES}>
+                  <FlagIcon aria-hidden="true" className={ICON_CLASSES} />
+                  {summary.overdue} {t.summaryOverdue}
+                </span>
+              ) : (
+                <span>
+                  <b className={SUMMARY_FIGURE_CLASSES}>{summary.overdue}</b>{" "}
+                  {t.summaryOverdue}
+                </span>
+              )}{" "}
+              <span>
+                <b className={SUMMARY_FIGURE_CLASSES}>{summary.unclaimed}</b>{" "}
+                {t.summaryUnclaimed}
+              </span>{" "}
+              <span>{summary.policy}</span>
+            </section>
+          )
+        }
       />
+
+      {emptyUnfiltered ? null : (
+        <QueueFilterBar
+          filters={filters}
+          own={ownFilters}
+          withAlert={withAlertFilter}
+          withOwner={withOwnerFilter}
+          onChange={change}
+          onChangeMany={changeMany}
+          onReset={() => go({})}
+        />
+      )}
 
       {entriesLoad.kind === "loading" ? (
         <>
-          <p role="status" className={HELP_CLASSES}>
+          <p role="status" className="sr-only">
             {t.loading}
           </p>
           <DenseTable
@@ -534,22 +615,71 @@ export function QueueTemplate<
         </div>
       ) : entriesLoad.data.items.length === 0 ? (
         paging.page > 1 ? (
-          <div className="flex flex-col gap-3">
-            <p role="status" className={HELP_CLASSES}>
-              {t.pageEmpty}
-            </p>
-            <button
-              type="button"
-              onClick={() => goToPage(FIRST_PAGE)}
-              className={`${SMALL_SECONDARY_CLASSES} self-start`}
-            >
-              {t.pageFirst}
-            </button>
+          <div role="status">
+            <EmptyState
+              kind="empty"
+              icon={InboxIcon}
+              title={t.pageEmpty}
+              action={
+                <Button
+                  variant="secondary"
+                  onClick={() => goToPage(FIRST_PAGE)}
+                >
+                  {t.pageFirst}
+                </Button>
+              }
+            />
           </div>
         ) : filtered ? (
-          <p role="status" className={HELP_CLASSES}>
-            {t.noMatch}
-          </p>
+          <div role="status">
+            <EmptyState
+              kind="filtered"
+              icon={SearchIcon}
+              title={t.noMatch}
+              action={
+                <Button variant="secondary" onClick={() => go({})}>
+                  {t.reset}
+                </Button>
+              }
+            />
+          </div>
+        ) : emptyLine === undefined ? (
+          <div role="status">
+            <EmptyState
+              kind="empty"
+              icon={CircleCheckIcon}
+              title={t.emptyTitle}
+              body={
+                <>
+                  {queueCounters?.lastDecidedAt == null
+                    ? null
+                    : `${t.emptyLast(
+                        durationWords(
+                          minutesBetween(
+                            queueCounters.lastDecidedAt,
+                            entriesLoad.data.asOf,
+                          ),
+                        ),
+                      )} `}
+                  {newcomers === "submissions"
+                    ? t.emptyNewSubmissions
+                    : t.emptyNewEntries}
+                </>
+              }
+              action={
+                <Link
+                  href="/accueil"
+                  className="inline-flex items-center gap-1 text-sm font-semibold text-text-primary underline"
+                >
+                  {t.backToDashboard}
+                  <ChevronRightIcon
+                    aria-hidden="true"
+                    className={ICON_CLASSES}
+                  />
+                </Link>
+              }
+            />
+          </div>
         ) : (
           <p
             role="status"
@@ -559,14 +689,25 @@ export function QueueTemplate<
               aria-hidden="true"
               className="size-(--size-icon-md) shrink-0"
             />
-            {(emptyLine ?? emptyWords)(queueCounters, entriesLoad.data.asOf)}
+            {emptyLine(queueCounters, entriesLoad.data.asOf)}
           </p>
         )
       ) : (
-        <>
-          <p role="status" className={`${HELP_CLASSES} tabular-nums`}>
+        <section
+          aria-labelledby={countId}
+          className="flex min-w-0 flex-col gap-3"
+        >
+          <p
+            id={countId}
+            role="status"
+            className={`${HELP_CLASSES} tabular-nums`}
+          >
             {resultsLine === undefined
-              ? t.resultsSorted(entriesLoad.data.items.length)
+              ? countLine(entriesLoad.data.items.length, {
+                  filtered,
+                  partial:
+                    paging.page > 1 || entriesLoad.data.nextCursor !== null,
+                })
               : resultsLine(entriesLoad.data.items.length, filters)}
           </p>
           <div ref={tableRef} className="flex flex-col gap-4">
@@ -611,50 +752,9 @@ export function QueueTemplate<
               </>
             )}
           </div>
-          {pageFoot(entriesLoad.data.nextCursor)}
-        </>
-      )}
-
-      <div className="flex flex-wrap items-center gap-3">
-        <p className={HELP_CLASSES}>{t.keys}</p>
-        <button
-          type="button"
-          aria-expanded={showKeys}
-          aria-controls="queue-shortcuts"
-          onClick={() => setShowKeys(!showKeys)}
-          className={SMALL_SECONDARY_CLASSES}
-        >
-          {t.shortcutsButton}
-        </button>
-      </div>
-      {showKeys ? (
-        <section
-          id="queue-shortcuts"
-          aria-labelledby="queue-shortcuts-title"
-          className={SECTION_CLASSES}
-        >
-          <h2 id="queue-shortcuts-title" className={SECTION_TITLE}>
-            {t.shortcutsTitle}
-          </h2>
-          <dl className={DL_CLASSES}>
-            {(
-              [
-                ["j", t.shortcuts.next],
-                ["k", t.shortcuts.previous],
-                ["Entrée", t.shortcuts.open],
-                ["?", t.shortcuts.help],
-              ] as const
-            ).map(([key, words]) => (
-              <Fragment key={key}>
-                <dt className={DT_CLASSES}>
-                  <kbd>{key}</kbd>
-                </dt>
-                <dd className={DD_CLASSES}>{words}</dd>
-              </Fragment>
-            ))}
-          </dl>
+          {pageFoot(entriesLoad.data.items, entriesLoad.data.nextCursor)}
         </section>
-      ) : null}
+      )}
     </>
   );
 }

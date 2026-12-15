@@ -22719,6 +22719,10 @@ const BASE_DEVIATIONS: DeviationsByCouple = {
   // RUJ-01b: the dashboard, its differences written by cause in app-deviations-ruj.ts.
   "E04.1:matin": [],
   "E04.1:calme": [],
+  // RUJ-02: the list of queue 1, its differences written by cause in app-deviations-ruj.ts.
+  "E16.1:file": [],
+  "E16.1:file-retard": [],
+  "E16.1:file-vide": [],
   "E08.2:fiche": [
     rug(
       "RUG-E08.2:fiche-D1",

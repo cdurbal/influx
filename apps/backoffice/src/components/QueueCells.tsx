@@ -4,9 +4,13 @@
 import { messages } from "@/messages/fr";
 import { cn } from "./auth-classes";
 import { CircleIcon, FlagIcon, LockIcon } from "./ui/icons";
+import { ICON_CLASSES, LATE_CLASSES } from "./home-classes";
+import { LOCK_CLASSES, QUIET_CLASSES } from "./queue-classes";
 import {
+  dueShort,
   dueWords,
   isEscalated,
+  lockShort,
   lockWords,
   rowStateOf,
   type RowState,
@@ -76,4 +80,36 @@ export function DueCell({ row, asOf }: { row: RowFacts; asOf: string }) {
 /** "libre", or the name of the holder and the hour: never a technical identifier (C2). */
 export function LockCell({ row }: { row: RowFacts }) {
   return <span className="tabular-nums">{lockWords(row)}</span>;
+}
+
+/**
+ * The deadline of the mockup (E16.1-S14): a duration alone, « dans 2 h 56 », or the flag and « hors délai · 49 min »
+ * in red; the words say it, the flag and the colour only underline it (D91, RG119).
+ */
+export function DueText({ row, asOf }: { row: RowFacts; asOf: string }) {
+  const due = dueShort(row, asOf);
+  return due.late ? (
+    <span className={cn(LATE_CLASSES, "tabular-nums")}>
+      <FlagIcon
+        aria-hidden="true"
+        className={cn(ICON_CLASSES, "text-bo-sla-overdue-text")}
+      />
+      {due.text}
+    </span>
+  ) : (
+    <span className="tabular-nums">{due.text}</span>
+  );
+}
+
+/** « libre » in tertiary, or the lock and « Sofia R. · 09 h 28 » (E16.1-S17): never an identifier (C2). */
+export function LockText({ row }: { row: RowFacts }) {
+  const words = lockShort(row);
+  return words === null ? (
+    <span className={QUIET_CLASSES}>{t.lockFree}</span>
+  ) : (
+    <span className={LOCK_CLASSES}>
+      <LockIcon aria-hidden="true" className={ICON_CLASSES} />
+      {words}
+    </span>
+  );
 }

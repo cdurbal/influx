@@ -1,19 +1,29 @@
 "use client";
 
 // Queue 1, "Profils marque à valider" (docs/mvp/06 RG63, RG64; 17b §2.2, §2.4 l. 516; jalons/l2c/
-// file.md A10; L2C-16): the columns of the queue on the template of the lists. The column "Marque"
-// shows the trading name and, apart, the legal name of the internal block (EC-L2C-3, L2E-23); the list carries no coordinate and
-// no contact person (D45, D46). An entry opens the decision screen (L2C-17), which takes it in
-// charge; the link here is a plain link, the claim is the opening's, journaled by apps/api.
+// file.md A10; L2C-16; E16.1, proto-bo-listes `file`): the columns of the queue on the template of the lists,
+// as the mockup draws them — the brand with its alerts beside it, the deadline in a duration, the origin with the
+// fields changed, the country, the completeness, the responsible and the lock. The registered name of the internal
+// block (EC-L2C-3, L2E-23) stands beside the brand when it is served, and the foot says when it is not asked; the list
+// carries no coordinate and no contact person (D45, D46). An entry opens the decision screen (L2C-17), which takes it
+// in charge; the link here is a plain link, the claim is the opening's, journaled by apps/api.
 import {
   REVIEW_ENTRY_KINDS,
   type QueueEntryRow,
 } from "@influx/contracts/backoffice-queues";
 import { messages } from "@/messages/fr";
 import { readQueueCounters, searchBrandReviewEntries } from "./backoffice-api";
-import { DueCell, LockCell, StateCell } from "./QueueCells";
+import { DueText, LockText } from "./QueueCells";
+import {
+  NAME_CELL_CLASSES,
+  NAME_CLASSES,
+  NOTE_CLASSES,
+  NOTE_ICON_CLASSES,
+  QUIET_CLASSES,
+} from "./queue-classes";
 import { QueueTemplate, type QueueColumn } from "./QueueTemplate";
-import { type OwnFilter } from "./queue-view-model";
+import { modifiedWords, isEscalated, type OwnFilter } from "./queue-view-model";
+import { TriangleAlertIcon } from "./ui/icons";
 import { countryName, countryOptions } from "./view-model";
 
 const t = messages.queueList;
@@ -23,6 +33,7 @@ const OWN_FILTERS: readonly OwnFilter[] = [
   {
     key: "kind",
     label: t.kind,
+    emptyLabel: t.allFeminine,
     options: REVIEW_ENTRY_KINDS.map((value) => ({
       value,
       label: t.kinds[value],
@@ -38,30 +49,57 @@ const OWN_FILTERS: readonly OwnFilter[] = [
   },
 ];
 
+/** One mention beside the name: the triangle and the words, 12 px, never the colour alone (E16.1-S13). */
+function Note({ words }: { words: string }) {
+  return (
+    <span className={NOTE_CLASSES}>
+      <TriangleAlertIcon aria-hidden="true" className={NOTE_ICON_CLASSES} />
+      {words}
+    </span>
+  );
+}
+
 const COLUMNS: readonly QueueColumn<QueueEntryRow>[] = [
   {
-    key: "state",
-    header: t.columns.state,
-    cell: (row) => <StateCell row={row} />,
+    key: "brand",
+    header: t.columns.brand,
+    cell: (row, asOf) => (
+      <span className={NAME_CELL_CLASSES}>
+        <span className={NAME_CLASSES}>{row.brandName}</span>
+        {row.legalName === null ? null : (
+          <span className="text-xs text-text-secondary">{row.legalName}</span>
+        )}
+        {row.alerts.map((code) => (
+          <Note key={code} words={t.alertsShort[code]} />
+        ))}
+        {isEscalated(row, asOf) ? <Note words={t.escalatedShort} /> : null}
+      </span>
+    ),
   },
   {
     key: "due",
     header: t.columns.due,
     sorted: true,
-    cell: (row, asOf) => <DueCell row={row} asOf={asOf} />,
-  },
-  { key: "kind", header: t.columns.kind, cell: (row) => t.kinds[row.kind] },
-  {
-    key: "brand",
-    header: t.columns.brand,
-    cell: (row) => <span className="font-semibold">{row.brandName}</span>,
+    cell: (row, asOf) => <DueText row={row} asOf={asOf} />,
   },
   {
-    // EC-L2C-3: the registered name of the internal block (06 RG46), read by agent and admin only; the
-    // column "Marque" keeps the trading name
-    key: "legalName",
-    header: t.columns.legalName,
-    cell: (row) => row.legalName ?? t.legalNameUnset,
+    key: "origin",
+    header: t.columns.kind,
+    cell: (row) =>
+      row.kind === "revision" ? (
+        <span>
+          {t.kinds.revision}
+          {row.modifiedFields.length === 0 ? null : (
+            <span className={QUIET_CLASSES}>
+              {modifiedWords(
+                row.modifiedFields.map((field) => t.fields[field]),
+              )}
+            </span>
+          )}
+        </span>
+      ) : (
+        t.kinds.submission
+      ),
   },
   {
     key: "country",
@@ -79,22 +117,15 @@ const COLUMNS: readonly QueueColumn<QueueEntryRow>[] = [
     ),
   },
   {
-    key: "modified",
-    header: t.columns.modified,
-    cell: (row) =>
-      row.modifiedFields.length === 0
-        ? t.wholeProfile
-        : row.modifiedFields.map((field) => t.fields[field]).join(", "),
-  },
-  {
     key: "owner",
     header: t.columns.owner,
-    cell: (row) => row.owner?.displayName ?? t.ownerOptions.none,
+    cell: (row) =>
+      row.owner?.displayName ?? <span className={QUIET_CLASSES}>{t.none}</span>,
   },
   {
     key: "holder",
     header: t.columns.holder,
-    cell: (row) => <LockCell row={row} />,
+    cell: (row) => <LockText row={row} />,
   },
 ];
 
@@ -107,14 +138,24 @@ export function BrandReviewQueueScreen() {
       tableLabel={t.tableLabel}
       ownFilters={OWN_FILTERS}
       columns={COLUMNS}
-      rowNote={(row) =>
-        row.alerts.length === 0
-          ? null
-          : t.alertLine(row.alerts.map((code) => t.alerts[code]).join(" · "))
-      }
+      newcomers="submissions"
+      footNotes={(rows) => [
+        ...(rows.some((row) => row.legalName !== null)
+          ? []
+          : [t.footLegalNameUnset]),
+        ...(rows.some((row) => row.kind === "submission")
+          ? [t.footWholeProfile]
+          : []),
+      ]}
       entryOf={(row) => ({
         href: `/files/profils-marque/${row.id}`,
-        label: t.openEntryOf(row.brandName),
+        label:
+          row.alerts.length === 0
+            ? t.openEntryOf(row.brandName)
+            : t.openEntryAlerted(
+                t.openEntryOf(row.brandName),
+                row.alerts.map((code) => t.alertsShort[code]).join(", "),
+              ),
       })}
       loadEntries={searchBrandReviewEntries}
       loadCounters={readQueueCounters}
