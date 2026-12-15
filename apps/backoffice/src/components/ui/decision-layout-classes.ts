@@ -21,7 +21,7 @@ export const DECISION_FACTS_CLASSES = "text-md text-text-secondary";
 
 /** RUJ-05 (E05.1-S05): the facts a screen composes, one line that wraps, 4 × 12 px between them. */
 export const DECISION_FACT_LINE_CLASSES =
-  "flex flex-wrap items-center gap-x-3 gap-y-1 text-md text-text-secondary";
+  "flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-text-secondary";
 
 /** Past the deadline: a flag and the words, in the colour of lateness, never the colour alone. */
 export const DECISION_OVERDUE_CLASSES =

@@ -767,7 +767,9 @@ describe("RUJ-05 the decision on a brand profile, block by block", () => {
     ]);
     expect(rows[0]?.questions).toEqual([]);
     expect(rows[1]?.logo).toEqual({ id: ME, state: "active" });
-    expect(rows[3]?.near).toMatch(/^À rapprocher : thèmes recherchés « /);
+    // RUJ-05 fix: the sector and the themes in French, by the labels of the reference lists, never their codes
+    expect(rows[3]?.value).toBe("Sport et loisirs");
+    expect(rows[3]?.near).toBe(t.check.near("Mode"));
     expect(rows.every((row) => !row.changed && row.before === null)).toBe(true);
     expect(questionsOf("advertiser.contact_role", REASONS)).toEqual([]);
   });

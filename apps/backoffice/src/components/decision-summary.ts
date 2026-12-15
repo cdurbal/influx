@@ -24,6 +24,18 @@ import { countryName, formatShortDateTime } from "./view-model";
 
 const t = messages.queueReview;
 
+const labels = messages.identifiedSearch;
+
+/** A sector in French, by the table of the reference list the backoffice holds (E05.1-S16, as drawn). */
+export function sectorWords(code: string): string {
+  return labels.sectors[code] ?? humanCode(code);
+}
+
+/** A theme in French, by the same table (E05.1-S17, S21). */
+export function topicWords(code: string): string {
+  return labels.topics[code] ?? humanCode(code);
+}
+
 /** « a », « a et b », « a, b et c ». */
 export function wordsWithAnd(words: readonly string[]): string {
   if (words.length <= 1) {
@@ -146,7 +158,9 @@ function readable(
   }
   return field === "advertiser.primary_sector" ||
     field === "advertiser.contact_role"
-    ? humanCode(text)
+    ? field === "advertiser.primary_sector"
+      ? sectorWords(text)
+      : humanCode(text)
     : text;
 }
 
@@ -262,7 +276,7 @@ export function checkRows(
             languageName(account.preferredLanguage),
           ),
   });
-  const topics = profile.lists.topics.map(humanCode);
+  const topics = profile.lists.topics.map(topicWords);
   rows.push(
     row(
       "advertiser.primary_sector",
@@ -273,7 +287,7 @@ export function checkRows(
         meta: t.check.secondary(
           profile.lists.secondarySectors.length === 0
             ? t.none
-            : profile.lists.secondarySectors.map(humanCode).join(", "),
+            : profile.lists.secondarySectors.map(sectorWords).join(", "),
         ),
         near: topics.length === 0 ? null : t.check.near(topics.join(", ")),
       },
@@ -332,7 +346,7 @@ export function lookProps(
   const { lists } = view.profile;
   const f = t.facts;
   const lines: [string, string, string | null][] = [
-    ["topics", f.topics, listWords(lists.topics, humanCode)],
+    ["topics", f.topics, listWords(lists.topics, topicWords)],
     ["networks", f.networks, listWords(lists.networks, humanCode)],
     ["formats", f.formats, listWords(lists.formats, humanCode)],
     [

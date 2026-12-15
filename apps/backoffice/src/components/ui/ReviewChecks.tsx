@@ -4,12 +4,14 @@ import {
   CHECK_LABEL_CLASSES,
   CHECK_META_CLASSES,
   CHECK_NEAR_CLASSES,
+  CHECK_NEAR_ICON_CLASSES,
   CHECK_REASONS_CLASSES,
   CHECK_REASONS_TITLE_CLASSES,
   CHECK_ROW_CLASSES,
   CHECK_VALUE_CLASSES,
   CHECKS_CLASSES,
 } from "./review-checks-classes";
+import { ArrowRightIcon } from "@/components/ui/icons";
 import { StatusBadge } from "./StatusBadge";
 
 export type ReviewCheck = {
@@ -69,7 +71,13 @@ export function ReviewChecks({ items, labels }: ReviewChecksProps) {
               </p>
             )}
             {item.near === undefined ? null : (
-              <p className={CHECK_NEAR_CLASSES}>{item.near}</p>
+              <p className={CHECK_NEAR_CLASSES}>
+                <ArrowRightIcon
+                  aria-hidden="true"
+                  className={CHECK_NEAR_ICON_CLASSES}
+                />
+                <span>{item.near}</span>
+              </p>
             )}
           </div>
           {item.reasons.length === 0 ? null : (

@@ -4688,7 +4688,8 @@ export const messages = {
       food_beverages: "Alimentation et boissons",
       restaurants_hospitality: "Restauration et hôtellerie",
       travel_tourism: "Voyage et tourisme",
-      sports_leisure: "Sports et loisirs",
+      // the brand's own label (apps/web brand-profile) and the mockup's (proto-bo-decision.html)
+      sports_leisure: "Sport et loisirs",
       home_garden: "Maison et jardin",
       consumer_electronics: "Électronique grand public",
       software_telecom: "Logiciels et télécoms",

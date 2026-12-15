@@ -27,7 +27,11 @@ export const CHECK_META_CLASSES = "text-xs text-text-tertiary";
 export const CHECK_BEFORE_CLASSES =
   "text-xs text-text-tertiary [&_s]:text-text-secondary";
 
-export const CHECK_NEAR_CLASSES = "text-xs text-text-secondary";
+export const CHECK_NEAR_CLASSES =
+  "flex items-start gap-2 text-xs text-text-secondary";
+
+/** The arrow before « À rapprocher » (E05.1-S17), beside its first line. */
+export const CHECK_NEAR_ICON_CLASSES = "size-(--size-icon-sm) shrink-0";
 
 /** The questions: never a verdict. */
 export const CHECK_REASONS_CLASSES = "text-xs text-text-tertiary";

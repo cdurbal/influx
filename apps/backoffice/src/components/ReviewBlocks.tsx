@@ -167,9 +167,10 @@ export function CheckBlock({
     <Section
       variant="bo"
       title={<PublicTitle title={t.sections.check} />}
-      description={t.check.lead}
       data-review-block="check"
     >
+      {/* E05.1-S12: the lead at 12 px, as drawn, under the title */}
+      <p className="text-xs text-text-secondary">{t.check.lead}</p>
       <ReviewChecks
         items={items}
         labels={{
