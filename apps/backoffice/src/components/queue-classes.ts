@@ -43,3 +43,7 @@ export const LOCK_CLASSES = "inline-flex items-center gap-1 tabular-nums";
 
 export const FOOT_CLASSES =
   "flex flex-wrap items-center justify-between gap-3 text-sm text-text-secondary";
+
+/** A cell with several values: it wraps within a measure of its own and is never cut (E16-Q09, U-P1). */
+export const WRAP_CELL_CLASSES =
+  "block max-w-(--container-field-sm) whitespace-normal";

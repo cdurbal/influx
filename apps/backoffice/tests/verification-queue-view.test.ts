@@ -8,20 +8,20 @@ import {
   QUEUE_ADDRESS,
   filtersOf,
   searchBodyOf,
-  splitByDeadline,
+  linkLabel,
+  lockShort,
+  rowNotes,
   FIRST_PAGE,
 } from "../src/components/queue-view-model";
 import {
   ageWords,
   networkWords,
-  resultsWords,
   sortedColumnOf,
   sortOf,
+  sortWords,
   VERIFICATION_VIEW_ADDRESS,
-  verificationEmptyWords,
-  verificationLockWords,
   verificationName,
-  verificationNote,
+  verificationNotes,
   verificationOwnFilters,
 } from "../src/components/verification-queue-view";
 import { messages } from "../src/messages/fr";
@@ -125,11 +125,12 @@ describe("L2E-21: the two views of queue 4 and their filters (RG61, RG62, CA43)"
     expect(sortedColumnOf("sla")).toBe("due");
     expect(sortedColumnOf("level")).toBe("level");
     expect(sortedColumnOf("network")).toBe("network");
-    expect(resultsWords(3, {}, "creators")).toBe(
-      "3 demandes · triée par ancienneté, la plus ancienne d’abord",
+    // the line over the table says the sort after the count, in plural like the entries it counts
+    expect(sortWords({}, "creators")).toBe(
+      "triées par ancienneté, la plus ancienne d’abord",
     );
-    expect(resultsWords(1, { sort: "sla" }, "brands")).toBe(
-      "1 demande · triée par SLA restant",
+    expect(sortWords({ sort: "sla" }, "brands")).toBe(
+      "triées par échéance, la plus proche d’abord",
     );
   });
 });
@@ -150,45 +151,46 @@ describe("L2E-21: a line in words (RG63, RG64)", () => {
     );
   });
 
-  it("says « En cours — {prénom} » to a second agent, never a technical error (RG64)", () => {
-    expect(verificationLockWords({ claim: claimOf() })).toBe("libre");
+  it("says the lock in the form of the mockup, « Marie · 09 h 28 », never a technical error (RG64)", () => {
+    expect(lockShort({ claim: claimOf() })).toBeNull();
     expect(
-      verificationLockWords({
+      lockShort({
         claim: claimOf({
           holder: { accountId: PERSON, displayName: "Marie" },
-          claimedAt: AS_OF,
+          claimedAt: "2026-11-08T08:28:00.000Z",
         }),
       }),
-    ).toBe("En cours — Marie");
+    ).toMatch(/^Marie · \d{2} h \d{2}$/);
     expect(
-      verificationLockWords({
+      lockShort({
         claim: claimOf({
           holder: { accountId: PERSON, displayName: "Marie" },
           heldByCaller: true,
         }),
       }),
-    ).toBe("En cours — vous");
+    ).toBe("Vous");
     expect(
-      verificationLockWords({
+      lockShort({
         claim: claimOf({ holder: { accountId: PERSON, displayName: null } }),
       }),
-    ).toBe("En cours — un collègue");
+    ).toBe("Un collègue");
   });
 
-  it("writes the alerts and the re-examination under the line, in clear, and nothing when there is none (RG63, RG50)", () => {
-    expect(verificationNote({ alerts: [], reexamine: null })).toBeNull();
-    const note = verificationNote({
+  it("writes the alerts and the re-examination beside the name, in clear, each a mention, and nothing when there is none (RG63, RG50)", () => {
+    expect(verificationNotes({ alerts: [], reexamine: null })).toEqual([]);
+    const notes = verificationNotes({
       alerts: ["prior_rejections", "same_handle_elsewhere"],
       reexamine: {
         reasonCode: "network_unreachable",
         reexaminedAt: "2026-11-08T08:00:00.000Z",
       },
     });
-    expect(note).toContain(`Alerte : ${t.alerts.prior_rejections}`);
-    expect(note).toContain(`Alerte : ${t.alerts.same_handle_elsewhere}`);
-    expect(note).toContain("À réexaminer : réseau injoignable, depuis ");
+    expect(notes).toHaveLength(3);
+    expect(notes[0]).toBe("refus antérieurs sur ce réseau et ce niveau");
+    expect(notes[1]).toBe("un autre compte déclare le même identifiant");
+    expect(notes[2]).toMatch(/^à réexaminer : réseau injoignable, depuis /);
     // the gap between declared and observed exists after the agent typed: no word of it in a list
-    expect(note).not.toMatch(/écart|déclaré|observé/i);
+    expect(notes.join(" ")).not.toMatch(/écart|déclaré|observé/i);
   });
 
   it("names a line by the alias or the trading name, with a word when it has none", () => {
@@ -204,45 +206,45 @@ describe("L2E-21: a line in words (RG63, RG64)", () => {
   });
 });
 
-describe("L2E-21: the entries past their deadline, a list of their own, and the empty queue (RG66, CA42, CA44)", () => {
-  it("splits a page into the overdue entries and the others, each in the server's order", () => {
-    const rows = [
-      { id: "a", overdue: true },
-      { id: "b", overdue: false },
-      { id: "c", overdue: true },
-      { id: "d", overdue: false },
-    ];
-    const { overdue, inTime } = splitByDeadline(rows);
-    expect(overdue.map((row) => row.id)).toEqual(["a", "c"]);
-    expect(inTime.map((row) => row.id)).toEqual(["b", "d"]);
-    expect(splitByDeadline([])).toEqual({ overdue: [], inTime: [] });
-    // still decidable and marked: the list says so
-    expect(t.overdueNote).toContain("décidables");
+describe("RUJ-03: the mentions beside the name, the name of the link and the words of the deadline (RG66, CA42, E05c-Q10)", () => {
+  const facts = (escalateAt: string | null) => ({
+    overdue: false,
+    slaDueAt: "2026-11-08T12:00:00.000Z",
+    escalateAt,
+    claim: claimOf(),
   });
 
-  it("tells when the last request was handled, and a queue never handled just says it is empty", () => {
-    const counters = (lastDecidedAt: string | null) => ({
-      queue: "verification_creators" as const,
-      pending: 0,
-      oldestCreatedAt: null,
-      overdue: 0,
-      unclaimed: 0,
-      lastDecidedAt,
-      policy: {
-        decisionMinutes: 480,
-        claimTargetMinutes: null,
-        escalateAfterMinutes: null,
-        businessHours: true,
-      },
-    });
+  it("adds the age beyond the threshold after the alerts, and nothing to a row that has neither", () => {
+    expect(rowNotes(facts(null), AS_OF, [])).toEqual([]);
+    expect(rowNotes(facts("2026-11-08T11:00:00.000Z"), AS_OF, [])).toEqual([]);
+    expect(rowNotes(facts("2026-11-08T09:00:00.000Z"), AS_OF, [])).toEqual([
+      messages.queueList.escalatedShort,
+    ]);
     expect(
-      verificationEmptyWords(counters("2026-11-08T09:48:00.000Z"), AS_OF),
-    ).toBe(
-      "Aucune demande en attente — la dernière a été traitée il y a 12 min.",
+      rowNotes(facts("2026-11-08T09:00:00.000Z"), AS_OF, [
+        "coordonnée possible",
+      ]),
+    ).toEqual(["coordonnée possible", messages.queueList.escalatedShort]);
+  });
+
+  it("names the link of a row by what it opens, then its alerts, so that a reader who skips the cells hears them", () => {
+    expect(linkLabel("Ouvrir la demande de Noa", [])).toBe(
+      "Ouvrir la demande de Noa",
     );
-    expect(verificationEmptyWords(counters(null), AS_OF)).toBe(t.empty);
-    expect(verificationEmptyWords(null, AS_OF)).toBe(t.empty);
-    // an empty queue is no queue in error: the two states are worded apart
-    expect(t.empty).not.toBe(messages.queueList.error);
+    expect(linkLabel("Ouvrir la demande de Noa", ["a", "b"])).toBe(
+      "Ouvrir la demande de Noa — a, b",
+    );
+  });
+
+  it("says « Échéance » in the three lists of the verifications, never « SLA » (E05c-Q10)", () => {
+    const words = JSON.stringify([
+      messages.verificationQueue,
+      messages.disputeQueue,
+      messages.identifierQueue,
+    ]);
+    expect(words).not.toMatch(/SLA/);
+    expect(t.columns.due).toBe("Échéance");
+    expect(messages.disputeQueue.columns.due).toBe("Échéance");
+    expect(messages.identifierQueue.columns.due).toBe("Échéance");
   });
 });

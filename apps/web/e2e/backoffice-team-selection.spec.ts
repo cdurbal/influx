@@ -18,6 +18,7 @@ import {
   seedSignup,
 } from "./support/backoffice";
 import { expect, test } from "./support/journey";
+import { expectQueueList } from "./support/queue-list";
 import { BACKOFFICE_ORIGIN } from "./support/servers";
 import { withSql } from "./support/verification-cycle";
 
@@ -79,6 +80,22 @@ test("L3G-E2: an agent opens a request of a brand, reads its criteria and its me
   const link = page.getByRole("link", { name: Q.openEntryOf(brandName) });
   await expect(link).toBeVisible();
   await expect(page.locator("main")).not.toContainText("soins du visage");
+  await expectQueueList(
+    page,
+    page.getByRole("region", { name: Q.tableLabel, exact: true }),
+    [
+      Q.columns.brand,
+      Q.columns.due,
+      Q.columns.campaign,
+      Q.columns.language,
+      Q.columns.owner,
+      Q.columns.holder,
+    ],
+    ["overdue", "holder", "period"],
+  );
+  await expectNoAxeViolation(page, "team selection queue, 1 440", {
+    wcag22: true,
+  });
 
   // Opening is claiming: the criteria and the message, the message as plain text in a frame `dir="auto"`.
   await link.click();

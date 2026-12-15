@@ -24,6 +24,7 @@ import {
   submitProfile,
 } from "./support/creator-portfolio";
 import { expect, test } from "./support/journey";
+import { expectQueueList } from "./support/queue-list";
 import { BACKOFFICE_ORIGIN } from "./support/servers";
 import { withSql } from "./support/verification-cycle";
 
@@ -67,10 +68,41 @@ test("an agent reads the creator profiles to validate, opens one, reads the exac
   await expect(table).toContainText(
     bo.verificationQueue.levels.account_verified,
   );
-  await expect(table).toContainText(L.wholeProfile);
-  await expect(table).toContainText(
-    bo.queueList.alertLine(L.alerts.direct_contact),
+  // the origin says the first submission (it carries the whole profile, as the foot says); the alert stands beside the alias
+  await expect(table).toContainText(bo.queueList.kinds.submission);
+  await expect(page.locator("main")).toContainText(
+    bo.queueList.footWholeProfile,
   );
+  await expect(
+    table.locator("tbody tr").first().locator("td").first(),
+  ).toContainText(L.alerts.direct_contact.toLowerCase());
+  await expectQueueList(
+    page,
+    table,
+    [
+      L.columns.alias,
+      L.columns.due,
+      L.columns.kind,
+      L.columns.country,
+      L.columns.networks,
+      L.columns.completeness,
+      L.columns.badges,
+      L.columns.owner,
+      L.columns.holder,
+    ],
+    [
+      "overdue",
+      "holder",
+      "owner",
+      "alert",
+      "kind",
+      "country",
+      "network",
+      "badge",
+      "period",
+    ],
+  );
+  await expectNoAxeViolation(page, "creator queue, 1 440", { wcag22: true });
   await expect(
     page.getByRole("region", { name: bo.queueList.countersTitle }),
   ).toContainText(/en attente/);

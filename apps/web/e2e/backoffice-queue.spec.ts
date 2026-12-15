@@ -115,7 +115,7 @@ test("L2C-16: the list says each entry in words, overdue first, with no coordina
     t.escalatedShort,
   );
   await expect(
-    page.getByText(t.alertLine(t.alerts.direct_contact)),
+    page.getByText(`Alerte : ${t.alerts.direct_contact}`),
   ).toHaveCount(0);
 
   // a lock names its holder and the hour (15 C2); a free entry says so

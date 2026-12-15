@@ -15,6 +15,7 @@ import {
   seedSignup,
 } from "./support/backoffice";
 import { expect, test } from "./support/journey";
+import { expectQueueList } from "./support/queue-list";
 import { BACKOFFICE_ORIGIN } from "./support/servers";
 import {
   seedBadge,
@@ -94,6 +95,35 @@ test("an agent reads the contests of badge decisions and confirms one: the creat
   await expect(table).toContainText(bo.disputeQueue.kinds.refusal);
   await expect(table).toContainText("TikTok");
   await expect(table).toContainText(bo.disputeQueue.reasons.misread ?? "");
+  const DC = bo.disputeQueue.columns;
+  await expectQueueList(
+    page,
+    table,
+    [
+      DC.creator,
+      DC.due,
+      DC.kind,
+      DC.level,
+      DC.network,
+      DC.country,
+      DC.reason,
+      DC.submitted,
+      DC.age,
+      DC.owner,
+      DC.holder,
+    ],
+    [
+      "overdue",
+      "holder",
+      "owner",
+      "sort",
+      "level",
+      "network",
+      "kind",
+      "period",
+    ],
+  );
+  await expectNoAxeViolation(page, "dispute queue, 1 440", { wcag22: true });
   expect(await page.locator("main").innerText()).not.toMatch(
     /noa_tiktok|code est visible/,
   );
@@ -191,6 +221,25 @@ test("an agent reads the identifiers changed after a verification and states tha
   await expect(table.locator("tbody tr")).toHaveCount(1);
   await expect(table).toContainText("TikTok");
   await expect(table).toContainText(bo.identifierQueue.changes(1));
+  const IC = bo.identifierQueue.columns;
+  await expectQueueList(
+    page,
+    table,
+    [
+      IC.creator,
+      IC.due,
+      IC.network,
+      IC.country,
+      IC.changes,
+      IC.opened,
+      IC.lastChanged,
+      IC.age,
+      IC.owner,
+      IC.holder,
+    ],
+    ["overdue", "holder", "owner", "sort", "network", "period"],
+  );
+  await expectNoAxeViolation(page, "identifier queue, 1 440", { wcag22: true });
   expect(await page.locator("main").innerText()).not.toMatch(
     /noa_tiktok|handle_/,
   );

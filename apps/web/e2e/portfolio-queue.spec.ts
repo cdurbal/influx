@@ -20,6 +20,7 @@ import {
   portfolioEntriesOf,
 } from "./support/creator-portfolio";
 import { expect, test } from "./support/journey";
+import { expectQueueList } from "./support/queue-list";
 import { BACKOFFICE_ORIGIN } from "./support/servers";
 
 test.afterAll(async () => {
@@ -75,14 +76,32 @@ test("an agent reads the visuals to moderate, narrows the list to one profile, r
   await expect(
     page.getByRole("region", { name: bo.queueList.countersTitle }),
   ).toContainText(/en attente/);
-  const aliasLink = table
-    .getByRole("link", { name: /Ne voir que les visuels de/ })
+  await expectQueueList(
+    page,
+    table,
+    [
+      L.columns.alias,
+      L.columns.due,
+      L.columns.kind,
+      L.columns.deposited,
+      L.columns.visualCount,
+      L.columns.owner,
+      L.columns.holder,
+    ],
+    ["overdue", "holder", "owner", "alert", "account", "kind", "period"],
+  );
+  await expectNoAxeViolation(page, "portfolio queue, 1 440", { wcag22: true });
+  // « Ses visuels » narrows the list to the profile of the row, beside its count; the alias is the name of the row
+  const profileLink = table
+    .getByRole("link", { name: new RegExp(`^${L.ownVisuals}`) })
     .first();
-  await expect(aliasLink).toHaveAttribute(
+  await expect(profileLink).toHaveAttribute(
     "href",
     `/files/visuels?account=${accountId}`,
   );
-  const alias = (await aliasLink.innerText()).trim();
+  const alias = (
+    await table.locator("tbody tr").first().locator("td").first().innerText()
+  ).trim();
   await table
     .getByRole("link", { name: /Ouvrir le visuel de/ })
     .first()

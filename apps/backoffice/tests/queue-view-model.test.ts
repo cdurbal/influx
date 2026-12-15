@@ -279,6 +279,10 @@ describe("17b §2.2: the durations, the counters and the empty state", () => {
     expect(countLine(1, { filtered: true, partial: false })).toBe(
       `1 entrée, filtres actifs · ${sorted}`,
     );
+    // a queue that offers other sorts says the one in force (RG62)
+    expect(
+      countLine(2, { filtered: false, partial: false }, "triées par réseau"),
+    ).toBe("2 entrées · triées par réseau");
   });
 
   it("says how long ago the last entry was handled when the queue is empty (RG32), and nothing else when unknown", () => {

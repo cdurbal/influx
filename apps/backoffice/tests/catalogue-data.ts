@@ -151,16 +151,6 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
   {
     name: "the state cell of a list (StateCell)",
     pattern: /\bStateCell\b/,
-    files: [
-      "CampaignQueueScreen.tsx",
-      "CreatorQueueScreen.tsx",
-      "DisputeQueueScreen.tsx",
-      "IdentifiedResults.tsx",
-      "IdentifierChangeQueueScreen.tsx",
-      "PortfolioQueueScreen.tsx",
-      "QueueCells.tsx",
-      "TeamSelectionQueueScreen.tsx",
-      "VerificationQueueScreens.tsx",
-    ].map(SCREEN),
+    files: ["IdentifiedResults.tsx"].map(SCREEN),
   },
 ];

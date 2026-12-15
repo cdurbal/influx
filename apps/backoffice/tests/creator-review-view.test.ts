@@ -14,10 +14,10 @@ import type { RelayResult } from "@influx/web-platform/relay-client";
 import { describe, expect, it } from "vitest";
 import { claimedRefusalOf } from "../src/components/claimed-entry-view";
 import {
-  alertNote,
+  alertWords,
   badgesWords,
   creatorOwnFilters,
-  modifiedWords,
+  modifiedFieldWords,
   networksWords,
 } from "../src/components/creator-queue-view";
 import {
@@ -250,17 +250,23 @@ describe("L2G-15 queue 2, the list: filters and words of a line (17b §2.7 line 
     );
     expect(badgesWords(row())).toBe("Compte vérifié (Instagram)");
     expect(badgesWords(row({ badges: [] }))).toBe(messages.creatorQueue.none);
-    expect(modifiedWords(row())).toBe(messages.creatorQueue.wholeProfile);
+    // a first submission carries the whole profile: no field to list (the foot of the list says it)
+    expect(modifiedFieldWords(row())).toBeNull();
     expect(
-      modifiedWords(row({ modifiedFields: ["headline", "network_handle"] })),
-    ).toBe("Titre court, Pseudo");
+      modifiedFieldWords(
+        row({
+          kind: "revision",
+          modifiedFields: ["headline", "network_handle"],
+        }),
+      ),
+    ).toEqual(["Titre court", "Pseudo"]);
   });
 
-  it("writes the alerts of a row in a line of their own, and nothing when there is none (07 RG93)", () => {
-    expect(alertNote(row())).toBeNull();
-    expect(alertNote(row({ alerts: ["direct_contact"] }))).toBe(
-      messages.queueList.alertLine(messages.creatorQueue.alerts.direct_contact),
-    );
+  it("writes the alerts of a row beside its name, the first letter in lower case, and nothing when there is none (07 RG93)", () => {
+    expect(alertWords(row())).toEqual([]);
+    expect(alertWords(row({ alerts: ["direct_contact"] }))).toEqual([
+      "coordonnée possible dans un texte public",
+    ]);
   });
 });
 

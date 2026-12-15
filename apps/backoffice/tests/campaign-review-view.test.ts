@@ -16,7 +16,7 @@ import {
 import type { RelayResult } from "@influx/web-platform/relay-client";
 import { describe, expect, it } from "vitest";
 import {
-  campaignAlertNote,
+  campaignAlertWords,
   campaignBrandWords,
   campaignCategoryWords,
   campaignReviewWords,
@@ -243,20 +243,15 @@ describe("L3C-08 queue 7, the list: the words of a line (17b §2.7 line 6, 09 RG
     ).toBe(q.secondOpinion(null));
   });
 
-  it("puts the alerts in a line of their own, informative, and nothing when there is none", () => {
-    expect(campaignAlertNote(row())).toBeNull();
-    const note = campaignAlertNote(
-      row({ alerts: ["contact", "amount", "duplicate"] }),
-    );
-    expect(note).toBe(
-      messages.queueList.alertLine(
-        [
-          messages.campaignQueue.alerts.contact,
-          messages.campaignQueue.alerts.amount,
-          messages.campaignQueue.alerts.duplicate,
-        ].join(" · "),
-      ),
-    );
+  it("puts the alerts beside the title, informative, the first letter in lower case, and nothing when there is none", () => {
+    expect(campaignAlertWords(row())).toEqual([]);
+    expect(
+      campaignAlertWords(row({ alerts: ["contact", "amount", "duplicate"] })),
+    ).toEqual([
+      "coordonnée possible dans un texte",
+      "montant dans un texte",
+      "campagne proche de la même marque",
+    ]);
   });
 });
 

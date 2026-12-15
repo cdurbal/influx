@@ -11,9 +11,9 @@ import type {
 import { messages } from "@/messages/fr";
 import {
   durationWords,
+  fieldWords,
   minutesBetween,
   type OwnFilter,
-  type QueueFigures,
   type QueueFilters,
 } from "./queue-view-model";
 import { formatDateTime } from "./view-model";
@@ -115,13 +115,12 @@ export function sortedColumnOf(sort: VerificationQueueSort): string {
   }
 }
 
-/** The sentence over the table: how many, and how they are sorted. */
-export function resultsWords(
-  count: number,
+/** The sort in force in words, for the line over the table (RG62): « triées par ancienneté, … ». */
+export function sortWords(
   filters: QueueFilters,
   view: VerificationQueueView,
 ): string {
-  return t.resultsSorted(count, t.sortedBy[sortOf(filters, view)]);
+  return t.sortedBy[sortOf(filters, view)];
 }
 
 /** The age of a request: from its submission to the instant of the database (never the browser's). */
@@ -129,41 +128,25 @@ export function ageWords(row: { submittedAt: string }, asOf: string): string {
   return durationWords(minutesBetween(row.submittedAt, asOf));
 }
 
-/** RG64: « En cours — {prénom} », the caller's own as « En cours — vous », or « libre ». */
-export function verificationLockWords(
-  row: Pick<VerificationQueueEntryRow, "claim">,
-): string {
-  const { claim } = row;
-  if (claim.heldByCaller) {
-    return t.lock.heldByMe;
-  }
-  if (claim.holder === null) {
-    return t.lock.free;
-  }
-  return claim.holder.displayName === null
-    ? t.lock.unknown
-    : t.lock.held(claim.holder.displayName);
-}
-
 /**
- * What goes under the line, in clear and never in a tooltip (RG63, RG50): the alerts, then « à
- * réexaminer » with its reason and its date. Null when the line has neither.
+ * What stands beside the name, in clear and never in a tooltip (RG63, RG50): the alerts, then « à réexaminer » with its
+ * reason and its date, each a mention of its own, the first letter in lower case (E16-Q02).
  */
-export function verificationNote(
+export function verificationNotes(
   row: Pick<VerificationQueueEntryRow, "alerts" | "reexamine">,
-): string | null {
-  const parts: string[] = row.alerts.map((code) =>
-    messages.queueList.alertLine(t.alerts[code]),
-  );
+): string[] {
+  const parts: string[] = row.alerts.map((code) => fieldWords(t.alerts[code]));
   if (row.reexamine !== null) {
     parts.push(
-      t.reexamine(
-        t.reexamineReasons[row.reexamine.reasonCode],
-        formatDateTime(row.reexamine.reexaminedAt),
+      fieldWords(
+        t.reexamine(
+          t.reexamineReasons[row.reexamine.reasonCode],
+          formatDateTime(row.reexamine.reexaminedAt),
+        ),
       ),
     );
   }
-  return parts.length === 0 ? null : parts.join(" · ");
+  return parts;
 }
 
 /** The name of a line: the alias of a creator or the trading name of a brand, never a handle. */
@@ -172,15 +155,4 @@ export function verificationName(
   view: VerificationQueueView,
 ): string {
   return row.displayName ?? t[view].unnamed;
-}
-
-/** CA44: the empty queue says when the last request was handled, in « demande » words. */
-export function verificationEmptyWords(
-  counters: QueueFigures | null,
-  asOf: string,
-): string {
-  const last = counters?.lastDecidedAt ?? null;
-  return last === null
-    ? t.empty
-    : t.emptySince(durationWords(minutesBetween(last, asOf)));
 }

@@ -1765,7 +1765,6 @@ export const messages = {
     legalNameUnset: "non demandée",
     tableLabel: "Entrées de la file Profils marque à valider",
     columns: {
-      state: "État",
       due: "Échéance",
       kind: "Origine",
       brand: "Marque",
@@ -1784,11 +1783,6 @@ export const messages = {
     sortedByDue: "triées par échéance, la plus proche d’abord",
     /** « ▲ » is no longer drawn (E16-Q04): `aria-sort` says the sort. */
     sortMark: "",
-    state: {
-      overdue: "Hors délai",
-      held: "Verrou tenu",
-      free: "Libre",
-    },
     dueOverdue: (since: string) => `HORS DÉLAI depuis ${since}`,
     /** E16-Q04: a duration alone, no date. */
     dueLate: (since: string) => `hors délai · ${since}`,
@@ -1800,9 +1794,7 @@ export const messages = {
     lockDot: (name: string, time: string) => `${name} · ${time}`,
     none: "aucun",
     lockUnknown: "Un collègue",
-    escalated: "Ancienneté au-delà du seuil d’alerte",
     escalatedShort: "ancienneté au-delà du seuil",
-    alertLine: (words: string) => `Alerte : ${words}`,
     kinds: { submission: "Première soumission", revision: "Modification" },
     wholeProfile: "Tout le profil",
     unset: "non renseigné",
@@ -1879,22 +1871,17 @@ export const messages = {
     creators: {
       lead: "Demandes de badge des créateurs, réseau par réseau : propriété du compte, puis audience. Ouvrir une demande la prend en charge ; vous constatez vous-même, puis vous accordez ou vous refusez avec un motif.",
       tableLabel: "Demandes de la file Vérifications des créateurs",
-      overdueTableLabel:
-        "Demandes de la file Vérifications des créateurs dont le SLA est dépassé",
       openEntryOf: (name: string) => `Ouvrir la demande de ${name}`,
       unnamed: "Créateur sans alias",
     },
     brands: {
       lead: "Demandes de badge des marques : domaine du site, puis immatriculation au registre public. Ouvrir une demande la prend en charge ; vous constatez vous-même, puis vous accordez ou vous refusez avec un motif.",
       tableLabel: "Demandes de la file Vérifications des marques",
-      overdueTableLabel:
-        "Demandes de la file Vérifications des marques dont le SLA est dépassé",
       openEntryOf: (name: string) => `Ouvrir la demande de ${name}`,
       unnamed: "Marque sans nom",
     },
     columns: {
-      state: "État",
-      due: "SLA",
+      due: "Échéance",
       level: "Niveau",
       network: "Réseau",
       creator: "Créateur",
@@ -1938,19 +1925,17 @@ export const messages = {
     },
     sorts: {
       age: "Ancienneté, la plus ancienne d’abord",
-      sla: "SLA restant",
+      sla: "Échéance la plus proche",
       level: "Niveau demandé",
       network: "Réseau",
     },
-    /** The reading of the sort in force, over the table (RG62). */
+    /** The reading of the sort in force, after the count over the table (RG62). */
     sortedBy: {
-      age: "triée par ancienneté, la plus ancienne d’abord",
-      sla: "triée par SLA restant",
-      level: "triée par niveau demandé",
-      network: "triée par réseau",
+      age: "triées par ancienneté, la plus ancienne d’abord",
+      sla: "triées par échéance, la plus proche d’abord",
+      level: "triées par niveau demandé",
+      network: "triées par réseau",
     },
-    resultsSorted: (count: number, sort: string) =>
-      `${count} ${count > 1 ? "demandes" : "demande"} · ${sort}`,
     /** RG63, RG55: informative, never a refusal; the gap between declared and observed exists after the typing only. */
     alerts: {
       prior_rejections: "Refus antérieurs sur ce réseau et ce niveau",
@@ -1966,22 +1951,6 @@ export const messages = {
       registry_unavailable: "registre indisponible",
       storage_unavailable: "stockage indisponible",
     },
-    /** RG64: a second agent reads « En cours — {prénom} » and cannot decide; never a technical error. */
-    lock: {
-      free: "libre",
-      held: (name: string) => `En cours — ${name}`,
-      heldByMe: "En cours — vous",
-      unknown: "En cours — un collègue",
-    },
-    /** CA42: the entries past their deadline, in a list of their own, still decidable and marked. */
-    overdueTitle: "SLA dépassé",
-    overdueNote:
-      "Ces demandes ont dépassé leur échéance. Elles restent décidables : la décision est alors marquée tardive.",
-    otherTitle: "Dans les délais",
-    /** CA44: an empty queue says when the last request was handled, and differs from a queue in error. */
-    empty: "Aucune demande en attente.",
-    emptySince: (age: string) =>
-      `Aucune demande en attente — la dernière a été traitée il y a ${age}.`,
   },
   /**
    * L2C-17 (17b §2.4 to §2.6, §4.3, §4.8, §4.11; 15 RG27 C1 to C8, RG114 to RG117; 06 RG6, RG9, RG19,
@@ -2844,13 +2813,10 @@ export const messages = {
   disputeQueue: {
     lead: "Contestations d’un refus ou d’un retrait de badge, déposées par les créateurs dans leur fenêtre de recours. Ouvrir une contestation la prend en charge ; elle est tranchée par une autre personne que celle qui a décidé, ou, si l’équipe n’en compte qu’une, après un délai de réflexion.",
     tableLabel: "Contestations de la file Contestations de badge",
-    overdueTableLabel:
-      "Contestations de la file Contestations de badge dont le SLA est dépassé",
     openEntryOf: (name: string) => `Ouvrir la contestation de ${name}`,
     unnamed: "Créateur sans alias",
     columns: {
-      state: "État",
-      due: "SLA",
+      due: "Échéance",
       kind: "Décision contestée",
       level: "Niveau",
       network: "Réseau",
@@ -2875,22 +2841,14 @@ export const messages = {
       network: "Réseau",
       kind: "Décision contestée",
     },
-    resultsSorted: (count: number, sort: string) =>
-      `${count} ${count > 1 ? "contestations" : "contestation"} · ${sort}`,
-    empty: "Aucune contestation en attente.",
-    emptySince: (age: string) =>
-      `Aucune contestation en attente — la dernière a été traitée il y a ${age}.`,
   },
   identifierQueue: {
     lead: "Identifiants de réseau modifiés par un créateur après la vérification de son compte. Le badge reste ; ouvrir l’entrée la prend en charge, puis vous constatez que c’est le même compte ou vous exigez une nouvelle preuve.",
     tableLabel: "Entrées de la file Identifiants modifiés à contrôler",
-    overdueTableLabel:
-      "Entrées de la file Identifiants modifiés à contrôler dont le SLA est dépassé",
     openEntryOf: (name: string) => `Ouvrir l’entrée de ${name}`,
     unnamed: "Créateur sans alias",
     columns: {
-      state: "État",
-      due: "SLA",
+      due: "Échéance",
       network: "Réseau",
       creator: "Créateur",
       country: "Pays",
@@ -2904,11 +2862,6 @@ export const messages = {
     filters: { sort: "Tri", network: "Réseau" },
     changes: (count: number) =>
       `${count} ${count > 1 ? "modifications" : "modification"}`,
-    resultsSorted: (count: number, sort: string) =>
-      `${count} ${count > 1 ? "entrées" : "entrée"} · ${sort}`,
-    empty: "Aucune entrée à contrôler.",
-    emptySince: (age: string) =>
-      `Aucune entrée à contrôler — la dernière a été traitée il y a ${age}.`,
   },
   /**
    * L2F-19 (08 RG77, RG78, RG98; 15 RG27 C1 to C8; 17b §2.4 to §2.6): what queues 5 and 6 share on their
@@ -3248,10 +3201,7 @@ export const messages = {
   creatorQueue: {
     lead: "Première soumission d’un profil créateur, ou modification d’un champ d’un profil publié : prenez l’entrée en charge, lisez-la, puis publiez ou refusez. La liste ne montre ni pseudo, ni lien, ni chiffre exact : l’écran de décision les montre à la personne qui a pris l’entrée en charge.",
     tableLabel: "Entrées de la file Profils créateur à valider",
-    overdueTableLabel:
-      "Entrées de la file Profils créateur à valider dont le délai est dépassé",
     columns: {
-      state: "État",
       due: "Échéance",
       kind: "Origine",
       alias: "Alias",
@@ -3259,7 +3209,6 @@ export const messages = {
       networks: "Réseaux déclarés",
       completeness: "Complétude",
       badges: "Badges",
-      modified: "Champs modifiés",
       owner: "Responsable",
       holder: "Verrou",
     },
@@ -3268,7 +3217,6 @@ export const messages = {
       badge: "Badge",
       badgeOptions: { with: "Avec badge", without: "Sans badge" },
     },
-    wholeProfile: "Tout le profil",
     none: "aucun",
     badgeOf: (level: string, network: string) => `${level} (${network})`,
     fields: {
@@ -3561,7 +3509,6 @@ export const messages = {
     lead: "Une campagne soumise par une marque attend ici : prenez l’entrée en charge, lisez la campagne et son brief, puis publiez-la ou refusez-la avec un motif. En secteur sensible, une seule personne décide ; demander un second avis est facultatif. La liste ne montre ni le brief ni le budget : l’écran de décision les montre à la personne qui a pris l’entrée en charge.",
     tableLabel: "Entrées de la file Campagnes à valider",
     columns: {
-      state: "État",
       due: "Échéance",
       brand: "Marque",
       title: "Titre",
@@ -4142,7 +4089,6 @@ export const messages = {
     lead: "Un visuel déposé par un créateur, premier dépôt ou remplacement d’un visuel approuvé : prenez-le en charge, lisez-le, puis approuvez-le ou refusez-le avec un motif de la grille. La liste ne montre aucune vignette : le visuel se lit, à la demande, sur l’écran de décision.",
     tableLabel: "Entrées de la file Visuels de portfolio à modérer",
     columns: {
-      state: "État",
       due: "Échéance",
       kind: "Type",
       alias: "Alias",
@@ -4163,7 +4109,9 @@ export const messages = {
     visualCount: (count: number) =>
       `${count} ${count > 1 ? "visuels" : "visuel"}`,
     openEntryOf: (alias: string) => `Ouvrir le visuel de ${alias}`,
-    onlyProfile: (alias: string) => `Ne voir que les visuels de ${alias}`,
+    ownVisuals: "Ses visuels",
+    /** The accessible name of « Ses visuels »: it begins with the words the link shows. */
+    onlyProfile: (alias: string) => `Ses visuels : ${alias}`,
   },
   /**
    * L2G-16 (07 RG77 to RG85, RG93, RG95 to RG97; 15 RG27 C1 to C8, RG114 to RG117; 17b §2.4 to §2.6;
@@ -4784,7 +4732,6 @@ export const messages = {
     lead: "Une marque a demandé que l’équipe lui sélectionne des créateurs : prenez la demande en charge, lisez ses critères et son message, puis clôturez-la avec un motif. La liste ne montre ni le message ni les critères : l’écran de la demande les montre à la personne qui l’a prise en charge. La marque n’est pas prévenue de la clôture.",
     tableLabel: "Demandes de sélection par l’équipe INFLUXX",
     columns: {
-      state: "État",
       due: "Échéance",
       brand: "Marque",
       campaign: "Campagne d’origine",
@@ -4795,7 +4742,6 @@ export const messages = {
     unknownBrand: "Marque sans nom",
     noCampaign: "Aucune campagne",
     untitledCampaign: "Campagne sans titre",
-    emptyLine: "Aucune demande de sélection en attente.",
     openEntryOf: (brand: string) =>
       `Ouvrir la demande de sélection de ${brand}`,
   },

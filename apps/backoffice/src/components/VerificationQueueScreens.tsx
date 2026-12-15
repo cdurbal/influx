@@ -1,10 +1,11 @@
 "use client";
 
 // Queue 4, "vérifications", as two screens, never a mixed one (docs/mvp/08 RG61 to RG66, RG98, CA42 to
-// CA44; 17b §3.7; l2e-fiche invariant 10; L2E-21): the creators' view and the brands' view, each its own
-// sub-entry of the rail, its own columns (RG63), its own filters and sorts (RG62), on the template of the
-// lists. The list carries no handle, no figure, no code, no coordinate: the dossier is the opening's,
-// which takes the request in charge and is journaled by apps/api. The link here is a plain link.
+// CA44; 17b §3.7; l2e-fiche invariant 10; L2E-21; E16.1, jalons/ruj/modele-po.md §2): the creators' view and the
+// brands' view, each its own sub-entry of the rail, its own columns (RG63), its own filters and sorts (RG62), on the
+// template of the lists, one table whose entries past their deadline come first, in red and in words. The list
+// carries no handle, no figure, no code, no coordinate: the dossier is the opening's, which takes the request in
+// charge and is journaled by apps/api. The link here is a plain link.
 import type {
   VerificationQueueEntryRow,
   VerificationEntriesSearchBody,
@@ -16,22 +17,20 @@ import {
   searchVerificationBrands,
   searchVerificationCreators,
 } from "./backoffice-api";
-import { DueCell, StateCell } from "./QueueCells";
+import { DueText, LockText, NameCell, OwnerText } from "./QueueCells";
 import { QueueTemplate, type QueueColumn } from "./QueueTemplate";
-import { type QueueFilters } from "./queue-view-model";
+import { linkLabel, rowNotes, type QueueFilters } from "./queue-view-model";
 import { openedByWords } from "./verification-opening-view";
 import {
   ageWords,
   levelWords,
   networkWords,
-  resultsWords,
   sortedColumnOf,
   sortOf,
+  sortWords,
   VERIFICATION_VIEW_ADDRESS,
-  verificationEmptyWords,
-  verificationLockWords,
   verificationName,
-  verificationNote,
+  verificationNotes,
   verificationOwnFilters,
 } from "./verification-queue-view";
 import { countryName, formatDateTime } from "./view-model";
@@ -40,7 +39,7 @@ const t = messages.verificationQueue;
 
 type Row = VerificationQueueEntryRow;
 
-/** The columns of 08 RG63, in the order of a reading: the state, the deadline, then what is asked and by whom. */
+/** The columns of 08 RG63 on the model of the mockup: the name first, the deadline second, then what is asked and by whom. */
 function columnsOf(
   view: VerificationQueueView,
   filters: QueueFilters,
@@ -57,9 +56,21 @@ function columnsOf(
     ...(sorted === key ? { sorted: true } : {}),
   });
   return [
-    column("state", t.columns.state, (row) => <StateCell row={row} />),
+    view === "creators"
+      ? column("creator", t.columns.creator, (row, asOf) => (
+          <NameCell
+            name={verificationName(row, view)}
+            notes={rowNotes(row, asOf, verificationNotes(row))}
+          />
+        ))
+      : column("brand", t.columns.brand, (row, asOf) => (
+          <NameCell
+            name={verificationName(row, view)}
+            notes={rowNotes(row, asOf, verificationNotes(row))}
+          />
+        )),
     column("due", t.columns.due, (row, asOf) => (
-      <DueCell row={row} asOf={asOf} />
+      <DueText row={row} asOf={asOf} />
     )),
     ...(view === "creators"
       ? [
@@ -67,15 +78,8 @@ function columnsOf(
           column("network", t.columns.network, (row) =>
             networkWords(row.networkCode),
           ),
-          column("creator", t.columns.creator, (row) => (
-            <span className="font-semibold">{verificationName(row, view)}</span>
-          )),
         ]
-      : [
-          column("brand", t.columns.brand, (row) => (
-            <span className="font-semibold">{verificationName(row, view)}</span>
-          )),
-        ]),
+      : []),
     column("country", t.columns.country, (row) => countryName(row.countryCode)),
     column("submitted", t.columns.submitted, (row) => (
       <span className="tabular-nums">{formatDateTime(row.submittedAt)}</span>
@@ -84,14 +88,8 @@ function columnsOf(
     column("age", t.columns.age, (row, asOf) => (
       <span className="tabular-nums">{ageWords(row, asOf)}</span>
     )),
-    column(
-      "owner",
-      t.columns.owner,
-      (row) => row.owner?.displayName ?? messages.queueList.ownerOptions.none,
-    ),
-    column("holder", t.columns.holder, (row) => (
-      <span className="tabular-nums">{verificationLockWords(row)}</span>
-    )),
+    column("owner", t.columns.owner, (row) => <OwnerText owner={row.owner} />),
+    column("holder", t.columns.holder, (row) => <LockText row={row} />),
   ];
 }
 
@@ -114,10 +112,12 @@ function VerificationQueueScreen({ view }: { view: VerificationQueueView }) {
       tableLabel={words.tableLabel}
       ownFilters={view === "creators" ? CREATORS_FILTERS : BRANDS_FILTERS}
       columns={(filters) => columnsOf(view, filters)}
-      rowNote={(row) => verificationNote(row)}
       entryOf={(row) => ({
         href: `${VERIFICATION_VIEW_ADDRESS[view]}/${row.id}`,
-        label: words.openEntryOf(verificationName(row, view)),
+        label: linkLabel(
+          words.openEntryOf(verificationName(row, view)),
+          verificationNotes(row),
+        ),
       })}
       loadEntries={
         view === "creators"
@@ -125,14 +125,7 @@ function VerificationQueueScreen({ view }: { view: VerificationQueueView }) {
           : searchVerificationBrands
       }
       loadCounters={readQueueCounters}
-      resultsLine={(count, filters) => resultsWords(count, filters, view)}
-      emptyLine={verificationEmptyWords}
-      splitOverdue={{
-        overdueTitle: t.overdueTitle,
-        overdueNote: t.overdueNote,
-        overdueTableLabel: words.overdueTableLabel,
-        otherTitle: t.otherTitle,
-      }}
+      sortWords={(filters) => sortWords(filters, view)}
     />
   );
 }

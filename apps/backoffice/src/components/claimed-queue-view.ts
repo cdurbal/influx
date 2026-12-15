@@ -12,7 +12,6 @@ import {
   durationWords,
   minutesBetween,
   type OwnFilter,
-  type QueueFigures,
   type QueueFilters,
 } from "./queue-view-model";
 import { networkWords } from "./verification-queue-view";
@@ -111,21 +110,13 @@ export function sortedColumnOf(
   }
 }
 
-export function disputeResultsWords(
-  count: number,
-  filters: QueueFilters,
-): string {
-  return dispute.resultsSorted(count, common.sortedBy[disputeSortOf(filters)]);
+/** The sort in force in words, for the line over the table (RG62). */
+export function disputeSortWords(filters: QueueFilters): string {
+  return common.sortedBy[disputeSortOf(filters)];
 }
 
-export function identifierResultsWords(
-  count: number,
-  filters: QueueFilters,
-): string {
-  return identifier.resultsSorted(
-    count,
-    common.sortedBy[identifierSortOf(filters)],
-  );
+export function identifierSortWords(filters: QueueFilters): string {
+  return common.sortedBy[identifierSortOf(filters)];
 }
 
 /** The age of an entry: from its filing to the instant of the database (never the browser's). */
@@ -147,25 +138,4 @@ export function identifierName(
 /** The reason of the member, in words (a code the screen does not know is written as it is). */
 export function disputeReasonWords(code: string): string {
   return dispute.reasons[code] ?? code;
-}
-
-/** CA44 for these queues: the empty one says when the last entry was handled. */
-export function disputeEmptyWords(
-  counters: QueueFigures | null,
-  asOf: string,
-): string {
-  const last = counters?.lastDecidedAt ?? null;
-  return last === null
-    ? dispute.empty
-    : dispute.emptySince(ageWords(last, asOf));
-}
-
-export function identifierEmptyWords(
-  counters: QueueFigures | null,
-  asOf: string,
-): string {
-  const last = counters?.lastDecidedAt ?? null;
-  return last === null
-    ? identifier.empty
-    : identifier.emptySince(ageWords(last, asOf));
 }

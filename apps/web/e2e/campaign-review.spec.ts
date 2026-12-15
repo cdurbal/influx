@@ -28,6 +28,7 @@ import {
   suspendBrand,
 } from "./support/campaign-review";
 import { expect, test } from "./support/journey";
+import { expectQueueList } from "./support/queue-list";
 import { BACKOFFICE_ORIGIN } from "./support/servers";
 
 test.afterAll(async () => {
@@ -88,7 +89,25 @@ test("an agent reads the campaigns to validate, opens one, reads the brief whole
   await expect(line).toContainText(campaign.title);
   await expect(line).toContainText("Product review");
   await expect(line).toContainText(L.review.enhanced);
-  await expect(table).toContainText(bo.queueList.alertLine(L.alerts.contact));
+  // the alert stands beside the title, in the first cell, the first letter in lower case
+  await expect(line.locator("td").first()).toContainText(
+    L.alerts.contact.toLowerCase(),
+  );
+  await expectQueueList(
+    page,
+    table,
+    [
+      L.columns.title,
+      L.columns.due,
+      L.columns.brand,
+      L.columns.category,
+      L.columns.review,
+      L.columns.owner,
+      L.columns.holder,
+    ],
+    ["overdue", "holder", "owner", "alert", "period"],
+  );
+  await expectNoAxeViolation(page, "campaign queue, 1 440", { wcag22: true });
   const listText = await page.locator("main").innerText();
   for (const secret of [CONTACT, "soins du visage", "1 000"]) {
     expect(listText, secret).not.toContain(secret);

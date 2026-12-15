@@ -5,6 +5,7 @@
 // the campaign nor a band (09 RG87: the decision screen holds them, behind a logged opening).
 import type { CampaignEntryRow } from "@influx/contracts/campaign-review";
 import { messages } from "@/messages/fr";
+import { fieldWords } from "./queue-view-model";
 import { humanCode } from "./queue-review-facts";
 
 const t = messages.campaignQueue;
@@ -46,13 +47,9 @@ export function campaignReviewWords(
   }
 }
 
-/** The line under a row: its alerts in words, or nothing (09 RG95: informative, never a refusal). */
-export function campaignAlertNote(
+/** The alerts of a row in words, to stand beside its title (09 RG95: informative, never a refusal). */
+export function campaignAlertWords(
   row: Pick<CampaignEntryRow, "alerts">,
-): string | null {
-  return row.alerts.length === 0
-    ? null
-    : messages.queueList.alertLine(
-        row.alerts.map((code) => t.alerts[code]).join(" · "),
-      );
+): string[] {
+  return row.alerts.map((code) => fieldWords(t.alerts[code]));
 }

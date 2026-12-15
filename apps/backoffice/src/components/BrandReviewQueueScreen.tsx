@@ -13,17 +13,15 @@ import {
 } from "@influx/contracts/backoffice-queues";
 import { messages } from "@/messages/fr";
 import { readQueueCounters, searchBrandReviewEntries } from "./backoffice-api";
-import { DueText, LockText } from "./QueueCells";
 import {
-  NAME_CELL_CLASSES,
-  NAME_CLASSES,
-  NOTE_CLASSES,
-  NOTE_ICON_CLASSES,
-  QUIET_CLASSES,
-} from "./queue-classes";
+  DueText,
+  LockText,
+  NameCell,
+  OriginText,
+  OwnerText,
+} from "./QueueCells";
 import { QueueTemplate, type QueueColumn } from "./QueueTemplate";
-import { modifiedWords, isEscalated, type OwnFilter } from "./queue-view-model";
-import { TriangleAlertIcon } from "./ui/icons";
+import { linkLabel, rowNotes, type OwnFilter } from "./queue-view-model";
 import { countryName, countryOptions } from "./view-model";
 
 const t = messages.queueList;
@@ -49,31 +47,20 @@ const OWN_FILTERS: readonly OwnFilter[] = [
   },
 ];
 
-/** One mention beside the name: the triangle and the words, 12 px, never the colour alone (E16.1-S13). */
-function Note({ words }: { words: string }) {
-  return (
-    <span className={NOTE_CLASSES}>
-      <TriangleAlertIcon aria-hidden="true" className={NOTE_ICON_CLASSES} />
-      {words}
-    </span>
-  );
-}
-
 const COLUMNS: readonly QueueColumn<QueueEntryRow>[] = [
   {
     key: "brand",
     header: t.columns.brand,
     cell: (row, asOf) => (
-      <span className={NAME_CELL_CLASSES}>
-        <span className={NAME_CLASSES}>{row.brandName}</span>
-        {row.legalName === null ? null : (
-          <span className="text-xs text-text-secondary">{row.legalName}</span>
+      <NameCell
+        name={row.brandName}
+        sub={row.legalName}
+        notes={rowNotes(
+          row,
+          asOf,
+          row.alerts.map((code) => t.alertsShort[code]),
         )}
-        {row.alerts.map((code) => (
-          <Note key={code} words={t.alertsShort[code]} />
-        ))}
-        {isEscalated(row, asOf) ? <Note words={t.escalatedShort} /> : null}
-      </span>
+      />
     ),
   },
   {
@@ -85,21 +72,17 @@ const COLUMNS: readonly QueueColumn<QueueEntryRow>[] = [
   {
     key: "origin",
     header: t.columns.kind,
-    cell: (row) =>
-      row.kind === "revision" ? (
-        <span>
-          {t.kinds.revision}
-          {row.modifiedFields.length === 0 ? null : (
-            <span className={QUIET_CLASSES}>
-              {modifiedWords(
-                row.modifiedFields.map((field) => t.fields[field]),
-              )}
-            </span>
-          )}
-        </span>
-      ) : (
-        t.kinds.submission
-      ),
+    cell: (row) => (
+      <OriginText
+        revision={t.kinds.revision}
+        submission={t.kinds.submission}
+        fields={
+          row.kind === "revision"
+            ? row.modifiedFields.map((field) => t.fields[field])
+            : null
+        }
+      />
+    ),
   },
   {
     key: "country",
@@ -119,8 +102,7 @@ const COLUMNS: readonly QueueColumn<QueueEntryRow>[] = [
   {
     key: "owner",
     header: t.columns.owner,
-    cell: (row) =>
-      row.owner?.displayName ?? <span className={QUIET_CLASSES}>{t.none}</span>,
+    cell: (row) => <OwnerText owner={row.owner} />,
   },
   {
     key: "holder",
@@ -149,13 +131,10 @@ export function BrandReviewQueueScreen() {
       ]}
       entryOf={(row) => ({
         href: `/files/profils-marque/${row.id}`,
-        label:
-          row.alerts.length === 0
-            ? t.openEntryOf(row.brandName)
-            : t.openEntryAlerted(
-                t.openEntryOf(row.brandName),
-                row.alerts.map((code) => t.alertsShort[code]).join(", "),
-              ),
+        label: linkLabel(
+          t.openEntryOf(row.brandName),
+          row.alerts.map((code) => t.alertsShort[code]),
+        ),
       })}
       loadEntries={searchBrandReviewEntries}
       loadCounters={readQueueCounters}

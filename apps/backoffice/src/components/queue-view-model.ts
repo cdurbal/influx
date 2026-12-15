@@ -301,13 +301,14 @@ export function summaryOf(counters: QueueFigures, asOf: string): QueueSummary {
 export function countLine(
   count: number,
   state: { filtered: boolean; partial: boolean },
+  sort: string = t.sortedByDue,
 ): string {
   const head = state.filtered
     ? t.countFiltered(count)
     : state.partial
       ? t.countOnPage(count)
       : t.count(count);
-  return `${head} · ${t.sortedByDue}`;
+  return `${head} · ${sort}`;
 }
 
 /** The empty state of a queue (15 RG32): normal, with how long ago the last entry was handled. */
@@ -414,16 +415,22 @@ export function fieldWords(label: string): string {
 }
 
 /**
- * CA42 (08 RG66): the entries past their deadline, then the others, each in the server's order. An
- * entry past its deadline is still decidable; it only lives in a list of its own.
+ * The mentions beside the name of a row (E16.1-S13): its alerts, already in words, then the age beyond the threshold
+ * of alert (06 RG7). Nothing for a row that has neither.
  */
-export function splitByDeadline<Row extends { overdue: boolean }>(
-  rows: readonly Row[],
-): { overdue: Row[]; inTime: Row[] } {
-  return {
-    overdue: rows.filter((row) => row.overdue),
-    inTime: rows.filter((row) => !row.overdue),
-  };
+export function rowNotes(
+  row: RowFacts,
+  asOf: string,
+  alerts: readonly string[],
+): string[] {
+  return [...alerts, ...(isEscalated(row, asOf) ? [t.escalatedShort] : [])];
+}
+
+/** The name of the link of a row: what it opens, then its alerts, so that a reader who skips the cells hears them. */
+export function linkLabel(label: string, alerts: readonly string[]): string {
+  return alerts.length === 0
+    ? label
+    : t.openEntryAlerted(label, alerts.join(", "));
 }
 
 /** The keys of the list (17b §2.2): moving; ‹Entrée› is the link's own, ‹?› the shell's. */

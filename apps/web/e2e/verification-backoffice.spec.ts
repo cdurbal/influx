@@ -15,6 +15,7 @@ import {
   seedInternal,
 } from "./support/backoffice";
 import { expect, open, test } from "./support/journey";
+import { expectQueueList } from "./support/queue-list";
 import { BACKOFFICE_ORIGIN } from "./support/servers";
 import {
   AUDIENCE,
@@ -72,7 +73,7 @@ test("an agent reads queue 4 as two lists, creators then brands: the overdue one
   const list = (address: string) =>
     `${BACKOFFICE_ORIGIN}${address}?owner=${owner.accountId}`;
 
-  // the creators: their own screen and heading, the overdue ones in a list of their own, still openable
+  // the creators: their own screen and heading, one table, the overdue one first, in words and still openable
   await page.goto(list("/files/verifications-createurs"));
   await expect(
     page.getByRole("heading", {
@@ -80,37 +81,55 @@ test("an agent reads queue 4 as two lists, creators then brands: the overdue one
       name: bo.queue.verification_creators,
     }),
   ).toBeVisible();
-  const overdue = page.getByRole("region", {
-    name: T.creators.overdueTableLabel,
-  });
-  await expect(
-    page.getByRole("heading", { level: 2, name: T.overdueTitle }),
-  ).toBeVisible();
-  await expect(overdue.locator("tbody tr")).toHaveCount(1);
-  await expect(overdue).toContainText(late.displayName);
-  await expect(overdue).toContainText(/HORS DÉLAI depuis 5 h/);
-  await expect(overdue).toContainText(bo.queueList.state.overdue);
-  await expect(overdue).toContainText(T.levels.account_verified);
-  await expect(overdue).toContainText("Instagram");
-  await expect(overdue.getByRole("link")).toHaveAttribute(
-    "href",
-    /^\/files\/verifications-createurs\/[0-9a-f-]{36}$/,
-  );
-  // in time: the lock names its holder (RG64), « à réexaminer » and its reason are written under the line
-  const inTime = page.getByRole("region", {
+  const table = page.getByRole("region", {
     name: T.creators.tableLabel,
     exact: true,
   });
-  await expect(
-    page.getByRole("heading", { level: 2, name: T.otherTitle }),
-  ).toBeVisible();
-  await expect(inTime).toContainText(held.displayName);
-  await expect(inTime).toContainText("En cours — Marie");
-  await expect(inTime).toContainText("TikTok");
-  await expect(inTime).toContainText(
-    /À réexaminer : réseau injoignable, depuis /,
+  const rows = table.locator("tbody tr");
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first()).toContainText(late.displayName);
+  await expect(rows.first()).toContainText(/hors délai · 5 h/);
+  await expect(rows.first()).toContainText(T.levels.account_verified);
+  await expect(rows.first()).toContainText("Instagram");
+  await expect(rows.first().getByRole("link")).toHaveAttribute(
+    "href",
+    /^\/files\/verifications-createurs\/[0-9a-f-]{36}$/,
+  );
+  // the lock names its holder and the hour (RG64), « à réexaminer » and its reason stand beside the name
+  await expect(rows.nth(1)).toContainText(held.displayName);
+  await expect(rows.nth(1)).toContainText(/Marie · \d{2} h \d{2}/);
+  await expect(rows.nth(1)).toContainText("TikTok");
+  await expect(rows.nth(1)).toContainText(
+    /à réexaminer : réseau injoignable, depuis /,
   );
   await expect(page.locator("main")).not.toContainText(`Maison ${tag}`);
+  await expectQueueList(
+    page,
+    table,
+    [
+      T.columns.creator,
+      T.columns.due,
+      T.columns.level,
+      T.columns.network,
+      T.columns.country,
+      T.columns.submitted,
+      T.columns.opened,
+      T.columns.age,
+      T.columns.owner,
+      T.columns.holder,
+    ],
+    [
+      "overdue",
+      "holder",
+      "owner",
+      "alert",
+      "sort",
+      "level",
+      "network",
+      "reexamine",
+      "period",
+    ],
+  );
   // the counters and the delay of the queue, in clear; the sort is said (RG62, RG63)
   await expect(
     page.getByRole("region", { name: bo.queueList.countersTitle }),
@@ -119,7 +138,7 @@ test("an agent reads queue 4 as two lists, creators then brands: the overdue one
   );
   await expect(
     page.getByText(
-      /2 demandes · triée par ancienneté, la plus ancienne d’abord/,
+      /2 entrées, filtres actifs · triées par ancienneté, la plus ancienne d’abord/,
     ),
   ).toBeVisible();
   await expect(page.locator("th[aria-sort=ascending]").first()).toContainText(
@@ -155,9 +174,21 @@ test("an agent reads queue 4 as two lists, creators then brands: the overdue one
     brands.getByRole("columnheader", { name: T.columns.network }),
   ).toHaveCount(0);
   await expect(page.locator("main")).not.toContainText(late.displayName);
-  await expect(
-    page.getByRole("heading", { level: 2, name: T.overdueTitle }),
-  ).toHaveCount(0);
+  await expectQueueList(
+    page,
+    brands,
+    [
+      T.columns.brand,
+      T.columns.due,
+      T.columns.country,
+      T.columns.submitted,
+      T.columns.opened,
+      T.columns.age,
+      T.columns.owner,
+      T.columns.holder,
+    ],
+    ["overdue", "holder", "owner", "alert", "sort", "reexamine", "period"],
+  );
   await expectNoAxeViolation(page, "verification queue, brands", {
     wcag22: true,
   });
@@ -170,7 +201,7 @@ test("an agent reads queue 4 as two lists, creators then brands: the overdue one
   );
   await page.goto(`${BACKOFFICE_ORIGIN}/files/verifications-marques`);
   await expect(page.getByText(bo.queueList.error)).toBeVisible();
-  await expect(page.getByText(/^Aucune demande en attente/)).toHaveCount(0);
+  await expect(page.getByText(bo.queueList.emptyTitle)).toHaveCount(0);
   await page.unroute(search);
   await page.route(search, (route) =>
     route.fulfill({
@@ -184,7 +215,7 @@ test("an agent reads queue 4 as two lists, creators then brands: the overdue one
     }),
   );
   await page.getByRole("button", { name: bo.common.retry }).click();
-  await expect(page.getByText(/^Aucune demande en attente/)).toBeVisible();
+  await expect(page.getByText(bo.queueList.emptyTitle)).toBeVisible();
   await expect(page.getByText(bo.queueList.error)).toHaveCount(0);
 });
 

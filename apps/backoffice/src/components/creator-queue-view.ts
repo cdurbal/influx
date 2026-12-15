@@ -7,7 +7,7 @@
 import { REVIEW_ENTRY_KINDS } from "@influx/contracts/backoffice-queues";
 import type { CreatorEntryRow } from "@influx/contracts/creator-queues";
 import { messages } from "@/messages/fr";
-import type { OwnFilter } from "./queue-view-model";
+import { fieldWords, type OwnFilter } from "./queue-view-model";
 import { levelWords, networkWords } from "./verification-queue-view";
 import { countryName, countryOptions } from "./view-model";
 
@@ -75,22 +75,18 @@ export function badgesWords(row: Pick<CreatorEntryRow, "badges">): string {
         .join(", ");
 }
 
-/** The fields a revision changes, or the whole profile for a first submission. */
-export function modifiedWords(
-  row: Pick<CreatorEntryRow, "modifiedFields">,
-): string {
-  return row.modifiedFields.length === 0
-    ? t.wholeProfile
-    : row.modifiedFields.map((field) => t.fields[field]).join(", ");
+/** The fields a revision changes, in words; null for a first submission, which carries the whole profile. */
+export function modifiedFieldWords(
+  row: Pick<CreatorEntryRow, "kind" | "modifiedFields">,
+): string[] | null {
+  return row.kind === "revision"
+    ? row.modifiedFields.map((field) => t.fields[field])
+    : null;
 }
 
-/** The line under a row: its alerts in words, or nothing (07 RG93: informative, never a refusal). */
-export function alertNote(row: Pick<CreatorEntryRow, "alerts">): string | null {
-  return row.alerts.length === 0
-    ? null
-    : messages.queueList.alertLine(
-        row.alerts.map((code) => t.alerts[code]).join(" · "),
-      );
+/** The alerts of a row in words, to stand beside its name (07 RG93: informative, never a refusal). */
+export function alertWords(row: Pick<CreatorEntryRow, "alerts">): string[] {
+  return row.alerts.map((code) => fieldWords(t.alerts[code]));
 }
 
 /** The country of a row, in words. */

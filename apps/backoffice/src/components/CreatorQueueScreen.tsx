@@ -1,11 +1,12 @@
 "use client";
 
 // Queue 2, « Profils créateur à valider » (docs/mvp/07 RG4 to RG10, RG93; 15 RG26 to RG28, RG33; 17b §2.7 line
-// 2; jalons/l2g/modele.md §6; L2G-15): the columns of the queue on the template of the lists. The list shows an
-// alias, the country, the networks declared, the score, the badges in force and the fields a revision changes:
-// no handle, no link, no figure, no text (the decision screen holds them). An entry opens the decision screen,
-// which takes it in charge; the link here is a plain link, the claim is the opening's, journaled by apps/api.
-// The counters ride on the answer of the list (EC-L2G-11-1): the template reads them there.
+// 2; jalons/l2g/modele.md §6; L2G-15; E16.1, jalons/ruj/modele-po.md §2): the columns of the queue on the template of
+// the lists. The list shows an alias with its alerts beside it, the deadline, the origin with the fields a
+// revision changes, the country, the networks declared, the score and the badges in force: no handle, no link, no
+// figure, no text (the decision screen holds them). An entry opens the decision screen, which takes it in charge;
+// the link here is a plain link, the claim is the opening's, journaled by apps/api. The counters ride on the
+// answer of the list (EC-L2G-11-1): the template reads them there.
 import type {
   CreatorEntriesSearchBody,
   CreatorEntryRow,
@@ -13,16 +14,24 @@ import type {
 import { messages } from "@/messages/fr";
 import { searchCreatorEntries } from "./backoffice-api";
 import {
-  alertNote,
+  alertWords,
   badgesWords,
   CREATOR_REVIEW_LIST,
   creatorCountry,
   creatorOwnFilters,
-  modifiedWords,
+  modifiedFieldWords,
   networksWords,
 } from "./creator-queue-view";
-import { DueCell, LockCell, StateCell } from "./QueueCells";
+import {
+  DueText,
+  LockText,
+  NameCell,
+  OriginText,
+  OwnerText,
+  WrapText,
+} from "./QueueCells";
 import { QueueTemplate, type QueueColumn } from "./QueueTemplate";
+import { linkLabel, rowNotes } from "./queue-view-model";
 
 const t = messages.creatorQueue;
 
@@ -30,28 +39,35 @@ const FILTERS = creatorOwnFilters();
 
 const COLUMNS: readonly QueueColumn<CreatorEntryRow>[] = [
   {
-    key: "state",
-    header: t.columns.state,
-    cell: (row) => <StateCell row={row} />,
+    key: "alias",
+    header: t.columns.alias,
+    cell: (row, asOf) => (
+      <NameCell name={row.alias} notes={rowNotes(row, asOf, alertWords(row))} />
+    ),
   },
   {
     key: "due",
     header: t.columns.due,
     sorted: true,
-    cell: (row, asOf) => <DueCell row={row} asOf={asOf} />,
+    cell: (row, asOf) => <DueText row={row} asOf={asOf} />,
   },
   {
     key: "kind",
     header: t.columns.kind,
-    cell: (row) => messages.queueList.kinds[row.kind],
-  },
-  {
-    key: "alias",
-    header: t.columns.alias,
-    cell: (row) => <span className="font-semibold">{row.alias}</span>,
+    cell: (row) => (
+      <OriginText
+        revision={messages.queueList.kinds.revision}
+        submission={messages.queueList.kinds.submission}
+        fields={modifiedFieldWords(row)}
+      />
+    ),
   },
   { key: "country", header: t.columns.country, cell: creatorCountry },
-  { key: "networks", header: t.columns.networks, cell: networksWords },
+  {
+    key: "networks",
+    header: t.columns.networks,
+    cell: (row) => <WrapText>{networksWords(row)}</WrapText>,
+  },
   {
     key: "completeness",
     header: t.columns.completeness,
@@ -62,18 +78,20 @@ const COLUMNS: readonly QueueColumn<CreatorEntryRow>[] = [
       </span>
     ),
   },
-  { key: "badges", header: t.columns.badges, cell: badgesWords },
-  { key: "modified", header: t.columns.modified, cell: modifiedWords },
+  {
+    key: "badges",
+    header: t.columns.badges,
+    cell: (row) => <WrapText>{badgesWords(row)}</WrapText>,
+  },
   {
     key: "owner",
     header: t.columns.owner,
-    cell: (row) =>
-      row.owner?.displayName ?? messages.queueList.ownerOptions.none,
+    cell: (row) => <OwnerText owner={row.owner} />,
   },
   {
     key: "holder",
     header: t.columns.holder,
-    cell: (row) => <LockCell row={row} />,
+    cell: (row) => <LockText row={row} />,
   },
 ];
 
@@ -85,10 +103,14 @@ export function CreatorQueueScreen() {
       tableLabel={t.tableLabel}
       ownFilters={FILTERS}
       columns={COLUMNS}
-      rowNote={alertNote}
+      footNotes={(rows) =>
+        rows.some((row) => row.kind === "submission")
+          ? [messages.queueList.footWholeProfile]
+          : []
+      }
       entryOf={(row) => ({
         href: `${CREATOR_REVIEW_LIST}/${row.id}`,
-        label: t.openEntryOf(row.alias),
+        label: linkLabel(t.openEntryOf(row.alias), alertWords(row)),
       })}
       loadEntries={searchCreatorEntries}
     />

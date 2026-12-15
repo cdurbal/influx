@@ -3,10 +3,9 @@
 // The list template of the queues (docs/mvp/15 RG26 to RG28, RG32 to RG34, RG119, RG121, RG114;
 // 17b §2.2, §2.3, §2.8, §4.1; skill backoffice-ops; L2C-16; E16.1 and jalons/ruj/modele-ux.md §3), the same for
 // queues 2 to 15: the title, the summary line and the delay in clear, the pills of the filters, the count and the
-// sort, a dense table sorted by deadline, its foot, its states (loading, empty, no match, error, refused), the keyboard,
-// whose keys the shell lists (`?`). A queue that still draws its state column, a line of note under its rows, its own
-// empty sentence or its list of overdue entries apart keeps them until its commit (RUJ-03). The address bar
-// carries the filters, the period (two days), the number of the page and its cursor (codes only,
+// sort, a dense table sorted by deadline (or by the sort the queue offers: the entries past their deadline stand
+// first, in red and in words, in the one table), its foot, its states (loading, empty, no match, error, refused), the
+// keyboard, whose keys the shell lists (`?`). The address bar carries the filters, the period (two days), the number of the page and its cursor (codes only,
 // 15 RG121). Nothing here decides: apps/api says what is overdue, who holds what and which entries
 // the caller may see; the queue gives its columns and its calls.
 // Pages of at most 50 entries (RG34, never an infinite scroll), next and previous: the filters,
@@ -32,12 +31,7 @@ import {
 } from "react";
 import { messages } from "@/messages/fr";
 import { HELP_CLASSES } from "./auth-classes";
-import {
-  OVERDUE_LIST_CLASSES,
-  SECTION_TITLE,
-  SMALL_SECONDARY_CLASSES,
-  SUCCESS_CLASSES,
-} from "./bo-classes";
+import { SMALL_SECONDARY_CLASSES } from "./bo-classes";
 import { useScreenKeys } from "./BoShortcuts";
 import { ErrorNotice } from "./ErrorNotice";
 import { ICON_CLASSES, LATE_CLASSES } from "./home-classes";
@@ -48,7 +42,6 @@ import {
 } from "./queue-classes";
 import { SHORTCUT_KEY_CLASSES } from "./shell-classes";
 import { Button } from "./ui/Button";
-import type { DenseSurface } from "./ui/dense-table-classes";
 import { DenseTable } from "./ui/DenseTable";
 import { EmptyState } from "./ui/EmptyState";
 import {
@@ -72,7 +65,6 @@ import {
   rowStateOf,
   searchBodyOf,
   shortcutOf,
-  splitByDeadline,
   steppedIndex,
   summaryOf,
   type OwnFilter,
@@ -120,18 +112,6 @@ export type QueueColumn<Row> = {
   cell: (row: Row, asOf: string) => ReactNode;
 };
 
-/**
- * Queue 4 (08 RG66, CA42): the entries past their deadline in a list of their own, above the others,
- * visibly distinct (a heading with its flag, a thick border, a sentence), never drowned in the general
- * list. The split is the page's: the server's order puts the oldest, hence the overdue, first.
- */
-export type OverdueSplit = {
-  overdueTitle: string;
-  overdueNote: string;
-  overdueTableLabel: string;
-  otherTitle: string;
-};
-
 export type QueueTemplateProps<
   Row extends QueueRowFacts,
   Body extends object = EntriesSearchBody,
@@ -146,28 +126,20 @@ export type QueueTemplateProps<
   columns:
     | readonly QueueColumn<Row>[]
     | ((filters: QueueFilters) => readonly QueueColumn<Row>[]);
-  /**
-   * The line under a row, in clear (the alerts of the row): null when it has none. A queue in the gabarit of the
-   * mockup puts them in its first cell instead and gives none (E16.1-S13).
-   */
-  rowNote?: (row: Row) => ReactNode;
   /** The entry of a row: its address and the name that labels its link. */
   entryOf: (row: Row) => { href: string; label: string };
   loadEntries: (body: Body) => Promise<RelayResult<QueuePage<Row>>>;
   /** Absent: the counters are those the list answers with (`counters`). */
   loadCounters?: () => Promise<RelayResult<QueueCountersResponse>>;
-  /** The sentence over the table: the count and the sort in force (default: by deadline). */
-  resultsLine?: (count: number, filters: QueueFilters) => string;
   /**
-   * The empty sentence of a queue that still has its own (15 RG32; queue 4 says "demande"); absent: the empty state
-   * of the mockup (E16.1-S21).
+   * The sort in force in words, after the count (« triées par ancienneté, la plus ancienne d’abord »); absent: by
+   * deadline. The line over the table says the count, the filters and this sort (E16-Q02).
    */
-  emptyLine?: (counters: QueueFigures | null, asOf: string) => string;
+  sortWords?: (filters: QueueFilters) => string;
   /** What lands in an empty queue: « soumissions » (queue 1) or « entrées » (E16-Q05). */
   newcomers?: "submissions" | "entries";
   /** The notes that follow « Page n » in the foot, from the rows of the page (E16.1-S19). */
   footNotes?: (rows: readonly Row[]) => readonly string[];
-  splitOverdue?: OverdueSplit;
   /** Queues 5 and 6 carry no alert: the filter is neither offered nor sent (default: offered). */
   withAlertFilter?: boolean;
   /** Queue 9 has no commercial responsible to filter by (its search body has no `owner`): not offered, not sent. */
@@ -200,15 +172,12 @@ export function QueueTemplate<
     queueCode,
     tableLabel,
     ownFilters,
-    rowNote,
     entryOf,
     loadEntries,
     loadCounters,
-    resultsLine,
-    emptyLine,
+    sortWords,
     newcomers = "entries",
     footNotes,
-    splitOverdue,
     withAlertFilter = true,
     withOwnerFilter = true,
   } = props;
@@ -397,8 +366,6 @@ export function QueueTemplate<
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const split =
-    entriesLoad.kind === "ok" ? splitByDeadline(entriesLoad.data.items) : null;
   const columns =
     typeof props.columns === "function"
       ? props.columns(filters)
@@ -432,18 +399,12 @@ export function QueueTemplate<
       : {}),
   }));
 
-  /** One dense table of `rows`: the columns of the queue, the first one the link that opens the entry. */
-  function entriesTable(
-    rows: readonly Row[],
-    label: string,
-    surface: DenseSurface = "page",
-  ) {
+  /** The dense table of the page: the columns of the queue, the first one the link that opens the entry. */
+  function entriesTable(rows: readonly Row[]) {
     return (
       <DenseTable
-        caption={label}
+        caption={tableLabel}
         state="ready"
-        surface={surface}
-        framed={surface === "card"}
         columns={denseColumns}
         rows={rows.map((row) => {
           const entry = entryOf(row);
@@ -454,7 +415,6 @@ export function QueueTemplate<
             cells: columns.map((column) => column.cell(row, asOf)),
             ...(row.overdue ? { tone: "overdue" as const } : {}),
             locked: rowStateOf(row) === "held",
-            note: rowNote?.(row) ?? null,
           };
         })}
         LinkComponent={Link}
@@ -643,7 +603,7 @@ export function QueueTemplate<
               }
             />
           </div>
-        ) : emptyLine === undefined ? (
+        ) : (
           <div role="status">
             <EmptyState
               kind="empty"
@@ -680,17 +640,6 @@ export function QueueTemplate<
               }
             />
           </div>
-        ) : (
-          <p
-            role="status"
-            className={`${SUCCESS_CLASSES} flex items-center gap-2`}
-          >
-            <CircleCheckIcon
-              aria-hidden="true"
-              className="size-(--size-icon-md) shrink-0"
-            />
-            {emptyLine(queueCounters, entriesLoad.data.asOf)}
-          </p>
         )
       ) : (
         <section
@@ -702,55 +651,18 @@ export function QueueTemplate<
             role="status"
             className={`${HELP_CLASSES} tabular-nums`}
           >
-            {resultsLine === undefined
-              ? countLine(entriesLoad.data.items.length, {
-                  filtered,
-                  partial:
-                    paging.page > 1 || entriesLoad.data.nextCursor !== null,
-                })
-              : resultsLine(entriesLoad.data.items.length, filters)}
+            {countLine(
+              entriesLoad.data.items.length,
+              {
+                filtered,
+                partial:
+                  paging.page > 1 || entriesLoad.data.nextCursor !== null,
+              },
+              sortWords?.(filters),
+            )}
           </p>
           <div ref={tableRef} className="flex flex-col gap-4">
-            {splitOverdue === undefined ? (
-              entriesTable(entriesLoad.data.items, tableLabel)
-            ) : (
-              <>
-                {split !== null && split.overdue.length > 0 ? (
-                  <section
-                    aria-labelledby="queue-overdue-title"
-                    className={OVERDUE_LIST_CLASSES}
-                  >
-                    <h2
-                      id="queue-overdue-title"
-                      className={`${SECTION_TITLE} flex items-center gap-2`}
-                    >
-                      <FlagIcon
-                        aria-hidden="true"
-                        className="size-(--size-icon-md) shrink-0 text-bo-sla-overdue-text"
-                      />
-                      {splitOverdue.overdueTitle}
-                    </h2>
-                    <p className={HELP_CLASSES}>{splitOverdue.overdueNote}</p>
-                    {entriesTable(
-                      split.overdue,
-                      splitOverdue.overdueTableLabel,
-                      "card",
-                    )}
-                  </section>
-                ) : null}
-                {split !== null && split.inTime.length > 0 ? (
-                  <section
-                    aria-labelledby="queue-in-time-title"
-                    className="flex flex-col gap-3"
-                  >
-                    <h2 id="queue-in-time-title" className={SECTION_TITLE}>
-                      {splitOverdue.otherTitle}
-                    </h2>
-                    {entriesTable(split.inTime, tableLabel)}
-                  </section>
-                ) : null}
-              </>
-            )}
+            {entriesTable(entriesLoad.data.items)}
           </div>
           {pageFoot(entriesLoad.data.items, entriesLoad.data.nextCursor)}
         </section>

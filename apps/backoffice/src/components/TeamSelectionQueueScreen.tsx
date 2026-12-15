@@ -10,8 +10,9 @@
 import type { TeamSelectionEntriesSearchBody } from "@influx/contracts/backoffice-queues";
 import { messages } from "@/messages/fr";
 import { searchTeamSelectionEntries } from "./backoffice-api";
-import { DueCell, LockCell, StateCell } from "./QueueCells";
+import { DueText, LockText, NameCell, OwnerText } from "./QueueCells";
 import { QueueTemplate, type QueueColumn } from "./QueueTemplate";
+import { rowNotes } from "./queue-view-model";
 import {
   listRowOf,
   selectionBrandWords,
@@ -25,22 +26,20 @@ const t = messages.teamSelectionQueue;
 
 const COLUMNS: readonly QueueColumn<TeamSelectionListRow>[] = [
   {
-    key: "state",
-    header: t.columns.state,
-    cell: (row) => <StateCell row={row} />,
+    key: "brand",
+    header: t.columns.brand,
+    cell: (row, asOf) => (
+      <NameCell
+        name={selectionBrandWords(row)}
+        notes={rowNotes(row, asOf, [])}
+      />
+    ),
   },
   {
     key: "due",
     header: t.columns.due,
     sorted: true,
-    cell: (row, asOf) => <DueCell row={row} asOf={asOf} />,
-  },
-  {
-    key: "brand",
-    header: t.columns.brand,
-    cell: (row) => (
-      <span className="font-semibold">{selectionBrandWords(row)}</span>
-    ),
+    cell: (row, asOf) => <DueText row={row} asOf={asOf} />,
   },
   {
     key: "campaign",
@@ -55,13 +54,12 @@ const COLUMNS: readonly QueueColumn<TeamSelectionListRow>[] = [
   {
     key: "owner",
     header: t.columns.owner,
-    cell: (row) =>
-      row.owner?.displayName ?? messages.queueList.ownerOptions.none,
+    cell: (row) => <OwnerText owner={row.owner} />,
   },
   {
     key: "holder",
     header: t.columns.holder,
-    cell: (row) => <LockCell row={row} />,
+    cell: (row) => <LockText row={row} />,
   },
 ];
 
@@ -86,7 +84,6 @@ export function TeamSelectionQueueScreen() {
       columns={COLUMNS}
       withAlertFilter={false}
       withOwnerFilter={false}
-      emptyLine={() => t.emptyLine}
       entryOf={(row) => ({
         href: `${TEAM_SELECTION_LIST}/${row.id}`,
         label: t.openEntryOf(selectionBrandWords(row)),
