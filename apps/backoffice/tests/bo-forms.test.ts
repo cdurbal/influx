@@ -188,29 +188,28 @@ describe("RUC-T2: the typed reason pickers (17b §4.3)", () => {
     expect(markup).not.toContain(' checked=""');
   });
 
-  it("writes the message and what the brand can do next under the reason picked, and nowhere else", () => {
+  // RUJ-05 (E05.1-S34) replaces the note under each radio by one message under the list
+  it("writes the message and what the brand can do next once, under the list, for the reason picked", () => {
     const markup = picker({
       draft: { ...EMPTY_DRAFT, reasonCode: "presentation_insufficient" },
     });
-    const row = rowOf(markup, "presentation_insufficient");
-    expect(row).toContain(queue.messageToBrand);
-    expect(row).toContain("Votre presentation ne permet pas de comprendre.");
-    expect(row).toContain(`${queue.nextStep} Completez la presentation.`);
+    expect(markup).toContain("Votre presentation ne permet pas de comprendre.");
+    expect(markup).toContain(`${queue.nextStep} Completez la presentation.`);
     expect(markup.split(queue.messageToBrand)).toHaveLength(2);
-    expect(picker()).not.toContain(queue.messageToBrand);
+    expect(markup.indexOf(queue.messageToBrand)).toBeGreaterThan(
+      markup.indexOf("</fieldset>"),
+    );
+    expect(picker()).toContain(queue.messageInvite);
+    expect(picker()).not.toContain(queue.nextStep);
+    expect(markup).not.toContain(queue.messageInvite);
   });
 
-  it("gives every row its note, empty but for the reason picked, so that no radio is drawn anew", () => {
-    // The shape of a row: its column, its label, then its note, picked or not.
-    const shape = (markup: string) =>
-      [...markup.matchAll(/<\/label><p id="[^"]*-option-\d+-help"/g)].length;
-    expect(shape(picker())).toBe(REASONS.length);
+  it("gives no row a note, so that no radio is drawn anew, and says the message in a polite live region", () => {
+    expect(picker()).not.toMatch(/-option-\d+-help/);
     expect(
-      shape(picker({ draft: { ...EMPTY_DRAFT, reasonCode: "other" } })),
-    ).toBe(REASONS.length);
-    for (const radio of radiosOf(picker())) {
-      expect(attributeOf(radio, "aria-describedby")).toMatch(/-help$/);
-    }
+      picker({ draft: { ...EMPTY_DRAFT, reasonCode: "other" } }),
+    ).not.toMatch(/-option-\d+-help/);
+    expect(picker()).toMatch(/aria-live="polite"[^>]*>\s*<p>[^<]*<\/p>/);
   });
 
   it("refuses nothing without a typed reason, and ties that refusal to the group", () => {

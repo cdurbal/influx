@@ -75,6 +75,11 @@ export type ClaimedRules<View extends ClaimHolding, D, Field extends string> = {
   releaseStepOf: (draft: D) => "confirm" | "release";
   /** What moved between the reading and a new one (queue 1, L2BS-1); null when nothing did. */
   compare?: (before: View, after: View) => ChangeSet | null;
+  /**
+   * RUJ-05 (E05.1-S05; B §4): the one line of facts of the head, which carries the claim and the lateness, whose
+   * banners then leave the column (queue 1; the other queues follow with their own line, 06 to 09).
+   */
+  factsOf?: (view: View) => readonly HeadFact[];
   /** The words of the frame around the dossier. */
   words: { loading: string; readOnly: string; release: string };
 };
@@ -114,8 +119,14 @@ export type ClaimedView = {
   };
 };
 
-/** The three ways the screen can be: it decides, it reads, or the entry left the queue. */
-export type ClaimedMode = "deciding" | "readOnly" | "closed";
+/**
+ * The ways the screen can be: it decides, it reads, or the entry left the queue; `decided` once the agent decided
+ * here (RUJ-05): the dossier stays, read, and the column says what was decided.
+ */
+export type ClaimedMode = "deciding" | "readOnly" | "closed" | "decided";
+
+/** One fact of the line of the head (E05.1-S05): its words, and whether it says a lateness (flag, red, D91). */
+export type HeadFact = { text: string; late?: boolean };
 
 export function claimedModeOf(view: ClaimedView): ClaimedMode {
   if (view.entry.state !== "open" || view.outcome === "closed") {

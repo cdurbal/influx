@@ -699,7 +699,7 @@ async function expectLogoDrawn(page: Page, brandName: string): Promise<void> {
     .toBeGreaterThan(0);
 }
 
-test("L2C-17: opening takes the entry, publishing needs the recap, and the next entry opens with its confirmation", async ({
+test("L2C-17, E05.1-T01, E05.1-T02, RUJ-T3: opening takes the entry, publishing needs the recap, and the next entry is offered, opened by a click alone", async ({
   page,
 }) => {
   const tag = runTag("q1p");
@@ -718,6 +718,7 @@ test("L2C-17: opening takes the entry, publishing needs the recap, and the next 
     dueInMinutes: EARLY + 1000,
   });
   const logoRead = await serveLogo(page);
+  const nextCalls = watchClaimCalls(page, second.entryId);
 
   // from the list: the link opens the entry, which takes it in charge and says so
   await page.goto(bo(`${LIST}?owner=${owner.accountId}`));
@@ -725,26 +726,29 @@ test("L2C-17: opening takes the entry, publishing needs the recap, and the next 
     .getByRole("link", { name: t.openEntryOf(`Maison ${tag}A`) })
     .click();
   await expect(page).toHaveURL(entryPage(first.entryId));
+  // RUJ-05 (E05.1-S01 to S05): the h1 is the name, the facts say who holds it, the hat of the contact says the read
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    new RegExp(`^Maison ${tag}A `),
+  );
+  await expect(page.locator("[data-decision-facts]")).toContainText(
+    /prise en charge par vous à /,
+  );
   await expect(
-    page.getByRole("heading", { level: 1, name: new RegExp(`Maison ${tag}A`) }),
-  ).toBeVisible();
-  await expect(
-    page.getByText(/^Vous avez pris cette entrée en charge à /),
-  ).toBeVisible();
-  await expect(
-    page.getByText(/^Consultation enregistrée : Lou, /),
-  ).toBeVisible();
+    page.getByRole("link", { name: new RegExp(`^${r.record}`) }),
+  ).toHaveAttribute("href", `/inscrits/${first.accountId}`);
+  await expect(page.getByText(/^Consultation enregistrée : /)).toHaveCount(0);
   expect((await reviewEntryFacts(first.entryId)).claimedBy).toBe(lou.accountId);
-  // everything needed to decide is on the screen: the brand, the alerts, the contact behind the marker
-  await expect(
-    page.getByRole("heading", {
-      level: 2,
-      name: r.sections.brand,
-      exact: true,
-    }),
-  ).toBeVisible();
-  await expect(page.getByText(r.written.submission)).toBeVisible();
+  // everything needed to decide is on the screen: what to know, what to check, the contact in its frame
+  for (const name of [r.sections.know, r.sections.check]) {
+    await expect(
+      page.getByRole("heading", { level: 2, name: new RegExp(`^${name}`) }),
+    ).toBeVisible();
+  }
+  await expect(page.getByText(r.know.submission)).toBeVisible();
   await expect(page.getByText(r.alerts.none)).toBeVisible();
+  await expect(
+    page.getByText(/^Vue identifiée · lecture enregistrée à /),
+  ).toBeVisible();
   await expect(
     page.getByText(/^contact-.+@brand\.example\.test$/),
   ).toBeVisible();
@@ -769,29 +773,41 @@ test("L2C-17: opening takes the entry, publishing needs the recap, and the next 
     .click();
   await page.getByRole("button", { name: r.decision.publishConfirm }).click();
 
-  // the next entry opens, taken in charge, under the confirmation
-  await expect(page).toHaveURL(entryPage(second.entryId));
+  // RUJ-05 (E05.1-S39, S40; E05-Q02): the decision is said where it was made, the next entry is offered and
+  // focused; neither the hover nor the wait opens it (RUJ-T3), a click does
+  await expect(page).toHaveURL(entryPage(first.entryId));
   await expect(
-    page.getByText(r.decision.publishedNotice(`Maison ${tag}A`)),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("heading", { level: 1, name: new RegExp(`Maison ${tag}B`) }),
+    page.getByText(
+      /^Profil publié à .+\. La marque est prévenue par e-mail\.$/,
+    ),
   ).toBeVisible();
   expect(await reviewEntryFacts(first.entryId)).toMatchObject({
     state: "published",
     decidedBy: lou.accountId,
     internalComment: "Vu, rien à signaler.",
   });
+  const next = page.getByRole("link", {
+    name: m.claimedReview.done.next(`Maison ${tag}B`),
+  });
+  await expect(next).toBeFocused();
+  await expect(
+    page.getByRole("link", { name: m.claimedReview.done.back }),
+  ).toBeVisible();
+  await next.hover();
+  await page.waitForTimeout(300);
+  expect(nextCalls.actions()).toEqual([]);
+  expect((await reviewEntryFacts(second.entryId)).claimedBy).toBeNull();
+  await next.click();
+  await expect(page).toHaveURL(entryPage(second.entryId));
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    new RegExp(`^Maison ${tag}B `),
+  );
+  // isolation: nothing typed on the previous entry follows
+  await expect(page.getByLabel(r.decision.comment)).toHaveValue("");
+  expect(nextCalls.actions()).toEqual(["open"]);
   expect((await reviewEntryFacts(second.entryId)).claimedBy).toBe(
     lou.accountId,
   );
-
-  // cancelling the chain gives the entry just taken back and shows the list
-  await page.getByRole("button", { name: r.chain.cancel }).click();
-  await expect(page).toHaveURL(bo(LIST));
-  await expect
-    .poll(async () => (await reviewEntryFacts(second.entryId)).claimedBy)
-    .toBeNull();
 });
 
 test("L2C-17, L2C-18, RUC-T2: a refusal names a closed reason, shows the message the brand will read, keeps what was typed, and the record of the account then shows the contact person, the profile and the decision", async ({
@@ -807,9 +823,9 @@ test("L2C-17, L2C-18, RUC-T2: a refusal names a closed reason, shows the message
     dueInMinutes: EARLY,
   });
   await page.goto(entryPage(only.entryId));
-  await expect(
-    page.getByText(/^Vous avez pris cette entrée en charge à /),
-  ).toBeVisible();
+  await expect(page.locator("[data-decision-facts]")).toContainText(
+    /prise en charge par vous à /,
+  );
 
   // ‹r› opens the picker and never refuses; the eight reasons are seen as radio buttons
   await page.locator("main").click({ position: { x: 4, y: 4 } });
@@ -853,9 +869,14 @@ test("L2C-17, L2C-18, RUC-T2: a refusal names a closed reason, shows the message
   await picker
     .getByRole("radio", { name: r.decision.reasonLabels.other })
     .check();
-  // one note alone is drawn, that of the reason picked: those of the others are empty, and hidden
-  await expect(picker.locator('[id$="-help"]:visible')).toHaveCount(1);
+  // RUJ-05 (E05.1-S34): one message, under the list, and no note under the radios
+  await expect(picker.locator('[id$="-help"]')).toHaveCount(0);
+  await expect(page.getByText(r.decision.messageToBrand)).toHaveCount(1);
+  // the comment stays in the column at rest: ‹Échap› keeps the reason, the comment is typed, ‹r› comes back
+  await page.keyboard.press("Escape");
   await page.getByLabel(r.decision.comment).fill("Appelé, sans réponse.");
+  await page.locator("main").click({ position: { x: 4, y: 4 } });
+  await page.keyboard.press("r");
   const message = page.getByLabel(r.decision.otherMessage);
   await message.fill("Trop court");
   await page
@@ -869,9 +890,6 @@ test("L2C-17, L2C-18, RUC-T2: a refusal names a closed reason, shows the message
     .click();
   await expect(page.getByText(r.decision.otherDirectContact)).toBeVisible();
   await expect(message).toHaveValue(contact);
-  await expect(page.getByLabel(r.decision.comment)).toHaveValue(
-    "Appelé, sans réponse.",
-  );
   expect((await reviewEntryFacts(only.entryId)).state).toBe("open");
 
   const clean = "Décrivez ce que vend votre marque dans la présentation.";
@@ -879,7 +897,7 @@ test("L2C-17, L2C-18, RUC-T2: a refusal names a closed reason, shows the message
   await page
     .getByRole("button", { name: r.decision.reasonConfirm, exact: true })
     .click();
-  // nothing else waits for this journey: it ends on the empty state, with the decision said
+  // the decision is said where it was made
   await expect(
     page.getByText(
       r.decision.rejectedNotice(
@@ -945,7 +963,9 @@ test("L2C-17: a colleague's entry is read, not decided, in a sentence and withou
   });
   await serveLogo(page);
   await page.goto(entryPage(held.entryId));
-  await expect(page.getByText(/^En cours — Marie, depuis /)).toBeVisible();
+  await expect(page.locator("[data-decision-facts]")).toContainText(
+    /En cours — Marie, depuis /,
+  );
   // a colleague's entry shows the image too (15 C2)
   await expectLogoDrawn(page, `Maison ${tag}D`);
   await expect(page.getByText(r.banner.readOnly)).toBeVisible();
@@ -975,7 +995,7 @@ test("L2C-17: a colleague's entry is read, not decided, in a sentence and withou
 
 // --- RUC-05: the single decision frame (C59) ----------------------------------------------------
 
-test("RUC-T5, RUC-AX: one decision frame — the head says the late deadline by a flag and words, the column holds the claim, lateness and the keys beside the dossier and in view from 1 024 px, before it below and with no link; two issues, in the dossier", async ({
+test("RUC-T5, RUC-AX, E05.1-T04: one decision frame — the head says the claim and the late deadline by a flag and words, the column holds the two issues and the keys beside the dossier and in view from 1 024 px, after it below with « Aller à la décision »", async ({
   page,
 }) => {
   const tag = runTag("q1f");
@@ -990,39 +1010,41 @@ test("RUC-T5, RUC-AX: one decision frame — the head says the late deadline by 
   const head = page.locator("[data-decision-head]");
   const column = page.locator("[data-decision-panel]");
   const dossier = page.locator("[data-decision-dossier]");
-  await expect(
-    column.getByText(/^Vous avez pris cette entrée en charge à /),
-  ).toBeVisible();
+  // RUJ-05 (E05.1-S01 to S05): the claim and the lateness are facts of the head, no longer banners of the column
+  const facts = head.locator("[data-decision-facts]");
+  await expect(facts).toContainText(/prise en charge par vous à /);
   expect((await reviewEntryFacts(late.entryId)).claimedBy).toBe(lou.accountId);
-  await expect(column.getByText(/^Hors délai depuis /)).toBeVisible();
-  await expect(
-    column.getByRole("button", { name: r.shortcuts.button }),
-  ).toBeVisible();
-  // the head: the mark of the logged opening, its line, then the actions; late is a flag and words, in
-  // the colour of lateness, not that of the line
-  await expect(head.getByRole("heading", { level: 1 })).toContainText(r.mark);
-  await expect(
-    head.getByText(/^Consultation enregistrée : Lou, /),
-  ).toBeVisible();
+  await expect(column.getByText(/Hors délai depuis /)).toHaveCount(0);
+  await expect(column.locator("[data-keys-line]")).toBeVisible();
+  // the head: the name, its actions on the same row; late is a flag and words, once, in the colour of
+  // lateness, not that of the line
+  await expect(head.getByRole("heading", { level: 1 })).toHaveText(
+    new RegExp(`^Maison ${tag}F `),
+  );
   await expect(
     head.getByRole("button", { name: new RegExp(`^${r.decision.release}`) }),
   ).toBeVisible();
-  const overdue = head
+  await expect(head.getByRole("link", { name: r.back })).toHaveCount(0);
+  const overdue = facts
     .locator("span")
-    .filter({ hasText: /^HORS DÉLAI depuis / });
+    .filter({ hasText: /^Hors délai depuis / });
+  await expect(overdue).toHaveCount(1);
   await expect(overdue.locator("svg[aria-hidden='true']")).toHaveCount(1);
   const colours = await overdue.evaluate((element) => ({
     late: getComputedStyle(element).color,
     line: getComputedStyle(element.closest("p") as Element).color,
   }));
   expect(colours.late).not.toBe(colours.line);
-  // two issues, in the dossier until the screen is migrated (RUJ); none in the column
+  // two issues, in the column under its h2; none in the dossier
+  await expect(
+    column.getByRole("heading", { level: 2, name: r.sections.decision }),
+  ).toBeVisible();
   for (const issue of [r.decision.publish, r.decision.reject]) {
     await expect(
-      dossier.getByRole("button", { name: new RegExp(`^${issue}`) }),
+      column.getByRole("button", { name: new RegExp(`^${issue}`) }),
     ).toHaveCount(1);
     await expect(
-      column.getByRole("button", { name: new RegExp(`^${issue}`) }),
+      dossier.getByRole("button", { name: new RegExp(`^${issue}`) }),
     ).toHaveCount(0);
   }
   // from 1 024 px: the column of 352 px on the right of the dossier, in view under the band
@@ -1052,20 +1074,21 @@ test("RUC-T5, RUC-AX: one decision frame — the head says the late deadline by 
   await expectNoAxeViolation(page, "cadre de décision à 1 024 px", {
     wcag22: true,
   });
-  // below 1 024 px: one column, the column first, and no « Aller à la décision » while it holds no issue
+  // below 1 024 px: one column, the dossier first, the column after it, reached by « Aller à la décision » (E05.1-S06)
   await page.setViewportSize({ width: 1000, height: 900 });
   const [panel, record] = await Promise.all([
     column.boundingBox(),
     dossier.boundingBox(),
   ]);
-  expect((panel?.y ?? 0) + (panel?.height ?? 0)).toBeLessThanOrEqual(
-    record?.y ?? 0,
+  expect((record?.y ?? 0) + (record?.height ?? 0)).toBeLessThanOrEqual(
+    panel?.y ?? 0,
   );
   await expect(column).toHaveCSS("position", "static");
   await expect(dossier.locator("..")).toHaveCSS("row-gap", "32px");
-  await expect(
-    page.getByRole("link", { name: "Aller à la décision" }),
-  ).toHaveCount(0);
+  await expect(page.getByRole("link", { name: r.skip })).toHaveAttribute(
+    "href",
+    "#decision-panel",
+  );
   expect(
     await page.evaluate(
       () =>
@@ -1075,7 +1098,7 @@ test("RUC-T5, RUC-AX: one decision frame — the head says the late deadline by 
   ).toBe(0);
 });
 
-test("RUC-T5, RUC-AX: a colleague's entry in the frame — the column says it is read, not decided, the head keeps the way back and offers no release; axe at 1 024 px and under 768 px", async ({
+test("RUC-T5, RUC-AX, E05.1-T09: a colleague's entry in the frame — the head names who holds it, the column says it is read, not decided, and no release is offered; axe at 1 024 px and under 768 px", async ({
   page,
 }) => {
   const tag = runTag("q1g");
@@ -1092,13 +1115,17 @@ test("RUC-T5, RUC-AX: a colleague's entry in the frame — the column says it is
   await page.goto(entryPage(held.entryId));
   const head = page.locator("[data-decision-head]");
   const column = page.locator("[data-decision-panel]");
-  await expect(column.getByText(/^En cours — Marie, depuis /)).toBeVisible();
+  await expect(head.locator("[data-decision-facts]")).toContainText(
+    /En cours — Marie, depuis /,
+  );
   await expect(column.getByText(r.banner.readOnly)).toBeVisible();
   await expect(
     column.getByRole("heading", { level: 2, name: r.sections.decision }),
   ).toBeVisible();
   await expect(column.getByText(r.decision.readOnly)).toBeVisible();
-  await expect(head.getByRole("link", { name: r.back })).toBeVisible();
+  await expect(
+    head.getByRole("link", { name: new RegExp(`^${r.record}`) }),
+  ).toBeVisible();
   await expect(
     page.getByRole("button", { name: new RegExp(`^${r.decision.release}`) }),
   ).toHaveCount(0);
@@ -1187,7 +1214,9 @@ test("RUC-T5, U-J1: from 1 024 px the work zone scrolls under the band, not the 
   const zone = workZone(page);
   await expect(band.getByText(m.peerControlBanner)).toBeVisible();
   await expect(band.getByText(m.recoveryBanner(3))).toBeVisible();
-  await expect(column.getByText(/^Hors délai depuis /)).toBeVisible();
+  await expect(
+    page.locator("[data-decision-facts]").getByText(/^Hors délai depuis /),
+  ).toBeVisible();
   for (const [width, height] of [
     [1024, 600],
     [1440, 700],
@@ -1248,7 +1277,7 @@ test("RUC-T5, U-J1: from 1 024 px the work zone scrolls under the band, not the 
   );
 });
 
-test("RUC-T5, U-J2, RUC-AX: at 1 024 × 600, with its claim, its lateness, its expiry and the keys open, the column stays in the zone, bounded to its height less 64 px, and scrolls on its own to its last line; the keys read key then meaning; axe", async ({
+test("RUC-T5, U-J2, RUC-AX: at 1 024 × 600, with its expiry and the refusal open, the column stays in the zone, bounded to its height less 64 px, and scrolls on its own to its last line; the keys read key then meaning; axe", async ({
   page,
 }) => {
   const tag = runTag("q1y");
@@ -1265,15 +1294,15 @@ test("RUC-T5, U-J2, RUC-AX: at 1 024 × 600, with its claim, its lateness, its e
   await page.goto(entryPage(mine.entryId));
   const column = page.locator("[data-decision-panel]");
   await expect(
-    column.getByText(/^Vous avez pris cette entrée en charge à /),
-  ).toBeVisible();
-  await expect(column.getByText(/^Hors délai depuis /)).toBeVisible();
-  await expect(
     column.getByText(/^Votre prise en charge expire dans [12] min\.$/),
   ).toBeVisible();
-  await column.getByRole("button", { name: r.shortcuts.button }).click();
-  const keys = column.locator("dl").last();
-  await expect(keys.locator("dd").last()).toBeAttached();
+  // RUJ-05: the keys are a line at the foot of the column; the eight reasons of a refusal make it overflow
+  await column
+    .getByRole("button", { name: new RegExp(`^${r.decision.reject}`) })
+    .click();
+  await expect(column.getByRole("radio")).toHaveCount(8);
+  const keys = column.locator("[data-keys-line]");
+  await expect(keys).toBeAttached();
   await workZone(page).evaluate((element) =>
     element.scrollTo(0, element.scrollHeight),
   );
@@ -1297,12 +1326,14 @@ test("RUC-T5, U-J2, RUC-AX: at 1 024 × 600, with its claim, its lateness, its e
   ).toBeLessThanOrEqual(1);
   expect(bounded.overflows).toBe(true);
   await column.evaluate((panel) => panel.scrollTo(0, panel.scrollHeight));
-  await expect(keys.locator("dd").last()).toBeInViewport({ ratio: 1 });
-  const [key, meaning] = await Promise.all([
-    keys.locator("dt").first().boundingBox(),
-    keys.locator("dd").first().boundingBox(),
+  await expect(keys).toBeInViewport({ ratio: 1 });
+  const first = keys.locator("span").first();
+  const [key, line] = await Promise.all([
+    first.locator("kbd").boundingBox(),
+    first.boundingBox(),
   ]);
-  expect(key?.width ?? 0).toBeLessThan(meaning?.width ?? 0);
+  expect(key?.x ?? 0).toBeLessThanOrEqual((line?.x ?? 0) + 1);
+  expect(key?.width ?? 0).toBeLessThan(line?.width ?? 0);
   await expectNoAxeViolation(page, "colonne bornée à 1 024 × 600", {
     wcag22: true,
   });
@@ -1371,9 +1402,23 @@ test("L2C-17, RUJ-T3: a profile that changed after the reading refuses the decis
   expect(calls.sent[2]?.body).toMatchObject({
     reviewToken: await calls.tokenOf(0),
   });
-  // queue 1 gives the entry back at once, typed comment or not (its confirmation comes with RUJ-05)
-  await page
+  // RUJ-05 (E05.1-S38): a typed comment is asked about before the entry is given back; « Garder la main » keeps it
+  const head = page.locator("[data-decision-head]");
+  await head
     .getByRole("button", { name: new RegExp(`^${r.decision.release}`) })
+    .click();
+  await expect(page.getByText(r.decision.releaseTitle)).toBeVisible();
+  await page.getByRole("button", { name: r.decision.releaseKeep }).click();
+  await expect(page.getByLabel(r.decision.comment)).toHaveValue(
+    "À relire avec le responsable.",
+  );
+  expect(calls.actions()).not.toContain("release");
+  await head
+    .getByRole("button", { name: new RegExp(`^${r.decision.release}`) })
+    .click();
+  await page
+    .locator("[data-decision-panel]")
+    .getByRole("button", { name: r.decision.releaseConfirm, exact: true })
     .click();
   await expect(page).toHaveURL(bo(LIST));
   expect(calls.actions()).toEqual([

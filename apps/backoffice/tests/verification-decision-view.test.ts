@@ -15,7 +15,6 @@ import {
 } from "@influx/contracts/verification";
 import type { RelayResult } from "@influx/web-platform/relay-client";
 import { describe, expect, it } from "vitest";
-import { stashChainNotice } from "../src/components/queue-review-view";
 import {
   accountGrantCheck,
   audienceGrantCheck,
@@ -613,7 +612,6 @@ describe("L2E-22: the profile link and the exit of a decision (L2DS-1; 17b §2.6
     expect(reexaminedNotice(view)).toEqual([
       t.decision.reexaminedNotice("Instagram"),
     ]);
-    stashChainNotice(null);
   });
 
   it("writes how a closed request ended, by whom, and whether late", () => {

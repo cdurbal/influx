@@ -1,42 +1,42 @@
 "use client";
 
-// Block ⑤ of the decision screen of queue 1 (docs/mvp/17b §2.5 invariants 2 to 4, §4.3, §4.8; 15 RG114
-// to RG116; 06 RG6, RG65, RG66; L2C-17): two buttons and two only, the facultative internal comment,
-// the recap that comes before a publication (a key never publishes alone, RG115), the picker that
-// comes before a refusal (‹r› never refuses alone). The draft belongs to the screen: closing a panel
-// with ‹Échap› loses nothing (RG116). No rule here: the screen says what it sends, the server decides.
-import type {
-  OpenEntryResponse,
-  ReviewReason,
-} from "@influx/contracts/backoffice-queues";
+// The column of the decision on a brand profile (RUJ-05; E05.1-S27 to S38; proto-bo-decision.html; docs/mvp/17b
+// §2.5, §4.3, §4.8; 15 RG114 to RG116; 06 RG6, RG65, RG66): one pane at a time, in the card. At rest, the lead, the
+// facultative internal comment and two issues; « Valider » opens the recap, « Refuser avec motif » the closed list
+// of reasons with the message the brand will read (a key never decides alone, RG115); giving the entry back with
+// typed work asks first. The draft belongs to the cycle: a pane closed by ‹Échap› loses nothing (RG116), and the
+// focus goes back to the comment when it holds something, to « Valider » otherwise. No rule here: the screen says
+// what it sends, the server decides.
+import type { OpenEntryResponse } from "@influx/contracts/backoffice-queues";
 import { INTERNAL_COMMENT_MAX_LENGTH } from "@influx/contracts/backoffice-queues";
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { messages } from "@/messages/fr";
-import { HELP_CLASSES } from "./auth-classes";
-import {
-  BLOCK_TITLE,
-  FIELD_CLASSES,
-  SECTION_CLASSES,
-  SECTION_TITLE,
-  SMALL_PRIMARY_CLASSES,
-  SMALL_SECONDARY_CLASSES,
-  TEXTAREA_CLASSES,
-} from "./bo-classes";
+import { CODE_TEXT_CLASSES, HELP_CLASSES } from "./auth-classes";
 import { BoReasonPicker, type PickerProblem } from "./BoReasonPicker";
 import { ErrorNotice } from "./ErrorNotice";
 import type { Draft } from "./queue-review-view";
+import { Button } from "./ui/Button";
+import { cn } from "./ui/class-names";
+import { Field } from "./ui/Field";
+import { memberTextAreaClasses } from "./ui/field-classes";
+import { describedByOf, useFieldIds } from "./ui/field-ids";
+import { InnerPanel } from "./ui/InnerPanel";
 
 const t = messages.queueReview.decision;
 
-export type DecisionPanel = "publish" | "reject" | null;
+export type DecisionPanel = "publish" | "reject" | "release" | null;
 
-function KeyHint({ keys }: { keys: string }) {
+const BLOCK_CLASSES = "font-display text-md font-bold text-text-primary";
+
+function KeyHint({ letter }: { letter: string }) {
   return (
-    <span aria-hidden="true" className="ml-2">
-      {keys}
-    </span>
+    <kbd aria-hidden="true" className={cn(CODE_TEXT_CLASSES, "ml-1")}>
+      {letter}
+    </kbd>
   );
 }
+
+const COUNT = new Intl.NumberFormat("fr-FR");
 
 export function ReviewDecision({
   view,
@@ -45,172 +45,207 @@ export function ReviewDecision({
   busy,
   panel,
   onPanel,
+  onClose,
   onDraft,
   onPublish,
   onReject,
+  onRelease,
 }: {
   view: OpenEntryResponse;
   draft: Draft;
   problem: PickerProblem | null;
-  busy: boolean;
+  /** The call in flight: the decision, or the release. */
+  busy: "decision" | "release" | null;
   panel: DecisionPanel;
+  /** Opens a pane, or comes back to rest, by a gesture: the sentence of a former try goes. */
   onPanel: (next: DecisionPanel) => void;
+  /** Comes back to rest and keeps the sentence: a refused comment is told where it is typed. */
+  onClose: () => void;
   onDraft: (next: Draft) => void;
   onPublish: () => void;
   onReject: () => void;
+  onRelease: () => void;
 }) {
-  const ids = { comment: useId(), recap: useId() };
+  const commentIds = useFieldIds();
+  const comment = useRef<HTMLTextAreaElement>(null);
   const publishButton = useRef<HTMLButtonElement>(null);
-  const rejectButton = useRef<HTMLButtonElement>(null);
-  const recapTitle = useRef<HTMLHeadingElement>(null);
-  const before = useRef<DecisionPanel>(null);
+  const confirmPublish = useRef<HTMLButtonElement>(null);
+  const keep = useRef<HTMLButtonElement>(null);
+  const before = useRef<DecisionPanel>(panel);
 
-  // A panel that opens takes the focus (the recap on its title, the picker on its first reason);
-  // a panel that closes gives it back to the button that opened it.
-  useEffect(() => {
-    if (panel === "publish") {
-      recapTitle.current?.focus();
-    }
-    if (panel === null && before.current === "publish") {
-      publishButton.current?.focus();
-    }
-    if (panel === null && before.current === "reject") {
-      rejectButton.current?.focus();
-    }
-    before.current = panel;
-  }, [panel]);
-
-  const language = (messages.languages as Readonly<Record<string, string>>)[
-    view.account.preferredLanguage
-  ];
   const commentProblem = problem?.field === "internalComment" ? problem : null;
   const picker: PickerProblem | null =
     problem !== null && problem.field !== "internalComment" ? problem : null;
-  const reasons: readonly ReviewReason[] = view.reasons;
-  const comment = draft.internalComment.trim();
+  const typed = draft.internalComment.trim();
 
-  return (
-    <section aria-labelledby="review-decision" className={SECTION_CLASSES}>
-      <h2 id="review-decision" className={SECTION_TITLE}>
-        {messages.queueReview.sections.decision}
-      </h2>
-      <p className={HELP_CLASSES}>{t.lead}</p>
-      <div className={FIELD_CLASSES}>
-        <label
-          htmlFor={ids.comment}
-          className="text-sm font-semibold text-text-primary"
-        >
-          {t.comment}
-        </label>
-        <textarea
-          id={ids.comment}
-          rows={2}
-          value={draft.internalComment}
-          maxLength={INTERNAL_COMMENT_MAX_LENGTH + 200}
-          aria-invalid={commentProblem !== null || undefined}
-          onChange={(event) =>
-            onDraft({ ...draft, internalComment: event.target.value })
-          }
-          className={TEXTAREA_CLASSES}
-        />
-        <p className={HELP_CLASSES}>{t.commentHelp}</p>
-        {commentProblem === null ? null : (
-          <ErrorNotice>{commentProblem.text}</ErrorNotice>
-        )}
-      </div>
-      <div className="flex flex-wrap gap-3">
-        <button
-          ref={publishButton}
-          type="button"
-          aria-keyshortcuts="v"
-          aria-expanded={panel === "publish"}
-          aria-disabled={busy || undefined}
-          onClick={() => onPanel(panel === "publish" ? null : "publish")}
-          className={SMALL_PRIMARY_CLASSES}
-        >
-          {t.publish}
-          <KeyHint keys="‹v›" />
-        </button>
-        <button
-          ref={rejectButton}
-          type="button"
-          aria-keyshortcuts="r"
-          aria-expanded={panel === "reject"}
-          aria-disabled={busy || undefined}
-          onClick={() => onPanel(panel === "reject" ? null : "reject")}
-          className={SMALL_SECONDARY_CLASSES}
-        >
-          {t.reject}
-          <KeyHint keys="‹r›" />
-        </button>
-      </div>
+  // A refused comment is told under the comment: the rest is shown again.
+  useEffect(() => {
+    if (commentProblem !== null && panel !== null) {
+      onClose();
+    }
+  }, [commentProblem, panel, onClose]);
 
-      {panel === "publish" ? (
-        <section
-          aria-labelledby={ids.recap}
-          className="flex flex-col gap-3 rounded-md border-(length:--border-width-thin) border-border-strong p-3"
-        >
-          <h3
-            id={ids.recap}
-            ref={recapTitle}
-            tabIndex={-1}
-            className={BLOCK_TITLE}
-          >
-            {t.publishTitle}
-          </h3>
+  // A pane takes the focus on its safe or main gesture (B §4); back at rest, the comment if it holds something.
+  useEffect(() => {
+    if (panel === "publish") {
+      confirmPublish.current?.focus();
+    } else if (panel === "release") {
+      keep.current?.focus();
+    } else if (panel === null && before.current !== null) {
+      if (commentProblem !== null || typed !== "") {
+        comment.current?.focus();
+      } else {
+        publishButton.current?.focus();
+      }
+    }
+    before.current = panel;
+  }, [panel, commentProblem, typed]);
+
+  if (panel === "publish") {
+    const language = (messages.languages as Readonly<Record<string, string>>)[
+      view.account.preferredLanguage
+    ];
+    return (
+      <InnerPanel>
+        <h3 className={BLOCK_CLASSES}>{t.publishTitle}</h3>
+        <p className="text-sm text-text-primary">
+          {t.publishRecap(view.profile.brandName, language ?? "")}
+        </p>
+        {view.revisions.length === 0 ? null : (
           <p className="text-sm text-text-primary">
-            {t.publishRecap(view.profile.brandName, language ?? "")}
+            {t.publishRevisions(view.revisions.length)}
           </p>
-          {view.revisions.length === 0 ? null : (
-            <p className="text-sm text-text-primary">
-              {t.publishRevisions(view.revisions.length)}
-            </p>
-          )}
-          {comment === "" ? null : (
-            <p className="text-sm text-text-secondary">
-              {t.publishCommentRecap}{" "}
-              <span className="whitespace-pre-wrap">{comment}</span>
-            </p>
-          )}
-          <div className="flex flex-wrap gap-3">
-            <button
-              type="button"
-              aria-disabled={busy || undefined}
-              onClick={() => {
-                if (!busy) {
-                  onPublish();
-                }
-              }}
-              className={SMALL_PRIMARY_CLASSES}
-            >
-              {busy ? t.busy : t.publishConfirm}
-            </button>
-            <button
-              type="button"
-              onClick={() => onPanel(null)}
-              className={SMALL_SECONDARY_CLASSES}
-            >
-              {t.cancel}
-            </button>
-          </div>
-        </section>
-      ) : null}
+        )}
+        {typed === "" ? null : (
+          <p className="whitespace-pre-wrap text-sm text-text-secondary">
+            {t.publishCommentRecap(typed)}
+          </p>
+        )}
+        {picker === null ? null : <ErrorNotice>{picker.text}</ErrorNotice>}
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            ref={confirmPublish}
+            busy={busy === "decision"}
+            busyLabel={t.busy}
+            onClick={() => {
+              if (busy === null) {
+                onPublish();
+              }
+            }}
+          >
+            {t.publishConfirm}
+          </Button>
+          <Button variant="text" onClick={() => onPanel(null)}>
+            {t.cancel}
+          </Button>
+        </div>
+      </InnerPanel>
+    );
+  }
 
-      {panel !== "reject" && picker !== null ? (
-        <ErrorNotice>{picker.text}</ErrorNotice>
-      ) : null}
-
-      {panel === "reject" ? (
+  if (panel === "reject") {
+    return (
+      <InnerPanel>
         <BoReasonPicker
-          reasons={reasons}
+          reasons={view.reasons}
           draft={draft}
           problem={picker}
-          busy={busy}
+          busy={busy === "decision"}
           onChange={onDraft}
           onConfirm={onReject}
           onCancel={() => onPanel(null)}
         />
-      ) : null}
-    </section>
+      </InnerPanel>
+    );
+  }
+
+  if (panel === "release") {
+    return (
+      <InnerPanel>
+        <h3 className={BLOCK_CLASSES}>{t.releaseTitle}</h3>
+        <p className="text-sm text-text-primary">{t.releaseLead}</p>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            busy={busy === "release"}
+            busyLabel={t.busy}
+            onClick={() => {
+              if (busy === null) {
+                onRelease();
+              }
+            }}
+          >
+            {t.releaseConfirm}
+          </Button>
+          <Button ref={keep} variant="text" onClick={() => onPanel(null)}>
+            {t.releaseKeep}
+          </Button>
+        </div>
+      </InnerPanel>
+    );
+  }
+
+  const length = draft.internalComment.length;
+  return (
+    <div className="flex flex-col gap-4">
+      <p className={HELP_CLASSES}>{t.lead}</p>
+      <Field
+        ids={commentIds}
+        kind="single"
+        label={t.comment}
+        help={t.commentHelp}
+        counter={{
+          value: length,
+          max: INTERNAL_COMMENT_MAX_LENGTH,
+          text: t.commentCount(COUNT.format(length)),
+        }}
+        error={commentProblem?.text ?? null}
+      >
+        <textarea
+          ref={comment}
+          id={commentIds.control}
+          rows={3}
+          value={draft.internalComment}
+          maxLength={INTERNAL_COMMENT_MAX_LENGTH + 200}
+          aria-invalid={commentProblem !== null || undefined}
+          aria-describedby={describedByOf(
+            commentIds.help,
+            commentIds.counter,
+            commentProblem !== null && commentIds.error,
+          )}
+          onChange={(event) =>
+            onDraft({ ...draft, internalComment: event.target.value })
+          }
+          onKeyDown={(event) => {
+            // Ctrl + Entrée opens the recap from the comment: it records nothing (E05 §5)
+            if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+              event.preventDefault();
+              onPanel("publish");
+            }
+          }}
+          className={memberTextAreaClasses(commentProblem !== null)}
+        />
+      </Field>
+      {picker === null ? null : <ErrorNotice>{picker.text}</ErrorNotice>}
+      <div className="flex flex-col items-start gap-3">
+        <Button
+          ref={publishButton}
+          aria-keyshortcuts="v"
+          aria-expanded={false}
+          onClick={() => onPanel("publish")}
+        >
+          {t.publish}
+          <KeyHint letter="v" />
+        </Button>
+        <Button
+          variant="secondary"
+          aria-keyshortcuts="r"
+          aria-expanded={false}
+          onClick={() => onPanel("reject")}
+        >
+          {t.reject}
+          <KeyHint letter="r" />
+        </Button>
+      </div>
+    </div>
   );
 }

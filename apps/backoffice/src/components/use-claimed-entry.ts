@@ -26,12 +26,9 @@ import {
 import type { ChangeSet } from "./queue-review-facts";
 import type { Draft, FieldName } from "./verification-decision-view";
 import {
-  chainNoticeFor,
   clockOffset,
   isShowShortcut,
   reviewShortcutOf,
-  stashChainNotice,
-  type ChainNotice,
 } from "./queue-review-view";
 import { formatTime } from "./view-model";
 import { useQueueOverview } from "./use-queue-overview";
@@ -66,7 +63,16 @@ export type ClaimedScreen<View> =
 
 /** The panels every screen has; its own panels (its two decisions) come as the type parameter. */
 export type ClaimedPanel<Decision extends string> =
-  Decision | "release" | "force" | "help" | null;
+  Decision | "release" | "force" | null;
+
+/**
+ * What a decision left (RUJ-05, E05.1-S39, S40; 17b §2.6 as D109 amends it): its sentences, and the entry to open
+ * next, which nothing opens but the agent's gesture (RUJ-T3); null when the queue holds nothing to open.
+ */
+export type ClaimedDone = {
+  lines: readonly string[];
+  next: { entryId: string; label?: string | null } | null;
+};
 
 /**
  * `positive` and `negative` are the panels ‹v› and ‹r› open: they never decide (RG114, RG115). A queue with
@@ -76,8 +82,6 @@ export type ClaimedPanel<Decision extends string> =
 export type ClaimedKeys<Decision extends string, View = unknown> = {
   positive: Decision | null | ((view: View) => void);
   negative: Decision | null;
-  /** Queue 1, as before RUJ-X1: ‹v› and ‹r› open their panel and leave the sentence shown (05 rewrites it). */
-  keepsProblem?: true;
 };
 
 /** What a screen does beside the cycle: ‹i› shows its visual (queues 2 and 3, L2GU-21); a new reading drops its own state (queue 4). */
@@ -123,10 +127,7 @@ export function useClaimedEntry<
   const [forceReason, setForceReason] = useState<ClaimReleaseReasonCode | null>(
     null,
   );
-  const [chain, setChain] = useState<ChainNotice | null>(() =>
-    chainNoticeFor(id),
-  );
-  const [done, setDone] = useState<ChainNotice | null>(null);
+  const [done, setDone] = useState<ClaimedDone | null>(null);
 
   /** Opening is claiming: reads the entry (and takes it when it is free) and shows what that gave. */
   const read = useCallback(
@@ -191,7 +192,9 @@ export function useClaimedEntry<
 
   // The clock of the reminder (15 A9): a tick every ten seconds while the entry is decided here.
   const deciding =
-    screen.kind === "ready" && rules.modeOf(screen.view) === "deciding";
+    done === null &&
+    screen.kind === "ready" &&
+    rules.modeOf(screen.view) === "deciding";
   useEffect(() => {
     if (!deciding) {
       return;
@@ -240,29 +243,22 @@ export function useClaimedEntry<
 
   const { refresh } = useQueueOverview();
 
-  /** 17b §2.6: the next entry opens by itself; with none left, the screen ends on the empty queue. */
+  /**
+   * RUJ-05 (17b §2.6 as D109 amends it): the decision is said where it was made, the view kept, nothing read
+   * again; the next entry is offered, and only the agent's click opens it (RUJ-T3). The counters are read again.
+   */
   const finish = useCallback(
     (
-      view: View,
-      next: { entryId: string } | null,
+      _view: View,
+      next: { entryId: string; label?: string | null } | null,
       lines: readonly string[],
     ) => {
       setPanel(null);
-      if (next !== null) {
-        stashChainNotice({
-          forEntry: next.entryId,
-          decidedEntry: view.entry.id,
-          lines,
-        });
-        router.push(`${list}/${next.entryId}`);
-        return;
-      }
-      stashChainNotice(null);
-      // No other page to reach: the counters of the queues are read again here.
+      setProblem(null);
       refresh();
-      setDone({ forEntry: view.entry.id, decidedEntry: view.entry.id, lines });
+      setDone({ lines, next });
     },
-    [list, refresh, router],
+    [refresh],
   );
 
   const release = useCallback(
@@ -358,27 +354,9 @@ export function useClaimedEntry<
     [api, forceReason, perform, read, rules],
   );
 
-  /** 17b §2.6: the chain is cancelled, the entry just taken is given back and the list is shown. */
-  const cancelChain = useCallback(
-    (view: View) => {
-      stashChainNotice(null);
-      setChain(null);
-      if (rules.modeOf(view) !== "deciding") {
-        router.push(list);
-        return;
-      }
-      release(view);
-    },
-    [list, release, router, rules],
-  );
-
-  const closeChain = useCallback(() => {
-    stashChainNotice(null);
-    setChain(null);
-  }, []);
-
-  // The keyboard (08 RG98): ‹v› and ‹r› open a panel, never decide; ‹Échap› closes without loss.
-  const ready = screen.kind === "ready" ? screen : null;
+  // The keyboard (08 RG98): ‹v› and ‹r› open a panel, never decide; ‹Échap› closes without loss; ‹?› is the
+  // shell's, which lists the keys the frame declares (RUJ B §1). Nothing once decided.
+  const ready = screen.kind === "ready" && done === null ? screen : null;
   useEffect(() => {
     if (ready === null) {
       return;
@@ -419,22 +397,22 @@ export function useClaimedEntry<
         }
         return;
       }
-      event.preventDefault();
       if (shortcut === "help") {
-        setPanel(panel === "help" ? null : "help");
-      } else if (busy === null && mode === "deciding") {
+        return;
+      }
+      event.preventDefault();
+      if (busy === null && mode === "deciding") {
         if (shortcut === "release") {
           askRelease(readyView);
           return;
         }
-        const { positive, negative, keepsProblem } = keysRef.current;
+        const { positive, negative } = keysRef.current;
         const target = shortcut === "publish" ? positive : negative;
         if (typeof target === "function") {
           target(readyView);
         } else if (target !== null) {
-          if (keepsProblem !== true) {
-            setProblem(null);
-          }
+          // EC-RUJ-X1-1, settled by RUJ-05: a key does what its button does, the sentence of a former try goes
+          setProblem(null);
           setPanel(target);
         }
       }
@@ -457,7 +435,6 @@ export function useClaimedEntry<
     canForce: api.forceRelease !== undefined,
     forceReason,
     setForceReason,
-    chain,
     done,
     perform,
     finish,
@@ -467,7 +444,5 @@ export function useClaimedEntry<
     resume,
     retryOpening,
     forceRelease,
-    cancelChain,
-    closeChain,
   };
 }

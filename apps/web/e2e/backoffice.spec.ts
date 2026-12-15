@@ -1252,7 +1252,8 @@ test("L2C-17, RUJ-T3: an admin lifts a colleague's claim with a typed reason and
   const r = m.queueReview;
   const calls = watchClaimCalls(page, held.entryId);
   await page.goto(bo(`/files/profils-marque/${held.entryId}`));
-  await expect(page.getByText(/^En cours — Marie, depuis /)).toBeVisible();
+  const facts = page.locator("[data-decision-facts]");
+  await expect(facts).toContainText(/En cours — Marie, depuis /);
   await page.getByRole("button", { name: r.force.button }).click();
   // a typed reason is asked for; the lifting is the administrator's, then the entry is his to decide
   await page.getByRole("button", { name: r.force.confirm }).click();
@@ -1267,9 +1268,7 @@ test("L2C-17, RUJ-T3: an admin lifts a colleague's claim with a typed reason and
   // RUJ-T3: one forced release with its reason, then one opening that takes the entry
   expect(calls.actions()).toEqual(["open", "force-release", "open"]);
   expect(calls.sent[1]?.body).toEqual({ reasonCode: "holder_absent" });
-  await expect(
-    page.getByText(/^Vous avez pris cette entrée en charge à /),
-  ).toBeVisible();
+  await expect(facts).toContainText(/prise en charge par vous à /);
   await expect(
     page.getByRole("button", { name: new RegExp(`^${r.decision.publish}`) }),
   ).toBeVisible();

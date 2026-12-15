@@ -1,233 +1,357 @@
 "use client";
 
-// The blocks of the decision screen of queue 1 that only read (docs/mvp/17b §2.5, §4.8, §4.9; 06 RG9,
-// RG19, RG25, RG70; 15 RG123; jalons/l2c/file.md A3, A4, A7; L2C-17, L2C-18b): the brand as
-// validated, the logo (its image, read on demand through the journaled door of 0213, and its
-// characteristics), the validated version against the proposed one, the alerts in words, the contact person behind a logged opening, how a closed entry ended.
-// Everything an agent needs to decide is here, without another screen (invariant 1 of the template).
+// The dossier of the decision on a brand profile, block by block as proto-bo-decision.html draws it (RUJ-05;
+// E05.1-S07 to S26; jalons/ruj/modele-po.md E05-Q01, Q07, Q16; modele-ux.md §4, §5; docs/mvp/06 RG9, RG19, RG25,
+// RG70; 15 RG123): « À savoir », « À contrôler » (the value decided on, « Modifié » and « Avant », the questions),
+// « Ce qu'elle recherche », « Entreprise et conditions », « Compte », the contact person in the identified view
+// (C62) and the events served, folded. Everything an agent needs to decide is here, without another screen. The
+// wording is `decision-summary.ts`; the logo is read on demand through the journaled door of 0213.
 import type { OpenEntryResponse } from "@influx/contracts/backoffice-queues";
 import { messages } from "@/messages/fr";
-import { HELP_CLASSES } from "./auth-classes";
 import {
-  BLOCK_TITLE,
-  DD_CLASSES,
-  DL_CLASSES,
-  DT_CLASSES,
-  SECTION_CLASSES,
-  SECTION_TITLE,
-  TABLE_CLASSES,
-  TD_CLASSES,
-  TH_CLASSES,
-} from "./bo-classes";
-import { DenseTableRegion } from "./DenseTableRegion";
-import { ReviewLogo } from "./ReviewLogo";
-import {
-  alertLine,
-  contactFacts,
-  fieldLabel,
-  logoFacts,
-  profileFacts,
-  revisionRows,
-  type ChangeSet,
-} from "./queue-review-facts";
+  accountLine,
+  checkRows,
+  conditionsBlock,
+  contactProps,
+  historyItems,
+  knowBlock,
+  lookProps,
+  type CheckRow,
+  type Prop,
+} from "./decision-summary";
+import type { ChangeSet } from "./queue-review-facts";
 import { closedLines } from "./queue-review-view";
+import { ReviewLogo } from "./ReviewLogo";
+import { formatTime } from "./view-model";
+import {
+  DISCLOSURE_CHEVRON_CLASSES,
+  DISCLOSURE_CLASSES,
+  disclosurePanelClasses,
+  disclosureSummaryClasses,
+} from "./ui/disclosure-classes";
+import { IdentifiedMark, IdentifiedView } from "./ui/IdentifiedView";
+import {
+  ChevronRightIcon,
+  CircleCheckIcon,
+  InfoIcon,
+  PencilIcon,
+  TriangleAlertIcon,
+} from "./ui/icons";
+import { LayerBadge } from "./ui/LayerBadge";
+import { LogoPlate } from "./ui/LogoPlate";
+import { PropertyList, type PropertyListItem } from "./ui/PropertyList";
+import { ReviewChecks, type ReviewCheck } from "./ui/ReviewChecks";
+import { Section } from "./ui/Section";
+import { StatusBadge } from "./ui/StatusBadge";
+import { Timeline } from "./ui/Timeline";
 
 const t = messages.queueReview;
 
-/** The mention next to a line that moved between two readings (L2BS-1): written, never a colour. */
-function ChangedMark({ shown }: { shown: boolean }) {
-  return shown ? (
-    <strong className="ml-2 text-feedback-warning-text">
-      {t.parenthesized(t.modifiedAfter)}
-    </strong>
-  ) : null;
-}
+const LINE_CLASSES = "flex items-start gap-2 text-sm text-text-secondary";
+const LINE_ICON_CLASSES = "mt-0.5 size-(--size-icon-sm) shrink-0";
 
-/** Block ① — the brand as validated (06 RG9: the live row is always the last validated version). */
-export function BrandBlock({
-  view,
-  changes,
-}: {
-  view: OpenEntryResponse;
-  changes: ChangeSet | null;
-}) {
-  const proposed = new Set(
-    view.revisions.map((revision) => revision.fieldCode),
-  );
-  const logos = logoFacts(view.profile);
+/** « modifié après examen » beside what moved after the first reading (B §5): a word, never a colour alone. */
+function StaleBadge() {
   return (
-    <section aria-labelledby="review-brand" className={SECTION_CLASSES}>
-      <h2 id="review-brand" className={SECTION_TITLE}>
-        {t.sections.brand}
-      </h2>
-      <dl className={DL_CLASSES}>
-        {profileFacts(view).map((fact) => (
-          <div key={fact.key} className="contents">
-            <dt className={DT_CLASSES}>{fact.label}</dt>
-            <dd
-              className={`${DD_CLASSES}${fact.multiline ? " whitespace-pre-wrap" : ""}`}
-            >
-              {fact.value}
-              {fact.field !== null && proposed.has(fact.field) ? (
-                <span className="ml-2 text-text-secondary">
-                  {t.parenthesized(t.pendingChange)}
-                </span>
-              ) : null}
-              <ChangedMark shown={changes?.keys.has(fact.key) === true} />
-            </dd>
-          </div>
-        ))}
-      </dl>
-      <h3 className={BLOCK_TITLE}>{t.sections.logos}</h3>
-      <dl className={DL_CLASSES}>
-        {logos.map((logo) => (
-          <div key={logo.key} className="contents">
-            <dt className={DT_CLASSES}>{logo.label}</dt>
-            <dd className={DD_CLASSES}>
-              {logo.line}
-              <ChangedMark
-                shown={changes?.keys.has(`logo.${logo.key}`) === true}
-              />
-              {view.profile.logos[logo.key] === null ? null : (
-                <div className="mt-2">
-                  <ReviewLogo
-                    entryId={view.entry.id}
-                    logoId={view.profile.logos[logo.key]?.id ?? ""}
-                    label={logo.label}
-                    brandName={view.profile.brandName}
-                  />
-                </div>
-              )}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </section>
+    <StatusBadge tone="warning" icon={PencilIcon}>
+      {t.modifiedAfter}
+    </StatusBadge>
   );
 }
 
-/** Block ③ — what was written: the validated version next to the proposed one, or the whole profile. */
-export function WrittenBlock({
-  view,
-  changes,
-}: {
-  view: OpenEntryResponse;
-  changes: ChangeSet | null;
-}) {
-  const rows = revisionRows(view.revisions);
+function PublicTitle({ title }: { title: string }) {
   return (
-    <section aria-labelledby="review-written" className={SECTION_CLASSES}>
-      <h2 id="review-written" className={SECTION_TITLE}>
-        {t.sections.written}
-      </h2>
-      {view.entry.kind === "submission" ? (
-        <p className="text-sm text-text-primary">{t.written.submission}</p>
-      ) : rows.length === 0 ? (
-        <p className="text-sm text-text-primary">{t.written.noRevision}</p>
-      ) : (
-        <DenseTableRegion label={t.written.tableLabel}>
-          <table className={TABLE_CLASSES}>
-            <caption className="sr-only">{t.written.tableLabel}</caption>
-            <thead>
-              <tr>
-                <th scope="col" className={TH_CLASSES}>
-                  {t.written.columns.field}
-                </th>
-                <th scope="col" className={TH_CLASSES}>
-                  {t.written.columns.validated}
-                </th>
-                <th scope="col" className={TH_CLASSES}>
-                  {t.written.columns.proposed}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row.id}>
-                  <th
-                    scope="row"
-                    className={`${TD_CLASSES} text-left font-semibold`}
-                  >
-                    {fieldLabel(row.field)}
-                  </th>
-                  <td
-                    className={`${TD_CLASSES}${row.multiline ? " whitespace-pre-wrap" : ""}`}
-                  >
-                    {row.validated}
-                  </td>
-                  <td
-                    className={`${TD_CLASSES}${row.multiline ? " whitespace-pre-wrap" : ""}`}
-                  >
-                    {row.proposed}
-                    <ChangedMark
-                      shown={
-                        changes?.keys.has(`revision.${row.field}`) === true
-                      }
-                    />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </DenseTableRegion>
-      )}
-    </section>
+    <span className="inline-flex flex-wrap items-center gap-2">
+      {title}
+      <LayerBadge layer="public" label={t.layers.public} />
+    </span>
   );
 }
 
-/** Block ④ — the alerts (RG19, RG25, RG70, L2BS-8): in sentences, informative, never a refusal. */
-export function AlertsBlock({ view }: { view: OpenEntryResponse }) {
+/** À savoir (E05.1-S07 to S09): the alerts in words or none, then what kind of entry it is. */
+export function KnowBlock({ view }: { view: OpenEntryResponse }) {
+  const know = knowBlock(view);
   return (
-    <section aria-labelledby="review-alerts" className={SECTION_CLASSES}>
-      <h2 id="review-alerts" className={SECTION_TITLE}>
-        {t.sections.alerts}
-      </h2>
-      {view.alerts.length === 0 ? (
-        <p className="text-sm text-text-primary">{t.alerts.none}</p>
+    <Section variant="bo" title={t.sections.know} data-review-block="know">
+      {know.alerts.length === 0 ? (
+        <p className={LINE_CLASSES}>
+          <CircleCheckIcon
+            aria-hidden="true"
+            className={`${LINE_ICON_CLASSES} text-feedback-success-icon`}
+          />
+          {t.alerts.none}
+        </p>
       ) : (
         <>
-          <ul className="flex list-disc flex-col gap-1 pl-5 text-sm text-text-primary">
-            {view.alerts.map((alert, at) => (
-              <li key={`${alert.code}-${at}`}>{alertLine(alert)}</li>
-            ))}
-          </ul>
-          <p className={HELP_CLASSES}>{t.alerts.intro}</p>
+          {know.alerts.map((alert) => (
+            <p key={alert} className={LINE_CLASSES}>
+              <TriangleAlertIcon
+                aria-hidden="true"
+                className={`${LINE_ICON_CLASSES} text-feedback-warning-icon`}
+              />
+              {alert}
+            </p>
+          ))}
+          <p className={LINE_CLASSES}>{t.alerts.intro}</p>
         </>
       )}
-    </section>
+      <p className={LINE_CLASSES}>
+        <InfoIcon aria-hidden="true" className={LINE_ICON_CLASSES} />
+        {know.kind}
+      </p>
+    </Section>
   );
 }
 
-/** The contact person (L2BS-7; D45, D46): seen here only, and the opening that served it is logged. */
-export function ContactBlock({ view }: { view: OpenEntryResponse }) {
+function checkValue(row: CheckRow, view: OpenEntryResponse) {
+  if (row.shape === "logo") {
+    return row.logo === null ? (
+      <span className="flex items-center gap-3">
+        <LogoPlate
+          name={view.profile.brandName}
+          size={48}
+          shape="plate"
+          missing="dashed"
+        />
+        <span className="text-sm text-text-tertiary">{t.check.noLogo}</span>
+      </span>
+    ) : (
+      <ReviewLogo
+        entryId={view.entry.id}
+        logoId={row.logo.id}
+        label={row.logo.state === "active" ? t.logo.active : t.logo.inReview}
+        brandName={view.profile.brandName}
+      />
+    );
+  }
+  if (row.value === null) {
+    return <span className="text-sm text-text-tertiary">{t.unset}</span>;
+  }
+  return row.shape === "big" ? (
+    <span className="font-display text-md font-bold">{row.value}</span>
+  ) : (
+    <p className="max-w-(--size-measure) whitespace-pre-wrap text-md">
+      {row.value}
+    </p>
+  );
+}
+
+/** À contrôler (E05.1-S10 to S20): what the creators will read if the profile is published, and its questions. */
+export function CheckBlock({
+  view,
+  changes,
+}: {
+  view: OpenEntryResponse;
+  changes: ChangeSet | null;
+}) {
+  const items: ReviewCheck[] = checkRows(view, changes).map((row) => ({
+    label: row.label,
+    value: checkValue(row, view),
+    ...(row.meta === null ? {} : { meta: row.meta }),
+    ...(row.before === null ? {} : { changed: { before: row.before } }),
+    ...(row.near === null ? {} : { near: row.near }),
+    reasons: row.questions,
+    reasonsLabel:
+      row.questions.length === 1 ? t.check.reasonsOne : t.check.reasonsMany,
+    badges:
+      row.internal || row.stale ? (
+        <>
+          {row.internal ? (
+            <LayerBadge layer="internal" label={t.layers.internal} />
+          ) : null}
+          {row.stale ? <StaleBadge /> : null}
+        </>
+      ) : undefined,
+  }));
   return (
-    <section aria-labelledby="review-contact" className={SECTION_CLASSES}>
-      <h2 id="review-contact" className={SECTION_TITLE}>
-        {t.sections.contact}
-        <span aria-hidden="true"> {t.mark}</span>
-        <span className="sr-only"> {t.parenthesized(t.markerLabel)}</span>
-      </h2>
-      <p className={HELP_CLASSES}>{t.contact.lead}</p>
-      <dl className={DL_CLASSES}>
-        {contactFacts(view.profile.contact).map((line) => (
-          <div key={line.key} className="contents">
-            <dt className={DT_CLASSES}>{line.label}</dt>
-            <dd className={`${DD_CLASSES} break-all`}>{line.value}</dd>
-          </div>
-        ))}
-      </dl>
+    <Section
+      variant="bo"
+      title={<PublicTitle title={t.sections.check} />}
+      description={t.check.lead}
+      data-review-block="check"
+    >
+      <ReviewChecks
+        items={items}
+        labels={{
+          changed: t.check.changed,
+          before: t.check.before,
+          reasons: t.check.reasonsMany,
+        }}
+      />
+    </Section>
+  );
+}
+
+function propertyItems(props: readonly Prop[]): PropertyListItem[] {
+  return props.map((prop) => ({
+    label: prop.label,
+    value:
+      prop.internal === true || prop.stale === true ? (
+        <span className="inline-flex flex-wrap items-center gap-2">
+          {prop.value}
+          {prop.internal === true ? (
+            <LayerBadge layer="internal" label={t.layers.internal} />
+          ) : null}
+          {prop.stale === true ? <StaleBadge /> : null}
+        </span>
+      ) : (
+        prop.value
+      ),
+  }));
+}
+
+/** Ce qu'elle recherche (E05.1-S21): the properties filled only. */
+export function LookBlock({
+  view,
+  changes,
+}: {
+  view: OpenEntryResponse;
+  changes: ChangeSet | null;
+}) {
+  const props = lookProps(view, changes);
+  if (props.length === 0) {
+    return null;
+  }
+  return (
+    <Section
+      variant="bo"
+      title={<PublicTitle title={t.sections.look} />}
+      data-review-block="look"
+    >
+      <PropertyList items={propertyItems(props)} />
+    </Section>
+  );
+}
+
+/** Entreprise et conditions (E05.1-S22, S23): the properties filled, then what is not, on one line. */
+export function ConditionsBlock({
+  view,
+  changes,
+}: {
+  view: OpenEntryResponse;
+  changes: ChangeSet | null;
+}) {
+  const block = conditionsBlock(view, changes);
+  return (
+    <Section
+      variant="bo"
+      title={<PublicTitle title={t.sections.conditions} />}
+      data-review-block="conditions"
+    >
+      {block.props.length === 0 ? null : (
+        <PropertyList items={propertyItems(block.props)} />
+      )}
+      {block.unset === null ? null : (
+        <p className="text-sm text-text-tertiary">{block.unset}</p>
+      )}
+    </Section>
+  );
+}
+
+/** Compte (E05.1-S24): internal, one sentence. */
+export function AccountBlock({ view }: { view: OpenEntryResponse }) {
+  return (
+    <Section
+      variant="bo"
+      title={
+        <span className="inline-flex flex-wrap items-center gap-2">
+          {t.sections.account}
+          <LayerBadge layer="internal" label={t.layers.internal} />
+        </span>
+      }
+      data-review-block="account"
+    >
+      <p className="text-sm text-text-primary">{accountLine(view)}</p>
+    </Section>
+  );
+}
+
+/**
+ * The contact person (E05.1-S25; L2BS-7; D45, D46; RUJ-S §7): in the identified view, its hat says the logged read
+ * with the hour the opening served; seen here only.
+ */
+export function ContactBlock({ view }: { view: OpenEntryResponse }) {
+  const lines = contactProps(view.profile.contact);
+  return (
+    <Section
+      variant="bo"
+      title={
+        <>
+          {t.sections.contact}
+          <IdentifiedMark label={t.parenthesized(t.contact.mark)} />
+        </>
+      }
+      data-review-block="contact"
+    >
+      <IdentifiedView
+        variant="block"
+        label={t.contact.label}
+        hat={t.contact.hat(formatTime(view.asOf))}
+      >
+        {lines.length === 0 ? (
+          <p className="text-sm text-text-primary">{t.unset}</p>
+        ) : (
+          <PropertyList
+            items={lines.map((line) => ({
+              label: line.label,
+              value: <span className="break-all">{line.value}</span>,
+            }))}
+          />
+        )}
+        <p className="text-xs text-text-secondary">{t.contact.lead}</p>
+      </IdentifiedView>
+    </Section>
+  );
+}
+
+/** Historique de l'entrée (E05.1-S26): folded, the events the opening serves and none other. */
+export function HistoryBlock({ view }: { view: OpenEntryResponse }) {
+  const items = historyItems(view);
+  return (
+    <section
+      aria-labelledby="review-history"
+      data-review-block="history"
+      className="flex flex-col border-t-(length:--border-width-thin) border-border-default pt-5"
+    >
+      <details className={DISCLOSURE_CLASSES}>
+        <summary className={disclosureSummaryClasses("fold")}>
+          <ChevronRightIcon
+            aria-hidden="true"
+            className={DISCLOSURE_CHEVRON_CLASSES}
+          />
+          <h2
+            id="review-history"
+            className="font-display text-md font-bold text-text-primary"
+          >
+            {t.sections.history}
+          </h2>
+          <span className="text-sm text-text-secondary">
+            {t.history.events(items.length)}
+          </span>
+        </summary>
+        <div className={disclosurePanelClasses("fold")}>
+          <Timeline
+            variant="bo"
+            groups={[
+              {
+                items: items.map((item) => ({
+                  time: item.time,
+                  text: item.text,
+                })),
+              },
+            ]}
+          />
+        </div>
+      </details>
     </section>
   );
 }
 
-/** How a closed entry ended: who, when, the reason, the message the brand received, the comment. */
+/** How a closed entry ended (B §5: in the column): who, when, the reason, the message the brand received. */
 export function ClosedBlock({ view }: { view: OpenEntryResponse }) {
   const decision = view.entry.decision;
   return (
-    <section aria-labelledby="review-closed" className={SECTION_CLASSES}>
-      <h2 id="review-closed" className={SECTION_TITLE}>
-        {t.sections.decision}
-      </h2>
+    <div data-review-closed="" className="flex flex-col gap-2">
       {closedLines(view).map((line) => (
         <p key={line} className="text-sm text-text-primary">
           {line}
@@ -249,6 +373,6 @@ export function ClosedBlock({ view }: { view: OpenEntryResponse }) {
           </p>
         </div>
       )}
-    </section>
+    </div>
   );
 }

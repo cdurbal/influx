@@ -269,7 +269,6 @@ describe("RUC-T5 the single decision frame and the checks", () => {
   const frame = (changes: Partial<DecisionLayoutProps> = {}) =>
     render(
       createElement(DecisionLayout, {
-        chain: createElement("p", null, "CHAIN"),
         title: "Maison A",
         mark: "▮",
         markLabel: "(consultation enregistrée)",
@@ -288,14 +287,14 @@ describe("RUC-T5 the single decision frame and the checks", () => {
       }),
     );
 
-  it("draws the head first: the chain, the h1 with its mark hidden and said, the late deadline by a flag and words, the logged line, the actions; then the column before the dossier and no link; and the three screens draw it", () => {
+  it("draws the head first: the h1 with its mark hidden and said and its actions on the same row, the late deadline by a flag and words, the logged line; then the column before the dossier and no link; and the three screens draw it", () => {
     const html = frame();
     const order = [
-      "CHAIN",
+      // RUJ-05 (E05.1-S01): the actions share the row of the h1, before the facts
       "<h1",
+      "BACK",
       "Première soumission",
       "Consultation enregistrée",
-      "BACK",
       "COLUMN",
       "DOSSIER",
     ];
@@ -326,8 +325,8 @@ describe("RUC-T5 the single decision frame and the checks", () => {
     const frameSource = source("ClaimedEntryFrame");
     expect(frameSource.match(/<DecisionLayout\b/g)).toHaveLength(1);
     expect(frameSource).not.toContain("LEAD_CLASSES");
-    // the early states (decided, loading, failed) keep their title; the frame draws the entry's
-    expect(frameSource.match(/<h1\b/g)).toHaveLength(3);
+    // the early states (loading, failed) keep their title; the frame draws the entry's, decided or not (RUJ-05)
+    expect(frameSource.match(/<h1\b/g)).toHaveLength(2);
     // queues 1 and 4 no longer draw a frame of their own: they go through the one frame
     for (const screen of [
       "BrandReviewEntryScreen",

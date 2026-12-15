@@ -18,14 +18,20 @@ import {
 } from "@influx/contracts/backoffice-queues";
 import type { RelayResult } from "@influx/web-platform/relay-client";
 import { messages } from "@/messages/fr";
-import type { ClaimedRules } from "./claimed-entry-view";
+import type { ClaimedRules, HeadFact } from "./claimed-entry-view";
 import { changesBetween } from "./queue-review-facts";
 import {
   durationWords,
   minutesBetween,
   type KeyFacts,
 } from "./queue-view-model";
-import { failureOf, formatDateTime, formatTime } from "./view-model";
+import {
+  failureOf,
+  formatDate,
+  formatDateTime,
+  formatShortDate,
+  formatTime,
+} from "./view-model";
 
 const t = messages.queueReview;
 
@@ -492,18 +498,22 @@ export function isShowShortcut(event: KeyFacts): boolean {
   );
 }
 
-// --- The exit (17b §2.6) ---------------------------------------------------------------------
+// --- The exit (17b §2.6 as D109 amends it) ----------------------------------------------------
 
-/** The confirmation that stays above the next entry: what was decided, in a sentence. */
+/**
+ * What a decision says where it was made (E05.1-S39): the publication at the hour the API served, the refusal in its
+ * frozen words (RUJ-S §1 replaces the first only, EC-RUJ-05-1), the lateness marked.
+ */
 export function decisionNotice(
   decision: "published" | "rejected",
   brand: string,
   reasonCode: RejectionReasonCode | null,
   late: boolean,
+  decidedAt: string,
 ): string[] {
   const lines =
     decision === "published" || reasonCode === null
-      ? [t.decision.publishedNotice(brand)]
+      ? [t.decision.publishedNotice(formatTime(decidedAt))]
       : [
           t.decision.rejectedNotice(
             brand,
@@ -514,25 +524,6 @@ export function decisionNotice(
     lines.push(t.decision.lateMark);
   }
   return lines;
-}
-
-/** A notice for the next entry, kept across the navigation of the chain and lost on reload. */
-export type ChainNotice = {
-  /** The entry the notice is shown over. */
-  forEntry: string;
-  /** The entry that was decided, for "Voir l'entrée". */
-  decidedEntry: string;
-  lines: readonly string[];
-};
-
-let pending: ChainNotice | null = null;
-
-export function stashChainNotice(notice: ChainNotice | null): void {
-  pending = notice;
-}
-
-export function chainNoticeFor(entryId: string): ChainNotice | null {
-  return pending !== null && pending.forEntry === entryId ? pending : null;
 }
 
 /** The same view with the new expiry of the caller's claim (after an extension, A9). */
@@ -548,9 +539,69 @@ export function withClaimExpiry(
 
 // --- The one cycle and the one frame (RUJ-X1) -------------------------------------------------
 
+/** « 22/11 à 00 h 53 », or the hour alone on the day of the reading (E05.1-S05: « échéance 08 h 53 »). */
+function shortInstant(iso: string, asOf: string): string {
+  return formatDate(iso) === formatDate(asOf)
+    ? formatTime(iso)
+    : t.head.dayAt(formatShortDate(iso), formatTime(iso));
+}
+
 /**
- * Queue 1 in the one cycle and the one frame, as before RUJ-X1: its own words (« entrée »), the profile
- * that moved since the reading, and the entry given back at once, with no confirmation (05 asks it).
+ * The line of facts of the head (E05.1-S05; modele-ux.md §4, §5): what the entry is, when it was filed, its
+ * deadline and its lateness (a flag and words, once), who holds it. Each fact after the first is written after
+ * « · », as drawn.
+ */
+export function headFacts(view: OpenEntryResponse): HeadFact[] {
+  const { entry } = view;
+  const mode = modeOf(view);
+  const facts: HeadFact[] = [
+    { text: t.head.kinds[entry.kind] },
+    {
+      text: `· ${t.head.filed(t.head.dayAt(formatShortDate(entry.createdAt), formatTime(entry.createdAt)))}`,
+    },
+  ];
+  if (entry.state === "open") {
+    facts.push({
+      text: `· ${t.head.due(shortInstant(entry.slaDueAt, view.asOf))}`,
+    });
+    if (entry.overdue) {
+      facts.push({
+        text: t.head.late(
+          durationWords(minutesBetween(entry.slaDueAt, view.asOf)),
+        ),
+        late: true,
+      });
+    }
+  }
+  if (mode === "deciding") {
+    facts.push({
+      text: `· ${t.head.byMe(formatTime(entry.claim.claimedAt ?? view.asOf))}`,
+    });
+  } else if (mode === "readOnly") {
+    const name = entry.claim.holder?.displayName ?? null;
+    facts.push({
+      text: `· ${
+        name === null || entry.claim.claimedAt === null
+          ? t.banner.byOtherUnknown
+          : t.banner.byOther(name, formatTime(entry.claim.claimedAt))
+      }`,
+    });
+  }
+  return facts;
+}
+
+/** Giving the entry back drops what was typed (a comment, a reason, a message): asked first (E05.1-S38). */
+export function reviewReleaseStepOf(draft: Draft): "confirm" | "release" {
+  return draft.internalComment.trim() !== "" ||
+    draft.reasonCode !== null ||
+    draft.memberMessage.trim() !== ""
+    ? "confirm"
+    : "release";
+}
+
+/**
+ * Queue 1 in the one cycle and the one frame (RUJ-05): its own words (« entrée »), the profile that moved since the
+ * reading, its line of facts, and the confirmation before typed work is dropped.
  */
 export const REVIEW_RULES: ClaimedRules<
   OpenEntryResponse,
@@ -574,7 +625,8 @@ export const REVIEW_RULES: ClaimedRules<
   liftedNotice: (holder) =>
     holder === null ? t.notices.liftedNoName : t.notices.lifted_by_you(holder),
   emptyDraft: EMPTY_DRAFT,
-  releaseStepOf: () => "release",
+  releaseStepOf: reviewReleaseStepOf,
+  factsOf: headFacts,
   compare: (before, after) => {
     const changes = changesBetween(before, after);
     return changes.labels.length > 0 ? changes : null;

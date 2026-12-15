@@ -1,6 +1,6 @@
 // RUJ-T1 (docs/mvp/jalons/ruj/modele-secu.md §1; RU-30, D87): the 268 regulatory keys of the backoffice keep the text
 // of the opening of the jalon (commit f3f5a5f8), at the same path: a key that is renamed, moved or reworded fails here.
-// The six keys of « Ce n'était pas moi » are born frozen with RUJ-01b (§2): 274.
+// The six keys of « Ce n'était pas moi » are born frozen with RUJ-01b (§2): 274; the hat of C62 with RUJ-05 (§7): 275.
 // The selection is fixed: it is read from tests/fixtures/frozen-keys-ruj.json, never recomputed nor written by a test.
 // A text built by a function is rendered with the arguments `{0}`, `{1}`… A replacement or a birth granted by the
 // security model is written in the file by the line that makes it. French alone (D36). No browser.
@@ -44,8 +44,8 @@ function frozenKeyDifferences(
 }
 
 describe("RUJ-T1: the regulatory keys of the backoffice keep their opening value (RU-30)", () => {
-  it("holds 274 keys", () => {
-    expect(Object.keys(SNAPSHOT)).toHaveLength(274);
+  it("holds 275 keys", () => {
+    expect(Object.keys(SNAPSHOT)).toHaveLength(275);
   });
 
   it("finds each of them at its path, word for word", () => {

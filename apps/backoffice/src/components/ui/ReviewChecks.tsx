@@ -5,6 +5,7 @@ import {
   CHECK_META_CLASSES,
   CHECK_NEAR_CLASSES,
   CHECK_REASONS_CLASSES,
+  CHECK_REASONS_TITLE_CLASSES,
   CHECK_ROW_CLASSES,
   CHECK_VALUE_CLASSES,
   CHECKS_CLASSES,
@@ -24,6 +25,10 @@ export type ReviewCheck = {
   reasons: readonly string[];
   /** What to set beside it: « À rapprocher : thèmes recherchés « … » et la présentation ci-dessus. ». */
   near?: string;
+  /** The name of its questions when it is not the list's: « Motif possible » for one (RUJ-05, P E05-Q16). */
+  reasonsLabel?: string;
+  /** Other marks under the label, already drawn by the screen: the layer, « modifié après examen » (RUJ-05). */
+  badges?: ReactNode;
 };
 
 export type ReviewChecksProps = {
@@ -51,6 +56,7 @@ export function ReviewChecks({ items, labels }: ReviewChecksProps) {
             {item.changed === undefined ? null : (
               <StatusBadge tone="info">{labels.changed}</StatusBadge>
             )}
+            {item.badges}
           </p>
           <div className={CHECK_VALUE_CLASSES}>
             <div>{item.value}</div>
@@ -67,11 +73,16 @@ export function ReviewChecks({ items, labels }: ReviewChecksProps) {
             )}
           </div>
           {item.reasons.length === 0 ? null : (
-            <ul aria-label={labels.reasons} className={CHECK_REASONS_CLASSES}>
-              {item.reasons.map((reason) => (
-                <li key={reason}>{reason}</li>
-              ))}
-            </ul>
+            <div className={CHECK_REASONS_CLASSES}>
+              <p aria-hidden="true" className={CHECK_REASONS_TITLE_CLASSES}>
+                {item.reasonsLabel ?? labels.reasons}
+              </p>
+              <ul aria-label={item.reasonsLabel ?? labels.reasons}>
+                {item.reasons.map((reason) => (
+                  <li key={reason}>{reason}</li>
+                ))}
+              </ul>
+            </div>
           )}
         </li>
       ))}

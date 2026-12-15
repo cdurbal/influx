@@ -76,13 +76,18 @@ const CALLED_MODULES: readonly string[] = [
   "FiltersDialog",
   "IdentifiedView",
   "InnerPanel",
+  "LayerBadge",
+  "LogoPlate",
   "Notice",
   "PageHeader",
   "Pager",
   "PhotoCard",
   "PropertyList",
+  "ReviewChecks",
   "Section",
   "SmallScreenGuard",
+  "StatusBadge",
+  "Timeline",
 ];
 
 /** The modules no screen imports yet: the folder and the state board alone import them. */
@@ -115,30 +120,13 @@ const SCREEN = (name: string): string => `src/components/${name}`;
 const DECISION_SCREENS = ["ClaimedEntryFrame.tsx"].map(SCREEN);
 
 /**
- * The copies of screen in reprieve of the backoffice (RUJ): the decision frames, the chaining of entries and the lists
- * of keys a screen draws itself, until the commit that migrates each removes its entry.
+ * The copies of screen in reprieve of the backoffice (RUJ): the decision frames, until the commit that migrates each
+ * removes its entry (RUJ-05 removed the chaining of entries and the lists of keys a screen drew itself).
  */
 export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
   {
     name: "a decision frame (<DecisionLayout>)",
     pattern: /<DecisionLayout\b/,
     files: [...DECISION_SCREENS, "src/app/state-board/decision.board.tsx"],
-  },
-  {
-    name: "the chaining of entries",
-    pattern: /ChainBanner|stashChainNotice|chainNoticeFor/,
-    files: [
-      ...DECISION_SCREENS,
-      ...[
-        "ReviewBanners.tsx",
-        "queue-review-view.ts",
-        "use-claimed-entry.ts",
-      ].map(SCREEN),
-    ],
-  },
-  {
-    name: "a list of keys of its own",
-    pattern: /aria-controls="[a-z]+-shortcuts"/,
-    files: [...DECISION_SCREENS],
   },
 ];

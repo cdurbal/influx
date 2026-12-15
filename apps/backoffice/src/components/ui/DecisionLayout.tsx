@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { FlagIcon } from "@/components/ui/icons";
 import {
   DECISION_ACTIONS_CLASSES,
+  DECISION_TITLE_ROW_CLASSES,
   DECISION_DOSSIER_CLASSES,
   DECISION_FACTS_CLASSES,
   DECISION_FLAG_CLASSES,
@@ -22,23 +23,23 @@ export const DECISION_PANEL_ID = "decision-panel";
 export type DecisionDue = { text: string; at: string; overdue: boolean };
 
 export type DecisionLayoutProps = {
-  /** The confirmation of the chain (17b §2.6): first, above the new entry. */
-  chain?: ReactNode;
   /** The title of the entry, already translated. */
   title: string;
-  /** The mark of the logged opening (▮), drawn and hidden from assistive technology… */
-  mark: string;
+  /** The mark of the logged opening (▮), drawn and hidden from assistive technology; absent, it is read only (RUJ B §4)… */
+  mark?: string;
   /** …and said instead, already translated and parenthesized: « (consultation enregistrée) ». */
   markLabel: string;
   /** The line of facts: what the entry is and since when. */
-  subtitle: string;
+  subtitle?: string;
+  /** RUJ-05 (E05.1-S05): the one line of facts the screen composes, in place of `subtitle` and `due`. */
+  facts?: ReactNode;
   /** The deadline, when the entry is still open. */
   due?: DecisionDue | null;
   /** What separates the facts of the line: « · ». */
   separator: string;
-  /** « Consultation enregistrée : ⟨nom⟩, ⟨instant⟩. » (17b §2.5, point 5). */
-  logged: string;
-  /** The row of actions of the head: back to the list, give the hand back, lift the claim (17b §2.5). */
+  /** « Consultation enregistrée : ⟨nom⟩, ⟨instant⟩. » (17b §2.5, point 5); absent where a hat of C62 says it. */
+  logged?: string;
+  /** The actions of the head, on the right of the title: give the hand back, lift the claim, the record (E05.1-S03, S04). */
   actions: ReactNode;
   /** The column: a `DecisionPanel`. */
   panel: ReactNode;
@@ -52,6 +53,8 @@ export type DecisionLayoutProps = {
   skipLabel?: string;
   /** The id of the column, unique on the page: `decision-panel` unless a page draws several frames. */
   panelId?: string;
+  /** The id of the h2 of the column, when it has one: the column is then a section it names (U-T5). */
+  panelLabelledBy?: string;
 };
 
 /**
@@ -60,11 +63,11 @@ export type DecisionLayoutProps = {
  * deadline, the journal and the two decisions are the screen's (17b §2.4 to §2.6).
  */
 export function DecisionLayout({
-  chain,
   title,
   mark,
   markLabel,
   subtitle,
+  facts,
   due = null,
   separator,
   logged,
@@ -73,55 +76,76 @@ export function DecisionLayout({
   dossier,
   skipLabel,
   panelId = DECISION_PANEL_ID,
+  panelLabelledBy,
 }: DecisionLayoutProps) {
   const issuesInPanel = skipLabel !== undefined;
-  const column = (
-    <div
-      id={panelId}
-      data-decision-panel=""
-      tabIndex={issuesInPanel ? -1 : undefined}
-      className={DECISION_PANEL_CLASSES}
-    >
-      {panel}
-    </div>
-  );
+  const column =
+    panelLabelledBy === undefined ? (
+      <div
+        id={panelId}
+        data-decision-panel=""
+        tabIndex={issuesInPanel ? -1 : undefined}
+        className={DECISION_PANEL_CLASSES}
+      >
+        {panel}
+      </div>
+    ) : (
+      <section
+        id={panelId}
+        aria-labelledby={panelLabelledBy}
+        data-decision-panel=""
+        tabIndex={issuesInPanel ? -1 : undefined}
+        className={DECISION_PANEL_CLASSES}
+      >
+        {panel}
+      </section>
+    );
   return (
     <div data-decision-layout="" className={DECISION_LAYOUT_CLASSES}>
       <div data-decision-head="" className={DECISION_HEAD_CLASSES}>
-        {chain}
-        <h1 className={DECISION_TITLE_CLASSES}>
-          {title}
-          <span aria-hidden="true"> {mark}</span>
-          <span className="sr-only"> {markLabel}</span>
-        </h1>
-        <p className={DECISION_FACTS_CLASSES}>
-          {subtitle}
-          {due === null ? null : (
-            <span className="tabular-nums">
-              {separator}
-              {due.overdue ? (
-                <span className={DECISION_OVERDUE_CLASSES}>
-                  <FlagIcon
-                    aria-hidden="true"
-                    className={DECISION_FLAG_CLASSES}
-                  />
-                  {due.text}
-                </span>
-              ) : (
-                <span>{due.text}</span>
-              )}
-              {separator}
-              {due.at}
-            </span>
-          )}
-        </p>
+        <div className={DECISION_TITLE_ROW_CLASSES}>
+          <h1 className={DECISION_TITLE_CLASSES}>
+            {title}
+            {mark === undefined ? null : (
+              <span aria-hidden="true"> {mark}</span>
+            )}
+            <span className="sr-only"> {markLabel}</span>
+          </h1>
+          <div className={DECISION_ACTIONS_CLASSES}>{actions}</div>
+        </div>
+        {facts === undefined ? (
+          <p className={DECISION_FACTS_CLASSES}>
+            {subtitle}
+            {due === null ? null : (
+              <span className="tabular-nums">
+                {separator}
+                {due.overdue ? (
+                  <span className={DECISION_OVERDUE_CLASSES}>
+                    <FlagIcon
+                      aria-hidden="true"
+                      className={DECISION_FLAG_CLASSES}
+                    />
+                    {due.text}
+                  </span>
+                ) : (
+                  <span>{due.text}</span>
+                )}
+                {separator}
+                {due.at}
+              </span>
+            )}
+          </p>
+        ) : (
+          facts
+        )}
         {issuesInPanel ? (
           <a href={`#${panelId}`} className={DECISION_SKIP_CLASSES}>
             {skipLabel}
           </a>
         ) : null}
-        <p className={DECISION_LOGGED_CLASSES}>{logged}</p>
-        <div className={DECISION_ACTIONS_CLASSES}>{actions}</div>
+        {logged === undefined ? null : (
+          <p className={DECISION_LOGGED_CLASSES}>{logged}</p>
+        )}
       </div>
       <div className={DECISION_GRID_CLASSES}>
         {issuesInPanel ? null : column}

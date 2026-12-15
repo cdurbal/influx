@@ -19,13 +19,13 @@ import {
   revisionRows,
 } from "../src/components/queue-review-facts";
 import {
-  chainNoticeFor,
   claimBanner,
   clockOffset,
   closedLines,
   decisionNotice,
   EMPTY_DRAFT,
   expiryOf,
+  headFacts,
   messagePreview,
   modeOf,
   openFailure,
@@ -34,10 +34,20 @@ import {
   refusalOf,
   rejectCheck,
   isShowShortcut,
+  reviewReleaseStepOf,
   reviewShortcutOf,
-  stashChainNotice,
   withClaimExpiry,
 } from "../src/components/queue-review-view";
+import {
+  accountLine,
+  checkRows,
+  conditionsBlock,
+  contactProps,
+  historyItems,
+  knowBlock,
+  questionsOf,
+} from "../src/components/decision-summary";
+import { formatTime } from "../src/components/view-model";
 import { messages } from "../src/messages/fr";
 
 const t = messages.queueReview;
@@ -519,25 +529,18 @@ describe("the key that shows a visual (L2GU-21)", () => {
 
 describe("the exit (17b §2.6)", () => {
   it("writes what was decided, with the reason of a refusal and the mark of a late decision", () => {
-    expect(decisionNotice("published", "Maison Test", null, false)).toEqual([
-      t.decision.publishedNotice("Maison Test"),
-    ]);
+    expect(
+      decisionNotice("published", "Maison Test", null, false, AS_OF),
+    ).toEqual([t.decision.publishedNotice(formatTime(AS_OF))]);
     const lines = decisionNotice(
       "rejected",
       "Maison Test",
       "duplicate_brand",
       true,
+      AS_OF,
     );
     expect(lines[0]).toContain("doublon d’une marque déjà inscrite");
     expect(lines[1]).toBe(t.decision.lateMark);
-  });
-
-  it("keeps the confirmation for the next entry only, and lets it go", () => {
-    stashChainNotice({ forEntry: ME, decidedEntry: OTHER, lines: ["ok"] });
-    expect(chainNoticeFor(ME)?.decidedEntry).toBe(OTHER);
-    expect(chainNoticeFor(OTHER)).toBeNull();
-    stashChainNotice(null);
-    expect(chainNoticeFor(ME)).toBeNull();
   });
 });
 
@@ -691,5 +694,152 @@ describe("what the agent reads (06 RG9, RG19; L2BS-1)", () => {
     expect(after.labels).toEqual([t.facts.presentation]);
     expect(after.keys.has("presentation")).toBe(true);
     expect(after.keys.has("brandName")).toBe(false);
+  });
+});
+
+// RUJ-05 (E05.1-T03, T07; proto-bo-decision.html; jalons/ruj/modele-po.md §3, §4, §6): the head, « À savoir »,
+// « À contrôler », the conditions, the account, the contact and the events, worded from what the opening serves.
+describe("RUJ-05 the decision on a brand profile, block by block", () => {
+  const REVISED: OpenEntryResponse["revisions"] = [
+    {
+      id: ME,
+      fieldCode: "advertiser.tagline",
+      submittedAt: AS_OF,
+      validated: { kind: "text", text: null },
+      proposed: { kind: "text", text: "Une phrase." },
+    },
+    {
+      id: OTHER,
+      fieldCode: "advertiser.website_domain",
+      submittedAt: AS_OF,
+      validated: { kind: "text", text: "a.example" },
+      proposed: { kind: "text", text: "b.example" },
+    },
+  ];
+
+  it("writes the facts of the head: the kind, the filing, the deadline, the lateness once and who holds it", () => {
+    const facts = headFacts(view()).map((fact) => fact.text);
+    expect(facts[0]).toBe(t.head.kinds.submission);
+    expect(facts[1]).toMatch(/^· déposée le \d{2}\/\d{2} à /);
+    expect(facts[2]).toBe(`· ${t.head.due(formatTime(minutes(120)))}`);
+    expect(facts[3]).toBe(`· ${t.head.byMe(formatTime(minutes(-5)))}`);
+    const late = headFacts(view({ overdue: true }));
+    expect(late.filter((fact) => fact.late === true)).toHaveLength(1);
+    expect(late.find((fact) => fact.late === true)?.text).toMatch(
+      /^Hors délai depuis /,
+    );
+    const read = headFacts(
+      view({
+        outcome: "read_only",
+        token: null,
+        claim: {
+          holder: { accountId: OTHER, displayName: "Marie" },
+          heldByCaller: false,
+        },
+      }),
+    ).map((fact) => fact.text);
+    expect(read.at(-1)).toBe(
+      `· ${t.banner.byOther("Marie", formatTime(minutes(-5)))}`,
+    );
+    const closed = headFacts(view({ state: "published", token: null }));
+    expect(closed.some((fact) => fact.text.includes("échéance"))).toBe(false);
+  });
+
+  it("says a first submission, or the fields a revision changes joined by « et »", () => {
+    expect(knowBlock(view()).kind).toBe(t.know.submission);
+    expect(knowBlock(view({ revisions: REVISED })).kind).toBe(
+      t.know.revision(2, "l’accroche et le site web"),
+    );
+  });
+
+  it("checks the name, the logo, the presentation and the sector, with the questions served only, never « Autre »", () => {
+    const rows = checkRows(view(), null);
+    expect(rows.map((row) => row.field)).toEqual([
+      "advertiser.brand_name",
+      "advertiser.logo",
+      "advertiser.presentation",
+      "advertiser.primary_sector",
+    ]);
+    const presentation = rows[2];
+    expect(presentation?.meta).toContain("12 caractères · langue du compte");
+    expect(presentation?.questions).toEqual([
+      t.check.questions.presentation_insufficient,
+    ]);
+    expect(rows[0]?.questions).toEqual([]);
+    expect(rows[1]?.logo).toEqual({ id: ME, state: "active" });
+    expect(rows[3]?.near).toMatch(/^À rapprocher : thèmes recherchés « /);
+    expect(rows.every((row) => !row.changed && row.before === null)).toBe(true);
+    expect(questionsOf("advertiser.contact_role", REASONS)).toEqual([]);
+  });
+
+  it("adds a revised tagline and website among the checks, the website internal and out of the conditions", () => {
+    const rows = checkRows(view({ revisions: REVISED }), null);
+    const tagline = rows.find((row) => row.field === "advertiser.tagline");
+    expect(tagline).toMatchObject({
+      value: "Une phrase.",
+      changed: true,
+      before: t.written.emptyValue,
+    });
+    expect(
+      rows.find((row) => row.field === "advertiser.website_domain"),
+    ).toMatchObject({
+      value: "b.example",
+      before: "a.example",
+      internal: true,
+    });
+    expect(
+      conditionsBlock(view({ revisions: REVISED }), null).props.map(
+        (prop) => prop.key,
+      ),
+    ).toEqual(["companySize"]);
+  });
+
+  it("names what is not filled on one line, and keeps the website internal among the conditions", () => {
+    const { props, unset } = conditionsBlock(view(), null);
+    expect(props.map((prop) => [prop.key, prop.internal])).toEqual([
+      ["companySize", false],
+      ["websiteDomain", true],
+    ]);
+    expect(unset).toBe(
+      t.unsetList(
+        "secteurs secondaires, exclusivité, rythme de collaboration, contreparties non monétaires, droits d’usage",
+      ),
+    );
+  });
+
+  it("writes the account on one line, the contact lines served only, and the events oldest first", () => {
+    const line = accountLine(view());
+    expect(line).toContain(t.account.completeness(80));
+    expect(line).toContain("fonction de l’interlocuteur : ");
+    expect(
+      accountLine(
+        view({
+          revisions: [
+            ...REVISED,
+            { ...REVISED[0]!, fieldCode: "advertiser.contact_role" },
+          ],
+        }),
+      ),
+    ).not.toContain("fonction de l’interlocuteur");
+    expect(contactProps(view().profile.contact)).toEqual([
+      { key: "firstName", label: t.contact.firstName, value: "Contact" },
+    ]);
+    expect(historyItems(view()).map((item) => item.text)).toEqual([
+      t.history.filed,
+      t.history.taken("Lou"),
+    ]);
+  });
+
+  it("asks before giving the entry back only when something was typed", () => {
+    expect(reviewReleaseStepOf(EMPTY_DRAFT)).toBe("release");
+    expect(reviewReleaseStepOf({ ...EMPTY_DRAFT, internalComment: "  " })).toBe(
+      "release",
+    );
+    expect(reviewReleaseStepOf({ ...EMPTY_DRAFT, internalComment: "vu" })).toBe(
+      "confirm",
+    );
+    expect(reviewReleaseStepOf({ ...EMPTY_DRAFT, reasonCode: "other" })).toBe(
+      "confirm",
+    );
   });
 });

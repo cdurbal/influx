@@ -6,14 +6,22 @@ import { cn } from "@/components/ui/class-names";
 
 export const DECISION_LAYOUT_CLASSES = "flex flex-col gap-5";
 
-/** The head: the confirmation of the chain, the `h1`, the line of facts, the logged line, the actions. */
-export const DECISION_HEAD_CLASSES = "flex flex-col gap-3";
+/** The head: the `h1` and its actions, the line of facts, « Aller à la décision », the logged line. */
+export const DECISION_HEAD_CLASSES = "flex flex-col gap-2";
+
+/** The `h1` on the left, its actions on the right (E05.1-S02 to S04), wrapping under it when narrow. */
+export const DECISION_TITLE_ROW_CLASSES =
+  "flex flex-wrap items-center justify-between gap-3";
 
 export const DECISION_TITLE_CLASSES = cn(
   "font-display text-title-page font-extrabold tracking-heading text-text-primary",
 );
 
 export const DECISION_FACTS_CLASSES = "text-md text-text-secondary";
+
+/** RUJ-05 (E05.1-S05): the facts a screen composes, one line that wraps, 4 × 12 px between them. */
+export const DECISION_FACT_LINE_CLASSES =
+  "flex flex-wrap items-center gap-x-3 gap-y-1 text-md text-text-secondary";
 
 /** Past the deadline: a flag and the words, in the colour of lateness, never the colour alone. */
 export const DECISION_OVERDUE_CLASSES =
@@ -23,7 +31,7 @@ export const DECISION_FLAG_CLASSES = "size-(--size-icon-sm) shrink-0";
 
 export const DECISION_LOGGED_CLASSES = "text-sm text-text-secondary";
 
-export const DECISION_ACTIONS_CLASSES = "flex flex-wrap items-center gap-3";
+export const DECISION_ACTIONS_CLASSES = "flex flex-wrap items-center gap-2";
 
 /** Below 1 024 px only, when the column carries the issues: 44 px high, hidden from `lg` by the CSS alone. */
 export const DECISION_SKIP_CLASSES = cn(

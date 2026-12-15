@@ -16,7 +16,6 @@ import {
 } from "@influx/contracts/backoffice-queues";
 import { useEffect, useId, useRef } from "react";
 import { messages } from "@/messages/fr";
-import { SECTION_CLASSES, BLOCK_TITLE } from "./bo-classes";
 import { ErrorNotice } from "./ErrorNotice";
 import { Button } from "./ui/Button";
 import { ChoiceGroup } from "./ui/ChoiceGroup";
@@ -32,6 +31,11 @@ import {
 const t = messages.queueReview.decision;
 
 export type PickerProblem = { field: FieldProblem | null; text: string };
+
+/** « Ce que la marque pourra faire : … », one text node (E05.1-S34). */
+function nextStepLine(nextStep: string): string {
+  return `${t.nextStep} ${nextStep}`;
+}
 
 export function BoReasonPicker({
   reasons,
@@ -50,7 +54,7 @@ export function BoReasonPicker({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
-  const titleId = useId();
+  const messageId = useId();
   const messageIds = useFieldIds();
   const panel = useRef<HTMLFormElement>(null);
 
@@ -90,37 +94,25 @@ export function BoReasonPicker({
     <form
       ref={panel}
       noValidate
-      aria-labelledby={titleId}
+      aria-label={t.reasonTitle}
       onSubmit={(event) => {
         event.preventDefault();
         if (!busy) {
           onConfirm();
         }
       }}
-      className={SECTION_CLASSES}
+      className="flex flex-col gap-3"
     >
-      <h3 id={titleId} className={BLOCK_TITLE}>
-        {t.reasonTitle}
-      </h3>
       <ChoiceGroup
         type="radio"
         name="rejection-reason"
         label={t.reasonLegend}
         value={draft.reasonCode}
         error={reasonProblem?.text ?? null}
+        dense
         options={reasons.map((reason) => ({
           code: reason.code,
           label: t.reasonLabels[reason.code],
-          // Every row has a note, empty but for the reason picked: a row that gained one would be
-          // drawn anew, and the radio holding the keyboard with it.
-          help:
-            reason === picked && preview !== null
-              ? [
-                  t.messageToBrand,
-                  ...preview.paragraphs,
-                  `${t.nextStep} ${preview.nextStep}`,
-                ].join("\n")
-              : "",
         }))}
         onChange={(code) =>
           onChange({
@@ -130,6 +122,29 @@ export function BoReasonPicker({
           })
         }
       />
+
+      {/* RUJ-05 (E05.1-S34): one message, under the list, the one the API serves with the reason picked */}
+      <div
+        id={messageId}
+        aria-live="polite"
+        className="flex flex-col gap-1 text-sm text-text-secondary"
+      >
+        {preview === null ? (
+          <p>{t.messageInvite}</p>
+        ) : (
+          <>
+            <p className="font-semibold text-text-primary">
+              {t.messageToBrand}
+            </p>
+            {preview.paragraphs.map((paragraph) => (
+              <p key={paragraph} className="whitespace-pre-wrap">
+                {paragraph}
+              </p>
+            ))}
+            <p>{nextStepLine(preview.nextStep)}</p>
+          </>
+        )}
+      </div>
 
       {picked?.requiresMemberMessage === true ? (
         <Field
@@ -170,11 +185,11 @@ export function BoReasonPicker({
       {otherProblem === null ? null : (
         <ErrorNotice>{otherProblem.text}</ErrorNotice>
       )}
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" busy={busy} busyLabel={t.busy}>
           {t.reasonConfirm}
         </Button>
-        <Button variant="secondary" onClick={onCancel}>
+        <Button variant="text" onClick={onCancel}>
           {t.cancel}
         </Button>
       </div>

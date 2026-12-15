@@ -1989,8 +1989,99 @@ export const messages = {
    * what the brand receives, RG66).
    */
   queueReview: {
-    title: (brand: string) => `Profil marque — ${brand}`,
     markerLabel: "consultation enregistrée",
+    /** RUJ-05 (E05.1-S04): the record of the account, a logged read said before the click. */
+    record: "Fiche du compte",
+    recordMark: "lecture enregistrée",
+    /** RUJ-05 (E05.1-S05): the one line of facts under the title. */
+    head: {
+      kinds: {
+        submission: "Première soumission",
+        revision: "Modification d’un profil publié",
+      },
+      filed: (at: string) => `déposée le ${at}`,
+      due: (at: string) => `échéance ${at}`,
+      late: (since: string) => `Hors délai depuis ${since}`,
+      byMe: (time: string) => `prise en charge par vous à ${time}`,
+      dayAt: (day: string, time: string) => `${day} à ${time}`,
+    },
+    skip: "Aller à la décision",
+    /** RUJ-05 (E05.1-S07 to S09; P §6): what the agent knows before reading. */
+    know: {
+      submission:
+        "Première soumission : tout le profil est à examiner, aucune version validée n’existe encore.",
+      revision: (count: number, fields: string) =>
+        count === 1
+          ? `Modification d’un profil publié : 1 champ modifié, ${fields}. Le reste est déjà validé.`
+          : `Modification d’un profil publié : ${count} champs modifiés, ${fields}. Le reste est déjà validé.`,
+      and: " et ",
+      fields: {
+        "advertiser.brand_name": "le nom commercial",
+        "advertiser.logo": "le logo",
+        "advertiser.presentation": "la présentation",
+        "advertiser.tagline": "l’accroche",
+        "advertiser.website_domain": "le site web",
+        "advertiser.contact_role": "la fonction de l’interlocuteur",
+        "advertiser.primary_sector": "le secteur principal",
+      },
+    },
+    /** RUJ-05 (E05.1-S10 to S20; P E05-Q07, E05-Q16): the checks, their questions, never a verdict. */
+    check: {
+      lead: "Ce que les créateurs liront si vous publiez. À droite, les motifs de refus que chaque élément peut appeler : des questions, jamais un verdict.",
+      labels: {
+        brandName: "Nom commercial",
+        logo: "Logo",
+        tagline: "Accroche",
+        presentation: "Présentation",
+        primarySector: "Secteur principal",
+        websiteDomain: "Site web",
+        contactRole: "Fonction de l’interlocuteur",
+      },
+      changed: "Modifié",
+      before: "Avant :",
+      reasonsOne: "Motif possible",
+      reasonsMany: "Motifs possibles",
+      noLogo: "Aucun logo déposé",
+      length: (count: number, language: string) =>
+        `${count} ${count === 1 ? "caractère" : "caractères"} · langue du compte : ${language}`,
+      secondary: (sectors: string) => `Secteurs secondaires : ${sectors}`,
+      near: (topics: string) =>
+        `À rapprocher : thèmes recherchés « ${topics} » et la présentation ci-dessus.`,
+      questions: {
+        misleading_brand_name: "Nom commercial trompeur ?",
+        duplicate_brand: "Doublon d’une marque inscrite ?",
+        logo_non_compliant: "Logo non conforme ?",
+        contact_in_public_field: "Coordonnée directe ?",
+        illicit_content: "Contenu illicite ?",
+        presentation_insufficient:
+          "Présentation trop courte ou incompréhensible ?",
+        sector_inconsistent: "Secteur manifestement incohérent ?",
+      },
+    },
+    layers: { public: "public", internal: "interne" },
+    /** RUJ-05 (E05.1-S23, S24). */
+    unsetList: (fields: string) => `Non renseignés : ${fields}.`,
+    account: {
+      language: (language: string) => `compte en ${language}`,
+      owner: (name: string) => `responsable : ${name}`,
+      contactRole: (role: string) => `fonction de l’interlocuteur : ${role}`,
+      completeness: (percent: number) => `profil complet à ${percent} %`,
+    },
+    /** RUJ-05 (E05.1-S26; P §6): the events the opening serves, and none other (E05-Q08). */
+    history: {
+      events: (count: number) =>
+        count === 1 ? "1 événement" : `${count} événements`,
+      filed: "Déposée par la marque",
+      taken: (name: string | null) =>
+        name === null ? "Prise en charge" : `Prise en charge par ${name}`,
+      lifted: (name: string | null) =>
+        name === null ? "Verrou levé" : `Verrou levé par ${name}`,
+      published: (name: string | null) =>
+        name === null ? "Publié" : `Publié par ${name}`,
+      rejected: (name: string | null) =>
+        name === null ? "Refusé" : `Refusé par ${name}`,
+      withdrawn: "Retirée de la file",
+    },
     mark: "▮",
     separator: " · ",
     keyReleaseHint: "‹l›",
@@ -2052,12 +2143,15 @@ export const messages = {
     modifiedAfterLine: (fields: string) =>
       `Modifié après votre première lecture : ${fields}.`,
     sections: {
-      brand: "La marque",
       written: "Ce qui a été écrit",
-      alerts: "Alertes",
+      know: "À savoir",
+      check: "À contrôler",
+      look: "Ce qu’elle recherche",
+      conditions: "Entreprise et conditions",
+      account: "Compte",
+      history: "Historique de l’entrée",
       contact: "Interlocuteur de la marque",
       decision: "Décision",
-      logos: "Logo",
     },
     facts: {
       brandName: "Nom de la marque",
@@ -2171,22 +2265,43 @@ export const messages = {
       },
     },
     contact: {
-      lead: "Visible des agents INFLUXX seuls, jamais d’une marque ni d’un créateur (D45, D46) : l’ouverture de cet écran est enregistrée.",
+      // RUJ-S §1: replaced (E05-Q14), the logged read is said by the hat
+      lead: "Visible des agents INFLUXX seuls, jamais d’une marque ni d’un créateur.",
+      /** RUJ-S §1, §7: born frozen with RUJ-05, the hat of C62 with the served hour of the opening. */
+      hat: (time: string) => `Vue identifiée · lecture enregistrée à ${time}`,
+      label: "Vue identifiée",
+      mark: "donnée identifiée",
       firstName: "Prénom",
       email: "Adresse e-mail",
       phone: "Téléphone",
       url: "Lien",
     },
     decision: {
-      lead: "Deux issues : publier, ou refuser avec un motif. La décision porte sur la version affichée ici.",
+      lead: "Deux issues : publier, ou refuser avec un motif. La décision porte sur la version affichée.",
       readOnly:
         "Lecture seule : la décision appartient à la personne qui a pris l’entrée en charge.",
       publish: "Valider",
       reject: "Refuser avec motif",
-      release: "Je rends la main",
-      comment: "Commentaire interne (facultatif, 1 000 caractères au plus)",
+      release: "Rendre la main",
+      comment: "Commentaire interne (facultatif)",
       commentHelp:
         "Visible des seuls agents INFLUXX : jamais de la marque, ni dans l’e-mail.",
+      commentCount: (count: string) => `${count} / 1 000 caractères`,
+      messageInvite:
+        "Message envoyé à la marque : choisissez un motif pour le voir.",
+      /** RUJ-05 (E05.1-S31): the reminder of the keys, under the issues. */
+      keysLine: [
+        ["v", "valider"],
+        ["r", "refuser"],
+        ["l", "rendre la main"],
+        ["Échap", "annuler sans perdre la saisie"],
+      ],
+      /** RUJ-05 (E05.1-S38): giving the entry back drops what was typed: asked first. */
+      releaseTitle: "Rendre la main et revenir à la file ?",
+      releaseLead:
+        "Votre commentaire interne sera perdu. L’entrée redevient libre pour vos collègues.",
+      releaseConfirm: "Rendre la main",
+      releaseKeep: "Garder la main",
       commentTooLong: "Le commentaire dépasse 1 000 caractères.",
       busy: "Enregistrement…",
       publishTitle: "Publier ce profil ?",
@@ -2197,7 +2312,8 @@ export const messages = {
           ? "Une modification en attente sera appliquée."
           : `${count} modifications en attente seront appliquées.`,
       publishConfirm: "Confirmer la publication",
-      publishCommentRecap: "Commentaire interne joint :",
+      publishCommentRecap: (comment: string) =>
+        `Commentaire interne joint : « ${comment} »`,
       cancel: "Annuler",
       reasonTitle: "Refuser ce profil",
       reasonLegend: "Motif du refus (liste fermée)",
@@ -2237,18 +2353,11 @@ export const messages = {
         "Le commentaire interne est refusé : 1 000 caractères au plus.",
       rejectedNotice: (brand: string, reason: string) =>
         `Profil de ${brand} refusé — ${reason}. La marque en est informée par e-mail.`,
-      publishedNotice: (brand: string) =>
-        `Profil de ${brand} publié. La marque en est informée par e-mail.`,
+      // RUJ-S §1: replaced (E05.1-S39), the hour of the decision in place of the name in the title
+      publishedNotice: (time: string) =>
+        `Profil publié à ${time}. La marque est prévenue par e-mail.`,
       lateMark:
         "Décision prise après l’échéance : elle est marquée comme telle.",
-    },
-    chain: {
-      seeEntry: "Voir l’entrée",
-      cancel: "Annuler l’enchaînement et revenir à la liste",
-      close: "Fermer ce message",
-      empty:
-        "La file est vide : aucune autre entrée ne vous attend pour l’instant.",
-      emptyBack: "Revenir à la file",
     },
     force: {
       button: "Lever le verrou",
@@ -2275,16 +2384,15 @@ export const messages = {
       message: "Message reçu par la marque :",
       comment: "Commentaire interne :",
     },
+    /** RUJ-05 (E05.1-S41): the rows of the one list of the shell, as drawn. */
     shortcuts: {
-      title: "Raccourcis de l’écran de décision",
-      button: "Touches de l’écran",
-      keys: "‹v› valider (récapitulatif) · ‹r› refuser avec motif · ‹l› rendre la main · ‹Échap› fermer sans perdre la saisie · ‹?› raccourcis",
-      publish:
-        "ouvrir le récapitulatif de la publication (ne publie jamais seul)",
-      reject: "ouvrir le choix du motif (ne refuse jamais seul)",
-      release: "rendre la main et revenir à la file",
-      escape: "fermer le panneau en cours, sans perdre la saisie",
-      help: "afficher ou masquer ce rappel",
+      publish: "Valider (ouvre le récapitulatif)",
+      reject: "Ouvrir le choix du motif (ne refuse jamais seul)",
+      release: "Rendre la main et revenir à la file",
+      confirm: "Confirmer depuis le commentaire",
+      escape: "Fermer sans perdre la saisie",
+      ctrl: "Ctrl",
+      enter: "Entrée",
     },
   },
   /**
@@ -2991,14 +3099,24 @@ export const messages = {
         "Le compte de la marque n’est pas actif : aucune campagne ne peut lui être ouverte. Rien n’a été créé.",
     },
     shortcuts: {
-      title: "Raccourcis de l’écran de décision",
-      button: "Touches de l’écran",
+      // RUJ-05 (B §1): the one list of the shell, titled for a decision; the screen declares its rows
+      title: "Raccourcis de la décision",
       release:
         "rendre la main et revenir à la file (une confirmation d’abord si une saisie est en cours)",
       escape: "fermer le panneau en cours, sans perdre la saisie",
       help: "afficher ou masquer ce rappel",
     },
     late: "La décision est marquée tardive : le délai était dépassé.",
+    /** RUJ-05 (B §1): the last step of the breadcrumb and the title of an entry the API names not. */
+    unnamed: "Entrée sans nom",
+    /** RUJ-05 (E05.1-S39, S40; E05-Q02): after a decision, nothing opens by itself; the next entry is a gesture. */
+    done: {
+      next: (label: string) => `Entrée suivante : ${label}`,
+      nextUnnamed: "Entrée suivante",
+      nextAnnounce: (label: string) => `Entrée suivante proposée : ${label}.`,
+      back: "Revenir à la file",
+      last: "La file est vide : aucune autre entrée ne vous attend pour l’instant.",
+    },
   },
   disputeReview: {
     title: (kind: string, network: string, level: string) =>
