@@ -147,6 +147,9 @@ const SHORTLIST_SUMMARY_DOORS = [
   "search.update_shortlist(uuid,text,uuid)",
 ] as const;
 
+/** D110 (0350): the read of the audience in share bands of the served lines, the profile door's alone. */
+const PROFILE_LINE_AUDIENCES = "profiles.creator_line_audiences(uuid)";
+
 /** The relations of layer A the engine of the search reaches, and the refused sectors (E6). */
 const ENGINE_RELATIONS = [
   "profiles.creator_formats",
@@ -182,7 +185,8 @@ const CARD_RELATIONS = [
  * alone. From 0336 (RUD-06, S-5): the creation, the listing and the update of a list serve its
  * summary, whose thumbnails come from the card: they reach the card as the reading does, layer A
  * alone (checkedExceptions). From 0338 (RUD-08, S-4): the request to the team resolves the creators of a
- * joined list through the engine, layer A alone, as the shortlist doors that check an alias.
+ * joined list through the engine, layer A alone, as the shortlist doors that check an alias. From 0351
+ * (D110, B3): the door of the profile also reaches profiles.creator_line_audiences, layer A alone.
  */
 const ADVERTISER_EXCEPTIONS: readonly Couple[] = checkedExceptions([
   ...CARD_RELATIONS.map((relation) => ({
@@ -193,6 +197,9 @@ const ADVERTISER_EXCEPTIONS: readonly Couple[] = checkedExceptions([
     object: CREATOR_PROFILE_DOOR,
     relation,
   })),
+  // D110 (0351, B3): the door of the profile alone reads the audience in share bands of the lines its card
+  // serves, through profiles.creator_line_audiences (layer A: creator_layer_a() joined to the public lines)
+  { object: CREATOR_PROFILE_DOOR, relation: PROFILE_LINE_AUDIENCES },
   ...ENGINE_RELATIONS.map((relation) => ({
     object: CREATOR_VISUAL_DOOR,
     relation,

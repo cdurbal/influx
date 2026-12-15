@@ -4,7 +4,7 @@
 // answer is checked WHOLE and strict before anything is chosen from it:
 // - the creator of the profile is profiles.creator_layer_a() as the door serves it (no status, no key
 //   of a line), shaped by THE public projection (profiles/creator/public-projection.ts), exactly as a
-//   card of the search: never built here (CA6);
+//   card of the search plus the audience of each line (D110, 0351): never built here (CA6);
 // - the region is the door's (search.displayed_region, null below the threshold), its reasons and note
 //   the codes of the search;
 // - a visual is the object of an approved one the door named: its bytes are read from Storage by the
@@ -28,7 +28,7 @@ import {
   PORTFOLIO_BUCKET,
   portfolioImageOf,
 } from "../../profiles/creator/portfolio.ts";
-import { searchCardProjectionOf } from "../../profiles/creator/public-projection.ts";
+import { searchProfileProjectionOf } from "../../profiles/creator/public-projection.ts";
 import { callCreatorProfileDoor, callCreatorVisualDoor } from "./repository.ts";
 
 /** The bucket of the account full: committed with its line, answered after the COMMIT (modele §2). */
@@ -68,7 +68,7 @@ export async function openCreatorProfile(
     case "profile":
       return creatorSearchProfileResponseSchema.parse({
         state: "profile",
-        creator: searchCardProjectionOf(answer.creator),
+        creator: searchProfileProjectionOf(answer.creator),
         residenceRegion: answer.residenceRegion,
         reasons: answer.reasons,
         vigilance: answer.vigilance,

@@ -444,13 +444,23 @@ describe("L2G-P2 the « before » tab holds layer A alone (07 RG102, CA4, 18 T1.
     }
     expect(before).not.toMatch(/https?:/);
     const [network] = body.before.networks;
-    expect(Object.keys(network ?? {}).sort()).toEqual(LAYER_A_LINE_KEYS);
+    // D110 (0350): the line carries its audience in bands, nothing else of it (70 % is 50_80)
+    expect(Object.keys(network ?? {}).sort()).toEqual(
+      [...LAYER_A_LINE_KEYS, "audience"].sort(),
+    );
     expect(network).toMatchObject({
       networkCode: "instagram",
       isPrimary: true,
       figuresSource: "declared",
       engagementBand: null,
+      audience: {
+        mainCountry: "FR",
+        mainShareBand: "50_80",
+        genderBand: null,
+        bands: [],
+      },
     });
+    expect(before).not.toMatch(/:\s*70\b/);
     expect(network?.badges.map((badge) => badge.level)).toEqual([
       "account_verified",
     ]);
@@ -484,16 +494,18 @@ describe("L2G-P3 the « after » tab adds his own layer I to the same lines (mod
       avgCommentsPerPost: 30,
       avgReachPerPost: null,
     });
-    // layer A of the line unchanged under its layer I
+    // layer A of the line unchanged under its layer I, its audience in bands included (D110)
     const layerA = Object.fromEntries(
       Object.entries(network ?? {}).filter(([key]) =>
-        LAYER_A_LINE_KEYS.includes(key),
+        [...LAYER_A_LINE_KEYS, "audience"].includes(key),
       ),
     );
     expect(layerA).toEqual(body.before.networks[0]);
     expect(body.after.audienceShares).toEqual([
       { dimension: "country", code: "FR", share: 70 },
     ]);
+    // D110 B4: the main line carries the same exact shares as its own
+    expect(network?.audienceShares).toEqual(body.after.audienceShares);
     // never the names nor the city: they are layer N, revealed to no brand (07 RG102)
     const after = JSON.stringify(body.after);
     for (const value of [
@@ -524,6 +536,69 @@ describe("L2G-P3 the « after » tab adds his own layer I to the same lines (mod
       avgReachPerPost: null,
     });
     expect(network?.handle).not.toBeNull();
+  });
+});
+
+describe("D110 (0350, B4; AC-9): each line of the preview carries its own audience", () => {
+  it("serves the bands of each line in « before » and its exact shares in « after », the main line's kept at the top", async () => {
+    const server = app();
+    const member = await newMember("creator");
+    await completeCreator(server, member);
+    const tiktok = {
+      handle: `l2g_${randomBytes(5).toString("hex")}`,
+      url: "https://www.tiktok.com/@d110",
+      followers: 9100,
+    };
+    watchedValues.push(tiktok.handle);
+    const line = await addLine(member, "tiktok", false, tiktok);
+    await migration`
+      insert into profiles.creator_audience_countries
+        (social_account_id, account_id, slot, country_code, share_percent)
+      values (${line}, ${member.accountId}, 0, 'US', 61), (${line}, ${member.accountId}, 1, 'CA', 23)`;
+    await migration`
+      insert into profiles.creator_audience_ages
+        (social_account_id, account_id, age_band_code, share_percent)
+      values (${line}, ${member.accountId}, '18_24', 57), (${line}, ${member.accountId}, '25_34', 7)`;
+    await migration`
+      insert into profiles.creator_audience_genders
+        (social_account_id, account_id, gender_code, share_percent)
+      values (${line}, ${member.accountId}, 'male', 66), (${line}, ${member.accountId}, 'female', 34)`;
+    await publish(member);
+    const { body } = await preview(server, member);
+    const [main, second] = body.before.networks;
+    expect(main?.audience?.mainCountry).toBe("FR");
+    expect(second?.networkCode).toBe("tiktok");
+    expect(second?.audience).toEqual({
+      mainCountry: "US",
+      mainShareBand: "50_80",
+      genderBand: "male_majority",
+      bands: [
+        { dimension: "age", code: "18_24", shareBand: "gt_50" },
+        { dimension: "country", code: "CA", shareBand: "10_25" },
+      ],
+    });
+    // « before »: bands only, no exact share of any line (AC-1)
+    expect(JSON.stringify(body.before)).not.toMatch(
+      /:\s*(61|23|57|7|66|34|70)\b/,
+    );
+    // « after » (B4): the exact shares of each line, to its owner alone; the top keeps the main line's
+    const [afterMain, afterSecond] = body.after.networks;
+    expect(afterSecond?.audienceShares).toEqual([
+      { dimension: "country", code: "US", share: 61 },
+      { dimension: "country", code: "CA", share: 23 },
+      { dimension: "age", code: "18_24", share: 57 },
+      { dimension: "age", code: "25_34", share: 7 },
+      { dimension: "gender", code: "female", share: 34 },
+      { dimension: "gender", code: "male", share: 66 },
+    ]);
+    expect(afterMain?.audienceShares).toEqual([
+      { dimension: "country", code: "FR", share: 70 },
+    ]);
+    expect(body.after.audienceShares).toEqual(afterMain?.audienceShares);
+    // the bands of « after » are those of « before », line by line (RG104)
+    expect(body.after.networks.map((network) => network.audience)).toEqual(
+      body.before.networks.map((network) => network.audience),
+    );
   });
 });
 

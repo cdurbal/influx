@@ -564,9 +564,11 @@ describe("L3F-T3 the doors, their helpers and the openings in the catalogue (03 
       },
       {
         name: "search.open_creator_profile(text)",
+        // D110 (0351): the audience of each line, from the read of the four derived columns (bands)
         profiles: [
           "advertiser_profiles",
           "creator_layer_a",
+          "creator_line_audiences",
           "creator_public_profiles",
         ],
         layer_i: false,
@@ -956,8 +958,17 @@ describe("L3F-T3 the profile served (10 RG15, RG47, RG48, RG50; CA6, CA14, CA15)
       "vigilance",
     ]);
     expect(outcome.answer.state).toBe("profile");
-    // CA6: the same set of fields as the card, the same values (one source, one projection)
-    expect(outcome.answer.creator).toEqual(outcome.card?.creator);
+    // CA6 (amended by D110, 0351): the same set of fields as the card, the same values (one source, one
+    // projection), each line with its audience beside it (none typed here: null)
+    const openedLines = (outcome.answer.creator?.["lines"] ?? []) as Row[];
+    expect({
+      ...outcome.answer.creator,
+      lines: openedLines.map(({ audience, ...line }) => {
+        void audience;
+        return line;
+      }),
+    }).toEqual(outcome.card?.creator);
+    expect(openedLines.map((line) => line["audience"])).toEqual([null]);
     expect(outcome.answer.creator?.visuals).toEqual([
       { id: outcome.approved, caption: "L3F T3 approved caption" },
     ]);
@@ -967,6 +978,117 @@ describe("L3F-T3 the profile served (10 RG15, RG47, RG48, RG50; CA6, CA14, CA15)
     expect(
       outcome.markers.filter((marker) => outcome.raw.includes(marker)),
     ).toEqual([]);
+  });
+
+  it("D110 (0351; AC-1, AC-3, AC-4, C3): the profile serves the audience of each listed line in bands, never an unlisted line's, never a share nor a key; the card of the search none", async () => {
+    const outcome = await scenario(async (tx) => {
+      const brand = await newBrand(tx);
+      await newCreators(tx, 4);
+      const subject = await newCreator(tx);
+      // the primary line's audience, then a listed TikTok line and an unlisted YouTube line of its own
+      await tx`
+        insert into profiles.creator_audience_countries
+          (social_account_id, account_id, slot, country_code, share_percent)
+        values (${subject.line}, ${subject.id}, 0, ${COUNTRY}, 83)`;
+      const [tiktok] = await tx<{ id: string }[]>`
+        insert into profiles.creator_social_accounts
+          (account_id, network_code, is_primary, handle, followers_count)
+        values (${subject.id}, 'tiktok', false, ${`${subject.handle}_tt`}, 9100)
+        returning id::text`;
+      const [youtube] = await tx<{ id: string }[]>`
+        insert into profiles.creator_social_accounts
+          (account_id, network_code, is_primary, handle, followers_count)
+        values (${subject.id}, 'youtube', false, ${`${subject.handle}_yt`}, 2200)
+        returning id::text`;
+      if (tiktok === undefined || youtube === undefined)
+        throw new Error("no line");
+      await tx`update profiles.creator_public_networks set listed_at = now()
+                where social_account_id = ${tiktok.id}`;
+      for (const [line, slot, country, share] of [
+        [tiktok.id, 0, "US", 61],
+        [tiktok.id, 1, "CA", 23],
+        [youtube.id, 0, "JP", 77],
+      ] as const) {
+        await tx`
+          insert into profiles.creator_audience_countries
+            (social_account_id, account_id, slot, country_code, share_percent)
+          values (${line}, ${subject.id}, ${slot}, ${country}, ${share})`;
+      }
+      await tx`
+        insert into profiles.creator_audience_ages
+          (social_account_id, account_id, age_band_code, share_percent)
+        values (${tiktok.id}, ${subject.id}, '18_24', 57), (${tiktok.id}, ${subject.id}, '25_34', 7)`;
+      await tx`
+        insert into profiles.creator_audience_genders
+          (social_account_id, account_id, gender_code, share_percent)
+        values (${tiktok.id}, ${subject.id}, 'male', 66), (${tiktok.id}, ${subject.id}, 'female', 34)`;
+      const searched = await search(tx, brand);
+      const opened = await open(tx, brand, subject.alias);
+      const raw = await rawOpen(tx, brand, subject.alias);
+      // AC-4: listed, the YouTube line serves its audience too
+      await tx`update profiles.creator_public_networks set listed_at = now()
+                where social_account_id = ${youtube.id}`;
+      const listed = await open(tx, brand, subject.alias);
+      return {
+        card: cardOf(searched.answer, subject.alias),
+        lines: (opened.answer.creator?.["lines"] ?? []) as Row[],
+        raw,
+        listedLines: (listed.answer.creator?.["lines"] ?? []) as Row[],
+        keys: [subject.line, tiktok.id, youtube.id],
+      };
+    });
+    expect(
+      outcome.lines.map((line) => [line["networkCode"], line["audience"]]),
+    ).toEqual([
+      [
+        "instagram",
+        {
+          mainCountry: COUNTRY,
+          mainShareBand: "ge_80",
+          genderBand: null,
+          bands: [],
+        },
+      ],
+      [
+        "tiktok",
+        {
+          mainCountry: "US",
+          mainShareBand: "50_80",
+          genderBand: "male_majority",
+          bands: [
+            { dimension: "age", code: "18_24", shareBand: "gt_50" },
+            { dimension: "country", code: "CA", shareBand: "10_25" },
+          ],
+        },
+      ],
+    ]);
+    // AC-1, AC-3: no exact share, no share under 10, no key of a line, no unlisted line
+    expect(outcome.raw).not.toMatch(/:\s*(61|23|57|66|34|7)\b/);
+    for (const marker of ['"25_34"', '"JP"', '"youtube"']) {
+      expect(outcome.raw, marker).not.toContain(marker);
+    }
+    for (const key of outcome.keys) {
+      expect(outcome.raw).not.toContain(key);
+    }
+    expect(outcome.raw).not.toContain("lineKey");
+    // AC-4: once listed, its audience is served (two lines created in one transaction: their order is
+    // that of their keys, so the pairs are compared sorted)
+    expect(
+      outcome.listedLines
+        .map((line) => [
+          String(line["networkCode"]),
+          (line["audience"] as Row | null)?.["mainCountry"],
+        ])
+        .sort(([a], [b]) => String(a).localeCompare(String(b))),
+    ).toEqual([
+      ["instagram", COUNTRY],
+      ["tiktok", "US"],
+      ["youtube", "JP"],
+    ]);
+    // C3: the card of the search carries no audience of a line
+    const cardLines = (outcome.card?.creator["lines"] ?? []) as Row[];
+    expect(cardLines).toHaveLength(2);
+    expect(cardLines.every((line) => !("audience" in line))).toBe(true);
   });
 
   it("L3F-T3 CA15, RG15: the region shows from region_display_threshold storefronts E1 to E4 sharing (country, region), the threshold read in table; the same for every brand", async () => {

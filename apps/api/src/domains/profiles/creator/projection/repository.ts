@@ -6,12 +6,16 @@
 //   creator_public_audience, the approved visuals, the level and date of the badges of the projected
 //   lines); never creator_social_accounts, creator_identities nor identity.accounts. The key of a
 //   line comes out to tie its layer I, never further than the module.
+// - `readProjectionLineAudiences`: profiles.creator_line_audiences() (0350, D110), the audience in share
+//   bands of each line creator_layer_a() serves, keyed by its line; joined to the lines here, never served
+//   as it is.
 // - `readProjectionLayerI`: the layer I of the lines of the account (creator_social_accounts and the
-//   exact audience of the main line), for the creator's own "after" tab.
+//   exact audience of each line, D110 B4), for the creator's own "after" tab.
 import type {
   CreatorProjectionAudienceBand,
   CreatorProjectionAudienceShare,
   CreatorProjectionBefore,
+  CreatorProjectionLineAudience,
   CreatorProjectionNetwork,
 } from "@influx/contracts/creator-projection";
 import { sql } from "drizzle-orm";
@@ -64,7 +68,22 @@ export async function readProjectionLayerA(
   return rows[0]?.layer ?? null;
 }
 
-/** The layer I of a line, and the exact audience of the main one (null on another line). */
+/**
+ * The audience of each line layer A serves, by the key of its line (0350, D110): bands only, null for a line
+ * without any value served; empty without a storefront the caller may read.
+ */
+export async function readProjectionLineAudiences(
+  tx: Transaction,
+  accountId: string,
+): Promise<Record<string, CreatorProjectionLineAudience | null>> {
+  const rows = await tx.execute<{
+    audiences: Record<string, CreatorProjectionLineAudience | null> | null;
+  }>(sql`
+    select profiles.creator_line_audiences(${accountId}::uuid) as audiences`);
+  return rows[0]?.audiences ?? {};
+}
+
+/** The layer I of a line and the exact audience of that line (D110 B4: every line, never null). */
 export type ProjectionLayerIRow = {
   lineKey: string;
   handle: string | null;
@@ -73,7 +92,7 @@ export type ProjectionLayerIRow = {
   postsLast30Days: number | null;
   avgCommentsPerPost: number | null;
   avgReachPerPost: number | null;
-  shares: CreatorProjectionAudienceShare[] | null;
+  shares: CreatorProjectionAudienceShare[];
 };
 
 /** Every line of `accountId` with its layer I, as JSON (the pool returns a bigint as text). */
@@ -90,7 +109,7 @@ export async function readProjectionLayerI(
              'postsLast30Days', n.posts_last_30_days,
              'avgCommentsPerPost', n.avg_comments_per_post,
              'avgReachPerPost', n.avg_reach_per_post,
-             'shares', case when n.is_primary then
+             'shares',
                  coalesce((select jsonb_agg(jsonb_build_object(
                               'dimension', 'country', 'code', c.country_code::text,
                               'share', c.share_percent) order by c.slot)
@@ -107,7 +126,7 @@ export async function readProjectionLayerI(
                                  'share', x.share_percent) order by x.gender_code)
                                 from profiles.creator_audience_genders x
                                where x.social_account_id = n.id), '[]'::jsonb)
-               end) as line
+             ) as line
       from profiles.creator_social_accounts n
      where n.account_id = ${accountId}::uuid`);
   return rows.map((row) => row.line);

@@ -7,16 +7,17 @@
 //   of an APPROVED visual, relayed as JSON by apps/api.
 // The profile is EXACTLY the card of the search (`creatorProjectionBeforeSchema`, built by the one
 // module of apps/api), plus the region of residence when RG15 lets it show (null below the threshold,
-// the country alone, nothing else), and its reasons and note as the search gives them (fiche invariant
-// 1, CA6). No handle, URL, exact figure or share, completeness, state, refused sector, account
-// identifier, `public_ref`, rank, price, rate, currency nor net exists in it, not even empty. The visual
+// the country alone, nothing else), its reasons and note as the search gives them (fiche invariant
+// 1, CA6), and, from D110, the audience of each line in share bands (`creatorProfileProjectionSchema`).
+// No handle, URL, exact figure or share, completeness, state, refused sector, account identifier,
+// `public_ref`, rank, price, rate, currency nor net exists in it, not even empty. The visual
 // is a type, its sides and its bytes in base64: never a key of Storage, an address, a host nor a token
 // (D82 (7), fiche invariant 3). An unknown alias, an alias the engine excludes (E1 to E6), a visual
 // unknown, not approved or of another creator: the answer of a route that does not exist (CA49).
 import { z } from "./zod.ts";
 import { portfolioImageResponseSchema } from "./creator-portfolio.ts";
 import { regionCodeSchema } from "./creator-profile.ts";
-import { creatorProjectionBeforeSchema } from "./creator-projection.ts";
+import { creatorProfileProjectionSchema } from "./creator-projection.ts";
 import {
   creatorSearchReasonSchema,
   creatorSearchVigilanceSchema,
@@ -56,8 +57,11 @@ export const creatorSearchProfileResponseSchema = z.discriminatedUnion(
     z.strictObject({ state: z.literal("brand_not_published") }),
     z.strictObject({
       state: z.literal("profile"),
-      /** The card of the search, whole (CA6): its visuals are the approved ones, in order. */
-      creator: creatorProjectionBeforeSchema,
+      /**
+       * The card of the search, whole (CA6): its visuals are the approved ones, in order; from D110, each line with
+       * its audience in share bands (`creatorProfileProjectionSchema`), never on the card itself (C3).
+       */
+      creator: creatorProfileProjectionSchema,
       /** RG15, CA14, CA15: shown from `region_display_threshold` storefronts sharing it; else null. */
       residenceRegion: regionCodeSchema.nullable(),
       reasons: z.array(creatorSearchReasonSchema).min(2).max(4),

@@ -256,6 +256,12 @@ let l3e: {
   served: SearchCreator;
   markers: Marker[];
   sweepMarkers: Marker[];
+  /**
+   * D110 (0350, 0351): the two secondary lines of the served creator, listed, each with a distinctive exact
+   * audience (`shares`, too short for a search by value: looked for on the leaves, AC-1); their handles and keys
+   * join `markers`, so that every sweep covers them.
+   */
+  lines: { tiktok: string; youtube: string; shares: number[] };
 };
 
 /**
@@ -673,12 +679,14 @@ async function l3eFixtures(server: Server): Promise<typeof l3e> {
     creators.push(await searchableCreator(fx));
   }
   creators.push(await searchableCreator(fx, { topic: "travel" }));
+  const lines = await secondaryLinesOf(fx, served);
   const markers = creators.flatMap((member, index) =>
     member.markers.map((marker) => ({
       name: `creator ${index} ${marker.name}`,
       value: marker.value,
     })),
   );
+  markers.push(...lines.markers);
   return {
     fx,
     brand: searching,
@@ -686,11 +694,131 @@ async function l3eFixtures(server: Server): Promise<typeof l3e> {
     brands: [searching, sweeping],
     creators,
     served,
+    lines: {
+      tiktok: lines.tiktok,
+      youtube: lines.youtube,
+      shares: D110_SHARES,
+    },
     markers,
     sweepMarkers: markers.filter(
       (marker) =>
         marker.value.length >= 6 && !marker.name.endsWith("refused sector"),
     ),
+  };
+}
+
+/**
+ * D110 (matching-audience-carousel.md §3): the exact audience of the served creator's two secondary lines,
+ * distinctive on each line; under 10 % (the 9 % of an age band) never served. None of them is 72, the share of
+ * the main line, nor a number of 1 to 3 (the order of a visual).
+ */
+const D110_AUDIENCE = {
+  tiktok: {
+    countries: [
+      ["KY", 67],
+      ["BM", 19],
+    ],
+    ages: [
+      ["18_24", 44],
+      ["25_34", 38],
+      ["35_44", 9],
+    ],
+    genders: [
+      ["female", 58],
+      ["male", 39],
+    ],
+  },
+  youtube: {
+    countries: [["MQ", 86]],
+    ages: [["45_plus", 53]],
+    genders: [
+      ["male", 63],
+      ["female", 31],
+    ],
+  },
+} as const;
+
+const D110_SHARES = Object.values(D110_AUDIENCE).flatMap((audience) =>
+  [...audience.countries, ...audience.ages, ...audience.genders].map(
+    ([, share]) => share,
+  ),
+);
+
+/** What a brand is served of the two lines (07 RG58): bands only, 9 % absent. */
+const D110_SERVED = {
+  tiktok: {
+    mainCountry: "KY",
+    mainShareBand: "50_80",
+    genderBand: "mixed",
+    bands: [
+      { dimension: "age", code: "18_24", shareBand: "25_50" },
+      { dimension: "age", code: "25_34", shareBand: "25_50" },
+      { dimension: "country", code: "BM", shareBand: "10_25" },
+    ],
+  },
+  youtube: {
+    mainCountry: "MQ",
+    mainShareBand: "ge_80",
+    genderBand: "male_majority",
+    bands: [{ dimension: "age", code: "45_plus", shareBand: "gt_50" }],
+  },
+} as const;
+
+/**
+ * D110: two listed secondary lines of `served` (TikTok, then YouTube), their figures in bands and their exact
+ * audience typed (committed by the migration role, as searchableCreator does); their handles and keys as markers.
+ */
+async function secondaryLinesOf(
+  fx: CampaignRouteFixtures,
+  served: SearchCreator,
+): Promise<{ tiktok: string; youtube: string; markers: Marker[] }> {
+  const ids: Record<string, string> = {};
+  const markers: Marker[] = [];
+  for (const network of ["tiktok", "youtube"] as const) {
+    const handle = `d110_${network}_${hex(5)}`;
+    const [line] = await fx.migration<{ id: string }[]>`
+      insert into profiles.creator_social_accounts
+        (account_id, network_code, is_primary, handle, profile_url, followers_count,
+         posts_last_30_days, avg_comments_per_post, figures_measured_at)
+      values (${served.accountId}, ${network}, false, ${handle},
+              ${`https://${network}.com/@${handle}`}, 9100, 8, 14, now())
+      returning id::text`;
+    if (line === undefined) {
+      throw new Error("no secondary line");
+    }
+    await fx.migration`
+      update profiles.creator_public_networks set listed_at = now()
+       where social_account_id = ${line.id}`;
+    const audience = D110_AUDIENCE[network];
+    for (const [slot, [country, share]] of audience.countries.entries()) {
+      await fx.migration`
+        insert into profiles.creator_audience_countries
+          (social_account_id, account_id, slot, country_code, share_percent)
+        values (${line.id}, ${served.accountId}, ${slot}, ${country}, ${share})`;
+    }
+    for (const [age, share] of audience.ages) {
+      await fx.migration`
+        insert into profiles.creator_audience_ages
+          (social_account_id, account_id, age_band_code, share_percent)
+        values (${line.id}, ${served.accountId}, ${age}, ${share})`;
+    }
+    for (const [gender, share] of audience.genders) {
+      await fx.migration`
+        insert into profiles.creator_audience_genders
+          (social_account_id, account_id, gender_code, share_percent)
+        values (${line.id}, ${served.accountId}, ${gender}, ${share})`;
+    }
+    fx.watch(handle);
+    ids[network] = line.id;
+    markers.push(
+      { name: `creator 0 ${network} handle`, value: handle },
+      { name: `creator 0 ${network} line identifier`, value: line.id },
+    );
+  }
+  return {
+    tiktok: ids["tiktok"] ?? "",
+    youtube: ids["youtube"] ?? "",
+    markers,
   };
 }
 
@@ -2720,7 +2848,16 @@ describe("L3F-T1: L3F (commit 09): the profile, its visuals and the shortlists j
     for (const card of [fromSearch, fromProfile, fromList]) {
       expect(card?.visuals).toEqual(served);
     }
-    expect(fromProfile).toEqual(fromSearch);
+    // D110 (0351, C3): the profile is the card, each line with its audience in bands beside it
+    expect({
+      ...fromProfile,
+      networks: (fromProfile.networks as Record<string, unknown>[]).map(
+        ({ audience, ...line }) => {
+          void audience;
+          return line;
+        },
+      ),
+    }).toEqual(fromSearch);
     expect(fromList).toEqual(fromSearch);
     for (const answer of [search, profile, list]) {
       expect(leaksIn(answer), answer.body.slice(0, 80)).toEqual([]);
@@ -3897,6 +4034,325 @@ describe("T1-W witness: a route that leaks makes the sweep fail", () => {
     expect(result.findings).toEqual([
       "GET /v1/me/t1-witness-leaks (200): pseudo (handle)",
     ]);
+  });
+});
+
+describe("D110 (0350): the audience of every line, its rights (matching-audience-carousel.md C2)", () => {
+  it("AC-7: no right of influx_advertiser on the new objects, the derivation executed by nobody, the exact audience still out of the brand's reach", async () => {
+    const [rights] = await migration<
+      {
+        read: boolean;
+        derive: boolean;
+        networks: boolean;
+        executors: string | null;
+        exact: boolean;
+      }[]
+    >`
+      select has_function_privilege('influx_advertiser',
+               'profiles.creator_line_audiences(uuid)', 'EXECUTE') as read,
+             has_function_privilege('influx_advertiser',
+               'profiles.refresh_creator_public_line_audience(uuid)', 'EXECUTE') as derive,
+             has_table_privilege('influx_advertiser', 'profiles.creator_public_networks',
+               'SELECT, INSERT, UPDATE, DELETE')
+               or has_any_column_privilege('influx_advertiser', 'profiles.creator_public_networks',
+                    'SELECT, INSERT, UPDATE') as networks,
+             (select string_agg(a.grantee::regrole::text, ', ')
+                from pg_catalog.pg_proc p,
+                     aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
+               where p.oid = 'profiles.refresh_creator_public_line_audience(uuid)'::regprocedure
+                 and a.privilege_type = 'EXECUTE' and a.grantee <> p.proowner) as executors,
+             bool_or(has_table_privilege('influx_advertiser', t, 'SELECT, INSERT, UPDATE, DELETE')
+                     or has_any_column_privilege('influx_advertiser', t, 'SELECT, INSERT, UPDATE'))
+               as exact
+        from unnest(array['profiles.creator_audience_countries', 'profiles.creator_audience_ages',
+                          'profiles.creator_audience_genders']) t`;
+    expect(rights).toEqual({
+      read: false,
+      derive: false,
+      networks: false,
+      executors: null,
+      exact: false,
+    });
+  });
+
+  type LineAudience = {
+    mainCountry: string | null;
+    mainShareBand: string | null;
+    genderBand: string | null;
+    bands: { dimension: string; code: string; shareBand: string }[];
+  };
+  type ProfileLine = {
+    networkCode: string;
+    isPrimary: boolean;
+    audience?: LineAudience | null;
+  } & Record<string, unknown>;
+  type OpenedCreator = {
+    alias: string;
+    mainAudienceCountry: string | null;
+    mainAudienceShareBand: string | null;
+    audienceGenderBand: string | null;
+    audienceBands: LineAudience["bands"];
+    networks: ProfileLine[];
+  };
+  /** The keys a line's audience never carries (C3, RG48): no line key, no exact share, at any depth. */
+  const FORBIDDEN_LINE_KEYS = [
+    "lineKey",
+    "socialAccountId",
+    "share",
+    "sharePercent",
+    "percent",
+    "audienceShares",
+  ];
+
+  /**
+   * AC-1: the exact shares of the two lines in a parsed answer, as a number on a leaf or a text with its unit
+   * (too short for a search by value, as the share of L3E).
+   */
+  function lineSharesIn(answer: unknown): number[] {
+    const found = new Set<number>();
+    for (const leaf of leavesOf(answer)) {
+      for (const share of l3e.lines.shares) {
+        const written = new RegExp(
+          `(?<!\\d)${share}(?:[.,]\\d+)?\\s?(?:%|percent|pour)`,
+          "i",
+        );
+        if (
+          (typeof leaf === "number" && leaf === share) ||
+          (typeof leaf === "string" && written.test(leaf))
+        ) {
+          found.add(share);
+        }
+      }
+    }
+    return [...found].sort((a, b) => a - b);
+  }
+
+  async function openedBy(
+    server: Server,
+    alias: string,
+  ): Promise<{ answer: LightMyRequestResponse; creator: OpenedCreator }> {
+    const brand = await publishedBrand(l3e.fx, server);
+    l3e.brands.push(brand);
+    expect(
+      (await postSearch(server, brand, { filters: HERE })).statusCode,
+    ).toBe(200);
+    const answer = await call(
+      server,
+      "GET",
+      `${URL_PROFILES}/${alias}`,
+      brand.session,
+    );
+    expect(answer.statusCode, answer.body).toBe(200);
+    return {
+      answer,
+      creator: (answer.json() as { creator: OpenedCreator }).creator,
+    };
+  }
+
+  it("AC-1, AC-3, AC-5: the opened profile serves the bands of every listed line, the main one equal to the creator's fields, no exact share, no key of a line, and the card no audience", async () => {
+    const server = app();
+    const { answer, creator: opened } = await openedBy(
+      server,
+      l3e.served.alias,
+    );
+    expect(opened.networks.map((line) => line.networkCode)).toEqual([
+      "instagram",
+      "tiktok",
+      "youtube",
+    ]);
+    const [main, tiktok, youtube] = opened.networks;
+    // D5: the slide of the main line is the creator's own fields, unchanged
+    expect(main?.audience).toEqual({
+      mainCountry: opened.mainAudienceCountry,
+      mainShareBand: opened.mainAudienceShareBand,
+      genderBand: opened.audienceGenderBand,
+      bands: opened.audienceBands,
+    });
+    expect(tiktok?.audience).toEqual(D110_SERVED.tiktok);
+    expect(youtube?.audience).toEqual(D110_SERVED.youtube);
+    for (const line of opened.networks) {
+      expect(Object.keys(line.audience ?? {}).sort()).toEqual([
+        "bands",
+        "genderBand",
+        "mainCountry",
+        "mainShareBand",
+      ]);
+    }
+    // AC-1: the instrument finds a share in every form, the answer holds none of them
+    expect(lineSharesIn({ a: 67, b: "19 %", c: ["86 percent"] })).toEqual([
+      19, 67, 86,
+    ]);
+    expect(lineSharesIn(answer.json())).toEqual([]);
+    expect(exactFiguresIn(answer.json(), l3e.served.exact)).toEqual([]);
+    const keys = new Set(keysOf(answer.json()));
+    expect(
+      [...RG48_KEYS, ...FORBIDDEN_LINE_KEYS].filter((key) => keys.has(key)),
+    ).toEqual([]);
+    expect(
+      markersIn(
+        answer.body,
+        l3e.markers.filter((m) => m.value.length >= 6),
+      ),
+    ).toEqual([]);
+    // C3: the card of the search holds the same lines, no audience on any of them
+    const brand = await publishedBrand(l3e.fx, server);
+    l3e.brands.push(brand);
+    const page = (
+      await postSearch(server, brand, { filters: HERE })
+    ).json() as {
+      cards: { creator: { alias: string; networks: ProfileLine[] } }[];
+    };
+    const card = page.cards.find((c) => c.creator.alias === l3e.served.alias);
+    expect(card?.creator.networks.map((line) => line.networkCode)).toEqual([
+      "instagram",
+      "tiktok",
+      "youtube",
+    ]);
+    for (const line of card?.creator.networks ?? []) {
+      expect(Object.keys(line)).not.toContain("audience");
+    }
+    expect(lineSharesIn(page)).toEqual([]);
+  });
+
+  it("AC-4, AC-5: a line not listed is not served; listed, it is; a listed line without audience is served null", async () => {
+    const server = app();
+    const subject = l3e.creators[1];
+    if (subject === undefined) {
+      throw new Error("no second creator");
+    }
+    const handle = `d110_hidden_${hex(5)}`;
+    const [hidden] = await migration<{ id: string }[]>`
+      insert into profiles.creator_social_accounts
+        (account_id, network_code, is_primary, handle, profile_url, followers_count,
+         posts_last_30_days, avg_comments_per_post, figures_measured_at)
+      values (${subject.accountId}, 'twitch', false, ${handle},
+              ${`https://twitch.tv/${handle}`}, 7300, 6, 11, now())
+      returning id::text`;
+    const [empty] = await migration<{ id: string }[]>`
+      insert into profiles.creator_social_accounts
+        (account_id, network_code, is_primary, handle, profile_url, followers_count,
+         posts_last_30_days, avg_comments_per_post, figures_measured_at)
+      values (${subject.accountId}, 'pinterest', false, ${`${handle}_p`},
+              ${`https://pinterest.com/${handle}_p`}, 7100, 5, 10, now())
+      returning id::text`;
+    const hiddenId = hidden?.id ?? "";
+    const emptyId = empty?.id ?? "";
+    const ids = [hiddenId, emptyId];
+    try {
+      await migration`
+        insert into profiles.creator_audience_countries
+          (social_account_id, account_id, slot, country_code, share_percent)
+        values (${hiddenId}, ${subject.accountId}, 0, 'PM', 88)`;
+      await migration`
+        update profiles.creator_public_networks set listed_at = now()
+         where social_account_id = ${emptyId}`;
+      const before = await openedBy(server, subject.alias);
+      expect(before.creator.networks.map((line) => line.networkCode)).toEqual([
+        "instagram",
+        "pinterest",
+      ]);
+      expect(before.creator.networks[1]?.audience).toBeNull();
+      expect(before.answer.body).not.toContain('"PM"');
+      expect(before.answer.body).not.toContain("twitch");
+      expect(before.answer.body).not.toContain(handle);
+      await migration`
+        update profiles.creator_public_networks set listed_at = now()
+         where social_account_id = ${hiddenId}`;
+      const after = await openedBy(server, subject.alias);
+      const twitch = after.creator.networks.find(
+        (line) => line.networkCode === "twitch",
+      );
+      expect(twitch?.audience).toEqual({
+        mainCountry: "PM",
+        mainShareBand: "ge_80",
+        genderBand: null,
+        bands: [],
+      });
+      expect(after.answer.body).not.toContain(handle);
+      expect(after.answer.body).not.toMatch(/(?<!\d)88(?!\d)/);
+    } finally {
+      await migration`
+        delete from profiles.creator_social_accounts where id = any(${ids}::uuid[])`;
+    }
+  });
+
+  it("AC-9: the creator's preview serves, line by line, the bands a brand reads in « before » and his own exact shares in « after »", async () => {
+    const server = app();
+    const { creator: opened } = await openedBy(server, l3e.served.alias);
+    const preview = await call(
+      server,
+      "GET",
+      `${PROFILE}/preview`,
+      l3e.served.session,
+    );
+    expect(preview.statusCode, preview.body).toBe(200);
+    const tabs = preview.json() as {
+      before: OpenedCreator;
+      after: {
+        networks: (ProfileLine & {
+          audienceShares: { dimension: string; code: string; share: number }[];
+        })[];
+      };
+    };
+    expect(tabs.before.networks.map((line) => line.audience)).toEqual(
+      opened.networks.map((line) => line.audience),
+    );
+    expect(lineSharesIn(tabs.before)).toEqual([]);
+    const sharesOf = (code: string) =>
+      tabs.after.networks
+        .find((line) => line.networkCode === code)
+        ?.audienceShares.map((row) => row.share)
+        .sort((a, b) => a - b);
+    const typed = (code: "tiktok" | "youtube") => {
+      const audience = D110_AUDIENCE[code];
+      return [...audience.countries, ...audience.ages, ...audience.genders]
+        .map(([, share]) => share as number)
+        .sort((a, b) => a - b);
+    };
+    expect(sharesOf("tiktok")).toEqual(typed("tiktok"));
+    expect(sharesOf("youtube")).toEqual(typed("youtube"));
+    expect(tabs.after.networks.map((line) => line.audience)).toEqual(
+      tabs.before.networks.map((line) => line.audience),
+    );
+  });
+
+  it("AC-10: no exact share of a line in the captured logs nor in the journal", async () => {
+    const written = l3e.lines.shares.map(
+      (share) =>
+        new RegExp(`"?share(?:_?percent)?"?\\s*[:=]\\s*${share}(?!\\d)`, "i"),
+    );
+    const logs = logStreams.map((text) => text()).join("\n");
+    expect(written.filter((pattern) => pattern.test(logs))).toEqual([]);
+    // the journal of the served creator and of his lines: no share written in a payload
+    const subjects = [
+      l3e.served.accountId,
+      l3e.lines.tiktok,
+      l3e.lines.youtube,
+    ];
+    const [journal] = await migration<{ text: string | null }[]>`
+      select string_agg(payload::text, ' ') as text
+        from audit.audit_events
+       where subject_id = any(${subjects}::uuid[])
+          or actor_account_id = ${l3e.served.accountId}`;
+    const journalText = journal?.text ?? "";
+    expect(written.filter((pattern) => pattern.test(journalText))).toEqual([]);
+  });
+
+  it("AC-W witness: a profile route that serves an exact share of a line is caught, the honest one is not", async () => {
+    const leaking = app();
+    leaking.addHook("onSend", async (request, _reply, payload) =>
+      typeof payload === "string" && request.url.startsWith(URL_PROFILES)
+        ? payload.replace(
+            '"networkCode":"tiktok"',
+            '"networkCode":"tiktok","sharePercent":67',
+          )
+        : payload,
+    );
+    const leaked = await openedBy(leaking, l3e.served.alias);
+    expect(lineSharesIn(leaked.answer.json())).toEqual([67]);
+    expect(keysOf(leaked.answer.json())).toContain("sharePercent");
+    const honest = await openedBy(app(), l3e.served.alias);
+    expect(lineSharesIn(honest.answer.json())).toEqual([]);
   });
 });
 

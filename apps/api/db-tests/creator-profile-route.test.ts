@@ -239,7 +239,29 @@ describe("L3F-T7 CA6, CA1 the profile is the card of the search, whole (10 RG48,
       (candidate) => candidate.creator.alias === subject.alias,
     );
     expect(card).toBeDefined();
-    expect(profile.creator).toEqual(card?.creator);
+    // D110 (0351): the card, value for value, each line with its audience in bands beside it; the
+    // main line's is the creator's own (AC-5, D5)
+    const lines = profile.creator["networks"] as Record<string, unknown>[];
+    expect({
+      ...profile.creator,
+      networks: lines.map(({ audience, ...line }) => {
+        void audience;
+        return line;
+      }),
+    }).toEqual(card?.creator);
+    expect(lines.map((line) => line["audience"])).toEqual([
+      {
+        mainCountry: profile.creator["mainAudienceCountry"],
+        mainShareBand: "ge_80",
+        genderBand: profile.creator["audienceGenderBand"],
+        bands: profile.creator["audienceBands"],
+      },
+    ]);
+    expect(
+      (card?.creator as unknown as { networks: object[] }).networks.every(
+        (line) => !("audience" in line),
+      ),
+    ).toBe(true);
   });
 
   it("CA1: holds no key of RG48 at any depth, not even null, and no marker of layer I nor key of an object by value", async () => {

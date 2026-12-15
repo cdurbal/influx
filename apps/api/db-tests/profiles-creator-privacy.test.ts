@@ -437,6 +437,15 @@ describe("L2D-D14: the creator profile in the export (art. 15, 15 RG81)", () => 
             publication_frequency: expect.any(String),
             comments: expect.any(String),
             engagement: null,
+            // 0352 (D110): the bands of audience of the line, the storefront's for the main one
+            main_audience_country: "FR",
+            main_audience_share_band: "50_80",
+            audience_gender_band: "female_majority",
+            audience_bands: [
+              { dimension: "age", code: "18_24", shareBand: "25_50" },
+              { dimension: "age", code: "25_34", shareBand: "25_50" },
+              { dimension: "country", code: "BE", shareBand: "10_25" },
+            ],
           },
           audience: {
             countries: [
@@ -513,6 +522,49 @@ describe("L2D-D14: the creator profile in the export (art. 15, 15 RG81)", () => 
     // 15 RG81: the requester's data only
     expect(content.includes(stranger.tag)).toBe(false);
     expect(content.includes(stranger.alias)).toBe(false);
+  });
+
+  it("D110 (0352): exports the bands of audience of each line, a secondary one's its own, never the storefront's", async () => {
+    const outcome = await scenario(async (tx) => {
+      const creator = await fillCreatorProfile(tx, await newCreator(tx));
+      await asCreator(tx, creator.id, async () => {
+        const [row] = await tx<{ id: string }[]>`
+          insert into profiles.creator_social_accounts
+            (account_id, network_code, is_primary, handle, profile_url, followers_count,
+             posts_last_30_days, avg_comments_per_post)
+          values (${creator.id}, 'tiktok', false, ${`${creator.tag}_tt`},
+                  ${`https://www.tiktok.com/@${creator.tag}_tt`}, 21000, 9, 12)
+          returning id::text`;
+        await tx`
+          insert into profiles.creator_audience_countries
+            (social_account_id, account_id, slot, country_code, share_percent)
+          values (${row?.id ?? null}, ${creator.id}, 0, 'US', 61),
+                 (${row?.id ?? null}, ${creator.id}, 1, 'CA', 23)`;
+        await tx`
+          insert into profiles.creator_audience_genders
+            (social_account_id, account_id, gender_code, share_percent)
+          values (${row?.id ?? null}, ${creator.id}, 'male', 66),
+                 (${row?.id ?? null}, ${creator.id}, 'female', 34)`;
+      });
+      return { creator, ...(await exportOf(tx, creator.id)) };
+    });
+    const profile = outcome.file.data.creator_profile as {
+      main_audience_country: string;
+      networks: { network: string; bands: Row }[];
+    };
+    const bandsOf = (network: string) =>
+      profile.networks.find((line) => line.network === network)?.bands;
+    expect(bandsOf("tiktok")).toMatchObject({
+      main_audience_country: "US",
+      main_audience_share_band: "50_80",
+      audience_gender_band: "male_majority",
+      audience_bands: [
+        { dimension: "country", code: "CA", shareBand: "10_25" },
+      ],
+    });
+    expect(bandsOf("instagram")).toMatchObject({ main_audience_country: "FR" });
+    // the storefront stays the main line's (D5)
+    expect(profile.main_audience_country).toBe("FR");
   });
 
   it("exports an untouched storefront with empty lists, an empty identity and no line", async () => {

@@ -370,8 +370,20 @@ describe("L2E-D19: the public bands are derived from the observed figures of the
          and c.relname in ('creator_public_networks', 'creator_public_audience')
          and a.attnum > 0 and not a.attisdropped
          and format_type(a.atttypid, a.atttypmod) not in
-             ('uuid', 'text', 'boolean', 'timestamp with time zone')`;
+             ('uuid', 'text', 'boolean', 'timestamp with time zone')
+         -- D110 (0350): the main country of a line is an ISO code, as the storefront's; its other bands a
+         -- jsonb array of codes, checked below to hold no number
+         and not (c.relname = 'creator_public_networks'
+                  and ((a.attname = 'main_audience_country'
+                        and format_type(a.atttypid, a.atttypmod) = 'character(2)')
+                       or (a.attname = 'audience_bands'
+                           and format_type(a.atttypid, a.atttypmod) = 'jsonb')))`;
     expect(columns).toEqual([]);
+    // D110 (0350): no number at any depth of the bands of a line, whatever line of the base
+    const [numbers] = await migration<{ count: number }[]>`
+      select count(*)::int as count from profiles.creator_public_networks
+       where jsonb_path_exists(audience_bands, 'lax $.** ? (@.type() == "number")')`;
+    expect(numbers?.count).toBe(0);
   });
 });
 

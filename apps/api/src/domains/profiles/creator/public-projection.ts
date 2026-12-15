@@ -24,14 +24,22 @@
 //   Lot 3 (0319): the brand still holds no right on them; the door's owner reads them for its cards.
 //
 // The "after" tab (`readCreatorPreview`) is the same projection plus the layer I of the projected lines
-// (handle, URL, exact figures) and the exact audience of the main line, read from the session of the
-// creator himself (0217 owner policies); what a brand reads after an introduction is Lot 4.
+// (handle, URL, exact figures) and the exact audience of each line (D110 B4; `audienceShares` of the
+// main one kept), read from the session of the creator himself (0217 owner policies); what a brand reads
+// after an introduction is Lot 4.
+// D110 (0350, 0351; C3): the OPENED profile and the preview carry the audience of each line in share
+// bands (`creatorProfileProjectionSchema`); the card of the search, the selections and the backoffice's
+// anonymous view keep the card without it (`searchCardProjectionOf`, `readCreatorPublicProjection`).
 import { PORTFOLIO_MAX_ITEMS } from "@influx/contracts/creator-portfolio";
 import {
+  creatorProfileNetworkSchema,
+  creatorProfileProjectionSchema,
   creatorProjectionBeforeSchema,
   creatorProjectionNetworkSchema,
   creatorProjectionVisualSchema,
   type CreatorPreviewResponse,
+  type CreatorProfileNetwork,
+  type CreatorProfileProjection,
   type CreatorProjectionBefore,
   type CreatorProjectionIdentifiedNetwork,
 } from "@influx/contracts/creator-projection";
@@ -40,6 +48,7 @@ import type { Transaction } from "../../../db/index.ts";
 import {
   readProjectionLayerA,
   readProjectionLayerI,
+  readProjectionLineAudiences,
   type ProjectedLineRow,
   type ProjectionLayerARow,
 } from "./projection/repository.ts";
@@ -65,14 +74,20 @@ function layerAOf(
 /** Layer A as its one SQL source returns it (profiles.creator_layer_a), its status and lines apart. */
 type LayerAFields = Omit<ProjectionLayerARow, "status" | "lines">;
 
+/** Layer A with lines of the given shape: the card's (no audience) or the opened profile's (D110). */
+type ProjectionWith<Network> = Omit<CreatorProjectionBefore, "networks"> & {
+  networks: Network[];
+};
+
 /**
- * THE mapping of layer A (07 RG104): the preview of the creator and the card of the brand's search
- * (L3E) both pass through it, so that what a brand is served is exactly what the preview shows.
+ * THE mapping of layer A (07 RG104): the preview of the creator, the card of the brand's search (L3E) and
+ * the opened profile (D110) all pass through it, so that what a brand is served is exactly what the preview
+ * shows; generic on the line alone, so that the mapping of the rest is written once.
  */
-function projectionOf(
+function projectionOf<Network>(
   row: LayerAFields,
-  networks: CreatorProjectionBefore["networks"],
-): CreatorProjectionBefore {
+  networks: Network[],
+): ProjectionWith<Network> {
   return {
     alias: row.alias,
     headline: row.headline,
@@ -172,6 +187,23 @@ export function searchCardProjectionOf(
 }
 
 /**
+ * The creator of search.open_creator_profile() (0351, D110): the card, each line with its audience in share
+ * bands (null when nothing of it is served), checked WHOLE and strict as the card is, then shaped by the same
+ * `projectionOf()`.
+ */
+const searchProfileLayerASchema = searchCardLayerASchema.extend({
+  lines: z.array(creatorProfileNetworkSchema),
+});
+
+/** The opened profile as the brand's door serves it (D110 amends 10 RG50): never the card of the search. */
+export function searchProfileProjectionOf(
+  value: unknown,
+): CreatorProfileProjection {
+  const row = searchProfileLayerASchema.parse(value);
+  return creatorProfileProjectionSchema.parse(projectionOf(row, row.lines));
+}
+
+/**
  * Layer A of the creator `accountId` (07 RG102 « avant »), or null when he holds no storefront. The
  * search of Lot 3 calls this function as it is.
  */
@@ -186,9 +218,10 @@ export async function readCreatorPublicProjection(
 }
 
 /**
- * The two tabs of the preview of the session's own account (07 RG104): "before" is the public
- * projection as it is; "after" adds the layer I of the same lines and the exact audience of the main
- * one. Null when the account holds no storefront.
+ * The two tabs of the preview of the session's own account (07 RG104): "before" is the opened profile as a
+ * brand would be served it (each line with its audience in share bands, D110); "after" adds the layer I of
+ * the same lines and the exact audience of each one (B4), `audienceShares` keeping the main one's. Null when
+ * the account holds no storefront.
  */
 export async function readCreatorPreview(
   tx: Transaction,
@@ -198,6 +231,20 @@ export async function readCreatorPreview(
   if (layerA === null) {
     return null;
   }
+  // the audience of each projected line, joined by its key as the door joins it (0351)
+  const audiences = await readProjectionLineAudiences(tx, accountId);
+  const profileLines: { lineKey: string; network: CreatorProfileNetwork }[] =
+    layerA.lines.map((projected) => ({
+      lineKey: projected.lineKey,
+      network: {
+        ...layerAOf(projected),
+        audience: audiences[projected.lineKey] ?? null,
+      },
+    }));
+  const before = creatorProfileProjectionSchema.parse({
+    ...layerA.projection,
+    networks: profileLines.map(({ network }) => network),
+  });
   // every line of the account; only the projected ones are kept
   const layerI = new Map(
     (await readProjectionLayerI(tx, accountId)).map((line) => [
@@ -205,10 +252,9 @@ export async function readCreatorPreview(
       line,
     ]),
   );
-  const networks: CreatorProjectionIdentifiedNetwork[] = layerA.lines.map(
-    (projected) => {
-      const network = layerAOf(projected);
-      const line = layerI.get(projected.lineKey);
+  const networks: CreatorProjectionIdentifiedNetwork[] = profileLines.map(
+    ({ lineKey, network }) => {
+      const line = layerI.get(lineKey);
       // 08 RG19, RG40: an observed line shows no declared value as its exact figure (EC-L2G-09-3)
       const declared = network.figuresSource === "declared";
       return {
@@ -221,15 +267,17 @@ export async function readCreatorPreview(
           ? (line?.avgCommentsPerPost ?? null)
           : null,
         avgReachPerPost: declared ? (line?.avgReachPerPost ?? null) : null,
+        // D110 B4: the exact shares of this line, as for the main one (the rule of the figures is unchanged)
+        audienceShares: line?.shares ?? [],
       };
     },
   );
   const main = layerA.lines.find((line) => line.isPrimary);
   return {
     published: layerA.published,
-    before: layerA.projection,
+    before,
     after: {
-      ...layerA.projection,
+      ...before,
       networks,
       audienceShares:
         main === undefined ? [] : (layerI.get(main.lineKey)?.shares ?? []),

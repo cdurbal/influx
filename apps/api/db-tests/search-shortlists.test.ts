@@ -1121,8 +1121,23 @@ describe("L3F-T4 the creators of a list, by alias (10 RG4, RG51, CA49; modele §
     const items = outcome.answer.items ?? [];
     expect(items.map((item) => item.creator.alias)).toEqual(outcome.aliases);
     expect(items.map((item) => item.note)).toEqual(["To call first", null]);
-    expect(items[0]?.creator).toEqual(outcome.profile);
+    // D110 (0351; C3, AC-6): the card of the list is the profile's without the audience of its lines,
+    // which the opened profile alone serves
+    const profileLines = (outcome.profile?.["lines"] ?? []) as Record<
+      string,
+      unknown
+    >[];
+    expect(profileLines.length).toBeGreaterThan(0);
+    expect(profileLines.every((line) => "audience" in line)).toBe(true);
+    expect(items[0]?.creator).toEqual({
+      ...outcome.profile,
+      lines: profileLines.map(({ audience, ...line }) => {
+        void audience;
+        return line;
+      }),
+    });
     for (const item of items) {
+      expect(JSON.stringify(item.creator)).not.toContain('"audience"');
       expect(Object.keys(item).sort()).toEqual(["addedAt", "creator", "note"]);
       expect(item.creator).not.toHaveProperty("status");
       expect(item.addedAt).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/);

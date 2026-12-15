@@ -30,6 +30,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import * as z from "zod";
 import {
+  creatorProfileProjectionSchema,
   creatorProjectionAfterSchema,
   creatorProjectionBeforeSchema,
 } from "@influx/contracts/creator-projection";
@@ -398,6 +399,10 @@ describe("TM11.1: no contract of packages/contracts declares an identifying fiel
     expect(fieldNames(creatorProjectionBeforeSchema).sort()).toEqual([
       ...LAYER_A_LINE_NAMES,
     ]);
+    // D110: the opened profile adds the audience of each line in bands, and no identifying name
+    expect(fieldNames(creatorProfileProjectionSchema).sort()).toEqual([
+      ...LAYER_A_LINE_NAMES,
+    ]);
     // witness: the « after » tab does hold the layer I the check looks for
     expect(fieldNames(creatorProjectionAfterSchema)).toEqual(
       expect.arrayContaining(["handle", "profileUrl", "followersCount"]),
@@ -732,6 +737,9 @@ describe("TM11.4 (L2G 12): no column of the portfolio nor of queues 2 and 3 outs
     expect(findings).toEqual([]);
     expect(
       forbiddenFieldsOf(creatorProjectionBeforeSchema, [], forbidden),
+    ).toEqual([]);
+    expect(
+      forbiddenFieldsOf(creatorProfileProjectionSchema, [], forbidden),
     ).toEqual([]);
     // the exclusion is real: the backoffice's queue contract declares names of the list
     const held = modules

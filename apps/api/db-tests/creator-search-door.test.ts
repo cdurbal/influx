@@ -688,9 +688,11 @@ describe("L3E-T6 the door, its owner and its helpers in the catalogue (03 P7; fi
     });
     expect(outcome.reachable).toEqual([]);
     expect(outcome.door?.names).toBe(true);
+    // D110 (0351): the door of the opened profile reads the audience of each line (bands, never layer I)
     expect(outcome.named).toEqual([
       "creator_formats",
       "creator_layer_a",
+      "creator_line_audiences",
       "creator_public_audience",
       "creator_public_networks",
       "creator_public_profiles",

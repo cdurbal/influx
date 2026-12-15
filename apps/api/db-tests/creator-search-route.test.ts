@@ -274,6 +274,60 @@ describe("L3E-T8 CA1, CA3, CA65 the answer of the API holds layer A alone (10 RG
   });
 });
 
+describe("D110 (0350, 0351) the audience of a line stays off the search (C3, C4; AC-6)", () => {
+  it("AC-6: no card carries the audience of a line, its reasons are unchanged, and the main country of a secondary line alone never brings its creator up (F6)", async () => {
+    const subject = creators[0] as SearchCreator;
+    const reasonsOf = (page: Page) =>
+      page.cards.find((card) => card.creator.alias === subject.alias)?.reasons;
+    const before = (await search({ filters: HERE })).json() as Page;
+    // a listed TikTok line of the subject, its audience in PF alone (92 %)
+    const [line] = await fx.migration<{ id: string }[]>`
+      insert into profiles.creator_social_accounts
+        (account_id, network_code, is_primary, handle, followers_count)
+      values (${subject.accountId}, 'tiktok', false, ${`d110_${subject.lineId.slice(0, 8)}`}, 9100)
+      returning id::text`;
+    if (line === undefined) throw new Error("no line");
+    try {
+      await fx.migration`
+        update profiles.creator_public_networks set listed_at = now()
+         where social_account_id = ${line.id}`;
+      await fx.migration`
+        insert into profiles.creator_audience_countries
+          (social_account_id, account_id, slot, country_code, share_percent)
+        values (${line.id}, ${subject.accountId}, 0, 'PF', 92)`;
+      const [derived] = await fx.migration<{ country: string | null }[]>`
+        select main_audience_country::text as country from profiles.creator_public_networks
+         where social_account_id = ${line.id}`;
+      expect(derived?.country).toBe("PF");
+      const after = (await search({ filters: HERE })).json() as Page;
+      const card = after.cards.find(
+        (candidate) => candidate.creator.alias === subject.alias,
+      );
+      expect(
+        card?.creator.networks.map((network) => network["networkCode"]),
+      ).toEqual(["instagram", "tiktok"]);
+      for (const page of [before, after]) {
+        for (const shown of page.cards) {
+          expect(
+            shown.creator.networks.every((network) => !("audience" in network)),
+          ).toBe(true);
+        }
+      }
+      expect(reasonsOf(after)).toEqual(reasonsOf(before));
+      // C4: F6 reads the main line's country alone
+      const elsewhere = (
+        await search({ filters: { F6: { country: "PF" } } })
+      ).json() as Page;
+      expect(
+        (elsewhere.cards ?? []).map((shown) => shown.creator.alias),
+      ).not.toContain(subject.alias);
+    } finally {
+      await fx.migration`
+        delete from profiles.creator_social_accounts where id = ${line.id}`;
+    }
+  });
+});
+
 describe("L3E-T8 the states without a list (10 RG1, RG2, RG57, RG58; CA34, CA35, CA59)", () => {
   it("D38, CA59: the switch closed answers `closed` alone, nothing journaled nor counted", async () => {
     const other = await publishedBrand(fx, server);

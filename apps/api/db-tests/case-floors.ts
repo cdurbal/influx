@@ -28,7 +28,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // agent's journaled door and route, the states, the bucket, T14, the rights
   "db-tests/campaigns-photos-reads.test.ts": 12,
   // L3G-01 (L3G-T1): one path for the unknown and the excluded, a lock waited 1 s at most
-  "db-tests/creator-profile-door.test.ts": 22,
+  "db-tests/creator-profile-door.test.ts": 23,
   // L3G-04 (L3G-T4): the agents' identified door, TM12.5, T1-R by couple, T14, the journal
   "db-tests/creator-identified-search-door.test.ts": 26,
   // L3G-09 (L3G-T9): the identified search and the prefill routes of the agents, T14, TM12.3, TM12.5, T15
@@ -39,7 +39,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/creator-profile-route.test.ts": 17,
   "db-tests/creator-search-door.test.ts": 44,
   "db-tests/creator-search-order.test.ts": 19,
-  "db-tests/creator-search-route.test.ts": 14,
+  "db-tests/creator-search-route.test.ts": 15,
   "db-tests/leads-campaign-reads.test.ts": 8,
   "db-tests/matching-party-blocks.test.ts": 10,
   "db-tests/ops-schema.test.ts": 12,
@@ -50,11 +50,11 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/profiles-brand-route.test.ts": 31,
   "db-tests/profiles-brand-submission.test.ts": 65,
   "db-tests/profiles-brand.test.ts": 179,
-  "db-tests/profiles-creator-bands.test.ts": 56,
+  "db-tests/profiles-creator-bands.test.ts": 61,
   "db-tests/profiles-creator-identity.test.ts": 91,
   "db-tests/profiles-creator-networks.test.ts": 25,
-  "db-tests/profiles-creator-preview-route.test.ts": 10,
-  "db-tests/profiles-creator-privacy.test.ts": 12,
+  "db-tests/profiles-creator-preview-route.test.ts": 11,
+  "db-tests/profiles-creator-privacy.test.ts": 13,
   "db-tests/profiles-creator-route.test.ts": 28,
   // RUH-11 (RUH-S11): +4, the requests sent with the profile through the route, their refusals, T14
   "db-tests/profiles-creator-submission-route.test.ts": 24,
@@ -119,7 +119,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // L3G-11 (L3G-T11): T1 +4, the identified view, queue 9 and the settings in the sweeps (inventory, members, no session, counter-test)
   // RUD-06 (RUD-T06.1): T1 +1, the summaries of a list, their thumbnails and the relay of their bytes
   // RUD-07 (RUD-T11): T1 +1, the brand page, the compared facts and the brand's own preview
-  "db-tests/t1-anonymisation.test.ts": 39,
+  "db-tests/t1-anonymisation.test.ts": 45,
   "db-tests/t13-ops-recording.test.ts": 10,
   "db-tests/t14-backoffice-accounts-route.test.ts": 27,
   "db-tests/t14-backoffice-actions-route.test.ts": 37,

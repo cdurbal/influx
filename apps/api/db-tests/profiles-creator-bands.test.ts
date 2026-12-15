@@ -56,6 +56,25 @@ const REPRISE_SQL = (() => {
   return MIGRATION.slice(start, end);
 })();
 
+/** The reprise of 0350 §4 (D110), replayed as written (between its two markers). */
+const LINE_AUDIENCE_REPRISE_SQL = (() => {
+  const source = readFileSync(
+    fileURLToPath(
+      new URL(
+        "../../../supabase/migrations/0350_profiles_creator_line_audience.sql",
+        import.meta.url,
+      ),
+    ),
+    "utf8",
+  );
+  const start = source.indexOf("-- <reprise>");
+  const end = source.indexOf("-- </reprise>");
+  if (start < 0 || end < start) {
+    throw new Error("the reprise markers of 0350 are missing");
+  }
+  return source.slice(start, end);
+})();
+
 let migration: postgres.Sql;
 
 beforeAll(async () => {
@@ -1136,9 +1155,10 @@ describe("the reprise and the derivations", () => {
                            'refresh_creator_public_audience', 'derive_creator_public_network',
                            'derive_creator_public_audience', 'record_creator_metrics_history',
                            'copy_creator_residence_country', 'confirm_own_creator_figures',
-                           'guard_creator_public_profile_write', 'check_creator_audience_sum')
+                           'guard_creator_public_profile_write', 'check_creator_audience_sum',
+                           'refresh_creator_public_line_audience', 'creator_line_audiences')
        order by 1`;
-    expect(rows).toHaveLength(12);
+    expect(rows).toHaveLength(14);
     const arithmetic = rows.filter(({ source }) =>
       /[*/]/.test(
         source
@@ -1162,9 +1182,9 @@ describe("the reprise and the derivations", () => {
          and p.proname in ('refresh_creator_public_network', 'refresh_creator_public_audience',
                            'derive_creator_public_network', 'derive_creator_public_audience',
                            'record_creator_metrics_history', 'copy_creator_residence_country',
-                           'confirm_own_creator_figures')
+                           'confirm_own_creator_figures', 'refresh_creator_public_line_audience')
        order by 1`;
-    expect(rows).toHaveLength(7);
+    expect(rows).toHaveLength(8);
     expect(new Set(rows.map((row) => row.owner))).toEqual(
       new Set(["influx_identity_definer"]),
     );
@@ -1174,5 +1194,352 @@ describe("the reprise and the derivations", () => {
              has_function_privilege('influx_agent',
                'profiles.confirm_own_creator_figures(uuid, bigint, integer, bigint)', 'EXECUTE') as agent`;
     expect(door).toEqual({ creator: true, agent: false });
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// D110 (0350): the audience of every line, in share bands (B5 D1 to D6; AC-2, AC-5, AC-8)
+// ---------------------------------------------------------------------------------------------
+
+type AudienceBandRow = { dimension: string; code: string; shareBand: string };
+
+type LineAudience = {
+  main_audience_country: string | null;
+  main_audience_share_band: string | null;
+  audience_gender_band: string | null;
+  audience_bands: AudienceBandRow[];
+};
+
+/** The four derived columns of a line, and the version of its row (a write moves `xmin`). */
+async function lineAudience(
+  tx: Tx,
+  line: string,
+): Promise<(LineAudience & { version: string }) | undefined> {
+  const [row] = await tx<(LineAudience & { version: string })[]>`
+    select main_audience_country::text as main_audience_country, main_audience_share_band,
+           audience_gender_band, audience_bands, xmin::text as version
+      from profiles.creator_public_networks where social_account_id = ${line}`;
+  return row;
+}
+
+type TypedAudience = {
+  countries?: readonly (readonly [string, number])[];
+  ages?: readonly (readonly [string, number])[];
+  genders?: readonly (readonly [string, number])[];
+};
+
+/** The exact audience of a line, typed by its creator (the first country is the main one, slot 0). */
+async function typeAudience(
+  tx: Tx,
+  account: string,
+  line: string,
+  audience: TypedAudience,
+): Promise<void> {
+  const outcomes = await asCreator(tx, account, async () => {
+    const found: Outcome[] = [];
+    for (const [slot, [country, share]] of (
+      audience.countries ?? []
+    ).entries()) {
+      found.push(
+        await run(
+          tx,
+          `insert into profiles.creator_audience_countries
+             (social_account_id, account_id, slot, country_code, share_percent)
+           values ('${line}', '${account}', ${slot}, '${country}', ${share})`,
+        ),
+      );
+    }
+    for (const [age, share] of audience.ages ?? []) {
+      found.push(
+        await run(
+          tx,
+          `insert into profiles.creator_audience_ages
+             (social_account_id, account_id, age_band_code, share_percent)
+           values ('${line}', '${account}', '${age}', ${share})`,
+        ),
+      );
+    }
+    for (const [gender, share] of audience.genders ?? []) {
+      found.push(
+        await run(
+          tx,
+          `insert into profiles.creator_audience_genders
+             (social_account_id, account_id, gender_code, share_percent)
+           values ('${line}', '${account}', '${gender}', ${share})`,
+        ),
+      );
+    }
+    return found;
+  });
+  expect(outcomes.filter((outcome) => outcome.outcome !== "rows")).toEqual([]);
+}
+
+/**
+ * A second line of creator A: 80 % in DE, 10 % in CH; ages at 25, 50 and 9 (never served); 59/41. Another country
+ * under 10 % is refused by the base itself (0217 creator_audience_countries_other_share), proven below.
+ */
+const SECOND_AUDIENCE: TypedAudience = {
+  countries: [
+    ["DE", 80],
+    ["CH", 10],
+  ],
+  ages: [
+    ["18_24", 25],
+    ["25_34", 50],
+    ["35_44", 9],
+  ],
+  genders: [
+    ["female", 59],
+    ["male", 41],
+  ],
+};
+
+const SECOND_DERIVED: LineAudience = {
+  main_audience_country: "DE",
+  main_audience_share_band: "ge_80",
+  audience_gender_band: "mixed",
+  audience_bands: [
+    { dimension: "age", code: "18_24", shareBand: "25_50" },
+    { dimension: "age", code: "25_34", shareBand: "25_50" },
+    { dimension: "country", code: "CH", shareBand: "10_25" },
+  ],
+};
+
+/** A third line: 79 % in NL, 11 % in IT; 51 % aged 45 and more; 60/40. */
+const THIRD_AUDIENCE: TypedAudience = {
+  countries: [
+    ["NL", 79],
+    ["IT", 11],
+  ],
+  ages: [["45_plus", 51]],
+  genders: [
+    ["female", 60],
+    ["male", 40],
+  ],
+};
+
+const THIRD_DERIVED: LineAudience = {
+  main_audience_country: "NL",
+  main_audience_share_band: "50_80",
+  audience_gender_band: "female_majority",
+  audience_bands: [
+    { dimension: "age", code: "45_plus", shareBand: "gt_50" },
+    { dimension: "country", code: "IT", shareBand: "10_25" },
+  ],
+};
+
+/** Creator A's primary line as the data set types it (FR 72, 18-24 40, female 61), in bands. */
+const PRIMARY_A_DERIVED: LineAudience = {
+  main_audience_country: "FR",
+  main_audience_share_band: "50_80",
+  audience_gender_band: "female_majority",
+  audience_bands: [{ dimension: "age", code: "18_24", shareBand: "25_50" }],
+};
+
+function withoutVersion(
+  row: (LineAudience & { version: string }) | undefined,
+): LineAudience | undefined {
+  if (row === undefined) {
+    return undefined;
+  }
+  const { version, ...audience } = row;
+  void version;
+  return audience;
+}
+
+describe("D110 (0350): each line derives its own audience in share bands (RG58, B5)", () => {
+  it("AC-2: bands a secondary line, bounds included; a share under 10 is absent from its row; the storefront stays the primary line's", async () => {
+    const found = await scenario(async (tx) => {
+      const second = await declareLine(tx, creatorA, { network: "youtube" });
+      const third = await declareLine(tx, creatorA, { network: "tiktok" });
+      await typeAudience(tx, creatorA, second, SECOND_AUDIENCE);
+      await typeAudience(tx, creatorA, third, THIRD_AUDIENCE);
+      const otherCountryAt9 = await asCreator(tx, creatorA, () =>
+        run(
+          tx,
+          `insert into profiles.creator_audience_countries
+             (social_account_id, account_id, slot, country_code, share_percent)
+           values ('${second}', '${creatorA}', 2, 'BE', 9)`,
+        ),
+      );
+      return {
+        otherCountryAt9,
+        second: withoutVersion(await lineAudience(tx, second)),
+        third: withoutVersion(await lineAudience(tx, third)),
+        primary: withoutVersion(await lineAudience(tx, lineA)),
+        front: await storefront(tx, creatorA),
+        audience: await publicAudience(tx, creatorA),
+      };
+    });
+    expect(found.second).toEqual(SECOND_DERIVED);
+    expect(found.third).toEqual(THIRD_DERIVED);
+    // 9 % (35-44): nowhere in the row of the line; another country at 9 % is never even entered
+    expect(JSON.stringify(found.second)).not.toContain("35_44");
+    expect(found.otherCountryAt9).toEqual(
+      refusedBy(CHECK_VIOLATION, "creator_audience_countries_other_share"),
+    );
+    expect(found.primary).toEqual(PRIMARY_A_DERIVED);
+    expect(found.front).toMatchObject({
+      main_audience_country: "FR",
+      main_audience_share_band: "50_80",
+      audience_gender_band: "female_majority",
+    });
+    expect(found.audience).toEqual(["age:18_24:25_50"]);
+  });
+
+  it("AC-8: a write on a line derives that line alone, and a value written again rewrites no row", async () => {
+    const found = await scenario(async (tx) => {
+      const primaryBefore = await lineAudience(tx, lineA);
+      const second = await declareLine(tx, creatorA, { network: "youtube" });
+      await typeAudience(tx, creatorA, second, SECOND_AUDIENCE);
+      const primaryAfterSecond = await lineAudience(tx, lineA);
+      const secondBefore = await lineAudience(tx, second);
+      // the same share written again on the primary line: its trigger fires, nothing changes
+      await tx`
+        update profiles.creator_audience_ages set share_percent = share_percent
+         where social_account_id = ${lineA}`;
+      const primaryAgain = await lineAudience(tx, lineA);
+      // a change of the second line: the second line alone
+      await tx`
+        update profiles.creator_audience_ages set share_percent = 11
+         where social_account_id = ${second} and age_band_code = '35_44'`;
+      return {
+        primaryBefore,
+        primaryAfterSecond,
+        primaryAgain,
+        primaryAfterChange: await lineAudience(tx, lineA),
+        secondBefore,
+        secondAfter: await lineAudience(tx, second),
+      };
+    });
+    expect(found.primaryBefore?.version).toEqual(expect.any(String));
+    expect(found.primaryAfterSecond?.version).toBe(
+      found.primaryBefore?.version,
+    );
+    expect(found.primaryAgain?.version).toBe(found.primaryBefore?.version);
+    expect(found.primaryAfterChange?.version).toBe(
+      found.primaryBefore?.version,
+    );
+    expect(withoutVersion(found.secondBefore)).toEqual(SECOND_DERIVED);
+    expect(withoutVersion(found.secondAfter)?.audience_bands).toEqual([
+      { dimension: "age", code: "18_24", shareBand: "25_50" },
+      { dimension: "age", code: "25_34", shareBand: "25_50" },
+      { dimension: "age", code: "35_44", shareBand: "10_25" },
+      { dimension: "country", code: "CH", shareBand: "10_25" },
+    ]);
+  });
+
+  it("AC-8, D5: a change of primary line moves the fields of the creator; each line keeps its own; two lines of one network stay apart", async () => {
+    const found = await scenario(async (tx) => {
+      const second = await declareLine(tx, creatorA, { network: "youtube" });
+      const third = await declareLine(tx, creatorA, { network: "youtube" });
+      await typeAudience(tx, creatorA, second, SECOND_AUDIENCE);
+      await typeAudience(tx, creatorA, third, THIRD_AUDIENCE);
+      await asCreator(tx, creatorA, async () => {
+        await run(
+          tx,
+          `update profiles.creator_social_accounts set is_primary = false where id = '${lineA}'`,
+        );
+        await run(
+          tx,
+          `update profiles.creator_social_accounts set is_primary = true where id = '${second}'`,
+        );
+      });
+      return {
+        front: await storefront(tx, creatorA),
+        audience: await publicAudience(tx, creatorA),
+        old: withoutVersion(await lineAudience(tx, lineA)),
+        second: withoutVersion(await lineAudience(tx, second)),
+        third: withoutVersion(await lineAudience(tx, third)),
+      };
+    });
+    expect(found.front).toMatchObject({
+      main_audience_country: "DE",
+      main_audience_share_band: "ge_80",
+      audience_gender_band: "mixed",
+    });
+    expect(found.audience).toEqual([
+      "age:18_24:25_50",
+      "age:25_34:25_50",
+      "country:CH:10_25",
+    ]);
+    expect(found.old).toEqual(PRIMARY_A_DERIVED);
+    expect(found.second).toEqual(SECOND_DERIVED);
+    expect(found.third).toEqual(THIRD_DERIVED);
+  });
+
+  it("AC-5, D5: the read serves the primary line the storefront's values, a line without any value null, keyed by line", async () => {
+    const found = await scenario(async (tx) => {
+      const second = await declareLine(tx, creatorA, { network: "youtube" });
+      const empty = await declareLine(tx, creatorA, { network: "youtube" });
+      await typeAudience(tx, creatorA, second, SECOND_AUDIENCE);
+      const read = await asCreator(tx, creatorA, async () => {
+        const [row] = await tx<{ audiences: Record<string, unknown> }[]>`
+          select profiles.creator_line_audiences(${creatorA}::uuid) as audiences`;
+        return row?.audiences;
+      });
+      return { read, second, empty, front: await storefront(tx, creatorA) };
+    });
+    expect(found.read).toEqual({
+      [lineA]: {
+        mainCountry: "FR",
+        mainShareBand: "50_80",
+        genderBand: "female_majority",
+        bands: PRIMARY_A_DERIVED.audience_bands,
+      },
+      [found.second]: {
+        mainCountry: "DE",
+        mainShareBand: "ge_80",
+        genderBand: "mixed",
+        bands: SECOND_DERIVED.audience_bands,
+      },
+      [found.empty]: null,
+    });
+    // D5: the primary line's audience is the storefront's, value for value
+    expect(found.front).toMatchObject({
+      main_audience_country: "FR",
+      main_audience_share_band: "50_80",
+      audience_gender_band: "female_majority",
+    });
+  });
+
+  it("replays the reprise of 0350 as influx_identity_definer: every line derived again, the storefront unchanged", async () => {
+    const found = await scenario(async (tx) => {
+      const snapshot = async () => ({
+        lines: await tx<{ entry: string }[]>`
+          select n.social_account_id || ':' || coalesce(n.main_audience_country, '-') || ':'
+                 || coalesce(n.main_audience_share_band, '-') || ':'
+                 || coalesce(n.audience_gender_band, '-') || ':' || n.audience_bands::text as entry
+            from profiles.creator_public_networks n
+           where n.account_id in (${creatorA}, ${creatorB}) order by 1`,
+        fronts: [
+          await storefront(tx, creatorA),
+          await storefront(tx, creatorB),
+        ],
+        audiences: [
+          await publicAudience(tx, creatorA),
+          await publicAudience(tx, creatorB),
+        ],
+      });
+      const before = await snapshot();
+      await tx`
+        update profiles.creator_public_networks
+           set main_audience_country = null, main_audience_share_band = null,
+               audience_gender_band = null, audience_bands = '[]'::jsonb
+         where social_account_id = ${lineB}`;
+      const emptied = withoutVersion(await lineAudience(tx, lineB));
+      await tx.unsafe("set local role influx_identity_definer");
+      await tx.unsafe(LINE_AUDIENCE_REPRISE_SQL);
+      await tx.unsafe("reset role");
+      return { before, emptied, after: await snapshot() };
+    });
+    expect(found.before.lines).toHaveLength(2);
+    expect(found.emptied).toEqual({
+      main_audience_country: null,
+      main_audience_share_band: null,
+      audience_gender_band: null,
+      audience_bands: [],
+    });
+    expect(found.after).toEqual(found.before);
   });
 });

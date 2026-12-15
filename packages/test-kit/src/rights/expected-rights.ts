@@ -8194,6 +8194,32 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   "influx_privacy_definer|column|profiles.advertiser_profiles.tagline|SELECT,UPDATE",
   "influx_campaign_feed_definer|column|profiles.advertiser_profiles.tagline|SELECT",
   "influx_campaign_feed_definer|column|profiles.advertiser_profiles.first_published_at|SELECT",
+  // 0350 (D110, B2, AC-7): the audience of each line, four derived columns read by the owner of the
+  // opened profile's door alone (influx_creator, agent and admin by their table SELECT of 0218); the
+  // derivation of a line to influx_identity_definer, executed by nobody else; the read of the served
+  // lines' audiences to the creator (preview) and the door's owner, never a brand
+  ...[
+    "main_audience_country",
+    "main_audience_share_band",
+    "audience_gender_band",
+    "audience_bands",
+  ].map(
+    (column) =>
+      `influx_creator_search_definer|column|profiles.creator_public_networks.${column}|SELECT`,
+  ),
+  "influx_identity_definer|function|profiles.refresh_creator_public_line_audience(uuid)|EXECUTE",
+  "influx_creator|function|profiles.creator_line_audiences(uuid)|EXECUTE",
+  "influx_creator_search_definer|function|profiles.creator_line_audiences(uuid)|EXECUTE",
+  // 0352 (D110, 15 RG81): the same four columns read by the owner of the export of an access request
+  ...[
+    "main_audience_country",
+    "main_audience_share_band",
+    "audience_gender_band",
+    "audience_bands",
+  ].map(
+    (column) =>
+      `influx_privacy_definer|column|profiles.creator_public_networks.${column}|SELECT`,
+  ),
 ];
 
 /**
@@ -8867,4 +8893,8 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
     "influx_creator_profile_definer",
   "verification.follow_ownership_outcome()": "influx_maintenance_definer",
   "profiles.open_review_after_ownership()": "influx_maintenance_definer",
+  // 0350 (D110, B2): the derivation of the audience of one line; profiles.creator_line_audiences() is
+  // SECURITY INVOKER, owned by the migration role
+  "profiles.refresh_creator_public_line_audience(uuid)":
+    "influx_identity_definer",
 };

@@ -47,6 +47,20 @@ export type CreatorProjectionBadge = z.infer<
   typeof creatorProjectionBadgeSchema
 >;
 
+/**
+ * A share band of the audience of a line (07 RG58, RG102 « tranches »): the other countries and the age
+ * bands, a share under 10 % absent; the main country and the gender band are beside them. Served for the
+ * main line on the profile (`audienceBands`) and, from D110, for each line of the opened profile.
+ */
+export const creatorProjectionAudienceBandSchema = z.strictObject({
+  dimension: z.enum(["country", "age"]),
+  code: z.string(),
+  shareBand: z.string(),
+});
+export type CreatorProjectionAudienceBand = z.infer<
+  typeof creatorProjectionAudienceBandSchema
+>;
+
 /** A listed line, layer A: bands and codes (07 RG16 block 3), the source and the date of the figures (RG49, RG50). */
 export const creatorProjectionNetworkSchema = z.strictObject({
   networkCode: z.string(),
@@ -67,17 +81,30 @@ export type CreatorProjectionNetwork = z.infer<
 >;
 
 /**
- * A share band of the audience of the main line (07 RG58, RG102 « tranches »): the other countries and
- * the age bands, a share under 10 % absent; the main country and the gender band are on the profile.
+ * The audience of ONE listed line (D110; 07 RG58): bands only, a share under 10 % absent, never a share, a
+ * remainder nor a key of the line (matching-audience-carousel.md D1, D4); the line carries `null` when
+ * nothing of its audience is served (decided in SQL, AC-5).
  */
-export const creatorProjectionAudienceBandSchema = z.strictObject({
-  dimension: z.enum(["country", "age"]),
-  code: z.string(),
-  shareBand: z.string(),
+export const creatorProjectionLineAudienceSchema = z.strictObject({
+  mainCountry: countryCodeSchema.nullable(),
+  mainShareBand: z.string().nullable(),
+  genderBand: z.string().nullable(),
+  bands: z.array(creatorProjectionAudienceBandSchema),
 });
-export type CreatorProjectionAudienceBand = z.infer<
-  typeof creatorProjectionAudienceBandSchema
+export type CreatorProjectionLineAudience = z.infer<
+  typeof creatorProjectionLineAudienceSchema
 >;
+
+/**
+ * A listed line of the OPENED profile and of the preview (D110): the line of the card plus its audience. The
+ * card of the search, the selections and the backoffice's anonymous view keep `creatorProjectionNetworkSchema`,
+ * which refuses the key (C3).
+ */
+export const creatorProfileNetworkSchema =
+  creatorProjectionNetworkSchema.extend({
+    audience: creatorProjectionLineAudienceSchema.nullable(),
+  });
+export type CreatorProfileNetwork = z.infer<typeof creatorProfileNetworkSchema>;
 
 /** A month and its year, "YYYY-MM" (S2 §1: the coarse form of a seniority; a day or an instant is refused). */
 export const firstPublishedMonthSchema = z
@@ -121,25 +148,24 @@ export type CreatorProjectionBefore = z.infer<
 >;
 
 /**
+ * The opened profile and the tab « avant » of the preview (D110 amends 10 RG50): the card, each line with its
+ * audience. Never the card of the search itself, nor a selection (C3).
+ */
+export const creatorProfileProjectionSchema =
+  creatorProjectionBeforeSchema.extend({
+    networks: z.array(creatorProfileNetworkSchema),
+  });
+export type CreatorProfileProjection = z.infer<
+  typeof creatorProfileProjectionSchema
+>;
+
+/**
  * A listed line with its layer I, for the creator reading his own "after" tab (modele §6, EC-L2G-9). The
  * exact figures are the declared ones while `figuresSource` is `declared`; on a line whose figures are
  * `agent_observed` they are null: the creator's session reads no observed value (0221 §12.5), and a
  * declared value never stands for an observed one (08 RG19, RG40).
  */
-export const creatorProjectionIdentifiedNetworkSchema =
-  creatorProjectionNetworkSchema.extend({
-    handle: z.string().nullable(),
-    profileUrl: z.string().nullable(),
-    followersCount: z.number().int().nullable(),
-    postsLast30Days: z.number().int().nullable(),
-    avgCommentsPerPost: z.number().int().nullable(),
-    avgReachPerPost: z.number().int().nullable(),
-  });
-export type CreatorProjectionIdentifiedNetwork = z.infer<
-  typeof creatorProjectionIdentifiedNetworkSchema
->;
-
-/** An exact share of the audience of the main line (07 RG102 « pourcentages exacts »), as the creator typed it. */
+/** An exact share of the audience of a line (07 RG102 « pourcentages exacts »), as the creator typed it. */
 export const creatorProjectionAudienceShareSchema = z.strictObject({
   dimension: z.enum(["country", "age", "gender"]),
   code: z.string(),
@@ -149,8 +175,27 @@ export type CreatorProjectionAudienceShare = z.infer<
   typeof creatorProjectionAudienceShareSchema
 >;
 
+/**
+ * D110 (B4): each identified line carries the exact shares of its own audience (`audienceShares`), read from the
+ * creator's own session; empty when none is typed.
+ */
+export const creatorProjectionIdentifiedNetworkSchema =
+  creatorProfileNetworkSchema.extend({
+    handle: z.string().nullable(),
+    profileUrl: z.string().nullable(),
+    followersCount: z.number().int().nullable(),
+    postsLast30Days: z.number().int().nullable(),
+    avgCommentsPerPost: z.number().int().nullable(),
+    avgReachPerPost: z.number().int().nullable(),
+    audienceShares: z.array(creatorProjectionAudienceShareSchema),
+  });
+export type CreatorProjectionIdentifiedNetwork = z.infer<
+  typeof creatorProjectionIdentifiedNetworkSchema
+>;
+
+/** `audienceShares`: those of the main line, kept beside the lines' own (D110 B4, compatibility). */
 export const creatorProjectionAfterSchema =
-  creatorProjectionBeforeSchema.extend({
+  creatorProfileProjectionSchema.extend({
     networks: z.array(creatorProjectionIdentifiedNetworkSchema),
     audienceShares: z.array(creatorProjectionAudienceShareSchema),
   });
@@ -164,7 +209,7 @@ export type CreatorProjectionAfter = z.infer<
  */
 export const creatorPreviewResponseSchema = z.strictObject({
   published: z.boolean(),
-  before: creatorProjectionBeforeSchema,
+  before: creatorProfileProjectionSchema,
   after: creatorProjectionAfterSchema,
 });
 export type CreatorPreviewResponse = z.infer<

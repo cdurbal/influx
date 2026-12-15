@@ -17,6 +17,7 @@ import {
 } from "../src/creator-profile.ts";
 import {
   creatorPreviewResponseSchema,
+  creatorProfileProjectionSchema,
   creatorProjectionBeforeSchema,
 } from "../src/creator-projection.ts";
 import { creatorSearchBodySchema } from "../src/creator-search.ts";
@@ -260,6 +261,14 @@ describe("L2G-06 what a brand sees (07 RG16, RG84, RG104)", () => {
     visuals: [{ id: ID, order: 1, caption: null }],
   };
 
+  /** D110: the audience of a line, in bands only (07 RG58). */
+  const LINE_AUDIENCE = {
+    mainCountry: "FR",
+    mainShareBand: "50_80",
+    genderBand: "female_majority",
+    bands: [{ dimension: "age", code: "25_34", shareBand: "25_50" }],
+  };
+
   it("serves layer A alone before an introduction: no handle, no URL, no exact figure, no score, no reference", () => {
     expect(creatorProjectionBeforeSchema.safeParse(BEFORE).success).toBe(true);
     for (const extra of [
@@ -285,20 +294,27 @@ describe("L2G-06 what a brand sees (07 RG16, RG84, RG104)", () => {
 
   it("shows two tabs: the second one adds the layer I of the listed lines to the first", () => {
     const [network] = BEFORE.networks;
+    // D110: the tab « avant » is the opened profile, each line with its audience in bands
+    const before = {
+      ...BEFORE,
+      networks: [{ ...network, audience: LINE_AUDIENCE }],
+    };
     const preview = {
       published: false,
-      before: BEFORE,
+      before,
       after: {
-        ...BEFORE,
+        ...before,
         networks: [
           {
             ...network,
+            audience: LINE_AUDIENCE,
             handle: "camille_cuisine",
             profileUrl: "https://www.instagram.com/camille_cuisine",
             followersCount: 48000,
             postsLast30Days: 12,
             avgCommentsPerPost: 30,
             avgReachPerPost: null,
+            audienceShares: [{ dimension: "country", code: "FR", share: 70 }],
           },
         ],
         audienceShares: [{ dimension: "country", code: "FR", share: 70 }],
@@ -309,6 +325,56 @@ describe("L2G-06 what a brand sees (07 RG16, RG84, RG104)", () => {
       creatorPreviewResponseSchema.safeParse({
         ...preview,
         before: preview.after,
+      }).success,
+    ).toBe(false);
+  });
+
+  it("D110 AC-3, C3: the opened profile carries the audience of each line in bands alone; the card refuses it", () => {
+    const [network] = BEFORE.networks;
+    const opened = (line: Record<string, unknown>) =>
+      creatorProfileProjectionSchema.safeParse({
+        ...BEFORE,
+        networks: [{ ...network, ...line }],
+      }).success;
+    expect(opened({ audience: LINE_AUDIENCE })).toBe(true);
+    // AC-5: null when nothing of it is served; the key is required, never omitted
+    expect(opened({ audience: null })).toBe(true);
+    expect(opened({})).toBe(false);
+    // AC-3: no key of a line, no share, no figure of RG48 in the audience of a line, nor beside it
+    for (const extra of [
+      { lineKey: ID },
+      { socialAccountId: ID },
+      { share: 72 },
+      { sharePercent: 72 },
+      { percent: 72 },
+      { followersCount: 48000 },
+      { engagementRate: 3.2 },
+    ]) {
+      expect(
+        opened({ audience: { ...LINE_AUDIENCE, ...extra } }),
+        JSON.stringify(extra),
+      ).toBe(false);
+      expect(
+        opened({ audience: LINE_AUDIENCE, ...extra }),
+        JSON.stringify(extra),
+      ).toBe(false);
+    }
+    // a band carries no share either
+    expect(
+      opened({
+        audience: {
+          ...LINE_AUDIENCE,
+          bands: [
+            { dimension: "age", code: "25_34", shareBand: "25_50", share: 40 },
+          ],
+        },
+      }),
+    ).toBe(false);
+    // C3: the card of the search and the selections refuse the audience of a line (a 500, never served)
+    expect(
+      creatorProjectionBeforeSchema.safeParse({
+        ...BEFORE,
+        networks: [{ ...network, audience: LINE_AUDIENCE }],
       }).success,
     ).toBe(false);
   });
