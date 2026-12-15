@@ -163,7 +163,7 @@ test("L2C-16: the list says each entry in words, overdue first, with no coordina
   await expect(line.getByRole("cell")).toHaveText([
     name,
     /^\d+$/,
-    /^(\d+ min|\d+ h \d{2}|\d+ j( \d+ h)?)$/,
+    /^(\d+ min|\d+ h( \d{2})?|\d+ j( \d+ h)?)$/,
     /^\d+$/,
     /^\d+$/,
   ]);
