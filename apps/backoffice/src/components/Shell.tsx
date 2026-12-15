@@ -328,7 +328,7 @@ function Frame({
   const items = navItemsOf(me.role);
   const targets = goTargetsOf(items);
   const search = useSearchParams().toString();
-  const { overview, failed } = useQueueOverview();
+  const { overview, failed, flashed } = useQueueOverview();
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [screenKeys, setScreenKeys] = useState<ScreenKeys | null>(null);
   const [page, setPage] = useState<string | null>(null);
@@ -408,6 +408,7 @@ function Frame({
           counters={
             failed || overview === null ? undefined : railCountersOf(overview)
           }
+          flashed={flashed}
           LinkComponent={Link}
         />
         <div className={RAIL_FOOT_CLASSES}>

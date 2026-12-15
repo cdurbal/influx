@@ -266,5 +266,11 @@
   "teamSelectionReview.decision.reasons.campaign_closed": "Campagne close",
   "teamSelectionReview.decision.reasons.duplicate": "Doublon d’une demande existante",
   "teamSelectionReview.decision.reasons.other": "Autre (commentaire obligatoire)",
-  "teamSelectionReview.decision.noteHelp": "Visible des seuls agents INFLUXX : jamais de la marque. Il n’existe que pour le motif « Autre »."
+  "teamSelectionReview.decision.noteHelp": "Visible des seuls agents INFLUXX : jamais de la marque. Il n’existe que pour le motif « Autre ».",
+  "alert.newBrowser.line": "Connexion de {0} depuis un nouveau navigateur ({1}).",
+  "alert.newBrowser.notMe": "Ce n’était pas moi",
+  "alert.newBrowser.lead": "{0} s’est connecté le {1} à {2} depuis {3}, un navigateur jamais utilisé sur ce compte au cours des 30 derniers jours. Aucune mesure automatique n’a été prise.",
+  "alert.newBrowser.step1": "S’il ne s’agit pas de votre compte, vérifiez auprès de son titulaire, par téléphone ou en visioconférence, jamais par e-mail seul.",
+  "alert.newBrowser.step2": "Si la connexion ne vient pas du titulaire, ou s’il reste injoignable, demandez sans attendre au fondateur de désactiver le compte : toutes ses sessions sont alors refusées.",
+  "alert.newBrowser.step3": "Vous déconnecter ne ferme que votre propre session, jamais celle de l’autre navigateur."
 }

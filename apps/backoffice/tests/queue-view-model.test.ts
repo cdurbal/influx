@@ -28,9 +28,9 @@ import {
   rowStateOf,
   shortcutOf,
   steppedIndex,
-  summaryLine,
   type OwnFilter,
 } from "../src/components/queue-view-model";
+import { fileRowsOf } from "../src/components/home-view";
 import { QueueFilterBar } from "../src/components/QueueFilterBar";
 import { BatchBar } from "../src/components/ui/BatchBar";
 import {
@@ -268,10 +268,22 @@ describe("17b §2.2: the durations, the counters and the empty state", () => {
     expect(emptyWords(null, AS_OF)).toBe(messages.queueList.empty);
   });
 
-  it("gives the dashboard line of a queue and counts the entries past the threshold of age (RG7)", () => {
-    expect(summaryLine(COUNTERS, AS_OF)).toBe(
-      "Profils marque à valider : 7 en attente · plus ancienne : 2 h 10 · hors délai : 2 · sans preneur : 1",
-    );
+  it("E04.1-T05: gives the line of a queue in « Files », « vide » apart, and counts the entries past the threshold of age (RG7)", () => {
+    const { queue, lastDecidedAt, oldestCreatedAt, ...figures } = COUNTERS;
+    const [line] = fileRowsOf({
+      asOf: AS_OF,
+      queues: [{ queue, lastDecidedAt, oldestCreatedAt, ...figures }],
+      syncFailures: { brevo: 0, apollo: 0, oldestAt: null },
+      dualControl: null,
+      totals: { pending: 7, overdue: 2 },
+    });
+    expect(line).toMatchObject({
+      name: "Profils marque à valider",
+      pending: 7,
+      oldest: "2 h 10",
+      overdue: 2,
+      unclaimed: 1,
+    });
     const past = row({ overdue: true, escalateAt: "2026-11-04T09:00:00.000Z" });
     const before = row({
       overdue: true,

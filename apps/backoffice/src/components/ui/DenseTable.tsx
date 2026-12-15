@@ -37,6 +37,8 @@ export type DenseRow = {
   linkLabel?: string;
   /** One cell per column, in the order of the columns. */
   cells: readonly ReactNode[];
+  /** In place of every cell but the first, one cell across them, to the right (a queue with nothing to count). */
+  merged?: ReactNode;
   /** `overdue` draws nothing of its own: a cell says it in words. `new` fades in once. */
   tone?: "overdue" | "new" | undefined;
   /** Held by someone: a cell names the holder. */
@@ -131,43 +133,50 @@ function RowView({
             />
           </td>
         ) : null}
-        {columns.map((column, index) => {
-          const end = column.align === "end";
-          const content = row.cells[index];
-          return index === 0 ? (
-            <td
-              key={column.id}
-              className={densePinnedCellClasses(surface, selected, end)}
-            >
-              {href === undefined ? (
-                content
-              ) : (
-                <LinkTag
-                  href={href}
-                  aria-label={row.linkLabel}
-                  data-row-link=""
-                  data-entry-link=""
-                  className={DENSE_ROW_LINK_CLASSES}
-                >
-                  {content}
-                </LinkTag>
-              )}
-            </td>
-          ) : (
-            <td key={column.id} className={denseCellClasses(end)}>
-              {content}
-              {href === undefined ? null : (
-                <LinkTag
-                  href={href}
-                  tabIndex={-1}
-                  aria-hidden={true}
-                  data-row-link=""
-                  className={DENSE_ROW_OVERLAY_CLASSES}
-                />
-              )}
-            </td>
-          );
-        })}
+        {(row.merged === undefined ? columns : columns.slice(0, 2)).map(
+          (column, index) => {
+            const merged = index > 0 && row.merged !== undefined;
+            const end = column.align === "end" || merged;
+            const content = merged ? row.merged : row.cells[index];
+            return index === 0 ? (
+              <td
+                key={column.id}
+                className={densePinnedCellClasses(surface, selected, end)}
+              >
+                {href === undefined ? (
+                  content
+                ) : (
+                  <LinkTag
+                    href={href}
+                    aria-label={row.linkLabel}
+                    data-row-link=""
+                    data-entry-link=""
+                    className={DENSE_ROW_LINK_CLASSES}
+                  >
+                    {content}
+                  </LinkTag>
+                )}
+              </td>
+            ) : (
+              <td
+                key={column.id}
+                colSpan={merged ? columns.length - 1 : undefined}
+                className={denseCellClasses(end)}
+              >
+                {content}
+                {href === undefined ? null : (
+                  <LinkTag
+                    href={href}
+                    tabIndex={-1}
+                    aria-hidden={true}
+                    data-row-link=""
+                    className={DENSE_ROW_OVERLAY_CLASSES}
+                  />
+                )}
+              </td>
+            );
+          },
+        )}
       </tr>
       {row.note === undefined || row.note === null ? null : (
         <tr data-row-note="">

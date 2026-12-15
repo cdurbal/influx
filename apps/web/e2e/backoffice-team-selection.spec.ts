@@ -86,7 +86,7 @@ test("L3G-E2: an agent opens a request of a brand, reads its criteria and its me
     R.title(brandName),
   );
   await expect(
-    page.getByText(/Vous avez pris cette entrée en charge à \d{2}:\d{2}\./),
+    page.getByText(/Vous avez pris cette entrée en charge à \d{2} h \d{2}\./),
   ).toBeVisible();
   const message = page.locator("[data-selection-message]");
   await expect(message).toHaveAttribute("dir", "auto");

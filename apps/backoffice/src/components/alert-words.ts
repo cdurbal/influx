@@ -7,23 +7,27 @@ import { SEARCH_SETTINGS_HREF } from "./search-settings-view";
 import { TEAM_SELECTION_LIST } from "./team-selection-view";
 import { formatDateTime } from "./view-model";
 
-/** « Alerte AL65 — … (depuis le …) »; a cause the screen has no words for says its code. */
-export function alertText(alert: Alert): string {
-  const t = messages.alert;
+/** The sentence of an alert, without its code nor its date; a cause without words says its code. */
+export function alertSentence(alert: Alert, count = alert.count): string {
   const destination =
     alert.destination === null ? "" : messages.destinations[alert.destination];
-  const words = t.cause[alert.cause];
-  return t.line(
+  const words = messages.alert.cause[alert.cause];
+  return words === undefined
+    ? alert.cause
+    : words(
+        destination,
+        count,
+        alert.setting === null
+          ? undefined
+          : messages.syncSetting[alert.setting],
+      );
+}
+
+/** « Alerte AL65 — … (depuis le …) ». */
+export function alertText(alert: Alert): string {
+  return messages.alert.line(
     alert.code,
-    words === undefined
-      ? alert.cause
-      : words(
-          destination,
-          alert.count,
-          alert.setting === null
-            ? undefined
-            : messages.syncSetting[alert.setting],
-        ),
+    alertSentence(alert),
     alert.since === null ? null : formatDateTime(alert.since),
   );
 }

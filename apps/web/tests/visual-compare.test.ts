@@ -28,6 +28,7 @@ import {
   type SubmittedDeviation,
 } from "../e2e/visual/app-deviations";
 import { RUH_CAUSES } from "../e2e/visual/app-deviations-ruh";
+import { RUJ_CAUSES } from "../e2e/visual/app-deviations-ruj";
 import { CASE_FLOORS as MOCKUP_CASE_FLOORS } from "../e2e/visual/case-floors";
 import {
   canonicalFamily,
@@ -609,6 +610,8 @@ describe("the couples mockup ↔ application", () => {
       "E08.1:fil",
       "E08.1:vide",
       "E08.2:fiche",
+      "E04.1:matin",
+      "E04.1:calme",
     ]);
     expect(new Set(VISUAL_COUPLES.map((each) => each.mockup.file))).toEqual(
       new Set([
@@ -623,6 +626,7 @@ describe("the couples mockup ↔ application", () => {
         "proto-mes-campagnes.html",
         "proto-campagne-marque.html",
         "proto-campagnes-createur.html",
+        "proto-bo-accueil.html",
       ]),
     );
     expect(coupleProblems(VISUAL_COUPLES)).toEqual([]);
@@ -824,6 +828,16 @@ describe("the couples mockup ↔ application", () => {
           expect(Object.values(RUH_CAUSES), deviation.id).toContain(
             deviation.why,
           );
+        } else if (deviation.id.startsWith("RUJ-")) {
+          // The dashboard of RUJ (01b): written by cause, submitted to the founder at F1 of RUJ, then granted in 06b §7.
+          expect(deviation.status, deviation.id).toBe("submitted");
+          expect(id, deviation.id).toMatch(/^E04\.1:/);
+          expect(deviation.id.startsWith(`RUJ-${id}-D`), deviation.id).toBe(
+            true,
+          );
+          expect(Object.values(RUJ_CAUSES), deviation.id).toContain(
+            deviation.why,
+          );
         } else if (deviation.id.startsWith("RUF-")) {
           expect(deviation.status, deviation.id).toBe("granted");
           expect(id, deviation.id).toMatch(/^E(03|10)\./);
@@ -838,7 +852,7 @@ describe("the couples mockup ↔ application", () => {
         }
         expect(deviation.why.length, deviation.id).toBeGreaterThan(20);
         for (const width of deviation.widths) {
-          expect([375, 768, 1280, 1440], deviation.id).toContain(width);
+          expect([375, 768, 1024, 1280, 1440], deviation.id).toContain(width);
         }
         for (const line of deviation.lines) {
           expect(line, deviation.id).toMatch(/^N[123] /);

@@ -95,7 +95,7 @@ test("an agent reads the visuals to moderate, narrows the list to one profile, r
   // the two were deposited at once: the list says which comes first, the address says which one is open
   const openedId = new URL(page.url()).pathname.split("/").at(-1);
   await expect(
-    page.getByText(/Vous avez pris cette entrée en charge à \d{2}:\d{2}\./),
+    page.getByText(/Vous avez pris cette entrée en charge à \d{2} h \d{2}\./),
   ).toBeVisible();
   const grid = page.getByRole("region", { name: R.grid.tableLabel });
   await expect(grid.locator("[data-control]")).toHaveCount(9);
@@ -157,7 +157,7 @@ test("an agent reads the visuals to moderate, narrows the list to one profile, r
     `${BACKOFFICE_ORIGIN}/files/visuels/${deposited.find((entry) => entry.id !== openedId)?.id ?? ""}`,
   );
   await expect(
-    page.getByText(/Vous avez pris cette entrée en charge à \d{2}:\d{2}\./),
+    page.getByText(/Vous avez pris cette entrée en charge à \d{2} h \d{2}\./),
   ).toBeVisible();
   await page.keyboard.press("v");
   const approve = page.getByRole("form", { name: R.decision.approveTitle });

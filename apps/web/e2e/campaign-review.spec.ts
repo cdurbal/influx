@@ -44,7 +44,7 @@ const BRIEF_WITH_CONTACT = [
   "Le ton est chaleureux, sans promesse excessive : le créateur choisit son décor et son angle, tant que les gestes d'application sont visibles.",
   `Pour toute question avant de postuler, écrivez à ${CONTACT}.`,
 ].join("\n");
-const TAKEN = /Vous avez pris cette entrée en charge à \d{2}:\d{2}\./;
+const TAKEN = /Vous avez pris cette entrée en charge à \d{2} h \d{2}\./;
 
 /**
  * The colleague who owns the brands of the journeys (15 RG36: a journey reads its own entries alone, by

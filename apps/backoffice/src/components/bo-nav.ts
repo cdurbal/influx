@@ -325,6 +325,30 @@ const OVERVIEW_SECTIONS: Readonly<Record<OverviewQueueCode, SectionKey>> = {
   team_selection: "teamSelectionQueue",
 };
 
+/** The sub-entry of a queue of the overview. */
+export function sectionOfQueue(queue: OverviewQueueCode): SectionKey {
+  return OVERVIEW_SECTIONS[queue];
+}
+
+/** The address of a screen of the rail. */
+export function hrefOfSection(
+  key: SectionKey,
+  entries: readonly RailEntry[] = RAIL_ENTRIES,
+): string {
+  const section = entries
+    .flatMap((entry) => entry.sections)
+    .find((candidate) => candidate.key === key);
+  if (section === undefined) {
+    throw new Error(`No address for the section ${key}`);
+  }
+  return section.href;
+}
+
+/** The address of one entry of a queue: its decision screen. */
+export function entryHrefOf(queue: OverviewQueueCode, entryId: string): string {
+  return `${hrefOfSection(sectionOfQueue(queue))}/${entryId}`;
+}
+
 /**
  * The figures of the rail from GET /v1/bo/queues/overview. « Files » is the served total, never a sum
  * made here; the failures are the pairs in failure of Brevo and of Apollo, the one sum, in the rule of

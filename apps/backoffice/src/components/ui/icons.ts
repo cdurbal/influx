@@ -27,6 +27,7 @@ export {
   LayoutDashboard as LayoutDashboardIcon,
   Lock as LockIcon,
   LogOut as LogOutIcon,
+  RefreshCw as RefreshCwIcon,
   Search as SearchIcon,
   Settings as SettingsIcon,
   TriangleAlert as TriangleAlertIcon,

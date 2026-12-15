@@ -76,8 +76,11 @@ const CALLED_MODULES: readonly string[] = [
   "IdentifiedView",
   "InnerPanel",
   "Notice",
+  "PageHeader",
   "Pager",
   "PhotoCard",
+  "PropertyList",
+  "Section",
   "SmallScreenGuard",
 ];
 

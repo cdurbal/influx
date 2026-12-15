@@ -110,7 +110,7 @@ test("an agent reads the contests of badge decisions and confirms one: the creat
   await expect(page.getByText("noa_tiktok")).toBeVisible();
   await expect(page.getByText(D.mode.independent)).toBeVisible();
   await expect(
-    page.getByText(/Vous avez pris cette entrée en charge à \d{2}:\d{2}\./),
+    page.getByText(/Vous avez pris cette entrée en charge à \d{2} h \d{2}\./),
   ).toBeVisible();
 
   // ‹r› opens the panel of the confirmation and never decides; the motive is asked, the sentence the creator

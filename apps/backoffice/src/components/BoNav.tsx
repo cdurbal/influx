@@ -32,6 +32,9 @@ import {
   SettingsIcon,
   UsersRoundIcon,
 } from "./ui/icons";
+import { cn } from "./ui/class-names";
+import { FLASH_CLASSES } from "./home-classes";
+import { NOTHING_FLASHED, type Flashed } from "./use-queue-overview";
 import {
   NAV_CLASSES,
   NAV_COUNT_CLASSES,
@@ -75,15 +78,34 @@ function railLabelOf(key: Section["key"]): string {
   return short[key] ?? messages.nav[key];
 }
 
+/** The class of a figure, lit when « Actualiser » found it changed. */
+function lit(classes: string, flashed: Flashed, name: string): string {
+  return flashed.keys.has(name) ? cn(classes, FLASH_CLASSES) : classes;
+}
+
 /** The figures of « Files »: the total, then its late entries as a flag, a number and read words. */
-function EntryFigures({ figures }: { figures: QueueCount }) {
+function EntryFigures({
+  figures,
+  flashed,
+}: {
+  figures: QueueCount;
+  flashed: Flashed;
+}) {
   return (
     <span className={NAV_COUNTS_CLASSES}>
-      <span className={NAV_COUNT_CLASSES}>{figures.count}</span>
+      <span
+        key={flashed.run}
+        className={lit(NAV_COUNT_CLASSES, flashed, "total.pending")}
+      >
+        {figures.count}
+      </span>
       {figures.late === null || figures.late === 0 ? null : (
         <>
           {" "}
-          <span className={NAV_LATE_CLASSES}>
+          <span
+            key={`late-${flashed.run}`}
+            className={lit(NAV_LATE_CLASSES, flashed, "total.overdue")}
+          >
             <FlagIcon aria-hidden="true" className={NAV_COUNT_ICON_CLASSES} />
             {figures.late}
             <span className="sr-only"> {messages.shell.overdue}</span>
@@ -95,9 +117,17 @@ function EntryFigures({ figures }: { figures: QueueCount }) {
 }
 
 /** The number of a queue; an empty one shows a check, its word read. */
-function QueueFigure({ figures }: { figures: QueueCount }) {
+function QueueFigure({
+  figures,
+  flashed,
+  name,
+}: {
+  figures: QueueCount;
+  flashed: Flashed;
+  name: string;
+}) {
   return (
-    <span className={NAV_COUNTS_CLASSES}>
+    <span key={flashed.run} className={lit(NAV_COUNTS_CLASSES, flashed, name)}>
       {figures.count === 0 ? (
         <span className={NAV_EMPTY_CLASSES}>
           <CheckIcon aria-hidden="true" className={NAV_COUNT_ICON_CLASSES} />
@@ -114,12 +144,15 @@ export function BoNav({
   items,
   place,
   counters,
+  flashed = NOTHING_FLASHED,
   LinkComponent,
 }: {
   items: readonly NavItem[];
   place: ActivePlace | null;
   /** The figures of the queues as served (02c C57); absent while unread or when the read fails. */
   counters?: QueueCounters;
+  /** The figures « Actualiser » found changed. */
+  flashed?: Flashed;
   LinkComponent: ComponentType<BoNavLinkProps>;
 }) {
   const subList = (
@@ -148,7 +181,11 @@ export function BoNav({
               {figures === undefined ? null : (
                 <>
                   {" "}
-                  <QueueFigure figures={figures} />
+                  <QueueFigure
+                    figures={figures}
+                    flashed={flashed}
+                    name={`${section.key}.pending`}
+                  />
                 </>
               )}
             </LinkComponent>
@@ -204,7 +241,7 @@ export function BoNav({
                 {total === undefined ? null : (
                   <>
                     {" "}
-                    <EntryFigures figures={total} />
+                    <EntryFigures figures={total} flashed={flashed} />
                   </>
                 )}
               </LinkComponent>

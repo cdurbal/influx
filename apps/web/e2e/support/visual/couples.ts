@@ -33,6 +33,7 @@ import frVerification from "@/locales/fr/verification.json" with { type: "json" 
 import { BRAND_DATA } from "../../fixtures/recette";
 import { decideDisputeOfRefusal } from "../verification-cycle";
 import { depositVisuals } from "../creator-portfolio";
+import { showMockupDashboard } from "./dashboard-answers";
 
 /** One side of a selector pair: the mockup's and the application's. */
 export type Paired = { mockup: string; app: string };
@@ -101,6 +102,152 @@ const APP_COLUMN = "div:has(> [data-member-nav])";
 const APP_HEADER = `${APP_COLUMN} > header`;
 const APP_STATE = `${APP_COLUMN} > aside > div:first-child`;
 const APP_FOOT = `${APP_COLUMN} > aside > div:last-child`;
+
+// RUJ-01b: the dashboard of the backoffice, signed in as an admin, its four reads answered with the mockup's figures.
+const DASHBOARD_SECTION = (rank: number): string =>
+  `main section:nth-of-type(${String(rank)})`;
+
+function dashboardCouple(state: "matin" | "calme"): VisualCouple {
+  return {
+    id: `E04.1:${state}`,
+    mockup: { file: "proto-bo-accueil.html", state },
+    app: {
+      front: "backoffice",
+      path: "/accueil",
+      load: { space: "backoffice", options: { role: "admin" } },
+      ready: "main h1",
+      prepare: (page) => showMockupDashboard(page, state === "calme"),
+    },
+    windows: [
+      { width: 1024, height: 768 },
+      { width: 1280, height: 800 },
+      { width: 1440, height: 900 },
+    ],
+    structure: { mockup: "main", app: "main" },
+    parts: [
+      { name: "head", mockup: "main > header", app: "main > header" },
+      {
+        name: "attention",
+        mockup: "#h-now",
+        app: `${DASHBOARD_SECTION(1)} h2`,
+      },
+      {
+        name: "attention-lines",
+        mockup: "main section:nth-of-type(1)",
+        app: DASHBOARD_SECTION(1),
+      },
+      {
+        name: "files",
+        mockup: "#files",
+        app: `${DASHBOARD_SECTION(2)} table`,
+      },
+      {
+        name: "alerts",
+        mockup: "main section:nth-of-type(3)",
+        app: DASHBOARD_SECTION(3),
+      },
+      {
+        name: "day",
+        mockup: "main section:nth-of-type(4)",
+        app: DASHBOARD_SECTION(4),
+      },
+    ],
+    matrix: [
+      { name: "E04.1-S21", mockup: "main h1", app: "main h1" },
+      { name: "E04.1-S22", mockup: "#stamp", app: "[data-figure=stamp]" },
+      { name: "E04.1-S23", mockup: "#refresh", app: "main > header button" },
+      {
+        name: "E04.1-S24",
+        mockup: "#h-now",
+        app: `${DASHBOARD_SECTION(1)} h2`,
+      },
+      ...(state === "matin"
+        ? [
+            {
+              name: "E04.1-S25",
+              mockup: ".urgent p.late",
+              app: `${DASHBOARD_SECTION(1)} > div > div:first-child > p`,
+            },
+            {
+              name: "E04.1-S26",
+              mockup: ".urgent .mini li",
+              app: `${DASHBOARD_SECTION(1)} li`,
+            },
+            {
+              name: "E04.1-S27",
+              mockup: ".urgent p.c2",
+              app: `${DASHBOARD_SECTION(1)} > div > div:last-child > p`,
+            },
+          ]
+        : [
+            {
+              name: "E04.1-S29",
+              mockup: "p[data-when=calme]",
+              app: `${DASHBOARD_SECTION(1)} > p`,
+            },
+          ]),
+      {
+        name: "E04.1-S30",
+        mockup: "#h-files",
+        app: `${DASHBOARD_SECTION(2)} h2`,
+      },
+      {
+        name: "E04.1-S31",
+        mockup: "#files thead",
+        app: `${DASHBOARD_SECTION(2)} thead`,
+      },
+      {
+        name: "E04.1-S32",
+        mockup: "#files tbody tr",
+        app: `${DASHBOARD_SECTION(2)} tbody tr`,
+      },
+      {
+        name: "E04.1-S33",
+        mockup: "#files td .late",
+        app: `${DASHBOARD_SECTION(2)} td span[data-figure$=".overdue"]:has(> svg)`,
+      },
+      {
+        name: "E04.1-S35",
+        mockup: '#files td[colspan="4"]',
+        app: `${DASHBOARD_SECTION(2)} td[colspan]`,
+      },
+      { name: "E04.1-S37", mockup: "#h-al", app: `${DASHBOARD_SECTION(3)} h2` },
+      {
+        name: "E04.1-S38",
+        mockup: ".alerts > li",
+        app: `${DASHBOARD_SECTION(3)} > ul > li`,
+      },
+      {
+        name: "E04.1-S39",
+        mockup: ".alerts details",
+        app: `${DASHBOARD_SECTION(3)} details`,
+      },
+      {
+        name: "E04.1-S42",
+        mockup: "#h-day",
+        app: `${DASHBOARD_SECTION(4)} h2`,
+      },
+      {
+        name: "E04.1-S43",
+        mockup: ".today dl:first-child",
+        app: `${DASHBOARD_SECTION(4)} dl:first-child`,
+      },
+      {
+        name: "E04.1-S44",
+        mockup: ".today dl:last-child",
+        app: `${DASHBOARD_SECTION(4)} dl:last-child`,
+      },
+    ] as VisualCouple["matrix"],
+    zones: [{ name: "content", mockup: "main", app: "main" }],
+    masks: [],
+    variables: [/(?<=\/url: ).+/],
+  };
+}
+
+const DASHBOARD_COUPLES: readonly VisualCouple[] = [
+  dashboardCouple("matin"),
+  dashboardCouple("calme"),
+];
 
 /**
  * E01.0, the member shell, against proto-accueils.html (E01a §2, §3): the lines S02 to S16 this mockup
@@ -3875,6 +4022,8 @@ export const VISUAL_COUPLES: readonly VisualCouple[] = [
   ...CAMPAIGN_RECORD_COUPLES,
   // RUG-08: the feed and the record of a creator (E08.1, E08.2).
   ...CREATOR_CAMPAIGN_COUPLES,
+  // RUJ-01b: the dashboard of the backoffice, in the morning and calm (E04.1).
+  ...DASHBOARD_COUPLES,
 ];
 
 const COUPLE_ID = /^(E\d{2}[a-z]?(?:\.\d)?):([a-z0-9-]+)$/;

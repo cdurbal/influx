@@ -86,7 +86,7 @@ test("an agent reads the creator profiles to validate, opens one, reads the exac
     /Profil créateur — /,
   );
   await expect(
-    page.getByText(/Vous avez pris cette entrée en charge à \d{2}:\d{2}\./),
+    page.getByText(/Vous avez pris cette entrée en charge à \d{2} h \d{2}\./),
   ).toBeVisible();
   await expect(page.getByText(R.written.submission)).toBeVisible();
   await expect(
@@ -163,7 +163,7 @@ test("an agent reads the creator profiles to validate, opens one, reads the exac
     `${BACKOFFICE_ORIGIN}/files/profils-createur/${second?.id ?? ""}`,
   );
   await expect(
-    page.getByText(/Vous avez pris cette entrée en charge à \d{2}:\d{2}\./),
+    page.getByText(/Vous avez pris cette entrée en charge à \d{2} h \d{2}\./),
   ).toBeVisible();
   await page.keyboard.press("v");
   const publish = page.getByRole("form", { name: R.decision.publishTitle });

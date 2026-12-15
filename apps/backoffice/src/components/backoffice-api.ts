@@ -94,7 +94,9 @@ import {
   type PublishEntryRequest,
   type PublishEntryResponse,
   type QueueCountersResponse,
+  queueAttentionResponseSchema,
   queueOverviewResponseSchema,
+  type QueueAttentionResponse,
   type QueueOverviewResponse,
   type RejectEntryRequest,
   type RejectEntryResponse,
@@ -576,6 +578,17 @@ export function readQueueOverview(): Promise<
     "GET",
     "/v1/bo/queues/overview",
     queueOverviewResponseSchema,
+  );
+}
+
+/** « À traiter » across the queues: the entries past their deadline and the claims of the caller (RUD-01). */
+export function readQueueAttention(): Promise<
+  RelayResult<QueueAttentionResponse>
+> {
+  return callRelay(
+    "GET",
+    "/v1/bo/queues/attention",
+    queueAttentionResponseSchema,
   );
 }
 

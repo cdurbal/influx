@@ -173,7 +173,11 @@ describe("L3G-T12: the alerts of the search and of queue 9 have their words", ()
         "repassés sous le seuil",
         "/reglages/recherche",
       ],
-      [alert("AL65", "counters_stale", 30), "30 heures", "/reglages/recherche"],
+      [
+        alert("AL65", "counters_stale", 30),
+        "ne sont plus recalculés",
+        "/reglages/recherche",
+      ],
       [alert("AL22", "k_blocked_share", 2500), "25 %", "/reglages/recherche"],
       [
         alert("AL23", "selection_past_deadline", 2),

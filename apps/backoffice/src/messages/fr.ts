@@ -390,35 +390,99 @@ export const messages = {
   } as Readonly<Record<string, string>>,
   browser: (family: string, system: string) => `${family} sur ${system}`,
   browserUnidentified: "un navigateur non identifié",
+  /** E04.1, the dashboard (docs/mvp/jalons/ruj; D109): the words of the mockup, French alone (D36). */
   home: {
-    title: "Espace interne",
-    lead: "Inscrits du jour, synchronisation des leads et alertes.",
-    loading: "Chargement…",
-    countersTitle: (day: string) => `Aujourd’hui (${day}, jour UTC)`,
-    signups: (total: number, advertisers: number, creators: number) =>
-      `${total} inscrit${total > 1 ? "s" : ""} : ${advertisers} marque${advertisers > 1 ? "s" : ""}, ${creators} créateur${creators > 1 ? "s" : ""}`,
-    countries: (list: string, others: number) =>
-      `Principaux pays : ${list === "" ? "aucun" : list} · autres pays : ${others}`,
-    countryCount: (name: string, count: number) => `${name} ${count}`,
-    share: (
-      label: string,
-      percent: number | null,
-      synced: number,
-      eligible: number,
-    ) =>
-      percent === null
-        ? `${label} : aucun inscrit concerné`
-        : `${label} : ${percent} % (${synced} sur ${eligible})`,
-    brevoWithinHour: "Envoyés à Brevo en moins d’une heure",
-    apolloWithin24Hours: "Envoyés à Apollo en moins de 24 heures",
-    failures: (brevo: number, apollo: number) =>
-      `Échecs à traiter : Brevo ${brevo} · Apollo ${apollo} (objectif : zéro)`,
-    seeFailures: "Voir les échecs à traiter",
-    countersError: "Les compteurs du jour n’ont pas pu être chargés.",
+    title: "Tableau de bord",
+    stoppedAt: "Arrêté à",
+    refresh: "Actualiser",
+    refreshed: (time: string, changes: string) =>
+      `Tableau de bord actualisé à ${time} : ${changes}`,
+    unchanged: "aucun changement.",
+    newEntry: (queue: string) => `une nouvelle entrée dans ${queue}.`,
+    changedFiles: (count: number) =>
+      `${count} ${count > 1 ? "files ont" : "file a"} changé.`,
+    refreshFailed: (time: string) =>
+      `Actualisation impossible. Les chiffres affichés sont ceux de ${time}.`,
+    attention: {
+      title: "À traiter maintenant",
+      late: (count: number) =>
+        `${count} entrée${count > 1 ? "s" : ""} hors délai`,
+      claims: (count: number) => `Mes prises en charge (${count})`,
+      since: (age: string) => `depuis ${age}`,
+      takenAt: (time: string) => `prise à ${time}`,
+      calm: "Aucune entrée hors délai, aucune prise en charge en cours.",
+      moreLate: "D’autres entrées hors délai dans les files.",
+      moreClaims: "D’autres prises en charge dans les files.",
+      unnamed: "Entrée sans nom",
+      inQueue: (queue: string) => `· ${queue}`,
+      error: "Les entrées à traiter n’ont pas pu être chargées.",
+    },
+    files: {
+      title: "Files",
+      tableLabel: "Compteurs des files",
+      delay: (words: string) => `Délai de décision : ${words}`,
+      delayException: (name: string, words: string) =>
+        `, sauf ${name} : ${words}`,
+      columns: {
+        queue: "File",
+        pending: "En attente",
+        oldest: "Plus ancienne",
+        overdue: "Hors délai",
+        unclaimed: "Sans preneur",
+      },
+      names: {
+        brandReviewQueue: "Profils marque à valider",
+        creatorReviewQueue: "Profils créateur à valider",
+        portfolioQueue: "Visuels de portfolio à modérer",
+        verificationCreators: "Vérifications créateurs",
+        verificationBrands: "Vérifications marques",
+        verificationDisputes: "Contestations de badge",
+        identifierChanges: "Identifiants modifiés",
+        campaignReviewQueue: "Campagnes à valider",
+        teamSelectionQueue: "Sélections par l’équipe",
+        syncFailures: "Échecs de synchronisation",
+        dualControl: "Actions en attente de validation",
+      },
+      empty: "vide",
+      none: "—",
+    },
     alertsTitle: "Alertes",
+    alertsCount: (total: number, groups: number) =>
+      total === 1
+        ? "Alertes · 1 alerte, en 1 groupe"
+        : `Alertes · ${total}, en ${groups} groupe${groups > 1 ? "s" : ""}`,
     noAlert: "Aucune alerte ouverte.",
     alertsError: "Les alertes n’ont pas pu être chargées.",
-    evaluatedAt: (at: string) => `Évaluées le ${at}`,
+    since: (age: string) => `depuis ${age}`,
+    sinceDay: (day: string) => `depuis le ${day}`,
+    security: "SÉCU",
+    seeAccounts: (count: number) =>
+      count > 1 ? `Voir les ${count} comptes` : "Voir le compte",
+    moreAccounts: (count: number) => `et ${count} autre${count > 1 ? "s" : ""}`,
+    unnamedAccount: "Compte sans nom",
+    countersTitle: (day: string) => `Aujourd’hui · ${day}, jour UTC`,
+    countersPending: "Aujourd’hui",
+    countersError: "Les compteurs du jour n’ont pas pu être chargés.",
+    signupsLabel: "Inscrits",
+    signups: (total: number, advertisers: number, creators: number) =>
+      `${total} · ${advertisers} marque${advertisers > 1 ? "s" : ""}, ${creators} créateur${creators > 1 ? "s" : ""}`,
+    countriesLabel: "Principaux pays",
+    countries: (list: string, others: number) =>
+      `${list === "" ? "aucun" : list}${others > 0 ? ` · autres pays : ${others}` : ""}`,
+    countryCount: (name: string, count: number) => `${name} ${count}`,
+    brevoWithinHour: "Brevo en moins d’1 h",
+    apolloWithin24Hours: "Apollo en moins de 24 h",
+    share: (percent: number | null, synced: number, eligible: number) =>
+      percent === null
+        ? "aucun inscrit concerné"
+        : `${percent} % (${synced} sur ${eligible})`,
+    belowObjective: "sous l’objectif",
+    belowObjectiveRead: ", sous l’objectif",
+    failuresSeparator: " · ",
+    failuresLabel: "Échecs à traiter",
+    failures: (brevo: number, apollo: number) =>
+      `Brevo ${brevo} · Apollo ${apollo}`,
+    seeFailures: "Voir les échecs",
     /** PD6 (J8S-1; 03 §1.3, 15 RG9): the weekly review, a team discipline. */
     degraded: {
       title: "Revue hebdomadaire des confirmations en mode différé",
@@ -440,6 +504,8 @@ export const messages = {
       ) =>
         `${action} (motif : ${reason}) — demandée par ${name} le ${requestedAt}, confirmée seule le ${confirmedAt}${executed ? ", exécutée" : ", non exécutée"}.`,
       open: "Ouvrir la demande",
+      summary: (title: string, count: number) =>
+        `${title} · ${count} confirmation${count > 1 ? "s" : ""}`,
       error: "La revue hebdomadaire n’a pas pu être chargée.",
     },
   },
@@ -473,7 +539,7 @@ export const messages = {
       rate_cap_share_day: (_destination: string, count: number) =>
         `Recherche de créateurs : ${count} recherche${count > 1 ? "s" : ""} en 24 heures, le plafond quotidien d’un compte est presque atteint.`,
       rate_limited: (_destination: string, count: number) =>
-        `Recherche de créateurs : ${count} refus pour débit dépassé (recherche ou ouverture de profil) sur 24 heures.`,
+        `Recherche de créateurs : ${count} refus pour débit dépassé (recherche ou ouverture de profil) en 24 heures.`,
       // AL21 (0326): the openings of a profile, CA45 (refinement), CA46 (probable scraping)
       open_cap_share_day: (_destination: string, count: number) =>
         `Recherche de créateurs : ${count} profil${count > 1 ? "s" : ""} ouvert${count > 1 ? "s" : ""} en 24 heures, le plafond quotidien d’ouvertures d’un compte est presque atteint.`,
@@ -486,11 +552,11 @@ export const messages = {
         `Masse critique atteinte : ${count} profil${count > 1 ? "s" : ""} publié${count > 1 ? "s" : ""} et visible${count > 1 ? "s" : ""}. La recherche des marques reste fermée : l’ouvrir est une décision humaine, par un changement des réglages de la recherche confirmé par un autre administrateur.`,
       below_while_open: (_destination: string, count: number) =>
         `La recherche des marques est ouverte, mais les profils publiés et visibles (${count}) sont repassés sous le seuil de masse critique. Rien ne se ferme seul : décidez, dans les réglages de la recherche.`,
-      counters_stale: (_destination: string, count: number) =>
-        `Les compteurs de masse critique n’ont pas été recalculés depuis ${count} heure${count > 1 ? "s" : ""} ou plus, ou jamais. Les chiffres affichés sont ceux du dernier calcul réussi.`,
+      counters_stale: () =>
+        "Les compteurs de masse critique ne sont plus recalculés : les chiffres affichés sont ceux du dernier calcul réussi.",
       // AL22 (0331): the count is the share, in basis points, of the searches of the brand view blocked by k
       k_blocked_share: (_destination: string, count: number) =>
-        `Recherches des marques bloquées par le seuil d’anonymat : ${Math.round(count / 100)} % des recherches de première page sur 7 jours. Le seuil est peut-être trop haut, ou l’offre encore trop faible.`,
+        `Recherches des marques bloquées par le seuil d’anonymat : ${Math.round(count / 100)} % des recherches de première page sur 7 jours.`,
       // AL23 (0330): the requests of queue 9 left open past their deadline
       selection_past_deadline: (_destination: string, count: number) =>
         `${count} demande${count > 1 ? "s" : ""} de sélection par l’équipe INFLUXX hors délai : prenez-${count > 1 ? "les" : "la"} en charge ou clôturez-${count > 1 ? "les" : "la"} avec un motif.`,
@@ -500,24 +566,34 @@ export const messages = {
         (destination: string, count: number, setting?: string) => string
       >
     >,
-    /** AL21: the account concerned, opened from its alert. */
-    openAccount: "Ouvrir le compte",
     /** AL23: the queue of the requests; AL22 and AL65: the settings of the search, an administrator's. */
     openTeamSelection: "Ouvrir la file",
-    openSearchSettings: "Ouvrir les réglages de la recherche",
+    openSearchSettings: "Réglages de la recherche",
     line: (code: string, text: string, since: string | null) =>
       `Alerte ${code} — ${text}${since === null ? "" : ` (depuis le ${since})`}`,
+    /**
+     * B-7 (05 RG145; F0 8; jalons/ruj/modele-secu.md §2): the line, then the steps to follow, made of
+     * gestures that exist: no other session nor factor is revoked from the backoffice before Lot 5.
+     */
     newBrowser: {
-      title: "Connexion au backoffice depuis un nouveau navigateur",
-      body: (agentName: string, date: string, time: string, browser: string) =>
-        `${agentName} s’est connecté le ${date} à ${time} depuis ${browser}, un navigateur jamais utilisé sur ce compte au cours des 30 derniers jours. Aucune mesure automatique n’a été prise. Vérifiez auprès de la personne ; si ce n’est pas elle, révoquez ses sessions et réinitialisez son second facteur.`,
+      line: (name: string, browser: string) =>
+        `Connexion de ${name} depuis un nouveau navigateur (${browser}).`,
+      notMe: "Ce n’était pas moi",
+      lead: (name: string, date: string, time: string, browser: string) =>
+        `${name} s’est connecté le ${date} à ${time} depuis ${browser}, un navigateur jamais utilisé sur ce compte au cours des 30 derniers jours. Aucune mesure automatique n’a été prise.`,
+      step1:
+        "S’il ne s’agit pas de votre compte, vérifiez auprès de son titulaire, par téléphone ou en visioconférence, jamais par e-mail seul.",
+      step2:
+        "Si la connexion ne vient pas du titulaire, ou s’il reste injoignable, demandez sans attendre au fondateur de désactiver le compte : toutes ses sessions sont alors refusées.",
+      step3:
+        "Vous déconnecter ne ferme que votre propre session, jamais celle de l’autre navigateur.",
+      close: "Fermer",
       unnamed: "Une personne sans prénom enregistré",
     },
     /** J8S-4 (15 RG101): an `admin` role granted, for the admins; the e-mail comes at Lot 5. */
     adminGrant: {
-      title: "Rôle administrateur attribué",
-      body: (name: string, by: string, date: string, time: string) =>
-        `${name} a reçu le rôle administrateur le ${date} à ${time}, attribué par ${by}. Si cette attribution n’était pas attendue, vérifiez-la auprès de ${by} et de la personne concernée.`,
+      body: (name: string, by: string) =>
+        `${name} a reçu le rôle administrateur, attribué par ${by}. Si cette attribution n’était pas attendue, vérifiez-la auprès de ${by} et de la personne concernée.`,
       unknownGranter: "une personne non identifiée",
     },
   },
@@ -1752,23 +1828,12 @@ export const messages = {
   },
   /** L2C-16 (06 RG72, RG7; 15 RG28): the queue counters on the dashboard. */
   queueSummary: {
-    title: "Files de validation",
-    line: (
-      name: string,
-      pending: number,
-      age: string | null,
-      overdue: number,
-      unclaimed: number,
-    ) =>
-      `${name} : ${pending} en attente · plus ancienne : ${age === null ? "—" : age} · hors délai : ${overdue} · sans preneur : ${unclaimed}`,
-    open: "Ouvrir la file",
     escalated: (count: number, atLeast: boolean) =>
       `${atLeast ? "Au moins " : ""}${count} ${count > 1 ? "entrées ont" : "entrée a"} dépassé le seuil d’alerte d’ancienneté.`,
     seeEscalated: "Voir les entrées hors délai",
     /** Queue 4 joins the dashboard (L2E-21): each warning names its queue. */
     escalatedOf: (name: string, words: string) => `${name} : ${words}`,
     seeEscalatedOf: (name: string) => `Voir les entrées hors délai — ${name}`,
-    openOf: (name: string) => `Ouvrir la file ${name}`,
     error: "Les compteurs de la file n’ont pas pu être chargés.",
   },
   /**

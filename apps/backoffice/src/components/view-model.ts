@@ -19,17 +19,27 @@ import { messages } from "@/messages/fr";
 
 const LOCALE = "fr-FR";
 
-const dateTime = new Intl.DateTimeFormat(LOCALE, {
-  dateStyle: "short",
-  timeStyle: "short",
+const dayMonth = new Intl.DateTimeFormat(LOCALE, {
+  day: "2-digit",
+  month: "2-digit",
 });
 const dateOnly = new Intl.DateTimeFormat(LOCALE, { dateStyle: "short" });
 const longDate = new Intl.DateTimeFormat(LOCALE, { dateStyle: "long" });
 const timeOnly = new Intl.DateTimeFormat(LOCALE, { timeStyle: "short" });
 
-/** "16/10/2026 09:42", in the browser's time zone. */
+/** "16/10/2026 à 09 h 42", in the browser's time zone (E04-Q16, D109). */
 export function formatDateTime(iso: string): string {
-  return dateTime.format(new Date(iso));
+  return `${formatDate(iso)} à ${formatTime(iso)}`;
+}
+
+/** "16/10 09 h 42": the form without a year, where the mockup shows it. */
+export function formatShortDateTime(iso: string): string {
+  return `${formatShortDate(iso)} ${formatTime(iso)}`;
+}
+
+/** "16/10". */
+export function formatShortDate(iso: string): string {
+  return dayMonth.format(new Date(iso));
 }
 
 export function formatDate(iso: string): string {
@@ -46,8 +56,9 @@ export function formatLongDate(iso: string): string {
   return longDate.format(new Date(iso));
 }
 
+/** "09 h 42", the one way the backoffice writes an hour (E04-Q16, D109). */
 export function formatTime(iso: string): string {
-  return timeOnly.format(new Date(iso));
+  return timeOnly.format(new Date(iso)).replace(":", " h ");
 }
 
 let regionNames: Intl.DisplayNames | null = null;

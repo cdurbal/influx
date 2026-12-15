@@ -414,9 +414,10 @@ test("CA62: a refused Apollo key raises a visible alert for the admin, with the 
   await page.goto(bo("/accueil"));
   const alerts = page.getByRole("region", { name: m.home.alertsTitle });
   const alert = alerts.getByRole("listitem").filter({
-    hasText: "Alerte AL25 — La clé d’accès Apollo est refusée.",
+    hasText: "La clé d’accès Apollo est refusée.",
   });
   await expect(alert).toHaveCount(1);
+  await expect(alert).toContainText("AL25");
   const waiting = Number(
     /(\d+) envois? en attente/.exec((await alert.textContent()) ?? "")?.[1],
   );
@@ -453,6 +454,116 @@ test("CA63: an agent sees no Apollo setting, is refused on its address, and the 
       ),
     )
     .toContain("leads.read_apollo_settings");
+});
+
+test("RUJ-T5, E04.1-T10: what the dashboard holds for the admins is neither shown nor read for an agent; « Ce n’était pas moi » says its steps and calls nothing", async ({
+  page,
+  browser,
+}) => {
+  const at = new Date().toISOString();
+  const alerts = {
+    evaluatedAt: at,
+    alerts: ["A", "B", "C", "D", "E"].map((brand) => ({
+      code: "AL21",
+      cause: "rate_limited",
+      destination: null,
+      setting: null,
+      accountId: randomUUID(),
+      brandName: `Maison ${brand}`,
+      count: 2,
+      since: at,
+    })),
+    newBrowserSignIns: [
+      {
+        accountId: randomUUID(),
+        firstName: "Camille",
+        signedInAt: at,
+        browser: "chrome.windows",
+      },
+    ],
+    adminRoleGrants: [
+      {
+        accountId: randomUUID(),
+        firstName: "Dominique",
+        grantedBy: randomUUID(),
+        grantedByFirstName: "Ada",
+        grantedAt: at,
+      },
+    ],
+  };
+  await seedInternal(page, "admin", "Lou");
+  await page.route("**/api/v1/bo/alerts", (route) =>
+    route.fulfill({ json: alerts }),
+  );
+  await page.goto(bo("/accueil"));
+  const files = page.getByRole("region", {
+    name: m.home.files.title,
+    exact: true,
+  });
+  await expect(files).toContainText(m.home.files.names.dualControl);
+  await expect(
+    page.getByRole("region", { name: m.home.degraded.title }),
+  ).toBeVisible();
+
+  // the accounts of one code are one line, four of them named (E04.1-CA17, CA18)
+  const region = page.getByRole("region", {
+    name: m.home.alertsCount(7, 3),
+  });
+  await region.getByText(m.home.seeAccounts(5)).click();
+  await expect(region.getByRole("link", { name: /^Maison / })).toHaveCount(4);
+  await expect(region).toContainText(m.home.moreAccounts(1));
+  await expect(region).toContainText(
+    m.alert.adminGrant.body("Dominique", "Ada"),
+  );
+
+  // the steps of « Ce n'était pas moi » (F0 8): a dialog that closes, no call to apps/api
+  await expect(
+    page.getByRole("status").filter({ hasText: m.common.loading }),
+  ).toHaveCount(0);
+  const calls: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/api/")) {
+      calls.push(request.url());
+    }
+  });
+  const open = region.getByRole("button", { name: m.alert.newBrowser.notMe });
+  await open.click();
+  const dialog = page.getByRole("dialog", { name: m.alert.newBrowser.notMe });
+  await expect(dialog).toContainText(m.alert.newBrowser.step2);
+  const close = dialog.getByRole("button", {
+    name: m.alert.newBrowser.close,
+    exact: true,
+  });
+  await expect(close.last()).toBeFocused();
+  await expectNoAxeViolation(page, "le dialogue « Ce n’était pas moi »", {
+    wcag22: true,
+  });
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(open).toBeFocused();
+  expect(calls).toEqual([]);
+
+  // the same dashboard for an agent: nothing reserved on the screen, nothing reserved asked for
+  const other = await browser.newContext();
+  const agent = await other.newPage();
+  const asked: string[] = [];
+  agent.on("request", (request) => asked.push(request.url()));
+  await seedInternal(agent, "agent", "Eden");
+  await agent.goto(bo("/accueil"));
+  const agentFiles = agent.getByRole("region", {
+    name: m.home.files.title,
+    exact: true,
+  });
+  await expect(agentFiles).toContainText(m.home.files.names.brandReviewQueue);
+  await expect(agent.locator("main")).toContainText(m.home.brevoWithinHour);
+  await expect(agent.locator("main")).not.toContainText(
+    m.home.files.names.dualControl,
+  );
+  await expect(agent.locator("main")).not.toContainText(m.home.security);
+  await expect(agent.locator("main")).not.toContainText(m.home.degraded.title);
+  expect(asked.some((url) => url.includes("/v1/bo/alerts"))).toBe(true);
+  expect(asked.filter((url) => url.includes("/dual-control"))).toEqual([]);
+  await other.close();
 });
 
 test("J8T-4: the screens of an admin pass axe (WCAG 2.1 AA), Apollo with its excluded countries", async ({
@@ -722,6 +833,8 @@ test("PD1 to PD7: a single admin confirms alone, after 60 s and in writing, unde
     const review = page.getByRole("region", {
       name: m.home.degraded.title,
     });
+    // folded at the foot of the dashboard: opened by its summary
+    await review.locator("summary").click();
     const line = review.getByRole("listitem").filter({
       has: page.locator(`a[href="/double-validation/${requestId}"]`),
     });
@@ -2095,7 +2208,8 @@ test("TK3.3 (backoffice), a section title (h2) tightened by --tracking-heading, 
   page,
 }) => {
   await seedInternal(page, "agent", "Eden");
-  await page.goto(bo("/accueil"));
+  // the titles of the dashboard are those of its blocks (C03 `bo`), left at their natural spacing
+  await page.goto(bo("/invitations"));
   await expectHeadingTracking(
     page,
     page.getByRole("heading", { level: 2 }).first(),

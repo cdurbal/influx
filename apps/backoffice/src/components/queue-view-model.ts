@@ -412,19 +412,6 @@ export function steppedIndex(
   return step === "next" ? Math.min(count - 1, at + 1) : Math.max(0, at - 1);
 }
 
-/** One line of the dashboard for a queue (15 RG28, 06 RG72): the counters of the head banner. */
-export function summaryLine(counters: QueueCounters, asOf: string): string {
-  return messages.queueSummary.line(
-    messages.queue[counters.queue],
-    counters.pending,
-    counters.oldestCreatedAt === null
-      ? null
-      : durationWords(minutesBetween(counters.oldestCreatedAt, asOf)),
-    counters.overdue,
-    counters.unclaimed,
-  );
-}
-
 /**
  * The entries past the alert threshold of age (06 RG7) among a page of the overdue ones, and
  * whether the page was capped (then the count is a floor).

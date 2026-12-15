@@ -115,7 +115,7 @@ test("L2C-16: the list says each entry in words, overdue first, with no coordina
   // a lock names its holder (15 C2); a free entry says so
   await expect(rows.nth(1)).toContainText(t.state.held);
   await expect(rows.nth(1)).toContainText(/dans 2 h 0\d/);
-  await expect(rows.nth(1)).toContainText(/Marie depuis \d{2}:\d{2}/);
+  await expect(rows.nth(1)).toContainText(/Marie depuis \d{2} h \d{2}/);
   await expect(rows.nth(1)).toContainText("Belgique");
   await expect(rows.nth(2)).toContainText(t.state.free);
   await expect(rows.nth(2)).toContainText(t.kinds.revision);
@@ -145,18 +145,23 @@ test("L2C-16: the list says each entry in words, overdue first, with no coordina
 
   // the dashboard counts the same queue (RG28, 06 RG72) and says the entries past the threshold (RG7)
   await page.goto(bo("/accueil"));
-  const summary = page.getByRole("region", { name: m.queueSummary.title });
-  await expect(summary).toContainText(
-    /Profils marque à valider : \d+ en attente · plus ancienne : .+ · hors délai : \d+ · sans preneur : \d+/,
-  );
-  await expect(summary).toContainText(/dépassé le seuil d’alerte d’ancienneté/);
-  // the two views of queue 4 are counted beside it (L2E-21): each line has its own link
-  await expect(
-    summary
-      .getByRole("listitem")
-      .filter({ hasText: m.queue.profiles_advertiser })
-      .getByRole("link", { name: m.queueSummary.open }),
-  ).toHaveAttribute("href", LIST);
+  const files = page.getByRole("region", {
+    name: m.home.files.title,
+    exact: true,
+  });
+  const name = m.home.files.names.brandReviewQueue;
+  const line = files.getByRole("row").filter({ hasText: name });
+  // pending, oldest, past the deadline, unclaimed
+  await expect(line.getByRole("cell")).toHaveText([
+    name,
+    /^\d+$/,
+    /^(\d+ min|\d+ h \d{2}|\d+ j( \d+ h)?)$/,
+    /^\d+$/,
+    /^\d+$/,
+  ]);
+  await expect(files).toContainText(/dépassé le seuil d’alerte d’ancienneté/);
+  // the name of the line is its one link, to the list of the queue (L2E-21)
+  await expect(line.getByRole("link", { name })).toHaveAttribute("href", LIST);
 });
 
 test("L2C-16, RUC-T3: the filters, the origin and the country are in the address, and a link restores them (RG121)", async ({
