@@ -34,6 +34,7 @@ import { BRAND_DATA } from "../../fixtures/recette";
 import { decideDisputeOfRefusal } from "../verification-cycle";
 import { depositVisuals } from "../creator-portfolio";
 import { showMockupDashboard } from "./dashboard-answers";
+import { showMockupAccounts } from "./accounts-answers";
 import { showMockupQueue } from "./queue-answers";
 
 /** One side of a selector pair: the mockup's and the application's. */
@@ -374,6 +375,92 @@ const QUEUE_COUPLES: readonly VisualCouple[] = [
   queueCouple("file"),
   queueCouple("file-retard"),
   queueCouple("file-vide"),
+];
+
+// RUJ-04: the list of the registered members, signed in as an agent, its two reads answered with the mockup's eight rows
+// (or its one row found by an address) and its three failures.
+function accountsCouple(
+  state: "inscrits" | "inscrits-recherche",
+): VisualCouple {
+  return {
+    id: `E16.2:${state}`,
+    mockup: { file: "proto-bo-listes.html", state },
+    app: {
+      front: "backoffice",
+      path: "/inscrits",
+      load: { space: "backoffice", options: { role: "agent" } },
+      ready: "main h1",
+      prepare: (page) => showMockupAccounts(page, state),
+    },
+    windows: [
+      { width: 1024, height: 768 },
+      { width: 1280, height: 800 },
+      { width: 1440, height: 900 },
+    ],
+    structure: { mockup: "main", app: "main" },
+    parts: [
+      { name: "head", mockup: "main > header", app: "main > header" },
+      {
+        name: "failures",
+        mockup: "main p.row",
+        app: 'main p:has(> a[href*="syncState"])',
+      },
+      {
+        name: "filters",
+        mockup: '.fbar[aria-label="Filtres des inscrits"]',
+        app: "[data-filter-bar]",
+      },
+      {
+        name: "table",
+        mockup: "#ti",
+        app: "main section[aria-labelledby] table",
+      },
+      {
+        name: "foot",
+        mockup: 'section[aria-labelledby="i-count"] .lfoot',
+        app: "main section[aria-labelledby] > div:last-child",
+      },
+    ],
+    matrix: [
+      { name: "E16.2-S01", mockup: "main h1", app: "main h1" },
+      {
+        name: "E16.2-S02",
+        mockup: "main p.row",
+        app: 'main p:has(> a[href*="syncState"])',
+      },
+      { name: "E16.2-S03", mockup: ".search", app: "[role=search] label" },
+      {
+        name: "E16.2-S04",
+        mockup: '.fbar[aria-label="Filtres des inscrits"]',
+        app: "[data-filter-bar]",
+      },
+      { name: "E16.2-S05", mockup: "p.xs", app: "[data-filter-bar] + p" },
+      { name: "E16.2-S06", mockup: "#i-count", app: "[data-accounts-count]" },
+      {
+        name: "E16.2-S07",
+        mockup: "#ti .id",
+        app: "main table a[data-entry-link]",
+      },
+      {
+        name: "E16.2-S10",
+        mockup: "#ti .sync",
+        app: "main table tbody td:nth-child(5) > span, main table tbody td:nth-child(6) > span",
+      },
+      {
+        name: "E16.2-S12",
+        mockup: 'section[aria-labelledby="i-count"] .lfoot',
+        app: "main section[aria-labelledby] > div:last-child",
+      },
+    ],
+    zones: [{ name: "content", mockup: "main", app: "main" }],
+    masks: [],
+    variables: [],
+  };
+}
+
+const ACCOUNTS_COUPLES: readonly VisualCouple[] = [
+  accountsCouple("inscrits"),
+  accountsCouple("inscrits-recherche"),
 ];
 
 /**
@@ -4153,6 +4240,8 @@ export const VISUAL_COUPLES: readonly VisualCouple[] = [
   ...DASHBOARD_COUPLES,
   // RUJ-02: the list of the first queue of the backoffice (E16.1).
   ...QUEUE_COUPLES,
+  // RUJ-04: the list of the registered members (E16.2).
+  ...ACCOUNTS_COUPLES,
 ];
 
 const COUPLE_ID = /^(E\d{2}[a-z]?(?:\.\d)?):([a-z0-9-]+)$/;

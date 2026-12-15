@@ -1,181 +1,179 @@
 "use client";
 
-// The registered members and their synchronisation (docs/mvp/05 RG97 to RG100, RG106, CA58 to
-// CA61; 15 RG33, RG34, RG121; 17b §2.2, §3.11). A dense table; the address bar carries the filters,
-// the period (days) and the page, codes only, never personal data. The search term stays in the
-// screen's memory and travels in the body of POST /v1/bo/accounts/search (J8S-7): never in the
-// address bar, the history or a log. "À traiter" and "Cas normaux" are two views, never a sum
-// (RG100). A row without a failure has no replay box — absence plus a phrase, never a greyed
-// control (RG103). No export exists, for any role (RG106). ‹j›/‹k› move between rows.
+// The registered members and their synchronisation (docs/mvp/05 RG97 to RG100, RG106, CA58 to CA61; 15 RG33, RG34, RG121;
+// 17b §2.2, §3.11; E16.2 and jalons/ruj/modele-po.md E16-Q08; modele-secu.md §4): the header, the line of the failures, the
+// bar of the filters with the search, the rule of the search, the count and the dense table of eight columns, its foot.
+// The address bar carries the filters, the period (two days) and the page, codes only, never personal data. The search term
+// stays in the screen's memory and travels in the body of POST /v1/bo/accounts/search (J8S-7): never in the address bar,
+// the history, an announcement nor the line of the count (E16-Q15). No address is drawn, not even masked (D93): the
+// name is the one the answer serves, and an answer searched by address serves none (S-2). « À traiter » and « Cas
+// normaux » are two views, never a sum (RG100). No export exists, for any role (RG106). ‹j›/‹k› move between rows. The
+// replay of the failures is the provisional view's, in `accounts-failures.tsx`: none in the ordinary list (RG103).
 import {
-  SYNC_DESTINATIONS,
+  ACCOUNTS_PAGE_SIZE_DEFAULT,
   type AccountRow,
   type AccountsResponse,
   type AccountsSearchBody,
 } from "@influx/contracts/backoffice-accounts";
-import { SIGNUP_DOORS, UI_LOCALES } from "@influx/contracts/auth";
-import { DECLARED_STATUSES } from "@influx/contracts/signup";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import {
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  type FormEvent,
-  type KeyboardEvent,
-} from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { messages } from "@/messages/fr";
+import { useSyncFailures } from "./accounts-failures";
 import {
-  HELP_CLASSES,
-  inputClasses,
-  LEAD_CLASSES,
-  TITLE_CLASSES,
-} from "./auth-classes";
+  FAILURES_LINE_CLASSES,
+  MEMBER_CELL_CLASSES,
+  MENTION_CLASSES,
+  SYNC_CLASSES,
+} from "./accounts-classes";
+import { AccountsFilterBar } from "./AccountsFilterBar";
+import {
+  accountFilterLists,
+  accountFiltersOf,
+  causeWords,
+  consentOf,
+  countLineOf,
+  isFailuresView,
+  memberOf,
+  roleOf,
+  signupDay,
+  syncOf,
+  withDestinationRule,
+} from "./accounts-view";
+import { HELP_CLASSES } from "./auth-classes";
 import { searchAccounts } from "./backoffice-api";
+import { LINK_CLASSES, SMALL_SECONDARY_CLASSES } from "./bo-classes";
+import { ErrorNotice } from "./ErrorNotice";
+import { OwnerText } from "./QueueCells";
 import {
-  FIELD_CLASSES,
-  LINK_CLASSES,
-  ROW_GROUP_CLASSES,
-  rowClasses,
-  SECTION_CLASSES,
-  SELECT_CLASSES,
-  SMALL_LABEL_CLASSES,
-  SMALL_PRIMARY_CLASSES,
-  SMALL_SECONDARY_CLASSES,
-  TABLE_CLASSES,
-  DENSE_TABLE_WRAP_CLASSES,
-  TD_CLASSES,
-  TH_CLASSES,
-} from "./bo-classes";
-import { ReplayPanel } from "./ReplayPanel";
-import { ServicesHint } from "./ServicesLink";
+  addressOf,
+  FIRST_PAGE,
+  pagingOf,
+  searchBodyOf,
+  type QueueFilters,
+  type QueuePaging,
+} from "./queue-view-model";
+import { NAME_CLASSES, QUIET_CLASSES, FOOT_CLASSES } from "./queue-classes";
+import { SHORTCUT_KEY_CLASSES } from "./shell-classes";
+import { useQueueOverview } from "./use-queue-overview";
+import { useListKeys } from "./use-list-keys";
 import {
   accountSearchOf,
   countryName,
-  countryOptions,
-  failedDestinations,
-  formatDate,
   periodOf,
-  replayPairs,
-  REPLAY_CAP,
   type AccountSearch,
 } from "./view-model";
-import { ErrorNotice } from "./ErrorNotice";
+import { Button } from "./ui/Button";
+import { DenseTable } from "./ui/DenseTable";
+import { EmptyState } from "./ui/EmptyState";
+import {
+  ChevronRightIcon,
+  CircleAlertIcon,
+  HourglassIcon,
+  InboxIcon,
+  SearchIcon,
+} from "./ui/icons";
+import { PageHeader } from "./ui/PageHeader";
+import { ICON_CLASSES } from "./home-classes";
 
-/**
- * The filters the address bar may carry (05 RG97), each value of plain characters only; the period
- * as two days "YYYY-MM-DD". Never a search term (J8S-7).
- */
-const FILTER_KEYS = [
-  "role",
-  "country",
-  "language",
-  "declaredStatus",
-  "syncState",
-  "syncDestination",
-  "consent",
-  "from",
-  "to",
-  "cursor",
-] as const;
-type FilterKey = (typeof FILTER_KEYS)[number];
-const PLAIN = /^[A-Za-z0-9_-]{1,200}$/;
+const t = messages.accounts;
+const q = messages.queueList;
 
 type Load =
   | { kind: "loading" }
   | { kind: "ok"; data: AccountsResponse }
   | { kind: "error"; message: string };
 
+/** One of the two synchronisations of a row: the state in words (E16.2-S10), its icon, and in the view of the failures its cause. */
 function SyncCell({
   row,
   destination,
+  withCause,
 }: {
   row: AccountRow;
   destination: "brevo" | "apollo";
+  withCause: boolean;
 }) {
   const status = row.sync[destination];
+  const { tone, text } = syncOf(status);
   return (
     <>
-      <span className="block font-semibold">
-        {messages.syncState[status.state]}
+      <span className={SYNC_CLASSES[tone]}>
+        {tone === "failed" ? (
+          <CircleAlertIcon aria-hidden="true" className={ICON_CLASSES} />
+        ) : tone === "wait" ? (
+          <HourglassIcon aria-hidden="true" className={ICON_CLASSES} />
+        ) : null}
+        {text}
       </span>
-      <span className="block text-text-secondary">
-        {status.setting === null
-          ? messages.syncCause[status.cause]
-          : messages.syncCauseWithSetting(
-              messages.syncCause[status.cause],
-              messages.syncSetting[status.setting],
-            )}
-      </span>
+      {withCause ? (
+        <span className="block text-text-secondary">{causeWords(status)}</span>
+      ) : null}
     </>
   );
 }
 
 export function AccountsScreen() {
   const router = useRouter();
+  const pathname = usePathname();
   const search = useSearchParams();
-  const ids = {
-    search: useId(),
-    searchHelp: useId(),
-    searchError: useId(),
-    periodHelp: useId(),
-  };
-  const query = useMemo(() => {
-    const found: Partial<Record<FilterKey, string>> = {};
-    for (const key of FILTER_KEYS) {
-      const value = search.get(key);
-      if (value !== null && PLAIN.test(value)) {
-        found[key] = value;
-      }
-    }
-    return found;
-  }, [search]);
+  const countId = useId();
+  const lists = useMemo(() => accountFilterLists(), []);
+  const filters = useMemo(
+    () => accountFiltersOf((name) => search.get(name), lists),
+    [search, lists],
+  );
+  const paging = useMemo(() => pagingOf((name) => search.get(name)), [search]);
   // The search submitted, in memory only (J8S-7): never in the address bar.
   const [searched, setSearched] = useState<AccountSearch | null>(null);
+  const [term, setTerm] = useState("");
+  const [termError, setTermError] = useState(false);
   // Each answer is kept with the load it belongs to: a new address, a new search or a reload shows
   // "loading" and an empty selection without a state reset inside the effect.
   const [reload, setReload] = useState(0);
-  const loadKey = `${JSON.stringify(query)}#${JSON.stringify(searched)}#${reload}`;
+  const loadKey = `${JSON.stringify(filters)}#${paging.cursor ?? ""}#${JSON.stringify(searched)}#${reload}`;
   const [answer, setAnswer] = useState<{ key: string; load: Load } | null>(
     null,
   );
-  const [selection, setSelection] = useState<{
-    key: string;
-    ids: ReadonlySet<string>;
-  } | null>(null);
   // 05 RG97: a period that ends before it starts is said, never sent.
-  const period = useMemo(() => periodOf(query.from, query.to), [query]);
+  const period = useMemo(
+    () => periodOf(filters.from, filters.to),
+    [filters.from, filters.to],
+  );
   const load: Load =
     period === "invalid"
-      ? { kind: "error", message: messages.accounts.periodInvalid }
+      ? { kind: "error", message: t.periodInvalid }
       : answer?.key === loadKey
         ? answer.load
         : { kind: "loading" };
-  const selected: ReadonlySet<string> =
-    selection?.key === loadKey ? selection.ids : new Set();
-  function setSelected(ids: ReadonlySet<string>) {
-    setSelection({ key: loadKey, ids });
-  }
-  const [replaying, setReplaying] = useState(false);
-  const [term, setTerm] = useState("");
-  const [termError, setTermError] = useState(false);
-  const links = useRef<(HTMLAnchorElement | null)[]>([]);
-  const countries = useMemo(() => countryOptions(), []);
+  const rows = load.kind === "ok" ? load.data.items : [];
+  const failures = isFailuresView(filters);
+  const view = useSyncFailures({
+    active: failures,
+    rows,
+    loadKey,
+    reload: () => setReload(reload + 1),
+  });
+  const overview = useQueueOverview().overview;
+  const tableRef = useRef<HTMLDivElement>(null);
+  useListKeys(tableRef);
 
   useEffect(() => {
     if (period === "invalid") {
       return undefined;
     }
     let active = true;
-    // codes of the address bar, checked again by apps/api's schema (a wrong one is a 400); the
-    // days of the period replaced by their instants
+    // codes of the address bar, checked again by apps/api's schema (a wrong one is a 400); the days of the period
+    // replaced by their instants
     const body = {
-      ...query,
-      ...period,
+      ...searchBodyOf<AccountsSearchBody>(
+        filters,
+        period,
+        paging,
+        ACCOUNTS_PAGE_SIZE_DEFAULT,
+      ),
       ...searched,
-    } as AccountsSearchBody;
+    };
     void searchAccounts(body).then((result) => {
       if (!active) {
         return;
@@ -192,7 +190,7 @@ export function AccountsScreen() {
             message:
               result.code === "rate_limited"
                 ? messages.failure.rateLimited
-                : messages.accounts.error,
+                : t.error,
           },
         });
       }
@@ -200,32 +198,28 @@ export function AccountsScreen() {
     return () => {
       active = false;
     };
-  }, [query, period, searched, loadKey, router]);
+  }, [filters, period, paging, searched, loadKey, router]);
 
   /** A new address: the filters changed, so the page restarts at the first one. */
-  function go(changes: Partial<Record<FilterKey, string | null>>) {
-    const next = new URLSearchParams();
-    const merged: Partial<Record<FilterKey, string | null>> = {
-      ...query,
-      cursor: null,
-      ...changes,
-    };
-    // 05 RG97 contract: a destination only with a state
-    if (merged.syncState === null || merged.syncState === undefined) {
-      merged.syncDestination = null;
-    }
-    for (const key of FILTER_KEYS) {
-      const value = merged[key];
-      if (value !== null && value !== undefined && value !== "") {
-        next.set(key, value);
+  function go(next: QueueFilters) {
+    router.replace(addressOf(pathname, withDestinationRule(next)));
+  }
+  function changeMany(changes: Readonly<Record<string, string | null>>) {
+    const next: Record<string, string> = { ...filters };
+    for (const [key, value] of Object.entries(changes)) {
+      if (value === null) {
+        delete next[key];
+      } else {
+        next[key] = value;
       }
     }
-    const text = next.toString();
-    router.replace(text === "" ? "/inscrits" : `/inscrits?${text}`);
+    go(next);
   }
-
-  function submitSearch(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  /** Another page of the same list: a step in the history, so that the browser's back returns too. */
+  function goToPage(next: QueuePaging) {
+    router.push(addressOf(pathname, filters, next));
+  }
+  function submitSearch() {
     const parsed = accountSearchOf(term);
     if (parsed === "invalid") {
       setTermError(true);
@@ -233,382 +227,250 @@ export function AccountsScreen() {
     }
     setTermError(false);
     setSearched(parsed);
+    go(filters);
+  }
+  function resetAll() {
+    setTerm("");
+    setTermError(false);
+    setSearched(null);
     go({});
   }
 
-  function onTableKey(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key !== "j" && event.key !== "k") {
-      return;
-    }
-    const anchors = links.current.filter(
-      (anchor): anchor is HTMLAnchorElement => anchor !== null,
+  const filtered = Object.keys(filters).length > 0 || searched !== null;
+  const title = failures ? t.failuresTitle : t.title;
+  const failureCount =
+    overview === null
+      ? 0
+      : overview.syncFailures.brevo + overview.syncFailures.apollo;
+
+  const columns = [
+    { id: "member", label: t.columns.member },
+    { id: "role", label: t.columns.role },
+    { id: "place", label: t.columns.place },
+    { id: "consent", label: t.columns.consent },
+    { id: "brevo", label: t.columns.brevo },
+    { id: "apollo", label: t.columns.apollo },
+    { id: "owner", label: t.columns.owner },
+    { id: "createdAt", label: t.columns.createdAt, align: "end" as const },
+  ];
+
+  function table(data: AccountsResponse) {
+    // an answer searched by address names nobody (S-2)
+    const byAddress = data.search !== "none";
+    return (
+      <DenseTable
+        caption={t.title}
+        state="ready"
+        columns={columns}
+        {...(view.table ?? {})}
+        rows={data.items.map((row) => {
+          const member = memberOf(row, byAddress);
+          const { role, declared } = roleOf(row);
+          const consent = consentOf(row);
+          return {
+            id: row.id,
+            href: `/inscrits/${row.id}`,
+            linkLabel: member.label,
+            selectLabel: view.selectLabelOf(row),
+            cells: [
+              <span key="member" className={MEMBER_CELL_CLASSES}>
+                <span className={NAME_CLASSES}>{member.name}</span>
+                {member.mention === null ? null : (
+                  <span className={MENTION_CLASSES}>{member.mention}</span>
+                )}
+              </span>,
+              <span key="role">
+                {role}{" "}
+                <span className={QUIET_CLASSES}>{t.aside(declared)}</span>
+              </span>,
+              <span key="place">
+                {countryName(row.countryCode)}{" "}
+                <span className={QUIET_CLASSES}>
+                  {t.aside(messages.languages[row.preferredLanguage])}
+                </span>
+              </span>,
+              consent.quiet ? (
+                <span key="consent" className={QUIET_CLASSES}>
+                  {consent.text}
+                </span>
+              ) : (
+                consent.text
+              ),
+              <SyncCell
+                key="brevo"
+                row={row}
+                destination="brevo"
+                withCause={failures}
+              />,
+              <SyncCell
+                key="apollo"
+                row={row}
+                destination="apollo"
+                withCause={failures}
+              />,
+              <OwnerText key="owner" owner={row.owner} />,
+              <span key="createdAt" className="tabular-nums">
+                {signupDay(row)}
+              </span>,
+            ],
+          };
+        })}
+        LinkComponent={Link}
+      />
     );
-    const at = anchors.findIndex((anchor) => anchor === document.activeElement);
-    const target =
-      event.key === "j"
-        ? Math.min(anchors.length - 1, at + 1)
-        : Math.max(0, at === -1 ? 0 : at - 1);
-    anchors[target]?.focus();
-    event.preventDefault();
   }
 
-  const rows = load.kind === "ok" ? load.data.items : [];
-  const pairs = replayPairs(rows, selected);
-  const t = messages.accounts;
-  const view = query.syncState ?? "";
-
-  function filterSelect(
-    key: FilterKey,
-    label: string,
-    options: readonly { value: string; label: string }[],
-  ) {
-    const id = `filter-${key}`;
+  /** The foot (E16.2-S12): « Page n » on the left, the keys and the way to the page after on the right; never a total. */
+  function pageFoot(nextCursor: string | null) {
     return (
-      <div className={FIELD_CLASSES}>
-        <label htmlFor={id} className={SMALL_LABEL_CLASSES}>
-          {label}
-        </label>
-        <select
-          id={id}
-          value={query[key] ?? ""}
-          onChange={(event) => go({ [key]: event.target.value || null })}
-          className={SELECT_CLASSES}
-        >
-          <option value="">{t.all}</option>
-          {options.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+      <div className={FOOT_CLASSES}>
+        <p className="tabular-nums">{q.page(paging.page)}</p>
+        <div className="flex flex-wrap items-center gap-3">
+          <p>
+            <kbd className={SHORTCUT_KEY_CLASSES}>{q.footKeys.next}</kbd>{" "}
+            <kbd className={SHORTCUT_KEY_CLASSES}>{q.footKeys.previous}</kbd>{" "}
+            {t.footMove} {q.footKeys.and}{" "}
+            <kbd className={SHORTCUT_KEY_CLASSES}>{q.footKeys.open}</kbd>{" "}
+            {t.footOpen}
+          </p>
+          {paging.page < 2 ? null : (
+            <Button variant="secondary" onClick={() => goToPage(FIRST_PAGE)}>
+              {q.pageFirst}
+            </Button>
+          )}
+          {nextCursor === null ? null : (
+            <Button
+              variant="secondary"
+              onClick={() =>
+                goToPage({ page: paging.page + 1, cursor: nextCursor })
+              }
+              iconEnd={
+                <ChevronRightIcon aria-hidden="true" className={ICON_CLASSES} />
+              }
+            >
+              {q.pageNext}
+            </Button>
+          )}
+        </div>
       </div>
     );
   }
 
   return (
     <>
-      <h1 className={TITLE_CLASSES}>{t.title}</h1>
-      <p className={LEAD_CLASSES}>{t.lead}</p>
-      <p className={HELP_CLASSES}>{t.noExport}</p>
-      {view === "failed" ? <ServicesHint text={t.servicesHint} /> : null}
-      <section aria-label={t.filters} className={SECTION_CLASSES}>
-        <div className={ROW_GROUP_CLASSES}>
-          {filterSelect("syncState", t.view, [
-            { value: "failed", label: t.viewFailed },
-            { value: "skipped", label: t.viewNormal },
-          ])}
-          {view === ""
-            ? null
-            : filterSelect(
-                "syncDestination",
-                t.destination,
-                SYNC_DESTINATIONS.map((value) => ({
-                  value,
-                  label: messages.destinations[value],
-                })),
-              )}
-          {filterSelect(
-            "role",
-            t.role,
-            SIGNUP_DOORS.map((value) => ({
-              value,
-              label: messages.roles[value],
-            })),
-          )}
-          {filterSelect(
-            "country",
-            t.country,
-            countries.map((country) => ({
-              value: country.code,
-              label: country.name,
-            })),
-          )}
-          {filterSelect(
-            "language",
-            t.language,
-            UI_LOCALES.map((value) => ({
-              value,
-              label: messages.languages[value],
-            })),
-          )}
-          {filterSelect(
-            "declaredStatus",
-            t.declaredStatus,
-            DECLARED_STATUSES.map((value) => ({
-              value,
-              label: messages.declaredStatus[value],
-            })),
-          )}
-          {filterSelect("consent", t.consent, [
-            { value: "granted", label: t.consentGranted },
-            { value: "withdrawn", label: t.consentWithdrawn },
-          ])}
-        </div>
-        <p className={HELP_CLASSES}>{t.viewHelp}</p>
-        <fieldset
-          aria-describedby={ids.periodHelp}
-          className={ROW_GROUP_CLASSES}
-        >
-          <legend className={SMALL_LABEL_CLASSES}>{t.period}</legend>
-          {(["from", "to"] as const).map((key) => (
-            <div key={key} className={FIELD_CLASSES}>
-              <label htmlFor={`period-${key}`} className={SMALL_LABEL_CLASSES}>
-                {key === "from" ? t.periodFrom : t.periodTo}
-              </label>
-              <input
-                id={`period-${key}`}
-                type="date"
-                value={query[key] ?? ""}
-                onChange={(event) => go({ [key]: event.target.value || null })}
-                className={inputClasses(false)}
-              />
-            </div>
-          ))}
-        </fieldset>
-        <p id={ids.periodHelp} className={HELP_CLASSES}>
-          {t.periodHelp}
+      <PageHeader title={title} lead={t.lead} className="-my-4" />
+      {view.hint}
+      {failureCount > 0 && !failures ? (
+        <p className={FAILURES_LINE_CLASSES}>
+          <CircleAlertIcon
+            aria-hidden="true"
+            className={`${ICON_CLASSES} text-feedback-error-icon`}
+          />
+          <span>{t.failuresLine(failureCount)}</span>
+          <Link href="/inscrits?syncState=failed" className={LINK_CLASSES}>
+            {t.failuresOpen}
+          </Link>
         </p>
-        <form noValidate onSubmit={submitSearch} className={ROW_GROUP_CLASSES}>
-          <div className={FIELD_CLASSES}>
-            <label htmlFor={ids.search} className={SMALL_LABEL_CLASSES}>
-              {t.search}
-            </label>
-            <input
-              id={ids.search}
-              type="search"
-              spellCheck={false}
-              value={term}
-              aria-invalid={termError || undefined}
-              aria-describedby={
-                termError
-                  ? `${ids.searchHelp} ${ids.searchError}`
-                  : ids.searchHelp
-              }
-              onChange={(event) => setTerm(event.target.value)}
-              className={inputClasses(termError)}
-            />
-          </div>
-          <button type="submit" className={SMALL_PRIMARY_CLASSES}>
-            {t.searchSubmit}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setTerm("");
-              setTermError(false);
-              setSearched(null);
-              router.replace("/inscrits");
-            }}
-            className={SMALL_SECONDARY_CLASSES}
-          >
-            {t.reset}
-          </button>
-        </form>
-        <p id={ids.searchHelp} className={HELP_CLASSES}>
-          {t.searchHelp}
-        </p>
-        {termError ? (
-          <ErrorNotice id={ids.searchError}>{t.searchInvalid}</ErrorNotice>
-        ) : null}
-      </section>
-
-      {replaying && pairs.length > 0 ? (
-        <ReplayPanel
-          pairs={pairs}
-          onCancel={() => setReplaying(false)}
-          onDone={() => {
-            setReplaying(false);
-            setReload(reload + 1);
-          }}
-        />
       ) : null}
+      <AccountsFilterBar
+        lists={lists}
+        filters={filters}
+        term={term}
+        termError={termError}
+        active={filtered}
+        onTerm={setTerm}
+        onSearch={submitSearch}
+        onChange={(key, value) => changeMany({ [key]: value })}
+        onChangeMany={changeMany}
+        onReset={resetAll}
+      />
 
       {load.kind === "loading" ? (
-        <p role="status" className={HELP_CLASSES}>
-          {messages.common.loading}
-        </p>
+        <>
+          <p role="status" className="sr-only">
+            {t.loading}
+          </p>
+          <DenseTable
+            caption={t.loading}
+            state="loading"
+            columns={columns}
+            rows={[]}
+          />
+        </>
       ) : load.kind === "error" ? (
         <div className="flex flex-col gap-3">
           <ErrorNotice>{load.message}</ErrorNotice>
-          <button
-            type="button"
-            onClick={() => setReload(reload + 1)}
-            className={SMALL_SECONDARY_CLASSES}
-          >
-            {messages.common.retry}
-          </button>
-        </div>
-      ) : (
-        <>
-          {load.data.search === "none" ? null : (
-            <p role="status" className={HELP_CLASSES}>
-              {load.data.search === "partial"
-                ? t.searchJournaled
-                : t.searchExact}
-            </p>
-          )}
-          <div className={ROW_GROUP_CLASSES}>
-            <p className={HELP_CLASSES}>
-              {messages.replay.selection(pairs.length, REPLAY_CAP)}
-            </p>
-            {pairs.length === 0 ? null : (
+          {period === "invalid" ? null : (
+            <div>
               <button
                 type="button"
-                onClick={() => setReplaying(true)}
-                className={SMALL_PRIMARY_CLASSES}
+                onClick={() => setReload(reload + 1)}
+                className={SMALL_SECONDARY_CLASSES}
               >
-                {messages.replay.open(pairs.length)}
+                {messages.common.retry}
               </button>
-            )}
-          </div>
-          {rows.length === 0 ? (
-            <p className={HELP_CLASSES}>{t.empty}</p>
-          ) : (
-            // the keys are listened on the table's container: a keyboard user moves with ‹j›/‹k›
-            // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the region listens to ‹j›/‹k› for row navigation
-            <div
-              role="region"
-              aria-label={t.title}
-              // a scrollable region must be reachable by keyboard (axe scrollable-region-focusable)
-              // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- scrollable region must be keyboard-focusable (18 §12)
-              tabIndex={0}
-              className={DENSE_TABLE_WRAP_CLASSES}
-              onKeyDown={onTableKey}
-            >
-              <table className={TABLE_CLASSES}>
-                <caption className="sr-only">{t.title}</caption>
-                <thead>
-                  <tr>
-                    {(
-                      [
-                        "select",
-                        "createdAt",
-                        "role",
-                        "country",
-                        "language",
-                        "status",
-                        "consent",
-                        "source",
-                        "brevo",
-                        "apollo",
-                        "owner",
-                        "open",
-                      ] as const
-                    ).map((column) => (
-                      <th key={column} scope="col" className={TH_CLASSES}>
-                        {t.columns[column]}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((row, index) => {
-                    const failed = failedDestinations(row);
-                    const isSelected = selected.has(row.id);
-                    return (
-                      <tr key={row.id} className={rowClasses(isSelected)}>
-                        <td className={TD_CLASSES}>
-                          {failed.length === 0 ? null : (
-                            <input
-                              type="checkbox"
-                              checked={isSelected}
-                              aria-label={t.selectRow(
-                                formatDate(row.createdAt),
-                              )}
-                              onChange={() => {
-                                const next = new Set(selected);
-                                if (isSelected) {
-                                  next.delete(row.id);
-                                } else {
-                                  next.add(row.id);
-                                }
-                                setSelected(next);
-                              }}
-                              className="size-(--size-checkbox)"
-                            />
-                          )}
-                        </td>
-                        <td className={`${TD_CLASSES} tabular-nums`}>
-                          {formatDate(row.createdAt)}
-                        </td>
-                        <td className={TD_CLASSES}>
-                          {messages.roles[row.role]}
-                          {row.status === "active" ? null : (
-                            <span className="block text-text-secondary">
-                              {messages.accountStatus[row.status]}
-                            </span>
-                          )}
-                        </td>
-                        <td className={TD_CLASSES}>
-                          {countryName(row.countryCode)}
-                        </td>
-                        <td className={TD_CLASSES}>
-                          {messages.languages[row.preferredLanguage]}
-                        </td>
-                        <td className={TD_CLASSES}>
-                          {messages.declaredStatus[row.declaredStatus]}
-                        </td>
-                        <td className={TD_CLASSES}>
-                          {row.consent === null
-                            ? messages.common.none
-                            : row.consent.granted
-                              ? t.consentGranted
-                              : t.consentWithdrawn}
-                        </td>
-                        <td className={TD_CLASSES}>
-                          {row.source.viaInvitation
-                            ? t.sourceInvitation
-                            : (row.source.utmSource ?? t.sourceDirect)}
-                        </td>
-                        <td className={TD_CLASSES}>
-                          <SyncCell row={row} destination="brevo" />
-                        </td>
-                        <td className={TD_CLASSES}>
-                          <SyncCell row={row} destination="apollo" />
-                        </td>
-                        <td className={TD_CLASSES}>
-                          {row.owner?.displayName ?? t.unowned}
-                        </td>
-                        <td className={TD_CLASSES}>
-                          <Link
-                            ref={(anchor) => {
-                              links.current[index] = anchor;
-                            }}
-                            href={`/inscrits/${row.id}`}
-                            className={LINK_CLASSES}
-                          >
-                            {t.openRecord}
-                          </Link>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
             </div>
           )}
-          <p className={HELP_CLASSES}>{messages.common.keys}</p>
-          <div className={ROW_GROUP_CLASSES}>
-            {query.cursor === undefined ? null : (
-              <button
-                type="button"
-                onClick={() => go({})}
-                className={SMALL_SECONDARY_CLASSES}
-              >
-                {messages.common.first}
-              </button>
-            )}
-            {load.data.nextCursor === null ? null : (
-              <button
-                type="button"
-                onClick={() => go({ ...query, cursor: load.data.nextCursor })}
-                className={SMALL_SECONDARY_CLASSES}
-              >
-                {messages.common.next}
-              </button>
-            )}
+        </div>
+      ) : load.data.items.length === 0 ? (
+        paging.page > 1 ? (
+          <div role="status">
+            <EmptyState
+              kind="empty"
+              icon={InboxIcon}
+              title={t.pageEmpty}
+              action={
+                <Button
+                  variant="secondary"
+                  onClick={() => goToPage(FIRST_PAGE)}
+                >
+                  {q.pageFirst}
+                </Button>
+              }
+            />
           </div>
-        </>
+        ) : filtered ? (
+          <div role="status">
+            <EmptyState
+              kind="filtered"
+              icon={SearchIcon}
+              title={t.empty}
+              action={
+                <Button variant="secondary" onClick={resetAll}>
+                  {t.reset}
+                </Button>
+              }
+            />
+          </div>
+        ) : (
+          <div role="status">
+            <EmptyState kind="empty" icon={InboxIcon} title={t.emptyNone} />
+          </div>
+        )
+      ) : (
+        <section
+          aria-labelledby={countId}
+          className="flex min-w-0 flex-col gap-3"
+        >
+          <p
+            id={countId}
+            role="status"
+            data-accounts-count=""
+            className={`${HELP_CLASSES} tabular-nums`}
+          >
+            {countLineOf({
+              count: load.data.items.length,
+              whole: paging.page === 1 && load.data.nextCursor === null,
+              filtered: Object.keys(filters).length > 0,
+              search: load.data.search,
+            })}
+          </p>
+          {view.tools}
+          <div ref={tableRef} className="flex flex-col gap-4">
+            {table(load.data)}
+          </div>
+          {pageFoot(load.data.nextCursor)}
+        </section>
       )}
     </>
   );

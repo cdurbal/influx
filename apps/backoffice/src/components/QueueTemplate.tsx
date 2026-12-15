@@ -32,7 +32,6 @@ import {
 import { messages } from "@/messages/fr";
 import { HELP_CLASSES } from "./auth-classes";
 import { SMALL_SECONDARY_CLASSES } from "./bo-classes";
-import { useScreenKeys } from "./BoShortcuts";
 import { ErrorNotice } from "./ErrorNotice";
 import { ICON_CLASSES, LATE_CLASSES } from "./home-classes";
 import {
@@ -64,26 +63,16 @@ import {
   pagingOf,
   rowStateOf,
   searchBodyOf,
-  shortcutOf,
-  steppedIndex,
   summaryOf,
   type OwnFilter,
   type QueueFigures,
   type QueueFilters,
   type QueuePaging,
 } from "./queue-view-model";
+import { useListKeys } from "./use-list-keys";
 import { periodOf } from "./view-model";
 
 const t = messages.queueList;
-
-/** The keys of every list, as the shell's dialog writes them (E16.1-S22). */
-const QUEUE_KEYS = {
-  rows: [
-    [["j", "k"], t.keyRows.move],
-    [["Entrée"], t.keyRows.open],
-    [["?"], t.keyRows.help],
-  ],
-} as const;
 
 /** What the template reads of a row, whatever the queue: the rest is the queue's own columns. */
 export type QueueRowFacts = Pick<
@@ -325,46 +314,9 @@ export function QueueTemplate<
     changeMany({ [key]: value });
   }
 
-  // The keyboard of the list (17b §2.2): ‹j› and ‹k›, never taken from a field nor from behind a dialog; ‹?› and
-  // the list of the keys are the shell's, which holds the lines declared here.
+  // The keyboard of the list (17b §2.2): ‹j› and ‹k›; ‹?› and the list of the keys are the shell's.
   const tableRef = useRef<HTMLDivElement>(null);
-  useScreenKeys(QUEUE_KEYS);
-  useEffect(() => {
-    function onKey(event: KeyboardEvent) {
-      const target = event.target instanceof HTMLElement ? event.target : null;
-      const shortcut = shortcutOf({
-        key: event.key,
-        ctrlKey: event.ctrlKey,
-        metaKey: event.metaKey,
-        altKey: event.altKey,
-        target:
-          target === null
-            ? null
-            : {
-                tagName: target.tagName,
-                isContentEditable: target.isContentEditable,
-              },
-      });
-      if (
-        shortcut === null ||
-        document.querySelector("dialog[open]") !== null
-      ) {
-        return;
-      }
-      event.preventDefault();
-      const anchors = [
-        ...(tableRef.current?.querySelectorAll<HTMLAnchorElement>(
-          "a[data-entry-link]",
-        ) ?? []),
-      ];
-      const at = anchors.findIndex(
-        (anchor) => anchor === document.activeElement,
-      );
-      anchors[steppedIndex(shortcut, at, anchors.length)]?.focus();
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  useListKeys(tableRef);
 
   const columns =
     typeof props.columns === "function"

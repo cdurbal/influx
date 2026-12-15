@@ -52,8 +52,9 @@ test("DS-12a: the list of the sign-ups passes axe at 375, 768, 1024 and 1440 px;
   await seedInternal(page, "agent", "Lou");
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(bo("/inscrits"));
-  await page.getByLabel(m.accounts.search, { exact: true }).fill(tag);
-  await page.getByRole("button", { name: m.accounts.searchSubmit }).click();
+  const field = page.getByLabel(m.accounts.search, { exact: true });
+  await field.fill(tag);
+  await field.press("Enter");
   const table = page.getByRole("table", { name: m.accounts.title });
   await expect(table.locator("tbody").getByRole("row")).toHaveCount(1);
 
@@ -64,7 +65,7 @@ test("DS-12a: the list of the sign-ups passes axe at 375, 768, 1024 and 1440 px;
   );
   expect(height).toBeGreaterThanOrEqual(ROW_HEIGHT_PX - 1);
   await expect(row).toContainText(m.roles.creator);
-  await expect(row).toContainText(m.declaredStatus.individual);
+  await expect(row).toContainText(m.declaredStatus.individual.toLowerCase());
 
   // The region that holds the table is a landmark that the keyboard reaches.
   const region = page.getByRole("region", { name: m.accounts.title });

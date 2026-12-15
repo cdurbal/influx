@@ -11,7 +11,7 @@
 | 01b | 01b.md | commit | sonnet | high | dev-react-node | fait | accord fondateur 2026-12-15 : « — » pour Hors délai (échecs, actions), réseau et titre de campagne omis ; 274 clés ; couples matin, calme, écarts par cause |
 | 02 | 02.md | commit | sonnet | high | dev-react-node | fait | gabarit E16.1 sur la file 1 ; `?` au Shell (useScreenKeys) ; 8 autres files intactes jusqu'à 03 ; couples file, retard, vide ; écarts par cause |
 | 03 | 03.md | commit | sonnet | high | dev-react-node | fait | huit files en gabarit E16.1 ; tableau unique, hors délai en tête (ordre servi) ; « Échéance » partout ; StateCell, DueCell, LockCell, split retirés |
-| 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | |
+| 04 | 04.md | commit | sonnet | high | dev-react-node | fait | huit colonnes, aucune adresse (D93) ; `?syncState=failed` provisoire isolé (accounts-failures, RUK) ; StateCell retiré ; 4 clés gelées remplacées ; 2 couples |
 | X1 | X1.md | commit | opus | high | dev-react-node | à faire | |
 | 05 | 05.md | commit | opus | high | dev-react-node | à faire | |
 | 05b | 05b.md | commit | sonnet | high | dev-react-node | à faire | |

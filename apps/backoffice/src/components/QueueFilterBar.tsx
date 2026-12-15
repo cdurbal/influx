@@ -66,7 +66,7 @@ function ClearButton({
  * One list of the bar, in its pill: the native select says « Nom : valeur » for each of its choices (the empty one
  * is « Nom : tous »), the pill turns active and takes its cross as soon as a value is chosen.
  */
-function ListPill({
+export function ListPill({
   id,
   label,
   options,
@@ -125,12 +125,14 @@ type PeriodDraft = { from: string | null; to: string | null };
 
 /** The period, in its dialog: two days typed, « Appliquer » writes both in the address at once. */
 function PeriodDialog({
+  title,
   open,
   draft,
   onDraft,
   onClose,
   onApply,
 }: {
+  title: string;
   open: boolean;
   draft: PeriodDraft;
   onDraft: (draft: PeriodDraft) => void;
@@ -144,7 +146,7 @@ function PeriodDialog({
     <Dialog
       open={open}
       onClose={onClose}
-      title={t.period}
+      title={title}
       actions={
         <>
           <Button variant="secondary" onClick={onClose}>
@@ -187,6 +189,78 @@ function PeriodDialog({
   );
 }
 
+/**
+ * The pill of the period (E16.1-S08): « Période de dépôt », or what a list says of its own days; it opens a dialog with
+ * the two days, and carries its cross once a day is set. `filters` holds `from` and `to`, the address's two days.
+ */
+export function PeriodPill({
+  label,
+  setLabel,
+  filters,
+  onChangeMany,
+}: {
+  label: string;
+  /** The pill of a period that is on, from its words: « Période de dépôt : du 01/11/2026 au 05/11/2026 ». */
+  setLabel: (words: string) => string;
+  filters: QueueFilters;
+  onChangeMany: (changes: Readonly<Record<string, string | null>>) => void;
+}) {
+  const [periodOpen, setPeriodOpen] = useState(false);
+  const [draft, setDraft] = useState<PeriodDraft>({ from: null, to: null });
+  const period = periodWords(filters);
+  const periodLabel = period === null ? label : setLabel(period);
+  return (
+    <>
+      <span
+        data-pill="period"
+        data-active={period === null ? undefined : ""}
+        className={filterPillClasses("bo", period !== null)}
+      >
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          aria-expanded={periodOpen}
+          onClick={() => {
+            setDraft({ from: filters.from ?? null, to: filters.to ?? null });
+            setPeriodOpen(true);
+          }}
+          className={cn(
+            filterPillControlClasses("bo"),
+            period !== null && FILTER_PILL_BEFORE_CLEAR_CLASSES,
+          )}
+        >
+          <CalendarIcon
+            aria-hidden="true"
+            className={FILTER_PILL_ICON_CLASSES}
+          />
+          {periodLabel}
+          <ChevronDownIcon
+            aria-hidden="true"
+            className={cn(FILTER_PILL_CHEVRON_CLASSES)}
+          />
+        </button>
+        {period === null ? null : (
+          <ClearButton
+            label={t.chipRemove(periodLabel)}
+            onClear={() => onChangeMany({ from: null, to: null })}
+          />
+        )}
+      </span>
+      <PeriodDialog
+        title={label}
+        open={periodOpen}
+        draft={draft}
+        onDraft={setDraft}
+        onClose={() => setPeriodOpen(false)}
+        onApply={() => {
+          setPeriodOpen(false);
+          onChangeMany({ from: draft.from, to: draft.to });
+        }}
+      />
+    </>
+  );
+}
+
 export function QueueFilterBar({
   filters,
   own,
@@ -207,12 +281,8 @@ export function QueueFilterBar({
   onChangeMany: (changes: Readonly<Record<string, string | null>>) => void;
   onReset: () => void;
 }) {
-  const [periodOpen, setPeriodOpen] = useState(false);
-  const [draft, setDraft] = useState<PeriodDraft>({ from: null, to: null });
   const anyActive = Object.keys(filters).length > 0;
   const overdueOn = filters.overdue === "true";
-  const period = periodWords(filters);
-  const periodLabel = period === null ? t.period : t.periodSet(period);
   return (
     <div className="flex flex-col gap-3">
       <div
@@ -294,41 +364,12 @@ export function QueueFilterBar({
             />
           ),
         )}
-        <span
-          data-pill="period"
-          data-active={period === null ? undefined : ""}
-          className={filterPillClasses("bo", period !== null)}
-        >
-          <button
-            type="button"
-            aria-haspopup="dialog"
-            aria-expanded={periodOpen}
-            onClick={() => {
-              setDraft({ from: filters.from ?? null, to: filters.to ?? null });
-              setPeriodOpen(true);
-            }}
-            className={cn(
-              filterPillControlClasses("bo"),
-              period !== null && FILTER_PILL_BEFORE_CLEAR_CLASSES,
-            )}
-          >
-            <CalendarIcon
-              aria-hidden="true"
-              className={FILTER_PILL_ICON_CLASSES}
-            />
-            {periodLabel}
-            <ChevronDownIcon
-              aria-hidden="true"
-              className={cn(FILTER_PILL_CHEVRON_CLASSES)}
-            />
-          </button>
-          {period === null ? null : (
-            <ClearButton
-              label={t.chipRemove(periodLabel)}
-              onClear={() => onChangeMany({ from: null, to: null })}
-            />
-          )}
-        </span>
+        <PeriodPill
+          label={t.period}
+          setLabel={t.periodSet}
+          filters={filters}
+          onChangeMany={onChangeMany}
+        />
         {anyActive ? (
           <Button
             variant="text"
@@ -344,16 +385,6 @@ export function QueueFilterBar({
           </Button>
         ) : null}
       </div>
-      <PeriodDialog
-        open={periodOpen}
-        draft={draft}
-        onDraft={setDraft}
-        onClose={() => setPeriodOpen(false)}
-        onApply={() => {
-          setPeriodOpen(false);
-          onChangeMany({ from: draft.from, to: draft.to });
-        }}
-      />
     </div>
   );
 }

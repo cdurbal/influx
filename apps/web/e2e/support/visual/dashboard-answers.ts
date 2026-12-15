@@ -33,7 +33,7 @@ const QUEUES: readonly Queue[] = [
   ["team_selection", 1, 1560, 1, 1],
 ];
 
-const OVERVIEW = {
+export const OVERVIEW = {
   asOf: AS_OF.toISOString(),
   queues: QUEUES.map(([queue, pending, oldest, overdue, unclaimed]) => ({
     queue,

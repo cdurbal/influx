@@ -119,9 +119,8 @@ const DECISION_SCREENS = [
 ].map(SCREEN);
 
 /**
- * The copies of screen in reprieve of the backoffice (RUJ): the decision frames, the chaining of entries, the lists
- * of keys a screen draws itself and the state cell of the lists, until the commit that migrates each removes its
- * entry.
+ * The copies of screen in reprieve of the backoffice (RUJ): the decision frames, the chaining of entries and the lists
+ * of keys a screen draws itself, until the commit that migrates each removes its entry.
  */
 export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
   {
@@ -147,10 +146,5 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
     name: "a list of keys of its own",
     pattern: /aria-controls="[a-z]+-shortcuts"/,
     files: [...DECISION_SCREENS],
-  },
-  {
-    name: "the state cell of a list (StateCell)",
-    pattern: /\bStateCell\b/,
-    files: ["IdentifiedResults.tsx"].map(SCREEN),
   },
 ];

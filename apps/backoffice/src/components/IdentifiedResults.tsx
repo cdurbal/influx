@@ -74,7 +74,7 @@ function Handles({ view }: { view: RowView }) {
   );
 }
 
-function StateCell({ view }: { view: RowView }) {
+function CreatorState({ view }: { view: RowView }) {
   return (
     <div className="flex flex-col gap-1 text-sm">
       <span className="inline-flex items-center gap-1">
@@ -106,7 +106,7 @@ function CreatorDetails({ view }: { view: RowView }) {
   return (
     <>
       <Handles view={view} />
-      <StateCell view={view} />
+      <CreatorState view={view} />
       <div className="tabular-nums">
         {view.audience.map((line) => (
           <p key={line} className="text-text-primary">

@@ -132,10 +132,19 @@ function accountRows(page: Page) {
     .getByRole("row");
 }
 
-/** Types a term in the search of the list and submits it (RG98; J8S-7: never in the URL). */
+/**
+ * Types a term in the search of the list and sends it with Enter (RG98; J8S-7: never in the URL); « Chercher » is read
+ * out and reached by the keyboard, drawn only when focused (E16-Q07).
+ */
 async function searchList(page: Page, term: string): Promise<void> {
-  await page.getByLabel(m.accounts.search, { exact: true }).fill(term);
-  await page.getByRole("button", { name: m.accounts.searchSubmit }).click();
+  const field = page.getByLabel(m.accounts.search, { exact: true });
+  await field.fill(term);
+  await field.press("Enter");
+}
+
+/** The line over the table: its count, its order and what the search was (E16.2-S06). */
+function countLine(page: Page) {
+  return page.locator("[data-accounts-count]");
 }
 
 /** The list filtered by a partial search on the tag of the seeded addresses (RG98). */
@@ -145,8 +154,39 @@ async function openList(page: Page, tag: string): Promise<void> {
     m.accounts.title,
   );
   await searchList(page, tag);
-  await expect(page.getByText(m.accounts.searchJournaled)).toBeVisible();
+  await expect(countLine(page)).toContainText(m.accounts.searchJournaled);
   expect(page.url()).not.toContain(tag);
+}
+
+/** The provisional view of the failures (RUJ F0 5), filtered by a partial search on the tag of the seeded addresses. */
+async function openFailures(page: Page, tag: string): Promise<void> {
+  await page.goto(bo("/inscrits?syncState=failed"));
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    m.accounts.failuresTitle,
+  );
+  await searchList(page, tag);
+  await expect(countLine(page)).toContainText(m.accounts.searchJournaled);
+  expect(page.url()).not.toContain(tag);
+}
+
+/** The period of the sign-up, typed as the language writes it in the dialog of its pill, then applied (C47). */
+async function applyPeriod(
+  page: Page,
+  period: { from: string | null; to: string | null },
+): Promise<void> {
+  const typed = (day: string | null) =>
+    day === null ? "" : day.split("-").reverse().join("/");
+  await page
+    .getByRole("button", { name: new RegExp(`^${m.accounts.period}`) })
+    .click();
+  const dialog = page.getByRole("dialog", { name: m.accounts.period });
+  await dialog
+    .getByLabel(m.queueList.periodFrom, { exact: true })
+    .fill(typed(period.from));
+  await dialog
+    .getByLabel(m.queueList.periodTo, { exact: true })
+    .fill(typed(period.to));
+  await dialog.getByRole("button", { name: m.queueList.periodApply }).click();
 }
 
 /** A local calendar day "YYYY-MM-DD", `daysAgo` days before today (the browser's zone is ours). */
@@ -157,7 +197,7 @@ function localDay(daysAgo: number): string {
   return `${day.getFullYear()}-${month}-${String(day.getDate()).padStart(2, "0")}`;
 }
 
-test("CA56: ten sign-ups of the day, each with role, country, language, status, consent, Brevo and Apollo", async ({
+test("CA56, E16.2-T01, RUJ-T6: ten sign-ups of the day, each with role, status, country, language, consent, Brevo and Apollo in the eight columns of the mockup, no address, no export", async ({
   page,
 }) => {
   const tag = runTag("ca56");
@@ -182,33 +222,45 @@ test("CA56: ten sign-ups of the day, each with role, country, language, status, 
   await openList(page, tag);
   const rows = accountRows(page);
   await expect(rows).toHaveCount(10);
-  // RG97: no address in the list, not even the tag of the seeded ones.
-  await expect(
-    page.getByRole("table", { name: m.accounts.title }),
-  ).not.toContainText("@");
-  // Newest first: the last seeded is the first row.
+  // RG97, D93: no address in the list, not even the tag of the seeded ones or a masked one, and no term shown again.
+  const table = page.getByRole("table", { name: m.accounts.title });
+  await expect(table.getByRole("columnheader")).toHaveText([
+    m.accounts.columns.member,
+    m.accounts.columns.role,
+    m.accounts.columns.place,
+    m.accounts.columns.consent,
+    m.accounts.columns.brevo,
+    m.accounts.columns.apollo,
+    m.accounts.columns.owner,
+    m.accounts.columns.createdAt,
+  ]);
+  await expect(table).not.toContainText("@");
+  await expect(table).not.toContainText("***");
+  await expect(page.locator("main")).not.toContainText(tag);
+  // Newest first: the last seeded is the first row; found by an address, none of them is named (S-2).
   for (const [index, spec] of [...seeded].reverse().entries()) {
     const cells = rows.nth(index).getByRole("cell");
-    await expect(cells.nth(2)).toContainText(m.roles[spec.role]);
-    await expect(cells.nth(3)).toHaveText(country(spec.countryCode));
-    await expect(cells.nth(4)).toHaveText(m.languages[spec.language]);
-    await expect(cells.nth(5)).toHaveText(
-      m.declaredStatus[spec.role === "advertiser" ? "business" : "individual"],
+    await expect(cells.nth(0)).toHaveText(m.accounts.openRecord);
+    await expect(cells.nth(1)).toHaveText(
+      `${m.roles[spec.role]} · ${m.declaredStatus[spec.role === "advertiser" ? "business" : "individual"].toLowerCase()}`,
     );
-    await expect(cells.nth(6)).toHaveText(
+    await expect(cells.nth(2)).toHaveText(
+      `${country(spec.countryCode)} · ${m.languages[spec.language]}`,
+    );
+    await expect(cells.nth(3)).toHaveText(
       spec.consent ? m.accounts.consentGranted : m.accounts.consentWithdrawn,
     );
-    for (const column of [8, 9]) {
-      await expect(cells.nth(column)).toContainText(m.syncState.not_attempted);
-      await expect(cells.nth(column)).toContainText(m.syncCause.not_attempted);
+    // the state is written; its cause is the record's, and the view of the failures'
+    for (const column of [4, 5]) {
+      await expect(cells.nth(column)).toHaveText(m.syncState.not_attempted);
     }
   }
-  // RG106: no export, said on the screen, no gesture for it.
-  await expect(page.getByText(m.accounts.noExport)).toBeVisible();
+  // RG106: no export, said on the screen with the opening of a record journaled, no gesture for it.
+  await expect(page.locator("main")).toContainText(m.accounts.lead);
   await expect(page.getByRole("button", { name: /export/i })).toHaveCount(0);
 });
 
-test("CA57 to CA60: the cause in clear, a unit replay, a batch replay, and no replay for a normal case", async ({
+test("CA57 to CA60, E16.2-T02: in the provisional view of the failures, the cause in clear, a unit replay, a batch replay; in the list, no box and no replay, and a normal case says why", async ({
   page,
 }) => {
   const tag = runTag("lot");
@@ -262,20 +314,33 @@ test("CA57 to CA60: the cause in clear, a unit replay, a batch replay, and no re
   });
   const agent = await seedInternal(page, "agent", "Sacha");
 
-  // CA57: the cause in French, never the raw code.
+  // CA60: the ordinary list has no box and no replay, whatever the line; a normal case says its short cause.
   await openList(page, tag);
+  const listed = accountRows(page);
+  await expect(listed).toHaveCount(4);
+  await expect(page.getByRole("checkbox")).toHaveCount(0);
+  await expect(page.getByText(m.replay.selection(0, 200))).toHaveCount(0);
+  await expect(listed.filter({ hasText: country("ES") })).toContainText(
+    m.accounts.skippedCauses.no_consent,
+  );
+  await expect(listed.filter({ hasText: country("FR") })).toContainText(
+    m.syncState.failed,
+  );
+  // the cause of a failure is the view of the failures' and the record's, not the list's
+  await expect(listed.filter({ hasText: country("FR") })).not.toContainText(
+    m.syncCause.service_unavailable,
+  );
+
+  // CA57: in the view of the failures, the cause in French, never the raw code; a normal case is not there.
+  await openFailures(page, tag);
   const rows = accountRows(page);
-  await expect(rows).toHaveCount(4);
+  await expect(rows).toHaveCount(3);
   const unitRow = rows.filter({ hasText: country("FR") });
   await expect(unitRow).toContainText(m.syncState.failed);
   await expect(unitRow).toContainText(m.syncCause.service_unavailable);
   await expect(page.locator("main")).not.toContainText("brevo.");
   await expect(page.locator("main")).not.toContainText("unavailable");
-
-  // CA60: the normal case has no box; its record says why, with no replay.
-  const normalRow = rows.filter({ hasText: country("ES") });
-  await expect(normalRow).toContainText(m.syncCause.no_consent);
-  await expect(normalRow.getByRole("checkbox")).toHaveCount(0);
+  await expect(rows.filter({ hasText: country("ES") })).toHaveCount(0);
 
   // CA59: a selection replayed in one batch, summed up before, counted after.
   await rows
@@ -300,7 +365,11 @@ test("CA57 to CA60: the cause in clear, a unit replay, a batch replay, and no re
   await panel.getByRole("button", { name: m.replay.close }).click();
 
   // CA60 on the record.
-  await normalRow.getByRole("link", { name: m.accounts.openRecord }).click();
+  await openList(page, tag);
+  await accountRows(page)
+    .filter({ hasText: country("ES") })
+    .getByRole("link", { name: m.accounts.openRecord })
+    .click();
   await expect(page.getByText(m.account.journaled)).toBeVisible();
   const normalSync = page.getByRole("region", { name: m.account.sync });
   await expect(normalSync).toContainText(m.account.noReplay);
@@ -847,7 +916,7 @@ test("PD1 to PD7: a single admin confirms alone, after 60 s and in writing, unde
   }
 });
 
-test("J8T-7: the exact search finds one address, the period filters narrow the list; no term in the address bar", async ({
+test("J8T-7, E16.2-T03, RUJ-T6: the exact search finds one address, the period filters narrow the list; no term in the address bar, in the line of the count nor beside a name", async ({
   page,
 }) => {
   const tag = runTag("j8t7");
@@ -869,37 +938,64 @@ test("J8T-7: the exact search finds one address, the period filters narrow the l
   await seedInternal(page, "agent", "Noa");
   await page.goto(bo("/inscrits"));
 
-  // RG98: a whole address is the exact search, free and said so; the address stays out of the URL.
+  // E16-Q07: the list says its count and its order, and a name is the public one (or none), never an address.
+  await expect(countLine(page)).toContainText(/plus récents d’abord/i);
+  await expect(
+    page.getByRole("table", { name: m.accounts.title }),
+  ).not.toContainText("@");
+
+  // RG98: a whole address is the exact search, free and said so; the address stays out of the URL, out of the line of
+  // the count (« pour cette adresse ») and out of the page; the record is named by its one gesture (S-2).
   const address = seededAddress(tag, older);
   await searchList(page, address.toUpperCase());
-  await expect(page.getByText(m.accounts.searchExact)).toBeVisible();
+  await expect(countLine(page)).toHaveText(
+    `${m.accounts.countFor(1, "exact")} · ${m.accounts.searchExact}`,
+  );
   const rows = accountRows(page);
   await expect(rows).toHaveCount(1);
-  await expect(rows.first().getByRole("cell").nth(3)).toHaveText(country("BE"));
+  await expect(rows.first().getByRole("cell").nth(2)).toContainText(
+    country("BE"),
+  );
+  await expect(rows.first().getByRole("cell").nth(0)).toHaveText(
+    m.accounts.openRecord,
+  );
   expect(page.url()).not.toContain("@");
   expect(page.url()).not.toContain(tag);
+  const text = (await page.locator("main").textContent()) ?? "";
+  expect(text).not.toContain(address);
+  expect(text).not.toContain(tag);
+  expect(text.toLowerCase()).not.toContain(address.split("@")[0] ?? "@");
 
   // The partial search of the tag, then the period (RG97), the term kept in the screen only.
   await searchList(page, tag);
-  await expect(page.getByText(m.accounts.searchJournaled)).toBeVisible();
+  await expect(countLine(page)).toHaveText(
+    `${m.accounts.countFor(2, "partial")} · ${m.accounts.searchJournaled}`,
+  );
   await expect(rows).toHaveCount(2);
-  await page
-    .getByLabel(m.accounts.periodFrom, { exact: true })
-    .fill(localDay(1));
+  await applyPeriod(page, { from: localDay(1), to: null });
   await expect(page).toHaveURL(new RegExp(`from=${localDay(1)}`));
   await expect(rows).toHaveCount(1);
-  await expect(rows.first().getByRole("cell").nth(3)).toHaveText(country("FR"));
-  await page.getByLabel(m.accounts.periodFrom, { exact: true }).fill("");
-  await page.getByLabel(m.accounts.periodTo, { exact: true }).fill(localDay(2));
+  await expect(rows.first().getByRole("cell").nth(2)).toContainText(
+    country("FR"),
+  );
+  await applyPeriod(page, { from: null, to: localDay(2) });
   await expect(rows).toHaveCount(1);
-  await expect(rows.first().getByRole("cell").nth(3)).toHaveText(country("BE"));
-  // A period that ends before it starts is said, never sent.
+  await expect(rows.first().getByRole("cell").nth(2)).toContainText(
+    country("BE"),
+  );
+  // A period that ends before it starts is said in its dialog, never sent.
   await page
-    .getByLabel(m.accounts.periodFrom, { exact: true })
-    .fill(localDay(0));
+    .getByRole("button", { name: new RegExp(`^${m.accounts.period}`) })
+    .click();
+  const dialog = page.getByRole("dialog", { name: m.accounts.period });
+  await dialog
+    .getByLabel(m.queueList.periodFrom, { exact: true })
+    .fill(localDay(0).split("-").reverse().join("/"));
   await expect(
-    page.getByRole("alert").filter({ hasText: m.accounts.periodInvalid }),
+    dialog.getByRole("alert").filter({ hasText: m.accounts.periodInvalid }),
   ).toBeVisible();
+  expect(page.url()).not.toContain(tag);
+  await dialog.getByRole("button", { name: m.queueList.periodCancel }).click();
   expect(page.url()).not.toContain(tag);
 });
 
@@ -953,8 +1049,10 @@ test("D54, RG119: the invitation of an agent makes them the responsible salesper
   await openList(backoffice, address.split("@")[0] ?? "");
   const row = accountRows(backoffice);
   await expect(row).toHaveCount(1);
-  await expect(row).toContainText(m.accounts.sourceInvitation);
   await expect(row).toContainText("Morgane");
+  // the source is read on the record (F0 7), not in the list
+  await row.getByRole("link", { name: m.accounts.openRecord }).click();
+  await expect(backoffice.getByText(m.account.sourceInvitation)).toBeVisible();
   await backoffice.context().close();
 });
 
@@ -1491,6 +1589,26 @@ test("RUC-T4, RUC-AN2: the shell at 1 440 px measures as drawn (E04.1-CA01), wri
   const crumbs = page.getByRole("list", { name: m.shell.breadcrumb });
   await expect(crumbs).toHaveCount(0);
 
+  // the dashboard declares no key: its list is the shell's, the entries then the rows and the help
+  await page.keyboard.press("?");
+  const shellList = page.getByRole("dialog", { name: m.shell.help.title });
+  await expect(shellList.locator("dd")).toHaveText([
+    m.nav.dashboard,
+    m.nav.queues,
+    m.nav.accounts,
+    m.nav.creatorSearch,
+    m.nav.admin,
+    m.shell.help.rows,
+    m.shell.help.open,
+    m.shell.help.help,
+  ]);
+  await expect(shellList.locator("kbd")).toHaveText([
+    ...["g", "t", "g", "f", "g", "c", "g", "s", "g", "a"],
+    ...["j", "k", m.shell.help.openKey, m.shell.help.helpKey],
+  ]);
+  await page.keyboard.press("Escape");
+  await expect(shellList).toBeHidden();
+
   const band = page.locator("header").first().locator(":scope > div").first();
   await expect(band).toContainText(ENVIRONMENT_WORD);
   const bandBox = await band.boundingBox();
@@ -1547,18 +1665,13 @@ test("RUC-T4, RUC-AN2: the shell at 1 440 px measures as drawn (E04.1-CA01), wri
   await opener.click();
   const list = page.getByRole("dialog", { name: m.shell.help.title });
   const help = m.shell.help;
+  // the screen of the registered members declares its keys (E16.2): the list holds those
   await expect(list.locator("dd")).toHaveText([
-    m.nav.dashboard,
-    m.nav.queues,
-    m.nav.accounts,
-    m.nav.creatorSearch,
-    m.nav.admin,
-    help.rows,
-    help.open,
-    help.help,
+    m.queueList.keyRows.move,
+    m.queueList.keyRows.open,
+    m.queueList.keyRows.help,
   ]);
   await expect(list.locator("kbd")).toHaveText([
-    ...["g", "t", "g", "f", "g", "c", "g", "s", "g", "a"],
     ...["j", "k", help.openKey, help.helpKey],
   ]);
   // the cross and the button close alike; the button takes the focus
@@ -1842,11 +1955,22 @@ test("DS-12b: the dual control, the Apollo settings, the internal accounts and t
 // milestone fails is a test.fail() named after the commit that frees it (RK-n), which turns it into
 // a plain test; an absence is a case of its own (R2).
 
-/** The small buttons of the screens (RK-4: sober, neither glow nor zoom); one not found fails. */
+/**
+ * The small buttons of the screens (RK-4: sober, neither glow nor zoom); one not found fails. « Chercher » is read out and
+ * drawn only when focused (E16-Q07): it takes the focus first. The small secondary is the retry of a list that failed.
+ */
 const SMALL_BUTTONS = [
-  { path: "/inscrits", name: m.accounts.searchSubmit },
-  { path: "/inscrits", name: m.accounts.reset },
+  { path: "/inscrits", name: m.accounts.searchSubmit, focus: true },
+  { path: "/invitations", name: m.invitations.create },
+  { path: "/inscrits", name: m.common.retry, failing: true },
 ] as const;
+
+/** The reads of the list of the registered members fail: its retry is drawn (E16.2-S13). */
+async function failTheList(page: Page): Promise<void> {
+  await page.route("**/api/v1/bo/accounts/search", (route) =>
+    route.fulfill({ status: 503, json: {} }),
+  );
+}
 
 function signInButton(page: Page) {
   return page.getByRole("button", { name: m.login.submit });
@@ -1993,12 +2117,20 @@ test("TK1.4: the small buttons of the screens stay sober: neither glow nor zoom,
   page,
 }) => {
   await seedInternal(page, "agent", "Sacha");
-  for (const { path: screen, name } of SMALL_BUTTONS) {
+  for (const small of SMALL_BUTTONS) {
+    const { path: screen, name } = small;
+    if ("failing" in small) {
+      await failTheList(page);
+    }
     await page.goto(bo(screen));
-    const button = page.getByRole("button", { name, exact: true });
+    const button = page.getByRole("button", { name, exact: true }).first();
+    if ("focus" in small) {
+      await button.focus();
+    }
     await expect(button, `${screen}: ${name}`).toBeVisible();
     await expectNoGlow(button);
     await expectStill(page, button);
+    await page.unroute("**/api/v1/bo/accounts/search");
   }
 });
 
@@ -2015,11 +2147,10 @@ const DISABLED_LOOKS = [
     attributes: ["aria-disabled", "disabled"],
     open: async (page: Page) => {
       await seedInternal(page, "agent", "Ugo");
-      await page.goto(bo("/inscrits"));
-      return page.getByRole("button", {
-        name: m.accounts.searchSubmit,
-        exact: true,
-      });
+      await page.goto(bo("/invitations"));
+      return page
+        .getByRole("button", { name: m.invitations.create, exact: true })
+        .first();
     },
   },
   {
@@ -2028,8 +2159,9 @@ const DISABLED_LOOKS = [
     attributes: ["aria-disabled", "disabled"],
     open: async (page: Page) => {
       await seedInternal(page, "agent", "Ugo");
+      await failTheList(page);
       await page.goto(bo("/inscrits"));
-      return page.getByRole("button", { name: m.accounts.reset, exact: true });
+      return page.getByRole("button", { name: m.common.retry, exact: true });
     },
   },
   {
@@ -2298,8 +2430,11 @@ test("TK5.2 (backoffice): at Tab, a link, a button, a field and the region of a 
 }) => {
   const { rows } = await twoRows(page, "tk52");
   await expect(rows.first()).toBeVisible();
+  // The walk starts at the head of the page: the link of a row draws its ring as the marker of its
+  // row (TK6.2), the links with an outline of their own are those of the rail.
+  await page.getByRole("link", { name: m.nav.skip }).focus();
   const seen = new Set<string>();
-  for (let press = 0; press < 60 && seen.size < 4; press += 1) {
+  for (let press = 0; press < 80 && seen.size < 4; press += 1) {
     await page.keyboard.press("Tab");
     // The centre of the element's first fragment: « Ouvrir la fiche » wraps on two lines in its
     // cell, and the centre of its whole box falls between them, on the cell itself.

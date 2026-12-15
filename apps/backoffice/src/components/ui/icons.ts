@@ -23,6 +23,7 @@ export {
   Globe as GlobeIcon,
   Grid2x2 as GridIcon,
   Heart as HeartIcon,
+  Hourglass as HourglassIcon,
   Inbox as InboxIcon,
   Info as InfoIcon,
   LayoutDashboard as LayoutDashboardIcon,
