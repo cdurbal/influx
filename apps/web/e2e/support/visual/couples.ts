@@ -36,6 +36,7 @@ import { depositVisuals } from "../creator-portfolio";
 import { showMockupDashboard } from "./dashboard-answers";
 import { showMockupAccounts } from "./accounts-answers";
 import { showMockupQueue } from "./queue-answers";
+import { DECISION_ENTRY_ID, showMockupDecision } from "./decision-answers";
 
 /** One side of a selector pair: the mockup's and the application's. */
 export type Paired = { mockup: string; app: string };
@@ -375,6 +376,177 @@ const QUEUE_COUPLES: readonly VisualCouple[] = [
   queueCouple("file"),
   queueCouple("file-retard"),
   queueCouple("file-vide"),
+];
+
+// RUJ-05: the decision on a brand profile (queue 1), signed in as an agent, its opening and its publication answered
+// with the mockup's entry « Terre & Thé ».
+type DecisionState = "decision" | "modification" | "refus" | "publie";
+
+function decisionCouple(state: DecisionState): VisualCouple {
+  const line = (name: string, mockup: string, app: string) => ({
+    name,
+    mockup,
+    app,
+  });
+  const at = (...states: readonly DecisionState[]) => states.includes(state);
+  const check = (rank: number) =>
+    [
+      `.checks > .check:nth-child(${rank})`,
+      `[data-review-checks] > li:nth-child(${rank})`,
+    ] as const;
+  return {
+    id: `E05.1:${state}`,
+    mockup: { file: "proto-bo-decision.html", state },
+    app: {
+      front: "backoffice",
+      path: `/files/profils-marque/${DECISION_ENTRY_ID}`,
+      load: { space: "backoffice", options: { role: "agent" } },
+      ready: "main h1",
+      prepare: (page) => showMockupDecision(page, state),
+    },
+    windows: [
+      { width: 1024, height: 768 },
+      { width: 1280, height: 800 },
+      { width: 1440, height: 900 },
+    ],
+    structure: { mockup: "main", app: "main" },
+    parts: [
+      { name: "head", mockup: "main > header", app: "[data-decision-head]" },
+      { name: "dossier", mockup: ".dossier", app: "[data-decision-dossier]" },
+      {
+        name: "column",
+        mockup: "#decision-panel",
+        app: "[data-decision-panel]",
+      },
+    ],
+    matrix: [
+      line("E05.1-S02", "main h1", "main h1"),
+      ...(at("publie")
+        ? []
+        : [
+            line(
+              "E05.1-S03",
+              "#release",
+              '[data-decision-head] button[aria-keyshortcuts="l"]',
+            ),
+          ]),
+      line(
+        "E05.1-S04",
+        "main > header a.btn--secondary",
+        '[data-decision-head] a[href^="/inscrits/"]',
+      ),
+      line("E05.1-S05", "main > header .meta", "[data-decision-facts]"),
+      line("E05.1-S07", "#h-know", '[data-review-block="know"] h2'),
+      line(
+        at("modification") ? "E05.1-S09" : "E05.1-S08",
+        'section[aria-labelledby="h-know"] > p:not([hidden])',
+        '[data-review-block="know"] > p',
+      ),
+      line("E05.1-S10", "#h-check", '[data-review-block="check"] h2'),
+      line(
+        "E05.1-S12",
+        'section[aria-labelledby="h-check"] > p.xs',
+        '[data-review-block="check"] > p',
+      ),
+      line("E05.1-S13", ...check(1)),
+      line("E05.1-S14", ...check(2)),
+      line("E05.1-S15", ...check(3)),
+      line("E05.1-S16", ...check(4)),
+      line(
+        "E05.1-S17",
+        ".check__near",
+        "[data-review-checks] > li:nth-child(4) > div:nth-of-type(1) > p:last-of-type",
+      ),
+      line(
+        "E05.1-S18",
+        ".check__q",
+        "[data-review-checks] > li > div:nth-of-type(2)",
+      ),
+      ...(at("modification")
+        ? [
+            line(
+              "E05.1-S19",
+              ".check .badge--info",
+              "[data-review-checks] > li > p > :nth-child(2)",
+            ),
+            line("E05.1-S20", ".check .was", "[data-review-checks] p:has(> s)"),
+          ]
+        : []),
+      line("E05.1-S21", "#h-look", '[data-review-block="look"] h2'),
+      line("E05.1-S22", "#h-cond", '[data-review-block="conditions"] h2'),
+      line(
+        "E05.1-S23",
+        ".emptyline",
+        '[data-review-block="conditions"] > p:last-child',
+      ),
+      line("E05.1-S24", "#h-acc", '[data-review-block="account"] h2'),
+      line(
+        "E05.1-S25",
+        ".idv",
+        '[data-review-block="contact"] [data-identified-frame]',
+      ),
+      line("E05.1-S26", "#h-hist", '[data-review-block="history"] h2'),
+      line("E05.1-S27", "#decision-panel", "[data-decision-panel]"),
+      ...(at("decision", "modification")
+        ? [
+            line("E05.1-S28", "#note", "[data-decision-panel] textarea"),
+            line(
+              "E05.1-S29",
+              "#b-pub",
+              '[data-decision-panel] button[aria-keyshortcuts="v"]',
+            ),
+            line(
+              "E05.1-S30",
+              "#b-rej",
+              '[data-decision-panel] button[aria-keyshortcuts="r"]',
+            ),
+          ]
+        : []),
+      ...(at("publie")
+        ? [
+            line(
+              "E05.1-S39",
+              "#done-text",
+              "[data-decision-done] p:first-of-type",
+            ),
+            line(
+              "E05.1-S40",
+              "#next",
+              "[data-decision-done] > a:first-of-type",
+            ),
+          ]
+        : [line("E05.1-S31", "#keys-line", "[data-keys-line]")]),
+      ...(at("refus")
+        ? [
+            line(
+              "E05.1-S33",
+              ".reasons-list",
+              '[data-decision-panel] [role="radiogroup"]',
+            ),
+            line(
+              "E05.1-S34",
+              "#why-msg",
+              '[data-decision-panel] [aria-live="polite"]',
+            ),
+            line(
+              "E05.1-S36",
+              "#c-rej",
+              '[data-decision-panel] form button[type="submit"]',
+            ),
+          ]
+        : []),
+    ],
+    zones: [{ name: "content", mockup: "main", app: "main" }],
+    masks: [],
+    variables: [],
+  };
+}
+
+const DECISION_COUPLES: readonly VisualCouple[] = [
+  decisionCouple("decision"),
+  decisionCouple("modification"),
+  decisionCouple("refus"),
+  decisionCouple("publie"),
 ];
 
 // RUJ-04: the list of the registered members, signed in as an agent, its two reads answered with the mockup's eight rows
@@ -4242,6 +4414,8 @@ export const VISUAL_COUPLES: readonly VisualCouple[] = [
   ...QUEUE_COUPLES,
   // RUJ-04: the list of the registered members (E16.2).
   ...ACCOUNTS_COUPLES,
+  // RUJ-05: the decision on a brand profile, in its four states (E05.1).
+  ...DECISION_COUPLES,
 ];
 
 const COUPLE_ID = /^(E\d{2}[a-z]?(?:\.\d)?):([a-z0-9-]+)$/;

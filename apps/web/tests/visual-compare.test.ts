@@ -617,6 +617,10 @@ describe("the couples mockup ↔ application", () => {
       "E16.1:file-vide",
       "E16.2:inscrits",
       "E16.2:inscrits-recherche",
+      "E05.1:decision",
+      "E05.1:modification",
+      "E05.1:refus",
+      "E05.1:publie",
     ]);
     expect(new Set(VISUAL_COUPLES.map((each) => each.mockup.file))).toEqual(
       new Set([
@@ -633,6 +637,7 @@ describe("the couples mockup ↔ application", () => {
         "proto-campagnes-createur.html",
         "proto-bo-accueil.html",
         "proto-bo-listes.html",
+        "proto-bo-decision.html",
       ]),
     );
     expect(coupleProblems(VISUAL_COUPLES)).toEqual([]);
@@ -835,9 +840,9 @@ describe("the couples mockup ↔ application", () => {
             deviation.why,
           );
         } else if (deviation.id.startsWith("RUJ-")) {
-          // The dashboard (01b) and the list of queue 1 (02) and the registered members (04) of RUJ: written by cause, submitted to the founder at F1 of RUJ, then granted in 06b §7.
+          // The dashboard (01b), the list of queue 1 (02), the registered members (04) and the decision on a brand profile (05) of RUJ: written by cause, submitted to the founder at F1 of RUJ, then granted in 06b §7.
           expect(deviation.status, deviation.id).toBe("submitted");
-          expect(id, deviation.id).toMatch(/^(E04\.1|E16\.[12]):/);
+          expect(id, deviation.id).toMatch(/^(E04\.1|E16\.[12]|E05\.1):/);
           expect(deviation.id.startsWith(`RUJ-${id}-D`), deviation.id).toBe(
             true,
           );

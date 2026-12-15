@@ -22726,6 +22726,11 @@ const BASE_DEVIATIONS: DeviationsByCouple = {
   // RUJ-04: the list of the registered members, its differences written by cause in app-deviations-ruj.ts.
   "E16.2:inscrits": [],
   "E16.2:inscrits-recherche": [],
+  // RUJ-05: the decision on a brand profile, its differences written by cause in app-deviations-ruj.ts.
+  "E05.1:decision": [],
+  "E05.1:modification": [],
+  "E05.1:refus": [],
+  "E05.1:publie": [],
   "E08.2:fiche": [
     rug(
       "RUG-E08.2:fiche-D1",
