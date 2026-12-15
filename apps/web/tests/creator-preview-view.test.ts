@@ -5,15 +5,15 @@
 // figures are not read here; every code of the closed lists has its text in French and in English. Pure
 // functions, no browser.
 import {
+  creatorProfileNetworkSchema,
+  creatorProfileProjectionSchema,
   creatorProjectionAfterSchema,
-  creatorProjectionBeforeSchema,
   creatorProjectionIdentifiedNetworkSchema,
-  creatorProjectionNetworkSchema,
   type CreatorPreviewResponse,
+  type CreatorProfileNetwork,
+  type CreatorProfileProjection,
   type CreatorProjectionAfter,
-  type CreatorProjectionBefore,
   type CreatorProjectionIdentifiedNetwork,
-  type CreatorProjectionNetwork,
 } from "@influx/contracts/creator-projection";
 import { createTranslator } from "next-intl";
 import { describe, expect, expectTypeOf, it } from "vitest";
@@ -80,7 +80,7 @@ function labelsOf(messages: Json): PreviewLabels {
 const FR = labelsOf(frCreatorProfile as unknown as Json);
 const EN = labelsOf(enCreatorProfile as unknown as Json);
 
-const DECLARED_LINE: CreatorProjectionNetwork = {
+const DECLARED_LINE: CreatorProfileNetwork = {
   networkCode: "instagram",
   isPrimary: true,
   audienceBand: "micro",
@@ -94,9 +94,19 @@ const DECLARED_LINE: CreatorProjectionNetwork = {
     { level: "account_verified", since: "2026-10-12" },
     { level: "audience_verified", since: "2026-10-20" },
   ],
+  // D110 (D5): the audience of the main line is the creator's, value for value
+  audience: {
+    mainCountry: "FR",
+    mainShareBand: "ge_80",
+    genderBand: "female_majority",
+    bands: [
+      { dimension: "country", code: "BE", shareBand: "10_25" },
+      { dimension: "age", code: "25_34", shareBand: "gt_50" },
+    ],
+  },
 };
 
-const OBSERVED_LINE: CreatorProjectionNetwork = {
+const OBSERVED_LINE: CreatorProfileNetwork = {
   networkCode: "tiktok",
   isPrimary: false,
   audienceBand: "nano",
@@ -107,9 +117,10 @@ const OBSERVED_LINE: CreatorProjectionNetwork = {
   figuresSource: "agent_observed",
   figuresMeasuredAt: "2026-10-25",
   badges: [],
+  audience: null,
 };
 
-const BEFORE: CreatorProjectionBefore = {
+const BEFORE: CreatorProfileProjection = {
   alias: "7K3M",
   headline: "Créatrice de tutoriels cuisine végétale du quotidien",
   bio: "Je partage des recettes simples, de saison.",
@@ -153,6 +164,11 @@ const IDENTIFIED_DECLARED: CreatorProjectionIdentifiedNetwork = {
   postsLast30Days: 12,
   avgCommentsPerPost: 87,
   avgReachPerPost: 9100,
+  audienceShares: [
+    { dimension: "country", code: "FR", share: 72 },
+    { dimension: "age", code: "25_34", share: 55 },
+    { dimension: "gender", code: "female", share: 64 },
+  ],
 };
 
 // EC-L2G-09-3: an observed line serves no exact figure to the creator's own session
@@ -164,6 +180,7 @@ const IDENTIFIED_OBSERVED: CreatorProjectionIdentifiedNetwork = {
   postsLast30Days: null,
   avgCommentsPerPost: null,
   avgReachPerPost: null,
+  audienceShares: [],
 };
 
 const AFTER: CreatorProjectionAfter = {
@@ -188,10 +205,14 @@ const PREVIEW: CreatorPreviewResponse = {
  * E15 (« Sur INFLUXX depuis », `profileViewOf`, tested below), never as a row of the card (S2 SA-4: absent from C31
  * and C54), so no row renders it (EC-RUH-09c-2).
  */
-const SERVED_NOT_A_ROW = ["firstPublishedMonth"];
+/**
+ * D110: the audience of each line is drawn by the section « Audience » of the body (`profileViewOf`, its slides),
+ * never as a row of the card; the exact shares of a line likewise, the main line's keeping `audienceShares`.
+ */
+const SERVED_NOT_A_ROW = ["firstPublishedMonth", "audience"];
 const BEFORE_FIELDS = [
-  ...Object.keys(creatorProjectionBeforeSchema.shape),
-  ...Object.keys(creatorProjectionNetworkSchema.shape),
+  ...Object.keys(creatorProfileProjectionSchema.shape),
+  ...Object.keys(creatorProfileNetworkSchema.shape),
 ].filter((field) => !SERVED_NOT_A_ROW.includes(field));
 const AFTER_FIELDS = [
   ...Object.keys(creatorProjectionAfterSchema.shape),
@@ -230,7 +251,7 @@ describe("L2G-14: the view renders every field the API serves, and no other (RG1
   });
 
   it("shows nothing for a field the API serves empty (no invented value)", () => {
-    const empty: CreatorProjectionBefore = {
+    const empty: CreatorProfileProjection = {
       alias: "9Z2P",
       headline: null,
       bio: null,
@@ -829,7 +850,7 @@ describe("RUH-09: « Ce que voit une marque » on the body of the anonymous prof
 
   it("E15.1-T02, B Q5: the tab after draws each exact share from 0 to its value, with the source and the date of the main line", () => {
     const body = previewBodyOf(PREVIEW, "after", EN_BODY);
-    const audience = body.view.audience;
+    const audience = body.view.audiences[0];
     expect(audience?.countries).toEqual([
       { label: "country:FR", from: 0, to: 72, valueLabel: "72 %" },
     ]);
@@ -852,28 +873,98 @@ describe("RUH-09: « Ce que voit une marque » on the body of the anonymous prof
         date: "date:2026-11-02",
       }),
     );
+    // D110 (B4): the shares of the line itself
+    const genders = [
+      { dimension: "gender", code: "female", share: 71 },
+      { dimension: "gender", code: "male", share: 27 },
+      { dimension: "gender", code: "other", share: 2 },
+    ] as const;
     const whole = previewBodyOf(
       {
         ...PREVIEW,
         after: {
           ...AFTER,
-          audienceShares: [
-            { dimension: "gender", code: "female", share: 71 },
-            { dimension: "gender", code: "male", share: 27 },
-            { dimension: "gender", code: "other", share: 2 },
+          networks: [
+            { ...IDENTIFIED_DECLARED, audienceShares: [...genders] },
+            IDENTIFIED_OBSERVED,
           ],
+          audienceShares: [...genders],
         },
       },
       "after",
       FR_BODY,
     );
-    expect(whole.view.audience?.gender).toBe(
+    expect(whole.view.audiences[0]?.gender).toBe(
       "Femmes 71 %, hommes 27 %, autres ou non déclaré 2 %.",
     );
     // the bands of a dimension without an exact share stay
-    expect(whole.view.audience?.countries.map((range) => range.from)).toEqual([
-      80, 10,
+    expect(
+      whole.view.audiences[0]?.countries.map((range) => range.from),
+    ).toEqual([80, 10]);
+  });
+
+  it("D110 (B4; ux-audience-carousel.md §9): the tab after reveals each line's own shares under its own source, a line without shares keeps its bands", () => {
+    const tiktokAudience: CreatorProfileNetwork["audience"] = {
+      mainCountry: "US",
+      mainShareBand: "50_80",
+      genderBand: "male_majority",
+      bands: [{ dimension: "country", code: "CA", shareBand: "10_25" }],
+    };
+    const withTiktok = (
+      shares: CreatorProjectionAfter["audienceShares"],
+    ): CreatorPreviewResponse => ({
+      ...PREVIEW,
+      before: {
+        ...BEFORE,
+        networks: [
+          DECLARED_LINE,
+          { ...OBSERVED_LINE, audience: tiktokAudience },
+        ],
+      },
+      after: {
+        ...AFTER,
+        networks: [
+          IDENTIFIED_DECLARED,
+          {
+            ...IDENTIFIED_OBSERVED,
+            audience: tiktokAudience,
+            audienceShares: shares,
+          },
+        ],
+      },
+    });
+    const before = previewBodyOf(withTiktok([]), "before", EN_BODY).view;
+    expect(before.audiences.map((audience) => audience.key)).toEqual([
+      "instagram-1",
+      "tiktok-1",
     ]);
+    const revealed = previewBodyOf(
+      withTiktok([
+        { dimension: "country", code: "US", share: 61 },
+        { dimension: "country", code: "CA", share: 23 },
+      ]),
+      "after",
+      EN_BODY,
+    ).view;
+    const [main, tiktok] = revealed.audiences;
+    // the main line keeps its own shares and source; the TikTok line gets its own
+    expect(main?.countries).toEqual([
+      { label: "country:FR", from: 0, to: 72, valueLabel: "72 %" },
+    ]);
+    expect(tiktok?.countries).toEqual([
+      { label: "country:US", from: 0, to: 61, valueLabel: "61 %" },
+      { label: "country:CA", from: 0, to: 23, valueLabel: "23 %" },
+    ]);
+    // a dimension without an exact share keeps its band
+    expect(tiktok?.gender).toBe(before.audiences[1]?.gender);
+    expect(tiktok?.revealedNote).toBe(
+      revealed.networks.find((network) => network.code === "tiktok")?.source,
+    );
+    expect(tiktok?.revealedNote).not.toBe(main?.revealedNote);
+    // a line without any exact share: its bands, no note
+    const banded = previewBodyOf(withTiktok([]), "after", EN_BODY).view
+      .audiences[1];
+    expect(banded).toEqual(before.audiences[1]);
   });
 
   it("E15.1-T03: the tab after says why it reveals nothing, the tab before never", () => {
@@ -888,12 +979,14 @@ describe("RUH-09: « Ce que voit une marque » on the body of the anonymous prof
   it("S-3: the brand's page is typed on the layer A, and never writes what an introduction reveals", () => {
     expectTypeOf<
       Parameters<typeof profileViewOf>[0]["creator"]
-    >().toEqualTypeOf<CreatorProjectionBefore>();
+    >().toEqualTypeOf<CreatorProfileProjection>();
     const brand = previewBodyOf(PREVIEW, "before", EN_BODY).view;
     expect(
       brand.networks.every((network) => network.revealed === undefined),
     ).toBe(true);
-    expect(brand.audience?.revealedNote).toBeUndefined();
+    expect(
+      brand.audiences.every((audience) => audience.revealedNote === undefined),
+    ).toBe(true);
     expect(brand.keyFigures?.revealed).toBeUndefined();
   });
 

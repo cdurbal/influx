@@ -3,7 +3,12 @@
 // result, the grid of the photo cards, the bar « Ma sélection » below 1 024 px. Every value is a token of
 // src/styles/tokens.css (CA22, G3).
 import { PROFILE_PAGE_CLASSES } from "@/components/brand-profile/brand-profile-classes";
+import {
+  BUTTON_BASE_CLASSES,
+  BUTTON_VARIANT_CLASSES,
+} from "@/components/member/ui/button-classes";
 import { CARD_TITLE } from "@/components/member/ui/heading-classes";
+import { TOUCH_ZONE_CLASSES } from "@/components/member/ui/touch-zone-classes";
 import { cn } from "@/components/ui/class-names";
 
 export const SEARCH_PAGE_CLASSES = PROFILE_PAGE_CLASSES;
@@ -334,6 +339,39 @@ export const PROFILE_AUDIENCE_GROUP_CLASSES = "flex flex-col gap-3";
 
 export const PROFILE_AUDIENCE_TITLE_CLASSES =
   "font-display text-md font-bold text-text-primary";
+
+/**
+ * D110 (ux-audience-carousel.md §4, §5): the two arrows then the « Modifier » of the preview, 8 px apart, in the head of
+ * the section; `-my-1` gives back the 4 px a 36 px arrow adds to the height of the head (F4), so that nothing under
+ * the title moves.
+ */
+export const PROFILE_AUDIENCE_NAV_CLASSES = "-my-1 flex items-center gap-2";
+
+/**
+ * An arrow: the secondary button of the connected spaces, the icon alone in a 36 px square, its touch zone reaching
+ * 44 px on both axes without growing the layout (`TOUCH_ZONE_CLASSES`). `aria-disabled` at either end (no loop).
+ */
+export const PROFILE_AUDIENCE_ARROW_CLASSES = cn(
+  BUTTON_BASE_CLASSES,
+  BUTTON_VARIANT_CLASSES.secondary,
+  "border-action-secondary-border hover:border-action-secondary-border-hover",
+  "size-(--size-tag) min-w-0 shrink-0 justify-center px-0",
+  TOUCH_ZONE_CLASSES,
+);
+
+export const PROFILE_AUDIENCE_ARROW_ICON_CLASSES = "size-(--size-icon-sm)";
+
+/** The slides in one cell of a grid: the section takes the height of the tallest, nothing under it moves. */
+export const PROFILE_AUDIENCE_SLIDES_CLASSES = "grid";
+
+export const PROFILE_AUDIENCE_SLIDE_CLASSES = "col-start-1 row-start-1";
+
+/** A slide not shown keeps its room, out of sight and out of the tree (with `inert`). */
+export const PROFILE_AUDIENCE_SLIDE_HIDDEN_CLASSES = "invisible";
+
+/** The slide that comes in after a change of network: a fade, nothing under reduced motion. */
+export const PROFILE_AUDIENCE_SLIDE_ENTER_CLASSES =
+  "motion-safe:animate-fade-in";
 
 // --- one list of the brand (E09.2; jalons/ruh line 07) --------------------------------------------------------------
 

@@ -832,7 +832,14 @@ describe("L3F-T10: the card and « Proposé car » (RG41, RG42; 17 §7.1)", () =
     const preview = previewCardOf(
       {
         published: true,
-        before: CARD.creator,
+        // D110: the preview serves each line with its audience; the card never does (C3)
+        before: {
+          ...CARD.creator,
+          networks: CARD.creator.networks.map((network) => ({
+            ...network,
+            audience: null,
+          })),
+        },
         after: { ...CARD.creator, audienceShares: [] } as never,
       },
       "before",

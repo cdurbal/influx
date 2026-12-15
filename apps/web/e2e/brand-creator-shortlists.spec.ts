@@ -24,6 +24,7 @@ import { expectNoAxeViolation } from "./support/axe";
 import { removeOwnCampaigns } from "./support/campaign-cleanup";
 import { seedCampaignInState } from "./support/campaign-states";
 import {
+  addListedLine,
   EXACT_FOLLOWERS,
   listsOf,
   PROFILE_COUNTRY,
@@ -1351,5 +1352,162 @@ test("E09.3-T03: L3F-E2: the request for a selection takes the criteria and the 
     await expectNoAxeViolation(page, "selection request sent, en, 1440", {
       wcag22: true,
     });
+  });
+});
+
+test("D110 (ux-audience-carousel.md §9): the audience of every network behind two arrows, the first slide unchanged, one network without any arrow, in English at 1 440 then 375 px", async ({
+  page,
+}) => {
+  const copy = enCreatorSearch;
+  const [twoLines, oneLine] = await seedSearchableCreators(
+    FIVE,
+    PROFILE_COUNTRY,
+  );
+  if (twoLines === undefined || oneLine === undefined) {
+    throw new Error("five creators expected");
+  }
+  const secret = await addListedLine(twoLines.accountId, "youtube");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await withSearchSwitch("open", async () => {
+    await signedInBrand(page, "en");
+    const served: Promise<string>[] = [];
+    page.on("response", (response) => {
+      if (
+        new URL(response.url()).pathname.endsWith(
+          `/v1/creator-search/profiles/${twoLines.alias}`,
+        )
+      ) {
+        served.push(response.text().catch(() => ""));
+      }
+    });
+    await open(page, `/en/creators?F6=${PROFILE_COUNTRY}`);
+    const main = page.locator("main");
+    await expect(
+      main.locator(`[data-search-card="${twoLines.alias}"]`),
+    ).toBeVisible();
+    await open(
+      page,
+      `/en/creators/profile/${twoLines.alias}?F6=${PROFILE_COUNTRY}`,
+    );
+    const audience = main.locator("[data-audience]");
+    const previous = audience.locator('[data-audience-arrow="previous"]');
+    const next = audience.locator('[data-audience-arrow="next"]');
+    // the position is said by the page's one live region (C29)
+    const status = page.locator("[data-announcer]");
+    const position = (network: string, index: number) =>
+      copy.profile.audience.position
+        .replace("{network}", network)
+        .replace("{index}", String(index))
+        .replace("{total}", "2");
+
+    // the first slide is the main line's, as before D110; the arrows say where they lead, the start is a stop
+    await expect(audience).toContainText(
+      `${copy.profile.audience.network} · Instagram`,
+    );
+    await expect(audience).toHaveAttribute(
+      "data-audience-network",
+      "instagram",
+    );
+    await expect(audience).toHaveAttribute(
+      "aria-roledescription",
+      copy.profile.audience.carousel,
+    );
+    await expect(previous).toHaveAccessibleName(copy.profile.audience.previous);
+    await expect(next).toHaveAccessibleName(copy.profile.audience.next);
+    await expect(previous).toHaveAttribute("aria-disabled", "true");
+    await expect(next).not.toHaveAttribute("aria-disabled");
+    await expect(status).not.toContainText(position("Instagram", 1));
+    const current = audience.locator("[data-audience-slide][data-current]");
+    await expect(current).toHaveAttribute("data-audience-slide", "instagram-1");
+    await expect(current).toHaveAccessibleName(position("Instagram", 1));
+    await expect(current.locator("[data-range-bar] li")).toContainText(
+      enCreatorProfile.preview.share.ge_80,
+    );
+    const height = (await audience.boundingBox())?.height ?? 0;
+
+    // « next »: YouTube, its bands, said to a screen reader; the end is a stop, the focus stays on the arrow
+    await next.click();
+    await expect(audience).toHaveAttribute("data-audience-network", "youtube");
+    await expect(audience).toContainText(
+      `${copy.profile.audience.network} · YouTube`,
+    );
+    await expect(status).toHaveText(position("YouTube", 2));
+    await expect(current).toHaveAttribute("data-audience-slide", "youtube-1");
+    await expect(current.locator("[data-range-bar] li").first()).toContainText(
+      enCreatorProfile.preview.share["50_80"],
+    );
+    await expect(current).toContainText(
+      enCreatorProfile.preview.gender.male_majority,
+    );
+    await expect(next).toHaveAttribute("aria-disabled", "true");
+    await expect(next).toBeFocused();
+    // an unavailable arrow stays focusable and does nothing (no loop); Playwright refuses to click an
+    // `aria-disabled` control, the keyboard presses it
+    await page.keyboard.press("Enter");
+    await expect(current).toHaveAttribute("data-audience-slide", "youtube-1");
+    // the height of the section never moves with the slide
+    expect((await audience.boundingBox())?.height ?? 0).toBe(height);
+
+    // the keyboard on the arrows: ← back, End and Home to either end, the focus kept
+    await page.keyboard.press("ArrowLeft");
+    await expect(current).toHaveAttribute("data-audience-slide", "instagram-1");
+    await expect(next).toBeFocused();
+    await page.keyboard.press("End");
+    await expect(current).toHaveAttribute("data-audience-slide", "youtube-1");
+    await page.keyboard.press("Home");
+    await expect(current).toHaveAttribute("data-audience-slide", "instagram-1");
+    await expect(status).toHaveText(position("Instagram", 1));
+
+    // nothing identifying of the second line, no exact share, in the page nor in the answer read whole
+    const raw = (await Promise.all(served)).join("\n");
+    expect(raw).toContain('"youtube"');
+    for (const text of [raw, await main.innerText()]) {
+      expect(text).not.toContain(secret.handle);
+      expect(text).not.toContain(secret.profileUrl);
+      expect(text).not.toMatch(/\b(61|23|66|34) ?%|"share(Percent)?"\s*:/);
+    }
+    await expectNoAxeViolation(page, "audience carousel, en, 1440", {
+      wcag22: true,
+    });
+
+    // 375 px: the zone of each arrow reaches 44 × 44 px, nothing overflows across
+    await page.setViewportSize({ width: 375, height: 800 });
+    await expect(next).toBeVisible();
+    for (const arrow of [previous, next]) {
+      const zone = await arrow.evaluate((element) => {
+        const drawn = getComputedStyle(element, "::before");
+        return {
+          width: Number.parseFloat(drawn.width),
+          height: Number.parseFloat(drawn.height),
+        };
+      });
+      expect(zone.width).toBeGreaterThanOrEqual(44);
+      expect(zone.height).toBeGreaterThanOrEqual(44);
+    }
+    expect(
+      await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth <=
+          document.documentElement.clientWidth,
+      ),
+    ).toBe(true);
+    await expectNoAxeViolation(page, "audience carousel, en, 375", {
+      wcag22: true,
+    });
+
+    // one network: the drawing of before D110, no arrow, no carousel
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await open(
+      page,
+      `/en/creators/profile/${oneLine.alias}?F6=${PROFILE_COUNTRY}`,
+    );
+    const alone = main.locator("[data-audience]");
+    await expect(alone).toContainText(
+      `${copy.profile.audience.network} · Instagram`,
+    );
+    await expect(alone.locator("[data-audience-arrow]")).toHaveCount(0);
+    await expect(alone.locator("[data-audience-slide]")).toHaveCount(0);
+    await expect(alone).not.toHaveAttribute("aria-roledescription");
+    await expect(alone).not.toHaveAttribute("data-audience-network");
   });
 });

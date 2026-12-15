@@ -244,6 +244,61 @@ export async function seedCreatorWithVisuals(
   return { accountId: member.accountId, ...made };
 }
 
+/** D110: the exact audience of a second line, as the creator typed it (bands only reach a brand). */
+export const SECOND_LINE_AUDIENCE = {
+  countries: [
+    ["US", 61],
+    ["CA", 23],
+  ],
+  genders: [
+    ["male", 66],
+    ["female", 34],
+  ],
+} as const;
+
+/**
+ * D110: a second listed line of a seeded creator (`network`, never the main one), with the exact audience of
+ * SECOND_LINE_AUDIENCE; the base derives its bands (0350). Returns the handle and the link no brand may read.
+ */
+export async function addListedLine(
+  accountId: string,
+  network: string,
+): Promise<{ handle: string; profileUrl: string }> {
+  const tag = randomBytes(5).toString("hex");
+  const handle = `d110_${tag}`;
+  const profileUrl = `https://www.${network}.com/@${handle}`;
+  await withSql((sql) =>
+    sql.begin(async (tx) => {
+      const [line] = await tx<{ id: string }[]>`
+        insert into profiles.creator_social_accounts
+          (account_id, network_code, is_primary, handle, profile_url, followers_count,
+           posts_last_30_days, avg_comments_per_post, figures_measured_at)
+        values (${accountId}, ${network}, false, ${handle}, ${profileUrl}, 21000, 9, 12, now())
+        returning id::text`;
+      const lineId = line?.id ?? "";
+      await tx`
+        update profiles.creator_public_networks set listed_at = now()
+         where social_account_id = ${lineId}`;
+      for (const [
+        slot,
+        [country, share],
+      ] of SECOND_LINE_AUDIENCE.countries.entries()) {
+        await tx`
+          insert into profiles.creator_audience_countries
+            (social_account_id, account_id, slot, country_code, share_percent)
+          values (${lineId}, ${accountId}, ${slot}, ${country}, ${share})`;
+      }
+      for (const [gender, share] of SECOND_LINE_AUDIENCE.genders) {
+        await tx`
+          insert into profiles.creator_audience_genders
+            (social_account_id, account_id, gender_code, share_percent)
+          values (${lineId}, ${accountId}, ${gender}, ${share})`;
+      }
+    }),
+  );
+  return { handle, profileUrl };
+}
+
 /** The creators of the file out of the search when it ends (they stay published: the stack is disposable). */
 export async function retireSearchCreators(): Promise<void> {
   if (seeded.length === 0) {

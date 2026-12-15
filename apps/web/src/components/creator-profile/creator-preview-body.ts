@@ -8,6 +8,7 @@
 // sign-up, no vigilance: none is served here (RG104). Pure functions, unit-tested; no amount (D48, D78, RG103).
 import type {
   CreatorPreviewResponse,
+  CreatorProfileProjection,
   CreatorProjectionAfter,
   CreatorProjectionBefore,
   CreatorProjectionIdentifiedNetwork,
@@ -18,6 +19,8 @@ import {
   keyFigureEntriesOf,
   keyFiguresLabelOf,
   lineFigureEntriesOf,
+  lineKeysOf,
+  MAIN_AUDIENCE_KEY,
   profileViewOf,
   type AnonymousProfileView,
   type OpenedProfile,
@@ -142,7 +145,7 @@ function exampleOf(
 
 /** The page a brand would open, from the layer A served to the creator: no region, no vigilance (not served here). */
 function openedOf(
-  before: CreatorProjectionBefore,
+  before: CreatorProfileProjection,
   reasons: CreatorSearchReason[],
 ): OpenedProfile {
   return {
@@ -287,18 +290,18 @@ function wordsOf(labels: SearchLabels, group: string, code: string): string {
 }
 
 /**
- * The audience of the tab « après » (E15.1-S19): the exact shares served in place of the bands of their dimension, from 0
- * to their value; the gender in one sentence when its three shares are served, else the shares served one by one; the
- * source and the date of the main line under them. A dimension without an exact share keeps its bands.
+ * The audience of one line in the tab « après » (E15.1-S19; D110 B4: line by line): the exact shares of that line served
+ * in place of the bands of their dimension, from 0 to their value; the gender in one sentence when its three shares are
+ * served, else the shares served one by one; the source and the date of that line under them. A dimension without an
+ * exact share keeps its bands; a line without any keeps them all, without the note.
  */
 function revealedAudienceOf(
-  audience: ProfileAudience | null,
-  after: CreatorProjectionAfter,
+  audience: ProfileAudience,
+  shares: CreatorProjectionAfter["audienceShares"],
   source: string | null,
   labels: SearchLabels,
-): ProfileAudience | null {
-  const shares = after.audienceShares;
-  if (audience === null || shares.length === 0) {
+): ProfileAudience {
+  if (shares.length === 0) {
     return audience;
   }
   const of = (dimension: "country" | "age" | "gender") =>
@@ -412,8 +415,23 @@ function revealedViewOf(
       },
     };
   });
-  const mainSource =
-    view.networks.find((network) => network.primary)?.source ?? null;
+  // D110: each slide paired with its line by the key of the line (RG42), its own shares and its own source
+  const afterKeys = lineKeysOf(after.networks);
+  const viewKeys = lineKeysOf(
+    view.networks.map((network) => ({ networkCode: network.code })),
+  );
+  const audiences = view.audiences.map((audience) => {
+    const line = after.networks[afterKeys.indexOf(audience.key)];
+    const shares =
+      line?.audienceShares ??
+      (audience.key === MAIN_AUDIENCE_KEY ? after.audienceShares : []);
+    const source =
+      view.networks[viewKeys.indexOf(audience.key)]?.source ??
+      (audience.key === MAIN_AUDIENCE_KEY
+        ? (view.networks.find((network) => network.primary)?.source ?? null)
+        : null);
+    return revealedAudienceOf(audience, shares, source, labels);
+  });
   return {
     ...view,
     keyFigures:
@@ -421,7 +439,7 @@ function revealedViewOf(
         ? null
         : { label: keyLabel, items: key.items, revealed: key.revealed },
     networks,
-    audience: revealedAudienceOf(view.audience, after, mainSource, labels),
+    audiences,
   };
 }
 

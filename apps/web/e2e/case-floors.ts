@@ -19,7 +19,7 @@ export const CASE_FLOORS: Readonly<Record<string, number>> = {
   "e2e/backoffice.spec.ts": 61,
   "e2e/brand-campaign.spec.ts": 13,
   "e2e/brand-creator-search.spec.ts": 10,
-  "e2e/brand-creator-shortlists.spec.ts": 3,
+  "e2e/brand-creator-shortlists.spec.ts": 4,
   "e2e/brand-campaign-states.spec.ts": 4,
   "e2e/brand-profile.spec.ts": 11,
   "e2e/campaign-record.spec.ts": 2,

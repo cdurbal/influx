@@ -21,6 +21,7 @@ import {
   seedCreatorWithoutPortfolio,
   seededHandle,
 } from "./support/creator-portfolio";
+import { addListedLine } from "./support/creator-search";
 import { expect, open, test } from "./support/journey";
 import { expectNoPrice } from "./support/no-price";
 import enCreatorProfile from "@/locales/en/creator-profile.json" with { type: "json" };
@@ -322,4 +323,52 @@ test("E15.1-T01 to T04: a creator reads his page as a brand sees it, before an i
   ).toBeFocused();
   await expect(page.locator("[data-preview-panel=before]")).toBeVisible();
   await expect(page.locator("main")).not.toContainText(handle);
+
+  // D110 (ux-audience-carousel.md §9): a second listed line with its audience; the arrows in the tab before, before
+  // « Modifier », which stays the last of the head; the network chosen is kept in the tab after, its own exact shares
+  const second = await addListedLine(accountId, "youtube");
+  await open(page, PATHS.en.profile);
+  await expect(page.locator("[data-preview-panel=before]")).toBeVisible();
+  const audience = card.locator("[data-audience]");
+  const next = audience.locator('[data-audience-arrow="next"]');
+  await expect(audience).toHaveAttribute("data-audience-network", "instagram");
+  const head = next.locator("xpath=..");
+  await expect(head.locator(":scope > *")).toHaveCount(3);
+  await expect(head.locator(":scope > *").last()).toHaveAttribute(
+    "data-edit-step",
+    /.+/,
+  );
+  await expect(audience).not.toContainText("61 %");
+  await next.click();
+  await expect(audience).toHaveAttribute("data-audience-network", "youtube");
+  await expect(audience).toContainText(
+    `${enCreatorSearch.profile.audience.network} · YouTube`,
+  );
+  await page.getByRole("tab", { name: en.preview.after }).click();
+  await expect(page.locator("[data-preview-panel=after]")).toBeVisible();
+  await expect(audience).toHaveAttribute("data-audience-network", "youtube");
+  const shown = audience.locator("[data-audience-slide][data-current]");
+  await expect(shown).toHaveAttribute("data-audience-slide", "youtube-1");
+  await expect(shown.locator("[data-revealed=shares]")).toContainText("61 %");
+  await expect(shown.locator("[data-revealed=shares]")).toContainText("23 %");
+  // the slides not shown are inert (their marks out of the tab order); no other inert region holds a control
+  await expect(
+    audience.locator("[data-audience-slide]:not([data-current])"),
+  ).toHaveAttribute("inert", "");
+  await expect(
+    page.locator(
+      FOCUSABLE_IN_DECOR.replaceAll(
+        "[inert]",
+        "[inert]:not([data-audience-slide])",
+      ),
+    ),
+  ).toHaveCount(0);
+  await expectNoAxeViolation(page, "audience carousel, after, en, 1440", {
+    wcag22: true,
+  });
+  // the tab before again: the network kept, its bands, never its handle
+  await page.getByRole("tab", { name: en.preview.before }).click();
+  await expect(audience).toHaveAttribute("data-audience-network", "youtube");
+  await expect(audience).not.toContainText("61 %");
+  await expect(page.locator("main")).not.toContainText(second.handle);
 });

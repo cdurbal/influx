@@ -277,7 +277,12 @@
     "audience": {
       "network": "Network",
       "countries": "Countries",
-      "ages": "Ages"
+      "ages": "Ages",
+      "carousel": "carousel",
+      "previous": "Previous network",
+      "next": "Next network",
+      "position": "{network} audience, {index} of {total}",
+      "slides": "Audiences by network"
     },
     "reasonDetail": {
       "topic_match": "It matches your “Topic” criterion.",

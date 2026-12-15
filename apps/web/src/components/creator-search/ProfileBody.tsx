@@ -5,8 +5,8 @@
 // F0 Q6, A §5: the same components, the same rules of visibility, E15.1-CA07). It draws an `AnonymousProfileView`
 // (shortlists-view.ts) and nothing else: who the creator is and the key figures of the main line (C35), « Proposé car »
 // (C36) and the note of vigilance, the presentation cut at four lines, each listed line with its badges (their dates in
-// a tip, jalons/ruh R1) and its figures, the audience of the main line in bars (C37), the editorial line and the offer
-// (C38, C07).
+// a tip, jalons/ruh R1) and its figures, the audience of each listed line in bars behind arrows (C37, D110), the
+// editorial line and the offer (C38, C07).
 // What only the creator's preview adds comes through optional slots, empty on a brand's page (S-3): the sentence that
 // announces the reasons as an example (E15.1-S14), the « Modifier » of each section (D97 (4)), and what an introduction
 // reveals (the handle and the address as text, never a link, E15-Q4; the exact figures and shares, marked as revealed),
@@ -17,8 +17,10 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type KeyboardEvent,
   type ReactNode,
 } from "react";
+import { useAnnouncer } from "@/components/member/ui/Announcer";
 import { Button } from "@/components/member/ui/Button";
 import { ChipList } from "@/components/member/ui/ChipList";
 import { InfoTip } from "@/components/member/ui/InfoTip";
@@ -43,6 +45,8 @@ import {
   BrushIcon,
   CalendarCheckIcon,
   CarIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
   CircleAlertIcon,
   ClapperboardIcon,
   CpuIcon,
@@ -68,8 +72,15 @@ import {
   UtensilsIcon,
 } from "@/components/ui/icons";
 import {
+  PROFILE_AUDIENCE_ARROW_CLASSES,
+  PROFILE_AUDIENCE_ARROW_ICON_CLASSES,
   PROFILE_AUDIENCE_GROUP_CLASSES,
   PROFILE_AUDIENCE_GROUPS_CLASSES,
+  PROFILE_AUDIENCE_NAV_CLASSES,
+  PROFILE_AUDIENCE_SLIDE_CLASSES,
+  PROFILE_AUDIENCE_SLIDE_ENTER_CLASSES,
+  PROFILE_AUDIENCE_SLIDE_HIDDEN_CLASSES,
+  PROFILE_AUDIENCE_SLIDES_CLASSES,
   PROFILE_AUDIENCE_TITLE_CLASSES,
   PROFILE_BIO_CLAMP_CLASSES,
   PROFILE_BIO_CLASSES,
@@ -102,6 +113,7 @@ import { CARD_SEPARATOR } from "./creator-search-view";
 import type {
   AnonymousProfileView,
   OpenedProfile,
+  ProfileAudience,
   ProfileReason,
 } from "./shortlists-view";
 
@@ -536,9 +548,54 @@ function NetworksSection({
   );
 }
 
+/** The bars of one audience (C37), the gender, and in the preview's tab « après » the mark and the note of its source. */
+function AudienceBlock({ audience }: { audience: ProfileAudience }) {
+  const t = useTranslations("creatorSearch");
+  return (
+    <div
+      data-revealed={audience.revealedNote === undefined ? undefined : "shares"}
+      className={PROFILE_AUDIENCE_GROUPS_CLASSES}
+    >
+      {audience.revealedNote === undefined ? null : <RevealedMark />}
+      {audience.countries.length === 0 &&
+      audience.mainCountry === null ? null : (
+        <div className={PROFILE_AUDIENCE_GROUP_CLASSES}>
+          <h3 className={PROFILE_AUDIENCE_TITLE_CLASSES}>
+            {t("profile.audience.countries")}
+          </h3>
+          {audience.countries.length === 0 ? null : (
+            <RangeBar items={audience.countries} data-range="countries" />
+          )}
+          {audience.mainCountry === null ? null : (
+            <p className="text-sm">{audience.mainCountry}</p>
+          )}
+        </div>
+      )}
+      {audience.ages.length === 0 ? null : (
+        <div className={PROFILE_AUDIENCE_GROUP_CLASSES}>
+          <h3 className={PROFILE_AUDIENCE_TITLE_CLASSES}>
+            {t("profile.audience.ages")}
+          </h3>
+          <RangeBar items={audience.ages} data-range="ages" />
+        </div>
+      )}
+      {audience.gender === null ? null : (
+        <p className="text-sm text-text-secondary">{audience.gender}</p>
+      )}
+      {audience.revealedNote === undefined ? null : (
+        <p className={PROFILE_NOTE_CLASSES}>{audience.revealedNote}</p>
+      )}
+    </div>
+  );
+}
+
 /**
- * S25 to S29: the audience of the main line, its network named, bars of the bands served (C37), the gender. The
+ * S25 to S29: the audience of each listed line, its network named, bars of the bands served (C37), the gender. The
  * preview's tab « après » draws the exact shares instead, from 0 to the value served, with their source and date (S19).
+ * D110 (ux-audience-carousel.md §4 to §6): from two audiences, two arrows in the head walk from one to the next, the
+ * main one first, without a loop; the slides share one cell so that the height never moves; the position is said to a
+ * screen reader by the page's announcer (C29). With one audience, the drawing of before D110, untouched. The state holds the key of the slide, so that
+ * the preview's other tab keeps the network when it has it.
  */
 function AudienceSection({
   view,
@@ -549,60 +606,135 @@ function AudienceSection({
 }) {
   const t = useTranslations("creatorSearch");
   const tProfile = useTranslations("creatorProfile");
-  const { audience } = view;
-  if (audience === null && edit === undefined) {
+  const slidesId = useId();
+  const [selected, setSelected] = useState<string | null>(null);
+  // whether the reader moved from the first slide: nothing is announced nor faded in on arrival (§4, §6)
+  const [moved, setMoved] = useState(false);
+  // the position is said by the page's one live region (C29), never by a region of the section's own
+  const announce = useAnnouncer();
+  const { audiences } = view;
+  const index = Math.max(
+    0,
+    audiences.findIndex((audience) => audience.key === selected),
+  );
+  const current = audiences[index];
+  if (current === undefined && edit === undefined) {
     return null;
   }
+  const description =
+    current === undefined || current.network === null
+      ? undefined
+      : [t("profile.audience.network"), current.network].join(" · ");
+  if (audiences.length < 2) {
+    return (
+      <Section
+        variant="reading"
+        title={tProfile("preview.sections.audience")}
+        description={description}
+        actions={edit}
+        data-audience=""
+      >
+        {current === undefined ? null : <AudienceBlock audience={current} />}
+      </Section>
+    );
+  }
+  const positionOf = (at: number) =>
+    t("profile.audience.position", {
+      network: audiences[at]?.network ?? "",
+      index: at + 1,
+      total: audiences.length,
+    });
+  const last = audiences.length - 1;
+  const show = (at: number) => {
+    const target = audiences[at];
+    if (target === undefined || at === index) {
+      return;
+    }
+    setSelected(target.key);
+    setMoved(true);
+    announce(positionOf(at));
+  };
+  const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    const target = {
+      ArrowLeft: index - 1,
+      ArrowRight: index + 1,
+      Home: 0,
+      End: last,
+    }[event.key];
+    if (target === undefined) {
+      return;
+    }
+    event.preventDefault();
+    show(Math.min(last, Math.max(0, target)));
+  };
+  const arrow = (side: "previous" | "next") => {
+    const atEnd = side === "previous" ? index === 0 : index === last;
+    const Icon = side === "previous" ? ChevronLeftIcon : ChevronRightIcon;
+    return (
+      <button
+        type="button"
+        className={PROFILE_AUDIENCE_ARROW_CLASSES}
+        aria-controls={slidesId}
+        aria-disabled={atEnd ? true : undefined}
+        data-audience-arrow={side}
+        onClick={() => {
+          if (!atEnd) {
+            show(side === "previous" ? index - 1 : index + 1);
+          }
+        }}
+        onKeyDown={onKeyDown}
+      >
+        <Icon
+          aria-hidden="true"
+          className={PROFILE_AUDIENCE_ARROW_ICON_CLASSES}
+        />
+        <span className="sr-only">{t(`profile.audience.${side}`)}</span>
+      </button>
+    );
+  };
   return (
     <Section
       variant="reading"
       title={tProfile("preview.sections.audience")}
-      description={
-        audience === null || audience.network === null
-          ? undefined
-          : [t("profile.audience.network"), audience.network].join(" · ")
-      }
-      actions={edit}
-      data-audience=""
-    >
-      {audience === null ? null : (
-        <div
-          data-revealed={
-            audience.revealedNote === undefined ? undefined : "shares"
-          }
-          className={PROFILE_AUDIENCE_GROUPS_CLASSES}
-        >
-          {audience.revealedNote === undefined ? null : <RevealedMark />}
-          {audience.countries.length === 0 &&
-          audience.mainCountry === null ? null : (
-            <div className={PROFILE_AUDIENCE_GROUP_CLASSES}>
-              <h3 className={PROFILE_AUDIENCE_TITLE_CLASSES}>
-                {t("profile.audience.countries")}
-              </h3>
-              {audience.countries.length === 0 ? null : (
-                <RangeBar items={audience.countries} data-range="countries" />
-              )}
-              {audience.mainCountry === null ? null : (
-                <p className="text-sm">{audience.mainCountry}</p>
-              )}
-            </div>
-          )}
-          {audience.ages.length === 0 ? null : (
-            <div className={PROFILE_AUDIENCE_GROUP_CLASSES}>
-              <h3 className={PROFILE_AUDIENCE_TITLE_CLASSES}>
-                {t("profile.audience.ages")}
-              </h3>
-              <RangeBar items={audience.ages} data-range="ages" />
-            </div>
-          )}
-          {audience.gender === null ? null : (
-            <p className="text-sm text-text-secondary">{audience.gender}</p>
-          )}
-          {audience.revealedNote === undefined ? null : (
-            <p className={PROFILE_NOTE_CLASSES}>{audience.revealedNote}</p>
-          )}
+      description={description}
+      actions={
+        <div className={PROFILE_AUDIENCE_NAV_CLASSES}>
+          {arrow("previous")}
+          {arrow("next")}
+          {edit}
         </div>
-      )}
+      }
+      data-audience=""
+      data-audience-network={current?.code ?? undefined}
+      aria-roledescription={t("profile.audience.carousel")}
+    >
+      <div
+        id={slidesId}
+        role="group"
+        aria-label={t("profile.audience.slides")}
+        className={PROFILE_AUDIENCE_SLIDES_CLASSES}
+      >
+        {audiences.map((audience, at) => {
+          const shown = at === index;
+          return (
+            <div
+              key={audience.key}
+              role="group"
+              aria-label={positionOf(at)}
+              data-audience-slide={audience.key}
+              data-current={shown ? "" : undefined}
+              inert={!shown}
+              className={cn(
+                PROFILE_AUDIENCE_SLIDE_CLASSES,
+                !shown && PROFILE_AUDIENCE_SLIDE_HIDDEN_CLASSES,
+                shown && moved && PROFILE_AUDIENCE_SLIDE_ENTER_CLASSES,
+              )}
+            >
+              <AudienceBlock audience={audience} />
+            </div>
+          );
+        })}
+      </div>
     </Section>
   );
 }

@@ -73,6 +73,7 @@ import {
   shortlistHref,
   type DetailState,
   type OpenedProfile,
+  type ProfileAudience,
   type SearchPlace,
   type SelectionState,
 } from "@/components/creator-search/shortlists-view";
@@ -215,7 +216,14 @@ function profileOf(region: string | null, visuals = 3): OpenedProfile {
   const response: CreatorSearchProfileResponse =
     creatorSearchProfileResponseSchema.parse({
       state: "profile",
-      creator: card.creator,
+      // D110: the opened profile serves each line with its audience (none on these lines of the card)
+      creator: {
+        ...card.creator,
+        networks: card.creator.networks.map((network) => ({
+          ...network,
+          audience: null,
+        })),
+      },
       residenceRegion: region,
       reasons: card.reasons,
       vigilance: card.vigilance,
@@ -745,6 +753,17 @@ function fullProfileOf(region: string | null): OpenedProfile {
             { level: "account_verified", since: "2026-11-01" },
             { level: "audience_verified", since: "2026-11-22" },
           ],
+          // D110 (D5): the main line's audience is the creator's, value for value
+          audience: {
+            mainCountry: "BE",
+            mainShareBand: "50_80",
+            genderBand: "female_majority",
+            bands: [
+              { dimension: "country", code: "FR", shareBand: "10_25" },
+              { dimension: "age", code: "25_34", shareBand: "25_50" },
+              { dimension: "age", code: "35_44", shareBand: "gt_50" },
+            ],
+          },
         },
         {
           networkCode: "tiktok",
@@ -757,6 +776,7 @@ function fullProfileOf(region: string | null): OpenedProfile {
           figuresSource: "declared",
           figuresMeasuredAt: null,
           badges: [],
+          audience: null,
         },
       ],
     },
@@ -998,39 +1018,44 @@ describe("RUH-04: the anonymous profile, its head, gallery and figures (E02b.1, 
 
   it("E02b.1-T06: each bar stands on the interval of its band served, its value written; nothing under 10 %, no remainder (M §6)", () => {
     const view = profileViewOf(fullProfileOf(null), FR_ICU);
-    expect(view.audience).toEqual({
-      network: "network:instagram",
-      countries: [
-        {
-          label: "country:BE",
-          from: 50,
-          to: 80,
-          valueLabel: frCreatorProfile.preview.share["50_80"],
-        },
-        {
-          label: "country:FR",
-          from: 10,
-          to: 25,
-          valueLabel: frCreatorProfile.preview.share["10_25"],
-        },
-      ],
-      mainCountry: null,
-      ages: [
-        {
-          label: frCreatorProfile.preview.age["25_34"],
-          from: 25,
-          to: 50,
-          valueLabel: frCreatorProfile.preview.share["25_50"],
-        },
-        {
-          label: frCreatorProfile.preview.age["35_44"],
-          from: 50,
-          to: 100,
-          valueLabel: frCreatorProfile.preview.share.gt_50,
-        },
-      ],
-      gender: `${frCreatorProfile.preview.audienceGender} · ${frCreatorProfile.preview.gender.female_majority}`,
-    });
+    // D110 (D5): the main line's slide, first and alone here (the TikTok line serves no audience)
+    expect(view.audiences).toEqual([
+      {
+        key: "instagram-1",
+        code: "instagram",
+        network: "network:instagram",
+        countries: [
+          {
+            label: "country:BE",
+            from: 50,
+            to: 80,
+            valueLabel: frCreatorProfile.preview.share["50_80"],
+          },
+          {
+            label: "country:FR",
+            from: 10,
+            to: 25,
+            valueLabel: frCreatorProfile.preview.share["10_25"],
+          },
+        ],
+        mainCountry: null,
+        ages: [
+          {
+            label: frCreatorProfile.preview.age["25_34"],
+            from: 25,
+            to: 50,
+            valueLabel: frCreatorProfile.preview.share["25_50"],
+          },
+          {
+            label: frCreatorProfile.preview.age["35_44"],
+            from: 50,
+            to: 100,
+            valueLabel: frCreatorProfile.preview.share.gt_50,
+          },
+        ],
+        gender: `${frCreatorProfile.preview.audienceGender} · ${frCreatorProfile.preview.gender.female_majority}`,
+      },
+    ]);
     // the other bands of the main country: ge_80 and lt_50, their intervals
     for (const [band, from, to] of [
       ["ge_80", 80, 100],
@@ -1044,7 +1069,7 @@ describe("RUH-04: the anonymous profile, its head, gallery and figures (E02b.1, 
         },
         FR_ICU,
       );
-      expect(drawn.audience?.countries[0]).toMatchObject({ from, to });
+      expect(drawn.audiences[0]?.countries[0]).toMatchObject({ from, to });
     }
     // a main country without its band is said, not drawn; nothing of the audience served: no section
     const bare = profileOf(null);
@@ -1055,13 +1080,18 @@ describe("RUH-04: the anonymous profile, its head, gallery and figures (E02b.1, 
       },
       FR_ICU,
     );
-    expect(unbanded.audience).toEqual({
-      network: null,
-      countries: [],
-      mainCountry: `${frCreatorProfile.preview.mainAudience} · country:FR`,
-      ages: [],
-      gender: null,
-    });
+    expect(unbanded.audiences).toEqual([
+      {
+        // no main line served: the slide keeps the creator's fields under the key of a main audience alone
+        key: "primary",
+        code: null,
+        network: null,
+        countries: [],
+        mainCountry: `${frCreatorProfile.preview.mainAudience} · country:FR`,
+        ages: [],
+        gender: null,
+      },
+    ]);
     expect(
       profileViewOf(
         {
@@ -1069,8 +1099,153 @@ describe("RUH-04: the anonymous profile, its head, gallery and figures (E02b.1, 
           creator: { ...bare.creator, mainAudienceCountry: null },
         },
         FR_ICU,
-      ).audience,
-    ).toBeNull();
+      ).audiences,
+    ).toEqual([]);
+  });
+
+  describe("D110 (ux-audience-carousel.md §9): the audience of every listed line", () => {
+    const TIKTOK_AUDIENCE = {
+      mainCountry: "US",
+      mainShareBand: "50_80",
+      genderBand: "male_majority",
+      bands: [
+        { dimension: "age", code: "18_24", shareBand: "gt_50" },
+        { dimension: "country", code: "CA", shareBand: "10_25" },
+      ],
+    } as const;
+    function twoLinesOf(): OpenedProfile {
+      const profile = fullProfileOf(null);
+      return {
+        ...profile,
+        creator: {
+          ...profile.creator,
+          networks: profile.creator.networks.map((network) =>
+            network.networkCode === "tiktok"
+              ? {
+                  ...network,
+                  audience: {
+                    ...TIKTOK_AUDIENCE,
+                    bands: [...TIKTOK_AUDIENCE.bands],
+                  },
+                }
+              : network,
+          ),
+        },
+      };
+    }
+
+    it("keeps the main line's slide first and unchanged, then each other line in the order served, through the same bars", () => {
+      const before = profileViewOf(fullProfileOf(null), FR_ICU);
+      const view = profileViewOf(twoLinesOf(), FR_ICU);
+      expect(view.audiences[0]).toEqual(before.audiences[0]);
+      expect(view.audiences.map((audience) => audience.key)).toEqual([
+        "instagram-1",
+        "tiktok-1",
+      ]);
+      expect(view.audiences[1]).toEqual({
+        key: "tiktok-1",
+        code: "tiktok",
+        network: "network:tiktok",
+        countries: [
+          {
+            label: "country:US",
+            from: 50,
+            to: 80,
+            valueLabel: frCreatorProfile.preview.share["50_80"],
+          },
+          {
+            label: "country:CA",
+            from: 10,
+            to: 25,
+            valueLabel: frCreatorProfile.preview.share["10_25"],
+          },
+        ],
+        mainCountry: null,
+        ages: [
+          {
+            label: frCreatorProfile.preview.age["18_24"],
+            from: 50,
+            to: 100,
+            valueLabel: frCreatorProfile.preview.share.gt_50,
+          },
+        ],
+        gender: `${frCreatorProfile.preview.audienceGender} · ${frCreatorProfile.preview.gender.male_majority}`,
+      });
+      // the same function: the bands of the main line passed as a line give the main slide, its key aside
+      const mirrored = fullProfileOf(null);
+      const asLine = profileViewOf(
+        {
+          ...mirrored,
+          creator: {
+            ...mirrored.creator,
+            mainAudienceCountry: null,
+            mainAudienceShareBand: null,
+            audienceGenderBand: null,
+            audienceBands: [],
+            networks: mirrored.creator.networks.map((network) =>
+              network.networkCode === "tiktok"
+                ? {
+                    ...network,
+                    audience: mirrored.creator.networks[0]?.audience ?? null,
+                  }
+                : network,
+            ),
+          },
+        },
+        FR_ICU,
+      );
+      const barsOf = (audience: ProfileAudience | undefined) =>
+        audience === undefined
+          ? undefined
+          : {
+              countries: audience.countries,
+              mainCountry: audience.mainCountry,
+              ages: audience.ages,
+              gender: audience.gender,
+            };
+      expect(asLine.audiences.map((audience) => audience.key)).toEqual([
+        "tiktok-1",
+      ]);
+      expect(barsOf(asLine.audiences[0])).toEqual(barsOf(before.audiences[0]));
+    });
+
+    it("leaves out a line without audience, keys two lines of one network apart, and holds no exact share nor identifier", () => {
+      const profile = twoLinesOf();
+      const [main, tiktok] = profile.creator.networks;
+      if (main === undefined || tiktok === undefined) {
+        throw new Error("two lines expected");
+      }
+      const view = profileViewOf(
+        {
+          ...profile,
+          creator: {
+            ...profile.creator,
+            networks: [
+              main,
+              { ...tiktok, audience: null },
+              tiktok,
+              {
+                ...tiktok,
+                audience: {
+                  mainCountry: null,
+                  mainShareBand: null,
+                  genderBand: null,
+                  bands: [],
+                },
+              },
+            ],
+          },
+        },
+        FR_ICU,
+      );
+      expect(view.audiences.map((audience) => audience.key)).toEqual([
+        "instagram-1",
+        "tiktok-2",
+      ]);
+      expect(JSON.stringify(view.audiences)).not.toMatch(
+        /https?:|@|handle|lineKey|sharePercent/,
+      );
+    });
   });
 
   it("E02b.1-T03, RUH-T2: the gallery, each visual its picture once read and the ground before, named by its caption, a visual not served gone and the others counted again", () => {

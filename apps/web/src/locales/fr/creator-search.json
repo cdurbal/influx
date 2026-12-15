@@ -280,7 +280,12 @@
     "audience": {
       "network": "Réseau",
       "countries": "Pays",
-      "ages": "Âges"
+      "ages": "Âges",
+      "carousel": "carrousel",
+      "previous": "Réseau précédent",
+      "next": "Réseau suivant",
+      "position": "Audience {network}, {index} sur {total}",
+      "slides": "Audiences par réseau"
     },
     "reasonDetail": {
       "topic_match": "Elle correspond à votre critère « Thématique ».",

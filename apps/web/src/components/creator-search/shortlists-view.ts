@@ -7,6 +7,7 @@
 // D48, D78): a list sends nothing to the creator (RG51), a request sends nothing to anyone but the INFLUXX team.
 import { PORTFOLIO_MAX_ITEMS } from "@influx/contracts/creator-portfolio";
 import type { CreatorSearchFilters } from "@influx/contracts/creator-search";
+import type { CreatorProjectionLineAudience } from "@influx/contracts/creator-projection";
 import type { CreatorSearchProfileResponse } from "@influx/contracts/creator-search-profile";
 import {
   SELECTION_MESSAGE_ISSUE,
@@ -549,8 +550,15 @@ export type ProfileNetwork = {
   };
 };
 
-/** The audience of the main line (S25 to S29), its network named (E02b-Q2): bars of the bands served, the gender. */
+/**
+ * The audience of one listed line (S25 to S29; D110: one slide a line, the main one first), its network named
+ * (E02b-Q2): bars of the bands served, the gender.
+ */
 export type ProfileAudience = {
+  /** D110: the key of the slide, `<network code>-<rank among the lines of that network>` (RG42); `MAIN_AUDIENCE_KEY` for a main audience whose line is not served. */
+  key: string;
+  /** D110: the network code of the line; null for a main audience whose line is not served. */
+  code: string | null;
   network: string | null;
   countries: ProfileRange[];
   /** The main country when its band is not served: said, not drawn. */
@@ -637,7 +645,8 @@ export type AnonymousProfileView = {
   /** S17: « Chiffres mis à jour le … », the date of the figures of the main line; null when undated. */
   figuresUpdated: string | null;
   networks: ProfileNetwork[];
-  audience: ProfileAudience | null;
+  /** D110: one entry a listed line that has some audience served, the main line first; empty: the section is not drawn. */
+  audiences: ProfileAudience[];
   reasons: string[];
   /** The same reasons with their code and their precision (C36, line 05). */
   reasonItems: ProfileReason[];
@@ -937,36 +946,57 @@ function keyFiguresOf(
   return label === null || items.length === 0 ? null : { label, items };
 }
 
-/** S25 to S29: the bands of the main line, its network named; null when nothing of the audience is served. */
-function audienceOf(
-  profile: OpenedProfile,
+/** D110: the key of a main audience whose line is not among the lines served (a draft of the preview). */
+export const MAIN_AUDIENCE_KEY = "primary";
+
+/**
+ * D110: the key of each line, in the order served: `<network code>-<rank>`, the rank counted among the lines of the same
+ * network from 1 (RG42: two lines of one network are told apart). What the carousel holds and what the preview pairs
+ * the exact shares of a line by.
+ */
+export function lineKeysOf(
+  networks: readonly { networkCode: string }[],
+): string[] {
+  const seen = new Map<string, number>();
+  return networks.map(({ networkCode }) => {
+    const rank = (seen.get(networkCode) ?? 0) + 1;
+    seen.set(networkCode, rank);
+    return `${networkCode}-${rank}`;
+  });
+}
+
+type AudienceBars = Pick<
+  ProfileAudience,
+  "countries" | "mainCountry" | "ages" | "gender"
+>;
+
+/**
+ * THE passage from the bands served to the bars (S25 to S29), for the main line and every other one alike (D110): the
+ * main country with its band, else named; the other countries; the ages; the gender in words. Null when nothing of the
+ * audience is served. RG58 (which band, under 10 % absent) is decided by the base, never here.
+ */
+function audienceBarsOf(
+  audience: CreatorProjectionLineAudience,
   labels: SearchLabels,
-): ProfileAudience | null {
-  const {
-    networks,
-    mainAudienceCountry,
-    mainAudienceShareBand,
-    audienceBands,
-    audienceGenderBand,
-  } = profile.creator;
+): AudienceBars | null {
   const countries: ProfileRange[] = [];
   let mainCountry: string | null = null;
-  if (mainAudienceCountry !== null) {
-    const name = labels.card.country(mainAudienceCountry);
-    if (mainAudienceShareBand === null) {
+  if (audience.mainCountry !== null) {
+    const name = labels.card.country(audience.mainCountry);
+    if (audience.mainShareBand === null) {
       mainCountry = `${labels.card.text("preview.mainAudience")}${CARD_SEPARATOR}${name}`;
     } else {
-      countries.push(rangeOf(labels, name, mainAudienceShareBand));
+      countries.push(rangeOf(labels, name, audience.mainShareBand));
     }
   }
-  for (const band of audienceBands) {
+  for (const band of audience.bands) {
     if (band.dimension === "country") {
       countries.push(
         rangeOf(labels, labels.card.country(band.code), band.shareBand),
       );
     }
   }
-  const ages = audienceBands
+  const ages = audience.bands
     .filter((band) => band.dimension === "age")
     .map((band) =>
       rangeOf(
@@ -976,9 +1006,9 @@ function audienceOf(
       ),
     );
   const gender =
-    audienceGenderBand === null
+    audience.genderBand === null
       ? null
-      : `${labels.card.text("preview.audienceGender")}${CARD_SEPARATOR}${wordsOf(labels, "preview.gender", audienceGenderBand)}`;
+      : `${labels.card.text("preview.audienceGender")}${CARD_SEPARATOR}${wordsOf(labels, "preview.gender", audience.genderBand)}`;
   if (
     countries.length === 0 &&
     ages.length === 0 &&
@@ -987,14 +1017,56 @@ function audienceOf(
   ) {
     return null;
   }
-  const main = networks.find((network) => network.isPrimary);
-  return {
-    network: main === undefined ? null : labels.card.network(main.networkCode),
-    countries,
-    mainCountry,
-    ages,
-    gender,
-  };
+  return { countries, mainCountry, ages, gender };
+}
+
+/**
+ * S25 to S29 and D110: the audience of every listed line that has some served, the main line first, each named by its
+ * network. The main line's is the creator's own fields, as before D110 (D5: the first slide unchanged); the others' are
+ * the bands their line carries. A line without any audience has no entry: « Réseaux » says it exists.
+ */
+function audiencesOf(
+  profile: OpenedProfile,
+  labels: SearchLabels,
+): ProfileAudience[] {
+  const { networks } = profile.creator;
+  const keys = lineKeysOf(networks);
+  const audiences: ProfileAudience[] = [];
+  const mainIndex = networks.findIndex((network) => network.isPrimary);
+  const main = networks[mainIndex];
+  const mainBars = audienceBarsOf(
+    {
+      mainCountry: profile.creator.mainAudienceCountry,
+      mainShareBand: profile.creator.mainAudienceShareBand,
+      genderBand: profile.creator.audienceGenderBand,
+      bands: profile.creator.audienceBands,
+    },
+    labels,
+  );
+  if (mainBars !== null) {
+    audiences.push({
+      key: keys[mainIndex] ?? MAIN_AUDIENCE_KEY,
+      code: main?.networkCode ?? null,
+      network:
+        main === undefined ? null : labels.card.network(main.networkCode),
+      ...mainBars,
+    });
+  }
+  networks.forEach((line, index) => {
+    if (line.isPrimary || line.audience === null) {
+      return;
+    }
+    const bars = audienceBarsOf(line.audience, labels);
+    if (bars !== null) {
+      audiences.push({
+        key: keys[index] ?? line.networkCode,
+        code: line.networkCode,
+        network: labels.card.network(line.networkCode),
+        ...bars,
+      });
+    }
+  });
+  return audiences;
 }
 
 /** The reasons E02b §4 writes a precision for (S18): the criterion of the brand that the reason meets. */
@@ -1223,7 +1295,7 @@ export function profileViewOf(
             date: labels.card.date(measuredAt),
           }),
     networks,
-    audience: audienceOf(profile, labels),
+    audiences: audiencesOf(profile, labels),
     reasons: reasonTextsOf(profile, labels),
     reasonItems: reasonItemsOf(profile, labels),
     vigilance: vigilanceTextOf(profile, labels),
