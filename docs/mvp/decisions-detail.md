@@ -1478,3 +1478,44 @@ fiches (RUK) ; files et téléphone du Lot 4.
 E05c, E16 §9 ; détail dans `jalons/ruj/`
 
 **Échéance** : jalon RUJ, avant la recette F1
+
+## D110 — Audience de chaque réseau, en carrousel, sur le profil ouvert et l'aperçu
+
+**Sujet** : la section « Audience » du profil créateur donne accès à l'audience de **chaque** réseau, et pas seulement
+du principal, sans changer le rendu
+
+**Arbitre** : **Fondateur** (demande du 2026-12-15, B1) ; données et contrat : `architecte` (B2 à B4) ; anonymat :
+`expert-matching` (B5, GO sous C1 à C7) ; formes : `expert-ux` ; spécifications : `product-owner` (B6)
+
+**Statut** : **Tranchée le 2026-12-15.**
+
+**Énoncé** (`jalons/ruj/ux-audience-carousel.md`, `matching-audience-carousel.md`, `tech-audience-carousel.md`) :
+(1) **Écran (B1, fondateur)** : rendu actuel inchangé, flèches gauche et droite dans la tête de la section, plutôt que le
+segmenté C22 de la maquette ; hauteur stable ; tête compensée en jeton pour ne pas grandir ; une seule diapositive :
+aucune flèche, DOM identique.
+(2) **Base (B2)** : quatre colonnes dérivées par ligne sur `profiles.creator_public_networks` (pays principal et sa
+tranche, tranche de genre, tranches des autres pays et des âges), aucune table neuve ; une seule fonction de dérivation
+par ligne, qui réécrit la vitrine avec les mêmes valeurs quand la ligne est principale ; reprise idempotente.
+(3) **Contrat (B3)** : `audience` (nullable) dans l'objet de chaque ligne du **profil ouvert et de l'aperçu seuls**,
+par une fonction de lecture neuve et la porte `search.open_creator_profile()` ; la carte, les sélections et la vue du
+backoffice gardent leur schéma strict, sans elle ; `creator_layer_a()` inchangée.
+(4) **Onglet « après » (B4)** : parts exactes de chaque ligne, au créateur seul ; `after.audienceShares` gardé.
+(5) **Anonymat (B5)** : RG58 telle quelle par ligne, part < 10 % non servie, aucun seuil neuf, aucune facette ni raison
+sur une ligne secondaire.
+
+**Amende** : EC-L2D-9 (la vitrine reste celle du principal, les lignes portent la leur), EC-RUD-9 (E02b-Q2, E15-Q3),
+l'écart F1 RUH Q3 (`22-refonte-ux-ui/06b`), D101 et D107 (« aucun champ ») ; `10` RG50 et CA6 (le profil = la carte, plus
+la région et l'audience par ligne).
+
+**Bornes** : aucune route, aucune dépendance, aucun jeton ; aucun droit à `influx_advertiser` ; aucun montant.
+
+**Réversibilité** : élevée, tout est dérivé (porte de `0327` recréée et colonnes retirées par une migration neuve).
+
+**Ce qui reste ouvert** : acceptation écrite du risque résiduel et du plafond de 60 profils par jour
+(`expert-cybersecurite`, avant `production`) ; information des créateurs (C7, Lot 6) ; ligne du chantier
+(`chef-de-projet`).
+
+**Conséquences** : migrations `0350` à `0352` (numéros à revérifier) ; `07`, `10`, `03`, `04` §5.2, E02b, E15, `06b`
+§7, `18` (B6) ; `CLAUDE.md` §9
+
+**Échéance** : ligne donnée par `chef-de-projet` (RUJ ou jalon propre), avant la recette F1
