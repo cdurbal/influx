@@ -118,14 +118,15 @@ describe("L3G-T12: an opening in the shape of the claimed queues", () => {
 
   it("titles the request by its brand, and its criteria are the chips of the search, none says so", () => {
     const view = teamSelectionViewOf(opening());
-    expect(entryTitle(view)).toBe("Demande de sélection — Maison Aurore");
+    // RUJ B §1: the name served alone, without a prefix; none, the frame says « Entrée sans nom »
+    expect(entryTitle(view)).toBe("Maison Aurore");
     expect(entrySubtitle(view)).toContain("Sans campagne d’origine");
     expect(entrySubtitle(view)).toContain("français");
     expect(criteriaTexts(view.request)).toHaveLength(2);
     expect(criteriaTexts({ filters: {} })).toEqual([]);
     expect(
       entryTitle(teamSelectionViewOf(opening({}, { brandName: null }))),
-    ).toBe(r.title(null));
+    ).toBe("");
   });
 
   it("RUH-R3d D103: words a list of main topics one text per topic, in the order served; one code reads as a list of one", () => {

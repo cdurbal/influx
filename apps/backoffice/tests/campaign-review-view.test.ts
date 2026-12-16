@@ -31,7 +31,9 @@ import {
   closedLines,
   defaultOwnerOf,
   duplicateLine,
+  entryTitle,
   firstOpinionOf,
+  knowAlerts,
   firstReviewCheck,
   askedLines,
   ownerOptions,
@@ -392,6 +394,36 @@ describe("L3C-08 queue 7, the campaign as the agent reads it (09 blocks 1 to 7; 
   });
 });
 
+describe("E05.3-T02 (RUJ-07): the head of the entry and « À savoir »", () => {
+  it("names the entry by the campaign alone, and by nothing when it has no title", () => {
+    expect(entryTitle(view())).toBe("Gamme de soins du visage");
+    expect(entryTitle(view({ campaign: fields({ title: null }) }))).toBe("");
+  });
+
+  it("gathers the findings of detection then the duplicate, none when there is neither", () => {
+    expect(knowAlerts(view({ alerts: [], duplicateOf: null }))).toEqual([]);
+    const known = view({
+      alerts: [
+        {
+          code: "amount",
+          field: "publicSummary",
+          position: null,
+          signals: ["amount"],
+        },
+      ],
+      duplicateOf: {
+        campaignId: "99999999-9999-4999-8999-999999999999",
+        title: "Gamme de soins",
+        status: "published",
+      },
+    });
+    expect(knowAlerts(known)).toEqual([
+      t.alerts.amount("Résumé public"),
+      duplicateLine(known),
+    ]);
+  });
+});
+
 describe("L3C-08 queue 7, the enhanced review decided by one person, a second opinion facultative (09 RG85, CA56; D84; 17b §3.8)", () => {
   const sensitive = { enhancedReview: true } as const;
 
@@ -633,7 +665,10 @@ describe("L3C-08 queue 7, the decision: the responsible, the publication, the re
       t.decision.publishedNotice("Gamme de soins du visage"),
     ]);
     expect(publishedLines(view(), true)).toContain(t.decision.lateMark);
+    // E05c-Q08: the opinion recorded decides nothing, said before the sentence of the act
     expect(askedLines(view())).toEqual([
+      t.decision.opinionRecorded,
+      t.decision.opinionNotDecision,
       t.decision.askedNotice("Gamme de soins du visage"),
     ]);
     expect(rejectedLines(view(), "brief_insufficient", false)).toEqual([

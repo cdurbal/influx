@@ -1,18 +1,17 @@
 "use client";
 
-// The blocks of the screen of a request of queue 9 that only read (docs/mvp/10 RG61, RG84; 15 C1, RG36; 17b I13;
-// jalons/l3g/modele.md §5; l3g-fiche invariants 11, 12; L3G-13): the request (brand, campaign of origin, dates),
-// the criteria the brand entered, its message as plain text, the selection it joined and, once closed, how it ended. The message is a text
-// node in a frame of its own, `dir="auto"`, every line break kept, long words broken, never cut: a hidden control
-// character cannot reorder what is around it (L3FS-7: the server neutralizes them, `plainText` does it again).
-// the selection the brand joined, by alias (RUH-10). No amount, no tariff, no creator's name, no export (D48, D78).
+// The dossier of a request of queue 9, block by block in the order of the frame (RUJ-07; E05.9-S02 to S04; E05c §2;
+// modele-ux.md §6; docs/mvp/10 RG61, RG84; 15 C1, RG36; 17b I13; jalons/l3g/modele.md §5; l3g-fiche invariants 11,
+// 12; L3G-13): the request (brand, campaign of origin, dates, the selection it joined by alias, RUH-10), the criteria
+// the brand entered, its message as plain text; once closed, how it ended, in the column. The message is a text node
+// in a frame of its own, `dir="auto"`, every line break kept, long words broken, never cut: a hidden control
+// character cannot reorder what is around it (L3FS-7: the server neutralizes them, `plainText` does it again). No
+// amount, no tariff, no creator's name, no export (D48, D78).
 import Link from "next/link";
 import { messages } from "@/messages/fr";
 import { cn, HELP_CLASSES } from "./auth-classes";
-import { LINK_CLASSES, SECTION_CLASSES, SECTION_TITLE } from "./bo-classes";
-import { type Fact } from "./campaign-review-view";
-import { FactList } from "./CampaignReviewBlocks";
-import { accountHref } from "./campaign-record-view";
+import { LINK_CLASSES } from "./bo-classes";
+import { ClosedSummary } from "./DossierParts";
 import {
   compatibleHref,
   IDENTIFIED_SEARCH_HREF,
@@ -24,6 +23,9 @@ import {
   plainText,
   type TeamSelectionView,
 } from "./team-selection-view";
+import { ChipList } from "./ui/ChipList";
+import { PropertyList } from "./ui/PropertyList";
+import { Section } from "./ui/Section";
 import { formatDateTime } from "./view-model";
 
 const t = messages.teamSelectionReview;
@@ -34,7 +36,7 @@ const MESSAGE_CLASSES = cn(
   "text-sm break-words whitespace-pre-wrap text-text-primary",
 );
 
-function requestFacts(view: TeamSelectionView): Fact[] {
+function requestProperties(view: TeamSelectionView) {
   const { request } = view;
   const brand =
     request.brandName === null || request.brandName.trim() === ""
@@ -47,110 +49,21 @@ function requestFacts(view: TeamSelectionView): Fact[] {
         ? t.untitledCampaign
         : plainText(request.campaign.title);
   return [
-    { key: "brand", label: t.brand, value: brand, multiline: false },
-    { key: "campaign", label: t.campaign, value: campaign, multiline: false },
-    {
-      key: "createdAt",
-      label: t.createdAt,
-      value: formatDateTime(request.createdAt),
-      multiline: false,
-    },
-    {
-      key: "slaDueAt",
-      label: t.deadline,
-      value: formatDateTime(request.slaDueAt),
-      multiline: false,
-    },
+    { label: t.brand, value: brand },
+    { label: t.campaign, value: campaign },
+    { label: t.createdAt, value: formatDateTime(request.createdAt) },
+    { label: t.deadline, value: formatDateTime(request.slaDueAt) },
   ];
 }
 
-/** Block ① — the request: who asked, from which campaign, when, and the ways on to the account and the search. */
-export function RequestBlock({ view }: { view: TeamSelectionView }) {
-  const { request } = view;
-  return (
-    <section aria-labelledby="selection-request" className={SECTION_CLASSES}>
-      <h2 id="selection-request" className={SECTION_TITLE}>
-        {t.sections.request}
-      </h2>
-      <FactList facts={requestFacts(view)} />
-      <div className="flex flex-wrap gap-4 text-sm">
-        <Link
-          href={accountHref(request.advertiserAccountId)}
-          className={LINK_CLASSES}
-        >
-          {t.openBrand}
-        </Link>
-        <Link
-          href={
-            request.campaign === null
-              ? IDENTIFIED_SEARCH_HREF
-              : compatibleHref(request.campaign.id)
-          }
-          className={LINK_CLASSES}
-        >
-          {request.campaign === null ? t.searchFree : t.searchCompatible}
-        </Link>
-      </div>
-    </section>
-  );
-}
-
-/** Block ② — the criteria the brand entered, one line each; none says so. */
-export function CriteriaBlock({ view }: { view: TeamSelectionView }) {
-  const criteria = criteriaTexts(view.request);
-  return (
-    <section aria-labelledby="selection-criteria" className={SECTION_CLASSES}>
-      <h2 id="selection-criteria" className={SECTION_TITLE}>
-        {t.sections.criteria}
-      </h2>
-      {criteria.length === 0 ? (
-        <p className="text-sm text-text-primary">{t.criteriaNone}</p>
-      ) : (
-        <ul
-          data-selection-criteria
-          className="list-disc pl-6 text-sm text-text-primary"
-        >
-          {criteria.map((text) => (
-            <li key={text}>{text}</li>
-          ))}
-        </ul>
-      )}
-      <p className={HELP_CLASSES}>{t.criteriaHelp}</p>
-    </section>
-  );
-}
-
-/** Block ③ — the message of the brand: plain text, `dir="auto"`, bidirectional controls removed (L3FS-7). */
-export function MessageBlock({ view }: { view: TeamSelectionView }) {
-  const { message } = view.request;
-  return (
-    <section aria-labelledby="selection-message" className={SECTION_CLASSES}>
-      <h2 id="selection-message" className={SECTION_TITLE}>
-        {t.sections.message}
-      </h2>
-      {message === null || plainText(message).trim() === "" ? (
-        <p className="text-sm text-text-primary">{t.messageNone}</p>
-      ) : (
-        <p data-selection-message dir="auto" className={MESSAGE_CLASSES}>
-          {plainText(message)}
-        </p>
-      )}
-      <p className={HELP_CLASSES}>{t.messageHelp}</p>
-    </section>
-  );
-}
-
-/** Block ③bis — the selection the brand joined: its creators by alias, each linked to its record; none when none was joined. */
-export function JoinedSelectionBlock({ view }: { view: TeamSelectionView }) {
+/** The selection the brand joined: its creators by alias, each linked to its record; nothing when none was joined. */
+function JoinedSelection({ view }: { view: TeamSelectionView }) {
   const creators = joinedCreatorsOf(view.request);
   if (creators === null) {
     return null;
   }
   return (
-    <section aria-labelledby="selection-joined" className={SECTION_CLASSES}>
-      <h2 id="selection-joined" className={SECTION_TITLE}>
-        {t.sections.joined}
-      </h2>
+    <Section variant="bo" as="h3" title={t.sections.joined}>
       {creators.length === 0 ? (
         <p data-selection-joined-empty className="text-sm text-text-primary">
           {t.joinedEmpty}
@@ -167,11 +80,82 @@ export function JoinedSelectionBlock({ view }: { view: TeamSelectionView }) {
         </ul>
       )}
       <p className={HELP_CLASSES}>{t.joinedHelp}</p>
-    </section>
+    </Section>
   );
 }
 
-/** Block ④ — how a closed request ended: when, by whom, the reason, and the comment of « Autre ». */
+/** « Demande de la marque » (E05.9-S02): who asked, from which campaign, when; the way on to the search. */
+export function RequestSection({ view }: { view: TeamSelectionView }) {
+  const { request } = view;
+  return (
+    <Section
+      variant="bo"
+      title={t.sections.request}
+      data-review-block="request"
+    >
+      <PropertyList items={requestProperties(view)} />
+      <p className="text-sm">
+        <Link
+          href={
+            request.campaign === null
+              ? IDENTIFIED_SEARCH_HREF
+              : compatibleHref(request.campaign.id)
+          }
+          className={LINK_CLASSES}
+        >
+          {request.campaign === null ? t.searchFree : t.searchCompatible}
+        </Link>
+      </p>
+      <JoinedSelection view={view} />
+    </Section>
+  );
+}
+
+/** « Critères saisis par la marque » (E05.9-S03): one chip each, none says so. */
+export function CriteriaSection({ view }: { view: TeamSelectionView }) {
+  const criteria = criteriaTexts(view.request);
+  return (
+    <Section
+      variant="bo"
+      title={t.sections.criteria}
+      data-review-block="criteria"
+    >
+      {criteria.length === 0 ? (
+        <p className="text-sm text-text-primary">{t.criteriaNone}</p>
+      ) : (
+        <ChipList
+          items={criteria}
+          label={t.sections.criteria}
+          data-selection-criteria=""
+        />
+      )}
+      <p className={HELP_CLASSES}>{t.criteriaHelp}</p>
+    </Section>
+  );
+}
+
+/** « Message de la marque » (E05.9-S04): plain text, `dir="auto"`, bidirectional controls removed (L3FS-7). */
+export function MessageSection({ view }: { view: TeamSelectionView }) {
+  const { message } = view.request;
+  return (
+    <Section
+      variant="bo"
+      title={t.sections.message}
+      data-review-block="message"
+    >
+      {message === null || plainText(message).trim() === "" ? (
+        <p className="text-sm text-text-primary">{t.messageNone}</p>
+      ) : (
+        <p data-selection-message dir="auto" className={MESSAGE_CLASSES}>
+          {plainText(message)}
+        </p>
+      )}
+      <p className={HELP_CLASSES}>{t.messageHelp}</p>
+    </Section>
+  );
+}
+
+/** How a closed request ended, in the column: when, by whom, the reason, and the comment of « Autre ». */
 export function ClosureBlock({ view }: { view: TeamSelectionView }) {
   const { closure } = view.request;
   if (closure === null) {
@@ -179,21 +163,16 @@ export function ClosureBlock({ view }: { view: TeamSelectionView }) {
   }
   const words = closureWords(closure);
   return (
-    <section aria-labelledby="selection-closure" className={SECTION_CLASSES}>
-      <h2 id="selection-closure" className={SECTION_TITLE}>
-        {t.sections.closure}
-      </h2>
-      <p data-selection-closure className="text-sm text-text-primary">
-        {words.line}
-      </p>
-      {words.note === null ? null : (
-        <p className="text-sm text-text-primary">
-          <span className="font-semibold">{t.closed.note} </span>
-          <span dir="auto" className="break-words whitespace-pre-wrap">
-            {words.note}
-          </span>
-        </p>
-      )}
-    </section>
+    <div data-selection-closure="">
+      <ClosedSummary
+        lines={[words.line]}
+        message={null}
+        comment={
+          words.note === null
+            ? null
+            : { label: t.closed.note, text: words.note, auto: true }
+        }
+      />
+    </div>
   );
 }

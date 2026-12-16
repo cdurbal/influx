@@ -39,7 +39,8 @@ export type OwnMessage = {
   value: string;
   /** The longest text the contract takes. */
   max: number;
-  count: string;
+  /** The count as written under the field; null where the queue counts nothing. */
+  count: string | null;
   onChange: (next: string) => void;
 };
 
@@ -166,11 +167,15 @@ export function ReasonPickerForm({
           kind="single"
           label={own.label}
           help={own.help}
-          counter={{
-            value: own.value.trim().length,
-            max: own.max,
-            text: own.count,
-          }}
+          counter={
+            own.count === null
+              ? undefined
+              : {
+                  value: own.value.trim().length,
+                  max: own.max,
+                  text: own.count,
+                }
+          }
           error={messageProblem?.text ?? null}
         >
           <textarea

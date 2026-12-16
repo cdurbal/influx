@@ -14,6 +14,8 @@ const ACTIONS = new Set([
   "publish",
   "approve",
   "reject",
+  "first-review",
+  "close",
 ]);
 
 export type ClaimCall = { action: string; body: unknown };

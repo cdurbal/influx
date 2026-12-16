@@ -13,6 +13,7 @@
 // only, one line of the register per read; a failed read is a sentence and blocks nothing.
 import { messages as bo } from "../../backoffice/src/messages/fr";
 import { expectNoAxeViolation } from "./support/axe";
+import { watchClaimCalls } from "./support/claim-calls";
 import {
   retireInternals,
   runTag,
@@ -45,7 +46,8 @@ const BRIEF_WITH_CONTACT = [
   "Le ton est chaleureux, sans promesse excessive : le créateur choisit son décor et son angle, tant que les gestes d'application sont visibles.",
   `Pour toute question avant de postuler, écrivez à ${CONTACT}.`,
 ].join("\n");
-const TAKEN = /Vous avez pris cette entrée en charge à \d{2} h \d{2}\./;
+/** The claim in the line of facts of the head (E05.1-S05). */
+const TAKEN = /prise en charge par vous à \d{2} h \d{2}/;
 
 /**
  * The colleague who owns the brands of the journeys (15 RG36: a journey reads its own entries alone, by
@@ -61,7 +63,7 @@ function entryAddress(entryId: string): string {
   return `${BACKOFFICE_ORIGIN}/files/campagnes/${entryId}`;
 }
 
-test("an agent reads the campaigns to validate, opens one, reads the brief whole and its alert, demands a responsible, then publishes it, the recap first (09 RG5, RG6, RG21 à RG23, RG87; 15 C1 à C8)", async ({
+test("E05.3-T01, RUJ-T2, RUJ-T3: an agent reads the campaigns to validate, opens one, reads the brief whole and its alert, demands a responsible, then publishes it, the recap first (09 RG5, RG6, RG21 à RG23, RG87; 15 C1 à C8)", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -112,14 +114,27 @@ test("an agent reads the campaigns to validate, opens one, reads the brief whole
   for (const secret of [CONTACT, "soins du visage", "1 000"]) {
     expect(listText, secret).not.toContain(secret);
   }
+  const calls = watchClaimCalls(page, campaign.entryId);
   await table.getByRole("link").click();
 
   // The decision screen: taken in charge, the brand, the campaign with its budget by the label of its band, the
   // brief whole, the alert in words (the field and the nature, never the text).
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    campaign.title,
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    new RegExp(`^${campaign.title} `),
   );
-  await expect(page.getByText(TAKEN)).toBeVisible();
+  await expect(page.locator("[data-decision-facts]")).toContainText(TAKEN);
+  // the dossier in its order (E05c §2), the record of the brand in the head
+  await expect(
+    page.locator("[data-decision-dossier] > section > div > h2"),
+  ).toHaveText([
+    bo.queueReview.sections.know,
+    R.sections.brief,
+    R.sections.campaign,
+    R.sections.brand,
+  ]);
+  await expect(
+    page.getByRole("link", { name: bo.queueReview.record }),
+  ).toHaveAttribute("href", `/inscrits/${campaign.accountId}`);
   // a sensitive sector (D84): one person decides, « Publier » is the main button, a second opinion is
   // facultative and secondary, and nobody is told that two people are required
   await expect(page.getByText(R.enhanced.singleYou)).toBeVisible();
@@ -151,25 +166,34 @@ test("an agent reads the campaigns to validate, opens one, reads the brief whole
     wcag22: true,
   });
 
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await expectNoAxeViolation(page, "campaign review entry, 1 024", {
+    wcag22: true,
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
+
   // The responsible is compulsory: ‹v› opens the recap and never publishes; the confirmation without one says so.
   const owners = page.getByLabel(R.decision.ownerLabel, { exact: true });
   await owners.selectOption("");
   await page.keyboard.press("v");
-  const publish = page.getByRole("form", { name: R.decision.publishTitle });
-  await expect(publish).toBeVisible();
+  const publish = page.locator("[data-decision-panel]");
+  await expect(publish).toContainText(R.decision.publishTitle);
   await publish
     .getByRole("button", { name: R.decision.publishConfirm })
     .click();
   await expect(page.getByText(R.decision.ownerRequired)).toBeVisible();
 
   await owners.selectOption(owner.accountId);
-  await expect(publish).toContainText("Alice");
+  await expect(publish).toContainText("Responsable : Alice");
   await publish
     .getByRole("button", { name: R.decision.publishConfirm })
     .click();
   await expect(
     page.getByText(R.decision.publishedNotice(campaign.title)),
   ).toBeVisible();
+  // said in the column; nothing else is opened without a gesture (RUJ-T3)
+  await expect(page.locator("[data-decision-done]")).toBeVisible();
+  expect(calls.actions()).toEqual(["open", "publish"]);
   const decided = await campaignDecisionOf(campaign.campaignId);
   expect(decided.status).toBe("published");
   expect(decided.ownerAgentId).toBe(owner.accountId);
@@ -239,7 +263,7 @@ test("an agent reads the photos of a campaign at his gesture only: none when the
   await seedInternal(page, "agent", "Lou");
 
   await page.goto(entryAddress(campaign.entryId));
-  await expect(page.getByText(TAKEN)).toBeVisible();
+  await expect(page.locator("[data-decision-facts]")).toContainText(TAKEN);
   const block = page.getByRole("region", { name: P.title(2) });
   await expect(block).toBeVisible();
   const photos = block.locator("[data-photo]");
@@ -296,8 +320,9 @@ test("a second opinion on a sensitive campaign is facultative: asked, the entry 
   const lou = await seedInternal(page, "agent", "Lou");
 
   // The facultative second opinion, with its note (the length is the unit tests'): the entry is given back.
+  const calls = watchClaimCalls(page, asked.entryId);
   await page.goto(entryAddress(asked.entryId));
-  await expect(page.getByText(TAKEN)).toBeVisible();
+  await expect(page.locator("[data-decision-facts]")).toContainText(TAKEN);
   await page.getByRole("button", { name: R.decision.askOpinion }).click();
   const request = page.getByRole("form", { name: R.decision.askOpinionTitle });
   await expect(request).toBeVisible();
@@ -311,6 +336,10 @@ test("a second opinion on a sensitive campaign is facultative: asked, the entry 
   await expect(
     page.getByText(R.decision.askedNotice(asked.title)),
   ).toBeVisible();
+  // E05c-Q08: the opinion is recorded and decides nothing
+  await expect(page.getByText(R.decision.opinionRecorded)).toBeVisible();
+  await expect(page.getByText(R.decision.opinionNotDecision)).toBeVisible();
+  expect(calls.actions()).toEqual(["open", "first-review"]);
   const requested = await campaignDecisionOf(asked.campaignId);
   expect(requested.status).toBe("pending_review");
   expect(requested.entries).toMatchObject([
@@ -321,13 +350,13 @@ test("a second opinion on a sensitive campaign is facultative: asked, the entry 
   // again as another person; the request gave the claim back).
   const marie = await seedInternal(page, "agent", "Marie");
   await page.goto(entryAddress(asked.entryId));
-  await expect(page.getByText(TAKEN)).toBeVisible();
+  await expect(page.locator("[data-decision-facts]")).toContainText(TAKEN);
   await expect(page.getByText(/Second avis demandé par Lou/)).toBeVisible();
   await expect(page.getByText(R.enhanced.askedOfYou)).toBeVisible();
   await expect(page.locator("[data-first-opinion]")).toHaveText(opinion);
   await page.keyboard.press("v");
   await page
-    .getByRole("form", { name: R.decision.publishTitle })
+    .locator("[data-decision-panel]")
     .getByRole("button", { name: R.decision.publishConfirm })
     .click();
   await expect(
@@ -357,12 +386,12 @@ test("a brand suspended while its campaign waits blocks the publication with its
   ownBrand(campaign.accountId);
   await seedInternal(page, "agent", "Lou");
   await page.goto(entryAddress(campaign.entryId));
-  await expect(page.getByText(TAKEN)).toBeVisible();
+  await expect(page.locator("[data-decision-facts]")).toContainText(TAKEN);
   await suspendBrand(campaign.accountId);
 
   await page.keyboard.press("v");
   await page
-    .getByRole("form", { name: R.decision.publishTitle })
+    .locator("[data-decision-panel]")
     .getByRole("button", { name: R.decision.publishConfirm })
     .click();
   await expect(page.getByText(R.suspended.text)).toBeVisible();
@@ -370,7 +399,12 @@ test("a brand suspended while its campaign waits blocks the publication with its
     page.getByRole("button", { name: R.decision.publish, exact: true }),
   ).toHaveAttribute("aria-disabled", "true");
 
-  // ‹r› opens the picker and never refuses; a reason is demanded, then the words of « Autre » (20 characters).
+  // The comment is typed in the column, one field for both issues. ‹r› opens the picker and never refuses; a
+  // reason is demanded, then the words of « Autre » (20 characters).
+  await page
+    .getByLabel(bo.claimedReview.comment, { exact: true })
+    .fill("INTERNAL-NOTE-L3C-08");
+  await page.locator("[data-decision-dossier]").click();
   await page.keyboard.press("r");
   const reject = page.getByRole("form", { name: R.decision.rejectTitle });
   await expect(reject).toBeVisible();
@@ -386,9 +420,27 @@ test("a brand suspended while its campaign waits blocks the publication with its
     .check();
   await expect(reject.getByText(R.decision.messageToBrand)).toBeVisible();
   await expect(reject.getByText(R.decision.nextStep)).toBeVisible();
-  await reject
-    .getByLabel(bo.claimedReview.comment, { exact: true })
-    .fill("INTERNAL-NOTE-L3C-08");
+  // a reason picked is work held: giving the entry back asks first, and keeping it loses nothing (RG116)
+  await page
+    .locator("[data-decision-head]")
+    .getByRole("button", {
+      name: new RegExp(`^${bo.queueReview.decision.release}`),
+    })
+    .click();
+  await page
+    .getByRole("button", { name: bo.queueReview.decision.releaseKeep })
+    .click();
+  // back on the comment, which holds something: the key is taken outside a field
+  await expect(
+    page.getByLabel(bo.claimedReview.comment, { exact: true }),
+  ).toBeFocused();
+  await page.locator("[data-decision-dossier]").click();
+  await page.keyboard.press("r");
+  await expect(
+    reject.getByRole("radio", {
+      name: R.decision.reasonLabels.calendar_invalid,
+    }),
+  ).toBeChecked();
   await reject.getByRole("button", { name: R.decision.reasonConfirm }).click();
   await expect(
     page.getByText(

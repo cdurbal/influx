@@ -36,8 +36,9 @@ const t = messages.campaignReview;
 
 // --- The title ----------------------------------------------------------------------------------
 
+/** The name of the entry, without a prefix (RUJ B §1); empty, the frame says « Entrée sans nom ». */
 export function entryTitle(view: OpenCampaignEntryResponse): string {
-  return t.title(view.campaign.title, view.brand.name);
+  return view.campaign.title ?? "";
 }
 
 export function entrySubtitle(view: OpenCampaignEntryResponse): string {
@@ -335,6 +336,17 @@ export function duplicateLine(
       );
 }
 
+/** The alerts of « À savoir » (E05.3-S07): the findings of detection, then the duplicate where there is one. */
+export function knowAlerts(
+  view: Pick<OpenCampaignEntryResponse, "alerts" | "duplicateOf">,
+): string[] {
+  const duplicate = duplicateLine(view);
+  return [
+    ...view.alerts.map(alertLine),
+    ...(duplicate === null ? [] : [duplicate]),
+  ];
+}
+
 // --- A closed entry (09 RG5, 15 C8) ---------------------------------------------------------------
 
 /** What a closed entry says: how it ended, by whom, the reason and the message the brand received. */
@@ -536,10 +548,15 @@ export function publishedLines(
   return lines;
 }
 
+/** A second opinion asked is not a decision (E05c-Q08): said first, then the sentence of the act. */
 export function askedLines(
   view: Pick<OpenCampaignEntryResponse, "campaign">,
 ): string[] {
-  return [t.decision.askedNotice(view.campaign.title)];
+  return [
+    t.decision.opinionRecorded,
+    t.decision.opinionNotDecision,
+    t.decision.askedNotice(view.campaign.title),
+  ];
 }
 
 export function rejectedLines(

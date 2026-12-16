@@ -5,16 +5,17 @@
 // claiming (C1): the page calls POST …/open when it appears; the journal of apps/api keeps the opening, which
 // serves the brief and the first opinion to the holder only: the screen marks it. Three modes: it decides (the
 // claim is the caller's), it reads (a colleague holds the entry: « En cours — … », never an error screen), or
-// the entry is closed. The frame, the claim and the calls are those the other claimed queues share
-// (`ClaimedEntryFrame`, `useClaimedEntry`); the blocks and the three decisions are this screen's own. ‹v› and
-// ‹r› open a panel and never decide. An enhanced review (RG85, D84) is decided by one person like any other:
-// the main button stays « Publier »; « Demander un second avis » is a facultative secondary gesture that gives
-// the entry back, readable by all, and blocks nothing. It only draws: the rules are the database's and apps/api's.
+// the entry is closed. The frame, the claim and the calls are the nine queues' (`ClaimedEntryFrame`,
+// `useClaimedEntry`); since RUJ-07 it is the cadre of queue 1: the dossier in its order (E05c §2), the decisions in
+// the column, the next entry offered and opened by a click only (RUJ-T3). ‹v› and ‹r› open a panel and never
+// decide. An enhanced review (RG85, D84) is decided by one person like any other: the main button stays
+// « Publier »; « Demander un second avis » is a facultative secondary gesture that gives the entry back, readable
+// by all, and blocks nothing. It only draws: the rules are the database's and apps/api's.
 import type {
   CampaignRejectionReasonCode,
   OpenCampaignEntryResponse,
 } from "@influx/contracts/campaign-review";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { messages } from "@/messages/fr";
 import {
   extendCampaignEntryClaim,
@@ -36,25 +37,22 @@ import {
   publishedLines,
   rejectCheck,
   rejectedLines,
-  reviewBanner,
 } from "./campaign-review-view";
 import {
-  AlertsBlock,
-  BrandBlock,
-  BriefBlock,
-  CampaignBlock,
+  BrandSection,
+  BriefSection,
+  CampaignSection,
   ClosedBlock,
-  FirstOpinionBlock,
+  KnowBlock,
 } from "./CampaignReviewBlocks";
 import { CampaignPhotosBlock } from "./CampaignPhotosBlock";
 import {
   CampaignReviewDecision,
   type CampaignPanel,
 } from "./CampaignReviewDecision";
-import { claimedRules } from "./claimed-entry-view";
+import { framedRules } from "./claimed-entry-view";
 import { ClaimedEntryFrame } from "./ClaimedEntryFrame";
-import { ErrorNotice } from "./ErrorNotice";
-import { StatusBanner } from "./ReviewBanners";
+import type { DecisionPanel } from "./DecisionColumn";
 import {
   useClaimedEntry,
   type ClaimedApi,
@@ -76,8 +74,8 @@ const KEYS: ClaimedKeys<CampaignPanel> = {
   negative: "reject",
 };
 
-/** The words of this queue's claim and refusals, those of the queues 2, 3, 5 to 9 (RUJ-X1). */
-const RULES = claimedRules<OpenCampaignEntryResponse>("campaign");
+/** The words of this queue's claim and refusals (RUJ-X1), and its line of facts (RUJ-07). */
+const RULES = framedRules<OpenCampaignEntryResponse>("campaign", entrySubtitle);
 
 const SHORTCUTS = {
   keys: t.shortcuts.keys,
@@ -85,25 +83,33 @@ const SHORTCUTS = {
     ["v", t.shortcuts.publish],
     ["r", t.shortcuts.reject],
     ["l", messages.claimedReview.shortcuts.release],
+    [
+      [
+        messages.queueReview.shortcuts.ctrl,
+        messages.queueReview.shortcuts.enter,
+      ],
+      messages.queueReview.shortcuts.confirm,
+    ],
     ["Échap", messages.claimedReview.shortcuts.escape],
-    ["?", messages.claimedReview.shortcuts.help],
   ],
 } as const;
 
 export function CampaignReviewEntryScreen({ id }: { id: string }) {
+  // what is typed or picked here belongs to this screen: it stays across every error and closed panel (RG116)
+  const [reasonCode, setReasonCode] =
+    useState<CampaignRejectionReasonCode | null>(null);
+  const [opinion, setOpinion] = useState("");
   const entry = useClaimedEntry<OpenCampaignEntryResponse, CampaignPanel>(
     id,
     CAMPAIGN_REVIEW_LIST,
     API,
     KEYS,
     RULES,
+    { holdsWork: () => reasonCode !== null || opinion.trim() !== "" },
   );
-  const { perform, finish, draft, setProblem, setDraft, panel, problem, busy } =
+  const { perform, finish, draft, setProblem, setPanel, panel, problem, busy } =
     entry;
-  // what is typed or picked here belongs to this screen: it stays across every error and closed panel (RG116)
-  const [reasonCode, setReasonCode] =
-    useState<CampaignRejectionReasonCode | null>(null);
-  const [opinion, setOpinion] = useState("");
+  const closePanel = useCallback(() => setPanel(null), [setPanel]);
   // the responsible is picked once, then kept across the readings of the entry (the default is « moi »)
   const [pickedOwner, setPickedOwner] = useState<{
     value: string | null;
@@ -128,7 +134,7 @@ export function CampaignReviewEntryScreen({ id }: { id: string }) {
     );
   }
 
-  function mainDecision(view: OpenCampaignEntryResponse) {
+  function publish(view: OpenCampaignEntryResponse) {
     if (view.reviewToken === null) {
       return;
     }
@@ -150,16 +156,12 @@ export function CampaignReviewEntryScreen({ id }: { id: string }) {
           (result.issues ?? []).includes("brand_not_publishable")
         ) {
           setBrandBlocked(true);
-          setPanelClosed();
+          setPanel(null);
         }
         return result;
       },
       (data) => finish(view, data.next, publishedLines(view, data.late)),
     );
-  }
-
-  function setPanelClosed() {
-    entry.setPanel(null);
   }
 
   function reject(view: OpenCampaignEntryResponse) {
@@ -185,6 +187,18 @@ export function CampaignReviewEntryScreen({ id }: { id: string }) {
     );
   }
 
+  // a suspended brand has no recap of publication nor request of an opinion left to show
+  const decisionPanel: DecisionPanel | "secondary" =
+    panel === "release" || panel === "reject"
+      ? panel
+      : brandBlocked
+        ? null
+        : panel === "publish"
+          ? panel
+          : panel === "opinion"
+            ? "secondary"
+            : null;
+
   return (
     <ClaimedEntryFrame
       entry={entry}
@@ -193,19 +207,59 @@ export function CampaignReviewEntryScreen({ id }: { id: string }) {
       titleOf={entryTitle}
       subtitleOf={entrySubtitle}
       shortcuts={SHORTCUTS}
+      recordOf={(view) => `/inscrits/${view.brand.accountId}`}
+      column={(view, mode) =>
+        mode === "closed" ? (
+          <ClosedBlock view={view} />
+        ) : (
+          <CampaignReviewDecision
+            view={view}
+            panel={decisionPanel}
+            draft={draft}
+            reasonCode={reasonCode}
+            ownerAgentId={
+              pickedOwner === null ? defaultOwnerOf(view) : pickedOwner.value
+            }
+            opinion={opinion}
+            problem={panel === "force" ? null : problem}
+            busy={
+              busy === "publish" || busy === "reject" || busy === "opinion"
+                ? "decision"
+                : busy === "release"
+                  ? "release"
+                  : null
+            }
+            brandBlocked={brandBlocked}
+            onPanel={(next) => {
+              setProblem(null);
+              setPanel(next);
+            }}
+            onOpenOpinion={() => {
+              setProblem(null);
+              setPanel("opinion");
+            }}
+            onClose={closePanel}
+            onDraft={entry.setDraft}
+            onReason={setReasonCode}
+            onOwner={(value) => setPickedOwner({ value })}
+            onOpinion={setOpinion}
+            onPublish={() => publish(view)}
+            onAskOpinion={() => askOpinion(view)}
+            onReject={() => reject(view)}
+            onRelease={() => entry.release(view)}
+          />
+        )
+      }
     >
-      {(view, mode) => {
-        const banner = reviewBanner(view, mode);
-        return (
-          <>
-            {mode === "closed" ? <ClosedBlock view={view} /> : null}
-            {banner === null ? null : <StatusBanner banner={banner} />}
-            {brandBlocked && mode === "deciding" ? (
-              <ErrorNotice>{t.suspended.text}</ErrorNotice>
-            ) : null}
-            <FirstOpinionBlock view={view} mode={mode} />
-            <BrandBlock view={view} />
-            <CampaignBlock view={view} />
+      {(view, mode) => (
+        <>
+          <KnowBlock
+            view={view}
+            mode={mode}
+            suspended={brandBlocked && mode === "deciding"}
+          />
+          <BriefSection view={view} />
+          <CampaignSection view={view}>
             <CampaignPhotosBlock
               campaignId={view.campaignId}
               photos={view.campaign.photos}
@@ -216,40 +270,12 @@ export function CampaignReviewEntryScreen({ id }: { id: string }) {
                     ? { kind: "closed" }
                     : { kind: "holder-only" }
               }
+              nested
             />
-            <BriefBlock view={view} />
-            <AlertsBlock view={view} />
-            {mode === "deciding" ? (
-              <CampaignReviewDecision
-                view={view}
-                panel={panel}
-                draft={draft}
-                reasonCode={reasonCode}
-                ownerAgentId={
-                  pickedOwner === null
-                    ? defaultOwnerOf(view)
-                    : pickedOwner.value
-                }
-                opinion={opinion}
-                problem={problem}
-                busy={busy}
-                brandBlocked={brandBlocked}
-                onPanel={(next) => {
-                  setProblem(null);
-                  entry.setPanel(next);
-                }}
-                onDraft={setDraft}
-                onReason={setReasonCode}
-                onOwner={(value) => setPickedOwner({ value })}
-                onOpinion={setOpinion}
-                onMain={() => mainDecision(view)}
-                onAskOpinion={() => askOpinion(view)}
-                onReject={() => reject(view)}
-              />
-            ) : null}
-          </>
-        );
-      }}
+          </CampaignSection>
+          <BrandSection view={view} />
+        </>
+      )}
     </ClaimedEntryFrame>
   );
 }

@@ -3788,15 +3788,12 @@ export const messages = {
    * a requested second opinion (D84) is served to the holder of the live claim only.
    */
   campaignReview: {
-    title: (title: string | null, brand: string | null) =>
-      `Campagne ${title === null ? "sans titre" : `« ${title} »`}${brand === null ? "" : ` — ${brand}`}`,
     subtitle: (submittedAt: string) => `Soumise le ${submittedAt}`,
     sections: {
       brand: "La marque",
       campaign: "La campagne",
       brief: "Le brief",
       alerts: "Contrôles et alertes",
-      decision: "Décision",
     },
     photos: {
       title: (count: number) => `Photos (${count})`,
@@ -4010,7 +4007,6 @@ export const messages = {
       ) =>
         `La campagne ${title === null ? "sans titre" : `« ${title} »`}${brand === null ? "" : ` de ${brand}`} sera publiée, et la marque en sera informée par e-mail, en ${language}. Responsable : ${owner}.`,
       publishConfirm: "Confirmer la publication",
-      publishCommentRecap: "Commentaire interne joint :",
       askOpinionTitle: "Demander un second avis",
       askOpinionLead:
         "L’entrée revient dans la file, lisible par tous : un collègue la publie ou la refuse, ou vous la reprenez si personne ne répond. Votre note ne part ni à la marque, ni vers un outil externe.",
@@ -4060,6 +4056,9 @@ export const messages = {
       } as Readonly<Record<string, string>>,
       publishedNotice: (title: string | null) =>
         `Campagne ${title === null ? "sans titre" : `« ${title} »`} publiée. La marque en est informée par e-mail.`,
+      /** RUJ-07 (E05c-Q08; planche F7): a note recorded decides nothing; the act's sentence follows. */
+      opinionRecorded: "Avis enregistré.",
+      opinionNotDecision: "Votre avis n’est pas la décision.",
       askedNotice: (title: string | null) =>
         `Second avis demandé : la campagne ${title === null ? "sans titre" : `« ${title} »`} reste dans la file, lisible par tous.`,
       rejectedNotice: (title: string | null, reason: string) =>
@@ -4990,8 +4989,6 @@ export const messages = {
       `Ouvrir la demande de sélection de ${brand}`,
   },
   teamSelectionReview: {
-    title: (brand: string | null) =>
-      `Demande de sélection — ${brand ?? "marque sans nom"}`,
     subtitle: (campaign: string | null, language: string, createdAt: string) =>
       `${campaign === null ? "Sans campagne d’origine" : `Campagne « ${campaign} »`} · langue de la marque : ${language} · déposée le ${createdAt}`,
     sections: {
@@ -4999,7 +4996,6 @@ export const messages = {
       criteria: "Critères saisis par la marque",
       message: "Message de la marque",
       joined: "Sélection jointe",
-      closure: "Clôture",
     },
     joinedEmpty: "Sélection jointe vide",
     joinedHelp:
@@ -5008,7 +5004,6 @@ export const messages = {
     brand: "Marque",
     createdAt: "Déposée le",
     deadline: "Échéance",
-    openBrand: "Ouvrir la fiche de la marque",
     campaign: "Campagne d’origine",
     noCampaign: "Aucune : la marque a demandé depuis sa recherche.",
     untitledCampaign: "Campagne sans titre",

@@ -16,6 +16,7 @@ import type { RelayResult } from "@influx/web-platform/relay-client";
 import { readCampaignPhoto } from "./backoffice-api";
 import { SECTION_CLASSES, SECTION_TITLE } from "./bo-classes";
 import { CreatorVisual } from "./CreatorVisual";
+import { Section } from "./ui/Section";
 
 const t = messages.campaignReview.photos;
 
@@ -39,19 +40,19 @@ export function CampaignPhotosBlock({
   campaignId,
   photos,
   reading,
+  nested = false,
 }: {
   campaignId: string;
   photos: readonly CampaignPhoto[];
   reading: PhotosReading;
+  /** A part of the « Campagne » section of the decision screen (RUJ-07), not a card of its own (the record). */
+  nested?: boolean;
 }) {
   const reviewing =
     reading.kind === "holder-only" ||
     (reading.kind === "read" && reading.context === "review_entry");
-  return (
-    <section aria-labelledby="campaign-photos" className={SECTION_CLASSES}>
-      <h2 id="campaign-photos" className={SECTION_TITLE}>
-        {t.title(photos.length)}
-      </h2>
+  const content = (
+    <>
       {photos.length === 0 ? (
         <p className="text-sm text-text-primary">{t.none}</p>
       ) : (
@@ -99,6 +100,18 @@ export function CampaignPhotosBlock({
           </ul>
         </>
       )}
+    </>
+  );
+  return nested ? (
+    <Section variant="bo" as="h3" title={t.title(photos.length)}>
+      {content}
+    </Section>
+  ) : (
+    <section aria-labelledby="campaign-photos" className={SECTION_CLASSES}>
+      <h2 id="campaign-photos" className={SECTION_TITLE}>
+        {t.title(photos.length)}
+      </h2>
+      {content}
     </section>
   );
 }

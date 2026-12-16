@@ -5,8 +5,9 @@
 // lead, the facultative internal comment and the two issues; the first opens the recap, the second the closed list
 // of reasons (a key never decides alone, RG115); giving the entry back with typed work asks first. The draft belongs
 // to the cycle: a pane closed by ‹Échap› loses nothing (RG116), and the focus goes back to the comment when it holds
-// something, to the first issue otherwise. The words, the recap and the reasons are each queue's. No rule here: the
-// screen says what it sends, the server decides.
+// something, to the first issue otherwise. The words, the recap and the reasons are each queue's; a queue may add a
+// field both issues read (RUJ-07: the responsible of a campaign) and one facultative issue of its own. No rule here:
+// the screen says what it sends, the server decides.
 import { useEffect, useRef, type ReactNode } from "react";
 import { messages } from "@/messages/fr";
 import { CODE_TEXT_CLASSES, HELP_CLASSES } from "./auth-classes";
@@ -42,11 +43,52 @@ const BLOCK_CLASSES = "font-display text-md font-bold text-text-primary";
 
 const COUNT = new Intl.NumberFormat("fr-FR");
 
-function KeyHint({ letter }: { letter: string }) {
+export function KeyHint({ letter }: { letter: string }) {
   return (
     <kbd aria-hidden="true" className={cn(CODE_TEXT_CLASSES, "ml-1")}>
       {letter}
     </kbd>
+  );
+}
+
+/** « Rendre la main et revenir à la file ? » (E05c-Q07): « Garder la main » takes the focus. */
+export function ReleasePane({
+  busy,
+  busyLabel,
+  onRelease,
+  onKeep,
+}: {
+  /** The release is on its way. */
+  busy: boolean;
+  busyLabel: string;
+  onRelease: () => void;
+  onKeep: () => void;
+}) {
+  const keep = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    keep.current?.focus();
+  }, []);
+  return (
+    <InnerPanel>
+      <h3 className={BLOCK_CLASSES}>{release.releaseTitle}</h3>
+      <p className="text-sm text-text-primary">{release.releaseLead}</p>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button
+          busy={busy}
+          busyLabel={busyLabel}
+          onClick={() => {
+            if (!busy) {
+              onRelease();
+            }
+          }}
+        >
+          {release.releaseConfirm}
+        </Button>
+        <Button ref={keep} variant="text" onClick={onKeep}>
+          {release.releaseKeep}
+        </Button>
+      </div>
+    </InnerPanel>
   );
 }
 
@@ -59,6 +101,9 @@ export function DecisionColumn({
   panel,
   recap,
   picker,
+  field,
+  secondary = null,
+  blocked = false,
   onPanel,
   onClose,
   onComment,
@@ -72,11 +117,18 @@ export function DecisionColumn({
   problem: ColumnProblem | null;
   /** The call in flight: the decision, or the release. */
   busy: "decision" | "release" | null;
-  panel: DecisionPanel;
+  /** `secondary` is the pane of the facultative issue a queue adds. */
+  panel: DecisionPanel | "secondary";
   /** What the recap says before the positive decision. */
   recap: ReactNode;
   /** The pane of the second issue: the list of reasons and its own buttons. */
   picker: ReactNode;
+  /** A field both issues read, at rest and in the recap; its own error is its screen's to draw. */
+  field?: ReactNode;
+  /** A facultative issue between the two, with its own pane, which its screen opens. */
+  secondary?: { label: string; pane: ReactNode; onOpen: () => void } | null;
+  /** The first issue cannot be taken: it stays drawn and said so; the screen says why. */
+  blocked?: boolean;
   /** Opens a pane, or comes back to rest, by a gesture: the sentence of a former try goes. */
   onPanel: (next: DecisionPanel) => void;
   /** Comes back to rest and keeps the sentence: a refused comment is told where it is typed. */
@@ -89,8 +141,7 @@ export function DecisionColumn({
   const comment = useRef<HTMLTextAreaElement>(null);
   const positiveButton = useRef<HTMLButtonElement>(null);
   const confirmButton = useRef<HTMLButtonElement>(null);
-  const keep = useRef<HTMLButtonElement>(null);
-  const before = useRef<DecisionPanel>(panel);
+  const before = useRef(panel);
 
   const commentProblem = problem?.field === "internalComment" ? problem : null;
   const other =
@@ -108,8 +159,6 @@ export function DecisionColumn({
   useEffect(() => {
     if (panel === "publish") {
       confirmButton.current?.focus();
-    } else if (panel === "release") {
-      keep.current?.focus();
     } else if (panel === null && before.current !== null) {
       if (commentProblem !== null || typed !== "") {
         comment.current?.focus();
@@ -130,6 +179,7 @@ export function DecisionColumn({
             {release.publishCommentRecap(typed)}
           </p>
         )}
+        {field}
         {other === null ? null : <ErrorNotice>{other.text}</ErrorNotice>}
         <div className="flex flex-wrap items-center gap-3">
           <Button
@@ -158,33 +208,24 @@ export function DecisionColumn({
 
   if (panel === "release") {
     return (
-      <InnerPanel>
-        <h3 className={BLOCK_CLASSES}>{release.releaseTitle}</h3>
-        <p className="text-sm text-text-primary">{release.releaseLead}</p>
-        <div className="flex flex-wrap items-center gap-3">
-          <Button
-            busy={busy === "release"}
-            busyLabel={words.busy}
-            onClick={() => {
-              if (busy === null) {
-                onRelease();
-              }
-            }}
-          >
-            {release.releaseConfirm}
-          </Button>
-          <Button ref={keep} variant="text" onClick={() => onPanel(null)}>
-            {release.releaseKeep}
-          </Button>
-        </div>
-      </InnerPanel>
+      <ReleasePane
+        busy={busy === "release"}
+        busyLabel={words.busy}
+        onRelease={onRelease}
+        onKeep={() => onPanel(null)}
+      />
     );
+  }
+
+  if (panel === "secondary" && secondary !== null) {
+    return <InnerPanel>{secondary.pane}</InnerPanel>;
   }
 
   const length = value.length;
   return (
     <div className="flex flex-col gap-4">
       <p className={HELP_CLASSES}>{words.lead}</p>
+      {field}
       <Field
         ids={commentIds}
         kind="single"
@@ -226,11 +267,25 @@ export function DecisionColumn({
           ref={positiveButton}
           aria-keyshortcuts="v"
           aria-expanded={false}
-          onClick={() => onPanel("publish")}
+          aria-disabled={blocked || undefined}
+          onClick={() => {
+            if (!blocked) {
+              onPanel("publish");
+            }
+          }}
         >
           {words.positive}
           <KeyHint letter="v" />
         </Button>
+        {secondary === null ? null : (
+          <Button
+            variant="secondary"
+            aria-expanded={false}
+            onClick={secondary.onOpen}
+          >
+            {secondary.label}
+          </Button>
+        )}
         <Button
           variant="secondary"
           aria-keyshortcuts="r"

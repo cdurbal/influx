@@ -113,11 +113,10 @@ export function teamSelectionViewOf(
   };
 }
 
+/** The name of the entry, without a prefix (RUJ B §1); empty, the frame says « Entrée sans nom ». */
 export function entryTitle(view: TeamSelectionView): string {
   const { brandName } = view.request;
-  return r.title(
-    brandName === null || brandName.trim() === "" ? null : plainText(brandName),
-  );
+  return brandName === null ? "" : plainText(brandName);
 }
 
 export function entrySubtitle(view: TeamSelectionView): string {

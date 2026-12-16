@@ -5,9 +5,11 @@
 // L3G-13). Opening is claiming (C1): the page calls POST …/open when it appears; the journal of apps/api keeps the
 // opening, which serves the criteria and the message to the holder of the live claim. Three modes, as the other
 // claimed queues: it decides (the claim is the caller's), it reads (a colleague holds the request: « En cours —
-// … », never an error screen), or the request is closed. The frame, the claim and the calls are those they share
-// (`ClaimedEntryFrame`, `useClaimedEntry`); there is no forced release here (modele §5). The one decision is the
-// closure by a reason of the closed list; ‹r› opens it and never decides. Nothing is written to the outbox, to
+// … », never an error screen), or the request is closed. The frame, the claim and the calls are the nine queues'
+// (`ClaimedEntryFrame`, `useClaimedEntry`); since RUJ-07 it is the cadre of queue 1: the dossier in its order (E05c
+// §2), the decision in the column, the next request offered and opened by a click only (RUJ-T3). There is no forced
+// release here (modele §5). The one decision is the closure by a reason of the closed list; ‹r› opens it and never
+// decides. Nothing is written to the outbox, to
 // `matching.*` nor to a creator, and the brand is not told (D45, RG8). It only draws: the rules are the database's.
 import type { TeamSelectionCloseReason } from "@influx/contracts/backoffice-queues";
 import { useState } from "react";
@@ -18,8 +20,9 @@ import {
   openTeamSelectionEntry,
   releaseTeamSelectionEntry,
 } from "./backoffice-api";
-import { claimedRules } from "./claimed-entry-view";
+import { framedRules } from "./claimed-entry-view";
 import { ClaimedEntryFrame } from "./ClaimedEntryFrame";
+import { accountHref } from "./campaign-record-view";
 import {
   closedLines,
   closeCheck,
@@ -31,10 +34,9 @@ import {
 } from "./team-selection-view";
 import {
   ClosureBlock,
-  CriteriaBlock,
-  JoinedSelectionBlock,
-  MessageBlock,
-  RequestBlock,
+  CriteriaSection,
+  MessageSection,
+  RequestSection,
 } from "./TeamSelectionBlocks";
 import {
   TeamSelectionDecision,
@@ -66,8 +68,8 @@ const KEYS: ClaimedKeys<TeamSelectionPanel> = {
   negative: "close",
 };
 
-/** The words of this queue's claim and refusals, those of the queues 2, 3, 5 to 9 (RUJ-X1). */
-const RULES = claimedRules<TeamSelectionView>("teamSelection");
+/** The words of this queue's claim and refusals (RUJ-X1), and its line of facts (RUJ-07). */
+const RULES = framedRules<TeamSelectionView>("teamSelection", entrySubtitle);
 
 const SHORTCUTS = {
   keys: t.shortcuts.keys,
@@ -75,25 +77,25 @@ const SHORTCUTS = {
     ["r", t.shortcuts.close],
     ["l", messages.claimedReview.shortcuts.release],
     ["Échap", messages.claimedReview.shortcuts.escape],
-    ["?", messages.claimedReview.shortcuts.help],
   ],
 } as const;
 
 export function TeamSelectionEntryScreen({ id }: { id: string }) {
+  // what is typed or picked here stays across every error and closed panel (RG116); the comment lives in the
+  // draft of the frame, so that giving the request back asks a confirmation while one is typed (L2EU-7)
+  const [reasonCode, setReasonCode] = useState<TeamSelectionCloseReason | null>(
+    null,
+  );
   const entry = useClaimedEntry<TeamSelectionView, TeamSelectionPanel>(
     id,
     TEAM_SELECTION_LIST,
     API,
     KEYS,
     RULES,
+    { holdsWork: () => reasonCode !== null },
   );
   const { perform, finish, draft, setDraft, setProblem, panel, problem, busy } =
     entry;
-  // what is typed or picked here stays across every error and closed panel (RG116); the comment lives in the
-  // draft of the frame, so that giving the request back asks a confirmation while one is typed (L2EU-7)
-  const [reasonCode, setReasonCode] = useState<TeamSelectionCloseReason | null>(
-    null,
-  );
 
   function close(view: TeamSelectionView) {
     const checked = closeCheck(reasonCode, draft.internalComment);
@@ -118,30 +120,40 @@ export function TeamSelectionEntryScreen({ id }: { id: string }) {
       titleOf={entryTitle}
       subtitleOf={entrySubtitle}
       shortcuts={SHORTCUTS}
+      recordOf={(view) => accountHref(view.request.advertiserAccountId)}
+      column={(view, mode) =>
+        mode === "closed" ? (
+          <ClosureBlock view={view} />
+        ) : (
+          <TeamSelectionDecision
+            panel={panel === "close" || panel === "release" ? panel : null}
+            reasonCode={reasonCode}
+            note={draft.internalComment}
+            problem={problem}
+            busy={
+              busy === "close"
+                ? "decision"
+                : busy === "release"
+                  ? "release"
+                  : null
+            }
+            onPanel={(next) => {
+              setProblem(null);
+              entry.setPanel(next);
+            }}
+            onReason={setReasonCode}
+            onNote={(text) => setDraft({ ...draft, internalComment: text })}
+            onConfirm={() => close(view)}
+            onRelease={() => entry.release(view)}
+          />
+        )
+      }
     >
-      {(view, mode) => (
+      {(view) => (
         <>
-          {mode === "closed" ? <ClosureBlock view={view} /> : null}
-          <RequestBlock view={view} />
-          <CriteriaBlock view={view} />
-          <MessageBlock view={view} />
-          <JoinedSelectionBlock view={view} />
-          {mode === "deciding" ? (
-            <TeamSelectionDecision
-              panel={panel}
-              reasonCode={reasonCode}
-              note={draft.internalComment}
-              problem={problem}
-              busy={busy}
-              onPanel={(next) => {
-                setProblem(null);
-                entry.setPanel(next);
-              }}
-              onReason={(code) => setReasonCode(code)}
-              onNote={(text) => setDraft({ ...draft, internalComment: text })}
-              onConfirm={() => close(view)}
-            />
-          ) : null}
+          <RequestSection view={view} />
+          <CriteriaSection view={view} />
+          <MessageSection view={view} />
         </>
       )}
     </ClaimedEntryFrame>

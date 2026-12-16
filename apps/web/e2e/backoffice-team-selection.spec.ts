@@ -10,6 +10,7 @@
 import { randomUUID } from "node:crypto";
 import { messages as bo } from "../../backoffice/src/messages/fr";
 import { expectNoAxeViolation } from "./support/axe";
+import { watchClaimCalls } from "./support/claim-calls";
 import {
   retireInternals,
   runTag,
@@ -38,7 +39,7 @@ test.afterAll(async () => {
   await retireInternals();
 });
 
-test("L3G-E2: an agent opens a request of a brand, reads its criteria and its message as plain text, then closes it with a reason of the closed list, the note for « Autre » alone (10 RG61; 15 C1; 17b I13)", async ({
+test("E05.9-T01, L3G-E2, RUJ-T3: an agent opens a request of a brand, reads its criteria and its message as plain text, then closes it with a reason of the closed list, the note for « Autre » alone (10 RG61; 15 C1; 17b I13)", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -98,13 +99,17 @@ test("L3G-E2: an agent opens a request of a brand, reads its criteria and its me
   });
 
   // Opening is claiming: the criteria and the message, the message as plain text in a frame `dir="auto"`.
+  const calls = watchClaimCalls(page, requestId);
   await link.click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    R.title(brandName),
+    brandName,
+  );
+  await expect(page.locator("[data-decision-facts]")).toContainText(
+    /prise en charge par vous à \d{2} h \d{2}/,
   );
   await expect(
-    page.getByText(/Vous avez pris cette entrée en charge à \d{2} h \d{2}\./),
-  ).toBeVisible();
+    page.getByRole("link", { name: bo.queueReview.record }),
+  ).toHaveAttribute("href", `/inscrits/${brandId}`);
   const message = page.locator("[data-selection-message]");
   await expect(message).toHaveAttribute("dir", "auto");
   await expect(message).toContainText("Des créateurs soins du visage.");
@@ -128,6 +133,12 @@ test("L3G-E2: an agent opens a request of a brand, reads its criteria and its me
   await expectNoAxeViolation(page, "team selection request, 1 440", {
     wcag22: true,
   });
+
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await expectNoAxeViolation(page, "team selection request, 1 024", {
+    wcag22: true,
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
 
   // The closure: no reason, no closure; « Autre » asks its note; another reason sends none.
   await page.getByRole("button", { name: R.decision.open }).click();
@@ -153,6 +164,13 @@ test("L3G-E2: an agent opens a request of a brand, reads its criteria and its me
       }),
     )
     .toBe(JSON.stringify({ state: "closed", reason: "duplicate", note: null }));
+  // said in the column, one call each, the next request offered and never opened by itself (RUJ-T3)
+  await expect(page.locator("[data-decision-done]")).toBeVisible();
+  expect(calls.actions()).toEqual(["open", "close"]);
+  await page.reload();
+  await expect(page.locator("[data-selection-closure]")).toContainText(
+    R.decision.reasonsShort.duplicate ?? "",
+  );
 
   // RUH-10: a request that joined a selection lists its creators by alias, each linked to its record, in their
   // place; one whose creators were all hidden says so; neither shows an account id, a name of list or a note.
