@@ -26,7 +26,8 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/client-address.test.ts": 38,
   // RUD-07 (RUD-T12): the pure function of the compared facts of RU-25
   "tests/compared-facts.test.ts": 16,
-  "tests/config.test.ts": 251,
+  // SAA-04 (SAA-T4): +41 social APIs env config, D70 deployed & secret-distinctness cases
+  "tests/config.test.ts": 292,
   "tests/creator-decision-email.test.ts": 74,
   "tests/creator-queue-refusals.test.ts": 15,
   "tests/critical-alert-email.test.ts": 3,
@@ -49,7 +50,8 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/leads-start-check.test.ts": 8,
   "tests/legal-manifest.test.ts": 8,
   "tests/log-lines.test.ts": 3,
-  "tests/logger.test.ts": 48,
+  // SAA-04 (SAA-T4): +4 social OAuth/PKCE redaction T13 cases
+  "tests/logger.test.ts": 52,
   "tests/login-code-email.test.ts": 8,
   "tests/matching-phrase.test.ts": 9,
   "tests/new-device-email.test.ts": 6,

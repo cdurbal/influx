@@ -654,3 +654,163 @@ describe("logger redaction", () => {
     expect(text).toContain("[redacted]");
   });
 });
+
+describe("social OAuth and token secrets redaction (SAA-T4, T13)", () => {
+  const SOCIAL_CAMEL_KEYS = [
+    "idToken",
+    "clientSecret",
+    "codeVerifier",
+    "pkceVerifier",
+    "oauthState",
+  ] as const;
+
+  const SOCIAL_SNAKE_KEYS = [
+    "id_token",
+    "client_secret",
+    "code_verifier",
+    "pkce_verifier",
+    "oauth_state",
+  ] as const;
+
+  function socialWorkerLogger() {
+    const logs = captureLogs();
+    const logger = createLogger(
+      { service: "worker", environment: "staging", version: "local" },
+      logs.destination,
+    );
+    return { logs, logger };
+  }
+
+  it("censors camelCase OAuth/PKCE secrets from level 1 to 4 and inside arrays (T13)", () => {
+    const { logs, logger } = socialWorkerLogger();
+    const markers: string[] = [];
+
+    for (const key of SOCIAL_CAMEL_KEYS) {
+      const marker = `secret-camel-${key}-Zx91k`;
+      markers.push(marker);
+      logger.info({ [key]: marker }, "level 1");
+      logger.info({ oauth: { [key]: marker } }, "level 2");
+      logger.info({ oauth: { provider: { [key]: marker } } }, "level 3");
+      logger.info(
+        { oauth: { provider: { exchange: { [key]: marker } } } },
+        "level 4",
+      );
+      logger.info({ attempts: [{ [key]: marker }] }, "in array");
+    }
+
+    expect(valuesFoundIn(logs.text(), markers)).toEqual([]);
+    for (const line of logs.lines()) {
+      expect(line).toContain("[redacted]");
+    }
+  });
+
+  it("censors snake_case OAuth/PKCE secrets from level 1 to 4 and inside arrays (T13)", () => {
+    const { logs, logger } = socialWorkerLogger();
+    const markers: string[] = [];
+
+    for (const key of SOCIAL_SNAKE_KEYS) {
+      const marker = `secret-snake-${key}-Qp42m`;
+      markers.push(marker);
+      logger.info({ [key]: marker }, "level 1");
+      logger.info({ oauth: { [key]: marker } }, "level 2");
+      logger.info({ oauth: { provider: { [key]: marker } } }, "level 3");
+      logger.info(
+        { oauth: { provider: { exchange: { [key]: marker } } } },
+        "level 4",
+      );
+      logger.info({ attempts: [{ [key]: marker }] }, "in array");
+    }
+
+    expect(valuesFoundIn(logs.text(), markers)).toEqual([]);
+    for (const line of logs.lines()) {
+      expect(line).toContain("[redacted]");
+    }
+  });
+
+  it("censors OAuth secrets in nested provider errors and non-ConfigError failures (T13)", () => {
+    const { logs, logger } = socialWorkerLogger();
+    const clientSecretMarker = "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1";
+    const verifierMarker = "pkce-verifier-leaked-marker-72";
+    const stateMarker = "oauth-state-leaked-marker-83";
+    const idTokenMarker = "eyJhbGciOiJSUzI1NiJ9.payload.signature";
+
+    const providerError = Object.assign(
+      new Error(
+        `OAuth exchange failed for client_secret=${clientSecretMarker} code_verifier=${verifierMarker}`,
+      ),
+      {
+        code: "invalid_grant",
+        clientSecret: clientSecretMarker,
+        cause: Object.assign(new Error(`id_token=${idTokenMarker}`), {
+          oauthState: stateMarker,
+        }),
+      },
+    );
+
+    logger.error(
+      {
+        err: providerError,
+        oauthState: stateMarker,
+        payload: { idToken: idTokenMarker, pkceVerifier: verifierMarker },
+      },
+      "youtube oauth exchange failed",
+    );
+
+    expect(
+      valuesFoundIn(logs.text(), [
+        clientSecretMarker,
+        verifierMarker,
+        stateMarker,
+        idTokenMarker,
+      ]),
+    ).toEqual([]);
+    const [parsed] = logs
+      .lines()
+      .map((entry) => JSON.parse(entry) as Record<string, unknown>);
+    expect(parsed).toMatchObject({
+      oauthState: "[redacted]",
+      payload: { idToken: "[redacted]", pkceVerifier: "[redacted]" },
+      err: { type: "Error", errorCode: "invalid_grant" },
+    });
+  });
+
+  it("truncates deep OAuth payloads at depth >= 5 and never logs Buffer or Map token containers (T13)", () => {
+    const { logs, logger } = socialWorkerLogger();
+    const deepMarker = "deep-pkce-marker-Xm83q";
+    const bufferMarker = "raw-aes-key-bytes-never-logged-12";
+
+    logger.warn(
+      {
+        social: {
+          oauth: {
+            youtube: {
+              exchange: {
+                pkce_verifier: deepMarker,
+                code_verifier: deepMarker,
+              },
+            },
+          },
+        },
+        keyringBuffer: Buffer.from(bufferMarker, "utf8"),
+        tokenMap: new Map([["clientSecret", deepMarker]]),
+      },
+      "deep social log",
+    );
+
+    expect(
+      valuesFoundIn(logs.text(), [
+        deepMarker,
+        bufferMarker,
+        Buffer.from(bufferMarker, "utf8").toString("base64"),
+      ]),
+    ).toEqual([]);
+    const [parsed] = logs
+      .lines()
+      .map((entry) => JSON.parse(entry) as Record<string, unknown>);
+    expect(parsed).toMatchObject({
+      social: { oauth: { youtube: { exchange: "[truncated]" } } },
+      keyringBuffer: "[Buffer]",
+      tokenMap: "[Map]",
+    });
+  });
+});

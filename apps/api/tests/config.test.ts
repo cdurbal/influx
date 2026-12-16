@@ -34,6 +34,16 @@ const API_ROOT = path.resolve(
   "..",
 );
 
+const TEST_SOCIAL_KEY_V1_BYTES = Buffer.alloc(32, 0x41);
+const TEST_SOCIAL_KEY_V2_BYTES = Buffer.alloc(32, 0x42);
+const TEST_SOCIAL_KEY_V1_B64 = TEST_SOCIAL_KEY_V1_BYTES.toString("base64");
+const TEST_SOCIAL_KEY_V2_B64 = TEST_SOCIAL_KEY_V2_BYTES.toString("base64");
+const TEST_SOCIAL_KEYRING = `v2:${TEST_SOCIAL_KEY_V2_B64},v1:${TEST_SOCIAL_KEY_V1_B64}`;
+const TEST_YOUTUBE_CLIENT_ID =
+  "1234567890-test-client.apps.googleusercontent.com";
+const TEST_YOUTUBE_CLIENT_SECRET = "GOCSPX-test-youtube-oauth-secret-value";
+const TEST_YOUTUBE_LOOPBACK = "http://127.0.0.1:4012";
+
 const VALID_API_ENV = {
   INFLUX_ENV: "development",
   INFLUX_API_INTERNAL_SECRET_WEB: WEB_SECRET,
@@ -178,6 +188,15 @@ describe("api configuration", () => {
         accessKeyId: TEST_R2_ACCESS_KEY_ID,
         secretAccessKey: TEST_R2_SECRET_ACCESS_KEY,
         bucketPrefix: TEST_R2_BUCKET_PREFIX,
+      },
+      social: {
+        tokenEncryptionKeys: null,
+        youtube: {
+          mode: "disabled",
+          oauthClientId: null,
+          oauthClientSecret: null,
+          apiBaseUrl: null,
+        },
       },
     });
   });
@@ -725,6 +744,15 @@ describe("worker configuration", () => {
       probe: null,
       alerting: { onCallRecipients: [] },
       r2: null,
+      social: {
+        tokenEncryptionKeys: null,
+        youtube: {
+          mode: "disabled",
+          oauthClientId: null,
+          oauthClientSecret: null,
+          apiBaseUrl: null,
+        },
+      },
     });
   });
 
@@ -1169,6 +1197,34 @@ const API_DEPLOYED_CASES: readonly DeployedCase[] = [
     { R2_BUCKET_PREFIX: "e2e-" },
     "R2_BUCKET_PREFIX must be influx-staging- or influx-production- in a deployed environment",
   ],
+  [
+    "a loopback YOUTUBE_API_BASE_URL in a deployed environment (D70)",
+    { YOUTUBE_API_BASE_URL: TEST_YOUTUBE_LOOPBACK },
+    "YOUTUBE_API_BASE_URL is refused in a deployed environment (development only)",
+  ],
+  [
+    "a non-loopback YOUTUBE_API_BASE_URL in a deployed environment (D70)",
+    { YOUTUBE_API_BASE_URL: "https://www.googleapis.com" },
+    "YOUTUBE_API_BASE_URL is refused in a deployed environment (development only)",
+  ],
+  [
+    "live YouTube without SOCIAL_TOKEN_ENCRYPTION_KEYS (D70)",
+    {
+      SOCIAL_YOUTUBE_MODE: "live",
+      YOUTUBE_OAUTH_CLIENT_ID: TEST_YOUTUBE_CLIENT_ID,
+      YOUTUBE_OAUTH_CLIENT_SECRET: TEST_YOUTUBE_CLIENT_SECRET,
+    },
+    "SOCIAL_TOKEN_ENCRYPTION_KEYS is required when a social connector is live",
+  ],
+  [
+    "live YouTube without YOUTUBE_OAUTH_CLIENT_SECRET (D70)",
+    {
+      SOCIAL_YOUTUBE_MODE: "live",
+      SOCIAL_TOKEN_ENCRYPTION_KEYS: TEST_SOCIAL_KEYRING,
+      YOUTUBE_OAUTH_CLIENT_ID: TEST_YOUTUBE_CLIENT_ID,
+    },
+    "YOUTUBE_OAUTH_CLIENT_SECRET is required when SOCIAL_YOUTUBE_MODE is live",
+  ],
 ];
 
 const WORKER_DEPLOYED_CASES: readonly DeployedCase[] = [
@@ -1251,6 +1307,20 @@ const WORKER_DEPLOYED_CASES: readonly DeployedCase[] = [
     "a development R2_BUCKET_PREFIX on worker",
     { R2_BUCKET_PREFIX: "local-" },
     "R2_BUCKET_PREFIX must be influx-staging- or influx-production- in a deployed environment",
+  ],
+  [
+    "a loopback YOUTUBE_API_BASE_URL on worker in a deployed environment (D70)",
+    { YOUTUBE_API_BASE_URL: TEST_YOUTUBE_LOOPBACK },
+    "YOUTUBE_API_BASE_URL is refused in a deployed environment (development only)",
+  ],
+  [
+    "live YouTube without SOCIAL_TOKEN_ENCRYPTION_KEYS on worker (D70)",
+    {
+      SOCIAL_YOUTUBE_MODE: "live",
+      YOUTUBE_OAUTH_CLIENT_ID: TEST_YOUTUBE_CLIENT_ID,
+      YOUTUBE_OAUTH_CLIENT_SECRET: TEST_YOUTUBE_CLIENT_SECRET,
+    },
+    "SOCIAL_TOKEN_ENCRYPTION_KEYS is required when a social connector is live",
   ],
 ];
 
@@ -1742,5 +1812,306 @@ describe("R2A-T4: Cloudflare R2 configuration (23 §3.3, §5.1, T17, RG148)", ()
     expect(issues).not.toContain(secret);
     expect(issues).not.toContain(keyId);
     expect(issues).not.toContain("evil.example");
+  });
+});
+
+describe("SAA-T4: Social APIs configuration (02 §4.3, D70, T11)", () => {
+  const LIVE_SOCIAL_ENV = {
+    SOCIAL_YOUTUBE_MODE: "live",
+    SOCIAL_TOKEN_ENCRYPTION_KEYS: TEST_SOCIAL_KEYRING,
+    YOUTUBE_OAUTH_CLIENT_ID: TEST_YOUTUBE_CLIENT_ID,
+    YOUTUBE_OAUTH_CLIENT_SECRET: TEST_YOUTUBE_CLIENT_SECRET,
+  } as const;
+
+  it("accepts live YouTube in development with multi-kid keyring, credentials and loopback URL", () => {
+    const api = loadApiConfig({
+      ...VALID_API_ENV,
+      ...LIVE_SOCIAL_ENV,
+      YOUTUBE_API_BASE_URL: `${TEST_YOUTUBE_LOOPBACK}/`,
+    });
+    const worker = loadWorkerConfig({
+      ...VALID_WORKER_ENV,
+      ...LIVE_SOCIAL_ENV,
+      YOUTUBE_API_BASE_URL: "http://localhost:4012",
+    });
+
+    expect(api.social.youtube).toEqual({
+      mode: "live",
+      oauthClientId: TEST_YOUTUBE_CLIENT_ID,
+      oauthClientSecret: TEST_YOUTUBE_CLIENT_SECRET,
+      apiBaseUrl: TEST_YOUTUBE_LOOPBACK,
+    });
+    expect(api.social.tokenEncryptionKeys?.activeKeyVersion).toBe(2);
+    expect([...(api.social.tokenEncryptionKeys?.keys.keys() ?? [])]).toEqual([
+      2, 1,
+    ]);
+    expect(
+      api.social.tokenEncryptionKeys?.keys
+        .get(1)
+        ?.equals(TEST_SOCIAL_KEY_V1_BYTES),
+    ).toBe(true);
+    expect(
+      api.social.tokenEncryptionKeys?.keys
+        .get(2)
+        ?.equals(TEST_SOCIAL_KEY_V2_BYTES),
+    ).toBe(true);
+    expect(worker.social.youtube).toEqual({
+      mode: "live",
+      oauthClientId: TEST_YOUTUBE_CLIENT_ID,
+      oauthClientSecret: TEST_YOUTUBE_CLIENT_SECRET,
+      apiBaseUrl: "http://localhost:4012",
+    });
+    expect(worker.social.tokenEncryptionKeys?.activeKeyVersion).toBe(2);
+  });
+
+  it("allows disabled YouTube with loopback in development and live YouTube without base override in deployed", () => {
+    const devDisabledWithLoopback = loadApiConfig({
+      ...VALID_API_ENV,
+      SOCIAL_YOUTUBE_MODE: "disabled",
+      YOUTUBE_API_BASE_URL: "http://[::1]:4012",
+    });
+    expect(devDisabledWithLoopback.social.youtube).toEqual({
+      mode: "disabled",
+      oauthClientId: null,
+      oauthClientSecret: null,
+      apiBaseUrl: "http://[::1]:4012",
+    });
+
+    for (const environment of DEPLOYED) {
+      const api = loadApiConfig({
+        ...deployedApiEnv(environment),
+        ...LIVE_SOCIAL_ENV,
+      });
+      const worker = loadWorkerConfig({
+        ...deployedWorkerEnv(environment),
+        ...LIVE_SOCIAL_ENV,
+      });
+      expect(api.social.youtube.mode).toBe("live");
+      expect(api.social.youtube.apiBaseUrl).toBeNull();
+      expect(worker.social.youtube.mode).toBe("live");
+      expect(worker.social.youtube.apiBaseUrl).toBeNull();
+    }
+  });
+
+  it.each<[string, Environment, string]>([
+    [
+      "an unknown SOCIAL_YOUTUBE_MODE",
+      { ...VALID_API_ENV, SOCIAL_YOUTUBE_MODE: "redirect" },
+      "SOCIAL_YOUTUBE_MODE must be disabled or live",
+    ],
+    [
+      "live YouTube without SOCIAL_TOKEN_ENCRYPTION_KEYS",
+      {
+        ...VALID_API_ENV,
+        SOCIAL_YOUTUBE_MODE: "live",
+        YOUTUBE_OAUTH_CLIENT_ID: TEST_YOUTUBE_CLIENT_ID,
+        YOUTUBE_OAUTH_CLIENT_SECRET: TEST_YOUTUBE_CLIENT_SECRET,
+      },
+      "SOCIAL_TOKEN_ENCRYPTION_KEYS is required when a social connector is live",
+    ],
+    [
+      "live YouTube without YOUTUBE_OAUTH_CLIENT_ID",
+      {
+        ...VALID_API_ENV,
+        SOCIAL_YOUTUBE_MODE: "live",
+        SOCIAL_TOKEN_ENCRYPTION_KEYS: TEST_SOCIAL_KEYRING,
+        YOUTUBE_OAUTH_CLIENT_SECRET: TEST_YOUTUBE_CLIENT_SECRET,
+      },
+      "YOUTUBE_OAUTH_CLIENT_ID is required when SOCIAL_YOUTUBE_MODE is live",
+    ],
+    [
+      "live YouTube without YOUTUBE_OAUTH_CLIENT_SECRET",
+      {
+        ...VALID_API_ENV,
+        SOCIAL_YOUTUBE_MODE: "live",
+        SOCIAL_TOKEN_ENCRYPTION_KEYS: TEST_SOCIAL_KEYRING,
+        YOUTUBE_OAUTH_CLIENT_ID: TEST_YOUTUBE_CLIENT_ID,
+      },
+      "YOUTUBE_OAUTH_CLIENT_SECRET is required when SOCIAL_YOUTUBE_MODE is live",
+    ],
+    [
+      "SOCIAL_TOKEN_ENCRYPTION_KEYS shorter than 32 bytes (even when disabled)",
+      {
+        ...VALID_API_ENV,
+        SOCIAL_TOKEN_ENCRYPTION_KEYS: `v1:${Buffer.alloc(16, 0xaa).toString("base64")}`,
+      },
+      "SOCIAL_TOKEN_ENCRYPTION_KEYS Encryption key v1 must decode to exactly 32 bytes",
+    ],
+    [
+      "SOCIAL_TOKEN_ENCRYPTION_KEYS containing CHANGE_ME in lower case",
+      {
+        ...VALID_API_ENV,
+        SOCIAL_TOKEN_ENCRYPTION_KEYS: "v1:change_me_placeholder_01234567",
+      },
+      "SOCIAL_TOKEN_ENCRYPTION_KEYS Encryption keyring must not contain the CHANGE_ME placeholder",
+    ],
+    [
+      "SOCIAL_TOKEN_ENCRYPTION_KEYS with duplicate kid",
+      {
+        ...VALID_API_ENV,
+        SOCIAL_TOKEN_ENCRYPTION_KEYS: `v1:${TEST_SOCIAL_KEY_V1_B64},v1:${TEST_SOCIAL_KEY_V2_B64}`,
+      },
+      "SOCIAL_TOKEN_ENCRYPTION_KEYS Duplicate encryption key version v1",
+    ],
+    [
+      "YOUTUBE_OAUTH_CLIENT_ID holding CHANGE_ME",
+      {
+        ...VALID_API_ENV,
+        ...LIVE_SOCIAL_ENV,
+        YOUTUBE_OAUTH_CLIENT_ID: "change_me_youtube_client_id",
+      },
+      "YOUTUBE_OAUTH_CLIENT_ID must not contain the CHANGE_ME placeholder",
+    ],
+    [
+      "YOUTUBE_OAUTH_CLIENT_SECRET holding CHANGE_ME",
+      {
+        ...VALID_API_ENV,
+        ...LIVE_SOCIAL_ENV,
+        YOUTUBE_OAUTH_CLIENT_SECRET: "Change_Me_youtube_client_secret",
+      },
+      "YOUTUBE_OAUTH_CLIENT_SECRET must not contain the CHANGE_ME placeholder",
+    ],
+    [
+      "YOUTUBE_OAUTH_CLIENT_SECRET equal to YOUTUBE_OAUTH_CLIENT_ID",
+      {
+        ...VALID_API_ENV,
+        ...LIVE_SOCIAL_ENV,
+        YOUTUBE_OAUTH_CLIENT_ID: "identical-oauth-value",
+        YOUTUBE_OAUTH_CLIENT_SECRET: "identical-oauth-value",
+      },
+      "YOUTUBE_OAUTH_CLIENT_SECRET must differ from YOUTUBE_OAUTH_CLIENT_ID",
+    ],
+    [
+      "YOUTUBE_OAUTH_CLIENT_SECRET reused from AUTH_TOKEN_SIGNING_SECRET",
+      {
+        ...VALID_API_ENV,
+        ...LIVE_SOCIAL_ENV,
+        YOUTUBE_OAUTH_CLIENT_SECRET: TOKEN_SIGNING_SECRET,
+      },
+      "YOUTUBE_OAUTH_CLIENT_SECRET must differ from every other secret of the process",
+    ],
+    [
+      "SOCIAL_TOKEN_ENCRYPTION_KEYS reusing R2_SECRET_ACCESS_KEY (base64)",
+      {
+        ...VALID_API_ENV,
+        ...LIVE_SOCIAL_ENV,
+        R2_SECRET_ACCESS_KEY: TEST_SOCIAL_KEY_V1_B64,
+      },
+      "SOCIAL_TOKEN_ENCRYPTION_KEYS must differ from every other secret of the process",
+    ],
+    [
+      "SOCIAL_TOKEN_ENCRYPTION_KEYS reusing raw 32-byte UTF-8 AUTH_TOKEN_SIGNING_SECRET",
+      {
+        ...VALID_API_ENV,
+        ...LIVE_SOCIAL_ENV,
+        AUTH_TOKEN_SIGNING_SECRET: "0123456789abcdef0123456789abcdef",
+        SOCIAL_TOKEN_ENCRYPTION_KEYS: `v1:${Buffer.from("0123456789abcdef0123456789abcdef", "utf8").toString("base64")}`,
+      },
+      "SOCIAL_TOKEN_ENCRYPTION_KEYS must differ from every other secret of the process",
+    ],
+    [
+      "a non-loopback YOUTUBE_API_BASE_URL in development (16 RG148)",
+      {
+        ...VALID_API_ENV,
+        ...LIVE_SOCIAL_ENV,
+        YOUTUBE_API_BASE_URL: "https://www.googleapis.com",
+      },
+      "YOUTUBE_API_BASE_URL must be an http:// loopback origin in development (16 RG148)",
+    ],
+    [
+      "a YOUTUBE_API_BASE_URL with path or https loopback in development",
+      {
+        ...VALID_API_ENV,
+        YOUTUBE_API_BASE_URL: "http://127.0.0.1:4012/youtube/v3",
+      },
+      "YOUTUBE_API_BASE_URL must be an origin without path, query or credentials",
+    ],
+    [
+      "an https loopback YOUTUBE_API_BASE_URL in development",
+      {
+        ...VALID_API_ENV,
+        YOUTUBE_API_BASE_URL: "https://127.0.0.1:4012",
+      },
+      "YOUTUBE_API_BASE_URL must be an http:// loopback origin in development (16 RG148)",
+    ],
+  ])("api refuses %s", (_case, env, issue) => {
+    expect(refusal(() => loadApiConfig(env))).toContain(issue);
+  });
+
+  it.each<[string, Environment, string]>([
+    [
+      "live YouTube without SOCIAL_TOKEN_ENCRYPTION_KEYS",
+      {
+        ...VALID_WORKER_ENV,
+        SOCIAL_YOUTUBE_MODE: "live",
+        YOUTUBE_OAUTH_CLIENT_ID: TEST_YOUTUBE_CLIENT_ID,
+        YOUTUBE_OAUTH_CLIENT_SECRET: TEST_YOUTUBE_CLIENT_SECRET,
+      },
+      "SOCIAL_TOKEN_ENCRYPTION_KEYS is required when a social connector is live",
+    ],
+    [
+      "YOUTUBE_OAUTH_CLIENT_SECRET equal to APOLLO_API_KEY",
+      {
+        ...VALID_WORKER_ENV,
+        ...LIVE_SOCIAL_ENV,
+        APOLLO_API_KEY: TEST_YOUTUBE_CLIENT_SECRET,
+      },
+      "YOUTUBE_OAUTH_CLIENT_SECRET must differ from every other secret of the process",
+    ],
+    [
+      "SOCIAL_TOKEN_ENCRYPTION_KEYS reusing R2_SECRET_ACCESS_KEY",
+      {
+        ...VALID_WORKER_ENV,
+        ...LIVE_SOCIAL_ENV,
+        R2_ENDPOINT: TEST_R2_ENDPOINT,
+        R2_ACCESS_KEY_ID: "worker-r2-access-key",
+        R2_SECRET_ACCESS_KEY: TEST_SOCIAL_KEY_V2_B64,
+        R2_BUCKET_PREFIX: "local-",
+      },
+      "SOCIAL_TOKEN_ENCRYPTION_KEYS must differ from every other secret of the process",
+    ],
+    [
+      "a non-loopback YOUTUBE_API_BASE_URL in development",
+      {
+        ...VALID_WORKER_ENV,
+        YOUTUBE_API_BASE_URL: "https://evil.example",
+      },
+      "YOUTUBE_API_BASE_URL must be an http:// loopback origin in development (16 RG148)",
+    ],
+  ])("worker refuses %s", (_case, env, issue) => {
+    expect(refusal(() => loadWorkerConfig(env))).toContain(issue);
+  });
+
+  it("never quotes social keyring or OAuth secret values in refusal messages or JSON serialization", () => {
+    const clientSecret = "super-secret-youtube-oauth-never-shown";
+    const keyBytes = Buffer.alloc(32, 0x5a);
+    const keyB64 = keyBytes.toString("base64");
+    const keyringValue = `v1:${keyB64}`;
+
+    const config = loadApiConfig({
+      ...VALID_API_ENV,
+      ...LIVE_SOCIAL_ENV,
+      SOCIAL_TOKEN_ENCRYPTION_KEYS: keyringValue,
+      YOUTUBE_OAUTH_CLIENT_SECRET: clientSecret,
+    });
+    expect(JSON.stringify(config.social.tokenEncryptionKeys)).not.toContain(
+      keyB64,
+    );
+
+    const issues = refusal(() =>
+      loadApiConfig({
+        ...VALID_API_ENV,
+        SOCIAL_YOUTUBE_MODE: "live",
+        SOCIAL_TOKEN_ENCRYPTION_KEYS: `v1:${keyB64.slice(0, 20)}`,
+        YOUTUBE_OAUTH_CLIENT_ID: TEST_YOUTUBE_CLIENT_ID,
+        YOUTUBE_OAUTH_CLIENT_SECRET: clientSecret,
+        AUTH_TOKEN_SIGNING_SECRET: clientSecret,
+        YOUTUBE_API_BASE_URL: "https://evil-youtube.example/v3",
+      }),
+    ).join(" ");
+
+    expect(issues).not.toContain(keyB64.slice(0, 20));
+    expect(issues).not.toContain(clientSecret);
+    expect(issues).not.toContain("evil-youtube.example");
   });
 });

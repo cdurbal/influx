@@ -79,6 +79,17 @@ const REDACTED_KEYS: readonly string[] = [
   "clientUserAgent",
   "userAgentSummary",
   "user_agent_summary",
+  // Social APIs OAuth & PKCE secrets (02 §4, SAA-04, 18 T13): never logged at any level.
+  "idToken",
+  "id_token",
+  "clientSecret",
+  "client_secret",
+  "codeVerifier",
+  "code_verifier",
+  "pkceVerifier",
+  "pkce_verifier",
+  "oauthState",
+  "oauth_state",
 ];
 
 /** A key three objects deep (`{ a: { b: { c: { email } } } }`) is still censored (18 T13.6). */

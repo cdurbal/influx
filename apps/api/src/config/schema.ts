@@ -2,6 +2,11 @@
 // Pure module: it never reads process.env (src/config/index.ts does). A variable enters these
 // schemas in the commit that reads it (J1-D, point 1).
 import * as z from "zod";
+import {
+  parseTokenEncryptionKeys,
+  TokenCipherConfigError,
+  type TokenEncryptionKeyring,
+} from "../platform/token-cipher.ts";
 
 /**
  * `02` §12.4 (D70): `development` is the local stack, the CI, the tests and their helpers;
@@ -998,6 +1003,300 @@ function requiredR2ConfigOf(env: R2ParsedEnv): R2Config {
   return config;
 }
 
+/**
+ * Social APIs & OAuth configuration (docs/social-apis/02-architecture-socle-et-connecteurs.md
+ * §4.1, §4.3; SAA-04). Shared by api (OAuth start/callback/revoke) and worker (token refresh,
+ * sync). Each connector mode acts as an environment kill-switch (`disabled | live`); when live,
+ * the keyring and OAuth credentials are required.
+ */
+export const SOCIAL_CONNECTOR_MODES = ["disabled", "live"] as const;
+export type SocialConnectorMode = (typeof SOCIAL_CONNECTOR_MODES)[number];
+
+export const SOCIAL_VARIABLES = [
+  "SOCIAL_YOUTUBE_MODE",
+  "SOCIAL_TOKEN_ENCRYPTION_KEYS",
+  "YOUTUBE_OAUTH_CLIENT_ID",
+  "YOUTUBE_OAUTH_CLIENT_SECRET",
+  "YOUTUBE_API_BASE_URL",
+] as const;
+export type SocialVariable = (typeof SOCIAL_VARIABLES)[number];
+
+export type SocialYoutubeConfig = {
+  mode: SocialConnectorMode;
+  oauthClientId: string | null;
+  oauthClientSecret: string | null;
+  /** Loopback override in development only; null means official Google endpoints. */
+  apiBaseUrl: string | null;
+};
+
+export type SocialConfig = {
+  tokenEncryptionKeys: TokenEncryptionKeyring | null;
+  youtube: SocialYoutubeConfig;
+};
+
+type ParsedSocialKeyring = {
+  source: string;
+  keyring: TokenEncryptionKeyring;
+};
+
+type ParsedYoutubeApiBaseUrl = {
+  origin: string;
+  protocol: string;
+  hostname: string;
+};
+
+const socialTokenEncryptionKeys = z.preprocess(
+  emptyAsAbsent,
+  z
+    .string({ error: "must be a string" })
+    .transform((value, context): ParsedSocialKeyring => {
+      try {
+        return { source: value, keyring: parseTokenEncryptionKeys(value) };
+      } catch (error) {
+        context.addIssue({
+          code: "custom",
+          message:
+            error instanceof TokenCipherConfigError
+              ? error.message
+              : "is invalid",
+        });
+        return z.NEVER;
+      }
+    })
+    .optional(),
+);
+
+const youtubeApiBaseUrl = z.preprocess(
+  emptyAsAbsent,
+  z
+    .string({ error: "must be a string" })
+    .transform((value, context): ParsedYoutubeApiBaseUrl => {
+      let url: URL;
+      try {
+        url = new URL(value);
+      } catch {
+        context.addIssue({
+          code: "custom",
+          message: "must be an http:// origin",
+        });
+        return z.NEVER;
+      }
+      const isOriginOnly =
+        (url.protocol === "http:" || url.protocol === "https:") &&
+        url.username === "" &&
+        url.password === "" &&
+        url.pathname === "/" &&
+        url.search === "" &&
+        url.hash === "";
+      if (!isOriginOnly) {
+        context.addIssue({
+          code: "custom",
+          message: "must be an origin without path, query or credentials",
+        });
+        return z.NEVER;
+      }
+      return {
+        origin: url.origin,
+        protocol: url.protocol,
+        hostname: url.hostname,
+      };
+    })
+    .optional(),
+);
+
+const socialEnvShape = {
+  SOCIAL_YOUTUBE_MODE: z.preprocess(
+    emptyAsAbsent,
+    z
+      .enum(SOCIAL_CONNECTOR_MODES, { error: "must be disabled or live" })
+      .default("disabled"),
+  ),
+  SOCIAL_TOKEN_ENCRYPTION_KEYS: socialTokenEncryptionKeys,
+  YOUTUBE_OAUTH_CLIENT_ID: optionalText,
+  YOUTUBE_OAUTH_CLIENT_SECRET: optionalText,
+  YOUTUBE_API_BASE_URL: youtubeApiBaseUrl,
+};
+
+type SocialParsedEnv = {
+  INFLUX_ENV: InfluxEnvironment;
+  SOCIAL_YOUTUBE_MODE: SocialConnectorMode;
+  SOCIAL_TOKEN_ENCRYPTION_KEYS?: ParsedSocialKeyring | undefined;
+  YOUTUBE_OAUTH_CLIENT_ID?: string | undefined;
+  YOUTUBE_OAUTH_CLIENT_SECRET?: string | undefined;
+  YOUTUBE_API_BASE_URL?: ParsedYoutubeApiBaseUrl | undefined;
+};
+
+function socialKeyringSecretCandidates(
+  parsed: ParsedSocialKeyring | undefined,
+): string[] {
+  if (parsed === undefined) {
+    return [];
+  }
+  return [
+    parsed.source,
+    ...[...parsed.keyring.keys.values()].map((key) => key.toString("base64")),
+  ];
+}
+
+function secretMatchesSocialKeyring(
+  parsed: ParsedSocialKeyring,
+  candidateSecret: string,
+): boolean {
+  if (candidateSecret === parsed.source) {
+    return true;
+  }
+  const candidateBytes = Buffer.from(candidateSecret, "utf8");
+  for (const keyBuffer of parsed.keyring.keys.values()) {
+    if (
+      candidateSecret === keyBuffer.toString("base64") ||
+      (candidateBytes.byteLength === keyBuffer.byteLength &&
+        candidateBytes.equals(keyBuffer))
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function checkSocialConfig(
+  env: SocialParsedEnv,
+  otherSecrets: readonly (string | undefined)[],
+  context: z.RefinementCtx,
+): void {
+  const isDeployed = isDeployedEnvironment(env.INFLUX_ENV);
+  const youtubeLive = env.SOCIAL_YOUTUBE_MODE === "live";
+
+  if (youtubeLive && env.SOCIAL_TOKEN_ENCRYPTION_KEYS === undefined) {
+    context.addIssue({
+      code: "custom",
+      path: ["SOCIAL_TOKEN_ENCRYPTION_KEYS"],
+      message: "is required when a social connector is live",
+    });
+  }
+
+  if (youtubeLive) {
+    if (env.YOUTUBE_OAUTH_CLIENT_ID === undefined) {
+      context.addIssue({
+        code: "custom",
+        path: ["YOUTUBE_OAUTH_CLIENT_ID"],
+        message: "is required when SOCIAL_YOUTUBE_MODE is live",
+      });
+    }
+    if (env.YOUTUBE_OAUTH_CLIENT_SECRET === undefined) {
+      context.addIssue({
+        code: "custom",
+        path: ["YOUTUBE_OAUTH_CLIENT_SECRET"],
+        message: "is required when SOCIAL_YOUTUBE_MODE is live",
+      });
+    }
+  }
+
+  if (env.YOUTUBE_OAUTH_CLIENT_ID !== undefined) {
+    if (env.YOUTUBE_OAUTH_CLIENT_ID.trim() === "") {
+      context.addIssue({
+        code: "custom",
+        path: ["YOUTUBE_OAUTH_CLIENT_ID"],
+        message: "must not be empty",
+      });
+    } else if (holdsPlaceholder(env.YOUTUBE_OAUTH_CLIENT_ID)) {
+      context.addIssue({
+        code: "custom",
+        path: ["YOUTUBE_OAUTH_CLIENT_ID"],
+        message: `must not contain the ${PLACEHOLDER} placeholder`,
+      });
+    }
+  }
+
+  if (env.YOUTUBE_OAUTH_CLIENT_SECRET !== undefined) {
+    if (env.YOUTUBE_OAUTH_CLIENT_SECRET.trim() === "") {
+      context.addIssue({
+        code: "custom",
+        path: ["YOUTUBE_OAUTH_CLIENT_SECRET"],
+        message: "must not be empty",
+      });
+    } else if (holdsPlaceholder(env.YOUTUBE_OAUTH_CLIENT_SECRET)) {
+      context.addIssue({
+        code: "custom",
+        path: ["YOUTUBE_OAUTH_CLIENT_SECRET"],
+        message: `must not contain the ${PLACEHOLDER} placeholder`,
+      });
+    }
+    if (
+      env.YOUTUBE_OAUTH_CLIENT_ID !== undefined &&
+      env.YOUTUBE_OAUTH_CLIENT_SECRET === env.YOUTUBE_OAUTH_CLIENT_ID
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["YOUTUBE_OAUTH_CLIENT_SECRET"],
+        message: "must differ from YOUTUBE_OAUTH_CLIENT_ID",
+      });
+    }
+    const conflictsWithKeyring =
+      env.SOCIAL_TOKEN_ENCRYPTION_KEYS !== undefined &&
+      secretMatchesSocialKeyring(
+        env.SOCIAL_TOKEN_ENCRYPTION_KEYS,
+        env.YOUTUBE_OAUTH_CLIENT_SECRET,
+      );
+    if (
+      conflictsWithKeyring ||
+      otherSecrets.includes(env.YOUTUBE_OAUTH_CLIENT_SECRET)
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["YOUTUBE_OAUTH_CLIENT_SECRET"],
+        message: "must differ from every other secret of the process",
+      });
+    }
+  }
+
+  if (env.SOCIAL_TOKEN_ENCRYPTION_KEYS !== undefined) {
+    const parsedKeyring = env.SOCIAL_TOKEN_ENCRYPTION_KEYS;
+    const allOtherSecrets = [...otherSecrets, env.YOUTUBE_OAUTH_CLIENT_SECRET];
+    const reused = allOtherSecrets.some(
+      (other) =>
+        other !== undefined && secretMatchesSocialKeyring(parsedKeyring, other),
+    );
+    if (reused) {
+      context.addIssue({
+        code: "custom",
+        path: ["SOCIAL_TOKEN_ENCRYPTION_KEYS"],
+        message: "must differ from every other secret of the process",
+      });
+    }
+  }
+
+  if (env.YOUTUBE_API_BASE_URL !== undefined) {
+    if (isDeployed) {
+      context.addIssue({
+        code: "custom",
+        path: ["YOUTUBE_API_BASE_URL"],
+        message: "is refused in a deployed environment (development only)",
+      });
+    } else if (
+      env.YOUTUBE_API_BASE_URL.protocol !== "http:" ||
+      !LOOPBACK_HOSTS.has(env.YOUTUBE_API_BASE_URL.hostname)
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["YOUTUBE_API_BASE_URL"],
+        message: "must be an http:// loopback origin in development (16 RG148)",
+      });
+    }
+  }
+}
+
+function socialConfigOf(env: SocialParsedEnv): SocialConfig {
+  return {
+    tokenEncryptionKeys: env.SOCIAL_TOKEN_ENCRYPTION_KEYS?.keyring ?? null,
+    youtube: {
+      mode: env.SOCIAL_YOUTUBE_MODE,
+      oauthClientId: env.YOUTUBE_OAUTH_CLIENT_ID ?? null,
+      oauthClientSecret: env.YOUTUBE_OAUTH_CLIENT_SECRET ?? null,
+      apiBaseUrl: env.YOUTUBE_API_BASE_URL?.origin ?? null,
+    },
+  };
+}
+
 export type BaseConfig = {
   environment: InfluxEnvironment;
   /** Deployed commit, written in every log line (D60). */
@@ -1093,6 +1392,8 @@ export type ApiConfig = BaseConfig & {
   alerting: AlertingConfig;
   /** Cloudflare R2 object storage configuration (D90, 23 §5.1). */
   r2: R2Config;
+  /** Social APIs OAuth & token encryption configuration (02 §4.1, §4.3; SAA-04). */
+  social: SocialConfig;
 };
 
 /** D68: the sub-keys of leads.sync_settings.brevo_list_ids, as given. */
@@ -1186,6 +1487,8 @@ export type WorkerConfig = BaseConfig & {
   alerting: AlertingConfig;
   /** Cloudflare R2 object storage configuration (D90, 23 §5.1); null when unset in development. */
   r2: R2Config | null;
+  /** Social APIs OAuth & token encryption configuration (02 §4.1, §4.3; SAA-04). */
+  social: SocialConfig;
 };
 
 export const apiEnvSchema = z
@@ -1209,6 +1512,7 @@ export const apiEnvSchema = z
     SUPABASE_URL: supabaseUrl,
     SUPABASE_SECRET_KEY: supabaseSecretKey,
     ...r2EnvShape,
+    ...socialEnvShape,
     ...brevoTransportShape,
     ...brevoWebhookShape,
     ...databaseEnvShape,
@@ -1229,6 +1533,8 @@ export const apiEnvSchema = z
         env.SUPABASE_SECRET_KEY,
         env.BREVO_API_KEY,
         env.R2_SECRET_ACCESS_KEY,
+        env.YOUTUBE_OAUTH_CLIENT_SECRET,
+        ...socialKeyringSecretCandidates(env.SOCIAL_TOKEN_ENCRYPTION_KEYS),
       ],
       context,
     );
@@ -1247,8 +1553,27 @@ export const apiEnvSchema = z
           env.BREVO_WEBHOOK_PATH_TOKEN_PREVIOUS,
           env.BREVO_WEBHOOK_SECRET_CURRENT,
           env.BREVO_WEBHOOK_SECRET_PREVIOUS,
+          env.YOUTUBE_OAUTH_CLIENT_SECRET,
+          ...socialKeyringSecretCandidates(env.SOCIAL_TOKEN_ENCRYPTION_KEYS),
         ],
       },
+      context,
+    );
+    checkSocialConfig(
+      env,
+      [
+        env.INFLUX_API_INTERNAL_SECRET_WEB,
+        env.INFLUX_API_INTERNAL_SECRET_BACKOFFICE,
+        env.AUTH_THROTTLE_PEPPER,
+        env.AUTH_TOKEN_SIGNING_SECRET,
+        env.SUPABASE_SECRET_KEY,
+        env.BREVO_API_KEY,
+        env.BREVO_WEBHOOK_PATH_TOKEN_CURRENT,
+        env.BREVO_WEBHOOK_PATH_TOKEN_PREVIOUS,
+        env.BREVO_WEBHOOK_SECRET_CURRENT,
+        env.BREVO_WEBHOOK_SECRET_PREVIOUS,
+        env.R2_SECRET_ACCESS_KEY,
+      ],
       context,
     );
     if (
@@ -1356,6 +1681,7 @@ export const apiEnvSchema = z
     },
     alerting: alertingOf(env),
     r2: requiredR2ConfigOf(env),
+    social: socialConfigOf(env),
   }));
 
 function presentValues(...values: (string | undefined)[]): string[] {
@@ -1492,6 +1818,7 @@ export const workerEnvSchema = z
       supabaseSecretKey.optional(),
     ),
     ...r2EnvShape,
+    ...socialEnvShape,
     // Read only to be refused on Railway: the webhook secrets are the api service's alone.
     ...brevoWebhookShape,
     ...databaseEnvShape,
@@ -1620,8 +1947,20 @@ export const workerEnvSchema = z
           env.SUPABASE_SECRET_KEY,
           env.BREVO_API_KEY,
           env.APOLLO_API_KEY,
+          env.YOUTUBE_OAUTH_CLIENT_SECRET,
+          ...socialKeyringSecretCandidates(env.SOCIAL_TOKEN_ENCRYPTION_KEYS),
         ],
       },
+      context,
+    );
+    checkSocialConfig(
+      env,
+      [
+        env.SUPABASE_SECRET_KEY,
+        env.BREVO_API_KEY,
+        env.APOLLO_API_KEY,
+        env.R2_SECRET_ACCESS_KEY,
+      ],
       context,
     );
   })
@@ -1678,6 +2017,7 @@ export const workerEnvSchema = z
         : null,
     alerting: alertingOf(env),
     r2: r2ConfigOf(env),
+    social: socialConfigOf(env),
   }));
 
 /** Refusal to start. Its message names variables and rules, never a value. */
