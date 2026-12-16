@@ -369,6 +369,10 @@ export function useClaimedEntry<
     const readyView = ready.view;
     const mode = rules.modeOf(readyView);
     function onKey(event: KeyboardEvent) {
+      // behind an open dialog no key reaches the entry, ‹Échap› is the dialog's own (as on the lists)
+      if (document.querySelector("dialog[open]") !== null) {
+        return;
+      }
       const target = event.target instanceof HTMLElement ? event.target : null;
       const facts = {
         key: event.key,

@@ -718,6 +718,7 @@ test("L2C-17, E05.1-T01, E05.1-T02, RUJ-T3: opening takes the entry, publishing 
     dueInMinutes: EARLY + 1000,
   });
   const logoRead = await serveLogo(page);
+  const firstCalls = watchClaimCalls(page, first.entryId);
   const nextCalls = watchClaimCalls(page, second.entryId);
 
   // from the list: the link opens the entry, which takes it in charge and says so
@@ -763,6 +764,18 @@ test("L2C-17, E05.1-T01, E05.1-T02, RUJ-T3: opening takes the entry, publishing 
     page.getByRole("heading", { name: r.decision.publishTitle }),
   ).toBeVisible();
   expect((await reviewEntryFacts(first.entryId)).state).toBe("open");
+  // RUJ-fix-1: behind the list of the keys no key reaches the entry, and ‹Échap› closes the list alone
+  await page.keyboard.press("?");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("r");
+  await page.keyboard.press("l");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", { name: r.decision.publishTitle }),
+  ).toBeVisible();
+  await expect(page).toHaveURL(entryPage(first.entryId));
+  expect(firstCalls.actions()).toEqual(["open"]);
   await page.keyboard.press("Escape");
   await expect(
     page.getByRole("heading", { name: r.decision.publishTitle }),
