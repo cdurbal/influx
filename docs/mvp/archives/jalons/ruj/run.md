@@ -29,4 +29,16 @@
 | F1 | F1.md | fondateur | — | — | fondateur | fait | 2026-12-16 : « tout accepter » : points 1 à 4 validés ; écarts accordés (`06b` §7 à la clôture) ; dépassement du budget e2e entériné |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | 0 bloquant ; testeur 1 jalon, 1 avant prod., 7 plus tard ; sécurité 0 jalon, 1 avant prod., 4 plus tard, aucun veto ; 79b961b7 (D110) hors RUJ |
 | fix-4 | fix-4.md | fix | sonnet | high | dev-react-node | fait | 78 CA en CI, 3 visuels seuls, 32 non nommés (annexe) ; open fantôme : les neuf files échouent ; E05.6-CA03 à corriger (2 motifs sur 4) |
-| C | cloture.md | cloture | sonnet | medium | — | à faire | |
+| C | cloture.md | cloture | sonnet | medium | — | fait | RUJ clos 2026-12-16 ; e2e 370/370, couples RUJ 2 passes ; réserves : budget, 32 CA, E08.1 ; `79b961b7` sans marqueur I-4 |
+
+## Mesures de clôture (C, 2026-12-16)
+- **`pnpm check`**, pas vert en une passe :
+  1. base locale polluée par les marques des parcours e2e précédents (`maison.example`) : 2 rouges `profiles-brand-decision.test.ts` (4203/4205) ; base locale remise à zéro (`supabase db reset`, `db:role-passwords`) ;
+  2. rejeu complet : format, types, lint, unitaires verts (backoffice 617, web 1636, api 2148, domain 217, contracts 195, test-kit 313) ; base 4204/4205, `t1-anonymisation` T1.6 hors du délai de 60 s ;
+  3. `t1-anonymisation.test.ts` seul : 45/45 ; puis `pnpm build` et `test:artifacts` verts (backoffice 43, web 56).
+- **`pnpm test:e2e`** : 370/370 (14,9 min), planchers tenus (`creator-profile` relevable de 2 à 3).
+- **`E2E_VISUAL=app`** : passe complète 87/88 (`E08.1:fil`, RUG, hors jalon) ; couples `RUJ-T4` seuls : 13/13 à la seconde passe.
+- **Budget e2e** : annexe § Clôture (+27 s corrigés du bruit pour +20 s, entériné à F1).
+- **CI** : `47575f91` verte (run 49822416125) ; `fix-4` (`18f1729e`, titres de tests et `claim-calls`) et la clôture partent au prochain push.
+- **I-4** : `check-security-review.ts f3f5a5f8~1 HEAD` ne signale que `79b961b7` (D110), hors RUJ ; aucune attestation.
+- **Statut des écarts** : `app-deviations-ruj.ts` garde `submitted`, épinglé par la garde `visual-compare.test.ts` ; l'accord fait foi au `06b` §7.

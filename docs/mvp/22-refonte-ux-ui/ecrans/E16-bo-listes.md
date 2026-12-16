@@ -221,4 +221,4 @@ Hors lot : action de masse des visuels ; files du Lot 4 et 5 ; lien « voir les 
 | E16-Q16 | Lien « Profil » des visuels (`onlyProfile`) : la première colonne ouvre l'entrée | filtre par profil perdu | second lien « Ses visuels » au-dessus du lien étiré | product-owner | non |
 
 *Amendé par `RUJ-00` (D109, 2026-12-14)* : E16-Q02 à Q08, Q10, Q11, Q13, Q15 sont répondues par **D109** (`decisions-detail.md` ; détail dans
-`jalons/ruj/`). Une « Proposition » ci-dessus qui s'en écarte ne vaut plus.
+`archives/jalons/ruj/`). Une « Proposition » ci-dessus qui s'en écarte ne vaut plus.

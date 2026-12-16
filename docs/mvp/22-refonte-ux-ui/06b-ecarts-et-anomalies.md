@@ -357,22 +357,18 @@ Un écart à une maquette n'existe qu'inscrit ici, avec l'accord du fondateur.
 | 2026-12-14 | E16.2 et rail : échecs de synchronisation | Lien provisoire vers la vue actuelle d'Inscrits filtrée, avec son rejeu, jusqu'à RUK | F0 5 | Fondateur, F0 de RUJ, 2026-12-14 ; D109 |
 | 2026-12-14 | E04.1 : « Ce n'était pas moi » | Court dialogue de marche à suivre, non dessiné | F0 8 | Fondateur, F0 de RUJ, 2026-12-14 ; D109 |
 | 2026-12-14 | E04.1 : raccourcis | Une lettre aussi pour les rubriques non dessinées | F0 9 | Fondateur, F0 de RUJ, 2026-12-14 ; D109 |
+| 2026-12-16 | E05.1 : historique | Chevron, seul signe qu'il s'ouvre | B §9 | Fondateur, F1 de RUJ, 2026-12-16 (« tout accepter ») |
+| 2026-12-16 | E05.1 : blocs identifiés | Libellés compacts sous 1 280 px ; glyphe ⬥ au lieu de l'œil | B §4, §9 | Fondateur, F1 de RUJ, 2026-12-16 (« tout accepter ») |
+| 2026-12-16 | E05.1 : volet « rendre la main » | Focus sur « Garder la main » | B §9, E05c-Q07 | Fondateur, F1 de RUJ, 2026-12-16 (« tout accepter ») |
+| 2026-12-16 | E05.1 : « À savoir » | Icône alignée au texte | B §9 | Fondateur, F1 de RUJ, 2026-12-16 (« tout accepter ») |
+| 2026-12-16 | E05b.2 : badge « Marque vérifiée » | Pastille sans infobulle | B §7, §9 | Fondateur, F1 de RUJ, 2026-12-16 (« tout accepter ») |
+| 2026-12-16 | E05b.2 : page soumise | Sans retour, faits, campagnes ni encadré | B §9 | Fondateur, F1 de RUJ, 2026-12-16 (« tout accepter ») |
+| 2026-12-16 | Bande, listes | « Camille » et non « Camille D. » ; « Page n » et non « 1 à 20 sur 28 » (données non servies) | `archives/jalons/ruj/annexe.md` | Fondateur, F1 de RUJ, 2026-12-16 (« tout accepter ») |
+| 2026-12-16 | E05.1 : mention des décisions | Phrase de la maquette sans « (D45, D46) » | P, E05-Q14 | Fondateur, F1 de RUJ, 2026-12-16 (« tout accepter ») |
+| 2026-12-16 | Couples N1 à N3 de RUJ (E04.1, E16.1, E16.2, E05.1, E05b.2, E19.1 : 13 couples) | Écarts visuels en 39 causes (`RUJ_CAUSES`, `e2e/visual/app-deviations-ruj.ts`), accordés par cause : F0, donnée non servie, INFLUXX, jumeaux de `ui/` et cadre commun ; `bandOneLine` à 1 024 px | Invariants 1, 3 et 7 de `archives/jalons/ruj-fiche.md` | Fondateur, F1 de RUJ, 2026-12-16 (« tout accepter ») |
 
 ## 8. Écarts prévus par un arbitrage, à soumettre en recette
 
 Choix des arbitres, appliqués au code sur `main` ; **non accordés** : ils passent au §7 avec la réponse du fondateur.
 
-Aucun écart en attente avant RUJ : ceux de RUF (D96) sont accordés au §7 le 2026-12-06 (F1), ceux de RUG (D98) le 2026-12-10 (F1), ceux de RUH (D101) le 2026-12-10 (F0, écarts de forme ; les écarts visuels des couples N1 à N3 passent au §7 à F1).
-
-En attente, jalon RUJ (D109 ; arbitrés, non accordés) :
-
-| Écran, élément | Écart | Arbitrage |
-|---|---|---|
-| E05.1 : historique | Chevron, seul signe qu'il s'ouvre | B §9 |
-| E05.1 : blocs identifiés | Libellés compacts sous 1 280 px ; glyphe ⬥ au lieu de l'œil | B §4, §9 |
-| E05.1 : volet « rendre la main » | Focus sur « Garder la main » | B §9, E05c-Q07 |
-| E05.1 : « À savoir » | Icône alignée au texte | B §9 |
-| E05b.2 : badge « Marque vérifiée » | Pastille sans infobulle | B §7, §9 |
-| E05b.2 : page soumise | Sans retour, faits, campagnes ni encadré | B §9 |
-| Bande, listes | « Camille » et non « Camille D. » ; « Page n » et non « 1 à 20 sur 28 » (données non servies) | `jalons/ruj/annexe.md` |
-| E05.1 : mention des décisions | Phrase de la maquette sans « (D45, D46) » | P, E05-Q14 |
+Aucun écart en attente : ceux de RUF (D96) sont accordés au §7 le 2026-12-06 (F1), ceux de RUG (D98) le 2026-12-10 (F1), ceux de RUH (D101) le 2026-12-10 et à F1, ceux de RUJ (D109) le 2026-12-16 (F1).

@@ -1440,7 +1440,7 @@ neuf décisions
 donnée non servie et contenus ou gestes existants qu'elle ne dessine pas (RU-26). Un doute se pose au fondateur, jamais
 tranché en silence.
 
-**Énoncé** (réponses F0, `jalons/ruj/F0.md`) :
+**Énoncé** (réponses F0, `archives/jalons/ruj/F0.md`) :
 (1) **Colonne** : « Files » dépliée sur le tableau de bord, avec les compteurs, comme la maquette. **D74 amendée pour
 cette seule page.**
 (2) **Hors délai** : rouge et en mots (**D91 confirmée**), écart de couleur assumé avec la maquette.
@@ -1463,7 +1463,7 @@ texte à F1a.
 
 **Règles qui en découlent** : après une décision, l'entrée suivante **ne s'ouvre ni ne se prend seule** (ouvrir =
 prendre en charge, et rien d'autre ne prend) ; un seul cadre de décision et un seul gabarit de liste pour les neuf
-files ; textes réglementaires mot pour mot, clés gelées par `jalons/ruj/modele-secu.md` §1 (RU-30).
+files ; textes réglementaires mot pour mot, clés gelées par `archives/jalons/ruj/modele-secu.md` §1 (RU-30).
 
 **Bornes** : aucune route d'API, aucun champ, aucune migration, aucun droit ; `apps/web/src` et `packages/ui`
 inchangés ; aucune valeur estimée.
@@ -1475,7 +1475,7 @@ fiches (RUK) ; files et téléphone du Lot 4.
 
 **Conséquences** : `15` (RG15, RG17, RG18, RG21, RG24, RG114, RG118) ; `17b` (§1.3, §1.7, §2, §2.2, §2.5, §2.6, §2.7,
 §3.14.e, §4.9, §4.11, §6.3) ; `08` (RG66, CA42) ; `05` (RG97) ; `22-refonte-ux-ui/06a` §5, `06b` §7 et §8, E04, E05,
-E05c, E16 §9 ; détail dans `jalons/ruj/`
+E05c, E16 §9 ; détail dans `archives/jalons/ruj/`
 
 **Échéance** : jalon RUJ, avant la recette F1
 
@@ -1489,7 +1489,7 @@ du principal, sans changer le rendu
 
 **Statut** : **Tranchée le 2026-12-15.**
 
-**Énoncé** (`jalons/ruj/ux-audience-carousel.md`, `matching-audience-carousel.md`, `tech-audience-carousel.md`) :
+**Énoncé** (`archives/jalons/ruj/ux-audience-carousel.md`, `matching-audience-carousel.md`, `tech-audience-carousel.md`) :
 (1) **Écran (B1, fondateur)** : rendu actuel inchangé, flèches gauche et droite dans la tête de la section, plutôt que le
 segmenté C22 de la maquette ; hauteur stable ; tête compensée en jeton pour ne pas grandir ; une seule diapositive :
 aucune flèche, DOM identique.

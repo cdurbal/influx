@@ -215,4 +215,4 @@ Hors lot : demandes de contact et candidatures (Lot 4) ; réattribution, note `n
 | E05-Q17 | Axe : `span[aria-label]` (X10), `.bo-band` (X11) | a11y | texte caché ; `header` | expert-ux | non |
 
 *Amendé par `RUJ-00` (D109, 2026-12-14)* : E05-Q01, Q02, Q06 à Q10, Q14 à Q16 sont répondues par **D109** (`decisions-detail.md` ; détail dans
-`jalons/ruj/`). Une « Proposition » ci-dessus qui s'en écarte ne vaut plus.
+`archives/jalons/ruj/`). Une « Proposition » ci-dessus qui s'en écarte ne vaut plus.

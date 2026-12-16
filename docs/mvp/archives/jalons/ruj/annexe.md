@@ -35,17 +35,17 @@ touchées ; dépassement = arrêt et accord écrit du fondateur **avant** le com
 
 | Commit | Accordé | Déclaré (corps) | Mesuré |
 |---|---|---|---|
-| 01 | +1 s | | |
-| 01b | +5 s | | |
-| 02 | +2 s | | |
-| 03 | +1 s | | |
-| 04 | +1 s | | |
-| X1 | 0 | | |
-| 05 | +3 s | | |
-| 05b | +2 s | | |
-| 06, 07, 08, 08b, 09 | +1 s chacun | | |
-| 10 | 0 | | |
-| **Total** | **+20 s** | | |
+| 01 | +1 s | — | non isolé |
+| 01b | +5 s | — | non isolé |
+| 02 | +2 s | — | non isolé |
+| 03 | +1 s | — | non isolé |
+| 04 | +1 s | — | non isolé |
+| X1 | 0 | — | non isolé |
+| 05 | +3 s | — | non isolé |
+| 05b | +2 s | — | non isolé |
+| 06, 07, 08, 08b, 09 | +1 s chacun | — | non isolé |
+| 10 | 0 | +0 s | non isolé |
+| **Total** | **+20 s** | — | **+27 s** (RUJT-9, ci-dessous) |
 
 ### `CA` restés non nommés (fix-4, repris par la clôture)
 
@@ -94,16 +94,15 @@ partie prouvés : `E05.1-T06` (échec de logo toléré non asserté), `RUJ-T7` (
 `E16.1-T07` (couples visuels sans 768).
 
 ## Critère de fin
-- [ ] **Neuf files traitées de bout en bout dans le cadre unique** (critère de `lot3bis-plan.md`) : RUJ-T7, les specs de
-  file, parcours `staging` de F1.
-- [ ] États dessinés conformes à la maquette : RUJ-T4 à deux passes vertes ; écarts inscrits en `R06b` §7.
-- [ ] F1a et F1 acceptées par le fondateur (note de `run.md`).
-- [ ] Aucun geste perdu : RUJ-T2. Appels inchangés, aucune ouverture sans geste : RUJ-T3.
-- [ ] Diff vide des chemins de l'invariant 3 : `git diff <ouverture>~1..HEAD --stat`.
-- [ ] Droits et données : RUJ-T5, RUJ-T6, RUJ-T1 verts.
-- [ ] Chaque `CA` de E04, E16, E05, E05c, E19.1 nommé par un test, ou listé avec sa raison.
-- [ ] axe 0 ; `pnpm check` et `pnpm test:e2e` verts ; budget e2e tenu ou entériné.
-- [ ] U-P1, U-P2, U-T5, RUCS-5 (part de RUJ) soldés ; revue sans bloquant ni jalon ouvert ; I-4 attesté.
+- [x] **Neuf files traitées de bout en bout dans le cadre unique** : un seul `ClaimedEntryFrame` (RUJ-X1, `claimed-entry-view.test.ts`), specs de file vertes (e2e 370/370), recette `staging` F1 acceptée (« tout accepter »).
+- [x] États dessinés conformes à la maquette : RUJ-T4, 13 couples de RUJ verts à deux passes `E2E_VISUAL=app` ; écarts au `06b` §7.
+- [x] F1a (`29a3aa47`) et F1 (`47575f91`) acceptées par le fondateur.
+- [x] Aucun geste perdu (RUJ-T2) ; appels inchangés, aucune ouverture sans geste (RUJ-T3, `support/claim-calls.ts`) : mêmes passes.
+- [x] Diff vide des chemins de l'invariant 3 pour chaque commit de RUJ (`git show --name-only` sur `f3f5a5f8~1..HEAD`) ; les seuls commits de la plage qui les touchent sont hors jalon : `79b961b7`, `701bc2a5` (D110), `737422d2`, `8f0858b6`.
+- [x] Droits et données : RUJ-T5, RUJ-T6, RUJ-T1 (`frozen-keys.test.ts`) verts.
+- [x] Chaque `CA` nommé par un test, ou listé avec sa raison (ci-dessus).
+- [x] axe 0, `pnpm check` et `pnpm test:e2e` : `pnpm check` vert en plusieurs temps (4205 tests base, § Mesures de clôture de `run.md`), e2e 370/370 en local ; budget e2e dépassé, entériné à F1.
+- [x] U-P1, U-P2, U-T5, RUCS-5 (part de RUJ) soldés ; revue sans bloquant ni jalon ouvert ; I-4 sans objet pour RUJ (S, R), aucune attestation.
 
 ## Écarts, décisions ouvertes, risques
 - **Réponses du fondateur** : `F0.md` (2026-12-14). Reste à relire à F1a : le texte du dialogue « Ce n'était pas moi ».
@@ -159,3 +158,48 @@ Aucun veto, 0 bloquant, 0 jalon ; I-4 sans objet pour RUJ.
 - **RUJS-5** (plus tard) Réponse `BroadcastChannel` lisible par un script de même origine ; CSP à nonce au Lot 6.
 - **Hors grille** (plus tard) `AccountsScreen.tsx` l. 241-244 refait la somme Brevo + Apollo hors de `railCountersOf`.
 - **Hors périmètre, que la clôture de RUJ ne couvre pas** : `79b961b7` (D110, migrations 0350 à 0352 : `GRANT` de colonnes, trois fonctions `SECURITY DEFINER`) sans marqueur `security-reviewed:` ; revue dédiée exigée avant toute release vers `production`.
+
+## Clôture (2026-12-16)
+
+### Budget e2e par spec (RUJT-9)
+Runs CI 49166815433 (359 parcours, 726 s) et 49822416125 (`47575f91`, 366 parcours, 925 s), sommes des durées par test des trois éclats. Bruit : les 34 specs intactes passent de 571 à 701 s (rapport 1,228) ; durées corrigées = durée mesurée / 1,228. « Déclaré » : seul le commit 10 le porte (« — » : non déclaré) ; aucune mesure par ligne (pas de run par commit).
+
+| Spec | Parcours | Brut (s) | Écart corrigé (s) |
+|---|---|---|---|
+| `backoffice-home` | 0 → 4 | 0 → 6,9 | +5,6 |
+| `verification-backoffice` | 3 → 3 | 9,5 → 16,9 | +4,3 |
+| `verification-queues-contest` | 2 → 2 | 2,6 → 7,6 | +3,6 |
+| `backoffice-queue` | 15 → 15 | 27,7 → 38,3 | +3,5 |
+| `campaign-review` | 5 → 5 | 7,2 → 12,3 | +2,8 |
+| `backoffice-brand-page` | 0 → 1 | 0 → 2,9 | +2,4 |
+| `portfolio-queue` | 1 → 1 | 2,6 → 5,4 | +1,8 |
+| `backoffice` | 60 → 61 | 66,6 → 83,9 | +1,7 |
+| `backoffice-team-selection` | 1 → 1 | 3,6 → 5,8 | +1,1 |
+| `creator-queue` | 1 → 1 | 3,0 → 3,9 | +0,2 |
+| `backoffice-ops-screens` | 3 → 3 | 4,5 → 5,0 | -0,4 |
+| **Total des specs de RUJ** | | | **+26,5** |
+
+### Écran, commit, spec (`CA` nommés dans le titre du test)
+| Écran | Commits | Specs et tests qui nomment ses `CA` ou `T` |
+|---|---|---|
+| E04.1 | `7a0a06a8`, `f6615fdc` | `backoffice-home`, `backoffice-queue`, `backoffice` ; `home-view`, `bo-nav`, `bo-nav-ui`, `queue-view-model`, `guards` |
+| E16.1 | `2d08635e`, `4fb05e18` | `backoffice-queue` et les specs de file ; `queue-view-model`, `bo-nav` |
+| E16.2 | `44fead7f` | `backoffice` ; `accounts-view` |
+| E05.1 | `f3a8f274`, `b75e8ee1`, `28c555c4`, `c480bd7d`, `a45be566` | `backoffice-queue` ; `queue-review-view`, `claimed-entry-view`, `guards` |
+| E05b.2 | `9aa6fa3b` | `backoffice-brand-page` |
+| E05.2, E05.4 | `a249f66f` | `creator-queue`, `portfolio-queue` ; `creator-review-view`, `portfolio-review-view` |
+| E05.3, E05.9 | `2bcf2720` | `campaign-review`, `backoffice-team-selection` ; `campaign-review-view` |
+| E05.5, E05.6 | `024a383a`, `a0b20380` | `verification-backoffice` ; `verification-decision-view`, `verification-brand-view` |
+| E05.7, E05.8 | `5cbf1924` | `verification-queues-contest` ; `dispute-decision-view`, `claimed-entry-view` |
+| E19.1 | `58040d4c` | `backoffice` ; `guards` |
+
+Les couples N1 à N3 (`e2e/visual/app.spec.ts`) couvrent E04.1, E16.1, E16.2, E05.1, E05b.2 et E19.1.
+
+### Composants retirés
+`StateCell`, `DueCell`, `LockCell`, `splitOverdue`, `rowNote`, `emptyLine`, `resultsLine`, `OVERDUE_LIST_CLASSES` (03) ; `use-review-entry.ts` (X1) ; `VerificationDecision`, `VerificationReasonPicker` (08b) ; `VerificationReleasePanel`, `ClaimedDecisionParts`, dernières copies du cadre (09).
+
+### Micro-écarts
+`EC-RUJ-P-3` (échecs servis par paires Brevo et Apollo) ; `X1-1` (les touches effacent l'erreur) ; `01b-1` durées en jours dès 24 h, `01b-2` AL21 somme le seul `rate_limited`, `01b-3` « depuis le JJ/MM » après 7 jours, `01b-4` objectif 99 % constant au front, `01b-5` libellé des alertes, `01b-6` phrases raccourcies à la maquette, `01b-7` « Actualiser » garde sa largeur ; `02-1` cellule d'origine sans retour, `02-2` alertes dans le nom du lien, `02-3` pas de croix sur « en retard », `02-4` « Page n » (aucun total), `02-5` gabarit partagé, `02-6` pas de `usePageCrumb`, `02-7` marque de tri retirée ; `03-1` « Ses visuels » près du compte, `03-2` mots de tri, `03-3` alertes dans le nom du lien ; `05-1` seul le premier texte gelé remplacé ; `06-1` badge « Alerte » (fix-2) ; `10-1` prénom dans la bande, `10-2` prénom semé variable du couple, `10-3` export sans appelant gardé.
+
+### RUJS-1, mesure sur `staging`
+Journaux d'`api`, 2026-12-16, 12 h 35 à 15 h 39 UTC, `durationMs` : `overview` p50 485, p95 1 541, max 1 674 (20 appels) ; `attention` p50 1 020, p95 et max 1 783 (5 appels). Échantillon trop petit pour conclure : reporté au `21` §8.

@@ -200,7 +200,7 @@ Dans `E04b-bo-accueil-textes.md`.
 | E04-Q19 | Défauts axe : `.bo-band` hors repère (X11), `aria-label` sur `span` (X10) | a11y | bande en `header` (existant), texte caché à la place de `aria-label` | expert-ux | non |
 
 *Amendé par `RUJ-00` (D109, 2026-12-14)* : E04-Q03, Q09, Q12 à Q17 sont répondues par **D109** (`decisions-detail.md` ; détail dans
-`jalons/ruj/`). Une « Proposition » ci-dessus qui s'en écarte ne vaut plus.
+`archives/jalons/ruj/`). Une « Proposition » ci-dessus qui s'en écarte ne vaut plus.
 
 ## 10. Écrans du périmètre sans maquette
 
