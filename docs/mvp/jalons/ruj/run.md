@@ -22,7 +22,9 @@
 | 08b | 08b.md | commit | sonnet | high | dev-react-node | fait | E05.6 au cadre ; une seule règle de file 4 ; VerificationDecision, VerificationReasonPicker ôtés ; VerificationReleasePanel reste jusqu’à 09 (.7, .8) |
 | 09 | 09.md | commit | sonnet | high | dev-react-node | fait | E05.7, E05.8 au cadre ; décideur en conflit : texte seul, sans dossier ni levée ; dernières copies ôtées, un cadre pour neuf files ; 7 captures |
 | 10 | 10.md | commit | opus | high | dev-react-node | fait | textes, ordre et pilules KEO gardés (TK1) ; h1 20 px ; 404 et erreurs en forme C08 ; bande E19.1 : prénom, « INFLUXX Backoffice », filet ; couple provisoire |
-| U | ux.md | ux | sonnet | high | expert-ux | à faire | 2026-12-16 : 2 changements demandés (touches actives derrière le dialogue « Raccourcis » ; badge « Alerte » absent de E05.1) ; attente fondateur |
+| U | ux.md | ux | sonnet | high | expert-ux | fait | 2026-12-16 : 2 changements demandés, accord fondateur pour les corriger (fix-1, fix-2) sans nouvelle revue UX |
+| fix-1 | fix-1.md | fix | sonnet | high | dev-react-node | à faire | |
+| fix-2 | fix-2.md | fix | sonnet | high | dev-react-node | à faire | |
 | F1 | F1.md | fondateur | — | — | fondateur | à faire | |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | |
