@@ -251,6 +251,14 @@ export function Shell({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * Who is signed in, as the band writes it: the first name of the session (RUD-01, E04-Q07: « Prénom ·
+ * rôle », no initial is served), its address when the account has none.
+ */
+function signedInName(me: BackofficeMeResponse): string {
+  return me.displayName ?? me.email;
+}
+
 /** Bar 1 of the band: the environment, always written, then who is signed in and as what. */
 function EnvironmentBar({ me }: { me: BackofficeMeResponse }) {
   const { environment } = me;
@@ -266,7 +274,7 @@ function EnvironmentBar({ me }: { me: BackofficeMeResponse }) {
           : ` — ${messages.environmentBanner(environment.name, environment.brevoMode)}`}
       </p>
       <p className={IDENTITY_CLASSES}>
-        {messages.shell.identity(me.email, me.role)}
+        {messages.shell.identity(signedInName(me), me.role)}
       </p>
     </div>
   );
@@ -284,10 +292,12 @@ function SmallEnvironmentBar({ me }: { me: BackofficeMeResponse }) {
         <span className={ENV_NAME_CLASSES}>
           {messages.shell.environment[environment.name]}
         </span>
-        {messages.shell.afterEnvironment(messages.brand)}
+        {messages.shell.afterEnvironment(
+          `${messages.shell.name} ${messages.shell.product}`,
+        )}
       </p>
       <p className={SMALL_IDENTITY_CLASSES}>
-        {messages.shell.identity(me.email, me.role)}
+        {messages.shell.identity(signedInName(me), me.role)}
       </p>
       {environment.name === "production" ? null : (
         <p className={SMALL_MODE_CLASSES}>

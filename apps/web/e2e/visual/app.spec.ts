@@ -364,6 +364,7 @@ const CASES_OF_COUPLE: Readonly<Record<string, string>> = {
   "E05.1:publie": "RUJ-T4, E05.1-T02, E05.1-CA20",
   "E05b.2:soumise":
     "RUJ-T4, E05b.2-T01, E05b.2-CA01, E05b.2-CA02, E05b.2-CA03, E05.1-CA08",
+  "E19.1:provisoire": "RUJ-T4, E19.1-T05, E19.1-CA02, E19.1-CA03",
   "E08.2:fiche":
     "RUG-T4, E08.2-T01, E08.2-CA01, E08.2-CA02, E08.2-CA04, E08.2-CA05, E08.2-CA06, E08.2-CA07, E08.2-CA08, E08.2-CA09, E08.2-CA10",
 };

@@ -22733,6 +22733,8 @@ const BASE_DEVIATIONS: DeviationsByCouple = {
   "E05.1:publie": [],
   // RUJ-05b: the submitted version of the brand page.
   "E05b.2:soumise": [],
+  // RUJ-10: the window too small, its differences written by cause in app-deviations-ruj.ts.
+  "E19.1:provisoire": [],
   "E08.2:fiche": [
     rug(
       "RUG-E08.2:fiche-D1",

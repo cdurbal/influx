@@ -1285,7 +1285,7 @@ test("L2C-17, RUJ-T3: an admin lifts a colleague's claim with a typed reason and
   });
 });
 
-test("TD6.2, RUC-T8, RUC-AX (RU-20, E19.1): the rail from lg, the compact list from md, the workstation screen below md or below 500 px high; arriving there opens nothing; a page that holds a claim or a typing stays mounted, hidden, and comes back as it was; any other is unmounted, and none reached while small is mounted", async ({
+test("TD6.2, RUC-T8, RUC-AX, E19.1-T01, E19.1-T02, E19.1-T06 (RU-20, E19.1): the rail from lg, the compact list from md, the workstation screen below md or below 500 px high; arriving there opens nothing; a page that holds a claim or a typing stays mounted, hidden, and comes back as it was; any other is unmounted, and none reached while small is mounted", async ({
   page,
 }) => {
   await seedInternal(page, "admin", "Rémi");
@@ -1853,7 +1853,7 @@ test("TD6.3: the banners are read again at each client navigation; the environme
   }
 });
 
-test("TD6.4: without a session a click goes to sign-in; after sign-out, the signed-out screen, its h1 focused, no navigation", async ({
+test("TD6.4, E19.1-T03: without a session a click goes to sign-in; after sign-out, the signed-out screen, its h1 focused, no navigation", async ({
   page,
 }) => {
   await seedInternal(page, "agent", "Jade");

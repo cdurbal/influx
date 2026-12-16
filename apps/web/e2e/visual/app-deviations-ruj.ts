@@ -69,6 +69,14 @@ export const RUJ_CAUSES = {
     "The submitted version in the markup of ui/ and with the values served (D109): the lists are ui/ChipList, the closed lists say their value where the mockup writes free text (rhythm, rights, exclusivity, non-monetary), the logo is the LogoPlate named after the brand, the key figures a dl whose verified badge is read with its date and has no tooltip, INFLUXX and the apostrophe of the house",
   submittedLayout:
     "The measures of the submitted version: the twins of ui/ (BrandHero, KeyFigures, ChipList) in a column 80 px narrower and 32 px further right in the shell of the backoffice, the leading of the h1, a website row that wraps; what follows moves by the lines above; no token is changed (ruj-fiche invariant 3)",
+  smallBand:
+    "The band of the window too small is a header landmark (E19-Q10, CA09), sticky as a whole where the mockup's bar is: « LOCAL · INFLUXX Backoffice », then who is signed in, in a paragraph of its own and at the first name alone (RUD-01: no initial is served; the person is the session's), and the sending mode outside production on a line of its own (16 RG118, E19-Q04, RUC-B §7), which makes the band taller",
+  smallWords:
+    "The words of the screen as RUC-B §7 settled them (E19-Q03): « une fenêtre d’au moins 768 px de large et 500 px de haut », both thresholds; « (U43) », the identifier of a finding, left out; the typographic apostrophe of the house",
+  smallColumn:
+    "The column of 30 rem, its ground and its side rules are the mockup's device to show a phone on a workstation (E19 §2): the application fills the window, its content bounded to the measure of a text and aligned to the left (E19-Q05, RUC-B §7)",
+  smallLayout:
+    "The measures of the charter where the mockup draws its own: the h1 at the leading of --text-title-section (26 px, not the 31 px of the body), « Se déconnecter » 44 px high on a phone (E19-Q06), and what the taller band pushes down; no token is changed (ruj-fiche invariant 3)",
 } as const;
 
 /** [couple, rank, cause, widths, lines, lines of older deviations that no longer show at these widths]. */
@@ -4794,6 +4802,143 @@ const ENTRIES: readonly Entry[] = [
     [],
   ],
   // RUJ-05b end
+  // RUJ-10 begin: the window too small (E19.1), generated from the lines the tool reported.
+  [
+    "E19.1:provisoire",
+    1,
+    "smallBand",
+    [375, 1280],
+    [
+      'N1 band: aria line 1: "- text: LOCAL · INFLUX Backoffice {variable} · commercial" → "- banner:"',
+      'N1 band: aria line 2: null → "  - paragraph: LOCAL · INFLUXX Backoffice"',
+      'N1 band: aria line 2: null → "  - paragraph: \\"development — envois : redirigés vers les adresses internes\\""',
+      'N1 band: aria line 2: null → "  - paragraph: {variable} · commercial"',
+      "N1 zones: main → banner | main",
+      "N2 E19.1-S02[0] <div> height: 36.59375 → 62.1875 (25.59 px > 1 px)",
+      "N2 E19.1-S02[0] <div> stacking: sticky/100 → static/auto",
+      "N2 E19.1-S03[0] <span> tag: span → p",
+      "N2 E19.1-S03[0] <span> width: 117.609375 → 87.109375 (30.50 px > 1 px)",
+    ],
+    [],
+  ],
+  [
+    "E19.1:provisoire",
+    2,
+    "smallBand",
+    [375],
+    ["N2 E19.1-S03[0] <span> x: 240.390625 → 271.890625 (31.50 px > 1 px)"],
+    [],
+  ],
+  [
+    "E19.1:provisoire",
+    3,
+    "smallBand",
+    [1280],
+    ["N2 E19.1-S03[0] <span> x: 718.203125 → 1149.703125 (431.50 px > 1 px)"],
+    [],
+  ],
+  [
+    "E19.1:provisoire",
+    4,
+    "smallWords",
+    [375, 1280],
+    [
+      'N1 body: aria line 3: "  - paragraph: Cet écran demande au moins 768 px de large. Sur téléphone, vos conversations et la file de validation seront disponibles à leur mise en service." → "  - paragraph: Cet écran demande une fenêtre d’au moins 768 px de large et 500 px de haut. Sur téléphone, vos conversations et la file de validation seront disponibles à leur mise en service."',
+      'N1 body: aria line 4: "  - paragraph: \\"Aucune page n\'est ouverte derrière ce message : rien n\'est pris en charge, aucune lecture n\'est enregistrée (U43).\\"" → "  - paragraph: \\"Aucune page n’est ouverte derrière ce message : rien n’est pris en charge, aucune lecture n’est enregistrée.\\""',
+    ],
+    [],
+  ],
+  [
+    "E19.1:provisoire",
+    5,
+    "smallColumn",
+    [375, 1280],
+    [
+      "N2 E19.1-S01[0] <div> background-color: rgba(10, 11, 10, 1) → rgba(0, 0, 0, 0)",
+      "N2 E19.1-S01[0] <div> border-left-color: rgba(42, 47, 44, 1) → none",
+      "N2 E19.1-S01[0] <div> border-left-style: solid → none",
+      "N2 E19.1-S01[0] <div> border-left-width: 1px → 0px",
+      "N2 E19.1-S01[0] <div> border-right-color: rgba(42, 47, 44, 1) → none",
+      "N2 E19.1-S01[0] <div> border-right-style: solid → none",
+      "N2 E19.1-S01[0] <div> border-right-width: 1px → 0px",
+    ],
+    [],
+  ],
+  [
+    "E19.1:provisoire",
+    6,
+    "smallColumn",
+    [375],
+    [
+      "N2 E19.1-S02[0] <div> width: 373 → 375 (2.00 px > 1 px)",
+      "N2 E19.1-S04[0] <h1> width: 341 → 343 (2.00 px > 1 px)",
+      "N2 E19.1-S05[0] <p> width: 341 → 343 (2.00 px > 1 px)",
+      "N2 E19.1-S06[0] <p> width: 341 → 343 (2.00 px > 1 px)",
+    ],
+    [],
+  ],
+  [
+    "E19.1:provisoire",
+    7,
+    "smallColumn",
+    [1280],
+    [
+      "N2 E19.1-S01[0] <div> width: 480 → 1280 (800.00 px > 1 px)",
+      "N2 E19.1-S01[0] <div> x: 400 → 0 (400.00 px > 1 px)",
+      "N2 E19.1-S02[0] <div> width: 478 → 1280 (802.00 px > 1 px)",
+      "N2 E19.1-S02[0] <div> x: 401 → 0 (401.00 px > 1 px)",
+      "N2 E19.1-S04[0] <h1> width: 391.625 → 437.65625 (46.03 px > 1 px)",
+      "N2 E19.1-S04[0] <h1> x: 444.1875 → 43.1875 (401.00 px > 1 px)",
+      "N2 E19.1-S05[0] <p> width: 391.625 → 553.625 (162.00 px > 1 px)",
+      "N2 E19.1-S05[0] <p> x: 444.1875 → 43.1875 (401.00 px > 1 px)",
+      "N2 E19.1-S06[0] <p> width: 391.625 → 526.21875 (134.59 px > 1 px)",
+      "N2 E19.1-S06[0] <p> x: 444.1875 → 43.1875 (401.00 px > 1 px)",
+      "N2 E19.1-S07[0] <button> x: 444.1875 → 43.1875 (401.00 px > 1 px)",
+    ],
+    [],
+  ],
+  [
+    "E19.1:provisoire",
+    8,
+    "smallLayout",
+    [375, 1280],
+    [
+      "N2 E19.1-S04[0] <h1> line-height: 31px → 26px",
+      "N2 E19.1-S04[0] <h1> y: 60.59375 → 86.1875 (25.59 px > 1 px)",
+      "N2 E19.1-S07[0] <button> height: 28 → 44 (16.00 px > 1 px)",
+      "N3 content: beyond 0.5 % of the zone",
+    ],
+    [],
+  ],
+  [
+    "E19.1:provisoire",
+    9,
+    "smallLayout",
+    [375],
+    [
+      "N2 E19.1-S04[0] <h1> height: 62 → 52 (10.00 px > 1 px)",
+      "N2 E19.1-S05[0] <p> y: 146.59375 → 162.1875 (15.59 px > 1 px)",
+      "N2 E19.1-S06[0] <p> y: 235.65625 → 251.25 (15.59 px > 1 px)",
+      "N2 E19.1-S07[0] <button> y: 296.84375 → 312.4375 (15.59 px > 1 px)",
+    ],
+    [],
+  ],
+  [
+    "E19.1:provisoire",
+    10,
+    "smallLayout",
+    [1280],
+    [
+      "N2 E19.1-S04[0] <h1> height: 62 → 26 (36.00 px > 1 px)",
+      "N2 E19.1-S05[0] <p> height: 65.0625 → 43.375 (21.69 px > 1 px)",
+      "N2 E19.1-S05[0] <p> y: 146.59375 → 136.1875 (10.41 px > 1 px)",
+      "N2 E19.1-S06[0] <p> height: 37.1875 → 18.59375 (18.59 px > 1 px)",
+      "N2 E19.1-S06[0] <p> y: 235.65625 → 203.5625 (32.09 px > 1 px)",
+      "N2 E19.1-S07[0] <button> y: 296.84375 → 246.15625 (50.69 px > 1 px)",
+    ],
+    [],
+  ],
+  // RUJ-10 end
 ];
 
 /** The deviations of RUJ, by couple identifier. */

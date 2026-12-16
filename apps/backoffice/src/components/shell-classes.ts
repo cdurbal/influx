@@ -56,14 +56,17 @@ export function envBarClasses(production: boolean): string {
   );
 }
 
-/** Bar 1 in the window too small (E19.1): the same ground and words, in 12 px. */
+/**
+ * Bar 1 in the window too small (E19.1-S02): the same ground and words, in 12 px, 8 px apart; its rule
+ * under it, in the warning's own outside production.
+ */
 export function smallEnvBarClasses(production: boolean): string {
   return cn(
-    "flex flex-wrap items-center justify-between gap-x-4 gap-y-1",
-    "px-page-gutter py-2 text-xs",
+    "flex flex-wrap items-center justify-between gap-2",
+    "px-page-gutter py-2 text-xs border-b-(length:--border-width-thin)",
     production
-      ? "text-text-secondary"
-      : "bg-bo-env-nonprod-bg text-bo-env-nonprod-text",
+      ? "border-border-default text-text-secondary"
+      : "border-feedback-warning-border bg-bo-env-nonprod-bg text-bo-env-nonprod-text",
   );
 }
 

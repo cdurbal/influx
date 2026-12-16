@@ -4,7 +4,7 @@
 import { cn } from "@/components/ui/class-names";
 
 export const SMALL_SCREEN_CLASSES = cn(
-  "hidden min-h-dvh flex-col bo-small:flex",
+  "hidden min-h-dvh flex-col text-sm bo-small:flex",
 );
 
 /** The same screen as a modal over a page that is kept: the whole window, without the looks of a dialog. */
@@ -14,9 +14,9 @@ export const SMALL_KEPT_CLASSES = cn(
   "border-none bg-surface-page p-0 text-text-primary",
 );
 
+/** The band; its rule is its bar's (E19.1-S02: in the warning's tone outside production). */
 export const SMALL_BAND_CLASSES = cn(
   "sticky top-0 z-(--z-header) flex flex-col bg-surface-page",
-  "border-b-(length:--border-width-thin) border-border-default",
 );
 
 export const SMALL_BODY_CLASSES = cn(

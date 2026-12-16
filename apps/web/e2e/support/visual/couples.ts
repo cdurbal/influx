@@ -623,6 +623,69 @@ const SUBMITTED_COUPLE: VisualCouple = {
   variables: [],
 };
 
+// RUJ-10: the window too small (E19.1), signed in as an agent on the dashboard: C67 mounts nothing behind its message. Its
+// two windows below the thresholds only (under 768 px wide, under 500 px high): above, the application is the workstation.
+const SMALL_SCREEN = "[data-small-screen]";
+const SMALL_MAIN = 'main[data-when="provisoire"]';
+
+const SMALL_WINDOW_COUPLE: VisualCouple = {
+  id: "E19.1:provisoire",
+  mockup: { file: "proto-bo-mobile.html", state: "provisoire" },
+  app: {
+    front: "backoffice",
+    path: "/accueil",
+    load: { space: "backoffice", options: { role: "agent" } },
+    // opened in the default window, a workstation: the dashboard is drawn, then unmounted below the thresholds
+    ready: "main h1",
+  },
+  windows: [
+    { width: 375, height: 812 },
+    { width: 1280, height: 480 },
+  ],
+  structure: { mockup: ".ph-shell", app: SMALL_SCREEN },
+  parts: [
+    { name: "band", mockup: ".ph-band", app: `${SMALL_SCREEN} > header` },
+    { name: "body", mockup: SMALL_MAIN, app: `${SMALL_SCREEN} main` },
+  ],
+  matrix: [
+    { name: "E19.1-S01", mockup: ".ph-shell", app: SMALL_SCREEN },
+    {
+      name: "E19.1-S02",
+      mockup: ".ph-band",
+      app: `${SMALL_SCREEN} > header > div`,
+    },
+    {
+      name: "E19.1-S03",
+      mockup: ".ph-band span:last-child",
+      app: `${SMALL_SCREEN} > header p:nth-of-type(2)`,
+    },
+    {
+      name: "E19.1-S04",
+      mockup: `${SMALL_MAIN} h1`,
+      app: `${SMALL_SCREEN} h1`,
+    },
+    {
+      name: "E19.1-S05",
+      mockup: `${SMALL_MAIN} p.c2`,
+      app: `${SMALL_SCREEN} main > p:nth-of-type(1)`,
+    },
+    {
+      name: "E19.1-S06",
+      mockup: `${SMALL_MAIN} p.xs`,
+      app: `${SMALL_SCREEN} main > p:nth-of-type(2)`,
+    },
+    {
+      name: "E19.1-S07",
+      mockup: `${SMALL_MAIN} .btn--secondary`,
+      app: `${SMALL_SCREEN} main button`,
+    },
+  ],
+  zones: [{ name: "content", mockup: SMALL_MAIN, app: `${SMALL_SCREEN} main` }],
+  masks: [],
+  // the first name of the session (« Camille D. » in the mockup, the seeded agent's in the application)
+  variables: [/\S+(?: [A-Z]\.)?(?= · commercial)/],
+};
+
 // RUJ-04: the list of the registered members, signed in as an agent, its two reads answered with the mockup's eight rows
 // (or its one row found by an address) and its three failures.
 function accountsCouple(
@@ -4491,6 +4554,8 @@ export const VISUAL_COUPLES: readonly VisualCouple[] = [
   // RUJ-05: the decision on a brand profile, in its four states (E05.1).
   ...DECISION_COUPLES,
   SUBMITTED_COUPLE,
+  // RUJ-10: the window too small (E19.1).
+  SMALL_WINDOW_COUPLE,
 ];
 
 const COUPLE_ID = /^(E\d{2}[a-z]?(?:\.\d)?):([a-z0-9-]+)$/;

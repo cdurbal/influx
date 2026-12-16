@@ -726,7 +726,7 @@ describe("the workstation thresholds live in tokens-backoffice.css alone", () =>
     ).toEqual([GLOBALS, SIZE_READER, THRESHOLD_FILE]);
   });
 
-  it("reads the window in small-window.ts alone, through the query of bo-small written once, with no length (G-10)", () => {
+  it("reads the window in small-window.ts alone, through the query of bo-small written once, with no length (G-10, E19.1-T04)", () => {
     const reader = real.find(([file]) => file === SIZE_READER)?.[1] ?? "";
     expect(reader).toContain('"--query-bo-small"');
     const withReader = (text: string) => [
