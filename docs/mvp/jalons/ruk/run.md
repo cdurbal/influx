@@ -2,7 +2,7 @@
 | # | Fichier | Type | Modèle | Effort | Agent | État | Note |
 |---|---|---|---|---|---|---|---|
 | F0 | F0.md | fondateur | — | — | fondateur | fait | 2026-12-16 : « recommandés partout » : route des échecs, « Publiée » partout, densité bo de E13, F1a après les fiches |
-| P | P.md | arbitrage | sonnet | high | product-owner | à faire | |
+| P | P.md | arbitrage | sonnet | high | product-owner | fait | 39 questions réglées, aucun arrêt ; publiée et en pause sans repli de correction ; couple `corriger` = brouillon ; « Publiée », « Close » |
 | A | A.md | arbitrage | opus | xhigh | architecte | à faire | |
 | B | B.md | arbitrage | sonnet | high | expert-ux | à faire | |
 | S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | à faire | |
