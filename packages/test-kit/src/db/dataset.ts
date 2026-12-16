@@ -242,6 +242,16 @@ export const CAMPAIGN_PHOTO_IDS = {
   b: "00000000-0000-4000-8000-00000000ff33",
 } as const;
 
+/**
+ * 0353 (SAA-01): one INERT disconnected OAuth connection per creator on their primary line, plus
+ * one inert history row, one expired/consumed oauth_state and one inert vault row (on B), so that
+ * T2 observes `propre` on social.connections and finds >= 1 row in every social table.
+ */
+export const SOCIAL_CONNECTION_IDS = {
+  a: "00000000-0000-4000-8000-00000000ff34",
+  b: "00000000-0000-4000-8000-00000000ff35",
+} as const;
+
 export function isInternalRole(role: BusinessRoleName): boolean {
   return role === "agent" || role === "admin";
 }
@@ -816,6 +826,46 @@ export async function loadDataSet(migration: postgres.Sql): Promise<DataSet> {
          where not exists (select 1 from profiles.creator_network_metrics_history
                             where account_id = ${account})`;
     }
+    // 0353 (SAA-01): one inert disconnected connection per creator, one inert history row per
+    // creator, one expired/consumed OAuth state on creator A, and one inert token row on B.
+    for (const side of ["a", "b"] as const) {
+      const account = accountIdOf("creator", side);
+      const network = identityRows[side].network;
+      const connectionId = SOCIAL_CONNECTION_IDS[side];
+      await tx`
+        insert into social.connections
+          (id, account_id, social_account_id, network_code, external_account_id, external_handle,
+           external_account_type, status, disconnected_at, disconnect_reason)
+        values (${connectionId}, ${account}, ${CREATOR_SOCIAL_ACCOUNT_IDS[side]}, ${network},
+                ${`t2-ext-creator-${side}`}, ${identityRows[side].handle}, 'standard',
+                'disconnected', '2026-01-01T00:00:00Z', 'dataset_inert')
+        on conflict do nothing`;
+      await tx`
+        insert into social.connection_history
+          (connection_id, account_id, network_code, event_kind, actor_type, actor_account_id,
+           reason_code, occurred_at)
+        select ${connectionId}, ${account}, ${network}, 'disconnected', 'creator', ${account},
+               'dataset_inert', '2026-01-01T00:00:00Z'
+         where not exists (select 1 from social.connection_history h
+                            where h.connection_id = ${connectionId})`;
+    }
+    await tx`
+      insert into social.oauth_states
+        (state_hash, account_id, social_account_id, network_code, nonce_hash, requested_scopes,
+         return_context, created_at, expires_at, consumed_at)
+      values (sha256('t2-oauth-state-a'::bytea), ${accountIdOf("creator", "a")}, null, 'youtube',
+              sha256('t2-oauth-nonce-a'::bytea),
+              array['https://www.googleapis.com/auth/youtube.readonly'], 'networks_hub',
+              '2026-01-01T00:00:00Z', '2026-01-01T00:10:00Z', '2026-01-01T00:01:00Z')
+      on conflict do nothing`;
+    await tx`
+      insert into social.oauth_tokens
+        (connection_id, key_version, access_token_iv, access_token_ciphertext, access_token_tag,
+         access_token_expires_at, token_scopes)
+      values (${SOCIAL_CONNECTION_IDS.b}, 1, decode('000000000000000000000001', 'hex'),
+              decode('01020304', 'hex'), decode('00000000000000000000000000000001', 'hex'),
+              '2026-01-01T01:00:00Z', array['t2_scope'])
+      on conflict do nothing`;
     // 0242 (L2G): one purged visual per creator and its statement of RG83 (PORTFOLIO_IDS), inert
     for (const side of ["a", "b"] as const) {
       const account = accountIdOf("creator", side);

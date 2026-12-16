@@ -1176,6 +1176,34 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
       }),
     ),
   },
+  // 0353 (SAA-01, DG-5): placed BEFORE profiles.creator_social_accounts because its creator DELETE
+  // probe cascades to social.connections and would otherwise empty creator A's rows first.
+  {
+    table: "social.connections",
+    source:
+      "0353 (02 §3.1-3.2, 03 RG-SA08..RG-SA16): official OAuth connections without tokens; " +
+      "NOTHING for influx_advertiser (DG-5, P1-P7)",
+    probeColumn: "account_id",
+    ownerColumn: "account_id",
+    expected: merge(
+      {
+        influx_creator: {
+          select: {
+            form: "propre",
+            source:
+              "02 §3.1, 03 RG-SA03: creator reads own OAuth connections without tokens",
+          },
+        },
+      },
+      forRoles(INTERNAL, {
+        select: {
+          form: "autorisé",
+          source:
+            "02 §3.1, 15 RG36: agent and admin read connections in aal2, never own account",
+        },
+      }),
+    ),
+  },
   {
     table: "profiles.creator_social_accounts",
     source:
@@ -2438,6 +2466,59 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
     probeColumn: "creator_account_id",
     expected: {},
   },
+  // 0353 (SAA-01, DG-5): social OAuth foundation. ZERO right for influx_advertiser (P1-P7).
+  {
+    table: "social.providers",
+    source:
+      "0353 (02 §3.2, 03 RG-SA01/RG-SA02, DG-12): OAuth provider configuration and capabilities",
+    probeColumn: "network_code",
+    expected: merge(
+      {
+        influx_creator: {
+          select: {
+            form: "autorisé",
+            source:
+              "03 RG-SA01: active creator reads provider catalogue and capabilities, never daily_quota_budget",
+          },
+        },
+      },
+      forRoles(INTERNAL, {
+        select: {
+          form: "autorisé",
+          source:
+            "02 §3.1, saa/01.md: agent and admin read provider configuration in aal2",
+        },
+      }),
+    ),
+  },
+  {
+    table: "social.oauth_states",
+    source:
+      "0353 (02 §3.1-3.2, §4.2): no right for any execution role; anti-CSRF and PKCE state accessed via definer only",
+    probeColumn: "state_hash",
+    expected: {},
+  },
+  {
+    table: "social.connection_history",
+    source:
+      "0353 (02 §3.2): append-only OAuth connection lifecycle log; agent and admin read in aal2 only",
+    probeColumn: "connection_id",
+    expected: forRoles(INTERNAL, {
+      select: {
+        form: "autorisé",
+        source:
+          "02 §3.2, 03 US-SA5, 15 RG36: agent and admin read connection history in aal2, never own account",
+      },
+    }),
+  },
+  {
+    table: "social.oauth_tokens",
+    source:
+      "0353 (02 §3.1-3.2, DG-5, DG-6): locked encrypted token vault, RLS USING(false) for all " +
+      "execution roles; accessed exclusively via influx_social_definer functions",
+    probeColumn: "connection_id",
+    expected: {},
+  },
 ];
 
 /**
@@ -2462,6 +2543,7 @@ export const OUR_SCHEMAS = [
   "messaging",
   "ops",
   "privacy",
+  "social",
 ] as const;
 
 /**
@@ -8220,6 +8302,54 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
     (column) =>
       `influx_privacy_definer|column|profiles.creator_public_networks.${column}|SELECT`,
   ),
+  // 0353 (SAA-01, DG-5): social schema foundation, influx_social_definer and OAuth token vault.
+  // ZERO right for influx_advertiser; influx_worker added in 0354 (SAA-02).
+  "influx_admin|schema|social|USAGE",
+  "influx_agent|schema|social|USAGE",
+  "influx_creator|schema|social|USAGE",
+  "influx_social_definer|schema|identity|USAGE",
+  "influx_social_definer|schema|influx|USAGE",
+  "influx_social_definer|schema|social|USAGE",
+  ...[
+    "api_version",
+    "capabilities",
+    "created_at",
+    "demographics_interval_hours",
+    "is_enabled",
+    "network_code",
+    "retention_max_days",
+    "sync_interval_hours",
+    "updated_at",
+  ].map((column) => `influx_creator|column|social.providers.${column}|SELECT`),
+  "influx_admin|table|social.providers|SELECT",
+  "influx_agent|table|social.providers|SELECT",
+  "influx_creator|table|social.connections|SELECT",
+  "influx_admin|table|social.connections|SELECT",
+  "influx_agent|table|social.connections|SELECT",
+  "influx_admin|table|social.connection_history|SELECT",
+  "influx_agent|table|social.connection_history|SELECT",
+  "influx_social_definer|column|identity.accounts.id|SELECT",
+  "influx_social_definer|column|identity.accounts.status|SELECT",
+  ...[
+    "account_id",
+    "external_account_id",
+    "granted_scopes",
+    "id",
+    "network_code",
+    "social_account_id",
+    "status",
+  ].map(
+    (column) =>
+      `influx_social_definer|column|social.connections.${column}|SELECT`,
+  ),
+  "influx_social_definer|table|social.oauth_tokens|DELETE,INSERT,SELECT,UPDATE",
+  "influx_social_definer|function|influx.current_account_id()|EXECUTE",
+  "influx_social_definer|function|influx.current_account_role()|EXECUTE",
+  "influx_social_definer|function|social.read_for_sync(uuid)|EXECUTE",
+  "influx_social_definer|function|social.upsert_tokens(uuid,smallint,bytea,bytea,bytea,timestamp with time zone,bytea,bytea,bytea,timestamp with time zone,text[])|EXECUTE",
+  "influx_creator|function|social.upsert_tokens(uuid,smallint,bytea,bytea,bytea,timestamp with time zone,bytea,bytea,bytea,timestamp with time zone,text[])|EXECUTE",
+  "influx_social_definer|function|social.wipe_tokens(uuid)|EXECUTE",
+  "influx_creator|function|social.wipe_tokens(uuid)|EXECUTE",
 ];
 
 /**
@@ -8286,6 +8416,8 @@ export const EXPECTED_ROLES: Readonly<
   influx_creator_search_definer: { login: false, memberOf: [] },
   // 0328 (L3G, l3g/modele §1): the owner of the agents' identified door of the creator search
   influx_agent_search_definer: { login: false, memberOf: [] },
+  // 0353 (SAA-01, DG-5): owner of the OAuth token vault and social doors
+  influx_social_definer: { login: false, memberOf: [] },
 };
 
 /** Owners of SECURITY DEFINER functions: no login, NO member (only C-9 tolerance). */
@@ -8306,6 +8438,7 @@ export const FUNCTION_OWNER_ROLES = [
   "influx_search_admin_definer",
   "influx_creator_search_definer",
   "influx_agent_search_definer",
+  "influx_social_definer",
 ] as const;
 
 /** Execution roles (T4.4: own nothing). */
@@ -8897,4 +9030,9 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   // SECURITY INVOKER, owned by the migration role
   "profiles.refresh_creator_public_line_audience(uuid)":
     "influx_identity_definer",
+  // 0353 (SAA-01, DG-5): OAuth token vault functions
+  "social.read_for_sync(uuid)": "influx_social_definer",
+  "social.upsert_tokens(uuid,smallint,bytea,bytea,bytea,timestamp with time zone,bytea,bytea,bytea,timestamp with time zone,text[])":
+    "influx_social_definer",
+  "social.wipe_tokens(uuid)": "influx_social_definer",
 };
