@@ -3,7 +3,8 @@
 |---|---|---|---|---|---|---|---|
 | F0 | F0.md | fondateur | — | — | fondateur | fait | 2026-12-16 : « recommandés partout » : route des échecs, « Publiée » partout, densité bo de E13, F1a après les fiches |
 | P | P.md | arbitrage | sonnet | high | product-owner | fait | 39 questions réglées, aucun arrêt ; publiée et en pause sans repli de correction ; couple `corriger` = brouillon ; « Publiée », « Close » |
-| A | A.md | arbitrage | opus | xhigh | architecte | à faire | |
+| A | A.md | arbitrage | opus | xhigh | architecte | fait | E21.1 sur sa route, /inscrits redirigé ; une lecture de fiche par ouverture ; aperçus par BroadcastChannel ; couverture au geste ; FA |
+| FA | FA.md | fondateur | — | — | fondateur | à faire | E21.1 : nommer le réglage manquant (RG160 pt 4) exige un champ `setting` ; a) champ additif, ligne 06a (recommandé) ; b) renvoi à la fiche |
 | B | B.md | arbitrage | sonnet | high | expert-ux | à faire | |
 | S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | à faire | |
 | 00 | 00.md | commit | sonnet | medium | product-owner | à faire | D111 |
