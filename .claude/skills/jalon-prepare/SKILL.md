@@ -11,9 +11,9 @@ Arguments reçus : `$ARGUMENTS`
 
 ## 0. Avant de commencer
 
-- **Modèle attendu : Opus 5.5, effort xhigh.** S'il diffère et que `force` manque : une ligne
-  « jalon-prepare : Opus 5.5 · xhigh. `/model`, puis relance (ou `force`). » et arrêt. Écris
-  « Effort recommandé : xhigh ».
+- **Modèle attendu : Opus 5.5, effort high.** S'il diffère et que `force` manque : une ligne
+  « jalon-prepare : Opus 5.5 · high. `/model`, puis relance (ou `force`). » et arrêt. Écris
+  « Effort recommandé : high ».
 - Source : la ligne du jalon dans `docs/mvp/jalons/lot<N>-plan.md`, ou la source donnée en argument
   (par exemple `docs/mvp/revue-pre-lot2-2026-10-31.md §3`). Aucune source : arrêt.
 - `jalons/<id>-fiche.md` existe : n'écrase rien, propose les différences, arrêt.
