@@ -5,7 +5,8 @@
 // Opening is claiming (C1): the page calls POST …/open when it appears, and the journal of apps/api keeps the
 // opening. The frame, the claim and the calls are the nine queues' (`ClaimedEntryFrame`, `useClaimedEntry`), with
 // the words and the rules of queue 1 (`REVIEW_RULES`): its line of facts, the confirmation before typed work is
-// dropped. The dossier is this screen's, in the order of the mockup; its two decisions stand in the column. After
+// dropped. The dossier is this screen's, in the order of the mockup; its two decisions stand in the column. It reads
+// the logo it shows once, and answers the tab of the submitted version with it (RUJ-05b, use-brand-preview.ts). After
 // a decision the next entry is offered, and only a click opens it (RUJ-T3). It only draws: the wording and the
 // checks are `queue-review-view.ts` and `decision-summary.ts`; the database and apps/api decide.
 import type { OpenEntryResponse } from "@influx/contracts/backoffice-queues";
@@ -27,6 +28,7 @@ import {
   REVIEW_RULES,
 } from "./queue-review-view";
 import { REVIEW_LIST } from "./queue-view-model";
+import { shownLogoIdOf } from "./decision-summary";
 import {
   AccountBlock,
   CheckBlock,
@@ -44,6 +46,8 @@ import {
   type ClaimedApi,
   type ClaimedKeys,
 } from "./use-claimed-entry";
+import { useBrandPreviewSource } from "./use-brand-preview";
+import { useReviewLogo } from "./use-review-logo";
 import { formatDateTime } from "./view-model";
 
 const t = messages.queueReview;
@@ -80,6 +84,12 @@ export function BrandReviewEntryScreen({ id }: { id: string }) {
     entry;
   const changes = entry.screen.kind === "ready" ? entry.screen.changes : null;
   const closePanel = useCallback(() => setPanel(null), [setPanel]);
+  const opened = entry.screen.kind === "ready" ? entry.screen.view : null;
+  const logo = useReviewLogo(
+    id,
+    opened === null ? null : shownLogoIdOf(opened),
+  );
+  useBrandPreviewSource(id, opened, logo.kind === "ready" ? logo.blob : null);
 
   function publish(view: OpenEntryResponse) {
     if (view.reviewToken === null) {
@@ -199,7 +209,7 @@ export function BrandReviewEntryScreen({ id }: { id: string }) {
       {(view) => (
         <>
           <KnowBlock view={view} />
-          <CheckBlock view={view} changes={changes} />
+          <CheckBlock view={view} changes={changes} logo={logo} />
           <LookBlock view={view} changes={changes} />
           <ConditionsBlock view={view} changes={changes} />
           <AccountBlock view={view} />

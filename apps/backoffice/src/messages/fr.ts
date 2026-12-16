@@ -2059,6 +2059,109 @@ export const messages = {
       },
     },
     layers: { public: "public", internal: "interne" },
+    /**
+     * RUJ-05b (E05.1-S11, E05b.2; the mockup proto-marque.html, state `soumise`): the link to the submitted version of
+     * the brand page and the page itself, in the words a creator reads (apps/web, brand page and brand profile).
+     */
+    preview: {
+      link: "Voir la page publique (version soumise)",
+      newTab: "(nouvel onglet)",
+      crumb: "Version soumise",
+      bannerTitle: "Version soumise, non publiée.",
+      banner:
+        "Aperçu ouvert depuis le backoffice : c’est ce que les créateurs verront si le profil est publié.",
+      loading: "Chargement de l’aperçu…",
+      unavailableTitle: "L’aperçu n’est pas disponible",
+      unavailable:
+        "Il se lit depuis l’écran de décision de l’entrée, qui doit rester affiché dans son onglet. Ouvrez cet écran, puis réessayez.",
+      retry: "Réessayer",
+      badge: "Marque vérifiée",
+      glanceTitle: "En bref",
+      verifiedBy: "Marque vérifiée par INFLUXX",
+      people: "personnes",
+      since: "sur INFLUXX depuis",
+      sizeBands: {
+        "1_10": "1–10",
+        "11_50": "11–50",
+        "51_250": "51–250",
+        "251_1000": "251–1 000",
+        "1001_plus": "1 000+",
+      } as Readonly<Record<string, string>>,
+      presentation: "Présentation",
+      more: "Lire la suite",
+      less: "Réduire",
+      looking: {
+        title: "Ce qu’elle recherche",
+        topics: "Thématiques",
+        networksFormats: "Réseaux et formats",
+        audienceCountries: "Audience visée",
+        workingLanguages: "Langues de travail",
+      },
+      work: {
+        title: "Façon de travailler",
+        collaborationRhythm: "Rythme de collaboration",
+        usageRights: "Droits d’usage",
+        exclusivity: "Exclusivité",
+        nonMonetary: "Contreparties non monétaires",
+        website: "Site web",
+        terms:
+          "Les conditions financières se négocient avec votre commercial INFLUXX, qui organise la mise en relation.",
+      },
+      internal: "visible des agents INFLUXX seulement",
+      /**
+       * Where a creator reads other words than the dossier's (apps/web brand-profile `reference`), the creator's:
+       * held equal to them by tests/brand-submitted-view.test.ts.
+       */
+      sectors: {
+        gambling: "Jeux d’argent et paris",
+        finance: "Finance (banque, assurance, placements)",
+        health: "Santé (médicaments, dispositifs, compléments)",
+        crypto: "Crypto-actifs",
+        adult: "Contenu adulte",
+        beauty_personal_care: "Beauté et soins",
+        fashion_accessories: "Mode et bijoux",
+        food_beverages: "Alimentation et boissons sans alcool",
+        consumer_electronics: "Électronique",
+        baby_kids: "Puériculture",
+        pet_care: "Animalerie",
+        retail_ecommerce: "Distribution et e-commerce",
+        nonprofit_public: "Associations et organismes publics",
+      } as Readonly<Record<string, string>>,
+      topics: {
+        wellness: "Bien-être et santé",
+        family: "Famille et parentalité",
+        home: "Maison, jardin et DIY",
+        tech: "High-tech",
+        entertainment: "Humour et divertissement",
+        culture: "Cinéma, séries, livres et arts",
+        education: "Éducation et vulgarisation",
+        business_finance: "Business et finances personnelles",
+        automotive: "Auto et moto",
+      } as Readonly<Record<string, string>>,
+      formats: {
+        tiktok_carousel: "Carrousel photo TikTok",
+        youtube_video: "Vidéo dédiée YouTube",
+        youtube_integration: "Intégration dans une vidéo YouTube",
+      } as Readonly<Record<string, string>>,
+      yes: "Oui",
+      no: "Non",
+      rhythms: {
+        one_off: "Collaboration ponctuelle",
+        recurring: "Collaborations récurrentes",
+        ambassador: "Programme ambassadeur",
+      } as Readonly<Record<string, string>>,
+      usageRights: {
+        organic_repost: "Repost organique",
+        paid_whitelisting: "Whitelisting publicitaire",
+        media_buy: "Achat média",
+      } as Readonly<Record<string, string>>,
+      exclusivities: {
+        none: "Aucune exclusivité",
+        le_1m: "Jusqu’à 1 mois",
+        le_3m: "Jusqu’à 3 mois",
+        negotiable: "À discuter",
+      } as Readonly<Record<string, string>>,
+    },
     /** RUJ-05 (E05.1-S23, S24). */
     unsetList: (fields: string) => `Non renseignés : ${fields}.`,
     account: {

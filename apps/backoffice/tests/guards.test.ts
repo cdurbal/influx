@@ -586,6 +586,40 @@ describe("G9: the session read confined to the backoffice shell", () => {
   });
 });
 
+// RUJ-05b (E05b.2; jalons/ruj/modele-archi.md §5): one file opens a `BroadcastChannel`, so that what crosses from
+// the decision screen to its tab is checked in one place.
+const CHANNEL_OWNER = "src/lib/brand-preview-channel.ts";
+
+/** The files that name `BroadcastChannel` outside its owner: pure, self-tested below. */
+function findChannelViolations(
+  files: ReadonlyArray<readonly [string, string]>,
+): string[] {
+  return files
+    .filter(
+      ([file, text]) =>
+        file !== CHANNEL_OWNER && /\bBroadcastChannel\b\s*\(/.test(text),
+    )
+    .map(([file]) => `${file}: a BroadcastChannel outside ${CHANNEL_OWNER}`);
+}
+
+describe("the channel of the submitted version has one reader", () => {
+  it("opens a BroadcastChannel in brand-preview-channel.ts alone", () => {
+    const real = SOURCE_FILES.map(
+      (file) => [relative(file), readFileSync(file, "utf8")] as const,
+    );
+    expect(real.map(([file]) => file)).toContain(CHANNEL_OWNER);
+    expect(findChannelViolations(real)).toEqual([]);
+    expect(
+      findChannelViolations([
+        ...real,
+        ["src/components/Other.tsx", 'new BroadcastChannel("x");'],
+      ]),
+    ).toEqual([
+      `src/components/Other.tsx: a BroadcastChannel outside ${CHANNEL_OWNER}`,
+    ]);
+  });
+});
+
 // F7 (17b §1.7) and RU-03, RU-20 (D88): the window thresholds are declared once, in CSS, beside the backoffice
 // tokens: `bo-wide` (1536 px) then `bo-small` (768 px wide, 500 px high), nothing else. The one pre-existing
 // guard counted one line per occurrence and expected a single declaring file; it now lists each file once

@@ -44,6 +44,8 @@ export type ReviewEntryOptions = {
    * for its image by the id it was served (L2C-18b); a journey answers that read itself.
    */
   logo?: "active" | "in_review";
+  /** The domain of the brand's website, an internal value (RU-23). */
+  websiteDomain?: string;
 };
 
 /** Every account whose entry a journey opened, closed by `withdrawReviewEntries`. */
@@ -103,6 +105,11 @@ export async function seedReviewEntry(
                  claimed_at = now() - interval '10 minutes',
                  claim_expires_at = now() + make_interval(mins => ${options.claimExpiresInMinutes ?? 20})
            where id = ${entryId}`;
+      }
+      if (options.websiteDomain !== undefined) {
+        await tx`
+          update profiles.advertiser_profiles set website_domain = ${options.websiteDomain}
+           where account_id = ${accountId}`;
       }
       // the lists of the required fields (06 RG15, 0203): the brand can be published as it is
       await tx`
@@ -179,6 +186,24 @@ export async function reviewEntryFacts(entryId: string): Promise<{
       select state::text as state, claimed_by_account_id::text as "claimedBy",
              decided_by_account_id::text as "decidedBy", rejection_reason_code as "reasonCode",
              member_message as "memberMessage", internal_comment as "internalComment"
+        from profiles.advertiser_review_entries where id = ${entryId}`;
+    if (row === undefined) {
+      throw new Error("no such entry");
+    }
+    return row;
+  });
+}
+
+/** The lock of an entry and the register lines of an agent, to hold that a gesture changed neither (RUJ-T3). */
+export async function claimTraceOf(
+  entryId: string,
+  agentId: string,
+): Promise<{ lock: string; registerLines: number }> {
+  return withSql(async (sql) => {
+    const [row] = await sql<{ lock: string; registerLines: number }[]>`
+      select concat_ws('|', claimed_by_account_id, claimed_at, claim_expires_at) as lock,
+             (select count(*)::int from audit.audit_events
+               where actor_account_id = ${agentId}) as "registerLines"
         from profiles.advertiser_review_entries where id = ${entryId}`;
     if (row === undefined) {
       throw new Error("no such entry");

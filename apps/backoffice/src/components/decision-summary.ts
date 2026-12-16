@@ -193,6 +193,12 @@ function shownLogo(
   return active === null ? null : { id: active.id, state: "active" };
 }
 
+/** The logo the screen shows and reads once, by the id the opening served; null when it shows none. */
+export function shownLogoIdOf(view: OpenEntryResponse): string | null {
+  const revision = revisionsByField(view.revisions).get("advertiser.logo");
+  return shownLogo(view.profile, revision)?.id ?? null;
+}
+
 export function checkRows(
   view: OpenEntryResponse,
   changes: ChangeSet | null,

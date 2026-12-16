@@ -11,8 +11,8 @@
 // RUF line 07: its review, « Mon profil » and a step changed alone; RUF line 08: the four states of the wizard of a
 // brand's profile; RUF line 09: its review (two states), the page sent once, « Mon profil de marque » and a step changed
 // alone; RUG line 02: step 1 of the wizard of a campaign; RUG line 03: its steps 2 and 3; RUG line 04: its steps 4 and 5; RUG line 05:
-// its review (three states) and the page sent once; RUG line 06: « Mes campagnes » in its four states; RUG line 07: the record of a campaign in its five states; RUG line 08: the feed of a creator, full and empty, and its record; RUJ line 01b: the dashboard, in the morning and calm; RUJ line 02: the list of queue 1, full, overdue only and empty; RUJ line 04: the list of the registered members, full and found by an address; RUJ line 05: the decision on a brand profile in its four states.
+// its review (three states) and the page sent once; RUG line 06: « Mes campagnes » in its four states; RUG line 07: the record of a campaign in its five states; RUG line 08: the feed of a creator, full and empty, and its record; RUJ line 01b: the dashboard, in the morning and calm; RUJ line 02: the list of queue 1, full, overdue only and empty; RUJ line 04: the list of the registered members, full and found by an address; RUJ line 05: the decision on a brand profile in its four states; RUJ line 05b: the submitted version of its page.
 // Raised, never lowered.
 export const CASE_FLOORS: Readonly<Record<string, number>> = {
-  "e2e/visual/app.spec.ts": 86,
+  "e2e/visual/app.spec.ts": 87,
 };

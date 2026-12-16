@@ -36,7 +36,11 @@ import { depositVisuals } from "../creator-portfolio";
 import { showMockupDashboard } from "./dashboard-answers";
 import { showMockupAccounts } from "./accounts-answers";
 import { showMockupQueue } from "./queue-answers";
-import { DECISION_ENTRY_ID, showMockupDecision } from "./decision-answers";
+import {
+  DECISION_ENTRY_ID,
+  showMockupDecision,
+  showMockupSubmittedVersion,
+} from "./decision-answers";
 
 /** One side of a selector pair: the mockup's and the application's. */
 export type Paired = { mockup: string; app: string };
@@ -443,6 +447,7 @@ function decisionCouple(state: DecisionState): VisualCouple {
         '[data-review-block="know"] > p',
       ),
       line("E05.1-S10", "#h-check", '[data-review-block="check"] h2'),
+      line("E05.1-S11", "#pub-link", "[data-preview-link]"),
       line(
         "E05.1-S12",
         'section[aria-labelledby="h-check"] > p.xs',
@@ -548,6 +553,75 @@ const DECISION_COUPLES: readonly VisualCouple[] = [
   decisionCouple("refus"),
   decisionCouple("publie"),
 ];
+
+// RUJ-05b: the submitted version of the brand page, in its tab, answered by the decision screen of a second one.
+// The mockup is a page of the members' space: the application's is compared zone by zone, in the backoffice's widths.
+const SUBMITTED_PAGE = "[data-submitted-page]";
+const SUBMITTED_SECTION = (name: string): string =>
+  `[data-submitted-section="${name}"]`;
+
+const SUBMITTED_COUPLE: VisualCouple = {
+  id: "E05b.2:soumise",
+  mockup: { file: "proto-marque.html", state: "soumise" },
+  app: {
+    front: "backoffice",
+    path: `/files/profils-marque/${DECISION_ENTRY_ID}?version=soumise`,
+    load: { space: "backoffice", options: { role: "agent" } },
+    ready: "main h1",
+    prepare: showMockupSubmittedVersion,
+  },
+  windows: [
+    { width: 1280, height: 800 },
+    { width: 1440, height: 900 },
+  ],
+  structure: { mockup: ".m-page", app: SUBMITTED_PAGE },
+  parts: [
+    {
+      name: "band",
+      mockup: ".preview",
+      app: '[data-preview-frame="strip"] > p',
+    },
+    { name: "head", mockup: ".hero", app: "[data-brand-hero]" },
+    { name: "glance", mockup: ".keyfig", app: "[data-key-figures]" },
+    {
+      name: "presentation",
+      mockup: 'section[aria-labelledby="h-bio"]',
+      app: SUBMITTED_SECTION("presentation"),
+    },
+    {
+      name: "looking",
+      mockup: 'section[aria-labelledby="h-look"]',
+      app: SUBMITTED_SECTION("looking"),
+    },
+    {
+      name: "work",
+      mockup: 'section[aria-labelledby="h-cond"]',
+      app: SUBMITTED_SECTION("work"),
+    },
+  ],
+  matrix: [
+    {
+      name: "E05b.2-S01",
+      mockup: ".preview",
+      app: '[data-preview-frame="strip"] > p',
+    },
+    {
+      name: "E05b.2-S02",
+      mockup: "dd[data-when=soumise]",
+      app: `${SUBMITTED_SECTION("work")} dd:last-of-type`,
+    },
+    {
+      name: "E05b.2-S03",
+      mockup: ".layer--internal",
+      app: `${SUBMITTED_SECTION("work")} dd:last-of-type > span > span > span > span`,
+    },
+    { name: "E05b.2-S04", mockup: ".hero h1", app: "[data-brand-hero] h1" },
+  ],
+  // the head alone: a zone below the fold would leave the work zone scrolled for the next window
+  zones: [{ name: "head", mockup: ".hero", app: "[data-brand-hero]" }],
+  masks: [],
+  variables: [],
+};
 
 // RUJ-04: the list of the registered members, signed in as an agent, its two reads answered with the mockup's eight rows
 // (or its one row found by an address) and its three failures.
@@ -4416,6 +4490,7 @@ export const VISUAL_COUPLES: readonly VisualCouple[] = [
   ...ACCOUNTS_COUPLES,
   // RUJ-05: the decision on a brand profile, in its four states (E05.1).
   ...DECISION_COUPLES,
+  SUBMITTED_COUPLE,
 ];
 
 const COUPLE_ID = /^(E\d{2}[a-z]?(?:\.\d)?):([a-z0-9-]+)$/;

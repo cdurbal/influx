@@ -36,14 +36,6 @@ export const NON_RECETTABLE: readonly NonRecettable[] = [
       "RU-22: the route is specified and coded, or the gesture is delivered later (gap to grant)",
   },
   {
-    id: "brand-public-page",
-    states: ["proto-bo-decision.html#publie", "proto-marque.html#soumise"],
-    missing:
-      "E05b.2 and E05: no route reads the submitted version of a brand page (06b §5, E05 and E05b rows; E05b.1 since RUI-05)",
-    decision:
-      "RU-24: route under a visible campaign, internal read-only previews (E05b-Q1, E05-Q05)",
-  },
-  {
     id: "messaging-lot-4",
     states: [
       "proto-bo-mobile.html#convs",

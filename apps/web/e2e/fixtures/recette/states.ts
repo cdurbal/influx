@@ -66,6 +66,8 @@ const BY_FILE: Readonly<Record<string, Readonly<Record<string, StateRecipe>>>> =
       decision: data("agent-bare", "queue-brand-profiles"),
       modification: data("agent-bare", "queue-brand-profiles"),
       refus: gesture("agent-bare", "queue-brand-profiles"),
+      // E05.1-S11, S39 (RUJ-05b): the recorded decision keeps the link to the submitted version
+      publie: gesture("agent-bare", "queue-brand-profiles"),
     },
     "proto-bo-fiche-compte.html": {
       marque: data("agent-bare", "brand-campaigns"),
@@ -144,8 +146,10 @@ const BY_FILE: Readonly<Record<string, Readonly<Record<string, StateRecipe>>>> =
       "email-createur": ANONYMOUS,
     },
     // E05b.1 (RUI-05): the creator opens the page of the brand from the record of one of its campaigns.
+    // E05b.2 (RUJ-05b): the agent opens the submitted version from the entry he holds.
     "proto-marque.html": {
       createur: gesture("creator-bare", "brand-campaigns"),
+      soumise: gesture("agent-bare", "queue-brand-profiles"),
     },
     "proto-mes-campagnes.html": {
       liste: data("brand-campaigns"),

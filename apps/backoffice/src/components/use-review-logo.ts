@@ -7,11 +7,15 @@
 // logo it already holds. The bytes come as JSON (base64) from apps/api and are drawn from a `blob:`
 // URL (the CSP of the backoffice allows `img-src 'self' blob:`, nothing else); the URL is revoked
 // when the screen leaves. A failure is told and never blocks the decision (the characteristics stay).
+// RUJ-05b: the screen holds one instance for the logo it shows, and hands its bytes to the tab of the
+// submitted version, which reads nothing itself.
 import { useEffect, useState } from "react";
 import { readBrandReviewLogo } from "./backoffice-api";
 
 export type ReviewLogoImage =
-  { kind: "loading" } | { kind: "ready"; url: string } | { kind: "failed" };
+  | { kind: "loading" }
+  | { kind: "ready"; url: string; blob: Blob }
+  | { kind: "failed" };
 
 /** The bytes of a base64 string, as the API sends them (a string it checked, bounded to 1.4 MB). */
 export function bytesOf(base64: string): Uint8Array<ArrayBuffer> {
@@ -25,7 +29,8 @@ export function bytesOf(base64: string): Uint8Array<ArrayBuffer> {
 
 export function useReviewLogo(
   entryId: string,
-  logoId: string,
+  /** Null while the screen shows no logo: nothing is read. */
+  logoId: string | null,
 ): ReviewLogoImage {
   const [image, setImage] = useState<{
     logoId: string;
@@ -33,6 +38,9 @@ export function useReviewLogo(
   } | null>(null);
 
   useEffect(() => {
+    if (logoId === null) {
+      return;
+    }
     let alive = true;
     let url: string | null = null;
     void (async () => {
@@ -40,12 +48,11 @@ export function useReviewLogo(
       try {
         const result = await readBrandReviewLogo(entryId, logoId);
         if (result.kind === "ok") {
-          url = URL.createObjectURL(
-            new Blob([bytesOf(result.data.logo.data)], {
-              type: result.data.logo.contentType,
-            }),
-          );
-          value = { kind: "ready", url };
+          const blob = new Blob([bytesOf(result.data.logo.data)], {
+            type: result.data.logo.contentType,
+          });
+          url = URL.createObjectURL(blob);
+          value = { kind: "ready", url, blob };
         }
       } catch {
         // an identifier outside the UUID shape, a base64 that does not decode: unreadable

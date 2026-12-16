@@ -500,7 +500,8 @@ export const FORBIDDEN_CLASS_PAIRS: ReadonlyArray<{
  * module and the same `<Name>Props` in both fronts. `pending` until RUC delivers the twin, which
  * then flips the entry and must hold the same text; no entry is `pending` after RUC but by a named
  * carry-over in the remainder of the plan. Each line of RUB adds the names it creates; C04, C20,
- * C25, C37, C39, C41, C42, C48, C51, C56 and C68 stay with the members and have no entry.
+ * C25, C37, C39, C41, C42, C48, C51 and C56 stay with the members and have no entry. C68 (`BrandHero`) joins with
+ * the submitted version of a brand page (RUJ-05b).
  */
 export const SHARED_CATALOGUE: readonly SharedCatalogueEntry[] = [
   { name: "PageFrame", backoffice: "delivered" },
@@ -541,4 +542,5 @@ export const SHARED_CATALOGUE: readonly SharedCatalogueEntry[] = [
   { name: "ReasonList", backoffice: "delivered" },
   { name: "ReadingLayout", backoffice: "delivered" },
   { name: "PreviewFrame", backoffice: "delivered" },
+  { name: "BrandHero", backoffice: "delivered" },
 ];

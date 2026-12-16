@@ -2,7 +2,8 @@
 // « Terre & Thé », taken by the agent at 09 h 41 and late by 49 min, its publication at 09 h 47 with « Vélo Urbain
 // Bruxelles » next, so that the four states of the mockup are compared on the same content whatever the shared local
 // database holds. Instants are given on the 22/11/2026, in the zone of the browser, as the mockup writes them. What
-// the API serves as a code (a sector, a theme) stays a code: the screen words it.
+// the API serves as a code (a sector, a theme) stays a code: the screen words it. The submitted version of the brand
+// page (E05b.2, RUJ-05b) is answered by the decision screen of a second tab, with the brand proto-marque.html draws.
 import type { Page } from "@playwright/test";
 import type { OpenEntryResponse } from "@influx/contracts/backoffice-queues";
 import { SETTLE_DELAY_MS } from "./neutralize";
@@ -188,6 +189,55 @@ export async function showMockupDecision(
     await page.locator("[data-decision-done]").waitFor();
   }
   // the pointer leaves the page, so that no control is drawn hovered
+  await page.mouse.move(0, 0);
+  await page.clock.runFor(SETTLE_DELAY_MS);
+  await page.evaluate(() => document.fonts.ready);
+}
+
+/** The brand of proto-marque.html, state `soumise`, as the opening of its entry would serve it: codes, not words. */
+function submittedOpening(): OpenEntryResponse {
+  const opening = openingOf("decision");
+  return {
+    ...opening,
+    profile: { ...opening.profile, websiteDomain: "terre-et-the.example" },
+    creatorPreview: {
+      ...opening.creatorPreview,
+      tagline:
+        "Thés et infusions bio, cultivés en Belgique, pour les moments calmes de la journée.",
+      primarySector: "food_beverages",
+      presentation:
+        "Terre & Thé cultive et assemble des thés et des infusions biologiques en Belgique depuis 2019. Nous travaillons avec de petites exploitations, nous emballons sans plastique et nous racontons d'où viennent nos feuilles. Nous cherchons des créateurs qui aiment cuisiner de saison, prendre le temps, et parler de ce qu'ils consomment avec sincérité. Nos campagnes mêlent recettes, rituels du matin et visites de nos jardins.",
+      topics: ["food", "wellness"],
+      networks: ["instagram", "tiktok"],
+      formats: ["instagram_reel", "instagram_story", "tiktok_video"],
+      audienceCountries: ["BE", "FR"],
+      workingLanguages: ["fr"],
+      usageRights: ["organic_repost"],
+      exclusivityBand: "none",
+      collaborationRhythm: "recurring",
+      offersNonMonetary: true,
+      badge: { since: at(0, 0) },
+      firstPublishedYear: 2025,
+    },
+  };
+}
+
+/**
+ * The submitted version drawn: the decision screen of the entry is opened in a second tab, which answers, then the
+ * page is read again (its request is sent as it appears).
+ */
+export async function showMockupSubmittedVersion(page: Page): Promise<void> {
+  const source = await page.context().newPage();
+  await source.route(
+    `**/api/v1/bo/queues/profiles-advertiser/entries/${DECISION_ENTRY_ID}/open`,
+    (route) => route.fulfill({ json: submittedOpening() }),
+  );
+  await source.goto(
+    `${new URL(page.url()).origin}/files/profils-marque/${DECISION_ENTRY_ID}`,
+  );
+  await source.locator("[data-decision-panel]").waitFor();
+  await page.reload();
+  await page.locator('[data-submitted-page="ready"]').waitFor();
   await page.mouse.move(0, 0);
   await page.clock.runFor(SETTLE_DELAY_MS);
   await page.evaluate(() => document.fonts.ready);

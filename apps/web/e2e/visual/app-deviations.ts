@@ -22731,6 +22731,8 @@ const BASE_DEVIATIONS: DeviationsByCouple = {
   "E05.1:modification": [],
   "E05.1:refus": [],
   "E05.1:publie": [],
+  // RUJ-05b: the submitted version of the brand page.
+  "E05b.2:soumise": [],
   "E08.2:fiche": [
     rug(
       "RUG-E08.2:fiche-D1",

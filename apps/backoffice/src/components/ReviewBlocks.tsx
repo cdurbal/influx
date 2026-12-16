@@ -5,7 +5,8 @@
 // RG70; 15 RG123): « À savoir », « À contrôler » (the value decided on, « Modifié » and « Avant », the questions),
 // « Ce qu'elle recherche », « Entreprise et conditions », « Compte », the contact person in the identified view
 // (C62) and the events served, folded. Everything an agent needs to decide is here, without another screen. The
-// wording is `decision-summary.ts`; the logo is read on demand through the journaled door of 0213.
+// wording is `decision-summary.ts`; the logo is read by the screen, through the journaled door of 0213. « À
+// contrôler » opens the submitted version of the brand page in a tab of its own (E05.1-S11; RUJ-05b).
 import type { OpenEntryResponse } from "@influx/contracts/backoffice-queues";
 import { messages } from "@/messages/fr";
 import {
@@ -22,6 +23,9 @@ import {
 import type { ChangeSet } from "./queue-review-facts";
 import { closedLines } from "./queue-review-view";
 import { ReviewLogo } from "./ReviewLogo";
+import { submittedVersionHref } from "./brand-submitted-view";
+import type { ReviewLogoImage } from "./use-review-logo";
+import { ActionLink } from "./ui/ActionLink";
 import { formatTime } from "./view-model";
 import {
   DISCLOSURE_CHEVRON_CLASSES,
@@ -33,6 +37,7 @@ import { IdentifiedMark, IdentifiedView } from "./ui/IdentifiedView";
 import {
   ChevronRightIcon,
   CircleCheckIcon,
+  ExternalLinkIcon,
   InfoIcon,
   PencilIcon,
   TriangleAlertIcon,
@@ -103,7 +108,11 @@ export function KnowBlock({ view }: { view: OpenEntryResponse }) {
   );
 }
 
-function checkValue(row: CheckRow, view: OpenEntryResponse) {
+function checkValue(
+  row: CheckRow,
+  view: OpenEntryResponse,
+  logo: ReviewLogoImage,
+) {
   if (row.shape === "logo") {
     return row.logo === null ? (
       <span className="flex items-center gap-3">
@@ -117,8 +126,7 @@ function checkValue(row: CheckRow, view: OpenEntryResponse) {
       </span>
     ) : (
       <ReviewLogo
-        entryId={view.entry.id}
-        logoId={row.logo.id}
+        image={logo}
         label={row.logo.state === "active" ? t.logo.active : t.logo.inReview}
         brandName={view.profile.brandName}
       />
@@ -140,13 +148,16 @@ function checkValue(row: CheckRow, view: OpenEntryResponse) {
 export function CheckBlock({
   view,
   changes,
+  logo,
 }: {
   view: OpenEntryResponse;
   changes: ChangeSet | null;
+  /** The picture of the logo shown, as the screen read it. */
+  logo: ReviewLogoImage;
 }) {
   const items: ReviewCheck[] = checkRows(view, changes).map((row) => ({
     label: row.label,
-    value: checkValue(row, view),
+    value: checkValue(row, view, logo),
     ...(row.meta === null ? {} : { meta: row.meta }),
     ...(row.before === null ? {} : { changed: { before: row.before } }),
     ...(row.near === null ? {} : { near: row.near }),
@@ -167,6 +178,20 @@ export function CheckBlock({
     <Section
       variant="bo"
       title={<PublicTitle title={t.sections.check} />}
+      actions={
+        <ActionLink
+          href={submittedVersionHref(view.entry.id)}
+          external={t.preview.newTab}
+          className="font-display no-underline hover:underline"
+          data-preview-link=""
+        >
+          {t.preview.link}
+          <ExternalLinkIcon
+            aria-hidden="true"
+            className="size-(--size-icon-sm) shrink-0"
+          />
+        </ActionLink>
+      }
       data-review-block="check"
     >
       {/* E05.1-S12: the lead at 12 px, as drawn, under the title */}
