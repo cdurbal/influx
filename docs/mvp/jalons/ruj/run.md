@@ -15,7 +15,7 @@
 | X1 | X1.md | commit | opus | high | dev-react-node | fait | un cycle (useClaimedEntry), un cadre ; mots et règles par famille (ClaimedRules) ; use-review-entry ôté ; RUJ-T3 posé (claim-calls) ; e2e inchangés |
 | 05 | 05.md | commit | opus | high | dev-react-node | fait | dossier en 7 blocs, issues en colonne ; entrée suivante au seul clic (RUJ-T3) ; chaînage retiré des 9 files ; 2 clés gelées remplacées, 1 née ; 4 couples |
 | 05b | 05b.md | commit | sonnet | high | dev-react-node | fait | version soumise en `?version=soumise` par BroadcastChannel : ni open ni lecture, verrou et registre intacts ; BrandHero jumelé ; couple soumise |
-| F1a | F1a.md | fondateur | — | — | fondateur | à faire | |
+| F1a | F1a.md | fondateur | — | — | fondateur | fait | 2026-12-16 : « ok pour les écarts, je valide » : cinq points acceptés ; phrase après refus et `?version=soumise` gardées |
 | 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | |
 | 07 | 07.md | commit | sonnet | high | dev-react-node | à faire | |
 | 08 | 08.md | commit | opus | high | dev-react-node | à faire | |
