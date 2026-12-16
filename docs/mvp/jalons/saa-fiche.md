@@ -1,5 +1,5 @@
 # Jalon SAA — Socle SQL `social.*`, RLS/T2, Chiffrement AES-256-GCM & Doublure HTTP
-> Source : `docs/mvp/jalons/lot6.1-social-apis-plan.md` (validé 2026-12-16) & `docs/social-apis/08-lots-jalons-commits.md` · 2026-12-16 · Branche : `gemini-social-apis` · Statut : **ouvert** (validé fondateur 2026-12-16) · Annexe : `saa/annexe.md`
+> Source : `docs/mvp/jalons/lot6.1-social-apis-plan.md` (validé 2026-12-16) & `docs/social-apis/08-lots-jalons-commits.md` · 2026-12-16 · Branche : `gemini-social-apis` · Statut : **clos** (clôturé 2026-12-16) · Annexe : `saa/annexe.md`
 
 ## Objectif et périmètre
 Poser le socle technique isolé du chantier Social APIs (`Lot 6.1`, jalon macro `SA-1` — partie 1/3) :
