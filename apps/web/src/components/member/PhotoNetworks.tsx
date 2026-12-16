@@ -25,14 +25,21 @@ export function PhotoNetworks({
     return null;
   }
   return (
-    <ul aria-label={label} data-photo-networks="" className={PHOTO_NETWORKS_CLASSES}>
+    <ul
+      aria-label={label}
+      data-photo-networks=""
+      className={PHOTO_NETWORKS_CLASSES}
+    >
       {networks.map((network) => (
         <li
           key={network.code}
           data-network={network.code}
           className={PHOTO_NETWORK_CLASSES}
         >
-          <NetworkIcon code={network.code} className={PHOTO_NETWORK_ICON_CLASSES} />
+          <NetworkIcon
+            code={network.code}
+            className={PHOTO_NETWORK_ICON_CLASSES}
+          />
           <span className="sr-only">{network.name}</span>
         </li>
       ))}

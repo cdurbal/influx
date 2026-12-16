@@ -883,10 +883,12 @@ function networksOfCard(
   labels: SearchLabels,
 ): PhotoNetwork[] {
   const { networks } = card.creator;
-  return distinctCodes([
-    ...networks.filter((line) => line.isPrimary),
-    ...networks.filter((line) => !line.isPrimary),
-  ].map((line) => line.networkCode)).map((code) => ({
+  return distinctCodes(
+    [
+      ...networks.filter((line) => line.isPrimary),
+      ...networks.filter((line) => !line.isPrimary),
+    ].map((line) => line.networkCode),
+  ).map((code) => ({
     code,
     name: labels.card.network(code),
   }));
