@@ -89,6 +89,8 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/technical-alerts.test.ts": 34,
   "tests/terms-publication.test.ts": 13,
   "tests/terms-route.test.ts": 21,
+  // SAA-03 (SAA-T3): AES-256-GCM token cipher with canonical AAD binding and kid rotation
+  "tests/token-cipher.test.ts": 15,
   "tests/trial-record-guards.test.ts": 4,
   "tests/user-agent.test.ts": 56,
   "tests/verification-dispute-refusals.test.ts": 7,
