@@ -2578,7 +2578,8 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
     source:
       "0354 (02 §3.1-3.2, 03 RG-SA20..RG-SA24): asynchronous sync job queue; agent and admin " +
       "read in aal2 only, never influx_advertiser or influx_creator",
-    probeColumn: "id",
+    // Not `id`: an identity column GENERATED ALWAYS refuses `set id = id` before any privilege.
+    probeColumn: "status",
     expected: forRoles(INTERNAL, {
       select: {
         form: "autorisé",
@@ -2613,7 +2614,8 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
     source:
       "0354 (02 §3.1-3.2, 04 RG-CONF03): locked Layer N normalized per-content metric history; " +
       "no right for any execution role, accessed via definer only",
-    probeColumn: "id",
+    // Not `id`: an identity column GENERATED ALWAYS refuses `set id = id` before any privilege.
+    probeColumn: "content_item_id",
     expected: {},
   },
 ];

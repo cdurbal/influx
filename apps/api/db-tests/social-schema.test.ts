@@ -257,27 +257,38 @@ describe("0353 + 0354: social core schema, vault, queue, snapshots and RLS", () 
       const agentA2 = internalContext("agent", "a", "aal2");
       const adminA2 = internalContext("admin", "a", "aal2");
 
-      const directReaders: readonly Promise<ProbeResult>[] = [
-        actAsMember(tx, "influx_creator", creatorA, () =>
-          probe(tx, "select 1 from social.oauth_tokens"),
-        ),
-        actAsInternal(tx, "influx_agent", agentA2, () =>
-          probe(tx, "select 1 from social.oauth_tokens"),
-        ),
-        actAsInternal(tx, "influx_admin", adminA2, () =>
-          probe(tx, "select 1 from social.oauth_tokens"),
-        ),
-        actAs(tx, "worker", () =>
-          probe(tx, "select 1 from social.oauth_tokens"),
-        ),
-        actAs(tx, "auth", () => probe(tx, "select 1 from social.oauth_tokens")),
-        actAs(tx, "privacy", () =>
-          probe(tx, "select 1 from social.oauth_tokens"),
-        ),
-        actAs(tx, "ops", () => probe(tx, "select 1 from social.oauth_tokens")),
+      const directReaders: readonly (() => Promise<ProbeResult>)[] = [
+        () =>
+          actAsMember(tx, "influx_creator", creatorA, () =>
+            probe(tx, "select 1 from social.oauth_tokens"),
+          ),
+        () =>
+          actAsInternal(tx, "influx_agent", agentA2, () =>
+            probe(tx, "select 1 from social.oauth_tokens"),
+          ),
+        () =>
+          actAsInternal(tx, "influx_admin", adminA2, () =>
+            probe(tx, "select 1 from social.oauth_tokens"),
+          ),
+        () =>
+          actAs(tx, "worker", () =>
+            probe(tx, "select 1 from social.oauth_tokens"),
+          ),
+        () =>
+          actAs(tx, "auth", () =>
+            probe(tx, "select 1 from social.oauth_tokens"),
+          ),
+        () =>
+          actAs(tx, "privacy", () =>
+            probe(tx, "select 1 from social.oauth_tokens"),
+          ),
+        () =>
+          actAs(tx, "ops", () =>
+            probe(tx, "select 1 from social.oauth_tokens"),
+          ),
       ];
-      for (const promise of directReaders) {
-        expect(await promise).toEqual({
+      for (const readDirect of directReaders) {
+        expect(await readDirect()).toEqual({
           outcome: "error",
           code: INSUFFICIENT_PRIVILEGE,
         });
@@ -532,48 +543,54 @@ describe("0353 + 0354: social core schema, vault, queue, snapshots and RLS", () 
       );
       expect(reauthRows).toHaveLength(1);
 
-      const refusedCallers: readonly Promise<ProbeResult>[] = [
-        actAsMember(tx, "influx_creator", memberContext("creator", "a"), () =>
-          probe(tx, "select * from social.read_for_sync($1::uuid)", [
-            activeConnId,
-          ]),
-        ),
-        actAsInternal(
-          tx,
-          "influx_agent",
-          internalContext("agent", "a", "aal2"),
-          () =>
+      const refusedCallers: readonly (() => Promise<ProbeResult>)[] = [
+        () =>
+          actAsMember(tx, "influx_creator", memberContext("creator", "a"), () =>
             probe(tx, "select * from social.read_for_sync($1::uuid)", [
               activeConnId,
             ]),
-        ),
-        actAsInternal(
-          tx,
-          "influx_admin",
-          internalContext("admin", "a", "aal2"),
-          () =>
+          ),
+        () =>
+          actAsInternal(
+            tx,
+            "influx_agent",
+            internalContext("agent", "a", "aal2"),
+            () =>
+              probe(tx, "select * from social.read_for_sync($1::uuid)", [
+                activeConnId,
+              ]),
+          ),
+        () =>
+          actAsInternal(
+            tx,
+            "influx_admin",
+            internalContext("admin", "a", "aal2"),
+            () =>
+              probe(tx, "select * from social.read_for_sync($1::uuid)", [
+                activeConnId,
+              ]),
+          ),
+        () =>
+          actAs(tx, "auth", () =>
             probe(tx, "select * from social.read_for_sync($1::uuid)", [
               activeConnId,
             ]),
-        ),
-        actAs(tx, "auth", () =>
-          probe(tx, "select * from social.read_for_sync($1::uuid)", [
-            activeConnId,
-          ]),
-        ),
-        actAs(tx, "privacy", () =>
-          probe(tx, "select * from social.read_for_sync($1::uuid)", [
-            activeConnId,
-          ]),
-        ),
-        actAs(tx, "ops", () =>
-          probe(tx, "select * from social.read_for_sync($1::uuid)", [
-            activeConnId,
-          ]),
-        ),
+          ),
+        () =>
+          actAs(tx, "privacy", () =>
+            probe(tx, "select * from social.read_for_sync($1::uuid)", [
+              activeConnId,
+            ]),
+          ),
+        () =>
+          actAs(tx, "ops", () =>
+            probe(tx, "select * from social.read_for_sync($1::uuid)", [
+              activeConnId,
+            ]),
+          ),
       ];
-      for (const promise of refusedCallers) {
-        expect(await promise).toEqual({
+      for (const callRefused of refusedCallers) {
+        expect(await callRefused()).toEqual({
           outcome: "error",
           code: INSUFFICIENT_PRIVILEGE,
         });
