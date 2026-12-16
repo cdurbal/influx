@@ -27,5 +27,6 @@
 | fix-2 | fix-2.md | fix | sonnet | high | dev-react-node | fait | « Alerte » sur la ligne visée (doublon : nom ; domaine : site) ; couples E05.1 rouges à 1 024 depuis 10 (bandeau sans adresse), mêmes écarts sans fix-2 |
 | fix-3 | fix-3.md | fix | sonnet | high | dev-react-node | fait | bandeau sur une ligne à 1 024 (prouvé, adresse remise) : 11 couples réenregistrés, `bandOneLine`, `submitted` ; 13/13 verts deux fois |
 | F1 | F1.md | fondateur | — | — | fondateur | fait | 2026-12-16 : « tout accepter » : points 1 à 4 validés ; écarts accordés (`06b` §7 à la clôture) ; dépassement du budget e2e entériné |
-| R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
+| R | revue.md | revue | — | — | testeur + expert-cybersecurite | fait | 0 bloquant ; testeur 1 jalon, 1 avant prod., 7 plus tard ; sécurité 0 jalon, 1 avant prod., 4 plus tard, aucun veto ; 79b961b7 (D110) hors RUJ |
+| fix-4 | fix-4.md | fix | sonnet | high | dev-react-node | à valider | RUJT-1 et RUJT-2 : CA et T aux titres des tests, libellés visuels prouvés, E05.4-CA04 corrigé, tout `open` relevé ; ni écran ni API |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | |

@@ -77,3 +77,39 @@ touchées ; dépassement = arrêt et accord écrit du fondateur **avant** le com
 ## Revue UX (U)
 
 ## Revue
+Ligne R, 2026-12-16, `testeur` et `expert-cybersecurite`, de l'ouverture (`f3f5a5f8`) à `47575f91`. **Bilan : 0 bloquant ;
+testeur 1 jalon, 1 avant production, 7 plus tard ; sécurité 0 jalon, 1 avant production, 4 plus tard, aucun veto, I-4
+sans objet pour RUJ.** Vitest backoffice 617/617 ; e2e non rejoués. Suite : `fix-4` (RUJT-1, RUJT-2 ; `run.md`, à
+valider) ; RUJT-9 et RUJS-1 à la clôture.
+
+### Testeur, jalon
+**RUJT-1 — traçabilité `CA` et tests du critère de fin non tenue.** Sur 113 `CA`, 7 nommés dans un test joué en CI
+(E04.1-CA01, CA05, CA08, CA11, CA17, CA21, E05.5-CA05), 47 dans les seuls libellés des couples visuels locaux
+(`apps/web/e2e/visual/app.spec.ts` l. 349-368), 59 nulle part. Identifiants T absents des titres : E04.1-T02, T03, T04,
+T07, T09 ; E16.1-T04, T06, T07 ; E05.1-T03, T06, T07, T08, T10 ; E05.5 à E05.8 (T01, T02) ; E05b.2-T02 ; RUJ-T7.
+E05.4-CA04 (« approuver après affichage seulement », `E05c` l. 140) contredit le code et L2GU-21 (avertissement sans
+blocage, prouvé par `portfolio-queue.spec.ts`). Correctif (`fix-4`) : identifiants ajoutés aux titres existants ; aux
+libellés visuels, seulement ce qu'une capture prouve ; liste des `CA` non nommés avec leur raison, reprise à la
+clôture ; E05.4-CA04 corrigé dans `E05c`.
+
+### Testeur, avant production
+- **RUJT-2** (traité par `fix-4`) `apps/web/e2e/support/claim-calls.ts` l. 36-70 ne retient que les appels de l'entrée donnée : un `open` fantôme sur l'entrée suivante passerait sur les files 2 à 9 ; relever tous les `POST …/open`, n'en asserter qu'un après la décision.
+
+### Testeur, plus tard
+- **RUJT-3** Levée forcée en e2e sur la file 1 seule ; absence de la file 9 non assertée pour un administrateur.
+- **RUJT-4** « La file est vide : aucune autre entrée » et « Entrée suivante » sans libellé non testés (`fr.ts` l. 3198-3201).
+- **RUJT-5** Saisie conservée assertée sur les files 1, 4 et 7 seulement.
+- **RUJT-6** (lu, non reproduit) Après second avis ou réexamen, réduire puis agrandir la fenêtre rappellerait `open` sans geste (`ClaimedEntryFrame.tsx` l. 194).
+- **RUJT-7** Couples visuels locaux seuls : à rejouer après tout changement du Shell.
+- **RUJT-8** Ni axe à 844 × 390 ni « Page suivante » en e2e.
+- **RUJT-9** Colonnes « Déclaré » et « Mesuré » du budget e2e (§ Tests) vides : à remplir à la clôture.
+
+### Sécurité
+Aucun veto, 0 bloquant, 0 jalon ; I-4 sans objet pour RUJ.
+- **RUJS-1** (avant production) RUDT-4 non mesuré : `overview` relu à chaque navigation et onglet, `attention` à chaque tableau de bord ; mesurer le p95 sur `staging`, l'inscrire en `21` §8.
+- **RUJS-2** (plus tard) Session expirée : « Actualiser » affiche « Actualisation impossible » au lieu de renvoyer à la connexion (`HomeScreen.tsx` l. 55-74).
+- **RUJS-3** (plus tard, Lot 5) L'étape 2 de « Ce n'était pas moi » repose sur le fondateur seul.
+- **RUJS-4** (plus tard) Le décideur en conflit voit les faits non identifiés et « Fiche du compte ».
+- **RUJS-5** (plus tard) Réponse `BroadcastChannel` lisible par un script de même origine ; CSP à nonce au Lot 6.
+- **Hors grille** (plus tard) `AccountsScreen.tsx` l. 241-244 refait la somme Brevo + Apollo hors de `railCountersOf`.
+- **Hors périmètre, que la clôture de RUJ ne couvre pas** : `79b961b7` (D110, migrations 0350 à 0352 : `GRANT` de colonnes, trois fonctions `SECURITY DEFINER`) sans marqueur `security-reviewed:` ; revue dédiée exigée avant toute release vers `production`.
