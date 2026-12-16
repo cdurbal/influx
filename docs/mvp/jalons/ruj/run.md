@@ -26,6 +26,6 @@
 | fix-1 | fix-1.md | fix | sonnet | high | dev-react-node | fait | `dialog[open]` : aucune touche n'atteint l'entrée (cadre unique, `i` comprise), `Échap` au dialogue ; prouvé dans E05.1-T02 |
 | fix-2 | fix-2.md | fix | sonnet | high | dev-react-node | fait | « Alerte » sur la ligne visée (doublon : nom ; domaine : site) ; couples E05.1 rouges à 1 024 depuis 10 (bandeau sans adresse), mêmes écarts sans fix-2 |
 | fix-3 | fix-3.md | fix | sonnet | high | dev-react-node | fait | bandeau sur une ligne à 1 024 (prouvé, adresse remise) : 11 couples réenregistrés, `bandOneLine`, `submitted` ; 13/13 verts deux fois |
-| F1 | F1.md | fondateur | — | — | fondateur | à faire | |
+| F1 | F1.md | fondateur | — | — | fondateur | fait | 2026-12-16 : « tout accepter » : points 1 à 4 validés ; écarts accordés (`06b` §7 à la clôture) ; dépassement du budget e2e entériné |
 | R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
 | C | cloture.md | cloture | sonnet | medium | — | à faire | |
