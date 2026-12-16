@@ -252,6 +252,17 @@ export const SOCIAL_CONNECTION_IDS = {
   b: "00000000-0000-4000-8000-00000000ff35",
 } as const;
 
+/**
+ * 0354 (SAA-02): inert content item ids (one per creator's inert connection), paired with one
+ * metric snapshot, one sync_job, one account_snapshot, one demographics_snapshot and one quota
+ * bucket so T2 observes `propre` on creator-readable snapshot tables and finds >= 1 row in all
+ * six 0354 tables.
+ */
+export const SOCIAL_CONTENT_ITEM_IDS = {
+  a: "00000000-0000-4000-8000-00000000ff36",
+  b: "00000000-0000-4000-8000-00000000ff37",
+} as const;
+
 export function isInternalRole(role: BusinessRoleName): boolean {
   return role === "agent" || role === "admin";
 }
@@ -866,6 +877,74 @@ export async function loadDataSet(migration: postgres.Sql): Promise<DataSet> {
               decode('01020304', 'hex'), decode('00000000000000000000000000000001', 'hex'),
               '2026-01-01T01:00:00Z', array['t2_scope'])
       on conflict do nothing`;
+    // 0354 (SAA-02): inert quota bucket, sync jobs, account snapshots, content items, metric
+    // snapshots and demographics snapshots so T2 probes every table and `propre` against B.
+    await tx`
+      insert into social.quota_usage_buckets
+        (network_code, bucket_key, units_used, units_budget)
+      values ('youtube', '2026-01-01-PT', 10, 10000)
+      on conflict do nothing`;
+    for (const side of ["a", "b"] as const) {
+      const account = accountIdOf("creator", side);
+      const rows = identityRows[side];
+      const connectionId = SOCIAL_CONNECTION_IDS[side];
+      const socialAccountId = CREATOR_SOCIAL_ACCOUNT_IDS[side];
+      const contentItemId = SOCIAL_CONTENT_ITEM_IDS[side];
+      const jobKey = `t2-dataset:${connectionId}`;
+      await tx`
+        insert into social.sync_jobs
+          (connection_id, account_id, network_code, job_kind, priority, status, idempotency_key,
+           attempts, max_attempts, available_at, started_at, finished_at, quota_units_spent,
+           created_at)
+        select ${connectionId}, ${account}, ${rows.network}, 'initial_sync', 10, 'succeeded',
+               ${jobKey}, 1, 5, '2026-01-01T00:00:00Z', '2026-01-01T00:01:00Z',
+               '2026-01-01T00:02:00Z', 4, '2026-01-01T00:00:00Z'
+         where not exists (select 1 from social.sync_jobs j where j.idempotency_key = ${jobKey})`;
+      await tx`
+        insert into social.account_snapshots
+          (connection_id, account_id, social_account_id, network_code, provenance, collected_at,
+           period_start_date, period_end_date, is_instantaneous, followers_count,
+           followers_availability, followers_is_rounded, posts_last_30_days, avg_comments_last_12,
+           avg_view_percentage_bp, metric_availability, platform_extras, retention_expires_at)
+        select ${connectionId}, ${account}, ${socialAccountId}, ${rows.network}, 'official_api_data',
+               '2026-01-01T00:00:00Z', '2025-12-01', '2025-12-31', false, ${rows.followers},
+               'available', false, 14, 35, 5400,
+               '{"followers_count":"available","reach":"unavailable_by_api"}'::jsonb,
+               '{}'::jsonb, '2026-01-31T00:00:00Z'
+         where not exists (select 1 from social.account_snapshots s
+                            where s.connection_id = ${connectionId})`;
+      await tx`
+        insert into social.content_items
+          (id, connection_id, account_id, network_code, external_content_id, content_format,
+           format_detection_method, published_at, duration_seconds, is_live_origin, is_public,
+           is_excluded_from_scoring, first_seen_at, last_seen_at, retention_expires_at)
+        values (${contentItemId}, ${connectionId}, ${account}, ${rows.network},
+                ${`t2-ext-item-${side}`}, 'short_video', 'api_native', '2025-12-15T00:00:00Z', 45,
+                false, true, false, '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z',
+                '2026-01-31T00:00:00Z')
+        on conflict do nothing`;
+      await tx`
+        insert into social.content_metric_snapshots
+          (content_item_id, provenance, collected_at, views, likes, comments,
+           avg_view_percentage_bp, metric_availability, platform_extras, retention_expires_at)
+        select ${contentItemId}, 'official_api_data', '2026-01-01T00:00:00Z', 1000, 80, 12, 6200,
+               '{"views":"available","reach":"unavailable_by_api"}'::jsonb,
+               '{}'::jsonb, '2026-01-31T00:00:00Z'
+         where not exists (select 1 from social.content_metric_snapshots m
+                            where m.content_item_id = ${contentItemId})`;
+      await tx`
+        insert into social.audience_demographics_snapshots
+          (connection_id, account_id, social_account_id, network_code, provenance, collected_at,
+           window_start_date, window_end_date, dimension, availability, distribution,
+           retention_expires_at)
+        select ${connectionId}, ${account}, ${socialAccountId}, ${rows.network},
+               'official_api_analytics', '2026-01-01T00:00:00Z', '2025-12-01', '2025-12-31',
+               'country', 'available',
+               ${tx.json([{ code: rows.country, shareBp: 7200 }])},
+               '2026-01-31T00:00:00Z'
+         where not exists (select 1 from social.audience_demographics_snapshots d
+                            where d.connection_id = ${connectionId})`;
+    }
     // 0242 (L2G): one purged visual per creator and its statement of RG83 (PORTFOLIO_IDS), inert
     for (const side of ["a", "b"] as const) {
       const account = accountIdOf("creator", side);

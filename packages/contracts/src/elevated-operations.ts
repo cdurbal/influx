@@ -35,6 +35,8 @@ export const SIGNED_ELEVATED_OPERATIONS = [
   "maintenance.run_periodic", // E-4, influx_worker
   "privacy.execute_request", // E-5, influx_privacy
   "ops.record_telemetry", // E-6, influx_ops (J4, D60: errors and metrics, never business data)
+  "social.sync_accounts", // E-7, influx_worker (SAA-02, DG-5: caller enters in SAB-06)
+  "social.purge_retention", // E-9, influx_worker (SAA-02, DG-5: caller enters in SAB-06)
 ] as const;
 
 export type SignedElevatedOperation =

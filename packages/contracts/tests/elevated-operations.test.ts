@@ -13,7 +13,7 @@ describe("elevated operations (03 P7, 18 T6.1)", () => {
     }
   });
 
-  it("signs exactly the motifs of the entries of 03 P7 (EC-5; E-6 at J4; EC-62 at J5; J7 decisions 2, 4 and 5)", () => {
+  it("signs exactly the motifs of the entries of 03 P7 (EC-5; E-6 at J4; EC-62 at J5; J7 decisions 2, 4 and 5; E-7/E-9 at SAA-02)", () => {
     expect([...SIGNED_ELEVATED_OPERATIONS].sort()).toEqual(
       [
         "identity.backoffice_enroll_totp",
@@ -30,10 +30,12 @@ describe("elevated operations (03 P7, 18 T6.1)", () => {
         "maintenance.run_periodic",
         "ops.record_telemetry",
         "privacy.execute_request",
+        "social.purge_retention",
+        "social.sync_accounts",
         "support.report_delivery_issue",
       ].sort(),
     );
-    expect(new Set(SIGNED_ELEVATED_OPERATIONS).size).toBe(15);
+    expect(new Set(SIGNED_ELEVATED_OPERATIONS).size).toBe(17);
   });
 
   it("binds the Brevo webhook to the api pool although leads.* runs on the worker (J7 decision 2)", () => {

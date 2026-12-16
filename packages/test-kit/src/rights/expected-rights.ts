@@ -1204,6 +1204,59 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
       }),
     ),
   },
+  // 0354 (SAA-02, DG-5): placed BEFORE profiles.creator_social_accounts for the same cascade reason.
+  {
+    table: "social.account_snapshots",
+    source:
+      "0354 (02 §3.1-3.2, 03 RG-SA30..RG-SA35, DG-10): normalized account metric snapshots; " +
+      "ZERO right for influx_advertiser",
+    probeColumn: "account_id",
+    ownerColumn: "account_id",
+    expected: merge(
+      {
+        influx_creator: {
+          select: {
+            form: "propre",
+            source:
+              "02 §3.1: creator reads own normalized account snapshots only",
+          },
+        },
+      },
+      forRoles(INTERNAL, {
+        select: {
+          form: "autorisé",
+          source:
+            "02 §3.1, 15 RG36: agent and admin read account snapshots in aal2, never own account",
+        },
+      }),
+    ),
+  },
+  {
+    table: "social.audience_demographics_snapshots",
+    source:
+      "0354 (02 §3.1-3.2, 03 RG-SA34, 04 §2, D15): aggregated adult-only API audience " +
+      "demographics; ZERO right for influx_advertiser",
+    probeColumn: "account_id",
+    ownerColumn: "account_id",
+    expected: merge(
+      {
+        influx_creator: {
+          select: {
+            form: "propre",
+            source:
+              "04 §2: creator reads own aggregated API audience demographics",
+          },
+        },
+      },
+      forRoles(INTERNAL, {
+        select: {
+          form: "autorisé",
+          source:
+            "04 §2, 15 RG36: agent and admin read aggregated demographics in aal2, never own account",
+        },
+      }),
+    ),
+  },
   {
     table: "profiles.creator_social_accounts",
     source:
@@ -2517,6 +2570,50 @@ export const TABLE_RIGHTS: readonly TableRights[] = [
       "0353 (02 §3.1-3.2, DG-5, DG-6): locked encrypted token vault, RLS USING(false) for all " +
       "execution roles; accessed exclusively via influx_social_definer functions",
     probeColumn: "connection_id",
+    expected: {},
+  },
+  // 0354 (SAA-02, DG-5): sync queue, quota buckets and locked content catalog/metrics.
+  {
+    table: "social.sync_jobs",
+    source:
+      "0354 (02 §3.1-3.2, 03 RG-SA20..RG-SA24): asynchronous sync job queue; agent and admin " +
+      "read in aal2 only, never influx_advertiser or influx_creator",
+    probeColumn: "id",
+    expected: forRoles(INTERNAL, {
+      select: {
+        form: "autorisé",
+        source:
+          "02 §3.1, 15 RG36: agent and admin read sync jobs in aal2, never own account",
+      },
+    }),
+  },
+  {
+    table: "social.quota_usage_buckets",
+    source:
+      "0354 (02 §3.1-3.2, 03 RG-SA22): provider API quota usage buckets; agent and admin read in aal2 only",
+    probeColumn: "network_code",
+    expected: forRoles(INTERNAL, {
+      select: {
+        form: "autorisé",
+        source:
+          "02 §3.1, 06 §3.2: agent and admin read provider quota buckets in aal2",
+      },
+    }),
+  },
+  {
+    table: "social.content_items",
+    source:
+      "0354 (02 §3.1-3.2, 04 RG-CONF03): locked Layer N normalized content catalog; no right for " +
+      "any execution role, accessed via definer only",
+    probeColumn: "id",
+    expected: {},
+  },
+  {
+    table: "social.content_metric_snapshots",
+    source:
+      "0354 (02 §3.1-3.2, 04 RG-CONF03): locked Layer N normalized per-content metric history; " +
+      "no right for any execution role, accessed via definer only",
+    probeColumn: "id",
     expected: {},
   },
 ];
@@ -8350,6 +8447,22 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   "influx_creator|function|social.upsert_tokens(uuid,smallint,bytea,bytea,bytea,timestamp with time zone,bytea,bytea,bytea,timestamp with time zone,text[])|EXECUTE",
   "influx_social_definer|function|social.wipe_tokens(uuid)|EXECUTE",
   "influx_creator|function|social.wipe_tokens(uuid)|EXECUTE",
+  // 0354 (SAA-02, DG-5): E-7/E-9 worker token vault grants and internal/creator reads on the six
+  // sync and snapshot tables. ZERO right for influx_advertiser; ZERO table right for influx_worker.
+  "influx_worker|schema|social|USAGE",
+  "influx_worker|function|social.read_for_sync(uuid)|EXECUTE",
+  "influx_worker|function|social.upsert_tokens(uuid,smallint,bytea,bytea,bytea,timestamp with time zone,bytea,bytea,bytea,timestamp with time zone,text[])|EXECUTE",
+  "influx_worker|function|social.wipe_tokens(uuid)|EXECUTE",
+  "influx_admin|table|social.sync_jobs|SELECT",
+  "influx_agent|table|social.sync_jobs|SELECT",
+  "influx_admin|table|social.quota_usage_buckets|SELECT",
+  "influx_agent|table|social.quota_usage_buckets|SELECT",
+  "influx_creator|table|social.account_snapshots|SELECT",
+  "influx_admin|table|social.account_snapshots|SELECT",
+  "influx_agent|table|social.account_snapshots|SELECT",
+  "influx_creator|table|social.audience_demographics_snapshots|SELECT",
+  "influx_admin|table|social.audience_demographics_snapshots|SELECT",
+  "influx_agent|table|social.audience_demographics_snapshots|SELECT",
 ];
 
 /**
