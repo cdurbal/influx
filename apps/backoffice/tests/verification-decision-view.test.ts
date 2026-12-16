@@ -21,8 +21,7 @@ import {
   closedLines,
   compareCheck,
   comparisonRows,
-  CREATOR_VERIFICATION_RULES,
-  creatorHeadFacts,
+  verificationHeadFacts,
   EMPTY_DRAFT,
   expiryOf,
   figuresKeyOf,
@@ -650,7 +649,7 @@ describe("L2E-22: the profile link and the exit of a decision (L2DS-1; 17b §2.6
 
 describe("RUJ-08: a creator's request in the cadre of queue 1 (E05.5-S01, S05; E05c §2, Q02)", () => {
   it("composes the line of facts of the head: filed, the deadline, the claim; the lateness a flag, in words", () => {
-    const facts = creatorHeadFacts(viewOf());
+    const facts = verificationHeadFacts(viewOf());
     expect(facts[0]).toEqual({
       text: t.subtitle(formatDateTime(minutes(-90))),
     });
@@ -659,24 +658,22 @@ describe("RUJ-08: a creator's request in the cadre of queue 1 (E05.5-S01, S05; E
     );
     expect(facts.some((fact) => fact.late === true)).toBe(false);
     const late = viewOf();
-    const overdue = creatorHeadFacts({
+    const overdue = verificationHeadFacts({
       ...late,
       entry: { ...late.entry, overdue: true, slaDueAt: minutes(-45) },
     });
     expect(overdue.filter((fact) => fact.late === true)).toHaveLength(1);
     // a closed request has no deadline left nor claim to say
     expect(
-      creatorHeadFacts(viewOf({ status: "approved", token: null })),
+      verificationHeadFacts(viewOf({ status: "approved", token: null })),
     ).toHaveLength(1);
   });
 
-  it("says « Rendre la main » as the frame does for creators, and keeps the brands' words until RUJ-08b", () => {
-    expect(CREATOR_VERIFICATION_RULES.words.release).toBe(
+  it("says « Rendre la main » as the frame does, with the line of facts, in either view", () => {
+    expect(VERIFICATION_RULES.words.release).toBe(
       messages.queueReview.decision.release,
     );
-    expect(CREATOR_VERIFICATION_RULES.factsOf).toBe(creatorHeadFacts);
-    expect(VERIFICATION_RULES.words.release).toBe(t.decision.release);
-    expect(VERIFICATION_RULES.factsOf).toBeUndefined();
+    expect(VERIFICATION_RULES.factsOf).toBe(verificationHeadFacts);
   });
 
   it("tells the fields typed for the constat, whose refusal stays under them in the dossier, from the column's", () => {
@@ -727,7 +724,7 @@ describe("giving the request back with work typed on the screen (L2EU-7)", () =>
   it("words the panel, with a way to keep the request that loses nothing", () => {
     expect(t.release.keep).toBe("Garder la demande");
     expect(t.release.lead).toMatch(/perdu/);
-    expect(t.shortcuts.release).toMatch(/confirmation/);
+    expect(messages.claimedReview.shortcuts.release).toMatch(/confirmation/);
   });
 });
 

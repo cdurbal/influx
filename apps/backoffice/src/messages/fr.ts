@@ -2544,7 +2544,6 @@ export const messages = {
       procedure: "Ce qu’il faut constater",
       record: "Ce que je constate",
       comparison: "Écarts avec le déclaré",
-      decision: "Décision",
     },
     facts: {
       creator: "Créateur",
@@ -2615,7 +2614,6 @@ export const messages = {
       noReason: "—",
     },
     alerts: {
-      title: "Alertes",
       none: "Aucune alerte sur cette demande.",
       intro: "Les alertes informent : aucune ne bloque la décision.",
       prior_rejections: (count: number) =>
@@ -2754,7 +2752,6 @@ export const messages = {
       lead: "Deux issues : accorder, ou refuser avec un motif typé. « À réexaminer » laisse la demande dans la file et son ancienneté court. La décision porte sur le dossier affiché ici.",
       readOnly:
         "Lecture seule : la décision appartient à la personne qui a pris la demande en charge.",
-      release: "Je rends la main",
       grantAccount: "Accorder « Compte vérifié »",
       grantAudience: "Accorder « Audience vérifiée »",
       reject: "Refuser avec motif",
@@ -2788,7 +2785,6 @@ export const messages = {
         end: string,
       ) =>
         `${followers} abonnés, ${posts} publications sur 30 jours, ${comments} commentaires moyens, période du ${start} au ${end}`,
-      commentRecap: "Commentaire interne joint :",
       grantConfirm: "Confirmer l’octroi",
       reasonTitle: "Refuser cette demande",
       reasonLegend: "Motif du refus (liste fermée)",
@@ -3035,10 +3031,6 @@ export const messages = {
       keys: "‹v› accorder (récapitulatif) · ‹r› refuser avec motif · ‹l› rendre la main · ‹Échap› fermer sans perdre la saisie · ‹?› raccourcis",
       grant: "ouvrir le récapitulatif de l’octroi (n’accorde jamais seul)",
       reject: "ouvrir le choix du motif (ne refuse jamais seul)",
-      release:
-        "rendre la main et revenir à la file (une confirmation d’abord si une saisie est en cours)",
-      escape: "fermer le panneau en cours, sans perdre la saisie",
-      help: "afficher ou masquer ce rappel",
     },
     release: {
       title: "Rendre la main ?",

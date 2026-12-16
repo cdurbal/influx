@@ -16,18 +16,23 @@ import { describe, expect, it } from "vitest";
 import {
   brandGrantCheck,
   closedLines,
+  decisionWords,
   EMPTY_DRAFT,
   grantedNotice,
+  grantRecapLines,
   isBrand,
+  isRecordField,
   modeOf,
   reexamineReasonsOf,
   reexaminedNotice,
   refusalOf,
+  reexamineLabel,
   registryLinkOf,
   registrySourceWords,
   rejectCheck,
   rejectedNotice,
   titleOf,
+  VERIFICATION_RULES,
   whoOf,
   type Draft,
 } from "../src/components/verification-decision-view";
@@ -454,7 +459,9 @@ describe("L2E-23: the refusal speaks to the brand, and a refused call is told in
       ),
       t.decision.lateMark,
     ]);
+    // E05c-Q08 (RUJ-08b): the mark is no decision, said recorded before the sentence of the act
     expect(reexaminedNotice(view)).toEqual([
+      t.decision.reexamineRecorded,
       b.decision.reexaminedNotice("Maison Test"),
     ]);
     for (const line of [
@@ -492,5 +499,74 @@ describe("L2E-23: the refusal speaks to the brand, and a refused call is told in
     expect(lines).toContain(
       t.closed.reason("Immatriculation non vérifiable dans ce pays"),
     );
+  });
+});
+
+describe("RUJ-08b (E05.6): a brand's request in the cadre of queue 1", () => {
+  it("says its line of facts and « Rendre la main » as the frame does (RUJ-T2)", () => {
+    const facts = VERIFICATION_RULES.factsOf?.(brandViewOf()) ?? [];
+    expect(facts[0]?.text).toContain("Demande déposée le ");
+    expect(facts.map((fact) => fact.text).join(" ")).toContain(
+      "prise en charge par vous à ",
+    );
+    expect(VERIFICATION_RULES.words.release).toBe(
+      messages.queueReview.decision.release,
+    );
+  });
+
+  it("speaks to the brand in the column: the issue, the comment, the message, the four reasons that fit two", () => {
+    const view = brandViewOf();
+    expect(decisionWords(view)).toEqual({
+      positive: b.decision.grant,
+      commentHelp: b.decision.commentHelp,
+      messageTo: b.decision.messageToBrand,
+      nextStep: b.decision.nextStep,
+      ownMessage: b.decision.ownMessage,
+      ownMessageHelp: b.decision.ownMessageHelp,
+    });
+    expect(
+      reexamineReasonsOf(view).map((code) => reexamineLabel(view, code)),
+    ).toEqual([
+      "Registre public indisponible",
+      "Site de la marque injoignable",
+    ]);
+  });
+
+  it("recaps the grant with what was typed or chosen, then the expiry and what the badge does not state (E05.5-CA05)", () => {
+    expect(grantRecapLines(brandViewOf(), TYPED, null)).toEqual({
+      act: b.decision.grantRecap(
+        "maison-test.example",
+        b.record.channels.dns_txt,
+        "e-Justice Portal, Find a company (BRIS)",
+        "français",
+      ),
+      expiry: b.decision.expiry,
+      notAffirm: b.decision.notAffirm,
+    });
+    // by the login address only where the base offers it and the agent chose it (D83 A-bis)
+    const offered = brandViewOf();
+    offered.dossier!.opening.loginAddressEligible = true;
+    expect(grantRecapLines(offered, TYPED, "login").act).toBe(
+      b.decision.grantRecapByLogin(
+        "e-Justice Portal, Find a company (BRIS)",
+        "français",
+      ),
+    );
+    expect(grantRecapLines(brandViewOf(), TYPED, "login").act).toBe(
+      grantRecapLines(brandViewOf(), TYPED, null).act,
+    );
+  });
+
+  it("keeps the refusal of what was typed under its field, in the dossier, never twice (08 RG116)", () => {
+    for (const field of [
+      "proof",
+      "domain",
+      "channel",
+      "code",
+      "registry",
+    ] as const) {
+      expect(isRecordField(field)).toBe(true);
+    }
+    expect(isRecordField("reason")).toBe(false);
   });
 });

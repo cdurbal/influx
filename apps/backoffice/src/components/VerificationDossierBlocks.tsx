@@ -1,13 +1,13 @@
 "use client";
 
-// The first blocks of the decision screen of a creator's verification request (docs/mvp/08 RG47, RG55, RG60,
+// The first blocks of the decision screen of a verification request, above all a creator's (docs/mvp/08 RG47, RG55, RG60,
 // RG63; 17b §3.7, §4.9; jalons/l2e/modele.md §4; L2E-22; RUJ-08, E05.5-S02, modele-ux.md §6): « À savoir », then
 // "La demande", the account as the creator declared it, the badges it already holds, the earlier requests and
 // their refusals, in the identified view (C62). Everything an agent needs to decide is on this screen (RG55). The
 // handle is there to FIND the account, never a value to copy (RG47): no figure the creator declared, no code, no
 // key. The profile link opens in a new window, with no referrer, and only when its address has the plain shape
-// the database holds (L2DS-1, 0220). How a closed request ended: in the column for a creator (RUJ-08), in the
-// dossier for a brand until RUJ-08b.
+// the database holds (L2DS-1, 0220). A brand's « La demande » is `VerificationBrandBlocks.tsx`'s; « À savoir »,
+// the history and how a closed request ended (in the column) are both views'.
 import type { VerificationOpenResponse } from "@influx/contracts/verification";
 import type { ReactNode } from "react";
 import { messages } from "@/messages/fr";
@@ -15,8 +15,6 @@ import { HELP_CLASSES } from "./auth-classes";
 import {
   BLOCK_TITLE,
   LINK_CLASSES,
-  SECTION_CLASSES,
-  SECTION_TITLE,
   TABLE_CLASSES,
   TD_CLASSES,
   TH_CLASSES,
@@ -43,41 +41,8 @@ import { countryName, formatDateTime, formatTime } from "./view-model";
 const t = messages.verificationReview;
 const shared = messages.queueReview;
 
-/** How a closed request ended: written in clear, with the text the creator was sent and the internal comment. */
-export function ClosedBlock({ view }: { view: VerificationOpenResponse }) {
-  const decision = view.entry.decision;
-  return (
-    <section aria-labelledby="verification-closed" className={SECTION_CLASSES}>
-      <h2 id="verification-closed" className={SECTION_TITLE}>
-        {t.sections.decision}
-      </h2>
-      {closedLines(view).map((line) => (
-        <p key={line} className="text-sm text-text-primary">
-          {line}
-        </p>
-      ))}
-      {decision?.memberMessage == null ? null : (
-        <p className="text-sm text-text-primary">
-          <span className="font-semibold">
-            {isBrand(view) ? t.brand.closedMessage : t.closed.message}
-          </span>{" "}
-          <span className="whitespace-pre-wrap">{decision.memberMessage}</span>
-        </p>
-      )}
-      {decision?.internalComment == null ? null : (
-        <p className="text-sm text-text-secondary">
-          <span className="font-semibold">{t.closed.comment}</span>{" "}
-          <span className="whitespace-pre-wrap">
-            {decision.internalComment}
-          </span>
-        </p>
-      )}
-    </section>
-  );
-}
-
-/** How a closed creator's request ended (B §5: in the column), with the text sent and the internal comment. */
-export function CreatorClosedSummary({
+/** How a closed request ended (B §5: in the column), with the text sent and the internal comment. */
+export function VerificationClosedSummary({
   view,
 }: {
   view: VerificationOpenResponse;
@@ -89,7 +54,10 @@ export function CreatorClosedSummary({
       message={
         decision?.memberMessage == null
           ? null
-          : { label: t.closed.message, text: decision.memberMessage }
+          : {
+              label: isBrand(view) ? t.brand.closedMessage : t.closed.message,
+              text: decision.memberMessage,
+            }
       }
       comment={
         decision?.internalComment == null
@@ -138,10 +106,14 @@ export function IdentifiedSection({
 }
 
 /**
- * « À savoir » of a creator's request (E05c §2 rule 6; modele-ux.md §6): the alerts in words or the sentence that
+ * « À savoir » of a request (E05c §2 rule 6; modele-ux.md §6): the alerts in words or the sentence that
  * there is none, then the mark « à réexaminer »; absent when the opening serves neither (read only).
  */
-export function CreatorKnowBlock({ view }: { view: VerificationOpenResponse }) {
+export function VerificationKnowBlock({
+  view,
+}: {
+  view: VerificationOpenResponse;
+}) {
   const reexamine = reexamineMarkLine(view);
   const alerts = view.dossier?.alerts ?? null;
   if (alerts === null) {
@@ -238,21 +210,19 @@ export function RequestBlock({ view }: { view: VerificationOpenResponse }) {
     >
       <PropertyList items={facts} />
       {dossier === null ? null : (
-        <DossierHistory dossier={dossier} view={view} alerts={false} />
+        <DossierHistory dossier={dossier} view={view} />
       )}
     </IdentifiedSection>
   );
 }
 
+/** Who opened the request, the badges held and the earlier requests; the alerts are « À savoir »'s. */
 export function DossierHistory({
   dossier,
   view,
-  alerts = true,
 }: {
   dossier: NonNullable<VerificationOpenResponse["dossier"]>;
   view: VerificationOpenResponse;
-  /** False where « À savoir » says the alerts first (RUJ-08). */
-  alerts?: boolean;
 }) {
   // a brand has no network: its badge is the account's, never one per network
   const network =
@@ -292,23 +262,6 @@ export function DossierHistory({
           </ul>
         )}
       </div>
-      {alerts ? (
-        <div className="flex flex-col gap-1">
-          <h3 className={BLOCK_TITLE}>{t.alerts.title}</h3>
-          {dossier.alerts.length === 0 ? (
-            <p className={HELP_CLASSES}>{t.alerts.none}</p>
-          ) : (
-            <>
-              <p className={HELP_CLASSES}>{t.alerts.intro}</p>
-              <ul className="list-disc pl-5 text-sm text-text-primary">
-                {dossier.alerts.map((alert) => (
-                  <li key={alert.code}>{alertLine(alert)}</li>
-                ))}
-              </ul>
-            </>
-          )}
-        </div>
-      ) : null}
       <div className="flex flex-col gap-1">
         <h3 className={BLOCK_TITLE}>{t.history.title}</h3>
         {dossier.history.length === 0 ? (

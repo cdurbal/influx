@@ -1,38 +1,32 @@
 "use client";
 
 // The three blocks of the decision screen of a brand's verification request that are not the creator's
-// (docs/mvp/06 RG46 to RG52, RG61, CA28, CA29; 17b §3.7; jalons/l2e/modele.md §4, §5; L2E-23): "La demande"
+// (docs/mvp/06 RG46 to RG52, RG61, CA28, CA29; 17b §3.7; jalons/l2e/modele.md §4, §5; L2E-23; RUJ-08b,
+// E05.6-S02 to S04: the forms of a creator's blocks, C62 on the two that carry identifiers): "La demande"
 // (the trading name, the declared domain, the internal block: legal name, country and number of the
 // registration), "Ce qu'il faut constater" (the procedure and the register to open, in a new window) and
 // "Ce que je constate" (what the agent TYPES: the domain where the code was read, how it is published, the
 // code, and the register he consulted, chosen among the sources the dossier served, never typed: RG52, D79
 // (12)). No piece, no handle, no figure, no capture asked of the brand (RG61): none of the creator's blocks
-// is reused but the typed field and the history. No rule here: the database compares the code, the domain
+// is reused but the typed field, the identified section and the history. No rule here: the database compares the code, the domain
 // and the source.
 import {
   BRAND_OBSERVED_CHANNELS,
   type VerificationOpenResponse,
 } from "@influx/contracts/verification";
 import Link from "next/link";
-import { useEffect, type ReactNode } from "react";
+import { useEffect } from "react";
 import { messages } from "@/messages/fr";
 import { HELP_CLASSES } from "./auth-classes";
-import {
-  BLOCK_TITLE,
-  DD_CLASSES,
-  DL_CLASSES,
-  DT_CLASSES,
-  LINK_CLASSES,
-  SECTION_CLASSES,
-  SECTION_TITLE,
-} from "./bo-classes";
+import { BLOCK_TITLE, LINK_CLASSES } from "./bo-classes";
 import { ErrorNotice } from "./ErrorNotice";
-import { DossierHistory } from "./VerificationDossierBlocks";
+import { PropertyList, type PropertyListItem } from "./ui/PropertyList";
+import { Section } from "./ui/Section";
+import { DossierHistory, IdentifiedSection } from "./VerificationDossierBlocks";
 import { loginProofOffered } from "./verification-opening-view";
 import { FIELD_ID, TypedField } from "./VerificationRecordBlock";
 import {
   levelName,
-  reexamineMarkLine,
   registryLinkOf,
   registrySourceWords,
   type Draft,
@@ -58,53 +52,29 @@ export function BrandRequestBlock({
   const language = (messages.languages as Readonly<Record<string, string>>)[
     account.preferredLanguage
   ];
-  const reexamine = reexamineMarkLine(view);
-  const facts: { key: string; label: string; value: ReactNode }[] = [
-    {
-      key: "brand",
-      label: b.facts.brand,
-      value: brand?.tradeName ?? t.unset,
-    },
-    {
-      key: "country",
-      label: t.facts.country,
-      value: countryName(account.countryCode),
-    },
-    {
-      key: "language",
-      label: t.facts.language,
-      value: language ?? account.preferredLanguage,
-    },
-    {
-      key: "owner",
-      label: t.facts.owner,
-      value: account.owner?.displayName ?? t.noOwner,
-    },
-    { key: "level", label: t.facts.level, value: levelName(entry.level) },
+  const facts: PropertyListItem[] = [
+    { label: b.facts.brand, value: brand?.tradeName ?? t.unset },
+    { label: t.facts.country, value: countryName(account.countryCode) },
+    { label: t.facts.language, value: language ?? account.preferredLanguage },
+    { label: t.facts.owner, value: account.owner?.displayName ?? t.noOwner },
+    { label: t.facts.level, value: levelName(entry.level) },
     ...(dossier === null
       ? []
       : [
           {
-            key: "domain",
             label: b.facts.domain,
             value: (
-              <>
-                <span className="font-mono break-all">
-                  {brand?.websiteDomain ?? t.unset}
-                </span>
-                <span className="block text-text-secondary">
-                  {b.facts.domainHelp}
-                </span>
-              </>
+              <span className="font-mono break-all">
+                {brand?.websiteDomain ?? t.unset}
+              </span>
             ),
+            sub: b.facts.domainHelp,
           },
           {
-            key: "legalName",
             label: b.facts.legalName,
             value: details?.legalName ?? b.facts.unset,
           },
           {
-            key: "registrationCountry",
             label: b.facts.registrationCountry,
             value:
               details === null
@@ -112,24 +82,17 @@ export function BrandRequestBlock({
                 : countryName(details.registrationCountryCode),
           },
           {
-            key: "registrationNumber",
             label: b.facts.registrationNumber,
             value: (
-              <>
-                <span className="font-mono break-all">
-                  {details?.registrationNumber ?? b.facts.unset}
-                </span>
-                <span className="block text-text-secondary">
-                  {details === null
-                    ? b.facts.detailsMissing
-                    : b.facts.detailsHelp}
-                </span>
-              </>
+              <span className="font-mono break-all">
+                {details?.registrationNumber ?? b.facts.unset}
+              </span>
             ),
+            sub:
+              details === null ? b.facts.detailsMissing : b.facts.detailsHelp,
           },
         ]),
     {
-      key: "submitted",
       label: t.facts.submitted,
       value: (
         <span className="tabular-nums">
@@ -141,7 +104,6 @@ export function BrandRequestBlock({
       ? []
       : [
           {
-            key: "codeExpiry",
             label: t.facts.codeExpiry,
             value: (
               <span className="tabular-nums">
@@ -152,25 +114,16 @@ export function BrandRequestBlock({
         ]),
   ];
   return (
-    <section aria-labelledby="verification-request" className={SECTION_CLASSES}>
-      <h2 id="verification-request" className={SECTION_TITLE}>
-        {t.sections.request}
-      </h2>
-      {reexamine === null ? null : (
-        <p className="text-sm font-semibold text-text-primary">{reexamine}</p>
-      )}
-      <dl className={DL_CLASSES}>
-        {facts.map((fact) => (
-          <div key={fact.key} className="contents">
-            <dt className={DT_CLASSES}>{fact.label}</dt>
-            <dd className={DD_CLASSES}>{fact.value}</dd>
-          </div>
-        ))}
-      </dl>
+    <IdentifiedSection
+      title={t.sections.request}
+      block="request"
+      asOf={view.asOf}
+    >
+      <PropertyList items={facts} />
       {dossier === null ? null : (
         <DossierHistory dossier={dossier} view={view} />
       )}
-    </section>
+    </IdentifiedSection>
   );
 }
 
@@ -182,13 +135,11 @@ export function BrandProcedureBlock({
 }) {
   const sources = view.dossier?.brand?.registrySources ?? [];
   return (
-    <section
-      aria-labelledby="verification-procedure"
-      className={SECTION_CLASSES}
+    <Section
+      variant="bo"
+      title={t.sections.procedure}
+      data-review-block="procedure"
     >
-      <h2 id="verification-procedure" className={SECTION_TITLE}>
-        {t.sections.procedure}
-      </h2>
       <p className="text-sm text-text-primary">{b.procedure.admissibility}</p>
       <ol className="list-decimal pl-5 text-sm text-text-primary">
         {b.procedure.steps.map((step) => (
@@ -238,7 +189,7 @@ export function BrandProcedureBlock({
           {b.procedure.sourcesLink}
         </Link>
       </div>
-    </section>
+    </Section>
   );
 }
 
@@ -276,10 +227,11 @@ export function BrandRecordBlock({
   }, [failing, problem]);
 
   return (
-    <section aria-labelledby="verification-record" className={SECTION_CLASSES}>
-      <h2 id="verification-record" className={SECTION_TITLE}>
-        {t.sections.record}
-      </h2>
+    <IdentifiedSection
+      title={t.sections.record}
+      block="record"
+      asOf={view.asOf}
+    >
       <p className={HELP_CLASSES}>{b.record.lead}</p>
       {offered ? (
         <fieldset className="flex flex-col gap-2" data-proof-choice>
@@ -388,6 +340,6 @@ export function BrandRecordBlock({
           <ErrorNotice>{registryProblem.text}</ErrorNotice>
         )}
       </fieldset>
-    </section>
+    </IdentifiedSection>
   );
 }

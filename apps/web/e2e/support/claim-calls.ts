@@ -20,6 +20,9 @@ const ACTIONS = new Set([
   "compare",
   "grant-account",
   "grant-audience",
+  // a brand's grant (RUJ-08b), by the code of its domain or by its login address
+  "grant",
+  "grant-by-login",
   "reexamine",
 ]);
 

@@ -5,7 +5,10 @@
 // the focus and ‹Échap› are looked at in apps/web/e2e (backoffice-queue.spec.ts).
 import type { ReviewReason } from "@influx/contracts/backoffice-queues";
 import { INTERVENTION_REASON_CODES } from "@influx/contracts/campaign-review";
-import type { VerificationReasonRow } from "@influx/contracts/verification";
+import type {
+  VerificationOpenResponse,
+  VerificationReasonRow,
+} from "@influx/contracts/verification";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -22,7 +25,7 @@ import {
 import { segmentClasses } from "../src/components/ui/segmented-control-classes";
 import { TAG_CLASSES } from "../src/components/ui/tag-picker-classes";
 import type { Action } from "../src/components/use-action";
-import { VerificationReasonPicker } from "../src/components/VerificationReasonPicker";
+import { VerificationColumn } from "../src/components/VerificationColumn";
 import {
   EMPTY_DRAFT as EMPTY_VERIFICATION_DRAFT,
   rejectCheck as verificationRejectCheck,
@@ -98,19 +101,41 @@ function picker(changes: Partial<Picker> = {}): string {
   );
 }
 
-type VerificationPicker = Parameters<typeof VerificationReasonPicker>[0];
+type VerificationColumnProps = Parameters<typeof VerificationColumn>[0];
 
-function verificationPicker(changes: Partial<VerificationPicker> = {}): string {
+/** The pane of the refusal of queue 4, in the column: only what that pane reads of the opening. */
+function verificationPicker(
+  changes: Partial<VerificationColumnProps> & {
+    who?: "creator" | "brand";
+  } = {},
+): string {
+  const { who = "creator", ...props } = changes;
+  const view = {
+    entry: {
+      level: who === "brand" ? "brand_verified" : "account_verified",
+      networkCode: who === "brand" ? null : "instagram",
+    },
+    account: { preferredLanguage: "fr" },
+    reasons: VERIFICATION_REASONS,
+    dossier: null,
+  } as unknown as VerificationOpenResponse;
   return renderToStaticMarkup(
-    createElement(VerificationReasonPicker, {
-      reasons: VERIFICATION_REASONS,
+    createElement(VerificationColumn, {
+      view,
+      panel: "reject",
       draft: EMPTY_VERIFICATION_DRAFT,
+      proof: null,
       problem: null,
-      busy: false,
-      onChange: none,
-      onConfirm: none,
-      onCancel: none,
-      ...changes,
+      busy: null,
+      onPanel: none,
+      onOpenReexamine: none,
+      onClose: none,
+      onDraft: none,
+      onGrant: none,
+      onReject: none,
+      onReexamine: none,
+      onRelease: none,
+      ...props,
     }),
   );
 }
@@ -140,13 +165,6 @@ const radiosOf = (markup: string) =>
 
 const attributeOf = (tag: string, name: string) =>
   new RegExp(` ${name}="([^"]*)"`).exec(tag)?.[1];
-
-/** The markup between the radio of `code` and the next one: its label and its note. */
-function rowOf(markup: string, code: string): string {
-  const start = markup.indexOf(`value="${code}"`);
-  const next = markup.indexOf('type="radio"', start);
-  return markup.slice(start, next === -1 ? markup.length : next);
-}
 
 /** The text of the element whose id is `id`. */
 function textOfId(markup: string, id: string): string {
@@ -269,19 +287,19 @@ describe("RUC-T2: the typed reason pickers (17b §4.3)", () => {
       ...EMPTY_VERIFICATION_DRAFT,
       reasonCode: "minor" as const,
     };
-    const row = rowOf(verificationPicker({ draft }), "minor");
+    // RUJ-08b: the message once under the list, as in the other queues; no longer a note of the radio
+    const markup = verificationPicker({ draft });
     for (const words of [
       verification.messageToCreator,
       `${verification.nextStep} ${verification.nextStepNone}`,
       verification.escalates,
       verification.purges,
     ]) {
-      expect(row).toContain(words);
+      expect(markup.indexOf(words)).toBeGreaterThan(
+        markup.indexOf("</fieldset>"),
+      );
     }
-    const forBrand = rowOf(
-      verificationPicker({ draft, who: "brand" }),
-      "minor",
-    );
+    const forBrand = verificationPicker({ draft, who: "brand" });
     expect(forBrand).toContain(brand.messageToBrand);
     expect(forBrand).toContain(brand.nextStep);
   });

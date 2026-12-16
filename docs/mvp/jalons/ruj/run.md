@@ -19,7 +19,7 @@
 | 06 | 06.md | commit | sonnet | high | dev-react-node | fait | E05.2, E05.4 au cadre (DecisionColumn, ReasonPickerForm, DossierParts, framedRules) ; h1 = alias ; grille sans carte ; badge « Alerte » (absent de E05.1) |
 | 07 | 07.md | commit | sonnet | high | dev-react-node | fait | E05.3, E05.9 au cadre ; DecisionColumn : champ, issue facultative, ReleasePane ; second avis : « Avis enregistré » + phrase de l’acte ; h1 sans préfixe |
 | 08 | 08.md | commit | opus | high | dev-react-node | fait | E05.5 au cadre (VerificationColumn) ; constats au dossier, issues en colonne ; C62 sur 4 blocs ; « Réexamen enregistré » ; pièces au seul geste |
-| 08b | 08b.md | commit | sonnet | high | dev-react-node | à faire | |
+| 08b | 08b.md | commit | sonnet | high | dev-react-node | fait | E05.6 au cadre ; une seule règle de file 4 ; VerificationDecision, VerificationReasonPicker ôtés ; VerificationReleasePanel reste jusqu’à 09 (.7, .8) |
 | 09 | 09.md | commit | sonnet | high | dev-react-node | à faire | |
 | 10 | 10.md | commit | opus | high | dev-react-node | à faire | |
 | U | ux.md | ux | sonnet | high | expert-ux | à faire | |

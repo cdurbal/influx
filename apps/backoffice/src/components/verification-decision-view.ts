@@ -36,6 +36,7 @@ import {
   REMIND_BEFORE_MS,
   type Banner,
 } from "./queue-review-view";
+import { loginProofOffered } from "./verification-opening-view";
 import { networkWords } from "./verification-queue-view";
 import { failureOf, formatDateTime, formatDay, formatTime } from "./view-model";
 
@@ -664,6 +665,95 @@ export function reexamineReasonsOf(
     : VERIFICATION_REEXAMINE_REASON_CODES;
 }
 
+/** The words of the column that follow the member the decision speaks to, and the level for the grant. */
+export function decisionWords(view: VerificationOpenResponse) {
+  const d = t.decision;
+  if (isBrand(view)) {
+    const b = t.brand.decision;
+    return {
+      positive: b.grant,
+      commentHelp: b.commentHelp,
+      messageTo: b.messageToBrand,
+      nextStep: b.nextStep,
+      ownMessage: b.ownMessage,
+      ownMessageHelp: b.ownMessageHelp,
+    };
+  }
+  return {
+    positive: isAudience(view) ? d.grantAudience : d.grantAccount,
+    commentHelp: d.commentHelp,
+    messageTo: d.messageToCreator,
+    nextStep: d.nextStep,
+    ownMessage: d.ownMessage,
+    ownMessageHelp: d.ownMessageHelp,
+  };
+}
+
+export function reexamineLabel(
+  view: VerificationOpenResponse,
+  code: ReexamineReasonCode,
+): string {
+  return isBrand(view)
+    ? (t.brand.decision.reexamineReasons[code] ?? code)
+    : t.decision.reexamineReasons[code];
+}
+
+/**
+ * What the recap of the grant says (E05.5-CA05, E05.6): the act with what the agent typed or chose, then when
+ * the badge expires and what it does not state. No rule: the database checks all of it again.
+ */
+export function grantRecapLines(
+  view: VerificationOpenResponse,
+  draft: Draft,
+  proof: DomainProof | null,
+): { act: string; expiry: string; notAffirm: string } {
+  const d = t.decision;
+  const language =
+    (messages.languages as Readonly<Record<string, string>>)[
+      view.account.preferredLanguage
+    ] ?? "";
+  if (isBrand(view)) {
+    const b = t.brand.decision;
+    const source =
+      view.dossier?.brand?.registrySources.find(
+        (row) => row.id === draft.registrySourceId,
+      )?.name ?? "";
+    return {
+      act:
+        loginProofOffered(view) && proof === "login"
+          ? b.grantRecapByLogin(source, language)
+          : b.grantRecap(
+              draft.domain.trim().toLowerCase(),
+              draft.channel === null
+                ? ""
+                : t.brand.record.channels[draft.channel],
+              source,
+              language,
+            ),
+      expiry: b.expiry,
+      notAffirm: b.notAffirm,
+    };
+  }
+  const network = networkWords(view.entry.networkCode);
+  const handle = draft.handle.trim();
+  return isAudience(view)
+    ? {
+        act: d.grantRecapAudience(
+          network,
+          handle,
+          figuresRecap(draft),
+          language,
+        ),
+        expiry: d.expiryAudience,
+        notAffirm: d.notAffirm,
+      }
+    : {
+        act: d.grantRecapAccount(network, handle, language),
+        expiry: d.expiryAccount,
+        notAffirm: d.notAffirm,
+      };
+}
+
 /** The period typed, both days required and in order; whether it is fresh is the database's (RG37, RG100). */
 function periodCheck(
   draft: Draft,
@@ -1169,21 +1259,16 @@ export function rejectedNotice(
   return lines;
 }
 
-/**
- * The mark « à réexaminer » is no decision (E05c-Q08): a creator's screen says it is recorded first, then the
- * sentence of the act (RUJ-08); a brand's says the sentence alone until its own frame (RUJ-08b).
- */
+/** The mark « à réexaminer » is no decision (E05c-Q08): it is said recorded first, then the sentence of the act. */
 export function reexaminedNotice(view: VerificationOpenResponse): string[] {
-  return isBrand(view)
-    ? [
-        t.brand.decision.reexaminedNotice(
+  return [
+    t.decision.reexamineRecorded,
+    isBrand(view)
+      ? t.brand.decision.reexaminedNotice(
           view.dossier?.brand?.tradeName ?? t.unset,
-        ),
-      ]
-    : [
-        t.decision.reexamineRecorded,
-        t.decision.reexaminedNotice(networkWords(view.entry.networkCode)),
-      ];
+        )
+      : t.decision.reexaminedNotice(networkWords(view.entry.networkCode)),
+  ];
 }
 
 // --- The comparison asked for, and whether it still speaks of what is typed ----------------------
@@ -1198,8 +1283,29 @@ export function figuresKeyOf(draft: Draft): string {
 // --- The one cycle and the one frame (RUJ-X1) -----------------------------------------------------
 
 /**
- * Queue 4 in the one cycle and the one frame, as before RUJ-X1: its own words (« demande »), its refusals
- * by the member they speak to, and the confirmation before typed work is dropped (L2EU-7).
+ * The line of facts of a request (RUJ-08, RUJ-08b; E05.1-S05): when it was filed, then the deadline and the claim
+ * as queue 1 says them, the lateness a flag and words.
+ */
+export function verificationHeadFacts(
+  view: VerificationOpenResponse,
+): HeadFact[] {
+  return [
+    { text: t.subtitle(formatDateTime(view.entry.submittedAt)) },
+    ...holdingFacts(
+      {
+        ...view.entry,
+        state: view.entry.status === "pending" ? "open" : view.entry.status,
+      },
+      view.asOf,
+      modeOf(view),
+    ),
+  ];
+}
+
+/**
+ * Queue 4, either view, in the one cycle and the one frame (RUJ-X1) drawn as queue 1 (RUJ-08, RUJ-08b; E05c §2):
+ * its refusals by the member they speak to, its line of facts, « Rendre la main » as the frame says it, and the
+ * confirmation before typed work is dropped (L2EU-7).
  */
 export const VERIFICATION_RULES: ClaimedRules<
   VerificationOpenResponse,
@@ -1224,44 +1330,10 @@ export const VERIFICATION_RULES: ClaimedRules<
     holder === null ? t.notices.liftedNoName : t.notices.lifted_by_you(holder),
   emptyDraft: EMPTY_DRAFT,
   releaseStepOf,
+  factsOf: verificationHeadFacts,
   words: {
     loading: t.loading,
     readOnly: t.decision.readOnly,
-    release: t.decision.release,
-  },
-};
-
-/**
- * The line of facts of a creator's request (RUJ-08; E05.1-S05): when it was filed, then the deadline and the claim
- * as queue 1 says them, the lateness a flag and words.
- */
-export function creatorHeadFacts(view: VerificationOpenResponse): HeadFact[] {
-  return [
-    { text: t.subtitle(formatDateTime(view.entry.submittedAt)) },
-    ...holdingFacts(
-      {
-        ...view.entry,
-        state: view.entry.status === "pending" ? "open" : view.entry.status,
-      },
-      view.asOf,
-      modeOf(view),
-    ),
-  ];
-}
-
-/**
- * The creators' view of queue 4 drawn as queue 1 (RUJ-08; E05c §2): its line of facts, and « Rendre la main » as
- * the frame says it. The brands' view keeps `VERIFICATION_RULES` until RUJ-08b.
- */
-export const CREATOR_VERIFICATION_RULES: ClaimedRules<
-  VerificationOpenResponse,
-  Draft,
-  FieldName
-> = {
-  ...VERIFICATION_RULES,
-  factsOf: creatorHeadFacts,
-  words: {
-    ...VERIFICATION_RULES.words,
     release: messages.queueReview.decision.release,
   },
 };
@@ -1270,6 +1342,10 @@ export const CREATOR_VERIFICATION_RULES: ClaimedRules<
 const RECORD_FIELDS: ReadonlySet<FieldName | null> = new Set<FieldName>([
   "handle",
   "code",
+  "domain",
+  "channel",
+  "proof",
+  "registry",
   "followers",
   "period",
   "posts",

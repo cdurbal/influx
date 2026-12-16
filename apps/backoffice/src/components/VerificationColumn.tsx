@@ -1,12 +1,12 @@
 "use client";
 
-// The column of the decision screen of a creator's verification request (RUJ-08; E05.5-S06; E05c §2, Q02, Q07, Q08;
-// docs/mvp/08 RG9, RG47, RG49, RG50, RG54, RG56 to RG59, RG98; 15 RG114 to RG116; 17b §3.7, §4.3; jalons/l2e/
-// modele.md §1, §4, §5; L2E-22): the words of the queue, the internal comment, the grant (its recap first, which
-// checks what was typed in the dossier: a key never grants alone; the expiry of the badge and what it does not state
-// said at that moment), the refusal with a reason of the closed list (the message the creator will read, what the
-// reason does beside it, the stop that `minor` is, confirmed), and « À réexaminer » with an internal reason, a
-// facultative issue that leaves the request in the queue. What the agent types for the constat stays in the dossier
+// The column of the decision screen of a verification request, creator or brand (RUJ-08, RUJ-08b; E05.5-S06,
+// E05.6-S05; E05c §2, Q02, Q07, Q08; docs/mvp/08 RG9, RG47, RG49, RG50, RG54, RG56 to RG59, RG98; 06 RG61, RG66;
+// 15 RG114 to RG116; 17b §3.7, §4.3; jalons/l2e/modele.md §1, §4, §5; L2E-22, L2E-23): the words of the queue, the
+// internal comment, the grant (its recap first, which checks what was typed in the dossier: a key never grants
+// alone; the expiry of the badge and what it does not state said at that moment), the refusal with a reason of the
+// closed list (the message the member will read, what the reason does beside it, the stop that `minor` is,
+// confirmed), and « À réexaminer » with an internal reason, a facultative issue that leaves the request in the queue. What the agent types for the constat stays in the dossier
 // (E05c-Q02). The column is `DecisionColumn`'s; the draft belongs to the cycle: closing a pane loses nothing (RG116).
 // No rule here: the screen says what it sends, the server decides.
 import {
@@ -28,18 +28,19 @@ import {
 } from "./ui/field-classes";
 import { FieldMessage } from "./ui/FieldMessage";
 import {
-  figuresRecap,
-  isAudience,
+  decisionWords,
+  grantRecapLines,
   isRecordField,
   messagePreview,
   reasonLabel,
+  reexamineLabel,
   reexamineReasonsOf,
   rejectionReasonsOf,
   stopsEverything,
+  type DomainProof,
   type Draft,
   type Problem,
 } from "./verification-decision-view";
-import { networkWords } from "./verification-queue-view";
 
 const t = messages.verificationReview.decision;
 
@@ -165,7 +166,7 @@ function ReexamineForm({
         dense
         options={reexamineReasonsOf(view).map((code) => ({
           code,
-          label: t.reexamineReasons[code],
+          label: reexamineLabel(view, code),
         }))}
         onChange={(code) =>
           onDraft({
@@ -193,6 +194,7 @@ export function VerificationColumn({
   view,
   panel,
   draft,
+  proof,
   problem,
   busy,
   onPanel,
@@ -208,6 +210,8 @@ export function VerificationColumn({
   /** `publish`: the recap of the grant; `secondary`: « À réexaminer ». */
   panel: DecisionPanel | "secondary";
   draft: Draft;
+  /** A brand: how the domain is proven, when the base offers the login address. */
+  proof: DomainProof | null;
   problem: Problem | null;
   /** The call in flight: a decision (the mark included), or the release. */
   busy: "decision" | "release" | null;
@@ -221,13 +225,8 @@ export function VerificationColumn({
   onReexamine: () => void;
   onRelease: () => void;
 }) {
-  const audience = isAudience(view);
-  const language =
-    (messages.languages as Readonly<Record<string, string>>)[
-      view.account.preferredLanguage
-    ] ?? "";
-  const network = networkWords(view.entry.networkCode);
-  const handle = draft.handle.trim();
+  const words = decisionWords(view);
+  const recap = grantRecapLines(view, draft, proof);
   const reasons = rejectionReasonsOf(view);
   const picked =
     reasons.find((reason) => reason.code === draft.reasonCode) ?? null;
@@ -237,8 +236,8 @@ export function VerificationColumn({
       words={{
         lead: t.lead,
         comment: t.comment,
-        commentHelp: t.commentHelp,
-        positive: audience ? t.grantAudience : t.grantAccount,
+        commentHelp: words.commentHelp,
+        positive: words.positive,
         negative: t.reject,
         recapTitle: t.grantTitle,
         confirm: t.grantConfirm,
@@ -270,20 +269,9 @@ export function VerificationColumn({
       }}
       recap={
         <>
-          <p className="text-sm text-text-primary">
-            {audience
-              ? t.grantRecapAudience(
-                  network,
-                  handle,
-                  figuresRecap(draft),
-                  language,
-                )
-              : t.grantRecapAccount(network, handle, language)}
-          </p>
-          <p className="text-sm text-text-secondary">
-            {audience ? t.expiryAudience : t.expiryAccount}
-          </p>
-          <p className="text-sm text-text-secondary">{t.notAffirm}</p>
+          <p className="text-sm text-text-primary">{recap.act}</p>
+          <p className="text-sm text-text-secondary">{recap.expiry}</p>
+          <p className="text-sm text-text-secondary">{recap.notAffirm}</p>
         </>
       }
       picker={
@@ -292,7 +280,7 @@ export function VerificationColumn({
             form: t.reasonTitle,
             legend: t.reasonLegend,
             invite: null,
-            messageTo: t.messageToCreator,
+            messageTo: words.messageTo,
             confirm: t.reasonConfirm,
             cancel: t.cancel,
             busy: t.busy,
@@ -316,7 +304,7 @@ export function VerificationColumn({
               ? null
               : {
                   paragraphs: preview.paragraphs,
-                  next: nextStepLine(t.nextStep, preview.nextStep),
+                  next: nextStepLine(words.nextStep, preview.nextStep),
                 }
           }
           extra={
@@ -330,8 +318,8 @@ export function VerificationColumn({
           own={
             picked?.requiresMemberMessage === true
               ? {
-                  label: t.ownMessage,
-                  help: t.ownMessageHelp,
+                  label: words.ownMessage,
+                  help: words.ownMessageHelp,
                   value: draft.memberMessage,
                   max: VERIFICATION_MEMBER_MESSAGE_MAX_LENGTH,
                   count: t.ownCount(

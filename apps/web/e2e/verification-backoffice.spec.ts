@@ -485,6 +485,7 @@ test("an agent decides a brand's request, then reads the registry sources an adm
   const { requestId, code, domain } = await seedBrandDossier(seeded!.accountId);
 
   // The dossier: the trading name, the internal block and the register to open; no piece, no figure, no code.
+  const calls = watchClaimCalls(page, requestId);
   await page.goto(
     `${BACKOFFICE_ORIGIN}/files/verifications-marques/${requestId}`,
   );
@@ -519,9 +520,33 @@ test("an agent decides a brand's request, then reads the registry sources an adm
         fields.map((field) => (field as HTMLInputElement).value),
       ),
   ).toEqual(["", ""]);
+  // RUJ-08b (E05.6): the cadre of queue 1, the claim in the line of facts, the blocks in the order of the
+  // procedure, the two that carry identifiers in the identified view (C62), the record of the account in the head
+  await expect(page.locator("[data-decision-facts]")).toContainText(
+    /prise en charge par vous à \d{2} h \d{2}/,
+  );
+  await expect(
+    page.locator("[data-decision-dossier] > section > div > h2"),
+  ).toContainText([
+    bo.queueReview.sections.know,
+    T.sections.request,
+    T.sections.procedure,
+    T.sections.record,
+  ]);
+  await expect(
+    page.locator("[data-decision-dossier] [data-identified-frame]"),
+  ).toHaveCount(2);
+  await expect(
+    page.getByRole("link", { name: bo.queueReview.record }),
+  ).toHaveAttribute("href", `/inscrits/${seeded!.accountId}`);
   await expectNoAxeViolation(page, "verification decision, brand", {
     wcag22: true,
   });
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await expectNoAxeViolation(page, "verification decision, brand, 1 024", {
+    wcag22: true,
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
 
   // What he reads, he types. A code that is not the request's is refused by the database (CA28).
   await page.getByLabel(B.record.domain).fill(domain);
@@ -530,9 +555,30 @@ test("an agent decides a brand's request, then reads the registry sources an adm
   await page
     .getByLabel(/^e-Justice Portal, Find a company \(BRIS\) — portail/)
     .check();
+
+  // The panes of the column open and close with the constat kept (RUJ-T2): giving back asks first, «Garder la
+  // main» focused (L2EU-7); the refusal speaks to the brand; the mark offers its two reasons.
+  const D = bo.queueReview.decision;
+  await page.getByRole("heading", { level: 1 }).click();
+  await page.keyboard.press("l");
+  await expect(page.getByRole("button", { name: D.releaseKeep })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("r");
+  const reasons = page.getByRole("form", { name: T.decision.reasonTitle });
+  await expect(reasons.getByRole("radio")).toHaveCount(6);
+  await page.keyboard.press("Escape");
+  await expect(reasons).toHaveCount(0);
+  await page.getByRole("button", { name: T.decision.reexamine }).click();
+  const mark = page.getByRole("form", { name: T.decision.reexamineTitle });
+  await expect(mark.getByRole("radio")).toHaveCount(2);
+  await mark.getByRole("button", { name: T.decision.cancel }).click();
+  await expect(page.getByLabel(B.record.domain)).toHaveValue(domain);
+  await expect(page.getByLabel(B.record.code)).toHaveValue("INFLUX-AAAAAAAA");
+
   await page.getByRole("button", { name: B.decision.grant }).click();
   await page.getByRole("button", { name: T.decision.grantConfirm }).click();
-  await expect(main.getByText(B.problems.codeMismatch).first()).toBeVisible();
+  // said once, under the field it speaks of, in the dossier
+  await expect(main.getByText(B.problems.codeMismatch)).toHaveCount(1);
   expect(await auditLinesOf(requestId, "verification.granted")).toHaveLength(0);
 
   // The right code: the badge is dated, granted by this agent, from the domain and the register.
@@ -541,6 +587,9 @@ test("an agent decides a brand's request, then reads the registry sources an adm
   await expect(
     page.getByText(B.decision.grantedNotice(`Maison ${tag}`)),
   ).toBeVisible();
+  // said in the column; nothing else is opened without a gesture (RUJ-T3)
+  await expect(page.locator("[data-decision-done]")).toBeVisible();
+  expect(calls.actions()).toEqual(["open", "grant", "grant"]);
   const badges = await withSql(
     (sql) => sql<{ state: string; by: string; source: string | null }[]>`
       select b.state::text as state, b.granted_by_account_id::text as by,

@@ -8,12 +8,11 @@
 // the procedure, what the agent types, the decision. Three modes: it decides (the claim is the caller's),
 // it reads (a colleague holds the request: a sentence, never an error screen, and no dossier), or the
 // request is closed. RUJ-X1: the frame, the claim and the calls are the nine queues' (`ClaimedEntryFrame`,
-// `useClaimedEntry`, through `use-verification-entry.ts`), with the words and the rules of queue 4. Since RUJ-08 a
-// creator's request is the cadre of queue 1 (E05.5): « À savoir », then the blocks in the order of the procedure
-// (08 RG43: Demande, Pièces, Ce qu'il faut constater, Ce que je constate, Écarts), the issues in the column, the
-// next request offered and opened by a click only (RUJ-T3); a brand's keeps its decision in the dossier until
-// RUJ-08b. It only draws: the wording and the checks are `verification-decision-view.ts`; the database and
-// apps/api decide.
+// `useClaimedEntry`, through `use-verification-entry.ts`), with the words and the rules of queue 4. The screen is
+// the cadre of queue 1 (E05.5, RUJ-08; E05.6, RUJ-08b): « À savoir », then the blocks in the order of the
+// procedure (08 RG43: Demande, Pièces, Ce qu'il faut constater, Ce que je constate, Écarts; a brand has neither
+// pieces nor gap), the issues in the column, the next request offered and opened by a click only (RUJ-T3). It
+// only draws: the wording and the checks are `verification-decision-view.ts`; the database and apps/api decide.
 import type {
   VerificationOpenResponse,
   VerificationQueueView,
@@ -29,13 +28,11 @@ import {
   BrandRequestBlock,
 } from "./VerificationBrandBlocks";
 import { VerificationColumn } from "./VerificationColumn";
-import { VerificationDecision } from "./VerificationDecision";
 import { isAudience, titleOf } from "./verification-decision-view";
 import {
-  ClosedBlock,
-  CreatorClosedSummary,
-  CreatorKnowBlock,
   RequestBlock,
+  VerificationClosedSummary,
+  VerificationKnowBlock,
 } from "./VerificationDossierBlocks";
 import { EvidenceBlock, ProcedureBlock } from "./VerificationEvidenceBlocks";
 import { VERIFICATION_VIEW_ADDRESS } from "./verification-queue-view";
@@ -44,19 +41,8 @@ import { formatDateTime } from "./view-model";
 
 const t = messages.verificationReview;
 
+/** The cadre of queue 1 (RUJ-08): the shell lists ‹?›, the comment confirms by Ctrl + Entrée. */
 const SHORTCUTS = {
-  keys: t.shortcuts.keys,
-  rows: [
-    ["v", t.shortcuts.grant],
-    ["r", t.shortcuts.reject],
-    ["l", t.shortcuts.release],
-    ["Échap", t.shortcuts.escape],
-    ["?", t.shortcuts.help],
-  ],
-} as const;
-
-/** A creator's request in the cadre of queue 1 (RUJ-08): the shell lists ‹?›, the comment confirms by Ctrl + Entrée. */
-const CREATOR_SHORTCUTS = {
   keys: t.shortcuts.keys,
   rows: [
     ["v", t.shortcuts.grant],
@@ -86,69 +72,6 @@ export function VerificationEntryScreen({
   const busyNow = busy !== null;
   const closePanel = useCallback(() => setPanel(null), [setPanel]);
 
-  if (queue === "brands") {
-    const decisionPanel =
-      panel === "grant" || panel === "reject" || panel === "reexamine"
-        ? panel
-        : null;
-    return (
-      <ClaimedEntryFrame
-        entry={entry}
-        list={list}
-        heading={messages.queue.verification_brands}
-        titleOf={titleOf}
-        subtitleOf={(view) =>
-          t.subtitle(formatDateTime(view.entry.submittedAt))
-        }
-        shortcuts={SHORTCUTS}
-      >
-        {(view, mode) => (
-          <>
-            {mode === "closed" ? <ClosedBlock view={view} /> : null}
-            <BrandRequestBlock view={view} />
-            {mode === "deciding" ? (
-              <>
-                <BrandProcedureBlock view={view} />
-                <BrandRecordBlock
-                  view={view}
-                  draft={entry.draft}
-                  proof={entry.proof}
-                  problem={panel === "force" ? null : problem}
-                  onDraft={entry.setDraft}
-                  onProof={entry.setProof}
-                />
-                <VerificationDecision
-                  view={view}
-                  draft={entry.draft}
-                  proof={entry.proof}
-                  problem={panel === "force" ? null : problem}
-                  busy={busyNow}
-                  busyKind={
-                    busy === "grant" ||
-                    busy === "reject" ||
-                    busy === "reexamine"
-                      ? busy
-                      : null
-                  }
-                  panel={decisionPanel}
-                  onPanel={(next) => {
-                    setProblem(null);
-                    setPanel(next);
-                  }}
-                  onDraft={entry.setDraft}
-                  onOpenGrant={() => entry.openGrant(view)}
-                  onGrant={() => entry.grant(view)}
-                  onReject={() => entry.reject(view)}
-                  onReexamine={() => entry.reexamine(view)}
-                />
-              </>
-            ) : null}
-          </>
-        )}
-      </ClaimedEntryFrame>
-    );
-  }
-
   // the panes of the column: the recap of the grant is the frame's « publish », the mark its facultative issue
   const columnPanel: DecisionPanel | "secondary" =
     panel === "grant"
@@ -173,20 +96,25 @@ export function VerificationEntryScreen({
     <ClaimedEntryFrame
       entry={entry}
       list={list}
-      heading={messages.queue.verification_creators}
+      heading={
+        queue === "brands"
+          ? messages.queue.verification_brands
+          : messages.queue.verification_creators
+      }
       titleOf={titleOf}
       subtitleOf={(view) => t.subtitle(formatDateTime(view.entry.submittedAt))}
-      shortcuts={CREATOR_SHORTCUTS}
+      shortcuts={SHORTCUTS}
       logged={false}
       recordOf={(view) => `/inscrits/${view.account.id}`}
       column={(view, mode) =>
         mode === "closed" ? (
-          <CreatorClosedSummary view={view} />
+          <VerificationClosedSummary view={view} />
         ) : (
           <VerificationColumn
             view={view}
             panel={columnPanel}
             draft={entry.draft}
+            proof={entry.proof}
             problem={panel === "force" ? null : problem}
             busy={
               busy === "grant" || busy === "reject" || busy === "reexamine"
@@ -212,39 +140,60 @@ export function VerificationEntryScreen({
     >
       {(view, mode) => (
         <>
-          <CreatorKnowBlock view={view} />
-          <RequestBlock view={view} />
-          {mode === "deciding" ? (
+          <VerificationKnowBlock view={view} />
+          {queue === "brands" ? (
             <>
-              {isAudience(view) ? (
-                <EvidenceBlock
-                  view={view}
-                  pieces={evidence.pieces}
-                  blocked={evidence.blocked}
-                  onOpen={(evidenceId) => void evidence.open(evidenceId)}
-                  onClose={evidence.close}
-                />
+              <BrandRequestBlock view={view} />
+              {mode === "deciding" ? (
+                <>
+                  <BrandProcedureBlock view={view} />
+                  <BrandRecordBlock
+                    view={view}
+                    draft={entry.draft}
+                    proof={entry.proof}
+                    problem={panel === "force" ? null : problem}
+                    onDraft={entry.setDraft}
+                    onProof={entry.setProof}
+                  />
+                </>
               ) : null}
-              <ProcedureBlock view={view} />
-              <RecordBlock
-                view={view}
-                draft={entry.draft}
-                problem={panel === "force" ? null : problem}
-                compared={entry.comparison !== null}
-                busy={busyNow}
-                comparing={busy === "compare"}
-                onDraft={entry.setDraft}
-                onCompare={() => entry.compare(view)}
-              />
-              {entry.comparison === null ? null : (
-                <ComparisonBlock
-                  view={view}
-                  comparison={entry.comparison}
-                  draft={entry.draft}
-                />
-              )}
             </>
-          ) : null}
+          ) : (
+            <>
+              <RequestBlock view={view} />
+              {mode === "deciding" ? (
+                <>
+                  {isAudience(view) ? (
+                    <EvidenceBlock
+                      view={view}
+                      pieces={evidence.pieces}
+                      blocked={evidence.blocked}
+                      onOpen={(evidenceId) => void evidence.open(evidenceId)}
+                      onClose={evidence.close}
+                    />
+                  ) : null}
+                  <ProcedureBlock view={view} />
+                  <RecordBlock
+                    view={view}
+                    draft={entry.draft}
+                    problem={panel === "force" ? null : problem}
+                    compared={entry.comparison !== null}
+                    busy={busyNow}
+                    comparing={busy === "compare"}
+                    onDraft={entry.setDraft}
+                    onCompare={() => entry.compare(view)}
+                  />
+                  {entry.comparison === null ? null : (
+                    <ComparisonBlock
+                      view={view}
+                      comparison={entry.comparison}
+                      draft={entry.draft}
+                    />
+                  )}
+                </>
+              ) : null}
+            </>
+          )}
         </>
       )}
     </ClaimedEntryFrame>
