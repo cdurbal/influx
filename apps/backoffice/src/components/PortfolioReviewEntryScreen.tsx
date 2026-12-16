@@ -153,7 +153,6 @@ export function PortfolioReviewEntryScreen({ id }: { id: string }) {
       list={PORTFOLIO_REVIEW_LIST}
       heading={messages.queue.portfolio_moderation}
       titleOf={entryTitle}
-      subtitleOf={entrySubtitle}
       shortcuts={SHORTCUTS}
       recordOf={(view) => `/inscrits/${view.account.id}`}
       column={(view, mode) =>

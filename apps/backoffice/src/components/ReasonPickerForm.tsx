@@ -148,6 +148,7 @@ export function ReasonPickerForm({
       {/* RUJ-05 (E05.1-S34): one message, under the list, the one the API serves with the reason picked */}
       <div
         aria-live="polite"
+        data-member-sentence={preview === null ? undefined : ""}
         className="flex flex-col gap-1 text-sm text-text-secondary"
       >
         {preview === null ? (

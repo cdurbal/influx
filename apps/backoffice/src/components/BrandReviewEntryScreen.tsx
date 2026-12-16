@@ -48,7 +48,6 @@ import {
 } from "./use-claimed-entry";
 import { useBrandPreviewSource } from "./use-brand-preview";
 import { useReviewLogo } from "./use-review-logo";
-import { formatDateTime } from "./view-model";
 
 const t = messages.queueReview;
 
@@ -158,12 +157,6 @@ export function BrandReviewEntryScreen({ id }: { id: string }) {
       list={REVIEW_LIST}
       heading={messages.queue.profiles_advertiser}
       titleOf={(view) => view.profile.brandName}
-      subtitleOf={(view) =>
-        t.subtitle(
-          messages.queueList.kinds[view.entry.kind],
-          formatDateTime(view.entry.createdAt),
-        )
-      }
       shortcuts={SHORTCUTS}
       logged={false}
       recordOf={(view) => `/inscrits/${view.account.id}`}

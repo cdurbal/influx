@@ -1,6 +1,6 @@
-// What the decision screens of queues 5 and 6 share (docs/mvp/08 RG77, RG78; 15 RG27 C1 to C8; 17b §2.4 to
-// §2.6; jalons/l2f/modele.md §5; L2F-19), computed from the answers of apps/api: the mode of the screen, its
-// banners, the delay of the claim, what a refused call means. Pure functions, outside the components. No
+// What the decision screens of queues 2, 3 and 5 to 9 share (docs/mvp/08 RG77, RG78; 15 RG27 C1 to C8; 17b §2.4
+// to §2.6; jalons/l2f/modele.md §5; L2F-19), computed from the answers of apps/api: the mode of the screen, its
+// line of facts, the delay of the claim, what a refused call means. Pure functions, outside the components. No
 // rule is decided here: the database says who holds the entry, which version a decision binds, who may
 // judge a contest and what is refused; this module words and gathers. Durations are computed from the
 // instant of the database (`asOf`), never from the clock of the browser alone.
@@ -11,12 +11,7 @@ import type {
 import type { RelayResult } from "@influx/web-platform/relay-client";
 import { messages } from "@/messages/fr";
 import type { ChangeSet } from "./queue-review-facts";
-import { durationWords, minutesBetween } from "./queue-view-model";
-import {
-  holdingFacts,
-  REMIND_BEFORE_MS,
-  type Banner,
-} from "./queue-review-view";
+import { holdingFacts, REMIND_BEFORE_MS } from "./queue-review-view";
 import {
   EMPTY_DRAFT,
   refusalOf,
@@ -57,13 +52,9 @@ export type ClaimedRefusal<Field extends string> =
  */
 export type ClaimedRules<View extends ClaimHolding, D, Field extends string> = {
   modeOf: (view: View) => ClaimedMode;
-  claimBanner: (view: View) => Banner | null;
-  overdueBanner: (view: View) => Banner | null;
   forcedNotice: (view: View) => string | null;
   loggedLine: (view: View, fallbackName: string) => string;
   expiryOf: (view: View, nowMs: number, offsetMs: number) => ClaimedExpiry;
-  /** The entry still waits in its queue: the head shows its deadline. */
-  isPending: (view: View) => boolean;
   openFailure: (
     result: Exclude<RelayResult<unknown>, { kind: "ok" }>,
   ) => { text: string; retry: boolean } | "signedOut";
@@ -79,11 +70,13 @@ export type ClaimedRules<View extends ClaimHolding, D, Field extends string> = {
   releaseStepOf: (draft: D) => "confirm" | "release";
   /** What moved between the reading and a new one (queue 1, L2BS-1); null when nothing did. */
   compare?: (before: View, after: View) => ChangeSet | null;
+  /** RUJ-05 (E05.1-S05; B §4): the one line of facts of the head, which carries the claim and the lateness. */
+  factsOf: (view: View) => readonly HeadFact[];
   /**
-   * RUJ-05 (E05.1-S05; B §4): the one line of facts of the head, which carries the claim and the lateness, whose
-   * banners then leave the column (queue 1; the other queues follow with their own line, 06 to 09).
+   * RUJ-09 (E05c-Q06; 08 RG77, I14): why the caller reads an entry that nobody holds and cannot decide it, in
+   * place of the two sentences of a colleague's claim; null everywhere else.
    */
-  factsOf?: (view: View) => readonly HeadFact[];
+  barredNotice?: (view: View) => string | null;
   /** The words of the frame around the dossier. */
   words: { loading: string; readOnly: string; release: string };
 };
@@ -134,12 +127,14 @@ export type HeadFact = { text: string; late?: boolean };
 
 /**
  * The line of facts of a dossier queue (RUJ-06; E05c §2): what the entry is, as its screen words it, then the
- * deadline and the claim, as queue 1 says them. A screen adds it to its rules (`factsOf`).
+ * deadline and the claim, as queue 1 says them. An entry read that nobody holds names no holder.
  */
 export function claimedHeadFacts(view: ClaimedView, what: string): HeadFact[] {
+  const mode = claimedModeOf(view);
+  const unheld = mode === "readOnly" && view.entry.claim.holder === null;
   return [
     { text: what },
-    ...holdingFacts(view.entry, view.asOf, claimedModeOf(view)),
+    ...holdingFacts(view.entry, view.asOf, unheld ? "unheld" : mode),
   ];
 }
 
@@ -153,49 +148,13 @@ export function claimedModeOf(view: ClaimedView): ClaimedMode {
 }
 
 /**
- * Who reads and why: a colleague holds the entry (« En cours — … »), or nobody does and the caller is
- * the decider of the decision contested (08 RG77, I14: the screen says it cannot, rather than simulate).
+ * The caller reads a contest nobody holds: the decision contested is his own (08 RG77, I14: the screen says it
+ * cannot, rather than simulate).
  */
-export function claimedBanner(view: ClaimedView): Banner | null {
-  const mode = claimedModeOf(view);
-  if (mode === "closed") {
-    return null;
-  }
-  const { claim } = view.entry;
-  if (mode === "deciding") {
-    return {
-      tone: "info",
-      lines: [banner.byMe(formatTime(claim.claimedAt ?? view.asOf))],
-    };
-  }
-  if (claim.holder === null) {
-    return { tone: "info", lines: [t.decider] };
-  }
-  const name = claim.holder.displayName;
-  return {
-    tone: "info",
-    lines: [
-      name === null || claim.claimedAt === null
-        ? banner.byOtherUnknown
-        : banner.byOther(name, formatTime(claim.claimedAt)),
-      banner.readOnly,
-    ],
-  };
-}
-
-export function claimedOverdueBanner(view: ClaimedView): Banner | null {
-  if (view.entry.state !== "open" || !view.entry.overdue) {
-    return null;
-  }
-  const since = durationWords(minutesBetween(view.entry.slaDueAt, view.asOf));
-  return {
-    tone: "alert",
-    lines: [
-      claimedModeOf(view) === "deciding"
-        ? banner.overdue(since)
-        : banner.overdueRead(since),
-    ],
-  };
+export function claimedDeciderNotice(view: ClaimedView): string | null {
+  return claimedModeOf(view) === "readOnly" && view.entry.claim.holder === null
+    ? t.decider
+    : null;
 }
 
 /** The notice of a claim an administrator lifted (15 C4): told at the next opening. */
@@ -409,18 +368,21 @@ export function claimedRefusalOf(
   return refusalOf(result);
 }
 
-/** The rules of the queues 2, 3, 5 to 9 (« dossier »), by the queue that words its refusals. */
-export function claimedRules<View extends ClaimedView>(
+/**
+ * The rules of the queues 2, 3, 5 to 9, drawn as queue 1 (RUJ-06, RUJ-09; E05c §4): the queue words its refusals,
+ * `what` words the entry at the head of its line of facts, and « Rendre la main » is said as the frame says it.
+ */
+export function framedRules<View extends ClaimedView>(
   queue: ClaimedQueue,
+  what: (view: View) => string,
 ): ClaimedRules<View, Draft, FieldName> {
   return {
     modeOf: claimedModeOf,
-    claimBanner: claimedBanner,
-    overdueBanner: claimedOverdueBanner,
+    factsOf: (view) => claimedHeadFacts(view, what(view)),
+    ...(queue === "dispute" ? { barredNotice: claimedDeciderNotice } : {}),
     forcedNotice: claimedForcedNotice,
     loggedLine: claimedLoggedLine,
     expiryOf: claimedExpiryOf,
-    isPending: (view) => view.entry.state === "open",
     openFailure: claimedOpenFailure,
     refusalOf: (result) =>
       reopenedWith(claimedRefusalOf(result, queue), claimedReopenNotice),
@@ -430,22 +392,10 @@ export function claimedRules<View extends ClaimedView>(
         : messages.queueReview.notices.lifted_by_you(holder),
     emptyDraft: EMPTY_DRAFT,
     releaseStepOf,
-    words: { loading: t.loading, readOnly: t.readOnly, release: t.release },
-  };
-}
-
-/**
- * The rules of a queue drawn as queue 1 (RUJ-06; E05c §4): its line of facts, where `what` words the entry, and
- * « Rendre la main » as the frame says it.
- */
-export function framedRules<View extends ClaimedView>(
-  queue: ClaimedQueue,
-  what: (view: View) => string,
-): ClaimedRules<View, Draft, FieldName> {
-  const rules = claimedRules<View>(queue);
-  return {
-    ...rules,
-    factsOf: (view) => claimedHeadFacts(view, what(view)),
-    words: { ...rules.words, release: messages.queueReview.decision.release },
+    words: {
+      loading: t.loading,
+      readOnly: t.readOnly,
+      release: messages.queueReview.decision.release,
+    },
   };
 }

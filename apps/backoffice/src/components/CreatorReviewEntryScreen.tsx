@@ -153,7 +153,6 @@ export function CreatorReviewEntryScreen({ id }: { id: string }) {
       list={CREATOR_REVIEW_LIST}
       heading={messages.queue.profiles_creator}
       titleOf={entryTitle}
-      subtitleOf={entrySubtitle}
       shortcuts={SHORTCUTS}
       logged={false}
       recordOf={(view) => `/inscrits/${view.account.id}`}

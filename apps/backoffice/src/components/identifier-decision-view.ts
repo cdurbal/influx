@@ -16,6 +16,7 @@ import {
   type Draft,
 } from "./verification-decision-view";
 import { networkWords } from "./verification-queue-view";
+import { formatDateTime } from "./view-model";
 
 const t = messages.identifierReview;
 
@@ -79,6 +80,37 @@ export function proofNotice(
 ): string[] {
   const lines = [t.notices.proof(networkWords(view.entry.networkCode))];
   if (late) {
+    lines.push(messages.claimedReview.late);
+  }
+  return lines;
+}
+
+/** How a closed entry ended (15 C8), written in clear, line by line; nothing while it is open. */
+export function closedIdentifierLines(
+  view: IdentifierChangeOpenResponse,
+): string[] {
+  const { decision } = view.entry;
+  if (decision === null) {
+    return [];
+  }
+  const c = t.closed;
+  const lines: string[] = [
+    decision.state === "withdrawn"
+      ? c.withdrawn(
+          decision.withdrawnCause === null
+            ? ""
+            : (c.causes[decision.withdrawnCause] ?? decision.withdrawnCause),
+        )
+      : c[decision.state],
+    decision.decidedBy === null
+      ? c.decidedAt(formatDateTime(decision.decidedAt))
+      : c.decidedBy(
+          decision.decidedBy.displayName ??
+            messages.queueReview.banner.forcedReleaseUnknown,
+          formatDateTime(decision.decidedAt),
+        ),
+  ];
+  if (decision.late) {
     lines.push(messages.claimedReview.late);
   }
   return lines;

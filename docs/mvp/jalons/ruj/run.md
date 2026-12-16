@@ -20,7 +20,7 @@
 | 07 | 07.md | commit | sonnet | high | dev-react-node | fait | E05.3, E05.9 au cadre ; DecisionColumn : champ, issue facultative, ReleasePane ; second avis : « Avis enregistré » + phrase de l’acte ; h1 sans préfixe |
 | 08 | 08.md | commit | opus | high | dev-react-node | fait | E05.5 au cadre (VerificationColumn) ; constats au dossier, issues en colonne ; C62 sur 4 blocs ; « Réexamen enregistré » ; pièces au seul geste |
 | 08b | 08b.md | commit | sonnet | high | dev-react-node | fait | E05.6 au cadre ; une seule règle de file 4 ; VerificationDecision, VerificationReasonPicker ôtés ; VerificationReleasePanel reste jusqu’à 09 (.7, .8) |
-| 09 | 09.md | commit | sonnet | high | dev-react-node | à faire | |
+| 09 | 09.md | commit | sonnet | high | dev-react-node | fait | E05.7, E05.8 au cadre ; décideur en conflit : texte seul, sans dossier ni levée ; dernières copies ôtées, un cadre pour neuf files ; 7 captures |
 | 10 | 10.md | commit | opus | high | dev-react-node | à faire | |
 | U | ux.md | ux | sonnet | high | expert-ux | à faire | |
 | F1 | F1.md | fondateur | — | — | fondateur | à faire | |

@@ -213,3 +213,45 @@ export function reflectionLine(
   }
   return t.mode.delayed(formatDateTime(dossier.reflectionUntil));
 }
+
+/** How a closed contest ended (15 C8), written in clear, line by line; nothing while it is open. */
+export function closedDisputeLines(view: DisputeOpenResponse): string[] {
+  const { decision } = view.entry;
+  if (decision === null) {
+    return [];
+  }
+  const c = t.closed;
+  const lines: string[] = [
+    decision.state === "withdrawn"
+      ? c.withdrawn(
+          decision.withdrawnCause === null
+            ? ""
+            : (c.causes[decision.withdrawnCause] ?? decision.withdrawnCause),
+        )
+      : decision.state === "upheld"
+        ? c.upheld
+        : c.overturned,
+    decision.decidedBy === null
+      ? c.decidedAt(formatDateTime(decision.decidedAt))
+      : c.decidedBy(
+          decision.decidedBy.displayName ??
+            messages.queueReview.banner.forcedReleaseUnknown,
+          formatDateTime(decision.decidedAt),
+        ),
+  ];
+  if (decision.reviewMode !== null) {
+    lines.push(c.modes[decision.reviewMode]);
+  }
+  if (decision.late) {
+    lines.push(messages.claimedReview.late);
+  }
+  if (decision.outcomeReasonCode !== null) {
+    lines.push(
+      c.reason(
+        t.decision.outcomeLabels[decision.outcomeReasonCode] ??
+          decision.outcomeReasonCode,
+      ),
+    );
+  }
+  return lines;
+}

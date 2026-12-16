@@ -6,7 +6,8 @@
 // of reasons (a key never decides alone, RG115); giving the entry back with typed work asks first. The draft belongs
 // to the cycle: a pane closed by ‹Échap› loses nothing (RG116), and the focus goes back to the comment when it holds
 // something, to the first issue otherwise. The words, the recap and the reasons are each queue's; a queue may add a
-// field both issues read (RUJ-07: the responsible of a campaign) and one facultative issue of its own. No rule here:
+// field both issues read (RUJ-07: the responsible of a campaign) and one facultative issue of its own; where the
+// recap holds what is typed (RUJ-09: queues 5 and 6), it is a form. No rule here:
 // the screen says what it sends, the server decides.
 import { useEffect, useRef, type ReactNode } from "react";
 import { messages } from "@/messages/fr";
@@ -100,6 +101,7 @@ export function DecisionColumn({
   busy,
   panel,
   recap,
+  typed: typing = false,
   picker,
   field,
   secondary = null,
@@ -121,6 +123,11 @@ export function DecisionColumn({
   panel: DecisionPanel | "secondary";
   /** What the recap says before the positive decision. */
   recap: ReactNode;
+  /**
+   * The recap holds what is typed for the decision (RUJ-09: queues 5 and 6): it is a form that ‹Entrée› submits,
+   * its first field takes the focus, and a refused field too; a field's error is drawn under it, not here.
+   */
+  typed?: boolean;
   /** The pane of the second issue: the list of reasons and its own buttons. */
   picker: ReactNode;
   /** A field both issues read, at rest and in the recap; its own error is its screen's to draw. */
@@ -141,12 +148,16 @@ export function DecisionColumn({
   const comment = useRef<HTMLTextAreaElement>(null);
   const positiveButton = useRef<HTMLButtonElement>(null);
   const confirmButton = useRef<HTMLButtonElement>(null);
+  const form = useRef<HTMLFormElement>(null);
   const before = useRef(panel);
 
   const commentProblem = problem?.field === "internalComment" ? problem : null;
   const other =
     problem !== null && problem.field !== "internalComment" ? problem : null;
   const typed = value.trim();
+  // a typed recap draws each field's error under its field: here, only what names none
+  const recapProblem =
+    other !== null && (!typing || other.field === null) ? other : null;
 
   // A refused comment is told under the comment: the rest is shown again.
   useEffect(() => {
@@ -158,7 +169,10 @@ export function DecisionColumn({
   // A pane takes the focus on its safe or main gesture (B §4); back at rest, the comment if it holds something.
   useEffect(() => {
     if (panel === "publish") {
-      confirmButton.current?.focus();
+      (
+        form.current?.querySelector<HTMLElement>("input, textarea") ??
+        confirmButton.current
+      )?.focus();
     } else if (panel === null && before.current !== null) {
       if (commentProblem !== null || typed !== "") {
         comment.current?.focus();
@@ -169,9 +183,16 @@ export function DecisionColumn({
     before.current = panel;
   }, [panel, commentProblem, typed]);
 
+  // a refused field of a typed recap takes the focus: its message, tied to it, is then read
+  useEffect(() => {
+    if (problem?.field != null) {
+      form.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
+    }
+  }, [problem]);
+
   if (panel === "publish") {
-    return (
-      <InnerPanel>
+    const content = (
+      <>
         <h3 className={BLOCK_CLASSES}>{words.recapTitle}</h3>
         {recap}
         {typed === "" ? null : (
@@ -180,17 +201,24 @@ export function DecisionColumn({
           </p>
         )}
         {field}
-        {other === null ? null : <ErrorNotice>{other.text}</ErrorNotice>}
+        {recapProblem === null ? null : (
+          <ErrorNotice>{recapProblem.text}</ErrorNotice>
+        )}
         <div className="flex flex-wrap items-center gap-3">
           <Button
             ref={confirmButton}
+            type={typing ? "submit" : "button"}
             busy={busy === "decision"}
             busyLabel={words.busy}
-            onClick={() => {
-              if (busy === null) {
-                onConfirm();
-              }
-            }}
+            onClick={
+              typing
+                ? undefined
+                : () => {
+                    if (busy === null) {
+                      onConfirm();
+                    }
+                  }
+            }
           >
             {words.confirm}
           </Button>
@@ -198,6 +226,28 @@ export function DecisionColumn({
             {words.cancel}
           </Button>
         </div>
+      </>
+    );
+    return (
+      <InnerPanel>
+        {typing ? (
+          <form
+            ref={form}
+            noValidate
+            aria-label={words.recapTitle}
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (busy === null) {
+                onConfirm();
+              }
+            }}
+            className="flex flex-col gap-3"
+          >
+            {content}
+          </form>
+        ) : (
+          content
+        )}
       </InnerPanel>
     );
   }

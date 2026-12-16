@@ -721,9 +721,8 @@ describe("giving the request back with work typed on the screen (L2EU-7)", () =>
     }
   });
 
-  it("words the panel, with a way to keep the request that loses nothing", () => {
-    expect(t.release.keep).toBe("Garder la demande");
-    expect(t.release.lead).toMatch(/perdu/);
+  it("words the panel of the frame, with a way to keep the request that loses nothing", () => {
+    expect(messages.queueReview.decision.releaseKeep).toBe("Garder la main");
     expect(messages.claimedReview.shortcuts.release).toMatch(/confirmation/);
   });
 });

@@ -2192,8 +2192,6 @@ export const messages = {
     loggedLine: (name: string, at: string) =>
       `Consultation enregistrée : ${name}, ${at}.`,
     back: "Retour à la file",
-    subtitle: (kind: string, createdAt: string) =>
-      `${kind} · créée le ${createdAt}`,
     loading: "Ouverture de l’entrée…",
     errors: {
       forbidden:
@@ -2205,15 +2203,10 @@ export const messages = {
         "L’entrée n’a pas pu être ouverte. Rien n’a été modifié. Réessayez dans quelques minutes.",
     },
     banner: {
-      byMe: (time: string) =>
-        `Vous avez pris cette entrée en charge à ${time}.`,
       byOther: (name: string, time: string) =>
         `En cours — ${name}, depuis ${time}.`,
       byOtherUnknown: "En cours — un collègue la traite.",
       readOnly: "Vous pouvez lire, vous ne pouvez pas décider.",
-      overdue: (since: string) =>
-        `Hors délai depuis ${since}. Une décision reste possible.`,
-      overdueRead: (since: string) => `Hors délai depuis ${since}.`,
       expiresSoon: (minutes: number) =>
         `Votre prise en charge expire dans ${minutes} min.`,
       extend: "Prolonger",
@@ -3032,12 +3025,6 @@ export const messages = {
       grant: "ouvrir le récapitulatif de l’octroi (n’accorde jamais seul)",
       reject: "ouvrir le choix du motif (ne refuse jamais seul)",
     },
-    release: {
-      title: "Rendre la main ?",
-      lead: "Ce que vous avez saisi sur cet écran (identifiant, chiffres, période, code, commentaire) sera perdu : rien n’en est gardé. La demande revient à la file.",
-      confirm: "Rendre la main et perdre la saisie",
-      keep: "Garder la demande",
-    },
   },
   /**
    * L2F-19 (08 RG77, RG78, CA52 to CA54; 15 RG27 C1 to C8, RG29; 17b §2.7; jalons/l2f/modele.md §5):
@@ -3110,7 +3097,6 @@ export const messages = {
       "Vous avez pris la décision contestée : une autre personne la tranchera. Vous pouvez seulement lire cette contestation.",
     readOnly:
       "Lecture seule : la décision appartient à la personne qui a pris le dossier en charge.",
-    release: "Je rends la main",
     comment: "Commentaire interne (facultatif, 1 000 caractères au plus)",
     commentHelp:
       "Visible des seuls agents INFLUXX : jamais du créateur, ni dans l’e-mail.",
@@ -3223,7 +3209,6 @@ export const messages = {
       contest: "La contestation",
       decision: "La décision contestée",
       evidence: "Les pièces du refus",
-      outcome: "Décision",
     },
     facts: {
       country: "Pays",
@@ -3366,7 +3351,6 @@ export const messages = {
     sections: {
       change: "Le changement",
       badges: "Badges en cours",
-      outcome: "Décision",
     },
     facts: {
       country: "Pays",

@@ -19,7 +19,6 @@ import {
   revisionRows,
 } from "../src/components/queue-review-facts";
 import {
-  claimBanner,
   clockOffset,
   closedLines,
   decisionNotice,
@@ -29,7 +28,6 @@ import {
   messagePreview,
   modeOf,
   openFailure,
-  overdueBanner,
   publishCheck,
   refusalOf,
   rejectCheck,
@@ -189,12 +187,12 @@ const failed = (code: string, issues: string[] = []): Failed => ({
   issues,
 });
 
-describe("the mode and the banners (17b §2.4)", () => {
+describe("the mode and the line of facts (17b §2.4; E05.1-S05)", () => {
   it("decides when the claim is the caller's and a token came back", () => {
     expect(modeOf(view())).toBe("deciding");
     expect(modeOf(view({ outcome: "held" }))).toBe("deciding");
-    expect(claimBanner(view())?.lines[0]).toMatch(
-      /^Vous avez pris cette entrée en charge à /,
+    expect(headFacts(view()).at(-1)?.text).toMatch(
+      /^· prise en charge par vous à /,
     );
   });
 
@@ -208,26 +206,25 @@ describe("the mode and the banners (17b §2.4)", () => {
       },
     });
     expect(modeOf(read)).toBe("readOnly");
-    const banner = claimBanner(read);
-    expect(banner?.tone).toBe("info");
-    expect(banner?.lines[0]).toMatch(/^En cours — Marie, depuis /);
-    expect(banner?.lines[1]).toBe(t.banner.readOnly);
+    expect(headFacts(read).at(-1)?.text).toMatch(
+      /^· En cours — Marie, depuis /,
+    );
   });
 
-  it("never decides without a token, and a closed entry has no claim banner", () => {
+  it("never decides without a token, and a closed entry names no holder", () => {
     expect(modeOf(view({ token: null }))).toBe("readOnly");
     const closed = view({ outcome: "closed", token: null, state: "published" });
     expect(modeOf(closed)).toBe("closed");
-    expect(claimBanner(closed)).toBeNull();
-    expect(overdueBanner(closed)).toBeNull();
+    expect(headFacts(closed).map((fact) => fact.text)).toHaveLength(2);
     expect(closedLines(closed)[0]).toBe(t.closed.published);
   });
 
-  it("says the delay in words, from the instant of the database, and that a decision stays possible", () => {
-    const banner = overdueBanner(view({ overdue: true }));
-    expect(banner?.tone).toBe("alert");
-    expect(banner?.lines[0]).toBe(t.banner.overdue("3 h 12"));
-    expect(overdueBanner(view())).toBeNull();
+  it("says the delay in words, from the instant of the database", () => {
+    const late = headFacts(view({ overdue: true })).find(
+      (fact) => fact.late === true,
+    );
+    expect(late?.text).toBe(t.head.late("3 h 12"));
+    expect(headFacts(view()).some((fact) => fact.late === true)).toBe(false);
   });
 });
 

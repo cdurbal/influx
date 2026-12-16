@@ -30,7 +30,6 @@ import {
 import type { RelayResult } from "@influx/web-platform/relay-client";
 import { messages } from "@/messages/fr";
 import type { ClaimedRules, HeadFact } from "./claimed-entry-view";
-import { durationWords, minutesBetween } from "./queue-view-model";
 import {
   holdingFacts,
   REMIND_BEFORE_MS,
@@ -90,48 +89,7 @@ export function titleOf(view: VerificationOpenResponse): string {
   );
 }
 
-// --- Banners and the delay of the claim (08 RG64; file.md A9) -------------------------------------
-
-export function claimBanner(view: VerificationOpenResponse): Banner | null {
-  const mode = modeOf(view);
-  if (mode === "closed") {
-    return null;
-  }
-  const { claim } = view.entry;
-  const banner = messages.queueReview.banner;
-  if (mode === "deciding") {
-    return {
-      tone: "info",
-      lines: [banner.byMe(formatTime(claim.claimedAt ?? view.asOf))],
-    };
-  }
-  const name = claim.holder?.displayName ?? null;
-  return {
-    tone: "info",
-    lines: [
-      name === null || claim.claimedAt === null
-        ? banner.byOtherUnknown
-        : banner.byOther(name, formatTime(claim.claimedAt)),
-      banner.readOnly,
-    ],
-  };
-}
-
-export function overdueBanner(view: VerificationOpenResponse): Banner | null {
-  if (view.entry.status !== "pending" || !view.entry.overdue) {
-    return null;
-  }
-  const since = durationWords(minutesBetween(view.entry.slaDueAt, view.asOf));
-  const banner = messages.queueReview.banner;
-  return {
-    tone: "alert",
-    lines: [
-      modeOf(view) === "deciding"
-        ? banner.overdue(since)
-        : banner.overdueRead(since),
-    ],
-  };
-}
+// --- Notices and the delay of the claim (08 RG64; file.md A9) -------------------------------------
 
 /** The notice of a claim an administrator lifted (08 RG64): told at the next opening. */
 export function forcedReleaseNotice(
@@ -1313,12 +1271,9 @@ export const VERIFICATION_RULES: ClaimedRules<
   FieldName
 > = {
   modeOf,
-  claimBanner,
-  overdueBanner,
   forcedNotice: forcedReleaseNotice,
   loggedLine,
   expiryOf,
-  isPending: (view) => view.entry.status === "pending",
   openFailure,
   refusalOf: (result, view) => {
     const refusal = refusalOf(result, whoOf(view));

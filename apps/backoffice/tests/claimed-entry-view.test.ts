@@ -8,10 +8,10 @@ import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
-  claimedBanner,
+  claimedDeciderNotice,
   claimedExpiryOf,
   claimedModeOf,
-  claimedOverdueBanner,
+  claimedHeadFacts,
   claimedRefusalOf,
   withClaimedExpiry,
   type ClaimedView,
@@ -73,7 +73,7 @@ function failed(
   return { kind: "failed", code, issues };
 }
 
-describe("L2F-19 claimed entry: the mode and the banners", () => {
+describe("L2F-19 claimed entry: the mode and the line of facts", () => {
   it("decides only with a live claim and a token, reads otherwise, and closes with the state", () => {
     expect(claimedModeOf(view({}))).toBe("deciding");
     expect(claimedModeOf(view({ outcome: "held" }))).toBe("deciding");
@@ -86,24 +86,35 @@ describe("L2F-19 claimed entry: the mode and the banners", () => {
   });
 
   it("says the caller is the decider when nobody holds a read-only contest, and names a colleague who does (I14)", () => {
-    const decider = claimedBanner(
-      view({ outcome: "read_only", token: null, holder: null }),
-    );
-    expect(decider?.lines).toEqual([t.decider]);
-    const colleague = claimedBanner(
-      view({ outcome: "read_only", token: null, holder: "Noa" }),
-    );
-    expect(colleague?.lines[0]).toContain("Noa");
-    expect(colleague?.lines).toContain(messages.queueReview.banner.readOnly);
-    expect(claimedBanner(view({ state: "overturned" }))).toBeNull();
+    const decider = view({
+      outcome: "read_only",
+      token: null,
+      holder: null,
+    });
+    expect(claimedDeciderNotice(decider)).toBe(t.decider);
+    // nobody holds it: the line of facts names no colleague
+    expect(
+      claimedHeadFacts(decider, "what").map((fact) => fact.text),
+    ).toHaveLength(2);
+    const colleague = view({
+      outcome: "read_only",
+      token: null,
+      holder: "Noa",
+    });
+    expect(claimedDeciderNotice(colleague)).toBeNull();
+    expect(claimedHeadFacts(colleague, "what").at(-1)?.text).toContain("Noa");
+    expect(claimedDeciderNotice(view({ state: "overturned" }))).toBeNull();
+    expect(claimedDeciderNotice(view({}))).toBeNull();
   });
 
   it("marks an entry past its deadline in clear, still decidable, and says nothing of a closed one", () => {
-    expect(claimedOverdueBanner(view({ overdue: true }))?.tone).toBe("alert");
-    expect(claimedOverdueBanner(view({ overdue: false }))).toBeNull();
-    expect(
-      claimedOverdueBanner(view({ overdue: true, state: "upheld" })),
-    ).toBeNull();
+    const late = (changes: Parameters<typeof view>[0]) =>
+      claimedHeadFacts(view(changes), "what").filter(
+        (fact) => fact.late === true,
+      );
+    expect(late({ overdue: true })).toHaveLength(1);
+    expect(late({ overdue: false })).toHaveLength(0);
+    expect(late({ overdue: true, state: "upheld" })).toHaveLength(0);
   });
 
   it("reminds three minutes before the claim falls, then says it fell, from the instant of the database", () => {

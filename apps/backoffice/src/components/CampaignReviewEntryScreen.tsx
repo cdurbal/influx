@@ -205,7 +205,6 @@ export function CampaignReviewEntryScreen({ id }: { id: string }) {
       list={CAMPAIGN_REVIEW_LIST}
       heading={messages.queue.campaigns}
       titleOf={entryTitle}
-      subtitleOf={entrySubtitle}
       shortcuts={SHORTCUTS}
       recordOf={(view) => `/inscrits/${view.brand.accountId}`}
       column={(view, mode) =>

@@ -118,7 +118,6 @@ export function TeamSelectionEntryScreen({ id }: { id: string }) {
       list={TEAM_SELECTION_LIST}
       heading={messages.queue.team_selection}
       titleOf={entryTitle}
-      subtitleOf={entrySubtitle}
       shortcuts={SHORTCUTS}
       recordOf={(view) => accountHref(view.request.advertiserAccountId)}
       column={(view, mode) =>

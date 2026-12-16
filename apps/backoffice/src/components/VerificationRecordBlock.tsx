@@ -107,9 +107,12 @@ export function TypedField({
 export function PeriodFields({
   draft,
   problem,
+  column = false,
   onDraft,
 }: {
   draft: Draft;
+  /** In the column of a decision (RUJ-09): one day under the other. */
+  column?: boolean;
   /** The problem of the field `period`, or null. */
   problem: Problem | null;
   onDraft: (next: Draft) => void;
@@ -119,7 +122,13 @@ export function PeriodFields({
       <legend className="mb-1 text-sm font-semibold text-text-primary">
         {t.record.periodLegend}
       </legend>
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+      <div
+        className={
+          column
+            ? "grid grid-cols-1 gap-3"
+            : "grid grid-cols-1 gap-3 md:grid-cols-2"
+        }
+      >
         <div className={FIELD_CLASSES}>
           <label
             htmlFor="verification-record-period-start"

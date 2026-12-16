@@ -51,47 +51,6 @@ export function modeOf(view: OpenEntryResponse): ReviewMode {
 /** A banner: information is not an error (17b §2.4), an alert is a delay. Always a written sentence. */
 export type Banner = { tone: "info" | "alert"; lines: readonly string[] };
 
-/** The claim: mine, a colleague's, or nothing to say (a closed entry has its own lines). */
-export function claimBanner(view: OpenEntryResponse): Banner | null {
-  const mode = modeOf(view);
-  if (mode === "closed") {
-    return null;
-  }
-  const { claim } = view.entry;
-  if (mode === "deciding") {
-    return {
-      tone: "info",
-      lines: [t.banner.byMe(formatTime(claim.claimedAt ?? view.asOf))],
-    };
-  }
-  const name = claim.holder?.displayName ?? null;
-  return {
-    tone: "info",
-    lines: [
-      name === null || claim.claimedAt === null
-        ? t.banner.byOtherUnknown
-        : t.banner.byOther(name, formatTime(claim.claimedAt)),
-      t.banner.readOnly,
-    ],
-  };
-}
-
-/** The deadline passed (15 C8): written, a decision stays possible for whoever holds the entry. */
-export function overdueBanner(view: OpenEntryResponse): Banner | null {
-  if (view.entry.state !== "open" || !view.entry.overdue) {
-    return null;
-  }
-  const since = durationWords(minutesBetween(view.entry.slaDueAt, view.asOf));
-  return {
-    tone: "alert",
-    lines: [
-      modeOf(view) === "deciding"
-        ? t.banner.overdue(since)
-        : t.banner.overdueRead(since),
-    ],
-  };
-}
-
 /** The notice of a claim an administrator lifted (15 C4, A8): told at the next opening. */
 export function forcedReleaseNotice(view: OpenEntryResponse): string | null {
   const lifted = view.entry.lastForcedRelease;
@@ -626,12 +585,9 @@ export const REVIEW_RULES: ClaimedRules<
   FieldProblem
 > = {
   modeOf,
-  claimBanner,
-  overdueBanner,
   forcedNotice: forcedReleaseNotice,
   loggedLine,
   expiryOf,
-  isPending: (view) => view.entry.state === "open",
   openFailure,
   refusalOf: (result) => {
     const refusal = refusalOf(result);

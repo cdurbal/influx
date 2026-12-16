@@ -14,6 +14,7 @@ import {
   seedInternal,
   seedSignup,
 } from "./support/backoffice";
+import { watchClaimCalls } from "./support/claim-calls";
 import { expect, test } from "./support/journey";
 import { expectQueueList } from "./support/queue-list";
 import { BACKOFFICE_ORIGIN } from "./support/servers";
@@ -53,6 +54,8 @@ async function seedCreator(
 
 const D = bo.disputeReview;
 const I = bo.identifierReview;
+const QR = bo.queueReview;
+const CR = bo.claimedReview;
 
 test("an agent reads the contests of badge decisions and confirms one: the creator's text only on the decision screen, the motive of the closed list, the state written (08 RG77, CA52, RG98; 15 C1 à C8)", async ({
   page,
@@ -75,7 +78,25 @@ test("an agent reads the contests of badge decisions and confirms one: the creat
       values (${accountId}, ${requestId}, 'account_verified', 'tiktok', 'misread', ${text},
               ${[decider.accountId]}::uuid[])`;
   });
-  await seedInternal(page, "agent", "Lou");
+  const reader = await seedInternal(page, "agent", "Lou");
+  // a second contest, of a refusal the signed-in agent decided himself: he reads it and never decides it
+  const ownAccountId = await seedCreator("qe", decider.accountId, "lou_tiktok");
+  const ownDisputeId = await withSql(async (sql) => {
+    const requestId = await seedRefusal(
+      sql,
+      ownAccountId,
+      reader.accountId,
+      "tiktok",
+      "ownership_not_proven",
+    );
+    const [dispute] = await sql<{ id: string }[]>`
+      insert into verification.disputes
+        (account_id, request_id, level, network_code, reason_code, text, original_decider_ids)
+      values (${ownAccountId}, ${requestId}, 'account_verified', 'tiktok', 'misread', ${text},
+              ${[reader.accountId]}::uuid[])
+      returning id`;
+    return dispute?.id ?? "no-entry";
+  });
 
   // The list: what is contested and by whom, the state written; no handle, no text of the creator.
   await page.goto(
@@ -91,7 +112,7 @@ test("an agent reads the contests of badge decisions and confirms one: the creat
     name: bo.disputeQueue.tableLabel,
     exact: true,
   });
-  await expect(table.locator("tbody tr")).toHaveCount(1);
+  await expect(table.locator("tbody tr")).toHaveCount(2);
   await expect(table).toContainText(bo.disputeQueue.kinds.refusal);
   await expect(table).toContainText("TikTok");
   await expect(table).toContainText(bo.disputeQueue.reasons.misread ?? "");
@@ -125,12 +146,19 @@ test("an agent reads the contests of badge decisions and confirms one: the creat
   );
   await expectNoAxeViolation(page, "dispute queue, 1 440", { wcag22: true });
   expect(await page.locator("main").innerText()).not.toMatch(
-    /noa_tiktok|code est visible/,
+    /noa_tiktok|lou_tiktok|code est visible/,
   );
   await expect(
     page.getByLabel(bo.queueList.alert, { exact: true }),
   ).toHaveCount(0);
-  await table.getByRole("link").click();
+  const links = table.getByRole("link");
+  const hrefs = await links.evaluateAll((all) =>
+    all.map((link) => link.getAttribute("href") ?? ""),
+  );
+  const at = hrefs.findIndex((href) => !href.endsWith(ownDisputeId));
+  const entryId = hrefs[at]?.split("/").at(-1) ?? "no-entry";
+  const calls = watchClaimCalls(page, entryId);
+  await links.nth(at).click();
 
   // The decision screen: opening takes it in charge; the text of the creator and what is contested are there.
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
@@ -139,18 +167,34 @@ test("an agent reads the contests of badge decisions and confirms one: the creat
   await expect(page.getByText(text)).toBeVisible();
   await expect(page.getByText("noa_tiktok")).toBeVisible();
   await expect(page.getByText(D.mode.independent)).toBeVisible();
-  await expect(
-    page.getByText(/Vous avez pris cette entrée en charge à \d{2} h \d{2}\./),
-  ).toBeVisible();
+  await expect(page.locator("[data-decision-facts]")).toContainText(
+    /prise en charge par vous à \d{2} h \d{2}/,
+  );
+  await expect(page.locator("[data-identified-frame]")).toHaveCount(2);
+
+  // ‹v› opens the overturn, its first field focused and nothing pre-filled; typed work is asked about before the
+  // entry is given back, and survives (E05c §5, RG116).
+  await page.keyboard.press("v");
+  const overturn = page.getByRole("form", { name: D.decision.overturnTitle });
+  await expect(overturn.getByLabel(D.decision.handle)).toBeFocused();
+  await expect(overturn.getByLabel(D.decision.handle)).toHaveValue("");
+  await overturn.getByLabel(D.decision.handle).fill("noa_tiktok");
+  await page.keyboard.press("Escape");
+  await page
+    .getByRole("button", { name: new RegExp(`^${QR.decision.release}`) })
+    .click();
+  await page.getByRole("button", { name: QR.decision.releaseKeep }).click();
 
   // ‹r› opens the panel of the confirmation and never decides; the motive is asked, the sentence the creator
   // reads is shown, and the state is written when it is done.
   await page.keyboard.press("r");
   const panel = page.getByRole("form", { name: D.decision.upholdTitle });
   await expect(panel).toBeVisible();
-  await expectNoAxeViolation(page, "contestation, confirmation", {
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await expectNoAxeViolation(page, "contestation, confirmation, 1 024", {
     wcag22: true,
   });
+  await page.setViewportSize({ width: 1440, height: 900 });
   await panel.getByRole("button", { name: D.decision.upholdConfirm }).click();
   await expect(panel.getByText(D.decision.upholdRequired)).toBeVisible();
   await panel
@@ -172,6 +216,25 @@ test("an agent reads the contests of badge decisions and confirms one: the creat
     state: "upheld",
     reason: "decision_confirmed",
     mode: "independent",
+  });
+  expect(calls.actions()).toEqual(["open", "uphold"]);
+
+  // The decider of the decision contested: the reason written, no dossier, no issue, no claim to lift.
+  await page.goto(`${BACKOFFICE_ORIGIN}/files/contestations/${ownDisputeId}`);
+  await expect(page.getByText(CR.decider)).toBeVisible();
+  await expect(page.locator("[data-identified-frame]")).toHaveCount(0);
+  expect(await page.locator("main").innerText()).not.toMatch(
+    /lou_tiktok|code est visible/,
+  );
+  await expect(
+    page.getByRole("button", {
+      name: new RegExp(
+        `^(${D.decision.overturn}|${D.decision.uphold}|${QR.decision.release}|${QR.force.button})`,
+      ),
+    }),
+  ).toHaveCount(0);
+  await expectNoAxeViolation(page, "contestation, read by its decider", {
+    wcag22: true,
   });
 });
 
@@ -243,6 +306,8 @@ test("an agent reads the identifiers changed after a verification and states tha
   expect(await page.locator("main").innerText()).not.toMatch(
     /noa_tiktok|handle_/,
   );
+  const href = await table.getByRole("link").getAttribute("href");
+  const calls = watchClaimCalls(page, href?.split("/").at(-1) ?? "no-entry");
   await table.getByRole("link").click();
 
   // The decision screen: the former and the new identifier, said internal, and the badge held.
@@ -255,11 +320,27 @@ test("an agent reads the identifiers changed after a verification and states tha
   await expect(
     page.getByText(/« Compte vérifié » : .+, accordé le /),
   ).toBeVisible();
+  await expect(page.locator("[data-identified-frame]")).toHaveCount(2);
+
+  // ‹r› opens the demand of a new proof, which says what it does; closed, nothing is sent.
+  await page.keyboard.press("r");
+  const proof = page.getByRole("form", { name: I.decision.proofTitle });
+  await expect(proof).toContainText(I.decision.proofLead);
+  await expect(
+    proof.getByRole("button", { name: I.decision.proofConfirm }),
+  ).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(proof).toHaveCount(0);
 
   // ‹v› opens the statement; a handle that is not the declared one is refused and said, then the right one.
   await page.keyboard.press("v");
   const panel = page.getByRole("form", { name: I.decision.confirmTitle });
-  await expect(panel).toBeVisible();
+  await expect(panel.getByLabel(I.decision.handle)).toBeFocused();
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await expectNoAxeViolation(page, "identifier change, statement, 1 024", {
+    wcag22: true,
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
   await panel.getByLabel(I.decision.handle).fill("quelquun_dautre");
   await panel.getByRole("button", { name: I.decision.confirmConfirm }).click();
   await expect(
@@ -278,4 +359,5 @@ test("an agent reads the identifiers changed after a verification and states tha
        where r.account_id = ${accountId}`,
   );
   expect(row).toEqual({ review: "confirmed", badge: "active" });
+  expect(calls.actions()).toEqual(["open", "confirm", "confirm"]);
 });

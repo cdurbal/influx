@@ -24,6 +24,11 @@ const ACTIONS = new Set([
   "grant",
   "grant-by-login",
   "reexamine",
+  // queues 5 and 6 (RUJ-09): the two outcomes of a contest, the statement and the demand of a new proof
+  "uphold",
+  "overturn",
+  "confirm",
+  "require-proof",
 ]);
 
 export type ClaimCall = { action: string; body: unknown };

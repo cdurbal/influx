@@ -5,15 +5,18 @@
 import type {
   DisputeOpenResponse,
   DisputeOutcomeReasonRow,
+  IdentifierChangeOpenResponse,
 } from "@influx/contracts/verification";
 import { describe, expect, it } from "vitest";
 import {
+  closedDisputeLines,
   overturnCheck,
   overturnTargetOf,
   upholdCheck,
   upholdReasonsOf,
 } from "../src/components/dispute-decision-view";
 import {
+  closedIdentifierLines,
   confirmCheck,
   proofCheck,
 } from "../src/components/identifier-decision-view";
@@ -21,6 +24,7 @@ import {
   EMPTY_DRAFT,
   type Draft,
 } from "../src/components/verification-decision-view";
+import { messages } from "../src/messages/fr";
 
 const TOKEN = "b".repeat(64);
 
@@ -232,5 +236,70 @@ describe("L2F-19 queue 6: the same account, or a new proof", () => {
     expect(
       proofCheck(draft({ internalComment: "x".repeat(1001) }), TOKEN),
     ).toMatchObject({ ok: false, problem: { field: "internalComment" } });
+  });
+});
+
+describe("RUJ-09 how a closed entry of queues 5 and 6 ended, in the column", () => {
+  const at = "2026-11-10T09:00:00.000Z";
+
+  it("writes the outcome of a contest, who and when, the mode, the lateness and the motive; nothing while open", () => {
+    const decided = (changes: object) =>
+      closedDisputeLines({
+        entry: {
+          decision: {
+            state: "upheld",
+            decidedAt: at,
+            decidedBy: { displayName: "Noa" },
+            reviewMode: "independent",
+            late: true,
+            outcomeReasonCode: "decision_confirmed",
+            withdrawnCause: null,
+            ...changes,
+          },
+        },
+      } as unknown as DisputeOpenResponse);
+    const c = messages.disputeReview.closed;
+    const lines = decided({});
+    expect(lines[0]).toBe(c.upheld);
+    expect(lines[1]).toMatch(/^Décidée par Noa, le /);
+    expect(lines.slice(2)).toEqual([
+      c.modes.independent,
+      messages.claimedReview.late,
+      c.reason("Décision maintenue pour son motif initial"),
+    ]);
+    const withdrawn = decided({
+      state: "withdrawn",
+      decidedBy: null,
+      reviewMode: null,
+      late: false,
+      outcomeReasonCode: null,
+      withdrawnCause: "line_deleted",
+    });
+    expect(withdrawn[0]).toBe(c.withdrawn(c.causes.line_deleted ?? ""));
+    expect(withdrawn[1]).toMatch(/^Décidée le /);
+    expect(withdrawn).toHaveLength(2);
+    expect(
+      closedDisputeLines({
+        entry: { decision: null },
+      } as unknown as DisputeOpenResponse),
+    ).toEqual([]);
+  });
+
+  it("writes the outcome of an identifier change, who and when; nothing while open", () => {
+    const decided = (decision: object | null) =>
+      closedIdentifierLines({
+        entry: { decision },
+      } as unknown as IdentifierChangeOpenResponse);
+    const c = messages.identifierReview.closed;
+    const lines = decided({
+      state: "proof_required",
+      decidedAt: at,
+      decidedBy: null,
+      late: false,
+      withdrawnCause: null,
+    });
+    expect(lines[0]).toBe(c.proof_required);
+    expect(lines).toHaveLength(2);
+    expect(decided(null)).toEqual([]);
   });
 });

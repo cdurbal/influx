@@ -37,7 +37,6 @@ import {
 import { EvidenceBlock, ProcedureBlock } from "./VerificationEvidenceBlocks";
 import { VERIFICATION_VIEW_ADDRESS } from "./verification-queue-view";
 import { ComparisonBlock, RecordBlock } from "./VerificationRecordBlock";
-import { formatDateTime } from "./view-model";
 
 const t = messages.verificationReview;
 
@@ -102,7 +101,6 @@ export function VerificationEntryScreen({
           : messages.queue.verification_creators
       }
       titleOf={titleOf}
-      subtitleOf={(view) => t.subtitle(formatDateTime(view.entry.submittedAt))}
       shortcuts={SHORTCUTS}
       logged={false}
       recordOf={(view) => `/inscrits/${view.account.id}`}

@@ -3,25 +3,19 @@
 // The one frame of the decision screens of the nine queues (docs/mvp/08 RG77, RG78, RG98; 15 RG27 C1 to C8;
 // 17b §2.4 to §2.6; jalons/l2f, commit 19; RUJ-X1, jalons/ruj/modele-archi.md §4; RUJ-05, E05, modele-ux.md §4):
 // the title and its actions, the line of facts, the logged opening, the claim in a sentence, the reminder before
-// it falls, the lifting of a claim by an administrator, the confirmation before the typed work is dropped, the
-// decision said where it was made with the next entry offered (never opened without the agent's gesture), and
-// the keys declared to the one list of the shell. What is inside (the dossier, and the decisions in the dossier
-// or in the column) is the screen's own; the words of its family come with the cycle (`ClaimedRules`). It only
+// it falls, the lifting of a claim by an administrator, the decision said where it was made with the next entry
+// offered (never opened without the agent's gesture), and the keys declared to the one list of the shell. What is
+// inside (the dossier, and the decisions in the column) is the screen's own; the words of its family come with the cycle (`ClaimedRules`). It only
 // draws: the state and the calls are `use-claimed-entry.ts`.
 import Link from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
 import { useMountHold } from "@/lib/small-window";
 import { messages } from "@/messages/fr";
 import { CODE_TEXT_CLASSES, HELP_CLASSES, TITLE_CLASSES } from "./auth-classes";
-import {
-  SECTION_CLASSES,
-  SECTION_TITLE,
-  SMALL_SECONDARY_CLASSES,
-} from "./bo-classes";
+import { SECTION_TITLE, SMALL_SECONDARY_CLASSES } from "./bo-classes";
 import { useScreenKeys } from "./BoShortcuts";
 import type { ClaimHolding, ClaimedMode, HeadFact } from "./claimed-entry-view";
 import { ErrorNotice } from "./ErrorNotice";
-import { dueWords } from "./queue-view-model";
 import { ExpiryBanner, ForceReleasePanel, StatusBanner } from "./ReviewBanners";
 import { useMe, usePageCrumb } from "./Shell";
 import { buttonClasses } from "./ui/button-classes";
@@ -37,7 +31,6 @@ import { IdentifiedMark } from "./ui/IdentifiedView";
 import { Notice } from "./ui/Notice";
 import type { ClaimedDone, useClaimedEntry } from "./use-claimed-entry";
 import type { Draft, FieldName } from "./verification-decision-view";
-import { VerificationReleasePanel } from "./VerificationReleasePanel";
 
 const t = messages.claimedReview;
 
@@ -162,7 +155,6 @@ export function ClaimedEntryFrame<
   list,
   heading,
   titleOf,
-  subtitleOf,
   shortcuts,
   notices,
   column,
@@ -177,16 +169,15 @@ export function ClaimedEntryFrame<
   heading: string;
   /** The name the API serves for the entry: the title and the last step of the breadcrumb (B §1). */
   titleOf: (view: View) => string;
-  subtitleOf: (view: View) => string;
   shortcuts: ShortcutRows;
   /** The banners of the screen's own under the claim's (queue 1: what moved since the reading). */
   notices?: ReactNode;
   /**
-   * RUJ-05 (E05.1-S27 to S38; modele-archi.md §4): the decisions in the column, under its h2 « Décision », when the
-   * screen carries them there, with its own confirmation before typed work is dropped (E05.1-S38) and, closed, how
-   * the entry ended; « Aller à la décision » then leads to them below 1 024 px.
+   * RUJ-05 (E05.1-S27 to S38; modele-archi.md §4): the decisions in the column, under its h2 « Décision », with the
+   * confirmation before typed work is dropped (E05.1-S38) and, closed, how the entry ended; « Aller à la décision »
+   * leads to them below 1 024 px.
    */
-  column?: (view: View, mode: ClaimedMode) => ReactNode;
+  column: (view: View, mode: ClaimedMode) => ReactNode;
   /** The record of the account behind the entry (E05.1-S04): a logged read, said before the click. */
   recordOf?: (view: View) => string | null;
   /** The logged line of the head; false where a hat of C62 says the read (modele-ux.md §4). */
@@ -243,16 +234,11 @@ export function ClaimedEntryFrame<
   const { view, offsetMs, notice } = screen;
   const done = entry.done;
   const mode: ClaimedMode = done === null ? rules.modeOf(view) : "decided";
-  const facts = rules.factsOf?.(view) ?? null;
-  // a family that composes its facts carries the claim and the lateness in the head (B §4)
-  const claim = facts === null ? rules.claimBanner(view) : null;
-  const overdue = facts === null ? rules.overdueBanner(view) : null;
+  // the line of facts carries the claim and the lateness (B §4)
+  const facts = rules.factsOf(view);
+  const barred = rules.barredNotice?.(view) ?? null;
   const lifted = rules.forcedNotice(view);
   const expiry = rules.expiryOf(view, entry.now, offsetMs);
-  const due =
-    facts === null && rules.isPending(view)
-      ? dueWords(view.entry, view.asOf)
-      : null;
   const busyNow = busy !== null;
   const record = recordOf?.(view) ?? null;
   const title = titleOf(view);
@@ -260,10 +246,10 @@ export function ClaimedEntryFrame<
   const state =
     done === null ? (
       <>
-        {claim === null ? null : <StatusBanner banner={claim} />}
-        {overdue === null ? null : <StatusBanner banner={overdue} />}
-        {facts !== null && mode === "readOnly" ? (
-          <Notice tone="info">{messages.queueReview.banner.readOnly}</Notice>
+        {mode === "readOnly" ? (
+          <Notice tone="info">
+            {barred ?? messages.queueReview.banner.readOnly}
+          </Notice>
         ) : null}
         {lifted === null ? null : (
           <StatusBanner banner={{ tone: "info", lines: [lifted] }} />
@@ -284,27 +270,21 @@ export function ClaimedEntryFrame<
       </>
     ) : null;
 
-  // the frame's own confirmation of giving back, for a screen whose decisions are in the dossier
-  const releasing =
-    column === undefined && panel === "release" && mode === "deciding";
-
   return (
     <DecisionLayout
       title={title.trim() === "" ? t.unnamed : title}
       markLabel={messages.queueReview.parenthesized(
         messages.queueReview.markerLabel,
       )}
-      subtitle={subtitleOf(view)}
-      facts={facts === null ? undefined : <FactLine facts={facts} />}
-      due={due}
+      facts={<FactLine facts={facts} />}
       separator={messages.queueReview.separator}
       logged={logged ? rules.loggedLine(view, me.email) : undefined}
       skipLabel={
-        column !== undefined && done === null && mode === "deciding"
+        done === null && mode === "deciding"
           ? messages.queueReview.skip
           : undefined
       }
-      panelLabelledBy={column === undefined ? undefined : "decision-title"}
+      panelLabelledBy="decision-title"
       actions={
         <>
           {mode === "deciding" ? (
@@ -325,7 +305,10 @@ export function ClaimedEntryFrame<
               </kbd>
             </button>
           ) : null}
-          {mode === "readOnly" && me.role === "admin" && entry.canForce ? (
+          {mode === "readOnly" &&
+          me.role === "admin" &&
+          entry.canForce &&
+          view.entry.claim.holder !== null ? (
             <button
               type="button"
               aria-expanded={panel === "force"}
@@ -356,11 +339,9 @@ export function ClaimedEntryFrame<
         <DecisionPanel
           state={
             <>
-              {column === undefined ? null : (
-                <h2 id="decision-title" className={SECTION_TITLE}>
-                  {messages.queueReview.sections.decision}
-                </h2>
-              )}
+              <h2 id="decision-title" className={SECTION_TITLE}>
+                {messages.queueReview.sections.decision}
+              </h2>
               {state}
             </>
           }
@@ -379,40 +360,17 @@ export function ClaimedEntryFrame<
                     onCancel={() => entry.setPanel(null)}
                   />
                 ) : null}
-                {releasing ? (
-                  <VerificationReleasePanel
-                    busy={busy === "release"}
-                    onConfirm={() => entry.release(view)}
-                    onKeep={() => entry.setPanel(null)}
-                  />
-                ) : null}
               </>
             )
           }
           actions={
-            done === null && mode !== "readOnly" && column !== undefined
-              ? column(view, mode)
-              : null
+            done === null && mode !== "readOnly" ? column(view, mode) : null
           }
           readOnly={
-            done === null && mode === "readOnly" ? (
-              column === undefined ? (
-                <section
-                  aria-labelledby="claimed-readonly"
-                  className={SECTION_CLASSES}
-                >
-                  <h2 id="claimed-readonly" className={SECTION_TITLE}>
-                    {messages.queueReview.sections.decision}
-                  </h2>
-                  <p className="text-sm text-text-primary">
-                    {rules.words.readOnly}
-                  </p>
-                </section>
-              ) : (
-                <p className="text-sm text-text-primary">
-                  {rules.words.readOnly}
-                </p>
-              )
+            done === null && mode === "readOnly" && barred === null ? (
+              <p className="text-sm text-text-primary">
+                {rules.words.readOnly}
+              </p>
             ) : null
           }
           problem={
@@ -424,7 +382,7 @@ export function ClaimedEntryFrame<
             ) : null
           }
           shortcuts={
-            done === null && (column === undefined || mode === "deciding") ? (
+            done === null && mode === "deciding" ? (
               <KeysLine words={shortcuts} />
             ) : null
           }
