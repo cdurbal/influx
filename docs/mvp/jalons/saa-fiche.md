@@ -15,7 +15,7 @@ Poser le socle technique isolé du chantier Social APIs (`Lot 6.1`, jalon macro 
 1. **Zéro droit `influx_advertiser` sur `social.*`** (`DG-5`, `03` P1–P7) : pas même `USAGE` sur le schéma `social` ; aucun `GRANT` à `anon`/`authenticated`/`service_role`.
 2. **Coffre `social.oauth_tokens` verrouillé** : RLS forcée `USING (false)` pour tous les rôles d'exécution ; lecture/écriture exclusivement par fonctions `SECURITY DEFINER` détenues par `influx_social_definer` (`NOLOGIN`, `NOBYPASSRLS`, `search_path = ''`).
 3. **Unicité anti-usurpation** (`RG-SA08`) : `UNIQUE (network_code, external_account_id) WHERE status IN ('connected','partial_scopes','reauth_required')` sur `social.connections`.
-4. **Ensemble `P` vs `U` intact (`18` T6.1)** : `social.sync_accounts` (`E-7`) et `social.purge_retention` (`E-9`) entrent dans `SIGNED_ELEVATED_OPERATIONS` (`P`) en `SAA-02`, et **pas encore** dans `ELEVATED_OPERATIONS` (`U`, réservé à `SAB-06` avec leurs appelants réels).
+4. **Ensemble `P` vs `U` intact (`18` T6.1)** : `social.sync_accounts` (`E-7`) et `social.purge_retention` (`E-9`) entrent dans `SIGNED_ELEVATED_OPERATIONS` (`P`) en `SAA-02`, et **pas encore** dans `ELEVATED_OPERATIONS` (`U`) ni `ELEVATED_FAMILY_POOLS` (réservés à `SAB-06` avec leurs appelants réels).
 5. **Chiffrement authentifié (`DG-6`)** : AES-256-GCM via `node:crypto`, IV aléatoire 96 bits régénéré à chaque chiffrement, tag 128 bits, AAD liée à `(accountId, socialAccountId, networkCode, tokenKind)`, rotation multi-`kid`.
 6. **Zéro fuite de secret (`18` T11/T13)** : validation stricte au démarrage (`CHANGE_ME` refusé, loopback `YOUTUBE_API_BASE_URL` interdit hors `development`), redaction `pino` sur `idToken`/`clientSecret`/`codeVerifier`/`oauthState`/`pkceVerifier`.
 7. **Zéro route fantôme (`API_ROUTE_MODELS`)** : aucune route `/v1/me/social/...` ajoutée à `route-models.ts` avant son enregistrement Fastify (`SAB-03`/`04`).
@@ -24,9 +24,9 @@ Poser le socle technique isolé du chantier Social APIs (`Lot 6.1`, jalon macro 
 ## Lectures
 - **Commun :** `docs/ai/decisions-gemini.md` (`DG-5`, `DG-6`, `DG-10`, `DG-11`, `DG-13`) ; `docs/mvp/jalons/lot6.1-social-apis-plan.md`.
 - **01 (`SAA-01`) :** `docs/social-apis/02-architecture-socle-et-connecteurs.md` §3.1–3.2 (l. 218–252) ; `packages/test-kit/src/rights/expected-rights.ts` (l. 1–90, 8225–8350, 8880–8900) ; `packages/test-kit/src/db/dataset.ts` (l. 1–100).
-- **02 (`SAA-02`) :** `docs/social-apis/02-architecture-socle-et-connecteurs.md` §3.2 (l. 241–252) ; `docs/social-apis/03-spec-auth-collecte-normalisation.md` §3.D–E (l. 66–103) ; `packages/contracts/src/elevated-operations.ts` (l. 1–93) ; `apps/api/db-tests/shards.ts` (l. 1–50).
+- **02 (`SAA-02`) :** `docs/social-apis/02-architecture-socle-et-connecteurs.md` §3.2 (l. 241–252) ; `docs/social-apis/03-spec-auth-collecte-normalisation.md` §3.D–E (l. 66–103) ; `supabase/migrations/0136_privacy_roles_and_codes.sql` (l. 293–361) ; `packages/contracts/src/elevated-operations.ts` (l. 1–93) ; `apps/api/db-tests/shards.ts` (l. 1–50).
 - **03 (`SAA-03`) :** `docs/social-apis/02-architecture-socle-et-connecteurs.md` §4.1 (l. 257–268) ; `apps/api/src/platform/storage.ts` (pattern `node:crypto` + TS effaçable D64).
-- **04 (`SAA-04`) :** `docs/social-apis/02-architecture-socle-et-connecteurs.md` §4.3 (l. 280–291) ; `apps/api/src/config/schema.ts` (l. 1–160, 1580–1719) ; `apps/api/.env.example` (l. 1–150) ; `apps/api/src/platform/logger.ts` (l. 1–115).
+- **04 (`SAA-04`) :** `docs/social-apis/02-architecture-socle-et-connecteurs.md` §4.3 (l. 280–291) ; `apps/api/src/config/schema.ts` (l. 1–160, 1580–1719) ; `apps/api/.env.example` (l. 140–205) ; `apps/api/src/platform/logger.ts` (l. 1–115).
 - **05 (`SAA-05`) :** `docs/social-apis/03-spec-auth-collecte-normalisation.md` §3.B–E (l. 38–103) ; `packages/contracts/src/errors.ts` (l. 1–64) ; `packages/contracts/package.json` ; `apps/api/src/db/schema/{index,introspection}.ts` ; `apps/api/db-tests/tm11-drizzle-parity.test.ts` (l. 1–90).
 - **06 (`SAA-06`) :** `docs/social-apis/06-etude-technique-youtube.md` §1–4 (l. 9–103) ; `packages/test-kit/src/s3-double.ts` (l. 1–70) ; `packages/test-kit/package.json`.
 

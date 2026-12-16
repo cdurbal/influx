@@ -8,5 +8,5 @@
 | 04 | 04.md | commit | standard | dev-react-node | à faire | Config Zod `SOCIAL_*`/`YOUTUBE_*`, `.env.example`, `logger.ts` redaction + tests |
 | 05 | 05.md | commit | standard | dev-react-node | à faire | Contrats `@influx/contracts/social`, `errors.ts`, Drizzle `social.ts` + parité |
 | 06 | 06.md | commit | standard | dev-react-node | à faire | Doublure loopback `packages/test-kit/src/social-api-double.ts` + tests |
-| R | revue.md | revue | pro-deep | testeur + expert-cybersecurite | à faire | Revue groupée parallèle post-CI verte (`SAA-01`..`06`, I-4) |
+| R | revue.md | revue | — | testeur + expert-cybersecurite | à faire | Revue groupée parallèle post-CI verte (`SAA-01`..`06`, I-4) |
 | C | cloture.md | cloture | fast | testeur | à faire | Clôture `SAA`, attestation `security-reviewed:`, relevé `SA-1` (remise en fin `SAC`) |
