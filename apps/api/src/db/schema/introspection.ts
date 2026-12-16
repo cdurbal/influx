@@ -7,6 +7,7 @@ import * as campaigns from "./campaigns.ts";
 import * as matching from "./matching.ts";
 import * as profilesCreatorIdentity from "./profiles-creator-identity.ts";
 import * as search from "./search.ts";
+import * as social from "./social.ts";
 import * as verification from "./verification.ts";
 
 /** Database column names of every table among `exports`, by table (enums and schemas skipped). */
@@ -47,4 +48,9 @@ export function searchColumns(): Record<string, string[]> {
 /** Database column names of every table declared in matching.ts (0317), by table: 18 TM11. */
 export function matchingColumns(): Record<string, string[]> {
   return columnsOf(matching);
+}
+
+/** Database column names of every table declared in social.ts (0353, 0354, SAA-05), by table. */
+export function socialColumns(): Record<string, string[]> {
+  return columnsOf(social);
 }

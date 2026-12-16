@@ -192,7 +192,8 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   "db-tests/tm10-terms-in-force.test.ts": 41,
   "db-tests/tm10-terms-publication.test.ts": 2,
   "db-tests/tm10-terms-route.test.ts": 7,
-  "db-tests/tm11-drizzle-parity.test.ts": 5,
+  // SAA-05: +2 Drizzle parity checks across the 11 tables of schema social (0353, 0354)
+  "db-tests/tm11-drizzle-parity.test.ts": 7,
   // L3G-11 (L3G-T11): TM12.5 in base and on the routes, TM12.3, T14 around the identified view
   "db-tests/tm12-identified-view.test.ts": 5,
   "db-tests/tm3-backoffice-catalogue.test.ts": 37,

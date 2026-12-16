@@ -152,6 +152,9 @@ const OWN_CONTACT_BY_MODULE: Readonly<Record<string, readonly string[]>> = {
   // L3F 08: the shortlists of a brand, each creator the card of the search whole (l3f/modele.md §5)
   shortlists: LAYER_A_LINE_NAMES,
   signup: ["companyName"],
+  // SAA-05: creator's own OAuth connection contracts served on /v1/me/social/* only (T14 keeps
+  // advertisers off; never declares handle, followersCount, legalName or token fields).
+  social: ["networkCode", "socialAccountId"],
   support: ["contactEmail"],
   "brevo-webhook": ["email"],
 };
@@ -580,9 +583,13 @@ describe("TM11.3 (L2E 17): no field of verification.* outside the verification m
     expect(covered.map(({ name }) => name)).toContain("brand-profile");
     const findings = covered.flatMap(({ name, schemas }) =>
       schemas.flatMap(([exported, schema]) =>
-        forbiddenFieldsOf(schema, [], forbidden).map(
-          (found) => `${name}/${exported} ${found}`,
-        ),
+        forbiddenFieldsOf(
+          schema,
+          // SAA-05: the creator's own /v1/me/social/* contract references their line UUID (`socialAccountId`),
+          // while remaining checked against every other verification.* internal column.
+          name === "social" ? ["socialAccountId"] : [],
+          forbidden,
+        ).map((found) => `${name}/${exported} ${found}`),
       ),
     );
     expect(findings).toEqual([]);

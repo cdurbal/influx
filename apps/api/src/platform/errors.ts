@@ -26,6 +26,11 @@ export const HTTP_STATUS_BY_CODE: Readonly<Record<ErrorCode, number>> = {
   export_unavailable: 410,
   upload_quota_exceeded: 429,
   image_rejected: 422,
+  external_account_already_linked: 409,
+  external_account_mismatch: 409,
+  oauth_state_mismatch: 400,
+  account_type_ineligible: 422,
+  social_provider_disabled: 503,
 };
 
 /** Technical English, never displayed as is: the front translates the code (02 §9.2). */
@@ -49,6 +54,15 @@ const DEFAULT_MESSAGES: Readonly<Record<ErrorCode, string>> = {
   export_unavailable: "This export can no longer be downloaded",
   upload_quota_exceeded: "The daily upload quota is reached",
   image_rejected: "The image is refused",
+  external_account_already_linked:
+    "This external social account is already linked to another account",
+  external_account_mismatch:
+    "The external social account does not match this network line",
+  oauth_state_mismatch:
+    "The OAuth authorization state is invalid, expired, or mismatched",
+  account_type_ineligible:
+    "This external account type is not eligible for official API connection",
+  social_provider_disabled: "This social provider is currently disabled",
 };
 
 /** An error that the API answers on purpose, with a code of the closed union. */

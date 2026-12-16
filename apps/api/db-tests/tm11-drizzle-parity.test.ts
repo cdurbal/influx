@@ -13,6 +13,7 @@ import type postgres from "postgres";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   creatorIdentityColumns,
+  socialColumns,
   verificationColumns,
 } from "../src/db/schema/introspection.ts";
 import { L2G_TABLE_COLUMNS } from "../tests/zod-fields.ts";
@@ -74,11 +75,13 @@ function gapsOf(
 
 let verificationCatalogue: Record<string, string[]>;
 let profilesCatalogue: Record<string, string[]>;
+let socialCatalogue: Record<string, string[]>;
 
 beforeAll(async () => {
   const sql = localSuperuser();
   verificationCatalogue = await catalogueColumns(sql, "verification");
   profilesCatalogue = await catalogueColumns(sql, "profiles");
+  socialCatalogue = await catalogueColumns(sql, "social");
 });
 
 describe("TM11-P1 every table of `verification` is declared in Drizzle", () => {
@@ -163,5 +166,54 @@ describe("TM11-W witness: a gap makes the check fail", () => {
     expect(gapsOf({ missing: ["id"] }, catalogue)).toEqual([
       "missing: no such relation",
     ]);
+  });
+});
+
+describe("SAA-05: every table and column of `social` (0353, 0354) is declared in Drizzle", () => {
+  it("declares exactly the 11 base tables of schema `social`", () => {
+    const declared = Object.keys(socialColumns()).sort();
+    expect(declared).toEqual(Object.keys(socialCatalogue).sort());
+    expect(declared).toEqual([
+      "account_snapshots",
+      "audience_demographics_snapshots",
+      "connection_history",
+      "connections",
+      "content_items",
+      "content_metric_snapshots",
+      "oauth_states",
+      "oauth_tokens",
+      "providers",
+      "quota_usage_buckets",
+      "sync_jobs",
+    ]);
+  });
+
+  it("social.ts: the same column names as the PostgreSQL catalogue across all 11 tables", () => {
+    const declared = socialColumns();
+    expect(gapsOf(declared, socialCatalogue)).toEqual([]);
+    expect(declared.connections).toEqual(
+      expect.arrayContaining([
+        "external_account_id",
+        "external_handle",
+        "external_profile_url",
+        "status",
+      ]),
+    );
+    expect(declared.oauth_tokens).toEqual(
+      expect.arrayContaining([
+        "key_version",
+        "access_token_iv",
+        "access_token_ciphertext",
+        "access_token_tag",
+      ]),
+    );
+    expect(declared.account_snapshots).toEqual(
+      expect.arrayContaining([
+        "followers_count",
+        "followers_availability",
+        "avg_view_percentage_bp",
+        "retention_expires_at",
+      ]),
+    );
   });
 });
