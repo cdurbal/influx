@@ -12,6 +12,7 @@ const ACTIONS = new Set([
   "release",
   "force-release",
   "publish",
+  "approve",
   "reject",
 ]);
 

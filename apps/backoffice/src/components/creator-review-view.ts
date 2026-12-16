@@ -25,6 +25,7 @@ import type {
 } from "@influx/contracts/creator-queues";
 import { messages } from "@/messages/fr";
 import { humanCode, languageName } from "./queue-review-facts";
+import { fieldWords } from "./queue-view-model";
 import {
   type Checked,
   type Draft,
@@ -44,8 +45,9 @@ export function fieldLabel(field: CreatorField): string {
 
 // --- The title ----------------------------------------------------------------------------------
 
+/** The served name of the entry, with no prefix (RUJ B §1). */
 export function entryTitle(view: OpenCreatorEntryResponse): string {
-  return t.title(view.profile.alias);
+  return view.profile.alias;
 }
 
 /**
@@ -170,6 +172,29 @@ export function profileFacts(view: OpenCreatorEntryResponse): Fact[] {
   ];
 }
 
+/**
+ * « Profil » (E05.2-S03, CA02): the facts filled, then the names of the empty ones on one line. Every fact of
+ * `profileFacts` is in one or the other.
+ */
+export function profileBlock(view: OpenCreatorEntryResponse): {
+  facts: Fact[];
+  unset: string | null;
+} {
+  const all = profileFacts(view);
+  const empty = (fact: Fact) => fact.value === t.unset || fact.value === t.none;
+  return {
+    facts: all.filter((fact) => !empty(fact)),
+    unset: unsetLine(all.filter(empty).map((fact) => fact.label)),
+  };
+}
+
+/** « Non renseignés : bio, tons. »; null when nothing is missing. */
+function unsetLine(labels: readonly string[]): string | null {
+  return labels.length === 0
+    ? null
+    : messages.queueReview.unsetList(labels.map(fieldWords).join(", "));
+}
+
 // --- The network lines, layer I (07 RG22, RG49, RG61; modele point 9) -----------------------------------
 
 const COUNT = new Intl.NumberFormat("fr-FR");
@@ -258,6 +283,26 @@ export function lineView(line: CreatorReviewedLine): LineView {
   };
 }
 
+/** A network line: its facts filled, the names of the empty ones on one line. */
+export function lineBlock(line: CreatorReviewedLine): {
+  id: string;
+  title: string;
+  facts: LineFact[];
+  unset: string | null;
+} {
+  const shown = lineView(line);
+  return {
+    id: shown.id,
+    title: shown.title,
+    facts: shown.facts.filter((fact) => fact.value !== t.unset),
+    unset: unsetLine(
+      shown.facts
+        .filter((fact) => fact.value === t.unset)
+        .map((fact) => fact.label),
+    ),
+  };
+}
+
 // --- The revisions, side by side (07 RG9, CA48) --------------------------------------------------------
 
 /** A visual in words: its place in the order of the profile, or « en attente » while it has none. */
@@ -297,11 +342,14 @@ export type RevisionRow = {
   validated: string;
   proposed: string;
   multiline: boolean;
+  /** An alert names the field of the line (RUJ B §5). */
+  alerted: boolean;
 };
 
 /** The pending revisions: the field, the validated value and the proposed one, in the order they were made. */
 export function revisionRows(
-  view: Pick<OpenCreatorEntryResponse, "revisions" | "profile">,
+  view: Pick<OpenCreatorEntryResponse, "revisions" | "profile"> &
+    Partial<Pick<OpenCreatorEntryResponse, "alerts">>,
 ): RevisionRow[] {
   return view.revisions.map((revision: CreatorReviewedRevision) => ({
     id: revision.id,
@@ -315,6 +363,7 @@ export function revisionRows(
       revision.field === "bio" ||
       revision.field === "headline" ||
       revision.field === "portfolio_caption",
+    alerted: isAlerted(view.alerts ?? [], revision.field, revision.rowKey),
   }));
 }
 
@@ -358,6 +407,29 @@ export function alertLine(
     .map((signal) => t.alerts.signals[signal] ?? signal)
     .join(", ");
   return t.alerts.direct_contact(field, signals);
+}
+
+/** Whether an alert names this field, of this visual when the field is a caption. */
+export function isAlerted(
+  alerts: readonly CreatorReviewAlert[],
+  field: string,
+  rowKey: string | null = null,
+): boolean {
+  return alerts.some(
+    (alert) =>
+      alert.field === field &&
+      (field !== "portfolio_caption" || alert.rowKey === rowKey),
+  );
+}
+
+/** « À savoir » (E05.2-S02): what kind of entry it is, and the fields a revision changes. */
+export function knowSentence(
+  view: Pick<OpenCreatorEntryResponse, "entry" | "revisions">,
+): string {
+  if (view.entry.kind === "submission") {
+    return t.written.submission;
+  }
+  return modifiedFieldsWords(view) ?? t.written.none;
 }
 
 // --- A closed entry (07 RG10, 15 C8) -----------------------------------------------------------------

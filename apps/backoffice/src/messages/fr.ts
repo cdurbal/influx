@@ -3492,7 +3492,6 @@ export const messages = {
    * entry only, behind a logged opening: it is marked, as the contact person of a brand is.
    */
   creatorReview: {
-    title: (alias: string) => `Profil créateur — ${alias}`,
     subtitle: (kind: string, createdAt: string) =>
       `${kind} · créée le ${createdAt}`,
     mark: "▮",
@@ -3502,7 +3501,6 @@ export const messages = {
       profile: "Le profil validé (version en ligne)",
       profileSubmitted: "Le profil soumis",
       lines: "Réseaux et chiffres exacts",
-      written: "Ce qui a changé depuis la dernière validation",
       visuals: "Portfolio",
       alerts: "Alertes",
       decision: "Décision",
@@ -3578,8 +3576,7 @@ export const messages = {
     no: "non",
     unset: "non renseigné",
     none: "aucun",
-    pendingChange:
-      "modification proposée, voir « Ce qui a changé depuis la dernière validation »",
+    pendingChange: "modification proposée, voir « À contrôler »",
     lines: {
       lead: "Vue identifiée, réservée aux agents INFLUXX : jamais d’une marque avant la mise en relation. L’ouverture de cet écran est enregistrée.",
       none: "Aucun réseau déclaré.",
@@ -3611,12 +3608,6 @@ export const messages = {
       submission:
         "Première soumission : tout le profil est à examiner, aucune version validée n’existe encore.",
       none: "Aucune modification n’est en attente sur cette entrée.",
-      columns: {
-        field: "Champ",
-        validated: "Version validée",
-        proposed: "Version proposée",
-      },
-      tableLabel: "Modifications proposées en regard de la version validée",
       emptyValue: "(vide)",
       newLine: (network: string) => `Réseau ajouté : ${network}`,
       declared: "autorisation de citer une marque déclarée",
@@ -3658,6 +3649,8 @@ export const messages = {
     alerts: {
       none: "Aucune alerte sur cette entrée.",
       intro: "Les alertes informent : aucune ne bloque la décision.",
+      /** RUJ B §5: on the line of the field an alert names. */
+      badge: "Alerte",
       direct_contact: (field: string, signals: string) =>
         `Coordonnée possible dans « ${field} » (${signals}).`,
       captionOf: (position: string) => `légende du ${position.toLowerCase()}`,
@@ -4373,7 +4366,6 @@ export const messages = {
    * from the very files of the e-mail. The labels are those of textes.md §4 (`reason.portfolio_moderation.`).
    */
   portfolioReview: {
-    title: (alias: string) => `Visuel de portfolio — ${alias}`,
     subtitle: (kind: string, createdAt: string) =>
       `${kind} · déposé le ${createdAt}`,
     sections: {

@@ -15,6 +15,8 @@ import { ArrowRightIcon } from "@/components/ui/icons";
 import { StatusBadge } from "./StatusBadge";
 
 export type ReviewCheck = {
+  /** The identity of the line when two lines may carry one label (RUJ-06: two revisions of one field). */
+  id?: string;
   /** What is checked, already translated: « Nom commercial ». */
   label: string;
   /** The value submitted, the main one, drawn by the screen (a text, a logo plate). */
@@ -52,7 +54,7 @@ export function ReviewChecks({ items, labels }: ReviewChecksProps) {
   return (
     <ul data-review-checks="" className={CHECKS_CLASSES}>
       {items.map((item) => (
-        <li key={item.label} className={CHECK_ROW_CLASSES}>
+        <li key={item.id ?? item.label} className={CHECK_ROW_CLASSES}>
           <p className={CHECK_LABEL_CLASSES}>
             <span>{item.label}</span>
             {item.changed === undefined ? null : (

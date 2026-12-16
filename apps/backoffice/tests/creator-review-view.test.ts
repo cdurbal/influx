@@ -12,7 +12,10 @@ import type {
 } from "@influx/contracts/creator-queues";
 import type { RelayResult } from "@influx/web-platform/relay-client";
 import { describe, expect, it } from "vitest";
-import { claimedRefusalOf } from "../src/components/claimed-entry-view";
+import {
+  claimedHeadFacts,
+  claimedRefusalOf,
+} from "../src/components/claimed-entry-view";
 import {
   alertWords,
   badgesWords,
@@ -24,6 +27,11 @@ import {
   alertLine,
   basisPointsWords,
   closedLines,
+  entryTitle,
+  isAlerted,
+  knowSentence,
+  lineBlock,
+  profileBlock,
   lineView,
   modifiedFieldsWords,
   profileFacts,
@@ -689,5 +697,66 @@ describe("L2G-15 queue 2, what a refused call means", () => {
       "creator",
     );
     expect(refusal.kind === "text" && refusal.field).toBe("memberMessage");
+  });
+});
+
+describe("RUJ-06 queue 2, the dossier in the frame of queue 1 (E05c §2)", () => {
+  it("E05.2-T02, RUJ-T2: keeps every fact and every line figure, the empty ones named together on one line", () => {
+    const block = profileBlock(view());
+    const all = profileFacts(view());
+    const named = block.facts.map((fact) => fact.label);
+    for (const fact of all) {
+      expect(
+        named.includes(fact.label) ||
+          (block.unset ?? "").toLowerCase().includes(fact.label.toLowerCase()),
+        fact.label,
+      ).toBe(true);
+    }
+    expect(block.unset).toMatch(/^Non renseignés : /);
+    expect(block.facts.map((fact) => fact.value)).not.toContain(t.unset);
+    const [line] = view().profile.lines;
+    if (line === undefined) {
+      throw new Error("a line");
+    }
+    const shown = lineBlock(line);
+    expect(shown.facts.length).toBeLessThan(lineView(line).facts.length);
+    expect(shown.unset).toBe(
+      messages.queueReview.unsetList("nom affiché, portée moyenne"),
+    );
+  });
+
+  it("E05.2-T02: says first what kind of entry it is, and the fields a revision changes", () => {
+    expect(knowSentence(view())).toBe(t.written.submission);
+    const entry = { ...view().entry, kind: "revision" as const };
+    expect(knowSentence(view({ entry }))).toBe(t.written.none);
+  });
+
+  it("marks the line of the field an alert names, a caption by its visual alone", () => {
+    const alerts = [
+      {
+        code: "direct_contact" as const,
+        field: "portfolio_caption" as const,
+        rowKey: VISUAL_1,
+        signals: ["email" as const],
+      },
+    ];
+    expect(isAlerted(alerts, "portfolio_caption", VISUAL_1)).toBe(true);
+    expect(isAlerted(alerts, "portfolio_caption", VISUAL_2)).toBe(false);
+    expect(isAlerted(alerts, "bio")).toBe(false);
+  });
+
+  it("names the entry by its alias, and says the claim and the lateness in the line of facts", () => {
+    expect(entryTitle(view())).toBe("Créateur 4821");
+    const late = view({
+      entry: {
+        ...view().entry,
+        overdue: true,
+        slaDueAt: "2026-11-09T08:00:00.000Z",
+      },
+    });
+    const facts = claimedHeadFacts(late, "Première soumission");
+    expect(facts[0]).toEqual({ text: "Première soumission" });
+    expect(facts.filter((fact) => fact.late === true)).toHaveLength(1);
+    expect(facts.at(-1)?.text).toMatch(/prise en charge par vous à /);
   });
 });

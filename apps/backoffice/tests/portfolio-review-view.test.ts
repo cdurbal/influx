@@ -316,7 +316,7 @@ describe("L2G-16 queue 3, the decision screen: the visual, its profile and its c
 });
 
 describe("L2G-16 queue 3, the grid of RG79 as written (07 RG79, RG82, RG83)", () => {
-  it("shows the nine controls in order, the face rule (6) and the metadata rule (8) included", () => {
+  it("E05.4-T02: shows the nine controls in order, the face rule (6) and the metadata rule (8) included", () => {
     const rows = gridRows();
     expect(rows.map((control) => control.number)).toEqual([
       1, 2, 3, 4, 5, 6, 7, 8, 9,

@@ -20,6 +20,7 @@ import {
   type CheckRow,
   type Prop,
 } from "./decision-summary";
+import { ClosedSummary, KnowSection } from "./DossierParts";
 import type { ChangeSet } from "./queue-review-facts";
 import { closedLines } from "./queue-review-view";
 import { ReviewLogo } from "./ReviewLogo";
@@ -34,14 +35,7 @@ import {
   disclosureSummaryClasses,
 } from "./ui/disclosure-classes";
 import { IdentifiedMark, IdentifiedView } from "./ui/IdentifiedView";
-import {
-  ChevronRightIcon,
-  CircleCheckIcon,
-  ExternalLinkIcon,
-  InfoIcon,
-  PencilIcon,
-  TriangleAlertIcon,
-} from "./ui/icons";
+import { ChevronRightIcon, ExternalLinkIcon, PencilIcon } from "./ui/icons";
 import { LayerBadge } from "./ui/LayerBadge";
 import { LogoPlate } from "./ui/LogoPlate";
 import { PropertyList, type PropertyListItem } from "./ui/PropertyList";
@@ -51,9 +45,6 @@ import { StatusBadge } from "./ui/StatusBadge";
 import { Timeline } from "./ui/Timeline";
 
 const t = messages.queueReview;
-
-const LINE_CLASSES = "flex items-start gap-2 text-sm text-text-secondary";
-const LINE_ICON_CLASSES = "mt-0.5 size-(--size-icon-sm) shrink-0";
 
 /** « modifié après examen » beside what moved after the first reading (B §5): a word, never a colour alone. */
 function StaleBadge() {
@@ -77,34 +68,12 @@ function PublicTitle({ title }: { title: string }) {
 export function KnowBlock({ view }: { view: OpenEntryResponse }) {
   const know = knowBlock(view);
   return (
-    <Section variant="bo" title={t.sections.know} data-review-block="know">
-      {know.alerts.length === 0 ? (
-        <p className={LINE_CLASSES}>
-          <CircleCheckIcon
-            aria-hidden="true"
-            className={`${LINE_ICON_CLASSES} text-feedback-success-icon`}
-          />
-          {t.alerts.none}
-        </p>
-      ) : (
-        <>
-          {know.alerts.map((alert) => (
-            <p key={alert} className={LINE_CLASSES}>
-              <TriangleAlertIcon
-                aria-hidden="true"
-                className={`${LINE_ICON_CLASSES} text-feedback-warning-icon`}
-              />
-              {alert}
-            </p>
-          ))}
-          <p className={LINE_CLASSES}>{t.alerts.intro}</p>
-        </>
-      )}
-      <p className={LINE_CLASSES}>
-        <InfoIcon aria-hidden="true" className={LINE_ICON_CLASSES} />
-        {know.kind}
-      </p>
-    </Section>
+    <KnowSection
+      alerts={know.alerts}
+      none={t.alerts.none}
+      intro={t.alerts.intro}
+      kind={know.kind}
+    />
   );
 }
 
@@ -377,28 +346,18 @@ export function HistoryBlock({ view }: { view: OpenEntryResponse }) {
 export function ClosedBlock({ view }: { view: OpenEntryResponse }) {
   const decision = view.entry.decision;
   return (
-    <div data-review-closed="" className="flex flex-col gap-2">
-      {closedLines(view).map((line) => (
-        <p key={line} className="text-sm text-text-primary">
-          {line}
-        </p>
-      ))}
-      {decision?.memberMessage == null ? null : (
-        <div className="flex flex-col gap-1 text-sm">
-          <p className="font-semibold text-text-primary">{t.closed.message}</p>
-          <p className="whitespace-pre-wrap text-text-secondary">
-            {decision.memberMessage}
-          </p>
-        </div>
-      )}
-      {decision?.internalComment == null ? null : (
-        <div className="flex flex-col gap-1 text-sm">
-          <p className="font-semibold text-text-primary">{t.closed.comment}</p>
-          <p className="whitespace-pre-wrap text-text-secondary">
-            {decision.internalComment}
-          </p>
-        </div>
-      )}
-    </div>
+    <ClosedSummary
+      lines={closedLines(view)}
+      message={
+        decision?.memberMessage == null
+          ? null
+          : { label: t.closed.message, text: decision.memberMessage }
+      }
+      comment={
+        decision?.internalComment == null
+          ? null
+          : { label: t.closed.comment, text: decision.internalComment }
+      }
+    />
   );
 }

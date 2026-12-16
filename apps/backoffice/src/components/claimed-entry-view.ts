@@ -12,7 +12,11 @@ import type { RelayResult } from "@influx/web-platform/relay-client";
 import { messages } from "@/messages/fr";
 import type { ChangeSet } from "./queue-review-facts";
 import { durationWords, minutesBetween } from "./queue-view-model";
-import { REMIND_BEFORE_MS, type Banner } from "./queue-review-view";
+import {
+  holdingFacts,
+  REMIND_BEFORE_MS,
+  type Banner,
+} from "./queue-review-view";
 import {
   EMPTY_DRAFT,
   refusalOf,
@@ -127,6 +131,17 @@ export type ClaimedMode = "deciding" | "readOnly" | "closed" | "decided";
 
 /** One fact of the line of the head (E05.1-S05): its words, and whether it says a lateness (flag, red, D91). */
 export type HeadFact = { text: string; late?: boolean };
+
+/**
+ * The line of facts of a dossier queue (RUJ-06; E05c §2): what the entry is, as its screen words it, then the
+ * deadline and the claim, as queue 1 says them. A screen adds it to its rules (`factsOf`).
+ */
+export function claimedHeadFacts(view: ClaimedView, what: string): HeadFact[] {
+  return [
+    { text: what },
+    ...holdingFacts(view.entry, view.asOf, claimedModeOf(view)),
+  ];
+}
 
 export function claimedModeOf(view: ClaimedView): ClaimedMode {
   if (view.entry.state !== "open" || view.outcome === "closed") {
@@ -416,5 +431,21 @@ export function claimedRules<View extends ClaimedView>(
     emptyDraft: EMPTY_DRAFT,
     releaseStepOf,
     words: { loading: t.loading, readOnly: t.readOnly, release: t.release },
+  };
+}
+
+/**
+ * The rules of a queue drawn as queue 1 (RUJ-06; E05c §4): its line of facts, where `what` words the entry, and
+ * « Rendre la main » as the frame says it.
+ */
+export function framedRules<View extends ClaimedView>(
+  queue: ClaimedQueue,
+  what: (view: View) => string,
+): ClaimedRules<View, Draft, FieldName> {
+  const rules = claimedRules<View>(queue);
+  return {
+    ...rules,
+    factsOf: (view) => claimedHeadFacts(view, what(view)),
+    words: { ...rules.words, release: messages.queueReview.decision.release },
   };
 }

@@ -7,10 +7,13 @@ import { DENSE_TABLE_WRAP_CLASSES } from "./bo-classes";
 export function DenseTableRegion({
   label,
   className,
+  bare = false,
   children,
 }: {
   label: string;
   className?: string;
+  /** Without its frame, in a section of a decision (RUJ-06, E05c §8). */
+  bare?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -19,7 +22,10 @@ export function DenseTableRegion({
       aria-label={label}
       // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- scrollable region must be keyboard-focusable (18 §12)
       tabIndex={0}
-      className={cn(DENSE_TABLE_WRAP_CLASSES, className)}
+      className={cn(
+        bare ? "w-full overflow-x-auto" : DENSE_TABLE_WRAP_CLASSES,
+        className,
+      )}
     >
       {children}
     </div>

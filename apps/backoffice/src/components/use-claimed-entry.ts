@@ -88,6 +88,8 @@ export type ClaimedKeys<Decision extends string, View = unknown> = {
 export type ClaimedHooks = {
   onShow?: () => void;
   onReopen?: () => void;
+  /** Work the screen holds outside the draft (a reason picked): asked about before it is dropped (E05c §5). */
+  holdsWork?: () => boolean;
 };
 
 export function useClaimedEntry<
@@ -275,7 +277,10 @@ export function useClaimedEntry<
   /** « Je rends la main » and ‹l›: typed work is never dropped without a confirmation (L2EU-7). */
   const askRelease = useCallback(
     (view: View) => {
-      if (rules.releaseStepOf(draft) === "confirm") {
+      if (
+        rules.releaseStepOf(draft) === "confirm" ||
+        hooksRef.current?.holdsWork?.() === true
+      ) {
         setProblem(null);
         setPanel("release");
         return;

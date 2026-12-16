@@ -1,0 +1,246 @@
+"use client";
+
+// The column of a decision (RUJ-05, RUJ-06; E05.1-S27 to S38; E05c §2; proto-bo-decision.html; docs/mvp/17b §2.5,
+// §4.3, §4.8; 15 RG114 to RG116), one for the queues that draw it: one pane at a time, in the card. At rest, the
+// lead, the facultative internal comment and the two issues; the first opens the recap, the second the closed list
+// of reasons (a key never decides alone, RG115); giving the entry back with typed work asks first. The draft belongs
+// to the cycle: a pane closed by ‹Échap› loses nothing (RG116), and the focus goes back to the comment when it holds
+// something, to the first issue otherwise. The words, the recap and the reasons are each queue's. No rule here: the
+// screen says what it sends, the server decides.
+import { useEffect, useRef, type ReactNode } from "react";
+import { messages } from "@/messages/fr";
+import { CODE_TEXT_CLASSES, HELP_CLASSES } from "./auth-classes";
+import { ErrorNotice } from "./ErrorNotice";
+import { Button } from "./ui/Button";
+import { cn } from "./ui/class-names";
+import { Field } from "./ui/Field";
+import { memberTextAreaClasses } from "./ui/field-classes";
+import { describedByOf, useFieldIds } from "./ui/field-ids";
+import { InnerPanel } from "./ui/InnerPanel";
+
+/** Giving the entry back is said the same way in every queue (E05c §4). */
+const release = messages.queueReview.decision;
+
+export type DecisionPanel = "publish" | "reject" | "release" | null;
+
+export type ColumnProblem = { field: string | null; text: string };
+
+export type DecisionColumnWords = {
+  lead: string;
+  comment: string;
+  commentHelp: string;
+  /** The two issues: the first is the green one, ‹v›; the second ‹r›. */
+  positive: string;
+  negative: string;
+  recapTitle: string;
+  confirm: string;
+  cancel: string;
+  busy: string;
+};
+
+const BLOCK_CLASSES = "font-display text-md font-bold text-text-primary";
+
+const COUNT = new Intl.NumberFormat("fr-FR");
+
+function KeyHint({ letter }: { letter: string }) {
+  return (
+    <kbd aria-hidden="true" className={cn(CODE_TEXT_CLASSES, "ml-1")}>
+      {letter}
+    </kbd>
+  );
+}
+
+export function DecisionColumn({
+  words,
+  comment: value,
+  commentMax,
+  problem,
+  busy,
+  panel,
+  recap,
+  picker,
+  onPanel,
+  onClose,
+  onComment,
+  onConfirm,
+  onRelease,
+}: {
+  words: DecisionColumnWords;
+  /** The internal comment as typed. */
+  comment: string;
+  commentMax: number;
+  problem: ColumnProblem | null;
+  /** The call in flight: the decision, or the release. */
+  busy: "decision" | "release" | null;
+  panel: DecisionPanel;
+  /** What the recap says before the positive decision. */
+  recap: ReactNode;
+  /** The pane of the second issue: the list of reasons and its own buttons. */
+  picker: ReactNode;
+  /** Opens a pane, or comes back to rest, by a gesture: the sentence of a former try goes. */
+  onPanel: (next: DecisionPanel) => void;
+  /** Comes back to rest and keeps the sentence: a refused comment is told where it is typed. */
+  onClose: () => void;
+  onComment: (next: string) => void;
+  onConfirm: () => void;
+  onRelease: () => void;
+}) {
+  const commentIds = useFieldIds();
+  const comment = useRef<HTMLTextAreaElement>(null);
+  const positiveButton = useRef<HTMLButtonElement>(null);
+  const confirmButton = useRef<HTMLButtonElement>(null);
+  const keep = useRef<HTMLButtonElement>(null);
+  const before = useRef<DecisionPanel>(panel);
+
+  const commentProblem = problem?.field === "internalComment" ? problem : null;
+  const other =
+    problem !== null && problem.field !== "internalComment" ? problem : null;
+  const typed = value.trim();
+
+  // A refused comment is told under the comment: the rest is shown again.
+  useEffect(() => {
+    if (commentProblem !== null && panel !== null) {
+      onClose();
+    }
+  }, [commentProblem, panel, onClose]);
+
+  // A pane takes the focus on its safe or main gesture (B §4); back at rest, the comment if it holds something.
+  useEffect(() => {
+    if (panel === "publish") {
+      confirmButton.current?.focus();
+    } else if (panel === "release") {
+      keep.current?.focus();
+    } else if (panel === null && before.current !== null) {
+      if (commentProblem !== null || typed !== "") {
+        comment.current?.focus();
+      } else {
+        positiveButton.current?.focus();
+      }
+    }
+    before.current = panel;
+  }, [panel, commentProblem, typed]);
+
+  if (panel === "publish") {
+    return (
+      <InnerPanel>
+        <h3 className={BLOCK_CLASSES}>{words.recapTitle}</h3>
+        {recap}
+        {typed === "" ? null : (
+          <p className="whitespace-pre-wrap text-sm text-text-secondary">
+            {release.publishCommentRecap(typed)}
+          </p>
+        )}
+        {other === null ? null : <ErrorNotice>{other.text}</ErrorNotice>}
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            ref={confirmButton}
+            busy={busy === "decision"}
+            busyLabel={words.busy}
+            onClick={() => {
+              if (busy === null) {
+                onConfirm();
+              }
+            }}
+          >
+            {words.confirm}
+          </Button>
+          <Button variant="text" onClick={() => onPanel(null)}>
+            {words.cancel}
+          </Button>
+        </div>
+      </InnerPanel>
+    );
+  }
+
+  if (panel === "reject") {
+    return <InnerPanel>{picker}</InnerPanel>;
+  }
+
+  if (panel === "release") {
+    return (
+      <InnerPanel>
+        <h3 className={BLOCK_CLASSES}>{release.releaseTitle}</h3>
+        <p className="text-sm text-text-primary">{release.releaseLead}</p>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            busy={busy === "release"}
+            busyLabel={words.busy}
+            onClick={() => {
+              if (busy === null) {
+                onRelease();
+              }
+            }}
+          >
+            {release.releaseConfirm}
+          </Button>
+          <Button ref={keep} variant="text" onClick={() => onPanel(null)}>
+            {release.releaseKeep}
+          </Button>
+        </div>
+      </InnerPanel>
+    );
+  }
+
+  const length = value.length;
+  return (
+    <div className="flex flex-col gap-4">
+      <p className={HELP_CLASSES}>{words.lead}</p>
+      <Field
+        ids={commentIds}
+        kind="single"
+        label={words.comment}
+        help={words.commentHelp}
+        counter={{
+          value: length,
+          max: commentMax,
+          text: release.commentCount(COUNT.format(length)),
+        }}
+        error={commentProblem?.text ?? null}
+      >
+        <textarea
+          ref={comment}
+          id={commentIds.control}
+          rows={3}
+          value={value}
+          maxLength={commentMax + 200}
+          aria-invalid={commentProblem !== null || undefined}
+          aria-describedby={describedByOf(
+            commentIds.help,
+            commentIds.counter,
+            commentProblem !== null && commentIds.error,
+          )}
+          onChange={(event) => onComment(event.target.value)}
+          onKeyDown={(event) => {
+            // Ctrl + Entrée opens the recap from the comment: it records nothing (E05 §5)
+            if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+              event.preventDefault();
+              onPanel("publish");
+            }
+          }}
+          className={memberTextAreaClasses(commentProblem !== null)}
+        />
+      </Field>
+      {other === null ? null : <ErrorNotice>{other.text}</ErrorNotice>}
+      <div className="flex flex-col items-start gap-3">
+        <Button
+          ref={positiveButton}
+          aria-keyshortcuts="v"
+          aria-expanded={false}
+          onClick={() => onPanel("publish")}
+        >
+          {words.positive}
+          <KeyHint letter="v" />
+        </Button>
+        <Button
+          variant="secondary"
+          aria-keyshortcuts="r"
+          aria-expanded={false}
+          onClick={() => onPanel("reject")}
+        >
+          {words.negative}
+          <KeyHint letter="r" />
+        </Button>
+      </div>
+    </div>
+  );
+}

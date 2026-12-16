@@ -10,6 +10,7 @@
 import { messages as bo } from "../../backoffice/src/messages/fr";
 import { seedMember } from "./support/account";
 import { expectNoAxeViolation } from "./support/axe";
+import { watchClaimCalls } from "./support/claim-calls";
 import {
   retireInternals,
   seedColleague,
@@ -36,7 +37,7 @@ const L = bo.creatorQueue;
 const R = bo.creatorReview;
 const CONTACT = "moi@exemple-e2e.test";
 
-test("an agent reads the creator profiles to validate, opens one, reads the exact figures of the marked block and one visual, refuses with a reason of the closed list, then publishes the profile handed in again, the recap first (07 RG5, RG10, RG93 to RG98; 15 C1 à C8)", async ({
+test("E05.2-T01, RUJ-T3: an agent reads the creator profiles to validate, opens one, reads the exact figures of the marked block and one visual, refuses with a reason of the closed list, then publishes the profile handed in again, the recap first (07 RG5, RG10, RG93 to RG98; 15 C1 à C8)", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -110,16 +111,21 @@ test("an agent reads the creator profiles to validate, opens one, reads the exac
   for (const secret of [handle, CONTACT, "Créatrice de tutoriels"]) {
     expect(listText, secret).not.toContain(secret);
   }
+  const openedHref = await table.getByRole("link").getAttribute("href");
+  const calls = watchClaimCalls(
+    page,
+    openedHref?.split("/").at(-1) ?? "no-entry",
+  );
   await table.getByRole("link").click();
 
   // The decision screen: taken in charge, the profile as validated, the marked block of the lines with the
   // exact figures and the handle, the alert in words, three visuals read on demand.
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    /Profil créateur — /,
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    new RegExp(`^${alias} `),
   );
-  await expect(
-    page.getByText(/Vous avez pris cette entrée en charge à \d{2} h \d{2}\./),
-  ).toBeVisible();
+  await expect(page.locator("[data-decision-facts]")).toContainText(
+    /prise en charge par vous à \d{2} h \d{2}/,
+  );
   await expect(page.getByText(R.written.submission)).toBeVisible();
   await expect(
     page.getByRole("heading", { level: 2, name: R.sections.profileSubmitted }),
@@ -154,6 +160,11 @@ test("an agent reads the creator profiles to validate, opens one, reads the exac
   });
 
   // ‹r› opens the picker and never refuses; the reason picked shows the very sentence the creator will read.
+  // The comment is typed in the column, one field for both issues (E05.2-S07).
+  await page
+    .getByLabel(bo.claimedReview.comment, { exact: true })
+    .fill("INTERNAL-NOTE-L2G-15");
+  await page.locator("[data-decision-dossier]").click();
   await page.keyboard.press("r");
   const reject = page.getByRole("form", { name: R.decision.rejectTitle });
   await expect(reject).toBeVisible();
@@ -164,9 +175,6 @@ test("an agent reads the creator profiles to validate, opens one, reads the exac
     .check();
   await expect(reject.getByText(R.decision.messageToCreator)).toBeVisible();
   await expect(reject.getByText(/ne permet pas à une marque/)).toBeVisible();
-  await reject
-    .getByLabel(bo.claimedReview.comment, { exact: true })
-    .fill("INTERNAL-NOTE-L2G-15");
   await reject.getByRole("button", { name: R.decision.reasonConfirm }).click();
   await expect(
     page.getByText(
@@ -176,6 +184,9 @@ test("an agent reads the creator profiles to validate, opens one, reads the exac
       ),
     ),
   ).toBeVisible();
+  // the decision is said in the column; nothing else is opened without a gesture (RUJ-T3)
+  await expect(page.locator("[data-decision-done]")).toBeVisible();
+  expect(calls.actions()).toEqual(["open", "reject"]);
   const [refused] = await reviewEntriesOf(accountId);
   expect(refused).toMatchObject({
     state: "rejected",
@@ -194,12 +205,12 @@ test("an agent reads the creator profiles to validate, opens one, reads the exac
   await page.goto(
     `${BACKOFFICE_ORIGIN}/files/profils-createur/${second?.id ?? ""}`,
   );
-  await expect(
-    page.getByText(/Vous avez pris cette entrée en charge à \d{2} h \d{2}\./),
-  ).toBeVisible();
+  await expect(page.locator("[data-decision-facts]")).toContainText(
+    /prise en charge par vous à \d{2} h \d{2}/,
+  );
   await page.keyboard.press("v");
-  const publish = page.getByRole("form", { name: R.decision.publishTitle });
-  await expect(publish).toBeVisible();
+  const publish = page.locator("[data-decision-panel]");
+  await expect(publish).toContainText(R.decision.publishTitle);
   await expect(publish).toContainText(R.decision.publishFirst);
   expect((await reviewEntriesOf(accountId)).at(-1)?.state).toBe("open");
   await publish

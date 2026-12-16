@@ -9,6 +9,7 @@
 import { messages as bo } from "../../backoffice/src/messages/fr";
 import { seedMember } from "./support/account";
 import { expectNoAxeViolation } from "./support/axe";
+import { watchClaimCalls } from "./support/claim-calls";
 import {
   retireInternals,
   seedColleague,
@@ -30,7 +31,7 @@ test.afterAll(async () => {
 const L = bo.portfolioQueue;
 const R = bo.portfolioReview;
 
-test("an agent reads the visuals to moderate, narrows the list to one profile, reads a visual beside the grid of RG79, refuses it with a reason of the grid, then approves the second one, the recap first (07 RG77 to RG79, RG95, RG97; 15 C1 à C8)", async ({
+test("E05.4-T01, RUJ-T3: an agent reads the visuals to moderate, narrows the list to one profile, reads a visual beside the grid of RG79, refuses it with a reason of the grid, then approves the second one, the recap first (07 RG77 to RG79, RG95, RG97; 15 C1 à C8)", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -102,20 +103,25 @@ test("an agent reads the visuals to moderate, narrows the list to one profile, r
   const alias = (
     await table.locator("tbody tr").first().locator("td").first().innerText()
   ).trim();
-  await table
+  const openLink = table
     .getByRole("link", { name: /Ouvrir le visuel de/ })
-    .first()
-    .click();
+    .first();
+  const openedHref = await openLink.getAttribute("href");
+  const calls = watchClaimCalls(
+    page,
+    openedHref?.split("/").at(-1) ?? "no-entry",
+  );
+  await openLink.click();
 
   // The decision screen: taken in charge, the grid whole beside the visual, which is read on demand.
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    /Visuel de portfolio — /,
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    new RegExp(`^${alias} `),
   );
   // the two were deposited at once: the list says which comes first, the address says which one is open
   const openedId = new URL(page.url()).pathname.split("/").at(-1);
-  await expect(
-    page.getByText(/Vous avez pris cette entrée en charge à \d{2} h \d{2}\./),
-  ).toBeVisible();
+  await expect(page.locator("[data-decision-facts]")).toContainText(
+    /prise en charge par vous à \d{2} h \d{2}/,
+  );
   const grid = page.getByRole("region", { name: R.grid.tableLabel });
   await expect(grid.locator("[data-control]")).toHaveCount(9);
   await expect(grid).toContainText(R.grid.rows[5]?.label ?? "");
@@ -136,6 +142,11 @@ test("an agent reads the visuals to moderate, narrows the list to one profile, r
   });
 
   // ‹r› opens the picker and never refuses; the reason picked shows the very sentence the creator will read.
+  // The comment is typed in the column, one field for both issues (E05.4-S06).
+  await page
+    .getByLabel(bo.claimedReview.comment, { exact: true })
+    .fill("INTERNAL-NOTE-L2G-16");
+  await page.locator("[data-decision-dossier]").click();
   await page.keyboard.press("r");
   const reject = page.getByRole("form", { name: R.decision.rejectTitle });
   await expect(reject).toBeVisible();
@@ -148,9 +159,6 @@ test("an agent reads the visuals to moderate, narrows the list to one profile, r
     .check();
   await expect(reject.getByText(R.decision.messageToCreator)).toBeVisible();
   await expect(reject.getByText(/filigrane/i).last()).toBeVisible();
-  await reject
-    .getByLabel(bo.claimedReview.comment, { exact: true })
-    .fill("INTERNAL-NOTE-L2G-16");
   await reject.getByRole("button", { name: R.decision.reasonConfirm }).click();
   await expect(
     page.getByText(
@@ -160,6 +168,9 @@ test("an agent reads the visuals to moderate, narrows the list to one profile, r
       ),
     ),
   ).toBeVisible();
+  // the decision is said in the column; the next visual is offered, never opened without a gesture (RUJ-T3)
+  await expect(page.locator("[data-decision-done]")).toBeVisible();
+  expect(calls.actions()).toEqual(["open", "reject"]);
   const refused = (await portfolioEntriesOf(accountId)).find(
     (entry) => entry.id === openedId,
   );
@@ -175,12 +186,28 @@ test("an agent reads the visuals to moderate, narrows the list to one profile, r
   await page.goto(
     `${BACKOFFICE_ORIGIN}/files/visuels/${deposited.find((entry) => entry.id !== openedId)?.id ?? ""}`,
   );
-  await expect(
-    page.getByText(/Vous avez pris cette entrée en charge à \d{2} h \d{2}\./),
-  ).toBeVisible();
+  await expect(page.locator("[data-decision-facts]")).toContainText(
+    /prise en charge par vous à \d{2} h \d{2}/,
+  );
+  // a reason picked and nothing typed: giving the entry back asks first (E05c §5)
+  await page.keyboard.press("r");
+  await page
+    .getByRole("radio", {
+      name: R.decision.reasonNumber(1, R.decision.reasonLabels.watermark ?? ""),
+    })
+    .check();
+  await page
+    .locator("[data-decision-head]")
+    .getByRole("button", {
+      name: new RegExp(`^${bo.queueReview.decision.release}`),
+    })
+    .click();
+  await page
+    .getByRole("button", { name: bo.queueReview.decision.releaseKeep })
+    .click();
   await page.keyboard.press("v");
-  const approve = page.getByRole("form", { name: R.decision.approveTitle });
-  await expect(approve).toBeVisible();
+  const approve = page.locator("[data-decision-panel]");
+  await expect(approve).toContainText(R.decision.approveTitle);
   // this visual was never displayed: the recap says so, and does not block (L2GU-21)
   await expect(approve.getByText(R.decision.approveNotShown)).toBeVisible();
   expect(

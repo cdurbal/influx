@@ -60,8 +60,9 @@ export function portfolioViewOf(
 
 // --- The title ----------------------------------------------------------------------------------
 
+/** The served name of the entry, with no prefix (RUJ B §1). */
 export function entryTitle(view: Pick<PortfolioReviewView, "account">): string {
-  return t.title(view.account.alias);
+  return view.account.alias;
 }
 
 export function entrySubtitle(view: Pick<PortfolioReviewView, "item">): string {

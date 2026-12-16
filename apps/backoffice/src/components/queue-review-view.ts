@@ -10,6 +10,7 @@ import {
   INTERNAL_COMMENT_MAX_LENGTH,
   MEMBER_MESSAGE_MAX_LENGTH,
   MEMBER_MESSAGE_MIN_LENGTH,
+  type EntryClaim,
   type OpenEntryResponse,
   type PublishEntryRequest,
   type RejectEntryRequest,
@@ -560,22 +561,38 @@ export function headFacts(view: OpenEntryResponse): HeadFact[] {
       text: `· ${t.head.filed(t.head.dayAt(formatShortDate(entry.createdAt), formatTime(entry.createdAt)))}`,
     },
   ];
+  return [...facts, ...holdingFacts(entry, view.asOf, mode)];
+}
+
+/**
+ * The facts after what the entry is (E05.1-S05; modele-ux.md §4), the same for every family that composes its
+ * line: the deadline and its lateness while the entry is open, then who holds it.
+ */
+export function holdingFacts(
+  entry: {
+    state: string;
+    slaDueAt: string;
+    overdue: boolean;
+    claim: EntryClaim;
+  },
+  asOf: string,
+  mode: string,
+): HeadFact[] {
+  const facts: HeadFact[] = [];
   if (entry.state === "open") {
     facts.push({
-      text: `· ${t.head.due(shortInstant(entry.slaDueAt, view.asOf))}`,
+      text: `· ${t.head.due(shortInstant(entry.slaDueAt, asOf))}`,
     });
     if (entry.overdue) {
       facts.push({
-        text: t.head.late(
-          durationWords(minutesBetween(entry.slaDueAt, view.asOf)),
-        ),
+        text: t.head.late(durationWords(minutesBetween(entry.slaDueAt, asOf))),
         late: true,
       });
     }
   }
   if (mode === "deciding") {
     facts.push({
-      text: `· ${t.head.byMe(formatTime(entry.claim.claimedAt ?? view.asOf))}`,
+      text: `· ${t.head.byMe(formatTime(entry.claim.claimedAt ?? asOf))}`,
     });
   } else if (mode === "readOnly") {
     const name = entry.claim.holder?.displayName ?? null;
