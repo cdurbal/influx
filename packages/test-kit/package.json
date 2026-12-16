@@ -15,6 +15,7 @@
     "./brevo-double": "./src/brevo-double.ts",
     "./brevo-exchanges": "./src/brevo-exchanges.ts",
     "./s3-double": "./src/s3-double.ts",
+    "./social-api-double": "./src/social-api-double.ts",
     "./apollo-double": "./src/apollo-double.ts",
     "./gotrue-double": "./src/gotrue-double.ts",
     "./apollo-exchanges": "./src/apollo-exchanges.ts",
