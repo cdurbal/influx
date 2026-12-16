@@ -1,20 +1,19 @@
 "use client";
 
-// Block ① of the decision screen of a creator's verification request, "La demande" (docs/mvp/08 RG47, RG55,
-// RG60, RG63; 17b §3.7; jalons/l2e/modele.md §4; L2E-22): the account as the creator declared it, the
-// badges it already holds, the earlier requests and their refusals, the alerts. Everything an agent needs
-// to decide is on this screen (RG55). The handle is there to FIND the account, never a value to copy
-// (RG47): no figure the creator declared, no code, no key. The profile link opens in a new window, with no
-// referrer, and only when its address has the plain shape the database holds (L2DS-1, 0220).
+// The first blocks of the decision screen of a creator's verification request (docs/mvp/08 RG47, RG55, RG60,
+// RG63; 17b §3.7, §4.9; jalons/l2e/modele.md §4; L2E-22; RUJ-08, E05.5-S02, modele-ux.md §6): « À savoir », then
+// "La demande", the account as the creator declared it, the badges it already holds, the earlier requests and
+// their refusals, in the identified view (C62). Everything an agent needs to decide is on this screen (RG55). The
+// handle is there to FIND the account, never a value to copy (RG47): no figure the creator declared, no code, no
+// key. The profile link opens in a new window, with no referrer, and only when its address has the plain shape
+// the database holds (L2DS-1, 0220). How a closed request ended: in the column for a creator (RUJ-08), in the
+// dossier for a brand until RUJ-08b.
 import type { VerificationOpenResponse } from "@influx/contracts/verification";
 import type { ReactNode } from "react";
 import { messages } from "@/messages/fr";
 import { HELP_CLASSES } from "./auth-classes";
 import {
   BLOCK_TITLE,
-  DD_CLASSES,
-  DL_CLASSES,
-  DT_CLASSES,
   LINK_CLASSES,
   SECTION_CLASSES,
   SECTION_TITLE,
@@ -23,6 +22,10 @@ import {
   TH_CLASSES,
 } from "./bo-classes";
 import { DenseTableRegion } from "./DenseTableRegion";
+import { ClosedSummary, KnowLine, KnowSection } from "./DossierParts";
+import { IdentifiedMark, IdentifiedView } from "./ui/IdentifiedView";
+import { PropertyList, type PropertyListItem } from "./ui/PropertyList";
+import { Section } from "./ui/Section";
 import {
   alertLine,
   badgeLine,
@@ -35,9 +38,10 @@ import {
 } from "./verification-decision-view";
 import { openingLines } from "./verification-opening-view";
 import { networkWords } from "./verification-queue-view";
-import { countryName, formatDateTime } from "./view-model";
+import { countryName, formatDateTime, formatTime } from "./view-model";
 
 const t = messages.verificationReview;
+const shared = messages.queueReview;
 
 /** How a closed request ended: written in clear, with the text the creator was sent and the internal comment. */
 export function ClosedBlock({ view }: { view: VerificationOpenResponse }) {
@@ -72,6 +76,96 @@ export function ClosedBlock({ view }: { view: VerificationOpenResponse }) {
   );
 }
 
+/** How a closed creator's request ended (B §5: in the column), with the text sent and the internal comment. */
+export function CreatorClosedSummary({
+  view,
+}: {
+  view: VerificationOpenResponse;
+}) {
+  const decision = view.entry.decision;
+  return (
+    <ClosedSummary
+      lines={closedLines(view)}
+      message={
+        decision?.memberMessage == null
+          ? null
+          : { label: t.closed.message, text: decision.memberMessage }
+      }
+      comment={
+        decision?.internalComment == null
+          ? null
+          : { label: t.closed.comment, text: decision.internalComment }
+      }
+    />
+  );
+}
+
+/**
+ * A block of the dossier that carries an identifier or an exact figure (RUJ-S §7, C62): in the identified view,
+ * its hat saying the logged read at the hour the opening served, ▮ after its title.
+ */
+export function IdentifiedSection({
+  title,
+  block,
+  asOf,
+  children,
+}: {
+  title: string;
+  block: string;
+  asOf: string;
+  children: ReactNode;
+}) {
+  return (
+    <Section
+      variant="bo"
+      title={
+        <>
+          {title}
+          <IdentifiedMark label={shared.parenthesized(shared.contact.mark)} />
+        </>
+      }
+      data-review-block={block}
+    >
+      <IdentifiedView
+        variant="block"
+        label={shared.contact.label}
+        hat={shared.contact.hat(formatTime(asOf))}
+      >
+        {children}
+      </IdentifiedView>
+    </Section>
+  );
+}
+
+/**
+ * « À savoir » of a creator's request (E05c §2 rule 6; modele-ux.md §6): the alerts in words or the sentence that
+ * there is none, then the mark « à réexaminer »; absent when the opening serves neither (read only).
+ */
+export function CreatorKnowBlock({ view }: { view: VerificationOpenResponse }) {
+  const reexamine = reexamineMarkLine(view);
+  const alerts = view.dossier?.alerts ?? null;
+  if (alerts === null) {
+    return reexamine === null ? null : (
+      <Section
+        variant="bo"
+        title={shared.sections.know}
+        data-review-block="know"
+      >
+        <KnowLine>{reexamine}</KnowLine>
+      </Section>
+    );
+  }
+  return (
+    <KnowSection
+      alerts={alerts.map(alertLine)}
+      none={t.alerts.none}
+      intro={t.alerts.intro}
+      kind={reexamine}
+    />
+  );
+}
+
+/** « La demande » (E05.5-S02): the account as declared, to find it and never to copy; its history under it. */
 export function RequestBlock({ view }: { view: VerificationOpenResponse }) {
   const { dossier, entry, account } = view;
   const creator = dossier?.creator ?? null;
@@ -79,53 +173,26 @@ export function RequestBlock({ view }: { view: VerificationOpenResponse }) {
     account.preferredLanguage
   ];
   const profileLink = profileLinkOf(creator?.profileUrl ?? null);
-  const reexamine = reexamineMarkLine(view);
-  const facts: { key: string; label: string; value: ReactNode }[] = [
-    {
-      key: "creator",
-      label: t.facts.creator,
-      value: creator?.pseudonym ?? t.unset,
-    },
-    {
-      key: "country",
-      label: t.facts.country,
-      value: countryName(account.countryCode),
-    },
-    {
-      key: "language",
-      label: t.facts.language,
-      value: language ?? account.preferredLanguage,
-    },
-    {
-      key: "owner",
-      label: t.facts.owner,
-      value: account.owner?.displayName ?? t.noOwner,
-    },
-    {
-      key: "network",
-      label: t.facts.network,
-      value: networkWords(entry.networkCode),
-    },
-    { key: "level", label: t.facts.level, value: levelName(entry.level) },
+  const facts: PropertyListItem[] = [
+    { label: t.facts.creator, value: creator?.pseudonym ?? t.unset },
+    { label: t.facts.country, value: countryName(account.countryCode) },
+    { label: t.facts.language, value: language ?? account.preferredLanguage },
+    { label: t.facts.owner, value: account.owner?.displayName ?? t.noOwner },
+    { label: t.facts.network, value: networkWords(entry.networkCode) },
+    { label: t.facts.level, value: levelName(entry.level) },
     ...(dossier === null
       ? []
       : [
           {
-            key: "handle",
             label: t.facts.handle,
             value: (
-              <>
-                <span className="font-mono break-all">
-                  {creator?.handle ?? t.unset}
-                </span>
-                <span className="block text-text-secondary">
-                  {t.handleHelp}
-                </span>
-              </>
+              <span className="font-mono break-all">
+                {creator?.handle ?? t.unset}
+              </span>
             ),
+            sub: t.handleHelp,
           },
           {
-            key: "profile",
             label: t.facts.profile,
             value:
               profileLink === null ? (
@@ -143,7 +210,6 @@ export function RequestBlock({ view }: { view: VerificationOpenResponse }) {
           },
         ]),
     {
-      key: "submitted",
       label: t.facts.submitted,
       value: (
         <span className="tabular-nums">
@@ -155,7 +221,6 @@ export function RequestBlock({ view }: { view: VerificationOpenResponse }) {
       ? []
       : [
           {
-            key: "codeExpiry",
             label: t.facts.codeExpiry,
             value: (
               <span className="tabular-nums">
@@ -166,34 +231,28 @@ export function RequestBlock({ view }: { view: VerificationOpenResponse }) {
         ]),
   ];
   return (
-    <section aria-labelledby="verification-request" className={SECTION_CLASSES}>
-      <h2 id="verification-request" className={SECTION_TITLE}>
-        {t.sections.request}
-      </h2>
-      {reexamine === null ? null : (
-        <p className="text-sm font-semibold text-text-primary">{reexamine}</p>
-      )}
-      <dl className={DL_CLASSES}>
-        {facts.map((fact) => (
-          <div key={fact.key} className="contents">
-            <dt className={DT_CLASSES}>{fact.label}</dt>
-            <dd className={DD_CLASSES}>{fact.value}</dd>
-          </div>
-        ))}
-      </dl>
+    <IdentifiedSection
+      title={t.sections.request}
+      block="request"
+      asOf={view.asOf}
+    >
+      <PropertyList items={facts} />
       {dossier === null ? null : (
-        <DossierHistory dossier={dossier} view={view} />
+        <DossierHistory dossier={dossier} view={view} alerts={false} />
       )}
-    </section>
+    </IdentifiedSection>
   );
 }
 
 export function DossierHistory({
   dossier,
   view,
+  alerts = true,
 }: {
   dossier: NonNullable<VerificationOpenResponse["dossier"]>;
   view: VerificationOpenResponse;
+  /** False where « À savoir » says the alerts first (RUJ-08). */
+  alerts?: boolean;
 }) {
   // a brand has no network: its badge is the account's, never one per network
   const network =
@@ -233,21 +292,23 @@ export function DossierHistory({
           </ul>
         )}
       </div>
-      <div className="flex flex-col gap-1">
-        <h3 className={BLOCK_TITLE}>{t.alerts.title}</h3>
-        {dossier.alerts.length === 0 ? (
-          <p className={HELP_CLASSES}>{t.alerts.none}</p>
-        ) : (
-          <>
-            <p className={HELP_CLASSES}>{t.alerts.intro}</p>
-            <ul className="list-disc pl-5 text-sm text-text-primary">
-              {dossier.alerts.map((alert) => (
-                <li key={alert.code}>{alertLine(alert)}</li>
-              ))}
-            </ul>
-          </>
-        )}
-      </div>
+      {alerts ? (
+        <div className="flex flex-col gap-1">
+          <h3 className={BLOCK_TITLE}>{t.alerts.title}</h3>
+          {dossier.alerts.length === 0 ? (
+            <p className={HELP_CLASSES}>{t.alerts.none}</p>
+          ) : (
+            <>
+              <p className={HELP_CLASSES}>{t.alerts.intro}</p>
+              <ul className="list-disc pl-5 text-sm text-text-primary">
+                {dossier.alerts.map((alert) => (
+                  <li key={alert.code}>{alertLine(alert)}</li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+      ) : null}
       <div className="flex flex-col gap-1">
         <h3 className={BLOCK_TITLE}>{t.history.title}</h3>
         {dossier.history.length === 0 ? (

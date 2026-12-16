@@ -18,7 +18,7 @@
 | F1a | F1a.md | fondateur | — | — | fondateur | fait | 2026-12-16 : « ok pour les écarts, je valide » : cinq points acceptés ; phrase après refus et `?version=soumise` gardées |
 | 06 | 06.md | commit | sonnet | high | dev-react-node | fait | E05.2, E05.4 au cadre (DecisionColumn, ReasonPickerForm, DossierParts, framedRules) ; h1 = alias ; grille sans carte ; badge « Alerte » (absent de E05.1) |
 | 07 | 07.md | commit | sonnet | high | dev-react-node | fait | E05.3, E05.9 au cadre ; DecisionColumn : champ, issue facultative, ReleasePane ; second avis : « Avis enregistré » + phrase de l’acte ; h1 sans préfixe |
-| 08 | 08.md | commit | opus | high | dev-react-node | à faire | |
+| 08 | 08.md | commit | opus | high | dev-react-node | fait | E05.5 au cadre (VerificationColumn) ; constats au dossier, issues en colonne ; C62 sur 4 blocs ; « Réexamen enregistré » ; pièces au seul geste |
 | 08b | 08b.md | commit | sonnet | high | dev-react-node | à faire | |
 | 09 | 09.md | commit | sonnet | high | dev-react-node | à faire | |
 | 10 | 10.md | commit | opus | high | dev-react-node | à faire | |

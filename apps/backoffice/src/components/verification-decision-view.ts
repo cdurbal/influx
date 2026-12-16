@@ -29,9 +29,13 @@ import {
 } from "@influx/contracts/verification";
 import type { RelayResult } from "@influx/web-platform/relay-client";
 import { messages } from "@/messages/fr";
-import type { ClaimedRules } from "./claimed-entry-view";
+import type { ClaimedRules, HeadFact } from "./claimed-entry-view";
 import { durationWords, minutesBetween } from "./queue-view-model";
-import { REMIND_BEFORE_MS, type Banner } from "./queue-review-view";
+import {
+  holdingFacts,
+  REMIND_BEFORE_MS,
+  type Banner,
+} from "./queue-review-view";
 import { networkWords } from "./verification-queue-view";
 import { failureOf, formatDateTime, formatDay, formatTime } from "./view-model";
 
@@ -1165,14 +1169,21 @@ export function rejectedNotice(
   return lines;
 }
 
+/**
+ * The mark « à réexaminer » is no decision (E05c-Q08): a creator's screen says it is recorded first, then the
+ * sentence of the act (RUJ-08); a brand's says the sentence alone until its own frame (RUJ-08b).
+ */
 export function reexaminedNotice(view: VerificationOpenResponse): string[] {
-  return [
-    isBrand(view)
-      ? t.brand.decision.reexaminedNotice(
+  return isBrand(view)
+    ? [
+        t.brand.decision.reexaminedNotice(
           view.dossier?.brand?.tradeName ?? t.unset,
-        )
-      : t.decision.reexaminedNotice(networkWords(view.entry.networkCode)),
-  ];
+        ),
+      ]
+    : [
+        t.decision.reexamineRecorded,
+        t.decision.reexaminedNotice(networkWords(view.entry.networkCode)),
+      ];
 }
 
 // --- The comparison asked for, and whether it still speaks of what is typed ----------------------
@@ -1219,3 +1230,53 @@ export const VERIFICATION_RULES: ClaimedRules<
     release: t.decision.release,
   },
 };
+
+/**
+ * The line of facts of a creator's request (RUJ-08; E05.1-S05): when it was filed, then the deadline and the claim
+ * as queue 1 says them, the lateness a flag and words.
+ */
+export function creatorHeadFacts(view: VerificationOpenResponse): HeadFact[] {
+  return [
+    { text: t.subtitle(formatDateTime(view.entry.submittedAt)) },
+    ...holdingFacts(
+      {
+        ...view.entry,
+        state: view.entry.status === "pending" ? "open" : view.entry.status,
+      },
+      view.asOf,
+      modeOf(view),
+    ),
+  ];
+}
+
+/**
+ * The creators' view of queue 4 drawn as queue 1 (RUJ-08; E05c §2): its line of facts, and « Rendre la main » as
+ * the frame says it. The brands' view keeps `VERIFICATION_RULES` until RUJ-08b.
+ */
+export const CREATOR_VERIFICATION_RULES: ClaimedRules<
+  VerificationOpenResponse,
+  Draft,
+  FieldName
+> = {
+  ...VERIFICATION_RULES,
+  factsOf: creatorHeadFacts,
+  words: {
+    ...VERIFICATION_RULES.words,
+    release: messages.queueReview.decision.release,
+  },
+};
+
+/** The fields typed in « Ce que je constate »: their refusal is said under them, in the dossier, never twice. */
+const RECORD_FIELDS: ReadonlySet<FieldName | null> = new Set<FieldName>([
+  "handle",
+  "code",
+  "followers",
+  "period",
+  "posts",
+  "comments",
+  "engagement",
+]);
+
+export function isRecordField(field: FieldName | null): boolean {
+  return RECORD_FIELDS.has(field);
+}

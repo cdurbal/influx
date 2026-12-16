@@ -5,7 +5,7 @@
 // the list, the one the member will receive for the reason picked, and the agent's own text for the reason that has
 // one. A panel, not a modal: ‹Échap› closes it and the draft stays with the screen. It only draws: each queue gives
 // its reasons, its words and its sentences, served by apps/api from the files of the e-mail itself.
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { ErrorNotice } from "./ErrorNotice";
 import { Button } from "./ui/Button";
 import { ChoiceGroup } from "./ui/ChoiceGroup";
@@ -53,6 +53,7 @@ export function ReasonPickerForm({
   onPick,
   preview,
   own,
+  extra,
   problem,
   busy,
   onConfirm,
@@ -67,6 +68,11 @@ export function ReasonPickerForm({
   preview: ReasonPreview | null;
   /** The agent's own text, for the reason that asks for it. */
   own: OwnMessage | null;
+  /**
+   * What a queue says more of the reason picked, under its message (RUJ-08: queue 4, what the reason does beside
+   * the refusal and the stop the agent confirms); its own errors are its own to draw.
+   */
+  extra?: ReactNode;
   problem: ReasonProblem | null;
   busy: boolean;
   onConfirm: () => void;
@@ -160,6 +166,8 @@ export function ReasonPickerForm({
           </>
         )}
       </div>
+
+      {extra}
 
       {own === null ? null : (
         <Field

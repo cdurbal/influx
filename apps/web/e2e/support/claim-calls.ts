@@ -16,6 +16,11 @@ const ACTIONS = new Set([
   "reject",
   "first-review",
   "close",
+  // queue 4 (RUJ-08): the comparison of the typed figures, the grants by level and the mark « à réexaminer »
+  "compare",
+  "grant-account",
+  "grant-audience",
+  "reexamine",
 ]);
 
 export type ClaimCall = { action: string; body: unknown };

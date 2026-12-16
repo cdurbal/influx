@@ -2841,6 +2841,8 @@ export const messages = {
       closedNotice: (network: string, reason: string) =>
         `Demande ${network} close — ${reason}. Le créateur en est informé par e-mail.`,
       escalatedMark: "Elle est escaladée à un administrateur.",
+      /** RUJ-08 (E05c-Q08): the mark is no decision, said before the sentence of the act. */
+      reexamineRecorded: "Réexamen enregistré.",
       reexaminedNotice: (network: string) =>
         `Demande ${network} marquée « à réexaminer » : elle reste dans la file.`,
       lateMark:

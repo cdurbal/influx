@@ -44,6 +44,7 @@ import {
   brandGrantByLoginCheck,
   brandGrantCheck,
   compareCheck,
+  CREATOR_VERIFICATION_RULES,
   figuresKeyOf,
   grantedNotice,
   isAudience,
@@ -124,7 +125,8 @@ export function useVerificationEntry(
     list,
     APIS[queue],
     keys,
-    VERIFICATION_RULES,
+    // RUJ-08: the creators' view is drawn as queue 1 (its line of facts); the brands' until RUJ-08b
+    queue === "creators" ? CREATOR_VERIFICATION_RULES : VERIFICATION_RULES,
     // a new reading of the request drops the comparison, which spoke of the former one
     { onReopen: () => setComparison(null) },
   );

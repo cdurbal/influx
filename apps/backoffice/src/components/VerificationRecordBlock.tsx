@@ -1,12 +1,13 @@
 "use client";
 
-// Block ③ of the decision screen of a creator's verification request, "Ce que je constate" (docs/mvp/08
-// RG25, RG37, RG38, RG38bis, RG41, RG42, RG48, CA13, CA25, CA27; 17b §3.7; jalons/l2e/modele.md -19;
-// L2E-22): what the agent TYPES, never pre-filled, never copied from the declared (CA25). For the account:
-// the handle seen on the public profile and the code read there, which the database compares (it is never
-// shown). For the audience: the handle seen on the piece, the three priority figures in the order of D61,
-// the period displayed, the facultative engagement. The declared figures and the gap come back after the
-// typing, on a button, from the database (modele -19), and say that they are internal. No rule here.
+// Blocks "Ce que je constate" and "Écarts avec le déclaré" of the decision screen of a creator's verification
+// request (docs/mvp/08 RG25, RG37, RG38, RG38bis, RG41, RG42, RG47, RG48, CA13, CA25, CA27; 17b §3.7; jalons/l2e/
+// modele.md -19; L2E-22; RUJ-08, E05.5-S05): what the agent TYPES, in the dossier and in the identified view (C62),
+// never pre-filled, never copied from the declared (CA25). For the account: the handle seen on the public profile
+// and the code read there, which the database compares (it is never shown). For the audience: the handle seen on
+// the piece, the three priority figures in the order of D61, the period displayed, the facultative engagement. The
+// declared figures and the gap come back after the typing, on a button, from the database (modele -19), in a block
+// of their own, and say that they are internal. No rule here.
 import type { VerificationOpenResponse } from "@influx/contracts/verification";
 import { useEffect, useId } from "react";
 import { messages } from "@/messages/fr";
@@ -14,8 +15,6 @@ import { HELP_CLASSES, inputClasses } from "./auth-classes";
 import {
   BLOCK_TITLE,
   FIELD_CLASSES,
-  SECTION_CLASSES,
-  SECTION_TITLE,
   SMALL_PRIMARY_CLASSES,
   SMALL_SECONDARY_CLASSES,
   TABLE_CLASSES,
@@ -33,6 +32,7 @@ import {
   type FieldName,
   type Problem,
 } from "./verification-decision-view";
+import { IdentifiedSection } from "./VerificationDossierBlocks";
 
 const t = messages.verificationReview;
 
@@ -162,24 +162,56 @@ export function PeriodFields({
   );
 }
 
-function ComparisonTable({
+/**
+ * « Écarts avec le déclaré » (E05.5-S05; RG48), a block of its own after the typing, in the identified view: the
+ * declared figures and the gap, from the database, on the agent's request only (CA04).
+ */
+export function ComparisonBlock({
+  view,
   comparison,
   draft,
 }: {
+  view: VerificationOpenResponse;
   comparison: Comparison;
   draft: Draft;
 }) {
   const rows = comparisonRows(comparison.typed, comparison.result);
   const percent = comparison.result.gapAlertPercent;
   return (
+    <IdentifiedSection
+      title={t.sections.comparison}
+      block="comparison"
+      asOf={view.asOf}
+    >
+      <ComparisonTable
+        rows={rows}
+        percent={percent}
+        alert={comparison.result.alert}
+        stale={comparison.key !== figuresKeyOf(draft)}
+      />
+    </IdentifiedSection>
+  );
+}
+
+function ComparisonTable({
+  rows,
+  percent,
+  alert,
+  stale,
+}: {
+  rows: ReturnType<typeof comparisonRows>;
+  percent: number;
+  alert: boolean;
+  stale: boolean;
+}) {
+  return (
     <div className="flex flex-col gap-2" data-comparison>
-      <h3 className={BLOCK_TITLE}>{t.sections.comparison}</h3>
       <p className={HELP_CLASSES}>{t.comparison.lead}</p>
-      {comparison.key === figuresKeyOf(draft) ? null : (
+      {stale ? (
         <p role="status" className="text-sm font-semibold text-text-primary">
           {t.comparison.stale}
         </p>
-      )}
+      ) : null}
       <DenseTableRegion label={t.comparison.tableLabel}>
         <table className={TABLE_CLASSES}>
           <thead>
@@ -214,14 +246,12 @@ function ComparisonTable({
       </DenseTableRegion>
       <p
         className={
-          comparison.result.alert
+          alert
             ? "text-sm font-semibold text-text-primary"
             : "text-sm text-text-primary"
         }
       >
-        {comparison.result.alert
-          ? t.comparison.alert(percent)
-          : t.comparison.noAlert(percent)}
+        {alert ? t.comparison.alert(percent) : t.comparison.noAlert(percent)}
       </p>
     </div>
   );
@@ -231,7 +261,7 @@ export function RecordBlock({
   view,
   draft,
   problem,
-  comparison,
+  compared,
   busy,
   comparing,
   onDraft,
@@ -240,7 +270,8 @@ export function RecordBlock({
   view: VerificationOpenResponse;
   draft: Draft;
   problem: Problem | null;
-  comparison: Comparison | null;
+  /** A comparison was made: its button steps back (the gap is the next block). */
+  compared: boolean;
   busy: boolean;
   comparing: boolean;
   onDraft: (next: Draft) => void;
@@ -266,10 +297,11 @@ export function RecordBlock({
   const periodProblem = problem?.field === "period" ? problem : null;
 
   return (
-    <section aria-labelledby="verification-record" className={SECTION_CLASSES}>
-      <h2 id="verification-record" className={SECTION_TITLE}>
-        {t.sections.record}
-      </h2>
+    <IdentifiedSection
+      title={t.sections.record}
+      block="record"
+      asOf={view.asOf}
+    >
       <p className={HELP_CLASSES}>{t.record.lead}</p>
       <TypedField
         field="handle"
@@ -336,17 +368,12 @@ export function RecordBlock({
                 }
               }}
               className={
-                comparison === null
-                  ? SMALL_PRIMARY_CLASSES
-                  : SMALL_SECONDARY_CLASSES
+                compared ? SMALL_SECONDARY_CLASSES : SMALL_PRIMARY_CLASSES
               }
             >
               {comparing ? t.decision.busy : t.comparison.button}
             </button>
           </div>
-          {comparison === null ? null : (
-            <ComparisonTable comparison={comparison} draft={draft} />
-          )}
         </>
       ) : (
         <TypedField
@@ -359,6 +386,6 @@ export function RecordBlock({
           onChange={(code) => set({ code })}
         />
       )}
-    </section>
+    </IdentifiedSection>
   );
 }

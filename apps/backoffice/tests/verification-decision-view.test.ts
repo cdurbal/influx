@@ -21,11 +21,14 @@ import {
   closedLines,
   compareCheck,
   comparisonRows,
+  CREATOR_VERIFICATION_RULES,
+  creatorHeadFacts,
   EMPTY_DRAFT,
   expiryOf,
   figuresKeyOf,
   grantedNotice,
   isDecisionBlocked,
+  isRecordField,
   messagePreview,
   modeOf,
   openFailure,
@@ -40,8 +43,10 @@ import {
   rejectedNotice,
   rejectionReasonsOf,
   stopsEverything,
+  VERIFICATION_RULES,
   type Draft,
 } from "../src/components/verification-decision-view";
+import { formatDateTime } from "../src/components/view-model";
 import { messages } from "../src/messages/fr";
 
 const t = messages.verificationReview;
@@ -609,7 +614,9 @@ describe("L2E-22: the profile link and the exit of a decision (L2DS-1; 17b §2.6
         "compte suspendu ou en cours de suppression",
       ),
     ]);
+    // RUJ-08 (E05c-Q08): the mark is no decision, « Réexamen enregistré. » comes first
     expect(reexaminedNotice(view)).toEqual([
+      t.decision.reexamineRecorded,
       t.decision.reexaminedNotice("Instagram"),
     ]);
   });
@@ -638,6 +645,62 @@ describe("L2E-22: the profile link and the exit of a decision (L2DS-1; 17b §2.6
     expect(lines).toContain(
       t.closed.reason("Pièce illisible, rognée ou incomplète"),
     );
+  });
+});
+
+describe("RUJ-08: a creator's request in the cadre of queue 1 (E05.5-S01, S05; E05c §2, Q02)", () => {
+  it("composes the line of facts of the head: filed, the deadline, the claim; the lateness a flag, in words", () => {
+    const facts = creatorHeadFacts(viewOf());
+    expect(facts[0]).toEqual({
+      text: t.subtitle(formatDateTime(minutes(-90))),
+    });
+    expect(facts.map((fact) => fact.text).join(" ")).toMatch(
+      /prise en charge par vous à \d{2} h \d{2}/,
+    );
+    expect(facts.some((fact) => fact.late === true)).toBe(false);
+    const late = viewOf();
+    const overdue = creatorHeadFacts({
+      ...late,
+      entry: { ...late.entry, overdue: true, slaDueAt: minutes(-45) },
+    });
+    expect(overdue.filter((fact) => fact.late === true)).toHaveLength(1);
+    // a closed request has no deadline left nor claim to say
+    expect(
+      creatorHeadFacts(viewOf({ status: "approved", token: null })),
+    ).toHaveLength(1);
+  });
+
+  it("says « Rendre la main » as the frame does for creators, and keeps the brands' words until RUJ-08b", () => {
+    expect(CREATOR_VERIFICATION_RULES.words.release).toBe(
+      messages.queueReview.decision.release,
+    );
+    expect(CREATOR_VERIFICATION_RULES.factsOf).toBe(creatorHeadFacts);
+    expect(VERIFICATION_RULES.words.release).toBe(t.decision.release);
+    expect(VERIFICATION_RULES.factsOf).toBeUndefined();
+  });
+
+  it("tells the fields typed for the constat, whose refusal stays under them in the dossier, from the column's", () => {
+    for (const field of [
+      "handle",
+      "code",
+      "followers",
+      "period",
+      "posts",
+      "comments",
+      "engagement",
+    ] as const) {
+      expect(isRecordField(field), field).toBe(true);
+    }
+    for (const field of [
+      null,
+      "internalComment",
+      "reason",
+      "memberMessage",
+      "stop",
+      "reexamine",
+    ] as const) {
+      expect(isRecordField(field), String(field)).toBe(false);
+    }
   });
 });
 

@@ -8,6 +8,7 @@
 import { seedMember } from "./support/account";
 import { messages as bo } from "../../backoffice/src/messages/fr";
 import { expectNoAxeViolation } from "./support/axe";
+import { watchClaimCalls } from "./support/claim-calls";
 import {
   retireInternals,
   runTag,
@@ -253,6 +254,7 @@ test("an agent decides an audience request, from the creator's deposit to the da
   // The agent opens it, which takes it in charge: the request, to find the account and never to copy.
   await page.setViewportSize({ width: 1440, height: 900 });
   const agent = await seedInternal(page, "agent", "Lou");
+  const calls = watchClaimCalls(page, sent!.id);
   await page.goto(
     `${BACKOFFICE_ORIGIN}/files/verifications-createurs/${sent!.id}`,
   );
@@ -262,6 +264,26 @@ test("an agent decides an audience request, from the creator's deposit to the da
       name: new RegExp(`^Vérification ${network} — Audience vérifiée`),
     }),
   ).toBeVisible();
+  // RUJ-08 (E05.5): the cadre of queue 1, the claim in the line of facts, the blocks in the order of the
+  // procedure (08 RG43), the identifiers in the identified view (C62), the record of the account in the head
+  await expect(page.locator("[data-decision-facts]")).toContainText(
+    /prise en charge par vous à \d{2} h \d{2}/,
+  );
+  await expect(
+    page.locator("[data-decision-dossier] > section > div > h2"),
+  ).toContainText([
+    bo.queueReview.sections.know,
+    T.sections.request,
+    T.sections.evidence,
+    T.sections.procedure,
+    T.sections.record,
+  ]);
+  await expect(
+    page.locator("[data-decision-dossier] [data-identified-frame]"),
+  ).toHaveCount(3);
+  await expect(
+    page.getByRole("link", { name: bo.queueReview.record }),
+  ).toHaveAttribute("href", `/inscrits/${accountId}`);
   const main = page.getByRole("main");
   await expect(main).toContainText("camille_cuisine");
   const link = main.getByRole("link", { name: T.profileLink });
@@ -325,6 +347,11 @@ test("an agent decides an audience request, from the creator's deposit to the da
   await expectNoAxeViolation(page, "verification decision, audience", {
     wcag22: true,
   });
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await expectNoAxeViolation(page, "verification decision, audience, 1 024", {
+    wcag22: true,
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
 
   // What the agent reads, he types; the declared figures and the gap come after, on his request (modele -19).
   await page.getByLabel(T.record.handleAudience).fill("camille_cuisine");
@@ -336,6 +363,10 @@ test("an agent decides an audience request, from the creator's deposit to the da
     .fill(dayBefore(30));
   await page.getByLabel(T.record.periodEnd, { exact: true }).fill(dayBefore(2));
   await page.getByRole("button", { name: T.comparison.button }).click();
+  // the gap is a block of its own, after the typing, in the identified view (E05.5-S05, C62)
+  await expect(
+    page.locator("[data-decision-dossier] > section > div > h2").last(),
+  ).toContainText(T.sections.comparison);
   const table = main.getByRole("region", { name: T.comparison.tableLabel });
   await expect(table).toContainText(/86[\s  ]000/);
   await expect(table).toContainText(/47[\s  ]300/);
@@ -345,37 +376,56 @@ test("an agent decides an audience request, from the creator's deposit to the da
   await expect(main.getByText(T.comparison.stale)).toBeVisible();
   await page.getByLabel(T.record.followers).fill("47 300");
 
-  // Giving the request back with work typed opens a panel, by the button and by «l»: « Garder la demande »
-  // and «Échap» close it and nothing typed is lost; the request is still held (L2EU-7).
-  const release = main.getByRole("heading", { name: T.release.title });
-  await page.getByRole("button", { name: T.decision.release }).click();
+  // Giving the request back with work typed opens the pane of the column, by the button and by «l»: « Garder la
+  // main » takes the focus, it and «Échap» close it and nothing typed is lost; the request is still held (L2EU-7).
+  const D = bo.queueReview.decision;
+  const release = main.getByRole("heading", { name: D.releaseTitle });
+  await page
+    .locator("[data-decision-head]")
+    .getByRole("button", { name: new RegExp(`^${D.release}`) })
+    .click();
   await expect(release).toBeVisible();
-  await page.getByRole("button", { name: T.release.keep }).click();
+  await expect(page.getByRole("button", { name: D.releaseKeep })).toBeFocused();
+  await page.getByRole("button", { name: D.releaseKeep }).click();
   await expect(release).toHaveCount(0);
   await expect(page.getByLabel(T.record.followers)).toHaveValue("47 300");
   await page.keyboard.press("l");
   await expect(release).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(release).toHaveCount(0);
+  // the panes of the refusal and of the mark open and close in the column: the constat stays (RUJ-T2)
+  await page.keyboard.press("r");
+  const reasons = page.getByRole("form", { name: T.decision.reasonTitle });
+  await expect(reasons).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(reasons).toHaveCount(0);
+  await page.getByRole("button", { name: T.decision.reexamine }).click();
+  const mark = page.getByRole("form", { name: T.decision.reexamineTitle });
+  await mark.getByRole("button", { name: T.decision.cancel }).click();
+  await expect(mark).toHaveCount(0);
   await expect(page.getByLabel(T.record.handleAudience)).toHaveValue(
     "camille_cuisine",
   );
+  await expect(page.getByLabel(T.record.followers)).toHaveValue("47 300");
 
-  // The grant comes by its recap and never by a key alone; the expiry is announced, and what the badge does not state.
-  await expect(main.getByText(T.decision.expiryAudience)).toBeVisible();
-  await expect(main.getByText(T.decision.notAffirm)).toBeVisible();
-  // a key is never taken from someone typing (RG114): the focus leaves the field first
-  await page.getByLabel(T.record.followers).blur();
+  // The grant comes by its recap and never by a key alone; the expiry is announced there, and what the badge does
+  // not state (E05.5-CA05). A key is never taken from someone typing (RG114): the focus is outside a field.
   await page.keyboard.press("v");
   await expect(
     main.getByRole("heading", { name: T.decision.grantTitle }),
   ).toBeVisible();
+  const recap = page.locator("[data-decision-panel]");
+  await expect(recap.getByText(T.decision.expiryAudience)).toBeVisible();
+  await expect(recap.getByText(T.decision.notAffirm)).toBeVisible();
   await expect(main).toContainText(/47[\s  ]300 abonnés, 12 publications/);
   expect(await auditLinesOf(sent!.id, "verification.granted")).toHaveLength(0);
   await page.getByRole("button", { name: T.decision.grantConfirm }).click();
   await expect(
     page.getByText(T.decision.grantedNotice("Audience vérifiée", "Instagram")),
   ).toBeVisible();
+  // said in the column; nothing else is opened without a gesture (RUJ-T3)
+  await expect(page.locator("[data-decision-done]")).toBeVisible();
+  expect(calls.actions()).toEqual(["open", "compare", "grant-audience"]);
   const [granted] = await audienceRequestsOf(accountId);
   expect(granted).toMatchObject({ id: sent!.id, status: "approved" });
   const badges = await withSql(

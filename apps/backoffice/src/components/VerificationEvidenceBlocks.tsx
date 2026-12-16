@@ -1,26 +1,23 @@
 "use client";
 
-// Blocks ② and "Ce qu'il faut constater" of the decision screen of a creator's verification request
-// (docs/mvp/08 RG46, RG83, RG84, RG87; 17b §3.7; jalons/l2e/modele.md §4, §6; L2E-22): the procedure the
-// agent applies, written on the screen so that it is the same on a Monday and on a Friday, and the pieces,
-// opened one by one on request. Each opening is one nominative line of the register, and says so. The image
-// is drawn from a `blob:` URL: no link to it, no download, nothing outside the backoffice. A Storage that
-// does not answer is told with its cause, and the decision of an audience waits.
+// Blocks "Les pièces" and "Ce qu'il faut constater" of the decision screen of a creator's verification request
+// (docs/mvp/08 RG46, RG83, RG84, RG87; 17b §3.7; jalons/l2e/modele.md §4, §6; L2E-22; RUJ-08, E05.5-S03, S04): the
+// procedure the agent applies, written on the screen so that it is the same on a Monday and on a Friday (C65), and
+// the pieces, in the identified view (C62), opened one by one on request. Each opening is one nominative line of
+// the register, and says so. The image is drawn from a `blob:` URL: no link to it, no download, nothing outside
+// the backoffice. A Storage that does not answer is told with its cause, and the decision of an audience waits.
 import type {
   VerificationDossier,
   VerificationOpenResponse,
 } from "@influx/contracts/verification";
 import { messages } from "@/messages/fr";
 import { HELP_CLASSES } from "./auth-classes";
-import {
-  BLOCK_TITLE,
-  SECTION_CLASSES,
-  SECTION_TITLE,
-  SMALL_SECONDARY_CLASSES,
-} from "./bo-classes";
+import { BLOCK_TITLE, SMALL_SECONDARY_CLASSES } from "./bo-classes";
 import { ErrorNotice } from "./ErrorNotice";
+import { Section } from "./ui/Section";
 import type { PieceImage } from "./use-verification-evidence";
 import { isAudience, modeOf } from "./verification-decision-view";
+import { IdentifiedSection } from "./VerificationDossierBlocks";
 
 const t = messages.verificationReview;
 
@@ -32,13 +29,11 @@ export function ProcedureBlock({ view }: { view: VerificationOpenResponse }) {
   const audience = isAudience(view);
   const steps = audience ? t.procedure.audience : t.procedure.ownership;
   return (
-    <section
-      aria-labelledby="verification-procedure"
-      className={SECTION_CLASSES}
+    <Section
+      variant="bo"
+      title={t.sections.procedure}
+      data-review-block="procedure"
     >
-      <h2 id="verification-procedure" className={SECTION_TITLE}>
-        {t.sections.procedure}
-      </h2>
       <p className="text-sm text-text-primary">{t.procedure.admissibility}</p>
       <ol className="list-decimal pl-5 text-sm text-text-primary">
         {steps.map((step) => (
@@ -50,7 +45,7 @@ export function ProcedureBlock({ view }: { view: VerificationOpenResponse }) {
           ? t.procedure.audiencePrerequisite
           : t.procedure.ownershipNever}
       </p>
-    </section>
+    </Section>
   );
 }
 
@@ -185,13 +180,11 @@ export function EvidenceBlock({
   const evidence = view.dossier?.evidence ?? [];
   const mode = modeOf(view);
   return (
-    <section
-      aria-labelledby="verification-evidence"
-      className={SECTION_CLASSES}
+    <IdentifiedSection
+      title={t.sections.evidence}
+      block="evidence"
+      asOf={view.asOf}
     >
-      <h2 id="verification-evidence" className={SECTION_TITLE}>
-        {t.sections.evidence}
-      </h2>
       <p className={HELP_CLASSES}>{t.evidence.lead}</p>
       {evidence.length === 0 ? (
         <>
@@ -211,6 +204,6 @@ export function EvidenceBlock({
           onClose={onClose}
         />
       )}
-    </section>
+    </IdentifiedSection>
   );
 }
