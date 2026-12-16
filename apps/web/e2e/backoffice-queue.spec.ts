@@ -81,7 +81,7 @@ async function threeBrands(tag: string) {
   return { owner, holder, address: `${LIST}?owner=${owner.accountId}` };
 }
 
-test("L2C-16: the list says each entry in words, overdue first, with no coordinate, and the dashboard counts the queue", async ({
+test("L2C-16, E04.1-T04, E16.1-CA01, E16.1-CA09: the list says each entry in words, overdue first, with no coordinate, and the dashboard counts the queue", async ({
   page,
 }) => {
   const tag = runTag("q1");
@@ -173,7 +173,7 @@ test("L2C-16: the list says each entry in words, overdue first, with no coordina
   await expect(line.getByRole("link", { name })).toHaveAttribute("href", LIST);
 });
 
-test("L2C-16, RUC-T3: the filters, the origin and the country are in the address, and a link restores them (RG121)", async ({
+test("L2C-16, RUC-T3, E16.1-CA03: the filters, the origin and the country are in the address, and a link restores them (RG121)", async ({
   page,
 }) => {
   const tag = runTag("q1f");
@@ -300,7 +300,7 @@ test("L2C-16, RUC-T3: the filters, the origin and the country are in the address
   await expect(page.getByRole("table", { name: t.tableLabel })).toBeVisible();
 });
 
-test("L2C-16: ‹j›, ‹k› and ‹?› drive the list from the keyboard, and the list passes axe at 1 280 and 1 440 px", async ({
+test("L2C-16, E16.1-T04: ‹j›, ‹k› and ‹?› drive the list from the keyboard, and the list passes axe at 1 280 and 1 440 px", async ({
   page,
 }) => {
   await seedInternal(page, "agent", "Lou");
@@ -343,7 +343,7 @@ test("L2C-16: ‹j›, ‹k› and ‹?› drive the list from the keyboard, and
   }
 });
 
-test("L2C-16: a refused read, a failed read then its retry, and an empty queue each have their own state (17b §2.8, RG32)", async ({
+test("L2C-16, E16.1-T05, E16.1-CA11: a refused read, a failed read then its retry, and an empty queue each have their own state (17b §2.8, RG32)", async ({
   page,
 }) => {
   await seedInternal(page, "agent", "Lou");
@@ -457,7 +457,7 @@ function cellShadows(row: Locator): Promise<string[][]> {
   });
 }
 
-test("RUC-T3: every cell of a row opens its own entry, by one link per row that the keyboard reaches and that rings the row; rows are 36 px, no column is there to open them, and the first column stays in place when the region scrolls", async ({
+test("RUC-T3, E16.1-T07, E16.1-CA06, E16.1-CA07, E16.1-CA08: every cell of a row opens its own entry, by one link per row that the keyboard reaches and that rings the row; rows are 36 px, no column is there to open them, and the first column stays in place when the region scrolls", async ({
   page,
 }) => {
   await seedInternal(page, "agent", "Lou");
@@ -699,7 +699,7 @@ async function expectLogoDrawn(page: Page, brandName: string): Promise<void> {
     .toBeGreaterThan(0);
 }
 
-test("L2C-17, E05.1-T01, E05.1-T02, RUJ-T3: opening takes the entry, publishing needs the recap, and the next entry is offered, opened by a click alone", async ({
+test("L2C-17, E05.1-T01, E05.1-T02, RUJ-T3, E05.1-T06, E05.1-CA09: opening takes the entry, publishing needs the recap, and the next entry is offered, opened by a click alone", async ({
   page,
 }) => {
   const tag = runTag("q1p");
@@ -809,6 +809,7 @@ test("L2C-17, E05.1-T01, E05.1-T02, RUJ-T3: opening takes the entry, publishing 
   await next.hover();
   await page.waitForTimeout(300);
   expect(nextCalls.actions()).toEqual([]);
+  expect(firstCalls.openings()).toEqual([first.entryId]);
   expect((await reviewEntryFacts(second.entryId)).claimedBy).toBeNull();
   await next.click();
   await expect(page).toHaveURL(entryPage(second.entryId));
@@ -823,7 +824,7 @@ test("L2C-17, E05.1-T01, E05.1-T02, RUJ-T3: opening takes the entry, publishing 
   );
 });
 
-test("L2C-17, L2C-18, RUC-T2: a refusal names a closed reason, shows the message the brand will read, keeps what was typed, and the record of the account then shows the contact person, the profile and the decision", async ({
+test("L2C-17, L2C-18, RUC-T2, E05.1-CA17, E05.1-CA18: a refusal names a closed reason, shows the message the brand will read, keeps what was typed, and the record of the account then shows the contact person, the profile and the decision", async ({
   page,
 }) => {
   const tag = runTag("q1r");
@@ -960,7 +961,7 @@ test("L2C-17, L2C-18, RUC-T2: a refusal names a closed reason, shows the message
   await expect(page.getByText("Appelé, sans réponse.")).toHaveCount(0);
 });
 
-test("L2C-17: a colleague's entry is read, not decided, in a sentence and without an error screen; the screen passes axe", async ({
+test("L2C-17, E05.1-T08: a colleague's entry is read, not decided, in a sentence and without an error screen; the screen passes axe", async ({
   page,
 }) => {
   const tag = runTag("q1o");
@@ -1008,7 +1009,7 @@ test("L2C-17: a colleague's entry is read, not decided, in a sentence and withou
 
 // --- RUC-05: the single decision frame (C59) ----------------------------------------------------
 
-test("RUC-T5, RUC-AX, E05.1-T04: one decision frame — the head says the claim and the late deadline by a flag and words, the column holds the two issues and the keys beside the dossier and in view from 1 024 px, after it below with « Aller à la décision »", async ({
+test("RUC-T5, RUC-AX, E05.1-T04, E05.1-CA01, E05.1-CA04, E05.1-CA05, E05.1-CA14, E05.1-CA23: one decision frame — the head says the claim and the late deadline by a flag and words, the column holds the two issues and the keys beside the dossier and in view from 1 024 px, after it below with « Aller à la décision »", async ({
   page,
 }) => {
   const tag = runTag("q1f");
@@ -1352,7 +1353,7 @@ test("RUC-T5, U-J2, RUC-AX: at 1 024 × 600, with its expiry and the refusal ope
   });
 });
 
-test("L2C-17, RUJ-T3: a profile that changed after the reading refuses the decision, rereads the entry and keeps the typed text; the claim can be extended; one opening per gesture, the token of the version shown, a release at once", async ({
+test("L2C-17, RUJ-T3, E05.1-CA02: a profile that changed after the reading refuses the decision, rereads the entry and keeps the typed text; the claim can be extended; one opening per gesture, the token of the version shown, a release at once", async ({
   page,
 }) => {
   const tag = runTag("q1s");

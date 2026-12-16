@@ -190,7 +190,7 @@ const failed = (code: string, issues: string[] = []): Failed => ({
   issues,
 });
 
-describe("the mode and the line of facts (17b §2.4; E05.1-S05)", () => {
+describe("E05.1-T03: the mode and the line of facts (17b §2.4; E05.1-S05)", () => {
   it("decides when the claim is the caller's and a token came back", () => {
     expect(modeOf(view())).toBe("deciding");
     expect(modeOf(view({ outcome: "held" }))).toBe("deciding");
@@ -263,7 +263,7 @@ describe("the delay of the claim (15 C3, file.md A9)", () => {
   });
 });
 
-describe("the refusal and its message (06 RG66, 15 C6, RG116)", () => {
+describe("E05.1-T07: the refusal and its message (06 RG66, 15 C6, RG116)", () => {
   it("refuses a refusal without a reason of the list, with the sentence", () => {
     const none = rejectCheck(EMPTY_DRAFT, REASONS, TOKEN);
     expect(none).toEqual({
@@ -354,7 +354,7 @@ describe("the refusal and its message (06 RG66, 15 C6, RG116)", () => {
     });
   });
 
-  it("shows what the brand will read: the sentence of the reason, the agent's text for « Autre », what to do", () => {
+  it("E05.1-CA18: shows what the brand will read: the sentence of the reason, the agent's text for « Autre », what to do", () => {
     const other = REASONS[1];
     if (other === undefined) throw new Error("fixture");
     expect(
@@ -475,7 +475,7 @@ describe("the keyboard (15 RG114, RG115, RG116)", () => {
       ...extra,
     });
 
-  it("maps v, r, l and ? to the gestures that open a panel or give the entry back, never to a decision", () => {
+  it("E05.1-CA16: maps v, r, l and ? to the gestures that open a panel or give the entry back, never to a decision", () => {
     expect(key("v")).toBe("publish");
     expect(key("r")).toBe("reject");
     expect(key("l")).toBe("release");
@@ -483,7 +483,7 @@ describe("the keyboard (15 RG114, RG115, RG116)", () => {
     expect(key("x")).toBeNull();
   });
 
-  it("leaves the letters to a field, but Échap works inside one: it closes the panel and loses nothing", () => {
+  it("E05.1-CA17: leaves the letters to a field, but Échap works inside one: it closes the panel and loses nothing", () => {
     const field = { tagName: "TEXTAREA", isContentEditable: false };
     expect(key("r", field)).toBeNull();
     expect(key("Escape", field)).toBe("escape");
@@ -699,7 +699,7 @@ describe("what the agent reads (06 RG9, RG19; L2BS-1)", () => {
 
 // RUJ-05 (E05.1-T03, T07; proto-bo-decision.html; jalons/ruj/modele-po.md §3, §4, §6): the head, « À savoir »,
 // « À contrôler », the conditions, the account, the contact and the events, worded from what the opening serves.
-describe("RUJ-05 the decision on a brand profile, block by block", () => {
+describe("E05.1-T03, E05.1-T07, RUJ-05 the decision on a brand profile, block by block", () => {
   const REVISED: OpenEntryResponse["revisions"] = [
     {
       id: ME,
@@ -717,7 +717,7 @@ describe("RUJ-05 the decision on a brand profile, block by block", () => {
     },
   ];
 
-  it("writes the facts of the head: the kind, the filing, the deadline, the lateness once and who holds it", () => {
+  it("E05.1-CA04: writes the facts of the head: the kind, the filing, the deadline, the lateness once and who holds it", () => {
     const facts = headFacts(view()).map((fact) => fact.text);
     expect(facts[0]).toBe(t.head.kinds.submission);
     expect(facts[1]).toMatch(/^· déposée le \d{2}\/\d{2} à /);
@@ -745,14 +745,14 @@ describe("RUJ-05 the decision on a brand profile, block by block", () => {
     expect(closed.some((fact) => fact.text.includes("échéance"))).toBe(false);
   });
 
-  it("says a first submission, or the fields a revision changes joined by « et »", () => {
+  it("E05.1-CA06: says a first submission, or the fields a revision changes joined by « et »", () => {
     expect(knowBlock(view()).kind).toBe(t.know.submission);
     expect(knowBlock(view({ revisions: REVISED })).kind).toBe(
       t.know.revision(2, "l’accroche et le site web"),
     );
   });
 
-  it("checks the name, the logo, the presentation and the sector, with the questions served only, never « Autre »", () => {
+  it("E05.1-CA07: checks the name, the logo, the presentation and the sector, with the questions served only, never « Autre »", () => {
     const rows = checkRows(view(), null);
     expect(rows.map((row) => row.field)).toEqual([
       "advertiser.brand_name",
@@ -774,7 +774,7 @@ describe("RUJ-05 the decision on a brand profile, block by block", () => {
     expect(questionsOf("advertiser.contact_role", REASONS)).toEqual([]);
   });
 
-  it("adds a revised tagline and website among the checks, the website internal and out of the conditions", () => {
+  it("E05.1-CA10: adds a revised tagline and website among the checks, the website internal and out of the conditions", () => {
     const rows = checkRows(view({ revisions: REVISED }), null);
     const tagline = rows.find((row) => row.field === "advertiser.tagline");
     expect(tagline).toMatchObject({
@@ -796,7 +796,7 @@ describe("RUJ-05 the decision on a brand profile, block by block", () => {
     ).toEqual(["companySize"]);
   });
 
-  it("names what is not filled on one line, and keeps the website internal among the conditions", () => {
+  it("E05.1-CA11: names what is not filled on one line, and keeps the website internal among the conditions", () => {
     const { props, unset } = conditionsBlock(view(), null);
     expect(props.map((prop) => [prop.key, prop.internal])).toEqual([
       ["companySize", false],
@@ -809,7 +809,7 @@ describe("RUJ-05 the decision on a brand profile, block by block", () => {
     );
   });
 
-  it("writes the account on one line, the contact lines served only, and the events oldest first", () => {
+  it("E05.1-CA13: writes the account on one line, the contact lines served only, and the events oldest first", () => {
     const line = accountLine(view());
     expect(line).toContain(t.account.completeness(80));
     expect(line).toContain("fonction de l’interlocuteur : ");

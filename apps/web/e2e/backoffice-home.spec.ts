@@ -199,7 +199,7 @@ function region(page: Page, name: string) {
   return page.getByRole("region", { name, exact: true });
 }
 
-test("E04.1-T06: in the morning, what to handle now, then the files, the alerts and the day, each figure as served", async ({
+test("E04.1-T06, E04.1-CA13, E04.1-CA14, E04.1-CA16, E04.1-CA19: in the morning, what to handle now, then the files, the alerts and the day, each figure as served", async ({
   page,
 }) => {
   await openDashboard(page, morning());
@@ -339,7 +339,7 @@ test("E04.1-T06: « Actualiser » reads every block again, lights what changed a
   await expect(page.locator("main")).toContainText(t.signups(12, 4, 8));
 });
 
-test("E04.1-T06, T08: the calm state says so in words and passes axe (WCAG 2.2 AA), as the morning does, at 1024 and 1440 px", async ({
+test("E04.1-T06, T08, E04.1-CA13: the calm state says so in words and passes axe (WCAG 2.2 AA), as the morning does, at 1024 and 1440 px", async ({
   page,
 }) => {
   const answers: Answers = {

@@ -64,8 +64,8 @@ function viewOf(
 
 const logo = new Blob(["x"], { type: "image/webp" });
 
-describe("the submitted version of a brand page (E05b.2)", () => {
-  it("answers with the preview, the submitted domain and the logo, never a contact nor the token", () => {
+describe("the submitted version of a brand page (E05b.2, E05b.2-T02)", () => {
+  it("E05b.2-CA05: answers with the preview, the submitted domain and the logo, never a contact nor the token", () => {
     const answer = previewAnswerOf(viewOf(), logo);
     expect(Object.keys(answer).sort()).toEqual([
       "asOf",
@@ -126,7 +126,7 @@ describe("the submitted version of a brand page (E05b.2)", () => {
     stop();
   });
 
-  it("writes the page of a creator, the website marked internal and alone to be", () => {
+  it("E05b.2-CA02: writes the page of a creator, the website marked internal and alone to be", () => {
     const page = submittedPageOf(PREVIEW, "live.example");
     expect(page.meta).toBe("Sport et loisirs · Belgique");
     expect(

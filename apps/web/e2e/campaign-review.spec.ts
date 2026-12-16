@@ -63,7 +63,7 @@ function entryAddress(entryId: string): string {
   return `${BACKOFFICE_ORIGIN}/files/campagnes/${entryId}`;
 }
 
-test("E05.3-T01, RUJ-T2, RUJ-T3: an agent reads the campaigns to validate, opens one, reads the brief whole and its alert, demands a responsible, then publishes it, the recap first (09 RG5, RG6, RG21 à RG23, RG87; 15 C1 à C8)", async ({
+test("E05.3-T01, RUJ-T2, RUJ-T3, E16.1-T06, E16.1-CA01, E05.3-CA01, E05.3-CA02: an agent reads the campaigns to validate, opens one, reads the brief whole and its alert, demands a responsible, then publishes it, the recap first (09 RG5, RG6, RG21 à RG23, RG87; 15 C1 à C8)", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -194,6 +194,7 @@ test("E05.3-T01, RUJ-T2, RUJ-T3: an agent reads the campaigns to validate, opens
   // said in the column; nothing else is opened without a gesture (RUJ-T3)
   await expect(page.locator("[data-decision-done]")).toBeVisible();
   expect(calls.actions()).toEqual(["open", "publish"]);
+  expect(calls.openings()).toEqual([campaign.entryId]);
   const decided = await campaignDecisionOf(campaign.campaignId);
   expect(decided.status).toBe("published");
   expect(decided.ownerAgentId).toBe(owner.accountId);
@@ -374,7 +375,7 @@ test("a second opinion on a sensitive campaign is facultative: asked, the entry 
   ]);
 });
 
-test("a brand suspended while its campaign waits blocks the publication with its banner and leaves the refusal: a reason of the closed list, the sentence the brand will read (09 RG89 à RG92; 17b §3.8)", async ({
+test("E05.3-CA02: a brand suspended while its campaign waits blocks the publication with its banner and leaves the refusal: a reason of the closed list, the sentence the brand will read (09 RG89 à RG92; 17b §3.8)", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });

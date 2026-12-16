@@ -47,6 +47,52 @@ touchées ; dépassement = arrêt et accord écrit du fondateur **avant** le com
 | 10 | 0 | | |
 | **Total** | **+20 s** | | |
 
+### `CA` restés non nommés (fix-4, repris par la clôture)
+
+Règle : un `CA` n'est nommé que si les tests qui le citent le prouvent entier. Sur 113 `CA`, avant : 6 en CI, 47 sur les
+seuls couples visuels, 60 nulle part (le testeur comptait `CA08` d'`E04.1`, écrit en plage). Après : **78 en CI, 3 sur le
+seul visuel** (`E04.1-CA15`, `E05.1-CA03` et `CA12`), **32 non nommés** :
+
+| Écran | `CA` | Raison |
+|---|---|---|
+| `E04.1` | 03 | ordre des bandeaux sous la barre 1 non asserté |
+| | 04 | initiale non servie ; absence d'adresse non assertée |
+| | 12 | absence de rafraîchissement automatique assertée pour la seule lecture de la vue d'ensemble |
+| | 18 | clic seul, pas le clavier ; repli par défaut hors CI ; « aucun compte nommé sans droit » non asserté |
+| | 22 | absence d'action et de montant sur l'accueil non assertée |
+| `E16.1` | 04 | message de période inversée non testé sur les files |
+| | 10 | retour du navigateur non testé |
+| | 12 | raccourcis assertés sur la file 1 seule, `Entrée` pas du tout |
+| | 13 | critère documentaire, sans test |
+| `E16.2` | 02 | ligne des échecs et son lien non assertés (écran `E21` non construit) |
+| | 09 | états du §5 non tous testés |
+| | 10 | axe à 768, 1024 et 1440, pas à 1280 (`DS-12a`) |
+| `E05.1` | 15 | mise à jour du compteur et « jamais envoyé à la marque » non assertées |
+| | 19 | annonce et « aucun appel » non assertés |
+| | 20 | annonce et « la plus urgente non verrouillée » non assertées |
+| | 21 | états du §5 non tous testés (dernière entrée, logo en échec, hors ligne) |
+| | 22 | absence de montant à l'écran non assertée |
+| `E05.2` | 03 | que le bloc des lignes marquées soit le cadre identifié n'est pas asserté |
+| | 04 | une ligne de journal par geste non assertée par les tests d'écran |
+| `E05.3` | 04 | style « secondaire » du second avis non asserté (le responsable requis est prouvé) |
+| `E05.4` | 02 | lecture réservée au détenteur non testée (la lecture à la demande l'est) |
+| `E05.5` | 03 | une seule pièce dans les tests : l'échec de l'une sans bloquer les autres n'est pas prouvé |
+| `E05.6` | 03 | **écart** : la spec dit quatre motifs de réexamen, l'écran en propose 2 sur 4 à une marque ; libellé à corriger |
+| `E05.7` | 02 | message d'origine affiché tel qu'envoyé non asserté |
+| | 03 | pièces réservées à l'audience refusée et au détenteur non assertées |
+| `E05.8` | 02 | service au seul détenteur non testé |
+| `E05.9` | 01 | absence de levée de verrou non assertée pour l'administrateur (cf. RUJT-3) |
+| | 02 | absence de lien actif non assertée |
+| | 03 | absence de seconde émission et de « Proposer » non assertée |
+| `E19.1` | 07 | écrans d'erreur non testés à 375 px (`DS-11` couvre connexion, activation, 404, déconnexion) |
+| | 08 | absence d'erreur d'hydratation et de clignotement non assertée |
+| | 09 | axe non lancé à 844 × 390 (RUJT-8) |
+
+Clauses tenues hors des titres retouchés (`apps/api` inchangé) : `RG36` de `E04.1-CA14` par le test base `RUD-T01.1` ;
+journal d'`E16.2-CA03` par `t14-backoffice-accounts-route` ; journal d'`E05.1-CA09` par `apps/api`. Identifiants T en
+partie prouvés : `E05.1-T06` (échec de logo toléré non asserté), `RUJ-T7` (gabarit unique de liste non asserté),
+`E16.1-T07` (couples visuels sans 768).
+
 ## Critère de fin
 - [ ] **Neuf files traitées de bout en bout dans le cadre unique** (critère de `lot3bis-plan.md`) : RUJ-T7, les specs de
   file, parcours `staging` de F1.

@@ -258,7 +258,7 @@ describe("L3C-08 queue 7, the list: the words of a line (17b §2.7 line 6, 09 RG
 });
 
 describe("L3C-08 queue 7, the campaign as the agent reads it (09 blocks 1 to 7; D78)", () => {
-  it("reads the budget by the label of its band alone: no bound, no currency, no amount, a key unknown said", () => {
+  it("E05.3-CA03: reads the budget by the label of its band alone: no bound, no currency, no amount, a key unknown said", () => {
     expect(budgetWords("price_band.100_250")).toBe("100 à 250");
     expect(budgetWords("price_band.50000_plus")).toBe("50 000 et plus");
     expect(budgetWords("price_band.7_8")).toBe(t.unknownBand);
@@ -294,7 +294,7 @@ describe("L3C-08 queue 7, the campaign as the agent reads it (09 blocks 1 to 7; 
     expect(factOf(brandFacts(bare), "brandName")).toBe(t.unset);
   });
 
-  it("writes the campaign in the order of the form, the texts keeping their line breaks and the sensitive sector said", () => {
+  it("E05.3-CA01: writes the campaign in the order of the form, the texts keeping their line breaks and the sensitive sector said", () => {
     const facts = campaignFacts(view());
     expect(facts.map((fact) => fact.key)).toEqual([
       "category",
@@ -431,7 +431,7 @@ describe("L3C-08 queue 7, the enhanced review decided by one person, a second op
     expect(reviewBanner(view(), "deciding")).toBeNull();
   });
 
-  it("lets a sensitive entry be decided alone: one person, the second opinion facultative, no blocking phase", () => {
+  it("E05.3-CA02: lets a sensitive entry be decided alone: one person, the second opinion facultative, no blocking phase", () => {
     const alone = view({}, sensitive);
     expect(reviewBanner(alone, "deciding")?.lines).toEqual([
       t.enhanced.title,

@@ -237,7 +237,7 @@ describe("17b §2.2: the durations, the counters and the empty state", () => {
     expect(durationWords(-5)).toBe("0 min");
   });
 
-  it("gives the summary line: volume, age of the oldest, overdue, unclaimed and the delays, from the database instant (E16.1-S03)", () => {
+  it("E16.1-CA02: gives the summary line: volume, age of the oldest, overdue, unclaimed and the delays, from the database instant (E16.1-S03)", () => {
     expect(summaryOf(COUNTERS, AS_OF)).toEqual({
       pending: 7,
       oldest: "2 h 10",
@@ -265,7 +265,7 @@ describe("17b §2.2: the durations, the counters and the empty state", () => {
     });
   });
 
-  it("says the count over the table with the page and the filters, then the sort (E16.1-S10)", () => {
+  it("E16.1-CA05: says the count over the table with the page and the filters, then the sort (E16.1-S10)", () => {
     const sorted = "triées par échéance, la plus proche d’abord";
     expect(countLine(6, { filtered: false, partial: false })).toBe(
       `6 entrées · ${sorted}`,
@@ -607,7 +607,7 @@ describe("RUC-T3: the dense table (C58)", () => {
   });
 });
 
-describe("RUC-T3, E16.1-T03: the filters of a queue (C30, 15 RG33)", () => {
+describe("RUC-T3, E16.1-T03, E16.1-CA03: the filters of a queue (C30, 15 RG33)", () => {
   const t = messages.queueList;
   const bar = (
     filters: Record<string, string>,
@@ -708,7 +708,7 @@ describe("RUC-T3: the foot of a list (C32) and the bar of a mass action (C63)", 
       }),
     );
 
-  it("says « Page n » in a group that is no nav, never « n/m » without a served total and never « charger plus »; without a neighbour, the line alone when a total is given, else nothing", () => {
+  it("E16.1-CA05: says « Page n » in a group that is no nav, never « n/m » without a served total and never « charger plus »; without a neighbour, the line alone when a total is given, else nothing", () => {
     const next = pager({ hasNext: true });
     expect(next).toMatch(/role="group" aria-label="Pages de la file"/);
     expect(next).not.toContain("<nav");

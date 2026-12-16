@@ -73,7 +73,7 @@ const shellSource = readFileSync(
   "utf8",
 );
 
-describe("TN5: the sub-entries of the active entry, in the one <nav> of the rail", () => {
+describe("TN5, E04.1-T02: the sub-entries of the active entry, in the one <nav> of the rail", () => {
   it("leaves the shell without section links nor a <nav> of its own: BoNav draws the only one", () => {
     expect(shellSource).not.toContain("SectionLinks");
     expect(shellSource).not.toContain("sectionLinkClasses");
@@ -170,7 +170,7 @@ describe("TN5: the sub-entries of the active entry, in the one <nav> of the rail
     }
   });
 
-  it("gives an agent no Administration, nor any of its screens (CA63)", () => {
+  it("gives an agent no Administration, nor any of its screens (CA63, E04.1-CA09)", () => {
     const markup = render("agent", "/inscrits");
     for (const adminOnly of [
       messages.nav.admin,
@@ -214,7 +214,7 @@ describe("RUC-T4: the figures, the surtitles and the breadcrumb as drawn (E04.1-
   const linkOf = (markup: string, href: string) =>
     new RegExp(`<a href="${href}"[^>]*>(.*?)</a>`).exec(markup)?.[1] ?? "";
 
-  it("writes the total and the late ones on the line of Files, a flag and read words in the red of lateness, an empty queue a check and « vide »; nothing without counters", () => {
+  it("E04.1-CA06, E04.1-CA07: writes the total and the late ones on the line of Files, a flag and read words in the red of lateness, an empty queue a check and « vide »; nothing without counters", () => {
     const markup = render("agent", "/files/profils-marque", counters);
     const line = linkOf(markup, "/files/profils-marque");
     expect(words(line)).toBe(
@@ -253,7 +253,7 @@ describe("RUC-T4: the figures, the surtitles and the breadcrumb as drawn (E04.1-
     ).not.toContain("text-bo-sla-overdue-text");
   });
 
-  it("names each list of queues by a surtitle that is no link, button nor heading, read but unseen under lg; still one <nav> and one aria-current", () => {
+  it("E04.1-CA08: names each list of queues by a surtitle that is no link, button nor heading, read but unseen under lg; still one <nav> and one aria-current", () => {
     const markup = render("admin", "/files/visuels");
     for (const [group, label] of Object.entries(messages.shell.navGroups)) {
       const id = `bo-nav-group-${group}`;

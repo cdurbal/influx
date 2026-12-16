@@ -73,7 +73,7 @@ function failed(
   return { kind: "failed", code, issues };
 }
 
-describe("L2F-19 claimed entry: the mode and the line of facts", () => {
+describe("E05.8-T02, L2F-19 claimed entry: the mode and the line of facts", () => {
   it("decides only with a live claim and a token, reads otherwise, and closes with the state", () => {
     expect(claimedModeOf(view({}))).toBe("deciding");
     expect(claimedModeOf(view({ outcome: "held" }))).toBe("deciding");
@@ -85,7 +85,7 @@ describe("L2F-19 claimed entry: the mode and the line of facts", () => {
     expect(claimedModeOf(view({ outcome: "closed" }))).toBe("closed");
   });
 
-  it("says the caller is the decider when nobody holds a read-only contest, and names a colleague who does (I14)", () => {
+  it("E05.7-CA01: says the caller is the decider when nobody holds a read-only contest, and names a colleague who does (I14)", () => {
     const decider = view({
       outcome: "read_only",
       token: null,
@@ -298,7 +298,7 @@ describe("RUC-T5 the single decision frame and the checks", () => {
       }),
     );
 
-  it("draws the head first: the h1 with its mark hidden and said and its actions on the same row, the late deadline by a flag and words, the logged line; then the column before the dossier and no link; and the three screens draw it", () => {
+  it("E05.1-CA23: draws the head first: the h1 with its mark hidden and said and its actions on the same row, the late deadline by a flag and words, the logged line; then the column before the dossier and no link; and the three screens draw it", () => {
     const html = frame();
     const order = [
       // RUJ-05 (E05.1-S01): the actions share the row of the h1, before the facts
@@ -348,7 +348,7 @@ describe("RUC-T5 the single decision frame and the checks", () => {
     }
   });
 
-  it("gives « Aller à la décision » if and only if the column carries the issues: the link leads to the column, which takes the focus and follows the dossier", () => {
+  it("E05.1-CA05: gives « Aller à la décision » if and only if the column carries the issues: the link leads to the column, which takes the focus and follows the dossier", () => {
     const html = frame({ skipLabel: "Aller à la décision" });
     expect(html).toMatch(
       /<a href="#decision-panel" class="[^"]*lg:hidden[^"]*">Aller à la décision<\/a>/,
@@ -397,7 +397,7 @@ describe("RUC-T5 the single decision frame and the checks", () => {
     );
   });
 
-  it("writes each check as label, value and questions; a changed value carries its badge and its former value struck through after its word; without an item it draws nothing", () => {
+  it("E05.1-CA10: writes each check as label, value and questions; a changed value carries its badge and its former value struck through after its word; without an item it draws nothing", () => {
     const labels = {
       changed: "Modifié",
       before: "Avant :",

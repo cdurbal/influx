@@ -321,7 +321,7 @@ describe("TN3: the screens of an entry as its sub-entries in the rail (D74)", ()
 });
 
 describe("RUC-T4, E04.1-T01: the breadcrumb, `g` then a letter, the surtitles and the figures of the shell (17b §1.7, D109)", () => {
-  it("gives every screen but the dashboard « entry › screen », the screen a link from its records only; none on a screen the role does not see (E04.1-CA11, CA63)", () => {
+  it("gives every screen but the dashboard « entry › screen », the screen a link from its records only; none on a screen the role does not see (E04.1-CA11, E16.1-CA01, CA63)", () => {
     const admin = navItemsOf("admin");
     expect(crumbsOf("/accueil", admin)).toEqual([]);
     expect(crumbsOf("/absente", admin)).toEqual([]);
@@ -344,7 +344,7 @@ describe("RUC-T4, E04.1-T01: the breadcrumb, `g` then a letter, the surtitles an
     expect(crumbsOf("/double-validation", navItemsOf("agent"))).toEqual([]);
   });
 
-  it("writes « Files › Échecs de synchronisation » on the filtered list, and the text a page gives itself as a third step (D109)", () => {
+  it("writes « Files › Échecs de synchronisation » on the filtered list, and the text a page gives itself as a third step (D109, E05.1-CA01)", () => {
     const admin = navItemsOf("admin");
     expect(
       crumbsOf("/inscrits", admin, { search: "syncState=failed" }),
@@ -441,7 +441,7 @@ describe("RUC-T4, E04.1-T01: the breadcrumb, `g` then a letter, the surtitles an
     expect(subGroupsOf([])).toEqual([]);
   });
 
-  it("reads the figures of the rail from the overview: the served total for « Files », the failures of Brevo and Apollo together, no actions for an agent (RUD-01, 05 RG100)", () => {
+  it("E04.1-CA06: reads the figures of the rail from the overview: the served total for « Files », the failures of Brevo and Apollo together, no actions for an agent (RUD-01, 05 RG100)", () => {
     const overview: QueueOverviewResponse = {
       asOf: "2026-12-14T09:41:00.000Z",
       queues: OVERVIEW_QUEUE_CODES.map((queue, at) => ({

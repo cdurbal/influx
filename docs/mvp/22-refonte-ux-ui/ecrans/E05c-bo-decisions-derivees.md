@@ -137,7 +137,7 @@ Aucune maquette, donc aucun texte nouveau validé. Tout libellé reste celui de 
 - **E05.4-CA01** Cadre de E05.1.
 - **E05.4-CA02** Image lisible du seul titulaire, à sa demande.
 - **E05.4-CA03** Grille entière lisible à côté de l'image à 1440.
-- **E05.4-CA04** Approuver est possible après affichage seulement, comme aujourd'hui (`shown`).
+- **E05.4-CA04** Approuver reste possible sans affichage : le récapitulatif dit que le visuel n'a pas été affiché, sans bloquer (L2GU-21).
 - **E05.5-CA01** Cadre de E05.1 ; attributs `data-*` conservés.
 - **E05.5-CA02** Aucun code, aucun chiffre pré-rempli.
 - **E05.5-CA03** Chaque ouverture de pièce est journalisée ; l'échec d'une pièce ne bloque pas les autres.

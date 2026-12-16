@@ -46,7 +46,7 @@ function status(changes: Partial<SyncStatus> = {}): SyncStatus {
   };
 }
 
-describe("E16.2-T03: the filters of the address bar (05 RG97, RG121)", () => {
+describe("E16.2-T03, E16.2-CA04: the filters of the address bar (05 RG97, RG121)", () => {
   it("keeps the codes the bar offers and the two days of the period, and drops anything else", () => {
     expect(
       accountFiltersOf(
@@ -102,7 +102,7 @@ describe("E16.2-T03: the filters of the address bar (05 RG97, RG121)", () => {
   });
 });
 
-describe("E16.2-T01, RUJ-T6: the cells (E16.2-S07 to S11)", () => {
+describe("E16.2-T01, RUJ-T6, E16.2-CA07, E16.2-CA08: the cells (E16.2-S07 to S11)", () => {
   const row = (
     changes: Partial<Pick<AccountRow, "publicName" | "status">> = {},
   ) => ({ publicName: "Maison Azur", status: "active" as const, ...changes });
@@ -204,7 +204,7 @@ describe("E16.2-T01, RUJ-T6: the cells (E16.2-S07 to S11)", () => {
   });
 });
 
-describe("E16.2-T03, RUJ-T6: the line over the table (E16.2-S06, E16-Q15)", () => {
+describe("E16.2-T03, RUJ-T6, E16.2-CA05: the line over the table (E16.2-S06, E16-Q15)", () => {
   it("counts the list when it is on one page, and says the order", () => {
     expect(
       countLineOf({ count: 20, whole: true, filtered: false, search: "none" }),
@@ -304,7 +304,7 @@ describe("E16.2-T03, RUJ-T6: the bar and the search (E16.2-S03 to S05; J8S-7)", 
   });
 });
 
-describe("RUJ-T6: no address in the screen's sources (D93)", () => {
+describe("RUJ-T6, E16.2-CA06: no address in the screen's sources (D93)", () => {
   it("draws no e-mail field of the row: the cells are the public name, the role, the place, the consent, the two states, the owner and the day", () => {
     const source = readFileSync(
       new URL("../src/components/AccountsScreen.tsx", import.meta.url),

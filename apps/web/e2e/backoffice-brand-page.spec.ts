@@ -30,7 +30,7 @@ test.afterAll(async () => {
   await retireInternals();
 });
 
-test("E05.1-T05, E05b.2-T01, RUJ-T3: the submitted version opens in a tab of its own, from the entry already open, and neither claims nor reads", async ({
+test("E05.1-T05, E05b.2-T01, RUJ-T3, E05.1-CA08, E05b.2-CA01, E05b.2-CA02, E05b.2-CA03, E05b.2-CA04, E05b.2-CA05: the submitted version opens in a tab of its own, from the entry already open, and neither claims nor reads", async ({
   page,
   context,
 }) => {

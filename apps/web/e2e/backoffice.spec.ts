@@ -198,7 +198,7 @@ function localDay(daysAgo: number): string {
   return `${day.getFullYear()}-${month}-${String(day.getDate()).padStart(2, "0")}`;
 }
 
-test("CA56, E16.2-T01, RUJ-T6: ten sign-ups of the day, each with role, status, country, language, consent, Brevo and Apollo in the eight columns of the mockup, no address, no export", async ({
+test("CA56, E16.2-T01, RUJ-T6, E16.2-CA01, E16.2-CA06: ten sign-ups of the day, each with role, status, country, language, consent, Brevo and Apollo in the eight columns of the mockup, no address, no export", async ({
   page,
 }) => {
   const tag = runTag("ca56");
@@ -261,7 +261,7 @@ test("CA56, E16.2-T01, RUJ-T6: ten sign-ups of the day, each with role, status, 
   await expect(page.getByRole("button", { name: /export/i })).toHaveCount(0);
 });
 
-test("CA57 to CA60, E16.2-T02: in the provisional view of the failures, the cause in clear, a unit replay, a batch replay; in the list, no box and no replay, and a normal case says why", async ({
+test("CA57 to CA60, E16.2-T02, E16.2-CA08: in the provisional view of the failures, the cause in clear, a unit replay, a batch replay; in the list, no box and no replay, and a normal case says why", async ({
   page,
 }) => {
   const tag = runTag("lot");
@@ -526,7 +526,7 @@ test("CA63: an agent sees no Apollo setting, is refused on its address, and the 
     .toContain("leads.read_apollo_settings");
 });
 
-test("RUJ-T5, E04.1-T10: what the dashboard holds for the admins is neither shown nor read for an agent; « Ce n’était pas moi » says its steps and calls nothing", async ({
+test("RUJ-T5, E04.1-T10, E04.1-CA09, E04.1-CA20: what the dashboard holds for the admins is neither shown nor read for an agent; « Ce n’était pas moi » says its steps and calls nothing", async ({
   page,
   browser,
 }) => {
@@ -917,7 +917,7 @@ test("PD1 to PD7: a single admin confirms alone, after 60 s and in writing, unde
   }
 });
 
-test("J8T-7, E16.2-T03, RUJ-T6: the exact search finds one address, the period filters narrow the list; no term in the address bar, in the line of the count nor beside a name", async ({
+test("J8T-7, E16.2-T03, RUJ-T6, E16.2-CA03: the exact search finds one address, the period filters narrow the list; no term in the address bar, in the line of the count nor beside a name", async ({
   page,
 }) => {
   const tag = runTag("j8t7");
@@ -1147,7 +1147,7 @@ const FILES_LINES = [
   m.nav.syncFailures,
 ].map(railLine);
 
-test("TD6.1: one main navigation, no admin entry for an agent, the skip link first, the focus on the h1 after a navigation", async ({
+test("TD6.1, E04.1-T03, E04.1-CA02, E04.1-CA06: one main navigation, no admin entry for an agent, the skip link first, the focus on the h1 after a navigation", async ({
   page,
 }) => {
   expect([MD, LG, MIN_HEIGHT].every(Number.isFinite)).toBe(true);
@@ -1285,7 +1285,7 @@ test("L2C-17, RUJ-T3: an admin lifts a colleague's claim with a typed reason and
   });
 });
 
-test("TD6.2, RUC-T8, RUC-AX, E19.1-T01, E19.1-T02, E19.1-T06 (RU-20, E19.1): the rail from lg, the compact list from md, the workstation screen below md or below 500 px high; arriving there opens nothing; a page that holds a claim or a typing stays mounted, hidden, and comes back as it was; any other is unmounted, and none reached while small is mounted", async ({
+test("TD6.2, RUC-T8, RUC-AX, E19.1-T01, E19.1-T02, E19.1-T06 (RU-20, E19.1), E19.1-CA01, E19.1-CA02, E19.1-CA03, E19.1-CA04, E19.1-CA05: the rail from lg, the compact list from md, the workstation screen below md or below 500 px high; arriving there opens nothing; a page that holds a claim or a typing stays mounted, hidden, and comes back as it was; any other is unmounted, and none reached while small is mounted", async ({
   page,
 }) => {
   await seedInternal(page, "admin", "Rémi");
@@ -1585,7 +1585,7 @@ test("TN8: two screens with a sub-menu pass axe (WCAG 2.1 and 2.2 AA) at the fiv
   }
 });
 
-test("RUC-T4, RUC-AN2: the shell at 1 440 px measures as drawn (E04.1-CA01), writes its environment, its breadcrumb and one aria-current; `g` then a letter reaches an entry, never from a field nor behind the list of the shortcuts, which `?` and the button open and which gives the focus back", async ({
+test("RUC-T4, RUC-AN2: the shell at 1 440 px measures as drawn (E04.1-CA01, E04.1-CA10), writes its environment, its breadcrumb and one aria-current; `g` then a letter reaches an entry, never from a field nor behind the list of the shortcuts, which `?` and the button open and which gives the focus back", async ({
   page,
 }) => {
   await seedInternal(page, "admin", "Ada");
@@ -1853,7 +1853,7 @@ test("TD6.3: the banners are read again at each client navigation; the environme
   }
 });
 
-test("TD6.4, E19.1-T03: without a session a click goes to sign-in; after sign-out, the signed-out screen, its h1 focused, no navigation", async ({
+test("TD6.4, E19.1-T03, E04.1-CA02, E19.1-CA04: without a session a click goes to sign-in; after sign-out, the signed-out screen, its h1 focused, no navigation", async ({
   page,
 }) => {
   await seedInternal(page, "agent", "Jade");

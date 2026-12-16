@@ -204,7 +204,7 @@ describe("L2E-23: the screen of a brand is its own (06 RG61)", () => {
   });
 });
 
-describe("L2E-23: what the agent types is checked in the order of the screen, and the register is chosen, never typed (06 RG52, D79 (12))", () => {
+describe("E05.6-T02, E05.6-CA02: L2E-23: what the agent types is checked in the order of the screen, and the register is chosen, never typed (06 RG52, D79 (12))", () => {
   it("asks the domain, then the way the code is published, then the code, then the register, each in its own words", () => {
     expect(brandGrantCheck(EMPTY_DRAFT, TOKEN, SOURCES)).toEqual({
       ok: false,

@@ -42,7 +42,7 @@ test.afterAll(async () => {
 // case, in French only (the backoffice has no English before D36). Requests owned by a colleague, so that
 // the journey reads them alone by `?owner=`; they are cancelled afterwards, as no journey decides one.
 
-test("an agent reads queue 4 as two lists, creators then brands: the overdue ones apart, the lock named, the states told (08 RG61 à RG66, RG98, CA42 à CA44)", async ({
+test("E16.1-T06, E16.1-CA01, E16.1-CA09: an agent reads queue 4 as two lists, creators then brands: the overdue ones apart, the lock named, the states told (08 RG61 à RG66, RG98, CA42 à CA44)", async ({
   page,
 }) => {
   const tag = runTag("vq");
@@ -220,7 +220,7 @@ test("an agent reads queue 4 as two lists, creators then brands: the overdue one
   await expect(page.getByText(bo.queueList.error)).toHaveCount(0);
 });
 
-test("an agent decides an audience request, from the creator's deposit to the dated badge: the piece opened and logged, nothing pre-filled, the gap only after the typing, a Storage that fails blocks the grant (08 RG43 à RG55, RG83, RG84, CA25, CA27, modele -19)", async ({
+test("E05.5-T01, E05.5-CA01, E05.5-CA02, E05.5-CA04: an agent decides an audience request, from the creator's deposit to the dated badge: the piece opened and logged, nothing pre-filled, the gap only after the typing, a Storage that fails blocks the grant (08 RG43 à RG55, RG83, RG84, CA25, CA27, modele -19)", async ({
   page,
 }) => {
   const T = bo.verificationReview;
@@ -426,6 +426,7 @@ test("an agent decides an audience request, from the creator's deposit to the da
   // said in the column; nothing else is opened without a gesture (RUJ-T3)
   await expect(page.locator("[data-decision-done]")).toBeVisible();
   expect(calls.actions()).toEqual(["open", "compare", "grant-audience"]);
+  expect(calls.openings()).toEqual([sent!.id]);
   const [granted] = await audienceRequestsOf(accountId);
   expect(granted).toMatchObject({ id: sent!.id, status: "approved" });
   const badges = await withSql(
@@ -464,7 +465,7 @@ test("an agent decides an audience request, from the creator's deposit to the da
 // no button to write; an administrator activates a source « à confirmer » after seeing the former and the new
 // value, and the register of the database keeps both.
 
-test("an agent decides a brand's request, then reads the registry sources an administrator keeps: the code compared by the database, the register chosen and never typed, the change shown before it is saved (06 RG46 à RG52, RG101, CA28, CA29)", async ({
+test("E05.6-T01, E05.6-CA02: an agent decides a brand's request, then reads the registry sources an administrator keeps: the code compared by the database, the register chosen and never typed, the change shown before it is saved (06 RG46 à RG52, RG101, CA28, CA29)", async ({
   page,
 }) => {
   const T = bo.verificationReview;
@@ -590,6 +591,7 @@ test("an agent decides a brand's request, then reads the registry sources an adm
   // said in the column; nothing else is opened without a gesture (RUJ-T3)
   await expect(page.locator("[data-decision-done]")).toBeVisible();
   expect(calls.actions()).toEqual(["open", "grant", "grant"]);
+  expect(calls.openings()).toEqual([requestId]);
   const badges = await withSql(
     (sql) => sql<{ state: string; by: string; source: string | null }[]>`
       select b.state::text as state, b.granted_by_account_id::text as by,

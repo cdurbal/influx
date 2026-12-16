@@ -178,7 +178,7 @@ describe("L2E-22: the three modes of the screen and the claim (08 RG43, RG64)", 
   });
 });
 
-describe("L2E-22: nothing is pre-filled, everything the agent typed is checked by the bounds the contract holds (CA25, RG25, RG38, RG38bis)", () => {
+describe("E05.5-T02: L2E-22: nothing is pre-filled, everything the agent typed is checked by the bounds the contract holds (CA25, RG25, RG38, RG38bis)", () => {
   it("starts with every field empty, and carries no declared figure in what the opening sends", () => {
     expect(EMPTY_DRAFT).toEqual({
       handle: "",

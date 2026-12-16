@@ -39,7 +39,7 @@ test.afterAll(async () => {
   await retireInternals();
 });
 
-test("E05.9-T01, L3G-E2, RUJ-T3: an agent opens a request of a brand, reads its criteria and its message as plain text, then closes it with a reason of the closed list, the note for « Autre » alone (10 RG61; 15 C1; 17b I13)", async ({
+test("E05.9-T01, L3G-E2, RUJ-T3, E16.1-T06, E16.1-CA01: an agent opens a request of a brand, reads its criteria and its message as plain text, then closes it with a reason of the closed list, the note for « Autre » alone (10 RG61; 15 C1; 17b I13)", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -167,6 +167,7 @@ test("E05.9-T01, L3G-E2, RUJ-T3: an agent opens a request of a brand, reads its 
   // said in the column, one call each, the next request offered and never opened by itself (RUJ-T3)
   await expect(page.locator("[data-decision-done]")).toBeVisible();
   expect(calls.actions()).toEqual(["open", "close"]);
+  expect(calls.openings()).toEqual([requestId]);
   await page.reload();
   await expect(page.locator("[data-selection-closure]")).toContainText(
     R.decision.reasonsShort.duplicate ?? "",

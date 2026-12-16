@@ -78,7 +78,7 @@ function alert(changes: Partial<Alert> = {}): Alert {
   };
 }
 
-describe("E04.1-T05: the lines of « Files »", () => {
+describe("E04.1-T05, E04.1-CA16: the lines of « Files »", () => {
   it("keeps the order served, then the failures and the actions, with no figure made up", () => {
     const rows = fileRowsOf(overview());
     expect(rows.map((row) => [row.section, row.pending, row.oldest])).toEqual([

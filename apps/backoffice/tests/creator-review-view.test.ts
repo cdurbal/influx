@@ -392,7 +392,7 @@ describe("L2G-15 queue 2, the decision screen: the profile as validated and its 
 });
 
 describe("L2G-15 queue 2, the revisions side by side with the validated version (07 RG9, CA48)", () => {
-  it("puts the validated value next to the proposed one for a text, a caption and a line added", () => {
+  it("E05.2-CA02: puts the validated value next to the proposed one for a text, a caption and a line added", () => {
     const rows = revisionRows(
       view({
         entry: { ...view().entry, kind: "revision" },
@@ -640,7 +640,7 @@ describe("L2G-15 queue 2, a decision is bound to the version read and to a reaso
     expect(rejectedLines(view(), "other", true)).toContain(t.decision.lateMark);
   });
 
-  it("labels every reason of the closed list, in the order and with the words of 07 RG96", () => {
+  it("E05.2-CA05: labels every reason of the closed list, in the order and with the words of 07 RG96", () => {
     const codes = [
       "identifier_in_text",
       "bio_insufficient",
@@ -701,7 +701,7 @@ describe("L2G-15 queue 2, what a refused call means", () => {
 });
 
 describe("RUJ-06 queue 2, the dossier in the frame of queue 1 (E05c §2)", () => {
-  it("E05.2-T02, RUJ-T2: keeps every fact and every line figure, the empty ones named together on one line", () => {
+  it("E05.2-T02, RUJ-T2, E05.2-CA02: keeps every fact and every line figure, the empty ones named together on one line", () => {
     const block = profileBlock(view());
     const all = profileFacts(view());
     const named = block.facts.map((fact) => fact.label);

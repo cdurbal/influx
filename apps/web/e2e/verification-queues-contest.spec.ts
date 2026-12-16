@@ -57,7 +57,7 @@ const I = bo.identifierReview;
 const QR = bo.queueReview;
 const CR = bo.claimedReview;
 
-test("an agent reads the contests of badge decisions and confirms one: the creator's text only on the decision screen, the motive of the closed list, the state written (08 RG77, CA52, RG98; 15 C1 à C8)", async ({
+test("E16.1-T06, E16.1-CA01, E05.7-T01, E05.7-CA01, E05.7-CA04: an agent reads the contests of badge decisions and confirms one: the creator's text only on the decision screen, the motive of the closed list, the state written (08 RG77, CA52, RG98; 15 C1 à C8)", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -218,6 +218,7 @@ test("an agent reads the contests of badge decisions and confirms one: the creat
     mode: "independent",
   });
   expect(calls.actions()).toEqual(["open", "uphold"]);
+  expect(calls.openings()).toEqual([entryId]);
 
   // The decider of the decision contested: the reason written, no dossier, no issue, no claim to lift.
   await page.goto(`${BACKOFFICE_ORIGIN}/files/contestations/${ownDisputeId}`);
@@ -238,7 +239,7 @@ test("an agent reads the contests of badge decisions and confirms one: the creat
   });
 });
 
-test("an agent reads the identifiers changed after a verification and states that it is the same account: the identifiers only on the decision screen, the handle typed and compared, the badge kept (08 RG78, CA54, RG98; 15 C1 à C8)", async ({
+test("E16.1-T06, E16.1-CA01, E05.8-T01, E05.8-CA03: an agent reads the identifiers changed after a verification and states that it is the same account: the identifiers only on the decision screen, the handle typed and compared, the badge kept (08 RG78, CA54, RG98; 15 C1 à C8)", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -360,4 +361,5 @@ test("an agent reads the identifiers changed after a verification and states tha
   );
   expect(row).toEqual({ review: "confirmed", badge: "active" });
   expect(calls.actions()).toEqual(["open", "confirm", "confirm"]);
+  expect(calls.openings()).toEqual([href?.split("/").at(-1)]);
 });

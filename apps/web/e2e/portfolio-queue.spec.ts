@@ -31,7 +31,7 @@ test.afterAll(async () => {
 const L = bo.portfolioQueue;
 const R = bo.portfolioReview;
 
-test("E05.4-T01, RUJ-T3: an agent reads the visuals to moderate, narrows the list to one profile, reads a visual beside the grid of RG79, refuses it with a reason of the grid, then approves the second one, the recap first (07 RG77 to RG79, RG95, RG97; 15 C1 à C8)", async ({
+test("E05.4-T01, RUJ-T3, E16.1-T06, E16.1-CA01, E05.4-CA03, E05.4-CA04: an agent reads the visuals to moderate, narrows the list to one profile, reads a visual beside the grid of RG79, refuses it with a reason of the grid, then approves the second one, the recap first (07 RG77 to RG79, RG95, RG97; 15 C1 à C8)", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -171,6 +171,7 @@ test("E05.4-T01, RUJ-T3: an agent reads the visuals to moderate, narrows the lis
   // the decision is said in the column; the next visual is offered, never opened without a gesture (RUJ-T3)
   await expect(page.locator("[data-decision-done]")).toBeVisible();
   expect(calls.actions()).toEqual(["open", "reject"]);
+  expect(calls.openings()).toEqual([openedHref?.split("/").at(-1)]);
   const refused = (await portfolioEntriesOf(accountId)).find(
     (entry) => entry.id === openedId,
   );

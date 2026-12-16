@@ -140,7 +140,7 @@ describe("G1: no mailto or tel link (18 §5 G1)", () => {
   });
 });
 
-describe("G3: no hard-coded color or length outside the token file (CA22)", () => {
+describe("G3: no hard-coded color or length outside the token file (CA22, E04.1-T09)", () => {
   const files = SOURCE_FILES.filter(
     (file) => relative(file) !== TOKENS_BACKOFFICE,
   );
@@ -708,7 +708,7 @@ describe("the workstation thresholds live in tokens-backoffice.css alone", () =>
   const real = read(SOURCE_FILES);
   const declaring = real.find(([file]) => file === THRESHOLD_FILE)?.[1] ?? "";
 
-  it("declares bo-wide then bo-small there, at 1536 px wide and at md wide and 500 px high, and nowhere else", () => {
+  it("E19.1-CA06: declares bo-wide then bo-small there, at 1536 px wide and at md wide and 500 px high, and nowhere else", () => {
     expect(real.length).toBeGreaterThan(10);
     expect(findThresholdViolations(real)).toEqual([]);
     // Two files, each listed once: the guard no longer counts a line per occurrence. The reader of the
@@ -773,7 +773,7 @@ describe("the workstation thresholds live in tokens-backoffice.css alone", () =>
   });
 
   // RU-20 (02 §21.5 point 8): the decision is pure, and what the shell applies through C67.
-  it("mounts no page on arrival in a small window, keeps a held one hidden and unmounts any other (RU-20)", () => {
+  it("E19.1-CA01, E19.1-CA05: mounts no page on arrival in a small window, keeps a held one hidden and unmounts any other (RU-20)", () => {
     const decisions = (["unknown", "large", "small"] as const).map((size) =>
       [
         [false, false],
@@ -1054,7 +1054,7 @@ function findImpureImports(
   );
 }
 
-describe("G-2 and G-3: the folder of the backoffice components", () => {
+describe("E05.1-T10, G-2 and G-3: the folder of the backoffice components", () => {
   const rules = {
     directory: CATALOGUE_DIRECTORY,
     expectedModules: CATALOGUE_MODULES,
@@ -1095,8 +1095,8 @@ describe("G-2 and G-3: the folder of the backoffice components", () => {
 });
 
 // RUJ (jalons/ruj/modele-archi.md §7): the copies of screen in reprieve stay in the screens that hold them.
-describe("RUJ: the copies of screen in reprieve", () => {
-  it("holds each copy in its listed files alone, and lists no file that lost it", () => {
+describe("RUJ, RUJ-T7: the copies of screen in reprieve", () => {
+  it("E05.2-CA01, E05.4-CA01, E05.5-CA01, E05.6-CA01, E05.8-CA01: holds each copy in its listed files alone, and lists no file that lost it", () => {
     expect(
       findTransitionalCopies(BACKOFFICE_ROOT, TRANSITIONAL_COPIES),
     ).toEqual([]);

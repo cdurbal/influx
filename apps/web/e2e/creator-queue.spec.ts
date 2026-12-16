@@ -37,7 +37,7 @@ const L = bo.creatorQueue;
 const R = bo.creatorReview;
 const CONTACT = "moi@exemple-e2e.test";
 
-test("E05.2-T01, RUJ-T3: an agent reads the creator profiles to validate, opens one, reads the exact figures of the marked block and one visual, refuses with a reason of the closed list, then publishes the profile handed in again, the recap first (07 RG5, RG10, RG93 to RG98; 15 C1 à C8)", async ({
+test("E05.2-T01, RUJ-T3, E16.1-T06, E16.1-CA01, E05.2-CA05: an agent reads the creator profiles to validate, opens one, reads the exact figures of the marked block and one visual, refuses with a reason of the closed list, then publishes the profile handed in again, the recap first (07 RG5, RG10, RG93 to RG98; 15 C1 à C8)", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -187,6 +187,7 @@ test("E05.2-T01, RUJ-T3: an agent reads the creator profiles to validate, opens 
   // the decision is said in the column; nothing else is opened without a gesture (RUJ-T3)
   await expect(page.locator("[data-decision-done]")).toBeVisible();
   expect(calls.actions()).toEqual(["open", "reject"]);
+  expect(calls.openings()).toEqual([openedHref?.split("/").at(-1)]);
   const [refused] = await reviewEntriesOf(accountId);
   expect(refused).toMatchObject({
     state: "rejected",

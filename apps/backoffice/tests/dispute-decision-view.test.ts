@@ -68,7 +68,7 @@ function viewOf(
   } as unknown as DisputeOpenResponse;
 }
 
-describe("L2F-19 queue 5: what is contested decides what an overturn types", () => {
+describe("E05.7-T02: L2F-19 queue 5: what is contested decides what an overturn types", () => {
   it("names the target by the kind and the level, and none before the dossier is served", () => {
     expect(overturnTargetOf(viewOf("refusal", "account_verified"))).toBe(
       "refusal_account",
@@ -84,7 +84,7 @@ describe("L2F-19 queue 5: what is contested decides what an overturn types", () 
     ).toBeNull();
   });
 
-  it("sends the handle alone for a withdrawal, the code and the handle for an account, the figures for an audience", () => {
+  it("E05.7-CA04: sends the handle alone for a withdrawal, the code and the handle for an account, the figures for an audience", () => {
     expect(overturnCheck("revocation", draft({}), TOKEN)).toMatchObject({
       ok: false,
       problem: { field: "handle" },
@@ -220,7 +220,7 @@ describe("L2F-19 queue 5: confirming a decision with a motive of the closed list
 });
 
 describe("L2F-19 queue 6: the same account, or a new proof", () => {
-  it("types the handle read for « même compte », and nothing for a new proof", () => {
+  it("E05.8-CA03: types the handle read for « même compte », and nothing for a new proof", () => {
     expect(confirmCheck(draft({}), TOKEN)).toMatchObject({
       ok: false,
       problem: { field: "handle" },
