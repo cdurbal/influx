@@ -156,6 +156,25 @@ export function photoDotClasses(current: boolean): string {
   );
 }
 
+/**
+ * The corner laid bottom right of the photo (the networks of a result, on the members' search): above the track,
+ * inert, so that a swipe or a click goes through it. The twin of the members'; no screen of the backoffice fills it.
+ */
+export const PHOTO_CARD_CORNER_CLASSES =
+  "pointer-events-none absolute bottom-3 right-3 z-(--z-raised)";
+
+/** The networks laid on a photo: a row of chips 4 px apart. */
+export const PHOTO_NETWORKS_CLASSES = "flex items-center gap-1";
+
+/**
+ * One network on a photo: a chip of 28 px with 8 px corners, on the dark scrim of 82 %, its glyph in primary text (the
+ * ground of its own makes the shadow of a glyph needless).
+ */
+export const PHOTO_NETWORK_CLASSES =
+  "inline-flex size-7 items-center justify-center rounded-md bg-(--effect-photo-scrim-strong) text-text-primary";
+
+export const PHOTO_NETWORK_ICON_CLASSES = "size-(--size-icon-sm)";
+
 /** The lines under the photo: 2 px apart. */
 export const PHOTO_CARD_BODY_CLASSES = "flex flex-col gap-(--size-nudge)";
 

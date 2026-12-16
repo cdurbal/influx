@@ -3,12 +3,15 @@ import { cn } from "@/components/ui/class-names";
 import { ClockIcon, TriangleAlertIcon } from "@/components/ui/icons";
 import {
   FEED_CARD_BRAND_CLASSES,
+  FEED_CARD_BRAND_CORNER_CLASSES,
   FEED_CARD_CLASSES,
   FEED_CARD_CLOSED_CLASSES,
+  FEED_CARD_CORNER_CLASSES,
   FEED_CARD_DUE_ICON_CLASSES,
   FEED_CARD_LINK_CLASSES,
   FEED_CARD_META_CLASSES,
   FEED_CARD_PHOTO_CLASSES,
+  FEED_CARD_PHOTO_FRAME_CLASSES,
   FEED_CARD_TITLE_CLASSES,
   feedCardDueClasses,
 } from "./feed-card-classes";
@@ -25,6 +28,11 @@ export type FeedCardProps = {
    * what the card is about). Absent, the card is what it was.
    */
   photo?: string;
+  /**
+   * What is laid bottom right of the photo, inert (the networks the campaign asks for), given whole by the screen,
+   * which names it for a screen reader; without a photo, at the end of the line of the brand.
+   */
+  corner?: ReactNode;
   /** The name of the brand. */
   brand: string;
   /** The logo of the brand, a URL or a `data:` source; absent, its initials on the plate. */
@@ -60,6 +68,7 @@ export type FeedCardProps = {
 export function FeedCard({
   href,
   photo,
+  corner,
   brand,
   logo,
   logoMissing,
@@ -87,7 +96,7 @@ export function FeedCard({
         className,
       )}
     >
-      {photo === undefined ? null : (
+      {photo === undefined ? null : corner === undefined ? (
         // A `data:` source built by the API's own relay: next/image has nothing to optimise.
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -96,6 +105,20 @@ export function FeedCard({
           data-feed-photo=""
           className={FEED_CARD_PHOTO_CLASSES}
         />
+      ) : (
+        <div className={FEED_CARD_PHOTO_FRAME_CLASSES}>
+          {/* A `data:` source built by the API's own relay: next/image has nothing to optimise. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={photo}
+            alt=""
+            data-feed-photo=""
+            className={FEED_CARD_PHOTO_CLASSES}
+          />
+          <div data-feed-corner="" className={FEED_CARD_CORNER_CLASSES}>
+            {corner}
+          </div>
+        </div>
       )}
       <div className={FEED_CARD_BRAND_CLASSES}>
         {/* The plate stands for the name written beside it: hidden, so that the brand is read once. */}
@@ -111,6 +134,11 @@ export function FeedCard({
         <span data-feed-brand="" className="min-w-0">
           {brand}
         </span>
+        {photo !== undefined || corner === undefined ? null : (
+          <span data-feed-corner="" className={FEED_CARD_BRAND_CORNER_CLASSES}>
+            {corner}
+          </span>
+        )}
       </div>
       {badge === undefined ? null : (
         <VerifiedBadge {...badge} className="self-start" />

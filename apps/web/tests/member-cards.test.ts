@@ -7,6 +7,10 @@
 import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import {
+  PhotoNetworks,
+  distinctCodes,
+} from "@/components/member/PhotoNetworks";
 import { FeedCard, type FeedCardProps } from "@/components/member/ui/FeedCard";
 import {
   PhotoCard,
@@ -304,5 +308,36 @@ describe("RUB-T9: the card of the feed (C48)", () => {
     expect(feedCard({ photo, closed: "Applications closed" })).toContain(
       "data-feed-photo",
     );
+  });
+
+  it("lays the corner bottom right of the photo when one is present, or beside the brand otherwise, and renders PhotoNetworks with distinct codes", () => {
+    const networks = createElement(PhotoNetworks, {
+      networks: [
+        { code: "tiktok", name: "TikTok" },
+        { code: "instagram", name: "Instagram" },
+      ],
+      label: "Requested networks",
+    });
+    const onPhoto = feedCard({
+      photo: "data:image/webp;base64,AAAA",
+      corner: networks,
+    });
+    expect(onPhoto).toMatch(
+      /<div class="relative flex"><img[^>]*data-feed-photo=""[^>]*\/><div data-feed-corner="" class="[^"]*bottom-3 right-3[^"]*"><ul aria-label="Requested networks" data-photo-networks=""/,
+    );
+    expect(onPhoto).toContain('data-network="tiktok"');
+    expect(onPhoto).toContain(">Instagram</span>");
+    const withoutPhoto = feedCard({ corner: networks });
+    expect(withoutPhoto).toContain('data-feed-corner=""');
+    expect(withoutPhoto).not.toContain("bottom-3 right-3");
+
+    const cardWithCorner = photoCard({ corner: networks });
+    expect(cardWithCorner).toMatch(
+      /<div data-photo-corner="" class="[^"]*bottom-3 right-3[^"]*"><ul aria-label="Requested networks" data-photo-networks=""/,
+    );
+    expect(distinctCodes(["tiktok", "instagram", "tiktok"])).toEqual([
+      "tiktok",
+      "instagram",
+    ]);
   });
 });

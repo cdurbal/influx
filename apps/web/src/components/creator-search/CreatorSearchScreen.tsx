@@ -33,6 +33,11 @@ import { FilterBar, type FilterPill } from "@/components/member/ui/FilterBar";
 import { Notice } from "@/components/member/ui/Notice";
 import { PageHeader } from "@/components/member/ui/PageHeader";
 import { PhotoCard } from "@/components/member/ui/PhotoCard";
+import {
+  PhotoNetworks,
+  distinctCodes,
+  type PhotoNetwork,
+} from "@/components/member/PhotoNetworks";
 import { Skeleton } from "@/components/member/ui/Skeleton";
 import { MobileActionBar } from "@/components/member/ui/StickyAside";
 import { buttonClasses } from "@/components/member/ui/button-classes";
@@ -870,6 +875,24 @@ function Results({
 }
 
 /**
+ * The networks a creator declares, laid on the photo of the card: the main line first, then the others in the order
+ * served, each once. Codes of the answer alone, written by the words of the card.
+ */
+function networksOfCard(
+  card: CreatorSearchCard,
+  labels: SearchLabels,
+): PhotoNetwork[] {
+  const { networks } = card.creator;
+  return distinctCodes([
+    ...networks.filter((line) => line.isPrimary),
+    ...networks.filter((line) => !line.isPrimary),
+  ].map((line) => line.networkCode)).map((code) => ({
+    code,
+    name: labels.card.network(code),
+  }));
+}
+
+/**
  * One result (C31 `search`): the photo card, its heart on the active list, then the note of vigilance under it (B Q5).
  * The heart changes nothing before the API answered; then the counters follow and the region says it; a refusal is
  * said under the card and by the region, the heart as it was (S20). Nothing reaches the creator (RG51, D45).
@@ -996,6 +1019,12 @@ function ResultCard({
             : { label: view.label.text, tone: view.label.tone }
         }
         name={view.name}
+        corner={
+          <PhotoNetworks
+            networks={networksOfCard(card, labels)}
+            label={t("card.networks")}
+          />
+        }
         verified={
           view.verifiedName === null ? undefined : { label: view.verifiedName }
         }

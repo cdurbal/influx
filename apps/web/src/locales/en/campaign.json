@@ -94,7 +94,8 @@
       "countries": "Target audience: {countries}",
       "logoAlt": "Logo of {name}",
       "daysLeft": "{days, plural, =0 {Applications: last day} one {Applications: # day} other {Applications: # days}}",
-      "daysLeftSoon": "{days, plural, =0 {Applications: last day} one {Applications: only # day left} other {Applications: only # days left}}"
+      "daysLeftSoon": "{days, plural, =0 {Applications: last day} one {Applications: only # day left} other {Applications: only # days left}}",
+      "networks": "Requested networks"
     }
   },
   "usageRights": {

@@ -18,6 +18,7 @@ import {
   PHOTO_CARD_BLOCKED_ICON_CLASSES,
   PHOTO_CARD_BODY_CLASSES,
   PHOTO_CARD_CLASSES,
+  PHOTO_CARD_CORNER_CLASSES,
   PHOTO_CARD_DETAILS_CLASSES,
   PHOTO_CARD_FULL_LINE_CLASSES,
   PHOTO_CARD_HEAD_CLASSES,
@@ -54,6 +55,11 @@ type PhotoCardBaseProps = {
   media: readonly PhotoCardMedia[];
   /** The badge top left, its words already written: « Audience vérifiée », « Nouveau profil ». */
   badge?: { label: string; tone: PhotoBadgeTone };
+  /**
+   * What is laid bottom right of the photo, inert (the networks of a result): given whole by the screen, which names
+   * it for a screen reader.
+   */
+  corner?: ReactNode;
   /** The alias (« Profil 93JMS4 »), never a real name before the reveal: the name of the card. */
   name: string;
   /**
@@ -244,6 +250,7 @@ export function PhotoCard({
   href,
   media,
   badge,
+  corner,
   name,
   verified,
   lines,
@@ -294,6 +301,11 @@ export function PhotoCard({
         )}
         {badge === undefined ? null : (
           <span className={photoBadgeClasses(badge.tone)}>{badge.label}</span>
+        )}
+        {corner === undefined ? null : (
+          <div data-photo-corner="" className={PHOTO_CARD_CORNER_CLASSES}>
+            {corner}
+          </div>
         )}
         {identified !== undefined ? null : (
           <button

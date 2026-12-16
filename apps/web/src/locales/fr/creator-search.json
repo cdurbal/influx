@@ -129,7 +129,8 @@
     "visualPosition": "Visuel {n} sur {total}",
     "previousVisual": "Visuel précédent",
     "nextVisual": "Visuel suivant",
-    "recentProfile": "Profil récent"
+    "recentProfile": "Profil récent",
+    "networks": "Réseaux déclarés"
   },
   "closed": {
     "title": "La recherche n'est pas encore ouverte",

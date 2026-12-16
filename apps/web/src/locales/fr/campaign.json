@@ -94,7 +94,8 @@
       "countries": "Audience visée : {countries}",
       "logoAlt": "Logo de {name}",
       "daysLeft": "{days, plural, =0 {Candidatures : dernier jour} one {Candidatures : # jour} other {Candidatures : # jours}}",
-      "daysLeftSoon": "{days, plural, =0 {Candidatures : dernier jour} one {Candidatures : plus qu'un jour} other {Candidatures : plus que # jours}}"
+      "daysLeftSoon": "{days, plural, =0 {Candidatures : dernier jour} one {Candidatures : plus qu'un jour} other {Candidatures : plus que # jours}}",
+      "networks": "Réseaux demandés"
     }
   },
   "usageRights": {

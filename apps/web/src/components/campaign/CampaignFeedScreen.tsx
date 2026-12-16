@@ -19,6 +19,11 @@ import { useAnnouncer } from "@/components/member/ui/Announcer";
 import { Button } from "@/components/member/ui/Button";
 import { EmptyState } from "@/components/member/ui/EmptyState";
 import { FeedCard } from "@/components/member/ui/FeedCard";
+import {
+  PhotoNetworks,
+  distinctCodes,
+  type PhotoNetwork,
+} from "@/components/member/PhotoNetworks";
 import { Notice } from "@/components/member/ui/Notice";
 import { PageHeader } from "@/components/member/ui/PageHeader";
 import { buttonClasses } from "@/components/member/ui/button-classes";
@@ -88,6 +93,12 @@ export function CampaignFeedScreen() {
       ),
       // the first photo of the campaign alone (D99): the card of the API carries no more
       photos: card.campaign.photos,
+      networks: distinctCodes(
+        card.campaign.deliverables.map((line) => line.networkCode),
+      ).map((code) => ({
+        code,
+        name: labels.option("reference.network", code),
+      })),
     }));
   }, [state, labels, t]);
 
@@ -164,9 +175,14 @@ export function CampaignFeedScreen() {
     body = (
       <>
         <ul aria-label={t("feed.title")} className={FEED_LIST_CLASSES}>
-          {cards.map(({ view, photos }) => (
+          {cards.map(({ view, photos, networks }) => (
             <li key={view.id} className="flex">
-              <OpenCampaignCard view={view} photos={photos} locale={locale} />
+              <OpenCampaignCard
+                view={view}
+                photos={photos}
+                networks={networks}
+                locale={locale}
+              />
             </li>
           ))}
         </ul>
@@ -268,11 +284,14 @@ export function CampaignFeedScreen() {
 function OpenCampaignCard({
   view,
   photos,
+  networks,
   locale,
 }: {
   view: FeedCardView;
   /** The first photo of the campaign, `[]` without one (D99). */
   photos: readonly CampaignPhoto[];
+  /** The networks asked for by the campaign's deliverables, each once. */
+  networks: readonly PhotoNetwork[];
   locale: AppLocale;
 }) {
   const t = useTranslations("campaign");
@@ -304,6 +323,9 @@ function OpenCampaignCard({
   return (
     <FeedCard
       photo={photo}
+      corner={
+        <PhotoNetworks networks={networks} label={t("feed.card.networks")} />
+      }
       href={memberPagePath(CAMPAIGN_PAGE, locale, id)}
       brand={card.brandName ?? ""}
       logo={logo}

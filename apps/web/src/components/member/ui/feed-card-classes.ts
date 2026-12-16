@@ -24,6 +24,16 @@ export const FEED_CARD_CLOSED_CLASSES = FEED_CARD_SHAPE_CLASSES;
 export const FEED_CARD_PHOTO_CLASSES =
   "aspect-photo w-full rounded-md bg-surface-raised object-cover";
 
+/** The frame of the photo, so that the corner is laid on it (a flex box: the picture has no line under it). */
+export const FEED_CARD_PHOTO_FRAME_CLASSES = "relative flex";
+
+/** The corner laid bottom right of the photo (the networks asked for): inert, the click goes to the stretched link. */
+export const FEED_CARD_CORNER_CLASSES =
+  "pointer-events-none absolute bottom-3 right-3";
+
+/** The corner of a card without a photo: at the end of the line of the brand. */
+export const FEED_CARD_BRAND_CORNER_CLASSES = "ml-auto shrink-0";
+
 /** The brand: its plate, its name at 14 px in secondary text. */
 export const FEED_CARD_BRAND_CLASSES =
   "flex min-w-0 items-center gap-2 wrap-anywhere text-sm text-text-secondary";
