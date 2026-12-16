@@ -1,0 +1,24 @@
+# Exécution du jalon RUK
+| # | Fichier | Type | Modèle | Effort | Agent | État | Note |
+|---|---|---|---|---|---|---|---|
+| F0 | F0.md | fondateur | — | — | fondateur | fait | 2026-12-16 : « recommandés partout » : route des échecs, « Publiée » partout, densité bo de E13, F1a après les fiches |
+| P | P.md | arbitrage | sonnet | high | product-owner | à faire | |
+| A | A.md | arbitrage | opus | xhigh | architecte | à faire | |
+| B | B.md | arbitrage | sonnet | high | expert-ux | à faire | |
+| S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | à faire | |
+| 00 | 00.md | commit | sonnet | medium | product-owner | à faire | D111 |
+| 01 | 01.md | commit | opus | high | dev-react-node | à faire | une lecture `history.account_read` par ouverture ; C62 (RUCS-5) |
+| 02 | 02.md | commit | opus | high | dev-react-node | à faire | demandes « mes données » et changement de rôle : appels et charges inchangés |
+| 03 | 03.md | commit | opus | high | dev-react-node | à faire | vignettes au seul geste (RU-42) |
+| F1a | F1a.md | fondateur | — | — | fondateur | à faire | arrêt confirmé (F0 4) |
+| 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | campagne publiée ou en pause figée (réponse 1 du 2026-11-13) |
+| 05 | 05.md | commit | opus | high | dev-react-node | à faire | une lecture journalisée par recherche ; aucune facette perdue |
+| 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | vue provisoire de RUJ retirée ; échecs et cas normaux jamais additionnés |
+| 07 | 07.md | commit | opus | high | dev-react-node | à faire | I-4 ; PD1 à PD7, mot de passe et code (B-5) |
+| 08 | 08.md | commit | opus | high | dev-react-node | à faire | I-4 ; invitation d'admin en double validation ; lien une fois |
+| 09 | 09.md | commit | sonnet | high | dev-react-node | à faire | |
+| 10 | 10.md | commit | sonnet | high | dev-react-node | à faire | |
+| U | ux.md | ux | sonnet | high | expert-ux | à faire | |
+| F1 | F1.md | fondateur | — | — | fondateur | à faire | |
+| R | revue.md | revue | — | — | testeur + expert-cybersecurite | à faire | |
+| C | cloture.md | cloture | sonnet | medium | — | à faire | |
