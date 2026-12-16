@@ -20,7 +20,7 @@ import {
   type CheckRow,
   type Prop,
 } from "./decision-summary";
-import { ClosedSummary, KnowSection } from "./DossierParts";
+import { AlertBadge, ClosedSummary, KnowSection } from "./DossierParts";
 import type { ChangeSet } from "./queue-review-facts";
 import { closedLines } from "./queue-review-view";
 import { ReviewLogo } from "./ReviewLogo";
@@ -134,8 +134,11 @@ export function CheckBlock({
     reasonsLabel:
       row.questions.length === 1 ? t.check.reasonsOne : t.check.reasonsMany,
     badges:
-      row.internal || row.stale ? (
+      row.alerted || row.internal || row.stale ? (
         <>
+          {row.alerted ? (
+            <AlertBadge label={messages.creatorReview.alerts.badge} />
+          ) : null}
           {row.internal ? (
             <LayerBadge layer="internal" label={t.layers.internal} />
           ) : null}
@@ -181,9 +184,12 @@ function propertyItems(props: readonly Prop[]): PropertyListItem[] {
   return props.map((prop) => ({
     label: prop.label,
     value:
-      prop.internal === true || prop.stale === true ? (
+      prop.alerted === true || prop.internal === true || prop.stale === true ? (
         <span className="inline-flex flex-wrap items-center gap-2">
           {prop.value}
+          {prop.alerted === true ? (
+            <AlertBadge label={messages.creatorReview.alerts.badge} />
+          ) : null}
           {prop.internal === true ? (
             <LayerBadge layer="internal" label={t.layers.internal} />
           ) : null}

@@ -8,6 +8,8 @@ import type {
   ReviewReason,
 } from "@influx/contracts/backoffice-queues";
 import type { RelayResult } from "@influx/web-platform/relay-client";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
   alertLine,
@@ -45,6 +47,7 @@ import {
   knowBlock,
   questionsOf,
 } from "../src/components/decision-summary";
+import { CheckBlock, ConditionsBlock } from "../src/components/ReviewBlocks";
 import { formatTime } from "../src/components/view-model";
 import { messages } from "../src/messages/fr";
 
@@ -827,6 +830,65 @@ describe("RUJ-05 the decision on a brand profile, block by block", () => {
       t.history.filed,
       t.history.taken("Lou"),
     ]);
+  });
+
+  it("marks « Alerte » on the line of the field an alert names, a likeness on the name, a used domain on the site", () => {
+    const badge = messages.creatorReview.alerts.badge;
+    const matches = [{ accountId: ME, brandName: "Autre Maison" }];
+    const alerted = (alerts: OpenEntryResponse["alerts"]) => {
+      const opened = { ...view(), alerts };
+      return [
+        ...checkRows(opened, null).flatMap((row) =>
+          row.alerted ? [row.field] : [],
+        ),
+        ...conditionsBlock(opened, null).props.flatMap((prop) =>
+          prop.alerted === true ? [prop.key] : [],
+        ),
+      ];
+    };
+    expect(alerted([])).toEqual([]);
+    expect(
+      alerted([
+        {
+          code: "direct_contact",
+          field: "advertiser.presentation",
+          signals: ["email"],
+        },
+      ]),
+    ).toEqual(["advertiser.presentation"]);
+    expect(alerted([{ code: "duplicate_brand", matches }])).toEqual([
+      "advertiser.brand_name",
+    ]);
+    expect(alerted([{ code: "duplicate_domain", matches }])).toEqual([
+      "websiteDomain",
+    ]);
+
+    // drawn once on each of the two blocks, and nowhere without an alert
+    const drawn = (alerts: OpenEntryResponse["alerts"]) => {
+      const opened = { ...view(), alerts };
+      return [
+        renderToStaticMarkup(
+          createElement(CheckBlock, {
+            view: opened,
+            changes: null,
+            logo: { kind: "loading" },
+          }),
+        ),
+        renderToStaticMarkup(
+          createElement(ConditionsBlock, { view: opened, changes: null }),
+        ),
+      ].map((markup) => markup.split(`>${badge}<`).length - 1);
+    };
+    expect(drawn([])).toEqual([0, 0]);
+    expect(
+      drawn([
+        { code: "duplicate_brand", matches },
+        {
+          code: "unusual_website_domain",
+          field: "advertiser.website_domain",
+        },
+      ]),
+    ).toEqual([1, 1]);
   });
 
   it("asks before giving the entry back only when something was typed", () => {

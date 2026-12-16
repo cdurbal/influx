@@ -8,6 +8,7 @@ import type {
   ModeratedFieldCode,
   OpenEntryResponse,
   RejectionReasonCode,
+  ReviewAlert,
   ReviewedProfile,
   ReviewedRevision,
 } from "@influx/contracts/backoffice-queues";
@@ -53,6 +54,24 @@ function revisionsByField(
 /** The fields a revision changes, once each, in the order of the opening. */
 export function revisedFields(view: OpenEntryResponse): ModeratedFieldCode[] {
   return [...revisionsByField(view.revisions).keys()];
+}
+
+/**
+ * The fields whose line carries the badge « Alerte » (modele-ux.md §5): the one the alert names; a likeness names
+ * none, so it stands on the trading name, a domain already used on the website.
+ */
+function alertedFields(
+  alerts: readonly ReviewAlert[],
+): ReadonlySet<ModeratedFieldCode> {
+  return new Set(
+    alerts.map((alert) =>
+      alert.code === "duplicate_brand"
+        ? "advertiser.brand_name"
+        : alert.code === "duplicate_domain"
+          ? "advertiser.website_domain"
+          : alert.field,
+    ),
+  );
 }
 
 // --- À savoir (E05.1-S07 to S09) -------------------------------------------------------------------
@@ -138,6 +157,8 @@ export type CheckRow = {
   stale: boolean;
   /** The website: an internal value of the dossier, never on the public page (RU-23). */
   internal: boolean;
+  /** An alert names the field (badge « Alerte »). */
+  alerted: boolean;
 };
 
 function textOf(value: ReviewedRevision["proposed"]): string | null {
@@ -205,6 +226,7 @@ export function checkRows(
 ): CheckRow[] {
   const { profile, account, reasons } = view;
   const revised = revisionsByField(view.revisions);
+  const alerted = alertedFields(view.alerts);
   const stale = (field: ModeratedFieldCode): boolean =>
     changes !== null &&
     [...CHANGE_KEYS[field], `revision.${field}`].some((key) =>
@@ -235,6 +257,7 @@ export function checkRows(
       changed: revision !== undefined,
       stale: stale(field),
       internal: extra.internal === true,
+      alerted: alerted.has(field),
     };
   };
   const rows: CheckRow[] = [
@@ -331,6 +354,7 @@ export type Prop = {
   value: string;
   internal?: boolean;
   stale?: boolean;
+  alerted?: boolean;
 };
 
 function listWords(
@@ -465,7 +489,17 @@ export function conditionsBlock(
     if (value === null) {
       unset.push(fieldWords(label));
     } else {
-      props.push({ key, label, value, internal, stale: staleOf(changes, key) });
+      props.push({
+        key,
+        label,
+        value,
+        internal,
+        stale: staleOf(changes, key),
+        // the website is the one property here an alert can name
+        alerted:
+          key === "websiteDomain" &&
+          alertedFields(view.alerts).has("advertiser.website_domain"),
+      });
     }
   }
   return {
