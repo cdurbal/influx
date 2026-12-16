@@ -1,6 +1,8 @@
 docs/
 .claude/
+.agents/
 CLAUDE.md
+GEMINI.md
 pnpm-lock.yaml
 **/.next/
 **/next-env.d.ts

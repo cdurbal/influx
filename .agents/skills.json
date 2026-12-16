@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "path": ".claude/skills",
+      "exclude": [
+        "contract-commission",
+        "lot-decoupe",
+        "jalon-prepare",
+        "jalon-run",
+        "jalon-commit"
+      ]
+    }
+  ]
+}

@@ -45,9 +45,10 @@ desktop.ini
 !.vscode/extensions.json
 !.vscode/settings.json
 
-# --- Claude Code: keep shared agents/skills, ignore personal settings ---
+# --- Claude Code & Antigravity/Gemini: keep shared agents/skills/hooks, ignore personal settings ---
 .claude/settings.local.json
-.agents/*
+.agents/settings.local.json
+.agents/*.local.*
 .gemini/*
 .impeccable/*
 .taste-skill/*
