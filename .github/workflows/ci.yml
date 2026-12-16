@@ -49,10 +49,10 @@ env:
 
 jobs:
   # D76: does this push change anything but documentation (`docs/`, `.claude/`, `.agents/`, the
-  # Markdown files of the root)? Compared with the last SUCCESSFUL run of the same branch (`main`
-  # or `gemini-*`), not with the previous push: a code push whose run was cancelled (concurrency
-  # above) or failed is never hidden by a documentation push after it. Anything unknown (no green
-  # run yet, history rewritten, a re-run of the same commit) counts as code.
+  # Markdown files of the root)? Compared with the last SUCCESSFUL run of `main`, not with the
+  # previous push: a code push whose run was cancelled (concurrency above) or failed is never hidden
+  # by a documentation push after it. Anything unknown (no green run yet, history rewritten, a re-run
+  # of the same commit) counts as code.
   changes:
     name: Changes
     runs-on: ubuntu-latest
@@ -74,12 +74,11 @@ jobs:
         id: detect
         env:
           GH_TOKEN: ${{ github.token }}
-          BRANCH_PUSH: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/gemini-')) }}
-          BRANCH_NAME: ${{ github.ref_name }}
+          MAIN_PUSH: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         run: |
           code=true
-          if [ "$BRANCH_PUSH" = "true" ]; then
-            base="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --branch "$BRANCH_NAME" --event push \
+          if [ "$MAIN_PUSH" = "true" ]; then
+            base="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --branch main --event push \
               --status success --limit 1 --json headSha --jq '.[0].headSha // empty')"
             if [ -n "$base" ] && git cat-file -e "$base^{commit}" 2>/dev/null \
               && git merge-base --is-ancestor "$base" "$GITHUB_SHA"; then
