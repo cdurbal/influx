@@ -148,6 +148,9 @@ Données requises :
 Hors lot (Lot 4 ou 5) : réattribution, transfert de portefeuille (`15` RG60, RG61, M5), absence déclarée par l'écran.
 
 ## 9. Contradictions, manques et décisions
+
+*Répondu par `RUK-00` (D111, 2026-12-17) : `docs/mvp/jalons/ruk/modele-po.md`, `modele-archi.md`,
+`modele-ux.md`, `modele-secu.md` ; ils priment sur les propositions ci-dessous.*
 Transverses : X8, X11, X13.
 
 | ID | Constat (maquette / code / spec, références exactes) | Effet sur le développement | Proposition | Arbitre | Bloquant ? |

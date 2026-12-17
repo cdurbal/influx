@@ -366,9 +366,26 @@ Un écart à une maquette n'existe qu'inscrit ici, avec l'accord du fondateur.
 | 2026-12-16 | Bande, listes | « Camille » et non « Camille D. » ; « Page n » et non « 1 à 20 sur 28 » (données non servies) | `archives/jalons/ruj/annexe.md` | Fondateur, F1 de RUJ, 2026-12-16 (« tout accepter ») |
 | 2026-12-16 | E05.1 : mention des décisions | Phrase de la maquette sans « (D45, D46) » | P, E05-Q14 | Fondateur, F1 de RUJ, 2026-12-16 (« tout accepter ») |
 | 2026-12-16 | Couples N1 à N3 de RUJ (E04.1, E16.1, E16.2, E05.1, E05b.2, E19.1 : 13 couples) | Écarts visuels en 39 causes (`RUJ_CAUSES`, `e2e/visual/app-deviations-ruj.ts`), accordés par cause : F0, donnée non servie, INFLUXX, jumeaux de `ui/` et cadre commun ; `bandOneLine` à 1 024 px | Invariants 1, 3 et 7 de `archives/jalons/ruj-fiche.md` | Fondateur, F1 de RUJ, 2026-12-16 (« tout accepter ») |
+| 2026-12-16 | E17.1, E06 : état d'une campagne | « Publiée » au backoffice, la maquette écrit « Ouverte » | F0 2 : un mot par état | Fondateur, F0 de RUK, 2026-12-16 ; D111 |
+| 2026-12-16 | E13.1 : densité | Densité `bo` pour rail, bande, pied et boutons ; cartes aux mesures de la maquette | F0 3 | Fondateur, F0 de RUK, 2026-12-16 ; D111 |
 
 ## 8. Écarts prévus par un arbitrage, à soumettre en recette
 
 Choix des arbitres, appliqués au code sur `main` ; **non accordés** : ils passent au §7 avec la réponse du fondateur.
 
-Aucun écart en attente : ceux de RUF (D96) sont accordés au §7 le 2026-12-06 (F1), ceux de RUG (D98) le 2026-12-10 (F1), ceux de RUH (D101) le 2026-12-10 et à F1, ceux de RUJ (D109) le 2026-12-16 (F1).
+En attente : ceux de RUK (D111), ci-dessous, à soumettre à F1a ou F1. Les autres sont accordés : ceux de RUF (D96) sont accordés au §7 le 2026-12-06 (F1), ceux de RUG (D98) le 2026-12-10 (F1), ceux de RUH (D101) le 2026-12-10 et à F1, ceux de RUJ (D109) le 2026-12-16 (F1).
+
+| Jalon | Écran, élément | Écart | Source (`jalons/ruk/`) |
+|---|---|---|---|
+| RUK | Tous : retard | Hors délai rouge et en mots (D91) | `modele-ux.md` §8 |
+| RUK | E06 : libellé de lecture | Sans heure (non servie) | `modele-ux.md` §2 |
+| RUK | E06 : tableau des badges | Colonne « Action », retrait et lancement en panneau | `modele-ux.md` §2 |
+| RUK | E06.2, E13.1 : visuels | Couverture au geste, **sans carrousel** ; aucun bouton sur une paire bloquée | `modele-ux.md` §4 |
+| RUK | E13.1 : carte | Lien hors photo | `modele-ux.md` §4 |
+| RUK | E13.1 : textes et gestes | « Voir les résultats » ; « Page précédente » ; « Vider » garde la campagne | `modele-po.md`, E13-Q06 à Q08 |
+| RUK | E17.1 : publiée, en pause | Figées, sans repli « Corriger un champ » ; couple `corriger` sur un brouillon ; repli ajouté en validation | `modele-po.md`, E17-Q01 |
+| RUK | E17.1 : contenu | Brief entier ; lignes non dessinées, groupe « Marque » et section « Alertes » | `modele-po.md`, E17-Q06 ; `modele-ux.md` §3 |
+| RUK | E21.3 : identité | **Mot de passe et code au seul 403** de la confirmation, par le formulaire commun, au lieu du « Second facteur » d'emblée | `modele-secu.md` §2 |
+| RUK | Fiches, campagne, administration : textes | **Mots de la maquette non repris** : clés gelées, texte en vigueur (RU-30) ; remplacements accordés par S seuls | `modele-secu.md` §1 |
+| RUK | E21.4, E21.5 : adresses | Adresse entière ; **la phrase de masquage des adresses n'est pas écrite** (faux masquage) | `modele-secu.md` §4 |
+| RUK | E21.7 : chapeau | « Aucune personne n'apparaît ici » remplacé (un détail peut porter l'identifiant d'un compte) | `modele-secu.md` §4 |

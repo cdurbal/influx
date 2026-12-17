@@ -145,6 +145,9 @@ Données requises :
 Hors lot (Lot 4 ou 5) : candidatures, proposition INFLUXX, alerte « 7 jours sans candidature ».
 
 ## 9. Contradictions, manques et décisions
+
+*Répondu par `RUK-00` (D111, 2026-12-17) : `docs/mvp/jalons/ruk/modele-po.md`, `modele-archi.md`,
+`modele-ux.md`, `modele-secu.md` ; ils priment sur les propositions ci-dessous.*
 Transverses : X11 (`bo-band`), X13. Reprendre E06-Q10, Q14, Q18 par analogie.
 
 | ID | Constat (maquette / code / spec, références exactes) | Effet sur le développement | Proposition | Arbitre | Bloquant ? |

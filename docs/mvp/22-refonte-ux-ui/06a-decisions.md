@@ -148,8 +148,8 @@ Une question à deux arbitres compte pour chacun.
 ## 5. Réponses écrites du jalon RUC (2026-11-28)
 
 Écrans du backoffice touchés par RUC. *A*, *B* : `archives/jalons/ruc/modele-archi.md`, `modele-ux.md`. « Maquette » = maquette
-appliquée ; « en vigueur » = règle ou comportement actuel gardé ; « RUK » = contenu d'écran hors RUC, répondu
-à la tâche de spécifications du jalon, existant gardé d'ici là. Les questions renvoyées à RUJ sont répondues (D109,
+appliquée ; « en vigueur » = règle ou comportement actuel gardé ; le contenu d'écran des fiches, de la recherche et
+de l'administration, hors RUC, est répondu par D111 (2026-12-17 ; « P » : `jalons/ruk/modele-po.md`). Les questions renvoyées à RUJ sont répondues (D109,
 2026-12-14 ; « P », « S » : `archives/jalons/ruj/modele-po.md`, `modele-secu.md`).
 
 | Questions | Réponse |
@@ -174,9 +174,19 @@ appliquée ; « en vigueur » = règle ou comportement actuel gardé ; « RUK »
 | E05c-Q04, Q05, Q10 | D109 : « À contrôler » réservé à la file 1 ; « Fiche du compte » gardée, lue sous ses droits et son journal (S §7) ; « Échéance » partout, hors délai rouge et en mots |
 | E05c-Q06, Q09 | En vigueur : conflit et levée inchangés |
 | E05c-Q07 | En vigueur : ordre et focus actuels du panneau de sortie (B §5.7) |
-| E06-Q10 à Q12, Q14 à Q18 ; E17-Q05, Q08, Q10 à Q13 | RUK (RUC livre C61 sans migrer de fiche) |
+| E06-Q10, Q11 | D111 (P) : suspendu : badge et bandeau daté ; supprimé : lecture seule ; aucun motif ni levée ; site d'origine, « A connu INFLUXX par », historique des responsables |
+| E06-Q12, Q14 | D111 (P) : formes non genrées ; aucun identifiant interne ni lot à l'écran |
+| E06-Q15, Q16 | D111 (P) : panneau de rejeu sous la ligne ; ordre de la maquette (`15` RG41 amendé) |
+| E06-Q17 | D111 : hors lot (Suspendre, Réattribuer non codés) |
+| E06-Q18 | D111 (P) : « 22/11 à 00 h 53 », « 23/11 · 16 h 20 », date seule « 18/11/2026 » |
+| E17-Q05 | D111 (P) : « Créateurs compatibles » en validation, publiée, en pause |
+| E17-Q08, Q11, Q12 | D111 (P) : aucune devise ; version masquée si absente ; mots de `campaignReview` |
+| E17-Q10 | D111 (P) : les 21 champs et leurs éditeurs (RU-39) |
+| E17-Q13 | D111 (F0 2) : « Publiée » au backoffice aussi |
 | E13-Q09 à Q11 | B §6.6 |
-| E13-Q06 à Q08, Q12 à Q15 | RUK ; `RUC-07` garde facettes, textes et gestes actuels (RU-26) |
+| E13-Q06, Q07, Q08 | D111 (P) : « Voir les résultats » ; pages précédente et suivante ; « Vider » garde la campagne |
+| E13-Q12, Q13 | D111 (P) : phrases sans numéro de lot ; codes de raison servis seuls |
+| E13-Q14, Q15 | D111 (P) : un mot par code ; grille de cartes (`17b` §3.3 amendé) |
 | E16-Q09 | B §3 |
 | E16-Q12 | Maquette : aucune vue en onglets |
 | E16-Q14 | RU-03, RU-11, RU-12 (D88) |

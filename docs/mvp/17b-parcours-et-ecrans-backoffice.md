@@ -155,6 +155,11 @@ FILES                                    en attente · plus ancienne · hors dé
 remplacent les cinq intitulés ci-dessus : **Profils et visuels**, **Vérifications**, **Campagnes et sélections**,
 **Fonctionnement**, **Obligations et contrôles**. Une file future prend son groupe à sa livraison.
 
+*Amendé par `RUK-00` (D111, 2026-12-17)* : « Échecs de synchronisation » (groupe Fonctionnement) mène définitivement à
+`/files/echecs-synchronisation` ; `/inscrits?syncState=failed` y redirige. « Actions à valider » (groupe Obligations et
+contrôles) garde l'adresse `/double-validation`, se range dans Files et reste invisible d'un agent. La rubrique
+Administration garde « Réglages de la recherche » et « Sources de registre ».
+
 ### 1.4 Ce qui est visible en permanence
 
 Une bande de tête fixe, `z-(--z-header)`, jamais masquée par le défilement, jamais recouverte. Elle
@@ -311,7 +316,7 @@ Poste de travail 1440 (conçu à 1280 et 1440 ; identique de 1024 à 1279)
 *Amendé par `RUJ-00` (D109, 2026-12-14)* : « Files » est **dépliée sur le tableau de bord**, avec ses compteurs (D74
 amendée pour cette seule page). Le rail lit `GET /v1/bo/queues/overview` à chaque changement de chemin, après une
 décision et au geste « Actualiser », sans minuterie ; en cas d'échec il est rendu sans nombre. « Échecs de
-synchronisation » (groupe Fonctionnement, provisoire jusqu'à RUK : `/inscrits?syncState=failed`) et « Actions à
+synchronisation » (groupe Fonctionnement, `/files/echecs-synchronisation` depuis RUK, D111) et « Actions à
 valider » (Obligations et contrôles, administrateur seulement) sont des sous-entrées de Files. Clavier : `g` puis une
 **lettre** (`g t`, `g f`, `g c`, `g s`, `g a`), plus aucun chiffre ; un seul bouton et un seul dialogue de raccourcis.
 Le fil d'Ariane gagne un troisième niveau : le nom de l'entrée sur une décision (sinon « Entrée sans nom »), « Version
@@ -375,6 +380,9 @@ Téléphone : écran ci-dessus.
 | `bo.shell.overdue` | {count, plural, one {# hors délai} other {# hors délai}} | {count, plural, one {# overdue} other {# overdue}} |
 | `bo.shell.workstationOnly.title` | Le backoffice se consulte sur un poste de travail | The back office is designed for a workstation |
 | `bo.shell.workstationOnly.body` | Cet écran demande une fenêtre d'au moins 768 px de large et 500 px de haut. Sur téléphone, vos conversations et la file de validation seront disponibles à leur mise en service. | This screen needs a window at least 768 px wide and 500 px tall. On a phone, your conversations and the review queue will be available once they launch. |
+
+*Amendé par `RUK-00` (D111, 2026-12-17)* : sur la recherche identifiée, la densité `bo` vaut pour le rail, la bande, le pied
+et les boutons ; les cartes gardent les mesures de la maquette.
 
 ---
 
@@ -996,6 +1004,14 @@ un nom accessible « Sélectionner ⟨alias⟩ ». Les états `⚠`/`⛔` sont d
 pictogrammes seuls. La barre d'action basse est un `role="region" aria-label="Sélection"` annoncée à
 chaque changement de compte. `‹espace›` coche la ligne focalisée, `‹j›`/`‹k›` naviguent.
 
+*Amendé par `RUK-00` (D111, 2026-12-17)* : la maquette `proto-bo-recherche` remplace le tableau et la colonne de facettes par
+une barre de filtres, un dialogue et une **grille de cartes**. Toutes les facettes servies restent (pays d'audience :
+un seul) ; la carte porte alias et nom, « Ce que voit la marque » et « Valeurs exactes », le reste sous « Tout voir ».
+Couverture au geste, **sans carrousel** ; le lien de la carte ne couvre pas la photo. « Voir les résultats », pages
+précédente et suivante (50 au plus), ni export, ni sélection, ni proposition avant le Lot 4. Paire bloquée : une phrase,
+jamais le motif ni l'auteur. Densité `bo` pour rail, bande, pied et boutons. `j`, `k`, `Entrée` : carte suivante,
+précédente, ouvrir.
+
 ---
 
 ### 3.4 La conversation à trois, vue backoffice
@@ -1211,6 +1227,13 @@ message, donnée enrichie par Apollo, motif de suspension d'un **autre** compte,
 tiers. Et, conformément à `15` RG123, **quand une donnée est volontairement masquée, l'écran le
 dit** : « Les données d'enrichissement Apollo ne sont pas affichées dans INFLUXX. »
 
+*Amendé par `RUK-00` (D111, 2026-12-17)* : la maquette `proto-bo-fiche-compte` remplace le schéma ci-dessus (ordre des blocs :
+`15` RG41). Sous Source : site d'origine et « A connu INFLUXX par » ; sous Responsable : « depuis le » et repli
+« Historique des responsables » ; donnée absente : pas de ligne. « Rejouer maintenant » ouvre le panneau de rejeu
+(aperçu, motif, confirmation). Brouillon de campagne pour la marque : titre (1 à 140) et type. « Voir la page publique »
+ouvre un aperçu au backoffice. Compte suspendu : « Compte suspendu depuis le {date}. », sans motif ni levée ; supprimé :
+« Compte supprimé le {date} : les affaires, mises en relation et le registre sont conservés sous forme pseudonymisée. »
+
 ---
 
 ### 3.6 Fiche de compte créateur
@@ -1265,6 +1288,11 @@ Même gabarit, **contenu et vocabulaire propres** (`15` RG42). Les différences 
 | Compte suspendu | Bandeau permanent : état, motif **interne**, auteur, date, `[· Lever la suspension]` **visible du seul `admin`** |
 | Compte supprimé / anonymisé | Fiche en lecture seule, mention « Compte supprimé le ⟨date⟩ — les affaires, mises en relation et le registre sont conservés sous forme pseudonymisée » (`15` RG80) |
 | Service externe indisponible | Bloc 8 : « information indisponible — dernière valeur connue à ⟨heure⟩ », **jamais un zéro trompeur** (`15` cas limite 6) |
+
+*Amendé par `RUK-00` (D111, 2026-12-17)* : même gabarit que §3.5 (maquette, état créateur), « Réseaux et audience » et
+« Portfolio » après le Profil ; identité et chiffres exacts dans le bloc identifié seulement ; vignettes au geste ;
+« Voir le profil anonyme » ouvre un aperçu au backoffice. Retrait de badge et « Lancer la vérification » s'ouvrent en
+panneau sous le tableau des Badges. Le bloc « Demander le retrait » et ses règles restent.
 
 ---
 
@@ -1382,6 +1410,13 @@ Hors revue renforcée, aucune demande de second avis n'est proposée.
 **États.** Aucune campagne en attente : état vide de §2.3. Marque suspendue en cours d'examen :
 bandeau bloquant « La marque a été suspendue. Cette campagne ne peut pas être publiée. » +
 issue `clôturée sans suite`. Décision concurrente : verrou, message « En cours — ⟨nom⟩ ».
+
+*Amendé par `RUK-00` (D111, 2026-12-17)* : la fiche campagne suit `proto-bo-campagne`. États écrits : Brouillon, En
+validation, **Publiée**, En pause, Close, Refusée. Publiée et en pause : figées, sans repli de correction. « Corriger un
+champ » en brouillon, refusée et validation (sous prise en charge) : 21 champs et leurs éditeurs. Brief entier. Motif
+fermé en liste (4 codes, commentaire exigé pour « Autre ») pour pause, reprise, clôture et correction. Les lignes non
+dessinées restent, avec la section « Alertes » et le groupe « Marque ». « Voir ce que voit un créateur » ouvre un aperçu
+au backoffice. « Créateurs compatibles » : validation, publiée, en pause. Aucune devise.
 
 ---
 
@@ -1589,6 +1624,12 @@ fiche. La correction d'adresse est réservée à `admin`, avec motif, et **le me
 (`15` RG44). Rappel affiché en tête : **depuis D37, une adresse injoignable est un compte
 inaccessible**, pas une gêne marketing.
 
+*Amendé par `RUK-00` (D111, 2026-12-17)* : les échecs de synchronisation ont leur écran, `/files/echecs-synchronisation`
+(E21.1) ; Inscrits perd son rejeu et ses filtres de synchronisation. Vues « À traiter » et « Cas normaux », jamais
+additionnées ; filtres destination et cause ; pas de case « tout » ; pages sans total ; sélection gardée d'une page à
+l'autre, vidée au changement de vue ou de filtre et après rejeu, 200 au plus ; panneau de rejeu sous la barre de lot.
+Une configuration manquante nomme son réglage (champ `setting`, D111).
+
 ---
 
 ### 3.12 Demandes relatives aux données personnelles
@@ -1735,6 +1776,15 @@ Deux écrans, selon qu'il existe ou non un second `admin` actif. **La bascule es
 | **Le mot « affaibli » est écrit** | `15` RG9 : un contrôle décoratif est pire qu'une absence de contrôle, parce qu'il rassure à tort |
 | **Expiration à 24 h** | `15` RG31, CA20 : rien n'est exécuté, le demandeur est informé, l'expiration est journalisée. `bo.dualControl.expired` |
 | **Seconde confirmation sans effet** | `15` cas limite 4 : « déjà confirmée à ⟨heure⟩ par ⟨nom⟩ » |
+
+*Amendé par `RUK-00` (D111, 2026-12-17)* : écrans d'après `proto-bo-admin`. §3.13.a : voir `15` §J ; la désactivation et le
+transfert sont au Lot 5 ; l'encadré de secours dit « second facteur hors ligne ». §3.13.c : l'action garde portée,
+commentaire, « Ouvrir la fiche », valeurs actuelle et demandée et badges emportés quand ils sont servis ; « Refuser la
+demande » pour le pair, « Abandonner la demande » pour le demandeur ; « Justification écrite » entre le décompte et les
+boutons en mode dégradé. **Mot de passe et code** ne paraissent qu'à la demande du serveur (403 de la confirmation), à
+la place du « Second facteur » ; l'appel repart identique. Retrait du badge d'un compte dont le confirmant est
+responsable : « Ce retrait vise un compte dont vous êtes le responsable : vous ne pouvez pas le confirmer. La tentative
+a été enregistrée. »
 
 ### 3.14 Connexion, activation du second facteur et codes de secours *(J3, 2026-09-27)*
 
@@ -1921,6 +1971,11 @@ sensibles) ; leurs libellés sont fixés dès maintenant parce que le commit 10 
 | Mesures | p95 calculé à la lecture sur les histogrammes additionnés de toutes les instances, affiché comme borne haute de la tranche (`≤ 500 ms`, `> 5 s`) ; trafic en 12 × 5 min, 24 × 1 h ou 28 × 6 h, 100 routes au plus, dernière tranche « en cours » ; disponibilité 30 j = relevés à la minute (14 j) puis agrégat horaire |
 | Comportement | Chaque section se lit seule (une section en échec laisse les autres lisibles, « Réessayer ») ; lecture de tout l'écran chaque minute, onglet visible, ou par « Actualiser » ; états en mots avec un symbole, jamais la couleur seule |
 | Hors écran | Classer un groupe d'erreurs (`acknowledged`, `fixed`, `ignored`) : **aucun écrivain livré au J9**, tout groupe reste `new` et la régression d'AL51 ne peut pas se lever tant qu'il manque (reliquat, fiche J9) ; âge de la file `pending`, événements `failed` et vérification de chaîne, qui restent aux écrans des leads (§3.11) ; lien « état des services » depuis l'accueil et la file des échecs, `admin` seul |
+
+*Amendé par `RUK-00` (D111, 2026-12-17)* : forme de `proto-bo-admin` (santé), **toutes les sections gardées** (alertes en
+détail, tâches, erreurs filtrées et détaillées, trafic, processus et base) ; quatre cibles de sonde, durée comprise.
+Chapeau : « Lecture seule, administrateurs seulement. Une erreur est nettoyée avant d'être enregistrée : ni adresse, ni
+code, ni jeton ; son détail peut porter l'identifiant d'un compte, jamais son nom. »
 
 #### 3.14.e Alerte « nouveau navigateur » — remplace « pays ou opérateur inhabituel » (B-7, J8)
 

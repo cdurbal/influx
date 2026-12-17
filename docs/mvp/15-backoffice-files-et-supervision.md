@@ -398,6 +398,10 @@ actions, ni le même vocabulaire.
 **RG40** — **L'ouverture d'une fiche est journalisée** (`introduction`-style, gravité « sensible ») :
 elle expose une identité complète, des coordonnées et un historique commercial.
 
+*Amendé par `RUK-00` (D111, 2026-12-17)* : la ligne `history.account_read` est écrite **une fois par ouverture**, puis à « Voir
+plus » ou après une écriture qui change la fiche ; jamais au survol, au préchargement ni à un repli. Sans heure servie,
+la fiche écrit « Consultation enregistrée à votre nom. »
+
 **RG41 — Blocs de la fiche marque, dans cet ordre imposé** :
 
 | # | Bloc | Contenu |
@@ -413,6 +417,13 @@ elle expose une identité complète, des coordonnées et un historique commercia
 | 9 | **Notes internes** | RG45 à RG48 |
 | 10 | **Journal du compte** | Toutes les actions internes et systèmes, horodatées et nommées, filtrables par type |
 | 11 | **Données personnelles** | Demandes en cours et passées, sessions actives, date de la dernière acceptation de CGU et **version acceptée** |
+
+*Amendé par `RUK-00` (D111, 2026-12-17)* : **l'ordre du tableau ci-dessus est remplacé** par celui des maquettes, pour les deux
+fiches : en-tête ; colonne principale : À traiter, Profil, (créateur : Réseaux et audience, Portfolio), (marque :
+Campagnes), Badges, Activité ; colonne de droite : Compte, Synchronisation, (marque : Interlocuteur), Gestes rares. Une
+seule colonne sous 1 280 px. Les blocs des Lots 4 et 5 (mises en relation, affaires, conversations, notes) ne sont pas
+rendus avant leur lot ; leur contenu reste dû. Les gestes et données existants que la maquette ne dessine pas restent,
+dans un repli (RU-26).
 
 **RG42 — Blocs de la fiche créateur**, mêmes principes, contenu propre : en-tête (alias public,
 **nom réel et pseudos — vue interne**, pays, langue, état, commercial responsable, **badges et leurs
@@ -433,6 +444,11 @@ rien servi. Portfolio : identifiants et côtés des visuels approuvés (8 au plu
 octets au geste, une ligne `profiles.visual_read` par visuel (RU-42). **Avis `expert-conformite-rgpd`
 exigé avant `production`** sur ce nom légal et ces pseudos servis au backoffice (D93, D71).*
 
+*Amendé par `RUK-00` (D111, 2026-12-17)* : la fiche créateur suit l'ordre donné sous RG41. Identité, `@` et chiffres exacts
+dans le bloc identifié (C62) seulement ; vignettes du portfolio au seul geste (RU-42). Formes non genrées (« Créateur »,
+« Inscription le »). Suspendu : badge et bandeau daté, gestes actuels ; supprimé : lecture seule, sauf une demande
+« mes données » non close. Aucun motif de suspension ni levée (non servi, non codé).
+
 **RG43** — **La fiche ne montre jamais** : un code de connexion, un mot de passe, le contenu d'un
 message (il se lit dans le fil, avec journalisation), une donnée enrichie par Apollo (`05` RG107),
 le motif d'une suspension d'un **autre** compte, ni les notes internes portant sur un tiers.
@@ -441,6 +457,9 @@ le motif d'une suspension d'un **autre** compte, ni les notes internes portant s
 interne enregistre **l'ancienne et la nouvelle valeur**, exige un motif, est journalisée
 nominativement, et **le membre en est informé** (`03` C(7), `05` RG108, `06` RG71, `07` RG100,
 `09` RG94). Un agent qui modifie une donnée sans trace est indistinguable d'une falsification.
+
+*Amendé par `RUK-00` (D111, 2026-12-17)* : le repli « Corriger statut, pays ou langue » porte Statut, Pays, Langue, préremplis,
+et un commentaire facultatif ; **seul le champ changé part** ; rien de changé, rien n'est envoyé.
 
 **RG45** — **Une note interne est immuable** : on ajoute, on ne corrige pas (`04` §5.10). Une note
 erronée est suivie d'une nouvelle note qui la rectifie. Une note réécrite six mois plus tard ne vaut
@@ -904,6 +923,12 @@ F-6).
 défaut, une **étape d'élévation explicite** (re-authentification TOTP + motif typé + journalisation)
 avant toute action réservée à `admin`. **Les deux sont acceptables ; l'absence des deux ne l'est
 pas.** Arbitre : **fondateur** (F-5).
+
+*Amendé par `RUK-00` (D111, 2026-12-17)* : **écran « Comptes internes »** (E21.5) : en-tête, encadré du compte de secours (aucun
+geste sur sa ligne), « Inviter une personne » (adresse, rôle, motif), tableau des comptes, « Invitations récentes »
+(adresse entière, telle que servie). Le lien d'invitation s'affiche une fois ; l'invitation d'un administrateur n'est
+utilisable qu'après sa double validation ; « Révoquer » demande un motif fermé. Rôles écrits « Commercial » et
+« Administrateur ». **Désactivation et transfert de portefeuille (RG105) : Lot 5**, non rendus (E21-Q17).
 
 ---
 

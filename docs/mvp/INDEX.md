@@ -196,7 +196,7 @@
 | 29 | 19 | Besoin |  |
 | 48 | 19 | Acteurs |  |
 | 67 | 58 | User stories |  |
-| 125 | 664 | Règles de gestion | RG1–RG162 |
+| 125 | 677 | Règles de gestion | RG1–RG162 |
 | 127 | 46 | ↳ A — Parcours général et portes d'entrée | RG1–RG113 |
 | 173 | 39 | ↳ B — Champs de l'inscription annonceur | RG11–RG16 |
 | 212 | 37 | ↳ C — Champs de l'inscription créateur | RG11–RG81 |
@@ -205,26 +205,26 @@
 | 325 | 95 | ↳ F — Connexion par code à 6 chiffres | RG39–RG157 |
 | 420 | 39 | ↳ G — L'e-mail qui n'arrive pas | RG59–RG65 |
 | 459 | 33 | ↳ H — Routage et rôles après vérification | RG66–RG71 |
-| 492 | 118 | ↳ I — Pipeline de leads | RG37–RG162 |
-| 610 | 33 | ↳ J — Désinscriptions dans les deux sens | RG78–RG96 |
-| 643 | 86 | ↳ K — Backoffice v0 | RG63–RG162 |
-| 729 | 60 | ↳ L — États d'écran, messages et accessibilité | RG109–RG115 |
-| 789 | 101 | Cas limites | RG1–RG113 |
-| 890 | 279 | Critères d'acceptation | RG79–RG112 |
-| 1169 | 70 | Impacts | RG6–RG108 |
-| 1239 | 20 | Hors périmètre | RG12–RG85 |
-| 1259 | 25 | Questions ouvertes | RG6–RG108 |
-| 1284 | 55 | Additif du 2026-09-24 — Invitation par un commercial (D54) et source d'acquisition (D55) | RG88–RG123 |
-| 1339 | 43 | Additif du 2026-09-25 — Consentement obligatoire à l'inscription (D63) | RG11–RG127 |
-| 1382 | 330 | Additif du 2026-09-27 — Précisions du J3 : phrase de correspondance, e-mail du code, messages, signal « navigateur inconnu » *(J3, 2026-09-27)* | RG9–RG159 |
-| 1391 | 130 | ↳ Phrase de correspondance — précise RG48 | RG46–RG156 |
-| 1521 | 17 | ↳ E-mail du code — précise RG49 | RG102–RG158 |
-| 1538 | 69 | ↳ Messages de l'écran minimal du J3 — précise RG112 et RG113 | RG44–RG140 |
-| 1607 | 35 | ↳ Signal « navigateur inconnu » — remplace « pays inhabituel » au MVP (EC-43) | RG55–RG157 |
-| 1642 | 16 | ↳ Cas limites du J3 | RG41–RG141 |
-| 1658 | 43 | ↳ Critères d'acceptation du J3 | RG133 |
-| 1701 | 11 | ↳ Questions ouvertes du J3 | RG48–RG158 |
-| 1712 | 209 | Additif du 2026-10-17 — Une configuration de synchronisation manquante est un incident, jamais un cas normal (D67) | RG37–RG164 |
+| 492 | 121 | ↳ I — Pipeline de leads | RG37–RG162 |
+| 613 | 33 | ↳ J — Désinscriptions dans les deux sens | RG78–RG96 |
+| 646 | 96 | ↳ K — Backoffice v0 | RG63–RG162 |
+| 742 | 60 | ↳ L — États d'écran, messages et accessibilité | RG109–RG115 |
+| 802 | 101 | Cas limites | RG1–RG113 |
+| 903 | 279 | Critères d'acceptation | RG79–RG112 |
+| 1182 | 70 | Impacts | RG6–RG108 |
+| 1252 | 20 | Hors périmètre | RG12–RG85 |
+| 1272 | 25 | Questions ouvertes | RG6–RG108 |
+| 1297 | 55 | Additif du 2026-09-24 — Invitation par un commercial (D54) et source d'acquisition (D55) | RG88–RG123 |
+| 1352 | 43 | Additif du 2026-09-25 — Consentement obligatoire à l'inscription (D63) | RG11–RG127 |
+| 1395 | 330 | Additif du 2026-09-27 — Précisions du J3 : phrase de correspondance, e-mail du code, messages, signal « navigateur inconnu » *(J3, 2026-09-27)* | RG9–RG159 |
+| 1404 | 130 | ↳ Phrase de correspondance — précise RG48 | RG46–RG156 |
+| 1534 | 17 | ↳ E-mail du code — précise RG49 | RG102–RG158 |
+| 1551 | 69 | ↳ Messages de l'écran minimal du J3 — précise RG112 et RG113 | RG44–RG140 |
+| 1620 | 35 | ↳ Signal « navigateur inconnu » — remplace « pays inhabituel » au MVP (EC-43) | RG55–RG157 |
+| 1655 | 16 | ↳ Cas limites du J3 | RG41–RG141 |
+| 1671 | 43 | ↳ Critères d'acceptation du J3 | RG133 |
+| 1714 | 11 | ↳ Questions ouvertes du J3 | RG48–RG158 |
+| 1725 | 209 | Additif du 2026-10-17 — Une configuration de synchronisation manquante est un incident, jamais un cas normal (D67) | RG37–RG164 |
 
 ## 06-criteres-profil-marque.md (~25k tokens)
 
@@ -343,7 +343,7 @@
 | 56 | 23 | Besoin |  |
 | 79 | 17 | Acteurs | RG105 |
 | 96 | 54 | User stories |  |
-| 150 | 840 | Règles de gestion | RG1–RG117 |
+| 150 | 846 | Règles de gestion | RG1–RG117 |
 | 152 | 52 | ↳ A — Périmètre, ouverture de la recherche et principes | RG1–RG105 |
 | 204 | 176 | ↳ B — Les facettes | RG6–RG117 |
 | 380 | 59 | ↳ C — Exclusions automatiques | RG3–RG84 |
@@ -351,15 +351,15 @@
 | 541 | 114 | ↳ E — La carte anonyme et les deux actions | RG15–RG113 |
 | 655 | 71 | ↳ F — Seuil de k-anonymat et porte de sortie commerciale | RG31–RG78 |
 | 726 | 80 | ↳ G — Garde-fous anti-ré-identification et anti-aspiration | RG6–RG79 |
-| 806 | 61 | ↳ H — La vue commerciale identifiée | RG16–RG78 |
-| 867 | 36 | ↳ I — La règle d'implémentation, écrite noir sur blanc | RG22–RG82 |
-| 903 | 51 | ↳ J — Intervention humaine, mesure et évolution | RG11–RG88 |
-| 954 | 36 | ↳ K — Messages affichés (français et anglais) | RG41–RG89 |
-| 990 | 115 | Cas limites | RG1–RG92 |
-| 1105 | 293 | Critères d'acceptation | RG12–RG117 |
-| 1398 | 62 | Impacts | RG2–RG89 |
-| 1460 | 19 | Hors périmètre | RG6–RG105 |
-| 1479 | 26 | Questions ouvertes | RG1–RG86 |
+| 806 | 67 | ↳ H — La vue commerciale identifiée | RG16–RG78 |
+| 873 | 36 | ↳ I — La règle d'implémentation, écrite noir sur blanc | RG22–RG82 |
+| 909 | 51 | ↳ J — Intervention humaine, mesure et évolution | RG11–RG88 |
+| 960 | 36 | ↳ K — Messages affichés (français et anglais) | RG41–RG89 |
+| 996 | 115 | Cas limites | RG1–RG92 |
+| 1111 | 293 | Critères d'acceptation | RG12–RG117 |
+| 1404 | 62 | Impacts | RG2–RG89 |
+| 1466 | 19 | Hors périmètre | RG6–RG105 |
+| 1485 | 26 | Questions ouvertes | RG1–RG86 |
 
 ## 11-recherche-campagnes-et-candidature.md (~30k tokens)
 
@@ -471,42 +471,42 @@
 | 1299 | 24 | Ce qui change en V2 |  |
 | 1323 | 55 | Additif du 2026-09-24 — Suivi de livraison (D52) et relations préexistantes (D53) | RG2–RG112 |
 
-## 15-backoffice-files-et-supervision.md (~45k tokens)
+## 15-backoffice-files-et-supervision.md (~46k tokens)
 
 | Ligne | Lignes | Section | RG citées |
 |---|---|---|---|
 | 29 | 21 | Besoin |  |
 | 50 | 16 | Acteurs |  |
 | 66 | 49 | User stories |  |
-| 115 | 927 | Règles de gestion | RG1–RG161 |
+| 115 | 952 | Règles de gestion | RG1–RG161 |
 | 117 | 71 | ↳ A — Portée, principes et vocabulaire | RG1–RG13 |
 | 188 | 90 | ↳ B — Le tableau de bord | RG5–RG108 |
 | 278 | 114 | ↳ C — Le catalogue unique des files | RG6–RG104 |
-| 392 | 89 | ↳ D — La fiche de compte | RG17–RG108 |
-| 481 | 78 | ↳ E — Suspension, réactivation, réattribution | RG26–RG95 |
-| 559 | 84 | ↳ F — Le catalogue central des alertes | RG2–RG161 |
-| 643 | 112 | ↳ G — Les demandes relatives aux données personnelles | RG57–RG160 |
-| 755 | 49 | ↳ H — Les actions de masse | RG2–RG102 |
-| 804 | 40 | ↳ I — Les exports | RG81–RG106 |
-| 844 | 66 | ↳ J — La gestion des comptes internes | RG60–RG108 |
-| 910 | 41 | ↳ K — Ce qu'un rôle interne ne peut jamais faire | RG7–RG111 |
-| 951 | 91 | ↳ L — Densité, accessibilité et langue | RG11–RG124 |
-| 1042 | 44 | Cas limites | RG4–RG116 |
-| 1086 | 304 | Critères d'acceptation | RG16–RG109 |
-| 1088 | 33 | ↳ Tableau de bord | RG16–RG18 |
-| 1121 | 43 | ↳ Catalogue et règles communes des files | RG29 |
-| 1164 | 35 | ↳ Fiche de compte | RG48 |
-| 1199 | 39 | ↳ Suspension, réactivation, réattribution |  |
-| 1238 | 24 | ↳ Alertes |  |
-| 1262 | 41 | ↳ Demandes relatives aux données personnelles | RG81 |
-| 1303 | 33 | ↳ Actions de masse et exports |  |
-| 1336 | 22 | ↳ Comptes internes | RG107 |
-| 1358 | 32 | ↳ Interdits, densité et accessibilité | RG43–RG109 |
-| 1390 | 102 | Impacts | RG8–RG125 |
-| 1492 | 21 | Hors périmètre | RG10–RG100 |
-| 1513 | 29 | Questions ouvertes | RG19–RG111 |
-| 1542 | 162 | Additif du document 16 (2026-09-19) | RG9–RG131 |
-| 1704 | 48 | Additif du J9 (2026-10-21) — alertes techniques de D60 | RG46–RG165 |
+| 392 | 108 | ↳ D — La fiche de compte | RG17–RG108 |
+| 500 | 78 | ↳ E — Suspension, réactivation, réattribution | RG26–RG95 |
+| 578 | 84 | ↳ F — Le catalogue central des alertes | RG2–RG161 |
+| 662 | 112 | ↳ G — Les demandes relatives aux données personnelles | RG57–RG160 |
+| 774 | 49 | ↳ H — Les actions de masse | RG2–RG102 |
+| 823 | 40 | ↳ I — Les exports | RG81–RG106 |
+| 863 | 72 | ↳ J — La gestion des comptes internes | RG60–RG108 |
+| 935 | 41 | ↳ K — Ce qu'un rôle interne ne peut jamais faire | RG7–RG111 |
+| 976 | 91 | ↳ L — Densité, accessibilité et langue | RG11–RG124 |
+| 1067 | 44 | Cas limites | RG4–RG116 |
+| 1111 | 304 | Critères d'acceptation | RG16–RG109 |
+| 1113 | 33 | ↳ Tableau de bord | RG16–RG18 |
+| 1146 | 43 | ↳ Catalogue et règles communes des files | RG29 |
+| 1189 | 35 | ↳ Fiche de compte | RG48 |
+| 1224 | 39 | ↳ Suspension, réactivation, réattribution |  |
+| 1263 | 24 | ↳ Alertes |  |
+| 1287 | 41 | ↳ Demandes relatives aux données personnelles | RG81 |
+| 1328 | 33 | ↳ Actions de masse et exports |  |
+| 1361 | 22 | ↳ Comptes internes | RG107 |
+| 1383 | 32 | ↳ Interdits, densité et accessibilité | RG43–RG109 |
+| 1415 | 102 | Impacts | RG8–RG125 |
+| 1517 | 21 | Hors périmètre | RG10–RG100 |
+| 1538 | 29 | Questions ouvertes | RG19–RG111 |
+| 1567 | 162 | Additif du document 16 (2026-09-19) | RG9–RG131 |
+| 1729 | 48 | Additif du J9 (2026-10-21) — alertes techniques de D60 | RG46–RG165 |
 
 ## 16-backoffice-emails-brevo.md (~54k tokens)
 
@@ -584,41 +584,41 @@
 | 2642 | 46 | 10. Ce qui reste à valider | RG6–RG109 |
 | 2688 | 51 | 11. Récapitulatif des écrans spécifiés |  |
 
-## 17b-parcours-et-ecrans-backoffice.md (~67k tokens)
+## 17b-parcours-et-ecrans-backoffice.md (~68k tokens)
 
 | Ligne | Lignes | Section | RG citées |
 |---|---|---|---|
 | 31 | 31 | 0. Conventions de lecture | RG1–RG124 |
-| 62 | 319 | 1. Architecture de l'information | RG12–RG127 |
+| 62 | 327 | 1. Architecture de l'information | RG12–RG127 |
 | 64 | 20 | ↳ 1.1 Le problème à résoudre | RG116 |
 | 84 | 27 | ↳ 1.2 Le rail de navigation | RG18–RG93 |
-| 111 | 47 | ↳ 1.3 Regroupement des 16 files | RG26–RG125 |
-| 158 | 35 | ↳ 1.4 Ce qui est visible en permanence | RG28–RG127 |
-| 193 | 31 | ↳ 1.5 La recherche globale | RG34–RG121 |
-| 224 | 44 | ↳ 1.6 Tableau de bord, par rôle | RG12–RG32 |
-| 268 | 113 | ↳ 1.7 Gabarit de page : rail à gauche, bande de tête, vue téléphone *(D73, 2026-10-28)* |  |
-| 381 | 260 | 2. Anatomie standard d'une file | RG7–RG130 |
-| 641 | 1311 | 3. Écrans clés en détail | RG2–RG165 |
-| 643 | 123 | ↳ 3.1 Décision sur une demande de contact ou une candidature | RG32–RG115 |
-| 766 | 136 | ↳ 3.2 La proposition INFLUXX — l'écran le plus important du backoffice | RG52–RG116 |
-| 902 | 99 | ↳ 3.3 La recherche de créateurs en vue identifiée | RG2–RG119 |
-| 1001 | 136 | ↳ 3.4 La conversation à trois, vue backoffice | RG13–RG124 |
-| 1137 | 79 | ↳ 3.5 Fiche de compte marque | RG4–RG123 |
-| 1216 | 55 | ↳ 3.6 Fiche de compte créateur | RG42–RG119 |
-| 1271 | 63 | ↳ 3.7 Vérification d'un profil et attribution du badge | RG27–RG70 |
-| 1334 | 54 | ↳ 3.8 Validation d'une campagne, et revue renforcée | RG85 |
-| 1388 | 89 | ↳ 3.9 L'affaire — pipeline commercial | RG4–RG109 |
-| 1477 | 79 | ↳ 3.10 Le parcours d'envoi d'e-mails — sept écrans | RG15–RG127 |
-| 1556 | 38 | ↳ 3.11 Supervision des leads et adresses injoignables | RG23–RG106 |
-| 1594 | 48 | ↳ 3.12 Demandes relatives aux données personnelles | RG75–RG95 |
-| 1642 | 97 | ↳ 3.13 Comptes internes, compte de secours, double validation | RG9–RG118 |
-| 1739 | 174 | ↳ 3.14 Connexion, activation du second facteur et codes de secours *(J3, 2026-09-27)* |  |
-| 1913 | 39 | ↳ 3.15 Santé technique *(additif du J9, 2026-10-27, EC-J9-5)* | RG68–RG165 |
-| 1952 | 216 | 4. Composants transverses | RG4–RG129 |
-| 2168 | 46 | 5. Vérification du chronométrage | RG27–RG73 |
-| 2214 | 112 | 6. Extensions de tokens proposées | RG64–RG120 |
-| 2326 | 82 | 7. Incohérences relevées, écarts d'implémentation, points à valider | RG4–RG126 |
-| 2408 | 62 | 8. Récapitulatif — les écrans spécifiés |  |
+| 111 | 52 | ↳ 1.3 Regroupement des 16 files | RG26–RG125 |
+| 163 | 35 | ↳ 1.4 Ce qui est visible en permanence | RG28–RG127 |
+| 198 | 31 | ↳ 1.5 La recherche globale | RG34–RG121 |
+| 229 | 44 | ↳ 1.6 Tableau de bord, par rôle | RG12–RG32 |
+| 273 | 116 | ↳ 1.7 Gabarit de page : rail à gauche, bande de tête, vue téléphone *(D73, 2026-10-28)* |  |
+| 389 | 260 | 2. Anatomie standard d'une file | RG7–RG130 |
+| 649 | 1358 | 3. Écrans clés en détail | RG2–RG165 |
+| 651 | 123 | ↳ 3.1 Décision sur une demande de contact ou une candidature | RG32–RG115 |
+| 774 | 136 | ↳ 3.2 La proposition INFLUXX — l'écran le plus important du backoffice | RG52–RG116 |
+| 910 | 107 | ↳ 3.3 La recherche de créateurs en vue identifiée | RG2–RG119 |
+| 1017 | 136 | ↳ 3.4 La conversation à trois, vue backoffice | RG13–RG124 |
+| 1153 | 86 | ↳ 3.5 Fiche de compte marque | RG4–RG123 |
+| 1239 | 60 | ↳ 3.6 Fiche de compte créateur | RG42–RG119 |
+| 1299 | 63 | ↳ 3.7 Vérification d'un profil et attribution du badge | RG27–RG70 |
+| 1362 | 61 | ↳ 3.8 Validation d'une campagne, et revue renforcée | RG85 |
+| 1423 | 89 | ↳ 3.9 L'affaire — pipeline commercial | RG4–RG109 |
+| 1512 | 79 | ↳ 3.10 Le parcours d'envoi d'e-mails — sept écrans | RG15–RG127 |
+| 1591 | 44 | ↳ 3.11 Supervision des leads et adresses injoignables | RG23–RG106 |
+| 1635 | 48 | ↳ 3.12 Demandes relatives aux données personnelles | RG75–RG95 |
+| 1683 | 106 | ↳ 3.13 Comptes internes, compte de secours, double validation | RG9–RG118 |
+| 1789 | 174 | ↳ 3.14 Connexion, activation du second facteur et codes de secours *(J3, 2026-09-27)* |  |
+| 1963 | 44 | ↳ 3.15 Santé technique *(additif du J9, 2026-10-27, EC-J9-5)* | RG68–RG165 |
+| 2007 | 216 | 4. Composants transverses | RG4–RG129 |
+| 2223 | 46 | 5. Vérification du chronométrage | RG27–RG73 |
+| 2269 | 112 | 6. Extensions de tokens proposées | RG64–RG120 |
+| 2381 | 82 | 7. Incohérences relevées, écarts d'implémentation, points à valider | RG4–RG126 |
+| 2463 | 62 | 8. Récapitulatif — les écrans spécifiés |  |
 
 ## 18-plan-de-test-mvp.md (~69k tokens)
 

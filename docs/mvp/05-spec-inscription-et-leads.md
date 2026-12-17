@@ -582,6 +582,9 @@ deux valeurs et deux comportements complets :
 Le choix relève de `expert-conformite-rgpd` et du juriste (**Q1**). Les deux comportements sont
 spécifiés ici pour qu'aucun développement ne soit nécessaire au moment de l'arbitrage.
 
+*Amendé par `RUK-00` (D111, 2026-12-17)* : à l'écran Apollo, chaque pays ajouté porte une croix « Retirer {pays} » ; chaque repli
+demande son motif ; un troisième repli « Changer la base légale » règle le défaut et les exceptions par pays.
+
 **RG84** — *(Amendée par le fondateur le 2026-10-19, D33, contre le veto RGPD.)* La prospection Apollo
 est ouverte **dans tous les pays par défaut**. La **liste des pays exclus** (`apollo_excluded_countries`)
 est lue en configuration, **vide par défaut** ; un lead d'un pays exclu n'est pas envoyé et sa ligne est
@@ -654,6 +657,9 @@ Source d'inscription, date et source du consentement, dernière activité et sta
 compte « suspendu » ou « supprimé » le dit sous le nom. Les filtres restent, dont l'état de synchronisation et, une
 fois un état choisi, la destination.
 
+*Amendé par `RUK-00` (D111, 2026-12-17)* : la liste des inscrits **perd ses filtres d'état de synchronisation et de
+destination** ainsi que son rejeu, portés par l'écran des échecs (`/files/echecs-synchronisation`).
+
 **RG98** — La recherche par **adresse exacte** est disponible sans restriction pour les rôles internes.
 La recherche **partielle** est limitée en débit et **journalisée**, afin qu'une extraction massive de la
 base par l'interface soit détectable.
@@ -680,6 +686,9 @@ minimum :
 rangés en « ignoré, cas normal » (cause `configuration_missing`) : ils deviennent des **échecs de
 nature incident**, rejouables (RG160 à RG162). La cause nomme le réglage, **jamais sa valeur**.
 
+*Amendé par `RUK-00` (D111, 2026-12-17)* : la file des échecs nomme le réglage manquant par le champ additif `setting`, nul
+hors « configuration manquante ».
+
 **RG100** — L'interface **distingue visuellement** « échec à traiter » et « ignoré, cas normal ». Le
 compteur d'échecs ne mélange jamais les deux. Un cas normal présenté comme une erreur fait perdre la
 confiance dans l'écran, donc son usage.
@@ -687,6 +696,10 @@ confiance dans l'écran, donc son usage.
 **RG101** — Le **rejeu unitaire** est disponible sur chaque ligne en échec. Le **rejeu en lot** est
 disponible sur une sélection, **plafonné à 200 lignes** par opération, et rend compte du résultat :
 nombre remis en file, nombre ignorés (et pourquoi), nombre refusés.
+
+*Amendé par `RUK-00` (D111, 2026-12-17)* : sur l'écran des échecs, pas de case « tout » ; pages sans total ; sélection gardée
+d'une page à l'autre, vidée au changement de vue ou de filtre et après rejeu. Depuis une fiche, le rejeu unitaire passe
+par le même panneau (aperçu, motif, confirmation).
 
 **RG102** — Un rejeu remet la ligne en file **avec la même clé d'idempotence** : il ne crée jamais de
 doublon chez le destinataire et ne renvoie jamais un e-mail déjà envoyé. Chaque rejeu est journalisé

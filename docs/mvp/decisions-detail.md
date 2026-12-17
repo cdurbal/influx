@@ -1519,3 +1519,60 @@ la région et l'audience par ligne).
 §7, `18` (B6) ; `CLAUDE.md` §9
 
 **Échéance** : ligne donnée par `chef-de-projet` (RUJ ou jalon propre), avant la recette F1
+
+## D111 — Lot 3bis, jalon RUK : fiches, recherche identifiée et administration du backoffice selon les maquettes
+
+**Sujet** : reproduire les maquettes `proto-bo-fiche-compte`, `proto-bo-campagne`, `proto-bo-recherche` et
+`proto-bo-admin` (E06.1, E06.2, E17.1, E13.1, E21.1 à E21.7)
+
+**Arbitre** : **Fondateur** (quatre questions à la préparation, F0 ; question FA, posée par `architecte`) ; règles :
+`product-owner` ; architecture : `architecte` ; formes : `expert-ux` ; sécurité : `expert-cybersecurite` (aucun veto)
+
+**Statut** : **Tranchée le 2026-12-16 (F0) et le 2026-12-17 (FA).** La maquette est la source de vérité : structure,
+ordre, textes, mesures. Elle ne cède qu'à F0, à la donnée non servie et aux contenus ou gestes existants qu'elle ne
+dessine pas (RU-26). Un doute se pose au fondateur, jamais tranché en silence.
+
+**Énoncé** (`jalons/ruk/F0.md`, « recommandés partout ») :
+(1) **Échecs de synchronisation** (E21-Q01, RU-40) : écran dédié `/files/echecs-synchronisation` (E21.1) ;
+`/inscrits?syncState=failed` y redirige ; Inscrits perd son rejeu et ses filtres de synchronisation ; « Actions à
+valider » garde l'adresse `/double-validation` (liens des e-mails) et se range dans Files.
+(2) **État d'une campagne** (E17-Q13) : « Publiée » au backoffice aussi, un mot par état ; écart à la maquette, qui
+écrit « Ouverte ».
+(3) **Recherche identifiée** (E13-Q11) : densité `bo` pour le rail, la bande, le pied et les boutons ; cartes aux
+mesures de la maquette.
+(4) **Arrêts** : F1a après les deux fiches de compte, sur `staging`, avant campagne, recherche et administration ; les
+écrans sans maquette (réglages de recherche, sources de registre, invitations internes, six autres actions de double
+validation, confirmation d'identité) sont relus sur captures à F1, au gabarit E21.
+
+**Dérogation à « API inchangée »** (`jalons/ruk/FA.md`, réponse a, fondateur 2026-12-17 : « Ajoute le champ `setting`
+à l'API ») : la ligne de la file des échecs gagne le champ additif `setting`, qui nomme le réglage manquant (`05` RG160
+point 4), nul hors `configuration_missing` (commit 06a). Un nom de réglage, jamais sa valeur. Ni route, ni migration,
+ni lecture journalisée nouvelle. C'est la **seule** dérogation.
+
+**Règles qui en découlent** :
+- **Rien de perdu** (RU-26) : chaque geste et chaque donnée d'exploitation existants gardent leur place, repliés quand
+  ils sont rares ;
+- **Double validation intacte** (D84, `03` PD1 à PD7, RU-41) : écran distinct, 60 secondes, mot de passe et code
+  (B-5), justification écrite en mode dégradé, objet jamais nommé par un identifiant ; appels inchangés ;
+- **Lectures journalisées inchangées** : fiche une fois par ouverture, visuel au seul geste (RU-42, couverture au geste
+  **sans carrousel**), chaque recherche identifiée, campagne ;
+- donnée identifiée dans C62 seulement ; aucun montant, aucun taux, aucune devise, aucun tarif créateur (D48, D78) ;
+- campagne publiée ou en pause figée ; brief entier et 21 champs corrigeables (RU-39) ;
+- textes réglementaires mot pour mot (RU-30), clés gelées par `jalons/ruk/modele-secu.md` §1.
+
+**Confirme** : D84, D87 (RU-39, RU-41, RU-42), D93.
+
+**Bornes** : aucune route, aucune migration, aucun droit, aucun champ hors `setting` ; `apps/web/src`, `packages/ui`,
+`packages/domain` et `supabase` inchangés.
+
+**Réversibilité** : élevée, des écrans, des textes du backoffice et un champ de contrat additif. Aucune donnée.
+
+**Ce qui reste ouvert** : Suspendre et Réattribuer (E06-Q17) ; désactivation et transfert d'un compte interne
+(E21-Q17, Lot 5) ; état `lot4` de la recherche ; files et téléphone du Lot 4 ; écarts des arbitres à soumettre en
+recette (`22-refonte-ux-ui/06b` §8) ; avis RGPD sur E21-Q15 et E21-Q23 (Lot 6).
+
+**Conséquences** : `15` (RG40, RG41, RG42, RG44, comptes internes) ; `17b` (§1.3, §1.7, §3.3, §3.5, §3.6, §3.8, §3.11,
+§3.13, §3.15) ; `05` (RG83, RG97, RG99, RG101) ; `10` (RG71, RG73) ; `22-refonte-ux-ui/06a` §5, `06b` §7 et §8, E06a,
+E06b, E17, E13, E21a, E21b §9 ; détail dans `jalons/ruk/`
+
+**Échéance** : jalon RUK, avant la recette F1

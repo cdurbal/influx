@@ -824,6 +824,9 @@ elles seules :
 > répond pas, EC-L3G-04-2), même ordre ; nombre exact, sans k ni interrupteur. Tarif exact : aucun au
 > pilote (D78). Sélection multiple et « Proposer » : Lot 4. G3 à G7 : Lot 4 (EC-L3G-2).
 
+*Amendé par `RUK-00` (D111, 2026-12-17)* : un mot par code, celui de l'espace membre : Particulier, Professionnel (statut
+déclaré) ; Nano, Micro, Intermédiaire, Macro, Méga (tranches).
+
 **RG72** — La vue commerciale dispose en plus des **facettes G1 à G10** (RG16). Aucune de ces facettes
 n'a de contrepartie côté marque, dans aucune circonstance.
 
@@ -843,6 +846,9 @@ droits d'usage et exclusivité attendus. Le commercial **corrige librement** le 
 > ni l'exclusivité (aucune facette du socle ne les porte), F17 ni les âges. Le proposé s'écrit dans
 > `search.campaign_prefills` ; la recherche identifiée qui en part le cite (`prefill_id`, moins de
 > 24 h, de l'appelant et de la campagne) ; retenus, retirés et ajoutés : `search.prefill_diff()`.
+
+*Amendé par `RUK-00` (D111, 2026-12-17)* : « Créateurs compatibles » est offert sur une campagne **en validation, publiée ou en
+pause** ; ni brouillon, ni refusée, ni close. Filtre côté backoffice, API inchangée.
 
 **RG74** — Depuis la sélection multiple, le commercial **écrit un motif** (obligatoire, ≥ 10
 caractères, document `04` §5.6 `origin_reason`) et ouvre **autant de mises en relation que de
