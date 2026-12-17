@@ -6,7 +6,7 @@
 | A | A.md | arbitrage | opus | xhigh | architecte | fait | E21.1 sur sa route, /inscrits redirigé ; une lecture de fiche par ouverture ; aperçus par BroadcastChannel ; couverture au geste ; FA |
 | FA | FA.md | fondateur | — | — | fondateur | fait | 2026-12-17 : « Ajoute le champ `setting` à l'API » (a) ; ligne 06a, dérogation à l'invariant 3 |
 | B | B.md | arbitrage | sonnet | high | expert-ux | fait | aucun token neuf ; retrait et lancement de badge en panneau ; couverture au geste, lien hors photo (U-T2) ; écrans sans maquette ordonnés pour F1 |
-| S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | à faire | |
+| S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | fait | aucun veto ; 187 clés gelées, fin 194 ; R au seul 403 (E21-Q07) ; S2 conflit d'intérêts, S5 une trace, S6 refus de la recherche ; 06a accordé ; I-4 : aucun |
 | 00 | 00.md | commit | sonnet | medium | product-owner | à faire | D111 |
 | 01 | 01.md | commit | opus | high | dev-react-node | à faire | une lecture `history.account_read` par ouverture ; C62 (RUCS-5) |
 | 02 | 02.md | commit | opus | high | dev-react-node | à faire | demandes « mes données » et changement de rôle : appels et charges inchangés |
