@@ -6,7 +6,7 @@
 | 02 | 02.md | commit | pro | dev-react-node | fait | contracts/errors/http/registry (12 codes->5 classes, boundedFetch 10s/1MiB no-redirect SSRF, circuit 5/60s->half-open), social-registry (16) |
 | 03 | 03.md | commit | pro-deep | dev-react-node | fait | socialOauth cookie (Lax, 600s), auth-tokens social_oauth (10m), PKCE S256 & AAD repo (repository.ts + oauth-state.ts, +21 tests); EC-SAB-03-1 |
 | 04 | 04.md | commit | pro-deep | dev-react-node | fait | OAuth start/complete (3 steps, 0 HTTP in tx), cookie Lax+no-store, AAD resolved socialAccountId, AL71 audit+revoke, +14 tests |
-| 05 | 05.md | commit | standard | dev-react-node | à faire | Routes `GET /v1/me/social/connections`, `DELETE .../:connectionId` (`revocation_cleanup`) et `POST .../:connectionId/sync` (6 h `429`) |
+| 05 | 05.md | commit | standard | dev-react-node | fait | connections-service + GET list (0 quota/token, missingScopes, isEnabled=db&&live), DELETE 204 bodiless C-3, POST sync 202/429 6h, +13 tests; EC-SAB-05-1 |
 | 06 | 06.md | commit | pro | dev-react-node | à faire | Callback `apps/web` `GET /api/social/oauth/[network]/callback` (`303`, `no-referrer`, `no-store`, via `relay`, 0 touche SHA-256 `PP-12`) |
 | 07 | 07.md | commit | pro | dev-react-node | à faire | Promotion `E-7`/`E-9` dans `ELEVATED_OPERATIONS` (`U`), `sync-worker.ts` & `retention-worker.ts`, câblage `worker.ts`, `t6-static` (I-4) |
 | 08 | 08.md | commit | standard | testeur | à faire | Suite base & sécurité `db-tests/social-oauth-and-sync.test.ts` (`CA-SA01`–`CA-SA05`, CSRF/replay/`AL71`/T14/C-1/C-2) en shard 2 |

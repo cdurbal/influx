@@ -121,7 +121,10 @@ const SESSION_ROUTES: readonly string[] = [
   "DELETE /v1/me/verification/requests/:id/evidence/:evidenceId",
   "GET /v1/me/consent",
   "PUT /v1/me/consent",
-  // SAB-04: creator's own OAuth start & complete routes (creator session required; T14/T15)
+  // SAB-04 & SAB-05: creator's own social OAuth & connection routes (creator session required; T14/T15)
+  "GET /v1/me/social/connections",
+  "DELETE /v1/me/social/connections/:connectionId",
+  "POST /v1/me/social/connections/:connectionId/sync",
   "POST /v1/me/social/connections/:networkCode/oauth/start",
   "POST /v1/me/social/oauth/:networkCode/complete",
   "GET /v1/me/sessions",

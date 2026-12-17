@@ -6,6 +6,8 @@ import type {
   SocialConnectionStatus,
   SocialExternalAccountType,
   SocialNetworkCode,
+  SocialSyncJobKind,
+  SocialSyncJobStatus,
 } from "@influx/contracts/social";
 import { sql } from "drizzle-orm";
 import type { Transaction } from "../../db/index.ts";
@@ -322,4 +324,304 @@ export async function upsertSocialTokens(
           ${textArray(params.tokenScopes)}::text[]
         )`,
   );
+}
+
+export type OwnSocialConnectionRow = {
+  readonly id: string;
+  readonly socialAccountId: string;
+  readonly networkCode: SocialNetworkCode;
+  readonly externalAccountId: string;
+  readonly externalHandle: string | null;
+  readonly externalDisplayName: string | null;
+  readonly externalProfileUrl: string | null;
+  readonly externalAccountType: SocialExternalAccountType;
+  readonly status: SocialConnectionStatus;
+  readonly grantedScopes: readonly string[];
+  readonly connectedAt: string;
+  readonly lastVerifiedAt: string | null;
+  readonly lastSyncedAt: string | null;
+  readonly nextSyncAt: string | null;
+  readonly disconnectedAt: string | null;
+  readonly consecutiveFailures: number;
+  readonly lastErrorCode: string | null;
+};
+
+/**
+ * Lists all social connections belonging to the signed-in creator (`influx_creator` RLS +
+ * explicit `current_account_id()` predicate). Never touches `social.oauth_tokens`.
+ */
+export async function listOwnSocialConnections(
+  tx: Transaction,
+): Promise<OwnSocialConnectionRow[]> {
+  const rows = await tx.execute<{
+    id: string;
+    social_account_id: string;
+    network_code: string;
+    external_account_id: string;
+    external_handle: string | null;
+    external_display_name: string | null;
+    external_profile_url: string | null;
+    external_account_type: string;
+    status: string;
+    granted_scopes: string[];
+    connected_at: string;
+    last_verified_at: string | null;
+    last_synced_at: string | null;
+    next_sync_at: string | null;
+    disconnected_at: string | null;
+    consecutive_failures: number;
+    last_error_code: string | null;
+  }>(
+    sql`select c.id::text as id,
+               c.social_account_id::text as social_account_id,
+               c.network_code::text as network_code,
+               c.external_account_id::text as external_account_id,
+               c.external_handle::text as external_handle,
+               c.external_display_name::text as external_display_name,
+               c.external_profile_url::text as external_profile_url,
+               c.external_account_type::text as external_account_type,
+               c.status::text as status,
+               c.granted_scopes,
+               to_char(c.connected_at at time zone 'UTC', ${ISO_UTC}) as connected_at,
+               case when c.last_verified_at is null then null
+                    else to_char(c.last_verified_at at time zone 'UTC', ${ISO_UTC})
+               end as last_verified_at,
+               case when c.last_synced_at is null then null
+                    else to_char(c.last_synced_at at time zone 'UTC', ${ISO_UTC})
+               end as last_synced_at,
+               case when c.next_sync_at is null then null
+                    else to_char(c.next_sync_at at time zone 'UTC', ${ISO_UTC})
+               end as next_sync_at,
+               case when c.disconnected_at is null then null
+                    else to_char(c.disconnected_at at time zone 'UTC', ${ISO_UTC})
+               end as disconnected_at,
+               c.consecutive_failures,
+               c.last_error_code::text as last_error_code
+          from social.connections c
+         where c.account_id = (select influx.current_account_id())
+         order by c.connected_at desc, c.id asc`,
+  );
+  return rows.map((row) => ({
+    id: row.id,
+    socialAccountId: row.social_account_id,
+    networkCode: row.network_code as SocialNetworkCode,
+    externalAccountId: row.external_account_id,
+    externalHandle: row.external_handle,
+    externalDisplayName: row.external_display_name,
+    externalProfileUrl: row.external_profile_url,
+    externalAccountType: row.external_account_type as SocialExternalAccountType,
+    status: row.status as SocialConnectionStatus,
+    grantedScopes: row.granted_scopes,
+    connectedAt: row.connected_at,
+    lastVerifiedAt: row.last_verified_at,
+    lastSyncedAt: row.last_synced_at,
+    nextSyncAt: row.next_sync_at,
+    disconnectedAt: row.disconnected_at,
+    consecutiveFailures: row.consecutive_failures,
+    lastErrorCode: row.last_error_code,
+  }));
+}
+
+export type OwnSocialConnectionMeta = {
+  readonly id: string;
+  readonly networkCode: SocialNetworkCode;
+  readonly status: SocialConnectionStatus;
+};
+
+/** Reads minimal ownership and network metadata for one creator connection (null if absent or foreign). */
+export async function readOwnSocialConnectionMeta(
+  tx: Transaction,
+  connectionId: string,
+): Promise<OwnSocialConnectionMeta | null> {
+  const rows = await tx.execute<{
+    id: string;
+    network_code: string;
+    status: string;
+  }>(
+    sql`select c.id::text as id,
+               c.network_code::text as network_code,
+               c.status::text as status
+          from social.connections c
+         where c.id = ${connectionId}::uuid
+           and c.account_id = (select influx.current_account_id())`,
+  );
+  const row = rows[0];
+  if (row === undefined) {
+    return null;
+  }
+  return {
+    id: row.id,
+    networkCode: row.network_code as SocialNetworkCode,
+    status: row.status as SocialConnectionStatus,
+  };
+}
+
+export type SocialProviderCatalogRow = {
+  readonly networkCode: SocialNetworkCode;
+  readonly isEnabled: boolean;
+  readonly apiVersion: string;
+  readonly capabilities: unknown;
+  readonly syncIntervalHours: number;
+  readonly demographicsIntervalHours: number;
+  readonly retentionMaxDays: number | null;
+};
+
+/**
+ * Reads creator-visible provider descriptors from `social.providers`.
+ * Explicitly omits `daily_quota_budget` (which `influx_creator` is not granted in 0353).
+ */
+export async function listSocialProviders(
+  tx: Transaction,
+): Promise<SocialProviderCatalogRow[]> {
+  const rows = await tx.execute<{
+    network_code: string;
+    is_enabled: boolean;
+    api_version: string;
+    capabilities: unknown;
+    sync_interval_hours: number;
+    demographics_interval_hours: number;
+    retention_max_days: number | null;
+  }>(
+    sql`select p.network_code::text as network_code,
+               p.is_enabled,
+               p.api_version::text as api_version,
+               p.capabilities,
+               p.sync_interval_hours,
+               p.demographics_interval_hours,
+               p.retention_max_days
+          from social.providers p
+         order by p.network_code asc`,
+  );
+  return rows.map((row) => ({
+    networkCode: row.network_code as SocialNetworkCode,
+    isEnabled: row.is_enabled,
+    apiVersion: row.api_version,
+    capabilities: row.capabilities,
+    syncIntervalHours: row.sync_interval_hours,
+    demographicsIntervalHours: row.demographics_interval_hours,
+    retentionMaxDays: row.retention_max_days,
+  }));
+}
+
+export type DisconnectedSocialConnectionRow = {
+  readonly connectionId: string;
+  readonly networkCode: SocialNetworkCode;
+  readonly previousStatus: SocialConnectionStatus;
+  readonly disconnectedAt: string;
+  readonly tokensWiped: boolean;
+  readonly cleanupJobId: string | null;
+};
+
+/**
+ * Voluntarily disconnects a creator's own connection via `social.disconnect_own_connection` (0355).
+ * Wipes `oauth_tokens`, marks `disconnected`, cancels pending jobs, enqueues `revocation_cleanup`
+ * P0, logs history + audit, and preserves `profiles.creator_social_accounts`.
+ */
+export async function disconnectOwnSocialConnection(
+  tx: Transaction,
+  connectionId: string,
+): Promise<DisconnectedSocialConnectionRow> {
+  const rows = await tx.execute<{
+    connection_id: string;
+    network_code: string;
+    previous_status: string;
+    disconnected_at: string;
+    tokens_wiped: boolean;
+    cleanup_job_id: string | null;
+  }>(
+    sql`select connection_id::text as connection_id,
+               network_code::text as network_code,
+               previous_status::text as previous_status,
+               to_char(disconnected_at at time zone 'UTC', ${ISO_UTC}) as disconnected_at,
+               tokens_wiped,
+               cleanup_job_id::text as cleanup_job_id
+          from social.disconnect_own_connection(${connectionId}::uuid)`,
+  );
+  const row = rows[0];
+  if (row === undefined) {
+    throw new Error("social.disconnect_own_connection returned no row");
+  }
+  return {
+    connectionId: row.connection_id,
+    networkCode: row.network_code as SocialNetworkCode,
+    previousStatus: row.previous_status as SocialConnectionStatus,
+    disconnectedAt: row.disconnected_at,
+    tokensWiped: row.tokens_wiped,
+    cleanupJobId: row.cleanup_job_id,
+  };
+}
+
+export type EnqueueOnDemandSyncResult =
+  | {
+      readonly enqueued: true;
+      readonly jobId: string;
+      readonly jobKind: SocialSyncJobKind;
+      readonly status: SocialSyncJobStatus;
+      readonly queuedAt: string | null;
+      readonly nextAvailableAt: string | null;
+    }
+  | {
+      readonly enqueued: false;
+      readonly retryAfterSeconds: number;
+      readonly nextAvailableAt: string;
+    };
+
+/**
+ * Queues a creator-initiated on-demand sync (P20) subject to the 6-hour cooldown via
+ * `social.enqueue_own_on_demand_sync` (0355).
+ */
+export async function enqueueOwnOnDemandSync(
+  tx: Transaction,
+  connectionId: string,
+  cooldownSeconds: number,
+): Promise<EnqueueOnDemandSyncResult> {
+  const rows = await tx.execute<{
+    enqueued: boolean;
+    job_id: string | null;
+    job_kind: string;
+    status: string;
+    queued_at: string | null;
+    next_available_at: string | null;
+    retry_after_seconds: number;
+  }>(
+    sql`select enqueued,
+               job_id::text as job_id,
+               job_kind::text as job_kind,
+               status::text as status,
+               case when queued_at is null then null
+                    else to_char(queued_at at time zone 'UTC', ${ISO_UTC})
+               end as queued_at,
+               case when next_available_at is null then null
+                    else to_char(next_available_at at time zone 'UTC', ${ISO_UTC})
+               end as next_available_at,
+               retry_after_seconds
+          from social.enqueue_own_on_demand_sync(
+            ${connectionId}::uuid,
+            ${cooldownSeconds}::integer
+          )`,
+  );
+  const row = rows[0];
+  if (row === undefined) {
+    throw new Error("social.enqueue_own_on_demand_sync returned no row");
+  }
+  if (!row.enqueued) {
+    return {
+      enqueued: false,
+      retryAfterSeconds: Math.max(1, row.retry_after_seconds),
+      nextAvailableAt: row.next_available_at ?? "",
+    };
+  }
+  if (row.job_id === null) {
+    throw new Error(
+      "social.enqueue_own_on_demand_sync returned enqueued=true without job_id",
+    );
+  }
+  return {
+    enqueued: true,
+    jobId: row.job_id,
+    jobKind: row.job_kind as SocialSyncJobKind,
+    status: row.status as SocialSyncJobStatus,
+    queuedAt: row.queued_at,
+    nextAvailableAt: row.next_available_at,
+  };
 }

@@ -211,7 +211,8 @@ const OWN_CONTACT_BY_ROUTE: Readonly<Record<string, readonly string[]>> = {
   "/v1/me/brand-verification/request/code": ["networkCode"],
   "/v1/me/brand-verification/request/submit": ["networkCode"],
   "/v1/me/brand-verification/request/cancel": ["networkCode"],
-  // SAB-04: the creator's own OAuth start & complete routes carry networkCode and socialAccountId (T14 keeps advertisers off).
+  // SAB-04 & SAB-05: the creator's own social routes carry networkCode and socialAccountId (T14 keeps advertisers off).
+  "/v1/me/social/connections": ["networkCode", "socialAccountId"],
   "/v1/me/social/connections/:networkCode/oauth/start": ["networkCode"],
   "/v1/me/social/oauth/:networkCode/complete": [
     "networkCode",

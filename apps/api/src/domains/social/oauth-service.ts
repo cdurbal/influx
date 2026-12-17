@@ -127,7 +127,7 @@ const connectedExternalIdentitySchema = z.strictObject({
   externalAccountType: socialExternalAccountTypeSchema,
 });
 
-function dedupeScopes(scopes: readonly string[]): string[] {
+export function dedupeScopes(scopes: readonly string[]): string[] {
   const seen = new Set<string>();
   const result: string[] = [];
   for (const raw of scopes) {
@@ -140,12 +140,20 @@ function dedupeScopes(scopes: readonly string[]): string[] {
   return result;
 }
 
-function requestedScopesForProvider(provider: SocialProvider): string[] {
+export function requestedScopesForProvider(provider: SocialProvider): string[] {
   return dedupeScopes([
     ...(provider.requiredScopes ?? []),
     ...(provider.defaultScopes ?? []),
   ]);
 }
+
+const INACTIVE_CONNECTION_DETAILS: ReadonlySet<string> = new Set([
+  "reauth_required",
+  "revoked",
+  "disconnected",
+  "external_unavailable",
+  "suspended_by_admin",
+]);
 
 /** Maps 0353/0355 SQLSTATE errors to closed HTTP API errors without leaking database details. */
 export function mapSocialDoorError(error: unknown): unknown {
@@ -165,6 +173,11 @@ export function mapSocialDoorError(error: unknown): unknown {
       if (detail === "suspended") {
         return new ApiError("conflict", [
           { path: "connection", issue: "suspended" },
+        ]);
+      }
+      if (detail !== null && INACTIVE_CONNECTION_DETAILS.has(detail)) {
+        return new ApiError("conflict", [
+          { path: "connection", issue: detail },
         ]);
       }
       return new ApiError("conflict");

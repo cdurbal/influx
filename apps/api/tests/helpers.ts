@@ -2,6 +2,7 @@
 import { captureLogStream, type LogCapture } from "@influx/test-kit/logs";
 import type { DestinationStream } from "pino";
 import { parseApiEnvironment, type ApiConfig } from "../src/config/schema.ts";
+import { routeInventoryOf } from "../src/server.ts";
 
 export const WEB_SECRET = "web-internal-secret-for-tests-0123456789";
 export const BACKOFFICE_SECRET = "backoffice-internal-secret-for-tests-01234";
@@ -156,6 +157,40 @@ export function captureLogs(): LogCapture & { destination: DestinationStream } {
 }
 
 /**
+ * Disambiguates parametric segments that find-my-way's `printRoutes` joins with `|` when sibling
+ * routes at the same depth declare different parameter names (e.g. `:connectionId|:networkCode`),
+ * verifying a 1-to-1 match against Fastify's own `onRoute` inventory (`routeInventoryOf`).
+ */
+function resolveMergedParamPath(
+  method: string,
+  treePath: string,
+  inventoryByMethod: ReadonlyMap<string, readonly string[]>,
+): string {
+  if (!treePath.includes("|")) {
+    return treePath;
+  }
+  const treeSegments = treePath.split("/");
+  const candidates = (inventoryByMethod.get(method) ?? []).filter((url) => {
+    const urlSegments = url.split("/");
+    if (urlSegments.length !== treeSegments.length) {
+      return false;
+    }
+    return treeSegments.every((treeSeg, index) => {
+      const urlSeg = urlSegments[index];
+      if (urlSeg === undefined) {
+        return false;
+      }
+      return treeSeg.includes("|")
+        ? treeSeg.split("|").includes(urlSeg)
+        : treeSeg === urlSeg;
+    });
+  });
+  return candidates.length === 1 && candidates[0] !== undefined
+    ? candidates[0]
+    : treePath;
+}
+
+/**
  * Every route the server registers, `METHOD /path` (`:id` for a parameter), sorted, HEAD left out:
  * read from Fastify's own tree, never from a list kept by hand (18 T14, T15). Each line of
  * `printRoutes({ commonPrefix: false })` is a segment indented under its parent; a line ending
@@ -166,6 +201,12 @@ export async function registeredRoutes(server: {
   printRoutes(options: { commonPrefix: boolean }): string;
 }): Promise<string[]> {
   await server.ready();
+  const inventoryByMethod = new Map<string, string[]>();
+  for (const entry of routeInventoryOf(server)) {
+    const list = inventoryByMethod.get(entry.method) ?? [];
+    list.push(entry.url);
+    inventoryByMethod.set(entry.method, list);
+  }
   const found: string[] = [];
   const stack: { depth: number; path: string }[] = [];
   for (const line of server.printRoutes({ commonPrefix: false }).split("\n")) {
@@ -181,7 +222,9 @@ export async function registeredRoutes(server: {
     stack.push({ depth: indent.length, path });
     for (const method of methods?.split(", ") ?? []) {
       if (method !== "HEAD") {
-        found.push(`${method} ${path}`);
+        found.push(
+          `${method} ${resolveMergedParamPath(method, path, inventoryByMethod)}`,
+        );
       }
     }
   }
