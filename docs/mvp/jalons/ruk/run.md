@@ -5,7 +5,7 @@
 | P | P.md | arbitrage | sonnet | high | product-owner | fait | 39 questions réglées, aucun arrêt ; publiée et en pause sans repli de correction ; couple `corriger` = brouillon ; « Publiée », « Close » |
 | A | A.md | arbitrage | opus | xhigh | architecte | fait | E21.1 sur sa route, /inscrits redirigé ; une lecture de fiche par ouverture ; aperçus par BroadcastChannel ; couverture au geste ; FA |
 | FA | FA.md | fondateur | — | — | fondateur | fait | 2026-12-17 : « Ajoute le champ `setting` à l'API » (a) ; ligne 06a, dérogation à l'invariant 3 |
-| B | B.md | arbitrage | sonnet | high | expert-ux | à faire | |
+| B | B.md | arbitrage | sonnet | high | expert-ux | fait | aucun token neuf ; retrait et lancement de badge en panneau ; couverture au geste, lien hors photo (U-T2) ; écrans sans maquette ordonnés pour F1 |
 | S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | à faire | |
 | 00 | 00.md | commit | sonnet | medium | product-owner | à faire | D111 |
 | 01 | 01.md | commit | opus | high | dev-react-node | à faire | une lecture `history.account_read` par ouverture ; C62 (RUCS-5) |
