@@ -30,7 +30,7 @@ export function BoCrumbs({
         const text = "text" in crumb ? crumb.text : messages.nav[crumb.label];
         return (
           <li
-            key={"text" in crumb ? "page" : crumb.label}
+            key={"text" in crumb ? (crumb.href ?? "page") : crumb.label}
             className={CRUMB_CLASSES}
           >
             {index === 0 ? null : (

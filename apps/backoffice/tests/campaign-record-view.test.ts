@@ -23,21 +23,33 @@ import {
   correctionCheck,
   creationCheck,
   currentWords,
-  cycleFacts,
+  foldsOf,
   EMPTY_CORRECTION,
   EMPTY_PASSAGE,
   entryHref,
   historyLines,
   informedLine,
   initialText,
-  internalFacts,
   openEntryIdOf,
   passageCheck,
-  publicFacts,
   recordHref,
   specOf,
 } from "../src/components/campaign-record-view";
-import { campaignFacts } from "../src/components/campaign-review-view";
+import {
+  alertItemsOf,
+  badgeOf,
+  brandProperties,
+  calendarLines,
+  creatorViewHref,
+  cycleProperties,
+  headingOf,
+  internalProperties,
+  metaOf,
+  offerLines,
+  todoOf,
+  whoLines,
+  workLines,
+} from "../src/components/campaign-record-page-view";
 import { messages } from "../src/messages/fr";
 
 const ME = "55555555-5555-4555-8555-555555555555";
@@ -129,6 +141,29 @@ function record(
   };
 }
 
+function entry(
+  changes: Partial<CampaignRecordResponse["entries"][number]> = {},
+): CampaignRecordResponse["entries"][number] {
+  return {
+    id: "e-open",
+    state: "open",
+    createdAt: "2026-11-06T08:00:00.000Z",
+    closedAt: null,
+    slaDueAt: "2026-11-09T08:00:00.000Z",
+    overdue: false,
+    claim: {
+      holder: null,
+      claimedAt: null,
+      claimExpiresAt: null,
+      heldByCaller: false,
+    },
+    decision: null,
+    firstReviewedBy: null,
+    firstReviewedAt: null,
+    ...changes,
+  };
+}
+
 function labelled(facts: readonly { label: string; value: string }[]) {
   return Object.fromEntries(facts.map((fact) => [fact.label, fact.value]));
 }
@@ -142,38 +177,39 @@ describe("L3C-U9.1: the addresses", () => {
 });
 
 describe("L3C-U9.2: the cycle and the internal block (09 RG3, RG83, D48, D78)", () => {
-  it("a draft says its state and who is responsible, and nothing of a publication", () => {
-    const shown = labelled(cycleFacts(record()));
-    expect(shown[t.cycle.status]).toBe("brouillon");
+  it("E17.1-CA10: a draft says its state and who is responsible, and nothing of a publication", () => {
+    const shown = labelled(cycleProperties(record()));
+    expect(shown[t.cycle.status]).toBe("Brouillon");
     expect(shown[t.cycle.owner]).toBe(t.cycle.ownerNone);
     expect(shown[t.cycle.snapshot]).toBe(t.cycle.snapshotNone);
-    expect(shown[t.cycle.firstPublishedAt]).toBeUndefined();
+    expect(shown[t.cycle.firstPublishedAt]).toBe(t.cycle.notYet);
     expect(shown[t.cycle.pausedAt]).toBeUndefined();
     expect(shown[t.cycle.closedAt]).toBeUndefined();
   });
 
-  it("a campaign paused by INFLUXX says since when and who asked; a closed one says when", () => {
-    const paused = labelled(
-      cycleFacts(
-        record(
-          {},
-          {
-            status: "paused",
-            firstPublishedAt: "2026-11-05T08:00:00.000Z",
-            pausedAt: "2026-11-08T08:00:00.000Z",
-            pauseOrigin: "influx",
-            owner: { accountId: ME, displayName: "Alice" },
-            snapshotVersion: 2,
-          },
-        ),
+  it("E17.1-CA02: a campaign paused by INFLUXX says since when and who asked; a closed one says when", () => {
+    const paused = cycleProperties(
+      record(
+        {},
+        {
+          status: "paused",
+          firstPublishedAt: "2026-11-05T08:00:00.000Z",
+          pausedAt: "2026-11-08T08:00:00.000Z",
+          pauseOrigin: "influx",
+          owner: { accountId: ME, displayName: "Alice" },
+          snapshotVersion: 2,
+        },
       ),
     );
-    expect(paused[t.cycle.status]).toBe("en pause");
-    expect(paused[t.cycle.pauseOrigin]).toBe("INFLUXX");
-    expect(paused[t.cycle.owner]).toBe("Alice");
-    expect(paused[t.cycle.snapshot]).toBe("version 2");
+    const shown = labelled(paused);
+    expect(shown[t.cycle.status]).toBe("En pause");
+    expect(paused.find((item) => item.key === "pausedAt")?.sub).toBe(
+      "demandée par INFLUXX",
+    );
+    expect(shown[t.cycle.owner]).toBe("Alice");
+    expect(shown[t.cycle.snapshot]).toBe("version 2");
     const closed = labelled(
-      cycleFacts(
+      cycleProperties(
         record({}, { status: "closed", closedAt: "2026-11-09T08:00:00.000Z" }),
       ),
     );
@@ -181,18 +217,19 @@ describe("L3C-U9.2: the cycle and the internal block (09 RG3, RG83, D48, D78)", 
     expect(closed[t.cycle.pausedAt]).toBeUndefined();
   });
 
-  it("the internal block gives the total as « non communiqué », the band by its label, the reference, the responsible; never a figure", () => {
-    const shown = labelled(internalFacts(record()));
+  it("E17.1-CA12: the internal block gives the total as « non communiqué », the band by its label, the reference; never a figure", () => {
+    const shown = labelled(internalProperties(record()));
     expect(shown[t.internal.totalBudget]).toBe("non communiqué");
-    expect(shown[t.internal.band]).toBe("1 000 à 2 500");
+    expect(shown[t.internal.band]).toBe("tranche 1 000 à 2 500");
     expect(shown[t.internal.reference]).toBe("REF-12");
-    expect(shown[t.internal.owner]).toBe(t.cycle.ownerNone);
-    const all = JSON.stringify(internalFacts(record()));
+    expect(shown[t.internal.creatorsWanted]).toBe("3");
+    expect(shown[t.internal.remuneration]).toBe("Numéraire");
+    const all = JSON.stringify(internalProperties(record()));
     for (const forbidden of ["€", "EUR", "commission", "net créateur", "%"]) {
       expect(all, forbidden).not.toContain(forbidden);
     }
     const empty = labelled(
-      internalFacts(
+      internalProperties(
         record({
           fields: fields({ budgetBandLabelKey: null, internalReference: null }),
         }),
@@ -202,17 +239,25 @@ describe("L3C-U9.2: the cycle and the internal block (09 RG3, RG83, D48, D78)", 
     expect(empty[t.internal.reference]).toBe(messages.campaignReview.unset);
   });
 
-  it("the campaign facts leave out the reference and the band, which the internal block holds", () => {
-    const shown = publicFacts(campaignFacts({ campaign: fields() }), fields());
-    const keys = shown.map((fact) => fact.key);
+  it("E17.1-CA08: the four groups of the campaign leave out the reference and the band, which the internal block holds", () => {
+    const f = fields();
+    const all = [
+      ...offerLines(f),
+      ...workLines(f),
+      ...whoLines(f),
+      ...calendarLines(f),
+    ];
+    const keys = all.map((line) => line.key);
     expect(keys).not.toContain("reference");
-    expect(keys).not.toContain("budget");
-    expect(keys).toContain("category");
-    expect(keys).toContain("deliverables");
-    // one wording for the type of campaign, the one of the list the correction offers
-    expect(shown.find((fact) => fact.key === "category")?.value).toBe(
-      "Test de produit et avis",
+    expect(keys).not.toContain("band");
+    expect(labelled(all)[t.work.deliverables]).toBe("Instagram : 2 × Reel");
+    expect(labelled(all)[t.work.usage]).toBe(
+      "Repost organique · 3 mois · monde entier",
     );
+    expect(labelled(all)[t.offer.product]).toBe(
+      "Trois soins du visage. · beauté et soins personnels",
+    );
+    expect(labelled(all)[t.offer.brief]).toBe("Ligne un du brief.");
   });
 });
 
@@ -277,16 +322,15 @@ describe("L3C-U9.3: the history of the decisions and the interventions (09 RG93,
       "entry-e-open",
       "entry-e-old",
     ]);
-    expect(lines[0]?.text).toContain("Mise en pause");
-    expect(lines[0]?.text).toContain("Lou");
-    expect(lines[0]?.text).toContain("À la demande de la marque");
-    expect(lines[1]?.text).toContain(
-      "Second avis demandé (revue renforcée) par Alice",
-    );
-    expect(lines[2]?.entryId).toBe("e-open");
-    expect(lines[3]?.text).toContain("Brief insuffisant");
+    expect(lines[0]?.text).toContain("a mis la campagne en pause");
+    expect(lines[0]?.actor).toBe("Lou");
+    expect(lines[0]?.text).toContain("motif : demande de la marque.");
+    expect(lines[1]?.actor).toBe("Alice");
+    expect(lines[1]?.text).toContain("second avis (revue renforcée)");
+    expect(lines[2]?.actor).toBe(t.history.brand);
+    expect(lines[2]?.text).toBe(t.history.submitted);
+    expect(lines[3]?.text).toContain("brief insuffisant");
     expect(lines[3]?.text).toContain("après l’échéance");
-    expect(lines[3]?.entryId).toBeNull();
   });
 
   it("a correction keeps the old and the new value in words; a figure, a band or the currency keeps none", () => {
@@ -309,11 +353,9 @@ describe("L3C-U9.3: the history of the decisions and the interventions (09 RG93,
         ],
       }),
     );
-    expect(title?.text).toContain("Champ corrigé");
-    expect(title?.text).toContain("un agent");
-    expect(title?.text).toContain("Champ : Titre.");
-    expect(title?.text).toContain("Ancienne valeur : Ancien titre.");
-    expect(title?.text).toContain("Nouvelle valeur : Nouveau titre.");
+    expect(title?.text).toContain("a corrigé un champ");
+    expect(title?.actor).toBe(t.history.unknownAgent);
+    expect(title?.text).toContain("Titre : Ancien titre, puis Nouveau titre");
     const [kind, days, yes] = historyLines(
       record({
         interventions: [
@@ -343,13 +385,9 @@ describe("L3C-U9.3: the history of the decisions and the interventions (09 RG93,
         ],
       }),
     );
-    expect(kind?.text).toContain("Ancienne valeur : Numéraire.");
-    expect(kind?.text).toContain("Nouvelle valeur : Produit offert seul.");
-    expect(days?.text).toContain("Ancienne valeur : 09/01/2027.");
-    expect(days?.text).toContain("Nouvelle valeur : vide.");
-    expect(yes?.text).toContain(
-      "Ancienne valeur : oui. Nouvelle valeur : non.",
-    );
+    expect(kind?.text).toContain(": Numéraire, puis Produit offert seul");
+    expect(days?.text).toContain(": 09/01/2027, puis vide");
+    expect(yes?.text).toContain(": oui, puis non");
     for (const code of CAMPAIGN_UNSERVED_VALUE_FIELDS) {
       const [line] = historyLines(
         record({
@@ -364,7 +402,7 @@ describe("L3C-U9.3: the history of the decisions and the interventions (09 RG93,
         }),
       );
       expect(line?.text, code).toContain(t.history.valuesNotServed.trim());
-      expect(line?.text, code).not.toContain("Ancienne valeur");
+      expect(line?.text, code).not.toContain(", puis ");
     }
   });
 
@@ -406,8 +444,8 @@ describe("L3C-U9.3: the history of the decisions and the interventions (09 RG93,
         ],
       }),
     );
-    expect(lines[0]?.text).toContain("Publiée");
-    expect(lines[0]?.text).toContain("Alice");
+    expect(lines[0]?.text).toContain("a publié la campagne.");
+    expect(lines[0]?.actor).toBe("Alice");
     expect(lines[1]?.text).toContain("retirée de la file");
   });
 });
@@ -764,5 +802,164 @@ describe("L3C-U9.8: what the notices and the refusals say", () => {
     expect(actFailureOf("conflict", ["something_new"])).toBeNull();
     expect(actFailureOf("rate_limited", [])).toBeNull();
     expect(actFailureOf(undefined, [])).toBeNull();
+  });
+});
+
+describe("E17.1-T04: what the record draws, state by state", () => {
+  const sentenceOf = (changes: Partial<CampaignRecordResponse["cycle"]>) => {
+    const todo = todoOf(record({}, changes));
+    return todo.kind === "sentence" ? todo.text : null;
+  };
+
+  it("E17.1-CA01: the heading is the title alone, the line of facts its type and its responsible", () => {
+    expect(headingOf(record())).toBe("Gamme de soins du visage");
+    expect(headingOf(record({ fields: fields({ title: " " }) }))).toBe(
+      t.untitled,
+    );
+    expect(
+      metaOf(record({}, { owner: { accountId: LOU, displayName: "Lou" } })),
+    ).toEqual(["test de produit et avis", "responsable : Lou"]);
+  });
+
+  it("E17.1-CA02: the badge says the state in a word with its icon, a closed one without", () => {
+    expect(badgeOf("published")).toEqual({
+      tone: "success",
+      label: "Publiée",
+      icon: "published",
+    });
+    expect(badgeOf("pending_review").icon).toBe("validation");
+    expect(badgeOf("paused")).toMatchObject({ tone: "warning" });
+    expect(badgeOf("closed")).toMatchObject({ label: "Close", icon: "none" });
+    expect(badgeOf("draft")).toMatchObject({ label: "Brouillon" });
+    expect(badgeOf("rejected")).toMatchObject({ tone: "error" });
+  });
+
+  it("E17.1-CA06: in validation the open entry waits, with its dates, its lock and its delay in words", () => {
+    const todo = todoOf(
+      record(
+        { entries: [entry({ overdue: true })] },
+        { status: "pending_review" },
+      ),
+    );
+    if (todo.kind !== "entry") {
+      throw new Error("expected the open entry");
+    }
+    expect(todo.href).toBe("/files/campagnes/e-open");
+    expect(todo.sub.map((part) => part.key)).toEqual([
+      "queue",
+      "submitted",
+      "due",
+      "late",
+      "claim",
+    ]);
+    expect(todo.sub.find((part) => part.key === "claim")?.text).toBe("libre");
+    expect(todo.sub.find((part) => part.late)?.text).toBe("Hors délai");
+  });
+
+  it("E17.1-CA06: a state without an entry is one exact sentence", () => {
+    expect(sentenceOf({ status: "draft" })).toBe(t.todo.draft);
+    expect(sentenceOf({ status: "published" })).toBe(
+      "Rien à traiter : la campagne est publiée, candidatures jusqu’au 25/11/2026.",
+    );
+    const past = todoOf(
+      record(
+        { fields: fields({ applicationsCloseOn: "2026-11-01" }) },
+        { status: "published" },
+      ),
+    );
+    expect(past).toMatchObject({
+      text: "Rien à traiter : la campagne est publiée, candidatures closes depuis le 01/11/2026.",
+    });
+    expect(
+      sentenceOf({
+        status: "paused",
+        pausedAt: "2026-11-08T08:00:00.000Z",
+        pauseOrigin: "brand",
+      }),
+    ).toContain(", à la demande de la marque : aucune candidature");
+    expect(
+      sentenceOf({ status: "closed", closedAt: "2026-11-09T08:00:00.000Z" }),
+    ).toBe(
+      "Close le 09/11 : elle ne se rouvre pas. Aucune donnée n’est effacée.",
+    );
+    const refused = todoOf(
+      record(
+        {
+          entries: [
+            entry({
+              state: "rejected",
+              decision: {
+                decidedAt: "2026-11-07T08:00:00.000Z",
+                decidedBy: null,
+                late: false,
+                rejectionReasonCode: "brief_insufficient",
+                memberMessage: null,
+              },
+            }),
+          ],
+        },
+        { status: "rejected" },
+      ),
+    );
+    expect(refused).toMatchObject({
+      icon: "rejected",
+      reason: "Motif du refus : Brief insuffisant.",
+    });
+  });
+
+  it("E17.1-CA09: the folds follow the state; in validation the correction waits for the caller's claim", () => {
+    const pending = { status: "pending_review" } as const;
+    expect(foldsOf(record({ entries: [entry()] }, pending))).toEqual([]);
+    expect(
+      foldsOf(
+        record(
+          {
+            entries: [
+              entry({
+                claim: {
+                  holder: { accountId: ME, displayName: "Alice" },
+                  claimedAt: "2026-11-06T09:00:00.000Z",
+                  claimExpiresAt: "2026-11-06T10:00:00.000Z",
+                  heldByCaller: true,
+                },
+              }),
+            ],
+          },
+          pending,
+        ),
+      ),
+    ).toEqual(["correct"]);
+    expect(foldsOf(record({}, { status: "published" }))).toEqual([
+      "pause",
+      "close",
+    ]);
+    expect(foldsOf(record({}, { status: "closed" }))).toEqual([]);
+  });
+
+  it("E17.1-CA14: the brand, the alerts and the duplicate are readable", () => {
+    const shown = labelled(brandProperties(record()));
+    expect(shown[t.brandGroup.verified]).toBe("vérifié");
+    expect(shown[t.brandGroup.published]).toBe("3");
+    expect(shown[t.brandGroup.owner]).toBe("Lou");
+    expect(alertItemsOf(record())).toEqual([]);
+    const items = alertItemsOf(
+      record({
+        alerts: [
+          { code: "amount", field: "brief", position: null, signals: [] },
+        ],
+        duplicateOf: {
+          campaignId: CAMPAIGN,
+          title: "Autre gamme",
+          status: "published",
+        },
+      }),
+    );
+    expect(items.map((item) => item.label)).toEqual([
+      "Brief",
+      t.duplicateLabel,
+    ]);
+    expect(creatorViewHref(CAMPAIGN)).toBe(
+      `/inscrits/campagnes/${CAMPAIGN}?apercu=vue-createur`,
+    );
   });
 });

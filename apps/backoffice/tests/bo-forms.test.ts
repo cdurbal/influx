@@ -335,9 +335,11 @@ describe("RUC-T2: the typed reason pickers (17b §4.3)", () => {
       reasonCode: "other",
       problem: { field: "comment", text: "Commentaire obligatoire." },
     });
-    expect(radiosOf(markup).map((tag) => attributeOf(tag, "value"))).toEqual([
-      ...INTERVENTION_REASON_CODES,
-    ]);
+    // E17-Q09: the closed list in a select, empty until the agent picks, the four codes after it
+    expect(
+      tagsOf(markup, "option").map((tag) => attributeOf(tag, "value")),
+    ).toEqual(["", ...INTERVENTION_REASON_CODES]);
+    expect(radiosOf(markup)).toEqual([]);
     expect(markup).toContain(acts.reasonLegend);
     const area = tagsOf(markup, "textarea")[0] ?? "";
     const errorId = (attributeOf(area, "aria-describedby") ?? "")

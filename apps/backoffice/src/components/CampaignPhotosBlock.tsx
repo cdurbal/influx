@@ -14,9 +14,9 @@ import { HELP_CLASSES } from "./auth-classes";
 import type { CampaignAgentPhotoResponse } from "@influx/contracts/campaign-review";
 import type { RelayResult } from "@influx/web-platform/relay-client";
 import { readCampaignPhoto } from "./backoffice-api";
-import { SECTION_CLASSES, SECTION_TITLE } from "./bo-classes";
 import { CreatorVisual } from "./CreatorVisual";
 import { Section } from "./ui/Section";
+import { bytesOf } from "./use-review-logo";
 
 const t = messages.campaignReview.photos;
 
@@ -36,17 +36,29 @@ async function readAsImage(
     : result;
 }
 
+/** Hands the picture just read to a screen that keeps it; one that does not decode is simply not kept. */
+function handOver(
+  image: CampaignAgentPhotoResponse,
+  keep: (picture: Blob) => void,
+): void {
+  try {
+    keep(new Blob([bytesOf(image.data)], { type: image.contentType }));
+  } catch {
+    // a base64 that does not decode: the visual says its own failure
+  }
+}
+
 export function CampaignPhotosBlock({
   campaignId,
   photos,
   reading,
-  nested = false,
+  onImage,
 }: {
   campaignId: string;
   photos: readonly CampaignPhoto[];
   reading: PhotosReading;
-  /** A part of the « Campagne » section of the decision screen (RUJ-07), not a card of its own (the record). */
-  nested?: boolean;
+  /** The picture the agent's gesture has read, for a screen that keeps it (the record, E17-Q03). */
+  onImage?: (photoId: string, image: Blob) => void;
 }) {
   const reviewing =
     reading.kind === "holder-only" ||
@@ -80,15 +92,21 @@ export function CampaignPhotosBlock({
                   </p>
                   {reading.kind === "read" ? (
                     <CreatorVisual
-                      read={() =>
-                        readAsImage(
+                      read={async () => {
+                        const result = await readAsImage(
                           readCampaignPhoto(
                             campaignId,
                             photo.id,
                             reading.context,
                           ),
-                        )
-                      }
+                        );
+                        if (result.kind === "ok" && onImage !== undefined) {
+                          handOver(result.data.image, (picture) =>
+                            onImage(photo.id, picture),
+                          );
+                        }
+                        return result;
+                      }}
                       position={position}
                       alt={t.alt(position)}
                       texts={t}
@@ -102,16 +120,9 @@ export function CampaignPhotosBlock({
       )}
     </>
   );
-  return nested ? (
+  return (
     <Section variant="bo" as="h3" title={t.title(photos.length)}>
       {content}
     </Section>
-  ) : (
-    <section aria-labelledby="campaign-photos" className={SECTION_CLASSES}>
-      <h2 id="campaign-photos" className={SECTION_TITLE}>
-        {t.title(photos.length)}
-      </h2>
-      {content}
-    </section>
   );
 }

@@ -370,6 +370,12 @@ const CASES_OF_COUPLE: Readonly<Record<string, string>> = {
   "E06.1:corriger": "RUK-T2, E06.1-T07, E06.1-CA15",
   "E06.2:createur":
     "RUK-T2, E06.2-T05, E06.2-CA01, E06.2-CA02, E06.2-CA03, E06.2-CA04, E06.2-CA05, E06.2-CA09",
+  "E17.1:ouverte":
+    "RUK-T2, E17.1-T05, E17.1-CA01, E17.1-CA04, E17.1-CA07, E17.1-CA08",
+  "E17.1:validation": "RUK-T2, E17.1-T05, E17.1-CA06",
+  "E17.1:pause": "RUK-T2, E17.1-T05, E17.1-CA12",
+  "E17.1:close": "RUK-T2, E17.1-T05, E17.1-CA13",
+  "E17.1:corriger": "RUK-T2, E17.1-T05, E17.1-CA11",
   "E08.2:fiche":
     "RUG-T4, E08.2-T01, E08.2-CA01, E08.2-CA02, E08.2-CA04, E08.2-CA05, E08.2-CA06, E08.2-CA07, E08.2-CA08, E08.2-CA09, E08.2-CA10",
 };

@@ -381,18 +381,26 @@ export function railCountersOf(overview: QueueOverviewResponse): QueueCounters {
  */
 export type BoCrumb =
   | { label: RailKey | SectionKey; href: string | null }
-  | { text: string; href: null };
+  | { text: string; href: string | null };
 
 /**
  * The breadcrumb of an address (17b §1.7): the entry opens its first screen; the screen is a link from
  * one of its pages (a record) and plain text on itself. A page that names itself (`page`) adds its
  * text as the last step. None on the dashboard, on an unknown path, nor on a screen the role does not
- * see (CA63).
+ * see (CA63). A page that belongs to an object names it before itself (`parent`): the brand of a campaign.
  */
 export function crumbsOf(
   pathname: string,
   items: readonly NavItem[],
-  { search = "", page = null }: { search?: string; page?: string | null } = {},
+  {
+    search = "",
+    page = null,
+    parent = null,
+  }: {
+    search?: string;
+    page?: string | null;
+    parent?: { text: string; href: string } | null;
+  } = {},
 ): BoCrumb[] {
   const place = activePlaceOf(pathname, search);
   if (place === null || place.section === "home") {
@@ -409,6 +417,7 @@ export function crumbsOf(
   return [
     { label: item.key, href: item.href },
     { label: section.key, href: own ? null : section.href },
+    ...(page === null || parent === null ? [] : [parent]),
     ...(page === null ? [] : [{ text: page, href: null }]),
   ];
 }

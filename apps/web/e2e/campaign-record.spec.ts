@@ -3,7 +3,9 @@
 // an agent opens a draft for a brand from its account record (a title and a type, nothing else: the brand
 // completes and submits it) then corrects ONE field of it (the value now, the new value, a typed reason that is
 // compulsory, the brand told); and, on a published campaign, pauses it, resumes it and closes it for good (a reason
-// each time, a comment for « Autre », the closing confirmed). The brands and their campaigns are written by the
+// each time, a comment for « Autre », the closing confirmed). RUK-04 (E17.1): the record reads in the layout of its mockup, its gestures are
+// folds, a campaign in validation waits by its entry, and « Voir ce que voit un créateur » opens in a tab
+// answered by the record. The brands and their campaigns are written by the
 // API's own routes (the brand's screens are not under test); the acts are the screens'. The texts are the locale
 // files', never copies. No amount, rate or price anywhere: the budget is a band by its label, the total is
 // « non communiqué » (D78, D48).
@@ -23,6 +25,7 @@ import {
   submittedCampaign,
 } from "./support/campaign-review";
 import { expect, test } from "./support/journey";
+import type { Page } from "@playwright/test";
 import { BACKOFFICE_ORIGIN } from "./support/servers";
 
 test.afterAll(async () => {
@@ -31,7 +34,19 @@ test.afterAll(async () => {
 });
 
 const C = bo.campaignRecord;
-const R = bo.campaignReview;
+
+type Act = "correct" | "pause" | "resume" | "close";
+
+/** A fold of « Gestes », by the act it holds. */
+function fold(page: Page, act: Act) {
+  return page.locator(`details[data-act="${act}"]`);
+}
+
+/** Opens a fold and hands its form. */
+async function openFold(page: Page, act: Act) {
+  await fold(page, act).locator("summary").click();
+  return page.getByRole("form", { name: C.actions[act] });
+}
 
 /** The colleague who owns the brands of the journeys: an agent acts on a campaign of an account he does not hold. */
 let commercialOnce: ReturnType<typeof seedColleague> | null = null;
@@ -40,7 +55,7 @@ function commercial(): ReturnType<typeof seedColleague> {
   return commercialOnce;
 }
 
-test("an agent opens a draft for a brand (a title and a type), then corrects its title: the value now shown, a typed reason compulsory, every act kept, the brand told (09 RG1, RG94, CA60, CA61)", async ({
+test("E17.1-T01: an agent opens a draft for a brand (a title and a type), then corrects its title: the value now shown, a typed reason compulsory, every act kept, the brand told (09 RG1, RG94, CA60, CA61)", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -80,18 +95,20 @@ test("an agent opens a draft for a brand (a title and a type), then corrects its
   await expect(
     page.getByText(/Consultation enregistrée à votre nom, le /),
   ).toBeVisible();
+  const head = page.locator("[data-record-layout] > header");
   await expect(
-    page.getByRole("region", { name: R.sections.brand }),
-  ).toContainText(brand.brandName);
+    head.getByRole("link", { name: brand.brandName }),
+  ).toHaveAttribute("href", `/inscrits/${brand.accountId}`);
+  await expect(head).toContainText("concours ou jeu concours");
   await expect(
     page.getByRole("region", { name: C.sections.cycle }),
-  ).toContainText("brouillon");
+  ).toContainText("Brouillon");
   await expect(
     page.getByRole("region", { name: C.sections.history }),
-  ).toContainText("Créée pour la marque");
+  ).toContainText("a créé la campagne pour la marque");
   await expect(
-    page.getByRole("region", { name: R.sections.campaign }),
-  ).toContainText("Concours ou jeu concours");
+    page.getByRole("region", { name: C.sections.todo }),
+  ).toContainText(C.todo.draft);
   await expect(
     page.getByRole("region", { name: C.sections.internal }),
   ).toContainText(C.internal.totalBudgetValue);
@@ -103,10 +120,11 @@ test("an agent opens a draft for a brand (a title and a type), then corrects its
   const campaignId = page.url().split("/").pop() ?? "";
 
   // The correction: the field, its value now, the new value; no reason, no correction.
-  await page.getByRole("button", { name: C.actions.correct }).click();
-  const panel = page.getByRole("form", { name: C.correct.title });
+  const panel = await openFold(page, "correct");
   await expect(panel).toContainText(C.correct.scope);
-  await panel.getByLabel(C.correct.field).selectOption("title");
+  await panel
+    .getByLabel(C.correct.field, { exact: true })
+    .selectOption("title");
   await expect(panel.locator("[data-current-value]")).toHaveText(title);
   await panel.getByLabel(C.correct.newValue).fill(corrected);
   await panel.getByRole("button", { name: C.correct.confirm }).click();
@@ -115,7 +133,9 @@ test("an agent opens a draft for a brand (a title and a type), then corrects its
     (await campaignActsOf(campaignId)).interventions.map(({ kind }) => kind),
   ).toEqual(["created"]);
 
-  await panel.getByLabel(C.actions.reasons.entry_error).check();
+  const motive = panel.getByLabel(C.actions.reasonLegend, { exact: true });
+  await expect(motive).toBeFocused();
+  await motive.selectOption("entry_error");
   await expect(panel).toContainText(C.actions.informed("français"));
   await panel.getByRole("button", { name: C.correct.confirm }).click();
   await expect(page.getByText(C.correct.done)).toBeVisible();
@@ -123,9 +143,8 @@ test("an agent opens a draft for a brand (a title and a type), then corrects its
     corrected,
   );
   const history = page.getByRole("region", { name: C.sections.history });
-  await expect(history).toContainText("Champ corrigé");
-  await expect(history).toContainText(`Ancienne valeur : ${title}.`);
-  await expect(history).toContainText(`Nouvelle valeur : ${corrected}.`);
+  await expect(history).toContainText("a corrigé un champ");
+  await expect(history).toContainText(`${title}, puis ${corrected}`);
 
   const acts = await campaignActsOf(campaignId);
   expect(acts.title).toBe(corrected);
@@ -152,7 +171,7 @@ test("an agent opens a draft for a brand (a title and a type), then corrects its
   ]);
 });
 
-test("a published campaign is paused, resumed and closed by an agent: a reason each time, a comment for « Autre », the closing final (09 RG8, RG9, RG93)", async ({
+test("E17.1-T02: a published campaign is paused, resumed and closed by an agent: a reason each time, a comment for « Autre », the closing final (09 RG8, RG9, RG93)", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -165,51 +184,83 @@ test("a published campaign is paused, resumed and closed by an agent: a reason e
   ownBrand(campaign.accountId);
   const agent = await seedInternal(page, "agent", "Lou");
 
-  // Published (by the API's own routes): frozen for the correction, offered the pause and the closing.
-  await publishAsAgent(page, campaign.entryId, agent.accountId);
+  // In validation: the entry waits under « À traiter », and no field is corrected without its claim.
   await page.goto(
     `${BACKOFFICE_ORIGIN}/inscrits/campagnes/${campaign.campaignId}`,
   );
+  await expect(
+    page
+      .getByRole("region", { name: C.sections.todo })
+      .getByRole("link", { name: C.todo.title }),
+  ).toHaveAttribute("href", `/files/campagnes/${campaign.entryId}`);
+  await expect(fold(page, "correct")).toHaveCount(0);
+  await expect(page.getByText(C.correct.queue)).toBeVisible();
+  await expectNoAxeViolation(page, "campaign record in validation, 1 440", {
+    wcag22: true,
+  });
+
+  // Published (by the API's own routes): frozen for the correction, offered the pause and the closing.
+  await publishAsAgent(page, campaign.entryId, agent.accountId);
+  await page.reload();
   const cycle = page.getByRole("region", { name: C.sections.cycle });
-  await expect(cycle).toContainText("publiée");
+  await expect(cycle).toContainText("Publiée");
   await expect(cycle).toContainText("version 1");
   await expect(page.getByText(C.actions.frozen)).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: C.actions.correct }),
-  ).toHaveCount(0);
+  await expect(fold(page, "correct")).toHaveCount(0);
 
-  await page.getByRole("button", { name: C.actions.pause }).click();
-  const pause = page.getByRole("form", { name: C.passage.pause.title });
+  // « Voir ce que voit un créateur »: a tab of its own, answered by the record, its banner and the title.
+  const opening = page.waitForEvent("popup");
+  await page.getByRole("link", { name: C.creatorViewLink }).click();
+  const tab = await opening;
+  await expect(tab.getByText(C.creatorPage.banner)).toBeVisible();
+  await expect(tab.getByRole("heading", { level: 1 })).toHaveText(
+    `Gamme ${tag}`,
+  );
+  await expectNoAxeViolation(tab, "creator view of a campaign, 1 280");
+  await tab.close();
+
+  const pause = await openFold(page, "pause");
   await pause.getByRole("button", { name: C.passage.pause.confirm }).click();
   await expect(page.getByText(C.actions.reasonRequired)).toBeVisible();
-  await pause.getByLabel(C.actions.reasons.brand_request).check();
+  await pause
+    .getByLabel(C.actions.reasonLegend, { exact: true })
+    .selectOption("brand_request");
   await pause.getByRole("button", { name: C.passage.pause.confirm }).click();
   await expect(page.getByText(C.passage.pause.done)).toBeVisible();
-  await expect(cycle).toContainText("en pause");
+  await expect(cycle).toContainText("En pause");
   await expect(cycle).toContainText("INFLUXX");
+  await expectNoAxeViolation(page, "paused campaign record, 1 440", {
+    wcag22: true,
+  });
 
-  await page.getByRole("button", { name: C.actions.resume }).click();
-  const resume = page.getByRole("form", { name: C.passage.resume.title });
-  await resume.getByLabel(C.actions.reasons.entry_error).check();
+  const resume = await openFold(page, "resume");
+  await resume
+    .getByLabel(C.actions.reasonLegend, { exact: true })
+    .selectOption("entry_error");
   await resume.getByRole("button", { name: C.passage.resume.confirm }).click();
   await expect(page.getByText(C.passage.resume.done)).toBeVisible();
-  await expect(cycle).toContainText("publiée");
+  await expect(cycle).toContainText("Publiée");
 
   // The closing is confirmed, « Autre » asks for its comment, and nothing is offered afterwards.
-  await page.getByRole("button", { name: C.actions.close }).click();
-  const close = page.getByRole("form", { name: C.passage.close.title });
+  const close = await openFold(page, "close");
   await expect(close).toContainText(C.passage.close.lead);
-  await close.getByLabel(C.actions.reasons.other).check();
-  await close.getByRole("button", { name: C.passage.close.confirm }).click();
+  await close
+    .getByLabel(C.actions.reasonLegend, { exact: true })
+    .selectOption("other");
+  const confirm = close.getByRole("button", { name: C.passage.close.confirm });
+  await expect(confirm).toHaveAttribute("aria-disabled", "true");
+  await close.getByLabel(C.actions.confirmClose).check();
+  await confirm.click();
   await expect(page.getByText(C.actions.commentRequired)).toBeVisible();
   await close.getByLabel(C.actions.comment).fill("Doublon constaté à l’appel.");
   await close.getByRole("button", { name: C.passage.close.confirm }).click();
   await expect(page.getByText(C.passage.close.done)).toBeVisible();
-  await expect(cycle).toContainText("close");
+  await expect(cycle).toContainText("Close");
   await expect(page.getByText(C.actions.closedNote)).toBeVisible();
-  await expect(page.getByRole("button", { name: C.actions.close })).toHaveCount(
-    0,
-  );
+  await expect(fold(page, "close")).toHaveCount(0);
+  await expectNoAxeViolation(page, "closed campaign record, 1 440", {
+    wcag22: true,
+  });
 
   const acts = await campaignActsOf(campaign.campaignId);
   expect(acts.status).toBe("closed");

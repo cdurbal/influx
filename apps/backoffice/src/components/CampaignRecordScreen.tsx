@@ -1,143 +1,208 @@
 "use client";
 
-// The record of a campaign for an agent (docs/mvp/09 RG1, RG3, RG8, RG9, RG83, RG93, RG94, CA60; 15 RG36; 17b
-// §3.5 block 4, §3.8; jalons/l3c/modele.md §2, §5, §6; l3c-fiche invariants 6, 11 to 13; L3C-09). Its opening is
-// journaled by apps/api (`campaign.record_read`) and the screen says so. The blocks that read are those of the
-// decision screen plus the cycle, the internal block and the history; the acts (the correction of ONE field,
-// pause, resumption, closing) are `CampaignRecordActions`. After an act the record is read again, without
-// leaving the screen: what is drawn is always what the base holds. It only draws: the rules are the database's
-// and apps/api's.
+// The record of a campaign for an agent (E17.1; proto-bo-campagne.html; docs/mvp/09 RG1, RG3, RG8, RG9, RG83, RG93,
+// RG94, CA60; 15 RG36; 17b §3.5 block 4, §3.8; jalons/ruk/modele-archi.md §4; C61): the head, then what waits on the
+// campaign, what it says in four groups and its history, and beside them its properties and the gestures. Its
+// opening is journaled by apps/api (`campaign.record_read`) and the screen says so. One read at the opening and
+// after an act, without leaving the screen: what is drawn is always what the base holds. It only draws: the rules
+// are the database's and apps/api's, the words are campaign-record-page-view.ts and campaign-record-view.ts.
 import type { CampaignRecordResponse } from "@influx/contracts/campaign-review";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
 import { messages } from "@/messages/fr";
-import { HELP_CLASSES, TITLE_CLASSES } from "./auth-classes";
-import { readCampaignRecord } from "./backoffice-api";
+import { sentenceInstant } from "./account-record-view";
 import {
-  BLOCK_TITLE,
-  LINK_CLASSES,
-  SECTION_CLASSES,
-  SMALL_SECONDARY_CLASSES,
-} from "./bo-classes";
-import { accountHref, recordTitle } from "./campaign-record-view";
-import { CampaignPhotosBlock } from "./CampaignPhotosBlock";
+  badgeOf,
+  brandNameOf,
+  creatorViewHref,
+  headingOf,
+  metaOf,
+  type CampaignBadge,
+} from "./campaign-record-page-view";
+import { accountHref } from "./campaign-record-view";
 import { CampaignRecordActions } from "./CampaignRecordActions";
 import {
-  CycleBlock,
-  HistoryBlock,
-  InternalBlock,
-  RecordCampaignBlock,
+  CampaignAlerts,
+  CampaignCalendar,
+  CampaignHistory,
+  CampaignOffer,
+  CampaignProperties,
+  CampaignTodoSection,
+  CampaignWho,
+  CampaignWork,
 } from "./CampaignRecordBlocks";
-import { AlertsBlock, BrandBlock, BriefBlock } from "./CampaignReviewBlocks";
 import { ErrorNotice } from "./ErrorNotice";
 import { compatibleHref, isCompatibleOffered } from "./identified-search-view";
-import { formatDateTime } from "./view-model";
+import { usePageCrumb } from "./Shell";
+import { ActionLink } from "./ui/ActionLink";
+import { Button } from "./ui/Button";
+import { buttonClasses } from "./ui/button-classes";
+import {
+  CircleCheckIcon,
+  CircleXIcon,
+  ClockIcon,
+  EyeIcon,
+  HourglassIcon,
+  PencilIcon,
+  SearchIcon,
+} from "./ui/icons";
+import { LogoPlate } from "./ui/LogoPlate";
+import { PageFrame } from "./ui/PageFrame";
+import { RecordLayout } from "./ui/RecordLayout";
+import { Skeleton } from "./ui/Skeleton";
+import { StatusBadge } from "./ui/StatusBadge";
+import { useCampaignViewSource } from "./use-campaign-preview";
+import { useCampaignRecord } from "./use-campaign-record";
 
 const t = messages.campaignRecord;
 
-type Load =
-  | { kind: "loading" }
-  | { kind: "ok"; record: CampaignRecordResponse }
-  | { kind: "error"; message: string };
+const BADGE_ICONS: Readonly<
+  Record<CampaignBadge["icon"], typeof EyeIcon | undefined>
+> = {
+  draft: PencilIcon,
+  validation: HourglassIcon,
+  published: CircleCheckIcon,
+  paused: ClockIcon,
+  rejected: CircleXIcon,
+  none: undefined,
+};
 
-/**
- * « Créateurs compatibles » (10 RG73; 17b §3.3; L3G-12): opens the identified search with the facets drawn from the brief
- * of this campaign. Only a campaign the base admits to the search is offered (out of draft, not rejected); the
- * opening journals the proposal. No amount, no box to tick: the proposal itself is Lot 4.
- */
-function CompatibleCreatorsBlock({ campaignId }: { campaignId: string }) {
-  const c = messages.identifiedSearch.compatible;
+const HEADING_CLASSES =
+  "font-display text-title-page font-extrabold tracking-heading text-text-primary";
+
+export function CampaignRecordScreen({ id }: { id: string }) {
+  const { load, reload, logo, holdPhoto, photoOf } = useCampaignRecord(id);
+  const record = load.kind === "ok" ? load.record : null;
+  usePageCrumb(
+    record === null ? null : headingOf(record),
+    record === null ? null : brandNameOf(record),
+    record === null ? null : accountHref(record.brand.accountId),
+  );
+  useCampaignViewSource(
+    id,
+    record?.creatorView ?? null,
+    logo?.blob ?? null,
+    photoOf,
+  );
+
+  if (load.kind === "loading") {
+    return (
+      <PageFrame variant="bo" aria-busy="true" data-campaign-record="loading">
+        <h1 tabIndex={-1} className="sr-only">
+          {t.heading}
+        </h1>
+        <Skeleton shape="card" count={3} label={t.loading} />
+      </PageFrame>
+    );
+  }
+  if (load.kind === "error") {
+    return (
+      <PageFrame variant="bo" data-campaign-record="error">
+        <h1 tabIndex={-1} className={HEADING_CLASSES}>
+          {t.heading}
+        </h1>
+        <ErrorNotice>{load.message}</ErrorNotice>
+        <Button variant="secondary" className="self-start" onClick={reload}>
+          {t.retry}
+        </Button>
+      </PageFrame>
+    );
+  }
   return (
-    <section aria-label={c.title} className={SECTION_CLASSES}>
-      <h2 className={BLOCK_TITLE}>{c.title}</h2>
-      <p className={HELP_CLASSES}>{c.lead}</p>
-      <Link
-        href={compatibleHref(campaignId)}
-        className={`${SMALL_SECONDARY_CLASSES} self-start`}
-      >
-        {c.open}
-      </Link>
-    </section>
+    <PageFrame variant="bo" data-campaign-record={load.record.cycle.status}>
+      <RecordLayout
+        sideLabel={t.sideLabel}
+        header={headerOf(load.record, logo?.url)}
+        main={
+          <>
+            <CampaignTodoSection record={load.record} />
+            <CampaignAlerts record={load.record} />
+            <CampaignOffer record={load.record} onPhoto={holdPhoto} />
+            <CampaignWork record={load.record} />
+            <CampaignWho record={load.record} />
+            <CampaignCalendar record={load.record} />
+            <CampaignHistory record={load.record} />
+          </>
+        }
+        side={
+          <>
+            <CampaignProperties record={load.record} />
+            <CampaignRecordActions record={load.record} onChanged={reload} />
+          </>
+        }
+      />
+    </PageFrame>
   );
 }
 
-export function CampaignRecordScreen({ id }: { id: string }) {
-  const router = useRouter();
-  const [load, setLoad] = useState<Load>({ kind: "loading" });
-  const [reload, setReload] = useState(0);
-
-  useEffect(() => {
-    let active = true;
-    void readCampaignRecord(id).then((result) => {
-      if (!active) {
-        return;
-      }
-      if (result.kind === "ok") {
-        setLoad({ kind: "ok", record: result.data });
-      } else if (result.kind === "unauthenticated") {
-        router.replace("/");
-      } else {
-        setLoad({
-          kind: "error",
-          message: result.code === "not_found" ? t.notFound : t.unavailable,
-        });
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, [id, reload, router]);
-
-  if (load.kind !== "ok") {
-    return (
+/**
+ * The head: the brand's logo, the title and the state, the line of facts, the way to the compatible creators and
+ * to what a creator reads, then the logged read. The sentence of the search stays beside its button: what the
+ * opening journals is said before the gesture.
+ */
+function headerOf(record: CampaignRecordResponse, logoUrl: string | undefined) {
+  const badge = badgeOf(record.cycle.status);
+  const brand = brandNameOf(record);
+  const compatible = isCompatibleOffered(record.cycle.status);
+  const c = messages.identifiedSearch.compatible;
+  const facts = metaOf(record).map((part) => `· ${part}`);
+  return {
+    logo: <LogoPlate name={brand} src={logoUrl} size={56} shape="plate" />,
+    title: (
+      <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="break-words">{headingOf(record)}</span>
+        <StatusBadge tone={badge.tone} icon={BADGE_ICONS[badge.icon]}>
+          {badge.label}
+        </StatusBadge>
+      </span>
+    ),
+    meta: (
       <>
-        <Link href="/inscrits" className={LINK_CLASSES}>
-          {messages.account.back}
+        <Link
+          href={accountHref(record.brand.accountId)}
+          className="text-text-primary underline underline-offset-(--offset-link)"
+        >
+          {brand}
         </Link>
-        <h1 className={TITLE_CLASSES}>{t.title(null)}</h1>
-        {load.kind === "loading" ? (
-          <p role="status" className={HELP_CLASSES}>
-            {messages.common.loading}
-          </p>
-        ) : (
-          <ErrorNotice>{load.message}</ErrorNotice>
-        )}
+        {facts.map((part) => (
+          <span key={part}>{part}</span>
+        ))}
       </>
-    );
-  }
-
-  const { record } = load;
-  return (
-    <>
-      <Link href={accountHref(record.brand.accountId)} className={LINK_CLASSES}>
-        {t.back}
-      </Link>
-      <h1 className={TITLE_CLASSES}>{recordTitle(record)}</h1>
-      <p role="status" className={HELP_CLASSES}>
-        {t.journaled(formatDateTime(record.asOf))}
-      </p>
-      <BrandBlock
-        view={{ brand: record.brand, duplicateOf: record.duplicateOf }}
-      />
-      <CycleBlock record={record} />
-      <InternalBlock record={record} />
-      <RecordCampaignBlock record={record} />
-      <CampaignPhotosBlock
-        campaignId={record.id}
-        photos={record.fields.photos}
-        reading={{ kind: "read", context: "campaign_record" }}
-      />
-      {isCompatibleOffered(record.cycle.status) ? (
-        <CompatibleCreatorsBlock campaignId={id} />
-      ) : null}
-      <BriefBlock view={{ campaign: record.fields }} />
-      <AlertsBlock view={{ alerts: record.alerts }} />
-      <HistoryBlock record={record} />
-      <CampaignRecordActions
-        record={record}
-        onChanged={() => setReload((count) => count + 1)}
-      />
-    </>
-  );
+    ),
+    actions:
+      compatible || record.creatorView !== null ? (
+        <>
+          {compatible ? (
+            <Link
+              href={compatibleHref(record.id)}
+              className={buttonClasses("primary")}
+            >
+              <SearchIcon
+                aria-hidden="true"
+                className="size-(--size-icon-sm)"
+              />
+              {c.title}
+            </Link>
+          ) : null}
+          {record.creatorView === null ? null : (
+            <ActionLink
+              variant="go"
+              dense
+              href={creatorViewHref(record.id)}
+              external={messages.accountRecord.newTab}
+            >
+              {t.creatorViewLink}
+            </ActionLink>
+          )}
+        </>
+      ) : undefined,
+    logged: (
+      <span className="flex flex-col gap-1">
+        <span role="status" className="flex items-center gap-1">
+          <EyeIcon aria-hidden="true" className="size-(--size-icon-sm)" />
+          {t.journaled(sentenceInstant(record.asOf, new Date(record.asOf)))}
+        </span>
+        {compatible ? <span>{c.lead}</span> : null}
+      </span>
+    ),
+  };
 }

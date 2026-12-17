@@ -4447,9 +4447,15 @@ export const messages = {
    * and the currency are not corrected from this screen (invariant 12).
    */
   campaignRecord: {
-    title: (title: string | null) =>
-      `Fiche de la campagne ${title === null || title.trim() === "" ? "sans titre" : `« ${title} »`}`,
-    back: "Retour à la fiche du compte",
+    /** E17.1-S03: the `h1` is the title alone; « Sans titre » otherwise. */
+    untitled: "Sans titre",
+    /** The `h1` while nothing of the campaign is read. */
+    heading: "Campagne",
+    brandUnnamed: "Marque sans nom",
+    sideLabel: "Propriétés de la campagne",
+    loading: "Ouverture de la fiche…",
+    retry: "Réessayer",
+    creatorViewLink: "Voir ce que voit un créateur",
     journaled: (at: string) =>
       `Consultation enregistrée à votre nom, le ${at}.`,
     notFound:
@@ -4457,66 +4463,170 @@ export const messages = {
     unavailable:
       "La fiche n’a pas pu être ouverte. Rien n’a été modifié. Réessayez dans quelques minutes.",
     sections: {
-      cycle: "État et cycle de vie",
-      internal: "Bloc interne",
+      todo: "À traiter",
+      alerts: "Alertes",
+      offer: "L’offre",
+      work: "Le travail attendu",
+      who: "Pour qui",
+      calendar: "Calendrier",
       history: "Historique des décisions et des interventions",
-      actions: "Actions de l’agent",
+      cycle: "État et cycle de vie",
+      brand: "Marque",
+      internal: "Bloc interne",
+      actions: "Gestes",
+    },
+    duplicateLabel: "Campagne proche",
+    todo: {
+      title: "Campagne à valider",
+      queue: "Campagnes à valider",
+      submitted: (at: string) => `soumise le ${at}`,
+      due: (at: string) => `échéance le ${at}`,
+      free: "libre",
+      held: (name: string) => `En cours — ${name}`,
+      heldUnknown: "un collègue",
+      overdue: "Hors délai",
+      draft: "Brouillon : la marque le complète et le soumet.",
+      rejected:
+        "Refusée : la marque doit la corriger puis la soumettre de nouveau.",
+      reason: (reason: string) => `Motif du refus : ${reason}.`,
+      published: "Rien à traiter : la campagne est publiée.",
+      publishedUntil: (date: string) =>
+        `Rien à traiter : la campagne est publiée, candidatures jusqu’au ${date}.`,
+      publishedClosed: (date: string) =>
+        `Rien à traiter : la campagne est publiée, candidatures closes depuis le ${date}.`,
+      paused: (at: string | null, origin: "brand" | "influx" | null) =>
+        `En pause${at === null ? "" : ` depuis le ${at}`}${
+          origin === "brand"
+            ? ", à la demande de la marque"
+            : origin === "influx"
+              ? ", par INFLUXX"
+              : ""
+        } : aucune candidature n’est acceptée ; les échanges déjà ouverts ne sont pas touchés.`,
+      closed: (date: string | null) =>
+        `Close${date === null ? "" : ` le ${date}`} : elle ne se rouvre pas. Aucune donnée n’est effacée.`,
+    },
+    offer: {
+      title: "Titre",
+      publicSummary: "Résumé public",
+      brief: "Brief",
+      keyMessages: "Messages clés",
+      restrictions: "Restrictions",
+      product: "Produit",
+      productSent: "Produit envoyé",
+      keepsProduct: "Produit conservé",
+      shipping: "Frais d’envoi à la charge de",
+      version: (version: number) => `version ${version} lue des créateurs`,
+    },
+    work: {
+      deliverables: "Livrables",
+      deliverableLine: (network: string, items: string) =>
+        `${network} : ${items}`,
+      requestedItems: "Éléments demandés aux candidats",
+      usage: "Droits d’usage",
+      exclusivity: "Exclusivité",
+      reviewDelay: "Délai de relecture",
+    },
+    who: {
+      countries: "Pays de l’audience",
+      languages: "Langues",
+      topics: "Thèmes",
+      bands: "Tranches d’audience",
+      ages: "Âges",
+      gender: "Répartition",
+    },
+    calendar: {
+      applications: "Candidatures jusqu’au",
+      contentDue: "Contenu à remettre le",
+      publication: "Publication",
+      maxApplications: "Plafond de candidatures",
+    },
+    /** The words of the codes of a campaign the record reads (the creator's, held by the tests where shared). */
+    words: {
+      bands: {
+        nano: "Nano",
+        micro: "Micro",
+        mid: "Intermédiaire",
+        macro: "Macro",
+        mega: "Méga",
+      } as Readonly<Record<string, string>>,
+      requestedItems: {
+        motivation_message: "Un message de motivation",
+        past_content_examples: "Des exemples de contenus déjà réalisés",
+        concept_proposal: "Une proposition de concept",
+        availability: "Sa disponibilité sur la période",
+      } as Readonly<Record<string, string>>,
+      genders: {
+        female_majority: "Majorité féminine (60 % et plus)",
+        mixed: "Mixte",
+        male_majority: "Majorité masculine (60 % et plus)",
+      } as Readonly<Record<string, string>>,
+      noUsageRight: "Aucun",
     },
     cycle: {
       status: "État",
       createdAt: "Créée le",
       submittedAt: "Soumise le",
-      firstPublishedAt: "Première publication le",
-      pausedAt: "En pause depuis le",
-      pauseOrigin: "Pause demandée par",
-      origins: { brand: "la marque", influx: "INFLUXX" } as Readonly<
-        Record<string, string>
-      >,
+      firstPublishedAt: "Première publication",
+      notYet: "pas encore",
+      pausedAt: "En pause depuis",
+      origins: {
+        brand: "demandée par la marque",
+        influx: "demandée par INFLUXX",
+      } as Readonly<Record<string, string>>,
       closedAt: "Close le",
-      owner: "Commercial responsable de la campagne",
+      owner: "Responsable",
       ownerNone: "non désigné",
       snapshot: "Version lue des créateurs",
       snapshotValue: (version: number) => `version ${version}`,
       snapshotNone: "aucune pour l’instant",
     },
+    brandGroup: {
+      verified: "Compte",
+      country: "Pays",
+      language: "Langue du compte",
+      published: "Campagnes publiées",
+      owner: "Responsable du compte",
+    },
     internal: {
-      lead: "Interne : jamais lu d’un créateur, jamais publié. La marque voit ce qu’elle a saisi.",
-      totalBudget: "Budget total de la campagne",
+      lead: "Jamais lu d’un créateur, jamais publié. La marque voit ce qu’elle a saisi.",
+      remuneration: "Contrepartie",
+      band: "Budget par créateur",
+      bandValue: (label: string) => `tranche ${label}`,
+      creatorsWanted: "Créateurs recherchés",
+      totalBudget: "Budget total",
       totalBudgetValue: "non communiqué",
       totalBudgetNote:
         "Aucune somme n’est lue, enregistrée ni calculée ici : le budget se lit par tranche, et les coûts se négocient avec le commercial.",
-      band: "Budget par créateur (tranche)",
-      reference: "Référence interne de la marque",
-      owner: "Commercial responsable",
+      reference: "Référence de la marque",
     },
     history: {
       lead: "Du plus récent au plus ancien. Les commentaires internes et les avis ne sont pas repris ici.",
       empty: "Aucune décision ni intervention sur cette campagne.",
-      submitted: (at: string) => `Soumise le ${at} : en attente de décision.`,
-      published: (at: string, by: string) => `Publiée le ${at} par ${by}.`,
-      rejected: (at: string, by: string, reason: string) =>
-        `Refusée le ${at} par ${by} — motif : ${reason}.`,
-      withdrawn: (at: string) => `Entrée retirée de la file le ${at}.`,
-      late: " Décision prise après l’échéance.",
-      firstReview: (at: string, by: string) =>
-        `Second avis demandé (revue renforcée) par ${by}, le ${at}.`,
+      brand: "La marque",
+      unknownAgent: "Un agent",
       openEntry: "Ouvrir l’entrée dans la file",
-      intervention: (kind: string, at: string, by: string, reason: string) =>
-        `${kind} le ${at} par ${by} — motif : ${reason}.`,
-      kinds: {
-        created: "Créée pour la marque",
-        corrected: "Champ corrigé",
-        paused: "Mise en pause",
-        resumed: "Reprise",
-        closed: "Close",
-      } as Readonly<Record<string, string>>,
-      field: (label: string) => ` Champ : ${label}.`,
-      values: (before: string, after: string) =>
-        ` Ancienne valeur : ${before}. Nouvelle valeur : ${after}.`,
+      submitted: "a soumis la campagne : en attente de décision.",
+      published: "a publié la campagne.",
+      rejected: (reason: string) => `a refusé la campagne — motif : ${reason}.`,
+      withdrawn: "L’entrée a été retirée de la file.",
+      late: " Décision prise après l’échéance.",
+      firstReview: "a demandé un second avis (revue renforcée).",
+      interventions: {
+        created: (reason: string) =>
+          `a créé la campagne pour la marque — motif : ${reason}.`,
+        corrected: (detail: string, reason: string) =>
+          `a corrigé un champ${detail} — motif : ${reason}.`,
+        paused: (reason: string) =>
+          `a mis la campagne en pause — motif : ${reason}.`,
+        resumed: (reason: string) =>
+          `a repris la campagne — motif : ${reason}.`,
+        closed: (reason: string) => `a clos la campagne — motif : ${reason}.`,
+      },
+      field: (label: string) => ` — ${label}`,
+      values: (before: string, after: string) => ` : ${before}, puis ${after}`,
       valuesNotServed:
         " Les valeurs d’un montant, d’une tranche ou de la devise ne sont pas reprises ici.",
       emptyValue: "vide",
-      unknownAgent: "un agent",
     },
     fields: {
       title: "Titre",
@@ -4577,9 +4687,11 @@ export const messages = {
         "Cette campagne est close : la clôture est irréversible et aucune action n’est possible. Rien n’a été effacé.",
       informed: (language: string) =>
         `La marque en est informée par e-mail, en ${language}.`,
-      reasonLegend: "Motif (liste fermée) *",
+      reasonLegend: "Motif",
+      reasonPlaceholder: "Choisir…",
+      confirmClose: "Je confirme la clôture définitive",
       reasons: {
-        brand_request: "À la demande de la marque",
+        brand_request: "Demande de la marque",
         entry_error: "Erreur de saisie",
         non_compliant_content: "Contenu non conforme",
         other: "Autre — à préciser dans le commentaire interne",
@@ -4592,19 +4704,17 @@ export const messages = {
       commentRequired: "Le motif « Autre » exige un commentaire interne.",
       commentTooLong: "Le commentaire dépasse 1 000 caractères.",
       busy: "Enregistrement…",
-      cancel: "Annuler",
     },
     correct: {
-      title: "Corriger un champ",
-      lead: "Un seul champ à la fois. L’ancienne et la nouvelle valeur sont gardées, avec votre nom et le motif.",
+      lead: "Un seul champ à la fois, avec un motif. La correction est enregistrée à votre nom et figure à l’historique.",
       scope:
         "Les montants, les tranches, la devise, les listes de référence (pays, langues, thèmes), les livrables et le territoire ne se corrigent pas depuis cet écran.",
-      field: "Champ à corriger *",
-      fieldPlaceholder: "Choisissez un champ",
+      field: "Champ",
+      fieldPlaceholder: "Choisir…",
       valuePlaceholder: "Choisissez une valeur",
       current: "Valeur actuelle",
       currentEmpty: "non renseignée",
-      newValue: "Nouvelle valeur *",
+      newValue: "Nouvelle valeur",
       linesHelp: "Un message par ligne (5 au plus).",
       yes: "oui",
       no: "non",
@@ -4622,26 +4732,118 @@ export const messages = {
       pending:
         "Cette campagne est en cours de validation : une correction n’est possible que sous votre prise en charge de l’entrée, avant tout premier avis de la revue renforcée.",
       openEntry: "Ouvrir l’entrée (elle se prend en charge à l’ouverture)",
+      queue:
+        "La campagne se décide dans sa file : publication ou refus depuis l’entrée « Campagne à valider ».",
     },
     passage: {
       pause: {
-        title: "Mettre cette campagne en pause",
         lead: "La marque ne peut pas la reprendre : seul un agent le peut.",
-        confirm: "Confirmer la pause",
+        confirm: "Mettre en pause",
         done: "Campagne mise en pause. La marque en est informée par e-mail.",
       },
       resume: {
-        title: "Reprendre cette campagne",
-        lead: "La campagne reprend telle qu’elle a été publiée, sans nouvelle validation : ce n’est pas une nouvelle publication.",
-        confirm: "Confirmer la reprise",
+        lead: "La campagne accepte de nouveau les candidatures, sans nouvelle validation.",
+        confirm: "Reprendre la campagne",
         done: "Campagne reprise. La marque en est informée par e-mail.",
       },
       close: {
-        title: "Clore cette campagne ?",
         lead: "La clôture est irréversible. Aucune donnée n’est effacée, mais la campagne ne se rouvre pas.",
-        confirm: "Confirmer la clôture",
+        confirm: "Clore définitivement",
         done: "Campagne close. La marque en est informée par e-mail.",
       },
+    },
+    /** `?apercu=vue-createur`: the campaign as a creator reads it, answered by its record (E17-Q03). */
+    creatorPage: {
+      crumb: "Vue créateur",
+      bannerTitle: "Vue créateur de la campagne.",
+      banner:
+        "Aperçu ouvert depuis le backoffice : c’est ce que les créateurs lisent.",
+      untitled: "Sans titre",
+      photosLabel: "Photos de la campagne",
+      photoName: (position: number) => `Photo ${position}`,
+      imageMissing: "Image non chargée",
+      brandBadge: "Marque vérifiée",
+      notices: {
+        usageRights:
+          "Ce que devient votre contenu : cette campagne demande un achat média illimité et mondial. Votre contenu pourra être diffusé sans limite de durée ni de pays. Vérifiez ces conditions avant de vous engager.",
+        disclosure:
+          "Votre publication devra indiquer son caractère commercial, selon les règles de votre pays et de celui de l’audience. INFLUXX vous rappelle cette obligation sans en garantir la conformité locale.",
+      },
+      essentials: "L’essentiel",
+      applications: "Candidatures",
+      until: (date: string) => `Jusqu’au ${date}`,
+      closedSince: (date: string) => `Candidatures closes depuis le ${date}`,
+      daysLeft: (days: number) =>
+        days === 0 ? "Dernier jour" : days === 1 ? "1 jour" : `${days} jours`,
+      publication: "Publication",
+      periodRange: (from: string, to: string) => `Du ${from} au ${to}`,
+      periodFrom: (from: string) => `À partir du ${from}`,
+      periodUntil: (to: string) => `Jusqu’au ${to}`,
+      dueBefore: (date: string) => `contenus livrés avant le ${date}`,
+      workTitle: "Contenus demandés",
+      reviewBy: (delay: string) => `validation par la marque sous ${delay}`,
+      counterpart: "Contrepartie",
+      /** D48, D78: the money is negotiated with the commercial, never written here. */
+      negotiate: "À négocier avec votre commercial.",
+      natures: {
+        cash: "Rémunération en numéraire",
+        cash_and_gift: "Rémunération en numéraire et dotation",
+        gift_only: "Dotation seule",
+        affiliate: "Affiliation",
+      } as Readonly<Record<string, string>>,
+      about: "La campagne",
+      brief: "Le brief",
+      expected: "Ce qui est attendu",
+      conditions: "Droits et conditions",
+      who: "Pour qui",
+      brandSection: "La marque",
+      rows: {
+        campaignType: "Type de campagne",
+        publicSummary: "Résumé",
+        productDescription: "Produit ou service",
+        productSector: "Catégorie du produit",
+        keyMessages: "Messages clés",
+        restrictions: "Interdits et points de vigilance",
+        requestedItems: "À joindre à la candidature",
+        usageRights: "Droits d’usage",
+        exclusivity: "Exclusivité sectorielle",
+        productIsSent: "Produit envoyé",
+        audienceLanguages: "Langues de publication",
+        audienceCountries: "Pays de l’audience",
+        audienceTopics: "Thématiques",
+        audienceBands: "Taille d’audience",
+        audienceAgeBands: "Tranches d’âge",
+        audienceGender: "Répartition de genre",
+        creatorsWanted: "Créateurs recherchés",
+      },
+      usageDurations: {
+        "1m": "1 mois",
+        "3m": "3 mois",
+        "6m": "6 mois",
+        "12m": "12 mois",
+        unlimited: "Illimitée",
+      } as Readonly<Record<string, string>>,
+      territories: {
+        worldwide: "Monde entier",
+        selected_countries: "Pays choisis",
+      } as Readonly<Record<string, string>>,
+      usageRights: {
+        none: "Aucun : le contenu reste sur le compte du créateur",
+        organic_repost:
+          "Repost organique : vous republiez le contenu sur vos comptes, sans budget publicitaire",
+        paid_whitelisting:
+          "Whitelisting publicitaire : vous diffusez de la publicité payante depuis le compte du créateur",
+        media_buy:
+          "Achat média : le contenu est diffusé comme publicité de la marque",
+      } as Readonly<Record<string, string>>,
+      product: {
+        none: "Aucun produit envoyé",
+        sent: (keeps: boolean, brandPays: boolean) =>
+          `Envoyé${keeps ? ", vous le conservez" : ", à rendre"} ; envoi à la charge ${brandPays ? "de la marque" : "du créateur"}`,
+        yes: "Oui",
+      },
+      creators: (count: number) =>
+        count === 1 ? "1 créateur" : `${count} créateurs`,
     },
     create: {
       title: "Campagnes de la marque",
@@ -5315,7 +5517,6 @@ export const messages = {
     compatible: {
       title: "Créateurs compatibles",
       lead: "Ouvre la recherche en vue identifiée, pré-remplie depuis le brief de cette campagne ; le pré-remplissage et vos corrections sont journalisés.",
-      open: "Voir les créateurs compatibles",
     },
   },
   /**

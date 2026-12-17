@@ -10,9 +10,14 @@
 // RUK-03b (E06-Q05, EC-RUK-03-1; modele-archi.md §3, modele-secu.md S4): the anonymous profile of a creator, answered
 // by the record of its account with the layer A it was served (`creator.anonymousView`) and the pictures of the
 // visuals that view names and the record already drew at the agent's gesture, never one read for the channel.
+// RUK-04 (E17-Q03; modele-archi.md §3, modele-secu.md S4): the campaign as a creator reads it, answered by the
+// record of that campaign with the view it was served (`creatorView`), the picture of the active logo of its brand
+// and the photos that view names and the record already drew at the agent's gesture. Never the internal block.
 import {
   campaignBrandViewSchema,
+  campaignCreatorViewSchema,
   type CampaignBrandView,
+  type CampaignCreatorView,
 } from "@influx/contracts/campaign-creator-view";
 import {
   creatorProjectionBeforeSchema,
@@ -32,6 +37,9 @@ function recordOf(data: unknown): Record<string, unknown> | null {
     ? (data as Record<string, unknown>)
     : null;
 }
+
+/** A picture the screen already holds, under the id the view names it by. */
+export type HeldPicture = { id: string; image: Blob };
 
 /** A picture the screen already holds. */
 function isImage(image: unknown): image is Blob {
@@ -224,7 +232,7 @@ export function requestPublicPage(
 // --- RUK-03b: the anonymous profile of a creator, from the record of its account (E06-Q05) -----------------------
 
 /** The picture of a visual the anonymous view names, drawn by the record at the agent's gesture. */
-export type AnonymousProfileVisual = { id: string; image: Blob };
+export type AnonymousProfileVisual = HeldPicture;
 
 export type AnonymousProfileAnswer = {
   kind: "answer";
@@ -239,11 +247,11 @@ export type AnonymousProfileAnswer = {
 function heldVisualsOf(
   visuals: unknown,
   named: ReadonlySet<string>,
-): AnonymousProfileVisual[] | null {
+): HeldPicture[] | null {
   if (!Array.isArray(visuals)) {
     return null;
   }
-  const held: AnonymousProfileVisual[] = [];
+  const held: HeldPicture[] = [];
   for (const candidate of visuals as unknown[]) {
     const visual = recordOf(candidate);
     if (
@@ -301,4 +309,74 @@ export function requestAnonymousProfile(
   onAnswer: (answer: AnonymousProfileAnswer) => void,
 ): () => void {
   return request(ANONYMOUS_PROFILE, accountId, onAnswer);
+}
+
+// --- RUK-04: the campaign as a creator reads it, from its record (E17-Q03) ---------------------------------------
+
+export type CampaignViewAnswer = {
+  kind: "answer";
+  campaignId: string;
+  /** The view of the published version, as the record was served it (`creatorView.campaign`). */
+  campaign: CampaignCreatorView;
+  /** The public view of the brand (`creatorView.brand`); null while its profile is not published. */
+  brand: CampaignBrandView | null;
+  /** The picture of the active logo the record holds; null without one. */
+  logo: Blob | null;
+  /** The photos the record holds of those `campaign` names, each once; the others are drawn as not loaded. */
+  photos: HeldPicture[];
+};
+
+const CAMPAIGN_VIEW: PreviewSort<CampaignViewAnswer> = {
+  name: "influx-bo-campaign-creator-view",
+  idKey: "campaignId",
+  answerKeys: "brand,campaign,campaignId,kind,logo,photos",
+  parse: (message) => {
+    const { campaignId, logo } = message;
+    const campaign = campaignCreatorViewSchema.safeParse(message.campaign);
+    const brand = campaignBrandViewSchema.nullable().safeParse(message.brand);
+    if (
+      !campaign.success ||
+      !brand.success ||
+      typeof campaignId !== "string" ||
+      !isLogo(logo)
+    ) {
+      return null;
+    }
+    const photos = heldVisualsOf(
+      message.photos,
+      new Set(campaign.data.photos.map((photo) => photo.id)),
+    );
+    return photos === null
+      ? null
+      : {
+          kind: "answer",
+          campaignId,
+          campaign: campaign.data,
+          brand: brand.data,
+          logo,
+          photos,
+        };
+  },
+};
+
+/** The answer for this campaign, checked as a whole; null for anything else. */
+export function campaignViewAnswerOf(
+  data: unknown,
+  campaignId: string,
+): CampaignViewAnswer | null {
+  return answerOf(CAMPAIGN_VIEW, data, campaignId);
+}
+
+export function serveCampaignView(
+  campaignId: string,
+  read: () => CampaignViewAnswer | null,
+): () => void {
+  return serve(CAMPAIGN_VIEW, campaignId, read);
+}
+
+export function requestCampaignView(
+  campaignId: string,
+  onAnswer: (answer: CampaignViewAnswer) => void,
+): () => void {
+  return request(CAMPAIGN_VIEW, campaignId, onAnswer);
 }

@@ -15,6 +15,8 @@ export {
   CircleAlert as CircleAlertIcon,
   Circle as CircleIcon,
   CircleCheck as CircleCheckIcon,
+  CircleX as CircleXIcon,
+  Clock as ClockIcon,
   Diamond as DiamondIcon,
   ExternalLink as ExternalLinkIcon,
   Eye as EyeIcon,

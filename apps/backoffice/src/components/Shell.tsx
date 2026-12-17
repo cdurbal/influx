@@ -101,17 +101,40 @@ export function useMe(): BackofficeMeResponse {
   return me;
 }
 
-const PageCrumbContext = createContext<(label: string | null) => void>(
+/** What a page says of itself in the breadcrumb: its own step, and the object it belongs to. */
+type PageCrumb = {
+  page: string;
+  parent: { text: string; href: string } | null;
+};
+
+const PageCrumbContext = createContext<(crumb: PageCrumb | null) => void>(
   () => undefined,
 );
 
-/** A page that names itself as the last step of the breadcrumb, while it is mounted. */
-export function usePageCrumb(label: string | null): void {
+/**
+ * A page that names itself as the last step of the breadcrumb, while it is mounted; `parentText` and `parentHref`
+ * name the object it belongs to, before it (the brand of a campaign, E17.1).
+ */
+export function usePageCrumb(
+  label: string | null,
+  parentText: string | null = null,
+  parentHref: string | null = null,
+): void {
   const name = useContext(PageCrumbContext);
   useEffect(() => {
-    name(label);
+    name(
+      label === null
+        ? null
+        : {
+            page: label,
+            parent:
+              parentText === null || parentHref === null
+                ? null
+                : { text: parentText, href: parentHref },
+          },
+    );
     return () => name(null);
-  }, [name, label]);
+  }, [name, label, parentText, parentHref]);
 }
 
 type State =
@@ -341,7 +364,7 @@ function Frame({
   const { overview, failed, flashed } = useQueueOverview();
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [screenKeys, setScreenKeys] = useState<ScreenKeys | null>(null);
-  const [page, setPage] = useState<string | null>(null);
+  const [crumb, setCrumb] = useState<PageCrumb | null>(null);
   useShellShortcuts(
     targets,
     (href) => router.push(href),
@@ -447,11 +470,11 @@ function Frame({
           onInput={() => setTyped(true)}
         >
           <BoCrumbs
-            crumbs={crumbsOf(pathname, items, { search, page })}
+            crumbs={crumbsOf(pathname, items, { search, ...crumb })}
             LinkComponent={Link}
           />
           <ScreenKeysContext.Provider value={setScreenKeys}>
-            <PageCrumbContext.Provider value={setPage}>
+            <PageCrumbContext.Provider value={setCrumb}>
               {children}
             </PageCrumbContext.Provider>
           </ScreenKeysContext.Provider>

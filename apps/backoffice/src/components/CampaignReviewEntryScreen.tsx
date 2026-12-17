@@ -269,7 +269,6 @@ export function CampaignReviewEntryScreen({ id }: { id: string }) {
                     ? { kind: "closed" }
                     : { kind: "holder-only" }
               }
-              nested
             />
           </CampaignSection>
           <BrandSection view={view} />

@@ -124,11 +124,11 @@ describe("L3G-T12: the rail and the campaign it opens from", () => {
     );
   });
 
-  it("offers the compatible creators for a campaign the base admits to the search only, by an address that carries its identifier", () => {
-    for (const status of ["pending_review", "published", "paused", "closed"]) {
+  it("E17.1-CA03: offers the compatible creators in validation, published or paused only, by an address that carries its identifier", () => {
+    for (const status of ["pending_review", "published", "paused"]) {
       expect(isCompatibleOffered(status), status).toBe(true);
     }
-    for (const status of ["draft", "rejected"]) {
+    for (const status of ["draft", "rejected", "closed"]) {
       expect(isCompatibleOffered(status), status).toBe(false);
     }
     expect(compatibleHref(CAMPAIGN)).toBe(

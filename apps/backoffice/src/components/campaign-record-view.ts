@@ -1,12 +1,13 @@
 // What the record of a campaign shows and sends (docs/mvp/09 RG1, RG8, RG9, RG83, RG93, RG94, CA60, CA61; 17b
 // §3.5 block 4, §3.8; jalons/l3c/modele.md §5, §6; l3c-fiche invariants 6, 12, 13; L3C-09), computed from the
-// answers of apps/api. Pure functions, outside the components: the facts of the cycle and of the internal
-// block, the history of the decisions and of the interventions in sentences, the fields an agent may correct
+// answers of apps/api. Pure functions, outside the components: the history of the decisions and of the
+// interventions in sentences (the rest of what the record shows: `campaign-record-page-view.ts`), the fields an
+// agent may correct
 // and how each is typed, the checks of the three forms (correction, passage, creation for a brand), what a
 // refused call means. No rule is decided here: the database says which state allows which act, which value a
 // field accepts and what is refused; these checks only spare the agent a round trip. No amount is read, kept
-// or computed: the total budget is « non communiqué », the band is its label (D48, D78), and the fields that
-// hold a figure, a band or the currency are not offered to the correction (invariant 12).
+// or computed, and the fields that hold a figure, a band or the currency are not offered to the correction
+// (D48, D78, invariant 12).
 import { INTERNAL_COMMENT_MAX_LENGTH } from "@influx/contracts/backoffice-queues";
 import { EXCLUSIVITY_BANDS } from "@influx/contracts/brand-profile";
 import {
@@ -28,11 +29,11 @@ import {
   type InterventionReasonCode,
 } from "@influx/contracts/campaign-review";
 import { messages } from "@/messages/fr";
-import { budgetWords, type Fact } from "./campaign-review-view";
+import { columnInstant } from "./account-record-view";
 import { CAMPAIGN_REVIEW_LIST } from "./campaign-queue-view";
 import { humanCode } from "./queue-review-facts";
 import { networkWords } from "./verification-queue-view";
-import { countryName, formatDateTime, formatDay } from "./view-model";
+import { countryName, formatDay } from "./view-model";
 
 const t = messages.campaignRecord;
 const r = messages.campaignReview;
@@ -54,134 +55,17 @@ export function entryHref(entryId: string): string {
   return `${CAMPAIGN_REVIEW_LIST}/${entryId}`;
 }
 
-// --- The title and the blocks that only read ---------------------------------------------------------
-
-export function recordTitle(record: Pick<CampaignRecordResponse, "fields">) {
-  return t.title(record.fields.title);
-}
-
-/** The state and the cycle of the campaign, in the order a commercial reads them. */
-export function cycleFacts(record: CampaignRecordResponse): Fact[] {
-  const { cycle } = record;
-  const c = t.cycle;
-  const line = (key: string, label: string, value: string): Fact => ({
-    key,
-    label,
-    value,
-    multiline: false,
-  });
-  const facts: Fact[] = [
-    line("status", c.status, r.statuses[cycle.status] ?? cycle.status),
-    line("createdAt", c.createdAt, formatDateTime(cycle.createdAt)),
-  ];
-  if (cycle.submittedAt !== null) {
-    facts.push(
-      line("submittedAt", c.submittedAt, formatDateTime(cycle.submittedAt)),
-    );
-  }
-  if (cycle.firstPublishedAt !== null) {
-    facts.push(
-      line(
-        "firstPublishedAt",
-        c.firstPublishedAt,
-        formatDateTime(cycle.firstPublishedAt),
-      ),
-    );
-  }
-  if (cycle.status === "paused" && cycle.pausedAt !== null) {
-    facts.push(line("pausedAt", c.pausedAt, formatDateTime(cycle.pausedAt)));
-    if (cycle.pauseOrigin !== null) {
-      facts.push(
-        line(
-          "pauseOrigin",
-          c.pauseOrigin,
-          c.origins[cycle.pauseOrigin] ?? cycle.pauseOrigin,
-        ),
-      );
-    }
-  }
-  if (cycle.closedAt !== null) {
-    facts.push(line("closedAt", c.closedAt, formatDateTime(cycle.closedAt)));
-  }
-  facts.push(
-    line("owner", c.owner, cycle.owner?.displayName ?? c.ownerNone),
-    line(
-      "snapshot",
-      c.snapshot,
-      cycle.snapshotVersion === null
-        ? c.snapshotNone
-        : c.snapshotValue(cycle.snapshotVersion),
-    ),
-  );
-  return facts;
-}
-
-/**
- * The internal block (09 RG83): what is never published nor read of a creator. The total budget is never served
- * (« non communiqué »), the band is its label alone (D78), the reference as the brand typed it.
- */
-export function internalFacts(record: CampaignRecordResponse): Fact[] {
-  const i = t.internal;
-  const unset = r.unset;
-  const reference = record.fields.internalReference;
-  return [
-    {
-      key: "totalBudget",
-      label: i.totalBudget,
-      value: i.totalBudgetValue,
-      multiline: false,
-    },
-    {
-      key: "band",
-      label: i.band,
-      value: budgetWords(record.fields.budgetBandLabelKey) ?? unset,
-      multiline: false,
-    },
-    {
-      key: "reference",
-      label: i.reference,
-      value: reference === null || reference.trim() === "" ? unset : reference,
-      multiline: false,
-    },
-    {
-      key: "owner",
-      label: i.owner,
-      value: record.cycle.owner?.displayName ?? t.cycle.ownerNone,
-      multiline: false,
-    },
-  ];
-}
-
-/**
- * The facts of the campaign without the two the internal block holds (the reference and the band), the type of
- * campaign in the words of the correction's list, so that the record reads one wording for one value.
- */
-export function publicFacts(
-  facts: readonly Fact[],
-  fields: Pick<CampaignFields, "campaignType">,
-): Fact[] {
-  const typeWords =
-    fields.campaignType === null
-      ? undefined
-      : t.campaignTypes[fields.campaignType];
-  return facts
-    .filter((fact) => fact.key !== "reference" && fact.key !== "budget")
-    .map((fact) =>
-      fact.key === "category" && typeWords !== undefined
-        ? { ...fact, value: typeWords }
-        : fact,
-    );
-}
-
 // --- The history (09 RG93, RG94) -------------------------------------------------------------------------
 
 export type HistoryLine = {
   key: string;
   /** The instant, to sort by. */
   at: string;
+  /** « 23/11 · 16 h 20 ». */
+  time: string;
+  /** Who acted; none for an entry that left the queue by itself. */
+  actor: string | null;
   text: string;
-  /** The open entry of the line, which the agent may open to take it in charge. */
-  entryId: string | null;
 };
 
 type Json = unknown;
@@ -268,39 +152,49 @@ function wordsOfValue(code: string, value: Json): string {
   return t.history.emptyValue;
 }
 
+type Sentence = Omit<HistoryLine, "time">;
+
+/** A word of a closed list inside a sentence: « motif : demande de la marque ». */
+function inSentence(words: string): string {
+  return words.charAt(0).toLowerCase() + words.slice(1);
+}
+
 function interventionText(
   intervention: CampaignRecordResponse["interventions"][number],
 ): string {
   const h = t.history;
-  let text = h.intervention(
-    h.kinds[intervention.kind] ?? intervention.kind,
-    formatDateTime(intervention.createdAt),
-    intervention.agent?.displayName ?? h.unknownAgent,
+  const reason = inSentence(
     t.actions.reasons[intervention.reasonCode] ?? intervention.reasonCode,
   );
   const code = intervention.fieldCode;
+  let detail = "";
+  let unserved = false;
   if (code !== null) {
-    text += h.field(t.fields[code] ?? humanCode(code));
+    detail = h.field(t.fields[code] ?? humanCode(code));
     if (CAMPAIGN_UNSERVED_VALUE_FIELDS.includes(code)) {
-      text += h.valuesNotServed;
+      unserved = true;
     } else if (
       intervention.oldValueJson !== null ||
       intervention.newValueJson !== null
     ) {
-      text += h.values(
+      detail += h.values(
         wordsOfValue(code, parseJson(intervention.oldValueJson ?? "null")),
         wordsOfValue(code, parseJson(intervention.newValueJson ?? "null")),
       );
     }
   }
-  return text;
+  const sentence =
+    intervention.kind === "corrected"
+      ? h.interventions.corrected(detail, reason)
+      : `${h.interventions[intervention.kind](reason)}`;
+  return unserved ? `${sentence}${h.valuesNotServed}` : sentence;
 }
 
 function entryLines(
   entry: CampaignRecordResponse["entries"][number],
-): HistoryLine[] {
+): Sentence[] {
   const h = t.history;
-  const lines: HistoryLine[] = [];
+  const lines: Sentence[] = [];
   const decision = entry.decision;
   const by = decision?.decidedBy?.displayName ?? h.unknownAgent;
   const late = decision?.late === true ? h.late : "";
@@ -308,15 +202,15 @@ function entryLines(
     lines.push({
       key: `entry-${entry.id}`,
       at: entry.createdAt,
-      text: h.submitted(formatDateTime(entry.createdAt)),
-      entryId: entry.id,
+      actor: h.brand,
+      text: h.submitted,
     });
   } else if (entry.state === "published" && decision !== null) {
     lines.push({
       key: `entry-${entry.id}`,
       at: decision.decidedAt,
-      text: `${h.published(formatDateTime(decision.decidedAt), by)}${late}`,
-      entryId: null,
+      actor: by,
+      text: `${h.published}${late}`,
     });
   } else if (entry.state === "rejected" && decision !== null) {
     const reason =
@@ -327,27 +221,23 @@ function entryLines(
     lines.push({
       key: `entry-${entry.id}`,
       at: decision.decidedAt,
-      text: `${h.rejected(formatDateTime(decision.decidedAt), by, reason)}${late}`,
-      entryId: null,
+      actor: by,
+      text: `${h.rejected(inSentence(reason))}${late}`,
     });
   } else if (entry.state === "withdrawn") {
-    const at = entry.closedAt ?? entry.createdAt;
     lines.push({
       key: `entry-${entry.id}`,
-      at,
-      text: h.withdrawn(formatDateTime(at)),
-      entryId: null,
+      at: entry.closedAt ?? entry.createdAt,
+      actor: null,
+      text: h.withdrawn,
     });
   }
   if (entry.firstReviewedAt !== null) {
     lines.push({
       key: `first-${entry.id}`,
       at: entry.firstReviewedAt,
-      text: h.firstReview(
-        formatDateTime(entry.firstReviewedAt),
-        entry.firstReviewedBy?.displayName ?? h.unknownAgent,
-      ),
-      entryId: null,
+      actor: entry.firstReviewedBy?.displayName ?? h.unknownAgent,
+      text: h.firstReview,
     });
   }
   return lines;
@@ -355,16 +245,19 @@ function entryLines(
 
 /** The decisions of the entries and the interventions of the agents, the most recent first. */
 export function historyLines(record: CampaignRecordResponse): HistoryLine[] {
-  const lines = [
+  const now = new Date(record.asOf);
+  const sentences = [
     ...record.entries.flatMap(entryLines),
-    ...record.interventions.map((intervention): HistoryLine => ({
+    ...record.interventions.map((intervention): Sentence => ({
       key: `intervention-${intervention.id}`,
       at: intervention.createdAt,
+      actor: intervention.agent?.displayName ?? t.history.unknownAgent,
       text: interventionText(intervention),
-      entryId: null,
     })),
   ];
-  return lines.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+  return sentences
+    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
+    .map((line) => ({ ...line, time: columnInstant(line.at, now) }));
 }
 
 // --- What the state allows (09 RG3, RG8, RG9; modele §5, §6) --------------------------------------------
@@ -385,6 +278,21 @@ export function actionsOf(status: CampaignStatus): RecordAction[] {
     case "closed":
       return [];
   }
+}
+
+/**
+ * The folds of « Gestes » (E17-Q01): the acts of the state, the correction of a campaign in validation only under
+ * the caller's own claim on its open entry.
+ */
+export function foldsOf(
+  record: Pick<CampaignRecordResponse, "cycle" | "entries">,
+): RecordAction[] {
+  const offered = actionsOf(record.cycle.status);
+  if (record.cycle.status !== "pending_review") {
+    return offered;
+  }
+  const open = record.entries.find((entry) => entry.state === "open");
+  return open?.claim?.heldByCaller === true ? offered : [];
 }
 
 /** The sentence of a state that offers fewer acts than an agent may expect: frozen, or closed for good. */

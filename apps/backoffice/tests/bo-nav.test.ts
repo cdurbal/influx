@@ -362,6 +362,22 @@ describe("RUC-T4, E04.1-T01: the breadcrumb, `g` then a letter, the surtitles an
     expect(crumbsOf("/accueil", admin, { page: "Terre" })).toEqual([]);
   });
 
+  it("E17.1-CA01: names the brand of a campaign before its title, as a link, once the page names itself", () => {
+    const admin = navItemsOf("admin");
+    const parent = { text: "Terre & Thé", href: "/inscrits/a1" };
+    expect(
+      crumbsOf("/inscrits/campagnes/c1", admin, { page: "Infusion", parent }),
+    ).toEqual([
+      { label: "accounts", href: "/inscrits" },
+      { label: "signups", href: "/inscrits" },
+      parent,
+      { text: "Infusion", href: null },
+    ]);
+    expect(crumbsOf("/inscrits/campagnes/c1", admin, { parent })).toHaveLength(
+      2,
+    );
+  });
+
   it("goes to the entry whose letter follows `g` within the window, never from a field, a dialog nor with a modifier", () => {
     expect(goTargetsOf(navItemsOf("agent")).map((t) => t.letter)).toEqual([
       "t",

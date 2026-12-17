@@ -22741,6 +22741,12 @@ const BASE_DEVIATIONS: DeviationsByCouple = {
   "E06.1:calme": [],
   "E06.1:corriger": [],
   "E06.2:createur": [],
+  // RUK-04: the record of a campaign (E17.1), its differences written by cause in app-deviations-ruk.ts.
+  "E17.1:ouverte": [],
+  "E17.1:validation": [],
+  "E17.1:pause": [],
+  "E17.1:close": [],
+  "E17.1:corriger": [],
   "E08.2:fiche": [
     rug(
       "RUG-E08.2:fiche-D1",

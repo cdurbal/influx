@@ -48,11 +48,17 @@ export function compatibleHref(campaignId: string): string {
   return `${IDENTIFIED_SEARCH_HREF}?campagne=${campaignId}`;
 }
 
-/** Whether the base can admit the campaign to the search: out of draft and not rejected (modele §4). */
+/**
+ * Whether the record offers the search for a campaign (E17-Q05): in validation, published or paused. The base
+ * still admits a closed one; there is nobody left to propose it to.
+ */
 export function isCompatibleOffered(status: string): boolean {
   return (
-    CREATOR_SEARCH_ORIGIN_CAMPAIGN_STATUSES as readonly string[]
-  ).includes(status);
+    status !== "closed" &&
+    (CREATOR_SEARCH_ORIGIN_CAMPAIGN_STATUSES as readonly string[]).includes(
+      status,
+    )
+  );
 }
 
 /** The campaign of the address: an identifier as the base writes it, or none (a free search). */

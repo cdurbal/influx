@@ -1,23 +1,18 @@
 "use client";
 
-// The acts of an agent on a campaign, from its record (docs/mvp/09 RG8, RG9, RG93, RG94, CA60; l3c/modele.md §5,
-// §6; l3c-fiche invariants 6, 7; L3C-09): correct ONE field (a draft, a refused campaign, or a pending one under
-// the agent's own claim), pause, resume, close (irreversible, confirmed). The state decides what is offered (the
-// database refuses the rest: a conflict reads the record again). Every act asks for a typed reason, is journaled
-// in the agent's name by apps/api and told to the brand by e-mail; nothing here decides a rule. The panels are
-// `CampaignRecordPanels`; the state of the screen (the record, its reload) stays with `CampaignRecordScreen`.
+// « Gestes » of the record of a campaign (E17.1; proto-bo-campagne.html; docs/mvp/09 RG8, RG9, RG93, RG94, CA60;
+// l3c/modele.md §5, §6; l3c-fiche invariants 6, 7; jalons/ruk/modele-po.md E17-Q01, Q09): a pile of folds, closed
+// at rest: correct ONE field (a draft, a refused campaign, or a pending one under the agent's own claim), pause,
+// resume, close (irreversible, confirmed by a box). The state decides what is offered (the database refuses the
+// rest: a conflict reads the record again). Every act asks for a typed reason, is journaled in the agent's name by
+// apps/api and told to the brand by e-mail; nothing here decides a rule. Each act keeps its own draft: a closed
+// fold loses nothing (15 RG116). The forms are `CampaignRecordPanels`.
 import type { CampaignRecordResponse } from "@influx/contracts/campaign-review";
-import { useState } from "react";
+import Link from "next/link";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { messages } from "@/messages/fr";
-import { HELP_CLASSES } from "./auth-classes";
 import { ActionFeedback } from "./ActionFeedback";
 import { correctCampaignField, passCampaign } from "./backoffice-api";
-import {
-  SECTION_CLASSES,
-  SECTION_TITLE,
-  SMALL_SECONDARY_CLASSES,
-  SUCCESS_CLASSES,
-} from "./bo-classes";
 import {
   actFailureOf,
   actionsNote,
@@ -26,23 +21,93 @@ import {
   correctionCheck,
   EMPTY_CORRECTION,
   EMPTY_PASSAGE,
+  entryHref,
+  foldsOf,
+  openEntryIdOf,
   passageCheck,
   type CorrectionDraft,
   type PassageDraft,
   type Problem,
   type RecordAction,
 } from "./campaign-record-view";
-import { CorrectionPanel, PassagePanel } from "./CampaignRecordPanels";
+import { CorrectionForm, PassageForm } from "./CampaignRecordPanels";
+import { Disclosure } from "./ui/Disclosure";
+import { Notice } from "./ui/Notice";
+import { Section } from "./ui/Section";
 import { useAction } from "./use-action";
 
 const t = messages.campaignRecord;
 
-const ACTION_LABELS: Readonly<Record<RecordAction, string>> = {
-  correct: t.actions.correct,
-  pause: t.actions.pause,
-  resume: t.actions.resume,
-  close: t.actions.close,
+/** The pile of folds: a hairline above, one under each fold (`.rare`, `.rare details`). */
+const PILE_CLASSES =
+  "flex flex-col border-t-(length:--border-width-thin) border-border-subtle";
+const FOLD_CLASSES =
+  "border-b-(length:--border-width-thin) border-border-subtle";
+const HELP_CLASSES = "text-xs text-text-secondary";
+
+type Passage = Exclude<RecordAction, "correct">;
+
+const NO_PASSAGE_DRAFTS: Readonly<Record<Passage, PassageDraft>> = {
+  pause: EMPTY_PASSAGE,
+  resume: EMPTY_PASSAGE,
+  close: EMPTY_PASSAGE,
 };
+
+/**
+ * A fold of the pile. Opened from its summary, the focus goes to its first control, so that the keyboard goes on
+ * from there; ‹Échap› closes it and hands the focus back to the summary.
+ */
+function Fold({
+  act,
+  forceOpen,
+  children,
+}: {
+  act: RecordAction;
+  forceOpen: boolean;
+  children: ReactNode;
+}) {
+  const body = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const content = body.current;
+    const details = content?.closest("details");
+    if (!content || !details) {
+      return;
+    }
+    const summary = details.querySelector("summary");
+    function focusFirst() {
+      if (details?.open && document.activeElement === summary) {
+        content
+          ?.querySelector<HTMLElement>("select, input, textarea, button")
+          ?.focus();
+      }
+    }
+    function close(event: KeyboardEvent) {
+      if (event.key === "Escape" && details) {
+        details.open = false;
+        summary?.focus();
+      }
+    }
+    details.addEventListener("toggle", focusFirst);
+    details.addEventListener("keydown", close);
+    return () => {
+      details.removeEventListener("toggle", focusFirst);
+      details.removeEventListener("keydown", close);
+    };
+  }, []);
+  return (
+    <Disclosure
+      variant="rare"
+      summary={t.actions[act]}
+      forceOpen={forceOpen}
+      className={FOLD_CLASSES}
+      data-act={act}
+    >
+      <div ref={body} className="flex flex-col gap-3">
+        {children}
+      </div>
+    </Disclosure>
+  );
+}
 
 export function CampaignRecordActions({
   record,
@@ -53,23 +118,41 @@ export function CampaignRecordActions({
   onChanged: () => void;
 }) {
   const action = useAction();
-  const [panel, setPanel] = useState<RecordAction | null>(null);
+  const [active, setActive] = useState<RecordAction | null>(null);
   const [correction, setCorrection] =
     useState<CorrectionDraft>(EMPTY_CORRECTION);
-  const [passage, setPassage] = useState<PassageDraft>(EMPTY_PASSAGE);
+  const [passages, setPassages] = useState(NO_PASSAGE_DRAFTS);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  /** Counts the acts done: the folds are drawn anew, closed. */
+  const [done, setDone] = useState(0);
+  const noticeRef = useRef<HTMLDivElement>(null);
 
-  const offered = actionsOf(record.cycle.status);
+  const folds = foldsOf(record);
   const note = actionsNote(record.cycle.status);
-  // a panel of a state the record no longer offers (after a reading again) is not drawn
-  const open = panel !== null && offered.includes(panel) ? panel : null;
+  const pending = record.cycle.status === "pending_review";
+  const unclaimed =
+    pending && actionsOf(record.cycle.status).length > folds.length;
+  const entryId = openEntryIdOf(record);
+  // the fold of the last act may be gone after a reading again: its answer then stands under the pile
+  const drawn = active !== null && folds.includes(active);
 
-  function openPanel(next: RecordAction) {
-    setProblem(null);
+  useEffect(() => {
+    if (done > 0) {
+      noticeRef.current?.focus();
+    }
+  }, [done]);
+
+  /** A message of a form leaves as soon as the agent types in it (E17.1-S20). */
+  function typed(act: RecordAction) {
+    if (active === act) {
+      setProblem(null);
+    }
+  }
+
+  function start(act: RecordAction) {
+    setActive(act);
     setNotice(null);
-    action.clear();
-    setPanel(panel === next ? null : next);
   }
 
   function failure(code: string | undefined, issues: readonly string[]) {
@@ -83,7 +166,16 @@ export function CampaignRecordActions({
     return own.text;
   }
 
+  function succeed(text: string) {
+    setNotice(text);
+    setActive(null);
+    setDone((count) => count + 1);
+    onChanged();
+  }
+
   function submitCorrection() {
+    start("correct");
+    action.clear();
     const checked = correctionCheck(correction, record.fields);
     if (!checked.ok) {
       setProblem(checked.problem);
@@ -93,17 +185,17 @@ export function CampaignRecordActions({
     void action.run(
       () => correctCampaignField(record.id, checked.body),
       (data) => {
-        setNotice(correctedNotice(data.reviewToken));
         setCorrection(EMPTY_CORRECTION);
-        setPanel(null);
-        onChanged();
+        succeed(correctedNotice(data.reviewToken));
       },
       failure,
     );
   }
 
-  function submitPassage(which: "pause" | "resume" | "close") {
-    const checked = passageCheck(passage);
+  function submitPassage(which: Passage) {
+    start(which);
+    action.clear();
+    const checked = passageCheck(passages[which]);
     if (!checked.ok) {
       setProblem(checked.problem);
       return;
@@ -112,69 +204,87 @@ export function CampaignRecordActions({
     void action.run(
       () => passCampaign(record.id, which, checked.body),
       () => {
-        setNotice(t.passage[which].done);
-        setPassage(EMPTY_PASSAGE);
-        setPanel(null);
-        onChanged();
+        setPassages((drafts) => ({ ...drafts, [which]: EMPTY_PASSAGE }));
+        succeed(t.passage[which].done);
       },
       failure,
     );
   }
 
   return (
-    <section aria-labelledby="record-actions" className={SECTION_CLASSES}>
-      <h2 id="record-actions" className={SECTION_TITLE}>
-        {t.sections.actions}
-      </h2>
-      <p className={HELP_CLASSES}>{t.actions.lead}</p>
-      {note === null ? null : (
-        <p className="text-sm text-text-primary">{note}</p>
-      )}
+    <Section
+      variant="overline"
+      title={t.sections.actions}
+      data-record-group="gestures"
+    >
       {notice === null ? null : (
-        <p role="status" className={SUCCESS_CLASSES}>
-          {notice}
-        </p>
-      )}
-      {offered.length === 0 ? null : (
-        <div className="flex flex-wrap gap-3">
-          {offered.map((item) => (
-            <button
-              key={item}
-              type="button"
-              aria-expanded={open === item}
-              onClick={() => openPanel(item)}
-              className={SMALL_SECONDARY_CLASSES}
-            >
-              {ACTION_LABELS[item]}
-            </button>
-          ))}
+        <div ref={noticeRef} tabIndex={-1}>
+          <Notice tone="success" announce>
+            {notice}
+          </Notice>
         </div>
       )}
-      {open === "correct" ? (
-        <CorrectionPanel
-          record={record}
-          draft={correction}
-          problem={problem}
-          busy={action.busy}
-          onDraft={setCorrection}
-          onSubmit={submitCorrection}
-          onCancel={() => setPanel(null)}
-        />
+      {folds.length === 0 ? null : (
+        <>
+          <p className={HELP_CLASSES}>{t.actions.lead}</p>
+          <div key={done} className={PILE_CLASSES}>
+            {folds.map((act) => (
+              <Fold
+                key={act}
+                act={act}
+                forceOpen={
+                  active === act &&
+                  (problem !== null || action.error !== null || action.reauth)
+                }
+              >
+                {act === "correct" ? (
+                  <CorrectionForm
+                    record={record}
+                    draft={correction}
+                    problem={active === act ? problem : null}
+                    busy={action.busy}
+                    onDraft={(draft) => {
+                      typed(act);
+                      setCorrection(draft);
+                    }}
+                    onSubmit={submitCorrection}
+                  />
+                ) : (
+                  <PassageForm
+                    passage={act}
+                    record={record}
+                    draft={passages[act]}
+                    problem={active === act ? problem : null}
+                    busy={action.busy}
+                    onDraft={(draft) => {
+                      typed(act);
+                      setPassages((drafts) => ({ ...drafts, [act]: draft }));
+                    }}
+                    onSubmit={() => submitPassage(act)}
+                  />
+                )}
+                {active === act ? <ActionFeedback action={action} /> : null}
+              </Fold>
+            ))}
+          </div>
+        </>
+      )}
+      {unclaimed ? (
+        <p className={HELP_CLASSES}>
+          {t.correct.pending}{" "}
+          {entryId === null ? null : (
+            <Link
+              href={entryHref(entryId)}
+              className="text-text-primary underline underline-offset-(--offset-link)"
+            >
+              {t.correct.openEntry}
+            </Link>
+          )}
+        </p>
       ) : null}
-      {open === "pause" || open === "resume" || open === "close" ? (
-        <PassagePanel
-          key={open}
-          passage={open}
-          record={record}
-          draft={passage}
-          problem={problem}
-          busy={action.busy}
-          onDraft={setPassage}
-          onSubmit={() => submitPassage(open)}
-          onCancel={() => setPanel(null)}
-        />
-      ) : null}
-      <ActionFeedback action={action} />
-    </section>
+      {note === null ? null : <p className={HELP_CLASSES}>{note}</p>}
+      {pending ? <p className={HELP_CLASSES}>{t.correct.queue}</p> : null}
+      {drawn ? null : <ActionFeedback action={action} />}
+    </Section>
   );
 }

@@ -354,13 +354,13 @@ test("L3G-E1: the compatible creators of a campaign open the search with the fac
   const agent = await seedInternal(page, "agent", "Lou");
   agents.push(agent.accountId);
 
-  // From the record of the campaign: the block, then the search it opens.
+  // From the record of the campaign: the button of the head, what the opening journals said beside it (E17.1).
   await page.goto(
     `${BACKOFFICE_ORIGIN}/inscrits/campagnes/${campaign.campaignId}`,
   );
-  const block = page.getByRole("region", { name: S.compatible.title });
-  await expect(block).toContainText(S.compatible.lead);
-  await block.getByRole("link", { name: S.compatible.open }).click();
+  const head = page.locator("[data-record-layout] > header");
+  await expect(head).toContainText(S.compatible.lead);
+  await head.getByRole("link", { name: S.compatible.title }).click();
   await expect(page).toHaveURL(
     `${BACKOFFICE_ORIGIN}/createurs/recherche?campagne=${campaign.campaignId}`,
   );

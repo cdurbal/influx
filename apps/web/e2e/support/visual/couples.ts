@@ -42,6 +42,11 @@ import {
   type RecordState,
 } from "./record-answers";
 import {
+  CAMPAIGN_RECORD_PATH,
+  showMockupCampaign,
+  type CampaignRecordState,
+} from "./campaign-record-answers";
+import {
   DECISION_ENTRY_ID,
   showMockupDecision,
   showMockupSubmittedVersion,
@@ -4448,6 +4453,128 @@ const RECORD_COUPLES: readonly VisualCouple[] = [
   recordCouple("createur"),
 ];
 
+// RUK-04: the record of a campaign (E17.1), signed in as an agent, its read answered with « Lancement infusion glacée »
+// of « Terre & Thé » (campaign-record-answers.ts); `corriger` draws a draft, its fold open (E17-Q01).
+function agentCampaignCouple(state: CampaignRecordState): VisualCouple {
+  const line = (rank: number, mockup: string, app: string) => ({
+    name: `E17.1-S${String(rank).padStart(2, "0")}`,
+    mockup,
+    app,
+  });
+  const section = (name: string, mockup: string) => ({
+    name,
+    mockup: `section[aria-labelledby="${mockup}"]`,
+    app: recordSection(name),
+  });
+  const fold = (act: string) => `[data-act="${act}"] summary`;
+  const published = state === "ouverte";
+  return {
+    id: `E17.1:${state}`,
+    mockup: { file: "proto-bo-campagne.html", state },
+    app: {
+      front: "backoffice",
+      path: CAMPAIGN_RECORD_PATH,
+      load: { space: "backoffice", options: { role: "agent" } },
+      ready: "main h1",
+      prepare: (page) => showMockupCampaign(page, state),
+    },
+    windows: [
+      { width: 1024, height: 768 },
+      { width: 1280, height: 800 },
+      { width: 1440, height: 900 },
+    ],
+    structure: { mockup: "main", app: "main" },
+    parts: [
+      { name: "head", mockup: "main > header", app: RECORD_HEAD },
+      section("todo", "h-todo"),
+      section("offer", "h-offer"),
+      section("work", "h-work"),
+      section("who", "h-who"),
+      section("calendar", "h-cal"),
+      section("history", "h-hist"),
+      { name: "side", mockup: "aside.f-side", app: RECORD_SIDE },
+    ],
+    matrix: [
+      line(
+        2,
+        shown(".logo-plate"),
+        `${RECORD_HEAD} [aria-label="Terre & Thé"]`,
+      ),
+      line(3, shown("h1.t-page"), `${RECORD_HEAD} h1`),
+      line(5, shown("p.meta"), `${RECORD_HEAD} h1 + p`),
+      line(8, shown("p.journal"), `${RECORD_HEAD} [role=status]`),
+      ...(state === "validation"
+        ? [
+            line(9, shown(".todo-rows"), `${recordSection("todo")} ul`),
+            line(
+              24,
+              "p.xs.c2[data-when=validation]",
+              '[data-record-group="gestures"] > p:last-child',
+            ),
+          ]
+        : []),
+      ...(published || state === "pause" || state === "close"
+        ? [
+            line(
+              7,
+              shown(".h-actions .go"),
+              `${RECORD_HEAD} a[target="_blank"]`,
+            ),
+            line(10, shown(".allclear"), `${recordSection("todo")} p`),
+            line(11, "#h-offer + span", `${recordSection("offer")} h2 ~ *`),
+          ]
+        : []),
+      ...(state === "close"
+        ? [
+            line(
+              25,
+              "p.xs.c2[data-when=close]",
+              '[data-record-group="gestures"] > p:last-child',
+            ),
+          ]
+        : [
+            line(
+              6,
+              shown(".h-actions .btn--primary"),
+              `${RECORD_HEAD} a[href*="campagne="]`,
+            ),
+          ]),
+      line(
+        12,
+        'section[aria-labelledby="h-offer"] dl',
+        `${recordSection("offer")} dl`,
+      ),
+      line(16, "#hist", `${recordSection("history")} [data-timeline]`),
+      line(
+        17,
+        'section[aria-labelledby="h-cyc"]',
+        '[data-record-group="cycle"]',
+      ),
+      line(
+        18,
+        'section[aria-labelledby="h-int"]',
+        '[data-record-group="internal"]',
+      ),
+      ...(state === "corriger"
+        ? [line(19, "#d-fix", '[data-act="correct"]')]
+        : []),
+      ...(published
+        ? [line(21, ".rare details:nth-of-type(2) summary", fold("pause"))]
+        : []),
+      ...(state === "pause"
+        ? [line(22, ".rare details[data-when=pause] summary", fold("resume"))]
+        : []),
+    ],
+    zones: [{ name: "content", mockup: "main", app: "main" }],
+    masks: [],
+    variables: [],
+  };
+}
+
+const AGENT_CAMPAIGN_COUPLES: readonly VisualCouple[] = (
+  ["ouverte", "validation", "pause", "close", "corriger"] as const
+).map(agentCampaignCouple);
+
 export const VISUAL_COUPLES: readonly VisualCouple[] = [
   shellCouple("marque-neuve", "/fr/marque", {
     space: "brand",
@@ -4696,6 +4823,7 @@ export const VISUAL_COUPLES: readonly VisualCouple[] = [
   SMALL_WINDOW_COUPLE,
   // RUK-01 to RUK-03: the record of a member account, a brand in three states and a creator (E06.1, E06.2).
   ...RECORD_COUPLES,
+  ...AGENT_CAMPAIGN_COUPLES,
 ];
 
 const COUPLE_ID = /^(E\d{2}[a-z]?(?:\.\d)?):([a-z0-9-]+)$/;

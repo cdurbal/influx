@@ -36,7 +36,7 @@ function sameYear(iso: string, now: Date): boolean {
 }
 
 /** « 22/11 » this year, « 22/11/2025 » another year (E06-Q18: the year is added to a date of another year). */
-function dayOf(iso: string, now: Date): string {
+export function dayOf(iso: string, now: Date): string {
   return sameYear(iso, now) ? formatShortDate(iso) : formatDate(iso);
 }
 
