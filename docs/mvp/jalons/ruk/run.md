@@ -4,7 +4,7 @@
 | F0 | F0.md | fondateur | — | — | fondateur | fait | 2026-12-16 : « recommandés partout » : route des échecs, « Publiée » partout, densité bo de E13, F1a après les fiches |
 | P | P.md | arbitrage | sonnet | high | product-owner | fait | 39 questions réglées, aucun arrêt ; publiée et en pause sans repli de correction ; couple `corriger` = brouillon ; « Publiée », « Close » |
 | A | A.md | arbitrage | opus | xhigh | architecte | fait | E21.1 sur sa route, /inscrits redirigé ; une lecture de fiche par ouverture ; aperçus par BroadcastChannel ; couverture au geste ; FA |
-| FA | FA.md | fondateur | — | — | fondateur | à faire | E21.1 : nommer le réglage manquant (RG160 pt 4) exige un champ `setting` ; a) champ additif, ligne 06a (recommandé) ; b) renvoi à la fiche |
+| FA | FA.md | fondateur | — | — | fondateur | fait | 2026-12-17 : « Ajoute le champ `setting` à l'API » (a) ; ligne 06a, dérogation à l'invariant 3 |
 | B | B.md | arbitrage | sonnet | high | expert-ux | à faire | |
 | S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | à faire | |
 | 00 | 00.md | commit | sonnet | medium | product-owner | à faire | D111 |
@@ -14,6 +14,7 @@
 | F1a | F1a.md | fondateur | — | — | fondateur | à faire | arrêt confirmé (F0 4) |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | campagne publiée ou en pause figée (réponse 1 du 2026-11-13) |
 | 05 | 05.md | commit | opus | high | dev-react-node | à faire | une lecture journalisée par recherche ; aucune facette perdue |
+| 06a | 06a.md | commit | opus | high | dev-react-node | à faire | champ additif `setting`, nul hors `configuration_missing` ; avant 06 |
 | 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | vue provisoire de RUJ retirée ; échecs et cas normaux jamais additionnés |
 | 07 | 07.md | commit | opus | high | dev-react-node | à faire | I-4 ; PD1 à PD7, mot de passe et code (B-5) |
 | 08 | 08.md | commit | opus | high | dev-react-node | à faire | I-4 ; invitation d'admin en double validation ; lien une fois |

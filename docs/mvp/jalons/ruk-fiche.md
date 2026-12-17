@@ -7,7 +7,7 @@ Reproduire **à l'identique** les maquettes `proto-bo-fiche-compte` (marque, cor
 `proto-bo-admin` (synchro, synchro-normaux, dv-liste, dv, dv-degrade, invitations, invitation-creee, comptes, apollo,
 sante) : E06.1, E06.2, E17.1, E13.1, E21.1 à E21.7. Sans maquette, au gabarit E21 : réglages de recherche, sources de
 registre, invitations internes, six autres actions de double validation, confirmation d'identité (`E21b` §10).
-**Ne change pas :** API, base, contrats, domaine (lectures servies par RUD) ; droits agent et administrateur ; journal ;
+**Ne change pas :** API, base, contrats (un champ excepté, invariant 3), domaine (lectures servies par RUD) ; droits agent et administrateur ; journal ;
 motifs, plafonds et règles de la double validation ; textes réglementaires ; apps/web/src.
 **Hors périmètre :** Suspendre, Réattribuer (E06-Q17) ; désactivation et transfert d'un compte interne (E21-Q17, Lot 5) ;
 état `lot4` de la recherche ; état `desactiver` ; téléphone et files du Lot 4.
@@ -16,7 +16,7 @@ motifs, plafonds et règles de la double validation ; textes réglementaires ; a
 1. **La maquette est la source de vérité** : structure, ordre, textes, mesures. Rien d'ajouté qu'elle ne montre pas, sauf
    F0, la donnée non servie ou RU-26 ; un doute = arrêt et question au fondateur, jamais un choix silencieux.
 2. Réponses F0 (`ruk/F0.md`) appliquées mot pour mot ; elles priment sur la maquette là où elles l'écartent.
-3. Diff vide : `apps/api`, `supabase`, `packages/contracts`, `packages/domain`, `apps/web/src`, `packages/ui`. Aucun token
+3. Diff vide : `apps/api`, `supabase`, `packages/contracts`, `packages/domain`, `apps/web/src`, `packages/ui`, **sauf le champ `setting` de `syncFailureRowSchema` (06a, FA a, fondateur 2026-12-17)**. Aucun token
    neuf sans ligne de B dans `tokens-backoffice.css`. `apps/web/e2e` et ses couples sont dans le périmètre.
 4. Aucun geste d'exploitation perdu (RU-26) : chaque « Fonctionnalités à préserver » de E06a, E06b, E17, E13, E21a, E21b
    a sa place et un test vert (RUK-T2).
@@ -80,6 +80,7 @@ l'écran, `E2E_VISUAL=app` de ses couples.
 | F1a | fondateur | **Arrêt** : les deux fiches sur `staging`, avant le reste. |
 | 04 | `feat(backoffice): the campaign record of the mockup` | E17.1, sept états. |
 | 05 | `feat(backoffice): the identified creator search of the mockup` | E13.1 ; U-T2, RUDS-6. |
+| 06a | `feat(api): name the missing setting of a sync failure` | E21.1, RG160 point 4 : champ `setting` additif (FA a). |
 | 06 | `feat(backoffice): the sync failures queue, out of the registered members` | E21.1 ; vue provisoire retirée. |
 | 07 | `feat(backoffice): the actions awaiting a second administrator` | E21.2, E21.3, huit actions. |
 | 08 | `feat(backoffice): member invitations and internal accounts` | E21.4, E21.5, invitations internes. |

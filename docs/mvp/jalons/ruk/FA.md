@@ -1,5 +1,5 @@
 # RUK-FA — fondateur : réglage nommé dans la file des échecs (E21.1)
-Type `fondateur`, **à faire** (posée par A, `modele-archi.md` §1). Seul point de RUK qui exige un champ d'API.
+Type `fondateur`, **répondue : a** (fondateur, 2026-12-17 : « Ajoute le champ `setting` à l'API ») (posée par A, `modele-archi.md` §1). Seul point de RUK qui exige un champ d'API.
 
 **Constat.** `05` RG160 point 4 : la cause d'un incident de configuration nomme le réglage manquant (liste Brevo
 des annonceurs ou des créateurs, modèle Brevo, réglages ou clés Apollo). La file E21.1 lit
