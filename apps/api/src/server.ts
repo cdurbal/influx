@@ -52,12 +52,24 @@ import {
 import { registerBrevoWebhookRoute } from "./domains/leads/brevo-webhook.ts";
 import { OpsRecorder } from "./domains/ops/recorder.ts";
 import { registerOpsRoutes } from "./domains/ops/routes.ts";
-import { createAuthTokenCodec } from "./platform/auth-tokens.ts";
+import {
+  createSocialProviderRegistry,
+  type SocialProviderRegistry,
+} from "./domains/social/registry.ts";
+import { registerSocialRoutes } from "./domains/social/routes.ts";
+import {
+  createAuthTokenCodec,
+  type AuthTokenCodec,
+} from "./platform/auth-tokens.ts";
 import { createTransactionalSender } from "./platform/brevo-transactional.ts";
 import { createPwnedPasswordCheck } from "./platform/hibp.ts";
 import { createImageSlots } from "./platform/images.ts";
 import { createObjectStore, type ObjectStore } from "./platform/storage.ts";
 import { createSupabaseAuth } from "./platform/supabase.ts";
+import {
+  createTokenCipher,
+  type TokenCipher,
+} from "./platform/token-cipher.ts";
 import {
   ApiError,
   classifyError,
@@ -263,6 +275,14 @@ export type BuildServerOptions = {
   isDatabaseReachable?: () => Promise<boolean>;
   /** Object storage (Cloudflare R2, D90); the adapter of src/platform/storage.ts by default. Tests replace it. */
   storage?: ObjectStore;
+  /** Social APIs OAuth & provider registry replacements, for the tests only (SAB-04). */
+  social?: {
+    registry?: SocialProviderRegistry;
+    cipher?: TokenCipher | null;
+    tokens?: AuthTokenCodec;
+    publicWebOrigin?: string;
+    now?: () => Date;
+  };
 };
 
 export function buildServer(
@@ -569,13 +589,14 @@ export function buildServer(
       },
       { logger: app.log },
     );
+  const authTokens =
+    options.identity?.tokens ??
+    createAuthTokenCodec(config.authTokenSigningSecret);
   registerIdentityRoutes(app, {
     database,
     supabaseAuth,
     sender,
-    tokens:
-      options.identity?.tokens ??
-      createAuthTokenCodec(config.authTokenSigningSecret),
+    tokens: authTokens,
     pepper: config.authThrottlePepper,
     now: options.identity?.now ?? (() => new Date()),
     ...(options.identity?.codeRequestFloorMs === undefined
@@ -681,6 +702,29 @@ export function buildServer(
   registerBrandVerificationRoutes(app, {
     database,
     now: options.identity?.now ?? (() => new Date()),
+  });
+
+  // Official OAuth 2.0 connections for creator social accounts (docs/social-apis/02, 03; SAB-04).
+  const socialRegistry =
+    options.social?.registry ??
+    createSocialProviderRegistry({
+      socialConfig: config.social,
+      logger: app.log,
+    });
+  const socialCipher =
+    options.social?.cipher !== undefined
+      ? options.social.cipher
+      : config.social.tokenEncryptionKeys === null
+        ? null
+        : createTokenCipher(config.social.tokenEncryptionKeys);
+  registerSocialRoutes(app, {
+    database,
+    registry: socialRegistry,
+    cipher: socialCipher,
+    tokens: options.social?.tokens ?? authTokens,
+    publicWebOrigin:
+      options.social?.publicWebOrigin ?? config.publicOrigins.web,
+    now: options.social?.now ?? options.identity?.now ?? (() => new Date()),
   });
 
   // Authentication of the backoffice (21 §4, J3 commit 10).

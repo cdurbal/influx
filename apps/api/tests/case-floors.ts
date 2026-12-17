@@ -65,8 +65,8 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/probe.test.ts": 9,
   "tests/provider-recording.test.ts": 17,
   // RUD-08: +1, the failures of the synchronisation by line in the inventory; RUG fix-5 +1 (the
-  // withdrawal) and fix-8 +3 (the photos of a campaign)
-  "tests/public-rate.test.ts": 247,
+  // withdrawal) and fix-8 +3 (the photos of a campaign); SAB-04: +2 OAuth start & complete routes
+  "tests/public-rate.test.ts": 249,
   "tests/route-models.test.ts": 2,
   "tests/queue-emails-written-by-influx.test.ts": 10,
   "tests/reconciliation-reads.test.ts": 2,
@@ -79,6 +79,8 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/social-registry.test.ts": 16,
   // SAB-03 (SAB-T3): PKCE S256, opaque OAuth state, closed redirect URI & AES-256-GCM AAD state repo
   "tests/social-oauth-state.test.ts": 14,
+  // SAB-04 (SAB-T4): /v1/me/social/* OAuth start & complete 3-step orchestration, anti-usurpation & circuit breaker
+  "tests/social-oauth-routes.test.ts": 14,
   "tests/staging-check.test.ts": 32,
   "tests/staging-dataset-guards.test.ts": 22,
   // RUG fix-8: +1, a photo of a campaign under campaign/<uuid>.webp in portfolio alone
