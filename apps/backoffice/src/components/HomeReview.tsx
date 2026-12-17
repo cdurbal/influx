@@ -5,7 +5,7 @@
 import type { DegradedReviewResponse } from "@influx/contracts/backoffice-actions";
 import Link from "next/link";
 import { messages } from "@/messages/fr";
-import { useTeamNames } from "./DualControlScreens";
+import { useTeamNames } from "./use-team-names";
 import { ErrorNotice } from "./ErrorNotice";
 import {
   INLINE_LINK_CLASSES,

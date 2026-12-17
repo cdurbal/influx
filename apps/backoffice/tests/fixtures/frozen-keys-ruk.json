@@ -188,5 +188,7 @@
   "servicesLink.hint": "Réservé aux administrateurs.",
   "accountCreator.journaled": "Vue identifiée · nom légal et chiffres exacts · consultation enregistrée à votre nom",
   "syncFailures.normalLead": "Ces inscrits ne sont pas envoyés, et c’est voulu : ce ne sont pas des échecs.",
-  "syncFailures.normalNoReplay": "Aucun bouton de rejeu ici : ces lignes ne se rejouent pas."
+  "syncFailures.normalNoReplay": "Aucun bouton de rejeu ici : ces lignes ne se rejouent pas.",
+  "dualControl.distinctNote": "Écran distinct de la demande, jamais dans le même enchaînement de clics. Le délai de 60 secondes est le seul délai artificiel du backoffice.",
+  "dualControl.conflictOfInterest": "Ce retrait vise un compte dont vous êtes le responsable : vous ne pouvez pas le confirmer. La tentative a été enregistrée."
 }

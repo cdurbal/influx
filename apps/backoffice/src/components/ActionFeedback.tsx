@@ -7,9 +7,11 @@
 // nested form is invalid HTML — React never sees its submit and the browser reloads the page, losing
 // the gesture. A plain group, its button and Enter in its fields never submit the outer form (U41).
 // It is drawn as one panel under the gesture (C05), never a card inside a card, with the fields (C18)
-// and the buttons (C10) of the catalogue; the identity dialog (C27) belongs to the screens of E21.
+// and the buttons (C10) of the catalogue; the identity dialog (C27) belongs to the screens of E21. On E21.3 it stands
+// where the mockup draws « Second facteur », its two fields stacked at the width of that field (RUK-B §6, E21-Q07);
+// it takes the focus on its first field when it appears (RUK-B §6).
 import Link from "next/link";
-import { useId, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { messages } from "@/messages/fr";
 import { HELP_CLASSES, WARNING_CLASSES } from "./auth-classes";
 import { reauthenticate } from "./backoffice-api";
@@ -18,6 +20,7 @@ import { ErrorNotice } from "./ErrorNotice";
 import { Button } from "./ui/Button";
 import { buttonClasses } from "./ui/button-classes";
 import { Field } from "./ui/Field";
+import type { FieldWidth } from "./ui/field-classes";
 import { memberControlClasses } from "./ui/field-classes";
 import { useFieldIds } from "./ui/field-ids";
 import { CARD_TITLE } from "./ui/heading-classes";
@@ -28,13 +31,19 @@ const TOTP_SHAPE = /^\d{6}$/;
 function ReauthForm({
   onConfirmed,
   onCancelled,
+  fieldWidth,
 }: {
   onConfirmed: () => void;
   onCancelled: () => void;
+  fieldWidth: FieldWidth | undefined;
 }) {
   const passwordIds = useFieldIds();
   const codeIds = useFieldIds();
   const titleId = useId();
+  const passwordRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    passwordRef.current?.focus();
+  }, []);
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
@@ -89,8 +98,10 @@ function ReauthForm({
           ids={passwordIds}
           kind="single"
           label={messages.reauth.passwordLabel}
+          width={fieldWidth}
         >
           <input
+            ref={passwordRef}
             id={passwordIds.control}
             type="password"
             autoComplete="current-password"
@@ -100,7 +111,12 @@ function ReauthForm({
             className={memberControlClasses(false)}
           />
         </Field>
-        <Field ids={codeIds} kind="single" label={messages.reauth.codeLabel}>
+        <Field
+          ids={codeIds}
+          kind="single"
+          label={messages.reauth.codeLabel}
+          width={fieldWidth}
+        >
           <input
             id={codeIds.control}
             type="text"
@@ -139,12 +155,20 @@ function ReauthForm({
   );
 }
 
-export function ActionFeedback({ action }: { action: Action }) {
+export function ActionFeedback({
+  action,
+  fieldWidth,
+}: {
+  action: Action;
+  /** The width of the two fields of R; the full line of the panel when absent. */
+  fieldWidth?: FieldWidth;
+}) {
   if (action.reauth) {
     return (
       <ReauthForm
         onConfirmed={action.reauthConfirmed}
         onCancelled={action.reauthCancelled}
+        fieldWidth={fieldWidth}
       />
     );
   }

@@ -151,7 +151,6 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
       /import\s*\{[^}]*\bSECTION_CLASSES\b[^}]*\}\s*from\s*"\.\/bo-classes"/,
     files: [
       "ApolloSettingsScreen.tsx",
-      "DualControlScreens.tsx",
       "HealthParts.tsx",
       "InternalAccountsScreen.tsx",
       "MemberInvitationsScreen.tsx",
@@ -169,7 +168,6 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
     files: [
       "ApolloSettingsScreen.tsx",
       "ClaimedEntryFrame.tsx",
-      "DualControlScreens.tsx",
       "HealthScreen.tsx",
       "InternalAccountsScreen.tsx",
       "MemberInvitationsScreen.tsx",
@@ -182,7 +180,6 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
     pattern:
       /import\s*\{[^}]*\bTABLE_CLASSES\b[^}]*\}\s*from\s*"\.\/bo-classes"/,
     files: [
-      "DualControlScreens.tsx",
       "HealthErrors.tsx",
       "HealthProcesses.tsx",
       "HealthStatus.tsx",

@@ -565,7 +565,7 @@ test("CA62: a refused Apollo key raises a visible alert for the admin, with the 
   expect(waiting).toBeGreaterThanOrEqual(3);
 });
 
-test("CA63: an agent sees no Apollo setting, is refused on its address, and the attempt is journaled", async ({
+test("CA63, RUK-T7, E21.2-CA02: an agent sees no Apollo setting nor action to validate, is refused on their address, and the attempt is journaled once", async ({
   page,
 }) => {
   const agent = await seedInternal(page, "agent", "Eden");
@@ -595,6 +595,24 @@ test("CA63: an agent sees no Apollo setting, is refused on its address, and the 
       ),
     )
     .toContain("leads.read_apollo_settings");
+
+  // RUK-07 (S5): on the actions awaiting validation, one read and one refusal, never the team's list besides.
+  await page.goto(bo("/double-validation"));
+  await expect(
+    page.getByRole("alert").filter({ hasText: m.failure.forbidden }),
+  ).toBeVisible();
+  await expect
+    .poll(async () =>
+      (await registerLinesBy("backoffice.action_refused", agent.accountId)).map(
+        (line) => line.payload.action_code,
+      ),
+    )
+    .toContain("backoffice.dual_control");
+  expect(
+    (await registerLinesBy("backoffice.action_refused", agent.accountId)).map(
+      (line) => line.payload.action_code,
+    ),
+  ).not.toContain("identity.internal_invitation");
 });
 
 test("RUJ-T5, E04.1-T10, E04.1-CA09, E04.1-CA20: what the dashboard holds for the admins is neither shown nor read for an agent; « Ce n’était pas moi » says its steps and calls nothing", async ({
@@ -988,6 +1006,179 @@ test("PD1 to PD7: a single admin confirms alone, after 60 s and in writing, unde
   } finally {
     await restoreAdmins();
   }
+});
+
+// RUK-07 (jalons/ruk/modele-secu.md S1, S2): the requests of the list and of one action, answered here so that the
+// gestures of a peer can be played by one admin; the team is read for real. The confirmation answers R first, then
+// the same call passes; a second action answers the conflict of interest of a withdrawal.
+test("RUK-T3, E21.2-T01, E21.3-T01, E21.3-T03, E21.3-T04, E21.2-CA01, E21.3-CA01, E21.3-CA04, E21.3-CA05: the list and one action call what they called; R appears only on the 403 of the confirmation, where the mockup draws the second factor, and the same call goes again; a conflict of interest is said without « Rôle requis »", async ({
+  page,
+}) => {
+  await seedInternal(page, "admin", "Lou");
+  const peer = randomUUID();
+  const own = randomUUID();
+  const conflict = randomUUID();
+  const base = {
+    target: {
+      kind: "badge",
+      accountId: randomUUID(),
+      badgeId: randomUUID(),
+      level: "audience_verified",
+      networkCode: "instagram",
+      badgeState: "active",
+      memberMessage: null,
+      cascadeCount: 0,
+      memberRole: "creator",
+      countryCode: "FR",
+      companyName: null,
+    },
+    recap: {
+      scope: { kind: "badge", count: 1 },
+      consequences: ["badge_withdrawn"],
+      reversible: false,
+    },
+    reasonCode: "forged_evidence",
+    reasonNote: null,
+    requestedBy: randomUUID(),
+    requestedAt: new Date(Date.now() - 60_000).toISOString(),
+    expiresAt: new Date(Date.now() + 86_000_000).toISOString(),
+    state: "pending",
+    confirmation: null,
+    executed: false,
+  };
+  const viewOf = (id: string, next: Record<string, unknown>) => ({
+    ...base,
+    id,
+    action: {
+      code: "verification.revoke_badge",
+      accountId: base.target.accountId,
+      badgeId: base.target.badgeId,
+      reasonCode: "forged_evidence",
+    },
+    next,
+  });
+  const views = [
+    viewOf(peer, { kind: "confirm_as_peer" }),
+    viewOf(own, { kind: "await_peer" }),
+    viewOf(conflict, { kind: "confirm_as_peer" }),
+  ];
+  const refusal = (code: string, issue: string | null) => ({
+    error: {
+      code,
+      message: "refused",
+      requestId: randomUUID(),
+      details: issue === null ? [] : [{ path: "entry", issue }],
+    },
+  });
+  const calls: string[] = [];
+  const bodies: unknown[] = [];
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (
+      /\/api\/v1\/bo\/(dual-control|internal-accounts|auth\/reauthenticate|settings\/search)/.test(
+        url.pathname,
+      )
+    ) {
+      calls.push(
+        `${request.method()} ${url.pathname.replace(/^\/api/, "").replace(/[0-9a-f-]{36}/g, ":id")}`,
+      );
+    }
+  });
+  await page.route("**/api/v1/bo/dual-control", (route) =>
+    route.fulfill({ json: { requests: views } }),
+  );
+  let confirmations = 0;
+  await page.route("**/api/v1/bo/dual-control/*", (route) => {
+    const id = new URL(route.request().url()).pathname.split("/").at(-1);
+    return route.fulfill({ json: views.find((view) => view.id === id) });
+  });
+  await page.route("**/api/v1/bo/dual-control/*/confirm", (route) => {
+    confirmations += 1;
+    bodies.push(route.request().postDataJSON());
+    if (route.request().url().includes(conflict)) {
+      return route.fulfill({
+        status: 403,
+        json: refusal("forbidden", "conflict_of_interest"),
+      });
+    }
+    return confirmations === 1
+      ? route.fulfill({
+          status: 403,
+          json: refusal("reauthentication_required", null),
+        })
+      : route.fulfill({ json: { mode: "peer", reevaluated: null } });
+  });
+  await page.route("**/api/v1/bo/auth/reauthenticate", (route) =>
+    route.fulfill({ json: { outcome: "confirmed" } }),
+  );
+
+  // E21.2: the list, one row per request, its object without an identifier; « Vous » for the requester.
+  await page.goto(bo("/double-validation"));
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    m.dualControl.title,
+  );
+  const rows = page.locator("main tbody tr");
+  await expect(rows).toHaveCount(3);
+  await expect(rows.nth(0)).toContainText(
+    `${m.dualControl.actions["verification.revoke_badge"]} · Audience vérifiée · Instagram · Créateur, France`,
+  );
+  await expect(rows.nth(1)).toContainText(m.dualControl.you);
+  await expect(page.locator("main")).not.toContainText(base.target.accountId);
+  expect(calls.sort()).toEqual([
+    "GET /v1/bo/dual-control",
+    "GET /v1/bo/internal-accounts",
+  ]);
+
+  // E21.3, a peer: the distinct screen, no R before the confirmation; R on its 403, then the same call.
+  calls.length = 0;
+  await rows.nth(0).getByRole("link").click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    m.dualControl.requestTitle,
+  );
+  await expect(page.getByText(m.dualControl.distinctNote)).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: m.dualControl.decline }),
+  ).toBeVisible();
+  await expect(page.getByLabel(m.reauth.passwordLabel)).toHaveCount(0);
+  await page.getByRole("button", { name: m.dualControl.confirm }).click();
+  const identity = page.getByRole("group", { name: m.reauth.title });
+  await expect(identity.getByLabel(m.reauth.passwordLabel)).toBeFocused();
+  await identity.getByLabel(m.reauth.passwordLabel).fill("un mot de passe");
+  await identity.getByLabel(m.reauth.codeLabel).fill("123456");
+  await identity.getByRole("button", { name: m.reauth.submit }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: m.dualControl.done(false) }),
+  ).toBeVisible();
+  expect(bodies).toEqual([
+    { degradedJustification: null },
+    { degradedJustification: null },
+  ]);
+  expect(calls.sort()).toEqual([
+    "GET /v1/bo/dual-control/:id",
+    "GET /v1/bo/internal-accounts",
+    "POST /v1/bo/auth/reauthenticate",
+    "POST /v1/bo/dual-control/:id/confirm",
+    "POST /v1/bo/dual-control/:id/confirm",
+  ]);
+
+  // The requester waiting for a peer abandons; a withdrawal of a badge of an account the confirmer holds is said so.
+  await page.goto(bo(`/double-validation/${own}`));
+  await expect(page.getByText(m.dualControl.awaitPeer)).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: m.dualControl.refuse }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: m.dualControl.confirm }),
+  ).toHaveCount(0);
+  await page.goto(bo(`/double-validation/${conflict}`));
+  await page.getByRole("button", { name: m.dualControl.confirm }).click();
+  await expect(
+    page
+      .getByRole("alert")
+      .filter({ hasText: m.dualControl.conflictOfInterest }),
+  ).toBeVisible();
+  await expect(page.locator("main")).not.toContainText("Rôle requis");
+  await expect(page.getByLabel(m.reauth.passwordLabel)).toHaveCount(0);
 });
 
 test("J8T-7, E16.2-T03, RUJ-T6, E16.2-CA03: the exact search finds one address, the period filters narrow the list; no term in the address bar, in the line of the count nor beside a name", async ({
@@ -2672,11 +2863,11 @@ test("L3G-E2: an administrator asks to change the thresholds of the critical mas
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     m.dualControl.requestTitle,
   );
+  // RUK-07 (E21.3-S04): the action is the line « Action » of the properties, no longer a heading of its own.
   await expect(
-    page.getByRole("heading", {
-      level: 2,
-      name: m.dualControl.actions["search.change_setting"],
-    }),
+    page
+      .getByRole("definition")
+      .filter({ hasText: m.dualControl.actions["search.change_setting"] }),
   ).toBeVisible();
   await expect(page.getByText(m.dualControl.awaitPeer)).toBeVisible();
   const requestUrl = page.url();

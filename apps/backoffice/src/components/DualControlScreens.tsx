@@ -1,13 +1,16 @@
 "use client";
 
 // The dual control and its degraded form (docs/mvp/03 §1.3 PD1 to PD7; 15 RG9, RG31, RG107; 17b
-// §2.7 queue 15, §3.13.c). The confirmation is a DISTINCT screen, reached by its own gesture (PD2).
-// What THIS admin may do comes from apps/api (`next`, PD7: no flag, no setting): confirm as a peer;
-// confirm alone after the 60 seconds written and counted, with a written justification, under the
-// banner that says the control is weakened (RG9); wait for a peer; or nothing. R is asked by
-// apps/api at the confirmation (PD3); the countdown is the only artificial delay of the backoffice.
-// PD1 (J8S-2): the object is named by apps/api's `target`, never by an identifier alone; a member
-// account by role, country and sign-up (its address is on the record, whose opening is journaled).
+// §2.7 queue 15, §3.13.c), as proto-bo-admin draws it (E21.2 `dv-liste`, E21.3 `dv` and `dv-degrade`; RUK-07,
+// jalons/ruk/modele-archi.md §5, modele-ux.md §6, modele-secu.md S1, S2, S5). The confirmation is a DISTINCT screen,
+// reached by its own gesture (PD2). What THIS admin may do comes from apps/api (`next`, PD7: no flag, no setting):
+// confirm as a peer; confirm alone after the 60 seconds written and counted, with a written justification, under the
+// notice that says the control is weakened (RG9); wait for a peer; or nothing. R is asked by apps/api at the
+// confirmation (PD3): it appears where the mockup draws « Second facteur », only on its 403, and the same call is sent
+// again; the countdown is the only artificial delay of the backoffice. PD1 (J8S-2): the object is named by apps/api's
+// `target`, never by an identifier alone. The calls are those of J8 (RUK-T3): the list and the team, or the request,
+// the team and, for a setting of the search, the settings; `…/confirm` once, `…/cancel`; no refresh. Words of the
+// requester, of the object and of a refusal: dual-control-view.ts.
 import {
   DEGRADED_JUSTIFICATION_MAX,
   DEGRADED_JUSTIFICATION_MIN,
@@ -16,229 +19,85 @@ import {
 import type { SearchSetting } from "@influx/contracts/search-settings";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { messages } from "@/messages/fr";
-import {
-  HELP_CLASSES,
-  LEAD_CLASSES,
-  TITLE_CLASSES,
-  WARNING_CLASSES,
-} from "./auth-classes";
+import { columnInstant, sentenceInstant } from "./account-record-view";
 import { ActionFeedback } from "./ActionFeedback";
 import {
   cancelDualControl,
   confirmDualControl,
   readDualControl,
   readDualControls,
-  readInternalAccounts,
   readSearchSettings,
 } from "./backoffice-api";
 import {
-  DD_CLASSES,
-  DL_CLASSES,
-  DT_CLASSES,
-  FIELD_CLASSES,
-  LINK_CLASSES,
-  SECTION_CLASSES,
-  SECTION_TITLE,
-  SMALL_LABEL_CLASSES,
-  SMALL_PRIMARY_CLASSES,
-  SMALL_SECONDARY_CLASSES,
-  SUCCESS_CLASSES,
-  TABLE_CLASSES,
-  TD_CLASSES,
-  TEXTAREA_CLASSES,
-  TH_CLASSES,
-} from "./bo-classes";
-import { DenseTableRegion } from "./DenseTableRegion";
+  actionPhraseOf,
+  confirmRefusalOf,
+  degradedNoticeOf,
+  recordHrefOf,
+  requesterWords,
+  targetUnreadable,
+  withdrawalWords,
+} from "./dual-control-view";
+import { LINK_CLASSES } from "./bo-classes";
+import { ErrorNotice } from "./ErrorNotice";
+import {
+  NAME_CLASSES,
+  SUMMARY_CLASSES,
+  SUMMARY_FIGURE_CLASSES,
+} from "./queue-classes";
 import {
   facetWords,
   settingChangeOf,
   type SettingsList,
 } from "./search-settings-view";
+import { usePageCrumb } from "./Shell";
+import { Button } from "./ui/Button";
+import { DenseTable } from "./ui/DenseTable";
+import { Field } from "./ui/Field";
+import { memberTextAreaClasses } from "./ui/field-classes";
+import { useFieldIds } from "./ui/field-ids";
+import { Notice } from "./ui/Notice";
+import { PageHeader } from "./ui/PageHeader";
+import { PropertyList, type PropertyListItem } from "./ui/PropertyList";
 import { useAction } from "./use-action";
+import { useListKeys } from "./use-list-keys";
+import { useTeamNames } from "./use-team-names";
 import {
   apolloSettingWords,
   countryName,
   formatDate,
-  formatDateTime,
   personName,
 } from "./view-model";
-import { ErrorNotice } from "./ErrorNotice";
 
 const t = messages.dualControl;
 
-/** First names of the team, to name a requester (admin screens only). */
-export function useTeamNames(): ReadonlyMap<string, string | null> {
-  const [names, setNames] = useState<ReadonlyMap<string, string | null>>(
-    new Map(),
-  );
-  useEffect(() => {
-    let active = true;
-    void readInternalAccounts().then((result) => {
-      if (active && result.kind === "ok") {
-        setNames(
-          new Map(
-            result.data.accounts.map((account) => [
-              account.id,
-              account.firstName,
-            ]),
-          ),
-        );
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
-  return names;
-}
+/** E21.3: the column of one action, 832 px at most, its blocks 16 px apart (`.dvp`, ad:68). */
+const ACTION_COLUMN_CLASSES = "flex max-w-(--container-bo-form) flex-col gap-4";
 
-/** PD1 (J8S-2): the account or the invitation the action reaches, in words. */
-function TargetField({
-  view,
-  label,
-}: {
-  view: DualControlViewBody;
-  label: string;
-}) {
-  const { target } = view;
-  if (target === null) {
-    return <Field label={label}>{t.target.unreadable}</Field>;
-  }
-  switch (target.kind) {
-    case "member_account":
-      return (
-        <>
-          <Field label={label}>
-            {t.target.member(
-              messages.roles[target.role],
-              countryName(target.countryCode),
-              formatDate(target.createdAt),
-            )}{" "}
-            <Link
-              href={`/inscrits/${target.accountId}`}
-              className={LINK_CLASSES}
-            >
-              {t.openAccount}
-            </Link>
-          </Field>
-          {target.companyName === null ? null : (
-            <Field label={t.target.legalName}>{target.companyName}</Field>
-          )}
-        </>
-      );
-    case "badge":
-      return (
-        <>
-          <Field label={label}>
-            {t.target.badgeLine(
-              messages.verificationQueue.levels[target.level],
-              target.networkCode === null
-                ? null
-                : (messages.verificationQueue.networks[target.networkCode] ??
-                    target.networkCode),
-              messages.accountBadges.state[target.badgeState] ??
-                target.badgeState,
-            )}{" "}
-            <Link
-              href={`/inscrits/${target.accountId}`}
-              className={LINK_CLASSES}
-            >
-              {t.openAccount}
-            </Link>
-          </Field>
-          <Field label={t.target.holder}>
-            {t.target.holderLine(
-              messages.roles[target.memberRole],
-              countryName(target.countryCode),
-            )}
-          </Field>
-          {target.companyName === null ? null : (
-            <Field label={t.target.legalName}>{target.companyName}</Field>
-          )}
-          {target.memberMessage === null ? null : (
-            <Field label={t.target.memberMessage}>{target.memberMessage}</Field>
-          )}
-        </>
-      );
-    case "internal_account":
-      return (
-        <Field label={label}>
-          {t.target.internal(target.firstName ?? t.unknownPerson)}
-        </Field>
-      );
-    case "internal_invitation":
-      return (
-        <Field label={label}>
-          {t.target.invited(
-            target.email,
-            messages.roles[target.role],
-            formatDate(target.createdAt),
-          )}
-        </Field>
-      );
-  }
-}
+/** E21.3-S04: the properties under a rule, their labels 160 px (`.dvprops`, ad:69). */
+const PROPERTIES_CLASSES =
+  "border-t-(length:--border-width-thin) border-border-default pt-4 [--size-property-label:var(--size-bo-label-dual-control)]";
 
-/** The object of the action, in words (PD1: the exact scope). */
-function ActionTarget({ view }: { view: DualControlViewBody }) {
-  const { action } = view;
-  switch (action.code) {
-    case "identity.grant_role":
-      return (
-        <>
-          <TargetField view={view} label={t.target.account} />
-          <Field label={t.target.role}>{messages.roles[action.role]}</Field>
-        </>
-      );
-    case "identity.change_member_role":
-      return (
-        <>
-          <TargetField view={view} label={t.target.account} />
-          <Field label={t.target.newBrand}>{action.legalName}</Field>
-        </>
-      );
-    case "identity.invite_admin":
-      return <TargetField view={view} label={t.target.invitation} />;
-    case "privacy.approve_data_request":
-      return (
-        <>
-          <TargetField view={view} label={t.target.account} />
-          <Field label={t.target.request}>
-            {messages.account.dataRequestType[action.requestType]}
-          </Field>
-        </>
-      );
-    case "leads.change_apollo_setting":
-      return (
-        <Field label={t.target.setting}>
-          {apolloSettingWords(action.setting)}
-        </Field>
-      );
-    case "verification.revoke_badge":
-      return <TargetField view={view} label={t.target.badge} />;
-    case "search.change_setting":
-      return <SettingChange setting={action.setting} />;
-    case "search.change_facet":
-      return (
-        <Field label={t.target.facet}>
-          {t.target.facetLine(
-            facetWords(action.facetCode),
-            action.isOpen,
-            action.displayOrder,
-          )}
-        </Field>
-      );
-  }
-}
+/** The consequences on one line, each an item of the list (PD1). */
+const CONSEQUENCES_CLASSES = "flex flex-wrap gap-x-1";
 
-/** J8: the value in force before the value requested, read as the settings screen reads it (admin only). */
-function SettingChange({ setting }: { setting: SearchSetting }) {
+/** A sentence of the screen: 14 px; the note of E21.3-S09: 12 px, secondary. */
+const SENTENCE_CLASSES = "text-sm text-text-secondary";
+const NOTE_CLASSES = "text-xs text-text-secondary";
+
+/** The value in force before the value requested, read as the settings screen reads it (admin only). */
+function useSettingChange(setting: SearchSetting | null): {
+  current: string;
+  requested: string;
+} | null {
   const [settings, setSettings] = useState<SettingsList | null | "reading">(
     "reading",
   );
   useEffect(() => {
+    if (setting === null) {
+      return undefined;
+    }
     let active = true;
     void readSearchSettings().then((result) => {
       if (active) {
@@ -248,35 +107,207 @@ function SettingChange({ setting }: { setting: SearchSetting }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [setting]);
+  if (setting === null) {
+    return null;
+  }
   const change = settingChangeOf(
     settings === "reading" ? null : settings,
     setting,
   );
+  return {
+    current:
+      settings === "reading"
+        ? messages.common.loading
+        : (change.current ?? t.target.currentUnknown),
+    requested: change.requested,
+  };
+}
+
+/** PD1 (J8S-2): the lines of the object, in words: the account or the badge, the invitation, the setting. */
+function objectItems(view: DualControlViewBody): PropertyListItem[] {
+  const { action, target } = view;
+  const items: PropertyListItem[] = [];
+  const label =
+    action.code === "verification.revoke_badge"
+      ? t.target.badge
+      : action.code === "identity.invite_admin"
+        ? t.target.invitation
+        : t.target.account;
+  if (target === null) {
+    // a setting has no target; an account, a badge or an invitation no longer readable is said before the buttons
+  } else if (target.kind === "member_account") {
+    items.push({
+      label,
+      value: t.target.member(
+        messages.roles[target.role],
+        countryName(target.countryCode),
+        formatDate(target.createdAt),
+      ),
+    });
+    if (target.companyName !== null) {
+      items.push({ label: t.target.legalName, value: target.companyName });
+    }
+  } else if (target.kind === "badge") {
+    items.push(
+      {
+        label,
+        value: t.target.badgeLine(
+          messages.verificationQueue.levels[target.level],
+          target.networkCode === null
+            ? null
+            : (messages.verificationQueue.networks[target.networkCode] ??
+                target.networkCode),
+          messages.accountBadges.state[target.badgeState] ?? target.badgeState,
+        ),
+      },
+      {
+        label: t.target.holder,
+        value: t.target.holderLine(
+          messages.roles[target.memberRole],
+          countryName(target.countryCode),
+        ),
+      },
+    );
+    if (target.companyName !== null) {
+      items.push({ label: t.target.legalName, value: target.companyName });
+    }
+  } else if (target.kind === "internal_account") {
+    items.push({
+      label,
+      value: t.target.internal(target.firstName ?? t.unknownPerson),
+    });
+  } else {
+    items.push({
+      label,
+      value: t.target.invited(
+        target.email,
+        messages.roles[target.role],
+        formatDate(target.createdAt),
+      ),
+    });
+  }
+  switch (action.code) {
+    case "identity.grant_role":
+      items.push({ label: t.target.role, value: messages.roles[action.role] });
+      break;
+    case "identity.change_member_role":
+      items.push({ label: t.target.newBrand, value: action.legalName });
+      break;
+    case "privacy.approve_data_request":
+      items.push({
+        label: t.target.request,
+        value: messages.account.dataRequestType[action.requestType],
+      });
+      break;
+    case "leads.change_apollo_setting":
+      items.push({
+        label: t.target.setting,
+        value: apolloSettingWords(action.setting),
+      });
+      break;
+    case "search.change_facet":
+      items.push({
+        label: t.target.facet,
+        value: t.target.facetLine(
+          facetWords(action.facetCode),
+          action.isOpen,
+          action.displayOrder,
+        ),
+      });
+      break;
+    default:
+      break;
+  }
+  return items;
+}
+
+/** E21.3-S04 (E21-Q06): the action, its object, the values, the reason, the comment, the message, the consequences. */
+function ActionProperties({ view }: { view: DualControlViewBody }) {
+  const change = useSettingChange(
+    view.action.code === "search.change_setting" ? view.action.setting : null,
+  );
+  const memberMessage =
+    view.target?.kind === "badge" ? view.target.memberMessage : null;
+  const items: PropertyListItem[] = [
+    // The action alone: its object is the lines that follow (PD1), never said twice.
+    {
+      label: t.action,
+      value: t.actions[view.action.code] ?? view.action.code,
+    },
+    ...objectItems(view),
+    ...(change === null
+      ? []
+      : [
+          { label: t.target.currentSetting, value: change.current },
+          { label: t.target.requestedSetting, value: change.requested },
+        ]),
+    {
+      label: t.reason,
+      value: t.reasons[view.reasonCode] ?? view.reasonCode,
+    },
+    ...(view.reasonNote === null
+      ? []
+      : [{ label: t.note, value: view.reasonNote }]),
+    ...(memberMessage === null
+      ? []
+      : [
+          {
+            label: t.target.memberMessage,
+            value: t.target.quoted(memberMessage),
+          },
+        ]),
+    {
+      label: t.consequencesTitle,
+      value: (
+        <ul className={CONSEQUENCES_CLASSES}>
+          {view.recap.consequences.map((code, index) => (
+            <li key={code}>
+              {index === 0 ? null : (
+                <span aria-hidden="true" className="mr-1">
+                  {t.separator}
+                </span>
+              )}
+              {t.consequences[code] ?? code}
+            </li>
+          ))}
+        </ul>
+      ),
+    },
+  ];
+  const href = recordHrefOf(view.target);
   return (
     <>
-      <Field label={t.target.currentSetting}>
-        {settings === "reading"
-          ? messages.common.loading
-          : (change.current ?? t.target.currentUnknown)}
-      </Field>
-      <Field label={t.target.requestedSetting}>{change.requested}</Field>
+      <PropertyList items={items} className={PROPERTIES_CLASSES} />
+      {/* The frozen sentences of the scope and of the reversibility (RU-30, RUK-T1): said, never reworded. */}
+      <p className="text-sm">{t.scope(view.recap.scope.count)}</p>
+      <p className="text-sm font-semibold">
+        {t.reversible(view.recap.reversible)}
+      </p>
+      {href === null ? null : (
+        <p className="text-sm">
+          <Link href={href} className={LINK_CLASSES}>
+            {t.openAccount}
+          </Link>
+        </p>
+      )}
     </>
   );
 }
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div>
-      <dt className={DT_CLASSES}>{label}</dt>
-      <dd className={DD_CLASSES}>{children}</dd>
-    </div>
-  );
-}
+const LIST_COLUMNS = [
+  { id: "action", label: t.columns.action },
+  { id: "requestedBy", label: t.columns.requestedBy },
+  { id: "expires", label: t.columns.expires },
+  { id: "next", label: t.columns.next },
+];
 
+/** E21.2: the actions awaiting a second administrator (C58), administrators alone (CA63 refuses the others). */
 export function DualControlListScreen() {
   const router = useRouter();
   const names = useTeamNames();
+  const tableRef = useRef<HTMLDivElement>(null);
+  useListKeys(tableRef);
   const [requests, setRequests] = useState<DualControlViewBody[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -301,62 +332,50 @@ export function DualControlListScreen() {
     };
   }, [router]);
 
+  const now = new Date();
   return (
     <>
-      <h1 className={TITLE_CLASSES}>{t.title}</h1>
-      <p className={LEAD_CLASSES}>{t.lead}</p>
+      <PageHeader title={t.title} lead={t.lead} className="-my-4" />
       {error !== null ? (
         <ErrorNotice>{error}</ErrorNotice>
-      ) : requests === null ? (
-        <p role="status" className={HELP_CLASSES}>
-          {messages.common.loading}
-        </p>
-      ) : requests.length === 0 ? (
-        <p className={HELP_CLASSES}>{t.empty}</p>
       ) : (
-        <DenseTableRegion label={t.title}>
-          <table className={TABLE_CLASSES}>
-            <caption className="sr-only">{t.title}</caption>
-            <thead>
-              <tr>
-                {(["action", "requestedBy", "expires", "next"] as const).map(
-                  (column) => (
-                    <th key={column} scope="col" className={TH_CLASSES}>
-                      {t.columns[column]}
-                    </th>
+        <div ref={tableRef}>
+          <DenseTable
+            caption={t.title}
+            state={
+              requests === null
+                ? "loading"
+                : requests.length === 0
+                  ? "empty"
+                  : "ready"
+            }
+            message={<p className={SENTENCE_CLASSES}>{t.empty}</p>}
+            columns={LIST_COLUMNS}
+            rows={(requests ?? []).map((request) => {
+              const phrase = actionPhraseOf(request);
+              return {
+                id: request.id,
+                href: `/double-validation/${request.id}`,
+                linkLabel: phrase,
+                cells: [
+                  <span key="action" className={NAME_CLASSES}>
+                    {phrase}
+                  </span>,
+                  requesterWords(request, names, "cell"),
+                  <span key="expires" className="tabular-nums">
+                    {columnInstant(request.expiresAt, now)}
+                  </span>,
+                  request.next.kind === "confirm_as_peer" ? (
+                    <b key="next">{t.next[request.next.kind]}</b>
+                  ) : (
+                    t.next[request.next.kind]
                   ),
-                )}
-                <th scope="col" className={TH_CLASSES}>
-                  {t.open}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {requests.map((request) => (
-                <tr key={request.id}>
-                  <td className={TD_CLASSES}>
-                    {t.actions[request.action.code] ?? request.action.code}
-                  </td>
-                  <td className={TD_CLASSES}>
-                    {personName(names, request.requestedBy)}
-                  </td>
-                  <td className={`${TD_CLASSES} tabular-nums`}>
-                    {formatDateTime(request.expiresAt)}
-                  </td>
-                  <td className={TD_CLASSES}>{t.next[request.next.kind]}</td>
-                  <td className={TD_CLASSES}>
-                    <Link
-                      href={`/double-validation/${request.id}`}
-                      className={LINK_CLASSES}
-                    >
-                      {t.open}
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </DenseTableRegion>
+                ],
+              };
+            })}
+            LinkComponent={Link}
+          />
+        </div>
       )}
     </>
   );
@@ -388,10 +407,21 @@ function useCountdown(
   return Math.max(0, initial - Math.floor(elapsed / 1_000));
 }
 
+function Column({ children }: { children: ReactNode }) {
+  return (
+    <div data-dual-control="" className={ACTION_COLUMN_CLASSES}>
+      {children}
+    </div>
+  );
+}
+
+/** E21.3: one action, its object, then the gesture apps/api leaves to the reader. */
 export function DualControlScreen({ id }: { id: string }) {
   const router = useRouter();
   const names = useTeamNames();
-  const ids = { justification: useId(), justificationError: useId() };
+  usePageCrumb(t.crumb);
+  const justificationIds = useFieldIds();
+  const countdownId = useId();
   const action = useAction();
   const [loaded, setLoaded] = useState<{
     view: DualControlViewBody;
@@ -432,29 +462,27 @@ export function DualControlScreen({ id }: { id: string }) {
     };
   }, [id, router]);
 
-  if (loadError !== null) {
+  if (loadError !== null || view === null) {
     return (
-      <>
-        <h1 className={TITLE_CLASSES}>{t.requestTitle}</h1>
-        <ErrorNotice>{loadError}</ErrorNotice>
-      </>
-    );
-  }
-  if (view === null) {
-    return (
-      <>
-        <h1 className={TITLE_CLASSES}>{t.requestTitle}</h1>
-        <p role="status" className={HELP_CLASSES}>
-          {messages.common.loading}
-        </p>
-      </>
+      <Column>
+        <PageHeader title={t.requestTitle} className="-my-4" />
+        {loadError !== null ? (
+          <ErrorNotice>{loadError}</ErrorNotice>
+        ) : (
+          <p role="status" className={SENTENCE_CLASSES}>
+            {messages.common.loading}
+          </p>
+        )}
+      </Column>
     );
   }
 
   const current = view;
+  const now = new Date();
   const degraded = view.next.kind === "confirm_degraded";
   const canConfirm =
     view.next.kind === "confirm_as_peer" || (degraded && (left ?? 0) <= 0);
+  const notice = degradedNoticeOf();
 
   function confirm() {
     if (!canConfirm || action.busy) {
@@ -477,6 +505,7 @@ export function DualControlScreen({ id }: { id: string }) {
             .filter(Boolean)
             .join(" "),
         ),
+      confirmRefusalOf,
     );
   }
 
@@ -490,132 +519,117 @@ export function DualControlScreen({ id }: { id: string }) {
     );
   }
 
+  const withdrawal = (
+    <Button
+      variant={view.next.kind === "confirm_as_peer" ? "secondary" : "text"}
+      onClick={cancel}
+    >
+      {withdrawalWords(view.next.kind)}
+    </Button>
+  );
+
   return (
-    <>
-      <Link href="/double-validation" className={LINK_CLASSES}>
-        {t.title}
-      </Link>
-      <h1 className={TITLE_CLASSES}>{t.requestTitle}</h1>
-      <p>
-        {t.requestedBy(
-          personName(names, view.requestedBy),
-          formatDateTime(view.requestedAt),
-          formatDateTime(view.expiresAt),
-        )}
-      </p>
-      <section aria-labelledby="action-title" className={SECTION_CLASSES}>
-        <h2 id="action-title" className={SECTION_TITLE}>
-          {t.actions[view.action.code] ?? view.action.code}
-        </h2>
-        <dl className={DL_CLASSES}>
-          <ActionTarget view={view} />
-          <Field label={t.reason}>
-            {t.reasons[view.reasonCode] ?? view.reasonCode}
-          </Field>
-          {view.reasonNote === null ? null : (
-            <Field label={t.note}>{view.reasonNote}</Field>
-          )}
-        </dl>
-        <p className="font-semibold">{t.consequencesTitle}</p>
-        <ul className="list-disc pl-6 text-sm">
-          {view.recap.consequences.map((code) => (
-            <li key={code}>{t.consequences[code] ?? code}</li>
-          ))}
-        </ul>
-        <p className="text-sm">{t.scope(view.recap.scope.count)}</p>
-        <p className="text-sm font-semibold">
-          {t.reversible(view.recap.reversible)}
-        </p>
-        <p className="text-sm">
-          {view.confirmation === null
-            ? t.states[view.state]
-            : t.confirmedBy(
-                personName(names, view.confirmation.by),
-                formatDateTime(view.confirmation.at),
-              )}
-        </p>
-      </section>
+    <Column>
+      <PageHeader
+        title={t.requestTitle}
+        className="-my-4"
+        meta={
+          <p className={SUMMARY_CLASSES}>
+            <span>
+              {t.requestedByLead}{" "}
+              <b className={SUMMARY_FIGURE_CLASSES}>
+                {requesterWords(view, names, "sentence")}
+              </b>{" "}
+              {t.requestedOn(sentenceInstant(view.requestedAt, now))}
+            </span>
+            <span>{t.expiresOn(sentenceInstant(view.expiresAt, now))}</span>
+          </p>
+        }
+      />
+      {degraded && done === null ? (
+        <Notice tone="warning" title={notice.title}>
+          {notice.rest}
+        </Notice>
+      ) : null}
+      <ActionProperties view={view} />
+      {targetUnreadable(view) ? (
+        <Notice tone="warning" announce={false}>
+          {t.target.unreadable}
+        </Notice>
+      ) : null}
 
       {done !== null ? (
-        <p role="status" className={SUCCESS_CLASSES}>
-          {done}
+        <Notice tone="success">{done}</Notice>
+      ) : view.next.kind === "none" ? (
+        <p className={SENTENCE_CLASSES}>
+          {view.confirmation !== null
+            ? t.confirmedBy(
+                personName(names, view.confirmation.by),
+                sentenceInstant(view.confirmation.at, now),
+              )
+            : view.state === "pending"
+              ? t.noAction
+              : t.states[view.state]}
         </p>
       ) : view.next.kind === "await_peer" ? (
         <>
-          <p className={HELP_CLASSES}>{t.awaitPeer}</p>
-          <ActionFeedback action={action} />
-          <button
-            type="button"
-            onClick={cancel}
-            className={`${SMALL_SECONDARY_CLASSES} self-start`}
-          >
-            {t.refuse}
-          </button>
+          <p className={SENTENCE_CLASSES}>{t.awaitPeer}</p>
+          <ActionFeedback action={action} fieldWidth="xs" />
+          <div className="flex flex-wrap items-center gap-3">{withdrawal}</div>
         </>
-      ) : view.next.kind === "none" ? (
-        <p className={HELP_CLASSES}>{t.noAction}</p>
       ) : (
-        <section aria-labelledby="confirm-title" className={SECTION_CLASSES}>
-          <h2 id="confirm-title" className={SECTION_TITLE}>
-            {t.confirm}
-          </h2>
+        <>
+          <ActionFeedback action={action} fieldWidth="xs" />
           {degraded ? (
             <>
-              <p role="status" className={WARNING_CLASSES}>
-                {t.degraded}
-              </p>
-              <p aria-live="polite" className="font-semibold tabular-nums">
+              <p
+                id={countdownId}
+                aria-live="polite"
+                className="text-sm tabular-nums"
+              >
                 {t.countdown(left ?? 0)}
               </p>
-              <div className={FIELD_CLASSES}>
-                <label
-                  htmlFor={ids.justification}
-                  className={SMALL_LABEL_CLASSES}
-                >
-                  {t.justification(
-                    DEGRADED_JUSTIFICATION_MIN,
-                    DEGRADED_JUSTIFICATION_MAX,
-                  )}
-                </label>
+              <Field
+                ids={justificationIds}
+                kind="single"
+                label={t.justification(
+                  DEGRADED_JUSTIFICATION_MIN,
+                  DEGRADED_JUSTIFICATION_MAX,
+                )}
+              >
                 <textarea
-                  id={ids.justification}
+                  id={justificationIds.control}
                   maxLength={DEGRADED_JUSTIFICATION_MAX}
                   value={justification}
                   aria-invalid={justificationError || undefined}
                   aria-describedby={
-                    justificationError ? ids.justificationError : undefined
+                    justificationError ? justificationIds.error : undefined
                   }
                   onChange={(event) => setJustification(event.target.value)}
-                  className={TEXTAREA_CLASSES}
+                  className={memberTextAreaClasses(justificationError)}
                 />
-              </div>
+              </Field>
               {justificationError ? (
-                <ErrorNotice id={ids.justificationError}>
+                <ErrorNotice id={justificationIds.error}>
                   {t.justificationInvalid(DEGRADED_JUSTIFICATION_MIN)}
                 </ErrorNotice>
               ) : null}
             </>
           ) : null}
-          <ActionFeedback action={action} />
-          <div className="flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={cancel}
-              className={SMALL_SECONDARY_CLASSES}
-            >
-              {t.refuse}
-            </button>
-            <button
-              type="button"
+          <div className="flex flex-wrap items-center gap-3">
+            <Button
               onClick={confirm}
-              aria-disabled={!canConfirm || action.busy || undefined}
-              className={SMALL_PRIMARY_CLASSES}
+              busy={action.busy}
+              busyLabel={messages.common.busy}
+              disabledReason={canConfirm ? undefined : countdownId}
             >
-              {action.busy ? messages.common.busy : t.confirm}
-            </button>
+              {t.confirm}
+            </Button>
+            {withdrawal}
           </div>
-        </section>
+        </>
       )}
-    </>
+      <p className={NOTE_CLASSES}>{t.distinctNote}</p>
+    </Column>
   );
 }

@@ -20,7 +20,8 @@ const SNAPSHOT = JSON.parse(
 // fixed (M 49, J 25, V 10, D 14, P 47, I 7, C 19, Q 9, R 3, H 4), read from tests/fixtures/frozen-keys-ruk.json, never
 // recomputed nor written by a test; a replacement or a birth granted by S is written in the file by its line (fin 194):
 // RUK-03 adds the logged read of a creator (`accountCreator.journaled`, the hat C62 of the creator, B §2), 188;
-// RUK-06 the two sentences of the normal cases (`syncFailures`, E21.1-S10 and S12), 190.
+// RUK-06 the two sentences of the normal cases (`syncFailures`, E21.1-S10 and S12), 190; RUK-07 the note of the
+// distinct screen (`dualControl.distinctNote`, E21.3-S09) and the refusal of a conflict of interest (S2), 192.
 const SNAPSHOT_RUK = JSON.parse(
   readFileSync(
     new URL("./fixtures/frozen-keys-ruk.json", import.meta.url),
@@ -98,8 +99,8 @@ describe("RUJ-T1: the regulatory keys of the backoffice keep their opening value
 });
 
 describe("RUK-T1: the regulatory keys of the RUK screens keep their opening value (RU-30)", () => {
-  it("holds 190 keys, none of them already frozen by RUJ-T1", () => {
-    expect(Object.keys(SNAPSHOT_RUK)).toHaveLength(190);
+  it("holds 192 keys, none of them already frozen by RUJ-T1", () => {
+    expect(Object.keys(SNAPSHOT_RUK)).toHaveLength(192);
     expect(Object.keys(SNAPSHOT_RUK).filter((key) => key in SNAPSHOT)).toEqual(
       [],
     );

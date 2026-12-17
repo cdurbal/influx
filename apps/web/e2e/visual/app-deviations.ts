@@ -22754,6 +22754,10 @@ const BASE_DEVIATIONS: DeviationsByCouple = {
   "E13.1:libre": [],
   "E13.1:vide": [],
   "E13.1:chargement": [],
+  // RUK-07: the actions awaiting a second administrator (E21.2, E21.3), their differences written by cause in app-deviations-ruk.ts.
+  "E21.2:dv-liste": [],
+  "E21.3:dv": [],
+  "E21.3:dv-degrade": [],
   "E08.2:fiche": [
     rug(
       "RUG-E08.2:fiche-D1",

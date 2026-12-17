@@ -17,7 +17,7 @@
 | 05 | 05.md | commit | opus | high | dev-react-node | fait | recherche identifiée sur la maquette ; couverture au geste ; Liée à et Responsable lus au geste ; facettes gardées ; couples E13.1 joués, écarts soumis ; EC 1-4 |
 | 06a | 06a.md | commit | opus | high | dev-react-node | fait | `setting` additif par le `syncStatusOf` déjà appelé, nul hors `configuration_missing` ; ni requête, ni GRANT, ni lecture de plus |
 | 06 | 06.md | commit | sonnet | high | dev-react-node | fait | file à part, échecs et cas normaux jamais additionnés, Inscrits redirige ; une ligne ajoutée à BACKOFFICE_PAGE_MODELS (contracts, hors invariant 3) |
-| 07 | 07.md | commit | opus | high | dev-react-node | à faire | I-4 ; PD1 à PD7, mot de passe et code (B-5) |
+| 07 | 07.md | commit | opus | high | dev-react-node | fait | R au seul 403 de confirm, appels inchangés ; S2 phrase propre, S5 équipe admin seule ; 192 clés ; couples dv-liste, dv, dv-degrade ; EC 1-4 |
 | 08 | 08.md | commit | opus | high | dev-react-node | à faire | I-4 ; invitation d'admin en double validation ; lien une fois |
 | 09 | 09.md | commit | sonnet | high | dev-react-node | à faire | |
 | 10 | 10.md | commit | sonnet | high | dev-react-node | à faire | |

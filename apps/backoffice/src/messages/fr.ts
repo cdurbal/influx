@@ -1575,10 +1575,15 @@ export const messages = {
     error: "Les réglages n’ont pas pu être chargés.",
   },
   dualControl: {
-    title: "Double validation",
+    /** E21.2-S01 (RUK-07): the h1 of the list and the caption of its table. */
+    title: "Actions en attente de validation",
     lead: "Actions en attente d’une seconde validation. Une demande expire au bout de 24 heures : rien n’est alors exécuté.",
     empty: "Aucune action en attente de seconde validation.",
-    open: "Ouvrir",
+    /** E21.3-S01: the last step of the crumb of one action. */
+    crumb: "Une action",
+    /** E21.2-S02, E21.3-S02: the requester when it is the reader (`next` says so, `me` holds no identifier). */
+    you: "Vous",
+    youInSentence: "vous",
     columns: {
       action: "Action",
       requestedBy: "Demandeur",
@@ -1592,12 +1597,16 @@ export const messages = {
       none: "aucun",
     },
     requestTitle: "Action en attente de seconde validation",
-    requestedBy: (name: string, at: string, expires: string) =>
-      `Demandée par ${name} le ${at} · expire le ${expires}`,
+    /** E21.3-S02: « Demandée par {nom} le {date} » then « · expire le {date} », the name in bold. */
+    requestedByLead: "Demandée par",
+    requestedOn: (at: string) => `le ${at}`,
+    expiresOn: (at: string) => `· expire le ${at}`,
     action: "Action",
     reason: "Motif",
     note: "Commentaire",
     consequencesTitle: "Conséquences",
+    /** E21.3-S04: between two consequences of one line, decorative (each is an item of the list). */
+    separator: "·",
     reversible: (value: boolean) =>
       value
         ? "Réversible : oui."
@@ -1699,7 +1708,9 @@ export const messages = {
         `${level}${network === null ? "" : ` · ${network}`} · état : ${state}`,
       holder: "Titulaire",
       holderLine: (role: string, country: string) => `${role} · ${country}`,
-      memberMessage: "Message qui sera envoyé au membre",
+      memberMessage: "Message au membre",
+      /** E21.3-S04: the message the member will receive, quoted. */
+      quoted: (text: string) => `« ${text} »`,
       unreadable:
         "Objet introuvable : il n’existe plus ou n’est plus lisible. Ne confirmez pas sans l’avoir vérifié.",
     },
@@ -1729,6 +1740,14 @@ export const messages = {
       `Écrivez une justification d’au moins ${min} caractères.`,
     confirm: "Confirmer l’action",
     refuse: "Abandonner la demande",
+    /** E21-Q11: the peer refuses, the requester abandons; the same call. */
+    decline: "Refuser la demande",
+    /** E21.3-S09 (RUK-S §1: a frozen birth). */
+    distinctNote:
+      "Écran distinct de la demande, jamais dans le même enchaînement de clics. Le délai de 60 secondes est le seul délai artificiel du backoffice.",
+    /** RUK-S S2: 403 `conflict_of_interest` on the withdrawal of a badge of an account the confirmer holds. */
+    conflictOfInterest:
+      "Ce retrait vise un compte dont vous êtes le responsable : vous ne pouvez pas le confirmer. La tentative a été enregistrée.",
     done: (degraded: boolean) =>
       degraded
         ? "Action confirmée en mode différé et exécutée. La confirmation est enregistrée à votre nom, avec ses deux horodatages."

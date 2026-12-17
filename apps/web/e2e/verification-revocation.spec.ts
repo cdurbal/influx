@@ -148,11 +148,11 @@ test("an agent asks for the withdrawal of a « Compte vérifié » and an admini
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     bo.dualControl.requestTitle,
   );
+  // RUK-07 (E21.3-S04): the action is the line « Action » of the properties, no longer a heading of its own.
   await expect(
-    page.getByRole("heading", {
-      level: 2,
-      name: bo.dualControl.actions["verification.revoke_badge"],
-    }),
+    page
+      .getByRole("definition")
+      .filter({ hasText: bo.dualControl.actions["verification.revoke_badge"] }),
   ).toBeVisible();
   await expect(
     page.getByText(

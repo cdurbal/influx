@@ -360,6 +360,9 @@ const CASES_OF_COUPLE: Readonly<Record<string, string>> = {
   "E21.1:synchro":
     "RUK-T2, E21.1-T01, E21.1-CA02, E21.1-CA03, E21.1-CA04, E21.1-CA05",
   "E21.1:synchro-normaux": "RUK-T2, E21.1-T01, E21.1-CA03",
+  "E21.2:dv-liste": "RUK-T2, RUK-T5, E21.2-T01, E21.3-T04, E21.2-CA01",
+  "E21.3:dv": "RUK-T2, RUK-T5, E21.3-T01, E21.3-T04, E21.3-CA01, E21.3-CA03",
+  "E21.3:dv-degrade": "RUK-T2, RUK-T5, E21.3-T02, E21.3-T04, E21.3-CA02",
   "E05.1:decision":
     "RUJ-T4, E05.1-T01, E05.1-T04, E05.1-CA01, E05.1-CA03, E05.1-CA06, E05.1-CA11, E05.1-CA12, E05.1-CA13, E05.1-CA14, E05.1-CA16",
   "E05.1:modification": "RUJ-T4, E05.1-T01, E05.1-CA06, E05.1-CA10",

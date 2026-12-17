@@ -40,6 +40,11 @@ import {
   syncFailuresPathOf,
   type SyncFailuresState,
 } from "./sync-failures-answers";
+import {
+  dualControlPathOf,
+  showMockupDualControl,
+  type DualControlState,
+} from "./dual-control-answers";
 import { showMockupQueue } from "./queue-answers";
 import {
   recordPathOf,
@@ -888,6 +893,127 @@ function syncFailuresCouple(state: SyncFailuresState): VisualCouple {
 const SYNC_FAILURES_COUPLES: readonly VisualCouple[] = [
   syncFailuresCouple("synchro"),
   syncFailuresCouple("synchro-normaux"),
+];
+
+// RUK-07: the actions awaiting a second administrator, signed in as an admin, their reads answered with the mockup's
+// requests (E21.2 `dv-liste`; E21.3 `dv`, a peer, and `dv-degrade`, the requester alone). E21.3-S05 (the second factor)
+// is drawn only on the 403 of the confirmation (E21-Q07), S08 to S11 after a gesture: no line.
+function dualControlCouple(state: DualControlState): VisualCouple {
+  const windows = [
+    { width: 1024, height: 768 },
+    { width: 1280, height: 800 },
+    { width: 1440, height: 900 },
+  ];
+  const app = {
+    front: "backoffice" as const,
+    path: dualControlPathOf(state),
+    load: { space: "backoffice" as const, options: { role: "admin" as const } },
+    ready: "main h1",
+    prepare: (page: Page) => showMockupDualControl(page, state),
+  };
+  const zones = [{ name: "content", mockup: "main", app: "main" }];
+  if (state === "dv-liste") {
+    const header = 'header.lhead[data-when="dv-liste"]';
+    const section = 'section[data-when="dv-liste"]';
+    return {
+      id: "E21.2:dv-liste",
+      mockup: { file: "proto-bo-admin.html", state },
+      app,
+      windows,
+      structure: { mockup: "main", app: "main" },
+      parts: [
+        { name: "head", mockup: header, app: "main > header" },
+        { name: "table", mockup: `${section} .tbl`, app: "main table" },
+      ],
+      matrix: [
+        { name: "E21.2-S01", mockup: `${header} h1`, app: "main h1" },
+        {
+          name: "E21.2-S02",
+          mockup: `${section} .tbl .id`,
+          app: "main table a[data-entry-link]",
+        },
+      ],
+      zones,
+      masks: [],
+      variables: [/(?<=\/url: ).+/],
+    };
+  }
+  const degraded = state === "dv-degrade";
+  const column = "[data-dual-control]";
+  const props = `.dvp > dl.dvprops[data-when="${state}"]`;
+  return {
+    id: `E21.3:${state}`,
+    mockup: { file: "proto-bo-admin.html", state },
+    app,
+    windows,
+    structure: { mockup: "main", app: "main" },
+    parts: [
+      { name: "title", mockup: ".dvp > h1", app: `${column} h1` },
+      {
+        name: "summary",
+        mockup: `.dvp > p.lsum[data-when="${state}"]`,
+        app: `${column} > header p`,
+      },
+      ...(degraded
+        ? [
+            {
+              name: "notice",
+              mockup: ".dvp > .notice",
+              app: `${column} > [role="status"]`,
+            },
+          ]
+        : []),
+      { name: "properties", mockup: props, app: `${column} > dl` },
+      {
+        name: "gestures",
+        mockup: ".dvp > .actions",
+        app: `${column} > div:has(> button)`,
+      },
+      { name: "note", mockup: ".dvp > p.xs", app: `${column} > p:last-child` },
+    ],
+    matrix: [
+      { name: "E21.3-S01", mockup: ".dvp > h1", app: `${column} h1` },
+      {
+        name: "E21.3-S02",
+        mockup: `.dvp > p.lsum[data-when="${state}"]`,
+        app: `${column} > header p`,
+      },
+      ...(degraded
+        ? [
+            {
+              name: "E21.3-S03",
+              mockup: ".dvp > .notice",
+              app: `${column} > [role="status"]`,
+            },
+            {
+              name: "E21.3-S06",
+              mockup: "#dv-cd",
+              app: `${column} p[aria-live]`,
+            },
+          ]
+        : []),
+      { name: "E21.3-S04", mockup: props, app: `${column} > dl` },
+      {
+        name: "E21.3-S07",
+        mockup: "#dv-ok",
+        app: `${column} > div:has(> button) > button:first-child`,
+      },
+      {
+        name: "E21.3-S09",
+        mockup: ".dvp > p.xs",
+        app: `${column} > p:last-child`,
+      },
+    ],
+    zones,
+    masks: [],
+    variables: [/(?<=\/url: ).+/],
+  };
+}
+
+const DUAL_CONTROL_COUPLES: readonly VisualCouple[] = [
+  dualControlCouple("dv-liste"),
+  dualControlCouple("dv"),
+  dualControlCouple("dv-degrade"),
 ];
 
 /**
@@ -5037,6 +5163,8 @@ export const VISUAL_COUPLES: readonly VisualCouple[] = [
   ...IDENTIFIED_SEARCH_COUPLES,
   // RUK-06: the queue of the synchronisation failures, its failures and its normal cases (E21.1).
   ...SYNC_FAILURES_COUPLES,
+  // RUK-07: the actions awaiting a second administrator, the list and one action, a peer's and alone (E21.2, E21.3).
+  ...DUAL_CONTROL_COUPLES,
 ];
 
 const COUPLE_ID = /^(E\d{2}[a-z]?(?:\.\d)?):([a-z0-9-]+)$/;
