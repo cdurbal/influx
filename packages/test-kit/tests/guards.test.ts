@@ -33,6 +33,7 @@ import {
   PLATFORM_EXPORTS,
   PLATFORM_NETWORK_FILES,
   RELAY_FILES,
+  SOCIAL_OAUTH_CALLBACK_ROUTE_FILE,
 } from "../src/guards.ts";
 
 const TEMP_ROOT = mkdtempSync(path.join(tmpdir(), "influx-test-kit-"));
@@ -256,6 +257,45 @@ describe("relay guard detectors (21 J1-C; packages/web-platform since PL-09)", (
     ]);
   });
 
+  it("allows the social OAuth callback route of web only when declared and enforces content rules (SAB-06)", () => {
+    const withCallback = writeFront("social-oauth-callback", {
+      [HEALTH_ROUTE_FILE]: `import { relay } from "@influx/web-platform/relay";\nexport const GET = relay;\n`,
+      [SOCIAL_OAUTH_CALLBACK_ROUTE_FILE]: `import { relay } from "@influx/web-platform/relay";\nexport const GET = relay;\n`,
+    });
+    expect(
+      findRouteFileViolations(withCallback.front, {
+        healthRoute: true,
+        socialOAuthCallbackRoute: true,
+      }),
+    ).toEqual([]);
+    expect(
+      findRelayImporterViolations(withCallback.front, withCallback.platform, {
+        healthRoute: true,
+        socialOAuthCallbackRoute: true,
+      }),
+    ).toEqual([]);
+    expect(
+      findRouteFileViolations(withCallback.front, { healthRoute: true }),
+    ).toEqual([`unexpected route file: ${SOCIAL_OAUTH_CALLBACK_ROUTE_FILE}`]);
+    expect(
+      findRouteFileViolations(writeFront("no-social-callback").front, {
+        socialOAuthCallbackRoute: true,
+      }),
+    ).toEqual([`missing route file: ${SOCIAL_OAUTH_CALLBACK_ROUTE_FILE}`]);
+
+    const badCallback = writeFront("bad-social-callback", {
+      [SOCIAL_OAUTH_CALLBACK_ROUTE_FILE]: `import postgres from "postgres";\nimport { relay } from "@influx/web-platform/relay";\nconst u = process.env.X;\n`,
+    });
+    expect(
+      findRelayContentViolations(badCallback.front, badCallback.platform, {
+        socialOAuthCallbackRoute: true,
+      }),
+    ).toEqual([
+      `${SOCIAL_OAUTH_CALLBACK_ROUTE_FILE}: imports postgres`,
+      `${SOCIAL_OAUTH_CALLBACK_ROUTE_FILE}: reads process.env`,
+    ]);
+  });
+
   it("detects a data-layer import, a Server Action and an environment read in the relay of the package", () => {
     const { front, platform } = writeFront(
       "bad-content",
@@ -443,6 +483,35 @@ describe("J4S-7: no name or handle in a connected-space path", () => {
       `api/[...path]/[alias]: [alias] (${OPAQUE_PATH_RULE})`,
       `espace/[locale]: [locale] (${OPAQUE_PATH_RULE})`,
     ]);
+  });
+
+  it("allows [network] only at api/social/oauth/[network] in web, never elsewhere or in backoffice (SAB-06)", () => {
+    writeFixture(
+      "j4s7-oauth-ok/api/social/oauth/[network]/callback/route.ts",
+      "export {};\n",
+    );
+    const okRoot = path.join(TEMP_ROOT, "j4s7-oauth-ok");
+    expect(
+      findDynamicSegmentViolations(okRoot, undefined, WEB_STRUCTURAL_SEGMENTS),
+    ).toEqual([]);
+    expect(
+      findDynamicSegmentViolations(
+        okRoot,
+        undefined,
+        BACKOFFICE_STRUCTURAL_SEGMENTS,
+      ),
+    ).toEqual([
+      `api/social/oauth/[network]/callback: [network] (${OPAQUE_PATH_RULE})`,
+    ]);
+
+    writeFixture("j4s7-oauth-bad/[locale]/compte/[network]/page.tsx", page);
+    expect(
+      findDynamicSegmentViolations(
+        path.join(TEMP_ROOT, "j4s7-oauth-bad"),
+        undefined,
+        WEB_STRUCTURAL_SEGMENTS,
+      ),
+    ).toEqual([`[locale]/compte/[network]: [network] (${OPAQUE_PATH_RULE})`]);
   });
 
   it("fails on a missing directory rather than passing on an empty tree", () => {
