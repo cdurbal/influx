@@ -9,8 +9,12 @@
 // block are written by the base (their decisions are not under test); the screens' words are the locale files',
 // never copies. The creators live in ONE audience country that no other file uses (SJ). No amount anywhere.
 // RUC-07 (RUC-T7, folded into the first case for the budget of the line): the results are identified cards and the
-// facets a dialog behind the pill « Filtres » that applies nothing until « Rechercher »; no identity and no violet
-// stands outside the identified view.
+// facets a dialog behind the pill « Filtres » that applies nothing until « Voir les résultats »; no identity and no
+// violet stands outside the identified view.
+// RUK-05 (E13.1-T01, T03, T05; RUK-T4): the screen of the mockup — the count and its context, the notice of a search
+// without a campaign, the pages; the cover of a card read at the gesture alone, once (its read answered here: the
+// journal line is RUD-03's, under test in the base); « Liée à » reads the admitted campaigns at its opening; « Vider le
+// pré-remplissage » keeps the campaign, and its search is journaled with the proposal.
 // Budget 9 s per case.
 import { messages as bo } from "../../backoffice/src/messages/fr";
 import { expectNoAxeViolation } from "./support/axe";
@@ -131,6 +135,36 @@ test("L3G-E1: the marker comes before the names; the identities, the handle as a
   const agent = await seedInternal(page, "agent", "Lou");
   agents.push(agent.accountId);
 
+  // RUK-T4: the cover of the first card is served (the answer is completed here) and read at the gesture alone.
+  const coverId = "3c7a1f20-5b9e-4d4c-8a21-6f0e2b9d4a10";
+  await page.route("**/api/v1/bo/creator-search", async (route) => {
+    const response = await route.fetch();
+    const json = (await response.json()) as {
+      rows: { accountId: string; coverVisual: unknown }[];
+    };
+    for (const row of json.rows) {
+      if (row.accountId === first.accountId) {
+        row.coverVisual = { id: coverId, width: 1, height: 1 };
+      }
+    }
+    await route.fulfill({ response, json });
+  });
+  const coverReads: string[] = [];
+  // a picture of 1 × 1 px, as the route serves the bytes of a visual (base64 in JSON)
+  const webp = "UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA";
+  await page.route(`**/api/v1/bo/creators/*/visuals/${coverId}*`, (route) => {
+    coverReads.push(route.request().url());
+    return route.fulfill({
+      json: {
+        contentType: "image/webp",
+        width: 1,
+        height: 1,
+        byteSize: Buffer.from(webp, "base64").length,
+        data: webp,
+      },
+    });
+  });
+
   await page.goto(`${BACKOFFICE_ORIGIN}/createurs/recherche`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(S.title);
 
@@ -158,6 +192,9 @@ test("L3G-E1: the marker comes before the names; the identities, the handle as a
     });
   const results = page.getByRole("region", { name: S.results.label });
   await expect(results.locator("[data-result-count]")).toBeVisible();
+  // E13.1-S15, S16: no score, and a search without a campaign says the proposal is unavailable.
+  await expect(results).toContainText(S.results.notScore);
+  await expect(results).toContainText(S.origin.none);
   const opener = page
     .getByRole("group", { name: S.criteria.label })
     .getByRole("button", { name: S.facets.pill });
@@ -196,7 +233,7 @@ test("L3G-E1: the marker comes before the names; the identities, the handle as a
   // The results are drawn, and the one navigation is still the shell's (D74): their pages are none.
   await expect(page.getByRole("navigation")).toHaveCount(1);
 
-  // The identities: the name and the alias, the handle as a link that opens outside INFLUXX.
+  // The identities: the name and the alias, the handle as a link that opens outside INFLUXX (E13.1-S20).
   const row = results.locator(`[data-creator-row="${first.alias}"]`);
   await expect(row).toContainText(`Camille Seed ${tag}`);
   await expect(row).toContainText(first.alias);
@@ -204,8 +241,9 @@ test("L3G-E1: the marker comes before the names; the identities, the handle as a
   await expect(handle).toHaveAttribute("href", first.profileUrl);
   await expect(handle).toHaveAttribute("target", "_blank");
   await expect(handle).toHaveAttribute("rel", /noopener/);
-  await expect(handle).toContainText(S.row.opensOutside);
-  await expect(row).toContainText(S.row.why("").split(" :")[0] ?? "");
+  await expect(handle).toContainText(S.row.opensOutside("Instagram"));
+  await expect(row).toContainText(S.row.brandSees);
+  await expect(row).toContainText(S.row.exactValues);
   // The exact figures are folded, then read.
   const exact = row.locator("details");
   await expect(exact).not.toHaveAttribute("open", "");
@@ -222,6 +260,19 @@ test("L3G-E1: the marker comes before the names; the identities, the handle as a
       .getByRole("link", { name: `${name} ${S.row.loggedRead}` }),
   ).toHaveAttribute("href", `/inscrits/${first.accountId}`);
   await expect(results.locator("img")).toHaveCount(0);
+  // E13.1-CA11: the pages, said with their count (one page here).
+  await expect(
+    results.getByRole("group", { name: S.results.pages }),
+  ).toContainText(S.results.page(1, 1));
+
+  // RUK-T4, RU-42: no cover is read by a search; « Voir le visuel » reads it once, a second press reads nothing.
+  expect(coverReads).toEqual([]);
+  const cover = row.getByRole("button", { name: S.row.cover.name(name) });
+  await cover.click();
+  await expect(row.locator("img")).toHaveCount(1);
+  expect(coverReads).toHaveLength(1);
+  expect(coverReads[0]).toContain("context=identified_search");
+  await expect(cover).toHaveCount(0);
 
   // Taken out of the identified view, the document, its title and its address hold no identity and no violet.
   const outside = await page.evaluate(
@@ -328,10 +379,12 @@ test("L3G-E1: a profile not published is labelled in words and a pair blocked wi
   await expect(draftRow).toContainText(`${S.unpublished} · ${S.states.draft}`);
   await expect(draftRow).not.toContainText(S.row.blockedPhrase);
 
-  // The pair blocked stays in the list, flagged, with its sentence and nothing else.
+  // The pair blocked stays in the list with its sentence and nothing else: neither what the brand sees nor the exact
+  // values (E13.1-CA10).
   const blockedRow = results.locator(`[data-creator-row="${blocked.alias}"]`);
-  await expect(blockedRow).toContainText(S.row.blockedState);
   await expect(blockedRow).toContainText(S.row.blockedPhrase);
+  await expect(blockedRow).not.toContainText(S.row.brandSees);
+  await expect(blockedRow).not.toContainText(S.row.exactValues);
   const screen = await page.locator("main").innerText();
   expect(screen).not.toContain(motive);
   expect(screen).not.toContain(author);
@@ -365,10 +418,15 @@ test("L3G-E1: the compatible creators of a campaign open the search with the fac
     `${BACKOFFICE_ORIGIN}/createurs/recherche?campagne=${campaign.campaignId}`,
   );
 
-  // The facets are those of the brief, named after the campaign; the results are the creators that match all.
+  // The facets are those of the brief, the campaign named by « Liée à »; the results are the creators that match all.
+  const linked = page.getByRole("button", {
+    name: S.linked.name(campaign.title),
+  });
   await expect(page.locator("[data-prefill-line]")).toContainText(
-    S.origin.prefilled(campaign.title),
+    campaign.title,
   );
+  await expect(linked).toBeVisible();
+  await expect(page.getByText(S.origin.none)).toHaveCount(0);
   const chips = page.getByRole("group", { name: S.criteria.label });
   await expect(chips).toContainText(S.criteria.topic("Beauté"));
   await expect(chips).toContainText(S.criteria.networks("Instagram"));
@@ -410,6 +468,42 @@ test("L3G-E1: the compatible creators of a campaign open the search with the fac
   expect(journal[0]?.filters).toEqual(journal[0]?.proposed);
   expect(Object.keys(journal[1]?.filters ?? {})).not.toContain("F8");
   expect(Object.keys(journal[1]?.filters ?? {})).toContain("F1");
+
+  // « Liée à » reads the admitted campaigns at its opening, once, and names this one among them (E13.1-S12).
+  let linkableReads = 0;
+  page.on("request", (request) => {
+    if (request.url().includes("/v1/bo/campaigns/linkable/search")) {
+      linkableReads += 1;
+    }
+  });
+  await linked.click();
+  const panel = page.getByRole("group", { name: S.linked.panel });
+  await expect(
+    panel.getByRole("button", { name: new RegExp(campaign.title) }),
+  ).toBeVisible();
+  expect(linkableReads).toBe(1);
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(linked).toBeFocused();
+
+  // « Vider le pré-remplissage »: the facets go, the campaign stays linked, the search names the proposal (E13-Q08).
+  await page.getByRole("button", { name: S.origin.clear }).click();
+  await expect(page.getByRole("button", { name: S.origin.clear })).toHaveCount(
+    0,
+  );
+  await expect(linked).toBeVisible();
+  await expect(page.getByText(S.origin.none)).toHaveCount(0);
+  await expect(results.locator("[data-result-count]")).toBeFocused();
+  const cleared = await withSql(
+    (sql) => sql<
+      { filters: Record<string, unknown>; prefill: string | null }[]
+    >`
+      select q.filters, q.prefill_id::text as prefill from search.search_queries q
+       where q.account_id = ${agent.accountId}
+       order by q.created_at desc, q.id desc limit 1`,
+  );
+  expect(cleared[0]?.filters).toEqual({});
+  expect(cleared[0]?.prefill).not.toBeNull();
   await expectNoAxeViolation(page, "identified search prefilled, 1 440", {
     wcag22: true,
   });

@@ -170,7 +170,6 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
       "ClaimedEntryFrame.tsx",
       "DualControlScreens.tsx",
       "HealthScreen.tsx",
-      "IdentifiedSearchScreen.tsx",
       "InternalAccountsScreen.tsx",
       "MemberInvitationsScreen.tsx",
       "RegistrySourcesScreen.tsx",

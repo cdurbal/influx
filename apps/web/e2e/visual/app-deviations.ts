@@ -22747,6 +22747,11 @@ const BASE_DEVIATIONS: DeviationsByCouple = {
   "E17.1:pause": [],
   "E17.1:close": [],
   "E17.1:corriger": [],
+  // RUK-05: the identified creator search (E13.1), its differences written by cause in app-deviations-ruk.ts.
+  "E13.1:prerempli": [],
+  "E13.1:libre": [],
+  "E13.1:vide": [],
+  "E13.1:chargement": [],
   "E08.2:fiche": [
     rug(
       "RUG-E08.2:fiche-D1",

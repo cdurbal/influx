@@ -5224,7 +5224,7 @@ export const messages = {
    * tariff exists in it (D48, D78); no sentence tells a motive or an author of a block (RG71).
    */
   identifiedSearch: {
-    title: "Recherche de créateurs",
+    title: "Créateurs",
     frame: {
       label: "Vue identifiée",
       mark: "VUE IDENTIFIÉE",
@@ -5233,17 +5233,31 @@ export const messages = {
         "La marque ne voit rien de tout cela. Vos recherches et consultations sont journalisées.",
     },
     origin: {
-      prefilled: (title: string) => `Pré-rempli depuis « ${title} »`,
       clear: "Vider le pré-remplissage",
-      cleared: (title: string) =>
-        `Pré-remplissage vidé. Campagne liée : « ${title} »`,
-      none: "Aucune campagne sélectionnée — la proposition sera indisponible.",
-      choose: "Trouver une campagne par sa marque",
+      cleared: "Pré-remplissage vidé. La campagne reste liée.",
+      none: "Aucune campagne sélectionnée : la proposition sera indisponible. Choisissez une campagne dans « Liée à ».",
       loading: "Lecture du brief de la campagne…",
       unknown:
         "Cette campagne n’existe pas ou n’est pas encore admise à la recherche : la recherche est libre.",
       failed:
         "Le brief de la campagne n’a pas pu être lu : la recherche est libre. Rien n’a été journalisé.",
+    },
+    /** RUK-05 (E13.1-S12; RUD-04 E13-Q02): the campaign the search is linked to, chosen among the admitted ones. */
+    linked: {
+      label: "Liée à",
+      name: (value: string) => `Recherche liée à : ${value}`,
+      none: "aucune campagne",
+      panel: "Campagnes admises à la recherche",
+      brand: "Marque",
+      search: "Chercher",
+      loading: "Lecture des campagnes…",
+      failed: "Les campagnes n’ont pas pu être lues : réessayez.",
+      empty: "Aucune campagne admise ne correspond.",
+      more: "Campagnes suivantes",
+      close: "Fermer",
+      option: (title: string, brand: string) => `${title} · ${brand}`,
+      untitled: "Campagne sans titre",
+      unnamed: "Marque sans nom",
     },
     facets: {
       title: "Facettes",
@@ -5251,23 +5265,37 @@ export const messages = {
       activeCount: (count: number) =>
         count === 1 ? "1 filtre actif" : `${count} filtres actifs`,
       close: "Fermer",
-      shared: "Facettes de la marque",
-      internal: "Facettes internes",
-      submit: "Rechercher",
-      reset: "Réinitialiser",
+      shared:
+        "Les mêmes filtres que la marque, aux mêmes tranches, puis les filtres internes.",
+      internal: "Filtres internes · jamais côté marque",
+      internalBar: "Internes",
+      submit: "Voir les résultats",
+      reset: "Tout effacer",
       all: "Toutes",
+      allMasculine: "Tous",
       topic: "Thématique",
       networks: "Réseaux",
       audienceBands: "Tranche d’audience",
-      audienceCountry: "Pays de l’audience",
+      audienceCountry: "Pays d’audience",
       shareBands: "Part du pays",
-      languages: "Langue",
+      languages: "Langues de publication",
       formats: "Formats",
       badges: "Badges",
       declaredStatus: "Statut déclaré",
       profileState: "État du profil",
+      profileStatePill: (values: string | null) =>
+        `État du profil : ${values ?? "tous"}`,
+      owner: "Responsable",
+      ownerPill: (values: string | null) => `Responsable : ${values ?? "tous"}`,
+      ownerUnknown: "un agent",
+      ownerLoading: "Lecture de l’équipe…",
+      ownerFailed: "La liste de l’équipe n’a pas pu être lue.",
       residence: "Pays de résidence",
-      refusedSectors: "Secteurs refusés (au moins un)",
+      refusedSectors: "Secteurs refusés par le créateur",
+      refusedSectorsHelp:
+        "Pour comprendre pourquoi un profil n’apparaît pas. Jamais exposé à une marque.",
+      later:
+        "Plus tard : dernier contact INFLUXX, charge en cours, déjà proposé à cette campagne, jamais proposé, taux de réponse.",
       note: "Les facettes s’appliquent ensemble ; chaque recherche est journalisée.",
     },
     badges: {
@@ -5277,7 +5305,7 @@ export const messages = {
     badgeToRefresh: "à renouveler",
     declaredStatuses: {
       individual: "Particulier",
-      business: "Entreprise",
+      business: "Professionnel",
     } as Readonly<Record<string, string>>,
     /** J5 (L3G-fix-1): the reference lists in words; a code the table does not know falls back on `humanCode`. */
     topics: {
@@ -5357,7 +5385,7 @@ export const messages = {
     states: {
       published: "Publié",
       draft: "Brouillon",
-      pending_review: "En attente de validation",
+      pending_review: "En attente",
       rejected: "Refusé",
       suspended: "Suspendu",
     } as Readonly<Record<string, string>>,
@@ -5365,7 +5393,7 @@ export const messages = {
     audienceBands: {
       nano: "Nano (jusqu’à 9 999)",
       micro: "Micro (10 000 à 49 999)",
-      mid: "Moyenne (50 000 à 499 999)",
+      mid: "Intermédiaire (50 000 à 499 999)",
       macro: "Macro (500 000 à 999 999)",
       mega: "Méga (1 000 000 et plus)",
     } as Readonly<Record<string, string>>,
@@ -5375,12 +5403,12 @@ export const messages = {
       lt_50: "moins de 50 %",
     } as Readonly<Record<string, string>>,
     sorts: {
-      default: "pertinence",
-      audience: "audience",
-      verified_first: "vérifiés d’abord",
-      new_profiles: "profils récents",
+      default: "Pertinence",
+      audience: "Audience",
+      verified_first: "Vérifiés d’abord",
+      new_profiles: "Nouveaux profils",
     } as Readonly<Record<string, string>>,
-    sortLabel: "Trier par",
+    sortLabel: "Tri",
     results: {
       label: "Résultats de la recherche",
       pages: "Pagination des résultats",
@@ -5388,38 +5416,56 @@ export const messages = {
         total === 1
           ? "1 créateur"
           : `${total.toLocaleString("fr-FR")} créateurs`,
-      sortedBy: (sort: string) => `· trié par ${sort}`,
+      matching: (total: number) =>
+        total === 1
+          ? "1 créateur correspond à votre recherche"
+          : `${total.toLocaleString("fr-FR")} créateurs correspondent à votre recherche`,
+      none: "Aucun créateur",
+      notScore: "Ce n’est pas un score",
       exactNote:
         "Compte exact : aucun seuil de confidentialité en vue identifiée.",
       loading: "Recherche en cours…",
-      page: (page: number) => `Page ${page}`,
+      page: (page: number, pages: number) =>
+        `Page ${page} sur ${pages} · 20 par page`,
       previous: "Page précédente",
       next: "Page suivante",
       capReached:
         "Le plafond de pages est atteint : affinez la recherche pour voir les autres créateurs.",
       noSelection:
-        "Aucune sélection ici : la sélection multiple n’est pas encore disponible.",
+        "Ni export ni sélection pour l’instant : la proposition à une campagne arrive avec la mise en relation.",
     },
     row: {
       unnamed: "Nom non renseigné",
       loggedRead: "(lecture enregistrée)",
-      ownedBy: (name: string) => `Responsable : ${name}`,
-      opensOutside: "(ouvre hors d’INFLUXX)",
+      opensOutside: (network: string) => `(ouvre ${network} hors INFLUXX)`,
+      unpublishedLead: "Non publié · ",
+      ownerLine: (owner: string) => `· ${owner}`,
+      networkLead: (network: string) => `${network} `,
       noHandle: "Pseudo non renseigné",
-      noBadge: "Aucun badge",
-      noOwner: "Sans responsable",
-      blockedState: "Blocage",
+      noOwner: "sans responsable",
       blockedPhrase: "Vous ne pouvez pas proposer ce créateur à cette marque.",
-      audienceLine: (followers: string, country: string | null) =>
-        country === null
-          ? `${followers} abonnés`
-          : `${followers} abonnés · ${country}`,
+      followers: (count: string) => `${count} abonnés`,
+      followersWord: "abonnés",
       noAudience: "Audience non renseignée",
       networkBadge: (network: string, badge: string) => `${network} : ${badge}`,
-      why: (words: string) => `Proposé parce que : ${words}.`,
+      brandSees: "Ce que voit la marque",
+      brandUnpublished: "profil non publié : la marque ne le voit pas",
+      brandSuspended: "profil suspendu : la marque ne le voit pas",
       whyNone: "aucune raison à afficher pour cette recherche",
-      reasonsJoin: " · ",
+      reasonsJoin: " ; ",
       exactValues: "Valeurs exactes",
+      seeAll: "Tout voir",
+      networks: "Réseaux",
+      cover: {
+        show: "Voir le visuel",
+        name: (name: string) =>
+          `Voir le visuel de ${name}, lecture enregistrée`,
+        loading: "Lecture du visuel…",
+        failed: "Visuel indisponible.",
+        retry: "Réessayer",
+        retryName: (name: string) => `Réessayer le visuel de ${name}`,
+        alt: (name: string) => `Visuel du portfolio de ${name}`,
+      },
       residence: (place: string) => `Résidence : ${place}`,
       city: (city: string) => `Ville : ${city}`,
       declared: (status: string) => `Statut déclaré : ${status}`,
@@ -5431,7 +5477,6 @@ export const messages = {
         parts: readonly string[],
       ) => `${network}${primary ? " (principal)" : ""} — ${parts.join(" · ")}`,
       noFigures: "aucun chiffre",
-      followers: (count: string) => `${count} abonnés`,
       posts: (count: string) => `${count} publications sur 30 jours`,
       comments: (count: string) => `${count} commentaires en moyenne`,
       engagement: (rate: string) => `engagement ${rate}`,
@@ -5473,29 +5518,28 @@ export const messages = {
       declared_full: "chiffres déclarés, non vérifiés",
     } as Readonly<Record<string, string>>,
     criteria: {
-      label: "Facettes appliquées",
-      remove: (label: string) => `Retirer la facette ${label}`,
+      label: "Critères de recherche",
+      remove: (label: string) => `Retirer le critère : ${label}`,
       removeShort: "Retirer",
       share: (band: string) => `Part du pays : ${band}`,
       topic: (value: string) => `Thématique : ${value}`,
-      networks: (value: string) => `Réseau : ${value}`,
-      audienceBands: (value: string) => `Audience : ${value}`,
-      audienceCountry: (value: string) => `Pays de l’audience : ${value}`,
+      networks: (value: string) => `Réseaux : ${value}`,
+      audienceBands: (value: string) => `Tranche d’audience : ${value}`,
+      audienceCountry: (value: string) => `Pays d’audience : ${value}`,
       languages: (value: string) => `Langue : ${value}`,
-      formats: (value: string) => `Format : ${value}`,
-      badges: (value: string) => `Badge : ${value}`,
+      formats: (value: string) => `Formats : ${value}`,
+      badges: (value: string) => `Badges : ${value}`,
       declaredStatus: (value: string) => `Statut déclaré : ${value}`,
-      profileState: (value: string) => `État : ${value}`,
-      residence: (value: string) => `Résidence : ${value}`,
-      refusedSectors: (value: string) => `Refuse : ${value}`,
+      profileState: (value: string) => `État du profil : ${value}`,
+      residence: (value: string) => `Pays de résidence : ${value}`,
+      refusedSectors: (value: string) => `Secteurs refusés : ${value}`,
     },
     empty: {
       title: "Aucun créateur ne correspond.",
-      lead: "Les facettes les plus restrictives, à retirer une par une :",
+      lead: "Les trois critères les plus restrictifs :",
       none: "Aucune facette n’est appliquée : aucun créateur n’est encore cherchable.",
       removeApplied:
         "Retirez une des facettes appliquées ci-dessus pour élargir la recherche.",
-      removeFacet: (label: string) => `${label} · Retirer`,
     },
     failures: {
       unavailable: "La recherche est indisponible.",
@@ -5513,6 +5557,10 @@ export const messages = {
       setting:
         "Un réglage de la recherche manque : prévenez un administrateur.",
       retry: "Relancer la recherche",
+    },
+    keys: {
+      move: "Carte suivante, précédente",
+      open: "Ouvrir la fiche",
     },
     compatible: {
       title: "Créateurs compatibles",

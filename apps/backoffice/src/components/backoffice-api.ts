@@ -147,11 +147,16 @@ import {
   type RejectCampaignEntryResponse,
 } from "@influx/contracts/campaign-review";
 import {
+  backofficeAgentsResponseSchema,
   campaignPrefillResponseSchema,
   identifiedCreatorSearchResponseSchema,
+  linkableCampaignsResponseSchema,
+  type BackofficeAgentsResponse,
   type CampaignPrefillResponse,
   type IdentifiedCreatorSearchBody,
   type IdentifiedCreatorSearchResponse,
+  type LinkableCampaignsResponse,
+  type LinkableCampaignsSearchBody,
 } from "@influx/contracts/identified-creator-search";
 import {
   searchSettingsResponseSchema,
@@ -1625,6 +1630,26 @@ export function readCampaignPrefill(
     `${CAMPAIGNS}/${idSegment(campaignId)}/creator-prefill`,
     campaignPrefillResponseSchema,
   );
+}
+
+/**
+ * The campaigns « Liée à » may name (RUD-04, E13-Q02): admitted ones, by the trading name of their brand, by cursor.
+ * Read at the opening of « Liée à » and per search sent, never at a keystroke (jalons/ruk/modele-archi.md §4).
+ */
+export function searchLinkableCampaigns(
+  body: LinkableCampaignsSearchBody,
+): Promise<RelayResult<LinkableCampaignsResponse>> {
+  return callRelay(
+    "POST",
+    `${CAMPAIGNS}/linkable/search`,
+    linkableCampaignsResponseSchema,
+    body,
+  );
+}
+
+/** The first names of the team, for the filter « Responsable » (G8, RUD-04 E13-Q03): read once, kept by the screen. */
+export function readAgents(): Promise<RelayResult<BackofficeAgentsResponse>> {
+  return callRelay("GET", "/v1/bo/agents", backofficeAgentsResponseSchema);
 }
 
 // --- Queue 9, the requests for a selection by the team (10 RG61; 15 C1 to C3, AL23; 17b I13; l3g/modele.md §5, §8; L3G-13) ---

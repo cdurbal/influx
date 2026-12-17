@@ -1219,7 +1219,7 @@ describe("RUC-07: no identity outside the identified view", () => {
     expect(
       sources
         .filter(({ source }) =>
-          /import \{[^}]*\browViewOf\b[^}]*\} from "\.\/identified-search-view"/.test(
+          /import \{[^}]*\bcardViewOf\b[^}]*\} from "\.\/identified-search-view"/.test(
             source,
           ),
         )

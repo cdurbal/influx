@@ -19,9 +19,35 @@ const LIST_KEYS = {
   ],
 } as const;
 
+/**
+ * What a list that is not a table says of its keys and where its entries are: the cards of the identified search
+ * (E13-Q10) move « de carte en carte » between the links of their names.
+ */
+export type ListKeysOptions = {
+  /** The links the keys move between; `a[data-entry-link]` by default. */
+  selector?: string;
+  /** What ‹j› and ‹k›, then ‹Entrée›, do there, as the shell's dialog writes it. */
+  move?: string;
+  open?: string;
+};
+
 /** `container` holds the table: its links `a[data-entry-link]` are the rows the keys move between. */
-export function useListKeys(container: RefObject<HTMLElement | null>): void {
-  useScreenKeys(LIST_KEYS);
+export function useListKeys(
+  container: RefObject<HTMLElement | null>,
+  options: ListKeysOptions = {},
+): void {
+  const { selector = "a[data-entry-link]", move, open } = options;
+  useScreenKeys(
+    move === undefined && open === undefined
+      ? LIST_KEYS
+      : {
+          rows: [
+            [["j", "k"], move ?? t.keyRows.move],
+            [["Entrée"], open ?? t.keyRows.open],
+            [["?"], t.keyRows.help],
+          ],
+        },
+  );
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       const target = event.target instanceof HTMLElement ? event.target : null;
@@ -46,9 +72,8 @@ export function useListKeys(container: RefObject<HTMLElement | null>): void {
       }
       event.preventDefault();
       const anchors = [
-        ...(container.current?.querySelectorAll<HTMLAnchorElement>(
-          "a[data-entry-link]",
-        ) ?? []),
+        ...(container.current?.querySelectorAll<HTMLAnchorElement>(selector) ??
+          []),
       ];
       const at = anchors.findIndex(
         (anchor) => anchor === document.activeElement,
@@ -57,5 +82,5 @@ export function useListKeys(container: RefObject<HTMLElement | null>): void {
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [container]);
+  }, [container, selector]);
 }

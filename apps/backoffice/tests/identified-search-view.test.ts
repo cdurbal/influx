@@ -23,29 +23,37 @@ import {
   subEntriesOf,
 } from "../src/components/bo-nav";
 import {
+  appliedCountOf,
   BADGE_CODES,
   bodyOf,
   campaignOfAddress,
+  cardViewOf,
   compatibleHref,
+  countWords,
   criteriaOf,
   emptyHintOf,
+  facetCriteriaOf,
   failureWords,
   FORMAT_CODES,
   filtersOfPrefill,
   FIRST_QUERY,
   isCompatibleOffered,
-  prefillLineOf,
+  linkableWords,
+  ownerPillOf,
+  pageCountOf,
+  profileStatePillOf,
   SECTOR_CODES,
   TOPIC_CODES,
   topicWords,
   formatWords,
   sectorWords,
   LIST_FACETS,
-  rowViewOf,
   safeProfileUrl,
   toggledFilters,
+  wideningCriteriaOf,
   wideningOf,
   withCountry,
+  withOwner,
   withShareBand,
   withoutCriterion,
   withTopic,
@@ -191,11 +199,11 @@ describe("L3G-T12: the filters a click changes and the chips that take one away 
     ]);
     expect(criteria.map((criterion) => criterion.text)).toEqual([
       "Thématique : Beauté",
-      "Pays de l’audience : France",
+      "Pays d’audience : France",
       "Part du pays : 80 % et plus",
-      "Réseau : Instagram",
-      "Réseau : TikTok",
-      "État : Brouillon",
+      "Réseaux : Instagram",
+      "Réseaux : TikTok",
+      "État du profil : Brouillon",
     ]);
     const byId = (id: string) => {
       const found = criteria.find((criterion) => criterion.id === id);
@@ -290,21 +298,31 @@ describe("L3G-T12: what a search sends (RG73, RG76, CA56)", () => {
 });
 
 describe("L3G-T12: a row in words (RG71, RG77, D46, D78)", () => {
-  it("words the identity on two lines, the exact figures folded, the handle as a link for an https address only", () => {
-    const view = rowViewOf(rowOf());
+  it("E13.1-CA06, CA07: words the identity, the alias of line 2, the exact figures whole, the handle as a link for an https address only", () => {
+    const view = cardViewOf(rowOf());
     expect(view.legalName).toBe("Camille Durand");
     expect(view.alias).toBe("Créateur-4F2A");
-    expect(view.handles).toEqual([
-      {
-        network: "Instagram",
-        text: "@camille.d",
-        href: "https://www.instagram.com/camille.d",
-      },
-    ]);
+    expect(view.mainHandle).toEqual({
+      network: "Instagram",
+      text: "@camille.d",
+      href: "https://www.instagram.com/camille.d",
+    });
     expect(view.state).toBe("Publié");
+    expect(view.stateTone).toBe("published");
     expect(view.unpublished).toBe(false);
     expect(view.badges).toEqual(["Instagram : Audience vérifiée"]);
-    expect(view.why).toBe("thématique Beauté");
+    expect(view.verified).toBe("Instagram : Audience vérifiée");
+    expect(view.photoBadge).toEqual({
+      label: "Audience vérifiée",
+      tone: "light",
+    });
+    expect(view.brandSees).toBe("thématique Beauté");
+    expect(view.tags).toBe("Beauté · France");
+    expect(view.audience).toEqual({
+      network: "Instagram",
+      followers: new Intl.NumberFormat("fr-FR").format(84210),
+      place: "France 62 %",
+    });
     const exact = view.exact.join("\n");
     expect(exact).toMatch(/84\s210 abonnés/);
     expect(exact).toContain("12 publications sur 30 jours");
@@ -313,27 +331,36 @@ describe("L3G-T12: a row in words (RG71, RG77, D46, D78)", () => {
     expect(exact).toContain("mesuré le 12/11/2026");
     expect(exact).toContain("chiffres déclarés");
     expect(exact).toContain("Ville : Lyon");
+    expect(view.exactLine).toBe(view.exact.join(" ; "));
     expect(safeProfileUrl("javascript:alert(1)")).toBeNull();
     expect(safeProfileUrl("http://instagram.com/a")).toBeNull();
     expect(safeProfileUrl("not a url")).toBeNull();
     expect(safeProfileUrl(null)).toBeNull();
-    const unsafe = rowViewOf(
+    const unsafe = cardViewOf(
       rowOf({
         networks: [
           { ...rowOf().networks[0]!, profileUrl: "javascript:alert(1)" },
         ],
       }),
     );
-    expect(unsafe.handles[0]?.href).toBeNull();
-    expect(unsafe.handles[0]?.text).toBe("@camille.d");
+    expect(unsafe.mainHandle?.href).toBeNull();
+    expect(unsafe.mainHandle?.text).toBe("@camille.d");
   });
 
-  it("labels a profile not published in words and tells a block as a boolean and one sentence, never a motive nor an author", () => {
-    const draft = rowViewOf(rowOf({ status: "draft" }));
+  it("E13.1-CA07, CA10: labels a profile not published in words and tells a block as a boolean and one sentence, never a motive nor an author", () => {
+    const draft = cardViewOf(rowOf({ status: "draft" }));
     expect(draft.unpublished).toBe(true);
     expect(draft.state).toBe("Brouillon");
-    const suspended = rowViewOf(rowOf({ status: "suspended", blocked: true }));
+    expect(draft.stateTone).toBe("warning");
+    expect(draft.photoBadge).toEqual({ label: "Brouillon", tone: "warning" });
+    expect(draft.brandSees).toBe(t.row.brandUnpublished);
+    expect(cardViewOf(rowOf({ status: "pending_review" })).state).toBe(
+      "En attente",
+    );
+    const suspended = cardViewOf(rowOf({ status: "suspended", blocked: true }));
     expect(suspended.state).toBe("Suspendu");
+    expect(suspended.stateTone).toBe("error");
+    expect(suspended.brandSees).toBe(t.row.brandSuspended);
     expect(suspended.blocked).toBe(true);
     expect(t.row.blockedPhrase).toBe(
       "Vous ne pouvez pas proposer ce créateur à cette marque.",
@@ -343,7 +370,7 @@ describe("L3G-T12: a row in words (RG71, RG77, D46, D78)", () => {
       expect(said, word).not.toContain(word);
     }
     // a badge to renew says so; a creator without a name or an agent says that, never an empty cell
-    const renew = rowViewOf(
+    const renew = cardViewOf(
       rowOf({
         legalName: null,
         networks: [
@@ -355,17 +382,134 @@ describe("L3G-T12: a row in words (RG71, RG77, D46, D78)", () => {
       }),
     );
     expect(renew.badges).toEqual(["Instagram : Compte vérifié (à renouveler)"]);
+    expect(renew.photoBadge).toBeNull();
     expect(renew.legalName).toBe(t.row.unnamed);
     expect(renew.owner).toBe(t.row.noOwner);
+    const toRenew = cardViewOf(
+      rowOf({
+        networks: [
+          {
+            ...rowOf().networks[0]!,
+            badge: { level: "audience_verified", state: "to_refresh" },
+          },
+        ],
+      }),
+    );
+    expect(toRenew.photoBadge?.label).toBe("Audience vérifiée · à renouveler");
   });
 
-  it("shows no amount, rate, tariff, price nor net anywhere on the screen's words or on a worded row", () => {
+  it("RU-42, EC-RUK-B-1: holds the cover of a published storefront for the gesture alone, none for a blocked pair", () => {
+    const cover = {
+      id: "3c7a1f20-5b9e-4d4c-8a21-6f0e2b9d4a10",
+      width: 1200,
+      height: 900,
+    };
+    expect(cardViewOf(rowOf({ coverVisual: cover })).cover).toBe(cover.id);
+    expect(
+      cardViewOf(rowOf({ coverVisual: cover, blocked: true })).cover,
+    ).toBeNull();
+    expect(cardViewOf(rowOf()).cover).toBeNull();
+    expect(
+      cardViewOf(
+        rowOf({
+          headline: "Mode durable",
+          topics: { primary: "fashion", secondary: ["travel"] },
+        }),
+      ),
+    ).toMatchObject({
+      headline: "Mode durable",
+      tags: "Mode · Voyage · France",
+    });
+  });
+
+  it("shows no amount, rate, tariff, price nor net anywhere on the screen's words or on a worded card", () => {
     const words = JSON.stringify([
       messages.identifiedSearch,
-      rowViewOf(rowOf()),
+      cardViewOf(rowOf()),
     ]);
     expect(words).not.toMatch(/€|\b(?:EUR|USD)\b/);
     expect(words).not.toMatch(/tarif|prix|budget|commission|net créateur/i);
+  });
+});
+
+describe("RUK-05: the bar, the head and the pages of the mockup (E13.1)", () => {
+  it("E13.1-CA02: one chip per facet applied, its values joined, the share bands their own; G2 and G8 summed up after « Internes »", () => {
+    const filters = {
+      F1: "beauty",
+      F3: ["instagram", "tiktok"],
+      F6: { country: "FR" as const, shareBands: ["ge_80" as const] },
+      G2: ["draft"] as ("draft" | "published")[],
+      G9: { country: "BE" as const },
+    };
+    const chips = facetCriteriaOf(filters);
+    expect(chips.map((chip) => chip.text)).toEqual([
+      "Thématique : Beauté",
+      "Réseaux : Instagram, TikTok",
+      "Pays d’audience : France",
+      "Part du pays : 80 % et plus",
+      "Pays de résidence : Belgique",
+    ]);
+    expect(appliedCountOf(filters)).toBe(5);
+    expect(appliedCountOf({})).toBe(0);
+    const share = chips.find((chip) => chip.id === "F6:share");
+    expect(
+      share === undefined ? null : withoutCriterion(filters, share).F6,
+    ).toEqual({
+      country: "FR",
+    });
+    const networks = chips.find((chip) => chip.id === "F3");
+    expect(
+      networks === undefined ? null : withoutCriterion(filters, networks).F3,
+    ).toBeUndefined();
+    expect(profileStatePillOf(filters)).toBe("État du profil : Brouillon");
+    expect(profileStatePillOf({})).toBe("État du profil : tous");
+    const agent = "5d1f6c2e-0b7a-4c1e-9f3d-2a8b6e4c1d90";
+    const owned = withOwner({}, agent);
+    expect(owned).toEqual({ G8: [agent] });
+    expect(ownerPillOf(owned, { [agent]: "Alice" })).toBe(
+      "Responsable : Alice",
+    );
+    expect(ownerPillOf({}, {})).toBe("Responsable : tous");
+    expect(withOwner(owned, null)).toEqual({});
+  });
+
+  it("E13.1-CA04, CA11, CA13: the count by state, the pages bounded by the cap, the three chips to take away", () => {
+    expect(countWords(null, true)).toBe(t.results.loading);
+    expect(countWords(0, true)).toBe("Aucun créateur");
+    expect(countWords(38, true)).toBe(
+      "38 créateurs correspondent à votre recherche",
+    );
+    expect(countWords(1240, false)).toBe(
+      `${(1240).toLocaleString("fr-FR")} créateurs`,
+    );
+    expect(pageCountOf(0)).toBe(1);
+    expect(pageCountOf(38)).toBe(2);
+    expect(pageCountOf(40)).toBe(2);
+    expect(pageCountOf(5000)).toBe(50);
+    expect(t.results.page(1, 2)).toBe("Page 1 sur 2 · 20 par page");
+    const filters = { F1: "beauty", F3: ["youtube"], F8: ["nl"], F4: ["nano"] };
+    const widening = wideningCriteriaOf(filters);
+    expect(widening.map((chip) => chip.facet)).toEqual(
+      wideningOf(filters).map((item) => item.facet),
+    );
+    expect(widening).toHaveLength(3);
+    expect(widening.every((chip) => chip.value === null)).toBe(true);
+  });
+
+  it("E13.1-S12: names a campaign of « Liée à » by its title and its brand, never by an identifier", () => {
+    const campaign = {
+      campaignId: CAMPAIGN,
+      title: "Collection solaire 2027",
+      status: "published" as const,
+      brandName: "Maison Azur",
+      advertiserAccountId: CAMPAIGN,
+    };
+    expect(linkableWords(campaign)).toBe(
+      "Collection solaire 2027 · Maison Azur",
+    );
+    expect(linkableWords({ ...campaign, title: null, brandName: null })).toBe(
+      `${t.linked.untitled} · ${t.linked.unnamed}`,
+    );
   });
 });
 
@@ -403,17 +547,11 @@ describe("L3G-fix-1: the findings J1, J3 and J5 of the review", () => {
     expect(emptyHintOf({ F1: "beauty", G9: { country: "JP" } })).toBe("widen");
   });
 
-  it("J3: a prefill emptied says so, keeps the campaign in the sentence and no longer offers to empty", () => {
-    const drawn = prefillLineOf("Lancement été", false);
-    expect(drawn).toEqual({
-      text: t.origin.prefilled("Lancement été"),
-      canClear: true,
-    });
-    const cleared = prefillLineOf("Lancement été", true);
-    expect(cleared.canClear).toBe(false);
-    expect(cleared.text).toBe(
-      "Pré-remplissage vidé. Campagne liée : « Lancement été »",
+  it("J3, E13-Q08: a prefill emptied is announced with the campaign kept linked", () => {
+    expect(t.origin.cleared).toBe(
+      "Pré-remplissage vidé. La campagne reste liée.",
     );
+    expect(t.origin.clear).toBe("Vider le pré-remplissage");
   });
 
   it("J5: the French tables cover every code of the topics, the formats and the sectors, with no raw code", () => {
@@ -443,7 +581,7 @@ describe("L3G-fix-1: the findings J1, J3 and J5 of the review", () => {
 /** The markup of the identified card of a row. */
 function cardOf(overrides: Partial<IdentifiedCreatorRow> = {}): string {
   return renderToStaticMarkup(
-    createElement(CreatorCard, { view: rowViewOf(rowOf(overrides)) }),
+    createElement(CreatorCard, { view: cardViewOf(rowOf(overrides)) }),
   );
 }
 
@@ -468,31 +606,61 @@ describe("RUC-T7: the identified card (C31) and the facets in their dialog (C28)
     expect(attributes.filter((value) => /camille/i.test(value))).toEqual([
       "https://www.instagram.com/camille.d",
     ]);
-    // The agent in charge is said whole, on a card that has no column head.
-    expect(markup).toContain(t.row.noOwner);
+    // The agent in charge closes the second line (E13.1-S20).
+    expect(markup).toContain(`· ${t.row.noOwner}`);
     expect(
       cardOf({ ownerAgent: { accountId: CAMPAIGN, firstName: "Alice" } }),
-    ).toContain("Responsable : Alice");
+    ).toContain("· Alice");
   });
 
-  it("loses nothing of a row: handle, state, audience, badges, reasons and every exact value folded and whole, never clamped", () => {
+  it("E13.1-CA08: loses nothing of a row: handle, state, audience, badges, reasons, and every exact value whole in « Tout voir »", () => {
     const markup = cardOf({ status: "draft" });
-    const view = rowViewOf(rowOf({ status: "draft" }));
+    const text = markup.replace(/<[^>]+>/g, "");
+    const view = cardViewOf(rowOf({ status: "draft" }));
     for (const words of [
       view.alias,
       "@camille.d",
       `${t.unpublished} · ${t.states.draft}`,
-      ...view.audience,
+      `Instagram · ${view.audience?.followers ?? ""} abonnés · France 62 %`,
       ...view.badges,
-      t.row.why(view.why),
+      `${t.row.brandSees} ${view.brandSees}`,
       t.row.exactValues,
       ...view.exact,
     ]) {
-      expect(markup, words).toContain(words);
+      expect(text, words).toContain(words);
     }
     expect(markup).toMatch(/<details(?![^>]* open)[^>]*data-disclosure="fold"/);
     expect(markup).toContain('target="_blank" rel="noopener noreferrer"');
-    expect(markup).not.toContain("line-clamp");
+    // the two lines clamped to one have their whole in the fold: every exact value stands in it
+    const fold = markup.slice(markup.indexOf("<details"));
+    for (const line of view.exact) {
+      expect(fold.replace(/<[^>]+>/g, ""), line).toContain(line);
+    }
+  });
+
+  it("RU-42, U-T2: a cover is a gesture over the frame, never read nor drawn before it; a blocked pair has none", () => {
+    const coverVisual = {
+      id: "3c7a1f20-5b9e-4d4c-8a21-6f0e2b9d4a10",
+      width: 1200,
+      height: 900,
+    };
+    const idle = cardOf({ coverVisual });
+    expect(idle).toContain(
+      `aria-label="${t.row.cover.name("Camille Durand")}"`,
+    );
+    expect(idle).toContain("data-cover-frame");
+    expect(idle).not.toMatch(/<img|\ssrc=/);
+    const ready = renderToStaticMarkup(
+      createElement(CreatorCard, {
+        view: cardViewOf(rowOf({ coverVisual })),
+        cover: { kind: "ready", url: "blob:http://localhost/cover" },
+      }),
+    );
+    expect(ready).toContain('src="blob:http://localhost/cover"');
+    expect(ready).not.toContain(t.row.cover.show);
+    expect(cardOf({ coverVisual, blocked: true })).not.toContain(
+      t.row.cover.show,
+    );
   });
 
   it("says a blocked pair by one sentence after a cross and the word of its state, never a motive nor an author", () => {
@@ -500,7 +668,9 @@ describe("RUC-T7: the identified card (C31) and the facets in their dialog (C28)
     expect(markup).toMatch(
       /<p data-photo-blocked="" class="[^"]*text-feedback-error-text[^"]*"><svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg><span>Vous ne pouvez pas proposer ce créateur à cette marque\.<\/span><\/p>/,
     );
-    expect(markup).toContain(t.row.blockedState);
+    // the sentence alone: neither what the brand sees nor the exact values (E13.1-CA10)
+    expect(markup).not.toContain(t.row.brandSees);
+    expect(markup).not.toContain(t.row.exactValues);
     expect(markup).not.toMatch(/motif|auteur/i);
     expect(cardOf()).not.toContain("data-photo-blocked");
   });
@@ -517,11 +687,17 @@ describe("RUC-T7: the identified card (C31) and the facets in their dialog (C28)
     expect(bar).toContain(`aria-label="${t.criteria.label}"`);
     expect(bar).toContain(t.facets.pill);
     expect(bar).toContain(t.facets.activeCount(2));
-    for (const criterion of criteriaOf({ F1: "beauty", G2: ["draft"] })) {
+    for (const criterion of facetCriteriaOf({ F1: "beauty", G2: ["draft"] })) {
       expect(bar).toContain(
         `aria-label="${t.criteria.remove(criterion.text)}"`,
       );
     }
+    // G2 is summed up after « Internes », and takes itself away
+    expect(bar).toContain(t.facets.internalBar);
+    expect(bar).toContain(
+      `aria-label="${t.criteria.remove(profileStatePillOf({ G2: ["draft"] }))}"`,
+    );
+    expect(bar).toContain(t.facets.ownerPill(null));
     expect(bar).not.toContain("data-identified-frame");
 
     // Every facet served, in the order of the screen; F6-share comes once a country is chosen.
@@ -531,13 +707,14 @@ describe("RUC-T7: the identified card (C31) and the facets in their dialog (C28)
     expect([...new Set(names)]).toEqual([
       "F1",
       "F3",
-      "F4",
       "F6",
       "F8",
+      "F4",
       "F11",
       "F17",
-      "G1",
       "G2",
+      "G8",
+      "G1",
       "G9",
       "G10",
     ]);

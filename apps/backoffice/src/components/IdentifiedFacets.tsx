@@ -1,33 +1,45 @@
 "use client";
 
-// The facets of the identified search (docs/mvp/10 RG11, RG12, RG16, RG17; 17b §3.3; jalons/l3g/modele.md §2; L3G-12;
-// archives/jalons/ruc/modele-ux.md §6.6, E7): a bar (C30) with the pill « Filtres », its count of the criteria applied, and one
-// chip per criterion that takes it away; then the dialog (C28) that keeps every facet served, in their order: the
-// facets of the brand's search, then the internal ones (G1, G2, G9, G10) inside a block of the identified view (C62),
-// one native control each. Nothing applies before « Rechercher », because every search is journaled (a facet does not
-// search on its own): the cross, `Échap` and the backdrop give the draft up, « Réinitialiser » empties it, and no
-// count is told before the search. G8 (the agent in charge) is told by the card, not offered here: no list of the
-// agents is open to an agent. G3 is Lot 4. The draft starts from the facets applied, which are the screen's, at each
-// opening and when they change meanwhile. The base refuses a closed facet or a list out of its bounds; this dialog
-// only offers the lists.
-import { useId, useState } from "react";
+// The criteria of the identified search (docs/mvp/10 RG11, RG12, RG16, RG17; 17b §3.3; E13.1-S05 to S10, S24 to S27;
+// jalons/ruk/modele-po.md E13-Q04, Q06; modele-ux.md §4; RUK-05): the bar of the mockup (C30) — the pill « Filtres »
+// and its count of the facets applied, one chip per facet that takes it away (or, with none applied, the pills
+// « Thématique », « Réseaux », « Tranche d'audience » that open the dialog), then « Internes » and the pills that sum up
+// the state of the profile and the agent in charge — and the dialog (C28) that keeps every facet served, in the order
+// of E13-Q04: the facets of the brand's search, then the internal ones inside a block of the identified view (C62).
+// Nothing applies before « Voir les résultats », because every search is journaled (a facet does not search on its
+// own, E13-Q06): the cross, `Échap` and the backdrop give the draft up, « Tout effacer » empties it, and no count is
+// told before the search. The list of the team (G8) is read by the screen at the first opening of the dialog, then
+// kept. The base refuses a closed facet or a list out of its bounds; this dialog only offers the lists.
+import type { BackofficeAgent } from "@influx/contracts/identified-creator-search";
+import { useId, useState, type ReactNode } from "react";
 import { messages } from "@/messages/fr";
-import {
-  BLOCK_TITLE,
-  FIELD_CLASSES,
-  SELECT_CLASSES,
-  SMALL_LABEL_CLASSES,
-} from "./bo-classes";
-import { FilterBar } from "./ui/FilterBar";
+import { FilterBar, type FilterPill } from "./ui/FilterBar";
 import { FiltersDialog } from "./ui/FiltersDialog";
+import { FILTERS_GROUP_CLASSES } from "./ui/dialog-classes";
+import { FILTER_BAR_SEPARATOR_CLASSES } from "./ui/filter-bar-classes";
 import { IdentifiedView } from "./ui/IdentifiedView";
 import {
+  CRITERIA_ROW_CLASSES,
+  FACET_CHECK_CLASSES,
+  FACET_CHOICE_CLASSES,
+  FACET_CHOICES_CLASSES,
+  FACET_HELP_CLASSES,
+  FACET_NOTE_CLASSES,
+  FACET_SELECT_CLASSES,
+  FACET_TITLE_CLASSES,
+  INTERNAL_LABEL_CLASSES,
+} from "./identified-search-classes";
+import {
+  appliedCountOf,
   choicesOf,
-  criteriaOf,
+  facetCriteriaOf,
+  ownerPillOf,
+  profileStatePillOf,
   shareChoices,
   toggledFilters,
   topicChoices,
   withCountry,
+  withOwner,
   withShareBand,
   withTopic,
   type Choice,
@@ -40,93 +52,111 @@ import { countryOptions } from "./view-model";
 const t = messages.identifiedSearch.facets;
 const chips = messages.identifiedSearch.criteria;
 
-const GROUP_CLASSES =
-  "flex flex-col gap-1 border-b-(length:--border-width-thin) border-border-subtle pb-2";
-const SUMMARY_CLASSES =
-  "flex min-h-(--size-bo-control) cursor-pointer items-center text-sm font-semibold text-text-primary";
-const CHECK_ROW_CLASSES =
-  "flex min-h-(--size-bo-control) items-center gap-2 text-sm text-text-primary";
-const CHECK_CLASSES = "size-(--size-icon-sm) shrink-0 accent-brand-primary";
+/** The list of the team for « Responsable » (G8): read once, at the first opening of the dialog. */
+export type AgentsState =
+  | { kind: "idle" }
+  | { kind: "loading" }
+  | { kind: "ok"; agents: readonly BackofficeAgent[] }
+  | { kind: "failed" };
 
-/** A facet of several choices: a native disclosure, open when it holds a choice, its count in its title. */
-function CheckGroup({
+/**
+ * A group of the dialog (keo `.fgroup`): its title names the group of boxes, or the one select it holds (`select`),
+ * which is then labelled by it alone.
+ */
+function FacetGroup({
   title,
+  help,
+  select = false,
+  children,
+}: {
+  title: string;
+  help?: string;
+  select?: boolean;
+  children: (titleId: string) => ReactNode;
+}) {
+  const titleId = useId();
+  return (
+    <div
+      role={select ? undefined : "group"}
+      aria-labelledby={select ? undefined : titleId}
+      className="flex flex-col gap-2"
+    >
+      <h3 id={titleId} className={FACET_TITLE_CLASSES}>
+        {title}
+      </h3>
+      {help === undefined ? null : <p className={FACET_HELP_CLASSES}>{help}</p>}
+      {children(titleId)}
+    </div>
+  );
+}
+
+/** The choices of a list facet, native boxes in a wrapping row (keo `.choices`). */
+function Checks({
   name,
   choices,
   chosen,
   onToggle,
 }: {
-  title: string;
   name: string;
   choices: readonly Choice[];
   chosen: readonly string[];
   onToggle: (code: string) => void;
 }) {
-  const titleId = useId();
   return (
-    <details open={chosen.length > 0} className={GROUP_CLASSES}>
-      <summary className={SUMMARY_CLASSES}>
-        <span id={titleId}>
-          {title}
-          {chosen.length === 0 ? "" : ` (${chosen.length})`}
-        </span>
-      </summary>
-      <div role="group" aria-labelledby={titleId} className="flex flex-col">
-        {choices.map((choice) => (
-          <label key={choice.code} className={CHECK_ROW_CLASSES}>
-            <input
-              type="checkbox"
-              name={name}
-              value={choice.code}
-              checked={chosen.includes(choice.code)}
-              onChange={() => onToggle(choice.code)}
-              className={CHECK_CLASSES}
-            />
-            <span>{choice.label}</span>
-          </label>
-        ))}
-      </div>
-    </details>
+    <div className={FACET_CHOICES_CLASSES}>
+      {choices.map((choice) => (
+        <label key={choice.code} className={FACET_CHOICE_CLASSES}>
+          <input
+            type="checkbox"
+            name={name}
+            value={choice.code}
+            checked={chosen.includes(choice.code)}
+            onChange={() => onToggle(choice.code)}
+            className={FACET_CHECK_CLASSES}
+          />
+          <span>{choice.label}</span>
+        </label>
+      ))}
+    </div>
   );
 }
 
-/** A facet of one choice (a topic, a country): a native select whose first choice is « all » (the facet unset). */
-function ChoiceSelect({
-  label,
+/** A facet of one choice (a topic, a country, an agent): a native select whose first choice is « all ». */
+function OneChoice({
+  labelledBy,
   name,
+  all,
   choices,
   value,
   onChange,
+  disabled = false,
 }: {
-  label: string;
+  labelledBy: string;
   name: string;
+  all: string;
   choices: readonly Choice[];
   value: string | null;
   onChange: (code: string | null) => void;
+  disabled?: boolean;
 }) {
-  const id = useId();
   return (
-    <div className={FIELD_CLASSES}>
-      <label htmlFor={id} className={SMALL_LABEL_CLASSES}>
-        {label}
-      </label>
-      <select
-        id={id}
-        name={name}
-        value={value ?? ""}
-        onChange={(event) =>
-          onChange(event.target.value === "" ? null : event.target.value)
-        }
-        className={SELECT_CLASSES}
-      >
-        <option value="">{t.all}</option>
-        {choices.map((choice) => (
-          <option key={choice.code} value={choice.code}>
-            {choice.label}
-          </option>
-        ))}
-      </select>
-    </div>
+    <select
+      aria-labelledby={labelledBy}
+      name={name}
+      value={value ?? ""}
+      disabled={disabled}
+      onChange={(event) =>
+        onChange(event.target.value === "" ? null : event.target.value)
+      }
+      className={FACET_SELECT_CLASSES}
+    >
+      <option value="">{all}</option>
+      {choices.map((choice) => (
+        <option key={choice.code} value={choice.code}>
+          {choice.label}
+        </option>
+      ))}
+    </select>
   );
 }
 
@@ -134,12 +164,18 @@ export function IdentifiedFacets({
   applied,
   onApply,
   onRemove,
+  agents = { kind: "idle" },
+  onOpen,
 }: {
   /** The facets applied: the chips tell them and the draft starts from them. */
   applied: Filters;
   onApply: (filters: Filters) => void;
-  /** A chip takes one criterion away: a search of its own. */
+  /** A chip takes one facet away: a search of its own. */
   onRemove: (criterion: Criterion) => void;
+  /** The team, for « Responsable »: the screen reads it at the first opening. */
+  agents?: AgentsState;
+  /** The dialog opens: the screen reads the team the first time. */
+  onOpen?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<Filters>(applied);
@@ -150,101 +186,213 @@ export function IdentifiedFacets({
     setSeenKey(appliedKey);
     setDraft(applied);
   }
-  const criteria = criteriaOf(applied);
+  const team = agents.kind === "ok" ? agents.agents : [];
+  const names = Object.fromEntries(
+    team.map((agent) => [agent.accountId, agent.firstName ?? t.ownerUnknown]),
+  );
   const countries = countryOptions().map((country) => ({
     code: country.code,
     label: country.name,
   }));
+  const openDialog = () => {
+    setDraft(applied);
+    setOpen(true);
+    onOpen?.();
+  };
   const toggle = (facet: ListFacet) => (code: string) =>
     setDraft((previous) => toggledFilters(previous, facet, code));
-  const group = (facet: ListFacet, title: string) => (
-    <CheckGroup
-      title={title}
-      name={facet}
-      choices={choicesOf(facet)}
-      chosen={draft[facet] ?? []}
-      onToggle={toggle(facet)}
-    />
-  );
-  const shared = (
-    <>
-      <h3 className={BLOCK_TITLE}>{t.shared}</h3>
-      <ChoiceSelect
-        label={t.topic}
-        name="F1"
-        choices={topicChoices()}
-        value={draft.F1 ?? null}
-        onChange={(code) => setDraft((previous) => withTopic(previous, code))}
-      />
-      {group("F3", t.networks)}
-      {group("F4", t.audienceBands)}
-      <ChoiceSelect
-        label={t.audienceCountry}
-        name="F6"
-        choices={countries}
-        value={draft.F6?.country ?? null}
-        onChange={(code) =>
-          setDraft((previous) => withCountry(previous, "F6", code))
-        }
-      />
-      {draft.F6 === undefined ? null : (
-        <CheckGroup
-          title={t.shareBands}
-          name="F6-share"
-          choices={shareChoices()}
-          chosen={draft.F6.shareBands ?? []}
-          onToggle={(band) =>
-            setDraft((previous) => withShareBand(previous, band))
-          }
+  const list = (facet: ListFacet, title: string, help?: string) => (
+    <FacetGroup key={facet} title={title} help={help}>
+      {() => (
+        <Checks
+          name={facet}
+          choices={choicesOf(facet)}
+          chosen={draft[facet] ?? []}
+          onToggle={toggle(facet)}
         />
       )}
-      {group("F8", t.languages)}
-      {group("F11", t.formats)}
-      {group("F17", t.badges)}
-    </>
+    </FacetGroup>
   );
-  const internal = (
-    <>
-      <IdentifiedView variant="block" label={t.internal} hat={t.internal}>
-        {group("G1", t.declaredStatus)}
-        {group("G2", t.profileState)}
-        <ChoiceSelect
-          label={t.residence}
-          name="G9"
-          choices={countries}
-          value={draft.G9?.country ?? null}
-          onChange={(code) =>
-            setDraft((previous) => withCountry(previous, "G9", code))
-          }
-        />
-        {group("G10", t.refusedSectors)}
-      </IdentifiedView>
-      <p className="text-sm text-text-secondary">{t.note}</p>
-    </>
-  );
-  return (
-    <>
-      <FilterBar
-        density="bo"
-        label={chips.label}
-        filtersButton={{
-          label: t.pill,
-          count: criteria.length,
-          countLabel: t.activeCount(criteria.length),
-          expanded: open,
-          onOpen: () => {
-            setDraft(applied);
-            setOpen(true);
-          },
-        }}
-        pills={criteria.map((criterion) => ({
+
+  const criteria = facetCriteriaOf(applied);
+  const opener = (id: string, label: string): FilterPill => ({
+    id,
+    label,
+    onOpen: openDialog,
+    expanded: open,
+  });
+  const pills: FilterPill[] =
+    criteria.length > 0
+      ? criteria.map((criterion) => ({
           id: criterion.id,
           label: criterion.text,
           active: true,
           onClear: () => onRemove(criterion),
           clearLabel: chips.remove(criterion.text),
-        }))}
-      />
+        }))
+      : [
+          opener("F1", t.topic),
+          opener("F3", t.networks),
+          opener("F4", t.audienceBands),
+        ];
+  const summed = (facet: "G2" | "G8", label: string): FilterPill => ({
+    ...opener(facet, label),
+    active: applied[facet] !== undefined,
+    ...(applied[facet] === undefined
+      ? {}
+      : {
+          onClear: () =>
+            onRemove({ id: facet, facet, value: null, text: label }),
+          clearLabel: chips.remove(label),
+        }),
+  });
+
+  const ownerChoices = team.map((agent) => ({
+    code: agent.accountId,
+    label: agent.firstName ?? t.ownerUnknown,
+  }));
+  const groups: ReactNode[] = [
+    <p key="lead" className={FACET_HELP_CLASSES}>
+      {t.shared}
+    </p>,
+    <FacetGroup key="F1" title={t.topic} select>
+      {(titleId) => (
+        <OneChoice
+          labelledBy={titleId}
+          name="F1"
+          all={t.all}
+          choices={topicChoices()}
+          value={draft.F1 ?? null}
+          onChange={(code) => setDraft((previous) => withTopic(previous, code))}
+        />
+      )}
+    </FacetGroup>,
+    list("F3", t.networks),
+    <FacetGroup key="F6" title={t.audienceCountry} select>
+      {(titleId) => (
+        <>
+          <OneChoice
+            labelledBy={titleId}
+            name="F6"
+            all={t.all}
+            choices={countries}
+            value={draft.F6?.country ?? null}
+            onChange={(code) =>
+              setDraft((previous) => withCountry(previous, "F6", code))
+            }
+          />
+          {draft.F6 === undefined ? null : (
+            <FacetGroup title={t.shareBands}>
+              {() => (
+                <Checks
+                  name="F6-share"
+                  choices={shareChoices()}
+                  chosen={draft.F6?.shareBands ?? []}
+                  onToggle={(band) =>
+                    setDraft((previous) => withShareBand(previous, band))
+                  }
+                />
+              )}
+            </FacetGroup>
+          )}
+        </>
+      )}
+    </FacetGroup>,
+    list("F8", t.languages),
+    list("F4", t.audienceBands),
+    list("F11", t.formats),
+    list("F17", t.badges),
+    <IdentifiedView
+      key="internal"
+      variant="block"
+      label={t.internal}
+      hat={t.internal}
+    >
+      <div className={FILTERS_GROUP_CLASSES}>{list("G2", t.profileState)}</div>
+      <div className={FILTERS_GROUP_CLASSES}>
+        <FacetGroup title={t.owner} select>
+          {(titleId) => (
+            <>
+              <OneChoice
+                labelledBy={titleId}
+                name="G8"
+                all={t.allMasculine}
+                choices={ownerChoices}
+                value={draft.G8?.[0] ?? null}
+                disabled={agents.kind !== "ok"}
+                onChange={(id) =>
+                  setDraft((previous) => withOwner(previous, id))
+                }
+              />
+              {agents.kind === "loading" ? (
+                <p role="status" className={FACET_NOTE_CLASSES}>
+                  {t.ownerLoading}
+                </p>
+              ) : null}
+              {agents.kind === "failed" ? (
+                <p role="status" className={FACET_NOTE_CLASSES}>
+                  {t.ownerFailed}
+                </p>
+              ) : null}
+            </>
+          )}
+        </FacetGroup>
+      </div>
+      <div className={FILTERS_GROUP_CLASSES}>
+        {list("G1", t.declaredStatus)}
+      </div>
+      <div className={FILTERS_GROUP_CLASSES}>
+        <FacetGroup title={t.residence} select>
+          {(titleId) => (
+            <OneChoice
+              labelledBy={titleId}
+              name="G9"
+              all={t.all}
+              choices={countries}
+              value={draft.G9?.country ?? null}
+              onChange={(code) =>
+                setDraft((previous) => withCountry(previous, "G9", code))
+              }
+            />
+          )}
+        </FacetGroup>
+      </div>
+      <div className={FILTERS_GROUP_CLASSES}>
+        {list("G10", t.refusedSectors, t.refusedSectorsHelp)}
+      </div>
+      <p className={FACET_NOTE_CLASSES}>{t.note}</p>
+      <p className={FACET_NOTE_CLASSES}>{t.later}</p>
+    </IdentifiedView>,
+  ];
+
+  return (
+    <>
+      <div className={CRITERIA_ROW_CLASSES}>
+        <FilterBar
+          density="bo"
+          label={chips.label}
+          filtersButton={{
+            label: t.pill,
+            count: appliedCountOf(applied),
+            countLabel: t.activeCount(appliedCountOf(applied)),
+            expanded: open,
+            onOpen: openDialog,
+          }}
+          pills={pills}
+        />
+        <span aria-hidden="true" className={FILTER_BAR_SEPARATOR_CLASSES} />
+        <span aria-hidden="true" className={INTERNAL_LABEL_CLASSES}>
+          {t.internalBar}
+        </span>
+        <FilterBar
+          density="bo"
+          label={t.internalBar}
+          pills={[
+            summed("G2", profileStatePillOf(applied)),
+            summed("G8", ownerPillOf(applied, names)),
+          ]}
+        />
+      </div>
       <FiltersDialog
         open={open}
         onClose={() => {
@@ -252,8 +400,8 @@ export function IdentifiedFacets({
           setDraft(applied);
         }}
         title={t.pill}
-        groups={[shared, internal]}
-        activeCount={criteriaOf(draft).length}
+        groups={groups}
+        activeCount={appliedCountOf(draft)}
         onApply={() => {
           setOpen(false);
           onApply(draft);

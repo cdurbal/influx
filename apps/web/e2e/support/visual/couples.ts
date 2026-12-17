@@ -47,6 +47,11 @@ import {
   type CampaignRecordState,
 } from "./campaign-record-answers";
 import {
+  identifiedSearchPathOf,
+  showMockupIdentifiedSearch,
+  type IdentifiedSearchState,
+} from "./identified-search-answers";
+import {
   DECISION_ENTRY_ID,
   showMockupDecision,
   showMockupSubmittedVersion,
@@ -4575,6 +4580,107 @@ const AGENT_CAMPAIGN_COUPLES: readonly VisualCouple[] = (
   ["ouverte", "validation", "pause", "close", "corriger"] as const
 ).map(agentCampaignCouple);
 
+// RUK-05: the identified creator search (E13.1), signed in as an agent, its brief and its search answered with the six
+// creators of the mockup (identified-search-answers.ts); `chargement` holds the search, its skeleton drawn.
+const IDENTIFIED_ZONE = '[data-identified-frame="zone"]';
+const IDENTIFIED_RESULTS = `${IDENTIFIED_ZONE} section[aria-busy]`;
+const IDENTIFIED_CONTEXT = "[data-prefill-line]";
+
+function identifiedSearchCouple(state: IdentifiedSearchState): VisualCouple {
+  const line = (rank: number, mockup: string, app: string) => ({
+    name: `E13.1-S${String(rank).padStart(2, "0")}`,
+    mockup,
+    app,
+  });
+  const linked = state !== "libre";
+  const answered = state === "prerempli" || state === "libre";
+  return {
+    id: `E13.1:${state}`,
+    mockup: { file: "proto-bo-recherche.html", state },
+    app: {
+      front: "backoffice",
+      path: identifiedSearchPathOf(state),
+      load: { space: "backoffice", options: { role: "agent" } },
+      ready: "main h1",
+      prepare: (page) => showMockupIdentifiedSearch(page, state),
+    },
+    windows: [
+      { width: 1024, height: 768 },
+      { width: 1280, height: 800 },
+      { width: 1440, height: 900 },
+    ],
+    structure: { mockup: "main", app: "main" },
+    parts: [
+      { name: "frame", mockup: ".idz", app: IDENTIFIED_ZONE },
+      {
+        name: "criteria",
+        mockup: "#fbar",
+        app: `${IDENTIFIED_ZONE} div:has(> [data-filter-bar])`,
+      },
+      {
+        name: "results",
+        mockup: 'section[aria-labelledby="r-count"]',
+        app: IDENTIFIED_RESULTS,
+      },
+    ],
+    matrix: [
+      line(2, ".idz", IDENTIFIED_ZONE),
+      line(4, "h1.t-page", `${IDENTIFIED_ZONE} h1`),
+      line(
+        5,
+        '#fbar > button[data-dialog="filters"]:first-child',
+        "[data-filter-bar] > button[aria-expanded]",
+      ),
+      line(11, "#r-count", `${IDENTIFIED_RESULTS} h2`),
+      line(12, "#camp", `${IDENTIFIED_CONTEXT} button[aria-controls]`),
+      line(
+        14,
+        ".rhead__ctx label:nth-of-type(2) select",
+        `${IDENTIFIED_CONTEXT} select`,
+      ),
+      ...(linked
+        ? [
+            line(
+              13,
+              shown("#unfill"),
+              `${IDENTIFIED_CONTEXT} > button:not([aria-controls])`,
+            ),
+          ]
+        : [
+            line(16, shown(".notice[data-when=libre]"), "[data-origin-notice]"),
+          ]),
+      ...(answered
+        ? [
+            line(19, "#p0", '[data-creator-row] a[href^="/inscrits/"]'),
+            line(29, shown(".pager"), "[data-pager]"),
+          ]
+        : []),
+      ...(state === "prerempli"
+        ? [line(28, ".pc.is-blocked .blk", "[data-photo-blocked]")]
+        : []),
+      ...(state === "vide"
+        ? [line(31, shown(".empty-state"), "[data-empty-results]")]
+        : []),
+      ...(state === "chargement"
+        ? [
+            line(
+              32,
+              shown(".grid[aria-busy=true]"),
+              `${IDENTIFIED_RESULTS} ul[aria-hidden="true"]`,
+            ),
+          ]
+        : [line(30, shown("p.xs.c3"), `${IDENTIFIED_RESULTS} > p:last-child`)]),
+    ],
+    zones: [{ name: "content", mockup: "main", app: "main" }],
+    masks: [],
+    variables: [],
+  };
+}
+
+const IDENTIFIED_SEARCH_COUPLES: readonly VisualCouple[] = (
+  ["prerempli", "libre", "vide", "chargement"] as const
+).map(identifiedSearchCouple);
+
 export const VISUAL_COUPLES: readonly VisualCouple[] = [
   shellCouple("marque-neuve", "/fr/marque", {
     space: "brand",
@@ -4824,6 +4930,8 @@ export const VISUAL_COUPLES: readonly VisualCouple[] = [
   // RUK-01 to RUK-03: the record of a member account, a brand in three states and a creator (E06.1, E06.2).
   ...RECORD_COUPLES,
   ...AGENT_CAMPAIGN_COUPLES,
+  // RUK-05: the identified creator search, in its four states (E13.1).
+  ...IDENTIFIED_SEARCH_COUPLES,
 ];
 
 const COUPLE_ID = /^(E\d{2}[a-z]?(?:\.\d)?):([a-z0-9-]+)$/;

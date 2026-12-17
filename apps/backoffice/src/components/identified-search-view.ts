@@ -9,6 +9,7 @@
 import { ISO_COUNTRY_CODES } from "@influx/contracts/countries";
 import {
   CREATOR_SEARCH_ORIGIN_CAMPAIGN_STATUSES,
+  CREATOR_SEARCH_PAGE_MAX,
   CREATOR_SEARCH_SHARE_BANDS,
   CREATOR_SEARCH_SORTS,
   WIDENING_ORDER,
@@ -25,6 +26,7 @@ import {
   type IdentifiedCreatorRow,
   type IdentifiedCreatorSearchBody,
   type IdentifiedNetwork,
+  type LinkableCampaign,
 } from "@influx/contracts/identified-creator-search";
 import { messages } from "@/messages/fr";
 import { accountHref } from "./campaign-record-view";
@@ -35,11 +37,9 @@ import { countryName, formatDay } from "./view-model";
 const t = messages.identifiedSearch;
 
 export const IDENTIFIED_SEARCH_HREF = "/createurs/recherche";
-/**
- * Where a commercial picks a campaign (J4): by its brand. A campaign record is reached from the account of its brand
- * (17b §1.2), whereas the queue of campaigns only opens entries, and opening one takes it in charge.
- */
-export const CAMPAIGN_CHOICE_HREF = "/inscrits";
+
+/** The cards of a page, as the base holds them (RG76): never sent, only said (« 20 par page », E13-Q07). */
+export const IDENTIFIED_PAGE_SIZE = 20;
 
 // --- Addresses -----------------------------------------------------------------------------------------
 
@@ -468,12 +468,142 @@ export function criteriaOf(filters: Filters): Criterion[] {
   return criteria;
 }
 
+/** The value of the pill « Part du pays » of the bar: it takes every band away, the country stays. */
+export const SHARE_BANDS_CRITERION = "*shareBands";
+
+/** The facets the bar sums up in a pill of their own after « Internes » (E13.1-S09, S10), not among the chips. */
+const SUMMED_UP: readonly (keyof Filters)[] = ["G2", "G8"];
+
+/** The order of the facets, as the dialog draws them (E13-Q04): the chips of the bar follow it. */
+const FACET_ORDER: readonly ListFacet[] = [
+  "F3",
+  "F8",
+  "F4",
+  "F11",
+  "F17",
+  "G1",
+  "G10",
+];
+
+/**
+ * The chips of the bar (E13.1-S06, CA02): one per facet applied, its values joined (« Réseaux : Instagram, TikTok »),
+ * the share bands of the country as a chip of their own; G2 and G8 are summed up after « Internes ». A chip takes its
+ * whole facet away.
+ */
+export function facetCriteriaOf(filters: Filters): Criterion[] {
+  const criteria: Criterion[] = [];
+  const listChip = (facet: ListFacet): Criterion | null => {
+    const values = filters[facet];
+    if (values === undefined || values.length === 0) {
+      return null;
+    }
+    const spec = LIST_FACETS[facet];
+    return {
+      id: facet,
+      facet,
+      value: null,
+      text: spec.chip(values.map(spec.words).join(", ")),
+    };
+  };
+  if (filters.F1 !== undefined) {
+    criteria.push({
+      id: "F1",
+      facet: "F1",
+      value: null,
+      text: CHIPS.topic(topicWords(filters.F1)),
+    });
+  }
+  const networks = listChip("F3");
+  if (networks !== null) {
+    criteria.push(networks);
+  }
+  if (filters.F6 !== undefined) {
+    criteria.push({
+      id: "F6",
+      facet: "F6",
+      value: null,
+      text: CHIPS.audienceCountry(countryName(filters.F6.country)),
+    });
+    const bands = filters.F6.shareBands ?? [];
+    if (bands.length > 0) {
+      criteria.push({
+        id: "F6:share",
+        facet: "F6",
+        value: SHARE_BANDS_CRITERION,
+        text: CHIPS.share(bands.map(shareBandWords).join(", ")),
+      });
+    }
+  }
+  for (const facet of FACET_ORDER.slice(1)) {
+    const chip = listChip(facet);
+    if (chip !== null) {
+      criteria.push(chip);
+    }
+    if (facet === "G1" && filters.G9 !== undefined) {
+      criteria.push({
+        id: "G9",
+        facet: "G9",
+        value: null,
+        text: CHIPS.residence(countryName(filters.G9.country)),
+      });
+    }
+  }
+  return criteria;
+}
+
+/** How many facets are applied: the count of the pill « Filtres » (E13.1-CA02), G2 and G8 included. */
+export function appliedCountOf(filters: Filters): number {
+  return Object.keys(filters).filter(
+    (facet) => filters[facet as keyof Filters] !== undefined,
+  ).length;
+}
+
+/** Whether a facet is summed up after « Internes » rather than told by a chip. */
+export function isSummedUp(facet: keyof Filters): boolean {
+  return SUMMED_UP.includes(facet);
+}
+
+/** « État du profil : Brouillon, En attente » or « … : tous » (E13.1-S09). */
+export function profileStatePillOf(filters: Filters): string {
+  const values = filters.G2 ?? [];
+  return t.facets.profileStatePill(
+    values.length === 0 ? null : values.map(stateWords).join(", "),
+  );
+}
+
+/** « Responsable : Alice » or « … : tous » (E13.1-S10); an agent the team list does not hold reads « un agent ». */
+export function ownerPillOf(
+  filters: Filters,
+  names: Readonly<Record<string, string>>,
+): string {
+  const values = filters.G8 ?? [];
+  return t.facets.ownerPill(
+    values.length === 0
+      ? null
+      : values.map((id) => names[id] ?? t.facets.ownerUnknown).join(", "),
+  );
+}
+
+/** The agent in charge (G8): one agent or none, as the dialog offers it. */
+export function withOwner(filters: Filters, agentId: string | null): Filters {
+  const { G8: _left, ...rest } = filters;
+  void _left;
+  return agentId === null ? rest : { ...rest, G8: [agentId] };
+}
+
 /** The filters without one chip: a share band alone, a value of a list, or the whole facet. */
 export function withoutCriterion(
   filters: Filters,
   criterion: Pick<Criterion, "facet" | "value">,
 ): Filters {
   const { facet, value } = criterion;
+  if (
+    facet === "F6" &&
+    value === SHARE_BANDS_CRITERION &&
+    filters.F6 !== undefined
+  ) {
+    return { ...filters, F6: { country: filters.F6.country } };
+  }
   if (facet === "F6" && value !== null) {
     return withShareBand(filters, value);
   }
@@ -521,16 +651,46 @@ export function emptyHintOf(filters: Filters): EmptyHint {
 }
 
 /**
- * The line under the title once the facets come from a campaign (J3): where they come from, or that they were
- * emptied while the link stays (the correction is journaled against the proposal, CA56).
+ * The chips to take away when no creator answers (E13.1-S31): those of the facets the field names as the most
+ * restrictive, three at most, in the words of the bar.
  */
-export function prefillLineOf(
-  title: string,
-  cleared: boolean,
-): { text: string; canClear: boolean } {
-  return cleared
-    ? { text: t.origin.cleared(title), canClear: false }
-    : { text: t.origin.prefilled(title), canClear: true };
+export function wideningCriteriaOf(filters: Filters): Criterion[] {
+  const chips = facetCriteriaOf(filters);
+  return wideningOf(filters).flatMap(({ facet }) =>
+    chips.filter((chip) => chip.facet === facet && chip.value === null),
+  );
+}
+
+/** The pages the answer spans (E13-Q07): its exact total by 20, never beyond the cap of the base (RG76). */
+export function pageCountOf(total: number): number {
+  return Math.max(
+    1,
+    Math.min(Math.ceil(total / IDENTIFIED_PAGE_SIZE), CREATOR_SEARCH_PAGE_MAX),
+  );
+}
+
+/**
+ * The count of the head (E13.1-S11): « Recherche en cours… » while a search runs, « Aucun créateur » at zero, the
+ * exact total « correspondent à votre recherche » under a facet, the bare total without any.
+ */
+export function countWords(total: number | null, filtered: boolean): string {
+  const r = t.results;
+  if (total === null) {
+    return r.loading;
+  }
+  if (total === 0) {
+    return r.none;
+  }
+  return filtered ? r.matching(total) : r.count(total);
+}
+
+/** A campaign « Liée à » may name, in words: « {titre} · {marque} » (E13.1-S12). */
+export function linkableWords(campaign: LinkableCampaign): string {
+  const l = t.linked;
+  return l.option(
+    campaign.title ?? l.untitled,
+    campaign.brandName ?? l.unnamed,
+  );
 }
 
 // --- What a search sends ----------------------------------------------------------------------------------
@@ -611,26 +771,47 @@ export type HandleView = {
   href: string | null;
 };
 
-export type RowView = {
+/** The tone of a profile's state on a card (E13.1-S18, S20): its word always, an icon when it is not published. */
+export type StateTone = "published" | "warning" | "error";
+
+/** A card of the identified search (C31 `identified`, E13.1-S17 to S28), every content of a row, in words. */
+export type CardView = {
   key: string;
-  alias: string;
-  /** The real name, then the alias: two lines (17b §3.3). */
+  accountId: string;
+  /** The real name, the name of the card; « Nom non renseigné » without one. */
   legalName: string;
+  /** The alias, at the head of the second line (E13-Q05). */
+  alias: string;
   /** The record of the account, by its identifier alone: no name nor handle ever enters an address (D45, D46). */
   recordHref: string;
-  handles: HandleView[];
-  audience: string[];
-  badges: string[];
+  /** The handle of the main network, on the second line; the others are in « Tout voir ». */
+  mainHandle: HandleView | null;
+  otherHandles: HandleView[];
   state: string;
+  stateTone: StateTone;
   /** A profile not published says so in words, beside its state. */
   unpublished: boolean;
-  blocked: boolean;
-  owner: string;
-  /** The agent in charge, said whole on a card that has no column head. */
-  ownerLine: string;
-  why: string;
-  vigilance: string | null;
+  /** The badge laid on the photo: the state of a profile not published first, else « Audience vérifiée ». */
+  photoBadge: { label: string; tone: "light" | "warning" | "error" } | null;
+  /** The words of the verified mark beside the name: the badges held, or null without any. */
+  verified: string | null;
+  headline: string | null;
+  /** The topics and the country of residence, one line (E13.1-S21). */
+  tags: string;
+  /** The main network, its exact followers and the main audience; null when the figures are unknown. */
+  audience: { network: string; followers: string; place: string | null } | null;
+  /** What the brand reads of this creator (RG77): its reasons, or that it does not see a profile not published. */
+  brandSees: string;
+  /** The exact values on one line; whole in « Tout voir ». */
+  exactLine: string;
   exact: string[];
+  badges: string[];
+  vigilance: string | null;
+  blocked: boolean;
+  /** The agent in charge, or « sans responsable ». */
+  owner: string;
+  /** The cover of the storefront, read at the gesture alone (RU-42); null without one. */
+  cover: string | null;
 };
 
 function reasonWords(reason: CreatorSearchReason): string {
@@ -712,22 +893,6 @@ export function networkExactWords(network: IdentifiedNetwork): string {
   );
 }
 
-/** The main line of the audience: the followers of the main network, the country and its share. */
-function audienceWords(row: IdentifiedCreatorRow): string[] {
-  const main =
-    row.networks.find((network) => network.isPrimary) ?? row.networks[0];
-  if (main === undefined || main.followers === null) {
-    return [t.row.noAudience];
-  }
-  const country =
-    row.mainAudience === null
-      ? null
-      : row.mainAudience.sharePercent === null
-        ? countryName(row.mainAudience.country)
-        : `${countryName(row.mainAudience.country)} ${integerWords(row.mainAudience.sharePercent)} %`;
-  return [t.row.audienceLine(integerWords(main.followers), country)];
-}
-
 function badgeLines(row: IdentifiedCreatorRow): string[] {
   return row.networks.flatMap((network) =>
     network.badge === null
@@ -750,11 +915,74 @@ function placeWords(row: IdentifiedCreatorRow): string {
     : `${country} (${row.residence.region})`;
 }
 
-function ownerLineOf(firstName: string | null): string {
-  return firstName === null ? t.row.noOwner : t.row.ownedBy(firstName);
+/** The state of a card: its word, and the tone that draws it (E13.1-S18). */
+function stateToneOf(status: IdentifiedCreatorRow["status"]): StateTone {
+  if (status === "published") {
+    return "published";
+  }
+  return status === "suspended" || status === "rejected" ? "error" : "warning";
 }
 
-export function rowViewOf(row: IdentifiedCreatorRow): RowView {
+function photoBadgeOf(row: IdentifiedCreatorRow): CardView["photoBadge"] {
+  const tone = stateToneOf(row.status);
+  if (tone !== "published") {
+    return { label: stateWords(row.status), tone };
+  }
+  const audience = row.networks.find(
+    (network) => network.badge?.level === "audience_verified",
+  );
+  if (audience?.badge == null) {
+    return null;
+  }
+  return {
+    label:
+      audience.badge.state === "to_refresh"
+        ? `${badgeWords("audience_verified")} · ${t.badgeToRefresh}`
+        : badgeWords("audience_verified"),
+    tone: "light",
+  };
+}
+
+function handleOf(network: IdentifiedNetwork): HandleView {
+  return {
+    network: networkWords(network.network),
+    text:
+      network.handle !== null
+        ? `@${network.handle.replace(/^@+/, "")}`
+        : network.pseudonym,
+    href: safeProfileUrl(network.profileUrl),
+  };
+}
+
+function audienceOf(row: IdentifiedCreatorRow): CardView["audience"] {
+  const main =
+    row.networks.find((network) => network.isPrimary) ?? row.networks[0];
+  if (main === undefined || main.followers === null) {
+    return null;
+  }
+  const place =
+    row.mainAudience === null
+      ? null
+      : row.mainAudience.sharePercent === null
+        ? countryName(row.mainAudience.country)
+        : `${countryName(row.mainAudience.country)} ${integerWords(row.mainAudience.sharePercent)} %`;
+  return {
+    network: networkWords(main.network),
+    followers: integerWords(main.followers),
+    place,
+  };
+}
+
+function brandSeesOf(row: IdentifiedCreatorRow): string {
+  if (row.status === "published") {
+    return whyWords(row);
+  }
+  return row.status === "suspended"
+    ? t.row.brandSuspended
+    : t.row.brandUnpublished;
+}
+
+export function cardViewOf(row: IdentifiedCreatorRow): CardView {
   const exact = [
     ...row.networks.map(networkExactWords),
     ...(row.mainAudience === null
@@ -780,35 +1008,47 @@ export function rowViewOf(row: IdentifiedCreatorRow): RowView {
       ? []
       : [t.row.refusedSectors(row.refusedSectors.map(sectorWords).join(", "))]),
   ];
+  const main =
+    row.networks.find((network) => network.isPrimary) ?? row.networks[0];
+  const badges = badgeLines(row);
+  const topics = [
+    ...(row.topics.primary === null ? [] : [row.topics.primary]),
+    ...row.topics.secondary,
+  ].map(topicWords);
   return {
     key: row.accountId,
+    accountId: row.accountId,
     alias: row.alias,
     legalName:
       row.legalName === null || row.legalName.trim() === ""
         ? t.row.unnamed
         : row.legalName,
     recordHref: accountHref(row.accountId),
-    handles: row.networks.map((network) => ({
-      network: networkWords(network.network),
-      text:
-        network.handle !== null
-          ? `@${network.handle.replace(/^@+/, "")}`
-          : network.pseudonym,
-      href: safeProfileUrl(network.profileUrl),
-    })),
-    audience: audienceWords(row),
-    badges: badgeLines(row),
+    mainHandle: main === undefined ? null : handleOf(main),
+    otherHandles: row.networks
+      .filter((network) => network !== main)
+      .map(handleOf),
     state: stateWords(row.status),
+    stateTone: stateToneOf(row.status),
     unpublished: row.status !== "published",
-    blocked: row.blocked,
-    owner: row.ownerAgent?.firstName ?? t.row.noOwner,
-    ownerLine: ownerLineOf(row.ownerAgent?.firstName ?? null),
-    why: whyWords(row),
+    photoBadge: photoBadgeOf(row),
+    verified: badges.length === 0 ? null : badges.join(", "),
+    headline:
+      row.headline === null || row.headline.trim() === "" ? null : row.headline,
+    tags: [...topics, countryName(row.residence.country)].join(" · "),
+    audience: audienceOf(row),
+    brandSees: brandSeesOf(row),
+    exactLine: exact.join(" ; "),
+    exact,
+    badges,
     vigilance:
       row.vigilance === null
         ? null
         : t.row.vigilance(t.vigilance[row.vigilance] ?? row.vigilance),
-    exact,
+    blocked: row.blocked,
+    owner: row.ownerAgent?.firstName ?? t.row.noOwner,
+    // a blocked pair shows no cover (EC-RUK-B-1): nothing is read for a creator it may not propose
+    cover: row.blocked ? null : (row.coverVisual?.id ?? null),
   };
 }
 

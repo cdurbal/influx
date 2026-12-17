@@ -1,41 +1,73 @@
 "use client";
 
-// The identified creator search of an agent (docs/mvp/10 RG71 to RG73, RG76 to RG78, CA56, CA58, CA61; 17b §3.3, §4.9;
-// jalons/l3g/modele.md §1, §4, §8; l3g-fiche invariants 4 to 7, 12, 13; L3G-12), on the one engine of the brand's
-// search in its `agent_identified` mode: names, handles, exact figures, profiles not published labelled, the pair
-// blocked told by its sentence. Opened from a campaign (`?campagne=`), the facets are drawn from its brief: the base
-// proposes them and journals the proposal, then every search says which proposal it comes from, so that what is
-// kept, removed and added is journaled (CA56); « Vider le pré-remplissage » keeps the link. The screen holds the
-// facets applied, the sort, the page and the answer; the rules (which facet is open, the cap of pages, the blocks,
-// the count) are the base's, and it never sends a size of page nor reads an amount (RG76, D78).
+// The identified creator search of an agent as the mockup draws it (docs/mvp/10 RG71 to RG73, RG76 to RG78, CA56, CA58,
+// CA61; 17b §3.3, §4.9; E13.1; proto-bo-recherche.html; jalons/ruk/modele-po.md E13-Q04 to Q08, Q12; modele-archi.md §4;
+// modele-ux.md §4; F0 3; RUK-05), on the one engine of the brand's search in its `agent_identified` mode: names,
+// handles, exact figures, profiles not published labelled, the pair blocked told by its sentence. The whole working
+// area is the identified view (C62): its hat, the `h1` « Créateurs » and its mark, the bar of the criteria, then the
+// results and their head. Opened from a campaign (`?campagne=`), the facets are drawn from its brief: the base proposes
+// them and journals the proposal, then every search says which proposal it comes from, so that what is kept, removed
+// and added is journaled (CA56); « Vider le pré-remplissage » keeps the link (E13-Q08). « Liée à » reads the campaigns
+// the base admits at its opening and per search sent, never at a keystroke; a choice opens the search of that
+// campaign. One search per state (facets, sort, page), an answer outdated by another query is dropped, and the focus
+// comes to the count after a gesture (RUK-T4: one journaled read per search, nothing read without a gesture). The
+// rules (which facet is open, the cap of pages, the blocks, the count) are the base's, and it never sends a size of
+// page nor reads an amount (RG76, D78).
 import type { CreatorSearchSort } from "@influx/contracts/creator-search";
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { messages } from "@/messages/fr";
-import { HELP_CLASSES, TITLE_CLASSES } from "./auth-classes";
 import {
+  LINKABLE_CAMPAIGN_BRAND_MAX,
+  LINKABLE_CAMPAIGN_BRAND_MIN,
+  type LinkableCampaign,
+} from "@influx/contracts/identified-creator-search";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { messages } from "@/messages/fr";
+import {
+  readAgents,
   readCampaignPrefill,
   searchIdentifiedCreators,
+  searchLinkableCampaigns,
 } from "./backoffice-api";
 import { SMALL_SECONDARY_CLASSES } from "./bo-classes";
 import { ErrorNotice } from "./ErrorNotice";
-import { IdentifiedFacets } from "./IdentifiedFacets";
+import { IdentifiedFacets, type AgentsState } from "./IdentifiedFacets";
 import { IdentifiedResults, type SearchLoad } from "./IdentifiedResults";
 import {
+  CONTEXT_ICON_CLASSES,
+  CONTEXT_ITEM_CLASSES,
+  CONTEXT_LINK_CLASSES,
+  INLINE_CONTROL_CLASSES,
+  LINKED_FIELD_CLASSES,
+  LINKED_FORM_CLASSES,
+  LINKED_LIST_CLASSES,
+  LINKED_OPTION_CLASSES,
+  LINKED_PANEL_CLASSES,
+  PAGE_TITLE_CLASSES,
+  PAGE_TITLE_MARK_CLASSES,
+  RESULTS_CONTEXT_CLASSES,
+} from "./identified-search-classes";
+import {
   bodyOf,
-  CAMPAIGN_CHOICE_HREF,
   campaignOfAddress,
+  compatibleHref,
   failureWords,
   filtersOfPrefill,
   FIRST_QUERY,
-  prefillLineOf,
+  IDENTIFIED_SEARCH_HREF,
+  linkableWords,
+  sortOf,
+  sortOptions,
   withoutCriterion,
   type Criterion,
   type Filters,
   type SearchQuery,
 } from "./identified-search-view";
+import { useAnnouncer } from "./ui/Announcer";
+import { ChevronDownIcon, InfoIcon } from "./ui/icons";
+import { cn } from "./ui/class-names";
 import { IdentifiedView } from "./ui/IdentifiedView";
+import { IDENTIFIED_MARK_CLASSES } from "./ui/identified-view-classes";
+import { Notice } from "./ui/Notice";
 
 const t = messages.identifiedSearch;
 
@@ -65,6 +97,7 @@ export function IdentifiedSearchScreen() {
 
 function IdentifiedSearch({ wanted }: { wanted: string | null }) {
   const router = useRouter();
+  const announce = useAnnouncer();
   const [originState, setOriginState] = useState<OriginState>(
     wanted === null ? { kind: "none" } : { kind: "reading" },
   );
@@ -72,8 +105,10 @@ function IdentifiedSearch({ wanted }: { wanted: string | null }) {
     wanted === null ? FIRST_QUERY : null,
   );
   const [settled, setSettled] = useState<Settled | null>(null);
-  // « Vider le pré-remplissage » was pressed: the link to the campaign stays, the facets are gone (J3).
+  // « Vider le pré-remplissage » was pressed: the link to the campaign stays, the facets are gone (E13-Q08).
   const [prefillCleared, setPrefillCleared] = useState(false);
+  // The team, for « Responsable » (G8): read at the first opening of the dialog, then kept.
+  const [agents, setAgents] = useState<AgentsState>({ kind: "idle" });
   // A change the agent made asks for the focus on the count once its answer is drawn (J2, WCAG 2.4.3).
   const focusRequest = useRef(false);
 
@@ -175,8 +210,27 @@ function IdentifiedSearch({ wanted }: { wanted: string | null }) {
   const clearPrefill = () => {
     setPrefillCleared(true);
     run({ ...current, filters: {}, page: 1 });
+    announce(t.origin.cleared);
+  };
+  const readTeam = () => {
+    if (agents.kind !== "idle") {
+      return;
+    }
+    setAgents({ kind: "loading" });
+    void readAgents().then((result) => {
+      if (result.kind === "unauthenticated") {
+        router.replace("/");
+        return;
+      }
+      setAgents(
+        result.kind === "ok"
+          ? { kind: "ok", agents: result.data.agents }
+          : { kind: "failed" },
+      );
+    });
   };
 
+  const drawn = originState.kind === "drawn" ? originState.origin : null;
   return (
     <IdentifiedView
       variant="zone"
@@ -185,23 +239,63 @@ function IdentifiedSearch({ wanted }: { wanted: string | null }) {
       lead={t.frame.lead}
       note={t.frame.warning}
     >
-      <h1 className={TITLE_CLASSES}>{t.title}</h1>
-      <OriginLine
-        state={originState}
-        cleared={prefillCleared}
-        onClear={clearPrefill}
-      />
+      <h1 tabIndex={-1} className={PAGE_TITLE_CLASSES}>
+        {t.title}
+        <span
+          aria-hidden="true"
+          className={cn(IDENTIFIED_MARK_CLASSES, PAGE_TITLE_MARK_CLASSES)}
+        />
+      </h1>
+      {originState.kind === "unknown" ? (
+        <ErrorNotice>{t.origin.unknown}</ErrorNotice>
+      ) : null}
+      {originState.kind === "failed" ? (
+        <ErrorNotice>{t.origin.failed}</ErrorNotice>
+      ) : null}
       <IdentifiedFacets
         applied={current.filters}
         onApply={applyFilters}
         onRemove={removeCriterion}
+        agents={agents}
+        onOpen={readTeam}
       />
       <IdentifiedResults
         filters={current.filters}
-        sort={current.sort}
         load={load}
+        context={
+          <div data-prefill-line="" className={RESULTS_CONTEXT_CLASSES}>
+            {originState.kind === "reading" ? (
+              <p role="status">{t.origin.loading}</p>
+            ) : (
+              <LinkedCampaign linked={drawn} />
+            )}
+            {drawn !== null && !prefillCleared ? (
+              <button
+                type="button"
+                onClick={clearPrefill}
+                className={CONTEXT_LINK_CLASSES}
+              >
+                {t.origin.clear}
+              </button>
+            ) : null}
+            <SortSelect
+              sort={current.sort}
+              onSort={(sort: CreatorSearchSort) => apply({ sort, page: 1 })}
+            />
+            <span className={CONTEXT_ITEM_CLASSES}>
+              <InfoIcon aria-hidden="true" className={CONTEXT_ICON_CLASSES} />
+              {t.results.notScore}
+            </span>
+          </div>
+        }
+        notice={
+          drawn === null && originState.kind !== "reading" ? (
+            <Notice tone="warning" announce={false} data-origin-notice="">
+              {t.origin.none}
+            </Notice>
+          ) : undefined
+        }
         onRemove={removeCriterion}
-        onSort={(sort: CreatorSearchSort) => apply({ sort, page: 1 })}
         onPage={(page: number) => apply({ page })}
         onRetry={() => run({ ...current })}
         takeFocusRequest={takeFocusRequest}
@@ -210,53 +304,245 @@ function IdentifiedSearch({ wanted }: { wanted: string | null }) {
   );
 }
 
-/** The line under the title: the campaign the facets come from, or the words that say there is none (17b §3.3). */
-function OriginLine({
-  state,
-  cleared,
-  onClear,
+/** « Tri » in line (E13.1-S14): the four orders of the engine, never a score. */
+function SortSelect({
+  sort,
+  onSort,
 }: {
-  state: OriginState;
-  cleared: boolean;
-  onClear: () => void;
+  sort: CreatorSearchSort;
+  onSort: (sort: CreatorSearchSort) => void;
 }) {
-  const o = t.origin;
-  if (state.kind === "reading") {
-    return (
-      <p role="status" className={HELP_CLASSES}>
-        {o.loading}
-      </p>
-    );
-  }
-  if (state.kind === "drawn") {
-    const line = prefillLineOf(state.origin.title, cleared);
-    return (
-      <div
-        data-prefill-line
-        className="flex flex-wrap items-center gap-3 text-sm text-text-primary"
-      >
-        <p>{line.text}</p>
-        <button
-          type="button"
-          onClick={onClear}
-          disabled={!line.canClear}
-          className={SMALL_SECONDARY_CLASSES}
-        >
-          {o.clear}
-        </button>
-      </div>
-    );
-  }
+  const id = useId();
   return (
-    <div className="flex flex-col gap-2">
-      {state.kind === "unknown" ? <ErrorNotice>{o.unknown}</ErrorNotice> : null}
-      {state.kind === "failed" ? <ErrorNotice>{o.failed}</ErrorNotice> : null}
-      <div className="flex flex-wrap items-center gap-3 text-sm text-text-primary">
-        <p>{o.none}</p>
-        <Link href={CAMPAIGN_CHOICE_HREF} className={SMALL_SECONDARY_CLASSES}>
-          {o.choose}
-        </Link>
-      </div>
-    </div>
+    <span className={CONTEXT_ITEM_CLASSES}>
+      <label htmlFor={id}>{t.sortLabel}</label>
+      <span className="relative inline-flex items-center">
+        <select
+          id={id}
+          value={sort}
+          onChange={(event) => onSort(sortOf(event.target.value))}
+          className={`${INLINE_CONTROL_CLASSES} appearance-none pr-6`}
+        >
+          {sortOptions().map((option) => (
+            <option key={option.code} value={option.code}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <ChevronDownIcon
+          aria-hidden="true"
+          className={`${CONTEXT_ICON_CLASSES} pointer-events-none absolute right-1`}
+        />
+      </span>
+    </span>
+  );
+}
+
+/** What « Liée à » has read of the admitted campaigns: nothing yet, a page being read, the pages read, a failure. */
+type LinkableState =
+  | { kind: "idle" }
+  | { kind: "loading"; items: readonly LinkableCampaign[] }
+  | {
+      kind: "ok";
+      items: readonly LinkableCampaign[];
+      nextCursor: string | null;
+    }
+  | { kind: "failed"; items: readonly LinkableCampaign[] };
+
+/**
+ * « Liée à » (E13.1-S12; RUD-04 E13-Q02; modele-archi.md §4): the campaign the search is linked to, in line as the
+ * mockup draws it; it opens the campaigns the base admits, read at the opening and per search by brand sent (never at
+ * a keystroke), page by page. A campaign opens its own search (`?campagne=`, its brief read again); « aucune
+ * campagne » the free one. Each read is a list without a journal line; the campaign chosen is judged by the base.
+ */
+function LinkedCampaign({ linked }: { linked: Origin | null }) {
+  const l = t.linked;
+  const router = useRouter();
+  const panelId = useId();
+  const brandId = useId();
+  const [open, setOpen] = useState(false);
+  const [brand, setBrand] = useState("");
+  const [state, setState] = useState<LinkableState>({ kind: "idle" });
+  const button = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+
+  // `Échap` on « Liée à » or inside its panel closes it and gives the focus back to « Liée à ».
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+    function onKey(event: KeyboardEvent) {
+      if (
+        event.key === "Escape" &&
+        (document.activeElement === button.current ||
+          panel.current?.contains(document.activeElement) === true)
+      ) {
+        event.preventDefault();
+        setOpen(false);
+        button.current?.focus();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const read = (sentBrand: string, cursor: string | null) => {
+    const kept = cursor === null || state.kind === "idle" ? [] : state.items;
+    setState({ kind: "loading", items: kept });
+    const trimmed = sentBrand.trim();
+    void searchLinkableCampaigns({
+      ...(trimmed.length >= LINKABLE_CAMPAIGN_BRAND_MIN
+        ? { brand: trimmed }
+        : {}),
+      ...(cursor === null ? {} : { cursor }),
+    }).then((result) => {
+      if (result.kind === "unauthenticated") {
+        router.replace("/");
+        return;
+      }
+      setState(
+        result.kind === "ok"
+          ? {
+              kind: "ok",
+              items: [...kept, ...result.data.items],
+              nextCursor: result.data.nextCursor,
+            }
+          : { kind: "failed", items: kept },
+      );
+    });
+  };
+  const close = () => {
+    setOpen(false);
+    button.current?.focus();
+  };
+  const value = linked === null ? l.none : linked.title;
+  const items = state.kind === "idle" ? [] : state.items;
+  return (
+    <>
+      <span className={CONTEXT_ITEM_CLASSES}>
+        <span aria-hidden="true">{l.label}</span>
+        <button
+          ref={button}
+          type="button"
+          aria-expanded={open}
+          aria-controls={panelId}
+          aria-label={l.name(value)}
+          onClick={() => {
+            if (open) {
+              close();
+              return;
+            }
+            setOpen(true);
+            if (state.kind === "idle") {
+              read(brand, null);
+            }
+          }}
+          className={INLINE_CONTROL_CLASSES}
+        >
+          {value}
+          <ChevronDownIcon
+            aria-hidden="true"
+            className={CONTEXT_ICON_CLASSES}
+          />
+        </button>
+      </span>
+      {open ? (
+        <div
+          id={panelId}
+          role="group"
+          aria-label={l.panel}
+          ref={panel}
+          className={LINKED_PANEL_CLASSES}
+        >
+          <form
+            role="search"
+            className={LINKED_FORM_CLASSES}
+            onSubmit={(event) => {
+              event.preventDefault();
+              read(brand, null);
+            }}
+          >
+            <span className="flex flex-col gap-1">
+              <label htmlFor={brandId} className="text-sm font-semibold">
+                {l.brand}
+              </label>
+              <input
+                id={brandId}
+                type="search"
+                value={brand}
+                maxLength={LINKABLE_CAMPAIGN_BRAND_MAX}
+                onChange={(event) => setBrand(event.currentTarget.value)}
+                className={LINKED_FIELD_CLASSES}
+              />
+            </span>
+            <button type="submit" className={SMALL_SECONDARY_CLASSES}>
+              {l.search}
+            </button>
+          </form>
+          <ul className={LINKED_LIST_CLASSES}>
+            <li>
+              <button
+                type="button"
+                aria-current={linked === null ? "true" : undefined}
+                onClick={() => {
+                  if (linked === null) {
+                    close();
+                  } else {
+                    router.push(IDENTIFIED_SEARCH_HREF);
+                  }
+                }}
+                className={LINKED_OPTION_CLASSES}
+              >
+                {l.none}
+              </button>
+            </li>
+            {items.map((campaign) => {
+              const chosen = linked?.campaignId === campaign.campaignId;
+              return (
+                <li key={campaign.campaignId}>
+                  <button
+                    type="button"
+                    aria-current={chosen ? "true" : undefined}
+                    onClick={() => {
+                      if (chosen) {
+                        close();
+                      } else {
+                        router.push(compatibleHref(campaign.campaignId));
+                      }
+                    }}
+                    className={LINKED_OPTION_CLASSES}
+                  >
+                    {linkableWords(campaign)}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          {state.kind === "loading" ? <p role="status">{l.loading}</p> : null}
+          {state.kind === "failed" ? <p role="status">{l.failed}</p> : null}
+          {state.kind === "ok" && items.length === 0 ? (
+            <p role="status">{l.empty}</p>
+          ) : null}
+          <div className="flex flex-wrap gap-2">
+            {state.kind === "ok" && state.nextCursor !== null ? (
+              <button
+                type="button"
+                onClick={() => read(brand, state.nextCursor)}
+                className={SMALL_SECONDARY_CLASSES}
+              >
+                {l.more}
+              </button>
+            ) : null}
+            <button
+              type="button"
+              onClick={close}
+              className={SMALL_SECONDARY_CLASSES}
+            >
+              {l.close}
+            </button>
+          </div>
+        </div>
+      ) : null}
+    </>
   );
 }

@@ -633,6 +633,10 @@ describe("the couples mockup ↔ application", () => {
       "E17.1:pause",
       "E17.1:close",
       "E17.1:corriger",
+      "E13.1:prerempli",
+      "E13.1:libre",
+      "E13.1:vide",
+      "E13.1:chargement",
     ]);
     expect(new Set(VISUAL_COUPLES.map((each) => each.mockup.file))).toEqual(
       new Set([
@@ -653,6 +657,7 @@ describe("the couples mockup ↔ application", () => {
         "proto-bo-decision.html",
         "proto-bo-mobile.html",
         "proto-bo-fiche-compte.html",
+        "proto-bo-recherche.html",
       ]),
     );
     expect(coupleProblems(VISUAL_COUPLES)).toEqual([]);
@@ -867,9 +872,9 @@ describe("the couples mockup ↔ application", () => {
             deviation.why,
           );
         } else if (deviation.id.startsWith("RUK-")) {
-          // The brand record (01, 02), the creator record (03) and the campaign record (04) of RUK: written by cause, submitted to the founder at F1a of RUK, then granted in 06b §7.
+          // The brand record (01, 02), the creator record (03), the campaign record (04) and the identified search (05) of RUK: written by cause, submitted to the founder at F1a of RUK, then granted in 06b §7.
           expect(deviation.status, deviation.id).toBe("submitted");
-          expect(id, deviation.id).toMatch(/^(E06\.[12]|E17\.1):/);
+          expect(id, deviation.id).toMatch(/^(E06\.[12]|E17\.1|E13\.1):/);
           expect(deviation.id.startsWith(`RUK-${id}-D`), deviation.id).toBe(
             true,
           );
