@@ -75,5 +75,9 @@ le commit suivant.
   07 touche la confirmation d'identité : comportement constant prouvé avant la forme ; une session concurrente peut
   modifier le même arbre (relire le diff avant `git add`).
 
+**Relevés en exécution (2026-12-17, lignes 01 à 03)**
+- EC-RUK-03-1 : « Voir le profil anonyme » (A, `modele-archi.md` §3, ligne 03) **non livré** ; question posée au fondateur avant F1a.
+- Intermittents vus en CI, hors diff (run 50053946369), reliquat : `db-tests/t1-anonymisation.test.ts:4272` (`/88/` trouvé dans un UUID tiré au hasard) ; `search-shortlists-route.test.ts:692` (« exact followers » dans un refus, cause non vérifiée) ; `brand-profile.spec.ts:1298` (course sur `?step=1`) ; démarrage Docker d'un job base.
+
 ## Revue
 (rempli par `/jalon-run` : `RUKT-n`, `RUKS-n`, `RUKU-n`, une ligne chacun)
