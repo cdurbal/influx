@@ -11,6 +11,7 @@
 | 01 | 01.md | commit | opus | high | dev-react-node | fait | fiche de marque sur la maquette ; une lecture par ouverture (RUK-T4) ; page publique par canal ; 187 clés gelées ; EC-RUK-01-1 à 7 |
 | 02 | 02.md | commit | opus | high | dev-react-node | fait | replis de 44 px (correction préremplie, données, rôle), lancement et retrait sous les badges, brouillon dans Campagnes ; appels inchangés ; couples à faire |
 | 03 | 03.md | commit | opus | high | dev-react-node | fait | fiche créateur sur la maquette ; vignettes au geste, une lecture par visuel (RU-42) ; 188 clés ; couples E06 joués, écarts soumis ; profil anonyme en EC |
+| 03b | 03b.md | commit | opus | high | dev-react-node | à faire | 2026-12-17 : « construis « Voir le profil anonyme » avant ma recette » (EC-RUK-03-1) |
 | F1a | F1a.md | fondateur | — | — | fondateur | à faire | arrêt confirmé (F0 4) |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | campagne publiée ou en pause figée (réponse 1 du 2026-11-13) |
 | 05 | 05.md | commit | opus | high | dev-react-node | à faire | une lecture journalisée par recherche ; aucune facette perdue |
