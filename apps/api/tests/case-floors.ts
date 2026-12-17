@@ -74,6 +74,8 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/schema-compilers.test.ts": 14,
   "tests/server.test.ts": 29,
   "tests/signup-route.test.ts": 11,
+  // SAB-02 (SAB-T2): modular social provider contracts, boundedFetch, error taxonomy & registry
+  "tests/social-registry.test.ts": 16,
   "tests/staging-check.test.ts": 32,
   "tests/staging-dataset-guards.test.ts": 22,
   // RUG fix-8: +1, a photo of a campaign under campaign/<uuid>.webp in portfolio alone
