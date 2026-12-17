@@ -513,6 +513,7 @@ describe("RUD-T08.1 POST /v1/bo/sync-failures/search (E21-Q02; 05 RG99 to RG101;
         publicName: expect.any(String),
         destination: "brevo",
         cause: "address_refused",
+        setting: null,
         attempts: 4,
         lastAttemptAt: "2001-01-01T00:00:01.000Z",
       },
@@ -522,6 +523,7 @@ describe("RUD-T08.1 POST /v1/bo/sync-failures/search (E21-Q02; 05 RG99 to RG101;
         publicName: expect.any(String),
         destination: "apollo",
         cause: "configuration_missing",
+        setting: "apollo_settings",
         attempts: null,
         lastAttemptAt: "2001-01-01T00:00:02.000Z",
       },
@@ -531,6 +533,7 @@ describe("RUD-T08.1 POST /v1/bo/sync-failures/search (E21-Q02; 05 RG99 to RG101;
         publicName: creator.alias,
         destination: "brevo",
         cause: "other_failure",
+        setting: null,
         attempts: null,
         lastAttemptAt: "2001-01-01T00:00:03.000Z",
       },
@@ -611,6 +614,29 @@ describe("RUD-T08.1 POST /v1/bo/sync-failures/search (E21-Q02; 05 RG99 to RG101;
       const refused = await kit.bo("POST", SYNC_FAILURES, agent.session, body);
       expect(refused.statusCode, JSON.stringify(body)).toBe(400);
     }
+  });
+
+  it("RUK-06a names the missing setting of a configuration incident (05 RG160 point 4), null on another cause", async () => {
+    const missing = (
+      await search(agent, {
+        cause: "configuration_missing",
+        destination: "apollo",
+        limit: 1,
+      })
+    ).page.items[0];
+    expect(missing).toMatchObject({
+      accountId: brand.accountId,
+      cause: "configuration_missing",
+      setting: "apollo_settings",
+    });
+    const refused = (
+      await search(agent, { cause: "address_refused", limit: 1 })
+    ).page.items[0];
+    expect(refused).toMatchObject({
+      accountId: brand.accountId,
+      cause: "address_refused",
+      setting: null,
+    });
   });
 
   it("refuses a member session (401) and the web surface (404), without a session (401)", async () => {

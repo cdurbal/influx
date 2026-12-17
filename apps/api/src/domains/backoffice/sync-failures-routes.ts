@@ -17,6 +17,7 @@ import {
   type SyncFailuresResponse,
   type SyncFailuresSearch,
 } from "@influx/contracts/backoffice-actions";
+import type { SyncSetting } from "@influx/contracts/backoffice-accounts";
 import * as z from "zod";
 import type { ApiDatabase } from "../../db/index.ts";
 import { RequestValidationError } from "../../platform/errors.ts";
@@ -77,8 +78,14 @@ function decodeCursor(value: string): SyncFailureCursor {
   };
 }
 
-/** The cause of a pair in failure, by the one correspondence table (RG99). */
-function causeOf(line: SyncFailureLine): SyncFailureCause {
+/**
+ * The cause of a pair in failure, by the one correspondence table (RG99), and the missing setting it
+ * names (RG160 point 4, RUK-06a): null outside configuration_missing.
+ */
+function causeOf(line: SyncFailureLine): {
+  cause: SyncFailureCause;
+  setting: SyncSetting | null;
+} {
   const status = syncStatusOf(
     {
       liveStatus: null,
@@ -94,7 +101,10 @@ function causeOf(line: SyncFailureLine): SyncFailureCause {
   if (!cause.success) {
     throw new Error("a pair in failure mapped to a cause outside the failures");
   }
-  return cause.data;
+  return {
+    cause: cause.data,
+    setting: cause.data === "configuration_missing" ? status.setting : null,
+  };
 }
 
 export function registerSyncFailuresRoutes(
@@ -136,15 +146,19 @@ export function registerSyncFailuresRoutes(
         const normalCases = await normalSyncCases(tx);
         return {
           asOf,
-          items: page.map((line) => ({
-            accountId: line.accountId,
-            role: line.role,
-            publicName: line.publicName,
-            destination: line.destination,
-            cause: causeOf(line),
-            attempts: line.attempts,
-            lastAttemptAt: line.lastAttemptAt,
-          })),
+          items: page.map((line) => {
+            const { cause, setting } = causeOf(line);
+            return {
+              accountId: line.accountId,
+              role: line.role,
+              publicName: line.publicName,
+              destination: line.destination,
+              cause,
+              setting,
+              attempts: line.attempts,
+              lastAttemptAt: line.lastAttemptAt,
+            };
+          }),
           nextCursor:
             lines.length > body.limit && last !== undefined
               ? encodeCursor(last.cursor)

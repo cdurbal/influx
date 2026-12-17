@@ -15,7 +15,7 @@
 | F1a | F1a.md | fondateur | — | — | fondateur | fait | 2026-12-17 : « conforme » (deux fiches, profil anonyme, écarts à la maquette listés à la recette) |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | fait | fiche campagne sur la maquette ; vue créateur en onglet servie par la fiche ; publiée et en pause figées ; couples E17 joués, écarts soumis ; 188 clés |
 | 05 | 05.md | commit | opus | high | dev-react-node | fait | recherche identifiée sur la maquette ; couverture au geste ; Liée à et Responsable lus au geste ; facettes gardées ; couples E13.1 joués, écarts soumis ; EC 1-4 |
-| 06a | 06a.md | commit | opus | high | dev-react-node | à faire | champ additif `setting`, nul hors `configuration_missing` ; avant 06 |
+| 06a | 06a.md | commit | opus | high | dev-react-node | fait | `setting` additif par le `syncStatusOf` déjà appelé, nul hors `configuration_missing` ; ni requête, ni GRANT, ni lecture de plus |
 | 06 | 06.md | commit | sonnet | high | dev-react-node | à faire | vue provisoire de RUJ retirée ; échecs et cas normaux jamais additionnés |
 | 07 | 07.md | commit | opus | high | dev-react-node | à faire | I-4 ; PD1 à PD7, mot de passe et code (B-5) |
 | 08 | 08.md | commit | opus | high | dev-react-node | à faire | I-4 ; invitation d'admin en double validation ; lien une fois |

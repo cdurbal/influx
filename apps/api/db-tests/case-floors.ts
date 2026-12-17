@@ -88,7 +88,7 @@ export const DB_CASE_FLOORS: Readonly<Record<string, number>> = {
   // RUD-07 (RUD-T11, T12, T14, T07.7 to T07.9): the brand page, the compared facts, the previews of the backoffice
   "db-tests/rud-brand-page-route.test.ts": 12,
   // RUD-08 (RUD-T08.1 to T08.7, T08.9, T08.10, 0338): the joined shortlist, queue 9, the failures by line
-  "db-tests/rud-joined-selection-route.test.ts": 11,
+  "db-tests/rud-joined-selection-route.test.ts": 12,
   // RUH-11 (RUH-T8, 0344): the profile and its verifications sent at once, all or nothing, the way out of
   // an ownership, no examination nor publication before it
   "db-tests/ruh-grouped-submission.test.ts": 13,

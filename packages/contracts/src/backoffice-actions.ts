@@ -164,6 +164,8 @@ export const syncFailureRowSchema = z.strictObject({
   publicName: z.string().nullable(),
   destination: syncDestinationSchema,
   cause: syncFailureCauseSchema,
+  /** RUK-06a (05 RG160 point 4): the missing INFLUXX setting; null outside configuration_missing. */
+  setting: syncSettingSchema.nullable(),
   /** The attempts of the last failed line of the queue (0101); null when none is kept. */
   attempts: z.number().int().nonnegative().nullable(),
   lastAttemptAt: z.iso.datetime().nullable(),
