@@ -340,4 +340,34 @@ describe("the properties of the column (E06.1-S24, E06-Q11)", () => {
     expect(lines.some((line) => line.key === "company")).toBe(false);
     expect(lines.find((line) => line.key === "owner")?.subs).toEqual([]);
   });
+
+  it("RUK-03 E06.2-T03 names the inviter and the date of an invitation, and « (vous) » for the caller alone (E06.2-S13)", () => {
+    const invited = {
+      ...DETAIL,
+      account: {
+        ...DETAIL.account,
+        source: { ...DETAIL.account.source, viaInvitation: true },
+      },
+      invitation: {
+        invitedBy: { accountId: AGENT, displayName: "Camille D." },
+        invitedAt: "2026-11-10T09:00:00.000Z",
+      },
+    };
+    const source = accountPropertiesOf(invited).find(
+      (line) => line.key === "source",
+    );
+    expect(source?.value).toBe(messages.account.sourceInvitation);
+    expect(source?.subs[0]).toBe(
+      t.invitedBy("Camille D.", formatDate("2026-11-10T09:00:00.000Z")),
+    );
+    expect(
+      accountPropertiesOf(invited, true).find((line) => line.key === "owner")
+        ?.value,
+    ).toBe(t.meta.you("Julien"));
+    expect(
+      accountPropertiesOf({ ...invited, invitation: null }).find(
+        (line) => line.key === "source",
+      )?.subs,
+    ).toHaveLength(2);
+  });
 });

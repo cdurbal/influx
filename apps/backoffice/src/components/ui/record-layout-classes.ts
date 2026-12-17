@@ -3,6 +3,7 @@
 // (`--grid-bo-panel`) from 1 280 px, a card that scrolls with the page and never stays in view (asked by the
 // founder); below 1 280 px the properties come under the content, after a filet. Tokens only.
 import { cn } from "@/components/ui/class-names";
+import { IDENTIFIED_LOGGED_CLASSES } from "./identified-view-classes";
 
 export const RECORD_LAYOUT_CLASSES = "flex flex-col gap-5";
 
@@ -19,6 +20,9 @@ export const RECORD_WORDS_CLASSES = "flex min-w-0 flex-col gap-2";
 export const RECORD_TITLE_CLASSES =
   "font-display text-title-page font-extrabold tracking-heading text-text-primary";
 
+/** The line under the name of a creator: « Alias public : … · {topic} » (E06.2-S03). */
+export const RECORD_ALIAS_CLASSES = "text-sm text-text-secondary";
+
 export const RECORD_META_CLASSES =
   "flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-text-secondary";
 
@@ -26,6 +30,12 @@ export const RECORD_ACTIONS_CLASSES =
   "flex flex-wrap items-center gap-x-3 gap-y-2";
 
 export const RECORD_LOGGED_CLASSES = "text-xs text-text-tertiary";
+
+/**
+ * The logged read of a record that shows a legal name and exact figures (C62; E06.2-S05): the bar of 4 px and the
+ * capitals of the identified view, in its fifth hue, before any exact datum.
+ */
+export const RECORD_LOGGED_IDENTIFIED_CLASSES = IDENTIFIED_LOGGED_CLASSES;
 
 /** The content and the properties: one column, then side by side from `xl`, the properties at 352 px. */
 export const RECORD_GRID_CLASSES = cn(

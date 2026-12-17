@@ -29,6 +29,7 @@ import {
 } from "../e2e/visual/app-deviations";
 import { RUH_CAUSES } from "../e2e/visual/app-deviations-ruh";
 import { RUJ_CAUSES } from "../e2e/visual/app-deviations-ruj";
+import { RUK_CAUSES } from "../e2e/visual/app-deviations-ruk";
 import { CASE_FLOORS as MOCKUP_CASE_FLOORS } from "../e2e/visual/case-floors";
 import {
   canonicalFamily,
@@ -623,6 +624,10 @@ describe("the couples mockup ↔ application", () => {
       "E05.1:publie",
       "E05b.2:soumise",
       "E19.1:provisoire",
+      "E06.1:marque",
+      "E06.1:calme",
+      "E06.1:corriger",
+      "E06.2:createur",
     ]);
     expect(new Set(VISUAL_COUPLES.map((each) => each.mockup.file))).toEqual(
       new Set([
@@ -641,6 +646,7 @@ describe("the couples mockup ↔ application", () => {
         "proto-bo-listes.html",
         "proto-bo-decision.html",
         "proto-bo-mobile.html",
+        "proto-bo-fiche-compte.html",
       ]),
     );
     expect(coupleProblems(VISUAL_COUPLES)).toEqual([]);
@@ -852,6 +858,16 @@ describe("the couples mockup ↔ application", () => {
             true,
           );
           expect(Object.values(RUJ_CAUSES), deviation.id).toContain(
+            deviation.why,
+          );
+        } else if (deviation.id.startsWith("RUK-")) {
+          // The brand record (01, 02) and the creator record (03) of RUK: written by cause, submitted to the founder at F1a of RUK, then granted in 06b §7.
+          expect(deviation.status, deviation.id).toBe("submitted");
+          expect(id, deviation.id).toMatch(/^E06\.[12]:/);
+          expect(deviation.id.startsWith(`RUK-${id}-D`), deviation.id).toBe(
+            true,
+          );
+          expect(Object.values(RUK_CAUSES), deviation.id).toContain(
             deviation.why,
           );
         } else if (deviation.id.startsWith("RUF-")) {

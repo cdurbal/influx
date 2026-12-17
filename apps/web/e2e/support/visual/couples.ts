@@ -37,6 +37,11 @@ import { showMockupDashboard } from "./dashboard-answers";
 import { showMockupAccounts } from "./accounts-answers";
 import { showMockupQueue } from "./queue-answers";
 import {
+  recordPathOf,
+  showMockupRecord,
+  type RecordState,
+} from "./record-answers";
+import {
   DECISION_ENTRY_ID,
   showMockupDecision,
   showMockupSubmittedVersion,
@@ -4310,6 +4315,139 @@ const ENTRY_ADDRESS_LINES = (screen: string): VisualCouple["matrix"] =>
   ] as VisualCouple["matrix"];
 
 /** The couples of the jalons: the four states of the member shell in RUB (line 11). */
+// RUK-01 to RUK-03 (played at RUK-03): the record of a member account, signed in as an agent, its reads answered with
+// « Terre & Thé » (E06.1: `marque`, `calme`, `corriger`) and « Léa Vandamme » (E06.2: `createur`), record-answers.ts.
+const RECORD_HEAD = "[data-record-layout] > header";
+const RECORD_SIDE = "[data-record-side]";
+const recordSection = (name: string): string =>
+  `[data-record-section="${name}"]`;
+const shown = (selector: string): string => `${selector}:not([hidden])`;
+
+function recordCouple(state: RecordState): VisualCouple {
+  const creator = state === "createur";
+  const screen = creator ? "E06.2" : "E06.1";
+  const line = (rank: number, mockup: string, app: string) => ({
+    name: `${screen}-S${String(rank).padStart(2, "0")}`,
+    mockup,
+    app,
+  });
+  const section = (name: string, mockup: string) => ({
+    name,
+    mockup: `section[aria-labelledby="${mockup}"]`,
+    app: recordSection(name),
+  });
+  return {
+    id: `${screen}:${state}`,
+    mockup: { file: "proto-bo-fiche-compte.html", state },
+    app: {
+      front: "backoffice",
+      path: recordPathOf(state),
+      load: { space: "backoffice", options: { role: "agent" } },
+      ready: "main h1",
+      prepare: (page) => showMockupRecord(page, state),
+    },
+    windows: [
+      { width: 1024, height: 768 },
+      { width: 1280, height: 800 },
+      { width: 1440, height: 900 },
+    ],
+    structure: { mockup: "main", app: "main" },
+    parts: [
+      { name: "head", mockup: "main > header", app: RECORD_HEAD },
+      section("todo", "h-todo"),
+      section("profile", "h-prof"),
+      ...(creator
+        ? [section("networks", "h-net"), section("portfolio", "h-port")]
+        : [section("campaigns", "h-camp")]),
+      section("badges", "h-badge"),
+      section("activity", "h-act"),
+      { name: "side", mockup: "aside.f-side", app: RECORD_SIDE },
+    ],
+    matrix: creator
+      ? [
+          line(1, shown("h1.t-page"), `${RECORD_HEAD} h1`),
+          line(3, shown("p.alias"), `${RECORD_HEAD} h1 + p`),
+          line(4, shown(".h-actions .go"), `${RECORD_HEAD} a[target="_blank"]`),
+          line(5, shown("p.journal"), `${RECORD_HEAD} > p`),
+          line(6, shown("dl.facts"), `${recordSection("profile")} dl`),
+          line(
+            7,
+            "#h-net ~ .idv",
+            `${recordSection("networks")} [data-identified-frame]`,
+          ),
+          line(9, ".thumbs", `${recordSection("portfolio")} ul`),
+          line(10, "#h-port ~ a.go", `${recordSection("portfolio")} a`),
+          line(
+            11,
+            "#h-badge ~ .tbl-wrap",
+            `${recordSection("badges")} [data-dense-table]`,
+          ),
+          line(
+            13,
+            '.f-side section[aria-labelledby="h-acc"]',
+            '[data-record-group="account"]',
+          ),
+          line(14, shown(".todo-rows"), `${recordSection("todo")} ul`),
+          line(
+            15,
+            'section[aria-labelledby="h-act"] > div:not([hidden])',
+            `${recordSection("activity")} [data-timeline]`,
+          ),
+        ]
+      : [
+          line(2, shown(".logo-plate"), `${RECORD_HEAD} h1`),
+          line(3, shown("h1.t-page"), `${RECORD_HEAD} h1`),
+          line(6, shown("p.meta"), `${RECORD_HEAD} h1 + p`),
+          line(7, "#b-verify", `${RECORD_HEAD} button:first-of-type`),
+          line(8, "#b-draft", `${RECORD_HEAD} button[aria-expanded]`),
+          line(10, shown("p.journal"), `${RECORD_HEAD} > p`),
+          line(11, "#h-todo", `${recordSection("todo")} h2`),
+          ...(state === "calme"
+            ? [line(13, ".allclear", `${recordSection("todo")} p`)]
+            : [line(12, shown(".todo-rows"), `${recordSection("todo")} ul`)]),
+          line(15, shown("dl.facts"), `${recordSection("profile")} dl`),
+          line(17, "#h-camp", `${recordSection("campaigns")} h2`),
+          line(
+            20,
+            'section[aria-labelledby="h-camp"] .tbl-wrap',
+            `${recordSection("campaigns")} [data-dense-table]`,
+          ),
+          line(21, "#h-badge", `${recordSection("badges")} h2`),
+          line(22, "#h-act", `${recordSection("activity")} h2`),
+          line(
+            24,
+            '.f-side section[aria-labelledby="h-acc"]',
+            '[data-record-group="account"]',
+          ),
+          line(25, "ul.sync", '[data-record-group="sync"] ul'),
+          line(
+            27,
+            "#h-contact ~ .idv",
+            '[data-record-group="contact"] [data-identified-frame]',
+          ),
+          ...(state === "corriger"
+            ? [
+                line(
+                  28,
+                  "#d-fix",
+                  '[data-record-group="rare"] details:first-of-type',
+                ),
+              ]
+            : []),
+        ],
+    zones: [{ name: "content", mockup: "main", app: "main" }],
+    masks: [],
+    variables: [],
+  };
+}
+
+const RECORD_COUPLES: readonly VisualCouple[] = [
+  recordCouple("marque"),
+  recordCouple("calme"),
+  recordCouple("corriger"),
+  recordCouple("createur"),
+];
+
 export const VISUAL_COUPLES: readonly VisualCouple[] = [
   shellCouple("marque-neuve", "/fr/marque", {
     space: "brand",
@@ -4556,6 +4694,8 @@ export const VISUAL_COUPLES: readonly VisualCouple[] = [
   SUBMITTED_COUPLE,
   // RUJ-10: the window too small (E19.1).
   SMALL_WINDOW_COUPLE,
+  // RUK-01 to RUK-03: the record of a member account, a brand in three states and a creator (E06.1, E06.2).
+  ...RECORD_COUPLES,
 ];
 
 const COUPLE_ID = /^(E\d{2}[a-z]?(?:\.\d)?):([a-z0-9-]+)$/;

@@ -34,7 +34,14 @@ const t = messages.accountRecord;
 const SIDE_LIST_CLASSES = "break-words";
 const SUB_CLASSES = "block text-text-tertiary";
 
-export function AccountPropertiesGroup({ detail }: { detail: Detail }) {
+export function AccountPropertiesGroup({
+  detail,
+  callerIsOwner,
+}: {
+  detail: Detail;
+  /** The entries say that the caller is the responsible salesperson (RG36): « (vous) ». */
+  callerIsOwner: boolean;
+}) {
   return (
     <Section
       title={t.account.title}
@@ -46,7 +53,7 @@ export function AccountPropertiesGroup({ detail }: { detail: Detail }) {
         size="xs"
         labelWidth="compact"
         className={SIDE_LIST_CLASSES}
-        items={accountPropertiesOf(detail).map((line) => ({
+        items={accountPropertiesOf(detail, callerIsOwner).map((line) => ({
           label: line.label,
           value: line.value,
           sub:

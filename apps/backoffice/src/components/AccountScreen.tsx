@@ -5,8 +5,12 @@
 // its role and state, its facts, its actions, the logged read), then « À traiter », « Profil », « Campagnes »,
 // « Badges », « Activité », and the column of properties: « Compte », « Synchronisation », « Interlocuteur »,
 // « Gestes rares » (C61). The reads are use-account-record.ts (one journal line per opening); the words are
-// account-record-view.ts. The record of a creator keeps its blocks as they were until RUK-03. Never a sign-in code, a
-// password, an e-mail content nor an Apollo datum (RG107, RG43).
+// account-record-view.ts. Never a sign-in code, a password, an e-mail content nor an Apollo datum (RG107, RG43).
+// RUK-03 (E06.2; state `createur`; modele-archi.md §2 point 03, modele-secu.md §3): the record of a creator has no
+// logo; its `h1` is the legal name marked ▮ (C62), the public alias and the primary topic under it, and its logged
+// read is the identified line; « Profil », « Réseaux et audience » (C62) and « Portfolio » take the place of
+// « Campagnes », and the column has no « Interlocuteur ». The visuals are read at the agent's gesture only
+// (use-creator-visuals.ts, RU-42).
 // RUK-02 (E06.1-S07, S08, S17, S18, S32, S33; jalons/ruk/modele-ux.md §2): the gestures of the head open their panel
 // in the page, never by themselves: « Lancer la vérification » (a target served) the panel under the badges, where
 // « Retirer » opens the withdrawal (one panel at a time); « Créer un brouillon de campagne » and « Créer un
@@ -32,7 +36,12 @@ import {
   publicPageHref,
 } from "./AccountBrandBlocks";
 import { CampaignDraftPanel, type CreatedDraft } from "./AccountCampaignsBlock";
-import { AccountCreatorBlocks } from "./AccountCreatorBlocks";
+import {
+  CreatorNetworksSection,
+  CreatorPortfolioSection,
+  CreatorProfileSection,
+} from "./AccountCreatorBlocks";
+import { aliasLineOf, creatorTitleOf } from "./account-creator-view";
 import { AccountRareGestures } from "./AccountRareGestures";
 import { AccountPropertiesGroup, AccountSyncGroup } from "./AccountSide";
 import { AccountTodo } from "./AccountTodo";
@@ -43,6 +52,7 @@ import { recordHref } from "./campaign-record-view";
 import { ActionLink } from "./ui/ActionLink";
 import { Button } from "./ui/Button";
 import { EyeIcon, PlusIcon } from "./ui/icons";
+import { IdentifiedMark } from "./ui/IdentifiedView";
 import { LogoPlate } from "./ui/LogoPlate";
 import { Notice } from "./ui/Notice";
 import { PageFrame } from "./ui/PageFrame";
@@ -52,6 +62,7 @@ import { Skeleton } from "./ui/Skeleton";
 import { StatusBadge } from "./ui/StatusBadge";
 import { usePublicPageSource } from "./use-brand-preview";
 import { useAccountRecord } from "./use-account-record";
+import { useCreatorVisuals } from "./use-creator-visuals";
 
 const t = messages.accountRecord;
 
@@ -60,6 +71,7 @@ const LINK_CLASSES =
 
 export function AccountScreen({ id }: { id: string }) {
   const read = useAccountRecord(id);
+  const visuals = useCreatorVisuals(id);
   const [now] = useState(() => new Date());
   const [panel, setPanel] = useState<BadgePanel>(null);
   const [draftOpen, setDraftOpen] = useState(false);
@@ -69,7 +81,11 @@ export function AccountScreen({ id }: { id: string }) {
   const draftOpener = useRef<HTMLButtonElement | null>(null);
   const createdLink = useRef<HTMLAnchorElement | null>(null);
   const detail = read.record.kind === "ok" ? read.record.data : null;
-  usePageCrumb(detail === null ? null : recordTitleOf(detail));
+  const creatorTitle =
+    detail?.account.role === "creator" ? creatorTitleOf(detail.creator) : null;
+  usePageCrumb(
+    detail === null ? null : (creatorTitle?.text ?? recordTitleOf(detail)),
+  );
   usePublicPageSource(
     id,
     detail?.brand?.publicView ?? null,
@@ -103,7 +119,8 @@ export function AccountScreen({ id }: { id: string }) {
 
   const { account } = detail;
   const brand = account.role === "advertiser";
-  const title = recordTitleOf(detail);
+  const title = creatorTitle?.text ?? recordTitleOf(detail);
+  const aliasLine = brand ? null : aliasLineOf(detail.creator);
   const state = accountStateOf(account);
   const notice = accountNoticeOf(account);
   const readOnly = isReadOnly(account);
@@ -151,7 +168,16 @@ export function AccountScreen({ id }: { id: string }) {
           ) : undefined,
           title: (
             <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span>{title}</span>
+              <span>
+                {title}
+                {creatorTitle?.legal === true ? (
+                  <IdentifiedMark
+                    label={messages.queueReview.parenthesized(
+                      messages.accountCreator.legalMarkLabel,
+                    )}
+                  />
+                ) : null}
+              </span>
               <RoleBadge
                 role={account.role}
                 label={messages.roles[account.role]}
@@ -159,6 +185,14 @@ export function AccountScreen({ id }: { id: string }) {
               <StatusBadge tone={state.tone}>{state.label}</StatusBadge>
             </span>
           ),
+          alias:
+            aliasLine === null ? undefined : (
+              <>
+                {messages.accountCreator.aliasLabel}{" "}
+                <b className="font-bold">{aliasLine.alias}</b>
+                {aliasLine.topic === null ? null : ` · ${aliasLine.topic}`}
+              </>
+            ),
           meta: (
             <>
               {meta.map((part, at) => (
@@ -213,9 +247,12 @@ export function AccountScreen({ id }: { id: string }) {
                 aria-hidden="true"
                 className="size-(--size-icon-sm) shrink-0"
               />
-              {messages.account.journaled}
+              {brand
+                ? messages.account.journaled
+                : messages.accountCreator.journaled}
             </span>
           ),
+          loggedTone: brand ? "plain" : "identified",
         }}
         main={
           <>
@@ -286,10 +323,19 @@ export function AccountScreen({ id }: { id: string }) {
                 )}
               </>
             ) : (
-              <AccountCreatorBlocks
-                accountId={account.id}
-                creator={detail.creator}
-              />
+              <>
+                <CreatorProfileSection creator={detail.creator} now={now} />
+                {detail.creator === null ? null : (
+                  <>
+                    <CreatorNetworksSection creator={detail.creator} />
+                    <CreatorPortfolioSection
+                      accountId={account.id}
+                      creator={detail.creator}
+                      visuals={visuals}
+                    />
+                  </>
+                )}
+              </>
             )}
             <AccountBadgesBlock
               accountId={account.id}
@@ -314,7 +360,10 @@ export function AccountScreen({ id }: { id: string }) {
         }
         side={
           <>
-            <AccountPropertiesGroup detail={detail} />
+            <AccountPropertiesGroup
+              detail={detail}
+              callerIsOwner={callerIsOwner}
+            />
             <AccountSyncGroup
               detail={detail}
               now={now}

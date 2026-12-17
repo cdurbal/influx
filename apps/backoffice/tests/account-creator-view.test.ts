@@ -10,8 +10,14 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
+  aliasLineOf,
+  audienceWords,
+  creatorDecisionItemsOf,
+  creatorFactsOf,
+  creatorTitleOf,
   networkRows,
   portfolioWords,
+  visualsOf,
 } from "../src/components/account-creator-view";
 import { profileFilterHref } from "../src/components/portfolio-queue-view";
 import {
@@ -110,20 +116,150 @@ describe("networkRows (block 2)", () => {
   });
 });
 
+describe("RUK-03 E06.2-T03 the networks of the mockup (E06.2-S07, S08)", () => {
+  it("writes the handle under the network, else the pseudonym, the main line and the source by flags", () => {
+    const [first, second] = networkRows(CREATOR.networks);
+    expect(first).toMatchObject({
+      handle: "@cuisine_de_lea",
+      primary: true,
+      awaiting: false,
+      observed: true,
+    });
+    expect(second).toMatchObject({
+      handle: null,
+      primary: false,
+      awaiting: true,
+      observed: false,
+    });
+    const [pseudonymOnly] = networkRows([
+      { ...CREATOR.networks[0]!, handle: null },
+    ]);
+    expect(pseudonymOnly?.handle).toBe("Léa en cuisine");
+  });
+
+  it("says the exact audience of the main line by country, never an age band nor a gender, and nothing without one", () => {
+    expect(audienceWords(CREATOR.networks)).toBe("Audience : France 62 %.");
+    expect(audienceWords([CREATOR.networks[1]!])).toBeNull();
+  });
+});
+
+describe("RUK-03 E06.2-T03 the head of a creator (E06.2-S01, S03; E06-Q12)", () => {
+  it("names the legal name first, else the alias without the mark, and the alias with the primary topic", () => {
+    expect(creatorTitleOf(CREATOR)).toEqual({
+      text: "Léa Martin",
+      legal: true,
+    });
+    expect(
+      creatorTitleOf({
+        ...CREATOR,
+        identity: {
+          legalFirstName: null,
+          legalLastName: null,
+          alias: "B7KQ2M",
+        },
+      }),
+    ).toEqual({ text: "B7KQ2M", legal: false });
+    expect(creatorTitleOf(null)).toBeNull();
+    expect(aliasLineOf(CREATOR)).toEqual({
+      alias: "B7KQ2M",
+      topic: expect.any(String) as string,
+    });
+    expect(
+      aliasLineOf({
+        ...CREATOR,
+        identity: { ...CREATOR.identity, alias: null },
+      }),
+    ).toBeNull();
+  });
+});
+
+describe("RUK-03 E06.2-T03 the profile of a creator (E06.2-S06, S16; D78)", () => {
+  it("writes the state, the completeness, the fields waiting and the rates no one entered", () => {
+    const facts = creatorFactsOf(CREATOR.profile);
+    expect(facts.map((fact) => fact.key)).toEqual([
+      "state",
+      "completeness",
+      "changed",
+      "rates",
+    ]);
+    expect(facts[1]).toMatchObject({ value: "90 %" });
+    expect(facts[3]).toMatchObject({ label: t.ratesTitle, value: t.rates });
+    const complete = creatorFactsOf({
+      ...CREATOR.profile,
+      completenessPercent: 100,
+      changedFields: ["headline"],
+    });
+    expect(complete[1]).toMatchObject({ value: t.complete, complete: true });
+    expect(complete[0]?.value).toBe(
+      messages.accountRecord.profile.pendingChange(
+        messages.queueReview.statuses.published,
+      ),
+    );
+    expect(complete[2]?.value).toBe(messages.creatorQueue.fields.headline);
+  });
+
+  it("words a decision in a sentence, its reason by code and the late mark", () => {
+    const [item] = creatorDecisionItemsOf(
+      [
+        {
+          outcome: "rejected",
+          decidedAt: "2026-11-13T10:05:00.000Z",
+          decidedBy: {
+            accountId: "6f1d6c1e-0000-4000-8000-000000000009",
+            displayName: "Camille D.",
+          },
+          late: true,
+          reasonCode: null,
+        },
+      ],
+      new Date("2026-11-24T09:00:00.000Z"),
+    );
+    expect(item).toMatchObject({
+      actor: "Camille D.",
+      text: `${messages.accountRecord.profile.rejected(messages.accountRecord.profile.unset)} ${messages.accountRecord.profile.late}`,
+    });
+  });
+});
+
 describe("portfolioWords (block 4)", () => {
   it("counts the visuals deposited and those waiting, in one line", () => {
-    expect(portfolioWords(CREATOR.portfolio)).toBe(
-      "12 visuels déposés · 2 en attente de modération",
-    );
+    expect(portfolioWords(CREATOR.portfolio)).toBe("12 visuels · 2 en attente");
     expect(portfolioWords({ deposited: 1, pending: 0, visuals: [] })).toBe(
-      "1 visuel déposé · aucun en attente de modération",
+      "1 visuel · aucun en attente",
     );
   });
 
   it("says that nothing was deposited", () => {
-    expect(portfolioWords({ deposited: 0, pending: 0, visuals: [] })).toBe(
-      t.portfolioNone,
-    );
+    expect(
+      portfolioWords({ deposited: 0, pending: 0, visuals: [] }),
+    ).toBeNull();
+    expect(t.portfolioNone).toBe("Aucun visuel déposé.");
+  });
+
+  it("lists the approved visuals by their place, identifiers only (RU-42)", () => {
+    expect(
+      visualsOf({
+        deposited: 2,
+        pending: 0,
+        visuals: [
+          {
+            id: "6f1d6c1e-0000-4000-8000-000000000012",
+            order: 2,
+            width: 1080,
+            height: 1350,
+          },
+          {
+            id: "6f1d6c1e-0000-4000-8000-000000000011",
+            order: 1,
+            width: 1080,
+            height: 1350,
+          },
+        ],
+      }),
+    ).toEqual([
+      { id: "6f1d6c1e-0000-4000-8000-000000000011", name: "Visuel 1" },
+      { id: "6f1d6c1e-0000-4000-8000-000000000012", name: "Visuel 2" },
+    ]);
   });
 
   it("leads to the queue narrowed to the profile by the filter of the queue", () => {

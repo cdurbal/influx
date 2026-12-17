@@ -15,6 +15,7 @@
 /** A difference of a couple: the lines app.spec.ts writes for it, where, and why. */
 import { RUH_DEVIATIONS } from "./app-deviations-ruh.ts";
 import { RUJ_DEVIATIONS } from "./app-deviations-ruj.ts";
+import { RUK_DEVIATIONS } from "./app-deviations-ruk.ts";
 
 export type SubmittedDeviation = {
   /** `RUB-11-D<n>`: the line of the table of the commit and of F1. */
@@ -22735,6 +22736,11 @@ const BASE_DEVIATIONS: DeviationsByCouple = {
   "E05b.2:soumise": [],
   // RUJ-10: the window too small, its differences written by cause in app-deviations-ruj.ts.
   "E19.1:provisoire": [],
+  // RUK-01 to RUK-03: the brand and creator records, their differences written by cause in app-deviations-ruk.ts.
+  "E06.1:marque": [],
+  "E06.1:calme": [],
+  "E06.1:corriger": [],
+  "E06.2:createur": [],
   "E08.2:fiche": [
     rug(
       "RUG-E08.2:fiche-D1",
@@ -23689,6 +23695,7 @@ export const SUBMITTED_DEVIATIONS: DeviationsByCouple = Object.fromEntries(
       ...(RENAME_DEVIATIONS[couple] ?? []),
       ...(RUH_DEVIATIONS[couple] ?? []),
       ...(RUJ_DEVIATIONS[couple] ?? []),
+      ...(RUK_DEVIATIONS[couple] ?? []),
     ],
   ]),
 );

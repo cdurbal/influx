@@ -14,7 +14,12 @@ import {
   type AccountDetailResponse,
   type AccountsResponse,
   type AccountsSearchBody,
+  type CreatorVisualContext,
 } from "@influx/contracts/backoffice-accounts";
+import {
+  portfolioImageResponseSchema,
+  type PortfolioImageResponse,
+} from "@influx/contracts/creator-portfolio";
 import {
   alertsResponseSchema,
   apolloSettingsResponseSchema,
@@ -316,6 +321,24 @@ export function readAccountBrandLogo(
     "GET",
     `/v1/bo/accounts/${idSegment(id)}/brand-logo`,
     accountBrandLogoResponseSchema,
+  );
+}
+
+/**
+ * The bytes of ONE approved visual of a creator (RUD-03, RU-42), at the agent's gesture only: each call writes one
+ * `profiles.visual_read` line on the account; the screen never asks twice for a visual it holds or awaits.
+ */
+export function readCreatorVisual(
+  accountId: string,
+  visualId: string,
+  context: CreatorVisualContext,
+): Promise<RelayResult<PortfolioImageResponse>> {
+  return callRelay(
+    "GET",
+    `/v1/bo/creators/${idSegment(accountId)}/visuals/${idSegment(visualId)}`,
+    portfolioImageResponseSchema,
+    undefined,
+    { context },
   );
 }
 

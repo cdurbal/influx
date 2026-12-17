@@ -43,5 +43,17 @@ export function identifiedViewClasses(variant: IdentifiedViewVariant) {
 /** ⬥ before the words of the hat: decorative, the words say it. */
 export const IDENTIFIED_HAT_ICON_CLASSES = "size-(--size-icon-sm) shrink-0";
 
+/**
+ * The logged read of a record that shows a legal name and exact figures (E06.2-S05; RecordLayout): the bar and the
+ * capitals of the hat, in the fifth hue, as one line.
+ */
+export const IDENTIFIED_LOGGED_CLASSES = cn(
+  "border-l-(length:--spacing-bo-identified-bar) border-bo-identified-accent pl-2",
+  "font-display text-xs font-bold uppercase tracking-overline text-bo-identified-accent",
+);
+
+/** The ground of a table inside a block of the identified view (C62; the pinned cell of DenseTable). */
+export const IDENTIFIED_SURFACE_CLASSES = "bg-bo-identified-bg";
+
 /** ▮ after the words of a link: hidden from assistive technology, said by its hidden text. */
 export const IDENTIFIED_MARK_CLASSES = "text-bo-identified-accent";

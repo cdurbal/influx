@@ -1,11 +1,13 @@
 import type { ReactNode } from "react";
 import {
   RECORD_ACTIONS_CLASSES,
+  RECORD_ALIAS_CLASSES,
   RECORD_GRID_CLASSES,
   RECORD_HEAD_CLASSES,
   RECORD_IDENTITY_CLASSES,
   RECORD_LAYOUT_CLASSES,
   RECORD_LOGGED_CLASSES,
+  RECORD_LOGGED_IDENTIFIED_CLASSES,
   RECORD_MAIN_CLASSES,
   RECORD_META_CLASSES,
   RECORD_SIDE_CLASSES,
@@ -19,12 +21,16 @@ export type RecordHeader = {
   logo?: ReactNode;
   /** The `h1`, already translated: the name, with its role, its state or the mark of a logged read. */
   title: ReactNode;
+  /** A line between the name and its facts: the public alias of a creator and its topic (E06.2-S03). */
+  alias?: ReactNode;
   /** The line of facts under it: country, language, dates, the person in charge. */
   meta?: ReactNode;
   /** The actions of the record, at the right of the head. */
   actions?: ReactNode;
   /** « Consultation enregistrée à votre nom, à 09 h 52. » (17b §4.8): what the opening logged. */
   logged?: ReactNode;
+  /** `identified`: the logged line of a record that shows a legal name and exact figures (C62, E06.2-S05). */
+  loggedTone?: "plain" | "identified";
 };
 
 export type RecordLayoutProps = {
@@ -56,6 +62,9 @@ export function RecordLayout({
             {header.logo}
             <div className={RECORD_WORDS_CLASSES}>
               <h1 className={RECORD_TITLE_CLASSES}>{header.title}</h1>
+              {header.alias === undefined ? null : (
+                <p className={RECORD_ALIAS_CLASSES}>{header.alias}</p>
+              )}
               {header.meta === undefined ? null : (
                 <p className={RECORD_META_CLASSES}>{header.meta}</p>
               )}
@@ -66,7 +75,15 @@ export function RecordLayout({
           )}
         </div>
         {header.logged === undefined ? null : (
-          <p className={RECORD_LOGGED_CLASSES}>{header.logged}</p>
+          <p
+            className={
+              header.loggedTone === "identified"
+                ? RECORD_LOGGED_IDENTIFIED_CLASSES
+                : RECORD_LOGGED_CLASSES
+            }
+          >
+            {header.logged}
+          </p>
         )}
       </header>
       <div className={RECORD_GRID_CLASSES}>

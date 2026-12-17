@@ -9,6 +9,7 @@
 // whole row, by one ring that its cells draw. No state of a row has a colour of its own: its cells say
 // it in words.
 import { cn } from "@/components/ui/class-names";
+import { IDENTIFIED_SURFACE_CLASSES } from "./identified-view-classes";
 
 export const DENSE_REGION_CLASSES = "isolate max-h-dvh w-full overflow-auto";
 
@@ -78,6 +79,8 @@ const SURFACE_CLASSES = {
   card: "bg-surface-card",
   /** A table inside a panel (C05), such as the targets of a verification under the badges of a record. */
   raised: "bg-surface-raised",
+  /** A table inside the identified view of a record (C62): the networks of a creator and their exact figures. */
+  identified: IDENTIFIED_SURFACE_CLASSES,
 };
 
 export type DenseSurface = keyof typeof SURFACE_CLASSES;

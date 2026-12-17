@@ -897,6 +897,9 @@ export const messages = {
       owner: (name: string) => `responsable : ${name}`,
       you: (name: string) => `${name} (vous)`,
     },
+    /** RUK-03 (E06.2-S13): under « invitation d'un commercial ». */
+    invitedBy: (name: string | null, date: string) =>
+      name === null ? `le ${date}` : `${name}, le ${date}`,
     publicPage: "Voir la page publique",
     publicPageShort: "Page publique",
     draft: {
@@ -1106,18 +1109,28 @@ export const messages = {
     networksTitle: "Réseaux et audience",
     mark: "▮",
     markLabel: "chiffres exacts, visibles des seuls rôles internes",
+    /** RUK-03 (E06.2-S01, C62): the mark of the legal name in the `h1`. */
+    legalMarkLabel: "nom légal, visible des seuls rôles internes",
+    /** RUK-03 (E06.2-S05; modele-ux.md §2; modele-secu.md §1, birth frozen by S): the logged read of a creator. */
+    journaled:
+      "Vue identifiée · nom légal et chiffres exacts · consultation enregistrée à votre nom",
+    /** RUK-03 (E06.2-S03). */
+    aliasLabel: "Alias public :",
+    /** RUK-03 (E06.2-S07): the hat of the identified view of the networks (C62). */
+    identifiedLabel: "Vue identifiée",
+    networksHat: "Vue identifiée · chiffres exacts, jamais une tranche",
     networksLead:
       "Chaque chiffre porte sa date de mesure et sa source : un chiffre sans date n’est pas une donnée. Ce sont les chiffres exacts, jamais une tranche. L’ouverture de cette fiche est enregistrée.",
     tableLabel: "Réseaux du créateur et chiffres exacts",
     noNetwork: "Aucun réseau déclaré.",
+    /** RUK-03 (E06.2-S07): the words of the mockup, abbreviated; the caption names the table. */
     columns: {
       network: "Réseau",
       followers: "Abonnés",
-      posts: "Publications sur 30 jours",
-      comments: "Commentaires moyens par publication",
-      engagement: "Engagement",
-      measuredAt: "Mesure du",
-      source: "Source",
+      posts: "Publ. 30 j",
+      comments: "Comm. moy.",
+      engagement: "Engag.",
+      measure: "Mesure",
     },
     primary: "Réseau principal",
     /** The words of textes.md § 4 « bo.account.creator.unlisted », reserved for this record (EC-L2G-15-4). */
@@ -1127,24 +1140,38 @@ export const messages = {
       declared: "déclarés",
       agent_observed: "constatés",
     } as Readonly<Record<string, string>>,
-    historyNote:
-      "L’évolution datée des chiffres n’est pas encore consultable ici.",
+    /** RUK-03 (E06.2-S08): the exact shares of the countries of the main line. */
+    audience: (shares: string) => `Audience : ${shares}.`,
+    audienceShare: (country: string, percent: string) =>
+      `${country} ${percent} %`,
     ratesTitle: "Tarifs",
     /** The words of textes.md § 4 « bo.account.creator.rates » (D78). */
     rates: "Aucun tarif saisi : les coûts se négocient avec le commercial.",
+    /** RUK-03 (E06.2-S06). */
+    complete: "Complet",
     portfolioTitle: "Portfolio",
     portfolioNone: "Aucun visuel déposé.",
     portfolioCount: (count: number) =>
-      count === 1 ? "1 visuel déposé" : `${count} visuels déposés`,
+      count === 1 ? "1 visuel" : `${count} visuels`,
     portfolioPending: (count: number) =>
-      count === 0
-        ? "aucun en attente de modération"
-        : `${count} en attente de modération`,
+      count === 0 ? "aucun en attente" : `${count} en attente`,
     portfolioLine: (deposited: string, pending: string) =>
       `${deposited} · ${pending}`,
-    openQueue: "Voir ces visuels dans la file de modération",
-    portfolioMasked:
-      "Aucune vignette ici : un visuel se lit, à la demande, sur l’écran de décision de la file.",
+    /** RUK-03 (E06.2-S10): the queue of the visuals, narrowed to the profile. */
+    openVisuals: (count: number) =>
+      count === 1 ? "Voir le visuel" : `Voir les ${count} visuels`,
+    /** RUK-03 (E06.2-S09; RU-42; modele-ux.md §2, §4): a visual is read at the agent's gesture, one logged read. */
+    visualsLabel: "Visuels validés du portfolio",
+    visualName: (order: number) => `Visuel ${order}`,
+    visualShow: "Voir le visuel",
+    visualShowName: (name: string) =>
+      `Voir le ${name.toLowerCase()}, lecture enregistrée`,
+    visualLoading: (name: string) => `${name} en cours de lecture`,
+    visualFailed: "Visuel indisponible.",
+    visualRetry: "Réessayer",
+    visualRetryName: (name: string) => `Réessayer : ${name.toLowerCase()}`,
+    visualPublished: "Publié",
+    visualApproved: "Validé",
   },
   /** L2F-18 (08 RG70, RG73 to RG77; 06 RG55; 15 RG75): the badges of an account and the ask for a withdrawal. */
   accountBadges: {

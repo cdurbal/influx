@@ -308,8 +308,15 @@ export type PropertyLine = {
   subs: string[];
 };
 
-/** E06.1-S24, E06-Q11: the properties of the account, each with its tertiary lines; an absent datum has no line. */
-export function accountPropertiesOf(detail: Detail): PropertyLine[] {
+/**
+ * E06.1-S24, E06-Q11: the properties of the account, each with its tertiary lines; an absent datum has no line.
+ * RUK-03 (E06.2-S13): the invitation the account came from names its inviter and its date when served, and the
+ * responsible salesperson is « (vous) » when the entries say that the caller is it (RG36).
+ */
+export function accountPropertiesOf(
+  detail: Detail,
+  callerIsOwner = false,
+): PropertyLine[] {
   const { account } = detail;
   const owner = currentOwnerOf(detail.ownership);
   const lines: (PropertyLine | null)[] = [
@@ -351,6 +358,14 @@ export function accountPropertiesOf(detail: Detail): PropertyLine[] {
       label: a.source,
       value: account.source.viaInvitation ? a.sourceInvitation : a.sourceDirect,
       subs: [
+        ...(account.source.viaInvitation && detail.invitation !== null
+          ? [
+              t.invitedBy(
+                detail.invitation.invitedBy?.displayName ?? null,
+                formatDate(detail.invitation.invitedAt),
+              ),
+            ]
+          : []),
         ...(account.source.utmSource === null
           ? []
           : [
@@ -374,7 +389,9 @@ export function accountPropertiesOf(detail: Detail): PropertyLine[] {
       value:
         owner === null
           ? messages.accounts.unowned
-          : (owner.agentDisplayName ?? a.unnamed),
+          : callerIsOwner
+            ? t.meta.you(owner.agentDisplayName ?? a.unnamed)
+            : (owner.agentDisplayName ?? a.unnamed),
       subs: owner === null ? [] : [t.ownerSince(formatDate(owner.assignedAt))],
     },
   ];
