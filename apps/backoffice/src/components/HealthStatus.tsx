@@ -1,8 +1,9 @@
 "use client";
 
-// The first three sections of the "Santé technique" screen, from one read (docs/mvp/02 §20.5, §11.3;
-// 15 RG165): the availability measured by the probe, the open technical alerts, the worker and its
-// periodic tasks. Read only. A state is a word with a symbol; the colour only reinforces it.
+// Three sections of the "Santé technique" screen, from one read the screen holds (E21.7, proto-bo-admin state
+// `sante`; docs/mvp/02 §20.5, §11.3; 15 RG165; jalons/ruk/modele-archi.md E21-Q21): the availability measured by
+// the probe, the worker and its periodic tasks, the open technical alerts. Each section draws its own states.
+// Read only. A state is a word with a symbol; the colour only reinforces it.
 import {
   OPS_PROBE_TARGETS,
   type OpsAlert,
@@ -11,17 +12,18 @@ import {
 } from "@influx/contracts/backoffice-ops";
 import { messages } from "@/messages/fr";
 import { HELP_CLASSES } from "./auth-classes";
-import { readOpsStatus } from "./backoffice-api";
+import { BLOCK_TITLE, TABULAR_CLASSES } from "./bo-classes";
 import {
-  BLOCK_TITLE,
-  TABLE_CLASSES,
-  TABULAR_CLASSES,
-  TD_CLASSES,
-  TH_CLASSES,
-} from "./bo-classes";
-import { DenseTableRegion } from "./DenseTableRegion";
-import { LoadGate, SectionFrame, StateText, type Tone } from "./HealthParts";
+  LoadGate,
+  SectionFrame,
+  StateText,
+  SUB_LINE_CLASSES,
+  WRAP_CELL_CLASSES,
+  type Tone,
+} from "./HealthParts";
 import {
+  badgeCycleOf,
+  beatAgeOf,
   formatAge,
   formatAlertValue,
   formatAvailability,
@@ -29,20 +31,28 @@ import {
   secondsSince,
   STALE_AFTER_SECONDS,
 } from "./ops-view-model";
-import { useOpsRead } from "./use-ops-read";
-import { formatDateTime, formatTime } from "./view-model";
+import { DenseTable, type DenseRow } from "./ui/DenseTable";
+import { PropertyList } from "./ui/PropertyList";
+import type { OpsLoad } from "./use-ops-read";
+import { formatDateTime, formatShortDateTime, formatTime } from "./view-model";
 
 const t = messages.health;
 const ta = t.availability;
+const tl = t.alerts;
+const tw = t.worker;
 
-function ProbeRow({ probe, now }: { probe: OpsProbe; now: string }) {
+type SectionProps = { load: OpsLoad<OpsStatusResponse>; retry: () => void };
+
+/** The last reading of a target: its state, its cause and its hour; an old one carries its day and says so. */
+function Reading({ probe, now }: { probe: OpsProbe; now: string }) {
   const state = probeState(probe);
   const last = probe.last;
-  const age = last === null ? null : secondsSince(now, last.checkedAt);
-  const tone: Tone =
-    state === "up" ? "ok" : state === "down" ? "bad" : "neutral";
+  if (last === null) {
+    return <StateText tone="neutral">{ta.unknown}</StateText>;
+  }
+  const stale = secondsSince(now, last.checkedAt) > STALE_AFTER_SECONDS;
   const failure =
-    last === null || last.failureCode === null
+    last.failureCode === null
       ? null
       : [
           ta.failures[last.failureCode],
@@ -51,43 +61,65 @@ function ProbeRow({ probe, now }: { probe: OpsProbe; now: string }) {
           .filter((part) => part !== null)
           .join(", ");
   return (
-    <tr>
-      <th scope="row" className={`${TD_CLASSES} text-left font-semibold`}>
-        {ta.targets[probe.target]}
-      </th>
-      <td className={TD_CLASSES}>
-        <StateText tone={tone}>{ta[state]}</StateText>
-        {failure === null ? null : <span>{ta.cause(failure)}</span>}
-        {age === null ? null : (
-          <span className={HELP_CLASSES}>{t.afterState(formatAge(age))}</span>
+    <>
+      <StateText tone={state === "up" ? "ok" : "bad"}>
+        {ta.reading(
+          `${ta[state]}${failure === null ? "" : ta.cause(failure)}`,
+          stale
+            ? formatShortDateTime(last.checkedAt)
+            : formatTime(last.checkedAt),
         )}
-        {age !== null && age > STALE_AFTER_SECONDS ? (
-          <>
-            {" "}
-            <StateText tone="warn">{ta.stale}</StateText>
-          </>
-        ) : null}
-      </td>
-      <td className={`${TD_CLASSES} ${TABULAR_CLASSES}`}>
-        {last === null ? messages.common.none : `${last.durationMs} ms`}
-      </td>
-      {(["day", "week", "month"] as const).map((key) => {
-        const window = probe.availability[key];
-        return (
-          <td key={key} className={`${TD_CLASSES} ${TABULAR_CLASSES}`}>
-            {window.checks === 0
-              ? messages.common.none
-              : ta.window(
-                  formatAvailability(window),
-                  window.failures,
-                  window.checks,
-                )}
-          </td>
-        );
-      })}
-    </tr>
+      </StateText>
+      {stale ? (
+        <span className="block">
+          <StateText tone="warn">{ta.stale}</StateText>
+        </span>
+      ) : null}
+    </>
   );
 }
+
+/** The availability of a window, its failures under it; a dash before any check, never 100 %. */
+function Share({ window }: { window: OpsProbe["availability"]["day"] }) {
+  if (window.checks === 0) {
+    return messages.common.none;
+  }
+  return (
+    <>
+      {formatAvailability(window)}
+      {window.failures === 0 ? null : (
+        <span className={SUB_LINE_CLASSES}>
+          {ta.failed(window.failures, window.checks)}
+        </span>
+      )}
+    </>
+  );
+}
+
+function probeRow(probe: OpsProbe, now: string): DenseRow {
+  return {
+    id: probe.target,
+    cells: [
+      ta.targets[probe.target],
+      <Reading key="reading" probe={probe} now={now} />,
+      probe.last === null
+        ? messages.common.none
+        : `${probe.last.durationMs} ms`,
+      <Share key="day" window={probe.availability.day} />,
+      <Share key="week" window={probe.availability.week} />,
+      <Share key="month" window={probe.availability.month} />,
+    ],
+  };
+}
+
+const AVAILABILITY_COLUMNS = [
+  { id: "target", label: ta.columns.target },
+  { id: "state", label: ta.columns.state },
+  { id: "duration", label: ta.columns.duration, align: "end" as const },
+  { id: "day", label: ta.columns.day, align: "end" as const },
+  { id: "week", label: ta.columns.week, align: "end" as const },
+  { id: "month", label: ta.columns.month, align: "end" as const },
+];
 
 function Availability({ status }: { status: OpsStatusResponse }) {
   const probes = [...status.probes].sort(
@@ -98,247 +130,161 @@ function Availability({ status }: { status: OpsStatusResponse }) {
   const measured = probes.some((probe) => probe.last !== null);
   return (
     <>
-      <DenseTableRegion label={ta.title}>
-        <table className={TABLE_CLASSES}>
-          <caption className="sr-only">{ta.title}</caption>
-          <thead>
-            <tr>
-              {(
-                ["target", "state", "duration", "day", "week", "month"] as const
-              ).map((key) => (
-                <th key={key} scope="col" className={TH_CLASSES}>
-                  {ta.columns[key]}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {probes.map((probe) => (
-              <ProbeRow key={probe.target} probe={probe} now={status.now} />
-            ))}
-          </tbody>
-        </table>
-      </DenseTableRegion>
+      <DenseTable
+        caption={ta.title}
+        columns={AVAILABILITY_COLUMNS}
+        rows={probes.map((probe) => probeRow(probe, status.now))}
+        state="ready"
+      />
       {measured ? null : <p className={HELP_CLASSES}>{ta.noMeasure}</p>}
     </>
   );
 }
 
-function AlertRow({ alert, now }: { alert: OpsAlert; now: string }) {
-  const tl = t.alerts;
-  return (
-    <tr>
-      <th scope="row" className={`${TD_CLASSES} text-left`}>
-        <span className="font-semibold">{alert.code}</span>{" "}
-        {tl.titles[alert.code] ?? tl.untitled}
-        {alert.subject === "" ? null : (
-          <span className={`block ${HELP_CLASSES}`}>
-            {tl.subject(alert.subject)}
-          </span>
-        )}
-      </th>
-      <td className={`${TD_CLASSES} ${TABULAR_CLASSES}`}>
-        {formatDateTime(alert.openedAt)}
-        <span className={`block ${HELP_CLASSES}`}>
-          {t.ago(formatAge(secondsSince(now, alert.openedAt)))}
-        </span>
-      </td>
-      <td className={`${TD_CLASSES} ${TABULAR_CLASSES}`}>
-        {alert.lastNotifiedAt === null
-          ? tl.notNotified
-          : tl.notified(
-              formatDateTime(alert.lastNotifiedAt),
-              alert.notifiedCount,
-            )}
-      </td>
-      <td className={TD_CLASSES}>
-        {alert.value.length === 0 ? (
-          messages.common.none
-        ) : (
-          <dl className="flex flex-wrap gap-x-4 gap-y-1">
-            {alert.value.map((entry) => (
-              <div key={entry.key} className="flex gap-1">
-                <dt className="font-mono text-text-secondary">{entry.key}</dt>
-                <dd className={`font-mono ${TABULAR_CLASSES}`}>
-                  {formatAlertValue(entry.value)}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        )}
-      </td>
-    </tr>
-  );
-}
-
-function Alerts({ status }: { status: OpsStatusResponse }) {
-  const tl = t.alerts;
-  if (status.alerts.length === 0) {
-    return (
-      <p>
-        <StateText tone="ok">{tl.empty}</StateText>
-      </p>
-    );
-  }
-  return (
-    <DenseTableRegion label={tl.title}>
-      <table className={TABLE_CLASSES}>
-        <caption className="sr-only">{tl.title}</caption>
-        <thead>
-          <tr>
-            {(["alert", "since", "notified", "value"] as const).map((key) => (
-              <th key={key} scope="col" className={TH_CLASSES}>
-                {tl.columns[key]}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {status.alerts.map((alert) => (
-            <AlertRow
-              key={`${alert.code}-${alert.subject}`}
-              alert={alert}
-              now={status.now}
-            />
-          ))}
-        </tbody>
-      </table>
-    </DenseTableRegion>
-  );
-}
-
-function Processes({ status }: { status: OpsStatusResponse }) {
-  const tw = t.worker;
-  if (status.worker.processes.length === 0) {
-    return <p className={HELP_CLASSES}>{tw.noBeat}</p>;
-  }
-  return (
-    <DenseTableRegion label={tw.title}>
-      <table className={TABLE_CLASSES}>
-        <caption className="sr-only">{tw.title}</caption>
-        <thead>
-          <tr>
-            {(
-              [
-                "instance",
-                "version",
-                "started",
-                "beat",
-                "turn",
-                "state",
-              ] as const
-            ).map((key) => (
-              <th key={key} scope="col" className={TH_CLASSES}>
-                {tw.columns[key]}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {status.worker.processes.map((process) => (
-            <tr key={`${process.instance}-${process.startedAt}`}>
-              <th scope="row" className={`${TD_CLASSES} text-left font-mono`}>
-                {process.instance}
-              </th>
-              <td className={`${TD_CLASSES} font-mono`}>{process.version}</td>
-              <td className={`${TD_CLASSES} ${TABULAR_CLASSES}`}>
-                {formatDateTime(process.startedAt)}
-              </td>
-              <td className={`${TD_CLASSES} ${TABULAR_CLASSES}`}>
-                {t.timeAndAge(
-                  formatTime(process.beatAt),
-                  formatAge(process.beatAgeSeconds),
-                )}
-              </td>
-              <td className={`${TD_CLASSES} ${TABULAR_CLASSES}`}>
-                {t.timeAndAge(
-                  formatTime(process.loopTurnAt),
-                  formatAge(process.loopTurnAgeSeconds),
-                )}
-              </td>
-              <td className={TD_CLASSES}>
-                {process.silent === null ? (
-                  <StateText tone="warn">{tw.notEvaluated}</StateText>
-                ) : process.silent ? (
-                  <StateText tone="bad">{tw.silent}</StateText>
-                ) : (
-                  <StateText tone="ok">{tw.beating}</StateText>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </DenseTableRegion>
-  );
-}
-
-function PeriodicTasks({ status }: { status: OpsStatusResponse }) {
-  const tw = t.worker;
-  if (status.periodic.length === 0) {
-    return <p className={HELP_CLASSES}>{tw.tasks.empty}</p>;
-  }
-  return (
-    <DenseTableRegion label={tw.tasks.title}>
-      <table className={TABLE_CLASSES}>
-        <caption className="sr-only">{tw.tasks.title}</caption>
-        <thead>
-          <tr>
-            {(
-              ["task", "period", "started", "finished", "outcome"] as const
-            ).map((key) => (
-              <th key={key} scope="col" className={TH_CLASSES}>
-                {tw.tasks.columns[key]}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {status.periodic.map((run) => (
-            <tr key={run.task}>
-              <th scope="row" className={`${TD_CLASSES} text-left`}>
-                {tw.tasks.names[run.task]}
-              </th>
-              <td className={`${TD_CLASSES} font-mono`}>{run.period}</td>
-              <td className={`${TD_CLASSES} ${TABULAR_CLASSES}`}>
-                {formatDateTime(run.startedAt)}
-              </td>
-              <td className={`${TD_CLASSES} ${TABULAR_CLASSES}`}>
-                {run.finishedAt === null
-                  ? messages.common.none
-                  : formatDateTime(run.finishedAt)}
-              </td>
-              <td className={TD_CLASSES}>
-                {run.outcome === null ? (
-                  <StateText tone="neutral">{tw.tasks.running}</StateText>
-                ) : (
-                  <StateText tone={run.outcome === "succeeded" ? "ok" : "bad"}>
-                    {tw.tasks.outcomes[run.outcome] ?? run.outcome}
-                  </StateText>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </DenseTableRegion>
-  );
-}
-
-function Worker({ status }: { status: OpsStatusResponse }) {
-  const tw = t.worker;
-  const { worker } = status;
+/** The three facts the mockup draws first: the worker, the last pass of the badges, the open alerts. */
+function WorkerFacts({ status }: { status: OpsStatusResponse }) {
+  const { worker, alerts } = status;
   const tone: Tone =
     worker.state === "running"
       ? "ok"
       : worker.state === "silent"
         ? "bad"
         : "warn";
+  const age = beatAgeOf(worker.processes);
+  const cycle = badgeCycleOf(status.periodic, status.now);
+  const first = alerts[0];
+  return (
+    <PropertyList
+      items={[
+        {
+          label: tw.facts.worker,
+          value: (
+            <StateText tone={tone}>
+              {age === null
+                ? tw.state[worker.state]
+                : tw.lastBeat(tw.state[worker.state], formatAge(age))}
+            </StateText>
+          ),
+        },
+        { label: tw.facts.badgeCycle, value: cycle },
+        {
+          label: tl.title,
+          value:
+            first === undefined ? (
+              <StateText tone="ok">{tl.none}</StateText>
+            ) : (
+              <StateText tone="warn">
+                {tl.summary(
+                  alerts.length,
+                  alerts.length === 1
+                    ? (tl.titles[first.code] ?? tl.untitled)
+                    : null,
+                )}
+              </StateText>
+            ),
+        },
+      ]}
+    />
+  );
+}
+
+const PROCESS_COLUMNS = (
+  ["instance", "version", "started", "beat", "turn", "state"] as const
+).map((id) => ({ id, label: tw.columns[id] }));
+
+function Processes({ status }: { status: OpsStatusResponse }) {
+  if (status.worker.processes.length === 0) {
+    return <p className={HELP_CLASSES}>{tw.noBeat}</p>;
+  }
+  return (
+    <DenseTable
+      caption={tw.processes}
+      columns={PROCESS_COLUMNS}
+      state="ready"
+      rows={status.worker.processes.map((process) => ({
+        id: `${process.instance}-${process.startedAt}`,
+        cells: [
+          <span key="instance" className="font-mono">
+            {process.instance}
+          </span>,
+          <span key="version" className="font-mono">
+            {process.version}
+          </span>,
+          formatDateTime(process.startedAt),
+          t.timeAndAge(
+            formatTime(process.beatAt),
+            formatAge(process.beatAgeSeconds),
+          ),
+          t.timeAndAge(
+            formatTime(process.loopTurnAt),
+            formatAge(process.loopTurnAgeSeconds),
+          ),
+          process.silent === null ? (
+            <StateText key="state" tone="warn">
+              {tw.notEvaluated}
+            </StateText>
+          ) : process.silent ? (
+            <StateText key="state" tone="bad">
+              {tw.silent}
+            </StateText>
+          ) : (
+            <StateText key="state" tone="ok">
+              {tw.beating}
+            </StateText>
+          ),
+        ],
+      }))}
+    />
+  );
+}
+
+const TASK_COLUMNS = (
+  ["task", "period", "started", "finished", "outcome"] as const
+).map((id) => ({ id, label: tw.tasks.columns[id] }));
+
+function PeriodicTasks({ status }: { status: OpsStatusResponse }) {
+  if (status.periodic.length === 0) {
+    return <p className={HELP_CLASSES}>{tw.tasks.empty}</p>;
+  }
+  return (
+    <DenseTable
+      caption={tw.tasks.title}
+      columns={TASK_COLUMNS}
+      state="ready"
+      rows={status.periodic.map((run) => ({
+        id: run.task,
+        cells: [
+          tw.tasks.names[run.task],
+          <span key="period" className={`font-mono ${TABULAR_CLASSES}`}>
+            {run.period}
+          </span>,
+          formatDateTime(run.startedAt),
+          run.finishedAt === null
+            ? messages.common.none
+            : formatDateTime(run.finishedAt),
+          run.outcome === null ? (
+            <StateText key="outcome" tone="neutral">
+              {tw.tasks.running}
+            </StateText>
+          ) : (
+            <StateText
+              key="outcome"
+              tone={run.outcome === "succeeded" ? "ok" : "bad"}
+            >
+              {tw.tasks.outcomes[run.outcome] ?? run.outcome}
+            </StateText>
+          ),
+        ],
+      }))}
+    />
+  );
+}
+
+function Worker({ status }: { status: OpsStatusResponse }) {
+  const { worker } = status;
   return (
     <>
-      <p>
-        <StateText tone={tone}>{tw.state[worker.state]}</StateText>
-      </p>
+      <WorkerFacts status={status} />
       {worker.maxBeatAgeSeconds === null ? null : (
         <p className={HELP_CLASSES}>{tw.threshold(worker.maxBeatAgeSeconds)}</p>
       )}
@@ -350,25 +296,95 @@ function Worker({ status }: { status: OpsStatusResponse }) {
   );
 }
 
-export function StatusSections({ refresh }: { refresh: number }) {
-  const { load, retry } = useOpsRead(readOpsStatus, refresh);
+const ALERT_COLUMNS = (["alert", "since", "notified", "value"] as const).map(
+  (id) => ({ id, label: tl.columns[id] }),
+);
+
+function alertRow(alert: OpsAlert, now: string): DenseRow {
+  return {
+    id: `${alert.code}-${alert.subject}`,
+    cells: [
+      <span key="alert" className={WRAP_CELL_CLASSES}>
+        <span className="font-semibold">{alert.code}</span>{" "}
+        {tl.titles[alert.code] ?? tl.untitled}
+        {alert.subject === "" ? null : (
+          <span className={SUB_LINE_CLASSES}>{tl.subject(alert.subject)}</span>
+        )}
+      </span>,
+      <span key="since" className={TABULAR_CLASSES}>
+        {formatDateTime(alert.openedAt)}
+        <span className={SUB_LINE_CLASSES}>
+          {t.ago(formatAge(secondsSince(now, alert.openedAt)))}
+        </span>
+      </span>,
+      alert.lastNotifiedAt === null
+        ? tl.notNotified
+        : tl.notified(
+            formatDateTime(alert.lastNotifiedAt),
+            alert.notifiedCount,
+          ),
+      alert.value.length === 0 ? (
+        messages.common.none
+      ) : (
+        <dl key="value" className={`flex flex-col ${WRAP_CELL_CLASSES}`}>
+          {alert.value.map((entry) => (
+            <div key={entry.key} className="flex gap-1">
+              <dt className="font-mono text-text-secondary">{entry.key}</dt>
+              <dd className={`font-mono ${TABULAR_CLASSES}`}>
+                {formatAlertValue(entry.value)}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      ),
+    ],
+  };
+}
+
+function Alerts({ status }: { status: OpsStatusResponse }) {
+  if (status.alerts.length === 0) {
+    return (
+      <p>
+        <StateText tone="ok">{tl.empty}</StateText>
+      </p>
+    );
+  }
   return (
-    <>
-      <SectionFrame title={ta.title} lead={ta.lead}>
-        <LoadGate load={load} retry={retry}>
-          {(status) => <Availability status={status} />}
-        </LoadGate>
-      </SectionFrame>
-      <SectionFrame title={t.alerts.title} lead={t.alerts.lead}>
-        <LoadGate load={load} retry={retry}>
-          {(status) => <Alerts status={status} />}
-        </LoadGate>
-      </SectionFrame>
-      <SectionFrame title={t.worker.title} lead={t.worker.lead}>
-        <LoadGate load={load} retry={retry}>
-          {(status) => <Worker status={status} />}
-        </LoadGate>
-      </SectionFrame>
-    </>
+    <DenseTable
+      caption={tl.title}
+      columns={ALERT_COLUMNS}
+      rows={status.alerts.map((alert) => alertRow(alert, status.now))}
+      state="ready"
+    />
+  );
+}
+
+export function AvailabilitySection({ load, retry }: SectionProps) {
+  return (
+    <SectionFrame title={ta.title}>
+      <LoadGate load={load} retry={retry}>
+        {(status) => <Availability status={status} />}
+      </LoadGate>
+    </SectionFrame>
+  );
+}
+
+export function WorkerSection({ load, retry }: SectionProps) {
+  return (
+    <SectionFrame title={tw.title}>
+      <LoadGate load={load} retry={retry}>
+        {(status) => <Worker status={status} />}
+      </LoadGate>
+    </SectionFrame>
+  );
+}
+
+export function AlertsSection({ load, retry }: SectionProps) {
+  return (
+    <SectionFrame title={tl.title} lead={tl.lead}>
+      <LoadGate load={load} retry={retry}>
+        {(status) => <Alerts status={status} />}
+      </LoadGate>
+    </SectionFrame>
   );
 }

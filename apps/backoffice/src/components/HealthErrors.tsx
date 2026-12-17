@@ -1,7 +1,8 @@
 "use client";
 
-// The error groups of the "Santé technique" screen (docs/mvp/02 §20.5, "Erreurs serveur" and
-// "Erreurs du navigateur"; 21 §J9 commit 9). One state at a time (the open ones by default), one
+// The error groups of the "Santé technique" screen (E21.7-S04; docs/mvp/02 §20.5, "Erreurs serveur" and
+// "Erreurs du navigateur"; 21 §J9 commit 9): the columns of the mockup first (error, route, state, count, last),
+// the service read with its route; then those kept from the screen before it (first, versions, detail). One state at a time (the open ones by default), one
 // origin, a group opened on demand to see its kept occurrences. Read only: classifying a group is
 // not part of this screen. What is shown is the NORMALISED message of a group and the cleaned
 // message and stack of an occurrence (02 §20.8), always as plain text. J9S-7: the message of a
@@ -15,7 +16,7 @@ import {
   type OpsErrorsResponse,
   type OpsOccurrence,
 } from "@influx/contracts/backoffice-ops";
-import { Fragment, useCallback, useId, useState } from "react";
+import { useCallback, useId, useState } from "react";
 import { messages } from "@/messages/fr";
 import { HELP_CLASSES } from "./auth-classes";
 import { readOpsError, readOpsErrors } from "./backoffice-api";
@@ -26,16 +27,19 @@ import {
   SMALL_LABEL_CLASSES,
   SMALL_PRIMARY_CLASSES,
   SMALL_SECONDARY_CLASSES,
-  TABLE_CLASSES,
   TABULAR_CLASSES,
-  TD_CLASSES,
-  TH_CLASSES,
 } from "./bo-classes";
-import { DenseTableRegion } from "./DenseTableRegion";
-import { LoadGate, SectionFrame, StateText, type Tone } from "./HealthParts";
+import {
+  LoadGate,
+  SectionFrame,
+  StateText,
+  SUB_LINE_CLASSES,
+  WRAP_CELL_CLASSES,
+} from "./HealthParts";
 import { formatCount } from "./ops-view-model";
+import { DenseTable, type DenseRow } from "./ui/DenseTable";
 import { useOpsRead } from "./use-ops-read";
-import { formatDateTime } from "./view-model";
+import { formatDateTime, formatTime } from "./view-model";
 
 const t = messages.health;
 const te = t.errors;
@@ -57,18 +61,13 @@ function countOf(
   }
 }
 
-function groupState(group: OpsErrorGroup): { tone: Tone; label: string } {
-  if (group.regression) {
-    return { tone: "bad", label: te.regression(group.regressionCount) };
-  }
-  switch (group.status) {
-    case "new":
-      return { tone: "warn", label: te.statuses.new };
-    case "fixed":
-      return { tone: "ok", label: te.statuses.fixed };
-    default:
-      return { tone: "neutral", label: te.statuses[group.status] };
-  }
+/** The state in words, as the mockup draws it; a regression alone takes its symbol. */
+function GroupStatus({ group }: { group: OpsErrorGroup }) {
+  return group.regression ? (
+    <StateText tone="bad">{te.regression(group.regressionCount)}</StateText>
+  ) : (
+    te.statuses[group.status]
+  );
 }
 
 /** The note that goes with a message whose source is a member's browser (J9S-7). */
@@ -78,72 +77,91 @@ function UnverifiedNote({ source }: { source: OpsErrorGroup["source"] }) {
   ) : null;
 }
 
-export function OccurrenceRows({
-  occurrence,
+const OCCURRENCE_COLUMNS = (
+  [
+    "when",
+    "service",
+    "version",
+    "route",
+    "request",
+    "account",
+    "message",
+  ] as const
+).map((id) => ({ id, label: te.detailColumns[id] }));
+
+/** One kept occurrence; its cleaned stack, when it has one, folded on the line under it. */
+function occurrenceRow(
+  occurrence: OpsOccurrence,
+  source: OpsErrorGroup["source"],
+): DenseRow {
+  const td = te.detailColumns;
+  return {
+    id: `${occurrence.occurredAt}-${occurrence.requestId ?? ""}-${occurrence.message}`,
+    cells: [
+      formatDateTime(occurrence.occurredAt),
+      te.services[occurrence.service],
+      <span key="version" className="font-mono">
+        {occurrence.version}
+      </span>,
+      <span key="route" className={`font-mono ${WRAP_CELL_CLASSES}`}>
+        {occurrence.route ?? te.noRoute}
+        {occurrence.route === null ? null : <UnverifiedNote source={source} />}
+      </span>,
+      occurrence.requestId === null ? (
+        messages.common.none
+      ) : (
+        <span key="request" aria-label={td.request} className={MONO_CLASSES}>
+          {occurrence.requestId}
+        </span>
+      ),
+      occurrence.accountId === null ? (
+        messages.common.none
+      ) : (
+        <span key="account" aria-label={td.account} className={MONO_CLASSES}>
+          {occurrence.accountId}
+        </span>
+      ),
+      <span key="message" className={WRAP_CELL_CLASSES}>
+        {occurrence.message}
+        <UnverifiedNote source={source} />
+        {occurrence.userAgentSummary === null ? null : (
+          <span className={SUB_LINE_CLASSES}>
+            {te.userAgent(occurrence.userAgentSummary)}
+          </span>
+        )}
+      </span>,
+    ],
+    note:
+      occurrence.stack === null ? undefined : (
+        <details>
+          <summary className="cursor-pointer text-text-secondary">
+            {te.stack}
+          </summary>
+          <pre className="font-mono text-sm break-words whitespace-pre-wrap text-text-primary">
+            {occurrence.stack}
+          </pre>
+          <UnverifiedNote source={source} />
+        </details>
+      ),
+  };
+}
+
+export function OccurrenceTable({
+  caption,
+  occurrences,
   source,
 }: {
-  occurrence: OpsOccurrence;
+  caption: string;
+  occurrences: readonly OpsOccurrence[];
   source: OpsErrorGroup["source"];
 }) {
-  const td = te.detailColumns;
   return (
-    <>
-      <tr>
-        <td className={`${TD_CLASSES} ${TABULAR_CLASSES}`}>
-          {formatDateTime(occurrence.occurredAt)}
-        </td>
-        <td className={TD_CLASSES}>{te.services[occurrence.service]}</td>
-        <td className={`${TD_CLASSES} font-mono`}>{occurrence.version}</td>
-        <td className={`${TD_CLASSES} font-mono break-all`}>
-          {occurrence.route ?? te.noRoute}
-          {occurrence.route === null ? null : (
-            <UnverifiedNote source={source} />
-          )}
-        </td>
-        <td className={TD_CLASSES}>
-          {occurrence.requestId === null ? (
-            messages.common.none
-          ) : (
-            <span aria-label={td.request} className={MONO_CLASSES}>
-              {occurrence.requestId}
-            </span>
-          )}
-        </td>
-        <td className={TD_CLASSES}>
-          {occurrence.accountId === null ? (
-            messages.common.none
-          ) : (
-            <span aria-label={td.account} className={MONO_CLASSES}>
-              {occurrence.accountId}
-            </span>
-          )}
-        </td>
-        <td className={`${TD_CLASSES} break-words`}>
-          {occurrence.message}
-          <UnverifiedNote source={source} />
-          {occurrence.userAgentSummary === null ? null : (
-            <span className={`block ${HELP_CLASSES}`}>
-              {te.userAgent(occurrence.userAgentSummary)}
-            </span>
-          )}
-        </td>
-      </tr>
-      {occurrence.stack === null ? null : (
-        <tr>
-          <td colSpan={7} className={TD_CLASSES}>
-            <details>
-              <summary className="cursor-pointer text-text-secondary">
-                {te.stack}
-              </summary>
-              <pre className="font-mono text-sm break-words whitespace-pre-wrap text-text-primary">
-                {occurrence.stack}
-              </pre>
-              <UnverifiedNote source={source} />
-            </details>
-          </td>
-        </tr>
-      )}
-    </>
+    <DenseTable
+      caption={caption}
+      columns={OCCURRENCE_COLUMNS}
+      rows={occurrences.map((occurrence) => occurrenceRow(occurrence, source))}
+      state="ready"
+    />
   );
 }
 
@@ -168,41 +186,11 @@ function GroupDetail({
           detail.occurrences.length === 0 ? (
             <p className={HELP_CLASSES}>{te.detailEmpty}</p>
           ) : (
-            <DenseTableRegion label={te.detailTitle(group.errorType)}>
-              <table className={TABLE_CLASSES}>
-                <caption className="sr-only">
-                  {te.detailTitle(group.errorType)}
-                </caption>
-                <thead>
-                  <tr>
-                    {(
-                      [
-                        "when",
-                        "service",
-                        "version",
-                        "route",
-                        "request",
-                        "account",
-                        "message",
-                      ] as const
-                    ).map((key) => (
-                      <th key={key} scope="col" className={TH_CLASSES}>
-                        {te.detailColumns[key]}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {detail.occurrences.map((occurrence) => (
-                    <OccurrenceRows
-                      key={`${occurrence.occurredAt}-${occurrence.requestId ?? ""}-${occurrence.message}`}
-                      occurrence={occurrence}
-                      source={group.source}
-                    />
-                  ))}
-                </tbody>
-              </table>
-            </DenseTableRegion>
+            <OccurrenceTable
+              caption={te.detailTitle(group.errorType)}
+              occurrences={detail.occurrences}
+              source={group.source}
+            />
           )
         }
       </LoadGate>
@@ -210,72 +198,107 @@ function GroupDetail({
   );
 }
 
-export function GroupRows({
-  group,
-  open,
+const GROUP_COLUMNS = [
+  { id: "error", label: te.columns.error },
+  { id: "route", label: te.columns.route },
+  { id: "status", label: te.columns.status },
+  { id: "count", label: te.columns.count, align: "end" as const },
+  { id: "last", label: te.columns.last, align: "end" as const },
+  { id: "first", label: te.columns.first, align: "end" as const },
+  { id: "versions", label: te.columns.versions },
+  { id: "detail", label: te.columns.detail, labelHidden: true },
+];
+
+/** The last occurrence: its hour alone when it is of today, as the mockup draws it. */
+function lastSeenWords(iso: string): string {
+  return new Date(iso).toDateString() === new Date().toDateString()
+    ? formatTime(iso)
+    : formatDateTime(iso);
+}
+
+/** One group; its occurrences, asked on demand, on the line under it. */
+function groupRow(
+  group: OpsErrorGroup,
+  {
+    open,
+    detailId,
+    onToggle,
+    refresh,
+  }: {
+    open: boolean;
+    detailId: string;
+    onToggle: () => void;
+    refresh: number;
+  },
+): DenseRow {
+  return {
+    id: group.id,
+    cells: [
+      <span key="error" className={WRAP_CELL_CLASSES}>
+        <span className="block font-semibold">{group.errorType}</span>
+        {group.message}
+        <UnverifiedNote source={group.source} />
+      </span>,
+      <span key="route" className={WRAP_CELL_CLASSES}>
+        <code className="font-mono">
+          {te.serviceRoute(group.service, group.route ?? te.noRoute)}
+        </code>
+        {group.route === null ? null : <UnverifiedNote source={group.source} />}
+      </span>,
+      <GroupStatus key="status" group={group} />,
+      formatCount(group.occurrenceCount),
+      lastSeenWords(group.lastSeenAt),
+      <span key="first" className={TABULAR_CLASSES}>
+        {formatDateTime(group.firstSeenAt)}
+      </span>,
+      <span key="versions" className="font-mono">
+        {te.versions(group.firstVersion, group.lastVersion)}
+      </span>,
+      <button
+        key="detail"
+        type="button"
+        aria-expanded={open}
+        aria-controls={open ? detailId : undefined}
+        onClick={onToggle}
+        className={SMALL_SECONDARY_CLASSES}
+      >
+        {open ? te.hide : te.show}
+      </button>,
+    ],
+    note: open ? (
+      <div id={detailId}>
+        <GroupDetail group={group} refresh={refresh} />
+      </div>
+    ) : undefined,
+  };
+}
+
+export function GroupTable({
+  groups,
+  opened,
   onToggle,
   refresh,
 }: {
-  group: OpsErrorGroup;
-  open: boolean;
-  onToggle: () => void;
+  groups: readonly OpsErrorGroup[];
+  opened: string | null;
+  onToggle: (id: string) => void;
   refresh: number;
 }) {
-  const detailId = useId();
-  const state = groupState(group);
+  const base = useId();
   return (
-    <Fragment>
-      <tr>
-        <td className={TD_CLASSES}>
-          <StateText tone={state.tone}>{state.label}</StateText>
-        </td>
-        <th
-          scope="row"
-          className={`${TD_CLASSES} text-left font-regular break-words`}
-        >
-          <span className="block font-semibold">{group.errorType}</span>
-          {group.message}
-          <UnverifiedNote source={group.source} />
-        </th>
-        <td className={`${TD_CLASSES} font-mono break-all`}>
-          {group.route ?? te.noRoute}
-          {group.route === null ? null : (
-            <UnverifiedNote source={group.source} />
-          )}
-        </td>
-        <td className={TD_CLASSES}>{te.services[group.service]}</td>
-        <td className={`${TD_CLASSES} ${TABULAR_CLASSES}`}>
-          {formatCount(group.occurrenceCount)}
-        </td>
-        <td className={`${TD_CLASSES} ${TABULAR_CLASSES}`}>
-          {formatDateTime(group.firstSeenAt)}
-        </td>
-        <td className={`${TD_CLASSES} ${TABULAR_CLASSES}`}>
-          {formatDateTime(group.lastSeenAt)}
-        </td>
-        <td className={`${TD_CLASSES} font-mono`}>
-          {te.versions(group.firstVersion, group.lastVersion)}
-        </td>
-        <td className={TD_CLASSES}>
-          <button
-            type="button"
-            aria-expanded={open}
-            aria-controls={detailId}
-            onClick={onToggle}
-            className={SMALL_SECONDARY_CLASSES}
-          >
-            {open ? te.hide : te.show}
-          </button>
-        </td>
-      </tr>
-      {open ? (
-        <tr>
-          <td colSpan={9} id={detailId} className={TD_CLASSES}>
-            <GroupDetail group={group} refresh={refresh} />
-          </td>
-        </tr>
-      ) : null}
-    </Fragment>
+    <DenseTable
+      caption={te.title}
+      columns={GROUP_COLUMNS}
+      rows={groups.map((group) =>
+        groupRow(group, {
+          open: opened === group.id,
+          detailId: `${base}-${group.id}`,
+          onToggle: () => onToggle(group.id),
+          refresh,
+        }),
+      )}
+      state="ready"
+    />
   );
 }
 
@@ -292,7 +315,7 @@ export function ErrorsSection({ refresh }: { refresh: number }) {
   const counts = load.kind === "ok" ? load.data.counts : null;
 
   return (
-    <SectionFrame title={te.title} lead={te.lead}>
+    <SectionFrame title={te.title}>
       <div className="flex flex-wrap items-end gap-3">
         <div
           className="flex flex-wrap gap-2"
@@ -362,47 +385,12 @@ export function ErrorsSection({ refresh }: { refresh: number }) {
             </p>
           ) : (
             <>
-              <DenseTableRegion label={te.title}>
-                <table className={TABLE_CLASSES}>
-                  <caption className="sr-only">{te.title}</caption>
-                  <thead>
-                    <tr>
-                      {(
-                        [
-                          "status",
-                          "error",
-                          "route",
-                          "service",
-                          "count",
-                          "first",
-                          "last",
-                          "versions",
-                        ] as const
-                      ).map((key) => (
-                        <th key={key} scope="col" className={TH_CLASSES}>
-                          {te.columns[key]}
-                        </th>
-                      ))}
-                      <th scope="col" className={TH_CLASSES}>
-                        <span className="sr-only">{te.columns.detail}</span>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {answer.groups.map((group) => (
-                      <GroupRows
-                        key={group.id}
-                        group={group}
-                        open={opened === group.id}
-                        onToggle={() =>
-                          setOpened(opened === group.id ? null : group.id)
-                        }
-                        refresh={refresh}
-                      />
-                    ))}
-                  </tbody>
-                </table>
-              </DenseTableRegion>
+              <GroupTable
+                groups={answer.groups}
+                opened={opened}
+                onToggle={(id) => setOpened(opened === id ? null : id)}
+                refresh={refresh}
+              />
               {answer.truncated ? (
                 <p className={HELP_CLASSES}>
                   {te.truncated(answer.groups.length)}

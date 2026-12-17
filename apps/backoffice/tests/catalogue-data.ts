@@ -136,7 +136,7 @@ const DECISION_SCREENS = ["ClaimedEntryFrame.tsx"].map(SCREEN);
  * The copies of screen in reprieve of the backoffice (RUJ): the decision frames, until the commit that migrates each
  * removes its entry (RUJ-05 removed the chaining of entries and the lists of keys a screen drew itself).
  * RUK (jalons/ruk/modele-archi.md §6): the screens still on the classes of the v0 backoffice (K1 to K3), each file
- * leaving its list with the line that migrates it (01 to 10); those that stay after RUK are named there. The
+ * left its list with the line that migrated it (01 to 10); those still listed stay after RUK, named there. The
  * provisional view of the failures (K4) left with RUK-06: tests/accounts-view.test.ts holds its absence (RUK-T6).
  */
 export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
@@ -149,23 +149,19 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
     name: "the section classes of bo-classes (K1)",
     pattern:
       /import\s*\{[^}]*\bSECTION_CLASSES\b[^}]*\}\s*from\s*"\.\/bo-classes"/,
-    files: ["HealthParts.tsx", "ReviewBanners.tsx"].map(SCREEN),
+    files: ["ReviewBanners.tsx"].map(SCREEN),
   },
   {
     name: "the title classes of auth-classes (K2)",
     pattern:
       /import\s*\{[^}]*\bTITLE_CLASSES\b[^}]*\}\s*from\s*"\.\/auth-classes"/,
-    files: ["ClaimedEntryFrame.tsx", "HealthScreen.tsx"].map(SCREEN),
+    files: ["ClaimedEntryFrame.tsx"].map(SCREEN),
   },
   {
     name: "the table classes of bo-classes (K3)",
     pattern:
       /import\s*\{[^}]*\bTABLE_CLASSES\b[^}]*\}\s*from\s*"\.\/bo-classes"/,
     files: [
-      "HealthErrors.tsx",
-      "HealthProcesses.tsx",
-      "HealthStatus.tsx",
-      "HealthTraffic.tsx",
       "PortfolioReviewBlocks.tsx",
       "VerificationDossierBlocks.tsx",
       "VerificationRecordBlock.tsx",

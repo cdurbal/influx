@@ -4,6 +4,7 @@
 // decided here — apps/api and the database decide (the p95, the state of the worker, the
 // regression); this module only words, sorts and draws.
 import type {
+  OpsStatusResponse,
   OpsProbe,
   OpsProbeWindow,
   OpsTrafficPoint,
@@ -11,6 +12,7 @@ import type {
   OpsTrafficSummary,
 } from "@influx/contracts/backoffice-ops";
 import { messages } from "@/messages/fr";
+import { formatShortDate, formatTime } from "./view-model";
 
 const LOCALE = "fr-FR";
 
@@ -95,6 +97,39 @@ export function formatAge(seconds: number): string {
     return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
   }
   return `${Math.floor(hours / 24)} j`;
+}
+
+/** The age of the freshest beat of the workers, null when none ever beat. */
+export function beatAgeOf(
+  processes: readonly { beatAgeSeconds: number }[],
+): number | null {
+  return processes.length === 0
+    ? null
+    : Math.min(...processes.map((process) => process.beatAgeSeconds));
+}
+
+/** « passé aujourd'hui à 03 h 00 »: the last pass of the badges, its day said against the `now` of the answer. */
+export function badgeCycleOf(
+  runs: OpsStatusResponse["periodic"],
+  now: string,
+): string {
+  const words = messages.health.worker.cycle;
+  const run = runs.find((each) => each.task === "badge_lifecycle");
+  if (run === undefined) {
+    return words.never;
+  }
+  const at = run.finishedAt ?? run.startedAt;
+  const day =
+    new Date(at).toDateString() === new Date(now).toDateString()
+      ? words.today
+      : words.on(formatShortDate(at));
+  const hour = formatTime(at);
+  if (run.outcome === null) {
+    return words.running(day, hour);
+  }
+  return run.outcome === "succeeded"
+    ? words.passed(day, hour)
+    : words.failed(day, hour);
 }
 
 /** "190 Mo": memory in mebibytes, as the hosting shows it. */

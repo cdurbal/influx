@@ -579,7 +579,7 @@ async function addExcludedCountry(
     .click();
 }
 
-test("CA63, RUK-T7, E21.2-CA02, E21.5-T01: an agent sees no Apollo setting, action to validate nor internal account, is refused on their address, and the attempt is journaled once", async ({
+test("CA63, RUK-T7, E21.2-CA02, E21.5-T01, E21.7-CA01: an agent sees no Apollo setting, action to validate nor internal account, is refused on their address, and the attempt is journaled once", async ({
   page,
 }) => {
   const agent = await seedInternal(page, "agent", "Eden");
@@ -591,6 +591,7 @@ test("CA63, RUK-T7, E21.2-CA02, E21.5-T01: an agent sees no Apollo setting, acti
     m.nav.registrySources,
     m.nav.dualControl,
     m.nav.internalAccounts,
+    m.nav.health,
   ]) {
     await expect(nav.getByRole("link", { name: adminOnly })).toHaveCount(0);
   }
@@ -657,6 +658,19 @@ test("CA63, RUK-T7, E21.2-CA02, E21.5-T01: an agent sees no Apollo setting, acti
     )
     .toHaveLength(1);
   expect(reads).toEqual(["GET /v1/bo/internal-accounts"]);
+
+  // E21.7, RUK-10: the technical health is refused and the attempt traced.
+  await page.goto(bo("/sante-technique"));
+  await expect(
+    page.getByRole("alert").filter({ hasText: m.health.forbidden }),
+  ).toBeVisible();
+  await expect
+    .poll(async () =>
+      (await registerLinesBy("backoffice.action_refused", agent.accountId)).map(
+        (line) => line.payload.action_code,
+      ),
+    )
+    .toContain("ops.read_health");
 });
 
 test("RUJ-T5, E04.1-T10, E04.1-CA09, E04.1-CA20: what the dashboard holds for the admins is neither shown nor read for an agent; « Ce n’était pas moi » says its steps and calls nothing", async ({
@@ -769,7 +783,7 @@ test("RUJ-T5, E04.1-T10, E04.1-CA09, E04.1-CA20: what the dashboard holds for th
   await other.close();
 });
 
-test("J8T-4, E21.6-T01, E21.6-CA01, E21.6-CA03, RUK-T2: the screens of an admin pass axe (WCAG 2.1 AA), Apollo with its excluded countries, a change only asked", async ({
+test("J8T-4, E21.6-T01, E21.6-CA01, E21.6-CA03, E21.7-T01, E21.7-CA01, E21.7-CA02, E21.7-CA03, RUK-T2: the screens of an admin pass axe (WCAG 2.1 AA), Apollo with its excluded countries, a change only asked", async ({
   page,
 }) => {
   const tag = runTag("axe");
@@ -943,14 +957,24 @@ test("J8T-4, E21.6-T01, E21.6-CA01, E21.6-CA03, RUK-T2: the screens of an admin 
       }),
     );
 
+    // E21.7: a clock of the page's own, so that the minute of the next reading passes at once.
+    await page.clock.install();
     await page.goto(bo("/sante-technique"));
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       m.health.title,
     );
     await expect(page.getByText(m.health.loading)).toHaveCount(0);
-    await expect(
-      page.getByRole("heading", { name: m.health.availability.title }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2 })).toHaveText([
+      m.health.availability.title,
+      m.health.worker.title,
+      m.health.errors.title,
+      m.health.alerts.title,
+      m.health.traffic.title,
+      m.health.processes.title,
+    ]);
+    const reread = page.waitForRequest("**/api/v1/bo/ops/status");
+    await page.clock.fastForward(60_000);
+    await reread;
     const errorRow = page.getByRole("row", { name: /TypeError/ });
     await expect(errorRow).toContainText(m.health.errors.unverified);
     await expect(errorRow).toContainText(hostile);

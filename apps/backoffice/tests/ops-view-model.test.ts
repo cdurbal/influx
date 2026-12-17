@@ -5,6 +5,8 @@
 import type { OpsTrafficRoute } from "@influx/contracts/backoffice-ops";
 import { describe, expect, it } from "vitest";
 import {
+  badgeCycleOf,
+  beatAgeOf,
   connectionShare,
   curveSegments,
   curveValues,
@@ -223,5 +225,37 @@ describe("the curves", () => {
   it("two curves share a scale when a ceiling is given", () => {
     const [low] = curveSegments([0, 5], 100, 32, 10);
     expect(low).toBe("0,31 100,16");
+  });
+});
+
+describe("E21.7-T01, E21.7-CA02: the facts of the worker", () => {
+  const now = new Date(2026, 11, 18, 9, 41).toISOString();
+  const run = (day: number, outcome: "succeeded" | "failed" | null) => ({
+    task: "badge_lifecycle" as const,
+    period: `2026-12-${day}`,
+    startedAt: new Date(2026, 11, day, 3, 0).toISOString(),
+    finishedAt:
+      outcome === null ? null : new Date(2026, 11, day, 3, 0).toISOString(),
+    outcome,
+  });
+
+  it("says the last pass of the badges, its day against the hour of the answer", () => {
+    expect(badgeCycleOf([run(18, "succeeded")], now)).toBe(
+      "passé aujourd’hui à 03 h 00",
+    );
+    expect(badgeCycleOf([run(17, "failed")], now)).toBe(
+      "en échec le 17/12 à 03 h 00",
+    );
+    expect(badgeCycleOf([run(18, null)], now)).toBe(
+      "en cours, aujourd’hui à 03 h 00",
+    );
+    expect(badgeCycleOf([], now)).toBe("jamais passé");
+  });
+
+  it("takes the freshest beat, none when no worker ever beat", () => {
+    expect(beatAgeOf([{ beatAgeSeconds: 40 }, { beatAgeSeconds: 12 }])).toBe(
+      12,
+    );
+    expect(beatAgeOf([])).toBeNull();
   });
 });

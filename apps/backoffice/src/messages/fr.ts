@@ -1896,13 +1896,10 @@ export const messages = {
   // ---------------------------------------------------------------------------------------------
   health: {
     title: "Santé technique",
-    lead: "Lecture seule, réservée aux administrateurs. La disponibilité est celle mesurée par la sonde, le reste vient de la base : rien ne se modifie ici.",
-    workstation:
-      "Cet écran est fait pour un poste de travail. Sur téléphone, l’e-mail d’alerte suffit.",
+    lead: "Lecture seule, administrateurs seulement. Une erreur est nettoyée avant d’être enregistrée : ni adresse, ni code, ni jeton ; son détail peut porter l’identifiant d’un compte, jamais son nom.",
     refresh: "Actualiser",
     refreshing: "Actualisation…",
-    refreshedAt: (time: string) =>
-      `Actualisé à ${time}. Mise à jour automatique toutes les minutes.`,
+    refreshedAt: (time: string) => `Arrêté à ${time}`,
     loading: "Chargement de la section…",
     unavailable: "Cette section n’a pas pu être chargée.",
     forbidden:
@@ -1911,18 +1908,15 @@ export const messages = {
     ago: (age: string) => `il y a ${age}`,
     /** "12:07 · il y a 3 min": an instant and how old it is. */
     timeAndAge: (time: string, age: string) => `${time} · il y a ${age}`,
-    /** " · il y a 3 min": the age that follows a state. */
-    afterState: (age: string) => ` · il y a ${age}`,
     availability: {
-      title: "Disponibilité mesurée par la sonde",
-      lead: "Le worker appelle chaque cible une fois par minute. L’alerte AL49 part au deuxième échec de suite d’une même cible.",
+      title: "Disponibilité",
       columns: {
         target: "Cible",
         state: "Dernier relevé",
         duration: "Durée",
-        day: "24 heures",
-        week: "7 jours",
-        month: "30 jours",
+        day: "24 h",
+        week: "7 j",
+        month: "30 j",
       },
       targets: {
         web_home_fr: "Accueil du site (français)",
@@ -1930,8 +1924,8 @@ export const messages = {
         backoffice_sign_in: "Connexion du backoffice",
         api_health: "API — état et base (réseau privé)",
       },
-      up: "Disponible",
-      down: "Injoignable",
+      up: "répond",
+      down: "injoignable",
       unknown: "Aucun relevé",
       failures: {
         timeout: "délai dépassé",
@@ -1943,8 +1937,10 @@ export const messages = {
       statusCode: (code: number) => `code ${code}`,
       cause: (words: string) => ` (${words})`,
       stale: "relevé ancien : la sonde s’est peut-être arrêtée",
-      window: (share: string, failures: number, checks: number) =>
-        `${share} (${failures} échec${failures > 1 ? "s" : ""} sur ${checks})`,
+      /** « répond · 09 h 41 »: the state of a target and the hour of its reading. */
+      reading: (state: string, time: string) => `${state} · ${time}`,
+      failed: (failures: number, checks: number) =>
+        `${failures} échec${failures > 1 ? "s" : ""} sur ${checks}`,
       noMeasure:
         "Pas de relevé : la disponibilité est inconnue, elle n’est pas nulle.",
     },
@@ -1962,6 +1958,10 @@ export const messages = {
         `${time} (${count} envoi${count > 1 ? "s" : ""})`,
       notNotified: "pas encore envoyé",
       subject: (subject: string) => `concerne ${subject}`,
+      none: "aucune",
+      /** « 1 · erreur nouvelle sur une route »: the count, then the only one by its title. */
+      summary: (count: number, title: string | null) =>
+        title === null ? `${count}` : `${count} · ${title}`,
       titles: {
         AL48: "Délivrabilité du code de connexion hors seuil",
         AL49: "Site injoignable",
@@ -1983,13 +1983,24 @@ export const messages = {
       untitled: "Alerte technique",
     },
     worker: {
-      title: "État du worker",
-      lead: "Lu depuis la base, pas depuis le worker : l’état reste juste quand il est arrêté (02 §11.3).",
+      title: "Worker et tâches périodiques",
+      facts: { worker: "Worker", badgeCycle: "Cycle des badges" },
       state: {
-        running: "Actif — le dernier battement est dans le délai.",
-        silent: "Silencieux — aucun battement dans le délai de l’alerte AL50.",
-        unknown: "Non évalué — le délai de l’alerte AL50 n’est pas renseigné.",
+        running: "actif",
+        silent: "silencieux",
+        unknown: "non évalué",
       },
+      lastBeat: (state: string, age: string) =>
+        `${state} · dernier battement il y a ${age}`,
+      cycle: {
+        never: "jamais passé",
+        today: "aujourd’hui",
+        on: (date: string) => `le ${date}`,
+        passed: (day: string, time: string) => `passé ${day} à ${time}`,
+        failed: (day: string, time: string) => `en échec ${day} à ${time}`,
+        running: (day: string, time: string) => `en cours, ${day} à ${time}`,
+      },
+      processes: "Instances du worker",
       threshold: (seconds: number) => `Délai d’alerte AL50 : ${seconds} s`,
       noBeat: "Aucun battement n’a jamais été enregistré.",
       columns: {
@@ -2035,8 +2046,7 @@ export const messages = {
       },
     },
     errors: {
-      title: "Erreurs",
-      lead: "Les erreurs sont regroupées par empreinte : type, message nettoyé, route et premières lignes de notre code. Un groupe corrigé qui réapparaît est une régression.",
+      title: "Groupes d’erreurs",
       filter: "Afficher",
       source: "Origine",
       sources: {
@@ -2066,7 +2076,6 @@ export const messages = {
         status: "État",
         error: "Erreur",
         route: "Route",
-        service: "Service",
         count: "Occurrences",
         first: "Première",
         last: "Dernière",
@@ -2090,6 +2099,8 @@ export const messages = {
       versions: (first: string, last: string) =>
         first === last ? first : `${first} → ${last}`,
       noRoute: "hors requête",
+      /** « worker · lead.sync »: who raised it and on which route or task. */
+      serviceRoute: (service: string, route: string) => `${service} · ${route}`,
       show: "Voir les occurrences",
       hide: "Masquer les occurrences",
       detailTitle: (type: string) => `Occurrences de ${type}`,

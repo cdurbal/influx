@@ -8,7 +8,7 @@ import type {
   OpsErrorGroup,
   OpsOccurrence,
 } from "@influx/contracts/backoffice-ops";
-import { GroupRows, OccurrenceRows } from "../src/components/HealthErrors";
+import { GroupTable, OccurrenceTable } from "../src/components/HealthErrors";
 import { messages } from "../src/messages/fr";
 
 const HOSTILE =
@@ -47,21 +47,41 @@ const occurrence: OpsOccurrence = {
   userAgentSummary: null,
 };
 
-function inTable(row: ReturnType<typeof createElement>): string {
-  return renderToStaticMarkup(
-    createElement("table", null, createElement("tbody", null, row)),
+/** The rows only: the head of a table holds the name of its region, never a text of an error. */
+function rowsOf(markup: string): string {
+  return /<tbody>.*<\/tbody>/s.exec(markup)?.[0] ?? "";
+}
+
+function oneGroup(shown: OpsErrorGroup): string {
+  return rowsOf(
+    renderToStaticMarkup(
+      createElement(GroupTable, {
+        groups: [shown],
+        opened: null,
+        onToggle: () => {},
+        refresh: 0,
+      }),
+    ),
+  );
+}
+
+function oneOccurrence(
+  shown: OpsOccurrence,
+  source: OpsErrorGroup["source"],
+): string {
+  return rowsOf(
+    renderToStaticMarkup(
+      createElement(OccurrenceTable, {
+        caption: "Occurrences",
+        occurrences: [shown],
+        source,
+      }),
+    ),
   );
 }
 
 function groupMarkup(source: OpsErrorGroup["source"]): string {
-  return inTable(
-    createElement(GroupRows, {
-      group: group(source),
-      open: false,
-      onToggle: () => {},
-      refresh: 0,
-    }),
-  );
+  return oneGroup(group(source));
 }
 
 describe("browser error text (J9S-7)", () => {
@@ -87,9 +107,7 @@ describe("browser error text (J9S-7)", () => {
   });
 
   it("J9S-7: the same holds for the message of an occurrence, note included", () => {
-    const markup = inTable(
-      createElement(OccurrenceRows, { occurrence, source: "browser" }),
-    );
+    const markup = oneOccurrence(occurrence, "browser");
     expect(markup).toContain(messages.health.errors.unverified);
     expect(markup).toContain(ESCAPED_TAG);
     expect(markup).not.toContain("<a ");
@@ -98,23 +116,15 @@ describe("browser error text (J9S-7)", () => {
   });
 
   it("J9S-7: an occurrence of a server group has no note", () => {
-    const markup = inTable(
-      createElement(OccurrenceRows, { occurrence, source: "server" }),
-    );
+    const markup = oneOccurrence(occurrence, "server");
     expect(markup).not.toContain(messages.health.errors.unverified);
   });
 
   it("PLS-7: a browser occurrence flags its stack and its page as unverified", () => {
     const note = messages.health.errors.unverified;
-    const markup = inTable(
-      createElement(OccurrenceRows, {
-        occurrence: {
-          ...occurrence,
-          route: "/fr/<b>x</b>",
-          stack: "at f (a.js:1)",
-        },
-        source: "browser",
-      }),
+    const markup = oneOccurrence(
+      { ...occurrence, route: "/fr/<b>x</b>", stack: "at f (a.js:1)" },
+      "browser",
     );
     // message, page, stack
     expect(markup.split(note).length - 1).toBe(3);
@@ -122,11 +132,9 @@ describe("browser error text (J9S-7)", () => {
   });
 
   it("PLS-7: a server occurrence flags neither its stack nor its route", () => {
-    const markup = inTable(
-      createElement(OccurrenceRows, {
-        occurrence: { ...occurrence, route: "/v1/x", stack: "at f (a.js:1)" },
-        source: "server",
-      }),
+    const markup = oneOccurrence(
+      { ...occurrence, route: "/v1/x", stack: "at f (a.js:1)" },
+      "server",
     );
     expect(markup).not.toContain(messages.health.errors.unverified);
   });
@@ -134,14 +142,7 @@ describe("browser error text (J9S-7)", () => {
   it("PLS-7: a browser group flags its page, a server group does not", () => {
     const note = messages.health.errors.unverified;
     const withRoute = (source: OpsErrorGroup["source"]) =>
-      inTable(
-        createElement(GroupRows, {
-          group: { ...group(source), route: "/fr/profil" },
-          open: false,
-          onToggle: () => {},
-          refresh: 0,
-        }),
-      );
+      oneGroup({ ...group(source), route: "/fr/profil" });
     expect(withRoute("browser").split(note).length - 1).toBe(2);
     expect(withRoute("server")).not.toContain(note);
   });

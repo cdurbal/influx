@@ -11,15 +11,14 @@ import type {
 import { messages } from "@/messages/fr";
 import { HELP_CLASSES } from "./auth-classes";
 import { readOpsProcesses } from "./backoffice-api";
+import { BLOCK_TITLE, TABULAR_CLASSES } from "./bo-classes";
 import {
-  BLOCK_TITLE,
-  TABLE_CLASSES,
-  TABULAR_CLASSES,
-  TD_CLASSES,
-  TH_CLASSES,
-} from "./bo-classes";
-import { DenseTableRegion } from "./DenseTableRegion";
-import { Curve, LoadGate, SectionFrame, StateText } from "./HealthParts";
+  Curve,
+  LoadGate,
+  SectionFrame,
+  StateText,
+  SUB_LINE_CLASSES,
+} from "./HealthParts";
 import {
   connectionShare,
   formatAge,
@@ -28,22 +27,24 @@ import {
   formatPercent,
   STALE_AFTER_SECONDS,
 } from "./ops-view-model";
+import { DenseTable, type DenseRow } from "./ui/DenseTable";
 import { useOpsRead } from "./use-ops-read";
 import { formatTime } from "./view-model";
 
 const t = messages.health;
 const tp = t.processes;
 
-function ProcessRow({ process }: { process: OpsProcess }) {
+function processRow(process: OpsProcess): DenseRow {
   const stale = process.ageSeconds > STALE_AFTER_SECONDS;
   const { hour } = process;
-  return (
-    <tr>
-      <th scope="row" className={`${TD_CLASSES} text-left font-regular`}>
+  return {
+    id: `${process.service}-${process.instance}`,
+    cells: [
+      <span key="process">
         <span className="font-semibold">{tp.services[process.service]}</span>{" "}
         <span className="font-mono">{process.instance}</span>
-      </th>
-      <td className={`${TD_CLASSES} ${TABULAR_CLASSES}`}>
+      </span>,
+      <span key="last">
         {t.timeAndAge(
           formatTime(process.lastMinute),
           formatAge(process.ageSeconds),
@@ -54,38 +55,42 @@ function ProcessRow({ process }: { process: OpsProcess }) {
             <StateText tone="warn">{tp.stale}</StateText>
           </>
         ) : null}
-      </td>
-      <td className={`${TD_CLASSES} ${TABULAR_CLASSES}`}>
-        {formatMs(process.eventLoopDelayP99Ms)}
-      </td>
-      <td className={`${TD_CLASSES} ${TABULAR_CLASSES}`}>
-        {hour.eventLoopDelayP99AvgMs === null ||
-        hour.eventLoopDelayMaxMs === null
-          ? messages.common.none
-          : tp.loopHour(
-              formatMs(hour.eventLoopDelayP99AvgMs),
-              formatMs(hour.eventLoopDelayMaxMs),
-            )}
-      </td>
-      <td className={`${TD_CLASSES} ${TABULAR_CLASSES}`}>
+      </span>,
+      formatMs(process.eventLoopDelayP99Ms),
+      hour.eventLoopDelayP99AvgMs === null || hour.eventLoopDelayMaxMs === null
+        ? messages.common.none
+        : tp.loopHour(
+            formatMs(hour.eventLoopDelayP99AvgMs),
+            formatMs(hour.eventLoopDelayMaxMs),
+          ),
+      <span key="memory">
         {formatBytes(process.rssBytes)}
         {hour.rssMaxBytes === null ? null : (
-          <span className={`block ${HELP_CLASSES}`}>
+          <span className={SUB_LINE_CLASSES}>
             {tp.peak(formatBytes(hour.rssMaxBytes))}
           </span>
         )}
-      </td>
-      <td className={`${TD_CLASSES} ${TABULAR_CLASSES}`}>
+      </span>,
+      <span key="cpu">
         {formatPercent(process.cpuPercent)}
         {hour.cpuMaxPercent === null ? null : (
-          <span className={`block ${HELP_CLASSES}`}>
+          <span className={SUB_LINE_CLASSES}>
             {tp.peak(formatPercent(hour.cpuMaxPercent))}
           </span>
         )}
-      </td>
-    </tr>
-  );
+      </span>,
+    ],
+  };
 }
+
+const PROCESS_COLUMNS = [
+  { id: "process", label: tp.columns.process },
+  { id: "last", label: tp.columns.last },
+  { id: "loop", label: tp.columns.loop, align: "end" as const },
+  { id: "loopHour", label: tp.columns.loopHour, align: "end" as const },
+  { id: "memory", label: tp.columns.memory, align: "end" as const },
+  { id: "cpu", label: tp.columns.cpu, align: "end" as const },
+];
 
 function Database({
   database,
@@ -145,37 +150,12 @@ export function ProcessesSection({ refresh }: { refresh: number }) {
             {answer.processes.length === 0 ? (
               <p className={HELP_CLASSES}>{tp.empty}</p>
             ) : (
-              <DenseTableRegion label={tp.title}>
-                <table className={TABLE_CLASSES}>
-                  <caption className="sr-only">{tp.title}</caption>
-                  <thead>
-                    <tr>
-                      {(
-                        [
-                          "process",
-                          "last",
-                          "loop",
-                          "loopHour",
-                          "memory",
-                          "cpu",
-                        ] as const
-                      ).map((key) => (
-                        <th key={key} scope="col" className={TH_CLASSES}>
-                          {tp.columns[key]}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {answer.processes.map((process) => (
-                      <ProcessRow
-                        key={`${process.service}-${process.instance}`}
-                        process={process}
-                      />
-                    ))}
-                  </tbody>
-                </table>
-              </DenseTableRegion>
+              <DenseTable
+                caption={tp.title}
+                columns={PROCESS_COLUMNS}
+                rows={answer.processes.map(processRow)}
+                state="ready"
+              />
             )}
             <h3 className={BLOCK_TITLE}>{tp.database.title}</h3>
             <Database database={answer.database} />

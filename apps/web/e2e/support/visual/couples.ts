@@ -55,6 +55,11 @@ import {
   showMockupApollo,
   type ApolloState,
 } from "./apollo-answers";
+import {
+  HEALTH_PATH,
+  showMockupHealth,
+  type HealthState,
+} from "./health-answers";
 import { showMockupQueue } from "./queue-answers";
 import {
   recordPathOf,
@@ -1197,6 +1202,63 @@ function apolloCouple(state: ApolloState): VisualCouple {
 }
 
 const APOLLO_COUPLES: readonly VisualCouple[] = [apolloCouple("apollo")];
+
+// RUK-10: the technical health (E21.7 `sante`), signed in as an admin, its five reads answered with the mockup's lines.
+function healthCouple(state: HealthState): VisualCouple {
+  const header = 'header.lhead[data-when="sante"]';
+  const section = (title: string) => `section.sec2[aria-labelledby="${title}"]`;
+  const drawn = (rank: number) => `main section:nth-of-type(${String(rank)})`;
+  const availability = section("h-av");
+  const worker = section("h-wk");
+  const errors = section("h-err");
+  return {
+    id: `E21.7:${state}`,
+    mockup: { file: "proto-bo-admin.html", state },
+    app: {
+      front: "backoffice",
+      path: HEALTH_PATH,
+      load: { space: "backoffice", options: { role: "admin" } },
+      ready: "main h1",
+      prepare: (page) => showMockupHealth(page),
+    },
+    windows: [
+      { width: 1024, height: 768 },
+      { width: 1280, height: 800 },
+      { width: 1440, height: 900 },
+    ],
+    structure: { mockup: "main", app: "main" },
+    parts: [
+      { name: "head", mockup: header, app: "main > div > header" },
+      { name: "availability", mockup: availability, app: drawn(1) },
+      { name: "worker", mockup: worker, app: drawn(2) },
+      { name: "errors", mockup: errors, app: drawn(3) },
+    ],
+    matrix: [
+      { name: "E21.7-S01", mockup: `${header} h1`, app: "main h1" },
+      {
+        name: "E21.7-S02",
+        mockup: `${availability} thead th:first-child`,
+        app: `${drawn(1)} thead th:first-child`,
+      },
+      {
+        name: "E21.7-S03",
+        mockup: `${worker} dl`,
+        app: `${drawn(2)} dl`,
+      },
+      {
+        name: "E21.7-S04",
+        mockup: `${errors} thead th:first-child`,
+        app: `${drawn(3)} thead th:first-child`,
+      },
+      // E21.7-S05 (traffic, processes) has no line in the mockup: kept (E21-Q22), held by E21.7-T01.
+    ],
+    zones: [{ name: "content", mockup: "main", app: "main" }],
+    masks: [],
+    variables: [/(?<=\/url: ).+/],
+  };
+}
+
+const HEALTH_COUPLES: readonly VisualCouple[] = [healthCouple("sante")];
 
 /**
  * E01.0, the member shell, against proto-accueils.html (E01a §2, §3): the lines S02 to S16 this mockup
@@ -5351,6 +5413,8 @@ export const VISUAL_COUPLES: readonly VisualCouple[] = [
   ...INVITATIONS_COUPLES,
   // RUK-09: the Apollo settings (E21.6).
   ...APOLLO_COUPLES,
+  // RUK-10: the technical health (E21.7).
+  ...HEALTH_COUPLES,
 ];
 
 const COUPLE_ID = /^(E\d{2}[a-z]?(?:\.\d)?):([a-z0-9-]+)$/;

@@ -646,6 +646,7 @@ describe("the couples mockup ↔ application", () => {
       "E21.4:invitation-creee",
       "E21.5:comptes",
       "E21.6:apollo",
+      "E21.7:sante",
     ]);
     expect(new Set(VISUAL_COUPLES.map((each) => each.mockup.file))).toEqual(
       new Set([

@@ -1,24 +1,36 @@
 "use client";
 
-// The pieces the sections of the "Santé technique" screen share (docs/mvp/02 §20.5; 17b §2; skills
-// backoffice-ops and design-system-influx): the frame of a section, its states (loading, error,
-// refused), the text of a state with its symbol — the colour only reinforces a word, it never
-// carries the information alone — and the small curve. Every value is a token.
+// The pieces the sections of the "Santé technique" screen share (E21.7, proto-bo-admin state `sante`; docs/mvp/02
+// §20.5; 17b §3.15): a section under its hairline (`.sec2`, that of the settings), its states (loading, error,
+// refused), the text of a state with its symbol — the colour only reinforces a word, it never carries the
+// information alone — a cell that wraps in a dense table, and the small curve. Every value is a token.
 import { useId, type ReactNode } from "react";
 import { messages } from "@/messages/fr";
 import { HELP_CLASSES } from "./auth-classes";
-import {
-  SECTION_CLASSES,
-  SECTION_TITLE,
-  SMALL_SECONDARY_CLASSES,
-} from "./bo-classes";
-import { curveSegments } from "./ops-view-model";
-import type { OpsLoad } from "./use-ops-read";
 import { ErrorNotice } from "./ErrorNotice";
+import { LIST_TITLE_CLASSES } from "./InvitationParts";
+import { curveSegments } from "./ops-view-model";
+import { SETTING_SECTION_CLASSES } from "./SettingParts";
+import { Button } from "./ui/Button";
+import { cn } from "./ui/class-names";
+import {
+  CircleCheckIcon,
+  CircleIcon,
+  CircleXIcon,
+  TriangleAlertIcon,
+} from "./ui/icons";
+import type { OpsLoad } from "./use-ops-read";
 
 const t = messages.health;
 
-/** A section with its title and its lead; its content decides its own states. */
+/** A long value in a dense table, whose cells keep to one line: it wraps in its own width. */
+export const WRAP_CELL_CLASSES =
+  "block min-w-(--container-field-xs) max-w-(--container-field-sm) whitespace-normal wrap-anywhere";
+
+/** A second line under the value of a cell. */
+export const SUB_LINE_CLASSES = "block text-xs text-text-secondary";
+
+/** A section with its title and, when it has one, its lead; its content decides its own states. */
 export function SectionFrame({
   title,
   lead,
@@ -30,8 +42,8 @@ export function SectionFrame({
 }) {
   const titleId = useId();
   return (
-    <section aria-labelledby={titleId} className={SECTION_CLASSES}>
-      <h2 id={titleId} className={SECTION_TITLE}>
+    <section aria-labelledby={titleId} className={SETTING_SECTION_CLASSES}>
+      <h2 id={titleId} className={LIST_TITLE_CLASSES}>
         {title}
       </h2>
       {lead === undefined ? null : <p className={HELP_CLASSES}>{lead}</p>}
@@ -63,13 +75,9 @@ export function LoadGate<T>({
       return (
         <div className="flex flex-col items-start gap-3">
           <ErrorNotice>{t.unavailable}</ErrorNotice>
-          <button
-            type="button"
-            onClick={retry}
-            className={SMALL_SECONDARY_CLASSES}
-          >
+          <Button variant="secondary" onClick={retry}>
             {t.retry}
-          </button>
+          </Button>
         </div>
       );
     default:
@@ -79,17 +87,17 @@ export function LoadGate<T>({
 
 export type Tone = "ok" | "bad" | "warn" | "neutral";
 
-const TONE_SYMBOL: Readonly<Record<Tone, string>> = {
-  ok: "✓",
-  bad: "✕",
-  warn: "!",
-  neutral: "–",
-};
+const TONE_ICONS = {
+  ok: CircleCheckIcon,
+  bad: CircleXIcon,
+  warn: TriangleAlertIcon,
+  neutral: CircleIcon,
+} as const;
 
 const TONE_CLASSES: Readonly<Record<Tone, string>> = {
   ok: "text-feedback-success-text",
-  bad: "text-feedback-error-text",
-  warn: "text-feedback-warning-text",
+  bad: "font-semibold text-feedback-error-text",
+  warn: "font-semibold text-feedback-warning-text",
   neutral: "text-text-secondary",
 };
 
@@ -101,11 +109,10 @@ export function StateText({
   tone: Tone;
   children: ReactNode;
 }) {
+  const Icon = TONE_ICONS[tone];
   return (
-    <span
-      className={`inline-flex items-baseline gap-1 font-semibold ${TONE_CLASSES[tone]}`}
-    >
-      <span aria-hidden="true">{TONE_SYMBOL[tone]}</span>
+    <span className={cn("inline-flex items-center gap-1", TONE_CLASSES[tone])}>
+      <Icon aria-hidden="true" className="size-(--size-icon-sm) shrink-0" />
       <span>{children}</span>
     </span>
   );

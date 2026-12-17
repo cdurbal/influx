@@ -20,13 +20,15 @@ import {
   FIELD_CLASSES,
   SELECT_CLASSES,
   SMALL_LABEL_CLASSES,
-  TABLE_CLASSES,
   TABULAR_CLASSES,
-  TD_CLASSES,
-  TH_CLASSES,
 } from "./bo-classes";
-import { DenseTableRegion } from "./DenseTableRegion";
-import { Curve, LoadGate, SectionFrame } from "./HealthParts";
+import {
+  Curve,
+  LoadGate,
+  SectionFrame,
+  SUB_LINE_CLASSES,
+  WRAP_CELL_CLASSES,
+} from "./HealthParts";
 import {
   curveValues,
   formatCount,
@@ -39,6 +41,7 @@ import {
   type CurveKind,
   type RouteSort,
 } from "./ops-view-model";
+import { DenseTable, type DenseRow } from "./ui/DenseTable";
 import { useOpsRead } from "./use-ops-read";
 import { formatTime } from "./view-model";
 
@@ -107,41 +110,36 @@ function Curves({
   );
 }
 
-function RouteRow({ route }: { route: OpsTrafficRoute }) {
+function routeRow(route: OpsTrafficRoute): DenseRow {
   const { summary } = route;
-  return (
-    <tr>
-      <th
-        scope="row"
-        className={`${TD_CLASSES} text-left font-regular break-all`}
-      >
+  return {
+    id: `${route.method} ${route.route}`,
+    cells: [
+      <span key="route" className={WRAP_CELL_CLASSES}>
         <span className="font-semibold">{route.method}</span>{" "}
         <span className="font-mono">{route.route}</span>
-        <span className={`block ${HELP_CLASSES}`}>
-          {tt.callsTotal(summary.calls)}
-        </span>
-      </th>
-      <td className={`${TD_CLASSES} ${TABULAR_CLASSES}`}>
-        {formatRate(summary.callsPerMinute)}
-      </td>
-      <td className={`${TD_CLASSES} ${TABULAR_CLASSES}`}>
-        {formatP95(summary)}
-      </td>
-      <td className={`${TD_CLASSES} ${TABULAR_CLASSES}`}>
-        {tt.errorsCell(
-          summary.serverErrors,
-          formatErrorRate(summary.serverErrors, summary.calls),
-        )}
-      </td>
-      <td className={`${TD_CLASSES} ${TABULAR_CLASSES}`}>
-        {formatCount(summary.throttled)}
-      </td>
-      <td className={TD_CLASSES}>
-        <Curves points={route.points} large={false} />
-      </td>
-    </tr>
-  );
+        <span className={SUB_LINE_CLASSES}>{tt.callsTotal(summary.calls)}</span>
+      </span>,
+      formatRate(summary.callsPerMinute),
+      formatP95(summary),
+      tt.errorsCell(
+        summary.serverErrors,
+        formatErrorRate(summary.serverErrors, summary.calls),
+      ),
+      formatCount(summary.throttled),
+      <Curves key="curves" points={route.points} large={false} />,
+    ],
+  };
 }
+
+const ROUTE_COLUMNS = [
+  { id: "route", label: tt.columns.route },
+  { id: "calls", label: tt.columns.calls, align: "end" as const },
+  { id: "p95", label: tt.columns.p95, align: "end" as const },
+  { id: "errors", label: tt.columns.errors, align: "end" as const },
+  { id: "throttled", label: tt.columns.throttled, align: "end" as const },
+  { id: "curves", label: tt.columns.curves },
+];
 
 function ReadingGuide() {
   const guide = tt.read;
@@ -150,29 +148,25 @@ function ReadingGuide() {
       <summary className="cursor-pointer font-semibold text-text-primary">
         {guide.title}
       </summary>
-      <DenseTableRegion label={guide.title} className="mt-2">
-        <table className={TABLE_CLASSES}>
-          <caption className="sr-only">{guide.title}</caption>
-          <thead>
-            <tr>
-              {(["calls", "durations", "reading"] as const).map((key) => (
-                <th key={key} scope="col" className={TH_CLASSES}>
-                  {guide.columns[key]}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {guide.rows.map(([calls, durations, reading]) => (
-              <tr key={reading}>
-                <td className={TD_CLASSES}>{calls}</td>
-                <td className={TD_CLASSES}>{durations}</td>
-                <td className={TD_CLASSES}>{reading}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </DenseTableRegion>
+      <DenseTable
+        caption={guide.title}
+        className="mt-2"
+        columns={(["calls", "durations", "reading"] as const).map((id) => ({
+          id,
+          label: guide.columns[id],
+        }))}
+        rows={guide.rows.map(([calls, durations, reading]) => ({
+          id: reading,
+          cells: [
+            calls,
+            durations,
+            <span key="reading" className={WRAP_CELL_CLASSES}>
+              {reading}
+            </span>,
+          ],
+        }))}
+        state="ready"
+      />
       <p className={`mt-2 ${HELP_CLASSES}`}>{guide.origin}</p>
     </details>
   );
@@ -214,34 +208,12 @@ function TrafficTable({
         </div>
         <Curves points={total.points} large />
       </div>
-      <DenseTableRegion label={tt.title}>
-        <table className={TABLE_CLASSES}>
-          <caption className="sr-only">{tt.title}</caption>
-          <thead>
-            <tr>
-              {(
-                [
-                  "route",
-                  "calls",
-                  "p95",
-                  "errors",
-                  "throttled",
-                  "curves",
-                ] as const
-              ).map((key) => (
-                <th key={key} scope="col" className={TH_CLASSES}>
-                  {tt.columns[key]}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {routes.map((route) => (
-              <RouteRow key={`${route.method} ${route.route}`} route={route} />
-            ))}
-          </tbody>
-        </table>
-      </DenseTableRegion>
+      <DenseTable
+        caption={tt.title}
+        columns={ROUTE_COLUMNS}
+        rows={routes.map(routeRow)}
+        state="ready"
+      />
     </>
   );
 }
