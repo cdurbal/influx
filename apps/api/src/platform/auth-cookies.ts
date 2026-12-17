@@ -1,7 +1,7 @@
 // Authentication cookies (docs/mvp/21 §4, J3-C rule 8, with the security arbitration of the J3:
 // `SameSite=Strict` for the login and sign-up cookies). The ONLY module that reads or writes a
 // cookie in apps/api (ESLint).
-// - Four names, closed list; each belongs to one surface. apps/api reads the cookies of the
+// - Five names, closed list; each belongs to one surface. apps/api reads the cookies of the
 //   surface the internal secret identified (BO-2) and ignores every other name: a GoTrue cookie
 //   (`sb-*`) or the other surface's session is never read.
 // - Every cookie: `__Host-` prefix, `Secure`, `HttpOnly`, `Path=/`, no `Domain`.
@@ -19,6 +19,8 @@ export const AUTH_COOKIES = {
   login: "__Host-influx-login",
   /** Signed sign-up token (auth-tokens.ts), 30 min. */
   signup: "__Host-influx-signup",
+  /** Signed social OAuth anti-CSRF nonce token (auth-tokens.ts), 10 min, Lax for cross-site callback redirect. */
+  socialOauth: "__Host-influx-social-oauth",
 } as const;
 
 export type AuthCookie = keyof typeof AUTH_COOKIES;
@@ -32,6 +34,7 @@ const COOKIE_RULES: Readonly<
   backofficeSession: { surface: "backoffice", sameSite: "strict" },
   login: { surface: "web", sameSite: "strict" },
   signup: { surface: "web", sameSite: "strict" },
+  socialOauth: { surface: "web", sameSite: "lax" },
 };
 
 /** Cookie values are never longer than this; a longer one is ignored. */

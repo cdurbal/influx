@@ -4,7 +4,7 @@
 |---|---|---|---|---|---|---|
 | 01 | 01.md | commit | pro-deep | expert-database | fait | 0355 (13 portes SECURITY DEFINER, 7 audit.event_types), expected-rights (I-4), T2.7/T8, social-schema +8 (25); Option A DB CI |
 | 02 | 02.md | commit | pro | dev-react-node | fait | contracts/errors/http/registry (12 codes->5 classes, boundedFetch 10s/1MiB no-redirect SSRF, circuit 5/60s->half-open), social-registry (16) |
-| 03 | 03.md | commit | pro-deep | dev-react-node | à faire | 5e cookie `__Host-influx-social-oauth` (`SameSite=Lax`, 10 min), codec HMAC `auth-tokens.ts` et dépôt PKCE S256 `oauth-state.ts` |
+| 03 | 03.md | commit | pro-deep | dev-react-node | fait | socialOauth cookie (Lax, 600s), auth-tokens social_oauth (10m), PKCE S256 & AAD repo (repository.ts + oauth-state.ts, +21 tests); EC-SAB-03-1 |
 | 04 | 04.md | commit | pro-deep | dev-react-node | à faire | Routes `POST .../oauth/start` & `complete` (3 étapes hors tx HTTP, anti-usurpation `RG-SA08` + révocation + audit `AL71`) |
 | 05 | 05.md | commit | standard | dev-react-node | à faire | Routes `GET /v1/me/social/connections`, `DELETE .../:connectionId` (`revocation_cleanup`) et `POST .../:connectionId/sync` (6 h `429`) |
 | 06 | 06.md | commit | pro | dev-react-node | à faire | Callback `apps/web` `GET /api/social/oauth/[network]/callback` (`303`, `no-referrer`, `no-store`, via `relay`, 0 touche SHA-256 `PP-12`) |

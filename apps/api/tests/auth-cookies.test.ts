@@ -108,14 +108,19 @@ const COOKIE_HEADER = [
 ].join("; ");
 
 describe("reading: our names, of the identified surface only", () => {
-  it("reads the three web cookies on a web request, nothing else", async () => {
+  it("reads the four web cookies on a web request, nothing else", async () => {
     const response = await server().inject({
       method: "GET",
       url: "/v1/cookie-probe",
       headers: { ...WEB, cookie: COOKIE_HEADER },
     });
     expect(response.json()).toEqual({
-      found: ["webSession=v-webSession", "login=v-login", "signup=v-signup"],
+      found: [
+        "webSession=v-webSession",
+        "login=v-login",
+        "signup=v-signup",
+        "socialOauth=v-socialOauth",
+      ],
     });
   });
 
@@ -160,6 +165,7 @@ describe("writing: attributes of J3-C rule 8", () => {
     ["webSession", "/v1/cookie-probe", "Lax"],
     ["login", "/v1/cookie-probe", "Strict"],
     ["signup", "/v1/cookie-probe", "Strict"],
+    ["socialOauth", "/v1/cookie-probe", "Lax"],
     ["backofficeSession", "/v1/bo/cookie-probe", "Strict"],
   ])(
     "sets %s with __Host-, Secure, HttpOnly, Path=/, no Domain",
@@ -190,6 +196,29 @@ describe("writing: attributes of J3-C rule 8", () => {
       /^__Host-influx-login=; Max-Age=0; Path=\/; Expires=/,
     );
     expect(header).toMatch(/; HttpOnly; Secure; SameSite=Strict$/);
+  });
+
+  it("clears socialOauth with SameSite=Lax and refuses it on the backoffice surface", async () => {
+    const api = server();
+    const cleared = await api.inject({
+      method: "DELETE",
+      url: "/v1/cookie-probe?cookie=socialOauth",
+      headers: WEB,
+    });
+    const header = String(cleared.headers["set-cookie"]);
+    expect(header).toMatch(
+      /^__Host-influx-social-oauth=; Max-Age=0; Path=\/; Expires=/,
+    );
+    expect(header).toMatch(/; HttpOnly; Secure; SameSite=Lax$/);
+    expect(header).not.toMatch(/domain/i);
+
+    const refused = await api.inject({
+      method: "POST",
+      url: "/v1/bo/cookie-probe?cookie=socialOauth",
+      headers: BACKOFFICE,
+    });
+    expect(refused.statusCode).toBe(500);
+    expect(refused.headers["set-cookie"]).toBeUndefined();
   });
 
   it("refuses to set a cookie of the other surface (500, nothing set)", async () => {

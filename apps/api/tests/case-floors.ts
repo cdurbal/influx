@@ -7,8 +7,9 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/account-consent-view.test.ts": 4,
   "tests/apollo-connector.test.ts": 39,
   "tests/apollo-guard.test.ts": 2,
-  "tests/auth-cookies.test.ts": 21,
-  "tests/auth-tokens.test.ts": 17,
+  // SAB-03 (SAB-T3): 5th cookie __Host-influx-social-oauth (SameSite=Lax) + signed social_oauth token
+  "tests/auth-cookies.test.ts": 23,
+  "tests/auth-tokens.test.ts": 22,
   "tests/backoffice-alerts.test.ts": 12,
   "tests/backoffice-auth.test.ts": 27,
   "tests/backoffice-queue-view.test.ts": 8,
@@ -76,6 +77,8 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/signup-route.test.ts": 11,
   // SAB-02 (SAB-T2): modular social provider contracts, boundedFetch, error taxonomy & registry
   "tests/social-registry.test.ts": 16,
+  // SAB-03 (SAB-T3): PKCE S256, opaque OAuth state, closed redirect URI & AES-256-GCM AAD state repo
+  "tests/social-oauth-state.test.ts": 14,
   "tests/staging-check.test.ts": 32,
   "tests/staging-dataset-guards.test.ts": 22,
   // RUG fix-8: +1, a photo of a campaign under campaign/<uuid>.webp in portfolio alone
