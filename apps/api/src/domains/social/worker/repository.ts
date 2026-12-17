@@ -417,7 +417,11 @@ export async function purgeExpiredOAuthStates(
   return row.deleted;
 }
 
-/** 0353 §9: reads encrypted OAuth tokens and AAD binding fields for an active connection. */
+/**
+ * 0353 §9: reads encrypted OAuth tokens and AAD binding fields for an active connection.
+ * `granted_scopes` and `token_scopes` are converted via `to_jsonb` because `ConnectionPool` uses
+ * `fetch_types: false` (so raw `text[]` columns would otherwise be returned as `"{...}"` text).
+ */
 export async function readSocialTokensForSync(
   tx: Transaction,
   connectionId: string,
@@ -447,7 +451,7 @@ export async function readSocialTokensForSync(
                network_code::text as network_code,
                external_account_id::text as external_account_id,
                connection_status::text as connection_status,
-               granted_scopes,
+               pg_catalog.to_jsonb(granted_scopes) as granted_scopes,
                key_version,
                access_token_iv,
                access_token_ciphertext,
@@ -461,7 +465,7 @@ export async function readSocialTokensForSync(
                case when refresh_token_expires_at is null then null
                     else to_char(refresh_token_expires_at at time zone 'UTC', ${ISO_UTC})
                end as refresh_token_expires_at,
-               token_scopes
+               pg_catalog.to_jsonb(token_scopes) as token_scopes
           from social.read_for_sync(${connectionId}::uuid)`,
   );
   const row = rows[0];

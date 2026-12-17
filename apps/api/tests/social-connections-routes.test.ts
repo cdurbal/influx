@@ -381,6 +381,7 @@ function createFakeApiDatabase(options: { nowMs?: () => number } = {}) {
   const jobs: StoredJob[] = [];
   const history: StoredHistory[] = [];
   const audits: StoredAudit[] = [];
+  const sqlCalls: string[] = [];
   let nextJobId = 1;
 
   const logger = {
@@ -428,6 +429,7 @@ function createFakeApiDatabase(options: { nowMs?: () => number } = {}) {
       const tx = {
         async execute(statement: unknown): Promise<unknown[]> {
           const { sqlText, params } = inspectDrizzleSql(statement);
+          sqlCalls.push(sqlText);
 
           if (sqlText.includes("daily_quota_budget")) {
             throw pgSqlError(
@@ -849,6 +851,7 @@ function createFakeApiDatabase(options: { nowMs?: () => number } = {}) {
     jobs,
     history,
     audits,
+    sqlCalls,
     setProviderEnabled(network: string, enabled: boolean) {
       const prov = providers.get(network);
       if (prov !== undefined) {
@@ -1211,6 +1214,12 @@ describe("social connections list, disconnect and on-demand sync endpoints (SAB-
     expect(body.connections[1].missingScopes).toEqual([
       "https://www.googleapis.com/auth/yt-analytics.readonly",
     ]);
+    const listConnectionsSql = db.sqlCalls.find((q) =>
+      q.includes("from social.connections"),
+    );
+    expect(listConnectionsSql).toContain(
+      "pg_catalog.to_jsonb(c.granted_scopes) as granted_scopes",
+    );
     expect(response.body).not.toContain(CONN_B_ID);
     expect(response.body).not.toContain(RAW_EXT_ID_B);
     expect(response.body).not.toContain(SECRET_ACCESS_TOKEN);

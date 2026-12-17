@@ -1346,6 +1346,11 @@ describe("SAB-08: Social OAuth PKCE S256, routes, and E-7/E-9 worker integration
     expect(listRes.statusCode).toBe(200);
     const listBody = listRes.json() as SocialConnectionListResponse;
     expect(listBody.connections).toHaveLength(1);
+    expect(listBody.connections[0]?.grantedScopes).toEqual([
+      YOUTUBE_SCOPE_READONLY,
+      YOUTUBE_SCOPE_ANALYTICS_READONLY,
+    ]);
+    expect(listBody.connections[0]?.missingScopes).toEqual([]);
     expect(listBody.providers.some((p) => p.networkCode === "youtube")).toBe(
       true,
     );

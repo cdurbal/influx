@@ -78,6 +78,8 @@ export async function insertOAuthState(
 /**
  * Atomically consumes a matching unexpired OAuth state via `social.consume_oauth_state`.
  * Returns null when no row matches (unknown state, wrong creator, wrong nonce, expired, or replay).
+ * `requested_scopes` is converted via `to_jsonb` because `ConnectionPool` disables array type
+ * fetching (`fetch_types: false`), which would otherwise return `text[]` as a raw literal string.
  */
 export async function consumeOAuthStateRow(
   tx: Transaction,
@@ -105,7 +107,7 @@ export async function consumeOAuthStateRow(
                pkce_iv,
                pkce_verifier_ciphertext,
                pkce_tag,
-               requested_scopes,
+               pg_catalog.to_jsonb(requested_scopes) as requested_scopes,
                return_context::text as return_context
           from social.consume_oauth_state(
             ${params.stateHash}::bytea,
@@ -381,7 +383,7 @@ export async function listOwnSocialConnections(
                c.external_profile_url::text as external_profile_url,
                c.external_account_type::text as external_account_type,
                c.status::text as status,
-               c.granted_scopes,
+               pg_catalog.to_jsonb(c.granted_scopes) as granted_scopes,
                to_char(c.connected_at at time zone 'UTC', ${ISO_UTC}) as connected_at,
                case when c.last_verified_at is null then null
                     else to_char(c.last_verified_at at time zone 'UTC', ${ISO_UTC})

@@ -684,6 +684,9 @@ describe("createOAuthState & consumeOAuthState (0355 doors + AES-256-GCM AAD)", 
       scopeWithQuotes,
     ]);
     expect(store.calls[1]?.sqlText).toContain("social.consume_oauth_state");
+    expect(store.calls[1]?.sqlText).toContain(
+      "pg_catalog.to_jsonb(requested_scopes) as requested_scopes",
+    );
     expect(store.calls[1]?.params).toHaveLength(3);
   });
 });

@@ -298,6 +298,7 @@ class FakeWorkerSocialDb {
   openTransactions = 0;
   nowMs: number;
   failNextPurge = false;
+  sqlCalls: string[] = [];
 
   constructor(initialNowMs: number) {
     this.nowMs = initialNowMs;
@@ -454,6 +455,7 @@ class FakeWorkerSocialDb {
           execute: async (stmt: unknown): Promise<unknown[]> => {
             const { sqlText, params } = inspectDrizzleSql(stmt);
             const normalized = sqlText.replace(/\s+/g, " ").trim();
+            this.sqlCalls.push(normalized);
 
             if (normalized.startsWith("select current_user::text")) {
               return [
@@ -1560,6 +1562,15 @@ describe("SAB-07 social sync & retention worker", () => {
     expect(
       db.state.audits.some((a) => a.operation === "social.sync_accounts"),
     ).toBe(true);
+    const readForSyncSql = db.sqlCalls.find((q) =>
+      q.includes("social.read_for_sync("),
+    );
+    expect(readForSyncSql).toContain(
+      "pg_catalog.to_jsonb(granted_scopes) as granted_scopes",
+    );
+    expect(readForSyncSql).toContain(
+      "pg_catalog.to_jsonb(token_scopes) as token_scopes",
+    );
   });
 
   it("enforces 80% quota reserve (defers periodic_sync, keeps initial_sync, logs AL66)", async () => {
