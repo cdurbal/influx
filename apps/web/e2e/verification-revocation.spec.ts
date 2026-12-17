@@ -218,7 +218,13 @@ test("an agent asks for the withdrawal of a « Compte vérifié » and an admini
   // account, never by the member.
   const open = bo.accountOpening;
   const line = "Compte vérifié · YouTube";
+  // RUK-02 (E06.1-S07, S32): the button of the head opens the targets under the badges, the keyboard on the first.
+  const opener = page.getByRole("button", { name: open.launch, exact: true });
+  await expect(opener).toHaveAttribute("aria-expanded", "false");
+  await opener.click();
+  await expect(opener).toHaveAttribute("aria-expanded", "true");
   const offered = page.getByRole("region", { name: open.tableLabel });
+  await expect(offered.getByRole("button").first()).toBeFocused();
   await expect(offered.locator("[data-opening-row]")).toHaveCount(2);
   await offered.getByRole("button", { name: open.launchOf(line) }).click();
   const launch = page.getByRole("form", { name: open.formTitle(line) });

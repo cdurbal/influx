@@ -49,7 +49,7 @@
   "searchSettings.reasons.abuse_response": "Réponse à un abus",
   "searchSettings.reasons.configuration_error": "Erreur de configuration",
   "account.journaled": "Consultation enregistrée à votre nom.",
-  "account.correctionsLead": "Statut, pays ou langue, avec un motif. La correction est enregistrée et transmise à Brevo et Apollo.",
+  "account.correctionsLead": "Avec un motif. La correction est enregistrée et transmise à Brevo et Apollo.",
   "account.corrected": "Correction enregistrée.",
   "account.suppressionNone": "Aucune désinscription enregistrée à lever.",
   "accountBrand.contactLead": "Visible des rôles internes seuls. L’e-mail, le téléphone et le lien ne sont jamais montrés à un créateur ni à une marque (D46) : seuls le prénom et la fonction le sont, à l’ouverture d’une mise en relation. L’ouverture de cette fiche est enregistrée.",

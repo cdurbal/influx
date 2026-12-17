@@ -7,8 +7,14 @@
 // « Gestes rares » (C61). The reads are use-account-record.ts (one journal line per opening); the words are
 // account-record-view.ts. The record of a creator keeps its blocks as they were until RUK-03. Never a sign-in code, a
 // password, an e-mail content nor an Apollo datum (RG107, RG43).
-import { useState } from "react";
+// RUK-02 (E06.1-S07, S08, S17, S18, S32, S33; jalons/ruk/modele-ux.md §2): the gestures of the head open their panel
+// in the page, never by themselves: « Lancer la vérification » (a target served) the panel under the badges, where
+// « Retirer » opens the withdrawal (one panel at a time); « Créer un brouillon de campagne » and « Créer un
+// brouillon » the draft inside « Campagnes ». A deleted account offers none of them (E06-Q10). « Annuler » gives the
+// focus back to the button that opened the panel.
+import { useRef, useState } from "react";
 import { messages } from "@/messages/fr";
+import { hasOpeningTarget } from "./account-opening-view";
 import {
   accountNoticeOf,
   accountStateOf,
@@ -18,23 +24,25 @@ import {
   recordTitleOf,
 } from "./account-record-view";
 import { AccountActivity } from "./AccountActivity";
-import { AccountBadgesBlock } from "./AccountBadgesBlock";
+import { AccountBadgesBlock, type BadgePanel } from "./AccountBadgesBlock";
 import {
   BrandCampaignsSection,
   BrandContactGroup,
   BrandProfileSection,
   publicPageHref,
 } from "./AccountBrandBlocks";
-import { AccountCampaignsBlock } from "./AccountCampaignsBlock";
+import { CampaignDraftPanel, type CreatedDraft } from "./AccountCampaignsBlock";
 import { AccountCreatorBlocks } from "./AccountCreatorBlocks";
-import { AccountOpeningBlock } from "./AccountOpeningBlock";
 import { AccountRareGestures } from "./AccountRareGestures";
 import { AccountPropertiesGroup, AccountSyncGroup } from "./AccountSide";
 import { AccountTodo } from "./AccountTodo";
+import Link from "next/link";
 import { ErrorNotice } from "./ErrorNotice";
 import { usePageCrumb } from "./Shell";
+import { recordHref } from "./campaign-record-view";
 import { ActionLink } from "./ui/ActionLink";
-import { EyeIcon } from "./ui/icons";
+import { Button } from "./ui/Button";
+import { EyeIcon, PlusIcon } from "./ui/icons";
 import { LogoPlate } from "./ui/LogoPlate";
 import { Notice } from "./ui/Notice";
 import { PageFrame } from "./ui/PageFrame";
@@ -47,12 +55,19 @@ import { useAccountRecord } from "./use-account-record";
 
 const t = messages.accountRecord;
 
-const OVERLINE_CLASSES =
-  "font-display text-xs font-bold uppercase tracking-overline text-text-tertiary";
+const LINK_CLASSES =
+  "font-semibold text-feedback-success-text underline underline-offset-2";
 
 export function AccountScreen({ id }: { id: string }) {
   const read = useAccountRecord(id);
   const [now] = useState(() => new Date());
+  const [panel, setPanel] = useState<BadgePanel>(null);
+  const [draftOpen, setDraftOpen] = useState(false);
+  const [created, setCreated] = useState<CreatedDraft | null>(null);
+  /** The button that opened the panel under the badges, and that of the section that opens the draft. */
+  const panelOpener = useRef<HTMLElement | null>(null);
+  const draftOpener = useRef<HTMLButtonElement | null>(null);
+  const createdLink = useRef<HTMLAnchorElement | null>(null);
   const detail = read.record.kind === "ok" ? read.record.data : null;
   usePageCrumb(detail === null ? null : recordTitleOf(detail));
   usePublicPageSource(
@@ -99,6 +114,27 @@ export function AccountScreen({ id }: { id: string }) {
       ? badgesToRenew(read.badges.data.badges, now)
       : null;
   const meta = recordMetaOf(detail, callerIsOwner, now);
+  const launchable =
+    !readOnly &&
+    hasOpeningTarget(read.openings?.kind === "ok" ? read.openings.data : null);
+  const drafting = brand && !readOnly;
+
+  function openPanel(next: BadgePanel, opener: HTMLElement) {
+    panelOpener.current = opener;
+    setPanel(next);
+  }
+
+  function closePanel(refocus: boolean) {
+    setPanel(null);
+    if (refocus) {
+      panelOpener.current?.focus();
+    }
+  }
+
+  function toggleDraft() {
+    setCreated(null);
+    setDraftOpen(!draftOpen);
+  }
 
   return (
     <PageFrame variant="bo" data-account-record={account.role}>
@@ -131,15 +167,45 @@ export function AccountScreen({ id }: { id: string }) {
             </>
           ),
           actions:
-            brand && detail.brand?.publicView != null ? (
-              <ActionLink
-                variant="go"
-                dense
-                href={publicPageHref(account.id)}
-                external={t.newTab}
-              >
-                {t.publicPage}
-              </ActionLink>
+            launchable ||
+            drafting ||
+            (brand && detail.brand?.publicView != null) ? (
+              <>
+                {launchable ? (
+                  <Button
+                    type="button"
+                    aria-expanded={panel?.kind === "launch"}
+                    onClick={(event) =>
+                      panel?.kind === "launch"
+                        ? closePanel(false)
+                        : openPanel({ kind: "launch" }, event.currentTarget)
+                    }
+                  >
+                    {messages.accountOpening.launch}
+                  </Button>
+                ) : null}
+                {drafting ? (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    icon={<PlusIcon className="size-(--size-icon-sm)" />}
+                    aria-expanded={draftOpen}
+                    onClick={toggleDraft}
+                  >
+                    {t.draft.open}
+                  </Button>
+                ) : null}
+                {brand && detail.brand?.publicView != null ? (
+                  <ActionLink
+                    variant="go"
+                    dense
+                    href={publicPageHref(account.id)}
+                    external={t.newTab}
+                  >
+                    {t.publicPage}
+                  </ActionLink>
+                ) : null}
+              </>
             ) : undefined,
           logged: (
             <span role="status" className="inline-flex items-center gap-2">
@@ -171,13 +237,52 @@ export function AccountScreen({ id }: { id: string }) {
                     account={account}
                     campaigns={read.campaigns}
                     now={now}
-                  />
-                )}
-                {readOnly ? null : (
-                  <AccountCampaignsBlock
-                    accountId={account.id}
-                    onCreated={read.reloadCampaigns}
-                  />
+                    actions={
+                      drafting ? (
+                        <Button
+                          ref={draftOpener}
+                          type="button"
+                          variant="text"
+                          icon={<PlusIcon className="size-(--size-icon-sm)" />}
+                          aria-expanded={draftOpen}
+                          onClick={toggleDraft}
+                        >
+                          {t.draft.openShort}
+                        </Button>
+                      ) : undefined
+                    }
+                  >
+                    {drafting && draftOpen ? (
+                      <CampaignDraftPanel
+                        accountId={account.id}
+                        onCancel={() => {
+                          setDraftOpen(false);
+                          draftOpener.current?.focus();
+                        }}
+                        onCreated={(next) => {
+                          setDraftOpen(false);
+                          setCreated(next);
+                          read.reloadCampaigns();
+                          // the keyboard lands on the way to the new draft once its sentence is drawn
+                          requestAnimationFrame(() =>
+                            createdLink.current?.focus(),
+                          );
+                        }}
+                      />
+                    ) : null}
+                    {created === null ? null : (
+                      <Notice tone="success">
+                        {messages.campaignRecord.create.done(created.title)}{" "}
+                        <Link
+                          ref={createdLink}
+                          href={recordHref(created.campaignId)}
+                          className={LINK_CLASSES}
+                        >
+                          {messages.campaignRecord.create.open}
+                        </Link>
+                      </Notice>
+                    )}
+                  </BrandCampaignsSection>
                 )}
               </>
             ) : (
@@ -188,12 +293,15 @@ export function AccountScreen({ id }: { id: string }) {
             )}
             <AccountBadgesBlock
               accountId={account.id}
+              readOnly={readOnly}
               load={read.badges}
+              openings={read.openings}
+              panel={panel}
+              onPanel={openPanel}
+              onClose={closePanel}
               onChanged={read.reloadBadges}
+              onOpened={read.reloadOpenings}
             />
-            {readOnly ? null : (
-              <AccountOpeningBlock accountId={account.id} role={account.role} />
-            )}
             <AccountActivity
               role={account.role}
               events={read.events}
@@ -215,10 +323,7 @@ export function AccountScreen({ id }: { id: string }) {
             {brand && detail.brand !== null ? (
               <BrandContactGroup brand={detail.brand} />
             ) : null}
-            <div className="flex flex-col gap-3" data-record-group="rare">
-              <p className={OVERLINE_CLASSES}>{t.rare}</p>
-              <AccountRareGestures detail={detail} onCorrected={read.reload} />
-            </div>
+            <AccountRareGestures detail={detail} onCorrected={read.reload} />
           </>
         }
       />

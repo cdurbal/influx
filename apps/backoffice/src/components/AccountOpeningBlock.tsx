@@ -1,19 +1,20 @@
 "use client";
 
-// The block « Lancer la vérification » of the record of a member account (docs/mvp/06 RG51; 15 RG36;
-// 17b §3.6; jalons/l2f, commit 20; D83 A): an agent who knows a member opens the verification himself, by
-// line of network for a creator or for the brand. The same request, the same queue 4, the same decisions
-// as a member's: the form names the reason of the closed list, an internal comment, and, for a brand that
-// holds no internal block, its three fields; it says what the member will receive before anything leaves.
-// « Audience vérifiée » is never offered (the rows of the database hold the two other levels only). Nothing
-// is decided here and no badge is granted: the request waits for a constat. The comment is never echoed.
-// A separate file so that AccountScreen.tsx only calls it (it is not to grow, L2C fiche § risks).
+// « Lancer la vérification » on the record of a member account (docs/mvp/06 RG51; 15 RG36; 17b §3.6; jalons/l2f,
+// commit 20; D83 A; RUK-02: E06.1-S07, S32, jalons/ruk/modele-ux.md §2 E06-Q09): an agent who knows a member opens
+// the verification himself, by line of network for a creator or for the brand. The button of the head opens this
+// panel under the table of the badges, the keyboard on the first target; it holds what the block held: the targets,
+// the request already open, and the form of one target. The same request, the same queue 4, the same decisions as
+// a member's: the form names the reason of the closed list, an internal comment, and, for a brand that holds no
+// internal block, its three fields; it says what the member will receive before anything leaves. « Audience
+// vérifiée » is never offered (the rows of the database hold the two other levels only). Nothing is decided here and
+// no badge is granted: the request waits for a constat. The comment is never echoed. The targets are read by the
+// record (use-account-record.ts), once per opening and again after a launch only.
 import {
   VERIFICATION_INTERNAL_COMMENT_MAX_LENGTH,
   type AccountOpeningsResponse,
 } from "@influx/contracts/verification";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { messages } from "@/messages/fr";
 import {
@@ -36,69 +37,33 @@ import {
   type OpeningTarget,
 } from "./account-opening-view";
 import { ActionFeedback } from "./ActionFeedback";
-import { HELP_CLASSES, inputClasses } from "./auth-classes";
-import {
-  openVerificationForMember,
-  readAccountOpenings,
-} from "./backoffice-api";
-import {
-  FIELD_CLASSES,
-  LINK_CLASSES,
-  SECTION_CLASSES,
-  SECTION_TITLE,
-  SELECT_CLASSES,
-  SMALL_LABEL_CLASSES,
-  SMALL_PRIMARY_CLASSES,
-  SMALL_SECONDARY_CLASSES,
-  SUCCESS_CLASSES,
-  TABLE_CLASSES,
-  TD_CLASSES,
-  TEXTAREA_CLASSES,
-  TH_CLASSES,
-} from "./bo-classes";
-import { DenseTableRegion } from "./DenseTableRegion";
+import { openVerificationForMember } from "./backoffice-api";
 import { ErrorNotice } from "./ErrorNotice";
+import { Button } from "./ui/Button";
+import { DenseTable } from "./ui/DenseTable";
+import { Field } from "./ui/Field";
+import {
+  memberControlClasses,
+  memberTextAreaClasses,
+} from "./ui/field-classes";
+import { useFieldIds } from "./ui/field-ids";
+import { CARD_TITLE } from "./ui/heading-classes";
+import { InnerPanel } from "./ui/InnerPanel";
+import { Notice } from "./ui/Notice";
 import { useAction } from "./use-action";
+import type { Part } from "./use-account-record";
 
 const t = messages.accountOpening;
 
-type Load =
-  | { kind: "loading" }
-  | { kind: "ok"; data: AccountOpeningsResponse }
-  | { kind: "error" };
+const HELP_CLASSES = "text-xs text-text-secondary";
+const LINK_CLASSES =
+  "font-semibold text-text-primary underline underline-offset-2";
+const SUBTITLE_CLASSES = "font-display text-sm font-bold text-text-primary";
 
 type Done = { text: string; href: string };
 
-function TextField({
-  id,
-  label,
-  value,
-  invalid,
-  onChange,
-}: {
-  id: string;
-  label: string;
-  value: string;
-  invalid: boolean;
-  onChange: (next: string) => void;
-}) {
-  return (
-    <div className={FIELD_CLASSES}>
-      <label htmlFor={id} className={SMALL_LABEL_CLASSES}>
-        {label}
-      </label>
-      <input
-        id={id}
-        type="text"
-        value={value}
-        autoComplete="off"
-        spellCheck={false}
-        aria-invalid={invalid || undefined}
-        onChange={(event) => onChange(event.target.value)}
-        className={inputClasses(invalid)}
-      />
-    </div>
-  );
+function keyOf(row: OpeningTarget): string {
+  return row.socialAccountId ?? row.level;
 }
 
 function OpeningForm({
@@ -112,19 +77,20 @@ function OpeningForm({
   onCancel: () => void;
   onOpened: (done: Done) => void;
 }) {
+  const titleId = useId();
   const ids = {
-    reason: useId(),
-    comment: useId(),
-    legalName: useId(),
-    country: useId(),
-    number: useId(),
+    reason: useFieldIds(),
+    comment: useFieldIds(),
+    legalName: useFieldIds(),
+    country: useFieldIds(),
+    number: useFieldIds(),
   };
   const fieldIds: Record<OpeningField, string> = {
-    reason: ids.reason,
-    comment: ids.comment,
-    legalName: ids.legalName,
-    country: ids.country,
-    number: ids.number,
+    reason: ids.reason.control,
+    comment: ids.comment.control,
+    legalName: ids.legalName.control,
+    country: ids.country.control,
+    number: ids.number.control,
   };
   const reasonField = useRef<HTMLSelectElement>(null);
   const action = useAction();
@@ -168,33 +134,28 @@ function OpeningForm({
   }
 
   const mine = (field: OpeningField) =>
-    problem?.field === field ? problem : null;
+    problem?.field === field ? problem.text : null;
+  const invalid = (field: OpeningField) => mine(field) !== null;
 
   return (
     <form
       noValidate
       onSubmit={submit}
-      aria-labelledby="opening-form-title"
-      className={SECTION_CLASSES}
+      aria-labelledby={titleId}
+      className="flex flex-col gap-3"
     >
-      <h3
-        id="opening-form-title"
-        className="font-display text-sm font-bold text-text-primary"
-      >
+      <h3 id={titleId} className={SUBTITLE_CLASSES}>
         {t.formTitle(targetName(target))}
       </h3>
       <p className={HELP_CLASSES}>{t.formLead}</p>
-      <div className={FIELD_CLASSES}>
-        <label htmlFor={ids.reason} className={SMALL_LABEL_CLASSES}>
-          {t.reason}
-        </label>
+      <Field ids={ids.reason} kind="single" size="bo" label={t.reason}>
         <select
           ref={reasonField}
-          id={ids.reason}
+          id={ids.reason.control}
           value={draft.reasonCode}
-          aria-invalid={mine("reason") !== null || undefined}
+          aria-invalid={invalid("reason") || undefined}
           onChange={(event) => set({ reasonCode: event.target.value })}
-          className={`${SELECT_CLASSES} self-start`}
+          className={memberControlClasses(invalid("reason"))}
         >
           <option value="">{t.reasonPlaceholder}</option>
           {OPENING_REASONS.map((code) => (
@@ -203,56 +164,71 @@ function OpeningForm({
             </option>
           ))}
         </select>
-        {mine("reason") === null ? null : (
-          <ErrorNotice>{mine("reason")?.text}</ErrorNotice>
-        )}
-      </div>
-      <div className={FIELD_CLASSES}>
-        <label htmlFor={ids.comment} className={SMALL_LABEL_CLASSES}>
-          {draft.reasonCode === "other" ? t.commentRequired : t.comment}
-        </label>
+      </Field>
+      {mine("reason") === null ? null : (
+        <ErrorNotice>{mine("reason")}</ErrorNotice>
+      )}
+      <Field
+        ids={ids.comment}
+        kind="single"
+        size="bo"
+        label={draft.reasonCode === "other" ? t.commentRequired : t.comment}
+        help={t.commentHelp}
+      >
         <textarea
-          id={ids.comment}
+          id={ids.comment.control}
           rows={2}
           value={draft.comment}
           maxLength={VERIFICATION_INTERNAL_COMMENT_MAX_LENGTH + 200}
-          aria-invalid={mine("comment") !== null || undefined}
+          aria-invalid={invalid("comment") || undefined}
+          aria-describedby={ids.comment.help}
           onChange={(event) => set({ comment: event.target.value })}
-          className={TEXTAREA_CLASSES}
+          className={memberTextAreaClasses(invalid("comment"))}
         />
-        <p className={HELP_CLASSES}>{t.commentHelp}</p>
-        {mine("comment") === null ? null : (
-          <ErrorNotice>{mine("comment")?.text}</ErrorNotice>
-        )}
-      </div>
+      </Field>
+      {mine("comment") === null ? null : (
+        <ErrorNotice>{mine("comment")}</ErrorNotice>
+      )}
       {target.brand === null ? null : details ? (
-        <fieldset className="flex flex-col gap-2">
+        <fieldset className="flex flex-col gap-3">
           <legend className="mb-1 text-sm font-semibold text-text-primary">
             {t.detailsTitle}
           </legend>
           <p className={HELP_CLASSES}>{t.detailsLead}</p>
-          <TextField
-            id={ids.legalName}
+          <Field
+            ids={ids.legalName}
+            kind="single"
+            size="bo"
             label={t.legalName}
-            value={draft.legalName}
-            invalid={mine("legalName") !== null}
-            onChange={(legalName) => set({ legalName })}
-          />
+          >
+            <input
+              id={ids.legalName.control}
+              type="text"
+              value={draft.legalName}
+              autoComplete="off"
+              spellCheck={false}
+              aria-invalid={invalid("legalName") || undefined}
+              onChange={(event) => set({ legalName: event.target.value })}
+              className={memberControlClasses(invalid("legalName"))}
+            />
+          </Field>
           {mine("legalName") === null ? null : (
-            <ErrorNotice>{mine("legalName")?.text}</ErrorNotice>
+            <ErrorNotice>{mine("legalName")}</ErrorNotice>
           )}
-          <div className={FIELD_CLASSES}>
-            <label htmlFor={ids.country} className={SMALL_LABEL_CLASSES}>
-              {t.registrationCountry}
-            </label>
+          <Field
+            ids={ids.country}
+            kind="single"
+            size="bo"
+            label={t.registrationCountry}
+          >
             <select
-              id={ids.country}
+              id={ids.country.control}
               value={draft.registrationCountryCode}
-              aria-invalid={mine("country") !== null || undefined}
+              aria-invalid={invalid("country") || undefined}
               onChange={(event) =>
                 set({ registrationCountryCode: event.target.value })
               }
-              className={`${SELECT_CLASSES} self-start`}
+              className={memberControlClasses(invalid("country"))}
             >
               <option value="">{t.countryPlaceholder}</option>
               {COUNTRY_OPTIONS.map((country) => (
@@ -261,19 +237,31 @@ function OpeningForm({
                 </option>
               ))}
             </select>
-          </div>
+          </Field>
           {mine("country") === null ? null : (
-            <ErrorNotice>{mine("country")?.text}</ErrorNotice>
+            <ErrorNotice>{mine("country")}</ErrorNotice>
           )}
-          <TextField
-            id={ids.number}
+          <Field
+            ids={ids.number}
+            kind="single"
+            size="bo"
             label={t.registrationNumber}
-            value={draft.registrationNumber}
-            invalid={mine("number") !== null}
-            onChange={(registrationNumber) => set({ registrationNumber })}
-          />
+          >
+            <input
+              id={ids.number.control}
+              type="text"
+              value={draft.registrationNumber}
+              autoComplete="off"
+              spellCheck={false}
+              aria-invalid={invalid("number") || undefined}
+              onChange={(event) =>
+                set({ registrationNumber: event.target.value })
+              }
+              className={memberControlClasses(invalid("number"))}
+            />
+          </Field>
           {mine("number") === null ? null : (
-            <ErrorNotice>{mine("number")?.text}</ErrorNotice>
+            <ErrorNotice>{mine("number")}</ErrorNotice>
           )}
         </fieldset>
       ) : (
@@ -287,169 +275,150 @@ function OpeningForm({
       </ul>
       <ActionFeedback action={action} />
       <div className="flex flex-wrap gap-3">
-        <button
-          type="button"
-          onClick={onCancel}
-          className={SMALL_SECONDARY_CLASSES}
-        >
+        <Button type="submit" busy={action.busy} busyLabel={t.busy}>
+          {t.submit}
+        </Button>
+        <Button type="button" variant="text" onClick={onCancel}>
           {t.cancel}
-        </button>
-        <button
-          type="submit"
-          aria-disabled={action.busy || undefined}
-          className={SMALL_PRIMARY_CLASSES}
-        >
-          {action.busy ? t.busy : t.submit}
-        </button>
+        </Button>
       </div>
     </form>
   );
 }
 
-export function AccountOpeningBlock({
+export function OpeningPanel({
   accountId,
-  role,
+  openings,
+  onClose,
+  onOpened,
 }: {
   accountId: string;
-  role: "creator" | "advertiser";
+  openings: Part<AccountOpeningsResponse>;
+  /** « Annuler »: the panel closes, the focus goes back to the button that opened it. */
+  onClose: () => void;
+  /** A request was opened or taken over: the record reads the targets again. */
+  onOpened: () => void;
 }) {
-  const router = useRouter();
-  const [load, setLoad] = useState<Load>({ kind: "loading" });
-  const [reload, setReload] = useState(0);
+  const titleId = useId();
+  const table = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [done, setDone] = useState<Done | null>(null);
+  const opener = useRef<HTMLElement | null>(null);
 
+  // the keyboard lands on the first target when the panel opens (modele-ux.md §2)
   useEffect(() => {
-    let active = true;
-    void readAccountOpenings(accountId).then((result) => {
-      if (!active) {
-        return;
-      }
-      if (result.kind === "ok") {
-        setLoad({ kind: "ok", data: result.data });
-      } else if (result.kind === "unauthenticated") {
-        router.replace("/");
-      } else {
-        setLoad({ kind: "error" });
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, [accountId, reload, router]);
+    table.current?.querySelector<HTMLElement>("[data-opening-launch]")?.focus();
+  }, []);
 
-  const body = (() => {
-    if (load.kind === "loading") {
-      return (
-        <p role="status" className={HELP_CLASSES}>
-          {t.loading}
-        </p>
-      );
-    }
-    if (load.kind === "error") {
-      return <ErrorNotice>{t.error}</ErrorNotice>;
-    }
-    const rows = sortedTargets(load.data.openings);
-    if (rows.length === 0) {
-      return (
-        <p className={HELP_CLASSES}>
-          {role === "creator" ? t.emptyCreator : t.emptyBrand}
-        </p>
-      );
-    }
-    const key = (row: OpeningTarget) => row.socialAccountId ?? row.level;
-    const picked = rows.find((row) => key(row) === selected) ?? null;
-    return (
-      <>
-        <DenseTableRegion label={t.tableLabel}>
-          <table className={TABLE_CLASSES}>
-            <caption className="sr-only">{t.tableLabel}</caption>
-            <thead>
-              <tr>
-                {(["target", "request", "action"] as const).map((column) => (
-                  <th key={column} scope="col" className={TH_CLASSES}>
-                    {t.columns[column]}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={key(row)} data-opening-row={row.level}>
-                  <td className={TD_CLASSES}>
-                    <span className="block font-semibold">
-                      {targetName(row)}
-                    </span>
-                    {isBlockedBrand(row) ? (
-                      <span className="block">{t.noDomain}</span>
-                    ) : null}
-                  </td>
-                  <td className={TD_CLASSES}>
-                    <span className="block">{requestWords(row)}</span>
-                    {row.request === null ? null : (
-                      <Link
-                        href={`${queueAddressOf(row, row.request.id)}`}
-                        className={LINK_CLASSES}
-                      >
-                        {t.openRequest}
-                      </Link>
-                    )}
-                  </td>
-                  <td className={TD_CLASSES}>
-                    {isBlockedBrand(row) ? (
-                      messages.common.none
-                    ) : (
-                      <button
-                        type="button"
-                        aria-label={t.launchOf(targetName(row))}
-                        aria-expanded={selected === key(row)}
-                        onClick={() => {
-                          setDone(null);
-                          setSelected(key(row));
-                        }}
-                        className={SMALL_SECONDARY_CLASSES}
-                      >
-                        {t.launch}
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </DenseTableRegion>
+  const rows =
+    openings.kind === "ok" ? sortedTargets(openings.data.openings) : [];
+  const picked = rows.find((row) => keyOf(row) === selected) ?? null;
+
+  return (
+    <InnerPanel variant="form" data-badge-panel="launch">
+      <section aria-labelledby={titleId} className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h3 id={titleId} className={CARD_TITLE}>
+            {t.title}
+          </h3>
+          <Button type="button" variant="text" onClick={onClose}>
+            {messages.common.cancel}
+          </Button>
+        </div>
+        <p className={HELP_CLASSES}>{t.lead}</p>
+        {done === null ? null : (
+          <Notice tone="success">
+            {done.text}{" "}
+            <Link href={done.href} className={LINK_CLASSES}>
+              {t.openRequest}
+            </Link>
+          </Notice>
+        )}
+        <div ref={table}>
+          <DenseTable
+            caption={t.tableLabel}
+            framed
+            surface="raised"
+            columns={[
+              { id: "target", label: t.columns.target },
+              { id: "request", label: t.columns.request },
+              { id: "action", label: t.columns.action, labelHidden: true },
+            ]}
+            rows={rows.map((row) => ({
+              id: keyOf(row),
+              attributes: { "data-opening-row": row.level },
+              cells: [
+                <span key="target" className="flex flex-col">
+                  <span className="font-semibold">{targetName(row)}</span>
+                  {isBlockedBrand(row) ? <span>{t.noDomain}</span> : null}
+                </span>,
+                <span key="request" className="flex flex-col">
+                  <span>{requestWords(row)}</span>
+                  {row.request === null ? null : (
+                    <Link
+                      href={queueAddressOf(row, row.request.id)}
+                      className={LINK_CLASSES}
+                    >
+                      {t.openRequest}
+                    </Link>
+                  )}
+                </span>,
+                isBlockedBrand(row) ? (
+                  messages.common.none
+                ) : (
+                  <Button
+                    key="action"
+                    type="button"
+                    variant="text"
+                    data-opening-launch=""
+                    aria-label={t.launchOf(targetName(row))}
+                    aria-expanded={selected === keyOf(row)}
+                    onClick={(event) => {
+                      opener.current = event.currentTarget;
+                      setDone(null);
+                      setSelected(keyOf(row));
+                    }}
+                  >
+                    {t.launch}
+                  </Button>
+                ),
+              ],
+            }))}
+            state={
+              openings.kind === "loading"
+                ? "loading"
+                : openings.kind === "error"
+                  ? "error"
+                  : rows.length === 0
+                    ? "empty"
+                    : "ready"
+            }
+            message={
+              openings.kind === "error" ? (
+                <ErrorNotice>{t.error}</ErrorNotice>
+              ) : (
+                <p className={HELP_CLASSES}>{t.emptyBrand}</p>
+              )
+            }
+          />
+        </div>
         {picked === null ? null : (
           <OpeningForm
-            key={key(picked)}
+            key={keyOf(picked)}
             accountId={accountId}
             target={picked}
-            onCancel={() => setSelected(null)}
+            onCancel={() => {
+              setSelected(null);
+              opener.current?.focus();
+            }}
             onOpened={(next) => {
               setSelected(null);
               setDone(next);
-              setReload((count) => count + 1);
+              onOpened();
             }}
           />
         )}
-      </>
-    );
-  })();
-
-  return (
-    <section aria-labelledby="opening-title" className={SECTION_CLASSES}>
-      <h2 id="opening-title" className={SECTION_TITLE}>
-        {t.title}
-      </h2>
-      <p className={HELP_CLASSES}>{t.lead}</p>
-      {done === null ? null : (
-        <p role="status" className={SUCCESS_CLASSES}>
-          {done.text}{" "}
-          <Link href={done.href} className={LINK_CLASSES}>
-            {t.openRequest}
-          </Link>
-        </p>
-      )}
-      {body}
-    </section>
+      </section>
+    </InnerPanel>
   );
 }

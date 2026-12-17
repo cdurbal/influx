@@ -27,6 +27,8 @@ export type DenseColumn = {
   align?: "start" | "end";
   /** The column the list is sorted by: `aria-sort`, and the mark drawn beside the words. */
   sort?: { direction: "ascending" | "descending"; mark: string } | undefined;
+  /** The words are read by a screen reader only: a column of gestures, whose buttons say what they do. */
+  labelHidden?: boolean;
 };
 
 export type DenseRow = {
@@ -47,6 +49,8 @@ export type DenseRow = {
   note?: ReactNode;
   /** The accessible name of the box of a selectable row. */
   selectLabel?: string;
+  /** `data-*` attributes of the row, the hooks of its tests (`data-badge-row`). */
+  attributes?: Readonly<Record<`data-${string}`, string>>;
 };
 
 export type DenseLinkProps = {
@@ -116,6 +120,7 @@ function RowView({
   return (
     <>
       <tr
+        {...row.attributes}
         className={denseRowClasses(selected, row.tone === "new")}
         data-tone={row.tone}
         data-locked={row.locked === true ? "" : undefined}
@@ -278,7 +283,11 @@ export function DenseTable({
                       column.align === "end",
                     )}
                   >
-                    {column.label}
+                    {column.labelHidden === true ? (
+                      <span className="sr-only">{column.label}</span>
+                    ) : (
+                      column.label
+                    )}
                     {column.sort === undefined ? null : (
                       <span aria-hidden="true">{column.sort.mark}</span>
                     )}

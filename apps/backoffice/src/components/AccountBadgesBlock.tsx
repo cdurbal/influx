@@ -5,21 +5,23 @@
 // (a colour never carries a state alone), with its date and, for a badge that stands, the ask for its
 // withdrawal. Nothing is withdrawn here: the ask opens a double validation that an administrator other than
 // the asker confirms on its own screen (03 PD2, EC-L2F-4). The block shows no figure and no identifier of
-// a network (the dossier of the queue holds the exact ones, whose reading is journaled). A separate file
-// so that AccountScreen.tsx only calls it (it is not to grow, L2C fiche § risks).
-// RUK-01 (E06.1-S21; jalons/ruk/modele-archi.md §2): « Badges » of the mockup; the badges are read by the record
-// (use-account-record.ts), once per opening and again after the ask only.
+// a network (the dossier of the queue holds the exact ones, whose reading is journaled).
+// RUK-01, RUK-02 (E06.1-S21, S32, S33; jalons/ruk/modele-archi.md §2, modele-ux.md §2 E06-Q09): « Badges » of the
+// mockup in the dense table (C58). « Retirer », in the last column (its head read only, « Action »), opens the panel
+// of the withdrawal under the table; « Lancer la vérification » of the head opens the panel of the targets at the
+// same place: one panel at a time, « Annuler » gives the focus back. A deleted account offers no gesture (E06-Q10).
+// The badges are read by the record (use-account-record.ts), once per opening and again after the ask only.
 import {
   VERIFICATION_MEMBER_MESSAGE_MAX_LENGTH,
   VERIFICATION_MEMBER_MESSAGE_MIN_LENGTH,
   type AccountBadgeRow,
   type AccountBadgesResponse,
+  type AccountOpeningsResponse,
 } from "@influx/contracts/verification";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { messages } from "@/messages/fr";
-import { HELP_CLASSES } from "./auth-classes";
 import { ActionFeedback } from "./ActionFeedback";
 import {
   badgeName,
@@ -27,6 +29,7 @@ import {
   dateWords,
   disputeWords,
   hasLiveRequest,
+  offersWithdrawal,
   pendingWords,
   reasonWords,
   reasonsFor,
@@ -37,32 +40,34 @@ import {
   withdrawalOutcome,
   withdrawalRefusal,
 } from "./account-badges-view";
+import { OpeningPanel } from "./AccountOpeningBlock";
 import { requestBadgeRevocation } from "./backoffice-api";
-import {
-  FIELD_CLASSES,
-  LINK_CLASSES,
-  SECTION_CLASSES,
-  SECTION_TITLE,
-  SELECT_CLASSES,
-  SMALL_LABEL_CLASSES,
-  SMALL_PRIMARY_CLASSES,
-  SMALL_SECONDARY_CLASSES,
-  SUCCESS_CLASSES,
-  TABLE_CLASSES,
-  TD_CLASSES,
-  TEXTAREA_CLASSES,
-  TH_CLASSES,
-} from "./bo-classes";
-import { DenseTableRegion } from "./DenseTableRegion";
 import { ErrorNotice } from "./ErrorNotice";
 import { useMe } from "./Shell";
+import { Button } from "./ui/Button";
+import { DenseTable } from "./ui/DenseTable";
+import { Field } from "./ui/Field";
+import {
+  memberControlClasses,
+  memberTextAreaClasses,
+} from "./ui/field-classes";
+import { useFieldIds } from "./ui/field-ids";
+import { InnerPanel } from "./ui/InnerPanel";
+import { Notice } from "./ui/Notice";
+import { Section } from "./ui/Section";
 import { useAction } from "./use-action";
 import type { Part } from "./use-account-record";
 import { formatDate } from "./view-model";
 
 const t = messages.accountBadges;
 
-type Load = Part<AccountBadgesResponse>;
+const HELP_CLASSES = "text-xs text-text-secondary";
+const LINK_CLASSES =
+  "font-semibold text-text-primary underline underline-offset-2";
+
+/** The one panel under the table: the targets of a verification, or the withdrawal of one badge. */
+export type BadgePanel =
+  null | { kind: "launch" } | { kind: "withdraw"; badgeId: string };
 
 function WithdrawalForm({
   accountId,
@@ -77,7 +82,8 @@ function WithdrawalForm({
   onCancel: () => void;
   onSent: (dualControlRequestId: string) => void;
 }) {
-  const ids = { reason: useId(), message: useId() };
+  const titleId = useId();
+  const ids = { reason: useFieldIds(), message: useFieldIds() };
   const reasonField = useRef<HTMLSelectElement>(null);
   const action = useAction();
   const [reasonCode, setReasonCode] = useState("");
@@ -93,6 +99,9 @@ function WithdrawalForm({
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (action.busy) {
+      return;
+    }
     const outcome = withdrawalOutcome({
       badge,
       reasons,
@@ -112,114 +121,157 @@ function WithdrawalForm({
   }
 
   return (
-    <form
-      noValidate
-      onSubmit={submit}
-      aria-labelledby="badge-withdrawal-title"
-      className={SECTION_CLASSES}
-    >
-      <h3
-        id="badge-withdrawal-title"
-        className="font-display text-sm font-bold text-text-primary"
+    <InnerPanel variant="form" data-badge-panel="withdraw">
+      <form
+        noValidate
+        onSubmit={submit}
+        aria-labelledby={titleId}
+        className="flex flex-col gap-3"
       >
-        {t.formTitle(badgeName(badge))}
-      </h3>
-      <p className={HELP_CLASSES}>{t.formLead}</p>
-      <div className={FIELD_CLASSES}>
-        <label htmlFor={ids.reason} className={SMALL_LABEL_CLASSES}>
-          {t.reason}
-        </label>
-        <select
-          ref={reasonField}
-          id={ids.reason}
-          value={reasonCode}
-          onChange={(event) => setReasonCode(event.target.value)}
-          className={`${SELECT_CLASSES} self-start`}
+        <h3
+          id={titleId}
+          className="font-display text-sm font-bold text-text-primary"
         >
-          <option value="">{t.reasonPlaceholder}</option>
-          {offered.map((reason) => (
-            <option key={reason.code} value={reason.code}>
-              {reasonWords(reason.code)}
-            </option>
-          ))}
-        </select>
-      </div>
-      {chosen === undefined ? null : (
-        <>
-          {chosen.escalatesToAdmin ? (
-            <p className={HELP_CLASSES}>{t.escalated}</p>
-          ) : null}
-          {chosen.requiresMemberMessage ? (
-            <div className={FIELD_CLASSES}>
-              <label htmlFor={ids.message} className={SMALL_LABEL_CLASSES}>
-                {t.memberMessage(
+          {t.formTitle(badgeName(badge))}
+        </h3>
+        <p className={HELP_CLASSES}>{t.formLead}</p>
+        <Field ids={ids.reason} kind="single" size="bo" label={t.reason}>
+          <select
+            ref={reasonField}
+            id={ids.reason.control}
+            value={reasonCode}
+            onChange={(event) => setReasonCode(event.target.value)}
+            className={memberControlClasses(false)}
+          >
+            <option value="">{t.reasonPlaceholder}</option>
+            {offered.map((reason) => (
+              <option key={reason.code} value={reason.code}>
+                {reasonWords(reason.code)}
+              </option>
+            ))}
+          </select>
+        </Field>
+        {chosen === undefined ? null : (
+          <>
+            {chosen.escalatesToAdmin ? (
+              <p className={HELP_CLASSES}>{t.escalated}</p>
+            ) : null}
+            {chosen.requiresMemberMessage ? (
+              <Field
+                ids={ids.message}
+                kind="single"
+                size="bo"
+                label={t.memberMessage(
                   VERIFICATION_MEMBER_MESSAGE_MIN_LENGTH,
                   VERIFICATION_MEMBER_MESSAGE_MAX_LENGTH,
                 )}
-              </label>
-              <textarea
-                id={ids.message}
-                maxLength={VERIFICATION_MEMBER_MESSAGE_MAX_LENGTH}
-                value={memberMessage}
-                onChange={(event) => setMemberMessage(event.target.value)}
-                className={TEXTAREA_CLASSES}
-              />
-            </div>
+              >
+                <textarea
+                  id={ids.message.control}
+                  maxLength={VERIFICATION_MEMBER_MESSAGE_MAX_LENGTH}
+                  value={memberMessage}
+                  onChange={(event) => setMemberMessage(event.target.value)}
+                  className={memberTextAreaClasses(false)}
+                />
+              </Field>
+            ) : null}
+            <p className={HELP_CLASSES}>{t.memberReceives}</p>
+            <blockquote
+              data-member-sentence
+              className="border-l-(length:--border-width-thick) border-border-strong pl-3 text-sm text-text-primary"
+            >
+              {chosen.message}
+            </blockquote>
+          </>
+        )}
+        <p className="text-sm font-semibold text-text-primary">
+          {t.recapTitle}
+        </p>
+        <ul className="list-disc pl-6 text-sm text-text-primary">
+          {recapLines(badge).map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+        {formError === null ? null : <ErrorNotice>{formError}</ErrorNotice>}
+        <ActionFeedback action={action} />
+        <div className="flex flex-wrap gap-3">
+          <Button type="submit" busy={action.busy} busyLabel={t.busy}>
+            {t.submit}
+          </Button>
+          <Button type="button" variant="text" onClick={onCancel}>
+            {t.cancel}
+          </Button>
+        </div>
+      </form>
+    </InnerPanel>
+  );
+}
+
+function StateCell({ badge }: { badge: AccountBadgeRow }) {
+  const me = useMe();
+  const pending = pendingWords(badge);
+  const revoked = revokedForWords(badge);
+  const dispute = disputeWords(badge);
+  return (
+    <span className="flex flex-col">
+      <span className="font-semibold">{stateWords(badge.state)}</span>
+      {revoked === null ? null : <span>{revoked}</span>}
+      {pending === null ? null : (
+        <span>
+          {pending}
+          {badge.pendingRevocation !== null &&
+          me.role === "admin" &&
+          hasLiveRequest(badge) ? (
+            <>
+              {" "}
+              <Link
+                href={`/double-validation/${badge.pendingRevocation.dualControlRequestId}`}
+                className={LINK_CLASSES}
+              >
+                {t.openRequest}
+              </Link>
+            </>
           ) : null}
-          <p className={HELP_CLASSES}>{t.memberReceives}</p>
-          <blockquote
-            data-member-sentence
-            className="border-l-(length:--border-width-thick) border-border-strong pl-3 text-sm text-text-primary"
-          >
-            {chosen.message}
-          </blockquote>
-        </>
+        </span>
       )}
-      <p className="text-sm font-semibold text-text-primary">{t.recapTitle}</p>
-      <ul className="list-disc pl-6 text-sm text-text-primary">
-        {recapLines(badge).map((line) => (
-          <li key={line}>{line}</li>
-        ))}
-      </ul>
-      {formError === null ? null : <ErrorNotice>{formError}</ErrorNotice>}
-      <ActionFeedback action={action} />
-      <div className="flex flex-wrap gap-3">
-        <button
-          type="button"
-          onClick={onCancel}
-          className={SMALL_SECONDARY_CLASSES}
-        >
-          {t.cancel}
-        </button>
-        <button
-          type="submit"
-          aria-disabled={action.busy || undefined}
-          className={SMALL_PRIMARY_CLASSES}
-        >
-          {action.busy ? t.busy : t.submit}
-        </button>
-      </div>
-    </form>
+      {dispute === null ? null : <span>{dispute}</span>}
+    </span>
   );
 }
 
 export function AccountBadgesBlock({
   accountId,
+  readOnly,
   load,
+  openings,
+  panel,
+  onPanel,
+  onClose,
   onChanged,
+  onOpened,
 }: {
   accountId: string;
-  load: Load;
+  /** A deleted account: the badges are read, no gesture is offered. */
+  readOnly: boolean;
+  load: Part<AccountBadgesResponse>;
+  /** The targets of « Lancer la vérification », read with the record; null on a deleted account. */
+  openings: Part<AccountOpeningsResponse> | null;
+  panel: BadgePanel;
+  /** A button of the table opens a panel: it is the one the focus goes back to. */
+  onPanel: (next: BadgePanel, opener: HTMLElement) => void;
+  /** « Annuler »: the panel closes and the focus goes back to its opener; `false` leaves the focus where it is. */
+  onClose: (refocus: boolean) => void;
   /** The ask was sent: the record reads the badges again. */
   onChanged: () => void;
+  /** A verification was launched: the record reads the targets again. */
+  onOpened: () => void;
 }) {
   const me = useMe();
   const router = useRouter();
-  const [selected, setSelected] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   function sent(dualControlRequestId: string) {
-    setSelected(null);
+    onClose(false);
     // the 2V screens are the administrator's (03 PD2): he goes on to confirm, an agent waits for one
     if (me.role === "admin") {
       router.push(`/double-validation/${dualControlRequestId}`);
@@ -229,130 +281,104 @@ export function AccountBadgesBlock({
     onChanged();
   }
 
-  const body = (() => {
-    if (load.kind === "loading") {
-      return (
-        <p role="status" className={HELP_CLASSES}>
-          {t.loading}
-        </p>
-      );
-    }
-    if (load.kind === "error") {
-      return <ErrorNotice>{t.error}</ErrorNotice>;
-    }
-    const { badges, reasons } = load.data;
-    if (badges.length === 0) {
-      return <p className={HELP_CLASSES}>{t.empty}</p>;
-    }
-    const rows = sortedBadges(badges);
-    const picked = rows.find((badge) => badge.id === selected) ?? null;
-    return (
-      <>
-        <DenseTableRegion label={t.tableLabel}>
-          <table className={TABLE_CLASSES}>
-            <caption className="sr-only">{t.tableLabel}</caption>
-            <thead>
-              <tr>
-                {(["badge", "state", "granted", "date", "action"] as const).map(
-                  (column) => (
-                    <th key={column} scope="col" className={TH_CLASSES}>
-                      {t.columns[column]}
-                    </th>
-                  ),
-                )}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((badge) => {
-                const pending = pendingWords(badge);
-                const revoked = revokedForWords(badge);
-                const dispute = disputeWords(badge);
-                return (
-                  <tr key={badge.id} data-badge-row={badge.state}>
-                    <td className={TD_CLASSES}>{badgeName(badge)}</td>
-                    <td className={TD_CLASSES}>
-                      <span className="block font-semibold">
-                        {stateWords(badge.state)}
-                      </span>
-                      {revoked === null ? null : (
-                        <span className="block">{revoked}</span>
-                      )}
-                      {pending === null ? null : (
-                        <span className="block">
-                          {pending}
-                          {badge.pendingRevocation !== null &&
-                          me.role === "admin" &&
-                          hasLiveRequest(badge) ? (
-                            <>
-                              {" "}
-                              <Link
-                                href={`/double-validation/${badge.pendingRevocation.dualControlRequestId}`}
-                                className={LINK_CLASSES}
-                              >
-                                {t.openRequest}
-                              </Link>
-                            </>
-                          ) : null}
-                        </span>
-                      )}
-                      {dispute === null ? null : (
-                        <span className="block">{dispute}</span>
-                      )}
-                    </td>
-                    <td className={`${TD_CLASSES} tabular-nums`}>
-                      {formatDate(badge.grantedAt)}
-                    </td>
-                    <td className={TD_CLASSES}>{dateWords(badge)}</td>
-                    <td className={TD_CLASSES}>
-                      {canRequestWithdrawal(badge) ? (
-                        <button
-                          type="button"
-                          aria-label={t.requestWithdrawalOf(badgeName(badge))}
-                          aria-expanded={selected === badge.id}
-                          onClick={() => {
-                            setNotice(null);
-                            setSelected(badge.id);
-                          }}
-                          className={SMALL_SECONDARY_CLASSES}
-                        >
-                          {t.requestWithdrawal}
-                        </button>
-                      ) : (
-                        messages.common.none
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </DenseTableRegion>
-        {picked === null ? null : (
-          <WithdrawalForm
-            key={picked.id}
-            accountId={accountId}
-            badge={picked}
-            reasons={reasons}
-            onCancel={() => setSelected(null)}
-            onSent={sent}
-          />
-        )}
-      </>
-    );
-  })();
+  const rows = load.kind === "ok" ? sortedBadges(load.data.badges) : [];
+  const gestures = !readOnly && offersWithdrawal(rows);
+  const picked =
+    panel?.kind === "withdraw" && load.kind === "ok"
+      ? (rows.find((badge) => badge.id === panel.badgeId) ?? null)
+      : null;
 
   return (
-    <section aria-labelledby="badges-title" className={SECTION_CLASSES}>
-      <h2 id="badges-title" className={SECTION_TITLE}>
-        {t.title}
-      </h2>
-      <p className={HELP_CLASSES}>{t.lead}</p>
-      {notice === null ? null : (
-        <p role="status" className={SUCCESS_CLASSES}>
-          {notice}
-        </p>
+    <Section
+      title={t.title}
+      variant="bo"
+      description={t.lead}
+      data-record-section="badges"
+    >
+      {notice === null ? null : <Notice tone="success">{notice}</Notice>}
+      <DenseTable
+        caption={t.tableLabel}
+        framed
+        columns={[
+          { id: "badge", label: t.columns.badge },
+          { id: "state", label: t.columns.state },
+          { id: "granted", label: t.columns.granted },
+          { id: "date", label: t.columns.date },
+          ...(gestures
+            ? [{ id: "action", label: t.columns.action, labelHidden: true }]
+            : []),
+        ]}
+        rows={rows.map((badge) => ({
+          id: badge.id,
+          attributes: { "data-badge-row": badge.state },
+          cells: [
+            badgeName(badge),
+            <StateCell key="state" badge={badge} />,
+            <span key="granted" className="tabular-nums">
+              {formatDate(badge.grantedAt)}
+            </span>,
+            dateWords(badge),
+            ...(gestures
+              ? [
+                  canRequestWithdrawal(badge) ? (
+                    <Button
+                      key="action"
+                      type="button"
+                      variant="text"
+                      aria-label={t.requestWithdrawalOf(badgeName(badge))}
+                      aria-expanded={picked?.id === badge.id}
+                      onClick={(event) => {
+                        setNotice(null);
+                        onPanel(
+                          { kind: "withdraw", badgeId: badge.id },
+                          event.currentTarget,
+                        );
+                      }}
+                    >
+                      {t.requestWithdrawal}
+                    </Button>
+                  ) : (
+                    messages.common.none
+                  ),
+                ]
+              : []),
+          ],
+        }))}
+        state={
+          load.kind === "loading"
+            ? "loading"
+            : load.kind === "error"
+              ? "error"
+              : rows.length === 0
+                ? "empty"
+                : "ready"
+        }
+        message={
+          load.kind === "error" ? (
+            <ErrorNotice>{t.error}</ErrorNotice>
+          ) : (
+            <p className="text-sm text-text-secondary">{t.empty}</p>
+          )
+        }
+      />
+      {panel?.kind === "launch" && openings !== null && !readOnly ? (
+        <OpeningPanel
+          accountId={accountId}
+          openings={openings}
+          onClose={() => onClose(true)}
+          onOpened={onOpened}
+        />
+      ) : null}
+      {picked === null || load.kind !== "ok" || readOnly ? null : (
+        <WithdrawalForm
+          key={picked.id}
+          accountId={accountId}
+          badge={picked}
+          reasons={load.data.reasons}
+          onCancel={() => onClose(true)}
+          onSent={sent}
+        />
       )}
-      {body}
-    </section>
+    </Section>
   );
 }

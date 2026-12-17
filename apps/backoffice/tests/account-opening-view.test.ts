@@ -11,6 +11,7 @@ import {
   asksInternalDetails,
   COUNTRY_OPTIONS,
   EMPTY_OPENING_DRAFT,
+  hasOpeningTarget,
   isBlockedBrand,
   openedNotice,
   OPENING_REASONS,
@@ -232,5 +233,15 @@ describe("L2F-20: what the member receives, and what comes back", () => {
     expect(openingRefusal("not_found", [])).toBe(t.notFound);
     expect(openingRefusal("internal_error", [])).toBeNull();
     expect(openingRefusal("conflict", ["something_else"])).toBeNull();
+  });
+});
+
+// RUK-02 (E06.1-S07, CA03; jalons/ruk/modele-ux.md §2): the button of the head and its panel under the badges.
+describe("« Lancer la vérification » in the head of the record (E06.1-S07)", () => {
+  it("E06.1-CA03: is offered with a target served, a brand without a domain included, and never without one", () => {
+    expect(hasOpeningTarget({ openings: [line()] })).toBe(true);
+    expect(hasOpeningTarget({ openings: [brand(true, false)] })).toBe(true);
+    expect(hasOpeningTarget({ openings: [] })).toBe(false);
+    expect(hasOpeningTarget(null)).toBe(false);
   });
 });

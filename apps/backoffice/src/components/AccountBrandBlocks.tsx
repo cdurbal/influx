@@ -5,8 +5,8 @@
 // completeness, the fields modified since the validation, the decisions in sentences), « Campagnes » (the list read
 // with the record, each leading to its record E17), and « Interlocuteur » in the identified view of the column (C62,
 // RUCS-5): the contact person is read under the journal line of the opening, never shown to a creator (D46).
-// Words: account-record-view.ts. No correction here (RG71 waits for Lot 5); the draft of a campaign stays in
-// AccountCampaignsBlock.tsx until its fold (RUK-02).
+// Words: account-record-view.ts. No correction here (RG71 waits for Lot 5); the draft of a campaign is the panel of
+// AccountCampaignsBlock.tsx, opened by the button of the section or of the head (RUK-02, E06.1-S17, S18).
 import {
   ACCOUNT_BRAND_DECISIONS_MAX,
   type AccountBrand,
@@ -14,6 +14,7 @@ import {
   type AccountDetailResponse,
 } from "@influx/contracts/backoffice-accounts";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { messages } from "@/messages/fr";
 import {
   campaignLinesOf,
@@ -107,10 +108,16 @@ export function BrandCampaignsSection({
   account,
   campaigns,
   now,
+  actions,
+  children,
 }: {
   account: AccountDetailResponse["account"];
   campaigns: Part<AccountCampaignsResponse>;
   now: Date;
+  /** « Créer un brouillon », at the right of the title (E06.1-S17); none on a deleted account. */
+  actions?: ReactNode;
+  /** The panel of the draft or the sentence of a draft created, above the table (E06.1-S18). */
+  children?: ReactNode;
 }) {
   const lines =
     campaigns.kind === "ok"
@@ -121,6 +128,7 @@ export function BrandCampaignsSection({
       title={t.campaigns.title}
       variant="bo"
       data-record-section="campaigns"
+      actions={actions}
       count={
         campaigns.kind === "ok" &&
         campaigns.data.nextCursor === null &&
@@ -129,6 +137,7 @@ export function BrandCampaignsSection({
           : undefined
       }
     >
+      {children}
       <DenseTable
         caption={t.campaigns.tableLabel}
         framed

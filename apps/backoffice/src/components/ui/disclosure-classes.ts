@@ -12,23 +12,30 @@ export const DISCLOSURE_CLASSES = "group flex flex-col";
 
 /**
  * The summary of a variant. `danger` is read in the text of an error (the gesture it opens is destructive, said in
- * words as well); `optional` and `rare` are quieter than a fold.
+ * words as well); `optional` is quieter than a fold; `rare` reads as the line of the mockup (`.rare summary`).
  */
 const DISCLOSURE_SUMMARY_CLASSES = {
   optional: "font-regular text-text-secondary",
   fold: "font-semibold text-text-primary",
   danger: "font-semibold text-feedback-error-text",
-  rare: "font-semibold text-text-secondary",
+  rare: "font-semibold text-text-primary",
   group: "font-semibold text-text-primary",
   change: "font-semibold text-text-primary",
 };
 
 export type DisclosureVariant = keyof typeof DISCLOSURE_SUMMARY_CLASSES;
 
-/** The summary: a line of 28 px, the whole line is the control, the ring of the system around it. */
+/**
+ * The summary: a line of 28 px, the whole line is the control, the ring of the system around it. The fold of a
+ * rare gesture is a line of 44 px, its words first and its chevron at the end (RUK-02; jalons/ruk/modele-ux.md §1,
+ * proto-bo-fiche-compte.html `.rare summary`).
+ */
 export function disclosureSummaryClasses(variant: DisclosureVariant): string {
   return cn(
-    "flex min-h-(--size-bo-control) cursor-pointer items-center gap-2 rounded-md text-sm",
+    "flex cursor-pointer items-center gap-2 rounded-md text-sm",
+    variant === "rare"
+      ? "min-h-(--size-touch-target) justify-between"
+      : "min-h-(--size-bo-control)",
     DISCLOSURE_SUMMARY_CLASSES[variant],
   );
 }
@@ -42,10 +49,13 @@ export const DISCLOSURE_CHEVRON_CLASSES = cn(
   "duration-(--duration-base) group-open:rotate-90",
 );
 
-/** The chevron of the panel of the rare gestures points down at rest and turns over: 180 degrees over 120 ms. */
+/**
+ * The chevron of the panel of the rare gestures points down at rest and turns over: 180 degrees over 120 ms. It is
+ * drawn after the words (`order-last`), at the end of the line.
+ */
 export const DISCLOSURE_CHEVRON_DOWN_CLASSES = cn(
   DISCLOSURE_CHEVRON_BASE_CLASSES,
-  "duration-(--duration-fast) group-open:rotate-180",
+  "order-last duration-(--duration-fast) group-open:rotate-180",
 );
 
 /** The text of the summary takes the room the chevron and the count leave. */
@@ -59,12 +69,19 @@ const DISCLOSURE_PANEL_CLASSES = {
   optional: "flex flex-col",
   fold: "flex flex-col",
   danger: "flex flex-col",
-  rare: "flex flex-col gap-2",
+  rare: "flex flex-col gap-3",
   group: "flex flex-col",
   change: "flex flex-col",
 };
 
-/** The content enters by `rise-in` over 200 ms; the panel of the rare gestures is a pile of gestures, 8 px apart. */
+/**
+ * The content enters by `rise-in` over 200 ms; the panel of a rare gesture holds its fields 12 px apart, 16 px above
+ * the hairline that closes it (`.rare .body`).
+ */
 export function disclosurePanelClasses(variant: DisclosureVariant): string {
-  return cn("animate-rise-in pb-2 pt-1", DISCLOSURE_PANEL_CLASSES[variant]);
+  return cn(
+    "animate-rise-in",
+    variant === "rare" ? "pb-4" : "pb-2 pt-1",
+    DISCLOSURE_PANEL_CLASSES[variant],
+  );
 }

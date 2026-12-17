@@ -4,8 +4,9 @@
 // modele-secu.md S3): the record once per opening — its read is the journal line `history.account_read` —, again at
 // « Événements plus anciens » and after a writing that changes it, never at a hover, a prefetch nor a fold. Once the
 // record is served, and only then, the reads without a journal line, in parallel: the open entries of the account,
-// its badges and, for a brand, its campaigns and its active logo. A refused record reads nothing else. Each of these
-// is read again after its own gesture only. No JSX here.
+// its badges, the targets of « Lancer la vérification » (an account not deleted; RUK-02: the button of the head is
+// drawn when one is served) and, for a brand, its campaigns and its active logo. A refused record reads nothing else.
+// Each of these is read again after its own gesture only. No JSX here.
 import type {
   AccountBrandLogoResponse,
   AccountCampaignsResponse,
@@ -13,7 +14,10 @@ import type {
   HistoryEvent,
 } from "@influx/contracts/backoffice-accounts";
 import type { AccountEntriesResponse } from "@influx/contracts/backoffice-queues";
-import type { AccountBadgesResponse } from "@influx/contracts/verification";
+import type {
+  AccountBadgesResponse,
+  AccountOpeningsResponse,
+} from "@influx/contracts/verification";
 import type { RelayResult } from "@influx/web-platform/relay-client";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -23,6 +27,7 @@ import {
   readAccountBadges,
   readAccountBrandLogo,
   readAccountEntries,
+  readAccountOpenings,
   searchAccountCampaigns,
 } from "./backoffice-api";
 import { bytesOf } from "./use-review-logo";
@@ -51,6 +56,9 @@ export type AccountRecord = {
   reloadBadges: () => void;
   campaigns: Part<AccountCampaignsResponse> | null;
   reloadCampaigns: () => void;
+  /** The targets of a verification launched by an agent (06 RG51); null on a deleted account. */
+  openings: Part<AccountOpeningsResponse> | null;
+  reloadOpenings: () => void;
   /** The active logo of a brand, as a `blob:` address revoked when the record leaves; null without one. */
   logo: RecordLogo;
 };
@@ -98,6 +106,9 @@ export function useAccountRecord(id: string): AccountRecord {
   const [round, setRound] = useState(0);
   const [badgesRound, setBadgesRound] = useState(0);
   const [campaignsRound, setCampaignsRound] = useState(0);
+  const [openingsRound, setOpeningsRound] = useState(0);
+  /** A deleted account offers no verification to launch: its targets are not read. */
+  const [openable, setOpenable] = useState(false);
   /** The role of the record once served: the reads beside it start then, once per opening. */
   const [opened, setOpened] = useState<
     AccountDetailResponse["account"]["role"] | null
@@ -117,6 +128,7 @@ export function useAccountRecord(id: string): AccountRecord {
         setEvents(result.data.history.events);
         setNextBefore(result.data.history.nextBefore);
         setOpened(result.data.account.role);
+        setOpenable(result.data.account.status !== "deleted");
       } else if (result.kind === "unauthenticated") {
         signOut();
       } else {
@@ -138,6 +150,7 @@ export function useAccountRecord(id: string): AccountRecord {
   const readEntries = useCallback(() => readAccountEntries(id), [id]);
   const readBadges = useCallback(() => readAccountBadges(id), [id]);
   const readCampaigns = useCallback(() => searchAccountCampaigns(id, {}), [id]);
+  const readOpenings = useCallback(() => readAccountOpenings(id), [id]);
   const entries = usePart(opened === null ? null : readEntries, 0, signOut);
   const badges = usePart(
     opened === null ? null : readBadges,
@@ -147,6 +160,11 @@ export function useAccountRecord(id: string): AccountRecord {
   const campaigns = usePart(
     brand ? readCampaigns : null,
     campaignsRound,
+    signOut,
+  );
+  const openings = usePart(
+    openable ? readOpenings : null,
+    openingsRound,
     signOut,
   );
 
@@ -208,6 +226,11 @@ export function useAccountRecord(id: string): AccountRecord {
     campaigns: brand ? campaigns : null,
     reloadCampaigns: useCallback(
       () => setCampaignsRound((count) => count + 1),
+      [],
+    ),
+    openings: openable ? openings : null,
+    reloadOpenings: useCallback(
+      () => setOpeningsRound((count) => count + 1),
       [],
     ),
     logo,

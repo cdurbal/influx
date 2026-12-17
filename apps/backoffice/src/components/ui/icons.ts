@@ -31,6 +31,7 @@ export {
   Lock as LockIcon,
   LogOut as LogOutIcon,
   Pencil as PencilIcon,
+  Plus as PlusIcon,
   RefreshCw as RefreshCwIcon,
   Search as SearchIcon,
   Settings as SettingsIcon,

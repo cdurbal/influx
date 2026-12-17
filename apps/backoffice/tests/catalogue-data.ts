@@ -148,11 +148,7 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
     pattern:
       /import\s*\{[^}]*\bSECTION_CLASSES\b[^}]*\}\s*from\s*"\.\/bo-classes"/,
     files: [
-      "AccountBadgesBlock.tsx",
-      "AccountCampaignsBlock.tsx",
       "AccountCreatorBlocks.tsx",
-      "AccountOpeningBlock.tsx",
-      "AccountRareGestures.tsx",
       "ApolloSettingsScreen.tsx",
       "CampaignPhotosBlock.tsx",
       "CampaignRecordActions.tsx",
@@ -194,9 +190,7 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
     pattern:
       /import\s*\{[^}]*\bTABLE_CLASSES\b[^}]*\}\s*from\s*"\.\/bo-classes"/,
     files: [
-      "AccountBadgesBlock.tsx",
       "AccountCreatorBlocks.tsx",
-      "AccountOpeningBlock.tsx",
       "DualControlScreens.tsx",
       "HealthErrors.tsx",
       "HealthProcesses.tsx",

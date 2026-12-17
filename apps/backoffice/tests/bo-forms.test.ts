@@ -16,7 +16,10 @@ import { ActionFeedback } from "../src/components/ActionFeedback";
 import { BoReasonPicker } from "../src/components/BoReasonPicker";
 import { CampaignActReason } from "../src/components/CampaignActReason";
 import { EMPTY_DRAFT, rejectCheck } from "../src/components/queue-review-view";
-import { disclosureSummaryClasses } from "../src/components/ui/disclosure-classes";
+import {
+  DISCLOSURE_CHEVRON_DOWN_CLASSES,
+  disclosureSummaryClasses,
+} from "../src/components/ui/disclosure-classes";
 import {
   memberChoiceInputClasses,
   memberControlClasses,
@@ -191,6 +194,14 @@ describe("RUC-T2: the forms and the choices of the backoffice (02a, BO)", () => 
     expect(disclosureSummaryClasses("change")).toContain(
       "min-h-(--size-bo-control)",
     );
+  });
+
+  it("E06.1-CA15: draws the fold of a rare gesture as a line of 44 px, its chevron at the end (RUK-02)", () => {
+    expect(disclosureSummaryClasses("rare")).toContain(
+      "min-h-(--size-touch-target)",
+    );
+    expect(disclosureSummaryClasses("rare")).toContain("justify-between");
+    expect(DISCLOSURE_CHEVRON_DOWN_CLASSES).toContain("order-last");
   });
 });
 

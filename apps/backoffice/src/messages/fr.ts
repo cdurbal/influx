@@ -772,19 +772,25 @@ export const messages = {
         ? `${name}, depuis le ${from}`
         : `${name}, du ${from} au ${to}`,
     unnamed: "sans prénom",
-    corrections: "Corriger",
+    /** RUK-02 (E06.1-S28 to S31; proto-bo-fiche-compte.html, state `corriger`): the folds of the rare gestures. */
+    correction: "Corriger statut, pays ou langue",
     correctionsLead:
-      "Statut, pays ou langue, avec un motif. La correction est enregistrée et transmise à Brevo et Apollo.",
+      "Avec un motif. La correction est enregistrée et transmise à Brevo et Apollo.",
     correctionsReasons: {
       member_request: "Demande du membre",
       signup_error: "Erreur à l’inscription",
       document_check: "Contrôle d’un document",
       data_quality: "Qualité des données",
     },
-    unchanged: "inchangé",
+    languageOfAccount: "Langue du compte",
+    commentOptional: "Commentaire interne (facultatif)",
+    correctionSubmit: "Enregistrer la correction",
+    reasonMissing: "Choisissez un motif.",
     corrected: "Correction enregistrée.",
     nothingChanged: "Aucune valeur n’a changé : rien n’a été enregistré.",
-    nothingToCorrect: "Choisissez au moins une valeur à corriger.",
+    personalData: "Données personnelles",
+    noDataRequestLine: "Demandes « mes données » : aucune.",
+    adminReserved: "Réservé aux administrateurs",
     roleChange: "Changer le rôle : créateur vers marque",
     roleChangeLead:
       "Irréversible. Double validation par un autre administrateur, ou confirmation différée s’il n’y en a pas.",
@@ -893,6 +899,10 @@ export const messages = {
     },
     publicPage: "Voir la page publique",
     publicPageShort: "Page publique",
+    draft: {
+      open: "Créer un brouillon de campagne",
+      openShort: "Créer un brouillon",
+    },
     newTab: "(nouvel onglet)",
     todo: {
       title: "À traiter",
@@ -1149,7 +1159,7 @@ export const messages = {
       state: "État",
       granted: "Accordé le",
       date: "Échéance",
-      action: "Retrait",
+      action: "Action",
     },
     state: {
       active: "actif",
@@ -1187,8 +1197,8 @@ export const messages = {
       overturned: "contestation tranchée : décision infirmée",
       withdrawn: "contestation retirée",
     } as Readonly<Record<string, string>>,
-    requestWithdrawal: "Demander le retrait",
-    requestWithdrawalOf: (badge: string) => `Demander le retrait : ${badge}`,
+    requestWithdrawal: "Retirer",
+    requestWithdrawalOf: (badge: string) => `Retirer ${badge}`,
     formTitle: (badge: string) => `Demander le retrait du badge « ${badge} »`,
     formLead:
       "Aucun badge ne se retire directement : cette demande ouvre une double validation que confirme un administrateur distinct de vous.",
@@ -1215,7 +1225,7 @@ export const messages = {
     },
     submit: "Envoyer la demande à un administrateur",
     busy: "Envoi…",
-    cancel: "Renoncer",
+    cancel: "Annuler",
     sentAgent:
       "Demande envoyée. Un administrateur la confirme sur l’écran de double validation ; le badge reste affiché d’ici là.",
     refused:
@@ -1300,7 +1310,7 @@ export const messages = {
       "Votre motif et votre commentaire restent internes : le membre ne les lit jamais.",
     submit: "Lancer la vérification",
     busy: "Envoi…",
-    cancel: "Renoncer",
+    cancel: "Annuler",
     created: (target: string) =>
       `Vérification lancée : la demande « ${target} » attend dans la file « Vérifications ». Le membre en est informé par e-mail.`,
     takenOver: (target: string) =>
@@ -4468,6 +4478,7 @@ export const messages = {
       title: "Campagnes de la marque",
       lead: "Un agent ouvre un brouillon pour une marque qui l’a appelé : la marque le complète et le soumet elle-même, INFLUXX ne le soumet jamais. L’intervention est enregistrée à votre nom et la marque en est informée par e-mail.",
       formTitle: "Créer une campagne pour cette marque",
+      panelTitle: "Nouveau brouillon de campagne",
       titleLabel: "Titre de la campagne *",
       typeLabel: "Type de campagne *",
       typePlaceholder: "Choisissez un type",

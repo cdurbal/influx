@@ -24,7 +24,7 @@ test.afterAll(async () => {
 
 const t = bo.accountRecord;
 
-test("E06.1-T02, RUK-T4: the record of a brand reads as its mockup, opened with one read of the record, its public page in a tab of its own", async ({
+test("E06.1-T02, E06.1-T07, RUK-T2, RUK-T4: the record of a brand reads as its mockup, opened with one read of the record, its public page in a tab of its own; its rare gestures are folded, open on the account's values and keep what is typed, the draft opens in « Campagnes », and no fold reads the record", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -126,4 +126,88 @@ test("E06.1-T02, RUK-T4: the record of a brand reads as its mockup, opened with 
   await expect(activity).toContainText(t.activity.readsLine("Lou", 1));
   await expect(activity).not.toContainText("history.account_read");
   expect(recordReads).toEqual(["", ""]);
+
+  // RUK-02 (E06.1-T07, RUK-T2): the gestures of the record, on the same record, none of them reading it again.
+  // The draft (E06.1-S08, S17, S18): the head and the section open the same panel, the keyboard on its title;
+  // « Annuler » closes it and gives the focus back to the button of the section.
+  const headDraft = page.getByRole("button", { name: t.draft.open });
+  const sectionDraft = page.getByRole("button", {
+    name: t.draft.openShort,
+    exact: true,
+  });
+  await expect(headDraft).toHaveAttribute("aria-expanded", "false");
+  await sectionDraft.click();
+  await expect(headDraft).toHaveAttribute("aria-expanded", "true");
+  await expect(sectionDraft).toHaveAttribute("aria-expanded", "true");
+  const draft = page.getByRole("form", {
+    name: bo.campaignRecord.create.panelTitle,
+  });
+  await expect(
+    draft.getByLabel(bo.campaignRecord.create.titleLabel),
+  ).toBeFocused();
+  await draft.getByRole("button", { name: bo.common.cancel }).click();
+  await expect(draft).toHaveCount(0);
+  await expect(sectionDraft).toBeFocused();
+
+  // The rare gestures: folds closed at rest, under the overline; no role change for a brand.
+  const rare = page.locator("[data-record-group=rare]");
+  await expect(rare).toContainText(t.rare);
+  await expect(rare.locator("details")).toHaveCount(2);
+  for (const fold of await rare.locator("details").all()) {
+    await expect(fold).not.toHaveAttribute("open", "");
+  }
+  await expect(rare).not.toContainText(bo.account.roleChange);
+
+  // « Corriger statut, pays ou langue » (E06.1-S28 to S30, CA15): the values of the account, nothing changed said
+  // first, then the reason; what is typed survives a closed fold (15 RG116).
+  const summary = rare.locator("summary", { hasText: bo.account.correction });
+  await summary.click();
+  const form = page.getByRole("form", { name: bo.account.correction });
+  await expect(form).toContainText(bo.account.correctionsLead);
+  const language = form.getByLabel(bo.account.languageOfAccount);
+  const was = await language.inputValue();
+  expect(["fr", "en"]).toContain(was);
+  await form.getByRole("button", { name: bo.account.correctionSubmit }).click();
+  await expect(
+    form.getByRole("alert").filter({ hasText: bo.account.nothingChanged }),
+  ).toBeVisible();
+  await language.selectOption(was === "fr" ? "en" : "fr");
+  await form.getByRole("button", { name: bo.account.correctionSubmit }).click();
+  await expect(
+    form.getByRole("alert").filter({ hasText: bo.account.reasonMissing }),
+  ).toBeVisible();
+  await expect(form.getByLabel(bo.common.reason)).toBeFocused();
+  await form
+    .getByLabel(bo.common.reason)
+    .selectOption({ label: bo.account.correctionsReasons.data_quality });
+  await form
+    .getByLabel(bo.account.commentOptional)
+    .fill(`Langue corrigée ${tag}`);
+  await summary.click();
+  await expect(form).toBeHidden();
+  await summary.click();
+  await expect(form.getByLabel(bo.account.commentOptional)).toHaveValue(
+    `Langue corrigée ${tag}`,
+  );
+  await expect(language).toHaveValue(was === "fr" ? "en" : "fr");
+  expect(recordReads).toEqual(["", ""]);
+
+  // « Données personnelles » (E06.1-S31, CA16): the requests and the lift of a suppression, reserved for an agent.
+  const data = rare.locator("summary", { hasText: bo.account.personalData });
+  await data.click();
+  await expect(rare).toContainText(bo.account.noDataRequestLine);
+  await expect(rare).toContainText(bo.account.suppressionLead);
+  await expect(
+    rare.getByRole("button", { name: bo.account.adminReserved }),
+  ).toHaveAttribute("aria-disabled", "true");
+  await expectNoAxeViolation(page, "fiche de marque, gestes rares ouverts", {
+    wcag22: true,
+  });
+
+  // The correction is sent: said in place of the button, the record read once more (a writing that changes it).
+  await form.getByRole("button", { name: bo.account.correctionSubmit }).click();
+  await expect(
+    form.getByRole("status").filter({ hasText: bo.account.corrected }),
+  ).toBeVisible();
+  await expect.poll(() => recordReads).toEqual(["", "", ""]);
 });

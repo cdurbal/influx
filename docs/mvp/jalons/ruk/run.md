@@ -9,7 +9,7 @@
 | S | S.md | arbitrage | opus | xhigh | expert-cybersecurite | fait | aucun veto ; 187 clés gelées, fin 194 ; R au seul 403 (E21-Q07) ; S2 conflit d'intérêts, S5 une trace, S6 refus de la recherche ; 06a accordé ; I-4 : aucun |
 | 00 | 00.md | commit | sonnet | medium | product-owner | fait | D111 : maquette fait foi, seule dérogation à l'API inchangée = `setting` (06a) ; écarts d'arbitres en `06b` §8, à soumettre en recette |
 | 01 | 01.md | commit | opus | high | dev-react-node | fait | fiche de marque sur la maquette ; une lecture par ouverture (RUK-T4) ; page publique par canal ; 187 clés gelées ; EC-RUK-01-1 à 7 |
-| 02 | 02.md | commit | opus | high | dev-react-node | à faire | demandes « mes données » et changement de rôle : appels et charges inchangés |
+| 02 | 02.md | commit | opus | high | dev-react-node | fait | replis de 44 px (correction préremplie, données, rôle), lancement et retrait sous les badges, brouillon dans Campagnes ; appels inchangés ; couples à faire |
 | 03 | 03.md | commit | opus | high | dev-react-node | à faire | vignettes au seul geste (RU-42) |
 | F1a | F1a.md | fondateur | — | — | fondateur | à faire | arrêt confirmé (F0 4) |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | campagne publiée ou en pause figée (réponse 1 du 2026-11-13) |

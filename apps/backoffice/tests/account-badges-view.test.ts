@@ -16,6 +16,7 @@ import {
   canRequestWithdrawal,
   dateWords,
   hasLiveRequest,
+  offersWithdrawal,
   pendingWords,
   reasonsFor,
   recapLines,
@@ -311,5 +312,32 @@ describe("L2F-18 what a withdrawal does is said before the gesture, and the 2V s
     ]) {
       expect(dual.consequences[code], code).toBeTruthy();
     }
+  });
+});
+
+// RUK-02 (E06.1-S21, S33; jalons/ruk/modele-ux.md §2): « Retirer » in a last column read only as « Action ».
+describe("the column of the withdrawal (E06.1-CA09)", () => {
+  it("E06.1-CA09: is drawn when a row offers « Retirer », and never on a list without a gesture", () => {
+    expect(offersWithdrawal([badge({ state: "revoked" }), badge()])).toBe(true);
+    expect(
+      offersWithdrawal([
+        badge({ state: "revoked" }),
+        badge({ state: "expired" }),
+        badge({
+          pendingRevocation: {
+            dualControlRequestId: "bbbbbbbb-2222-4333-8444-555555555551",
+            state: "pending",
+          },
+        }),
+      ]),
+    ).toBe(false);
+    expect(offersWithdrawal([])).toBe(false);
+  });
+
+  it("names the gesture by its badge, the visible word first", () => {
+    expect(t.requestWithdrawal).toBe("Retirer");
+    expect(t.requestWithdrawalOf(badgeName(badge()))).toBe(
+      `Retirer ${badgeName(badge())}`,
+    );
   });
 });

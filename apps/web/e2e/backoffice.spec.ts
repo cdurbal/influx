@@ -829,6 +829,8 @@ test("PD1 to PD7: a single admin confirms alone, after 60 s and in writing, unde
     await expect(
       page.getByRole("status").filter({ hasText: m.peerControlBanner }),
     ).toBeVisible();
+    // RUK-02 (E06.2-S12): the role change is a fold of the rare gestures, closed at rest.
+    await page.locator("summary", { hasText: m.account.roleChange }).click();
     const form = page.getByRole("form", { name: m.account.roleChange });
     await form.getByLabel(m.account.legalName).fill("Atelier Ilan");
     await form

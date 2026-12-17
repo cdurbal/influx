@@ -135,6 +135,11 @@ export function canRequestWithdrawal(badge: AccountBadgeRow): boolean {
   return isHeld(badge) && !hasLiveRequest(badge);
 }
 
+/** The column « Action » is drawn when a row offers « Retirer », and never otherwise (jalons/ruk/modele-ux.md §2). */
+export function offersWithdrawal(badges: readonly AccountBadgeRow[]): boolean {
+  return badges.some(canRequestWithdrawal);
+}
+
 /** The reasons offered for the badge's level, in the order of the table. */
 export function reasonsFor(
   reasons: AccountBadgesResponse["reasons"],

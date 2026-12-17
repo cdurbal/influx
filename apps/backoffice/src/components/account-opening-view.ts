@@ -61,6 +61,16 @@ export function queueAddressOf(
     : `/files/verifications-createurs/${requestId}`;
 }
 
+/**
+ * Whether the head of the record offers « Lancer la vérification » (E06.1-S07): a target served at least, launchable
+ * or blocked — a brand without a domain keeps its sentence of refusal in the panel (E06.1-CA03, EC-RUK-02-2).
+ */
+export function hasOpeningTarget(
+  openings: { openings: readonly OpeningTarget[] } | null,
+): boolean {
+  return openings !== null && openings.openings.length > 0;
+}
+
 /** A brand without a domain cannot be opened (the database would refuse: `website_domain_required`). */
 export function isBlockedBrand(target: OpeningTarget): boolean {
   return target.brand !== null && !target.brand.hasWebsiteDomain;

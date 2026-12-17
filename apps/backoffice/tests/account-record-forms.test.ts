@@ -3,6 +3,7 @@
 // functions: no browser, no network.
 import { describe, expect, it } from "vitest";
 import {
+  correctionDraftOf,
   correctionNotice,
   correctionOutcome,
   LEGAL_NAME_MAX,
@@ -14,38 +15,49 @@ import {
 import { messages } from "@/messages/fr";
 
 const ACCOUNT = "0b6d9c1e-5d7a-4c1b-9b1e-3f2a4c5d6e7f";
-const NO_CHANGE = {
-  declaredStatus: "",
-  country: "",
-  language: "",
-  reason: "",
-  note: "",
-};
+/** The values of the account, as the record serves them: the fold opens on them (E06-Q07). */
+const CURRENT = { declaredStatus: "individual", country: "BE", language: "fr" };
+const NO_CHANGE = correctionDraftOf(CURRENT);
 
-describe("correction form (RG108)", () => {
-  it("asks for at least one value before anything else", () => {
-    expect(correctionOutcome({ ...NO_CHANGE, reason: "data_quality" })).toEqual(
+describe("correction form (RG108; RUK-02, E06-Q07: prefilled, only what changes is sent)", () => {
+  it("E06.1-CA15: opens on the values of the account, without a reason or a note", () => {
+    expect(NO_CHANGE).toEqual({
+      declaredStatus: "individual",
+      country: "BE",
+      language: "fr",
+      reason: "",
+      note: "",
+    });
+  });
+
+  it("E06.1-CA15: asks for a changed value before anything else, in the words of the mockup", () => {
+    expect(
+      correctionOutcome(CURRENT, { ...NO_CHANGE, reason: "data_quality" }),
+    ).toEqual({
+      ok: false,
+      field: "values",
+      error: messages.account.nothingChanged,
+    });
+    expect(correctionOutcome(CURRENT, NO_CHANGE)).toEqual({
+      ok: false,
+      field: "values",
+      error: messages.account.nothingChanged,
+    });
+  });
+
+  it("E06.1-CA15: requires a reason once a value changed", () => {
+    expect(correctionOutcome(CURRENT, { ...NO_CHANGE, country: "FR" })).toEqual(
       {
         ok: false,
-        error: messages.account.nothingToCorrect,
+        field: "reason",
+        error: messages.account.reasonMissing,
       },
     );
-    expect(correctionOutcome(NO_CHANGE)).toEqual({
-      ok: false,
-      error: messages.account.nothingToCorrect,
-    });
   });
 
-  it("requires a reason once a value is chosen", () => {
-    expect(correctionOutcome({ ...NO_CHANGE, country: "FR" })).toEqual({
-      ok: false,
-      error: messages.common.reasonPlaceholder,
-    });
-  });
-
-  it("sends only the chosen values, with the reason", () => {
+  it("sends only the changed values, with the reason", () => {
     expect(
-      correctionOutcome({
+      correctionOutcome(CURRENT, {
         ...NO_CHANGE,
         language: "en",
         reason: "member_request",
@@ -56,12 +68,12 @@ describe("correction form (RG108)", () => {
     });
   });
 
-  it("sends every chosen value and the note trimmed", () => {
+  it("E06.1-CA15: sends every changed value, the status included, and the note trimmed", () => {
     expect(
-      correctionOutcome({
+      correctionOutcome(CURRENT, {
         declaredStatus: "business",
-        country: "BE",
-        language: "fr",
+        country: "FR",
+        language: "en",
         reason: "signup_error",
         note: "  typo at signup  ",
       }),
@@ -70,19 +82,24 @@ describe("correction form (RG108)", () => {
       body: {
         reasonCode: "signup_error",
         declaredStatus: "business",
-        countryCode: "BE",
-        preferredLanguage: "fr",
+        countryCode: "FR",
+        preferredLanguage: "en",
         comment: "typo at signup",
       },
     });
   });
 
-  it("leaves out a blank note", () => {
-    const outcome = correctionOutcome({
+  it("leaves out a value set back to the account's, and a blank note", () => {
+    const outcome = correctionOutcome(CURRENT, {
       ...NO_CHANGE,
       country: "FR",
+      language: "fr",
       reason: "data_quality",
       note: "   ",
+    });
+    expect(outcome).toEqual({
+      ok: true,
+      body: { reasonCode: "data_quality", countryCode: "FR" },
     });
     expect(outcome.ok && "comment" in outcome.body).toBe(false);
   });

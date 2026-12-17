@@ -55,9 +55,17 @@ test("an agent opens a draft for a brand (a title and a type), then corrects its
   ownBrand(brand.accountId);
   const agent = await seedInternal(page, "agent", "Lou");
 
-  // The account record: a title and a type, nothing else; the type is compulsory.
+  // The account record: a title and a type, nothing else; the type is compulsory. RUK-02 (E06.1-S08, S17, S18):
+  // the draft is a panel of « Campagnes », opened by the button of the head, the keyboard on its title.
   await page.goto(`${BACKOFFICE_ORIGIN}/inscrits/${brand.accountId}`);
-  const block = page.getByRole("region", { name: C.create.title });
+  const opener = page.getByRole("button", {
+    name: bo.accountRecord.draft.open,
+  });
+  await expect(opener).toHaveAttribute("aria-expanded", "false");
+  await opener.click();
+  await expect(opener).toHaveAttribute("aria-expanded", "true");
+  const block = page.getByRole("form", { name: C.create.panelTitle });
+  await expect(block.getByLabel(C.create.titleLabel)).toBeFocused();
   await expect(block).toContainText(C.create.lead);
   await block.getByLabel(C.create.titleLabel).fill(title);
   await block.getByRole("button", { name: C.create.confirm }).click();

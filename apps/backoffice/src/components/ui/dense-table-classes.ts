@@ -76,6 +76,8 @@ export function denseCellClasses(end: boolean): string {
 const SURFACE_CLASSES = {
   page: "bg-surface-page",
   card: "bg-surface-card",
+  /** A table inside a panel (C05), such as the targets of a verification under the badges of a record. */
+  raised: "bg-surface-raised",
 };
 
 export type DenseSurface = keyof typeof SURFACE_CLASSES;
