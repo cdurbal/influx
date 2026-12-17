@@ -371,7 +371,10 @@ test("CA57 to CA60, E16.2-T02, E16.2-CA08: in the provisional view of the failur
     .filter({ hasText: country("ES") })
     .getByRole("link", { name: m.accounts.openRecord })
     .click();
-  await expect(page.getByText(m.account.journaled)).toBeVisible();
+  // RUK-03: the normal case is a creator, whose logged read is the identified line (jalons/ruk/modele-ux.md §2).
+  await expect(
+    page.getByText(m.accountCreator.journaled, { exact: true }),
+  ).toBeVisible();
   const normalSync = page.getByRole("region", { name: m.account.sync });
   await expect(normalSync).toContainText(m.account.noReplay);
   await expect(normalSync.getByRole("button", { name: /Rejouer/ })).toHaveCount(
