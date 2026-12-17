@@ -22725,6 +22725,8 @@ const BASE_DEVIATIONS: DeviationsByCouple = {
   "E16.1:file-retard": [],
   "E16.1:file-vide": [],
   // RUJ-04: the list of the registered members, its differences written by cause in app-deviations-ruj.ts.
+  "E21.1:synchro": [],
+  "E21.1:synchro-normaux": [],
   "E16.2:inscrits": [],
   "E16.2:inscrits-recherche": [],
   // RUJ-05: the decision on a brand profile, its differences written by cause in app-deviations-ruj.ts.

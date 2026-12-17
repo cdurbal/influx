@@ -8,7 +8,6 @@ import type {
   AccountRow,
   SyncStatus,
 } from "@influx/contracts/backoffice-accounts";
-import { SYNC_DESTINATIONS } from "@influx/contracts/backoffice-accounts";
 import { SIGNUP_DOORS, UI_LOCALES } from "@influx/contracts/auth";
 import { DECLARED_STATUSES } from "@influx/contracts/signup";
 import { messages } from "@/messages/fr";
@@ -23,11 +22,7 @@ const t = messages.accounts;
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-/** The destination filter, offered once a state of synchronisation is chosen (05 RG97). */
-export const DESTINATION_KEY = "syncDestination";
-export const SYNC_STATE_KEY = "syncState";
-
-/** The lists of the bar, in the order of the mockup, then the two that RU-26 keeps (« Synchronisation », « Destination »). */
+/** The lists of the bar, in the order of the mockup. */
 export function accountFilterLists(): readonly OwnFilter[] {
   return [
     {
@@ -71,30 +66,13 @@ export function accountFilterLists(): readonly OwnFilter[] {
         { value: "withdrawn", label: t.consentWithdrawn },
       ],
     },
-    {
-      key: SYNC_STATE_KEY,
-      label: t.sync,
-      emptyLabel: t.allFeminine,
-      options: [
-        { value: "failed", label: t.syncOptions.failed },
-        { value: "skipped", label: t.syncOptions.skipped },
-      ],
-    },
-    {
-      key: DESTINATION_KEY,
-      label: t.destination,
-      emptyLabel: t.allFeminine,
-      options: SYNC_DESTINATIONS.map((value) => ({
-        value,
-        label: messages.destinations[value],
-      })),
-    },
   ];
 }
 
 /**
- * The filters of an address (05 RG97): each kept only when its value is one the bar offers; the destination only
- * with a state (the contract refuses it otherwise); the period as two days. Anything else is dropped, never sent.
+ * The filters of an address (05 RG97): each kept only when its value is one the bar offers; the period as two days.
+ * Anything else is dropped, never sent: the state of the synchronisation has no filter here, its failures having their
+ * own queue (E21.1).
  */
 export function accountFiltersOf(
   read: (name: string) => string | null,
@@ -107,9 +85,6 @@ export function accountFiltersOf(
       found[list.key] = raw;
     }
   }
-  if (found[SYNC_STATE_KEY] === undefined) {
-    delete found[DESTINATION_KEY];
-  }
   for (const key of PERIOD_KEYS) {
     const raw = read(key);
     if (raw !== null && DAY.test(raw)) {
@@ -117,21 +92,6 @@ export function accountFiltersOf(
     }
   }
   return found;
-}
-
-/** A change of filters: a destination goes with its state, so it is dropped when no state is left. */
-export function withDestinationRule(filters: QueueFilters): QueueFilters {
-  if (filters[SYNC_STATE_KEY] !== undefined) {
-    return filters;
-  }
-  return Object.fromEntries(
-    Object.entries(filters).filter(([key]) => key !== DESTINATION_KEY),
-  );
-}
-
-/** The provisional view of the failures (jalons/ruj/modele-archi.md §3): the one address the rail and the line lead to. */
-export function isFailuresView(filters: QueueFilters): boolean {
-  return filters[SYNC_STATE_KEY] === "failed";
 }
 
 /** The first cell: the name served, and what is said of an account that is not an active one. */
@@ -199,17 +159,6 @@ export function syncOf(status: SyncStatus): { tone: SyncTone; text: string } {
       };
     }
   }
-}
-
-/** The cause in clear under a state, in the provisional view of the failures (05 RG99; CA57): never a code. */
-export function causeWords(status: SyncStatus): string {
-  const cause = messages.syncCause[status.cause];
-  return status.setting === null
-    ? cause
-    : messages.syncCauseWithSetting(
-        cause,
-        messages.syncSetting[status.setting],
-      );
 }
 
 /** The date of the sign-up: « 24/11/2026 ». */

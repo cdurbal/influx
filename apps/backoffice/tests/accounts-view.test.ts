@@ -2,7 +2,7 @@
 // jalons/ruj/modele-po.md E16-Q08, E16-Q11, E16-Q15; modele-secu.md §4; RUJ-T6): pure functions of
 // src/components/accounts-view.ts, without a browser, then the bar rendered on the server. The server says what is
 // synchronised and which name an answer may carry; these only word. No address is ever worded here, and no term.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -14,15 +14,12 @@ import { AccountsFilterBar } from "../src/components/AccountsFilterBar";
 import {
   accountFilterLists,
   accountFiltersOf,
-  causeWords,
   consentOf,
   countLineOf,
-  isFailuresView,
   memberOf,
   roleOf,
   signupDay,
   syncOf,
-  withDestinationRule,
 } from "../src/components/accounts-view";
 import { messages } from "../src/messages/fr";
 
@@ -61,8 +58,6 @@ describe("E16.2-T03, E16.2-CA04: the filters of the address bar (05 RG97, RG121)
       language: "fr",
       declaredStatus: "business",
       consent: "withdrawn",
-      syncState: "failed",
-      syncDestination: "apollo",
       from: "2026-11-01",
       to: "2026-11-05",
     });
@@ -74,31 +69,24 @@ describe("E16.2-T03, E16.2-CA04: the filters of the address bar (05 RG97, RG121)
     ).toEqual({});
   });
 
-  it("keeps a destination only with a state: the contract refuses it otherwise", () => {
-    expect(accountFiltersOf(reader("syncDestination=brevo"), LISTS)).toEqual(
-      {},
-    );
-    expect(
-      withDestinationRule({ syncDestination: "brevo", role: "creator" }),
-    ).toEqual({ role: "creator" });
-    expect(
-      withDestinationRule({ syncState: "skipped", syncDestination: "brevo" }),
-    ).toEqual({ syncState: "skipped", syncDestination: "brevo" });
+  it("drops a state of synchronisation and its destination: the failures have their own queue (RUK-T6)", () => {
+    for (const address of [
+      "syncDestination=brevo",
+      "syncState=failed",
+      "syncState=skipped&syncDestination=apollo",
+    ]) {
+      expect(accountFiltersOf(reader(address), LISTS), address).toEqual({});
+    }
   });
 
-  it("offers the lists of the mockup in its order, then the synchronisation and its destination (RU-26)", () => {
+  it("offers the lists of the mockup in its order, none for the synchronisation (RUK-T6)", () => {
     expect(LISTS.map((list) => list.label)).toEqual([
       "Rôle",
       "Pays",
       "Langue",
       "Statut déclaré",
       "Consentement",
-      "Synchronisation",
-      "Destination",
     ]);
-    expect(isFailuresView({ syncState: "failed" })).toBe(true);
-    expect(isFailuresView({ syncState: "skipped" })).toBe(false);
-    expect(isFailuresView({})).toBe(false);
   });
 });
 
@@ -188,19 +176,13 @@ describe("E16.2-T01, RUJ-T6, E16.2-CA07, E16.2-CA08: the cells (E16.2-S07 to S11
     expect(skipped("configuration_missing")).toBe("cas normal");
   });
 
-  it("gives the cause in clear in the view of the failures, and the setting at fault, never a code (05 RG99, RG160)", () => {
-    expect(
-      causeWords(status({ state: "failed", cause: "service_unavailable" })),
-    ).toBe("Service indisponible");
-    expect(
-      causeWords(
-        status({
-          state: "failed",
-          cause: "configuration_missing",
-          setting: "brevo_list_creators",
-        }),
-      ),
-    ).toBe("Incident : réglage manquant — liste Brevo des créateurs");
+  it("holds no view of the failures any more: no module, no box, no replay (RUK-T6, 05 RG103)", () => {
+    const source = (name: string) =>
+      new URL(`../src/components/${name}`, import.meta.url);
+    expect(existsSync(source("accounts-failures.tsx"))).toBe(false);
+    expect(readFileSync(source("AccountsScreen.tsx"), "utf8")).not.toMatch(
+      /ReplayPanel|selectable|useSyncFailures/,
+    );
   });
 });
 
@@ -288,7 +270,6 @@ describe("E16.2-T03, RUJ-T6: the bar and the search (E16.2-S03 to S05; J8S-7)", 
       "Langue : toutes",
       "Statut déclaré : tous",
       "Consentement : tous",
-      "Synchronisation : toutes",
       "Période d’inscription",
     ].map((words) => markup.indexOf(words));
     expect(at.every((position) => position > 0)).toBe(true);
@@ -297,10 +278,11 @@ describe("E16.2-T03, RUJ-T6: the bar and the search (E16.2-S03 to S05; J8S-7)", 
     expect(bar({ role: "creator" }, true)).toContain("Réinitialiser");
   });
 
-  it("offers the destination only once a state of synchronisation is chosen", () => {
-    expect(bar()).not.toContain("Destination : ");
-    expect(bar({ syncState: "failed" })).toContain("Destination : toutes");
-    expect(bar({ syncState: "failed" })).toContain("Synchronisation : échec");
+  it("offers no pill of the synchronisation nor of its destination, whatever the address holds (RUK-T6)", () => {
+    for (const markup of [bar(), bar({ syncState: "failed" })]) {
+      expect(markup).not.toContain("Destination : ");
+      expect(markup).not.toContain("Synchronisation : ");
+    }
   });
 });
 

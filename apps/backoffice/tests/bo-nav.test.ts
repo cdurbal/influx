@@ -184,20 +184,12 @@ describe("TD2.8: the active entry of each address (17b §1.7)", () => {
     expect(activePlaceOf("/reglages")).toBeNull();
   });
 
-  it("gives the accounts list filtered on the failures to « Échecs de synchronisation », the path alone otherwise (F0 5)", () => {
-    const failures = { entry: "queues", section: "syncFailures" };
-    expect(activePlaceOf("/inscrits", "syncState=failed")).toEqual(failures);
-    expect(activePlaceOf("/inscrits", "cursor=a&syncState=failed")).toEqual(
-      failures,
-    );
-    for (const search of ["", "syncState=synced", "role=creator"]) {
-      expect(activePlaceOf("/inscrits", search), search).toEqual({
-        entry: "accounts",
-        section: "signups",
-      });
-    }
-    // a record stays a record, whatever its query says
-    expect(activePlaceOf("/inscrits/7f1c3c1e", "syncState=failed")).toEqual({
+  it("gives the queue of the failures to « Échecs de synchronisation », by its own path (E21.1-T03, RUK F0 1)", () => {
+    expect(activePlaceOf("/files/echecs-synchronisation")).toEqual({
+      entry: "queues",
+      section: "syncFailures",
+    });
+    expect(activePlaceOf("/inscrits")).toEqual({
       entry: "accounts",
       section: "signups",
     });
@@ -246,7 +238,7 @@ describe("TN3: the screens of an entry as its sub-entries in the rail (D74)", ()
       "/files/identifiants-modifies",
       "/files/campagnes",
       "/files/selections-equipe",
-      "/inscrits?syncState=failed",
+      "/files/echecs-synchronisation",
       "/double-validation",
     ]);
   });
@@ -344,11 +336,9 @@ describe("RUC-T4, E04.1-T01: the breadcrumb, `g` then a letter, the surtitles an
     expect(crumbsOf("/double-validation", navItemsOf("agent"))).toEqual([]);
   });
 
-  it("writes « Files › Échecs de synchronisation » on the filtered list, and the text a page gives itself as a third step (D109, E05.1-CA01)", () => {
+  it("writes « Files › Échecs de synchronisation » on their queue, and the text a page gives itself as a third step (D109, E05.1-CA01)", () => {
     const admin = navItemsOf("admin");
-    expect(
-      crumbsOf("/inscrits", admin, { search: "syncState=failed" }),
-    ).toEqual([
+    expect(crumbsOf("/files/echecs-synchronisation", admin)).toEqual([
       { label: "queues", href: "/files/profils-marque" },
       { label: "syncFailures", href: null },
     ]);

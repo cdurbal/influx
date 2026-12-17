@@ -2,8 +2,7 @@
 
 // The filter bar of the registered members (docs/mvp/05 RG97, RG98; 15 RG33, RG121; 17b §4.2; E16.2-S03 to S05;
 // jalons/ruj/modele-ux.md §3): one group of pills of 36 px that wraps — the search by address, a hairline, then the lists
-// (role, country, language, declared status, consent; the synchronisation and, once a state is chosen, its destination,
-// which RU-26 keeps), then the period of the sign-up. The lists and the period are those of the queues' bar (same
+// (role, country, language, declared status, consent), then the period of the sign-up. The lists and the period are those of the queues' bar (same
 // pills, same cross, same « Réinitialiser »). The search is a pill with its loupe: Enter sends it, « Chercher » is read
 // out and reached by the keyboard, drawn only when focused. The term lives in the field and in the screen's memory only
 // (J8S-7): the field has no name, so that a form sent before the page is alive carries nothing, and it is never read by
@@ -18,7 +17,6 @@ import {
   SEARCH_PILL_CLASSES,
   SEARCH_SUBMIT_CLASSES,
 } from "./accounts-classes";
-import { DESTINATION_KEY, SYNC_STATE_KEY } from "./accounts-view";
 import { ListPill, PeriodPill } from "./QueueFilterBar";
 import type { OwnFilter, QueueFilters } from "./queue-view-model";
 import { Button } from "./ui/Button";
@@ -102,23 +100,17 @@ export function AccountsFilterBar({
           aria-orientation="vertical"
           className={FILTER_BAR_SEPARATOR_CLASSES}
         />
-        {lists
-          .filter(
-            (list) =>
-              list.key !== DESTINATION_KEY ||
-              filters[SYNC_STATE_KEY] !== undefined,
-          )
-          .map((list) => (
-            <ListPill
-              key={list.key}
-              id={list.key}
-              label={list.label}
-              options={list.options}
-              value={filters[list.key]}
-              emptyLabel={list.emptyLabel ?? t.all}
-              onChange={onChange}
-            />
-          ))}
+        {lists.map((list) => (
+          <ListPill
+            key={list.key}
+            id={list.key}
+            label={list.label}
+            options={list.options}
+            value={filters[list.key]}
+            emptyLabel={list.emptyLabel ?? t.all}
+            onChange={onChange}
+          />
+        ))}
         <PeriodPill
           label={t.period}
           setLabel={t.periodSet}

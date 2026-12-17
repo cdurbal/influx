@@ -1,14 +1,14 @@
 "use client";
 
-// The registered members and their synchronisation (docs/mvp/05 RG97 to RG100, RG106, CA58 to CA61; 15 RG33, RG34, RG121;
+// The registered members and their synchronisation (docs/mvp/05 RG97 to RG100, RG106; 15 RG33, RG34, RG121;
 // 17b §2.2, §3.11; E16.2 and jalons/ruj/modele-po.md E16-Q08; modele-secu.md §4): the header, the line of the failures, the
 // bar of the filters with the search, the rule of the search, the count and the dense table of eight columns, its foot.
 // The address bar carries the filters, the period (two days) and the page, codes only, never personal data. The search term
 // stays in the screen's memory and travels in the body of POST /v1/bo/accounts/search (J8S-7): never in the address bar,
 // the history, an announcement nor the line of the count (E16-Q15). No address is drawn, not even masked (D93): the
-// name is the one the answer serves, and an answer searched by address serves none (S-2). « À traiter » and « Cas
-// normaux » are two views, never a sum (RG100). No export exists, for any role (RG106). ‹j›/‹k› move between rows. The
-// replay of the failures is the provisional view's, in `accounts-failures.tsx`: none in the ordinary list (RG103).
+// name is the one the answer serves, and an answer searched by address serves none (S-2). No export exists, for any role
+// (RG106). ‹j›/‹k› move between rows. No box and no replay here (RG103): the failures have their own queue (E21.1), the
+// line above the filters leads to it.
 import {
   ACCOUNTS_PAGE_SIZE_DEFAULT,
   type AccountRow,
@@ -19,7 +19,6 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { messages } from "@/messages/fr";
-import { useSyncFailures } from "./accounts-failures";
 import {
   FAILURES_LINE_CLASSES,
   MEMBER_CELL_CLASSES,
@@ -30,15 +29,12 @@ import { AccountsFilterBar } from "./AccountsFilterBar";
 import {
   accountFilterLists,
   accountFiltersOf,
-  causeWords,
   consentOf,
   countLineOf,
-  isFailuresView,
   memberOf,
   roleOf,
   signupDay,
   syncOf,
-  withDestinationRule,
 } from "./accounts-view";
 import { HELP_CLASSES } from "./auth-classes";
 import { searchAccounts } from "./backoffice-api";
@@ -56,6 +52,7 @@ import {
 import { NAME_CLASSES, QUIET_CLASSES, FOOT_CLASSES } from "./queue-classes";
 import { SHORTCUT_KEY_CLASSES } from "./shell-classes";
 import { useQueueOverview } from "./use-queue-overview";
+import { hrefOfSection, railCountersOf } from "./bo-nav";
 import { useListKeys } from "./use-list-keys";
 import {
   accountSearchOf,
@@ -84,32 +81,24 @@ type Load =
   | { kind: "ok"; data: AccountsResponse }
   | { kind: "error"; message: string };
 
-/** One of the two synchronisations of a row: the state in words (E16.2-S10), its icon, and in the view of the failures its cause. */
+/** One of the two synchronisations of a row: the state in words (E16.2-S10) and its icon. */
 function SyncCell({
   row,
   destination,
-  withCause,
 }: {
   row: AccountRow;
   destination: "brevo" | "apollo";
-  withCause: boolean;
 }) {
-  const status = row.sync[destination];
-  const { tone, text } = syncOf(status);
+  const { tone, text } = syncOf(row.sync[destination]);
   return (
-    <>
-      <span className={SYNC_CLASSES[tone]}>
-        {tone === "failed" ? (
-          <CircleAlertIcon aria-hidden="true" className={ICON_CLASSES} />
-        ) : tone === "wait" ? (
-          <HourglassIcon aria-hidden="true" className={ICON_CLASSES} />
-        ) : null}
-        {text}
-      </span>
-      {withCause ? (
-        <span className="block text-text-secondary">{causeWords(status)}</span>
+    <span className={SYNC_CLASSES[tone]}>
+      {tone === "failed" ? (
+        <CircleAlertIcon aria-hidden="true" className={ICON_CLASSES} />
+      ) : tone === "wait" ? (
+        <HourglassIcon aria-hidden="true" className={ICON_CLASSES} />
       ) : null}
-    </>
+      {text}
+    </span>
   );
 }
 
@@ -129,7 +118,7 @@ export function AccountsScreen() {
   const [term, setTerm] = useState("");
   const [termError, setTermError] = useState(false);
   // Each answer is kept with the load it belongs to: a new address, a new search or a reload shows
-  // "loading" and an empty selection without a state reset inside the effect.
+  // "loading" without a state reset inside the effect.
   const [reload, setReload] = useState(0);
   const loadKey = `${JSON.stringify(filters)}#${paging.cursor ?? ""}#${JSON.stringify(searched)}#${reload}`;
   const [answer, setAnswer] = useState<{ key: string; load: Load } | null>(
@@ -146,14 +135,6 @@ export function AccountsScreen() {
       : answer?.key === loadKey
         ? answer.load
         : { kind: "loading" };
-  const rows = load.kind === "ok" ? load.data.items : [];
-  const failures = isFailuresView(filters);
-  const view = useSyncFailures({
-    active: failures,
-    rows,
-    loadKey,
-    reload: () => setReload(reload + 1),
-  });
   const overview = useQueueOverview().overview;
   const tableRef = useRef<HTMLDivElement>(null);
   useListKeys(tableRef);
@@ -202,7 +183,7 @@ export function AccountsScreen() {
 
   /** A new address: the filters changed, so the page restarts at the first one. */
   function go(next: QueueFilters) {
-    router.replace(addressOf(pathname, withDestinationRule(next)));
+    router.replace(addressOf(pathname, next));
   }
   function changeMany(changes: Readonly<Record<string, string | null>>) {
     const next: Record<string, string> = { ...filters };
@@ -237,11 +218,10 @@ export function AccountsScreen() {
   }
 
   const filtered = Object.keys(filters).length > 0 || searched !== null;
-  const title = failures ? t.failuresTitle : t.title;
   const failureCount =
     overview === null
       ? 0
-      : overview.syncFailures.brevo + overview.syncFailures.apollo;
+      : (railCountersOf(overview).sections.syncFailures?.count ?? 0);
 
   const columns = [
     { id: "member", label: t.columns.member },
@@ -262,7 +242,6 @@ export function AccountsScreen() {
         caption={t.title}
         state="ready"
         columns={columns}
-        {...(view.table ?? {})}
         rows={data.items.map((row) => {
           const member = memberOf(row, byAddress);
           const { role, declared } = roleOf(row);
@@ -271,7 +250,6 @@ export function AccountsScreen() {
             id: row.id,
             href: `/inscrits/${row.id}`,
             linkLabel: member.label,
-            selectLabel: view.selectLabelOf(row),
             cells: [
               <span key="member" className={MEMBER_CELL_CLASSES}>
                 <span className={NAME_CLASSES}>{member.name}</span>
@@ -296,18 +274,8 @@ export function AccountsScreen() {
               ) : (
                 consent.text
               ),
-              <SyncCell
-                key="brevo"
-                row={row}
-                destination="brevo"
-                withCause={failures}
-              />,
-              <SyncCell
-                key="apollo"
-                row={row}
-                destination="apollo"
-                withCause={failures}
-              />,
+              <SyncCell key="brevo" row={row} destination="brevo" />,
+              <SyncCell key="apollo" row={row} destination="apollo" />,
               <OwnerText key="owner" owner={row.owner} />,
               <span key="createdAt" className="tabular-nums">
                 {signupDay(row)}
@@ -358,16 +326,15 @@ export function AccountsScreen() {
 
   return (
     <>
-      <PageHeader title={title} lead={t.lead} className="-my-4" />
-      {view.hint}
-      {failureCount > 0 && !failures ? (
+      <PageHeader title={t.title} lead={t.lead} className="-my-4" />
+      {failureCount > 0 ? (
         <p className={FAILURES_LINE_CLASSES}>
           <CircleAlertIcon
             aria-hidden="true"
             className={`${ICON_CLASSES} text-feedback-error-icon`}
           />
           <span>{t.failuresLine(failureCount)}</span>
-          <Link href="/inscrits?syncState=failed" className={LINK_CLASSES}>
+          <Link href={hrefOfSection("syncFailures")} className={LINK_CLASSES}>
             {t.failuresOpen}
           </Link>
         </p>
@@ -465,7 +432,6 @@ export function AccountsScreen() {
               search: load.data.search,
             })}
           </p>
-          {view.tools}
           <div ref={tableRef} className="flex flex-col gap-4">
             {table(load.data)}
           </div>

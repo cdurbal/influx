@@ -31,6 +31,7 @@ import {
   dualControlViewSchema,
   replayResponseSchema,
   suppressionLiftResponseSchema,
+  syncFailuresResponseSchema,
   type AlertsResponse,
   type ApolloSettingsResponse,
   type CorrectionRequest,
@@ -44,6 +45,8 @@ import {
   type ReplayResponse,
   type SuppressionLiftRequest,
   type SuppressionLiftResponse,
+  type SyncFailuresResponse,
+  type SyncFailuresSearch,
 } from "@influx/contracts/backoffice-actions";
 import {
   backofficeReauthenticateResponseSchema,
@@ -357,6 +360,20 @@ export function readCounters(): Promise<RelayResult<AccountCountersResponse>> {
 
 export function readAlerts(): Promise<RelayResult<AlertsResponse>> {
   return callRelay("GET", "/v1/bo/alerts", alertsResponseSchema);
+}
+
+// --- Synchronisation failures (E21.1) ----------------------------------------------------------
+
+/** One line by (account, destination) in failure, and the summary of every pair; a read without a journal line. */
+export function searchSyncFailures(
+  body: Partial<SyncFailuresSearch>,
+): Promise<RelayResult<SyncFailuresResponse>> {
+  return callRelay(
+    "POST",
+    "/v1/bo/sync-failures/search",
+    syncFailuresResponseSchema,
+    body,
+  );
 }
 
 // --- Actions (05 RG81, RG93, RG101 to RG103, RG108) -------------------------------------------

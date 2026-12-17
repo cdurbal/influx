@@ -91,7 +91,7 @@ describe("E04.1-T05, E04.1-CA16: the lines of « Files »", () => {
     for (const row of rows.slice(2)) {
       expect([row.overdue, row.unclaimed]).toEqual([null, null]);
     }
-    expect(rows[2]?.href).toBe("/inscrits?syncState=failed");
+    expect(rows[2]?.href).toBe("/files/echecs-synchronisation");
     expect(rows[3]?.href).toBe("/double-validation");
   });
 

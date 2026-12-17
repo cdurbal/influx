@@ -16,13 +16,13 @@ import { ActionFeedback } from "./ActionFeedback";
 import { replay } from "./backoffice-api";
 import {
   FIELD_CLASSES,
-  SECTION_CLASSES,
-  SECTION_TITLE,
   SELECT_CLASSES,
   SMALL_PRIMARY_CLASSES,
   SMALL_SECONDARY_CLASSES,
-  SUCCESS_CLASSES,
 } from "./bo-classes";
+import { CARD_TITLE } from "./ui/heading-classes";
+import { innerPanelClasses } from "./ui/inner-panel-classes";
+import { Notice } from "./ui/Notice";
 import { useAction } from "./use-action";
 import { replayPreviewOf, type ReplayPair } from "./view-model";
 
@@ -55,8 +55,8 @@ export function ReplayPanel({
   }
 
   return (
-    <section aria-labelledby={ids.title} className={SECTION_CLASSES}>
-      <h2 id={ids.title} className={SECTION_TITLE}>
+    <section aria-labelledby={ids.title} className={innerPanelClasses("form")}>
+      <h2 id={ids.title} className={CARD_TITLE}>
         {t.title}
       </h2>
       {report === null ? (
@@ -104,14 +104,9 @@ export function ReplayPanel({
         </>
       ) : (
         <>
-          <p role="status" className={SUCCESS_CLASSES}>
-            {t.report(
-              report.requested,
-              report.requeued,
-              report.ignored,
-              report.refused,
-            )}
-          </p>
+          <Notice tone="success">
+            {t.report(report.requeued, report.ignored, report.refused)}
+          </Notice>
           <ul className="flex flex-col gap-1 text-sm">
             {report.items.map((item) => (
               <li key={`${item.accountId}-${item.destination}`}>

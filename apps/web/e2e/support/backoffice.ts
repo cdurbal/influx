@@ -269,7 +269,25 @@ export async function refusedKeyLines(
   );
 }
 
-/** After the journeys: no line of theirs stays in the queue (it would raise alerts for others). */
+/**
+ * The failed attempts of these members dated back to 2000: the queue of the failures reads the oldest attempt first
+ * (E21.1), so their lines head its first page whatever the shared local database holds.
+ */
+export async function dateBackAttempts(
+  accountIds: readonly string[],
+): Promise<void> {
+  await withSql(
+    (sql) => sql`
+      update leads.contact_sync_states
+         set last_attempt_at = '2000-01-01T00:00:00Z'
+       where account_id = any (${[...accountIds]}::uuid[]) and last_status = 'failed'`,
+  );
+}
+
+/**
+ * After the journeys: no line of theirs stays in the queue (it would raise alerts for others), and no contact state
+ * (a failed one would head the queue of the failures for good).
+ */
 export async function removeQueueLines(): Promise<void> {
   if (members.length === 0) {
     return;
@@ -278,6 +296,11 @@ export async function removeQueueLines(): Promise<void> {
     (sql) => sql`
       delete from leads.outbox_events
        where subject_key = any (${members.map((id) => `account:${id}`)}::text[])`,
+  );
+  await withSql(
+    (sql) => sql`
+      delete from leads.contact_sync_states
+       where account_id = any (${members}::uuid[])`,
   );
 }
 

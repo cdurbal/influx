@@ -310,6 +310,7 @@ export const BACKOFFICE_PAGE_MODELS: readonly string[] = [
   "/createurs/recherche",
   "/double-validation",
   "/double-validation/:id",
+  "/files/echecs-synchronisation",
   "/files/profils-marque",
   "/files/profils-marque/:id",
   "/files/profils-createur",

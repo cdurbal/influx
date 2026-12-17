@@ -1,8 +1,8 @@
 // What the screens of the backoffice v0 compute from the answers of apps/api (src/components/
 // view-model.ts; docs/mvp/05 RG84, RG100, RG101, RG103, RG144; 17b §3.11, §3.13.c). Pure functions:
 // no browser, no network.
-import type { AccountRow } from "@influx/contracts/backoffice-accounts";
 import { describe, expect, it } from "vitest";
+import { toggledSelection } from "@/components/sync-failures-view";
 import {
   accountSearchOf,
   browserLabel,
@@ -12,65 +12,28 @@ import {
   parseCountryList,
   periodOf,
   REPLAY_CAP,
-  replayPairs,
   replayPreviewOf,
   sharePercent,
 } from "@/components/view-model";
 import { messages } from "@/messages/fr";
 
-const SYNCED = {
-  state: "synced",
-  nature: "success",
-  cause: "synced",
-  setting: null,
-  retryAt: null,
-  lastAttemptAt: null,
-} as const;
-
-function row(
-  id: string,
-  brevo: AccountRow["sync"]["brevo"]["state"],
-  apollo: AccountRow["sync"]["apollo"]["state"],
-): AccountRow {
-  return {
-    id,
-    createdAt: "2026-10-16T08:00:00.000Z",
-    role: "creator",
-    status: "active",
-    countryCode: "FR",
-    preferredLanguage: "fr",
-    declaredStatus: "individual",
-    source: {
-      viaInvitation: false,
-      utmSource: null,
-      utmMedium: null,
-      utmCampaign: null,
-      referrerDomain: null,
-      heardFrom: null,
-    },
-    consent: null,
-    sync: {
-      brevo: { ...SYNCED, state: brevo },
-      apollo: { ...SYNCED, state: apollo },
-    },
-    owner: null,
-    lastSeenAt: null,
-  } as AccountRow;
-}
-
-describe("replayPairs (05 RG101, RG103)", () => {
-  it("replays the failed destinations of the selected rows only, never a normal case", () => {
-    const rows = [
-      row("a", "failed", "skipped"),
-      row("b", "failed", "failed"),
-      row("c", "skipped", "failed"),
-    ];
-    expect(replayPairs(rows, new Set(["a", "b"]))).toEqual([
-      { accountId: "a", destination: "brevo" },
-      { accountId: "b", destination: "brevo" },
-      { accountId: "b", destination: "apollo" },
-    ]);
-    expect(replayPairs(rows, new Set())).toEqual([]);
+describe("E21.1-T02, E21.1-CA05: the selection of a replay (05 RG101)", () => {
+  it("holds the pairs checked, gives one back when unchecked, and never takes a pair past the cap", () => {
+    const pair = (at: number) => ({
+      accountId: `account-${at}`,
+      destination: "brevo" as const,
+    });
+    let selection = toggledSelection(new Map(), pair(0), true);
+    selection = toggledSelection(selection, pair(0), true);
+    expect([...selection.values()]).toEqual([pair(0)]);
+    for (let at = 1; at <= REPLAY_CAP; at += 1) {
+      selection = toggledSelection(selection, pair(at), true);
+    }
+    expect(selection.size).toBe(REPLAY_CAP);
+    expect([...selection.values()]).not.toContainEqual(pair(REPLAY_CAP));
+    selection = toggledSelection(selection, pair(0), false);
+    expect(selection.size).toBe(REPLAY_CAP - 1);
+    expect([...selection.values()]).not.toContainEqual(pair(0));
   });
 });
 

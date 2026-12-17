@@ -24,6 +24,7 @@ import {
   apolloSetting,
   attributionOf,
   closedLine,
+  dateBackAttempts,
   dualControlFacts,
   linesOf,
   onlyAdmin,
@@ -159,15 +160,34 @@ async function openList(page: Page, tag: string): Promise<void> {
   expect(page.url()).not.toContain(tag);
 }
 
-/** The provisional view of the failures (RUJ F0 5), filtered by a partial search on the tag of the seeded addresses. */
-async function openFailures(page: Page, tag: string): Promise<void> {
-  await page.goto(bo("/inscrits?syncState=failed"));
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    m.accounts.failuresTitle,
-  );
-  await searchList(page, tag);
-  await expect(countLine(page)).toContainText(m.accounts.searchJournaled);
-  expect(page.url()).not.toContain(tag);
+const FAILURES_PATH = "/files/echecs-synchronisation";
+
+/** The lines of the failures (E21.1), one by account and destination. */
+function failureRows(page: Page) {
+  return page
+    .getByRole("table", { name: m.syncFailures.failuresTable })
+    .locator("tbody")
+    .getByRole("row");
+}
+
+/** The line of one account, and of one destination when it is named, in a table of the queue. */
+function lineOf(
+  rows: Locator,
+  account: string,
+  destination?: "brevo" | "apollo",
+): Locator {
+  const page = rows.page();
+  const own = rows.filter({
+    has: page.locator(`a[href="/inscrits/${account}"]`),
+  });
+  return destination === undefined
+    ? own
+    : own.filter({
+        has: page.getByRole("cell", {
+          name: m.destinations[destination],
+          exact: true,
+        }),
+      });
 }
 
 /** The period of the sign-up, typed as the language writes it in the dialog of its pill, then applied (C47). */
@@ -261,7 +281,7 @@ test("CA56, E16.2-T01, RUJ-T6, E16.2-CA01, E16.2-CA06: ten sign-ups of the day, 
   await expect(page.getByRole("button", { name: /export/i })).toHaveCount(0);
 });
 
-test("CA57 to CA60, E16.2-T02, E16.2-CA08: in the provisional view of the failures, the cause in clear, a unit replay, a batch replay; in the list, no box and no replay, and a normal case says why", async ({
+test("CA57 to CA60, E16.2-T02, E16.2-CA08, E21.1-T01, E21.1-T02, E21.1-CA01, E21.1-CA03 to CA06, RUK-T7: in the queue of the failures, the cause in clear, a unit replay, a batch replay; a normal case apart, with no box and no replay; none in the list", async ({
   page,
 }) => {
   const tag = runTag("lot");
@@ -332,26 +352,51 @@ test("CA57 to CA60, E16.2-T02, E16.2-CA08: in the provisional view of the failur
     m.syncCause.service_unavailable,
   );
 
-  // CA57: in the view of the failures, the cause in French, never the raw code; a normal case is not there.
-  await openFailures(page, tag);
-  const rows = accountRows(page);
-  await expect(rows).toHaveCount(3);
-  const unitRow = rows.filter({ hasText: country("FR") });
-  await expect(unitRow).toContainText(m.syncState.failed);
+  // The address of the failures filtered in the list leads to their queue (RUK F0 1), under Files for an agent, who
+  // sees no action to confirm (RUK-T7).
+  await dateBackAttempts([unit, first, second]);
+  await page.goto(bo("/inscrits?syncState=failed"));
+  await expect(page).toHaveURL(bo(FAILURES_PATH));
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    m.syncFailures.title,
+  );
+  await expect(page.locator("[aria-current=page]")).toHaveText(
+    new RegExp(`^${m.nav.syncFailures}`),
+  );
+  await expect(page.getByRole("link", { name: m.nav.dualControl })).toHaveCount(
+    0,
+  );
+
+  // CA57: in the queue, the cause in French, never the raw code; a normal case is not there.
+  const rows = failureRows(page);
+  const unitRow = lineOf(rows, unit, "brevo");
   await expect(unitRow).toContainText(m.syncCause.service_unavailable);
+  await expect(lineOf(rows, first)).toHaveCount(2);
+  await expect(lineOf(rows, second)).toHaveCount(1);
+  await expect(lineOf(rows, normal)).toHaveCount(0);
   await expect(page.locator("main")).not.toContainText("brevo.");
   await expect(page.locator("main")).not.toContainText("unavailable");
-  await expect(rows.filter({ hasText: country("ES") })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /export/i })).toHaveCount(0);
+  await expectNoAxeViolation(page, "échecs de synchronisation", {
+    wcag22: true,
+  });
+
+  // A change of filter empties the selection.
+  await lineOf(rows, first, "apollo").getByRole("checkbox").check();
+  await expect(page.getByText(m.replay.selection(1, 200))).toBeVisible();
+  await page
+    .getByRole("combobox", { name: m.syncFailures.destination })
+    .selectOption("apollo");
+  await expect(page.getByText(m.replay.selection(0, 200))).toBeVisible();
+  await expect(lineOf(rows, unit)).toHaveCount(0);
+  await page
+    .getByRole("combobox", { name: m.syncFailures.destination })
+    .selectOption("");
 
   // CA59: a selection replayed in one batch, summed up before, counted after.
-  await rows
-    .filter({ hasText: country("BE") })
-    .getByRole("checkbox")
-    .check();
-  await rows
-    .filter({ hasText: country("DE") })
-    .getByRole("checkbox")
-    .check();
+  await lineOf(rows, first, "brevo").getByRole("checkbox").check();
+  await lineOf(rows, first, "apollo").getByRole("checkbox").check();
+  await lineOf(rows, second).getByRole("checkbox").check();
   await expect(page.getByText(m.replay.selection(3, 200))).toBeVisible();
   await page.getByRole("button", { name: m.replay.open(3) }).click();
   const panel = page.getByRole("region", { name: m.replay.title });
@@ -360,10 +405,33 @@ test("CA57 to CA60, E16.2-T02, E16.2-CA08: in the provisional view of the failur
     .getByLabel(m.common.reason)
     .selectOption({ label: m.replay.reasons.provider_recovered });
   await panel.getByRole("button", { name: m.replay.confirm }).click();
-  await expect(panel.getByRole("status")).toHaveText(
-    m.replay.report(3, 3, 0, 0),
-  );
+  await expect(panel.getByRole("status")).toHaveText(m.replay.report(3, 0, 0));
+  await expect(panel.getByRole("listitem")).toHaveCount(3);
   await panel.getByRole("button", { name: m.replay.close }).click();
+  await expect(lineOf(rows, first)).toHaveCount(0);
+  await expect(page.getByText(m.replay.selection(0, 200))).toBeVisible();
+
+  // The normal cases, a view apart: why it is not sent, no box, no replay.
+  await page
+    .getByRole("link", { name: new RegExp(`^${m.syncFailures.normalView}`) })
+    .click();
+  await expect(page).toHaveURL(bo(`${FAILURES_PATH}?vue=cas-normaux`));
+  const normalRows = page
+    .getByRole("table", { name: m.syncFailures.normalTable })
+    .locator("tbody")
+    .getByRole("row");
+  await expect(lineOf(normalRows, normal)).toContainText(
+    m.syncCause.no_consent,
+  );
+  await expect(lineOf(normalRows, unit)).toHaveCount(0);
+  await expect(page.getByText(m.syncFailures.normalNoReplay)).toBeVisible();
+  await expect(page.getByRole("checkbox")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Rejouer/ })).toHaveCount(0);
+  await page.setViewportSize({ width: LG, height: 900 });
+  await expectNoAxeViolation(page, "cas normaux de synchronisation", {
+    wcag22: true,
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
 
   // CA60 on the record.
   await openList(page, tag);
@@ -395,7 +463,7 @@ test("CA57 to CA60, E16.2-T02, E16.2-CA08: in the provisional view of the failur
     .selectOption({ label: m.replay.reasons.transient_failure });
   await unitPanel.getByRole("button", { name: m.replay.confirm }).click();
   await expect(unitPanel.getByRole("status")).toHaveText(
-    m.replay.report(1, 1, 0, 0),
+    m.replay.report(1, 0, 0),
   );
   const after = await linesOf(unit);
   expect(after).toHaveLength(1);
@@ -1531,10 +1599,16 @@ test("TN7: the screens of the active entry as sub-entries of the rail, a second 
   await expect(current).toHaveCount(1);
   await expect(current).toHaveText(m.nav.apollo);
 
-  // The failures, a filtered view of the accounts until their screen: under Files (D109).
-  await page.goto(bo("/inscrits?syncState=failed"));
-  await expect(current).toHaveCount(1);
-  await expect(current).toHaveText(railLine(m.nav.syncFailures));
+  // The failures, a queue of their own (E21.1): under Files (D109). The view shown says `true`, never `page` (TD5.1).
+  await page.goto(bo(FAILURES_PATH));
+  const currentPage = page.locator('[aria-current="page"]');
+  await expect(currentPage).toHaveCount(1);
+  await expect(currentPage).toHaveText(railLine(m.nav.syncFailures));
+  await expect(
+    page
+      .getByRole("list", { name: m.syncFailures.views })
+      .locator("a[aria-current]"),
+  ).toHaveAttribute("aria-current", "true");
   await expect(
     page.getByRole("list", { name: m.shell.breadcrumb }).getByRole("listitem"),
   ).toHaveText([m.nav.queues, m.nav.syncFailures]);

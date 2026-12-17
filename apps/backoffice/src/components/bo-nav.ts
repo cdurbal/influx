@@ -130,10 +130,10 @@ export const RAIL_ENTRIES: readonly RailEntry[] = [
         adminOnly: false,
         group: "campaigns",
       },
-      // the failed synchronisations: the accounts list filtered on them until RUK delivers the screen (F0 5)
+      // the failed synchronisations, a queue of their own (E21.1; RUK F0 1)
       {
         key: "syncFailures",
-        href: "/inscrits?syncState=failed",
+        href: "/files/echecs-synchronisation",
         adminOnly: false,
         group: "operations",
       },
@@ -209,41 +209,15 @@ function isUnder(pathname: string, href: string): boolean {
 
 export type ActivePlace = { entry: RailKey; section: SectionKey };
 
-/** The path of a section's address, its query left out. */
-function pathOf(href: string): string {
-  return href.split("?", 1)[0] ?? href;
-}
-
-/**
- * The entry and the section an address belongs to; null for an unknown path. A section whose address
- * holds a query wins on that very path when each of its parameters is there; otherwise the path alone
- * decides.
- */
+/** The entry and the section an address belongs to; null for an unknown path. */
 export function activePlaceOf(
   pathname: string,
-  search = "",
   entries: readonly RailEntry[] = RAIL_ENTRIES,
 ): ActivePlace | null {
-  const given = new URLSearchParams(search);
-  const holdsQuery = ({ href }: Section): boolean => {
-    const [path, query] = href.split("?", 2);
-    return (
-      query !== undefined &&
-      path === pathname &&
-      [...new URLSearchParams(query)].every(
-        ([name, value]) => given.get(name) === value,
-      )
-    );
-  };
-  for (const matches of [
-    holdsQuery,
-    (section: Section) => isUnder(pathname, section.href),
-  ]) {
-    for (const { key, sections } of entries) {
-      const section = sections.find(matches);
-      if (section !== undefined) {
-        return { entry: key, section: section.key };
-      }
+  for (const { key, sections } of entries) {
+    const section = sections.find(({ href }) => isUnder(pathname, href));
+    if (section !== undefined) {
+      return { entry: key, section: section.key };
     }
   }
   return null;
@@ -349,6 +323,11 @@ export function entryHrefOf(queue: OverviewQueueCode, entryId: string): string {
   return `${hrefOfSection(sectionOfQueue(queue))}/${entryId}`;
 }
 
+/** The pairs of the two destinations: the one sum of the synchronisation, the failures or the normal cases (RG100). */
+export function pairCountOf(pairs: { brevo: number; apollo: number }): number {
+  return pairs.brevo + pairs.apollo;
+}
+
 /**
  * The figures of the rail from GET /v1/bo/queues/overview. « Files » is the served total, never a sum
  * made here; the failures are the pairs in failure of Brevo and of Apollo, the one sum, in the rule of
@@ -360,7 +339,7 @@ export function railCountersOf(overview: QueueOverviewResponse): QueueCounters {
     sections[OVERVIEW_SECTIONS[queue]] = { count: pending, late: overdue };
   }
   sections.syncFailures = {
-    count: overview.syncFailures.brevo + overview.syncFailures.apollo,
+    count: pairCountOf(overview.syncFailures),
     late: null,
   };
   if (overview.dualControl !== null) {
@@ -393,16 +372,14 @@ export function crumbsOf(
   pathname: string,
   items: readonly NavItem[],
   {
-    search = "",
     page = null,
     parent = null,
   }: {
-    search?: string;
     page?: string | null;
     parent?: { text: string; href: string } | null;
   } = {},
 ): BoCrumb[] {
-  const place = activePlaceOf(pathname, search);
+  const place = activePlaceOf(pathname);
   if (place === null || place.section === "home") {
     return [];
   }
@@ -413,7 +390,7 @@ export function crumbsOf(
   if (item === undefined || section === undefined) {
     return [];
   }
-  const own = pathname === pathOf(section.href);
+  const own = pathname === section.href;
   return [
     { label: item.key, href: item.href },
     { label: section.key, href: own ? null : section.href },

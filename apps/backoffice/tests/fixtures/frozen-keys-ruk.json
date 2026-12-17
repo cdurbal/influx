@@ -186,5 +186,7 @@
   "health.errors.unverified": "source navigateur, texte non vérifié",
   "health.traffic.lead": "Par route (son modèle, jamais l’adresse réelle). Le p95 est calculé à la lecture sur les histogrammes de toutes les instances additionnés : c’est la borne haute de la tranche qui le contient.",
   "servicesLink.hint": "Réservé aux administrateurs.",
-  "accountCreator.journaled": "Vue identifiée · nom légal et chiffres exacts · consultation enregistrée à votre nom"
+  "accountCreator.journaled": "Vue identifiée · nom légal et chiffres exacts · consultation enregistrée à votre nom",
+  "syncFailures.normalLead": "Ces inscrits ne sont pas envoyés, et c’est voulu : ce ne sont pas des échecs.",
+  "syncFailures.normalNoReplay": "Aucun bouton de rejeu ici : ces lignes ne se rejouent pas."
 }

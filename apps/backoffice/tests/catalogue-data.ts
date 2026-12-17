@@ -64,6 +64,7 @@ export const CATALOGUE_MODULES: readonly string[] = [
 const CALLED_MODULES: readonly string[] = [
   "ActionLink",
   "Announcer",
+  "BatchBar",
   "BrandHero",
   "Button",
   "ChipList",
@@ -95,6 +96,7 @@ const CALLED_MODULES: readonly string[] = [
   "RoleBadge",
   "RowList",
   "Section",
+  "SegmentedControl",
   "Skeleton",
   "SmallScreenGuard",
   "StatusBadge",
@@ -133,9 +135,9 @@ const DECISION_SCREENS = ["ClaimedEntryFrame.tsx"].map(SCREEN);
 /**
  * The copies of screen in reprieve of the backoffice (RUJ): the decision frames, until the commit that migrates each
  * removes its entry (RUJ-05 removed the chaining of entries and the lists of keys a screen drew itself).
- * RUK (jalons/ruk/modele-archi.md §6): the screens still on the classes of the v0 backoffice (K1 to K3) and the
- * provisional view of the failures (K4), each file leaving its list with the line that migrates it (01 to 10); those
- * that stay after RUK are named there.
+ * RUK (jalons/ruk/modele-archi.md §6): the screens still on the classes of the v0 backoffice (K1 to K3), each file
+ * leaving its list with the line that migrates it (01 to 10); those that stay after RUK are named there. The
+ * provisional view of the failures (K4) left with RUK-06: tests/accounts-view.test.ts holds its absence (RUK-T6).
  */
 export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
   {
@@ -156,7 +158,6 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
       "RegistrySourceAdder.tsx",
       "RegistrySourceEditor.tsx",
       "RegistrySourcesScreen.tsx",
-      "ReplayPanel.tsx",
       "ReviewBanners.tsx",
       "SearchSettingsScreen.tsx",
     ].map(SCREEN),
@@ -196,10 +197,5 @@ export const TRANSITIONAL_COPIES: readonly TransitionalCopyRule[] = [
       "VerificationDossierBlocks.tsx",
       "VerificationRecordBlock.tsx",
     ].map(SCREEN),
-  },
-  {
-    name: "the provisional view of the sync failures (K4)",
-    pattern: /\buseSyncFailures\b/,
-    files: ["accounts-failures.tsx", "AccountsScreen.tsx"].map(SCREEN),
   },
 ];

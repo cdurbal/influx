@@ -27,12 +27,11 @@ function render(
   role: InternalRole,
   pathname: string,
   counters?: QueueCounters,
-  search = "",
 ): string {
   return renderToStaticMarkup(
     createElement(BoNav, {
       items: navItemsOf(role),
-      place: activePlaceOf(pathname, search),
+      place: activePlaceOf(pathname),
       counters,
       LinkComponent: PlainLink,
     }),
@@ -234,7 +233,7 @@ describe("RUC-T4: the figures, the surtitles and the breadcrumb as drawn (E04.1-
     expect(words(linkOf(markup, "/files/visuels"))).toBe(
       `${messages.nav.rail.portfolioQueue} 5`,
     );
-    expect(words(linkOf(markup, "/inscrits\\?syncState=failed"))).toBe(
+    expect(words(linkOf(markup, "/files/echecs-synchronisation"))).toBe(
       `${messages.nav.syncFailures} 3`,
     );
     // a queue the read does not serve shows nothing, never a made-up zero
@@ -271,9 +270,9 @@ describe("RUC-T4: the figures, the surtitles and the breadcrumb as drawn (E04.1-
     expect(render("agent", "/inscrits")).not.toContain("bo-nav-group-");
   });
 
-  it("makes « Échecs de synchronisation » current on the filtered list, and Inscrits without the filter (F0 5)", () => {
+  it("makes « Échecs de synchronisation » current on its queue, and Inscrits on the accounts (E21.1-T03)", () => {
     expect(
-      currentLinks(render("agent", "/inscrits", undefined, "syncState=failed")),
+      currentLinks(render("agent", "/files/echecs-synchronisation")),
     ).toEqual([messages.nav.syncFailures]);
     expect(currentLinks(render("agent", "/inscrits"))).toEqual([
       messages.nav.signups,

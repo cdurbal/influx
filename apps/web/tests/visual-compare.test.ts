@@ -637,6 +637,8 @@ describe("the couples mockup ↔ application", () => {
       "E13.1:libre",
       "E13.1:vide",
       "E13.1:chargement",
+      "E21.1:synchro",
+      "E21.1:synchro-normaux",
     ]);
     expect(new Set(VISUAL_COUPLES.map((each) => each.mockup.file))).toEqual(
       new Set([
@@ -658,6 +660,7 @@ describe("the couples mockup ↔ application", () => {
         "proto-bo-mobile.html",
         "proto-bo-fiche-compte.html",
         "proto-bo-recherche.html",
+        "proto-bo-admin.html",
       ]),
     );
     expect(coupleProblems(VISUAL_COUPLES)).toEqual([]);
@@ -872,9 +875,11 @@ describe("the couples mockup ↔ application", () => {
             deviation.why,
           );
         } else if (deviation.id.startsWith("RUK-")) {
-          // The brand record (01, 02), the creator record (03), the campaign record (04) and the identified search (05) of RUK: written by cause, submitted to the founder at F1a of RUK, then granted in 06b §7.
+          // The brand record (01, 02), the creator record (03), the campaign record (04), the identified search (05) and the synchronisation failures (06, with E16.2) of RUK: written by cause, submitted to the founder at F1a and F1b of RUK, then granted in 06b §7.
           expect(deviation.status, deviation.id).toBe("submitted");
-          expect(id, deviation.id).toMatch(/^(E06\.[12]|E17\.1|E13\.1):/);
+          expect(id, deviation.id).toMatch(
+            /^(E06\.[12]|E17\.1|E13\.1|E16\.2|E21\.1):/,
+          );
           expect(deviation.id.startsWith(`RUK-${id}-D`), deviation.id).toBe(
             true,
           );

@@ -599,10 +599,8 @@ export const messages = {
   },
   accounts: {
     title: "Inscrits",
-    /** The title of the provisional view of the failures (jalons/ruj/modele-archi.md §3), until RUK draws its screen. */
-    failuresTitle: "Échecs de synchronisation",
     lead: "Membres inscrits et état de leur synchronisation. L’ouverture d’une fiche est enregistrée à votre nom ; la liste ne s’exporte pas, quel que soit le rôle.",
-    /** The line of the failures (E16.2-S02): the pairs in failure that the overview serves, then the way in. */
+    /** The line of the failures (E16.2-S02): the pairs in failure that the overview serves, then the way to their queue. */
     failuresLine: (count: number) =>
       `${count} ${count > 1 ? "échecs" : "échec"} de synchronisation à traiter.`,
     failuresOpen: "Ouvrir la file",
@@ -614,13 +612,8 @@ export const messages = {
     consent: "Consentement",
     consentGranted: "accordé",
     consentWithdrawn: "retiré",
-    sync: "Synchronisation",
-    syncOptions: { failed: "échec", skipped: "cas normal" },
-    destination: "Destination",
     all: "tous",
     allFeminine: "toutes",
-    servicesHint:
-      "Beaucoup d’échecs d’un coup ? Un fournisseur ou un service peut être en cause :",
     search: "Rechercher par adresse",
     searchPlaceholder: "Rechercher par adresse e-mail",
     searchHelp:
@@ -659,9 +652,6 @@ export const messages = {
     notActive: { suspended: "suspendu", deleted: "supprimé" },
     noProfile: "Sans profil",
     openRecord: "Ouvrir la fiche",
-    selectRow: (date: string) =>
-      `Sélectionner les échecs de l’inscrit du ${date}`,
-    selectColumn: "Sélection",
     /** « en file » for a line that waits (E16-Q11); the record keeps « en attente ». */
     syncPending: "en file",
     /** The cause of a normal case, short (E16-Q11); the long words stay on the record. */
@@ -687,9 +677,51 @@ export const messages = {
     loading: "Chargement de la liste des inscrits…",
     unowned: "aucun",
   },
+  /** The queue of the synchronisation failures (E21.1; proto-bo-admin `synchro`, `synchro-normaux`). */
+  syncFailures: {
+    title: "Échecs de synchronisation",
+    toHandle: "à traiter",
+    oldest: "plus ancien",
+    noClaim: "· aucun verrou : le rejeu est sans doublon",
+    toolbar: "Vues et filtres",
+    views: "Vues",
+    failuresView: "À traiter",
+    normalView: "Cas normaux",
+    destination: "Destination",
+    cause: "Cause",
+    all: "toutes",
+    failuresRegion: "Échecs à traiter",
+    failuresTable: "Envois en échec",
+    normalTable: "Envois qui ne partent pas",
+    selectionGroup: "Sélection",
+    selectColumn: "Sélection",
+    selectRow: (name: string) => `Sélectionner ${name}`,
+    selectPair: (name: string, destination: string) =>
+      `Sélectionner ${name}, ${destination}`,
+    columns: {
+      account: "Compte",
+      destination: "Destination",
+      cause: "Cause",
+      attempts: "Tentatives",
+      last: "Dernière",
+      reason: "Raison",
+    },
+    normalLead:
+      "Ces inscrits ne sont pas envoyés, et c’est voulu : ce ne sont pas des échecs.",
+    normalNoReplay:
+      "Aucun bouton de rejeu ici : ces lignes ne se rejouent pas.",
+    servicesHint:
+      "Beaucoup d’échecs d’un coup ? Un fournisseur ou un service peut être en cause :",
+    empty: "Aucun échec à traiter.",
+    emptyFiltered: "Aucun échec ne correspond à ces filtres.",
+    emptyNormal: "Aucun cas normal.",
+    reset: "Réinitialiser",
+    error: "La file n’a pas pu être chargée.",
+    loading: "Chargement de la file…",
+  },
   replay: {
     selection: (pairs: number, cap: number) =>
-      `${pairs} envoi${pairs > 1 ? "s" : ""} en échec sélectionné${pairs > 1 ? "s" : ""} · plafond ${cap} par lot`,
+      `${pairs} sélectionné${pairs > 1 ? "s" : ""} · ${cap} au plus par lot`,
     open: (pairs: number) => `Rejouer la sélection (${pairs})`,
     unit: (destination: string) => `Rejouer l’envoi ${destination}`,
     title: "Rejouer des envois en échec",
@@ -704,13 +736,8 @@ export const messages = {
     confirm: "Confirmer le rejeu",
     busy: "Rejeu…",
     close: "Fermer le compte rendu et actualiser",
-    report: (
-      requested: number,
-      requeued: number,
-      ignored: number,
-      refused: number,
-    ) =>
-      `Compte rendu : ${requested} demandé${requested > 1 ? "s" : ""} · ${requeued} remis en file · ${ignored} ignoré${ignored > 1 ? "s" : ""} · ${refused} refusé${refused > 1 ? "s" : ""}.`,
+    report: (requeued: number, ignored: number, refused: number) =>
+      `${requeued} envoi${requeued > 1 ? "s" : ""} remis en file, ${ignored} ignoré${ignored > 1 ? "s" : ""}, ${refused} refusé${refused > 1 ? "s" : ""}. Aucun doublon, aucun e-mail renvoyé.`,
     reasons: {
       provider_recovered: "Le service est rétabli",
       configuration_fixed: "La configuration est corrigée",

@@ -286,7 +286,7 @@ test("E04.1-T06, E04.1-CA13, E04.1-CA14, E04.1-CA16, E04.1-CA19: in the morning,
   await expect(day).toContainText(t.failures(2, 1));
   await expect(day.getByRole("link", { name: t.seeFailures })).toHaveAttribute(
     "href",
-    "/inscrits?syncState=failed",
+    "/files/echecs-synchronisation",
   );
 });
 

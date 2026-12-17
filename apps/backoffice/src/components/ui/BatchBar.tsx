@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import { cn } from "@/components/ui/class-names";
 import {
   BATCH_BAR_CAP_CLASSES,
@@ -23,6 +23,8 @@ export type BatchBarProps = {
   capLabel: string;
   action: {
     label: string;
+    /** A decorative icon before the words of the action. */
+    icon?: ReactNode;
     busyLabel: string;
     busy?: boolean;
     onRun: () => void;
@@ -67,6 +69,7 @@ export function BatchBar({
       <Button
         variant="secondary"
         size="sm"
+        icon={action.icon}
         busy={action.busy === true}
         busyLabel={action.busyLabel}
         disabledReason={count === 0 ? countId : undefined}

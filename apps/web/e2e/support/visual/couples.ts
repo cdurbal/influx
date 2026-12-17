@@ -35,6 +35,11 @@ import { decideDisputeOfRefusal } from "../verification-cycle";
 import { depositVisuals } from "../creator-portfolio";
 import { showMockupDashboard } from "./dashboard-answers";
 import { showMockupAccounts } from "./accounts-answers";
+import {
+  showMockupSyncFailures,
+  syncFailuresPathOf,
+  type SyncFailuresState,
+} from "./sync-failures-answers";
 import { showMockupQueue } from "./queue-answers";
 import {
   recordPathOf,
@@ -727,7 +732,7 @@ function accountsCouple(
       {
         name: "failures",
         mockup: "main p.row",
-        app: 'main p:has(> a[href*="syncState"])',
+        app: 'main p:has(> a[href*="echecs-synchronisation"])',
       },
       {
         name: "filters",
@@ -750,7 +755,7 @@ function accountsCouple(
       {
         name: "E16.2-S02",
         mockup: "main p.row",
-        app: 'main p:has(> a[href*="syncState"])',
+        app: 'main p:has(> a[href*="echecs-synchronisation"])',
       },
       { name: "E16.2-S03", mockup: ".search", app: "[role=search] label" },
       {
@@ -785,6 +790,104 @@ function accountsCouple(
 const ACCOUNTS_COUPLES: readonly VisualCouple[] = [
   accountsCouple("inscrits"),
   accountsCouple("inscrits-recherche"),
+];
+
+// RUK-06: the queue of the synchronisation failures, signed in as an admin, its reads answered with the mockup's lines
+// (E21.1, « À traiter » with two boxes checked and « Cas normaux »). S08 (the replay panel) and S13 (the hint to the
+// services) are not drawn by the mockup, S09 (the report) only after a replay: no line.
+function syncFailuresCouple(state: SyncFailuresState): VisualCouple {
+  const failures = state === "synchro";
+  const section = failures
+    ? 'section[data-when="synchro"]'
+    : 'section[data-when="synchro-normaux"]';
+  const app = failures
+    ? 'main section[aria-label="Échecs à traiter"]'
+    : 'main section[aria-label="Cas normaux"]';
+  const header = 'header.lhead[data-when="synchro synchro-normaux"]';
+  const bar = '.fbar[data-when="synchro synchro-normaux"]';
+  const line = (name: string, mockup: string, selector: string) => ({
+    name,
+    mockup,
+    app: selector,
+  });
+  return {
+    id: `E21.1:${state}`,
+    mockup: { file: "proto-bo-admin.html", state },
+    app: {
+      front: "backoffice",
+      path: syncFailuresPathOf(state),
+      load: { space: "backoffice", options: { role: "admin" } },
+      ready: "main h1",
+      prepare: (page) => showMockupSyncFailures(page, state),
+    },
+    windows: [
+      { width: 1024, height: 768 },
+      { width: 1280, height: 800 },
+      { width: 1440, height: 900 },
+    ],
+    structure: { mockup: "main", app: "main" },
+    parts: [
+      { name: "head", mockup: header, app: "main > header" },
+      { name: "filters", mockup: bar, app: "[data-filter-bar]" },
+      ...(failures
+        ? [
+            {
+              name: "batch",
+              mockup: `${section} .batch`,
+              app: `${app} [data-batch-bar]`,
+            },
+          ]
+        : [
+            {
+              name: "lead",
+              mockup: `${section} p.sm`,
+              app: `${app} > p:first-child`,
+            },
+          ]),
+      { name: "table", mockup: `${section} .tbl`, app: `${app} table` },
+      ...(failures
+        ? []
+        : [
+            {
+              name: "foot",
+              mockup: `${section} p.xs`,
+              app: `${app} > p:last-child`,
+            },
+          ]),
+    ],
+    matrix: [
+      line("E21.1-S02", `${header} h1`, "main h1"),
+      line("E21.1-S03", `${bar} .views`, "[data-filter-bar] ul"),
+      ...(failures
+        ? [
+            line("E21.1-S04", `${bar} .pill`, "[data-filter-bar] [data-pill]"),
+            line("E21.1-S05", `${section} .batch`, `${app} [data-batch-bar]`),
+            line(
+              "E21.1-S06",
+              `${section} td.sel input`,
+              `${app} tbody input[type=checkbox]`,
+            ),
+            line(
+              "E21.1-S07",
+              `${section} .tbl .id`,
+              `${app} table a[data-entry-link]`,
+            ),
+          ]
+        : [
+            line("E21.1-S10", `${section} p.sm`, `${app} > p:first-child`),
+            line("E21.1-S11", `${section} .tbl thead`, `${app} table thead`),
+            line("E21.1-S12", `${section} p.xs`, `${app} > p:last-child`),
+          ]),
+    ],
+    zones: [{ name: "content", mockup: "main", app: "main" }],
+    masks: [],
+    variables: [/(?<=\/url: ).+/],
+  };
+}
+
+const SYNC_FAILURES_COUPLES: readonly VisualCouple[] = [
+  syncFailuresCouple("synchro"),
+  syncFailuresCouple("synchro-normaux"),
 ];
 
 /**
@@ -4932,6 +5035,8 @@ export const VISUAL_COUPLES: readonly VisualCouple[] = [
   ...AGENT_CAMPAIGN_COUPLES,
   // RUK-05: the identified creator search, in its four states (E13.1).
   ...IDENTIFIED_SEARCH_COUPLES,
+  // RUK-06: the queue of the synchronisation failures, its failures and its normal cases (E21.1).
+  ...SYNC_FAILURES_COUPLES,
 ];
 
 const COUPLE_ID = /^(E\d{2}[a-z]?(?:\.\d)?):([a-z0-9-]+)$/;

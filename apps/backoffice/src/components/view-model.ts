@@ -5,7 +5,6 @@
 import { MAX_EMAIL_LENGTH } from "@influx/contracts/auth";
 import {
   PARTIAL_SEARCH_MIN_LENGTH,
-  type AccountRow,
   type SyncDestination,
 } from "@influx/contracts/backoffice-accounts";
 import {
@@ -125,28 +124,6 @@ export function failureOf(
 }
 
 export type ReplayPair = { accountId: string; destination: SyncDestination };
-
-/** The destinations of a row whose state is a failure to handle (RG101; RG100: never a normal case). */
-export function failedDestinations(row: AccountRow): SyncDestination[] {
-  return (["brevo", "apollo"] as const).filter(
-    (destination) => row.sync[destination].state === "failed",
-  );
-}
-
-/** The pairs a selection of rows replays: its failed destinations only (RG103, CA60). */
-export function replayPairs(
-  rows: readonly AccountRow[],
-  selected: ReadonlySet<string>,
-): ReplayPair[] {
-  return rows
-    .filter((row) => selected.has(row.id))
-    .flatMap((row) =>
-      failedDestinations(row).map((destination) => ({
-        accountId: row.id,
-        destination,
-      })),
-    );
-}
 
 /** RG101: the cap shown before the gesture; the server applies it (CA59). */
 export const REPLAY_CAP = REPLAY_BATCH_CAP;

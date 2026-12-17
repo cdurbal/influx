@@ -1,5 +1,5 @@
 // Token-only classes of the list of the registered members (docs/mvp/jalons/ruj/modele-ux.md §3; proto-bo-listes,
-// E16.2): the search pill, the first cell, the synchronisation cell.
+// E16.2): the search pill, the first cell, the line of the failures, the synchronisation cell.
 import { SMALL_PRIMARY_CLASSES } from "./bo-classes";
 import type { SyncTone } from "./accounts-view";
 import { cn } from "./ui/class-names";

@@ -4,6 +4,7 @@
 import type { AccountCountersResponse } from "@influx/contracts/backoffice-accounts";
 import Link from "next/link";
 import { messages } from "@/messages/fr";
+import { hrefOfSection } from "./bo-nav";
 import { ErrorNotice } from "./ErrorNotice";
 import {
   ICON_CLASSES,
@@ -84,7 +85,7 @@ function Figures({ counters }: { counters: AccountCountersResponse }) {
                 {t.failures(unhandledFailures.brevo, unhandledFailures.apollo)}
                 {t.failuresSeparator}
                 <Link
-                  href="/inscrits?syncState=failed"
+                  href={hrefOfSection("syncFailures")}
                   className={INLINE_LINK_CLASSES}
                 >
                   {t.seeFailures}

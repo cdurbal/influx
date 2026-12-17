@@ -22,7 +22,7 @@
 import type { BackofficeMeResponse } from "@influx/contracts/backoffice-auth";
 import Link from "next/link";
 import { AuthHeader } from "./AuthHeader";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   createContext,
   useCallback,
@@ -360,7 +360,6 @@ function Frame({
   useMountHold(typed);
   const items = navItemsOf(me.role);
   const targets = goTargetsOf(items);
-  const search = useSearchParams().toString();
   const { overview, failed, flashed } = useQueueOverview();
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [screenKeys, setScreenKeys] = useState<ScreenKeys | null>(null);
@@ -436,7 +435,7 @@ function Frame({
         </div>
         <BoNav
           items={items}
-          place={activePlaceOf(pathname, search)}
+          place={activePlaceOf(pathname)}
           // A failed read leaves the whole rail, without a number.
           counters={
             failed || overview === null ? undefined : railCountersOf(overview)
@@ -470,7 +469,7 @@ function Frame({
           onInput={() => setTyped(true)}
         >
           <BoCrumbs
-            crumbs={crumbsOf(pathname, items, { search, ...crumb })}
+            crumbs={crumbsOf(pathname, items, { ...crumb })}
             LinkComponent={Link}
           />
           <ScreenKeysContext.Provider value={setScreenKeys}>
