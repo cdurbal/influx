@@ -1173,6 +1173,148 @@ export const messages = {
     visualPublished: "Publié",
     visualApproved: "Validé",
   },
+  /**
+   * RUK-03b (E06-Q05, EC-RUK-03-1; jalons/ruk/modele-archi.md §3, modele-ux.md §2): the anonymous profile of a creator,
+   * opened from its record in a tab of its own. The head of the page is the backoffice's; the words of the profile
+   * are those a brand reads in apps/web (`creatorProfile` and `brandProfile`), held equal to them by
+   * tests/account-anonymous-view.test.ts. No price, rate, net or currency (D48, D78).
+   */
+  anonymousProfile: {
+    link: "Voir le profil anonyme",
+    crumb: "Profil anonyme",
+    /** The one name of the profile a brand reads (D45). */
+    aliasName: (alias: string) => `Profil ${alias}`,
+    bannerTitle: "Profil anonyme du créateur.",
+    banner:
+      "Aperçu ouvert depuis le backoffice : c’est ce que les marques lisent avant une mise en relation.",
+    visualsLabel: "Visuels du profil",
+    imageMissing: "Image non chargée",
+    sections: {
+      networks: "Réseaux",
+      audience: "Audience",
+      offer: "Offre",
+    },
+    fields: {
+      primaryTopic: "Thématique principale",
+      secondaryTopics: "Thématiques secondaires",
+      tones: "Ton éditorial",
+      publicationLanguages: "Langues de publication",
+      residenceCountry: "Pays de résidence",
+      travelScope: "Déplacements possibles",
+      collaborationExperience: "Expérience de collaborations avec des marques",
+      formats: "Formats proposés",
+      usageIncluded: "Droits d’usage inclus",
+      usageOptional: "Droits d’usage en option",
+      deliveryLead: "Délai de livraison habituel",
+      maxExclusivity: "Exclusivité sectorielle acceptée",
+      acceptsNonMonetary: "Contrepartie non monétaire acceptée",
+      availability: "Disponibilité",
+    },
+    yes: "Oui",
+    no: "Non",
+    tones: {
+      educational: "Pédagogique",
+      humorous: "Humoristique",
+      inspiring: "Inspirant",
+      premium: "Premium et élégant",
+      straightforward: "Direct et sans détour",
+      family_friendly: "Familial",
+      expert: "Expert et technique",
+    } as Readonly<Record<string, string>>,
+    travel: {
+      none: "Non",
+      domestic: "Dans mon pays",
+      international: "À l’international",
+    } as Readonly<Record<string, string>>,
+    experience: {
+      none: "Aucune",
+      "1_5": "De 1 à 5",
+      "6_20": "De 6 à 20",
+      gt_20: "Plus de 20",
+    } as Readonly<Record<string, string>>,
+    delivery: {
+      lt_7d: "Moins de 7 jours",
+      "7_14d": "De 7 à 14 jours",
+      "15_30d": "De 15 à 30 jours",
+      gt_30d: "Plus de 30 jours",
+    } as Readonly<Record<string, string>>,
+    availability: {
+      lt_2w: "Disponible sous moins de 2 semaines",
+      lt_1m: "Disponible sous moins d’un mois",
+      full: "Agenda plein",
+    } as Readonly<Record<string, string>>,
+    metrics: {
+      followers: "Abonnés",
+      rhythm: "Rythme de publication",
+      comments: "Commentaires moyens par publication",
+      reach: "Portée moyenne par publication",
+      engagement: "Engagement",
+    },
+    audienceBands: {
+      nano: "Nano (moins de 10 000 abonnés)",
+      micro: "Micro (de 10 000 à 49 999)",
+      mid: "Intermédiaire (de 50 000 à 499 999)",
+      macro: "Macro (de 500 000 à 999 999)",
+      mega: "Méga (1 million et plus)",
+    } as Readonly<Record<string, string>>,
+    publicationFrequencies: {
+      daily: "Quotidien",
+      several_per_week: "Plusieurs fois par semaine",
+      weekly: "Hebdomadaire",
+      biweekly: "Deux fois par mois",
+      monthly_or_less: "Mensuel ou moins",
+    } as Readonly<Record<string, string>>,
+    commentBands: {
+      "0_9": "De 0 à 9",
+      "10_49": "De 10 à 49",
+      "50_199": "De 50 à 199",
+      "200_999": "De 200 à 999",
+      "1000_plus": "1 000 et plus",
+    } as Readonly<Record<string, string>>,
+    engagementBands: {
+      under_1: "Moins de 1 %",
+      "1_3": "De 1 à 3 %",
+      "3_6": "De 3 à 6 %",
+      "6_plus": "6 % et plus",
+    } as Readonly<Record<string, string>>,
+    sources: {
+      declared: "Déclarés par le créateur",
+      agent_observed: "Constatés par INFLUXX",
+    } as Readonly<Record<string, string>>,
+    figuresAt: (source: string, date: string) =>
+      `${source} · chiffres au ${date}`,
+    figuresUndated: (source: string) => `${source} · chiffres non datés`,
+    badges: {
+      account_verified: (date: string) => `Compte vérifié le ${date}`,
+      audience_verified: (date: string) => `Audience vérifiée le ${date}`,
+    } as Readonly<Record<string, (date: string) => string>>,
+    mainAudience: "Pays principal de l’audience",
+    audienceCountries: "Autres pays de l’audience",
+    audienceAges: "Âges de l’audience",
+    audienceGender: "Genre de l’audience",
+    shares: {
+      ge_80: "80 % ou plus",
+      "50_80": "De 50 à 80 %",
+      lt_50: "Moins de 50 %",
+      "10_25": "De 10 à 25 %",
+      "25_50": "De 25 à 50 %",
+      gt_50: "Plus de 50 %",
+    } as Readonly<Record<string, string>>,
+    genders: {
+      female_majority: "Majorité de femmes",
+      male_majority: "Majorité d’hommes",
+      mixed: "Audience mixte",
+      female: "Femmes",
+      male: "Hommes",
+      other: "Autres ou non déclaré",
+    } as Readonly<Record<string, string>>,
+    ages: {
+      "18_24": "18-24 ans",
+      "25_34": "25-34 ans",
+      "35_44": "35-44 ans",
+      "45_plus": "45 ans et plus",
+    } as Readonly<Record<string, string>>,
+  },
   /** L2F-18 (08 RG70, RG73 to RG77; 06 RG55; 15 RG75): the badges of an account and the ask for a withdrawal. */
   accountBadges: {
     title: "Badges",

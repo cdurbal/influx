@@ -25,6 +25,7 @@ export {
   Grid2x2 as GridIcon,
   Heart as HeartIcon,
   Hourglass as HourglassIcon,
+  ImageOff as ImageOffIcon,
   Inbox as InboxIcon,
   Info as InfoIcon,
   LayoutDashboard as LayoutDashboardIcon,

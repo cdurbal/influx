@@ -6,6 +6,8 @@
 // call is a `profiles.visual_read` line on the account. The bytes are drawn from a `blob:` address (the CSP of the
 // backoffice allows `img-src 'self' blob:`), eight at most (the portfolio holds eight, 07 RG4), revoked when the record
 // leaves. A failure is a state, and the gesture can be made again. No JSX here.
+// RUK-03b (modele-secu.md S4): the picture of a drawn visual is also held as it was read, so that the record can hand
+// it to the tab of its anonymous profile; nothing is read for that tab.
 import { PORTFOLIO_MAX_ITEMS } from "@influx/contracts/creator-portfolio";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { readCreatorVisual } from "./backoffice-api";
@@ -14,13 +16,15 @@ import { bytesOf } from "./use-review-logo";
 export type CreatorVisualState =
   | { kind: "idle" }
   | { kind: "loading" }
-  | { kind: "ready"; url: string }
+  | { kind: "ready"; url: string; image: Blob }
   | { kind: "failed" };
 
 export type CreatorVisuals = {
   stateOf: (visualId: string) => CreatorVisualState;
   /** The gesture « Voir le visuel »: reads the visual unless it is in flight or drawn. */
   open: (visualId: string) => void;
+  /** The picture of a visual already drawn, or null: never a read. */
+  imageOf: (visualId: string) => Blob | null;
 };
 
 const IDLE: CreatorVisualState = { kind: "idle" };
@@ -75,14 +79,10 @@ export function useCreatorVisuals(accountId: string): CreatorVisuals {
             "account_record",
           );
           if (result.kind === "ok") {
-            next = {
-              kind: "ready",
-              url: URL.createObjectURL(
-                new Blob([bytesOf(result.data.data)], {
-                  type: result.data.contentType,
-                }),
-              ),
-            };
+            const image = new Blob([bytesOf(result.data.data)], {
+              type: result.data.contentType,
+            });
+            next = { kind: "ready", url: URL.createObjectURL(image), image };
           }
         } catch {
           // an identifier outside the UUID shape, a base64 that does not decode: unreadable
@@ -102,5 +102,10 @@ export function useCreatorVisuals(accountId: string): CreatorVisuals {
     [states],
   );
 
-  return { stateOf, open };
+  const imageOf = useCallback((visualId: string) => {
+    const state = held.current.get(visualId);
+    return state?.kind === "ready" ? state.image : null;
+  }, []);
+
+  return { stateOf, open, imageOf };
 }

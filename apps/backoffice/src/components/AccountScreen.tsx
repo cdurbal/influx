@@ -16,6 +16,9 @@
 // « Retirer » opens the withdrawal (one panel at a time); « Créer un brouillon de campagne » and « Créer un
 // brouillon » the draft inside « Campagnes ». A deleted account offers none of them (E06-Q10). « Annuler » gives the
 // focus back to the button that opened the panel.
+// RUK-03b (E06-Q05, EC-RUK-03-1; modele-archi.md §3, modele-secu.md S4): « Voir le profil anonyme » opens, in a new tab,
+// the layer A the record was served, with the pictures of the visuals it has drawn; the link stands only while the
+// view is served, and the record answers its tab without a read.
 import { useRef, useState } from "react";
 import { messages } from "@/messages/fr";
 import { hasOpeningTarget } from "./account-opening-view";
@@ -42,6 +45,7 @@ import {
   CreatorProfileSection,
 } from "./AccountCreatorBlocks";
 import { aliasLineOf, creatorTitleOf } from "./account-creator-view";
+import { anonymousProfileHref } from "./account-anonymous-view";
 import { AccountRareGestures } from "./AccountRareGestures";
 import { AccountPropertiesGroup, AccountSyncGroup } from "./AccountSide";
 import { AccountTodo } from "./AccountTodo";
@@ -60,6 +64,7 @@ import { RecordLayout } from "./ui/RecordLayout";
 import { RoleBadge } from "./ui/RoleBadge";
 import { Skeleton } from "./ui/Skeleton";
 import { StatusBadge } from "./ui/StatusBadge";
+import { useAnonymousProfileSource } from "./use-anonymous-profile";
 import { usePublicPageSource } from "./use-brand-preview";
 import { useAccountRecord } from "./use-account-record";
 import { useCreatorVisuals } from "./use-creator-visuals";
@@ -90,6 +95,11 @@ export function AccountScreen({ id }: { id: string }) {
     id,
     detail?.brand?.publicView ?? null,
     read.logo?.blob ?? null,
+  );
+  useAnonymousProfileSource(
+    id,
+    detail?.creator?.anonymousView ?? null,
+    visuals.imageOf,
   );
 
   if (read.record.kind === "loading") {
@@ -135,6 +145,8 @@ export function AccountScreen({ id }: { id: string }) {
     !readOnly &&
     hasOpeningTarget(read.openings?.kind === "ok" ? read.openings.data : null);
   const drafting = brand && !readOnly;
+  const publicPage = brand && detail.brand?.publicView != null;
+  const anonymousProfile = !brand && detail.creator?.anonymousView != null;
 
   function openPanel(next: BadgePanel, opener: HTMLElement) {
     panelOpener.current = opener;
@@ -201,9 +213,7 @@ export function AccountScreen({ id }: { id: string }) {
             </>
           ),
           actions:
-            launchable ||
-            drafting ||
-            (brand && detail.brand?.publicView != null) ? (
+            launchable || drafting || publicPage || anonymousProfile ? (
               <>
                 {launchable ? (
                   <Button
@@ -229,7 +239,7 @@ export function AccountScreen({ id }: { id: string }) {
                     {t.draft.open}
                   </Button>
                 ) : null}
-                {brand && detail.brand?.publicView != null ? (
+                {publicPage ? (
                   <ActionLink
                     variant="go"
                     dense
@@ -237,6 +247,16 @@ export function AccountScreen({ id }: { id: string }) {
                     external={t.newTab}
                   >
                     {t.publicPage}
+                  </ActionLink>
+                ) : null}
+                {anonymousProfile ? (
+                  <ActionLink
+                    variant="go"
+                    dense
+                    href={anonymousProfileHref(account.id)}
+                    external={t.newTab}
+                  >
+                    {messages.anonymousProfile.link}
                   </ActionLink>
                 ) : null}
               </>

@@ -7,10 +7,17 @@
 // holds what a creator would read and the picture of the logo, never the contact person, the identified view, an
 // internal block, a review token, a reason, a comment nor the typed work: a message with any other key, for another
 // object or whose view fails its schema is refused. Nothing is stored on either side; the channel closes with them.
+// RUK-03b (E06-Q05, EC-RUK-03-1; modele-archi.md §3, modele-secu.md S4): the anonymous profile of a creator, answered
+// by the record of its account with the layer A it was served (`creator.anonymousView`) and the pictures of the
+// visuals that view names and the record already drew at the agent's gesture, never one read for the channel.
 import {
   campaignBrandViewSchema,
   type CampaignBrandView,
 } from "@influx/contracts/campaign-creator-view";
+import {
+  creatorProjectionBeforeSchema,
+  type CreatorProjectionBefore,
+} from "@influx/contracts/creator-projection";
 
 /** One sort of preview: its channel, the key that names its object, the keys of its answer, its parser. */
 type PreviewSort<Answer> = {
@@ -26,11 +33,14 @@ function recordOf(data: unknown): Record<string, unknown> | null {
     : null;
 }
 
+/** A picture the screen already holds. */
+function isImage(image: unknown): image is Blob {
+  return image instanceof Blob && image.type.startsWith("image/");
+}
+
 /** A picture of an image the screen already holds, or none. */
 function isLogo(logo: unknown): logo is Blob | null {
-  return (
-    logo === null || (logo instanceof Blob && logo.type.startsWith("image/"))
-  );
+  return logo === null || isImage(logo);
 }
 
 function isRequest<Answer>(
@@ -209,4 +219,86 @@ export function requestPublicPage(
   onAnswer: (answer: PublicPageAnswer) => void,
 ): () => void {
   return request(PUBLIC_PAGE, accountId, onAnswer);
+}
+
+// --- RUK-03b: the anonymous profile of a creator, from the record of its account (E06-Q05) -----------------------
+
+/** The picture of a visual the anonymous view names, drawn by the record at the agent's gesture. */
+export type AnonymousProfileVisual = { id: string; image: Blob };
+
+export type AnonymousProfileAnswer = {
+  kind: "answer";
+  accountId: string;
+  /** The layer A of the published profile, as the record was served it (`creator.anonymousView`). */
+  preview: CreatorProjectionBefore;
+  /** The pictures the record holds of the visuals of `preview`, each once; the others are drawn as not loaded. */
+  visuals: AnonymousProfileVisual[];
+};
+
+/** The held pictures, each of a visual the view names, once, with these keys alone; null for anything else. */
+function heldVisualsOf(
+  visuals: unknown,
+  named: ReadonlySet<string>,
+): AnonymousProfileVisual[] | null {
+  if (!Array.isArray(visuals)) {
+    return null;
+  }
+  const held: AnonymousProfileVisual[] = [];
+  for (const candidate of visuals as unknown[]) {
+    const visual = recordOf(candidate);
+    if (
+      visual === null ||
+      Object.keys(visual).sort().join() !== "id,image" ||
+      typeof visual.id !== "string" ||
+      !named.has(visual.id) ||
+      held.some((other) => other.id === visual.id) ||
+      !isImage(visual.image)
+    ) {
+      return null;
+    }
+    held.push({ id: visual.id, image: visual.image });
+  }
+  return held;
+}
+
+const ANONYMOUS_PROFILE: PreviewSort<AnonymousProfileAnswer> = {
+  name: "influx-bo-creator-anonymous-profile",
+  idKey: "accountId",
+  answerKeys: "accountId,kind,preview,visuals",
+  parse: (message) => {
+    const { accountId } = message;
+    const preview = creatorProjectionBeforeSchema.safeParse(message.preview);
+    if (!preview.success || typeof accountId !== "string") {
+      return null;
+    }
+    const visuals = heldVisualsOf(
+      message.visuals,
+      new Set(preview.data.visuals.map((visual) => visual.id)),
+    );
+    return visuals === null
+      ? null
+      : { kind: "answer", accountId, preview: preview.data, visuals };
+  },
+};
+
+/** The answer for this account, checked as a whole; null for anything else. */
+export function anonymousProfileAnswerOf(
+  data: unknown,
+  accountId: string,
+): AnonymousProfileAnswer | null {
+  return answerOf(ANONYMOUS_PROFILE, data, accountId);
+}
+
+export function serveAnonymousProfile(
+  accountId: string,
+  read: () => AnonymousProfileAnswer | null,
+): () => void {
+  return serve(ANONYMOUS_PROFILE, accountId, read);
+}
+
+export function requestAnonymousProfile(
+  accountId: string,
+  onAnswer: (answer: AnonymousProfileAnswer) => void,
+): () => void {
+  return request(ANONYMOUS_PROFILE, accountId, onAnswer);
 }

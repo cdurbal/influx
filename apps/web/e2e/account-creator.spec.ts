@@ -11,6 +11,9 @@
 // Replaced assertions: the heading « Tarifs » becomes the fact « Tarifs » of « Profil » (E06.2-S06), the line
 // « 2 visuels déposés · 1 en attente de modération » the count of « Portfolio » (E06.2-S09), and the link « Voir ces
 // visuels dans la file de modération » the link « Voir les {n} visuels » to the same queue (E06.2-S10).
+// RUK-03b (E06-Q05, EC-RUK-03-1; modele-secu.md S3, S4): « Voir le profil anonyme » opens the layer A in a tab of its
+// own, fed by the record that stays open: the visual the agent drew is drawn; the tab reads neither the record nor a
+// visual (zero logged read), and shows no legal name, handle nor exact figure.
 import { messages as bo } from "../../backoffice/src/messages/fr";
 import { seedMember } from "./support/account";
 import { expectNoAxeViolation } from "./support/axe";
@@ -29,6 +32,7 @@ test.afterAll(async () => {
 });
 
 const C = bo.accountCreator;
+const A = bo.anonymousProfile;
 const VISUAL_READ =
   /\/api\/v1\/bo\/creators\/[0-9a-f-]{36}\/visuals\/[0-9a-f-]{36}\?context=account_record$/;
 
@@ -57,9 +61,17 @@ test("E06.2-T01 T02 T05 RUK-T4: an agent opens the record of a creator, reads th
   });
 
   const visualReads: string[] = [];
-  page.on("request", (request) => {
+  const recordReads: string[] = [];
+  page.context().on("request", (request) => {
     if (VISUAL_READ.test(request.url())) {
       visualReads.push(request.url());
+    }
+    const url = new URL(request.url());
+    if (
+      request.method() === "GET" &&
+      url.pathname === `/api/v1/bo/accounts/${accountId}`
+    ) {
+      recordReads.push(url.search);
     }
   });
   await page.goto(`${BACKOFFICE_ORIGIN}/inscrits/${accountId}`);
@@ -134,4 +146,43 @@ test("E06.2-T01 T02 T05 RUK-T4: an agent opens the record of a creator, reads th
   ).toHaveCount(1);
   await expect(gestures).toHaveCount(0);
   expect(visualReads).toHaveLength(1);
+
+  // RUK-03b: the anonymous profile, in a tab of its own, answered by the record without a read
+  const link = page.getByRole("link", { name: new RegExp(A.link) });
+  const address = `/inscrits/${accountId}?apercu=profil-anonyme`;
+  await expect(link).toHaveAttribute("href", address);
+  await expect(link).toHaveAttribute("target", "_blank");
+  const tab = await page.context().newPage();
+  const tabCalls: string[] = [];
+  tab.on("request", (request) => {
+    const url = new URL(request.url());
+    if (url.pathname.startsWith("/api/")) {
+      tabCalls.push(url.pathname);
+    }
+  });
+  await tab.goto(`${BACKOFFICE_ORIGIN}${address}`);
+  await expect(tab.getByText(A.bannerTitle)).toBeVisible();
+  await expect(tab.getByRole("heading", { level: 1 })).toHaveText(/^Profil /);
+  await expect(
+    tab.getByRole("heading", { level: 2, name: A.sections.networks }),
+  ).toBeVisible();
+  const frames = tab.getByRole("list", { name: A.visualsLabel });
+  await expect(
+    frames.locator('[data-anonymous-visual="held"] img'),
+  ).toHaveCount(1);
+  const body = tab.locator('[data-anonymous-profile="ready"]');
+  await expect(body).not.toContainText("Vandamme");
+  await expect(body).not.toContainText("@");
+  await expect(body).not.toContainText(/48\s210/);
+  await expectNoAxeViolation(tab, "anonymous profile of a creator, 1 440", {
+    wcag22: true,
+  });
+  await tab.close();
+  expect(visualReads).toHaveLength(1);
+  expect(recordReads).toEqual([""]);
+  expect(
+    tabCalls.filter(
+      (path) => !/^\/api\/v1\/bo\/(me|queues\/overview)$/.test(path),
+    ),
+  ).toEqual([]);
 });
