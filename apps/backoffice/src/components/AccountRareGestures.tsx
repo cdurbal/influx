@@ -66,7 +66,7 @@ const OVERLINE_CLASSES =
 /** `.xs.c2`: the help of a gesture; `.xs`: a sentence of fact. */
 const HELP_CLASSES = "text-xs text-text-secondary";
 const FACT_CLASSES = "text-xs text-text-primary";
-const SUBTITLE_CLASSES = "text-xs font-semibold text-text-primary";
+const SUBTITLE_CLASSES = "font-display text-xs font-semibold text-text-primary";
 
 function CorrectionFold({
   detail,
