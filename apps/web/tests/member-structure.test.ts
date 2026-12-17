@@ -335,7 +335,9 @@ describe("RUE-T3: C50 AuthLayout", () => {
 
   it("is a page apart: the brand and the language in a header, one main, no heading and no navigation", () => {
     const markup = draw({ langSwitch });
-    expect(markup).toMatch(/<header[^>]*><a href="\/fr"[^>]*>INFLUXX<\/a>/);
+    expect(markup).toMatch(
+      /<header[^>]*><a href="\/fr"[^>]*><img[^>]*alt="INFLUXX"/,
+    );
     expect(markup.match(/<main[ >]/g)).toHaveLength(1);
     expect(markup).toContain('<main id="main"');
     expect(headings(markup)).toEqual([]);

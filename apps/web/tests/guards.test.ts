@@ -952,6 +952,14 @@ const CREDITED_PHOTOS = [...CREDITS.matchAll(/^\|\s*(img-[\w-]+\.jpg)\s*\|/gm)]
   .sort();
 const BRAND_ASSET_MANIFEST: readonly string[] = [
   ...CREDITED_PHOTOS,
+  "public/brand/influxx-logo-dark.png",
+  "public/brand/influxx-logo-light.png",
+  "public/favicon-96x96.png",
+  "public/web-app-manifest-192x192.png",
+  "public/web-app-manifest-512x512.png",
+  "src/app/apple-icon.png",
+  "src/app/favicon.ico",
+  "src/app/icon.svg",
   "src/components/ui/camera.png",
 ];
 

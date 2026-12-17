@@ -1,6 +1,7 @@
 import type { ComponentType, ReactNode, Ref } from "react";
 import { messages } from "@/messages/fr";
 import { AUTH_HEAD_CLASSES, BRAND_CLASSES, HELP_CLASSES } from "./auth-classes";
+import { BrandLogo } from "./BrandLogo";
 import {
   EMPTY_STATE_BODY_CLASSES,
   EMPTY_STATE_ICON_CLASSES,
@@ -23,7 +24,13 @@ type AuthHeaderProps = {
 export function AuthHeader({ title, titleRef, step }: AuthHeaderProps) {
   return (
     <header className={AUTH_HEAD_CLASSES}>
-      <p className={BRAND_CLASSES}>{messages.brand}</p>
+      <p className={BRAND_CLASSES}>
+        <BrandLogo
+          label={messages.brand}
+          priority
+          className="h-6 w-auto object-contain"
+        />
+      </p>
       {step === undefined ? null : <p className={HELP_CLASSES}>{step}</p>}
       <h1 ref={titleRef} tabIndex={-1} className={SECTION_PAGE_TITLE_CLASSES}>
         {title}
@@ -56,7 +63,13 @@ export function AuthState({
   return (
     <>
       <header className={AUTH_HEAD_CLASSES}>
-        <p className={BRAND_CLASSES}>{messages.brand}</p>
+        <p className={BRAND_CLASSES}>
+          <BrandLogo
+            label={messages.brand}
+            priority
+            className="h-6 w-auto object-contain"
+          />
+        </p>
       </header>
       <div className={emptyStateClasses("error")}>
         <Icon aria-hidden="true" className={EMPTY_STATE_ICON_CLASSES} />

@@ -1,5 +1,6 @@
 import type { PublicDocument } from "@influx/contracts/terms";
 import { getLocale, getTranslations } from "next-intl/server";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { BUTTON_BASE_CLASSES, VARIANT_CLASSES } from "@/components/ui/Button";
 import { cn } from "@/components/ui/class-names";
 import { FileCheckIcon, LockIcon } from "@/components/ui/icons";
@@ -34,8 +35,8 @@ export async function SiteFooter() {
       <div className="mx-auto flex max-w-(--container-max) flex-col gap-8 px-page-gutter py-section-block">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-12 lg:gap-grid-gap">
           <div className="flex flex-col gap-3 lg:col-span-5">
-            <p className="text-heading-3 font-extrabold tracking-display text-text-primary">
-              {t("common.brandName")}
+            <p className="flex items-center">
+              <BrandLogo label={t("common.brandName")} />
             </p>
             <p className="max-w-(--measure-text) text-md text-text-secondary">
               {t("footer.tagline")}

@@ -45,6 +45,7 @@ import {
 } from "@/components/auth/auth-classes";
 import { readMe, signOut as closeSession } from "@/components/auth/member-auth";
 import type { RelayResult } from "@influx/web-platform/relay-client";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { cn } from "@/components/ui/class-names";
 import { LogOutIcon } from "@/components/ui/icons";
 import type { Messages } from "@/i18n/messages";
@@ -455,14 +456,14 @@ function Frame({
         <header className={HEADER_CLASSES}>
           {me === null ? (
             <Link href="/" className={BRAND_LINK_CLASSES}>
-              {tAuth("brand")}
+              <BrandLogo label={tAuth("brand")} priority size="sm" />
             </Link>
           ) : (
             <Link
               href={memberPageHref(homePageOf(me.role), locale)}
               className={BRAND_LINK_CLASSES}
             >
-              {tAuth("brand")}
+              <BrandLogo label={tAuth("brand")} priority size="sm" />
             </Link>
           )}
           {me === null ? null : (
