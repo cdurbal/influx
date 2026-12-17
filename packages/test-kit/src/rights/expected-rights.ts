@@ -8429,19 +8429,37 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   "influx_agent|table|social.connection_history|SELECT",
   "influx_social_definer|column|identity.accounts.id|SELECT",
   "influx_social_definer|column|identity.accounts.status|SELECT",
-  ...[
-    "account_id",
-    "external_account_id",
-    "granted_scopes",
-    "id",
-    "network_code",
-    "social_account_id",
-    "status",
-  ].map(
-    (column) =>
-      `influx_social_definer|column|social.connections.${column}|SELECT`,
-  ),
+  // 0355 (SAB-01, DG-5): 13 SECURITY DEFINER OAuth/worker doors, audit.append, reference URL guard,
+  // creator profile/line writes, and full social.* access for influx_social_definer.
+  // ZERO right for influx_advertiser; ZERO table/sequence right for influx_worker.
+  "influx_social_definer|schema|audit|USAGE",
+  "influx_social_definer|schema|profiles|USAGE",
+  "influx_social_definer|schema|reference|USAGE",
+  "influx_social_definer|function|audit.append(text,text,uuid,jsonb)|EXECUTE",
+  "influx_social_definer|column|identity.account_roles.account_id|SELECT",
+  "influx_social_definer|column|identity.account_roles.role|SELECT",
+  "influx_social_definer|column|reference.networks.code|SELECT",
+  "influx_social_definer|column|reference.network_url_hosts.host|SELECT",
+  "influx_social_definer|column|reference.network_url_hosts.network_code|SELECT",
+  "influx_social_definer|column|profiles.creator_public_profiles.account_id|SELECT",
+  "influx_social_definer|column|profiles.creator_public_profiles.status|SELECT",
+  "influx_social_definer|column|profiles.creator_social_accounts.account_id|INSERT,SELECT",
+  "influx_social_definer|column|profiles.creator_social_accounts.handle|INSERT,SELECT,UPDATE",
+  "influx_social_definer|column|profiles.creator_social_accounts.id|SELECT",
+  "influx_social_definer|column|profiles.creator_social_accounts.is_primary|INSERT,SELECT",
+  "influx_social_definer|column|profiles.creator_social_accounts.network_code|INSERT,SELECT",
+  "influx_social_definer|column|profiles.creator_social_accounts.profile_url|INSERT,SELECT,UPDATE",
+  "influx_social_definer|table|social.providers|SELECT",
+  "influx_social_definer|table|social.oauth_states|DELETE,INSERT,SELECT,UPDATE",
+  "influx_social_definer|table|social.connections|INSERT,SELECT,UPDATE",
+  "influx_social_definer|table|social.connection_history|INSERT,SELECT",
   "influx_social_definer|table|social.oauth_tokens|DELETE,INSERT,SELECT,UPDATE",
+  "influx_social_definer|table|social.sync_jobs|INSERT,SELECT,UPDATE",
+  "influx_social_definer|table|social.quota_usage_buckets|INSERT,SELECT,UPDATE",
+  "influx_social_definer|table|social.account_snapshots|DELETE,INSERT,SELECT,UPDATE",
+  "influx_social_definer|table|social.content_items|DELETE,INSERT,SELECT,UPDATE",
+  "influx_social_definer|table|social.content_metric_snapshots|DELETE,INSERT,SELECT",
+  "influx_social_definer|table|social.audience_demographics_snapshots|DELETE,INSERT,SELECT",
   "influx_social_definer|function|influx.current_account_id()|EXECUTE",
   "influx_social_definer|function|influx.current_account_role()|EXECUTE",
   "influx_social_definer|function|social.read_for_sync(uuid)|EXECUTE",
@@ -8449,6 +8467,29 @@ export const EXPECTED_PRIVILEGES: readonly string[] = [
   "influx_creator|function|social.upsert_tokens(uuid,smallint,bytea,bytea,bytea,timestamp with time zone,bytea,bytea,bytea,timestamp with time zone,text[])|EXECUTE",
   "influx_social_definer|function|social.wipe_tokens(uuid)|EXECUTE",
   "influx_creator|function|social.wipe_tokens(uuid)|EXECUTE",
+  ...[
+    "social.create_oauth_state(bytea,bytea,text,uuid,text[],text,smallint,bytea,bytea,bytea,integer)",
+    "social.consume_oauth_state(bytea,bytea,text)",
+    "social.complete_oauth_connection(text,uuid,text,text,text,text,text,text,text[])",
+    "social.disconnect_own_connection(uuid,text)",
+    "social.enqueue_own_on_demand_sync(uuid,integer)",
+  ].flatMap((door) => [
+    `influx_social_definer|function|${door}|EXECUTE`,
+    `influx_creator|function|${door}|EXECUTE`,
+  ]),
+  ...[
+    "social.recover_stale_sync_jobs(integer)",
+    "social.schedule_due_periodic_syncs(integer)",
+    "social.claim_sync_jobs(text,integer,jsonb)",
+    "social.record_quota_usage(text,text,integer,integer,timestamp with time zone)",
+    "social.complete_sync_job(bigint,text,text,integer,text,integer,boolean,jsonb,text)",
+    "social.persist_sync_snapshots(uuid,timestamp with time zone,jsonb,jsonb,jsonb)",
+    "social.purge_expired_retention(uuid,integer)",
+    "social.purge_expired_oauth_states(integer,integer)",
+  ].flatMap((door) => [
+    `influx_social_definer|function|${door}|EXECUTE`,
+    `influx_worker|function|${door}|EXECUTE`,
+  ]),
   // 0354 (SAA-02, DG-5): E-7/E-9 worker token vault grants and internal/creator reads on the six
   // sync and snapshot tables. ZERO right for influx_advertiser; ZERO table right for influx_worker.
   "influx_worker|schema|social|USAGE",
@@ -9150,4 +9191,23 @@ export const SECURITY_DEFINER_FUNCTIONS: Readonly<Record<string, string>> = {
   "social.upsert_tokens(uuid,smallint,bytea,bytea,bytea,timestamp with time zone,bytea,bytea,bytea,timestamp with time zone,text[])":
     "influx_social_definer",
   "social.wipe_tokens(uuid)": "influx_social_definer",
+  // 0355 (SAB-01, DG-5): OAuth PKCE/connection creator doors and worker E-7/E-9 doors
+  "social.create_oauth_state(bytea,bytea,text,uuid,text[],text,smallint,bytea,bytea,bytea,integer)":
+    "influx_social_definer",
+  "social.consume_oauth_state(bytea,bytea,text)": "influx_social_definer",
+  "social.complete_oauth_connection(text,uuid,text,text,text,text,text,text,text[])":
+    "influx_social_definer",
+  "social.disconnect_own_connection(uuid,text)": "influx_social_definer",
+  "social.enqueue_own_on_demand_sync(uuid,integer)": "influx_social_definer",
+  "social.recover_stale_sync_jobs(integer)": "influx_social_definer",
+  "social.schedule_due_periodic_syncs(integer)": "influx_social_definer",
+  "social.claim_sync_jobs(text,integer,jsonb)": "influx_social_definer",
+  "social.record_quota_usage(text,text,integer,integer,timestamp with time zone)":
+    "influx_social_definer",
+  "social.complete_sync_job(bigint,text,text,integer,text,integer,boolean,jsonb,text)":
+    "influx_social_definer",
+  "social.persist_sync_snapshots(uuid,timestamp with time zone,jsonb,jsonb,jsonb)":
+    "influx_social_definer",
+  "social.purge_expired_retention(uuid,integer)": "influx_social_definer",
+  "social.purge_expired_oauth_states(integer,integer)": "influx_social_definer",
 };

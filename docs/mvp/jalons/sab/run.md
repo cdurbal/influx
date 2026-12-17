@@ -2,7 +2,7 @@
 
 | # | Fichier | Type | Modèle | Agent | État | Note |
 |---|---|---|---|---|---|---|
-| 01 | 01.md | commit | pro-deep | expert-database | à faire | Migration `0355` (13 portes `SECURITY DEFINER` `influx_social_definer`, 7 codes `audit.event_types`) + `expected-rights.ts` (I-4) |
+| 01 | 01.md | commit | pro-deep | expert-database | fait | 0355 (13 portes SECURITY DEFINER, 7 audit.event_types), expected-rights (I-4), T2.7/T8, social-schema +8 (25); Option A DB CI |
 | 02 | 02.md | commit | pro | dev-react-node | à faire | Contrats par capacités, taxonomie `ProviderError`, `boundedFetch` (10 s/1 MiB anti-SSRF) et `SocialProviderRegistry` (circuit breaker 5/60 s) |
 | 03 | 03.md | commit | pro-deep | dev-react-node | à faire | 5e cookie `__Host-influx-social-oauth` (`SameSite=Lax`, 10 min), codec HMAC `auth-tokens.ts` et dépôt PKCE S256 `oauth-state.ts` |
 | 04 | 04.md | commit | pro-deep | dev-react-node | à faire | Routes `POST .../oauth/start` & `complete` (3 étapes hors tx HTTP, anti-usurpation `RG-SA08` + révocation + audit `AL71`) |

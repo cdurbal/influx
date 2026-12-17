@@ -10,7 +10,7 @@ import {
   type DataSet,
   type ProbeResult,
 } from "@influx/test-kit/db";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import type postgres from "postgres";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -27,6 +27,11 @@ const UNIQUE_VIOLATION = "23505";
 const CHECK_VIOLATION = "23514";
 const INVALID_PARAMETER = "22023";
 const NO_DATA_FOUND = "P0002";
+const NOT_IN_PREREQUISITE_STATE = "55000";
+
+function sha256Bytes(value: string): Buffer {
+  return createHash("sha256").update(value, "utf8").digest();
+}
 
 const VALID_IV_HEX = "000000000000000000000001";
 const VALID_TAG_HEX = "00000000000000000000000000000001";
@@ -1381,6 +1386,1132 @@ describe("0353 + 0354: social core schema, vault, queue, snapshots and RLS", () 
           code: INSUFFICIENT_PRIVILEGE,
         });
       }
+    });
+  });
+
+  it("SA-DB-18 (0355): registers the 7 audit.event_types, 13 SECURITY DEFINER doors (influx_social_definer, empty search_path, zero dynamic SQL), and refuses cross-role execution", async () => {
+    await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      const eventTypes = await tx<
+        {
+          code: string;
+          domain: string;
+          subject_type: string;
+          export_class: string;
+        }[]
+      >`
+        select code, domain, subject_type, export_class::text
+          from audit.event_types
+         where code in (
+           'social.duplicate_claim_blocked',
+           'social.connection_created',
+           'social.connection_reconnected',
+           'social.connection_disconnected',
+           'social.on_demand_sync_requested',
+           'social.external_unavailable',
+           'social.retention_purged'
+         )
+         order by code`;
+      expect(eventTypes).toEqual([
+        {
+          code: "social.connection_created",
+          domain: "social",
+          subject_type: "social_connection",
+          export_class: "exported",
+        },
+        {
+          code: "social.connection_disconnected",
+          domain: "social",
+          subject_type: "social_connection",
+          export_class: "exported",
+        },
+        {
+          code: "social.connection_reconnected",
+          domain: "social",
+          subject_type: "social_connection",
+          export_class: "exported",
+        },
+        {
+          code: "social.duplicate_claim_blocked",
+          domain: "social",
+          subject_type: "social_connection",
+          export_class: "excluded_security",
+        },
+        {
+          code: "social.external_unavailable",
+          domain: "social",
+          subject_type: "social_connection",
+          export_class: "exported",
+        },
+        {
+          code: "social.on_demand_sync_requested",
+          domain: "social",
+          subject_type: "social_connection",
+          export_class: "exported",
+        },
+        {
+          code: "social.retention_purged",
+          domain: "social",
+          subject_type: "social_connection",
+          export_class: "exported",
+        },
+      ]);
+
+      const creatorA = memberContext("creator", "a");
+      const advA = memberContext("advertiser", "a");
+      const refusedCalls: readonly (() => Promise<ProbeResult>)[] = [
+        () =>
+          actAsMember(tx, "influx_advertiser", advA, () =>
+            probe(
+              tx,
+              "select * from social.consume_oauth_state($1::bytea, $2::bytea, 'youtube')",
+              [sha256Bytes("s"), sha256Bytes("n")],
+            ),
+          ),
+        () =>
+          actAsMember(tx, "influx_creator", creatorA, () =>
+            probe(
+              tx,
+              "select * from social.claim_sync_jobs('w1', 5, '{}'::jsonb)",
+            ),
+          ),
+        () =>
+          actAs(tx, "worker", () =>
+            probe(
+              tx,
+              "select * from social.disconnect_own_connection($1::uuid, 'user_disconnect')",
+              [SOCIAL_CONNECTION_IDS.a],
+            ),
+          ),
+        () =>
+          actAs(tx, "auth", () =>
+            probe(tx, "select * from social.recover_stale_sync_jobs(600)"),
+          ),
+        () =>
+          actAs(tx, "privacy", () =>
+            probe(tx, "select social.purge_expired_oauth_states(3600, 100)"),
+          ),
+      ];
+      for (const callRefused of refusedCalls) {
+        expect(await callRefused()).toEqual({
+          outcome: "error",
+          code: INSUFFICIENT_PRIVILEGE,
+        });
+      }
+    });
+  });
+
+  it("SA-DB-19 (0355): social.create_oauth_state & consume_oauth_state enforce ownership, kill-switch, suspended profile, single-use consumption, and nonce/creator binding", async () => {
+    const creatorA = memberContext("creator", "a");
+    const creatorB = memberContext("creator", "b");
+
+    await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      const stateHash = sha256Bytes(`state:${randomUUID()}`);
+      const nonceHash = sha256Bytes(`nonce:${randomUUID()}`);
+      const lineYtA = await createTempSocialLine(
+        tx,
+        creatorA.accountId,
+        "youtube",
+        "yt_sa19_a",
+      );
+
+      // Other creator's social_account_id fails with P0002 (404, T14).
+      const foreignLine = await actAsMember(
+        tx,
+        "influx_creator",
+        creatorA,
+        () =>
+          probe(
+            tx,
+            `select * from social.create_oauth_state(
+             $1::bytea, $2::bytea, 'youtube', $3::uuid,
+             array['https://www.googleapis.com/auth/youtube.readonly']::text[],
+             'networks_hub', 1::smallint,
+             pg_catalog.decode($4, 'hex'), pg_catalog.decode($5, 'hex'), pg_catalog.decode($6, 'hex'),
+             600
+           )`,
+            [
+              stateHash,
+              nonceHash,
+              CREATOR_SOCIAL_ACCOUNT_IDS.b,
+              VALID_IV_HEX,
+              VALID_CIPHERTEXT_HEX,
+              VALID_TAG_HEX,
+            ],
+          ),
+      );
+      expect(foreignLine).toEqual({ outcome: "error", code: NO_DATA_FOUND });
+
+      // Disabled provider fails with 55000.
+      const disabledProvider = await actAsMember(
+        tx,
+        "influx_creator",
+        creatorA,
+        () =>
+          probe(
+            tx,
+            `select * from social.create_oauth_state(
+               $1::bytea, $2::bytea, 'instagram', null,
+               array['instagram_basic']::text[], 'networks_hub'
+             )`,
+            [stateHash, nonceHash],
+          ),
+      );
+      expect(disabledProvider).toEqual({
+        outcome: "error",
+        code: NOT_IN_PREREQUISITE_STATE,
+      });
+
+      const created = await actAsMember(
+        tx,
+        "influx_creator",
+        creatorA,
+        () =>
+          tx<{ expires_at: Date }[]>`
+          select expires_at
+            from social.create_oauth_state(
+              ${stateHash}::bytea,
+              ${nonceHash}::bytea,
+              'youtube',
+              ${lineYtA}::uuid,
+              array['https://www.googleapis.com/auth/youtube.readonly']::text[],
+              'profile_step3_network',
+              1::smallint,
+              pg_catalog.decode(${VALID_IV_HEX}, 'hex'),
+              pg_catalog.decode(${VALID_CIPHERTEXT_HEX}, 'hex'),
+              pg_catalog.decode(${VALID_TAG_HEX}, 'hex'),
+              600
+            )`,
+      );
+      expect(created).toHaveLength(1);
+
+      // Wrong creator or wrong nonce returns 0 rows without consuming state.
+      const crossCreator = await actAsMember(
+        tx,
+        "influx_creator",
+        creatorB,
+        () =>
+          tx`
+          select * from social.consume_oauth_state(${stateHash}::bytea, ${nonceHash}::bytea, 'youtube')`,
+      );
+      expect(crossCreator).toHaveLength(0);
+
+      const badNonce = await actAsMember(
+        tx,
+        "influx_creator",
+        creatorA,
+        () =>
+          tx`
+          select * from social.consume_oauth_state(${stateHash}::bytea, ${sha256Bytes("wrong")}::bytea, 'youtube')`,
+      );
+      expect(badNonce).toHaveLength(0);
+
+      // Valid consumption returns the state once, then replay returns 0 rows.
+      const consumed = await actAsMember(
+        tx,
+        "influx_creator",
+        creatorA,
+        () =>
+          tx<
+            {
+              account_id: string;
+              social_account_id: string;
+              network_code: string;
+              return_context: string;
+              pkce_key_version: number;
+            }[]
+          >`
+          select account_id::text, social_account_id::text, network_code, return_context, pkce_key_version
+            from social.consume_oauth_state(${stateHash}::bytea, ${nonceHash}::bytea, 'youtube')`,
+      );
+      expect(consumed).toEqual([
+        {
+          account_id: creatorA.accountId,
+          social_account_id: lineYtA,
+          network_code: "youtube",
+          return_context: "profile_step3_network",
+          pkce_key_version: 1,
+        },
+      ]);
+
+      const replay = await actAsMember(
+        tx,
+        "influx_creator",
+        creatorA,
+        () =>
+          tx`
+          select * from social.consume_oauth_state(${stateHash}::bytea, ${nonceHash}::bytea, 'youtube')`,
+      );
+      expect(replay).toHaveLength(0);
+
+      // Suspended creator profile cannot create state (55000).
+      await tx`
+        update profiles.creator_public_profiles
+           set status = 'suspended'
+         where account_id = ${creatorA.accountId}`;
+      const suspendedStart = await actAsMember(
+        tx,
+        "influx_creator",
+        creatorA,
+        () =>
+          probe(
+            tx,
+            `select * from social.create_oauth_state(
+               $1::bytea, $2::bytea, 'youtube', null,
+               array['https://www.googleapis.com/auth/youtube.readonly']::text[],
+               'networks_hub'
+             )`,
+            [sha256Bytes(`s2:${randomUUID()}`), nonceHash],
+          ),
+      );
+      expect(suspendedStart).toEqual({
+        outcome: "error",
+        code: NOT_IN_PREREQUISITE_STATE,
+      });
+    });
+  });
+
+  it("SA-DB-20 (0355 RG-SA09/SA20): complete_oauth_connection creates line + connection + initial_sync P10 + audit, syncs canonical handle/URL cleanly with 0217/0243 triggers, and blocks external_account_mismatch", async () => {
+    const creatorA = memberContext("creator", "a");
+
+    await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      const created = await actAsMember(
+        tx,
+        "influx_creator",
+        creatorA,
+        () =>
+          tx<
+            {
+              outcome: string;
+              connection_id: string;
+              social_account_id: string;
+              status: string;
+            }[]
+          >`
+          select outcome, connection_id::text, social_account_id::text, status
+            from social.complete_oauth_connection(
+              'youtube', null, 'UC_SA20_NEW_1', '@sa20new', 'SA20 Channel',
+              'https://www.youtube.com/@sa20new', 'standard', 'connected',
+              array['https://www.googleapis.com/auth/youtube.readonly']::text[]
+            )`,
+      );
+      const first = requireRow(created[0], "created connection");
+      expect(first.outcome).toBe("created");
+      expect(first.status).toBe("connected");
+
+      const [initialJob] = await tx<
+        { job_kind: string; priority: number; status: string }[]
+      >`
+        select job_kind, priority, status
+          from social.sync_jobs
+         where connection_id = ${first.connection_id}`;
+      expect(initialJob).toEqual({
+        job_kind: "initial_sync",
+        priority: 10,
+        status: "pending",
+      });
+
+      const [auditCreated] = await tx<
+        { event_type: string; payload: Record<string, unknown> }[]
+      >`
+        select event_type, payload
+          from audit.audit_events
+         where subject_type = 'social_connection'
+           and subject_id = ${first.connection_id}
+         order by seq desc
+         limit 1`;
+      expect(auditCreated?.event_type).toBe("social.connection_created");
+      expect(JSON.stringify(auditCreated?.payload)).not.toContain("@sa20new");
+
+      // Linking an existing line updates canonical handle/URL (RG-SA09) across 0217/0243 triggers.
+      const existingLine = await createTempSocialLine(
+        tx,
+        creatorA.accountId,
+        "youtube",
+        "@declared_old",
+      );
+      const linked = await actAsMember(
+        tx,
+        "influx_creator",
+        creatorA,
+        () =>
+          tx<
+            {
+              outcome: string;
+              connection_id: string;
+              social_account_id: string;
+            }[]
+          >`
+          select outcome, connection_id::text, social_account_id::text
+            from social.complete_oauth_connection(
+              'youtube', ${existingLine}::uuid, 'UC_SA20_EXISTING_2', '@canonical_new',
+              'Canonical Two', 'https://www.youtube.com/@canonical_new', 'brand_account',
+              'partial_scopes', array['https://www.googleapis.com/auth/youtube.readonly']::text[]
+            )`,
+      );
+      const linkedRow = requireRow(linked[0], "linked existing line");
+      expect(linkedRow.outcome).toBe("created");
+      expect(linkedRow.social_account_id).toBe(existingLine);
+
+      const [updatedLine] = await tx<{ handle: string; profile_url: string }[]>`
+        select handle, profile_url
+          from profiles.creator_social_accounts
+         where id = ${existingLine}`;
+      expect(updatedLine).toEqual({
+        handle: "@canonical_new",
+        profile_url: "https://www.youtube.com/@canonical_new",
+      });
+
+      // Mismatch when reconnecting that line with a different external_account_id.
+      const mismatch = await actAsMember(
+        tx,
+        "influx_creator",
+        creatorA,
+        () =>
+          tx<{ outcome: string; connection_id: string | null }[]>`
+          select outcome, connection_id::text
+            from social.complete_oauth_connection(
+              'youtube', ${existingLine}::uuid, 'UC_DIFFERENT_CHANNEL', '@other',
+              'Other', 'https://www.youtube.com/@other', 'standard', 'connected',
+              array['https://www.googleapis.com/auth/youtube.readonly']::text[]
+            )`,
+      );
+      expect(mismatch[0]).toEqual({
+        outcome: "external_account_mismatch",
+        connection_id: null,
+      });
+    });
+  });
+
+  it("SA-DB-21 (0355 RG-SA08/SA10): blocks cross-creator duplicate claim with AL71 audit (0 handle/URL C-2) and enforces 10 active connections cap", async () => {
+    const creatorA = memberContext("creator", "a");
+    const creatorB = memberContext("creator", "b");
+
+    await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      const [connA] = await actAsMember(
+        tx,
+        "influx_creator",
+        creatorA,
+        () =>
+          tx<{ outcome: string; connection_id: string }[]>`
+          select outcome, connection_id::text
+            from social.complete_oauth_connection(
+              'youtube', null, 'UC_SA21_CLAIMED', '@secret_handle_a', 'Channel A',
+              'https://www.youtube.com/@secret_handle_a', 'standard', 'connected',
+              array['https://www.googleapis.com/auth/youtube.readonly']::text[]
+            )`,
+      );
+      const claimA = requireRow(connA, "creator A connection");
+      expect(claimA.outcome).toBe("created");
+
+      const blockedB = await actAsMember(
+        tx,
+        "influx_creator",
+        creatorB,
+        () =>
+          tx<{ outcome: string; connection_id: string | null }[]>`
+          select outcome, connection_id::text
+            from social.complete_oauth_connection(
+              'youtube', null, 'UC_SA21_CLAIMED', '@attacker_handle_b', 'Attacker',
+              'https://www.youtube.com/@attacker_handle_b', 'standard', 'connected',
+              array['https://www.googleapis.com/auth/youtube.readonly']::text[]
+            )`,
+      );
+      expect(blockedB[0]).toEqual({
+        outcome: "duplicate_claim_blocked",
+        connection_id: null,
+      });
+
+      const [auditDup] = await tx<
+        {
+          event_type: string;
+          actor_account_id: string;
+          payload: Record<string, unknown>;
+        }[]
+      >`
+        select event_type, actor_account_id::text, payload
+          from audit.audit_events
+         where event_type = 'social.duplicate_claim_blocked'
+           and subject_id = ${claimA.connection_id}
+         order by seq desc
+         limit 1`;
+      expect(auditDup?.actor_account_id).toBe(creatorB.accountId);
+      expect(auditDup?.payload).toEqual({
+        alertCode: "AL71",
+        networkCode: "youtube",
+      });
+
+      // Fill creator A up to 10 active connections (1 already created above -> add 9 more).
+      for (let idx = 2; idx <= 10; idx += 1) {
+        const [res] = await actAsMember(
+          tx,
+          "influx_creator",
+          creatorA,
+          () =>
+            tx<{ outcome: string }[]>`
+            select outcome
+              from social.complete_oauth_connection(
+                'youtube', null, ${`UC_SA21_CAP_${idx}`}, ${`@sa21_cap_${idx}`},
+                ${`Cap ${idx}`}, ${`https://www.youtube.com/@sa21_cap_${idx}`},
+                'standard', 'connected',
+                array['https://www.googleapis.com/auth/youtube.readonly']::text[]
+              )`,
+        );
+        expect(res?.outcome).toBe("created");
+      }
+
+      // 11th active account hits connection_limit_reached.
+      const [eleventh] = await actAsMember(
+        tx,
+        "influx_creator",
+        creatorA,
+        () =>
+          tx<{ outcome: string }[]>`
+          select outcome
+            from social.complete_oauth_connection(
+              'youtube', null, 'UC_SA21_CAP_11', '@sa21_cap_11', 'Cap 11',
+              'https://www.youtube.com/@sa21_cap_11', 'standard', 'connected',
+              array['https://www.googleapis.com/auth/youtube.readonly']::text[]
+            )`,
+      );
+      expect(eleventh?.outcome).toBe("connection_limit_reached");
+
+      // Reconnecting an existing active slot still succeeds at 10/10.
+      const [reconnectAtCap] = await actAsMember(
+        tx,
+        "influx_creator",
+        creatorA,
+        () =>
+          tx<{ outcome: string }[]>`
+            select outcome
+              from social.complete_oauth_connection(
+                'youtube', null, 'UC_SA21_CLAIMED', '@secret_handle_a', 'Channel A',
+                'https://www.youtube.com/@secret_handle_a', 'standard', 'connected',
+                array['https://www.googleapis.com/auth/youtube.readonly']::text[]
+              )`,
+      );
+      expect(reconnectAtCap?.outcome).toBe("reconnected");
+    });
+  });
+
+  it("SA-DB-22 (0355 RG-SA15/SA20): disconnect_own_connection wipes tokens, keeps creator_social_accounts, queues P0 revocation_cleanup; enqueue_own_on_demand_sync enforces 6h cooldown and T14", async () => {
+    const creatorA = memberContext("creator", "a");
+    const creatorB = memberContext("creator", "b");
+
+    await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      const [connRow] = await actAsMember(
+        tx,
+        "influx_creator",
+        creatorA,
+        () =>
+          tx<{ connection_id: string; social_account_id: string }[]>`
+          select connection_id::text, social_account_id::text
+            from social.complete_oauth_connection(
+              'youtube', null, 'UC_SA22_CONN', '@sa22conn', 'SA22',
+              'https://www.youtube.com/@sa22conn', 'standard', 'connected',
+              array['https://www.googleapis.com/auth/youtube.readonly']::text[]
+            )`,
+      );
+      const conn = requireRow(connRow, "SA22 connection");
+
+      await actAsMember(
+        tx,
+        "influx_creator",
+        creatorA,
+        () =>
+          tx`
+          select social.upsert_tokens(
+            ${conn.connection_id}::uuid, 1::smallint,
+            pg_catalog.decode(${VALID_IV_HEX}, 'hex'),
+            pg_catalog.decode(${VALID_CIPHERTEXT_HEX}, 'hex'),
+            pg_catalog.decode(${VALID_TAG_HEX}, 'hex'),
+            '2027-01-01T00:00:00Z'::timestamptz,
+            null, null, null, null,
+            array['https://www.googleapis.com/auth/youtube.readonly']::text[]
+          )`,
+      );
+
+      // Creator B cannot enqueue on-demand sync or disconnect Creator A's connection (P0002 -> 404).
+      expect(
+        await actAsMember(tx, "influx_creator", creatorB, () =>
+          probe(
+            tx,
+            "select * from social.enqueue_own_on_demand_sync($1::uuid, 21600)",
+            [conn.connection_id],
+          ),
+        ),
+      ).toEqual({ outcome: "error", code: NO_DATA_FOUND });
+
+      expect(
+        await actAsMember(tx, "influx_creator", creatorB, () =>
+          probe(
+            tx,
+            "select * from social.disconnect_own_connection($1::uuid, 'user_disconnect')",
+            [conn.connection_id],
+          ),
+        ),
+      ).toEqual({ outcome: "error", code: NO_DATA_FOUND });
+
+      // First on-demand sync succeeds (P20); immediate repeat hits 6h cooldown.
+      const [firstSync] = await actAsMember(
+        tx,
+        "influx_creator",
+        creatorA,
+        () =>
+          tx<
+            { enqueued: boolean; status: string; retry_after_seconds: number }[]
+          >`
+          select enqueued, status, retry_after_seconds
+            from social.enqueue_own_on_demand_sync(${conn.connection_id}::uuid, 21600)`,
+      );
+      expect(firstSync).toEqual({
+        enqueued: true,
+        status: "pending",
+        retry_after_seconds: 0,
+      });
+
+      const [cooldown] = await actAsMember(
+        tx,
+        "influx_creator",
+        creatorA,
+        () =>
+          tx<
+            { enqueued: boolean; status: string; retry_after_seconds: number }[]
+          >`
+          select enqueued, status, retry_after_seconds
+            from social.enqueue_own_on_demand_sync(${conn.connection_id}::uuid, 21600)`,
+      );
+      expect(cooldown?.enqueued).toBe(false);
+      expect(cooldown?.status).toBe("rate_limited");
+      expect(cooldown?.retry_after_seconds).toBeGreaterThan(21500);
+
+      // Disconnect wipes tokens, cancels pending jobs, creates P0 revocation_cleanup, keeps social line.
+      const [disc] = await actAsMember(
+        tx,
+        "influx_creator",
+        creatorA,
+        () =>
+          tx<{ tokens_wiped: boolean; cleanup_job_id: string }[]>`
+          select tokens_wiped, cleanup_job_id::text
+            from social.disconnect_own_connection(${conn.connection_id}::uuid, 'user_disconnect')`,
+      );
+      expect(disc?.tokens_wiped).toBe(true);
+      expect(disc?.cleanup_job_id).toBeTruthy();
+
+      const [tokCount] = await tx<{ count: number }[]>`
+        select count(*)::int as count
+          from social.oauth_tokens
+         where connection_id = ${conn.connection_id}`;
+      expect(tokCount?.count).toBe(0);
+
+      const [keptLine] = await tx<{ count: number }[]>`
+        select count(*)::int as count
+          from profiles.creator_social_accounts
+         where id = ${conn.social_account_id}`;
+      expect(keptLine?.count).toBe(1);
+
+      const jobsAfterDisc = await tx<
+        { job_kind: string; priority: number; status: string }[]
+      >`
+        select job_kind, priority, status
+          from social.sync_jobs
+         where connection_id = ${conn.connection_id}
+         order by id`;
+      expect(jobsAfterDisc).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            job_kind: "initial_sync",
+            status: "cancelled",
+          }),
+          expect.objectContaining({
+            job_kind: "on_demand_sync",
+            status: "cancelled",
+          }),
+          expect.objectContaining({
+            job_kind: "revocation_cleanup",
+            priority: 0,
+            status: "pending",
+          }),
+        ]),
+      );
+
+      // On-demand sync on disconnected connection fails with 55000.
+      expect(
+        await actAsMember(tx, "influx_creator", creatorA, () =>
+          probe(
+            tx,
+            "select * from social.enqueue_own_on_demand_sync($1::uuid, 21600)",
+            [conn.connection_id],
+          ),
+        ),
+      ).toEqual({ outcome: "error", code: NOT_IN_PREREQUISITE_STATE });
+    });
+  });
+
+  it("SA-DB-23 (0355): worker schedule_due_periodic_syncs, recover_stale_sync_jobs, and claim_sync_jobs enforce 80 pct quota reserve, paused_until and kill-switch", async () => {
+    const creatorA = memberContext("creator", "a");
+
+    await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      const [c1] = await actAsMember(
+        tx,
+        "influx_creator",
+        creatorA,
+        () =>
+          tx<{ connection_id: string }[]>`
+          select connection_id::text
+            from social.complete_oauth_connection(
+              'youtube', null, 'UC_SA23_1', '@sa23_1', 'SA23 One',
+              'https://www.youtube.com/@sa23_1', 'standard', 'connected',
+              array['https://www.googleapis.com/auth/youtube.readonly']::text[]
+            )`,
+      );
+      const [c2] = await actAsMember(
+        tx,
+        "influx_creator",
+        creatorA,
+        () =>
+          tx<{ connection_id: string }[]>`
+          select connection_id::text
+            from social.complete_oauth_connection(
+              'youtube', null, 'UC_SA23_2', '@sa23_2', 'SA23 Two',
+              'https://www.youtube.com/@sa23_2', 'standard', 'connected',
+              array['https://www.googleapis.com/auth/youtube.readonly']::text[]
+            )`,
+      );
+      const conn1 = requireRow(c1, "conn1").connection_id;
+      const conn2 = requireRow(c2, "conn2").connection_id;
+
+      // Mark conn1 initial_sync succeeded so conn1 can schedule a due periodic_sync.
+      await tx`
+        update social.sync_jobs
+           set status = 'succeeded', finished_at = now()
+         where connection_id = ${conn1}`;
+      await tx`
+        update social.connections
+           set next_sync_at = now() - interval '5 minutes'
+         where id = ${conn1}`;
+
+      const scheduled = await actAs(
+        tx,
+        "worker",
+        () =>
+          tx<{ connection_id: string }[]>`
+          select connection_id::text from social.schedule_due_periodic_syncs(50)`,
+      );
+      expect(scheduled.some((row) => row.connection_id === conn1)).toBe(true);
+
+      // Bucket at 80 pct (8000 / 10000): claim initial_sync (conn2), defer periodic_sync (conn1).
+      const bucketKey = "2026-12-17-PT";
+      await actAs(
+        tx,
+        "worker",
+        () =>
+          tx`
+          select * from social.record_quota_usage('youtube', ${bucketKey}, 8000, 10000, null)`,
+      );
+
+      const claimed80 = await actAs(
+        tx,
+        "worker",
+        () =>
+          tx<{ connection_id: string; job_kind: string }[]>`
+          select connection_id::text, job_kind
+            from social.claim_sync_jobs('worker-a', 10, ${tx.json({ youtube: bucketKey })})`,
+      );
+      expect(
+        claimed80.some(
+          (j) => j.connection_id === conn2 && j.job_kind === "initial_sync",
+        ),
+      ).toBe(true);
+      expect(
+        claimed80.some(
+          (j) => j.connection_id === conn1 && j.job_kind === "periodic_sync",
+        ),
+      ).toBe(false);
+
+      // Stale job (> 10 min) on conn2 is recovered back to pending.
+      await tx`
+        update social.sync_jobs
+           set locked_at = now() - interval '15 minutes'
+         where connection_id = ${conn2} and status = 'processing'`;
+      const recovered = await actAs(
+        tx,
+        "worker",
+        () =>
+          tx<{ connection_id: string; written_status: string }[]>`
+          select connection_id::text, written_status
+            from social.recover_stale_sync_jobs(600)`,
+      );
+      expect(recovered).toContainEqual({
+        connection_id: conn2,
+        written_status: "pending",
+      });
+
+      // Paused bucket blocks initial_sync while allowing revocation_cleanup.
+      await actAs(
+        tx,
+        "worker",
+        () =>
+          tx`
+          select * from social.record_quota_usage(
+            'youtube', ${bucketKey}, 0, 10000, (now() + interval '1 hour')::timestamptz
+          )`,
+      );
+      await actAsMember(
+        tx,
+        "influx_creator",
+        creatorA,
+        () =>
+          tx`select * from social.disconnect_own_connection(${conn1}::uuid, 'user_disconnect')`,
+      );
+      const claimedPaused = await actAs(
+        tx,
+        "worker",
+        () =>
+          tx<{ connection_id: string; job_kind: string }[]>`
+          select connection_id::text, job_kind
+            from social.claim_sync_jobs('worker-a', 10, ${tx.json({ youtube: bucketKey })})`,
+      );
+      expect(
+        claimedPaused.some(
+          (j) => j.connection_id === conn2 && j.job_kind === "initial_sync",
+        ),
+      ).toBe(false);
+      expect(
+        claimedPaused.some(
+          (j) =>
+            j.connection_id === conn1 && j.job_kind === "revocation_cleanup",
+        ),
+      ).toBe(true);
+
+      // Kill-switch pauses non-cleanup jobs.
+      await tx`update social.providers set is_enabled = false where network_code = 'youtube'`;
+      await tx`
+        update social.quota_usage_buckets
+           set paused_until = null, units_used = 0
+         where network_code = 'youtube' and bucket_key = ${bucketKey}`;
+      const claimedDisabled = await actAs(
+        tx,
+        "worker",
+        () =>
+          tx<{ connection_id: string }[]>`
+          select connection_id::text
+            from social.claim_sync_jobs('worker-a', 10, ${tx.json({ youtube: bucketKey })})`,
+      );
+      expect(claimedDisabled.some((j) => j.connection_id === conn2)).toBe(
+        false,
+      );
+    });
+  });
+
+  it("SA-DB-24 (0355): worker record_quota_usage & complete_sync_job enforce worker lock fencing, 0-retry-cost 429, max_attempts promotion, and external_unavailable AL70 audit", async () => {
+    const creatorA = memberContext("creator", "a");
+
+    await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      const [c] = await actAsMember(
+        tx,
+        "influx_creator",
+        creatorA,
+        () =>
+          tx<{ connection_id: string }[]>`
+          select connection_id::text
+            from social.complete_oauth_connection(
+              'youtube', null, 'UC_SA24_1', '@sa24_1', 'SA24',
+              'https://www.youtube.com/@sa24_1', 'standard', 'connected',
+              array['https://www.googleapis.com/auth/youtube.readonly']::text[]
+            )`,
+      );
+      const connId = requireRow(c, "conn").connection_id;
+
+      const [quota] = await actAs(
+        tx,
+        "worker",
+        () =>
+          tx<{ units_used: number; is_reserved: boolean }[]>`
+          select units_used, is_reserved
+            from social.record_quota_usage('youtube', '2026-12-17-PT', 8000, 10000, null)`,
+      );
+      expect(quota).toEqual({ units_used: 8000, is_reserved: true });
+
+      const claimed = await actAs(
+        tx,
+        "worker",
+        () =>
+          tx<{ job_id: string; connection_id: string; attempts: number }[]>`
+          select job_id::text, connection_id::text, attempts
+            from social.claim_sync_jobs('worker-sa24', 10, '{"youtube":"2026-12-17-PT"}'::jsonb)`,
+      );
+      const job = requireRow(
+        claimed.find((r) => r.connection_id === connId),
+        "claimed initial_sync",
+      );
+      expect(job.attempts).toBe(1);
+
+      // Wrong worker fails fencing with 55000.
+      expect(
+        await actAs(tx, "worker", () =>
+          probe(
+            tx,
+            "select * from social.complete_sync_job($1::bigint, 'other-worker', 'succeeded')",
+            [job.job_id],
+          ),
+        ),
+      ).toEqual({ outcome: "error", code: NOT_IN_PREREQUISITE_STATE });
+
+      // 429 retry with p_consume_attempt = false restores attempts to 0.
+      const [quotaRetry] = await actAs(
+        tx,
+        "worker",
+        () =>
+          tx<{ written_status: string }[]>`
+          select written_status
+            from social.complete_sync_job(
+              ${job.job_id}::bigint, 'worker-sa24', 'retry', 1, 'rate_limited', 0, false
+            )`,
+      );
+      expect(quotaRetry?.written_status).toBe("pending");
+
+      const [attemptsAfter429] = await tx<{ attempts: number }[]>`
+        select attempts from social.sync_jobs where id = ${job.job_id}::bigint`;
+      expect(attemptsAfter429?.attempts).toBe(0);
+
+      // Re-claim and mark definitive external_unavailable -> audits AL70.
+      await actAs(
+        tx,
+        "worker",
+        () =>
+          tx`
+          select * from social.claim_sync_jobs('worker-sa24', 10, '{"youtube":"2026-12-17-PT"}'::jsonb)`,
+      );
+      const [unavail] = await actAs(
+        tx,
+        "worker",
+        () =>
+          tx<{ written_status: string; connection_status: string }[]>`
+          select written_status, connection_status
+            from social.complete_sync_job(
+              ${job.job_id}::bigint, 'worker-sa24', 'failed', 2, 'account_not_found',
+              null, true, '{}'::jsonb, 'external_unavailable'
+            )`,
+      );
+      expect(unavail).toEqual({
+        written_status: "failed",
+        connection_status: "external_unavailable",
+      });
+
+      const [auditUnavail] = await tx<
+        { event_type: string; payload: Record<string, unknown> }[]
+      >`
+        select event_type, payload
+          from audit.audit_events
+         where event_type = 'social.external_unavailable'
+           and subject_id = ${connId}::uuid
+         order by seq desc
+         limit 1`;
+      expect(auditUnavail?.payload).toEqual({
+        networkCode: "youtube",
+        reasonCode: "account_not_found",
+        alertCode: "AL70",
+      });
+    });
+  });
+
+  it("SA-DB-25 (0355 DG-10): worker persist_sync_snapshots, purge_expired_retention (24h/30d) and purge_expired_oauth_states enforce CL-9 and retention SLA", async () => {
+    const creatorA = memberContext("creator", "a");
+
+    await inRolledBackTransaction(localSuperuser(), async (tx) => {
+      const [cExpired] = await actAsMember(
+        tx,
+        "influx_creator",
+        creatorA,
+        () =>
+          tx<{ connection_id: string }[]>`
+          select connection_id::text
+            from social.complete_oauth_connection(
+              'youtube', null, 'UC_SA25_EXP', '@sa25_exp', 'SA25 Expired',
+              'https://www.youtube.com/@sa25_exp', 'standard', 'connected',
+              array['https://www.googleapis.com/auth/youtube.readonly']::text[]
+            )`,
+      );
+      const [cFresh] = await actAsMember(
+        tx,
+        "influx_creator",
+        creatorA,
+        () =>
+          tx<{ connection_id: string }[]>`
+          select connection_id::text
+            from social.complete_oauth_connection(
+              'youtube', null, 'UC_SA25_FRESH', '@sa25_fresh', 'SA25 Fresh',
+              'https://www.youtube.com/@sa25_fresh', 'standard', 'connected',
+              array['https://www.googleapis.com/auth/youtube.readonly']::text[]
+            )`,
+      );
+      const expConn = requireRow(cExpired, "expired conn").connection_id;
+      const freshConn = requireRow(cFresh, "fresh conn").connection_id;
+
+      // Backdated snapshot (> 30d old) expires immediately; fresh snapshot stays valid +30d.
+      const [persistedOld] = await actAs(
+        tx,
+        "worker",
+        () =>
+          tx<
+            {
+              persisted: boolean;
+              content_items_upserted: number;
+              content_metrics_inserted: number;
+              demographics_inserted: number;
+            }[]
+          >`
+          select persisted, content_items_upserted, content_metrics_inserted, demographics_inserted
+            from social.persist_sync_snapshots(
+              ${expConn}::uuid,
+              (now() - interval '45 days')::timestamptz,
+              ${tx.json({
+                provenance: "official_api_data",
+                isInstantaneous: true,
+                followersCount: 12000,
+                followersAvailability: "available",
+                metricAvailability: {
+                  followers_count: "available",
+                  reach: "unavailable_by_api",
+                },
+              })},
+              ${tx.json([
+                {
+                  externalContentId: "vid_exp_1",
+                  contentFormat: "short_video",
+                  formatDetectionMethod: "duration_heuristic",
+                  publishedAt: "2026-10-01T00:00:00Z",
+                  durationSeconds: 35,
+                  metrics: { views: 500, likes: 40, comments: 5 },
+                },
+              ])},
+              ${tx.json([
+                {
+                  windowStartDate: "2026-10-01",
+                  windowEndDate: "2026-10-31",
+                  dimension: "country",
+                  availability: "available",
+                  distribution: [{ code: "FR", shareBp: 8000 }],
+                },
+              ])}
+            )`,
+      );
+      expect(persistedOld).toEqual({
+        persisted: true,
+        content_items_upserted: 1,
+        content_metrics_inserted: 1,
+        demographics_inserted: 1,
+      });
+
+      const [persistedFresh] = await actAs(
+        tx,
+        "worker",
+        () =>
+          tx<{ persisted: boolean }[]>`
+          select persisted
+            from social.persist_sync_snapshots(
+              ${freshConn}::uuid,
+              now()::timestamptz,
+              ${tx.json({
+                provenance: "official_api_data",
+                isInstantaneous: true,
+                followersCount: 25000,
+                followersAvailability: "available",
+                metricAvailability: { followers_count: "available" },
+              })},
+              '[]'::jsonb,
+              '[]'::jsonb
+            )`,
+      );
+      expect(persistedFresh?.persisted).toBe(true);
+
+      // Global 30d purge deletes expired snapshot rows of expConn, leaves freshConn intact.
+      const purged30d = await actAs(
+        tx,
+        "worker",
+        () =>
+          tx<
+            {
+              connection_id: string;
+              account_snapshots_deleted: number;
+              content_items_deleted: number;
+              content_metrics_deleted: number;
+              demographics_deleted: number;
+            }[]
+          >`
+          select connection_id::text, account_snapshots_deleted, content_items_deleted,
+                 content_metrics_deleted, demographics_deleted
+            from social.purge_expired_retention(null, 1000)`,
+      );
+      expect(purged30d).toContainEqual({
+        connection_id: expConn,
+        account_snapshots_deleted: 1,
+        content_items_deleted: 1,
+        content_metrics_deleted: 1,
+        demographics_deleted: 1,
+      });
+      expect(purged30d.some((r) => r.connection_id === freshConn)).toBe(false);
+
+      // Targeted revocation purge refuses active connection (55000).
+      expect(
+        await actAs(tx, "worker", () =>
+          probe(
+            tx,
+            "select * from social.purge_expired_retention($1::uuid, 1000)",
+            [freshConn],
+          ),
+        ),
+      ).toEqual({ outcome: "error", code: NOT_IN_PREREQUISITE_STATE });
+
+      // Disconnect freshConn -> persist_sync_snapshots skips (CL-9), revocation purge wipes it.
+      await actAsMember(
+        tx,
+        "influx_creator",
+        creatorA,
+        () =>
+          tx`select * from social.disconnect_own_connection(${freshConn}::uuid, 'user_disconnect')`,
+      );
+      const [skippedDisconnected] = await actAs(
+        tx,
+        "worker",
+        () =>
+          tx<{ persisted: boolean }[]>`
+          select persisted
+            from social.persist_sync_snapshots(
+              ${freshConn}::uuid,
+              now()::timestamptz,
+              ${tx.json({
+                isInstantaneous: true,
+                followersCount: 25000,
+                followersAvailability: "available",
+              })},
+              '[]'::jsonb,
+              '[]'::jsonb
+            )`,
+      );
+      expect(skippedDisconnected?.persisted).toBe(false);
+
+      const [purgedRevocation] = await actAs(
+        tx,
+        "worker",
+        () =>
+          tx<{ connection_id: string; account_snapshots_deleted: number }[]>`
+          select connection_id::text, account_snapshots_deleted
+            from social.purge_expired_retention(${freshConn}::uuid, 1000)`,
+      );
+      expect(purgedRevocation).toEqual({
+        connection_id: freshConn,
+        account_snapshots_deleted: 1,
+      });
+
+      const [deletedStates] = await actAs(
+        tx,
+        "worker",
+        () =>
+          tx<{ deleted: number }[]>`
+          select social.purge_expired_oauth_states(3600, 1000) as deleted`,
+      );
+      expect(deletedStates?.deleted).toBeGreaterThanOrEqual(1);
     });
   });
 });

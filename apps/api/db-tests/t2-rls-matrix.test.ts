@@ -719,6 +719,7 @@ describe("T2.7: exact snapshot of the privileges of the closed list", () => {
     // influx_search_admin_definer (0316): search.settings_changed, from its two writers only
     // influx_creator_search_definer (0325): search.selection_requested, from the brand's request only
     // influx_agent_search_definer (0330): the claims and closures of queue 9, from its doors only
+    // influx_social_definer (0355): social OAuth and retention events, from its doors only
     expect(appenders.sort()).toEqual([
       "influx_agent_search_definer",
       "influx_audit_writer",
@@ -733,6 +734,7 @@ describe("T2.7: exact snapshot of the privileges of the closed list", () => {
       "influx_moderation_definer",
       "influx_privacy_definer",
       "influx_search_admin_definer",
+      "influx_social_definer",
       "influx_verification_definer",
     ]);
   });
