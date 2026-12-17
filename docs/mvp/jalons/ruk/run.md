@@ -12,7 +12,7 @@
 | 02 | 02.md | commit | opus | high | dev-react-node | fait | replis de 44 px (correction préremplie, données, rôle), lancement et retrait sous les badges, brouillon dans Campagnes ; appels inchangés ; couples à faire |
 | 03 | 03.md | commit | opus | high | dev-react-node | fait | fiche créateur sur la maquette ; vignettes au geste, une lecture par visuel (RU-42) ; 188 clés ; couples E06 joués, écarts soumis ; profil anonyme en EC |
 | 03b | 03b.md | commit | opus | high | dev-react-node | fait | profil anonyme par canal (couche A servie, clés exactes, schéma strict) ; images déjà tirées seules ; aucune lecture de plus (RUK-T4) |
-| F1a | F1a.md | fondateur | — | — | fondateur | à faire | arrêt confirmé (F0 4) |
+| F1a | F1a.md | fondateur | — | — | fondateur | fait | 2026-12-17 : « conforme » (deux fiches, profil anonyme, écarts à la maquette listés à la recette) |
 | 04 | 04.md | commit | sonnet | high | dev-react-node | à faire | campagne publiée ou en pause figée (réponse 1 du 2026-11-13) |
 | 05 | 05.md | commit | opus | high | dev-react-node | à faire | une lecture journalisée par recherche ; aucune facette perdue |
 | 06a | 06a.md | commit | opus | high | dev-react-node | à faire | champ additif `setting`, nul hors `configuration_missing` ; avant 06 |
