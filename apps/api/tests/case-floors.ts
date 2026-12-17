@@ -36,7 +36,8 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/data-request-received-email.test.ts": 6,
   "tests/database-variables.test.ts": 10,
   "tests/db-tests-never-skipped.test.ts": 1,
-  "tests/db-unit.test.ts": 28,
+  // SAB-07: +2 T6.2 checks refusing E-7 social.sync_accounts & E-9 social.purge_retention on ApiDatabase
+  "tests/db-unit.test.ts": 30,
   "tests/domain-guards.test.ts": 17,
   "tests/dual-control.test.ts": 7,
   "tests/email-change-email.test.ts": 6,
@@ -84,6 +85,8 @@ export const UNIT_CASE_FLOORS: Readonly<Record<string, number>> = {
   "tests/social-oauth-routes.test.ts": 14,
   // SAB-05 (SAB-T5): /v1/me/social/connections list, bodiless 204 disconnect & 6h cooldown 202/429 on-demand sync
   "tests/social-connections-routes.test.ts": 13,
+  // SAB-07: E-7 social sync queue/quotas/refresh/partial/backoff & E-9 retention/oauth_states purge loops
+  "tests/social-sync-worker.test.ts": 20,
   "tests/staging-check.test.ts": 32,
   "tests/staging-dataset-guards.test.ts": 22,
   // RUG fix-8: +1, a photo of a campaign under campaign/<uuid>.webp in portfolio alone

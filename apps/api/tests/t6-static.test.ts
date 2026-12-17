@@ -117,6 +117,11 @@ describe("T6.1: A = U and U ⊆ P", () => {
         "apps/api/src/domains/ops/worker-watch.ts",
       ],
       "privacy.execute_request": ["apps/api/src/domains/privacy/execution.ts"],
+      // SAB-07 (DG-5): E-9 retention/OAuth state purge and E-7 social sync loop
+      "social.purge_retention": [
+        "apps/api/src/domains/social/retention-worker.ts",
+      ],
+      "social.sync_accounts": ["apps/api/src/domains/social/sync-worker.ts"],
       "support.report_delivery_issue": [
         "apps/api/src/domains/identity/code-delivery-report.ts",
       ],
@@ -158,6 +163,9 @@ describe("T6.1: A = U and U ⊆ P", () => {
       // J8 commit 8: E-5 on its own pool (PRIVACY_DATABASE_URL), never influx_worker_login
       "privacy.execute_request": "privacy",
       "ops.record_telemetry": "ops",
+      // SAB-07 (DG-5): E-7 and E-9 on influx_worker_login
+      "social.sync_accounts": "worker",
+      "social.purge_retention": "worker",
     };
     for (const operation of SIGNED_ELEVATED_OPERATIONS) {
       expect(elevatedPoolKindOf(operation), operation).toBe(
@@ -206,6 +214,8 @@ describe("T6.3: separation by process, on the import graph", () => {
       "leads.drain_outbox",
       "maintenance.run_periodic",
       "privacy.execute_request",
+      "social.sync_accounts",
+      "social.purge_retention",
     ]);
     expect(offenders(modules, (name) => forbidden.has(name))).toEqual([]);
   });

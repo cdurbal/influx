@@ -56,4 +56,12 @@ describe("elevated operations (03 P7, 18 T6.1)", () => {
       expect(isElevatedOperation(value)).toBe(false);
     }
   });
+
+  it("includes E-7 social.sync_accounts and E-9 social.purge_retention in U (U = P, 17 motifs)", () => {
+    expect([...ELEVATED_OPERATIONS].sort()).toEqual(
+      [...SIGNED_ELEVATED_OPERATIONS].sort(),
+    );
+    expect(isElevatedOperation("social.sync_accounts")).toBe(true);
+    expect(isElevatedOperation("social.purge_retention")).toBe(true);
+  });
 });
